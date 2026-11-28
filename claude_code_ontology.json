@@ -19779,6 +19779,236 @@
         "area": "web-fetch-subagent",
         "subagent_name": "web-fetch"
       }
+    },
+    {
+      "id": "chan_notification_payload",
+      "class": "Capability",
+      "label": "频道通知载荷：content 事件体与 meta 路由属性",
+      "license_status": "configuration-documentation",
+      "summary": "notifications/claude/channel 的 content 成为 <channel> 标签正文；meta 记录字符串键值并映射为标签属性，用于聊天 ID、发送者或告警级别等路由上下文。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels-reference"
+      ],
+      "attributes": {
+        "method": "notifications/claude/channel",
+        "params": "content; meta Record<string,string>",
+        "transport": "standard MCP notification"
+      }
+    },
+    {
+      "id": "chan_inbound_sender_gate",
+      "class": "SecurityBoundary",
+      "label": "频道入站发送者白名单门禁（sender allowlist gate）",
+      "license_status": "configuration-documentation",
+      "summary": "未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels-reference"
+      ],
+      "attributes": {
+        "gate_key": "message.from.id",
+        "boundary": "sender identity, not room identity"
+      }
+    },
+    {
+      "id": "chan_permission_relay_request_fields",
+      "class": "Capability",
+      "label": "频道权限转发请求字段：request_id、tool_name、description、input_preview",
+      "license_status": "configuration-documentation",
+      "summary": "notifications/claude/channel/permission_request 携带请求 ID、工具名、人类可读说明和参数预览；远端答复必须回传匹配的 request_id，Claude Code 只接受对应开放请求的裁决。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels-reference"
+      ],
+      "attributes": {
+        "request_method": "notifications/claude/channel/permission_request",
+        "verdict_method": "notifications/claude/channel/permission"
+      }
+    },
+    {
+      "id": "chan_permission_relay_capability_flag",
+      "class": "Capability",
+      "label": "claude/channel/permission 权限转发能力声明",
+      "license_status": "configuration-documentation",
+      "summary": "MCP Server 在 capabilities.experimental 下声明 claude/channel/permission 后，可接收工具审批提示的远程转发；省略或 false 表示不参与转发。该能力只应在发送者已认证的频道上声明。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels-reference"
+      ],
+      "attributes": {
+        "capability": "capabilities.experimental['claude/channel/permission\\]"
+      }
+    },
+    {
+      "id": "fix_read_partial_view_token_notice",
+      "class": "Tool",
+      "label": "Read 大文件 PARTIAL view 截断提示",
+      "license_status": "official-public-docs-derived",
+      "summary": "整文件读取超过 token 限制时，Read 返回截断首页并标注 PARTIAL view，而不是直接硬错误；截断边界不等于完整文件内容。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "tool-read",
+        "boundary": "partial-view-notice"
+      }
+    },
+    {
+      "id": "fix_artifact_publish_connector_unknown_tools",
+      "class": "Tool",
+      "label": "Artifact 发布拒绝未声明连接器工具名",
+      "license_status": "official-public-docs-derived",
+      "summary": "Artifact 发布时只接受连接器实际声明的工具；全部缺失则拒绝发布，部分缺失给出警告，避免把不存在的工具名写入发布链路。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "artifact-publish",
+        "validation": "declared-connector-tools"
+      }
+    },
+    {
+      "id": "fix_runner_resume_preserves_task_list",
+      "class": "CIIntegration",
+      "label": "自托管 Runner 恢复会话保留任务清单",
+      "license_status": "official-public-docs-derived",
+      "summary": "自托管 Runner 在新的 Claude 配置目录恢复会话时，不再丢失任务清单；任务清单属于会话恢复状态的一部分。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "self-hosted-runner",
+        "restored_state": "task-list"
+      }
+    },
+    {
+      "id": "fix_teammate_permission_duplicate_mailbox_lock",
+      "class": "PermissionBoundary",
+      "label": "队友权限提示邮箱短暂锁定导致重复答复",
+      "license_status": "official-public-docs-derived",
+      "summary": "Lead 邮箱写入短暂锁定时，队友权限请求可能被重复答复；该修复区分邮箱锁竞态与真实审批状态，不把重复写视为新增授权。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "agent-team-mailbox",
+        "boundary": "duplicate-permission-reply"
+      }
+    },
+    {
+      "id": "fix_policy_helper_timer_values_clamped",
+      "class": "Capability",
+      "label": "策略助手超时与刷新间隔定时器上限钳制",
+      "license_status": "official-public-docs-derived",
+      "summary": "policyHelper 的 timeoutMs 与 refreshIntervalMs 超过定时器最大值时被钳制到合法范围，避免定时器失败或每毫秒重复运行。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "managed-policy-helper",
+        "timer_fields": [
+          "timeoutMs",
+          "refreshIntervalMs"
+        ]
+      }
+    },
+    {
+      "id": "entry_runner_registration_lifecycle_metrics",
+      "class": "CIIntegration",
+      "label": "Runner 工单到注册与首会话生命周期指标",
+      "license_status": "official-public-docs-derived",
+      "summary": "自托管 Runner /metrics 记录工单发出到注册接受的时长，以及工单发出到首个会话交付的时长；指标仅描述运行阶段，不代表模型能力排名。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "self-hosted-runner-metrics",
+        "metrics": [
+          "claude_code_self_hosted_runner_order_to_registered_seconds",
+          "claude_code_self_hosted_runner_order_to_first_session_seconds"
+        ]
+      }
+    },
+    {
+      "id": "fix_managed_skills_plugin_lock_add_dir_agents",
+      "class": "PermissionBoundary",
+      "label": "托管技能插件锁定下附加目录子代理加载边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "托管策略仅把 Skills 锁定到插件时，/add-dir 子目录不应拒绝加载子代理；只有代理本身被锁定时才应拒绝，避免承诺错误的可用范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "managed-policy",
+        "locked_component": "skills-plugins"
+      }
+    },
+    {
+      "id": "fix_keybinding_chord_unbind_timeout_notice",
+      "class": "Capability",
+      "label": "键位和弦解绑等待与超时提示",
+      "license_status": "official-public-docs-derived",
+      "summary": "解绑 keybindings.json 中的两键和弦时，第二键延迟超过一秒仍会等待三秒并在超时给出提示，避免两个键事件被静默取消。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "keybinding",
+        "boundary": "chord-unbind-timeout"
+      }
+    },
+    {
+      "id": "feat_vscode_workflows_agent_map_command",
+      "class": "Capability",
+      "label": "/workflows 打开运行中工作流代理地图",
+      "license_status": "official-public-docs-derived",
+      "summary": "VS Code 命令 /workflows 打开代理地图，展示正在运行的工作流；它是界面导航入口，不新增工作流执行协议。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "vscode-workflow-ui",
+        "command": "/workflows"
+      }
+    },
+    {
+      "id": "feat_vscode_escape_stops_claude_setting",
+      "class": "Capability",
+      "label": "claudeCode.escapeStopsClaude Escape 停止开关",
+      "license_status": "official-public-docs-derived",
+      "summary": "claudeCode.escapeStopsClaude 关闭后，Escape 不再停止 Claude；该设置只控制编辑器快捷键行为，不改变权限规则或工具审批。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "vscode-keybinding",
+        "setting": "claudeCode.escapeStopsClaude"
+      }
+    },
+    {
+      "id": "feat_vscode_pin_prompt_setting",
+      "class": "Capability",
+      "label": "claudeCode.pinPrompt 消息输入框固定开关",
+      "license_status": "official-public-docs-derived",
+      "summary": "claudeCode.pinPrompt 控制消息输入框是否随内容滚走而保持固定；该开关只影响界面滚动布局，不改变会话持久化或上下文容量。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "vscode-ui",
+        "setting": "claudeCode.pinPrompt"
+      }
+    },
+    {
+      "id": "feat_vscode_context_usage_threshold_setting",
+      "class": "Capability",
+      "label": "claudeCode.contextUsageThreshold 上下文指标阈值",
+      "license_status": "official-public-docs-derived",
+      "summary": "claudeCode.contextUsageThreshold 控制上下文用量指示何时显示；阈值属于界面提示配置，不执行压缩、模型切换或权限决策。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "vscode-context-ui",
+        "setting": "claudeCode.contextUsageThreshold"
+      }
     }
   ],
   "relations": [
@@ -47690,6 +47920,312 @@
       "target_id": "tool_web_fetch",
       "target_label": "WebFetch 网页内容抓取工具",
       "channel_or_note": "WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。"
+    },
+    {
+      "source_id": "chan_notification_payload",
+      "source_label": "频道通知载荷：content 事件体与 meta 路由属性",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "chan_channels",
+      "target_label": "Channels 事件接入通道",
+      "channel_or_note": "频道通知载荷挂到 Channels 事件接入通道"
+    },
+    {
+      "source_id": "chan_notification_payload",
+      "source_label": "频道通知载荷：content 事件体与 meta 路由属性",
+      "relation": "connects_via",
+      "relation_label": "connects via",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "通知经标准 MCP 通知通道传输"
+    },
+    {
+      "source_id": "chan_inbound_sender_gate",
+      "source_label": "频道入站发送者白名单门禁（sender allowlist gate）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "chan_channels",
+      "target_label": "Channels 事件接入通道",
+      "channel_or_note": "入站门禁约束频道外部事件接收"
+    },
+    {
+      "source_id": "chan_inbound_sender_gate",
+      "source_label": "频道入站发送者白名单门禁（sender allowlist gate）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "chan_permission_relay_gate",
+      "target_label": "Channel 权限转发受发送者白名单门禁约束",
+      "channel_or_note": "发送者门禁与权限转发可信发送者边界对齐"
+    },
+    {
+      "source_id": "chan_permission_relay_request_fields",
+      "source_label": "频道权限转发请求字段：request_id、tool_name、description、input_preview",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "chan_permission_relay",
+      "target_label": "频道权限提示远程转发（permission relay）",
+      "channel_or_note": "请求字段属于权限转发提示协议"
+    },
+    {
+      "source_id": "chan_permission_relay_capability_flag",
+      "source_label": "claude/channel/permission 权限转发能力声明",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "chan_permission_relay",
+      "target_label": "频道权限提示远程转发（permission relay）",
+      "channel_or_note": "能力声明开启权限转发接收"
+    },
+    {
+      "source_id": "chan_permission_relay_capability_flag",
+      "source_label": "claude/channel/permission 权限转发能力声明",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "chan_inbound_sender_gate",
+      "target_label": "频道入站发送者白名单门禁（sender allowlist gate）",
+      "channel_or_note": "权限转发能力受已认证发送者门禁约束"
+    },
+    {
+      "source_id": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_read_partial_view_token_notice",
+      "target_label": "Read 大文件 PARTIAL view 截断提示",
+      "source_label": "Tool",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_artifact_publish_connector_unknown_tools",
+      "target_label": "Artifact 发布拒绝未声明连接器工具名",
+      "source_label": "Tool",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_runner_resume_preserves_task_list",
+      "target_label": "自托管 Runner 恢复会话保留任务清单",
+      "source_label": "CIIntegration",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_teammate_permission_duplicate_mailbox_lock",
+      "target_label": "队友权限提示邮箱短暂锁定导致重复答复",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_policy_helper_timer_values_clamped",
+      "target_label": "策略助手超时与刷新间隔定时器上限钳制",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_runner_registration_lifecycle_metrics",
+      "target_label": "Runner 工单到注册与首会话生命周期指标",
+      "source_label": "CIIntegration",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_managed_skills_plugin_lock_add_dir_agents",
+      "target_label": "托管技能插件锁定下附加目录子代理加载边界",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_keybinding_chord_unbind_timeout_notice",
+      "target_label": "键位和弦解绑等待与超时提示",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_vscode_workflows_agent_map_command",
+      "target_label": "/workflows 打开运行中工作流代理地图",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_vscode_escape_stops_claude_setting",
+      "target_label": "claudeCode.escapeStopsClaude Escape 停止开关",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_vscode_pin_prompt_setting",
+      "target_label": "claudeCode.pinPrompt 消息输入框固定开关",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_vscode_context_usage_threshold_setting",
+      "target_label": "claudeCode.contextUsageThreshold 上下文指标阈值",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "fix_read_partial_view_token_notice",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_read",
+      "target_label": "Read 文件读取工具",
+      "source_label": "Read 大文件 PARTIAL view 截断提示",
+      "channel_or_note": "截断提示作用于 Read 文件读取工具的超限首页返回。"
+    },
+    {
+      "source_id": "fix_artifact_publish_connector_unknown_tools",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "source_label": "Artifact 发布拒绝未声明连接器工具名",
+      "channel_or_note": "连接器工具名校验属于 Artifact 发布流程的前置检查。"
+    },
+    {
+      "source_id": "fix_runner_resume_preserves_task_list",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_task_list",
+      "target_label": "TaskList 任务清单列表工具",
+      "source_label": "自托管 Runner 恢复会话保留任务清单",
+      "channel_or_note": "恢复会话时任务清单与 TaskList 工具状态保持关联。"
+    },
+    {
+      "source_id": "fix_runner_resume_preserves_task_list",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_action",
+      "target_label": "anthropics/claude-code-action",
+      "source_label": "自托管 Runner 恢复会话保留任务清单",
+      "channel_or_note": "Runner 恢复状态属于流水线集成运行上下文。"
+    },
+    {
+      "source_id": "fix_teammate_permission_duplicate_mailbox_lock",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_mailbox",
+      "target_label": "Agent mailbox 消息邮箱（JSON 收件箱文件）",
+      "source_label": "队友权限提示邮箱短暂锁定导致重复答复",
+      "channel_or_note": "重复答复竞态通过队友邮箱写入链路暴露。"
+    },
+    {
+      "source_id": "fix_teammate_permission_duplicate_mailbox_lock",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "team_mailbox_delivery_write_success",
+      "target_label": "Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds）",
+      "source_label": "队友权限提示邮箱短暂锁定导致重复答复",
+      "channel_or_note": "邮箱写入成功语义不能被重复权限答复替代。"
+    },
+    {
+      "source_id": "fix_policy_helper_timer_values_clamped",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "source_label": "策略助手超时与刷新间隔定时器上限钳制",
+      "channel_or_note": "策略助手定时器字段跟随托管设置策略配置。"
+    },
+    {
+      "source_id": "entry_runner_registration_lifecycle_metrics",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_action",
+      "target_label": "anthropics/claude-code-action",
+      "source_label": "Runner 工单到注册与首会话生命周期指标",
+      "channel_or_note": "生命周期指标采集于流水线 Runner 运行阶段。"
+    },
+    {
+      "source_id": "fix_managed_skills_plugin_lock_add_dir_agents",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "source_label": "托管技能插件锁定下附加目录子代理加载边界",
+      "channel_or_note": "子代理加载范围受托管 Skills/插件锁定策略约束。"
+    },
+    {
+      "source_id": "fix_managed_skills_plugin_lock_add_dir_agents",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_project_shared",
+      "target_label": "共享项目设置 .claude/settings.json",
+      "source_label": "托管技能插件锁定下附加目录子代理加载边界",
+      "channel_or_note": "附加目录与项目共享设置共同决定可加载范围。"
+    },
+    {
+      "source_id": "fix_keybinding_chord_unbind_timeout_notice",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "surface_terminal_cli",
+      "target_label": "Terminal CLI 终端命令行形态",
+      "source_label": "键位和弦解绑等待与超时提示",
+      "channel_or_note": "和弦解绑超时提示出现在终端/编辑器键位交互层。"
+    },
+    {
+      "source_id": "feat_vscode_workflows_agent_map_command",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "/workflows 打开运行中工作流代理地图",
+      "channel_or_note": "/workflows 入口导航到运行中工作流的代理地图。"
+    },
+    {
+      "source_id": "feat_vscode_escape_stops_claude_setting",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal_cli",
+      "target_label": "Terminal CLI 终端命令行形态",
+      "source_label": "claudeCode.escapeStopsClaude Escape 停止开关",
+      "channel_or_note": "Escape 快捷键行为作用于编辑器交互表面。"
+    },
+    {
+      "source_id": "feat_vscode_pin_prompt_setting",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal_cli",
+      "target_label": "Terminal CLI 终端命令行形态",
+      "source_label": "claudeCode.pinPrompt 消息输入框固定开关",
+      "channel_or_note": "输入框固定开关作用于终端/编辑器界面布局。"
+    },
+    {
+      "source_id": "feat_vscode_context_usage_threshold_setting",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ctx_session_transcript",
+      "target_label": "会话记录与上下文衔接",
+      "source_label": "claudeCode.contextUsageThreshold 上下文指标阈值",
+      "channel_or_note": "上下文用量阈值依据会话上下文状态触发界面提示。"
     }
   ],
   "boundaries": [

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>25</strong> 个类、<strong>1660</strong> 个实例、<strong>3101</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>25</strong> 个类、<strong>1664</strong> 个实例、<strong>3108</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -6058,6 +6058,24 @@
 <td>official-doc-derived</td>
 <td>团队任务过大导致队友长时间无检查点、浪费成本；过小则协调开销超过收益。合适任务是产生函数、测试文件或评审等清晰交付物的自包含单元；Lead 拆出足够任务时，每名队友保留五到六个任务，便于卡住后重新分派。</td>
 </tr>
+<tr>
+<td>chan_notification_payload</td>
+<td>频道通知载荷：content 事件体与 meta 路由属性</td>
+<td>configuration-documentation</td>
+<td>notifications/claude/channel 的 content 成为 <channel> 标签正文；meta 记录字符串键值并映射为标签属性，用于聊天 ID、发送者或告警级别等路由上下文。</td>
+</tr>
+<tr>
+<td>chan_permission_relay_request_fields</td>
+<td>频道权限转发请求字段：request_id、tool_name、description、input_preview</td>
+<td>configuration-documentation</td>
+<td>notifications/claude/channel/permission_request 携带请求 ID、工具名、人类可读说明和参数预览；远端答复必须回传匹配的 request_id，Claude Code 只接受对应开放请求的裁决。</td>
+</tr>
+<tr>
+<td>chan_permission_relay_capability_flag</td>
+<td>claude/channel/permission 权限转发能力声明</td>
+<td>configuration-documentation</td>
+<td>MCP Server 在 capabilities.experimental 下声明 claude/channel/permission 后，可接收工具审批提示的远程转发；省略或 false 表示不参与转发。该能力只应在发送者已认证的频道上声明。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -6472,6 +6490,12 @@
 <td>OAuth 令牌与 API Key 认证用途区分边界</td>
 <td>official-doc-derived</td>
 <td>Claude Code 通过 OAuth 令牌或 API Key 向 Anthropic 服务器认证；OAuth 面向 Free、Pro、Max、Ultra、Team、Enterprise 订阅购买者及普通原生应用使用，API Key 用于另一类凭证用途，二者不得混同。</td>
+</tr>
+<tr>
+<td>chan_inbound_sender_gate</td>
+<td>频道入站发送者白名单门禁（sender allowlist gate）</td>
+<td>configuration-documentation</td>
+<td>未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。</td>
 </tr>
 </tbody>
 </table>
@@ -29056,6 +29080,48 @@
 <td>集成</td>
 <td>WebFetch 网页内容抓取工具</td>
 <td>WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。</td>
+</tr>
+<tr>
+<td>频道通知载荷：content 事件体与 meta 路由属性</td>
+<td>integrates with</td>
+<td>Channels 事件接入通道</td>
+<td>频道通知载荷挂到 Channels 事件接入通道</td>
+</tr>
+<tr>
+<td>频道通知载荷：content 事件体与 meta 路由属性</td>
+<td>connects via</td>
+<td>Model Context Protocol (MCP)</td>
+<td>通知经标准 MCP 通知通道传输</td>
+</tr>
+<tr>
+<td>频道入站发送者白名单门禁（sender allowlist gate）</td>
+<td>constrained by</td>
+<td>Channels 事件接入通道</td>
+<td>入站门禁约束频道外部事件接收</td>
+</tr>
+<tr>
+<td>频道入站发送者白名单门禁（sender allowlist gate）</td>
+<td>constrained by</td>
+<td>Channel 权限转发受发送者白名单门禁约束</td>
+<td>发送者门禁与权限转发可信发送者边界对齐</td>
+</tr>
+<tr>
+<td>频道权限转发请求字段：request_id、tool_name、description、input_preview</td>
+<td>integrates with</td>
+<td>频道权限提示远程转发（permission relay）</td>
+<td>请求字段属于权限转发提示协议</td>
+</tr>
+<tr>
+<td>claude/channel/permission 权限转发能力声明</td>
+<td>integrates with</td>
+<td>频道权限提示远程转发（permission relay）</td>
+<td>能力声明开启权限转发接收</td>
+</tr>
+<tr>
+<td>claude/channel/permission 权限转发能力声明</td>
+<td>constrained by</td>
+<td>频道入站发送者白名单门禁（sender allowlist gate）</td>
+<td>权限转发能力受已认证发送者门禁约束</td>
 </tr>
 </tbody>
 </table>

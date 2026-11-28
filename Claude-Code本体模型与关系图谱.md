@@ -1669,6 +1669,34 @@
 | entry_2_1_332_headless_claude_p_memory_use | 核心能力 | claude -p / headless 运行内存占用改进 | official-public-documentation-entry | 官方 changelog 2.1.332：非交互 claude -p 运行的内存使用得到改进；条目只记录公开运行路径的内存口径，不推断内部缓存或进程实现。 |
 | entry_2_1_332_mcp_tool_description_whole_in_tool_search | 核心能力 | 工具搜索中完整展示可容纳的长 MCP 工具描述 | official-public-documentation-entry | 官方 changelog 2.1.332：Code Mode 工具搜索在描述可完整容纳时展示长 MCP 工具描述；截断描述曾可能导致错误调用。边界：只记录展示规则，不改变 MCP 工具定义或权限。 |
 | entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery | Session | 代理/网关请求体积限制下长会话压缩恢复改进 | official-public-documentation-entry | 官方 changelog 2.1.332：代理或网关存在请求体积限制时，长对话在消息与 /compact 路径下的恢复得到改进；条目记录网络体积限制与会话压缩边界，不推断内部重试算法。 |
+| doc_hook_session_start_reload_skills | 核心能力 | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | official-doc-derived | SessionStart 钩子可返回 reloadSkills，使同一会话内安装到 ~/.claude/skills/ 或 .claude/skills/ 的技能在首轮提示前被重新扫描；普通技能发现先于 SessionStart 钩子完成，缺少该返回会导致钩子写入的技能暂不可见。 |
+| doc_hook_session_start_persist_env_file | 核心能力 | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | official-doc-derived | SessionStart 钩子可访问 CLAUDE_ENV_FILE 文件路径，把后续会话 shell 命令所需环境变量写入 export 语句；应使用追加方式保留其他钩子设置的变量。该条目只记录公开环境文件边界，不推断内部进程实现。 |
+| doc_settings_list_merge_ordered_special_keys | PermissionMode | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | official-doc-derived | 同一列表键（如 permissions.allow）在多个设置文件中会合并而非择一；fallbackModel 作为有序链路取最高优先级文件整体值，modelPicker 携带 replace 标志且不合并行。条目记录公开设置优先级与合并口径。 |
+| doc_memory_import_at_path_recursive_depth | MemoryFile | CLAUDE.md @path 导入支持递归路径与四跳深度 | official-doc-derived | CLAUDE.md 使用 @path/to/import 语法导入文件；相对路径相对当前导入文件解析，导入文件可递归继续导入，最大深度为四跳；含空格路径需反斜杠转义，引号包裹的路径不会被导入。 |
+| doc_memory_project_instructions_file_selector | MemoryFile | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | official-doc-derived | 会话内 /config 的 Project instructions 可选择只读 CLAUDE.md、CLAUDE.md 与 AGENTS.md 共同加载、仅 AGENTS.md 或托管受限模式；默认在缺少 CLAUDE.md 及 CLAUDE.local.md 时读取 AGENTS.md。重复加载的 AGENTS.md 会被跳过。 |
+| doc_memory_agents_md_hook_import_add_dir_difference | MemoryFile | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | official-doc-derived | 通过 Project instructions 读取的 AGENTS.md 不触发 InstructionsLoaded Hook；--add-dir 附加目录下其 AGENTS.md 不随 CLAUDE.md 加载；工作目录外 @path 导入需要项目已批准外部导入。CLAUDE.md 导入或符号链接到的 AGENTS.md 仍按普通导入规则触发对应行为。 |
+| doc_memory_shared_file_cross_tool_migration | MemoryFile | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | official-doc-derived | 项目同时存在 CLAUDE.md 或项目指令设为 claude-md 时，可用 CLAUDE.md 内 @AGENTS.md 导入保持共享；符号链接也是可选方式。/init 读取 Cursor、Copilot 等规则并生成 CLAUDE.md，启用新版初始化标志后可纳入 AGENTS.md、Devin、Windsurf、Cline 规则；/import 复制指令并携带 MCP server、命令、子代理与技能。 |
+| doc_memory_memory_command_file_view_edit | MemoryFile | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | official-doc-derived | /memory 列出 CLAUDE.md、CLAUDE.local.md 及其他用户/项目作用域记忆文件，包含尚未创建的文件；可切换自动记忆、打开自动记忆目录，选择不存在的文件先创建；GUI 编辑器可与会话并行使用，终端编辑器会接管终端直到退出。 |
+| doc_team_subagent_definition_reuse_scope | CodingAgent | 队友可复用项目、用户、托管或插件作用域的子代理定义 | official-doc-derived | 派生队友时可引用项目、用户、托管或插件作用域中的子代理类型，把安全评审、测试运行等角色一次定义后同时用于委派子代理和团队队友；工具等依赖队友显示模式的部分按对应规则应用。 |
+| doc_team_task_size_unit_deliverable | 核心能力 | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | official-doc-derived | 团队任务过大导致队友长时间无检查点、浪费成本；过小则协调开销超过收益。合适任务是产生函数、测试文件或评审等清晰交付物的自包含单元；Lead 拆出足够任务时，每名队友保留五到六个任务，便于卡住后重新分派。 |
+| doc_tool_notebook_replace_cell_clears_outputs | Tool | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | official-doc-derived | NotebookEdit 替换代码单元格时，该单元格执行计数和文件内已保存输出会被清除；要恢复输出需重新运行该单元格及依赖其函数、变量的下游单元格。 |
+| doc_tool_web_fetch_subagent_model_and_disable | CodingAgent | 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch | official-doc-derived | web-fetch 内置子代理接收 URL 与页面问题，调用 WebFetch 读后回答；登录 claude.ai 账户且版本满足要求时可用。网关连接、功能标志未启用或用户关闭子代理等情形下，Claude 改为直接调用 WebFetch，由后台任务所用模型读取页面。 |
+| chan_notification_payload | 核心能力 | 频道通知载荷：content 事件体与 meta 路由属性 | configuration-documentation | notifications/claude/channel 的 content 成为 <channel> 标签正文；meta 记录字符串键值并映射为标签属性，用于聊天 ID、发送者或告警级别等路由上下文。 |
+| chan_inbound_sender_gate | 安全与许可边界 | 频道入站发送者白名单门禁（sender allowlist gate） | configuration-documentation | 未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。 |
+| chan_permission_relay_request_fields | 核心能力 | 频道权限转发请求字段：request_id、tool_name、description、input_preview | configuration-documentation | notifications/claude/channel/permission_request 携带请求 ID、工具名、人类可读说明和参数预览；远端答复必须回传匹配的 request_id，Claude Code 只接受对应开放请求的裁决。 |
+| chan_permission_relay_capability_flag | 核心能力 | claude/channel/permission 权限转发能力声明 | configuration-documentation | MCP Server 在 capabilities.experimental 下声明 claude/channel/permission 后，可接收工具审批提示的远程转发；省略或 false 表示不参与转发。该能力只应在发送者已认证的频道上声明。 |
+| fix_read_partial_view_token_notice | Tool | Read 大文件 PARTIAL view 截断提示 | official-public-docs-derived | 整文件读取超过 token 限制时，Read 返回截断首页并标注 PARTIAL view，而不是直接硬错误；截断边界不等于完整文件内容。 |
+| fix_artifact_publish_connector_unknown_tools | Tool | Artifact 发布拒绝未声明连接器工具名 | official-public-docs-derived | Artifact 发布时只接受连接器实际声明的工具；全部缺失则拒绝发布，部分缺失给出警告，避免把不存在的工具名写入发布链路。 |
+| fix_runner_resume_preserves_task_list | CI/自动化集成 | 自托管 Runner 恢复会话保留任务清单 | official-public-docs-derived | 自托管 Runner 在新的 Claude 配置目录恢复会话时，不再丢失任务清单；任务清单属于会话恢复状态的一部分。 |
+| fix_teammate_permission_duplicate_mailbox_lock | PermissionBoundary | 队友权限提示邮箱短暂锁定导致重复答复 | official-public-docs-derived | Lead 邮箱写入短暂锁定时，队友权限请求可能被重复答复；该修复区分邮箱锁竞态与真实审批状态，不把重复写视为新增授权。 |
+| fix_policy_helper_timer_values_clamped | 核心能力 | 策略助手超时与刷新间隔定时器上限钳制 | official-public-docs-derived | policyHelper 的 timeoutMs 与 refreshIntervalMs 超过定时器最大值时被钳制到合法范围，避免定时器失败或每毫秒重复运行。 |
+| entry_runner_registration_lifecycle_metrics | CI/自动化集成 | Runner 工单到注册与首会话生命周期指标 | official-public-docs-derived | 自托管 Runner /metrics 记录工单发出到注册接受的时长，以及工单发出到首个会话交付的时长；指标仅描述运行阶段，不代表模型能力排名。 |
+| fix_managed_skills_plugin_lock_add_dir_agents | PermissionBoundary | 托管技能插件锁定下附加目录子代理加载边界 | official-public-docs-derived | 托管策略仅把 Skills 锁定到插件时，/add-dir 子目录不应拒绝加载子代理；只有代理本身被锁定时才应拒绝，避免承诺错误的可用范围。 |
+| fix_keybinding_chord_unbind_timeout_notice | 核心能力 | 键位和弦解绑等待与超时提示 | official-public-docs-derived | 解绑 keybindings.json 中的两键和弦时，第二键延迟超过一秒仍会等待三秒并在超时给出提示，避免两个键事件被静默取消。 |
+| feat_vscode_workflows_agent_map_command | 核心能力 | /workflows 打开运行中工作流代理地图 | official-public-docs-derived | VS Code 命令 /workflows 打开代理地图，展示正在运行的工作流；它是界面导航入口，不新增工作流执行协议。 |
+| feat_vscode_escape_stops_claude_setting | 核心能力 | claudeCode.escapeStopsClaude Escape 停止开关 | official-public-docs-derived | claudeCode.escapeStopsClaude 关闭后，Escape 不再停止 Claude；该设置只控制编辑器快捷键行为，不改变权限规则或工具审批。 |
+| feat_vscode_pin_prompt_setting | 核心能力 | claudeCode.pinPrompt 消息输入框固定开关 | official-public-docs-derived | claudeCode.pinPrompt 控制消息输入框是否随内容滚走而保持固定；该开关只影响界面滚动布局，不改变会话持久化或上下文容量。 |
+| feat_vscode_context_usage_threshold_setting | 核心能力 | claudeCode.contextUsageThreshold 上下文指标阈值 | official-public-docs-derived | claudeCode.contextUsageThreshold 控制上下文用量指示何时显示；阈值属于界面提示配置，不执行压缩、模型切换或权限决策。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4751,6 +4779,64 @@
 | claude -p / headless 运行内存占用改进 | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 无头 -p 内存改进挂到结构化脚本会话接口。 |
 | 工具搜索中完整展示可容纳的长 MCP 工具描述 | 集成 | MCP 资源与工具调用 | MCP 工具描述展示规则挂到 MCP 资源与工具调用能力。 |
 | 代理/网关请求体积限制下长会话压缩恢复改进 | 集成 | Long conversation resume peak memory improvement | 体积限制恢复规则挂到长会话恢复改进锚点。 |
+| Capability | instance_of | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStart Hook 返回 reloadSkills 后重扫技能目录 | 集成 | Skills、Hooks、Memory 与插件 | 技能重扫机制属于 Skills、Hooks 与插件协同能力。 |
+| Capability | instance_of | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | 集成 | Skills、Hooks、Memory 与插件 | 环境变量持久化属于 SessionStart Hook 输出与会话运行环境协同。 |
+| PermissionMode | instance_of | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | 集成 | 同类列表键合并而非整体覆盖 | 特殊有序模型键是普通列表合并规则的例外边界。 |
+| MemoryFile | instance_of | CLAUDE.md @path 导入支持递归路径与四跳深度 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE.md @path 导入支持递归路径与四跳深度 | 集成 | MEMORY.md 记忆索引文件 | 导入路径规则挂到 CLAUDE.md/记忆文件索引。 |
+| MemoryFile | instance_of | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | 集成 | Auto Memory 自动记忆 | 指令文件选择器边界挂到自动记忆与项目指令配置。 |
+| MemoryFile | instance_of | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 集成 | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | AGENTS.md 差异边界挂靠既有等位替代关系条目。 |
+| MemoryFile | instance_of | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | 集成 | MEMORY.md 记忆索引文件 | 跨工具指令共享与迁移挂到记忆文件索引。 |
+| MemoryFile | instance_of | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | 集成 | Auto Memory 自动记忆 | 记忆文件查看编辑命令挂靠自动记忆能力。 |
+| CodingAgent | instance_of | 队友可复用项目、用户、托管或插件作用域的子代理定义 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 队友可复用项目、用户、托管或插件作用域的子代理定义 | 集成 | 队友角色复用子代理定义 | 子代理定义作用域补充既有队友角色复用锚点。 |
+| Capability | instance_of | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 任务粒度规则挂到共享任务清单流程。 |
+| Tool | instance_of | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 单元格输出清除边界挂靠 NotebookEdit 工具。 |
+| CodingAgent | instance_of | 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch | 集成 | WebFetch 网页内容抓取工具 | WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。 |
+| 频道通知载荷：content 事件体与 meta 路由属性 | 集成 | Channels 事件接入通道 | 频道通知载荷挂到 Channels 事件接入通道 |
+| 频道通知载荷：content 事件体与 meta 路由属性 | 经由协议连通 | Model Context Protocol (MCP) | 通知经标准 MCP 通知通道传输 |
+| 频道入站发送者白名单门禁（sender allowlist gate） | 受边界约束 | Channels 事件接入通道 | 入站门禁约束频道外部事件接收 |
+| 频道入站发送者白名单门禁（sender allowlist gate） | 受边界约束 | Channel 权限转发受发送者白名单门禁约束 | 发送者门禁与权限转发可信发送者边界对齐 |
+| 频道权限转发请求字段：request_id、tool_name、description、input_preview | 集成 | 频道权限提示远程转发（permission relay） | 请求字段属于权限转发提示协议 |
+| claude/channel/permission 权限转发能力声明 | 集成 | 频道权限提示远程转发（permission relay） | 能力声明开启权限转发接收 |
+| claude/channel/permission 权限转发能力声明 | 受边界约束 | 频道入站发送者白名单门禁（sender allowlist gate） | 权限转发能力受已认证发送者门禁约束 |
+| Tool | instance_of | Read 大文件 PARTIAL view 截断提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance_of | Artifact 发布拒绝未声明连接器工具名 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | instance_of | 自托管 Runner 恢复会话保留任务清单 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | 队友权限提示邮箱短暂锁定导致重复答复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 策略助手超时与刷新间隔定时器上限钳制 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | instance_of | Runner 工单到注册与首会话生命周期指标 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | 托管技能插件锁定下附加目录子代理加载边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 键位和弦解绑等待与超时提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | /workflows 打开运行中工作流代理地图 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | claudeCode.escapeStopsClaude Escape 停止开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | claudeCode.pinPrompt 消息输入框固定开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | claudeCode.contextUsageThreshold 上下文指标阈值 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Read 大文件 PARTIAL view 截断提示 | 集成 | Read 文件读取工具 | 截断提示作用于 Read 文件读取工具的超限首页返回。 |
+| Artifact 发布拒绝未声明连接器工具名 | 集成 | Artifact 制品发布工具 | 连接器工具名校验属于 Artifact 发布流程的前置检查。 |
+| 自托管 Runner 恢复会话保留任务清单 | 集成 | TaskList 任务清单列表工具 | 恢复会话时任务清单与 TaskList 工具状态保持关联。 |
+| 自托管 Runner 恢复会话保留任务清单 | 集成 | anthropics/claude-code-action | Runner 恢复状态属于流水线集成运行上下文。 |
+| 队友权限提示邮箱短暂锁定导致重复答复 | 集成 | Agent mailbox 消息邮箱（JSON 收件箱文件） | 重复答复竞态通过队友邮箱写入链路暴露。 |
+| 队友权限提示邮箱短暂锁定导致重复答复 | 受边界约束 | Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | 邮箱写入成功语义不能被重复权限答复替代。 |
+| 策略助手超时与刷新间隔定时器上限钳制 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 策略助手定时器字段跟随托管设置策略配置。 |
+| Runner 工单到注册与首会话生命周期指标 | 集成 | anthropics/claude-code-action | 生命周期指标采集于流水线 Runner 运行阶段。 |
+| 托管技能插件锁定下附加目录子代理加载边界 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 子代理加载范围受托管 Skills/插件锁定策略约束。 |
+| 托管技能插件锁定下附加目录子代理加载边界 | 集成 | 共享项目设置 .claude/settings.json | 附加目录与项目共享设置共同决定可加载范围。 |
+| 键位和弦解绑等待与超时提示 | 暴露能力 | Terminal CLI 终端命令行形态 | 和弦解绑超时提示出现在终端/编辑器键位交互层。 |
+| /workflows 打开运行中工作流代理地图 | 集成 | Workflow 动态工作流工具 | /workflows 入口导航到运行中工作流的代理地图。 |
+| claudeCode.escapeStopsClaude Escape 停止开关 | 集成 | Terminal CLI 终端命令行形态 | Escape 快捷键行为作用于编辑器交互表面。 |
+| claudeCode.pinPrompt 消息输入框固定开关 | 集成 | Terminal CLI 终端命令行形态 | 输入框固定开关作用于终端/编辑器界面布局。 |
+| claudeCode.contextUsageThreshold 上下文指标阈值 | 集成 | 会话记录与上下文衔接 | 上下文用量阈值依据会话上下文状态触发界面提示。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

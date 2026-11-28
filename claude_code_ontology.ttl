@@ -8342,6 +8342,86 @@
     rdfs:comment "web-fetch 内置子代理接收 URL 与页面问题，调用 WebFetch 读后回答；登录 claude.ai 账户且版本满足要求时可用。网关连接、功能标志未启用或用户关闭子代理等情形下，Claude 改为直接调用 WebFetch，由后台任务所用模型读取页面。" ;
     :licenseStatus "official-doc-derived" .
 
+:chan_notification_payload a :Capability ;
+    rdfs:label "频道通知载荷：content 事件体与 meta 路由属性" ;
+    rdfs:comment "notifications/claude/channel 的 content 成为 <channel> 标签正文；meta 记录字符串键值并映射为标签属性，用于聊天 ID、发送者或告警级别等路由上下文。" ;
+    :licenseStatus "configuration-documentation" .
+
+:chan_inbound_sender_gate a :SecurityBoundary ;
+    rdfs:label "频道入站发送者白名单门禁（sender allowlist gate）" ;
+    rdfs:comment "未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。" ;
+    :licenseStatus "configuration-documentation" .
+
+:chan_permission_relay_request_fields a :Capability ;
+    rdfs:label "频道权限转发请求字段：request_id、tool_name、description、input_preview" ;
+    rdfs:comment "notifications/claude/channel/permission_request 携带请求 ID、工具名、人类可读说明和参数预览；远端答复必须回传匹配的 request_id，Claude Code 只接受对应开放请求的裁决。" ;
+    :licenseStatus "configuration-documentation" .
+
+:chan_permission_relay_capability_flag a :Capability ;
+    rdfs:label "claude/channel/permission 权限转发能力声明" ;
+    rdfs:comment "MCP Server 在 capabilities.experimental 下声明 claude/channel/permission 后，可接收工具审批提示的远程转发；省略或 false 表示不参与转发。该能力只应在发送者已认证的频道上声明。" ;
+    :licenseStatus "configuration-documentation" .
+
+:fix_read_partial_view_token_notice a :Tool ;
+    rdfs:label "Read 大文件 PARTIAL view 截断提示" ;
+    rdfs:comment "整文件读取超过 token 限制时，Read 返回截断首页并标注 PARTIAL view，而不是直接硬错误；截断边界不等于完整文件内容。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_artifact_publish_connector_unknown_tools a :Tool ;
+    rdfs:label "Artifact 发布拒绝未声明连接器工具名" ;
+    rdfs:comment "Artifact 发布时只接受连接器实际声明的工具；全部缺失则拒绝发布，部分缺失给出警告，避免把不存在的工具名写入发布链路。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_runner_resume_preserves_task_list a :CIIntegration ;
+    rdfs:label "自托管 Runner 恢复会话保留任务清单" ;
+    rdfs:comment "自托管 Runner 在新的 Claude 配置目录恢复会话时，不再丢失任务清单；任务清单属于会话恢复状态的一部分。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_teammate_permission_duplicate_mailbox_lock a :PermissionBoundary ;
+    rdfs:label "队友权限提示邮箱短暂锁定导致重复答复" ;
+    rdfs:comment "Lead 邮箱写入短暂锁定时，队友权限请求可能被重复答复；该修复区分邮箱锁竞态与真实审批状态，不把重复写视为新增授权。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_policy_helper_timer_values_clamped a :Capability ;
+    rdfs:label "策略助手超时与刷新间隔定时器上限钳制" ;
+    rdfs:comment "policyHelper 的 timeoutMs 与 refreshIntervalMs 超过定时器最大值时被钳制到合法范围，避免定时器失败或每毫秒重复运行。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_runner_registration_lifecycle_metrics a :CIIntegration ;
+    rdfs:label "Runner 工单到注册与首会话生命周期指标" ;
+    rdfs:comment "自托管 Runner /metrics 记录工单发出到注册接受的时长，以及工单发出到首个会话交付的时长；指标仅描述运行阶段，不代表模型能力排名。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_managed_skills_plugin_lock_add_dir_agents a :PermissionBoundary ;
+    rdfs:label "托管技能插件锁定下附加目录子代理加载边界" ;
+    rdfs:comment "托管策略仅把 Skills 锁定到插件时，/add-dir 子目录不应拒绝加载子代理；只有代理本身被锁定时才应拒绝，避免承诺错误的可用范围。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_keybinding_chord_unbind_timeout_notice a :Capability ;
+    rdfs:label "键位和弦解绑等待与超时提示" ;
+    rdfs:comment "解绑 keybindings.json 中的两键和弦时，第二键延迟超过一秒仍会等待三秒并在超时给出提示，避免两个键事件被静默取消。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:feat_vscode_workflows_agent_map_command a :Capability ;
+    rdfs:label "/workflows 打开运行中工作流代理地图" ;
+    rdfs:comment "VS Code 命令 /workflows 打开代理地图，展示正在运行的工作流；它是界面导航入口，不新增工作流执行协议。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:feat_vscode_escape_stops_claude_setting a :Capability ;
+    rdfs:label "claudeCode.escapeStopsClaude Escape 停止开关" ;
+    rdfs:comment "claudeCode.escapeStopsClaude 关闭后，Escape 不再停止 Claude；该设置只控制编辑器快捷键行为，不改变权限规则或工具审批。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:feat_vscode_pin_prompt_setting a :Capability ;
+    rdfs:label "claudeCode.pinPrompt 消息输入框固定开关" ;
+    rdfs:comment "claudeCode.pinPrompt 控制消息输入框是否随内容滚走而保持固定；该开关只影响界面滚动布局，不改变会话持久化或上下文容量。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:feat_vscode_context_usage_threshold_setting a :Capability ;
+    rdfs:label "claudeCode.contextUsageThreshold 上下文指标阈值" ;
+    rdfs:comment "claudeCode.contextUsageThreshold 控制上下文用量指示何时显示；阈值属于界面提示配置，不执行压缩、模型切换或权限决策。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -17644,3 +17724,105 @@
 
 :doc_tool_web_fetch_subagent_model_and_disable :integrates_with :tool_web_fetch ;
     :relationNote "WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。" .
+
+:chan_notification_payload :integrates_with :chan_channels ;
+    :relationNote "频道通知载荷挂到 Channels 事件接入通道" .
+
+:chan_notification_payload :connects_via :mcp_protocol ;
+    :relationNote "通知经标准 MCP 通知通道传输" .
+
+:chan_inbound_sender_gate :constrained_by :chan_channels ;
+    :relationNote "入站门禁约束频道外部事件接收" .
+
+:chan_inbound_sender_gate :constrained_by :chan_permission_relay_gate ;
+    :relationNote "发送者门禁与权限转发可信发送者边界对齐" .
+
+:chan_permission_relay_request_fields :integrates_with :chan_permission_relay ;
+    :relationNote "请求字段属于权限转发提示协议" .
+
+:chan_permission_relay_capability_flag :integrates_with :chan_permission_relay ;
+    :relationNote "能力声明开启权限转发接收" .
+
+:chan_permission_relay_capability_flag :constrained_by :chan_inbound_sender_gate ;
+    :relationNote "权限转发能力受已认证发送者门禁约束" .
+
+:class:Tool :instance_of :fix_read_partial_view_token_notice ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :fix_artifact_publish_connector_unknown_tools ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:CIIntegration :instance_of :fix_runner_resume_preserves_task_list ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :fix_teammate_permission_duplicate_mailbox_lock ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_policy_helper_timer_values_clamped ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:CIIntegration :instance_of :entry_runner_registration_lifecycle_metrics ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :fix_managed_skills_plugin_lock_add_dir_agents ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_keybinding_chord_unbind_timeout_notice ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_vscode_workflows_agent_map_command ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_vscode_escape_stops_claude_setting ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_vscode_pin_prompt_setting ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_vscode_context_usage_threshold_setting ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:fix_read_partial_view_token_notice :integrates_with :tool_read ;
+    :relationNote "截断提示作用于 Read 文件读取工具的超限首页返回。" .
+
+:fix_artifact_publish_connector_unknown_tools :integrates_with :tool_artifact ;
+    :relationNote "连接器工具名校验属于 Artifact 发布流程的前置检查。" .
+
+:fix_runner_resume_preserves_task_list :integrates_with :tool_task_list ;
+    :relationNote "恢复会话时任务清单与 TaskList 工具状态保持关联。" .
+
+:fix_runner_resume_preserves_task_list :integrates_with :claude_code_action ;
+    :relationNote "Runner 恢复状态属于流水线集成运行上下文。" .
+
+:fix_teammate_permission_duplicate_mailbox_lock :integrates_with :team_mailbox ;
+    :relationNote "重复答复竞态通过队友邮箱写入链路暴露。" .
+
+:fix_teammate_permission_duplicate_mailbox_lock :constrained_by :team_mailbox_delivery_write_success ;
+    :relationNote "邮箱写入成功语义不能被重复权限答复替代。" .
+
+:fix_policy_helper_timer_values_clamped :integrates_with :settings_managed ;
+    :relationNote "策略助手定时器字段跟随托管设置策略配置。" .
+
+:entry_runner_registration_lifecycle_metrics :integrates_with :claude_code_action ;
+    :relationNote "生命周期指标采集于流水线 Runner 运行阶段。" .
+
+:fix_managed_skills_plugin_lock_add_dir_agents :constrained_by :settings_managed ;
+    :relationNote "子代理加载范围受托管 Skills/插件锁定策略约束。" .
+
+:fix_managed_skills_plugin_lock_add_dir_agents :integrates_with :settings_project_shared ;
+    :relationNote "附加目录与项目共享设置共同决定可加载范围。" .
+
+:fix_keybinding_chord_unbind_timeout_notice :exposes :surface_terminal_cli ;
+    :relationNote "和弦解绑超时提示出现在终端/编辑器键位交互层。" .
+
+:feat_vscode_workflows_agent_map_command :integrates_with :tool_workflow ;
+    :relationNote "/workflows 入口导航到运行中工作流的代理地图。" .
+
+:feat_vscode_escape_stops_claude_setting :integrates_with :surface_terminal_cli ;
+    :relationNote "Escape 快捷键行为作用于编辑器交互表面。" .
+
+:feat_vscode_pin_prompt_setting :integrates_with :surface_terminal_cli ;
+    :relationNote "输入框固定开关作用于终端/编辑器界面布局。" .
+
+:feat_vscode_context_usage_threshold_setting :integrates_with :ctx_session_transcript ;
+    :relationNote "上下文用量阈值依据会话上下文状态触发界面提示。" .
