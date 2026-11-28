@@ -2101,6 +2101,19 @@ cc:doc_cloud_session_settings_application a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:doc_team_parallel_domain_review ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
+cc:doc_cloud_thread_repo_permission_hooks_env_absent a cc:Capability ;
+    rdfs:label "项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env" ;
+    rdfs:comment "云会话项目线程中，仓库 `.claude/settings.json` 的权限规则、hooks 与 env 不生效；云端配置应通过环境变量或对应云端设置边界处理。CLAUDE.md、skills、MCP、插件与凭证的携带范围由既有云会话设置条目记录。" ;
+    cc:attribute_anchor "settings_cloud_session_scope" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_cloud_thread_repo_permission_hooks_env_absent" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_constrained_by "缺失项按官方可达范围建模；不把本地项目规则视为云端自动继承。" ;
+    cc:rel_constrained_by cc:settings_cloud_session_scope ;
+    cc:source "https://code.claude.com/docs/en/agent-teams",
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings" .
+
 cc:doc_code_mode_experimental_javascript_tool_calls_one_step a cc:Capability ;
     rdfs:label "Code Mode experimental JavaScript runs several tool calls in one step inside the session" ;
     rdfs:comment "Official Code Mode documentation: Code Mode is an experimental feature in which Claude writes JavaScript that makes several tool calls in one step; Claude Code runs that code in the session. It differs from direct Bash, Read, or Edit calls that wait for each result before the next decision. Experimental status means the feature may change or be removed in a release." ;
@@ -3230,6 +3243,18 @@ cc:doc_perm_cd_directory_rule a cc:PermissionMode ;
     cc:rel_constrained_by cc:cli_add_dir ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_perm_compound_unparseable_trailing_operator a cc:PermissionMode ;
+    rdfs:label "复合命令尾部空操作数不可解析时不拆分匹配" ;
+    rdfs:comment "官方权限文档：当 `&&` 或 `||` 后没有命令（如 `npm test &&`），命令视为不可解析；不会拆成子命令做 allow 规则匹配，因此前缀规则不能放行该命令。" ;
+    cc:attribute_anchor "doc_perm_compound_command_separators" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_perm_compound_unparseable_trailing_operator" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_constrained_by "该边界只记录命令解析与规则匹配语义；不把未解析命令视为已获审批。" ;
+    cc:rel_constrained_by cc:doc_perm_compound_command_separators ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions" .
+
 cc:doc_perm_mcp_allow_glob_prefix a cc:PermissionBoundary ;
     rdfs:label "MCP allow 规则工具名 glob 必须带固定服务器前缀" ;
     rdfs:comment "Allow 规则仅在字面 mcp__<server>__ 前缀后接受工具名 glob；服务器段不能含 glob，以便命名具体已配置服务器；未锚定的 \"*\"、\"B*\"、\"mcp__*\" allow glob 会被跳过，不自动批准任何调用。" ;
@@ -3289,6 +3314,18 @@ cc:doc_perm_shell_redirection_target_check a cc:PermissionBoundary ;
     cc:note_constrained_by "输出重定向目标文件写访问受文件规则约束。" ;
     cc:rel_constrained_by cc:tool_file_edit ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_perm_workspace_trust_home_session_only_no_disk a cc:SecurityBoundary ;
+    rdfs:label "主目录启动的工作区信任仅当前会话有效且不落盘" ;
+    rdfs:comment "工作区信任范围：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；从主目录启动时信任只保持当前会话，不写入磁盘。非交互 `-p` 与 SDK 会话不弹信任对话框。" ;
+    cc:attribute_anchor "workspace_trust_scope" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_perm_workspace_trust_home_session_only_no_disk" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_constrained_by "信任边界挂载到既有工作区范围；不保存具体目录凭证或审批状态。" ;
+    cc:rel_constrained_by cc:workspace_trust_scope ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions" .
 
 cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read a cc:PermissionBoundary ;
     rdfs:label "Write/Glob/Grep 路径规则应映射为 Edit/Read 规则" ;
@@ -4382,6 +4419,18 @@ cc:doc_team_competing_hypotheses a cc:Skill ;
     cc:rel_integrates_with cc:team_teammate ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:doc_team_config_members_name_agent_id_lead_type a cc:Capability ;
+    rdfs:label "团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead" ;
+    rdfs:comment "团队配置 `members` 数组保存每名成员名称与 agent ID；Lead 条目 agent type 为 `team-lead`，队友条目使用派生时命名的类型；配置文件为运行态，不应手工编辑。" ;
+    cc:attribute_anchor "team_config_file_runtime_state" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_team_config_members_name_agent_id_lead_type" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "成员标识结构挂到团队运行态配置；不推断成员之间的权限继承。" ;
+    cc:rel_integrates_with cc:team_config_file_runtime_state ;
+    cc:source "https://code.claude.com/docs/en/agent-teams",
+        "https://code.claude.com/docs/en/changelog" .
+
 cc:doc_team_file_ownership_conflict_boundary a cc:PermissionBoundary ;
     rdfs:label "Agent team file-ownership conflict boundary（队友避免同文件并发覆盖）" ;
     rdfs:comment "官方 Agent Teams 边界：两名队友同时编辑同一文件会导致互相覆盖；任务拆分时应让每名队友拥有不同文件集合。" ;
@@ -4480,16 +4529,6 @@ cc:doc_team_subagent_definition_reuse_scope a cc:CodingAgent ;
     cc:rel_integrates_with cc:team_roles_reuse ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
-cc:doc_team_subagent_definition_teammate a cc:Capability ;
-    rdfs:label "Agent Teams：复用子代理定义作为队友角色" ;
-    rdfs:comment "启动队友时可引用项目、用户、托管或插件作用域的子代理类型；同一角色定义可同时作为委派子代理和 Agent Teams 队友复用。" ;
-    cc:attribute_source_section "agent-teams" ;
-    cc:attribute_workflow_boundary "Agent Teams：use subagent definitions for teammates" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "Agent Teams：use subagent definitions for teammates" ;
-    cc:rel_integrates_with cc:team_teammate ;
-    cc:source "https://code.claude.com/docs/en/agent-teams" .
-
 cc:doc_team_task_claim_file_lock a cc:Capability ;
     rdfs:label "团队任务领取的文件锁与竞态防护" ;
     rdfs:comment "共享任务清单中，无 Task 工具的代理通过消息协调领取；队友自行领取下一个未分配且未阻塞任务，领取由文件锁保护，避免多名队友同时领取同一任务产生竞态。" ;
@@ -4519,6 +4558,18 @@ cc:doc_team_task_status_lag_limit a cc:Session ;
     cc:note_constrained_by "任务状态滞后会使下游依赖任务保持阻塞" ;
     cc:rel_constrained_by cc:team_task_list ;
     cc:source "https://code.claude.com/docs/en/agent-teams.md" .
+
+cc:doc_team_teammate_definition_skills_not_inherited a cc:Capability ;
+    rdfs:label "队友定义 skills 字段不应用于队友；技能从项目与用户设置加载" ;
+    rdfs:comment "Agent Teams 文档：子代理定义中的 `skills` 不会应用到队友；队友从项目和用户设置加载技能。该边界区分角色定义字段与运行时技能加载来源。" ;
+    cc:attribute_anchor "doc_team_subagent_definition_teammate" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_team_teammate_definition_skills_not_inherited" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "技能加载挂载到既有队友角色复用锚点；不记录具体技能内容或排名。" ;
+    cc:rel_integrates_with cc:doc_team_subagent_definition_teammate ;
+    cc:source "https://code.claude.com/docs/en/agent-teams",
+        "https://code.claude.com/docs/en/changelog" .
 
 cc:doc_team_teammate_early_stop_recovery a cc:Product ;
     rdfs:label "队友遇错提前停止的恢复与替换边界" ;
@@ -12581,16 +12632,6 @@ cc:subagent_stop_parent_scoped_task_arrays a cc:HookEvent ;
         cc:tool_task_list ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
-cc:team_config_file_runtime_state a cc:Capability ;
-    rdfs:label "Team config runtime state file（config.json 成员、session ID、tmux pane ID）" ;
-    rdfs:comment "团队配置文件保存运行态成员与会话/面板标识；官方说明该文件不应手工编辑，状态更新会覆盖改动。" ;
-    cc:attribute_ingestion_phase "30-minute cron increment" ;
-    cc:attribute_source_kind "official-doc" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_integrates_with "Lead 读写团队配置运行态状态。" ;
-    cc:rel_integrates_with cc:team_lead ;
-    cc:source "https://code.claude.com/docs/en/agent-teams" .
-
 cc:team_experimental_flag a cc:Capability ;
     rdfs:label "Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS" ;
     rdfs:comment "团队协作默认关闭；settings.json env 或环境变量置 1 启用；启用后 Claude 自行命名的子代理可能以 teammate 形式启动；teammate 派生须交互会话，-p 非交互与 Agent SDK 不派生队友" ;
@@ -13852,16 +13893,6 @@ cc:doc_output_style_role_tone_format a cc:Capability ;
     cc:rel_integrates_with cc:feat_output_style ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
 
-cc:doc_perm_compound_command_separators a cc:PermissionMode ;
-    rdfs:label "Bash 复合命令分隔符与逐条放行规则" ;
-    rdfs:comment "Bash 规则识别 &&、||、;、|、|&、& 与换行等命令分隔符；复合命令要无提示运行，每个子命令都需匹配允许规则或属于只读命令，单条前缀规则不会放行整条复合命令。" ;
-    cc:attribute_area "permission-bash" ;
-    cc:attribute_doc_concept "compound-commands" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "复合命令与参数匹配共同构成 Bash 权限规则" ;
-    cc:rel_constrained_by cc:perm_param_match ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
-
 cc:doc_perm_powershell_alias_ast_compound_rule a cc:PermissionMode ;
     rdfs:label "PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查" ;
     rdfs:comment "PowerShell 规则形态与 Bash 相同；常见别名先规范化为 cmdlet，匹配大小写不敏感；AST 解析管道、分号与 PowerShell 7+ 的 &&/||，复合命令中每个子命令都需允许。" ;
@@ -14096,6 +14127,16 @@ cc:doc_team_research_review_sequencing_workflow a cc:Skill ;
     cc:attribute_source_section "agent-teams" ;
     cc:attribute_topic "research and review first" ;
     cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
+cc:doc_team_subagent_definition_teammate a cc:Capability ;
+    rdfs:label "Agent Teams：复用子代理定义作为队友角色" ;
+    rdfs:comment "启动队友时可引用项目、用户、托管或插件作用域的子代理类型；同一角色定义可同时作为委派子代理和 Agent Teams 队友复用。" ;
+    cc:attribute_source_section "agent-teams" ;
+    cc:attribute_workflow_boundary "Agent Teams：use subagent definitions for teammates" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "Agent Teams：use subagent definitions for teammates" ;
+    cc:rel_integrates_with cc:team_teammate ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
 cc:doc_team_task_assign_claim_dependency a cc:Capability ;
@@ -15315,6 +15356,16 @@ cc:statusline_setup_agent a cc:Capability ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:team_config_file_runtime_state a cc:Capability ;
+    rdfs:label "Team config runtime state file（config.json 成员、session ID、tmux pane ID）" ;
+    rdfs:comment "团队配置文件保存运行态成员与会话/面板标识；官方说明该文件不应手工编辑，状态更新会覆盖改动。" ;
+    cc:attribute_ingestion_phase "30-minute cron increment" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Lead 读写团队配置运行态状态。" ;
+    cc:rel_integrates_with cc:team_lead ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
 cc:team_context_scope a cc:Capability ;
     rdfs:label "队友上下文加载：项目上下文与派生提示，不带主会话历史" ;
     rdfs:comment "派生时队友加载同常规会话的 CLAUDE.md、MCP、skills 与 lead 的派生提示；lead 对话历史不继承；--setting-sources 受限列表同样作用于队友" ;
@@ -15742,6 +15793,16 @@ cc:doc_large_codebase_layered_claude_md a cc:MemoryContext ;
     cc:note_integrates_with "分层 CLAUDE.md 是大型仓库工作流中按目录聚焦约定的记忆上下文方案" ;
     cc:rel_integrates_with cc:wf_monorepo_overview ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md" .
+
+cc:doc_perm_compound_command_separators a cc:PermissionMode ;
+    rdfs:label "Bash 复合命令分隔符与逐条放行规则" ;
+    rdfs:comment "Bash 规则识别 &&、||、;、|、|&、& 与换行等命令分隔符；复合命令要无提示运行，每个子命令都需匹配允许规则或属于只读命令，单条前缀规则不会放行整条复合命令。" ;
+    cc:attribute_area "permission-bash" ;
+    cc:attribute_doc_concept "compound-commands" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "复合命令与参数匹配共同构成 Bash 权限规则" ;
+    cc:rel_constrained_by cc:perm_param_match ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:doc_routine_github_trigger a cc:CIIntegration ;
     rdfs:label "定时任务 GitHub trigger：仓库事件触发运行" ;
@@ -16311,14 +16372,6 @@ cc:wf_test_generation a cc:Skill ;
     cc:note_integrates_with "测试生成衔接编辑能力" ;
     cc:rel_integrates_with cc:cap_multi_file_editing .
 
-cc:workspace_trust_scope a cc:SecurityBoundary ;
-    rdfs:label "工作区信任范围：仓库根目录、目录起点与会话级主目录信任" ;
-    rdfs:comment "记录工作区信任判定边界：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；主目录启动仅当前会话有效且不落盘。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T05:31:15Z" ;
-    cc:attribute_topic "workspace-trust" ;
-    cc:licenseStatus "official-public-document-entry" ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
-
 cc:APISurface a owl:Class ;
     rdfs:label "APISurface" ;
     cc:rel_instance_of cc:cli_flag_betas,
@@ -16686,6 +16739,14 @@ cc:wf_pr_summary_review a cc:Capability ;
     cc:note_integrates_with "PR 评审流程衔接会话与 PR 关联" ;
     cc:rel_integrates_with cc:wf_pr_session_link .
 
+cc:workspace_trust_scope a cc:SecurityBoundary ;
+    rdfs:label "工作区信任范围：仓库根目录、目录起点与会话级主目录信任" ;
+    rdfs:comment "记录工作区信任判定边界：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；主目录启动仅当前会话有效且不落盘。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T05:31:15Z" ;
+    cc:attribute_topic "workspace-trust" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
 cc:cfg_precedence_stack a cc:Capability ;
     rdfs:label "设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户" ;
     rdfs:comment "同名键取最高层级值；托管设置不可被本地文件或 --settings 覆盖；环境变量不在栈内，按变量-键配对规则单独判定" ;
@@ -16840,15 +16901,6 @@ cc:setting_managed_source a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "托管策略属于权限与策略边界" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
-
-cc:settings_cloud_session_scope a cc:Capability ;
-    rdfs:label "云会话设置可达范围" ;
-    rdfs:comment "云会话运行于仓库新克隆；用户与项目本地设置不读取；托管 managed-settings.json/MDM 不到达云会话，仅服务器托管设置可达；项目线程内共享项目文件的权限规则、hooks、env 不应用" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "云会话仅接收服务器托管设置",
-        "设置范围衔接云会话运行形态" ;
-    cc:rel_integrates_with cc:sched_cloud,
-        cc:settings_managed .
 
 cc:settings_project_shared a cc:Capability ;
     rdfs:label "共享项目设置 .claude/settings.json" ;
@@ -17080,6 +17132,15 @@ cc:session_script_json a cc:Session ;
     cc:licenseStatus "能力派生" ;
     cc:note_connects_via "结构化输出依托 transcript 记录的会话数据" ;
     cc:rel_connects_via cc:session_transcript .
+
+cc:settings_cloud_session_scope a cc:Capability ;
+    rdfs:label "云会话设置可达范围" ;
+    rdfs:comment "云会话运行于仓库新克隆；用户与项目本地设置不读取；托管 managed-settings.json/MDM 不到达云会话，仅服务器托管设置可达；项目线程内共享项目文件的权限规则、hooks、env 不应用" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "云会话仅接收服务器托管设置",
+        "设置范围衔接云会话运行形态" ;
+    cc:rel_integrates_with cc:sched_cloud,
+        cc:settings_managed .
 
 cc:surface_terminal a cc:Surface ;
     rdfs:label "终端 CLI 形态" ;
@@ -18336,6 +18397,7 @@ cc:PermissionMode a owl:Class ;
         cc:doc_perm_agent_subagent_rule,
         cc:doc_perm_cd_directory_rule,
         cc:doc_perm_compound_command_separators,
+        cc:doc_perm_compound_unparseable_trailing_operator,
         cc:doc_perm_powershell_alias_ast_compound_rule,
         cc:doc_perm_read_only_bash_commands,
         cc:doc_powershell_bash_deny_rule_link,
@@ -18616,6 +18678,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_network_proxy_authorization_source,
         cc:doc_non_utf8_edit_write_encoding_guard,
         cc:doc_perm_bash_rule_command_text_not_program_boundary,
+        cc:doc_perm_workspace_trust_home_session_only_no_disk,
         cc:doc_pr_steward_security_boundary,
         cc:doc_remote_trusted_devices,
         cc:doc_sandbox_filesystem_isolation,
@@ -19176,6 +19239,7 @@ cc:Capability a owl:Class ;
         cc:doc_cache_preserve_repo_edits,
         cc:doc_cache_ttl_request_lifetime,
         cc:doc_chrome_prerequisites,
+        cc:doc_cloud_thread_repo_permission_hooks_env_absent,
         cc:doc_code_mode_experimental_javascript_tool_calls_one_step,
         cc:doc_computer_use_downscaled_screenshots,
         cc:doc_context_subagent_final_summary_context_saving,
@@ -19250,12 +19314,14 @@ cc:Capability a owl:Class ;
         cc:doc_subagent_preload_skills,
         cc:doc_subagent_resume_slot_limit_boundary,
         cc:doc_subagent_scope_config,
+        cc:doc_team_config_members_name_agent_id_lead_type,
         cc:doc_team_size_token_coordination_boundary,
         cc:doc_team_subagent_definition_teammate,
         cc:doc_team_task_assign_claim_dependency,
         cc:doc_team_task_assignment_claim_workflow,
         cc:doc_team_task_claim_file_lock,
         cc:doc_team_task_size_unit_deliverable,
+        cc:doc_team_teammate_definition_skills_not_inherited,
         cc:doc_team_teammate_model_selection,
         cc:doc_team_todo_tools_environment_inheritance,
         cc:doc_tool_availability_check_runtime,

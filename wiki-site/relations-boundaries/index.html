@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>1916</strong> 个实例、<strong>3540</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>1921</strong> 个实例、<strong>3550</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -6706,6 +6706,24 @@
 <td>official-document-derived-entry</td>
 <td>Official Code Mode documentation: Code Mode is an experimental feature in which Claude writes JavaScript that makes several tool calls in one step; Claude Code runs that code in the session. It differs from direct Bash, Read, or Edit calls that wait for each result before the next decision. Experimental status means the feature may change or be removed in a release.</td>
 </tr>
+<tr>
+<td>doc_team_teammate_definition_skills_not_inherited</td>
+<td>队友定义 skills 字段不应用于队友；技能从项目与用户设置加载</td>
+<td>official-document-derived-entry</td>
+<td>Agent Teams 文档：子代理定义中的 <code>skills</code> 不会应用到队友；队友从项目和用户设置加载技能。该边界区分角色定义字段与运行时技能加载来源。</td>
+</tr>
+<tr>
+<td>doc_team_config_members_name_agent_id_lead_type</td>
+<td>团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead</td>
+<td>official-document-derived-entry</td>
+<td>团队配置 <code>members</code> 数组保存每名成员名称与 agent ID；Lead 条目 agent type 为 <code>team-lead</code>，队友条目使用派生时命名的类型；配置文件为运行态，不应手工编辑。</td>
+</tr>
+<tr>
+<td>doc_cloud_thread_repo_permission_hooks_env_absent</td>
+<td>项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env</td>
+<td>official-document-derived-entry</td>
+<td>云会话项目线程中，仓库 <code>.claude/settings.json</code> 的权限规则、hooks 与 env 不生效；云端配置应通过环境变量或对应云端设置边界处理。CLAUDE.md、skills、MCP、插件与凭证的携带范围由既有云会话设置条目记录。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -7258,6 +7276,12 @@
 <td>Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally</td>
 <td>official-document-derived-entry</td>
 <td>Official voice dictation documentation: recorded audio is streamed to Anthropic servers for transcription and is not processed locally. Eligibility also depends on a Claude.ai account and supported local session/platform conditions; this entry records the public data-handling boundary only and excludes any speech model or internal recognition implementation.</td>
+</tr>
+<tr>
+<td>doc_perm_workspace_trust_home_session_only_no_disk</td>
+<td>主目录启动的工作区信任仅当前会话有效且不落盘</td>
+<td>official-document-derived-entry</td>
+<td>工作区信任范围：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；从主目录启动时信任只保持当前会话，不写入磁盘。非交互 <code>-p</code> 与 SDK 会话不弹信任对话框。</td>
 </tr>
 </tbody>
 </table>
@@ -8950,6 +8974,12 @@
 <td>Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0</td>
 <td>official-public-documentation-entry</td>
 <td>官方文档记录两种关闭 Claude 自行启动 fork 的路径：拒绝 Agent(fork) 只阻止自动 fork 派生，环境变量关闭 fork 模式；fork 模式自 v2.1.302 默认开启，交互式终端场景自 v2.1.232 默认开启。边界：本条目记录公开开关与等待行为约束，不记录未公开内部派生策略。</td>
+</tr>
+<tr>
+<td>doc_perm_compound_unparseable_trailing_operator</td>
+<td>复合命令尾部空操作数不可解析时不拆分匹配</td>
+<td>official-document-derived-entry</td>
+<td>官方权限文档：当 <code>&amp;&amp;</code> 或 <code>\|\|</code> 后没有命令（如 <code>npm test &amp;&amp;</code>），命令视为不可解析；不会拆成子命令做 allow 规则匹配，因此前缀规则不能放行该命令。</td>
 </tr>
 </tbody>
 </table>
@@ -33004,6 +33034,66 @@
 <td>instance of</td>
 <td>Code Mode experimental JavaScript runs several tool calls in one step inside the session</td>
 <td>TBox class membership edge for the incremental documentation entry.</td>
+</tr>
+<tr>
+<td>PermissionMode</td>
+<td>instance of</td>
+<td>复合命令尾部空操作数不可解析时不拆分匹配</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>复合命令尾部空操作数不可解析时不拆分匹配</td>
+<td>受边界约束</td>
+<td>Bash 复合命令分隔符与逐条放行规则</td>
+<td>该边界只记录命令解析与规则匹配语义；不把未解析命令视为已获审批。</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>队友定义 skills 字段不应用于队友；技能从项目与用户设置加载</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>队友定义 skills 字段不应用于队友；技能从项目与用户设置加载</td>
+<td>集成</td>
+<td>Agent Teams：复用子代理定义作为队友角色</td>
+<td>技能加载挂载到既有队友角色复用锚点；不记录具体技能内容或排名。</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead</td>
+<td>集成</td>
+<td>Team config runtime state file（config.json 成员、session ID、tmux pane ID）</td>
+<td>成员标识结构挂到团队运行态配置；不推断成员之间的权限继承。</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env</td>
+<td>受边界约束</td>
+<td>云会话设置可达范围</td>
+<td>缺失项按官方可达范围建模；不把本地项目规则视为云端自动继承。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>主目录启动的工作区信任仅当前会话有效且不落盘</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>主目录启动的工作区信任仅当前会话有效且不落盘</td>
+<td>受边界约束</td>
+<td>工作区信任范围：仓库根目录、目录起点与会话级主目录信任</td>
+<td>信任边界挂载到既有工作区范围；不保存具体目录凭证或审批状态。</td>
 </tr>
 </tbody>
 </table>

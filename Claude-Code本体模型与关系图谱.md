@@ -1937,6 +1937,11 @@
 | doc_voice_dictation_audio_server_transcription_boundary | 安全与许可边界 | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | official-document-derived-entry | Official voice dictation documentation: recorded audio is streamed to Anthropic servers for transcription and is not processed locally. Eligibility also depends on a Claude.ai account and supported local session/platform conditions; this entry records the public data-handling boundary only and excludes any speech model or internal recognition implementation. |
 | doc_output_style_four_builtin_styles_keep_base_instructions | 核心能力 | Built-in output styles: four styles besides Default keep base instructions and add their own changes | official-document-derived-entry | Official output-style documentation: Claude Code starts in the Default style; the four other built-in styles retain those base instructions and add their own role, tone, or response-format changes. This distinguishes presentation output styles from project facts stored in CLAUDE.md and from hooks that enforce recurring actions. |
 | doc_code_mode_experimental_javascript_tool_calls_one_step | 核心能力 | Code Mode experimental JavaScript runs several tool calls in one step inside the session | official-document-derived-entry | Official Code Mode documentation: Code Mode is an experimental feature in which Claude writes JavaScript that makes several tool calls in one step; Claude Code runs that code in the session. It differs from direct Bash, Read, or Edit calls that wait for each result before the next decision. Experimental status means the feature may change or be removed in a release. |
+| doc_perm_compound_unparseable_trailing_operator | PermissionMode | 复合命令尾部空操作数不可解析时不拆分匹配 | official-document-derived-entry | 官方权限文档：当 `&&` 或 `//` 后没有命令（如 `npm test &&`），命令视为不可解析；不会拆成子命令做 allow 规则匹配，因此前缀规则不能放行该命令。 |
+| doc_team_teammate_definition_skills_not_inherited | 核心能力 | 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 | official-document-derived-entry | Agent Teams 文档：子代理定义中的 `skills` 不会应用到队友；队友从项目和用户设置加载技能。该边界区分角色定义字段与运行时技能加载来源。 |
+| doc_team_config_members_name_agent_id_lead_type | 核心能力 | 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead | official-document-derived-entry | 团队配置 `members` 数组保存每名成员名称与 agent ID；Lead 条目 agent type 为 `team-lead`，队友条目使用派生时命名的类型；配置文件为运行态，不应手工编辑。 |
+| doc_cloud_thread_repo_permission_hooks_env_absent | 核心能力 | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | official-document-derived-entry | 云会话项目线程中，仓库 `.claude/settings.json` 的权限规则、hooks 与 env 不生效；云端配置应通过环境变量或对应云端设置边界处理。CLAUDE.md、skills、MCP、插件与凭证的携带范围由既有云会话设置条目记录。 |
+| doc_perm_workspace_trust_home_session_only_no_disk | 安全与许可边界 | 主目录启动的工作区信任仅当前会话有效且不落盘 | official-document-derived-entry | 工作区信任范围：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；从主目录启动时信任只保持当前会话，不写入磁盘。非交互 `-p` 与 SDK 会话不弹信任对话框。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5482,6 +5487,16 @@
 | SecurityBoundary | instance_of | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | TBox class membership edge for the incremental documentation entry. |
 | Capability | instance_of | Built-in output styles: four styles besides Default keep base instructions and add their own changes | TBox class membership edge for the incremental documentation entry. |
 | Capability | instance_of | Code Mode experimental JavaScript runs several tool calls in one step inside the session | TBox class membership edge for the incremental documentation entry. |
+| PermissionMode | instance_of | 复合命令尾部空操作数不可解析时不拆分匹配 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 复合命令尾部空操作数不可解析时不拆分匹配 | 受边界约束 | Bash 复合命令分隔符与逐条放行规则 | 该边界只记录命令解析与规则匹配语义；不把未解析命令视为已获审批。 |
+| Capability | instance_of | 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 | 集成 | Agent Teams：复用子代理定义作为队友角色 | 技能加载挂载到既有队友角色复用锚点；不记录具体技能内容或排名。 |
+| Capability | instance_of | 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead | 集成 | Team config runtime state file（config.json 成员、session ID、tmux pane ID） | 成员标识结构挂到团队运行态配置；不推断成员之间的权限继承。 |
+| Capability | instance_of | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | 受边界约束 | 云会话设置可达范围 | 缺失项按官方可达范围建模；不把本地项目规则视为云端自动继承。 |
+| SecurityBoundary | instance_of | 主目录启动的工作区信任仅当前会话有效且不落盘 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 主目录启动的工作区信任仅当前会话有效且不落盘 | 受边界约束 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | 信任边界挂载到既有工作区范围；不保存具体目录凭证或审批状态。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
