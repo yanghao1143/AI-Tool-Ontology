@@ -4253,6 +4253,27 @@ cc:doc_sdk_custom_tool_optional_schema_required_default a cc:Capability ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
 
+cc:doc_sdk_custom_tool_resource_block a cc:Tool ;
+    rdfs:label "Custom-tool resource block: URI-identified inline text or blob content" ;
+    rdfs:comment "Resource block embeds URI-identified content in text or base64 blob; TypeScript carries binary resources, while Python drops binary resources and logs a warning." ;
+    cc:attribute_block_type "resource" ;
+    cc:attribute_protocol_reference "MCP CallToolResult type" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Resource block joins the documented tool-result content array block kinds." ;
+    cc:rel_integrates_with cc:doc_sdk_custom_tool_content_block_types ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools#resources" .
+
+cc:doc_sdk_custom_tool_structured_content a cc:Tool ;
+    rdfs:label "Custom-tool structuredContent: optional JSON raw values separate from content array" ;
+    rdfs:comment "structuredContent returns raw values Claude reads as exact fields instead of parsing text or image; Python requires a standalone MCP server to expose it." ;
+    cc:attribute_content_separation "structuredContent is optional and separate from content array" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "Python handler return forwarding boundary applies alongside structured content availability." ;
+    cc:note_integrates_with "StructuredContent belongs to a custom-tool handler result returned by the defined tool." ;
+    cc:rel_constrained_by cc:doc_sdk_custom_tool_error_is_error_raw_exception ;
+    cc:rel_integrates_with cc:doc_sdk_custom_tool_definition_four_parts ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools#return-structured-data" .
+
 cc:doc_sdk_hosting_deployment a cc:AgentSDK ;
     rdfs:label "Agent SDK Hosting：宿主应用部署位置" ;
     rdfs:comment "官方 Agent SDK Deployment 分组下的 Hosting 条目：描述把 SDK 代理应用部署到宿主环境的位置与部署主题；SDK 库许可边界不覆盖模型服务与 Claude Code 二进制。" ;
@@ -4310,6 +4331,15 @@ cc:doc_sdk_session_store_compaction_message_chain a cc:Session ;
     cc:note_integrates_with "Compaction-aware message chain boundary hangs on the existing SessionStore anchor." ;
     cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
+
+cc:doc_sdk_session_store_conformance_factory_empty_storage a cc:AgentSDK ;
+    rdfs:label "SessionStore conformance factory must provide fresh empty storage per contract" ;
+    rdfs:comment "Conformance tests reuse the same session keys, so each store must start empty; use an in-memory fake, unique key prefix, or fresh test database per factory call." ;
+    cc:attribute_test_runner "pytest optional; run_session_store_conformance accepts a zero-argument factory" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Fresh-store factory requirement extends the documented SessionStore conformance suite contract." ;
+    cc:rel_integrates_with cc:doc_sdk_session_store_conformance_suite ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage#validate-your-adapter" .
 
 cc:doc_sdk_session_store_conformance_optional_method_skip a cc:AgentSDK ;
     rdfs:label "SessionStore conformance suite skips optional-method tests when an adapter omits them" ;
@@ -4486,6 +4516,15 @@ cc:doc_sdk_stream_event_partial_messages a cc:AgentSDK ;
     cc:rel_integrates_with cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
 
+cc:doc_sdk_structured_output_error_subtype_result_check a cc:AgentSDK ;
+    rdfs:label "Structured-output failure subtype and is_error/absent structured_output result checks" ;
+    rdfs:comment "error_max_structured_output_retries covers validation retries or a fallback retraction with no successful retry; success subtype alone does not prove an answer exists." ;
+    cc:attribute_subtype "error_max_structured_output_retries" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Result subtype and absent-output checks extend the structured-output retry failure boundary." ;
+    cc:rel_integrates_with cc:doc_sdk_structured_output_schema_retry_error ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs#error-handling" .
+
 cc:doc_sdk_structured_output_format_annotation_not_enforced a cc:SecurityBoundary ;
     rdfs:label "JSON Schema format keyword accepted as annotation and not enforced by the SDK validator" ;
     rdfs:comment "Official schema boundary: standard JSON Schema basic types, enum, const, required, nested objects and $ref definitions are supported; the format keyword such as email is accepted as an annotation and the SDK validator does not enforce it. This records validation scope, not the validator's internal schema parser." ;
@@ -4554,16 +4593,16 @@ cc:doc_sdk_todo_creation_trigger_conditions a cc:Capability ;
     cc:rel_exposes cc:doc_sdk_todo_lifecycle_and_progress_watch ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking" .
 
-cc:doc_sdk_todo_tool_use_result_created_task_id a cc:Tool ;
-    rdfs:label "TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id" ;
-    rdfs:comment "Todo-tracking documentation: the TaskCreate input does not carry the assigned task ID. The paired user message carries the structured tool output in tool_use_result; for TaskCreate that output contains task.id and subject. A progress tracker matches the tool_result block to its tool_use call by tool_use_id before reading the returned task ID." ;
-    cc:attribute_correlation_key "tool_use_id" ;
-    cc:attribute_created_id_field "task.id" ;
-    cc:attribute_output_field "tool_use_result" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "Task ID result correlation anchored to todo lifecycle/progress observation entry." ;
+cc:doc_sdk_todo_stream_create_update_watch a cc:Tool ;
+    rdfs:label "TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair" ;
+    rdfs:comment "Monitor watch logs TaskCreate subjects and TaskUpdate status changes; input fields should be read defensively because stream input keeps the raw model-emitted shape." ;
+    cc:attribute_watched_blocks "['TaskCreate', 'TaskUpdate']" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_depends_on "Tracker correlation still relies on the paired tool_use_result task ID captured separately from streamed TaskCreate input." ;
+    cc:note_integrates_with "Stream create/update observation is a monitoring view over the documented todo lifecycle." ;
+    cc:rel_depends_on cc:doc_sdk_todo_tool_use_result_created_task_id ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md" .
+    cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking#monitor-todo-changes" .
 
 cc:doc_sdk_tool_search_five_result_default a cc:Capability ;
     rdfs:label "Tool search returns up to five most relevant tools per search by default" ;
@@ -16098,35 +16137,6 @@ cc:doc_sandbox_excluded_commands a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_sandbox_os_enforcement ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
-cc:doc_sdk_custom_tool_content_block_types a cc:Tool ;
-    rdfs:label "Tool result content array accepts text, image, audio, resource and resource_link blocks" ;
-    rdfs:comment "Agent SDK custom-tools documentation: the required content array may mix result block types text, image, audio, resource and resource_link. TypeScript saves audio to disk and returns a file-path text block; Python drops audio blocks and logs a warning. Resource links expose name, URI and description, with SDK language differences for structured link exposure." ;
-    cc:attribute_block_types "['text', 'image', 'audio', 'resource', 'resource_link']" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "Result block boundary anchored to custom-tool entry." ;
-    cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
-
-cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
-    rdfs:label "Custom tool definition: name, description, input schema and validated handler" ;
-    rdfs:comment "Agent SDK custom-tools documentation: a tool helper registers a unique callable name, a description Claude reads when choosing a call, the accepted input schema, and an async handler that receives validated arguments. The handler result separates required content blocks from optional structuredContent and isError metadata." ;
-    cc:attribute_parts "['name', 'description', 'input schema', 'handler']" ;
-    cc:attribute_result_fields "['content', 'structuredContent', 'isError']" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "Definition structure anchored to existing SDK custom-tool policy entry." ;
-    cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
-
-cc:doc_sdk_custom_tool_error_is_error_raw_exception a cc:SecurityBoundary ;
-    rdfs:label "Custom tool error: caught isError result versus uncaught raw exception continuation" ;
-    rdfs:comment "Agent SDK custom-tools documentation: the in-process MCP server catches an uncaught handler exception and returns the raw exception message as an error result; the agent loop continues. A handler that catches the failure and returns isError: true composes the message Claude reads, allowing added context. The error report determines wording, not whether the query fails." ;
-    cc:attribute_caught_isError "application-composed failure message" ;
-    cc:attribute_uncaught "raw exception message in error result" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_constrained_by "Error-message boundary anchored to custom-tool policy entry." ;
-    cc:rel_constrained_by cc:doc_sdk_custom_tool_annotation_and_access_policy ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
-
 cc:doc_sdk_custom_tool_in_process_server a cc:AgentSDK ;
     rdfs:label "SDK in-process MCP server wraps custom tools inside the host application" ;
     rdfs:comment "Agent SDK custom-tools documentation: createSdkMcpServer / create_sdk_mcp_server bundles listed tools into a server that runs in-process with the host application rather than as a separate MCP process; the server is supplied through query options under mcpServers / mcp_servers." ;
@@ -16158,16 +16168,6 @@ cc:doc_sdk_session_store_append_required_method a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage" .
 
-cc:doc_sdk_session_store_conformance_suite a cc:AgentSDK ;
-    rdfs:label "SessionStore adapter conformance suite checks append, load and optional method contract" ;
-    rdfs:comment "Session-storage documentation: both SDKs ship a conformance suite asserting the append, load and optional SessionStore method contract; optional-method tests skip when unimplemented. Python exposes run_session_store_conformance for a zero-argument factory returning a fresh isolated store; TypeScript copies the shared conformance test into the application suite." ;
-    cc:attribute_optional_methods "['listSessions', 'listSessionSummaries', 'delete', 'listSubkeys']" ;
-    cc:attribute_required_methods "['append', 'load']" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "Adapter validation anchored to external SessionStore interface." ;
-    cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
-
 cc:doc_sdk_session_store_list_sessions_method a cc:AgentSDK ;
     rdfs:label "SessionStore.listSessions optional project-session listing method" ;
     rdfs:comment "Optional listSessions(projectKey) returns sessionId and mtime entries; without listSessionSummaries, listing may fall back to loading each session." ;
@@ -16188,6 +16188,17 @@ cc:doc_sdk_structured_output_draft07_typed_parse a cc:AgentSDK ;
     cc:note_integrates_with "Schema dialect and typed parsing anchored to structured-output runtime entry." ;
     cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
+cc:doc_sdk_todo_tool_use_result_created_task_id a cc:Tool ;
+    rdfs:label "TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id" ;
+    rdfs:comment "Todo-tracking documentation: the TaskCreate input does not carry the assigned task ID. The paired user message carries the structured tool output in tool_use_result; for TaskCreate that output contains task.id and subject. A progress tracker matches the tool_result block to its tool_use call by tool_use_id before reading the returned task ID." ;
+    cc:attribute_correlation_key "tool_use_id" ;
+    cc:attribute_created_id_field "task.id" ;
+    cc:attribute_output_field "tool_use_result" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "Task ID result correlation anchored to todo lifecycle/progress observation entry." ;
+    cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md" .
 
 cc:doc_session_picker_hidden_loop_p_sdk_bg a cc:Session ;
     rdfs:label "Picker hides /loop, -p, Agent SDK and background sessions" ;
@@ -18352,6 +18363,45 @@ cc:doc_sandbox_dependency_bubblewrap_socat a cc:IntegrationArtifact ;
     cc:rel_depends_on cc:doc_sandbox_os_enforcement ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
+cc:doc_sdk_custom_tool_content_block_types a cc:Tool ;
+    rdfs:label "Tool result content array accepts text, image, audio, resource and resource_link blocks" ;
+    rdfs:comment "Agent SDK custom-tools documentation: the required content array may mix result block types text, image, audio, resource and resource_link. TypeScript saves audio to disk and returns a file-path text block; Python drops audio blocks and logs a warning. Resource links expose name, URI and description, with SDK language differences for structured link exposure." ;
+    cc:attribute_block_types "['text', 'image', 'audio', 'resource', 'resource_link']" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "Result block boundary anchored to custom-tool entry." ;
+    cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
+
+cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
+    rdfs:label "Custom tool definition: name, description, input schema and validated handler" ;
+    rdfs:comment "Agent SDK custom-tools documentation: a tool helper registers a unique callable name, a description Claude reads when choosing a call, the accepted input schema, and an async handler that receives validated arguments. The handler result separates required content blocks from optional structuredContent and isError metadata." ;
+    cc:attribute_parts "['name', 'description', 'input schema', 'handler']" ;
+    cc:attribute_result_fields "['content', 'structuredContent', 'isError']" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "Definition structure anchored to existing SDK custom-tool policy entry." ;
+    cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
+
+cc:doc_sdk_custom_tool_error_is_error_raw_exception a cc:SecurityBoundary ;
+    rdfs:label "Custom tool error: caught isError result versus uncaught raw exception continuation" ;
+    rdfs:comment "Agent SDK custom-tools documentation: the in-process MCP server catches an uncaught handler exception and returns the raw exception message as an error result; the agent loop continues. A handler that catches the failure and returns isError: true composes the message Claude reads, allowing added context. The error report determines wording, not whether the query fails." ;
+    cc:attribute_caught_isError "application-composed failure message" ;
+    cc:attribute_uncaught "raw exception message in error result" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_constrained_by "Error-message boundary anchored to custom-tool policy entry." ;
+    cc:rel_constrained_by cc:doc_sdk_custom_tool_annotation_and_access_policy ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
+
+cc:doc_sdk_session_store_conformance_suite a cc:AgentSDK ;
+    rdfs:label "SessionStore adapter conformance suite checks append, load and optional method contract" ;
+    rdfs:comment "Session-storage documentation: both SDKs ship a conformance suite asserting the append, load and optional SessionStore method contract; optional-method tests skip when unimplemented. Python exposes run_session_store_conformance for a zero-argument factory returning a fresh isolated store; TypeScript copies the shared conformance test into the application suite." ;
+    cc:attribute_optional_methods "['listSessions', 'listSessionSummaries', 'delete', 'listSubkeys']" ;
+    cc:attribute_required_methods "['append', 'load']" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "Adapter validation anchored to external SessionStore interface." ;
+    cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
+
 cc:doc_sdk_session_store_dual_write_boundary a cc:Session ;
     rdfs:label "SessionStore local-first dual-write: external store mirrors local transcript" ;
     rdfs:comment "Official session-storage reference: the CLI subprocess writes each transcript batch to local disk first; the SDK then forwards the same batch to the external store append() method. The store is a mirror, not a replacement for local transcript handling during a fresh run." ;
@@ -18371,16 +18421,6 @@ cc:doc_sdk_session_store_subagent_subpath a cc:Session ;
     cc:note_integrates_with "Subagent transcript address boundary hangs on the existing SessionStore anchor." ;
     cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
-
-cc:doc_sdk_structured_output_schema_retry_error a cc:AgentSDK ;
-    rdfs:label "Structured output validation re-prompts and returns error after retry limit" ;
-    rdfs:comment "Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes." ;
-    cc:attribute_area "structured-output-error-handling" ;
-    cc:attribute_failure_result "error instead of validated structured data" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "Validation retry and error boundary hangs on the existing structured-output schema anchor." ;
-    cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
 
 cc:doc_subagent_concurrent_limit a cc:Capability ;
     rdfs:label "Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`" ;
@@ -19057,6 +19097,16 @@ cc:doc_sdk_agent_loop_message_types a cc:AgentSDK ;
     cc:note_integrates_with "消息类型归属 SDK 会话循环接口。" ;
     cc:rel_integrates_with cc:sdk_cap_sessions ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
+
+cc:doc_sdk_structured_output_schema_retry_error a cc:AgentSDK ;
+    rdfs:label "Structured output validation re-prompts and returns error after retry limit" ;
+    rdfs:comment "Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes." ;
+    cc:attribute_area "structured-output-error-handling" ;
+    cc:attribute_failure_result "error instead of validated structured data" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Validation retry and error boundary hangs on the existing structured-output schema anchor." ;
+    cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
 
 cc:doc_session_scratchpad_dir a cc:IntegrationArtifact ;
     rdfs:label "会话暂存目录（Session scratchpad directory）" ;
@@ -19895,15 +19945,6 @@ cc:cli_subprocess_mode a cc:Surface ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_integrates_with cc:claude_code_cli .
 
-cc:doc_sdk_todo_lifecycle_and_progress_watch a cc:Tool ;
-    rdfs:label "Todo lifecycle states and structured progress-change observation" ;
-    rdfs:comment "Official todo-tracking reference: in sessions with task-tracking tools, Claude keeps a written todo list and updates item status; lifecycle states are Created/pending, Activated/in_progress, Completed, and Removed/deleted. This records lifecycle and observation behavior alongside the existing Task/TodoWrite tool anchors." ;
-    cc:attribute_provenance_timestamp "2026-11-28T12:08:51Z" ;
-    cc:attribute_states "['pending', 'in_progress', 'completed', 'deleted']" ;
-    cc:attribute_topic "Todo lifecycle and progress observation" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md" .
-
 cc:mcp_managed_config a cc:Capability ;
     rdfs:label "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单" ;
     rdfs:comment "组织集中下发固定服务器集：managedMcpServers 提供服务器，allowedMcpServers 与 deniedMcpServers 限制可连范围；被阻断服务器有对应可见提示" ;
@@ -20029,6 +20070,15 @@ cc:doc_sdk_custom_tool_annotation_and_access_policy a cc:Tool ;
     cc:note_connects_via "Custom tools are registered through the SDK in-process MCP server" ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
+
+cc:doc_sdk_todo_lifecycle_and_progress_watch a cc:Tool ;
+    rdfs:label "Todo lifecycle states and structured progress-change observation" ;
+    rdfs:comment "Official todo-tracking reference: in sessions with task-tracking tools, Claude keeps a written todo list and updates item status; lifecycle states are Created/pending, Activated/in_progress, Completed, and Removed/deleted. This records lifecycle and observation behavior alongside the existing Task/TodoWrite tool anchors." ;
+    cc:attribute_provenance_timestamp "2026-11-28T12:08:51Z" ;
+    cc:attribute_states "['pending', 'in_progress', 'completed', 'deleted']" ;
+    cc:attribute_topic "Todo lifecycle and progress observation" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md" .
 
 cc:tool_notebook_edit a cc:Tool ;
     rdfs:label "NotebookEdit Jupyter 单元格编辑工具" ;
@@ -21086,6 +21136,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_result_message_limit_subtype,
         cc:doc_sdk_session_key_identity,
         cc:doc_sdk_session_store_append_required_method,
+        cc:doc_sdk_session_store_conformance_factory_empty_storage,
         cc:doc_sdk_session_store_conformance_optional_method_skip,
         cc:doc_sdk_session_store_conformance_suite,
         cc:doc_sdk_session_store_entry_transcript_record,
@@ -21099,6 +21150,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_sessionstore_multi_host_durability,
         cc:doc_sdk_stream_event_partial_messages,
         cc:doc_sdk_structured_output_draft07_typed_parse,
+        cc:doc_sdk_structured_output_error_subtype_result_check,
         cc:doc_sdk_structured_output_output_format_option,
         cc:doc_sdk_structured_output_schema_retry_error,
         cc:doc_sdk_structured_output_schema_runtime,
@@ -21921,9 +21973,12 @@ cc:Tool a owl:Class ;
         cc:doc_sdk_custom_tool_annotation_and_access_policy,
         cc:doc_sdk_custom_tool_content_block_types,
         cc:doc_sdk_custom_tool_definition_four_parts,
+        cc:doc_sdk_custom_tool_resource_block,
+        cc:doc_sdk_custom_tool_structured_content,
         cc:doc_sdk_structured_output_tool_call_stream_contract,
         cc:doc_sdk_todo_active_form_progress_label,
         cc:doc_sdk_todo_lifecycle_and_progress_watch,
+        cc:doc_sdk_todo_stream_create_update_watch,
         cc:doc_sdk_todo_tool_use_result_created_task_id,
         cc:doc_todo_creation_conditions_for_multistep_work,
         cc:doc_tool_notebook_replace_cell_clears_outputs,

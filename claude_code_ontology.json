@@ -28107,6 +28107,80 @@
         "bare_mode_socket": false,
         "noninteractive_dialog": "approval dialog unavailable"
       }
+    },
+    {
+      "id": "doc_sdk_custom_tool_resource_block",
+      "class": "Tool",
+      "label": "Custom-tool resource block: URI-identified inline text or blob content",
+      "license_status": "official-public-documentation",
+      "permissions": "Tool handler returns a resource block; URI is a reference label, not a path read by the SDK.",
+      "summary": "Resource block embeds URI-identified content in text or base64 blob; TypeScript carries binary resources, while Python drops binary resources and logs a warning.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools#resources"
+      ],
+      "attributes": {
+        "block_type": "resource",
+        "protocol_reference": "MCP CallToolResult type"
+      }
+    },
+    {
+      "id": "doc_sdk_custom_tool_structured_content",
+      "class": "Tool",
+      "label": "Custom-tool structuredContent: optional JSON raw values separate from content array",
+      "license_status": "official-public-documentation",
+      "permissions": "Handler returns structuredContent as exact JSON fields; Python in-process SDK forwards only content and is_error.",
+      "summary": "structuredContent returns raw values Claude reads as exact fields instead of parsing text or image; Python requires a standalone MCP server to expose it.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools#return-structured-data"
+      ],
+      "attributes": {
+        "content_separation": "structuredContent is optional and separate from content array"
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_conformance_factory_empty_storage",
+      "class": "AgentSDK",
+      "label": "SessionStore conformance factory must provide fresh empty storage per contract",
+      "license_status": "official-public-documentation",
+      "permissions": "Adapter factory returns isolated backing storage on each conformance call; constructor receives no arguments unless a lambda wraps configuration.",
+      "summary": "Conformance tests reuse the same session keys, so each store must start empty; use an in-memory fake, unique key prefix, or fresh test database per factory call.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage#validate-your-adapter"
+      ],
+      "attributes": {
+        "test_runner": "pytest optional; run_session_store_conformance accepts a zero-argument factory"
+      }
+    },
+    {
+      "id": "doc_sdk_structured_output_error_subtype_result_check",
+      "class": "AgentSDK",
+      "label": "Structured-output failure subtype and is_error/absent structured_output result checks",
+      "license_status": "official-public-documentation",
+      "permissions": "Consumer checks result subtype, is_error flag and presence of structured_output before treating the answer as valid.",
+      "summary": "error_max_structured_output_retries covers validation retries or a fallback retraction with no successful retry; success subtype alone does not prove an answer exists.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/structured-outputs#error-handling"
+      ],
+      "attributes": {
+        "subtype": "error_max_structured_output_retries"
+      }
+    },
+    {
+      "id": "doc_sdk_todo_stream_create_update_watch",
+      "class": "Tool",
+      "label": "TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair",
+      "license_status": "official-public-documentation",
+      "permissions": "Stream consumer inspects assistant tool_use blocks; repaired close-but-incorrect keys are not reflected in the stream.",
+      "summary": "Monitor watch logs TaskCreate subjects and TaskUpdate status changes; input fields should be read defensively because stream input keeps the raw model-emitted shape.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/todo-tracking#monitor-todo-changes"
+      ],
+      "attributes": {
+        "watched_blocks": [
+          "TaskCreate",
+          "TaskUpdate"
+        ]
+      }
     }
   ],
   "relations": [
@@ -63560,6 +63634,69 @@
       "target_id": "doc_cross_session_inbox_socket",
       "target_label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
       "channel_or_note": "The non-interactive session reuses the documented inbox socket transport boundary."
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_resource_block",
+      "source_label": "Custom-tool resource block: URI-identified inline text or blob content",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_content_block_types",
+      "target_label": "Tool result content array accepts text, image, audio, resource and resource_link blocks",
+      "channel_or_note": "Resource block joins the documented tool-result content array block kinds."
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_structured_content",
+      "source_label": "Custom-tool structuredContent: optional JSON raw values separate from content array",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_definition_four_parts",
+      "target_label": "Custom tool definition: name, description, input schema and validated handler",
+      "channel_or_note": "StructuredContent belongs to a custom-tool handler result returned by the defined tool."
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_structured_content",
+      "source_label": "Custom-tool structuredContent: optional JSON raw values separate from content array",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_custom_tool_error_is_error_raw_exception",
+      "target_label": "Custom tool error: caught isError result versus uncaught raw exception continuation",
+      "channel_or_note": "Python handler return forwarding boundary applies alongside structured content availability."
+    },
+    {
+      "source_id": "doc_sdk_session_store_conformance_factory_empty_storage",
+      "source_label": "SessionStore conformance factory must provide fresh empty storage per contract",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_session_store_conformance_suite",
+      "target_label": "SessionStore adapter conformance suite checks append, load and optional method contract",
+      "channel_or_note": "Fresh-store factory requirement extends the documented SessionStore conformance suite contract."
+    },
+    {
+      "source_id": "doc_sdk_structured_output_error_subtype_result_check",
+      "source_label": "Structured-output failure subtype and is_error/absent structured_output result checks",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_structured_output_schema_retry_error",
+      "target_label": "Structured output validation re-prompts and returns error after retry limit",
+      "channel_or_note": "Result subtype and absent-output checks extend the structured-output retry failure boundary."
+    },
+    {
+      "source_id": "doc_sdk_todo_stream_create_update_watch",
+      "source_label": "TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_todo_lifecycle_and_progress_watch",
+      "target_label": "Todo lifecycle states and structured progress-change observation",
+      "channel_or_note": "Stream create/update observation is a monitoring view over the documented todo lifecycle."
+    },
+    {
+      "source_id": "doc_sdk_todo_stream_create_update_watch",
+      "source_label": "TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_sdk_todo_tool_use_result_created_task_id",
+      "target_label": "TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id",
+      "channel_or_note": "Tracker correlation still relies on the paired tool_use_result task ID captured separately from streamed TaskCreate input."
     }
   ],
   "boundaries": [

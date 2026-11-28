@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2189** 个实例、**3939** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2194** 个实例、**3946** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -85,6 +85,8 @@
 | doc_headless_subagent_stream_parent_tool_use_id | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership | official-public-docs-derived | Official headless/streaming documentation: assistant and user messages emitted for subagents or subagent-running skills appear in the stream; parent_tool_use_id identifies the run that owns the message, while main-conversation messages carry null. The first forked-skill or foreground subagent message is a user message holding the driving prompt or skill content. |
 | doc_headless_api_retry_system_event | system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure | official-public-docs-derived | Official headless documentation: when an API request fails with a retryable error, Claude Code emits system/api_retry before retrying. The event carries attempt, max_retries, retry_delay_ms and reason; on 401/403 apiKeyHelper credential rejection, the first two retries are quiet on v2.1.246+ and the event starts on the third consecutive retry, while quiet attempts still count toward attempt. |
 | doc_sessionstore_ts_sdk_methods_accept_store_option | TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied | official-public-docs-derived | Official session-storage documentation: query, startup, listSessions, getSessionInfo, getSessionMessages, renameSession, tagSession, deleteSession and forkSession accept the sessionStore option and operate against that store instead of the local filesystem when it is provided. This defines the SDK entry-point surface that an adapter must serve; it does not by itself describe adapter deletion semantics. |
+| doc_sdk_session_store_conformance_factory_empty_storage | SessionStore conformance factory must provide fresh empty storage per contract | official-public-documentation | Conformance tests reuse the same session keys, so each store must start empty; use an in-memory fake, unique key prefix, or fresh test database per factory call. |
+| doc_sdk_structured_output_error_subtype_result_check | Structured-output failure subtype and is_error/absent structured_output result checks | official-public-documentation | error_max_structured_output_retries covers validation retries or a fallback retraction with no successful retry; success subtype alone does not prove an answer exists. |
 
 ## 模型 Client SDK
 
@@ -2075,6 +2077,9 @@
 | fix_artifact_design_system_file_list_retained | Artifact deck/design retains migrated design-system README file load list | official-public-docs-derived | Official 2.1.332 changelog: when a long README in a design system moved from standalone Claude Design, Claude previously lost the list of files to load when starting a deck or design; the fix retains that file list. This is an Artifact design-asset preservation boundary, not a separate model or permission rule. |
 | doc_artifact_republish_same_url_session_update | Artifact republished to the same URL; another session needs URL or /artifacts attachment | official-public-docs-derived | Official Artifacts documentation: revisions and long-running progress updates publish again to the same artifact URL. To update that artifact from a different session, Claude needs its URL or an /artifacts attachment; without either, the session creates a new artifact. |
 | doc_custom_tool_image_block_inline_base64 | Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk | official-public-docs-derived | Official custom-tools documentation: an image block carries inline base64 bytes with no URL field. To return a URL image, the handler fetches bytes and base64-encodes them; PNG, JPEG, GIF and WebP reach Claude as visual input, and any other image type is saved to disk where Claude receives a file path as text. Raw base64 must omit the data:image/...;base64, prefix. |
+| doc_sdk_custom_tool_resource_block | Custom-tool resource block: URI-identified inline text or blob content | official-public-documentation | Resource block embeds URI-identified content in text or base64 blob; TypeScript carries binary resources, while Python drops binary resources and logs a warning. |
+| doc_sdk_custom_tool_structured_content | Custom-tool structuredContent: optional JSON raw values separate from content array | official-public-documentation | structuredContent returns raw values Claude reads as exact fields instead of parsing text or image; Python requires a standalone MCP server to expose it. |
+| doc_sdk_todo_stream_create_update_watch | TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair | official-public-documentation | Monitor watch logs TaskCreate subjects and TaskUpdate status changes; input fields should be read defensively because stream input keeps the raw model-emitted shape. |
 
 ## 关系清单
 
@@ -6019,6 +6024,13 @@
 | Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks | 受边界约束 | EnterWorktree 进入 Git Worktree 工具 | Lock lifecycle constrains worktree creation, sweep and cleanup for agent-owned worktrees. |
 | Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | Non-interactive socket and expiry rules extend the accept/hold/refuse inbound control boundary. |
 | Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket | 集成 | Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary | The non-interactive session reuses the documented inbox socket transport boundary. |
+| Custom-tool resource block: URI-identified inline text or blob content | 集成 | Tool result content array accepts text, image, audio, resource and resource_link blocks | Resource block joins the documented tool-result content array block kinds. |
+| Custom-tool structuredContent: optional JSON raw values separate from content array | 集成 | Custom tool definition: name, description, input schema and validated handler | StructuredContent belongs to a custom-tool handler result returned by the defined tool. |
+| Custom-tool structuredContent: optional JSON raw values separate from content array | 受边界约束 | Custom tool error: caught isError result versus uncaught raw exception continuation | Python handler return forwarding boundary applies alongside structured content availability. |
+| SessionStore conformance factory must provide fresh empty storage per contract | 集成 | SessionStore adapter conformance suite checks append, load and optional method contract | Fresh-store factory requirement extends the documented SessionStore conformance suite contract. |
+| Structured-output failure subtype and is_error/absent structured_output result checks | 集成 | Structured output validation re-prompts and returns error after retry limit | Result subtype and absent-output checks extend the structured-output retry failure boundary. |
+| TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair | 集成 | Todo lifecycle states and structured progress-change observation | Stream create/update observation is a monitoring view over the documented todo lifecycle. |
+| TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair | 依赖 | TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id | Tracker correlation still relies on the paired tool_use_result task ID captured separately from streamed TaskCreate input. |
 
 ## 边界规则
 

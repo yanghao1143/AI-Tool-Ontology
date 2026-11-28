@@ -10987,6 +10987,31 @@
     rdfs:comment "Official cross-session messaging documentation: a claude -p session binds an inbox socket like an interactive session, so a long-running worker can receive messages and appears in the listing; bare-mode sessions do not bind the socket, cannot receive messages, and do not appear. A non-interactive session cannot show an approval dialog; a held message keeps the dialogExpiry deadline, five minutes by default, and is delivered if an allow mode or setting applies before expiry, otherwise dropped and reported expired to a reachable sender." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_sdk_custom_tool_resource_block a :Tool ;
+    rdfs:label "Custom-tool resource block: URI-identified inline text or blob content" ;
+    rdfs:comment "Resource block embeds URI-identified content in text or base64 blob; TypeScript carries binary resources, while Python drops binary resources and logs a warning." ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_sdk_custom_tool_structured_content a :Tool ;
+    rdfs:label "Custom-tool structuredContent: optional JSON raw values separate from content array" ;
+    rdfs:comment "structuredContent returns raw values Claude reads as exact fields instead of parsing text or image; Python requires a standalone MCP server to expose it." ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_sdk_session_store_conformance_factory_empty_storage a :AgentSDK ;
+    rdfs:label "SessionStore conformance factory must provide fresh empty storage per contract" ;
+    rdfs:comment "Conformance tests reuse the same session keys, so each store must start empty; use an in-memory fake, unique key prefix, or fresh test database per factory call." ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_sdk_structured_output_error_subtype_result_check a :AgentSDK ;
+    rdfs:label "Structured-output failure subtype and is_error/absent structured_output result checks" ;
+    rdfs:comment "error_max_structured_output_retries covers validation retries or a fallback retraction with no successful retry; success subtype alone does not prove an answer exists." ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_sdk_todo_stream_create_update_watch a :Tool ;
+    rdfs:label "TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair" ;
+    rdfs:comment "Monitor watch logs TaskCreate subjects and TaskUpdate status changes; input fields should be read defensively because stream input keeps the raw model-emitted shape." ;
+    :licenseStatus "official-public-documentation" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -22803,3 +22828,24 @@
 
 :doc_cross_session_noninteractive_inbound_socket_and_expiry :integrates_with :doc_cross_session_inbox_socket ;
     :relationNote "The non-interactive session reuses the documented inbox socket transport boundary." .
+
+:doc_sdk_custom_tool_resource_block :integrates_with :doc_sdk_custom_tool_content_block_types ;
+    :relationNote "Resource block joins the documented tool-result content array block kinds." .
+
+:doc_sdk_custom_tool_structured_content :integrates_with :doc_sdk_custom_tool_definition_four_parts ;
+    :relationNote "StructuredContent belongs to a custom-tool handler result returned by the defined tool." .
+
+:doc_sdk_custom_tool_structured_content :constrained_by :doc_sdk_custom_tool_error_is_error_raw_exception ;
+    :relationNote "Python handler return forwarding boundary applies alongside structured content availability." .
+
+:doc_sdk_session_store_conformance_factory_empty_storage :integrates_with :doc_sdk_session_store_conformance_suite ;
+    :relationNote "Fresh-store factory requirement extends the documented SessionStore conformance suite contract." .
+
+:doc_sdk_structured_output_error_subtype_result_check :integrates_with :doc_sdk_structured_output_schema_retry_error ;
+    :relationNote "Result subtype and absent-output checks extend the structured-output retry failure boundary." .
+
+:doc_sdk_todo_stream_create_update_watch :integrates_with :doc_sdk_todo_lifecycle_and_progress_watch ;
+    :relationNote "Stream create/update observation is a monitoring view over the documented todo lifecycle." .
+
+:doc_sdk_todo_stream_create_update_watch :depends_on :doc_sdk_todo_tool_use_result_created_task_id ;
+    :relationNote "Tracker correlation still relies on the paired tool_use_result task ID captured separately from streamed TaskCreate input." .
