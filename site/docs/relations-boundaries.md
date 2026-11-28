@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2165** 个实例、**3906** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2169** 个实例、**3914** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1055,6 +1055,8 @@
 | doc_tool_search_registered_tool_scope_mcp_and_custom | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | official-public-docs-derived | Official tool-search scope: search applies to all registered tools, whether they come from remote MCP servers or custom SDK MCP servers. The auto threshold counts every deferrable tool definition that tool search can withhold. This records the public coverage boundary; tool discovery scoring internals are not inferred. |
 | doc_env_settings_removed_variable_next_launch | Settings env variable removal: running session retains value; unset applies only at next launch | official-public-docs-derived | Official settings environment-variable boundary: new or changed env block values apply to a running session when saved, but deleting a variable from settings.json does not unset it in that session. Removal takes effect on the next Claude Code launch; startup-once features such as telemetry export keep their startup values until relaunch. This records configuration lifecycle, not process environment internals. |
 | doc_action_skill_prompt_invocation_boundary | Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install | official-public-docs-derived | Official Action use case: the prompt input accepts a skill invocation as well as plain text. Repository .claude/skills/ files are available after actions/checkout; a packaged plugin skill requires the plugin to be installed through plugin_marketplaces and plugins, then called as the namespaced /plugin-name:skill-name prompt. This entry records the public skill/tool-availability boundary, not plugin marketplace internals. |
+| setting_spinner_verbs | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | official-public-docs-derived | Official settings reference: spinnerVerbs supplies an optional verbs array and mode. Append adds verbs to the built-in rotation; replace shows only configured verbs, but an empty verbs array keeps the built-in list. This setting controls only progress wording, not turn state, hooks, model selection or tool approval. |
+| fix_vscode_spinner_verbs_user_managed_settings | VS Code spinnerVerbs loaded from user and managed settings | official-public-docs-derived | Official 2.1.332 changelog: spinnerVerbs entries supplied through Claude Code user and managed settings were previously ignored in VS Code; the fix applies those configured progress verbs. Managed settings remain a separate policy source, while the key itself controls spinner wording only. |
 
 ## 安全与许可边界
 
@@ -2056,6 +2058,8 @@
 | doc_sdk_structured_output_tool_call_stream_contract | StructuredOutput tool call: injected schema-returning tool call and paired tool_result block | official-public-docs-derived | Official structured-output stream contract: when outputFormat or output_format is set, the message stream carries an undeclared StructuredOutput tool call. Its tool_use input is the object produced for the schema; a matching tool_result reports success, or is_error when the object does not match. Applications should skip StructuredOutput when displaying or logging tool calls. |
 | doc_sdk_todo_active_form_progress_label | Todo activeForm: optional in-progress display label carried by task tracker state | official-public-docs-derived | Official tracker state: a tracked task may carry subject, optional activeForm and status. The real-time progress view uses activeForm when a task is in_progress and activeForm exists; otherwise it shows subject. This records the public tracker field and display-selection boundary. |
 | doc_custom_tool_multi_tool_server_array | Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard | official-public-docs-derived | Official custom-tools documentation: an in-process MCP server exposes every tool listed in its tools array. With more than one tool on one server, allowedTools may name each tool separately or use a server wildcard such as mcp__weather__* to cover the whole exposed server group. This records the public registration and access-policy boundary; tool ranking internals are not inferred. |
+| fix_notebook_attachment_cell_type_refused | NotebookEdit refuses changing an attachment-bearing cell to a code cell | official-public-docs-derived | Official 2.1.332 changelog: NotebookEdit no longer saves an invalid notebook when an edit changes a cell's type. Converting a cell that contains attachments to a code cell is refused; the boundary applies to cell type transitions and preserves attachment-bearing notebook structure. |
+| fix_artifact_design_system_file_list_retained | Artifact deck/design retains migrated design-system README file load list | official-public-docs-derived | Official 2.1.332 changelog: when a long README in a design system moved from standalone Claude Design, Claude previously lost the list of files to load when starting a deck or design; the fix retains that file list. This is an Artifact design-asset preservation boundary, not a separate model or permission rule. |
 
 ## 关系清单
 
@@ -5967,6 +5971,14 @@
 | Rewind after /clear exposes a previous-session resume entry until exit or another session resumes | 集成 | 检查点回溯 Checkpointing | Cleared-session rewind entry hangs on the existing checkpoint session anchor. |
 | Session | instance of | Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | Summary preservation boundary hangs on the existing rewind action anchor. |
+| `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | 集成关联 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Spinner wording follows the existing settings precedence stack. |
+| `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | Managed-settings source remains distinct from the spinner verb configuration. |
+| NotebookEdit refuses changing an attachment-bearing cell to a code cell | 受边界约束 | NotebookEdit Jupyter 单元格编辑工具 | The refusal boundary hangs on the existing NotebookEdit tool anchor. |
+| NotebookEdit refuses changing an attachment-bearing cell to a code cell | 受边界约束 | NotebookEdit 拒绝把附件单元格改为代码 | Cell attachment refusal is grouped with the existing NotebookEdit attachment boundary. |
+| Artifact deck/design retains migrated design-system README file load list | 集成关联 | Artifact 制品发布工具 | Design-system file retention hangs on the existing Artifact tool anchor. |
+| Artifact deck/design retains migrated design-system README file load list | 依赖 | Artifact 幻灯片与设计遗漏组织设计系统修复 | The retained design-system list is grouped with the existing Artifact design-system boundary entry. |
+| VS Code spinnerVerbs loaded from user and managed settings | 集成关联 | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | The VS Code fix applies to the existing spinnerVerbs configuration anchor. |
+| VS Code spinnerVerbs loaded from user and managed settings | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | Managed settings source is preserved as the existing managed settings anchor. |
 
 ## 边界规则
 
