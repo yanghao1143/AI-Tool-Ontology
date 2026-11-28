@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2064</strong> 个实例、<strong>3750</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2084</strong> 个实例、<strong>3770</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -7084,6 +7084,18 @@
 <td>official-public-docs-derived</td>
 <td>Official environment-vars documentation: since v2.1.161 Claude Code attaches OTEL_RESOURCE_ATTRIBUTES keys to metric datapoint labels; set OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES to false to exclude them. Default inclusion applies to metric labels only.</td>
 </tr>
+<tr>
+<td>setting_always_thinking_enabled</td>
+<td>alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: alwaysThinkingEnabled=false turns extended thinking off for every session; true has no effect because thinking is on by default. On models that always think, false has no effect; third-party providers omit the thinking parameter instead of disabling adaptive reasoning. MAX_THINKING_TOKENS overrides this key for one session.</td>
+</tr>
+<tr>
+<td>setting_fast_mode_per_session_opt_in</td>
+<td>fastModePerSessionOptIn: require each session to opt in to saved fast mode</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: when fastModePerSessionOptIn is true, a saved fastMode=true no longer enables fast mode at session start; each session must run /fast if desired. A fastMode value passed through --settings still counts unless managed settings set this key. Team or Enterprise owners can deploy it through server-managed settings; managed setting refuses /fast on in non-interactive, VS Code extension and cloud sessions.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -7762,6 +7774,84 @@
 <td>sandbox.network.deniedDomains 阻断出站域名</td>
 <td>official-public-docs-derived</td>
 <td>使用与 allowedDomains 相同的通配符、端口和 IPv6 语法阻断域名；即使同时匹配允许条目，被拒绝域名仍保持阻断。</td>
+</tr>
+<tr>
+<td>setting_sandbox_ignore_violations</td>
+<td>sandbox.ignoreViolations: suppress expected denied-path violation reports without removing the block</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: ignoreViolations maps command substrings to violation substrings, usually paths, so expected probes such as a tool checking /etc/hosts do not appear as violations. The sandbox still blocks the access; only the report is suppressed. Project and local settings have limits under an admin-required sandbox.</td>
+</tr>
+<tr>
+<td>setting_sandbox_weaker_nested_sandbox</td>
+<td>sandbox.enableWeakerNestedSandbox: reuse container /proc instead of mounting a fresh one</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: inside an unprivileged Docker container, bubblewrap cannot mount a fresh /proc. enableWeakerNestedSandbox=true bind-mounts the container's existing /proc, exposing process information a fresh mount would hide. The official boundary states this reduces security and should be used only when the outer container already provides isolation; Linux and WSL2 only.</td>
+</tr>
+<tr>
+<td>setting_sandbox_weaker_network_isolation</td>
+<td>sandbox.enableWeakerNetworkIsolation: macOS trustd access for Go CLI TLS verification behind a MITM proxy</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: enableWeakerNetworkIsolation lets macOS sandboxed commands reach com.apple.trustd.agent so Go tools such as gh, gcloud and terraform can verify TLS when network.httpProxyPort is used with a MITM proxy and custom CA. The documentation states this opens a potential data-exfiltration path through the trust service; without a MITM proxy, excludedCommands is the recommended alternative.</td>
+</tr>
+<tr>
+<td>setting_sandbox_allow_apple_events</td>
+<td>sandbox.allowAppleEvents: permit macOS Apple Events from sandboxed commands</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: allowAppleEvents lets open, osascript and URL-opening tools send Apple Events on macOS; without it they fail with error -600. The documentation states this removes code-execution isolation: sandboxed commands can launch other unsandboxed applications and send AppleScript to running apps, subject to macOS TCC automation consent. Use excludedCommands for a single trusted tool when isolation must be kept.</td>
+</tr>
+<tr>
+<td>setting_sandbox_allow_nested_user_namespaces</td>
+<td>sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: allowNestedUserNamespaces lets Chromium/Electron sandboxes, nested bubblewrap and unshare create namespaces on Linux and WSL2. Enabling it turns off a security boundary: sandboxed code can end up outside the sandbox, and protected paths or credential-files entries must not be relied on to stop a malicious command. Project/local true values are ignored; a subprocess env-scrub setting also ignores true from every source.</td>
+</tr>
+<tr>
+<td>setting_sandbox_credentials_plaintext_inject</td>
+<td>sandbox.credentials.allowPlaintextInject: allow masked-credential injection on plain HTTP</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: allowPlaintextInject permits mask substitution on plain HTTP as well as TLS-terminated HTTPS. On plain HTTP the upstream identity is unverified and the credential travels in cleartext, so the official guidance leaves it off outside trusted test networks. The setting honors only user, managed and --settings sources for mask behavior.</td>
+</tr>
+<tr>
+<td>setting_sandbox_credentials_aws_pairs</td>
+<td>sandbox.credentials.awsPairs: group custom-named masked variables into one AWS SigV4 credential</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: awsPairs links accessKeyIdVar, secretAccessKeyVar and optional sessionTokenVar entries for non-standard AWS variable names; the conventional AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN trio pairs automatically. Each named variable must be a whole-value mask envVars entry without extract or decode, and fills one slot across all pairs. The proxy re-signs only on hosts named in the access key entry's injectHosts.</td>
+</tr>
+<tr>
+<td>setting_sandbox_credentials_sigv4</td>
+<td>sandbox.credentials.sigv4: deny or passthrough policy for non-resignable AWS request forms</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: sigv4 chooses what the proxy does with streaming aws-chunked uploads, presigned URLs and SigV4A asymmetric signatures that it cannot re-sign. Each form can be deny, which fails the request, or passthrough, which forwards the request signed with the masked placeholder so AWS rejects it. This applies only to requests signed with a masked pair's placeholder access key ID; unset defaults to deny for every form.</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_all_unix_sockets</td>
+<td>sandbox.network.allowAllUnixSockets: allow every sandboxed Unix/VM socket connection</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: allowAllUnixSockets=true permits sandboxed commands to connect to every Unix socket; on Linux and WSL2 it also permits AF_VSOCK VM sockets. The Linux/WSL2 seccomp filter otherwise blocks AF_UNIX calls when present; on macOS only paths listed in allowUnixSockets are permitted. On WSL2, true also reopens the interop socket used to launch Windows binaries such as cmd.exe and powershell.exe.</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_allow_local_binding</td>
+<td>sandbox.network.allowLocalBinding: macOS sandboxed port listening and localhost connections</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: allowLocalBinding lets macOS sandboxed commands listen on network ports, for example to start a dev server, and connect to any localhost port. A command listening on a non-loopback address can accept connections from other machines. The key has no effect on Linux and WSL2, where each sandboxed command has its own loopback interface.</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_allow_mach_lookup</td>
+<td>sandbox.network.allowMachLookup: list permitted macOS XPC/Mach service names</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: allowMachLookup lists additional XPC and Mach service names the macOS sandbox may look up, such as services used by the iOS Simulator or Playwright. A trailing single wildcard matches a prefix; a standalone wildcard matches every service. Listed services reachable from the sandbox are not confined by the sandbox as to what those services do for the command.</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_allow_managed_domains_only</td>
+<td>sandbox.network.allowManagedDomainsOnly: lock domain allowlist to managed settings</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: when allowManagedDomainsOnly is true, the sandbox honors only allowedDomains and WebFetch(domain:...) rules from managed settings, ignores domains from user, project, local and --settings files, and blocks non-allowed domains automatically instead of prompting. Denied domains still merge from every loaded source. While true, the sandbox is admin-required and only managed settings can set a proxy port.</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_tls_terminate</td>
+<td>sandbox.network.tlsTerminate: sandbox proxy TLS termination for HTTPS inspection and masked credentials</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: tlsTerminate makes the sandbox proxy terminate TLS so it can read HTTPS request contents. The feature is experimental; mask credential substitution requires it. An empty object generates an ephemeral session certificate authority, or caCertPath and caKeyPath select an own CA. A repository cannot enable it or supply a CA; among honored sources the highest-precedence value wins: managed settings, --settings, then user settings.</td>
 </tr>
 </tbody>
 </table>
@@ -9544,6 +9634,12 @@
 <td>Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode</td>
 <td>official-changelog-derived-entry</td>
 <td>Changelog 2.1.332: terminal and VS Code sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Google Cloud Agent Platform and Foundry start in auto mode when no mode is set; disableAutoMode set to disable stops this behavior. Records platform permission-mode default, not model weights or account credentials.</td>
+</tr>
+<tr>
+<td>setting_skip_dangerous_mode_permission_prompt</td>
+<td>skipDangerousModePermissionPrompt: suppress confirmation before entering bypassPermissions</td>
+<td>official-document-derived-entry</td>
+<td>Official settings-reference: skipDangerousModePermissionPrompt=true skips the confirmation dialog before a session enters bypassPermissions, whether via --dangerously-skip-permissions or defaultMode. The dialog normally appears; an untrusted repository cannot skip it. Background sessions count only user and managed settings. This records the confirmation-skip boundary, not a bypass mechanism.</td>
 </tr>
 </tbody>
 </table>
@@ -34990,6 +35086,126 @@
 <td>受边界约束</td>
 <td>Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control</td>
 <td>Raw API-body gate hangs on the existing export-control anchor.</td>
+</tr>
+<tr>
+<td>alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit</td>
+<td>integrates_with</td>
+<td>advisorModel 服务端顾问模型配置</td>
+<td>Model response setting anchored to existing advisor-model settings entry.</td>
+</tr>
+<tr>
+<td>fastModePerSessionOptIn: require each session to opt in to saved fast mode</td>
+<td>integrates_with</td>
+<td>fastMode 快速模式开关设置键</td>
+<td>Per-session opt-in rule anchored to existing fastMode setting entry.</td>
+</tr>
+<tr>
+<td>skipDangerousModePermissionPrompt: suppress confirmation before entering bypassPermissions</td>
+<td>constrained_by</td>
+<td>绕过权限 BypassPermissions</td>
+<td>Dangerous-mode confirmation gate anchored to existing bypassPermissions mode.</td>
+</tr>
+<tr>
+<td>sandbox.ignoreViolations: suppress expected denied-path violation reports without removing the block</td>
+<td>constrained_by</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>Violation reporting suppression anchored to OS-level sandbox enforcement.</td>
+</tr>
+<tr>
+<td>sandbox.enableWeakerNestedSandbox: reuse container /proc instead of mounting a fresh one</td>
+<td>constrained_by</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>Weakened nested-container isolation anchored to OS sandbox primitives.</td>
+</tr>
+<tr>
+<td>sandbox.enableWeakerNetworkIsolation: macOS trustd access for Go CLI TLS verification behind a MITM proxy</td>
+<td>constrained_by</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>Weakened macOS network isolation anchored to existing sandbox network isolation.</td>
+</tr>
+<tr>
+<td>sandbox.allowAppleEvents: permit macOS Apple Events from sandboxed commands</td>
+<td>constrained_by</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>Apple Events isolation widening anchored to OS-level sandbox enforcement.</td>
+</tr>
+<tr>
+<td>sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance</td>
+<td>constrained_by</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>Nested namespace permission anchored to OS sandbox enforcement and its loss-of-isolation warning.</td>
+</tr>
+<tr>
+<td>sandbox.bwrapPath: managed absolute path to a bubblewrap binary outside PATH</td>
+<td>depends_on</td>
+<td>Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter</td>
+<td>Managed bubblewrap path anchored to existing sandbox dependency entry.</td>
+</tr>
+<tr>
+<td>sandbox.socatPath: managed absolute path to the socat proxy binary outside PATH</td>
+<td>depends_on</td>
+<td>Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter</td>
+<td>Managed socat path anchored to existing sandbox dependency entry.</td>
+</tr>
+<tr>
+<td>sandbox.credentials.allowPlaintextInject: allow masked-credential injection on plain HTTP</td>
+<td>constrained_by</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>Plain HTTP credential injection boundary anchored to credential masking.</td>
+</tr>
+<tr>
+<td>sandbox.credentials.awsPairs: group custom-named masked variables into one AWS SigV4 credential</td>
+<td>constrained_by</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>Custom AWS credential pairing anchored to credential masking and signing boundary.</td>
+</tr>
+<tr>
+<td>sandbox.credentials.sigv4: deny or passthrough policy for non-resignable AWS request forms</td>
+<td>constrained_by</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>Non-resignable AWS request policy anchored to credential masking.</td>
+</tr>
+<tr>
+<td>sandbox.network.allowAllUnixSockets: allow every sandboxed Unix/VM socket connection</td>
+<td>constrained_by</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>Socket-wide allow rule anchored to existing sandbox network isolation.</td>
+</tr>
+<tr>
+<td>sandbox.network.allowLocalBinding: macOS sandboxed port listening and localhost connections</td>
+<td>constrained_by</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>Local binding permission anchored to sandbox network isolation.</td>
+</tr>
+<tr>
+<td>sandbox.network.allowMachLookup: list permitted macOS XPC/Mach service names</td>
+<td>constrained_by</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>Mach/XPC service allowlist anchored to network isolation.</td>
+</tr>
+<tr>
+<td>sandbox.network.allowManagedDomainsOnly: lock domain allowlist to managed settings</td>
+<td>constrained_by</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>Managed-only domain lock anchored to existing network isolation boundary.</td>
+</tr>
+<tr>
+<td>sandbox.network.httpProxyPort: custom local HTTP proxy for sandboxed traffic</td>
+<td>integrates_with</td>
+<td>Sandbox custom localhost proxy ports and corporate upstream proxy configuration</td>
+<td>HTTP proxy port anchored to existing custom-proxy documentation entry.</td>
+</tr>
+<tr>
+<td>sandbox.network.socksProxyPort: custom local SOCKS5 proxy for sandboxed traffic</td>
+<td>integrates_with</td>
+<td>Sandbox custom localhost proxy ports and corporate upstream proxy configuration</td>
+<td>SOCKS proxy port anchored to existing custom-proxy documentation entry.</td>
+</tr>
+<tr>
+<td>sandbox.network.tlsTerminate: sandbox proxy TLS termination for HTTPS inspection and masked credentials</td>
+<td>constrained_by</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>TLS termination boundary anchored to credential masking, because mask injection depends on it.</td>
 </tr>
 </tbody>
 </table>

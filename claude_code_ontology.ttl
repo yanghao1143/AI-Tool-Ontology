@@ -10362,6 +10362,106 @@
     rdfs:comment "Official observability documentation: OTEL_LOG_RAW_API_BODIES records full Anthropic Messages API request and response JSON as api_request_body and api_response_body log events. Inline bodies are truncated by default; file:<dir> keeps untruncated bodies on disk with a body_ref path. Bodies may include conversation history; extended-thinking content is redacted. Enabling it implies consent to what the preceding prompt, tool-detail and tool-content gates would reveal." ;
     :licenseStatus "official-public-docs-derived" .
 
+:setting_always_thinking_enabled a :Capability ;
+    rdfs:label "alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit" ;
+    rdfs:comment "Official settings-reference: alwaysThinkingEnabled=false turns extended thinking off for every session; true has no effect because thinking is on by default. On models that always think, false has no effect; third-party providers omit the thinking parameter instead of disabling adaptive reasoning. MAX_THINKING_TOKENS overrides this key for one session." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_fast_mode_per_session_opt_in a :Capability ;
+    rdfs:label "fastModePerSessionOptIn: require each session to opt in to saved fast mode" ;
+    rdfs:comment "Official settings-reference: when fastModePerSessionOptIn is true, a saved fastMode=true no longer enables fast mode at session start; each session must run /fast if desired. A fastMode value passed through --settings still counts unless managed settings set this key. Team or Enterprise owners can deploy it through server-managed settings; managed setting refuses /fast on in non-interactive, VS Code extension and cloud sessions." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_skip_dangerous_mode_permission_prompt a :PermissionMode ;
+    rdfs:label "skipDangerousModePermissionPrompt: suppress confirmation before entering bypassPermissions" ;
+    rdfs:comment "Official settings-reference: skipDangerousModePermissionPrompt=true skips the confirmation dialog before a session enters bypassPermissions, whether via --dangerously-skip-permissions or defaultMode. The dialog normally appears; an untrusted repository cannot skip it. Background sessions count only user and managed settings. This records the confirmation-skip boundary, not a bypass mechanism." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_ignore_violations a :SecurityBoundary ;
+    rdfs:label "sandbox.ignoreViolations: suppress expected denied-path violation reports without removing the block" ;
+    rdfs:comment "Official settings-reference: ignoreViolations maps command substrings to violation substrings, usually paths, so expected probes such as a tool checking /etc/hosts do not appear as violations. The sandbox still blocks the access; only the report is suppressed. Project and local settings have limits under an admin-required sandbox." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_weaker_nested_sandbox a :SecurityBoundary ;
+    rdfs:label "sandbox.enableWeakerNestedSandbox: reuse container /proc instead of mounting a fresh one" ;
+    rdfs:comment "Official settings-reference: inside an unprivileged Docker container, bubblewrap cannot mount a fresh /proc. enableWeakerNestedSandbox=true bind-mounts the container's existing /proc, exposing process information a fresh mount would hide. The official boundary states this reduces security and should be used only when the outer container already provides isolation; Linux and WSL2 only." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_weaker_network_isolation a :SecurityBoundary ;
+    rdfs:label "sandbox.enableWeakerNetworkIsolation: macOS trustd access for Go CLI TLS verification behind a MITM proxy" ;
+    rdfs:comment "Official settings-reference: enableWeakerNetworkIsolation lets macOS sandboxed commands reach com.apple.trustd.agent so Go tools such as gh, gcloud and terraform can verify TLS when network.httpProxyPort is used with a MITM proxy and custom CA. The documentation states this opens a potential data-exfiltration path through the trust service; without a MITM proxy, excludedCommands is the recommended alternative." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_allow_apple_events a :SecurityBoundary ;
+    rdfs:label "sandbox.allowAppleEvents: permit macOS Apple Events from sandboxed commands" ;
+    rdfs:comment "Official settings-reference: allowAppleEvents lets open, osascript and URL-opening tools send Apple Events on macOS; without it they fail with error -600. The documentation states this removes code-execution isolation: sandboxed commands can launch other unsandboxed applications and send AppleScript to running apps, subject to macOS TCC automation consent. Use excludedCommands for a single trusted tool when isolation must be kept." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_allow_nested_user_namespaces a :SecurityBoundary ;
+    rdfs:label "sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance" ;
+    rdfs:comment "Official settings-reference: allowNestedUserNamespaces lets Chromium/Electron sandboxes, nested bubblewrap and unshare create namespaces on Linux and WSL2. Enabling it turns off a security boundary: sandboxed code can end up outside the sandbox, and protected paths or credential-files entries must not be relied on to stop a malicious command. Project/local true values are ignored; a subprocess env-scrub setting also ignores true from every source." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_bwrap_path a :IntegrationArtifact ;
+    rdfs:label "sandbox.bwrapPath: managed absolute path to a bubblewrap binary outside PATH" ;
+    rdfs:comment "Official settings-reference: bwrapPath points the Linux/WSL2 sandbox at a bubblewrap binary installed outside PATH, such as a vendored copy on an air-gapped host. Claude Code uses it for startup dependency checks and each sandboxed command wrap. Only managed settings may set it; relative paths are dropped and fall back to PATH lookup." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_socat_path a :IntegrationArtifact ;
+    rdfs:label "sandbox.socatPath: managed absolute path to the socat proxy binary outside PATH" ;
+    rdfs:comment "Official settings-reference: socatPath points the sandbox network proxy at a socat binary installed outside PATH. Only managed settings may set it; relative paths are dropped and PATH lookup remains the fallback. This records the binary-location boundary, not network permissions themselves." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_credentials_plaintext_inject a :SecurityBoundary ;
+    rdfs:label "sandbox.credentials.allowPlaintextInject: allow masked-credential injection on plain HTTP" ;
+    rdfs:comment "Official settings-reference: allowPlaintextInject permits mask substitution on plain HTTP as well as TLS-terminated HTTPS. On plain HTTP the upstream identity is unverified and the credential travels in cleartext, so the official guidance leaves it off outside trusted test networks. The setting honors only user, managed and --settings sources for mask behavior." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_credentials_aws_pairs a :SecurityBoundary ;
+    rdfs:label "sandbox.credentials.awsPairs: group custom-named masked variables into one AWS SigV4 credential" ;
+    rdfs:comment "Official settings-reference: awsPairs links accessKeyIdVar, secretAccessKeyVar and optional sessionTokenVar entries for non-standard AWS variable names; the conventional AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN trio pairs automatically. Each named variable must be a whole-value mask envVars entry without extract or decode, and fills one slot across all pairs. The proxy re-signs only on hosts named in the access key entry's injectHosts." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_credentials_sigv4 a :SecurityBoundary ;
+    rdfs:label "sandbox.credentials.sigv4: deny or passthrough policy for non-resignable AWS request forms" ;
+    rdfs:comment "Official settings-reference: sigv4 chooses what the proxy does with streaming aws-chunked uploads, presigned URLs and SigV4A asymmetric signatures that it cannot re-sign. Each form can be deny, which fails the request, or passthrough, which forwards the request signed with the masked placeholder so AWS rejects it. This applies only to requests signed with a masked pair's placeholder access key ID; unset defaults to deny for every form." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_network_all_unix_sockets a :SecurityBoundary ;
+    rdfs:label "sandbox.network.allowAllUnixSockets: allow every sandboxed Unix/VM socket connection" ;
+    rdfs:comment "Official settings-reference: allowAllUnixSockets=true permits sandboxed commands to connect to every Unix socket; on Linux and WSL2 it also permits AF_VSOCK VM sockets. The Linux/WSL2 seccomp filter otherwise blocks AF_UNIX calls when present; on macOS only paths listed in allowUnixSockets are permitted. On WSL2, true also reopens the interop socket used to launch Windows binaries such as cmd.exe and powershell.exe." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_network_allow_local_binding a :SecurityBoundary ;
+    rdfs:label "sandbox.network.allowLocalBinding: macOS sandboxed port listening and localhost connections" ;
+    rdfs:comment "Official settings-reference: allowLocalBinding lets macOS sandboxed commands listen on network ports, for example to start a dev server, and connect to any localhost port. A command listening on a non-loopback address can accept connections from other machines. The key has no effect on Linux and WSL2, where each sandboxed command has its own loopback interface." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_network_allow_mach_lookup a :SecurityBoundary ;
+    rdfs:label "sandbox.network.allowMachLookup: list permitted macOS XPC/Mach service names" ;
+    rdfs:comment "Official settings-reference: allowMachLookup lists additional XPC and Mach service names the macOS sandbox may look up, such as services used by the iOS Simulator or Playwright. A trailing single wildcard matches a prefix; a standalone wildcard matches every service. Listed services reachable from the sandbox are not confined by the sandbox as to what those services do for the command." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_network_allow_managed_domains_only a :SecurityBoundary ;
+    rdfs:label "sandbox.network.allowManagedDomainsOnly: lock domain allowlist to managed settings" ;
+    rdfs:comment "Official settings-reference: when allowManagedDomainsOnly is true, the sandbox honors only allowedDomains and WebFetch(domain:...) rules from managed settings, ignores domains from user, project, local and --settings files, and blocks non-allowed domains automatically instead of prompting. Denied domains still merge from every loaded source. While true, the sandbox is admin-required and only managed settings can set a proxy port." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_network_http_proxy_port a :IntegrationArtifact ;
+    rdfs:label "sandbox.network.httpProxyPort: custom local HTTP proxy for sandboxed traffic" ;
+    rdfs:comment "Official settings-reference: httpProxyPort points the sandbox at a local TCP HTTP proxy instead of Claude Code's own proxy, used by organizations to inspect HTTPS, apply filtering or log requests. Once a proxy takes over filtering, Claude Code stops applying its domain lists and network prompts to traffic sent there. Set socksProxyPort too if the proxy must also carry SOCKS; unset means Claude Code runs its own HTTP proxy." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_network_socks_proxy_port a :IntegrationArtifact ;
+    rdfs:label "sandbox.network.socksProxyPort: custom local SOCKS5 proxy for sandboxed traffic" ;
+    rdfs:comment "Official settings-reference: socksProxyPort points the sandbox at a local SOCKS5 proxy instead of Claude Code's own SOCKS proxy. The proxy takes over filtering, and Claude Code stops applying domain lists and network prompts to traffic sent there. With only one of HTTP and SOCKS proxy set, Claude Code still runs its own proxy for the other protocol; unset means its own SOCKS proxy runs." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:setting_sandbox_network_tls_terminate a :SecurityBoundary ;
+    rdfs:label "sandbox.network.tlsTerminate: sandbox proxy TLS termination for HTTPS inspection and masked credentials" ;
+    rdfs:comment "Official settings-reference: tlsTerminate makes the sandbox proxy terminate TLS so it can read HTTPS request contents. The feature is experimental; mask credential substitution requires it. An empty object generates an ephemeral session certificate authority, or caCertPath and caKeyPath select an own CA. A repository cannot enable it or supply a CA; among honored sources the highest-precedence value wins: managed settings, --settings, then user settings." ;
+    :licenseStatus "official-document-derived-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -21611,3 +21711,63 @@
 
 :otel_log_raw_api_bodies_var :constrained_by :doc_sdk_otel_trace_link_enduser_and_export_control ;
     :relationNote "Raw API-body gate hangs on the existing export-control anchor." .
+
+:setting_always_thinking_enabled :integrates_with :setting_advisor_model ;
+    :relationNote "Model response setting anchored to existing advisor-model settings entry." .
+
+:setting_fast_mode_per_session_opt_in :integrates_with :cfg_fast_mode ;
+    :relationNote "Per-session opt-in rule anchored to existing fastMode setting entry." .
+
+:setting_skip_dangerous_mode_permission_prompt :constrained_by :perm_bypass ;
+    :relationNote "Dangerous-mode confirmation gate anchored to existing bypassPermissions mode." .
+
+:setting_sandbox_ignore_violations :constrained_by :doc_sandbox_os_enforcement ;
+    :relationNote "Violation reporting suppression anchored to OS-level sandbox enforcement." .
+
+:setting_sandbox_weaker_nested_sandbox :constrained_by :doc_sandbox_os_enforcement ;
+    :relationNote "Weakened nested-container isolation anchored to OS sandbox primitives." .
+
+:setting_sandbox_weaker_network_isolation :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "Weakened macOS network isolation anchored to existing sandbox network isolation." .
+
+:setting_sandbox_allow_apple_events :constrained_by :doc_sandbox_os_enforcement ;
+    :relationNote "Apple Events isolation widening anchored to OS-level sandbox enforcement." .
+
+:setting_sandbox_allow_nested_user_namespaces :constrained_by :doc_sandbox_os_enforcement ;
+    :relationNote "Nested namespace permission anchored to OS sandbox enforcement and its loss-of-isolation warning." .
+
+:setting_sandbox_bwrap_path :depends_on :doc_sandbox_dependency_bubblewrap_socat ;
+    :relationNote "Managed bubblewrap path anchored to existing sandbox dependency entry." .
+
+:setting_sandbox_socat_path :depends_on :doc_sandbox_dependency_bubblewrap_socat ;
+    :relationNote "Managed socat path anchored to existing sandbox dependency entry." .
+
+:setting_sandbox_credentials_plaintext_inject :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "Plain HTTP credential injection boundary anchored to credential masking." .
+
+:setting_sandbox_credentials_aws_pairs :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "Custom AWS credential pairing anchored to credential masking and signing boundary." .
+
+:setting_sandbox_credentials_sigv4 :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "Non-resignable AWS request policy anchored to credential masking." .
+
+:setting_sandbox_network_all_unix_sockets :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "Socket-wide allow rule anchored to existing sandbox network isolation." .
+
+:setting_sandbox_network_allow_local_binding :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "Local binding permission anchored to sandbox network isolation." .
+
+:setting_sandbox_network_allow_mach_lookup :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "Mach/XPC service allowlist anchored to network isolation." .
+
+:setting_sandbox_network_allow_managed_domains_only :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "Managed-only domain lock anchored to existing network isolation boundary." .
+
+:setting_sandbox_network_http_proxy_port :integrates_with :doc_sandbox_custom_proxy ;
+    :relationNote "HTTP proxy port anchored to existing custom-proxy documentation entry." .
+
+:setting_sandbox_network_socks_proxy_port :integrates_with :doc_sandbox_custom_proxy ;
+    :relationNote "SOCKS proxy port anchored to existing custom-proxy documentation entry." .
+
+:setting_sandbox_network_tls_terminate :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "TLS termination boundary anchored to credential masking, because mask injection depends on it." .
