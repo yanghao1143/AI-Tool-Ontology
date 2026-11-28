@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2248</strong> 个实例、<strong>4043</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2275</strong> 个实例、<strong>4097</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -7498,6 +7498,60 @@
 <td>official-doc-derived</td>
 <td>Official custom-tools note: ToolSearch is on by default and defers SDK MCP tools. Claude first sees each tool name in a compact list and loads the full schema on demand; with tool search disabled, every registered tool's schema consumes context window space on every turn. TypeScript can pass alwaysLoad in extras or server options to keep a schema in the initial prompt.</td>
 </tr>
+<tr>
+<td>doc_setting_output_style_key</td>
+<td>outputStyle setting selects a built-in or custom output style by name</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: outputStyle names a saved output style that changes Claude's role, tone and response format. An unset value uses the default style; changing the key during a session applies the new style from the next message, and prompt-cache behavior follows the documented output-style change boundary.</td>
+</tr>
+<tr>
+<td>doc_setting_show_thinking_summaries</td>
+<td>showThinkingSummaries exposes full extended-thinking summaries when expanded</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: showThinkingSummaries controls whether interactive sessions show full extended-thinking summaries after Ctrl+O expansion. When unset or false, the Anthropic API redacts thinking blocks and Claude Code displays a collapsed stub; this records the display/redaction boundary, not model internals.</td>
+</tr>
+<tr>
+<td>doc_setting_ultracode_session_start</td>
+<td>ultracode starts sessions with workflow-first planning when supported</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: ultracode turns on workflow-first planning for a substantive task instead of waiting for a request. Planning occurs only when dynamic workflows are enabled and the model supports xhigh effort; the setting does not change session effort level, and Claude Code reads but never writes this key. Per-session /effort ultracode or --effort ultracode overrides it for one session.</td>
+</tr>
+<tr>
+<td>doc_setting_agent_push_notification_enabled</td>
+<td>agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: true allows Claude to send a phone push notification when it decides one is worth sending, such as a long task finishing; false suppresses those notifications. A local session may send one while Remote Control is connected; the setting appears in /config as Push when Claude decides and falls back to the account-saved value or false.</td>
+</tr>
+<tr>
+<td>setting_plans_directory</td>
+<td><code>plansDirectory</code>: plan-mode plan files directory, relative to project root</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: plansDirectory chooses where Claude Code writes plan-mode plan files. The path resolves relative to the project root; unset means ~/.claude/plans. Paths outside the root or containing a backslash on macOS, Linux and WSL fall back to the default directory.</td>
+</tr>
+<tr>
+<td>setting_workflow_size_guideline_key</td>
+<td><code>workflowSizeGuideline</code>: advisory agent-count guideline for generated dynamic workflows</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: workflowSizeGuideline sends an advisory agent-count target to the model when Claude writes a dynamic workflow; it is not an enforced cap. Values are unrestricted, small (fewer than 5 agents), medium (fewer than 10) or large (fewer than 50); medium is the default, with small for signed-in Pro sessions on v2.1.271 or later.</td>
+</tr>
+<tr>
+<td>setting_skill_listing_budget_fraction</td>
+<td><code>skillListingBudgetFraction</code>: context-window share reserved for the per-turn skill listing</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: each turn Claude sees the skill listing with descriptions, and skillListingBudgetFraction caps that listing at a share of the context window. The value must be greater than 0 and at most 1; the default is 0.01, reserving one percent of the context window.</td>
+</tr>
+<tr>
+<td>setting_skill_listing_max_desc_chars</td>
+<td><code>skillListingMaxDescChars</code>: character cap on each listed skill description</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: skillListingMaxDescChars caps the description and when_to_use text shown for each skill in the per-turn listing. It is a positive-character count; the default is 1536. Raising the value preserves longer descriptions at the cost of more context per turn; lowering it fits more skills under the budget fraction.</td>
+</tr>
+<tr>
+<td>setting_include_git_instructions</td>
+<td><code>includeGitInstructions</code>: built-in commit/PR instructions and git status snapshot inclusion gate</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: includeGitInstructions controls two git-related context pieces: built-in commit and pull-request writing instructions in the Bash tool description, and a repository git status snapshot. True includes both; false leaves both out. Cloud sessions never include the snapshot; CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS overrides the key for one session.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -8386,6 +8440,24 @@
 <td>CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界</td>
 <td>official-doc-derived</td>
 <td>Overrides the temp directory used for internal files; Claude Code appends /claude-{uid}/ on Unix or /claude/ on Windows. Sandboxed macOS/Linux Bash subprocesses receive a short fallback TMPDIR under the system default when the override path is too long.</td>
+</tr>
+<tr>
+<td>doc_setting_api_key_helper_command</td>
+<td>apiKeyHelper runs a shell command to produce rotating model-request credentials</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: apiKeyHelper names a command run through the system shell (/bin/sh on macOS/Linux, cmd on Windows); its output is sent as both X-Api-Key and Authorization: Bearer for model requests. It targets dynamic or rotating credentials such as short-lived vault tokens. Credential values themselves are not stored as ontology facts.</td>
+</tr>
+<tr>
+<td>doc_setting_otel_headers_helper_command</td>
+<td>otelHeadersHelper generates rotating OpenTelemetry export headers from a command</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: otelHeadersHelper names an executable path or shell command that supplies headers for OpenTelemetry exports, intended for backends whose tokens rotate. Claude Code runs it at startup and periodically afterward; stdout must be a JSON object of string header values. The helper is separate from the model API key helper.</td>
+</tr>
+<tr>
+<td>setting_strict_plugin_only_customization</td>
+<td><code>strictPluginOnlyCustomization</code>: lock skills, agents, hooks and MCP servers to non-user/project sources</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: strictPluginOnlyCustomization blocks skills, agents, hooks and MCP servers supplied by user and project sources. The value is true to lock all surfaces, or an array naming skills, agents, hooks or mcp to lock. Any locked surface also stops loading skills-directory plugins that users keep locally; combine it with strictKnownMarketplaces to restrict install marketplaces.</td>
 </tr>
 </tbody>
 </table>
@@ -10295,6 +10367,12 @@
 <td>official-public-docs-derived</td>
 <td>Official agent-view documentation: opening claude agents with --permission-mode, --model, --effort or --agent sets defaults for every dispatched session; --effort accepts the top-level flag values including ultracode. --agent selects the subagent used when the dispatch prompt does not name one; it defaults to the agent setting or the built-in catch-all claude agent, and a subagent named in the prompt overrides both. --dangerously-skip-permissions is shorthand for bypassPermissions; --allow-dangerously-skip-permissions keeps bypassPermissions available in each Shift+Tab cycle without starting in that mode; --restricted starts every dispatched session in restricted mode.</td>
 </tr>
+<tr>
+<td>doc_setting_switch_models_on_flag</td>
+<td>switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: when a safety classifier flags a request, true switches to the fallback model and continues; false pauses an interactive session so the user can switch or edit the prompt. In a context without a dialog, such as a -p run, the flagged request ends as an error.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="plugin">Plugin<a class="headerlink" href="#plugin" title="Permanent link">&para;</a></h2>
@@ -10637,6 +10715,42 @@
 <td>temp_* folders no longer pile up in ~/.claude/plugins/cache after a downloaded plugin cannot be copied into place</td>
 <td>official-public-docs-derived</td>
 <td>Official changelog fix: temporary folders prefixed temp_* accumulated in ~/.claude/plugins/cache when a downloaded plugin could not be copied into place. The entry records plugin installation cache cleanup boundary; filesystem copy internals are not modeled.</td>
+</tr>
+<tr>
+<td>doc_setting_enabled_plugins</td>
+<td>enabledPlugins maps plugin@marketplace names to per-scope on/off booleans</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: enabledPlugins turns individual plugins on or off, keyed by plugin-name@marketplace-name. A plugin with no entry at any scope follows its manifest defaultEnabled value; the /plugin or claude plugin enable command writes this key when a user changes the setting.</td>
+</tr>
+<tr>
+<td>doc_setting_extra_known_marketplaces</td>
+<td>extraKnownMarketplaces pre-registers additional marketplace sources by name</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: this object registers additional marketplaces so repository users or every managed-settings recipient receive the marketplace without manually adding it. Claude Code registers unknown marketplaces; whether an enabledPlugins-named plugin installs still depends on the plugin source and settings file. Repository entries are honored only after workspace trust acceptance.</td>
+</tr>
+<tr>
+<td>doc_setting_prepend_plugins</td>
+<td>prependPlugins orders managed-plugin mods before every user-installed mod</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: prependPlugins lists managed plugins whose mods run before every mod installed by the user, in the listed order. In managed settings, an id whose plugin does not count as the organization's plugin is skipped; an id present in both prependPlugins and appendPlugins is prepended. Project, local and --settings files are ignored for this key.</td>
+</tr>
+<tr>
+<td>doc_setting_append_plugins</td>
+<td>appendPlugins orders managed-plugin mods after every user-installed mod</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: appendPlugins lists managed plugins whose mods run after every mod installed by the user, in listed order. A plugin id listed in both prependPlugins and appendPlugins is prepended; managed settings skip plugins that do not count as the organization's plugin. The key ignores project, local and --settings files.</td>
+</tr>
+<tr>
+<td>setting_plugin_trust_message</td>
+<td><code>pluginTrustMessage</code>: organization text appended to the pre-install plugin trust warning</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: pluginTrustMessage adds an organization-owned message to the trust warning Claude Code shows before plugin installation, for example to confirm plugins from an internal marketplace have been vetted. The key is managed-scope; unset means Claude Code shows the standard warning alone.</td>
+</tr>
+<tr>
+<td>setting_plugin_configs</td>
+<td><code>pluginConfigs</code>: stored non-sensitive userConfig answers keyed by plugin ID</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: pluginConfigs stores non-sensitive answers to a plugin's userConfig dialog, keyed by plugin ID. Each entry has an options field mapping option names to strings, numbers, Booleans or string arrays, and an optional mcpServers field holding per-server user configuration. Claude Code writes this key to the user settings file.</td>
 </tr>
 </tbody>
 </table>
@@ -37750,6 +37864,330 @@
 <td>集成</td>
 <td>ToolSearch 延迟工具检索加载工具</td>
 <td>Deferred custom-tool schema behavior hangs on the existing ToolSearch anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>outputStyle setting selects a built-in or custom output style by name</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>outputStyle setting selects a built-in or custom output style by name</td>
+<td>集成</td>
+<td>Output style: session-wide role, tone and response format</td>
+<td>Settings key hangs on the existing output-style role/tone/format capability.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>showThinkingSummaries exposes full extended-thinking summaries when expanded</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>showThinkingSummaries exposes full extended-thinking summaries when expanded</td>
+<td>集成</td>
+<td>alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit</td>
+<td>Thinking-summary display setting hangs on the existing extended-thinking setting anchor.</td>
+</tr>
+<tr>
+<td>PermissionMode</td>
+<td>instance of</td>
+<td>switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request</td>
+<td>依赖</td>
+<td>fallbackModel 有序回退模型链</td>
+<td>Flag-triggered model-switch policy hangs on the existing fallback-model anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>ultracode starts sessions with workflow-first planning when supported</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>ultracode starts sessions with workflow-first planning when supported</td>
+<td>集成</td>
+<td>effortSlider 快捷键动作（decrease/increase/toggleUltracode）</td>
+<td>Session-start ultracode setting hangs on the existing effort/ultracode keybinding anchor.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>allowManagedHooksOnly restricts hook execution to organization-deployed hooks</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>allowManagedHooksOnly restricts hook execution to organization-deployed hooks</td>
+<td>受边界约束</td>
+<td>Hooks 生命周期钩子</td>
+<td>Managed-only hook policy hangs on the existing hooks lifecycle anchor.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>strictKnownMarketplaces allowlists marketplace sources for add, install and update</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>strictKnownMarketplaces allowlists marketplace sources for add, install and update</td>
+<td>受边界约束</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>Marketplace source allowlist hangs on the existing plugin marketplace anchor.</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>instance of</td>
+<td>enabledPlugins maps plugin@marketplace names to per-scope on/off booleans</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>enabledPlugins maps plugin@marketplace names to per-scope on/off booleans</td>
+<td>集成</td>
+<td>Skill / Plugin 检索与执行</td>
+<td>Per-plugin enablement map hangs on the existing Skill/Plugin retrieval and execution anchor.</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>instance of</td>
+<td>extraKnownMarketplaces pre-registers additional marketplace sources by name</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>extraKnownMarketplaces pre-registers additional marketplace sources by name</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>Pre-registered marketplace configuration hangs on the existing plugin marketplace anchor.</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>instance of</td>
+<td>prependPlugins orders managed-plugin mods before every user-installed mod</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>prependPlugins orders managed-plugin mods before every user-installed mod</td>
+<td>集成</td>
+<td>enabledPlugins maps plugin@marketplace names to per-scope on/off booleans</td>
+<td>Mod ordering list hangs on the existing per-plugin enablement configuration.</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>instance of</td>
+<td>appendPlugins orders managed-plugin mods after every user-installed mod</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>appendPlugins orders managed-plugin mods after every user-installed mod</td>
+<td>集成</td>
+<td>enabledPlugins maps plugin@marketplace names to per-scope on/off booleans</td>
+<td>Secondary mod ordering list hangs on the existing per-plugin enablement configuration.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>allowedMcpServers allowlists MCP servers regardless of where the server definition appears</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>allowedMcpServers allowlists MCP servers regardless of where the server definition appears</td>
+<td>受边界约束</td>
+<td>MCP Server 注册作用域（local/project/user）与配置文件</td>
+<td>MCP server allowlist hangs on the existing MCP registration-scope protocol anchor.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors</td>
+<td>受边界约束</td>
+<td>MCP 服务器发布的 Skills（beta）：<code>server:skill</code> 菜单条目</td>
+<td>Direct MCP skill policy hangs on the existing MCP-server skill entry.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle</td>
+<td>受边界约束</td>
+<td>Remote Control 跨设备会话遥控</td>
+<td>Remote Control availability policy hangs on the existing Remote Control product anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters</td>
+<td>通信</td>
+<td>Remote Control 跨设备会话遥控</td>
+<td>Push-notification preference hangs on the existing Remote Control/session channel anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>apiKeyHelper runs a shell command to produce rotating model-request credentials</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>apiKeyHelper runs a shell command to produce rotating model-request credentials</td>
+<td>依赖</td>
+<td>allowedProviders 托管设置：限定可用 API 提供商</td>
+<td>Credential helper boundary hangs on the existing managed provider policy anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>otelHeadersHelper generates rotating OpenTelemetry export headers from a command</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>otelHeadersHelper generates rotating OpenTelemetry export headers from a command</td>
+<td>依赖</td>
+<td><code>OTEL_EXPORTER_OTLP_HEADERS</code>: OTLP exporter request headers and credential-masking boundary</td>
+<td>Telemetry header helper hangs on the existing OTLP header/credential-masking boundary.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run</td>
+<td>受边界约束</td>
+<td>strictKnownMarketplaces allowlists marketplace sources for add, install and update</td>
+<td>Sideload-flag rejection policy hangs on the existing marketplace source allowlist.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td><code>plansDirectory</code>: plan-mode plan files directory, relative to project root</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>plansDirectory</code>: plan-mode plan files directory, relative to project root</td>
+<td>集成</td>
+<td>计划模式 Plan</td>
+<td>Plan-file directory hangs on the existing Plan mode anchor.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>instance of</td>
+<td><code>prUrlTemplate</code>: internal review-tool URL template for rendered PR links</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>prUrlTemplate</code>: internal review-tool URL template for rendered PR links</td>
+<td>集成</td>
+<td>settings attribution:false 隐藏提交与 PR 署名</td>
+<td>Review-link template hangs on the existing commit/PR attribution setting anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td><code>workflowSizeGuideline</code>: advisory agent-count guideline for generated dynamic workflows</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>workflowSizeGuideline</code>: advisory agent-count guideline for generated dynamic workflows</td>
+<td>集成</td>
+<td>工作流代理规模指引（size guideline）</td>
+<td>Settings key hangs on the existing workflow size-guideline concept.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td><code>skillListingBudgetFraction</code>: context-window share reserved for the per-turn skill listing</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>skillListingBudgetFraction</code>: context-window share reserved for the per-turn skill listing</td>
+<td>集成</td>
+<td>Skill / Plugin 检索与执行</td>
+<td>Skill listing budget setting hangs on the existing Skill/Plugin retrieval anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td><code>skillListingMaxDescChars</code>: character cap on each listed skill description</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>skillListingMaxDescChars</code>: character cap on each listed skill description</td>
+<td>集成</td>
+<td>Skill / Plugin 检索与执行</td>
+<td>Per-skill description character cap hangs on the existing Skill/Plugin retrieval anchor.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td><code>disableSkillShellExecution</code>: policy blocks inline shell commands in skills and custom commands</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>disableSkillShellExecution</code>: policy blocks inline shell commands in skills and custom commands</td>
+<td>受边界约束</td>
+<td>Skill / Plugin 检索与执行</td>
+<td>Inline shell policy boundary hangs on the existing Skill/Plugin retrieval anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td><code>strictPluginOnlyCustomization</code>: lock skills, agents, hooks and MCP servers to non-user/project sources</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>strictPluginOnlyCustomization</code>: lock skills, agents, hooks and MCP servers to non-user/project sources</td>
+<td>受边界约束</td>
+<td>syncClaudeAiPlugins 与 claude.ai 插件同步开关</td>
+<td>Strict source-lock boundary hangs on the existing plugin synchronization anchor.</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>instance of</td>
+<td><code>pluginTrustMessage</code>: organization text appended to the pre-install plugin trust warning</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>pluginTrustMessage</code>: organization text appended to the pre-install plugin trust warning</td>
+<td>集成</td>
+<td>Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update</td>
+<td>Trust-warning custom text hangs on the existing plugin distribution anchor.</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>instance of</td>
+<td><code>pluginConfigs</code>: stored non-sensitive userConfig answers keyed by plugin ID</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>pluginConfigs</code>: stored non-sensitive userConfig answers keyed by plugin ID</td>
+<td>集成</td>
+<td>Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update</td>
+<td>Persistent plugin configuration answers hang on the existing plugin distribution anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td><code>includeGitInstructions</code>: built-in commit/PR instructions and git status snapshot inclusion gate</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>includeGitInstructions</code>: built-in commit/PR instructions and git status snapshot inclusion gate</td>
+<td>集成</td>
+<td>settings attribution:false 隐藏提交与 PR 署名</td>
+<td>Git instruction inclusion gate hangs on the existing commit/PR attribution anchor.</td>
 </tr>
 </tbody>
 </table>

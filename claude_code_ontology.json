@@ -29091,6 +29091,434 @@
         "default": "enabled",
         "typescript_alwaysLoad": true
       }
+    },
+    {
+      "id": "doc_setting_output_style_key",
+      "class": "Capability",
+      "label": "outputStyle setting selects a built-in or custom output style by name",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: outputStyle names a saved output style that changes Claude's role, tone and response format. An unset value uses the default style; changing the key during a session applies the new style from the next message, and prompt-cache behavior follows the documented output-style change boundary.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "outputStyle",
+        "type": "string",
+        "default": "unset",
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_show_thinking_summaries",
+      "class": "Capability",
+      "label": "showThinkingSummaries exposes full extended-thinking summaries when expanded",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: showThinkingSummaries controls whether interactive sessions show full extended-thinking summaries after Ctrl+O expansion. When unset or false, the Anthropic API redacts thinking blocks and Claude Code displays a collapsed stub; this records the display/redaction boundary, not model internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "showThinkingSummaries",
+        "type": "Boolean",
+        "default": false,
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_switch_models_on_flag",
+      "class": "PermissionMode",
+      "label": "switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: when a safety classifier flags a request, true switches to the fallback model and continues; false pauses an interactive session so the user can switch or edit the prompt. In a context without a dialog, such as a -p run, the flagged request ends as an error.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "switchModelsOnFlag",
+        "type": "Boolean",
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_ultracode_session_start",
+      "class": "Capability",
+      "label": "ultracode starts sessions with workflow-first planning when supported",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: ultracode turns on workflow-first planning for a substantive task instead of waiting for a request. Planning occurs only when dynamic workflows are enabled and the model supports xhigh effort; the setting does not change session effort level, and Claude Code reads but never writes this key. Per-session /effort ultracode or --effort ultracode overrides it for one session.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "ultracode",
+        "type": "Boolean",
+        "default": "unset",
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_allow_managed_hooks_only",
+      "class": "PermissionBoundary",
+      "label": "allowManagedHooksOnly restricts hook execution to organization-deployed hooks",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: true runs only managed hooks, Agent SDK hooks, and hooks from plugins force-enabled by managed enabledPlugins. false lets hooks from every settings scope and plugin run. This is a managed-scope hook execution boundary; force-enabled plugin hook matching uses the full plugin@marketplace ID.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "allowManagedHooksOnly",
+        "type": "Boolean",
+        "scope": "Managed"
+      }
+    },
+    {
+      "id": "doc_setting_strict_known_marketplaces",
+      "class": "PermissionBoundary",
+      "label": "strictKnownMarketplaces allowlists marketplace sources for add, install and update",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: the managed array restricts which marketplace sources can be added and used. The policy is enforced on marketplace add and on plugin install, update, refresh and auto-update before network or filesystem operations; an empty array locks every source including the official Anthropic marketplace. This entry records the policy gate only, not marketplace registration.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "strictKnownMarketplaces",
+        "type": "array of marketplace source objects",
+        "scope": "Managed"
+      }
+    },
+    {
+      "id": "doc_setting_enabled_plugins",
+      "class": "Plugin",
+      "label": "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: enabledPlugins turns individual plugins on or off, keyed by plugin-name@marketplace-name. A plugin with no entry at any scope follows its manifest defaultEnabled value; the /plugin or claude plugin enable command writes this key when a user changes the setting.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "enabledPlugins",
+        "type": "object mapping plugin@marketplace to Boolean",
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_extra_known_marketplaces",
+      "class": "Plugin",
+      "label": "extraKnownMarketplaces pre-registers additional marketplace sources by name",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: this object registers additional marketplaces so repository users or every managed-settings recipient receive the marketplace without manually adding it. Claude Code registers unknown marketplaces; whether an enabledPlugins-named plugin installs still depends on the plugin source and settings file. Repository entries are honored only after workspace trust acceptance.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "extraKnownMarketplaces",
+        "type": "object mapping marketplace name to source and optional autoUpdate",
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_prepend_plugins",
+      "class": "Plugin",
+      "label": "prependPlugins orders managed-plugin mods before every user-installed mod",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: prependPlugins lists managed plugins whose mods run before every mod installed by the user, in the listed order. In managed settings, an id whose plugin does not count as the organization's plugin is skipped; an id present in both prependPlugins and appendPlugins is prepended. Project, local and --settings files are ignored for this key.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "prependPlugins",
+        "type": "array of plugin-name@marketplace-name",
+        "scope": "User or managed"
+      }
+    },
+    {
+      "id": "doc_setting_append_plugins",
+      "class": "Plugin",
+      "label": "appendPlugins orders managed-plugin mods after every user-installed mod",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: appendPlugins lists managed plugins whose mods run after every mod installed by the user, in listed order. A plugin id listed in both prependPlugins and appendPlugins is prepended; managed settings skip plugins that do not count as the organization's plugin. The key ignores project, local and --settings files.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "appendPlugins",
+        "type": "array of plugin-name@marketplace-name",
+        "scope": "User or managed"
+      }
+    },
+    {
+      "id": "doc_setting_allowed_mcp_servers",
+      "class": "PermissionBoundary",
+      "label": "allowedMcpServers allowlists MCP servers regardless of where the server definition appears",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: the MCP server allowlist blocks any server that does not match an entry, including plugin servers, servers passed with --mcp-config, and servers from claude.ai. Some managed or SDK in-process servers skip the allowlist; denylist entries still apply to those servers where documented. Entries match serverName, serverCommand exactly, or a wildcard serverUrl pattern.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "allowedMcpServers",
+        "type": "array of serverName, serverCommand or serverUrl match objects",
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_disable_direct_mcp_skills",
+      "class": "PermissionBoundary",
+      "label": "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: this managed key controls skills from MCP servers other than claude.ai connectors; connectors use the Owner's Organization settings > Connectors Skills over MCP switch. true hides and loads no direct MCP skills while servers keep their tools; false allows them on eligible Team and Enterprise plans. MCP-server skills require Claude Code v2.1.331 or later.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "disableDirectMcpSkills",
+        "type": "Boolean",
+        "scope": "Managed",
+        "minimum_version": "2.1.331"
+      }
+    },
+    {
+      "id": "doc_setting_disable_remote_control",
+      "class": "PermissionBoundary",
+      "label": "disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: true makes Claude Code refuse claude remote-control, the --remote-control flag, auto-start and the in-session toggle; false leaves Remote Control available. The key may be placed in managed settings for per-device MDM enforcement; this records an availability boundary, not an authentication implementation.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "disableRemoteControl",
+        "type": "Boolean",
+        "default": false,
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_agent_push_notification_enabled",
+      "class": "Capability",
+      "label": "agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: true allows Claude to send a phone push notification when it decides one is worth sending, such as a long task finishing; false suppresses those notifications. A local session may send one while Remote Control is connected; the setting appears in /config as Push when Claude decides and falls back to the account-saved value or false.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "agentPushNotifEnabled",
+        "type": "Boolean",
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "doc_setting_api_key_helper_command",
+      "class": "SecurityBoundary",
+      "label": "apiKeyHelper runs a shell command to produce rotating model-request credentials",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: apiKeyHelper names a command run through the system shell (/bin/sh on macOS/Linux, cmd on Windows); its output is sent as both X-Api-Key and Authorization: Bearer for model requests. It targets dynamic or rotating credentials such as short-lived vault tokens. Credential values themselves are not stored as ontology facts.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "apiKeyHelper",
+        "type": "shell command line",
+        "scope": "Any file",
+        "headers": [
+          "X-Api-Key",
+          "Authorization: Bearer"
+        ]
+      }
+    },
+    {
+      "id": "doc_setting_otel_headers_helper_command",
+      "class": "SecurityBoundary",
+      "label": "otelHeadersHelper generates rotating OpenTelemetry export headers from a command",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: otelHeadersHelper names an executable path or shell command that supplies headers for OpenTelemetry exports, intended for backends whose tokens rotate. Claude Code runs it at startup and periodically afterward; stdout must be a JSON object of string header values. The helper is separate from the model API key helper.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "otelHeadersHelper",
+        "type": "executable path or shell command",
+        "scope": "Any file",
+        "output": "JSON object of string header values"
+      }
+    },
+    {
+      "id": "doc_setting_disable_sideload_flags",
+      "class": "PermissionBoundary",
+      "label": "disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: true rejects --plugin-dir, --plugin-url, --agents and --mcp-config at startup and exits with an error naming the rejected flags; in cloud sessions it instead starts and drops server-delivered --mcp-config entries except in-process SDK entries and a Claude Tag session's Slack tools. The managed policy complements strictKnownMarketplaces; CLI acceptance for SDK in-process servers remains documented.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "disableSideloadFlags",
+        "type": "Boolean",
+        "default": false,
+        "scope": "Managed",
+        "minimum_version": "2.1.193"
+      }
+    },
+    {
+      "id": "setting_plans_directory",
+      "class": "Capability",
+      "label": "`plansDirectory`: plan-mode plan files directory, relative to project root",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: plansDirectory chooses where Claude Code writes plan-mode plan files. The path resolves relative to the project root; unset means ~/.claude/plans. Paths outside the root or containing a backslash on macOS, Linux and WSL fall back to the default directory.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "plansDirectory",
+        "default": "~/.claude/plans",
+        "scope": "Any file"
+      }
+    },
+    {
+      "id": "setting_pr_url_template",
+      "class": "IntegrationArtifact",
+      "label": "`prUrlTemplate`: internal review-tool URL template for rendered PR links",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: prUrlTemplate replaces github.com in PR links shown in the footer badge and tool-result summaries. It substitutes {host}, {owner}, {repo}, {number} and {title}; the template applies only to links Claude Code renders, not to a bare PR number written in message text.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "prUrlTemplate",
+        "placeholders": [
+          "host",
+          "owner",
+          "repo",
+          "number",
+          "title"
+        ]
+      }
+    },
+    {
+      "id": "setting_workflow_size_guideline_key",
+      "class": "Capability",
+      "label": "`workflowSizeGuideline`: advisory agent-count guideline for generated dynamic workflows",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: workflowSizeGuideline sends an advisory agent-count target to the model when Claude writes a dynamic workflow; it is not an enforced cap. Values are unrestricted, small (fewer than 5 agents), medium (fewer than 10) or large (fewer than 50); medium is the default, with small for signed-in Pro sessions on v2.1.271 or later.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "workflowSizeGuideline",
+        "default": "medium",
+        "options": [
+          "unrestricted",
+          "small",
+          "medium",
+          "large"
+        ]
+      }
+    },
+    {
+      "id": "setting_skill_listing_budget_fraction",
+      "class": "Capability",
+      "label": "`skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: each turn Claude sees the skill listing with descriptions, and skillListingBudgetFraction caps that listing at a share of the context window. The value must be greater than 0 and at most 1; the default is 0.01, reserving one percent of the context window.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "skillListingBudgetFraction",
+        "default": 0.01,
+        "type": "number"
+      }
+    },
+    {
+      "id": "setting_skill_listing_max_desc_chars",
+      "class": "Capability",
+      "label": "`skillListingMaxDescChars`: character cap on each listed skill description",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: skillListingMaxDescChars caps the description and when_to_use text shown for each skill in the per-turn listing. It is a positive-character count; the default is 1536. Raising the value preserves longer descriptions at the cost of more context per turn; lowering it fits more skills under the budget fraction.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "skillListingMaxDescChars",
+        "default": 1536,
+        "type": "positive integer"
+      }
+    },
+    {
+      "id": "setting_disable_skill_shell_execution",
+      "class": "PermissionBoundary",
+      "label": "`disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: disableSkillShellExecution turns off inline shell execution for !`...` and fenced ! blocks in skills and custom commands from user, project, plugin and additional-directory sources. When true, each inline shell command is replaced by a disabled-policy marker instead of running; a managed-settings true cannot be overridden to false elsewhere.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "disableSkillShellExecution",
+        "managed_lock": true
+      }
+    },
+    {
+      "id": "setting_strict_plugin_only_customization",
+      "class": "SecurityBoundary",
+      "label": "`strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: strictPluginOnlyCustomization blocks skills, agents, hooks and MCP servers supplied by user and project sources. The value is true to lock all surfaces, or an array naming skills, agents, hooks or mcp to lock. Any locked surface also stops loading skills-directory plugins that users keep locally; combine it with strictKnownMarketplaces to restrict install marketplaces.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "strictPluginOnlyCustomization",
+        "surfaces": [
+          "skills",
+          "agents",
+          "hooks",
+          "mcp"
+        ],
+        "scope": "Managed"
+      }
+    },
+    {
+      "id": "setting_plugin_trust_message",
+      "class": "Plugin",
+      "label": "`pluginTrustMessage`: organization text appended to the pre-install plugin trust warning",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: pluginTrustMessage adds an organization-owned message to the trust warning Claude Code shows before plugin installation, for example to confirm plugins from an internal marketplace have been vetted. The key is managed-scope; unset means Claude Code shows the standard warning alone.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "pluginTrustMessage",
+        "scope": "Managed"
+      }
+    },
+    {
+      "id": "setting_plugin_configs",
+      "class": "Plugin",
+      "label": "`pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: pluginConfigs stores non-sensitive answers to a plugin's userConfig dialog, keyed by plugin ID. Each entry has an options field mapping option names to strings, numbers, Booleans or string arrays, and an optional mcpServers field holding per-server user configuration. Claude Code writes this key to the user settings file.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "pluginConfigs",
+        "stored_secrets": false
+      }
+    },
+    {
+      "id": "setting_include_git_instructions",
+      "class": "Capability",
+      "label": "`includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: includeGitInstructions controls two git-related context pieces: built-in commit and pull-request writing instructions in the Bash tool description, and a repository git status snapshot. True includes both; false leaves both out. Cloud sessions never include the snapshot; CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS overrides the key for one session.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "includeGitInstructions",
+        "default": true
+      }
     }
   ],
   "relations": [
@@ -65480,6 +65908,492 @@
       "target_id": "tool_tool_search",
       "target_label": "ToolSearch 延迟工具检索加载工具",
       "channel_or_note": "Deferred custom-tool schema behavior hangs on the existing ToolSearch anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_output_style_key",
+      "target_label": "outputStyle setting selects a built-in or custom output style by name",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_output_style_key",
+      "source_label": "outputStyle setting selects a built-in or custom output style by name",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_output_style_role_tone_format",
+      "target_label": "Output style: session-wide role, tone and response format",
+      "channel_or_note": "Settings key hangs on the existing output-style role/tone/format capability."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_show_thinking_summaries",
+      "target_label": "showThinkingSummaries exposes full extended-thinking summaries when expanded",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_show_thinking_summaries",
+      "source_label": "showThinkingSummaries exposes full extended-thinking summaries when expanded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_always_thinking_enabled",
+      "target_label": "alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit",
+      "channel_or_note": "Thinking-summary display setting hangs on the existing extended-thinking setting anchor."
+    },
+    {
+      "source_id": "class:PermissionMode",
+      "source_label": "PermissionMode",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_switch_models_on_flag",
+      "target_label": "switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_switch_models_on_flag",
+      "source_label": "switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "set_fallback_model",
+      "target_label": "fallbackModel 有序回退模型链",
+      "channel_or_note": "Flag-triggered model-switch policy hangs on the existing fallback-model anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_ultracode_session_start",
+      "target_label": "ultracode starts sessions with workflow-first planning when supported",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_ultracode_session_start",
+      "source_label": "ultracode starts sessions with workflow-first planning when supported",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_keybindings_effort",
+      "target_label": "effortSlider 快捷键动作（decrease/increase/toggleUltracode）",
+      "channel_or_note": "Session-start ultracode setting hangs on the existing effort/ultracode keybinding anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_allow_managed_hooks_only",
+      "target_label": "allowManagedHooksOnly restricts hook execution to organization-deployed hooks",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_allow_managed_hooks_only",
+      "source_label": "allowManagedHooksOnly restricts hook execution to organization-deployed hooks",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "hook_lifecycle",
+      "target_label": "Hooks 生命周期钩子",
+      "channel_or_note": "Managed-only hook policy hangs on the existing hooks lifecycle anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_strict_known_marketplaces",
+      "target_label": "strictKnownMarketplaces allowlists marketplace sources for add, install and update",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_strict_known_marketplaces",
+      "source_label": "strictKnownMarketplaces allowlists marketplace sources for add, install and update",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "plugin_marketplace",
+      "target_label": "插件市场 marketplace.json 目录仓库",
+      "channel_or_note": "Marketplace source allowlist hangs on the existing plugin marketplace anchor."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_enabled_plugins",
+      "target_label": "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_enabled_plugins",
+      "source_label": "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": "Per-plugin enablement map hangs on the existing Skill/Plugin retrieval and execution anchor."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_extra_known_marketplaces",
+      "target_label": "extraKnownMarketplaces pre-registers additional marketplace sources by name",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_extra_known_marketplaces",
+      "source_label": "extraKnownMarketplaces pre-registers additional marketplace sources by name",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_marketplace",
+      "target_label": "插件市场 marketplace.json 目录仓库",
+      "channel_or_note": "Pre-registered marketplace configuration hangs on the existing plugin marketplace anchor."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_prepend_plugins",
+      "target_label": "prependPlugins orders managed-plugin mods before every user-installed mod",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_prepend_plugins",
+      "source_label": "prependPlugins orders managed-plugin mods before every user-installed mod",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_enabled_plugins",
+      "target_label": "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans",
+      "channel_or_note": "Mod ordering list hangs on the existing per-plugin enablement configuration."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_append_plugins",
+      "target_label": "appendPlugins orders managed-plugin mods after every user-installed mod",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_append_plugins",
+      "source_label": "appendPlugins orders managed-plugin mods after every user-installed mod",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_enabled_plugins",
+      "target_label": "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans",
+      "channel_or_note": "Secondary mod ordering list hangs on the existing per-plugin enablement configuration."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_allowed_mcp_servers",
+      "target_label": "allowedMcpServers allowlists MCP servers regardless of where the server definition appears",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_allowed_mcp_servers",
+      "source_label": "allowedMcpServers allowlists MCP servers regardless of where the server definition appears",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "mcp_server_scope",
+      "target_label": "MCP Server 注册作用域（local/project/user）与配置文件",
+      "channel_or_note": "MCP server allowlist hangs on the existing MCP registration-scope protocol anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_disable_direct_mcp_skills",
+      "target_label": "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_disable_direct_mcp_skills",
+      "source_label": "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "skill_mcp_server_publish",
+      "target_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "channel_or_note": "Direct MCP skill policy hangs on the existing MCP-server skill entry."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_disable_remote_control",
+      "target_label": "disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_disable_remote_control",
+      "source_label": "disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "chan_remote_control",
+      "target_label": "Remote Control 跨设备会话遥控",
+      "channel_or_note": "Remote Control availability policy hangs on the existing Remote Control product anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_agent_push_notification_enabled",
+      "target_label": "agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_agent_push_notification_enabled",
+      "source_label": "agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters",
+      "relation": "communicates_with",
+      "relation_label": "通信",
+      "target_id": "chan_remote_control",
+      "target_label": "Remote Control 跨设备会话遥控",
+      "channel_or_note": "Push-notification preference hangs on the existing Remote Control/session channel anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_api_key_helper_command",
+      "target_label": "apiKeyHelper runs a shell command to produce rotating model-request credentials",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_api_key_helper_command",
+      "source_label": "apiKeyHelper runs a shell command to produce rotating model-request credentials",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "set_allowed_providers",
+      "target_label": "allowedProviders 托管设置：限定可用 API 提供商",
+      "channel_or_note": "Credential helper boundary hangs on the existing managed provider policy anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_otel_headers_helper_command",
+      "target_label": "otelHeadersHelper generates rotating OpenTelemetry export headers from a command",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_otel_headers_helper_command",
+      "source_label": "otelHeadersHelper generates rotating OpenTelemetry export headers from a command",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "otel_exporter_otlp_headers_var",
+      "target_label": "`OTEL_EXPORTER_OTLP_HEADERS`: OTLP exporter request headers and credential-masking boundary",
+      "channel_or_note": "Telemetry header helper hangs on the existing OTLP header/credential-masking boundary."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_disable_sideload_flags",
+      "target_label": "disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_disable_sideload_flags",
+      "source_label": "disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_setting_strict_known_marketplaces",
+      "target_label": "strictKnownMarketplaces allowlists marketplace sources for add, install and update",
+      "channel_or_note": "Sideload-flag rejection policy hangs on the existing marketplace source allowlist."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_plans_directory",
+      "target_label": "`plansDirectory`: plan-mode plan files directory, relative to project root",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_plans_directory",
+      "source_label": "`plansDirectory`: plan-mode plan files directory, relative to project root",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "perm_plan",
+      "target_label": "计划模式 Plan",
+      "channel_or_note": "Plan-file directory hangs on the existing Plan mode anchor."
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_pr_url_template",
+      "target_label": "`prUrlTemplate`: internal review-tool URL template for rendered PR links",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_pr_url_template",
+      "source_label": "`prUrlTemplate`: internal review-tool URL template for rendered PR links",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_commit_attribution_off",
+      "target_label": "settings attribution:false 隐藏提交与 PR 署名",
+      "channel_or_note": "Review-link template hangs on the existing commit/PR attribution setting anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_workflow_size_guideline_key",
+      "target_label": "`workflowSizeGuideline`: advisory agent-count guideline for generated dynamic workflows",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_workflow_size_guideline_key",
+      "source_label": "`workflowSizeGuideline`: advisory agent-count guideline for generated dynamic workflows",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_workflow_size_guideline",
+      "target_label": "工作流代理规模指引（size guideline）",
+      "channel_or_note": "Settings key hangs on the existing workflow size-guideline concept."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_skill_listing_budget_fraction",
+      "target_label": "`skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_skill_listing_budget_fraction",
+      "source_label": "`skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": "Skill listing budget setting hangs on the existing Skill/Plugin retrieval anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_skill_listing_max_desc_chars",
+      "target_label": "`skillListingMaxDescChars`: character cap on each listed skill description",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_skill_listing_max_desc_chars",
+      "source_label": "`skillListingMaxDescChars`: character cap on each listed skill description",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": "Per-skill description character cap hangs on the existing Skill/Plugin retrieval anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_disable_skill_shell_execution",
+      "target_label": "`disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_disable_skill_shell_execution",
+      "source_label": "`disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": "Inline shell policy boundary hangs on the existing Skill/Plugin retrieval anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_strict_plugin_only_customization",
+      "target_label": "`strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_strict_plugin_only_customization",
+      "source_label": "`strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "setting_sync_ai_plugins",
+      "target_label": "syncClaudeAiPlugins 与 claude.ai 插件同步开关",
+      "channel_or_note": "Strict source-lock boundary hangs on the existing plugin synchronization anchor."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_plugin_trust_message",
+      "target_label": "`pluginTrustMessage`: organization text appended to the pre-install plugin trust warning",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_plugin_trust_message",
+      "source_label": "`pluginTrustMessage`: organization text appended to the pre-install plugin trust warning",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_publish_distribution",
+      "target_label": "Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update",
+      "channel_or_note": "Trust-warning custom text hangs on the existing plugin distribution anchor."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_plugin_configs",
+      "target_label": "`pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_plugin_configs",
+      "source_label": "`pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_publish_distribution",
+      "target_label": "Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update",
+      "channel_or_note": "Persistent plugin configuration answers hang on the existing plugin distribution anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_include_git_instructions",
+      "target_label": "`includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_include_git_instructions",
+      "source_label": "`includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_commit_attribution_off",
+      "target_label": "settings attribution:false 隐藏提交与 PR 署名",
+      "channel_or_note": "Git instruction inclusion gate hangs on the existing commit/PR attribution anchor."
     }
   ],
   "boundaries": [
