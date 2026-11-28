@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2390** 个实例、**4300** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2400** 个实例、**4320** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1147,6 +1147,13 @@
 | setting_file_suggestion | fileSuggestion: custom command supplies @ path autocomplete instead of built-in traversal | official-doc-derived | Official settings-reference: fileSuggestion lets a user command supply @ file-path autocomplete; the built-in suggestion uses fast filesystem traversal, while large monorepos may prefer project-specific indexing such as a pre-built file index. Suggestion-gate managed-value and disable boundaries follow the official settings page. |
 | setting_attribution_commit | attribution.commit: commit attribution text or empty-string hiding boundary | official-doc-derived | Official settings-reference: attribution.commit sets the attribution text added to Git commits including trailers; an empty string hides commit attribution. Default Co-Authored-By behavior and subagent commit attribution remain documented in the official reference. |
 | setting_attribution_pr | attribution.pr: pull-request description attribution text or empty-string hiding boundary | official-doc-derived | Official settings-reference: attribution.pr sets attribution text added to pull-request descriptions; an empty string hides PR attribution. The default PR generator text and cloud/remote session link behavior are separate official boundaries. |
+| setting_keybinding_flavor | keybindingFlavor 已废弃按键风味兼容键 | official-doc-derived | 官方 settings-reference：keybindingFlavor 自 v2.1.261 起废弃且不再生效；输入框词编辑键始终遵循 readline/Bash 约定。旧设置文件仍可读取该键以保持兼容，新配置不应依赖它。 |
+| setting_prompt_suggestion_enabled | promptSuggestionEnabled 输入框灰色提示预测开关 | official-doc-derived | 官方 settings-reference：promptSuggestionEnabled 控制提示输入框中的灰色预测建议；false 隐藏建议。CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION 环境变量可对单会话覆盖该键。 |
+| setting_respond_to_bash_commands | respondToBashCommands Shell 命令输出是否触发回复 | official-doc-derived | 官方 settings-reference：使用 ! 前缀运行 Shell 命令时，默认命令输出进入对话并由 Claude 回复；false 仅把输出加入上下文而不回复，便于连续执行多条命令后再统一提问。 |
+| setting_terminal_title_from_rename | terminalTitleFromRename 会话重命名后的终端标签标题开关 | official-doc-derived | 官方 settings-reference：默认终端标签使用对话生成标题；用 /rename 或 --name 命名会话后标签显示该名称。false 保持生成标题，会话名本身仍保留并可被 /resume 与会话选择器使用。 |
+| setting_vim_insert_mode_remaps | vimInsertModeRemaps Vim 插入模式两键序列映射 | official-doc-derived | 官方 settings-reference：vimInsertModeRemaps 把 Vim 编辑器模式中的两字符插入序列映射为 Escape；每个按键序列必须是两个可打印字符，唯一支持目标为 <Esc>，其他条目被忽略。作用域为用户或托管设置，仓库不能重映射个人按键。 |
+| setting_include_co_authored_by | includeCoAuthoredBy 旧版 Git/PR 署名兼容键 | official-doc-derived | 官方 settings-reference：includeCoAuthoredBy 自 v2.0.62 起被 attribution 替代；旧文件中 false 仍被读取。一旦设置 attribution.commit 或 attribution.pr，规则以 attribution 为准。 |
+| setting_teammate_default_model | teammateDefaultModel 已移除队友默认模型键 | official-doc-derived | 官方 settings-reference：teammateDefaultModel 自 v2.1.234 随 /config 的 Default teammate model 行移除；当前版本设置无效。旧版用于为提示未指定模型的 Agent Teams 队友选择模型别名、完整模型 ID 或 null 跟随主模型。 |
 
 ## 安全与许可边界
 
@@ -1904,6 +1911,7 @@
 | setting_auto_compact_enabled | autoCompactEnabled: automatic near-limit conversation compaction on/off setting | official-doc-derived | Official settings reference: autoCompactEnabled has Claude Code compact the conversation automatically when context approaches the limit. true compacts automatically near the limit; false does not compact automatically, while the manual /compact command keeps working. The default is true; DISABLE_AUTO_COMPACT turns auto-compact off for one session, and whichever of the two turns it off, the other cannot turn it back on. If auto-compact is off, idle compaction turns off too. |
 | setting_file_checkpointing_enabled | fileCheckpointingEnabled: pre-edit file snapshots enabling /rewind restore | official-doc-derived | Official settings reference: fileCheckpointingEnabled has Claude Code snapshot files before each edit so /rewind can restore them. true snapshots before edits; false does not snapshot, so /rewind cannot restore files. The default is true; CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING turns checkpointing off for one session. In a -p run or Agent SDK session, Claude Code ignores this key unless managed settings set it to false, which keeps checkpointing off; without that false, enable it with the SDK enableFileCheckpointing option or the documented bare -p environment variable. |
 | setting_idle_compaction | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | official-doc-derived | Official settings reference: idle compaction compacts a long conversation you have stepped away from; the next message sends a summary instead of the whole conversation. After compaction the terminal, VS Code chat panel, or desktop app shows the documented idle-compacted notice. It is on by default only for an interactive terminal session, VS Code chat panel, or desktop Code tab on the machine or SSH; auto-compaction must be on; the conversation uses the one-hour prompt cache TTL; context reaches the token threshold, changeable from the default 200,000; and about an hour has passed since the last request with the computer awake until then. Set the key to false to turn idle compaction off. |
+| entry_2_1_332_compaction_summary_attribution_fix | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 | official-public-changelog-entry | 官方 changelog 2.1.332：修复压缩摘要在重新加载、恢复或分叉压缩会话后显示为用户自己的提示，并出现在 Rewind 与提示历史中的归属问题。条目只记录公开会话展示边界，不记录内部摘要算法或提示模板。 |
 
 ## Skill
 
@@ -2041,6 +2049,7 @@
 | setting_ide_extension_auto_install | autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal | official-doc-derived | Official settings reference: this Boolean lets /ide install the Claude Code IDE extension in a running VS Code, Cursor, or Devin Desktop when the command runs from an external terminal. Claude Code does not install or update the extension when starting claude. CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL=1 skips one session even when the key is true. |
 | setting_default_to_agents_view | defaultToAgentsView: open agent view for bare claude unless agent view is disabled | official-doc-derived | Official settings reference: defaultToAgentsView opens agent view instead of a new conversation when claude runs with no arguments. true opens agent view unless agent view has been turned off; false starts a new conversation for a bare claude invocation. This global config key complements the existing disableAgentView boundary; Claude Code ignores it in settings.json. |
 | setting_ax_screen_reader | axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active | official-doc-derived | Official settings-reference: axScreenReader renders flat text without decorative borders or animations; screen-reader mode uses the classic renderer, so tui has no effect while active, and attached background sessions still render fullscreen. Scope and available values follow the official reference. |
+| setting_claude_in_chrome_default_enabled | claudeInChromeDefaultEnabled 默认启用 Chrome 集成开关 | official-doc-derived | 官方 settings-reference：该键让每次交互式 CLI 会话默认开启 Chrome 集成，无需每次传 --chrome；Remote Control 启动的项目线程会话跟随此键，bypassPermissions 模式除外。v2.1.287 起也适用于 VS Code 扩展会话；从 /chrome 或启动对话框开启默认 Chrome 时写入。 |
 
 ## Tool
 
@@ -6536,6 +6545,26 @@
 | attribution.pr: pull-request description attribution text or empty-string hiding boundary | 集成 | Git 分支、提交与 PR 协作 | Official documentation links this public concept to the existing anchor. |
 | attribution.sessionUrl: claude.ai session trailer/link on cloud or Remote Control commits and PRs | 集成 | 工作流：PR 关联会话按 PR 恢复 | Official documentation links this public concept to the existing anchor. |
 | disableCommandPluginSources: block marketplace-declared command plugin installation source | 集成 | 可复用技能工作流 | Official documentation links this public concept to the existing anchor. |
+| Capability | 归类为 | keybindingFlavor 已废弃按键风味兼容键 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| keybindingFlavor 已废弃按键风味兼容键 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 废弃兼容键挂在既有设置优先级栈锚点下；只记录公开配置状态，不记录内部按键实现。 |
+| Capability | 归类为 | promptSuggestionEnabled 输入框灰色提示预测开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| promptSuggestionEnabled 输入框灰色提示预测开关 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 提示建议开关挂在既有设置优先级栈锚点下；环境变量覆盖边界来自官方文档。 |
+| Capability | 归类为 | respondToBashCommands Shell 命令输出是否触发回复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| respondToBashCommands Shell 命令输出是否触发回复 | 集成 | Bash Shell 命令执行工具 | Shell 命令回复行为挂在既有 Bash 工具锚点下。 |
+| Capability | 归类为 | terminalTitleFromRename 会话重命名后的终端标签标题开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| terminalTitleFromRename 会话重命名后的终端标签标题开关 | 暴露接入面 | Terminal CLI 终端命令行形态 | 终端标题展示边界挂在既有 CLI 终端形态锚点下。 |
+| Capability | 归类为 | vimInsertModeRemaps Vim 插入模式两键序列映射 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| vimInsertModeRemaps Vim 插入模式两键序列映射 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | Vim 按键映射受用户/托管作用域边界约束；挂在既有托管设置锚点下。 |
+| Capability | 归类为 | includeCoAuthoredBy 旧版 Git/PR 署名兼容键 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| includeCoAuthoredBy 旧版 Git/PR 署名兼容键 | 集成 | Git 分支、提交与 PR 协作 | 旧署名兼容键挂在既有 Git 工作流锚点下；替代关系来自官方设置文档。 |
+| PermissionBoundary | 归类为 | permissionExplainerEnabled 已移除权限提示解释开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| permissionExplainerEnabled 已移除权限提示解释开关 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 已移除权限提示能力受托管/全局配置边界约束；只记录公开版本边界。 |
+| Capability | 归类为 | teammateDefaultModel 已移除队友默认模型键 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| teammateDefaultModel 已移除队友默认模型键 | 依赖 | Teammate 独立队友会话 | 已移除队友模型配置挂在既有队友会话锚点下；当前模型选择规则以官方 Agent Teams 文档为准。 |
+| Surface | 归类为 | claudeInChromeDefaultEnabled 默认启用 Chrome 集成开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| claudeInChromeDefaultEnabled 默认启用 Chrome 集成开关 | 暴露接入面 | Claude in Chrome 浏览器集成 | Chrome 默认开启配置挂在既有 Chrome 集成表面锚点下；模式例外与扩展适用版本来自官方文档。 |
+| Session | 归类为 | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 | 集成 | 上下文压缩 Compact | 压缩摘要归属修复挂在既有上下文压缩会话锚点下；来源为官方公开 changelog。 |
 
 ## 边界规则
 
