@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2439</strong> 个实例、<strong>4398</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2475</strong> 个实例、<strong>4470</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1558,6 +1558,108 @@
 <td>SessionSummaryEntry data is opaque SDK-owned state; mtime must share the listSessions clock source</td>
 <td>official-doc-derived</td>
 <td>Official session-storage documentation: in a SessionSummaryEntry, mtime is the sidecar storage write time and must share a clock source with the mtime values listSessions returns. data is opaque SDK-owned state: persist it verbatim without interpreting it. The fold helper never sets mtime; it is stamped at persist time through the TypeScript options.mtime argument or by overwriting the field on the returned Python entry.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_message_start_event</td>
+<td>StreamEvent message_start: start of a new SDK message</td>
+<td>official-public-docs-derived</td>
+<td>The Agent SDK partial-message stream emits message_start when a new message begins. It is a raw API streaming event; the application receives StreamEvent before accumulating deltas itself.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_content_block_start_event</td>
+<td>StreamEvent content_block_start: start of a text or tool-use content block</td>
+<td>official-public-docs-derived</td>
+<td>content_block_start marks the start of one content block, either a text block or a tool-use block, in the partial SDK message stream.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_content_block_delta_event</td>
+<td>StreamEvent content_block_delta: incremental content-block update</td>
+<td>official-public-docs-derived</td>
+<td>content_block_delta carries an incremental update for the open content block; callers inspect the nested delta type to distinguish text chunks from tool-input chunks.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_content_block_stop_event</td>
+<td>StreamEvent content_block_stop: end of a content block</td>
+<td>official-public-docs-derived</td>
+<td>content_block_stop marks the end of the open content block. A completed AssistantMessage arrives before that block's stop event when partial messages are enabled.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_message_delta_event</td>
+<td>StreamEvent message_delta: message-level stop reason and usage update</td>
+<td>official-public-docs-derived</td>
+<td>message_delta carries message-level updates such as stop reason and usage. On a dropped connection or non-streaming fallback it may be absent, so callers must not wait for it on a cut message.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_message_stop_event</td>
+<td>StreamEvent message_stop: end of the message</td>
+<td>official-public-docs-derived</td>
+<td>message_stop marks the end of a message. If a stream is cut off mid-message, the SDK still delivers message_stop before the turn ends, but preceding block or delta events can be missing.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_tool_input_json_delta_event</td>
+<td>StreamEvent content_block_delta input_json_delta: streaming tool-input JSON chunks</td>
+<td>official-public-docs-derived</td>
+<td>Tool calls stream incrementally through content_block_delta with input_json_delta; the application accumulates the JSON input while tracking the tool that started in content_block_start.</td>
+</tr>
+<tr>
+<td>doc_sdk_single_shot_query_call_mode</td>
+<td>Single-shot query(): one prompt, one answer, then the call ends</td>
+<td>official-public-docs-derived</td>
+<td>A single-shot call passes one prompt string to query() and ends after Claude answers. It fits one task such as a serverless function; follow-up work after the call ends starts a resumed session rather than reopening the same call.</td>
+</tr>
+<tr>
+<td>doc_sdk_streaming_input_session_mode</td>
+<td>Streaming input keeps an Agent SDK session open for multiple follow-up messages</td>
+<td>official-public-docs-derived</td>
+<td>Streaming input holds the SDK session open so an application can send more than one message while it runs. It supports image attachments, interrupting a response, and switching model or permission mode mid-session.</td>
+</tr>
+<tr>
+<td>doc_sdk_user_message_object</td>
+<td>SDKUserMessage: TypeScript async-generator message object passed to query()</td>
+<td>official-public-docs-derived</td>
+<td>The TypeScript SDK application yields SDKUserMessage objects from an async generator and passes that generator as query()'s prompt. The message object carries the user role, content, and optional parent_tool_use_id.</td>
+</tr>
+<tr>
+<td>doc_sdk_python_claude_sdk_client</td>
+<td>ClaudeSDKClient: Python Agent SDK client passed to client.query()</td>
+<td>official-public-docs-derived</td>
+<td>The Python SDK opens a ClaudeSDKClient and sends each message through client.query(). Text messages use a string; image messages use an async generator yielding user-message dictionaries.</td>
+</tr>
+<tr>
+<td>doc_sdk_conversation_reset_message</td>
+<td>SDKConversationResetMessage / ConversationResetMessage detects SDK conversation resets</td>
+<td>official-public-docs-derived</td>
+<td>The TypeScript SDK emits SDKConversationResetMessage and Python emits ConversationResetMessage at each reset. Before Python SDK v0.2.137 the iterator dropped this message, so resets had to be counted from the /clear turns the application sent.</td>
+</tr>
+<tr>
+<td>doc_sdk_result_message_cumulative_estimate</td>
+<td>ResultMessage total_cost_usd and cumulative usage cover the query call and restored session spend</td>
+<td>official-public-docs-derived</td>
+<td>The final ResultMessage carries total_cost_usd and cumulative usage. A call that resumes a session also counts the session's earlier spend; the result field is an estimate, not authoritative billing.</td>
+</tr>
+<tr>
+<td>doc_sdk_per_step_message_usage_dedup</td>
+<td>Deduplicate same-ID assistant messages before counting per-step token usage</td>
+<td>official-public-docs-derived</td>
+<td>When multiple tools run in one turn, all assistant messages in that turn share the same ID. Per-step token usage must be deduplicated by message ID to avoid double-counting.</td>
+</tr>
+<tr>
+<td>doc_sdk_query_step_session_usage_scope</td>
+<td>Usage scope separates query() call, step request/response cycle and resumed session</td>
+<td>official-public-docs-derived</td>
+<td>A query() call is one invocation; a step is one request/response cycle inside it; a session links query() calls through the resume option. Resumed results report the whole session's spend, not only that call's spend.</td>
+</tr>
+<tr>
+<td>doc_sdk_streaming_input_result_message_scope</td>
+<td>Streaming-input result usage covers that turn; cost fields carry the running call and restored session total</td>
+<td>official-public-docs-derived</td>
+<td>In streaming input mode, result usage covers only that turn and the main agent loop, excluding subagents. total_cost_usd and modelUsage or Python model_usage carry the running total for the call plus restored session spend; read the latest result unless /clear, /reset, or /new reset totals.</td>
+</tr>
+<tr>
+<td>doc_sdk_data_residency_pricing_multiplier</td>
+<td>Data residency pricing multiplies eligible listed-token price by 1.1; per-request fees are excluded</td>
+<td>official-public-docs-derived</td>
+<td>When a response usage reports inference_geo: "us", the SDK multiplies the listed price for that response's tokens by 1.1. Per-request fees such as web search are not multiplied; this requires TypeScript Agent SDK v0.3.239+ or Python Agent SDK v0.2.144+.</td>
 </tr>
 </tbody>
 </table>
@@ -7948,6 +8050,78 @@
 <td>official-doc-derived</td>
 <td>官方语音口述文档：听写语言复用控制 Claude 回复语言的 language 设置；设置为空时默认为英语。VS Code 扩展在 language 为空时先读取 accessibility.voice.speechLanguage，再回退英语；不在支持列表的语言会在启用时告警并回退英语，文本回复不受该回退影响。</td>
 </tr>
+<tr>
+<td>doc_gateway_required_listen_config</td>
+<td>Gateway required listen block: bind address, public origin and optional TLS</td>
+<td>official-public-docs-derived</td>
+<td>The listen block controls where the gateway serves: host binds by default to 0.0.0.0, port to 8080, and public_url is required unless host is loopback. TLS certificate and key paths are optional; trusted_proxies governs client-IP resolution for allowed frontends.</td>
+</tr>
+<tr>
+<td>doc_gateway_required_oidc_config</td>
+<td>Gateway required OIDC block: issuer, OAuth client and optional email/group restrictions</td>
+<td>official-public-docs-derived</td>
+<td>The oidc block connects the identity provider and decides who may sign in. issuer and client_id are required; client_secret is omitted only with private_key_jwt authentication. allowed_email_domains and allowed_groups restrict sign-in independently.</td>
+</tr>
+<tr>
+<td>doc_gateway_required_session_config</td>
+<td>Gateway required session block mints bearer tokens with secret and lifetime</td>
+<td>official-public-docs-derived</td>
+<td>The session block defines the bearer tokens the gateway mints for session access, including the secret used to sign or verify them and their lifetime. This is a required gateway configuration section.</td>
+</tr>
+<tr>
+<td>doc_gateway_required_postgres_store</td>
+<td>Gateway required PostgreSQL store holds device grants and rate-limit counters</td>
+<td>official-public-docs-derived</td>
+<td>The store section uses PostgreSQL to persist device grants and rate-limit counters across gateway restarts. It is one of the five required gateway.yaml sections.</td>
+</tr>
+<tr>
+<td>doc_gateway_required_upstreams_config</td>
+<td>Gateway required upstreams block selects the inference destination</td>
+<td>official-public-docs-derived</td>
+<td>upstreams defines where inference goes: Anthropic, Amazon Bedrock, Claude Platform on AWS, Google Cloud Anthropic-managed models, Google Cloud Agent Platform, or Microsoft Foundry. It is a required gateway configuration section.</td>
+</tr>
+<tr>
+<td>doc_gateway_secret_env_file_expansion</td>
+<td>Gateway gateway.yaml secrets use ${VAR} environment expansion or ${file:/path} contents</td>
+<td>official-public-docs-derived</td>
+<td>Do not write client_secret, jwt_secret, or postgres_url directly into gateway.yaml. ${VAR} resolves an environment variable and fails at boot if undefined; ${file:/path} trims an absolute file's contents. A file reference must be the entire field value, not embedded in a longer string.</td>
+</tr>
+<tr>
+<td>doc_gateway_optional_managed_settings_policy</td>
+<td>Gateway optional managed section applies settings policies by IdP group</td>
+<td>official-public-docs-derived</td>
+<td>The optional managed section supplies managed-settings policies keyed to identity-provider groups. It governs which hosted Claude Code settings reach a signed-in developer, not upstream model routing by itself.</td>
+</tr>
+<tr>
+<td>doc_gateway_optional_pricing_rate_multiplier</td>
+<td>Gateway optional pricing section sets contracted rates and spend-meter multiplier</td>
+<td>official-public-docs-derived</td>
+<td>The optional pricing section supplies contracted rates and a multiplier applied to the spend meter and to cost figures shown to developers. It configures gateway-facing pricing presentation; authoritative billing remains outside this local estimate.</td>
+</tr>
+<tr>
+<td>doc_analytics_team_enterprise_dashboard</td>
+<td>Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export</td>
+<td>official-public-docs-derived</td>
+<td>The claude.ai/analytics/claude-code dashboard for Team and Enterprise is viewed by admins and owners. It includes usage metrics, contribution metrics with GitHub integration, a usage leaderboard, and CSV data export for custom reporting.</td>
+</tr>
+<tr>
+<td>doc_analytics_contribution_metrics_github_integration</td>
+<td>Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization</td>
+<td>official-public-docs-derived</td>
+<td>Contribution metrics are public beta for Team and Enterprise and cover users inside the claude.ai organization only. A Claude Owner enables analytics and a GitHub admin installs the GitHub app; contribution coverage applies to github.com repositories, while GitHub Enterprise Server shows usage metrics only.</td>
+</tr>
+<tr>
+<td>doc_analytics_suggestion_accept_rate_metric</td>
+<td>Suggestion accept rate counts accepted Edit, Write and NotebookEdit tool usage</td>
+<td>official-public-docs-derived</td>
+<td>The suggestion accept rate is the percentage of times users accept code-editing tool usage, including Edit, Write, and NotebookEdit tools. It is a dashboard adoption metric rather than a billing charge.</td>
+</tr>
+<tr>
+<td>doc_analytics_api_console_dashboard</td>
+<td>API Console dashboard: UsageView access, usage and spend; GitHub contribution metrics absent</td>
+<td>official-public-docs-derived</td>
+<td>API customers access platform.claude.com/claude-code with UsageView permission, held by Developer, Billing, Admin, Owner, and Primary Owner roles. The Console dashboard shows accepted lines, suggestion accept rate, active users, sessions and spend; contribution metrics with GitHub integration are not available for API customers.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -8950,6 +9124,36 @@
 <td>Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure</td>
 <td>official-doc-derived</td>
 <td>官方 Remote Control 文档：Remote Control 与云会话共享 claude.ai/code 界面，区别在运行位置：Remote Control 在用户机器上执行，本地 MCP 服务器、工具和项目配置保持可用；云会话在云基础设施执行，默认由 Anthropic 托管。本地机器须保持开机且 claude 进程持续运行。</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_cutoff_missing_delta_boundary</td>
+<td>Cut-off SDK stream may omit content_block_stop and message_delta before message_stop</td>
+<td>official-public-docs-derived</td>
+<td>After an interrupted turn, dropped connection, or fallback to non-streaming, message_stop can arrive without content_block_stop or message_delta. An open tool-call block must then be treated as incomplete; do not block on the missing delta.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_event_subagent_exclusion_boundary</td>
+<td>StreamEvent token deltas exclude subagents; complete messages retain parent_tool_use_id</td>
+<td>official-public-docs-derived</td>
+<td>Partial stream events are emitted for the main session only; token-level deltas from subagents are not forwarded. To attribute output to a subagent, use complete messages carrying parent_tool_use_id.</td>
+</tr>
+<tr>
+<td>doc_sdk_cost_usd_client_estimate_boundary</td>
+<td>total_cost_usd / costUSD are client-side estimates, not authoritative billing data</td>
+<td>official-public-docs-derived</td>
+<td>The SDK computes USD cost locally from a build-time price table, or from an active modelPricing table. Pricing changes, an unrecognized model, or billing rules the client cannot model can drift from actual charges; do not bill end users or make financial decisions from these fields.</td>
+</tr>
+<tr>
+<td>doc_cloud_github_proxy_credential_vm_boundary</td>
+<td>Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM</td>
+<td>official-public-docs-derived</td>
+<td>In Anthropic-hosted environments, GitHub credentials are encrypted on Anthropic servers and never enter a session VM. VM-side GitHub operations go through a GitHub proxy that attaches the credential on the server side.</td>
+</tr>
+<tr>
+<td>doc_analytics_zdr_contribution_metrics_boundary</td>
+<td>Zero Data Retention organizations see usage metrics only; contribution metrics are unavailable</td>
+<td>official-public-docs-derived</td>
+<td>Contribution metrics are not available when an organization has Zero Data Retention enabled. The analytics dashboard still shows usage metrics; this boundary separates retained usage reporting from GitHub-assisted contribution attribution.</td>
 </tr>
 </tbody>
 </table>
@@ -12402,6 +12606,18 @@
 <td>Goal: one active condition per session; a new /goal condition replaces the previous one</td>
 <td>official-doc-derived</td>
 <td>官方 /goal 文档：每个会话最多一个活跃目标；再次运行 /goal 并给出条件会替换旧目标。设置目标立即以条件为指令启动回合，活跃期间显示运行时长；目标本身不改变权限模式。</td>
+</tr>
+<tr>
+<td>doc_cloud_web_setup_local_gh_token_transfer</td>
+<td>/web-setup sends the local gh CLI token to the Claude account for cloud GitHub access</td>
+<td>official-public-docs-derived</td>
+<td>Running /web-setup in the terminal connects GitHub by sending the local gh CLI token to the Claude account. It covers repositories that token can access, independently of whether the Claude GitHub App is installed on the repository.</td>
+</tr>
+<tr>
+<td>doc_cloud_team_enterprise_quick_setup_toggle</td>
+<td>Team/Enterprise Quick Setup org toggle hides /web-setup, GitHub App prompt and environment form steps</td>
+<td>official-public-docs-derived</td>
+<td>Quick Setup is an organization setting, off by default for Team and Enterprise. When enabled, members may connect GitHub with /web-setup, browser onboarding skips the Claude GitHub App install prompt, and onboarding creates the Default environment; an Owner toggles it in Organization settings &gt; Claude Code.</td>
 </tr>
 </tbody>
 </table>
@@ -40762,6 +40978,438 @@
 <td>集成</td>
 <td>Custom tool definition: name, description, input schema and validated handler</td>
 <td>自定义工具完全限定命名挂在既有工具定义锚点下；名称规范化规则来自官方 SDK 文档。</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>StreamEvent message_start: start of a new SDK message</td>
+<td>SDK stream anchor: raw message_start event in the partial-message stream.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>StreamEvent content_block_start: start of a text or tool-use content block</td>
+<td>SDK stream anchor: content-block start event for text or tool use.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>StreamEvent content_block_delta: incremental content-block update</td>
+<td>SDK stream anchor: incremental content-block delta event.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>StreamEvent content_block_stop: end of a content block</td>
+<td>SDK stream anchor: content-block stop event.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>StreamEvent message_delta: message-level stop reason and usage update</td>
+<td>SDK stream anchor: message-level stop reason and usage delta.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>StreamEvent message_stop: end of the message</td>
+<td>SDK stream anchor: final message-stop event.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>StreamEvent content_block_delta input_json_delta: streaming tool-input JSON chunks</td>
+<td>SDK stream anchor: streaming tool-input JSON delta.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Cut-off SDK stream may omit content_block_stop and message_delta before message_stop</td>
+<td>Stream boundary: missing block stop or delta after a cut-off message.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>StreamEvent token deltas exclude subagents; complete messages retain parent_tool_use_id</td>
+<td>Stream boundary: subagent token deltas are not forwarded through main-session events.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Single-shot query(): one prompt, one answer, then the call ends</td>
+<td>SDK session anchor: one-shot query invocation mode.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Streaming input keeps an Agent SDK session open for multiple follow-up messages</td>
+<td>SDK session anchor: open session for follow-up streaming input.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>SDKUserMessage: TypeScript async-generator message object passed to query()</td>
+<td>SDK message anchor: TypeScript SDKUserMessage object.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>ClaudeSDKClient: Python Agent SDK client passed to client.query()</td>
+<td>SDK message anchor: Python ClaudeSDKClient query entry point.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>SDKConversationResetMessage / ConversationResetMessage detects SDK conversation resets</td>
+<td>Result-message anchor: reset marker in TypeScript and Python streams.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>ResultMessage total_cost_usd and cumulative usage cover the query call and restored session spend</td>
+<td>Result-message anchor: cumulative call and restored-session cost estimate.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Deduplicate same-ID assistant messages before counting per-step token usage</td>
+<td>Usage anchor: same-ID assistant messages must be deduplicated before usage counting.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Usage scope separates query() call, step request/response cycle and resumed session</td>
+<td>Usage anchor: query call, step and session reporting scope.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Streaming-input result usage covers that turn; cost fields carry the running call and restored session total</td>
+<td>Usage anchor: per-turn usage versus running streaming-input cost total.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>total_cost_usd / costUSD are client-side estimates, not authoritative billing data</td>
+<td>Cost boundary: local USD estimate is not authoritative billing data.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Data residency pricing multiplies eligible listed-token price by 1.1; per-request fees are excluded</td>
+<td>Usage anchor: residency pricing multiplier and excluded per-request fees.</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>归类为</td>
+<td>/web-setup sends the local gh CLI token to the Claude account for cloud GitHub access</td>
+<td>Cloud session anchor: /web-setup GitHub CLI token connection.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM</td>
+<td>Cloud boundary: GitHub credentials remain server-side and outside the session VM.</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>归类为</td>
+<td>Team/Enterprise Quick Setup org toggle hides /web-setup, GitHub App prompt and environment form steps</td>
+<td>Cloud onboarding anchor: organization Quick Setup toggle scope.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Gateway required listen block: bind address, public origin and optional TLS</td>
+<td>Gateway anchor: required listen network and TLS configuration.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Gateway required OIDC block: issuer, OAuth client and optional email/group restrictions</td>
+<td>Gateway anchor: required OIDC identity-provider sign-in configuration.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Gateway required session block mints bearer tokens with secret and lifetime</td>
+<td>Gateway anchor: required bearer-token session configuration.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Gateway required PostgreSQL store holds device grants and rate-limit counters</td>
+<td>Gateway anchor: required PostgreSQL grant and counter store.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Gateway required upstreams block selects the inference destination</td>
+<td>Gateway anchor: required upstream inference destination configuration.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Gateway gateway.yaml secrets use ${VAR} environment expansion or ${file:/path} contents</td>
+<td>Gateway anchor: secret environment-variable or file expansion rules.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Gateway optional managed section applies settings policies by IdP group</td>
+<td>Gateway anchor: optional IdP-group managed settings policy section.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Gateway optional pricing section sets contracted rates and spend-meter multiplier</td>
+<td>Gateway anchor: optional contracted-rate and spend-meter pricing section.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export</td>
+<td>Product analytics anchor: Team/Enterprise dashboard capabilities.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization</td>
+<td>Analytics anchor: contribution metrics setup and GitHub integration scope.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Suggestion accept rate counts accepted Edit, Write and NotebookEdit tool usage</td>
+<td>Analytics anchor: accepted editing-tool usage metric definition.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Zero Data Retention organizations see usage metrics only; contribution metrics are unavailable</td>
+<td>Analytics boundary: ZDR organizations exclude contribution metrics.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>API Console dashboard: UsageView access, usage and spend; GitHub contribution metrics absent</td>
+<td>Analytics anchor: Console API customer dashboard access and metric scope.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>集成</td>
+<td>StreamEvent message_start: start of a new SDK message</td>
+<td>SDK stream anchor: raw message_start event in the partial-message stream.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>集成</td>
+<td>StreamEvent content_block_start: start of a text or tool-use content block</td>
+<td>SDK stream anchor: content-block start event for text or tool use.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>集成</td>
+<td>StreamEvent content_block_delta: incremental content-block update</td>
+<td>SDK stream anchor: incremental content-block delta event.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>集成</td>
+<td>StreamEvent content_block_stop: end of a content block</td>
+<td>SDK stream anchor: content-block stop event.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>集成</td>
+<td>StreamEvent message_delta: message-level stop reason and usage update</td>
+<td>SDK stream anchor: message-level stop reason and usage delta.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>集成</td>
+<td>StreamEvent message_stop: end of the message</td>
+<td>SDK stream anchor: final message-stop event.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>集成</td>
+<td>StreamEvent content_block_delta input_json_delta: streaming tool-input JSON chunks</td>
+<td>SDK stream anchor: streaming tool-input JSON delta.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>受边界约束</td>
+<td>Cut-off SDK stream may omit content_block_stop and message_delta before message_stop</td>
+<td>Stream boundary: missing block stop or delta after a cut-off message.</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>受边界约束</td>
+<td>StreamEvent token deltas exclude subagents; complete messages retain parent_tool_use_id</td>
+<td>Stream boundary: subagent token deltas are not forwarded through main-session events.</td>
+</tr>
+<tr>
+<td>SDK 会话持久与恢复能力</td>
+<td>集成</td>
+<td>Single-shot query(): one prompt, one answer, then the call ends</td>
+<td>SDK session anchor: one-shot query invocation mode.</td>
+</tr>
+<tr>
+<td>SDK 会话持久与恢复能力</td>
+<td>集成</td>
+<td>Streaming input keeps an Agent SDK session open for multiple follow-up messages</td>
+<td>SDK session anchor: open session for follow-up streaming input.</td>
+</tr>
+<tr>
+<td>SDK 会话持久与恢复能力</td>
+<td>集成</td>
+<td>SDKUserMessage: TypeScript async-generator message object passed to query()</td>
+<td>SDK message anchor: TypeScript SDKUserMessage object.</td>
+</tr>
+<tr>
+<td>SDK 会话持久与恢复能力</td>
+<td>集成</td>
+<td>ClaudeSDKClient: Python Agent SDK client passed to client.query()</td>
+<td>SDK message anchor: Python ClaudeSDKClient query entry point.</td>
+</tr>
+<tr>
+<td>ResultMessage subtype：成功、限额与任务结束状态</td>
+<td>集成</td>
+<td>SDKConversationResetMessage / ConversationResetMessage detects SDK conversation resets</td>
+<td>Result-message anchor: reset marker in TypeScript and Python streams.</td>
+</tr>
+<tr>
+<td>ResultMessage subtype：成功、限额与任务结束状态</td>
+<td>集成</td>
+<td>ResultMessage total_cost_usd and cumulative usage cover the query call and restored session spend</td>
+<td>Result-message anchor: cumulative call and restored-session cost estimate.</td>
+</tr>
+<tr>
+<td>SDK 成本与用量追踪</td>
+<td>集成</td>
+<td>Deduplicate same-ID assistant messages before counting per-step token usage</td>
+<td>Usage anchor: same-ID assistant messages must be deduplicated before usage counting.</td>
+</tr>
+<tr>
+<td>SDK 成本与用量追踪</td>
+<td>集成</td>
+<td>Usage scope separates query() call, step request/response cycle and resumed session</td>
+<td>Usage anchor: query call, step and session reporting scope.</td>
+</tr>
+<tr>
+<td>SDK 成本与用量追踪</td>
+<td>集成</td>
+<td>Streaming-input result usage covers that turn; cost fields carry the running call and restored session total</td>
+<td>Usage anchor: per-turn usage versus running streaming-input cost total.</td>
+</tr>
+<tr>
+<td>SDK 成本与用量追踪</td>
+<td>受边界约束</td>
+<td>total_cost_usd / costUSD are client-side estimates, not authoritative billing data</td>
+<td>Cost boundary: local USD estimate is not authoritative billing data.</td>
+</tr>
+<tr>
+<td>SDK 成本与用量追踪</td>
+<td>集成</td>
+<td>Data residency pricing multiplies eligible listed-token price by 1.1; per-request fees are excluded</td>
+<td>Usage anchor: residency pricing multiplier and excluded per-request fees.</td>
+</tr>
+<tr>
+<td>Cloud session: session kept running on cloud infrastructure after the laptop closes</td>
+<td>集成</td>
+<td>/web-setup sends the local gh CLI token to the Claude account for cloud GitHub access</td>
+<td>Cloud session anchor: /web-setup GitHub CLI token connection.</td>
+</tr>
+<tr>
+<td>Cloud session: session kept running on cloud infrastructure after the laptop closes</td>
+<td>受边界约束</td>
+<td>Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM</td>
+<td>Cloud boundary: GitHub credentials remain server-side and outside the session VM.</td>
+</tr>
+<tr>
+<td>Cloud session: session kept running on cloud infrastructure after the laptop closes</td>
+<td>集成</td>
+<td>Team/Enterprise Quick Setup org toggle hides /web-setup, GitHub App prompt and environment form steps</td>
+<td>Cloud onboarding anchor: organization Quick Setup toggle scope.</td>
+</tr>
+<tr>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>集成</td>
+<td>Gateway required listen block: bind address, public origin and optional TLS</td>
+<td>Gateway anchor: required listen network and TLS configuration.</td>
+</tr>
+<tr>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>集成</td>
+<td>Gateway required OIDC block: issuer, OAuth client and optional email/group restrictions</td>
+<td>Gateway anchor: required OIDC identity-provider sign-in configuration.</td>
+</tr>
+<tr>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>集成</td>
+<td>Gateway required session block mints bearer tokens with secret and lifetime</td>
+<td>Gateway anchor: required bearer-token session configuration.</td>
+</tr>
+<tr>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>集成</td>
+<td>Gateway required PostgreSQL store holds device grants and rate-limit counters</td>
+<td>Gateway anchor: required PostgreSQL grant and counter store.</td>
+</tr>
+<tr>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>集成</td>
+<td>Gateway required upstreams block selects the inference destination</td>
+<td>Gateway anchor: required upstream inference destination configuration.</td>
+</tr>
+<tr>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>集成</td>
+<td>Gateway gateway.yaml secrets use ${VAR} environment expansion or ${file:/path} contents</td>
+<td>Gateway anchor: secret environment-variable or file expansion rules.</td>
+</tr>
+<tr>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>集成</td>
+<td>Gateway optional managed section applies settings policies by IdP group</td>
+<td>Gateway anchor: optional IdP-group managed settings policy section.</td>
+</tr>
+<tr>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>集成</td>
+<td>Gateway optional pricing section sets contracted rates and spend-meter multiplier</td>
+<td>Gateway anchor: optional contracted-rate and spend-meter pricing section.</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>集成</td>
+<td>Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export</td>
+<td>Product analytics anchor: Team/Enterprise dashboard capabilities.</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>集成</td>
+<td>Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization</td>
+<td>Analytics anchor: contribution metrics setup and GitHub integration scope.</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>集成</td>
+<td>Suggestion accept rate counts accepted Edit, Write and NotebookEdit tool usage</td>
+<td>Analytics anchor: accepted editing-tool usage metric definition.</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>受边界约束</td>
+<td>Zero Data Retention organizations see usage metrics only; contribution metrics are unavailable</td>
+<td>Analytics boundary: ZDR organizations exclude contribution metrics.</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>集成</td>
+<td>API Console dashboard: UsageView access, usage and spend; GitHub contribution metrics absent</td>
+<td>Analytics anchor: Console API customer dashboard access and metric scope.</td>
 </tr>
 </tbody>
 </table>

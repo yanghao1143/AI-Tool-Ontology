@@ -4634,8 +4634,12 @@ cc:doc_sdk_result_message_limit_subtype a cc:AgentSDK ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_sdk_result_message_limit_subtype" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "结束状态子类型挂到 SDK 会话结果模型。" ;
-    cc:rel_integrates_with cc:sdk_cap_sessions ;
+    cc:note_integrates_with "Result-message anchor: cumulative call and restored-session cost estimate.",
+        "Result-message anchor: reset marker in TypeScript and Python streams.",
+        "结束状态子类型挂到 SDK 会话结果模型。" ;
+    cc:rel_integrates_with cc:doc_sdk_conversation_reset_message,
+        cc:doc_sdk_result_message_cumulative_estimate,
+        cc:sdk_cap_sessions ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
 
 cc:doc_sdk_secure_deployment a cc:SecurityBoundary ;
@@ -4876,8 +4880,26 @@ cc:doc_sdk_stream_event_partial_messages a cc:AgentSDK ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_sdk_stream_event_partial_messages" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "部分消息开关接入 SDK 流式响应接口。" ;
-    cc:rel_integrates_with cc:sdk_stream_response ;
+    cc:note_constrained_by "Stream boundary: missing block stop or delta after a cut-off message.",
+        "Stream boundary: subagent token deltas are not forwarded through main-session events." ;
+    cc:note_integrates_with "SDK stream anchor: content-block start event for text or tool use.",
+        "SDK stream anchor: content-block stop event.",
+        "SDK stream anchor: final message-stop event.",
+        "SDK stream anchor: incremental content-block delta event.",
+        "SDK stream anchor: message-level stop reason and usage delta.",
+        "SDK stream anchor: raw message_start event in the partial-message stream.",
+        "SDK stream anchor: streaming tool-input JSON delta.",
+        "部分消息开关接入 SDK 流式响应接口。" ;
+    cc:rel_constrained_by cc:doc_sdk_stream_cutoff_missing_delta_boundary,
+        cc:doc_sdk_stream_event_subagent_exclusion_boundary ;
+    cc:rel_integrates_with cc:doc_sdk_stream_content_block_delta_event,
+        cc:doc_sdk_stream_content_block_start_event,
+        cc:doc_sdk_stream_content_block_stop_event,
+        cc:doc_sdk_stream_message_delta_event,
+        cc:doc_sdk_stream_message_start_event,
+        cc:doc_sdk_stream_message_stop_event,
+        cc:doc_sdk_stream_tool_input_json_delta_event,
+        cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
 
 cc:doc_sdk_structured_output_error_subtype_result_check a cc:AgentSDK ;
@@ -17757,6 +17779,46 @@ cc:doc_agent_view_state_storage_files a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:cli_cmd_daemon_status ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
+cc:doc_analytics_api_console_dashboard a cc:Capability ;
+    rdfs:label "API Console dashboard: UsageView access, usage and spend; GitHub contribution metrics absent" ;
+    rdfs:comment "API customers access platform.claude.com/claude-code with UsageView permission, held by Developer, Billing, Admin, Owner, and Primary Owner roles. The Console dashboard shows accepted lines, suggestion accept rate, active users, sessions and spend; contribution metrics with GitHub integration are not available for API customers." ;
+    cc:attribute_audience "Claude Console API customer" ;
+    cc:attribute_topic "usage-analytics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
+cc:doc_analytics_contribution_metrics_github_integration a cc:Capability ;
+    rdfs:label "Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization" ;
+    rdfs:comment "Contribution metrics are public beta for Team and Enterprise and cover users inside the claude.ai organization only. A Claude Owner enables analytics and a GitHub admin installs the GitHub app; contribution coverage applies to github.com repositories, while GitHub Enterprise Server shows usage metrics only." ;
+    cc:attribute_concept "contribution metrics GitHub integration" ;
+    cc:attribute_topic "usage-analytics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
+cc:doc_analytics_suggestion_accept_rate_metric a cc:Capability ;
+    rdfs:label "Suggestion accept rate counts accepted Edit, Write and NotebookEdit tool usage" ;
+    rdfs:comment "The suggestion accept rate is the percentage of times users accept code-editing tool usage, including Edit, Write, and NotebookEdit tools. It is a dashboard adoption metric rather than a billing charge." ;
+    cc:attribute_concept "suggestion accept rate" ;
+    cc:attribute_topic "usage-analytics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
+cc:doc_analytics_team_enterprise_dashboard a cc:Capability ;
+    rdfs:label "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export" ;
+    rdfs:comment "The claude.ai/analytics/claude-code dashboard for Team and Enterprise is viewed by admins and owners. It includes usage metrics, contribution metrics with GitHub integration, a usage leaderboard, and CSV data export for custom reporting." ;
+    cc:attribute_audience "Team and Enterprise" ;
+    cc:attribute_topic "usage-analytics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
+cc:doc_analytics_zdr_contribution_metrics_boundary a cc:SecurityBoundary ;
+    rdfs:label "Zero Data Retention organizations see usage metrics only; contribution metrics are unavailable" ;
+    rdfs:comment "Contribution metrics are not available when an organization has Zero Data Retention enabled. The analytics dashboard still shows usage metrics; this boundary separates retained usage reporting from GitHub-assisted contribution attribution." ;
+    cc:attribute_boundary "ZDR contribution-metric exclusion" ;
+    cc:attribute_topic "usage-analytics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
 cc:doc_artifact_comment_threads a cc:Tool ;
     rdfs:label "Artifact comment threads: activated threads, reply and public-link boundary" ;
     rdfs:comment "Organization-shared artifacts support comments; Claude reads comments when given the URL or replies only to an activated Send-to-Claude/@claude thread. Public-link-only viewers cannot see or add comments." ;
@@ -17844,6 +17906,30 @@ cc:doc_claude_code_interface_list a cc:Surface ;
     cc:attribute_interfaces "['terminal', 'desktop app', 'IDE extensions', 'claude.ai/code', 'Remote Control', 'Slack', 'CI/CD pipelines']" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/how-claude-code-works" .
+
+cc:doc_cloud_github_proxy_credential_vm_boundary a cc:SecurityBoundary ;
+    rdfs:label "Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM" ;
+    rdfs:comment "In Anthropic-hosted environments, GitHub credentials are encrypted on Anthropic servers and never enter a session VM. VM-side GitHub operations go through a GitHub proxy that attaches the credential on the server side." ;
+    cc:attribute_boundary "credential isolation from cloud session VM" ;
+    cc:attribute_topic "cloud-session-github" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
+cc:doc_cloud_team_enterprise_quick_setup_toggle a cc:Session ;
+    rdfs:label "Team/Enterprise Quick Setup org toggle hides /web-setup, GitHub App prompt and environment form steps" ;
+    rdfs:comment "Quick Setup is an organization setting, off by default for Team and Enterprise. When enabled, members may connect GitHub with /web-setup, browser onboarding skips the Claude GitHub App install prompt, and onboarding creates the Default environment; an Owner toggles it in Organization settings > Claude Code." ;
+    cc:attribute_concept "Quick Setup organization toggle" ;
+    cc:attribute_topic "cloud-session-onboarding" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
+cc:doc_cloud_web_setup_local_gh_token_transfer a cc:Session ;
+    rdfs:label "/web-setup sends the local gh CLI token to the Claude account for cloud GitHub access" ;
+    rdfs:comment "Running /web-setup in the terminal connects GitHub by sending the local gh CLI token to the Claude account. It covers repositories that token can access, independently of whether the Claude GitHub App is installed on the repository." ;
+    cc:attribute_concept "/web-setup token transfer" ;
+    cc:attribute_topic "cloud-session-github" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
 
 cc:doc_computer_use_app_approval_session a cc:PermissionBoundary ;
     rdfs:label "Computer use 按会话审批应用（Approve apps per session）" ;
@@ -17959,6 +18045,70 @@ cc:doc_feature_skill_mcp_composition a cc:Skill ;
     cc:note_integrates_with "Official public documentation mapping; entry mounted to existing anchor group." ;
     cc:rel_integrates_with cc:doc_feature_context_cost_tradeoff ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_gateway_optional_managed_settings_policy a cc:Capability ;
+    rdfs:label "Gateway optional managed section applies settings policies by IdP group" ;
+    rdfs:comment "The optional managed section supplies managed-settings policies keyed to identity-provider groups. It governs which hosted Claude Code settings reach a signed-in developer, not upstream model routing by itself." ;
+    cc:attribute_section "managed" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_optional_pricing_rate_multiplier a cc:Capability ;
+    rdfs:label "Gateway optional pricing section sets contracted rates and spend-meter multiplier" ;
+    rdfs:comment "The optional pricing section supplies contracted rates and a multiplier applied to the spend meter and to cost figures shown to developers. It configures gateway-facing pricing presentation; authoritative billing remains outside this local estimate." ;
+    cc:attribute_section "pricing" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_required_listen_config a cc:Capability ;
+    rdfs:label "Gateway required listen block: bind address, public origin and optional TLS" ;
+    rdfs:comment "The listen block controls where the gateway serves: host binds by default to 0.0.0.0, port to 8080, and public_url is required unless host is loopback. TLS certificate and key paths are optional; trusted_proxies governs client-IP resolution for allowed frontends." ;
+    cc:attribute_section "listen" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_required_oidc_config a cc:Capability ;
+    rdfs:label "Gateway required OIDC block: issuer, OAuth client and optional email/group restrictions" ;
+    rdfs:comment "The oidc block connects the identity provider and decides who may sign in. issuer and client_id are required; client_secret is omitted only with private_key_jwt authentication. allowed_email_domains and allowed_groups restrict sign-in independently." ;
+    cc:attribute_section "oidc" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_required_postgres_store a cc:Capability ;
+    rdfs:label "Gateway required PostgreSQL store holds device grants and rate-limit counters" ;
+    rdfs:comment "The store section uses PostgreSQL to persist device grants and rate-limit counters across gateway restarts. It is one of the five required gateway.yaml sections." ;
+    cc:attribute_section "store" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_required_session_config a cc:Capability ;
+    rdfs:label "Gateway required session block mints bearer tokens with secret and lifetime" ;
+    rdfs:comment "The session block defines the bearer tokens the gateway mints for session access, including the secret used to sign or verify them and their lifetime. This is a required gateway configuration section." ;
+    cc:attribute_section "session" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_required_upstreams_config a cc:Capability ;
+    rdfs:label "Gateway required upstreams block selects the inference destination" ;
+    rdfs:comment "upstreams defines where inference goes: Anthropic, Amazon Bedrock, Claude Platform on AWS, Google Cloud Anthropic-managed models, Google Cloud Agent Platform, or Microsoft Foundry. It is a required gateway configuration section." ;
+    cc:attribute_section "upstreams" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_secret_env_file_expansion a cc:Capability ;
+    rdfs:label "Gateway gateway.yaml secrets use ${VAR} environment expansion or ${file:/path} contents" ;
+    rdfs:comment "Do not write client_secret, jwt_secret, or postgres_url directly into gateway.yaml. ${VAR} resolves an environment variable and fails at boot if undefined; ${file:/path} trims an absolute file's contents. A file reference must be the entire field value, not embedded in a longer string." ;
+    cc:attribute_section "secret expansion" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
 cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     rdfs:label "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）" ;
@@ -18265,6 +18415,22 @@ cc:doc_scheduled_task_recurring_expiry_boundary a cc:PermissionBoundary ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/scheduled-tasks.md" .
 
+cc:doc_sdk_conversation_reset_message a cc:AgentSDK ;
+    rdfs:label "SDKConversationResetMessage / ConversationResetMessage detects SDK conversation resets" ;
+    rdfs:comment "The TypeScript SDK emits SDKConversationResetMessage and Python emits ConversationResetMessage at each reset. Before Python SDK v0.2.137 the iterator dropped this message, so resets had to be counted from the /clear turns the application sent." ;
+    cc:attribute_concept "conversation reset message" ;
+    cc:attribute_topic "agent-sdk-usage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+
+cc:doc_sdk_cost_usd_client_estimate_boundary a cc:SecurityBoundary ;
+    rdfs:label "total_cost_usd / costUSD are client-side estimates, not authoritative billing data" ;
+    rdfs:comment "The SDK computes USD cost locally from a build-time price table, or from an active modelPricing table. Pricing changes, an unrecognized model, or billing rules the client cannot model can drift from actual charges; do not bill end users or make financial decisions from these fields." ;
+    cc:attribute_boundary "client-side cost estimate versus authoritative billing" ;
+    cc:attribute_topic "agent-sdk-usage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+
 cc:doc_sdk_custom_tool_in_process_server a cc:AgentSDK ;
     rdfs:label "SDK in-process MCP server wraps custom tools inside the host application" ;
     rdfs:comment "Agent SDK custom-tools documentation: createSdkMcpServer / create_sdk_mcp_server bundles listed tools into a server that runs in-process with the host application rather than as a separate MCP process; the server is supplied through query options under mcpServers / mcp_servers." ;
@@ -18295,6 +18461,46 @@ cc:doc_sdk_custom_tool_resource_block a cc:Tool ;
     cc:note_integrates_with "Resource block joins the documented tool-result content array block kinds." ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_content_block_types ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools#resources" .
+
+cc:doc_sdk_data_residency_pricing_multiplier a cc:AgentSDK ;
+    rdfs:label "Data residency pricing multiplies eligible listed-token price by 1.1; per-request fees are excluded" ;
+    rdfs:comment "When a response usage reports inference_geo: \"us\", the SDK multiplies the listed price for that response's tokens by 1.1. Per-request fees such as web search are not multiplied; this requires TypeScript Agent SDK v0.3.239+ or Python Agent SDK v0.2.144+." ;
+    cc:attribute_concept "data residency pricing multiplier" ;
+    cc:attribute_topic "agent-sdk-usage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+
+cc:doc_sdk_per_step_message_usage_dedup a cc:AgentSDK ;
+    rdfs:label "Deduplicate same-ID assistant messages before counting per-step token usage" ;
+    rdfs:comment "When multiple tools run in one turn, all assistant messages in that turn share the same ID. Per-step token usage must be deduplicated by message ID to avoid double-counting." ;
+    cc:attribute_concept "per-step usage deduplication" ;
+    cc:attribute_topic "agent-sdk-usage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+
+cc:doc_sdk_python_claude_sdk_client a cc:AgentSDK ;
+    rdfs:label "ClaudeSDKClient: Python Agent SDK client passed to client.query()" ;
+    rdfs:comment "The Python SDK opens a ClaudeSDKClient and sends each message through client.query(). Text messages use a string; image messages use an async generator yielding user-message dictionaries." ;
+    cc:attribute_concept "ClaudeSDKClient" ;
+    cc:attribute_topic "agent-sdk-message" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
+
+cc:doc_sdk_query_step_session_usage_scope a cc:AgentSDK ;
+    rdfs:label "Usage scope separates query() call, step request/response cycle and resumed session" ;
+    rdfs:comment "A query() call is one invocation; a step is one request/response cycle inside it; a session links query() calls through the resume option. Resumed results report the whole session's spend, not only that call's spend." ;
+    cc:attribute_concept "query/step/session scope" ;
+    cc:attribute_topic "agent-sdk-usage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+
+cc:doc_sdk_result_message_cumulative_estimate a cc:AgentSDK ;
+    rdfs:label "ResultMessage total_cost_usd and cumulative usage cover the query call and restored session spend" ;
+    rdfs:comment "The final ResultMessage carries total_cost_usd and cumulative usage. A call that resumes a session also counts the session's earlier spend; the result field is an estimate, not authoritative billing." ;
+    cc:attribute_concept "result message cumulative estimate" ;
+    cc:attribute_topic "agent-sdk-usage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
 
 cc:doc_sdk_session_store_append_required_method a cc:AgentSDK ;
     rdfs:label "SessionStore.append required method: ordered transcript-entry batch write" ;
@@ -18350,6 +18556,102 @@ cc:doc_sdk_session_summary_entry a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
 
+cc:doc_sdk_single_shot_query_call_mode a cc:AgentSDK ;
+    rdfs:label "Single-shot query(): one prompt, one answer, then the call ends" ;
+    rdfs:comment "A single-shot call passes one prompt string to query() and ends after Claude answers. It fits one task such as a serverless function; follow-up work after the call ends starts a resumed session rather than reopening the same call." ;
+    cc:attribute_concept "single-shot call mode" ;
+    cc:attribute_topic "agent-sdk-session-mode" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
+
+cc:doc_sdk_stream_content_block_delta_event a cc:AgentSDK ;
+    rdfs:label "StreamEvent content_block_delta: incremental content-block update" ;
+    rdfs:comment "content_block_delta carries an incremental update for the open content block; callers inspect the nested delta type to distinguish text chunks from tool-input chunks." ;
+    cc:attribute_concept "content_block_delta event" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_stream_content_block_start_event a cc:AgentSDK ;
+    rdfs:label "StreamEvent content_block_start: start of a text or tool-use content block" ;
+    rdfs:comment "content_block_start marks the start of one content block, either a text block or a tool-use block, in the partial SDK message stream." ;
+    cc:attribute_concept "content_block_start event" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_stream_content_block_stop_event a cc:AgentSDK ;
+    rdfs:label "StreamEvent content_block_stop: end of a content block" ;
+    rdfs:comment "content_block_stop marks the end of the open content block. A completed AssistantMessage arrives before that block's stop event when partial messages are enabled." ;
+    cc:attribute_concept "content_block_stop event" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_stream_cutoff_missing_delta_boundary a cc:SecurityBoundary ;
+    rdfs:label "Cut-off SDK stream may omit content_block_stop and message_delta before message_stop" ;
+    rdfs:comment "After an interrupted turn, dropped connection, or fallback to non-streaming, message_stop can arrive without content_block_stop or message_delta. An open tool-call block must then be treated as incomplete; do not block on the missing delta." ;
+    cc:attribute_boundary "cut-off stream missing event handling" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_stream_event_subagent_exclusion_boundary a cc:SecurityBoundary ;
+    rdfs:label "StreamEvent token deltas exclude subagents; complete messages retain parent_tool_use_id" ;
+    rdfs:comment "Partial stream events are emitted for the main session only; token-level deltas from subagents are not forwarded. To attribute output to a subagent, use complete messages carrying parent_tool_use_id." ;
+    cc:attribute_boundary "subagent stream event exclusion" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_stream_message_delta_event a cc:AgentSDK ;
+    rdfs:label "StreamEvent message_delta: message-level stop reason and usage update" ;
+    rdfs:comment "message_delta carries message-level updates such as stop reason and usage. On a dropped connection or non-streaming fallback it may be absent, so callers must not wait for it on a cut message." ;
+    cc:attribute_concept "message_delta event" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_stream_message_start_event a cc:AgentSDK ;
+    rdfs:label "StreamEvent message_start: start of a new SDK message" ;
+    rdfs:comment "The Agent SDK partial-message stream emits message_start when a new message begins. It is a raw API streaming event; the application receives StreamEvent before accumulating deltas itself." ;
+    cc:attribute_concept "message_start event" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_stream_message_stop_event a cc:AgentSDK ;
+    rdfs:label "StreamEvent message_stop: end of the message" ;
+    rdfs:comment "message_stop marks the end of a message. If a stream is cut off mid-message, the SDK still delivers message_stop before the turn ends, but preceding block or delta events can be missing." ;
+    cc:attribute_concept "message_stop event" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_stream_tool_input_json_delta_event a cc:AgentSDK ;
+    rdfs:label "StreamEvent content_block_delta input_json_delta: streaming tool-input JSON chunks" ;
+    rdfs:comment "Tool calls stream incrementally through content_block_delta with input_json_delta; the application accumulates the JSON input while tracking the tool that started in content_block_start." ;
+    cc:attribute_concept "tool input_json_delta event" ;
+    cc:attribute_topic "agent-sdk-streaming" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_sdk_streaming_input_result_message_scope a cc:AgentSDK ;
+    rdfs:label "Streaming-input result usage covers that turn; cost fields carry the running call and restored session total" ;
+    rdfs:comment "In streaming input mode, result usage covers only that turn and the main agent loop, excluding subagents. total_cost_usd and modelUsage or Python model_usage carry the running total for the call plus restored session spend; read the latest result unless /clear, /reset, or /new reset totals." ;
+    cc:attribute_concept "streaming input result scope" ;
+    cc:attribute_topic "agent-sdk-usage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+
+cc:doc_sdk_streaming_input_session_mode a cc:AgentSDK ;
+    rdfs:label "Streaming input keeps an Agent SDK session open for multiple follow-up messages" ;
+    rdfs:comment "Streaming input holds the SDK session open so an application can send more than one message while it runs. It supports image attachments, interrupting a response, and switching model or permission mode mid-session." ;
+    cc:attribute_concept "streaming input session mode" ;
+    cc:attribute_topic "agent-sdk-session-mode" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
+
 cc:doc_sdk_structured_output_draft07_typed_parse a cc:AgentSDK ;
     rdfs:label "Structured output draft-07 schema validation and Zod/Pydantic typed parse" ;
     rdfs:comment "Structured-outputs documentation: the SDK validates with JSON Schema draft-07; newer schema drafts are rejected. Zod output must target draft-7; Pydantic generates JSON Schema from the model. After structured_output arrives, TypeScript safeParse and Python model_validate produce the typed application object for UI, database or business logic." ;
@@ -18370,6 +18672,14 @@ cc:doc_sdk_todo_tool_use_result_created_task_id a cc:Tool ;
     cc:note_integrates_with "Task ID result correlation anchored to todo lifecycle/progress observation entry." ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md" .
+
+cc:doc_sdk_user_message_object a cc:AgentSDK ;
+    rdfs:label "SDKUserMessage: TypeScript async-generator message object passed to query()" ;
+    rdfs:comment "The TypeScript SDK application yields SDKUserMessage objects from an async generator and passes that generator as query()'s prompt. The message object carries the user role, content, and optional parent_tool_use_id." ;
+    cc:attribute_concept "SDKUserMessage" ;
+    cc:attribute_topic "agent-sdk-message" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
 
 cc:doc_session_independent_fresh_context a cc:Session ;
     rdfs:label "Session independence: each new session starts a fresh context window" ;
@@ -19137,8 +19447,14 @@ cc:glossary_cloud_session a cc:Session ;
     cc:attribute_area "glossary-cloud-session" ;
     cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "Cloud session concept hangs on the existing cloud-session availability anchor; Remote Control distinction is recorded in the summary." ;
-    cc:rel_integrates_with cc:doc_mcp_task_cloud_session_availability ;
+    cc:note_constrained_by "Cloud boundary: GitHub credentials remain server-side and outside the session VM." ;
+    cc:note_integrates_with "Cloud onboarding anchor: organization Quick Setup toggle scope.",
+        "Cloud session anchor: /web-setup GitHub CLI token connection.",
+        "Cloud session concept hangs on the existing cloud-session availability anchor; Remote Control distinction is recorded in the summary." ;
+    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary ;
+    cc:rel_integrates_with cc:doc_cloud_team_enterprise_quick_setup_toggle,
+        cc:doc_cloud_web_setup_local_gh_token_transfer,
+        cc:doc_mcp_task_cloud_session_availability ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:glossary_settings_layers a cc:Capability ;
@@ -21637,8 +21953,18 @@ cc:sdk_cost_usage_track a cc:AgentSDK ;
     rdfs:label "SDK 成本与用量追踪" ;
     rdfs:comment "SDK 提供 token 用量与成本跟踪接口；对应 Track cost and usage 章节" ;
     cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "用量观测衔接 OpenTelemetry 事件" ;
-    cc:rel_integrates_with cc:feat_otel_prompt_text .
+    cc:note_constrained_by "Cost boundary: local USD estimate is not authoritative billing data." ;
+    cc:note_integrates_with "Usage anchor: per-turn usage versus running streaming-input cost total.",
+        "Usage anchor: query call, step and session reporting scope.",
+        "Usage anchor: residency pricing multiplier and excluded per-request fees.",
+        "Usage anchor: same-ID assistant messages must be deduplicated before usage counting.",
+        "用量观测衔接 OpenTelemetry 事件" ;
+    cc:rel_constrained_by cc:doc_sdk_cost_usd_client_estimate_boundary ;
+    cc:rel_integrates_with cc:doc_sdk_data_residency_pricing_multiplier,
+        cc:doc_sdk_per_step_message_usage_dedup,
+        cc:doc_sdk_query_step_session_usage_scope,
+        cc:doc_sdk_streaming_input_result_message_scope,
+        cc:feat_otel_prompt_text .
 
 cc:sdk_stream_response a cc:AgentSDK ;
     rdfs:label "SDK 实时流式响应接口" ;
@@ -22065,11 +22391,19 @@ cc:sdk_cap_sessions a cc:AgentSDK ;
     rdfs:label "SDK 会话持久与恢复能力" ;
     rdfs:comment "SDK 会话可跨多次调用保持上下文，支持后续 resume 或 fork；会话存储可外接" ;
     cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "SDK 会话衔接恢复机制",
+    cc:note_integrates_with "SDK message anchor: Python ClaudeSDKClient query entry point.",
+        "SDK message anchor: TypeScript SDKUserMessage object.",
+        "SDK session anchor: one-shot query invocation mode.",
+        "SDK session anchor: open session for follow-up streaming input.",
+        "SDK 会话衔接恢复机制",
         "Session persistence capability anchors external transcript adapter",
         "Session/SDK telemetry anchor links external observability record" ;
     cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control,
+        cc:doc_sdk_python_claude_sdk_client,
         cc:doc_sdk_sessionstore_external_adapter,
+        cc:doc_sdk_single_shot_query_call_mode,
+        cc:doc_sdk_streaming_input_session_mode,
+        cc:doc_sdk_user_message_object,
         cc:session_resume .
 
 cc:set_model_picker a cc:Capability ;
@@ -22195,7 +22529,23 @@ cc:cli_cmd_gateway a cc:Capability ;
     rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "网关服务经由模型服务通道部署" ;
-    cc:rel_connects_via cc:model_service_claude .
+    cc:note_integrates_with "Gateway anchor: optional IdP-group managed settings policy section.",
+        "Gateway anchor: optional contracted-rate and spend-meter pricing section.",
+        "Gateway anchor: required OIDC identity-provider sign-in configuration.",
+        "Gateway anchor: required PostgreSQL grant and counter store.",
+        "Gateway anchor: required bearer-token session configuration.",
+        "Gateway anchor: required listen network and TLS configuration.",
+        "Gateway anchor: required upstream inference destination configuration.",
+        "Gateway anchor: secret environment-variable or file expansion rules." ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion .
 
 cc:ctx_compact_clear a cc:Capability ;
     rdfs:label "压缩、清理与上下文窗口管理" ;
@@ -23571,7 +23921,8 @@ cc:claude_code_cli a cc:Product ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:note_bundles "公开仓库作为文档/Issue/示例载体；不等同源码开放" ;
     cc:note_connects_via "CLI 作为 MCP Client 连接外部工具/资源" ;
-    cc:note_constrained_by "专有 CLI，保留权利，受服务条款约束",
+    cc:note_constrained_by "Analytics boundary: ZDR organizations exclude contribution metrics.",
+        "专有 CLI，保留权利，受服务条款约束",
         "产品命名与品牌限制",
         "权限审批、沙箱、目录与网络边界" ;
     cc:note_depends_on "运行时调用 Claude 模型服务或云模型通道" ;
@@ -23586,7 +23937,11 @@ cc:claude_code_cli a cc:Product ;
         "子代理拆分与汇总",
         "跨文件协调编辑" ;
     cc:note_exposes_surface "Surface anchor: CLI product exposes listed access interfaces" ;
-    cc:note_integrates_with "Plugin anchor: marketplace diagnostics and install retry attach to plugin ecosystem surface",
+    cc:note_integrates_with "Analytics anchor: Console API customer dashboard access and metric scope.",
+        "Analytics anchor: accepted editing-tool usage metric definition.",
+        "Analytics anchor: contribution metrics setup and GitHub integration scope.",
+        "Plugin anchor: marketplace diagnostics and install retry attach to plugin ecosystem surface",
+        "Product analytics anchor: Team/Enterprise dashboard capabilities.",
         "Python 生态中通过 MCP SDK 对接工具服务",
         "TS 生态中通过 MCP SDK 对接工具服务",
         "同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用",
@@ -23595,7 +23950,8 @@ cc:claude_code_cli a cc:Product ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_constrained_by cc:boundary_license,
         cc:boundary_permission_sandbox,
-        cc:boundary_trademark ;
+        cc:boundary_trademark,
+        cc:doc_analytics_zdr_contribution_metrics_boundary ;
     cc:rel_depends_on cc:model_service_claude ;
     cc:rel_exposes cc:cap_codebase_understanding,
         cc:cap_git_workflow,
@@ -23610,6 +23966,10 @@ cc:claude_code_cli a cc:Product ;
     cc:rel_exposes_surface cc:doc_claude_code_interface_list ;
     cc:rel_integrates_with cc:ch_plugin_marketplace_error_plain_words_and_dependency_listing,
         cc:claude_code_ide_extensions,
+        cc:doc_analytics_api_console_dashboard,
+        cc:doc_analytics_contribution_metrics_github_integration,
+        cc:doc_analytics_suggestion_accept_rate_metric,
+        cc:doc_analytics_team_enterprise_dashboard,
         cc:mcp_python_sdk,
         cc:mcp_typescript_sdk,
         cc:surface_desktop,
@@ -23683,72 +24043,6 @@ cc:Surface a owl:Class ;
         cc:surface_terminal_cli,
         cc:surface_vscode,
         cc:surface_web .
-
-cc:AgentSDK a owl:Class ;
-    rdfs:label "代理 SDK" ;
-    cc:rel_instance_of cc:agent_sdk_python,
-        cc:agent_sdk_typescript,
-        cc:doc_headless_api_retry_system_event,
-        cc:doc_headless_init_metadata_precedence,
-        cc:doc_headless_init_plugins_and_plugin_errors_fields,
-        cc:doc_headless_plugin_install_event_statuses,
-        cc:doc_headless_subagent_stream_parent_tool_use_id,
-        cc:doc_otel_per_call_env_options,
-        cc:doc_sdk_agent_loop_message_types,
-        cc:doc_sdk_cost_budget_call_scope,
-        cc:doc_sdk_cost_subagent_scope_split,
-        cc:doc_sdk_custom_tool_in_process_server,
-        cc:doc_sdk_hosting_deployment,
-        cc:doc_sdk_max_turns_limit,
-        cc:doc_sdk_result_message_limit_subtype,
-        cc:doc_sdk_session_key_identity,
-        cc:doc_sdk_session_store_append_required_method,
-        cc:doc_sdk_session_store_conformance_factory_empty_storage,
-        cc:doc_sdk_session_store_conformance_optional_method_skip,
-        cc:doc_sdk_session_store_conformance_suite,
-        cc:doc_sdk_session_store_entry_transcript_record,
-        cc:doc_sdk_session_store_in_memory_development_adapter,
-        cc:doc_sdk_session_store_list_sessions_method,
-        cc:doc_sdk_session_store_list_subkeys_method,
-        cc:doc_sdk_session_store_list_summaries_method,
-        cc:doc_sdk_session_store_load_required_method,
-        cc:doc_sdk_session_store_subagent_list_subkeys_fallback,
-        cc:doc_sdk_session_summary_entry,
-        cc:doc_sdk_sessionstore_external_adapter,
-        cc:doc_sdk_sessionstore_multi_host_durability,
-        cc:doc_sdk_stream_event_partial_messages,
-        cc:doc_sdk_structured_output_draft07_typed_parse,
-        cc:doc_sdk_structured_output_error_subtype_result_check,
-        cc:doc_sdk_structured_output_output_format_option,
-        cc:doc_sdk_structured_output_schema_retry_error,
-        cc:doc_sdk_structured_output_schema_runtime,
-        cc:doc_sdk_summary_entry_data_opaque_mtime_clock_boundary,
-        cc:doc_sdk_task_notification_message_stream_type,
-        cc:doc_session_store_required_optional_method_contract,
-        cc:doc_sessionstore_ts_sdk_methods_accept_store_option,
-        cc:doc_workflow_structured_schema_contradiction_and_retries,
-        cc:entry_2_1_289_agent_spawn_teammate_shared_id,
-        cc:fix_desktop_subagent_memory_mcp_tools,
-        cc:fix_mcp_serve_agent_registry,
-        cc:fix_subagent_handback_task_id_name,
-        cc:improve_sdk_headless_first_turn_skip_claude_md_lookup,
-        cc:improve_sdk_liveness_ping_every_30_seconds,
-        cc:improve_sdk_priority_now_background_fetch,
-        cc:improve_sdk_priority_now_does_not_cancel_background_fetch,
-        cc:product_openai_agents_sdk,
-        cc:sdk_cap_builtin_tools,
-        cc:sdk_cap_hooks,
-        cc:sdk_cap_permissions,
-        cc:sdk_cap_plugins,
-        cc:sdk_cap_sessions,
-        cc:sdk_cap_skills_memory,
-        cc:sdk_cap_subagents,
-        cc:sdk_cost_usage_track,
-        cc:sdk_external_tools_mcp,
-        cc:sdk_quickstart_runtime_prerequisites,
-        cc:sdk_stream_response,
-        cc:sdk_structured_output,
-        cc:sdk_todos_track .
 
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;
@@ -23930,6 +24224,89 @@ cc:Skill a owl:Class ;
         cc:wf_script_pipe_batch_recipe,
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
+
+cc:AgentSDK a owl:Class ;
+    rdfs:label "代理 SDK" ;
+    cc:rel_instance_of cc:agent_sdk_python,
+        cc:agent_sdk_typescript,
+        cc:doc_headless_api_retry_system_event,
+        cc:doc_headless_init_metadata_precedence,
+        cc:doc_headless_init_plugins_and_plugin_errors_fields,
+        cc:doc_headless_plugin_install_event_statuses,
+        cc:doc_headless_subagent_stream_parent_tool_use_id,
+        cc:doc_otel_per_call_env_options,
+        cc:doc_sdk_agent_loop_message_types,
+        cc:doc_sdk_conversation_reset_message,
+        cc:doc_sdk_cost_budget_call_scope,
+        cc:doc_sdk_cost_subagent_scope_split,
+        cc:doc_sdk_custom_tool_in_process_server,
+        cc:doc_sdk_data_residency_pricing_multiplier,
+        cc:doc_sdk_hosting_deployment,
+        cc:doc_sdk_max_turns_limit,
+        cc:doc_sdk_per_step_message_usage_dedup,
+        cc:doc_sdk_python_claude_sdk_client,
+        cc:doc_sdk_query_step_session_usage_scope,
+        cc:doc_sdk_result_message_cumulative_estimate,
+        cc:doc_sdk_result_message_limit_subtype,
+        cc:doc_sdk_session_key_identity,
+        cc:doc_sdk_session_store_append_required_method,
+        cc:doc_sdk_session_store_conformance_factory_empty_storage,
+        cc:doc_sdk_session_store_conformance_optional_method_skip,
+        cc:doc_sdk_session_store_conformance_suite,
+        cc:doc_sdk_session_store_entry_transcript_record,
+        cc:doc_sdk_session_store_in_memory_development_adapter,
+        cc:doc_sdk_session_store_list_sessions_method,
+        cc:doc_sdk_session_store_list_subkeys_method,
+        cc:doc_sdk_session_store_list_summaries_method,
+        cc:doc_sdk_session_store_load_required_method,
+        cc:doc_sdk_session_store_subagent_list_subkeys_fallback,
+        cc:doc_sdk_session_summary_entry,
+        cc:doc_sdk_sessionstore_external_adapter,
+        cc:doc_sdk_sessionstore_multi_host_durability,
+        cc:doc_sdk_single_shot_query_call_mode,
+        cc:doc_sdk_stream_content_block_delta_event,
+        cc:doc_sdk_stream_content_block_start_event,
+        cc:doc_sdk_stream_content_block_stop_event,
+        cc:doc_sdk_stream_event_partial_messages,
+        cc:doc_sdk_stream_message_delta_event,
+        cc:doc_sdk_stream_message_start_event,
+        cc:doc_sdk_stream_message_stop_event,
+        cc:doc_sdk_stream_tool_input_json_delta_event,
+        cc:doc_sdk_streaming_input_result_message_scope,
+        cc:doc_sdk_streaming_input_session_mode,
+        cc:doc_sdk_structured_output_draft07_typed_parse,
+        cc:doc_sdk_structured_output_error_subtype_result_check,
+        cc:doc_sdk_structured_output_output_format_option,
+        cc:doc_sdk_structured_output_schema_retry_error,
+        cc:doc_sdk_structured_output_schema_runtime,
+        cc:doc_sdk_summary_entry_data_opaque_mtime_clock_boundary,
+        cc:doc_sdk_task_notification_message_stream_type,
+        cc:doc_sdk_user_message_object,
+        cc:doc_session_store_required_optional_method_contract,
+        cc:doc_sessionstore_ts_sdk_methods_accept_store_option,
+        cc:doc_workflow_structured_schema_contradiction_and_retries,
+        cc:entry_2_1_289_agent_spawn_teammate_shared_id,
+        cc:fix_desktop_subagent_memory_mcp_tools,
+        cc:fix_mcp_serve_agent_registry,
+        cc:fix_subagent_handback_task_id_name,
+        cc:improve_sdk_headless_first_turn_skip_claude_md_lookup,
+        cc:improve_sdk_liveness_ping_every_30_seconds,
+        cc:improve_sdk_priority_now_background_fetch,
+        cc:improve_sdk_priority_now_does_not_cancel_background_fetch,
+        cc:product_openai_agents_sdk,
+        cc:sdk_cap_builtin_tools,
+        cc:sdk_cap_hooks,
+        cc:sdk_cap_permissions,
+        cc:sdk_cap_plugins,
+        cc:sdk_cap_sessions,
+        cc:sdk_cap_skills_memory,
+        cc:sdk_cap_subagents,
+        cc:sdk_cost_usage_track,
+        cc:sdk_external_tools_mcp,
+        cc:sdk_quickstart_runtime_prerequisites,
+        cc:sdk_stream_response,
+        cc:sdk_structured_output,
+        cc:sdk_todos_track .
 
 cc:PermissionMode a owl:Class ;
     rdfs:label "PermissionMode" ;
@@ -24298,174 +24675,6 @@ cc:PermissionBoundary a owl:Class ;
         cc:subagent_inherited_tool_pool_first_filter,
         cc:team_mailbox_delivery_write_success .
 
-cc:SecurityBoundary a owl:Class ;
-    rdfs:label "安全与许可边界" ;
-    cc:rel_instance_of cc:boundary_license,
-        cc:boundary_network,
-        cc:boundary_permission_sandbox,
-        cc:boundary_trademark,
-        cc:chan_inbound_sender_gate,
-        cc:checkpoint_limits,
-        cc:checkpoint_symlink_hardlink_skip,
-        cc:checkpoint_version_control_boundary,
-        cc:ci_secrets_boundary,
-        cc:closed_attestation,
-        cc:community_leak_event,
-        cc:doc_action_oidc_id_token_write_permission,
-        cc:doc_action_scheduled_workflow_default_branch_activity_boundary,
-        cc:doc_agent_view_launch_flags_carryover,
-        cc:doc_agent_view_state_storage_files,
-        cc:doc_artifact_compliance_activity_feed_boundary,
-        cc:doc_artifact_csp_public_cdn_fonts_boundary,
-        cc:doc_artifact_download_capability_declaration_boundary,
-        cc:doc_artifact_source_type_location_rendered_size_constraint,
-        cc:doc_artifact_viewer_allowlist_sandbox_origin,
-        cc:doc_artifact_viewer_sandbox_origin_allowlist,
-        cc:doc_channel_inbound_sender_identity_gate,
-        cc:doc_checkpoint_not_replacement_for_version_control,
-        cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
-        cc:doc_cloud_session_settings_application,
-        cc:doc_computer_use_hidden_apps,
-        cc:doc_cross_session_inbox_token_boundary,
-        cc:doc_env_subprocess_scrub,
-        cc:doc_hook_disable_all_hooks_managed_hierarchy,
-        cc:doc_large_codebase_settings_not_inherited_from_parent,
-        cc:doc_legal_authentication_oauth_api_key_purpose,
-        cc:doc_legal_hipaa_baa_configuration,
-        cc:doc_legal_zdr_organization_configuration,
-        cc:doc_local_app_data_cleanup,
-        cc:doc_lsp_plugin_server_install_boundary,
-        cc:doc_mcp_proxy_auth_header_boundary,
-        cc:doc_mcp_remove_server_local_oauth_boundary,
-        cc:doc_mod_interrupt_queue_drop_boundary,
-        cc:doc_monitor_websocket_host_deny_boundary,
-        cc:doc_network_egress_default_deny,
-        cc:doc_network_proxy_authorization_source,
-        cc:doc_non_utf8_edit_write_encoding_guard,
-        cc:doc_perm_bash_rule_command_text_not_program_boundary,
-        cc:doc_perm_workspace_trust_home_session_only_no_disk,
-        cc:doc_pr_steward_security_boundary,
-        cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
-        cc:doc_remote_trusted_devices,
-        cc:doc_sandbox_filesystem_isolation,
-        cc:doc_sandbox_mask_credentials,
-        cc:doc_sandbox_network_isolation,
-        cc:doc_sandbox_os_enforcement,
-        cc:doc_sandbox_protected_paths,
-        cc:doc_sdk_custom_tool_error_is_error_raw_exception,
-        cc:doc_sdk_custom_tool_python_binary_resource_drop_boundary,
-        cc:doc_sdk_secure_deployment,
-        cc:doc_sdk_session_store_adapter_retention_boundary,
-        cc:doc_sdk_session_store_adapter_retention_lifecycle_boundary,
-        cc:doc_sdk_session_store_mirror_best_effort,
-        cc:doc_sdk_session_store_optional_delete_cascade,
-        cc:doc_sdk_structured_output_format_annotation_not_enforced,
-        cc:doc_setting_api_key_helper_command,
-        cc:doc_setting_disable_agent_view,
-        cc:doc_setting_otel_headers_helper_command,
-        cc:doc_setting_worktree_background_isolation,
-        cc:doc_statusline_local_script_no_api_tokens,
-        cc:doc_team_inprocess_subagents_foreground_boundary,
-        cc:doc_team_lead_fixed_boundary,
-        cc:doc_team_no_nested_teammates_boundary,
-        cc:doc_team_one_team_per_session_boundary,
-        cc:doc_tool_memory_limit_linux_wsl,
-        cc:doc_tool_search_catalog_size_limit,
-        cc:doc_voice_dictation_audio_server_transcription_boundary,
-        cc:doc_workflow_deterministic_timestamps_randomness_boundary,
-        cc:doc_workflow_save_symlink_guard,
-        cc:doc_worktree_agent_git_lock_lifecycle,
-        cc:doc_worktree_partial_clone_object_fetch_boundary,
-        cc:entry_2_1_269_gateway_internal_networks_managed_setting,
-        cc:entry_2_1_289_code_review_billing_incomplete_timeout,
-        cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
-        cc:entry_2_1_289_managed_settings_policy_fetch_no_retry,
-        cc:entry_2_1_289_windows_bash_tmpdir_permission,
-        cc:entry_2_1_328_deferred_tool_resume_disable_env,
-        cc:entry_2_1_332_env_empty_string_unset_boundary,
-        cc:entry_2_1_332_helper_command_timeout_hang,
-        cc:entry_2_1_332_retired_model_step_down_warning,
-        cc:entry_2_1_332_selfhosted_oauth_prefix_oat02,
-        cc:entry_env_settings_absolute_path_shorthand_boundary,
-        cc:env_api_force_idle_timeout,
-        cc:env_process_wrapper_corporate_launcher,
-        cc:env_tmpdir_internal_temp_override,
-        cc:env_workload_identity_federation,
-        cc:feat_aws_credential_export_timeout_10m,
-        cc:feat_gateway_allow_cidrs,
-        cc:feat_gateway_internal_networks,
-        cc:feat_managed_hook_urls_default_deny,
-        cc:feat_workload_identity_federation,
-        cc:fix_dynamodb_kinesis_connection_auth,
-        cc:fix_external_rules_symlink_approval,
-        cc:fix_gateway_missing_available_models_policy,
-        cc:fix_managed_settings_unreadable_start_warning,
-        cc:fix_mcp_add_managed_plugin_only_refusal,
-        cc:fix_mcp_connector_oauth_registration,
-        cc:fix_mcp_error_credential_value_bearer_basic,
-        cc:fix_mcp_tool_proto_permission_ceiling,
-        cc:fix_mdm_managed_policy_slow_read_timeout_retry,
-        cc:fix_oauth_revoked_login_401_message,
-        cc:fix_percent_encoded_bearer_token_partial_mask,
-        cc:fix_plugin_managed_mcp_signin_description_guard,
-        cc:fix_plugin_org_managed_mcp_signin_tools,
-        cc:fix_plugin_preapproved_tools_managed_rule_boundary,
-        cc:fix_remote_control_policy_disconnect_notice,
-        cc:fix_sandbox_excluded_commands_each_part_must_match,
-        cc:fix_sandbox_temp_disk_full_command_start,
-        cc:fix_secret_zero_width_space_key_redaction,
-        cc:fix_skip_auth_custom_authorization_header,
-        cc:fix_ssh_passphrase_new_host_prompt_worktree_teleport,
-        cc:fix_url_password_punctuation_redaction,
-        cc:fix_user_plugin_rewrite_managed_mcp_signin_desc,
-        cc:glossary_project_trust,
-        cc:glossary_prompt_injection,
-        cc:glossary_sandboxing,
-        cc:perm_protected_paths,
-        cc:plugin_tier,
-        cc:sdk_claude_branding_allowed_terms,
-        cc:sdk_third_party_claude_login_terms_boundary,
-        cc:sdk_third_party_login_terms_boundary,
-        cc:setting_deep_link_registration_disabled,
-        cc:setting_desktop_remote_preview_scripts_disabled,
-        cc:setting_http_hook_allowed_env_vars,
-        cc:setting_http_hook_allowed_urls,
-        cc:setting_sandbox_allow_apple_events,
-        cc:setting_sandbox_allow_nested_user_namespaces,
-        cc:setting_sandbox_allow_unsandboxed_retry,
-        cc:setting_sandbox_auto_allow_bash,
-        cc:setting_sandbox_credentials_aws_pairs,
-        cc:setting_sandbox_credentials_env_vars,
-        cc:setting_sandbox_credentials_files,
-        cc:setting_sandbox_credentials_plaintext_inject,
-        cc:setting_sandbox_credentials_sigv4,
-        cc:setting_sandbox_enabled,
-        cc:setting_sandbox_fs_allow_managed_read_only,
-        cc:setting_sandbox_fs_allow_read,
-        cc:setting_sandbox_fs_allow_write,
-        cc:setting_sandbox_fs_deny_read,
-        cc:setting_sandbox_fs_deny_write,
-        cc:setting_sandbox_fs_disabled,
-        cc:setting_sandbox_ignore_violations,
-        cc:setting_sandbox_network_all_unix_sockets,
-        cc:setting_sandbox_network_allow_local_binding,
-        cc:setting_sandbox_network_allow_mach_lookup,
-        cc:setting_sandbox_network_allow_managed_domains_only,
-        cc:setting_sandbox_network_allowed_domains,
-        cc:setting_sandbox_network_allowed_unix_sockets,
-        cc:setting_sandbox_network_denied_domains,
-        cc:setting_sandbox_network_strict_allowlist,
-        cc:setting_sandbox_network_tls_terminate,
-        cc:setting_sandbox_weaker_nested_sandbox,
-        cc:setting_sandbox_weaker_network_isolation,
-        cc:setting_strict_plugin_only_customization,
-        cc:setting_webfetch_skip_preflight,
-        cc:team_no_nested_teams_boundary,
-        cc:team_permission_prompt_relay_boundary,
-        cc:team_single_session_boundary,
-        cc:tool_monitor_ws_binary_frame_boundary,
-        cc:workspace_trust_scope .
-
 cc:Session a owl:Class ;
     rdfs:label "Session" ;
     cc:rel_instance_of cc:bg_session,
@@ -24499,6 +24708,8 @@ cc:Session a owl:Class ;
         cc:doc_checkpoint_mid_turn_message_no_own_checkpoint,
         cc:doc_checkpoint_rewound_messages_return_boundary,
         cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
+        cc:doc_cloud_team_enterprise_quick_setup_toggle,
+        cc:doc_cloud_web_setup_local_gh_token_transfer,
         cc:doc_command_responder_queue_and_immediate,
         cc:doc_context_window_automatic_compaction_before_limit,
         cc:doc_context_window_timeline_simulation,
@@ -24644,6 +24855,179 @@ cc:Session a owl:Class ;
         cc:setting_idle_compaction,
         cc:setting_remote_default_environment_id,
         cc:subagent_resume .
+
+cc:SecurityBoundary a owl:Class ;
+    rdfs:label "安全与许可边界" ;
+    cc:rel_instance_of cc:boundary_license,
+        cc:boundary_network,
+        cc:boundary_permission_sandbox,
+        cc:boundary_trademark,
+        cc:chan_inbound_sender_gate,
+        cc:checkpoint_limits,
+        cc:checkpoint_symlink_hardlink_skip,
+        cc:checkpoint_version_control_boundary,
+        cc:ci_secrets_boundary,
+        cc:closed_attestation,
+        cc:community_leak_event,
+        cc:doc_action_oidc_id_token_write_permission,
+        cc:doc_action_scheduled_workflow_default_branch_activity_boundary,
+        cc:doc_agent_view_launch_flags_carryover,
+        cc:doc_agent_view_state_storage_files,
+        cc:doc_analytics_zdr_contribution_metrics_boundary,
+        cc:doc_artifact_compliance_activity_feed_boundary,
+        cc:doc_artifact_csp_public_cdn_fonts_boundary,
+        cc:doc_artifact_download_capability_declaration_boundary,
+        cc:doc_artifact_source_type_location_rendered_size_constraint,
+        cc:doc_artifact_viewer_allowlist_sandbox_origin,
+        cc:doc_artifact_viewer_sandbox_origin_allowlist,
+        cc:doc_channel_inbound_sender_identity_gate,
+        cc:doc_checkpoint_not_replacement_for_version_control,
+        cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
+        cc:doc_cloud_github_proxy_credential_vm_boundary,
+        cc:doc_cloud_session_settings_application,
+        cc:doc_computer_use_hidden_apps,
+        cc:doc_cross_session_inbox_token_boundary,
+        cc:doc_env_subprocess_scrub,
+        cc:doc_hook_disable_all_hooks_managed_hierarchy,
+        cc:doc_large_codebase_settings_not_inherited_from_parent,
+        cc:doc_legal_authentication_oauth_api_key_purpose,
+        cc:doc_legal_hipaa_baa_configuration,
+        cc:doc_legal_zdr_organization_configuration,
+        cc:doc_local_app_data_cleanup,
+        cc:doc_lsp_plugin_server_install_boundary,
+        cc:doc_mcp_proxy_auth_header_boundary,
+        cc:doc_mcp_remove_server_local_oauth_boundary,
+        cc:doc_mod_interrupt_queue_drop_boundary,
+        cc:doc_monitor_websocket_host_deny_boundary,
+        cc:doc_network_egress_default_deny,
+        cc:doc_network_proxy_authorization_source,
+        cc:doc_non_utf8_edit_write_encoding_guard,
+        cc:doc_perm_bash_rule_command_text_not_program_boundary,
+        cc:doc_perm_workspace_trust_home_session_only_no_disk,
+        cc:doc_pr_steward_security_boundary,
+        cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
+        cc:doc_remote_trusted_devices,
+        cc:doc_sandbox_filesystem_isolation,
+        cc:doc_sandbox_mask_credentials,
+        cc:doc_sandbox_network_isolation,
+        cc:doc_sandbox_os_enforcement,
+        cc:doc_sandbox_protected_paths,
+        cc:doc_sdk_cost_usd_client_estimate_boundary,
+        cc:doc_sdk_custom_tool_error_is_error_raw_exception,
+        cc:doc_sdk_custom_tool_python_binary_resource_drop_boundary,
+        cc:doc_sdk_secure_deployment,
+        cc:doc_sdk_session_store_adapter_retention_boundary,
+        cc:doc_sdk_session_store_adapter_retention_lifecycle_boundary,
+        cc:doc_sdk_session_store_mirror_best_effort,
+        cc:doc_sdk_session_store_optional_delete_cascade,
+        cc:doc_sdk_stream_cutoff_missing_delta_boundary,
+        cc:doc_sdk_stream_event_subagent_exclusion_boundary,
+        cc:doc_sdk_structured_output_format_annotation_not_enforced,
+        cc:doc_setting_api_key_helper_command,
+        cc:doc_setting_disable_agent_view,
+        cc:doc_setting_otel_headers_helper_command,
+        cc:doc_setting_worktree_background_isolation,
+        cc:doc_statusline_local_script_no_api_tokens,
+        cc:doc_team_inprocess_subagents_foreground_boundary,
+        cc:doc_team_lead_fixed_boundary,
+        cc:doc_team_no_nested_teammates_boundary,
+        cc:doc_team_one_team_per_session_boundary,
+        cc:doc_tool_memory_limit_linux_wsl,
+        cc:doc_tool_search_catalog_size_limit,
+        cc:doc_voice_dictation_audio_server_transcription_boundary,
+        cc:doc_workflow_deterministic_timestamps_randomness_boundary,
+        cc:doc_workflow_save_symlink_guard,
+        cc:doc_worktree_agent_git_lock_lifecycle,
+        cc:doc_worktree_partial_clone_object_fetch_boundary,
+        cc:entry_2_1_269_gateway_internal_networks_managed_setting,
+        cc:entry_2_1_289_code_review_billing_incomplete_timeout,
+        cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
+        cc:entry_2_1_289_managed_settings_policy_fetch_no_retry,
+        cc:entry_2_1_289_windows_bash_tmpdir_permission,
+        cc:entry_2_1_328_deferred_tool_resume_disable_env,
+        cc:entry_2_1_332_env_empty_string_unset_boundary,
+        cc:entry_2_1_332_helper_command_timeout_hang,
+        cc:entry_2_1_332_retired_model_step_down_warning,
+        cc:entry_2_1_332_selfhosted_oauth_prefix_oat02,
+        cc:entry_env_settings_absolute_path_shorthand_boundary,
+        cc:env_api_force_idle_timeout,
+        cc:env_process_wrapper_corporate_launcher,
+        cc:env_tmpdir_internal_temp_override,
+        cc:env_workload_identity_federation,
+        cc:feat_aws_credential_export_timeout_10m,
+        cc:feat_gateway_allow_cidrs,
+        cc:feat_gateway_internal_networks,
+        cc:feat_managed_hook_urls_default_deny,
+        cc:feat_workload_identity_federation,
+        cc:fix_dynamodb_kinesis_connection_auth,
+        cc:fix_external_rules_symlink_approval,
+        cc:fix_gateway_missing_available_models_policy,
+        cc:fix_managed_settings_unreadable_start_warning,
+        cc:fix_mcp_add_managed_plugin_only_refusal,
+        cc:fix_mcp_connector_oauth_registration,
+        cc:fix_mcp_error_credential_value_bearer_basic,
+        cc:fix_mcp_tool_proto_permission_ceiling,
+        cc:fix_mdm_managed_policy_slow_read_timeout_retry,
+        cc:fix_oauth_revoked_login_401_message,
+        cc:fix_percent_encoded_bearer_token_partial_mask,
+        cc:fix_plugin_managed_mcp_signin_description_guard,
+        cc:fix_plugin_org_managed_mcp_signin_tools,
+        cc:fix_plugin_preapproved_tools_managed_rule_boundary,
+        cc:fix_remote_control_policy_disconnect_notice,
+        cc:fix_sandbox_excluded_commands_each_part_must_match,
+        cc:fix_sandbox_temp_disk_full_command_start,
+        cc:fix_secret_zero_width_space_key_redaction,
+        cc:fix_skip_auth_custom_authorization_header,
+        cc:fix_ssh_passphrase_new_host_prompt_worktree_teleport,
+        cc:fix_url_password_punctuation_redaction,
+        cc:fix_user_plugin_rewrite_managed_mcp_signin_desc,
+        cc:glossary_project_trust,
+        cc:glossary_prompt_injection,
+        cc:glossary_sandboxing,
+        cc:perm_protected_paths,
+        cc:plugin_tier,
+        cc:sdk_claude_branding_allowed_terms,
+        cc:sdk_third_party_claude_login_terms_boundary,
+        cc:sdk_third_party_login_terms_boundary,
+        cc:setting_deep_link_registration_disabled,
+        cc:setting_desktop_remote_preview_scripts_disabled,
+        cc:setting_http_hook_allowed_env_vars,
+        cc:setting_http_hook_allowed_urls,
+        cc:setting_sandbox_allow_apple_events,
+        cc:setting_sandbox_allow_nested_user_namespaces,
+        cc:setting_sandbox_allow_unsandboxed_retry,
+        cc:setting_sandbox_auto_allow_bash,
+        cc:setting_sandbox_credentials_aws_pairs,
+        cc:setting_sandbox_credentials_env_vars,
+        cc:setting_sandbox_credentials_files,
+        cc:setting_sandbox_credentials_plaintext_inject,
+        cc:setting_sandbox_credentials_sigv4,
+        cc:setting_sandbox_enabled,
+        cc:setting_sandbox_fs_allow_managed_read_only,
+        cc:setting_sandbox_fs_allow_read,
+        cc:setting_sandbox_fs_allow_write,
+        cc:setting_sandbox_fs_deny_read,
+        cc:setting_sandbox_fs_deny_write,
+        cc:setting_sandbox_fs_disabled,
+        cc:setting_sandbox_ignore_violations,
+        cc:setting_sandbox_network_all_unix_sockets,
+        cc:setting_sandbox_network_allow_local_binding,
+        cc:setting_sandbox_network_allow_mach_lookup,
+        cc:setting_sandbox_network_allow_managed_domains_only,
+        cc:setting_sandbox_network_allowed_domains,
+        cc:setting_sandbox_network_allowed_unix_sockets,
+        cc:setting_sandbox_network_denied_domains,
+        cc:setting_sandbox_network_strict_allowlist,
+        cc:setting_sandbox_network_tls_terminate,
+        cc:setting_sandbox_weaker_nested_sandbox,
+        cc:setting_sandbox_weaker_network_isolation,
+        cc:setting_strict_plugin_only_customization,
+        cc:setting_webfetch_skip_preflight,
+        cc:team_no_nested_teams_boundary,
+        cc:team_permission_prompt_relay_boundary,
+        cc:team_single_session_boundary,
+        cc:tool_monitor_ws_binary_frame_boundary,
+        cc:workspace_trust_scope .
 
 cc:Tool a owl:Class ;
     rdfs:label "Tool" ;
@@ -25021,6 +25405,10 @@ cc:Capability a owl:Class ;
         cc:doc_agent_view_state_icon_running_exited_sleeping_shape,
         cc:doc_agent_view_supervisor_process_hosts,
         cc:doc_agent_view_supervisor_reconnect_restart,
+        cc:doc_analytics_api_console_dashboard,
+        cc:doc_analytics_contribution_metrics_github_integration,
+        cc:doc_analytics_suggestion_accept_rate_metric,
+        cc:doc_analytics_team_enterprise_dashboard,
         cc:doc_artifact_specific_view_anchor_link,
         cc:doc_bash_cwd_env_persistence,
         cc:doc_bash_foreground_timeout_env,
@@ -25061,6 +25449,14 @@ cc:Capability a owl:Class ;
         cc:doc_extension_source_precedence_and_hook_merge,
         cc:doc_feature_context_cost_tradeoff,
         cc:doc_fork_vs_subagent_cache_and_isolation,
+        cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion,
         cc:doc_goal_condition_writing_boundary,
         cc:doc_goal_evaluator_small_fast_model_no_tools,
         cc:doc_goal_evaluator_verdicts,
