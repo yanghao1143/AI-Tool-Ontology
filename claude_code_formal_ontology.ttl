@@ -19861,6 +19861,100 @@ cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:doc_error_beta_field_gateway_header_schema_mismatch a cc:SecurityBoundary ;
+    rdfs:label "Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界" ;
+    rdfs:comment "官方错误参考：context_management、defer_loading、tool_reference 等 beta-only 字段随 anthropic-beta 头发送；网关若只转发请求体而丢弃该头，API 会识别为未知字段；若把 Anthropic 格式请求体转发到 schema 不同的上游，也会拒绝这些字段。新版本可在被拒后去掉对应字段重试；网关应转发 beta 头，必要时用 CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 关闭预发布能力。" ;
+    cc:attribute_boundary "本条是协议透传与 schema 兼容边界；不记录 beta 内部行为、未发布字段或私有请求算法。" ;
+    cc:attribute_concept "beta header body field gateway schema compatibility" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/errors.md",
+        "https://code.claude.com/docs/en/llm-gateway-protocol.md" .
+
+cc:doc_error_image_resize_failure_decode_boundary a cc:SecurityBoundary ;
+    rdfs:label "图片缩放失败边界：处理不可用、文件头尺寸不可读、CMYK/动画 WebP/损坏像素解码失败" ;
+    rdfs:comment "官方错误参考：Claude Code 通常自动缩放大图；Unable to resize image 表示图片无法解码或缩放到 API 限制内。失败类别包括图像处理不可用、无法从文件头读取尺寸、像素解码失败、CMYK JPEG、首帧无法解码的动画 WebP，或可能损坏的文件。恢复方式是转换为 PNG/JPEG/GIF/WebP、手动缩小像素，或按消息建议重存格式。" ;
+    cc:attribute_boundary "记录失败类别与公开格式建议；不收录解码器源码、内部像素转换常量或未公开图片模型代号。" ;
+    cc:attribute_concept "image decode and resize failure boundary" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/errors.md" .
+
+cc:doc_error_image_size_dimension_limits a cc:Tool ;
+    rdfs:label "图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px" ;
+    rdfs:comment "官方错误参考：粘贴或附加图片超过 API 大小或尺寸限制时出现 Image was too large。单张图片最长边可接受至 8000 像素；上下文内超过 20 张图片时使用 3000 像素多图阈值。处理方式为先缩放图片、截取更紧的屏幕区域，或用 /compact 移除旧图片、另开图片更少的会话。" ;
+    cc:attribute_boundary "本条只记录公开像素阈值与恢复动作；图片解码、缩放算法与格式内部实现不收录。" ;
+    cc:attribute_concept "image attachment size and dimension thresholds" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "图片尺寸条目受解码与缩放失败类别边界约束。" ;
+    cc:rel_constrained_by cc:doc_error_image_resize_failure_decode_boundary ;
+    cc:source "https://code.claude.com/docs/en/errors.md" .
+
+cc:doc_error_mcp_tool_invalid_input_schema_exclusion a cc:Protocol ;
+    rdfs:label "MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除" ;
+    rdfs:comment "官方错误参考：请求中工具声明的 input_schema 未通过 API JSON Schema 校验时会拒绝整个请求；有效模式为 JSON Schema draft 2020-12，顶层属性名须匹配 ^[a-zA-Z0-9_.-]{1,64}$。Claude Code 加载服务器工具时会排除这类无效 schema 工具；仍触发时可检查功能标志到达状态、$schema 方言，或禁用对应 MCP 服务器并修复工具 schema。" ;
+    cc:attribute_boundary "记录公开 schema 标准、命名模式与排除行为；不收录 MCP 服务器内部实现、私有工具定义或未发布协议扩展。" ;
+    cc:attribute_concept "MCP tool input schema validation exclusion" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "schema 排除规则与工具命名长度排除规则同属 MCP 工具加载校验。" ;
+    cc:rel_integrates_with cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log ;
+    cc:source "https://code.claude.com/docs/en/errors.md",
+        "https://code.claude.com/docs/en/mcp.md" .
+
+cc:doc_error_pdf_attachment_pages_size_password_render_dependency a cc:Tool ;
+    rdfs:label "PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖" ;
+    rdfs:comment "官方错误参考：PDF 附件可能因超过 100 页或 20MB、密码保护或文件无效而无法处理；页面范围读取需要 pdftoppm，缺少时提示安装 poppler-utils。恢复方式为用 Read 读取页面范围、用 pdftotext 等工具提取文本后按路径引用，或移除密码/从源应用重新导出有效 PDF。" ;
+    cc:attribute_boundary "记录公开页数/体积、密码/无效文件类别与渲染依赖；不建模 PDF 解析内部库结构。" ;
+    cc:attribute_concept "PDF attachment limits and rendering dependency" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/errors.md" .
+
+cc:doc_error_request_body_32mb_separate_context_window a cc:Capability ;
+    rdfs:label "请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限" ;
+    rdfs:comment "官方错误参考：原始请求体在分词前超过 API 32MB 限制时出现 Request too large；常见原因是粘贴内容、工具结果或附件累积。该限制与上下文窗口 token 限制分开：图片/文档导致超限可剥离附件后重试；仅消息本身超限则压缩也无法容纳，非交互模式应减少输入或另开会话。" ;
+    cc:attribute_boundary "32MB 是公开请求体边界；不推断服务端压缩、附件编码或单文件内部配额。" ;
+    cc:attribute_concept "request body size limit versus context window" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "请求体体积限制挂载 PDF 附件限制与渲染依赖条目。",
+        "请求体体积限制挂载图片像素尺寸阈值条目。" ;
+    cc:rel_integrates_with cc:doc_error_image_size_dimension_limits,
+        cc:doc_error_pdf_attachment_pages_size_password_render_dependency ;
+    cc:source "https://code.claude.com/docs/en/errors.md" .
+
+cc:doc_error_retry_countdown_reason_display a cc:Capability ;
+    rdfs:label "重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示" ;
+    rdfs:comment "官方错误参考：重试期间 spinner 显示 Retrying in Ns · attempt x/y 倒计时；可直接处理的失败会在标签中命名首条原因（网络中断、TLS 握手失败或限流），其他错误先显示通用 API error。v2.1.198 起第三次尝试或最后一次尝试切换到具体原因；529 过载时倒计时下方还会提示查看服务状态的位置。" ;
+    cc:attribute_boundary "本条是界面状态与错误分类展示边界，不记录任何错误堆栈、密钥或内部诊断常量。" ;
+    cc:attribute_concept "retry attempt countdown and reason label" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/errors.md" .
+
+cc:doc_error_retry_watchdog_unattended_capacity a cc:Capability ;
+    rdfs:label "Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误" ;
+    rdfs:comment "官方错误参考：CLAUDE_CODE_RETRY_WATCHDOG 用于 CI 等无人值守会话；设置后可在 CLAUDE_CODE_MAX_RETRIES 之外继续重试 429 与 529 容量错误。看门狗仍会在花费限额、额度耗尽或响应标记 x-should-retry: false 时停止；Fast Mode 的限额处理另见官方 Fast Mode 文档。" ;
+    cc:attribute_boundary "只记录公开重试开关、停止类别与环境变量边界；不推断内部调度、队列或服务端容量算法。" ;
+    cc:attribute_concept "retry watchdog capacity-error policy" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/errors.md",
+        "https://code.claude.com/docs/en/network-config.md" .
+
+cc:doc_error_waiting_banner_gateway_45_seconds a cc:Channel ;
+    rdfs:label "网关等待横幅：ANTHROPIC_BASE_URL、Claude apps gateway 与 AWS base URL 连接 45 秒阈值" ;
+    rdfs:comment "官方错误参考：v2.1.309 起，连接到非 Anthropic API 主机（ANTHROPIC_BASE_URL）、Claude apps gateway 会话，或设置 ANTHROPIC_AWS_BASE_URL 的 Claude Platform on AWS 时，无数据等待横幅在 45 秒后出现；更早版本这些连接沿用 20 秒阈值。" ;
+    cc:attribute_boundary "只记录公开阈值与适用连接类别；不建模网关内部路由、鉴权头转发或上游健康检查。" ;
+    cc:attribute_concept "gateway waiting banner threshold" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/errors.md" .
+
+cc:doc_error_waiting_banner_local_20_seconds a cc:Session ;
+    rdfs:label "Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败" ;
+    rdfs:comment "官方错误参考：请求至少 20 秒未收到任何数据时出现 Waiting for API response · will retry in … · check your network 横幅；请求此时尚未失败，倒计时继续到中止停滞连接的时点。数据恢复或重试成功后横幅自行清除；若每次尝试都重复出现，应按网络问题排查。" ;
+    cc:attribute_boundary "横幅不等于错误结论；已完成文本块或工具调用后的部分响应保留规则由自动重试章节单独约束。" ;
+    cc:attribute_concept "API waiting banner local no-data threshold" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "本地等待横幅按连接类型挂载网关 45 秒阈值变体。" ;
+    cc:rel_integrates_with cc:doc_error_waiting_banner_gateway_45_seconds ;
+    cc:source "https://code.claude.com/docs/en/errors.md",
+        "https://code.claude.com/docs/en/network-config.md" .
+
 cc:doc_execution_environment_local_cloud_remote a cc:Capability ;
     rdfs:label "Execution environments: Local, Cloud and Remote Control" ;
     rdfs:comment "官方把代码执行环境区分为本机 Local、Anthropic 管理或组织自托管 Cloud，以及浏览器控制而文件与执行留在本机的 Remote Control；同一代理循环跨环境复用，差异在执行位置与文件可达性。" ;
@@ -20698,6 +20792,14 @@ cc:doc_runtime_error_reference_surface_scope a cc:Capability ;
     rdfs:label "Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog" ;
     rdfs:comment "Official error-reference documentation: except wrapper and IDE errors printed by the launching program, runtime errors and recovery steps apply across the CLI, Desktop app and cloud sessions because all three wrap the same Claude Code CLI. Most runtime errors map to an underlying Claude API error code; the reference covers meaning and recovery inside Claude Code rather than raw HTTP platform status definitions." ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "错误参考目录挂载本地连接等待横幅条目。",
+        "错误参考目录挂载自动重试看门狗策略条目。",
+        "错误参考目录挂载请求体体积限制条目。",
+        "错误参考目录挂载重试状态展示条目。" ;
+    cc:rel_exposes cc:doc_error_request_body_32mb_separate_context_window,
+        cc:doc_error_retry_countdown_reason_display,
+        cc:doc_error_retry_watchdog_unattended_capacity,
+        cc:doc_error_waiting_banner_local_20_seconds ;
     cc:source "https://code.claude.com/docs/en/errors" .
 
 cc:doc_sandbox_excluded_commands a cc:PermissionBoundary ;
@@ -23903,6 +24005,15 @@ cc:doc_env_settings_file_application a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log a cc:Protocol ;
+    rdfs:label "MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用" ;
+    rdfs:comment "官方错误参考：mcp__<server>__<tool> 全限定名超过 API 接受的 128 字符时，Claude Code 将该工具排除在发送给 Claude 的工具清单之外，同一服务器的其他工具继续工作。claude --debug 启动的会话会在 ~/.claude/debug/<session-id>.txt 写入被排除工具的名称与字符数；问题处理应缩短服务器名或工具名。" ;
+    cc:attribute_boundary "128 字符为公开 API 命名边界；调试日志只记录本地路径类别，不保存日志内容、会话秘密或内部错误常量。" ;
+    cc:attribute_concept "MCP fully qualified tool name length exclusion" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/errors.md",
+        "https://code.claude.com/docs/en/mcp.md" .
+
 cc:doc_feature_skill_subagent_composition a cc:Skill ;
     rdfs:label "Skill + Subagent composition: reusable skill spawns isolated parallel workers" ;
     rdfs:comment "A skill can delegate to subagents for parallel work; subagents run in isolated context and return summarized results, keeping the main conversation focused." ;
@@ -26223,7 +26334,11 @@ cc:wf_pull_request a cc:Skill ;
 cc:cap_mcp_tools a cc:Capability ;
     rdfs:label "MCP 外部工具与上下文接入" ;
     rdfs:comment "通过 MCP 连接数据源、工单、聊天工具和自定义内部工具。" ;
-    cc:licenseStatus "capability-derived" .
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "MCP 工具接入挂载全限定工具名长度排除规则。",
+        "MCP 工具接入挂载无效 input_schema 排除规则。" ;
+    cc:rel_integrates_with cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
+        cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log .
 
 cc:cap_multi_file_editing a cc:Capability ;
     rdfs:label "跨文件修改" ;
@@ -27102,7 +27217,9 @@ cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
     rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
     cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_constrained_by "网络边界挂载 beta 请求头透传与上游 schema 兼容约束。" ;
     cc:note_integrates_with "Official reporting channel mounted on the existing network/trust boundary; entry records no exploit details." ;
+    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
     cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
 
 cc:mem_claude_md a cc:Capability ;
@@ -27150,6 +27267,15 @@ cc:session_compact a cc:Session ;
     cc:note_connects_via "压缩在 transcript 历史上生成摘要替换" ;
     cc:rel_connects_via cc:ctx_session_transcript .
 
+cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
+    rdfs:label "SessionStore external transcript adapter interface" ;
+    rdfs:comment "Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone." ;
+    cc:attribute_methods "['append', 'load', 'listSessions', 'listSessionSummaries', 'delete', 'listSubkeys']" ;
+    cc:attribute_provenance_timestamp "2026-11-28T12:08:51Z" ;
+    cc:attribute_topic "Agent SDK SessionStore external transcript adapter" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
+
 cc:Channel a owl:Class ;
     rdfs:label "Channel" ;
     cc:rel_instance_of cc:add_remote_control_fork_background_session_from_app,
@@ -27170,6 +27296,7 @@ cc:Channel a owl:Class ;
         cc:doc_cross_session_cloud_machine_one_way_reply_boundary,
         cc:doc_cross_session_machine_transport,
         cc:doc_deployment_container_proxy_socket_network_none_allowlist,
+        cc:doc_error_waiting_banner_gateway_45_seconds,
         cc:doc_mobile_dispatch_message_task_boundary,
         cc:doc_otel_w3c_trace_context_propagation,
         cc:doc_screen_reader_bell_notification_events,
@@ -27186,15 +27313,6 @@ cc:Channel a owl:Class ;
         cc:fix_slack_thread_other_channel_follow,
         cc:setting_preferred_notification_channel,
         cc:tool_monitor_ws_subprotocols .
-
-cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
-    rdfs:label "SessionStore external transcript adapter interface" ;
-    rdfs:comment "Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone." ;
-    cc:attribute_methods "['append', 'load', 'listSessions', 'listSessionSummaries', 'delete', 'listSubkeys']" ;
-    cc:attribute_provenance_timestamp "2026-11-28T12:08:51Z" ;
-    cc:attribute_topic "Agent SDK SessionStore external transcript adapter" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
 
 cc:session_transcript a cc:Session ;
     rdfs:label "本地 transcript 会话记录" ;
@@ -27300,6 +27418,8 @@ cc:Protocol a owl:Class ;
         cc:cli_flag_no_browser,
         cc:cli_flag_strict_mcp_config,
         cc:doc_channel_mcp_sdk_runtime_requirement,
+        cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
+        cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log,
         cc:doc_gateway_hint_request_class_and_agent_type_headers,
         cc:doc_llm_gateway_connect_credential_base_url_header_mapping,
         cc:doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary,
@@ -28221,6 +28341,203 @@ cc:boundary_permission_sandbox a cc:SecurityBoundary ;
     cc:note_constrained_by "本地/CI 权限闸门限制网络访问范围" ;
     cc:rel_constrained_by cc:boundary_network .
 
+cc:Session a owl:Class ;
+    rdfs:label "Session" ;
+    cc:rel_instance_of cc:bg_session,
+        cc:change_self_hosted_runner_session_state_removal,
+        cc:checkpoint_external_changes_not_tracked,
+        cc:checkpoint_midturn_message_no_snapshot,
+        cc:checkpoint_recent_snapshot_retention,
+        cc:checkpoint_resume_persist,
+        cc:checkpoint_rewind_actions,
+        cc:checkpoint_snapshot_100,
+        cc:checkpoint_snapshot_retention_days_cleanup,
+        cc:checkpoint_subagent_edits_not_restored,
+        cc:cli_flag_all,
+        cc:cli_flag_cloud_session,
+        cc:cli_flag_cwd,
+        cc:cli_flag_from_pr,
+        cc:cli_flag_keep_workers,
+        cc:cli_flag_remote_control_name_prefix,
+        cc:cli_flag_session_display_name,
+        cc:cli_flag_session_id,
+        cc:cli_flag_tmux_worktree,
+        cc:cmd_tasks_bashes,
+        cc:doc_agent_view_attach_session,
+        cc:doc_agent_view_background_work_carryover,
+        cc:doc_agent_view_fork_copy_independent_session,
+        cc:doc_agent_view_target_directory,
+        cc:doc_checkpoint_bash_only_changes_not_tracked,
+        cc:doc_checkpoint_clear_previous_session_rewind_entry,
+        cc:doc_checkpoint_double_esc_vim_input_history_boundary,
+        cc:doc_checkpoint_external_changes_not_tracked,
+        cc:doc_checkpoint_guide_summary_preserves_files_and_transcript,
+        cc:doc_checkpoint_mid_turn_message_no_own_checkpoint,
+        cc:doc_checkpoint_rewound_messages_return_boundary,
+        cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
+        cc:doc_cloud_session_per_task_session_and_branch,
+        cc:doc_cloud_team_enterprise_quick_setup_toggle,
+        cc:doc_cloud_web_setup_local_gh_token_transfer,
+        cc:doc_command_responder_queue_and_immediate,
+        cc:doc_context_window_automatic_compaction_before_limit,
+        cc:doc_context_window_timeline_simulation,
+        cc:doc_cross_session_idle_notice,
+        cc:doc_cross_session_noninteractive_inbound_socket_and_expiry,
+        cc:doc_error_waiting_banner_local_20_seconds,
+        cc:doc_fork_inherits_parent_conversation,
+        cc:doc_fork_panel_observe_and_steer,
+        cc:doc_goal_background_work_checkin,
+        cc:doc_goal_noninteractive_loop_boundary,
+        cc:doc_goal_single_active_per_session_condition_replaces_previous,
+        cc:doc_goal_status_clear_aliases,
+        cc:doc_headless_background_wait_ceiling,
+        cc:doc_headless_background_wait_exit,
+        cc:doc_headless_deleted_working_directory,
+        cc:doc_headless_sigterm_exit,
+        cc:doc_mcp_long_call_backgrounding,
+        cc:doc_mcp_task_cloud_session_availability,
+        cc:doc_mcp_task_exit_clear_resume_lifetime,
+        cc:doc_mcp_task_stop_follow_cancel_boundary,
+        cc:doc_project_thread_instruction_context_overview_status,
+        cc:doc_sdk_hosting_ephemeral_task_container_session,
+        cc:doc_sdk_hosting_long_running_persistent_session_query,
+        cc:doc_sdk_session_store_compaction_message_chain,
+        cc:doc_sdk_session_store_dual_write_boundary,
+        cc:doc_sdk_session_store_fork_id_remap,
+        cc:doc_sdk_session_store_resume_temp_config_copy,
+        cc:doc_sdk_session_store_resume_temporary_config_dir,
+        cc:doc_sdk_session_store_subagent_subpath,
+        cc:doc_sdk_tool_search_rediscovery_after_compaction,
+        cc:doc_session_delete_data,
+        cc:doc_session_independent_fresh_context,
+        cc:doc_session_naming_methods,
+        cc:doc_session_picker_hidden_loop_p_sdk_bg,
+        cc:doc_session_picker_keyboard_navigation,
+        cc:doc_session_picker_project_worktree_scope,
+        cc:doc_session_plaintext_jsonl_transcript_disk_record,
+        cc:doc_session_purge_background_transcript_retention,
+        cc:doc_session_resume_agent_definition_restriction,
+        cc:doc_session_resume_dialog_usage_estimate,
+        cc:doc_session_resume_id_lookup_order,
+        cc:doc_session_resume_running_background,
+        cc:doc_session_resume_worktree_project_behavior,
+        cc:doc_session_resumed_restored_state,
+        cc:doc_session_store_fresh_run_local_durable_store_copy,
+        cc:doc_subagent_autocompact_transcript_boundary,
+        cc:doc_subagent_startup_isolated_context,
+        cc:doc_team_in_process_resumption_limit,
+        cc:doc_team_orphaned_tmux_session,
+        cc:doc_team_shutdown_flow,
+        cc:doc_team_task_status_lag_limit,
+        cc:doc_team_teammate_finish_wait_workflow,
+        cc:doc_tool_background_command_lifecycle,
+        cc:doc_tool_end_conversation_lock_noninteractive_exit,
+        cc:doc_troubleshooting_compact_too_few_messages,
+        cc:doc_ultrareview_background_task_tracking,
+        cc:doc_ultrareview_running_review_task,
+        cc:doc_watch_stopped_reason_classification,
+        cc:doc_workflow_usage_limit_pause_scope,
+        cc:doc_worktree_binding_clear_recorded_in_transcript,
+        cc:doc_worktree_existing_name_reuse,
+        cc:doc_worktree_fresh_checkout_environment_setup,
+        cc:doc_worktree_interactive_cleanup_work_preservation,
+        cc:doc_worktree_isolated_subagent_per_agent_checkout,
+        cc:doc_worktree_name_reuse_reset_boundary,
+        cc:doc_worktree_parallel_isolated_sessions,
+        cc:doc_worktree_pr_mr_ref_creation,
+        cc:doc_worktree_transcript_follows_checkout,
+        cc:entry_2_1_289_remote_env_cloud_session_limit,
+        cc:entry_2_1_330_vscode_fork_after_last_reply,
+        cc:entry_2_1_332_cloud_default_model_refused_non_enforced_list,
+        cc:entry_2_1_332_code_mode_resume_script_variables_gone_notice,
+        cc:entry_2_1_332_code_mode_worktree_changes_discard_confirmation,
+        cc:entry_2_1_332_compaction_summary_attribution_fix,
+        cc:entry_2_1_332_compaction_summary_output_limit_three_cutoff,
+        cc:entry_2_1_332_crash_kill_resumed_missing_last_messages,
+        cc:entry_2_1_332_declined_permission_tool_call_not_done_summary,
+        cc:entry_2_1_332_history_picker_shared_timestamp_stale_rows,
+        cc:entry_2_1_332_idle_compaction_skipped_weekly_subscriber,
+        cc:entry_2_1_332_language_server_stderr_debug_stats_lag,
+        cc:entry_2_1_332_long_session_resume_memory_improvement,
+        cc:entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds,
+        cc:entry_2_1_332_partial_session_save_compact_warning,
+        cc:entry_2_1_332_piped_at_long_unbroken_string_freeze,
+        cc:entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery,
+        cc:entry_2_1_332_remote_control_dialog_mcp_question_running_status,
+        cc:entry_2_1_332_remote_restart_local_mcp_session_id,
+        cc:entry_2_1_332_resumed_session_early_messages_notice,
+        cc:entry_2_1_332_resumed_session_missing_messages_notice,
+        cc:entry_2_1_332_rewind_point_large_tracked_file_freeze_fix,
+        cc:entry_2_1_332_session_save_compact_warning,
+        cc:entry_2_1_332_stats_large_damaged_transcript_input_lag_freeze,
+        cc:entry_2_1_332_synthetic_relayed_midturn_message_flag,
+        cc:entry_2_1_332_usage_limit_already_reset_remote_ide_sdk_report,
+        cc:entry_2_1_332_vscode_rewind_stops_self_paced_loop_warning,
+        cc:entry_2_1_332_windows_company_pc_short_no_output_start_exit,
+        cc:feat_agent_reply_queued_delivery,
+        cc:feat_prompt_draft_recovery,
+        cc:feat_resume_background_session_open_and_accept_prompt,
+        cc:feat_transcript_self_heal,
+        cc:fix_background_compact_clear_rewind_target_dialog,
+        cc:fix_background_session_plugin_reload_timers,
+        cc:fix_claude3_pdf_entire_conversation_turn_failure,
+        cc:fix_cloud_compaction_restart_history_loss,
+        cc:fix_cloud_large_history_container_wake,
+        cc:fix_cloud_session_persisted_folder_one_day,
+        cc:fix_cloud_session_refused_model_reply,
+        cc:fix_code_mode_resume_last_reply_after_script_stop,
+        cc:fix_code_mode_typed_message_esc_unanswered,
+        cc:fix_cowork_webfetch_prompt_unanswered_wait,
+        cc:fix_fork_plan_mode_keep,
+        cc:fix_fresh_env_model_limit_window,
+        cc:fix_idle_compaction_subscriber_weekly_limit,
+        cc:fix_messages_typed_while_claude_working_not_ignored,
+        cc:fix_mid_session_repo_skills_plugins_late_load,
+        cc:fix_needs_input_status_after_background_report,
+        cc:fix_noninteractive_partial_response_retry,
+        cc:fix_resume_large_session_parallel_tool_hooks,
+        cc:fix_resume_parallel_tool_call_history_loss,
+        cc:fix_resume_pre286_thinking_dropped,
+        cc:fix_resume_stop_hook_summary_without_hook_list_crash,
+        cc:fix_session_remote_env_newest_twenty,
+        cc:fix_worktree_subagent_claude_md_second_load,
+        cc:glossary_cloud_session,
+        cc:improvement_long_conversation_resume_memory,
+        cc:improvement_proxy_413_compact_recovery,
+        cc:session_branch,
+        cc:session_branch_state_inheritance,
+        cc:session_checkpoint,
+        cc:session_clear,
+        cc:session_compact,
+        cc:session_concurrent_resume_transcript_fork_guard,
+        cc:session_export,
+        cc:session_flagged_model_footer,
+        cc:session_held_message_always_deliver,
+        cc:session_naming,
+        cc:session_perm_resume,
+        cc:session_picker,
+        cc:session_picker_worktree_project_scope,
+        cc:session_purge,
+        cc:session_resume,
+        cc:session_resume_active_goal_restore,
+        cc:session_resume_interrupted_tool_call_not_rerun,
+        cc:session_resume_restorable_scheduled_tasks,
+        cc:session_resume_state,
+        cc:session_resume_unrestored_launch_flags,
+        cc:session_resumed_missing_prior_notice,
+        cc:session_save_partial_warning_compact,
+        cc:session_script_export,
+        cc:session_script_json,
+        cc:session_title_gen,
+        cc:session_transcript,
+        cc:setting_auto_compact_enabled,
+        cc:setting_away_summary_enabled,
+        cc:setting_desktop_transcript_cleanup_days,
+        cc:setting_file_checkpointing_enabled,
+        cc:setting_idle_compaction,
+        cc:setting_remote_default_environment_id,
+        cc:subagent_resume .
+
 cc:Tool a owl:Class ;
     rdfs:label "Tool" ;
     cc:rel_instance_of cc:bp_btw_command,
@@ -28245,6 +28562,8 @@ cc:Tool a owl:Class ;
         cc:doc_computer_use_builtin_mcp_server_app_permission_scope,
         cc:doc_custom_tool_image_block_inline_base64,
         cc:doc_custom_tool_multi_tool_server_array,
+        cc:doc_error_image_size_dimension_limits,
+        cc:doc_error_pdf_attachment_pages_size_password_render_dependency,
         cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
         cc:doc_jetbrains_file_reference_keyboard_shortcut,
         cc:doc_mcp_get_server_details_command,
@@ -28415,202 +28734,6 @@ cc:Tool a owl:Class ;
         cc:tool_web_search_domain_scope,
         cc:tool_workflow,
         cc:tool_write .
-
-cc:Session a owl:Class ;
-    rdfs:label "Session" ;
-    cc:rel_instance_of cc:bg_session,
-        cc:change_self_hosted_runner_session_state_removal,
-        cc:checkpoint_external_changes_not_tracked,
-        cc:checkpoint_midturn_message_no_snapshot,
-        cc:checkpoint_recent_snapshot_retention,
-        cc:checkpoint_resume_persist,
-        cc:checkpoint_rewind_actions,
-        cc:checkpoint_snapshot_100,
-        cc:checkpoint_snapshot_retention_days_cleanup,
-        cc:checkpoint_subagent_edits_not_restored,
-        cc:cli_flag_all,
-        cc:cli_flag_cloud_session,
-        cc:cli_flag_cwd,
-        cc:cli_flag_from_pr,
-        cc:cli_flag_keep_workers,
-        cc:cli_flag_remote_control_name_prefix,
-        cc:cli_flag_session_display_name,
-        cc:cli_flag_session_id,
-        cc:cli_flag_tmux_worktree,
-        cc:cmd_tasks_bashes,
-        cc:doc_agent_view_attach_session,
-        cc:doc_agent_view_background_work_carryover,
-        cc:doc_agent_view_fork_copy_independent_session,
-        cc:doc_agent_view_target_directory,
-        cc:doc_checkpoint_bash_only_changes_not_tracked,
-        cc:doc_checkpoint_clear_previous_session_rewind_entry,
-        cc:doc_checkpoint_double_esc_vim_input_history_boundary,
-        cc:doc_checkpoint_external_changes_not_tracked,
-        cc:doc_checkpoint_guide_summary_preserves_files_and_transcript,
-        cc:doc_checkpoint_mid_turn_message_no_own_checkpoint,
-        cc:doc_checkpoint_rewound_messages_return_boundary,
-        cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
-        cc:doc_cloud_session_per_task_session_and_branch,
-        cc:doc_cloud_team_enterprise_quick_setup_toggle,
-        cc:doc_cloud_web_setup_local_gh_token_transfer,
-        cc:doc_command_responder_queue_and_immediate,
-        cc:doc_context_window_automatic_compaction_before_limit,
-        cc:doc_context_window_timeline_simulation,
-        cc:doc_cross_session_idle_notice,
-        cc:doc_cross_session_noninteractive_inbound_socket_and_expiry,
-        cc:doc_fork_inherits_parent_conversation,
-        cc:doc_fork_panel_observe_and_steer,
-        cc:doc_goal_background_work_checkin,
-        cc:doc_goal_noninteractive_loop_boundary,
-        cc:doc_goal_single_active_per_session_condition_replaces_previous,
-        cc:doc_goal_status_clear_aliases,
-        cc:doc_headless_background_wait_ceiling,
-        cc:doc_headless_background_wait_exit,
-        cc:doc_headless_deleted_working_directory,
-        cc:doc_headless_sigterm_exit,
-        cc:doc_mcp_long_call_backgrounding,
-        cc:doc_mcp_task_cloud_session_availability,
-        cc:doc_mcp_task_exit_clear_resume_lifetime,
-        cc:doc_mcp_task_stop_follow_cancel_boundary,
-        cc:doc_project_thread_instruction_context_overview_status,
-        cc:doc_sdk_hosting_ephemeral_task_container_session,
-        cc:doc_sdk_hosting_long_running_persistent_session_query,
-        cc:doc_sdk_session_store_compaction_message_chain,
-        cc:doc_sdk_session_store_dual_write_boundary,
-        cc:doc_sdk_session_store_fork_id_remap,
-        cc:doc_sdk_session_store_resume_temp_config_copy,
-        cc:doc_sdk_session_store_resume_temporary_config_dir,
-        cc:doc_sdk_session_store_subagent_subpath,
-        cc:doc_sdk_tool_search_rediscovery_after_compaction,
-        cc:doc_session_delete_data,
-        cc:doc_session_independent_fresh_context,
-        cc:doc_session_naming_methods,
-        cc:doc_session_picker_hidden_loop_p_sdk_bg,
-        cc:doc_session_picker_keyboard_navigation,
-        cc:doc_session_picker_project_worktree_scope,
-        cc:doc_session_plaintext_jsonl_transcript_disk_record,
-        cc:doc_session_purge_background_transcript_retention,
-        cc:doc_session_resume_agent_definition_restriction,
-        cc:doc_session_resume_dialog_usage_estimate,
-        cc:doc_session_resume_id_lookup_order,
-        cc:doc_session_resume_running_background,
-        cc:doc_session_resume_worktree_project_behavior,
-        cc:doc_session_resumed_restored_state,
-        cc:doc_session_store_fresh_run_local_durable_store_copy,
-        cc:doc_subagent_autocompact_transcript_boundary,
-        cc:doc_subagent_startup_isolated_context,
-        cc:doc_team_in_process_resumption_limit,
-        cc:doc_team_orphaned_tmux_session,
-        cc:doc_team_shutdown_flow,
-        cc:doc_team_task_status_lag_limit,
-        cc:doc_team_teammate_finish_wait_workflow,
-        cc:doc_tool_background_command_lifecycle,
-        cc:doc_tool_end_conversation_lock_noninteractive_exit,
-        cc:doc_troubleshooting_compact_too_few_messages,
-        cc:doc_ultrareview_background_task_tracking,
-        cc:doc_ultrareview_running_review_task,
-        cc:doc_watch_stopped_reason_classification,
-        cc:doc_workflow_usage_limit_pause_scope,
-        cc:doc_worktree_binding_clear_recorded_in_transcript,
-        cc:doc_worktree_existing_name_reuse,
-        cc:doc_worktree_fresh_checkout_environment_setup,
-        cc:doc_worktree_interactive_cleanup_work_preservation,
-        cc:doc_worktree_isolated_subagent_per_agent_checkout,
-        cc:doc_worktree_name_reuse_reset_boundary,
-        cc:doc_worktree_parallel_isolated_sessions,
-        cc:doc_worktree_pr_mr_ref_creation,
-        cc:doc_worktree_transcript_follows_checkout,
-        cc:entry_2_1_289_remote_env_cloud_session_limit,
-        cc:entry_2_1_330_vscode_fork_after_last_reply,
-        cc:entry_2_1_332_cloud_default_model_refused_non_enforced_list,
-        cc:entry_2_1_332_code_mode_resume_script_variables_gone_notice,
-        cc:entry_2_1_332_code_mode_worktree_changes_discard_confirmation,
-        cc:entry_2_1_332_compaction_summary_attribution_fix,
-        cc:entry_2_1_332_compaction_summary_output_limit_three_cutoff,
-        cc:entry_2_1_332_crash_kill_resumed_missing_last_messages,
-        cc:entry_2_1_332_declined_permission_tool_call_not_done_summary,
-        cc:entry_2_1_332_history_picker_shared_timestamp_stale_rows,
-        cc:entry_2_1_332_idle_compaction_skipped_weekly_subscriber,
-        cc:entry_2_1_332_language_server_stderr_debug_stats_lag,
-        cc:entry_2_1_332_long_session_resume_memory_improvement,
-        cc:entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds,
-        cc:entry_2_1_332_partial_session_save_compact_warning,
-        cc:entry_2_1_332_piped_at_long_unbroken_string_freeze,
-        cc:entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery,
-        cc:entry_2_1_332_remote_control_dialog_mcp_question_running_status,
-        cc:entry_2_1_332_remote_restart_local_mcp_session_id,
-        cc:entry_2_1_332_resumed_session_early_messages_notice,
-        cc:entry_2_1_332_resumed_session_missing_messages_notice,
-        cc:entry_2_1_332_rewind_point_large_tracked_file_freeze_fix,
-        cc:entry_2_1_332_session_save_compact_warning,
-        cc:entry_2_1_332_stats_large_damaged_transcript_input_lag_freeze,
-        cc:entry_2_1_332_synthetic_relayed_midturn_message_flag,
-        cc:entry_2_1_332_usage_limit_already_reset_remote_ide_sdk_report,
-        cc:entry_2_1_332_vscode_rewind_stops_self_paced_loop_warning,
-        cc:entry_2_1_332_windows_company_pc_short_no_output_start_exit,
-        cc:feat_agent_reply_queued_delivery,
-        cc:feat_prompt_draft_recovery,
-        cc:feat_resume_background_session_open_and_accept_prompt,
-        cc:feat_transcript_self_heal,
-        cc:fix_background_compact_clear_rewind_target_dialog,
-        cc:fix_background_session_plugin_reload_timers,
-        cc:fix_claude3_pdf_entire_conversation_turn_failure,
-        cc:fix_cloud_compaction_restart_history_loss,
-        cc:fix_cloud_large_history_container_wake,
-        cc:fix_cloud_session_persisted_folder_one_day,
-        cc:fix_cloud_session_refused_model_reply,
-        cc:fix_code_mode_resume_last_reply_after_script_stop,
-        cc:fix_code_mode_typed_message_esc_unanswered,
-        cc:fix_cowork_webfetch_prompt_unanswered_wait,
-        cc:fix_fork_plan_mode_keep,
-        cc:fix_fresh_env_model_limit_window,
-        cc:fix_idle_compaction_subscriber_weekly_limit,
-        cc:fix_messages_typed_while_claude_working_not_ignored,
-        cc:fix_mid_session_repo_skills_plugins_late_load,
-        cc:fix_needs_input_status_after_background_report,
-        cc:fix_noninteractive_partial_response_retry,
-        cc:fix_resume_large_session_parallel_tool_hooks,
-        cc:fix_resume_parallel_tool_call_history_loss,
-        cc:fix_resume_pre286_thinking_dropped,
-        cc:fix_resume_stop_hook_summary_without_hook_list_crash,
-        cc:fix_session_remote_env_newest_twenty,
-        cc:fix_worktree_subagent_claude_md_second_load,
-        cc:glossary_cloud_session,
-        cc:improvement_long_conversation_resume_memory,
-        cc:improvement_proxy_413_compact_recovery,
-        cc:session_branch,
-        cc:session_branch_state_inheritance,
-        cc:session_checkpoint,
-        cc:session_clear,
-        cc:session_compact,
-        cc:session_concurrent_resume_transcript_fork_guard,
-        cc:session_export,
-        cc:session_flagged_model_footer,
-        cc:session_held_message_always_deliver,
-        cc:session_naming,
-        cc:session_perm_resume,
-        cc:session_picker,
-        cc:session_picker_worktree_project_scope,
-        cc:session_purge,
-        cc:session_resume,
-        cc:session_resume_active_goal_restore,
-        cc:session_resume_interrupted_tool_call_not_rerun,
-        cc:session_resume_restorable_scheduled_tasks,
-        cc:session_resume_state,
-        cc:session_resume_unrestored_launch_flags,
-        cc:session_resumed_missing_prior_notice,
-        cc:session_save_partial_warning_compact,
-        cc:session_script_export,
-        cc:session_script_json,
-        cc:session_title_gen,
-        cc:session_transcript,
-        cc:setting_auto_compact_enabled,
-        cc:setting_away_summary_enabled,
-        cc:setting_desktop_transcript_cleanup_days,
-        cc:setting_file_checkpointing_enabled,
-        cc:setting_idle_compaction,
-        cc:setting_remote_default_environment_id,
-        cc:subagent_resume .
 
 cc:PermissionBoundary a owl:Class ;
     rdfs:label "PermissionBoundary" ;
@@ -28867,6 +28990,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_deployment_security_boundary_credential_proxy_outside_agent,
         cc:doc_deployment_vm_isolation_strength_performance_complexity_tradeoff,
         cc:doc_env_subprocess_scrub,
+        cc:doc_error_beta_field_gateway_header_schema_mismatch,
+        cc:doc_error_image_resize_failure_decode_boundary,
         cc:doc_fast_mode_opus_48_deprecation_removal_boundary,
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_hook_disable_all_hooks_managed_hierarchy,
@@ -29310,6 +29435,9 @@ cc:Capability a owl:Class ;
         cc:doc_dynamic_workflow_script_background_subagents,
         cc:doc_env_settings_file_application,
         cc:doc_env_settings_removed_variable_next_launch,
+        cc:doc_error_request_body_32mb_separate_context_window,
+        cc:doc_error_retry_countdown_reason_display,
+        cc:doc_error_retry_watchdog_unattended_capacity,
         cc:doc_execution_environment_local_cloud_remote,
         cc:doc_extension_skill_overrides_description_context,
         cc:doc_extension_source_precedence_and_hook_merge,

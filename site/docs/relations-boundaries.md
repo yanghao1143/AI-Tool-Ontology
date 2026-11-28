@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2844** 个实例、**5019** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2855** 个实例、**5031** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -192,6 +192,8 @@
 | doc_llm_gateway_protocol_api_formats_headers_passthrough_features | LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through | official-public-documentation-entry | 网关兼容指南记录 API 格式、连接方式如何影响模型 ID/beta/请求字段与默认值、请求与响应头、系统提示归属块和特性透传；兼容不等于官方认证或相同服务条款。 |
 | doc_terminal_os7501_session_status_protocol | OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done | official-public-document | A terminal implementing OSC 7501 can display whether each interactive Claude Code session is working, waiting for the user, or finished. No Claude Code setting enables the protocol. Status reporting requires v2.1.295 or later; inside tmux Claude Code checks tmux support rather than the outer terminal, background sessions do not report terminal status, and CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 disables support detection and status reporting. |
 | doc_gateway_hint_request_class_and_agent_type_headers | Gateway hint headers carry request class, subagent type, compaction and cache-drop facts | official-public-docs-derived | Claude Code 可向网关/路由器发送每请求路由提示：请求类别、子代理类型、压缩触发原因、压缩后首个主会话请求的上下文已弃用事实；提示头从指定版本起发送，便于调度、缓存与归因。 |
+| doc_error_mcp_tool_invalid_input_schema_exclusion | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | proprietary-all-rights-reserved | 官方错误参考：请求中工具声明的 input_schema 未通过 API JSON Schema 校验时会拒绝整个请求；有效模式为 JSON Schema draft 2020-12，顶层属性名须匹配 ^[a-zA-Z0-9_.-]{1,64}$。Claude Code 加载服务器工具时会排除这类无效 schema 工具；仍触发时可检查功能标志到达状态、$schema 方言，或禁用对应 MCP 服务器并修复工具 schema。 |
+| doc_error_mcp_tool_name_128_char_exclusion_debug_log | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | proprietary-all-rights-reserved | 官方错误参考：mcp__<server>__<tool> 全限定名超过 API 接受的 128 字符时，Claude Code 将该工具排除在发送给 Claude 的工具清单之外，同一服务器的其他工具继续工作。claude --debug 启动的会话会在 ~/.claude/debug/<session-id>.txt 写入被排除工具的名称与字符数；问题处理应缩短服务器名或工具名。 |
 
 ## 协议 SDK 实现
 
@@ -1352,6 +1354,9 @@
 | entry_2_1_332_claude_p_sdk_hosted_session_startup_memory | claude -p and SDK-hosted sessions reduce memory use at the start of a conversation | official-public-documentation-entry | Official 2.1.332 changelog improves memory use of claude -p and SDK-hosted sessions at the start of a conversation. This complements the existing separate improvements for resuming long conversations and startup with MCP servers that list many tools; it concerns initial session memory rather than resumed transcript size. |
 | doc_sdk_config_setting_sources_files | settingSources / setting_sources：用户、项目与本地设置文件加载来源 | proprietary-all-rights-reserved | 官方配置文档：settingSources（TypeScript）或 setting_sources（Python）控制用户、项目、本地三类文件系统来源；设置文件与 CLAUDE.md 文件经这些来源加载。传入空列表可禁用这些文件系统来源。 |
 | doc_sdk_config_cwd_working_directory_resolution | cwd：会话工作目录决定项目设置、技能发现与会话存储归属 | proprietary-all-rights-reserved | 官方配置文档：cwd 指定会话运行目录；未设置时使用调用进程的工作目录。SDK 没有 cwd setter，更换目录需以该 cwd 另启会话。Claude Code 依据工作目录确定项目设置与 Hooks、技能发现位置，以及存储会话所属项目。 |
+| doc_error_retry_watchdog_unattended_capacity | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | proprietary-all-rights-reserved | 官方错误参考：CLAUDE_CODE_RETRY_WATCHDOG 用于 CI 等无人值守会话；设置后可在 CLAUDE_CODE_MAX_RETRIES 之外继续重试 429 与 529 容量错误。看门狗仍会在花费限额、额度耗尽或响应标记 x-should-retry: false 时停止；Fast Mode 的限额处理另见官方 Fast Mode 文档。 |
+| doc_error_retry_countdown_reason_display | 重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示 | proprietary-all-rights-reserved | 官方错误参考：重试期间 spinner 显示 Retrying in Ns · attempt x/y 倒计时；可直接处理的失败会在标签中命名首条原因（网络中断、TLS 握手失败或限流），其他错误先显示通用 API error。v2.1.198 起第三次尝试或最后一次尝试切换到具体原因；529 过载时倒计时下方还会提示查看服务状态的位置。 |
+| doc_error_request_body_32mb_separate_context_window | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | proprietary-all-rights-reserved | 官方错误参考：原始请求体在分词前超过 API 32MB 限制时出现 Request too large；常见原因是粘贴内容、工具结果或附件累积。该限制与上下文窗口 token 限制分开：图片/文档导致超限可剥离附件后重试；仅消息本身超限则压缩也无法容纳，非交互模式应减少输入或另开会话。 |
 
 ## 安全与许可边界
 
@@ -1602,6 +1607,8 @@
 | doc_legal_credential_oauth_subscription_vs_api_key_developer_boundary | OAuth tokens are for subscription purchasers; developers building products use API-key authentication, with separate third-party provider credential management | official-public-documentation-entry | Official legal-and-compliance documentation: OAuth authentication is intended exclusively for Free, Pro, Max, Ultra, Team and Enterprise subscription purchasers and ordinary subscription use. Developers building products or services that interact with Claude capabilities, including Agent SDK applications, authenticate with API keys. Customers may still provision and manage their own API keys or third-party inference-provider credentials; Anthropic may enforce restrictions without prior notice. |
 | doc_sdk_config_env_option_language_merge_boundary | SDK env 选项：TypeScript 替换子进程环境，Python 在继承环境上合并覆盖 | proprietary-all-rights-reserved | 官方配置文档：env 选项为运行会话的 Claude Code 进程设置环境变量。TypeScript 的 env 替换子进程环境；Python SDK 将传入值合并到继承环境并覆盖同名继承变量。TypeScript 需显式展开 process.env 才能保留 PATH、HOME 与 ANTHROPIC_API_KEY 等继承变量。 |
 | doc_sdk_migration_system_prompt_explicit_preset_boundary | Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求 | proprietary-all-rights-reserved | 官方迁移指南：SDK 不再默认使用 Claude Code 系统提示；v0.1.0 后默认最小系统提示。要恢复旧行为需在 options 中显式请求 claude_code 预设，或传入自定义系统提示。 |
+| doc_error_image_resize_failure_decode_boundary | 图片缩放失败边界：处理不可用、文件头尺寸不可读、CMYK/动画 WebP/损坏像素解码失败 | proprietary-all-rights-reserved | 官方错误参考：Claude Code 通常自动缩放大图；Unable to resize image 表示图片无法解码或缩放到 API 限制内。失败类别包括图像处理不可用、无法从文件头读取尺寸、像素解码失败、CMYK JPEG、首帧无法解码的动画 WebP，或可能损坏的文件。恢复方式是转换为 PNG/JPEG/GIF/WebP、手动缩小像素，或按消息建议重存格式。 |
+| doc_error_beta_field_gateway_header_schema_mismatch | Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界 | proprietary-all-rights-reserved | 官方错误参考：context_management、defer_loading、tool_reference 等 beta-only 字段随 anthropic-beta 头发送；网关若只转发请求体而丢弃该头，API 会识别为未知字段；若把 Anthropic 格式请求体转发到 schema 不同的上游，也会拒绝这些字段。新版本可在被拒后去掉对应字段重试；网关应转发 beta 头，必要时用 CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 关闭预发布能力。 |
 
 ## 模型与托管服务
 
@@ -1725,6 +1732,7 @@
 | doc_self_hosted_remote_capture_endpoint | Remote self-hosted test runner forwards captured replies to driver endpoint through POST | official-public-document | When test runners and the CI driver do not share a filesystem, such as a separate Kubernetes fleet, the Stop hook variant replaces the local file write with a POST to an endpoint controlled by the driver. E2E_REPLY_URL names that endpoint; the local directory capture applies only to co-located runners. |
 | doc_self_hosted_scm_connector_reserved_ws_boundary | Self-hosted SCM connector: standing orchestrator-to-control-plane WebSocket for internal GHE routing | official-public-docs-derived | The reserved SCM connector is a standing WebSocket from the orchestrator to Anthropic's control plane so hosted pre-session flows such as repository picker and ref resolver can reach an internal-network GitHub Enterprise Server. The SCM connector itself is not available; if its host flag is set, the orchestrator keeps retrying it while runners still start queued sessions. |
 | doc_deployment_container_proxy_socket_network_none_allowlist | With --network none, a host-side proxy socket carries outbound traffic; proxy allowlists, injected credentials and traffic logging are deployment controls | official-public-documentation-entry | Official secure-deployment documentation: --network none blocks DNS and direct external connections inside the container. A proxy runs on the host and exposes a Unix socket mounted into the container, so outbound requests leave through that proxy. The proxy may enforce domain allowlists, inject credentials and log traffic; the allowlist still permits any request to an allowed domain, so operators list only needed domains. |
+| doc_error_waiting_banner_gateway_45_seconds | 网关等待横幅：ANTHROPIC_BASE_URL、Claude apps gateway 与 AWS base URL 连接 45 秒阈值 | proprietary-all-rights-reserved | 官方错误参考：v2.1.309 起，连接到非 Anthropic API 主机（ANTHROPIC_BASE_URL）、Claude apps gateway 会话，或设置 ANTHROPIC_AWS_BASE_URL 的 Claude Platform on AWS 时，无数据等待横幅在 45 秒后出现；更早版本这些连接沿用 20 秒阈值。 |
 
 ## HookEvent
 
@@ -2254,6 +2262,7 @@
 | doc_cloud_session_per_task_session_and_branch | Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up | official-public-docs-derived | Official cloud quickstart: after repository preparation and configured setup script, a cloud task gets its own session and its own branch, so tasks do not block each other. At a stopping point Claude pushes the branch to GitHub; the human reviews the diff, leaves inline comments, opens a PR, or sends another message to continue. |
 | doc_session_plaintext_jsonl_transcript_disk_record | Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session | official-public-docs-derived | Official how-Code-works and directory documentation: Claude Code saves the conversation locally as it works. Each message, tool use and result passes through the session transcript and is recorded in a plaintext JSONL file on disk; this entry records the public transcript persistence boundary and its role in resume/continue/branch/fork, not internal transcript encoding details beyond that public statement. |
 | entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds | Read, @-mentions and compaction fail after 20 seconds on a named pipe with no writer, such as a locked secrets-manager .env mount | official-public-documentation-entry | Official 2.1.332 changelog fixes Read, @-mentions and compaction hanging on a named pipe that nothing writes to, for example a .env mounted by a locked secrets manager. The read now fails after a 20-second timeout instead of waiting indefinitely. |
+| doc_error_waiting_banner_local_20_seconds | Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 | proprietary-all-rights-reserved | 官方错误参考：请求至少 20 秒未收到任何数据时出现 Waiting for API response · will retry in … · check your network 横幅；请求此时尚未失败，倒计时继续到中止停滞连接的时点。数据恢复或重试成功后横幅自行清除；若每次尝试都重复出现，应按网络问题排查。 |
 
 ## Skill
 
@@ -2605,6 +2614,8 @@
 | doc_agent_view_shell_id_logs_stop_commands | Background session short ID supports agents --cwd/--json, attach, logs and stop from shell | official-public-docs-derived | Official agent-view documentation: every background session has a short ID printed by claude --bg and used as its directory name under ~/.claude/jobs/. Shell commands include claude agents, claude agents --cwd <path>, claude agents --json, claude attach <id\|name>, claude logs <id\|name>, and claude stop <id>; claude kill is accepted as an alias. |
 | fix_workflow_resume_paused_code_mode_background_race | 2.1.332 paused workflow resume in Code Mode does not wait on other background work | official-public-changelog | Changelog fix: resuming a paused workflow in Code Mode no longer waits for minutes while other background work runs. Boundary: workflow scheduling and background-task status only; internal runner queue, thread state and persisted engine details remain outside the ontology. |
 | doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array | AskUserQuestion clarification flow: canUseTool callback receives the tool request; when restricting the tool list, AskUserQuestion must be included | official-public-documentation-entry | Official user-input documentation: when Claude needs a multiple-choice clarifying question, it calls AskUserQuestion and the SDK triggers the canUseTool callback with toolName AskUserQuestion; the application displays the questions and options and returns the user selections. If query options restrict Claude to an explicit tools array, AskUserQuestion must be listed there, otherwise Claude cannot ask clarifying questions. |
+| doc_error_image_size_dimension_limits | 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px | proprietary-all-rights-reserved | 官方错误参考：粘贴或附加图片超过 API 大小或尺寸限制时出现 Image was too large。单张图片最长边可接受至 8000 像素；上下文内超过 20 张图片时使用 3000 像素多图阈值。处理方式为先缩放图片、截取更紧的屏幕区域，或用 /compact 移除旧图片、另开图片更少的会话。 |
+| doc_error_pdf_attachment_pages_size_password_render_dependency | PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖 | proprietary-all-rights-reserved | 官方错误参考：PDF 附件可能因超过 100 页或 20MB、密码保护或文件无效而无法处理；页面范围读取需要 pdftoppm，缺少时提示安装 poppler-utils。恢复方式为用 Read 读取页面范围、用 pdftotext 等工具提取文本后按路径引用，或移除密码/从源应用重新导出有效 PDF。 |
 
 ## 关系清单
 
@@ -7629,6 +7640,18 @@
 | Claude Agent SDK (Python wrapper) | 受边界约束 | Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求 | Python SDK 受同一系统提示默认与预设选择边界约束。 |
 | settingSources / setting_sources：用户、项目与本地设置文件加载来源 | 受边界约束 | 迁移指南：省略 settingSources 当前加载用户、项目与本地文件系统设置 | 设置来源选择受迁移回退后的当前默认加载行为边界约束。 |
 | fallbackModel / fallback_model：主模型过载或不可用时的备份模型链 | 集成 | 会话中途切换模型使下一次请求以未缓存全量对话重新计算 | 模型切换（含 fallback 切换）挂载提示缓存失效公开规则。 |
+| Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 暴露能力 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | 错误参考目录挂载自动重试看门狗策略条目。 |
+| Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 暴露能力 | 重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示 | 错误参考目录挂载重试状态展示条目。 |
+| Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 暴露能力 | Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 | 错误参考目录挂载本地连接等待横幅条目。 |
+| Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 | 集成 | 网关等待横幅：ANTHROPIC_BASE_URL、Claude apps gateway 与 AWS base URL 连接 45 秒阈值 | 本地等待横幅按连接类型挂载网关 45 秒阈值变体。 |
+| Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 暴露能力 | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | 错误参考目录挂载请求体体积限制条目。 |
+| 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | 集成 | 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px | 请求体体积限制挂载图片像素尺寸阈值条目。 |
+| 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px | 受边界约束 | 图片缩放失败边界：处理不可用、文件头尺寸不可读、CMYK/动画 WebP/损坏像素解码失败 | 图片尺寸条目受解码与缩放失败类别边界约束。 |
+| 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | 集成 | PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖 | 请求体体积限制挂载 PDF 附件限制与渲染依赖条目。 |
+| 网络与外部服务边界 | 受边界约束 | Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界 | 网络边界挂载 beta 请求头透传与上游 schema 兼容约束。 |
+| MCP 外部工具与上下文接入 | 集成 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | MCP 工具接入挂载无效 input_schema 排除规则。 |
+| MCP 外部工具与上下文接入 | 集成 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | MCP 工具接入挂载全限定工具名长度排除规则。 |
+| MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | 集成 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | schema 排除规则与工具命名长度排除规则同属 MCP 工具加载校验。 |
 
 ## 边界规则
 

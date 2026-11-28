@@ -2865,6 +2865,17 @@
 | doc_sdk_migration_system_prompt_explicit_preset_boundary | 安全与许可边界 | Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求 | proprietary-all-rights-reserved | 官方迁移指南：SDK 不再默认使用 Claude Code 系统提示；v0.1.0 后默认最小系统提示。要恢复旧行为需在 options 中显式请求 claude_code 预设，或传入自定义系统提示。 |
 | doc_sdk_migration_settings_sources_default_current_behavior | PermissionBoundary | 迁移指南：省略 settingSources 当前加载用户、项目与本地文件系统设置 | proprietary-all-rights-reserved | 官方迁移指南：v0.1.0 曾短暂改为不加载文件系统设置，随后回退；当前省略 settingSources 会加载用户、项目、本地设置文件、CLAUDE.md 文件与自定义命令，行为对齐 CLI。要隔离文件系统设置，需传入空来源列表；CI/CD、部署应用、测试与多租户环境是重要隔离场景。 |
 | doc_prompt_cache_mid_session_model_switch_invalidation | MemoryContext | 会话中途切换模型使下一次请求以未缓存全量对话重新计算 | proprietary-all-rights-reserved | 官方提示缓存文档：每个模型有独立提示缓存；会话中途切换模型后，下一次请求在新模型下按未缓存状态重新计算完整对话。自动模型 fallback 也属于模型切换；本条只记录公开失效边界，不推断缓存前缀构造或服务端存储细节。 |
+| doc_error_retry_watchdog_unattended_capacity | 核心能力 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | proprietary-all-rights-reserved | 官方错误参考：CLAUDE_CODE_RETRY_WATCHDOG 用于 CI 等无人值守会话；设置后可在 CLAUDE_CODE_MAX_RETRIES 之外继续重试 429 与 529 容量错误。看门狗仍会在花费限额、额度耗尽或响应标记 x-should-retry: false 时停止；Fast Mode 的限额处理另见官方 Fast Mode 文档。 |
+| doc_error_retry_countdown_reason_display | 核心能力 | 重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示 | proprietary-all-rights-reserved | 官方错误参考：重试期间 spinner 显示 Retrying in Ns · attempt x/y 倒计时；可直接处理的失败会在标签中命名首条原因（网络中断、TLS 握手失败或限流），其他错误先显示通用 API error。v2.1.198 起第三次尝试或最后一次尝试切换到具体原因；529 过载时倒计时下方还会提示查看服务状态的位置。 |
+| doc_error_waiting_banner_local_20_seconds | Session | Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 | proprietary-all-rights-reserved | 官方错误参考：请求至少 20 秒未收到任何数据时出现 Waiting for API response · will retry in … · check your network 横幅；请求此时尚未失败，倒计时继续到中止停滞连接的时点。数据恢复或重试成功后横幅自行清除；若每次尝试都重复出现，应按网络问题排查。 |
+| doc_error_waiting_banner_gateway_45_seconds | Channel | 网关等待横幅：ANTHROPIC_BASE_URL、Claude apps gateway 与 AWS base URL 连接 45 秒阈值 | proprietary-all-rights-reserved | 官方错误参考：v2.1.309 起，连接到非 Anthropic API 主机（ANTHROPIC_BASE_URL）、Claude apps gateway 会话，或设置 ANTHROPIC_AWS_BASE_URL 的 Claude Platform on AWS 时，无数据等待横幅在 45 秒后出现；更早版本这些连接沿用 20 秒阈值。 |
+| doc_error_request_body_32mb_separate_context_window | 核心能力 | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | proprietary-all-rights-reserved | 官方错误参考：原始请求体在分词前超过 API 32MB 限制时出现 Request too large；常见原因是粘贴内容、工具结果或附件累积。该限制与上下文窗口 token 限制分开：图片/文档导致超限可剥离附件后重试；仅消息本身超限则压缩也无法容纳，非交互模式应减少输入或另开会话。 |
+| doc_error_image_size_dimension_limits | Tool | 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px | proprietary-all-rights-reserved | 官方错误参考：粘贴或附加图片超过 API 大小或尺寸限制时出现 Image was too large。单张图片最长边可接受至 8000 像素；上下文内超过 20 张图片时使用 3000 像素多图阈值。处理方式为先缩放图片、截取更紧的屏幕区域，或用 /compact 移除旧图片、另开图片更少的会话。 |
+| doc_error_image_resize_failure_decode_boundary | 安全与许可边界 | 图片缩放失败边界：处理不可用、文件头尺寸不可读、CMYK/动画 WebP/损坏像素解码失败 | proprietary-all-rights-reserved | 官方错误参考：Claude Code 通常自动缩放大图；Unable to resize image 表示图片无法解码或缩放到 API 限制内。失败类别包括图像处理不可用、无法从文件头读取尺寸、像素解码失败、CMYK JPEG、首帧无法解码的动画 WebP，或可能损坏的文件。恢复方式是转换为 PNG/JPEG/GIF/WebP、手动缩小像素，或按消息建议重存格式。 |
+| doc_error_pdf_attachment_pages_size_password_render_dependency | Tool | PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖 | proprietary-all-rights-reserved | 官方错误参考：PDF 附件可能因超过 100 页或 20MB、密码保护或文件无效而无法处理；页面范围读取需要 pdftoppm，缺少时提示安装 poppler-utils。恢复方式为用 Read 读取页面范围、用 pdftotext 等工具提取文本后按路径引用，或移除密码/从源应用重新导出有效 PDF。 |
+| doc_error_beta_field_gateway_header_schema_mismatch | 安全与许可边界 | Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界 | proprietary-all-rights-reserved | 官方错误参考：context_management、defer_loading、tool_reference 等 beta-only 字段随 anthropic-beta 头发送；网关若只转发请求体而丢弃该头，API 会识别为未知字段；若把 Anthropic 格式请求体转发到 schema 不同的上游，也会拒绝这些字段。新版本可在被拒后去掉对应字段重试；网关应转发 beta 头，必要时用 CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 关闭预发布能力。 |
+| doc_error_mcp_tool_invalid_input_schema_exclusion | 协议/标准 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | proprietary-all-rights-reserved | 官方错误参考：请求中工具声明的 input_schema 未通过 API JSON Schema 校验时会拒绝整个请求；有效模式为 JSON Schema draft 2020-12，顶层属性名须匹配 ^[a-zA-Z0-9_.-]{1,64}$。Claude Code 加载服务器工具时会排除这类无效 schema 工具；仍触发时可检查功能标志到达状态、$schema 方言，或禁用对应 MCP 服务器并修复工具 schema。 |
+| doc_error_mcp_tool_name_128_char_exclusion_debug_log | 协议/标准 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | proprietary-all-rights-reserved | 官方错误参考：mcp__<server>__<tool> 全限定名超过 API 接受的 128 字符时，Claude Code 将该工具排除在发送给 Claude 的工具清单之外，同一服务器的其他工具继续工作。claude --debug 启动的会话会在 ~/.claude/debug/<session-id>.txt 写入被排除工具的名称与字符数；问题处理应缩短服务器名或工具名。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -7889,6 +7900,18 @@
 | Claude Agent SDK (Python wrapper) | 受边界约束 | Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求 | Python SDK 受同一系统提示默认与预设选择边界约束。 |
 | settingSources / setting_sources：用户、项目与本地设置文件加载来源 | 受边界约束 | 迁移指南：省略 settingSources 当前加载用户、项目与本地文件系统设置 | 设置来源选择受迁移回退后的当前默认加载行为边界约束。 |
 | fallbackModel / fallback_model：主模型过载或不可用时的备份模型链 | 集成 | 会话中途切换模型使下一次请求以未缓存全量对话重新计算 | 模型切换（含 fallback 切换）挂载提示缓存失效公开规则。 |
+| Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 暴露能力 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | 错误参考目录挂载自动重试看门狗策略条目。 |
+| Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 暴露能力 | 重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示 | 错误参考目录挂载重试状态展示条目。 |
+| Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 暴露能力 | Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 | 错误参考目录挂载本地连接等待横幅条目。 |
+| Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 | 集成 | 网关等待横幅：ANTHROPIC_BASE_URL、Claude apps gateway 与 AWS base URL 连接 45 秒阈值 | 本地等待横幅按连接类型挂载网关 45 秒阈值变体。 |
+| Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 暴露能力 | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | 错误参考目录挂载请求体体积限制条目。 |
+| 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | 集成 | 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px | 请求体体积限制挂载图片像素尺寸阈值条目。 |
+| 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px | 受边界约束 | 图片缩放失败边界：处理不可用、文件头尺寸不可读、CMYK/动画 WebP/损坏像素解码失败 | 图片尺寸条目受解码与缩放失败类别边界约束。 |
+| 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | 集成 | PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖 | 请求体体积限制挂载 PDF 附件限制与渲染依赖条目。 |
+| 网络与外部服务边界 | 受边界约束 | Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界 | 网络边界挂载 beta 请求头透传与上游 schema 兼容约束。 |
+| MCP 外部工具与上下文接入 | 集成 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | MCP 工具接入挂载无效 input_schema 排除规则。 |
+| MCP 外部工具与上下文接入 | 集成 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | MCP 工具接入挂载全限定工具名长度排除规则。 |
+| MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | 集成 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | schema 排除规则与工具命名长度排除规则同属 MCP 工具加载校验。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
