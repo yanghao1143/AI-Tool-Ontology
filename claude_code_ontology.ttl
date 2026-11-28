@@ -5737,6 +5737,66 @@
     rdfs:comment "Each row leads with the skill name; check/circle shows on/off; it stays one line in narrow terminals." ;
     :licenseStatus "official-public-document-entry" .
 
+:skill_mcp_server_publish a :Skill ;
+    rdfs:label "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目" ;
+    rdfs:comment "MCP 服务器可在 beta 阶段发布 Skills；Claude Code `/` 菜单以 `server:skill` 形式显示，其他 Skills 保持原名称。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:hook_pre_skill_shell_refusal a :HookEvent ;
+    rdfs:label "PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件" ;
+    rdfs:comment "Skill 或命令加载时触发，可拒绝其内联 Shell 命令；旧版本命名该钩子的设置文件会在启动时弹出对话框。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:session_held_message_always_deliver a :Session ;
+    rdfs:label "跨会话挂起消息的 “Always deliver” 投递提示" ;
+    rdfs:comment "来自其他会话的挂起消息在提示中提供 “Always deliver” 选项，用于控制后续消息投递提示。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:session_flagged_model_footer a :Session ;
+    rdfs:label "被标记消息处于不同模型时的页脚模型提示" ;
+    rdfs:comment "当被标记消息所在会话处于另一模型时，页脚保留提示，直到用户通过 `/model` 选择模型。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:otel_assistant_response_event a :IntegrationArtifact ;
+    rdfs:label "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本" ;
+    rdfs:comment "响应日志开启时，记录 Claude 通过 SendUserMessage 或 Cowork 消息工具发出文本的 assistant_response 事件。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:session_save_partial_warning_compact a :Session ;
+    rdfs:label "会话部分内容未保存时的 `/compact` 补救警告" ;
+    rdfs:comment "VS Code 与 Desktop Code 标签页提示部分会话无法保存，并说明可通过 `/compact` 保存相关内容。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:session_resumed_missing_prior_notice a :Session ;
+    rdfs:label "恢复会话早期消息未加载的提示通知" ;
+    rdfs:comment "恢复会话时若早期消息未加载，VS Code 与 Desktop Code 标签页显示通知；终端已有同类提示。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:plugin_manage_installed_version_row a :Plugin ;
+    rdfs:label "Manage plugins 插件管理行显示已安装版本" ;
+    rdfs:comment "VS Code 的 Manage plugins 管理列表行展示插件已安装版本，便于区分本地与市场版本状态。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:skill_reserved_computer_use_macos a :Skill ;
+    rdfs:label "macOS computer-use 保留 Skill 名称冲突规则" ;
+    rdfs:comment "开启 computer use 后，`computer-use` 成为保留 Skill 名称；同名用户 Skill 或命令停止加载，启动通知要求改名。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:otel_desktop_service_name a :IntegrationArtifact ;
+    rdfs:label "桌面 Code 标签页默认 OTel `service.name`：`claude-code-desktop`" ;
+    rdfs:comment "桌面 Code 标签页会话默认 OpenTelemetry service.name 为 `claude-code-desktop`；旧过滤器需更新，或用环境变量保留旧名。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:agent_team_experimental_flag a :PermissionMode ;
+    rdfs:label "Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`" ;
+    rdfs:comment "Agent Teams 默认关闭，可通过环境变量或 settings.json 开启；用于多会话任务共享、代理间消息和集中管理。" ;
+    :licenseStatus "official-document-feature-entry" .
+
+:surface_jetbrains_plugin a :Surface ;
+    rdfs:label "JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）" ;
+    rdfs:comment "JetBrains 系列 IDE 插件提供交互式 diff 查看和选择上下文共享；CLI 作为独立运行前提。" ;
+    :licenseStatus "official-document-feature-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -10845,3 +10905,42 @@
 
 :cap_skills_list_name_onoff_single_line :integrates_with :skill_workflow ;
     :relationNote "技能列表布局。" .
+
+:skill_mcp_server_publish :connects_via :mcp_protocol ;
+    :relationNote "MCP 服务器经协议发布可被菜单发现的 Skill 条目。" .
+
+:skill_mcp_server_publish :integrates_with :plugin_subagent ;
+    :relationNote "Skill 菜单条目与插件/子代理扩展体系同属代理能力扩展层。" .
+
+:hook_pre_skill_shell_refusal :constrained_by :mem_auto_memory ;
+    :relationNote "加载期命令拒绝受权限与上下文边界约束；不代表命令自动执行。" .
+
+:session_held_message_always_deliver :integrates_with :session_picker ;
+    :relationNote "跨会话投递提示与会话选择/恢复入口衔接。" .
+
+:session_flagged_model_footer :constrained_by :session_checkpoint ;
+    :relationNote "模型页脚提示依附当前会话模型状态与会话恢复边界。" .
+
+:otel_assistant_response_event :integrates_with :agent_sdk_python ;
+    :relationNote "OTel 事件覆盖 SDK 与 CLI/桌面消息工具发出的文本。" .
+
+:session_save_partial_warning_compact :integrates_with :session_checkpoint ;
+    :relationNote "未保存警告与压缩、检查点和转录持久化流程衔接。" .
+
+:session_resumed_missing_prior_notice :integrates_with :session_checkpoint ;
+    :relationNote "恢复会话历史加载提示依附会话恢复流程。" .
+
+:plugin_manage_installed_version_row :integrates_with :plugin_marketplace ;
+    :relationNote "插件管理版本行与市场/本地插件清单衔接。" .
+
+:skill_reserved_computer_use_macos :constrained_by :plugin_subagent ;
+    :relationNote "保留名称冲突规则约束 Skill/命令命名空间加载。" .
+
+:otel_desktop_service_name :integrates_with :otel_assistant_response_event ;
+    :relationNote "桌面服务名与 assistant_response 事件同属 OTel 观测配置。" .
+
+:agent_team_experimental_flag :delegates_to :team_config_file ;
+    :relationNote "团队实验开关与团队配置文件共同控制多会话协作形态。" .
+
+:surface_jetbrains_plugin :integrates_with :claude_code_cli ;
+    :relationNote "JetBrains 插件以单独安装的 Claude Code CLI 为运行前提。" .

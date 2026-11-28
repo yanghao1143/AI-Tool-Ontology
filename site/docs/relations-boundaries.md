@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1139** 个实例、**1703** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1151** 个实例、**1716** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -842,6 +842,7 @@
 | builtin_web_fetch_subagent_hook_scope | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | configuration-documentation | 官方 Hooks 文档：对于内置 web-fetch 子代理，SubagentStop 钩子只运行托管设置中的配置；其他设置来源如需拦截该代理，应改为在 PostToolUse 中匹配 WebFetch。 |
 | fix_elicitation_block_decision_declined | Elicitation/ElicitationResult block 决策拒绝规则 | open-standard-reference | Elicitation 与 ElicitationResult Hook 返回 {"decision":"block"} 不再被忽略；其语义等同退出码 2，拒绝 MCP 引导请求。 |
 | mcp_tool_hooks_wait_connecting | 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 | changelog-derived | 官方 changelog：PreToolUse 等阻塞事件上的 `mcp_tool` 钩子原先在 MCP 服务器仍连接时被跳过；修复后等待服务器连接，等待上限为 MCP 连接超时。 |
+| hook_pre_skill_shell_refusal | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | official-document-feature-entry | Skill 或命令加载时触发，可拒绝其内联 Shell 命令；旧版本命名该钩子的设置文件会在启动时弹出对话框。 |
 
 ## MemoryFile
 
@@ -932,6 +933,7 @@
 | fix_fork_subagent_keeps_plan_dontask_mode | Fork 子代理继承父会话计划/dontAsk 权限模式 | official-public-changelog | Fork 子代理继承父会话计划模式与 dontAsk 模式，且不能自行退出计划模式；权限模式沿委派链路传递。 |
 | fix_background_subagent_permission_prompt_tool | 后台子代理权限请求走提示工具修复 | official-public-changelog | claude -p --permission-prompt-tool 场景下，后台子代理权限请求进入提示工具，不再被自动拒绝。 |
 | fix_sandbox_inline_script_equals_approval | 内联脚本含等号不再触发重复沙箱批准 | official-public-changelog | 沙箱自动允许下，python3 -c、node -e 等内联脚本不再仅因包含 = 就每次请求批准；批准判定基于命令实际风险。 |
+| agent_team_experimental_flag | Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | official-document-feature-entry | Agent Teams 默认关闭，可通过环境变量或 settings.json 开启；用于多会话任务共享、代理间消息和集中管理。 |
 
 ## Plugin
 
@@ -975,6 +977,7 @@
 | fix_plugin_mod_unsupported_border_fault | Mod 不支持边框样式启动冻结与故障隔离修复 | proprietary-all-rights-reserved | Mod 绘制终端不认识的 Box 边框样式时不再冻结或强制退出；故障组件单独失败并给出可读原因。 |
 | fix_plugin_async_handler_region_height_end | 插件异步处理器与无高度区域导致会话结束修复 | proprietary-all-rights-reserved | 插件屏幕处理器异步抛错时，监督与会话代理不再结束；无高度且持续增长的插件区域不再造成接口错误结束会话。 |
 | fix_plugin_uninstall_case_id_collision | 插件卸载大小写 ID 碰撞移除其他插件修复 | proprietary-all-rights-reserved | 两个插件 ID 仅大小写不同且被卸载插件缺少 enabledPlugins 条目时，不再移除另一个插件及其选项和密钥。 |
+| plugin_manage_installed_version_row | Manage plugins 插件管理行显示已安装版本 | official-document-feature-entry | VS Code 的 Manage plugins 管理列表行展示插件已安装版本，便于区分本地与市场版本状态。 |
 
 ## Session
 
@@ -1024,6 +1027,10 @@
 | fix_resume_large_session_parallel_tool_hooks | 大会话恢复保留并行工具调用与 Hook 输出 | proprietary-all-rights-reserved | 恢复 transcript 超过 5 MB 的大会话时，并行工具调用及其 Hook 输出不再从重载对话中丢失。 |
 | fix_cloud_session_persisted_folder_one_day | 云会话持久化项目文件夹一天保留修复 | proprietary-all-rights-reserved | Web 云会话运行约六小时后，保存到持久会话文件夹的文件不再静默丢失；保存内容可保留至一天。 |
 | fix_session_remote_env_newest_twenty | 云会话与 /remote-env 环境列表最新二十项规则 | proprietary-all-rights-reserved | 云会话创建和 /remote-env 原先只读取账号最新 20 个环境；修复保留该环境列表行为边界，避免遗漏更早环境。 |
+| session_held_message_always_deliver | 跨会话挂起消息的 “Always deliver” 投递提示 | official-document-feature-entry | 来自其他会话的挂起消息在提示中提供 “Always deliver” 选项，用于控制后续消息投递提示。 |
+| session_flagged_model_footer | 被标记消息处于不同模型时的页脚模型提示 | official-document-feature-entry | 当被标记消息所在会话处于另一模型时，页脚保留提示，直到用户通过 `/model` 选择模型。 |
+| session_save_partial_warning_compact | 会话部分内容未保存时的 `/compact` 补救警告 | official-document-feature-entry | VS Code 与 Desktop Code 标签页提示部分会话无法保存，并说明可通过 `/compact` 保存相关内容。 |
+| session_resumed_missing_prior_notice | 恢复会话早期消息未加载的提示通知 | official-document-feature-entry | 恢复会话时若早期消息未加载，VS Code 与 Desktop Code 标签页显示通知；终端已有同类提示。 |
 
 ## Skill
 
@@ -1054,6 +1061,8 @@
 | skill_hooks_reg | 技能 frontmatter: hooks 技能注册钩子 | configuration-documentation | 技能被调用时注册并在会话剩余期间运行的 Hooks；once 选项与技能 Hooks 限制见 Hooks 文档 |
 | skill_arg_indexed | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 | configuration-documentation | 按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 |
 | feat_commit_verify_skill_pre_commit | 提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外 | changelog-derived | 当项目或用户技能中存在名为 verify 的技能时，Claude 在提交前运行该技能；纯文档提交与纯测试提交不触发这一前置检查。 |
+| skill_mcp_server_publish | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | official-document-feature-entry | MCP 服务器可在 beta 阶段发布 Skills；Claude Code `/` 菜单以 `server:skill` 形式显示，其他 Skills 保持原名称。 |
+| skill_reserved_computer_use_macos | macOS computer-use 保留 Skill 名称冲突规则 | official-document-feature-entry | 开启 computer use 后，`computer-use` 成为保留 Skill 名称；同名用户 Skill 或命令停止加载，启动通知要求改名。 |
 
 ## Surface
 
@@ -1082,6 +1091,7 @@
 | fix_cloud_session_first_reply_stream_late | 云会话首条回复流式延迟修复 | proprietary-all-rights-reserved | 云会话首条回复开头文字有时延迟出现；修复后按 Claude 写作过程流式到达。 |
 | claude_desktop_open_flag | `claude --desktop`：在当前目录打开 Claude 桌面应用；可配合 `--continue` 或 `--resume <id>` 打开既有会话 | changelog-derived | 官方 changelog：`claude --desktop` 在当前目录打开 Claude 桌面应用；与 `--continue` 或 `--resume <id>` 组合时打开对应既有会话。 |
 | feat_vscode_hooks_dialog | VS Code Hooks 对话框（命令菜单查看/增删 Hooks） | proprietary-all-rights-reserved | VS Code 命令菜单中的 Hooks 对话框：查看并在用户、项目、本地设置中添加、编辑、移除 Hooks；托管、插件与会话 Hooks 保持只读。 |
+| surface_jetbrains_plugin | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | official-document-feature-entry | JetBrains 系列 IDE 插件提供交互式 diff 查看和选择上下文共享；CLI 作为独立运行前提。 |
 
 ## Tool
 
@@ -2902,6 +2912,19 @@
 | 后台工作流行展示名称、进度、代理数、耗时与 token | integrates_with | Workflow 动态工作流工具 | 后台工作流状态展示。 |
 | /plugin 已安装列表按状态、名称、类型、详情对齐 | integrates_with | 插件打包单元 | 插件列表布局。 |
 | /skills 列表名称在前、开关单列、窄终端单行 | integrates_with | 可复用技能工作流 | 技能列表布局。 |
+| MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 经由协议连通 | Model Context Protocol (MCP) | MCP 服务器经协议发布可被菜单发现的 Skill 条目。 |
+| MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 集成 | Plugin subagent 插件子代理 | Skill 菜单条目与插件/子代理扩展体系同属代理能力扩展层。 |
+| PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | 受边界约束 | Auto Memory 自动记忆 | 加载期命令拒绝受权限与上下文边界约束；不代表命令自动执行。 |
+| 跨会话挂起消息的 “Always deliver” 投递提示 | 集成 | 会话选择器 Session Picker | 跨会话投递提示与会话选择/恢复入口衔接。 |
+| 被标记消息处于不同模型时的页脚模型提示 | 受边界约束 | 检查点回溯 Checkpointing | 模型页脚提示依附当前会话模型状态与会话恢复边界。 |
+| OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | 集成 | Claude Agent SDK (Python wrapper) | OTel 事件覆盖 SDK 与 CLI/桌面消息工具发出的文本。 |
+| 会话部分内容未保存时的 `/compact` 补救警告 | 集成 | 检查点回溯 Checkpointing | 未保存警告与压缩、检查点和转录持久化流程衔接。 |
+| 恢复会话早期消息未加载的提示通知 | 集成 | 检查点回溯 Checkpointing | 恢复会话历史加载提示依附会话恢复流程。 |
+| Manage plugins 插件管理行显示已安装版本 | 集成 | 插件市场 marketplace.json 目录仓库 | 插件管理版本行与市场/本地插件清单衔接。 |
+| macOS computer-use 保留 Skill 名称冲突规则 | 受边界约束 | Plugin subagent 插件子代理 | 保留名称冲突规则约束 Skill/命令命名空间加载。 |
+| 桌面 Code 标签页默认 OTel `service.name`：`claude-code-desktop` | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | 桌面服务名与 assistant_response 事件同属 OTel 观测配置。 |
+| Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | 委派 | Team config 团队配置文件（config.json） | 团队实验开关与团队配置文件共同控制多会话协作形态。 |
+| JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 集成 | Claude Code CLI | JetBrains 插件以单独安装的 Claude Code CLI 为运行前提。 |
 
 ## 边界规则
 
