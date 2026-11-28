@@ -1467,6 +1467,31 @@
 | doc_tool_availability_check_runtime | 核心能力 | 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 | proprietary-all-rights-reserved | 运行中会话可直接询问已加载工具获得对话式摘要；需要精确 MCP 工具名称时运行 /mcp；服务器侧工具与本地 Claude Code 工具分开建模。 |
 | doc_powershell_tool_enable_environment | Tool | PowerShell 工具启用变量与平台依赖边界 | proprietary-all-rights-reserved | CLAUDE_CODE_USE_POWERSHELL_TOOL=1 或 settings.json env 开启 PowerShell 工具；启用后 Claude 通过原生 PowerShell 执行命令，平台依赖与自动检测规则单独记录。 |
 | doc_worktree_parallel_isolated_sessions | Session | Git worktree 并行隔离会话工作流 | proprietary-all-rights-reserved | 不同终端可分别用 claude --worktree <name> 创建独立并行会话，在各自 Git worktree 上处理功能或修复，避免编辑相互冲突。 |
+| team_config_file_runtime_state | 核心能力 | Team config runtime state file（config.json 成员、session ID、tmux pane ID） | official-public-documentation | 团队配置文件保存运行态成员与会话/面板标识；官方说明该文件不应手工编辑，状态更新会覆盖改动。 |
+| team_task_list_disk_directory | 核心能力 | Team task list on-disk directory（~/.claude/tasks/{team-name}/） | official-public-documentation | 任务列表本地目录在会话结束后仍保留；与会话派生的团队配置目录分开持久化。 |
+| team_mailbox_delivery_write_success | PermissionBoundary | Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | official-public-documentation | 消息仅在收件人邮箱文件写入成功后报告已发送；纯文本与结构化协议消息均受同一写成功语义约束。 |
+| team_task_dependency_auto_unblock | 核心能力 | Team task dependency automatic downstream unblock | official-public-documentation | 队友完成被依赖任务后，依赖任务自动解除阻塞，无需 Lead 手工干预。 |
+| settings_scope_user_machine_only | 核心能力 | User settings machine-only scope（~/.claude/settings.json） | official-public-documentation | 用户级设置只作用于当前机器上的项目，不进入队友机器或云会话。 |
+| settings_shared_project_version_control_scope | 核心能力 | Shared project settings version-control reachability | official-public-documentation | 共享项目设置文件提交到版本控制后才到达队友克隆与云会话；未提交时仅限本机当前项目。 |
+| settings_local_personal_repository_exclusion | 核心能力 | Project local settings personal file git exclusion | official-public-documentation | 项目本地设置文件只服务本项目当前用户；首次写入时被加入全局 Git 排除，避免个人配置进入提交。 |
+| settings_managed_non_editable_source | PermissionBoundary | Managed settings non-editable deployment source boundary | official-public-documentation | 托管设置由组织部署，用户不创建或编辑；可来自 managed-settings.json、MDM 策略或服务器托管设置。 |
+| subagent_inherited_tool_pool_first_filter | PermissionBoundary | Subagent inherited built-in and MCP tool pool first filter | official-public-documentation | 子代理继承主会话内置工具与 MCP 工具池，先经定义字段与允许/禁止工具规则收窄。 |
+| subagent_background_tool_removal_filter | PermissionBoundary | Background subagent removal of most inherited built-in tools | official-public-documentation | 后台子代理会移除大多数继承或列出的内置工具；移除通常不报错，不应依赖未列入的后台工具。 |
+| team_teammate_task_and_cron_tool_retention | 核心能力 | Agent-team teammate retained task and cron tools | official-public-documentation | 队友在团队协作中额外保留任务工具与定时工具；任务工具继承边界区分普通子代理与队友。 |
+| wf_codebase_exploration_recipe | Skill | Common workflow: understand new codebase prompt recipe | official-public-documentation | 面向陌生代码库的概览、导航与窄化提问提示模式，可在任意 Claude Code 表面使用。 |
+| wf_bug_debugging_recipe | Skill | Common workflow: fix bugs efficiently prompt recipe | official-public-documentation | 高效定位复现、缩小范围并修复缺陷的提示模式；与测试、重构和 PR 流程衔接。 |
+| wf_refactoring_recipe | Skill | Common workflow: refactor code prompt recipe | official-public-documentation | 在保持行为与测试通过前提下进行小步重构的提示模式。 |
+| wf_test_workflow_recipe | Skill | Common workflow: work with tests prompt recipe | official-public-documentation | 编写、运行与完善测试用例并匹配项目既有测试模式的提示模式。 |
+| wf_pull_request_recipe | Skill | Common workflow: create pull requests prompt recipe | official-public-documentation | 汇总变更、生成 PR 描述并衔接评审完善的提示模式。 |
+| wf_documentation_recipe | Skill | Common workflow: handle documentation prompt recipe | official-public-documentation | 补齐、核对与更新项目文档的提示模式，可衔接笔记与非代码目录。 |
+| wf_notes_noncode_recipe | Skill | Common workflow: notes and non-code folder prompt recipe | official-public-documentation | 处理笔记、Markdown 与非代码目录内容的提示模式，避免把非代码资料误当源码改动。 |
+| wf_image_input_recipe | Skill | Common workflow: work with images prompt recipe | official-public-documentation | 把图片作为上下文输入并引用文件、目录或图片的提示模式。 |
+| wf_capability_self_query_recipe | Skill | Common workflow: ask Claude about its capabilities prompt recipe | official-public-documentation | 围绕可用能力、文档边界与示例问题进行自身能力查询的提示模式。 |
+| wf_resume_previous_conversation_recipe | Skill | Common workflow: resume previous conversations prompt recipe | official-public-documentation | 跨多次会话恢复先前对话、延续未完成任务的提示模式。 |
+| wf_parallel_worktree_recipe | Skill | Common workflow: run parallel sessions with worktrees prompt recipe | official-public-documentation | 使用 Git worktree 隔离并行会话，避免并发编辑相互冲突的提示模式。 |
+| wf_plan_before_editing_recipe | Skill | Common workflow: plan before editing prompt recipe | official-public-documentation | 先形成计划并在改动落盘前评审的提示模式，受计划权限模式约束。 |
+| wf_research_delegation_recipe | Skill | Common workflow: delegate research to subagents prompt recipe | official-public-documentation | 把研究任务委派给子代理，主上下文只保留结论的提示模式。 |
+| wf_script_pipe_batch_recipe | Skill | Common workflow: pipe Claude into scripts prompt recipe | official-public-documentation | 将 CLI 管道接入脚本、CI 与批处理流程的提示模式。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4195,6 +4220,56 @@
 | 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 | 集成 | SendFeedback 反馈草稿工具 | 运行工具查看方式挂到工具分组 |
 | PowerShell 工具启用变量与平台依赖边界 | 集成 | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | PowerShell 启用环境挂到 PowerShell 规则条目 |
 | Git worktree 并行隔离会话工作流 | 集成 | 会话分支 Branch / Fork | 并行 worktree 会话挂到分支会话锚点 |
+| Team config runtime state file（config.json 成员、session ID、tmux pane ID） | 集成 | Team lead 团队主会话（协调者） | Lead 读写团队配置运行态状态。 |
+| Capability | instance_of | Team config runtime state file（config.json 成员、session ID、tmux pane ID） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Team task list on-disk directory（~/.claude/tasks/{team-name}/） | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 共享任务列表依托本地任务目录持久化。 |
+| Capability | instance_of | Team task list on-disk directory（~/.claude/tasks/{team-name}/） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | 受边界约束 | Agent mailbox 消息邮箱（JSON 收件箱文件） | 邮箱交付成功以收件人文件写入成功为准。 |
+| PermissionBoundary | instance_of | Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Team task dependency automatic downstream unblock | 集成 | 团队任务依赖：完成任务自动解除下游阻塞 | 任务依赖衔接自动下游解除阻塞规则。 |
+| Capability | instance_of | Team task dependency automatic downstream unblock | 类到实例的层级归类关系，供按类查询其全部实例 |
+| User settings machine-only scope（~/.claude/settings.json） | 集成 | 用户级用户设置文件 ~/.claude/settings.json | 用户级设置作用域限定为本机项目。 |
+| Capability | instance_of | User settings machine-only scope（~/.claude/settings.json） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Shared project settings version-control reachability | 集成 | 共享项目设置 .claude/settings.json | 共享项目设置可达范围受版本控制提交状态约束。 |
+| Capability | instance_of | Shared project settings version-control reachability | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Project local settings personal file git exclusion | 集成 | 项目本地设置 .claude/settings.local.json | 本地设置文件作为个人配置排除在仓库提交之外。 |
+| Capability | instance_of | Project local settings personal file git exclusion | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Managed settings non-editable deployment source boundary | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 托管设置来源不可由终端用户编辑。 |
+| PermissionBoundary | instance_of | Managed settings non-editable deployment source boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Subagent inherited built-in and MCP tool pool first filter | 受边界约束 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 第一重工具池过滤依附子代理可用工具边界。 |
+| PermissionBoundary | instance_of | Subagent inherited built-in and MCP tool pool first filter | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Background subagent removal of most inherited built-in tools | 受边界约束 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 后台运行第二重工具移除规则依附子代理工具边界。 |
+| PermissionBoundary | instance_of | Background subagent removal of most inherited built-in tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent-team teammate retained task and cron tools | 集成 | 任务跟踪工具在子代理与队友中的继承边界 | 队友保留任务与定时工具属于团队工具继承规则。 |
+| Capability | instance_of | Agent-team teammate retained task and cron tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: understand new codebase prompt recipe | 集成 | 工作流：代码库概览与定位相关代码 | 代码库探索提示模式挂载到概览工作流。 |
+| Skill | instance_of | Common workflow: understand new codebase prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: fix bugs efficiently prompt recipe | 集成 | 工作流：错误复现与修复 | 缺陷调试提示模式挂载到错误修复工作流。 |
+| Skill | instance_of | Common workflow: fix bugs efficiently prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: refactor code prompt recipe | 集成 | 工作流：安全重构 | 重构提示模式挂载到重构工作流。 |
+| Skill | instance_of | Common workflow: refactor code prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: work with tests prompt recipe | 集成 | 工作流：测试补全与用例生成 | 测试工作流提示模式挂载到测试生成工作流。 |
+| Skill | instance_of | Common workflow: work with tests prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: create pull requests prompt recipe | 集成 | 工作流：变更总结与 PR 创建 | PR 提示模式挂载到 PR 创建工作流。 |
+| Skill | instance_of | Common workflow: create pull requests prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: handle documentation prompt recipe | 集成 | 工作流：文档补全与规范核对 | 文档提示模式挂载到文档补全工作流。 |
+| Skill | instance_of | Common workflow: handle documentation prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: notes and non-code folder prompt recipe | 集成 | 笔记与非代码目录工作流 | 笔记与非代码目录提示模式挂载到既有非代码目录工作流。 |
+| Skill | instance_of | Common workflow: notes and non-code folder prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: work with images prompt recipe | 集成 | 工作流：图片作为上下文输入 | 图片输入提示模式挂载到图片上下文工作流。 |
+| Skill | instance_of | Common workflow: work with images prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: ask Claude about its capabilities prompt recipe | 集成 | 能力：查询自身功能与文档限制 | 能力自查询提示模式挂载到既有能力问答工作流。 |
+| Skill | instance_of | Common workflow: ask Claude about its capabilities prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: resume previous conversations prompt recipe | 集成 | 会话恢复 Resume/Continue | 会话恢复提示模式挂载到既有会话恢复能力。 |
+| Skill | instance_of | Common workflow: resume previous conversations prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: run parallel sessions with worktrees prompt recipe | 集成 | 工作流：worktree 并行会话隔离 | 并行 worktree 提示模式挂载到既有并行隔离工作流。 |
+| Skill | instance_of | Common workflow: run parallel sessions with worktrees prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: plan before editing prompt recipe | 集成 | 工作流：编辑前计划评审 | 编辑前计划提示模式挂载到计划评审工作流。 |
+| Skill | instance_of | Common workflow: plan before editing prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: delegate research to subagents prompt recipe | 集成 | Workflow: delegate research to subagents（委派研究任务给子代理） | 研究委派提示模式挂载到子代理研究委派工作流。 |
+| Skill | instance_of | Common workflow: delegate research to subagents prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: pipe Claude into scripts prompt recipe | 集成 | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | 脚本管道提示模式挂载到既有脚本管道工作流。 |
+| Skill | instance_of | Common workflow: pipe Claude into scripts prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
