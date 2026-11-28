@@ -943,7 +943,9 @@ cc:checkpoint_limits a cc:SecurityBoundary ;
     rdfs:comment "仅追踪当前会话文件编辑工具改动；Bash 单独改动的文件、多数子代理编辑、会话外手动改动、并发会话改动、符号/硬链接路径不被检查点回滚；检查点不能替代版本控制" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "追踪边界受会话文件操作范围约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:note_integrates_with "检查点会话级恢复边界与版本控制职责分离。" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:checkpoint_version_control_boundary .
 
 cc:checkpoint_resume_persist a cc:Session ;
     rdfs:label "检查点随会话持久化，恢复后仍可 /rewind" ;
@@ -7411,12 +7413,30 @@ cc:chan_permission_relay a cc:Capability ;
     cc:note_constrained_by "远程审批转发受权限边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:checkpoint_midturn_message_no_snapshot a cc:Session ;
+    rdfs:label "回合进行中发送的消息无独立检查点快照" ;
+    rdfs:comment "Claude 工作期间输入的消息在检查点菜单中标记为 No code restore；该消息没有自己的文件快照，整回合文件改动通过启动提示对应的代码还原处理。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
+    cc:attribute_topic "checkpoint-message-boundary" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/checkpointing" .
+
 cc:checkpoint_rewind_actions a cc:Session ;
     rdfs:label "/rewind 菜单操作：还原代码/对话/单向/总结" ;
     rdfs:comment "还原代码与对话、仅还原对话、仅还原代码、从此点向前总结、总结到此点、取消；代码还原选项仅在该检查点追踪到文件改动时出现" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "回退菜单项是检查点机制的交互入口" ;
     cc:rel_integrates_with cc:session_checkpoint .
+
+cc:checkpoint_symlink_hardlink_skip a cc:SecurityBoundary ;
+    rdfs:label "检查点还原跳过符号链接与硬链接路径" ;
+    rdfs:comment "/rewind 还原代码或代码与对话时，跳过符号链接和硬链接跟踪路径；被跳过文件保留当前内容，需通过反向编辑或版本控制处理。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
+    cc:attribute_topic "checkpoint-restore-boundary" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:note_constrained_by "链接路径还原仍需版本控制或反向编辑兜底。" ;
+    cc:rel_constrained_by cc:checkpoint_version_control_boundary ;
+    cc:source "https://code.claude.com/docs/en/checkpointing" .
 
 cc:ci_action_params a cc:CIIntegration ;
     rdfs:label "Action 常用输入参数集" ;
@@ -8429,6 +8449,22 @@ cc:subagent_resume a cc:Session ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:team_idle_row_collapse a cc:Capability ;
+    rdfs:label "空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行" ;
+    rdfs:comment "空闲队友面板在超过三个空闲代理时，将多余行折叠为一条 N idle agents 汇总行；选中可展开，Esc 可折叠；工作中、失败中或正在查看的队友保留独立行。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
+    cc:attribute_topic "agent-teams-panel" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
+cc:team_split_pane_mode a cc:Product ;
+    rdfs:label "Agent Teams 分屏面板模式（tmux / iTerm2）" ;
+    rdfs:comment "队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
+    cc:attribute_topic "agent-teams-display" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
 cc:tool_exit_worktree a cc:Tool ;
     rdfs:label "ExitWorktree 退出 Worktree 工具" ;
     rdfs:comment "离开 worktree 会话回到原目录；在自身独立工作目录运行的子代理不可用" ;
@@ -8660,6 +8696,14 @@ cc:chan_allowlist a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "白名单准入受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
+    rdfs:label "检查点是会话级恢复，不替代 Git 版本控制" ;
+    rdfs:comment "检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
+    cc:attribute_topic "checkpoint-vcs-boundary" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/checkpointing" .
 
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
@@ -9026,9 +9070,11 @@ cc:team_lead a cc:Capability ;
     rdfs:label "Team lead 团队主会话（协调者）" ;
     rdfs:comment "Agent team 中负责派生 teammates、分配任务、综合结果的主 Claude Code 会话；成员记录在团队 config 的 members 数组，agent type 为 team-lead" ;
     cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "主会话受禁止嵌套团队与 Lead 固定边界约束。" ;
     cc:note_delegates_to "主会话派生并协调队友" ;
     cc:note_integrates_with "团队主会话读写团队配置文件中的成员与运行状态。",
         "团队协作与单会话子代理编排并列的两种协作形态" ;
+    cc:rel_constrained_by cc:team_no_nested_teams_boundary ;
     cc:rel_delegates_to cc:team_teammate ;
     cc:rel_integrates_with cc:cap_subagents,
         cc:team_config_file .
@@ -9037,6 +9083,14 @@ cc:team_mailbox a cc:Capability ;
     rdfs:label "Agent mailbox 消息邮箱（JSON 收件箱文件）" ;
     rdfs:comment "代理间消息系统；每个代理邮箱为 ~/.claude/teams/{team}/inboxes/{agent}.json；写入收件箱文件成功才标记已发送；格式不符条目读取时报错并剔除" ;
     cc:licenseStatus "configuration-documentation" .
+
+cc:team_no_nested_teams_boundary a cc:SecurityBoundary ;
+    rdfs:label "团队层级边界：仅主会话可派生队友，禁止嵌套团队" ;
+    rdfs:comment "一个会话只对应一个团队，团队不可跨会话共享；队友不能嵌套派生团队；Lead 固定为主会话，不能转交领导权。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
+    cc:attribute_topic "agent-teams-boundary" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
 
 cc:tool_agent a cc:Tool ;
     rdfs:label "Agent 子代理派生工具" ;
@@ -9303,7 +9357,13 @@ cc:team_teammate a cc:Capability ;
     rdfs:comment "独立 Claude Code 实例，各自拥有独立上下文窗口与分配任务；可被直接消息沟通；模型与 fast mode 在派生时固定" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_communicates_with "队友经邮箱收发消息" ;
-    cc:rel_communicates_with cc:team_mailbox .
+    cc:note_constrained_by "队友不能嵌套派生自己的团队。" ;
+    cc:note_exposes_surface "队友可在分屏面板表面展示。" ;
+    cc:note_integrates_with "空闲队友行折叠规则挂载到队友面板展示。" ;
+    cc:rel_communicates_with cc:team_mailbox ;
+    cc:rel_constrained_by cc:team_no_nested_teams_boundary ;
+    cc:rel_exposes_surface cc:team_split_pane_mode ;
+    cc:rel_integrates_with cc:team_idle_row_collapse .
 
 cc:tool_schedule_notify a cc:Capability ;
     rdfs:label "定时、通知与反馈工具" ;
@@ -9546,8 +9606,12 @@ cc:session_checkpoint a cc:Session ;
     rdfs:label "检查点回溯 Checkpointing" ;
     rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
     cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "检查点还原跳过符号链接与硬链接路径。" ;
     cc:note_depends_on "检查点回溯基于会话记录状态" ;
-    cc:rel_depends_on cc:session_transcript .
+    cc:note_integrates_with "回合中途消息无独立快照规则挂到检查点会话。" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot .
 
 cc:tool_cron_remote a cc:Tool ;
     rdfs:label "RemoteTrigger 云端定时任务工具" ;
@@ -9586,16 +9650,6 @@ cc:IntegrationArtifact a owl:Class ;
         cc:otel_desktop_service_name,
         cc:project_directory_layout,
         cc:team_config_file .
-
-cc:Product a owl:Class ;
-    rdfs:label "产品/运行形态" ;
-    cc:rel_instance_of cc:chan_channels,
-        cc:chan_dispatch,
-        cc:chan_remote_control,
-        cc:claude_code_cli,
-        cc:claude_code_ide_extensions,
-        cc:community_reimpl,
-        cc:managed_agents .
 
 cc:chan_channels a cc:Product ;
     rdfs:label "Channels 事件接入通道" ;
@@ -9651,6 +9705,17 @@ cc:CodingAgent a owl:Class ;
         cc:product_devin_agent,
         cc:product_gemini_cli,
         cc:product_openai_codex .
+
+cc:Product a owl:Class ;
+    rdfs:label "产品/运行形态" ;
+    cc:rel_instance_of cc:chan_channels,
+        cc:chan_dispatch,
+        cc:chan_remote_control,
+        cc:claude_code_cli,
+        cc:claude_code_ide_extensions,
+        cc:community_reimpl,
+        cc:managed_agents,
+        cc:team_split_pane_mode .
 
 cc:cap_multi_file_editing a cc:Capability ;
     rdfs:label "跨文件修改" ;
@@ -10263,6 +10328,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_permission_sandbox,
         cc:boundary_trademark,
         cc:checkpoint_limits,
+        cc:checkpoint_symlink_hardlink_skip,
+        cc:checkpoint_version_control_boundary,
         cc:ci_secrets_boundary,
         cc:closed_attestation,
         cc:community_leak_event,
@@ -10289,7 +10356,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:fix_url_password_punctuation_redaction,
         cc:fix_user_plugin_rewrite_managed_mcp_signin_desc,
         cc:perm_protected_paths,
-        cc:plugin_tier .
+        cc:plugin_tier,
+        cc:team_no_nested_teams_boundary .
 
 cc:model_service_claude a cc:ModelService ;
     rdfs:label "Claude Model / Managed Model Channel" ;
@@ -10300,6 +10368,7 @@ cc:model_service_claude a cc:ModelService ;
 cc:Session a owl:Class ;
     rdfs:label "Session" ;
     cc:rel_instance_of cc:bg_session,
+        cc:checkpoint_midturn_message_no_snapshot,
         cc:checkpoint_resume_persist,
         cc:checkpoint_rewind_actions,
         cc:checkpoint_snapshot_100,
@@ -11155,6 +11224,7 @@ cc:Capability a owl:Class ;
         cc:team_context_scope,
         cc:team_experimental_flag,
         cc:team_file_lock,
+        cc:team_idle_row_collapse,
         cc:team_lead,
         cc:team_mailbox,
         cc:team_mailbox_validation,

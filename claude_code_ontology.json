@@ -12337,6 +12337,96 @@
         "provenance_timestamp": "2026-11-28T04:37:35.463187+00:00",
         "topic": "ide-surface"
       }
+    },
+    {
+      "id": "team_idle_row_collapse",
+      "class": "Capability",
+      "label": "空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行",
+      "license_status": "official-public-document-entry",
+      "permissions": "Agent Teams 为实验能力；面板显示规则以官方文档与当前会话状态为准。",
+      "summary": "空闲队友面板在超过三个空闲代理时，将多余行折叠为一条 N idle agents 汇总行；选中可展开，Esc 可折叠；工作中、失败中或正在查看的队友保留独立行。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T04:46:06Z",
+        "topic": "agent-teams-panel"
+      }
+    },
+    {
+      "id": "team_split_pane_mode",
+      "class": "Product",
+      "label": "Agent Teams 分屏面板模式（tmux / iTerm2）",
+      "license_status": "official-public-document-entry",
+      "permissions": "分屏依赖终端环境；in-process 模式可在普通终端运行，分屏需要 tmux 或 iTerm2 可用。",
+      "summary": "队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T04:46:06Z",
+        "topic": "agent-teams-display"
+      }
+    },
+    {
+      "id": "team_no_nested_teams_boundary",
+      "class": "SecurityBoundary",
+      "label": "团队层级边界：仅主会话可派生队友，禁止嵌套团队",
+      "license_status": "official-public-document-entry",
+      "permissions": "队友不能再派生自己的队友；主会话生命周期内 Lead 固定，不能把队友提升为 Lead。",
+      "summary": "一个会话只对应一个团队，团队不可跨会话共享；队友不能嵌套派生团队；Lead 固定为主会话，不能转交领导权。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T04:46:06Z",
+        "topic": "agent-teams-boundary"
+      }
+    },
+    {
+      "id": "checkpoint_symlink_hardlink_skip",
+      "class": "SecurityBoundary",
+      "label": "检查点还原跳过符号链接与硬链接路径",
+      "license_status": "official-public-document-entry",
+      "permissions": "符号链接、硬链接文件不在检查点回滚范围内；跳过路径会在还原结果中提示。",
+      "summary": "/rewind 还原代码或代码与对话时，跳过符号链接和硬链接跟踪路径；被跳过文件保留当前内容，需通过反向编辑或版本控制处理。",
+      "sources": [
+        "https://code.claude.com/docs/en/checkpointing"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T04:46:06Z",
+        "topic": "checkpoint-restore-boundary"
+      }
+    },
+    {
+      "id": "checkpoint_midturn_message_no_snapshot",
+      "class": "Session",
+      "label": "回合进行中发送的消息无独立检查点快照",
+      "license_status": "official-public-document-entry",
+      "permissions": "回合中途消息本身不生成独立文件快照；撤销需选择启动该回合的提示并还原整回合代码。",
+      "summary": "Claude 工作期间输入的消息在检查点菜单中标记为 No code restore；该消息没有自己的文件快照，整回合文件改动通过启动提示对应的代码还原处理。",
+      "sources": [
+        "https://code.claude.com/docs/en/checkpointing"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T04:46:06Z",
+        "topic": "checkpoint-message-boundary"
+      }
+    },
+    {
+      "id": "checkpoint_version_control_boundary",
+      "class": "SecurityBoundary",
+      "label": "检查点是会话级恢复，不替代 Git 版本控制",
+      "license_status": "official-public-document-entry",
+      "permissions": "检查点面向快速会话回退；永久版本历史、分支与协作仍由 Git 等版本控制系统承担。",
+      "summary": "检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。",
+      "sources": [
+        "https://code.claude.com/docs/en/checkpointing"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T04:46:06Z",
+        "topic": "checkpoint-vcs-boundary"
+      }
     }
   ],
   "relations": [
@@ -27783,6 +27873,78 @@
       "target_id": "claude_code_cli",
       "target_label": "Claude Code CLI",
       "channel_or_note": "JetBrains 插件以单独安装的 Claude Code CLI 为运行前提。"
+    },
+    {
+      "source_id": "team_teammate",
+      "source_label": "Teammate 独立队友会话",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_idle_row_collapse",
+      "target_label": "空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行",
+      "channel_or_note": "空闲队友行折叠规则挂载到队友面板展示。"
+    },
+    {
+      "source_id": "team_teammate",
+      "source_label": "Teammate 独立队友会话",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "team_split_pane_mode",
+      "target_label": "Agent Teams 分屏面板模式（tmux / iTerm2）",
+      "channel_or_note": "队友可在分屏面板表面展示。"
+    },
+    {
+      "source_id": "team_lead",
+      "source_label": "Team lead 团队主会话（协调者）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "team_no_nested_teams_boundary",
+      "target_label": "团队层级边界：仅主会话可派生队友，禁止嵌套团队",
+      "channel_or_note": "主会话受禁止嵌套团队与 Lead 固定边界约束。"
+    },
+    {
+      "source_id": "team_teammate",
+      "source_label": "Teammate 独立队友会话",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "team_no_nested_teams_boundary",
+      "target_label": "团队层级边界：仅主会话可派生队友，禁止嵌套团队",
+      "channel_or_note": "队友不能嵌套派生自己的团队。"
+    },
+    {
+      "source_id": "session_checkpoint",
+      "source_label": "检查点回溯 Checkpointing",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "checkpoint_symlink_hardlink_skip",
+      "target_label": "检查点还原跳过符号链接与硬链接路径",
+      "channel_or_note": "检查点还原跳过符号链接与硬链接路径。"
+    },
+    {
+      "source_id": "session_checkpoint",
+      "source_label": "检查点回溯 Checkpointing",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "checkpoint_midturn_message_no_snapshot",
+      "target_label": "回合进行中发送的消息无独立检查点快照",
+      "channel_or_note": "回合中途消息无独立快照规则挂到检查点会话。"
+    },
+    {
+      "source_id": "checkpoint_limits",
+      "source_label": "检查点追踪边界：Bash/子代理/外部改动不完整还原",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "checkpoint_version_control_boundary",
+      "target_label": "检查点是会话级恢复，不替代 Git 版本控制",
+      "channel_or_note": "检查点会话级恢复边界与版本控制职责分离。"
+    },
+    {
+      "source_id": "checkpoint_symlink_hardlink_skip",
+      "source_label": "检查点还原跳过符号链接与硬链接路径",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "checkpoint_version_control_boundary",
+      "target_label": "检查点是会话级恢复，不替代 Git 版本控制",
+      "channel_or_note": "链接路径还原仍需版本控制或反向编辑兜底。"
     }
   ],
   "boundaries": [

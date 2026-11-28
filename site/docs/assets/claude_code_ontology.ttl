@@ -5797,6 +5797,36 @@
     rdfs:comment "JetBrains 系列 IDE 插件提供交互式 diff 查看和选择上下文共享；CLI 作为独立运行前提。" ;
     :licenseStatus "official-document-feature-entry" .
 
+:team_idle_row_collapse a :Capability ;
+    rdfs:label "空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行" ;
+    rdfs:comment "空闲队友面板在超过三个空闲代理时，将多余行折叠为一条 N idle agents 汇总行；选中可展开，Esc 可折叠；工作中、失败中或正在查看的队友保留独立行。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:team_split_pane_mode a :Product ;
+    rdfs:label "Agent Teams 分屏面板模式（tmux / iTerm2）" ;
+    rdfs:comment "队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:team_no_nested_teams_boundary a :SecurityBoundary ;
+    rdfs:label "团队层级边界：仅主会话可派生队友，禁止嵌套团队" ;
+    rdfs:comment "一个会话只对应一个团队，团队不可跨会话共享；队友不能嵌套派生团队；Lead 固定为主会话，不能转交领导权。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:checkpoint_symlink_hardlink_skip a :SecurityBoundary ;
+    rdfs:label "检查点还原跳过符号链接与硬链接路径" ;
+    rdfs:comment "/rewind 还原代码或代码与对话时，跳过符号链接和硬链接跟踪路径；被跳过文件保留当前内容，需通过反向编辑或版本控制处理。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:checkpoint_midturn_message_no_snapshot a :Session ;
+    rdfs:label "回合进行中发送的消息无独立检查点快照" ;
+    rdfs:comment "Claude 工作期间输入的消息在检查点菜单中标记为 No code restore；该消息没有自己的文件快照，整回合文件改动通过启动提示对应的代码还原处理。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:checkpoint_version_control_boundary a :SecurityBoundary ;
+    rdfs:label "检查点是会话级恢复，不替代 Git 版本控制" ;
+    rdfs:comment "检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。" ;
+    :licenseStatus "official-public-document-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -10944,3 +10974,27 @@
 
 :surface_jetbrains_plugin :integrates_with :claude_code_cli ;
     :relationNote "JetBrains 插件以单独安装的 Claude Code CLI 为运行前提。" .
+
+:team_teammate :integrates_with :team_idle_row_collapse ;
+    :relationNote "空闲队友行折叠规则挂载到队友面板展示。" .
+
+:team_teammate :exposes_surface :team_split_pane_mode ;
+    :relationNote "队友可在分屏面板表面展示。" .
+
+:team_lead :constrained_by :team_no_nested_teams_boundary ;
+    :relationNote "主会话受禁止嵌套团队与 Lead 固定边界约束。" .
+
+:team_teammate :constrained_by :team_no_nested_teams_boundary ;
+    :relationNote "队友不能嵌套派生自己的团队。" .
+
+:session_checkpoint :constrained_by :checkpoint_symlink_hardlink_skip ;
+    :relationNote "检查点还原跳过符号链接与硬链接路径。" .
+
+:session_checkpoint :integrates_with :checkpoint_midturn_message_no_snapshot ;
+    :relationNote "回合中途消息无独立快照规则挂到检查点会话。" .
+
+:checkpoint_limits :integrates_with :checkpoint_version_control_boundary ;
+    :relationNote "检查点会话级恢复边界与版本控制职责分离。" .
+
+:checkpoint_symlink_hardlink_skip :constrained_by :checkpoint_version_control_boundary ;
+    :relationNote "链接路径还原仍需版本控制或反向编辑兜底。" .

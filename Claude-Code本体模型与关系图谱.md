@@ -1172,6 +1172,12 @@
 | otel_desktop_service_name | IntegrationArtifact | 桌面 Code 标签页默认 OTel `service.name`：`claude-code-desktop` | official-document-feature-entry | 桌面 Code 标签页会话默认 OpenTelemetry service.name 为 `claude-code-desktop`；旧过滤器需更新，或用环境变量保留旧名。 |
 | agent_team_experimental_flag | PermissionMode | Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | official-document-feature-entry | Agent Teams 默认关闭，可通过环境变量或 settings.json 开启；用于多会话任务共享、代理间消息和集中管理。 |
 | surface_jetbrains_plugin | Surface | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | official-document-feature-entry | JetBrains 系列 IDE 插件提供交互式 diff 查看和选择上下文共享；CLI 作为独立运行前提。 |
+| team_idle_row_collapse | 核心能力 | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 | official-public-document-entry | 空闲队友面板在超过三个空闲代理时，将多余行折叠为一条 N idle agents 汇总行；选中可展开，Esc 可折叠；工作中、失败中或正在查看的队友保留独立行。 |
+| team_split_pane_mode | 产品/运行形态 | Agent Teams 分屏面板模式（tmux / iTerm2） | official-public-document-entry | 队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。 |
+| team_no_nested_teams_boundary | 安全与许可边界 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | official-public-document-entry | 一个会话只对应一个团队，团队不可跨会话共享；队友不能嵌套派生团队；Lead 固定为主会话，不能转交领导权。 |
+| checkpoint_symlink_hardlink_skip | 安全与许可边界 | 检查点还原跳过符号链接与硬链接路径 | official-public-document-entry | /rewind 还原代码或代码与对话时，跳过符号链接和硬链接跟踪路径；被跳过文件保留当前内容，需通过反向编辑或版本控制处理。 |
+| checkpoint_midturn_message_no_snapshot | Session | 回合进行中发送的消息无独立检查点快照 | official-public-document-entry | Claude 工作期间输入的消息在检查点菜单中标记为 No code restore；该消息没有自己的文件快照，整回合文件改动通过启动提示对应的代码还原处理。 |
+| checkpoint_version_control_boundary | 安全与许可边界 | 检查点是会话级恢复，不替代 Git 版本控制 | official-public-document-entry | 检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -2893,6 +2899,14 @@
 | 桌面 Code 标签页默认 OTel `service.name`：`claude-code-desktop` | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | 桌面服务名与 assistant_response 事件同属 OTel 观测配置。 |
 | Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | 委派 | Team config 团队配置文件（config.json） | 团队实验开关与团队配置文件共同控制多会话协作形态。 |
 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 集成 | Claude Code CLI | JetBrains 插件以单独安装的 Claude Code CLI 为运行前提。 |
+| Teammate 独立队友会话 | 集成 | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 | 空闲队友行折叠规则挂载到队友面板展示。 |
+| Teammate 独立队友会话 | exposes_surface | Agent Teams 分屏面板模式（tmux / iTerm2） | 队友可在分屏面板表面展示。 |
+| Team lead 团队主会话（协调者） | 受边界约束 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | 主会话受禁止嵌套团队与 Lead 固定边界约束。 |
+| Teammate 独立队友会话 | 受边界约束 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | 队友不能嵌套派生自己的团队。 |
+| 检查点回溯 Checkpointing | 受边界约束 | 检查点还原跳过符号链接与硬链接路径 | 检查点还原跳过符号链接与硬链接路径。 |
+| 检查点回溯 Checkpointing | 集成 | 回合进行中发送的消息无独立检查点快照 | 回合中途消息无独立快照规则挂到检查点会话。 |
+| 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 集成 | 检查点是会话级恢复，不替代 Git 版本控制 | 检查点会话级恢复边界与版本控制职责分离。 |
+| 检查点还原跳过符号链接与硬链接路径 | 受边界约束 | 检查点是会话级恢复，不替代 Git 版本控制 | 链接路径还原仍需版本控制或反向编辑兜底。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

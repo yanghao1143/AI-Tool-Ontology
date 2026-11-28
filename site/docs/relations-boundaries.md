@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1151** 个实例、**1716** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1157** 个实例、**1724** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -15,6 +15,7 @@
 | chan_channels | Channels 事件接入通道 | proprietary-all-rights-reserved | Telegram/Discord/iMessage/Webhook 等外部事件推入会话 |
 | managed_agents | Managed Agents 托管代理 | proprietary-model-weights-not-published | Anthropic 托管的代理 harness，运行代理循环；会话位于 Anthropic 托管云沙箱或自托管沙箱；可经语言 SDK、ant CLI 或 REST API 调用。 |
 | community_reimpl | 社区第三方重实现项目（非 Anthropic 官方） | third-party-open-source | 泄露事件后出现的第三方 Python/Rust 复刻与逆向工具；与官方 CLI/SDK 无授权关系；许可证以各项目仓库为准 |
+| team_split_pane_mode | Agent Teams 分屏面板模式（tmux / iTerm2） | official-public-document-entry | 队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。 |
 
 ## 代理 SDK
 
@@ -674,6 +675,7 @@
 | cap_background_workflow_row_progress_fields | 后台工作流行展示名称、进度、代理数、耗时与 token | official-public-document-entry | The background workflow row shows name, progress bar, agent count on wide terminals, elapsed time, total tokens and large-workflow warning. |
 | cap_plugin_installed_list_column_alignment | /plugin 已安装列表按状态、名称、类型、详情对齐 | official-public-document-entry | Installed list rows line up in columns across every section. |
 | cap_skills_list_name_onoff_single_line | /skills 列表名称在前、开关单列、窄终端单行 | official-public-document-entry | Each row leads with the skill name; check/circle shows on/off; it stays one line in narrow terminals. |
+| team_idle_row_collapse | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 | official-public-document-entry | 空闲队友面板在超过三个空闲代理时，将多余行折叠为一条 N idle agents 汇总行；选中可展开，Esc 可折叠；工作中、失败中或正在查看的队友保留独立行。 |
 
 ## 安全与许可边界
 
@@ -711,6 +713,9 @@
 | fix_url_password_punctuation_redaction | URL 密码标点/括号/方括号主机泄露修复 | official-public-changelog | URL 密码含标点、括号、引号、第二 @ 或方括号主机时，不再部分泄露密码；URL 凭据完整脱敏。 |
 | fix_remote_control_policy_disconnect_notice | Remote Control 策略关闭后会话断开提示修复 | official-public-changelog | 组织策略关闭 Remote Control 后，相关会话断开并给出提示；策略关闭覆盖已建立连接。 |
 | fix_ssh_passphrase_new_host_prompt_worktree_teleport | worktree/teleport SSH 口令新主机提示快速失败 | official-public-changelog | worktree 与 /teleport 抓取中的 SSH 口令或新主机提示不再抢占终端；缺少交互时快速失败，不等待人工输入。 |
+| team_no_nested_teams_boundary | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | official-public-document-entry | 一个会话只对应一个团队，团队不可跨会话共享；队友不能嵌套派生团队；Lead 固定为主会话，不能转交领导权。 |
+| checkpoint_symlink_hardlink_skip | 检查点还原跳过符号链接与硬链接路径 | official-public-document-entry | /rewind 还原代码或代码与对话时，跳过符号链接和硬链接跟踪路径；被跳过文件保留当前内容，需通过反向编辑或版本控制处理。 |
+| checkpoint_version_control_boundary | 检查点是会话级恢复，不替代 Git 版本控制 | official-public-document-entry | 检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。 |
 
 ## 模型与托管服务
 
@@ -1031,6 +1036,7 @@
 | session_flagged_model_footer | 被标记消息处于不同模型时的页脚模型提示 | official-document-feature-entry | 当被标记消息所在会话处于另一模型时，页脚保留提示，直到用户通过 `/model` 选择模型。 |
 | session_save_partial_warning_compact | 会话部分内容未保存时的 `/compact` 补救警告 | official-document-feature-entry | VS Code 与 Desktop Code 标签页提示部分会话无法保存，并说明可通过 `/compact` 保存相关内容。 |
 | session_resumed_missing_prior_notice | 恢复会话早期消息未加载的提示通知 | official-document-feature-entry | 恢复会话时若早期消息未加载，VS Code 与 Desktop Code 标签页显示通知；终端已有同类提示。 |
+| checkpoint_midturn_message_no_snapshot | 回合进行中发送的消息无独立检查点快照 | official-public-document-entry | Claude 工作期间输入的消息在检查点菜单中标记为 No code restore；该消息没有自己的文件快照，整回合文件改动通过启动提示对应的代码还原处理。 |
 
 ## Skill
 
@@ -2925,6 +2931,14 @@
 | 桌面 Code 标签页默认 OTel `service.name`：`claude-code-desktop` | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | 桌面服务名与 assistant_response 事件同属 OTel 观测配置。 |
 | Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | 委派 | Team config 团队配置文件（config.json） | 团队实验开关与团队配置文件共同控制多会话协作形态。 |
 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 集成 | Claude Code CLI | JetBrains 插件以单独安装的 Claude Code CLI 为运行前提。 |
+| Teammate 独立队友会话 | 集成 | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 | 空闲队友行折叠规则挂载到队友面板展示。 |
+| Teammate 独立队友会话 | 暴露接入面 | Agent Teams 分屏面板模式（tmux / iTerm2） | 队友可在分屏面板表面展示。 |
+| Team lead 团队主会话（协调者） | 受边界约束 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | 主会话受禁止嵌套团队与 Lead 固定边界约束。 |
+| Teammate 独立队友会话 | 受边界约束 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | 队友不能嵌套派生自己的团队。 |
+| 检查点回溯 Checkpointing | 受边界约束 | 检查点还原跳过符号链接与硬链接路径 | 检查点还原跳过符号链接与硬链接路径。 |
+| 检查点回溯 Checkpointing | 集成 | 回合进行中发送的消息无独立检查点快照 | 回合中途消息无独立快照规则挂到检查点会话。 |
+| 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 集成 | 检查点是会话级恢复，不替代 Git 版本控制 | 检查点会话级恢复边界与版本控制职责分离。 |
+| 检查点还原跳过符号链接与硬链接路径 | 受边界约束 | 检查点是会话级恢复，不替代 Git 版本控制 | 链接路径还原仍需版本控制或反向编辑兜底。 |
 
 ## 边界规则
 
