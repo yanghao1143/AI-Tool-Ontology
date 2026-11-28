@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**1959** 个实例、**3614** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**1965** 个实例、**3620** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -988,6 +988,8 @@
 | doc_workflow_script_resource_caps | Workflow script caps: agent count, concurrent agents and list-item length | official-public-docs-derived | Official workflows documentation: the script body may not use module loading through `import()`; it has no direct filesystem or shell access, and the agents perform reads, writes and commands. By default up to 16 agents run concurrently (fewer on constrained CPUs; configurable through the existing maximum-concurrent-agent setting), one `parallel()` or `pipeline()` call accepts at most 4,096 items, and a single run contains at most 1,000 agents to bound runaway work. |
 | doc_workflow_stall_restart_attempts_and_null_result | Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result | official-public-docs-derived | Official workflows documentation: an agent whose output stops arriving restarts from the same prompt; the new attempt omits the stalled transcript, files already changed remain changed, and spent tokens remain in the run total. The agent restarts at most five manual or automatic restarts; a sixth stalled or lost-reply attempt fails the `agent()` call. Inside `parallel()` or `pipeline()`, the run continues with `null` for that result; a directly awaited agent() failure ends the run. Per-agent `stallMs` or `CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS` widens the stall window; waiting on an own tool call or usage-limit reset does not count toward it. |
 | doc_workflow_large_run_advisory_warning | Workflow large-run advisory warning: agent count and projected token threshold | official-public-docs-derived | Official workflows documentation: a run that schedules more than 25 agents, or whose projected token total passes 1.5 million, shows a `Large workflow` warning in the task panel and `/workflows` view. The warning is advisory only: it does not pause or limit the run. A user-selected size guideline replaces the 25-agent threshold; sessions with ultracode enabled do not show the warning because large runs are already opted into. |
+| doc_settings_list_keys_merge_across_scopes | Settings list keys merge across non-managed scopes | official-public-documentation | permissions.allow 等列表键在非托管设置层级合并数组，各层级可追加条目而不是整体覆盖；模型列表等特殊键另有独立合并规则。 |
+| doc_extension_skill_overrides_description_context | skillOverrides suppresses skill description context without editing the file | official-public-documentation | disable-model-invocation 可在技能 frontmatter 中移除模型调用描述；skillOverrides 在设置中对未编写的技能做同样处理，以节省会话上下文。 |
 
 ## 安全与许可边界
 
@@ -1660,6 +1662,7 @@
 | glossary_bundled_skills | Bundled skills: prompt-based playbooks included with Claude Code | official-doc-derived | Official glossary: bundled skills such as /batch, /code-review, /debug and /loop differ from fixed-logic built-in commands; they give Claude a detailed prompt that can spawn agents, read files and adapt to the codebase. |
 | doc_workflow_saved_meta_block_and_body | Saved workflow `meta` block, JavaScript body and helper functions | official-public-docs-derived | Official workflows documentation: a saved .js workflow begins with an `export const meta` object literal containing name and description; the plain-JavaScript body orchestrates agents with `agent()`, `pipeline()`, and `parallel()`, and may also call `phase()` for titled progress groups, `log()` for messages, and read the global `args`. Non-literal values in `meta` remove `/<name>` autocomplete; body syntax errors are reported when the workflow runs. |
 | doc_workflow_name_scope_project_personal_precedence | Project and personal workflow loading: nearest project directory, project wins on name clash | official-public-docs-derived | Official workflows documentation: in a monorepo with several `.claude/` directories, saving to the project location writes to the closest existing `.claude/workflows/` between the working directory and repository root, or the root if none exists. Project workflows load from every such directory along the path; when two project entries define the same name, the one nearest the working directory runs. If a project workflow and a personal workflow share a name, the project workflow runs. |
+| doc_extension_reference_skill_vs_action_skill | Reference skill versus action skill | official-public-documentation | Reference skill 提供 Claude 在会话中使用的可复用知识；Action skill 指示 Claude 执行特定可调用工作流。 |
 
 ## Surface
 
@@ -5500,6 +5503,12 @@
 | Workflow save symlink guard for project and personal locations | 受边界约束 | 保存并复用工作流（Save the workflow for reuse） | Save symlink guard hangs on the existing saved-workflow anchor. |
 | Project and personal workflow loading: nearest project directory, project wins on name clash | 集成关联 | 保存并复用工作流（Save the workflow for reuse） | Name-scope resolution hangs on the existing saved-workflow anchor. |
 | Plugin workflow namespaced command: `<plugin-name>:<workflow-name>` | 捆绑 | 经插件分发工作流（Distribute a workflow in a plugin） | Namespaced plugin command hangs on the existing plugin distribution anchor. |
+| Settings list keys merge across non-managed scopes | 捆绑 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Settings list keys merge across non-managed settings scopes |
+| --settings session override sits below managed settings | 受约束 | Settings layers: managed policy, --settings, local, shared project and user precedence | --settings session override sits below managed settings |
+| Reference skill versus action skill | 捆绑 | Extension name precedence by source scope; hooks merge across registered sources | Reference versus action skill distinction in extension layer |
+| skillOverrides suppresses skill description context without editing the file | 集成 | 技能 frontmatter: model 回合级模型覆盖 | Skill description context suppression through frontmatter or skillOverrides |
+| Bare WebFetch deny removes the tool; domain deny keeps it | 受约束 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | Bare versus domain-scoped WebFetch deny tool-removal boundary |
+| Mod approval cannot override managed deny, ask, hook or read blocks | 受约束 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | Managed or enterprise-login policy locks mod approval above deny, ask, hooks and read blocks |
 
 ## 边界规则
 

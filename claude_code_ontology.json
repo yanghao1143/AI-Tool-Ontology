@@ -24431,6 +24431,94 @@
         "manifest_field": "workflows",
         "command_pattern": "<plugin-name>:<workflow-name>"
       }
+    },
+    {
+      "id": "doc_settings_list_keys_merge_across_scopes",
+      "class": "Capability",
+      "label": "Settings list keys merge across non-managed scopes",
+      "license_status": "official-public-documentation",
+      "permissions": "只读公开文档概念；具体权限行为以官方 settings 与 permissions 页面为准",
+      "summary": "permissions.allow 等列表键在非托管设置层级合并数组，各层级可追加条目而不是整体覆盖；模型列表等特殊键另有独立合并规则。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "topic": "settings-precedence",
+        "scope": "non-managed-scopes"
+      }
+    },
+    {
+      "id": "doc_settings_command_line_settings_session_override",
+      "class": "PermissionBoundary",
+      "label": "--settings session override sits below managed settings",
+      "license_status": "official-public-documentation",
+      "permissions": "命令行单次会话覆盖；不能覆盖托管设置键",
+      "summary": "--settings 传入 JSON 或文件路径，优先级高于用户、项目本地与共享项目文件，但低于托管设置；仅对当前会话生效。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "flag": "--settings",
+        "scope": "session-only"
+      }
+    },
+    {
+      "id": "doc_extension_reference_skill_vs_action_skill",
+      "class": "Skill",
+      "label": "Reference skill versus action skill",
+      "license_status": "official-public-documentation",
+      "permissions": "公开文档中的技能分类；不代表已在本地安装该技能",
+      "summary": "Reference skill 提供 Claude 在会话中使用的可复用知识；Action skill 指示 Claude 执行特定可调用工作流。",
+      "sources": [
+        "https://code.claude.com/docs/en/features-overview"
+      ],
+      "attributes": {
+        "extension_layer": "skill"
+      }
+    },
+    {
+      "id": "doc_extension_skill_overrides_description_context",
+      "class": "Capability",
+      "label": "skillOverrides suppresses skill description context without editing the file",
+      "license_status": "official-public-documentation",
+      "permissions": "公开文档中的上下文成本控制概念；不记录内部实现算法",
+      "summary": "disable-model-invocation 可在技能 frontmatter 中移除模型调用描述；skillOverrides 在设置中对未编写的技能做同样处理，以节省会话上下文。",
+      "sources": [
+        "https://code.claude.com/docs/en/features-overview"
+      ],
+      "attributes": {
+        "context_cost": "skill-description"
+      }
+    },
+    {
+      "id": "doc_permission_bare_webfetch_deny_tool_removal",
+      "class": "PermissionBoundary",
+      "label": "Bare WebFetch deny removes the tool; domain deny keeps it",
+      "license_status": "official-public-documentation",
+      "permissions": "权限规则边界；实际审批由 Claude Code 权限系统执行",
+      "summary": "裸 WebFetch deny 规则把工具移出上下文；domain-scoped deny 保留工具并拒绝匹配抓取。裸规则不改变沙箱可达主机清单。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "tool": "WebFetch",
+        "rule_form": "bare-vs-domain"
+      }
+    },
+    {
+      "id": "doc_permission_mod_approval_managed_policy_lock",
+      "class": "PermissionBoundary",
+      "label": "Mod approval cannot override managed deny, ask, hook or read blocks",
+      "license_status": "official-public-documentation",
+      "permissions": "托管策略或 Team/Enterprise 登录下的 Mod 审批边界",
+      "summary": "托管设置或企业登录会话中，Mod 的 tool.check 批准不能解除 deny 规则、ask 提示、PreToolUse Hook 阻断或工作区外读取限制。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "approval_layer": "mod-tool.check",
+        "policy_scope": "managed-or-team-enterprise-login"
+      }
     }
   ],
   "relations": [
@@ -56959,6 +57047,60 @@
       "target_id": "doc_workflow_plugin_distribution",
       "target_label": "经插件分发工作流（Distribute a workflow in a plugin）",
       "channel_or_note": "Namespaced plugin command hangs on the existing plugin distribution anchor."
+    },
+    {
+      "source_id": "doc_settings_list_keys_merge_across_scopes",
+      "source_label": "Settings list keys merge across non-managed scopes",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "settings_precedence",
+      "target_label": "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）",
+      "channel_or_note": "Settings list keys merge across non-managed settings scopes"
+    },
+    {
+      "source_id": "doc_settings_command_line_settings_session_override",
+      "source_label": "--settings session override sits below managed settings",
+      "relation": "constrained_by",
+      "relation_label": "受约束",
+      "target_id": "glossary_settings_layers",
+      "target_label": "Settings layers: managed policy, --settings, local, shared project and user precedence",
+      "channel_or_note": "--settings session override sits below managed settings"
+    },
+    {
+      "source_id": "doc_extension_reference_skill_vs_action_skill",
+      "source_label": "Reference skill versus action skill",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "doc_extension_source_precedence_and_hook_merge",
+      "target_label": "Extension name precedence by source scope; hooks merge across registered sources",
+      "channel_or_note": "Reference versus action skill distinction in extension layer"
+    },
+    {
+      "source_id": "doc_extension_skill_overrides_description_context",
+      "source_label": "skillOverrides suppresses skill description context without editing the file",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_model_override",
+      "target_label": "技能 frontmatter: model 回合级模型覆盖",
+      "channel_or_note": "Skill description context suppression through frontmatter or skillOverrides"
+    },
+    {
+      "source_id": "doc_permission_bare_webfetch_deny_tool_removal",
+      "source_label": "Bare WebFetch deny removes the tool; domain deny keeps it",
+      "relation": "constrained_by",
+      "relation_label": "受约束",
+      "target_id": "perm_webfetch_rule_sandbox_domain_split",
+      "target_label": "WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单",
+      "channel_or_note": "Bare versus domain-scoped WebFetch deny tool-removal boundary"
+    },
+    {
+      "source_id": "doc_permission_mod_approval_managed_policy_lock",
+      "source_label": "Mod approval cannot override managed deny, ask, hook or read blocks",
+      "relation": "constrained_by",
+      "relation_label": "受约束",
+      "target_id": "perm_rule_hook_deny_ask_precedence",
+      "target_label": "权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则",
+      "channel_or_note": "Managed or enterprise-login policy locks mod approval above deny, ask, hooks and read blocks"
     }
   ],
   "boundaries": [

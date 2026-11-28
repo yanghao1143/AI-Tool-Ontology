@@ -2265,14 +2265,23 @@ cc:doc_dynamic_workflow_script_background_subagents a cc:Capability ;
     cc:rel_depends_on cc:sched_loop ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
 
-cc:doc_extension_source_precedence_and_hook_merge a cc:Capability ;
-    rdfs:label "Extension name precedence by source scope; hooks merge across registered sources" ;
-    rdfs:comment "Overview documentation: skills/subagents and MCP servers override by name across managed, user, project, plugin and local/project scope; hooks instead merge so all registered matching-source hooks fire for their events. Records source layering, not a permission grant." ;
-    cc:attribute_extension_layer "source-precedence" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "Protocol group anchor carries MCP scope precedence; hooks merge behavior noted in summary." ;
-    cc:rel_integrates_with cc:mcp_protocol ;
-    cc:source "https://code.claude.com/docs/en/features-overview.md" .
+cc:doc_extension_reference_skill_vs_action_skill a cc:Skill ;
+    rdfs:label "Reference skill versus action skill" ;
+    rdfs:comment "Reference skill 提供 Claude 在会话中使用的可复用知识；Action skill 指示 Claude 执行特定可调用工作流。" ;
+    cc:attribute_extension_layer "skill" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_bundles "Reference versus action skill distinction in extension layer" ;
+    cc:rel_bundles cc:doc_extension_source_precedence_and_hook_merge ;
+    cc:source "https://code.claude.com/docs/en/features-overview" .
+
+cc:doc_extension_skill_overrides_description_context a cc:Capability ;
+    rdfs:label "skillOverrides suppresses skill description context without editing the file" ;
+    rdfs:comment "disable-model-invocation 可在技能 frontmatter 中移除模型调用描述；skillOverrides 在设置中对未编写的技能做同样处理，以节省会话上下文。" ;
+    cc:attribute_context_cost "skill-description" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Skill description context suppression through frontmatter or skillOverrides" ;
+    cc:rel_integrates_with cc:skill_model_override ;
+    cc:source "https://code.claude.com/docs/en/features-overview" .
 
 cc:doc_feature_context_cost_tradeoff a cc:Capability ;
     rdfs:label "Extension context-window cost versus retained signal tradeoff" ;
@@ -3317,6 +3326,16 @@ cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read a cc:PermissionBoundary 
     cc:rel_constrained_by cc:tool_file_edit ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_permission_bare_webfetch_deny_tool_removal a cc:PermissionBoundary ;
+    rdfs:label "Bare WebFetch deny removes the tool; domain deny keeps it" ;
+    rdfs:comment "裸 WebFetch deny 规则把工具移出上下文；domain-scoped deny 保留工具并拒绝匹配抓取。裸规则不改变沙箱可达主机清单。" ;
+    cc:attribute_rule_form "bare-vs-domain" ;
+    cc:attribute_tool "WebFetch" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "Bare versus domain-scoped WebFetch deny tool-removal boundary" ;
+    cc:rel_constrained_by cc:perm_webfetch_rule_sandbox_domain_split ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
 cc:doc_permission_enforcement_not_model a cc:PermissionBoundary ;
     rdfs:label "权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽" ;
     rdfs:comment "官方权限系统说明：allow/deny 由 Claude Code 强制；提示词或 CLAUDE.md 只能改变模型尝试的动作，不能授予或撤销访问。边界：记录执行主体与规则来源，不收录内部权限判定算法。" ;
@@ -3327,6 +3346,16 @@ cc:doc_permission_enforcement_not_model a cc:PermissionBoundary ;
         "权限执行主体边界约束 deny 规则的强制地位" ;
     cc:rel_constrained_by cc:perm_rule_allow,
         cc:perm_rule_deny ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_permission_mod_approval_managed_policy_lock a cc:PermissionBoundary ;
+    rdfs:label "Mod approval cannot override managed deny, ask, hook or read blocks" ;
+    rdfs:comment "托管设置或企业登录会话中，Mod 的 tool.check 批准不能解除 deny 规则、ask 提示、PreToolUse Hook 阻断或工作区外读取限制。" ;
+    cc:attribute_approval_layer "mod-tool.check" ;
+    cc:attribute_policy_scope "managed-or-team-enterprise-login" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "Managed or enterprise-login policy locks mod approval above deny, ask, hooks and read blocks" ;
+    cc:rel_constrained_by cc:perm_rule_hook_deny_ask_precedence ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:doc_permission_mod_approval_managed_setup_boundary a cc:PermissionBoundary ;
@@ -4065,6 +4094,26 @@ cc:doc_settings_broken_headless_run_skip a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "损坏设置跳过规则与严格 JSON 设置校验衔接" ;
     cc:rel_integrates_with cc:settings_strict_json ;
+    cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:doc_settings_command_line_settings_session_override a cc:PermissionBoundary ;
+    rdfs:label "--settings session override sits below managed settings" ;
+    rdfs:comment "--settings 传入 JSON 或文件路径，优先级高于用户、项目本地与共享项目文件，但低于托管设置；仅对当前会话生效。" ;
+    cc:attribute_flag "--settings" ;
+    cc:attribute_scope "session-only" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "--settings session override sits below managed settings" ;
+    cc:rel_constrained_by cc:glossary_settings_layers ;
+    cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:doc_settings_list_keys_merge_across_scopes a cc:Capability ;
+    rdfs:label "Settings list keys merge across non-managed scopes" ;
+    rdfs:comment "permissions.allow 等列表键在非托管设置层级合并数组，各层级可追加条目而不是整体覆盖；模型列表等特殊键另有独立合并规则。" ;
+    cc:attribute_scope "non-managed-scopes" ;
+    cc:attribute_topic "settings-precedence" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_bundles "Settings list keys merge across non-managed settings scopes" ;
+    cc:rel_bundles cc:settings_precedence ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:doc_settings_list_merge_ordered_special_keys a cc:PermissionMode ;
@@ -10658,16 +10707,6 @@ cc:glossary_sandboxing a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_sandbox_filesystem_isolation ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
-cc:glossary_settings_layers a cc:Capability ;
-    rdfs:label "Settings layers: managed policy, --settings, local, shared project and user precedence" ;
-    rdfs:comment "Official glossary: configuration is read as a hierarchy; most lists such as permissions.allow merge across files rather than overriding wholesale. This entry records the public layer order and merge boundary, not a hidden settings parser." ;
-    cc:attribute_area "glossary-settings-layers" ;
-    cc:attribute_precedence "['managed policy', '--settings', 'settings.local.json', 'project settings.json', 'user settings.json']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "Settings-layer concept hangs on the existing precedence-stack anchor." ;
-    cc:rel_integrates_with cc:settings_precedence ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
-
 cc:glossary_system_prompt a cc:Capability ;
     rdfs:label "System prompt: pre-request instructions for tools, safety and response format" ;
     rdfs:comment "Official glossary: system prompt precedes every request and explains tool use, safe behavior and response formatting. CLAUDE.md and output-style instructions are delivered as conversation system reminders rather than included in the system prompt." ;
@@ -11866,18 +11905,6 @@ cc:perm_trust_key_scope a cc:PermissionMode ;
     cc:note_integrates_with "信任键范围规则属于工作区信任机制" ;
     cc:rel_integrates_with cc:perm_workspace_trust .
 
-cc:perm_webfetch_rule_sandbox_domain_split a cc:Tool ;
-    rdfs:label "WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单" ;
-    rdfs:comment "裸 WebFetch 规则只控制工具调用，不改变沙箱命令可达主机；WebFetch(domain:*) 或具体 domain 规则会同时影响沙箱允许/拒绝域名。Artifact 页面读取另有规则：裸 deny/ask 不覆盖，覆盖 claude.ai 或内容主机的 domain 规则才限制。" ;
-    cc:attribute_area "webfetch-permission-rule" ;
-    cc:attribute_artifact-read-exception "True" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "domain 拒绝规则同时限制工具调用与沙箱主机清单" ;
-    cc:note_integrates_with "规则作用于 WebFetch 工具及其主机访问边界" ;
-    cc:rel_constrained_by cc:perm_rule_deny ;
-    cc:rel_integrates_with cc:tool_web_fetch ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
-
 cc:permission_mode_plan_shift_tab_announcement a cc:PermissionMode ;
     rdfs:label "批准计划时播报新权限模式；Shift+Tab 切换同样播报" ;
     rdfs:comment "官方 changelog：批准计划后，屏幕阅读器会播报当前新权限模式；使用 Shift+Tab 切换权限模式时也触发该播报。" ;
@@ -12842,13 +12869,6 @@ cc:skill_mcp_server_publish a cc:Skill ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_integrates_with cc:plugin_subagent ;
     cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:skill_model_override a cc:Skill ;
-    rdfs:label "技能 frontmatter: model 回合级模型覆盖" ;
-    rdfs:comment "技能激活期间使用的模型，仅作用当前回合，不写入设置；被组织 availableModels 允许名单排除时沿用当前会话模型；fork 上下文下设置 fork 子代理模型" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "回合级模型覆盖衔接模型服务选择" ;
-    cc:rel_integrates_with cc:model_service_claude .
 
 cc:skill_reserved_computer_use_macos a cc:Skill ;
     rdfs:label "macOS computer-use 保留 Skill 名称冲突规则" ;
@@ -14073,6 +14093,15 @@ cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:doc_extension_source_precedence_and_hook_merge a cc:Capability ;
+    rdfs:label "Extension name precedence by source scope; hooks merge across registered sources" ;
+    rdfs:comment "Overview documentation: skills/subagents and MCP servers override by name across managed, user, project, plugin and local/project scope; hooks instead merge so all registered matching-source hooks fire for their events. Records source layering, not a permission grant." ;
+    cc:attribute_extension_layer "source-precedence" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "Protocol group anchor carries MCP scope precedence; hooks merge behavior noted in summary." ;
+    cc:rel_integrates_with cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
 cc:doc_headless_background_wait_exit a cc:Session ;
     rdfs:label "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups" ;
     rdfs:comment "Official headless docs: after the turn finishes and stdin closes, a -p run can remain open for background commands, background subagents/workflows, Monitor watches and pending /loop wakeups. Unless a started background command still runs, Claude Code stops remaining work after a default 10-minute continuous idle wait and drops the partial result; CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS changes the ceiling, with 0 disabling it. MCP backgrounded tasks/calls are not waited on." ;
@@ -14824,6 +14853,16 @@ cc:git_for_windows a cc:IntegrationArtifact ;
     cc:licenseStatus "external-dependency-install-status" ;
     cc:source "https://code.claude.com/docs/en" .
 
+cc:glossary_settings_layers a cc:Capability ;
+    rdfs:label "Settings layers: managed policy, --settings, local, shared project and user precedence" ;
+    rdfs:comment "Official glossary: configuration is read as a hierarchy; most lists such as permissions.allow merge across files rather than overriding wholesale. This entry records the public layer order and merge boundary, not a hidden settings parser." ;
+    cc:attribute_area "glossary-settings-layers" ;
+    cc:attribute_precedence "['managed policy', '--settings', 'settings.local.json', 'project settings.json', 'user settings.json']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Settings-layer concept hangs on the existing precedence-stack anchor." ;
+    cc:rel_integrates_with cc:settings_precedence ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
+
 cc:guide_troubleshooting a cc:Capability ;
     rdfs:label "Troubleshooting 常见问题排障指南" ;
     rdfs:comment "官方文档排障章节，汇集安装、登录、会话、工具等常见问题的解决方案；文档导航条目" ;
@@ -15342,16 +15381,6 @@ cc:perm_plan_hook_approval a cc:PermissionMode ;
     cc:note_constrained_by "计划模式 Hook 审批限制受计划模式约束" ;
     cc:rel_constrained_by cc:perm_plan .
 
-cc:perm_rule_hook_deny_ask_precedence a cc:PermissionMode ;
-    rdfs:label "权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则" ;
-    rdfs:comment "PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。" ;
-    cc:attribute_source_section "permissions" ;
-    cc:attribute_workflow_boundary "Permissions：precedence among rules, hooks, and mods" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "Permissions：precedence among rules, hooks, and mods" ;
-    cc:rel_integrates_with cc:perm_plan_hook_approval ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
-
 cc:perm_rule_tool_name_glob a cc:PermissionMode ;
     rdfs:label "工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具" ;
     rdfs:comment "Deny/Ask 规则的工具名位置接受 glob：模式必须匹配完整工具名；`*` 匹配每个工具，`mcp__*` 匹配所有服务器上的 MCP 工具。裸名 glob Deny 与裸工具名一样把工具移出上下文；EndConversation 在仍有其他工具时不能被移除。" ;
@@ -15359,6 +15388,18 @@ cc:perm_rule_tool_name_glob a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "工具名 glob 属于 Deny 规则求值的一部分" ;
     cc:rel_integrates_with cc:perm_rule_deny ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:perm_webfetch_rule_sandbox_domain_split a cc:Tool ;
+    rdfs:label "WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单" ;
+    rdfs:comment "裸 WebFetch 规则只控制工具调用，不改变沙箱命令可达主机；WebFetch(domain:*) 或具体 domain 规则会同时影响沙箱允许/拒绝域名。Artifact 页面读取另有规则：裸 deny/ask 不覆盖，覆盖 claude.ai 或内容主机的 domain 规则才限制。" ;
+    cc:attribute_area "webfetch-permission-rule" ;
+    cc:attribute_artifact-read-exception "True" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "domain 拒绝规则同时限制工具调用与沙箱主机清单" ;
+    cc:note_integrates_with "规则作用于 WebFetch 工具及其主机访问边界" ;
+    cc:rel_constrained_by cc:perm_rule_deny ;
+    cc:rel_integrates_with cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_wildcard_pattern a cc:Capability ;
@@ -15702,6 +15743,13 @@ cc:skill_command_legacy a cc:Skill ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "旧命令文件作为技能兼容形态" ;
     cc:rel_integrates_with cc:skill_workflow .
+
+cc:skill_model_override a cc:Skill ;
+    rdfs:label "技能 frontmatter: model 回合级模型覆盖" ;
+    rdfs:comment "技能激活期间使用的模型，仅作用当前回合，不写入设置；被组织 availableModels 允许名单排除时沿用当前会话模型；fork 上下文下设置 fork 子代理模型" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "回合级模型覆盖衔接模型服务选择" ;
+    cc:rel_integrates_with cc:model_service_claude .
 
 cc:statusline_setup_agent a cc:Capability ;
     rdfs:label "statusline-setup 内置状态行配置代理" ;
@@ -16476,6 +16524,16 @@ cc:perm_hook_mod_rule_precedence a cc:Capability ;
     cc:note_integrates_with "阻塞型 Hook 规则是整体优先级体系的一部分" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:rel_integrates_with cc:perm_hook_block_overrides ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:perm_rule_hook_deny_ask_precedence a cc:PermissionMode ;
+    rdfs:label "权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则" ;
+    rdfs:comment "PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。" ;
+    cc:attribute_source_section "permissions" ;
+    cc:attribute_workflow_boundary "Permissions：precedence among rules, hooks, and mods" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "Permissions：precedence among rules, hooks, and mods" ;
+    cc:rel_integrates_with cc:perm_plan_hook_approval ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_symlink_path_matching a cc:PermissionMode ;
@@ -18005,13 +18063,6 @@ cc:perm_rule_deny a cc:PermissionMode ;
     cc:note_constrained_by "deny 规则受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:settings_precedence a cc:Capability ;
-    rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
-    rdfs:comment "同名键取最高层级设置；列表类规则跨层级合并而非整体覆盖；环境变量与设置键按成对规则判定" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "优先级栈中的权限规则受权限沙箱边界约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:team_teammate a cc:Capability ;
     rdfs:label "Teammate 独立队友会话" ;
     rdfs:comment "独立 Claude Code 实例，各自拥有独立上下文窗口与分配任务；可被直接消息沟通；模型与 fast mode 在派生时固定" ;
@@ -18066,6 +18117,13 @@ cc:claude_code_ide_extensions a cc:Product ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com",
         "https://code.claude.com/docs/en" .
+
+cc:settings_precedence a cc:Capability ;
+    rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
+    rdfs:comment "同名键取最高层级设置；列表类规则跨层级合并而非整体覆盖；环境变量与设置键按成对规则判定" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "优先级栈中的权限规则受权限沙箱边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:surface_terminal_cli a cc:Surface ;
     rdfs:label "Terminal CLI 终端命令行形态" ;
@@ -18714,6 +18772,7 @@ cc:Skill a owl:Class ;
     rdfs:label "Skill" ;
     cc:rel_instance_of cc:doc_action_skill_prompt_invocation,
         cc:doc_chrome_webapp_test_workflow,
+        cc:doc_extension_reference_skill_vs_action_skill,
         cc:doc_large_codebase_per_directory_skills,
         cc:doc_skill_reference_vs_action,
         cc:doc_team_competing_hypotheses,
@@ -19008,7 +19067,9 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_perm_rule_precedence_specificity,
         cc:doc_perm_shell_redirection_target_check,
         cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
+        cc:doc_permission_bare_webfetch_deny_tool_removal,
         cc:doc_permission_enforcement_not_model,
+        cc:doc_permission_mod_approval_managed_policy_lock,
         cc:doc_permission_mod_approval_managed_setup_boundary,
         cc:doc_permission_persistent_allow_local_settings,
         cc:doc_permission_prompt_comment_field,
@@ -19020,6 +19081,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_sandbox_fail_if_unavailable,
         cc:doc_session_inline_settings_override_scope,
         cc:doc_settings_broken_file_error_warning_modes,
+        cc:doc_settings_command_line_settings_session_override,
         cc:doc_settings_local_file_git_root_location,
         cc:doc_settings_managed_precedence_exception,
         cc:doc_settings_managed_source_status,
@@ -19670,6 +19732,7 @@ cc:Capability a owl:Class ;
         cc:doc_context_subagent_final_summary_context_saving,
         cc:doc_dynamic_workflow_script_background_subagents,
         cc:doc_env_settings_file_application,
+        cc:doc_extension_skill_overrides_description_context,
         cc:doc_extension_source_precedence_and_hook_merge,
         cc:doc_feature_context_cost_tradeoff,
         cc:doc_fork_vs_subagent_cache_and_isolation,
@@ -19720,6 +19783,7 @@ cc:Capability a owl:Class ;
         cc:doc_setting_teammate_mode_values,
         cc:doc_setting_worktree_base_ref,
         cc:doc_settings_broken_headless_run_skip,
+        cc:doc_settings_list_keys_merge_across_scopes,
         cc:doc_settings_list_keys_merge_not_override,
         cc:doc_settings_scope_files_comparison,
         cc:doc_setup_system_requirements,

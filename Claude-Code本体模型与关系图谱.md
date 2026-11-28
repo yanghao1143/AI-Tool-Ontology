@@ -1980,6 +1980,12 @@
 | doc_workflow_save_symlink_guard | 安全与许可边界 | Workflow save symlink guard for project and personal locations | official-public-docs-derived | Official workflows documentation: before writing a saved workflow, Claude Code checks symlinks and shows an error rather than writing through one. In the project location it refuses if `.claude`, `.claude/workflows`, or the target file is a symlink; in the personal home location it refuses only when the target file itself is a symlink, leaving a dotfiles-managed `~/.claude` directory usable. |
 | doc_workflow_name_scope_project_personal_precedence | Skill | Project and personal workflow loading: nearest project directory, project wins on name clash | official-public-docs-derived | Official workflows documentation: in a monorepo with several `.claude/` directories, saving to the project location writes to the closest existing `.claude/workflows/` between the working directory and repository root, or the root if none exists. Project workflows load from every such directory along the path; when two project entries define the same name, the one nearest the working directory runs. If a project workflow and a personal workflow share a name, the project workflow runs. |
 | doc_plugin_workflow_namespaced_command | Plugin | Plugin workflow namespaced command: `<plugin-name>:<workflow-name>` | official-public-docs-derived | Official workflows documentation: plugin workflows are placed in the plugin-root `workflows/` directory or referenced by the plugin manifest `workflows` field. Plugin workflows are namespaced by plugin name: a plugin named `acme-tools` whose script `meta.name` is `release-audit` runs as `/acme-tools:release-audit`. |
+| doc_settings_list_keys_merge_across_scopes | 核心能力 | Settings list keys merge across non-managed scopes | official-public-documentation | permissions.allow 等列表键在非托管设置层级合并数组，各层级可追加条目而不是整体覆盖；模型列表等特殊键另有独立合并规则。 |
+| doc_settings_command_line_settings_session_override | PermissionBoundary | --settings session override sits below managed settings | official-public-documentation | --settings 传入 JSON 或文件路径，优先级高于用户、项目本地与共享项目文件，但低于托管设置；仅对当前会话生效。 |
+| doc_extension_reference_skill_vs_action_skill | Skill | Reference skill versus action skill | official-public-documentation | Reference skill 提供 Claude 在会话中使用的可复用知识；Action skill 指示 Claude 执行特定可调用工作流。 |
+| doc_extension_skill_overrides_description_context | 核心能力 | skillOverrides suppresses skill description context without editing the file | official-public-documentation | disable-model-invocation 可在技能 frontmatter 中移除模型调用描述；skillOverrides 在设置中对未编写的技能做同样处理，以节省会话上下文。 |
+| doc_permission_bare_webfetch_deny_tool_removal | PermissionBoundary | Bare WebFetch deny removes the tool; domain deny keeps it | official-public-documentation | 裸 WebFetch deny 规则把工具移出上下文；domain-scoped deny 保留工具并拒绝匹配抓取。裸规则不改变沙箱可达主机清单。 |
+| doc_permission_mod_approval_managed_policy_lock | PermissionBoundary | Mod approval cannot override managed deny, ask, hook or read blocks | official-public-documentation | 托管设置或企业登录会话中，Mod 的 tool.check 批准不能解除 deny 规则、ask 提示、PreToolUse Hook 阻断或工作区外读取限制。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5599,6 +5605,12 @@
 | Workflow save symlink guard for project and personal locations | 受边界约束 | 保存并复用工作流（Save the workflow for reuse） | Save symlink guard hangs on the existing saved-workflow anchor. |
 | Project and personal workflow loading: nearest project directory, project wins on name clash | 集成 | 保存并复用工作流（Save the workflow for reuse） | Name-scope resolution hangs on the existing saved-workflow anchor. |
 | Plugin workflow namespaced command: `<plugin-name>:<workflow-name>` | 捆绑 | 经插件分发工作流（Distribute a workflow in a plugin） | Namespaced plugin command hangs on the existing plugin distribution anchor. |
+| Settings list keys merge across non-managed scopes | 捆绑 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Settings list keys merge across non-managed settings scopes |
+| --settings session override sits below managed settings | 受边界约束 | Settings layers: managed policy, --settings, local, shared project and user precedence | --settings session override sits below managed settings |
+| Reference skill versus action skill | 捆绑 | Extension name precedence by source scope; hooks merge across registered sources | Reference versus action skill distinction in extension layer |
+| skillOverrides suppresses skill description context without editing the file | 集成 | 技能 frontmatter: model 回合级模型覆盖 | Skill description context suppression through frontmatter or skillOverrides |
+| Bare WebFetch deny removes the tool; domain deny keeps it | 受边界约束 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | Bare versus domain-scoped WebFetch deny tool-removal boundary |
+| Mod approval cannot override managed deny, ask, hook or read blocks | 受边界约束 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | Managed or enterprise-login policy locks mod approval above deny, ask, hooks and read blocks |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

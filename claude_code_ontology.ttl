@@ -9837,6 +9837,36 @@
     rdfs:comment "Official workflows documentation: plugin workflows are placed in the plugin-root `workflows/` directory or referenced by the plugin manifest `workflows` field. Plugin workflows are namespaced by plugin name: a plugin named `acme-tools` whose script `meta.name` is `release-audit` runs as `/acme-tools:release-audit`." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_settings_list_keys_merge_across_scopes a :Capability ;
+    rdfs:label "Settings list keys merge across non-managed scopes" ;
+    rdfs:comment "permissions.allow 等列表键在非托管设置层级合并数组，各层级可追加条目而不是整体覆盖；模型列表等特殊键另有独立合并规则。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_settings_command_line_settings_session_override a :PermissionBoundary ;
+    rdfs:label "--settings session override sits below managed settings" ;
+    rdfs:comment "--settings 传入 JSON 或文件路径，优先级高于用户、项目本地与共享项目文件，但低于托管设置；仅对当前会话生效。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_extension_reference_skill_vs_action_skill a :Skill ;
+    rdfs:label "Reference skill versus action skill" ;
+    rdfs:comment "Reference skill 提供 Claude 在会话中使用的可复用知识；Action skill 指示 Claude 执行特定可调用工作流。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_extension_skill_overrides_description_context a :Capability ;
+    rdfs:label "skillOverrides suppresses skill description context without editing the file" ;
+    rdfs:comment "disable-model-invocation 可在技能 frontmatter 中移除模型调用描述；skillOverrides 在设置中对未编写的技能做同样处理，以节省会话上下文。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_permission_bare_webfetch_deny_tool_removal a :PermissionBoundary ;
+    rdfs:label "Bare WebFetch deny removes the tool; domain deny keeps it" ;
+    rdfs:comment "裸 WebFetch deny 规则把工具移出上下文；domain-scoped deny 保留工具并拒绝匹配抓取。裸规则不改变沙箱可达主机清单。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_permission_mod_approval_managed_policy_lock a :PermissionBoundary ;
+    rdfs:label "Mod approval cannot override managed deny, ask, hook or read blocks" ;
+    rdfs:comment "托管设置或企业登录会话中，Mod 的 tool.check 批准不能解除 deny 规则、ask 提示、PreToolUse Hook 阻断或工作区外读取限制。" ;
+    :licenseStatus "official-public-documentation" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -20678,3 +20708,21 @@
 
 :doc_plugin_workflow_namespaced_command :bundles :doc_workflow_plugin_distribution ;
     :relationNote "Namespaced plugin command hangs on the existing plugin distribution anchor." .
+
+:doc_settings_list_keys_merge_across_scopes :bundles :settings_precedence ;
+    :relationNote "Settings list keys merge across non-managed settings scopes" .
+
+:doc_settings_command_line_settings_session_override :constrained_by :glossary_settings_layers ;
+    :relationNote "--settings session override sits below managed settings" .
+
+:doc_extension_reference_skill_vs_action_skill :bundles :doc_extension_source_precedence_and_hook_merge ;
+    :relationNote "Reference versus action skill distinction in extension layer" .
+
+:doc_extension_skill_overrides_description_context :integrates_with :skill_model_override ;
+    :relationNote "Skill description context suppression through frontmatter or skillOverrides" .
+
+:doc_permission_bare_webfetch_deny_tool_removal :constrained_by :perm_webfetch_rule_sandbox_domain_split ;
+    :relationNote "Bare versus domain-scoped WebFetch deny tool-removal boundary" .
+
+:doc_permission_mod_approval_managed_policy_lock :constrained_by :perm_rule_hook_deny_ask_precedence ;
+    :relationNote "Managed or enterprise-login policy locks mod approval above deny, ask, hooks and read blocks" .
