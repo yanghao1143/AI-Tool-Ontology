@@ -6072,6 +6072,41 @@
     rdfs:comment "经 Claude Tag 的 AWS 连接发送 DynamoDB 与 Kinesis 账号级端点请求时，认证链路正确处理；该条目记录连接认证边界，不记录内部凭证或密钥。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:settings_precedence_stack a :Capability ;
+    rdfs:label "设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置" ;
+    rdfs:comment "记录 Claude Code 设置来源的覆盖顺序：托管设置、命令行/环境覆盖、项目本地、共享项目与用户设置；有序列表类配置整体取自最高优先级来源，不跨来源合并。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:workspace_trust_scope a :SecurityBoundary ;
+    rdfs:label "工作区信任范围：仓库根目录、目录起点与会话级主目录信任" ;
+    rdfs:comment "记录工作区信任判定边界：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；主目录启动仅当前会话有效且不落盘。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:team_inbox_file a :RepositoryArtifact ;
+    rdfs:label "队友收件箱 ~/.claude/teams/{team-name}/inboxes/{agent-name}.json" ;
+    rdfs:comment "Agent Team 队友间消息与任务状态的本地收件箱文件；团队配置目录在会话结束后自动清理。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:team_task_dependency a :Capability ;
+    rdfs:label "团队任务依赖：完成任务自动解除下游阻塞" ;
+    rdfs:comment "记录共享任务列表中的依赖关系与自动解锁规则；任务状态包括 pending、in progress、completed，认领使用文件锁避免并发竞争。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:team_permission_prompt_relay_boundary a :SecurityBoundary ;
+    rdfs:label "队友权限提示不可代为同意：代理转达的批准视为不可信输入" ;
+    rdfs:comment "记录 Agent Team 权限边界：来自其他代理的批准声明属于不可信输入；计划审批与工具授权必须回到用户主会话确认。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:team_single_session_boundary a :SecurityBoundary ;
+    rdfs:label "单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复" ;
+    rdfs:comment "记录 Agent Team 结构限制：单团队作用域、无嵌套团队、Lead 生命周期固定、进程内队友恢复限制；拆分并行任务应使用子代理或独立会话。" ;
+    :licenseStatus "official-public-document-entry" .
+
+:checkpoint_snapshot_retention_30d a :Capability ;
+    rdfs:label "检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败" ;
+    rdfs:comment "记录检查点快照的保留边界：最近 100 个检查点保留文件快照，旧快照随会话最后保存时间默认约 30 天清理；缺失快照的检查点只能还原对话或提示失败。" ;
+    :licenseStatus "official-public-document-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -11480,3 +11515,24 @@
 
 :fix_dynamodb_kinesis_connection_auth :constrained_by :vendor_aws_bedrock ;
     :relationNote "AWS 连接端点认证受 AWS 账号与连接权限边界约束。" .
+
+:settings_precedence_stack :constrained_by :workspace_trust_scope ;
+    :relationNote "设置优先级与工作区信任共同约束规则生效范围。" .
+
+:team_inbox_file :integrates_with :team_lead ;
+    :relationNote "队友收件箱服务于 Lead 协调的团队会话。" .
+
+:team_task_dependency :integrates_with :team_task_claim_mode ;
+    :relationNote "任务依赖与 Lead 指派/自认领模式配合维护共享任务列表。" .
+
+:team_permission_prompt_relay_boundary :constrained_by :workspace_trust_scope ;
+    :relationNote "未信任目录与队友代理边界共同限制规则和同意来源。" .
+
+:team_single_session_boundary :constrained_by :team_permission_prompt_relay_boundary ;
+    :relationNote "团队结构边界与权限同意边界共同约束多代理协作。" .
+
+:checkpoint_snapshot_retention_30d :integrates_with :session_checkpoint ;
+    :relationNote "快照保留规则挂载到检查点回溯机制。" .
+
+:checkpoint_snapshot_retention_30d :constrained_by :checkpoint_version_control_boundary ;
+    :relationNote "检查点快照只承担会话级恢复，长期历史仍由版本控制承担。" .

@@ -1227,6 +1227,13 @@
 | feat_send_now_key | 核心能力 | Send-Now 快捷键：打断当前回合并发送排队消息 | official-public-changelog-entry | ctrl+enter 或 ctrl+x ctrl+s 中断当前回合并一次性发送全部排队消息；已发送与排队消息在模型接收前以灰色展示。 |
 | feat_plugin_install_marketplace_source | IntegrationArtifact | plugin install --marketplace <source> 先注册市场再安装 | official-public-changelog-entry | claude plugin install <plugin> --marketplace <source> 在安装前提示添加对应插件市场来源；属于插件分发制品入口。 |
 | fix_dynamodb_kinesis_connection_auth | 安全与许可边界 | AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复 | official-public-changelog-entry | 经 Claude Tag 的 AWS 连接发送 DynamoDB 与 Kinesis 账号级端点请求时，认证链路正确处理；该条目记录连接认证边界，不记录内部凭证或密钥。 |
+| settings_precedence_stack | 核心能力 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | official-public-document-entry | 记录 Claude Code 设置来源的覆盖顺序：托管设置、命令行/环境覆盖、项目本地、共享项目与用户设置；有序列表类配置整体取自最高优先级来源，不跨来源合并。 |
+| workspace_trust_scope | 安全与许可边界 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | official-public-document-entry | 记录工作区信任判定边界：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；主目录启动仅当前会话有效且不落盘。 |
+| team_inbox_file | 仓库/分发制品 | 队友收件箱 ~/.claude/teams/{team-name}/inboxes/{agent-name}.json | official-public-document-entry | Agent Team 队友间消息与任务状态的本地收件箱文件；团队配置目录在会话结束后自动清理。 |
+| team_task_dependency | 核心能力 | 团队任务依赖：完成任务自动解除下游阻塞 | official-public-document-entry | 记录共享任务列表中的依赖关系与自动解锁规则；任务状态包括 pending、in progress、completed，认领使用文件锁避免并发竞争。 |
+| team_permission_prompt_relay_boundary | 安全与许可边界 | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 | official-public-document-entry | 记录 Agent Team 权限边界：来自其他代理的批准声明属于不可信输入；计划审批与工具授权必须回到用户主会话确认。 |
+| team_single_session_boundary | 安全与许可边界 | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | official-public-document-entry | 记录 Agent Team 结构限制：单团队作用域、无嵌套团队、Lead 生命周期固定、进程内队友恢复限制；拆分并行任务应使用子代理或独立会话。 |
+| checkpoint_snapshot_retention_30d | 核心能力 | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | official-public-document-entry | 记录检查点快照的保留边界：最近 100 个检查点保留文件快照，旧快照随会话最后保存时间默认约 30 天清理；缺失快照的检查点只能还原对话或提示失败。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3035,6 +3042,13 @@
 | Send-Now 快捷键：打断当前回合并发送排队消息 | 集成 | 代理回复排队送达与运行中斜杠命令延后执行 | Send-Now 快捷键作用于排队消息送达流程。 |
 | plugin install --marketplace <source> 先注册市场再安装 | 捆绑 | 插件市场 marketplace.json 目录仓库 | 安装命令通过市场来源条目定位插件市场。 |
 | AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复 | 受边界约束 | Amazon Web Services · Bedrock / Nova | AWS 连接端点认证受 AWS 账号与连接权限边界约束。 |
+| 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | 受边界约束 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | 设置优先级与工作区信任共同约束规则生效范围。 |
+| 队友收件箱 ~/.claude/teams/{team-name}/inboxes/{agent-name}.json | 集成 | Team lead 团队主会话（协调者） | 队友收件箱服务于 Lead 协调的团队会话。 |
+| 团队任务依赖：完成任务自动解除下游阻塞 | 集成 | 任务分派模式：Lead 指派与队友自认领 | 任务依赖与 Lead 指派/自认领模式配合维护共享任务列表。 |
+| 队友权限提示不可代为同意：代理转达的批准视为不可信输入 | 受边界约束 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | 未信任目录与队友代理边界共同限制规则和同意来源。 |
+| 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | 受边界约束 | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 | 团队结构边界与权限同意边界共同约束多代理协作。 |
+| 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | 集成 | 检查点回溯 Checkpointing | 快照保留规则挂载到检查点回溯机制。 |
+| 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | 受边界约束 | 检查点是会话级恢复，不替代 Git 版本控制 | 检查点快照只承担会话级恢复，长期历史仍由版本控制承担。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
