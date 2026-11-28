@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2621** 个实例、**4676** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2641** 个实例、**4716** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -170,6 +170,7 @@
 | doc_mcp_roots_list_changed_notification | notifications/roots/list_changed: MCP roots working-directory change notification | official-doc-derived | Official MCP documentation: Claude Code serves roots/list with the launch directory and every additional granted working directory, then sends notifications/roots/list_changed when that set changes. This root list is served outside the cloud; cloud sessions and supported claude.ai chats must not depend on it. |
 | doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary | LLM gateway compatibility: connection method shapes defaults, headers, feature pass-through and model discovery | official-doc-derived | Official LLM gateway guide: supported API formats and connection method determine request defaults, request/response header handling, optional beta feature pass-through, rejected-beta suppression and model discovery/caching. Upstream format mismatch and streaming behavior are compatibility boundaries; the entry records public protocol surface, not gateway internals or undisclosed routing logic. |
 | doc_llm_gateway_connect_credential_base_url_header_mapping | Gateway connection sets credential variable and base URL; credential maps to a request header with existing-login conflict handling | official-doc-derived | Official gateway connection documentation: Claude Code is configured with a credential variable and gateway base URL, then verified; the credential variable maps to the corresponding request header. Existing login conflicts, per-surface configuration, GitHub Actions use, extra headers, apiKeyHelper rotation and provider-route confirmation are documented connection boundaries. Credential values themselves are not stored in the ontology. |
+| change_gateway_prompt_id_header | x-claude-code-prompt-id gateway hint header groups requests serving one user prompt | official-doc-derived | 官方 changelog 2.1.283：x-claude-code-prompt-id 是供 LLM 网关把同一用户提示服务的请求分组的提示标识头；需经 CLAUDE_CODE_GATEWAY_HINT_HEADERS=1 启用。条目只记录公开提示头名称、用途与启用开关，不记录内部请求签名或密钥。 |
 
 ## 协议 SDK 实现
 
@@ -1268,6 +1269,14 @@
 | doc_deployment_least_privilege_filesystem_network_credentials_capabilities | Secure deployment least privilege: restrict filesystem, network, credentials and dropped Linux capabilities to task needs | official-doc-derived | 官方 secure-deployment 文档：按需限制代理能力；文件系统只挂载所需目录并优先只读，网络经代理限制到特定端点，凭证由代理注入而非直接暴露，容器中丢弃不需要的 Linux capabilities。条目只记录公开原则与资源类别，不展开内部实现或凭证格式。 |
 | doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu | Hardened container controls: dropped capabilities, no-new-privileges, seccomp, read-only root, tmpfs, network, memory, CPU and PID limits | official-doc-derived | 官方 secure-deployment 文档：Linux 命名空间提供容器隔离，容器内有独立文件系统、进程树与网络视图但共享宿主内核；加固示例包括 --cap-drop ALL、no-new-privileges、seccomp 配置、只读根文件系统、临时文件系统、关闭网络、内存/CPU/PID 限制与非特权用户。条目记录公开 Docker 加固选项类别。 |
 | doc_sdk_hosting_local_disk_state_transcripts_memory_files_artifacts | SDK local disk state: transcripts, CLAUDE.md memory files and working-directory artifacts do not survive container restart or move | official-doc-derived | 官方 hosting 文档：三类代理状态默认位于容器文件系统：会话转录位于 ~/.claude/projects/ 或 CLAUDE_CONFIG_DIR/projects/，CLAUDE.md 记忆文件位于用户层或会话工作目录，工作目录制品位于会话工作目录；容器重启、缩容或迁移节点后这些默认状态不存活。跨主机持久化转录需 SessionStore；记忆文件与制品另需挂载卷或对象存储同步策略。 |
+| doc_screen_reader_mode_flat_text_output | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | official-public-documentation | 官方 accessibility 文档：屏幕阅读器模式把装饰边框、进度动画和原地重绘替换为带标签的顺序文本；用户可完整对话、审批工具权限并逐行审阅输出。该模式仅改造终端界面，VS Code 扩展聊天面板无需启用。 |
+| doc_screen_reader_transcript_announcement_labels | Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning） | official-public-documentation | 屏幕阅读器模式下转录每条消息起始带有可搜索标签：you、claude、thinking、tool、tool error、error、warning、Permission Required、Cost；标签帮助阅读器按章节定位，不记录被批准的工具参数内容。 |
+| doc_screen_reader_numbered_prompt_menus | Screen reader numbered menus and prompt selection（编号菜单与数字选择提示） | official-public-documentation | 屏幕阅读器模式下箭头菜单、权限提示和 /effort 选择器变为编号列表；阅读器逐项播报编号行，输入选项编号回车选择；无效编号播报有效范围，提示可 Escape 取消；是或否提示要求键入 y/n 或 yes/no。 |
+| doc_theme_daltonized_colorblind_values | theme dark-daltonized / light-daltonized colorblind-friendly values（色盲友好主题值） | official-public-documentation | theme 设置提供 dark-daltonized 与 light-daltonized 色盲友好主题；主题选择属于界面可访问性偏好，不授予文件、命令或网络权限，自定义主题仍按既有 ~/.claude/themes 或插件规则加载。 |
+| setting_dialog_expiry | dialogExpiry: forwarded Remote Control, SDK-host and held cross-session dialog deadline | official-doc-derived | 官方 settings-reference：dialogExpiry 设置转发给远程客户端（Remote Control 或 SDK 宿主）的对话框，以及挂起跨会话消息审批对话框的等待截止时间；无人在终端时同样约束 Fable 用量额度同意提示。超时未答复则取消对话框并采用无动作默认值。取值 60s、5m、10m、never，默认 5m；CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS 单会话覆盖。权限提示与 AskUserQuestion 走各自流程，不受该截止时间约束。 |
+| setting_default_shell | defaultShell: choose Bash or PowerShell for !-prefixed inline shell commands | official-doc-derived | 官方 settings-reference：defaultShell 选择输入框 ! 前缀内联命令以及 Claude Code 直接运行并写入会话的命令使用 Bash 还是 PowerShell；powershell 仅在 PowerShell 工具可用时生效。不可用时另一个 shell 回退：PowerShell 工具关闭时 powershell 回退 Bash，Bash 未安装时 bash 回退 PowerShell。取值 bash、powershell，默认 bash；Windows 无 Bash 时默认 PowerShell。 |
+| change_mcp_reserved_widgets_name | Cloud and self-hosted runner MCP server name widgets is reserved; close spellings do not load | official-doc-derived | 官方 changelog 2.1.285：MCP 服务器名 widgets 在云会话与自托管 runner 中保留；用户自定义同名服务器，或 widgets_ 等近似拼写，都不再加载，需改名。条目记录公开命名保留边界，不收录服务器内部实现。 |
+| change_mcp_bare_elicitation_capability | MCP URL elicitation on 2025-11-25 protocol: bareElicitationCapability compatibility flag for older servers | official-doc-derived | 官方 changelog 2.1.332 与 2.1.283：2025-11-25 协议下 MCP 服务器可提供 URL 提示（例如登录）；若更新后服务器不再连接，可在 MCP 配置条目加入 bareElicitationCapability: true。2026-07-28 连接还支持 URL 模式 elicitation 浏览器流程；服务器无完成确认方式时不保留等待对话框。条目只记录协议兼容配置项。 |
 
 ## 安全与许可边界
 
@@ -1475,6 +1484,7 @@
 | doc_deployment_sandbox_runtime_shared_host_kernel_isolation_boundary | Sandbox runtime shares host kernel with processes; kernel-level isolation requires gVisor or a separate VM | official-doc-derived | 官方 secure-deployment 文档：与 VM 不同，沙箱运行时进程共享宿主内核；内核漏洞理论上可能导致逃逸。若威胁模型需要内核级隔离，应使用 gVisor 或独立 VM。sandbox-runtime 在 OS 层强制文件系统与网络限制；网络连接绕过内置代理时失败。 |
 | doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface | gVisor intercepts syscalls in userspace to reduce host-kernel attack surface; VMs remain another isolation tier | official-doc-derived | 官方 secure-deployment 文档：标准容器内系统调用直达宿主内核；gVisor 在用户空间拦截系统调用并实现兼容层，多数 syscall 不触及真实内核。代理运行恶意代码时需先突破 gVisor 用户空间实现，真实内核访问受限。文档同时列出 CPU、简单 syscall、文件 I/O 开销差异；Firecracker/QEMU VM 为更强隔离方案。 |
 | doc_deployment_multi_tenant_setting_sources_memory_config_dir_cwd_egress | Shared-container tenant isolation: setting sources, auto memory, per-tenant config directory, cwd and egress rules | official-doc-derived | 官方 hosting 多租户隔离文档：共享容器默认从文件系统读取设置与 CLAUDE.md，可能把一个租户上下文泄漏到另一租户会话。隔离可清空 settingSources/setting_sources、禁用 Auto Memory、把 CLAUDE_CONFIG_DIR 指向租户目录、使用每次 query 的独立 cwd，并在代理施加按租户出站规则。受代理 compromise 后不能借其他租户出站策略外泄数据。 |
+| entry_gateway_store_postgres_connect_timeout | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout | official-doc-derived | 官方 changelog 2.1.285：store.connect_timeout_seconds 用于延长网关配置中 Postgres 连接超时，默认 5 秒；数据库不可达时启动错误指向 store.postgres_url 与配置的超时时间。条目记录公开部署配置边界与排障提示，不收录数据库凭证、内部连接串密钥或表结构。 |
 
 ## 模型与托管服务
 
@@ -1587,6 +1597,7 @@
 | setting_preferred_notification_channel | preferredNotifChannel 任务完成或权限等待的通知渠道选择 | public-documentation-setting-no-source-code | Chooses how Claude Code notifies when a task completes or a permission prompt waits; Mod notifications use the same setting; appears in `/config` as Local notifications. |
 | doc_cross_session_cloud_machine_one_way_reply_boundary | Cross-machine and cloud messages are one-way; cloud session replies cannot use SendMessage | official-doc-derived | Official cross-session messaging documentation: a cloud session, including a self-hosted runner, cannot use SendMessage to answer a message from another machine even when the message carries a reply address; the message still arrives, and the cloud response is read in its transcript at claude.ai/code. To receive a reply from a session on another machine, the local session must be connected to Remote Control before Claude sends; otherwise the message carries no reply address and the receiving Claude cannot answer. |
 | ch_cloud_remote_upload_timeout_30_to_35_seconds_fix | Changelog fix: cloud and Remote Control file upload waits 35 seconds after prior 30-second timeout | capability-derived | 官方 changelog 修复：云端与 Remote Control 会话发送文件时，上传在 30 秒超时刚结束即失败；修复后等待窗口为 35 秒。边界：只记录公开超时调整，不记录传输分片或内部重试算法。 |
+| doc_screen_reader_bell_notification_events | Screen reader terminal bell attention events（回复完成、提示等待、长工具结束铃声） | official-public-documentation | 屏幕阅读器模式下 Claude 完成回复、提示或对话框等待答复、运行超过 5 秒的工具结束时响终端铃声；铃声是标准终端提示，可在终端应用内静音。非屏幕阅读器模式可将 preferredNotifChannel 设为 terminal_bell 获取类似等待提示。 |
 
 ## HookEvent
 
@@ -1833,6 +1844,7 @@
 | doc_agent_view_dispatch_default_flags | Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags | official-public-docs-derived | Official agent-view documentation: opening claude agents with --permission-mode, --model, --effort or --agent sets defaults for every dispatched session; --effort accepts the top-level flag values including ultracode. --agent selects the subagent used when the dispatch prompt does not name one; it defaults to the agent setting or the built-in catch-all claude agent, and a subagent named in the prompt overrides both. --dangerously-skip-permissions is shorthand for bypassPermissions; --allow-dangerously-skip-permissions keeps bypassPermissions available in each Shift+Tab cycle without starting in that mode; --restricted starts every dispatched session in restricted mode. |
 | doc_setting_switch_models_on_flag | switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request | official-doc-derived | Official settings-reference: when a safety classifier flags a request, true switches to the fallback model and continues; false pauses an interactive session so the user can switch or edit the prompt. In a context without a dialog, such as a -p run, the flagged request ends as an error. |
 | setting_permissions_disable_bypass_permissions_mode | permissions.disableBypassPermissionsMode: prevent entering bypassPermissions | official-doc-derived | Official settings reference: this key prevents anyone from entering bypassPermissions mode. Claude Code rejects the --dangerously-skip-permissions flag and ignores an agent definition's permissionMode: bypassPermissions, so a subagent keeps the parent session's permission mode. It is typically delivered through managed settings for organizational policy. |
+| setting_denied_models | deniedModels managed setting: block listed models even when availableModels permits them | official-doc-derived | 官方 settings-reference：deniedModels 为托管设置，用于阻断特定模型；即使 availableModels 允许该模型，deniedModels 仍可排除。该条目只记录模型允许/拒绝策略边界，不记录模型内部参数或未发布代号。 |
 
 ## Plugin
 
@@ -2094,6 +2106,7 @@
 | entry_2_1_332_crash_kill_resumed_missing_last_messages | 2.1.332 resumed conversation keeps its last messages after crash or kill on third-party providers | official-doc-derived | Official changelog 2.1.332: a resumed conversation no longer sometimes misses its last messages after a crash or kill on Bedrock, Google Cloud's Agent Platform, Foundry, and other third-party providers. This records the resume transcript completeness boundary across those provider runtimes. |
 | doc_sdk_hosting_ephemeral_task_container_session | Agent SDK ephemeral hosting: one container per task, destroyed on completion; TASK_PROMPT and max-turn error boundary | official-doc-derived | 官方 hosting 文档：临时模式为每个用户任务创建容器，任务完成后销毁；适合一次性排查修复、票据抽取、翻译与媒体转换。一次性入口读取 TASK_PROMPT 环境变量、调用 SDK 后退出；达到 turn 上限时结果消息 subtype 为 error_max_turns，query() 在产出该消息后抛出错误。 |
 | doc_sdk_hosting_long_running_persistent_session_query | Agent SDK long-running hosting: persistent container, active session bound to long-lived query and subprocess | official-doc-derived | 官方 hosting 文档：长期模式运行持久容器实例，常容纳多个 SDK 进程，服务自主操作、内容服务或高流量消息流；容器暴露 HTTP/WebSocket 端点，把每个活跃会话映射到长生命周期 query 及其后端子进程。TypeScript 用 streamInput 追加回合，startup/prewarm 预热；Python 用 ClaudeSDKClient 跨回合保持会话。 |
+| change_self_hosted_runner_session_state_removal | self-hosted-runner --remove-session-state deletes per-session _sessions directories after session ends | official-doc-derived | 官方 changelog 2.1.273：claude self-hosted-runner --remove-session-state（默认关闭）在会话结束时删除 <base-dir>/_sessions/ 下每个会话的目录。该条目记录 runner 会话状态清理开关与目录位置边界；不记录内部状态文件格式。 |
 
 ## Skill
 
@@ -7117,6 +7130,46 @@
 | SDK local disk state: transcripts, CLAUDE.md memory files and working-directory artifacts do not survive container restart or move | 集成 | SessionStore external transcript adapter interface | 本地磁盘状态存活边界挂在既有 SessionStore 锚点下；三类状态、丢失条件与额外持久化策略来自官方页面。 |
 | AgentSDK | 归类为 | Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version | 集成 | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install | 运行时与捆绑二进制版本边界挂在既有 SDK 前置条件锚点下；Python/Node 版本与二进制钉版规则来自官方页面。 |
+| Capability | 归类为 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | 集成 | 终端 CLI 形态 | 屏幕阅读器模式把终端视觉界面替换为顺序可读的扁平文本；仅改变终端界面，VS Code 聊天面板无需该模式。 |
+| IntegrationArtifact | 归类为 | Screen reader mode source precedence: flag, env, user setting（模式来源优先级与启动确认行） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Screen reader mode source precedence: flag, env, user setting（模式来源优先级与启动确认行） | 集成 | 环境变量与设置键配对覆盖 | CLI 标志优先于环境变量，环境变量优先于用户设置；启动行标注模式来自 flag/env/settings。 |
+| PermissionBoundary | 归类为 | Project settings cannot enable screen reader mode（项目设置不能开启屏幕阅读器模式） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Project settings cannot enable screen reader mode（项目设置不能开启屏幕阅读器模式） | 受边界约束 | 共享项目设置 .claude/settings.json | 共享项目设置与本地项目设置中的 axScreenReader 或 env 值不能启用屏幕阅读器模式。 |
+| Capability | 归类为 | Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning） | 集成 | 终端 CLI 形态 | 转录中的用户消息、Claude 回复、thinking、工具活动、错误、警告、权限提示和成本摘要使用可搜索标签播报。 |
+| IntegrationArtifact | 归类为 | OSC 133 shell-integration turn-boundary markers（回合边界跳转标记） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| OSC 133 shell-integration turn-boundary markers（回合边界跳转标记） | 集成 | 终端 CLI 形态 | OSC 133 shell 集成标记写在回合边界，供终端跳转上一条提示；部分终端不响应该标记。 |
+| Capability | 归类为 | Screen reader numbered menus and prompt selection（编号菜单与数字选择提示） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Screen reader numbered menus and prompt selection（编号菜单与数字选择提示） | 集成 | axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active | 屏幕阅读器模式下菜单与权限提示变为编号列表，输入编号选择；无效编号播报有效范围，Escape 可取消。 |
+| Channel | 归类为 | Screen reader terminal bell attention events（回复完成、提示等待、长工具结束铃声） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Screen reader terminal bell attention events（回复完成、提示等待、长工具结束铃声） | 集成 | preferredNotifChannel 任务完成或权限等待的通知渠道选择 | 回复完成、等待答复或运行超过 5 秒的工具结束时触发终端铃声；非屏幕阅读器模式可经通知渠道设置取得类似铃声。 |
+| PermissionBoundary | 归类为 | Screen reader mode documented limitations（屏幕阅读器模式公开限制边界） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Screen reader mode documented limitations（屏幕阅读器模式公开限制边界） | 受边界约束 | 终端 CLI 形态 | 屏幕阅读器模式不会随检测到阅读器自动开启；命令切换权限模式不播报；附着后台会话进入无原生回滚的 alternate screen；退出只报成本摘要；非交互模式不变。 |
+| Capability | 归类为 | theme dark-daltonized / light-daltonized colorblind-friendly values（色盲友好主题值） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| theme dark-daltonized / light-daltonized colorblind-friendly values（色盲友好主题值） | 集成 | theme 界面颜色主题键 | theme 设置包含 dark-daltonized 与 light-daltonized 色盲友好主题值；主题选择是界面可访问性偏好，不授予权限。 |
+| IntegrationArtifact | 归类为 | CLAUDE_CODE_ACCESSIBILITY visible cursor for screen magnifiers（放大镜可见光标环境变量） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_ACCESSIBILITY visible cursor for screen magnifiers（放大镜可见光标环境变量） | 集成 | 环境变量与设置键配对覆盖 | CLAUDE_CODE_ACCESSIBILITY=1 保持终端光标可见并跟随输入 caret 与菜单/面板高亮行，供 macOS Zoom 等屏幕放大镜使用。 |
+| IntegrationArtifact | 归类为 | CLAUDE_AX_STARTUP_QUIET_MS startup quiet delay（屏幕阅读器启动静默等待毫秒数） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_AX_STARTUP_QUIET_MS startup quiet delay（屏幕阅读器启动静默等待毫秒数） | 集成 | 环境变量与设置键配对覆盖 | CLAUDE_AX_STARTUP_QUIET_MS 设置确认行后绘制首个提示前的等待时长，要求 v2.1.217+。 |
+| IntegrationArtifact | 归类为 | CLAUDE_AX_PREPARK_MS cursor prepark hold delay（屏幕阅读器光标预停靠停留毫秒数） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_AX_PREPARK_MS cursor prepark hold delay（屏幕阅读器光标预停靠停留毫秒数） | 集成 | 环境变量与设置键配对覆盖 | CLAUDE_AX_PREPARK_MS 设置写新行或变更行前光标在当前行起点停留的毫秒数，要求 v2.1.233+。 |
+| PermissionMode | 归类为 | deniedModels managed setting: block listed models even when availableModels permits them | 类到实例的层级归类关系，供按类查询其全部实例 |
+| deniedModels managed setting: block listed models even when availableModels permits them | 集成 | 托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁） | 模型拒绝清单挂在既有托管模型锁定锚点下；允许列表与拒绝清单的叠加关系来自官方设置页。 |
+| Capability | 归类为 | dialogExpiry: forwarded Remote Control, SDK-host and held cross-session dialog deadline | 类到实例的层级归类关系，供按类查询其全部实例 |
+| dialogExpiry: forwarded Remote Control, SDK-host and held cross-session dialog deadline | 集成 | 频道权限提示远程转发（permission relay） | 远程/SDK 对话框超时挂在既有权限转发通道锚点下；适用对话框、默认值、覆盖变量与排除流程来自官方设置页。 |
+| Capability | 归类为 | defaultShell: choose Bash or PowerShell for !-prefixed inline shell commands | 类到实例的层级归类关系，供按类查询其全部实例 |
+| defaultShell: choose Bash or PowerShell for !-prefixed inline shell commands | 集成 | Shell 执行 Bash / PowerShell / Monitor | 内联 shell 选择挂在既有 Shell 能力锚点下；取值、回退条件与平台默认来自官方设置页。 |
+| Capability | 归类为 | Cloud and self-hosted runner MCP server name widgets is reserved; close spellings do not load | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Cloud and self-hosted runner MCP server name widgets is reserved; close spellings do not load | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | MCP 保留服务器名边界挂在既有托管 MCP 配置锚点下；保留范围、近似拼写不加载与改名要求来自 changelog。 |
+| Protocol | 归类为 | x-claude-code-prompt-id gateway hint header groups requests serving one user prompt | 类到实例的层级归类关系，供按类查询其全部实例 |
+| x-claude-code-prompt-id gateway hint header groups requests serving one user prompt | 经由协议连通 | OpenAI Chat Completions Compatible Format | 网关提示头协议边界挂在既有 API 接入面锚点下；头部用途与 opt-in 环境变量来自 changelog。 |
+| Capability | 归类为 | MCP URL elicitation on 2025-11-25 protocol: bareElicitationCapability compatibility flag for older servers | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MCP URL elicitation on 2025-11-25 protocol: bareElicitationCapability compatibility flag for older servers | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | MCP elicitation 兼容标记挂在既有 MCP 配置锚点下；协议日期、配置键与浏览器流程边界来自官方 changelog。 |
+| Session | 归类为 | self-hosted-runner --remove-session-state deletes per-session _sessions directories after session ends | 类到实例的层级归类关系，供按类查询其全部实例 |
+| self-hosted-runner --remove-session-state deletes per-session _sessions directories after session ends | 集成 | 本地 transcript 会话记录 | Runner 会话状态清理挂在既有会话转录锚点下；命令参数、默认关闭与会话结束触发条件来自 changelog。 |
+| SecurityBoundary | 归类为 | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout | 受边界约束 | 网络与外部服务边界 | 网关数据库连接超时边界挂在既有网络边界锚点下；配置键、默认值、启动错误指向字段来自 changelog。 |
 
 ## 边界规则
 
