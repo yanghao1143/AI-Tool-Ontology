@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1546** 个实例、**2871** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1557** 个实例、**2882** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -91,6 +91,7 @@
 | cli_flag_channels | --channels | proprietary-cli-flag-documented-publicly | 会话订阅 MCP 服务器的频道通知；值为空格分隔的 plugin:<name>@<marketplace> 条目。 |
 | cli_flag_no_browser | --no-browser | proprietary-cli-flag-documented-publicly | MCP 授权流程不打开交互 /mcp 面板；SSH 场景下输出授权 URL，由用户粘贴回提示。 |
 | cli_flag_strict_mcp_config | --strict-mcp-config | proprietary-cli-flag-documented-publicly | 跳过 .mcp.json、~/.claude.json 或插件中的 MCP 服务器，只加载 --mcp-config 传入的配置。 |
+| doc_subagent_mcpserver_lifecycle_reference | mcpServers inline lifecycle and string reference sharing | proprietary-all-rights-reserved | 子代理 mcpServers 内联服务器启动时连接、最后使用者结束后断开；字符串引用共享父会话连接；主会话 --agent 场景同样适用。 |
 
 ## 协议 SDK 实现
 
@@ -813,6 +814,11 @@
 | mcp_resource_uri_mention | MCP 资源 @ 提及格式：@server:protocol://resource/path | mcp-integration-tool | 连接的 MCP Server 资源可在提示中用 @ 提及；具体资源格式为 @server:protocol://resource/path，例如 @github:issue://123；claude -p 运行时资源提及保持纯文本。 |
 | mcp_resource_multiple_references | 单条提示引用多个 MCP 资源 | mcp-integration-tool | 一条提示可以同时引用多个 MCP 资源，例如比较 @postgres:schema://users 与 @docs:file://database/user-model；资源列表与读取仍由既有 MCP 资源工具处理。 |
 | mcp_prompt_command_entry | MCP Prompt 暴露为 /servername:promptname 命令 | mcp-integration-tool | MCP Server 暴露的 Prompt 在命令列表中显示为 /servername:promptname (MCP)；也可输入 /mcp__servername__promptname 执行；保留服务器名 anthropic-skills 的 Prompt 不显示。 |
+| doc_subagent_frontmatter_skip_rules | Subagent files skipped for invalid frontmatter | proprietary-all-rights-reserved | agents 目录文件缺 name、首行非 ---、name 非法或超长、缺 description 或 YAML 解析失败时跳过并写调试日志；插件子代理同类规则。 |
+| doc_subagent_effort_missing_field_fallback | Subagent effort fallback when no effort field or parameter | proprietary-all-rights-reserved | 无 effort 字段或参数时依次取环境变量、派生子代理或当前回合级别、子代理环境变量；主会话模型再取会话级别，其他模型不沿用该级别。 |
+| doc_bash_cwd_env_persistence | Bash cwd carry-over and non-persistent environment variables | proprietary-all-rights-reserved | 前台退出 0 且结束于项目或附加目录时 cwd 可延续；环境变量不跨命令保留；子代理会话不继承工作目录变更。 |
+| doc_bash_foreground_timeout_env | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling | proprietary-all-rights-reserved | 前台命令默认超时与上限由两个环境变量控制；Claude 按需传 timeout，用户不设置单命令超时；后台命令另有独立时限。 |
+| doc_bash_output_valid_failure_windows | Bash output valid and failure read-back windows | proprietary-all-rights-reserved | 有效结果内联约 30,000 字符，失败结果约 10,000 字符；输出超过 5 GB 被杀；落盘文件读回窗口 64 MiB，预览前 2,000 字符。 |
 
 ## 安全与许可边界
 
@@ -878,6 +884,7 @@
 | doc_network_egress_default_deny | 自托管部署默认拒绝出站网络访问 | official-public-documentation-entry | 官方部署文档：加固后的自托管环境采用 default-deny egress，只放行显式允许的域名、代理或服务；未列入规则的外部连接不能假设可访问。 |
 | doc_network_proxy_authorization_source | 出站代理授权来源：命令或文件，禁止持久化明文凭证 | official-public-documentation-entry | 官方部署文档：Runner 通过 proxy-authorization-command 或 proxy-authorization-file 获取代理授权；凭证由部署环境提供，条目只记录授权来源边界，不收录令牌值。 |
 | tool_monitor_ws_binary_frame_boundary | Monitor WebSocket：二进制帧不透传，仅占位提示 | capability-derived | WebSocket 文本消息逐行成为事件；二进制消息不透传，Claude 收到类似 [binary frame, 512 bytes] 的占位行；超过 1 MiB 的消息结束监控，socket 关闭时监控结束并收到关闭码。 |
+| doc_non_utf8_edit_write_encoding_guard | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | proprietary-all-rights-reserved | Edit/NotebookEdit 拒绝非 UTF-8 文件（UTF-16 BOM 除外）；Write 可替换文件但新内容不得含 U+FFFD；保留原编码需走 Shell 命令。 |
 
 ## 模型与托管服务
 
@@ -913,6 +920,7 @@
 | entry_2_1_332_retired_platform_models_step_down_boundary | Retired Foundry platform models excluded from step-down | official-document-derived-entry | Microsoft Foundry 的 Sonnet 4、Opus 4、Opus 4.1 标记为退役；模型回退停止在这些版本之上，固定到退役模型时给出警告。 |
 | entry_2_1_332_unavailable_default_model_fallback_older | 默认模型不可用时回退到旧模型 | official-public-changelog-entry | Claude Code 2.1.332：--model default 与 Default 选择在目标模型不可用时改为回退到旧模型，而不是停止并报错；auto 模式仅回退到自动模式接受的模型。边界：回退不绕过提供商策略或模型访问限制。 |
 | entry_2_1_332_gateway_builtin_model_list_sonnet_55 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | official-public-changelog-entry | Claude Code 2.1.332：Claude apps 网关内置模型列表中 Sonnet 5.5 取代 Sonnet 4.5 成为第二模型；在策略允许且无 Opus 4.6 可用时，Claude Desktop 从该模型启动。边界：该条目描述列表与默认选择行为，不公开模型权重或服务端实现。 |
+| doc_subagent_model_alias_family_resolution | Subagent model alias family and unknown-family resolution | proprietary-all-rights-reserved | 家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。 |
 
 ## 仓库/分发制品
 
@@ -1292,6 +1300,8 @@
 | entry_2_1_332_long_session_resume_memory_improvement | Long conversation resume peak memory improvement | changelog-derived | 官方 changelog 2.1.332：恢复长对话时的内存占用得到改进；条目记录会话恢复路径的内存口径，不推断具体内部缓存实现。 |
 | entry_2_1_332_rewind_point_large_tracked_file_freeze_fix | Rewind point freeze after large tracked file rewrite fix | changelog-derived | 官方 changelog 2.1.332：大型被跟踪文件被重写后打开检查点回退点曾出现长时间冻结；修复后回退点打开路径与文件改写状态衔接。 |
 | entry_2_1_332_history_picker_shared_timestamp_stale_rows | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp | changelog-derived | 官方 changelog 2.1.332：提示共享时间戳时，全屏 Ctrl+R 历史选择器曾出现陈旧或重复行；修复后历史条目按时间戳与提示内容区分展示。 |
+| doc_session_resume_dialog_usage_estimate | Resume dialog usage-limit estimate | proprietary-all-rights-reserved | 会话恢复对话框按已保存对话估算 5 小时用量份额；估算不计已用额度，首次发送消息后才计入。 |
+| doc_session_picker_hidden_loop_p_sdk_bg | Picker hides /loop, -p, Agent SDK and background sessions | proprietary-all-rights-reserved | 会话选择器不显示 /loop 首轮、-p、Agent SDK 及后台会话；后续在会话内运行 /loop 不会隐藏该会话。 |
 
 ## Skill
 
@@ -4403,6 +4413,17 @@
 | Monitor WebSocket：protocols 子协议握手字段 | 经由协议连通 | Monitor 后台监控工具 | 子协议字段经由 WebSocket 通道；凭证不得嵌入 ws/wss URL。 |
 | SecurityBoundary | instance of | Monitor WebSocket：二进制帧不透传，仅占位提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Monitor WebSocket：二进制帧不透传，仅占位提示 | 受边界约束 | Monitor WebSocket：protocols 子协议握手字段 | 二进制帧与大小限制属于监控通道边界；不记录帧载荷、密钥或内部协议实现。 |
+| 会话恢复 Resume/Continue | 集成 | Resume dialog usage-limit estimate | 恢复对话框与会话恢复流程衔接 |
+| 会话选择器 Session Picker | 集成 | Picker hides /loop, -p, Agent SDK and background sessions | 选择器可见性边界 |
+| 子代理编排 | 受边界约束 | Subagent files skipped for invalid frontmatter | 子代理定义文件加载边界 |
+| 嵌套子代理模型默认继承父级 | 集成 | Subagent model alias family and unknown-family resolution | 模型别名解析边界 |
+| 子代理编排 | 受边界约束 | Subagent effort fallback when no effort field or parameter | 推理强度回退顺序 |
+| 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 受边界约束 | tools allowlist and disallowedTools denylist order | 工具限制字段顺序边界 |
+| Subagent `mcpServers` frontmatter field | 集成 | mcpServers inline lifecycle and string reference sharing | MCP 服务器生命周期与引用边界 |
+| Bash Shell 命令执行工具 | 受边界约束 | Bash cwd carry-over and non-persistent environment variables | Shell 状态持久化边界 |
+| Bash Shell 命令执行工具 | 集成 | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling | 前台命令超时配置边界 |
+| Bash/PowerShell 输出流式落盘与读回限额 | 集成 | Bash output valid and failure read-back windows | 输出限额与失败结果边界 |
+| 文件编辑工具 Edit / Write / NotebookEdit | 受边界约束 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | 文件编码保护边界 |
 
 ## 边界规则
 

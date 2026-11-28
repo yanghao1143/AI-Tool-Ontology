@@ -2469,8 +2469,10 @@ cc:doc_subagent_nested_model_inheritance a cc:Capability ;
     cc:attribute_area "subagent-model" ;
     cc:attribute_doc_concept "nested-model-inheritance" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "嵌套子代理模型字段与父级模型关系" ;
-    cc:rel_integrates_with cc:sa_agent_definition ;
+    cc:note_integrates_with "嵌套子代理模型字段与父级模型关系",
+        "模型别名解析边界" ;
+    cc:rel_integrates_with cc:doc_subagent_model_alias_family_resolution,
+        cc:sa_agent_definition ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:doc_subagent_output_report_scan a cc:PermissionBoundary ;
@@ -9805,8 +9807,10 @@ cc:tool_bash_output_limits a cc:Capability ;
     rdfs:comment "命令输出流式写入工作文件，超 5 GB 被杀；成功结果内联约 30000 字符、失败约 10000 字符，超出后读回会话目录文件并截断；exit 1 仅特定 grep/find/diff/test/git 命令视为良性结果" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "同一超时与输出规则适用于 PowerShell 工具",
+        "输出限额与失败结果边界",
         "输出限额作用于 Bash 工具结果回流" ;
-    cc:rel_integrates_with cc:tool_bash,
+    cc:rel_integrates_with cc:doc_bash_output_valid_failure_windows,
+        cc:tool_bash,
         cc:tool_powershell .
 
 cc:tool_cron_create a cc:Tool ;
@@ -10768,6 +10772,30 @@ cc:community_leak_event a cc:SecurityBoundary ;
     cc:note_constrained_by "泄露背景受许可证边界约束" ;
     cc:rel_constrained_by cc:boundary_license .
 
+cc:doc_bash_cwd_env_persistence a cc:Capability ;
+    rdfs:label "Bash cwd carry-over and non-persistent environment variables" ;
+    rdfs:comment "前台退出 0 且结束于项目或附加目录时 cwd 可延续；环境变量不跨命令保留；子代理会话不继承工作目录变更。" ;
+    cc:attribute_documented_boundary "Shell 状态持久化边界" ;
+    cc:attribute_source_section "tools-reference.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/tools-reference.md" .
+
+cc:doc_bash_foreground_timeout_env a cc:Capability ;
+    rdfs:label "BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling" ;
+    rdfs:comment "前台命令默认超时与上限由两个环境变量控制；Claude 按需传 timeout，用户不设置单命令超时；后台命令另有独立时限。" ;
+    cc:attribute_documented_boundary "前台命令超时配置边界" ;
+    cc:attribute_source_section "tools-reference.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/tools-reference.md" .
+
+cc:doc_bash_output_valid_failure_windows a cc:Capability ;
+    rdfs:label "Bash output valid and failure read-back windows" ;
+    rdfs:comment "有效结果内联约 30,000 字符，失败结果约 10,000 字符；输出超过 5 GB 被杀；落盘文件读回窗口 64 MiB，预览前 2,000 字符。" ;
+    cc:attribute_documented_boundary "输出限额与失败结果边界" ;
+    cc:attribute_source_section "tools-reference.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/tools-reference.md" .
+
 cc:doc_claude_approvals_check a cc:CIIntegration ;
     rdfs:label "Claude Approvals PR 检查与审批策略评估" ;
     rdfs:comment "Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。" ;
@@ -10808,6 +10836,14 @@ cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
     cc:rel_implements cc:mcp_scope_project_file ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
+cc:doc_non_utf8_edit_write_encoding_guard a cc:SecurityBoundary ;
+    rdfs:label "Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard" ;
+    rdfs:comment "Edit/NotebookEdit 拒绝非 UTF-8 文件（UTF-16 BOM 除外）；Write 可替换文件但新内容不得含 U+FFFD；保留原编码需走 Shell 命令。" ;
+    cc:attribute_documented_boundary "文件编码保护边界" ;
+    cc:attribute_source_section "tools-reference.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/tools-reference.md" .
+
 cc:doc_perm_compound_command_separators a cc:PermissionMode ;
     rdfs:label "Bash 复合命令分隔符与逐条放行规则" ;
     rdfs:comment "Bash 规则识别 &&、||、;、|、|&、& 与换行等命令分隔符；复合命令要无提示运行，每个子命令都需匹配允许规则或属于只读命令，单条前缀规则不会放行整条复合命令。" ;
@@ -10838,15 +10874,57 @@ cc:doc_pr_steward_agent a cc:CodingAgent ;
     cc:rel_integrates_with cc:ci_code_review_service ;
     cc:source "https://code.claude.com/docs/en/pr-steward.md" .
 
+cc:doc_session_picker_hidden_loop_p_sdk_bg a cc:Session ;
+    rdfs:label "Picker hides /loop, -p, Agent SDK and background sessions" ;
+    rdfs:comment "会话选择器不显示 /loop 首轮、-p、Agent SDK 及后台会话；后续在会话内运行 /loop 不会隐藏该会话。" ;
+    cc:attribute_documented_boundary "选择器可见性边界" ;
+    cc:attribute_source_section "sessions.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/sessions.md" .
+
+cc:doc_session_resume_dialog_usage_estimate a cc:Session ;
+    rdfs:label "Resume dialog usage-limit estimate" ;
+    rdfs:comment "会话恢复对话框按已保存对话估算 5 小时用量份额；估算不计已用额度，首次发送消息后才计入。" ;
+    cc:attribute_documented_boundary "恢复对话框与会话恢复流程衔接" ;
+    cc:attribute_source_section "sessions.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/sessions.md" .
+
+cc:doc_subagent_effort_missing_field_fallback a cc:Capability ;
+    rdfs:label "Subagent effort fallback when no effort field or parameter" ;
+    rdfs:comment "无 effort 字段或参数时依次取环境变量、派生子代理或当前回合级别、子代理环境变量；主会话模型再取会话级别，其他模型不沿用该级别。" ;
+    cc:attribute_documented_boundary "推理强度回退顺序" ;
+    cc:attribute_source_section "subagents.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents.md" .
+
+cc:doc_subagent_frontmatter_skip_rules a cc:Capability ;
+    rdfs:label "Subagent files skipped for invalid frontmatter" ;
+    rdfs:comment "agents 目录文件缺 name、首行非 ---、name 非法或超长、缺 description 或 YAML 解析失败时跳过并写调试日志；插件子代理同类规则。" ;
+    cc:attribute_documented_boundary "子代理定义文件加载边界" ;
+    cc:attribute_source_section "subagents.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents.md" .
+
 cc:doc_subagent_mcp_servers_field a cc:Capability ;
     rdfs:label "Subagent `mcpServers` frontmatter field" ;
     rdfs:comment "子代理 frontmatter 的 mcpServers 字段可引用已配置服务器或内联 MCP 定义；内联服务器在子代理启动时连接，最后一个使用代理结束后断开；插件子代理忽略该字段。边界：只记录配置作用域，不收录内部 MCP 实现。" ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_subagent_mcp_servers_field" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "mcpServers 字段属于子代理编排配置面。" ;
-    cc:rel_integrates_with cc:cap_subagents ;
+    cc:note_integrates_with "MCP 服务器生命周期与引用边界",
+        "mcpServers 字段属于子代理编排配置面。" ;
+    cc:rel_integrates_with cc:cap_subagents,
+        cc:doc_subagent_mcpserver_lifecycle_reference ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_subagent_mcpserver_lifecycle_reference a cc:Protocol ;
+    rdfs:label "mcpServers inline lifecycle and string reference sharing" ;
+    rdfs:comment "子代理 mcpServers 内联服务器启动时连接、最后使用者结束后断开；字符串引用共享父会话连接；主会话 --agent 场景同样适用。" ;
+    cc:attribute_documented_boundary "MCP 服务器生命周期与引用边界" ;
+    cc:attribute_source_section "subagents.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents.md" .
 
 cc:doc_subagent_memory_scope_field a cc:MemoryFile ;
     rdfs:label "Subagent `memory` persistent scope field (`user` / `project` / `local`)" ;
@@ -10858,6 +10936,14 @@ cc:doc_subagent_memory_scope_field a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_subagent_memory ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:doc_subagent_model_alias_family_resolution a cc:ModelService ;
+    rdfs:label "Subagent model alias family and unknown-family resolution" ;
+    rdfs:comment "家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。" ;
+    cc:attribute_documented_boundary "模型别名解析边界" ;
+    cc:attribute_source_section "subagents.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents.md" .
+
 cc:doc_subagent_spawnable_type_restriction a cc:PermissionBoundary ;
     rdfs:label "可派生子代理类型限制（Agent(agent_type) tools 规则）" ;
     rdfs:comment "以 claude --agent 运行的主线程可用 Agent 工具派生子代理；tools 字段中的 Agent(agent_type) 语法限制允许派生的子代理类型；Task(...) 旧写法作为 Agent 别名兼容。" ;
@@ -10867,6 +10953,14 @@ cc:doc_subagent_spawnable_type_restriction a cc:PermissionBoundary ;
     cc:note_constrained_by "Agent 工具派生范围受 tools/Agent 规则限制" ;
     cc:rel_constrained_by cc:tool_agent ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_subagent_tools_denylist_order a cc:PermissionBoundary ;
+    rdfs:label "tools allowlist and disallowedTools denylist order" ;
+    rdfs:comment "tools 为允许清单、disallowedTools 为拒绝清单；两者并存时先应用拒绝清单，再在剩余工具池解析允许清单，同时列出的工具被移除。" ;
+    cc:attribute_documented_boundary "工具限制字段顺序边界" ;
+    cc:attribute_source_section "subagents.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents.md" .
 
 cc:doc_task_tools_subagent_team_inheritance a cc:PermissionBoundary ;
     rdfs:label "任务跟踪工具在子代理与队友中的继承边界" ;
@@ -12201,8 +12295,10 @@ cc:doc_subagent_available_tools_restriction a cc:PermissionBoundary ;
     cc:attribute_document_phase "20-minute cron increment" ;
     cc:attribute_source_channel "official-public-docs" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "工具池限制边界约束子代理编排能力。" ;
-    cc:rel_constrained_by cc:cap_subagents ;
+    cc:note_constrained_by "工具池限制边界约束子代理编排能力。",
+        "工具限制字段顺序边界" ;
+    cc:rel_constrained_by cc:cap_subagents,
+        cc:doc_subagent_tools_denylist_order ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:feat_artifact_watch_limit a cc:Capability ;
@@ -13674,7 +13770,9 @@ cc:tool_file_edit a cc:Capability ;
     rdfs:label "文件编辑工具 Edit / Write / NotebookEdit" ;
     rdfs:comment "定向修改文件、写入文件、编辑 Jupyter Notebook 单元格；写操作通常需要权限审批。" ;
     cc:licenseStatus "built-in-tool" ;
+    cc:note_constrained_by "文件编码保护边界" ;
     cc:note_exposes "编辑工具完成跨文件修改" ;
+    cc:rel_constrained_by cc:doc_non_utf8_edit_write_encoding_guard ;
     cc:rel_exposes cc:cap_multi_file_editing .
 
 cc:RepositoryArtifact a owl:Class ;
@@ -13728,9 +13826,13 @@ cc:tool_bash a cc:Tool ;
     rdfs:label "Bash Shell 命令执行工具" ;
     rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
     cc:licenseStatus "built-in-tool" ;
+    cc:note_constrained_by "Shell 状态持久化边界" ;
     cc:note_integrates_with "Monitor 后台命令沿用 Bash 同一套权限规则",
-        "Shell 执行结果进入代理会话上下文" ;
-    cc:rel_integrates_with cc:tool_agent_message,
+        "Shell 执行结果进入代理会话上下文",
+        "前台命令超时配置边界" ;
+    cc:rel_constrained_by cc:doc_bash_cwd_env_persistence ;
+    cc:rel_integrates_with cc:doc_bash_foreground_timeout_env,
+        cc:tool_agent_message,
         cc:tool_monitor .
 
 cc:tool_monitor a cc:Tool ;
@@ -13878,8 +13980,10 @@ cc:session_picker a cc:Session ;
     rdfs:label "会话选择器 Session Picker" ;
     rdfs:comment "--resume 打开的会话选择界面；可按名称/ID/transcript 路径或 PR 过滤恢复会话" ;
     cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "选择器是 --resume 恢复入口之一" ;
-    cc:rel_integrates_with cc:session_resume .
+    cc:note_integrates_with "选择器可见性边界",
+        "选择器是 --resume 恢复入口之一" ;
+    cc:rel_integrates_with cc:doc_session_picker_hidden_loop_p_sdk_bg,
+        cc:session_resume .
 
 cc:skill_workflow a cc:Skill ;
     rdfs:label "可复用技能工作流" ;
@@ -14084,7 +14188,8 @@ cc:MemoryFile a owl:Class ;
 
 cc:ModelService a owl:Class ;
     rdfs:label "模型与托管服务" ;
-    cc:rel_instance_of cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping,
+    cc:rel_instance_of cc:doc_subagent_model_alias_family_resolution,
+        cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping,
         cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55,
         cc:entry_2_1_332_retired_platform_models_step_down_boundary,
         cc:entry_2_1_332_unavailable_default_model_fallback_older,
@@ -14127,6 +14232,7 @@ cc:Protocol a owl:Class ;
         cc:doc_mcp_remote_http_server,
         cc:doc_mcp_remote_sse_server,
         cc:doc_monitor_websocket_message_rules,
+        cc:doc_subagent_mcpserver_lifecycle_reference,
         cc:feat_gateway_idp_connect_by_hostname,
         cc:feat_gateway_oidc_groups_jsonpath,
         cc:feat_mcp_protocol_elicit_20260728,
@@ -14199,8 +14305,10 @@ cc:session_resume a cc:Session ;
     rdfs:label "会话恢复 Resume/Continue" ;
     rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
     cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "--resume 可配合 -p 结构化接口向既有会话追问" ;
-    cc:rel_integrates_with cc:session_script_json .
+    cc:note_integrates_with "--resume 可配合 -p 结构化接口向既有会话追问",
+        "恢复对话框与会话恢复流程衔接" ;
+    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
+        cc:session_script_json .
 
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;
@@ -14390,6 +14498,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_subagent_output_report_scan,
         cc:doc_subagent_spawn_restriction,
         cc:doc_subagent_spawnable_type_restriction,
+        cc:doc_subagent_tools_denylist_order,
         cc:doc_task_tools_subagent_team_inheritance,
         cc:doc_team_file_ownership_conflict_boundary,
         cc:doc_team_message_consent_boundary,
@@ -14415,10 +14524,14 @@ cc:cap_subagents a cc:Capability ;
     rdfs:label "子代理编排" ;
     rdfs:comment "主代理拆分专项子任务，生成子代理并汇总结果。" ;
     cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "子代理定义文件加载边界",
+        "推理强度回退顺序" ;
     cc:note_delegates_to "前台子代理阻塞主对话直到任务完成。",
         "后台子代理在主会话继续工作时并发执行。",
         "子代理编排能力区分独立后台会话与后台子代理。" ;
     cc:note_integrates_with "托管子代理定义纳入子代理配置来源层级。" ;
+    cc:rel_constrained_by cc:doc_subagent_effort_missing_field_fallback,
+        cc:doc_subagent_frontmatter_skip_rules ;
     cc:rel_delegates_to cc:bg_session,
         cc:bg_subagent,
         cc:fg_subagent ;
@@ -14451,6 +14564,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_monitor_websocket_host_deny_boundary,
         cc:doc_network_egress_default_deny,
         cc:doc_network_proxy_authorization_source,
+        cc:doc_non_utf8_edit_write_encoding_guard,
         cc:doc_perm_bash_rule_command_text_not_program_boundary,
         cc:doc_pr_steward_security_boundary,
         cc:doc_tool_memory_limit_linux_wsl,
@@ -14669,9 +14783,11 @@ cc:Session a owl:Class ;
         cc:doc_mcp_long_call_backgrounding,
         cc:doc_session_delete_data,
         cc:doc_session_naming_methods,
+        cc:doc_session_picker_hidden_loop_p_sdk_bg,
         cc:doc_session_picker_keyboard_navigation,
         cc:doc_session_picker_project_worktree_scope,
         cc:doc_session_purge_background_transcript_retention,
+        cc:doc_session_resume_dialog_usage_estimate,
         cc:doc_session_resume_id_lookup_order,
         cc:doc_session_resume_running_background,
         cc:doc_session_resume_worktree_project_behavior,
@@ -15059,6 +15175,9 @@ cc:Capability a owl:Class ;
         cc:doc_agent_team_compare_subagents,
         cc:doc_agent_team_context_communication,
         cc:doc_agent_team_token_usage_boundary,
+        cc:doc_bash_cwd_env_persistence,
+        cc:doc_bash_foreground_timeout_env,
+        cc:doc_bash_output_valid_failure_windows,
         cc:doc_mcp_oauth_metadata_override,
         cc:doc_mcp_oauth_preconfigured_client,
         cc:doc_notebook_replace_cell_output_cleared,
@@ -15072,7 +15191,9 @@ cc:Capability a owl:Class ;
         cc:doc_settings_scope_files_comparison,
         cc:doc_subagent_api_error_partial_output,
         cc:doc_subagent_concurrent_limit,
+        cc:doc_subagent_effort_missing_field_fallback,
         cc:doc_subagent_extended_thinking_inheritance,
+        cc:doc_subagent_frontmatter_skip_rules,
         cc:doc_subagent_mcp_servers_field,
         cc:doc_subagent_model_allowlist_fallback,
         cc:doc_subagent_nested_model_inheritance,

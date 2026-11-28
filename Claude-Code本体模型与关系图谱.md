@@ -1567,6 +1567,17 @@
 | tool_lsp_navigation_actions | Tool | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 | capability-derived | LSP 工具除类型错误和警告外，可直接导航：跳转符号定义、查找全部引用、获取位置类型信息、列出文件符号、按名称搜索工作区符号、查找接口实现、追踪调用层级；云会话不启动插件语言服务器。 |
 | tool_monitor_ws_subprotocols | Channel | Monitor WebSocket：protocols 子协议握手字段 | capability-derived | Monitor 的 WebSocket 源使用 ws 输入替代 command；protocols 字段列出握手期间提供的 WebSocket 子协议名，每项必须是合法子协议 token，且列表不得重复。 |
 | tool_monitor_ws_binary_frame_boundary | 安全与许可边界 | Monitor WebSocket：二进制帧不透传，仅占位提示 | capability-derived | WebSocket 文本消息逐行成为事件；二进制消息不透传，Claude 收到类似 [binary frame, 512 bytes] 的占位行；超过 1 MiB 的消息结束监控，socket 关闭时监控结束并收到关闭码。 |
+| doc_session_resume_dialog_usage_estimate | Session | Resume dialog usage-limit estimate | proprietary-all-rights-reserved | 会话恢复对话框按已保存对话估算 5 小时用量份额；估算不计已用额度，首次发送消息后才计入。 |
+| doc_session_picker_hidden_loop_p_sdk_bg | Session | Picker hides /loop, -p, Agent SDK and background sessions | proprietary-all-rights-reserved | 会话选择器不显示 /loop 首轮、-p、Agent SDK 及后台会话；后续在会话内运行 /loop 不会隐藏该会话。 |
+| doc_subagent_frontmatter_skip_rules | 核心能力 | Subagent files skipped for invalid frontmatter | proprietary-all-rights-reserved | agents 目录文件缺 name、首行非 ---、name 非法或超长、缺 description 或 YAML 解析失败时跳过并写调试日志；插件子代理同类规则。 |
+| doc_subagent_model_alias_family_resolution | 模型与托管服务 | Subagent model alias family and unknown-family resolution | proprietary-all-rights-reserved | 家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。 |
+| doc_subagent_effort_missing_field_fallback | 核心能力 | Subagent effort fallback when no effort field or parameter | proprietary-all-rights-reserved | 无 effort 字段或参数时依次取环境变量、派生子代理或当前回合级别、子代理环境变量；主会话模型再取会话级别，其他模型不沿用该级别。 |
+| doc_subagent_tools_denylist_order | PermissionBoundary | tools allowlist and disallowedTools denylist order | proprietary-all-rights-reserved | tools 为允许清单、disallowedTools 为拒绝清单；两者并存时先应用拒绝清单，再在剩余工具池解析允许清单，同时列出的工具被移除。 |
+| doc_subagent_mcpserver_lifecycle_reference | 协议/标准 | mcpServers inline lifecycle and string reference sharing | proprietary-all-rights-reserved | 子代理 mcpServers 内联服务器启动时连接、最后使用者结束后断开；字符串引用共享父会话连接；主会话 --agent 场景同样适用。 |
+| doc_bash_cwd_env_persistence | 核心能力 | Bash cwd carry-over and non-persistent environment variables | proprietary-all-rights-reserved | 前台退出 0 且结束于项目或附加目录时 cwd 可延续；环境变量不跨命令保留；子代理会话不继承工作目录变更。 |
+| doc_bash_foreground_timeout_env | 核心能力 | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling | proprietary-all-rights-reserved | 前台命令默认超时与上限由两个环境变量控制；Claude 按需传 timeout，用户不设置单命令超时；后台命令另有独立时限。 |
+| doc_bash_output_valid_failure_windows | 核心能力 | Bash output valid and failure read-back windows | proprietary-all-rights-reserved | 有效结果内联约 30,000 字符，失败结果约 10,000 字符；输出超过 5 GB 被杀；落盘文件读回窗口 64 MiB，预览前 2,000 字符。 |
+| doc_non_utf8_edit_write_encoding_guard | 安全与许可边界 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | proprietary-all-rights-reserved | Edit/NotebookEdit 拒绝非 UTF-8 文件（UTF-16 BOM 除外）；Write 可替换文件但新内容不得含 U+FFFD；保留原编码需走 Shell 命令。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4443,6 +4454,17 @@
 | Monitor WebSocket：protocols 子协议握手字段 | 经由协议连通 | Monitor 后台监控工具 | 子协议字段经由 WebSocket 通道；凭证不得嵌入 ws/wss URL。 |
 | SecurityBoundary | instance_of | Monitor WebSocket：二进制帧不透传，仅占位提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Monitor WebSocket：二进制帧不透传，仅占位提示 | 受边界约束 | Monitor WebSocket：protocols 子协议握手字段 | 二进制帧与大小限制属于监控通道边界；不记录帧载荷、密钥或内部协议实现。 |
+| 会话恢复 Resume/Continue | 集成 | Resume dialog usage-limit estimate | 恢复对话框与会话恢复流程衔接 |
+| 会话选择器 Session Picker | 集成 | Picker hides /loop, -p, Agent SDK and background sessions | 选择器可见性边界 |
+| 子代理编排 | 受边界约束 | Subagent files skipped for invalid frontmatter | 子代理定义文件加载边界 |
+| 嵌套子代理模型默认继承父级 | 集成 | Subagent model alias family and unknown-family resolution | 模型别名解析边界 |
+| 子代理编排 | 受边界约束 | Subagent effort fallback when no effort field or parameter | 推理强度回退顺序 |
+| 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 受边界约束 | tools allowlist and disallowedTools denylist order | 工具限制字段顺序边界 |
+| Subagent `mcpServers` frontmatter field | 集成 | mcpServers inline lifecycle and string reference sharing | MCP 服务器生命周期与引用边界 |
+| Bash Shell 命令执行工具 | 受边界约束 | Bash cwd carry-over and non-persistent environment variables | Shell 状态持久化边界 |
+| Bash Shell 命令执行工具 | 集成 | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling | 前台命令超时配置边界 |
+| Bash/PowerShell 输出流式落盘与读回限额 | 集成 | Bash output valid and failure read-back windows | 输出限额与失败结果边界 |
+| 文件编辑工具 Edit / Write / NotebookEdit | 受边界约束 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | 文件编码保护边界 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

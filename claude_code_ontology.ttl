@@ -7772,6 +7772,61 @@
     rdfs:comment "WebSocket 文本消息逐行成为事件；二进制消息不透传，Claude 收到类似 [binary frame, 512 bytes] 的占位行；超过 1 MiB 的消息结束监控，socket 关闭时监控结束并收到关闭码。" ;
     :licenseStatus "capability-derived" .
 
+:doc_session_resume_dialog_usage_estimate a :Session ;
+    rdfs:label "Resume dialog usage-limit estimate" ;
+    rdfs:comment "会话恢复对话框按已保存对话估算 5 小时用量份额；估算不计已用额度，首次发送消息后才计入。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_session_picker_hidden_loop_p_sdk_bg a :Session ;
+    rdfs:label "Picker hides /loop, -p, Agent SDK and background sessions" ;
+    rdfs:comment "会话选择器不显示 /loop 首轮、-p、Agent SDK 及后台会话；后续在会话内运行 /loop 不会隐藏该会话。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_subagent_frontmatter_skip_rules a :Capability ;
+    rdfs:label "Subagent files skipped for invalid frontmatter" ;
+    rdfs:comment "agents 目录文件缺 name、首行非 ---、name 非法或超长、缺 description 或 YAML 解析失败时跳过并写调试日志；插件子代理同类规则。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_subagent_model_alias_family_resolution a :ModelService ;
+    rdfs:label "Subagent model alias family and unknown-family resolution" ;
+    rdfs:comment "家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_subagent_effort_missing_field_fallback a :Capability ;
+    rdfs:label "Subagent effort fallback when no effort field or parameter" ;
+    rdfs:comment "无 effort 字段或参数时依次取环境变量、派生子代理或当前回合级别、子代理环境变量；主会话模型再取会话级别，其他模型不沿用该级别。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_subagent_tools_denylist_order a :PermissionBoundary ;
+    rdfs:label "tools allowlist and disallowedTools denylist order" ;
+    rdfs:comment "tools 为允许清单、disallowedTools 为拒绝清单；两者并存时先应用拒绝清单，再在剩余工具池解析允许清单，同时列出的工具被移除。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_subagent_mcpserver_lifecycle_reference a :Protocol ;
+    rdfs:label "mcpServers inline lifecycle and string reference sharing" ;
+    rdfs:comment "子代理 mcpServers 内联服务器启动时连接、最后使用者结束后断开；字符串引用共享父会话连接；主会话 --agent 场景同样适用。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_bash_cwd_env_persistence a :Capability ;
+    rdfs:label "Bash cwd carry-over and non-persistent environment variables" ;
+    rdfs:comment "前台退出 0 且结束于项目或附加目录时 cwd 可延续；环境变量不跨命令保留；子代理会话不继承工作目录变更。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_bash_foreground_timeout_env a :Capability ;
+    rdfs:label "BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling" ;
+    rdfs:comment "前台命令默认超时与上限由两个环境变量控制；Claude 按需传 timeout，用户不设置单命令超时；后台命令另有独立时限。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_bash_output_valid_failure_windows a :Capability ;
+    rdfs:label "Bash output valid and failure read-back windows" ;
+    rdfs:comment "有效结果内联约 30,000 字符，失败结果约 10,000 字符；输出超过 5 GB 被杀；落盘文件读回窗口 64 MiB，预览前 2,000 字符。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_non_utf8_edit_write_encoding_guard a :SecurityBoundary ;
+    rdfs:label "Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard" ;
+    rdfs:comment "Edit/NotebookEdit 拒绝非 UTF-8 文件（UTF-16 BOM 除外）；Write 可替换文件但新内容不得含 U+FFFD；保留原编码需走 Shell 命令。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -16384,3 +16439,36 @@
 
 :tool_monitor_ws_binary_frame_boundary :constrained_by :tool_monitor_ws_subprotocols ;
     :relationNote "二进制帧与大小限制属于监控通道边界；不记录帧载荷、密钥或内部协议实现。" .
+
+:session_resume :integrates_with :doc_session_resume_dialog_usage_estimate ;
+    :relationNote "恢复对话框与会话恢复流程衔接" .
+
+:session_picker :integrates_with :doc_session_picker_hidden_loop_p_sdk_bg ;
+    :relationNote "选择器可见性边界" .
+
+:cap_subagents :constrained_by :doc_subagent_frontmatter_skip_rules ;
+    :relationNote "子代理定义文件加载边界" .
+
+:doc_subagent_nested_model_inheritance :integrates_with :doc_subagent_model_alias_family_resolution ;
+    :relationNote "模型别名解析边界" .
+
+:cap_subagents :constrained_by :doc_subagent_effort_missing_field_fallback ;
+    :relationNote "推理强度回退顺序" .
+
+:doc_subagent_available_tools_restriction :constrained_by :doc_subagent_tools_denylist_order ;
+    :relationNote "工具限制字段顺序边界" .
+
+:doc_subagent_mcp_servers_field :integrates_with :doc_subagent_mcpserver_lifecycle_reference ;
+    :relationNote "MCP 服务器生命周期与引用边界" .
+
+:tool_bash :constrained_by :doc_bash_cwd_env_persistence ;
+    :relationNote "Shell 状态持久化边界" .
+
+:tool_bash :integrates_with :doc_bash_foreground_timeout_env ;
+    :relationNote "前台命令超时配置边界" .
+
+:tool_bash_output_limits :integrates_with :doc_bash_output_valid_failure_windows ;
+    :relationNote "输出限额与失败结果边界" .
+
+:tool_file_edit :constrained_by :doc_non_utf8_edit_write_encoding_guard ;
+    :relationNote "文件编码保护边界" .
