@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**1921** 个实例、**3550** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**1937** 个实例、**3582** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -113,6 +113,7 @@
 | entry_2_1_329_mcp_remote_server_message_error_row | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | official-document-derived-entry | 远程 HTTP MCP Server 拒绝连接时，/mcp 服务器页面显示 Server message 行，展示 JSON-RPC 错误消息；用于区分连接失败与服务器未提供工具。 |
 | doc_mcp_client_runtime_v1_v2_selection | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | official-public-documentation-entry | Claude Code connects through one of two client runtimes: v1 on MCP TypeScript SDK 1.x, v2 on SDK 2.0 with protocol revision 2026-07-28. Runtime is selected at startup and retained until exit; flag-fetching and platform rules determine v2 availability. |
 | doc_mcp_task_author_capability_negotiation | MCP server author task capability negotiation in _meta clientCapabilities | official-public-documentation-entry | On a 2026-07-28 connection, each tools/call request carries Claude Code client capabilities at params._meta io.modelcontextprotocol/clientCapabilities, with io.modelcontextprotocol/tasks under extensions. A call that cannot become a task omits that extension. |
+| glossary_account_connector | Connector: claude.ai-account MCP server shown beside locally configured servers | official-doc-derived | Official glossary: a connector is an MCP server added to the claude.ai account rather than configured in Claude Code; after account sign-in it appears in /mcp alongside local servers. Organizations can provision connectors and apply per-tool controls. |
 
 ## 协议 SDK 实现
 
@@ -967,6 +968,14 @@
 | doc_team_teammate_definition_skills_not_inherited | 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 | official-document-derived-entry | Agent Teams 文档：子代理定义中的 `skills` 不会应用到队友；队友从项目和用户设置加载技能。该边界区分角色定义字段与运行时技能加载来源。 |
 | doc_team_config_members_name_agent_id_lead_type | 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead | official-document-derived-entry | 团队配置 `members` 数组保存每名成员名称与 agent ID；Lead 条目 agent type 为 `team-lead`，队友条目使用派生时命名的类型；配置文件为运行态，不应手工编辑。 |
 | doc_cloud_thread_repo_permission_hooks_env_absent | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | official-document-derived-entry | 云会话项目线程中，仓库 `.claude/settings.json` 的权限规则、hooks 与 env 不生效；云端配置应通过环境变量或对应云端设置边界处理。CLAUDE.md、skills、MCP、插件与凭证的携带范围由既有云会话设置条目记录。 |
+| glossary_agentic_harness | Agentic harness: tools, context management and execution environment around the model | official-doc-derived | Official glossary: the harness supplies file access, shell execution, permission gating, memory loading and the loop that chains actions. Claude Code is the harness; Claude is the model inside it. This records the public boundary between model and harness, not internal source structure. |
+| glossary_agentic_loop | Agentic loop: gather context, act, verify, repeat until done | official-doc-derived | Official glossary: every task follows the context-gather, action, verify cycle; each tool result informs the next step. Hooks, skills and MCP plug into specific loop phases. The loop is observable public workflow, not a disclosed scheduler or algorithm. |
+| glossary_system_prompt | System prompt: pre-request instructions for tools, safety and response format | official-doc-derived | Official glossary: system prompt precedes every request and explains tool use, safe behavior and response formatting. CLAUDE.md and output-style instructions are delivered as conversation system reminders rather than included in the system prompt. |
+| glossary_system_reminder | System reminder: harness-injected conversation context beyond the system prompt | official-doc-derived | Official glossary: the harness inserts reminders during a session, including CLAUDE.md files, output-style instructions, Hook additionalContext, available skills, on-disk change notes and attribution lines. Users do not send reminders themselves. |
+| glossary_verification_loop | Verification loop: iterate until a supplied check passes instead of trusting a plausible result | official-doc-derived | Official glossary: a supplied check such as a test suite, build or screenshot comparison lets the session keep iterating until it passes. A verification loop is the prerequisite for /goal, unattended runs and dynamic workflows; without one, the agent alone decides it is finished. |
+| glossary_settings_layers | Settings layers: managed policy, --settings, local, shared project and user precedence | official-doc-derived | Official glossary: configuration is read as a hierarchy; most lists such as permissions.allow merge across files rather than overriding wholesale. This entry records the public layer order and merge boundary, not a hidden settings parser. |
+| glossary_mcp_tool_search | MCP Tool Search: defer full MCP tool schemas until a tool is needed | official-doc-derived | Official glossary: startup loads only tool names and server instructions; Claude fetches the full schema on demand when it decides to use a specific tool, keeping idle MCP servers from consuming context. This public deferral boundary complements the existing on-demand tool-search optimization record. |
+| entry_2_1_332_dictated_text_10000_characters_preserved | Dictated text past 10,000 characters no longer lost | official-doc-derived | Official changelog 2.1.332 bug fix: dictated text past 10,000 characters was previously lost; this entry records the public character-length preservation boundary only, not audio processing internals. |
 
 ## 安全与许可边界
 
@@ -1063,6 +1072,9 @@
 | entry_env_settings_absolute_path_shorthand_boundary | Settings env values copied as written; shell shorthand remains literal, paths need absolute form | official-document-derived-entry | Env-vars documentation: settings-file env values are copied into the process environment as written and are not shell-processed; shorthand such as ~ or $HOME stays typed, so path variables must use an absolute path. |
 | doc_voice_dictation_audio_server_transcription_boundary | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | official-document-derived-entry | Official voice dictation documentation: recorded audio is streamed to Anthropic servers for transcription and is not processed locally. Eligibility also depends on a Claude.ai account and supported local session/platform conditions; this entry records the public data-handling boundary only and excludes any speech model or internal recognition implementation. |
 | doc_perm_workspace_trust_home_session_only_no_disk | 主目录启动的工作区信任仅当前会话有效且不落盘 | official-document-derived-entry | 工作区信任范围：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；从主目录启动时信任只保持当前会话，不写入磁盘。非交互 `-p` 与 SDK 会话不弹信任对话框。 |
+| glossary_project_trust | Project trust: directory approval before repository configuration loads | official-doc-derived | Official glossary: a directory is accepted before Claude Code loads its configuration; acceptance is saved per project directory except the home directory, where trust lasts only the current session. Untrusted project allow rules and marketplaces are withheld. |
+| glossary_prompt_injection | Prompt injection: hostile instructions embedded in files, web pages or tool results | official-doc-derived | Official glossary: injected instructions attempt to redirect Claude toward actions not requested by the user. Defenses documented publicly include the permission system, command-injection detection, trust verification and, in auto mode, a server-side probe/classifier over tool results. |
+| glossary_sandboxing | Sandboxing: OS-level filesystem and network isolation for the Bash tool | official-doc-derived | Official glossary: commands run inside an upfront-defined boundary; sandboxing is a separate layer from permission rules. Existing sandbox records break out filesystem isolation, protected paths, network isolation, OS enforcement, credential masking, excluded commands and unavailable-fail behavior. |
 
 ## 模型与托管服务
 
@@ -1363,6 +1375,7 @@
 | doc_settings_list_merge_ordered_special_keys | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | official-doc-derived | 同一列表键（如 permissions.allow）在多个设置文件中会合并而非择一；fallbackModel 作为有序链路取最高优先级文件整体值，modelPicker 携带 replace 标志且不合并行。条目记录公开设置优先级与合并口径。 |
 | doc_fork_mode_deny_agent_fork_boundary | Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | official-public-documentation-entry | 官方文档记录两种关闭 Claude 自行启动 fork 的路径：拒绝 Agent(fork) 只阻止自动 fork 派生，环境变量关闭 fork 模式；fork 模式自 v2.1.302 默认开启，交互式终端场景自 v2.1.232 默认开启。边界：本条目记录公开开关与等待行为约束，不记录未公开内部派生策略。 |
 | doc_perm_compound_unparseable_trailing_operator | 复合命令尾部空操作数不可解析时不拆分匹配 | official-document-derived-entry | 官方权限文档：当 `&&` 或 `\|\|` 后没有命令（如 `npm test &&`），命令视为不可解析；不会拆成子命令做 allow 规则匹配，因此前缀规则不能放行该命令。 |
+| glossary_permission_rule | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | official-doc-derived | Official glossary: rules evaluate deny→ask→allow with first match winning; permission rules are fine-grained controls layered above the broader permission mode. Existing rule records cover name wildcards and input-parameter matching. |
 
 ## Plugin
 
@@ -1559,6 +1572,7 @@
 | doc_goal_noninteractive_loop_boundary | Goal in non-interactive mode: single invocation loop and stream-json visibility | official-documentation-visible-source | /goal 可在 headless、Desktop 和 Remote Control 中使用；-p 调用在单次进程内运行到完成，默认文本输出只在循环结束时打印最终回复，可用 stream-json --verbose 观察每轮消息；Ctrl+C 可中断。 |
 | doc_goal_background_work_checkin | Goal background-work deferral and idle check-in intervals | official-documentation-visible-source | 子代理或后台 Shell 仍运行时跳过本轮评估；后台工作结束后作为新回合交付结果。等待超过 30 分钟触发检查，后续间隔按倍率递增；交互会话最多三次空闲检查，第三次后暂停直到用户发消息。 |
 | doc_headless_background_wait_ceiling | Headless background-work wait ceiling and MCP work exclusion | official-documentation-visible-source | claude -p 在 stdin 关闭后可等待后台命令、子代理、Workflow、Monitor 和待处理 loop 唤醒；默认连续空闲 10 分钟后停止并丢弃部分结果，可用 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 调整，0 表示不限时；后台 MCP 任务或自动转后台的 MCP 调用不在本次等待范围内。 |
+| glossary_cloud_session | Cloud session: session kept running on cloud infrastructure after the laptop closes | official-doc-derived | Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session. |
 
 ## Skill
 
@@ -1623,6 +1637,7 @@
 | doc_team_research_review_sequencing_workflow | Agent Teams 先研究评审再实施的团队序列（research and review first） | official-public-document-entry | 官方建议从研究与评审类队友起步，先收集上下文和评估方案，再让实现队友动手；条目记录阶段顺序，不预设模型组合或内部提示。 |
 | doc_large_codebase_per_directory_skills | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob | official-public-docs-derived | Official large-codebase docs: a subdirectory can define package-scoped skills under its .claude/skills directory, committed beside that area’s code; Claude loads a relevant skill on demand. A repository-root skill can instead be scoped to matching files with the paths frontmatter glob. Skills loaded from --add-dir follow the documented additional-directory skill/CLAUDE.md boundary. |
 | doc_skill_reference_vs_action | Reference skill versus action skill: knowledge supply versus invocable workflow | official-document-derived-entry | Overview documentation: reference skills provide knowledge Claude uses through the session; action skills tell Claude to perform a specific workflow such as a /deploy checklist. The distinction separates reusable reference material from runnable procedures. |
+| glossary_bundled_skills | Bundled skills: prompt-based playbooks included with Claude Code | official-doc-derived | Official glossary: bundled skills such as /batch, /code-review, /debug and /loop differ from fixed-logic built-in commands; they give Claude a detailed prompt that can spawn agents, read files and adapt to the codebase. |
 
 ## Surface
 
@@ -5399,6 +5414,38 @@
 | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | 受边界约束 | 云会话设置可达范围 | 缺失项按官方可达范围建模；不把本地项目规则视为云端自动继承。 |
 | SecurityBoundary | instance of | 主目录启动的工作区信任仅当前会话有效且不落盘 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 主目录启动的工作区信任仅当前会话有效且不落盘 | 受边界约束 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | 信任边界挂载到既有工作区范围；不保存具体目录凭证或审批状态。 |
+| Capability | instance of | Agentic harness: tools, context management and execution environment around the model | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agentic harness: tools, context management and execution environment around the model | 集成 | SDK agent loop message types（System/Assistant/User/Stream/Result） | Harness concept hangs on the SDK agent-loop message-type anchor. |
+| Capability | instance of | Agentic loop: gather context, act, verify, repeat until done | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agentic loop: gather context, act, verify, repeat until done | 集成 | SDK agent loop message types（System/Assistant/User/Stream/Result） | Agent loop concept hangs on the existing SDK loop anchor. |
+| Capability | instance of | System prompt: pre-request instructions for tools, safety and response format | 类到实例的层级归类关系，供按类查询其全部实例 |
+| System prompt: pre-request instructions for tools, safety and response format | 集成 | --system-prompt / --system-prompt-file / --system-prompt-snapshot | System prompt definition hangs on the existing system-prompt CLI flag anchor. |
+| Capability | instance of | System reminder: harness-injected conversation context beyond the system prompt | 类到实例的层级归类关系，供按类查询其全部实例 |
+| System reminder: harness-injected conversation context beyond the system prompt | 集成 | --system-prompt / --system-prompt-file / --system-prompt-snapshot | System reminder boundary hangs on the system-prompt anchor that separates prompt layers. |
+| SecurityBoundary | instance of | Project trust: directory approval before repository configuration loads | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Project trust: directory approval before repository configuration loads | 受边界约束 | 主目录启动的工作区信任仅当前会话有效且不落盘 | Project trust concept hangs on the existing home-directory trust boundary anchor. |
+| SecurityBoundary | instance of | Prompt injection: hostile instructions embedded in files, web pages or tool results | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Prompt injection: hostile instructions embedded in files, web pages or tool results | 受边界约束 | 子代理最终报告指令注入扫描边界 | Prompt-injection threat boundary hangs on the existing report-scan security anchor. |
+| Capability | instance of | Verification loop: iterate until a supplied check passes instead of trusting a plausible result | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Verification loop: iterate until a supplied check passes instead of trusting a plausible result | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | Verification-loop prerequisite hangs on the existing goal condition-check anchor. |
+| Skill | instance of | Bundled skills: prompt-based playbooks included with Claude Code | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Bundled skills: prompt-based playbooks included with Claude Code | 集成 | 内置捆绑工作流（Bundled workflows） | Bundled skill concept hangs on the existing bundled-workflow anchor. |
+| Capability | instance of | Settings layers: managed policy, --settings, local, shared project and user precedence | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Settings layers: managed policy, --settings, local, shared project and user precedence | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Settings-layer concept hangs on the existing precedence-stack anchor. |
+| PermissionMode | instance of | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Permission rule: allow/ask/deny entry matched by tool name and argument pattern | 集成 | 权限规则求值顺序：deny → ask → allow | Canonical permission-rule concept hangs on the existing rule evaluation-order anchor. |
+| IntegrationArtifact | instance of | Worktree isolation: separate git worktree directory and branch for parallel edits | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Worktree isolation: separate git worktree directory and branch for parallel edits | 集成 | Git worktree 并行隔离会话工作流 | Canonical worktree-isolation concept hangs on the existing parallel-worktree workflow anchor. |
+| Session | instance of | Cloud session: session kept running on cloud infrastructure after the laptop closes | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 集成 | MCP Tasks in cloud sessions and supported claude.ai chats | Cloud session concept hangs on the existing cloud-session availability anchor; Remote Control distinction is recorded in the summary. |
+| Protocol | instance of | Connector: claude.ai-account MCP server shown beside locally configured servers | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Connector: claude.ai-account MCP server shown beside locally configured servers | 集成 | disableClaudeAiConnectors 托管例外键 | Account-connector concept hangs on the existing connector-disable setting anchor. |
+| Capability | instance of | MCP Tool Search: defer full MCP tool schemas until a tool is needed | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MCP Tool Search: defer full MCP tool schemas until a tool is needed | 集成 | Tool search on-demand deferral, discovery optimization and deployment limits | MCP Tool Search canonical concept hangs on the existing tool-search deferral anchor. |
+| SecurityBoundary | instance of | Sandboxing: OS-level filesystem and network isolation for the Bash tool | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Sandboxing: OS-level filesystem and network isolation for the Bash tool | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | Canonical sandboxing boundary hangs on the existing filesystem-isolation sandbox anchor. |
+| Capability | instance of | Dictated text past 10,000 characters no longer lost | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Dictated text past 10,000 characters no longer lost | 集成 | 语音口述输入 Tap-mode Voice Dictation | Dictation length fix hangs on the existing voice dictation capability anchor. |
 
 ## 边界规则
 
