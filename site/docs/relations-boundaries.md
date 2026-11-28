@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1213** 个实例、**1810** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1226** 个实例、**2355** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -695,6 +695,10 @@
 | settings_precedence_stack | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | official-public-document-entry | 记录 Claude Code 设置来源的覆盖顺序：托管设置、命令行/环境覆盖、项目本地、共享项目与用户设置；有序列表类配置整体取自最高优先级来源，不跨来源合并。 |
 | team_task_dependency | 团队任务依赖：完成任务自动解除下游阻塞 | official-public-document-entry | 记录共享任务列表中的依赖关系与自动解锁规则；任务状态包括 pending、in progress、completed，认领使用文件锁避免并发竞争。 |
 | checkpoint_snapshot_retention_30d | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | official-public-document-entry | 记录检查点快照的保留边界：最近 100 个检查点保留文件快照，旧快照随会话最后保存时间默认约 30 天清理；缺失快照的检查点只能还原对话或提示失败。 |
+| fix_auth_login_save_failure_exit_code | auth login 保存失败退出码与诊断 | official-public-documentation-entry | claude auth login 在 claude.ai 登录无法保存时退出码为 1，并提示检查残留锁文件或磁盘已满；不把成功误报为 Login successful。 |
+| feat_context_fullscreen_shorter_output | /context 全屏输出精简与单位图例 | official-public-documentation-entry | /context 在全屏模式缩短输出，减少短窗口滚动；图例只标注一次单位。 |
+| improvement_usage_memory_many_sessions | /usage 在多历史会话场景的峰值内存与速度改进 | official-public-documentation-entry | 针对近期会话较多的机器，优化 /usage 峰值内存占用和速度；属于性能改进条目，不记录内部算法实现。 |
+| cap_voice_dictation | 语音口述输入 Tap-mode Voice Dictation | official-public-documentation-entry | 终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。 |
 
 ## 安全与许可边界
 
@@ -741,6 +745,7 @@
 | workspace_trust_scope | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | official-public-document-entry | 记录工作区信任判定边界：仓库内按 Git 根覆盖仓库（嵌套 Git 除外），仓库外按启动目录覆盖子目录；主目录启动仅当前会话有效且不落盘。 |
 | team_permission_prompt_relay_boundary | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 | official-public-document-entry | 记录 Agent Team 权限边界：来自其他代理的批准声明属于不可信输入；计划审批与工具授权必须回到用户主会话确认。 |
 | team_single_session_boundary | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | official-public-document-entry | 记录 Agent Team 结构限制：单团队作用域、无嵌套团队、Lead 生命周期固定、进程内队友恢复限制；拆分并行任务应使用子代理或独立会话。 |
+| feat_aws_credential_export_timeout_10m | awsCredentialExport 10 分钟超时，不再永久等待 | official-public-documentation-entry | AWS 凭证导出动作设置 10 分钟超时，避免一直等待；凭证可用性和 AWS 权限以官方文档为准。 |
 
 ## 模型与托管服务
 
@@ -879,6 +884,7 @@
 | fix_elicitation_block_decision_declined | Elicitation/ElicitationResult block 决策拒绝规则 | open-standard-reference | Elicitation 与 ElicitationResult Hook 返回 {"decision":"block"} 不再被忽略；其语义等同退出码 2，拒绝 MCP 引导请求。 |
 | mcp_tool_hooks_wait_connecting | 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 | changelog-derived | 官方 changelog：PreToolUse 等阻塞事件上的 `mcp_tool` 钩子原先在 MCP 服务器仍连接时被跳过；修复后等待服务器连接，等待上限为 MCP 连接超时。 |
 | hook_pre_skill_shell_refusal | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | official-document-feature-entry | Skill 或命令加载时触发，可拒绝其内联 Shell 命令；旧版本命名该钩子的设置文件会在启动时弹出对话框。 |
+| fix_prompt_hint_selected_text_fullscreen_label | PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 | official-public-documentation-entry | Mod 的 PromptHint hook 收到的 hint 在全屏页脚右侧已有标签时，不再包含选中文本片段。 |
 
 ## MemoryFile
 
@@ -971,6 +977,7 @@
 | fix_background_subagent_permission_prompt_tool | 后台子代理权限请求走提示工具修复 | official-public-changelog | claude -p --permission-prompt-tool 场景下，后台子代理权限请求进入提示工具，不再被自动拒绝。 |
 | fix_sandbox_inline_script_equals_approval | 内联脚本含等号不再触发重复沙箱批准 | official-public-changelog | 沙箱自动允许下，python3 -c、node -e 等内联脚本不再仅因包含 = 就每次请求批准；批准判定基于命令实际风险。 |
 | agent_team_experimental_flag | Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | official-document-feature-entry | Agent Teams 默认关闭，可通过环境变量或 settings.json 开启；用于多会话任务共享、代理间消息和集中管理。 |
+| feat_permission_refuse_skipped_rule_reason | /permissions 拒绝启动即跳过的规则并说明原因 | official-public-documentation-entry | 权限规则若下次启动会被跳过（例如未指定工具名的 rm -rf），/permissions 拒绝该规则并展示原因。 |
 
 ## Plugin
 
@@ -1075,6 +1082,7 @@
 | fix_code_mode_typed_message_esc_unanswered | Code Mode 命令运行中输入消息与 Esc 未答复边界 | official-public-documentation | Code Mode 中命令运行时输入的消息，若在回复前按 Esc，曾留下未答复消息；修复后消息进入新回合，第二次 Esc 可停止。 |
 | fix_code_mode_resume_last_reply_after_script_stop | Code Mode 脚本停止后恢复丢失最后回复修复 | official-public-documentation | Agent SDK 与 claude -p 的 Code Mode 会话在脚本运行中停止后恢复，有时丢失 Claude 最后回复；该修复覆盖恢复路径。 |
 | fix_needs_input_status_after_background_report | 后台任务报告后 needs-input 状态保留修复 | official-public-documentation | Claude Desktop 中后台任务报告后，会话有时丢失“需要输入”状态；修复覆盖报告后的状态衔接。 |
+| improvement_proxy_413_compact_recovery | 代理/网关请求体积限制下长会话与 /compact 恢复改进 | official-public-documentation-entry | 在代理或网关限制请求大小、每条消息和 /compact 返回 413 的场景下，改善长会话恢复能力。 |
 
 ## Skill
 
@@ -1257,6 +1265,11 @@
 | fix_tool_input_large_list_typed_array_refused | 工具输入超大列表与 Typed Array 拒绝边界 | official-public-documentation | Code Mode 曾静默跳过输入列表超过 4096 项的工具调用，超大 Typed Array 会冻结；修复改为拒绝超限输入并避免冻结。 |
 | fix_notebook_null_output_traceback_read | 空输出或无 traceback 错误输出 Notebook 读取修复 | official-public-documentation | 读取输出为 null、或错误输出没有 traceback 的 Notebook 曾失败；修复覆盖这类单元格输出读取路径。 |
 | fix_push_notification_headless_active_first_minute | 无头运行推送通知首分钟活动状态修复 | official-public-documentation | PushNotification 曾在无头运行（例如定时任务）第一分钟报告终端活动；修复后按是否请求移动端推送判断。 |
+| fix_read_named_pipe_timeout_hang | Read / @提及 / 压缩在无写入命名管道上的 20 秒超时 | official-public-documentation-entry | 针对未被写入的命名管道（如被锁定 secrets manager 挂载的 .env），Read、@提及和压缩不再挂起，超过 20 秒失败。 |
+| improvement_artifact_publish_existing_update | Code Mode 发布 Artifact 前读取制品并更新已有制品 | official-public-documentation-entry | Code Mode 丢弃 worktree 变更前需确认；发布前读取 artifact 文件，并更新已有 artifact 而非重复创建。 |
+| improvement_mcp_tool_search_description_whole | 工具搜索完整展示适配窗口的长 MCP 工具描述 | official-public-documentation-entry | Code Mode 工具搜索在长 MCP 工具描述可放入窗口时完整展示，避免描述截断导致错误调用。 |
+| fix_linux_clipboard_package_message | Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip | official-public-documentation-entry | Linux 无法从剪贴板读取图片时，Ctrl+V 提示明确需安装 wl-clipboard 或 xclip 对应包。 |
+| improvement_glob_parallel_windows_many_cores | Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回 | official-public-documentation-entry | 6 核及以上 Windows 机器上，Glob 并行遍历大目录；搜索达到时间限制时返回已发现结果。 |
 
 ## 关系清单
 
@@ -3072,6 +3085,551 @@
 | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | 受边界约束 | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 | 团队结构边界与权限同意边界共同约束多代理协作。 |
 | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | 集成 | 检查点回溯 Checkpointing | 快照保留规则挂载到检查点回溯机制。 |
 | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | 受边界约束 | 检查点是会话级恢复，不替代 Git 版本控制 | 检查点快照只承担会话级恢复，长期历史仍由版本控制承担。 |
+| auth login 保存失败退出码与诊断 | integrates with | claude auth login 登录命令（--email/--sso/--console） | 官方 changelog/文档条目挂载到既有分组。 |
+| Read / @提及 / 压缩在无写入命名管道上的 20 秒超时 | integrates with | Artifact 制品发布工具 | 官方 changelog/文档条目挂载到既有分组。 |
+| /permissions 拒绝启动即跳过的规则并说明原因 | integrates with | PermissionRequest 权限请求事件 | 官方 changelog/文档条目挂载到既有分组。 |
+| /context 全屏输出精简与单位图例 | integrates with | /context all 确认已加载指令文件 | 官方 changelog/文档条目挂载到既有分组。 |
+| /usage 在多历史会话场景的峰值内存与速度改进 | integrates with | /usage 连接中 MCP 工具调用记账修复 | 官方 changelog/文档条目挂载到既有分组。 |
+| Code Mode 发布 Artifact 前读取制品并更新已有制品 | integrates with | Artifact 制品发布工具 | 官方 changelog/文档条目挂载到既有分组。 |
+| 工具搜索完整展示适配窗口的长 MCP 工具描述 | integrates with | 文件搜索 Glob / Grep | 官方 changelog/文档条目挂载到既有分组。 |
+| Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip | integrates with | 文件搜索 Glob / Grep | 官方 changelog/文档条目挂载到既有分组。 |
+| Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回 | integrates with | Glob 文件模式匹配工具 | 官方 changelog/文档条目挂载到既有分组。 |
+| 代理/网关请求体积限制下长会话与 /compact 恢复改进 | integrates with | 检查点回溯 Checkpointing | 官方 changelog/文档条目挂载到既有分组。 |
+| PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 | integrates with | PermissionRequest / PermissionDenied | 官方 changelog/文档条目挂载到既有分组。 |
+| awsCredentialExport 10 分钟超时，不再永久等待 | constrained by | 网络与外部服务边界 | 官方 changelog/文档条目挂载到既有分组。 |
+| 语音口述输入 Tap-mode Voice Dictation | integrates with | SendFeedback 反馈草稿工具 | 官方 changelog/文档条目挂载到既有分组。 |
+| Product | 归类为 | Managed Agents 托管代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | 用户级用户设置文件 ~/.claude/settings.json | TBox 类层级归类边。 |
+| Capability | 归类为 | 共享项目设置 .claude/settings.json | TBox 类层级归类边。 |
+| Capability | 归类为 | 项目本地设置 .claude/settings.local.json | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管设置 managed-settings.json / MDM / 控制台 | TBox 类层级归类边。 |
+| Capability | 归类为 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | TBox 类层级归类边。 |
+| Capability | 归类为 | 记忆保留与 transcript 清理扫描 | TBox 类层级归类边。 |
+| Capability | 归类为 | 压缩后指令重读重注入机制 | TBox 类层级归类边。 |
+| Capability | 归类为 | 按需记忆回读（文件工具触发） | TBox 类层级归类边。 |
+| Capability | 归类为 | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | TBox 类层级归类边。 |
+| Capability | 归类为 | Explore 只读探索子代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | Plan 计划研究子代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | General-purpose 通用子代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | 子代理定义（prompt/frontmatter 字段集） | TBox 类层级归类边。 |
+| Capability | 归类为 | 子代理作用域：用户/项目/托管/插件/CLI 临时 | TBox 类层级归类边。 |
+| Capability | 归类为 | 委派模式：自然语言 / @-mention / 会话级 --agent | TBox 类层级归类边。 |
+| Capability | 归类为 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | TBox 类层级归类边。 |
+| Capability | 归类为 | Fork 模式与子代理等待开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | Claude Mods 插件深度行为修改机制 | TBox 类层级归类边。 |
+| Capability | 归类为 | You should know 内置监督侧代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | agent.spawn 队友派生与代理状态查询 | TBox 类层级归类边。 |
+| Capability | 归类为 | LLM 网关提示头（类/类型/时长/压缩标记） | TBox 类层级归类边。 |
+| Capability | 归类为 | OpenTelemetry user_prompt prompt_text 字段 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 断线通知与自动重连放弃提示 | TBox 类层级归类边。 |
+| Capability | 归类为 | 按模型保存自动压缩窗口 | TBox 类层级归类边。 |
+| Capability | 归类为 | 堆叠权限请求计数提示（如 2 of 5） | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 社区泄露源码事件背景（2026-03 npm source map） | TBox 类层级归类边。 |
+| Capability | 归类为 | 未公开内部特性（社区传闻，官方文档未列） | TBox 类层级归类边。 |
+| Capability | 归类为 | 系统提示词分段构建与缓存分界（社区逆向观察） | TBox 类层级归类边。 |
+| Capability | 归类为 | 两段式自动审批分类器（社区逆向观察） | TBox 类层级归类边。 |
+| Product | 归类为 | 社区第三方重实现项目（非 Anthropic 官方） | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 第三方客户端限制与请求校验（社区逆向观察） | TBox 类层级归类边。 |
+| Capability | 归类为 | 权限规则求值顺序：deny → ask → allow | TBox 类层级归类边。 |
+| Capability | 归类为 | 工具输入参数匹配规则 Tool(param:value) | TBox 类层级归类边。 |
+| Capability | 归类为 | 权限规则通配符模式（* 与 :* 后缀） | TBox 类层级归类边。 |
+| Capability | 归类为 | 附加工作目录权限范围 | TBox 类层级归类边。 |
+| Capability | 归类为 | 命令行 --settings 会话级覆盖 | TBox 类层级归类边。 |
+| Capability | 归类为 | 环境变量与设置键配对覆盖 | TBox 类层级归类边。 |
+| Capability | 归类为 | 列表型设置键合并而非覆盖 | TBox 类层级归类边。 |
+| Capability | 归类为 | 云会话设置可达范围 | TBox 类层级归类边。 |
+| Capability | 归类为 | Team lead 团队主会话（协调者） | TBox 类层级归类边。 |
+| Capability | 归类为 | Teammate 独立队友会话 | TBox 类层级归类边。 |
+| Capability | 归类为 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | TBox 类层级归类边。 |
+| Capability | 归类为 | Agent mailbox 消息邮箱（JSON 收件箱文件） | TBox 类层级归类边。 |
+| Capability | 归类为 | 任务认领文件锁（防并发竞态） | TBox 类层级归类边。 |
+| Capability | 归类为 | 队友上下文加载：项目上下文与派生提示，不带主会话历史 | TBox 类层级归类边。 |
+| Capability | 归类为 | 队友角色复用子代理定义 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁） | TBox 类层级归类边。 |
+| Capability | 归类为 | 多云仓库云会话仅读取 enabledPlugins 与 extraKnownMarketplaces | TBox 类层级归类边。 |
+| Capability | 归类为 | 用户级设置 ~/.claude/settings.json | TBox 类层级归类边。 |
+| Capability | 归类为 | 共享项目设置 .claude/settings.json | TBox 类层级归类边。 |
+| Capability | 归类为 | 项目本地设置 .claude/settings.local.json | TBox 类层级归类边。 |
+| Capability | 归类为 | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | TBox 类层级归类边。 |
+| Capability | 归类为 | 列表型设置键合并而非整体覆盖 | TBox 类层级归类边。 |
+| Capability | 归类为 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | TBox 类层级归类边。 |
+| Capability | 归类为 | fallbackModel 有序回退模型链 | TBox 类层级归类边。 |
+| Capability | 归类为 | modelPicker 模型选择器列表与替换标志 | TBox 类层级归类边。 |
+| Capability | 归类为 | modelSettings 分模型设置（与 effortLevel 联合解析） | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管设置优先级例外：限制性键可覆盖托管默认 | TBox 类层级归类边。 |
+| Capability | 归类为 | 环境变量与设置键配对覆盖规则（非层级栈） | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP stdio 本地进程传输 | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP HTTP / SSE / WebSocket 远程传输 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude mcp add / add-json 配置命令 | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP roots/list 工作目录边界请求 | TBox 类层级归类边。 |
+| Capability | 归类为 | stdio Server 断开时的进程信号收尾顺序 | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件捆绑 MCP 的工具名与作用域命名规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude mcp serve 将 Claude Code 自身作为 MCP Server | TBox 类层级归类边。 |
+| Capability | 归类为 | --add-dir 附加工作目录授权 | TBox 类层级归类边。 |
+| Capability | 归类为 | --advisor 服务端 advisor 工具模型指定 | TBox 类层级归类边。 |
+| Capability | 归类为 | --safe-mode 全自定义禁用排障模式 | TBox 类层级归类边。 |
+| Capability | 归类为 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | TBox 类层级归类边。 |
+| Capability | 归类为 | --system-prompt / --system-prompt-file / --system-prompt-snapshot | TBox 类层级归类边。 |
+| Capability | 归类为 | --tools 内置工具允许清单限制 | TBox 类层级归类边。 |
+| Capability | 归类为 | --no-session-persistence 关闭会话落盘 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 内置工具能力 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK Hooks 生命周期钩子 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 子代理派生能力 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 权限控制能力 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 会话持久与恢复能力 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 技能/命令/记忆自动加载 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 插件打包加载能力 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 实时流式响应接口 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 结构化输出接口 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 外接 MCP 工具能力 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 成本与用量追踪 | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | SDK 待办跟踪能力 | TBox 类层级归类边。 |
+| CIIntegration | 归类为 | Action 交互模式（@claude 触发短语） | TBox 类层级归类边。 |
+| CIIntegration | 归类为 | Action 自动化模式（prompt 输入直跑） | TBox 类层级归类边。 |
+| CIIntegration | 归类为 | 触发者写权限检查 | TBox 类层级归类边。 |
+| CIIntegration | 归类为 | 触发者人类身份检查（防机器人循环） | TBox 类层级归类边。 |
+| CIIntegration | 归类为 | Action 常用输入参数集 | TBox 类层级归类边。 |
+| CIIntegration | 归类为 | 定时计划工作流运行（cron schedule） | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | CI 凭证保密边界（GitHub Secrets） | TBox 类层级归类边。 |
+| Capability | 归类为 | Hook matcher 匹配组过滤层 | TBox 类层级归类边。 |
+| Capability | 归类为 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | Hook 决策优先级 deny > defer > ask > allow | TBox 类层级归类边。 |
+| Capability | 归类为 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | TBox 类层级归类边。 |
+| Capability | 归类为 | 压缩后技能保留预算（每技能前 5000 tokens / 合计 25000） | TBox 类层级归类边。 |
+| Capability | 归类为 | 技能参数占位符 $ARGUMENTS | TBox 类层级归类边。 |
+| Capability | 归类为 | disableBundledSkills 内置技能关闭设置 | TBox 类层级归类边。 |
+| Capability | 归类为 | 项目级 MCP 配置 .mcp.json（团队共享与审批） | TBox 类层级归类边。 |
+| Protocol | 归类为 | type: sdk 进程内 Server（仅 SDK 宿主应用可注册） | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP Server 来源 provenance（plugin/sdk/user/project 等） | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude update 版本更新命令 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude install [version] 原生二进制安装/重装 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude auth login 登录命令（--email/--sso/--console） | TBox 类层级归类边。 |
+| Capability | 归类为 | claude auth logout 登出命令 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude auth status 认证状态 JSON 查询 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude agents 代理视图（后台会话监控与派发） | TBox 类层级归类边。 |
+| Capability | 归类为 | claude attach 附加到后台会话 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude auto-mode defaults 内置分类规则导出 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude auto-mode reset 分类配置重置 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude daemon logs 后台监督进程日志跟随 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude daemon run 前台运行监督进程 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude daemon status 监督进程状态诊断 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude daemon stop 停止监督进程 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude doctor 安装与设置只读诊断 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude import 跨代理配置导入 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude logs 后台会话近期输出查询 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude mcp login MCP Server OAuth 登录 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude mcp logout 清除 MCP Server OAuth 凭证 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude respawn 重启后台会话 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude stop / kill 停止后台会话 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude self-hosted-runner 自托管环境注册进程 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude setup-token CI/脚本长生命周期令牌生成 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude ultrareview 非交互代码审查 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude gateway 自托管 Claude apps 网关服务 | TBox 类层级归类边。 |
+| Capability | 归类为 | 定位相关代码（探索式窄化提问流程） | TBox 类层级归类边。 |
+| Capability | 归类为 | 笔记与非代码目录工作流 | TBox 类层级归类边。 |
+| Capability | 归类为 | 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管优先级例外：限制性值覆盖托管设置 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 受保护路径（.git / .claude 目录）写入限制 | TBox 类层级归类边。 |
+| Capability | 归类为 | Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS | TBox 类层级归类边。 |
+| Capability | 归类为 | 代理面板：队友选择/消息/空闲折叠显示 | TBox 类层级归类边。 |
+| Capability | 归类为 | 任务分派模式：Lead 指派与队友自认领 | TBox 类层级归类边。 |
+| Capability | 归类为 | Mailbox 条目格式校验与写失败语义 | TBox 类层级归类边。 |
+| Capability | 归类为 | 团队本地存储布局：config.json 与 tasks 目录 | TBox 类层级归类边。 |
+| Capability | 归类为 | 会话与 PR 关联及 --from-pr 恢复 | TBox 类层级归类边。 |
+| Capability | 归类为 | @ 文件/目录/MCP 资源引用语法与限制 | TBox 类层级归类边。 |
+| Capability | 归类为 | 队友模型选择优先级（派生提示指定优先） | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP Server 注册作用域（local/project/user）与配置文件 | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 | TBox 类层级归类边。 |
+| ModelService | 归类为 | 网关 Bedrock assume_role 跨账号 IAM 角色 | TBox 类层级归类边。 |
+| ModelService | 归类为 | 网关 Bedrock 上游 guardrail {id,version} 绑定 | TBox 类层级归类边。 |
+| Capability | 归类为 | settings attribution:false 隐藏提交与 PR 署名 | TBox 类层级归类边。 |
+| Capability | 归类为 | Remote 会话 Fast mode（host 设置或 /fast） | TBox 类层级归类边。 |
+| Capability | 归类为 | claude plugin eval 插件评测套件运行 | TBox 类层级归类边。 |
+| Capability | 归类为 | /output-style 输出风格列表与切换 | TBox 类层级归类边。 |
+| Capability | 归类为 | Bash 工具结果附带文件改动 diff（bashEditDiffEnabled） | TBox 类层级归类边。 |
+| Capability | 归类为 | OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY | TBox 类层级归类边。 |
+| Capability | 归类为 | maxEffortLevel 设置限制努力级别上限 | TBox 类层级归类边。 |
+| Capability | 归类为 | --system-prompt-snapshot off 每请求新鲜渲染提示词 | TBox 类层级归类边。 |
+| Capability | 归类为 | 子代理 omitClaudeMd 跳过用户/项目/本地 CLAUDE.md | TBox 类层级归类边。 |
+| RepositoryArtifact | 归类为 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | TBox 类层级归类边。 |
+| RepositoryArtifact | 归类为 | Homebrew 安装渠道（claude-code / claude-code@latest cask） | TBox 类层级归类边。 |
+| RepositoryArtifact | 归类为 | WinGet 安装渠道（Anthropic.ClaudeCode） | TBox 类层级归类边。 |
+| Capability | 归类为 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | TBox 类层级归类边。 |
+| Capability | 归类为 | 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） | TBox 类层级归类边。 |
+| Capability | 归类为 | 频道权限提示远程转发（permission relay） | TBox 类层级归类边。 |
+| Capability | 归类为 | CLI 管道非交互批处理（-p 输入流串联） | TBox 类层级归类边。 |
+| Capability | 归类为 | @ 文件引用关闭开关（CLAUDE_CODE_DISABLE_FILE_MENTIONS） | TBox 类层级归类边。 |
+| Capability | 归类为 | 基于文档的自身能力问答（/powerup 交互课程） | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 状态：已连接但工具列表获取失败 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 状态：项目内禁用（disabledMcpServers） | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 状态：被企业托管策略阻止 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 配置条目字段：HTTP url / stdio command+args | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE.md 写入范围原则：只记录代码读不到的信息 | TBox 类层级归类边。 |
+| Capability | 归类为 | 具体提示词写法：文件、症状、验收标准前置 | TBox 类层级归类边。 |
+| Capability | 归类为 | 推理强度由 effort level 控制，普通措辞不提升档位 | TBox 类层级归类边。 |
+| Capability | 归类为 | .worktreeinclude 工作tree复制文件清单 | TBox 类层级归类边。 |
+| Capability | 归类为 | /batch 大规模机械改动拆分工作流 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 市场分层：官方 / 社区 / 第三方 | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件安装作用域：用户 / 项目 / 本地 | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件上下文占用与用量计费 | TBox 类层级归类边。 |
+| Capability | 归类为 | 指令确定性分层：模型决策 vs harness 强制 | TBox 类层级归类边。 |
+| Capability | 归类为 | /goal 目标条件检查（独立模型逐轮校验完成条件） | TBox 类层级归类边。 |
+| Capability | 归类为 | Stop Hook 强制收尾检查（退出码 2 送回继续） | TBox 类层级归类边。 |
+| Capability | 归类为 | /code-review 独立子代理评审（未见对话历史） | TBox 类层级归类边。 |
+| Capability | 归类为 | 无人值守运行五项前置检查 | TBox 类层级归类边。 |
+| Capability | 归类为 | 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） | TBox 类层级归类边。 |
+| Capability | 归类为 | ultrathink 单回合深度推理提示词 | TBox 类层级归类边。 |
+| Capability | 归类为 | 可运行的 pass/fail 自检闭环（测试/构建退出码/lint/截图比对） | TBox 类层级归类边。 |
+| Capability | 归类为 | 频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话 | TBox 类层级归类边。 |
+| Capability | 归类为 | /powerup 交互式功能演示课程 | TBox 类层级归类边。 |
+| Capability | 归类为 | Monorepo / 大型仓库概览流程 | TBox 类层级归类边。 |
+| Capability | 归类为 | 错误复现与堆栈追踪工作流 | TBox 类层级归类边。 |
+| Capability | 归类为 | 小步可测重构工作流 | TBox 类层级归类边。 |
+| Capability | 归类为 | 边界条件测试补全工作流 | TBox 类层级归类边。 |
+| Capability | 归类为 | GitLab MR 创建（glab mr create） | TBox 类层级归类边。 |
+| Capability | 归类为 | 图片上下文三种附加方式 | TBox 类层级归类边。 |
+| Capability | 归类为 | 文档补全风格指定工作流 | TBox 类层级归类边。 |
+| Capability | 归类为 | 设置文件 env 块（普通键，走优先级栈） | TBox 类层级归类边。 |
+| Capability | 归类为 | 环境变量与设置键配对覆盖规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管优先级例外：disableClaudeAiConnectors | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管模型锁定 availableModels / deniedModels | TBox 类层级归类边。 |
+| Capability | 归类为 | 宿主嵌入应用模型配置覆盖（PROVIDER_MANAGED_BY_HOST） | TBox 类层级归类边。 |
+| Capability | 归类为 | ~/.claude.json 全局自持状态文件 | TBox 类层级归类边。 |
+| Capability | 归类为 | isolatePeerMachines 跨机器会话隔离提示 | TBox 类层级归类边。 |
+| Capability | 归类为 | language 响应语言设置键 | TBox 类层级归类边。 |
+| Capability | 归类为 | theme 界面颜色主题键 | TBox 类层级归类边。 |
+| Capability | 归类为 | timeFormat 界面时间格式键 | TBox 类层级归类边。 |
+| Capability | 归类为 | verbose 完整工具输出键 | TBox 类层级归类边。 |
+| Capability | 归类为 | viewMode 会话视图模式键 | TBox 类层级归类边。 |
+| Capability | 归类为 | editorMode 输入键绑定模式 | TBox 类层级归类边。 |
+| Capability | 归类为 | skillOverrides 技能可见性覆盖键 | TBox 类层级归类边。 |
+| Capability | 归类为 | syncClaudeAiSkills 账号技能同步开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | allowedChannelPlugins 频道插件白名单键 | TBox 类层级归类边。 |
+| Capability | 归类为 | blockedMarketplaces 插件市场屏蔽名单 | TBox 类层级归类边。 |
+| Capability | 归类为 | modelSettings 分模型条目字段（effortLevel/maxEffortLevel/autoCompactWindow） | TBox 类层级归类边。 |
+| Capability | 归类为 | PR 描述完善与风险提示流程 | TBox 类层级归类边。 |
+| Capability | 归类为 | 图片拖放/粘贴/路径三种附加方式细节 | TBox 类层级归类边。 |
+| Capability | 归类为 | @ 引用 token 预算与大小上限 | TBox 类层级归类边。 |
+| Capability | 归类为 | @ 引用不触发 PreToolUse Hook 的边界 | TBox 类层级归类边。 |
+| Capability | 归类为 | 计划模式会话内切换（Shift+Tab） | TBox 类层级归类边。 |
+| Capability | 归类为 | crossSessionInbound 跨会话入站接收档位 | TBox 类层级归类边。 |
+| Capability | 归类为 | syncClaudeAiPlugins 与 claude.ai 插件同步开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | enableArtifact / disableArtifact Artifact 工具开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | autoMode.classifyAllShell 全部 shell 命令分类开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | remoteControlAtStartup 启动时遥控连接开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | useAutoModeDuringPlan 计划模式内自动模式开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | advisorModel 服务端顾问模型配置 | TBox 类层级归类边。 |
+| Capability | 归类为 | 云会话设置可达范围规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | Code Mode 代码模式（实验特性，JS 批量工具调用） | TBox 类层级归类边。 |
+| Capability | 归类为 | Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_EXPERIMENTAL_CODE_MODE 环境变量开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | disableClaudeAiConnectors 托管例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | enableArtifact / disableArtifact Artifact 工具开关例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | isolatePeerMachines 对等机器隔离例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | blockReadsOutsideWorkingDirectories 工作区外读阻断例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | denyInsteadOfPrompting 例外键（用户/命令行作用域） | TBox 类层级归类边。 |
+| Capability | 归类为 | autoMode.classifyAllShell 全 Shell 分类例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | remoteControlAtStartup 启动遥控例外键（项目/本地作用域） | TBox 类层级归类边。 |
+| Capability | 归类为 | crossSessionInbound 跨会话入站严格值例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | useAutoModeDuringPlan 计划模式 auto 例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | syncClaudeAiSkills 技能同步例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | syncClaudeAiPlugins 插件同步例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | maxEffortLevel 推理强度上限最低值例外键 | TBox 类层级归类边。 |
+| Capability | 归类为 | 宿主嵌入应用模型配置覆盖（CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST） | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP 服务器发现缓存（cached 状态） | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP list_changed 动态工具更新通知 | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP Apps UI 资源（ui:// URI / HTML profile） | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION | TBox 类层级归类边。 |
+| Capability | 归类为 | 代码库概览：宽泛提问到窄化组件的探索顺序 | TBox 类层级归类边。 |
+| Capability | 归类为 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | TBox 类层级归类边。 |
+| Capability | 归类为 | 委派研究给子代理：只回传结论以保持主上下文清洁 | TBox 类层级归类边。 |
+| Capability | 归类为 | /config 选项落盘位置分流（用户设置 / 项目本地 / 全局状态文件） | TBox 类层级归类边。 |
+| Capability | 归类为 | /model 选择器 s 键切换不保存为用户默认 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 | TBox 类层级归类边。 |
+| Capability | 归类为 | 会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | TBox 类层级归类边。 |
+| Capability | 归类为 | /insights 自动模式权限提示估算建议 | TBox 类层级归类边。 |
+| Capability | 归类为 | Artifact 同时可监听发布数量上限（5 → 10） | TBox 类层级归类边。 |
+| Capability | 归类为 | 设置文件严格 JSON 语法与 Settings Error 报告 | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管来源合并规则（availableModels 等列表不跨托管源合并） | TBox 类层级归类边。 |
+| Capability | 归类为 | 仓库共享设置文件的作用域键限制 | TBox 类层级归类边。 |
+| Capability | 归类为 | Cowork 桌面会话策略读取规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 云会话线程设置可达范围 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CONFIG_DIR 自定义配置目录 | TBox 类层级归类边。 |
+| Capability | 归类为 | 错误修复流程：复现命令与堆栈追踪输入 | TBox 类层级归类边。 |
+| Capability | 归类为 | 小步可测重构流程与向后兼容要求 | TBox 类层级归类边。 |
+| Capability | 归类为 | 测试生成匹配项目既有模式与边界用例 | TBox 类层级归类边。 |
+| Capability | 归类为 | 笔记与非代码目录工作流 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_DISABLE_WEB_FETCH 关闭 WebFetch 工具开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude --desktop 在当前目录或指定会话打开桌面应用 | TBox 类层级归类边。 |
+| Capability | 归类为 | maxProseWidth 宽终端正文宽度上限 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限 | TBox 类层级归类边。 |
+| Capability | 归类为 | load_test_mode 网关配置块（请求构造签名但不发上游） | TBox 类层级归类边。 |
+| Capability | 归类为 | store.readiness_grace_seconds 网关就绪宽限时长 | TBox 类层级归类边。 |
+| Capability | 归类为 | x-claude-code-prompt-id 网关提示头（按用户提示分组请求） | TBox 类层级归类边。 |
+| Capability | 归类为 | tool.output OTel span 事件纳入 MCP/WebFetch/WebSearch 输出 | TBox 类层级归类边。 |
+| Capability | 归类为 | hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 | TBox 类层级归类边。 |
+| Capability | 归类为 | /doctor prompt-audit（别名 /checkup prompt-audit）提示词审计 | TBox 类层级归类边。 |
+| Capability | 归类为 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 | TBox 类层级归类边。 |
+| ModelService | 归类为 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | TBox 类层级归类边。 |
+| ModelService | 归类为 | Claude Opus 5.5（claude-opus-5-5，默认 Opus 模型） | TBox 类层级归类边。 |
+| Capability | 归类为 | Troubleshooting 常见问题排障指南 | TBox 类层级归类边。 |
+| Capability | 归类为 | 宿主嵌入 managedSettings 策略选项（SDK 传入） | TBox 类层级归类边。 |
+| Capability | 归类为 | Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox | TBox 类层级归类边。 |
+| Capability | 归类为 | 仓库共享设置键的信任门禁（allow/additionalDirectories/marketplace/env） | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP bareElicitationCapability 配置项（URL 提示兼容） | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件安装/启停菜单关闭即生效，无需 /reload-plugins | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS 网关模型发现超时 | TBox 类层级归类边。 |
+| Capability | 归类为 | 代理视图 n:<text> 名称与任务过滤（Enter 最佳匹配） | TBox 类层级归类边。 |
+| Capability | 归类为 | 后台命令时限仅无人值守会话（-p/SDK/CI/云）适用 | TBox 类层级归类边。 |
+| Capability | 归类为 | 中断行提示：ctrl+enter 排队消息后的替代操作提示 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP alwaysLoad:false 服务器首回合不阻塞等待 | TBox 类层级归类边。 |
+| Capability | 归类为 | DISABLE_DOCTOR_COMMAND 关闭 /doctor 命令 | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管 model 为起始默认而非锁定；锁定键 availableModels/deniedModels | TBox 类层级归类边。 |
+| Capability | 归类为 | 设置文件 env 块为普通键、走优先级栈 | TBox 类层级归类边。 |
+| Capability | 归类为 | 进程内存上限分类排除（CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE） | TBox 类层级归类边。 |
+| Capability | 归类为 | Glob 对 .gitignore 的忽略开关（CLAUDE_CODE_GLOB_NO_IGNORE） | TBox 类层级归类边。 |
+| Capability | 归类为 | Task 跟踪工具模型可用性与 TodoWrite 回退开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP Apps UI 资源（宿主应用渲染页面，不列入资源枚举） | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | TBox 类层级归类边。 |
+| Capability | 归类为 | 环境变量与设置键配对覆盖规则（非优先级层级） | TBox 类层级归类边。 |
+| Capability | 归类为 | 云会话设置可达范围（项目线程 / 多仓库 / 用户本地排除） | TBox 类层级归类边。 |
+| Capability | 归类为 | 列表型设置键跨作用域合并规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 任务跟踪工具模型可用性与 opt-in 开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | enforceAvailableModels 默认选择受允许列表约束 | TBox 类层级归类边。 |
+| Capability | 归类为 | fastMode 快速模式开关设置键 | TBox 类层级归类边。 |
+| Capability | 归类为 | modelOverrides 模型 ID 到提供商 ID 映射 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_USE_POWERSHELL_TOOL PowerShell 工具开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量 | TBox 类层级归类边。 |
+| Capability | 归类为 | Bash/PowerShell 输出流式落盘与读回限额 | TBox 类层级归类边。 |
+| Capability | 归类为 | Mods $.ui.selection() 全屏选中文本读取 | TBox 类层级归类边。 |
+| Capability | 归类为 | 云会话内置 gh api（无 GitHub CLI 镜像） | TBox 类层级归类边。 |
+| Capability | 归类为 | 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 | TBox 类层级归类边。 |
+| Capability | 归类为 | /code-review --max-findings 发现条数上限参数 | TBox 类层级归类边。 |
+| Capability | 归类为 | 代理视图会话查找与分组跳转快捷键（可重绑定） | TBox 类层级归类边。 |
+| Capability | 归类为 | self-hosted-runner --drain-marker-file 排空标记文件 | TBox 类层级归类边。 |
+| Capability | 归类为 | modelPricing / 网关 pricing 倍率（multiplier ≤10） | TBox 类层级归类边。 |
+| Capability | 归类为 | ReportFindings 发现条目分类 slug（correctness / test-coverage） | TBox 类层级归类边。 |
+| Capability | 归类为 | SendMessage 可选 summary 一行预览（≤200 字符截断） | TBox 类层级归类边。 |
+| Capability | 归类为 | SendUserFile display 呈现模式（render / attach / 默认按类型） | TBox 类层级归类边。 |
+| Capability | 归类为 | WebFetch 超时截止与 CLAUDE_CODE_WEBFETCH_DEADLINE_MS | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 网关访问控制 allow_cidrs 与公网地址告警 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | gatewayInternalNetworks 托管设置放行组织公网 IPv4 段 | TBox 类层级归类边。 |
+| Capability | 归类为 | self-hosted-runner --remove-session-state 会话目录清理 | TBox 类层级归类边。 |
+| Capability | 归类为 | auth status --json 输出 configDirectory 字段 | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件命令 --json 输出与 errorDetails/noteDetails 行字段 | TBox 类层级归类边。 |
+| Capability | 归类为 | 已发布 Artifact 浏览器标签页图标由 Claude 按页面选择 | TBox 类层级归类边。 |
+| Capability | 归类为 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | TBox 类层级归类边。 |
+| Capability | 归类为 | /skills /mcp /plugin 已安装列表全屏滚动条 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP OAuth 本地回调端口绑定失败处理 | TBox 类层级归类边。 |
+| Capability | 归类为 | /compact 与自动压缩对 $ 序列文本的摘要修复 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 工作负载身份联邦 profile 共享 jti 复用 401 修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 服务端分类器默认自动模式（auto mode server-side classifier） | TBox 类层级归类边。 |
+| Capability | 归类为 | VS Code /plan 计划模式命令 | TBox 类层级归类边。 |
+| Capability | 归类为 | Slack 线程原生状态指示与停止按钮 | TBox 类层级归类边。 |
+| Capability | 归类为 | 保留名称插件市场注册守卫 | TBox 类层级归类边。 |
+| Capability | 归类为 | redacted_thinking 块无效时丢弃并重试一次 | TBox 类层级归类边。 |
+| Capability | 归类为 | 压缩摘要被拒时回退模型重试 | TBox 类层级归类边。 |
+| Capability | 归类为 | --bare 会话登录凭据保护 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP URL 提示等待“完成后继续”确认 | TBox 类层级归类边。 |
+| Capability | 归类为 | 自托管 runner 生命周期钩子 Git 协议白名单 | TBox 类层级归类边。 |
+| Capability | 归类为 | Remote Control 过期服务端凭据自动恢复 | TBox 类层级归类边。 |
+| Capability | 归类为 | Bash 权限提示简短原因 | TBox 类层级归类边。 |
+| Capability | 归类为 | managed_settings_resolved OTel 事件（托管设置来源与策略状态） | TBox 类层级归类边。 |
+| Capability | 归类为 | 网关 Postgres 连接超时 store.connect_timeout_seconds | TBox 类层级归类边。 |
+| Capability | 归类为 | 遥测 enduser.sub IdP 主体标识 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 403 insufficient_scope 错误命名缺失权限 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 托管 Hook URL / 环境变量 / 渠道插件不可读时默认拒绝 | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP 2026-07-28 协议 URL-mode 引导 | TBox 类层级归类边。 |
+| Capability | 归类为 | 全屏队友/代理消息点击展开（click-to-expand） | TBox 类层级归类边。 |
+| Capability | 归类为 | claudeCode.lockEditorGroups 编辑器组锁定开关 | TBox 类层级归类边。 |
+| Capability | 归类为 | 云端 Routine 连接缺失时跳过并 72 小时重试 | TBox 类层级归类边。 |
+| Capability | 归类为 | 云会话 diff 视图“Compare against”分支选择器 | TBox 类层级归类边。 |
+| Capability | 归类为 | Claude Tag Guests 访客作用域设置（Inherit/Allow/Channel only/Restrict） | TBox 类层级归类边。 |
+| Capability | 归类为 | Slack 实时进度清单字符上限与重发节流 | TBox 类层级归类边。 |
+| Capability | 归类为 | 代码审查发现条目措辞规范（受影响方/问题位置/修复前置） | TBox 类层级归类边。 |
+| Capability | 归类为 | 组织限额跳过审查的检查运行卡片与 PR 评论说明 | TBox 类层级归类边。 |
+| Capability | 归类为 | 代码审查启动期瞬时失败等待重试 | TBox 类层级归类边。 |
+| Capability | 归类为 | SDK 会话早退时延迟工具调用与已完成结果保留修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 长时工具调用转后台后保留最新 MCP 进度通知 | TBox 类层级归类边。 |
+| Capability | 归类为 | 无状态远程 MCP Server 瞬时 404 后的可用性恢复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 模型选择器跟随 ANTHROPIC_DEFAULT_HAIKU_MODEL 固定版本 | TBox 类层级归类边。 |
+| Capability | 归类为 | 模型回退期间动态工作流各代理模型一致性修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | --plugin-dir 加载失败条目携带目录路径 | TBox 类层级归类边。 |
+| Capability | 归类为 | claude mcp serve 下 Agent 工具可用子代理类型修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server | TBox 类层级归类边。 |
+| Capability | 归类为 | You should know 备注按决策归属切换人称 | TBox 类层级归类边。 |
+| Capability | 归类为 | Artifact 数据库写入超限错误提示容量与释放方式 | TBox 类层级归类边。 |
+| Capability | 归类为 | 自托管 runner 内置 gh api 拒绝命令的等价命令打印与分页跟随 | TBox 类层级归类边。 |
+| Capability | 归类为 | Remote Control 服务端凭据过期期间会话保持连接 | TBox 类层级归类边。 |
+| Capability | 归类为 | 后台命令时限仅适用于无人值守会话 | TBox 类层级归类边。 |
+| Capability | 归类为 | 组织关闭用量额度请求时 /usage-credits 提示适配 | TBox 类层级归类边。 |
+| Capability | 归类为 | effortSlider 快捷键动作（decrease/increase/toggleUltracode） | TBox 类层级归类边。 |
+| Capability | 归类为 | /rate-limit-options 用量限制命令入口 | TBox 类层级归类边。 |
+| Capability | 归类为 | /mcp reconnect all 交互式终端批量重连命令 | TBox 类层级归类边。 |
+| Capability | 归类为 | 网关花费限额美元字段（used_usd/limit_usd/period） | TBox 类层级归类边。 |
+| ModelService | 归类为 | Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 | TBox 类层级归类边。 |
+| ModelService | 归类为 | 会话中途切换模型后输出限额与压缩窗口沿用修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | Remote Control 附件下载失败重试（最多两次） | TBox 类层级归类边。 |
+| Capability | 归类为 | 会话中途关闭 MCP 服务器后工具残留修复 | TBox 类层级归类边。 |
+| Protocol | 归类为 | MCP 列表输出转义字符与换行清理修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 子代理 autoCompactWindow 前置字段（100k–1M tokens） | TBox 类层级归类边。 |
+| Capability | 归类为 | 子代理 prompt / initialPrompt 定义输入字段 | TBox 类层级归类边。 |
+| Capability | 归类为 | 子代理 description 合并超 15k tokens 启动警告 | TBox 类层级归类边。 |
+| Capability | 归类为 | --agents 非交互 JSON 文件路径与空 prompt 定义 | TBox 类层级归类边。 |
+| ModelService | 归类为 | OpenAI GPT / Codex Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | Google Gemini Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | Kimi Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | Qwen Model Service on DashScope / Model Studio | TBox 类层级归类边。 |
+| ModelService | 归类为 | DeepSeek Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | GLM Model Service on Zhipu Open Platform | TBox 类层级归类边。 |
+| ModelService | 归类为 | Tencent Hunyuan Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | MiniMax M-Series Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | Doubao Model Service on Volcengine Ark | TBox 类层级归类边。 |
+| Capability | 归类为 | Background subagent 后台子代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | Foreground subagent 前台子代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | Managed subagent 组织托管子代理定义 | TBox 类层级归类边。 |
+| Capability | 归类为 | Sibling roster 兄弟代理名册 | TBox 类层级归类边。 |
+| Capability | 归类为 | statusline-setup 内置状态行配置代理 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill） | TBox 类层级归类边。 |
+| Capability | 归类为 | 其他会话挂起消息提示新增 “Always deliver” 送达选项 | TBox 类层级归类边。 |
+| Capability | 归类为 | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | TBox 类层级归类边。 |
+| Capability | 归类为 | 会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存 | TBox 类层级归类边。 |
+| Capability | 归类为 | 恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页） | TBox 类层级归类边。 |
+| Capability | 归类为 | 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 | TBox 类层级归类边。 |
+| Capability | 归类为 | 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 | TBox 类层级归类边。 |
+| Capability | 归类为 | 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 | TBox 类层级归类边。 |
+| Capability | 归类为 | 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） | TBox 类层级归类边。 |
+| Capability | 归类为 | 自动模式子代理回报专用 hand-back 调用 | TBox 类层级归类边。 |
+| Protocol | 归类为 | type: sdk MCP 条目跳过并告警规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 远端会话图片发送缩放副本与上传超时修复 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 托管设置文件不可读时告警并启动边界 | TBox 类层级归类边。 |
+| RepositoryArtifact | 归类为 | 插件市场安装更新遵循 GIT_SSH 与 core.sshCommand | TBox 类层级归类边。 |
+| CIIntegration | 归类为 | 自托管 Runner Git LFS pre-push、hooksPath 与提交签名策略 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | MCP OAuth 客户端注册并发与同意边界修复 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 用户插件改写组织托管 MCP 登录工具描述边界 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 托管 allowManagedPermissionRulesOnly 下插件预批准工具边界 | TBox 类层级归类边。 |
+| Capability | 归类为 | /rewind 与 /diff 列表快捷键统一规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | /workflows 运行列表内联终端尺寸规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 自动武装 Artifact 监听空闲 3.5 小时结束规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | --system-prompt 文本与文件形式组合规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 设置文件忽略或关闭遥测变量启动提示 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 应用网关 availableModels 空或遗漏启动模型告警边界 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 托管仅插件 MCP 策略下 claude mcp add 拒绝规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 前台子代理任务跟踪工具缺失修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 恢复子代理与队友重载 MCP 工具定义缓存修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | TBox 类层级归类边。 |
+| Capability | 归类为 | Mod `$.ui.selection()`：返回全屏模式最近选中文本；选择位于单条 transcript 行时返回该行 | TBox 类层级归类边。 |
+| Capability | 归类为 | Ctrl+C 清空提示词后按 Up 恢复草稿，含粘贴文本与图片 | TBox 类层级归类边。 |
+| Capability | 归类为 | /code-review `--max-findings <n>\|all`：覆盖常规发现条数上限；选择沿用至传入 `--max-findings default` | TBox 类层级归类边。 |
+| Capability | 归类为 | Agents 视图 Ctrl+F 按名称查找会话，Alt+↑/↓ 跳转分组；查找、跳转与重命名可在 keybindings.json 重绑 | TBox 类层级归类边。 |
+| Protocol | 归类为 | Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 | TBox 类层级归类边。 |
+| Capability | 归类为 | `claude_code.managed_settings_resolved` OTel 事件：托管设置来源与策略辅助状态；`OTEL_LOG_MANAGED_SETTINGS=1` 记录脱敏设置与摘要 | TBox 类层级归类边。 |
+| Capability | 归类为 | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（1–256）：调高 Workflow 工具单次运行的并发代理上限 | TBox 类层级归类边。 |
+| Capability | 归类为 | `maxEffortLevel` 设置（顶层或 `modelSettings` 下按模型）：在所有提供方限制 effort 等级；用户仍可选更低等级 | TBox 类层级归类边。 |
+| Capability | 归类为 | Monitor 监听始终带截止时间：最长 30 分钟；单提示 `-p` 运行中为 10 分钟；到期通知 Claude 重新武装 | TBox 类层级归类边。 |
+| Capability | 归类为 | `--host-config-snapshot disk\|memory`：主机配置目录超 64 MiB 时避免静默丢失设置、技能、插件与 MCP 服务器 | TBox 类层级归类边。 |
+| Protocol | 归类为 | LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 | TBox 类层级归类边。 |
+| Capability | 归类为 | MCP 会话中断且自动重连放弃后通知用户，并指向 `/mcp` | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件选项表单（Manage plugins 安装配置与后续修改） | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 外部符号链接规则目录的导入审批边界 | TBox 类层级归类边。 |
+| Capability | 归类为 | plugin validate 同目录市场清单误判修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | `.mcp.json` 中 sdk 类型 MCP 条目跳过并告警 | TBox 类层级归类边。 |
+| Capability | 归类为 | Artifact 大页面慢连接压缩上传 | TBox 类层级归类边。 |
+| Capability | 归类为 | 会话恢复已读文件缓存匹配 | TBox 类层级归类边。 |
+| Capability | 归类为 | 内存占用临界警告与安全重启提示 | TBox 类层级归类边。 |
+| ModelService | 归类为 | Meta Llama Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | Mistral AI Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | xAI Grok Model Service | TBox 类层级归类边。 |
+| ModelService | 归类为 | Cohere Model Service | TBox 类层级归类边。 |
+| AgentSDK | 归类为 | OpenAI Agents SDK | TBox 类层级归类边。 |
+| Protocol | 归类为 | Agent2Agent (A2A) Protocol | TBox 类层级归类边。 |
+| Capability | 归类为 | You Should Know 内置 Mod：侧代理观察并提示遗漏事项 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES：非流式超时重发上限 | TBox 类层级归类边。 |
+| Capability | 归类为 | 会话中途切换模型后保留输出上限与自动压缩窗口 | TBox 类层级归类边。 |
+| Capability | 归类为 | Remote Control 附件下载失败重试 | TBox 类层级归类边。 |
+| Capability | 归类为 | 会话中途关闭 MCP 服务器后移除其工具 | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管设置限制 MCP 服务器为插件时拒绝手动添加 | TBox 类层级归类边。 |
+| Capability | 归类为 | 项目与本地设置忽略 OpenTelemetry 导出变量 | TBox 类层级归类边。 |
+| Capability | 归类为 | Worktree 会话加载主仓库项目技能 | TBox 类层级归类边。 |
+| Capability | 归类为 | 恢复后的子代理不重复渲染 MCP 工具定义 | TBox 类层级归类边。 |
+| Capability | 归类为 | 已安装插件提示市场新版本与更新命令 | TBox 类层级归类边。 |
+| Capability | 归类为 | 代理面板行点击后键盘光标跟随选中行 | TBox 类层级归类边。 |
+| Capability | 归类为 | Esc 在代理面板取消选中行而非中断运行回合 | TBox 类层级归类边。 |
+| Capability | 归类为 | 全屏对话框列表支持 PgUp/PgDn 翻页 | TBox 类层级归类边。 |
+| Capability | 归类为 | /heapdump 摘要区分 JS 堆快照与原生内存 | TBox 类层级归类边。 |
+| Capability | 归类为 | Bash edit-diff 临时快照目录自动清理 | TBox 类层级归类边。 |
+| Capability | 归类为 | /workflows 列表新运行时指针与停止动作跟随目标 | TBox 类层级归类边。 |
+| Capability | 归类为 | 无颜色模式下标签对话框保留标签焦点高亮 | TBox 类层级归类边。 |
+| Capability | 归类为 | /plugin 已安装列表鼠标滚轮作用于列表本身 | TBox 类层级归类边。 |
+| Capability | 归类为 | 列表悬停高亮在滚动或过滤后清除 | TBox 类层级归类边。 |
+| Capability | 归类为 | 窄终端长列表行截断为省略号而非换行 | TBox 类层级归类边。 |
+| Capability | 归类为 | /hooks 与 /mcp 详情窄终端长值不覆盖下一行 | TBox 类层级归类边。 |
+| Capability | 归类为 | 列表状态选项支持屏幕阅读器数字选择 | TBox 类层级归类边。 |
+| Capability | 归类为 | Windows Bash 写入 TMPDIR 不再权限拒绝 | TBox 类层级归类边。 |
+| Capability | 归类为 | Windows 并发会话不互删 claude.exe 备份 | TBox 类层级归类边。 |
+| Capability | 归类为 | 托管设置与策略获取不对注定失败请求重试 | TBox 类层级归类边。 |
+| Capability | 归类为 | 启动首帧前不阻塞读取 Git、遥测与模型升级检查 | TBox 类层级归类边。 |
+| Capability | 归类为 | 长会话恢复文件缓存匹配读取时状态 | TBox 类层级归类边。 |
+| Capability | 归类为 | 压缩超长会话恢复速度改善 | TBox 类层级归类边。 |
+| Capability | 归类为 | 超大首提示词单独摘要以恢复超长提示会话 | TBox 类层级归类边。 |
+| Capability | 归类为 | 新进程恢复会话后自动模式复用提示缓存 | TBox 类层级归类边。 |
+| Capability | 归类为 | 自动模式拒绝覆盖结果而非仅原命令 | TBox 类层级归类边。 |
+| Capability | 归类为 | 危险 rm 检查覆盖变量派生目录与反斜杠目标 | TBox 类层级归类边。 |
+| Capability | 归类为 | macOS 本地开发服务器端口绑定失败指向沙箱网络配置 | TBox 类层级归类边。 |
+| Capability | 归类为 | --agents 接受 JSON 文件路径并允许空 prompt | TBox 类层级归类边。 |
+| Capability | 归类为 | /batch 在 WorktreeCreate Hook 提供工作树时运行 | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件 Hook 未引用 CLAUDE_PLUGIN_ROOT 时校验告警 | TBox 类层级归类边。 |
+| Capability | 归类为 | /deep-research 长研究简报移除未用必填字段 | TBox 类层级归类边。 |
+| Capability | 归类为 | 制品页面设计技能要求平实直接文字 | TBox 类层级归类边。 |
+| Capability | 归类为 | 慢连接下大页面制品压缩上传 | TBox 类层级归类边。 |
+| Capability | 归类为 | CLAUDE.md 启动通知合并统计指令文件与 @-imports | TBox 类层级归类边。 |
+| Capability | 归类为 | 调试日志标注被启动环境覆盖忽略的设置 env 变量 | TBox 类层级归类边。 |
+| Capability | 归类为 | 标签对话框键盘焦点在标签行与内容间转移 | TBox 类层级归类边。 |
+| Capability | 归类为 | /help 与 /sandbox 标签列表内方向键切换 | TBox 类层级归类边。 |
+| Capability | 归类为 | 安装/桌面/权限/插件提示使用标准对话框框架 | TBox 类层级归类边。 |
+| Capability | 归类为 | /workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作 | TBox 类层级归类边。 |
+| Capability | 归类为 | 插件详情与远程控制菜单支持 Home/End 与点击 | TBox 类层级归类边。 |
+| Capability | 归类为 | 后台工作流行展示名称、进度、代理数、耗时与 token | TBox 类层级归类边。 |
+| Capability | 归类为 | /plugin 已安装列表按状态、名称、类型、详情对齐 | TBox 类层级归类边。 |
+| Capability | 归类为 | /skills 列表名称在前、开关单列、窄终端单行 | TBox 类层级归类边。 |
+| Capability | 归类为 | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 | TBox 类层级归类边。 |
+| Product | 归类为 | Agent Teams 分屏面板模式（tmux / iTerm2） | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 检查点还原跳过符号链接与硬链接路径 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 检查点是会话级恢复，不替代 Git 版本控制 | TBox 类层级归类边。 |
+| ModelService | 归类为 | Amazon Bedrock / Nova Model Service | TBox 类层级归类边。 |
+| Capability | 归类为 | 压缩进度条：压缩开始计时并流式统计摘要 token | TBox 类层级归类边。 |
+| Capability | 归类为 | Artifact 数据库有序分页查询与查看层级（as_level view） | TBox 类层级归类边。 |
+| Capability | 归类为 | 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 | TBox 类层级归类边。 |
+| Capability | 归类为 | 无头恢复会话退出时保存成本与用量累计 | TBox 类层级归类边。 |
+| Capability | 归类为 | 云会话 /remote-env 读取账号环境数量限制修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 新消息打断回复时避免重复发送同一条回复 | TBox 类层级归类边。 |
+| Capability | 归类为 | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | TBox 类层级归类边。 |
+| Capability | 归类为 | Worktree 拒绝符号链接目录或硬链接 Git 布局检出 | TBox 类层级归类边。 |
+| Capability | 归类为 | IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | Agent 工具 name 参数误派生嵌套队友修复 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | MDM 托管策略缓慢读取重试与超时报告边界 | TBox 类层级归类边。 |
+| Capability | 归类为 | Send-Now 快捷键：打断当前回合并发送排队消息 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | TBox 类层级归类边。 |
+| RepositoryArtifact | 归类为 | 队友收件箱 ~/.claude/teams/{team-name}/inboxes/{agent-name}.json | TBox 类层级归类边。 |
+| Capability | 归类为 | 团队任务依赖：完成任务自动解除下游阻塞 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | TBox 类层级归类边。 |
+| Capability | 归类为 | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | TBox 类层级归类边。 |
+| Capability | 归类为 | auth login 保存失败退出码与诊断 | TBox 类层级归类边。 |
+| Capability | 归类为 | /context 全屏输出精简与单位图例 | TBox 类层级归类边。 |
+| Capability | 归类为 | /usage 在多历史会话场景的峰值内存与速度改进 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | awsCredentialExport 10 分钟超时，不再永久等待 | TBox 类层级归类边。 |
+| Capability | 归类为 | 语音口述输入 Tap-mode Voice Dictation | TBox 类层级归类边。 |
 
 ## 边界规则
 

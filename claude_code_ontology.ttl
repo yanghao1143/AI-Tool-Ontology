@@ -6107,6 +6107,71 @@
     rdfs:comment "记录检查点快照的保留边界：最近 100 个检查点保留文件快照，旧快照随会话最后保存时间默认约 30 天清理；缺失快照的检查点只能还原对话或提示失败。" ;
     :licenseStatus "official-public-document-entry" .
 
+:fix_auth_login_save_failure_exit_code a :Capability ;
+    rdfs:label "auth login 保存失败退出码与诊断" ;
+    rdfs:comment "claude auth login 在 claude.ai 登录无法保存时退出码为 1，并提示检查残留锁文件或磁盘已满；不把成功误报为 Login successful。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:fix_read_named_pipe_timeout_hang a :Tool ;
+    rdfs:label "Read / @提及 / 压缩在无写入命名管道上的 20 秒超时" ;
+    rdfs:comment "针对未被写入的命名管道（如被锁定 secrets manager 挂载的 .env），Read、@提及和压缩不再挂起，超过 20 秒失败。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:feat_permission_refuse_skipped_rule_reason a :PermissionMode ;
+    rdfs:label "/permissions 拒绝启动即跳过的规则并说明原因" ;
+    rdfs:comment "权限规则若下次启动会被跳过（例如未指定工具名的 rm -rf），/permissions 拒绝该规则并展示原因。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:feat_context_fullscreen_shorter_output a :Capability ;
+    rdfs:label "/context 全屏输出精简与单位图例" ;
+    rdfs:comment "/context 在全屏模式缩短输出，减少短窗口滚动；图例只标注一次单位。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:improvement_usage_memory_many_sessions a :Capability ;
+    rdfs:label "/usage 在多历史会话场景的峰值内存与速度改进" ;
+    rdfs:comment "针对近期会话较多的机器，优化 /usage 峰值内存占用和速度；属于性能改进条目，不记录内部算法实现。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:improvement_artifact_publish_existing_update a :Tool ;
+    rdfs:label "Code Mode 发布 Artifact 前读取制品并更新已有制品" ;
+    rdfs:comment "Code Mode 丢弃 worktree 变更前需确认；发布前读取 artifact 文件，并更新已有 artifact 而非重复创建。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:improvement_mcp_tool_search_description_whole a :Tool ;
+    rdfs:label "工具搜索完整展示适配窗口的长 MCP 工具描述" ;
+    rdfs:comment "Code Mode 工具搜索在长 MCP 工具描述可放入窗口时完整展示，避免描述截断导致错误调用。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:fix_linux_clipboard_package_message a :Tool ;
+    rdfs:label "Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip" ;
+    rdfs:comment "Linux 无法从剪贴板读取图片时，Ctrl+V 提示明确需安装 wl-clipboard 或 xclip 对应包。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:improvement_glob_parallel_windows_many_cores a :Tool ;
+    rdfs:label "Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回" ;
+    rdfs:comment "6 核及以上 Windows 机器上，Glob 并行遍历大目录；搜索达到时间限制时返回已发现结果。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:improvement_proxy_413_compact_recovery a :Session ;
+    rdfs:label "代理/网关请求体积限制下长会话与 /compact 恢复改进" ;
+    rdfs:comment "在代理或网关限制请求大小、每条消息和 /compact 返回 413 的场景下，改善长会话恢复能力。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:fix_prompt_hint_selected_text_fullscreen_label a :HookEvent ;
+    rdfs:label "PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示" ;
+    rdfs:comment "Mod 的 PromptHint hook 收到的 hint 在全屏页脚右侧已有标签时，不再包含选中文本片段。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:feat_aws_credential_export_timeout_10m a :SecurityBoundary ;
+    rdfs:label "awsCredentialExport 10 分钟超时，不再永久等待" ;
+    rdfs:comment "AWS 凭证导出动作设置 10 分钟超时，避免一直等待；凭证可用性和 AWS 权限以官方文档为准。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:cap_voice_dictation a :Capability ;
+    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
+    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -11536,3 +11601,1638 @@
 
 :checkpoint_snapshot_retention_30d :constrained_by :checkpoint_version_control_boundary ;
     :relationNote "检查点快照只承担会话级恢复，长期历史仍由版本控制承担。" .
+
+:fix_auth_login_save_failure_exit_code :integrates_with :cli_cmd_auth_login ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:fix_read_named_pipe_timeout_hang :integrates_with :tool_artifact ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:feat_permission_refuse_skipped_rule_reason :integrates_with :hook_event_permission_request ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:feat_context_fullscreen_shorter_output :integrates_with :bp_context_all ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:improvement_usage_memory_many_sessions :integrates_with :fix_usage_mcp_server_tool_call_crediting_connecting ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:improvement_artifact_publish_existing_update :integrates_with :tool_artifact ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:improvement_mcp_tool_search_description_whole :integrates_with :tool_search_files ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:fix_linux_clipboard_package_message :integrates_with :tool_search_files ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:improvement_glob_parallel_windows_many_cores :integrates_with :tool_glob ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:improvement_proxy_413_compact_recovery :integrates_with :session_checkpoint ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:fix_prompt_hint_selected_text_fullscreen_label :integrates_with :hook_permission ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:feat_aws_credential_export_timeout_10m :constrained_by :boundary_network ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:cap_voice_dictation :integrates_with :tool_send_feedback ;
+    :relationNote "官方 changelog/文档条目挂载到既有分组。" .
+
+:class:Product :instance_of :managed_agents ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_user ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_project_shared ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_project_local ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_managed ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_precedence ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mem_retention_sweep ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mem_compaction_reinject ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mem_on_demand_recall ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mem_scope_user_project ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_explore ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_plan ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_general ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_agent_definition ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_delegation ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_context ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_fork_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mods ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_you_should_know ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_agent_spawn ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_gateway_headers ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_otel_prompt_text ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_disconnect ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_autocompact_model ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_perm_stack_count ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :community_leak_event ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :internal_undocumented ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :internal_prompt_builder ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :internal_classifier ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Product :instance_of :community_reimpl ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :closed_attestation ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :perm_rule_eval_order ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :perm_param_match ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :perm_wildcard_pattern ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :perm_additional_dirs ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_cli_override ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_env_var_pair ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_list_merge ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_cloud_session_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_lead ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_teammate ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_task_list ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_mailbox ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_file_lock ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_context_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_roles_reuse ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :checkpoint_limits ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_managed_model_lock ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_cloud_repo_keys ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_user_settings ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_project_shared ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_project_local ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_precedence_stack ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_list_merge ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_config_menu ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_fallback_model ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_model_picker ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_model_settings ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_managed_restrictive ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_env_pairing ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_transport_stdio ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_transport_http_sse_ws ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_cli_add ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_roots_list ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_server_shutdown ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_plugin_naming ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_code_as_server ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_add_dir ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_advisor ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_safe_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_teammate_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_system_prompt_flags ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_tools_allowlist ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_session_persistence ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_cap_builtin_tools ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_cap_hooks ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_cap_subagents ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_cap_permissions ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_cap_sessions ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_cap_skills_memory ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_cap_plugins ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_stream_response ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_structured_output ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_external_tools_mcp ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_cost_usage_track ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :sdk_todos_track ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:CIIntegration :instance_of :ci_mode_interactive ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:CIIntegration :instance_of :ci_mode_automation ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:CIIntegration :instance_of :ci_trigger_write_access ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:CIIntegration :instance_of :ci_trigger_human_actor ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:CIIntegration :instance_of :ci_action_params ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:CIIntegration :instance_of :ci_schedule_run ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :ci_secrets_boundary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :hook_matcher_group ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :hook_handler_types ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :hook_decision_precedence ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :skill_frontmatter_fields ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :skill_compaction_budget ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :skill_arg_placeholder ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :skill_disable_setting ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_scope_project_file ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_type_sdk_host ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_provenance_source ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_managed_config ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_update ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_install ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_auth_login ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_auth_logout ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_auth_status ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_agents_view ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_attach ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_auto_mode_defaults ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_auto_mode_reset ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_daemon_logs ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_daemon_run ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_daemon_status ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_daemon_stop ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_doctor ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_import ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_logs ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_mcp_login ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_mcp_logout ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_respawn ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_stop ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_self_hosted_runner ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_setup_token ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_ultrareview ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_cmd_gateway ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_find_relevant_code ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_notes_noncode_folder ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_schedule_options ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_managed_restrictive_exceptions ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :perm_protected_paths ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_experimental_flag ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_panel_ui ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_task_claim_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_mailbox_validation ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_storage_layout ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_pr_session_link ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_file_mention ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_spawn_model_choice ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_connection_status ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_server_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_oauth_signin ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :feat_gateway_bedrock_role ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :feat_gateway_guardrail ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_commit_attribution_off ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_fast_mode_remote ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_plugin_eval ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_output_style ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_bash_edit_diff ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_otel_repo_attributes ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_max_effort_level ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_system_prompt_snapshot ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_subagent_omit_claude_md ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:RepositoryArtifact :instance_of :install_native_script ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:RepositoryArtifact :instance_of :install_homebrew ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:RepositoryArtifact :instance_of :install_winget ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_third_party_provider ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :chan_allowlist ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :chan_permission_relay ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_cli_pipe ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_disable_file_mentions ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_self_capability_qa ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_status_tools_fetch ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_status_disabled ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_status_blocked_policy ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_config_fields ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_claude_md_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_prompt_specificity ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_effort_control ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_worktree_include ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_batch_migrate ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :plugin_tier ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :plugin_load_layers ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :plugin_install_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :plugin_footprint_context ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_determinism_split ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_goal_condition ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_stop_hook_enforce ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_code_review_subagent ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_unattended_precheck ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_turn_budget ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_ultrathink_turn ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bp_self_check_passfail ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :chan_webhook_receiver ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_powerup_lesson ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_monorepo_overview ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_bug_repro_trace ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_refactor_incremental ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_test_edge_cases ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_pr_glab_mr ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_attach_image_modes ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_docs_style ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_env_block ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_env_var_pair ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_except_disable_connectors ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_managed_model_lock ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_provider_host_override ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_config_global_file ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_isolate_peer_machines ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_language ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_theme ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_time_format ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_verbose ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_view_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_editor_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_skill_overrides ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_sync_skills ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_allowed_channel_plugins ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_blocked_marketplaces ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :set_key_model_settings_entry ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_pr_review_refine ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_image_drag_paste ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_mention_context_budget ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_mention_hook_gap ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_plan_mode_toggle ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_cross_session_inbound ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_sync_ai_plugins ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_artifact_tool ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_auto_classify_all_shell ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_remote_control_startup ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_use_auto_mode_plan ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_advisor_model ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cloud_settings_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_code_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :code_mode_limits ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :env_code_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_disable_connectors ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_artifact_toggle ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_isolate_peer ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_block_reads ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_deny_instead_prompt ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_classify_all_shell ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_remote_startup ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_cross_inbound ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_autocompact_plan ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_sync_skills ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_sync_plugins ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_max_effort ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_host_provider_managed ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_discovery_cache ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_list_changed ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_app_ui_resource ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_tool_search_threshold ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :mcp_protocol_generation ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_overview_broad_to_narrow ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_pr_summary_review ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_delegate_research ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_config_menu_save_targets ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_model_picker_unsaved ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :env_nonstreaming_timeout_retries ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_set_model_mid_session ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_otel_resource_attributes ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_insights_auto_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_artifact_watch_limit ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_strict_json ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_managed_sources_combine ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_repo_file_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_cowork_policy ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_cloud_thread_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_config_dir ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_bug_repro_stacktrace ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_refactor_small_steps ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_test_style_match ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :wf_notes_vault ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :env_web_fetch_disable ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :flag_desktop_open ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_max_prose_width ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_max_mcp_desc_len ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_load_test_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :gateway_readiness_grace ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :gateway_prompt_id_header ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :otel_tool_output_span ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :otel_hook_exec_size ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cmd_doctor_prompt_audit ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cmd_status_telemetry_notice ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :provider_mantle ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :provider_opus55 ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :guide_troubleshooting ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_host_managed_settings ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_cowork_sandbox_policy ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_repo_key_trust_gate ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_bare_elicitation_capability ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_plugin_live_reload ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_gateway_discovery_timeout ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_agents_view_n_filter ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_bg_limit_unattended_only ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_interrupted_hint_queue ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_always_load_false ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_disable_doctor_env ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_managed_model_default ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_env_block_ordinary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_memory_cgroup ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_glob_gitignore ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_task_tool_availability ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_apps_ui_resource ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_managed_source ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_env_pair_rule ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_cloud_thread_settings ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :setting_list_merge ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :tool_task_availability ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_enforce_avail ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_fast_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cfg_model_overrides ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :env_powershell_tool ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :env_enable_todo_tools ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :tool_bash_output_limits ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mod_ui_selection ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_gh_api_builtin ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_oauth_reauth ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_code_review_max_findings ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_agents_view_keybind ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_runner_drain_marker ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_model_pricing_multiplier ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_report_findings_category ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_send_message_summary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_send_user_file_display ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_webfetch_deadline ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :feat_gateway_allow_cidrs ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :feat_gateway_internal_networks ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_runner_remove_session_state ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_auth_config_directory ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_plugin_json_flags ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_artifact_tab_icons ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_validate_checks ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_list_scrollbar ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_oauth_callback_port ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_compact_dollar_text ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :feat_workload_identity_federation ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_server_classifier_default ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_vscode_plan_command ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_slack_thread_status ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :plugin_reserved_marketplace_guard ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_redacted_thinking_retry ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_compaction_fallback_model ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_bare_session_login_guard ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_url_done_prompt ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :runner_git_protocol_allowlist ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_remote_credential_recovery ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_bash_permission_short_reason ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_otel_managed_settings_resolved ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_gateway_store_timeout ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_otel_enduser_sub ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_startup_wait_ms ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_403_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :feat_managed_hook_urls_default_deny ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :feat_mcp_protocol_elicit_20260728 ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_teammate_expand ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_vscode_lock_editor_groups ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_cloud_routine_retry ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_cloud_compare_branch ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_slack_guest_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_slack_progress_cap ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_review_finding_wording ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_review_limit_card ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_review_transient_retry ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_sdk_deferred_tool_recovery ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_progress_background ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_404_recover ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_model_picker_haiku_pin ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_workflow_fallback_model ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_plugin_dir_error_path ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_serve_agent_list ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_cloud_session_first_turn_mcp ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_should_know_note_attribution ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_artifact_db_limit_error ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_runner_gh_api_fallback ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_remote_control_credential_renewal ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_bg_command_limit_unattended ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_usage_credits_org_off ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_keybindings_effort ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_rate_limit_options ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_mcp_reconnect_all ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_spend_limit_usd_fields ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :feat_sonnet_5_5_model ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :fix_mid_session_model_limits ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_remote_control_file_retry ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_mcp_tools_after_off ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :fix_mcp_list_escape ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_auto_compact_window_field ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_initial_prompt_field ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sa_description_startup_token_warning ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cli_agents_json_file_definition ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_openai_gpt_codex ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_gemini_series ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_kimi_series ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_qwen_series ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_deepseek_series ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_glm_series ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_hunyuan_series ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_minimax_series ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_doubao_series ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :bg_subagent ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fg_subagent ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :managed_subagent ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :sibling_roster ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :statusline_setup_agent ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_skills_from_mcp_beta ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_held_message_always_deliver ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_otel_assistant_response_event ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_session_save_partial_warning ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_resume_messages_not_loaded_notice ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_cloud_scheduled_task_rename ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_model_switch_keep_effort ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_feedback_draft_not_now ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_oat02_runner_token_prefix ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_subagent_auto_mode_handback ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :fix_mcp_sdk_entry_skipped_warning ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_remote_session_image_scale_timeout ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_managed_settings_unreadable_start_warning ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:RepositoryArtifact :instance_of :fix_plugin_ssh_git_ssh_command ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:CIIntegration :instance_of :fix_self_hosted_runner_git_hooks_policy ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_mcp_connector_oauth_registration ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_plugin_org_managed_mcp_signin_tools ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_plugin_preapproved_tools_managed_rule_boundary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_rewind_diff_list_keybinding_alignment ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_workflow_list_inline_terminal_size ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_artifact_watch_idle_timeout ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_system_prompt_text_and_file_combined ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_telemetry_variable_startup_notice ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_gateway_missing_available_models_policy ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_mcp_add_managed_plugin_only_refusal ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_subagent_foreground_task_tools ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_subagent_reloaded_mcp_tool_definitions_cache ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :agent_spawn_teammates ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :ui_selection_mods ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :prompt_draft_recovery_ctrlc_up ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :code_review_max_findings_cli ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :agents_view_ctrlf_group_jump_keybindings ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :bedrock_gateway_assume_role ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :managed_settings_resolved_otel_event ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :workflow_max_concurrent_agents_setting ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :max_effort_level_setting ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :monitor_watch_deadline_30_min ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :host_config_snapshot_option ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :gateway_hint_headers ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :mcp_disconnect_reconnect_giveup_notification ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_plugin_options_form ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_external_rules_symlink_approval ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_plugin_marketplace_manifest_validate ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_mcp_sdk_entry_skip_warning ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_artifact_large_page_compressed_upload ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_resumed_session_file_read_cache ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_memory_critical_usage_warning ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_meta_llama ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_mistral ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_xai_grok ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_cohere ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:AgentSDK :instance_of :product_openai_agents_sdk ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Protocol :instance_of :proto_a2a ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_you_should_know_mod ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_nonstreaming_timeout_retries ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_mid_session_model_output_limit_preserved ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_remote_control_attachment_retry ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_mid_session_mcp_server_tools_removed ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_managed_mcp_plugin_restriction_refusal ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_otel_settings_variables_ignored ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_worktree_session_project_skills_load ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_resumed_subagent_mcp_definitions_not_rerendered ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_plugin_install_newer_version_update_hint ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_agent_panel_keyboard_cursor_follow ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_agent_panel_escape_deselects_row ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_dialog_list_fullscreen_paging_keys ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_heapdump_native_js_classification ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_bash_edit_diff_snapshot_cleanup ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_workflow_list_run_pointer_and_stop_fix ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_tabbed_dialog_no_color_tab_focus_highlight ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_plugin_installed_list_mouse_wheel_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_list_hover_highlight_after_filter ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_narrow_list_row_ellipsis_wrap ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_hook_mcp_detail_narrow_value_wrap ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_list_screen_reader_number_selection ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_windows_tmpdir_bash_permission ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_windows_session_backup_exe_race ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_startup_policy_fetch_no_retry ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_startup_nonblocking_git_telemetry_model_checks ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_resumed_file_cache_matches_read_state ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_compacted_long_session_resume_speed ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_large_first_prompt_summary_recovery ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_auto_mode_prompt_cache_reused_after_resume ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_auto_mode_denial_outcome_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_dangerous_rm_variable_target_check ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_macos_local_binding_sandbox_guidance ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_agents_json_file_and_empty_prompt ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_batch_worktree_hook_support ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_plugin_hook_root_quote_validation_warning ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_deep_research_scope_required_fields ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_artifact_design_plain_prose_skill ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_large_artifact_compressed_upload ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_claude_md_startup_notice_instruction_file_count ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_debug_env_variable_ignored_source_naming ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_tabbed_dialog_keyboard_focus_transfer ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_help_sandbox_tab_list_key_navigation ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_standard_dialog_frame_prompts ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_workflow_mcp_list_paging_and_mouse ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_plugin_detail_menu_home_end_click ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_background_workflow_row_progress_fields ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_plugin_installed_list_column_alignment ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_skills_list_name_onoff_single_line ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_idle_row_collapse ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Product :instance_of :team_split_pane_mode ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :team_no_nested_teams_boundary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :checkpoint_symlink_hardlink_skip ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :checkpoint_version_control_boundary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:ModelService :instance_of :model_aws_bedrock_nova ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_compaction_spinner_token_timer ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_artifact_db_ordered_page_view_level ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_subagent_resume_mcp_definition_prompt_cache ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_headless_resume_cost_usage_totals ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_cloud_remote_env_only_newest_20 ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_interrupted_reply_duplicate_message ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_workflow_per_run_concurrent_agent_limit ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_worktree_hard_link_checkout_refuse ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_ide_model_picker_selection_apply ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_nested_teammate_via_agent_name_param ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_mdm_managed_policy_slow_read_timeout_retry ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_send_now_key ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :fix_dynamodb_kinesis_connection_auth ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :settings_precedence_stack ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :workspace_trust_scope ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:RepositoryArtifact :instance_of :team_inbox_file ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :team_task_dependency ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :team_permission_prompt_relay_boundary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :team_single_session_boundary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :checkpoint_snapshot_retention_30d ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :fix_auth_login_save_failure_exit_code ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :feat_context_fullscreen_shorter_output ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :improvement_usage_memory_many_sessions ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :feat_aws_credential_export_timeout_10m ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :cap_voice_dictation ;
+    :relationNote "TBox 类层级归类边。" .
