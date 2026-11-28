@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2916** 个实例、**5123** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2918** 个实例、**5127** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1696,6 +1696,8 @@
 | doc_cloud_provider_default_model_pin_env_vars | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | proprietary-all-rights-reserved | 官方企业部署文档：Bedrock、Google Agent Platform、Foundry 或 AWS Platform 部署可用 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_HAIKU_MODEL 钉选具体模型版本；不钉选时别名解析到提供商内置默认，可能滞后于最新发布。 |
 | entry_2_1_332_vscode_model_picker_tab_completion_switch_guard | VS Code /model Tab completion does not switch model; picker closes without active run | official-document-derived-entry | Official 2.1.332 changelog fix: completing /model with Tab no longer switches the model, and closing the picker immediately does not act when nothing is running. |
 | entry_2_1_332_opus_gateway_refused_model_step_down | `opus` steps down to an answering older model behind a gateway that refuses a model in its own words | configuration-documentation | 网关以自有措辞拒绝某模型时，`opus` 会回退到可应答的旧模型；条目记录模型家族回退边界，不建模网关私有错误策略、未发布模型或服务端路由实现。 |
+| entry_2_1_332_gateway_model_list_desktop_default_policy | Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | proprietary-model-weights-not-published | Official changelog 2.1.332: the Claude apps gateway built-in model list replaces Sonnet 4.5 with Sonnet 5.5 as the second model; Claude Desktop starts on it where policy allows and Opus 4.6 is unavailable. This entry records the visible list/default boundary only, not model weights or server-side selection internals. |
+| entry_2_1_332_foundry_sonnet_opus_alias_mapping_bedrock_sonnet_stays | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | proprietary-model-weights-not-published | Official changelog 2.1.332: the sonnet alias on Google Cloud Agent Platform and Microsoft Foundry changes to Sonnet 5.5, and the Foundry opus alias to Opus 5.5; sonnet on Amazon Bedrock stays at Sonnet 4.5. The entry separates public alias mapping from deployed model access. |
 
 ## 仓库/分发制品
 
@@ -7803,6 +7805,10 @@
 | WebFetch / WebSearch | 集成 | Web search succeeds when the allowed or blocked domain list is empty or has duplicates | 网页工具分组挂载允许/拦截域名列表为空或重复时仍可搜索的配置容错条目。 |
 | Computer use 按会话审批应用（Approve apps per session） | 集成 | Computer use takes less context until Claude uses it | Computer use 会话审批分组挂载使用前减少上下文占用的能力边界条目。 |
 | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | 集成 | Code Mode tool search shows long MCP tool descriptions whole where they fit | 工具检索分组挂载 Code Mode 完整展示长 MCP 工具描述的 UI 边界条目。 |
+| Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | 集成 | Claude Model / Managed Model Channel | 网关模型列表条目挂载 Claude 模型服务通道；通道为官方 changelog。 |
+| Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | 集成 | Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 | Sonnet 5.5 模型条目挂载网关内置列表与 Desktop 默认选择边界。 |
+| Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 第三方提供商分组挂载平台别名映射条目；Bedrock 与 Vertex/Foundry 版本边界分开记录。 |
+| Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | 集成 | Foundry and Vertex Sonnet/Opus alias and region model mapping | 既有别名/区域映射条目挂载本轮新增的平台别名与 Bedrock 保持版本边界。 |
 
 ## 边界规则
 

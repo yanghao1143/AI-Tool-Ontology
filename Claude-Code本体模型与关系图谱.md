@@ -2937,6 +2937,8 @@
 | entry_2_1_332_web_search_empty_duplicate_domain_list | Tool | Web search succeeds when the allowed or blocked domain list is empty or has duplicates | configuration-documentation | 允许或拦截域名列表为空或存在重复项时，网页搜索仍可成功执行。记录公开域名范围配置边界；不推断搜索后端索引、过滤算法或服务器策略。 |
 | entry_2_1_332_computer_use_reduced_context_until_needed | 核心能力 | Computer use takes less context until Claude uses it | configuration-documentation | computer use 在 Claude 使用前尽量减少上下文占用。记录公开上下文预算边界，不收录屏幕图像内部编码、视觉模型参数或未公开采集策略。 |
 | entry_2_1_332_code_mode_tool_search_long_mcp_description | Tool | Code Mode tool search shows long MCP tool descriptions whole where they fit | configuration-documentation | Code Mode 工具检索在界面可容纳时完整展示较长 MCP 工具描述，避免截断描述导致错误调用。记录公开工具检索展示边界，不收录描述缓存或相关性排序内部算法。 |
+| entry_2_1_332_gateway_model_list_desktop_default_policy | 模型与托管服务 | Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | proprietary-model-weights-not-published | Official changelog 2.1.332: the Claude apps gateway built-in model list replaces Sonnet 4.5 with Sonnet 5.5 as the second model; Claude Desktop starts on it where policy allows and Opus 4.6 is unavailable. This entry records the visible list/default boundary only, not model weights or server-side selection internals. |
+| entry_2_1_332_foundry_sonnet_opus_alias_mapping_bedrock_sonnet_stays | 模型与托管服务 | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | proprietary-model-weights-not-published | Official changelog 2.1.332: the sonnet alias on Google Cloud Agent Platform and Microsoft Foundry changes to Sonnet 5.5, and the Foundry opus alias to Opus 5.5; sonnet on Amazon Bedrock stays at Sonnet 4.5. The entry separates public alias mapping from deployed model access. |
 
 ## 3. 关系表：组件如何连通
 
@@ -8065,6 +8067,10 @@
 | WebFetch / WebSearch | 集成 | Web search succeeds when the allowed or blocked domain list is empty or has duplicates | 网页工具分组挂载允许/拦截域名列表为空或重复时仍可搜索的配置容错条目。 |
 | Computer use 按会话审批应用（Approve apps per session） | 集成 | Computer use takes less context until Claude uses it | Computer use 会话审批分组挂载使用前减少上下文占用的能力边界条目。 |
 | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | 集成 | Code Mode tool search shows long MCP tool descriptions whole where they fit | 工具检索分组挂载 Code Mode 完整展示长 MCP 工具描述的 UI 边界条目。 |
+| Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | 集成 | Claude Model / Managed Model Channel | 网关模型列表条目挂载 Claude 模型服务通道；通道为官方 changelog。 |
+| Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | 集成 | Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 | Sonnet 5.5 模型条目挂载网关内置列表与 Desktop 默认选择边界。 |
+| Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 第三方提供商分组挂载平台别名映射条目；Bedrock 与 Vertex/Foundry 版本边界分开记录。 |
+| Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | 集成 | Foundry and Vertex Sonnet/Opus alias and region model mapping | 既有别名/区域映射条目挂载本轮新增的平台别名与 Bedrock 保持版本边界。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
