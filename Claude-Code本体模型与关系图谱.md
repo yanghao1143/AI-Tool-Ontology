@@ -1578,6 +1578,43 @@
 | doc_bash_foreground_timeout_env | 核心能力 | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling | proprietary-all-rights-reserved | 前台命令默认超时与上限由两个环境变量控制；Claude 按需传 timeout，用户不设置单命令超时；后台命令另有独立时限。 |
 | doc_bash_output_valid_failure_windows | 核心能力 | Bash output valid and failure read-back windows | proprietary-all-rights-reserved | 有效结果内联约 30,000 字符，失败结果约 10,000 字符；输出超过 5 GB 被杀；落盘文件读回窗口 64 MiB，预览前 2,000 字符。 |
 | doc_non_utf8_edit_write_encoding_guard | 安全与许可边界 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | proprietary-all-rights-reserved | Edit/NotebookEdit 拒绝非 UTF-8 文件（UTF-16 BOM 除外）；Write 可替换文件但新内容不得含 U+FFFD；保留原编码需走 Shell 命令。 |
+| doc_agent_view_default_open | Surface | Agent view 默认打开（Open agent view by default） | official-public-docs-derived | 代理视图可配置为启动时默认打开；用于同时监控多个独立后台会话的任务状态。 |
+| doc_agent_view_row_summary | 核心能力 | Agent view 行摘要（Row summaries） | official-public-docs-derived | 代理视图每一行以摘要展示会话当前任务、状态和是否需要用户输入；摘要来自会话运行状态。 |
+| doc_agent_view_pr_status | 核心能力 | Agent view PR 状态列（Pull request status） | official-public-docs-derived | 代理视图可展示关联 GitHub PR 状态，便于在多任务面板中区分等待评审、合并或失败的会话。 |
+| doc_agent_view_peek_reply | 核心能力 | Agent view 查看与回复（Peek and reply） | official-public-docs-derived | 代理视图支持查看会话局部内容并向后台会话发送回复；不要求先附着进入完整会话。 |
+| doc_agent_view_attach_session | Session | Agent view 附着到会话（Attach to a session） | official-public-docs-derived | 用户可从代理视图附着到既有会话继续交互；附着关系依托会话 transcript 与恢复状态。 |
+| doc_agent_view_filter_sessions | 核心能力 | Agent view 会话筛选（Filter sessions） | official-public-docs-derived | 代理视图按任务、状态或其他会话属性过滤面板行；筛选只改变展示集合，不改变后台会话。 |
+| doc_agent_view_shell_dispatch | 核心能力 | 从 Shell 派发代理会话（Dispatch from shell） | official-public-docs-derived | 官方支持从 shell 命令派发新的后台代理会话；派发后的会话进入代理视图或后台会话列表管理。 |
+| doc_workflow_bundled | Skill | 内置捆绑工作流（Bundled workflows） | official-public-docs-derived | 动态工作流提供可直接运行的捆绑流程；用户选择后由 Workflow 工具编排子代理执行。 |
+| doc_workflow_plan_approval | PermissionBoundary | 工作流计划审批（Approve the plan before it runs） | official-public-docs-derived | 工作流正式运行前可先提交计划供用户审批；审批边界只覆盖计划确认，不代替单步权限规则。 |
+| doc_workflow_saved_reuse | Skill | 保存并复用工作流（Save the workflow for reuse） | official-public-docs-derived | Claude 生成的工作流可保存为可复用流程；后续任务可再次加载同一脚本而不必逐轮重写。 |
+| doc_workflow_plugin_distribution | Plugin | 经插件分发工作流（Distribute a workflow in a plugin） | official-public-docs-derived | 工作流可打包进插件进行分发；插件清单与安装渠道负责交付，工作流脚本本身仍运行于代理编排环境。 |
+| doc_workflow_input_parameters | 核心能力 | 工作流输入参数（Pass input to a saved workflow） | official-public-docs-derived | 保存后的工作流可接收输入参数，把任务对象、范围或文件集合传递给扇出的子代理。 |
+| doc_workflow_fanout_cache | 核心能力 | 工作流扇出提示缓存（Prompt caching in a fan-out） | official-public-docs-derived | 动态工作流向多个子代理扇出时，公共前缀尽量复用提示缓存；模型切换、上下文压缩等事件可使缓存失效。 |
+| doc_chrome_prerequisites | 核心能力 | Chrome 集成前置条件（Prerequisites） | official-public-docs-derived | Claude in Chrome 启动浏览器集成前需满足官方列出的账号、组织或扩展安装前提；不满足时浏览器工具不可用。 |
+| doc_chrome_default_enable | Surface | 默认启用 Chrome（Enable Chrome by default） | official-public-docs-derived | 官方启动选项可让后续会话默认启用 Chrome 浏览器集成；一次性启动对话框用于说明站点权限边界。 |
+| doc_chrome_site_permissions | PermissionBoundary | Chrome 站点权限（Site permissions） | official-public-docs-derived | 浏览器操作按站点请求权限；已允许站点的截图、页面读取等边界由 Chrome 权限提示与规则约束。 |
+| doc_chrome_tools_plan_mode | PermissionBoundary | 计划模式下的浏览器工具（Browser tools in plan mode） | official-public-docs-derived | 计划模式可限制浏览器工具的执行范围；计划阶段与正式执行阶段的权限边界分开建模。 |
+| doc_chrome_webapp_test_workflow | Skill | Chrome Web 应用测试流程（Web app testing workflow） | official-public-docs-derived | Chrome 集成可用于本地 Web 应用测试、表单验证、视觉回归和用户流程检查；流程依托浏览器工具与会话上下文。 |
+| doc_computer_use_app_approval_session | PermissionBoundary | Computer use 按会话审批应用（Approve apps per session） | official-public-docs-derived | 启用 computer-use 服务不默认授权全部应用；每个会话可单独审批 Claude 需要控制的应用范围。 |
+| doc_computer_use_single_session | PermissionBoundary | Computer use 单会话约束（One session at a time） | official-public-docs-derived | 同一时间只允许一个 computer-use 会话操作屏幕；其他会话提示 Computer use is in use by another Claude session。 |
+| doc_computer_use_hidden_apps | 安全与许可边界 | 工作期间隐藏应用边界（Apps are hidden while Claude works） | official-public-docs-derived | computer use 操作期间其他应用界面被隐藏，以减少无关屏幕内容进入代理可见范围。 |
+| doc_computer_use_downscaled_screenshots | 核心能力 | 截图自动降分辨率（Screenshots are downscaled automatically） | official-public-docs-derived | computer-use 采集的屏幕截图会自动降分辨率；降尺度降低视觉上下文体积，但不等同于关闭屏幕可见性权限。 |
+| doc_computer_use_accessibility_permission | PermissionBoundary | Computer use 辅助功能权限（Accessibility permission） | official-public-docs-derived | 点击、输入和滚动需要操作系统辅助功能权限；该权限与屏幕录制权限分别向用户请求。 |
+| doc_prompt_cache_layer_ordering | 核心能力 | 提示缓存层顺序（How the cache is organized） | official-public-docs-derived | 请求按少变内容优先排序：系统提示、核心指令、工具定义等前缀先于会话变化内容，以提升前缀匹配命中率。 |
+| doc_prompt_cache_location | 模型与托管服务 | 提示缓存位置（Where the cache lives） | official-public-docs-derived | 缓存位置随部署通道而定：API/订阅在 Anthropic 基础设施，Bedrock/Google Cloud 在供应商服务基础设施，网关则位于请求转发处。 |
+| doc_cache_invalidate_model_switch | 核心能力 | 模型切换使缓存失效（Switching models） | official-public-docs-derived | 切换模型会使提示缓存重算；即使对话内容相同，不同模型各自维护缓存条目。 |
+| doc_cache_invalidate_effort | 核心能力 | 推理强度切换使缓存失效（Changing effort level） | official-public-docs-derived | 多数模型的不同 effort 级别拥有各自缓存；会话中途改变强度会导致整轮请求重新计算。 |
+| doc_cache_invalidate_mcp | 核心能力 | MCP 服务器连接/移除使缓存失效 | official-public-docs-derived | 连接或移除 MCP 服务器会改变工具定义集合，从而使相关提示缓存失效。 |
+| doc_cache_invalidate_plugin | 核心能力 | 插件启用/停用使缓存失效 | official-public-docs-derived | 在会话中启用或停用插件会改变可用组件与工具集合，触发提示缓存失效。 |
+| doc_cache_invalidate_compaction | 核心能力 | 上下文压缩使缓存失效（Compacting the conversation） | official-public-docs-derived | 对话压缩会重排或替换上下文内容，原有提示前缀缓存不再直接命中。 |
+| doc_cache_preserve_repo_edits | 核心能力 | 仓库文件编辑保持缓存（Editing files in your repository） | official-public-docs-derived | 编辑仓库文件通常属于稳定上下文变化，官方列为保持提示缓存的动作；缓存保持不代表文件变更被忽略。 |
+| doc_cache_ttl_request_lifetime | 核心能力 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | official-public-docs-derived | 每条请求按模型与平台规则获得缓存 TTL；TTL 到期后缓存条目需重新写入，查询命中状态不持久保存为事实。 |
+| doc_claude_dir_file_reference | 仓库/分发制品 | .claude 目录文件参考（File reference） | official-public-docs-derived | 官方 .claude 目录参考列明 CLAUDE.md、settings、hooks、skills、commands、subagents、workflows 与记忆文件的位置和职责。 |
+| doc_session_scratchpad_dir | IntegrationArtifact | 会话暂存目录（Session scratchpad directory） | official-public-docs-derived | 每个会话拥有临时 scratchpad 目录，存放会话过程产物；目录在用户删除前保留，生命周期与会话隔离。 |
+| doc_scratchpad_platform_path | IntegrationArtifact | 暂存目录平台路径（Scratchpad platform paths） | official-public-docs-derived | scratchpad 在 macOS、Linux 与 Windows 下使用各自临时目录约定；路径形态由平台 TMPDIR/系统临时目录规则决定。 |
+| doc_local_app_data_cleanup | 安全与许可边界 | 本地应用数据清理边界（Local application data cleanup） | official-public-docs-derived | 官方目录文档区分自动清理、保留至删除和明文存储的数据；清理边界约束 transcript、凭据、后台状态与记忆目录的保留策略。 |
+| doc_memory_retention_sweep_boundary | PermissionBoundary | 自动记忆保留清理边界（Auto memory retention sweep） | official-public-docs-derived | 自动记忆目录受保留期与清理扫描约束；项目记忆文件不在普通会话 transient 清理范围内，空目录才可能在保留期后被移除。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4465,6 +4502,80 @@
 | Bash Shell 命令执行工具 | 集成 | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling | 前台命令超时配置边界 |
 | Bash/PowerShell 输出流式落盘与读回限额 | 集成 | Bash output valid and failure read-back windows | 输出限额与失败结果边界 |
 | 文件编辑工具 Edit / Write / NotebookEdit | 受边界约束 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | 文件编码保护边界 |
+| Surface | instance_of | Agent view 默认打开（Open agent view by default） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Agent view 行摘要（Row summaries） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Agent view PR 状态列（Pull request status） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Agent view 查看与回复（Peek and reply） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | Agent view 附着到会话（Attach to a session） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Agent view 会话筛选（Filter sessions） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 从 Shell 派发代理会话（Dispatch from shell） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | instance_of | 内置捆绑工作流（Bundled workflows） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | 工作流计划审批（Approve the plan before it runs） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | instance_of | 保存并复用工作流（Save the workflow for reuse） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | instance_of | 经插件分发工作流（Distribute a workflow in a plugin） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 工作流输入参数（Pass input to a saved workflow） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 工作流扇出提示缓存（Prompt caching in a fan-out） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Chrome 集成前置条件（Prerequisites） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | instance_of | 默认启用 Chrome（Enable Chrome by default） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | Chrome 站点权限（Site permissions） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | 计划模式下的浏览器工具（Browser tools in plan mode） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | instance_of | Chrome Web 应用测试流程（Web app testing workflow） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | Computer use 按会话审批应用（Approve apps per session） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | Computer use 单会话约束（One session at a time） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | 工作期间隐藏应用边界（Apps are hidden while Claude works） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 截图自动降分辨率（Screenshots are downscaled automatically） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | Computer use 辅助功能权限（Accessibility permission） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 提示缓存层顺序（How the cache is organized） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | instance_of | 提示缓存位置（Where the cache lives） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 模型切换使缓存失效（Switching models） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 推理强度切换使缓存失效（Changing effort level） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | MCP 服务器连接/移除使缓存失效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 插件启用/停用使缓存失效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 上下文压缩使缓存失效（Compacting the conversation） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 仓库文件编辑保持缓存（Editing files in your repository） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 缓存 TTL 与请求生命周期（Which TTL each request gets） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| RepositoryArtifact | instance_of | .claude 目录文件参考（File reference） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | instance_of | 会话暂存目录（Session scratchpad directory） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | instance_of | 暂存目录平台路径（Scratchpad platform paths） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | 本地应用数据清理边界（Local application data cleanup） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | 自动记忆保留清理边界（Auto memory retention sweep） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent view 默认打开（Open agent view by default） | 暴露能力 | Claude Code CLI | 默认打开属于 CLI 代理视图入口能力 |
+| Agent view 行摘要（Row summaries） | 集成 | Monitor 后台监控工具 | 行摘要服务于后台会话监控视图 |
+| Agent view PR 状态列（Pull request status） | 集成 | Task 任务清单工具组 | PR 状态与任务会话行并列展示 |
+| Agent view 查看与回复（Peek and reply） | 集成 | 本地 transcript 会话记录 | 查看与回复依托会话 transcript 上下文 |
+| Agent view 附着到会话（Attach to a session） | 依赖 | 会话恢复 Resume/Continue | 附着会话需要恢复状态与 transcript 支撑 |
+| Agent view 会话筛选（Filter sessions） | 暴露能力 | Claude Code CLI | 筛选条件作用于代理视图面板 |
+| 从 Shell 派发代理会话（Dispatch from shell） | 委派 | Background session 后台会话 | shell 派发的会话进入后台会话运行集合 |
+| 内置捆绑工作流（Bundled workflows） | 集成 | Workflow 动态工作流工具 | 捆绑流程由动态工作流工具加载执行 |
+| 工作流计划审批（Approve the plan before it runs） | 受边界约束 | 权限与沙箱边界 | 计划审批不替代沙箱和工具权限规则 |
+| 保存并复用工作流（Save the workflow for reuse） | 集成 | Workflow 动态工作流工具 | 保存的流程再次由 Workflow 工具加载运行 |
+| 经插件分发工作流（Distribute a workflow in a plugin） | 捆绑 | 插件打包单元 | 工作流作为插件分发内容被插件打包单元承载 |
+| 工作流输入参数（Pass input to a saved workflow） | 集成 | Workflow 动态工作流工具 | 输入参数传给工作流扇出的子代理 |
+| 工作流扇出提示缓存（Prompt caching in a fan-out） | 集成 | MCP 服务器连接/移除使缓存失效 | 扇出缓存与 MCP/插件等工具定义变化共同影响命中 |
+| Chrome 集成前置条件（Prerequisites） | 集成 | Claude in Chrome 浏览器集成 | 前置条件约束浏览器集成是否可用 |
+| 默认启用 Chrome（Enable Chrome by default） | 集成 | Web 浏览器形态 | 默认启用作用于 Web/浏览器形态 |
+| Chrome 站点权限（Site permissions） | 受边界约束 | 权限与沙箱边界 | 站点权限纳入权限与沙箱边界 |
+| 计划模式下的浏览器工具（Browser tools in plan mode） | 受边界约束 | 权限与沙箱边界 | 计划模式浏览器工具受权限边界约束 |
+| Chrome Web 应用测试流程（Web app testing workflow） | 集成 | Claude in Chrome 浏览器集成 | Web 应用测试流程依托 Chrome 浏览器工具 |
+| Computer use 按会话审批应用（Approve apps per session） | 受边界约束 | 权限与沙箱边界 | 按会话审批应用属于权限沙箱边界 |
+| Computer use 单会话约束（One session at a time） | 受边界约束 | 权限与沙箱边界 | 单会话约束受权限与运行时边界控制 |
+| 工作期间隐藏应用边界（Apps are hidden while Claude works） | 受边界约束 | 权限与沙箱边界 | 隐藏应用边界保护代理可见屏幕范围 |
+| 截图自动降分辨率（Screenshots are downscaled automatically） | 集成 | Claude Code CLI | 截图降尺度发生在 CLI computer-use 运行链路 |
+| Computer use 辅助功能权限（Accessibility permission） | 受边界约束 | 权限与沙箱边界 | 辅助功能权限是操作系统授权边界 |
+| 提示缓存层顺序（How the cache is organized） | 集成 | Claude Model / Managed Model Channel | 前缀排序作用于发往模型服务的请求 |
+| 提示缓存位置（Where the cache lives） | 依赖 | Claude Model / Managed Model Channel | 缓存位置跟随模型托管通道 |
+| 模型切换使缓存失效（Switching models） | 集成 | Claude Model / Managed Model Channel | 模型切换失效规则作用于模型服务缓存 |
+| 推理强度切换使缓存失效（Changing effort level） | 集成 | Claude Model / Managed Model Channel | 强度级别缓存属于模型请求通道行为 |
+| MCP 服务器连接/移除使缓存失效 | 经由协议连通 | Model Context Protocol (MCP) | MCP 服务器变化改变协议接入的工具定义集合 |
+| 插件启用/停用使缓存失效 | 集成 | 插件打包单元 | 插件启停改变打包组件与可用工具 |
+| 上下文压缩使缓存失效（Compacting the conversation） | 集成 | 本地 transcript 会话记录 | 压缩作用于会话上下文记录 |
+| 仓库文件编辑保持缓存（Editing files in your repository） | 集成 | 本地 transcript 会话记录 | 仓库编辑与会话上下文稳定前缀相关 |
+| 缓存 TTL 与请求生命周期（Which TTL each request gets） | 集成 | Claude Model / Managed Model Channel | TTL 规则由模型服务请求生命周期管理 |
+| .claude 目录文件参考（File reference） | 依赖 | anthropics/claude-code public repository | 目录参考作为公开仓库文档制品存在 |
+| 会话暂存目录（Session scratchpad directory） | 集成 | 本地 transcript 会话记录 | 暂存目录与会话运行产物相邻 |
+| 暂存目录平台路径（Scratchpad platform paths） | 集成 | 会话暂存目录（Session scratchpad directory） | 平台路径规则描述暂存目录位置 |
+| 本地应用数据清理边界（Local application data cleanup） | 受边界约束 | 权限与沙箱边界 | 本地数据清理边界受权限与保留策略约束 |
+| 自动记忆保留清理边界（Auto memory retention sweep） | 集成 | Auto Memory 自动记忆 | 记忆保留扫描约束自动记忆目录 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
