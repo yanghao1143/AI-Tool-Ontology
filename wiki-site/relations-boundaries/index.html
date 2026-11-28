@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2677</strong> 个实例、<strong>4792</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2682</strong> 个实例、<strong>4799</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1684,6 +1684,12 @@
 <td>Python SessionStore: store-backed functions expose startup() with no Python equivalent</td>
 <td>mixed-source-verify-license</td>
 <td>Python SDK 在 ClaudeAgentOptions 设置 session_store 后运行 query()；其余会话操作由 _from_store 函数承接。startup() 无 Python 等价物，独立 Python 会话函数读取本地文件。</td>
+</tr>
+<tr>
+<td>doc_sdk_file_checkpoint_rewind_method</td>
+<td>Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()</td>
+<td>official-doc-derived</td>
+<td>With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history.</td>
 </tr>
 </tbody>
 </table>
@@ -8674,6 +8680,18 @@
 <td>proprietary-all-rights-reserved</td>
 <td>DISABLE_PROMPT_CACHING 系列变量可关闭全部或按 Haiku/Sonnet/Opus/Fable 默认模型关闭缓存；别名解析到的模型与手动固定模型 ID 的覆盖范围存在文档边界。</td>
 </tr>
+<tr>
+<td>doc_analytics_pr_attribution_matching_process</td>
+<td>PR attribution process: diff added lines, session matching, multi-strategy output match and normalized comparison</td>
+<td>official-public-docs-derived</td>
+<td>When a pull request is merged, contribution attribution extracts added lines from the PR diff, identifies Claude Code sessions that edited matching files within the time window, matches PR lines against Claude output using multiple strategies, and calculates AI-assisted and total-line metrics. Before comparison, whitespace is trimmed, repeated spaces collapsed, quotes standardized and text lowercased.</td>
+</tr>
+<tr>
+<td>doc_analytics_attribution_session_time_window</td>
+<td>Attribution time window: sessions from 21 days before through 2 days after PR merge date are matched</td>
+<td>official-public-docs-derived</td>
+<td>Only Claude Code sessions in the documented attribution window are considered for matching: 21 days before to 2 days after the pull-request merge date. Sessions outside that window are not attributed; the source algorithm does not consider the PR source or destination branch.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -9922,6 +9940,12 @@
 <td>Screen-reader sessions stay on the classic renderer; fullscreen remains allowed in attached background sessions</td>
 <td>official-public-docs-derived</td>
 <td>Official fullscreen documentation: in screen-reader mode, Claude Code always uses the classic renderer except attached background sessions, which still render fullscreen. Running /tui fullscreen in any other screen-reader session prints an explanation and does not change the saved tui setting.</td>
+</tr>
+<tr>
+<td>doc_analytics_attribution_excluded_generated_files</td>
+<td>Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded</td>
+<td>official-public-docs-derived</td>
+<td>Contribution attribution excludes auto-generated or non-source files: package-lock/yarn/Cargo-style lockfiles, Protobuf outputs, build artifacts and minified files, dist/build/node_modules/target directories, snapshots, cassettes and mock data, and lines over 1,000 characters likely to be minified or generated. This boundary keeps generated noise out of assisted-line attribution; it does not assert file authorship.</td>
 </tr>
 </tbody>
 </table>
@@ -44338,6 +44362,48 @@
 <td>集成</td>
 <td>SessionStore external transcript adapter interface</td>
 <td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization</td>
+<td>集成</td>
+<td>PR attribution process: diff added lines, session matching, multi-strategy output match and normalized comparison</td>
+<td>Official PR attribution matching process mounted under the GitHub contribution-metrics anchor.</td>
+</tr>
+<tr>
+<td>Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization</td>
+<td>集成</td>
+<td>Attribution time window: sessions from 21 days before through 2 days after PR merge date are matched</td>
+<td>Attribution session match window mounted under the existing contribution-metrics setup anchor.</td>
+</tr>
+<tr>
+<td>Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export</td>
+<td>受边界约束</td>
+<td>Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded</td>
+<td>Generated-file exclusions bound what contribution attribution counts; mounted to the existing Team/Enterprise dashboard anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_LOG_USER_PROMPTS=1</code>: opt-in prompt-text telemetry content gate</td>
+<td>受边界约束</td>
+<td><code>OTEL_LOG_ASSISTANT_RESPONSES=1</code>: assistant-response telemetry text gate; unset falls back to OTEL_LOG_USER_PROMPTS</td>
+<td>Assistant-response gate shares the existing prompt-content opt-in boundary and fallback to the prompt-logging variable.</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>暴露能力</td>
+<td>Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()</td>
+<td>Python Agent SDK exposes rewind_files() alongside the captured checkpoint UUID restore pattern.</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>暴露能力</td>
+<td>Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()</td>
+<td>TypeScript Agent SDK exposes rewindFiles() alongside the captured checkpoint UUID restore pattern.</td>
+</tr>
+<tr>
+<td>Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()</td>
+<td>集成</td>
+<td>检查点回溯 Checkpointing</td>
+<td>SDK file restore method mounted to the existing session checkpoint group; disk file restore does not rewind conversation history.</td>
 </tr>
 </tbody>
 </table>

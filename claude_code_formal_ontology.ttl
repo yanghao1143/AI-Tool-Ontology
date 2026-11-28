@@ -14913,8 +14913,10 @@ cc:otel_log_user_prompts_var a cc:PermissionBoundary ;
     cc:attribute_content_recorded "user prompt text" ;
     cc:attribute_opt_in_value "1" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "Prompt-content gate hangs on the existing export-control anchor." ;
-    cc:rel_constrained_by cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
+    cc:note_constrained_by "Assistant-response gate shares the existing prompt-content opt-in boundary and fallback to the prompt-logging variable.",
+        "Prompt-content gate hangs on the existing export-control anchor." ;
+    cc:rel_constrained_by cc:doc_sdk_otel_trace_link_enduser_and_export_control,
+        cc:otel_log_assistant_response_var ;
     cc:source "https://code.claude.com/docs/en/observability.md",
         "https://code.claude.com/docs/en/settings-reference.md" .
 
@@ -18945,11 +18947,38 @@ cc:doc_analytics_api_console_dashboard a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/analytics.md" .
 
+cc:doc_analytics_attribution_excluded_generated_files a cc:SecurityBoundary ;
+    rdfs:label "Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded" ;
+    rdfs:comment "Contribution attribution excludes auto-generated or non-source files: package-lock/yarn/Cargo-style lockfiles, Protobuf outputs, build artifacts and minified files, dist/build/node_modules/target directories, snapshots, cassettes and mock data, and lines over 1,000 characters likely to be minified or generated. This boundary keeps generated noise out of assisted-line attribution; it does not assert file authorship." ;
+    cc:attribute_excluded_categories "['lockfiles', 'generated-code', 'build-directories', 'test-fixtures', 'very-long-lines']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
+cc:doc_analytics_attribution_session_time_window a cc:Capability ;
+    rdfs:label "Attribution time window: sessions from 21 days before through 2 days after PR merge date are matched" ;
+    rdfs:comment "Only Claude Code sessions in the documented attribution window are considered for matching: 21 days before to 2 days after the pull-request merge date. Sessions outside that window are not attributed; the source algorithm does not consider the PR source or destination branch." ;
+    cc:attribute_window_after_merge_days "2" ;
+    cc:attribute_window_before_merge_days "21" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
 cc:doc_analytics_contribution_metrics_github_integration a cc:Capability ;
     rdfs:label "Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization" ;
     rdfs:comment "Contribution metrics are public beta for Team and Enterprise and cover users inside the claude.ai organization only. A Claude Owner enables analytics and a GitHub admin installs the GitHub app; contribution coverage applies to github.com repositories, while GitHub Enterprise Server shows usage metrics only." ;
     cc:attribute_concept "contribution metrics GitHub integration" ;
     cc:attribute_topic "usage-analytics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Attribution session match window mounted under the existing contribution-metrics setup anchor.",
+        "Official PR attribution matching process mounted under the GitHub contribution-metrics anchor." ;
+    cc:rel_integrates_with cc:doc_analytics_attribution_session_time_window,
+        cc:doc_analytics_pr_attribution_matching_process ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
+cc:doc_analytics_pr_attribution_matching_process a cc:Capability ;
+    rdfs:label "PR attribution process: diff added lines, session matching, multi-strategy output match and normalized comparison" ;
+    rdfs:comment "When a pull request is merged, contribution attribution extracts added lines from the PR diff, identifies Claude Code sessions that edited matching files within the time window, matches PR lines against Claude output using multiple strategies, and calculates AI-assisted and total-line metrics. Before comparison, whitespace is trimmed, repeated spaces collapsed, quotes standardized and text lowercased." ;
+    cc:attribute_topic "contribution-analytics" ;
+    cc:attribute_workflow "pr-attribution" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/analytics.md" .
 
@@ -21598,6 +21627,15 @@ cc:otel_exporter_otlp_headers_var a cc:PermissionBoundary ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/observability.md" .
 
+cc:otel_log_assistant_response_var a cc:PermissionBoundary ;
+    rdfs:label "`OTEL_LOG_ASSISTANT_RESPONSES=1`: assistant-response telemetry text gate; unset falls back to OTEL_LOG_USER_PROMPTS" ;
+    rdfs:comment "OTEL_LOG_ASSISTANT_RESPONSES enables assistant response text on claude_code.assistant_response events; the response remains redacted by default. When the variable is unset, OTEL_LOG_USER_PROMPTS controls response logging instead, so setting OTEL_LOG_ASSISTANT_RESPONSES=0 keeps responses redacted while prompt logging stays enabled. Content reaches only the configured OpenTelemetry endpoint, not Anthropic." ;
+    cc:attribute_content_recorded "assistant response text" ;
+    cc:attribute_fallback_variable "OTEL_LOG_USER_PROMPTS" ;
+    cc:attribute_opt_in_value "1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
 cc:otel_tool_output_span a cc:Capability ;
     rdfs:label "tool.output OTel span 事件纳入 MCP/WebFetch/WebSearch 输出" ;
     rdfs:comment "OTEL_LOG_TOOL_CONTENT=1 时，MCP 工具、WebFetch、WebSearch 输出进入 tool.output span 事件；2.1.283 新增" ;
@@ -22737,6 +22775,17 @@ cc:doc_sdk_custom_tool_error_is_error_raw_exception a cc:SecurityBoundary ;
     cc:note_constrained_by "Error-message boundary anchored to custom-tool policy entry." ;
     cc:rel_constrained_by cc:doc_sdk_custom_tool_annotation_and_access_policy ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
+
+cc:doc_sdk_file_checkpoint_rewind_method a cc:AgentSDK ;
+    rdfs:label "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()" ;
+    rdfs:comment "With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history." ;
+    cc:attribute_python_method "rewind_files()" ;
+    cc:attribute_restore_point "checkpoint UUID captured from the response stream" ;
+    cc:attribute_typescript_method "rewindFiles()" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "SDK file restore method mounted to the existing session checkpoint group; disk file restore does not rewind conversation history." ;
+    cc:rel_integrates_with cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
 
 cc:doc_sdk_session_store_adapter_retention_boundary a cc:SecurityBoundary ;
     rdfs:label "SessionStore retention is adapter-managed; SDK does not delete external transcripts" ;
@@ -24099,6 +24148,8 @@ cc:doc_analytics_team_enterprise_dashboard a cc:Capability ;
     cc:attribute_audience "Team and Enterprise" ;
     cc:attribute_topic "usage-analytics" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Generated-file exclusions bound what contribution attribution counts; mounted to the existing Team/Enterprise dashboard anchor." ;
+    cc:rel_constrained_by cc:doc_analytics_attribution_excluded_generated_files ;
     cc:source "https://code.claude.com/docs/en/analytics.md" .
 
 cc:doc_artifact_private_interactive_web_page a cc:Tool ;
@@ -25031,14 +25082,16 @@ cc:agent_sdk_python a cc:AgentSDK ;
     cc:note_connects_via "SDK 代理可通过 MCP 接入外部工具" ;
     cc:note_constrained_by "MIT 仅限包装代码；二进制/模型/商标不在 MIT 范围内" ;
     cc:note_depends_on "代理执行需要模型服务" ;
-    cc:note_exposes "Python Agent SDK exposes the SessionStore adapter capability" ;
+    cc:note_exposes "Python Agent SDK exposes rewind_files() alongside the captured checkpoint UUID restore pattern.",
+        "Python Agent SDK exposes the SessionStore adapter capability" ;
     cc:note_implements "SDK 复用 CLI 的代理循环、工具、权限和会话能力" ;
     cc:note_integrates_with "Python Agent SDK 与 Python MCP SDK 协同" ;
     cc:rel_bundles cc:claude_code_cli ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_exposes cc:doc_sdk_sessionstore_external_adapter ;
+    cc:rel_exposes cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_sessionstore_external_adapter ;
     cc:rel_implements cc:claude_code_cli ;
     cc:rel_integrates_with cc:mcp_python_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
@@ -25222,14 +25275,16 @@ cc:agent_sdk_typescript a cc:AgentSDK ;
     cc:note_connects_via "SDK 代理可通过 MCP 接入外部工具" ;
     cc:note_constrained_by "保留权利，受 Commercial Terms 约束" ;
     cc:note_depends_on "代理执行需要模型服务" ;
-    cc:note_exposes "TypeScript Agent SDK exposes the SessionStore adapter capability" ;
+    cc:note_exposes "TypeScript Agent SDK exposes rewindFiles() alongside the captured checkpoint UUID restore pattern.",
+        "TypeScript Agent SDK exposes the SessionStore adapter capability" ;
     cc:note_implements "TS SDK 提供同类代理编排能力" ;
     cc:note_integrates_with "TS Agent SDK 与 TS MCP SDK 协同" ;
     cc:rel_bundles cc:claude_code_cli ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_exposes cc:doc_sdk_sessionstore_external_adapter ;
+    cc:rel_exposes cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_sessionstore_external_adapter ;
     cc:rel_implements cc:claude_code_cli ;
     cc:rel_integrates_with cc:mcp_typescript_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
@@ -25481,17 +25536,6 @@ cc:Vendor a owl:Class ;
         cc:vendor_xai,
         cc:vendor_zhipu .
 
-cc:session_checkpoint a cc:Session ;
-    rdfs:label "检查点回溯 Checkpointing" ;
-    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "检查点还原跳过符号链接与硬链接路径。" ;
-    cc:note_depends_on "检查点回溯基于会话记录状态" ;
-    cc:note_integrates_with "回合中途消息无独立快照规则挂到检查点会话。" ;
-    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
-    cc:rel_depends_on cc:session_transcript ;
-    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot .
-
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
     rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
@@ -25514,6 +25558,17 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:note_connects_via "历史消息与指令文件共同构成当前上下文" ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:session_checkpoint a cc:Session ;
+    rdfs:label "检查点回溯 Checkpointing" ;
+    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "检查点还原跳过符号链接与硬链接路径。" ;
+    cc:note_depends_on "检查点回溯基于会话记录状态" ;
+    cc:note_integrates_with "回合中途消息无独立快照规则挂到检查点会话。" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot .
 
 cc:chan_remote_control a cc:Product ;
     rdfs:label "Remote Control 跨设备会话遥控" ;
@@ -26277,6 +26332,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_cost_subagent_scope_split,
         cc:doc_sdk_custom_tool_in_process_server,
         cc:doc_sdk_data_residency_pricing_multiplier,
+        cc:doc_sdk_file_checkpoint_rewind_method,
         cc:doc_sdk_hosting_deployment,
         cc:doc_sdk_hosting_subprocess_one_session_one_cli_process,
         cc:doc_sdk_max_turns_limit,
@@ -26710,6 +26766,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:local_review_fix_edits_permission_mode,
         cc:mem_external_import_approval,
         cc:otel_exporter_otlp_headers_var,
+        cc:otel_log_assistant_response_var,
         cc:otel_log_raw_api_bodies_var,
         cc:otel_log_tool_details_var,
         cc:otel_log_user_prompts_var,
@@ -27159,6 +27216,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_agent_view_launch_flags_carryover,
         cc:doc_agent_view_preview_local_quota_worktree_limits,
         cc:doc_agent_view_state_storage_files,
+        cc:doc_analytics_attribution_excluded_generated_files,
         cc:doc_analytics_zdr_contribution_metrics_boundary,
         cc:doc_approvals_builtin_protected_file_list,
         cc:doc_artifact_compliance_activity_feed_boundary,
@@ -27539,7 +27597,9 @@ cc:Capability a owl:Class ;
         cc:doc_agent_view_supervisor_process_hosts,
         cc:doc_agent_view_supervisor_reconnect_restart,
         cc:doc_analytics_api_console_dashboard,
+        cc:doc_analytics_attribution_session_time_window,
         cc:doc_analytics_contribution_metrics_github_integration,
+        cc:doc_analytics_pr_attribution_matching_process,
         cc:doc_analytics_suggestion_accept_rate_metric,
         cc:doc_analytics_team_enterprise_dashboard,
         cc:doc_artifact_design_system_font_precedence_boundary,

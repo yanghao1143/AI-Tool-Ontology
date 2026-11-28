@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2677** 个实例、**4792** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2682** 个实例、**4799** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -113,6 +113,7 @@
 | doc_sdk_hosting_subprocess_one_session_one_cli_process | Agent SDK hosting subprocess: one session maps to one supervised claude CLI process | official-doc-derived | 官方 Agent SDK hosting 文档：调用 query() 时 SDK 派生独立 claude CLI 进程并经 stdio 通信；该子进程拥有 shell、工作目录与本地 JSONL 会话记录。N 个并发会话对应 N 个子进程、各自进程树与转录文件；默认继承应用工作目录，会话可在 options.cwd 指定独立目录。 |
 | doc_sdk_container_runtime_language_binary_pinned_to_sdk_version | Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version | official-doc-derived | 官方 hosting 文档：容器需 SDK 语言运行时：Python SDK 需要 Python 3.10+，TypeScript SDK 需要 Node.js 18.14+。多数安装同时捆绑原生 Claude Code 二进制，派生 CLI 无需另装 Node；捆绑二进制钉在 SDK 包版本，更新 SDK 即更新 CLI。SDK 遵循 semver，补丁持续采纳，minor 升级前查看对应 SDK changelog。 |
 | doc_sessionstore_python_store_backed_functions_startup_no_equivalent | Python SessionStore: store-backed functions expose startup() with no Python equivalent | mixed-source-verify-license | Python SDK 在 ClaudeAgentOptions 设置 session_store 后运行 query()；其余会话操作由 _from_store 函数承接。startup() 无 Python 等价物，独立 Python 会话函数读取本地文件。 |
+| doc_sdk_file_checkpoint_rewind_method | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | official-doc-derived | With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history. |
 
 ## 模型 Client SDK
 
@@ -1292,6 +1293,8 @@
 | doc_cache_resume_session_prefix_unchanged_within_ttl | Resumed session reads unchanged prefix from cache while still inside cache lifetime | proprietary-all-rights-reserved | 恢复会话会重新发送完整对话；前缀未变且仍在缓存生命周期内的部分可命中缓存。默认恢复对话保留启动时系统提示，改动到压缩或新会话才生效。 |
 | doc_cache_subagent_separate_system_prompt_tool_cache_fork_inherits_parent | Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix | proprietary-all-rights-reserved | 子代理自带独立系统提示与工具集，首请求不读父代理缓存并在自身回合预热；Fork 完全继承父代理系统提示、工具和历史，因此首请求可读父代理缓存。 |
 | doc_cache_disable_model_alias_environment_variables | Disable prompt caching by model alias environment variables | proprietary-all-rights-reserved | DISABLE_PROMPT_CACHING 系列变量可关闭全部或按 Haiku/Sonnet/Opus/Fable 默认模型关闭缓存；别名解析到的模型与手动固定模型 ID 的覆盖范围存在文档边界。 |
+| doc_analytics_pr_attribution_matching_process | PR attribution process: diff added lines, session matching, multi-strategy output match and normalized comparison | official-public-docs-derived | When a pull request is merged, contribution attribution extracts added lines from the PR diff, identifies Claude Code sessions that edited matching files within the time window, matches PR lines against Claude output using multiple strategies, and calculates AI-assisted and total-line metrics. Before comparison, whitespace is trimmed, repeated spaces collapsed, quotes standardized and text lowercased. |
+| doc_analytics_attribution_session_time_window | Attribution time window: sessions from 21 days before through 2 days after PR merge date are matched | official-public-docs-derived | Only Claude Code sessions in the documented attribution window are considered for matching: 21 days before to 2 days after the pull-request merge date. Sessions outside that window are not attributed; the source algorithm does not consider the PR source or destination branch. |
 
 ## 安全与许可边界
 
@@ -1503,6 +1506,7 @@
 | doc_approvals_builtin_protected_file_list | Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS | official-public-document | A protected file controls how pull requests are reviewed, so editing it can weaken later review. Built-in protected files cover policy and classifier files, everything under .claude/classifiers/, root REVIEW.md, .gitmodules, .gitattributes, symlinks, submodule pointers and any CODEOWNERS file. Other important files must be protected by an explicit rule; do not rely on other files being built in. |
 | doc_fast_mode_opus_48_deprecation_removal_boundary | Opus 4.8 fast-mode deprecation: support ended 2026-10-30 and API removal scheduled 2026-11-30 | official-public-docs-derived | Official fast-mode documentation: fast mode for Opus 4.8 was deprecated on October 30, 2026 and will be removed on November 30, 2026. After that date, requests are rejected if Opus 4.8 remains selected with fast mode on; the documented recovery is switching to Opus 5.5 or turning fast mode off. |
 | doc_tui_screen_reader_classic_renderer_boundary | Screen-reader sessions stay on the classic renderer; fullscreen remains allowed in attached background sessions | official-public-docs-derived | Official fullscreen documentation: in screen-reader mode, Claude Code always uses the classic renderer except attached background sessions, which still render fullscreen. Running /tui fullscreen in any other screen-reader session prints an explanation and does not change the saved tui setting. |
+| doc_analytics_attribution_excluded_generated_files | Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded | official-public-docs-derived | Contribution attribution excludes auto-generated or non-source files: package-lock/yarn/Cargo-style lockfiles, Protobuf outputs, build artifacts and minified files, dist/build/node_modules/target directories, snapshots, cassettes and mock data, and lines over 1,000 characters likely to be minified or generated. This boundary keeps generated noise out of assisted-line attribution; it does not assert file authorship. |
 
 ## 模型与托管服务
 
@@ -7273,6 +7277,13 @@
 | Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
 | Disable prompt caching by model alias environment variables | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
 | Python SessionStore: store-backed functions expose startup() with no Python equivalent | 集成 | SessionStore external transcript adapter interface | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization | 集成 | PR attribution process: diff added lines, session matching, multi-strategy output match and normalized comparison | Official PR attribution matching process mounted under the GitHub contribution-metrics anchor. |
+| Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization | 集成 | Attribution time window: sessions from 21 days before through 2 days after PR merge date are matched | Attribution session match window mounted under the existing contribution-metrics setup anchor. |
+| Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export | 受边界约束 | Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded | Generated-file exclusions bound what contribution attribution counts; mounted to the existing Team/Enterprise dashboard anchor. |
+| `OTEL_LOG_USER_PROMPTS=1`: opt-in prompt-text telemetry content gate | 受边界约束 | `OTEL_LOG_ASSISTANT_RESPONSES=1`: assistant-response telemetry text gate; unset falls back to OTEL_LOG_USER_PROMPTS | Assistant-response gate shares the existing prompt-content opt-in boundary and fallback to the prompt-logging variable. |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | Python Agent SDK exposes rewind_files() alongside the captured checkpoint UUID restore pattern. |
+| Claude Agent SDK (TypeScript) | 暴露能力 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | TypeScript Agent SDK exposes rewindFiles() alongside the captured checkpoint UUID restore pattern. |
+| Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 集成 | 检查点回溯 Checkpointing | SDK file restore method mounted to the existing session checkpoint group; disk file restore does not rewind conversation history. |
 
 ## 边界规则
 

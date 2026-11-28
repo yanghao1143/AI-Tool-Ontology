@@ -13427,6 +13427,31 @@
     rdfs:comment "Python SDK 在 ClaudeAgentOptions 设置 session_store 后运行 query()；其余会话操作由 _from_store 函数承接。startup() 无 Python 等价物，独立 Python 会话函数读取本地文件。" ;
     :licenseStatus "mixed-source-verify-license" .
 
+:doc_analytics_pr_attribution_matching_process a :Capability ;
+    rdfs:label "PR attribution process: diff added lines, session matching, multi-strategy output match and normalized comparison" ;
+    rdfs:comment "When a pull request is merged, contribution attribution extracts added lines from the PR diff, identifies Claude Code sessions that edited matching files within the time window, matches PR lines against Claude output using multiple strategies, and calculates AI-assisted and total-line metrics. Before comparison, whitespace is trimmed, repeated spaces collapsed, quotes standardized and text lowercased." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_analytics_attribution_session_time_window a :Capability ;
+    rdfs:label "Attribution time window: sessions from 21 days before through 2 days after PR merge date are matched" ;
+    rdfs:comment "Only Claude Code sessions in the documented attribution window are considered for matching: 21 days before to 2 days after the pull-request merge date. Sessions outside that window are not attributed; the source algorithm does not consider the PR source or destination branch." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_analytics_attribution_excluded_generated_files a :SecurityBoundary ;
+    rdfs:label "Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded" ;
+    rdfs:comment "Contribution attribution excludes auto-generated or non-source files: package-lock/yarn/Cargo-style lockfiles, Protobuf outputs, build artifacts and minified files, dist/build/node_modules/target directories, snapshots, cassettes and mock data, and lines over 1,000 characters likely to be minified or generated. This boundary keeps generated noise out of assisted-line attribution; it does not assert file authorship." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:otel_log_assistant_response_var a :PermissionBoundary ;
+    rdfs:label "`OTEL_LOG_ASSISTANT_RESPONSES=1`: assistant-response telemetry text gate; unset falls back to OTEL_LOG_USER_PROMPTS" ;
+    rdfs:comment "OTEL_LOG_ASSISTANT_RESPONSES enables assistant response text on claude_code.assistant_response events; the response remains redacted by default. When the variable is unset, OTEL_LOG_USER_PROMPTS controls response logging instead, so setting OTEL_LOG_ASSISTANT_RESPONSES=0 keeps responses redacted while prompt logging stays enabled. Content reaches only the configured OpenTelemetry endpoint, not Anthropic." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_file_checkpoint_rewind_method a :AgentSDK ;
+    rdfs:label "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()" ;
+    rdfs:comment "With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history." ;
+    :licenseStatus "official-doc-derived" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -27802,3 +27827,24 @@
 
 :doc_sessionstore_python_store_backed_functions_startup_no_equivalent :integrates_with :doc_sdk_sessionstore_external_adapter ;
     :relationNote "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" .
+
+:doc_analytics_contribution_metrics_github_integration :integrates_with :doc_analytics_pr_attribution_matching_process ;
+    :relationNote "Official PR attribution matching process mounted under the GitHub contribution-metrics anchor." .
+
+:doc_analytics_contribution_metrics_github_integration :integrates_with :doc_analytics_attribution_session_time_window ;
+    :relationNote "Attribution session match window mounted under the existing contribution-metrics setup anchor." .
+
+:doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
+    :relationNote "Generated-file exclusions bound what contribution attribution counts; mounted to the existing Team/Enterprise dashboard anchor." .
+
+:otel_log_user_prompts_var :constrained_by :otel_log_assistant_response_var ;
+    :relationNote "Assistant-response gate shares the existing prompt-content opt-in boundary and fallback to the prompt-logging variable." .
+
+:agent_sdk_python :exposes :doc_sdk_file_checkpoint_rewind_method ;
+    :relationNote "Python Agent SDK exposes rewind_files() alongside the captured checkpoint UUID restore pattern." .
+
+:agent_sdk_typescript :exposes :doc_sdk_file_checkpoint_rewind_method ;
+    :relationNote "TypeScript Agent SDK exposes rewindFiles() alongside the captured checkpoint UUID restore pattern." .
+
+:doc_sdk_file_checkpoint_rewind_method :integrates_with :session_checkpoint ;
+    :relationNote "SDK file restore method mounted to the existing session checkpoint group; disk file restore does not rewind conversation history." .
