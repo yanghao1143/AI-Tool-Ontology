@@ -1793,6 +1793,11 @@
 | doc_setting_subagent_prompt_cache_ttl | 核心能力 | subagentPromptCacheTtl：子代理提示缓存保留时长设置 | official-public-docs-derived | 子代理提示缓存默认按较短时长保留；subagentPromptCacheTtl 可设为 1h 延长保留，1 小时缓存写入在 API 侧按更高费率计费，本体只记录设置边界不固化账单金额。 |
 | doc_hook_updated_input_validation | HookEvent | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | official-public-docs-derived | PreToolUse 与 PermissionRequest Hook 返回的 updatedInput 按 Claude 自身输入规则校验；未知键被移除，工具拒绝的输入会导致调用被拒绝；该字段用于改写工具参数，不替代权限审批。 |
 | doc_hook_disable_all_hooks_managed_hierarchy | 安全与许可边界 | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | official-public-docs-derived | disableAllHooks 开关受托管设置层级约束；非托管用户设置不能禁用组织策略下发的托管 Hook。该边界区分个人 Hook 关闭权限与组织策略强制 Hook。 |
+| doc_permission_enforcement_not_model | PermissionBoundary | 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | configuration-documentation | 官方权限系统说明：allow/deny 由 Claude Code 强制；提示词或 CLAUDE.md 只能改变模型尝试的动作，不能授予或撤销访问。边界：记录执行主体与规则来源，不收录内部权限判定算法。 |
+| doc_permission_persistent_allow_local_settings | PermissionBoundary | 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | configuration-documentation | 官方权限提示说明：选择 “Yes, and don’t ask again” 的 Bash 命令或 WebFetch 域名等永久审批，保存到 Git 仓库根的 .claude/settings.local.json；worktree 解析回主检出。边界：记录规则落盘位置与作用域，不推断审批 UI 内部状态。 |
+| doc_permission_mod_approval_managed_setup_boundary | PermissionBoundary | 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | configuration-documentation | 官方规则、Hook 与 Mod 优先级：托管设置或 Team/Enterprise 登录时，Mod 的 tool.check 审批不能改变 deny 规则、ask 提示、PreToolUse Hook 阻断或 blockReadsOutsideWorkingDirectories 提示；仅在 API key 或长期 OAuth token 等非托管登录设置下，Mod 审批才可覆盖部分提示。边界：只记录公开前置条件与结果，不记录绕过步骤。 |
+| doc_session_resume_agent_definition_restriction | Session | 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | configuration-documentation | 官方 Sessions 恢复状态：以 --agent 或 agent 设置启动的会话恢复后继续作为该代理，保留其工具限制和模型；Claude Code 先在会话原始目录、再在恢复所在目录查找代理定义；两处都找不到时回退默认工具并给出代理缺失警告。边界：记录恢复查找顺序与限制继承，不收录代理定义内部提示。 |
+| doc_settings_strict_security_key_managed_exception | PermissionBoundary | 少数安全敏感设置在较低层级的更严格值优先于托管值 | configuration-documentation | 官方 Settings 优先级：多数同名键由最高层级覆盖；少数安全敏感键例外，Claude Code 采用任何文件中的更严格值，覆盖托管、--settings 或用户设置。crossSessionInbound、useAutoModeDuringPlan、syncClaudeAiSkills、syncClaudeAiPlugins 等按各自严格值规则生效。边界：记录公开例外类别与档位，不推断未列出的内部键。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5123,6 +5128,16 @@
 | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 集成 | PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 | 输入校验补充既有 Hook 序列化失败阻塞边界 |
 | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 受边界约束 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | updatedInput 结果仍受 Hook JSON 输入输出与退出码契约约束 |
 | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | 受边界约束 | MDM 策略作为托管设置来源 | 托管 Hook 不可被个人设置关闭，纳入组织托管设置边界 |
+| 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | 受边界约束 | Deny 权限规则（阻止调用） | 权限执行主体边界约束 deny 规则的强制地位 |
+| 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | 受边界约束 | Allow 权限规则（免手动审批） | 提示词与 CLAUDE.md 不能放宽 allow/deny 规则 |
+| 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | 集成 | Allow 权限规则（免手动审批） | 持久审批形成的 allow 规则与本地设置文件衔接 |
+| 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | 集成 | 项目本地设置 .claude/settings.local.json | Allow 规则落盘到项目本地设置文件 |
+| 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | 受边界约束 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 托管/企业登录下 Mod 审批不能越过规则与 Hook 优先级 |
+| 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | 集成 | dontAsk 自动拒绝待审批调用模式 | Mod 审批与 dontAsk 拒绝行为按公开前置条件区分 |
+| 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | 集成 | 会话恢复 Resume/Continue | 代理定义、工具限制与模型属于会话恢复状态的一部分 |
+| 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | 集成 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 恢复代理保留子代理/代理工具限制边界 |
+| 少数安全敏感设置在较低层级的更严格值优先于托管值 | 受边界约束 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 安全敏感键在常规托管优先级栈之外保留更严格值 |
+| 少数安全敏感设置在较低层级的更严格值优先于托管值 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 例外规则作用于托管设置与组织部署来源 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -2885,6 +2885,42 @@ cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read a cc:PermissionBoundary 
     cc:rel_constrained_by cc:tool_file_edit ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_permission_enforcement_not_model a cc:PermissionBoundary ;
+    rdfs:label "权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽" ;
+    rdfs:comment "官方权限系统说明：allow/deny 由 Claude Code 强制；提示词或 CLAUDE.md 只能改变模型尝试的动作，不能授予或撤销访问。边界：记录执行主体与规则来源，不收录内部权限判定算法。" ;
+    cc:attribute_source_section "permissions" ;
+    cc:attribute_workflow_boundary "Permission rules are enforced by Claude Code, not by the model" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "提示词与 CLAUDE.md 不能放宽 allow/deny 规则",
+        "权限执行主体边界约束 deny 规则的强制地位" ;
+    cc:rel_constrained_by cc:perm_rule_allow,
+        cc:perm_rule_deny ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_permission_mod_approval_managed_setup_boundary a cc:PermissionBoundary ;
+    rdfs:label "托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断" ;
+    rdfs:comment "官方规则、Hook 与 Mod 优先级：托管设置或 Team/Enterprise 登录时，Mod 的 tool.check 审批不能改变 deny 规则、ask 提示、PreToolUse Hook 阻断或 blockReadsOutsideWorkingDirectories 提示；仅在 API key 或长期 OAuth token 等非托管登录设置下，Mod 审批才可覆盖部分提示。边界：只记录公开前置条件与结果，不记录绕过步骤。" ;
+    cc:attribute_source_section "permissions" ;
+    cc:attribute_workflow_boundary "Precedence among rules, hooks, and mods" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "托管/企业登录下 Mod 审批不能越过规则与 Hook 优先级" ;
+    cc:note_integrates_with "Mod 审批与 dontAsk 拒绝行为按公开前置条件区分" ;
+    cc:rel_constrained_by cc:perm_rule_hook_deny_ask_precedence ;
+    cc:rel_integrates_with cc:perm_dont_ask ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_permission_persistent_allow_local_settings a cc:PermissionBoundary ;
+    rdfs:label "持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析）" ;
+    rdfs:comment "官方权限提示说明：选择 “Yes, and don’t ask again” 的 Bash 命令或 WebFetch 域名等永久审批，保存到 Git 仓库根的 .claude/settings.local.json；worktree 解析回主检出。边界：记录规则落盘位置与作用域，不推断审批 UI 内部状态。" ;
+    cc:attribute_source_section "permissions" ;
+    cc:attribute_workflow_boundary "Persistent approval saved to settings.local.json at repository root" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Allow 规则落盘到项目本地设置文件",
+        "持久审批形成的 allow 规则与本地设置文件衔接" ;
+    cc:rel_integrates_with cc:perm_rule_allow,
+        cc:settings_project_local ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
 cc:doc_permission_prompt_comment a cc:Capability ;
     rdfs:label "权限提示单条批准/拒绝答复附加评论字段" ;
     rdfs:comment "多数 Bash、PowerShell、文件与 MCP 权限提示可在 Yes/No 上按 Tab 打开评论字段；WebFetch 与浏览器提示不提供该字段，会话永久允许或保存规则选项也不接收评论。" ;
@@ -3218,6 +3254,18 @@ cc:doc_session_purge_background_transcript_retention a cc:Session ;
     cc:rel_integrates_with cc:session_purge ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
+cc:doc_session_resume_agent_definition_restriction a cc:Session ;
+    rdfs:label "恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找" ;
+    rdfs:comment "官方 Sessions 恢复状态：以 --agent 或 agent 设置启动的会话恢复后继续作为该代理，保留其工具限制和模型；Claude Code 先在会话原始目录、再在恢复所在目录查找代理定义；两处都找不到时回退默认工具并给出代理缺失警告。边界：记录恢复查找顺序与限制继承，不收录代理定义内部提示。" ;
+    cc:attribute_source_section "sessions" ;
+    cc:attribute_workflow_boundary "Resumed session agent, tool restrictions and model" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "代理定义、工具限制与模型属于会话恢复状态的一部分",
+        "恢复代理保留子代理/代理工具限制边界" ;
+    cc:rel_integrates_with cc:doc_subagent_available_tools_restriction,
+        cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
 cc:doc_session_resume_id_lookup_order a cc:Session ;
     rdfs:label "按会话 ID 恢复的查找顺序与唯一匹配边界" ;
     rdfs:comment "--resume <session-id> 先查当前项目目录及其 Git 工作树，再查本机其他项目；跨项目 ID 仅当另一个项目唯一持有含消息的 transcript 时解析，重复副本不会任意恢复。" ;
@@ -3380,6 +3428,18 @@ cc:doc_settings_shared_team_personal_override a cc:PermissionBoundary ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "个人本地例外覆盖共享项目设置" ;
     cc:rel_integrates_with cc:settings_project_local ;
+    cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:doc_settings_strict_security_key_managed_exception a cc:PermissionBoundary ;
+    rdfs:label "少数安全敏感设置在较低层级的更严格值优先于托管值" ;
+    rdfs:comment "官方 Settings 优先级：多数同名键由最高层级覆盖；少数安全敏感键例外，Claude Code 采用任何文件中的更严格值，覆盖托管、--settings 或用户设置。crossSessionInbound、useAutoModeDuringPlan、syncClaudeAiSkills、syncClaudeAiPlugins 等按各自严格值规则生效。边界：记录公开例外类别与档位，不推断未列出的内部键。" ;
+    cc:attribute_source_section "settings" ;
+    cc:attribute_workflow_boundary "Exceptions to managed settings precedence" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "安全敏感键在常规托管优先级栈之外保留更严格值" ;
+    cc:note_integrates_with "例外规则作用于托管设置与组织部署来源" ;
+    cc:rel_constrained_by cc:settings_precedence ;
+    cc:rel_integrates_with cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:doc_settings_team_shared_personal_boundary a cc:PermissionBoundary ;
@@ -10497,17 +10557,6 @@ cc:perm_bypass a cc:PermissionMode ;
     cc:note_constrained_by "绕过审批受权限沙箱与启动规则约束；不绕过边界条款" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:perm_dont_ask a cc:PermissionMode ;
-    rdfs:label "dontAsk 自动拒绝待审批调用模式" ;
-    rdfs:comment "dontAsk 自动拒绝所有否则需要提示的调用；AskUserQuestion、标记 requiresUserInteraction 的 MCP 工具、网络路径读取和组织设为 ask 的连接器，即使存在 allow 规则也会被拒绝。" ;
-    cc:attribute_mode "dontAsk" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "自动拒绝策略受权限与沙箱边界约束" ;
-    cc:note_integrates_with "自动模式分类决策与 dontAsk 拒绝兜底相邻" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:perm_auto ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
-
 cc:perm_end_conversation_exempt a cc:PermissionMode ;
     rdfs:label "EndConversation 工具豁免裸名移除" ;
     rdfs:comment "除 EndConversation 外裸工具名 Deny 会把工具从上下文整体移除；Deny 规则不能移除 EndConversation，Ask 规则也不会对它提示" ;
@@ -10572,16 +10621,6 @@ cc:perm_rule_canonical_tool_name a cc:PermissionBoundary ;
     cc:note_integrates_with "规范名匹配规则依附权限规则求值体系" ;
     cc:rel_constrained_by cc:perm_bare_tool_removal ;
     cc:rel_integrates_with cc:perm_rule_eval_order ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
-
-cc:perm_rule_hook_deny_ask_precedence a cc:PermissionMode ;
-    rdfs:label "权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则" ;
-    rdfs:comment "PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。" ;
-    cc:attribute_source_section "permissions" ;
-    cc:attribute_workflow_boundary "Permissions：precedence among rules, hooks, and mods" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "Permissions：precedence among rules, hooks, and mods" ;
-    cc:rel_integrates_with cc:perm_plan_hook_approval ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_rule_no_match_warning a cc:PermissionMode ;
@@ -13738,12 +13777,33 @@ cc:perm_default a cc:PermissionMode ;
     cc:note_constrained_by "手动模式属权限沙箱审批体系" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:perm_dont_ask a cc:PermissionMode ;
+    rdfs:label "dontAsk 自动拒绝待审批调用模式" ;
+    rdfs:comment "dontAsk 自动拒绝所有否则需要提示的调用；AskUserQuestion、标记 requiresUserInteraction 的 MCP 工具、网络路径读取和组织设为 ask 的连接器，即使存在 allow 规则也会被拒绝。" ;
+    cc:attribute_mode "dontAsk" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "自动拒绝策略受权限与沙箱边界约束" ;
+    cc:note_integrates_with "自动模式分类决策与 dontAsk 拒绝兜底相邻" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:perm_auto ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
 cc:perm_plan_hook_approval a cc:PermissionMode ;
     rdfs:label "计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行" ;
     rdfs:comment "plan 模式下除 ExitPlanMode 外，PreToolUse 的 allow 对文件编辑等非只读调用无效；updatedInput 仍生效；Mod 的 tool.check 同样只能阻断不能放行" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "计划模式 Hook 审批限制受计划模式约束" ;
     cc:rel_constrained_by cc:perm_plan .
+
+cc:perm_rule_hook_deny_ask_precedence a cc:PermissionMode ;
+    rdfs:label "权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则" ;
+    rdfs:comment "PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。" ;
+    cc:attribute_source_section "permissions" ;
+    cc:attribute_workflow_boundary "Permissions：precedence among rules, hooks, and mods" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "Permissions：precedence among rules, hooks, and mods" ;
+    cc:rel_integrates_with cc:perm_plan_hook_approval ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_rule_tool_name_glob a cc:PermissionMode ;
     rdfs:label "工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具" ;
@@ -14444,18 +14504,6 @@ cc:doc_routine_github_trigger a cc:CIIntegration ;
     cc:rel_integrates_with cc:tool_cron_remote ;
     cc:source "https://code.claude.com/docs/en/routines" .
 
-cc:doc_subagent_available_tools_restriction a cc:PermissionBoundary ;
-    rdfs:label "子代理可用工具继承池与 tools/disallowedTools 限制边界" ;
-    rdfs:comment "子代理继承主会话内置与 MCP 工具并经过两层过滤；`tools` 作为允许清单、`disallowedTools` 作为拒绝清单；同时列出的工具先按拒绝清单移除，工具限制不等同关闭 Bash 变更文件的间接路径。" ;
-    cc:attribute_document_phase "20-minute cron increment" ;
-    cc:attribute_source_channel "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "工具池限制边界约束子代理编排能力。",
-        "工具限制字段顺序边界" ;
-    cc:rel_constrained_by cc:cap_subagents,
-        cc:doc_subagent_tools_denylist_order ;
-    cc:source "https://code.claude.com/docs/en/subagents" .
-
 cc:feat_artifact_watch_limit a cc:Capability ;
     rdfs:label "Artifact 同时可监听发布数量上限（5 → 10）" ;
     rdfs:comment "一个会话可同时监听最多 10 个已发布 Artifact 的外部重发布，此前上限为 5。" ;
@@ -15028,6 +15076,18 @@ cc:doc_permission_rule_input_parameter_match a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_subagent_available_tools_restriction a cc:PermissionBoundary ;
+    rdfs:label "子代理可用工具继承池与 tools/disallowedTools 限制边界" ;
+    rdfs:comment "子代理继承主会话内置与 MCP 工具并经过两层过滤；`tools` 作为允许清单、`disallowedTools` 作为拒绝清单；同时列出的工具先按拒绝清单移除，工具限制不等同关闭 Bash 变更文件的间接路径。" ;
+    cc:attribute_document_phase "20-minute cron increment" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "工具池限制边界约束子代理编排能力。",
+        "工具限制字段顺序边界" ;
+    cc:rel_constrained_by cc:cap_subagents,
+        cc:doc_subagent_tools_denylist_order ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
 cc:doc_team_parallel_domain_review a cc:Skill ;
     rdfs:label "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）" ;
     rdfs:comment "官方 Agent Teams 工作流：把同一 PR 的评审标准拆成互不重叠的领域，由不同队友分别聚焦安全影响、性能影响与测试覆盖；lead 在队友完成后汇总发现。" ;
@@ -15088,13 +15148,6 @@ cc:mobile_app_surface a cc:Surface ;
     cc:licenseStatus "public-product-surface" ;
     cc:source "https://code.claude.com/docs/en",
         "https://code.claude.com/docs/en/sessions" .
-
-cc:perm_rule_allow a cc:PermissionMode ;
-    rdfs:label "Allow 权限规则（免手动审批）" ;
-    rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "allow 规则受权限沙箱边界约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:perm_rule_eval_order a cc:Capability ;
     rdfs:label "权限规则求值顺序：deny → ask → allow" ;
@@ -15587,6 +15640,13 @@ cc:perm_param_match a cc:Capability ;
     cc:rel_integrates_with cc:perm_rule_ask,
         cc:perm_rule_deny .
 
+cc:perm_rule_allow a cc:PermissionMode ;
+    rdfs:label "Allow 权限规则（免手动审批）" ;
+    rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "allow 规则受权限沙箱边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
+
 cc:perm_workspace_trust a cc:PermissionMode ;
     rdfs:label "工作区信任对话框与 allow 规则生效前提" ;
     rdfs:comment "项目 .claude/settings.json 的 allow 规则与 additionalDirectories 须先接受工作区信任；deny/ask 不受信任影响；仓库内信任按 git 根键定，worktree 用主检出根；非交互 -p 与 SDK 会话不弹对话框" ;
@@ -15964,18 +16024,6 @@ cc:sa_agent_definition a cc:Capability ;
     cc:note_integrates_with "定义字段配合作用域层级确定加载方式" ;
     cc:rel_integrates_with cc:sa_scope .
 
-cc:settings_precedence a cc:Capability ;
-    rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
-    rdfs:comment "同名键取最高层级设置；列表类规则跨层级合并而非整体覆盖；环境变量与设置键按成对规则判定" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "优先级栈中的权限规则受权限沙箱边界约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
-cc:settings_project_local a cc:Capability ;
-    rdfs:label "项目本地设置 .claude/settings.local.json" ;
-    rdfs:comment "单项目个人覆盖；Claude Code 写入时不纳入 git；allow 规则免工作区信任步骤生效" ;
-    cc:licenseStatus "configuration-documentation" .
-
 cc:tool_bash a cc:Tool ;
     rdfs:label "Bash Shell 命令执行工具" ;
     rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
@@ -16016,13 +16064,6 @@ cc:hook_session_start a cc:HookEvent ;
     cc:note_integrates_with "会话开始/恢复事件与 transcript 状态衔接" ;
     cc:rel_integrates_with cc:session_transcript .
 
-cc:perm_rule_deny a cc:PermissionMode ;
-    rdfs:label "Deny 权限规则（阻止调用）" ;
-    rdfs:comment "命中规则阻止工具调用；裸工具名会把工具从模型上下文中移除，作用域规则保留工具但拦截匹配调用；EndConversation 不可被 deny 移除" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "deny 规则受权限沙箱边界约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:sa_general a cc:Capability ;
     rdfs:label "General-purpose 通用子代理" ;
     rdfs:comment "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定" ;
@@ -16036,6 +16077,18 @@ cc:session_resume_state a cc:Session ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "状态还原是 Resume/Continue 机制" ;
     cc:rel_integrates_with cc:session_resume .
+
+cc:settings_precedence a cc:Capability ;
+    rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
+    rdfs:comment "同名键取最高层级设置；列表类规则跨层级合并而非整体覆盖；环境变量与设置键按成对规则判定" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "优先级栈中的权限规则受权限沙箱边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:settings_project_local a cc:Capability ;
+    rdfs:label "项目本地设置 .claude/settings.local.json" ;
+    rdfs:comment "单项目个人覆盖；Claude Code 写入时不纳入 git；allow 规则免工作区信任步骤生效" ;
+    cc:licenseStatus "configuration-documentation" .
 
 cc:tool_web_fetch a cc:Tool ;
     rdfs:label "WebFetch 网页内容抓取工具" ;
@@ -16088,6 +16141,13 @@ cc:mem_auto_memory a cc:Capability ;
     cc:rel_constrained_by cc:boundary_network ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:perm_rule_deny a cc:PermissionMode ;
+    rdfs:label "Deny 权限规则（阻止调用）" ;
+    rdfs:comment "命中规则阻止工具调用；裸工具名会把工具从模型上下文中移除，作用域规则保留工具但拦截匹配调用；EndConversation 不可被 deny 移除" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "deny 规则受权限沙箱边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:team_teammate a cc:Capability ;
     rdfs:label "Teammate 独立队友会话" ;
@@ -16496,15 +16556,6 @@ cc:ModelService a owl:Class ;
         cc:provider_mantle,
         cc:provider_opus55 .
 
-cc:settings_managed a cc:Capability ;
-    rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
-    rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "托管策略下发的权限与合规约束受权限沙箱边界保护" ;
-    cc:note_integrates_with "托管设置处于优先级栈最高层" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:settings_precedence .
-
 cc:Protocol a owl:Class ;
     rdfs:label "协议/标准" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
@@ -16544,6 +16595,15 @@ cc:Protocol a owl:Class ;
         cc:mcp_transport_stdio,
         cc:mcp_type_sdk_host,
         cc:proto_a2a .
+
+cc:settings_managed a cc:Capability ;
+    rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
+    rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "托管策略下发的权限与合规约束受权限沙箱边界保护" ;
+    cc:note_integrates_with "托管设置处于优先级栈最高层" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:settings_precedence .
 
 cc:session_resume a cc:Session ;
     rdfs:label "会话恢复 Resume/Continue" ;
@@ -16791,84 +16851,6 @@ cc:plugin_bundle a cc:Plugin ;
     cc:rel_bundles cc:hook_lifecycle,
         cc:skill_workflow .
 
-cc:PermissionBoundary a owl:Class ;
-    rdfs:label "PermissionBoundary" ;
-    cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
-        cc:cap_skills_namespace_rule_scope,
-        cc:cli_flag_permission_prompt_tool,
-        cc:cli_flag_permission_prompts,
-        cc:cli_flag_safe_mode,
-        cc:cli_restricted_mode,
-        cc:doc_agent_team_permissions_agent_messages,
-        cc:doc_best_practices_fewer_permission_prompts_allowlist,
-        cc:doc_chrome_site_permissions,
-        cc:doc_chrome_tools_plan_mode,
-        cc:doc_computer_use_accessibility_permission,
-        cc:doc_computer_use_app_approval_session,
-        cc:doc_computer_use_single_session,
-        cc:doc_mcp_oauth_pinned_scopes,
-        cc:doc_mcp_project_server_trust_approvals,
-        cc:doc_mcp_tool_call_timeout,
-        cc:doc_mdm_policy_managed_settings_source,
-        cc:doc_memory_retention_sweep_boundary,
-        cc:doc_mod_tool_call_pending_approval,
-        cc:doc_non_utf8_file_edit_refusal,
-        cc:doc_perforce_readonly_file_guard,
-        cc:doc_perm_bash_exec_wrapper_find_actions,
-        cc:doc_perm_bash_wrappers_strip,
-        cc:doc_perm_mcp_allow_glob_prefix,
-        cc:doc_perm_network_path_separate_check,
-        cc:doc_perm_read_deny_image_directory_scope,
-        cc:doc_perm_rule_precedence_specificity,
-        cc:doc_perm_shell_redirection_target_check,
-        cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
-        cc:doc_permission_prompt_comment_field,
-        cc:doc_permission_rule_input_parameter_match,
-        cc:doc_permission_rule_tool_name_wildcard,
-        cc:doc_powershell_profile_and_windows_sandbox_limit,
-        cc:doc_routine_repo_branch_permission_boundary,
-        cc:doc_session_inline_settings_override_scope,
-        cc:doc_settings_broken_file_error_warning_modes,
-        cc:doc_settings_local_file_git_root_location,
-        cc:doc_settings_managed_precedence_exception,
-        cc:doc_settings_managed_source_status,
-        cc:doc_settings_shared_team_personal_override,
-        cc:doc_settings_team_shared_personal_boundary,
-        cc:doc_subagent_available_tools_restriction,
-        cc:doc_subagent_inline_mcp_server_trust,
-        cc:doc_subagent_mcp_trust_boundary,
-        cc:doc_subagent_output_report_scan,
-        cc:doc_subagent_spawn_restriction,
-        cc:doc_subagent_spawnable_type_restriction,
-        cc:doc_subagent_tools_denylist_order,
-        cc:doc_task_tools_subagent_team_inheritance,
-        cc:doc_team_file_ownership_conflict_boundary,
-        cc:doc_team_message_consent_boundary,
-        cc:doc_team_split_pane_tool_rule_boundary,
-        cc:doc_tool_enter_worktree_external_path_approval,
-        cc:doc_ultrareview_workspace_trust_flag,
-        cc:doc_webfetch_organization_policy_reload_boundary,
-        cc:doc_workflow_plan_approval,
-        cc:doc_worktree_git_redirect_block,
-        cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
-        cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
-        cc:entry_2_1_332_desktop_ignores_short_auto_compact_window_setting,
-        cc:fix_background_job_done_while_waiting_approval,
-        cc:fix_managed_skills_plugin_lock_add_dir_agents,
-        cc:fix_permission_dialog_screen_reader_quoted_text_scope,
-        cc:fix_permissionrequest_skill_allow_local_settings,
-        cc:fix_subagent_model_permission_followup_message,
-        cc:fix_teammate_permission_duplicate_mailbox_lock,
-        cc:fix_web_search_empty_duplicate_domain_list,
-        cc:mem_external_import_approval,
-        cc:perm_add_dir_file_access_not_config_root,
-        cc:perm_file_tool_asterisk_working_directory_scope,
-        cc:perm_rule_canonical_tool_name,
-        cc:settings_managed_non_editable_source,
-        cc:subagent_background_tool_removal_filter,
-        cc:subagent_inherited_tool_pool_first_filter,
-        cc:team_mailbox_delivery_write_success .
-
 cc:PermissionMode a owl:Class ;
     rdfs:label "PermissionMode" ;
     cc:rel_instance_of cc:agent_team_experimental_flag,
@@ -16947,6 +16929,88 @@ cc:PermissionMode a owl:Class ;
         cc:setting_block_writes_outside,
         cc:setting_chrome_mcp_allow,
         cc:setting_deny_instead_prompting .
+
+cc:PermissionBoundary a owl:Class ;
+    rdfs:label "PermissionBoundary" ;
+    cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
+        cc:cap_skills_namespace_rule_scope,
+        cc:cli_flag_permission_prompt_tool,
+        cc:cli_flag_permission_prompts,
+        cc:cli_flag_safe_mode,
+        cc:cli_restricted_mode,
+        cc:doc_agent_team_permissions_agent_messages,
+        cc:doc_best_practices_fewer_permission_prompts_allowlist,
+        cc:doc_chrome_site_permissions,
+        cc:doc_chrome_tools_plan_mode,
+        cc:doc_computer_use_accessibility_permission,
+        cc:doc_computer_use_app_approval_session,
+        cc:doc_computer_use_single_session,
+        cc:doc_mcp_oauth_pinned_scopes,
+        cc:doc_mcp_project_server_trust_approvals,
+        cc:doc_mcp_tool_call_timeout,
+        cc:doc_mdm_policy_managed_settings_source,
+        cc:doc_memory_retention_sweep_boundary,
+        cc:doc_mod_tool_call_pending_approval,
+        cc:doc_non_utf8_file_edit_refusal,
+        cc:doc_perforce_readonly_file_guard,
+        cc:doc_perm_bash_exec_wrapper_find_actions,
+        cc:doc_perm_bash_wrappers_strip,
+        cc:doc_perm_mcp_allow_glob_prefix,
+        cc:doc_perm_network_path_separate_check,
+        cc:doc_perm_read_deny_image_directory_scope,
+        cc:doc_perm_rule_precedence_specificity,
+        cc:doc_perm_shell_redirection_target_check,
+        cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
+        cc:doc_permission_enforcement_not_model,
+        cc:doc_permission_mod_approval_managed_setup_boundary,
+        cc:doc_permission_persistent_allow_local_settings,
+        cc:doc_permission_prompt_comment_field,
+        cc:doc_permission_rule_input_parameter_match,
+        cc:doc_permission_rule_tool_name_wildcard,
+        cc:doc_powershell_profile_and_windows_sandbox_limit,
+        cc:doc_routine_repo_branch_permission_boundary,
+        cc:doc_session_inline_settings_override_scope,
+        cc:doc_settings_broken_file_error_warning_modes,
+        cc:doc_settings_local_file_git_root_location,
+        cc:doc_settings_managed_precedence_exception,
+        cc:doc_settings_managed_source_status,
+        cc:doc_settings_shared_team_personal_override,
+        cc:doc_settings_strict_security_key_managed_exception,
+        cc:doc_settings_team_shared_personal_boundary,
+        cc:doc_subagent_available_tools_restriction,
+        cc:doc_subagent_inline_mcp_server_trust,
+        cc:doc_subagent_mcp_trust_boundary,
+        cc:doc_subagent_output_report_scan,
+        cc:doc_subagent_spawn_restriction,
+        cc:doc_subagent_spawnable_type_restriction,
+        cc:doc_subagent_tools_denylist_order,
+        cc:doc_task_tools_subagent_team_inheritance,
+        cc:doc_team_file_ownership_conflict_boundary,
+        cc:doc_team_message_consent_boundary,
+        cc:doc_team_split_pane_tool_rule_boundary,
+        cc:doc_tool_enter_worktree_external_path_approval,
+        cc:doc_ultrareview_workspace_trust_flag,
+        cc:doc_webfetch_organization_policy_reload_boundary,
+        cc:doc_workflow_plan_approval,
+        cc:doc_worktree_git_redirect_block,
+        cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
+        cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
+        cc:entry_2_1_332_desktop_ignores_short_auto_compact_window_setting,
+        cc:fix_background_job_done_while_waiting_approval,
+        cc:fix_managed_skills_plugin_lock_add_dir_agents,
+        cc:fix_permission_dialog_screen_reader_quoted_text_scope,
+        cc:fix_permissionrequest_skill_allow_local_settings,
+        cc:fix_subagent_model_permission_followup_message,
+        cc:fix_teammate_permission_duplicate_mailbox_lock,
+        cc:fix_web_search_empty_duplicate_domain_list,
+        cc:mem_external_import_approval,
+        cc:perm_add_dir_file_access_not_config_root,
+        cc:perm_file_tool_asterisk_working_directory_scope,
+        cc:perm_rule_canonical_tool_name,
+        cc:settings_managed_non_editable_source,
+        cc:subagent_background_tool_removal_filter,
+        cc:subagent_inherited_tool_pool_first_filter,
+        cc:team_mailbox_delivery_write_success .
 
 cc:HookEvent a owl:Class ;
     rdfs:label "HookEvent" ;
@@ -17149,6 +17213,7 @@ cc:Session a owl:Class ;
         cc:doc_session_picker_keyboard_navigation,
         cc:doc_session_picker_project_worktree_scope,
         cc:doc_session_purge_background_transcript_retention,
+        cc:doc_session_resume_agent_definition_restriction,
         cc:doc_session_resume_dialog_usage_estimate,
         cc:doc_session_resume_id_lookup_order,
         cc:doc_session_resume_running_background,

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1772** 个实例、**3325** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1777** 个实例、**3335** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1453,6 +1453,7 @@
 | doc_troubleshooting_compact_too_few_messages | Not enough messages to compact：会话轮次过少导致无法压缩 | official-doc-derived | 性能排障中，/compact 返回 Not enough messages to compact 表示会话轮次太少无法摘要；即使上下文已满，单次大段粘贴占满上下文时也可能出现该情形。 |
 | doc_context_window_timeline_simulation | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | official-doc-derived | 官方上下文窗口页面提供会话从启动到压缩的交互模拟，展示哪些内容自动加载、每次文件读取消耗多少上下文，以及规则和钩子何时触发；模拟用于理解上下文占用，不提供后端常驻查询服务。 |
 | entry_2_1_330_vscode_fork_after_last_reply | VS Code /fork：在最后一条回复之后分叉会话 | official-document-derived-entry | VS Code 提供 /fork 命令，在会话最后一条回复之后创建分叉；分叉会话保留既有对话上下文，并从分叉点继续尝试另一路线。 |
+| doc_session_resume_agent_definition_restriction | 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | configuration-documentation | 官方 Sessions 恢复状态：以 --agent 或 agent 设置启动的会话恢复后继续作为该代理，保留其工具限制和模型；Claude Code 先在会话原始目录、再在恢复所在目录查找代理定义；两处都找不到时回退默认工具并给出代理缺失警告。边界：记录恢复查找顺序与限制继承，不收录代理定义内部提示。 |
 
 ## Skill
 
@@ -5052,6 +5053,16 @@
 | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 集成关联 | PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 | 输入校验补充既有 Hook 序列化失败阻塞边界 |
 | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 受边界约束 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | updatedInput 结果仍受 Hook JSON 输入输出与退出码契约约束 |
 | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | 受边界约束 | MDM 策略作为托管设置来源 | 托管 Hook 不可被个人设置关闭，纳入组织托管设置边界 |
+| 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | constrained by | Deny 权限规则（阻止调用） | 权限执行主体边界约束 deny 规则的强制地位 |
+| 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | constrained by | Allow 权限规则（免手动审批） | 提示词与 CLAUDE.md 不能放宽 allow/deny 规则 |
+| 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | integrates with | Allow 权限规则（免手动审批） | 持久审批形成的 allow 规则与本地设置文件衔接 |
+| 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | integrates with | 项目本地设置 .claude/settings.local.json | Allow 规则落盘到项目本地设置文件 |
+| 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | constrained by | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 托管/企业登录下 Mod 审批不能越过规则与 Hook 优先级 |
+| 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | integrates with | dontAsk 自动拒绝待审批调用模式 | Mod 审批与 dontAsk 拒绝行为按公开前置条件区分 |
+| 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | integrates with | 会话恢复 Resume/Continue | 代理定义、工具限制与模型属于会话恢复状态的一部分 |
+| 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | integrates with | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 恢复代理保留子代理/代理工具限制边界 |
+| 少数安全敏感设置在较低层级的更严格值优先于托管值 | constrained by | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 安全敏感键在常规托管优先级栈之外保留更严格值 |
+| 少数安全敏感设置在较低层级的更严格值优先于托管值 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 例外规则作用于托管设置与组织部署来源 |
 
 ## 边界规则
 
