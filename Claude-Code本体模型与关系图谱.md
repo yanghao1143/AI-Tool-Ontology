@@ -1492,6 +1492,42 @@
 | wf_plan_before_editing_recipe | Skill | Common workflow: plan before editing prompt recipe | official-public-documentation | 先形成计划并在改动落盘前评审的提示模式，受计划权限模式约束。 |
 | wf_research_delegation_recipe | Skill | Common workflow: delegate research to subagents prompt recipe | official-public-documentation | 把研究任务委派给子代理，主上下文只保留结论的提示模式。 |
 | wf_script_pipe_batch_recipe | Skill | Common workflow: pipe Claude into scripts prompt recipe | official-public-documentation | 将 CLI 管道接入脚本、CI 与批处理流程的提示模式。 |
+| cli_flag_advisor | Tool | --advisor | proprietary-cli-flag-documented-publicly | 服务端 advisor 工具会话模型别名：fable、opus、sonnet 或完整模型 ID；优先于 advisorModel 设置。 |
+| cli_flag_append_system_prompt | 核心能力 | --append-system-prompt | proprietary-cli-flag-documented-publicly | 在默认系统提示末尾追加自定义文本。 |
+| cli_flag_append_system_prompt_file | 核心能力 | --append-system-prompt-file | proprietary-cli-flag-documented-publicly | 从文件加载额外系统提示文本并追加到默认系统提示。 |
+| cli_flag_betas | APISurface | --betas | proprietary-cli-flag-documented-publicly | 向 API 请求附带 beta 头部；仅 API key 用户可用。 |
+| cli_flag_correlation_id | 核心能力 | --correlation-id | proprietary-cli-flag-documented-publicly | 配合 --environment 把 ID 传给 spawn-runner Hook，作为 CLAUDE_RUNNER_CORRELATION_ID。 |
+| cli_flag_include_partial_messages | 核心能力 | --include-partial-messages | proprietary-cli-flag-documented-publicly | 在输出中包含部分流式事件；需要 --print 与 --output-format stream-json。 |
+| cli_flag_replay_user_messages | 核心能力 | --replay-user-messages | proprietary-cli-flag-documented-publicly | 把 stdin 用户消息重新发到 stdout 作为确认；要求输入与输出格式均为 stream-json。 |
+| cli_flag_session_id | Session | --session-id | proprietary-cli-flag-documented-publicly | 为会话指定明确的 UUID 标识；标识必须是有效 UUID。 |
+| cli_flag_setting_sources | 核心能力 | --setting-sources | proprietary-cli-flag-documented-publicly | 逗号分隔的设置来源加载过滤清单，可选 user、project、local；派生子会话继承该列表。 |
+| cli_flag_system_prompt | 核心能力 | --system-prompt | proprietary-cli-flag-documented-publicly | 用自定义提示替换默认系统提示。 |
+| cli_flag_system_prompt_file | 核心能力 | --system-prompt-file | proprietary-cli-flag-documented-publicly | 从文件读取系统提示并替换默认系统提示。 |
+| cli_flag_system_prompt_snapshot | 核心能力 | --system-prompt-snapshot | proprietary-cli-flag-documented-publicly | 关闭快照复用后，按每次请求重建系统提示；适用于迭代 --append-system-prompt 等场景。 |
+| cli_flag_ref | 核心能力 | --ref | proprietary-cli-flag-documented-publicly | 配合 --environment，为新会话检出指定命名 ref。 |
+| cli_flag_metadata | 核心能力 | --metadata | proprietary-cli-flag-documented-publicly | 配合 --environment 重复标记新会话标签；标签不得放入秘密值。 |
+| cli_flag_input_format | 核心能力 | --input-format | proprietary-cli-flag-documented-publicly | 指定 print 模式输入格式，选项为 text 或 stream-json。 |
+| cli_flag_dry_run | 核心能力 | --dry-run | proprietary-cli-flag-documented-publicly | 导入其他编码代理配置前预览变更；导入命令也接受 --yes 跳过确认。 |
+| cli_flag_all | Session | --all | proprietary-cli-flag-documented-publicly | 配合 --json 列出已完成的后台会话；默认只列活动会话。 |
+| cli_flag_cwd | Session | --cwd | proprietary-cli-flag-documented-publicly | 在 agent 视图中只显示指定目录下启动的会话。 |
+| cli_flag_from_pr | Session | --from-pr | proprietary-cli-flag-documented-publicly | 按 PR 号、GitHub/GitLab/Bitbucket URL 过滤会话选择器中的关联会话。 |
+| cli_flag_agents | 核心能力 | --agents | proprietary-cli-flag-documented-publicly | 通过 JSON 动态定义自定义子代理；print 模式可读取 JSON 文件并在启动时校验。 |
+| cli_flag_append_subagent_prompt | 核心能力 | --append-subagent-system-prompt | proprietary-cli-flag-documented-publicly | 向每个嵌套子代理系统提示末尾追加自定义文本；fork 子代理复用会话自身提示。 |
+| cli_flag_append_subagent_prompt_file | 核心能力 | --append-subagent-system-prompt-file | proprietary-cli-flag-documented-publicly | 从文件加载子代理系统提示追加文本；与 --append-subagent-system-prompt 互为长文本替代。 |
+| cli_flag_autocompact | 核心能力 | --autocompact | proprietary-cli-flag-documented-publicly | 不改变已保存设置，覆盖本会话自动压缩窗口；取值与 /autocompact 的值形式一致。 |
+| cli_flag_ax_screen_reader | Surface | --ax-screen-reader | proprietary-cli-flag-documented-publicly | 渲染屏幕阅读器友好的纯文本输出：扁平文本，去掉装饰边框和动画；强制经典渲染器。 |
+| cli_flag_channels | 协议/标准 | --channels | proprietary-cli-flag-documented-publicly | 会话订阅 MCP 服务器的频道通知；值为空格分隔的 plugin:<name>@<marketplace> 条目。 |
+| cli_flag_exclude_dynamic_prompt_sections | 核心能力 | --exclude-dynamic-system-prompt-sections | proprietary-cli-flag-documented-publicly | 把自动记忆位置等按用户上下文从系统提示移到首条用户消息，改善跨用户与机器的提示缓存复用。 |
+| cli_flag_include_hook_events | HookEvent | --include-hook-events | proprietary-cli-flag-documented-publicly | 在输出流中包含 Hook 生命周期事件；SessionStart 与 Setup 始终包含，无需该开关。 |
+| cli_flag_no_browser | 协议/标准 | --no-browser | proprietary-cli-flag-documented-publicly | MCP 授权流程不打开交互 /mcp 面板；SSH 场景下输出授权 URL，由用户粘贴回提示。 |
+| cli_flag_permission_prompt_tool | PermissionBoundary | --permission-prompt-tool | proprietary-cli-flag-documented-publicly | 在非交互模式下指定处理权限提示的 MCP 工具；完整名称形如 mcp__<server>__<tool>。 |
+| cli_flag_permission_prompts | PermissionBoundary | --permission-prompts | proprietary-cli-flag-documented-publicly | 设置 print 模式下谁回答权限提示；默认 host 发送给 Agent SDK host 或权限提示工具，none 表示无人应答。 |
+| cli_flag_remote_control_name_prefix | Session | --remote-control-session-name-prefix | proprietary-cli-flag-documented-publicly | 未显式命名时，为自动生成的 Remote Control 会话名设置前缀；默认使用主机名。 |
+| cli_flag_safe_mode | PermissionBoundary | --safe-mode | proprietary-cli-flag-documented-publicly | 排查配置故障时禁用全部自定义：CLAUDE.md、技能、插件、Hooks、MCP、自定义命令、代理、输出样式和工作流。 |
+| cli_flag_strict_mcp_config | 协议/标准 | --strict-mcp-config | proprietary-cli-flag-documented-publicly | 跳过 .mcp.json、~/.claude.json 或插件中的 MCP 服务器，只加载 --mcp-config 传入的配置。 |
+| cli_flag_teammate_mode | Surface | --teammate-mode | proprietary-cli-flag-documented-publicly | 覆盖 teammateMode 设置，控制队友显示方式：in-process、auto、tmux 或 iterm2。 |
+| cli_flag_hook_label | 核心能力 | --hook-label | proprietary-cli-flag-documented-publicly | 配合 --environment，为编排器的 Hook 重复添加标签；标签不得包含秘密。 |
+| cli_flag_keep_workers | Session | --keep-workers | proprietary-cli-flag-documented-publicly | 停止后台会话 supervisor 时保留后台会话，供下一个 supervisor 重新连接。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4270,6 +4306,43 @@
 | Skill | instance_of | Common workflow: delegate research to subagents prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Common workflow: pipe Claude into scripts prompt recipe | 集成 | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | 脚本管道提示模式挂载到既有脚本管道工作流。 |
 | Skill | instance_of | Common workflow: pipe Claude into scripts prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| --advisor | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --append-system-prompt | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --append-system-prompt-file | 依赖 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --betas | 经由协议连通 | Claude Model / Managed Model Channel | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --correlation-id | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --include-partial-messages | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --replay-user-messages | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --session-id | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --setting-sources | 集成 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --system-prompt | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --system-prompt-file | 依赖 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --system-prompt-snapshot | 集成 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --ref | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --metadata | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --input-format | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --dry-run | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --all | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --cwd | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --from-pr | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --agents | 委派 | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --append-subagent-system-prompt | 集成 | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --append-subagent-system-prompt-file | 依赖 | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --autocompact | 集成 | 会话恢复 Resume/Continue | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --ax-screen-reader | 集成 | 终端 CLI 形态 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --channels | 集成 | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --exclude-dynamic-system-prompt-sections | 集成 | 会话恢复 Resume/Continue | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --include-hook-events | 集成 | SessionStart / Setup | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --no-browser | 经由协议连通 | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --permission-prompt-tool | 受边界约束 | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --permission-prompts | 受边界约束 | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --remote-control-session-name-prefix | 集成 | Remote Control 跨设备会话遥控 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --safe-mode | 受边界约束 | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --setting-sources | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --strict-mcp-config | 经由协议连通 | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --teammate-mode | 集成 | Agent Teams 分屏面板模式（tmux / iTerm2） | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --hook-label | 集成 | SessionStart / Setup | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --keep-workers | 集成 | Background session 后台会话 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
