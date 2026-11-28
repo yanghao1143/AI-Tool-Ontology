@@ -14317,6 +14317,41 @@
     rdfs:comment "官方错误参考：mcp__<server>__<tool> 全限定名超过 API 接受的 128 字符时，Claude Code 将该工具排除在发送给 Claude 的工具清单之外，同一服务器的其他工具继续工作。claude --debug 启动的会话会在 ~/.claude/debug/<session-id>.txt 写入被排除工具的名称与字符数；问题处理应缩短服务器名或工具名。" ;
     :licenseStatus "proprietary-all-rights-reserved" .
 
+:doc_zdr_third_party_external_integration_exclusion a :SecurityBoundary ;
+    rdfs:label "ZDR 不覆盖第三方工具、MCP 服务器与外部集成处理的数据" ;
+    rdfs:comment "官方 ZDR 文档：启用 ZDR 的组织中，第三方工具、MCP 服务器或其他外部集成处理的数据不在 ZDR 覆盖范围内；本条只记录排除边界，不推断外部服务的存储或训练行为。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_zdr_backend_disabled_feature_list_boundary a :SecurityBoundary ;
+    rdfs:label "ZDR 后端禁用云会话、Claude Tag、Artifacts、Remote Control 等需存储提示或完成内容的特性" ;
+    rdfs:comment "官方 ZDR 文档：需要服务端保存会话历史、渠道记忆、制品页面内容或跨设备转录的特性在后端被禁用；包括云会话、Claude Tag、Artifacts、Claude Docs、反馈提交与 Remote Control。客户端显示不能绕过后端阻断。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_plugin_unused_recently_threshold_local_machine_signal a :Capability ;
+    rdfs:label "插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机" ;
+    rdfs:comment "官方插件测量文档：已安装的市场插件至少 14 天且 10 个会话未使用后进入“Not used recently”分组；Claude Code 不把插件使用情况回报给作者，个人组织内可见的用量信号来自本机命令与本机遥测后端。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_plugin_analytics_api_endpoint_read_scope a :IntegrationArtifact ;
+    rdfs:label "Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围" ;
+    rdfs:comment "官方插件测量文档：Enterprise Analytics API 从 Anthropic 记录查询组织插件安装和调用计数，端点为 GET /v1/organizations/analytics/plugins；API key 需 read:analytics 范围。未具名第三方插件活动聚合为 third-party 行。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_provider_authentication_switch_env_vars a :PermissionMode ;
+    rdfs:label "提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关" ;
+    rdfs:comment "官方特性可用性文档：CLAUDE_CODE_USE_BEDROCK、CLAUDE_CODE_USE_MANTLE、CLAUDE_CODE_USE_ANTHROPIC_AWS、CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD、CLAUDE_CODE_USE_VERTEX、CLAUDE_CODE_USE_FOUNDRY 标识对应提供商认证路径；变量只记录选择边界，不记录凭证值。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_gateway_provider_base_url_env_mapping a :Protocol ;
+    rdfs:label "LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量" ;
+    rdfs:comment "官方企业部署文档：组织代理或 LLM 网关可通过 ANTHROPIC_BASE_URL、ANTHROPIC_AWS_BASE_URL、ANTHROPIC_BEDROCK_BASE_URL、ANTHROPIC_VERTEX_BASE_URL、ANTHROPIC_FOUNDRY_BASE_URL 路由对应提供商；本条只记录公开变量与路由边界，不记录密钥或请求内部结构。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_cloud_provider_default_model_pin_env_vars a :ModelService ;
+    rdfs:label "云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖" ;
+    rdfs:comment "官方企业部署文档：Bedrock、Google Agent Platform、Foundry 或 AWS Platform 部署可用 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_HAIKU_MODEL 钉选具体模型版本；不钉选时别名解析到提供商内置默认，可能滞后于最新发布。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -29409,3 +29444,54 @@
 
 :doc_error_mcp_tool_invalid_input_schema_exclusion :integrates_with :doc_error_mcp_tool_name_128_char_exclusion_debug_log ;
     :relationNote "schema 排除规则与工具命名长度排除规则同属 MCP 工具加载校验。" .
+
+:doc_zdr_third_party_external_integration_exclusion :constrained_by :doc_legal_zdr_organization_configuration ;
+    :relationNote "ZDR 第三方外部集成排除挂到组织级 ZDR 覆盖边界。" .
+
+:doc_zdr_backend_disabled_feature_list_boundary :constrained_by :doc_legal_zdr_organization_configuration ;
+    :relationNote "ZDR 后端禁用特性清单挂到组织级 ZDR 覆盖边界。" .
+
+:doc_plugin_unused_recently_threshold_local_machine_signal :integrates_with :plugin_cost_usage_measurement ;
+    :relationNote "插件未使用阈值挂到插件成本与用量测量能力。" .
+
+:doc_plugin_analytics_api_endpoint_read_scope :integrates_with :doc_otel_plugin_installed_event ;
+    :relationNote "插件 Analytics API 端点与安装事件来源相互挂载。" .
+
+:doc_plugin_analytics_api_endpoint_read_scope :integrates_with :doc_otel_plugin_loaded_event ;
+    :relationNote "插件 Analytics API 端点与会话启动插件清单事件相互挂载。" .
+
+:doc_plugin_analytics_api_endpoint_read_scope :integrates_with :doc_otel_skill_activated_event ;
+    :relationNote "插件 Analytics API 端点与技能激活事件相互挂载。" .
+
+:doc_plugin_analytics_api_endpoint_read_scope :integrates_with :doc_otel_hook_plugin_metrics_event ;
+    :relationNote "插件 Analytics API 端点与插件 Hook 指标事件相互挂载。" .
+
+:doc_provider_authentication_switch_env_vars :constrained_by :doc_deployment_anthropic_console ;
+    :relationNote "提供商认证开关与 Console 部署认证边界相互挂载。" .
+
+:doc_provider_authentication_switch_env_vars :integrates_with :doc_deployment_aws_bedrock_platform ;
+    :relationNote "提供商认证开关挂到 AWS/Bedrock 部署。" .
+
+:doc_provider_authentication_switch_env_vars :integrates_with :doc_deployment_gcp_agent_platform ;
+    :relationNote "提供商认证开关挂到 Google Agent Platform 部署。" .
+
+:doc_provider_authentication_switch_env_vars :integrates_with :doc_deployment_microsoft_foundry_azure ;
+    :relationNote "提供商认证开关挂到 Microsoft Foundry 部署。" .
+
+:doc_gateway_provider_base_url_env_mapping :connects_via :doc_deployment_aws_bedrock_platform ;
+    :relationNote "网关 base URL 映射连接 AWS/Bedrock 部署。" .
+
+:doc_gateway_provider_base_url_env_mapping :connects_via :doc_deployment_gcp_agent_platform ;
+    :relationNote "网关 base URL 映射连接 Google Agent Platform 部署。" .
+
+:doc_gateway_provider_base_url_env_mapping :connects_via :doc_deployment_microsoft_foundry_azure ;
+    :relationNote "网关 base URL 映射连接 Microsoft Foundry 部署。" .
+
+:doc_cloud_provider_default_model_pin_env_vars :depends_on :doc_deployment_aws_bedrock_platform ;
+    :relationNote "模型钉选变量依赖 AWS/Bedrock 部署上下文。" .
+
+:doc_cloud_provider_default_model_pin_env_vars :depends_on :doc_deployment_gcp_agent_platform ;
+    :relationNote "模型钉选变量依赖 Google Agent Platform 部署上下文。" .
+
+:doc_cloud_provider_default_model_pin_env_vars :depends_on :doc_deployment_microsoft_foundry_azure ;
+    :relationNote "模型钉选变量依赖 Microsoft Foundry 部署上下文。" .

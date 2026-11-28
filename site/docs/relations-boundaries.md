@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2855** 个实例、**5031** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2862** 个实例、**5048** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -194,6 +194,7 @@
 | doc_gateway_hint_request_class_and_agent_type_headers | Gateway hint headers carry request class, subagent type, compaction and cache-drop facts | official-public-docs-derived | Claude Code 可向网关/路由器发送每请求路由提示：请求类别、子代理类型、压缩触发原因、压缩后首个主会话请求的上下文已弃用事实；提示头从指定版本起发送，便于调度、缓存与归因。 |
 | doc_error_mcp_tool_invalid_input_schema_exclusion | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | proprietary-all-rights-reserved | 官方错误参考：请求中工具声明的 input_schema 未通过 API JSON Schema 校验时会拒绝整个请求；有效模式为 JSON Schema draft 2020-12，顶层属性名须匹配 ^[a-zA-Z0-9_.-]{1,64}$。Claude Code 加载服务器工具时会排除这类无效 schema 工具；仍触发时可检查功能标志到达状态、$schema 方言，或禁用对应 MCP 服务器并修复工具 schema。 |
 | doc_error_mcp_tool_name_128_char_exclusion_debug_log | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | proprietary-all-rights-reserved | 官方错误参考：mcp__<server>__<tool> 全限定名超过 API 接受的 128 字符时，Claude Code 将该工具排除在发送给 Claude 的工具清单之外，同一服务器的其他工具继续工作。claude --debug 启动的会话会在 ~/.claude/debug/<session-id>.txt 写入被排除工具的名称与字符数；问题处理应缩短服务器名或工具名。 |
+| doc_gateway_provider_base_url_env_mapping | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | proprietary-all-rights-reserved | 官方企业部署文档：组织代理或 LLM 网关可通过 ANTHROPIC_BASE_URL、ANTHROPIC_AWS_BASE_URL、ANTHROPIC_BEDROCK_BASE_URL、ANTHROPIC_VERTEX_BASE_URL、ANTHROPIC_FOUNDRY_BASE_URL 路由对应提供商；本条只记录公开变量与路由边界，不记录密钥或请求内部结构。 |
 
 ## 协议 SDK 实现
 
@@ -1357,6 +1358,7 @@
 | doc_error_retry_watchdog_unattended_capacity | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | proprietary-all-rights-reserved | 官方错误参考：CLAUDE_CODE_RETRY_WATCHDOG 用于 CI 等无人值守会话；设置后可在 CLAUDE_CODE_MAX_RETRIES 之外继续重试 429 与 529 容量错误。看门狗仍会在花费限额、额度耗尽或响应标记 x-should-retry: false 时停止；Fast Mode 的限额处理另见官方 Fast Mode 文档。 |
 | doc_error_retry_countdown_reason_display | 重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示 | proprietary-all-rights-reserved | 官方错误参考：重试期间 spinner 显示 Retrying in Ns · attempt x/y 倒计时；可直接处理的失败会在标签中命名首条原因（网络中断、TLS 握手失败或限流），其他错误先显示通用 API error。v2.1.198 起第三次尝试或最后一次尝试切换到具体原因；529 过载时倒计时下方还会提示查看服务状态的位置。 |
 | doc_error_request_body_32mb_separate_context_window | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | proprietary-all-rights-reserved | 官方错误参考：原始请求体在分词前超过 API 32MB 限制时出现 Request too large；常见原因是粘贴内容、工具结果或附件累积。该限制与上下文窗口 token 限制分开：图片/文档导致超限可剥离附件后重试；仅消息本身超限则压缩也无法容纳，非交互模式应减少输入或另开会话。 |
+| doc_plugin_unused_recently_threshold_local_machine_signal | 插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机 | proprietary-all-rights-reserved | 官方插件测量文档：已安装的市场插件至少 14 天且 10 个会话未使用后进入“Not used recently”分组；Claude Code 不把插件使用情况回报给作者，个人组织内可见的用量信号来自本机命令与本机遥测后端。 |
 
 ## 安全与许可边界
 
@@ -1609,6 +1611,8 @@
 | doc_sdk_migration_system_prompt_explicit_preset_boundary | Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求 | proprietary-all-rights-reserved | 官方迁移指南：SDK 不再默认使用 Claude Code 系统提示；v0.1.0 后默认最小系统提示。要恢复旧行为需在 options 中显式请求 claude_code 预设，或传入自定义系统提示。 |
 | doc_error_image_resize_failure_decode_boundary | 图片缩放失败边界：处理不可用、文件头尺寸不可读、CMYK/动画 WebP/损坏像素解码失败 | proprietary-all-rights-reserved | 官方错误参考：Claude Code 通常自动缩放大图；Unable to resize image 表示图片无法解码或缩放到 API 限制内。失败类别包括图像处理不可用、无法从文件头读取尺寸、像素解码失败、CMYK JPEG、首帧无法解码的动画 WebP，或可能损坏的文件。恢复方式是转换为 PNG/JPEG/GIF/WebP、手动缩小像素，或按消息建议重存格式。 |
 | doc_error_beta_field_gateway_header_schema_mismatch | Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界 | proprietary-all-rights-reserved | 官方错误参考：context_management、defer_loading、tool_reference 等 beta-only 字段随 anthropic-beta 头发送；网关若只转发请求体而丢弃该头，API 会识别为未知字段；若把 Anthropic 格式请求体转发到 schema 不同的上游，也会拒绝这些字段。新版本可在被拒后去掉对应字段重试；网关应转发 beta 头，必要时用 CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 关闭预发布能力。 |
+| doc_zdr_third_party_external_integration_exclusion | ZDR 不覆盖第三方工具、MCP 服务器与外部集成处理的数据 | proprietary-all-rights-reserved | 官方 ZDR 文档：启用 ZDR 的组织中，第三方工具、MCP 服务器或其他外部集成处理的数据不在 ZDR 覆盖范围内；本条只记录排除边界，不推断外部服务的存储或训练行为。 |
+| doc_zdr_backend_disabled_feature_list_boundary | ZDR 后端禁用云会话、Claude Tag、Artifacts、Remote Control 等需存储提示或完成内容的特性 | proprietary-all-rights-reserved | 官方 ZDR 文档：需要服务端保存会话历史、渠道记忆、制品页面内容或跨设备转录的特性在后端被禁用；包括云会话、Claude Tag、Artifacts、Claude Docs、反馈提交与 Remote Control。客户端显示不能绕过后端阻断。 |
 
 ## 模型与托管服务
 
@@ -1668,6 +1672,7 @@
 | doc_mantle_custom_model_id_picker_specific_entry_boundary | availableModels anthropic. entries become Mantle custom picker options; specific ID disables family wildcard | official-public-docs-derived | availableModels entries beginning with anthropic. are added to the /model picker as custom options, an exception to third-party deployment alias matching. With Bedrock Mantle enabled, matching Mantle-format entries route to that endpoint. The setting still restricts the picker; a Mantle ID embeds a family name and counts as a specific entry, disabling that family wildcard unless other version prefixes or full IDs are listed. |
 | entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override | Microsoft Foundry default model is Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model | official-public-documentation-entry | Official 2.1.332 changelog states Microsoft Foundry's default model changed to Sonnet 5.5. Operators deploy claude-sonnet-5-5, or set ANTHROPIC_DEFAULT_SONNET_MODEL to a model they have deployed. This complements the separate Foundry sonnet/opus alias mapping entry. |
 | doc_sdk_config_fallback_model_chain | fallbackModel / fallback_model：主模型过载或不可用时的备份模型链 | proprietary-model-weights-not-published | 官方配置文档：设置 fallbackModel（TypeScript）或 fallback_model（Python）命名备份模型；主模型过载或不可用时会话切换到备份，每个用户回合开始重试主模型，恢复后回到主模型。该选项接受单个模型或以逗号分隔的备份列表。 |
+| doc_cloud_provider_default_model_pin_env_vars | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | proprietary-all-rights-reserved | 官方企业部署文档：Bedrock、Google Agent Platform、Foundry 或 AWS Platform 部署可用 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_HAIKU_MODEL 钉选具体模型版本；不钉选时别名解析到提供商内置默认，可能滞后于最新发布。 |
 
 ## 仓库/分发制品
 
@@ -1989,6 +1994,7 @@
 | doc_perm_p_mode_read_plan_approval | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | configuration-documentation | Official permission-modes documentation: plan mode permits reads plus classifier-approved commands when auto mode is available; Claude Code blocks edits until the plan is reviewed and approved. |
 | doc_perm_dontask_preapproved_only | dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied | configuration-documentation | Official permission-modes documentation: dontAsk allows reads inside working directories and pre-approved tools; calls that would otherwise prompt are denied, while an installed mod may still approve selected calls. The mode targets locked-down CI and scripts. |
 | doc_ship_steward_builtin_disable_env | CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command | official-public-document | A custom skill or command named ship, ship-local or steward collides with reserved built-in names and stops loading unless renamed. CLAUDE_CODE_DISABLE_SHIP=1 disables both built-in commands together, requires Claude Code v2.1.331 or later, and must follow removal of any off skillOverrides entry for the command. The repository .claude/skills/steward/SKILL.md remains instructions for PR Steward and the watch and is not counted as the conflicting custom command. |
+| doc_provider_authentication_switch_env_vars | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | proprietary-all-rights-reserved | 官方特性可用性文档：CLAUDE_CODE_USE_BEDROCK、CLAUDE_CODE_USE_MANTLE、CLAUDE_CODE_USE_ANTHROPIC_AWS、CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD、CLAUDE_CODE_USE_VERTEX、CLAUDE_CODE_USE_FOUNDRY 标识对应提供商认证路径；变量只记录选择边界，不记录凭证值。 |
 
 ## Plugin
 
@@ -7652,6 +7658,23 @@
 | MCP 外部工具与上下文接入 | 集成 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | MCP 工具接入挂载无效 input_schema 排除规则。 |
 | MCP 外部工具与上下文接入 | 集成 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | MCP 工具接入挂载全限定工具名长度排除规则。 |
 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | 集成 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 | schema 排除规则与工具命名长度排除规则同属 MCP 工具加载校验。 |
+| ZDR 不覆盖第三方工具、MCP 服务器与外部集成处理的数据 | 受边界约束 | Zero Data Retention (ZDR) 组织级配置覆盖边界 | ZDR 第三方外部集成排除挂到组织级 ZDR 覆盖边界。 |
+| ZDR 后端禁用云会话、Claude Tag、Artifacts、Remote Control 等需存储提示或完成内容的特性 | 受边界约束 | Zero Data Retention (ZDR) 组织级配置覆盖边界 | ZDR 后端禁用特性清单挂到组织级 ZDR 覆盖边界。 |
+| 插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机 | 集成 | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates | 插件未使用阈值挂到插件成本与用量测量能力。 |
+| Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围 | 集成 | claude_code.plugin_installed: one plugin-install event per CLI or UI install, with official-marketplace flag, trigger and attribution | 插件 Analytics API 端点与安装事件来源相互挂载。 |
+| Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围 | 集成 | claude_code.plugin_loaded: session-start enabled-plugin inventory with scope, enablement source, hook/MCP flags, path counts, id hash and safe-mode inventory | 插件 Analytics API 端点与会话启动插件清单事件相互挂载。 |
+| Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围 | 集成 | claude_code.skill_activated: invocation trigger, source and kind; owning plugin and marketplace appear under official-marketplace or OTEL_LOG_TOOL_DETAILS conditions | 插件 Analytics API 端点与技能激活事件相互挂载。 |
+| Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围 | 集成 | claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it | 插件 Analytics API 端点与插件 Hook 指标事件相互挂载。 |
+| 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 受边界约束 | Anthropic Console deployment: individual-developer PAYG option with Console sign-in or API key | 提供商认证开关与 Console 部署认证边界相互挂载。 |
+| 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 集成 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 提供商认证开关挂到 AWS/Bedrock 部署。 |
+| 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 集成 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | 提供商认证开关挂到 Google Agent Platform 部署。 |
+| 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 集成 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | 提供商认证开关挂到 Microsoft Foundry 部署。 |
+| LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | 经由协议连通 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 网关 base URL 映射连接 AWS/Bedrock 部署。 |
+| LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | 经由协议连通 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | 网关 base URL 映射连接 Google Agent Platform 部署。 |
+| LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | 经由协议连通 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | 网关 base URL 映射连接 Microsoft Foundry 部署。 |
+| 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 模型钉选变量依赖 AWS/Bedrock 部署上下文。 |
+| 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | 模型钉选变量依赖 Google Agent Platform 部署上下文。 |
+| 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | 模型钉选变量依赖 Microsoft Foundry 部署上下文。 |
 
 ## 边界规则
 
