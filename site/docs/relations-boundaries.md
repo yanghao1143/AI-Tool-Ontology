@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**24** 个类、**897** 个实例、**1333** 条关系、**9** 条边界规则。
+本体当前规模：**24** 个类、**907** 个实例、**1343** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -510,6 +510,15 @@
 | managed_subagent | Managed subagent 组织托管子代理定义 | administrator-managed-configuration | 组织级托管的子代理配置条目，沿用 frontmatter 格式；属于配置管理边界，不暴露模型权重或内部实现。 |
 | sibling_roster | Sibling roster 兄弟代理名册 | public-runtime-state | 列出 main 与会话中已命名代理及其 SendMessage to 地址的运行时清单；用于定位可通信的兄弟代理。 |
 | statusline_setup_agent | statusline-setup 内置状态行配置代理 | built-in-help-agent | 内置 helper agent 之一，专门服务状态行配置场景；通常自动调用，无需用户直接派生。 |
+| feat_skills_from_mcp_beta | MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill） | changelog-derived | MCP 服务器暴露的技能在 / 菜单以 `server:skill` 形式展示；其余技能保留原名。 |
+| feat_held_message_always_deliver | 其他会话挂起消息提示新增 “Always deliver” 送达选项 | changelog-derived | 来自其他会话、暂时挂起的消息在提示中提供 Always deliver 选项，控制后续送达行为。 |
+| feat_otel_assistant_response_event | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | changelog-derived | 开启响应日志后，OTel `assistant_response` 事件记录经 SendUserMessage 或 Cowork 消息工具发出的文本。 |
+| feat_session_save_partial_warning | 会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存 | changelog-derived | 当会话一部分未能保存时，VS Code 与 Desktop Code 标签页给出警告，并说明可用 `/compact` 保存。 |
+| feat_resume_messages_not_loaded_notice | 恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页） | changelog-derived | 恢复会话若早期消息未被加载，界面给出提示；终端已有同类提示。 |
+| feat_cloud_scheduled_task_rename | 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 | changelog-derived | `/schedule`、权限提示与 `/loop` 的云端邀请改称“cloud scheduled task”；`/routines` 命令保持兼容。 |
+| feat_model_switch_keep_effort | 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 | changelog-derived | 从移动端应用或 claude.ai 切换模型时，若新模型未单独保存 effort，沿用上一模型保存的 effort 级别。 |
+| feat_feedback_draft_not_now | 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 | changelog-derived | 终端反馈草稿默认停在 Not now；单独行可只发送报告，或同时附带会话 transcript。 |
+| feat_oat02_runner_token_prefix | 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） | changelog-derived | runner 令牌前缀除 `oat01-` 外新增 `oat02-`；代理规则与日志脱敏需匹配完整令牌值。 |
 
 ## 安全与许可边界
 
@@ -734,6 +743,7 @@
 | feat_bare_session_minimal_semantics | --bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒 | configuration-documentation | --bare 会话只连接命令行显式命名的 MCP 服务器，不加载系统提醒与后台任务；shell 超时停止而不是转入后台运行。边界：最小会话仍遵守工具权限、网络与模型提供商边界，不成为无审批隔离模式。 |
 | fork_mode | Fork mode 子代理分叉模式（CLAUDE_CODE_FORK_SUBAGENT） | public-configuration-flag | 控制子代理是否以后台分叉方式启动；默认为开启，关闭后 Claude 可等待子代理完成。 |
 | agent_type_allowlist | Agent(agent_type) 子代理类型白名单 | public-permission-configuration | 限制可派生子代理类型的工具配置语法；未列入白名单的类型请求会失败。 |
+| perm_rule_tool_name_glob | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | configuration-documentation | Deny/Ask 规则的工具名位置接受 glob：模式必须匹配完整工具名；`*` 匹配每个工具，`mcp__*` 匹配所有服务器上的 MCP 工具。裸名 glob Deny 与裸工具名一样把工具移出上下文；EndConversation 在仍有其他工具时不能被移除。 |
 
 ## Plugin
 
@@ -2311,6 +2321,16 @@
 | Web 浏览器形态 | 集成 | Claude mobile app 移动端会话形态 | Web 与移动端形态共享跨设备会话衔接。 |
 | Claude in Chrome 浏览器集成 | 集成 | 桌面应用 | Chrome 浏览器集成与桌面/浏览器产品形态衔接。 |
 | statusline-setup 内置状态行配置代理 | 委派 | 子代理编排 | 内置状态行配置代理通过子代理机制被调用。 |
+| 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | integrates with | Deny 权限规则（阻止调用） | 工具名 glob 属于 Deny 规则求值的一部分 |
+| MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill） | connects via | Model Context Protocol (MCP) | MCP 技能随 MCP 服务器协议通道接入 |
+| 其他会话挂起消息提示新增 “Always deliver” 送达选项 | integrates with | SendMessage 跨代理/会话消息 | 送达选项作用于跨代理/会话消息通道 |
+| OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | integrates with | OpenTelemetry user_prompt prompt_text 字段 | 同属 OpenTelemetry 会话消息可观测事件族 |
+| 会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存 | integrates with | 上下文压缩 Compact | 部分保存警告衔接 /compact 压缩保存流程 |
+| 恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页） | integrates with | 会话恢复 Resume/Continue | 未加载消息提示挂载到会话恢复流程 |
+| 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 | integrates with | 云端定时任务 Cloud Scheduled Tasks | 命名变更作用于云端定时任务条目 |
+| 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 | integrates with | modelSettings 分模型设置（与 effortLevel 联合解析） | effort 保留规则归入分模型模型设置解析 |
+| 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 | integrates with | SendFeedback 反馈草稿工具 | 草稿默认选项属于反馈草稿工具行为 |
+| 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） | integrates with | claude self-hosted-runner 自托管环境注册进程 | 令牌前缀规则依附自托管 runner 注册进程 |
 
 ## 边界规则
 

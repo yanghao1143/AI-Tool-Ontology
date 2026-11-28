@@ -473,7 +473,7 @@ mcp_connection_status,MCP Server 连接状态分类（Connected/Needs auth/Faile
 mcp_server_scope,MCP Server 注册作用域（local/project/user）与配置文件,integrates_with,集成,mcp_scope_project_file,项目级 MCP 配置 .mcp.json（团队共享与审批）,注册作用域衔接项目级 .mcp.json 配置
 mcp_oauth_signin,MCP OAuth 浏览器登录流程与静态 Token Header 备选,connects_via,经由协议连通,mcp_protocol,Model Context Protocol (MCP),OAuth 登录经 MCP Server 认证通道
 feat_gateway_bedrock_role,网关 Bedrock assume_role 跨账号 IAM 角色,connects_via,经由协议连通,model_service_claude,Claude Model / Managed Model Channel,网关角色调用经模型服务通道
-feat_gateway_guardrail,网关 Bedrock 上游 guardrail {id,version} 绑定,constrained_by,受边界约束,boundary_network,网络与外部服务边界,guardrail 作用于出站模型请求边界
+feat_gateway_guardrail,"网关 Bedrock 上游 guardrail {id,version} 绑定",constrained_by,受边界约束,boundary_network,网络与外部服务边界,guardrail 作用于出站模型请求边界
 feat_commit_attribution_off,settings attribution:false 隐藏提交与 PR 署名,integrates_with,集成,cap_git_workflow,Git 分支、提交与 PR 协作,署名开关作用于提交与 PR 流程
 feat_fast_mode_remote,Remote 会话 Fast mode（host 设置或 /fast）,integrates_with,集成,chan_remote_control,Remote Control 跨设备会话遥控,快速模式覆盖 Remote Control 远程会话
 feat_plugin_eval,claude plugin eval 插件评测套件运行,integrates_with,集成,plugin_bundle,插件打包单元,评测针对插件打包组件运行
@@ -1322,7 +1322,7 @@ fg_subagent,Foreground subagent 前台子代理,integrates_with,集成,fork_mode
 bg_subagent,Background subagent 后台子代理,integrates_with,集成,fork_worktree,Fork worktree isolation 分叉会话工作树隔离,隔离型分叉子代理可把文件改动写入独立 Git worktree。
 cap_subagents,子代理编排,integrates_with,集成,managed_subagent,Managed subagent 组织托管子代理定义,托管子代理定义纳入子代理配置来源层级。
 plugin_subagent,Plugin subagent 插件子代理,integrates_with,集成,cap_subagents,子代理编排,插件子代理作为可派生代理类型参与子代理编排。
-agent_type_allowlist,Agent(agent_type) 子代理类型白名单,constrained_by,受边界约束,PermissionMode,PermissionMode,白名单语法属于主线程 Agent 工具的权限配置边界。
+agent_type_allowlist,Agent(agent_type) 子代理类型白名单,constrained_by,受边界约束,perm_rule_allow,Allow 权限规则（免手动审批）,白名单语法属于主线程 Agent 工具的权限配置边界。
 sa_context,子代理上下文：指令层级/Git 快照/预载技能/兄弟名册,integrates_with,集成,agent_type_allowlist,Agent(agent_type) 子代理类型白名单,子代理上下文配置包含可派生类型限制。
 sa_context,子代理上下文：指令层级/Git 快照/预载技能/兄弟名册,integrates_with,集成,sibling_roster,Sibling roster 兄弟代理名册,兄弟名册是子代理可通信代理清单的运行时上下文状态。
 tool_send_message,SendMessage 跨代理/会话消息,delegates_to,委派,subagent_resume,Resumed subagent 可恢复子代理,SendMessage 按代理 ID 或名称恢复先前子代理。
@@ -1332,3 +1332,13 @@ tool_shell,Shell 执行 Bash / PowerShell / Monitor,integrates_with,集成,git_f
 surface_web,Web 浏览器形态,integrates_with,集成,mobile_app_surface,Claude mobile app 移动端会话形态,Web 与移动端形态共享跨设备会话衔接。
 chrome_integration,Claude in Chrome 浏览器集成,integrates_with,集成,surface_desktop,桌面应用,Chrome 浏览器集成与桌面/浏览器产品形态衔接。
 statusline_setup_agent,statusline-setup 内置状态行配置代理,delegates_to,委派,cap_subagents,子代理编排,内置状态行配置代理通过子代理机制被调用。
+perm_rule_tool_name_glob,工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具,integrates_with,集成,perm_rule_deny,Deny 权限规则（阻止调用）,工具名 glob 属于 Deny 规则求值的一部分
+feat_skills_from_mcp_beta,MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill）,connects_via,经由协议连通,mcp_protocol,Model Context Protocol (MCP),MCP 技能随 MCP 服务器协议通道接入
+feat_held_message_always_deliver,其他会话挂起消息提示新增 “Always deliver” 送达选项,integrates_with,集成,tool_send_message,SendMessage 跨代理/会话消息,送达选项作用于跨代理/会话消息通道
+feat_otel_assistant_response_event,OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本,integrates_with,集成,feat_otel_prompt_text,OpenTelemetry user_prompt prompt_text 字段,同属 OpenTelemetry 会话消息可观测事件族
+feat_session_save_partial_warning,会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存,integrates_with,集成,session_compact,上下文压缩 Compact,部分保存警告衔接 /compact 压缩保存流程
+feat_resume_messages_not_loaded_notice,恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页）,integrates_with,集成,session_resume,会话恢复 Resume/Continue,未加载消息提示挂载到会话恢复流程
+feat_cloud_scheduled_task_rename,定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用,integrates_with,集成,sched_cloud,云端定时任务 Cloud Scheduled Tasks,命名变更作用于云端定时任务条目
+feat_model_switch_keep_effort,移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别,integrates_with,集成,set_model_settings,modelSettings 分模型设置（与 effortLevel 联合解析）,effort 保留规则归入分模型模型设置解析
+feat_feedback_draft_not_now,终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行,integrates_with,集成,tool_send_feedback,SendFeedback 反馈草稿工具,草稿默认选项属于反馈草稿工具行为
+feat_oat02_runner_token_prefix,自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-）,integrates_with,集成,cli_cmd_self_hosted_runner,claude self-hosted-runner 自托管环境注册进程,令牌前缀规则依附自托管 runner 注册进程

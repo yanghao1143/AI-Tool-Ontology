@@ -1,4 +1,4 @@
-@prefix : <https://yanghao1143.github.io/claude-code-ontology/ontology#> .
+@prefix : <https://yanghao1143.github.io/ai-tool-ontology/ontology#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -4527,6 +4527,56 @@
     rdfs:comment "内置 helper agent 之一，专门服务状态行配置场景；通常自动调用，无需用户直接派生。" ;
     :licenseStatus "built-in-help-agent" .
 
+:perm_rule_tool_name_glob a :PermissionMode ;
+    rdfs:label "工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具" ;
+    rdfs:comment "Deny/Ask 规则的工具名位置接受 glob：模式必须匹配完整工具名；`*` 匹配每个工具，`mcp__*` 匹配所有服务器上的 MCP 工具。裸名 glob Deny 与裸工具名一样把工具移出上下文；EndConversation 在仍有其他工具时不能被移除。" ;
+    :licenseStatus "configuration-documentation" .
+
+:feat_skills_from_mcp_beta a :Capability ;
+    rdfs:label "MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill）" ;
+    rdfs:comment "MCP 服务器暴露的技能在 / 菜单以 `server:skill` 形式展示；其余技能保留原名。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_held_message_always_deliver a :Capability ;
+    rdfs:label "其他会话挂起消息提示新增 “Always deliver” 送达选项" ;
+    rdfs:comment "来自其他会话、暂时挂起的消息在提示中提供 Always deliver 选项，控制后续送达行为。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_otel_assistant_response_event a :Capability ;
+    rdfs:label "OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本" ;
+    rdfs:comment "开启响应日志后，OTel `assistant_response` 事件记录经 SendUserMessage 或 Cowork 消息工具发出的文本。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_session_save_partial_warning a :Capability ;
+    rdfs:label "会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存" ;
+    rdfs:comment "当会话一部分未能保存时，VS Code 与 Desktop Code 标签页给出警告，并说明可用 `/compact` 保存。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_resume_messages_not_loaded_notice a :Capability ;
+    rdfs:label "恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页）" ;
+    rdfs:comment "恢复会话若早期消息未被加载，界面给出提示；终端已有同类提示。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_cloud_scheduled_task_rename a :Capability ;
+    rdfs:label "定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用" ;
+    rdfs:comment "`/schedule`、权限提示与 `/loop` 的云端邀请改称“cloud scheduled task”；`/routines` 命令保持兼容。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_model_switch_keep_effort a :Capability ;
+    rdfs:label "移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别" ;
+    rdfs:comment "从移动端应用或 claude.ai 切换模型时，若新模型未单独保存 effort，沿用上一模型保存的 effort 级别。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_feedback_draft_not_now a :Capability ;
+    rdfs:label "终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行" ;
+    rdfs:comment "终端反馈草稿默认停在 Not now；单独行可只发送报告，或同时附带会话 transcript。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_oat02_runner_token_prefix a :Capability ;
+    rdfs:label "自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-）" ;
+    rdfs:comment "runner 令牌前缀除 `oat01-` 外新增 `oat02-`；代理规则与日志脱敏需匹配完整令牌值。" ;
+    :licenseStatus "changelog-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -8496,7 +8546,7 @@
 :plugin_subagent :integrates_with :cap_subagents ;
     :relationNote "插件子代理作为可派生代理类型参与子代理编排。" .
 
-:agent_type_allowlist :constrained_by :PermissionMode ;
+:agent_type_allowlist :constrained_by :perm_rule_allow ;
     :relationNote "白名单语法属于主线程 Agent 工具的权限配置边界。" .
 
 :sa_context :integrates_with :agent_type_allowlist ;
@@ -8525,3 +8575,33 @@
 
 :statusline_setup_agent :delegates_to :cap_subagents ;
     :relationNote "内置状态行配置代理通过子代理机制被调用。" .
+
+:perm_rule_tool_name_glob :integrates_with :perm_rule_deny ;
+    :relationNote "工具名 glob 属于 Deny 规则求值的一部分" .
+
+:feat_skills_from_mcp_beta :connects_via :mcp_protocol ;
+    :relationNote "MCP 技能随 MCP 服务器协议通道接入" .
+
+:feat_held_message_always_deliver :integrates_with :tool_send_message ;
+    :relationNote "送达选项作用于跨代理/会话消息通道" .
+
+:feat_otel_assistant_response_event :integrates_with :feat_otel_prompt_text ;
+    :relationNote "同属 OpenTelemetry 会话消息可观测事件族" .
+
+:feat_session_save_partial_warning :integrates_with :session_compact ;
+    :relationNote "部分保存警告衔接 /compact 压缩保存流程" .
+
+:feat_resume_messages_not_loaded_notice :integrates_with :session_resume ;
+    :relationNote "未加载消息提示挂载到会话恢复流程" .
+
+:feat_cloud_scheduled_task_rename :integrates_with :sched_cloud ;
+    :relationNote "命名变更作用于云端定时任务条目" .
+
+:feat_model_switch_keep_effort :integrates_with :set_model_settings ;
+    :relationNote "effort 保留规则归入分模型模型设置解析" .
+
+:feat_feedback_draft_not_now :integrates_with :tool_send_feedback ;
+    :relationNote "草稿默认选项属于反馈草稿工具行为" .
+
+:feat_oat02_runner_token_prefix :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "令牌前缀规则依附自托管 runner 注册进程" .

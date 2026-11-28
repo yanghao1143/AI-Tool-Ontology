@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>24</strong> 个类、<strong>897</strong> 个实例、<strong>1333</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>24</strong> 个类、<strong>907</strong> 个实例、<strong>1343</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -3982,6 +3982,60 @@
 <td>built-in-help-agent</td>
 <td>内置 helper agent 之一，专门服务状态行配置场景；通常自动调用，无需用户直接派生。</td>
 </tr>
+<tr>
+<td>feat_skills_from_mcp_beta</td>
+<td>MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill）</td>
+<td>changelog-derived</td>
+<td>MCP 服务器暴露的技能在 / 菜单以 <code>server:skill</code> 形式展示；其余技能保留原名。</td>
+</tr>
+<tr>
+<td>feat_held_message_always_deliver</td>
+<td>其他会话挂起消息提示新增 “Always deliver” 送达选项</td>
+<td>changelog-derived</td>
+<td>来自其他会话、暂时挂起的消息在提示中提供 Always deliver 选项，控制后续送达行为。</td>
+</tr>
+<tr>
+<td>feat_otel_assistant_response_event</td>
+<td>OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本</td>
+<td>changelog-derived</td>
+<td>开启响应日志后，OTel <code>assistant_response</code> 事件记录经 SendUserMessage 或 Cowork 消息工具发出的文本。</td>
+</tr>
+<tr>
+<td>feat_session_save_partial_warning</td>
+<td>会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存</td>
+<td>changelog-derived</td>
+<td>当会话一部分未能保存时，VS Code 与 Desktop Code 标签页给出警告，并说明可用 <code>/compact</code> 保存。</td>
+</tr>
+<tr>
+<td>feat_resume_messages_not_loaded_notice</td>
+<td>恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页）</td>
+<td>changelog-derived</td>
+<td>恢复会话若早期消息未被加载，界面给出提示；终端已有同类提示。</td>
+</tr>
+<tr>
+<td>feat_cloud_scheduled_task_rename</td>
+<td>定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用</td>
+<td>changelog-derived</td>
+<td><code>/schedule</code>、权限提示与 <code>/loop</code> 的云端邀请改称“cloud scheduled task”；<code>/routines</code> 命令保持兼容。</td>
+</tr>
+<tr>
+<td>feat_model_switch_keep_effort</td>
+<td>移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别</td>
+<td>changelog-derived</td>
+<td>从移动端应用或 claude.ai 切换模型时，若新模型未单独保存 effort，沿用上一模型保存的 effort 级别。</td>
+</tr>
+<tr>
+<td>feat_feedback_draft_not_now</td>
+<td>终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行</td>
+<td>changelog-derived</td>
+<td>终端反馈草稿默认停在 Not now；单独行可只发送报告，或同时附带会话 transcript。</td>
+</tr>
+<tr>
+<td>feat_oat02_runner_token_prefix</td>
+<td>自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-）</td>
+<td>changelog-derived</td>
+<td>runner 令牌前缀除 <code>oat01-</code> 外新增 <code>oat02-</code>；代理规则与日志脱敏需匹配完整令牌值。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -5206,6 +5260,12 @@
 <td>Agent(agent_type) 子代理类型白名单</td>
 <td>public-permission-configuration</td>
 <td>限制可派生子代理类型的工具配置语法；未列入白名单的类型请求会失败。</td>
+</tr>
+<tr>
+<td>perm_rule_tool_name_glob</td>
+<td>工具名通配规则：全工具名匹配；<code>*</code> 匹配全部工具，<code>mcp__*</code> 匹配全部 MCP 工具</td>
+<td>configuration-documentation</td>
+<td>Deny/Ask 规则的工具名位置接受 glob：模式必须匹配完整工具名；<code>*</code> 匹配每个工具，<code>mcp__*</code> 匹配所有服务器上的 MCP 工具。裸名 glob Deny 与裸工具名一样把工具移出上下文；EndConversation 在仍有其他工具时不能被移除。</td>
 </tr>
 </tbody>
 </table>
@@ -14510,7 +14570,7 @@
 <tr>
 <td>Agent(agent_type) 子代理类型白名单</td>
 <td>受边界约束</td>
-<td>PermissionMode</td>
+<td>Allow 权限规则（免手动审批）</td>
 <td>白名单语法属于主线程 Agent 工具的权限配置边界。</td>
 </tr>
 <tr>
@@ -14566,6 +14626,66 @@
 <td>委派</td>
 <td>子代理编排</td>
 <td>内置状态行配置代理通过子代理机制被调用。</td>
+</tr>
+<tr>
+<td>工具名通配规则：全工具名匹配；<code>*</code> 匹配全部工具，<code>mcp__*</code> 匹配全部 MCP 工具</td>
+<td>integrates with</td>
+<td>Deny 权限规则（阻止调用）</td>
+<td>工具名 glob 属于 Deny 规则求值的一部分</td>
+</tr>
+<tr>
+<td>MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill）</td>
+<td>connects via</td>
+<td>Model Context Protocol (MCP)</td>
+<td>MCP 技能随 MCP 服务器协议通道接入</td>
+</tr>
+<tr>
+<td>其他会话挂起消息提示新增 “Always deliver” 送达选项</td>
+<td>integrates with</td>
+<td>SendMessage 跨代理/会话消息</td>
+<td>送达选项作用于跨代理/会话消息通道</td>
+</tr>
+<tr>
+<td>OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本</td>
+<td>integrates with</td>
+<td>OpenTelemetry user_prompt prompt_text 字段</td>
+<td>同属 OpenTelemetry 会话消息可观测事件族</td>
+</tr>
+<tr>
+<td>会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存</td>
+<td>integrates with</td>
+<td>上下文压缩 Compact</td>
+<td>部分保存警告衔接 /compact 压缩保存流程</td>
+</tr>
+<tr>
+<td>恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页）</td>
+<td>integrates with</td>
+<td>会话恢复 Resume/Continue</td>
+<td>未加载消息提示挂载到会话恢复流程</td>
+</tr>
+<tr>
+<td>定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用</td>
+<td>integrates with</td>
+<td>云端定时任务 Cloud Scheduled Tasks</td>
+<td>命名变更作用于云端定时任务条目</td>
+</tr>
+<tr>
+<td>移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别</td>
+<td>integrates with</td>
+<td>modelSettings 分模型设置（与 effortLevel 联合解析）</td>
+<td>effort 保留规则归入分模型模型设置解析</td>
+</tr>
+<tr>
+<td>终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行</td>
+<td>integrates with</td>
+<td>SendFeedback 反馈草稿工具</td>
+<td>草稿默认选项属于反馈草稿工具行为</td>
+</tr>
+<tr>
+<td>自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-）</td>
+<td>integrates with</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>令牌前缀规则依附自托管 runner 注册进程</td>
 </tr>
 </tbody>
 </table>
