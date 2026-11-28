@@ -14442,6 +14442,36 @@
     rdfs:comment "官方环境变量：`CLAUDE_CODE_SUBAGENT_EFFORT` 设置子代理与 Workflow 代理的默认 effort 级别，可选 `low`、`medium`、`high`、`xhigh`、`max`。官方文档标明该级别不应用于 fork 出来的分支；该变量控制代理请求的强度提示，不等同替换模型选择。" ;
     :licenseStatus "configuration-documentation" .
 
+:fix_atmentioned_extension_file_read_limit_size_hint a :Tool ;
+    rdfs:label "@提及扩展名文件超读取行数时给出大小与读取方式提示" ;
+    rdfs:comment "2.1.332 修复：带扩展名的 @提及文本文件若前 2,000 行已超过读取上限，曾被静默丢弃；修复后 Claude 会获知文件大小以及应如何读取。" ;
+    :licenseStatus "official-public-documentation" .
+
+:fix_usage_limit_opening_phrases_not_red_error a :Session ;
+    rdfs:label "以 You've used / You've hit 开头的回复不再显示为红色用量限制错误" ;
+    rdfs:comment "2.1.332 修复：回复以 “You've used” 或 “You've hit your” 等短语开头时，曾被错误显示为红色 usage limit 错误；该修复区分普通提示与真正额度限制错误。" ;
+    :licenseStatus "official-public-documentation" .
+
+:fix_dotclaude_json_concurrent_save_not_corrupted a :MemoryFile ;
+    rdfs:label "另一会话保存期间 ~/.claude.json 不再被误报损坏" ;
+    rdfs:comment "2.1.332 修复：当另一个会话正在保存 ~/.claude.json 时，文件曾被报告为 corrupted；修复覆盖并发保存期间的状态文件读取边界。" ;
+    :licenseStatus "official-public-documentation" .
+
+:fix_vscode_rewind_checking_code_changes_process_hang a :Session ;
+    rdfs:label "VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起" ;
+    rdfs:comment "2.1.332 VS Code 修复：恢复对话时 /rewind 曾停留在 “Checking code changes…”，而 Claude 进程在启动阶段挂起；该修复覆盖回退检查点的界面状态与进程启动路径。" ;
+    :licenseStatus "official-public-documentation" .
+
+:fix_vscode_microphone_tooltip_webfetch_rows_contrast_thinking_row a :Surface ;
+    rdfs:label "VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复" ;
+    rdfs:comment "2.1.332 VS Code 修复：被阻断麦克风的提示框不再被截断；长地址不再溢出 Web Fetch 行；高对比度模式下用量条不再显示为满；Thinking 行点击后不再跳开。" ;
+    :licenseStatus "official-public-documentation" .
+
+:fix_vscode_chat_banner_menu_movement_and_tool_call_count a :Surface ;
+    rdfs:label "VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复" ;
+    rdfs:comment "2.1.332 VS Code 修复：菜单在部分横幅上方打开时聊天曾发生位移；长会话中代理工具调用计数曾缩小，修复后显示已列出调用数量。" ;
+    :licenseStatus "official-public-documentation" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -29648,3 +29678,42 @@
 
 :env_subagent_max_spawn_depth :integrates_with :doc_env_subagent_default_effort ;
     :relationNote "子代理嵌套深度条目挂载子代理默认 effort 变量条目，归入既有代理配置分组。" .
+
+:fix_atmentioned_extension_file_read_limit_size_hint :integrates_with :tool_read ;
+    :relationNote "@提及文件读取边界挂载到 Read 工具。" .
+
+:fix_usage_limit_opening_phrases_not_red_error :integrates_with :entry_2_1_332_usage_limit_already_reset_remote_ide_sdk_report ;
+    :relationNote "用量提示显示修复与既有客户端额度状态条目同组。" .
+
+:fix_dotclaude_json_concurrent_save_not_corrupted :integrates_with :settings_state_dotclaude ;
+    :relationNote "并发保存状态文件修复挂载到既有 ~/.claude.json 条目。" .
+
+:fix_vscode_rewind_checking_code_changes_process_hang :integrates_with :checkpoint_rewind_actions ;
+    :relationNote "VS Code rewind 启动挂起修复挂载到既有 /rewind 操作条目。" .
+
+:fix_vscode_microphone_tooltip_webfetch_rows_contrast_thinking_row :integrates_with :tool_web_fetch ;
+    :relationNote "Web Fetch 地址行修复挂载到既有 WebFetch 工具；麦克风与 Thinking 行为属同一 VS Code 界面修复组。" .
+
+:fix_vscode_microphone_tooltip_webfetch_rows_contrast_thinking_row :integrates_with :improve_thinking_spinner_45_seconds_deep_in_thought ;
+    :relationNote "Thinking 行界面修复挂载到既有思考状态界面条目。" .
+
+:fix_vscode_chat_banner_menu_movement_and_tool_call_count :integrates_with :entry_2_1_332_vscode_panel_open_long_session_and_diagnostics_speed ;
+    :relationNote "长会话界面工具计数修复挂载到既有 VS Code 面板性能条目。" .
+
+:class:Tool :instance_of :fix_atmentioned_extension_file_read_limit_size_hint ;
+    :relationNote "TBox class membership edge" .
+
+:class:Session :instance_of :fix_usage_limit_opening_phrases_not_red_error ;
+    :relationNote "TBox class membership edge" .
+
+:class:MemoryFile :instance_of :fix_dotclaude_json_concurrent_save_not_corrupted ;
+    :relationNote "TBox class membership edge" .
+
+:class:Session :instance_of :fix_vscode_rewind_checking_code_changes_process_hang ;
+    :relationNote "TBox class membership edge" .
+
+:class:Surface :instance_of :fix_vscode_microphone_tooltip_webfetch_rows_contrast_thinking_row ;
+    :relationNote "TBox class membership edge" .
+
+:class:Surface :instance_of :fix_vscode_chat_banner_menu_movement_and_tool_call_count ;
+    :relationNote "TBox class membership edge" .

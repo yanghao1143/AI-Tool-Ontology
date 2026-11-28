@@ -2901,6 +2901,12 @@
 | doc_env_mcp_local_connection_batch_size | 协议/标准 | `MCP_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的本地 stdio MCP 服务器数量上限 | configuration-documentation | 官方环境变量：`MCP_SERVER_CONNECTION_BATCH_SIZE` 限制启动期间并行连接的本地 stdio MCP 服务器数量；默认上限为 3。该变量与远程 MCP 批量尺寸分开配置，只控制本地进程启动并发，不改变 stdio 传输格式、工具权限或服务器环境清理规则。 |
 | doc_env_subagent_default_model | 核心能力 | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_SUBAGENT_MODEL` 为未另行指定模型的子代理、Agent Teams 队友和 Workflow 代理设置默认模型，接受可用模型 ID。它与强制覆盖已有模型选择的 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 不同，只承担默认分配边界。 |
 | doc_env_subagent_default_effort | 核心能力 | `CLAUDE_CODE_SUBAGENT_EFFORT`：子代理与工作流代理默认推理强度级别 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_SUBAGENT_EFFORT` 设置子代理与 Workflow 代理的默认 effort 级别，可选 `low`、`medium`、`high`、`xhigh`、`max`。官方文档标明该级别不应用于 fork 出来的分支；该变量控制代理请求的强度提示，不等同替换模型选择。 |
+| fix_atmentioned_extension_file_read_limit_size_hint | Tool | @提及扩展名文件超读取行数时给出大小与读取方式提示 | official-public-documentation | 2.1.332 修复：带扩展名的 @提及文本文件若前 2,000 行已超过读取上限，曾被静默丢弃；修复后 Claude 会获知文件大小以及应如何读取。 |
+| fix_usage_limit_opening_phrases_not_red_error | Session | 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 | official-public-documentation | 2.1.332 修复：回复以 “You've used” 或 “You've hit your” 等短语开头时，曾被错误显示为红色 usage limit 错误；该修复区分普通提示与真正额度限制错误。 |
+| fix_dotclaude_json_concurrent_save_not_corrupted | MemoryFile | 另一会话保存期间 ~/.claude.json 不再被误报损坏 | official-public-documentation | 2.1.332 修复：当另一个会话正在保存 ~/.claude.json 时，文件曾被报告为 corrupted；修复覆盖并发保存期间的状态文件读取边界。 |
+| fix_vscode_rewind_checking_code_changes_process_hang | Session | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | official-public-documentation | 2.1.332 VS Code 修复：恢复对话时 /rewind 曾停留在 “Checking code changes…”，而 Claude 进程在启动阶段挂起；该修复覆盖回退检查点的界面状态与进程启动路径。 |
+| fix_vscode_microphone_tooltip_webfetch_rows_contrast_thinking_row | Surface | VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | official-public-documentation | 2.1.332 VS Code 修复：被阻断麦克风的提示框不再被截断；长地址不再溢出 Web Fetch 行；高对比度模式下用量条不再显示为满；Thinking 行点击后不再跳开。 |
+| fix_vscode_chat_banner_menu_movement_and_tool_call_count | Surface | VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 | official-public-documentation | 2.1.332 VS Code 修复：菜单在部分横幅上方打开时聊天曾发生位移；长会话中代理工具调用计数曾缩小，修复后显示已列出调用数量。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -7975,6 +7981,19 @@
 | Model Context Protocol (MCP) | 集成 | `MCP_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的本地 stdio MCP 服务器数量上限 | MCP 协议节点挂载本地 stdio 服务器连接批量尺寸条目。 |
 | CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型 | 集成 | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 | 强制模型覆盖条目挂载默认模型变量条目；关系区分默认分配与强制覆盖两种边界。 |
 | CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: nested subagent layer limit below the main conversation | 集成 | `CLAUDE_CODE_SUBAGENT_EFFORT`：子代理与工作流代理默认推理强度级别 | 子代理嵌套深度条目挂载子代理默认 effort 变量条目，归入既有代理配置分组。 |
+| @提及扩展名文件超读取行数时给出大小与读取方式提示 | 集成 | Read 文件读取工具 | @提及文件读取边界挂载到 Read 工具。 |
+| 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 | 集成 | Usage limit reset no longer reported as reached to Remote Control, IDE and SDK clients | 用量提示显示修复与既有客户端额度状态条目同组。 |
+| 另一会话保存期间 ~/.claude.json 不再被误报损坏 | 集成 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | 并发保存状态文件修复挂载到既有 ~/.claude.json 条目。 |
+| VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | VS Code rewind 启动挂起修复挂载到既有 /rewind 操作条目。 |
+| VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | 集成 | WebFetch 网页内容抓取工具 | Web Fetch 地址行修复挂载到既有 WebFetch 工具；麦克风与 Thinking 行为属同一 VS Code 界面修复组。 |
+| VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | 集成 | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | Thinking 行界面修复挂载到既有思考状态界面条目。 |
+| VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 | 集成 | VS Code panel open, long session stream and large-workspace diagnostics speed | 长会话界面工具计数修复挂载到既有 VS Code 面板性能条目。 |
+| Tool | instance_of | @提及扩展名文件超读取行数时给出大小与读取方式提示 | TBox class membership edge |
+| Session | instance_of | 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 | TBox class membership edge |
+| MemoryFile | instance_of | 另一会话保存期间 ~/.claude.json 不再被误报损坏 | TBox class membership edge |
+| Session | instance_of | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | TBox class membership edge |
+| Surface | instance_of | VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | TBox class membership edge |
+| Surface | instance_of | VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 | TBox class membership edge |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
