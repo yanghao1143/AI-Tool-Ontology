@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1731** 个实例、**3245** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1745** 个实例、**3273** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -134,6 +134,8 @@
 | doc_action_beta_to_v1_upgrade | GitHub Action beta 到 v1 升级：移除 mode 输入 | official-public-docs-derived | 旧 workflow 引用 anthropics/claude-code-action@beta 时应更新到 v1；uses 行将 @beta 改为 @v1，并移除由 Action 自动检测的 mode 输入。 |
 | doc_routine_api_trigger | 定时任务 API trigger：外部程序调用触发运行 | official-public-docs-derived | 官方 scheduled tasks 文档的 API trigger 配置：外部程序可通过 API 触发定时任务运行；触发方式与 schedule、GitHub trigger 分开建模。 |
 | doc_routine_github_trigger | 定时任务 GitHub trigger：仓库事件触发运行 | official-public-docs-derived | 官方 scheduled tasks 文档的 GitHub trigger：按支持的仓库事件与 PR 过滤条件触发任务；区别于 API 调用和定时 schedule。 |
+| doc_gitlab_agent_platform_workload_identity | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation | official-doc-derived | GitLab CI/CD 作业可对接 Google Cloud Agent Platform；该配置示例采用 Workload Identity Federation 身份联邦方式认证。条目只记录公开部署身份边界，不推断内部令牌流程。 |
+| doc_gitlab_mr_issue_project_aware_behavior | GitLab MR 创建、Issue 转代码与项目感知行为 | official-doc-derived | GitLab 集成可在描述需求后生成完整 MR 及变更说明；通过命令或提及把 Issue 转为工作代码；项目感知使 Claude 遵循 CLAUDE.md 规范和既有代码模式。 |
 
 ## 核心能力
 
@@ -901,6 +903,9 @@
 | doc_powershell_shell_selection_scope | settings `defaultShell`、Hook `shell` 与 Skill frontmatter `shell` 选择 PowerShell 的作用域边界 | official-public-doc | 官方 tools-reference：defaultShell 路由交互命令；Hook shell 直接派生 PowerShell；Skill frontmatter shell 需启用 PowerShell 工具。 |
 | doc_subagent_resume_slot_limit_boundary | 已结束子代理恢复时占用新槽位且不先检查并发上限，可能使运行数量越过限制 | official-public-doc | 官方 subagents：/subtask 会话内派生运行期间占槽且不受上限阻塞；恢复已完成子代理取新槽位并跳过上限检查。 |
 | doc_team_todo_tools_environment_inheritance | 队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置 | official-public-doc | 官方 tools-reference：未列 --tools/deny 且未设置 CLAUDE_CODE_ENABLE_TODO_TOOLS 时队友保留模型自带任务工具；导出变量不会自动传给队友。 |
+| doc_setup_system_requirements | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 | official-doc-derived | 公开安装要求覆盖 macOS 13.0+、Windows 10 1809+/Windows Server 2019+、Ubuntu 20.04+、Debian 10+、Alpine 3.19+；硬件为 4 GB+ RAM、x64 或 ARM64；需要网络连接，Shell 支持 Bash、Zsh、PowerShell 或 CMD。 |
+| doc_setup_uninstall_and_config_removal_paths | 原生安装、包管理器与 npm 卸载及配置文件移除路径 | official-doc-derived | 卸载覆盖原生安装、Homebrew、WinGet、apt/dnf/apk 与 npm 路径；文档另列移除配置文件步骤。条目只记录公开安装卸载渠道，不记录内部文件权限实现。 |
+| doc_troubleshooting_disk_full_error_class | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 | official-doc-derived | 排障参考列出 Disk full、Disk quota used up、Nearly out of inodes、命令未启动、磁盘配额已满、ENOSPC 或命令输出丢失等命令执行失败情形；这些是环境资源错误提示，不等同于本体关系错误。 |
 
 ## 安全与许可边界
 
@@ -1063,6 +1068,7 @@
 | fix_remote_control_idle_during_compact | Remote Control 压缩期间空闲状态误报修复 | official-public-documentation | 桌面应用或 VS Code 托管的 Remote Control 会话在 /compact 运行时曾显示为空闲；修复覆盖压缩期间状态展示。 |
 | tool_monitor_ws_subprotocols | Monitor WebSocket：protocols 子协议握手字段 | capability-derived | Monitor 的 WebSocket 源使用 ws 输入替代 command；protocols 字段列出握手期间提供的 WebSocket 子协议名，每项必须是合法子协议 token，且列表不得重复。 |
 | add_remote_control_fork_background_session_from_app | 从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行 | changelog-derived | 新增能力：可从 Claude 应用启动 Remote Control 会话的分叉；分叉会话作为后台会话在用户计算机上运行。 |
+| doc_mobile_dispatch_message_task_boundary | 移动端 Dispatch 是在应用内发送消息的任务通道 | official-doc-derived | Claude Code 没有独立移动应用；云会话和 Remote Control 都位于 Claude 应用的 Code 标签页，Dispatch 是在应用内以消息方式触达的任务。 |
 
 ## HookEvent
 
@@ -1427,6 +1433,8 @@
 | doc_checkpoint_bash_only_changes_not_tracked | 检查点：仅 Bash 命令改动的文件不被跟踪 | official-public-docs-derived | 官方 checkpointing 文档：文件若先由文件编辑工具改过，/rewind 可撤销其后 Bash 造成的改动；只被 Bash 修改的文件不进入会话跟踪，需用 Git 等版本控制恢复。条目只记录跟踪边界，不推断内部 diff 存储。 |
 | doc_checkpoint_subagent_edits_restore_depends_on_mode | 检查点：子代理编辑是否恢复取决于运行模式 | official-public-docs-derived | 官方 checkpointing 文档：子代理使用文件编辑工具的改动通常不被父会话检查点捕获；能否在 /rewind 时恢复取决于子代理运行模式，例如前台 fork 技能在本回合编辑工作树时按常规恢复。边界：不记录未公开的子代理 transcript 内部结构。 |
 | doc_checkpoint_mid_turn_message_no_own_checkpoint | 检查点：回合进行中输入的消息没有独立检查点 | official-public-docs-derived | 官方 checkpointing 文档：Claude 仍在工作时输入的消息在 /rewind 菜单可标记为 No code restore；该消息自身没有检查点。要撤销消息之后产生的文件编辑，需选择启动本回合的 prompt 并恢复整回合代码改动。 |
+| doc_troubleshooting_compact_too_few_messages | Not enough messages to compact：会话轮次过少导致无法压缩 | official-doc-derived | 性能排障中，/compact 返回 Not enough messages to compact 表示会话轮次太少无法摘要；即使上下文已满，单次大段粘贴占满上下文时也可能出现该情形。 |
+| doc_context_window_timeline_simulation | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | official-doc-derived | 官方上下文窗口页面提供会话从启动到压缩的交互模拟，展示哪些内容自动加载、每次文件读取消耗多少上下文，以及规则和钩子何时触发；模拟用于理解上下文占用，不提供后端常驻查询服务。 |
 
 ## Skill
 
@@ -1531,6 +1539,9 @@
 | fix_collapsed_row_click_not_expanding_fullscreen | 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 | changelog-derived | Thought for 4s 等折叠行的词间空隙被点击时，原先会在全屏模式下展开；修复后点击间隙只高亮该行，不展开完整转录。 |
 | improve_thinking_spinner_45_seconds_deep_in_thought | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | changelog-derived | 长时间思考期间，加载指示器在 45 秒后显示 deep in thought；从输出 token 限制恢复时显示 picking the thought back up。 |
 | doc_desktop_code_tab_surface | Claude Desktop Code tab 会话界面 | official-public-docs-derived | 官方 Desktop 文档：Claude Code 在桌面应用中位于 Code tab；每个对话是独立会话，拥有独立聊天历史与项目文件夹，侧边栏可并行列出会话。 |
+| doc_jetbrains_diff_viewer_setting | JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 | official-doc-derived | JetBrains 插件把代码变更打开在 IDE diff viewer 而非终端；该查看方式可通过 /config 中的 Diff 工具设置调整。 |
+| doc_jetbrains_selection_context_sharing | JetBrains 当前选择或标签页上下文自动共享给 Claude Code | official-doc-derived | IDE 当前选择或标签页会自动作为选择上下文共享给 Claude Code；匹配 Read deny 规则的文件会阻止该共享。 |
+| doc_mobile_qr_entry_commands | /mobile、/ios、/android 显示 QR 码并打开对应应用商店 | official-doc-derived | 在 Claude Code 会话中运行 /mobile 会显示 claude.ai/mobile 的 QR 码，打开手机对应应用商店；/ios 与 /android 命令执行相同入口。iPad 安装同一 iOS 应用。 |
 
 ## Tool
 
@@ -1684,6 +1695,8 @@
 | doc_websearch_backend_returns_titles_urls_not_pages | WebSearch 后端返回标题与 URL，不抓取结果页 | official-public-docs-derived | 官方 tools-reference：WebSearch 查询 Anthropic 网络搜索后端并返回结果标题与 URL；它不抓取页面，读取搜索结果页面需后续调用 WebFetch。条目区分搜索结果检索与页面内容读取。 |
 | doc_write_full_content_no_append_or_merge | Write 以完整内容创建或覆盖文件，不追加或合并 | official-public-docs-derived | 官方 tools-reference：Write 创建新文件或用提供的完整内容覆盖已有文件；它不追加、不做内容合并。覆盖前是否要求当前会话读过已有文件，取决于模型与文件条件。 |
 | doc_websearch_session_cap_and_refill | WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置 | official-public-doc | 官方 tools-reference：CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 提高上限；CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR 调整每小时补充量；/clear 重置计数。 |
+| doc_jetbrains_diagnostic_sharing_get_diagnostics | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | official-doc-derived | 诊断共享机制下，Claude 调用 getDiagnostics 工具读取 IDE 检查结果，例如 lint 和语法错误；Claude Code 不会在编辑后自行持续向插件请求诊断。 |
+| doc_jetbrains_file_reference_keyboard_shortcut | JetBrains 文件引用快捷键插入 @file:line 范围引用 | official-doc-derived | macOS 使用 Cmd+Option+K，Linux/Windows 使用 Alt+Ctrl+K，可插入如 @src/auth.ts#L1-99 的文件引用；快捷键把当前 IDE 选择转换为可传递给会话的文件路径引用。 |
 
 ## 关系清单
 
@@ -4934,6 +4947,34 @@
 | WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置 | 集成 | WebSearch 网络搜索工具 | 官方公开文档边界挂载到既有工具/能力锚点 |
 | 队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置 | 集成 | CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量 | 官方公开文档边界挂载到既有工具/能力锚点 |
 | 组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复 | 集成 | WebFetch 网页内容抓取工具 | 官方公开文档边界挂载到既有工具/能力锚点 |
+| CIIntegration | instance of | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation | 类到实例的层级归类关系，供按类查询其全部实例 |
+| GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation | 集成 | GitLab CI/CD 流水线集成 | 云身份联邦认证挂靠既有 GitLab CI/CD 流水线集成。 |
+| CIIntegration | instance of | GitLab MR 创建、Issue 转代码与项目感知行为 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| GitLab MR 创建、Issue 转代码与项目感知行为 | 集成 | GitLab CI/CD 流水线集成 | GitLab 作业能力边界挂靠既有流水线集成。 |
+| Surface | instance of | JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | IDE 差异查看能力挂靠 JetBrains 插件接入面。 |
+| Surface | instance of | JetBrains 当前选择或标签页上下文自动共享给 Claude Code | 类到实例的层级归类关系，供按类查询其全部实例 |
+| JetBrains 当前选择或标签页上下文自动共享给 Claude Code | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 选择上下文共享边界挂靠 JetBrains 插件接入面。 |
+| Tool | instance of | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 诊断读取工具边界挂靠 JetBrains 插件接入面。 |
+| Tool | instance of | JetBrains 文件引用快捷键插入 @file:line 范围引用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| JetBrains 文件引用快捷键插入 @file:line 范围引用 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 文件引用快捷键挂靠 JetBrains 插件接入面。 |
+| Surface | instance of | /mobile、/ios、/android 显示 QR 码并打开对应应用商店 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| /mobile、/ios、/android 显示 QR 码并打开对应应用商店 | 集成 | Claude mobile app 移动端会话形态 | 移动入口命令挂靠既有移动端会话形态。 |
+| Channel | instance of | 移动端 Dispatch 是在应用内发送消息的任务通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 移动端 Dispatch 是在应用内发送消息的任务通道 | 集成 | Dispatch 任务派发通道 | Dispatch 任务形态边界挂靠既有派发通道。 |
+| Capability | instance of | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 | 集成 | claude doctor 安装与设置只读诊断 | 系统安装要求挂靠 doctor 安装诊断能力。 |
+| Capability | instance of | 原生安装、包管理器与 npm 卸载及配置文件移除路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 原生安装、包管理器与 npm 卸载及配置文件移除路径 | 集成 | claude doctor 安装与设置只读诊断 | 卸载与配置移除边界挂靠安装诊断能力。 |
+| Capability | instance of | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 | 集成 | Troubleshooting 常见问题排障指南 | 磁盘资源错误类别挂靠既有排障指南。 |
+| Session | instance of | Not enough messages to compact：会话轮次过少导致无法压缩 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Not enough messages to compact：会话轮次过少导致无法压缩 | 集成 | 压缩、清理与上下文窗口管理 | 压缩失败边界挂靠既有上下文清理机制。 |
+| Session | instance of | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | 集成 | 会话记录与上下文衔接 | 上下文时间线模拟挂靠会话记录与上下文衔接。 |
+| CodingAgent | instance of | 子代理把大型读取隔离在主会话上下文之外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 子代理把大型读取隔离在主会话上下文之外 | 集成 | 子代理编排 | 子代理上下文隔离边界挂靠既有子代理编排锚点。 |
 
 ## 边界规则
 
