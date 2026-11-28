@@ -19600,6 +19600,185 @@
         "origin": "official-public-changelog",
         "topic": "entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery"
       }
+    },
+    {
+      "id": "doc_hook_session_start_reload_skills",
+      "class": "Capability",
+      "label": "SessionStart Hook 返回 reloadSkills 后重扫技能目录",
+      "license_status": "official-doc-derived",
+      "summary": "SessionStart 钩子可返回 reloadSkills，使同一会话内安装到 ~/.claude/skills/ 或 .claude/skills/ 的技能在首轮提示前被重新扫描；普通技能发现先于 SessionStart 钩子完成，缺少该返回会导致钩子写入的技能暂不可见。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "area": "sessionstart-hook",
+        "hook_output_field": "reloadSkills"
+      }
+    },
+    {
+      "id": "doc_hook_session_start_persist_env_file",
+      "class": "Capability",
+      "label": "SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量",
+      "license_status": "official-doc-derived",
+      "summary": "SessionStart 钩子可访问 CLAUDE_ENV_FILE 文件路径，把后续会话 shell 命令所需环境变量写入 export 语句；应使用追加方式保留其他钩子设置的变量。该条目只记录公开环境文件边界，不推断内部进程实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "area": "sessionstart-hook",
+        "env_file": "CLAUDE_ENV_FILE",
+        "write_mode": "append"
+      }
+    },
+    {
+      "id": "doc_settings_list_merge_ordered_special_keys",
+      "class": "PermissionMode",
+      "label": "列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外",
+      "license_status": "official-doc-derived",
+      "summary": "同一列表键（如 permissions.allow）在多个设置文件中会合并而非择一；fallbackModel 作为有序链路取最高优先级文件整体值，modelPicker 携带 replace 标志且不合并行。条目记录公开设置优先级与合并口径。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "area": "settings-precedence",
+        "ordered_exception_keys": [
+          "fallbackModel",
+          "modelPicker"
+        ]
+      }
+    },
+    {
+      "id": "doc_memory_import_at_path_recursive_depth",
+      "class": "MemoryFile",
+      "label": "CLAUDE.md @path 导入支持递归路径与四跳深度",
+      "license_status": "official-doc-derived",
+      "summary": "CLAUDE.md 使用 @path/to/import 语法导入文件；相对路径相对当前导入文件解析，导入文件可递归继续导入，最大深度为四跳；含空格路径需反斜杠转义，引号包裹的路径不会被导入。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "memory-import",
+        "max_import_depth_hops": 4,
+        "relative_to": "importing-file"
+      }
+    },
+    {
+      "id": "doc_memory_project_instructions_file_selector",
+      "class": "MemoryFile",
+      "label": "Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载",
+      "license_status": "official-doc-derived",
+      "summary": "会话内 /config 的 Project instructions 可选择只读 CLAUDE.md、CLAUDE.md 与 AGENTS.md 共同加载、仅 AGENTS.md 或托管受限模式；默认在缺少 CLAUDE.md 及 CLAUDE.local.md 时读取 AGENTS.md。重复加载的 AGENTS.md 会被跳过。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "instruction-file-selection",
+        "command": "/config"
+      }
+    },
+    {
+      "id": "doc_memory_agents_md_hook_import_add_dir_difference",
+      "class": "MemoryFile",
+      "label": "设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异",
+      "license_status": "official-doc-derived",
+      "summary": "通过 Project instructions 读取的 AGENTS.md 不触发 InstructionsLoaded Hook；--add-dir 附加目录下其 AGENTS.md 不随 CLAUDE.md 加载；工作目录外 @path 导入需要项目已批准外部导入。CLAUDE.md 导入或符号链接到的 AGENTS.md 仍按普通导入规则触发对应行为。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "agents-md-difference"
+      }
+    },
+    {
+      "id": "doc_memory_shared_file_cross_tool_migration",
+      "class": "MemoryFile",
+      "label": "跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界",
+      "license_status": "official-doc-derived",
+      "summary": "项目同时存在 CLAUDE.md 或项目指令设为 claude-md 时，可用 CLAUDE.md 内 @AGENTS.md 导入保持共享；符号链接也是可选方式。/init 读取 Cursor、Copilot 等规则并生成 CLAUDE.md，启用新版初始化标志后可纳入 AGENTS.md、Devin、Windsurf、Cline 规则；/import 复制指令并携带 MCP server、命令、子代理与技能。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "instruction-migration",
+        "commands": [
+          "/init",
+          "/import"
+        ]
+      }
+    },
+    {
+      "id": "doc_memory_memory_command_file_view_edit",
+      "class": "MemoryFile",
+      "label": "/memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆",
+      "license_status": "official-doc-derived",
+      "summary": "/memory 列出 CLAUDE.md、CLAUDE.local.md 及其他用户/项目作用域记忆文件，包含尚未创建的文件；可切换自动记忆、打开自动记忆目录，选择不存在的文件先创建；GUI 编辑器可与会话并行使用，终端编辑器会接管终端直到退出。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "memory-management",
+        "command": "/memory"
+      }
+    },
+    {
+      "id": "doc_team_subagent_definition_reuse_scope",
+      "class": "CodingAgent",
+      "label": "队友可复用项目、用户、托管或插件作用域的子代理定义",
+      "license_status": "official-doc-derived",
+      "summary": "派生队友时可引用项目、用户、托管或插件作用域中的子代理类型，把安全评审、测试运行等角色一次定义后同时用于委派子代理和团队队友；工具等依赖队友显示模式的部分按对应规则应用。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "area": "teammate-definition",
+        "definition_scopes": [
+          "project",
+          "user",
+          "managed",
+          "plugin"
+        ]
+      }
+    },
+    {
+      "id": "doc_team_task_size_unit_deliverable",
+      "class": "Capability",
+      "label": "团队任务粒度：自包含交付单元、每名队友约五到六个任务",
+      "license_status": "official-doc-derived",
+      "summary": "团队任务过大导致队友长时间无检查点、浪费成本；过小则协调开销超过收益。合适任务是产生函数、测试文件或评审等清晰交付物的自包含单元；Lead 拆出足够任务时，每名队友保留五到六个任务，便于卡住后重新分派。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "area": "task-sizing",
+        "tasks_per_teammate_target": "5-6"
+      }
+    },
+    {
+      "id": "doc_tool_notebook_replace_cell_clears_outputs",
+      "class": "Tool",
+      "label": "NotebookEdit 替换代码单元格会清除执行计数与已保存输出",
+      "license_status": "official-doc-derived",
+      "summary": "NotebookEdit 替换代码单元格时，该单元格执行计数和文件内已保存输出会被清除；要恢复输出需重新运行该单元格及依赖其函数、变量的下游单元格。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "area": "jupyter-cell-edit"
+      }
+    },
+    {
+      "id": "doc_tool_web_fetch_subagent_model_and_disable",
+      "class": "CodingAgent",
+      "label": "内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch",
+      "license_status": "official-doc-derived",
+      "summary": "web-fetch 内置子代理接收 URL 与页面问题，调用 WebFetch 读后回答；登录 claude.ai 账户且版本满足要求时可用。网关连接、功能标志未启用或用户关闭子代理等情形下，Claude 改为直接调用 WebFetch，由后台任务所用模型读取页面。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "area": "web-fetch-subagent",
+        "subagent_name": "web-fetch"
+      }
     }
   ],
   "relations": [
@@ -47295,6 +47474,222 @@
       "target_id": "entry_2_1_332_long_session_resume_memory_improvement",
       "target_label": "Long conversation resume peak memory improvement",
       "channel_or_note": "体积限制恢复规则挂到长会话恢复改进锚点。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_hook_session_start_reload_skills",
+      "target_label": "SessionStart Hook 返回 reloadSkills 后重扫技能目录",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_hook_session_start_reload_skills",
+      "source_label": "SessionStart Hook 返回 reloadSkills 后重扫技能目录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_skills_hooks_memory",
+      "target_label": "Skills、Hooks、Memory 与插件",
+      "channel_or_note": "技能重扫机制属于 Skills、Hooks 与插件协同能力。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_hook_session_start_persist_env_file",
+      "target_label": "SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_hook_session_start_persist_env_file",
+      "source_label": "SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_skills_hooks_memory",
+      "target_label": "Skills、Hooks、Memory 与插件",
+      "channel_or_note": "环境变量持久化属于 SessionStart Hook 输出与会话运行环境协同。"
+    },
+    {
+      "source_id": "class:PermissionMode",
+      "source_label": "PermissionMode",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_settings_list_merge_ordered_special_keys",
+      "target_label": "列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_settings_list_merge_ordered_special_keys",
+      "source_label": "列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_settings_list_keys_merge_not_override",
+      "target_label": "同类列表键合并而非整体覆盖",
+      "channel_or_note": "特殊有序模型键是普通列表合并规则的例外边界。"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_memory_import_at_path_recursive_depth",
+      "target_label": "CLAUDE.md @path 导入支持递归路径与四跳深度",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_memory_import_at_path_recursive_depth",
+      "source_label": "CLAUDE.md @path 导入支持递归路径与四跳深度",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_memory_md_index",
+      "target_label": "MEMORY.md 记忆索引文件",
+      "channel_or_note": "导入路径规则挂到 CLAUDE.md/记忆文件索引。"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_memory_project_instructions_file_selector",
+      "target_label": "Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_memory_project_instructions_file_selector",
+      "source_label": "Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_auto_memory",
+      "target_label": "Auto Memory 自动记忆",
+      "channel_or_note": "指令文件选择器边界挂到自动记忆与项目指令配置。"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_memory_agents_md_hook_import_add_dir_difference",
+      "target_label": "设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_memory_agents_md_hook_import_add_dir_difference",
+      "source_label": "设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_context_agents_md_loads_in_place_of_claude_md",
+      "target_label": "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载",
+      "channel_or_note": "AGENTS.md 差异边界挂靠既有等位替代关系条目。"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_memory_shared_file_cross_tool_migration",
+      "target_label": "跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_memory_shared_file_cross_tool_migration",
+      "source_label": "跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_memory_md_index",
+      "target_label": "MEMORY.md 记忆索引文件",
+      "channel_or_note": "跨工具指令共享与迁移挂到记忆文件索引。"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_memory_memory_command_file_view_edit",
+      "target_label": "/memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_memory_memory_command_file_view_edit",
+      "source_label": "/memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_auto_memory",
+      "target_label": "Auto Memory 自动记忆",
+      "channel_or_note": "记忆文件查看编辑命令挂靠自动记忆能力。"
+    },
+    {
+      "source_id": "class:CodingAgent",
+      "source_label": "CodingAgent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_team_subagent_definition_reuse_scope",
+      "target_label": "队友可复用项目、用户、托管或插件作用域的子代理定义",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_team_subagent_definition_reuse_scope",
+      "source_label": "队友可复用项目、用户、托管或插件作用域的子代理定义",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_roles_reuse",
+      "target_label": "队友角色复用子代理定义",
+      "channel_or_note": "子代理定义作用域补充既有队友角色复用锚点。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_team_task_size_unit_deliverable",
+      "target_label": "团队任务粒度：自包含交付单元、每名队友约五到六个任务",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_team_task_size_unit_deliverable",
+      "source_label": "团队任务粒度：自包含交付单元、每名队友约五到六个任务",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_task_list",
+      "target_label": "共享任务列表（pending/in-progress/completed/依赖阻塞）",
+      "channel_or_note": "任务粒度规则挂到共享任务清单流程。"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "Tool",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_tool_notebook_replace_cell_clears_outputs",
+      "target_label": "NotebookEdit 替换代码单元格会清除执行计数与已保存输出",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_tool_notebook_replace_cell_clears_outputs",
+      "source_label": "NotebookEdit 替换代码单元格会清除执行计数与已保存输出",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_notebook_edit",
+      "target_label": "NotebookEdit Jupyter 单元格编辑工具",
+      "channel_or_note": "单元格输出清除边界挂靠 NotebookEdit 工具。"
+    },
+    {
+      "source_id": "class:CodingAgent",
+      "source_label": "CodingAgent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_tool_web_fetch_subagent_model_and_disable",
+      "target_label": "内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_tool_web_fetch_subagent_model_and_disable",
+      "source_label": "内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_web_fetch",
+      "target_label": "WebFetch 网页内容抓取工具",
+      "channel_or_note": "WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。"
     }
   ],
   "boundaries": [

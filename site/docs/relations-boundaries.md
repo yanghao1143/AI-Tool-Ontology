@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1648** 个实例、**3077** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1660** 个实例、**3101** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -853,6 +853,9 @@
 | doc_team_task_claim_file_lock | 团队任务领取的文件锁与竞态防护 | configuration-documentation | 共享任务清单中，无 Task 工具的代理通过消息协调领取；队友自行领取下一个未分配且未阻塞任务，领取由文件锁保护，避免多名队友同时领取同一任务产生竞态。 |
 | entry_2_1_332_headless_claude_p_memory_use | claude -p / headless 运行内存占用改进 | official-public-documentation-entry | 官方 changelog 2.1.332：非交互 claude -p 运行的内存使用得到改进；条目只记录公开运行路径的内存口径，不推断内部缓存或进程实现。 |
 | entry_2_1_332_mcp_tool_description_whole_in_tool_search | 工具搜索中完整展示可容纳的长 MCP 工具描述 | official-public-documentation-entry | 官方 changelog 2.1.332：Code Mode 工具搜索在描述可完整容纳时展示长 MCP 工具描述；截断描述曾可能导致错误调用。边界：只记录展示规则，不改变 MCP 工具定义或权限。 |
+| doc_hook_session_start_reload_skills | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | official-doc-derived | SessionStart 钩子可返回 reloadSkills，使同一会话内安装到 ~/.claude/skills/ 或 .claude/skills/ 的技能在首轮提示前被重新扫描；普通技能发现先于 SessionStart 钩子完成，缺少该返回会导致钩子写入的技能暂不可见。 |
+| doc_hook_session_start_persist_env_file | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | official-doc-derived | SessionStart 钩子可访问 CLAUDE_ENV_FILE 文件路径，把后续会话 shell 命令所需环境变量写入 export 语句；应使用追加方式保留其他钩子设置的变量。该条目只记录公开环境文件边界，不推断内部进程实现。 |
+| doc_team_task_size_unit_deliverable | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | official-doc-derived | 团队任务过大导致队友长时间无检查点、浪费成本；过小则协调开销超过收益。合适任务是产生函数、测试文件或评审等清晰交付物的自包含单元；Lead 拆出足够任务时，每名队友保留五到六个任务，便于卡住后重新分派。 |
 
 ## 安全与许可边界
 
@@ -1123,6 +1126,11 @@
 | mem_at_path_import_depth | @path 导入语法：递归引用最多四跳 | official-document-derived-entry | CLAUDE.md 用 @path/to/import 导入附加文件；相对路径按引用文件解析而非工作目录，导入文件可递归引用，最大深度为四跳；含空格路径需反斜杠转义，引号包裹路径不会被导入。 |
 | change_automemory_off_background_or_tool_spawned_session | Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许 | changelog-derived | /memory 的自动记忆开关改动：后台会话以及由 Claude Code 自有工具启动的会话不能开启 Auto-memory；在这些环境中关闭开关仍然有效。 |
 | doc_context_agents_md_loads_in_place_of_claude_md | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | official-doc-derived | 会话启动时 CLAUDE.md、自动记忆、MCP 工具名与技能描述进入上下文；AGENTS.md 文件可在该项目指令位置替代 CLAUDE.md 加载，额外输出风格或 --append-system-prompt 文本仍按自身规则加入。 |
+| doc_memory_import_at_path_recursive_depth | CLAUDE.md @path 导入支持递归路径与四跳深度 | official-doc-derived | CLAUDE.md 使用 @path/to/import 语法导入文件；相对路径相对当前导入文件解析，导入文件可递归继续导入，最大深度为四跳；含空格路径需反斜杠转义，引号包裹的路径不会被导入。 |
+| doc_memory_project_instructions_file_selector | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | official-doc-derived | 会话内 /config 的 Project instructions 可选择只读 CLAUDE.md、CLAUDE.md 与 AGENTS.md 共同加载、仅 AGENTS.md 或托管受限模式；默认在缺少 CLAUDE.md 及 CLAUDE.local.md 时读取 AGENTS.md。重复加载的 AGENTS.md 会被跳过。 |
+| doc_memory_agents_md_hook_import_add_dir_difference | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | official-doc-derived | 通过 Project instructions 读取的 AGENTS.md 不触发 InstructionsLoaded Hook；--add-dir 附加目录下其 AGENTS.md 不随 CLAUDE.md 加载；工作目录外 @path 导入需要项目已批准外部导入。CLAUDE.md 导入或符号链接到的 AGENTS.md 仍按普通导入规则触发对应行为。 |
+| doc_memory_shared_file_cross_tool_migration | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | official-doc-derived | 项目同时存在 CLAUDE.md 或项目指令设为 claude-md 时，可用 CLAUDE.md 内 @AGENTS.md 导入保持共享；符号链接也是可选方式。/init 读取 Cursor、Copilot 等规则并生成 CLAUDE.md，启用新版初始化标志后可纳入 AGENTS.md、Devin、Windsurf、Cline 规则；/import 复制指令并携带 MCP server、命令、子代理与技能。 |
+| doc_memory_memory_command_file_view_edit | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | official-doc-derived | /memory 列出 CLAUDE.md、CLAUDE.local.md 及其他用户/项目作用域记忆文件，包含尚未创建的文件；可切换自动记忆、打开自动记忆目录，选择不存在的文件先创建；GUI 编辑器可与会话并行使用，终端编辑器会接管终端直到退出。 |
 
 ## PermissionMode
 
@@ -1203,6 +1211,7 @@
 | doc_perm_cd_directory_rule | Cd 目录切换规则边界 | configuration-documentation | Cd 规则约束用户执行的 /cd 命令目标目录；Cd 不是模型可调用工具；裸 Cd deny 关闭整个 /cd，Cd(<path>) deny 拦截匹配目标，符号链接跳转路径也纳入检查。 |
 | doc_perm_read_only_bash_commands | 内置只读 Bash 命令免提示集合与例外 | official-public-documentation-entry | ls、cat、echo、pwd、head、tail、grep、find、wc、which、diff、stat、du、cd 及只读 git 形式为内置只读命令；集合不可配置，可由 ask/deny 规则要求提示；写能力标志、未引用 glob 或其他守护进程场景仍可能提示。 |
 | doc_perm_powershell_alias_ast_compound_rule | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | official-public-documentation-entry | PowerShell 规则形态与 Bash 相同；常见别名先规范化为 cmdlet，匹配大小写不敏感；AST 解析管道、分号与 PowerShell 7+ 的 &&/\|\|，复合命令中每个子命令都需允许。 |
+| doc_settings_list_merge_ordered_special_keys | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | official-doc-derived | 同一列表键（如 permissions.allow）在多个设置文件中会合并而非择一；fallbackModel 作为有序链路取最高优先级文件整体值，modelPicker 携带 replace 标志且不合并行。条目记录公开设置优先级与合并口径。 |
 
 ## Plugin
 
@@ -1610,6 +1619,7 @@
 | improve_monitor_event_rows_printed_output_not_description | Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述 | changelog-derived | Monitor 事件行原先重复描述而不展示实际输出；改进后每行显示事件打印内容，且不再在每个事件后重复未完成事件的等待提示。 |
 | improve_web_fetch_safety_check_rate_limit_no_retry_loop | 域名安全检查限流的 WebFetch 错误提示不要循环重试 | changelog-derived | 域名安全检查被限流时 WebFetch 的错误原先可能诱发循环重试；改动后错误提示明确要求不要在循环中重试。 |
 | change_artifact_publish_refuse_network_share_unmapped | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | changelog-derived | Artifact 发布改动：网络共享路径（\\host\share 路径或 /net 自动挂载）会被拒绝；只有通过 --add-dir 添加的映射网络驱动器允许。 |
+| doc_tool_notebook_replace_cell_clears_outputs | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | official-doc-derived | NotebookEdit 替换代码单元格时，该单元格执行计数和文件内已保存输出会被清除；要恢复输出需重新运行该单元格及依赖其函数、变量的下游单元格。 |
 
 ## 关系清单
 
@@ -4692,6 +4702,30 @@
 | claude -p / headless 运行内存占用改进 | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 无头 -p 内存改进挂到结构化脚本会话接口。 |
 | 工具搜索中完整展示可容纳的长 MCP 工具描述 | 集成 | MCP 资源与工具调用 | MCP 工具描述展示规则挂到 MCP 资源与工具调用能力。 |
 | 代理/网关请求体积限制下长会话压缩恢复改进 | 集成 | Long conversation resume peak memory improvement | 体积限制恢复规则挂到长会话恢复改进锚点。 |
+| Capability | instance of | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStart Hook 返回 reloadSkills 后重扫技能目录 | 集成 | Skills、Hooks、Memory 与插件 | 技能重扫机制属于 Skills、Hooks 与插件协同能力。 |
+| Capability | instance of | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | 集成 | Skills、Hooks、Memory 与插件 | 环境变量持久化属于 SessionStart Hook 输出与会话运行环境协同。 |
+| PermissionMode | instance of | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | 集成 | 同类列表键合并而非整体覆盖 | 特殊有序模型键是普通列表合并规则的例外边界。 |
+| MemoryFile | instance of | CLAUDE.md @path 导入支持递归路径与四跳深度 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE.md @path 导入支持递归路径与四跳深度 | 集成 | MEMORY.md 记忆索引文件 | 导入路径规则挂到 CLAUDE.md/记忆文件索引。 |
+| MemoryFile | instance of | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | 集成 | Auto Memory 自动记忆 | 指令文件选择器边界挂到自动记忆与项目指令配置。 |
+| MemoryFile | instance of | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 集成 | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | AGENTS.md 差异边界挂靠既有等位替代关系条目。 |
+| MemoryFile | instance of | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | 集成 | MEMORY.md 记忆索引文件 | 跨工具指令共享与迁移挂到记忆文件索引。 |
+| MemoryFile | instance of | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | 集成 | Auto Memory 自动记忆 | 记忆文件查看编辑命令挂靠自动记忆能力。 |
+| CodingAgent | instance of | 队友可复用项目、用户、托管或插件作用域的子代理定义 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 队友可复用项目、用户、托管或插件作用域的子代理定义 | 集成 | 队友角色复用子代理定义 | 子代理定义作用域补充既有队友角色复用锚点。 |
+| Capability | instance of | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 任务粒度规则挂到共享任务清单流程。 |
+| Tool | instance of | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 单元格输出清除边界挂靠 NotebookEdit 工具。 |
+| CodingAgent | instance of | 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch | 集成 | WebFetch 网页内容抓取工具 | WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。 |
 
 ## 边界规则
 
