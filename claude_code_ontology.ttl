@@ -7002,6 +7002,26 @@
     rdfs:comment "将命令输出管道传给 claude -p 做 CI、预提交钩子或批处理；输出格式、权限标志与 fan-out 模式由非交互模式文档约束。" ;
     :licenseStatus "official-public-documentation" .
 
+:cli_restricted_mode a :PermissionBoundary ;
+    rdfs:label "--restricted 评测托管受限模式" ;
+    rdfs:comment "评测驱动的共享机器模式：移除执行命令/代码与默认 WebFetch 的内置工具，文件工具限定工作目录，仅加载托管与 --settings 设置，拒绝 bypassPermissions 与云会话创建；不读取用户/项目设置。" ;
+    :licenseStatus "configuration-documentation" .
+
+:mem_policy_scope_file a :MemoryFile ;
+    rdfs:label "托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径）" ;
+    rdfs:comment "组织 IT/DevOps 管理的最宽作用域指令，按平台位于 macOS /Library/Application Support/ClaudeCode、Linux/WSL /etc/claude-code、Windows Program Files 路径；与用户级、项目级、本地级指令分层加载。" ;
+    :licenseStatus "configuration-documentation" .
+
+:mem_external_import_approval a :PermissionBoundary ;
+    rdfs:label "项目记忆外部路径导入首次审批对话" ;
+    rdfs:comment "项目记忆文件导入解析到工作目录外的外部路径时，首次遇到列出文件并弹出审批；拒绝后导入保持禁用且不再重复提示；用户级记忆文件与桌面 Cowork 会话按既有例外规则处理。" ;
+    :licenseStatus "configuration-documentation" .
+
+:cli_replay_user_messages a :Capability ;
+    rdfs:label "--replay-user-messages 用户输入回执重放开关" ;
+    rdfs:comment "要求 stdin 与 stdout 均为 stream-json；把来自 stdin 的用户消息重新发到 stdout 作为接收确认；需配合 --input-format/--output-format stream-json，不改变权限或模型调用。" ;
+    :licenseStatus "configuration-documentation" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -14897,3 +14917,21 @@
 
 :doc_workflow_pipe_claude_into_scripts :integrates_with :wf_delegate_research_subagents ;
     :relationNote "挂载到既有工具或工作流锚点" .
+
+:cli_restricted_mode :constrained_by :boundary_permission_sandbox ;
+    :relationNote "restricted 模式作为权限/沙箱边界子项挂载" .
+
+:mem_policy_scope_file :integrates_with :mem_scope_user_project ;
+    :relationNote "挂到既有记忆作用域家族" .
+
+:mem_external_import_approval :constrained_by :mem_symlink_import ;
+    :relationNote "导入路径边界挂到既有导入/符号链接记录" .
+
+:cli_replay_user_messages :integrates_with :session_script_json ;
+    :relationNote "挂到脚本结构化会话接口" .
+
+:mem_policy_scope_file :integrates_with :mem_claude_md ;
+    :relationNote "策略指令文件与项目指令文件同属 CLAUDE.md 分层体系" .
+
+:cli_restricted_mode :integrates_with :claude_code_cli ;
+    :relationNote "restricted 是 CLI 启动模式" .

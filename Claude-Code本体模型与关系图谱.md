@@ -1413,6 +1413,10 @@
 | doc_notebook_replace_cell_output_cleared | 核心能力 | NotebookEdit 替换代码单元清除保存输出 | official-public-documentation | NotebookEdit 替换代码单元源码后，执行计数与已保存输出被清除；需要重新运行该单元及其依赖函数或变量所在单元。 |
 | doc_workflow_pr_session_resume_by_pr | Skill | 工作流：PR 关联会话按 PR 恢复 | official-public-documentation | 通过 gh pr create、glab mr create 或处理现有 PR 建立会话关联；可用 claude --from-pr <number> 打开按 PR 过滤的会话选择器，或在 /resume 选择器粘贴 PR URL。 |
 | doc_workflow_pipe_claude_into_scripts | Skill | 工作流：非交互 CLI 管道接入脚本 | official-public-documentation | 将命令输出管道传给 claude -p 做 CI、预提交钩子或批处理；输出格式、权限标志与 fan-out 模式由非交互模式文档约束。 |
+| cli_restricted_mode | PermissionBoundary | --restricted 评测托管受限模式 | configuration-documentation | 评测驱动的共享机器模式：移除执行命令/代码与默认 WebFetch 的内置工具，文件工具限定工作目录，仅加载托管与 --settings 设置，拒绝 bypassPermissions 与云会话创建；不读取用户/项目设置。 |
+| mem_policy_scope_file | MemoryFile | 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | configuration-documentation | 组织 IT/DevOps 管理的最宽作用域指令，按平台位于 macOS /Library/Application Support/ClaudeCode、Linux/WSL /etc/claude-code、Windows Program Files 路径；与用户级、项目级、本地级指令分层加载。 |
+| mem_external_import_approval | PermissionBoundary | 项目记忆外部路径导入首次审批对话 | configuration-documentation | 项目记忆文件导入解析到工作目录外的外部路径时，首次遇到列出文件并弹出审批；拒绝后导入保持禁用且不再重复提示；用户级记忆文件与桌面 Cowork 会话按既有例外规则处理。 |
+| cli_replay_user_messages | 核心能力 | --replay-user-messages 用户输入回执重放开关 | configuration-documentation | 要求 stdin 与 stdout 均为 stream-json；把来自 stdin 的用户消息重新发到 stdout 作为接收确认；需配合 --input-format/--output-format stream-json，不改变权限或模型调用。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4050,6 +4054,12 @@
 | NotebookEdit 替换代码单元清除保存输出 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 挂载到既有工具或工作流锚点 |
 | 工作流：PR 关联会话按 PR 恢复 | 集成 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 挂载到既有工具或工作流锚点 |
 | 工作流：非交互 CLI 管道接入脚本 | 集成 | Workflow: delegate research to subagents（委派研究任务给子代理） | 挂载到既有工具或工作流锚点 |
+| --restricted 评测托管受限模式 | 受边界约束 | 权限与沙箱边界 | restricted 模式作为权限/沙箱边界子项挂载 |
+| 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | 集成 | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | 挂到既有记忆作用域家族 |
+| 项目记忆外部路径导入首次审批对话 | 受边界约束 | CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 | 导入路径边界挂到既有导入/符号链接记录 |
+| --replay-user-messages 用户输入回执重放开关 | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 挂到脚本结构化会话接口 |
+| 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 策略指令文件与项目指令文件同属 CLAUDE.md 分层体系 |
+| --restricted 评测托管受限模式 | 集成 | Claude Code CLI | restricted 是 CLI 启动模式 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

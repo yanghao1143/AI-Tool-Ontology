@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1392** 个实例、**2632** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1396** 个实例、**2638** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -758,6 +758,7 @@
 | doc_settings_broken_headless_run_skip | 无头 -p 运行损坏设置跳过与 stderr 报告 | configuration-documentation | -p 运行无对话框；除托管设置文档无法解析外，损坏的用户、项目或本地设置文件或其损坏值会被跳过，其余配置继续加载；默认 text 输出在 stderr 列出未加载内容。 |
 | doc_settings_list_keys_merge_not_override | 同类列表键合并而非整体覆盖 | configuration-documentation | permissions.allow 等列表键在多个设置文件中出现时合并条目，各文件可追加规则而不移除其他文件条目；fallbackModel 等模型列表或模型条目按各自有序链或合并规则处理。 |
 | doc_notebook_replace_cell_output_cleared | NotebookEdit 替换代码单元清除保存输出 | official-public-documentation | NotebookEdit 替换代码单元源码后，执行计数与已保存输出被清除；需要重新运行该单元及其依赖函数或变量所在单元。 |
+| cli_replay_user_messages | --replay-user-messages 用户输入回执重放开关 | configuration-documentation | 要求 stdin 与 stdout 均为 stream-json；把来自 stdin 的用户消息重新发到 stdout 作为接收确认；需配合 --input-format/--output-format stream-json，不改变权限或模型调用。 |
 
 ## 安全与许可边界
 
@@ -993,6 +994,7 @@
 | mem_path_scoped_rules | paths frontmatter 路径作用域规则 | official-document-derived-entry | 规则用 YAML frontmatter paths 字段限定匹配文件；Read/Write/Edit 或等价 Bash 读取触发；glob 模式相对规则基础目录解析；paths 是规则唯一读取字段；超出 1000 模式与 4 MiB 预算时按未展开字面量处理。 |
 | mem_rules_symlink_share | 规则目录跨项目符号链接共享 | official-document-derived-entry | .claude/rules/ 目录支持符号链接以复用共享规则集；循环符号链接被检测并优雅处理；外部链接目录首次导入受项目信任与审批边界约束，用户级规则在非 Cowork 会话按个人配置信任加载。 |
 | mem_additional_dir_claude_md | 附加目录 CLAUDE.md 加载开关 | official-document-derived-entry | --add-dir 默认不加载附加目录指令；CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 时加载附加目录 CLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md 与 rules；paths 作用域规则除外；local 来源被 --setting-sources 排除时跳过 CLAUDE.local.md。 |
+| mem_policy_scope_file | 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | configuration-documentation | 组织 IT/DevOps 管理的最宽作用域指令，按平台位于 macOS /Library/Application Support/ClaudeCode、Linux/WSL /etc/claude-code、Windows Program Files 路径；与用户级、项目级、本地级指令分层加载。 |
 
 ## PermissionMode
 
@@ -4042,6 +4044,12 @@
 | NotebookEdit 替换代码单元清除保存输出 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 挂载到既有工具或工作流锚点 |
 | 工作流：PR 关联会话按 PR 恢复 | 集成 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 挂载到既有工具或工作流锚点 |
 | 工作流：非交互 CLI 管道接入脚本 | 集成 | Workflow: delegate research to subagents（委派研究任务给子代理） | 挂载到既有工具或工作流锚点 |
+| --restricted 评测托管受限模式 | constrained_by | 权限与沙箱边界 | restricted 模式作为权限/沙箱边界子项挂载 |
+| 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | integrates_with | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | 挂到既有记忆作用域家族 |
+| 项目记忆外部路径导入首次审批对话 | constrained_by | CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 | 导入路径边界挂到既有导入/符号链接记录 |
+| --replay-user-messages 用户输入回执重放开关 | integrates_with | 脚本结构化会话接口 -p JSON / stream-json | 挂到脚本结构化会话接口 |
+| 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 策略指令文件与项目指令文件同属 CLAUDE.md 分层体系 |
+| --restricted 评测托管受限模式 | integrates_with | Claude Code CLI | restricted 是 CLI 启动模式 |
 
 ## 边界规则
 

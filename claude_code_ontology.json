@@ -15889,6 +15889,46 @@
         "https://code.claude.com/docs/en/common-workflows"
       ],
       "attributes": {}
+    },
+    {
+      "id": "cli_restricted_mode",
+      "class": "PermissionBoundary",
+      "label": "--restricted 评测托管受限模式",
+      "license_status": "configuration-documentation",
+      "summary": "评测驱动的共享机器模式：移除执行命令/代码与默认 WebFetch 的内置工具，文件工具限定工作目录，仅加载托管与 --settings 设置，拒绝 bypassPermissions 与云会话创建；不读取用户/项目设置。",
+      "sources": [
+        "https://code.claude.com/docs/en/cli-reference"
+      ]
+    },
+    {
+      "id": "mem_policy_scope_file",
+      "class": "MemoryFile",
+      "label": "托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径）",
+      "license_status": "configuration-documentation",
+      "summary": "组织 IT/DevOps 管理的最宽作用域指令，按平台位于 macOS /Library/Application Support/ClaudeCode、Linux/WSL /etc/claude-code、Windows Program Files 路径；与用户级、项目级、本地级指令分层加载。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ]
+    },
+    {
+      "id": "mem_external_import_approval",
+      "class": "PermissionBoundary",
+      "label": "项目记忆外部路径导入首次审批对话",
+      "license_status": "configuration-documentation",
+      "summary": "项目记忆文件导入解析到工作目录外的外部路径时，首次遇到列出文件并弹出审批；拒绝后导入保持禁用且不再重复提示；用户级记忆文件与桌面 Cowork 会话按既有例外规则处理。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ]
+    },
+    {
+      "id": "cli_replay_user_messages",
+      "class": "Capability",
+      "label": "--replay-user-messages 用户输入回执重放开关",
+      "license_status": "configuration-documentation",
+      "summary": "要求 stdin 与 stdout 均为 stream-json；把来自 stdin 的用户消息重新发到 stdout 作为接收确认；需配合 --input-format/--output-format stream-json，不改变权限或模型调用。",
+      "sources": [
+        "https://code.claude.com/docs/en/cli-reference"
+      ]
     }
   ],
   "relations": [
@@ -39579,6 +39619,60 @@
       "target_id": "wf_delegate_research_subagents",
       "target_label": "Workflow: delegate research to subagents（委派研究任务给子代理）",
       "channel_or_note": "挂载到既有工具或工作流锚点"
+    },
+    {
+      "source_id": "cli_restricted_mode",
+      "source_label": "--restricted 评测托管受限模式",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "restricted 模式作为权限/沙箱边界子项挂载"
+    },
+    {
+      "source_id": "mem_policy_scope_file",
+      "source_label": "托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mem_scope_user_project",
+      "target_label": "记忆作用域：用户级 / 项目级 / 仓库 worktree 共享",
+      "channel_or_note": "挂到既有记忆作用域家族"
+    },
+    {
+      "source_id": "mem_external_import_approval",
+      "source_label": "项目记忆外部路径导入首次审批对话",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "mem_symlink_import",
+      "target_label": "CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束",
+      "channel_or_note": "导入路径边界挂到既有导入/符号链接记录"
+    },
+    {
+      "source_id": "cli_replay_user_messages",
+      "source_label": "--replay-user-messages 用户输入回执重放开关",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "session_script_json",
+      "target_label": "脚本结构化会话接口 -p JSON / stream-json",
+      "channel_or_note": "挂到脚本结构化会话接口"
+    },
+    {
+      "source_id": "mem_policy_scope_file",
+      "source_label": "托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "策略指令文件与项目指令文件同属 CLAUDE.md 分层体系"
+    },
+    {
+      "source_id": "cli_restricted_mode",
+      "source_label": "--restricted 评测托管受限模式",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "claude_code_cli",
+      "target_label": "Claude Code CLI",
+      "channel_or_note": "restricted 是 CLI 启动模式"
     }
   ],
   "boundaries": [
