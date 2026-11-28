@@ -7401,6 +7401,10 @@
 | SecurityBoundary | instance_of | Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CIIntegration | instance_of | Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds | 类到实例的层级归类关系，供按类查询其全部实例 |
 | PermissionBoundary | instance_of | Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Team lead 团队主会话（协调者） | 通信 | Teammate 独立队友会话 | Lead 与队友直接沟通；挂载既有 Agent Teams 会话边界。 |
+| 共享任务列表（pending/in-progress/completed/依赖阻塞） | 集成 | Teammate 独立队友会话 | 共享任务列表把队友连接到可领取的待办工作。 |
+| Agent mailbox 消息邮箱（JSON 收件箱文件） | 通信 | Teammate 独立队友会话 | 队友经邮箱接收定向消息；自动投递与空闲通知走该消息通道。 |
+| Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing | 受边界约束 | Team lead 团队主会话（协调者） | 一个会话只能拥有一个团队；Lead 生命周期固定，不能提升队友为 Lead。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
