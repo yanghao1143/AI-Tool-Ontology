@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2194</strong> 个实例、<strong>3946</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2205</strong> 个实例、<strong>3957</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -7306,6 +7306,36 @@
 <td>official-public-docs-derived</td>
 <td>Official Artifacts documentation: when a page exposes several views such as tabs or sections, Claude can produce direct links that append a view anchor (for example #overview) to the artifact link. This records the link-level navigation surface, not the page's rendered UI implementation.</td>
 </tr>
+<tr>
+<td>doc_agent_view_supervisor_process_hosts</td>
+<td>Supervisor process hosts each background session as its own Claude Code process</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: a supervisor background service starts the first time a session is backgrounded or agent view opens; every listed background session runs as its own Claude Code process under it. Working, paused-on-dialog or attached processes keep running; an unattached session that has finished its turn is stopped after about an hour to free resources, while the saved conversation remains on disk. The entry records this public process lifecycle boundary, not supervisor internals.</td>
+</tr>
+<tr>
+<td>doc_agent_view_dispatch_prefixes</td>
+<td>Dispatch prompt prefixes select subagent, repository, command, shell job or existing PR row</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: prompt prefixes control how a dispatch starts. A leading <agent-name> or @<agent-name> selects a custom subagent as the main agent; @<repo> targets a repository; /<command> suggests skills and commands; ! <command> starts a shell background job instead of a Claude session; #<number> or a pull/merge-request URL selects the existing session already working on that PR or MR. When the same @name matches a subagent and a sibling repository, the subagent wins.</td>
+</tr>
+<tr>
+<td>doc_agent_view_json_session_state_array</td>
+<td>claude agents --json session array: state, busy/waiting/idle status, waitingFor, pid and sessionId fields</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: claude agents --json prints active sessions as a JSON array and exits; --all also includes completed background sessions, and --cwd limits the list to sessions started under a directory. Every entry has cwd, kind and startedAt; background sessions add id, state and sessionId/name where set; while a process is alive it has pid and one of busy, waiting or idle status; waitingFor names the permission prompt, input needed, sandbox request, worker request or open dialog when status is waiting. State values are working, blocked, done, failed or stopped; state.json files are not a stable interface.</td>
+</tr>
+<tr>
+<td>doc_agent_view_supervisor_reconnect_restart</td>
+<td>Supervisor reconnect within about one minute after stop, restart after auto-update, and restart stalled or exited session processes</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: session state persists on disk through auto-updates and supervisor restarts, and sessions also survive machine sleep; processes resume on wake and the supervisor reconnects instead of treating the gap as idle. If the supervisor itself stops, macOS and Linux sessions stop unless a new supervisor connects within about a minute; running sessions that exited unexpectedly can be restarted by the supervisor. After an auto-update, the supervisor restarts onto the new version and moves idle sessions over in the background; working, waiting-on-you or attached sessions are not interrupted.</td>
+</tr>
+<tr>
+<td>entry_2_1_300_prompt_change_mod_hook</td>
+<td>prompt.change Mod hook fires when prompt text changes without a typed edit</td>
+<td>changelog-derived</td>
+<td>Official changelog 2.1.300: the prompt.change Mod hook is raised when the prompt box text changes without a typed edit, including a recalled history entry, a clear, an undo, or a plugin fill. This records the public Mod hook trigger boundary; it does not expose internal Mod dispatch internals or claim an undocumented official plugin runtime contract.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -8140,6 +8170,18 @@
 <td>Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks</td>
 <td>official-public-docs-derived</td>
 <td>Official worktree documentation: Claude Code takes git worktree lock on a worktree created for an agent so concurrent cleanup cannot remove it before resume; a backgrounded-session worktree keeps the same lock while the session runs. The sweep releases locks set for exited sessions, preventing a killed background session from leaving a permanent lock, but never releases a lock the user set manually. Cleanup may require git worktree unlock before --force removal.</td>
+</tr>
+<tr>
+<td>doc_agent_view_state_storage_files</td>
+<td>Supervisor roster, daemon log, session state.json, scratch tmp directory and CLAUDE_JOB_DIR storage boundary</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: session state lives under the Claude Code config directory. daemon.log records the supervisor log; daemon/roster.json lists running background sessions for reconnect after restart; jobs/<id>/state.json holds the per-session state shown in agent view; jobs/<id>/tmp is the per-session scratch directory and is removed when the session is deleted. Each session exports CLAUDE_JOB_DIR to its jobs/<id> directory. These files are not a stable external interface; programmatic readers should use claude agents --json.</td>
+</tr>
+<tr>
+<td>doc_agent_view_launch_flags_carryover</td>
+<td>MCP, settings, setting sources, add-dir, plugin dir, fallback model and session-added directories carried into background</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: original launch configuration flags carry through to the backgrounded session, so its MCP servers, settings and fallback model remain in effect. Carried flags include --mcp-config, --strict-mcp-config, --settings, --setting-sources, --add-dir, --plugin-dir, --fallback-model and --allow-dangerously-skip-permissions; directories added during the session with /add-dir also carry through. Keeping --allow-dangerously-skip-permissions only preserves bypassPermissions reachability; it does not grant a new permission mode, and bypass disclaimer acceptance still has to be on record.</td>
 </tr>
 </tbody>
 </table>
@@ -10043,6 +10085,12 @@
 <td>official-public-docs-derived</td>
 <td>Official changelog boundary: terminal and VS Code sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Agent Platform and Foundry start in auto mode when no mode is set; set disableAutoMode to "disable" to stop that default. This records the managed-platform mode configuration and does not change local permission-rule semantics.</td>
 </tr>
+<tr>
+<td>doc_agent_view_dispatch_default_flags</td>
+<td>Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: opening claude agents with --permission-mode, --model, --effort or --agent sets defaults for every dispatched session; --effort accepts the top-level flag values including ultracode. --agent selects the subagent used when the dispatch prompt does not name one; it defaults to the agent setting or the built-in catch-all claude agent, and a subagent named in the prompt overrides both. --dangerously-skip-permissions is shorthand for bypassPermissions; --allow-dangerously-skip-permissions keeps bypassPermissions available in each Shift+Tab cycle without starting in that mode; --restricted starts every dispatched session in restricted mode.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="plugin">Plugin<a class="headerlink" href="#plugin" title="Permanent link">&para;</a></h2>
@@ -11352,6 +11400,18 @@
 <td>Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket</td>
 <td>official-public-docs-derived</td>
 <td>Official cross-session messaging documentation: a claude -p session binds an inbox socket like an interactive session, so a long-running worker can receive messages and appears in the listing; bare-mode sessions do not bind the socket, cannot receive messages, and do not appear. A non-interactive session cannot show an approval dialog; a held message keeps the dialogExpiry deadline, five minutes by default, and is delivered if an allow mode or setting applies before expiry, otherwise dropped and reported expired to a reachable sender.</td>
+</tr>
+<tr>
+<td>doc_agent_view_target_directory</td>
+<td>Repository, registered worktree, existing-session and grouped-row target directory selection</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: a new session runs in the directory agent view was opened from. Other targets are a child repository one level below the launch directory, registered git worktrees inside that repository's tree, any directory that already has a session in the list, a shell cd followed by claude --bg, or the selected row's directory when sessions are grouped by directory. Worktrees added outside the repository with git worktree add are not listed; a directory whose name contains a space is not listed.</td>
+</tr>
+<tr>
+<td>doc_agent_view_background_work_carryover</td>
+<td>Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary</td>
+<td>official-public-docs-derived</td>
+<td>Official agent-view documentation: when a session moves to the background, running background shell commands, backgrounded subagents and /loop scheduled tasks carry over with the session; a subagent carries over only when all work it started can move too. A running dynamic workflow continues only when Claude relaunches it in the background session; running monitors and shell commands started by a subagent stop with the process. A monitor already running stops when the session backgrounds; the Background this session dialog confirms before that stopping work.</td>
 </tr>
 </tbody>
 </table>
@@ -13197,6 +13257,12 @@
 <td>TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair</td>
 <td>official-public-documentation</td>
 <td>Monitor watch logs TaskCreate subjects and TaskUpdate status changes; input fields should be read defensively because stream input keeps the raw model-emitted shape.</td>
+</tr>
+<tr>
+<td>doc_sdk_custom_tool_structuredcontent_optional</td>
+<td>Custom tool structuredContent optional JSON object separate from content array; Python @tool forwards only content and is_error</td>
+<td>official-document-derived-entry</td>
+<td>Agent SDK custom-tools documentation: structuredContent is an optional JSON object on the tool result, separate from the content array; it returns raw values Claude can read as exact fields instead of parsing text or image content. In a TypeScript tool() handler, structuredContent JSON arrives together with image and resource blocks from content; text blocks in content do not reach Claude. The Python @tool decorator forwards only content and is_error from the handler return dict; to return structuredContent from Python, use a standalone MCP server rather than the in-process SDK server.</td>
 </tr>
 </tbody>
 </table>
@@ -36886,6 +36952,72 @@
 <td>依赖</td>
 <td>TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id</td>
 <td>Tracker correlation still relies on the paired tool_use_result task ID captured separately from streamed TaskCreate input.</td>
+</tr>
+<tr>
+<td>Supervisor process hosts each background session as its own Claude Code process</td>
+<td>integrates_with</td>
+<td>从 Shell 派发代理会话（Dispatch from shell）</td>
+<td>Supervisor process model anchored to existing shell dispatch entry.</td>
+</tr>
+<tr>
+<td>Supervisor roster, daemon log, session state.json, scratch tmp directory and CLAUDE_JOB_DIR storage boundary</td>
+<td>integrates_with</td>
+<td>claude daemon status 监督进程状态诊断</td>
+<td>State storage layout anchored to existing daemon status diagnostic entry.</td>
+</tr>
+<tr>
+<td>Dispatch prompt prefixes select subagent, repository, command, shell job or existing PR row</td>
+<td>integrates_with</td>
+<td>从 Shell 派发代理会话（Dispatch from shell）</td>
+<td>Dispatch prefix grammar anchored to existing shell dispatch entry.</td>
+</tr>
+<tr>
+<td>Repository, registered worktree, existing-session and grouped-row target directory selection</td>
+<td>integrates_with</td>
+<td>从 Shell 派发代理会话（Dispatch from shell）</td>
+<td>Target directory selection anchored to existing shell dispatch entry.</td>
+</tr>
+<tr>
+<td>Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary</td>
+<td>integrates_with</td>
+<td>Agent view 附着到会话（Attach to a session）</td>
+<td>Background work carryover boundary anchored to existing attach-session entry.</td>
+</tr>
+<tr>
+<td>MCP, settings, setting sources, add-dir, plugin dir, fallback model and session-added directories carried into background</td>
+<td>constrained_by</td>
+<td>从 Shell 派发代理会话（Dispatch from shell）</td>
+<td>Carried launch-flag boundary anchored to existing shell dispatch entry.</td>
+</tr>
+<tr>
+<td>Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags</td>
+<td>integrates_with</td>
+<td>claude agents 代理视图（后台会话监控与派发）</td>
+<td>Dispatch default flag boundary anchored to existing agents-view CLI entry.</td>
+</tr>
+<tr>
+<td>claude agents --json session array: state, busy/waiting/idle status, waitingFor, pid and sessionId fields</td>
+<td>integrates_with</td>
+<td>claude agents 代理视图（后台会话监控与派发）</td>
+<td>JSON session-state array anchored to existing agents-view CLI entry.</td>
+</tr>
+<tr>
+<td>Supervisor reconnect within about one minute after stop, restart after auto-update, and restart stalled or exited session processes</td>
+<td>integrates_with</td>
+<td>claude daemon status 监督进程状态诊断</td>
+<td>Supervisor reconnect and restart boundary anchored to existing daemon status entry.</td>
+</tr>
+<tr>
+<td>Custom tool structuredContent optional JSON object separate from content array; Python @tool forwards only content and is_error</td>
+<td>integrates_with</td>
+<td>Custom tool definition: name, description, input schema and validated handler</td>
+<td>structuredContent result field anchored to existing custom-tool definition entry.</td>
+</tr>
+<tr>
+<td>prompt.change Mod hook fires when prompt text changes without a typed edit</td>
+<td>integrates_with</td>
+<td>Mod event matcher filter narrows on() hook event handling</td>
+<td>prompt.change Mod hook anchored to existing Mod matcher-filter entry.</td>
 </tr>
 </tbody>
 </table>
