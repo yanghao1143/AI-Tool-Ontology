@@ -9082,6 +9082,101 @@
     rdfs:comment "Official todo-tracking reference: in sessions with task-tracking tools, Claude keeps a written todo list and updates item status; lifecycle states are Created/pending, Activated/in_progress, Completed, and Removed/deleted. This records lifecycle and observation behavior alongside the existing Task/TodoWrite tool anchors." ;
     :licenseStatus "official-document-derived-entry" .
 
+:doc_mcp_add_server_from_remote_url a :Capability ;
+    rdfs:label "MCP server added from a remote URL endpoint" ;
+    rdfs:comment "A remote https endpoint is registered with --transport http; a wss endpoint uses the WebSocket option. The URL is the server's remote launch target; credentials headers are passed separately." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_add_server_from_local_launch_command a :Capability ;
+    rdfs:label "MCP server added from an npx, uvx, or binary launch command" ;
+    rdfs:comment "A launch command starts a local stdio process; the whole command follows -- so flags such as -y reach the server command instead of being parsed as CLI options." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_add_server_from_mcpservers_json a :Capability ;
+    rdfs:label "MCP server imported from an mcpServers JSON block" ;
+    rdfs:comment "claude mcp add-json receives the object inside another client's mcpServers block. A url entry without type must be repaired to http, sse, or ws; server keys may use only letters, numbers, hyphens, and underscores." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_list_configured_servers_command a :Tool ;
+    rdfs:label "claude mcp list: list configured MCP servers" ;
+    rdfs:comment "The list command enumerates configured MCP servers; output also surfaces configuration warnings and connection status rather than tool semantics alone." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_get_server_details_command a :Tool ;
+    rdfs:label "claude mcp get: details for one configured MCP server" ;
+    rdfs:comment "The get command returns details for a named server. Detail output redacts credential-like text and omits the expanded server URL when it can carry secrets." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_remove_server_local_oauth_boundary a :SecurityBoundary ;
+    rdfs:label "MCP remove deletes local OAuth tokens and client registration; server-side revocation is separate" ;
+    rdfs:comment "Removing a remote server deletes locally stored OAuth tokens and client registration, but does not revoke tokens at the issuing authorization server. Server-side revocation requires logout before remove when supported." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_config_hidden_whitespace_warning a :Capability ;
+    rdfs:label "MCP configuration warning: hidden leading or trailing whitespace" ;
+    rdfs:comment "Claude Code warns when command, url, args, env, or header values carry hidden leading or trailing whitespace. It names affected fields without echoing values and does not trim the configuration." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_config_scope_name_conflict_warning a :Capability ;
+    rdfs:label "MCP configuration warning: same server name in more than one scope" ;
+    rdfs:comment "When one server name has different endpoints across scopes, Claude Code warns about the conflict. OAuth sign-in is stored per endpoint, so a definition loaded in another project still requires separate sign-in." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_reserved_builtin_server_name_warning a :Capability ;
+    rdfs:label "MCP reserved built-in server names and rename warning" ;
+    rdfs:comment "Built-in server names such as workspace, claude-in-chrome, computer-use, Claude Preview, and Claude Browser are reserved. A configured reserved name is skipped at load with a rename warning; add rejects the reserved name." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_missing_env_var_warning a :Capability ;
+    rdfs:label "MCP configuration warning: missing referenced environment variable" ;
+    rdfs:comment "A ${VAR} reference without a set variable and no :-default produces a warning naming the variable; the server still loads with the unexpanded text. Some remote url and header credential variables read as empty instead." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_client_runtime_v1_v2_selection a :Protocol ;
+    rdfs:label "MCP client runtime v1 and v2 selection by SDK generation and protocol revision" ;
+    rdfs:comment "Claude Code connects through one of two client runtimes: v1 on MCP TypeScript SDK 1.x, v2 on SDK 2.0 with protocol revision 2026-07-28. Runtime is selected at startup and retained until exit; flag-fetching and platform rules determine v2 availability." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_task_server_side_long_job a :IntegrationArtifact ;
+    rdfs:label "MCP Tasks: long job accepted and run by the MCP server" ;
+    rdfs:comment "An MCP task is a long job such as a report export or build run by the server through the MCP Tasks extension. The main tool call returns once the server accepts the job; the transcript later reports completion and the result is requested from Claude." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_task_stop_follow_cancel_boundary a :Session ;
+    rdfs:label "Stop following an MCP task and request server cancellation" ;
+    rdfs:comment "A running task can be selected in /tasks and stopped; Claude Code stops following it and asks the server to cancel, although the server may still finish it. A disconnected server must reconnect before the cancel request can be sent; a stopped task cannot be followed again." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_task_elicitation_question_dialog a :HookEvent ;
+    rdfs:label "MCP task elicitation question dialog and deferred answer" ;
+    rdfs:comment "A running task can open an elicitation dialog for input. With /tasks open the dialog stays hidden; declining answers the server, which decides whether the task continues. Outside interactive terminal sessions, some session types cancel the task instead of running elicitation hooks or SDK callbacks." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_task_exit_clear_resume_lifetime a :Session ;
+    rdfs:label "MCP task lifetime across exit, clear, branch, resume, fork, and one-shot runs" ;
+    rdfs:comment "A remote server task continues after exit; a stdio server process stops when Claude Code exits. The lifetime table distinguishes /clear, /branch, /resume, interactive resume, one-shot claude -p, new sessions, and --fork-session follow behavior." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_task_call_requirements a :Capability ;
+    rdfs:label "Requirements for a plain tool call to become an MCP task" ;
+    rdfs:comment "A call becomes an MCP task only when the server supports tasks, connects on protocol revision 2026-07-28 over an allowed transport, the session type has tasks enabled, feature-flag and session-format conditions hold, and the call originates from an allowed main conversation or non-fork subagent context." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_task_cloud_session_availability a :Session ;
+    rdfs:label "MCP Tasks in cloud sessions and supported claude.ai chats" ;
+    rdfs:comment "MCP tasks work in Anthropic-hosted cloud sessions and supported unified Claude chats with claude.ai connectors that support the tasks extension on protocol revision 2026-07-28." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_task_author_capability_negotiation a :Protocol ;
+    rdfs:label "MCP server author task capability negotiation in _meta clientCapabilities" ;
+    rdfs:comment "On a 2026-07-28 connection, each tools/call request carries Claude Code client capabilities at params._meta io.modelcontextprotocol/clientCapabilities, with io.modelcontextprotocol/tasks under extensions. A call that cannot become a task omits that extension." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_task_result_object_status_handle_schema a :IntegrationArtifact ;
+    rdfs:label "MCP task result object: taskId, status, timestamps, TTL, poll interval, and statusMessage" ;
+    rdfs:comment "A task reply is the JSON-RPC result of tools/call, without a content array. taskId and status are required; status is working, input_required, completed, failed, or cancelled. createdAt, lastUpdatedAt, and ttlMs follow the extension; pollIntervalMs and statusMessage are optional and are reflected in /tasks." ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -19224,3 +19319,60 @@
 
 :sdk_cap_sessions :integrates_with :doc_sdk_otel_trace_link_enduser_and_export_control ;
     :relationNote "Session/SDK telemetry anchor links external observability record" .
+
+:doc_mcp_add_server_from_remote_url :integrates_with :mcp_cli_add ;
+    :relationNote "Installation input, not a runtime transport implementation; do not store token values." .
+
+:doc_mcp_add_server_from_local_launch_command :integrates_with :mcp_transport_stdio ;
+    :relationNote "Documents the -- separator and env placement; process internals and package registry availability are not ontology facts." .
+
+:doc_mcp_add_server_from_mcpservers_json :integrates_with :mcp_cli_add ;
+    :relationNote "Import mapping and validation boundary; shell escaping and project scope remain documented separately." .
+
+:doc_mcp_list_configured_servers_command :integrates_with :mcp_connection_status ;
+    :relationNote "CLI inspection command; list contents are runtime state and are not persisted as ontology facts." .
+
+:doc_mcp_get_server_details_command :integrates_with :mcp_connection_status ;
+    :relationNote "Read-only inspection boundary; credential values, expanded URLs, and exception payloads are excluded." .
+
+:doc_mcp_remove_server_local_oauth_boundary :constrained_by :doc_mcp_project_server_trust_approvals ;
+    :relationNote "Local storage versus authorization-server boundary; do not model token material." .
+
+:doc_mcp_config_hidden_whitespace_warning :integrates_with :mcp_connection_status ;
+    :relationNote "Configuration diagnostic; exact whitespace, tokens, and header values are not recorded." .
+
+:doc_mcp_config_scope_name_conflict_warning :integrates_with :doc_mcp_project_server_trust_approvals ;
+    :relationNote "Scope and authentication boundary; endpoints are retained as configured, with unresolved variables not expanded." .
+
+:doc_mcp_reserved_builtin_server_name_warning :integrates_with :mcp_connection_status ;
+    :relationNote "Naming boundary for built-in and user-configured servers; no internal server implementation is recorded." .
+
+:doc_mcp_missing_env_var_warning :integrates_with :doc_mcp_project_server_trust_approvals ;
+    :relationNote "Variable substitution diagnostic; secret values and expanded URLs are out of scope." .
+
+:doc_mcp_client_runtime_v1_v2_selection :implements :mcp_protocol ;
+    :relationNote "Runtime/protocol boundary; session feature flags and managed-host overrides remain external configuration." .
+
+:doc_mcp_task_server_side_long_job :exposes :doc_mcp_server_task_extension ;
+    :relationNote "Server-side task lifecycle; transcript text and transient footer counts are not stored as facts." .
+
+:doc_mcp_task_stop_follow_cancel_boundary :constrained_by :doc_mcp_server_task_extension ;
+    :relationNote "Client follow state versus server cancellation boundary; Esc does not stop a background task." .
+
+:doc_mcp_task_elicitation_question_dialog :integrates_with :doc_mcp_server_task_extension ;
+    :relationNote "Question/answer boundary; hook and SDK callback names remain their own documented components." .
+
+:doc_mcp_task_exit_clear_resume_lifetime :constrained_by :doc_mcp_server_task_extension ;
+    :relationNote "Transport and session lifecycle boundary; remote task outlives the client, stdio task does not unless server documentation says otherwise." .
+
+:doc_mcp_task_call_requirements :constrained_by :doc_mcp_server_task_extension ;
+    :relationNote "Eligibility conditions, not a guarantee for every call; unsupported calls remain plain tool calls." .
+
+:doc_mcp_task_cloud_session_availability :integrates_with :doc_mcp_server_task_extension ;
+    :relationNote "Cloud availability boundary; connector support and plan eligibility remain outside this local ontology record." .
+
+:doc_mcp_task_author_capability_negotiation :implements :mcp_protocol ;
+    :relationNote "Server-author protocol negotiation; extension names are public protocol fields, not internal source structure." .
+
+:doc_mcp_task_result_object_status_handle_schema :integrates_with :mcp_task_poll_ttl_status_fields ;
+    :relationNote "Public result schema and status vocabulary; task handles remain opaque to the model and are not modeled as model identifiers." .

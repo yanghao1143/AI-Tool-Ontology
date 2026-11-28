@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 1808 |
-| 原始关系 | 3381 |
+| 实例 | 1827 |
+| 原始关系 | 3400 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 3597 |
+| 警告 | 3629 |
 | 重复关系 | 0 |
-| 规则推导关系 | 214 |
+| 规则推导关系 | 410 |
 
 ## 类层级闭包
 
@@ -281,33 +281,33 @@
 | Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
 | Claude Code CLI | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | Claude Code CLI | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
+| Claude Code CLI | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
+| Claude Code CLI | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | Claude Agent SDK (Python wrapper) | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | Claude Agent SDK (Python wrapper) | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
+| Claude Agent SDK (Python wrapper) | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
+| Claude Agent SDK (Python wrapper) | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | Claude Agent SDK (TypeScript) | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | Claude Agent SDK (TypeScript) | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
+| Claude Agent SDK (TypeScript) | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
+| Claude Agent SDK (TypeScript) | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | anthropics/claude-code-action | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | anthropics/claude-code-action | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
+| anthropics/claude-code-action | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
+| anthropics/claude-code-action | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | Channels 事件接入通道 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | Channels 事件接入通道 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
+| Channels 事件接入通道 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
+| Channels 事件接入通道 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | CLI 子进程调用模式（-p / JSON 输出） | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | CLI 子进程调用模式（-p / JSON 输出） | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
+| CLI 子进程调用模式（-p / JSON 输出） | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
+| CLI 子进程调用模式（-p / JSON 输出） | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | MCP 断线通知与自动重连放弃提示 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | MCP 断线通知与自动重连放弃提示 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
+| MCP 断线通知与自动重连放弃提示 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
+| MCP 断线通知与自动重连放弃提示 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | MCP stdio 本地进程传输 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | MCP stdio 本地进程传输 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| MCP HTTP / SSE / WebSocket 远程传输 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| MCP HTTP / SSE / WebSocket 远程传输 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| MCP roots/list 工作目录边界请求 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| MCP roots/list 工作目录边界请求 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| claude mcp serve 将 Claude Code 自身作为 MCP Server | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| claude mcp serve 将 Claude Code 自身作为 MCP Server | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| SDK 外接 MCP 工具能力 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| SDK 外接 MCP 工具能力 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| claude mcp login MCP Server OAuth 登录 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| claude mcp login MCP Server OAuth 登录 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| MCP OAuth 浏览器登录流程与静态 Token Header 备选 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| MCP OAuth 浏览器登录流程与静态 Token Header 备选 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| claude mcp remove 服务器移除命令 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| claude mcp remove 服务器移除命令 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
+| MCP stdio 本地进程传输 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
+| MCP stdio 本地进程传输 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |

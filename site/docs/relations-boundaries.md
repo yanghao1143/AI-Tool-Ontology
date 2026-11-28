@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1808** 个实例、**3381** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1827** 个实例、**3400** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -106,6 +106,8 @@
 | fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 | changelog-derived | 在没有 ToolSearch 的会话中，会话中途加入的 MCP 与插件工具原先会进入工具列表并破坏提示缓存；修复后受支持模型接收这些工具的延迟定义。 |
 | doc_routine_connected_connectors | 定时任务使用的已连接 claude.ai 连接器 | official-public-docs-derived | 任务运行时可调用纳入配置的已连接 MCP/连接器，从外部服务读取或写入数据；本地 CLI 添加的 MCP 服务器与账号连接器需区分。 |
 | entry_2_1_329_mcp_remote_server_message_error_row | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | official-document-derived-entry | 远程 HTTP MCP Server 拒绝连接时，/mcp 服务器页面显示 Server message 行，展示 JSON-RPC 错误消息；用于区分连接失败与服务器未提供工具。 |
+| doc_mcp_client_runtime_v1_v2_selection | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | official-public-documentation-entry | Claude Code connects through one of two client runtimes: v1 on MCP TypeScript SDK 1.x, v2 on SDK 2.0 with protocol revision 2026-07-28. Runtime is selected at startup and retained until exit; flag-fetching and platform rules determine v2 availability. |
+| doc_mcp_task_author_capability_negotiation | MCP server author task capability negotiation in _meta clientCapabilities | official-public-documentation-entry | On a 2026-07-28 connection, each tools/call request carries Claude Code client capabilities at params._meta io.modelcontextprotocol/clientCapabilities, with io.modelcontextprotocol/tasks under extensions. A call that cannot become a task omits that extension. |
 
 ## 协议 SDK 实现
 
@@ -928,6 +930,14 @@
 | entry_2_1_332_artifact_classifier_deferred_until_first_use | Classifier rules and the Artifact tool load lazily on first use rather than at startup | official-document-derived-entry | Official changelog startup improvement: classifier rules and the Artifact tool are loaded on first use rather than eagerly at startup. This records deferred loading behavior; it is not evidence that Artifact publishing or classifier checks are skipped. |
 | doc_sdk_tool_search_deferral_optimization_limit | Tool search on-demand deferral, discovery optimization and deployment limits | official-document-derived-entry | Official tool-search reference: tool search scales to many tools by discovering and loading definitions on demand, reducing context consumption and preserving selection accuracy for large tool catalogs. This records deferral behavior, optimization rationale, and deployment/model limits rather than an implementation of the search API. |
 | doc_sdk_otel_trace_link_enduser_and_export_control | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | official-document-derived-entry | Official observability reference: Agent SDK telemetry reaches an OTLP backend through CLI spans, metrics, and log events. This entry records trace-to-application linking, end-user attribution, tagging, and export-sensitive-data controls, complementing existing OpenTelemetry CLI events rather than duplicating event fields. |
+| doc_mcp_add_server_from_remote_url | MCP server added from a remote URL endpoint | official-public-documentation-entry | A remote https endpoint is registered with --transport http; a wss endpoint uses the WebSocket option. The URL is the server's remote launch target; credentials headers are passed separately. |
+| doc_mcp_add_server_from_local_launch_command | MCP server added from an npx, uvx, or binary launch command | official-public-documentation-entry | A launch command starts a local stdio process; the whole command follows -- so flags such as -y reach the server command instead of being parsed as CLI options. |
+| doc_mcp_add_server_from_mcpservers_json | MCP server imported from an mcpServers JSON block | official-public-documentation-entry | claude mcp add-json receives the object inside another client's mcpServers block. A url entry without type must be repaired to http, sse, or ws; server keys may use only letters, numbers, hyphens, and underscores. |
+| doc_mcp_config_hidden_whitespace_warning | MCP configuration warning: hidden leading or trailing whitespace | official-public-documentation-entry | Claude Code warns when command, url, args, env, or header values carry hidden leading or trailing whitespace. It names affected fields without echoing values and does not trim the configuration. |
+| doc_mcp_config_scope_name_conflict_warning | MCP configuration warning: same server name in more than one scope | official-public-documentation-entry | When one server name has different endpoints across scopes, Claude Code warns about the conflict. OAuth sign-in is stored per endpoint, so a definition loaded in another project still requires separate sign-in. |
+| doc_mcp_reserved_builtin_server_name_warning | MCP reserved built-in server names and rename warning | official-public-documentation-entry | Built-in server names such as workspace, claude-in-chrome, computer-use, Claude Preview, and Claude Browser are reserved. A configured reserved name is skipped at load with a rename warning; add rejects the reserved name. |
+| doc_mcp_missing_env_var_warning | MCP configuration warning: missing referenced environment variable | official-public-documentation-entry | A ${VAR} reference without a set variable and no :-default produces a warning naming the variable; the server still loads with the unexpanded text. Some remote url and header credential variables read as empty instead. |
+| doc_mcp_task_call_requirements | Requirements for a plain tool call to become an MCP task | official-public-documentation-entry | A call becomes an MCP task only when the server supports tasks, connects on protocol revision 2026-07-28 over an allowed transport, the session type has tasks enabled, feature-flag and session-format conditions hold, and the call originates from an allowed main conversation or non-fork subagent context. |
 
 ## 安全与许可边界
 
@@ -1008,6 +1018,7 @@
 | doc_checkpoint_not_replacement_for_version_control | 检查点不是版本控制替代品 | official-public-docs-derived | 官方 checkpointing 文档：检查点面向会话内快速恢复；永久版本历史、协作、提交、分支与长期历史仍应使用 Git 等版本控制。条目区分会话恢复状态与仓库版本历史。 |
 | entry_2_1_328_deferred_tool_resume_disable_env | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | official-document-derived-entry | 该环境变量允许宿主停止 claude -p --resume 与 --continue 继续执行被 Hook 延迟的工具调用；用于控制恢复会话中挂起工具动作的续跑边界。 |
 | doc_hook_disable_all_hooks_managed_hierarchy | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | official-public-docs-derived | disableAllHooks 开关受托管设置层级约束；非托管用户设置不能禁用组织策略下发的托管 Hook。该边界区分个人 Hook 关闭权限与组织策略强制 Hook。 |
+| doc_mcp_remove_server_local_oauth_boundary | MCP remove deletes local OAuth tokens and client registration; server-side revocation is separate | official-public-documentation-entry | Removing a remote server deletes locally stored OAuth tokens and client registration, but does not revoke tokens at the issuing authorization server. Server-side revocation requires logout before remove when supported. |
 
 ## 模型与托管服务
 
@@ -1179,6 +1190,7 @@
 | doc_hook_io_exit_code_contract | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | official-public-docs-derived | Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。 |
 | doc_hook_updated_input_validation | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | official-public-docs-derived | PreToolUse 与 PermissionRequest Hook 返回的 updatedInput 按 Claude 自身输入规则校验；未知键被移除，工具拒绝的输入会导致调用被拒绝；该字段用于改写工具参数，不替代权限审批。 |
 | doc_subagent_frontmatter_and_settings_hooks | 子代理生命周期钩子：frontmatter 私有钩子与 settings 会话级钩子 | official-public-documentation-entry | 官方文档区分两种子代理钩子配置：代理 Markdown frontmatter 中的私有钩子，以及 settings.json 中覆盖主会话与子代理的会话级钩子；PreToolUse/PostToolUse 对子代理工具调用按主会话相同方式触发。边界：frontmatter 钩子通过 Agent 工具或 @-mention 派生为子代理，或经 --agent/agent 设置作为主会话运行时触发；主会话运行场景与 settings 钩子并存。 |
+| doc_mcp_task_elicitation_question_dialog | MCP task elicitation question dialog and deferred answer | official-public-documentation-entry | A running task can open an elicitation dialog for input. With /tasks open the dialog stays hidden; declining answers the server, which decides whether the task continues. Outside interactive terminal sessions, some session types cancel the task instead of running elicitation hooks or SDK callbacks. |
 
 ## MemoryFile
 
@@ -1476,6 +1488,9 @@
 | doc_subagent_autocompact_transcript_boundary | 子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow | official-public-documentation-entry | 官方文档记录子代理自动压缩事件在 transcript 文件中以 system/compact_boundary 条目落盘，compactMetadata 包含 trigger 与 preTokens；frontmatter autoCompactWindow 以 token 数设置单个子代理更早压缩，要求 v2.1.296 或更高版本。边界：本条目只记录公开压缩窗口与日志边界，不推断内部压缩算法或上下文替换实现。 |
 | doc_fork_inherits_parent_conversation | Fork 子代理继承整段父会话上下文、提示、工具与模型 | official-public-documentation-entry | 官方文档定义 fork 为继承当前完整对话而非全新启动的子代理；适用于其他子代理需要过多背景、或需从同一出发点并行尝试多种方案的场景。可由 Claude 在 fork 模式开启时自行启动，也可通过 /subtask 加任务手动启动；fork 名称取自任务首词。边界：fork 的 worktree 隔离、权限模式继承与缓存复用由对应专项边界记录。 |
 | doc_fork_panel_observe_and_steer | 运行中 fork 面板：行列导航、转录查看、后续消息、停止与关闭 | official-public-documentation-entry | 官方文档列出面板交互：上下箭头在行间移动，Enter 打开所选 fork 转录并发送后续消息，x 停止运行中 fork 或关闭已停止行，Esc 返回提示输入；打开子代理/fork 转录后，后续消息与技能进入该代理。边界：v2.1.314 之后 /btw 的回答行为另属交互命令文档，不在本条目展开。 |
+| doc_mcp_task_stop_follow_cancel_boundary | Stop following an MCP task and request server cancellation | official-public-documentation-entry | A running task can be selected in /tasks and stopped; Claude Code stops following it and asks the server to cancel, although the server may still finish it. A disconnected server must reconnect before the cancel request can be sent; a stopped task cannot be followed again. |
+| doc_mcp_task_exit_clear_resume_lifetime | MCP task lifetime across exit, clear, branch, resume, fork, and one-shot runs | official-public-documentation-entry | A remote server task continues after exit; a stdio server process stops when Claude Code exits. The lifetime table distinguishes /clear, /branch, /resume, interactive resume, one-shot claude -p, new sessions, and --fork-session follow behavior. |
+| doc_mcp_task_cloud_session_availability | MCP Tasks in cloud sessions and supported claude.ai chats | official-public-documentation-entry | MCP tasks work in Anthropic-hosted cloud sessions and supported unified Claude chats with claude.ai connectors that support the tasks extension on protocol revision 2026-07-28. |
 
 ## Skill
 
@@ -1751,6 +1766,8 @@
 | entry_2_1_332_listplugins_account_scope_description | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | official-document-derived-entry | Official changelog: ListPlugins tool description now states it lists plugins enabled on the claude.ai account, rather than plugins installed locally through /plugin. This models the listing-scope clarification, not an installation or synchronization rule. |
 | doc_sdk_custom_tool_annotation_and_access_policy | Agent SDK custom tool annotations and per-tool approval/access policy | official-document-derived-entry | Official custom-tools reference: a custom tool has name, description, input schema, and handler; SDK in-process MCP server registration wraps the tool. This entry records annotations and per-tool access/approval policy, separating custom tool definition from the general MCP protocol surface. |
 | doc_sdk_todo_lifecycle_and_progress_watch | Todo lifecycle states and structured progress-change observation | official-document-derived-entry | Official todo-tracking reference: in sessions with task-tracking tools, Claude keeps a written todo list and updates item status; lifecycle states are Created/pending, Activated/in_progress, Completed, and Removed/deleted. This records lifecycle and observation behavior alongside the existing Task/TodoWrite tool anchors. |
+| doc_mcp_list_configured_servers_command | claude mcp list: list configured MCP servers | official-public-documentation-entry | The list command enumerates configured MCP servers; output also surfaces configuration warnings and connection status rather than tool semantics alone. |
+| doc_mcp_get_server_details_command | claude mcp get: details for one configured MCP server | official-public-documentation-entry | The get command returns details for a named server. Detail output redacts credential-like text and omits the expanded server URL when it can carry secrets. |
 
 ## 关系清单
 
@@ -5137,6 +5154,25 @@
 | SDK 待办跟踪能力 | integrates_with | Todo lifecycle states and structured progress-change observation | SDK todo tracking capability anchors structured progress observation |
 | Tool search on-demand deferral, discovery optimization and deployment limits | depends_on | Agent SDK custom tool annotations and per-tool approval/access policy | Tool-search catalog applies to registered custom tools |
 | SDK 会话持久与恢复能力 | integrates_with | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Session/SDK telemetry anchor links external observability record |
+| MCP server added from a remote URL endpoint | 集成 | claude mcp add / add-json 配置命令 | Installation input, not a runtime transport implementation; do not store token values. |
+| MCP server added from an npx, uvx, or binary launch command | 集成 | MCP stdio 本地进程传输 | Documents the -- separator and env placement; process internals and package registry availability are not ontology facts. |
+| MCP server imported from an mcpServers JSON block | 集成 | claude mcp add / add-json 配置命令 | Import mapping and validation boundary; shell escaping and project scope remain documented separately. |
+| claude mcp list: list configured MCP servers | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | CLI inspection command; list contents are runtime state and are not persisted as ontology facts. |
+| claude mcp get: details for one configured MCP server | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | Read-only inspection boundary; credential values, expanded URLs, and exception payloads are excluded. |
+| MCP remove deletes local OAuth tokens and client registration; server-side revocation is separate | 受边界约束 | 项目 MCP Server 审批与工作区信任边界 | Local storage versus authorization-server boundary; do not model token material. |
+| MCP configuration warning: hidden leading or trailing whitespace | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | Configuration diagnostic; exact whitespace, tokens, and header values are not recorded. |
+| MCP configuration warning: same server name in more than one scope | 集成 | 项目 MCP Server 审批与工作区信任边界 | Scope and authentication boundary; endpoints are retained as configured, with unresolved variables not expanded. |
+| MCP reserved built-in server names and rename warning | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | Naming boundary for built-in and user-configured servers; no internal server implementation is recorded. |
+| MCP configuration warning: missing referenced environment variable | 集成 | 项目 MCP Server 审批与工作区信任边界 | Variable substitution diagnostic; secret values and expanded URLs are out of scope. |
+| MCP client runtime v1 and v2 selection by SDK generation and protocol revision | 实现 | Model Context Protocol (MCP) | Runtime/protocol boundary; session feature flags and managed-host overrides remain external configuration. |
+| MCP Tasks: long job accepted and run by the MCP server | 暴露能力 | MCP Tasks 扩展：服务器侧长任务 | Server-side task lifecycle; transcript text and transient footer counts are not stored as facts. |
+| Stop following an MCP task and request server cancellation | 受边界约束 | MCP Tasks 扩展：服务器侧长任务 | Client follow state versus server cancellation boundary; Esc does not stop a background task. |
+| MCP task elicitation question dialog and deferred answer | 集成 | MCP Tasks 扩展：服务器侧长任务 | Question/answer boundary; hook and SDK callback names remain their own documented components. |
+| MCP task lifetime across exit, clear, branch, resume, fork, and one-shot runs | 受边界约束 | MCP Tasks 扩展：服务器侧长任务 | Transport and session lifecycle boundary; remote task outlives the client, stdio task does not unless server documentation says otherwise. |
+| Requirements for a plain tool call to become an MCP task | 受边界约束 | MCP Tasks 扩展：服务器侧长任务 | Eligibility conditions, not a guarantee for every call; unsupported calls remain plain tool calls. |
+| MCP Tasks in cloud sessions and supported claude.ai chats | 集成 | MCP Tasks 扩展：服务器侧长任务 | Cloud availability boundary; connector support and plan eligibility remain outside this local ontology record. |
+| MCP server author task capability negotiation in _meta clientCapabilities | 实现 | Model Context Protocol (MCP) | Server-author protocol negotiation; extension names are public protocol fields, not internal source structure. |
+| MCP task result object: taskId, status, timestamps, TTL, poll interval, and statusMessage | 集成 | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | Public result schema and status vocabulary; task handles remain opaque to the model and are not modeled as model identifiers. |
 
 ## 边界规则
 
