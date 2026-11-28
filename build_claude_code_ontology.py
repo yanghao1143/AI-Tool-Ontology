@@ -27,17 +27,17 @@ ontology = {
         {
             "id": "Product",
             "label": "产品/运行形态",
-            "definition": "面向用户交付的 Claude Code 交互界面或执行载体。",
+            "definition": "面向用户交付的产品、代理运行形态或接入载体。",
         },
         {
             "id": "AgentSDK",
             "label": "代理 SDK",
-            "definition": "把 Claude Code 的代理循环、工具、权限、会话等能力嵌入应用的开发库。",
+            "definition": "把代理循环、工具、权限、会话等能力嵌入应用的开发库。",
         },
         {
             "id": "ClientSDK",
             "label": "模型 Client SDK",
-            "definition": "直接调用 Claude API 的开发库；不自带完整代理 harness。",
+            "definition": "直接调用模型服务的开发库；不自带完整代理 harness。",
         },
         {
             "id": "Protocol",
@@ -52,12 +52,12 @@ ontology = {
         {
             "id": "CIIntegration",
             "label": "CI/自动化集成",
-            "definition": "在代码托管平台或流水线中触发 Claude Code 代理完成任务的集成组件。",
+            "definition": "在代码托管平台或流水线中触发代理完成任务的集成组件。",
         },
         {
             "id": "Capability",
             "label": "核心能力",
-            "definition": "Claude Code 可执行的功能模块或行为。",
+            "definition": "工具、代理或产品对外可描述的能力模块或行为。",
         },
         {
             "id": "SecurityBoundary",
@@ -67,7 +67,7 @@ ontology = {
         {
             "id": "ModelService",
             "label": "模型与托管服务",
-            "definition": "Claude 模型及由 Anthropic 或云厂商提供的模型调用通道。",
+            "definition": "模型服务、托管端点或由厂商与云平台提供的模型调用通道。",
         },
         {
             "id": "RepositoryArtifact",

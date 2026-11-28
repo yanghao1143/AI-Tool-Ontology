@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1285** 个实例、**2459** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1300** 个实例、**2474** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -720,6 +720,17 @@
 | entry_2_1_332_plugin_marketplace_windows_file_lock_retry | Windows plugin marketplace file-lock retry | proprietary-all-rights-reserved | On Windows, claude plugin marketplace add waits and retries when another program, such as a virus scanner, briefly holds downloaded plugin files. |
 | fix_keybinding_chord_meta_alt_unbind | 键位和弦解绑 meta/alt 别名残留首键等待修复 | proprietary-all-rights-reserved | keybindings.json 中解除和弦绑定时，若按键拼写为 meta 而绑定为 alt（或反向），首个按键仍等待第二键；该残留状态已修复。 |
 | fix_mcp_builtin_connection_telemetry_unused | 未启用内置 MCP 服务器不再上报连接失败事件 | proprietary-all-rights-reserved | 账户未开启的内置服务器在每次启动时被上报为失败 mcp_server_connection 事件；修复后遥测只反映实际启用的连接。 |
+| feat_model_footer_different_model_flag | 模型切换状态页脚提示 | proprietary-all-rights-reserved | 模型切换状态页脚提示：会话处于另一模型时保留页脚，直到用 /model 选择模型 |
+| fix_stats_local_timezone_day_boundary | /stats 活动按本地时区日期统计，而非 UTC 日期日界 | proprietary-all-rights-reserved | /stats 活动按本地时区日期统计，而非 UTC 日期日界 |
+| fix_macos_keychain_readable_not_save_signout_repeat | macOS 钥匙串可读但不可写时，会话到期停止并说明原因，其他会话保持登录 | proprietary-all-rights-reserved | macOS 钥匙串可读但不可写时，会话到期停止并说明原因，其他会话保持登录 |
+| fix_autocompact_pct_override_runtime_stale | CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 从 settings.json | proprietary-all-rights-reserved | CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 从 settings.json 移除后，运行中会话不再继续沿用 |
+| fix_terminal_setup_keybindings_block_comment_corruption | /terminal-setup 不再破坏 VS Code settings 或 keybindi | proprietary-all-rights-reserved | /terminal-setup 不再破坏 VS Code settings 或 keybindings 块注释；未闭合字符串下保留 Shift+Enter 绑定 |
+| fix_remote_control_off_explanation_missing_list | 云会话或其他电脑未列出时，跨会话消息说明 Remote Control 已关闭 | proprietary-all-rights-reserved | 云会话或其他电脑未列出时，跨会话消息说明 Remote Control 已关闭 |
+| fix_stream_idle_timeout_gateway_custom_base_url | CLAUDE_STREAM_IDLE_TIMEOUT_MS 在网关、自定义 base URL 和 | proprietary-all-rights-reserved | CLAUDE_STREAM_IDLE_TIMEOUT_MS 在网关、自定义 base URL 和云提供商上延长 5 分钟连接限制 |
+| fix_oauth_refresh_lock_temp_files_pileup | 配置目录不再堆积 .oauth_refresh.lock.owner.tmp.* 残留临时文件 | proprietary-all-rights-reserved | 配置目录不再堆积 .oauth_refresh.lock.owner.tmp.* 残留临时文件 |
+| fix_aws_gcp_credentials_without_home_env | 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google | proprietary-all-rights-reserved | 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google Cloud 默认凭证仍可读取 |
+| fix_transcript_local_gc_concurrent_rewrite_message_loss | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 | proprietary-all-rights-reserved | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 |
+| fix_attach_agents_move_to_background_key | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | proprietary-all-rights-reserved | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+B d 需在 800 ms 内按下 d |
 
 ## 安全与许可边界
 
@@ -914,6 +925,7 @@
 | hook_pre_skill_shell_refusal | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | official-document-feature-entry | Skill 或命令加载时触发，可拒绝其内联 Shell 命令；旧版本命名该钩子的设置文件会在启动时弹出对话框。 |
 | fix_prompt_hint_selected_text_fullscreen_label | PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 | official-public-documentation-entry | Mod 的 PromptHint hook 收到的 hint 在全屏页脚右侧已有标签时，不再包含选中文本片段。 |
 | improvement_hook_overflow_large_log_truncation | Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 | changelog-derived | 官方 changelog 2.1.332：Hook 在回合中阻塞或失败，或在 /compact 后附带超大日志时，约 50,000 字符以上的文本被缩短，防止冻结和上下文溢出。 |
+| fix_subagent_compaction_hook_missing_agent_fields | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart | proprietary-all-rights-reserved | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart 钩子收到 agent_id 与 agent_type |
 
 ## MemoryFile
 
@@ -1320,6 +1332,9 @@
 | fix_notebook_edit_cell_attachment_refused | NotebookEdit 拒绝把附件单元格改为代码 | proprietary-all-rights-reserved | 修复 NotebookEdit 在单元格类型变更时保存无效 notebook；带有附件的单元格不能被改成代码单元格。 |
 | fix_at_mention_file_read_size_notice | @ 提及超长文本文件给出尺寸与读取方式提示 | proprietary-all-rights-reserved | 带扩展名的 @ 文本文件即使前 2000 行已超读取上限也会被静默丢弃；修复后代理获知文件大小及读取方式。 |
 | fix_grep_empty_match_multiline_utf8_boundary | Grep -o 空匹配、多行与非 UTF-8 行号边界修复 | proprietary-all-rights-reserved | 修复 Grep -o 在文件末尾无最后换行时漏空匹配、多行模式插入空行或非 UTF-8 文件行号错位，以及 -A/-B 上下文遗漏问题。 |
+| fix_design_sync_renamed_uploaded_file_deletion | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 | proprietary-all-rights-reserved | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 |
+| fix_artifacts_list_partial_load_retry | Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 | proprietary-all-rights-reserved | Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 |
+| fix_plugin_mcp_server_removed_on_reload_listing | 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 | proprietary-all-rights-reserved | 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 |
 
 ## 关系清单
 
@@ -3784,6 +3799,21 @@
 | Web 搜索允许/阻止域名列表为空或重复时可运行 | integrates with | 网络与外部服务边界 | 官方 changelog：网络域名规则边界挂载到现有安全边界。 |
 | CodingAgent | instance of | Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | integrates with | Background subagent 后台子代理 | 官方 changelog：子代理长脚本边界挂载到后台子代理分组。 |
+| 模型切换状态页脚提示 | integrates with | modelPicker 模型选择器列表与替换标志 | 模型选择状态与会话模型不一致提示 |
+| /stats 活动按本地时区日期统计，而非 UTC 日期日界 | integrates with | 会话记录与上下文衔接 | 会话统计日界使用本地时区 |
+| Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 | integrates with | Artifact 制品发布工具 | 设计制品上传与同步文件命名边界 |
+| macOS 钥匙串可读但不可写时，会话到期停止并说明原因，其他会话保持登录 | constrained_by | claude auth login 登录命令（--email/--sso/--console） | 本地凭证存储可写性边界 |
+| CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 从 settings.json | integrates with | 上下文压缩 Compact | 自动压缩阈值覆盖项的运行时失效边界 |
+| /terminal-setup 不再破坏 VS Code settings 或 keybindi | integrates with | 用户级用户设置文件 ~/.claude/settings.json | 终端初始化写入设置与键绑定文件 |
+| 云会话或其他电脑未列出时，跨会话消息说明 Remote Control 已关闭 | integrates with | Remote Control 跨设备会话遥控 | 远程控制关闭状态的跨会话提示 |
+| CLAUDE_STREAM_IDLE_TIMEOUT_MS 在网关、自定义 base URL 和 | integrates with | 环境变量与设置键配对覆盖 | 流式空闲超时覆盖网关与自定义端点 |
+| Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 | integrates with | Artifact 制品发布工具 | 制品列表分页失败恢复与提示 |
+| 配置目录不再堆积 .oauth_refresh.lock.owner.tmp.* 残留临时文件 | integrates with | CLAUDE_CONFIG_DIR 自定义配置目录 | OAuth 刷新锁临时文件清理边界 |
+| 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google | integrates with | claude auth login 登录命令（--email/--sso/--console） | 无 HOME 环境下云凭证发现路径 |
+| 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 | connects_via | MCP 资源与工具调用 | 插件重载后的 MCP 服务器清单一致性 |
+| 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart | integrates with | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 子代理压缩生命周期钩子上下文字段 |
+| 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 | integrates with | 本地 transcript 会话记录 | 并发重写下的转录文件裁剪一致性 |
+| claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | integrates with | CLI 子进程调用模式（-p / JSON 输出） | 附加/代理会话后台分离按键时序 |
 
 ## 边界规则
 
