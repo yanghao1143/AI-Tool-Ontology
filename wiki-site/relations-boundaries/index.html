@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2866</strong> 个实例、<strong>5052</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2868</strong> 个实例、<strong>5056</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -9087,6 +9087,18 @@
 <td>Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验</td>
 <td>official-public-documentation</td>
 <td>官方 advisor 文档：子代理继承已配置的 advisor，并针对自己的模型执行同一配对校验。本条记录继承配置与配对边界；不推断 advisor 调用频率、服务端路由或未公开评分算法。</td>
+</tr>
+<tr>
+<td>doc_gateway_upstream_static_headers</td>
+<td>上游 <code>headers:</code> 静态请求头：给单个网关上游发送固定、可模板化的自定义头</td>
+<td>configuration-documentation</td>
+<td>官方网关配置：每个 upstream 可设置 <code>headers:</code>，向该上游或其前方代理发送固定请求头，用于代理路由、流量归因或身份透传。配置要求 Claude Code v2.1.277 或更高网关版本；头值为可打印 ASCII，两端无空格，数值与布尔须加引号。普通消息、count_tokens 与故障转移请求携带本上游自有头；放弃请求后的 Bedrock CountTokens 与 Workload Identity Federation token exchange 不携带。AWS SigV4 签名上游上这些头属于签名组成部分，代理必须原样透传。</td>
+</tr>
+<tr>
+<td>doc_gateway_telemetry_forward_to_destination</td>
+<td><code>telemetry.forward_to</code> OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关</td>
+<td>configuration-documentation</td>
+<td>官方网关配置：<code>telemetry.forward_to</code> 列出 OTLP 导出目的地，每项含 URL、<code>headers</code> 认证头，以及独立的 <code>metrics</code>、<code>logs</code>、<code>traces</code> 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 <code>CLAUDE_GATEWAY_ALLOW_LOOPBACK=1</code> 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。</td>
 </tr>
 </tbody>
 </table>
@@ -46798,6 +46810,30 @@
 <td>集成</td>
 <td>claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话</td>
 <td>既有 respawn 命令锚点挂载保存对话恢复与 --all 公开行为条目。</td>
+</tr>
+<tr>
+<td>Gateway required upstreams block selects the inference destination</td>
+<td>暴露能力</td>
+<td>上游 <code>headers:</code> 静态请求头：给单个网关上游发送固定、可模板化的自定义头</td>
+<td>upstreams 配置块挂载上游静态请求头条目。</td>
+</tr>
+<tr>
+<td>上游 <code>headers:</code> 静态请求头：给单个网关上游发送固定、可模板化的自定义头</td>
+<td>受边界约束</td>
+<td><code>telemetry.forward_to</code> OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关</td>
+<td>上游请求头配置与遥测目的地认证头同属网关外部出口配置边界；二者独立挂载，不表示静态业务头进入遥测目的地。</td>
+</tr>
+<tr>
+<td><code>telemetry.forward_to</code> OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关</td>
+<td>集成</td>
+<td>网关遥测 Google Cloud OTLP 导出认证</td>
+<td>遥测目的地条目挂载既有 Google Cloud 凭证导出认证条目。</td>
+</tr>
+<tr>
+<td>telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）</td>
+<td>集成</td>
+<td><code>telemetry.forward_to</code> OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关</td>
+<td>既有 OTel 资源属性条目挂载网关遥测目的地配置条目。</td>
 </tr>
 </tbody>
 </table>

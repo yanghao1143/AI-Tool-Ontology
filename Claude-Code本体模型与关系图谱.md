@@ -2887,6 +2887,8 @@
 | doc_advisor_subagent_inherits_configured_pairing | 核心能力 | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 | official-public-documentation | 官方 advisor 文档：子代理继承已配置的 advisor，并针对自己的模型执行同一配对校验。本条记录继承配置与配对边界；不推断 advisor 调用频率、服务端路由或未公开评分算法。 |
 | doc_agent_view_background_session_kind_vs_interactive | Session | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | official-public-documentation | 官方 agent-view 文档：agent view 列表中的每个会话都按后台会话处理，无论当前是否附着；/status 在该会话中显示 background job · attached 或 background job · unattended。直接运行 claude 启动的会话绑定原终端，除非发送到后台，否则状态为 interactive。 |
 | doc_agent_view_respawn_restart_saved_conversation | Tool | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 | official-public-documentation | 官方 agent-view Shell 参考：claude respawn 重启运行中或已停止的后台会话，例如切换到更新后的 Claude Code 二进制；保存过对话的会话会恢复该对话。claude respawn --all 一次性重启全部运行中会话。本条只记录公开命令与恢复行为边界。 |
+| doc_gateway_upstream_static_headers | 核心能力 | 上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头 | configuration-documentation | 官方网关配置：每个 upstream 可设置 `headers:`，向该上游或其前方代理发送固定请求头，用于代理路由、流量归因或身份透传。配置要求 Claude Code v2.1.277 或更高网关版本；头值为可打印 ASCII，两端无空格，数值与布尔须加引号。普通消息、count_tokens 与故障转移请求携带本上游自有头；放弃请求后的 Bedrock CountTokens 与 Workload Identity Federation token exchange 不携带。AWS SigV4 签名上游上这些头属于签名组成部分，代理必须原样透传。 |
+| doc_gateway_telemetry_forward_to_destination | 核心能力 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | configuration-documentation | 官方网关配置：`telemetry.forward_to` 列出 OTLP 导出目的地，每项含 URL、`headers` 认证头，以及独立的 `metrics`、`logs`、`traces` 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -7944,6 +7946,10 @@
 | Advisor common main/advisor model pairings | 集成 | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 | 主模型/advisor 配对锚点挂载子代理继承与配对校验条目。 |
 | Agent view 附着到会话（Attach to a session） | 依赖 | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | 附着会话条目依赖后台会话与 interactive 会话类型公开边界。 |
 | claude respawn 重启后台会话 | 集成 | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 | 既有 respawn 命令锚点挂载保存对话恢复与 --all 公开行为条目。 |
+| Gateway required upstreams block selects the inference destination | 暴露能力 | 上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头 | upstreams 配置块挂载上游静态请求头条目。 |
+| 上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头 | 受边界约束 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | 上游请求头配置与遥测目的地认证头同属网关外部出口配置边界；二者独立挂载，不表示静态业务头进入遥测目的地。 |
+| `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | 集成 | 网关遥测 Google Cloud OTLP 导出认证 | 遥测目的地条目挂载既有 Google Cloud 凭证导出认证条目。 |
+| telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | 集成 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | 既有 OTel 资源属性条目挂载网关遥测目的地配置条目。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

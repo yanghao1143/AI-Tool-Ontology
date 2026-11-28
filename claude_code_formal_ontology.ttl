@@ -14183,16 +14183,6 @@ cc:flag_prompt_suggestions a cc:Tool ;
     cc:note_integrates_with "预测提示消息经脚本输出流交付" ;
     cc:rel_integrates_with cc:session_script_export .
 
-cc:gateway_google_otlp_auth a cc:Capability ;
-    rdfs:label "网关遥测 Google Cloud OTLP 导出认证" ;
-    rdfs:comment "Claude apps 网关 telemetry.forward_to 目的地支持 auth: { google: {} }，使用网关的 Google Cloud 凭证直接导出到 Google Cloud OTLP 端点。" ;
-    cc:attribute_auth_block "auth: { google: {} }" ;
-    cc:attribute_destination "Google Cloud OTLP endpoint" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "同属 Claude apps 网关运行配置" ;
-    cc:rel_integrates_with cc:gateway_readiness_grace ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:gateway_prompt_id_header a cc:Capability ;
     rdfs:label "x-claude-code-prompt-id 网关提示头（按用户提示分组请求）" ;
     rdfs:comment "2.1.283 新增网关提示头，供 LLM 网关将服务同一用户提示的请求分组；随 CLAUDE_CODE_GATEWAY_HINT_HEADERS=1 opt-in" ;
@@ -20138,6 +20128,8 @@ cc:doc_gateway_required_upstreams_config a cc:Capability ;
     cc:attribute_section "upstreams" ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "upstreams 配置块挂载上游静态请求头条目。" ;
+    cc:rel_exposes cc:doc_gateway_upstream_static_headers ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
 cc:doc_gateway_secret_env_file_expansion a cc:Capability ;
@@ -20155,6 +20147,16 @@ cc:doc_gateway_subscription_separate_configuration_boundary a cc:SecurityBoundar
     cc:attribute_source_page "https://code.claude.com/docs/en/gateways.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/gateways.md" .
+
+cc:doc_gateway_upstream_static_headers a cc:Capability ;
+    rdfs:label "上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头" ;
+    rdfs:comment "官方网关配置：每个 upstream 可设置 `headers:`，向该上游或其前方代理发送固定请求头，用于代理路由、流量归因或身份透传。配置要求 Claude Code v2.1.277 或更高网关版本；头值为可打印 ASCII，两端无空格，数值与布尔须加引号。普通消息、count_tokens 与故障转移请求携带本上游自有头；放弃请求后的 Bedrock CountTokens 与 Workload Identity Federation token exchange 不携带。AWS SigV4 签名上游上这些头属于签名组成部分，代理必须原样透传。" ;
+    cc:attribute_boundary "只记录公开配置键、适用请求类别、签名约束与版本边界；不建模网关内部路由、鉴权头白名单或上游私有协议。" ;
+    cc:attribute_concept "gateway upstream static headers configuration" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "上游请求头配置与遥测目的地认证头同属网关外部出口配置边界；二者独立挂载，不表示静态业务头进入遥测目的地。" ;
+    cc:rel_constrained_by cc:doc_gateway_telemetry_forward_to_destination ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
 cc:doc_goal_evaluator_verdicts a cc:Capability ;
     rdfs:label "/goal evaluator verdicts: not yet met, met, impossible" ;
@@ -22464,6 +22466,16 @@ cc:fork_worktree a cc:IntegrationArtifact ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:gateway_google_otlp_auth a cc:Capability ;
+    rdfs:label "网关遥测 Google Cloud OTLP 导出认证" ;
+    rdfs:comment "Claude apps 网关 telemetry.forward_to 目的地支持 auth: { google: {} }，使用网关的 Google Cloud 凭证直接导出到 Google Cloud OTLP 端点。" ;
+    cc:attribute_auth_block "auth: { google: {} }" ;
+    cc:attribute_destination "Google Cloud OTLP endpoint" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "同属 Claude apps 网关运行配置" ;
+    cc:rel_integrates_with cc:gateway_readiness_grace ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:gateway_hint_headers a cc:Protocol ;
     rdfs:label "LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启" ;
     rdfs:comment "官方 changelog：LLM 网关可接收 `x-claude-code-request-class`、`x-claude-code-agent-type`、`x-claude-code-prev-tool-durations`、`x-claude-code-compaction` 与 `x-claude-code-context-compacted` 请求头；通过 `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启。" ;
@@ -24090,6 +24102,17 @@ cc:doc_fork_inherits_parent_conversation a cc:Session ;
     cc:note_integrates_with "继承父会话的 fork 行为挂到 fork 模式能力锚点" ;
     cc:rel_integrates_with cc:sa_fork_mode ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_gateway_telemetry_forward_to_destination a cc:Capability ;
+    rdfs:label "`telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关" ;
+    rdfs:comment "官方网关配置：`telemetry.forward_to` 列出 OTLP 导出目的地，每项含 URL、`headers` 认证头，以及独立的 `metrics`、`logs`、`traces` 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。" ;
+    cc:attribute_boundary "记录公开目的地配置、信号开关、URL 与回环边界；不收录采集器内部模型、私有遥测字段、未公开导出算法或任何凭证值。" ;
+    cc:attribute_concept "gateway telemetry forward_to OTLP destination configuration" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "遥测目的地条目挂载既有 Google Cloud 凭证导出认证条目。" ;
+    cc:rel_integrates_with cc:gateway_google_otlp_auth ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md",
+        "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
 
 cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     rdfs:label "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）" ;
@@ -26225,8 +26248,10 @@ cc:feat_otel_resource_attributes a cc:Capability ;
     rdfs:label "telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）" ;
     rdfs:comment "Claude apps gateway 配置项，为 Claude Desktop 与 /login 会话的遥测打上固定标签。" ;
     cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "遥测属性与会话行为记录层衔接" ;
-    cc:rel_integrates_with cc:ctx_session_transcript .
+    cc:note_integrates_with "既有 OTel 资源属性条目挂载网关遥测目的地配置条目。",
+        "遥测属性与会话行为记录层衔接" ;
+    cc:rel_integrates_with cc:ctx_session_transcript,
+        cc:doc_gateway_telemetry_forward_to_destination .
 
 cc:hook_handler_types a cc:Capability ;
     rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
@@ -29598,6 +29623,8 @@ cc:Capability a owl:Class ;
         cc:doc_gateway_required_session_config,
         cc:doc_gateway_required_upstreams_config,
         cc:doc_gateway_secret_env_file_expansion,
+        cc:doc_gateway_telemetry_forward_to_destination,
+        cc:doc_gateway_upstream_static_headers,
         cc:doc_goal_condition_writing_boundary,
         cc:doc_goal_evaluator_small_fast_model_no_tools,
         cc:doc_goal_evaluator_verdicts,

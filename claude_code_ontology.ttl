@@ -14372,6 +14372,16 @@
     rdfs:comment "官方 agent-view Shell 参考：claude respawn 重启运行中或已停止的后台会话，例如切换到更新后的 Claude Code 二进制；保存过对话的会话会恢复该对话。claude respawn --all 一次性重启全部运行中会话。本条只记录公开命令与恢复行为边界。" ;
     :licenseStatus "official-public-documentation" .
 
+:doc_gateway_upstream_static_headers a :Capability ;
+    rdfs:label "上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头" ;
+    rdfs:comment "官方网关配置：每个 upstream 可设置 `headers:`，向该上游或其前方代理发送固定请求头，用于代理路由、流量归因或身份透传。配置要求 Claude Code v2.1.277 或更高网关版本；头值为可打印 ASCII，两端无空格，数值与布尔须加引号。普通消息、count_tokens 与故障转移请求携带本上游自有头；放弃请求后的 Bedrock CountTokens 与 Workload Identity Federation token exchange 不携带。AWS SigV4 签名上游上这些头属于签名组成部分，代理必须原样透传。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_gateway_telemetry_forward_to_destination a :Capability ;
+    rdfs:label "`telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关" ;
+    rdfs:comment "官方网关配置：`telemetry.forward_to` 列出 OTLP 导出目的地，每项含 URL、`headers` 认证头，以及独立的 `metrics`、`logs`、`traces` 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。" ;
+    :licenseStatus "configuration-documentation" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -29527,3 +29537,15 @@
 
 :cli_cmd_respawn :integrates_with :doc_agent_view_respawn_restart_saved_conversation ;
     :relationNote "既有 respawn 命令锚点挂载保存对话恢复与 --all 公开行为条目。" .
+
+:doc_gateway_required_upstreams_config :exposes :doc_gateway_upstream_static_headers ;
+    :relationNote "upstreams 配置块挂载上游静态请求头条目。" .
+
+:doc_gateway_upstream_static_headers :constrained_by :doc_gateway_telemetry_forward_to_destination ;
+    :relationNote "上游请求头配置与遥测目的地认证头同属网关外部出口配置边界；二者独立挂载，不表示静态业务头进入遥测目的地。" .
+
+:doc_gateway_telemetry_forward_to_destination :integrates_with :gateway_google_otlp_auth ;
+    :relationNote "遥测目的地条目挂载既有 Google Cloud 凭证导出认证条目。" .
+
+:feat_otel_resource_attributes :integrates_with :doc_gateway_telemetry_forward_to_destination ;
+    :relationNote "既有 OTel 资源属性条目挂载网关遥测目的地配置条目。" .

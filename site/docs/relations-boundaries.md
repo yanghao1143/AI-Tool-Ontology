@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2866** 个实例、**5052** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2868** 个实例、**5056** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1361,6 +1361,8 @@
 | doc_error_request_body_32mb_separate_context_window | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | proprietary-all-rights-reserved | 官方错误参考：原始请求体在分词前超过 API 32MB 限制时出现 Request too large；常见原因是粘贴内容、工具结果或附件累积。该限制与上下文窗口 token 限制分开：图片/文档导致超限可剥离附件后重试；仅消息本身超限则压缩也无法容纳，非交互模式应减少输入或另开会话。 |
 | doc_plugin_unused_recently_threshold_local_machine_signal | 插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机 | proprietary-all-rights-reserved | 官方插件测量文档：已安装的市场插件至少 14 天且 10 个会话未使用后进入“Not used recently”分组；Claude Code 不把插件使用情况回报给作者，个人组织内可见的用量信号来自本机命令与本机遥测后端。 |
 | doc_advisor_subagent_inherits_configured_pairing | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 | official-public-documentation | 官方 advisor 文档：子代理继承已配置的 advisor，并针对自己的模型执行同一配对校验。本条记录继承配置与配对边界；不推断 advisor 调用频率、服务端路由或未公开评分算法。 |
+| doc_gateway_upstream_static_headers | 上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头 | configuration-documentation | 官方网关配置：每个 upstream 可设置 `headers:`，向该上游或其前方代理发送固定请求头，用于代理路由、流量归因或身份透传。配置要求 Claude Code v2.1.277 或更高网关版本；头值为可打印 ASCII，两端无空格，数值与布尔须加引号。普通消息、count_tokens 与故障转移请求携带本上游自有头；放弃请求后的 Bedrock CountTokens 与 Workload Identity Federation token exchange 不携带。AWS SigV4 签名上游上这些头属于签名组成部分，代理必须原样透传。 |
+| doc_gateway_telemetry_forward_to_destination | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | configuration-documentation | 官方网关配置：`telemetry.forward_to` 列出 OTLP 导出目的地，每项含 URL、`headers` 认证头，以及独立的 `metrics`、`logs`、`traces` 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。 |
 
 ## 安全与许可边界
 
@@ -7683,6 +7685,10 @@
 | Advisor common main/advisor model pairings | 集成 | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 | 主模型/advisor 配对锚点挂载子代理继承与配对校验条目。 |
 | Agent view 附着到会话（Attach to a session） | 依赖 | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | 附着会话条目依赖后台会话与 interactive 会话类型公开边界。 |
 | claude respawn 重启后台会话 | 集成 | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 | 既有 respawn 命令锚点挂载保存对话恢复与 --all 公开行为条目。 |
+| Gateway required upstreams block selects the inference destination | 暴露能力 | 上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头 | upstreams 配置块挂载上游静态请求头条目。 |
+| 上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头 | 受边界约束 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | 上游请求头配置与遥测目的地认证头同属网关外部出口配置边界；二者独立挂载，不表示静态业务头进入遥测目的地。 |
+| `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | 集成 | 网关遥测 Google Cloud OTLP 导出认证 | 遥测目的地条目挂载既有 Google Cloud 凭证导出认证条目。 |
+| telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | 集成 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | 既有 OTel 资源属性条目挂载网关遥测目的地配置条目。 |
 
 ## 边界规则
 
