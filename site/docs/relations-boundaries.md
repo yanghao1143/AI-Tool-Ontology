@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2418** 个实例、**4356** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2426** 个实例、**4372** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1163,6 +1163,11 @@
 | ch_headless_mcp_auth_after_refused_call_fix | Changelog fix: headless session no longer reports MCP server needing authentication after one refused successful later call | capability-derived | 官方 changelog 修复：headless 会话在一次调用被拒绝后即把 MCP 服务器标为需要认证，即使后续调用成功；修复后认证状态按后续成功调用校正。 |
 | ch_headless_mcp_transient_connect_retry_without_slowest_server | Changelog improvement: headless MCP startup retries transient remote connect failure without waiting for slowest server | capability-derived | 官方 changelog 改进：headless 模式下首个连接瞬时失败的远程 MCP 服务器会重试，不再等待连接最慢的服务器完成。 |
 | ch_workflow_subagent_stalled_connection_restart_fix | Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection | capability-derived | 官方 changelog 修复：Workflow 工具派生的子代理在响应过程中连接停滞数分钟后，会从原始提示重启；修复按停滞连接后的恢复衔接处理。 |
+| doc_scheduled_task_loop_md_default_prompt | loop.md customizes the bare /loop default maintenance prompt | capability-derived | A project loop.md file replaces the built-in /loop maintenance prompt for bare /loop; it supplies one default prompt and does not become a list of separate scheduled tasks, while an explicit command-line prompt overrides it. |
+| doc_model_surface_coverage_available_models | availableModels allowlist coverage differs by delivery mechanism across CLI, IDE, desktop, web, mobile, cloud and SDK surfaces | capability-derived | Each surface enforces the allowlist it receives; the delivery mechanism that reaches terminal/IDE, local desktop, web/mobile/cloud, Agent SDK, non-interactive mode and Cowork differs. This documents surface propagation, not a guarantee that every policy reaches every surface. |
+| doc_model_automatic_content_based_fallback | Automatic content-based fallback for classifier-flagged requests | capability-derived | Documented automatic fallback applies to content flagged by safety classifiers for the listed Fable, Opus 5.5, Sonnet 5.5 and Opus 5 model families; availability-based overloaded/unavailable-model fallback is a separate fallbackModel chain topic. |
+| doc_model_effort_subagents_teammates_inheritance | Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level | capability-derived | When a subagent or teammate has no separate effort level configured, it runs at the level selected for the main conversation model; explicit subagent/teammate configuration takes precedence. This documents inheritance only, not model or tool access. |
+| doc_model_adaptive_reasoning_fixed_thinking_budget | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode | capability-derived | Adaptive reasoning makes thinking optional on each step, reserving deeper thinking for steps that benefit from it. Prompt or CLAUDE.md guidance can adjust frequency, while fixed thinking budgets remain a separate budget boundary rather than the adaptive behavior itself. |
 
 ## 安全与许可边界
 
@@ -6618,6 +6623,22 @@
 | 子代理编排 | 集成 | Changelog fix: foreground subagent keeps enabled TaskCreate/Get/Update/List and TodoWrite tracking tools | Skill anchor: foreground subagent retained tracking tools attach to subagent capability |
 | Capability | 归类为 | Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 子代理编排 | 集成 | Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection | Capability anchor: workflow subagent stalled-connection recovery attaches to subagent capability |
+| Capability | 归类为 | loop.md customizes the bare /loop default maintenance prompt | Capability anchor: loop.md default prompt attaches to session /loop scheduling |
+| PermissionBoundary | 归类为 | One-shot scheduled reminder may run up to 90 seconds before the :00 or :30 slot | Permission boundary: one-shot cron early-run timing scope |
+| PermissionBoundary | 归类为 | Recurring scheduled task expires after 30 days and performs one final firing before deleting itself | Permission boundary: recurring cron expiry and self-deletion scope |
+| Capability | 归类为 | availableModels allowlist coverage differs by delivery mechanism across CLI, IDE, desktop, web, mobile, cloud and SDK surfaces | Managed model policy anchor: allowlist surface coverage |
+| PermissionBoundary | 归类为 | enforceAvailableModels extends the availableModels allowlist to the Default model option | Managed policy boundary: Default-model allowlist enforcement |
+| Capability | 归类为 | Automatic content-based fallback for classifier-flagged requests | Fallback model anchor: separate content-based automatic fallback |
+| Capability | 归类为 | Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level | Subagent anchor: explicit versus inherited effort level |
+| Capability | 归类为 | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode | Model service anchor: adaptive reasoning versus fixed thinking budget boundary |
+| CLI 会话内 /loop 轮询 | 集成 | loop.md customizes the bare /loop default maintenance prompt | Capability anchor: loop.md default prompt attaches to session /loop scheduling |
+| CronCreate 会话内定时任务创建工具 | 受边界约束 | One-shot scheduled reminder may run up to 90 seconds before the :00 or :30 slot | Permission boundary: one-shot cron early-run timing scope |
+| CronCreate 会话内定时任务创建工具 | 受边界约束 | Recurring scheduled task expires after 30 days and performs one final firing before deleting itself | Permission boundary: recurring cron expiry and self-deletion scope |
+| 托管模型锁定 availableModels / deniedModels | 集成 | availableModels allowlist coverage differs by delivery mechanism across CLI, IDE, desktop, web, mobile, cloud and SDK surfaces | Managed model policy anchor: allowlist surface coverage |
+| 托管模型锁定 availableModels / deniedModels | 受边界约束 | enforceAvailableModels extends the availableModels allowlist to the Default model option | Managed policy boundary: Default-model allowlist enforcement |
+| fallbackModel 有序回退模型链 | 集成 | Automatic content-based fallback for classifier-flagged requests | Fallback model anchor: separate content-based automatic fallback |
+| 子代理编排 | 集成 | Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level | Subagent anchor: explicit versus inherited effort level |
+| Claude Model / Managed Model Channel | 集成 | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode | Model service anchor: adaptive reasoning versus fixed thinking budget boundary |
 
 ## 边界规则
 

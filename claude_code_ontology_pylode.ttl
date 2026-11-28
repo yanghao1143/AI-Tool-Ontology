@@ -933,19 +933,6 @@ cc:chan_managed_enable a cc:Channel ;
     cc:note_integrates_with "托管开关与清单由托管设置下发" ;
     cc:rel_integrates_with cc:settings_managed .
 
-cc:chan_notification_payload a cc:Capability ;
-    rdfs:label "频道通知载荷：content 事件体与 meta 路由属性" ;
-    rdfs:comment "notifications/claude/channel 的 content 成为 <channel> 标签正文；meta 记录字符串键值并映射为标签属性，用于聊天 ID、发送者或告警级别等路由上下文。" ;
-    cc:attribute_method "notifications/claude/channel" ;
-    cc:attribute_params "content; meta Record<string,string>" ;
-    cc:attribute_transport "standard MCP notification" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "通知经标准 MCP 通知通道传输" ;
-    cc:note_integrates_with "频道通知载荷挂到 Channels 事件接入通道" ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_integrates_with cc:chan_channels ;
-    cc:source "https://code.claude.com/docs/en/channels-reference" .
-
 cc:chan_pairing_code a cc:Channel ;
     rdfs:label "频道配对码流程（Telegram/Discord 私信配对后加入白名单）" ;
     rdfs:comment "先给 bot 发消息获得配对码，会话内审批通过后发送者 ID 进入白名单；iMessage 自发消息绕过门禁，其他联系人按 handle 授权" ;
@@ -1180,13 +1167,6 @@ cc:claude_desktop_open_flag a cc:Surface ;
     cc:note_exposes_surface "命令行入口暴露桌面应用形态" ;
     cc:rel_exposes_surface cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:cli_advisor a cc:Capability ;
-    rdfs:label "--advisor 服务端 advisor 工具模型指定" ;
-    rdfs:comment "会话启用服务端 advisor 工具并指定模型别名 fable/opus/sonnet 或完整 ID；优先级高于 advisorModel 设置；fable 需 Fable 访问权限" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "advisor 模型经模型服务通道调用" ;
-    cc:rel_integrates_with cc:model_service_claude .
 
 cc:cli_agents_json_file_definition a cc:Capability ;
     rdfs:label "--agents 非交互 JSON 文件路径与空 prompt 定义" ;
@@ -1943,14 +1923,14 @@ cc:doc_action_skill_prompt_invocation_boundary a cc:Capability ;
     cc:rel_exposes cc:ci_action_params ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
-cc:doc_advisor_model_pairing a cc:Capability ;
-    rdfs:label "Advisor common main/advisor model pairings" ;
-    rdfs:comment "Sonnet+Opus、Sonnet+Fable、Haiku+Opus、Opus+Opus 等组合在成本、规划能力与独立复核强度间取舍。" ;
-    cc:attribute_feature_area "advisor" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "主模型与 advisor 模型配对经由 Claude 模型服务通道调用" ;
-    cc:rel_integrates_with cc:model_service_claude ;
-    cc:source "https://code.claude.com/docs/en/advisor.md" .
+cc:doc_advisor_advisor_model_source_precedence a cc:Capability ;
+    rdfs:label "Advisor model source precedence: --advisor flag, advisorModel setting, /advisor command" ;
+    rdfs:comment "官方 advisor 文档：启动旗标 --advisor 对单会话覆盖 advisorModel 设置；/advisor 命令可在会话中选择或修改顾问模型并持久化为用户设置，命令只在当前会话被可用模型、允许列表和配对规则接受时生效。" ;
+    cc:attribute_sources "['--advisor flag', 'advisorModel setting', '/advisor command']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "顾问模型来源与会话内命令挂在既有 --advisor 能力锚点下；持久化例外以官方 advisorModel 条目为准。" ;
+    cc:rel_integrates_with cc:cli_advisor ;
+    cc:source "https://code.claude.com/docs/en/advisor" .
 
 cc:doc_advisor_toggle_prompt_cache a cc:Capability ;
     rdfs:label "Advisor toggle preserves main-model prompt cache prefix" ;
@@ -1961,6 +1941,15 @@ cc:doc_advisor_toggle_prompt_cache a cc:Capability ;
     cc:note_depends_on "缓存前缀保留与 advisor 调用读取依赖模型服务的提示缓存行为" ;
     cc:rel_depends_on cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/advisor.md" .
+
+cc:doc_advisor_turn_guidance_reviewed_declined_unavailable a cc:Capability ;
+    rdfs:label "Advisor session transcript states: Reviewed guidance, Declined, or Unavailable error" ;
+    rdfs:comment "官方 advisor 文档：顾问调用进行中显示 Advising；返回后结果分为 Reviewed（顾问审阅了对话并可读取可读指导）、Declined（顾问拒绝并附可能原因）和 Unavailable（调用失败并报告错误码）。Claude 通常遵循指导，但与自身证据冲突时会暴露冲突而非无条件服从。" ;
+    cc:attribute_states "['Reviewed', 'Declined', 'Unavailable']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "顾问结果状态挂在既有模型配对条目锚点下；只记录公开会话展示与证据冲突边界。" ;
+    cc:rel_integrates_with cc:doc_advisor_model_pairing ;
+    cc:source "https://code.claude.com/docs/en/advisor" .
 
 cc:doc_agent_team_compare_subagents a cc:Capability ;
     rdfs:label "Agent Teams 与 Subagents 并行模型适用边界比较" ;
@@ -2480,6 +2469,36 @@ cc:doc_cache_ttl_control_resolution_order a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_ttl_request_lifetime ;
     cc:source "doc_cache_ttl_request_lifetime" .
 
+cc:doc_channel_inbound_sender_identity_gate a cc:SecurityBoundary ;
+    rdfs:label "Channel inbound message gating checks sender identity, not chat or room identity" ;
+    rdfs:comment "官方 Channels reference：未加门禁的频道是提示注入向量；发出 mcp.notification 前必须按发送者允许列表检查。群聊应使用 message.from.id，而不是 message.chat.id；允许房间身份不能让群内其他人注入消息。" ;
+    cc:attribute_gate_field "sender identity" ;
+    cc:attribute_rejected_field "chat or room identity" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "发送者身份门禁边界复用既有 inbound sender gate 锚点；群组身份误配风险来自官方文档。" ;
+    cc:rel_constrained_by cc:chan_inbound_sender_gate ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
+
+cc:doc_channel_notification_meta_identifier_key_boundary a cc:PermissionBoundary ;
+    rdfs:label "Channel notification meta keys must be identifier-safe; non-identifier keys are dropped" ;
+    rdfs:comment "官方 Channels reference：通知 meta 每项成为 <channel> 标签路由属性；键名只能包含字母、数字和下划线，含连字符或其他字符的键被静默丢弃。该边界约束外部路由上下文，不改变 content 事件体。" ;
+    cc:attribute_allowed_key_chars "letters, digits, underscore" ;
+    cc:attribute_invalid_key_behavior "silently dropped" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "meta 键名格式边界挂在既有频道通知载荷锚点下；静默丢弃行为来自官方文档。" ;
+    cc:rel_constrained_by cc:chan_notification_payload ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
+
+cc:doc_channel_two_way_reply_tool_capability a cc:Tool ;
+    rdfs:label "Channel two-way reply tool: tools capability, handler schema and reply instructions" ;
+    rdfs:comment "官方 Channels reference：双向聊天桥接在 Server 构造器声明空 tools 能力，通过工具处理器注册发送消息的 schema 与逻辑，并用 instructions 告知 Claude 何时、如何以及用哪个通道属性回复；单向告警转发省略该工具能力。" ;
+    cc:attribute_direction "two-way" ;
+    cc:attribute_transport "MCP stdio" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "双向回复工具挂在既有 Channels 锚点下；能力声明、处理器和指令三分法来自官方页面。" ;
+    cc:rel_integrates_with cc:chan_channels ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
+
 cc:doc_checkpoint_bash_only_changes_not_tracked a cc:Session ;
     rdfs:label "检查点：仅 Bash 命令改动的文件不被跟踪" ;
     rdfs:comment "官方 checkpointing 文档：文件若先由文件编辑工具改过，/rewind 可撤销其后 Bash 造成的改动；只被 Bash 修改的文件不进入会话跟踪，需用 Git 等版本控制恢复。条目只记录跟踪边界，不推断内部 diff 存储。" ;
@@ -2723,14 +2742,15 @@ cc:doc_computer_use_accessibility_permission a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/computer-use" .
 
-cc:doc_computer_use_app_approval_session a cc:PermissionBoundary ;
-    rdfs:label "Computer use 按会话审批应用（Approve apps per session）" ;
-    rdfs:comment "启用 computer-use 服务不默认授权全部应用；每个会话可单独审批 Claude 需要控制的应用范围。" ;
-    cc:attribute_area "computer-use" ;
-    cc:attribute_doc_key "app-approval" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "按会话审批应用属于权限沙箱边界" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+cc:doc_computer_use_builtin_mcp_server_app_permission_scope a cc:Tool ;
+    rdfs:label "computer-use built-in MCP server enabled per project; app approvals last for the current session" ;
+    rdfs:comment "官方 computer-use 文档：computer-use 是默认关闭的内置 MCP 服务器，在 /mcp 中按项目启用；特定应用首次需要时按会话提示批准，批准范围仅限当前会话。终端、IDE、Finder 和系统设置等宽范围应用会显示额外风险警告。" ;
+    cc:attribute_approval_scope "current session" ;
+    cc:attribute_default_enabled "False" ;
+    cc:attribute_server_name "computer-use" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "内置服务器与按会话审批边界挂在既有计算机使用审批锚点下；项目启用和宽范围警告来自官方文档。" ;
+    cc:rel_integrates_with cc:doc_computer_use_app_approval_session ;
     cc:source "https://code.claude.com/docs/en/computer-use" .
 
 cc:doc_computer_use_downscaled_screenshots a cc:Capability ;
@@ -3174,6 +3194,16 @@ cc:doc_goal_retry_pause_error_boundary a cc:Capability ;
     rdfs:comment "其他失败默认保留目标；可自愈的服务器过载或断连自动重试，三次后暂停；限流、用量上限或结束回合的 Hook 类失败进入暂停，等待条件恢复后继续；CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0 关闭检查与自动重试。" ;
     cc:licenseStatus "official-documentation-visible-source" ;
     cc:note_integrates_with "可重试与暂停错误分类作用于目标推进" ;
+    cc:rel_integrates_with cc:bp_goal_condition ;
+    cc:source "https://code.claude.com/docs/en/goal" .
+
+cc:doc_goal_single_active_per_session_condition_replaces_previous a cc:Session ;
+    rdfs:label "Goal: one active condition per session; a new /goal condition replaces the previous one" ;
+    rdfs:comment "官方 /goal 文档：每个会话最多一个活跃目标；再次运行 /goal 并给出条件会替换旧目标。设置目标立即以条件为指令启动回合，活跃期间显示运行时长；目标本身不改变权限模式。" ;
+    cc:attribute_active_goal_limit "1" ;
+    cc:attribute_permission_mode_changed "False" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "单目标与会话内替换规则挂在既有 goal 条件检查锚点下；权限模式不变边界来自官方页面。" ;
     cc:rel_integrates_with cc:bp_goal_condition ;
     cc:source "https://code.claude.com/docs/en/goal" .
 
@@ -4368,6 +4398,16 @@ cc:doc_prompt_cache_location a cc:ModelService ;
     cc:rel_depends_on cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
+cc:doc_remote_control_local_vs_cloud_session_runtime_boundary a cc:SecurityBoundary ;
+    rdfs:label "Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure" ;
+    rdfs:comment "官方 Remote Control 文档：Remote Control 与云会话共享 claude.ai/code 界面，区别在运行位置：Remote Control 在用户机器上执行，本地 MCP 服务器、工具和项目配置保持可用；云会话在云基础设施执行，默认由 Anthropic 托管。本地机器须保持开机且 claude 进程持续运行。" ;
+    cc:attribute_cloud_session_runtime "cloud infrastructure, Anthropic-managed by default" ;
+    cc:attribute_remote_control_runtime "local machine" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "本地执行与云托管运行边界挂在既有 Remote Control 锚点下；本地 MCP/工具/配置可用性差异来自官方页面。" ;
+    cc:rel_constrained_by cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
+
 cc:doc_remote_trusted_devices a cc:SecurityBoundary ;
     rdfs:label "Remote Control Trusted Devices 受信设备登记边界" ;
     rdfs:comment "Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。" ;
@@ -4476,6 +4516,15 @@ cc:doc_sdk_custom_tool_audio_block_sdk_difference a cc:Tool ;
     cc:note_integrates_with "Audio tool-result blocks have documented TypeScript and Python SDK handling differences." ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_content_block_types ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools" .
+
+cc:doc_sdk_custom_tool_fully_qualified_mcp_server_tool_name a cc:Tool ;
+    rdfs:label "Custom SDK tool pre-approval uses fully qualified mcp__server__tool name" ;
+    rdfs:comment "官方 Agent SDK custom-tools 文档：自定义工具通过进程内 MCP 服务器注册后，allowedTools 使用 mcp__{server_name}__{tool_name} 完全限定名预先批准；服务器名中的点或空格在限定名中替换为下划线。" ;
+    cc:attribute_name_pattern "mcp__{server_name}__{tool_name}" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "自定义工具完全限定命名挂在既有工具定义锚点下；名称规范化规则来自官方 SDK 文档。" ;
+    cc:rel_integrates_with cc:doc_sdk_custom_tool_definition_four_parts ;
+    cc:source "https://code.claude.com/docs/en/custom-tools" .
 
 cc:doc_sdk_custom_tool_optional_schema_required_default a cc:Capability ;
     rdfs:label "Optional schema parameter omitted from required; handler applies fallback default" ;
@@ -5631,14 +5680,24 @@ cc:doc_skill_scope_subdir_parent_root_user_enterprise a cc:PermissionBoundary ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md",
         "https://code.claude.com/docs/en/skills.md" .
 
-cc:doc_statusline_shell_script_stdin_json a cc:Surface ;
-    rdfs:label "Status line shell script receives JSON session data on stdin and prints displayed output" ;
-    rdfs:comment "Official statusline documentation: the customizable bottom status bar runs a configured shell script; it receives JSON session data on stdin and displays whatever the script prints for persistent context, cost, git, or other tracked session information. The record covers the public configuration/output boundary, not a stored transcript or internal status renderer." ;
-    cc:attribute_provenance_timestamp "2026-11-28T13:11:38Z" ;
-    cc:attribute_topic "statusline-shell-script-stdin-json" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "Attaches the statusline script/stdin-data concept to the existing built-in statusline setup agent anchor." ;
-    cc:rel_integrates_with cc:statusline_setup_agent ;
+cc:doc_statusline_config_fields_padding_refresh_hide_vim a cc:Surface ;
+    rdfs:label "StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator" ;
+    rdfs:comment "官方 statusline 文档：statusLine 使用 type command 与 command 指向脚本或内联 Shell；padding 控制额外横向字符间距，refreshInterval 以秒为最小 1 的定时刷新补充事件驱动更新，hideVimModeIndicator 在脚本自行渲染 vim.mode 时抑制内置 INSERT 提示。" ;
+    cc:attribute_minimum_refresh_interval_seconds "1" ;
+    cc:attribute_type "command" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_exposes_surface "状态行配置字段挂在既有状态行脚本/JSON 锚点下；刷新间隔与 Vim 指示边界来自官方页面。" ;
+    cc:rel_exposes_surface cc:doc_statusline_shell_script_stdin_json ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
+
+cc:doc_statusline_local_script_no_api_tokens a cc:SecurityBoundary ;
+    rdfs:label "Status line runs locally with JSON on stdin and does not consume API tokens" ;
+    rdfs:comment "官方 statusline 文档：状态行脚本在本地运行，从 stdin 接收会话 JSON 并显示 stdout 输出；该本地展示环节不消耗 API 令牌。脚本在帮助菜单、权限提示等部分 UI 交互期间临时隐藏。" ;
+    cc:attribute_api_tokens_consumed "False" ;
+    cc:attribute_runtime "local" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "本地运行与零令牌边界挂在既有状态行锚点下；临时隐藏场景来自官方文档。" ;
+    cc:rel_constrained_by cc:doc_statusline_shell_script_stdin_json ;
     cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_subagent_api_error_partial_output a cc:Capability ;
@@ -6257,6 +6316,27 @@ cc:doc_voice_dictation_audio_server_transcription_boundary a cc:SecurityBoundary
     cc:licenseStatus "official-document-derived-entry" ;
     cc:note_constrained_by "Constrains the voice dictation capability to the documented audio-transcription and availability boundary." ;
     cc:rel_constrained_by cc:cap_voice_dictation ;
+    cc:source "https://code.claude.com/docs/en/voice-dictation" .
+
+cc:doc_voice_dictation_language_setting_fallback_english a cc:Capability ;
+    rdfs:label "Dictation follows response language setting; unsupported or empty setting falls back to English" ;
+    rdfs:comment "官方语音口述文档：听写语言复用控制 Claude 回复语言的 language 设置；设置为空时默认为英语。VS Code 扩展在 language 为空时先读取 accessibility.voice.speechLanguage，再回退英语；不在支持列表的语言会在启用时告警并回退英语，文本回复不受该回退影响。" ;
+    cc:attribute_fallback_language "en" ;
+    cc:attribute_vscode_secondary_setting "accessibility.voice.speechLanguage" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "语言设置与英语回退边界挂在既有语音口述锚点下；VS Code 次级设置顺序来自官方页面。" ;
+    cc:rel_integrates_with cc:cap_voice_dictation ;
+    cc:source "https://code.claude.com/docs/en/voice-dictation" .
+
+cc:doc_voice_dictation_push_to_talk_keybinding_binding a cc:Skill ;
+    rdfs:label "Voice dictation voice:pushToTalk Chat binding defaults to Space and can be rebound" ;
+    rdfs:comment "官方语音口述文档：口述按键在 Chat 上下文绑定为 voice:pushToTalk，默认 Space；同一绑定同时控制 hold 与 tap 模式。可在 keybindings.json 改为 meta+k 等修饰键组合并取消 Space 绑定。" ;
+    cc:attribute_binding "voice:pushToTalk" ;
+    cc:attribute_context "Chat" ;
+    cc:attribute_default_key "Space" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "口述按键绑定挂在既有语音口述能力锚点下；hold/tap 共用绑定规则来自官方文档。" ;
+    cc:rel_integrates_with cc:cap_voice_dictation ;
     cc:source "https://code.claude.com/docs/en/voice-dictation" .
 
 cc:doc_webfetch_organization_policy_reload_boundary a cc:PermissionBoundary ;
@@ -14610,8 +14690,12 @@ cc:set_managed_model_lock a cc:Capability ;
     rdfs:label "托管模型锁定 availableModels / deniedModels" ;
     rdfs:comment "托管 model 只是起始默认值，锁定由 availableModels 与 deniedModels 承担；托管清单生效时用户/项目/本地追加条目被忽略，非托管作用域数组照常合并" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "模型锁定受模型服务边界约束" ;
-    cc:rel_constrained_by cc:model_service_claude .
+    cc:note_constrained_by "Managed policy boundary: Default-model allowlist enforcement",
+        "模型锁定受模型服务边界约束" ;
+    cc:note_integrates_with "Managed model policy anchor: allowlist surface coverage" ;
+    cc:rel_constrained_by cc:doc_model_restricted_selection_default_model_enforcement,
+        cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_model_surface_coverage_available_models .
 
 cc:set_managed_restrictive a cc:Capability ;
     rdfs:label "托管设置优先级例外：限制性键可覆盖托管默认" ;
@@ -16621,7 +16705,11 @@ cc:tool_cron_create a cc:Tool ;
     rdfs:label "CronCreate 会话内定时任务创建工具" ;
     rdfs:comment "在当前会话内调度循环或一次性提示任务；属于会话级定时任务，区别于云端 RemoteTrigger 任务" ;
     cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "Permission boundary: one-shot cron early-run timing scope",
+        "Permission boundary: recurring cron expiry and self-deletion scope" ;
     cc:note_integrates_with "会话级 CronCreate 与云端 RemoteTrigger 并列于调度能力" ;
+    cc:rel_constrained_by cc:doc_scheduled_task_one_shot_early_reminder_boundary,
+        cc:doc_scheduled_task_recurring_expiry_boundary ;
     cc:rel_integrates_with cc:tool_cron_remote .
 
 cc:tool_cron_delete a cc:Tool ;
@@ -17486,16 +17574,17 @@ cc:chan_dispatch a cc:Product ;
     cc:note_integrates_with "手机派发任务在桌面会话打开" ;
     cc:rel_integrates_with cc:claude_code_cli .
 
-cc:chan_inbound_sender_gate a cc:SecurityBoundary ;
-    rdfs:label "频道入站发送者白名单门禁（sender allowlist gate）" ;
-    rdfs:comment "未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。" ;
-    cc:attribute_boundary "sender identity, not room identity" ;
-    cc:attribute_gate_key "message.from.id" ;
+cc:chan_notification_payload a cc:Capability ;
+    rdfs:label "频道通知载荷：content 事件体与 meta 路由属性" ;
+    rdfs:comment "notifications/claude/channel 的 content 成为 <channel> 标签正文；meta 记录字符串键值并映射为标签属性，用于聊天 ID、发送者或告警级别等路由上下文。" ;
+    cc:attribute_method "notifications/claude/channel" ;
+    cc:attribute_params "content; meta Record<string,string>" ;
+    cc:attribute_transport "standard MCP notification" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "入站门禁约束频道外部事件接收",
-        "发送者门禁与权限转发可信发送者边界对齐" ;
-    cc:rel_constrained_by cc:chan_channels,
-        cc:chan_permission_relay_gate ;
+    cc:note_connects_via "通知经标准 MCP 通知通道传输" ;
+    cc:note_integrates_with "频道通知载荷挂到 Channels 事件接入通道" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_integrates_with cc:chan_channels ;
     cc:source "https://code.claude.com/docs/en/channels-reference" .
 
 cc:chan_permission_relay_gate a cc:Channel ;
@@ -17535,6 +17624,13 @@ cc:ci_trigger_write_access a cc:CIIntegration ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "触发权限检查属权限沙箱边界" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:cli_advisor a cc:Capability ;
+    rdfs:label "--advisor 服务端 advisor 工具模型指定" ;
+    rdfs:comment "会话启用服务端 advisor 工具并指定模型别名 fable/opus/sonnet 或完整 ID；优先级高于 advisorModel 设置；fable 需 Fable 访问权限" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "advisor 模型经模型服务通道调用" ;
+    cc:rel_integrates_with cc:model_service_claude .
 
 cc:cli_cmd_auto_mode_defaults a cc:Capability ;
     rdfs:label "claude auto-mode defaults 内置分类规则导出" ;
@@ -17602,6 +17698,15 @@ cc:community_leak_event a cc:SecurityBoundary ;
     cc:licenseStatus "unverified-community-source" ;
     cc:note_constrained_by "泄露背景受许可证边界约束" ;
     cc:rel_constrained_by cc:boundary_license .
+
+cc:doc_advisor_model_pairing a cc:Capability ;
+    rdfs:label "Advisor common main/advisor model pairings" ;
+    rdfs:comment "Sonnet+Opus、Sonnet+Fable、Haiku+Opus、Opus+Opus 等组合在成本、规划能力与独立复核强度间取舍。" ;
+    cc:attribute_feature_area "advisor" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "主模型与 advisor 模型配对经由 Claude 模型服务通道调用" ;
+    cc:rel_integrates_with cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/advisor.md" .
 
 cc:doc_agent_team_permissions_agent_messages a cc:PermissionBoundary ;
     rdfs:label "Agent Teams 代理间 SendMessage 权限提示与同意边界" ;
@@ -17739,6 +17844,16 @@ cc:doc_claude_code_interface_list a cc:Surface ;
     cc:attribute_interfaces "['terminal', 'desktop app', 'IDE extensions', 'claude.ai/code', 'Remote Control', 'Slack', 'CI/CD pipelines']" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/how-claude-code-works" .
+
+cc:doc_computer_use_app_approval_session a cc:PermissionBoundary ;
+    rdfs:label "Computer use 按会话审批应用（Approve apps per session）" ;
+    rdfs:comment "启用 computer-use 服务不默认授权全部应用；每个会话可单独审批 Claude 需要控制的应用范围。" ;
+    cc:attribute_area "computer-use" ;
+    cc:attribute_doc_key "app-approval" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "按会话审批应用属于权限沙箱边界" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/computer-use" .
 
 cc:doc_context_agents_md_loads_in_place_of_claude_md a cc:MemoryFile ;
     rdfs:label "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载" ;
@@ -17986,6 +18101,46 @@ cc:doc_mdm_policy_managed_settings_source a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
+cc:doc_model_adaptive_reasoning_fixed_thinking_budget a cc:Capability ;
+    rdfs:label "Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode" ;
+    rdfs:comment "Adaptive reasoning makes thinking optional on each step, reserving deeper thinking for steps that benefit from it. Prompt or CLAUDE.md guidance can adjust frequency, while fixed thinking budgets remain a separate budget boundary rather than the adaptive behavior itself." ;
+    cc:attribute_scope "reasoning mode configuration boundary" ;
+    cc:attribute_topic "model-config" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/model-config.md" .
+
+cc:doc_model_automatic_content_based_fallback a cc:Capability ;
+    rdfs:label "Automatic content-based fallback for classifier-flagged requests" ;
+    rdfs:comment "Documented automatic fallback applies to content flagged by safety classifiers for the listed Fable, Opus 5.5, Sonnet 5.5 and Opus 5 model families; availability-based overloaded/unavailable-model fallback is a separate fallbackModel chain topic." ;
+    cc:attribute_scope "automatic content-based fallback" ;
+    cc:attribute_topic "model-config" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/model-config.md" .
+
+cc:doc_model_effort_subagents_teammates_inheritance a cc:Capability ;
+    rdfs:label "Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level" ;
+    rdfs:comment "When a subagent or teammate has no separate effort level configured, it runs at the level selected for the main conversation model; explicit subagent/teammate configuration takes precedence. This documents inheritance only, not model or tool access." ;
+    cc:attribute_scope "subagent and teammate effort inheritance" ;
+    cc:attribute_topic "model-config" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/model-config.md" .
+
+cc:doc_model_restricted_selection_default_model_enforcement a cc:PermissionBoundary ;
+    rdfs:label "enforceAvailableModels extends the availableModels allowlist to the Default model option" ;
+    rdfs:comment "Managed settings pair a non-empty availableModels list with enforceAvailableModels: true to constrain the Default model option as well. This is a managed policy boundary; it does not authorize a model omitted from the allowlist." ;
+    cc:attribute_boundary "default-model allowlist enforcement" ;
+    cc:attribute_topic "model-config" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/model-config.md" .
+
+cc:doc_model_surface_coverage_available_models a cc:Capability ;
+    rdfs:label "availableModels allowlist coverage differs by delivery mechanism across CLI, IDE, desktop, web, mobile, cloud and SDK surfaces" ;
+    rdfs:comment "Each surface enforces the allowlist it receives; the delivery mechanism that reaches terminal/IDE, local desktop, web/mobile/cloud, Agent SDK, non-interactive mode and Cowork differs. This documents surface propagation, not a guarantee that every policy reaches every surface." ;
+    cc:attribute_scope "availableModels policy surface coverage" ;
+    cc:attribute_topic "model-config" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/model-config.md" .
+
 cc:doc_non_utf8_edit_write_encoding_guard a cc:SecurityBoundary ;
     rdfs:label "Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard" ;
     rdfs:comment "Edit/NotebookEdit 拒绝非 UTF-8 文件（UTF-16 BOM 除外）；Write 可替换文件但新内容不得含 U+FFFD；保留原编码需走 Shell 命令。" ;
@@ -18085,6 +18240,30 @@ cc:doc_sandbox_excluded_commands a cc:PermissionBoundary ;
     cc:note_constrained_by "排除命令在 OS 沙箱之外运行，是受权限规则约束的例外通道" ;
     cc:rel_constrained_by cc:doc_sandbox_os_enforcement ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
+
+cc:doc_scheduled_task_loop_md_default_prompt a cc:Capability ;
+    rdfs:label "loop.md customizes the bare /loop default maintenance prompt" ;
+    rdfs:comment "A project loop.md file replaces the built-in /loop maintenance prompt for bare /loop; it supplies one default prompt and does not become a list of separate scheduled tasks, while an explicit command-line prompt overrides it." ;
+    cc:attribute_scope "session-scoped loop prompt" ;
+    cc:attribute_topic "scheduled-tasks" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks.md" .
+
+cc:doc_scheduled_task_one_shot_early_reminder_boundary a cc:PermissionBoundary ;
+    rdfs:label "One-shot scheduled reminder may run up to 90 seconds before the :00 or :30 slot" ;
+    rdfs:comment "A one-shot task scheduled on the hour or half hour can run slightly early; other minute slots are not shifted. Timing-sensitive reminders should use an off-hour-and-half-hour cron expression." ;
+    cc:attribute_boundary "one-shot early-run timing" ;
+    cc:attribute_topic "scheduled-tasks" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks.md" .
+
+cc:doc_scheduled_task_recurring_expiry_boundary a cc:PermissionBoundary ;
+    rdfs:label "Recurring scheduled task expires after 30 days and performs one final firing before deleting itself" ;
+    rdfs:comment "Recurring sessions-bound loops have a creation-date expiry: they fire once more, then remove themselves to bound a forgotten loop. Earlier-version retained limits differ; a longer-lived loop must be canceled and recreated before expiry." ;
+    cc:attribute_boundary "recurring task expiry and self-deletion" ;
+    cc:attribute_topic "scheduled-tasks" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks.md" .
 
 cc:doc_sdk_custom_tool_in_process_server a cc:AgentSDK ;
     rdfs:label "SDK in-process MCP server wraps custom tools inside the host application" ;
@@ -20239,6 +20418,18 @@ cc:chan_allowlist a cc:Capability ;
     cc:note_constrained_by "白名单准入受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:chan_inbound_sender_gate a cc:SecurityBoundary ;
+    rdfs:label "频道入站发送者白名单门禁（sender allowlist gate）" ;
+    rdfs:comment "未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。" ;
+    cc:attribute_boundary "sender identity, not room identity" ;
+    cc:attribute_gate_key "message.from.id" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "入站门禁约束频道外部事件接收",
+        "发送者门禁与权限转发可信发送者边界对齐" ;
+    cc:rel_constrained_by cc:chan_channels,
+        cc:chan_permission_relay_gate ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
+
 cc:checkpoint_resume_persist a cc:Session ;
     rdfs:label "检查点随会话持久化，恢复后仍可 /rewind" ;
     rdfs:comment "检查点与会话一并保存，resume 后可继续回退；快照按保留扫描默认约 30 天清理，快照缺失时回退可能报 No files were restored；cleanupPeriodDays 可调" ;
@@ -20490,6 +20681,16 @@ cc:doc_setting_enabled_plugins a cc:Plugin ;
     cc:note_integrates_with "Per-plugin enablement map hangs on the existing Skill/Plugin retrieval and execution anchor." ;
     cc:rel_integrates_with cc:tool_plugin_skill ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
+
+cc:doc_statusline_shell_script_stdin_json a cc:Surface ;
+    rdfs:label "Status line shell script receives JSON session data on stdin and prints displayed output" ;
+    rdfs:comment "Official statusline documentation: the customizable bottom status bar runs a configured shell script; it receives JSON session data on stdin and displays whatever the script prints for persistent context, cost, git, or other tracked session information. The record covers the public configuration/output boundary, not a stored transcript or internal status renderer." ;
+    cc:attribute_provenance_timestamp "2026-11-28T13:11:38Z" ;
+    cc:attribute_topic "statusline-shell-script-stdin-json" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "Attaches the statusline script/stdin-data concept to the existing built-in statusline setup agent anchor." ;
+    cc:rel_integrates_with cc:statusline_setup_agent ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_subagent_concurrent_limit a cc:Capability ;
     rdfs:label "Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`" ;
@@ -21213,16 +21414,6 @@ cc:doc_sdk_agent_loop_message_types a cc:AgentSDK ;
     cc:rel_integrates_with cc:sdk_cap_sessions ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
 
-cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
-    rdfs:label "Custom tool definition: name, description, input schema and validated handler" ;
-    rdfs:comment "Agent SDK custom-tools documentation: a tool helper registers a unique callable name, a description Claude reads when choosing a call, the accepted input schema, and an async handler that receives validated arguments. The handler result separates required content blocks from optional structuredContent and isError metadata." ;
-    cc:attribute_parts "['name', 'description', 'input schema', 'handler']" ;
-    cc:attribute_result_fields "['content', 'structuredContent', 'isError']" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "Definition structure anchored to existing SDK custom-tool policy entry." ;
-    cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
-
 cc:doc_sdk_custom_tool_resource_uri_field a cc:Capability ;
     rdfs:label "Custom-tool resource block uri field identifies the referenced resource" ;
     rdfs:comment "Official custom-tools result contract: resource blocks carry a URI-identified resource reference. The URI names the resource; inline content is supplied separately through text or blob fields, and the block remains distinct from a resource_link result block." ;
@@ -21476,8 +21667,10 @@ cc:set_fallback_model a cc:Capability ;
     rdfs:label "fallbackModel 有序回退模型链" ;
     rdfs:comment "有序模型回退链，位置即优先级；不跨文件合并，整体取最高优先级文件定义的值" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "回退模型链作用于模型选择通道" ;
-    cc:rel_integrates_with cc:model_service_claude .
+    cc:note_integrates_with "Fallback model anchor: separate content-based automatic fallback",
+        "回退模型链作用于模型选择通道" ;
+    cc:rel_integrates_with cc:doc_model_automatic_content_based_fallback,
+        cc:model_service_claude .
 
 cc:settings_cli_override a cc:Capability ;
     rdfs:label "命令行 --settings 会话级覆盖" ;
@@ -21625,14 +21818,6 @@ cc:workspace_trust_scope a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:cap_voice_dictation a cc:Capability ;
-    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
-    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "官方 changelog/文档条目挂载到既有分组。" ;
-    cc:rel_integrates_with cc:tool_send_feedback ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:cfg_precedence_stack a cc:Capability ;
     rdfs:label "设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户" ;
     rdfs:comment "同名键取最高层级值；托管设置不可被本地文件或 --settings 覆盖；环境变量不在栈内，按变量-键配对规则单独判定" ;
@@ -21730,6 +21915,16 @@ cc:doc_sdk_custom_tool_content_block_types a cc:Tool ;
     cc:attribute_block_types "['text', 'image', 'audio', 'resource', 'resource_link']" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:note_integrates_with "Result block boundary anchored to custom-tool entry." ;
+    cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
+
+cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
+    rdfs:label "Custom tool definition: name, description, input schema and validated handler" ;
+    rdfs:comment "Agent SDK custom-tools documentation: a tool helper registers a unique callable name, a description Claude reads when choosing a call, the accepted input schema, and an async handler that receives validated arguments. The handler result separates required content blocks from optional structuredContent and isError metadata." ;
+    cc:attribute_parts "['name', 'description', 'input schema', 'handler']" ;
+    cc:attribute_result_fields "['content', 'structuredContent', 'isError']" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "Definition structure anchored to existing SDK custom-tool policy entry." ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
 
@@ -22195,6 +22390,14 @@ cc:bg_subagent a cc:Capability ;
         cc:fork_worktree ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:cap_voice_dictation a cc:Capability ;
+    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
+    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "官方 changelog/文档条目挂载到既有分组。" ;
+    cc:rel_integrates_with cc:tool_send_feedback ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
     rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
@@ -22254,7 +22457,9 @@ cc:proto_openai_chat_completions a cc:APISurface ;
 cc:sched_loop a cc:Capability ;
     rdfs:label "CLI 会话内 /loop 轮询" ;
     rdfs:comment "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务" ;
-    cc:licenseStatus "capability-derived" .
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Capability anchor: loop.md default prompt attaches to session /loop scheduling" ;
+    cc:rel_integrates_with cc:doc_scheduled_task_loop_md_default_prompt .
 
 cc:session_branch a cc:Session ;
     rdfs:label "会话分支 Branch / Fork" ;
@@ -22389,13 +22594,6 @@ cc:bg_session a cc:Session ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:chan_channels a cc:Product ;
-    rdfs:label "Channels 事件接入通道" ;
-    rdfs:comment "Telegram/Discord/iMessage/Webhook 等外部事件推入会话" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_connects_via "外部事件通道经标准接入推入会话；与 MCP 事件接入对齐" ;
-    cc:rel_connects_via cc:mcp_protocol .
-
 cc:cli_cmd_self_hosted_runner a cc:Capability ;
     rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
     rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
@@ -22467,6 +22665,13 @@ cc:tool_send_message a cc:Tool ;
     cc:rel_delegates_to cc:subagent_resume ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:chan_channels a cc:Product ;
+    rdfs:label "Channels 事件接入通道" ;
+    rdfs:comment "Telegram/Discord/iMessage/Webhook 等外部事件推入会话" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_connects_via "外部事件通道经标准接入推入会话；与 MCP 事件接入对齐" ;
+    cc:rel_connects_via cc:mcp_protocol .
+
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
     rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
@@ -22498,13 +22703,6 @@ cc:team_task_list a cc:Capability ;
     cc:note_integrates_with "共享任务列表依托 Task 工具体系" ;
     cc:rel_exposes cc:doc_team_task_assignment_claim_workflow ;
     cc:rel_integrates_with cc:tool_task_create .
-
-cc:bp_goal_condition a cc:Capability ;
-    rdfs:label "/goal 目标条件检查（独立模型逐轮校验完成条件）" ;
-    rdfs:comment "/goal 设定完成条件，独立模型在每轮后对照会话校验；未满足则继续运行，主要用于后台长任务防止带进度摘要提前结束" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "目标条件逐轮校验服务于长会话推进" ;
-    cc:rel_integrates_with cc:session_compact .
 
 cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
@@ -22560,6 +22758,13 @@ cc:agent_sdk_python a cc:AgentSDK ;
     cc:rel_implements cc:claude_code_cli ;
     cc:rel_integrates_with cc:mcp_python_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
+
+cc:bp_goal_condition a cc:Capability ;
+    rdfs:label "/goal 目标条件检查（独立模型逐轮校验完成条件）" ;
+    rdfs:comment "/goal 设定完成条件，独立模型在每轮后对照会话校验；未满足则继续运行，主要用于后台长任务防止带进度摘要提前结束" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "目标条件逐轮校验服务于长会话推进" ;
+    cc:rel_integrates_with cc:session_compact .
 
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
@@ -22982,17 +23187,6 @@ cc:session_checkpoint a cc:Session ;
     cc:rel_depends_on cc:session_transcript ;
     cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot .
 
-cc:chan_remote_control a cc:Product ;
-    rdfs:label "Remote Control 跨设备会话遥控" ;
-    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "Capability anchor: remote image scaled-copy fix attaches to Remote Control channel",
-        "Channel anchor: upload timeout fix attaches to Remote Control file delivery channel",
-        "跨设备遥控连接到本机 Claude Code 会话" ;
-    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
-        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
-        cc:claude_code_cli .
-
 cc:ctx_session_transcript a cc:Capability ;
     rdfs:label "会话记录与上下文衔接" ;
     rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
@@ -23012,6 +23206,17 @@ cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
     rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
     cc:licenseStatus "boundary-or-capability-derived" .
+
+cc:chan_remote_control a cc:Product ;
+    rdfs:label "Remote Control 跨设备会话遥控" ;
+    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "Capability anchor: remote image scaled-copy fix attaches to Remote Control channel",
+        "Channel anchor: upload timeout fix attaches to Remote Control file delivery channel",
+        "跨设备遥控连接到本机 Claude Code 会话" ;
+    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
+        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
+        cc:claude_code_cli .
 
 cc:mem_claude_md a cc:Capability ;
     rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
@@ -23357,69 +23562,6 @@ cc:IntegrationArtifact a owl:Class ;
         cc:setting_ssh_host_commands,
         cc:team_config_file .
 
-cc:Surface a owl:Class ;
-    rdfs:label "Surface" ;
-    cc:rel_instance_of cc:chrome_integration,
-        cc:claude_desktop_open_flag,
-        cc:cli_flag_ax_screen_reader,
-        cc:cli_flag_teammate_mode,
-        cc:cli_subprocess_mode,
-        cc:doc_agent_view_default_open,
-        cc:doc_artifact_owner_gallery_and_session_picker,
-        cc:doc_chrome_default_enable,
-        cc:doc_claude_code_interface_list,
-        cc:doc_desktop_code_tab_surface,
-        cc:doc_jetbrains_diff_viewer_setting,
-        cc:doc_jetbrains_selection_context_sharing,
-        cc:doc_keybindings_bindings_array_context_actions,
-        cc:doc_mobile_qr_entry_commands,
-        cc:doc_sdk_session_store_delete_session_operation,
-        cc:doc_setting_worktree_desktop_location,
-        cc:doc_statusline_shell_script_stdin_json,
-        cc:doc_team_display_mode,
-        cc:doc_team_teammate_row_hidden_idle,
-        cc:entry_2_1_273_mobile_qr_single_app_store_surface,
-        cc:entry_2_1_289_desktop_signin_usage_limit_message,
-        cc:entry_2_1_289_remote_control_already_connected_menu_home_end,
-        cc:entry_2_1_327_tui_classic_renderer_name,
-        cc:entry_2_1_331_vscode_fix_with_claude_quickfix,
-        cc:entry_2_1_331_vscode_merge_conflict_resolve_command,
-        cc:entry_2_1_331_vscode_source_control_add_to_chat,
-        cc:entry_2_1_332_context_command_fullscreen_compact_output,
-        cc:entry_2_1_332_cyber_verification_access_tier,
-        cc:entry_2_1_332_held_message_always_deliver_prompt,
-        cc:entry_2_1_332_mismatched_model_footer_persists,
-        cc:entry_2_1_332_vscode_plain_text_tab_command_output_wrap,
-        cc:feat_vscode_agent_map,
-        cc:feat_vscode_chrome_dialog,
-        cc:feat_vscode_connector_check_connection,
-        cc:feat_vscode_hooks_dialog,
-        cc:feat_vscode_sandbox_dialog,
-        cc:feat_vscode_status_dialog,
-        cc:fix_cloud_session_first_reply_stream_late,
-        cc:fix_collapsed_row_click_not_expanding_fullscreen,
-        cc:fix_history_picker_duplicate_timestamp_rows,
-        cc:fix_phone_cowork_session_prompt_suggestion,
-        cc:fix_terminal_code_block_render_freeze,
-        cc:fix_vscode_archive_next_session_resume,
-        cc:fix_vscode_auth_status_signout_revert,
-        cc:fix_vscode_new_conversation_view_scope,
-        cc:fix_windows_piped_raw_mode_exit,
-        cc:improve_thinking_spinner_45_seconds_deep_in_thought,
-        cc:mobile_app_surface,
-        cc:setting_ax_screen_reader,
-        cc:setting_claude_in_chrome_default_enabled,
-        cc:setting_default_to_agents_view,
-        cc:setting_ide_auto_connect,
-        cc:setting_ide_extension_auto_install,
-        cc:surface_desktop,
-        cc:surface_jetbrains,
-        cc:surface_jetbrains_plugin,
-        cc:surface_terminal,
-        cc:surface_terminal_cli,
-        cc:surface_vscode,
-        cc:surface_web .
-
 cc:claude_code_cli a cc:Product ;
     rdfs:label "Claude Code CLI" ;
     rdfs:comment "官方命令行代理编码工具，读取代码库、编辑文件、执行命令并协作 Git 工作流。" ;
@@ -23477,6 +23619,70 @@ cc:claude_code_cli a cc:Product ;
         cc:surface_web ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
+
+cc:Surface a owl:Class ;
+    rdfs:label "Surface" ;
+    cc:rel_instance_of cc:chrome_integration,
+        cc:claude_desktop_open_flag,
+        cc:cli_flag_ax_screen_reader,
+        cc:cli_flag_teammate_mode,
+        cc:cli_subprocess_mode,
+        cc:doc_agent_view_default_open,
+        cc:doc_artifact_owner_gallery_and_session_picker,
+        cc:doc_chrome_default_enable,
+        cc:doc_claude_code_interface_list,
+        cc:doc_desktop_code_tab_surface,
+        cc:doc_jetbrains_diff_viewer_setting,
+        cc:doc_jetbrains_selection_context_sharing,
+        cc:doc_keybindings_bindings_array_context_actions,
+        cc:doc_mobile_qr_entry_commands,
+        cc:doc_sdk_session_store_delete_session_operation,
+        cc:doc_setting_worktree_desktop_location,
+        cc:doc_statusline_config_fields_padding_refresh_hide_vim,
+        cc:doc_statusline_shell_script_stdin_json,
+        cc:doc_team_display_mode,
+        cc:doc_team_teammate_row_hidden_idle,
+        cc:entry_2_1_273_mobile_qr_single_app_store_surface,
+        cc:entry_2_1_289_desktop_signin_usage_limit_message,
+        cc:entry_2_1_289_remote_control_already_connected_menu_home_end,
+        cc:entry_2_1_327_tui_classic_renderer_name,
+        cc:entry_2_1_331_vscode_fix_with_claude_quickfix,
+        cc:entry_2_1_331_vscode_merge_conflict_resolve_command,
+        cc:entry_2_1_331_vscode_source_control_add_to_chat,
+        cc:entry_2_1_332_context_command_fullscreen_compact_output,
+        cc:entry_2_1_332_cyber_verification_access_tier,
+        cc:entry_2_1_332_held_message_always_deliver_prompt,
+        cc:entry_2_1_332_mismatched_model_footer_persists,
+        cc:entry_2_1_332_vscode_plain_text_tab_command_output_wrap,
+        cc:feat_vscode_agent_map,
+        cc:feat_vscode_chrome_dialog,
+        cc:feat_vscode_connector_check_connection,
+        cc:feat_vscode_hooks_dialog,
+        cc:feat_vscode_sandbox_dialog,
+        cc:feat_vscode_status_dialog,
+        cc:fix_cloud_session_first_reply_stream_late,
+        cc:fix_collapsed_row_click_not_expanding_fullscreen,
+        cc:fix_history_picker_duplicate_timestamp_rows,
+        cc:fix_phone_cowork_session_prompt_suggestion,
+        cc:fix_terminal_code_block_render_freeze,
+        cc:fix_vscode_archive_next_session_resume,
+        cc:fix_vscode_auth_status_signout_revert,
+        cc:fix_vscode_new_conversation_view_scope,
+        cc:fix_windows_piped_raw_mode_exit,
+        cc:improve_thinking_spinner_45_seconds_deep_in_thought,
+        cc:mobile_app_surface,
+        cc:setting_ax_screen_reader,
+        cc:setting_claude_in_chrome_default_enabled,
+        cc:setting_default_to_agents_view,
+        cc:setting_ide_auto_connect,
+        cc:setting_ide_extension_auto_install,
+        cc:surface_desktop,
+        cc:surface_jetbrains,
+        cc:surface_jetbrains_plugin,
+        cc:surface_terminal,
+        cc:surface_terminal_cli,
+        cc:surface_vscode,
+        cc:surface_web .
 
 cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
@@ -23615,6 +23821,8 @@ cc:model_service_claude a cc:ModelService ;
     rdfs:label "Claude Model / Managed Model Channel" ;
     rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
     cc:licenseStatus "proprietary-model-weights-not-published" ;
+    cc:note_integrates_with "Model service anchor: adaptive reasoning versus fixed thinking budget boundary" ;
+    cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
     cc:source "https://www.anthropic.com/claude-code" .
 
 cc:cap_subagents a cc:Capability ;
@@ -23628,6 +23836,7 @@ cc:cap_subagents a cc:Capability ;
         "子代理编排能力区分独立后台会话与后台子代理。" ;
     cc:note_integrates_with "Capability anchor: workflow subagent stalled-connection recovery attaches to subagent capability",
         "Skill anchor: foreground subagent retained tracking tools attach to subagent capability",
+        "Subagent anchor: explicit versus inherited effort level",
         "托管子代理定义纳入子代理配置来源层级。" ;
     cc:rel_constrained_by cc:doc_subagent_effort_missing_field_fallback,
         cc:doc_subagent_frontmatter_skip_rules ;
@@ -23636,7 +23845,17 @@ cc:cap_subagents a cc:Capability ;
         cc:fg_subagent ;
     cc:rel_integrates_with cc:ch_foreground_subagent_task_tracking_tools_fix,
         cc:ch_workflow_subagent_stalled_connection_restart_fix,
+        cc:doc_model_effort_subagents_teammates_inheritance,
         cc:managed_subagent .
+
+cc:plugin_bundle a cc:Plugin ;
+    rdfs:label "插件打包单元" ;
+    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_bundles "插件可携带 Hooks 配置",
+        "插件打包技能、代理、Hooks、MCP Server" ;
+    cc:rel_bundles cc:hook_lifecycle,
+        cc:skill_workflow .
 
 cc:Skill a owl:Class ;
     rdfs:label "Skill" ;
@@ -23656,6 +23875,7 @@ cc:Skill a owl:Class ;
         cc:doc_team_parallel_domain_review,
         cc:doc_team_plan_before_implement,
         cc:doc_team_research_review_sequencing_workflow,
+        cc:doc_voice_dictation_push_to_talk_keybinding_binding,
         cc:doc_workflow_bundled,
         cc:doc_workflow_name_scope_project_personal_precedence,
         cc:doc_workflow_notes_noncode_folder,
@@ -23710,15 +23930,6 @@ cc:Skill a owl:Class ;
         cc:wf_script_pipe_batch_recipe,
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
-
-cc:plugin_bundle a cc:Plugin ;
-    rdfs:label "插件打包单元" ;
-    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_bundles "插件可携带 Hooks 配置",
-        "插件打包技能、代理、Hooks、MCP Server" ;
-    cc:rel_bundles cc:hook_lifecycle,
-        cc:skill_workflow .
 
 cc:PermissionMode a owl:Class ;
     rdfs:label "PermissionMode" ;
@@ -23943,6 +24154,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_artifact_provider_organization_policy_availability_boundary,
         cc:doc_artifact_viewer_editor_role_and_conflict_republish,
         cc:doc_best_practices_fewer_permission_prompts_allowlist,
+        cc:doc_channel_notification_meta_identifier_key_boundary,
         cc:doc_chrome_site_permissions,
         cc:doc_chrome_tools_plan_mode,
         cc:doc_computer_use_accessibility_permission,
@@ -23966,6 +24178,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_mdm_policy_managed_settings_source,
         cc:doc_memory_retention_sweep_boundary,
         cc:doc_mod_tool_call_pending_approval,
+        cc:doc_model_restricted_selection_default_model_enforcement,
         cc:doc_non_utf8_file_edit_refusal,
         cc:doc_perforce_readonly_file_guard,
         cc:doc_perm_bash_exec_wrapper_find_actions,
@@ -23988,6 +24201,8 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_routine_repo_branch_permission_boundary,
         cc:doc_sandbox_excluded_commands,
         cc:doc_sandbox_fail_if_unavailable,
+        cc:doc_scheduled_task_one_shot_early_reminder_boundary,
+        cc:doc_scheduled_task_recurring_expiry_boundary,
         cc:doc_session_inline_settings_override_scope,
         cc:doc_setting_allow_managed_hooks_only,
         cc:doc_setting_allowed_mcp_servers,
@@ -24106,6 +24321,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_artifact_source_type_location_rendered_size_constraint,
         cc:doc_artifact_viewer_allowlist_sandbox_origin,
         cc:doc_artifact_viewer_sandbox_origin_allowlist,
+        cc:doc_channel_inbound_sender_identity_gate,
         cc:doc_checkpoint_not_replacement_for_version_control,
         cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
         cc:doc_cloud_session_settings_application,
@@ -24129,6 +24345,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_perm_bash_rule_command_text_not_program_boundary,
         cc:doc_perm_workspace_trust_home_session_only_no_disk,
         cc:doc_pr_steward_security_boundary,
+        cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
         cc:doc_remote_trusted_devices,
         cc:doc_sandbox_filesystem_isolation,
         cc:doc_sandbox_mask_credentials,
@@ -24147,6 +24364,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_setting_disable_agent_view,
         cc:doc_setting_otel_headers_helper_command,
         cc:doc_setting_worktree_background_isolation,
+        cc:doc_statusline_local_script_no_api_tokens,
         cc:doc_team_inprocess_subagents_foreground_boundary,
         cc:doc_team_lead_fixed_boundary,
         cc:doc_team_no_nested_teammates_boundary,
@@ -24290,6 +24508,7 @@ cc:Session a owl:Class ;
         cc:doc_fork_panel_observe_and_steer,
         cc:doc_goal_background_work_checkin,
         cc:doc_goal_noninteractive_loop_boundary,
+        cc:doc_goal_single_active_per_session_condition_replaces_previous,
         cc:doc_goal_status_clear_aliases,
         cc:doc_headless_background_wait_ceiling,
         cc:doc_headless_background_wait_exit,
@@ -24445,6 +24664,8 @@ cc:Tool a owl:Class ;
         cc:doc_ask_user_question_multiple_choice_or_free_text,
         cc:doc_ask_user_question_timeout,
         cc:doc_bash_command_runs_in_separate_process,
+        cc:doc_channel_two_way_reply_tool_capability,
+        cc:doc_computer_use_builtin_mcp_server_app_permission_scope,
         cc:doc_custom_tool_image_block_inline_base64,
         cc:doc_custom_tool_multi_tool_server_array,
         cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
@@ -24456,6 +24677,7 @@ cc:Tool a owl:Class ;
         cc:doc_sdk_custom_tool_audio_block_sdk_difference,
         cc:doc_sdk_custom_tool_content_block_types,
         cc:doc_sdk_custom_tool_definition_four_parts,
+        cc:doc_sdk_custom_tool_fully_qualified_mcp_server_tool_name,
         cc:doc_sdk_custom_tool_resource_block,
         cc:doc_sdk_custom_tool_structured_content,
         cc:doc_sdk_custom_tool_structuredcontent_optional,
@@ -24781,8 +25003,10 @@ cc:Capability a owl:Class ;
         cc:ctx_compact_clear,
         cc:ctx_session_transcript,
         cc:doc_action_skill_prompt_invocation_boundary,
+        cc:doc_advisor_advisor_model_source_precedence,
         cc:doc_advisor_model_pairing,
         cc:doc_advisor_toggle_prompt_cache,
+        cc:doc_advisor_turn_guidance_reviewed_declined_unavailable,
         cc:doc_agent_team_compare_subagents,
         cc:doc_agent_team_context_communication,
         cc:doc_agent_team_token_usage_boundary,
@@ -24866,6 +25090,10 @@ cc:Capability a owl:Class ;
         cc:doc_mod_theme_backdrop_render,
         cc:doc_mod_theme_sound_lifecycle,
         cc:doc_mod_tool_check_readonly_flag,
+        cc:doc_model_adaptive_reasoning_fixed_thinking_budget,
+        cc:doc_model_automatic_content_based_fallback,
+        cc:doc_model_effort_subagents_teammates_inheritance,
+        cc:doc_model_surface_coverage_available_models,
         cc:doc_notebook_replace_cell_output_cleared,
         cc:doc_otel_agent_resource_metadata_filter,
         cc:doc_otel_exporter_diagnostics_stderr,
@@ -24878,6 +25106,7 @@ cc:Capability a owl:Class ;
         cc:doc_permission_prompt_comment,
         cc:doc_powershell_shell_selection_scope,
         cc:doc_prompt_cache_layer_ordering,
+        cc:doc_scheduled_task_loop_md_default_prompt,
         cc:doc_sdk_custom_tool_optional_schema_required_default,
         cc:doc_sdk_custom_tool_resource_blob_field,
         cc:doc_sdk_custom_tool_resource_link_block,
@@ -24946,6 +25175,7 @@ cc:Capability a owl:Class ;
         cc:doc_tool_search_registered_tool_scope_mcp_and_custom,
         cc:doc_troubleshooting_disk_full_error_class,
         cc:doc_ultrareview_diff_size_limit,
+        cc:doc_voice_dictation_language_setting_fallback_english,
         cc:doc_workflow_audit_many_files,
         cc:doc_workflow_capability_self_query,
         cc:doc_workflow_disable_scope,
