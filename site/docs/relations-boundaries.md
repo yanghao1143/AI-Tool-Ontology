@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1594** 个实例、**2956** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1635** 个实例、**3052** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -49,6 +49,9 @@
 | doc_sdk_result_message_limit_subtype | ResultMessage subtype：成功、限额与任务结束状态 | official-public-documentation-entry | 官方文档：ResultMessage 的 subtype 区分任务成功、命中回合/预算限制或其他结束状态；调用方应检查 ResultMessage 获取输出、成本与是否触限，而不是只读取最后一条 AssistantMessage。 |
 | doc_sdk_cost_subagent_scope_split | 成本/用量字段对子代理开销的统计口径 | official-public-documentation-entry | 官方成本追踪文档：顶层 usage 只统计主代理循环，不含子代理；total_cost_usd 与 modelUsage/model_usage 计入子代理请求并按模型拆分；该口径属于 SDK 客户端估算，不是权威账单。 |
 | doc_sdk_cost_budget_call_scope | maxBudgetUsd / max_budget_usd 仅统计当前 query 调用 | official-public-documentation-entry | 官方文档：预算上限只计入当前 query 调用自身花费；恢复会话时带回的历史累计花费不计入该上限，/clear 后预算按重置后的新会话计数。 |
+| improve_sdk_priority_now_does_not_cancel_background_fetch | SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 | changelog-derived | SDK 会话中以 priority now 发送的消息原先可能取消运行中的网页抓取或搜索；改进后该任务继续在后台加载，不再被取消。 |
+| improve_sdk_liveness_ping_every_30_seconds | 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 | changelog-derived | 在 Anthropic API、AWS 上的 Claude Platform 与网关上，非流式回退请求期间若开启部分消息，改进后每 30 秒发送一次 ping 流事件以维持 SDK 活跃状态。 |
+| improve_sdk_headless_first_turn_skip_claude_md_lookup | SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 | changelog-derived | SDK 与无头（-p）使用的会话启动改进：首轮不再等待逐目录 CLAUDE.md 查找，缩短首轮启动路径。 |
 
 ## 模型 Client SDK
 
@@ -92,6 +95,9 @@
 | cli_flag_no_browser | --no-browser | proprietary-cli-flag-documented-publicly | MCP 授权流程不打开交互 /mcp 面板；SSH 场景下输出授权 URL，由用户粘贴回提示。 |
 | cli_flag_strict_mcp_config | --strict-mcp-config | proprietary-cli-flag-documented-publicly | 跳过 .mcp.json、~/.claude.json 或插件中的 MCP 服务器，只加载 --mcp-config 传入的配置。 |
 | doc_subagent_mcpserver_lifecycle_reference | mcpServers inline lifecycle and string reference sharing | proprietary-all-rights-reserved | 子代理 mcpServers 内联服务器启动时连接、最后使用者结束后断开；字符串引用共享父会话连接；主会话 --agent 场景同样适用。 |
+| change_mcp_alwaysload_false_meta_deferred_independently | 工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载 | changelog-derived | MCP 工具若在自身 _meta['anthropic/alwaysLoad'] 中设置 false，当 --mcp-config、Agent SDK 或插件服务器配置为 alwaysLoad 时，改进后仍保持延迟加载。 |
+| fix_mcp_add_config_write_failure_not_reported_success | claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 | changelog-derived | 在沙箱等环境中无法写入用户或本地配置文件时，claude mcp add、add-json 与 remove 原先报告成功；修复后如实反映写入失败。 |
+| fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 | changelog-derived | 在没有 ToolSearch 的会话中，会话中途加入的 MCP 与插件工具原先会进入工具列表并破坏提示缓存；修复后受支持模型接收这些工具的延迟定义。 |
 
 ## 协议 SDK 实现
 
@@ -836,6 +842,13 @@
 | doc_cache_invalidate_compaction | 上下文压缩使缓存失效（Compacting the conversation） | official-public-docs-derived | 对话压缩会重排或替换上下文内容，原有提示前缀缓存不再直接命中。 |
 | doc_cache_preserve_repo_edits | 仓库文件编辑保持缓存（Editing files in your repository） | official-public-docs-derived | 编辑仓库文件通常属于稳定上下文变化，官方列为保持提示缓存的动作；缓存保持不代表文件变更被忽略。 |
 | doc_cache_ttl_request_lifetime | 缓存 TTL 与请求生命周期（Which TTL each request gets） | official-public-docs-derived | 每条请求按模型与平台规则获得缓存 TTL；TTL 到期后缓存条目需重新写入，查询命中状态不持久保存为事实。 |
+| fix_mid_session_repository_skills_plugins_loading | 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md | changelog-derived | 云会话与 SDK 会话中会话中途加入的仓库原先可能不加载技能、插件，或在切换目录后才迟到读取 CLAUDE.md；修复后仓库技能、插件与记忆文件随仓库加载流程正确衔接。 |
+| improve_remote_session_large_files_stream_disk | 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 | changelog-derived | 云会话与 Remote Control 发送的大文件原先整文件读入内存；改进后从磁盘流式读取，超过大小上限的文件被拒绝并标明服务端限制。 |
+| improve_large_mcp_tool_results_memory_session_files | 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 | changelog-derived | 针对远超结果上限的 MCP 工具结果，改进后占用更少内存、生成更小会话文件，且不再为结果 token 计数额外上传。 |
+| improve_slash_command_prefix_word_match_suggestions | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | changelog-derived | 安装大量技能或插件命令时，斜杠命令建议输入响应原先变慢；改进后命令描述按词前缀匹配，保持输入时建议响应。 |
+| improve_settings_schema_parts_only_for_configured_files | 设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存 | changelog-derived | 设置 Schema 原先可能整体校验与构建；改进后只构建实际设置文件使用到的部分，改善启动时间和内存占用。 |
+| fix_settings_local_hold_back_git_trace2_output | Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外 | changelog-derived | 当 Git trace2 输出被配置时，项目本地设置文件中的 allow 规则原先可能被挡在 Git 仓库之外；修复后规则按本地设置作用域正确保留。 |
+| improve_mcp_serve_progress_update_every_30_seconds | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | changelog-derived | claude mcp serve 下正在运行的工具调用改进后每 30 秒发送一次进度更新；客户端可见命令仍在运行，空闲超时不会中止长时间无输出的命令。 |
 
 ## 安全与许可边界
 
@@ -904,6 +917,7 @@
 | doc_non_utf8_edit_write_encoding_guard | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | proprietary-all-rights-reserved | Edit/NotebookEdit 拒绝非 UTF-8 文件（UTF-16 BOM 除外）；Write 可替换文件但新内容不得含 U+FFFD；保留原编码需走 Shell 命令。 |
 | doc_computer_use_hidden_apps | 工作期间隐藏应用边界（Apps are hidden while Claude works） | official-public-docs-derived | computer use 操作期间其他应用界面被隐藏，以减少无关屏幕内容进入代理可见范围。 |
 | doc_local_app_data_cleanup | 本地应用数据清理边界（Local application data cleanup） | official-public-docs-derived | 官方目录文档区分自动清理、保留至删除和明文存储的数据；清理边界约束 transcript、凭据、后台状态与记忆目录的保留策略。 |
+| fix_sandbox_excluded_commands_each_part_must_match | sandbox.excludedCommands 复合 Bash 命令必须每一部分匹配才能整体豁免 | changelog-derived | sandbox.excludedCommands 的 glob 原先可能让整个复合 Bash 命令在仅一部分匹配时退出沙箱；修复后复合命令的每个部分都必须匹配才能豁免。 |
 
 ## 模型与托管服务
 
@@ -941,6 +955,9 @@
 | entry_2_1_332_gateway_builtin_model_list_sonnet_55 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | official-public-changelog-entry | Claude Code 2.1.332：Claude apps 网关内置模型列表中 Sonnet 5.5 取代 Sonnet 4.5 成为第二模型；在策略允许且无 Opus 4.6 可用时，Claude Desktop 从该模型启动。边界：该条目描述列表与默认选择行为，不公开模型权重或服务端实现。 |
 | doc_subagent_model_alias_family_resolution | Subagent model alias family and unknown-family resolution | proprietary-all-rights-reserved | 家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。 |
 | doc_prompt_cache_location | 提示缓存位置（Where the cache lives） | official-public-docs-derived | 缓存位置随部署通道而定：API/订阅在 Anthropic 基础设施，Bedrock/Google Cloud 在供应商服务基础设施，网关则位于请求转发处。 |
+| change_api_request_retry_budget_per_model_call | 模型调用共享一次重试预算，默认最多发出 14 个请求 | changelog-derived | 失败 API 请求的重试原先可能在流式与非流式回退之间重复获得预算；改动后整个模型调用共享同一预算，默认重试设置下失败调用最多发送 14 个请求。 |
+| improve_bedrock_vertex_switch_older_available_model_same_tier | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | changelog-derived | 管理员移除默认模型访问权限时，Bedrock 与 Vertex AI 会话原先会失败；改进后切换到同档位仍可用的旧模型，会话标题与摘要随该回退一起回退。 |
+| improve_gateway_available_models_empty_or_missing_warning | 托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告 | changelog-derived | 当托管策略的 availableModels 为空，或遗漏 Claude Code 启动所用模型，且未设置 model 或 enforceAvailableModels 时，Claude 应用网关在启动时给出警告。 |
 
 ## 仓库/分发制品
 
@@ -984,6 +1001,7 @@
 | fix_slack_access_bundle_rule_plugins_list | 规则附着访问包的 Slack 频道展示连接器与插件 | official-public-changelog-entry | 频道通过 attach rule 获得访问包时，配置页不再遗漏连接器或插件列表；规则附着的访问包会正常显示。 |
 | fix_remote_control_idle_during_compact | Remote Control 压缩期间空闲状态误报修复 | official-public-documentation | 桌面应用或 VS Code 托管的 Remote Control 会话在 /compact 运行时曾显示为空闲；修复覆盖压缩期间状态展示。 |
 | tool_monitor_ws_subprotocols | Monitor WebSocket：protocols 子协议握手字段 | capability-derived | Monitor 的 WebSocket 源使用 ws 输入替代 command；protocols 字段列出握手期间提供的 WebSocket 子协议名，每项必须是合法子协议 token，且列表不得重复。 |
+| add_remote_control_fork_background_session_from_app | 从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行 | changelog-derived | 新增能力：可从 Claude 应用启动 Remote Control 会话的分叉；分叉会话作为后台会话在用户计算机上运行。 |
 
 ## HookEvent
 
@@ -1061,6 +1079,8 @@
 | doc_self_hosted_post_session_lifecycle_hook | 自托管 Runner post-session 生命周期钩子 | official-public-documentation-entry | 官方自托管配置文档：post-session 钩子在会话结束后运行，用于收尾、状态推送或清理；Runner 为该钩子提供独立超时预算，钩子与会话进程隔离。 |
 | entry_2_1_331_permissiondenied_retry_only_requested_call | PermissionDenied retry:true resends only the originally requested call | changelog-derived | 官方 changelog 2.1.331：PermissionDenied 钩子的 retry: true 语义被限定为：仅当调用方最初请求该被拒绝调用时才重试；它不授权自动重试其他派生或后续调用。 |
 | entry_2_1_332_hook_output_infinite_memory_freeze_fix | Hook unbounded output freeze and runaway memory fix | changelog-derived | 官方 changelog 2.1.332：多数情况下修复钩子持续输出导致的冻结与内存失控；条目记录钩子输出边界风险，不收录钩子脚本内容或内部进程实现。 |
+| change_hooks_menu_grouped_by_event_single_list | /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 | changelog-derived | /hooks 菜单原先需要多层回车才能查看配置 Hook；改动后打开一个按事件分组的 Hook 列表，查看某条 Hook 只需一次回车。 |
+| improve_hook_feedback_spinner_elapsed_time_esc_cancel | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | changelog-derived | Hook 反馈改进：SessionStart、UserPromptSubmit、PreToolUse 与 SessionEnd 运行期间，加载指示器显示已用时间；等待 SessionStart Hook 的提示可用 Esc 取消。 |
 
 ## MemoryFile
 
@@ -1094,6 +1114,7 @@
 | mem_managed_claude_md_content_key | 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 | configuration-documentation | managed-settings.json 的 claudeMd 键可直接写入组织级指令，无需单独部署系统路径 CLAUDE.md；该内容只在托管/策略设置中生效，用户、项目或本地设置中的同名键无效。 |
 | mem_claude_md_excludes_globs | claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md | official-document-derived-entry | claudeMdExcludes 以路径或 glob 模式跳过大型 monorepo 中无关的祖先 CLAUDE.md；模式按绝对路径匹配，可在用户、项目、本地或托管层配置，数组跨层合并；不能排除托管 CLAUDE.md。 |
 | mem_at_path_import_depth | @path 导入语法：递归引用最多四跳 | official-document-derived-entry | CLAUDE.md 用 @path/to/import 导入附加文件；相对路径按引用文件解析而非工作目录，导入文件可递归引用，最大深度为四跳；含空格路径需反斜杠转义，引号包裹路径不会被导入。 |
+| change_automemory_off_background_or_tool_spawned_session | Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许 | changelog-derived | /memory 的自动记忆开关改动：后台会话以及由 Claude Code 自有工具启动的会话不能开启 Auto-memory；在这些环境中关闭开关仍然有效。 |
 
 ## PermissionMode
 
@@ -1224,6 +1245,8 @@
 | entry_2_1_289_plugin_marketplace_sparse_git_subdir_http_fix | plugin marketplace sparse and git-subdir plain http transport install fix | official-public-document-entry | 修复 marketplace add --sparse 与 git-subdir 插件安装在仓库经 plain http 提供时被“http 传输不允许”阻断的问题；仅记录安装来源边界修复。 |
 | entry_2_1_332_plugin_manage_installed_version_row | Manage plugins row shows installed plugin version | official-document-derived-entry | 插件管理列表行展示已安装插件版本，便于识别当前安装版本。 |
 | doc_workflow_plugin_distribution | 经插件分发工作流（Distribute a workflow in a plugin） | official-public-docs-derived | 工作流可打包进插件进行分发；插件清单与安装渠道负责交付，工作流脚本本身仍运行于代理编排环境。 |
+| fix_plugin_marketplace_plain_error_reason_and_action | 插件市场被忽略或拒绝时用普通语言说明原因与处理方式 | changelog-derived | 插件市场加载失败或被拒绝时，错误提示原先不够明确；改进后直接说明市场为何被忽略或拒绝，以及下一步应如何处理。 |
+| change_plugin_install_npm_git_folder_refuse_registry_deps | 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 | changelog-derived | 插件安装规则改动：npm 来源如果是 Git 仓库或文件夹会被拒绝；插件依赖只从注册表包安装。 |
 
 ## Session
 
@@ -1325,6 +1348,11 @@
 | doc_session_resume_dialog_usage_estimate | Resume dialog usage-limit estimate | proprietary-all-rights-reserved | 会话恢复对话框按已保存对话估算 5 小时用量份额；估算不计已用额度，首次发送消息后才计入。 |
 | doc_session_picker_hidden_loop_p_sdk_bg | Picker hides /loop, -p, Agent SDK and background sessions | proprietary-all-rights-reserved | 会话选择器不显示 /loop 首轮、-p、Agent SDK 及后台会话；后续在会话内运行 /loop 不会隐藏该会话。 |
 | doc_agent_view_attach_session | Agent view 附着到会话（Attach to a session） | official-public-docs-derived | 用户可从代理视图附着到既有会话继续交互；附着关系依托会话 transcript 与恢复状态。 |
+| fix_worktree_subagent_claude_md_second_load | worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入 | changelog-derived | 带 worktree 隔离启动的子代理原先在首次读取文件时，会从 worktree 副本第二次加载项目 CLAUDE.md 及其导入；修复后避免重复上下文加载。 |
+| fix_background_compact_clear_rewind_target_dialog | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | changelog-derived | 在查看后台代理或队友转录时输入 /compact、/clear 或 /rewind，原先会静默作用于主对话；修复后对话框先命名目标并请求确认。 |
+| feat_resume_background_session_open_and_accept_prompt | /resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送 | changelog-derived | 恢复正在后台运行的会话原先可能被拒绝；改进后 /resume 与 claude --resume 打开该后台会话，claude --resume <id> "prompt" 给出的提示作为下一回合发送。 |
+| fix_resume_stop_hook_summary_without_hook_list_crash | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | changelog-derived | 恢复会话保存转录中若存在 stop hook 摘要，却缺少格式良好的 Hook 列表，原先会触发不可恢复接口错误；修复后恢复路径可处理该残缺记录。 |
+| fix_messages_typed_while_claude_working_not_ignored | Claude 仍在工作时输入的消息不被模型忽略 | changelog-derived | Claude 仍在处理任务期间，用户输入的消息有时会被模型忽略；修复后工作期间键入消息进入后续会话处理，不再被丢弃。 |
 
 ## Skill
 
@@ -1384,6 +1412,7 @@
 | doc_workflow_bundled | 内置捆绑工作流（Bundled workflows） | official-public-docs-derived | 动态工作流提供可直接运行的捆绑流程；用户选择后由 Workflow 工具编排子代理执行。 |
 | doc_workflow_saved_reuse | 保存并复用工作流（Save the workflow for reuse） | official-public-docs-derived | Claude 生成的工作流可保存为可复用流程；后续任务可再次加载同一脚本而不必逐轮重写。 |
 | doc_chrome_webapp_test_workflow | Chrome Web 应用测试流程（Web app testing workflow） | official-public-docs-derived | Chrome 集成可用于本地 Web 应用测试、表单验证、视觉回归和用户流程检查；流程依托浏览器工具与会话上下文。 |
+| improve_verify_skill_run_before_commit_except_docs_tests | 提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外 | changelog-derived | 当项目或用户技能包含名为 verify 的技能时，Claude 现在被要求在提交前运行；docs-only 与 tests-only 提交除外。 |
 
 ## Surface
 
@@ -1425,6 +1454,8 @@
 | cli_flag_teammate_mode | --teammate-mode | proprietary-cli-flag-documented-publicly | 覆盖 teammateMode 设置，控制队友显示方式：in-process、auto、tmux 或 iterm2。 |
 | doc_agent_view_default_open | Agent view 默认打开（Open agent view by default） | official-public-docs-derived | 代理视图可配置为启动时默认打开；用于同时监控多个独立后台会话的任务状态。 |
 | doc_chrome_default_enable | 默认启用 Chrome（Enable Chrome by default） | official-public-docs-derived | 官方启动选项可让后续会话默认启用 Chrome 浏览器集成；一次性启动对话框用于说明站点权限边界。 |
+| fix_collapsed_row_click_not_expanding_fullscreen | 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 | changelog-derived | Thought for 4s 等折叠行的词间空隙被点击时，原先会在全屏模式下展开；修复后点击间隙只高亮该行，不展开完整转录。 |
+| improve_thinking_spinner_45_seconds_deep_in_thought | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | changelog-derived | 长时间思考期间，加载指示器在 45 秒后显示 deep in thought；从输出 token 限制恢复时显示 picking the thought back up。 |
 
 ## Tool
 
@@ -1565,6 +1596,11 @@
 | entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | changelog-derived | 官方 changelog 2.1.332：Grep 修复 -o 在文件末尾无换行时漏掉空匹配；多行模式下 -o 增加空行或非 UTF-8 文件行号错位；零 -C 时 -A/-B 曾被忽略。 |
 | tool_notebook_edit_cell_modes | NotebookEdit：replace / insert / delete 与 cell_id 定位 | built-in-tool | NotebookEdit 按 cell_id 逐单元格修改 Jupyter Notebook：replace 覆盖单元格源码（默认），insert 在目标后新增单元格且无 cell_id 时置于开头，delete 删除目标单元格；insert 需要 code 或 markdown 单元格类型。 |
 | tool_lsp_navigation_actions | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 | capability-derived | LSP 工具除类型错误和警告外，可直接导航：跳转符号定义、查找全部引用、获取位置类型信息、列出文件符号、按名称搜索工作区符号、查找接口实现、追踪调用层级；云会话不启动插件语言服务器。 |
+| fix_foreground_subagent_task_tracking_tools | 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite | changelog-derived | 在已启用任务跟踪工具的会话中，前台子代理原先偶尔缺失 TaskCreate、TaskGet、TaskUpdate、TaskList 与 TodoWrite；修复后这些工具按子代理工具池保留。 |
+| improve_send_now_subagent_command_background | 子代理视图发送即时消息时，运行中的子代理命令转入后台 | changelog-derived | 子代理视图中使用发送即时消息（Ctrl+Enter）时，改进后先把子代理正在运行的命令移到后台，使用户消息可以被立即读取。 |
+| improve_monitor_event_rows_printed_output_not_description | Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述 | changelog-derived | Monitor 事件行原先重复描述而不展示实际输出；改进后每行显示事件打印内容，且不再在每个事件后重复未完成事件的等待提示。 |
+| improve_web_fetch_safety_check_rate_limit_no_retry_loop | 域名安全检查限流的 WebFetch 错误提示不要循环重试 | changelog-derived | 域名安全检查被限流时 WebFetch 的错误原先可能诱发循环重试；改动后错误提示明确要求不要在循环中重试。 |
+| change_artifact_publish_refuse_network_share_unmapped | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | changelog-derived | Artifact 发布改动：网络共享路径（\\host\share 路径或 /net 自动挂载）会被拒绝；只有通过 --add-dir 添加的映射网络驱动器允许。 |
 
 ## 关系清单
 
@@ -4526,6 +4562,102 @@
 | 暂存目录平台路径（Scratchpad platform paths） | integrates_with | 会话暂存目录（Session scratchpad directory） | 平台路径规则描述暂存目录位置 |
 | 本地应用数据清理边界（Local application data cleanup） | constrained_by | 权限与沙箱边界 | 本地数据清理边界受权限与保留策略约束 |
 | 自动记忆保留清理边界（Auto memory retention sweep） | integrates_with | Auto Memory 自动记忆 | 记忆保留扫描约束自动记忆目录 |
+| Capability | instance of | 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance of | 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance of | worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance of | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance of | 等待审批的后台任务不再显示已完成 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | instance of | 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | instance of | 插件市场被忽略或拒绝时用普通语言说明原因与处理方式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | instance of | 提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance of | 子代理视图发送即时消息时，运行中的子代理命令转入后台 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | instance of | 模型调用共享一次重试预算，默认最多发出 14 个请求 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PluginSkill | instance of | 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | instance of | 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | instance of | /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance of | SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance of | Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | instance of | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance of | 域名安全检查限流的 WebFetch 错误提示不要循环重试 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CodingAgent | instance of | 自动模式子代理回交报告后立即结束，不再额外消耗无人接收的回合 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance of | 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance of | /resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | instance of | 工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | instance of | Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | instance of | 托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CodingAgent | instance of | Explore 子代理在代理背后自定义模型 ID 不识别时继承该会话模型，不切到 Opus | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance of | 屏幕阅读器权限对话框不把引用命令和路径读作对话框自身文本 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | instance of | claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance of | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance of | sandbox.excludedCommands 复合 Bash 命令必须每一部分匹配才能整体豁免 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance of | Claude 仍在工作时输入的消息不被模型忽略 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance of | SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | instance of | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | instance of | 从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | instance of | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | instance of | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance of | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md | 集成 | 可复用技能工作流 | 仓库技能与工作流上下文在加入仓库后进入会话 |
+| 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md | 集成 | Auto Memory 自动记忆 | 迟到的 CLAUDE.md 属于项目记忆文件加载边界 |
+| 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 | 集成 | Remote Control 跨设备会话遥控 | 流式大文件路径同时服务云会话与 Remote Control 文件交付 |
+| 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 | 受边界约束 | Bash/PowerShell 输出流式落盘与读回限额 | 内存与读回限额边界同属大体积内容的流式处理规则 |
+| 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 | 经由协议连通 | Model Context Protocol (MCP) | 大型结果是 MCP 工具调用返回内容 |
+| 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 | 集成 | Monitor 后台监控工具 | 会话文件体积与后台工具结果记录共享内存约束 |
+| 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite | 委派 | Agent / SendMessage / ListAgents | 任务跟踪工具属于代理与子代理工具池边界 |
+| 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite | 集成 | VS Code agent map 子代理地图（N agents 页脚胶囊） | 子代理工具池状态可在代理地图中观察 |
+| worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入 | 集成 | Auto Memory 自动记忆 | 重复加载对象为项目 CLAUDE.md 及其导入 |
+| worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | worktree 隔离会话状态与上下文加载规则衔接 |
+| 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | 集成 | 上下文压缩 Compact | 目标确认规则覆盖 /compact 命令 |
+| 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | 集成 | 上下文清理 Clear | 目标确认规则覆盖 /clear 命令 |
+| 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 目标确认规则覆盖 /rewind 操作 |
+| 等待审批的后台任务不再显示已完成 | 受边界约束 | 权限与沙箱边界 | 审批未完成前任务状态受权限决策边界约束 |
+| 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 | 暴露能力 | VS Code / Cursor 扩展 | 折叠行交互属于终端与编辑器转录界面 |
+| 插件市场被忽略或拒绝时用普通语言说明原因与处理方式 | 集成 | 插件市场 marketplace.json 目录仓库 | 市场错误提示挂到插件市场加载对象 |
+| 提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外 | 委派 | Common workflow: delegate research to subagents prompt recipe | 提交前技能检查属于可复用工作流前置步骤 |
+| 子代理视图发送即时消息时，运行中的子代理命令转入后台 | 集成 | SendMessage 跨代理/会话消息 | 发送即时消息工具与子代理后台命令状态衔接 |
+| 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 集成 | 可复用技能工作流 | 命令建议覆盖技能与插件命令入口 |
+| 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 暴露能力 | VS Code / Cursor 扩展 | 建议响应作用于编辑器与终端命令界面 |
+| 模型调用共享一次重试预算，默认最多发出 14 个请求 | 依赖 | Claude Model / Managed Model Channel | 重试预算作用于对模型服务的请求 |
+| 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 | 集成 | 可复用技能工作流 | 技能 Shell 命令受技能工作流运行边界约束 |
+| 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 | 受边界约束 | 插件市场 marketplace.json 目录仓库 | 安装源策略约束插件市场与插件依赖来源 |
+| /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 | 集成 | SessionStart / Setup | Hook 列表按 SessionStart 等事件分组展示 |
+| SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 | 集成 | Claude Agent SDK (TypeScript) | SDK 优先级消息行为属于 SDK 会话能力 |
+| SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 | 集成 | WebFetch 网页内容抓取工具 | 后台不取消的任务包括 WebFetch |
+| Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述 | 集成 | Monitor 后台监控工具 | 事件行展示规则属于 Monitor 工具界面 |
+| 设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存 | 集成 | 项目本地设置 .claude/settings.local.json | 按需 Schema 构建与本地及托管设置文件加载相关 |
+| Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外 | 集成 | 项目本地设置 .claude/settings.local.json | 修复对象为本地设置 allow 规则保留范围 |
+| Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 回退规则作用于第三方模型提供商会话 |
+| Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | 依赖 | Claude Model / Managed Model Channel | 模型回退通过托管模型通道完成 |
+| 域名安全检查限流的 WebFetch 错误提示不要循环重试 | 集成 | WebFetch 网页内容抓取工具 | 安全检查限流规则属于 WebFetch 错误边界 |
+| 自动模式子代理回交报告后立即结束，不再额外消耗无人接收的回合 | 委派 | Agent / SendMessage / ListAgents | 子代理回交报告通过代理消息通道送达调用方 |
+| 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 | 集成 | Claude Agent SDK (Python wrapper) | SDK 保活事件作用于 SDK 运行时消息流 |
+| /resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送 | 集成 | 会话恢复 Resume/Continue | 后台会话恢复沿用既有恢复入口与提示投递规则 |
+| 工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载 | 经由协议连通 | Model Context Protocol (MCP) | 工具级延迟加载标记遵循 MCP 工具元数据规则 |
+| Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许 | 受边界约束 | Auto Memory 开关作用域与限制（/memory 切换 / autoMemoryEnabled / 环境变量） | Auto-memory 开关作用域由会话来源边界决定 |
+| 托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告 | 依赖 | Claude Model / Managed Model Channel | 网关模型策略警告约束启动模型选择 |
+| Explore 子代理在代理背后自定义模型 ID 不识别时继承该会话模型，不切到 Opus | 委派 | Agent / SendMessage / ListAgents | Explore 子代理模型继承属于子代理委派边界 |
+| 屏幕阅读器权限对话框不把引用命令和路径读作对话框自身文本 | 受边界约束 | 权限与沙箱边界 | 对话框文本归属受权限提示展示边界约束 |
+| claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 | 经由协议连通 | Model Context Protocol (MCP) | 配置写入命令管理 MCP Server 注册配置 |
+| 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | 残缺 Hook 摘要在恢复状态还原路径处理 |
+| 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | 集成 | SessionEnd 会话结束事件 | 记录残缺类型来自 stop hook 摘要与 Hook 列表边界 |
+| sandbox.excludedCommands 复合 Bash 命令必须每一部分匹配才能整体豁免 | 受边界约束 | 权限与沙箱边界 | 复合命令豁免规则受沙箱权限边界约束 |
+| Claude 仍在工作时输入的消息不被模型忽略 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | 工作期间输入消息与会话状态保留衔接 |
+| SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 | 集成 | Claude Agent SDK (Python wrapper) | 无头会话启动路径属于 SDK 与命令行会话能力 |
+| SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 | 集成 | Auto Memory 自动记忆 | 首轮跳过的查找对象为 CLAUDE.md 项目记忆文件 |
+| 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 | 经由协议连通 | Model Context Protocol (MCP) | 中途工具延迟定义涉及 MCP 与插件服务器工具清单 |
+| 从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行 | 集成 | Remote Control 跨设备会话遥控 | 分叉运行对象为 Remote Control 跨设备会话 |
+| SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | 集成 | SessionStart / Setup | 反馈事件覆盖 SessionStart Hook 运行 |
+| SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | 集成 | UserPromptSubmit 提示词提交事件 | 反馈事件覆盖 UserPromptSubmit Hook 运行 |
+| SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | 集成 | SessionEnd 会话结束事件 | 反馈事件覆盖 SessionEnd Hook 运行 |
+| 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | 暴露能力 | VS Code / Cursor 扩展 | 思考进度指示器属于代理会话界面 |
+| claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | 集成 | claude mcp serve 下 Agent 工具可用子代理类型修复 | 进度更新挂在 claude mcp serve 的服务器运行态 |
+| Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | 受边界约束 | enableArtifact / disableArtifact Artifact 工具开关 | 发布路径拒绝规则受 Artifact 工具配置与边界约束 |
 
 ## 边界规则
 
