@@ -3077,6 +3077,71 @@ cc:doc_deployment_claude_for_enterprise a cc:Product ;
     cc:rel_integrates_with cc:settings_managed_non_editable_source ;
     cc:source "https://code.claude.com/docs/en/third-party-integrations" .
 
+cc:doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu a cc:Capability ;
+    rdfs:label "Hardened container controls: dropped capabilities, no-new-privileges, seccomp, read-only root, tmpfs, network, memory, CPU and PID limits" ;
+    rdfs:comment "官方 secure-deployment 文档：Linux 命名空间提供容器隔离，容器内有独立文件系统、进程树与网络视图但共享宿主内核；加固示例包括 --cap-drop ALL、no-new-privileges、seccomp 配置、只读根文件系统、临时文件系统、关闭网络、内存/CPU/PID 限制与非特权用户。条目记录公开 Docker 加固选项类别。" ;
+    cc:attribute_controls "['dropped capabilities', 'no-new-privileges', 'seccomp', 'read-only root', 'tmpfs', 'network policy', 'memory', 'CPU', 'PID limit']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "容器加固控制类别挂在既有 sandbox-runtime 锚点下；命令选项只作为公开隔离边界，不写入执行步骤或内部常量。" ;
+    cc:rel_integrates_with cc:doc_sandbox_runtime_package ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/secure-deployment" .
+
+cc:doc_deployment_defense_in_depth_layered_controls_proxy_validation a cc:SecurityBoundary ;
+    rdfs:label "Secure deployment defense in depth: combine container isolation, network, filesystem controls and proxy request validation" ;
+    rdfs:comment "官方 secure-deployment 文档：高安全环境分层叠加多重控制；可选容器隔离、网络限制、文件系统控制与代理处请求验证。组合取决于威胁模型与运维要求；纵深防御不能替代边界隔离、最小权限或模型自身评估。" ;
+    cc:attribute_controls "['container isolation', 'network restrictions', 'filesystem controls', 'proxy request validation']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "分层防御边界挂在既有权限沙箱锚点下；控制类别与依赖威胁模型的约束来自官方页面。" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/secure-deployment" .
+
+cc:doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface a cc:SecurityBoundary ;
+    rdfs:label "gVisor intercepts syscalls in userspace to reduce host-kernel attack surface; VMs remain another isolation tier" ;
+    rdfs:comment "官方 secure-deployment 文档：标准容器内系统调用直达宿主内核；gVisor 在用户空间拦截系统调用并实现兼容层，多数 syscall 不触及真实内核。代理运行恶意代码时需先突破 gVisor 用户空间实现，真实内核访问受限。文档同时列出 CPU、简单 syscall、文件 I/O 开销差异；Firecracker/QEMU VM 为更强隔离方案。" ;
+    cc:attribute_userspace_syscall_interception "True" ;
+    cc:attribute_vm_options "['Firecracker', 'QEMU']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "gVisor 用户空间系统调用拦截边界挂在既有 sandbox-runtime 锚点下；VM 隔离层级与性能开销来自官方页面。" ;
+    cc:rel_constrained_by cc:doc_sandbox_runtime_package ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/secure-deployment" .
+
+cc:doc_deployment_least_privilege_filesystem_network_credentials_capabilities a cc:Capability ;
+    rdfs:label "Secure deployment least privilege: restrict filesystem, network, credentials and dropped Linux capabilities to task needs" ;
+    rdfs:comment "官方 secure-deployment 文档：按需限制代理能力；文件系统只挂载所需目录并优先只读，网络经代理限制到特定端点，凭证由代理注入而非直接暴露，容器中丢弃不需要的 Linux capabilities。条目只记录公开原则与资源类别，不展开内部实现或凭证格式。" ;
+    cc:attribute_restricted_resources "['filesystem', 'network', 'credentials', 'Linux capabilities']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "最小权限资源类别挂在既有权限沙箱边界锚点下；文件系统、网络、凭证与 capabilities 分类来自官方页面。" ;
+    cc:rel_integrates_with cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/secure-deployment" .
+
+cc:doc_deployment_multi_tenant_setting_sources_memory_config_dir_cwd_egress a cc:SecurityBoundary ;
+    rdfs:label "Shared-container tenant isolation: setting sources, auto memory, per-tenant config directory, cwd and egress rules" ;
+    rdfs:comment "官方 hosting 多租户隔离文档：共享容器默认从文件系统读取设置与 CLAUDE.md，可能把一个租户上下文泄漏到另一租户会话。隔离可清空 settingSources/setting_sources、禁用 Auto Memory、把 CLAUDE_CONFIG_DIR 指向租户目录、使用每次 query 的独立 cwd，并在代理施加按租户出站规则。受代理 compromise 后不能借其他租户出站策略外泄数据。" ;
+    cc:attribute_isolation_dimensions "['setting sources', 'auto memory', 'config directory', 'working directory', 'egress rules']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "共享容器租户隔离边界挂在既有 SessionStore 锚点下；设置来源、记忆、配置目录、cwd 与出站规则均来自官方页面。" ;
+    cc:rel_constrained_by cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_deployment_sandbox_runtime_shared_host_kernel_isolation_boundary a cc:SecurityBoundary ;
+    rdfs:label "Sandbox runtime shares host kernel with processes; kernel-level isolation requires gVisor or a separate VM" ;
+    rdfs:comment "官方 secure-deployment 文档：与 VM 不同，沙箱运行时进程共享宿主内核；内核漏洞理论上可能导致逃逸。若威胁模型需要内核级隔离，应使用 gVisor 或独立 VM。sandbox-runtime 在 OS 层强制文件系统与网络限制；网络连接绕过内置代理时失败。" ;
+    cc:attribute_kernel_isolation_required_options "['gVisor', 'separate VM']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "宿主内核共享与内核级隔离选项挂在既有 sandbox-runtime 制品锚点下；绕过代理失败条件来自官方页面。" ;
+    cc:rel_constrained_by cc:doc_sandbox_runtime_package ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/secure-deployment" .
+
+cc:doc_deployment_security_boundary_credential_proxy_outside_agent a cc:SecurityBoundary ;
+    rdfs:label "Secure deployment security boundary: sensitive credentials sit outside the agent trust boundary; proxy injects them" ;
+    rdfs:comment "官方 secure-deployment 文档：安全边界分隔不同信任级别组件；高安全部署可把凭证等敏感资源放在代理所在边界之外。代理环境出问题时边界外资源仍受保护。可在代理环境外运行代理注入请求凭证；代理能调用 API，但不直接看到凭证本身，适用于多租户或处理不可信内容。" ;
+    cc:attribute_agent_credential_visibility "False" ;
+    cc:attribute_credential_location "outside agent boundary" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "凭证外置与代理注入边界挂在既有权限沙箱边界锚点下；条目不记录内部密钥格式或绕过步骤。" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/secure-deployment" .
+
 cc:doc_desktop_code_tab_surface a cc:Surface ;
     rdfs:label "Claude Desktop Code tab 会话界面" ;
     rdfs:comment "官方 Desktop 文档：Claude Code 在桌面应用中位于 Code tab；每个对话是独立会话，拥有独立聊天历史与项目文件夹，侧边栏可并行列出会话。" ;
@@ -4696,6 +4761,17 @@ cc:doc_scratchpad_platform_path a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:doc_session_scratchpad_dir ;
     cc:source "https://code.claude.com/docs/en/claude-directory" .
 
+cc:doc_sdk_container_runtime_language_binary_pinned_to_sdk_version a cc:AgentSDK ;
+    rdfs:label "Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version" ;
+    rdfs:comment "官方 hosting 文档：容器需 SDK 语言运行时：Python SDK 需要 Python 3.10+，TypeScript SDK 需要 Node.js 18.14+。多数安装同时捆绑原生 Claude Code 二进制，派生 CLI 无需另装 Node；捆绑二进制钉在 SDK 包版本，更新 SDK 即更新 CLI。SDK 遵循 semver，补丁持续采纳，minor 升级前查看对应 SDK changelog。" ;
+    cc:attribute_binary_pinned_to "SDK package version" ;
+    cc:attribute_node_runtime "18.14+" ;
+    cc:attribute_python_runtime "3.10+" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "运行时与捆绑二进制版本边界挂在既有 SDK 前置条件锚点下；Python/Node 版本与二进制钉版规则来自官方页面。" ;
+    cc:rel_integrates_with cc:sdk_quickstart_runtime_prerequisites ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
 cc:doc_sdk_cost_budget_call_scope a cc:AgentSDK ;
     rdfs:label "maxBudgetUsd / max_budget_usd 仅统计当前 query 调用" ;
     rdfs:comment "官方文档：预算上限只计入当前 query 调用自身花费；恢复会话时带回的历史累计花费不计入该上限，/clear 后预算按重置后的新会话计数。" ;
@@ -4826,6 +4902,64 @@ cc:doc_sdk_hosting_deployment a cc:AgentSDK ;
     cc:note_depends_on "Hosting 部署主题挂靠 Python Agent SDK 锚点；TypeScript SDK 同理适用" ;
     cc:rel_depends_on cc:agent_sdk_python ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
+
+cc:doc_sdk_hosting_ephemeral_task_container_session a cc:Session ;
+    rdfs:label "Agent SDK ephemeral hosting: one container per task, destroyed on completion; TASK_PROMPT and max-turn error boundary" ;
+    rdfs:comment "官方 hosting 文档：临时模式为每个用户任务创建容器，任务完成后销毁；适合一次性排查修复、票据抽取、翻译与媒体转换。一次性入口读取 TASK_PROMPT 环境变量、调用 SDK 后退出；达到 turn 上限时结果消息 subtype 为 error_max_turns，query() 在产出该消息后抛出错误。" ;
+    cc:attribute_container_lifecycle "destroyed on completion" ;
+    cc:attribute_max_turn_error_subtype "error_max_turns" ;
+    cc:attribute_task_prompt_env "TASK_PROMPT" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "临时容器会话模式挂在既有 SessionStore 锚点下；任务入口、环境变量与 turn 上限错误语义来自官方页面。" ;
+    cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_hybrid_sessionstore_required_spin_down a cc:SecurityBoundary ;
+    rdfs:label "Agent SDK hybrid hosting requires SessionStore; idle container spin-down without store loses transcript" ;
+    rdfs:comment "官方 hosting 文档：混合模式临时容器启动时从 SessionStore 恢复、更新写回，适合多次交互且空闲等待的会话；空闲期容器缩容、用户返回时重启。未配置 SessionStore 直接关闭容器会丢失转录，因此该存储对混合模式是必需而非可选；模式以会话 ID 配合共享存储 resume 恢复。" ;
+    cc:attribute_resume_key "session ID" ;
+    cc:attribute_session_store_required "True" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "混合托管存储必需边界挂在既有 SessionStore 锚点下；空闲缩容与转录丢失条件来自官方页面。" ;
+    cc:rel_constrained_by cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_local_disk_state_transcripts_memory_files_artifacts a cc:Capability ;
+    rdfs:label "SDK local disk state: transcripts, CLAUDE.md memory files and working-directory artifacts do not survive container restart or move" ;
+    rdfs:comment "官方 hosting 文档：三类代理状态默认位于容器文件系统：会话转录位于 ~/.claude/projects/ 或 CLAUDE_CONFIG_DIR/projects/，CLAUDE.md 记忆文件位于用户层或会话工作目录，工作目录制品位于会话工作目录；容器重启、缩容或迁移节点后这些默认状态不存活。跨主机持久化转录需 SessionStore；记忆文件与制品另需挂载卷或对象存储同步策略。" ;
+    cc:attribute_state_kinds "['session transcripts', 'CLAUDE.md memory files', 'working-directory artifacts']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "本地磁盘状态存活边界挂在既有 SessionStore 锚点下；三类状态、丢失条件与额外持久化策略来自官方页面。" ;
+    cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_long_running_persistent_session_query a cc:Session ;
+    rdfs:label "Agent SDK long-running hosting: persistent container, active session bound to long-lived query and subprocess" ;
+    rdfs:comment "官方 hosting 文档：长期模式运行持久容器实例，常容纳多个 SDK 进程，服务自主操作、内容服务或高流量消息流；容器暴露 HTTP/WebSocket 端点，把每个活跃会话映射到长生命周期 query 及其后端子进程。TypeScript 用 streamInput 追加回合，startup/prewarm 预热；Python 用 ClaudeSDKClient 跨回合保持会话。" ;
+    cc:attribute_transport_endpoints "['HTTP', 'WebSocket']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "持久会话托管模式挂在既有 SessionStore 锚点下；SDK 专用保持会话 API 名称来自官方 hosting 页面。" ;
+    cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_multi_agent_container_per_agent_cwd_settings_isolation a cc:Capability ;
+    rdfs:label "Agent SDK multi-agent container: separate per-agent working directory and isolated settings loading" ;
+    rdfs:comment "官方 hosting 文档：多代理容器在同一容器内运行多个 SDK 子进程，适合需要在共享环境密切协作的模拟；每个代理应有独立工作目录以避免互相覆盖文件，并隔离设置加载，防止各代理的 CLAUDE.md 跨代理泄漏。具体隔离选项归入多租户隔离边界。" ;
+    cc:attribute_isolation_dimensions "['working directory', 'settings loading']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "同容器多代理目录与设置隔离挂在既有 SessionStore 锚点下；跨代理 CLAUDE.md 泄漏边界来自官方页面。" ;
+    cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_subprocess_one_session_one_cli_process a cc:AgentSDK ;
+    rdfs:label "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process" ;
+    rdfs:comment "官方 Agent SDK hosting 文档：调用 query() 时 SDK 派生独立 claude CLI 进程并经 stdio 通信；该子进程拥有 shell、工作目录与本地 JSONL 会话记录。N 个并发会话对应 N 个子进程、各自进程树与转录文件；默认继承应用工作目录，会话可在 options.cwd 指定独立目录。" ;
+    cc:attribute_subprocesses_per_concurrent_session "1" ;
+    cc:attribute_transport "stdio" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_bundles "子进程托管模型挂在既有 SessionStore 适配器锚点下；stdio、cwd 与转录归属来自官方 hosting 页面。" ;
+    cc:rel_bundles cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
 
 cc:doc_sdk_max_turns_limit a cc:AgentSDK ;
     rdfs:label "SDK max_turns / maxTurns 循环回合上限" ;
@@ -15129,19 +15263,6 @@ cc:sdk_claude_branding_allowed_terms a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:sdk_comparison_cli_client_managed ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
-cc:sdk_quickstart_runtime_prerequisites a cc:AgentSDK ;
-    rdfs:label "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install" ;
-    rdfs:comment "Official quickstart documentation: the Python or TypeScript Agent SDK project requires Node.js 18.14+ or Python 3.10+; TypeScript installs @anthropic-ai/claude-agent-sdk with tsx, Python uses uv or pip with claude-agent-sdk. This entry records public runtime prerequisites, not internal SDK implementation." ;
-    cc:attribute_area "sdk-quickstart-runtime-prerequisites" ;
-    cc:attribute_node_minimum "18.14+" ;
-    cc:attribute_python_minimum "3.10+" ;
-    cc:attribute_python_package "claude-agent-sdk" ;
-    cc:attribute_typescript_package "@anthropic-ai/claude-agent-sdk" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "SDK runtime prerequisites hang on the Python SDK anchor; TypeScript runtime and package are recorded in attributes." ;
-    cc:rel_integrates_with cc:agent_sdk_python ;
-    cc:source "https://code.claude.com/docs/en/quickstart.md" .
-
 cc:sdk_structured_output a cc:AgentSDK ;
     rdfs:label "SDK 结构化输出接口" ;
     rdfs:comment "代理结果以结构化形式返回应用；对应 Get structured output from agents 章节" ;
@@ -21244,6 +21365,19 @@ cc:sdk_cap_subagents a cc:AgentSDK ;
     cc:note_integrates_with "SDK 子代理依托子代理编排" ;
     cc:rel_integrates_with cc:cap_subagents .
 
+cc:sdk_quickstart_runtime_prerequisites a cc:AgentSDK ;
+    rdfs:label "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install" ;
+    rdfs:comment "Official quickstart documentation: the Python or TypeScript Agent SDK project requires Node.js 18.14+ or Python 3.10+; TypeScript installs @anthropic-ai/claude-agent-sdk with tsx, Python uses uv or pip with claude-agent-sdk. This entry records public runtime prerequisites, not internal SDK implementation." ;
+    cc:attribute_area "sdk-quickstart-runtime-prerequisites" ;
+    cc:attribute_node_minimum "18.14+" ;
+    cc:attribute_python_minimum "3.10+" ;
+    cc:attribute_python_package "claude-agent-sdk" ;
+    cc:attribute_typescript_package "@anthropic-ai/claude-agent-sdk" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "SDK runtime prerequisites hang on the Python SDK anchor; TypeScript runtime and package are recorded in attributes." ;
+    cc:rel_integrates_with cc:agent_sdk_python ;
+    cc:source "https://code.claude.com/docs/en/quickstart.md" .
+
 cc:session_branch_state_inheritance a cc:Session ;
     rdfs:label "会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支" ;
     rdfs:comment "官方 Sessions 文档：/branch 复制对话历史；同一进程内的会话授权随分支保留，--fork-session 派生到独立进程则重新审批。后台子代理与 Bash 继续运行，输出进入新分支；已连接的 Remote Control 客户端跟随进入分支。" ;
@@ -22126,16 +22260,6 @@ cc:doc_sandbox_custom_proxy a cc:IntegrationArtifact ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "自定义 localhost 代理端口或企业上游代理替换/承载内置沙箱代理链路" ;
     cc:rel_integrates_with cc:doc_sandbox_network_isolation ;
-    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
-
-cc:doc_sandbox_runtime_package a cc:RepositoryArtifact ;
-    rdfs:label "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process" ;
-    rdfs:comment "Official sandboxing docs: Claude Code builds the built-in sandbox on the open-source @anthropic-ai/sandbox-runtime package; the package can also run on its own to wrap the Claude Code process. Public reference does not establish that Claude Code CLI source or model weights are open." ;
-    cc:attribute_package "@anthropic-ai/sandbox-runtime" ;
-    cc:attribute_usage "['built-in sandbox', 'standalone wrapper around Claude Code process']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_bundles "内置沙箱构建于公开引用的 sandbox-runtime 包，该包也可单独包裹 Claude Code 进程" ;
-    cc:rel_bundles cc:doc_sandbox_os_enforcement ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
 cc:doc_sdk_custom_tool_error_is_error_raw_exception a cc:SecurityBoundary ;
@@ -23869,6 +23993,16 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
+cc:doc_sandbox_runtime_package a cc:RepositoryArtifact ;
+    rdfs:label "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process" ;
+    rdfs:comment "Official sandboxing docs: Claude Code builds the built-in sandbox on the open-source @anthropic-ai/sandbox-runtime package; the package can also run on its own to wrap the Claude Code process. Public reference does not establish that Claude Code CLI source or model weights are open." ;
+    cc:attribute_package "@anthropic-ai/sandbox-runtime" ;
+    cc:attribute_usage "['built-in sandbox', 'standalone wrapper around Claude Code process']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_bundles "内置沙箱构建于公开引用的 sandbox-runtime 包，该包也可单独包裹 Claude Code 进程" ;
+    cc:rel_bundles cc:doc_sandbox_os_enforcement ;
+    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
+
 cc:feat_otel_prompt_text a cc:Capability ;
     rdfs:label "OpenTelemetry user_prompt prompt_text 字段" ;
     rdfs:comment "2.1.287 新增 prompt_text，供嵌套点键后端；与 prompt 同级丢弃或脱敏" ;
@@ -24916,15 +25050,6 @@ cc:skill_workflow a cc:Skill ;
     cc:note_integrates_with "技能经 Skill 工具在主会话执行" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
-cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
-    rdfs:label "SessionStore external transcript adapter interface" ;
-    rdfs:comment "Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone." ;
-    cc:attribute_methods "['append', 'load', 'listSessions', 'listSessionSummaries', 'delete', 'listSubkeys']" ;
-    cc:attribute_provenance_timestamp "2026-11-28T12:08:51Z" ;
-    cc:attribute_topic "Agent SDK SessionStore external transcript adapter" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
-
 cc:surface_desktop a cc:Surface ;
     rdfs:label "桌面应用" ;
     rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
@@ -24976,6 +25101,15 @@ cc:session_compact a cc:Session ;
     cc:licenseStatus "capability-derived" ;
     cc:note_connects_via "压缩在 transcript 历史上生成摘要替换" ;
     cc:rel_connects_via cc:ctx_session_transcript .
+
+cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
+    rdfs:label "SessionStore external transcript adapter interface" ;
+    rdfs:comment "Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone." ;
+    cc:attribute_methods "['append', 'load', 'listSessions', 'listSessionSummaries', 'delete', 'listSubkeys']" ;
+    cc:attribute_provenance_timestamp "2026-11-28T12:08:51Z" ;
+    cc:attribute_topic "Agent SDK SessionStore external transcript adapter" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
 
 cc:session_transcript a cc:Session ;
     rdfs:label "本地 transcript 会话记录" ;
@@ -25607,12 +25741,14 @@ cc:AgentSDK a owl:Class ;
         cc:doc_headless_subagent_stream_parent_tool_use_id,
         cc:doc_otel_per_call_env_options,
         cc:doc_sdk_agent_loop_message_types,
+        cc:doc_sdk_container_runtime_language_binary_pinned_to_sdk_version,
         cc:doc_sdk_conversation_reset_message,
         cc:doc_sdk_cost_budget_call_scope,
         cc:doc_sdk_cost_subagent_scope_split,
         cc:doc_sdk_custom_tool_in_process_server,
         cc:doc_sdk_data_residency_pricing_multiplier,
         cc:doc_sdk_hosting_deployment,
+        cc:doc_sdk_hosting_subprocess_one_session_one_cli_process,
         cc:doc_sdk_max_turns_limit,
         cc:doc_sdk_per_step_message_usage_dedup,
         cc:doc_sdk_python_claude_sdk_client,
@@ -26128,6 +26264,8 @@ cc:Session a owl:Class ;
         cc:doc_mcp_task_cloud_session_availability,
         cc:doc_mcp_task_exit_clear_resume_lifetime,
         cc:doc_mcp_task_stop_follow_cancel_boundary,
+        cc:doc_sdk_hosting_ephemeral_task_container_session,
+        cc:doc_sdk_hosting_long_running_persistent_session_query,
         cc:doc_sdk_session_store_compaction_message_chain,
         cc:doc_sdk_session_store_dual_write_boundary,
         cc:doc_sdk_session_store_fork_id_remap,
@@ -26491,6 +26629,11 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_data_retention_consumer_commercial_local_transcript_boundary,
         cc:doc_data_training_policy_consumer_commercial_optin_boundary,
         cc:doc_deep_link_os_handler_registration_platform_terminal,
+        cc:doc_deployment_defense_in_depth_layered_controls_proxy_validation,
+        cc:doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface,
+        cc:doc_deployment_multi_tenant_setting_sources_memory_config_dir_cwd_egress,
+        cc:doc_deployment_sandbox_runtime_shared_host_kernel_isolation_boundary,
+        cc:doc_deployment_security_boundary_credential_proxy_outside_agent,
         cc:doc_env_subprocess_scrub,
         cc:doc_hook_disable_all_hooks_managed_hierarchy,
         cc:doc_large_codebase_settings_not_inherited_from_parent,
@@ -26526,6 +26669,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_sdk_cost_usd_client_estimate_boundary,
         cc:doc_sdk_custom_tool_error_is_error_raw_exception,
         cc:doc_sdk_custom_tool_python_binary_resource_drop_boundary,
+        cc:doc_sdk_hosting_hybrid_sessionstore_required_spin_down,
         cc:doc_sdk_secure_deployment,
         cc:doc_sdk_session_store_adapter_retention_boundary,
         cc:doc_sdk_session_store_adapter_retention_lifecycle_boundary,
@@ -26878,6 +27022,8 @@ cc:Capability a owl:Class ;
         cc:doc_context_subagent_final_summary_context_saving,
         cc:doc_cross_message_delivered_state,
         cc:doc_delegate_context_direction_not_dictated_steps,
+        cc:doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu,
+        cc:doc_deployment_least_privilege_filesystem_network_credentials_capabilities,
         cc:doc_dynamic_workflow_script_background_subagents,
         cc:doc_env_settings_file_application,
         cc:doc_env_settings_removed_variable_next_launch,
@@ -26953,6 +27099,8 @@ cc:Capability a owl:Class ;
         cc:doc_sdk_custom_tool_resource_text_field,
         cc:doc_sdk_custom_tool_resource_uri_field,
         cc:doc_sdk_custom_tool_toolsearch_deferred_schema,
+        cc:doc_sdk_hosting_local_disk_state_transcripts_memory_files_artifacts,
+        cc:doc_sdk_hosting_multi_agent_container_per_agent_cwd_settings_isolation,
         cc:doc_sdk_otel_trace_link_enduser_and_export_control,
         cc:doc_sdk_session_store_delete_method,
         cc:doc_sdk_session_store_fold_summary_helper,
