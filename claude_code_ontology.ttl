@@ -13802,6 +13802,46 @@
     rdfs:comment "云端 Web 会话按独立任务运行各自会话与分支；本地不存在的仓库每次会话全新克隆；适合定义清晰、不需频繁干预的任务，结果再由用户审阅迭代。" ;
     :licenseStatus "official-public-documentation-entry" .
 
+:doc_terminal_setup_shiftenter_editor_settings a :IntegrationArtifact ;
+    rdfs:label "/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings" ;
+    rdfs:comment "On terminals that do not emit Shift+Enter natively, /terminal-setup writes the newline binding into the host terminal configuration. For VS Code, Cursor and Devin Desktop it also disables integrated-terminal GPU acceleration to avoid garbled text and adjusts mouse-wheel scroll sensitivity for fullscreen mode. Existing bindings are preserved; a repeated run reports that the binding is already configured and makes no change. The command must run in the host terminal, not inside tmux or screen." ;
+    :licenseStatus "official-public-document" .
+
+:doc_terminal_os7501_session_status_protocol a :Protocol ;
+    rdfs:label "OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done" ;
+    rdfs:comment "A terminal implementing OSC 7501 can display whether each interactive Claude Code session is working, waiting for the user, or finished. No Claude Code setting enables the protocol. Status reporting requires v2.1.295 or later; inside tmux Claude Code checks tmux support rather than the outer terminal, background sessions do not report terminal status, and CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 disables support detection and status reporting." ;
+    :licenseStatus "official-public-document" .
+
+:doc_terminal_tmux_passthrough_focus_events a :SecurityBoundary ;
+    rdfs:label "tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications" ;
+    rdfs:comment "Inside tmux, Shift+Enter submits by default and desktop notifications do not reach the outer terminal until ~/.tmux.conf enables allow-passthrough and focus-events, adds extended keys to terminal features, and the user detaches, reattaches and restarts Claude Code. The allow-passthrough line also lets a visible pane notify Ghostty, Kitty or iTerm2; an inactive pane sends none. Older tmux or pre-v2.1.326 fallback uses the documented notification-channel terminal selectors." ;
+    :licenseStatus "official-public-document" .
+
+:doc_sdk_loop_turn_lifecycle_max_turns_budget a :AgentSDK ;
+    rdfs:label "Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run" ;
+    rdfs:comment "One agent turn is a pass through the loop: Claude emits output, requested tools run, and their results feed back without returning control to the host code. The loop continues until a response contains no tool calls. The turn count includes every tool-call turn plus the final text-only response; max_turns or maxTurns stops before that final turn and yields an error_max_turns result, while max_budget_usd or maxBudgetUsd caps spend. Without a limit, an open-ended prompt can run long." ;
+    :licenseStatus "official-public-document" .
+
+:doc_sdk_loop_message_handler_selection a :AgentSDK ;
+    rdfs:label "Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages" ;
+    rdfs:comment "Final success, cost and limit state are read from ResultMessage. AssistantMessage reports each response content block and the tool calls already requested, while partial API deltas and tool-input chunks arrive only when StreamEvent output is enabled through include_partial_messages or includePartialMessages. Host code should iterate the stream to completion because a small number of system events such as prompt_suggestion can arrive after ResultMessage." ;
+    :licenseStatus "official-public-document" .
+
+:doc_plugin_eval_case_directory_prompt_grader_layout a :Plugin ;
+    rdfs:label "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/" ;
+    rdfs:comment "Each eval case is a subdirectory of the plugin's evals directory. It contains a prompt.md, a case.yaml, or both, and at least one grader as graders/<name>.md or a graders entry in case.yaml; a graderless case fails to load. prompt.md frontmatter sets max_turns, timeout_seconds, model, tags and allowed_tools; the prompt body receives the exact user message and @path mentions are not expanded into attachments." ;
+    :licenseStatus "official-public-document" .
+
+:doc_plugin_eval_grader_types_cost_and_weights a :Plugin ;
+    rdfs:label "Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring" ;
+    rdfs:comment "Grader frontmatter selects a type, optional weight and optional arm. regex, tool_used, tool_order and file_exists are computed from transcript and files with no model call; llm and baseline call a judge model and add usage cost. No custom-code grader exists. A grader marked with arm both scores in both with and without arms, while with-only graders are excluded from baseline scoring to keep the two arms comparable." ;
+    :licenseStatus "official-public-document" .
+
+:doc_plugin_eval_results_report_html_location a :IntegrationArtifact ;
+    rdfs:label "Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution" ;
+    rdfs:comment "After a suite finishes, the summary table lists each case WITH score, W/OUT score, Δ, run count and estimated cost, followed by a report path under evals/results and an optional published URL. Δ is the with-arm score minus the without-arm score; a case with the same score on both arms means the plugin did not establish the pass. The results directory is meant to be ignored by Git, and --no-publish keeps the report local when the account can publish reports." ;
+    :licenseStatus "official-public-document" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -28540,3 +28580,51 @@
 
 :claude_code_ide_extensions :exposes :doc_web_cloud_session_parallel_repo_clone_non_steered_tasks ;
     :relationNote "运行形态概念挂载到既有表面分组" .
+
+:fix_terminal_setup_keybindings_block_comment_corruption :integrates_with :doc_terminal_setup_shiftenter_editor_settings ;
+    :relationNote "Official terminal-setup flow writes the newline binding and documented editor settings while preserving existing bindings" .
+
+:claude_code_cli :exposes :doc_terminal_os7501_session_status_protocol ;
+    :relationNote "CLI interactive sessions expose OSC 7501 working/waiting/done status to supporting terminals" .
+
+:setting_preferred_notif_channel :constrained_by :doc_terminal_tmux_passthrough_focus_events ;
+    :relationNote "tmux passthrough and focus-events are required for newline and outer-terminal notification behavior" .
+
+:agent_sdk_python :exposes :doc_sdk_loop_turn_lifecycle_max_turns_budget ;
+    :relationNote "Python SDK agent loop documents turn lifecycle, final-turn counting and turn/spend limits" .
+
+:agent_sdk_typescript :exposes :doc_sdk_loop_message_handler_selection ;
+    :relationNote "TypeScript SDK message handler selection follows the same result, progress and partial-stream distinction" .
+
+:doc_plugin_eval_suite_isolated_noneductive_session :bundles :doc_plugin_eval_case_directory_prompt_grader_layout ;
+    :relationNote "An eval suite organizes each prompt, run limits and required grader into a per-case directory" .
+
+:doc_plugin_eval_suite_isolated_noneductive_session :exposes :doc_plugin_eval_grader_types_cost_and_weights ;
+    :relationNote "Grader type determines whether scoring is local transcript/file analysis or a paid judge-model call" .
+
+:plugin_manifest :integrates_with :doc_plugin_eval_results_report_html_location ;
+    :relationNote "Plugin manifest can point to an alternate eval directory; run outputs and HTML report remain under the suite results location" .
+
+:class:IntegrationArtifact :instance_of :doc_terminal_setup_shiftenter_editor_settings ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Protocol :instance_of :doc_terminal_os7501_session_status_protocol ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_terminal_tmux_passthrough_focus_events ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:AgentSDK :instance_of :doc_sdk_loop_turn_lifecycle_max_turns_budget ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:AgentSDK :instance_of :doc_sdk_loop_message_handler_selection ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :doc_plugin_eval_case_directory_prompt_grader_layout ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :doc_plugin_eval_grader_types_cost_and_weights ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:IntegrationArtifact :instance_of :doc_plugin_eval_results_report_html_location ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .

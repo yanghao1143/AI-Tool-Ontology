@@ -36593,6 +36593,119 @@
         "source_page": "https://code.claude.com/docs/en/web-quickstart.md",
         "documentation_status": "official public documentation"
       }
+    },
+    {
+      "id": "doc_terminal_setup_shiftenter_editor_settings",
+      "class": "IntegrationArtifact",
+      "label": "/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings",
+      "license_status": "official-public-document",
+      "summary": "On terminals that do not emit Shift+Enter natively, /terminal-setup writes the newline binding into the host terminal configuration. For VS Code, Cursor and Devin Desktop it also disables integrated-terminal GPU acceleration to avoid garbled text and adjusts mouse-wheel scroll sensitivity for fullscreen mode. Existing bindings are preserved; a repeated run reports that the binding is already configured and makes no change. The command must run in the host terminal, not inside tmux or screen.",
+      "sources": [
+        "https://code.claude.com/docs/en/terminal-config.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "terminal-setup-keybinding"
+      }
+    },
+    {
+      "id": "doc_terminal_os7501_session_status_protocol",
+      "class": "Protocol",
+      "label": "OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done",
+      "license_status": "official-public-document",
+      "summary": "A terminal implementing OSC 7501 can display whether each interactive Claude Code session is working, waiting for the user, or finished. No Claude Code setting enables the protocol. Status reporting requires v2.1.295 or later; inside tmux Claude Code checks tmux support rather than the outer terminal, background sessions do not report terminal status, and CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 disables support detection and status reporting.",
+      "sources": [
+        "https://code.claude.com/docs/en/terminal-config.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "protocol": "OSC 7501",
+        "min_version": "2.1.295"
+      }
+    },
+    {
+      "id": "doc_terminal_tmux_passthrough_focus_events",
+      "class": "SecurityBoundary",
+      "label": "tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications",
+      "license_status": "official-public-document",
+      "summary": "Inside tmux, Shift+Enter submits by default and desktop notifications do not reach the outer terminal until ~/.tmux.conf enables allow-passthrough and focus-events, adds extended keys to terminal features, and the user detaches, reattaches and restarts Claude Code. The allow-passthrough line also lets a visible pane notify Ghostty, Kitty or iTerm2; an inactive pane sends none. Older tmux or pre-v2.1.326 fallback uses the documented notification-channel terminal selectors.",
+      "sources": [
+        "https://code.claude.com/docs/en/terminal-config.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "tmux-terminal-passthrough"
+      }
+    },
+    {
+      "id": "doc_sdk_loop_turn_lifecycle_max_turns_budget",
+      "class": "AgentSDK",
+      "label": "Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run",
+      "license_status": "official-public-document",
+      "summary": "One agent turn is a pass through the loop: Claude emits output, requested tools run, and their results feed back without returning control to the host code. The loop continues until a response contains no tool calls. The turn count includes every tool-call turn plus the final text-only response; max_turns or maxTurns stops before that final turn and yields an error_max_turns result, while max_budget_usd or maxBudgetUsd caps spend. Without a limit, an open-ended prompt can run long.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-loop.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "agent-loop-turn-budget"
+      }
+    },
+    {
+      "id": "doc_sdk_loop_message_handler_selection",
+      "class": "AgentSDK",
+      "label": "Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages",
+      "license_status": "official-public-document",
+      "summary": "Final success, cost and limit state are read from ResultMessage. AssistantMessage reports each response content block and the tool calls already requested, while partial API deltas and tool-input chunks arrive only when StreamEvent output is enabled through include_partial_messages or includePartialMessages. Host code should iterate the stream to completion because a small number of system events such as prompt_suggestion can arrive after ResultMessage.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-loop.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "agent-loop-message-handlers"
+      }
+    },
+    {
+      "id": "doc_plugin_eval_case_directory_prompt_grader_layout",
+      "class": "Plugin",
+      "label": "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/",
+      "license_status": "official-public-document",
+      "summary": "Each eval case is a subdirectory of the plugin's evals directory. It contains a prompt.md, a case.yaml, or both, and at least one grader as graders/<name>.md or a graders entry in case.yaml; a graderless case fails to load. prompt.md frontmatter sets max_turns, timeout_seconds, model, tags and allowed_tools; the prompt body receives the exact user message and @path mentions are not expanded into attachments.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugin-evals.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "plugin-eval-case-layout"
+      }
+    },
+    {
+      "id": "doc_plugin_eval_grader_types_cost_and_weights",
+      "class": "Plugin",
+      "label": "Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring",
+      "license_status": "official-public-document",
+      "summary": "Grader frontmatter selects a type, optional weight and optional arm. regex, tool_used, tool_order and file_exists are computed from transcript and files with no model call; llm and baseline call a judge model and add usage cost. No custom-code grader exists. A grader marked with arm both scores in both with and without arms, while with-only graders are excluded from baseline scoring to keep the two arms comparable.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugin-evals.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "plugin-eval-grader-types"
+      }
+    },
+    {
+      "id": "doc_plugin_eval_results_report_html_location",
+      "class": "IntegrationArtifact",
+      "label": "Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution",
+      "license_status": "official-public-document",
+      "summary": "After a suite finishes, the summary table lists each case WITH score, W/OUT score, Δ, run count and estimated cost, followed by a report path under evals/results and an optional published URL. Δ is the with-arm score minus the without-arm score; a case with the same score on both arms means the plugin did not establish the pass. The results directory is meant to be ignored by Git, and --no-publish keeps the report local when the account can publish reports.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugin-evals.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "plugin-eval-report"
+      }
     }
   ],
   "relations": [
@@ -79199,6 +79312,150 @@
       "source_label": "Claude Code IDE / Desktop / Web Surfaces",
       "target_label": "Cloud web sessions: independent parallel sessions/branches, fresh clone per session for local-absent repos, suitable for well-defined low-steering tasks",
       "relation_label": "exposes"
+    },
+    {
+      "source_id": "fix_terminal_setup_keybindings_block_comment_corruption",
+      "source_label": "/terminal-setup 不再破坏 VS Code settings 或 keybindings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_terminal_setup_shiftenter_editor_settings",
+      "target_label": "/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings",
+      "channel_or_note": "Official terminal-setup flow writes the newline binding and documented editor settings while preserving existing bindings"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "暴露",
+      "target_id": "doc_terminal_os7501_session_status_protocol",
+      "target_label": "OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done",
+      "channel_or_note": "CLI interactive sessions expose OSC 7501 working/waiting/done status to supporting terminals"
+    },
+    {
+      "source_id": "setting_preferred_notif_channel",
+      "source_label": "preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_terminal_tmux_passthrough_focus_events",
+      "target_label": "tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications",
+      "channel_or_note": "tmux passthrough and focus-events are required for newline and outer-terminal notification behavior"
+    },
+    {
+      "source_id": "agent_sdk_python",
+      "source_label": "Claude Agent SDK (Python wrapper)",
+      "relation": "exposes",
+      "relation_label": "暴露",
+      "target_id": "doc_sdk_loop_turn_lifecycle_max_turns_budget",
+      "target_label": "Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run",
+      "channel_or_note": "Python SDK agent loop documents turn lifecycle, final-turn counting and turn/spend limits"
+    },
+    {
+      "source_id": "agent_sdk_typescript",
+      "source_label": "Claude Agent SDK (TypeScript)",
+      "relation": "exposes",
+      "relation_label": "暴露",
+      "target_id": "doc_sdk_loop_message_handler_selection",
+      "target_label": "Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages",
+      "channel_or_note": "TypeScript SDK message handler selection follows the same result, progress and partial-stream distinction"
+    },
+    {
+      "source_id": "doc_plugin_eval_suite_isolated_noneductive_session",
+      "source_label": "Plugin eval suite: fresh isolated non-interactive session, case prompt and graders",
+      "relation": "bundles",
+      "relation_label": "附带",
+      "target_id": "doc_plugin_eval_case_directory_prompt_grader_layout",
+      "target_label": "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/",
+      "channel_or_note": "An eval suite organizes each prompt, run limits and required grader into a per-case directory"
+    },
+    {
+      "source_id": "doc_plugin_eval_suite_isolated_noneductive_session",
+      "source_label": "Plugin eval suite: fresh isolated non-interactive session, case prompt and graders",
+      "relation": "exposes",
+      "relation_label": "暴露",
+      "target_id": "doc_plugin_eval_grader_types_cost_and_weights",
+      "target_label": "Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring",
+      "channel_or_note": "Grader type determines whether scoring is local transcript/file analysis or a paid judge-model call"
+    },
+    {
+      "source_id": "plugin_manifest",
+      "source_label": "插件清单 .claude-plugin/plugin.json",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_plugin_eval_results_report_html_location",
+      "target_label": "Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution",
+      "channel_or_note": "Plugin manifest can point to an alternate eval directory; run outputs and HTML report remain under the suite results location"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_terminal_setup_shiftenter_editor_settings",
+      "target_label": "/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Protocol",
+      "source_label": "Protocol",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_terminal_os7501_session_status_protocol",
+      "target_label": "OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_terminal_tmux_passthrough_focus_events",
+      "target_label": "tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_sdk_loop_turn_lifecycle_max_turns_budget",
+      "target_label": "Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_sdk_loop_message_handler_selection",
+      "target_label": "Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_plugin_eval_case_directory_prompt_grader_layout",
+      "target_label": "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_plugin_eval_grader_types_cost_and_weights",
+      "target_label": "Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_plugin_eval_results_report_html_location",
+      "target_label": "Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
     }
   ],
   "boundaries": [

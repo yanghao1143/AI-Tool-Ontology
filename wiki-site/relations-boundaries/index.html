@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2752</strong> 个实例、<strong>4913</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2760</strong> 个实例、<strong>4929</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1703,6 +1703,18 @@
 <td>official-doc-derived</td>
 <td>With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history.</td>
 </tr>
+<tr>
+<td>doc_sdk_loop_turn_lifecycle_max_turns_budget</td>
+<td>Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run</td>
+<td>official-public-document</td>
+<td>One agent turn is a pass through the loop: Claude emits output, requested tools run, and their results feed back without returning control to the host code. The loop continues until a response contains no tool calls. The turn count includes every tool-call turn plus the final text-only response; max_turns or maxTurns stops before that final turn and yields an error_max_turns result, while max_budget_usd or maxBudgetUsd caps spend. Without a limit, an open-ended prompt can run long.</td>
+</tr>
+<tr>
+<td>doc_sdk_loop_message_handler_selection</td>
+<td>Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages</td>
+<td>official-public-document</td>
+<td>Final success, cost and limit state are read from ResultMessage. AssistantMessage reports each response content block and the tool calls already requested, while partial API deltas and tool-input chunks arrive only when StreamEvent output is enabled through include_partial_messages or includePartialMessages. Host code should iterate the stream to completion because a small number of system events such as prompt_suggestion can arrive after ResultMessage.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="client-sdk">模型 Client SDK<a class="headerlink" href="#client-sdk" title="Permanent link">&para;</a></h2>
@@ -2028,6 +2040,12 @@
 <td>LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through</td>
 <td>official-public-documentation-entry</td>
 <td>网关兼容指南记录 API 格式、连接方式如何影响模型 ID/beta/请求字段与默认值、请求与响应头、系统提示归属块和特性透传；兼容不等于官方认证或相同服务条款。</td>
+</tr>
+<tr>
+<td>doc_terminal_os7501_session_status_protocol</td>
+<td>OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done</td>
+<td>official-public-document</td>
+<td>A terminal implementing OSC 7501 can display whether each interactive Claude Code session is working, waiting for the user, or finished. No Claude Code setting enables the protocol. Status reporting requires v2.1.295 or later; inside tmux Claude Code checks tmux support rather than the outer terminal, background sessions do not report terminal status, and CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 disables support detection and status reporting.</td>
 </tr>
 </tbody>
 </table>
@@ -10157,6 +10175,12 @@
 <td>official-public-documentation-entry</td>
 <td>会话分享文档列示接收方可见内容：提示词、图片、附件名、Claude 回复与思考、读写代码和命令及输出；消息/文件/输出中出现的密钥或令牌属于需注意的凭证边界。</td>
 </tr>
+<tr>
+<td>doc_terminal_tmux_passthrough_focus_events</td>
+<td>tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications</td>
+<td>official-public-document</td>
+<td>Inside tmux, Shift+Enter submits by default and desktop notifications do not reach the outer terminal until ~/.tmux.conf enables allow-passthrough and focus-events, adds extended keys to terminal features, and the user detaches, reattaches and restarts Claude Code. The allow-passthrough line also lets a visible pane notify Ghostty, Kitty or iTerm2; an inactive pane sends none. Older tmux or pre-v2.1.326 fallback uses the documented notification-channel terminal selectors.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -12677,6 +12701,18 @@
 <td>Marketplace entry fields: name identifier, source location, description and plugin entry rules</td>
 <td>official-public-documentation-entry</td>
 <td>官方市场创建文档：市场条目含安装前缀识别用 name、插件获取位置 source、浏览展示 description；字段规则与相对路径来源以 marketplace reference 为准。</td>
+</tr>
+<tr>
+<td>doc_plugin_eval_case_directory_prompt_grader_layout</td>
+<td>Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/</td>
+<td>official-public-document</td>
+<td>Each eval case is a subdirectory of the plugin's evals directory. It contains a prompt.md, a case.yaml, or both, and at least one grader as graders/<name>.md or a graders entry in case.yaml; a graderless case fails to load. prompt.md frontmatter sets max_turns, timeout_seconds, model, tags and allowed_tools; the prompt body receives the exact user message and @path mentions are not expanded into attachments.</td>
+</tr>
+<tr>
+<td>doc_plugin_eval_grader_types_cost_and_weights</td>
+<td>Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring</td>
+<td>official-public-document</td>
+<td>Grader frontmatter selects a type, optional weight and optional arm. regex, tool_used, tool_order and file_exists are computed from transcript and files with no model call; llm and baseline call a judge model and add usage cost. No custom-code grader exists. A grader marked with arm both scores in both with and without arms, while with-only graders are excluded from baseline scoring to keep the two arms comparable.</td>
 </tr>
 </tbody>
 </table>
@@ -45358,6 +45394,102 @@
 <td>暴露能力</td>
 <td>Cloud web sessions: independent parallel sessions/branches, fresh clone per session for local-absent repos, suitable for well-defined low-steering tasks</td>
 <td>运行形态概念挂载到既有表面分组</td>
+</tr>
+<tr>
+<td>/terminal-setup 不再破坏 VS Code settings 或 keybindi</td>
+<td>集成</td>
+<td>/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings</td>
+<td>Official terminal-setup flow writes the newline binding and documented editor settings while preserving existing bindings</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>暴露能力</td>
+<td>OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done</td>
+<td>CLI interactive sessions expose OSC 7501 working/waiting/done status to supporting terminals</td>
+</tr>
+<tr>
+<td>preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection</td>
+<td>受边界约束</td>
+<td>tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications</td>
+<td>tmux passthrough and focus-events are required for newline and outer-terminal notification behavior</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>暴露能力</td>
+<td>Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run</td>
+<td>Python SDK agent loop documents turn lifecycle, final-turn counting and turn/spend limits</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>暴露能力</td>
+<td>Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages</td>
+<td>TypeScript SDK message handler selection follows the same result, progress and partial-stream distinction</td>
+</tr>
+<tr>
+<td>Plugin eval suite: fresh isolated non-interactive session, case prompt and graders</td>
+<td>捆绑</td>
+<td>Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/</td>
+<td>An eval suite organizes each prompt, run limits and required grader into a per-case directory</td>
+</tr>
+<tr>
+<td>Plugin eval suite: fresh isolated non-interactive session, case prompt and graders</td>
+<td>暴露能力</td>
+<td>Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring</td>
+<td>Grader type determines whether scoring is local transcript/file analysis or a paid judge-model call</td>
+</tr>
+<tr>
+<td>插件清单 .claude-plugin/plugin.json</td>
+<td>集成</td>
+<td>Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution</td>
+<td>Plugin manifest can point to an alternate eval directory; run outputs and HTML report remain under the suite results location</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>归类为</td>
+<td>OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>归类为</td>
+<td>Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>归类为</td>
+<td>Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
 </tr>
 </tbody>
 </table>
