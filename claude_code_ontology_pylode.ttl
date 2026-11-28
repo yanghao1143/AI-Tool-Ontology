@@ -1712,6 +1712,16 @@ cc:doc_claude_approvals_policy_file a cc:RepositoryArtifact ;
     cc:rel_depends_on cc:doc_claude_approvals_check ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
+cc:doc_cloud_env_setup_script_cache a cc:IntegrationArtifact ;
+    rdfs:label "云环境 Setup script 与会话缓存边界" ;
+    rdfs:comment "官方云环境文档：setup script 在环境初始化时安装依赖并受环境缓存影响；脚本要求、缓存命中与 SessionStart Hook 安装依赖的用法分开记录。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_cloud_env_setup_script_cache" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "云环境初始化脚本归入会话环境准备制品。" ;
+    cc:rel_integrates_with cc:feat_cloud_session_first_turn_mcp ;
+    cc:source "https://code.claude.com/docs/en/cloud-environments" .
+
 cc:doc_cloud_session_settings_application a cc:SecurityBoundary ;
     rdfs:label "云端会话项目线程设置应用边界" ;
     rdfs:comment "云端会话运行在仓库新鲜克隆的云环境中，设置可达来源改变；项目线程不等同本地项目设置文件自动继承，权限规则、Hook 与环境变量需按云端会话边界核对。" ;
@@ -1870,6 +1880,26 @@ cc:doc_monitor_websocket_message_rules a cc:Protocol ;
     cc:note_integrates_with "挂载到既有工具或工作流锚点" ;
     cc:rel_integrates_with cc:tool_monitor_websocket ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_network_egress_default_deny a cc:SecurityBoundary ;
+    rdfs:label "自托管部署默认拒绝出站网络访问" ;
+    rdfs:comment "官方部署文档：加固后的自托管环境采用 default-deny egress，只放行显式允许的域名、代理或服务；未列入规则的外部连接不能假设可访问。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_network_egress_default_deny" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "默认拒绝出站规则属于网络边界约束。" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:doc_network_proxy_authorization_source a cc:SecurityBoundary ;
+    rdfs:label "出站代理授权来源：命令或文件，禁止持久化明文凭证" ;
+    rdfs:comment "官方部署文档：Runner 通过 proxy-authorization-command 或 proxy-authorization-file 获取代理授权；凭证由部署环境提供，条目只记录授权来源边界，不收录令牌值。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_network_proxy_authorization_source" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "代理授权受网络凭证边界约束。" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
 
 cc:doc_non_utf8_file_edit_refusal a cc:PermissionBoundary ;
     rdfs:label "非 UTF-8 文件编辑拒绝边界" ;
@@ -2035,6 +2065,116 @@ cc:doc_pr_steward_security_boundary a cc:SecurityBoundary ;
     cc:note_constrained_by "该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。" ;
     cc:rel_constrained_by cc:doc_pr_steward_agent ;
     cc:source "https://code.claude.com/docs/en/pr-steward.md" .
+
+cc:doc_sdk_agent_loop_message_types a cc:AgentSDK ;
+    rdfs:label "SDK agent loop message types（System/Assistant/User/Stream/Result）" ;
+    rdfs:comment "官方 Agent SDK agent-loop 文档：循环按 SystemMessage、AssistantMessage、UserMessage、StreamEvent 与 ResultMessage 输出；ResultMessage 标记循环结束并携带最终结果、用量、成本与会话标识。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_sdk_agent_loop_message_types" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "消息类型归属 SDK 会话循环接口。" ;
+    cc:rel_integrates_with cc:sdk_cap_sessions ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
+
+cc:doc_sdk_cost_budget_call_scope a cc:AgentSDK ;
+    rdfs:label "maxBudgetUsd / max_budget_usd 仅统计当前 query 调用" ;
+    rdfs:comment "官方文档：预算上限只计入当前 query 调用自身花费；恢复会话时带回的历史累计花费不计入该上限，/clear 后预算按重置后的新会话计数。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_sdk_cost_budget_call_scope" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "预算边界限定单次 SDK 调用成本范围。" ;
+    cc:rel_constrained_by cc:sdk_cost_usage_track ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking" .
+
+cc:doc_sdk_cost_subagent_scope_split a cc:AgentSDK ;
+    rdfs:label "成本/用量字段对子代理开销的统计口径" ;
+    rdfs:comment "官方成本追踪文档：顶层 usage 只统计主代理循环，不含子代理；total_cost_usd 与 modelUsage/model_usage 计入子代理请求并按模型拆分；该口径属于 SDK 客户端估算，不是权威账单。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_sdk_cost_subagent_scope_split" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "子代理成本拆分规则挂到 SDK 成本追踪能力。" ;
+    cc:rel_integrates_with cc:sdk_cost_usage_track ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking" .
+
+cc:doc_sdk_max_turns_limit a cc:AgentSDK ;
+    rdfs:label "SDK max_turns / maxTurns 循环回合上限" ;
+    rdfs:comment "官方文档：max_turns（Python）或 maxTurns（TypeScript）限制代理循环；带工具调用的每个回合加最终纯文本响应一回合，超限后循环以结果或限制状态结束。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_sdk_max_turns_limit" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "回合上限约束 SDK 代理循环长度。" ;
+    cc:rel_constrained_by cc:sdk_cap_sessions ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
+
+cc:doc_sdk_result_message_limit_subtype a cc:AgentSDK ;
+    rdfs:label "ResultMessage subtype：成功、限额与任务结束状态" ;
+    rdfs:comment "官方文档：ResultMessage 的 subtype 区分任务成功、命中回合/预算限制或其他结束状态；调用方应检查 ResultMessage 获取输出、成本与是否触限，而不是只读取最后一条 AssistantMessage。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_sdk_result_message_limit_subtype" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "结束状态子类型挂到 SDK 会话结果模型。" ;
+    cc:rel_integrates_with cc:sdk_cap_sessions ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
+
+cc:doc_sdk_stream_event_partial_messages a cc:AgentSDK ;
+    rdfs:label "StreamEvent 与 include_partial_messages / includePartialMessages" ;
+    rdfs:comment "官方文档：开启部分消息后 SDK 输出 StreamEvent，承载原始 API 流式事件与文本/工具输入片段；未开启时不输出该实时流事件。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_sdk_stream_event_partial_messages" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "部分消息开关接入 SDK 流式响应接口。" ;
+    cc:rel_integrates_with cc:sdk_stream_response ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
+
+cc:doc_self_hosted_checkout_lifecycle_hook a cc:HookEvent ;
+    rdfs:label "自托管 Runner checkout 生命周期钩子" ;
+    rdfs:comment "官方自托管配置文档：checkout 钩子在会话取得仓库检出时运行，可处理检出目录、Git 凭证与失败状态；钩子失败会影响会话启动流程。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_checkout_lifecycle_hook" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_delegates_to "Runner 把仓库检出阶段委派给 checkout 生命周期钩子。" ;
+    cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:doc_self_hosted_mcp_first_turn_wait a cc:Capability ;
+    rdfs:label "自托管会话首轮等待 MCP Server 就绪配置" ;
+    rdfs:comment "官方自托管配置文档：会话可配置在首个回合前等待 MCP 服务器完成连接；与默认不阻塞 alwaysLoad:false 服务器的云会话行为分开建模。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_mcp_first_turn_wait" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "首轮 MCP 等待规则挂到既有 MCP 连接行为锚点。" ;
+    cc:rel_integrates_with cc:feat_cloud_session_first_turn_mcp ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:doc_self_hosted_post_session_lifecycle_hook a cc:HookEvent ;
+    rdfs:label "自托管 Runner post-session 生命周期钩子" ;
+    rdfs:comment "官方自托管配置文档：post-session 钩子在会话结束后运行，用于收尾、状态推送或清理；Runner 为该钩子提供独立超时预算，钩子与会话进程隔离。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_post_session_lifecycle_hook" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_delegates_to "Runner 将会话后收尾委派给 post-session 钩子。" ;
+    cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:doc_self_hosted_runner_health_metrics a cc:IntegrationArtifact ;
+    rdfs:label "Runner /healthz 与 /metrics 健康和指标端点" ;
+    rdfs:comment "官方参考文档：Runner 与编排器在 health-port（默认 8080）提供健康检查与 Prometheus 指标；端口设为 0 可关闭。只记录公开端点职责，不推断内部指标实现。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_runner_health_metrics" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_exposes "Runner 对外暴露健康检查与指标采集端点。" ;
+    cc:rel_exposes cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:doc_self_hosted_runner_idle_release_policy a cc:Capability ;
+    rdfs:label "Runner 空闲会话释放与待机退出策略" ;
+    rdfs:comment "官方自托管参考：release-idle-session-min 在回合结束或会话等待用户后释放空闲槽位；exit-if-unused-min 让未接到任务的待机 Runner 退出；kill-session-after-min 作为卡死会话的最长墙钟上限。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_runner_idle_release_policy" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "空闲回收与寿命上限属于 Runner 调度策略。" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
 
 cc:doc_session_delete_data a cc:Session ;
     rdfs:label "会话 transcript 与相关状态删除命令及保留期清理边界" ;
@@ -2652,6 +2792,16 @@ cc:doc_workflow_pr_session_resume_by_pr a cc:Skill ;
     cc:rel_integrates_with cc:wf_pr_summary_review ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
 
+cc:doc_worktree_git_redirect_block a cc:PermissionBoundary ;
+    rdfs:label "隔离 Worktree 阻止重定向 Git 命令回主检出" ;
+    rdfs:comment "官方 worktree 文档：隔离会话中，Bash 或 Monitor 通过 git -C、--git-dir、GIT_DIR 或 GI 变量把 Git 重定向回主检出的命令会被拦截；文件编辑主检出同样受限。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_worktree_git_redirect_block" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "Git 重定向隔离规则约束 Worktree 会话工具调用。" ;
+    cc:rel_constrained_by cc:tool_enter_worktree ;
+    cc:source "https://code.claude.com/docs/en/worktrees" .
+
 cc:doc_worktree_parallel_isolated_sessions a cc:Session ;
     rdfs:label "Git worktree 并行隔离会话工作流" ;
     rdfs:comment "不同终端可分别用 claude --worktree <name> 创建独立并行会话，在各自 Git worktree 上处理功能或修复，避免编辑相互冲突。" ;
@@ -2660,6 +2810,16 @@ cc:doc_worktree_parallel_isolated_sessions a cc:Session ;
     cc:note_integrates_with "并行 worktree 会话挂到分支会话锚点" ;
     cc:rel_integrates_with cc:session_branch ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
+
+cc:doc_worktree_transcript_follows_checkout a cc:Session ;
+    rdfs:label "Worktree 会话 transcript 随检出目录迁移" ;
+    rdfs:comment "官方 worktree 文档：Claude 进入或退出由 Git 创建的 worktree 时，会话记录跟随新的工作目录；恢复隔离在 worktree 的会话前，Runner/客户端会核验其仍是独立检出。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_worktree_transcript_follows_checkout" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "转录位置跟随 EnterWorktree 创建的工作树会话。" ;
+    cc:rel_integrates_with cc:tool_enter_worktree ;
+    cc:source "https://code.claude.com/docs/en/worktrees" .
 
 cc:entry_2_1_269_artifact_browser_tab_icon a cc:PluginSkill ;
     rdfs:label "Published artifact browser-tab icon selected by Claude" ;
@@ -3410,13 +3570,6 @@ cc:feat_cloud_scheduled_task_rename a cc:Capability ;
     cc:note_integrates_with "命名变更作用于云端定时任务条目" ;
     cc:rel_integrates_with cc:sched_cloud ;
     cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
-    rdfs:label "云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server" ;
-    rdfs:comment "新会话首轮不再阻塞等待配置 alwaysLoad:false 的 stdio Server；该 Server 工具延迟到工具搜索阶段加载" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "首轮等待规则作用于 stdio 传输 Server" ;
-    cc:rel_connects_via cc:mcp_transport_stdio .
 
 cc:feat_code_review_inline_prompts_uncustomized_models a cc:Capability ;
     rdfs:label "/code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理" ;
@@ -8549,15 +8702,6 @@ cc:sdk_claude_branding_allowed_terms a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:sdk_comparison_cli_client_managed ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
-cc:sdk_stream_response a cc:AgentSDK ;
-    rdfs:label "SDK 实时流式响应接口" ;
-    rdfs:comment "应用可实时接收代理消息流；对应 SDK Input/Output 章节的 stream responses" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "Python SDK 接收流式消息",
-        "TS SDK 接收流式消息" ;
-    cc:rel_integrates_with cc:agent_sdk_python,
-        cc:agent_sdk_typescript .
-
 cc:sdk_structured_output a cc:AgentSDK ;
     rdfs:label "SDK 结构化输出接口" ;
     rdfs:comment "代理结果以结构化形式返回应用；对应 Get structured output from agents 章节" ;
@@ -11336,13 +11480,6 @@ cc:sa_plan a cc:Capability ;
     cc:note_delegates_to "Plan 隶属子代理编排" ;
     cc:rel_delegates_to cc:cap_subagents .
 
-cc:sdk_cap_sessions a cc:AgentSDK ;
-    rdfs:label "SDK 会话持久与恢复能力" ;
-    rdfs:comment "SDK 会话可跨多次调用保持上下文，支持后续 resume 或 fork；会话存储可外接" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "SDK 会话衔接恢复机制" ;
-    cc:rel_integrates_with cc:session_resume .
-
 cc:sdk_cap_skills_memory a cc:AgentSDK ;
     rdfs:label "SDK 技能/命令/记忆自动加载" ;
     rdfs:comment "Skills、commands、memory 从项目 .claude/ 与用户 ~/.claude/ 自动加载，行为与 CLI 一致" ;
@@ -11357,19 +11494,21 @@ cc:sdk_cap_subagents a cc:AgentSDK ;
     cc:note_integrates_with "SDK 子代理依托子代理编排" ;
     cc:rel_integrates_with cc:cap_subagents .
 
-cc:sdk_cost_usage_track a cc:AgentSDK ;
-    rdfs:label "SDK 成本与用量追踪" ;
-    rdfs:comment "SDK 提供 token 用量与成本跟踪接口；对应 Track cost and usage 章节" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "用量观测衔接 OpenTelemetry 事件" ;
-    cc:rel_integrates_with cc:feat_otel_prompt_text .
-
 cc:sdk_external_tools_mcp a cc:AgentSDK ;
     rdfs:label "SDK 外接 MCP 工具能力" ;
     rdfs:comment "应用经 MCP 连接外部工具与数据源；工具搜索可扩展到大量工具场景" ;
     cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_connects_via "SDK 经 MCP 协议连接外部工具" ;
     cc:rel_connects_via cc:mcp_protocol .
+
+cc:sdk_stream_response a cc:AgentSDK ;
+    rdfs:label "SDK 实时流式响应接口" ;
+    rdfs:comment "应用可实时接收代理消息流；对应 SDK Input/Output 章节的 stream responses" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Python SDK 接收流式消息",
+        "TS SDK 接收流式消息" ;
+    cc:rel_integrates_with cc:agent_sdk_python,
+        cc:agent_sdk_typescript .
 
 cc:session_branch_state_inheritance a cc:Session ;
     rdfs:label "会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支" ;
@@ -11860,6 +11999,13 @@ cc:feat_artifact_watch_limit a cc:Capability ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_integrates_with "监听能力依托 Artifact 工具" ;
     cc:rel_integrates_with cc:tool_artifact .
+
+cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
+    rdfs:label "云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server" ;
+    rdfs:comment "新会话首轮不再阻塞等待配置 alwaysLoad:false 的 stdio Server；该 Server 工具延迟到工具搜索阶段加载" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "首轮等待规则作用于 stdio 传输 Server" ;
+    cc:rel_connects_via cc:mcp_transport_stdio .
 
 cc:feat_mcp_validate_checks a cc:Capability ;
     rdfs:label "plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL）" ;
@@ -12528,6 +12674,13 @@ cc:sched_cloud a cc:Capability ;
     cc:note_depends_on "云端定时任务由模型服务驱动执行" ;
     cc:rel_depends_on cc:model_service_claude .
 
+cc:sdk_cost_usage_track a cc:AgentSDK ;
+    rdfs:label "SDK 成本与用量追踪" ;
+    rdfs:comment "SDK 提供 token 用量与成本跟踪接口；对应 Track cost and usage 章节" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "用量观测衔接 OpenTelemetry 事件" ;
+    cc:rel_integrates_with cc:feat_otel_prompt_text .
+
 cc:settings_cloud_session_scope a cc:Capability ;
     rdfs:label "云会话设置可达范围" ;
     rdfs:comment "云会话运行于仓库新克隆；用户与项目本地设置不读取；托管 managed-settings.json/MDM 不到达云会话，仅服务器托管设置可达；项目线程内共享项目文件的权限规则、hooks、env 不应用" ;
@@ -12674,13 +12827,6 @@ cc:cli_cmd_auth_status a cc:Capability ;
     cc:note_constrained_by "认证状态查询属于网络与外部服务边界" ;
     cc:rel_constrained_by cc:boundary_network .
 
-cc:cli_cmd_self_hosted_runner a cc:Capability ;
-    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
-    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "自托管 runner 受权限与沙箱边界约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
     rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
@@ -12774,6 +12920,13 @@ cc:sdk_cap_permissions a cc:AgentSDK ;
     cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_constrained_by "SDK 权限控制受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:sdk_cap_sessions a cc:AgentSDK ;
+    rdfs:label "SDK 会话持久与恢复能力" ;
+    rdfs:comment "SDK 会话可跨多次调用保持上下文，支持后续 resume 或 fork；会话存储可外接" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "SDK 会话衔接恢复机制" ;
+    cc:rel_integrates_with cc:session_resume .
 
 cc:session_script_json a cc:Session ;
     rdfs:label "脚本结构化会话接口 -p JSON / stream-json" ;
@@ -13131,15 +13284,6 @@ cc:settings_project_local a cc:Capability ;
     rdfs:comment "单项目个人覆盖；Claude Code 写入时不纳入 git；allow 规则免工作区信任步骤生效" ;
     cc:licenseStatus "configuration-documentation" .
 
-cc:tool_enter_worktree a cc:Tool ;
-    rdfs:label "EnterWorktree 进入 Git Worktree 工具" ;
-    rdfs:comment "创建隔离 git worktree 并切入，或切换到已有 worktree" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_depends_on "依托 git 工作流隔离能力" ;
-    cc:note_integrates_with "进入 worktree 与计划 worktree 工具属同一 git 工作树链路" ;
-    cc:rel_depends_on cc:cap_git_workflow ;
-    cc:rel_integrates_with cc:tool_plan_worktree .
-
 cc:tool_read a cc:Tool ;
     rdfs:label "Read 文件读取工具" ;
     rdfs:comment "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认" ;
@@ -13162,6 +13306,13 @@ cc:tool_web_fetch a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "外部内容获取与工具通道并列于外部资源访问" ;
     cc:rel_integrates_with cc:cap_mcp_tools .
+
+cc:cli_cmd_self_hosted_runner a cc:Capability ;
+    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
+    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "自托管 runner 受权限与沙箱边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:sa_context a cc:Capability ;
     rdfs:label "子代理上下文：指令层级/Git 快照/预载技能/兄弟名册" ;
@@ -13251,6 +13402,15 @@ cc:session_transcript_storage a cc:MemoryFile ;
     cc:note_integrates_with "保留天数等配置经设置文件与优先级栈生效" ;
     cc:rel_depends_on cc:mem_claude_md ;
     cc:rel_integrates_with cc:settings_precedence .
+
+cc:tool_enter_worktree a cc:Tool ;
+    rdfs:label "EnterWorktree 进入 Git Worktree 工具" ;
+    rdfs:comment "创建隔离 git worktree 并切入，或切换到已有 worktree" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_depends_on "依托 git 工作流隔离能力" ;
+    cc:note_integrates_with "进入 worktree 与计划 worktree 工具属同一 git 工作树链路" ;
+    cc:rel_depends_on cc:cap_git_workflow ;
+    cc:rel_integrates_with cc:tool_plan_worktree .
 
 cc:tool_file_edit a cc:Capability ;
     rdfs:label "文件编辑工具 Edit / Write / NotebookEdit" ;
@@ -13484,51 +13644,6 @@ cc:tool_agent_message a cc:Capability ;
     cc:note_exposes "子代理/队友拆分任务并回传结果" ;
     cc:rel_exposes cc:cap_subagents .
 
-cc:IntegrationArtifact a owl:Class ;
-    rdfs:label "IntegrationArtifact" ;
-    cc:rel_instance_of cc:doc_mcp_server_task_extension,
-        cc:doc_session_project_dir_name_env,
-        cc:doc_team_shared_project_settings_file,
-        cc:entry_2_1_269_plugin_json_output_error_details,
-        cc:entry_2_1_332_runner_setup_terminal_environment_key_hidden_input,
-        cc:feat_artifact_database_row_marker_file,
-        cc:feat_otel_gen_ai_usage_model_operation_spans,
-        cc:feat_plugin_install_marketplace_source,
-        cc:fix_artifact_invitation_link_acceptance,
-        cc:fix_electron_run_as_node_wrapper_env,
-        cc:fix_self_hosted_host_config_snapshot_64mib,
-        cc:fix_session_artifact_history_after_compact_restart,
-        cc:fix_slack_repo_search_github_app_installs,
-        cc:fork_worktree,
-        cc:git_for_windows,
-        cc:otel_assistant_response_event,
-        cc:otel_desktop_service_name,
-        cc:project_directory_layout,
-        cc:team_config_file .
-
-cc:AgentSDK a owl:Class ;
-    rdfs:label "代理 SDK" ;
-    cc:rel_instance_of cc:agent_sdk_python,
-        cc:agent_sdk_typescript,
-        cc:entry_2_1_289_agent_spawn_teammate_shared_id,
-        cc:fix_desktop_subagent_memory_mcp_tools,
-        cc:fix_mcp_serve_agent_registry,
-        cc:fix_subagent_handback_task_id_name,
-        cc:improve_sdk_priority_now_background_fetch,
-        cc:product_openai_agents_sdk,
-        cc:sdk_cap_builtin_tools,
-        cc:sdk_cap_hooks,
-        cc:sdk_cap_permissions,
-        cc:sdk_cap_plugins,
-        cc:sdk_cap_sessions,
-        cc:sdk_cap_skills_memory,
-        cc:sdk_cap_subagents,
-        cc:sdk_cost_usage_track,
-        cc:sdk_external_tools_mcp,
-        cc:sdk_stream_response,
-        cc:sdk_structured_output,
-        cc:sdk_todos_track .
-
 cc:Channel a owl:Class ;
     rdfs:label "Channel" ;
     cc:rel_instance_of cc:cap_slack_searchable_channels_admin_scope,
@@ -13570,6 +13685,30 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:IntegrationArtifact a owl:Class ;
+    rdfs:label "IntegrationArtifact" ;
+    cc:rel_instance_of cc:doc_cloud_env_setup_script_cache,
+        cc:doc_mcp_server_task_extension,
+        cc:doc_self_hosted_runner_health_metrics,
+        cc:doc_session_project_dir_name_env,
+        cc:doc_team_shared_project_settings_file,
+        cc:entry_2_1_269_plugin_json_output_error_details,
+        cc:entry_2_1_332_runner_setup_terminal_environment_key_hidden_input,
+        cc:feat_artifact_database_row_marker_file,
+        cc:feat_otel_gen_ai_usage_model_operation_spans,
+        cc:feat_plugin_install_marketplace_source,
+        cc:fix_artifact_invitation_link_acceptance,
+        cc:fix_electron_run_as_node_wrapper_env,
+        cc:fix_self_hosted_host_config_snapshot_64mib,
+        cc:fix_session_artifact_history_after_compact_restart,
+        cc:fix_slack_repo_search_github_app_installs,
+        cc:fork_worktree,
+        cc:git_for_windows,
+        cc:otel_assistant_response_event,
+        cc:otel_desktop_service_name,
+        cc:project_directory_layout,
+        cc:team_config_file .
+
 cc:Vendor a owl:Class ;
     rdfs:label "Vendor" ;
     cc:rel_instance_of cc:vendor_alibaba,
@@ -13594,17 +13733,17 @@ cc:Vendor a owl:Class ;
         cc:vendor_xai,
         cc:vendor_zhipu .
 
-cc:boundary_network a cc:SecurityBoundary ;
-    rdfs:label "网络与外部服务边界" ;
-    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
-    cc:licenseStatus "boundary-or-capability-derived" .
-
 cc:tool_artifact a cc:Tool ;
     rdfs:label "Artifact 制品发布工具" ;
     rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "制品发布与通知/反馈工具组衔接" ;
     cc:rel_integrates_with cc:tool_schedule_notify .
+
+cc:boundary_network a cc:SecurityBoundary ;
+    rdfs:label "网络与外部服务边界" ;
+    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
+    cc:licenseStatus "boundary-or-capability-derived" .
 
 cc:MemoryFile a owl:Class ;
     rdfs:label "MemoryFile" ;
@@ -13633,6 +13772,35 @@ cc:MemoryFile a owl:Class ;
         cc:session_transcript_storage,
         cc:setting_global_config_file,
         cc:settings_state_dotclaude .
+
+cc:AgentSDK a owl:Class ;
+    rdfs:label "代理 SDK" ;
+    cc:rel_instance_of cc:agent_sdk_python,
+        cc:agent_sdk_typescript,
+        cc:doc_sdk_agent_loop_message_types,
+        cc:doc_sdk_cost_budget_call_scope,
+        cc:doc_sdk_cost_subagent_scope_split,
+        cc:doc_sdk_max_turns_limit,
+        cc:doc_sdk_result_message_limit_subtype,
+        cc:doc_sdk_stream_event_partial_messages,
+        cc:entry_2_1_289_agent_spawn_teammate_shared_id,
+        cc:fix_desktop_subagent_memory_mcp_tools,
+        cc:fix_mcp_serve_agent_registry,
+        cc:fix_subagent_handback_task_id_name,
+        cc:improve_sdk_priority_now_background_fetch,
+        cc:product_openai_agents_sdk,
+        cc:sdk_cap_builtin_tools,
+        cc:sdk_cap_hooks,
+        cc:sdk_cap_permissions,
+        cc:sdk_cap_plugins,
+        cc:sdk_cap_sessions,
+        cc:sdk_cap_skills_memory,
+        cc:sdk_cap_subagents,
+        cc:sdk_cost_usage_track,
+        cc:sdk_external_tools_mcp,
+        cc:sdk_stream_response,
+        cc:sdk_structured_output,
+        cc:sdk_todos_track .
 
 cc:session_compact a cc:Session ;
     rdfs:label "上下文压缩 Compact" ;
@@ -13869,60 +14037,6 @@ cc:model_service_claude a cc:ModelService ;
     cc:licenseStatus "proprietary-model-weights-not-published" ;
     cc:source "https://www.anthropic.com/claude-code" .
 
-cc:PermissionBoundary a owl:Class ;
-    rdfs:label "PermissionBoundary" ;
-    cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
-        cc:cap_skills_namespace_rule_scope,
-        cc:cli_flag_permission_prompt_tool,
-        cc:cli_flag_permission_prompts,
-        cc:cli_flag_safe_mode,
-        cc:cli_restricted_mode,
-        cc:doc_agent_team_permissions_agent_messages,
-        cc:doc_mcp_oauth_pinned_scopes,
-        cc:doc_mcp_project_server_trust_approvals,
-        cc:doc_mcp_tool_call_timeout,
-        cc:doc_non_utf8_file_edit_refusal,
-        cc:doc_perforce_readonly_file_guard,
-        cc:doc_perm_bash_exec_wrapper_find_actions,
-        cc:doc_perm_bash_wrappers_strip,
-        cc:doc_perm_read_deny_image_directory_scope,
-        cc:doc_perm_shell_redirection_target_check,
-        cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
-        cc:doc_permission_rule_input_parameter_match,
-        cc:doc_permission_rule_tool_name_wildcard,
-        cc:doc_session_inline_settings_override_scope,
-        cc:doc_settings_broken_file_error_warning_modes,
-        cc:doc_settings_local_file_git_root_location,
-        cc:doc_settings_managed_precedence_exception,
-        cc:doc_settings_managed_source_status,
-        cc:doc_settings_shared_team_personal_override,
-        cc:doc_settings_team_shared_personal_boundary,
-        cc:doc_subagent_available_tools_restriction,
-        cc:doc_subagent_inline_mcp_server_trust,
-        cc:doc_subagent_mcp_trust_boundary,
-        cc:doc_subagent_output_report_scan,
-        cc:doc_subagent_spawn_restriction,
-        cc:doc_subagent_spawnable_type_restriction,
-        cc:doc_task_tools_subagent_team_inheritance,
-        cc:doc_team_file_ownership_conflict_boundary,
-        cc:doc_team_message_consent_boundary,
-        cc:doc_team_split_pane_tool_rule_boundary,
-        cc:doc_tool_enter_worktree_external_path_approval,
-        cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
-        cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
-        cc:entry_2_1_332_desktop_ignores_short_auto_compact_window_setting,
-        cc:fix_permissionrequest_skill_allow_local_settings,
-        cc:fix_subagent_model_permission_followup_message,
-        cc:fix_web_search_empty_duplicate_domain_list,
-        cc:mem_external_import_approval,
-        cc:perm_add_dir_file_access_not_config_root,
-        cc:perm_file_tool_asterisk_working_directory_scope,
-        cc:perm_rule_canonical_tool_name,
-        cc:settings_managed_non_editable_source,
-        cc:subagent_background_tool_removal_filter,
-        cc:subagent_inherited_tool_pool_first_filter,
-        cc:team_mailbox_delivery_write_success .
-
 cc:Skill a owl:Class ;
     rdfs:label "Skill" ;
     cc:rel_instance_of cc:doc_action_skill_prompt_invocation,
@@ -13977,6 +14091,61 @@ cc:Skill a owl:Class ;
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
 
+cc:PermissionBoundary a owl:Class ;
+    rdfs:label "PermissionBoundary" ;
+    cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
+        cc:cap_skills_namespace_rule_scope,
+        cc:cli_flag_permission_prompt_tool,
+        cc:cli_flag_permission_prompts,
+        cc:cli_flag_safe_mode,
+        cc:cli_restricted_mode,
+        cc:doc_agent_team_permissions_agent_messages,
+        cc:doc_mcp_oauth_pinned_scopes,
+        cc:doc_mcp_project_server_trust_approvals,
+        cc:doc_mcp_tool_call_timeout,
+        cc:doc_non_utf8_file_edit_refusal,
+        cc:doc_perforce_readonly_file_guard,
+        cc:doc_perm_bash_exec_wrapper_find_actions,
+        cc:doc_perm_bash_wrappers_strip,
+        cc:doc_perm_read_deny_image_directory_scope,
+        cc:doc_perm_shell_redirection_target_check,
+        cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
+        cc:doc_permission_rule_input_parameter_match,
+        cc:doc_permission_rule_tool_name_wildcard,
+        cc:doc_session_inline_settings_override_scope,
+        cc:doc_settings_broken_file_error_warning_modes,
+        cc:doc_settings_local_file_git_root_location,
+        cc:doc_settings_managed_precedence_exception,
+        cc:doc_settings_managed_source_status,
+        cc:doc_settings_shared_team_personal_override,
+        cc:doc_settings_team_shared_personal_boundary,
+        cc:doc_subagent_available_tools_restriction,
+        cc:doc_subagent_inline_mcp_server_trust,
+        cc:doc_subagent_mcp_trust_boundary,
+        cc:doc_subagent_output_report_scan,
+        cc:doc_subagent_spawn_restriction,
+        cc:doc_subagent_spawnable_type_restriction,
+        cc:doc_task_tools_subagent_team_inheritance,
+        cc:doc_team_file_ownership_conflict_boundary,
+        cc:doc_team_message_consent_boundary,
+        cc:doc_team_split_pane_tool_rule_boundary,
+        cc:doc_tool_enter_worktree_external_path_approval,
+        cc:doc_worktree_git_redirect_block,
+        cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
+        cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
+        cc:entry_2_1_332_desktop_ignores_short_auto_compact_window_setting,
+        cc:fix_permissionrequest_skill_allow_local_settings,
+        cc:fix_subagent_model_permission_followup_message,
+        cc:fix_web_search_empty_duplicate_domain_list,
+        cc:mem_external_import_approval,
+        cc:perm_add_dir_file_access_not_config_root,
+        cc:perm_file_tool_asterisk_working_directory_scope,
+        cc:perm_rule_canonical_tool_name,
+        cc:settings_managed_non_editable_source,
+        cc:subagent_background_tool_removal_filter,
+        cc:subagent_inherited_tool_pool_first_filter,
+        cc:team_mailbox_delivery_write_success .
+
 cc:cap_subagents a cc:Capability ;
     rdfs:label "子代理编排" ;
     rdfs:comment "主代理拆分专项子任务，生成子代理并汇总结果。" ;
@@ -14015,6 +14184,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_lsp_plugin_server_install_boundary,
         cc:doc_mcp_proxy_auth_header_boundary,
         cc:doc_monitor_websocket_host_deny_boundary,
+        cc:doc_network_egress_default_deny,
+        cc:doc_network_proxy_authorization_source,
         cc:doc_perm_bash_rule_command_text_not_program_boundary,
         cc:doc_pr_steward_security_boundary,
         cc:doc_tool_memory_limit_linux_wsl,
@@ -14063,6 +14234,8 @@ cc:HookEvent a owl:Class ;
     rdfs:label "HookEvent" ;
     cc:rel_instance_of cc:builtin_web_fetch_subagent_hook_scope,
         cc:cli_flag_include_hook_events,
+        cc:doc_self_hosted_checkout_lifecycle_hook,
+        cc:doc_self_hosted_post_session_lifecycle_hook,
         cc:doc_subagent_project_hooks,
         cc:doc_team_hooks_quality_gates,
         cc:feat_idle_prompt_hook_background,
@@ -14242,6 +14415,7 @@ cc:Session a owl:Class ;
         cc:doc_tool_background_command_lifecycle,
         cc:doc_tool_end_conversation_lock_noninteractive_exit,
         cc:doc_worktree_parallel_isolated_sessions,
+        cc:doc_worktree_transcript_follows_checkout,
         cc:entry_2_1_289_remote_env_cloud_session_limit,
         cc:entry_2_1_332_code_mode_resume_script_variables_gone_notice,
         cc:entry_2_1_332_code_mode_worktree_changes_discard_confirmation,
@@ -14613,6 +14787,8 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_oauth_preconfigured_client,
         cc:doc_notebook_replace_cell_output_cleared,
         cc:doc_permission_prompt_comment,
+        cc:doc_self_hosted_mcp_first_turn_wait,
+        cc:doc_self_hosted_runner_idle_release_policy,
         cc:doc_session_script_structured_interfaces,
         cc:doc_session_websearch_call_limit,
         cc:doc_settings_broken_headless_run_skip,

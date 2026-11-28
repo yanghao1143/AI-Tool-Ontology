@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>25</strong> 个类、<strong>1507</strong> 个实例、<strong>2810</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>25</strong> 个类、<strong>1523</strong> 个实例、<strong>2826</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1264,6 +1264,42 @@
 <td>agent.spawn teammate shared agent id across plugin hook events</td>
 <td>official-public-document-entry</td>
 <td>队友派生使用 agent.spawn；同一 agent id 贯穿插件钩子事件，$.agent.list() 暴露 idle 与 waiting 状态。</td>
+</tr>
+<tr>
+<td>doc_sdk_agent_loop_message_types</td>
+<td>SDK agent loop message types（System/Assistant/User/Stream/Result）</td>
+<td>official-public-documentation-entry</td>
+<td>官方 Agent SDK agent-loop 文档：循环按 SystemMessage、AssistantMessage、UserMessage、StreamEvent 与 ResultMessage 输出；ResultMessage 标记循环结束并携带最终结果、用量、成本与会话标识。</td>
+</tr>
+<tr>
+<td>doc_sdk_max_turns_limit</td>
+<td>SDK max_turns / maxTurns 循环回合上限</td>
+<td>official-public-documentation-entry</td>
+<td>官方文档：max_turns（Python）或 maxTurns（TypeScript）限制代理循环；带工具调用的每个回合加最终纯文本响应一回合，超限后循环以结果或限制状态结束。</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_event_partial_messages</td>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>official-public-documentation-entry</td>
+<td>官方文档：开启部分消息后 SDK 输出 StreamEvent，承载原始 API 流式事件与文本/工具输入片段；未开启时不输出该实时流事件。</td>
+</tr>
+<tr>
+<td>doc_sdk_result_message_limit_subtype</td>
+<td>ResultMessage subtype：成功、限额与任务结束状态</td>
+<td>official-public-documentation-entry</td>
+<td>官方文档：ResultMessage 的 subtype 区分任务成功、命中回合/预算限制或其他结束状态；调用方应检查 ResultMessage 获取输出、成本与是否触限，而不是只读取最后一条 AssistantMessage。</td>
+</tr>
+<tr>
+<td>doc_sdk_cost_subagent_scope_split</td>
+<td>成本/用量字段对子代理开销的统计口径</td>
+<td>official-public-documentation-entry</td>
+<td>官方成本追踪文档：顶层 usage 只统计主代理循环，不含子代理；total_cost_usd 与 modelUsage/model_usage 计入子代理请求并按模型拆分；该口径属于 SDK 客户端估算，不是权威账单。</td>
+</tr>
+<tr>
+<td>doc_sdk_cost_budget_call_scope</td>
+<td>maxBudgetUsd / max_budget_usd 仅统计当前 query 调用</td>
+<td>official-public-documentation-entry</td>
+<td>官方文档：预算上限只计入当前 query 调用自身花费；恢复会话时带回的历史累计花费不计入该上限，/clear 后预算按重置后的新会话计数。</td>
 </tr>
 </tbody>
 </table>
@@ -5722,6 +5758,18 @@
 <td>proprietary-cli-flag-documented-publicly</td>
 <td>配合 --environment，为编排器的 Hook 重复添加标签；标签不得包含秘密。</td>
 </tr>
+<tr>
+<td>doc_self_hosted_runner_idle_release_policy</td>
+<td>Runner 空闲会话释放与待机退出策略</td>
+<td>official-public-documentation-entry</td>
+<td>官方自托管参考：release-idle-session-min 在回合结束或会话等待用户后释放空闲槽位；exit-if-unused-min 让未接到任务的待机 Runner 退出；kill-session-after-min 作为卡死会话的最长墙钟上限。</td>
+</tr>
+<tr>
+<td>doc_self_hosted_mcp_first_turn_wait</td>
+<td>自托管会话首轮等待 MCP Server 就绪配置</td>
+<td>official-public-documentation-entry</td>
+<td>官方自托管配置文档：会话可配置在首个回合前等待 MCP 服务器完成连接；与默认不阻塞 alwaysLoad:false 服务器的云会话行为分开建模。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -6076,6 +6124,18 @@
 <td>云端会话项目线程设置应用边界</td>
 <td>proprietary-all-rights-reserved</td>
 <td>云端会话运行在仓库新鲜克隆的云环境中，设置可达来源改变；项目线程不等同本地项目设置文件自动继承，权限规则、Hook 与环境变量需按云端会话边界核对。</td>
+</tr>
+<tr>
+<td>doc_network_egress_default_deny</td>
+<td>自托管部署默认拒绝出站网络访问</td>
+<td>official-public-documentation-entry</td>
+<td>官方部署文档：加固后的自托管环境采用 default-deny egress，只放行显式允许的域名、代理或服务；未列入规则的外部连接不能假设可访问。</td>
+</tr>
+<tr>
+<td>doc_network_proxy_authorization_source</td>
+<td>出站代理授权来源：命令或文件，禁止持久化明文凭证</td>
+<td>official-public-documentation-entry</td>
+<td>官方部署文档：Runner 通过 proxy-authorization-command 或 proxy-authorization-file 获取代理授权；凭证由部署环境提供，条目只记录授权来源边界，不收录令牌值。</td>
 </tr>
 </tbody>
 </table>
@@ -6902,6 +6962,18 @@
 <td>--include-hook-events</td>
 <td>proprietary-cli-flag-documented-publicly</td>
 <td>在输出流中包含 Hook 生命周期事件；SessionStart 与 Setup 始终包含，无需该开关。</td>
+</tr>
+<tr>
+<td>doc_self_hosted_checkout_lifecycle_hook</td>
+<td>自托管 Runner checkout 生命周期钩子</td>
+<td>official-public-documentation-entry</td>
+<td>官方自托管配置文档：checkout 钩子在会话取得仓库检出时运行，可处理检出目录、Git 凭证与失败状态；钩子失败会影响会话启动流程。</td>
+</tr>
+<tr>
+<td>doc_self_hosted_post_session_lifecycle_hook</td>
+<td>自托管 Runner post-session 生命周期钩子</td>
+<td>official-public-documentation-entry</td>
+<td>官方自托管配置文档：post-session 钩子在会话结束后运行，用于收尾、状态推送或清理；Runner 为该钩子提供独立超时预算，钩子与会话进程隔离。</td>
 </tr>
 </tbody>
 </table>
@@ -8352,6 +8424,12 @@
 <td>--keep-workers</td>
 <td>proprietary-cli-flag-documented-publicly</td>
 <td>停止后台会话 supervisor 时保留后台会话，供下一个 supervisor 重新连接。</td>
+</tr>
+<tr>
+<td>doc_worktree_transcript_follows_checkout</td>
+<td>Worktree 会话 transcript 随检出目录迁移</td>
+<td>official-public-documentation-entry</td>
+<td>官方 worktree 文档：Claude 进入或退出由 Git 创建的 worktree 时，会话记录跟随新的工作目录；恢复隔离在 worktree 的会话前，Runner/客户端会核验其仍是独立检出。</td>
 </tr>
 </tbody>
 </table>
@@ -26554,6 +26632,102 @@
 <td>integrates with</td>
 <td>Background session 后台会话</td>
 <td>官方 CLI reference 命令行参数；挂载到既有功能锚点。</td>
+</tr>
+<tr>
+<td>SDK agent loop message types（System/Assistant/User/Stream/Result）</td>
+<td>集成</td>
+<td>SDK 会话持久与恢复能力</td>
+<td>消息类型归属 SDK 会话循环接口。</td>
+</tr>
+<tr>
+<td>SDK max_turns / maxTurns 循环回合上限</td>
+<td>受边界约束</td>
+<td>SDK 会话持久与恢复能力</td>
+<td>回合上限约束 SDK 代理循环长度。</td>
+</tr>
+<tr>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>集成</td>
+<td>SDK 实时流式响应接口</td>
+<td>部分消息开关接入 SDK 流式响应接口。</td>
+</tr>
+<tr>
+<td>ResultMessage subtype：成功、限额与任务结束状态</td>
+<td>集成</td>
+<td>SDK 会话持久与恢复能力</td>
+<td>结束状态子类型挂到 SDK 会话结果模型。</td>
+</tr>
+<tr>
+<td>成本/用量字段对子代理开销的统计口径</td>
+<td>集成</td>
+<td>SDK 成本与用量追踪</td>
+<td>子代理成本拆分规则挂到 SDK 成本追踪能力。</td>
+</tr>
+<tr>
+<td>maxBudgetUsd / max_budget_usd 仅统计当前 query 调用</td>
+<td>受边界约束</td>
+<td>SDK 成本与用量追踪</td>
+<td>预算边界限定单次 SDK 调用成本范围。</td>
+</tr>
+<tr>
+<td>自托管 Runner checkout 生命周期钩子</td>
+<td>委派</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner 把仓库检出阶段委派给 checkout 生命周期钩子。</td>
+</tr>
+<tr>
+<td>自托管 Runner post-session 生命周期钩子</td>
+<td>委派</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner 将会话后收尾委派给 post-session 钩子。</td>
+</tr>
+<tr>
+<td>Runner 空闲会话释放与待机退出策略</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>空闲回收与寿命上限属于 Runner 调度策略。</td>
+</tr>
+<tr>
+<td>Runner /healthz 与 /metrics 健康和指标端点</td>
+<td>暴露能力</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner 对外暴露健康检查与指标采集端点。</td>
+</tr>
+<tr>
+<td>自托管会话首轮等待 MCP Server 就绪配置</td>
+<td>集成</td>
+<td>云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server</td>
+<td>首轮 MCP 等待规则挂到既有 MCP 连接行为锚点。</td>
+</tr>
+<tr>
+<td>自托管部署默认拒绝出站网络访问</td>
+<td>受边界约束</td>
+<td>网络与外部服务边界</td>
+<td>默认拒绝出站规则属于网络边界约束。</td>
+</tr>
+<tr>
+<td>出站代理授权来源：命令或文件，禁止持久化明文凭证</td>
+<td>受边界约束</td>
+<td>网络与外部服务边界</td>
+<td>代理授权受网络凭证边界约束。</td>
+</tr>
+<tr>
+<td>云环境 Setup script 与会话缓存边界</td>
+<td>集成</td>
+<td>云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server</td>
+<td>云环境初始化脚本归入会话环境准备制品。</td>
+</tr>
+<tr>
+<td>Worktree 会话 transcript 随检出目录迁移</td>
+<td>集成</td>
+<td>EnterWorktree 进入 Git Worktree 工具</td>
+<td>转录位置跟随 EnterWorktree 创建的工作树会话。</td>
+</tr>
+<tr>
+<td>隔离 Worktree 阻止重定向 Git 命令回主检出</td>
+<td>受边界约束</td>
+<td>EnterWorktree 进入 Git Worktree 工具</td>
+<td>Git 重定向隔离规则约束 Worktree 会话工具调用。</td>
 </tr>
 </tbody>
 </table>
