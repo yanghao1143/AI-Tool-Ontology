@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2400** 个实例、**4320** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2418** 个实例、**4356** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -144,6 +144,7 @@
 | doc_mcp_task_author_capability_negotiation | MCP server author task capability negotiation in _meta clientCapabilities | official-public-documentation-entry | On a 2026-07-28 connection, each tools/call request carries Claude Code client capabilities at params._meta io.modelcontextprotocol/clientCapabilities, with io.modelcontextprotocol/tasks under extensions. A call that cannot become a task omits that extension. |
 | glossary_account_connector | Connector: claude.ai-account MCP server shown beside locally configured servers | official-doc-derived | Official glossary: a connector is an MCP server added to the claude.ai account rather than configured in Claude Code; after account sign-in it appears in /mcp alongside local servers. Organizations can provision connectors and apply per-tool controls. |
 | cli_flag_mcp_config | --mcp-config MCP 配置输入标志 | official-public-documentation | 从 JSON 文件或字符串加载 MCP 服务器；首轮前等待待连接服务器，最长为 MCP_TIMEOUT，缓存工具列表的服务器可跳过等待。 |
+| ch_mcp_protocol_version_change_reconnect_duplicate_call_fix | Changelog fix: MCP connector server protocol-version change reconnects without duplicate or failed calls | capability-derived | 官方 changelog 修复：MCP 连接器工具调用偶发重复执行，或服务器改变所支持的 MCP 协议版本后调用直到重启才失败；修复按协议版本切换后的重连与调用衔接处理。 |
 
 ## 协议 SDK 实现
 
@@ -1154,6 +1155,14 @@
 | setting_vim_insert_mode_remaps | vimInsertModeRemaps Vim 插入模式两键序列映射 | official-doc-derived | 官方 settings-reference：vimInsertModeRemaps 把 Vim 编辑器模式中的两字符插入序列映射为 Escape；每个按键序列必须是两个可打印字符，唯一支持目标为 <Esc>，其他条目被忽略。作用域为用户或托管设置，仓库不能重映射个人按键。 |
 | setting_include_co_authored_by | includeCoAuthoredBy 旧版 Git/PR 署名兼容键 | official-doc-derived | 官方 settings-reference：includeCoAuthoredBy 自 v2.0.62 起被 attribution 替代；旧文件中 false 仍被读取。一旦设置 attribution.commit 或 attribution.pr，规则以 attribution 为准。 |
 | setting_teammate_default_model | teammateDefaultModel 已移除队友默认模型键 | official-doc-derived | 官方 settings-reference：teammateDefaultModel 自 v2.1.234 随 /config 的 Default teammate model 行移除；当前版本设置无效。旧版用于为提示未指定模型的 Agent Teams 队友选择模型别名、完整模型 ID 或 null 跟随主模型。 |
+| doc_execution_environment_local_cloud_remote | Execution environments: Local, Cloud and Remote Control | capability-derived | 官方把代码执行环境区分为本机 Local、Anthropic 管理或组织自托管 Cloud，以及浏览器控制而文件与执行留在本机的 Remote Control；同一代理循环跨环境复用，差异在执行位置与文件可达性。 |
+| doc_claude_access_git_state | Project, terminal, Git state, instructions, memory and configured extensions access set | capability-derived | 在目录中启动后，Claude Code 可访问项目目录及获授权的其他位置、终端命令环境、当前 Git 状态、CLAUDE.md/AGENTS.md、Auto Memory 与已配置扩展；访问仍受权限规则和沙箱约束。 |
+| doc_interrupt_and_queued_steering | Interrupt and steer: Esc cancellation versus queued correction | capability-derived | Esc 立即停止运行中的工具调用并等待下一条指令；未停止时直接输入并回车的修正消息进入队列，当前工具调用结束后在同一回合内被读取并调整下一步。 |
+| doc_delegate_context_direction_not_dictated_steps | Delegation guidance: provide context and direction, do not dictate file-by-file steps | capability-derived | 官方有效协作建议是给出问题、相关位置与方向，由 Claude 决定读取哪些文件和执行哪些命令；该条目只记录使用指导，不等同于子代理委派机制。 |
+| ch_remote_image_over_8000_pixels_scaled_copy_fix | Changelog fix: remote session sends scaled-down copy of PNG, JPEG or WebP over 8,000 pixels per side | capability-derived | 官方 changelog 修复：远程会话发送边长超过 8,000 像素的 PNG、JPEG、WebP 图片会失败；修复后发送缩小副本。 |
+| ch_headless_mcp_auth_after_refused_call_fix | Changelog fix: headless session no longer reports MCP server needing authentication after one refused successful later call | capability-derived | 官方 changelog 修复：headless 会话在一次调用被拒绝后即把 MCP 服务器标为需要认证，即使后续调用成功；修复后认证状态按后续成功调用校正。 |
+| ch_headless_mcp_transient_connect_retry_without_slowest_server | Changelog improvement: headless MCP startup retries transient remote connect failure without waiting for slowest server | capability-derived | 官方 changelog 改进：headless 模式下首个连接瞬时失败的远程 MCP 服务器会重试，不再等待连接最慢的服务器完成。 |
+| ch_workflow_subagent_stalled_connection_restart_fix | Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection | capability-derived | 官方 changelog 修复：Workflow 工具派生的子代理在响应过程中连接停滞数分钟后，会从原始提示重启；修复按停滞连接后的恢复衔接处理。 |
 
 ## 安全与许可边界
 
@@ -1318,6 +1327,9 @@
 | doc_worktree_partial_clone_object_fetch_boundary | Worktree creation in a partial clone requires the starting commit objects to be available | official-doc-derived | Official worktrees documentation: an error naming a partial clone means Claude Code could not fetch every Git object needed for the worktree's starting commit. Follow the repository fetch step named in the message, then retry claude --worktree or start Claude in that worktree. This is a Git object-availability boundary, not a permission grant for an existing checkout. |
 | doc_large_codebase_settings_not_inherited_from_parent | Monorepo project settings do not inherit from parent directories unlike CLAUDE.md loading | official-doc-derived | Official large-codebase documentation: where Claude is launched determines which files it can read or edit without an extra grant, which CLAUDE.md files load at startup, and which project settings apply. Project settings in .claude/settings.json are not inherited from parent directories the way CLAUDE.md files are. Each package .claude/settings.json in the monorepo layout must therefore be self-contained rather than layered on a root file. |
 | doc_artifact_source_type_location_rendered_size_constraint | Artifact source file type, source location and 16 MiB rendered-size publish constraints | official-doc-derived | Official artifacts page constraints: the published source file must be .html, .htm, or .md and decode as UTF-8, or little-endian UTF-16 with its byte-order mark; a file containing the replacement character U+FFFD is refused with the line and column to fix. A source path naming a network host is refused without being read, with the mapped Windows drive exception documented separately. The rendered page must be 16 MiB or smaller; large embedded images are the usual size-cause on publish failure. |
+| doc_artifact_csp_public_cdn_fonts_boundary | Artifact CSP: Google Fonts and five public script CDN hosts; other external images, scripts, stylesheets and fonts blocked | proprietary-all-rights-reserved | 制品页面被封装在 HTML shell 中并受严格 CSP：可加载 Google Fonts 以及 cdnjs、unpkg、Tailwind CDN、jQuery CDN、jsDelivr 选定路径；其他外部图片、脚本、样式表与字体被阻断，页面内其他 CSS/JS 需内联，图片以 data URI 嵌入。 |
+| doc_artifact_viewer_sandbox_origin_allowlist | Artifact viewer sandboxed *.claudeusercontent.com origin and outbound allowlist boundary | proprietary-all-rights-reserved | 查看器在沙箱化 *.claudeusercontent.com 来源加载制品；组织出站网络限制时需将该域名加入允许清单，字体请求可选访问 fonts.googleapis.com 与 fonts.gstatic.com。 |
+| doc_artifact_download_capability_declaration_boundary | Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads | proprietary-all-rights-reserved | 制品生成的 CSV、PNG 等文件下载是 claude.ai 按账号启用的运行时能力；发布时随制品声明下载能力。查看器阻断页面自行启动的普通下载链接与脚本下载，包括 data: 或 blob: URL。 |
 
 ## 模型与托管服务
 
@@ -1428,6 +1440,7 @@
 | doc_cross_session_machine_transport | Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel | official-public-docs-derived | Same-machine messages use a per-session Unix socket or Windows named pipe and never Anthropic servers; another-machine sessions relay through Anthropic servers over Remote Control; cloud sessions receive messages directly through Anthropic servers. |
 | setting_preferred_notification_channel | preferredNotifChannel 任务完成或权限等待的通知渠道选择 | public-documentation-setting-no-source-code | Chooses how Claude Code notifies when a task completes or a permission prompt waits; Mod notifications use the same setting; appears in `/config` as Local notifications. |
 | doc_cross_session_cloud_machine_one_way_reply_boundary | Cross-machine and cloud messages are one-way; cloud session replies cannot use SendMessage | official-doc-derived | Official cross-session messaging documentation: a cloud session, including a self-hosted runner, cannot use SendMessage to answer a message from another machine even when the message carries a reply address; the message still arrives, and the cloud response is read in its transcript at claude.ai/code. To receive a reply from a session on another machine, the local session must be connected to Remote Control before Claude sends; otherwise the message carries no reply address and the receiving Claude cannot answer. |
+| ch_cloud_remote_upload_timeout_30_to_35_seconds_fix | Changelog fix: cloud and Remote Control file upload waits 35 seconds after prior 30-second timeout | capability-derived | 官方 changelog 修复：云端与 Remote Control 会话发送文件时，上传在 30 秒超时刚结束即失败；修复后等待窗口为 35 秒。边界：只记录公开超时调整，不记录传输分片或内部重试算法。 |
 
 ## HookEvent
 
@@ -1733,6 +1746,7 @@
 | setting_plugin_configs | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID | official-doc-derived | Official settings-reference: pluginConfigs stores non-sensitive answers to a plugin's userConfig dialog, keyed by plugin ID. Each entry has an options field mapping option names to strings, numbers, Booleans or string arrays, and an optional mcpServers field holding per-server user configuration. Claude Code writes this key to the user settings file. |
 | setting_plugin_suggestion_marketplaces | pluginSuggestionMarketplaces names sources for contextual plugin install suggestions | official-doc-derived | Official settings reference: this array names marketplaces whose plugins can appear as contextual install suggestions, spinner tips, and pinned entries at the top of the /plugin Discover tab. The built-in first-party frontend-design tip is unaffected; suggestions follow each marketplace entry's relevance declaration. The setting is Managed scope. |
 | setting_disable_command_plugin_sources | disableCommandPluginSources: block marketplace-declared command plugin installation source | official-doc-derived | Official settings-reference: when true, Claude Code never runs the command plugin source, does not install or update command-sourced plugins, and stops loading installed ones; false explicitly allows them. This records the source-switch boundary, not an installed plugin or marketplace catalog. |
+| ch_plugin_marketplace_error_plain_words_and_dependency_listing | Changelog improvement: plain-word marketplace ignore/refusal reason, missing-dependency listing and unfinished install retry | capability-derived | 官方 changelog 改进：插件市场被忽略或拒绝时用普通语言说明原因与处理方式；插件列表标注依赖未安装；更新插件时重试此前未完成的安装。 |
 
 ## Session
 
@@ -1912,6 +1926,7 @@
 | setting_file_checkpointing_enabled | fileCheckpointingEnabled: pre-edit file snapshots enabling /rewind restore | official-doc-derived | Official settings reference: fileCheckpointingEnabled has Claude Code snapshot files before each edit so /rewind can restore them. true snapshots before edits; false does not snapshot, so /rewind cannot restore files. The default is true; CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING turns checkpointing off for one session. In a -p run or Agent SDK session, Claude Code ignores this key unless managed settings set it to false, which keeps checkpointing off; without that false, enable it with the SDK enableFileCheckpointing option or the documented bare -p environment variable. |
 | setting_idle_compaction | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | official-doc-derived | Official settings reference: idle compaction compacts a long conversation you have stepped away from; the next message sends a summary instead of the whole conversation. After compaction the terminal, VS Code chat panel, or desktop app shows the documented idle-compacted notice. It is on by default only for an interactive terminal session, VS Code chat panel, or desktop Code tab on the machine or SSH; auto-compaction must be on; the conversation uses the one-hour prompt cache TTL; context reaches the token threshold, changeable from the default 200,000; and about an hour has passed since the last request with the computer awake until then. Set the key to false to turn idle compaction off. |
 | entry_2_1_332_compaction_summary_attribution_fix | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 | official-public-changelog-entry | 官方 changelog 2.1.332：修复压缩摘要在重新加载、恢复或分叉压缩会话后显示为用户自己的提示，并出现在 Rewind 与提示历史中的归属问题。条目只记录公开会话展示边界，不记录内部摘要算法或提示模板。 |
+| doc_session_independent_fresh_context | Session independence: each new session starts a fresh context window | capability-derived | 新会话默认携带独立上下文窗口，不继承前一会话对话历史；跨会话持久信息依靠 Auto Memory、CLAUDE.md 等显式记忆与指令渠道。 |
 
 ## Skill
 
@@ -1986,6 +2001,7 @@
 | doc_feature_skill_subagent_composition | Skill + Subagent composition: reusable skill spawns isolated parallel workers | official-public-docs-derived | A skill can delegate to subagents for parallel work; subagents run in isolated context and return summarized results, keeping the main conversation focused. |
 | doc_command_skill_chain_six_limit | Command skill chaining: up to six skills in one message | official-public-docs-derived | Official commands documentation: a terminal message can load several skills with separate slash entries; up to six skills may be chained, and trailing text is passed to each as arguments. This records the message-level composition limit, not per-skill internals. |
 | doc_headless_stdin_pipe_and_script_reviewer | Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer | official-doc-derived | Official headless documentation: a non-interactive call reads stdin, so a build log or diff can be piped in and the response redirected out; a package script can wrap claude -p as a project-specific typo linter or reviewer. Piping the diff means the reviewer does not need Bash permission to read it; this entry records the documented script boundary, not a general permission bypass. |
+| ch_foreground_subagent_task_tracking_tools_fix | Changelog fix: foreground subagent keeps enabled TaskCreate/Get/Update/List and TodoWrite tracking tools | capability-derived | 官方 changelog 修复：前台子代理有时缺少已启用的任务跟踪工具 TaskCreate、TaskGet、TaskUpdate、TaskList 或 TodoWrite；修复后跟踪工具随子代理启动配置保留。 |
 
 ## Surface
 
@@ -2050,6 +2066,7 @@
 | setting_default_to_agents_view | defaultToAgentsView: open agent view for bare claude unless agent view is disabled | official-doc-derived | Official settings reference: defaultToAgentsView opens agent view instead of a new conversation when claude runs with no arguments. true opens agent view unless agent view has been turned off; false starts a new conversation for a bare claude invocation. This global config key complements the existing disableAgentView boundary; Claude Code ignores it in settings.json. |
 | setting_ax_screen_reader | axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active | official-doc-derived | Official settings-reference: axScreenReader renders flat text without decorative borders or animations; screen-reader mode uses the classic renderer, so tui has no effect while active, and attached background sessions still render fullscreen. Scope and available values follow the official reference. |
 | setting_claude_in_chrome_default_enabled | claudeInChromeDefaultEnabled 默认启用 Chrome 集成开关 | official-doc-derived | 官方 settings-reference：该键让每次交互式 CLI 会话默认开启 Chrome 集成，无需每次传 --chrome；Remote Control 启动的项目线程会话跟随此键，bypassPermissions 模式除外。v2.1.287 起也适用于 VS Code 扩展会话；从 /chrome 或启动对话框开启默认 Chrome 时写入。 |
+| doc_claude_code_interface_list | Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD | proprietary-all-rights-reserved | 官方列出终端、桌面应用、IDE 扩展、claude.ai/code、Remote Control、Slack 与 CI/CD 管道等交互界面；界面决定呈现与操作方式，底层代理循环保持一致。 |
 
 ## Tool
 
@@ -6565,6 +6582,42 @@
 | claudeInChromeDefaultEnabled 默认启用 Chrome 集成开关 | 暴露接入面 | Claude in Chrome 浏览器集成 | Chrome 默认开启配置挂在既有 Chrome 集成表面锚点下；模式例外与扩展适用版本来自官方文档。 |
 | Session | 归类为 | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 | 集成 | 上下文压缩 Compact | 压缩摘要归属修复挂在既有上下文压缩会话锚点下；来源为官方公开 changelog。 |
+| Capability | 归类为 | Execution environments: Local, Cloud and Remote Control | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Code CLI | 暴露能力 | Execution environments: Local, Cloud and Remote Control | Capability anchor: CLI exposes the public execution-environment workflow distinction |
+| Surface | 归类为 | Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Code CLI | 暴露接入面 | Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD | Surface anchor: CLI product exposes listed access interfaces |
+| Session | 归类为 | Session independence: each new session starts a fresh context window | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 本地 transcript 会话记录 | 依赖 | Session independence: each new session starts a fresh context window | Session anchor: independent fresh context boundary attaches to transcript-backed session |
+| Capability | 归类为 | Project, terminal, Git state, instructions, memory and configured extensions access set | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Code CLI | 暴露能力 | Project, terminal, Git state, instructions, memory and configured extensions access set | Capability anchor: accessible project, terminal, Git state, memory and extension set |
+| Capability | 归类为 | Interrupt and steer: Esc cancellation versus queued correction | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Code CLI | 暴露能力 | Interrupt and steer: Esc cancellation versus queued correction | Capability anchor: interactive interrupt and queued correction controls |
+| Capability | 归类为 | Delegation guidance: provide context and direction, do not dictate file-by-file steps | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Code CLI | 暴露能力 | Delegation guidance: provide context and direction, do not dictate file-by-file steps | Capability anchor: official delegation guidance attaches to CLI usage workflow |
+| SecurityBoundary | 归类为 | Artifact CSP: Google Fonts and five public script CDN hosts; other external images, scripts, stylesheets and fonts blocked | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Artifact source file type, source location and 16 MiB rendered-size publish constraints | 受边界约束 | Artifact CSP: Google Fonts and five public script CDN hosts; other external images, scripts, stylesheets and fonts blocked | SecurityBoundary anchor: CSP allowed/blocked external requests attach to artifact publish constraints |
+| IntegrationArtifact | 归类为 | Compliance API artifact endpoints: list, version-content retrieve and delete | 类到实例的层级归类关系，供按类查询其全部实例 |
+| enableArtifact / disableArtifact Artifact 工具开关 | 集成 | Compliance API artifact endpoints: list, version-content retrieve and delete | IntegrationArtifact anchor: compliance endpoints attach to artifact management surface |
+| SecurityBoundary | 归类为 | Artifact viewer sandboxed *.claudeusercontent.com origin and outbound allowlist boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Artifact source file type, source location and 16 MiB rendered-size publish constraints | 受边界约束 | Artifact viewer sandboxed *.claudeusercontent.com origin and outbound allowlist boundary | SecurityBoundary anchor: viewer origin and outbound allowlist attaches to artifact publish/view constraints |
+| SecurityBoundary | 归类为 | Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Artifact MCP connector calls for viewer live data | 受边界约束 | Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads | SecurityBoundary anchor: declared download capability boundary attaches to artifact live-page capabilities |
+| Protocol | 归类为 | Changelog fix: MCP connector server protocol-version change reconnects without duplicate or failed calls | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Model Context Protocol (MCP) | 集成 | Changelog fix: MCP connector server protocol-version change reconnects without duplicate or failed calls | Protocol anchor: MCP version-change reconnect fix attaches to MCP protocol |
+| Channel | 归类为 | Changelog fix: cloud and Remote Control file upload waits 35 seconds after prior 30-second timeout | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Remote Control 跨设备会话遥控 | 集成 | Changelog fix: cloud and Remote Control file upload waits 35 seconds after prior 30-second timeout | Channel anchor: upload timeout fix attaches to Remote Control file delivery channel |
+| Capability | 归类为 | Changelog fix: remote session sends scaled-down copy of PNG, JPEG or WebP over 8,000 pixels per side | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Remote Control 跨设备会话遥控 | 集成 | Changelog fix: remote session sends scaled-down copy of PNG, JPEG or WebP over 8,000 pixels per side | Capability anchor: remote image scaled-copy fix attaches to Remote Control channel |
+| Capability | 归类为 | Changelog fix: headless session no longer reports MCP server needing authentication after one refused successful later call | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Model Context Protocol (MCP) | 集成 | Changelog fix: headless session no longer reports MCP server needing authentication after one refused successful later call | Capability anchor: headless MCP authentication state correction attaches to MCP protocol |
+| Plugin | 归类为 | Changelog improvement: plain-word marketplace ignore/refusal reason, missing-dependency listing and unfinished install retry | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Code CLI | 集成 | Changelog improvement: plain-word marketplace ignore/refusal reason, missing-dependency listing and unfinished install retry | Plugin anchor: marketplace diagnostics and install retry attach to plugin ecosystem surface |
+| Capability | 归类为 | Changelog improvement: headless MCP startup retries transient remote connect failure without waiting for slowest server | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Model Context Protocol (MCP) | 集成 | Changelog improvement: headless MCP startup retries transient remote connect failure without waiting for slowest server | Capability anchor: headless transient MCP connect retry attaches to MCP protocol |
+| Skill | 归类为 | Changelog fix: foreground subagent keeps enabled TaskCreate/Get/Update/List and TodoWrite tracking tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 子代理编排 | 集成 | Changelog fix: foreground subagent keeps enabled TaskCreate/Get/Update/List and TodoWrite tracking tools | Skill anchor: foreground subagent retained tracking tools attach to subagent capability |
+| Capability | 归类为 | Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 子代理编排 | 集成 | Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection | Capability anchor: workflow subagent stalled-connection recovery attaches to subagent capability |
 
 ## 边界规则
 

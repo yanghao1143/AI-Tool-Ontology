@@ -12042,6 +12042,96 @@
     rdfs:comment "官方 changelog 2.1.332：修复压缩摘要在重新加载、恢复或分叉压缩会话后显示为用户自己的提示，并出现在 Rewind 与提示历史中的归属问题。条目只记录公开会话展示边界，不记录内部摘要算法或提示模板。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:doc_execution_environment_local_cloud_remote a :Capability ;
+    rdfs:label "Execution environments: Local, Cloud and Remote Control" ;
+    rdfs:comment "官方把代码执行环境区分为本机 Local、Anthropic 管理或组织自托管 Cloud，以及浏览器控制而文件与执行留在本机的 Remote Control；同一代理循环跨环境复用，差异在执行位置与文件可达性。" ;
+    :licenseStatus "capability-derived" .
+
+:doc_claude_code_interface_list a :Surface ;
+    rdfs:label "Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD" ;
+    rdfs:comment "官方列出终端、桌面应用、IDE 扩展、claude.ai/code、Remote Control、Slack 与 CI/CD 管道等交互界面；界面决定呈现与操作方式，底层代理循环保持一致。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_session_independent_fresh_context a :Session ;
+    rdfs:label "Session independence: each new session starts a fresh context window" ;
+    rdfs:comment "新会话默认携带独立上下文窗口，不继承前一会话对话历史；跨会话持久信息依靠 Auto Memory、CLAUDE.md 等显式记忆与指令渠道。" ;
+    :licenseStatus "capability-derived" .
+
+:doc_claude_access_git_state a :Capability ;
+    rdfs:label "Project, terminal, Git state, instructions, memory and configured extensions access set" ;
+    rdfs:comment "在目录中启动后，Claude Code 可访问项目目录及获授权的其他位置、终端命令环境、当前 Git 状态、CLAUDE.md/AGENTS.md、Auto Memory 与已配置扩展；访问仍受权限规则和沙箱约束。" ;
+    :licenseStatus "capability-derived" .
+
+:doc_interrupt_and_queued_steering a :Capability ;
+    rdfs:label "Interrupt and steer: Esc cancellation versus queued correction" ;
+    rdfs:comment "Esc 立即停止运行中的工具调用并等待下一条指令；未停止时直接输入并回车的修正消息进入队列，当前工具调用结束后在同一回合内被读取并调整下一步。" ;
+    :licenseStatus "capability-derived" .
+
+:doc_delegate_context_direction_not_dictated_steps a :Capability ;
+    rdfs:label "Delegation guidance: provide context and direction, do not dictate file-by-file steps" ;
+    rdfs:comment "官方有效协作建议是给出问题、相关位置与方向，由 Claude 决定读取哪些文件和执行哪些命令；该条目只记录使用指导，不等同于子代理委派机制。" ;
+    :licenseStatus "capability-derived" .
+
+:doc_artifact_csp_public_cdn_fonts_boundary a :SecurityBoundary ;
+    rdfs:label "Artifact CSP: Google Fonts and five public script CDN hosts; other external images, scripts, stylesheets and fonts blocked" ;
+    rdfs:comment "制品页面被封装在 HTML shell 中并受严格 CSP：可加载 Google Fonts 以及 cdnjs、unpkg、Tailwind CDN、jQuery CDN、jsDelivr 选定路径；其他外部图片、脚本、样式表与字体被阻断，页面内其他 CSS/JS 需内联，图片以 data URI 嵌入。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_artifact_compliance_artifact_endpoints a :IntegrationArtifact ;
+    rdfs:label "Compliance API artifact endpoints: list, version-content retrieve and delete" ;
+    rdfs:comment "Enterprise Compliance API 提供列出组织制品、读取指定版本内容与删除制品的 REST 端点；条目只记录公开端点用途，不记录内部认证或部署拓扑。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_artifact_viewer_sandbox_origin_allowlist a :SecurityBoundary ;
+    rdfs:label "Artifact viewer sandboxed *.claudeusercontent.com origin and outbound allowlist boundary" ;
+    rdfs:comment "查看器在沙箱化 *.claudeusercontent.com 来源加载制品；组织出站网络限制时需将该域名加入允许清单，字体请求可选访问 fonts.googleapis.com 与 fonts.gstatic.com。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_artifact_download_capability_declaration_boundary a :SecurityBoundary ;
+    rdfs:label "Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads" ;
+    rdfs:comment "制品生成的 CSV、PNG 等文件下载是 claude.ai 按账号启用的运行时能力；发布时随制品声明下载能力。查看器阻断页面自行启动的普通下载链接与脚本下载，包括 data: 或 blob: URL。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix a :Protocol ;
+    rdfs:label "Changelog fix: MCP connector server protocol-version change reconnects without duplicate or failed calls" ;
+    rdfs:comment "官方 changelog 修复：MCP 连接器工具调用偶发重复执行，或服务器改变所支持的 MCP 协议版本后调用直到重启才失败；修复按协议版本切换后的重连与调用衔接处理。" ;
+    :licenseStatus "capability-derived" .
+
+:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix a :Channel ;
+    rdfs:label "Changelog fix: cloud and Remote Control file upload waits 35 seconds after prior 30-second timeout" ;
+    rdfs:comment "官方 changelog 修复：云端与 Remote Control 会话发送文件时，上传在 30 秒超时刚结束即失败；修复后等待窗口为 35 秒。边界：只记录公开超时调整，不记录传输分片或内部重试算法。" ;
+    :licenseStatus "capability-derived" .
+
+:ch_remote_image_over_8000_pixels_scaled_copy_fix a :Capability ;
+    rdfs:label "Changelog fix: remote session sends scaled-down copy of PNG, JPEG or WebP over 8,000 pixels per side" ;
+    rdfs:comment "官方 changelog 修复：远程会话发送边长超过 8,000 像素的 PNG、JPEG、WebP 图片会失败；修复后发送缩小副本。" ;
+    :licenseStatus "capability-derived" .
+
+:ch_headless_mcp_auth_after_refused_call_fix a :Capability ;
+    rdfs:label "Changelog fix: headless session no longer reports MCP server needing authentication after one refused successful later call" ;
+    rdfs:comment "官方 changelog 修复：headless 会话在一次调用被拒绝后即把 MCP 服务器标为需要认证，即使后续调用成功；修复后认证状态按后续成功调用校正。" ;
+    :licenseStatus "capability-derived" .
+
+:ch_plugin_marketplace_error_plain_words_and_dependency_listing a :Plugin ;
+    rdfs:label "Changelog improvement: plain-word marketplace ignore/refusal reason, missing-dependency listing and unfinished install retry" ;
+    rdfs:comment "官方 changelog 改进：插件市场被忽略或拒绝时用普通语言说明原因与处理方式；插件列表标注依赖未安装；更新插件时重试此前未完成的安装。" ;
+    :licenseStatus "capability-derived" .
+
+:ch_headless_mcp_transient_connect_retry_without_slowest_server a :Capability ;
+    rdfs:label "Changelog improvement: headless MCP startup retries transient remote connect failure without waiting for slowest server" ;
+    rdfs:comment "官方 changelog 改进：headless 模式下首个连接瞬时失败的远程 MCP 服务器会重试，不再等待连接最慢的服务器完成。" ;
+    :licenseStatus "capability-derived" .
+
+:ch_foreground_subagent_task_tracking_tools_fix a :Skill ;
+    rdfs:label "Changelog fix: foreground subagent keeps enabled TaskCreate/Get/Update/List and TodoWrite tracking tools" ;
+    rdfs:comment "官方 changelog 修复：前台子代理有时缺少已启用的任务跟踪工具 TaskCreate、TaskGet、TaskUpdate、TaskList 或 TodoWrite；修复后跟踪工具随子代理启动配置保留。" ;
+    :licenseStatus "capability-derived" .
+
+:ch_workflow_subagent_stalled_connection_restart_fix a :Capability ;
+    rdfs:label "Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection" ;
+    rdfs:comment "官方 changelog 修复：Workflow 工具派生的子代理在响应过程中连接停滞数分钟后，会从原始提示重启；修复按停滞连接后的恢复衔接处理。" ;
+    :licenseStatus "capability-derived" .
+
 :class:HookEvent :instance_of :hook_specific_output_additional_context ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -25001,3 +25091,111 @@
 
 :entry_2_1_332_compaction_summary_attribution_fix :integrates_with :session_compact ;
     :relationNote "压缩摘要归属修复挂在既有上下文压缩会话锚点下；来源为官方公开 changelog。" .
+
+:class:Capability :instance_of :doc_execution_environment_local_cloud_remote ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:claude_code_cli :exposes :doc_execution_environment_local_cloud_remote ;
+    :relationNote "Capability anchor: CLI exposes the public execution-environment workflow distinction" .
+
+:class:Surface :instance_of :doc_claude_code_interface_list ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:claude_code_cli :exposes_surface :doc_claude_code_interface_list ;
+    :relationNote "Surface anchor: CLI product exposes listed access interfaces" .
+
+:class:Session :instance_of :doc_session_independent_fresh_context ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:session_transcript :depends_on :doc_session_independent_fresh_context ;
+    :relationNote "Session anchor: independent fresh context boundary attaches to transcript-backed session" .
+
+:class:Capability :instance_of :doc_claude_access_git_state ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:claude_code_cli :exposes :doc_claude_access_git_state ;
+    :relationNote "Capability anchor: accessible project, terminal, Git state, memory and extension set" .
+
+:class:Capability :instance_of :doc_interrupt_and_queued_steering ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:claude_code_cli :exposes :doc_interrupt_and_queued_steering ;
+    :relationNote "Capability anchor: interactive interrupt and queued correction controls" .
+
+:class:Capability :instance_of :doc_delegate_context_direction_not_dictated_steps ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:claude_code_cli :exposes :doc_delegate_context_direction_not_dictated_steps ;
+    :relationNote "Capability anchor: official delegation guidance attaches to CLI usage workflow" .
+
+:class:SecurityBoundary :instance_of :doc_artifact_csp_public_cdn_fonts_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_artifact_source_type_location_rendered_size_constraint :constrained_by :doc_artifact_csp_public_cdn_fonts_boundary ;
+    :relationNote "SecurityBoundary anchor: CSP allowed/blocked external requests attach to artifact publish constraints" .
+
+:class:IntegrationArtifact :instance_of :doc_artifact_compliance_artifact_endpoints ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:setting_artifact_tool :integrates_with :doc_artifact_compliance_artifact_endpoints ;
+    :relationNote "IntegrationArtifact anchor: compliance endpoints attach to artifact management surface" .
+
+:class:SecurityBoundary :instance_of :doc_artifact_viewer_sandbox_origin_allowlist ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_artifact_source_type_location_rendered_size_constraint :constrained_by :doc_artifact_viewer_sandbox_origin_allowlist ;
+    :relationNote "SecurityBoundary anchor: viewer origin and outbound allowlist attaches to artifact publish/view constraints" .
+
+:class:SecurityBoundary :instance_of :doc_artifact_download_capability_declaration_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_artifact_mcp_connector_live_data :constrained_by :doc_artifact_download_capability_declaration_boundary ;
+    :relationNote "SecurityBoundary anchor: declared download capability boundary attaches to artifact live-page capabilities" .
+
+:class:Protocol :instance_of :ch_mcp_protocol_version_change_reconnect_duplicate_call_fix ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mcp_protocol :integrates_with :ch_mcp_protocol_version_change_reconnect_duplicate_call_fix ;
+    :relationNote "Protocol anchor: MCP version-change reconnect fix attaches to MCP protocol" .
+
+:class:Channel :instance_of :ch_cloud_remote_upload_timeout_30_to_35_seconds_fix ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:chan_remote_control :integrates_with :ch_cloud_remote_upload_timeout_30_to_35_seconds_fix ;
+    :relationNote "Channel anchor: upload timeout fix attaches to Remote Control file delivery channel" .
+
+:class:Capability :instance_of :ch_remote_image_over_8000_pixels_scaled_copy_fix ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:chan_remote_control :integrates_with :ch_remote_image_over_8000_pixels_scaled_copy_fix ;
+    :relationNote "Capability anchor: remote image scaled-copy fix attaches to Remote Control channel" .
+
+:class:Capability :instance_of :ch_headless_mcp_auth_after_refused_call_fix ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mcp_protocol :integrates_with :ch_headless_mcp_auth_after_refused_call_fix ;
+    :relationNote "Capability anchor: headless MCP authentication state correction attaches to MCP protocol" .
+
+:class:Plugin :instance_of :ch_plugin_marketplace_error_plain_words_and_dependency_listing ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:claude_code_cli :integrates_with :ch_plugin_marketplace_error_plain_words_and_dependency_listing ;
+    :relationNote "Plugin anchor: marketplace diagnostics and install retry attach to plugin ecosystem surface" .
+
+:class:Capability :instance_of :ch_headless_mcp_transient_connect_retry_without_slowest_server ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mcp_protocol :integrates_with :ch_headless_mcp_transient_connect_retry_without_slowest_server ;
+    :relationNote "Capability anchor: headless transient MCP connect retry attaches to MCP protocol" .
+
+:class:Skill :instance_of :ch_foreground_subagent_task_tracking_tools_fix ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:cap_subagents :integrates_with :ch_foreground_subagent_task_tracking_tools_fix ;
+    :relationNote "Skill anchor: foreground subagent retained tracking tools attach to subagent capability" .
+
+:class:Capability :instance_of :ch_workflow_subagent_stalled_connection_restart_fix ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:cap_subagents :integrates_with :ch_workflow_subagent_stalled_connection_restart_fix ;
+    :relationNote "Capability anchor: workflow subagent stalled-connection recovery attaches to subagent capability" .
