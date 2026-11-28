@@ -8217,6 +8217,36 @@
     rdfs:comment "Artifact 发布改动：网络共享路径（\\\\host\\share 路径或 /net 自动挂载）会被拒绝；只有通过 --add-dir 添加的映射网络驱动器允许。" ;
     :licenseStatus "changelog-derived" .
 
+:doc_legal_hipaa_baa_configuration a :SecurityBoundary ;
+    rdfs:label "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界" ;
+    rdfs:comment "组织与 Anthropic 签署 BAA 且启用 HIPAA 后，Claude Code CLI 或 Claude Desktop Code 标签页在本地模式下适用 HIPAA 配置；云会话、Remote Control、移动端及第三方云提供商或网关路由不在该覆盖范围内。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_legal_zdr_organization_configuration a :SecurityBoundary ;
+    rdfs:label "Zero Data Retention (ZDR) 组织级配置覆盖边界" ;
+    rdfs:comment "为相关组织启用 ZDR 的 Claude Code 会话适用零数据保留配置；ZDR 并非对所有组织开放，覆盖范围与未覆盖路由需按官方实施指南逐项核对。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_legal_authentication_oauth_api_key_purpose a :SecurityBoundary ;
+    rdfs:label "OAuth 令牌与 API Key 认证用途区分边界" ;
+    rdfs:comment "Claude Code 通过 OAuth 令牌或 API Key 向 Anthropic 服务器认证；OAuth 面向 Free、Pro、Max、Ultra、Team、Enterprise 订阅购买者及普通原生应用使用，API Key 用于另一类凭证用途，二者不得混同。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_context_agents_md_loads_in_place_of_claude_md a :MemoryFile ;
+    rdfs:label "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载" ;
+    rdfs:comment "会话启动时 CLAUDE.md、自动记忆、MCP 工具名与技能描述进入上下文；AGENTS.md 文件可在该项目指令位置替代 CLAUDE.md 加载，额外输出风格或 --append-system-prompt 文本仍按自身规则加入。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_context_subagent_final_summary_context_saving a :Capability ;
+    rdfs:label "子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文" ;
+    rdfs:comment "子代理可读取所需全部文件；其读取内容不进入主代理上下文，只有最终文本响应连同少量 token 数与时长元数据回传，以此体现上下文节省。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_best_practices_fewer_permission_prompts_allowlist a :PermissionBoundary ;
+    rdfs:label "/fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表" ;
+    rdfs:comment "Manual 模式下若权限提示过于频繁，/fewer-permission-prompts 扫描近期转录中的常见只读 Bash 与 MCP 调用，并把允许项加入 .claude/settings.json；该规则只覆盖被识别为只读的历史调用。" ;
+    :licenseStatus "official-doc-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -17372,3 +17402,57 @@
 
 :change_artifact_publish_refuse_network_share_unmapped :constrained_by :setting_artifact_tool ;
     :relationNote "发布路径拒绝规则受 Artifact 工具配置与边界约束" .
+
+:class:SecurityBoundary :instance_of :doc_legal_hipaa_baa_configuration ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_legal_zdr_organization_configuration ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_legal_authentication_oauth_api_key_purpose ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:MemoryFile :instance_of :doc_context_agents_md_loads_in_place_of_claude_md ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_context_subagent_final_summary_context_saving ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_best_practices_fewer_permission_prompts_allowlist ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_legal_hipaa_baa_configuration :constrained_by :boundary_permission_sandbox ;
+    :relationNote "HIPAA 配置覆盖范围受产品运行模式与路由边界约束" .
+
+:doc_legal_hipaa_baa_configuration :integrates_with :claude_code_cli ;
+    :relationNote "受 HIPAA 配置约束的 CLI 运行形态" .
+
+:doc_legal_zdr_organization_configuration :constrained_by :boundary_permission_sandbox ;
+    :relationNote "ZDR 数据保留边界属于组织合规约束" .
+
+:doc_legal_zdr_organization_configuration :depends_on :model_service_claude ;
+    :relationNote "ZDR 配置作用于 Claude 模型托管会话通道" .
+
+:doc_legal_authentication_oauth_api_key_purpose :constrained_by :boundary_permission_sandbox ;
+    :relationNote "认证凭证用途区分受安全边界约束" .
+
+:doc_legal_authentication_oauth_api_key_purpose :integrates_with :cli_cmd_auth_login ;
+    :relationNote "认证边界挂靠官方登录命令流程" .
+
+:doc_context_agents_md_loads_in_place_of_claude_md :integrates_with :mem_claude_md ;
+    :relationNote "AGENTS.md 与 CLAUDE.md 在项目指令上下文等位" .
+
+:doc_context_agents_md_loads_in_place_of_claude_md :integrates_with :mem_agents_md ;
+    :relationNote "新条目明确 AGENTS.md 自身加载位置与替代关系" .
+
+:doc_context_subagent_final_summary_context_saving :integrates_with :cap_subagents ;
+    :relationNote "回传摘要机制属于子代理编排能力" .
+
+:doc_context_subagent_final_summary_context_saving :integrates_with :ctx_compact_clear ;
+    :relationNote "主体读取隔离与上下文窗口管理相关" .
+
+:doc_best_practices_fewer_permission_prompts_allowlist :constrained_by :boundary_permission_sandbox ;
+    :relationNote "允许列表写入受权限提示边界约束" .
+
+:doc_best_practices_fewer_permission_prompts_allowlist :integrates_with :settings_project_local ;
+    :relationNote "允许项写入项目本地设置文件" .

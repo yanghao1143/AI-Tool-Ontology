@@ -19381,6 +19381,126 @@
         "area": "artifact-publish-path",
         "allowed_exclusion": "mapped-network-drive-added-with-add-dir"
       }
+    },
+    {
+      "id": "doc_legal_hipaa_baa_configuration",
+      "class": "SecurityBoundary",
+      "label": "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界",
+      "license_status": "official-doc-derived",
+      "summary": "组织与 Anthropic 签署 BAA 且启用 HIPAA 后，Claude Code CLI 或 Claude Desktop Code 标签页在本地模式下适用 HIPAA 配置；云会话、Remote Control、移动端及第三方云提供商或网关路由不在该覆盖范围内。",
+      "sources": [
+        "https://code.claude.com/docs/en/legal-and-compliance"
+      ],
+      "attributes": {
+        "area": "compliance-healthcare",
+        "agreement": "Business Associate Agreement",
+        "covered_modes": [
+          "CLI local",
+          "Desktop Code local"
+        ],
+        "excluded_routes": [
+          "cloud session",
+          "Remote Control",
+          "mobile app",
+          "third-party cloud provider",
+          "gateway"
+        ]
+      }
+    },
+    {
+      "id": "doc_legal_zdr_organization_configuration",
+      "class": "SecurityBoundary",
+      "label": "Zero Data Retention (ZDR) 组织级配置覆盖边界",
+      "license_status": "official-doc-derived",
+      "summary": "为相关组织启用 ZDR 的 Claude Code 会话适用零数据保留配置；ZDR 并非对所有组织开放，覆盖范围与未覆盖路由需按官方实施指南逐项核对。",
+      "sources": [
+        "https://code.claude.com/docs/en/legal-and-compliance"
+      ],
+      "attributes": {
+        "area": "compliance-data-retention",
+        "scope": "organization",
+        "availability": "not-all-organizations"
+      }
+    },
+    {
+      "id": "doc_legal_authentication_oauth_api_key_purpose",
+      "class": "SecurityBoundary",
+      "label": "OAuth 令牌与 API Key 认证用途区分边界",
+      "license_status": "official-doc-derived",
+      "summary": "Claude Code 通过 OAuth 令牌或 API Key 向 Anthropic 服务器认证；OAuth 面向 Free、Pro、Max、Ultra、Team、Enterprise 订阅购买者及普通原生应用使用，API Key 用于另一类凭证用途，二者不得混同。",
+      "sources": [
+        "https://code.claude.com/docs/en/legal-and-compliance"
+      ],
+      "attributes": {
+        "area": "authentication",
+        "methods": [
+          "OAuth token",
+          "API key"
+        ],
+        "oauth_plans": [
+          "Free",
+          "Pro",
+          "Max",
+          "Ultra",
+          "Team",
+          "Enterprise"
+        ]
+      }
+    },
+    {
+      "id": "doc_context_agents_md_loads_in_place_of_claude_md",
+      "class": "MemoryFile",
+      "label": "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载",
+      "license_status": "official-doc-derived",
+      "summary": "会话启动时 CLAUDE.md、自动记忆、MCP 工具名与技能描述进入上下文；AGENTS.md 文件可在该项目指令位置替代 CLAUDE.md 加载，额外输出风格或 --append-system-prompt 文本仍按自身规则加入。",
+      "sources": [
+        "https://code.claude.com/docs/en/context-window"
+      ],
+      "attributes": {
+        "area": "startup-context",
+        "alternative_memory_file": "AGENTS.md",
+        "companion_loaded": [
+          "auto memory",
+          "MCP tool names",
+          "skill descriptions"
+        ]
+      }
+    },
+    {
+      "id": "doc_context_subagent_final_summary_context_saving",
+      "class": "Capability",
+      "label": "子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文",
+      "license_status": "official-doc-derived",
+      "summary": "子代理可读取所需全部文件；其读取内容不进入主代理上下文，只有最终文本响应连同少量 token 数与时长元数据回传，以此体现上下文节省。",
+      "sources": [
+        "https://code.claude.com/docs/en/context-window"
+      ],
+      "attributes": {
+        "area": "subagent-context-isolation",
+        "returned_payload": [
+          "final text response",
+          "token count metadata",
+          "duration metadata"
+        ]
+      }
+    },
+    {
+      "id": "doc_best_practices_fewer_permission_prompts_allowlist",
+      "class": "PermissionBoundary",
+      "label": "/fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表",
+      "license_status": "official-doc-derived",
+      "summary": "Manual 模式下若权限提示过于频繁，/fewer-permission-prompts 扫描近期转录中的常见只读 Bash 与 MCP 调用，并把允许项加入 .claude/settings.json；该规则只覆盖被识别为只读的历史调用。",
+      "sources": [
+        "https://code.claude.com/docs/en/best-practices"
+      ],
+      "attributes": {
+        "area": "permission-allowlist",
+        "settings_file": ".claude/settings.json",
+        "scanned_kinds": [
+          "read-only Bash",
+          "MCP calls"
+        ]
+      }
     }
   ],
   "relations": [
@@ -46851,6 +46971,168 @@
       "target_label": "enableArtifact / disableArtifact Artifact 工具开关",
       "source_label": "Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外",
       "channel_or_note": "发布路径拒绝规则受 Artifact 工具配置与边界约束"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_legal_hipaa_baa_configuration",
+      "target_label": "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_legal_zdr_organization_configuration",
+      "target_label": "Zero Data Retention (ZDR) 组织级配置覆盖边界",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_legal_authentication_oauth_api_key_purpose",
+      "target_label": "OAuth 令牌与 API Key 认证用途区分边界",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_context_agents_md_loads_in_place_of_claude_md",
+      "target_label": "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载",
+      "source_label": "MemoryFile",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_context_subagent_final_summary_context_saving",
+      "target_label": "子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_best_practices_fewer_permission_prompts_allowlist",
+      "target_label": "/fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_legal_hipaa_baa_configuration",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "source_label": "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界",
+      "channel_or_note": "HIPAA 配置覆盖范围受产品运行模式与路由边界约束"
+    },
+    {
+      "source_id": "doc_legal_hipaa_baa_configuration",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_cli",
+      "target_label": "Claude Code CLI",
+      "source_label": "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界",
+      "channel_or_note": "受 HIPAA 配置约束的 CLI 运行形态"
+    },
+    {
+      "source_id": "doc_legal_zdr_organization_configuration",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "source_label": "Zero Data Retention (ZDR) 组织级配置覆盖边界",
+      "channel_or_note": "ZDR 数据保留边界属于组织合规约束"
+    },
+    {
+      "source_id": "doc_legal_zdr_organization_configuration",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "model_service_claude",
+      "target_label": "Claude Model / Managed Model Channel",
+      "source_label": "Zero Data Retention (ZDR) 组织级配置覆盖边界",
+      "channel_or_note": "ZDR 配置作用于 Claude 模型托管会话通道"
+    },
+    {
+      "source_id": "doc_legal_authentication_oauth_api_key_purpose",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "source_label": "OAuth 令牌与 API Key 认证用途区分边界",
+      "channel_or_note": "认证凭证用途区分受安全边界约束"
+    },
+    {
+      "source_id": "doc_legal_authentication_oauth_api_key_purpose",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_auth_login",
+      "target_label": "claude auth login 登录命令（--email/--sso/--console）",
+      "source_label": "OAuth 令牌与 API Key 认证用途区分边界",
+      "channel_or_note": "认证边界挂靠官方登录命令流程"
+    },
+    {
+      "source_id": "doc_context_agents_md_loads_in_place_of_claude_md",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "source_label": "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载",
+      "channel_or_note": "AGENTS.md 与 CLAUDE.md 在项目指令上下文等位"
+    },
+    {
+      "source_id": "doc_context_agents_md_loads_in_place_of_claude_md",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_agents_md",
+      "target_label": "AGENTS.md 指令文件",
+      "source_label": "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载",
+      "channel_or_note": "新条目明确 AGENTS.md 自身加载位置与替代关系"
+    },
+    {
+      "source_id": "doc_context_subagent_final_summary_context_saving",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "source_label": "子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文",
+      "channel_or_note": "回传摘要机制属于子代理编排能力"
+    },
+    {
+      "source_id": "doc_context_subagent_final_summary_context_saving",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ctx_compact_clear",
+      "target_label": "压缩、清理与上下文窗口管理",
+      "source_label": "子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文",
+      "channel_or_note": "主体读取隔离与上下文窗口管理相关"
+    },
+    {
+      "source_id": "doc_best_practices_fewer_permission_prompts_allowlist",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "source_label": "/fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表",
+      "channel_or_note": "允许列表写入受权限提示边界约束"
+    },
+    {
+      "source_id": "doc_best_practices_fewer_permission_prompts_allowlist",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_project_local",
+      "target_label": "项目本地设置 .claude/settings.local.json",
+      "source_label": "/fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表",
+      "channel_or_note": "允许项写入项目本地设置文件"
     }
   ],
   "boundaries": [

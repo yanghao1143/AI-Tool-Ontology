@@ -1695,15 +1695,6 @@ cc:community_reimpl a cc:Product ;
     cc:note_constrained_by "第三方重实现受独立许可证边界约束" ;
     cc:rel_constrained_by cc:boundary_license .
 
-cc:ctx_compact_clear a cc:Capability ;
-    rdfs:label "压缩、清理与上下文窗口管理" ;
-    rdfs:comment "/compact 将历史替换为摘要；/clear 清空上下文；/context 查看占用；根目录 CLAUDE.md 在压缩后会重新读入。" ;
-    cc:licenseStatus "session-context-management" ;
-    cc:note_integrates_with "压缩保留摘要，清理重置窗口；根目录指令可重新注入" ;
-    cc:rel_integrates_with cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory",
-        "https://code.claude.com/docs/en/sessions" .
-
 cc:disable_web_fetch_env a cc:Tool ;
     rdfs:label "`CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具" ;
     rdfs:comment "官方 changelog：设置 `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量可关闭 WebFetch 工具；该开关只控制 WebFetch，不替代网络沙箱域名规则。" ;
@@ -1843,6 +1834,19 @@ cc:doc_ask_user_question_timeout a cc:Tool ;
     cc:note_integrates_with "超时设置挂在 AskUserQuestion 提问工具行为上。" ;
     cc:rel_integrates_with cc:tool_ask_user_question ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_best_practices_fewer_permission_prompts_allowlist a cc:PermissionBoundary ;
+    rdfs:label "/fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表" ;
+    rdfs:comment "Manual 模式下若权限提示过于频繁，/fewer-permission-prompts 扫描近期转录中的常见只读 Bash 与 MCP 调用，并把允许项加入 .claude/settings.json；该规则只覆盖被识别为只读的历史调用。" ;
+    cc:attribute_area "permission-allowlist" ;
+    cc:attribute_scanned_kinds "['read-only Bash', 'MCP calls']" ;
+    cc:attribute_settings_file ".claude/settings.json" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "允许列表写入受权限提示边界约束" ;
+    cc:note_integrates_with "允许项写入项目本地设置文件" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:settings_project_local ;
+    cc:source "https://code.claude.com/docs/en/best-practices" .
 
 cc:doc_cache_invalidate_compaction a cc:Capability ;
     rdfs:label "上下文压缩使缓存失效（Compacting the conversation）" ;
@@ -2043,6 +2047,31 @@ cc:doc_computer_use_single_session a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/computer-use" .
 
+cc:doc_context_agents_md_loads_in_place_of_claude_md a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载" ;
+    rdfs:comment "会话启动时 CLAUDE.md、自动记忆、MCP 工具名与技能描述进入上下文；AGENTS.md 文件可在该项目指令位置替代 CLAUDE.md 加载，额外输出风格或 --append-system-prompt 文本仍按自身规则加入。" ;
+    cc:attribute_alternative_memory_file "AGENTS.md" ;
+    cc:attribute_area "startup-context" ;
+    cc:attribute_companion_loaded "['auto memory', 'MCP tool names', 'skill descriptions']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "AGENTS.md 与 CLAUDE.md 在项目指令上下文等位",
+        "新条目明确 AGENTS.md 自身加载位置与替代关系" ;
+    cc:rel_integrates_with cc:mem_agents_md,
+        cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/context-window" .
+
+cc:doc_context_subagent_final_summary_context_saving a cc:Capability ;
+    rdfs:label "子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文" ;
+    rdfs:comment "子代理可读取所需全部文件；其读取内容不进入主代理上下文，只有最终文本响应连同少量 token 数与时长元数据回传，以此体现上下文节省。" ;
+    cc:attribute_area "subagent-context-isolation" ;
+    cc:attribute_returned_payload "['final text response', 'token count metadata', 'duration metadata']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "主体读取隔离与上下文窗口管理相关",
+        "回传摘要机制属于子代理编排能力" ;
+    cc:rel_integrates_with cc:cap_subagents,
+        cc:ctx_compact_clear ;
+    cc:source "https://code.claude.com/docs/en/context-window" .
+
 cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     rdfs:label "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）" ;
     rdfs:comment "Claude GitHub App 为 Action、Code Review 与云端 PR 自动修复共用；权限集统一覆盖这些特性，不能把 Action 所需权限推断为每个特性单独申请。" ;
@@ -2052,6 +2081,46 @@ cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     cc:note_integrates_with "GitHub App 权限集覆盖 Action 集成链路" ;
     cc:rel_integrates_with cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
+
+cc:doc_legal_authentication_oauth_api_key_purpose a cc:SecurityBoundary ;
+    rdfs:label "OAuth 令牌与 API Key 认证用途区分边界" ;
+    rdfs:comment "Claude Code 通过 OAuth 令牌或 API Key 向 Anthropic 服务器认证；OAuth 面向 Free、Pro、Max、Ultra、Team、Enterprise 订阅购买者及普通原生应用使用，API Key 用于另一类凭证用途，二者不得混同。" ;
+    cc:attribute_area "authentication" ;
+    cc:attribute_methods "['OAuth token', 'API key']" ;
+    cc:attribute_oauth_plans "['Free', 'Pro', 'Max', 'Ultra', 'Team', 'Enterprise']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "认证凭证用途区分受安全边界约束" ;
+    cc:note_integrates_with "认证边界挂靠官方登录命令流程" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:cli_cmd_auth_login ;
+    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
+
+cc:doc_legal_hipaa_baa_configuration a cc:SecurityBoundary ;
+    rdfs:label "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界" ;
+    rdfs:comment "组织与 Anthropic 签署 BAA 且启用 HIPAA 后，Claude Code CLI 或 Claude Desktop Code 标签页在本地模式下适用 HIPAA 配置；云会话、Remote Control、移动端及第三方云提供商或网关路由不在该覆盖范围内。" ;
+    cc:attribute_agreement "Business Associate Agreement" ;
+    cc:attribute_area "compliance-healthcare" ;
+    cc:attribute_covered_modes "['CLI local', 'Desktop Code local']" ;
+    cc:attribute_excluded_routes "['cloud session', 'Remote Control', 'mobile app', 'third-party cloud provider', 'gateway']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "HIPAA 配置覆盖范围受产品运行模式与路由边界约束" ;
+    cc:note_integrates_with "受 HIPAA 配置约束的 CLI 运行形态" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
+
+cc:doc_legal_zdr_organization_configuration a cc:SecurityBoundary ;
+    rdfs:label "Zero Data Retention (ZDR) 组织级配置覆盖边界" ;
+    rdfs:comment "为相关组织启用 ZDR 的 Claude Code 会话适用零数据保留配置；ZDR 并非对所有组织开放，覆盖范围与未覆盖路由需按官方实施指南逐项核对。" ;
+    cc:attribute_area "compliance-data-retention" ;
+    cc:attribute_availability "not-all-organizations" ;
+    cc:attribute_scope "organization" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "ZDR 数据保留边界属于组织合规约束" ;
+    cc:note_depends_on "ZDR 配置作用于 Claude 模型托管会话通道" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
 
 cc:doc_local_app_data_cleanup a cc:SecurityBoundary ;
     rdfs:label "本地应用数据清理边界（Local application data cleanup）" ;
@@ -11495,6 +11564,15 @@ cc:community_leak_event a cc:SecurityBoundary ;
     cc:note_constrained_by "泄露背景受许可证边界约束" ;
     cc:rel_constrained_by cc:boundary_license .
 
+cc:ctx_compact_clear a cc:Capability ;
+    rdfs:label "压缩、清理与上下文窗口管理" ;
+    rdfs:comment "/compact 将历史替换为摘要；/clear 清空上下文；/context 查看占用；根目录 CLAUDE.md 在压缩后会重新读入。" ;
+    cc:licenseStatus "session-context-management" ;
+    cc:note_integrates_with "压缩保留摘要，清理重置窗口；根目录指令可重新注入" ;
+    cc:rel_integrates_with cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory",
+        "https://code.claude.com/docs/en/sessions" .
+
 cc:doc_bash_cwd_env_persistence a cc:Capability ;
     rdfs:label "Bash cwd carry-over and non-persistent environment variables" ;
     rdfs:comment "前台退出 0 且结束于项目或附加目录时 cwd 可延续；环境变量不跨命令保留；子代理会话不继承工作目录变更。" ;
@@ -13727,13 +13805,6 @@ cc:mcp_transport_stdio a cc:Protocol ;
     cc:note_connects_via "stdio 是 MCP 协议本地传输实现" ;
     cc:rel_connects_via cc:mcp_protocol .
 
-cc:mem_agents_md a cc:MemoryFile ;
-    rdfs:label "AGENTS.md 指令文件" ;
-    rdfs:comment "供其他编码代理使用的指令文件；无 CLAUDE.md 时由 Claude Code 读取，可与 CLAUDE.md 同时加载" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "AGENTS.md 与 CLAUDE.md 可同时加载；目录顺序先 CLAUDE.md 后 AGENTS.md" ;
-    cc:rel_connects_via cc:mem_claude_md .
-
 cc:perm_rule_allow a cc:PermissionMode ;
     rdfs:label "Allow 权限规则（免手动审批）" ;
     rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
@@ -14009,6 +14080,13 @@ cc:hook_subagent_stop a cc:HookEvent ;
     cc:licenseStatus "SubagentStop 子代理停止事件" ;
     cc:note_delegates_to "子代理停止事件归属子代理编排" ;
     cc:rel_delegates_to cc:cap_subagents .
+
+cc:mem_agents_md a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 指令文件" ;
+    rdfs:comment "供其他编码代理使用的指令文件；无 CLAUDE.md 时由 Claude Code 读取，可与 CLAUDE.md 同时加载" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "AGENTS.md 与 CLAUDE.md 可同时加载；目录顺序先 CLAUDE.md 后 AGENTS.md" ;
+    cc:rel_connects_via cc:mem_claude_md .
 
 cc:mem_subagent_memory a cc:MemoryFile ;
     rdfs:label "子代理独立 Auto Memory 目录" ;
@@ -14418,13 +14496,6 @@ cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
 
-cc:cli_cmd_auth_login a cc:Capability ;
-    rdfs:label "claude auth login 登录命令（--email/--sso/--console）" ;
-    rdfs:comment "登录 Anthropic 账户；--email 预填邮箱，--sso 强制 SSO，--console 以 Console API 用量计费而非订阅" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "登录与认证状态同属认证命令族" ;
-    cc:rel_integrates_with cc:cli_cmd_auth_status .
-
 cc:sa_general a cc:Capability ;
     rdfs:label "General-purpose 通用子代理" ;
     rdfs:comment "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定" ;
@@ -14438,6 +14509,13 @@ cc:tool_read a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "读取文件支撑代码库理解" ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
+
+cc:cli_cmd_auth_login a cc:Capability ;
+    rdfs:label "claude auth login 登录命令（--email/--sso/--console）" ;
+    rdfs:comment "登录 Anthropic 账户；--email 预填邮箱，--sso 强制 SSO，--console 以 Console API 用量计费而非订阅" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "登录与认证状态同属认证命令族" ;
+    cc:rel_integrates_with cc:cli_cmd_auth_status .
 
 cc:cli_cmd_self_hosted_runner a cc:Capability ;
     rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
@@ -14524,11 +14602,6 @@ cc:session_transcript_storage a cc:MemoryFile ;
     cc:rel_depends_on cc:mem_claude_md ;
     cc:rel_integrates_with cc:settings_precedence .
 
-cc:settings_project_local a cc:Capability ;
-    rdfs:label "项目本地设置 .claude/settings.local.json" ;
-    rdfs:comment "单项目个人覆盖；Claude Code 写入时不纳入 git；allow 规则免工作区信任步骤生效" ;
-    cc:licenseStatus "configuration-documentation" .
-
 cc:tool_enter_worktree a cc:Tool ;
     rdfs:label "EnterWorktree 进入 Git Worktree 工具" ;
     rdfs:comment "创建隔离 git worktree 并切入，或切换到已有 worktree" ;
@@ -14589,6 +14662,11 @@ cc:settings_precedence a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "优先级栈中的权限规则受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:settings_project_local a cc:Capability ;
+    rdfs:label "项目本地设置 .claude/settings.local.json" ;
+    rdfs:comment "单项目个人覆盖；Claude Code 写入时不纳入 git；allow 规则免工作区信任步骤生效" ;
+    cc:licenseStatus "configuration-documentation" .
 
 cc:surface_terminal_cli a cc:Surface ;
     rdfs:label "Terminal CLI 终端命令行形态" ;
@@ -14857,16 +14935,6 @@ cc:Vendor a owl:Class ;
         cc:vendor_xai,
         cc:vendor_zhipu .
 
-cc:mem_claude_md a cc:Capability ;
-    rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
-    rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "指令文档是行为引导；强制拦截需用 PreToolUse Hook / 权限规则" ;
-    cc:note_exposes "项目指令在会话启动时进入上下文，随 transcript 衔接后续对话" ;
-    cc:rel_constrained_by cc:boundary_license ;
-    cc:rel_exposes cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:Channel a owl:Class ;
     rdfs:label "Channel" ;
     cc:rel_instance_of cc:add_remote_control_fork_background_session_from_app,
@@ -14891,6 +14959,16 @@ cc:Channel a owl:Class ;
         cc:fix_slack_configure_save_error_clarity,
         cc:fix_slack_thread_other_channel_follow,
         cc:tool_monitor_ws_subprotocols .
+
+cc:mem_claude_md a cc:Capability ;
+    rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
+    rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "指令文档是行为引导；强制拦截需用 PreToolUse Hook / 权限规则" ;
+    cc:note_exposes "项目指令在会话启动时进入上下文，随 transcript 衔接后续对话" ;
+    cc:rel_constrained_by cc:boundary_license ;
+    cc:rel_exposes cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:tool_artifact a cc:Tool ;
     rdfs:label "Artifact 制品发布工具" ;
@@ -14974,6 +15052,7 @@ cc:AgentSDK a owl:Class ;
 cc:MemoryFile a owl:Class ;
     rdfs:label "MemoryFile" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
+        cc:doc_context_agents_md_loads_in_place_of_claude_md,
         cc:doc_subagent_memory_scope_field,
         cc:feat_memory_critical_warn,
         cc:fix_concurrent_claude_json_save_corrupt_report,
@@ -15333,6 +15412,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:cli_flag_safe_mode,
         cc:cli_restricted_mode,
         cc:doc_agent_team_permissions_agent_messages,
+        cc:doc_best_practices_fewer_permission_prompts_allowlist,
         cc:doc_chrome_site_permissions,
         cc:doc_chrome_tools_plan_mode,
         cc:doc_computer_use_accessibility_permission,
@@ -15398,73 +15478,6 @@ cc:plugin_bundle a cc:Plugin ;
         "插件打包技能、代理、Hooks、MCP Server" ;
     cc:rel_bundles cc:hook_lifecycle,
         cc:skill_workflow .
-
-cc:SecurityBoundary a owl:Class ;
-    rdfs:label "安全与许可边界" ;
-    cc:rel_instance_of cc:boundary_license,
-        cc:boundary_network,
-        cc:boundary_permission_sandbox,
-        cc:boundary_trademark,
-        cc:checkpoint_limits,
-        cc:checkpoint_symlink_hardlink_skip,
-        cc:checkpoint_version_control_boundary,
-        cc:ci_secrets_boundary,
-        cc:closed_attestation,
-        cc:community_leak_event,
-        cc:doc_cloud_session_settings_application,
-        cc:doc_computer_use_hidden_apps,
-        cc:doc_local_app_data_cleanup,
-        cc:doc_lsp_plugin_server_install_boundary,
-        cc:doc_mcp_proxy_auth_header_boundary,
-        cc:doc_monitor_websocket_host_deny_boundary,
-        cc:doc_network_egress_default_deny,
-        cc:doc_network_proxy_authorization_source,
-        cc:doc_non_utf8_edit_write_encoding_guard,
-        cc:doc_perm_bash_rule_command_text_not_program_boundary,
-        cc:doc_pr_steward_security_boundary,
-        cc:doc_tool_memory_limit_linux_wsl,
-        cc:entry_2_1_269_gateway_internal_networks_managed_setting,
-        cc:entry_2_1_289_code_review_billing_incomplete_timeout,
-        cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
-        cc:entry_2_1_289_managed_settings_policy_fetch_no_retry,
-        cc:entry_2_1_289_windows_bash_tmpdir_permission,
-        cc:feat_aws_credential_export_timeout_10m,
-        cc:feat_gateway_allow_cidrs,
-        cc:feat_gateway_internal_networks,
-        cc:feat_managed_hook_urls_default_deny,
-        cc:feat_workload_identity_federation,
-        cc:fix_dynamodb_kinesis_connection_auth,
-        cc:fix_external_rules_symlink_approval,
-        cc:fix_gateway_missing_available_models_policy,
-        cc:fix_managed_settings_unreadable_start_warning,
-        cc:fix_mcp_add_managed_plugin_only_refusal,
-        cc:fix_mcp_connector_oauth_registration,
-        cc:fix_mcp_error_credential_value_bearer_basic,
-        cc:fix_mcp_tool_proto_permission_ceiling,
-        cc:fix_mdm_managed_policy_slow_read_timeout_retry,
-        cc:fix_oauth_revoked_login_401_message,
-        cc:fix_percent_encoded_bearer_token_partial_mask,
-        cc:fix_plugin_managed_mcp_signin_description_guard,
-        cc:fix_plugin_org_managed_mcp_signin_tools,
-        cc:fix_plugin_preapproved_tools_managed_rule_boundary,
-        cc:fix_remote_control_policy_disconnect_notice,
-        cc:fix_sandbox_excluded_commands_each_part_must_match,
-        cc:fix_sandbox_temp_disk_full_command_start,
-        cc:fix_secret_zero_width_space_key_redaction,
-        cc:fix_skip_auth_custom_authorization_header,
-        cc:fix_ssh_passphrase_new_host_prompt_worktree_teleport,
-        cc:fix_url_password_punctuation_redaction,
-        cc:fix_user_plugin_rewrite_managed_mcp_signin_desc,
-        cc:perm_protected_paths,
-        cc:plugin_tier,
-        cc:sdk_claude_branding_allowed_terms,
-        cc:sdk_third_party_claude_login_terms_boundary,
-        cc:sdk_third_party_login_terms_boundary,
-        cc:team_no_nested_teams_boundary,
-        cc:team_permission_prompt_relay_boundary,
-        cc:team_single_session_boundary,
-        cc:tool_monitor_ws_binary_frame_boundary,
-        cc:workspace_trust_scope .
 
 cc:HookEvent a owl:Class ;
     rdfs:label "HookEvent" ;
@@ -15620,6 +15633,76 @@ cc:PermissionMode a owl:Class ;
         cc:setting_block_writes_outside,
         cc:setting_chrome_mcp_allow,
         cc:setting_deny_instead_prompting .
+
+cc:SecurityBoundary a owl:Class ;
+    rdfs:label "安全与许可边界" ;
+    cc:rel_instance_of cc:boundary_license,
+        cc:boundary_network,
+        cc:boundary_permission_sandbox,
+        cc:boundary_trademark,
+        cc:checkpoint_limits,
+        cc:checkpoint_symlink_hardlink_skip,
+        cc:checkpoint_version_control_boundary,
+        cc:ci_secrets_boundary,
+        cc:closed_attestation,
+        cc:community_leak_event,
+        cc:doc_cloud_session_settings_application,
+        cc:doc_computer_use_hidden_apps,
+        cc:doc_legal_authentication_oauth_api_key_purpose,
+        cc:doc_legal_hipaa_baa_configuration,
+        cc:doc_legal_zdr_organization_configuration,
+        cc:doc_local_app_data_cleanup,
+        cc:doc_lsp_plugin_server_install_boundary,
+        cc:doc_mcp_proxy_auth_header_boundary,
+        cc:doc_monitor_websocket_host_deny_boundary,
+        cc:doc_network_egress_default_deny,
+        cc:doc_network_proxy_authorization_source,
+        cc:doc_non_utf8_edit_write_encoding_guard,
+        cc:doc_perm_bash_rule_command_text_not_program_boundary,
+        cc:doc_pr_steward_security_boundary,
+        cc:doc_tool_memory_limit_linux_wsl,
+        cc:entry_2_1_269_gateway_internal_networks_managed_setting,
+        cc:entry_2_1_289_code_review_billing_incomplete_timeout,
+        cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
+        cc:entry_2_1_289_managed_settings_policy_fetch_no_retry,
+        cc:entry_2_1_289_windows_bash_tmpdir_permission,
+        cc:feat_aws_credential_export_timeout_10m,
+        cc:feat_gateway_allow_cidrs,
+        cc:feat_gateway_internal_networks,
+        cc:feat_managed_hook_urls_default_deny,
+        cc:feat_workload_identity_federation,
+        cc:fix_dynamodb_kinesis_connection_auth,
+        cc:fix_external_rules_symlink_approval,
+        cc:fix_gateway_missing_available_models_policy,
+        cc:fix_managed_settings_unreadable_start_warning,
+        cc:fix_mcp_add_managed_plugin_only_refusal,
+        cc:fix_mcp_connector_oauth_registration,
+        cc:fix_mcp_error_credential_value_bearer_basic,
+        cc:fix_mcp_tool_proto_permission_ceiling,
+        cc:fix_mdm_managed_policy_slow_read_timeout_retry,
+        cc:fix_oauth_revoked_login_401_message,
+        cc:fix_percent_encoded_bearer_token_partial_mask,
+        cc:fix_plugin_managed_mcp_signin_description_guard,
+        cc:fix_plugin_org_managed_mcp_signin_tools,
+        cc:fix_plugin_preapproved_tools_managed_rule_boundary,
+        cc:fix_remote_control_policy_disconnect_notice,
+        cc:fix_sandbox_excluded_commands_each_part_must_match,
+        cc:fix_sandbox_temp_disk_full_command_start,
+        cc:fix_secret_zero_width_space_key_redaction,
+        cc:fix_skip_auth_custom_authorization_header,
+        cc:fix_ssh_passphrase_new_host_prompt_worktree_teleport,
+        cc:fix_url_password_punctuation_redaction,
+        cc:fix_user_plugin_rewrite_managed_mcp_signin_desc,
+        cc:perm_protected_paths,
+        cc:plugin_tier,
+        cc:sdk_claude_branding_allowed_terms,
+        cc:sdk_third_party_claude_login_terms_boundary,
+        cc:sdk_third_party_login_terms_boundary,
+        cc:team_no_nested_teams_boundary,
+        cc:team_permission_prompt_relay_boundary,
+        cc:team_single_session_boundary,
+        cc:tool_monitor_ws_binary_frame_boundary,
+        cc:workspace_trust_scope .
 
 cc:Session a owl:Class ;
     rdfs:label "Session" ;
@@ -16061,6 +16144,7 @@ cc:Capability a owl:Class ;
         cc:doc_cache_ttl_request_lifetime,
         cc:doc_chrome_prerequisites,
         cc:doc_computer_use_downscaled_screenshots,
+        cc:doc_context_subagent_final_summary_context_saving,
         cc:doc_mcp_oauth_metadata_override,
         cc:doc_mcp_oauth_preconfigured_client,
         cc:doc_notebook_replace_cell_output_cleared,
