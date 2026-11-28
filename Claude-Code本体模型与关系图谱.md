@@ -928,6 +928,48 @@
 | feat_model_switch_keep_effort | 核心能力 | 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 | changelog-derived | 从移动端应用或 claude.ai 切换模型时，若新模型未单独保存 effort，沿用上一模型保存的 effort 级别。 |
 | feat_feedback_draft_not_now | 核心能力 | 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 | changelog-derived | 终端反馈草稿默认停在 Not now；单独行可只发送报告，或同时附带会话 transcript。 |
 | feat_oat02_runner_token_prefix | 核心能力 | 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） | changelog-derived | runner 令牌前缀除 `oat01-` 外新增 `oat02-`；代理规则与日志脱敏需匹配完整令牌值。 |
+| feat_vscode_agent_map | Surface | VS Code agent map 子代理地图（N agents 页脚胶囊） | proprietary-all-rights-reserved | VS Code 扩展的 “N agents” 页脚胶囊打开会话子代理地图；卡片展示每个代理、停止代理操作与只读 transcript。 |
+| feat_vscode_permission_rules_dialog | PermissionMode | VS Code Permission rules 规则对话框 | proprietary-all-rights-reserved | VS Code 权限规则对话框列出规则并可在 user、project、local 设置中增删；启动选项、会话临时规则与托管规则保持只读。 |
+| feat_subagent_auto_mode_handback | 核心能力 | 自动模式子代理回报专用 hand-back 调用 | proprietary-all-rights-reserved | 自动模式下子代理通过专用 hand-back 调用向主代理回报；安全分类器审阅该调用，而不是事后审阅最后一条消息。 |
+| fix_mcp_sdk_entry_skipped_warning | 协议/标准 | type: sdk MCP 条目跳过并告警规则 | open-standard-reference | .mcp.json、设置、插件和代理文件中的 "type": "sdk" MCP 条目会被跳过并告警；只有 SDK 宿主应用能注册进程内服务器。 |
+| fix_mcp_connector_protocol_version_reconnect | Tool | MCP 连接器协议版本切换重复调用与重连修复 | proprietary-all-rights-reserved | MCP 服务器切换支持的协议版本时，连接器工具调用偶尔重复或在重启前失败；该修复区分协议版本变化并避免重复执行。 |
+| fix_remote_session_image_scale_timeout | 核心能力 | 远端会话图片发送缩放副本与上传超时修复 | proprietary-all-rights-reserved | 远端会话中边长超过 8000 像素的 PNG、JPEG、WebP 改发缩放副本；上传在 30 秒超时后延至 35 秒等待完成。 |
+| fix_plugin_install_id_collision_refused | Plugin | 插件安装 ID 近似冲突拒绝规则 | proprietary-all-rights-reserved | 插件 ID 仅以点、连字符、@ 或大小写区分时，安装不得落入另一插件缓存或数据目录；检测到冲突后拒绝安装。 |
+| fix_plugin_missing_version_restores_installed | Plugin | 无版本插件缓存缺失时保留已安装版本规则 | proprietary-all-rights-reserved | 未声明版本的插件在缓存文件缺失时，不再静默恢复来源最新提交，而是保留已安装版本。 |
+| fix_plugin_cache_miss_config_directory_move | Plugin | 插件与市场配置目录迁移后的 cache-miss 修复 | proprietary-all-rights-reserved | home 或配置目录移动后（如绑定挂载 devcontainer），用户插件和市场不再因 cache-miss 加载失败。 |
+| fix_managed_settings_unreadable_start_warning | 安全与许可边界 | 托管设置文件不可读时告警并启动边界 | proprietary-all-rights-reserved | 操作系统拒绝读取托管设置文件时，启动告警并跳过该文件策略；其他读取错误或不可解析文件仍会阻断每个会话。 |
+| fix_plugin_ssh_git_ssh_command | 仓库/分发制品 | 插件市场安装更新遵循 GIT_SSH 与 core.sshCommand | proprietary-all-rights-reserved | 插件和市场经 SSH 安装、更新时使用 GIT_SSH 环境变量或 Git 配置 core.sshCommand 指定的 SSH 程序。 |
+| fix_self_hosted_runner_git_hooks_policy | CI/自动化集成 | 自托管 Runner Git LFS pre-push、hooksPath 与提交签名策略 | proprietary-all-rights-reserved | 自托管 Runner 生命周期 Hook 的 Git 跳过仓库 LFS pre-push Hook、忽略可写系统 core.hooksPath，且不签署提交。 |
+| fix_resume_large_session_parallel_tool_hooks | Session | 大会话恢复保留并行工具调用与 Hook 输出 | proprietary-all-rights-reserved | 恢复 transcript 超过 5 MB 的大会话时，并行工具调用及其 Hook 输出不再从重载对话中丢失。 |
+| fix_cloud_session_persisted_folder_one_day | Session | 云会话持久化项目文件夹一天保留修复 | proprietary-all-rights-reserved | Web 云会话运行约六小时后，保存到持久会话文件夹的文件不再静默丢失；保存内容可保留至一天。 |
+| fix_mcp_tool_search_bare_name | Tool | MCP 工具裸名搜索匹配规则 | open-standard-reference | 工具搜索按完整 mcp__server__tool 名称选择；修复后裸名选择也能返回对应 MCP 工具，不再无匹配。 |
+| fix_mcp_connector_oauth_registration | 安全与许可边界 | MCP OAuth 客户端注册并发与同意边界修复 | open-standard-reference | 修复 MCP OAuth 客户端注册：拒绝同意不再强制重新注册；不混用其他 redirect URI 的注册；并发写入不删除有效注册或保留错配注册。 |
+| fix_mcp_list_changed_loop_cpu | Tool | MCP list_changed 通知紧循环高 CPU 修复 | open-standard-reference | MCP 服务器紧循环发送 list_changed 通知时，不再造成持续高 CPU 和重复工具列表请求。 |
+| fix_plugin_org_managed_mcp_signin_tools | 安全与许可边界 | 用户插件改写组织托管 MCP 登录工具描述边界 | proprietary-all-rights-reserved | 用户安装的插件不得改写组织托管 MCP 服务器登录工具的描述；该边界限制插件对托管 MCP 工具元数据的修改。 |
+| fix_plugin_preapproved_tools_managed_rule_boundary | 安全与许可边界 | 托管 allowManagedPermissionRulesOnly 下插件预批准工具边界 | proprietary-all-rights-reserved | 托管 allowManagedPermissionRulesOnly 时，市场、claude.ai 和 npm 插件不得经 allowed-tools 自行预批准工具；仅官方 Anthropic 来源或托管设置担保来源保留预批准。 |
+| fix_elicitation_block_decision_declined | HookEvent | Elicitation/ElicitationResult block 决策拒绝规则 | open-standard-reference | Elicitation 与 ElicitationResult Hook 返回 {"decision":"block"} 不再被忽略；其语义等同退出码 2，拒绝 MCP 引导请求。 |
+| fix_skill_deny_rule_plugin_delivery_match | PluginSkill | Skill 拒绝规则覆盖插件投递与别名显示名匹配 | proprietary-all-rights-reserved | Skill(anthropic-skills:<name>) 拒绝规则在 Claude Desktop 将技能作为插件投递时同样阻断；Skill(skill:<name>) 拒绝规则匹配技能别名与显示名。 |
+| fix_bash_permission_variable_prefix_sandbox | PermissionMode | Bash 权限规则环境变量前缀与自动沙箱匹配修复 | proprietary-all-rights-reserved | 修复沙箱自动允许命令时，Bash deny/ask 规则漏掉环境变量前缀后展开命令；裸变量赋值出现在命令前的规则跳过问题也一并修复。 |
+| fix_rewind_diff_list_keybinding_alignment | 核心能力 | /rewind 与 /diff 列表快捷键统一规则 | proprietary-all-rights-reserved | /rewind 与 /diff 列表移动到与其他列表相同的 select:* 键绑定动作；旧 messageSelector:* 与 diff:* 重绑定仍可用。 |
+| fix_workflow_list_inline_terminal_size | 核心能力 | /workflows 运行列表内联终端尺寸规则 | proprietary-all-rights-reserved | /workflows 运行列表与其他列表一样按终端内联尺寸显示；提示行在下方出现时标题保持可见。 |
+| fix_plugin_eval_git_minimum_version | Plugin | plugin eval 要求 Git 2.31 或更高版本规则 | proprietary-all-rights-reserved | 已安装 Git 时，claude plugin eval 要求 Git 2.31 或更高；旧版本 Git 运行会被拒绝并提示所需版本。 |
+| fix_artifact_watch_idle_timeout | 核心能力 | 自动武装 Artifact 监听空闲 3.5 小时结束规则 | proprietary-all-rights-reserved | 非用户主动请求而自动武装的 Artifact 监听，在无活动 3.5 小时后结束；再次发布或监听 Artifact 会重新武装。 |
+| fix_plugin_local_marketplace_reload | Plugin | 本地文件夹市场插件 stale 副本与符号链接热重载修复 | proprietary-all-rights-reserved | plugin list、plugin eval、plugin update 不再展示本地文件夹市场安装插件的陈旧副本；符号链接 --plugin-dir 支持热重载。 |
+| fix_plugin_pane_url_render | Plugin | 插件面板 localhost、@、大写主机与 file: 链接渲染修复 | proprietary-all-rights-reserved | 插件面板链接使用 localhost、路径含 @、大写主机名或 file: 路径时不再空白绘制。 |
+| fix_plugin_mod_unsupported_border_fault | Plugin | Mod 不支持边框样式启动冻结与故障隔离修复 | proprietary-all-rights-reserved | Mod 绘制终端不认识的 Box 边框样式时不再冻结或强制退出；故障组件单独失败并给出可读原因。 |
+| fix_plugin_async_handler_region_height_end | Plugin | 插件异步处理器与无高度区域导致会话结束修复 | proprietary-all-rights-reserved | 插件屏幕处理器异步抛错时，监督与会话代理不再结束；无高度且持续增长的插件区域不再造成接口错误结束会话。 |
+| fix_feedback_transcript_redacted_json_lines | MemoryFile | /feedback 导出 transcript 脱敏后 JSON 行有效性修复 | proprietary-all-rights-reserved | /feedback 保存到磁盘的 zip 中，会话 transcript 在密钥脱敏后不再包含无效 JSON 行。 |
+| fix_session_artifact_history_after_compact_restart | IntegrationArtifact | 压缩重启后云会话 Artifact 更新接受修复 | proprietary-all-rights-reserved | 云会话在对话压缩后重启，不再拒绝后续更新已读取或已发布的 Artifact。 |
+| fix_plugin_uninstall_case_id_collision | Plugin | 插件卸载大小写 ID 碰撞移除其他插件修复 | proprietary-all-rights-reserved | 两个插件 ID 仅大小写不同且被卸载插件缺少 enabledPlugins 条目时，不再移除另一个插件及其选项和密钥。 |
+| fix_cloud_session_first_reply_stream_late | Surface | 云会话首条回复流式延迟修复 | proprietary-all-rights-reserved | 云会话首条回复开头文字有时延迟出现；修复后按 Claude 写作过程流式到达。 |
+| fix_mcp_tool_org_blocked_warning_icon | Tool | /mcp 工具列表组织阻断工具警告图标 | open-standard-reference | /mcp 工具列表一次展示更多工具，支持翻页键和鼠标滚动；组织阻断的工具标记警告图标。 |
+| fix_system_prompt_text_and_file_combined | 核心能力 | --system-prompt 文本与文件形式组合规则 | proprietary-all-rights-reserved | --system-prompt 与 --append-system-prompt 同时接受文本和 -file 形式；文件文本先进入提示。 |
+| fix_telemetry_variable_startup_notice | 核心能力 | 设置文件忽略或关闭遥测变量启动提示 | proprietary-all-rights-reserved | 启动通知、/status 与 claude doctor 列出项目设置文件中被忽略或关闭遥测的变量；用于发现未生效的遥测配置。 |
+| fix_gateway_missing_available_models_policy | 安全与许可边界 | 应用网关 availableModels 空或遗漏启动模型告警边界 | proprietary-all-rights-reserved | 托管策略 availableModels 为空，或未包含 Claude Code 启动模型且未设置 model/enforceAvailableModels 时，网关启动给出警告。 |
+| fix_mcp_add_managed_plugin_only_refusal | 安全与许可边界 | 托管仅插件 MCP 策略下 claude mcp add 拒绝规则 | proprietary-all-rights-reserved | 托管设置将 MCP 服务器限制为插件来源时，claude mcp add 不再报成功；它拒绝保存并说明应改用插件注册路径。 |
+| fix_subagent_foreground_task_tools | 核心能力 | 前台子代理任务跟踪工具缺失修复 | proprietary-all-rights-reserved | 已启用任务跟踪工具的会话中，前台子代理不再缺少 TaskCreate/Get/Update/List 与 TodoWrite 工具。 |
+| fix_subagent_reloaded_mcp_tool_definitions_cache | 核心能力 | 恢复子代理与队友重载 MCP 工具定义缓存修复 | open-standard-reference | 恢复后的子代理和队友不再重新渲染已加载的 MCP 工具定义，避免破坏提示缓存。 |
+| fix_session_remote_env_newest_twenty | Session | 云会话与 /remote-env 环境列表最新二十项规则 | proprietary-all-rights-reserved | 云会话创建和 /remote-env 原先只读取账号最新 20 个环境；修复保留该环境列表行为边界，避免遗漏更早环境。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -2276,6 +2318,71 @@
 | 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | effort 保留规则归入分模型模型设置解析 |
 | 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 | 集成 | SendFeedback 反馈草稿工具 | 草稿默认选项属于反馈草稿工具行为 |
 | 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） | 集成 | claude self-hosted-runner 自托管环境注册进程 | 令牌前缀规则依附自托管 runner 注册进程 |
+| VS Code agent map 子代理地图（N agents 页脚胶囊） | 集成 | 子代理编排 | VS Code 地图展示同一会话的子代理卡片、停止操作与只读 transcript |
+| VS Code agent map 子代理地图（N agents 页脚胶囊） | 暴露能力 | 桌面应用 | 地图作为 VS Code 界面能力，附着于代理运行界面 |
+| VS Code Permission rules 规则对话框 | 受边界约束 | 权限与沙箱边界 | 对话框可编辑 user/project/local 规则；托管与会话临时规则只读 |
+| VS Code Permission rules 规则对话框 | 集成 | 项目本地设置 .claude/settings.local.json | 规则写入或读取项目本地设置范围 |
+| 自动模式子代理回报专用 hand-back 调用 | 委派 | Explore 只读探索子代理 | 回报路径作用于子代理向主代理交还结果的环节 |
+| 自动模式子代理回报专用 hand-back 调用 | 集成 | 服务端分类器默认自动模式（auto mode server-side classifier） | 安全分类器审阅专用 hand-back 调用 |
+| type: sdk MCP 条目跳过并告警规则 | 经由协议连通 | Model Context Protocol (MCP) | type: sdk 条目属于 MCP 配置注册边界 |
+| type: sdk MCP 条目跳过并告警规则 | 集成 | type: sdk 进程内 Server（仅 SDK 宿主应用可注册） | 跳过规则与 SDK 宿主进程内服务器注册限制一致 |
+| MCP 连接器协议版本切换重复调用与重连修复 | 经由协议连通 | Model Context Protocol (MCP) | 协议版本切换发生在 MCP 连接器连接阶段 |
+| MCP 连接器协议版本切换重复调用与重连修复 | 集成 | MCP Server 协议版本切换导致工具重复调用或连接失败修复 | 同属 MCP 协议版本导致的重复调用或陈旧连接问题 |
+| 远端会话图片发送缩放副本与上传超时修复 | 集成 | 远端会话超 8000 像素图片发送失败改为缩放副本修复 | 缩放副本修复沿用 8000 像素图片边界 |
+| 远端会话图片发送缩放副本与上传超时修复 | 暴露能力 | Read 文件读取工具 | 缩小后的图片可由 Read 文件读取工具打开 |
+| 插件安装 ID 近似冲突拒绝规则 | 捆绑 | 插件打包单元 | ID 冲突保护作用于插件安装目录、缓存与数据文件夹 |
+| 插件安装 ID 近似冲突拒绝规则 | 受边界约束 | 插件捆绑 MCP 的工具名与作用域命名规则 | 插件标识与工具命名同属稳定标识边界 |
+| 无版本插件缓存缺失时保留已安装版本规则 | 捆绑 | 插件打包单元 | 版本保留规则约束插件包缓存恢复行为 |
+| 插件与市场配置目录迁移后的 cache-miss 修复 | 集成 | 旧 Git 版本 git-subdir 插件安装与缓存不完整修复 | 两者都处理插件缓存缺失导致的加载失败 |
+| 插件与市场配置目录迁移后的 cache-miss 修复 | 捆绑 | 插件打包单元 | 缓存目录属于插件运行时加载单元 |
+| 托管设置文件不可读时告警并启动边界 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 托管设置文件可读性与可解析性构成启动权限边界 |
+| 插件市场安装更新遵循 GIT_SSH 与 core.sshCommand | 依赖 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | SSH 程序选择作用于插件市场 Git 安装与更新流程 |
+| 插件市场安装更新遵循 GIT_SSH 与 core.sshCommand | 集成 | Linux 包管理器安装渠道（apt / dnf / apk 签名仓库） | Git 渠道安装更新遵循配置的 SSH 命令 |
+| 自托管 Runner Git LFS pre-push、hooksPath 与提交签名策略 | 集成 | Action 常用输入参数集 | Runner Git 策略属于 CI 执行环境边界 |
+| 自托管 Runner Git LFS pre-push、hooksPath 与提交签名策略 | 受边界约束 | 权限与沙箱边界 | 跳过 Hook 与不签名提交不扩大 Runner 提交权限 |
+| 大会话恢复保留并行工具调用与 Hook 输出 | 集成 | 本地 transcript 会话记录 | 恢复对象为会话 transcript 中的工具调用与 Hook 输出 |
+| 大会话恢复保留并行工具调用与 Hook 输出 | 经由协议连通 | PreToolUse | 保留输出包含 PreToolUse 等 Hook 记录 |
+| 云会话持久化项目文件夹一天保留修复 | 集成 | Session project directory 会话项目目录布局 | 持久化文件夹按会话项目目录布局保存 |
+| MCP 工具裸名搜索匹配规则 | 经由协议连通 | Model Context Protocol (MCP) | 裸名匹配属于 MCP 工具发现与搜索边界 |
+| MCP 工具裸名搜索匹配规则 | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 工具搜索发生在 MCP 服务器已连接或待加载状态下 |
+| MCP OAuth 客户端注册并发与同意边界修复 | 受边界约束 | 网络与外部服务边界 | OAuth 注册同意与重定向 URI 属于外部连接安全边界 |
+| MCP list_changed 通知紧循环高 CPU 修复 | 经由协议连通 | Model Context Protocol (MCP) | list_changed 是 MCP 动态工具更新通知 |
+| MCP list_changed 通知紧循环高 CPU 修复 | 集成 | MCP list_changed 动态工具更新通知 | 紧循环通知触发重复工具列表请求问题 |
+| 用户插件改写组织托管 MCP 登录工具描述边界 | 受边界约束 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 组织托管 MCP 服务器工具描述受托管配置边界保护 |
+| 托管 allowManagedPermissionRulesOnly 下插件预批准工具边界 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 托管 allowManagedPermissionRulesOnly 限制插件自行预批准 |
+| 托管 allowManagedPermissionRulesOnly 下插件预批准工具边界 | 集成 | 插件捆绑 MCP 的工具名与作用域命名规则 | allowed-tools 预批准与插件工具标识规则相关 |
+| Elicitation/ElicitationResult block 决策拒绝规则 | 集成 | ElicitationResult MCP 输入结果事件 | block 决策处理扩展到 ElicitationResult Hook |
+| Elicitation/ElicitationResult block 决策拒绝规则 | 受边界约束 | Deny 权限规则（阻止调用） | block 决策语义等同拒绝引导请求 |
+| Skill 拒绝规则覆盖插件投递与别名显示名匹配 | 集成 | Skill 技能执行工具 | 拒绝规则在技能执行投递路径生效 |
+| Skill 拒绝规则覆盖插件投递与别名显示名匹配 | 捆绑 | 插件打包单元 | 插件投递的技能受插件包边界约束 |
+| Bash 权限规则环境变量前缀与自动沙箱匹配修复 | 受边界约束 | 权限与沙箱边界 | 环境变量前缀命令匹配受自动沙箱权限规则约束 |
+| Bash 权限规则环境变量前缀与自动沙箱匹配修复 | 集成 | Bash Shell 命令执行工具 | 规则作用于 Bash 命令审批路径 |
+| /rewind 与 /diff 列表快捷键统一规则 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 列表按键规则服务于 rewind 与 diff 会话历史视图 |
+| /workflows 运行列表内联终端尺寸规则 | 暴露能力 | Terminal CLI 终端命令行形态 | Workflow 运行列表是终端 CLI 界面组件 |
+| plugin eval 要求 Git 2.31 或更高版本规则 | 依赖 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | plugin eval 的 Git 版本要求来自安装运行环境 |
+| 自动武装 Artifact 监听空闲 3.5 小时结束规则 | 集成 | Artifact 同时可监听发布数量上限（5 → 10） | 监听数量上限与空闲超时共同约束 Artifact watch 行为 |
+| 自动武装 Artifact 监听空闲 3.5 小时结束规则 | 暴露能力 | Artifact 制品发布工具 | 空闲结束和重新武装由 Artifact 发布/监听触发 |
+| 本地文件夹市场插件 stale 副本与符号链接热重载修复 | 捆绑 | 插件打包单元 | 本地市场插件缓存副本与符号链接目录属于插件包加载单元 |
+| 插件面板 localhost、@、大写主机与 file: 链接渲染修复 | 捆绑 | 插件打包单元 | URL 链接渲染发生在插件面板组件内 |
+| Mod 不支持边框样式启动冻结与故障隔离修复 | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | Mod 组件绘制故障由插件钩子模块隔离处理 |
+| 插件异步处理器与无高度区域导致会话结束修复 | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 异步屏幕处理器与区域绘制属于插件 Mod 运行边界 |
+| /feedback 导出 transcript 脱敏后 JSON 行有效性修复 | 集成 | 本地 transcript 会话记录 | 导出对象是会话记录中的脱敏 transcript |
+| 压缩重启后云会话 Artifact 更新接受修复 | 集成 | 上下文压缩 Compact | 压缩重启后的 Artifact 状态恢复衔接上下文压缩流程 |
+| 压缩重启后云会话 Artifact 更新接受修复 | 暴露能力 | Artifact 制品发布工具 | Artifact 已读或已发布状态决定后续更新是否接受 |
+| 插件卸载大小写 ID 碰撞移除其他插件修复 | 捆绑 | 插件打包单元 | 卸载保护涉及插件选项、密钥与安装目录 |
+| 云会话首条回复流式延迟修复 | 暴露能力 | Web 浏览器形态 | 流式修复作用于云会话 Web 回复界面 |
+| /mcp 工具列表组织阻断工具警告图标 | 经由协议连通 | Model Context Protocol (MCP) | /mcp 列表展示 MCP 服务器工具 |
+| /mcp 工具列表组织阻断工具警告图标 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 组织阻断工具标记来自托管 MCP 配置边界 |
+| --system-prompt 文本与文件形式组合规则 | 集成 | --system-prompt / --system-prompt-file / --system-prompt-snapshot | 文本与文件形式组合属于系统提示命令行参数规则 |
+| 设置文件忽略或关闭遥测变量启动提示 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 启动提示读取项目与托管设置中的遥测变量状态 |
+| 应用网关 availableModels 空或遗漏启动模型告警边界 | 受边界约束 | 托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁） | availableModels、model 与 enforceAvailableModels 构成托管模型策略边界 |
+| 托管仅插件 MCP 策略下 claude mcp add 拒绝规则 | 受边界约束 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 托管仅插件来源限制拒绝手动 mcp add 保存 |
+| 前台子代理任务跟踪工具缺失修复 | 委派 | Foreground subagent 前台子代理 | 任务跟踪工具缺失修复针对前台子代理 |
+| 前台子代理任务跟踪工具缺失修复 | 集成 | 子代理编排 | 工具集合属于子代理编排能力边界 |
+| Workflow 子代理连接停滞时不再从原始提示重启 | 委派 | 子代理编排 | 停滞重启修复作用于 Workflow 派生的子代理 |
+| 恢复子代理与队友重载 MCP 工具定义缓存修复 | 经由协议连通 | Model Context Protocol (MCP) | 重载对象为 MCP 工具定义 |
+| 恢复子代理与队友重载 MCP 工具定义缓存修复 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 子代理与队友上下文缓存避免重复渲染工具定义 |
+| 云会话与 /remote-env 环境列表最新二十项规则 | 集成 | 云会话设置可达范围 | 环境列表读取作用于云会话环境选择范围 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
