@@ -24850,6 +24850,224 @@
           "report with transcript"
         ]
       }
+    },
+    {
+      "id": "doc_otel_telemetry_enable_and_exporter_selection",
+      "class": "Capability",
+      "label": "Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official observability documentation: telemetry is off until CLAUDE_CODE_ENABLE_TELEMETRY=1 is set and at least one exporter is configured. The common configuration sends traces, metrics and events over OTLP HTTP to a collector; SDK per-call env options can pass the exporter configuration to the CLI child process. This records the enablement boundary, not collector credentials or internal telemetry payloads.",
+      "sources": [
+        "https://code.claude.com/docs/en/observability.md"
+      ],
+      "attributes": {
+        "enablement_env": "CLAUDE_CODE_ENABLE_TELEMETRY=1",
+        "exporter_required": true,
+        "transport": "OTLP HTTP"
+      }
+    },
+    {
+      "id": "doc_otel_w3c_trace_context_propagation",
+      "class": "Channel",
+      "label": "SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official observability documentation: when query() runs inside an active application OpenTelemetry span, the SDK injects TRACEPARENT and TRACESTATE into the child process environment. The CLI reads them so claude_code.interaction becomes a child of the application span; OTLP event records emitted during the run carry matching trace_id and span_id for joining events to spans.",
+      "sources": [
+        "https://code.claude.com/docs/en/observability.md"
+      ],
+      "attributes": {
+        "context_fields": [
+          "TRACEPARENT",
+          "TRACESTATE"
+        ],
+        "child_span": "claude_code.interaction"
+      }
+    },
+    {
+      "id": "doc_otel_service_name_and_resource_attributes",
+      "class": "Capability",
+      "label": "OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official observability documentation: the CLI defaults service.name to claude-code. Several agents or SDK services sharing one collector can override the service name and attach deployment metadata through OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES; these values are applied as OpenTelemetry resource attributes on every span, metric and event the agent emits.",
+      "sources": [
+        "https://code.claude.com/docs/en/observability.md"
+      ],
+      "attributes": {
+        "default_service_name": "claude-code",
+        "service_env": "OTEL_SERVICE_NAME",
+        "resource_env": "OTEL_RESOURCE_ATTRIBUTES"
+      }
+    },
+    {
+      "id": "doc_otel_enhanced_agent_loop_trace_spans",
+      "class": "IntegrationArtifact",
+      "label": "Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official observability documentation: with CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1, each agent-loop step becomes an inspectable span. claude_code.interaction wraps one turn; claude_code.llm_request wraps each API call with model, latency and token attributes; claude_code.tool wraps tool invocation with permission-wait and execution child spans; claude_code.hook wraps hook execution. This records public span boundaries, not internal model routing.",
+      "sources": [
+        "https://code.claude.com/docs/en/observability.md"
+      ],
+      "attributes": {
+        "beta_env": "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1",
+        "spans": [
+          "claude_code.interaction",
+          "claude_code.llm_request",
+          "claude_code.tool",
+          "claude_code.hook"
+        ]
+      }
+    },
+    {
+      "id": "doc_large_codebase_launch_directory_access_and_memory_scope",
+      "class": "PermissionBoundary",
+      "label": "Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official large-codebase documentation: launching claude from the repository root exposes every file and loads only the root CLAUDE.md at startup, while a subdirectory launch grants that subtree and loads its CLAUDE.md plus ancestors. Project settings in .claude/settings.json are not inherited from parent directories the way CLAUDE.md files are. The entry records directory-scoped access and memory-loading boundaries.",
+      "sources": [
+        "https://code.claude.com/docs/en/large-codebases.md"
+      ],
+      "attributes": {
+        "root_access": "every file",
+        "subtree_access": "subdirectory plus granted additions",
+        "settings_inheritance": "project settings are not inherited like CLAUDE.md"
+      }
+    },
+    {
+      "id": "doc_large_codebase_additional_directories_cross_package_access",
+      "class": "PermissionBoundary",
+      "label": "additionalDirectories grants sibling package or separate-checkout access outside the working directory",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official large-codebase documentation: a subdirectory launch initially reads and writes only that directory. When a change spans sibling packages or another checked-out repository, additionalDirectories in .claude/settings.json grants access to directories outside the working directory. This records the cross-package authorization mechanism, not a blanket filesystem grant.",
+      "sources": [
+        "https://code.claude.com/docs/en/large-codebases.md"
+      ],
+      "attributes": {
+        "setting": "additionalDirectories",
+        "scope": "directories outside the working directory"
+      }
+    },
+    {
+      "id": "doc_large_codebase_on_demand_skills_plugins_central_conventions",
+      "class": "Plugin",
+      "label": "Centralize stale layered conventions in on-demand skills and centrally owned plugins",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official large-codebase documentation: as per-directory CLAUDE.md files drift, conventions and reference material should move out of always-loaded instructions into mechanisms that load on demand. Skills hold reference material relevant to a task; plugins are versioned bundles of skills, hooks and commands owned centrally by the team maintaining the repository setup.",
+      "sources": [
+        "https://code.claude.com/docs/en/large-codebases.md"
+      ],
+      "attributes": {
+        "on_demand_components": [
+          "Skills",
+          "Plugins"
+        ],
+        "plugin_components": [
+          "skills",
+          "hooks",
+          "commands"
+        ]
+      }
+    },
+    {
+      "id": "doc_large_codebase_sessionstart_hook_plugin_recommendation",
+      "class": "HookEvent",
+      "label": "SessionStart hook maps launch directory to a repository-owned plugin recommendation",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official large-codebase documentation: after conventions live in plugins, a teammate in an unfamiliar tree may lack a signal for the area plugin. A SessionStart hook can read the launch directory from hook input, look it up in a committed path-to-plugin map, and print plain recommendation text to stdout; Claude Code adds that text to context before the first prompt.",
+      "sources": [
+        "https://code.claude.com/docs/en/large-codebases.md"
+      ],
+      "attributes": {
+        "hook": "SessionStart",
+        "input": "launch directory",
+        "output": "plain recommendation text on stdout"
+      }
+    },
+    {
+      "id": "doc_context_window_compaction_survivors",
+      "class": "MemoryContext",
+      "label": "Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official context-window documentation: after compaction, the system prompt and output style still apply; project-root CLAUDE.md and unscoped rules are reinjected from disk; auto memory is reinjected from disk; skill descriptions are rebuilt from current skills and reinjected; a Git status snapshot present at session start is read fresh from the repository. The entry records what survives rather than transcript message contents.",
+      "sources": [
+        "https://code.claude.com/docs/en/context-window.md"
+      ],
+      "attributes": {
+        "survivors": [
+          "system prompt",
+          "output style",
+          "root CLAUDE.md and unscoped rules",
+          "auto memory",
+          "rebuilt skill descriptions",
+          "fresh Git status snapshot"
+        ]
+      }
+    },
+    {
+      "id": "doc_context_window_automatic_compaction_before_limit",
+      "class": "Session",
+      "label": "Automatic compaction runs near the context limit; a full window does not end the session",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official context-window documentation: Claude Code compacts automatically as it approaches the limit, so a full context window does not end the session. The automatic pass follows the same compaction behavior as /compact; users can also run a focused /compact before a long new task, and idle compaction applies separately to conversations left idle.",
+      "sources": [
+        "https://code.claude.com/docs/en/context-window.md"
+      ],
+      "attributes": {
+        "trigger": "near context limit",
+        "manual_focused_command": "/compact",
+        "idle_compaction": "separate setting-driven behavior"
+      }
+    },
+    {
+      "id": "doc_tool_search_model_support_and_platform_defaults",
+      "class": "Capability",
+      "label": "Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official tool-search documentation: tool search is on by default. Models on the SDK unsupported-model list load definitions upfront and no ENABLE_TOOL_SEARCH value overrides that. On Google Cloud Agent Platform, Opus 4.5, Sonnet 4.5, Haiku 4.5 and later default to tool search; earlier platform models load definitions upfront because their serving stack rejects the required beta header, and ENABLE_TOOL_SEARCH cannot override this.",
+      "sources": [
+        "https://code.claude.com/docs/en/tool-search.md"
+      ],
+      "attributes": {
+        "default": "on",
+        "unsupported_model_override": "none",
+        "agent_platform_earlier_models": "upfront definitions due to beta-header rejection"
+      }
+    },
+    {
+      "id": "doc_todo_creation_conditions_for_multistep_work",
+      "class": "Tool",
+      "label": "Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests",
+      "license_status": "official-document-derived-entry",
+      "summary": "Official todo-tracking documentation: in a session with task-tracking tools, Claude creates todos for complex multi-step work requiring three or more distinct actions, user-provided lists with multiple items, longer operations that benefit from progress tracking, and explicit requests to organize work. Very short or single-step requests may skip todos.",
+      "sources": [
+        "https://code.claude.com/docs/en/todo-tracking.md"
+      ],
+      "attributes": {
+        "creation_conditions": [
+          "three-or-more-action complex task",
+          "user-provided multi-item list",
+          "longer operation",
+          "explicit todo request"
+        ],
+        "skipped": "very short or single-step requests"
+      }
+    },
+    {
+      "id": "entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix",
+      "class": "Tool",
+      "label": "Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates",
+      "license_status": "official-changelog-derived-entry",
+      "summary": "Changelog 2.1.332: after several tasks are deleted or updated at once, task IDs no longer reuse values, deleted tasks do not return, and TaskGet no longer lists completed tasks as blockers. This records the task-list consistency boundary; it does not expose internal task storage layout.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog.md"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "fixed_behavior": [
+          "task ID reuse",
+          "deleted task revival",
+          "completed tasks listed as blockers"
+        ]
+      }
     }
   ],
   "relations": [
@@ -57612,6 +57830,123 @@
       "target_id": "tool_send_feedback",
       "target_label": "SendFeedback 反馈草稿工具",
       "channel_or_note": "Feedback draft state anchored to SendFeedback tool entry."
+    },
+    {
+      "source_id": "doc_otel_telemetry_enable_and_exporter_selection",
+      "source_label": "Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "doc_otel_signal_exporters",
+      "target_label": "OpenTelemetry metrics, log events and traces: independent exporter switches and signals",
+      "channel_or_note": "Enablement and exporter selection anchored to existing OTel signal exporter entry."
+    },
+    {
+      "source_id": "doc_otel_w3c_trace_context_propagation",
+      "source_label": "SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_sdk_otel_trace_link_enduser_and_export_control",
+      "target_label": "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control",
+      "channel_or_note": "W3C trace propagation anchored to existing SDK trace-linking entry."
+    },
+    {
+      "source_id": "doc_otel_service_name_and_resource_attributes",
+      "source_label": "OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "feat_otel_resource_attributes",
+      "target_label": "telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）",
+      "channel_or_note": "Service-name and resource tagging anchored to existing fixed telemetry resource-attribute entry."
+    },
+    {
+      "source_id": "doc_otel_enhanced_agent_loop_trace_spans",
+      "source_label": "Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_sdk_otel_trace_link_enduser_and_export_control",
+      "target_label": "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control",
+      "channel_or_note": "Agent-loop span inventory anchored to existing SDK trace-linking entry."
+    },
+    {
+      "source_id": "doc_large_codebase_launch_directory_access_and_memory_scope",
+      "source_label": "Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "doc_large_codebase_layered_claude_md",
+      "target_label": "Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes",
+      "channel_or_note": "Launch-directory access boundary anchored to layered CLAUDE.md entry."
+    },
+    {
+      "source_id": "doc_large_codebase_additional_directories_cross_package_access",
+      "source_label": "additionalDirectories grants sibling package or separate-checkout access outside the working directory",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "perm_additional_dirs",
+      "target_label": "附加工作目录权限范围",
+      "channel_or_note": "Cross-package directory grant anchored to existing additional-directories permission entry."
+    },
+    {
+      "source_id": "doc_large_codebase_on_demand_skills_plugins_central_conventions",
+      "source_label": "Centralize stale layered conventions in on-demand skills and centrally owned plugins",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Centralized convention packaging anchored to existing plugin bundle entry."
+    },
+    {
+      "source_id": "doc_large_codebase_sessionstart_hook_plugin_recommendation",
+      "source_label": "SessionStart hook maps launch directory to a repository-owned plugin recommendation",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "hook_session_start",
+      "target_label": "SessionStart / Setup",
+      "channel_or_note": "Directory-to-plugin recommendation hook anchored to existing SessionStart event entry."
+    },
+    {
+      "source_id": "doc_context_window_compaction_survivors",
+      "source_label": "Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mem_compaction_reinject",
+      "target_label": "压缩后指令重读重注入机制",
+      "channel_or_note": "Compaction survivor inventory anchored to existing post-compaction reinjection entry."
+    },
+    {
+      "source_id": "doc_context_window_automatic_compaction_before_limit",
+      "source_label": "Automatic compaction runs near the context limit; a full window does not end the session",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "session_compact",
+      "target_label": "上下文压缩 Compact",
+      "channel_or_note": "Automatic compaction trigger anchored to existing Compact session entry."
+    },
+    {
+      "source_id": "doc_tool_search_model_support_and_platform_defaults",
+      "source_label": "Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "doc_sdk_tool_search_deferral_optimization_limit",
+      "target_label": "Tool search on-demand deferral, discovery optimization and deployment limits",
+      "channel_or_note": "Model and platform tool-search defaults anchored to existing deferral/limit entry."
+    },
+    {
+      "source_id": "doc_todo_creation_conditions_for_multistep_work",
+      "source_label": "Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_sdk_todo_lifecycle_and_progress_watch",
+      "target_label": "Todo lifecycle states and structured progress-change observation",
+      "channel_or_note": "Todo creation conditions anchored to existing todo lifecycle/progress observation entry."
+    },
+    {
+      "source_id": "entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix",
+      "source_label": "Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "tool_task_update",
+      "target_label": "TaskUpdate 任务状态更新工具",
+      "channel_or_note": "Task-list consistency fix anchored to existing TaskUpdate tool entry."
     }
   ],
   "boundaries": [

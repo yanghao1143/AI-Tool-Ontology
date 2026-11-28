@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>1985</strong> 个实例、<strong>3640</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>1998</strong> 个实例、<strong>3653</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -6904,6 +6904,24 @@
 <td>official-changelog-derived-entry</td>
 <td>Changelog 2.1.332: OpenTelemetry tool_input normally shows only the length of text sent through SendUserMessage or the Cowork message tool; full response logging is controlled by OTEL_LOG_ASSISTANT_RESPONSES=1. This records a telemetry text-content boundary, not a request for credential handling.</td>
 </tr>
+<tr>
+<td>doc_otel_telemetry_enable_and_exporter_selection</td>
+<td>Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected</td>
+<td>official-document-derived-entry</td>
+<td>Official observability documentation: telemetry is off until CLAUDE_CODE_ENABLE_TELEMETRY=1 is set and at least one exporter is configured. The common configuration sends traces, metrics and events over OTLP HTTP to a collector; SDK per-call env options can pass the exporter configuration to the CLI child process. This records the enablement boundary, not collector credentials or internal telemetry payloads.</td>
+</tr>
+<tr>
+<td>doc_otel_service_name_and_resource_attributes</td>
+<td>OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event</td>
+<td>official-document-derived-entry</td>
+<td>Official observability documentation: the CLI defaults service.name to claude-code. Several agents or SDK services sharing one collector can override the service name and attach deployment metadata through OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES; these values are applied as OpenTelemetry resource attributes on every span, metric and event the agent emits.</td>
+</tr>
+<tr>
+<td>doc_tool_search_model_support_and_platform_defaults</td>
+<td>Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH</td>
+<td>official-document-derived-entry</td>
+<td>Official tool-search documentation: tool search is on by default. Models on the SDK unsupported-model list load definitions upfront and no ENABLE_TOOL_SEARCH value overrides that. On Google Cloud Agent Platform, Opus 4.5, Sonnet 4.5, Haiku 4.5 and later default to tool search; earlier platform models load definitions upfront because their serving stack rejects the required beta header, and ENABLE_TOOL_SEARCH cannot override this.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -8000,6 +8018,12 @@
 <td>official-changelog-derived-entry</td>
 <td>Changelog 2.1.332: where feature flags are not fetched (for example clouds or telemetry off), SDK and <code>claude -p</code> mid-turn messages count as the user's from Opus 4.8 onward; relayed text is marked <code>isSynthetic: true</code>. This distinguishes relayed application messages from ordinary user input in the message stream.</td>
 </tr>
+<tr>
+<td>doc_otel_w3c_trace_context_propagation</td>
+<td>SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess</td>
+<td>official-document-derived-entry</td>
+<td>Official observability documentation: when query() runs inside an active application OpenTelemetry span, the SDK injects TRACEPARENT and TRACESTATE into the child process environment. The CLI reads them so claude_code.interaction becomes a child of the application span; OTLP event records emitted during the run carry matching trace_id and span_id for joining events to spans.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="hookevent">HookEvent<a class="headerlink" href="#hookevent" title="Permanent link">&para;</a></h2>
@@ -8522,6 +8546,12 @@
 <td>Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain</td>
 <td>official-doc-derived</td>
 <td>Official Mod events documentation: an on() handler receives the $ API, event e and next; it observes by returning next(e), rewrites by passing a modified event copy, or answers itself. Handlers form a middleware chain before Claude Code native behavior runs.</td>
+</tr>
+<tr>
+<td>doc_large_codebase_sessionstart_hook_plugin_recommendation</td>
+<td>SessionStart hook maps launch directory to a repository-owned plugin recommendation</td>
+<td>official-document-derived-entry</td>
+<td>Official large-codebase documentation: after conventions live in plugins, a teammate in an unfamiliar tree may lack a signal for the area plugin. A SessionStart hook can read the launch directory from hook input, look it up in a committed path-to-plugin map, and print plain recommendation text to stdout; Claude Code adds that text to context before the first prompt.</td>
 </tr>
 </tbody>
 </table>
@@ -9570,6 +9600,12 @@
 <td>official-public-docs-derived</td>
 <td>Official workflows documentation: plugin workflows are placed in the plugin-root <code>workflows/</code> directory or referenced by the plugin manifest <code>workflows</code> field. Plugin workflows are namespaced by plugin name: a plugin named <code>acme-tools</code> whose script <code>meta.name</code> is <code>release-audit</code> runs as <code>/acme-tools:release-audit</code>.</td>
 </tr>
+<tr>
+<td>doc_large_codebase_on_demand_skills_plugins_central_conventions</td>
+<td>Centralize stale layered conventions in on-demand skills and centrally owned plugins</td>
+<td>official-document-derived-entry</td>
+<td>Official large-codebase documentation: as per-directory CLAUDE.md files drift, conventions and reference material should move out of always-loaded instructions into mechanisms that load on demand. Skills hold reference material relevant to a task; plugins are versioned bundles of skills, hooks and commands owned centrally by the team maintaining the repository setup.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="session">Session<a class="headerlink" href="#session" title="Permanent link">&para;</a></h2>
@@ -10422,6 +10458,12 @@
 <td>Store resume seeds temporary config directory; copied credentials and settings differ by SDK</td>
 <td>official-document-derived-entry</td>
 <td>Session-storage documentation: when resume or continue runs against a store, the SDK writes the transcript into a temporary config directory, points CLAUDE_CONFIG_DIR there, and deletes it at run end. TypeScript copies credentials, .claude.json and user settings while stripping incompatible plugin/marketplace and env keys; Python copies credentials and .claude.json only, so settings-file apiKeyHelper authentication may fail on Python resume.</td>
+</tr>
+<tr>
+<td>doc_context_window_automatic_compaction_before_limit</td>
+<td>Automatic compaction runs near the context limit; a full window does not end the session</td>
+<td>official-document-derived-entry</td>
+<td>Official context-window documentation: Claude Code compacts automatically as it approaches the limit, so a full context window does not end the session. The automatic pass follows the same compaction behavior as /compact; users can also run a focused /compact before a long new task, and idle compaction applies separately to conversations left idle.</td>
 </tr>
 </tbody>
 </table>
@@ -12129,6 +12171,18 @@
 <td>Terminal <code>/feedback</code> draft opens on Not now; separate rows send report alone or with transcript</td>
 <td>official-changelog-derived-entry</td>
 <td>Changelog 2.1.332: terminal <code>/feedback</code> drafts open on Not now, with separate rows above to send the report alone or with the transcript. This records the feedback cancellation affordance and submission split; transcript contents remain outside the ontology.</td>
+</tr>
+<tr>
+<td>doc_todo_creation_conditions_for_multistep_work</td>
+<td>Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests</td>
+<td>official-document-derived-entry</td>
+<td>Official todo-tracking documentation: in a session with task-tracking tools, Claude creates todos for complex multi-step work requiring three or more distinct actions, user-provided lists with multiple items, longer operations that benefit from progress tracking, and explicit requests to organize work. Very short or single-step requests may skip todos.</td>
+</tr>
+<tr>
+<td>entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix</td>
+<td>Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates</td>
+<td>official-changelog-derived-entry</td>
+<td>Changelog 2.1.332: after several tasks are deleted or updated at once, task IDs no longer reuse values, deleted tasks do not return, and TaskGet no longer lists completed tasks as blockers. This records the task-list consistency boundary; it does not expose internal task storage layout.</td>
 </tr>
 </tbody>
 </table>
@@ -33982,6 +34036,84 @@
 <td>integrates_with</td>
 <td>SendFeedback 反馈草稿工具</td>
 <td>Feedback draft state anchored to SendFeedback tool entry.</td>
+</tr>
+<tr>
+<td>Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected</td>
+<td>depends_on</td>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>Enablement and exporter selection anchored to existing OTel signal exporter entry.</td>
+</tr>
+<tr>
+<td>SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess</td>
+<td>integrates_with</td>
+<td>Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control</td>
+<td>W3C trace propagation anchored to existing SDK trace-linking entry.</td>
+</tr>
+<tr>
+<td>OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event</td>
+<td>integrates_with</td>
+<td>telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）</td>
+<td>Service-name and resource tagging anchored to existing fixed telemetry resource-attribute entry.</td>
+</tr>
+<tr>
+<td>Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans</td>
+<td>integrates_with</td>
+<td>Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control</td>
+<td>Agent-loop span inventory anchored to existing SDK trace-linking entry.</td>
+</tr>
+<tr>
+<td>Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings</td>
+<td>constrained_by</td>
+<td>Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes</td>
+<td>Launch-directory access boundary anchored to layered CLAUDE.md entry.</td>
+</tr>
+<tr>
+<td>additionalDirectories grants sibling package or separate-checkout access outside the working directory</td>
+<td>integrates_with</td>
+<td>附加工作目录权限范围</td>
+<td>Cross-package directory grant anchored to existing additional-directories permission entry.</td>
+</tr>
+<tr>
+<td>Centralize stale layered conventions in on-demand skills and centrally owned plugins</td>
+<td>integrates_with</td>
+<td>插件打包单元</td>
+<td>Centralized convention packaging anchored to existing plugin bundle entry.</td>
+</tr>
+<tr>
+<td>SessionStart hook maps launch directory to a repository-owned plugin recommendation</td>
+<td>integrates_with</td>
+<td>SessionStart / Setup</td>
+<td>Directory-to-plugin recommendation hook anchored to existing SessionStart event entry.</td>
+</tr>
+<tr>
+<td>Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot</td>
+<td>integrates_with</td>
+<td>压缩后指令重读重注入机制</td>
+<td>Compaction survivor inventory anchored to existing post-compaction reinjection entry.</td>
+</tr>
+<tr>
+<td>Automatic compaction runs near the context limit; a full window does not end the session</td>
+<td>integrates_with</td>
+<td>上下文压缩 Compact</td>
+<td>Automatic compaction trigger anchored to existing Compact session entry.</td>
+</tr>
+<tr>
+<td>Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH</td>
+<td>constrained_by</td>
+<td>Tool search on-demand deferral, discovery optimization and deployment limits</td>
+<td>Model and platform tool-search defaults anchored to existing deferral/limit entry.</td>
+</tr>
+<tr>
+<td>Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests</td>
+<td>integrates_with</td>
+<td>Todo lifecycle states and structured progress-change observation</td>
+<td>Todo creation conditions anchored to existing todo lifecycle/progress observation entry.</td>
+</tr>
+<tr>
+<td>Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates</td>
+<td>integrates_with</td>
+<td>TaskUpdate 任务状态更新工具</td>
+<td>Task-list consistency fix anchored to existing TaskUpdate tool entry.</td>
 </tr>
 </tbody>
 </table>

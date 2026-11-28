@@ -9967,6 +9967,71 @@
     rdfs:comment "Changelog 2.1.332: terminal `/feedback` drafts open on Not now, with separate rows above to send the report alone or with the transcript. This records the feedback cancellation affordance and submission split; transcript contents remain outside the ontology." ;
     :licenseStatus "official-changelog-derived-entry" .
 
+:doc_otel_telemetry_enable_and_exporter_selection a :Capability ;
+    rdfs:label "Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected" ;
+    rdfs:comment "Official observability documentation: telemetry is off until CLAUDE_CODE_ENABLE_TELEMETRY=1 is set and at least one exporter is configured. The common configuration sends traces, metrics and events over OTLP HTTP to a collector; SDK per-call env options can pass the exporter configuration to the CLI child process. This records the enablement boundary, not collector credentials or internal telemetry payloads." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_otel_w3c_trace_context_propagation a :Channel ;
+    rdfs:label "SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess" ;
+    rdfs:comment "Official observability documentation: when query() runs inside an active application OpenTelemetry span, the SDK injects TRACEPARENT and TRACESTATE into the child process environment. The CLI reads them so claude_code.interaction becomes a child of the application span; OTLP event records emitted during the run carry matching trace_id and span_id for joining events to spans." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_otel_service_name_and_resource_attributes a :Capability ;
+    rdfs:label "OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event" ;
+    rdfs:comment "Official observability documentation: the CLI defaults service.name to claude-code. Several agents or SDK services sharing one collector can override the service name and attach deployment metadata through OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES; these values are applied as OpenTelemetry resource attributes on every span, metric and event the agent emits." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_otel_enhanced_agent_loop_trace_spans a :IntegrationArtifact ;
+    rdfs:label "Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans" ;
+    rdfs:comment "Official observability documentation: with CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1, each agent-loop step becomes an inspectable span. claude_code.interaction wraps one turn; claude_code.llm_request wraps each API call with model, latency and token attributes; claude_code.tool wraps tool invocation with permission-wait and execution child spans; claude_code.hook wraps hook execution. This records public span boundaries, not internal model routing." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_large_codebase_launch_directory_access_and_memory_scope a :PermissionBoundary ;
+    rdfs:label "Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings" ;
+    rdfs:comment "Official large-codebase documentation: launching claude from the repository root exposes every file and loads only the root CLAUDE.md at startup, while a subdirectory launch grants that subtree and loads its CLAUDE.md plus ancestors. Project settings in .claude/settings.json are not inherited from parent directories the way CLAUDE.md files are. The entry records directory-scoped access and memory-loading boundaries." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_large_codebase_additional_directories_cross_package_access a :PermissionBoundary ;
+    rdfs:label "additionalDirectories grants sibling package or separate-checkout access outside the working directory" ;
+    rdfs:comment "Official large-codebase documentation: a subdirectory launch initially reads and writes only that directory. When a change spans sibling packages or another checked-out repository, additionalDirectories in .claude/settings.json grants access to directories outside the working directory. This records the cross-package authorization mechanism, not a blanket filesystem grant." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_large_codebase_on_demand_skills_plugins_central_conventions a :Plugin ;
+    rdfs:label "Centralize stale layered conventions in on-demand skills and centrally owned plugins" ;
+    rdfs:comment "Official large-codebase documentation: as per-directory CLAUDE.md files drift, conventions and reference material should move out of always-loaded instructions into mechanisms that load on demand. Skills hold reference material relevant to a task; plugins are versioned bundles of skills, hooks and commands owned centrally by the team maintaining the repository setup." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_large_codebase_sessionstart_hook_plugin_recommendation a :HookEvent ;
+    rdfs:label "SessionStart hook maps launch directory to a repository-owned plugin recommendation" ;
+    rdfs:comment "Official large-codebase documentation: after conventions live in plugins, a teammate in an unfamiliar tree may lack a signal for the area plugin. A SessionStart hook can read the launch directory from hook input, look it up in a committed path-to-plugin map, and print plain recommendation text to stdout; Claude Code adds that text to context before the first prompt." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_context_window_compaction_survivors a :MemoryContext ;
+    rdfs:label "Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot" ;
+    rdfs:comment "Official context-window documentation: after compaction, the system prompt and output style still apply; project-root CLAUDE.md and unscoped rules are reinjected from disk; auto memory is reinjected from disk; skill descriptions are rebuilt from current skills and reinjected; a Git status snapshot present at session start is read fresh from the repository. The entry records what survives rather than transcript message contents." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_context_window_automatic_compaction_before_limit a :Session ;
+    rdfs:label "Automatic compaction runs near the context limit; a full window does not end the session" ;
+    rdfs:comment "Official context-window documentation: Claude Code compacts automatically as it approaches the limit, so a full context window does not end the session. The automatic pass follows the same compaction behavior as /compact; users can also run a focused /compact before a long new task, and idle compaction applies separately to conversations left idle." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_tool_search_model_support_and_platform_defaults a :Capability ;
+    rdfs:label "Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH" ;
+    rdfs:comment "Official tool-search documentation: tool search is on by default. Models on the SDK unsupported-model list load definitions upfront and no ENABLE_TOOL_SEARCH value overrides that. On Google Cloud Agent Platform, Opus 4.5, Sonnet 4.5, Haiku 4.5 and later default to tool search; earlier platform models load definitions upfront because their serving stack rejects the required beta header, and ENABLE_TOOL_SEARCH cannot override this." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_todo_creation_conditions_for_multistep_work a :Tool ;
+    rdfs:label "Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests" ;
+    rdfs:comment "Official todo-tracking documentation: in a session with task-tracking tools, Claude creates todos for complex multi-step work requiring three or more distinct actions, user-provided lists with multiple items, longer operations that benefit from progress tracking, and explicit requests to organize work. Very short or single-step requests may skip todos." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix a :Tool ;
+    rdfs:label "Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates" ;
+    rdfs:comment "Changelog 2.1.332: after several tasks are deleted or updated at once, task IDs no longer reuse values, deleted tasks do not return, and TaskGet no longer lists completed tasks as blockers. This records the task-list consistency boundary; it does not expose internal task storage layout." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -20886,3 +20951,42 @@
 
 :entry_2_1_332_feedback_draft_not_now_separate_rows :integrates_with :tool_send_feedback ;
     :relationNote "Feedback draft state anchored to SendFeedback tool entry." .
+
+:doc_otel_telemetry_enable_and_exporter_selection :depends_on :doc_otel_signal_exporters ;
+    :relationNote "Enablement and exporter selection anchored to existing OTel signal exporter entry." .
+
+:doc_otel_w3c_trace_context_propagation :integrates_with :doc_sdk_otel_trace_link_enduser_and_export_control ;
+    :relationNote "W3C trace propagation anchored to existing SDK trace-linking entry." .
+
+:doc_otel_service_name_and_resource_attributes :integrates_with :feat_otel_resource_attributes ;
+    :relationNote "Service-name and resource tagging anchored to existing fixed telemetry resource-attribute entry." .
+
+:doc_otel_enhanced_agent_loop_trace_spans :integrates_with :doc_sdk_otel_trace_link_enduser_and_export_control ;
+    :relationNote "Agent-loop span inventory anchored to existing SDK trace-linking entry." .
+
+:doc_large_codebase_launch_directory_access_and_memory_scope :constrained_by :doc_large_codebase_layered_claude_md ;
+    :relationNote "Launch-directory access boundary anchored to layered CLAUDE.md entry." .
+
+:doc_large_codebase_additional_directories_cross_package_access :integrates_with :perm_additional_dirs ;
+    :relationNote "Cross-package directory grant anchored to existing additional-directories permission entry." .
+
+:doc_large_codebase_on_demand_skills_plugins_central_conventions :integrates_with :plugin_bundle ;
+    :relationNote "Centralized convention packaging anchored to existing plugin bundle entry." .
+
+:doc_large_codebase_sessionstart_hook_plugin_recommendation :integrates_with :hook_session_start ;
+    :relationNote "Directory-to-plugin recommendation hook anchored to existing SessionStart event entry." .
+
+:doc_context_window_compaction_survivors :integrates_with :mem_compaction_reinject ;
+    :relationNote "Compaction survivor inventory anchored to existing post-compaction reinjection entry." .
+
+:doc_context_window_automatic_compaction_before_limit :integrates_with :session_compact ;
+    :relationNote "Automatic compaction trigger anchored to existing Compact session entry." .
+
+:doc_tool_search_model_support_and_platform_defaults :constrained_by :doc_sdk_tool_search_deferral_optimization_limit ;
+    :relationNote "Model and platform tool-search defaults anchored to existing deferral/limit entry." .
+
+:doc_todo_creation_conditions_for_multistep_work :integrates_with :doc_sdk_todo_lifecycle_and_progress_watch ;
+    :relationNote "Todo creation conditions anchored to existing todo lifecycle/progress observation entry." .
+
+:entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix :integrates_with :tool_task_update ;
+    :relationNote "Task-list consistency fix anchored to existing TaskUpdate tool entry." .
