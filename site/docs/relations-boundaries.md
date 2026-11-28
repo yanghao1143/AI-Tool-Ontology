@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1157** 个实例、**1724** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1160** 个实例、**1727** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -676,6 +676,8 @@
 | cap_plugin_installed_list_column_alignment | /plugin 已安装列表按状态、名称、类型、详情对齐 | official-public-document-entry | Installed list rows line up in columns across every section. |
 | cap_skills_list_name_onoff_single_line | /skills 列表名称在前、开关单列、窄终端单行 | official-public-document-entry | Each row leads with the skill name; check/circle shows on/off; it stays one line in narrow terminals. |
 | team_idle_row_collapse | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 | official-public-document-entry | 空闲队友面板在超过三个空闲代理时，将多余行折叠为一条 N idle agents 汇总行；选中可展开，Esc 可折叠；工作中、失败中或正在查看的队友保留独立行。 |
+| feat_compaction_spinner_token_timer | 压缩进度条：压缩开始计时并流式统计摘要 token | official-document-derived | 压缩（compaction）进度提示在压缩开始时启动计时，并随摘要 token 流式计数；替代旧的百分比进度条。 |
+| feat_artifact_db_ordered_page_view_level | Artifact 数据库有序分页查询与查看层级（as_level view） | official-document-derived | Artifact 数据库有序查询返回完整页时标明分页状态及后续读取方式；写入结果区分查看者私有 data/users/ 子树访问，并补充 view 层级。 |
 
 ## 安全与许可边界
 
@@ -746,6 +748,7 @@
 | model_mistral | Mistral AI Model Service | organization-public-ecosystem-entry | Mistral AI 公开模型推理服务与开发者接入通道。 |
 | model_xai_grok | xAI Grok Model Service | organization-public-ecosystem-entry | xAI Grok 公开模型推理服务与 API 接入通道。 |
 | model_cohere | Cohere Model Service | organization-public-ecosystem-entry | Cohere 公开模型推理服务与开发者接入通道。 |
+| model_aws_bedrock_nova | Amazon Bedrock / Nova Model Service | organization-public-ecosystem-entry | Amazon Bedrock 托管基础模型推理服务，包含 Amazon Nova 模型及第三方提供商模型；本体只记录公开托管模型服务形态、推理通道与边界，不推断未公开训练数据或内部实现。 |
 
 ## 仓库/分发制品
 
@@ -2939,6 +2942,9 @@
 | 检查点回溯 Checkpointing | 集成 | 回合进行中发送的消息无独立检查点快照 | 回合中途消息无独立快照规则挂到检查点会话。 |
 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 集成 | 检查点是会话级恢复，不替代 Git 版本控制 | 检查点会话级恢复边界与版本控制职责分离。 |
 | 检查点还原跳过符号链接与硬链接路径 | 受边界约束 | 检查点是会话级恢复，不替代 Git 版本控制 | 链接路径还原仍需版本控制或反向编辑兜底。 |
+| Amazon Web Services · Bedrock / Nova | 提供 | Amazon Bedrock / Nova Model Service | Amazon Bedrock 提供托管模型推理服务，包含 Amazon Nova 模型通道。 |
+| 压缩进度条：压缩开始计时并流式统计摘要 token | 集成 | 上下文压缩 Compact | 压缩进度计时与 token 计数挂载到上下文压缩会话流程。 |
+| Artifact 数据库有序分页查询与查看层级（as_level view） | 集成 | Artifact 制品发布工具 | 分页查询与查看层级提示服务于 Artifact 制品发布工具的数据读取。 |
 
 ## 边界规则
 
