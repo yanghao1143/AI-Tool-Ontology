@@ -1843,16 +1843,6 @@ cc:doc_mcp_proxy_auth_header_boundary a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:mcp_oauth_signin ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
-cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
-    rdfs:label "MCP Tasks 扩展：服务器侧长任务" ;
-    rdfs:comment "报告导出、构建等长作业由 MCP Server 通过 MCP tasks 扩展自行运行；主会话工具调用在服务器接受任务后返回，等待、停止、查询结果或追加提问通过任务机制处理。" ;
-    cc:attribute_area "mcp-integration" ;
-    cc:attribute_doc_concept "server-task" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_implements "服务器任务扩展通过 MCP 配置/接入面集成" ;
-    cc:rel_implements cc:mcp_scope_project_file ;
-    cc:source "https://code.claude.com/docs/en/mcp" .
-
 cc:doc_mcp_tool_call_timeout a cc:PermissionBoundary ;
     rdfs:label "MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT）" ;
     rdfs:comment "MCP 服务器条目 timeout 字段为单次工具调用的硬墙钟上限，服务器进度通知不延长该上限；全局 MCP_TOOL_TIMEOUT 作为兜底；低于 1000 毫秒的值忽略并回退全局设置。" ;
@@ -8255,12 +8245,34 @@ cc:mcp_oauth_scope_reauth_prompt a cc:PermissionMode ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:mcp_prompt_command_entry a cc:Capability ;
+    rdfs:label "MCP Prompt 暴露为 /servername:promptname 命令" ;
+    rdfs:comment "MCP Server 暴露的 Prompt 在命令列表中显示为 /servername:promptname (MCP)；也可输入 /mcp__servername__promptname 执行；保留服务器名 anthropic-skills 的 Prompt 不显示。" ;
+    cc:attribute_anchor "tool_skill_exec" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "mcp_prompt_command_entry" ;
+    cc:licenseStatus "mcp-integration-tool" ;
+    cc:note_integrates_with "MCP Prompt 命令与技能执行入口相关，但 Prompt 不等于 Skill；二者分别建模。" ;
+    cc:rel_integrates_with cc:tool_skill_exec ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
 cc:mcp_reset_project_choices a cc:Tool ;
     rdfs:label "claude mcp reset-project-choices 重置项目审批" ;
     rdfs:comment "撤销已忽略的项目级服务器审批选择；重启会话后重新弹出批准提示" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "重置项目审批配合项目级 .mcp.json 审批流程" ;
     cc:rel_integrates_with cc:mcp_scope_project_file .
+
+cc:mcp_resource_multiple_references a cc:Capability ;
+    rdfs:label "单条提示引用多个 MCP 资源" ;
+    rdfs:comment "一条提示可以同时引用多个 MCP 资源，例如比较 @postgres:schema://users 与 @docs:file://database/user-model；资源列表与读取仍由既有 MCP 资源工具处理。" ;
+    cc:attribute_anchor "mcp_resource_uri_mention" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "mcp_resource_multiple_references" ;
+    cc:licenseStatus "mcp-integration-tool" ;
+    cc:note_integrates_with "多资源引用挂载到资源 URI 提及格式；不推断资源之间的排名或兼容性。" ;
+    cc:rel_integrates_with cc:mcp_resource_uri_mention ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:mcp_roots_list a cc:Protocol ;
     rdfs:label "MCP roots/list 工作目录边界请求" ;
@@ -8289,6 +8301,17 @@ cc:mcp_status_tools_fetch a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "工具获取失败是连接状态分类的一种" ;
     cc:rel_integrates_with cc:mcp_connection_status .
+
+cc:mcp_task_poll_ttl_status_fields a cc:IntegrationArtifact ;
+    rdfs:label "MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段" ;
+    rdfs:comment "长任务 tools/call 结果携带 taskId、status、createdAt、lastUpdatedAt、ttlMs；pollIntervalMs 为 tasks/get 轮询间隔，statusMessage 展示最新任务状态；ttlMs 可为 null，Claude 不会仅因 ttlMs 过期丢弃任务。" ;
+    cc:attribute_anchor "doc_mcp_server_task_extension" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "mcp_task_poll_ttl_status_fields" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "任务字段挂载到既有 MCP Tasks 扩展；字段语义来自官方 MCP Tasks 文档与 Claude Code MCP 页面。" ;
+    cc:rel_integrates_with cc:doc_mcp_server_task_extension ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:mcp_tool_hooks_wait_connecting a cc:HookEvent ;
     rdfs:label "阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时" ;
@@ -8328,6 +8351,28 @@ cc:mem_additional_dir_claude_md a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_at_path_import_depth a cc:MemoryFile ;
+    rdfs:label "@path 导入语法：递归引用最多四跳" ;
+    rdfs:comment "CLAUDE.md 用 @path/to/import 导入附加文件；相对路径按引用文件解析而非工作目录，导入文件可递归引用，最大深度为四跳；含空格路径需反斜杠转义，引号包裹路径不会被导入。" ;
+    cc:attribute_anchor "mem_symlink_import" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "mem_at_path_import_depth" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "导入深度与路径解析规则挂载到既有 CLAUDE.md/AGENTS.md 引用边界。" ;
+    cc:rel_integrates_with cc:mem_symlink_import ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_claude_md_excludes_globs a cc:MemoryFile ;
+    rdfs:label "claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md" ;
+    rdfs:comment "claudeMdExcludes 以路径或 glob 模式跳过大型 monorepo 中无关的祖先 CLAUDE.md；模式按绝对路径匹配，可在用户、项目、本地或托管层配置，数组跨层合并；不能排除托管 CLAUDE.md。" ;
+    cc:attribute_anchor "mem_claude_md" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "mem_claude_md_excludes_globs" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_constrained_by "排除规则是指令加载边界；被排除文件本身仍属公开文档描述的项目指令机制。" ;
+    cc:rel_constrained_by cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_custom_directory a cc:MemoryFile ;
     rdfs:label "autoMemoryDirectory 自定义记忆目录设置" ;
     rdfs:comment "settings.json 经 autoMemoryDirectory 指定记忆目录，取值须绝对路径或 ~/ 开头；项目级设置在工作区信任规则下生效；blockReadsOutsideWorkingDirectories 开启时不加载仓库设置所选目录" ;
@@ -8357,6 +8402,17 @@ cc:mem_local_md a cc:MemoryFile ;
     cc:note_connects_via "本地私有指令与项目指令同级加载" ;
     cc:rel_connects_via cc:mem_claude_md .
 
+cc:mem_managed_claude_md_content_key a cc:MemoryFile ;
+    rdfs:label "托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键" ;
+    rdfs:comment "managed-settings.json 的 claudeMd 键可直接写入组织级指令，无需单独部署系统路径 CLAUDE.md；该内容只在托管/策略设置中生效，用户、项目或本地设置中的同名键无效。" ;
+    cc:attribute_anchor "mem_policy_scope_file" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "mem_managed_claude_md_content_key" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "托管内容键与系统路径托管文件同属组织级指令作用域；不记录组织内部策略文本。" ;
+    cc:rel_integrates_with cc:mem_policy_scope_file ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_on_demand_recall a cc:Capability ;
     rdfs:label "按需记忆回读（文件工具触发）" ;
     rdfs:comment "主题记忆文件启动不加载；会话中需要相关信息时由标准文件工具按需读取，对应界面 Saved/Recalled memories 提示" ;
@@ -8375,16 +8431,6 @@ cc:mem_path_scoped_rules a cc:MemoryFile ;
     cc:note_integrates_with "路径作用域规则挂载到规则目录组织方式。" ;
     cc:rel_constrained_by cc:mem_claude_md ;
     cc:rel_integrates_with cc:mem_rules_directory ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
-cc:mem_policy_scope_file a cc:MemoryFile ;
-    rdfs:label "托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径）" ;
-    rdfs:comment "组织 IT/DevOps 管理的最宽作用域指令，按平台位于 macOS /Library/Application Support/ClaudeCode、Linux/WSL /etc/claude-code、Windows Program Files 路径；与用户级、项目级、本地级指令分层加载。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "挂到既有记忆作用域家族",
-        "策略指令文件与项目指令文件同属 CLAUDE.md 分层体系" ;
-    cc:rel_integrates_with cc:mem_claude_md,
-        cc:mem_scope_user_project ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_project_instructions_mode a cc:MemoryFile ;
@@ -9805,6 +9851,17 @@ cc:tool_exit_worktree_remove a cc:Tool ;
     cc:note_integrates_with "退出工作树与进入工作树工具成对衔接" ;
     cc:rel_integrates_with cc:tool_enter_worktree .
 
+cc:tool_lsp_navigation_actions a cc:Tool ;
+    rdfs:label "LSP 代码智能：定义、引用、类型、符号、实现与调用层级" ;
+    rdfs:comment "LSP 工具除类型错误和警告外，可直接导航：跳转符号定义、查找全部引用、获取位置类型信息、列出文件符号、按名称搜索工作区符号、查找接口实现、追踪调用层级；云会话不启动插件语言服务器。" ;
+    cc:attribute_anchor "tool_lsp" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "tool_lsp_navigation_actions" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "导航动作挂载到既有 LSP 工具；语言服务器二进制由插件配置并由用户安装。" ;
+    cc:rel_integrates_with cc:tool_lsp ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:tool_monitor_deadline a cc:Tool ;
     rdfs:label "Monitor 后台监控任务时限" ;
     rdfs:comment "Monitor 默认 5 分钟时限，最长 30 分钟；非交互 -p 单次提示运行中最长 10 分钟。到达截止时间后任务结束，Claude 收到一条通知，需要继续观察时再启动新任务。" ;
@@ -9814,6 +9871,28 @@ cc:tool_monitor_deadline a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "时限规则作用于 Monitor 后台观察任务" ;
     cc:rel_integrates_with cc:tool_monitor ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:tool_monitor_ws_binary_frame_boundary a cc:SecurityBoundary ;
+    rdfs:label "Monitor WebSocket：二进制帧不透传，仅占位提示" ;
+    rdfs:comment "WebSocket 文本消息逐行成为事件；二进制消息不透传，Claude 收到类似 [binary frame, 512 bytes] 的占位行；超过 1 MiB 的消息结束监控，socket 关闭时监控结束并收到关闭码。" ;
+    cc:attribute_anchor "tool_monitor_ws_subprotocols" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "tool_monitor_ws_binary_frame_boundary" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "二进制帧与大小限制属于监控通道边界；不记录帧载荷、密钥或内部协议实现。" ;
+    cc:rel_constrained_by cc:tool_monitor_ws_subprotocols ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:tool_notebook_edit_cell_modes a cc:Tool ;
+    rdfs:label "NotebookEdit：replace / insert / delete 与 cell_id 定位" ;
+    rdfs:comment "NotebookEdit 按 cell_id 逐单元格修改 Jupyter Notebook：replace 覆盖单元格源码（默认），insert 在目标后新增单元格且无 cell_id 时置于开头，delete 删除目标单元格；insert 需要 code 或 markdown 单元格类型。" ;
+    cc:attribute_anchor "tool_notebook_edit" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "tool_notebook_edit_cell_modes" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_integrates_with "编辑模式与定位字段属于 NotebookEdit 工具行为；不跨 Notebook 做普通字符串替换。" ;
+    cc:rel_integrates_with cc:tool_notebook_edit ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:tool_propose_skills a cc:Tool ;
@@ -10719,6 +10798,16 @@ cc:doc_mcp_remote_sse_server a cc:Protocol ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
+cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
+    rdfs:label "MCP Tasks 扩展：服务器侧长任务" ;
+    rdfs:comment "报告导出、构建等长作业由 MCP Server 通过 MCP tasks 扩展自行运行；主会话工具调用在服务器接受任务后返回，等待、停止、查询结果或追加提问通过任务机制处理。" ;
+    cc:attribute_area "mcp-integration" ;
+    cc:attribute_doc_concept "server-task" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_implements "服务器任务扩展通过 MCP 配置/接入面集成" ;
+    cc:rel_implements cc:mcp_scope_project_file ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
 cc:doc_perm_compound_command_separators a cc:PermissionMode ;
     rdfs:label "Bash 复合命令分隔符与逐条放行规则" ;
     rdfs:comment "Bash 规则识别 &&、||、;、|、|&、& 与换行等命令分隔符；复合命令要无提示运行，每个子命令都需匹配允许规则或属于只读命令，单条前缀规则不会放行整条复合命令。" ;
@@ -11207,6 +11296,17 @@ cc:mcp_provenance_source a cc:Capability ;
     cc:note_integrates_with "来源标注附着于 MCP 工具调用输入" ;
     cc:rel_integrates_with cc:tool_mcp_resources .
 
+cc:mcp_resource_uri_mention a cc:Capability ;
+    rdfs:label "MCP 资源 @ 提及格式：@server:protocol://resource/path" ;
+    rdfs:comment "连接的 MCP Server 资源可在提示中用 @ 提及；具体资源格式为 @server:protocol://resource/path，例如 @github:issue://123；claude -p 运行时资源提及保持纯文本。" ;
+    cc:attribute_anchor "tool_mcp_resources" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "mcp_resource_uri_mention" ;
+    cc:licenseStatus "mcp-integration-tool" ;
+    cc:note_integrates_with "资源 URI 提及属于 MCP 资源接入能力，不把资源内容或第三方服务条款写入本体。" ;
+    cc:rel_integrates_with cc:tool_mcp_resources ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
 cc:mcp_server_shutdown a cc:Capability ;
     rdfs:label "stdio Server 断开时的进程信号收尾顺序" ;
     rdfs:comment "断连时先发终止信号等待退出再强制停止：macOS/Linux 依次 SIGINT→SIGTERM(100ms)→SIGKILL(再 400ms)；Windows 先关 stdin，300ms 后结束进程树" ;
@@ -11228,19 +11328,22 @@ cc:mem_compaction_reinject a cc:Capability ;
     cc:note_integrates_with "压缩触发根目录指令重读重注入；衔接上下文窗口管理" ;
     cc:rel_integrates_with cc:session_compact .
 
+cc:mem_policy_scope_file a cc:MemoryFile ;
+    rdfs:label "托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径）" ;
+    rdfs:comment "组织 IT/DevOps 管理的最宽作用域指令，按平台位于 macOS /Library/Application Support/ClaudeCode、Linux/WSL /etc/claude-code、Windows Program Files 路径；与用户级、项目级、本地级指令分层加载。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "挂到既有记忆作用域家族",
+        "策略指令文件与项目指令文件同属 CLAUDE.md 分层体系" ;
+    cc:rel_integrates_with cc:mem_claude_md,
+        cc:mem_scope_user_project ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_scope_user_project a cc:Capability ;
     rdfs:label "记忆作用域：用户级 / 项目级 / 仓库 worktree 共享" ;
     rdfs:comment "CLAUDE.md 分用户/项目/组织作用域；同一 git 仓库所有 worktree 与子目录共享一个 auto memory 目录；机器本地不跨机器云同步" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "作用域规则约束 auto memory 目录的共享边界" ;
     cc:rel_connects_via cc:mem_auto_memory .
-
-cc:mem_symlink_import a cc:MemoryFile ;
-    rdfs:label "CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束" ;
-    rdfs:comment "CLAUDE.md 内 @AGENTS.md 先读导入文件再读其余指令；符号链接方案下 Edit/Write 拒绝穿链接写入；Windows 克隆场景建议使用导入而非链接" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "导入/链接方式连接 CLAUDE.md 与 AGENTS.md" ;
-    cc:rel_integrates_with cc:mem_claude_md .
 
 cc:model_aws_bedrock_nova a cc:ModelService ;
     rdfs:label "Amazon Bedrock / Nova Model Service" ;
@@ -11886,6 +11989,17 @@ cc:tool_mcp_wait a cc:Tool ;
     cc:note_connects_via "等待后台 MCP Server 连接完成后使用其工具" ;
     cc:rel_connects_via cc:tool_mcp_resources .
 
+cc:tool_monitor_ws_subprotocols a cc:Channel ;
+    rdfs:label "Monitor WebSocket：protocols 子协议握手字段" ;
+    rdfs:comment "Monitor 的 WebSocket 源使用 ws 输入替代 command；protocols 字段列出握手期间提供的 WebSocket 子协议名，每项必须是合法子协议 token，且列表不得重复。" ;
+    cc:attribute_anchor "tool_monitor" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "tool_monitor_ws_subprotocols" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "子协议字段经由 WebSocket 通道；凭证不得嵌入 ws/wss URL。" ;
+    cc:rel_connects_via cc:tool_monitor ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:tool_remote_trigger a cc:Tool ;
     rdfs:label "RemoteTrigger 云端定时任务工具" ;
     rdfs:comment "在 claude.ai 创建/更新/运行/列出云端调度任务（原 routines），支撑 /schedule；需订阅套餐，Bedrock/Vertex/Foundry 等第三方通道不可用" ;
@@ -12283,6 +12397,13 @@ cc:mem_rules_directory a cc:MemoryFile ;
     cc:note_integrates_with "规则目录作为项目指令记忆的模块化组织载体。" ;
     cc:rel_integrates_with cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_symlink_import a cc:MemoryFile ;
+    rdfs:label "CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束" ;
+    rdfs:comment "CLAUDE.md 内 @AGENTS.md 先读导入文件再读其余指令；符号链接方案下 Edit/Write 拒绝穿链接写入；Windows 克隆场景建议使用导入而非链接" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "导入/链接方式连接 CLAUDE.md 与 AGENTS.md" ;
+    cc:rel_integrates_with cc:mem_claude_md .
 
 cc:mem_topic_file a cc:MemoryFile ;
     rdfs:label "Auto Memory 主题文件" ;
@@ -12866,20 +12987,6 @@ cc:tool_grep a cc:Tool ;
     cc:note_integrates_with "内容搜索支撑代码库理解" ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
 
-cc:tool_lsp a cc:Tool ;
-    rdfs:label "LSP 语言服务器工具" ;
-    rdfs:comment "经语言服务器提供跳转定义、引用查找、类型错误与警告等代码智能" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "代码智能基于文件读取结果" ;
-    cc:rel_integrates_with cc:tool_file_read .
-
-cc:tool_notebook_edit a cc:Tool ;
-    rdfs:label "NotebookEdit Jupyter 单元格编辑工具" ;
-    rdfs:comment "修改 Jupyter Notebook 单元格内容" ;
-    cc:licenseStatus "built-in-tool" ;
-    cc:note_integrates_with "NotebookEdit 与文件编辑工具同属文件内容修改链路" ;
-    cc:rel_integrates_with cc:tool_file_edit .
-
 cc:tool_schedule_notify a cc:Capability ;
     rdfs:label "定时、通知与反馈工具" ;
     rdfs:comment "CronCreate/CronDelete/CronList 管理会话定时任务；PushNotification、SendUserFile、SendFeedback 处理通知、文件交付和反馈草稿。" ;
@@ -13139,12 +13246,19 @@ cc:tool_list_skills a cc:Tool ;
     cc:note_integrates_with "技能列表与技能目录检索同属技能能力组" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
-cc:tool_skill_exec a cc:Tool ;
-    rdfs:label "Skill 技能执行工具" ;
-    rdfs:comment "在主会话执行技能；可提示设置 allowed-tools、disallowed-tools、hooks，支持 MCP Server 提供的技能" ;
-    cc:licenseStatus "extension-tool" ;
-    cc:note_integrates_with "技能执行经 Skill 工具在主会话运行" ;
-    cc:rel_integrates_with cc:tool_plugin_skill .
+cc:tool_lsp a cc:Tool ;
+    rdfs:label "LSP 语言服务器工具" ;
+    rdfs:comment "经语言服务器提供跳转定义、引用查找、类型错误与警告等代码智能" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "代码智能基于文件读取结果" ;
+    cc:rel_integrates_with cc:tool_file_read .
+
+cc:tool_notebook_edit a cc:Tool ;
+    rdfs:label "NotebookEdit Jupyter 单元格编辑工具" ;
+    rdfs:comment "修改 Jupyter Notebook 单元格内容" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_integrates_with "NotebookEdit 与文件编辑工具同属文件内容修改链路" ;
+    cc:rel_integrates_with cc:tool_file_edit .
 
 cc:PluginSkill a owl:Class ;
     rdfs:label "PluginSkill" ;
@@ -13315,6 +13429,13 @@ cc:tool_send_user_file a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "制品文件送达依托工件产出链路" ;
     cc:rel_integrates_with cc:tool_artifact .
+
+cc:tool_skill_exec a cc:Tool ;
+    rdfs:label "Skill 技能执行工具" ;
+    rdfs:comment "在主会话执行技能；可提示设置 allowed-tools、disallowed-tools、hooks，支持 MCP Server 提供的技能" ;
+    cc:licenseStatus "extension-tool" ;
+    cc:note_integrates_with "技能执行经 Skill 工具在主会话运行" ;
+    cc:rel_integrates_with cc:tool_plugin_skill .
 
 cc:wf_pull_request a cc:Skill ;
     rdfs:label "工作流：变更总结与 PR 创建" ;
@@ -13556,13 +13677,6 @@ cc:tool_file_edit a cc:Capability ;
     cc:note_exposes "编辑工具完成跨文件修改" ;
     cc:rel_exposes cc:cap_multi_file_editing .
 
-cc:tool_monitor a cc:Tool ;
-    rdfs:label "Monitor 后台监控工具" ;
-    rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "后台监控建立在 Shell 命令执行之上" ;
-    cc:rel_integrates_with cc:tool_shell .
-
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库/分发制品" ;
     cc:rel_instance_of cc:doc_claude_approvals_policy_file,
@@ -13618,6 +13732,13 @@ cc:tool_bash a cc:Tool ;
         "Shell 执行结果进入代理会话上下文" ;
     cc:rel_integrates_with cc:tool_agent_message,
         cc:tool_monitor .
+
+cc:tool_monitor a cc:Tool ;
+    rdfs:label "Monitor 后台监控工具" ;
+    rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "后台监控建立在 Shell 命令执行之上" ;
+    cc:rel_integrates_with cc:tool_shell .
 
 cc:tool_plugin_skill a cc:Capability ;
     rdfs:label "Skill / Plugin 检索与执行" ;
@@ -13753,13 +13874,6 @@ cc:perm_plan a cc:PermissionMode ;
     cc:note_exposes "计划模式由 EnterPlanMode/ExitPlanMode 工具驱动" ;
     cc:rel_exposes cc:tool_plan_worktree .
 
-cc:tool_mcp_resources a cc:Capability ;
-    rdfs:label "MCP 资源与工具调用" ;
-    rdfs:comment "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。" ;
-    cc:licenseStatus "mcp-integration-tool" ;
-    cc:note_integrates_with "管理 MCP Server 资源、连接等待和资源读取" ;
-    cc:rel_integrates_with cc:mcp_protocol .
-
 cc:session_picker a cc:Session ;
     rdfs:label "会话选择器 Session Picker" ;
     rdfs:comment "--resume 打开的会话选择界面；可按名称/ID/transcript 路径或 PR 过滤恢复会话" ;
@@ -13780,6 +13894,21 @@ cc:tool_agent_message a cc:Capability ;
     cc:licenseStatus "built-in-agent-tool" ;
     cc:note_exposes "子代理/队友拆分任务并回传结果" ;
     cc:rel_exposes cc:cap_subagents .
+
+cc:tool_mcp_resources a cc:Capability ;
+    rdfs:label "MCP 资源与工具调用" ;
+    rdfs:comment "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。" ;
+    cc:licenseStatus "mcp-integration-tool" ;
+    cc:note_integrates_with "管理 MCP Server 资源、连接等待和资源读取" ;
+    cc:rel_integrates_with cc:mcp_protocol .
+
+cc:ctx_session_transcript a cc:Capability ;
+    rdfs:label "会话记录与上下文衔接" ;
+    rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
+    cc:licenseStatus "local-transcript-files" ;
+    cc:note_connects_via "历史消息与指令文件共同构成当前上下文" ;
+    cc:rel_connects_via cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:Channel a owl:Class ;
     rdfs:label "Channel" ;
@@ -13802,25 +13931,8 @@ cc:Channel a owl:Class ;
         cc:fix_slack_access_bundle_rule_plugins_list,
         cc:fix_slack_auto_channel_remove_scope_guard,
         cc:fix_slack_configure_save_error_clarity,
-        cc:fix_slack_thread_other_channel_follow .
-
-cc:ctx_session_transcript a cc:Capability ;
-    rdfs:label "会话记录与上下文衔接" ;
-    rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
-    cc:licenseStatus "local-transcript-files" ;
-    cc:note_connects_via "历史消息与指令文件共同构成当前上下文" ;
-    cc:rel_connects_via cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
-
-cc:mem_claude_md a cc:Capability ;
-    rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
-    rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "指令文档是行为引导；强制拦截需用 PreToolUse Hook / 权限规则" ;
-    cc:note_exposes "项目指令在会话启动时进入上下文，随 transcript 衔接后续对话" ;
-    cc:rel_constrained_by cc:boundary_license ;
-    cc:rel_exposes cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory" .
+        cc:fix_slack_thread_other_channel_follow,
+        cc:tool_monitor_ws_subprotocols .
 
 cc:Vendor a owl:Class ;
     rdfs:label "Vendor" ;
@@ -13846,6 +13958,23 @@ cc:Vendor a owl:Class ;
         cc:vendor_xai,
         cc:vendor_zhipu .
 
+cc:mem_claude_md a cc:Capability ;
+    rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
+    rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "指令文档是行为引导；强制拦截需用 PreToolUse Hook / 权限规则" ;
+    cc:note_exposes "项目指令在会话启动时进入上下文，随 transcript 衔接后续对话" ;
+    cc:rel_constrained_by cc:boundary_license ;
+    cc:rel_exposes cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:tool_artifact a cc:Tool ;
+    rdfs:label "Artifact 制品发布工具" ;
+    rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "制品发布与通知/反馈工具组衔接" ;
+    cc:rel_integrates_with cc:tool_schedule_notify .
+
 cc:IntegrationArtifact a owl:Class ;
     rdfs:label "IntegrationArtifact" ;
     cc:rel_instance_of cc:doc_cloud_env_setup_script_cache,
@@ -13866,50 +13995,16 @@ cc:IntegrationArtifact a owl:Class ;
         cc:fix_slack_repo_search_github_app_installs,
         cc:fork_worktree,
         cc:git_for_windows,
+        cc:mcp_task_poll_ttl_status_fields,
         cc:otel_assistant_response_event,
         cc:otel_desktop_service_name,
         cc:project_directory_layout,
         cc:team_config_file .
 
-cc:tool_artifact a cc:Tool ;
-    rdfs:label "Artifact 制品发布工具" ;
-    rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "制品发布与通知/反馈工具组衔接" ;
-    cc:rel_integrates_with cc:tool_schedule_notify .
-
 cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
     rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
     cc:licenseStatus "boundary-or-capability-derived" .
-
-cc:MemoryFile a owl:Class ;
-    rdfs:label "MemoryFile" ;
-    cc:rel_instance_of cc:doc_subagent_memory_scope_field,
-        cc:feat_memory_critical_warn,
-        cc:fix_concurrent_claude_json_save_corrupt_report,
-        cc:fix_feedback_transcript_redacted_json_lines,
-        cc:fix_path_scoped_rules_load_on_edit,
-        cc:fix_plan_file_fork_rewind_copy_warning,
-        cc:mem_additional_dir_claude_md,
-        cc:mem_agents_md,
-        cc:mem_custom_directory,
-        cc:mem_frontmatter_timestamp,
-        cc:mem_local_md,
-        cc:mem_memory_md_index,
-        cc:mem_path_scoped_rules,
-        cc:mem_policy_scope_file,
-        cc:mem_project_instructions_mode,
-        cc:mem_review_md,
-        cc:mem_rules_directory,
-        cc:mem_rules_symlink_share,
-        cc:mem_subagent_memory,
-        cc:mem_symlink_import,
-        cc:mem_toggle_scope,
-        cc:mem_topic_file,
-        cc:session_transcript_storage,
-        cc:setting_global_config_file,
-        cc:settings_state_dotclaude .
 
 cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
@@ -13955,6 +14050,37 @@ cc:session_transcript a cc:Session ;
     cc:note_integrates_with "transcript 文件按项目目录布局存储与恢复。" ;
     cc:rel_delegates_to cc:session_resume ;
     cc:rel_integrates_with cc:project_directory_layout .
+
+cc:MemoryFile a owl:Class ;
+    rdfs:label "MemoryFile" ;
+    cc:rel_instance_of cc:doc_subagent_memory_scope_field,
+        cc:feat_memory_critical_warn,
+        cc:fix_concurrent_claude_json_save_corrupt_report,
+        cc:fix_feedback_transcript_redacted_json_lines,
+        cc:fix_path_scoped_rules_load_on_edit,
+        cc:fix_plan_file_fork_rewind_copy_warning,
+        cc:mem_additional_dir_claude_md,
+        cc:mem_agents_md,
+        cc:mem_at_path_import_depth,
+        cc:mem_claude_md_excludes_globs,
+        cc:mem_custom_directory,
+        cc:mem_frontmatter_timestamp,
+        cc:mem_local_md,
+        cc:mem_managed_claude_md_content_key,
+        cc:mem_memory_md_index,
+        cc:mem_path_scoped_rules,
+        cc:mem_policy_scope_file,
+        cc:mem_project_instructions_mode,
+        cc:mem_review_md,
+        cc:mem_rules_directory,
+        cc:mem_rules_symlink_share,
+        cc:mem_subagent_memory,
+        cc:mem_symlink_import,
+        cc:mem_toggle_scope,
+        cc:mem_topic_file,
+        cc:session_transcript_storage,
+        cc:setting_global_config_file,
+        cc:settings_state_dotclaude .
 
 cc:ModelService a owl:Class ;
     rdfs:label "模型与托管服务" ;
@@ -14367,6 +14493,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:team_no_nested_teams_boundary,
         cc:team_permission_prompt_relay_boundary,
         cc:team_single_session_boundary,
+        cc:tool_monitor_ws_binary_frame_boundary,
         cc:workspace_trust_scope .
 
 cc:HookEvent a owl:Class ;
@@ -14728,11 +14855,13 @@ cc:Tool a owl:Class ;
         cc:tool_list_plugins,
         cc:tool_list_skills,
         cc:tool_lsp,
+        cc:tool_lsp_navigation_actions,
         cc:tool_mcp_wait,
         cc:tool_monitor,
         cc:tool_monitor_deadline,
         cc:tool_monitor_websocket,
         cc:tool_notebook_edit,
+        cc:tool_notebook_edit_cell_modes,
         cc:tool_power_shell,
         cc:tool_powershell,
         cc:tool_propose_skills,
@@ -15267,7 +15396,10 @@ cc:Capability a owl:Class ;
         cc:mcp_disconnect_reconnect_giveup_notification,
         cc:mcp_managed_config,
         cc:mcp_plugin_naming,
+        cc:mcp_prompt_command_entry,
         cc:mcp_provenance_source,
+        cc:mcp_resource_multiple_references,
+        cc:mcp_resource_uri_mention,
         cc:mcp_scope_project_file,
         cc:mcp_server_shutdown,
         cc:mcp_status_blocked_policy,

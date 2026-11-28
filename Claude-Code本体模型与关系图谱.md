@@ -1556,6 +1556,17 @@
 | entry_2_1_332_history_picker_shared_timestamp_stale_rows | Session | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp | changelog-derived | 官方 changelog 2.1.332：提示共享时间戳时，全屏 Ctrl+R 历史选择器曾出现陈旧或重复行；修复后历史条目按时间戳与提示内容区分展示。 |
 | entry_2_1_332_code_mode_tool_input_list_typed_array_boundary | Tool | Code Mode tool input list >4096 items and large Typed Array refusal boundary | changelog-derived | 官方 changelog 2.1.332：Code Mode 曾静默跳过输入列表超过 4096 项的工具调用；超大 Typed Array 会冻结，修复后该类输入被拒绝。条目记录公开输入规模边界。 |
 | entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix | Tool | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | changelog-derived | 官方 changelog 2.1.332：Grep 修复 -o 在文件末尾无换行时漏掉空匹配；多行模式下 -o 增加空行或非 UTF-8 文件行号错位；零 -C 时 -A/-B 曾被忽略。 |
+| mem_managed_claude_md_content_key | MemoryFile | 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 | configuration-documentation | managed-settings.json 的 claudeMd 键可直接写入组织级指令，无需单独部署系统路径 CLAUDE.md；该内容只在托管/策略设置中生效，用户、项目或本地设置中的同名键无效。 |
+| mem_claude_md_excludes_globs | MemoryFile | claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md | official-document-derived-entry | claudeMdExcludes 以路径或 glob 模式跳过大型 monorepo 中无关的祖先 CLAUDE.md；模式按绝对路径匹配，可在用户、项目、本地或托管层配置，数组跨层合并；不能排除托管 CLAUDE.md。 |
+| mem_at_path_import_depth | MemoryFile | @path 导入语法：递归引用最多四跳 | official-document-derived-entry | CLAUDE.md 用 @path/to/import 导入附加文件；相对路径按引用文件解析而非工作目录，导入文件可递归引用，最大深度为四跳；含空格路径需反斜杠转义，引号包裹路径不会被导入。 |
+| mcp_resource_uri_mention | 核心能力 | MCP 资源 @ 提及格式：@server:protocol://resource/path | mcp-integration-tool | 连接的 MCP Server 资源可在提示中用 @ 提及；具体资源格式为 @server:protocol://resource/path，例如 @github:issue://123；claude -p 运行时资源提及保持纯文本。 |
+| mcp_resource_multiple_references | 核心能力 | 单条提示引用多个 MCP 资源 | mcp-integration-tool | 一条提示可以同时引用多个 MCP 资源，例如比较 @postgres:schema://users 与 @docs:file://database/user-model；资源列表与读取仍由既有 MCP 资源工具处理。 |
+| mcp_prompt_command_entry | 核心能力 | MCP Prompt 暴露为 /servername:promptname 命令 | mcp-integration-tool | MCP Server 暴露的 Prompt 在命令列表中显示为 /servername:promptname (MCP)；也可输入 /mcp__servername__promptname 执行；保留服务器名 anthropic-skills 的 Prompt 不显示。 |
+| mcp_task_poll_ttl_status_fields | IntegrationArtifact | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | configuration-documentation | 长任务 tools/call 结果携带 taskId、status、createdAt、lastUpdatedAt、ttlMs；pollIntervalMs 为 tasks/get 轮询间隔，statusMessage 展示最新任务状态；ttlMs 可为 null，Claude 不会仅因 ttlMs 过期丢弃任务。 |
+| tool_notebook_edit_cell_modes | Tool | NotebookEdit：replace / insert / delete 与 cell_id 定位 | built-in-tool | NotebookEdit 按 cell_id 逐单元格修改 Jupyter Notebook：replace 覆盖单元格源码（默认），insert 在目标后新增单元格且无 cell_id 时置于开头，delete 删除目标单元格；insert 需要 code 或 markdown 单元格类型。 |
+| tool_lsp_navigation_actions | Tool | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 | capability-derived | LSP 工具除类型错误和警告外，可直接导航：跳转符号定义、查找全部引用、获取位置类型信息、列出文件符号、按名称搜索工作区符号、查找接口实现、追踪调用层级；云会话不启动插件语言服务器。 |
+| tool_monitor_ws_subprotocols | Channel | Monitor WebSocket：protocols 子协议握手字段 | capability-derived | Monitor 的 WebSocket 源使用 ws 输入替代 command；protocols 字段列出握手期间提供的 WebSocket 子协议名，每项必须是合法子协议 token，且列表不得重复。 |
+| tool_monitor_ws_binary_frame_boundary | 安全与许可边界 | Monitor WebSocket：二进制帧不透传，仅占位提示 | capability-derived | WebSocket 文本消息逐行成为事件；二进制消息不透传，Claude 收到类似 [binary frame, 512 bytes] 的占位行；超过 1 MiB 的消息结束监控，socket 关闭时监控结束并收到关闭码。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4410,6 +4421,28 @@
 | Code Mode tool input list >4096 items and large Typed Array refusal boundary | 受边界约束 | Task 任务清单工具组 | 工具输入规模边界约束任务工具调用输入。 |
 | Tool | instance_of | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | 类到实例的层级归类关系。 |
 | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | 集成 | Grep 文件内容搜索工具 | Grep 输出模式边界修复挂到 Grep 工具锚点。 |
+| MemoryFile | instance_of | 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 | 集成 | 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | 托管内容键与系统路径托管文件同属组织级指令作用域；不记录组织内部策略文本。 |
+| MemoryFile | instance_of | claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md | 类到实例的层级归类关系，供按类查询其全部实例 |
+| claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md | 受边界约束 | CLAUDE.md / AGENTS.md 项目指令记忆 | 排除规则是指令加载边界；被排除文件本身仍属公开文档描述的项目指令机制。 |
+| MemoryFile | instance_of | @path 导入语法：递归引用最多四跳 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| @path 导入语法：递归引用最多四跳 | 集成 | CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 | 导入深度与路径解析规则挂载到既有 CLAUDE.md/AGENTS.md 引用边界。 |
+| Capability | instance_of | MCP 资源 @ 提及格式：@server:protocol://resource/path | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MCP 资源 @ 提及格式：@server:protocol://resource/path | 集成 | MCP 资源与工具调用 | 资源 URI 提及属于 MCP 资源接入能力，不把资源内容或第三方服务条款写入本体。 |
+| Capability | instance_of | 单条提示引用多个 MCP 资源 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 单条提示引用多个 MCP 资源 | 集成 | MCP 资源 @ 提及格式：@server:protocol://resource/path | 多资源引用挂载到资源 URI 提及格式；不推断资源之间的排名或兼容性。 |
+| Capability | instance_of | MCP Prompt 暴露为 /servername:promptname 命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MCP Prompt 暴露为 /servername:promptname 命令 | 集成 | Skill 技能执行工具 | MCP Prompt 命令与技能执行入口相关，但 Prompt 不等于 Skill；二者分别建模。 |
+| IntegrationArtifact | instance_of | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | 集成 | MCP Tasks 扩展：服务器侧长任务 | 任务字段挂载到既有 MCP Tasks 扩展；字段语义来自官方 MCP Tasks 文档与 Claude Code MCP 页面。 |
+| Tool | instance_of | NotebookEdit：replace / insert / delete 与 cell_id 定位 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| NotebookEdit：replace / insert / delete 与 cell_id 定位 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 编辑模式与定位字段属于 NotebookEdit 工具行为；不跨 Notebook 做普通字符串替换。 |
+| Tool | instance_of | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| LSP 代码智能：定义、引用、类型、符号、实现与调用层级 | 集成 | LSP 语言服务器工具 | 导航动作挂载到既有 LSP 工具；语言服务器二进制由插件配置并由用户安装。 |
+| Channel | instance_of | Monitor WebSocket：protocols 子协议握手字段 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Monitor WebSocket：protocols 子协议握手字段 | 经由协议连通 | Monitor 后台监控工具 | 子协议字段经由 WebSocket 通道；凭证不得嵌入 ws/wss URL。 |
+| SecurityBoundary | instance_of | Monitor WebSocket：二进制帧不透传，仅占位提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Monitor WebSocket：二进制帧不透传，仅占位提示 | 受边界约束 | Monitor WebSocket：protocols 子协议握手字段 | 二进制帧与大小限制属于监控通道边界；不记录帧载荷、密钥或内部协议实现。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>25</strong> 个类、<strong>1535</strong> 个实例、<strong>2849</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>25</strong> 个类、<strong>1546</strong> 个实例、<strong>2871</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -5782,6 +5782,24 @@
 <td>changelog-derived</td>
 <td>官方 changelog 2.1.332：启动阶段面对列出大量工具的 MCP 服务器时内存占用得到改进；与首轮等待 MCP 就绪的配置分开建模。</td>
 </tr>
+<tr>
+<td>mcp_resource_uri_mention</td>
+<td>MCP 资源 @ 提及格式：@server:protocol://resource/path</td>
+<td>mcp-integration-tool</td>
+<td>连接的 MCP Server 资源可在提示中用 @ 提及；具体资源格式为 @server:protocol://resource/path，例如 @github:issue://123；claude -p 运行时资源提及保持纯文本。</td>
+</tr>
+<tr>
+<td>mcp_resource_multiple_references</td>
+<td>单条提示引用多个 MCP 资源</td>
+<td>mcp-integration-tool</td>
+<td>一条提示可以同时引用多个 MCP 资源，例如比较 @postgres:schema://users 与 @docs:file://database/user-model；资源列表与读取仍由既有 MCP 资源工具处理。</td>
+</tr>
+<tr>
+<td>mcp_prompt_command_entry</td>
+<td>MCP Prompt 暴露为 /servername:promptname 命令</td>
+<td>mcp-integration-tool</td>
+<td>MCP Server 暴露的 Prompt 在命令列表中显示为 /servername:promptname (MCP)；也可输入 /mcp__servername__promptname 执行；保留服务器名 anthropic-skills 的 Prompt 不显示。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -6148,6 +6166,12 @@
 <td>出站代理授权来源：命令或文件，禁止持久化明文凭证</td>
 <td>official-public-documentation-entry</td>
 <td>官方部署文档：Runner 通过 proxy-authorization-command 或 proxy-authorization-file 获取代理授权；凭证由部署环境提供，条目只记录授权来源边界，不收录令牌值。</td>
+</tr>
+<tr>
+<td>tool_monitor_ws_binary_frame_boundary</td>
+<td>Monitor WebSocket：二进制帧不透传，仅占位提示</td>
+<td>capability-derived</td>
+<td>WebSocket 文本消息逐行成为事件；二进制消息不透传，Claude 收到类似 [binary frame, 512 bytes] 的占位行；超过 1 MiB 的消息结束监控，socket 关闭时监控结束并收到关闭码。</td>
 </tr>
 </tbody>
 </table>
@@ -6553,6 +6577,12 @@
 <td>Remote Control 压缩期间空闲状态误报修复</td>
 <td>official-public-documentation</td>
 <td>桌面应用或 VS Code 托管的 Remote Control 会话在 /compact 运行时曾显示为空闲；修复覆盖压缩期间状态展示。</td>
+</tr>
+<tr>
+<td>tool_monitor_ws_subprotocols</td>
+<td>Monitor WebSocket：protocols 子协议握手字段</td>
+<td>capability-derived</td>
+<td>Monitor 的 WebSocket 源使用 ws 输入替代 command；protocols 字段列出握手期间提供的 WebSocket 子协议名，每项必须是合法子协议 token，且列表不得重复。</td>
 </tr>
 </tbody>
 </table>
@@ -7161,6 +7191,24 @@
 <td>托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径）</td>
 <td>configuration-documentation</td>
 <td>组织 IT/DevOps 管理的最宽作用域指令，按平台位于 macOS /Library/Application Support/ClaudeCode、Linux/WSL /etc/claude-code、Windows Program Files 路径；与用户级、项目级、本地级指令分层加载。</td>
+</tr>
+<tr>
+<td>mem_managed_claude_md_content_key</td>
+<td>托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键</td>
+<td>configuration-documentation</td>
+<td>managed-settings.json 的 claudeMd 键可直接写入组织级指令，无需单独部署系统路径 CLAUDE.md；该内容只在托管/策略设置中生效，用户、项目或本地设置中的同名键无效。</td>
+</tr>
+<tr>
+<td>mem_claude_md_excludes_globs</td>
+<td>claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md</td>
+<td>official-document-derived-entry</td>
+<td>claudeMdExcludes 以路径或 glob 模式跳过大型 monorepo 中无关的祖先 CLAUDE.md；模式按绝对路径匹配，可在用户、项目、本地或托管层配置，数组跨层合并；不能排除托管 CLAUDE.md。</td>
+</tr>
+<tr>
+<td>mem_at_path_import_depth</td>
+<td>@path 导入语法：递归引用最多四跳</td>
+<td>official-document-derived-entry</td>
+<td>CLAUDE.md 用 @path/to/import 导入附加文件；相对路径按引用文件解析而非工作目录，导入文件可递归引用，最大深度为四跳；含空格路径需反斜杠转义，引号包裹路径不会被导入。</td>
 </tr>
 </tbody>
 </table>
@@ -9819,6 +9867,18 @@
 <td>Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix</td>
 <td>changelog-derived</td>
 <td>官方 changelog 2.1.332：Grep 修复 -o 在文件末尾无换行时漏掉空匹配；多行模式下 -o 增加空行或非 UTF-8 文件行号错位；零 -C 时 -A/-B 曾被忽略。</td>
+</tr>
+<tr>
+<td>tool_notebook_edit_cell_modes</td>
+<td>NotebookEdit：replace / insert / delete 与 cell_id 定位</td>
+<td>built-in-tool</td>
+<td>NotebookEdit 按 cell_id 逐单元格修改 Jupyter Notebook：replace 覆盖单元格源码（默认），insert 在目标后新增单元格且无 cell_id 时置于开头，delete 删除目标单元格；insert 需要 code 或 markdown 单元格类型。</td>
+</tr>
+<tr>
+<td>tool_lsp_navigation_actions</td>
+<td>LSP 代码智能：定义、引用、类型、符号、实现与调用层级</td>
+<td>capability-derived</td>
+<td>LSP 工具除类型错误和警告外，可直接导航：跳转符号定义、查找全部引用、获取位置类型信息、列出文件符号、按名称搜索工作区符号、查找接口实现、追踪调用层级；云会话不启动插件语言服务器。</td>
 </tr>
 </tbody>
 </table>
@@ -26926,6 +26986,138 @@
 <td>集成</td>
 <td>Grep 文件内容搜索工具</td>
 <td>Grep 输出模式边界修复挂到 Grep 工具锚点。</td>
+</tr>
+<tr>
+<td>MemoryFile</td>
+<td>instance of</td>
+<td>托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键</td>
+<td>集成</td>
+<td>托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径）</td>
+<td>托管内容键与系统路径托管文件同属组织级指令作用域；不记录组织内部策略文本。</td>
+</tr>
+<tr>
+<td>MemoryFile</td>
+<td>instance of</td>
+<td>claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md</td>
+<td>受边界约束</td>
+<td>CLAUDE.md / AGENTS.md 项目指令记忆</td>
+<td>排除规则是指令加载边界；被排除文件本身仍属公开文档描述的项目指令机制。</td>
+</tr>
+<tr>
+<td>MemoryFile</td>
+<td>instance of</td>
+<td>@path 导入语法：递归引用最多四跳</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>@path 导入语法：递归引用最多四跳</td>
+<td>集成</td>
+<td>CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束</td>
+<td>导入深度与路径解析规则挂载到既有 CLAUDE.md/AGENTS.md 引用边界。</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>MCP 资源 @ 提及格式：@server:protocol://resource/path</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>MCP 资源 @ 提及格式：@server:protocol://resource/path</td>
+<td>集成</td>
+<td>MCP 资源与工具调用</td>
+<td>资源 URI 提及属于 MCP 资源接入能力，不把资源内容或第三方服务条款写入本体。</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>单条提示引用多个 MCP 资源</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>单条提示引用多个 MCP 资源</td>
+<td>集成</td>
+<td>MCP 资源 @ 提及格式：@server:protocol://resource/path</td>
+<td>多资源引用挂载到资源 URI 提及格式；不推断资源之间的排名或兼容性。</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>MCP Prompt 暴露为 /servername:promptname 命令</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>MCP Prompt 暴露为 /servername:promptname 命令</td>
+<td>集成</td>
+<td>Skill 技能执行工具</td>
+<td>MCP Prompt 命令与技能执行入口相关，但 Prompt 不等于 Skill；二者分别建模。</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>instance of</td>
+<td>MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段</td>
+<td>集成</td>
+<td>MCP Tasks 扩展：服务器侧长任务</td>
+<td>任务字段挂载到既有 MCP Tasks 扩展；字段语义来自官方 MCP Tasks 文档与 Claude Code MCP 页面。</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>instance of</td>
+<td>NotebookEdit：replace / insert / delete 与 cell_id 定位</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>NotebookEdit：replace / insert / delete 与 cell_id 定位</td>
+<td>集成</td>
+<td>NotebookEdit Jupyter 单元格编辑工具</td>
+<td>编辑模式与定位字段属于 NotebookEdit 工具行为；不跨 Notebook 做普通字符串替换。</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>instance of</td>
+<td>LSP 代码智能：定义、引用、类型、符号、实现与调用层级</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>LSP 代码智能：定义、引用、类型、符号、实现与调用层级</td>
+<td>集成</td>
+<td>LSP 语言服务器工具</td>
+<td>导航动作挂载到既有 LSP 工具；语言服务器二进制由插件配置并由用户安装。</td>
+</tr>
+<tr>
+<td>Channel</td>
+<td>instance of</td>
+<td>Monitor WebSocket：protocols 子协议握手字段</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Monitor WebSocket：protocols 子协议握手字段</td>
+<td>经由协议连通</td>
+<td>Monitor 后台监控工具</td>
+<td>子协议字段经由 WebSocket 通道；凭证不得嵌入 ws/wss URL。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Monitor WebSocket：二进制帧不透传，仅占位提示</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Monitor WebSocket：二进制帧不透传，仅占位提示</td>
+<td>受边界约束</td>
+<td>Monitor WebSocket：protocols 子协议握手字段</td>
+<td>二进制帧与大小限制属于监控通道边界；不记录帧载荷、密钥或内部协议实现。</td>
 </tr>
 </tbody>
 </table>

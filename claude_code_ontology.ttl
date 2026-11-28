@@ -7717,6 +7717,61 @@
     rdfs:comment "官方 changelog 2.1.332：Grep 修复 -o 在文件末尾无换行时漏掉空匹配；多行模式下 -o 增加空行或非 UTF-8 文件行号错位；零 -C 时 -A/-B 曾被忽略。" ;
     :licenseStatus "changelog-derived" .
 
+:mem_managed_claude_md_content_key a :MemoryFile ;
+    rdfs:label "托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键" ;
+    rdfs:comment "managed-settings.json 的 claudeMd 键可直接写入组织级指令，无需单独部署系统路径 CLAUDE.md；该内容只在托管/策略设置中生效，用户、项目或本地设置中的同名键无效。" ;
+    :licenseStatus "configuration-documentation" .
+
+:mem_claude_md_excludes_globs a :MemoryFile ;
+    rdfs:label "claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md" ;
+    rdfs:comment "claudeMdExcludes 以路径或 glob 模式跳过大型 monorepo 中无关的祖先 CLAUDE.md；模式按绝对路径匹配，可在用户、项目、本地或托管层配置，数组跨层合并；不能排除托管 CLAUDE.md。" ;
+    :licenseStatus "official-document-derived-entry" .
+
+:mem_at_path_import_depth a :MemoryFile ;
+    rdfs:label "@path 导入语法：递归引用最多四跳" ;
+    rdfs:comment "CLAUDE.md 用 @path/to/import 导入附加文件；相对路径按引用文件解析而非工作目录，导入文件可递归引用，最大深度为四跳；含空格路径需反斜杠转义，引号包裹路径不会被导入。" ;
+    :licenseStatus "official-document-derived-entry" .
+
+:mcp_resource_uri_mention a :Capability ;
+    rdfs:label "MCP 资源 @ 提及格式：@server:protocol://resource/path" ;
+    rdfs:comment "连接的 MCP Server 资源可在提示中用 @ 提及；具体资源格式为 @server:protocol://resource/path，例如 @github:issue://123；claude -p 运行时资源提及保持纯文本。" ;
+    :licenseStatus "mcp-integration-tool" .
+
+:mcp_resource_multiple_references a :Capability ;
+    rdfs:label "单条提示引用多个 MCP 资源" ;
+    rdfs:comment "一条提示可以同时引用多个 MCP 资源，例如比较 @postgres:schema://users 与 @docs:file://database/user-model；资源列表与读取仍由既有 MCP 资源工具处理。" ;
+    :licenseStatus "mcp-integration-tool" .
+
+:mcp_prompt_command_entry a :Capability ;
+    rdfs:label "MCP Prompt 暴露为 /servername:promptname 命令" ;
+    rdfs:comment "MCP Server 暴露的 Prompt 在命令列表中显示为 /servername:promptname (MCP)；也可输入 /mcp__servername__promptname 执行；保留服务器名 anthropic-skills 的 Prompt 不显示。" ;
+    :licenseStatus "mcp-integration-tool" .
+
+:mcp_task_poll_ttl_status_fields a :IntegrationArtifact ;
+    rdfs:label "MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段" ;
+    rdfs:comment "长任务 tools/call 结果携带 taskId、status、createdAt、lastUpdatedAt、ttlMs；pollIntervalMs 为 tasks/get 轮询间隔，statusMessage 展示最新任务状态；ttlMs 可为 null，Claude 不会仅因 ttlMs 过期丢弃任务。" ;
+    :licenseStatus "configuration-documentation" .
+
+:tool_notebook_edit_cell_modes a :Tool ;
+    rdfs:label "NotebookEdit：replace / insert / delete 与 cell_id 定位" ;
+    rdfs:comment "NotebookEdit 按 cell_id 逐单元格修改 Jupyter Notebook：replace 覆盖单元格源码（默认），insert 在目标后新增单元格且无 cell_id 时置于开头，delete 删除目标单元格；insert 需要 code 或 markdown 单元格类型。" ;
+    :licenseStatus "built-in-tool" .
+
+:tool_lsp_navigation_actions a :Tool ;
+    rdfs:label "LSP 代码智能：定义、引用、类型、符号、实现与调用层级" ;
+    rdfs:comment "LSP 工具除类型错误和警告外，可直接导航：跳转符号定义、查找全部引用、获取位置类型信息、列出文件符号、按名称搜索工作区符号、查找接口实现、追踪调用层级；云会话不启动插件语言服务器。" ;
+    :licenseStatus "capability-derived" .
+
+:tool_monitor_ws_subprotocols a :Channel ;
+    rdfs:label "Monitor WebSocket：protocols 子协议握手字段" ;
+    rdfs:comment "Monitor 的 WebSocket 源使用 ws 输入替代 command；protocols 字段列出握手期间提供的 WebSocket 子协议名，每项必须是合法子协议 token，且列表不得重复。" ;
+    :licenseStatus "capability-derived" .
+
+:tool_monitor_ws_binary_frame_boundary a :SecurityBoundary ;
+    rdfs:label "Monitor WebSocket：二进制帧不透传，仅占位提示" ;
+    rdfs:comment "WebSocket 文本消息逐行成为事件；二进制消息不透传，Claude 收到类似 [binary frame, 512 bytes] 的占位行；超过 1 MiB 的消息结束监控，socket 关闭时监控结束并收到关闭码。" ;
+    :licenseStatus "capability-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -16263,3 +16318,69 @@
 
 :entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix :integrates_with :tool_grep ;
     :relationNote "Grep 输出模式边界修复挂到 Grep 工具锚点。" .
+
+:class:MemoryFile :instance_of :mem_managed_claude_md_content_key ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mem_managed_claude_md_content_key :integrates_with :mem_policy_scope_file ;
+    :relationNote "托管内容键与系统路径托管文件同属组织级指令作用域；不记录组织内部策略文本。" .
+
+:class:MemoryFile :instance_of :mem_claude_md_excludes_globs ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mem_claude_md_excludes_globs :constrained_by :mem_claude_md ;
+    :relationNote "排除规则是指令加载边界；被排除文件本身仍属公开文档描述的项目指令机制。" .
+
+:class:MemoryFile :instance_of :mem_at_path_import_depth ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mem_at_path_import_depth :integrates_with :mem_symlink_import ;
+    :relationNote "导入深度与路径解析规则挂载到既有 CLAUDE.md/AGENTS.md 引用边界。" .
+
+:class:Capability :instance_of :mcp_resource_uri_mention ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mcp_resource_uri_mention :integrates_with :tool_mcp_resources ;
+    :relationNote "资源 URI 提及属于 MCP 资源接入能力，不把资源内容或第三方服务条款写入本体。" .
+
+:class:Capability :instance_of :mcp_resource_multiple_references ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mcp_resource_multiple_references :integrates_with :mcp_resource_uri_mention ;
+    :relationNote "多资源引用挂载到资源 URI 提及格式；不推断资源之间的排名或兼容性。" .
+
+:class:Capability :instance_of :mcp_prompt_command_entry ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mcp_prompt_command_entry :integrates_with :tool_skill_exec ;
+    :relationNote "MCP Prompt 命令与技能执行入口相关，但 Prompt 不等于 Skill；二者分别建模。" .
+
+:class:IntegrationArtifact :instance_of :mcp_task_poll_ttl_status_fields ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mcp_task_poll_ttl_status_fields :integrates_with :doc_mcp_server_task_extension ;
+    :relationNote "任务字段挂载到既有 MCP Tasks 扩展；字段语义来自官方 MCP Tasks 文档与 Claude Code MCP 页面。" .
+
+:class:Tool :instance_of :tool_notebook_edit_cell_modes ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:tool_notebook_edit_cell_modes :integrates_with :tool_notebook_edit ;
+    :relationNote "编辑模式与定位字段属于 NotebookEdit 工具行为；不跨 Notebook 做普通字符串替换。" .
+
+:class:Tool :instance_of :tool_lsp_navigation_actions ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:tool_lsp_navigation_actions :integrates_with :tool_lsp ;
+    :relationNote "导航动作挂载到既有 LSP 工具；语言服务器二进制由插件配置并由用户安装。" .
+
+:class:Channel :instance_of :tool_monitor_ws_subprotocols ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:tool_monitor_ws_subprotocols :connects_via :tool_monitor ;
+    :relationNote "子协议字段经由 WebSocket 通道；凭证不得嵌入 ws/wss URL。" .
+
+:class:SecurityBoundary :instance_of :tool_monitor_ws_binary_frame_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:tool_monitor_ws_binary_frame_boundary :constrained_by :tool_monitor_ws_subprotocols ;
+    :relationNote "二进制帧与大小限制属于监控通道边界；不记录帧载荷、密钥或内部协议实现。" .
