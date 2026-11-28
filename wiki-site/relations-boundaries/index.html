@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2216</strong> 个实例、<strong>3979</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2223</strong> 个实例、<strong>3993</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -7372,6 +7372,12 @@
 <td>official-doc-derived</td>
 <td>Official observability documentation: with several agents or an SDK beside other services exporting to the same collector, override service.name and attach resource metadata; each emitted span, metric and event carries those resource attributes for backend filtering. The entry records public telemetry labeling, not sensitive payload contents.</td>
 </tr>
+<tr>
+<td>setting_bash_output_max_chars</td>
+<td>bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: this positive integer controls how many characters of successful Bash or PowerShell output Claude receives inline. Above the limit, output is saved to a file and Claude receives a short preview plus path. Values clamp to 4000 through 128000; when set, Claude Code ignores the BASH_MAX_OUTPUT_LENGTH environment variable.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -8218,6 +8224,30 @@
 <td>MCP, settings, setting sources, add-dir, plugin dir, fallback model and session-added directories carried into background</td>
 <td>official-public-docs-derived</td>
 <td>Official agent-view documentation: original launch configuration flags carry through to the backgrounded session, so its MCP servers, settings and fallback model remain in effect. Carried flags include --mcp-config, --strict-mcp-config, --settings, --setting-sources, --add-dir, --plugin-dir, --fallback-model and --allow-dangerously-skip-permissions; directories added during the session with /add-dir also carry through. Keeping --allow-dangerously-skip-permissions only preserves bypassPermissions reachability; it does not grant a new permission mode, and bypass disclaimer acceptance still has to be on record.</td>
+</tr>
+<tr>
+<td>setting_sandbox_fs_allow_managed_read_only</td>
+<td>sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: when true, only allowRead entries from managed settings reopen paths; denyRead entries still merge across every settings scope. This managed-only lock prevents developers from widening read access that an organization blocked.</td>
+</tr>
+<tr>
+<td>setting_sandbox_credentials_files</td>
+<td>sandbox.credentials.files: deny or mask credential files for sandboxed commands</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: each entry names a file or directory path with deny or mask. deny blocks sandboxed reads like filesystem.denyRead; mask gives Linux/WSL2 commands a sentinel copy and the proxy substitutes the real value only on requests to the entry's injectHosts, while macOS exposes the file as unreadable. Project and local settings drop mask entries.</td>
+</tr>
+<tr>
+<td>setting_sandbox_credentials_env_vars</td>
+<td>sandbox.credentials.envVars: remove or mask credential environment variables</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: deny removes the variable from the sandboxed command environment; mask exposes a per-session sentinel, and the sandbox proxy substitutes the real value on outbound requests to the entry's injectHosts so tools such as gh and npm can authenticate without holding the real credential. Project and local settings drop mask entries; variable names must match the documented letter, underscore, digit grammar.</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_allowed_unix_sockets</td>
+<td>sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands</td>
+<td>official-doc-derived</td>
+<td>Official settings-reference: this array names Unix socket paths sandboxed commands may connect to on macOS. Claude Code ignores the list on Linux and WSL2, where the seccomp filter cannot inspect socket paths; allowAllUnixSockets is the platform-wide alternative there.</td>
 </tr>
 </tbody>
 </table>
@@ -37192,6 +37222,90 @@
 <td>受边界约束</td>
 <td>Skill + Subagent composition: reusable skill spawns isolated parallel workers</td>
 <td>Skill filesystem scope hangs on the existing skill composition anchor as a boundary.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice</td>
+<td>受边界约束</td>
+<td>网络路径读取的独立权限检查与凭证外发边界</td>
+<td>Auto-mode notice suppression hangs on the existing permission boundary anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>Managed read-path lock hangs on the existing filesystem isolation anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.credentials.files: deny or mask credential files for sandboxed commands</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>sandbox.credentials.files: deny or mask credential files for sandboxed commands</td>
+<td>受边界约束</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>Credential-file protection entries hang on the existing credential masking anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.credentials.envVars: remove or mask credential environment variables</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>sandbox.credentials.envVars: remove or mask credential environment variables</td>
+<td>受边界约束</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>Credential-variable protection entries hang on the existing credential masking anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands</td>
+<td>受边界约束</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>Per-path socket allowlist hangs on the existing network isolation anchor.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>instance of</td>
+<td>sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments</td>
+<td>依赖</td>
+<td>Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter</td>
+<td>Alternate ripgrep runtime dependency hangs on the existing sandbox dependency artifact.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback</td>
+<td>依赖</td>
+<td>Bash/PowerShell 输出流式落盘与读回限额</td>
+<td>Inline output size setting hangs on the existing Bash output limit capability anchor.</td>
 </tr>
 </tbody>
 </table>

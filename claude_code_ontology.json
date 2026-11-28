@@ -28599,6 +28599,121 @@
           "enterprise"
         ]
       }
+    },
+    {
+      "id": "setting_permissions_skip_auto_prompt",
+      "class": "PermissionBoundary",
+      "label": "skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: this Boolean hides the one-time notice shown when the user first enters auto mode through their own settings or mode selector, rather than because the built-in default selected it. The notice is recorded after first display; repository settings cannot set the key for the user.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "skipAutoPermissionPrompt",
+        "scope": "User or managed",
+        "type": "Boolean"
+      }
+    },
+    {
+      "id": "setting_sandbox_fs_allow_managed_read_only",
+      "class": "SecurityBoundary",
+      "label": "sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: when true, only allowRead entries from managed settings reopen paths; denyRead entries still merge across every settings scope. This managed-only lock prevents developers from widening read access that an organization blocked.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.filesystem.allowManagedReadPathsOnly",
+        "scope": "Managed",
+        "type": "Boolean"
+      }
+    },
+    {
+      "id": "setting_sandbox_credentials_files",
+      "class": "SecurityBoundary",
+      "label": "sandbox.credentials.files: deny or mask credential files for sandboxed commands",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: each entry names a file or directory path with deny or mask. deny blocks sandboxed reads like filesystem.denyRead; mask gives Linux/WSL2 commands a sentinel copy and the proxy substitutes the real value only on requests to the entry's injectHosts, while macOS exposes the file as unreadable. Project and local settings drop mask entries.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.credentials.files",
+        "scope": "Any file",
+        "modes": [
+          "deny",
+          "mask"
+        ]
+      }
+    },
+    {
+      "id": "setting_sandbox_credentials_env_vars",
+      "class": "SecurityBoundary",
+      "label": "sandbox.credentials.envVars: remove or mask credential environment variables",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: deny removes the variable from the sandboxed command environment; mask exposes a per-session sentinel, and the sandbox proxy substitutes the real value on outbound requests to the entry's injectHosts so tools such as gh and npm can authenticate without holding the real credential. Project and local settings drop mask entries; variable names must match the documented letter, underscore, digit grammar.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.credentials.envVars",
+        "scope": "Any file",
+        "modes": [
+          "deny",
+          "mask"
+        ]
+      }
+    },
+    {
+      "id": "setting_sandbox_network_allowed_unix_sockets",
+      "class": "SecurityBoundary",
+      "label": "sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: this array names Unix socket paths sandboxed commands may connect to on macOS. Claude Code ignores the list on Linux and WSL2, where the seccomp filter cannot inspect socket paths; allowAllUnixSockets is the platform-wide alternative there.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.network.allowUnixSockets",
+        "platform": "macOS",
+        "type": "array of socket paths"
+      }
+    },
+    {
+      "id": "setting_sandbox_ripgrep_binary",
+      "class": "IntegrationArtifact",
+      "label": "sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: the object points the sandbox at a ripgrep binary other than the one Claude Code uses, for example a platform-specific rg build. command names the binary path; optional args are prepended. Unset means the sandbox uses the same ripgrep as Claude Code, the bundled binary unless USE_BUILTIN_RIPGREP is disabled.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.ripgrep",
+        "scope": "User or managed",
+        "fields": [
+          "command",
+          "args"
+        ]
+      }
+    },
+    {
+      "id": "setting_bash_output_max_chars",
+      "class": "Capability",
+      "label": "bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings-reference: this positive integer controls how many characters of successful Bash or PowerShell output Claude receives inline. Above the limit, output is saved to a file and Claude receives a short preview plus path. Values clamp to 4000 through 128000; when set, Claude Code ignores the BASH_MAX_OUTPUT_LENGTH environment variable.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "bashOutputMaxChars",
+        "minimum": 4000,
+        "maximum": 128000,
+        "requires_version": "2.1.261"
+      }
     }
   ],
   "relations": [
@@ -64412,6 +64527,132 @@
       "target_id": "doc_feature_skill_subagent_composition",
       "target_label": "Skill + Subagent composition: reusable skill spawns isolated parallel workers",
       "channel_or_note": "Skill filesystem scope hangs on the existing skill composition anchor as a boundary."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_permissions_skip_auto_prompt",
+      "target_label": "skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_permissions_skip_auto_prompt",
+      "source_label": "skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_perm_network_path_separate_check",
+      "target_label": "网络路径读取的独立权限检查与凭证外发边界",
+      "channel_or_note": "Auto-mode notice suppression hangs on the existing permission boundary anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_fs_allow_managed_read_only",
+      "target_label": "sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_sandbox_fs_allow_managed_read_only",
+      "source_label": "sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "channel_or_note": "Managed read-path lock hangs on the existing filesystem isolation anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_credentials_files",
+      "target_label": "sandbox.credentials.files: deny or mask credential files for sandboxed commands",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_sandbox_credentials_files",
+      "source_label": "sandbox.credentials.files: deny or mask credential files for sandboxed commands",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_credentials",
+      "target_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "channel_or_note": "Credential-file protection entries hang on the existing credential masking anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_credentials_env_vars",
+      "target_label": "sandbox.credentials.envVars: remove or mask credential environment variables",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_sandbox_credentials_env_vars",
+      "source_label": "sandbox.credentials.envVars: remove or mask credential environment variables",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_credentials",
+      "target_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "channel_or_note": "Credential-variable protection entries hang on the existing credential masking anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_network_allowed_unix_sockets",
+      "target_label": "sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_sandbox_network_allowed_unix_sockets",
+      "source_label": "sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_network_isolation",
+      "target_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "channel_or_note": "Per-path socket allowlist hangs on the existing network isolation anchor."
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_ripgrep_binary",
+      "target_label": "sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_sandbox_ripgrep_binary",
+      "source_label": "sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_sandbox_dependency_bubblewrap_socat",
+      "target_label": "Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter",
+      "channel_or_note": "Alternate ripgrep runtime dependency hangs on the existing sandbox dependency artifact."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_bash_output_max_chars",
+      "target_label": "bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_bash_output_max_chars",
+      "source_label": "bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_bash_output_limits",
+      "target_label": "Bash/PowerShell 输出流式落盘与读回限额",
+      "channel_or_note": "Inline output size setting hangs on the existing Bash output limit capability anchor."
     }
   ],
   "boundaries": [

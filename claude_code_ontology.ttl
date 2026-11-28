@@ -11122,6 +11122,41 @@
     rdfs:comment "Official large-codebase documentation: starting from a subdirectory exposes skills in that directory, every parent up to the repository root, and user/enterprise levels; starting at the root adds root skills and skills from subdirectories touched during the session. This records filesystem-scope visibility, not plugin installation scope." ;
     :licenseStatus "official-doc-derived" .
 
+:setting_permissions_skip_auto_prompt a :PermissionBoundary ;
+    rdfs:label "skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice" ;
+    rdfs:comment "Official settings-reference: this Boolean hides the one-time notice shown when the user first enters auto mode through their own settings or mode selector, rather than because the built-in default selected it. The notice is recorded after first display; repository settings cannot set the key for the user." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_sandbox_fs_allow_managed_read_only a :SecurityBoundary ;
+    rdfs:label "sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only" ;
+    rdfs:comment "Official settings-reference: when true, only allowRead entries from managed settings reopen paths; denyRead entries still merge across every settings scope. This managed-only lock prevents developers from widening read access that an organization blocked." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_sandbox_credentials_files a :SecurityBoundary ;
+    rdfs:label "sandbox.credentials.files: deny or mask credential files for sandboxed commands" ;
+    rdfs:comment "Official settings-reference: each entry names a file or directory path with deny or mask. deny blocks sandboxed reads like filesystem.denyRead; mask gives Linux/WSL2 commands a sentinel copy and the proxy substitutes the real value only on requests to the entry's injectHosts, while macOS exposes the file as unreadable. Project and local settings drop mask entries." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_sandbox_credentials_env_vars a :SecurityBoundary ;
+    rdfs:label "sandbox.credentials.envVars: remove or mask credential environment variables" ;
+    rdfs:comment "Official settings-reference: deny removes the variable from the sandboxed command environment; mask exposes a per-session sentinel, and the sandbox proxy substitutes the real value on outbound requests to the entry's injectHosts so tools such as gh and npm can authenticate without holding the real credential. Project and local settings drop mask entries; variable names must match the documented letter, underscore, digit grammar." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_sandbox_network_allowed_unix_sockets a :SecurityBoundary ;
+    rdfs:label "sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands" ;
+    rdfs:comment "Official settings-reference: this array names Unix socket paths sandboxed commands may connect to on macOS. Claude Code ignores the list on Linux and WSL2, where the seccomp filter cannot inspect socket paths; allowAllUnixSockets is the platform-wide alternative there." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_sandbox_ripgrep_binary a :IntegrationArtifact ;
+    rdfs:label "sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments" ;
+    rdfs:comment "Official settings-reference: the object points the sandbox at a ripgrep binary other than the one Claude Code uses, for example a platform-specific rg build. command names the binary path; optional args are prepended. Unset means the sandbox uses the same ripgrep as Claude Code, the bundled binary unless USE_BUILTIN_RIPGREP is disabled." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_bash_output_max_chars a :Capability ;
+    rdfs:label "bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback" ;
+    rdfs:comment "Official settings-reference: this positive integer controls how many characters of successful Bash or PowerShell output Claude receives inline. Above the limit, output is saved to a file and Claude receives a short preview plus path. Values clamp to 4000 through 128000; when set, Claude Code ignores the BASH_MAX_OUTPUT_LENGTH environment variable." ;
+    :licenseStatus "official-doc-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -23058,3 +23093,45 @@
 
 :doc_skill_scope_subdir_parent_root_user_enterprise :constrained_by :doc_feature_skill_subagent_composition ;
     :relationNote "Skill filesystem scope hangs on the existing skill composition anchor as a boundary." .
+
+:class:PermissionBoundary :instance_of :setting_permissions_skip_auto_prompt ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:setting_permissions_skip_auto_prompt :constrained_by :doc_perm_network_path_separate_check ;
+    :relationNote "Auto-mode notice suppression hangs on the existing permission boundary anchor." .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_fs_allow_managed_read_only ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:setting_sandbox_fs_allow_managed_read_only :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "Managed read-path lock hangs on the existing filesystem isolation anchor." .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_credentials_files ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:setting_sandbox_credentials_files :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "Credential-file protection entries hang on the existing credential masking anchor." .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_credentials_env_vars ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:setting_sandbox_credentials_env_vars :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "Credential-variable protection entries hang on the existing credential masking anchor." .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_network_allowed_unix_sockets ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:setting_sandbox_network_allowed_unix_sockets :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "Per-path socket allowlist hangs on the existing network isolation anchor." .
+
+:class:IntegrationArtifact :instance_of :setting_sandbox_ripgrep_binary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:setting_sandbox_ripgrep_binary :depends_on :doc_sandbox_dependency_bubblewrap_socat ;
+    :relationNote "Alternate ripgrep runtime dependency hangs on the existing sandbox dependency artifact." .
+
+:class:Capability :instance_of :setting_bash_output_max_chars ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:setting_bash_output_max_chars :depends_on :tool_bash_output_limits ;
+    :relationNote "Inline output size setting hangs on the existing Bash output limit capability anchor." .
