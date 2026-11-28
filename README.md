@@ -145,3 +145,32 @@ The overseas version of Doubao is **Dola**. Use official store or website links 
 
 Availability depends on the device region and storefront. The domestic Chinese Doubao app and overseas Dola are separate products.
 上架可用性取决于设备地区与商店页面；国内豆包 App 与海外 Dola 是两个独立产品。
+
+
+## 零服务器查询部署方案
+
+当前本体规模为千级实例与千级关系，优先采用 **静态 JSON + 浏览器/客户端查询**，不租用常驻后端、不部署模型、不需要 GPU。
+
+### 公共渠道分工
+
+| 渠道 | 可承担能力 | 边界 |
+| --- | --- | --- |
+| GitHub/GitLab 仓库 | 保存 TBox、ABox、规则、Reasoner 脚本、导出产物与版本历史 | 仓库本身不执行在线查询 |
+| GitHub Pages / GitLab Pages | 托管 HTML、JSON、Turtle、CSV 和客户端 JS 查询界面 | 不支持服务端后端、常驻 SPARQL 服务或持久图数据库 |
+| GitHub Actions / GitLab CI Runner | 短时运行校验、规则推理闭包、导出静态查询资产 | Runner VM 作业结束后销毁，不能保留常驻进程或公网入站服务 |
+| Render 免费 Web Service | 原型演示用常驻 API；可从 Git 仓库部署 | 空闲休眠重启、无持久盘，不适合关键生产后端 |
+| Cloudflare Workers 免费额度 | 轻量边缘 API，读取静态 JSON 做过滤和关系展开 | 每请求 10ms CPU、每日 10 万请求；不适合 Fuseki/JVM 常驻三元组服务 |
+| Wikidata Query Service | 公开 SPARQL 查询 Wikimedia 自有数据集 | 不接受上传或托管本项目本体 |
+| Zenodo | 版本快照、RDF/TTL/JSON 归档与 DOI 引用 | 提供静态归档，不提供实时在线查询服务 |
+
+### 当前落地产物
+- `reasoner/ontology_reasoner.py`：纯 Python 规则推理；类层级闭包、域值域检查、重复/悬空检查、规则推导关系、一致性报告。
+- `reasoner_report.json`、`reasoner_derived_relations.json`：推理报告与推导边。
+- `wiki-site/assets/ontology-query.json`：供客户端或后续轻量 API 读取的合并图谱。
+- `deploy/static-api/README.md`：零常驻服务器查询方案说明。
+- `deploy/fuseki/`：未来需要标准 SPARQL 常驻端点时的备用 Fuseki 配置；当前不在 Pages 或 CI Runner 内启动。
+
+### 查询接口演进
+1. **现阶段**：Pages 静态 JSON + 客户端 JS 按实体、类、关系过滤；后续程序可直接拉取 `ontology-query.json`。
+2. **轻量后端原型**：若需要 HTTP API，可把同一 JSON 放到 Render 免费服务或 Cloudflare Worker；查询仍只读静态图谱，不接模型。
+3. **标准 SPARQL 服务**：只有在线三元组查询成为刚需时，再部署 Fuseki；届时再选择 VM、容器平台或付费托管。
