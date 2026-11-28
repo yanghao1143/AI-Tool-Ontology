@@ -1329,7 +1329,7 @@
 
 :cli_tools_allowlist a :Capability ;
     rdfs:label "--tools 内置工具允许清单限制" ;
-    rdfs:comment "限制会话可用内置工具："" 全禁、default 默认集、具名工具列表；不影响 MCP 工具，拒绝 MCP 用 --disallowedTools；命名任务跟踪工具即开启对应会话能力" ;
+    rdfs:comment "限制会话可用内置工具：\"\" 全禁、default 默认集、具名工具列表；不影响 MCP 工具，拒绝 MCP 用 --disallowedTools；命名任务跟踪工具即开启对应会话能力" ;
     :licenseStatus "configuration-documentation" .
 
 :cli_session_persistence a :Capability ;
@@ -2664,7 +2664,7 @@
 
 :settings_config_dir a :Capability ;
     rdfs:label "CLAUDE_CONFIG_DIR 自定义配置目录" ;
-    rdfs:comment "设置、会话历史、插件存储到指定目录；Windows 下 ~/.claude 对应 %USERPROFILE%\.claude" ;
+    rdfs:comment "设置、会话历史、插件存储到指定目录；Windows 下 ~/.claude 对应 %USERPROFILE%\\.claude" ;
     :licenseStatus "configuration-documentation" .
 
 :wf_bug_repro_stacktrace a :Capability ;
@@ -2889,7 +2889,7 @@
 
 :settings_disable_doctor_env a :Capability ;
     rdfs:label "DISABLE_DOCTOR_COMMAND 关闭 /doctor 命令" ;
-    rdfs:comment "disableBundledSkills 开启后 /doctor 仍可键入；用该环境变量或 skillOverrides 中 "doctor":"off" 隐藏" ;
+    rdfs:comment "disableBundledSkills 开启后 /doctor 仍可键入；用该环境变量或 skillOverrides 中 \"doctor\":\"off\" 隐藏" ;
     :licenseStatus "configuration-documentation" .
 
 :settings_managed_model_default a :Capability ;
@@ -3569,7 +3569,7 @@
 
 :fix_bash_env_prefix_permission_rule a :PermissionMode ;
     rdfs:label "Bash 环境变量前缀与裸赋值命令的权限规则匹配修复" ;
-    rdfs:comment "2.1.289 修复：沙箱自动允许命令时，Bash deny/ask 规则不再漏掉环境变量前缀带展开值（如 TZ="$HOME" rm -rf build）或命令前裸变量赋值所包裹的命令；边界：只修正命令前缀匹配，不改变自动允许策略本身。" ;
+    rdfs:comment "2.1.289 修复：沙箱自动允许命令时，Bash deny/ask 规则不再漏掉环境变量前缀带展开值（如 TZ=\"$HOME\" rm -rf build）或命令前裸变量赋值所包裹的命令；边界：只修正命令前缀匹配，不改变自动允许策略本身。" ;
     :licenseStatus "changelog-derived" .
 
 :fix_fresh_env_model_limit_window a :Session ;
@@ -3781,6 +3781,306 @@
     rdfs:label "云会话管理开关被无关安全设置加载失败连带锁定修复" ;
     rdfs:comment "2.1.289 修复：Cloud sessions 管理开关不再因无关安全设置正在加载或加载失败而保持锁定关闭。边界：修正管理设置之间的加载状态依赖，不降低安全设置自身的默认策略。" ;
     :licenseStatus "changelog-derived" .
+
+:fix_vscode_auth_status_signout_revert a :Surface ;
+    rdfs:label "VS Code auth status 改动导致频繁登出的回退修复" ;
+    rdfs:comment "2.1.289 修复：回退 2.1.288 中 VS Code 侧 claude auth status 的改动，避免该改动使会话更频繁地触发登出。边界：仅恢复认证状态展示行为，不改变登录授权、令牌有效期或权限模式。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_plugin_background_task_stale_row a :Plugin ;
+    rdfs:label "后台任务对话框全屏时插件提示行陈旧副本修复" ;
+    rdfs:comment "2.1.289 修复：Background tasks 对话框处于全屏状态时，插件在提示行上方显示的行不再保留陈旧副本。边界：属于插件界面刷新问题，不改变后台任务生命周期、通知或审批顺序。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_plugin_box_border_style_launch_crash a :Plugin ;
+    rdfs:label "插件 Box 使用终端未知边框样式导致启动冻结或强退修复" ;
+    rdfs:comment "2.1.289 修复：插件绘制 Box 且边框样式不被终端识别时，不再在启动阶段冻结或强制退出。边界：处理终端渲染兼容，不扩展插件可调用的安全权限或外部工具范围。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_plugin_text_control_row_overdraw a :Plugin ;
+    rdfs:label "制表符、转义与 C1 控制字符文本覆盖下方行修复" ;
+    rdfs:comment "2.1.289 修复：含制表符、孤立转义序列、C1 控制字符，或短文本同时含制表符与 CRLF 行尾时，不再绘制覆盖相邻行。边界：修正终端文本布局，不改变插件内容语义或权限规则。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_plugin_right_aligned_pane_close_mark a :Plugin ;
+    rdfs:label "Mod 面板或带区右对齐内容与关闭标记重叠修复" ;
+    rdfs:comment "2.1.289 修复：Mod pane 或 band 中的右对齐内容不再绘制到关闭标记或 [-] 下方；关闭标记与终端边缘保留一列间距。边界：仅调整界面边距，不改变 Mod 加载、卸载或工具授权。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_mod_band_failure_reason_layout a :Plugin ;
+    rdfs:label "Mod 带区绘制失败原因提示与相邻卡片避让修复" ;
+    rdfs:comment "2.1.289 修复：Mod band 绘制失败时，作者可见的失败行命名对应 Mod 且说明未绘制内容；失败带区不再短暂要求下方卡片避让。边界：失败隔离与诊断提示，不代表插件功能获得额外授权。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_oauth_revoked_login_401_message a :SecurityBoundary ;
+    rdfs:label "已撤销 claude.ai 登录返回 OAuth 令牌撤销而非通用 401 提示" ;
+    rdfs:comment "2.1.289 修复：被撤销的 claude.ai 登录不再显示通用 API Error: 401；非交互 -p 模式错误以 Failed to authenticate 开头并指明 OAuth token revoked。边界：改善认证失败诊断，不绕过令牌校验或恢复已撤销会话。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_cloud_compaction_restart_history_loss a :Session ;
+    rdfs:label "压缩过程中重启的云会话丢失早期对话修复" ;
+    rdfs:comment "2.1.289 修复：云会话在压缩进行中重启时，不再丢失此前对话历史。边界：恢复会话记录衔接，不改变压缩策略、上下文窗口大小或模型选择。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_mcp_protocol_version_double_or_stale_call a :Tool ;
+    rdfs:label "MCP Server 协议版本切换导致工具重复调用或连接失败修复" ;
+    rdfs:comment "2.1.289 修复：MCP Server 改变所支持的 MCP 协议版本后，连接器工具调用不再偶发运行两次，也不再在重启前持续失败。边界：修正协议协商后的调用状态，不放宽 MCP Server 的工具、资源或权限边界。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_synced_plugin_sessionstart_hook_cloud a :HookEvent ;
+    rdfs:label "同步插件的 SessionStart Hook 在新云会话未运行修复" ;
+    rdfs:comment "2.1.289 修复：来自已同步插件的 SessionStart hooks 不再在新建云会话中遗漏。边界：恢复 Hook 执行链路；Hook 处理器自身仍受托管策略、命令权限与敏感数据边界约束。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_hook_summary_internal_callback_count a :HookEvent ;
+    rdfs:label "Hook 摘要与调试日志误计内部回调数量修复" ;
+    rdfs:comment "2.1.289 修复：transcript 的 N hooks ran 摘要与 verbose debug matched-hooks 计数不再纳入 Claude Code 内部回调，一个配置 Hook 不再显示为两个。边界：仅修正计数展示，不改变 Hook 匹配、阻塞或审批优先级。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_remote_file_upload_timeout_35s a :Tool ;
+    rdfs:label "云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒" ;
+    rdfs:comment "2.1.289 修复：文件上传在 30 秒超时附近完成时不再失败；等待时间调整为 35 秒。边界：延长传输等待，不扩大可发送文件类型、大小限制或远端会话可访问目录。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_mid_session_repo_skills_plugins_late_load a :Session ;
+    rdfs:label "会话中途添加仓库的技能、插件与 CLAUDE.md 延迟加载修复" ;
+    rdfs:comment "2.1.289 修复：云会话与 SDK 会话中途添加仓库后，其 skills、plugins 不再漏加载；CLAUDE.md 不再晚于 Claude 切换目录后才读取。边界：修正会话内仓库上下文装载顺序，不改变技能、插件或指令文件的授权来源。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_remote_oversize_image_scale_down a :Tool ;
+    rdfs:label "远端会话超 8000 像素图片发送失败改为缩放副本修复" ;
+    rdfs:comment "2.1.289 修复：PNG、JPEG、WebP 图片任一边超过 8000 像素时，远端会话不再发送失败，改为发送缩放后的副本。边界：只处理图片尺寸适配，不解除附件类型、大小或远端目录权限限制。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_headless_mcp_refused_call_auth_state a :Tool ;
+    rdfs:label "无头会话 MCP Server 单次拒绝调用后误报需认证修复" ;
+    rdfs:comment "2.1.289 修复：无头会话中，MCP Server 一次调用被拒绝后，即使后续调用成功，也不再持续报告该服务器需要认证。边界：修正连接状态判定，不跳过 OAuth、作用域或服务器访问策略检查。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_windows_piped_raw_mode_exit a :Surface ;
+    rdfs:label "Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出" ;
+    rdfs:comment "2.1.289 修复：Windows 上交互式 claude 在输入被管道或重定向时，不再因 Raw mode 不支持而挂起或崩溃；现在说明原因并退出，管道输入应使用 -p。边界：改善 CLI 启动失败诊断，不改变非交互模式的工具与权限语义。" ;
+    :licenseStatus "changelog-derived" .
+
+:improve_plugin_marketplace_error_clarity a :Plugin ;
+    rdfs:label "插件市场被忽略或拒绝原因与处理建议的清晰提示改进" ;
+    rdfs:comment "2.1.289 改进：插件市场错误信息用直白语言说明市场为何被忽略或拒绝，以及下一步应如何处理。边界：错误提示改进，不自动放宽市场来源、依赖安装或托管策略限制。" ;
+    :licenseStatus "changelog-derived" .
+
+:improve_plugin_dependency_install_retry a :Plugin ;
+    rdfs:label "插件依赖未安装状态标注与未完成安装重试改进" ;
+    rdfs:comment "2.1.289 改进：插件列表标注哪些依赖尚未安装；更新插件时会重试此前未完成的安装。边界：依赖仍只按注册表包安装，不接受 git 仓库或本地文件夹作为 npm 依赖来源。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_gateway_bedrock_rejected_model_id_message a :ModelService ;
+    rdfs:label "网关拒绝 Bedrock 模型 ID 时错误信息命名不可用模型修复" ;
+    rdfs:comment "2.1.289 改进：Amazon Bedrock 拒绝模型 ID 时，开发者可见哪个模型不可用；网关日志同时记录实际发送的模型 ID。边界：改善模型选择诊断，不改变 Bedrock 权限、区域可用性或模型授权。" ;
+    :licenseStatus "changelog-derived" .
+
+:improve_sdk_priority_now_background_fetch a :AgentSDK ;
+    rdfs:label "SDK 优先消息不再取消运行中的 WebFetch 或 WebSearch" ;
+    rdfs:comment "2.1.289 改进：SDK 会话中以 now 优先级发送的消息不再取消正在运行的网页抓取或搜索；原任务继续在后台加载。边界：调整消息排队与后台任务衔接，不改变 WebFetch/WebSearch 的网络访问审批。" ;
+    :licenseStatus "changelog-derived" .
+
+:improve_permission_prompt_oldest_first a :PermissionMode ;
+    rdfs:label "等待中的权限提示按最早优先展示，倒计时提示仍置顶" ;
+    rdfs:comment "2.1.289 改进：等待中的权限提示按最早请求优先排列，新提示不再覆盖正在阅读的旧提示；带倒计时的提示仍保持打开在顶部。边界：仅调整提示队列展示顺序，不改变 allow/ask/deny 规则求值或审批结果。" ;
+    :licenseStatus "changelog-derived" .
+
+:improve_model_switch_preserve_effort a :ModelService ;
+    rdfs:label "标记消息后的自动模型切换保留当前 effort 级别" ;
+    rdfs:comment "2.1.289 改进：消息被标记后自动切换模型时，沿用当前 effort level，而不是采用新模型的默认档位。边界：保留推理强度偏好，不绕过模型可用性、托管模型锁定或用量限制。" ;
+    :licenseStatus "changelog-derived" .
+
+:env_subagent_model_force a :Capability ;
+    rdfs:label "CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型" ;
+    rdfs:comment "CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1 与 CLAUDE_CODE_SUBAGENT_MODEL 配合，把同一模型默认施加到子代理、队友与 Workflow 代理；force 开启时子代理定义内 model 字段和调用方传入模型均被忽略。边界：只约束模型选择，不改变工具权限、上下文隔离或模型可用性限制。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_disable_explore_plan_agents a :Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS 关闭内置 Explore/Plan 代理" ;
+    rdfs:comment "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1 移除内置 Explore 与 Plan 子代理；对应探索或规划请求改由主会话复用自身提示处理。边界：仅屏蔽内置代理类型，不影响用户级、项目级或自定义子代理定义。" ;
+    :licenseStatus "configuration-documentation" .
+
+:flag_append_subagent_system_prompt_file a :Tool ;
+    rdfs:label "--append-subagent-system-prompt-file 子代理系统提示文件入口" ;
+    rdfs:comment "当命令行 --append-subagent-system-prompt 文本过长时，可改用 --append-subagent-system-prompt-file 从文件读取追加到子代理系统提示的内容。边界：文件内容只是子代理提示补充，不替代子代理 frontmatter、tools 字段或权限定义。" ;
+    :licenseStatus "configuration-documentation" .
+
+:cap_subagent_tool_pool_filter a :Capability ;
+    rdfs:label "子代理工具池两层过滤与 fork 豁免" ;
+    rdfs:comment "子代理继承主会话内置工具与 MCP 工具后，先经第一层固定工具移除过滤；后台运行的子代理再经第二层内置工具范围过滤；fork 跳过两层过滤并保留主会话完整工具池。边界：过滤结果不改变主会话工具池，也不绕过工具自身审批规则。" ;
+    :licenseStatus "configuration-documentation" .
+
+:cap_subagent_permission_inheritance a :PermissionMode ;
+    rdfs:label "子代理 permissionMode 随主会话模式继承与覆盖规则" ;
+    rdfs:comment "子代理未设置权限模式时继承主会话模式；bypassPermissions、auto、plan 等主会话模式会覆盖子代理定义中的部分 permissionMode 值，dontAsk 仅拒绝会触发提示的调用。边界：继承只处理模式选择，allow/ask/deny 规则仍按主会话规则栈求值。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_disable_background_tasks a :Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关" ;
+    rdfs:comment "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 关闭后台任务：子代理需等待完成，后台命令也不可用，Ctrl+B 不再把任务移到后台。边界：只改变等待与后台调度语义，不改变子代理可用工具或权限范围。" ;
+    :licenseStatus "configuration-documentation" .
+
+:cap_subagent_addressable_name a :Capability ;
+    rdfs:label "Agent name 参数与可寻址子代理/队友名称" ;
+    rdfs:comment "Agent 工具的 name 参数让子代理获得可寻址名称，任务结束后仍可按名称发消息或恢复；Agent Teams 开启时通常成为 teammate，fork 或调用自身携带 isolation 的情形除外。边界：名称用于消息与恢复寻址，不等同于独立持久账号或跨设备身份。" ;
+    :licenseStatus "configuration-documentation" .
+
+:fix_mod_render_row_throw_engine_fallback a :Plugin ;
+    rdfs:label "Mod ui.render 行抛错时引擎回退绘制自有行" ;
+    rdfs:comment "changelog 修复：Mod 的 ui.render 钩子写出使行绘制抛错的值时，引擎不再结束会话，改为由自身绘制该行并隔离失败区域。边界：记录渲染失败隔离行为，不收录 Mod 内部绘制实现或未公开接口细节。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_plugin_validate_clean_plugin_json a :Plugin ;
+    rdfs:label "plugin validate 不再误判官方市场插件并列出干净 plugin.json" ;
+    rdfs:comment "changelog 修复：claude plugin validate 在官方市场自身插件场景下不再跳过或误报；--json 输出可列出解析干净的 plugin.json 条目。边界：仅描述清单校验命令的公开行为，不推断插件市场内部审核流程。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_plugin_component_failure_message a :Plugin ;
+    rdfs:label "插件失败组件展示携带的失败原因而非空 Error" ;
+    rdfs:comment "changelog 修复：插件界面组件失败且错误未携带消息时，不再只显示 Error 或空白；界面保留可追溯的失败来源与原因提示。边界：只记录用户可见失败提示口径，不收录插件运行时内部异常结构。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_mod_client_region_persistent_failure a :Plugin ;
+    rdfs:label "Mod Client 区域单次绘制抛错后不再整会话持续失败" ;
+    rdfs:comment "changelog 修复：Mod Client 在终端绘制过程中抛错后，对应区域不再整段会话保持失败；后续绘制可恢复并隔离已失败的客户端区域。边界：属于前端区域故障恢复行为，不暴露 Mod Client 内部状态模型。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_remote_attachments_16_file_limit a :Tool ;
+    rdfs:label "云端/遥控会话附件超过 16 个时不再只送达首批" ;
+    rdfs:comment "changelog 修复：Claude apps 消息附带 17 至 20 个文件时，此前只送达前 16 个；修复后附件数量上限行为与消息送达口径一致。边界：描述公开文件送达修复，不记录附件上传协议或内部分片实现。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_remote_control_mac_idle_sleep a :Channel ;
+    rdfs:label "macOS 空闲睡眠期间 Remote Control 会话不再中途停止" ;
+    rdfs:comment "changelog 修复：macOS 上由 claude remote-control 启动的 Remote Control 会话，不再因机器进入空闲睡眠而在回合中途停止。边界：记录操作系统电源状态对遥控通道的公开影响，不收录睡眠唤醒内部进程机制。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_skip_auth_custom_authorization_header a :SecurityBoundary ;
+    rdfs:label "跳过鉴权可用性检查保持自定义 Authorization 头部一致" ;
+    rdfs:comment "changelog 修复：Bedrock、Vertex、Mantle 等第三方提供商在跳过鉴权的可用性检查中，不再因 ANTHROPIC_CUSTOM_HEADERS 重复设置 Authorization 而发送与真实请求不同的头部。边界：属于请求头部一致性与鉴权边界事实，不收录凭证值、令牌格式或认证算法。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_agent_reply_queued_delivery a :Session ;
+    rdfs:label "代理回复排队送达与运行中斜杠命令延后执行" ;
+    rdfs:comment "changelog 变更：Claude 代理回复以排队消息形式送达；回合运行期间发送的斜杠命令，除 /stop 外，在当前回合结束后再执行。边界：描述消息队列与命令调度顺序，不改变命令自身权限审批。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_resume_parallel_tool_call_history_loss a :Session ;
+    rdfs:label "恢复崩溃会话时并行工具调用后的回合记录不再丢失" ;
+    rdfs:comment "changelog 修复：使用 --resume 或 --continue 恢复此前崩溃或被杀掉的会话时，批量并行工具调用之后的历史回合不再丢失。边界：只处理会话记录恢复，不保证外部文件、仓库状态或后台进程自动还原。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_tool_hook_nontext_object_api_400 a :HookEvent ;
+    rdfs:label "工具或钩子返回非文本对象不再触发 API 400" ;
+    rdfs:comment "changelog 修复：工具或 Hook 返回对象、数字、布尔值而非文本时，连同已恢复会话在内不再导致后续 API 请求 400；非文本结果按允许的结果类型处理。边界：记录公开结果类型约束，不解析 Hook 内部回调调用结构。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_cloud_large_history_container_wake a :Session ;
+    rdfs:label "超大历史云会话在 transcript 加载期间容器停止后仍可唤醒" ;
+    rdfs:comment "changelog 修复：历史非常庞大的云会话在 transcript 加载期间容器停止后，不再永久无法唤醒；会话恢复路径纳入历史加载完成后的容器调度。边界：属于云会话生命周期公开行为，不收录容器编排或磁盘快照内部实现。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_fallback_model_standard_speed a :ModelService ;
+    rdfs:label "回退模型无法快速运行时采用标准速度并给出一次性提示" ;
+    rdfs:comment "changelog 修复：被拒绝后重试或 --fallback-model 回退到的模型不能运行快速模式时，按标准速度运行；交互式会话给出一次性提示。边界：回退仍受模型可用性、托管锁定和额度限制约束，不绕过提供商策略。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_mcp_auth_reminder_discovery_cache a :Protocol ;
+    rdfs:label "发现缓存开启时重新授权后不再重复提示 MCP 需要认证" ;
+    rdfs:comment "changelog 修复：无头会话在 MCP 发现缓存开启且成功重新授权后，不再重复显示服务器需要认证的提醒。边界：记录连接状态与缓存衔接行为，不收录 OAuth 令牌存储或会话内部状态字段。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_subagent_handback_task_id_name a :AgentSDK ;
+    rdfs:label "子代理回交消息优先显示代理名称而非原始 task id" ;
+    rdfs:comment "changelog 修复：子代理未注册名称时，回交消息不再展示原始任务 ID；结果回交界面按可用代理名称或标识呈现。边界：只影响消息标签可读性，不改变子代理结果结构、委派链或权限。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_workflow_subagent_stall_restart a :Tool ;
+    rdfs:label "Workflow 子代理连接停滞时不再从原始提示重启" ;
+    rdfs:comment "changelog 修复：Workflow 工具派生的子代理在响应中途连接停滞数分钟后，不再从原始提示重新启动；停滞恢复路径保留已有执行上下文。边界：属于动态工作流代理调度修复，不收录工作流引擎内部队列或状态机。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_mcp_dropped_handshake_tools_gap a :Protocol ;
+    rdfs:label "MCP 旧握手断连后工具列表延迟恢复修复" ;
+    rdfs:comment "changelog 修复：MCP 连接器在服务器丢弃旧协议握手后，工具列表可能长达一天不出现；修复后连接状态与工具枚举随握手恢复同步更新。边界：描述公开 MCP 连接状态行为，不推断协议协商内部消息顺序。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_bare_session_minimal_semantics a :PermissionMode ;
+    rdfs:label "--bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒" ;
+    rdfs:comment "--bare 会话只连接命令行显式命名的 MCP 服务器，不加载系统提醒与后台任务；shell 超时停止而不是转入后台运行。边界：最小会话仍遵守工具权限、网络与模型提供商边界，不成为无审批隔离模式。" ;
+    :licenseStatus "configuration-documentation" .
+
+:session_resume_active_goal_restore a :Session ;
+    rdfs:label "恢复会话时活跃目标（goal）及其状态基线还原" ;
+    rdfs:comment "官方 Sessions 文档：恢复会话会带入结束时仍活跃的 goal；其回合计数、计时器与 token 花费基线在恢复时重置。边界：只记录目标状态的恢复规则，不收录目标判定算法或内部提示构造。" ;
+    :licenseStatus "configuration-documentation" .
+
+:session_resume_restorable_scheduled_tasks a :Session ;
+    rdfs:label "恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原" ;
+    rdfs:comment "官方 Sessions 文档：会话作用域、尚未到期的定时任务在恢复会话时还原；后台 Bash 命令与 Monitor 后台任务不在恢复范围内。边界：记录可恢复与不可恢复对象，不推断后台任务内部队列状态。" ;
+    :licenseStatus "configuration-documentation" .
+
+:session_resume_unrestored_launch_flags a :Session ;
+    rdfs:label "恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型）" ;
+    rdfs:comment "官方 Sessions 文档：仍在运行的后台会话保留其启动标志；其余 --continue/--resume 路径不会自动还原 --mcp-config、--plugin-dir、--add-dir、--settings 与 --fallback-model，需要调用方再次传入。" ;
+    :licenseStatus "configuration-documentation" .
+
+:session_picker_worktree_project_scope a :Session ;
+    rdfs:label "会话选择器工作树、全项目范围展开与分支过滤快捷键" ;
+    rdfs:comment "官方 Sessions 文档：会话选择器默认显示当前工作树（含后台会话）；Ctrl+W 展开到仓库全部工作树，Ctrl+A 展开到本机全部项目，Ctrl+B 按当前 Git 分支过滤。" ;
+    :licenseStatus "configuration-documentation" .
+
+:session_branch_state_inheritance a :Session ;
+    rdfs:label "会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支" ;
+    rdfs:comment "官方 Sessions 文档：/branch 复制对话历史；同一进程内的会话授权随分支保留，--fork-session 派生到独立进程则重新审批。后台子代理与 Bash 继续运行，输出进入新分支；已连接的 Remote Control 客户端跟随进入分支。" ;
+    :licenseStatus "configuration-documentation" .
+
+:session_concurrent_resume_transcript_fork_guard a :Session ;
+    rdfs:label "同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话" ;
+    rdfs:comment "官方 Sessions 文档：两个终端或两条 claude -p 命令同时恢复同一会话时都会写入同一 transcript；后续恢复可能丢失消息。为保留两份对话，每条命令都应添加 --fork-session。" ;
+    :licenseStatus "configuration-documentation" .
+
+:session_project_dir_name_config a :Capability ;
+    rdfs:label "CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名" ;
+    rdfs:comment "官方 Sessions 文档：在 CLAUDE_CONFIG_DIR 下命名项目目录；仅允许 1–64 个字母、数字、连字符或下划线，Windows 设备名等无效值被忽略。该变量由启动 shell 环境读取一次，设置文件 env 块不能设置它。" ;
+    :licenseStatus "configuration-documentation" .
+
+:hook_notification_matcher_type_values a :HookEvent ;
+    rdfs:label "Notification 事件 matcher 通知类型枚举" ;
+    rdfs:comment "官方 Hooks 文档：Notification 的 matcher 按通知类型过滤，文档列出 permission_prompt、idle_prompt、auth_success、auth_storage_failure、elicitation_dialog/url_dialog/complete/response、agent_needs_input、agent_completed、quota_auto_resume_fired/stale/disabled 与 plugin_notification 等类型。边界：只记录公开 matcher 标签，不收录通知内部载荷。" ;
+    :licenseStatus "configuration-documentation" .
+
+:hook_event_handler_type_support_matrix a :HookEvent ;
+    rdfs:label "Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent）" ;
+    rdfs:comment "官方 Hooks 文档：PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、TaskCreated/Completed、TeammateIdle、UserPromptSubmit/Expansion、PermissionDenied 等支持命令、HTTP、MCP 工具、提示与代理处理器；PermissionRequest 不支持 agent；ConfigChange、CwdChanged、DirectoryAdded、Elicitation、FileChanged、InstructionsLoaded、MessageDisplay、Notification、压缩/模型切换、PreSkillShellCommand、SessionEnd、StopFailure、SubagentStart 与 Worktree 事件仅支持命令、HTTP 与 MCP 工具处理器。" ;
+    :licenseStatus "configuration-documentation" .
+
+:hook_setup_lifecycle_matcher a :HookEvent ;
+    rdfs:label "Setup 生命周期事件与 init/maintenance 启动标志匹配" ;
+    rdfs:comment "官方 Hooks 文档：Setup 在使用 --init-only，或以 -p 模式使用 --init/--maintenance 时触发；matcher 可区分 init 与 maintenance。该事件面向 CI 或脚本中的一次性准备动作。" ;
+    :licenseStatus "configuration-documentation" .
+
+:hook_windows_path_separator_normalization a :Capability ;
+    rdfs:label "Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化" ;
+    rdfs:comment "官方 Hooks 文档：Write、Edit、Read 的 tool_input.file_path 始终为绝对路径；Windows 下使用反斜杠分隔符。Hook 规则比较路径前必须归一化分隔符，否则正斜杠规则无法匹配，工具调用会在规则未命中的情况下继续执行。" ;
+    :licenseStatus "configuration-documentation" .
+
+:hook_decision_output_format_compat a :HookEvent ;
+    rdfs:label "PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容" ;
+    rdfs:comment "官方 Hooks 文档：PreToolUse 早期使用顶层 decision 与 reason 字段；现已弃用，应使用 hookSpecificOutput.permissionDecision 与 permissionDecisionReason；旧值 approve/block 映射为 allow/deny。PostToolUse、Stop 等其他事件继续使用顶层 decision/reason 格式。" ;
+    :licenseStatus "configuration-documentation" .
+
+:subagent_stop_parent_scoped_task_arrays a :HookEvent ;
+    rdfs:label "SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入" ;
+    rdfs:comment "官方 Hooks 文档：SubagentStop 接收 background_tasks 与 session_crons 数组；两个数组都按父会话作用域组织，而不是子代理自身的后台任务或定时任务。" ;
+    :licenseStatus "configuration-documentation" .
+
+:builtin_web_fetch_subagent_hook_scope a :HookEvent ;
+    rdfs:label "内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效" ;
+    rdfs:comment "官方 Hooks 文档：对于内置 web-fetch 子代理，SubagentStop 钩子只运行托管设置中的配置；其他设置来源如需拦截该代理，应改为在 PostToolUse 中匹配 WebFetch。" ;
+    :licenseStatus "configuration-documentation" .
 
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
@@ -6748,3 +7048,501 @@
 
 :fix_cloud_admin_toggle_unrelated_setting_lock :integrates_with :cloud_settings_scope ;
     :relationNote "管理开关加载状态纳入云会话设置可达范围规则" .
+
+:class:Surface :instance_of :fix_vscode_auth_status_signout_revert ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_plugin_background_task_stale_row ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_plugin_box_border_style_launch_crash ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_plugin_text_control_row_overdraw ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_plugin_right_aligned_pane_close_mark ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_mod_band_failure_reason_layout ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :fix_oauth_revoked_login_401_message ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :fix_cloud_compaction_restart_history_loss ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :fix_mcp_protocol_version_double_or_stale_call ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:HookEvent :instance_of :fix_synced_plugin_sessionstart_hook_cloud ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:HookEvent :instance_of :fix_hook_summary_internal_callback_count ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :fix_remote_file_upload_timeout_35s ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :fix_mid_session_repo_skills_plugins_late_load ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :fix_remote_oversize_image_scale_down ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :fix_headless_mcp_refused_call_auth_state ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Surface :instance_of :fix_windows_piped_raw_mode_exit ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :improve_plugin_marketplace_error_clarity ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :improve_plugin_dependency_install_retry ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:ModelService :instance_of :fix_gateway_bedrock_rejected_model_id_message ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:AgentSDK :instance_of :improve_sdk_priority_now_background_fetch ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionMode :instance_of :improve_permission_prompt_oldest_first ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:ModelService :instance_of :improve_model_switch_preserve_effort ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:fix_vscode_auth_status_signout_revert :integrates_with :surface_vscode ;
+    :relationNote "认证状态问题发生在 VS Code 扩展界面" .
+
+:fix_vscode_auth_status_signout_revert :integrates_with :cli_cmd_auth_status ;
+    :relationNote "回退对象为 claude auth status 行为" .
+
+:fix_plugin_background_task_stale_row :integrates_with :plugin_bundle ;
+    :relationNote "陈旧提示行属于插件界面刷新链路" .
+
+:fix_plugin_background_task_stale_row :integrates_with :tool_task_output ;
+    :relationNote "后台任务对话框对应后台任务输出视图" .
+
+:fix_plugin_box_border_style_launch_crash :integrates_with :plugin_bundle ;
+    :relationNote "Box 边框兼容属于插件终端渲染" .
+
+:fix_plugin_text_control_row_overdraw :integrates_with :surface_terminal ;
+    :relationNote "文本控制字符布局发生在终端显示层" .
+
+:fix_plugin_right_aligned_pane_close_mark :integrates_with :plugin_bundle ;
+    :relationNote "Mod pane/band 布局属于插件界面组件" .
+
+:fix_mod_band_failure_reason_layout :integrates_with :fix_mod_client_fault_isolation ;
+    :relationNote "带区失败提示延续 Mod Client 故障隔离语义" .
+
+:fix_oauth_revoked_login_401_message :constrained_by :boundary_network ;
+    :relationNote "认证失败诊断受网络与身份校验边界约束" .
+
+:fix_oauth_revoked_login_401_message :integrates_with :cli_cmd_auth_status ;
+    :relationNote "错误状态与认证状态命令输出相关" .
+
+:fix_cloud_compaction_restart_history_loss :integrates_with :session_compact ;
+    :relationNote "历史丢失发生在压缩重启衔接过程" .
+
+:fix_cloud_compaction_restart_history_loss :integrates_with :session_resume_state ;
+    :relationNote "修复后恢复状态需要保留早期对话" .
+
+:fix_mcp_protocol_version_double_or_stale_call :integrates_with :mcp_protocol_generation ;
+    :relationNote "问题源于 MCP SDK/协议版本协商" .
+
+:fix_mcp_protocol_version_double_or_stale_call :integrates_with :mcp_connection_status ;
+    :relationNote "重复调用或失败后状态由 MCP 连接状态管理" .
+
+:fix_synced_plugin_sessionstart_hook_cloud :integrates_with :hook_session_start ;
+    :relationNote "遗漏事件为 SessionStart Hook" .
+
+:fix_synced_plugin_sessionstart_hook_cloud :integrates_with :setting_sync_plugins ;
+    :relationNote "Hook 来自同步到会话的插件" .
+
+:fix_hook_summary_internal_callback_count :integrates_with :hook_cadence_session ;
+    :relationNote "计数摘要属于会话级 Hook 统计" .
+
+:fix_remote_file_upload_timeout_35s :integrates_with :tool_send_user_file ;
+    :relationNote "超时对象为文件送达工具" .
+
+:fix_remote_file_upload_timeout_35s :integrates_with :chan_remote_control ;
+    :relationNote "传输场景覆盖 Remote Control 会话" .
+
+:fix_mid_session_repo_skills_plugins_late_load :integrates_with :sdk_cap_skills_memory ;
+    :relationNote "技能、插件与指令文件装载属于 SDK 会话上下文能力" .
+
+:fix_mid_session_repo_skills_plugins_late_load :integrates_with :session_transcript ;
+    :relationNote "仓库上下文在会话中途加入并进入 transcript 衔接" .
+
+:fix_remote_oversize_image_scale_down :integrates_with :tool_send_user_file ;
+    :relationNote "图片附件通过文件送达工具进入远端会话" .
+
+:fix_headless_mcp_refused_call_auth_state :integrates_with :mcp_connection_status ;
+    :relationNote "误报认证状态属于 MCP 连接状态分类" .
+
+:fix_headless_mcp_refused_call_auth_state :integrates_with :mcp_server_scope ;
+    :relationNote "服务器状态判定受注册作用域与配置约束" .
+
+:fix_windows_piped_raw_mode_exit :integrates_with :surface_terminal ;
+    :relationNote "Raw mode 与管道输入属于终端 CLI 形态" .
+
+:fix_windows_piped_raw_mode_exit :integrates_with :wf_cli_pipe ;
+    :relationNote "管道/重定向非交互用法对应 CLI 批处理工作流" .
+
+:improve_plugin_marketplace_error_clarity :integrates_with :plugin_marketplace ;
+    :relationNote "错误提示对象为插件市场目录仓库" .
+
+:improve_plugin_dependency_install_retry :integrates_with :plugin_install_registry_only ;
+    :relationNote "依赖安装仍受注册表来源限制规则约束" .
+
+:improve_plugin_dependency_install_retry :integrates_with :plugin_marketplace ;
+    :relationNote "依赖状态展示与插件市场安装流程衔接" .
+
+:fix_gateway_bedrock_rejected_model_id_message :integrates_with :model_service_claude ;
+    :relationNote "模型错误经托管模型服务网关返回" .
+
+:fix_gateway_bedrock_rejected_model_id_message :integrates_with :provider_mantle ;
+    :relationNote "Bedrock/Mantle 上游模型可用性诊断相关" .
+
+:improve_sdk_priority_now_background_fetch :integrates_with :sdk_cap_sessions ;
+    :relationNote "消息优先级与后台任务衔接属于 SDK 会话能力" .
+
+:improve_sdk_priority_now_background_fetch :integrates_with :tool_web_fetch ;
+    :relationNote "运行中的 WebFetch 保持后台加载" .
+
+:improve_sdk_priority_now_background_fetch :integrates_with :tool_web_search ;
+    :relationNote "运行中的 WebSearch 保持后台加载" .
+
+:improve_permission_prompt_oldest_first :integrates_with :perm_rule_ask ;
+    :relationNote "排队提示对应 ask 权限规则请求" .
+
+:improve_model_switch_preserve_effort :integrates_with :set_model_settings ;
+    :relationNote "effort 偏好由模型设置条目保存" .
+
+:improve_model_switch_preserve_effort :integrates_with :feat_max_effort_level ;
+    :relationNote "保留档位与 effort level 上限规则衔接" .
+
+:class:Capability :instance_of :env_subagent_model_force ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :env_disable_explore_plan_agents ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :flag_append_subagent_system_prompt_file ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :cap_subagent_tool_pool_filter ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionMode :instance_of :cap_subagent_permission_inheritance ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :env_disable_background_tasks ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :cap_subagent_addressable_name ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_mod_render_row_throw_engine_fallback ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_plugin_validate_clean_plugin_json ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_plugin_component_failure_message ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Plugin :instance_of :fix_mod_client_region_persistent_failure ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :fix_remote_attachments_16_file_limit ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Channel :instance_of :fix_remote_control_mac_idle_sleep ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :fix_skip_auth_custom_authorization_header ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :feat_agent_reply_queued_delivery ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :fix_resume_parallel_tool_call_history_loss ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:HookEvent :instance_of :fix_tool_hook_nontext_object_api_400 ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :fix_cloud_large_history_container_wake ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:ModelService :instance_of :fix_fallback_model_standard_speed ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Protocol :instance_of :fix_mcp_auth_reminder_discovery_cache ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:AgentSDK :instance_of :fix_subagent_handback_task_id_name ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :fix_workflow_subagent_stall_restart ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Protocol :instance_of :fix_mcp_dropped_handshake_tools_gap ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionMode :instance_of :feat_bare_session_minimal_semantics ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_subagent_model_force :integrates_with :sa_context ;
+    :relationNote "强制模型选择纳入子代理上下文配置" .
+
+:env_disable_explore_plan_agents :integrates_with :sa_explore ;
+    :relationNote "开关直接影响内置 Explore 代理是否注册" .
+
+:env_disable_explore_plan_agents :integrates_with :sa_plan ;
+    :relationNote "开关同时影响内置 Plan 代理是否注册" .
+
+:flag_append_subagent_system_prompt_file :integrates_with :sa_context ;
+    :relationNote "追加提示文件进入子代理启动上下文" .
+
+:cap_subagent_tool_pool_filter :delegates_to :tool_agent ;
+    :relationNote "Agent 工具派生子代理时应用工具池过滤" .
+
+:cap_subagent_tool_pool_filter :integrates_with :sa_context ;
+    :relationNote "工具池范围与子代理上下文加载规则衔接" .
+
+:cap_subagent_permission_inheritance :integrates_with :perm_plan ;
+    :relationNote "计划模式主会话下的子代理权限继承规则" .
+
+:env_disable_background_tasks :integrates_with :sa_fork_mode ;
+    :relationNote "后台任务开关与 fork/等待模式相互衔接" .
+
+:cap_subagent_addressable_name :communicates_with :tool_send_message ;
+    :relationNote "可寻址名称供后续消息发送与恢复使用" .
+
+:fix_mod_render_row_throw_engine_fallback :integrates_with :feat_mods ;
+    :relationNote "渲染失败隔离属于 Mods 行为修改机制" .
+
+:fix_plugin_validate_clean_plugin_json :integrates_with :plugin_manifest ;
+    :relationNote "校验行为围绕 plugin.json 清单展开" .
+
+:fix_plugin_component_failure_message :integrates_with :plugin_bundle ;
+    :relationNote "失败提示由插件打包单元的界面组件展示" .
+
+:fix_mod_client_region_persistent_failure :integrates_with :feat_mods ;
+    :relationNote "Client 区域恢复归属于 Mods 故障隔离范围" .
+
+:fix_remote_attachments_16_file_limit :integrates_with :tool_send_user_file ;
+    :relationNote "附件送达行为对应 SendUserFile 文件送达工具" .
+
+:fix_remote_control_mac_idle_sleep :connects_via :chan_remote_control ;
+    :relationNote "电源状态修复作用于 Remote Control 遥控通道" .
+
+:fix_skip_auth_custom_authorization_header :constrained_by :boundary_network ;
+    :relationNote "外部提供商请求头部一致性受网络与鉴权边界约束" .
+
+:feat_agent_reply_queued_delivery :communicates_with :tool_send_message ;
+    :relationNote "排队消息通过跨代理消息通道送达" .
+
+:feat_agent_reply_queued_delivery :integrates_with :session_transcript ;
+    :relationNote "命令与回复顺序进入会话记录衔接流程" .
+
+:fix_resume_parallel_tool_call_history_loss :integrates_with :session_resume_state ;
+    :relationNote "并行工具调用历史纳入恢复状态还原" .
+
+:fix_tool_hook_nontext_object_api_400 :integrates_with :hook_event_post_tool_use_failure ;
+    :relationNote "非文本结果处理与 PostToolUse 失败/结果事件链路相关" .
+
+:fix_cloud_large_history_container_wake :integrates_with :session_transcript_storage ;
+    :relationNote "超大历史唤醒依赖 transcript 加载与保留状态" .
+
+:fix_fallback_model_standard_speed :integrates_with :set_fallback_model ;
+    :relationNote "回退速度规则作用于 fallbackModel 有序模型链" .
+
+:fix_mcp_auth_reminder_discovery_cache :integrates_with :mcp_discovery_cache ;
+    :relationNote "重复认证提醒由 MCP 发现缓存状态触发" .
+
+:fix_subagent_handback_task_id_name :integrates_with :tool_subagent_handback ;
+    :relationNote "标签修复作用于 SubagentHandback 结果回交工具" .
+
+:fix_workflow_subagent_stall_restart :integrates_with :tool_workflow ;
+    :relationNote "停滞恢复属于 Workflow 动态工作流工具调度" .
+
+:fix_mcp_dropped_handshake_tools_gap :integrates_with :mcp_connection_status ;
+    :relationNote "握手恢复后同步刷新 MCP 连接状态与工具枚举" .
+
+:feat_bare_session_minimal_semantics :integrates_with :cli_subprocess_mode ;
+    :relationNote "最小会话语义与 CLI 子进程/非交互调用模式衔接" .
+
+:class:Session :instance_of :session_resume_active_goal_restore ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:session_resume_active_goal_restore :integrates_with :session_resume ;
+    :relationNote "活跃目标随 --continue/--resume 恢复链路还原" .
+
+:session_resume_active_goal_restore :integrates_with :bp_goal_condition ;
+    :relationNote "恢复后的目标继续受 goal 条件检查机制约束" .
+
+:class:Session :instance_of :session_resume_restorable_scheduled_tasks ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:session_resume_restorable_scheduled_tasks :integrates_with :session_resume ;
+    :relationNote "定时任务恢复属于会话恢复状态还原的一部分" .
+
+:session_resume_restorable_scheduled_tasks :integrates_with :sched_loop ;
+    :relationNote "会话内 /loop 等会话级定时任务纳入可恢复范围" .
+
+:session_resume_restorable_scheduled_tasks :integrates_with :tool_monitor ;
+    :relationNote "后台 Monitor 任务被明确列为恢复后不还原的对象" .
+
+:class:Session :instance_of :session_resume_unrestored_launch_flags ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:session_resume_unrestored_launch_flags :integrates_with :session_resume ;
+    :relationNote "未还原标志需要在恢复命令中显式补齐" .
+
+:session_resume_unrestored_launch_flags :integrates_with :flag_plugin_dir ;
+    :relationNote "--plugin-dir 插件目录配置不随普通恢复路径自动还原" .
+
+:session_resume_unrestored_launch_flags :integrates_with :cli_add_dir ;
+    :relationNote "--add-dir 附加工作目录需要重新授权传入" .
+
+:session_resume_unrestored_launch_flags :integrates_with :settings_cli_override ;
+    :relationNote "--settings 会话级覆盖配置不会随历史会话自动恢复" .
+
+:session_resume_unrestored_launch_flags :integrates_with :set_fallback_model ;
+    :relationNote "--fallback-model 回退模型链需要在恢复命令中重新指定" .
+
+:class:Session :instance_of :session_picker_worktree_project_scope ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:session_picker_worktree_project_scope :integrates_with :session_picker ;
+    :relationNote "范围展开与过滤作用于交互式会话选择器" .
+
+:session_picker_worktree_project_scope :integrates_with :session_branch ;
+    :relationNote "分支会话作为独立条目出现在选择器分组中" .
+
+:session_picker_worktree_project_scope :integrates_with :session_transcript ;
+    :relationNote "选择器范围依据本地 transcript 存储位置解析会话条目" .
+
+:class:Session :instance_of :session_branch_state_inheritance ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:session_branch_state_inheritance :integrates_with :session_branch ;
+    :relationNote "分支继承规则描述 /branch 与 --fork-session 的状态差异" .
+
+:session_branch_state_inheritance :integrates_with :perm_approval_save_scope ;
+    :relationNote "进程内会话授权与独立进程审批边界构成继承差异" .
+
+:session_branch_state_inheritance :integrates_with :chan_remote_control ;
+    :relationNote "Remote Control 连接随分支切换到新会话" .
+
+:session_branch_state_inheritance :integrates_with :tool_monitor ;
+    :relationNote "后台 Bash/Monitor 任务继续运行并把输出交给分支会话" .
+
+:class:Session :instance_of :session_concurrent_resume_transcript_fork_guard ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:session_concurrent_resume_transcript_fork_guard :integrates_with :session_branch ;
+    :relationNote "--fork-session 通过独立分支会话避免共写同一记录" .
+
+:session_concurrent_resume_transcript_fork_guard :integrates_with :session_transcript ;
+    :relationNote "并发恢复风险直接体现为 transcript 消息缺失" .
+
+:session_concurrent_resume_transcript_fork_guard :integrates_with :session_resume ;
+    :relationNote "防护规则适用于 --continue/--resume 的并发恢复场景" .
+
+:class:Capability :instance_of :session_project_dir_name_config ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:session_project_dir_name_config :integrates_with :settings_config_dir ;
+    :relationNote "项目目录名依附于自定义 CLAUDE_CONFIG_DIR 存储布局" .
+
+:session_project_dir_name_config :integrates_with :settings_state_dotclaude ;
+    :relationNote "分目录影响会话历史、记忆与客户端自持状态文件的落盘位置" .
+
+:class:HookEvent :instance_of :hook_notification_matcher_type_values ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:hook_notification_matcher_type_values :integrates_with :hook_notification ;
+    :relationNote "类型枚举服务于 Notification 事件匹配" .
+
+:hook_notification_matcher_type_values :integrates_with :hook_matcher_field ;
+    :relationNote "各事件 matcher 匹配字段规则适用于通知类型过滤" .
+
+:class:HookEvent :instance_of :hook_event_handler_type_support_matrix ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:hook_event_handler_type_support_matrix :integrates_with :hook_handler_types ;
+    :relationNote "矩阵按已有命令/HTTP/MCP/prompt/代理处理器形态展开" .
+
+:hook_event_handler_type_support_matrix :integrates_with :hook_pre_tool_use ;
+    :relationNote "工具调用前事件是支持五类处理器的代表事件" .
+
+:hook_event_handler_type_support_matrix :integrates_with :hook_session_start ;
+    :relationNote "会话级事件与工具回合事件的处理器支持范围需要区分" .
+
+:class:HookEvent :instance_of :hook_setup_lifecycle_matcher ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:hook_setup_lifecycle_matcher :integrates_with :hook_session_start ;
+    :relationNote "Setup 与会话启动类生命周期事件同属启动阶段钩子" .
+
+:hook_setup_lifecycle_matcher :integrates_with :flag_maintenance ;
+    :relationNote "maintenance 启动标志参与 Setup 事件匹配" .
+
+:hook_setup_lifecycle_matcher :integrates_with :hook_config_change ;
+    :relationNote "一次性准备动作与配置变更钩子职责分离" .
+
+:class:Capability :instance_of :hook_windows_path_separator_normalization ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:hook_windows_path_separator_normalization :integrates_with :hook_pre_tool_use ;
+    :relationNote "路径归一化发生在工具调用前的 Hook 输入比较阶段" .
+
+:hook_windows_path_separator_normalization :constrained_by :boundary_permission_sandbox ;
+    :relationNote "路径匹配规则属于权限与沙箱边界的一部分" .
+
+:hook_windows_path_separator_normalization :integrates_with :perm_symlink_path_matching ;
+    :relationNote "符号链接解析路径同样要求避免分隔符写法造成误匹配" .
+
+:class:HookEvent :instance_of :hook_decision_output_format_compat ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:hook_decision_output_format_compat :integrates_with :hook_decision_precedence ;
+    :relationNote "决策格式兼容不改变 deny/defer/ask/allow 的优先级顺序" .
+
+:hook_decision_output_format_compat :integrates_with :hook_pre_tool_use ;
+    :relationNote "旧版与新版字段过渡规则作用于 PreToolUse 事件" .
+
+:class:HookEvent :instance_of :subagent_stop_parent_scoped_task_arrays ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:subagent_stop_parent_scoped_task_arrays :integrates_with :hook_subagent_stop_input ;
+    :relationNote "父会话任务数组是 SubagentStop 输入字段补充" .
+
+:subagent_stop_parent_scoped_task_arrays :integrates_with :hook_subagent_stop ;
+    :relationNote "数组作用域规则约束子代理停止钩子读取的任务上下文" .
+
+:subagent_stop_parent_scoped_task_arrays :integrates_with :tool_task_list ;
+    :relationNote "任务清单条目与 background_tasks 概念相关联" .
+
+:subagent_stop_parent_scoped_task_arrays :integrates_with :sched_loop ;
+    :relationNote "session_crons 与会话内定时任务作用域一致" .
+
+:class:HookEvent :instance_of :builtin_web_fetch_subagent_hook_scope ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:builtin_web_fetch_subagent_hook_scope :integrates_with :hook_subagent_stop ;
+    :relationNote "作用域规则限定内置 web-fetch 子代理停止钩子来源" .
+
+:builtin_web_fetch_subagent_hook_scope :integrates_with :tool_web_fetch ;
+    :relationNote "替代观测路径为 PostToolUse 匹配 WebFetch 工具" .
+
+:builtin_web_fetch_subagent_hook_scope :integrates_with :setting_managed_source ;
+    :relationNote "托管设置来源是该子代理 SubagentStop 钩子的唯一生效范围" .

@@ -815,6 +815,35 @@
 | fix_workflow_subagent_stall_restart | Tool | Workflow 子代理连接停滞时不再从原始提示重启 | changelog-derived | changelog 修复：Workflow 工具派生的子代理在响应中途连接停滞数分钟后，不再从原始提示重新启动；停滞恢复路径保留已有执行上下文。边界：属于动态工作流代理调度修复，不收录工作流引擎内部队列或状态机。 |
 | fix_mcp_dropped_handshake_tools_gap | 协议/标准 | MCP 旧握手断连后工具列表延迟恢复修复 | changelog-derived | changelog 修复：MCP 连接器在服务器丢弃旧协议握手后，工具列表可能长达一天不出现；修复后连接状态与工具枚举随握手恢复同步更新。边界：描述公开 MCP 连接状态行为，不推断协议协商内部消息顺序。 |
 | feat_bare_session_minimal_semantics | PermissionMode | --bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒 | configuration-documentation | --bare 会话只连接命令行显式命名的 MCP 服务器，不加载系统提醒与后台任务；shell 超时停止而不是转入后台运行。边界：最小会话仍遵守工具权限、网络与模型提供商边界，不成为无审批隔离模式。 |
+| session_resume_active_goal_restore | Session | 恢复会话时活跃目标（goal）及其状态基线还原 | configuration-documentation | 官方 Sessions 文档：恢复会话会带入结束时仍活跃的 goal；其回合计数、计时器与 token 花费基线在恢复时重置。边界：只记录目标状态的恢复规则，不收录目标判定算法或内部提示构造。 |
+| session_resume_restorable_scheduled_tasks | Session | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | configuration-documentation | 官方 Sessions 文档：会话作用域、尚未到期的定时任务在恢复会话时还原；后台 Bash 命令与 Monitor 后台任务不在恢复范围内。边界：记录可恢复与不可恢复对象，不推断后台任务内部队列状态。 |
+| session_resume_unrestored_launch_flags | Session | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | configuration-documentation | 官方 Sessions 文档：仍在运行的后台会话保留其启动标志；其余 --continue/--resume 路径不会自动还原 --mcp-config、--plugin-dir、--add-dir、--settings 与 --fallback-model，需要调用方再次传入。 |
+| session_picker_worktree_project_scope | Session | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | configuration-documentation | 官方 Sessions 文档：会话选择器默认显示当前工作树（含后台会话）；Ctrl+W 展开到仓库全部工作树，Ctrl+A 展开到本机全部项目，Ctrl+B 按当前 Git 分支过滤。 |
+| session_branch_state_inheritance | Session | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | configuration-documentation | 官方 Sessions 文档：/branch 复制对话历史；同一进程内的会话授权随分支保留，--fork-session 派生到独立进程则重新审批。后台子代理与 Bash 继续运行，输出进入新分支；已连接的 Remote Control 客户端跟随进入分支。 |
+| session_concurrent_resume_transcript_fork_guard | Session | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | configuration-documentation | 官方 Sessions 文档：两个终端或两条 claude -p 命令同时恢复同一会话时都会写入同一 transcript；后续恢复可能丢失消息。为保留两份对话，每条命令都应添加 --fork-session。 |
+| session_project_dir_name_config | 核心能力 | CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 | configuration-documentation | 官方 Sessions 文档：在 CLAUDE_CONFIG_DIR 下命名项目目录；仅允许 1–64 个字母、数字、连字符或下划线，Windows 设备名等无效值被忽略。该变量由启动 shell 环境读取一次，设置文件 env 块不能设置它。 |
+| hook_notification_matcher_type_values | HookEvent | Notification 事件 matcher 通知类型枚举 | configuration-documentation | 官方 Hooks 文档：Notification 的 matcher 按通知类型过滤，文档列出 permission_prompt、idle_prompt、auth_success、auth_storage_failure、elicitation_dialog/url_dialog/complete/response、agent_needs_input、agent_completed、quota_auto_resume_fired/stale/disabled 与 plugin_notification 等类型。边界：只记录公开 matcher 标签，不收录通知内部载荷。 |
+| hook_event_handler_type_support_matrix | HookEvent | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | configuration-documentation | 官方 Hooks 文档：PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、TaskCreated/Completed、TeammateIdle、UserPromptSubmit/Expansion、PermissionDenied 等支持命令、HTTP、MCP 工具、提示与代理处理器；PermissionRequest 不支持 agent；ConfigChange、CwdChanged、DirectoryAdded、Elicitation、FileChanged、InstructionsLoaded、MessageDisplay、Notification、压缩/模型切换、PreSkillShellCommand、SessionEnd、StopFailure、SubagentStart 与 Worktree 事件仅支持命令、HTTP 与 MCP 工具处理器。 |
+| hook_setup_lifecycle_matcher | HookEvent | Setup 生命周期事件与 init/maintenance 启动标志匹配 | configuration-documentation | 官方 Hooks 文档：Setup 在使用 --init-only，或以 -p 模式使用 --init/--maintenance 时触发；matcher 可区分 init 与 maintenance。该事件面向 CI 或脚本中的一次性准备动作。 |
+| hook_windows_path_separator_normalization | 核心能力 | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | configuration-documentation | 官方 Hooks 文档：Write、Edit、Read 的 tool_input.file_path 始终为绝对路径；Windows 下使用反斜杠分隔符。Hook 规则比较路径前必须归一化分隔符，否则正斜杠规则无法匹配，工具调用会在规则未命中的情况下继续执行。 |
+| hook_decision_output_format_compat | HookEvent | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | configuration-documentation | 官方 Hooks 文档：PreToolUse 早期使用顶层 decision 与 reason 字段；现已弃用，应使用 hookSpecificOutput.permissionDecision 与 permissionDecisionReason；旧值 approve/block 映射为 allow/deny。PostToolUse、Stop 等其他事件继续使用顶层 decision/reason 格式。 |
+| subagent_stop_parent_scoped_task_arrays | HookEvent | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | configuration-documentation | 官方 Hooks 文档：SubagentStop 接收 background_tasks 与 session_crons 数组；两个数组都按父会话作用域组织，而不是子代理自身的后台任务或定时任务。 |
+| builtin_web_fetch_subagent_hook_scope | HookEvent | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | configuration-documentation | 官方 Hooks 文档：对于内置 web-fetch 子代理，SubagentStop 钩子只运行托管设置中的配置；其他设置来源如需拦截该代理，应改为在 PostToolUse 中匹配 WebFetch。 |
+| sa_auto_compact_window_field | 核心能力 | 子代理 autoCompactWindow 前置字段（100k–1M tokens） | configuration-documentation | 官方子代理文档：autoCompactWindow 在子代理 frontmatter 中单独降低该代理的自动压缩窗口，取值范围为 100000 到 1000000 tokens；该字段要求 Claude Code v2.1.296 或更高版本。它只作用于子代理自身，不替代会话级 modelSettings.autoCompactWindow。 |
+| sa_initial_prompt_field | 核心能力 | 子代理 prompt / initialPrompt 定义输入字段 | configuration-documentation | 官方子代理文档：Markdown 正文对应 CLI JSON 定义中的 prompt；frontmatter 字段清单另列 initialPrompt。CLI 临时定义的 prompt 可为空；空 prompt 且无 memory 的 --agent 主会话不改写系统提示。空 prompt 支持要求 v2.1.281 或更高版本。 |
+| sa_description_startup_token_warning | 核心能力 | 子代理 description 合并超 15k tokens 启动警告 | configuration-documentation | 官方子代理文档：除内置代理外，各子代理 description 合并超过 15,000 tokens 时，Claude Code 在启动时展示包含总 token 数的警告。处理方式是缩短 description，把细节移入仅在该子代理运行时加载的系统提示。 |
+| tool_web_fetch_content_negotiation_headers | Tool | WebFetch 请求头：Claude-User UA 与 Markdown Accept | configuration-documentation | 官方工具参考：WebFetch 发出的 User-Agent 头以 Claude-User 开头，Accept 头偏好 Markdown 而非 HTML；支持内容协商的服务端可直接返回 Markdown。该条目只记录公开请求头行为，不包含抓取内容、凭证或内部网络实现。 |
+| tool_web_search_domain_scope | Tool | WebSearch 单次八次检索与 allowed/blocked 域名范围 | configuration-documentation | 官方工具参考：单次 WebSearch 最多向后端发起八次搜索；可用 allowed_domains 限定主机、blocked_domains 排除主机，两类清单不能在同一次调用中合并。搜索后端本身不可配置；要使用其他搜索提供商，需接入对应 MCP 服务器暴露的搜索工具。 |
+| cli_agents_json_file_definition | 核心能力 | --agents 非交互 JSON 文件路径与空 prompt 定义 | configuration-documentation | 官方子代理文档：非交互模式 --agents 除内联 JSON 外还接受 JSON 文件路径，用于承载过大的代理定义；交互式会话拒绝文件路径，文件形式要求 v2.1.281 或更高版本。CLI 定义只存在于当前会话，不会写入磁盘。 |
+| plugin_subagent_ignored_config_fields | Plugin | 插件子代理忽略 hooks / mcpServers / permissionMode | configuration-documentation | 官方子代理文档：出于安全原因，插件子代理不支持 hooks、mcpServers 与 permissionMode，加载时这些字段被忽略。需要这些能力时，应把代理文件复制到 .claude/agents 或 ~/.claude/agents；插件级能力则应放入插件 hooks/hooks.json 与 .mcp.json。 |
+| perm_bare_tool_deny_context_removal | PermissionMode | 裸工具名 Deny 移出工具上下文；作用域规则保留工具并拦截匹配调用 | official-public-docs-derived | 权限文档：裸工具名规则（如 Bash）会把工具移出 Claude 上下文；带参数/路径的作用域规则（如 Bash(rm *)）保留工具可见，只在匹配调用发生时拦截。边界：工具是否被移除与调用是否被阻止是两层行为。 |
+| perm_file_modification_approval_session_scope | PermissionMode | 文件修改审批仅会话有效；命令前缀与域名规则可持久保存 | official-public-docs-derived | Bash 命令前缀、WebFetch 域名等持久审批会写入仓库本地权限规则；文件修改（Edit/Write）审批只保留到当前会话结束，不形成长期规则。 |
+| perm_network_share_add_dir_mapping | 核心能力 | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | official-public-docs-derived | 读取网络共享目录前需要给共享一个本地路径：Windows 映射驱动器后用 --add-dir 传入盘符；macOS/Linux 先挂载到 /mnt 或 /Volumes，再读取本地挂载路径。 |
+| settings_reload_timing_configchange_managed_schedule | 核心能力 | 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | official-public-docs-derived | 直接编辑用户/项目/本地设置文件会触发 ConfigChange Hook；MDM 或控制台托管设置按计划到达运行会话；少数敏感配置键只在会话启动时读取，运行中修改不会立即生效。 |
+| perm_webfetch_rule_sandbox_domain_split | Tool | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | official-public-docs-derived | 裸 WebFetch 规则只控制工具调用，不改变沙箱命令可达主机；WebFetch(domain:*) 或具体 domain 规则会同时影响沙箱允许/拒绝域名。Artifact 页面读取另有规则：裸 deny/ask 不覆盖，覆盖 claude.ai 或内容主机的 domain 规则才限制。 |
+| settings_invalid_entry_warning_strict_fallback | 核心能力 | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | official-public-docs-derived | 无效 JSON 或被 schema 拒绝的值形成 Settings Error；单项规则或未知 Hook 事件只产生 Warning，跳过该项并保留其余设置；托管文档中的非法条目回退到更严格的默认值。 |
+| perm_rule_wildcard_depth_semantics | PermissionMode | 权限通配符与目录深度：Allow 与 Deny/Ask 单段目录规则的深度行为不同 | official-public-docs-derived | 裸文件名按 gitignore 语义匹配任意深度；Allow 的单段目录规则只锚定当前目录及子树；Deny/Ask 的单段目录规则可匹配同名嵌套目录；需要任意深度时显式使用 **/ 形式。 |
+| settings_env_variable_not_precedence_level | 核心能力 | 环境变量不是设置优先级层级；变量与设置键按配对规则决定先后 | official-public-docs-derived | 环境变量不属于托管、命令行、项目、共享项目、用户这一设置优先级栈；具体变量和设置键有独立配对规则，例如 ANTHROPIC_MODEL 覆盖 model，ANTHROPIC_DEFAULT_MODEL 只在文件未设置 model 时生效。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -1919,6 +1948,102 @@
 | Workflow 子代理连接停滞时不再从原始提示重启 | 集成 | Workflow 动态工作流工具 | 停滞恢复属于 Workflow 动态工作流工具调度 |
 | MCP 旧握手断连后工具列表延迟恢复修复 | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 握手恢复后同步刷新 MCP 连接状态与工具枚举 |
 | --bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒 | 集成 | CLI 子进程调用模式（-p / JSON 输出） | 最小会话语义与 CLI 子进程/非交互调用模式衔接 |
+| Session | instance_of | 恢复会话时活跃目标（goal）及其状态基线还原 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 恢复会话时活跃目标（goal）及其状态基线还原 | 集成 | 会话恢复 Resume/Continue | 活跃目标随 --continue/--resume 恢复链路还原 |
+| 恢复会话时活跃目标（goal）及其状态基线还原 | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 恢复后的目标继续受 goal 条件检查机制约束 |
+| Session | instance_of | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 集成 | 会话恢复 Resume/Continue | 定时任务恢复属于会话恢复状态还原的一部分 |
+| 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 集成 | CLI 会话内 /loop 轮询 | 会话内 /loop 等会话级定时任务纳入可恢复范围 |
+| 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 集成 | Monitor 后台监控工具 | 后台 Monitor 任务被明确列为恢复后不还原的对象 |
+| Session | instance_of | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | 会话恢复 Resume/Continue | 未还原标志需要在恢复命令中显式补齐 |
+| 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | --plugin-dir 目录/zip 本地插件加载 | --plugin-dir 插件目录配置不随普通恢复路径自动还原 |
+| 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | --add-dir 附加工作目录授权 | --add-dir 附加工作目录需要重新授权传入 |
+| 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | 命令行 --settings 会话级覆盖 | --settings 会话级覆盖配置不会随历史会话自动恢复 |
+| 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | fallbackModel 有序回退模型链 | --fallback-model 回退模型链需要在恢复命令中重新指定 |
+| Session | instance_of | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 集成 | 会话选择器 Session Picker | 范围展开与过滤作用于交互式会话选择器 |
+| 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 集成 | 会话分支 Branch / Fork | 分支会话作为独立条目出现在选择器分组中 |
+| 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 集成 | 本地 transcript 会话记录 | 选择器范围依据本地 transcript 存储位置解析会话条目 |
+| Session | instance_of | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | 会话分支 Branch / Fork | 分支继承规则描述 /branch 与 --fork-session 的状态差异 |
+| 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | 永久审批规则落盘位置与有效期 | 进程内会话授权与独立进程审批边界构成继承差异 |
+| 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | Remote Control 跨设备会话遥控 | Remote Control 连接随分支切换到新会话 |
+| 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | Monitor 后台监控工具 | 后台 Bash/Monitor 任务继续运行并把输出交给分支会话 |
+| Session | instance_of | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 集成 | 会话分支 Branch / Fork | --fork-session 通过独立分支会话避免共写同一记录 |
+| 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 集成 | 本地 transcript 会话记录 | 并发恢复风险直接体现为 transcript 消息缺失 |
+| 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 集成 | 会话恢复 Resume/Continue | 防护规则适用于 --continue/--resume 的并发恢复场景 |
+| 核心能力 | instance_of | CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 | 集成 | CLAUDE_CONFIG_DIR 自定义配置目录 | 项目目录名依附于自定义 CLAUDE_CONFIG_DIR 存储布局 |
+| CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 | 集成 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | 分目录影响会话历史、记忆与客户端自持状态文件的落盘位置 |
+| HookEvent | instance_of | Notification 事件 matcher 通知类型枚举 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Notification 事件 matcher 通知类型枚举 | 集成 | capability-derived | 类型枚举服务于 Notification 事件匹配 |
+| Notification 事件 matcher 通知类型枚举 | 集成 | Hook matcher 按事件类型匹配不同字段 | 各事件 matcher 匹配字段规则适用于通知类型过滤 |
+| HookEvent | instance_of | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 矩阵按已有命令/HTTP/MCP/prompt/代理处理器形态展开 |
+| Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 集成 | PreToolUse | 工具调用前事件是支持五类处理器的代表事件 |
+| Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 集成 | SessionStart / Setup | 会话级事件与工具回合事件的处理器支持范围需要区分 |
+| HookEvent | instance_of | Setup 生命周期事件与 init/maintenance 启动标志匹配 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Setup 生命周期事件与 init/maintenance 启动标志匹配 | 集成 | SessionStart / Setup | Setup 与会话启动类生命周期事件同属启动阶段钩子 |
+| Setup 生命周期事件与 init/maintenance 启动标志匹配 | 集成 | --maintenance 启动前维护 Hooks 运行 | maintenance 启动标志参与 Setup 事件匹配 |
+| Setup 生命周期事件与 init/maintenance 启动标志匹配 | 集成 | capability-derived | 一次性准备动作与配置变更钩子职责分离 |
+| 核心能力 | instance_of | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 集成 | PreToolUse | 路径归一化发生在工具调用前的 Hook 输入比较阶段 |
+| Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 受边界约束 | 权限与沙箱边界 | 路径匹配规则属于权限与沙箱边界的一部分 |
+| Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 集成 | 符号链接请求路径与解析目标匹配规则 | 符号链接解析路径同样要求避免分隔符写法造成误匹配 |
+| HookEvent | instance_of | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 集成 | Hook 决策优先级 deny > defer > ask > allow | 决策格式兼容不改变 deny/defer/ask/allow 的优先级顺序 |
+| PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 集成 | PreToolUse | 旧版与新版字段过渡规则作用于 PreToolUse 事件 |
+| HookEvent | instance_of | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | SubagentStop 输入字段（agent_id/agent_type/transcript/last message） | 父会话任务数组是 SubagentStop 输入字段补充 |
+| SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | capability-derived | 数组作用域规则约束子代理停止钩子读取的任务上下文 |
+| SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | TaskList 任务清单列表工具 | 任务清单条目与 background_tasks 概念相关联 |
+| SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | CLI 会话内 /loop 轮询 | session_crons 与会话内定时任务作用域一致 |
+| HookEvent | instance_of | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 集成 | capability-derived | 作用域规则限定内置 web-fetch 子代理停止钩子来源 |
+| 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 集成 | WebFetch 网页内容抓取工具 | 替代观测路径为 PostToolUse 匹配 WebFetch 工具 |
+| 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 集成 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 托管设置来源是该子代理 SubagentStop 钩子的唯一生效范围 |
+| 子代理 autoCompactWindow 前置字段（100k–1M tokens） | 集成 | 子代理定义（prompt/frontmatter 字段集） | 压缩窗口字段属于子代理定义前置配置 |
+| 子代理 autoCompactWindow 前置字段（100k–1M tokens） | 集成 | 上下文压缩 Compact | 字段作用于子代理运行时自动压缩机制 |
+| 子代理 prompt / initialPrompt 定义输入字段 | 集成 | 子代理定义（prompt/frontmatter 字段集） | prompt/initialPrompt 是代理定义的输入字段 |
+| 子代理 prompt / initialPrompt 定义输入字段 | 集成 | CLI 子进程调用模式（-p / JSON 输出） | CLI JSON 定义与空 prompt 语义用于非交互代理配置 |
+| 子代理 description 合并超 15k tokens 启动警告 | 集成 | 子代理定义（prompt/frontmatter 字段集） | 警告依据子代理 description 字段计算 |
+| 子代理 description 合并超 15k tokens 启动警告 | 集成 | 子代理编排 | description 预算约束主代理拆分与子代理编排 |
+| WebFetch 请求头：Claude-User UA 与 Markdown Accept | 集成 | WebFetch 网页内容抓取工具 | 请求头行为隶属于 WebFetch 工具 |
+| WebFetch 请求头：Claude-User UA 与 Markdown Accept | 受边界约束 | 网络与外部服务边界 | 外部 HTTP 请求边界只记录公开头语义，不记录内部凭证 |
+| WebSearch 单次八次检索与 allowed/blocked 域名范围 | 集成 | WebSearch 网络搜索工具 | 域名清单与检索次数限制隶属于 WebSearch 工具 |
+| WebSearch 单次八次检索与 allowed/blocked 域名范围 | 集成 | MCP 外部工具与上下文接入 | 更换搜索提供商的替代路径是外接 MCP 搜索工具 |
+| --agents 非交互 JSON 文件路径与空 prompt 定义 | 集成 | 子代理作用域：用户/项目/托管/插件/CLI 临时 | CLI 临时定义对应不落盘的会话级子代理作用域 |
+| --agents 非交互 JSON 文件路径与空 prompt 定义 | 集成 | 子代理定义（prompt/frontmatter 字段集） | JSON 文件承载与内联定义相同的代理字段结构 |
+| --agents 非交互 JSON 文件路径与空 prompt 定义 | 集成 | CLI 子进程调用模式（-p / JSON 输出） | 文件路径形式仅在非交互 CLI 运行方式下接受 |
+| 插件子代理忽略 hooks / mcpServers / permissionMode | 集成 | 插件打包单元 | 受限字段规则属于插件打包与加载边界 |
+| 插件子代理忽略 hooks / mcpServers / permissionMode | 集成 | 子代理作用域：用户/项目/托管/插件/CLI 临时 | 规则限定插件来源子代理与其他用户/项目代理作用域 |
+| 插件子代理忽略 hooks / mcpServers / permissionMode | 集成 | 子代理定义（prompt/frontmatter 字段集） | 被忽略字段与允许配置的代理定义字段形成边界 |
+| PermissionMode | instance_of | 裸工具名 Deny 移出工具上下文；作用域规则保留工具并拦截匹配调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | instance_of | 文件修改审批仅会话有效；命令前缀与域名规则可持久保存 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance_of | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | instance_of | 权限通配符与目录深度：Allow 与 Deny/Ask 单段目录规则的深度行为不同 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 环境变量不是设置优先级层级；变量与设置键按配对规则决定先后 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 裸工具名 Deny 移出工具上下文；作用域规则保留工具并拦截匹配调用 | 受边界约束 | Deny 权限规则（阻止调用） | 裸工具名与作用域规则都归入 Deny 规则体系，但移除工具上下文是特殊行为 |
+| 裸工具名 Deny 移出工具上下文；作用域规则保留工具并拦截匹配调用 | 集成 | 权限规则求值顺序：deny → ask → allow | 规则求值顺序决定 Deny 先于 Ask/Allow 生效 |
+| 文件修改审批仅会话有效；命令前缀与域名规则可持久保存 | 集成 | Allow 权限规则（免手动审批） | 持久允许规则与会话内临时文件修改审批共享同一权限提示体系 |
+| 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 集成 | 附加工作目录权限范围 | 网络共享映射后纳入附加工作目录授权范围 |
+| 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 集成 | --add-dir 附加工作目录授权 | 本地挂载路径通过 --add-dir 传入会话 |
+| 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | capability-derived | 直接设置文件编辑触发 ConfigChange Hook |
+| 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 托管 MDM/控制台策略不走文件编辑 Hook，按计划到达会话 |
+| 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 重载时机位于优先级栈之下的运行态生效规则 |
+| WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 集成 | WebFetch 网页内容抓取工具 | 规则作用于 WebFetch 工具及其主机访问边界 |
+| WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 受边界约束 | Deny 权限规则（阻止调用） | domain 拒绝规则同时限制工具调用与沙箱主机清单 |
+| 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 集成 | 设置文件严格 JSON 语法与 Settings Error 报告 | 严格 JSON 语法错误与单项 Warning 都是设置校验产物 |
+| 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 托管非法条目回退严格默认值，不能被用户低层级配置放宽 |
+| 权限通配符与目录深度：Allow 与 Deny/Ask 单段目录规则的深度行为不同 | 集成 | 权限规则求值顺序：deny → ask → allow | 深度匹配发生在 deny→ask→allow 求值之前的规则匹配阶段 |
+| 权限通配符与目录深度：Allow 与 Deny/Ask 单段目录规则的深度行为不同 | 集成 | 工具输入参数匹配规则 Tool(param:value) | 通配符与路径模式共同决定工具参数/目录匹配范围 |
+| 环境变量不是设置优先级层级；变量与设置键按配对规则决定先后 | 集成 | 环境变量与设置键配对覆盖 | 变量与设置键的配对覆盖规则由该概念承载 |
+| 环境变量不是设置优先级层级；变量与设置键按配对规则决定先后 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 独立于五级文件/命令行优先级栈，避免误把变量当作一层设置来源 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
