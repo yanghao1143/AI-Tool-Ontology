@@ -62,7 +62,7 @@ lines.extend([
     "## 关系清单",
     "",
     "| 源实例 | 关系 | 目标实例 | 通道 / 说明 |",
-    "| --- | --- | --- |",
+    "| --- | --- | --- | --- |",
 ])
 def label_for(rel, side):
     item = instances.get(rel[f"{side}_id"])
