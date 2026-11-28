@@ -11937,6 +11937,61 @@
     rdfs:comment "Official settings reference: taskOutputMaxChars was removed in v2.1.277 together with the TaskOutput tool it sized; the setting has no effect on current versions. Through v2.1.276 it set the number of characters of a background task output Claude received inline when reading the task with TaskOutput. Current Claude reads a background task's output file with Read instead. This entry records the removed setting and its successor tool boundary; it does not retain a live TaskOutput configuration." ;
     :licenseStatus "official-doc-derived" .
 
+:doc_cache_fast_mode_separate_prefix a :Capability ;
+    rdfs:label "Prompt cache invalidated by fast-mode speed toggle; standard and fast caches do not share prefix" ;
+    rdfs:comment "Official prompt-caching reference: standard speed and fast mode keep separate caches; turning fast mode on or off means the next request cannot reuse the other speed cached prefix, and the first toggle in a conversation reads the current conversation uncached. Boundary: this records cache reuse behavior only, not model availability or rate-limit fallback." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_cache_mcp_server_change_tool_definition_invalidation a :Capability ;
+    rdfs:label "Prompt cache invalidation boundary for mid-session MCP server connect, disconnect, reconnect or intentional tool removal" ;
+    rdfs:comment "Official prompt-caching reference: tool definitions sit in the system-prompt layer; with upfront-loaded tools, adding or intentionally removing an MCP tool definition invalidates the cache. Deferred tool search can retain the first-request tool list, and an automatic reconnect generally keeps definitions unchanged except when a reconnect request adds WaitForMcpServers." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_cache_claude_mid_session_edit_retained a :Capability ;
+    rdfs:label "Editing project-root or user CLAUDE.md mid-session keeps the cached prefix" ;
+    rdfs:comment "Official prompt-caching reference: CLAUDE.md files are read at session start and held in memory; a mid-session edit to project-root or user-level CLAUDE.md does not change the earlier conversation and leaves the cached prefix intact. Reloading requires /clear, /compact, or a restart; later nested or path-scoped files are on-demand loaded separately." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_cache_skill_command_invocation_retained a :Capability ;
+    rdfs:label "Invoking skills or commands injects a user message and retains the earlier cached prefix" ;
+    rdfs:comment "Official prompt-caching reference: skills and commands inject their instructions as user messages at invocation point; earlier conversation contents are unchanged, so the cached prefix survives. A skill or command with an applicable model frontmatter can still be a model switch for that turn, which would start a fresh cache." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_cache_ttl_control_resolution_order a :Capability ;
+    rdfs:label "Prompt-cache TTL bucket controls resolved by force flag, environment variable, setting and subagent frontmatter order" ;
+    rdfs:comment "Official prompt-caching reference: main-conversation and auxiliary request buckets each accept 5m or 1h; control precedence runs FORCE_PROMPT_CACHING_5M, bucket env var, bucket setting, subagent experimental.cacheTtl, ENABLE_PROMPT_CACHING_1H, then the bucket default. Entry records public settings/env precedence; provider-specific one-hour TTL availability remains outside this boundary." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_ax_screen_reader a :Surface ;
+    rdfs:label "axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active" ;
+    rdfs:comment "Official settings-reference: axScreenReader renders flat text without decorative borders or animations; screen-reader mode uses the classic renderer, so tui has no effect while active, and attached background sessions still render fullscreen. Scope and available values follow the official reference." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_file_suggestion a :Capability ;
+    rdfs:label "fileSuggestion: custom command supplies @ path autocomplete instead of built-in traversal" ;
+    rdfs:comment "Official settings-reference: fileSuggestion lets a user command supply @ file-path autocomplete; the built-in suggestion uses fast filesystem traversal, while large monorepos may prefer project-specific indexing such as a pre-built file index. Suggestion-gate managed-value and disable boundaries follow the official settings page." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_attribution_commit a :Capability ;
+    rdfs:label "attribution.commit: commit attribution text or empty-string hiding boundary" ;
+    rdfs:comment "Official settings-reference: attribution.commit sets the attribution text added to Git commits including trailers; an empty string hides commit attribution. Default Co-Authored-By behavior and subagent commit attribution remain documented in the official reference." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_attribution_pr a :Capability ;
+    rdfs:label "attribution.pr: pull-request description attribution text or empty-string hiding boundary" ;
+    rdfs:comment "Official settings-reference: attribution.pr sets attribution text added to pull-request descriptions; an empty string hides PR attribution. The default PR generator text and cloud/remote session link behavior are separate official boundaries." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_attribution_session_url a :PermissionBoundary ;
+    rdfs:label "attribution.sessionUrl: claude.ai session trailer/link on cloud or Remote Control commits and PRs" ;
+    rdfs:comment "Official settings-reference: attribution.sessionUrl chooses whether Claude adds the claude.ai session link to commits and pull requests from a cloud or Remote Control session; it covers the Claude-Session trailer on commits and a URL in PR descriptions, and false omits the link." ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_disable_command_plugin_sources a :Plugin ;
+    rdfs:label "disableCommandPluginSources: block marketplace-declared command plugin installation source" ;
+    rdfs:comment "Official settings-reference: when true, Claude Code never runs the command plugin source, does not install or update command-sourced plugins, and stops loading installed ones; false explicitly allows them. This records the source-switch boundary, not an installed plugin or marketplace catalog." ;
+    :licenseStatus "official-doc-derived" .
+
 :class:HookEvent :instance_of :hook_specific_output_additional_context ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -24770,3 +24825,69 @@
 
 :setting_task_output_max_chars_removed :integrates_with :tool_task_output_removed ;
     :relationNote "taskOutputMaxChars was removed with the TaskOutput tool in v2.1.277; current versions read the background task output file with Read." .
+
+:class:Capability :instance_of :doc_cache_fast_mode_separate_prefix ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Capability :instance_of :doc_cache_mcp_server_change_tool_definition_invalidation ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Capability :instance_of :doc_cache_claude_mid_session_edit_retained ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Capability :instance_of :doc_cache_skill_command_invocation_retained ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Capability :instance_of :doc_cache_ttl_control_resolution_order ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Surface :instance_of :setting_ax_screen_reader ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Capability :instance_of :setting_file_suggestion ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Capability :instance_of :setting_attribution_commit ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Capability :instance_of :setting_attribution_pr ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:PermissionBoundary :instance_of :setting_attribution_session_url ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:class:Plugin :instance_of :setting_disable_command_plugin_sources ;
+    :relationNote "Controlled TBox class assignment from official documentation-derived instance." .
+
+:doc_cache_fast_mode_separate_prefix :integrates_with :doc_cache_output_style_retained ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:doc_cache_mcp_server_change_tool_definition_invalidation :integrates_with :doc_cache_output_style_retained ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:doc_cache_claude_mid_session_edit_retained :integrates_with :doc_cache_output_style_retained ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:doc_cache_skill_command_invocation_retained :integrates_with :doc_cache_output_style_retained ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:doc_cache_ttl_control_resolution_order :integrates_with :doc_cache_ttl_request_lifetime ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:setting_ax_screen_reader :integrates_with :doc_agent_view_attach_session ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:setting_file_suggestion :integrates_with :tool_list_mcp_resources ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:setting_attribution_commit :integrates_with :cap_git_workflow ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:setting_attribution_pr :integrates_with :cap_git_workflow ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:setting_attribution_session_url :integrates_with :doc_workflow_pr_session_resume_by_pr ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .
+
+:setting_disable_command_plugin_sources :integrates_with :skill_workflow ;
+    :relationNote "Official documentation links this public concept to the existing anchor." .

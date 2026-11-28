@@ -2334,6 +2334,15 @@ cc:doc_cache_accumulated_images_invalidation a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
 
+cc:doc_cache_claude_mid_session_edit_retained a cc:Capability ;
+    rdfs:label "Editing project-root or user CLAUDE.md mid-session keeps the cached prefix" ;
+    rdfs:comment "Official prompt-caching reference: CLAUDE.md files are read at session start and held in memory; a mid-session edit to project-root or user-level CLAUDE.md does not change the earlier conversation and leaves the cached prefix intact. Reloading requires /clear, /compact, or a restart; later nested or path-scoped files are on-demand loaded separately." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/prompt-caching" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:doc_cache_output_style_retained ;
+    cc:source "doc_cache_output_style_retained" .
+
 cc:doc_cache_cli_upgrade_invalidation a cc:Capability ;
     rdfs:label "Prompt cache invalidated by upgrading Claude Code" ;
     rdfs:comment "Upgrading Claude Code can change bundled tool definitions or runtime context and invalidates the prompt cache; the next request should not assume a warm prefix." ;
@@ -2351,6 +2360,15 @@ cc:doc_cache_denied_tool_invalidation a cc:Capability ;
     cc:note_integrates_with "Official public documentation mapping; entry mounted to existing anchor group." ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
+
+cc:doc_cache_fast_mode_separate_prefix a cc:Capability ;
+    rdfs:label "Prompt cache invalidated by fast-mode speed toggle; standard and fast caches do not share prefix" ;
+    rdfs:comment "Official prompt-caching reference: standard speed and fast mode keep separate caches; turning fast mode on or off means the next request cannot reuse the other speed cached prefix, and the first toggle in a conversation reads the current conversation uncached. Boundary: this records cache reuse behavior only, not model availability or rate-limit fallback." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/prompt-caching" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:doc_cache_output_style_retained ;
+    cc:source "doc_cache_output_style_retained" .
 
 cc:doc_cache_invalidate_effort a cc:Capability ;
     rdfs:label "推理强度切换使缓存失效（Changing effort level）" ;
@@ -2382,20 +2400,20 @@ cc:doc_cache_invalidate_plugin a cc:Capability ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
+cc:doc_cache_mcp_server_change_tool_definition_invalidation a cc:Capability ;
+    rdfs:label "Prompt cache invalidation boundary for mid-session MCP server connect, disconnect, reconnect or intentional tool removal" ;
+    rdfs:comment "Official prompt-caching reference: tool definitions sit in the system-prompt layer; with upfront-loaded tools, adding or intentionally removing an MCP tool definition invalidates the cache. Deferred tool search can retain the first-request tool list, and an automatic reconnect generally keeps definitions unchanged except when a reconnect request adds WaitForMcpServers." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/prompt-caching" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:doc_cache_output_style_retained ;
+    cc:source "doc_cache_output_style_retained" .
+
 cc:doc_cache_mcp_server_dropout_kept_definitions a cc:Capability ;
     rdfs:label "Prompt cache kept when an MCP server drops out without deliberate removal" ;
     rdfs:comment "When a stdio MCP server process exits on its own or a remote server reconnects automatically, the cache is kept and existing server definitions remain unchanged; deliberate removal, deny rules or disabled servers invalidate the cache." ;
     cc:attribute_invalidated "deliberate tool/server removal, deny rule, disabled server" ;
     cc:attribute_kept "unprompted server dropout and automatic reconnect" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "Official public documentation mapping; entry mounted to existing anchor group." ;
-    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
-    cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
-
-cc:doc_cache_output_style_retained a cc:Capability ;
-    rdfs:label "Prompt cache retained when changing output style" ;
-    rdfs:comment "Changing output style leaves the cached prefix intact; output-style changes are retained-cache actions alongside permission-mode changes, skill/command invocation and /recap." ;
-    cc:attribute_retained "output style change" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "Official public documentation mapping; entry mounted to existing anchor group." ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
@@ -2437,6 +2455,24 @@ cc:doc_cache_recap_retained a cc:Capability ;
     cc:note_integrates_with "Official public documentation mapping; entry mounted to existing anchor group." ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
+
+cc:doc_cache_skill_command_invocation_retained a cc:Capability ;
+    rdfs:label "Invoking skills or commands injects a user message and retains the earlier cached prefix" ;
+    rdfs:comment "Official prompt-caching reference: skills and commands inject their instructions as user messages at invocation point; earlier conversation contents are unchanged, so the cached prefix survives. A skill or command with an applicable model frontmatter can still be a model switch for that turn, which would start a fresh cache." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/prompt-caching" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:doc_cache_output_style_retained ;
+    cc:source "doc_cache_output_style_retained" .
+
+cc:doc_cache_ttl_control_resolution_order a cc:Capability ;
+    rdfs:label "Prompt-cache TTL bucket controls resolved by force flag, environment variable, setting and subagent frontmatter order" ;
+    rdfs:comment "Official prompt-caching reference: main-conversation and auxiliary request buckets each accept 5m or 1h; control precedence runs FORCE_PROMPT_CACHING_5M, bucket env var, bucket setting, subagent experimental.cacheTtl, ENABLE_PROMPT_CACHING_1H, then the bucket default. Entry records public settings/env precedence; provider-specific one-hour TTL availability remains outside this boundary." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/prompt-caching" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:doc_cache_ttl_request_lifetime ;
+    cc:source "doc_cache_ttl_request_lifetime" .
 
 cc:doc_checkpoint_bash_only_changes_not_tracked a cc:Session ;
     rdfs:label "检查点：仅 Bash 命令改动的文件不被跟踪" ;
@@ -6367,14 +6403,6 @@ cc:doc_workflow_plan_approval a cc:PermissionBoundary ;
     cc:note_constrained_by "计划审批不替代沙箱和工具权限规则" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/workflows" .
-
-cc:doc_workflow_pr_session_resume_by_pr a cc:Skill ;
-    rdfs:label "工作流：PR 关联会话按 PR 恢复" ;
-    rdfs:comment "通过 gh pr create、glab mr create 或处理现有 PR 建立会话关联；可用 claude --from-pr <number> 打开按 PR 过滤的会话选择器，或在 /resume 选择器粘贴 PR URL。" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_integrates_with "挂载到既有工具或工作流锚点" ;
-    cc:rel_integrates_with cc:wf_pr_summary_review ;
-    cc:source "https://code.claude.com/docs/en/common-workflows" .
 
 cc:doc_workflow_research_topic_parallel_sources a cc:Capability ;
     rdfs:label "动态工作流：跨公开来源并行调研同一主题" ;
@@ -14590,6 +14618,33 @@ cc:setting_artifact_toggle a cc:Capability ;
     cc:note_integrates_with "开关直接控制 Artifact 工具可用性" ;
     cc:rel_integrates_with cc:tool_artifact .
 
+cc:setting_attribution_commit a cc:Capability ;
+    rdfs:label "attribution.commit: commit attribution text or empty-string hiding boundary" ;
+    rdfs:comment "Official settings-reference: attribution.commit sets the attribution text added to Git commits including trailers; an empty string hides commit attribution. Default Co-Authored-By behavior and subagent commit attribution remain documented in the official reference." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/settings-reference" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:cap_git_workflow ;
+    cc:source "cap_git_workflow" .
+
+cc:setting_attribution_pr a cc:Capability ;
+    rdfs:label "attribution.pr: pull-request description attribution text or empty-string hiding boundary" ;
+    rdfs:comment "Official settings-reference: attribution.pr sets attribution text added to pull-request descriptions; an empty string hides PR attribution. The default PR generator text and cloud/remote session link behavior are separate official boundaries." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/settings-reference" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:cap_git_workflow ;
+    cc:source "cap_git_workflow" .
+
+cc:setting_attribution_session_url a cc:PermissionBoundary ;
+    rdfs:label "attribution.sessionUrl: claude.ai session trailer/link on cloud or Remote Control commits and PRs" ;
+    rdfs:comment "Official settings-reference: attribution.sessionUrl chooses whether Claude adds the claude.ai session link to commits and pull requests from a cloud or Remote Control session; it covers the Claude-Session trailer on commits and a URL in PR descriptions, and false omits the link." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/settings-reference" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:doc_workflow_pr_session_resume_by_pr ;
+    cc:source "doc_workflow_pr_session_resume_by_pr" .
+
 cc:setting_auto_classify_all_shell a cc:Capability ;
     rdfs:label "autoMode.classifyAllShell 全部 shell 命令分类开关" ;
     rdfs:comment "true 来自用户设置或 --settings 覆盖托管 false" ;
@@ -14667,6 +14722,15 @@ cc:setting_aws_auth_refresh a cc:Capability ;
     cc:note_integrates_with "Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation." ;
     cc:rel_integrates_with cc:feat_third_party_provider ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
+
+cc:setting_ax_screen_reader a cc:Surface ;
+    rdfs:label "axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active" ;
+    rdfs:comment "Official settings-reference: axScreenReader renders flat text without decorative borders or animations; screen-reader mode uses the classic renderer, so tui has no effect while active, and attached background sessions still render fullscreen. Scope and available values follow the official reference." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/settings-reference" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:doc_agent_view_attach_session ;
+    cc:source "doc_agent_view_attach_session" .
 
 cc:setting_bash_output_max_chars a cc:Capability ;
     rdfs:label "bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback" ;
@@ -14905,6 +14969,15 @@ cc:setting_diff_tool a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_ide_extensions ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
+cc:setting_disable_command_plugin_sources a cc:Plugin ;
+    rdfs:label "disableCommandPluginSources: block marketplace-declared command plugin installation source" ;
+    rdfs:comment "Official settings-reference: when true, Claude Code never runs the command plugin source, does not install or update command-sourced plugins, and stops loading installed ones; false explicitly allows them. This records the source-switch boundary, not an installed plugin or marketplace catalog." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/settings-reference" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "skill_workflow" .
+
 cc:setting_disable_skill_shell_execution a cc:PermissionBoundary ;
     rdfs:label "`disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands" ;
     rdfs:comment "Official settings-reference: disableSkillShellExecution turns off inline shell execution for !`...` and fenced ! blocks in skills and custom commands from user, project, plugin and additional-directory sources. When true, each inline shell command is replaced by a disabled-policy marker instead of running; a managed-settings true cannot be overridden to false elsewhere." ;
@@ -15000,6 +15073,15 @@ cc:setting_file_checkpointing_enabled a cc:Session ;
     cc:note_integrates_with "fileCheckpointingEnabled snapshots files before each edit so /rewind can restore them; SDK/headless exception requires the documented managed false or SDK enable option." ;
     cc:rel_integrates_with cc:session_checkpoint ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
+
+cc:setting_file_suggestion a cc:Capability ;
+    rdfs:label "fileSuggestion: custom command supplies @ path autocomplete instead of built-in traversal" ;
+    rdfs:comment "Official settings-reference: fileSuggestion lets a user command supply @ file-path autocomplete; the built-in suggestion uses fast filesystem traversal, while large monorepos may prefer project-specific indexing such as a pre-built file index. Suggestion-gate managed-value and disable boundaries follow the official settings page." ;
+    cc:attribute_source_url "https://code.claude.com/docs/en/settings-reference" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
+    cc:rel_integrates_with cc:tool_list_mcp_resources ;
+    cc:source "tool_list_mcp_resources" .
 
 cc:setting_footer_links_regexes a cc:Capability ;
     rdfs:label "footerLinksRegexes 输出 ID 匹配正则生成可点击页脚链接" ;
@@ -17363,16 +17445,6 @@ cc:doc_agent_team_permissions_agent_messages a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:team_teammate ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
-cc:doc_agent_view_attach_session a cc:Session ;
-    rdfs:label "Agent view 附着到会话（Attach to a session）" ;
-    rdfs:comment "用户可从代理视图附着到既有会话继续交互；附着关系依托会话 transcript 与恢复状态。" ;
-    cc:attribute_area "agent-view" ;
-    cc:attribute_doc_key "attach" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "附着会话需要恢复状态与 transcript 支撑" ;
-    cc:rel_depends_on cc:session_resume ;
-    cc:source "https://code.claude.com/docs/en/agent-view" .
-
 cc:doc_agent_view_background_work_carryover a cc:Session ;
     rdfs:label "Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary" ;
     rdfs:comment "Official agent-view documentation: when a session moves to the background, running background shell commands, backgrounded subagents and /loop scheduled tasks carry over with the session; a subagent carries over only when all work it started can move too. A running dynamic workflow continues only when Claude relaunches it in the background session; running monitors and shell commands started by a subagent stop with the process. A monitor already running stops when the session backgrounds; the Background this session dialog confirms before that stopping work." ;
@@ -18219,6 +18291,14 @@ cc:doc_workflow_plugin_distribution a cc:Plugin ;
     cc:note_bundles "工作流作为插件分发内容被插件打包单元承载" ;
     cc:rel_bundles cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:doc_workflow_pr_session_resume_by_pr a cc:Skill ;
+    rdfs:label "工作流：PR 关联会话按 PR 恢复" ;
+    rdfs:comment "通过 gh pr create、glab mr create 或处理现有 PR 建立会话关联；可用 claude --from-pr <number> 打开按 PR 过滤的会话选择器，或在 /resume 选择器粘贴 PR URL。" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "挂载到既有工具或工作流锚点" ;
+    cc:rel_integrates_with cc:wf_pr_summary_review ;
+    cc:source "https://code.claude.com/docs/en/common-workflows" .
 
 cc:doc_worktree_git_redirect_block a cc:PermissionBoundary ;
     rdfs:label "隔离 Worktree 阻止重定向 Git 命令回主检出" ;
@@ -19713,15 +19793,6 @@ cc:tool_exit_worktree a cc:Tool ;
     cc:note_integrates_with "退出 worktree 回到原目录；子代理独立目录下不可用" ;
     cc:rel_integrates_with cc:tool_plan_worktree .
 
-cc:tool_list_mcp_resources a cc:Tool ;
-    rdfs:label "ListMcpResourcesTool MCP 资源列表工具" ;
-    rdfs:comment "列出已连接 MCP Server 暴露的资源；桌面应用与第三方提供商不可用" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "列出 MCP 资源属于 MCP 资源接入能力",
-        "经 MCP 协议枚举资源" ;
-    cc:rel_connects_via cc:mcp_protocol,
-        cc:tool_mcp_resources .
-
 cc:tool_list_plugins a cc:Tool ;
     rdfs:label "ListPlugins 插件列表工具" ;
     rdfs:comment "列出当前 claude.ai 账号启用的插件；需云端会话或桌面应用，第三方提供商不可用" ;
@@ -19978,6 +20049,16 @@ cc:doc_agent_team_context_communication a cc:Capability ;
     cc:rel_integrates_with cc:team_context_scope ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:doc_agent_view_attach_session a cc:Session ;
+    rdfs:label "Agent view 附着到会话（Attach to a session）" ;
+    rdfs:comment "用户可从代理视图附着到既有会话继续交互；附着关系依托会话 transcript 与恢复状态。" ;
+    cc:attribute_area "agent-view" ;
+    cc:attribute_doc_key "attach" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "附着会话需要恢复状态与 transcript 支撑" ;
+    cc:rel_depends_on cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/agent-view" .
+
 cc:doc_agent_view_pr_status a cc:Capability ;
     rdfs:label "Agent view PR 状态列（Pull request status）" ;
     rdfs:comment "代理视图可展示关联 GitHub PR 状态，便于在多任务面板中区分等待评审、合并或失败的会话。" ;
@@ -19987,16 +20068,6 @@ cc:doc_agent_view_pr_status a cc:Capability ;
     cc:note_integrates_with "PR 状态与任务会话行并列展示" ;
     cc:rel_integrates_with cc:tool_task ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
-
-cc:doc_cache_ttl_request_lifetime a cc:Capability ;
-    rdfs:label "缓存 TTL 与请求生命周期（Which TTL each request gets）" ;
-    rdfs:comment "每条请求按模型与平台规则获得缓存 TTL；TTL 到期后缓存条目需重新写入，查询命中状态不持久保存为事实。" ;
-    cc:attribute_area "prompt-caching" ;
-    cc:attribute_doc_key "ttl" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "TTL 规则由模型服务请求生命周期管理" ;
-    cc:rel_integrates_with cc:model_service_claude ;
-    cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
 cc:doc_claude_approvals_check a cc:CIIntegration ;
     rdfs:label "Claude Approvals PR 检查与审批策略评估" ;
@@ -20702,6 +20773,15 @@ cc:tool_ask_user_question a cc:Tool ;
     cc:note_integrates_with "提问结果回交主代理上下文" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:tool_list_mcp_resources a cc:Tool ;
+    rdfs:label "ListMcpResourcesTool MCP 资源列表工具" ;
+    rdfs:comment "列出已连接 MCP Server 暴露的资源；桌面应用与第三方提供商不可用" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "列出 MCP 资源属于 MCP 资源接入能力",
+        "经 MCP 协议枚举资源" ;
+    cc:rel_connects_via cc:mcp_protocol,
+        cc:tool_mcp_resources .
+
 cc:tool_monitor_websocket a cc:Tool ;
     rdfs:label "Monitor 后台命令与 WebSocket 事件监听" ;
     rdfs:comment "Monitor 后台运行命令并把每行输出回喂 Claude；也可打开 WebSocket，把每条入站消息作为事件处理，用于日志、文件变化或轮询状态的会话内反应" ;
@@ -20839,6 +20919,16 @@ cc:doc_agent_view_default_open a cc:Surface ;
     cc:note_exposes "默认打开属于 CLI 代理视图入口能力" ;
     cc:rel_exposes cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
+
+cc:doc_cache_ttl_request_lifetime a cc:Capability ;
+    rdfs:label "缓存 TTL 与请求生命周期（Which TTL each request gets）" ;
+    rdfs:comment "每条请求按模型与平台规则获得缓存 TTL；TTL 到期后缓存条目需重新写入，查询命中状态不持久保存为事实。" ;
+    cc:attribute_area "prompt-caching" ;
+    cc:attribute_doc_key "ttl" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "TTL 规则由模型服务请求生命周期管理" ;
+    cc:rel_integrates_with cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
 cc:doc_otel_service_name_and_resource_attributes a cc:Capability ;
     rdfs:label "OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event" ;
@@ -21353,6 +21443,15 @@ cc:doc_artifact_private_interactive_web_page a cc:Tool ;
     cc:note_integrates_with "Attaches artifact presentation boundary to existing artifact tool." ;
     cc:rel_integrates_with cc:tool_artifact ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_cache_output_style_retained a cc:Capability ;
+    rdfs:label "Prompt cache retained when changing output style" ;
+    rdfs:comment "Changing output style leaves the cached prefix intact; output-style changes are retained-cache actions alongside permission-mode changes, skill/command invocation and /recap." ;
+    cc:attribute_retained "output style change" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Official public documentation mapping; entry mounted to existing anchor group." ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
 
 cc:doc_cross_session_inbox_socket a cc:IntegrationArtifact ;
     rdfs:label "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary" ;
@@ -22234,11 +22333,6 @@ cc:agent_sdk_python a cc:AgentSDK ;
     cc:rel_integrates_with cc:mcp_python_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
-cc:cap_git_workflow a cc:Capability ;
-    rdfs:label "Git 分支、提交与 PR 协作" ;
-    rdfs:comment "支持分支、提交信息、Issue/PR 协作和流水线集成。" ;
-    cc:licenseStatus "capability-derived" .
-
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
     rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
@@ -22423,6 +22517,11 @@ cc:agent_sdk_typescript a cc:AgentSDK ;
     cc:rel_implements cc:claude_code_cli ;
     cc:rel_integrates_with cc:mcp_typescript_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
+
+cc:cap_git_workflow a cc:Capability ;
+    rdfs:label "Git 分支、提交与 PR 协作" ;
+    rdfs:comment "支持分支、提交信息、Issue/PR 协作和流水线集成。" ;
+    cc:licenseStatus "capability-derived" .
 
 cc:surface_terminal_cli a cc:Surface ;
     rdfs:label "Terminal CLI 终端命令行形态" ;
@@ -23057,6 +23156,7 @@ cc:Surface a owl:Class ;
         cc:fix_windows_piped_raw_mode_exit,
         cc:improve_thinking_spinner_45_seconds_deep_in_thought,
         cc:mobile_app_surface,
+        cc:setting_ax_screen_reader,
         cc:setting_default_to_agents_view,
         cc:setting_ide_auto_connect,
         cc:setting_ide_extension_auto_install,
@@ -23113,71 +23213,6 @@ cc:claude_code_cli a cc:Product ;
         cc:surface_web ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
-
-cc:Plugin a owl:Class ;
-    rdfs:label "Plugin" ;
-    cc:rel_instance_of cc:change_plugin_install_npm_git_folder_refuse_registry_deps,
-        cc:doc_large_codebase_lsp_code_intelligence_plugin,
-        cc:doc_large_codebase_on_demand_skills_plugins_central_conventions,
-        cc:doc_plugin_workflow_namespaced_command,
-        cc:doc_setting_append_plugins,
-        cc:doc_setting_enabled_plugins,
-        cc:doc_setting_extra_known_marketplaces,
-        cc:doc_setting_prepend_plugins,
-        cc:doc_workflow_plugin_distribution,
-        cc:entry_2_1_289_plugin_marketplace_sparse_git_subdir_http_fix,
-        cc:entry_2_1_323_plugin_engines_claude_code_version_range,
-        cc:entry_2_1_329_marketplace_auto_update_status_row,
-        cc:entry_2_1_332_plugin_cache_temp_folders_copied_into_place,
-        cc:entry_2_1_332_plugin_manage_installed_version_row,
-        cc:feat_plugin_configure,
-        cc:feat_plugin_install_config,
-        cc:feat_plugin_npm_pack_ignore_scripts_integrity,
-        cc:feat_plugin_optional_dependencies,
-        cc:feat_plugin_test_stale_mod_setting,
-        cc:fix_marketplace_ssh_https_both_errors,
-        cc:fix_mod_band_failure_reason_layout,
-        cc:fix_mod_client_fault_isolation,
-        cc:fix_mod_client_region_persistent_failure,
-        cc:fix_mod_region_growth_interface_error,
-        cc:fix_mod_render_row_throw_engine_fallback,
-        cc:fix_mod_stale_view_button_action,
-        cc:fix_plugin_async_handler_region_height_end,
-        cc:fix_plugin_async_handler_session_end,
-        cc:fix_plugin_background_task_stale_row,
-        cc:fix_plugin_box_border_style_launch_crash,
-        cc:fix_plugin_cache_miss_config_directory_move,
-        cc:fix_plugin_component_failure_message,
-        cc:fix_plugin_dir_configure_options_missing,
-        cc:fix_plugin_eval_git_minimum_version,
-        cc:fix_plugin_install_github_https_fallback,
-        cc:fix_plugin_install_id_collision_refused,
-        cc:fix_plugin_local_marketplace_reload,
-        cc:fix_plugin_marketplace_plain_error_reason_and_action,
-        cc:fix_plugin_missing_version_restores_installed,
-        cc:fix_plugin_mod_unsupported_border_fault,
-        cc:fix_plugin_pane_invalid_url_render,
-        cc:fix_plugin_pane_unparsable_diff_plain_code,
-        cc:fix_plugin_pane_url_render,
-        cc:fix_plugin_partial_folder_missing_components,
-        cc:fix_plugin_right_aligned_pane_close_mark,
-        cc:fix_plugin_temp_cache_folders_cleanup,
-        cc:fix_plugin_text_control_row_overdraw,
-        cc:fix_plugin_uninstall_case_id_collision,
-        cc:fix_plugin_validate_clean_plugin_json,
-        cc:improve_plugin_dependency_install_retry,
-        cc:improve_plugin_marketplace_error_clarity,
-        cc:plugin_bundle,
-        cc:plugin_dependency_semver_range,
-        cc:plugin_install_registry_only,
-        cc:plugin_manage_installed_version_row,
-        cc:plugin_manifest,
-        cc:plugin_marketplace,
-        cc:plugin_publish_distribution,
-        cc:plugin_subagent_ignored_config_fields,
-        cc:setting_plugin_configs,
-        cc:setting_plugin_suggestion_marketplaces,
-        cc:setting_plugin_trust_message .
 
 cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
@@ -23244,6 +23279,72 @@ cc:AgentSDK a owl:Class ;
         cc:sdk_stream_response,
         cc:sdk_structured_output,
         cc:sdk_todos_track .
+
+cc:Plugin a owl:Class ;
+    rdfs:label "Plugin" ;
+    cc:rel_instance_of cc:change_plugin_install_npm_git_folder_refuse_registry_deps,
+        cc:doc_large_codebase_lsp_code_intelligence_plugin,
+        cc:doc_large_codebase_on_demand_skills_plugins_central_conventions,
+        cc:doc_plugin_workflow_namespaced_command,
+        cc:doc_setting_append_plugins,
+        cc:doc_setting_enabled_plugins,
+        cc:doc_setting_extra_known_marketplaces,
+        cc:doc_setting_prepend_plugins,
+        cc:doc_workflow_plugin_distribution,
+        cc:entry_2_1_289_plugin_marketplace_sparse_git_subdir_http_fix,
+        cc:entry_2_1_323_plugin_engines_claude_code_version_range,
+        cc:entry_2_1_329_marketplace_auto_update_status_row,
+        cc:entry_2_1_332_plugin_cache_temp_folders_copied_into_place,
+        cc:entry_2_1_332_plugin_manage_installed_version_row,
+        cc:feat_plugin_configure,
+        cc:feat_plugin_install_config,
+        cc:feat_plugin_npm_pack_ignore_scripts_integrity,
+        cc:feat_plugin_optional_dependencies,
+        cc:feat_plugin_test_stale_mod_setting,
+        cc:fix_marketplace_ssh_https_both_errors,
+        cc:fix_mod_band_failure_reason_layout,
+        cc:fix_mod_client_fault_isolation,
+        cc:fix_mod_client_region_persistent_failure,
+        cc:fix_mod_region_growth_interface_error,
+        cc:fix_mod_render_row_throw_engine_fallback,
+        cc:fix_mod_stale_view_button_action,
+        cc:fix_plugin_async_handler_region_height_end,
+        cc:fix_plugin_async_handler_session_end,
+        cc:fix_plugin_background_task_stale_row,
+        cc:fix_plugin_box_border_style_launch_crash,
+        cc:fix_plugin_cache_miss_config_directory_move,
+        cc:fix_plugin_component_failure_message,
+        cc:fix_plugin_dir_configure_options_missing,
+        cc:fix_plugin_eval_git_minimum_version,
+        cc:fix_plugin_install_github_https_fallback,
+        cc:fix_plugin_install_id_collision_refused,
+        cc:fix_plugin_local_marketplace_reload,
+        cc:fix_plugin_marketplace_plain_error_reason_and_action,
+        cc:fix_plugin_missing_version_restores_installed,
+        cc:fix_plugin_mod_unsupported_border_fault,
+        cc:fix_plugin_pane_invalid_url_render,
+        cc:fix_plugin_pane_unparsable_diff_plain_code,
+        cc:fix_plugin_pane_url_render,
+        cc:fix_plugin_partial_folder_missing_components,
+        cc:fix_plugin_right_aligned_pane_close_mark,
+        cc:fix_plugin_temp_cache_folders_cleanup,
+        cc:fix_plugin_text_control_row_overdraw,
+        cc:fix_plugin_uninstall_case_id_collision,
+        cc:fix_plugin_validate_clean_plugin_json,
+        cc:improve_plugin_dependency_install_retry,
+        cc:improve_plugin_marketplace_error_clarity,
+        cc:plugin_bundle,
+        cc:plugin_dependency_semver_range,
+        cc:plugin_install_registry_only,
+        cc:plugin_manage_installed_version_row,
+        cc:plugin_manifest,
+        cc:plugin_marketplace,
+        cc:plugin_publish_distribution,
+        cc:plugin_subagent_ignored_config_fields,
+        cc:setting_disable_command_plugin_sources,
+        cc:setting_plugin_configs,
+        cc:setting_plugin_suggestion_marketplaces,
+        cc:setting_plugin_trust_message .
 
 cc:model_service_claude a cc:ModelService ;
     rdfs:label "Claude Model / Managed Model Channel" ;
@@ -23670,6 +23771,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:perm_add_dir_file_access_not_config_root,
         cc:perm_file_tool_asterisk_working_directory_scope,
         cc:perm_rule_canonical_tool_name,
+        cc:setting_attribution_session_url,
         cc:setting_claude_ai_mcp_connectors_allowed,
         cc:setting_desktop_browser_external_navigation_disabled,
         cc:setting_desktop_browser_external_page_tools_disabled,
@@ -24414,19 +24516,24 @@ cc:Capability a owl:Class ;
         cc:doc_bash_foreground_timeout_env,
         cc:doc_bash_output_valid_failure_windows,
         cc:doc_cache_accumulated_images_invalidation,
+        cc:doc_cache_claude_mid_session_edit_retained,
         cc:doc_cache_cli_upgrade_invalidation,
         cc:doc_cache_denied_tool_invalidation,
+        cc:doc_cache_fast_mode_separate_prefix,
         cc:doc_cache_invalidate_compaction,
         cc:doc_cache_invalidate_effort,
         cc:doc_cache_invalidate_mcp,
         cc:doc_cache_invalidate_model_switch,
         cc:doc_cache_invalidate_plugin,
+        cc:doc_cache_mcp_server_change_tool_definition_invalidation,
         cc:doc_cache_mcp_server_dropout_kept_definitions,
         cc:doc_cache_output_style_retained,
         cc:doc_cache_permission_mode_retained,
         cc:doc_cache_plugin_toggle_invalidation,
         cc:doc_cache_preserve_repo_edits,
         cc:doc_cache_recap_retained,
+        cc:doc_cache_skill_command_invocation_retained,
+        cc:doc_cache_ttl_control_resolution_order,
         cc:doc_cache_ttl_request_lifetime,
         cc:doc_chrome_prerequisites,
         cc:doc_cloud_thread_repo_permission_hooks_env_absent,
@@ -25022,6 +25129,8 @@ cc:Capability a owl:Class ;
         cc:setting_always_thinking_enabled,
         cc:setting_artifact_toggle,
         cc:setting_artifact_tool,
+        cc:setting_attribution_commit,
+        cc:setting_attribution_pr,
         cc:setting_auto_classify_all_shell,
         cc:setting_auto_scroll_enabled,
         cc:setting_auto_updates_channel,
@@ -25045,6 +25154,7 @@ cc:Capability a owl:Class ;
         cc:setting_external_editor_context,
         cc:setting_fast_mode_per_session_opt_in,
         cc:setting_feedback_survey_rate,
+        cc:setting_file_suggestion,
         cc:setting_footer_links_regexes,
         cc:setting_gateway_discovery_timeout,
         cc:setting_gcp_auth_refresh,

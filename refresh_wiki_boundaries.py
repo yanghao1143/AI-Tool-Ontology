@@ -70,9 +70,24 @@ def label_for(rel, side):
         return item["label"]
     return rel[f"{side}_label"]
 
+relation_labels = {
+    "instance_of": "归类为",
+    "implements": "实现",
+    "depends_on": "依赖",
+    "integrates_with": "集成",
+    "exposes": "暴露能力",
+    "delegates_to": "委派",
+    "connects_via": "经由协议连通",
+    "constrained_by": "受边界约束",
+    "bundles": "捆绑",
+    "communicates_with": "通信",
+    "offers": "提供",
+    "serves_backend_for": "作为后端服务",
+    "exposes_surface": "暴露接入面",
+}
 for rel in data["relations"]:
     lines.append(
-        f"| {esc(label_for(rel, 'source'))} | {esc(rel['relation_label'])} | {esc(label_for(rel, 'target'))} | {esc(rel['channel_or_note'])} |"
+        f"| {esc(label_for(rel, 'source'))} | {esc(relation_labels.get(rel['relation'], rel['relation']))} | {esc(label_for(rel, 'target'))} | {esc(rel['channel_or_note'])} |"
     )
 
 lines.extend([

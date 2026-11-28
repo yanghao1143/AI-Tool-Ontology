@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2379** 个实例、**4278** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2390** 个实例、**4300** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1139,6 +1139,14 @@
 | setting_copy_full_response | copyFullResponse: /copy skips the picker and copies the full response every time | official-doc-derived | Official settings reference: copyFullResponse makes /copy copy the full response every time without showing the picker. Selecting Always copy full response in that picker sets the key to true; false shows the picker when the response contains code blocks or blockquotes. This is a global config key in ~/.claude.json, and Claude Code ignores the key in settings.json. |
 | setting_external_editor_context | externalEditorContext: previous response as commented context in the Ctrl+G external editor buffer | official-doc-derived | Official settings reference: with externalEditorContext on, Ctrl+G opens the prompt in the external editor and the buffer starts with Claude's previous response as # comment lines, which Claude Code strips when saving. false opens the external editor with only the prompt. The buffer keeps the last 50 lines of the response and marks the cut with the earlier-output-truncated comment. The key is a global config setting ignored in settings.json. |
 | setting_left_arrow_opens_agents | leftArrowOpensAgents: empty-prompt arrow shortcut backgrounds the session and opens agent view | official-doc-derived | Official settings reference: leftArrowOpensAgents controls pressing ← on an empty prompt to background the session and open agent view. true backgrounds a terminal-started session and opens agent view; false turns the shortcut off. In a session attached from agent view, ← on an empty prompt still detaches even when the key is false. The default is true, and this global config key is ignored in settings.json. |
+| doc_cache_fast_mode_separate_prefix | Prompt cache invalidated by fast-mode speed toggle; standard and fast caches do not share prefix | official-doc-derived | Official prompt-caching reference: standard speed and fast mode keep separate caches; turning fast mode on or off means the next request cannot reuse the other speed cached prefix, and the first toggle in a conversation reads the current conversation uncached. Boundary: this records cache reuse behavior only, not model availability or rate-limit fallback. |
+| doc_cache_mcp_server_change_tool_definition_invalidation | Prompt cache invalidation boundary for mid-session MCP server connect, disconnect, reconnect or intentional tool removal | official-doc-derived | Official prompt-caching reference: tool definitions sit in the system-prompt layer; with upfront-loaded tools, adding or intentionally removing an MCP tool definition invalidates the cache. Deferred tool search can retain the first-request tool list, and an automatic reconnect generally keeps definitions unchanged except when a reconnect request adds WaitForMcpServers. |
+| doc_cache_claude_mid_session_edit_retained | Editing project-root or user CLAUDE.md mid-session keeps the cached prefix | official-doc-derived | Official prompt-caching reference: CLAUDE.md files are read at session start and held in memory; a mid-session edit to project-root or user-level CLAUDE.md does not change the earlier conversation and leaves the cached prefix intact. Reloading requires /clear, /compact, or a restart; later nested or path-scoped files are on-demand loaded separately. |
+| doc_cache_skill_command_invocation_retained | Invoking skills or commands injects a user message and retains the earlier cached prefix | official-doc-derived | Official prompt-caching reference: skills and commands inject their instructions as user messages at invocation point; earlier conversation contents are unchanged, so the cached prefix survives. A skill or command with an applicable model frontmatter can still be a model switch for that turn, which would start a fresh cache. |
+| doc_cache_ttl_control_resolution_order | Prompt-cache TTL bucket controls resolved by force flag, environment variable, setting and subagent frontmatter order | official-doc-derived | Official prompt-caching reference: main-conversation and auxiliary request buckets each accept 5m or 1h; control precedence runs FORCE_PROMPT_CACHING_5M, bucket env var, bucket setting, subagent experimental.cacheTtl, ENABLE_PROMPT_CACHING_1H, then the bucket default. Entry records public settings/env precedence; provider-specific one-hour TTL availability remains outside this boundary. |
+| setting_file_suggestion | fileSuggestion: custom command supplies @ path autocomplete instead of built-in traversal | official-doc-derived | Official settings-reference: fileSuggestion lets a user command supply @ file-path autocomplete; the built-in suggestion uses fast filesystem traversal, while large monorepos may prefer project-specific indexing such as a pre-built file index. Suggestion-gate managed-value and disable boundaries follow the official settings page. |
+| setting_attribution_commit | attribution.commit: commit attribution text or empty-string hiding boundary | official-doc-derived | Official settings-reference: attribution.commit sets the attribution text added to Git commits including trailers; an empty string hides commit attribution. Default Co-Authored-By behavior and subagent commit attribution remain documented in the official reference. |
+| setting_attribution_pr | attribution.pr: pull-request description attribution text or empty-string hiding boundary | official-doc-derived | Official settings-reference: attribution.pr sets attribution text added to pull-request descriptions; an empty string hides PR attribution. The default PR generator text and cloud/remote session link behavior are separate official boundaries. |
 
 ## 安全与许可边界
 
@@ -1717,6 +1725,7 @@
 | setting_plugin_trust_message | `pluginTrustMessage`: organization text appended to the pre-install plugin trust warning | official-doc-derived | Official settings-reference: pluginTrustMessage adds an organization-owned message to the trust warning Claude Code shows before plugin installation, for example to confirm plugins from an internal marketplace have been vetted. The key is managed-scope; unset means Claude Code shows the standard warning alone. |
 | setting_plugin_configs | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID | official-doc-derived | Official settings-reference: pluginConfigs stores non-sensitive answers to a plugin's userConfig dialog, keyed by plugin ID. Each entry has an options field mapping option names to strings, numbers, Booleans or string arrays, and an optional mcpServers field holding per-server user configuration. Claude Code writes this key to the user settings file. |
 | setting_plugin_suggestion_marketplaces | pluginSuggestionMarketplaces names sources for contextual plugin install suggestions | official-doc-derived | Official settings reference: this array names marketplaces whose plugins can appear as contextual install suggestions, spinner tips, and pinned entries at the top of the /plugin Discover tab. The built-in first-party frontend-design tip is unaffected; suggestions follow each marketplace entry's relevance declaration. The setting is Managed scope. |
+| setting_disable_command_plugin_sources | disableCommandPluginSources: block marketplace-declared command plugin installation source | official-doc-derived | Official settings-reference: when true, Claude Code never runs the command plugin source, does not install or update command-sourced plugins, and stops loading installed ones; false explicitly allows them. This records the source-switch boundary, not an installed plugin or marketplace catalog. |
 
 ## Session
 
@@ -2031,6 +2040,7 @@
 | setting_ide_auto_connect | autoConnectIde connects to a running IDE from an external terminal | official-doc-derived | Official settings reference: this Boolean connects Claude Code to a running IDE automatically when started from an external terminal. Inside a VS Code or JetBrains terminal, or with --ide, connection still applies. CLAUDE_CODE_AUTO_CONNECT_IDE overrides the key for one session in either direction. |
 | setting_ide_extension_auto_install | autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal | official-doc-derived | Official settings reference: this Boolean lets /ide install the Claude Code IDE extension in a running VS Code, Cursor, or Devin Desktop when the command runs from an external terminal. Claude Code does not install or update the extension when starting claude. CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL=1 skips one session even when the key is true. |
 | setting_default_to_agents_view | defaultToAgentsView: open agent view for bare claude unless agent view is disabled | official-doc-derived | Official settings reference: defaultToAgentsView opens agent view instead of a new conversation when claude runs with no arguments. true opens agent view unless agent view has been turned off; false starts a new conversation for a bare claude invocation. This global config key complements the existing disableAgentView boundary; Claude Code ignores it in settings.json. |
+| setting_ax_screen_reader | axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active | official-doc-derived | Official settings-reference: axScreenReader renders flat text without decorative borders or animations; screen-reader mode uses the classic renderer, so tui has no effect while active, and attached background sessions still render fullscreen. Scope and available values follow the official reference. |
 
 ## Tool
 
@@ -2226,16 +2236,16 @@
 
 | 源实例 | 关系 | 目标实例 | 通道 / 说明 |
 | --- | --- | --- | --- |
-| HookEvent | instance of | hookSpecificOutput.additionalContext 非错误对话上下文 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | hookSpecificOutput.worktreePath 钩子返回工作树路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | Hook 退出码、stdout 与 stderr 决策通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | CLAUDE_CODE_NEW_INIT /init 交互式初始化流程 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CIIntegration | instance of | --no-post UltraReview 不回写 PR 标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | --tmux 工作树 tmux 会话标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Protocol | instance of | --mcp-config MCP 配置输入标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | --cloud 云会话派发标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | --name / -n 会话显示名 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | hookSpecificOutput.additionalContext 非错误对话上下文 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | hookSpecificOutput.worktreePath 钩子返回工作树路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Hook 退出码、stdout 与 stderr 决策通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | CLAUDE_CODE_NEW_INIT /init 交互式初始化流程 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | --no-post UltraReview 不回写 PR 标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | --tmux 工作树 tmux 会话标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | 归类为 | --mcp-config MCP 配置输入标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | --cloud 云会话派发标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | --name / -n 会话显示名 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude Code CLI | 集成 | Claude Code IDE / Desktop / Web Surfaces | 同一引擎共享 CLAUDE.md、settings、MCP 配置 |
 | Claude Code CLI | 依赖 | Claude Model / Managed Model Channel | 运行时调用 Claude 模型服务或云模型通道 |
 | Claude Code CLI | 经由协议连通 | Model Context Protocol (MCP) | CLI 作为 MCP Client 连接外部工具/资源 |
@@ -2277,829 +2287,829 @@
 | anthropics/claude-code-action | 集成 | anthropics/claude-code public repository | 官方仓库提供示例、文档和配置参考 |
 | 许可证与商用条款边界 | 受边界约束 | 商标与品牌边界 | 许可证边界与品牌边界共同约束产品集成方式 |
 | 权限与沙箱边界 | 受边界约束 | 网络与外部服务边界 | 本地/CI 权限闸门限制网络访问范围 |
-| CLAUDE.md / AGENTS.md 项目指令记忆 | exposes | 会话记录与上下文衔接 | 项目指令在会话启动时进入上下文，随 transcript 衔接后续对话 |
-| Auto Memory 自动记忆 | exposes | 会话记录与上下文衔接 | 自动记忆索引和主题文件在需要时读入会话上下文 |
-| 会话记录与上下文衔接 | connects_via | CLAUDE.md / AGENTS.md 项目指令记忆 | 历史消息与指令文件共同构成当前上下文 |
-| 压缩、清理与上下文窗口管理 | integrates_with | 会话记录与上下文衔接 | 压缩保留摘要，清理重置窗口；根目录指令可重新注入 |
-| 文件读取工具 Read | depends_on | 会话记录与上下文衔接 | 读取结果进入会话记录和后续上下文 |
-| 文件编辑工具 Edit / Write / NotebookEdit | exposes | 跨文件修改 | 编辑工具完成跨文件修改 |
-| Shell 执行 Bash / PowerShell / Monitor | exposes | Git 分支、提交与 PR 协作 | Shell 命令驱动构建、测试和 Git 操作 |
-| 文件搜索 Glob / Grep | exposes | 代码库理解与搜索 | 文件与内容搜索支撑代码库理解 |
-| WebFetch / WebSearch | exposes | 代码库理解与搜索 | 网页资料补充外部上下文 |
-| Agent / SendMessage / ListAgents | exposes | 子代理编排 | 子代理/队友拆分任务并回传结果 |
-| MCP 资源与工具调用 | integrates_with | Model Context Protocol (MCP) | 管理 MCP Server 资源、连接等待和资源读取 |
-| Hooks 生命周期钩子 | constrained_by | 权限与沙箱边界 | Hook 在权限闸门前后拦截或记录工具动作 |
-| CLAUDE.md / AGENTS.md 项目指令记忆 | constrained_by | 许可证与商用条款边界 | 指令文档是行为引导；强制拦截需用 PreToolUse Hook / 权限规则 |
-| Auto Memory 自动记忆 | constrained_by | 网络与外部服务边界 | 自动记忆是机器本地 Markdown，不跨机器或云环境同步 |
-| Claude Code CLI | integrates with | 终端 CLI 形态 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
-| Claude Code CLI | integrates with | VS Code / Cursor 扩展 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
-| Claude Code CLI | integrates with | JetBrains IDE 插件 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
-| Claude Code CLI | integrates with | 桌面应用 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
-| Claude Code CLI | integrates with | Web 浏览器形态 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
-| 本地 transcript 会话记录 | delegates to | 会话恢复 Resume/Continue | transcript 记录支撑恢复入口 |
-| 会话分支 Branch / Fork | depends on | 本地 transcript 会话记录 | 分支复制 transcript 历史，原会话保持不变 |
-| 上下文压缩 Compact | connects via | 会话记录与上下文衔接 | 压缩在 transcript 历史上生成摘要替换 |
-| 上下文清理 Clear | connects via | 会话记录与上下文衔接 | 清理前保存前一会话记录，可恢复 |
-| 手动审批模式 Manual | constrained by | PreToolUse | PreToolUse 决策可覆盖或补充权限审批 |
-| 自动分类模式 Auto | constrained by | PermissionRequest / PermissionDenied | PermissionDenied 节点与分类器判定衔接 |
-| 计划模式 Plan | exposes | 计划模式与 Worktree 工具 | 计划模式由 EnterPlanMode/ExitPlanMode 工具驱动 |
-| SessionStart / Setup | integrates with | 本地 transcript 会话记录 | 会话开始/恢复事件与 transcript 状态衔接 |
-| PreToolUse | integrates with | Agent / SendMessage / ListAgents | 工具名匹配规则同时作用于内置工具与 MCP 工具 |
-| PostToolUse / PostToolUseFailure / PostToolBatch | integrates with | Monitor 后台监控工具 | 工具结果回传与后台监控输出衔接 |
-| 可复用技能工作流 | integrates with | Skill / Plugin 检索与执行 | 技能经 Skill 工具在主会话执行 |
-| 插件打包单元 | bundles | 可复用技能工作流 | 插件打包技能、代理、Hooks、MCP Server |
-| 插件打包单元 | bundles | Hooks 生命周期钩子 | 插件可携带 Hooks 配置 |
-| AGENTS.md 指令文件 | connects via | CLAUDE.md / AGENTS.md 项目指令记忆 | AGENTS.md 与 CLAUDE.md 可同时加载；目录顺序先 CLAUDE.md 后 AGENTS.md |
-| CLAUDE.local.md 本地私有指令 | connects via | CLAUDE.md / AGENTS.md 项目指令记忆 | 本地私有指令与项目指令同级加载 |
-| Auto Memory 主题文件 | connects via | Auto Memory 自动记忆 | 主题文件是 Auto Memory 的按需读取条目 |
-| Artifact 制品发布工具 | integrates with | 定时、通知与反馈工具 | 制品发布与通知/反馈工具组衔接 |
-| AskUserQuestion 提问工具 | integrates with | Agent / SendMessage / ListAgents | 提问与代理消息通信衔接 |
-| LSP 语言服务器工具 | integrates with | 文件读取工具 Read | 代码智能基于文件读取结果 |
-| Monitor 后台监控工具 | integrates with | Shell 执行 Bash / PowerShell / Monitor | 后台监控建立在 Shell 命令执行之上 |
-| Task 任务清单工具组 | integrates with | Agent / SendMessage / ListAgents | 任务清单与子代理消息衔接 |
-| Workflow 动态工作流工具 | delegates to | 子代理编排 | 工作流后台编排多个子代理并合并结果 |
-| RemoteTrigger 云端定时任务工具 | integrates with | 定时、通知与反馈工具 | 云端定时任务与本地通知推送衔接 |
-| SendMessage 跨代理/会话消息 | integrates with | Agent / SendMessage / ListAgents | 跨代理/会话消息复用 Agent 通信通道 |
-| ListAgents 代理列表工具 | integrates with | Agent / SendMessage / ListAgents | 代理列表为 SendMessage 提供可选目标 |
-| WaitForMcpServers 等待 MCP 服务 | connects via | MCP 资源与工具调用 | 等待后台 MCP Server 连接完成后使用其工具 |
-| anthropics/claude-code-action | integrates with | GitLab CI/CD 流水线集成 | GitHub Action 与 GitLab CI/CD 为并列 CI 集成通道 |
-| 云端定时任务 Cloud Scheduled Tasks | depends on | Claude Model / Managed Model Channel | 云端定时任务由模型服务驱动执行 |
-| 桌面本地定时任务 Desktop Scheduled Tasks | integrates with | CLI 会话内 /loop 轮询 | 桌面本地任务与会话内 /loop 为不同节奏层级 |
-| GitHub Action 交互模式 | integrates with | anthropics/claude-code-action | 交互模式是 Action 的运行形态之一 |
-| GitHub Action 自动化模式 | integrates with | anthropics/claude-code-action | 自动化模式是 Action 的运行形态之一 |
-| ListMcpResourcesTool MCP 资源列表工具 | connects via | MCP 资源与工具调用 | 列出 MCP 资源属于 MCP 资源接入能力 |
-| ReadMcpResourceTool MCP 资源读取工具 | connects via | MCP 资源与工具调用 | 按 URI 读取 MCP 资源 |
-| ReportFindings 代码审查结论工具 | integrates with | Agent / SendMessage / ListAgents | 审查结论结构化交付，衔接代理消息通道 |
-| ScheduleWakeup 自节奏循环唤醒工具 | integrates with | CLI 会话内 /loop 轮询 | 为 /loop 自节奏循环安排下一次唤醒 |
-| SearchPlugins 插件目录检索工具 | integrates with | Skill / Plugin 检索与执行 | 插件检索属于技能/插件能力组 |
-| SearchSkills 技能目录检索工具 | integrates with | Skill / Plugin 检索与执行 | 技能检索属于技能/插件能力组 |
-| SubagentHandback 子代理结果回交工具 | delegates to | 子代理编排 | 子代理结果回交依托子代理编排 |
-| TaskGet 任务详情工具 | integrates with | Task 任务清单工具组 | 任务详情查询属于 Task 工具组 |
-| TaskOutput 后台任务输出工具 | integrates with | Task 任务清单工具组 | 后台任务输出读取；该工具已移除，由 Read 替代 |
-| ToolSearch 延迟工具检索加载工具 | integrates with | MCP 资源与工具调用 | 延迟工具检索与按需加载；启用时承担 MCP 等待职责 |
-| EndConversation 结束会话工具 | integrates with | Hooks 生命周期钩子 | EndConversation 跳过 PreToolUse/PostToolUse 两个钩子事件 |
-| 绕过权限 BypassPermissions | constrained by | 权限与沙箱边界 | 绕过审批受权限沙箱与启动规则约束；不绕过边界条款 |
-| UserPromptSubmit / UserPromptExpansion | integrates with | Hooks 生命周期钩子 | 提示提交到模型处理前的钩子事件 |
-| FileChanged | integrates with | 文件读取工具 Read | 文件变更后触发；只读通知，不阻断写入 |
-| PreSkillShellCommand | integrates with | Skill / Plugin 检索与执行 | 技能 Shell 命令运行前拦截；归属技能/插件钩子链路 |
-| Remote Control 跨设备会话遥控 | integrates with | Claude Code CLI | 跨设备遥控连接到本机 Claude Code 会话 |
-| Dispatch 任务派发通道 | integrates with | Claude Code CLI | 手机派发任务在桌面会话打开 |
-| Channels 事件接入通道 | connects via | Model Context Protocol (MCP) | 外部事件通道经标准接入推入会话；与 MCP 事件接入对齐 |
-| EnterWorktree 进入 Git Worktree 工具 | integrates with | 计划模式与 Worktree 工具 | 进入 worktree 与计划 worktree 工具属同一 git 工作树链路 |
-| ExitWorktree 退出 Worktree 工具 | integrates with | 计划模式与 Worktree 工具 | 退出 worktree 回到原目录；子代理独立目录下不可用 |
-| EnterWorktree 进入 Git Worktree 工具 | depends on | Git 分支、提交与 PR 协作 | 依托 git 工作流隔离能力 |
-| REPL JavaScript 执行工具 | constrained by | 权限与沙箱边界 | REPL 内工具调用同样经过权限检查 |
-| SendFeedback 反馈草稿工具 | integrates with | Agent / SendMessage / ListAgents | 反馈草稿经代理消息通道排队，待用户审阅后发送 |
-| SendUserFile 文件送达工具 | integrates with | Artifact 制品发布工具 | 制品文件送达依托工件产出链路 |
-| ShareOnboardingGuide 入职指南分享工具 | integrates with | Skill / Plugin 检索与执行 | 入职指南分享由 /team-onboarding 调用，属团队技能链路 |
-| SuggestPluginInstall 插件建议卡片工具 | integrates with | Skill / Plugin 检索与执行 | 插件建议卡片与插件目录检索同会话可用 |
-| SuggestSkills 技能建议卡片工具 | integrates with | Skill / Plugin 检索与执行 | 技能建议卡片与技能目录检索同会话可用 |
-| Product | instance of | Claude Code CLI | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Product | instance of | Claude Code IDE / Desktop / Web Surfaces | 类到实例的层级归类关系，供按类查询其全部实例 |
-| AgentSDK | instance of | Claude Agent SDK (Python wrapper) | 类到实例的层级归类关系，供按类查询其全部实例 |
-| AgentSDK | instance of | Claude Agent SDK (TypeScript) | 类到实例的层级归类关系，供按类查询其全部实例 |
-| ClientSDK | instance of | Anthropic Client SDK (Python / TypeScript) | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Protocol | instance of | Model Context Protocol (MCP) | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SDKImplementation | instance of | MCP TypeScript SDK | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SDKImplementation | instance of | MCP Python SDK | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CIIntegration | instance of | anthropics/claude-code-action | 类到实例的层级归类关系，供按类查询其全部实例 |
-| ModelService | instance of | Claude Model / Managed Model Channel | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 代码库理解与搜索 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 跨文件修改 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Git 分支、提交与 PR 协作 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 子代理编排 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | MCP 外部工具与上下文接入 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Skills、Hooks、Memory 与插件 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | 许可证与商用条款边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | 权限与沙箱边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | 网络与外部服务边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | 商标与品牌边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| RepositoryArtifact | instance of | anthropics/claude-code public repository | 类到实例的层级归类关系，供按类查询其全部实例 |
-| RepositoryArtifact | instance of | @anthropic-ai/claude-code npm package | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | CLAUDE.md / AGENTS.md 项目指令记忆 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Auto Memory 自动记忆 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 会话记录与上下文衔接 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 压缩、清理与上下文窗口管理 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 文件读取工具 Read | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 文件编辑工具 Edit / Write / NotebookEdit | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Shell 执行 Bash / PowerShell / Monitor | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 文件搜索 Glob / Grep | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | WebFetch / WebSearch | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Agent / SendMessage / ListAgents | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | MCP 资源与工具调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 计划模式与 Worktree 工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Skill / Plugin 检索与执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 定时、通知与反馈工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Hooks 生命周期钩子 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | 终端 CLI 形态 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | VS Code / Cursor 扩展 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | JetBrains IDE 插件 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | 桌面应用 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | Web 浏览器形态 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 本地 transcript 会话记录 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 会话恢复 Resume/Continue | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 会话分支 Branch / Fork | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 上下文压缩 Compact | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 上下文清理 Clear | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | 手动审批模式 Manual | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | 自动分类模式 Auto | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | 计划模式 Plan | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | 绕过权限 BypassPermissions | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | SessionStart / Setup | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | UserPromptSubmit / UserPromptExpansion | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | PreToolUse | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | PostToolUse / PostToolUseFailure / PostToolBatch | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | PermissionRequest / PermissionDenied | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | FileChanged | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | PreSkillShellCommand | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Skill | instance of | 可复用技能工作流 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件打包单元 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | AGENTS.md 指令文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | CLAUDE.local.md 本地私有指令 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | Auto Memory 主题文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Artifact 制品发布工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | AskUserQuestion 提问工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | LSP 语言服务器工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Monitor 后台监控工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Task 任务清单工具组 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Workflow 动态工作流工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | RemoteTrigger 云端定时任务工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | SendMessage 跨代理/会话消息 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | ListAgents 代理列表工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | WaitForMcpServers 等待 MCP 服务 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CIIntegration | instance of | GitLab CI/CD 流水线集成 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Product | instance of | Remote Control 跨设备会话遥控 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Product | instance of | Dispatch 任务派发通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Product | instance of | Channels 事件接入通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 云端定时任务 Cloud Scheduled Tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 桌面本地定时任务 Desktop Scheduled Tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | CLI 会话内 /loop 轮询 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | GitHub Action 交互模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | GitHub Action 自动化模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | EndConversation 结束会话工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | EnterWorktree 进入 Git Worktree 工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | ExitWorktree 退出 Worktree 工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | ListMcpResourcesTool MCP 资源列表工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | ReadMcpResourceTool MCP 资源读取工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | REPL JavaScript 执行工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | ReportFindings 代码审查结论工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | ScheduleWakeup 自节奏循环唤醒工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | SearchPlugins 插件目录检索工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | SearchSkills 技能目录检索工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | SendFeedback 反馈草稿工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | SendUserFile 文件送达工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | ShareOnboardingGuide 入职指南分享工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | SubagentHandback 子代理结果回交工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | SuggestPluginInstall 插件建议卡片工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | SuggestSkills 技能建议卡片工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | TaskGet 任务详情工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | TaskOutput 后台任务输出工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | ToolSearch 延迟工具检索加载工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Managed Agents 托管代理 | depends on | Claude Model / Managed Model Channel | 托管 harness 依托 Claude 模型服务运行 |
-| Managed Agents 托管代理 | constrained by | 权限与沙箱边界 | 托管与自托管沙箱构成执行隔离边界 |
-| CLI 子进程调用模式（-p / JSON 输出） | integrates with | Claude Code CLI | 子进程模式复用同一 CLI 代理循环与内置工具 |
-| CLI 子进程调用模式（-p / JSON 输出） | connects via | Model Context Protocol (MCP) | 子进程驱动的代理仍可经 MCP 接入外部工具 |
-| Bash Shell 命令执行工具 | integrates with | Monitor 后台监控工具 | Monitor 后台命令沿用 Bash 同一套权限规则 |
-| Bash Shell 命令执行工具 | integrates with | Agent / SendMessage / ListAgents | Shell 执行结果进入代理会话上下文 |
-| Glob 文件模式匹配工具 | integrates with | 代码库理解与搜索 | 文件模式搜索支撑代码库理解 |
-| Grep 文件内容搜索工具 | integrates with | 代码库理解与搜索 | 内容搜索支撑代码库理解 |
-| ListPlugins 插件列表工具 | integrates with | Skill / Plugin 检索与执行 | 插件列表与插件目录检索同属插件能力组 |
-| ListSkills 技能列表工具 | integrates with | Skill / Plugin 检索与执行 | 技能列表与技能目录检索同属技能能力组 |
-| PushNotification 桌面/手机推送通知工具 | integrates with | 定时、通知与反馈工具 | 推送通知归入定时/通知工具组 |
-| Skill 技能执行工具 | integrates with | Skill / Plugin 检索与执行 | 技能执行经 Skill 工具在主会话运行 |
-| TaskCreate 任务清单创建工具 | integrates with | Task 任务清单工具组 | TaskCreate 隶属任务清单工具组 |
-| TaskList 任务清单列表工具 | integrates with | Task 任务清单工具组 | TaskList 隶属任务清单工具组 |
-| TaskStop 后台任务停止工具 | integrates with | Task 任务清单工具组 | TaskStop 隶属任务清单工具组 |
-| TaskUpdate 任务状态更新工具 | integrates with | Task 任务清单工具组 | TaskUpdate 隶属任务清单工具组 |
-| TodoWrite 会话待办清单工具 | integrates with | Task 任务清单工具组 | TodoWrite 与 Task 工具组功能衔接，默认让位 |
-| 用户级用户设置文件 ~/.claude/settings.json | depends on | CLAUDE.md / AGENTS.md 项目指令记忆 | 设置文件与 CLAUDE.md 同属会话启动加载的配置层 |
-| 共享项目设置 .claude/settings.json | integrates with | 项目本地设置 .claude/settings.local.json | 共享项目设置被项目本地设置覆盖 |
-| 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | constrained by | 权限与沙箱边界 | 优先级栈中的权限规则受权限沙箱边界约束 |
-| PowerShell 原生命令执行工具 | integrates with | Bash Shell 命令执行工具 | PowerShell 与 Bash 同属命令执行工具族，平台原生命令通道 |
-| NotebookEdit Jupyter 单元格编辑工具 | integrates with | 文件编辑工具 Edit / Write / NotebookEdit | NotebookEdit 与文件编辑工具同属文件内容修改链路 |
-| propose_skills 技能建议卡片工具 | integrates with | ListSkills 技能列表工具 | propose_skills 与 ListSkills/SearchSkills 同属技能能力组 |
-| 托管设置 managed-settings.json / MDM / 控制台 | constrained by | 权限与沙箱边界 | 托管策略下发的权限与合规约束受权限沙箱边界保护 |
-| 托管设置 managed-settings.json / MDM / 控制台 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 托管设置处于优先级栈最高层 |
-| 会话选择器 Session Picker | integrates with | 会话恢复 Resume/Continue | 选择器是 --resume 恢复入口之一 |
-| 会话命名与生成标题 | integrates with | 会话恢复 Resume/Continue | 会话名称作为 --resume / /resume 的恢复句柄 |
-| 检查点回溯 Checkpointing | depends on | 本地 transcript 会话记录 | 检查点回溯基于会话记录状态 |
-| 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | connects via | 会话记录与上下文衔接 | 脚本接口读取 transcript 路径与结构化事件 |
-| Transcript 存储位置与保留配置 | depends on | CLAUDE.md / AGENTS.md 项目指令记忆 | 存储配置与 CLAUDE.md 同属配置/持久化层 |
-| Transcript 存储位置与保留配置 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 保留天数等配置经设置文件与优先级栈生效 |
-| SessionEnd 会话结束事件 | integrates with | 本地 transcript 会话记录 | 会话结束事件可触发 transcript 归档 |
-| capability-derived | integrates with | Hooks 生命周期钩子 | Stop 归属会话生命周期钩子链 |
-| capability-derived | integrates with | Hooks 生命周期钩子 | StopFailure 归属生命周期钩子链 |
-| capability-derived | integrates with | PushNotification 桌面/手机推送通知工具 | 通知事件衔接推送通知工具 |
-| MessageDisplay 消息展示事件 | integrates with | Agent / SendMessage / ListAgents | 消息展示事件衔接代理消息通道 |
-| capability-derived | delegates to | 子代理编排 | 子代理启动事件归属子代理编排 |
-| capability-derived | delegates to | 子代理编排 | 子代理停止事件归属子代理编排 |
-| capability-derived | integrates with | 上下文压缩 Compact | 压缩前事件衔接上下文压缩流程 |
-| capability-derived | integrates with | 上下文压缩 Compact | 压缩后事件衔接上下文压缩流程 |
-| capability-derived | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 配置变更事件与设置优先级栈衔接 |
-| capability-derived | delegates to | 子代理编排 | 队友空闲事件归属代理团队编排 |
-| capability-derived | integrates with | Task 任务清单工具组 | 任务创建事件衔接任务清单工具组 |
-| capability-derived | integrates with | Task 任务清单工具组 | 任务完成事件衔接任务清单工具组 |
-| PreModelSwitch 模型切换前事件 | integrates with | Claude Model / Managed Model Channel | 模型切换前事件衔接模型服务通道 |
-| PostModelSwitch 模型切换后事件 | integrates with | Claude Model / Managed Model Channel | 模型切换后事件衔接模型服务通道 |
-| InstructionsLoaded 指令文件加载事件 | integrates with | Hooks 生命周期钩子 | 指令加载事件归属会话生命周期钩子 |
-| InstructionsLoaded 指令文件加载事件 | connects via | CLAUDE.md / AGENTS.md 项目指令记忆 | 触发于 CLAUDE.md / rules 文件进入上下文的时刻 |
-| CwdChanged 工作目录变更事件 | integrates with | Hooks 生命周期钩子 | 目录变更事件归属生命周期钩子 |
-| DirectoryAdded 工作目录添加事件 | integrates with | Hooks 生命周期钩子 | 目录添加事件归属生命周期钩子 |
-| WorktreeCreate 工作树创建事件 | integrates with | EnterWorktree 进入 Git Worktree 工具 | worktree 创建事件与进入 worktree 工具衔接 |
-| WorktreeRemove 工作树移除事件 | integrates with | ExitWorktree 退出 Worktree 工具 | worktree 移除事件与退出 worktree 工具衔接 |
-| Elicitation MCP 用户输入请求事件 | connects via | MCP 资源与工具调用 | MCP 输入请求经 MCP 接入通道触发 |
-| ElicitationResult MCP 输入结果事件 | connects via | MCP 资源与工具调用 | MCP 输入结果回到 MCP 接入通道 |
-| 脚本结构化会话接口 -p JSON / stream-json | connects via | 本地 transcript 会话记录 | 结构化输出依托 transcript 记录的会话数据 |
-| /export 会话导出 | integrates with | 本地 transcript 会话记录 | 导出基于本地 transcript 会话记录渲染 |
-| 会话恢复 Resume/Continue | integrates with | 脚本结构化会话接口 -p JSON / stream-json | --resume 可配合 -p 结构化接口向既有会话追问 |
-| MEMORY.md 记忆索引文件 | integrates with | Auto Memory 主题文件 | 索引登记各主题文件位置；主题文件按需回读 |
-| MEMORY.md 记忆索引文件 | depends on | Auto Memory 自动记忆 | MEMORY.md 是 auto memory 目录的索引入口 |
-| 记忆文件 frontmatter 与 modified 时间戳 | integrates with | Auto Memory 主题文件 | frontmatter 写入每个主题记忆文件的类型与时间戳 |
-| 子代理独立 Auto Memory 目录 | delegates to | 子代理编排 | 子代理记忆目录依托子代理编排；fork 继承父对话上下文 |
-| 记忆保留与 transcript 清理扫描 | integrates with | Transcript 存储位置与保留配置 | 保留扫描作用于 transcript 存储；记忆文件被排除在清理范围外 |
-| 压缩后指令重读重注入机制 | integrates with | 上下文压缩 Compact | 压缩触发根目录指令重读重注入；衔接上下文窗口管理 |
-| 按需记忆回读（文件工具触发） | integrates with | 文件读取工具 Read | 按需回读经标准文件读取工具触发 |
-| 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | connects via | Auto Memory 自动记忆 | 作用域规则约束 auto memory 目录的共享边界 |
-| Explore 只读探索子代理 | delegates to | 子代理编排 | Explore 隶属子代理编排 |
-| Plan 计划研究子代理 | delegates to | 子代理编排 | Plan 隶属子代理编排 |
-| General-purpose 通用子代理 | delegates to | 子代理编排 | General-purpose 隶属子代理编排 |
-| 子代理定义（prompt/frontmatter 字段集） | integrates with | 子代理作用域：用户/项目/托管/插件/CLI 临时 | 定义字段配合作用域层级确定加载方式 |
-| 委派模式：自然语言 / @-mention / 会话级 --agent | integrates with | Agent / SendMessage / ListAgents | 委派模式衔接代理消息通道 |
-| 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | integrates with | 子代理独立 Auto Memory 目录 | 上下文注入与子代理记忆目录衔接 |
-| Fork 模式与子代理等待开关 | integrates with | 会话分支 Branch / Fork | fork 模式与会话分支衔接 |
-| 恢复状态还原：历史/中断工具/模型/后台任务 | integrates with | 会话恢复 Resume/Continue | 状态还原是 Resume/Continue 机制 |
-| 恢复时权限模式还原规则 | constrained by | 计划模式 Plan | 计划模式恢复受权限模式约束 |
-| 标题生成：后台小模型摘要首条提示 | integrates with | 会话命名与生成标题 | 标题生成衔接命名机制 |
-| 会话清理：claude purge / claude rm | integrates with | Transcript 存储位置与保留配置 | 清理作用于 transcript 存储与保留范围 |
-| You should know 内置监督侧代理 | delegates to | 子代理编排 | 监督侧代理依托子代理编排 |
-| agent.spawn 队友派生与代理状态查询 | integrates with | ListAgents 代理列表工具 | 队友派生衔接代理名册查询 |
-| OpenTelemetry user_prompt prompt_text 字段 | integrates with | 会话记录与上下文衔接 | 可观测事件与会话记录衔接 |
-| MCP 断线通知与自动重连放弃提示 | connects via | Model Context Protocol (MCP) | 断线通知依托 MCP 连接状态 |
-| 按模型保存自动压缩窗口 | integrates with | 上下文压缩 Compact | 按模型压缩窗口衔接压缩机制 |
-| 社区泄露源码事件背景（2026-03 npm source map） | constrained by | 许可证与商用条款边界 | 泄露背景受许可证边界约束 |
-| 未公开内部特性（社区传闻，官方文档未列） | constrained by | 社区泄露源码事件背景（2026-03 npm source map） | 内部传闻挂接到泄露事件背景 |
-| 系统提示词分段构建与缓存分界（社区逆向观察） | integrates with | 会话记录与上下文衔接 | 提示词构建与会话上下文组装主题关联 |
-| 两段式自动审批分类器（社区逆向观察） | constrained by | 权限与沙箱边界 | 审批分类器观察属权限沙箱边界主题 |
-| 社区第三方重实现项目（非 Anthropic 官方） | constrained by | 许可证与商用条款边界 | 第三方重实现受独立许可证边界约束 |
-| 第三方客户端限制与请求校验（社区逆向观察） | constrained by | 网络与外部服务边界 | 客户端校验属网络与外部服务边界主题 |
-| Claude Mods 插件深度行为修改机制 | integrates with | 插件打包单元 | Mods 依托插件打包体系加载 |
-| LLM 网关提示头（类/类型/时长/压缩标记） | connects via | Claude Model / Managed Model Channel | 网关头经模型调用通道透传 |
-| 堆叠权限请求计数提示（如 2 of 5） | constrained by | 权限与沙箱边界 | 权限计数提示服务于审批流程 |
-| Allow 权限规则（免手动审批） | constrained by | 权限与沙箱边界 | allow 规则受权限沙箱边界约束 |
-| Ask 权限规则（每次确认） | constrained by | 权限与沙箱边界 | ask 规则受权限沙箱边界约束 |
-| Deny 权限规则（阻止调用） | constrained by | 权限与沙箱边界 | deny 规则受权限沙箱边界约束 |
-| 权限规则求值顺序：deny → ask → allow | integrates with | Deny 权限规则（阻止调用） | 求值顺序决定 deny/ask/allow 命中结果 |
-| 权限规则求值顺序：deny → ask → allow | integrates with | Allow 权限规则（免手动审批） | 求值顺序衔接 allow 规则 |
-| 工具输入参数匹配规则 Tool(param:value) | integrates with | Ask 权限规则（每次确认） | 参数匹配作用于 ask/deny 规则 |
-| 工具输入参数匹配规则 Tool(param:value) | integrates with | Deny 权限规则（阻止调用） | 参数匹配作用于 deny 规则 |
-| 权限规则通配符模式（* 与 :* 后缀） | integrates with | 工具输入参数匹配规则 Tool(param:value) | 通配符是参数与命令模式匹配的组成部分 |
-| 附加工作目录权限范围 | integrates with | 权限与沙箱边界 | 目录范围属于沙箱文件系统边界 |
-| 命令行 --settings 会话级覆盖 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 命令行覆盖位于优先级栈第二层 |
-| 环境变量与设置键配对覆盖 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 环境变量配对关系与设置层级栈并列生效 |
-| 列表型设置键合并而非覆盖 | integrates with | 共享项目设置 .claude/settings.json | 列表合并衔接共享项目设置文件 |
-| 云会话设置可达范围 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 云会话仅接收服务器托管设置 |
-| 云会话设置可达范围 | integrates with | 云端定时任务 Cloud Scheduled Tasks | 设置范围衔接云会话运行形态 |
-| 工作流：代码库概览与定位相关代码 | integrates with | 代码库理解与搜索 | 概览工作流依托代码库理解能力 |
-| 工作流：错误复现与修复 | integrates with | 跨文件修改 | 修复工作流衔接多文件编辑能力 |
-| 工作流：安全重构 | integrates with | 跨文件修改 | 重构工作流衔接多文件编辑能力 |
-| 工作流：测试补全与用例生成 | integrates with | 跨文件修改 | 测试生成衔接编辑能力 |
-| 工作流：变更总结与 PR 创建 | integrates with | Git 分支、提交与 PR 协作 | PR 工作流依托 Git 协作流程 |
-| 工作流：文档补全与规范核对 | integrates with | 代码库理解与搜索 | 文档工作流依托代码库理解 |
-| 工作流：图片作为上下文输入 | integrates with | Artifact 制品发布工具 | 图片上下文衔接消息与产物输入通道 |
-| 工作流：worktree 并行会话隔离 | integrates with | EnterWorktree 进入 Git Worktree 工具 | 并行会话依托 worktree 工具 |
-| 工作流：编辑前计划评审 | constrained by | 计划模式 Plan | 计划评审工作流受计划权限模式约束 |
-| 工作流：管道输入与非交互批处理 | integrates with | GitHub Action 自动化模式 | 管道批处理衔接自动化运行形态 |
-| 工作流：错误复现与修复 | delegates to | Explore 只读探索子代理 | 排查可委派只读探索子代理 |
-| 工作流：代码库概览与定位相关代码 | delegates to | Explore 只读探索子代理 | 概览探索可委派 Explore 子代理 |
-| Team lead 团队主会话（协调者） | delegates to | Teammate 独立队友会话 | 主会话派生并协调队友 |
-| Teammate 独立队友会话 | communicates with | Agent mailbox 消息邮箱（JSON 收件箱文件） | 队友经邮箱收发消息 |
-| 共享任务列表（pending/in-progress/completed/依赖阻塞） | integrates with | TaskCreate 任务清单创建工具 | 共享任务列表依托 Task 工具体系 |
-| 任务认领文件锁（防并发竞态） | integrates with | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 文件锁保护任务认领操作 |
-| 队友上下文加载：项目上下文与派生提示，不带主会话历史 | integrates with | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 队友上下文加载规则与子代理上下文机制同源 |
-| 队友角色复用子代理定义 | integrates with | 子代理定义（prompt/frontmatter 字段集） | 队友角色复用子代理定义字段 |
-| Team lead 团队主会话（协调者） | integrates with | 子代理编排 | 团队协作与单会话子代理编排并列的两种协作形态 |
-| 检查点快照保留：最近 100 个检查点文件快照 | integrates with | 检查点回溯 Checkpointing | 快照保留规则属于检查点机制 |
-| /rewind 菜单操作：还原代码/对话/单向/总结 | integrates with | 检查点回溯 Checkpointing | 回退菜单项是检查点机制的交互入口 |
-| 检查点追踪边界：Bash/子代理/外部改动不完整还原 | constrained by | 权限与沙箱边界 | 追踪边界受会话文件操作范围约束 |
-| 检查点随会话持久化，恢复后仍可 /rewind | integrates with | 会话恢复 Resume/Continue | 检查点在会话恢复后仍可用 |
-| ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | integrates with | 用户级用户设置文件 ~/.claude/settings.json | 自持状态文件与用户配置文件同属配置持久化层 |
-| 托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁） | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | 模型锁定规则隶属托管设置层级 |
-| 多云仓库云会话仅读取 enabledPlugins 与 extraKnownMarketplaces | integrates with | 云会话设置可达范围 | 云仓库可读键规则补充云会话设置可达范围 |
-| Read 文件读取工具 | integrates with | 代码库理解与搜索 | 读取文件支撑代码库理解 |
-| Write 文件创建/覆盖工具 | integrates with | 跨文件修改 | 整体写文件属于多文件编辑能力 |
-| Edit 定向编辑工具 | integrates with | 跨文件修改 | 片段编辑属于多文件编辑能力 |
-| WebFetch 网页内容抓取工具 | integrates with | MCP 外部工具与上下文接入 | 外部内容获取与工具通道并列于外部资源访问 |
-| WebSearch 网络搜索工具 | integrates with | MCP 外部工具与上下文接入 | 网络检索属外部信息获取通道 |
-| EnterPlanMode 进入计划模式工具 | integrates with | 计划模式与 Worktree 工具 | 进入计划模式衔接计划与 worktree 工具组 |
-| ExitPlanMode 提交计划审批并退出计划模式工具 | constrained by | 计划模式 Plan | 退出计划模式受计划权限模式约束 |
-| Agent 子代理派生工具 | delegates to | 子代理编排 | Agent 工具是子代理委派入口 |
-| CronCreate 会话内定时任务创建工具 | integrates with | RemoteTrigger 云端定时任务工具 | 会话级 CronCreate 与云端 RemoteTrigger 并列于调度能力 |
-| CronDelete 会话内定时任务取消工具 | integrates with | RemoteTrigger 云端定时任务工具 | 取消会话任务与云端调度任务并列 |
-| CronList 会话内定时任务列表工具 | integrates with | RemoteTrigger 云端定时任务工具 | 列出会话任务与云端调度任务并列 |
-| RemoteTrigger 云端定时任务工具 | integrates with | RemoteTrigger 云端定时任务工具 | RemoteTrigger 即云端调度任务工具 |
-| default 手动权限模式（Manual 别名） | constrained by | 权限与沙箱边界 | 手动模式属权限沙箱审批体系 |
-| 用户级设置 ~/.claude/settings.json | integrates with | Skills、Hooks、Memory 与插件 | 设置文件与 Hooks/技能/记忆配置同属运行配置层 |
-| 共享项目设置 .claude/settings.json | integrates with | Skills、Hooks、Memory 与插件 | 共享项目设置承载团队 Hooks 与插件配置 |
-| 项目本地设置 .claude/settings.local.json | constrained by | 权限与沙箱边界 | 本地设置的 allow 规则属权限审批体系 |
-| 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | integrates with | 项目本地设置 .claude/settings.local.json | 优先级栈定义各设置文件覆盖关系 |
-| 列表型设置键合并而非整体覆盖 | integrates with | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | 列表合并规则衔接层级覆盖语义 |
-| /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | integrates with | 插件打包单元 | 配置菜单与插件/设置文件体系衔接 |
-| fallbackModel 有序回退模型链 | integrates with | Claude Model / Managed Model Channel | 回退模型链作用于模型选择通道 |
-| modelPicker 模型选择器列表与替换标志 | integrates with | Claude Model / Managed Model Channel | 选择器列表衔接模型选择 |
-| modelSettings 分模型设置（与 effortLevel 联合解析） | integrates with | Claude Model / Managed Model Channel | 分模型设置作用于模型运行配置 |
-| 托管设置优先级例外：限制性键可覆盖托管默认 | constrained by | 权限与沙箱边界 | 限制性设置例外属权限与沙箱边界范畴 |
-| 环境变量与设置键配对覆盖规则（非层级栈） | integrates with | default 手动权限模式（Manual 别名） | 环境变量配对与手动默认模式设置共同决定运行配置 |
-| MCP stdio 本地进程传输 | connects via | Model Context Protocol (MCP) | stdio 是 MCP 协议本地传输实现 |
-| MCP HTTP / SSE / WebSocket 远程传输 | connects via | Model Context Protocol (MCP) | 远程传输是 MCP 协议网络实现 |
-| claude mcp add / add-json 配置命令 | integrates with | Model Context Protocol (MCP) | CLI 命令配置并挂载 MCP Server |
-| MCP roots/list 工作目录边界请求 | connects via | Model Context Protocol (MCP) | roots/list 是 MCP 目录边界请求 |
-| stdio Server 断开时的进程信号收尾顺序 | integrates with | MCP stdio 本地进程传输 | 收尾顺序作用于 stdio Server 进程生命周期 |
-| 插件捆绑 MCP 的工具名与作用域命名规则 | integrates with | 插件打包单元 | 插件命名规则依托插件打包体系 |
-| claude mcp serve 将 Claude Code 自身作为 MCP Server | connects via | Model Context Protocol (MCP) | 自身作为 Server 经 MCP 协议对外提供能力 |
-| --add-dir 附加工作目录授权 | constrained by | 权限与沙箱边界 | 附加目录授权受文件访问沙箱约束 |
-| --advisor 服务端 advisor 工具模型指定 | integrates with | Claude Model / Managed Model Channel | advisor 模型经模型服务通道调用 |
-| --restricted 受限评测模式 | constrained by | 权限与沙箱边界 | 受限模式由权限沙箱边界强制 |
-| --safe-mode 全自定义禁用排障模式 | integrates with | AGENTS.md 指令文件 | 安全模式禁用对象含 CLAUDE.md 指令文件 |
-| --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | integrates with | SendMessage 跨代理/会话消息 | 队友显示模式服务于代理团队协作通道 |
-| --system-prompt / --system-prompt-file / --system-prompt-snapshot | integrates with | 会话记录与上下文衔接 | 提示词配置与会话上下文组装衔接 |
-| --tools 内置工具允许清单限制 | constrained by | 权限与沙箱边界 | 工具清单限制属权限边界范畴 |
-| --no-session-persistence 关闭会话落盘 | integrates with | Transcript 存储位置与保留配置 | 落盘开关作用于 transcript 存储 |
-| SDK 内置工具能力 | integrates with | Claude Agent SDK (TypeScript) | TS SDK 暴露内置工具集 |
-| SDK 内置工具能力 | integrates with | Claude Agent SDK (Python wrapper) | Python SDK 暴露内置工具集 |
-| SDK Hooks 生命周期钩子 | integrates with | Claude Agent SDK (TypeScript) | TS SDK 挂载生命周期 Hooks |
-| SDK 子代理派生能力 | integrates with | 子代理编排 | SDK 子代理依托子代理编排 |
-| SDK 权限控制能力 | constrained by | 权限与沙箱边界 | SDK 权限控制受权限沙箱边界约束 |
-| SDK 会话持久与恢复能力 | integrates with | 会话恢复 Resume/Continue | SDK 会话衔接恢复机制 |
-| SDK 技能/命令/记忆自动加载 | integrates with | Auto Memory 自动记忆 | SDK 记忆加载衔接 Auto Memory |
-| SDK 插件打包加载能力 | integrates with | 插件打包单元 | SDK 插件依托插件打包体系 |
-| SDK 外接 MCP 工具能力 | connects via | Model Context Protocol (MCP) | SDK 经 MCP 协议连接外部工具 |
-| SDK 成本与用量追踪 | integrates with | OpenTelemetry user_prompt prompt_text 字段 | 用量观测衔接 OpenTelemetry 事件 |
-| SDK 待办跟踪能力 | integrates with | Task 任务清单工具组 | 待办跟踪衔接任务工具 |
-| Action 交互模式（@claude 触发短语） | integrates with | Git 分支、提交与 PR 协作 | 交互模式衔接 Git issue/PR 协作流 |
-| Action 自动化模式（prompt 输入直跑） | integrates with | Workflow 动态工作流工具 | 自动化模式衔接动态工作流工具 |
-| 触发者写权限检查 | constrained by | 权限与沙箱边界 | 触发权限检查属权限沙箱边界 |
-| 触发者人类身份检查（防机器人循环） | constrained by | 权限与沙箱边界 | 防 bot 循环检查属权限边界 |
-| Action 常用输入参数集 | integrates with | Claude Agent SDK (TypeScript) | Action 参数透传 CLI 参数与 SDK 配置 |
-| 定时计划工作流运行（cron schedule） | integrates with | RemoteTrigger 云端定时任务工具 | 计划任务衔接定时调度能力 |
-| CI 凭证保密边界（GitHub Secrets） | constrained by | 许可证与商用条款边界 | 凭证边界与许可证/合规边界并列受约束 |
-| SDK 实时流式响应接口 | integrates with | Claude Agent SDK (Python wrapper) | Python SDK 接收流式消息 |
-| SDK 实时流式响应接口 | integrates with | Claude Agent SDK (TypeScript) | TS SDK 接收流式消息 |
-| SDK 结构化输出接口 | integrates with | 脚本结构化会话接口 -p JSON / stream-json | 结构化输出衔接脚本 JSON 结果格式 |
-| Hook 事件节奏：每会话级（SessionStart / SessionEnd） | integrates with | SessionStart / Setup | 会话级节奏承载 SessionStart 事件 |
-| Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | integrates with | SessionEnd 会话结束事件 | 回合级与会话级节奏同属 Hook 生命周期体系 |
-| Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse） | integrates with | PreSkillShellCommand | 工具调用级节奏覆盖工具与技能命令前置事件 |
-| UserPromptExpansion 提示词展开事件 | integrates with | Skills、Hooks、Memory 与插件 | 提示词展开事件属 Hooks 能力组 |
-| PermissionRequest 权限请求事件 | constrained by | 权限与沙箱边界 | 权限请求事件受权限沙箱边界约束 |
-| PermissionDenied 自动模式拒绝事件 | constrained by | 权限与沙箱边界 | 拒绝事件与重试标志属权限审批流程 |
-| PostToolUseFailure 工具失败事件 | integrates with | Skills、Hooks、Memory 与插件 | 失败后事件属 Hooks 能力组 |
-| PostToolUseFailure 后批量并行工具回调事件 | integrates with | Skills、Hooks、Memory 与插件 | 批量回调事件属 Hooks 能力组 |
-| Hook matcher 匹配组过滤层 | integrates with | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 匹配组决定哪个处理器被触发 |
-| Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | integrates with | Hook matcher 匹配组过滤层 | 处理器挂载在匹配组之下 |
-| Hook 决策优先级 deny > defer > ask > allow | constrained by | 权限与沙箱边界 | Hook 决策优先级服务于权限审批边界 |
-| Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | integrates with | 可复用技能工作流 | frontmatter 字段定义技能工作流条目 |
-| 压缩后技能保留预算（每技能前 5000 tokens / 合计 25000） | integrates with | 上下文压缩 Compact | 技能保留预算衔接上下文压缩机制 |
-| 技能参数占位符 $ARGUMENTS | integrates with | Skill 技能执行工具 | 参数占位符在技能执行时替换 |
-| 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） | integrates with | 可复用技能工作流 | 旧命令文件作为技能兼容形态 |
-| disableBundledSkills 内置技能关闭设置 | constrained by | 权限与沙箱边界 | 技能开关受设置与权限体系约束 |
-| 项目级 MCP 配置 .mcp.json（团队共享与审批） | integrates with | claude mcp add / add-json 配置命令 | 项目级文件由 mcp add --scope project 写入更新 |
-| type: sdk 进程内 Server（仅 SDK 宿主应用可注册） | connects via | Claude Agent SDK (TypeScript) | 进程内服务器依托 SDK 宿主应用注册 |
-| MCP Server 来源 provenance（plugin/sdk/user/project 等） | integrates with | MCP 资源与工具调用 | 来源标注附着于 MCP 工具调用输入 |
-| 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | constrained by | 权限与沙箱边界 | 托管服务器清单受组织策略边界约束 |
-| claude agents 代理视图（后台会话监控与派发） | integrates with | ListAgents 代理列表工具 | 代理视图衔接代理名册工具 |
-| claude auth status 认证状态 JSON 查询 | constrained by | 网络与外部服务边界 | 认证状态查询属于网络与外部服务边界 |
-| claude mcp login MCP Server OAuth 登录 | connects via | Model Context Protocol (MCP) | MCP 登录走 MCP 协议 OAuth 流程 |
-| claude daemon run 前台运行监督进程 | integrates with | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 监督进程管理后台子代理会话上下文 |
-| claude self-hosted-runner 自托管环境注册进程 | constrained by | 权限与沙箱边界 | 自托管 runner 受权限与沙箱边界约束 |
-| claude setup-token CI/脚本长生命周期令牌生成 | constrained by | 许可证与商用条款边界 | CI 令牌受账户授权与许可证边界约束 |
-| claude import 跨代理配置导入 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | 导入配置写入用户级设置体系 |
-| claude doctor 安装与设置只读诊断 | integrates with | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | 诊断读取设置优先级栈 |
-| 定位相关代码（探索式窄化提问流程） | integrates with | 工作流：代码库概览与定位相关代码 | 窄化定位承接代码库概览流程 |
-| 笔记与非代码目录工作流 | integrates with | 代码库理解与搜索 | 非代码目录工作流依托代码库理解能力 |
-| 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | integrates with | 云端定时任务 Cloud Scheduled Tasks | 定时落点体系衔接云端调度 |
-| 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | integrates with | 桌面本地定时任务 Desktop Scheduled Tasks | 衔接桌面调度 |
-| 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | integrates with | GitLab CI/CD 流水线集成 | 衔接 CI 流水线调度 |
-| 托管优先级例外：限制性值覆盖托管设置 | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | 例外规则依附托管设置层级 |
-| claude update 版本更新命令 | integrates with | Claude Code CLI | 版本更新命令属于 CLI 命令族 |
-| claude install [version] 原生二进制安装/重装 | integrates with | Claude Code CLI | 二进制安装命令属于 CLI 命令族 |
-| claude auth login 登录命令（--email/--sso/--console） | integrates with | claude auth status 认证状态 JSON 查询 | 登录与认证状态同属认证命令族 |
-| claude auth logout 登出命令 | integrates with | claude auth status 认证状态 JSON 查询 | 登出与认证状态同属认证命令族 |
-| claude attach 附加到后台会话 | integrates with | claude agents 代理视图（后台会话监控与派发） | 接入后台会话衔接代理视图 |
-| claude auto-mode defaults 内置分类规则导出 | integrates with | claude auto-mode reset 分类配置重置 | 默认规则导出与配置重置配对 |
-| claude daemon logs 后台监督进程日志跟随 | integrates with | claude daemon status 监督进程状态诊断 | 日志跟随与状态诊断同属监督进程命令族 |
-| claude daemon stop 停止监督进程 | integrates with | claude daemon status 监督进程状态诊断 | 停止监督进程衔接状态诊断 |
-| claude logs 后台会话近期输出查询 | integrates with | claude attach 附加到后台会话 | 会话输出查询与后台接入同属后台会话命令族 |
-| claude mcp logout 清除 MCP Server OAuth 凭证 | integrates with | claude mcp login MCP Server OAuth 登录 | 登出与登录同属 MCP 认证命令族 |
-| claude respawn 重启后台会话 | integrates with | claude attach 附加到后台会话 | 重启后台会话衔接会话接入 |
-| claude stop / kill 停止后台会话 | integrates with | claude respawn 重启后台会话 | 停止与重启同属后台会话生命周期命令族 |
-| claude ultrareview 非交互代码审查 | integrates with | 工作流：变更总结与 PR 创建 | 非交互审查衔接 PR 工作流 |
-| claude gateway 自托管 Claude apps 网关服务 | connects via | Claude Model / Managed Model Channel | 网关服务经由模型服务通道部署 |
-| 裸工具名 Deny：整工具移出上下文 | constrained by | Deny 权限规则（阻止调用） | 裸工具移除属于 Deny 规则行为类别 |
-| 工作区信任对话框与 allow 规则生效前提 | constrained by | 权限与沙箱边界 | 信任对话框属权限沙箱准入环节 |
-| 受保护路径（.git / .claude 目录）写入限制 | constrained by | 权限与沙箱边界 | 受保护路径写入限制归属权限沙箱边界 |
-| 阻塞型 Hook 优先于 Allow 规则 | integrates with | PreToolUse | 阻塞 Hook 经 PreToolUse 节点介入审批 |
-| 未匹配已知工具的规则启动告警 | integrates with | 命令行 --settings 会话级覆盖 | 规则拼写校验在设置加载阶段产生告警 |
-| Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS | integrates with | Team lead 团队主会话（协调者） | 实验开关控制 Lead 与队友团队启动 |
-| 代理面板：队友选择/消息/空闲折叠显示 | integrates with | Teammate 独立队友会话 | 面板展示与操作队友会话 |
-| 任务分派模式：Lead 指派与队友自认领 | integrates with | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 认领模式作用于共享任务列表 |
-| Mailbox 条目格式校验与写失败语义 | integrates with | Agent mailbox 消息邮箱（JSON 收件箱文件） | 校验规则作用于 mailbox 文件 |
-| 团队本地存储布局：config.json 与 tasks 目录 | integrates with | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 存储布局承载任务列表持久化 |
-| 会话与 PR 关联及 --from-pr 恢复 | integrates with | Git 分支、提交与 PR 协作 | 会话 PR 关联衔接 Git PR 协作流程 |
-| @ 文件/目录/MCP 资源引用语法与限制 | integrates with | Agent / SendMessage / ListAgents | @ 引用经消息输入进入会话上下文 |
-| 队友模型选择优先级（派生提示指定优先） | integrates with | Teammate 独立队友会话 | 模型选择作用于派生队友 |
-| MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | connects via | Model Context Protocol (MCP) | 状态分类依托 MCP 协议连接管理 |
-| MCP Server 注册作用域（local/project/user）与配置文件 | integrates with | 项目级 MCP 配置 .mcp.json（团队共享与审批） | 注册作用域衔接项目级 .mcp.json 配置 |
-| MCP OAuth 浏览器登录流程与静态 Token Header 备选 | connects via | Model Context Protocol (MCP) | OAuth 登录经 MCP Server 认证通道 |
-| 网关 Bedrock assume_role 跨账号 IAM 角色 | connects via | Claude Model / Managed Model Channel | 网关角色调用经模型服务通道 |
-| 网关 Bedrock 上游 guardrail {id,version} 绑定 | constrained by | 网络与外部服务边界 | guardrail 作用于出站模型请求边界 |
-| settings attribution:false 隐藏提交与 PR 署名 | integrates with | Git 分支、提交与 PR 协作 | 署名开关作用于提交与 PR 流程 |
-| Remote 会话 Fast mode（host 设置或 /fast） | integrates with | Remote Control 跨设备会话遥控 | 快速模式覆盖 Remote Control 远程会话 |
-| claude plugin eval 插件评测套件运行 | integrates with | 插件打包单元 | 评测针对插件打包组件运行 |
-| /output-style 输出风格列表与切换 | integrates with | 会话记录与上下文衔接 | 输出风格作用于会话响应呈现 |
-| Bash 工具结果附带文件改动 diff（bashEditDiffEnabled） | integrates with | Glob 文件模式匹配工具 | diff 随 Bash 工具结果返回 |
-| OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY | integrates with | OpenTelemetry user_prompt prompt_text 字段 | 仓库属性与提示词字段同属可观测事件层 |
-| maxEffortLevel 设置限制努力级别上限 | integrates with | modelSettings 分模型设置（与 effortLevel 联合解析） | 努力上限与分模型设置联合解析 |
-| --system-prompt-snapshot off 每请求新鲜渲染提示词 | integrates with | 系统提示词分段构建与缓存分界（社区逆向观察） | 快照开关作用于提示词构建流程 |
-| 自动模式沙箱命令级 allowed_domains | constrained by | 权限与沙箱边界 | 命令级域名放行归属权限沙箱边界 |
-| 子代理 omitClaudeMd 跳过用户/项目/本地 CLAUDE.md | integrates with | 子代理定义（prompt/frontmatter 字段集） | 字段属子代理定义 frontmatter |
-| Terminal CLI 终端命令行形态 | integrates with | Claude Code CLI | 终端形态即 CLI 运行载体 |
-| VS Code / Cursor 扩展 | integrates with | Claude Code IDE / Desktop / Web Surfaces | VS Code/Cursor 隶属 IDE 扩展形态 |
-| Web 浏览器形态 | integrates with | Remote Control 跨设备会话遥控 | Web 形态与跨设备会话遥控衔接 |
-| 原生安装脚本（install.sh / install.ps1 / install.cmd） | bundles | Terminal CLI 终端命令行形态 | 安装脚本落地终端 CLI |
-| Homebrew 安装渠道（claude-code / claude-code@latest cask） | depends on | 原生安装脚本（install.sh / install.ps1 / install.cmd） | Homebrew 渠道包装同一 CLI 制品 |
-| WinGet 安装渠道（Anthropic.ClaudeCode） | depends on | 原生安装脚本（install.sh / install.ps1 / install.cmd） | WinGet 渠道包装同一 CLI 制品 |
-| --teleport 会话迁移（云端/移动端拉回终端） | integrates with | 会话恢复 Resume/Continue | 会话迁移依托恢复机制接续上下文 |
-| /desktop 终端会话移交桌面应用 | integrates with | 桌面应用 | 移交目标为桌面应用形态 |
-| 第三方模型提供商接入（Bedrock / Vertex / Foundry） | connects via | Claude Model / Managed Model Channel | 第三方提供商作为模型调用通道备选 |
-| Telegram 频道插件 | integrates with | Channels 事件接入通道 | Telegram 隶属 Channels 事件接入通道 |
-| Discord 频道插件 | integrates with | Channels 事件接入通道 | Discord 隶属 Channels 事件接入通道 |
-| iMessage 频道插件 | integrates with | Channels 事件接入通道 | iMessage 隶属 Channels 事件接入通道 |
-| Fakechat 本地演示频道 | integrates with | Channels 事件接入通道 | Fakechat 隶属 Channels 演示通道 |
-| 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） | constrained by | 权限与沙箱边界 | 白名单准入受权限沙箱边界约束 |
-| 频道权限提示远程转发（permission relay） | constrained by | 权限与沙箱边界 | 远程审批转发受权限边界约束 |
-| CLI 管道非交互批处理（-p 输入流串联） | integrates with | CLI 子进程调用模式（-p / JSON 输出） | 管道批处理衔接脚本结构化会话接口 |
-| 工作流：图片作为上下文输入 | integrates with | 会话记录与上下文衔接 | 图片条目进入会话上下文记录 |
-| @ 文件引用关闭开关（CLAUDE_CODE_DISABLE_FILE_MENTIONS） | constrained by | 权限与沙箱边界 | 文件引用关闭配合读取权限规则 |
-| 基于文档的自身能力问答（/powerup 交互课程） | integrates with | 子代理编排 | 能力问答可委派子代理检索文档 |
-| MCP 状态：已连接但工具列表获取失败 | integrates with | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 工具获取失败是连接状态分类的一种 |
-| MCP 状态：项目内禁用（disabledMcpServers） | integrates with | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 禁用状态归入连接状态分类 |
-| MCP 状态：被企业托管策略阻止 | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | 托管策略阻止受托管设置边界约束 |
-| claude mcp remove 服务器移除命令 | connects via | Model Context Protocol (MCP) | 移除命令作用于 MCP 服务器注册配置 |
-| claude mcp reset-project-choices 重置项目审批 | integrates with | 项目级 MCP 配置 .mcp.json（团队共享与审批） | 重置项目审批配合项目级 .mcp.json 审批流程 |
-| MCP 配置条目字段：HTTP url / stdio command+args | integrates with | type: sdk 进程内 Server（仅 SDK 宿主应用可注册） | 配置字段与服务器类型对应 |
-| CLAUDE.md 写入范围原则：只记录代码读不到的信息 | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | 写入原则衔接 CLAUDE.md 记忆文件 |
-| 具体提示词写法：文件、症状、验收标准前置 | integrates with | @ 文件/目录/MCP 资源引用语法与限制 | 素材交付衔接 @ 文件引用语法 |
-| 推理强度由 effort level 控制，普通措辞不提升档位 | integrates with | maxEffortLevel 设置限制努力级别上限 | 推理强度原则与最大 effort 级别设置衔接 |
-| .worktreeinclude 工作tree复制文件清单 | integrates with | EnterWorktree 进入 Git Worktree 工具 | 文件清单配合 worktree 创建流程 |
-| /batch 大规模机械改动拆分工作流 | integrates with | 工作流：worktree 并行会话隔离 | 批量拆分依托并行 worktree 执行 |
-| /init 从代码库生成初始 CLAUDE.md | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | /init 生成 CLAUDE.md 起始版本 |
-| /btw 不入历史的快速问答 | integrates with | 本地 transcript 会话记录 | 快速问答不写入会话记录历史 |
-| /context all 确认已加载指令文件 | integrates with | 压缩后指令重读重注入机制 | 上下文查看衔接指令文件加载状态 |
-| 插件清单 .claude-plugin/plugin.json | bundles | 插件打包单元 | 清单是插件打包目录的元数据载体 |
-| 插件市场 marketplace.json 目录仓库 | exposes | 插件打包单元 | 市场目录列出可安装插件条目 |
-| 市场分层：官方 / 社区 / 第三方 | constrained by | 许可证与商用条款边界 | 市场分层受许可证与来源信任边界约束 |
-| 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 加载层级配合设置优先级栈 |
-| 插件安装作用域：用户 / 项目 / 本地 | integrates with | 项目本地设置 .claude/settings.local.json | 安装作用域与设置文件作用域对应 |
-| 插件上下文占用与用量计费 | integrates with | 会话记录与上下文衔接 | 上下文占用计入会话上下文预算 |
-| 指令确定性分层：模型决策 vs harness 强制 | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | 非确定性指令载体与 CLAUDE.md 衔接 |
-| 指令确定性分层：模型决策 vs harness 强制 | constrained by | 权限与沙箱边界 | 确定性强制规则落在权限与沙箱边界内 |
-| /goal 目标条件检查（独立模型逐轮校验完成条件） | integrates with | 上下文压缩 Compact | 目标条件逐轮校验服务于长会话推进 |
-| Stop Hook 强制收尾检查（退出码 2 送回继续） | integrates with | SessionEnd 会话结束事件 | Stop Hook 与会话结束钩子机制衔接 |
-| /code-review 独立子代理评审（未见对话历史） | delegates to | General-purpose 通用子代理 | 独立评审依托子代理上下文隔离 |
-| 无人值守运行五项前置检查 | constrained by | 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） | 前置检查中的停止上限由预算/回合边界约束 |
-| 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） | constrained by | 权限与沙箱边界 | 花费与回合上限属于运行约束边界 |
-| ultrathink 单回合深度推理提示词 | integrates with | maxEffortLevel 设置限制努力级别上限 | 单回合提示与 effort 级别控制互补 |
-| 可运行的 pass/fail 自检闭环（测试/构建退出码/lint/截图比对） | integrates with | /goal 目标条件检查（独立模型逐轮校验完成条件） | 自检闭环可作为目标条件的校验手段 |
-| Claude in Slack：频道/线程 @Claude 触发云会话 | integrates with | Channels 事件接入通道 | Slack 触发并入频道事件接入体系 |
-| Channel 权限转发受发送者白名单门禁约束 | constrained by | 频道权限提示远程转发（permission relay） | 转发能力受既有权限转发边界与白名单规则约束 |
-| Channels 托管开关与允许插件清单（channelsEnabled / allowedChannelPlugins） | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 托管开关与清单由托管设置下发 |
-| 开发频道加载标志 --dangerously-load-development-channels | integrates with | --tools 内置工具允许清单限制 | 开发标志与插件白名单机制配合 |
-| 频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话 | connects via | Model Context Protocol (MCP) | 频道作为推送型 MCP Server 接入 |
-| 频道配对码流程（Telegram/Discord 私信配对后加入白名单） | integrates with | 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） | 配对流程产出白名单条目 |
-| autoMemoryDirectory 自定义记忆目录设置 | integrates with | MEMORY.md 记忆索引文件 | 自定义目录内仍以 MEMORY.md 作为索引 |
-| Auto Memory 开关作用域与限制（/memory 切换 / autoMemoryEnabled / 环境变量） | integrates with | Auto Memory 自动记忆 | 开关作用于 Auto Memory 机制本身 |
-| 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） | integrates with | AGENTS.md 指令文件 | 指令来源模式决定 AGENTS.md 是否被加载 |
-| CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | 导入/链接方式连接 CLAUDE.md 与 AGENTS.md |
-| /powerup 交互式功能演示课程 | integrates with | 基于文档的自身能力问答（/powerup 交互课程） | 演示课程与文档能力问答并列 |
-| 小步可测重构工作流 | integrates with | 工作流：安全重构 | 小步增量衔接重构流程 |
-| 图片上下文三种附加方式 | integrates with | 工作流：图片作为上下文输入 | 附加方式衔接图片上下文流程 |
-| 环境变量与设置键配对覆盖规则 | integrates with | 设置文件 env 块（普通键，走优先级栈） | 配对规则作用于环境变量与文件键之间 |
-| 托管优先级例外：disableClaudeAiConnectors | constrained by | 权限与沙箱边界 | 例外键服务于权限与连接安全边界 |
-| 托管模型锁定 availableModels / deniedModels | constrained by | Claude Model / Managed Model Channel | 模型锁定受模型服务边界约束 |
-| 宿主嵌入应用模型配置覆盖（PROVIDER_MANAGED_BY_HOST） | integrates with | Claude Agent SDK (TypeScript) | 宿主覆盖衔接嵌入应用 SDK 场景 |
-| Monorepo / 大型仓库概览流程 | integrates with | 工作流：代码库概览与定位相关代码 | 大型仓库概览衔接代码库概览 |
-| 错误复现与堆栈追踪工作流 | integrates with | 工作流：错误复现与修复 | 复现追踪衔接错误修复 |
-| 边界条件测试补全工作流 | integrates with | 工作流：测试补全与用例生成 | 边界用例衔接测试生成 |
-| GitLab MR 创建（glab mr create） | integrates with | 工作流：变更总结与 PR 创建 | MR 衔接 PR 创建流程 |
-| 文档补全风格指定工作流 | integrates with | 工作流：文档补全与规范核对 | 风格指定衔接文档补全 |
-| ~/.claude.json 全局自持状态文件 | integrates with | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | 全局状态文件承接 /config 全局键写入 |
-| JetBrains IDE 插件 | integrates with | Claude Code CLI | JetBrains 插件依托独立安装的 CLI 运行 |
-| isolatePeerMachines 跨机器会话隔离提示 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 隔离提示键纳入设置优先级栈解析 |
-| language 响应语言设置键 | integrates with | Claude Model / Managed Model Channel | 语言设置作用于模型响应 |
-| theme 界面颜色主题键 | integrates with | JetBrains IDE 插件 | 主题键作用于各界面形态 |
-| verbose 完整工具输出键 | integrates with | 会话记录与上下文衔接 | 完整输出影响 transcript 展开粒度 |
-| viewMode 会话视图模式键 | integrates with | verbose 完整工具输出键 | 视图模式与 verbose 输出存在优先关系 |
-| editorMode 输入键绑定模式 | integrates with | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | 编辑器模式经 /config 菜单写入 |
-| skillOverrides 技能可见性覆盖键 | integrates with | 可复用技能工作流 | 技能可见性覆盖作用于技能清单与自动补全 |
-| syncClaudeAiSkills 账号技能同步开关 | integrates with | 可复用技能工作流 | 账号同步技能纳入技能加载来源 |
-| allowedChannelPlugins 频道插件白名单键 | integrates with | 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） | 频道插件白名单键约束频道准入 |
-| blockedMarketplaces 插件市场屏蔽名单 | integrates with | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | 市场屏蔽名单参与插件加载层检查 |
-| modelSettings 分模型条目字段（effortLevel/maxEffortLevel/autoCompactWindow） | integrates with | modelSettings 分模型设置（与 effortLevel 联合解析） | 分模型条目是 modelSettings 键的内部结构 |
-| PR 描述完善与风险提示流程 | integrates with | 工作流：变更总结与 PR 创建 | PR 完善流程衔接 PR 创建工作流 |
-| 图片拖放/粘贴/路径三种附加方式细节 | integrates with | 工作流：图片作为上下文输入 | 图片附加细节归属图片上下文工作流 |
-| @ 引用 token 预算与大小上限 | integrates with | @ 文件/目录/MCP 资源引用语法与限制 | 引用预算规则衔接 @ 文件引用机制 |
-| @ 引用不触发 PreToolUse Hook 的边界 | constrained by | PreToolUse | Hook 缺口边界受 PreToolUse 事件约束 |
-| 计划模式会话内切换（Shift+Tab） | integrates with | 计划模式 Plan | 会话内切换归属计划权限模式 |
-| timeFormat 界面时间格式键 | integrates with | theme 界面颜色主题键 | 时间格式与主题同属界面与终端分组设置 |
-| --debug / --debug-file 调试日志开关与日志路径 | integrates with | Transcript 存储位置与保留配置 | 调试日志写入日志文件，与 transcript 存储同属本地会话记录 |
-| --environment 自托管云环境会话 ID | connects via | Model Context Protocol (MCP) | 云会话经环境通道运行；环境 ID 指向自托管 runner |
-| --forward-subagent-text 子代理文本与思考块转发 | integrates with | General-purpose 通用子代理 | 子代理文本转发衔接通用子代理输出流 |
-| --json-schema 结构化输出 JSON Schema | integrates with | Claude Agent SDK (TypeScript) | 结构化输出 schema 服务于 SDK/脚本接入场景 |
-| --max-budget-usd 花费上限（美元） | constrained by | 权限与沙箱边界 | 花费上限属运行资源约束，纳入权限/沙箱边界 |
-| --max-turns 代理回合数上限 | constrained by | 权限与沙箱边界 | 回合数上限属运行资源约束 |
-| --plugin-dir 目录/zip 本地插件加载 | integrates with | 插件打包单元 | 本地插件目录加载衔接插件打包体系 |
-| --plugin-url URL 插件归档加载 | integrates with | 插件打包单元 | URL 插件归档加载衔接插件打包体系 |
-| crossSessionInbound 跨会话入站接收档位 | constrained by | 网络与外部服务边界 | 跨会话入站属网络连接边界主题 |
-| permissions.blockReadsOutsideWorkingDirectories 工作区外读阻断 | constrained by | 权限与沙箱边界 | 工作区外读阻断受权限沙箱约束 |
-| permissions.blockWritesOutsideWorkingDirectories 工作区外写阻断 | constrained by | 权限与沙箱边界 | 工作区外写阻断受权限沙箱约束 |
-| 云会话设置可达范围规则 | integrates with | 恢复状态还原：历史/中断工具/模型/后台任务 | 云会话设置规则作用于云会话启动与恢复上下文 |
-| --disable-slash-commands 禁用技能与命令 | integrates with | 可复用技能工作流 | 禁用开关作用于技能与命令工作流 |
-| --exclude-dynamic-system-prompt-sections 动态提示段外移 | integrates with | 子代理独立 Auto Memory 目录 | 动态段外移涉及记忆目录等用户上下文位置 |
-| --exec PTY 后台 shell 任务 | integrates with | Agent / SendMessage / ListAgents | 后台 shell 作业与会话后台任务通道衔接 |
-| --maintenance 启动前维护 Hooks 运行 | integrates with | SessionStart / Setup | 维护 Hook 在会话启动前运行 |
-| --no-chrome 禁用 Chrome 浏览器集成 | connects via | 网络与外部服务边界 | Chrome 集成属外部浏览器连接边界 |
-| --permission-prompts 无人值守审批应答方式 | constrained by | 权限与沙箱边界 | 审批应答方式受权限沙箱约束 |
-| --prompt-suggestions 预测下一条用户提示消息 | integrates with | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | 预测提示消息经脚本输出流交付 |
-| syncClaudeAiPlugins 与 claude.ai 插件同步开关 | integrates with | 插件打包单元 | 插件同步开关衔接插件打包体系 |
-| enableArtifact / disableArtifact Artifact 工具开关 | integrates with | Skills、Hooks、Memory 与插件 | Artifact 工具开关属能力配置层 |
-| permissions.denyInsteadOfPrompting 拒绝替代提示 | constrained by | 权限与沙箱边界 | 拒绝替代提示受权限沙箱约束 |
-| autoMode.classifyAllShell 全部 shell 命令分类开关 | constrained by | 权限与沙箱边界 | shell 分类开关属自动审批权限边界 |
-| remoteControlAtStartup 启动时遥控连接开关 | constrained by | 网络与外部服务边界 | 启动遥控连接属网络连接边界 |
-| useAutoModeDuringPlan 计划模式内自动模式开关 | constrained by | 计划模式 Plan | 计划模式内自动模式衔接计划权限模式 |
-| advisorModel 服务端顾问模型配置 | connects via | Claude Model / Managed Model Channel | 顾问模型经模型服务通道调用 |
-| Code Mode 代码模式（实验特性，JS 批量工具调用） | exposes | REPL JavaScript 执行工具 | Code Mode 启用 REPL 工具运行 JS |
-| Code Mode 权限审查：分类器审查代码而非逐个工具调用 | constrained by | 自动分类模式 Auto | 代码审查规则衔接 auto 模式分类器 |
-| Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝 | integrates with | 会话恢复 Resume/Continue | 恢复条件受会话恢复机制约束 |
-| CLAUDE_CODE_EXPERIMENTAL_CODE_MODE 环境变量开关 | integrates with | Code Mode 代码模式（实验特性，JS 批量工具调用） | 环境变量控制 Code Mode 开关 |
-| disableClaudeAiConnectors 托管例外键 | constrained by | 权限与沙箱边界 | 连接器限制属权限沙箱边界 |
-| enableArtifact / disableArtifact Artifact 工具开关例外键 | integrates with | Artifact 制品发布工具 | 开关直接控制 Artifact 工具可用性 |
-| isolatePeerMachines 对等机器隔离例外键 | constrained by | 网络与外部服务边界 | 机器隔离属网络与外部服务边界 |
-| blockReadsOutsideWorkingDirectories 工作区外读阻断例外键 | constrained by | 权限与沙箱边界 | 工作区外读阻断属权限沙箱边界 |
-| denyInsteadOfPrompting 例外键（用户/命令行作用域） | constrained by | Deny 权限规则（阻止调用） | 拒绝替代提示规则衔接 deny 规则体系 |
-| autoMode.classifyAllShell 全 Shell 分类例外键 | integrates with | 自动分类模式 Auto | 全 Shell 分类衔接 auto 模式 |
-| remoteControlAtStartup 启动遥控例外键（项目/本地作用域） | integrates with | Remote Control 跨设备会话遥控 | 启动遥控开关衔接 Remote Control 通道 |
-| crossSessionInbound 跨会话入站严格值例外键 | integrates with | SendMessage 跨代理/会话消息 | 入站限制衔接跨会话消息通道 |
-| useAutoModeDuringPlan 计划模式 auto 例外键 | integrates with | 计划模式 Plan | 计划模式 auto 衔接计划权限模式 |
-| syncClaudeAiSkills 技能同步例外键 | integrates with | ListSkills 技能列表工具 | 技能同步衔接技能列表工具 |
-| syncClaudeAiPlugins 插件同步例外键 | integrates with | ListPlugins 插件列表工具 | 插件同步衔接插件列表工具 |
-| maxEffortLevel 推理强度上限最低值例外键 | constrained by | Claude Model / Managed Model Channel | 推理强度上限约束模型调用配置 |
-| 宿主嵌入应用模型配置覆盖（CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST） | integrates with | Claude Agent SDK (TypeScript) | 宿主嵌入场景衔接 Agent SDK 嵌入形态 |
-| MCP 服务器发现缓存（cached 状态） | connects via | Model Context Protocol (MCP) | 缓存机制依托 MCP 协议发现流程 |
-| WaitForMcpServers 等待未连接 MCP 服务器工具 | integrates with | WaitForMcpServers 等待 MCP 服务 | 等待工具与既有 MCP 等待能力衔接 |
-| MCP list_changed 动态工具更新通知 | connects via | Model Context Protocol (MCP) | 变更通知走 MCP 协议消息通道 |
-| MCP Apps UI 资源（ui:// URI / HTML profile） | integrates with | ListMcpResourcesTool MCP 资源列表工具 | UI 资源与资源列表工具的排除规则相关 |
-| MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N | integrates with | ToolSearch 延迟工具检索加载工具 | 阈值模式衔接 ToolSearch 工具 |
-| MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION | connects via | Model Context Protocol (MCP) | 代际与协商变量作用于 MCP 协议运行时 |
-| 各工具类型 Manual 模式审批行为表 | constrained by | 手动审批模式 Manual | 审批行为表对应 Manual 模式 |
-| 规则模式匹配深度：锚定与 gitignore 语义 | integrates with | 权限规则通配符模式（* 与 :* 后缀） | 深度规则衔接通配符模式匹配 |
-| MCP 工具规则命名：mcp__server__tool 与通配符 | connects via | Model Context Protocol (MCP) | MCP 工具规则经由 MCP 工具命名空间生效 |
-| 计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行 | constrained by | 计划模式 Plan | 计划模式 Hook 审批限制受计划模式约束 |
-| 工作区信任键定范围：仓库根 / 启动目录 / 主检出 | integrates with | 工作区信任对话框与 allow 规则生效前提 | 信任键范围规则属于工作区信任机制 |
-| 永久审批规则落盘位置与有效期 | integrates with | Allow 权限规则（免手动审批） | 永久审批落盘衔接 Allow 规则 |
-| EndConversation 工具豁免裸名移除 | integrates with | 裸工具名 Deny：整工具移出上下文 | 豁免例外补充裸工具移除规则 |
-| 规则特异性不改变求值顺序：deny > ask > allow | constrained by | Deny 权限规则（阻止调用） | 求值顺序由 Deny/Ask/Allow 规则层级保证 |
-| 代码库概览：宽泛提问到窄化组件的探索顺序 | integrates with | 子代理编排 | 概览探索可委派子代理 |
-| 定位相关代码（探索式窄化提问流程） | integrates with | 代码库概览：宽泛提问到窄化组件的探索顺序 | 定位代码衔接概览探索顺序 |
-| PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | integrates with | 会话与 PR 关联及 --from-pr 恢复 | PR 评审流程衔接会话与 PR 关联 |
-| 委派研究给子代理：只回传结论以保持主上下文清洁 | delegates to | General-purpose 通用子代理 | 研究委派交给通用子代理执行 |
-| ListMcpResourcesTool MCP 资源列表工具 | connects via | Model Context Protocol (MCP) | 经 MCP 协议枚举资源 |
-| ReadMcpResourceTool MCP 资源读取工具 | connects via | Model Context Protocol (MCP) | 经 MCP 协议按 URI 读取资源 |
-| ShareOnboardingGuide 入职指南分享工具 | integrates with | Team lead 团队主会话（协调者） | 入职指南服务于 Agent Teams 队友协作 |
-| SuggestPluginInstall 推荐插件安装卡片 | integrates with | 插件打包单元 | 推荐卡片衔接插件安装流程 |
-| TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件 | depends on | Read 文件读取工具 | 退役后替代路径为 Read 读取后台输出文件 |
-| /config 选项落盘位置分流（用户设置 / 项目本地 / 全局状态文件） | integrates with | ~/.claude.json 全局自持状态文件 | 全局选项落盘到 ~/.claude.json 自持状态文件 |
-| /model 选择器 s 键切换不保存为用户默认 | integrates with | 会话恢复 Resume/Continue | 会话级模型切换不跨会话持久化 |
-| UserPromptSubmit 提示词提交事件 | integrates with | 会话记录与上下文衔接 | 提交事件进入会话上下文流程 |
-| PreSkillShellCommand | integrates with | 可复用技能工作流 | 前置事件衔接技能命令执行 |
-| FileChanged | integrates with | AGENTS.md 指令文件 | 文件变更监听可覆盖指令类配置文件 |
-| allowedProviders 托管设置：限定可用 API 提供商 | constrained by | 计划模式 Plan | 托管权限范围限定可用模型通道 |
-| CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 | integrates with | 上下文压缩 Compact | 重发上限作用于会话请求重试链路 |
-| 会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复 | integrates with | Claude Agent SDK (TypeScript) | 模型切换行为经 Agent SDK 暴露 |
-| telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | integrates with | 会话记录与上下文衔接 | 遥测属性与会话行为记录层衔接 |
-| claude plugin configure 插件选项查看与 stdin 写入 | integrates with | 插件打包单元 | 配置命令作用于插件打包体系 |
-| plugin install --config 安装期配置捆绑 MCP 服务器 | connects via | Model Context Protocol (MCP) | 安装期配置作用于捆绑 MCP 服务器 |
-| desktop 策略块键（blockReadsOutsideWorkingDirectories / disableBypassPermissionsMode） | constrained by | 计划模式 Plan | 策略键约束桌面会话权限边界 |
-| /insights 自动模式权限提示估算建议 | integrates with | 计划模式 Plan | 权限提示统计衔接权限模式决策 |
-| Artifact 同时可监听发布数量上限（5 → 10） | integrates with | Artifact 制品发布工具 | 监听能力依托 Artifact 工具 |
-| 未配置权限模式时终端/VS Code 默认进入 auto mode | integrates with | 计划模式 Plan | 默认启动模式属于权限模式体系 |
-| Hook matcher 按事件类型匹配不同字段 | integrates with | SessionStart / Setup | matcher 字段规则作用于各事件匹配层 |
-| matcher 字面匹配与正则路径规则 | integrates with | Hook 处理器 if 字段按权限规则语法过滤工具参数 | 字面/正则路径与 if 参数过滤互补 |
-| Exit code 2 阻塞能力矩阵（按事件区分） | constrained by | 权限与沙箱边界 | 阻塞能力受权限沙箱边界约束 |
-| SessionStart 后台运行与等待语义 | integrates with | SessionStart / Setup | 后台等待语义属于 SessionStart 事件机制 |
-| 设置文件严格 JSON 语法与 Settings Error 报告 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 设置文件语法规则作用于各作用域设置 |
-| 托管来源合并规则（availableModels 等列表不跨托管源合并） | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 托管来源合并规则衔接托管设置体系 |
-| 仓库共享设置文件的作用域键限制 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 作用域键限制衔接托管与项目设置优先级栈 |
-| Cowork 桌面会话策略读取规则 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 桌面 Cowork 策略读取属于托管设置分发场景 |
-| 云会话线程设置可达范围 | integrates with | 恢复状态还原：历史/中断工具/模型/后台任务 | 云会话设置范围与会话运行环境相关联 |
-| CLAUDE_CONFIG_DIR 自定义配置目录 | integrates with | Transcript 存储位置与保留配置 | 配置目录同时承载会话历史与插件存储 |
-| 错误修复流程：复现命令与堆栈追踪输入 | integrates with | 子代理编排 | 调试流程可委派子代理保持主上下文清洁 |
-| 小步可测重构流程与向后兼容要求 | integrates with | 计划模式 Plan | 重构前计划评审衔接计划模式 |
-| 测试生成匹配项目既有模式与边界用例 | integrates with | 子代理编排 | 测试补全可经子代理探索现有测试模式 |
-| 会话与 PR 关联及 --from-pr 恢复 | integrates with | 会话恢复 Resume/Continue | PR 链接会话经恢复机制找回 |
-| 笔记与非代码目录工作流 | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | 笔记目录工作流与 CLAUDE.md 指令文件共存 |
-| 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | integrates with | GitHub Action 交互模式 | 定时落点衔接 GitHub Action 触发模式 |
-| CLAUDE_CODE_DISABLE_WEB_FETCH 关闭 WebFetch 工具开关 | integrates with | WebFetch 网页内容抓取工具 | 环境变量开关作用于 WebFetch 工具 |
-| claude --desktop 在当前目录或指定会话打开桌面应用 | integrates with | /desktop 终端会话移交桌面应用 | --desktop 标志衔接桌面应用移交通道 |
-| maxProseWidth 宽终端正文宽度上限 | integrates with | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | 排版设置与宿主运行配置同属设置体系 |
-| CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限 | connects via | Model Context Protocol (MCP) | 描述长度上限作用于 MCP 工具与服务器指令 |
-| availableModelsMatch 托管模型版本精确匹配规则 | constrained by | allowedProviders 托管设置：限定可用 API 提供商 | 模型匹配规则受托管提供商限制设置约束 |
-| load_test_mode 网关配置块（请求构造签名但不发上游） | integrates with | claude gateway 自托管 Claude apps 网关服务 | 压测模式属于 Claude apps 网关配置 |
-| allowClaudeInChromeWithManagedMcp 托管 MCP 下允许 Chrome 运行 | constrained by | desktop 策略块键（blockReadsOutsideWorkingDirectories / disableBypassPermissionsMode） | Chrome/MCP 并存例外受桌面策略块约束 |
-| store.readiness_grace_seconds 网关就绪宽限时长 | integrates with | claude gateway 自托管 Claude apps 网关服务 | 就绪宽限属于网关运行配置 |
-| x-claude-code-prompt-id 网关提示头（按用户提示分组请求） | connects via | Claude Model / Managed Model Channel | 提示头经模型调用通道透传给网关 |
-| tool.output OTel span 事件纳入 MCP/WebFetch/WebSearch 输出 | integrates with | OpenTelemetry user_prompt prompt_text 字段 | 工具输出 span 与提示词事件同属 OTel 可观测层 |
-| hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 | integrates with | OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY | Hook 执行体积事件与仓库属性标记同属 OTel 层 |
-| /doctor prompt-audit（别名 /checkup prompt-audit）提示词审计 | integrates with | claude doctor 安装与设置只读诊断 | 提示词审计是 doctor 诊断命令的子能力 |
-| 启动通知与 /status、doctor 中被忽略的遥测变量清单 | integrates with | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | 遥测变量通知依托遥测配置体系 |
-| Mantle 上游提供商（Amazon Bedrock Mantle 端点） | connects via | Claude Model / Managed Model Channel | Mantle 上游经模型服务通道接入 |
-| Claude Opus 5.5（claude-opus-5-5，默认 Opus 模型） | connects via | Claude Model / Managed Model Channel | Opus 5.5 经模型服务通道调用 |
-| Claude Academy 免费自学课程（Code 101 / Code in Action） | integrates with | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 课程指南与内置技能条目同属学习与技能体系 |
-| Troubleshooting 常见问题排障指南 | integrates with | claude doctor 安装与设置只读诊断 | 排障指南与诊断命令衔接 |
-| claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | integrates with | Managed Agents 托管代理 | 技能推荐 ant apply 管理托管代理资源 |
-| 宿主嵌入 managedSettings 策略选项（SDK 传入） | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 宿主 managedSettings 并入托管设置来源栈 |
-| 宿主嵌入 managedSettings 策略选项（SDK 传入） | integrates with | 宿主嵌入应用模型配置覆盖（CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST） | 宿主策略与宿主模型配置覆盖配合生效 |
-| Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | Cowork 策略读取衔接托管设置来源 |
-| Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox | integrates with | 桌面应用 | 策略作用于桌面应用 Cowork 会话 |
-| 仓库共享设置键的信任门禁（allow/additionalDirectories/marketplace/env） | constrained by | 工作区信任对话框与 allow 规则生效前提 | 共享键生效受工作区信任状态约束 |
-| 仓库共享设置键的信任门禁（allow/additionalDirectories/marketplace/env） | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 信任门禁位于设置优先级栈的项目共享层 |
-| 全局配置键载体 ~/.claude.json（账号/MCP/项目状态/全局键） | integrates with | Transcript 存储位置与保留配置 | 同属本地持久化状态文件层 |
-| MCP bareElicitationCapability 配置项（URL 提示兼容） | connects via | Model Context Protocol (MCP) | 配置项依附 MCP 协议连接条目 |
-| 插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包 | integrates with | 插件安装作用域：用户 / 项目 / 本地 | 来源限制作用于插件安装流程 |
-| 插件安装/启停菜单关闭即生效，无需 /reload-plugins | integrates with | 插件打包单元 | 热重载衔接插件打包加载链路 |
-| CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS 网关模型发现超时 | integrates with | LLM 网关提示头（类/类型/时长/压缩标记） | 同属网关连接配置层 |
-| 代理视图 n:<text> 名称与任务过滤（Enter 最佳匹配） | integrates with | ListAgents 代理列表工具 | 过滤作用于代理/会话列表视图 |
-| 后台命令时限仅无人值守会话（-p/SDK/CI/云）适用 | integrates with | 恢复状态还原：历史/中断工具/模型/后台任务 | 后台任务时限与会话运行形态相关 |
-| 中断行提示：ctrl+enter 排队消息后的替代操作提示 | integrates with | 上下文清理 Clear | 提示边界属会话中断与清理交互层 |
-| MCP alwaysLoad:false 服务器首回合不阻塞等待 | connects via | Model Context Protocol (MCP) | 加载策略依附 MCP 服务器配置 |
-| 技能 frontmatter: when_to_use 触发条件字段 | integrates with | 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） | 字段集衔接命令/技能 frontmatter 兼容形态 |
-| 技能 frontmatter: argument-hint 自动补全提示 | integrates with | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 | 参数提示与参数占位符配套 |
-| 技能 frontmatter: user-invocable 菜单可见性 | integrates with | 可复用技能工作流 | 菜单可见性作用于技能工作流条目 |
-| 技能 frontmatter: disallowed-tools 本回合移除工具 | constrained by | 权限与沙箱边界 | 工具移除受权限沙箱与 EndConversation 豁免约束 |
-| 技能 frontmatter: model 回合级模型覆盖 | integrates with | Claude Model / Managed Model Channel | 回合级模型覆盖衔接模型服务选择 |
-| 技能 frontmatter: effort 回合级推理强度覆盖 | integrates with | Claude Model / Managed Model Channel | 推理强度覆盖作用于当前回合模型调用 |
-| 技能 frontmatter: context=fork 子代理上下文运行 | delegates to | General-purpose 通用子代理 | fork 上下文经子代理委派运行 |
-| 技能 frontmatter: background 后台等待开关 | integrates with | Fork 模式与子代理等待开关 | 后台等待开关衔接 fork 子代理模式 |
-| 技能 frontmatter: hooks 技能注册钩子 | integrates with | Agent / SendMessage / ListAgents | 技能注册钩子与会话事件通道衔接 |
-| DISABLE_DOCTOR_COMMAND 关闭 /doctor 命令 | integrates with | 可复用技能工作流 | 命令可见性受技能开关设置约束 |
-| 托管 model 为起始默认而非锁定；锁定键 availableModels/deniedModels | constrained by | 许可证与商用条款边界 | 托管模型锁定规则属于组织策略边界 |
-| 设置文件 env 块为普通键、走优先级栈 | integrates with | Transcript 存储位置与保留配置 | env 块与配置目录/状态文件同属配置层 |
-| 列表型设置键合并而非覆盖 | integrates with | 子代理作用域：用户/项目/托管/插件/CLI 临时 | 列表合并规则作用于各作用域设置文件 |
-| AskUserQuestion 多选澄清提问工具 | integrates with | Agent / SendMessage / ListAgents | 提问结果回交主代理上下文 |
-| SubagentStop 输入字段（agent_id/agent_type/transcript/last message） | integrates with | capability-derived | 输入结构挂载到 SubagentStop 事件 |
-| 进程内存上限分类排除（CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE） | constrained by | 权限与沙箱边界 | 内存分类与权限门禁 Hook 隔离相关 |
-| Glob 对 .gitignore 的忽略开关（CLAUDE_CODE_GLOB_NO_IGNORE） | integrates with | Glob 文件模式匹配工具 | 忽略开关作用于 Glob 工具行为 |
-| Task 跟踪工具模型可用性与 TodoWrite 回退开关 | integrates with | TaskCreate 任务清单创建工具 | 可用性规则约束 Task 系列工具 |
-| MCP Apps UI 资源（宿主应用渲染页面，不列入资源枚举） | connects via | Model Context Protocol (MCP) | UI 资源依托 MCP 协议暴露 |
-| 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | constrained by | 权限与沙箱边界 | 托管策略属于权限与策略边界 |
-| 环境变量与设置键配对覆盖规则（非优先级层级） | integrates with | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 配对规则与托管来源层级配合判定最终值 |
-| 云会话设置可达范围（项目线程 / 多仓库 / 用户本地排除） | integrates with | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 云会话托管设置可达性衔接托管来源 |
-| 列表型设置键跨作用域合并规则 | integrates with | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 列表合并在托管优先级框架内执行 |
-| PowerShell 原生命令工具 | integrates with | Bash Shell 命令执行工具 | 同属 shell 命令执行层；Bash deny 规则在 Windows Git Bash 会话中同时关闭 PowerShell |
-| 任务跟踪工具模型可用性与 opt-in 开关 | integrates with | TaskCreate 任务清单创建工具 | 可用性规则约束任务跟踪工具组 |
-| 任务跟踪工具模型可用性与 opt-in 开关 | integrates with | TodoWrite 会话待办清单工具 | 可用性规则约束 TodoWrite 回退形态 |
-| enforceAvailableModels 默认选择受允许列表约束 | constrained by | 计划模式 Plan | 模型选择限制属权限/策略配置范畴 |
-| fastMode 快速模式开关设置键 | integrates with | Claude Model / Managed Model Channel | 快速模式作用于模型响应通道 |
-| modelOverrides 模型 ID 到提供商 ID 映射 | connects via | Model Context Protocol (MCP) | 映射衔接模型提供商调用通道 |
-| CLAUDE_CODE_USE_POWERSHELL_TOOL PowerShell 工具开关 | integrates with | PowerShell 原生命令工具 | 变量直接控制 PowerShell 工具可用性 |
-| CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量 | integrates with | 任务跟踪工具模型可用性与 opt-in 开关 | 变量是任务工具 opt-in 通道之一 |
-| Bash/PowerShell 输出流式落盘与读回限额 | integrates with | Bash Shell 命令执行工具 | 输出限额作用于 Bash 工具结果回流 |
-| Bash/PowerShell 输出流式落盘与读回限额 | integrates with | PowerShell 原生命令工具 | 同一超时与输出规则适用于 PowerShell 工具 |
-| Mods $.ui.selection() 全屏选中文本读取 | integrates with | Claude Mods 插件深度行为修改机制 | Mod UI 选择能力依托 Claude Mods 机制 |
-| Ctrl+C 清空提示后草稿恢复（Up 键） | integrates with | 本地 transcript 会话记录 | 草稿恢复作用于会话提示输入与历史记录 |
-| 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 | connects via | Model Context Protocol (MCP) | 重新授权依托 MCP OAuth 连接流程 |
-| /code-review --max-findings 发现条数上限参数 | integrates with | ReportFindings 代码审查结论工具 | 条数上限作用于评审发现报告工具 |
-| 代理视图会话查找与分组跳转快捷键（可重绑定） | integrates with | ListAgents 代理列表工具 | 快捷键服务于代理视图与代理名册 |
-| modelPricing / 网关 pricing 倍率（multiplier ≤10） | constrained by | 许可证与商用条款边界 | 计费倍率受商用条款与许可证边界约束 |
-| ExitWorktree 工作树清理与风险拒绝 | integrates with | EnterWorktree 进入 Git Worktree 工具 | 退出工作树与进入工作树工具成对衔接 |
-| ReportFindings 发现条目分类 slug（correctness / test-coverage） | integrates with | ReportFindings 代码审查结论工具 | 分类字段挂接评审发现报告工具 |
-| Monitor 后台命令与 WebSocket 事件监听 | integrates with | Monitor 后台监控工具 | WebSocket 监听是 Monitor 工具的扩展形态 |
-| SendMessage 可选 summary 一行预览（≤200 字符截断） | integrates with | SendMessage 跨代理/会话消息 | 预览摘要属于代理消息工具输入 |
-| SendUserFile display 呈现模式（render / attach / 默认按类型） | integrates with | SendUserFile 文件送达工具 | 呈现模式属于用户文件发送工具输入 |
-| 云会话内置 gh api（无 GitHub CLI 镜像） | integrates with | GitLab CI/CD 流水线集成 | 内置命令能力与 CI 流水线命令执行衔接 |
-| self-hosted-runner --drain-marker-file 排空标记文件 | integrates with | claude self-hosted-runner 自托管环境注册进程 | 排空标记参数挂接自托管 runner CLI 命令 |
-| WebFetch 超时截止与 CLAUDE_CODE_WEBFETCH_DEADLINE_MS | integrates with | WebFetch 网页内容抓取工具 | 超时截止作用于 WebFetch 工具 |
-| 网关访问控制 allow_cidrs 与公网地址告警 | constrained by | 网络与外部服务边界 | CIDR 访问控制属网络边界主题 |
-| gatewayInternalNetworks 托管设置放行组织公网 IPv4 段 | constrained by | 网络与外部服务边界 | 内部网络放行规则属网络边界主题 |
-| self-hosted-runner --remove-session-state 会话目录清理 | integrates with | Transcript 存储位置与保留配置 | 会话目录清理作用于 transcript 与状态存储 |
-| 插件命令 --json 输出与 errorDetails/noteDetails 行字段 | integrates with | 插件打包单元 | 插件命令输出衔接插件打包体系 |
-| 已发布 Artifact 浏览器标签页图标由 Claude 按页面选择 | integrates with | Agent / SendMessage / ListAgents | Artifact 呈现衔接消息交付通道 |
-| plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | connects via | Model Context Protocol (MCP) | 校验检查针对 MCP 配置条目 |
-| MCP OAuth 本地回调端口绑定失败处理 | connects via | Model Context Protocol (MCP) | OAuth 回调属 MCP 连接认证环节 |
-| /compact 与自动压缩对 $ 序列文本的摘要修复 | integrates with | 上下文压缩 Compact | 文本修复作用于压缩摘要流程 |
-| 工作负载身份联邦 profile 共享 jti 复用 401 修复 | constrained by | 网络与外部服务边界 | 身份联邦属网络与认证边界主题 |
-| auth status --json 输出 configDirectory 字段 | integrates with | CLAUDE_CONFIG_DIR 自定义配置目录 | 配置目录字段衔接既有配置目录设置 |
-| /skills /mcp /plugin 已安装列表全屏滚动条 | integrates with | ListSkills 技能列表工具 | 滚动条衔接技能列表视图（同模式覆盖 MCP/插件列表） |
-| maxProseWidth 宽终端正文宽度上限 | integrates with | claude auto-mode defaults 内置分类规则导出 | 设置项归入会话配置体系 |
-| 服务端分类器默认自动模式（auto mode server-side classifier） | constrained by | 权限与沙箱边界 | 服务端分类器属于自动模式审批边界 |
-| VS Code Status 状态对话框（/status） | integrates with | Claude Code IDE / Desktop / Web Surfaces | 对话框依托 IDE 扩展呈现 |
-| VS Code Sandbox 沙箱对话框（/sandbox） | constrained by | 权限与沙箱边界 | 沙箱对话框服务于权限沙箱边界 |
-| VS Code Claude in Chrome 对话框（/chrome） | integrates with | allowClaudeInChromeWithManagedMcp 托管 MCP 下允许 Chrome 运行 | Chrome 对话框与托管 MCP 并存设置衔接 |
-| VS Code /plan 计划模式命令 | integrates with | 计划模式 Plan | 计划命令衔接计划权限模式 |
-| Slack 线程原生状态指示与停止按钮 | connects via | Claude in Slack：频道/线程 @Claude 触发云会话 | 线程状态依托 Slack 频道通道 |
-| 保留名称插件市场注册守卫 | constrained by | 许可证与商用条款边界 | 市场名称守卫受插件分发合规边界约束 |
-| PermissionRequest 钩子排除 agent 类型处理器 | integrates with | PreToolUse | 钩子类型排除规则衔接工具调用钩子体系 |
-| redacted_thinking 块无效时丢弃并重试一次 | integrates with | 上下文压缩 Compact | thinking 块重试与会话上下文恢复衔接 |
-| 压缩摘要被拒时回退模型重试 | integrates with | 上下文压缩 Compact | 压缩回退模型衔接压缩机制 |
-| --bare 会话登录凭据保护 | constrained by | 网络与外部服务边界 | 登录凭据保护属于网络与凭据边界 |
-| PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 | integrates with | PreToolUse | 序列化阻塞规则挂到 PreToolUse 钩子 |
-| MCP URL 提示等待“完成后继续”确认 | connects via | Model Context Protocol (MCP) | URL 提示依托 MCP 协议交互 |
-| 自托管 runner 生命周期钩子 Git 协议白名单 | integrates with | Git 分支、提交与 PR 协作 | runner Git 协议规则衔接 Git 工作流 |
-| Remote Control 过期服务端凭据自动恢复 | integrates with | Remote Control 跨设备会话遥控 | 凭据恢复衔接远程控制通道 |
-| Bash 权限提示简短原因 | constrained by | 权限与沙箱边界 | 简短原因提示服务于审批流程 |
-| managed_settings_resolved OTel 事件（托管设置来源与策略状态） | integrates with | 权限与沙箱边界 | 托管设置来源属权限与策略边界主题 |
-| 网关 Postgres 连接超时 store.connect_timeout_seconds | connects via | Claude Model / Managed Model Channel | 网关配置衔接模型服务通道 |
-| 遥测 enduser.sub IdP 主体标识 | integrates with | 会话记录与上下文衔接 | 遥测标识与会话记录同属可观测层 |
-| CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | integrates with | Model Context Protocol (MCP) | 等待上限作用于 MCP 服务器连接阶段 |
-| 损坏 transcript 自愈与 tool_use_id 400 终止循环 | integrates with | 会话恢复 Resume/Continue | 自愈机制保障会话恢复时记录可用 |
-| MCP 403 insufficient_scope 错误命名缺失权限 | connects via | Model Context Protocol (MCP) | 权限不足错误经由 MCP 连接报告 |
-| 托管 Hook URL / 环境变量 / 渠道插件不可读时默认拒绝 | constrained by | 权限与沙箱边界 | 托管白名单默认拒绝属权限沙箱边界 |
-| MCP 2026-07-28 协议 URL-mode 引导 | connects via | Model Context Protocol (MCP) | 协议版本条目挂接 MCP 协议本体 |
-| 全屏队友/代理消息点击展开（click-to-expand） | delegates to | 子代理编排 | 队友消息展开依托子代理/队友会话体系 |
-| 内存临界占用告警与安全释放步骤 | integrates with | 子代理独立 Auto Memory 目录 | 内存告警衔接记忆与会话资源管理 |
-| claudeCode.lockEditorGroups 编辑器组锁定开关 | integrates with | Claude Code IDE / Desktop / Web Surfaces | VS Code 设置项衔接 IDE 扩展界面 |
-| 云端 Routine 连接缺失时跳过并 72 小时重试 | integrates with | Channels 事件接入通道 | 云端 Routine 属于外部事件接入通道的定时任务形态 |
-| 云会话 diff 视图“Compare against”分支选择器 | integrates with | 会话分支 Branch / Fork | 分支对比衔接会话分支与 Git 工作流 |
-| Claude Tag Guests 访客作用域设置（Inherit/Allow/Channel only/Restrict） | constrained by | 权限与沙箱边界 | 访客作用域受权限与沙箱边界约束 |
-| Slack 实时进度清单字符上限与重发节流 | integrates with | Claude in Slack：频道/线程 @Claude 触发云会话 | 进度清单属于 Slack 频道会话表现 |
-| 代码审查发现条目措辞规范（受影响方/问题位置/修复前置） | integrates with | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 审查措辞服务于 PR 评审流程 |
-| 组织限额跳过审查的检查运行卡片与 PR 评论说明 | integrates with | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 限额卡片衔接 PR 评论与检查运行 |
-| 代码审查启动期瞬时失败等待重试 | integrates with | claude ultrareview 非交互代码审查 | 重试机制作用于代码审查命令 |
-| SDK 会话早退时延迟工具调用与已完成结果保留修复 | integrates with | Claude Agent SDK (TypeScript) | SDK 会话恢复能力归属 Agent SDK |
-| 长时工具调用转后台后保留最新 MCP 进度通知 | connects via | Model Context Protocol (MCP) | 进度通知依托 MCP 协议事件通道 |
-| 无状态远程 MCP Server 瞬时 404 后的可用性恢复 | connects via | Model Context Protocol (MCP) | 远程 Server 可用性恢复依托 MCP 连接层 |
-| 模型选择器跟随 ANTHROPIC_DEFAULT_HAIKU_MODEL 固定版本 | integrates with | modelPicker 模型选择器列表与替换标志 | 选择器修复衔接模型选择器设置 |
-| 模型回退期间动态工作流各代理模型一致性修复 | integrates with | Workflow 动态工作流工具 | 动态工作流模型指派衔接工作流工具 |
-| --plugin-dir 加载失败条目携带目录路径 | integrates with | --plugin-dir 目录/zip 本地插件加载 | 错误路径字段归属插件目录加载标志 |
-| idle_prompt 通知钩子在后台代理运行期间不再触发 | integrates with | 子代理编排 | 钩子触发时机与后台子代理运行状态相关 |
-| InstructionsLoaded 钩子补全 agent_id / agent_type 与 effort 字段 | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | 指令加载事件衔接 CLAUDE.md 层级 |
-| claude mcp serve 下 Agent 工具可用子代理类型修复 | integrates with | claude mcp serve 将 Claude Code 自身作为 MCP Server | Agent 列表修复发生在 MCP Server 模式下 |
-| 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server | connects via | MCP stdio 本地进程传输 | 首轮等待规则作用于 stdio 传输 Server |
-| You should know 备注按决策归属切换人称 | integrates with | You should know 内置监督侧代理 | 备注人称归属属于监督侧代理输出行为 |
-| Artifact 数据库写入超限错误提示容量与释放方式 | integrates with | Artifact 制品发布工具 | 容量错误属于 Artifact 制品工具的数据层 |
-| 自托管 runner 内置 gh api 拒绝命令的等价命令打印与分页跟随 | integrates with | claude self-hosted-runner 自托管环境注册进程 | gh api 能力归属自托管 runner |
-| Remote Control 服务端凭据过期期间会话保持连接 | integrates with | Remote Control 跨设备会话遥控 | 凭据续期衔接 Remote Control 跨设备会话 |
-| 后台命令时限仅适用于无人值守会话 | constrained by | 权限与沙箱边界 | 时限规则受运行形态与权限边界约束 |
-| 组织关闭用量额度请求时 /usage-credits 提示适配 | integrates with | Claude Model / Managed Model Channel | 额度提示衔接模型服务计费通道 |
-| effortSlider 快捷键动作（decrease/increase/toggleUltracode） | integrates with | 可复用技能工作流 | 快捷键动作衔接技能/命令配置层 |
-| /rate-limit-options 用量限制命令入口 | integrates with | 上下文清理 Clear | 命令入口挂接会话命令体系 |
-| /mcp reconnect all 交互式终端批量重连命令 | connects via | Model Context Protocol (MCP) | 重连命令经 MCP 协议通道 |
-| 网关花费限额美元字段（used_usd/limit_usd/period） | integrates with | Claude Model / Managed Model Channel | 花费字段对接模型服务计费统计 |
-| Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 | connects via | Claude Model / Managed Model Channel | 模型条目归属模型服务通道 |
-| 工作区外读取“本次允许、下次再问”审批选项 | constrained by | 手动审批模式 Manual | 审批选项受权限沙箱边界约束 |
-| fork 子代理保留父会话计划模式 / dontAsk 模式 | integrates with | Fork 模式与子代理等待开关 | fork 模式权限模式保留机制 |
-| 会话中途切换模型后输出限额与压缩窗口沿用修复 | integrates with | 上下文压缩 Compact | 模型切换影响压缩窗口与限额配置 |
-| 内联脚本沙箱自动放行不再因等号重复审批 | constrained by | 手动审批模式 Manual | 内联脚本审批属权限沙箱流程 |
-| Remote Control 附件下载失败重试（最多两次） | integrates with | Remote Control 跨设备会话遥控 | 附件重试属遥控会话通道 |
-| 会话中途关闭 MCP 服务器后工具残留修复 | connects via | Model Context Protocol (MCP) | 工具残留修复依托 MCP 连接状态 |
-| MCP 列表输出转义字符与换行清理修复 | connects via | Model Context Protocol (MCP) | 列表输出清理属 MCP CLI 命令层 |
-| class:PermissionMode | instance of | acceptEdits 自动接受编辑模式 | 权限模式类到 acceptEdits 实例的归类 |
+| CLAUDE.md / AGENTS.md 项目指令记忆 | 暴露能力 | 会话记录与上下文衔接 | 项目指令在会话启动时进入上下文，随 transcript 衔接后续对话 |
+| Auto Memory 自动记忆 | 暴露能力 | 会话记录与上下文衔接 | 自动记忆索引和主题文件在需要时读入会话上下文 |
+| 会话记录与上下文衔接 | 经由协议连通 | CLAUDE.md / AGENTS.md 项目指令记忆 | 历史消息与指令文件共同构成当前上下文 |
+| 压缩、清理与上下文窗口管理 | 集成 | 会话记录与上下文衔接 | 压缩保留摘要，清理重置窗口；根目录指令可重新注入 |
+| 文件读取工具 Read | 依赖 | 会话记录与上下文衔接 | 读取结果进入会话记录和后续上下文 |
+| 文件编辑工具 Edit / Write / NotebookEdit | 暴露能力 | 跨文件修改 | 编辑工具完成跨文件修改 |
+| Shell 执行 Bash / PowerShell / Monitor | 暴露能力 | Git 分支、提交与 PR 协作 | Shell 命令驱动构建、测试和 Git 操作 |
+| 文件搜索 Glob / Grep | 暴露能力 | 代码库理解与搜索 | 文件与内容搜索支撑代码库理解 |
+| WebFetch / WebSearch | 暴露能力 | 代码库理解与搜索 | 网页资料补充外部上下文 |
+| Agent / SendMessage / ListAgents | 暴露能力 | 子代理编排 | 子代理/队友拆分任务并回传结果 |
+| MCP 资源与工具调用 | 集成 | Model Context Protocol (MCP) | 管理 MCP Server 资源、连接等待和资源读取 |
+| Hooks 生命周期钩子 | 受边界约束 | 权限与沙箱边界 | Hook 在权限闸门前后拦截或记录工具动作 |
+| CLAUDE.md / AGENTS.md 项目指令记忆 | 受边界约束 | 许可证与商用条款边界 | 指令文档是行为引导；强制拦截需用 PreToolUse Hook / 权限规则 |
+| Auto Memory 自动记忆 | 受边界约束 | 网络与外部服务边界 | 自动记忆是机器本地 Markdown，不跨机器或云环境同步 |
+| Claude Code CLI | 集成 | 终端 CLI 形态 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
+| Claude Code CLI | 集成 | VS Code / Cursor 扩展 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
+| Claude Code CLI | 集成 | JetBrains IDE 插件 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
+| Claude Code CLI | 集成 | 桌面应用 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
+| Claude Code CLI | 集成 | Web 浏览器形态 | 同一底层引擎；CLAUDE.md、设置、MCP Server 跨形态复用 |
+| 本地 transcript 会话记录 | 委派 | 会话恢复 Resume/Continue | transcript 记录支撑恢复入口 |
+| 会话分支 Branch / Fork | 依赖 | 本地 transcript 会话记录 | 分支复制 transcript 历史，原会话保持不变 |
+| 上下文压缩 Compact | 经由协议连通 | 会话记录与上下文衔接 | 压缩在 transcript 历史上生成摘要替换 |
+| 上下文清理 Clear | 经由协议连通 | 会话记录与上下文衔接 | 清理前保存前一会话记录，可恢复 |
+| 手动审批模式 Manual | 受边界约束 | PreToolUse | PreToolUse 决策可覆盖或补充权限审批 |
+| 自动分类模式 Auto | 受边界约束 | PermissionRequest / PermissionDenied | PermissionDenied 节点与分类器判定衔接 |
+| 计划模式 Plan | 暴露能力 | 计划模式与 Worktree 工具 | 计划模式由 EnterPlanMode/ExitPlanMode 工具驱动 |
+| SessionStart / Setup | 集成 | 本地 transcript 会话记录 | 会话开始/恢复事件与 transcript 状态衔接 |
+| PreToolUse | 集成 | Agent / SendMessage / ListAgents | 工具名匹配规则同时作用于内置工具与 MCP 工具 |
+| PostToolUse / PostToolUseFailure / PostToolBatch | 集成 | Monitor 后台监控工具 | 工具结果回传与后台监控输出衔接 |
+| 可复用技能工作流 | 集成 | Skill / Plugin 检索与执行 | 技能经 Skill 工具在主会话执行 |
+| 插件打包单元 | 捆绑 | 可复用技能工作流 | 插件打包技能、代理、Hooks、MCP Server |
+| 插件打包单元 | 捆绑 | Hooks 生命周期钩子 | 插件可携带 Hooks 配置 |
+| AGENTS.md 指令文件 | 经由协议连通 | CLAUDE.md / AGENTS.md 项目指令记忆 | AGENTS.md 与 CLAUDE.md 可同时加载；目录顺序先 CLAUDE.md 后 AGENTS.md |
+| CLAUDE.local.md 本地私有指令 | 经由协议连通 | CLAUDE.md / AGENTS.md 项目指令记忆 | 本地私有指令与项目指令同级加载 |
+| Auto Memory 主题文件 | 经由协议连通 | Auto Memory 自动记忆 | 主题文件是 Auto Memory 的按需读取条目 |
+| Artifact 制品发布工具 | 集成 | 定时、通知与反馈工具 | 制品发布与通知/反馈工具组衔接 |
+| AskUserQuestion 提问工具 | 集成 | Agent / SendMessage / ListAgents | 提问与代理消息通信衔接 |
+| LSP 语言服务器工具 | 集成 | 文件读取工具 Read | 代码智能基于文件读取结果 |
+| Monitor 后台监控工具 | 集成 | Shell 执行 Bash / PowerShell / Monitor | 后台监控建立在 Shell 命令执行之上 |
+| Task 任务清单工具组 | 集成 | Agent / SendMessage / ListAgents | 任务清单与子代理消息衔接 |
+| Workflow 动态工作流工具 | 委派 | 子代理编排 | 工作流后台编排多个子代理并合并结果 |
+| RemoteTrigger 云端定时任务工具 | 集成 | 定时、通知与反馈工具 | 云端定时任务与本地通知推送衔接 |
+| SendMessage 跨代理/会话消息 | 集成 | Agent / SendMessage / ListAgents | 跨代理/会话消息复用 Agent 通信通道 |
+| ListAgents 代理列表工具 | 集成 | Agent / SendMessage / ListAgents | 代理列表为 SendMessage 提供可选目标 |
+| WaitForMcpServers 等待 MCP 服务 | 经由协议连通 | MCP 资源与工具调用 | 等待后台 MCP Server 连接完成后使用其工具 |
+| anthropics/claude-code-action | 集成 | GitLab CI/CD 流水线集成 | GitHub Action 与 GitLab CI/CD 为并列 CI 集成通道 |
+| 云端定时任务 Cloud Scheduled Tasks | 依赖 | Claude Model / Managed Model Channel | 云端定时任务由模型服务驱动执行 |
+| 桌面本地定时任务 Desktop Scheduled Tasks | 集成 | CLI 会话内 /loop 轮询 | 桌面本地任务与会话内 /loop 为不同节奏层级 |
+| GitHub Action 交互模式 | 集成 | anthropics/claude-code-action | 交互模式是 Action 的运行形态之一 |
+| GitHub Action 自动化模式 | 集成 | anthropics/claude-code-action | 自动化模式是 Action 的运行形态之一 |
+| ListMcpResourcesTool MCP 资源列表工具 | 经由协议连通 | MCP 资源与工具调用 | 列出 MCP 资源属于 MCP 资源接入能力 |
+| ReadMcpResourceTool MCP 资源读取工具 | 经由协议连通 | MCP 资源与工具调用 | 按 URI 读取 MCP 资源 |
+| ReportFindings 代码审查结论工具 | 集成 | Agent / SendMessage / ListAgents | 审查结论结构化交付，衔接代理消息通道 |
+| ScheduleWakeup 自节奏循环唤醒工具 | 集成 | CLI 会话内 /loop 轮询 | 为 /loop 自节奏循环安排下一次唤醒 |
+| SearchPlugins 插件目录检索工具 | 集成 | Skill / Plugin 检索与执行 | 插件检索属于技能/插件能力组 |
+| SearchSkills 技能目录检索工具 | 集成 | Skill / Plugin 检索与执行 | 技能检索属于技能/插件能力组 |
+| SubagentHandback 子代理结果回交工具 | 委派 | 子代理编排 | 子代理结果回交依托子代理编排 |
+| TaskGet 任务详情工具 | 集成 | Task 任务清单工具组 | 任务详情查询属于 Task 工具组 |
+| TaskOutput 后台任务输出工具 | 集成 | Task 任务清单工具组 | 后台任务输出读取；该工具已移除，由 Read 替代 |
+| ToolSearch 延迟工具检索加载工具 | 集成 | MCP 资源与工具调用 | 延迟工具检索与按需加载；启用时承担 MCP 等待职责 |
+| EndConversation 结束会话工具 | 集成 | Hooks 生命周期钩子 | EndConversation 跳过 PreToolUse/PostToolUse 两个钩子事件 |
+| 绕过权限 BypassPermissions | 受边界约束 | 权限与沙箱边界 | 绕过审批受权限沙箱与启动规则约束；不绕过边界条款 |
+| UserPromptSubmit / UserPromptExpansion | 集成 | Hooks 生命周期钩子 | 提示提交到模型处理前的钩子事件 |
+| FileChanged | 集成 | 文件读取工具 Read | 文件变更后触发；只读通知，不阻断写入 |
+| PreSkillShellCommand | 集成 | Skill / Plugin 检索与执行 | 技能 Shell 命令运行前拦截；归属技能/插件钩子链路 |
+| Remote Control 跨设备会话遥控 | 集成 | Claude Code CLI | 跨设备遥控连接到本机 Claude Code 会话 |
+| Dispatch 任务派发通道 | 集成 | Claude Code CLI | 手机派发任务在桌面会话打开 |
+| Channels 事件接入通道 | 经由协议连通 | Model Context Protocol (MCP) | 外部事件通道经标准接入推入会话；与 MCP 事件接入对齐 |
+| EnterWorktree 进入 Git Worktree 工具 | 集成 | 计划模式与 Worktree 工具 | 进入 worktree 与计划 worktree 工具属同一 git 工作树链路 |
+| ExitWorktree 退出 Worktree 工具 | 集成 | 计划模式与 Worktree 工具 | 退出 worktree 回到原目录；子代理独立目录下不可用 |
+| EnterWorktree 进入 Git Worktree 工具 | 依赖 | Git 分支、提交与 PR 协作 | 依托 git 工作流隔离能力 |
+| REPL JavaScript 执行工具 | 受边界约束 | 权限与沙箱边界 | REPL 内工具调用同样经过权限检查 |
+| SendFeedback 反馈草稿工具 | 集成 | Agent / SendMessage / ListAgents | 反馈草稿经代理消息通道排队，待用户审阅后发送 |
+| SendUserFile 文件送达工具 | 集成 | Artifact 制品发布工具 | 制品文件送达依托工件产出链路 |
+| ShareOnboardingGuide 入职指南分享工具 | 集成 | Skill / Plugin 检索与执行 | 入职指南分享由 /team-onboarding 调用，属团队技能链路 |
+| SuggestPluginInstall 插件建议卡片工具 | 集成 | Skill / Plugin 检索与执行 | 插件建议卡片与插件目录检索同会话可用 |
+| SuggestSkills 技能建议卡片工具 | 集成 | Skill / Plugin 检索与执行 | 技能建议卡片与技能目录检索同会话可用 |
+| Product | 归类为 | Claude Code CLI | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | Claude Code IDE / Desktop / Web Surfaces | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Claude Agent SDK (Python wrapper) | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Claude Agent SDK (TypeScript) | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ClientSDK | 归类为 | Anthropic Client SDK (Python / TypeScript) | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | 归类为 | Model Context Protocol (MCP) | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SDKImplementation | 归类为 | MCP TypeScript SDK | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SDKImplementation | 归类为 | MCP Python SDK | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | anthropics/claude-code-action | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Claude Model / Managed Model Channel | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 代码库理解与搜索 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 跨文件修改 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Git 分支、提交与 PR 协作 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 子代理编排 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP 外部工具与上下文接入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Skills、Hooks、Memory 与插件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 许可证与商用条款边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 权限与沙箱边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 网络与外部服务边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 商标与品牌边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| RepositoryArtifact | 归类为 | anthropics/claude-code public repository | 类到实例的层级归类关系，供按类查询其全部实例 |
+| RepositoryArtifact | 归类为 | @anthropic-ai/claude-code npm package | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE.md / AGENTS.md 项目指令记忆 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Auto Memory 自动记忆 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 会话记录与上下文衔接 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 压缩、清理与上下文窗口管理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 文件读取工具 Read | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 文件编辑工具 Edit / Write / NotebookEdit | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Shell 执行 Bash / PowerShell / Monitor | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 文件搜索 Glob / Grep | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | WebFetch / WebSearch | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agent / SendMessage / ListAgents | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP 资源与工具调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 计划模式与 Worktree 工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Skill / Plugin 检索与执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 定时、通知与反馈工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Hooks 生命周期钩子 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | 终端 CLI 形态 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | VS Code / Cursor 扩展 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | JetBrains IDE 插件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | 桌面应用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | Web 浏览器形态 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 本地 transcript 会话记录 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 会话恢复 Resume/Continue | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 会话分支 Branch / Fork | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 上下文压缩 Compact | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 上下文清理 Clear | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 手动审批模式 Manual | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 自动分类模式 Auto | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 计划模式 Plan | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 绕过权限 BypassPermissions | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | SessionStart / Setup | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | UserPromptSubmit / UserPromptExpansion | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | PreToolUse | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | PostToolUse / PostToolUseFailure / PostToolBatch | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | PermissionRequest / PermissionDenied | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | FileChanged | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | PreSkillShellCommand | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | 可复用技能工作流 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件打包单元 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | AGENTS.md 指令文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | CLAUDE.local.md 本地私有指令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | Auto Memory 主题文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Artifact 制品发布工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | AskUserQuestion 提问工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | LSP 语言服务器工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Monitor 后台监控工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Task 任务清单工具组 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Workflow 动态工作流工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | RemoteTrigger 云端定时任务工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | SendMessage 跨代理/会话消息 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | ListAgents 代理列表工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | WaitForMcpServers 等待 MCP 服务 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | GitLab CI/CD 流水线集成 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | Remote Control 跨设备会话遥控 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | Dispatch 任务派发通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | Channels 事件接入通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 云端定时任务 Cloud Scheduled Tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 桌面本地定时任务 Desktop Scheduled Tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLI 会话内 /loop 轮询 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | GitHub Action 交互模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | GitHub Action 自动化模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | EndConversation 结束会话工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | EnterWorktree 进入 Git Worktree 工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | ExitWorktree 退出 Worktree 工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | ListMcpResourcesTool MCP 资源列表工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | ReadMcpResourceTool MCP 资源读取工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | REPL JavaScript 执行工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | ReportFindings 代码审查结论工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | ScheduleWakeup 自节奏循环唤醒工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | SearchPlugins 插件目录检索工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | SearchSkills 技能目录检索工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | SendFeedback 反馈草稿工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | SendUserFile 文件送达工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | ShareOnboardingGuide 入职指南分享工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | SubagentHandback 子代理结果回交工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | SuggestPluginInstall 插件建议卡片工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | SuggestSkills 技能建议卡片工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | TaskGet 任务详情工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | TaskOutput 后台任务输出工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | ToolSearch 延迟工具检索加载工具 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Managed Agents 托管代理 | 依赖 | Claude Model / Managed Model Channel | 托管 harness 依托 Claude 模型服务运行 |
+| Managed Agents 托管代理 | 受边界约束 | 权限与沙箱边界 | 托管与自托管沙箱构成执行隔离边界 |
+| CLI 子进程调用模式（-p / JSON 输出） | 集成 | Claude Code CLI | 子进程模式复用同一 CLI 代理循环与内置工具 |
+| CLI 子进程调用模式（-p / JSON 输出） | 经由协议连通 | Model Context Protocol (MCP) | 子进程驱动的代理仍可经 MCP 接入外部工具 |
+| Bash Shell 命令执行工具 | 集成 | Monitor 后台监控工具 | Monitor 后台命令沿用 Bash 同一套权限规则 |
+| Bash Shell 命令执行工具 | 集成 | Agent / SendMessage / ListAgents | Shell 执行结果进入代理会话上下文 |
+| Glob 文件模式匹配工具 | 集成 | 代码库理解与搜索 | 文件模式搜索支撑代码库理解 |
+| Grep 文件内容搜索工具 | 集成 | 代码库理解与搜索 | 内容搜索支撑代码库理解 |
+| ListPlugins 插件列表工具 | 集成 | Skill / Plugin 检索与执行 | 插件列表与插件目录检索同属插件能力组 |
+| ListSkills 技能列表工具 | 集成 | Skill / Plugin 检索与执行 | 技能列表与技能目录检索同属技能能力组 |
+| PushNotification 桌面/手机推送通知工具 | 集成 | 定时、通知与反馈工具 | 推送通知归入定时/通知工具组 |
+| Skill 技能执行工具 | 集成 | Skill / Plugin 检索与执行 | 技能执行经 Skill 工具在主会话运行 |
+| TaskCreate 任务清单创建工具 | 集成 | Task 任务清单工具组 | TaskCreate 隶属任务清单工具组 |
+| TaskList 任务清单列表工具 | 集成 | Task 任务清单工具组 | TaskList 隶属任务清单工具组 |
+| TaskStop 后台任务停止工具 | 集成 | Task 任务清单工具组 | TaskStop 隶属任务清单工具组 |
+| TaskUpdate 任务状态更新工具 | 集成 | Task 任务清单工具组 | TaskUpdate 隶属任务清单工具组 |
+| TodoWrite 会话待办清单工具 | 集成 | Task 任务清单工具组 | TodoWrite 与 Task 工具组功能衔接，默认让位 |
+| 用户级用户设置文件 ~/.claude/settings.json | 依赖 | CLAUDE.md / AGENTS.md 项目指令记忆 | 设置文件与 CLAUDE.md 同属会话启动加载的配置层 |
+| 共享项目设置 .claude/settings.json | 集成 | 项目本地设置 .claude/settings.local.json | 共享项目设置被项目本地设置覆盖 |
+| 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 受边界约束 | 权限与沙箱边界 | 优先级栈中的权限规则受权限沙箱边界约束 |
+| PowerShell 原生命令执行工具 | 集成 | Bash Shell 命令执行工具 | PowerShell 与 Bash 同属命令执行工具族，平台原生命令通道 |
+| NotebookEdit Jupyter 单元格编辑工具 | 集成 | 文件编辑工具 Edit / Write / NotebookEdit | NotebookEdit 与文件编辑工具同属文件内容修改链路 |
+| propose_skills 技能建议卡片工具 | 集成 | ListSkills 技能列表工具 | propose_skills 与 ListSkills/SearchSkills 同属技能能力组 |
+| 托管设置 managed-settings.json / MDM / 控制台 | 受边界约束 | 权限与沙箱边界 | 托管策略下发的权限与合规约束受权限沙箱边界保护 |
+| 托管设置 managed-settings.json / MDM / 控制台 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 托管设置处于优先级栈最高层 |
+| 会话选择器 Session Picker | 集成 | 会话恢复 Resume/Continue | 选择器是 --resume 恢复入口之一 |
+| 会话命名与生成标题 | 集成 | 会话恢复 Resume/Continue | 会话名称作为 --resume / /resume 的恢复句柄 |
+| 检查点回溯 Checkpointing | 依赖 | 本地 transcript 会话记录 | 检查点回溯基于会话记录状态 |
+| 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | 经由协议连通 | 会话记录与上下文衔接 | 脚本接口读取 transcript 路径与结构化事件 |
+| Transcript 存储位置与保留配置 | 依赖 | CLAUDE.md / AGENTS.md 项目指令记忆 | 存储配置与 CLAUDE.md 同属配置/持久化层 |
+| Transcript 存储位置与保留配置 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 保留天数等配置经设置文件与优先级栈生效 |
+| SessionEnd 会话结束事件 | 集成 | 本地 transcript 会话记录 | 会话结束事件可触发 transcript 归档 |
+| capability-derived | 集成 | Hooks 生命周期钩子 | Stop 归属会话生命周期钩子链 |
+| capability-derived | 集成 | Hooks 生命周期钩子 | StopFailure 归属生命周期钩子链 |
+| capability-derived | 集成 | PushNotification 桌面/手机推送通知工具 | 通知事件衔接推送通知工具 |
+| MessageDisplay 消息展示事件 | 集成 | Agent / SendMessage / ListAgents | 消息展示事件衔接代理消息通道 |
+| capability-derived | 委派 | 子代理编排 | 子代理启动事件归属子代理编排 |
+| capability-derived | 委派 | 子代理编排 | 子代理停止事件归属子代理编排 |
+| capability-derived | 集成 | 上下文压缩 Compact | 压缩前事件衔接上下文压缩流程 |
+| capability-derived | 集成 | 上下文压缩 Compact | 压缩后事件衔接上下文压缩流程 |
+| capability-derived | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 配置变更事件与设置优先级栈衔接 |
+| capability-derived | 委派 | 子代理编排 | 队友空闲事件归属代理团队编排 |
+| capability-derived | 集成 | Task 任务清单工具组 | 任务创建事件衔接任务清单工具组 |
+| capability-derived | 集成 | Task 任务清单工具组 | 任务完成事件衔接任务清单工具组 |
+| PreModelSwitch 模型切换前事件 | 集成 | Claude Model / Managed Model Channel | 模型切换前事件衔接模型服务通道 |
+| PostModelSwitch 模型切换后事件 | 集成 | Claude Model / Managed Model Channel | 模型切换后事件衔接模型服务通道 |
+| InstructionsLoaded 指令文件加载事件 | 集成 | Hooks 生命周期钩子 | 指令加载事件归属会话生命周期钩子 |
+| InstructionsLoaded 指令文件加载事件 | 经由协议连通 | CLAUDE.md / AGENTS.md 项目指令记忆 | 触发于 CLAUDE.md / rules 文件进入上下文的时刻 |
+| CwdChanged 工作目录变更事件 | 集成 | Hooks 生命周期钩子 | 目录变更事件归属生命周期钩子 |
+| DirectoryAdded 工作目录添加事件 | 集成 | Hooks 生命周期钩子 | 目录添加事件归属生命周期钩子 |
+| WorktreeCreate 工作树创建事件 | 集成 | EnterWorktree 进入 Git Worktree 工具 | worktree 创建事件与进入 worktree 工具衔接 |
+| WorktreeRemove 工作树移除事件 | 集成 | ExitWorktree 退出 Worktree 工具 | worktree 移除事件与退出 worktree 工具衔接 |
+| Elicitation MCP 用户输入请求事件 | 经由协议连通 | MCP 资源与工具调用 | MCP 输入请求经 MCP 接入通道触发 |
+| ElicitationResult MCP 输入结果事件 | 经由协议连通 | MCP 资源与工具调用 | MCP 输入结果回到 MCP 接入通道 |
+| 脚本结构化会话接口 -p JSON / stream-json | 经由协议连通 | 本地 transcript 会话记录 | 结构化输出依托 transcript 记录的会话数据 |
+| /export 会话导出 | 集成 | 本地 transcript 会话记录 | 导出基于本地 transcript 会话记录渲染 |
+| 会话恢复 Resume/Continue | 集成 | 脚本结构化会话接口 -p JSON / stream-json | --resume 可配合 -p 结构化接口向既有会话追问 |
+| MEMORY.md 记忆索引文件 | 集成 | Auto Memory 主题文件 | 索引登记各主题文件位置；主题文件按需回读 |
+| MEMORY.md 记忆索引文件 | 依赖 | Auto Memory 自动记忆 | MEMORY.md 是 auto memory 目录的索引入口 |
+| 记忆文件 frontmatter 与 modified 时间戳 | 集成 | Auto Memory 主题文件 | frontmatter 写入每个主题记忆文件的类型与时间戳 |
+| 子代理独立 Auto Memory 目录 | 委派 | 子代理编排 | 子代理记忆目录依托子代理编排；fork 继承父对话上下文 |
+| 记忆保留与 transcript 清理扫描 | 集成 | Transcript 存储位置与保留配置 | 保留扫描作用于 transcript 存储；记忆文件被排除在清理范围外 |
+| 压缩后指令重读重注入机制 | 集成 | 上下文压缩 Compact | 压缩触发根目录指令重读重注入；衔接上下文窗口管理 |
+| 按需记忆回读（文件工具触发） | 集成 | 文件读取工具 Read | 按需回读经标准文件读取工具触发 |
+| 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | 经由协议连通 | Auto Memory 自动记忆 | 作用域规则约束 auto memory 目录的共享边界 |
+| Explore 只读探索子代理 | 委派 | 子代理编排 | Explore 隶属子代理编排 |
+| Plan 计划研究子代理 | 委派 | 子代理编排 | Plan 隶属子代理编排 |
+| General-purpose 通用子代理 | 委派 | 子代理编排 | General-purpose 隶属子代理编排 |
+| 子代理定义（prompt/frontmatter 字段集） | 集成 | 子代理作用域：用户/项目/托管/插件/CLI 临时 | 定义字段配合作用域层级确定加载方式 |
+| 委派模式：自然语言 / @-mention / 会话级 --agent | 集成 | Agent / SendMessage / ListAgents | 委派模式衔接代理消息通道 |
+| 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 集成 | 子代理独立 Auto Memory 目录 | 上下文注入与子代理记忆目录衔接 |
+| Fork 模式与子代理等待开关 | 集成 | 会话分支 Branch / Fork | fork 模式与会话分支衔接 |
+| 恢复状态还原：历史/中断工具/模型/后台任务 | 集成 | 会话恢复 Resume/Continue | 状态还原是 Resume/Continue 机制 |
+| 恢复时权限模式还原规则 | 受边界约束 | 计划模式 Plan | 计划模式恢复受权限模式约束 |
+| 标题生成：后台小模型摘要首条提示 | 集成 | 会话命名与生成标题 | 标题生成衔接命名机制 |
+| 会话清理：claude purge / claude rm | 集成 | Transcript 存储位置与保留配置 | 清理作用于 transcript 存储与保留范围 |
+| You should know 内置监督侧代理 | 委派 | 子代理编排 | 监督侧代理依托子代理编排 |
+| agent.spawn 队友派生与代理状态查询 | 集成 | ListAgents 代理列表工具 | 队友派生衔接代理名册查询 |
+| OpenTelemetry user_prompt prompt_text 字段 | 集成 | 会话记录与上下文衔接 | 可观测事件与会话记录衔接 |
+| MCP 断线通知与自动重连放弃提示 | 经由协议连通 | Model Context Protocol (MCP) | 断线通知依托 MCP 连接状态 |
+| 按模型保存自动压缩窗口 | 集成 | 上下文压缩 Compact | 按模型压缩窗口衔接压缩机制 |
+| 社区泄露源码事件背景（2026-03 npm source map） | 受边界约束 | 许可证与商用条款边界 | 泄露背景受许可证边界约束 |
+| 未公开内部特性（社区传闻，官方文档未列） | 受边界约束 | 社区泄露源码事件背景（2026-03 npm source map） | 内部传闻挂接到泄露事件背景 |
+| 系统提示词分段构建与缓存分界（社区逆向观察） | 集成 | 会话记录与上下文衔接 | 提示词构建与会话上下文组装主题关联 |
+| 两段式自动审批分类器（社区逆向观察） | 受边界约束 | 权限与沙箱边界 | 审批分类器观察属权限沙箱边界主题 |
+| 社区第三方重实现项目（非 Anthropic 官方） | 受边界约束 | 许可证与商用条款边界 | 第三方重实现受独立许可证边界约束 |
+| 第三方客户端限制与请求校验（社区逆向观察） | 受边界约束 | 网络与外部服务边界 | 客户端校验属网络与外部服务边界主题 |
+| Claude Mods 插件深度行为修改机制 | 集成 | 插件打包单元 | Mods 依托插件打包体系加载 |
+| LLM 网关提示头（类/类型/时长/压缩标记） | 经由协议连通 | Claude Model / Managed Model Channel | 网关头经模型调用通道透传 |
+| 堆叠权限请求计数提示（如 2 of 5） | 受边界约束 | 权限与沙箱边界 | 权限计数提示服务于审批流程 |
+| Allow 权限规则（免手动审批） | 受边界约束 | 权限与沙箱边界 | allow 规则受权限沙箱边界约束 |
+| Ask 权限规则（每次确认） | 受边界约束 | 权限与沙箱边界 | ask 规则受权限沙箱边界约束 |
+| Deny 权限规则（阻止调用） | 受边界约束 | 权限与沙箱边界 | deny 规则受权限沙箱边界约束 |
+| 权限规则求值顺序：deny → ask → allow | 集成 | Deny 权限规则（阻止调用） | 求值顺序决定 deny/ask/allow 命中结果 |
+| 权限规则求值顺序：deny → ask → allow | 集成 | Allow 权限规则（免手动审批） | 求值顺序衔接 allow 规则 |
+| 工具输入参数匹配规则 Tool(param:value) | 集成 | Ask 权限规则（每次确认） | 参数匹配作用于 ask/deny 规则 |
+| 工具输入参数匹配规则 Tool(param:value) | 集成 | Deny 权限规则（阻止调用） | 参数匹配作用于 deny 规则 |
+| 权限规则通配符模式（* 与 :* 后缀） | 集成 | 工具输入参数匹配规则 Tool(param:value) | 通配符是参数与命令模式匹配的组成部分 |
+| 附加工作目录权限范围 | 集成 | 权限与沙箱边界 | 目录范围属于沙箱文件系统边界 |
+| 命令行 --settings 会话级覆盖 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 命令行覆盖位于优先级栈第二层 |
+| 环境变量与设置键配对覆盖 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 环境变量配对关系与设置层级栈并列生效 |
+| 列表型设置键合并而非覆盖 | 集成 | 共享项目设置 .claude/settings.json | 列表合并衔接共享项目设置文件 |
+| 云会话设置可达范围 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 云会话仅接收服务器托管设置 |
+| 云会话设置可达范围 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 设置范围衔接云会话运行形态 |
+| 工作流：代码库概览与定位相关代码 | 集成 | 代码库理解与搜索 | 概览工作流依托代码库理解能力 |
+| 工作流：错误复现与修复 | 集成 | 跨文件修改 | 修复工作流衔接多文件编辑能力 |
+| 工作流：安全重构 | 集成 | 跨文件修改 | 重构工作流衔接多文件编辑能力 |
+| 工作流：测试补全与用例生成 | 集成 | 跨文件修改 | 测试生成衔接编辑能力 |
+| 工作流：变更总结与 PR 创建 | 集成 | Git 分支、提交与 PR 协作 | PR 工作流依托 Git 协作流程 |
+| 工作流：文档补全与规范核对 | 集成 | 代码库理解与搜索 | 文档工作流依托代码库理解 |
+| 工作流：图片作为上下文输入 | 集成 | Artifact 制品发布工具 | 图片上下文衔接消息与产物输入通道 |
+| 工作流：worktree 并行会话隔离 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 并行会话依托 worktree 工具 |
+| 工作流：编辑前计划评审 | 受边界约束 | 计划模式 Plan | 计划评审工作流受计划权限模式约束 |
+| 工作流：管道输入与非交互批处理 | 集成 | GitHub Action 自动化模式 | 管道批处理衔接自动化运行形态 |
+| 工作流：错误复现与修复 | 委派 | Explore 只读探索子代理 | 排查可委派只读探索子代理 |
+| 工作流：代码库概览与定位相关代码 | 委派 | Explore 只读探索子代理 | 概览探索可委派 Explore 子代理 |
+| Team lead 团队主会话（协调者） | 委派 | Teammate 独立队友会话 | 主会话派生并协调队友 |
+| Teammate 独立队友会话 | 通信 | Agent mailbox 消息邮箱（JSON 收件箱文件） | 队友经邮箱收发消息 |
+| 共享任务列表（pending/in-progress/completed/依赖阻塞） | 集成 | TaskCreate 任务清单创建工具 | 共享任务列表依托 Task 工具体系 |
+| 任务认领文件锁（防并发竞态） | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 文件锁保护任务认领操作 |
+| 队友上下文加载：项目上下文与派生提示，不带主会话历史 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 队友上下文加载规则与子代理上下文机制同源 |
+| 队友角色复用子代理定义 | 集成 | 子代理定义（prompt/frontmatter 字段集） | 队友角色复用子代理定义字段 |
+| Team lead 团队主会话（协调者） | 集成 | 子代理编排 | 团队协作与单会话子代理编排并列的两种协作形态 |
+| 检查点快照保留：最近 100 个检查点文件快照 | 集成 | 检查点回溯 Checkpointing | 快照保留规则属于检查点机制 |
+| /rewind 菜单操作：还原代码/对话/单向/总结 | 集成 | 检查点回溯 Checkpointing | 回退菜单项是检查点机制的交互入口 |
+| 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 受边界约束 | 权限与沙箱边界 | 追踪边界受会话文件操作范围约束 |
+| 检查点随会话持久化，恢复后仍可 /rewind | 集成 | 会话恢复 Resume/Continue | 检查点在会话恢复后仍可用 |
+| ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | 集成 | 用户级用户设置文件 ~/.claude/settings.json | 自持状态文件与用户配置文件同属配置持久化层 |
+| 托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁） | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 模型锁定规则隶属托管设置层级 |
+| 多云仓库云会话仅读取 enabledPlugins 与 extraKnownMarketplaces | 集成 | 云会话设置可达范围 | 云仓库可读键规则补充云会话设置可达范围 |
+| Read 文件读取工具 | 集成 | 代码库理解与搜索 | 读取文件支撑代码库理解 |
+| Write 文件创建/覆盖工具 | 集成 | 跨文件修改 | 整体写文件属于多文件编辑能力 |
+| Edit 定向编辑工具 | 集成 | 跨文件修改 | 片段编辑属于多文件编辑能力 |
+| WebFetch 网页内容抓取工具 | 集成 | MCP 外部工具与上下文接入 | 外部内容获取与工具通道并列于外部资源访问 |
+| WebSearch 网络搜索工具 | 集成 | MCP 外部工具与上下文接入 | 网络检索属外部信息获取通道 |
+| EnterPlanMode 进入计划模式工具 | 集成 | 计划模式与 Worktree 工具 | 进入计划模式衔接计划与 worktree 工具组 |
+| ExitPlanMode 提交计划审批并退出计划模式工具 | 受边界约束 | 计划模式 Plan | 退出计划模式受计划权限模式约束 |
+| Agent 子代理派生工具 | 委派 | 子代理编排 | Agent 工具是子代理委派入口 |
+| CronCreate 会话内定时任务创建工具 | 集成 | RemoteTrigger 云端定时任务工具 | 会话级 CronCreate 与云端 RemoteTrigger 并列于调度能力 |
+| CronDelete 会话内定时任务取消工具 | 集成 | RemoteTrigger 云端定时任务工具 | 取消会话任务与云端调度任务并列 |
+| CronList 会话内定时任务列表工具 | 集成 | RemoteTrigger 云端定时任务工具 | 列出会话任务与云端调度任务并列 |
+| RemoteTrigger 云端定时任务工具 | 集成 | RemoteTrigger 云端定时任务工具 | RemoteTrigger 即云端调度任务工具 |
+| default 手动权限模式（Manual 别名） | 受边界约束 | 权限与沙箱边界 | 手动模式属权限沙箱审批体系 |
+| 用户级设置 ~/.claude/settings.json | 集成 | Skills、Hooks、Memory 与插件 | 设置文件与 Hooks/技能/记忆配置同属运行配置层 |
+| 共享项目设置 .claude/settings.json | 集成 | Skills、Hooks、Memory 与插件 | 共享项目设置承载团队 Hooks 与插件配置 |
+| 项目本地设置 .claude/settings.local.json | 受边界约束 | 权限与沙箱边界 | 本地设置的 allow 规则属权限审批体系 |
+| 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | 集成 | 项目本地设置 .claude/settings.local.json | 优先级栈定义各设置文件覆盖关系 |
+| 列表型设置键合并而非整体覆盖 | 集成 | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | 列表合并规则衔接层级覆盖语义 |
+| /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | 集成 | 插件打包单元 | 配置菜单与插件/设置文件体系衔接 |
+| fallbackModel 有序回退模型链 | 集成 | Claude Model / Managed Model Channel | 回退模型链作用于模型选择通道 |
+| modelPicker 模型选择器列表与替换标志 | 集成 | Claude Model / Managed Model Channel | 选择器列表衔接模型选择 |
+| modelSettings 分模型设置（与 effortLevel 联合解析） | 集成 | Claude Model / Managed Model Channel | 分模型设置作用于模型运行配置 |
+| 托管设置优先级例外：限制性键可覆盖托管默认 | 受边界约束 | 权限与沙箱边界 | 限制性设置例外属权限与沙箱边界范畴 |
+| 环境变量与设置键配对覆盖规则（非层级栈） | 集成 | default 手动权限模式（Manual 别名） | 环境变量配对与手动默认模式设置共同决定运行配置 |
+| MCP stdio 本地进程传输 | 经由协议连通 | Model Context Protocol (MCP) | stdio 是 MCP 协议本地传输实现 |
+| MCP HTTP / SSE / WebSocket 远程传输 | 经由协议连通 | Model Context Protocol (MCP) | 远程传输是 MCP 协议网络实现 |
+| claude mcp add / add-json 配置命令 | 集成 | Model Context Protocol (MCP) | CLI 命令配置并挂载 MCP Server |
+| MCP roots/list 工作目录边界请求 | 经由协议连通 | Model Context Protocol (MCP) | roots/list 是 MCP 目录边界请求 |
+| stdio Server 断开时的进程信号收尾顺序 | 集成 | MCP stdio 本地进程传输 | 收尾顺序作用于 stdio Server 进程生命周期 |
+| 插件捆绑 MCP 的工具名与作用域命名规则 | 集成 | 插件打包单元 | 插件命名规则依托插件打包体系 |
+| claude mcp serve 将 Claude Code 自身作为 MCP Server | 经由协议连通 | Model Context Protocol (MCP) | 自身作为 Server 经 MCP 协议对外提供能力 |
+| --add-dir 附加工作目录授权 | 受边界约束 | 权限与沙箱边界 | 附加目录授权受文件访问沙箱约束 |
+| --advisor 服务端 advisor 工具模型指定 | 集成 | Claude Model / Managed Model Channel | advisor 模型经模型服务通道调用 |
+| --restricted 受限评测模式 | 受边界约束 | 权限与沙箱边界 | 受限模式由权限沙箱边界强制 |
+| --safe-mode 全自定义禁用排障模式 | 集成 | AGENTS.md 指令文件 | 安全模式禁用对象含 CLAUDE.md 指令文件 |
+| --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | 集成 | SendMessage 跨代理/会话消息 | 队友显示模式服务于代理团队协作通道 |
+| --system-prompt / --system-prompt-file / --system-prompt-snapshot | 集成 | 会话记录与上下文衔接 | 提示词配置与会话上下文组装衔接 |
+| --tools 内置工具允许清单限制 | 受边界约束 | 权限与沙箱边界 | 工具清单限制属权限边界范畴 |
+| --no-session-persistence 关闭会话落盘 | 集成 | Transcript 存储位置与保留配置 | 落盘开关作用于 transcript 存储 |
+| SDK 内置工具能力 | 集成 | Claude Agent SDK (TypeScript) | TS SDK 暴露内置工具集 |
+| SDK 内置工具能力 | 集成 | Claude Agent SDK (Python wrapper) | Python SDK 暴露内置工具集 |
+| SDK Hooks 生命周期钩子 | 集成 | Claude Agent SDK (TypeScript) | TS SDK 挂载生命周期 Hooks |
+| SDK 子代理派生能力 | 集成 | 子代理编排 | SDK 子代理依托子代理编排 |
+| SDK 权限控制能力 | 受边界约束 | 权限与沙箱边界 | SDK 权限控制受权限沙箱边界约束 |
+| SDK 会话持久与恢复能力 | 集成 | 会话恢复 Resume/Continue | SDK 会话衔接恢复机制 |
+| SDK 技能/命令/记忆自动加载 | 集成 | Auto Memory 自动记忆 | SDK 记忆加载衔接 Auto Memory |
+| SDK 插件打包加载能力 | 集成 | 插件打包单元 | SDK 插件依托插件打包体系 |
+| SDK 外接 MCP 工具能力 | 经由协议连通 | Model Context Protocol (MCP) | SDK 经 MCP 协议连接外部工具 |
+| SDK 成本与用量追踪 | 集成 | OpenTelemetry user_prompt prompt_text 字段 | 用量观测衔接 OpenTelemetry 事件 |
+| SDK 待办跟踪能力 | 集成 | Task 任务清单工具组 | 待办跟踪衔接任务工具 |
+| Action 交互模式（@claude 触发短语） | 集成 | Git 分支、提交与 PR 协作 | 交互模式衔接 Git issue/PR 协作流 |
+| Action 自动化模式（prompt 输入直跑） | 集成 | Workflow 动态工作流工具 | 自动化模式衔接动态工作流工具 |
+| 触发者写权限检查 | 受边界约束 | 权限与沙箱边界 | 触发权限检查属权限沙箱边界 |
+| 触发者人类身份检查（防机器人循环） | 受边界约束 | 权限与沙箱边界 | 防 bot 循环检查属权限边界 |
+| Action 常用输入参数集 | 集成 | Claude Agent SDK (TypeScript) | Action 参数透传 CLI 参数与 SDK 配置 |
+| 定时计划工作流运行（cron schedule） | 集成 | RemoteTrigger 云端定时任务工具 | 计划任务衔接定时调度能力 |
+| CI 凭证保密边界（GitHub Secrets） | 受边界约束 | 许可证与商用条款边界 | 凭证边界与许可证/合规边界并列受约束 |
+| SDK 实时流式响应接口 | 集成 | Claude Agent SDK (Python wrapper) | Python SDK 接收流式消息 |
+| SDK 实时流式响应接口 | 集成 | Claude Agent SDK (TypeScript) | TS SDK 接收流式消息 |
+| SDK 结构化输出接口 | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 结构化输出衔接脚本 JSON 结果格式 |
+| Hook 事件节奏：每会话级（SessionStart / SessionEnd） | 集成 | SessionStart / Setup | 会话级节奏承载 SessionStart 事件 |
+| Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | 集成 | SessionEnd 会话结束事件 | 回合级与会话级节奏同属 Hook 生命周期体系 |
+| Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse） | 集成 | PreSkillShellCommand | 工具调用级节奏覆盖工具与技能命令前置事件 |
+| UserPromptExpansion 提示词展开事件 | 集成 | Skills、Hooks、Memory 与插件 | 提示词展开事件属 Hooks 能力组 |
+| PermissionRequest 权限请求事件 | 受边界约束 | 权限与沙箱边界 | 权限请求事件受权限沙箱边界约束 |
+| PermissionDenied 自动模式拒绝事件 | 受边界约束 | 权限与沙箱边界 | 拒绝事件与重试标志属权限审批流程 |
+| PostToolUseFailure 工具失败事件 | 集成 | Skills、Hooks、Memory 与插件 | 失败后事件属 Hooks 能力组 |
+| PostToolUseFailure 后批量并行工具回调事件 | 集成 | Skills、Hooks、Memory 与插件 | 批量回调事件属 Hooks 能力组 |
+| Hook matcher 匹配组过滤层 | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 匹配组决定哪个处理器被触发 |
+| Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 集成 | Hook matcher 匹配组过滤层 | 处理器挂载在匹配组之下 |
+| Hook 决策优先级 deny > defer > ask > allow | 受边界约束 | 权限与沙箱边界 | Hook 决策优先级服务于权限审批边界 |
+| Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | 集成 | 可复用技能工作流 | frontmatter 字段定义技能工作流条目 |
+| 压缩后技能保留预算（每技能前 5000 tokens / 合计 25000） | 集成 | 上下文压缩 Compact | 技能保留预算衔接上下文压缩机制 |
+| 技能参数占位符 $ARGUMENTS | 集成 | Skill 技能执行工具 | 参数占位符在技能执行时替换 |
+| 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） | 集成 | 可复用技能工作流 | 旧命令文件作为技能兼容形态 |
+| disableBundledSkills 内置技能关闭设置 | 受边界约束 | 权限与沙箱边界 | 技能开关受设置与权限体系约束 |
+| 项目级 MCP 配置 .mcp.json（团队共享与审批） | 集成 | claude mcp add / add-json 配置命令 | 项目级文件由 mcp add --scope project 写入更新 |
+| type: sdk 进程内 Server（仅 SDK 宿主应用可注册） | 经由协议连通 | Claude Agent SDK (TypeScript) | 进程内服务器依托 SDK 宿主应用注册 |
+| MCP Server 来源 provenance（plugin/sdk/user/project 等） | 集成 | MCP 资源与工具调用 | 来源标注附着于 MCP 工具调用输入 |
+| 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 受边界约束 | 权限与沙箱边界 | 托管服务器清单受组织策略边界约束 |
+| claude agents 代理视图（后台会话监控与派发） | 集成 | ListAgents 代理列表工具 | 代理视图衔接代理名册工具 |
+| claude auth status 认证状态 JSON 查询 | 受边界约束 | 网络与外部服务边界 | 认证状态查询属于网络与外部服务边界 |
+| claude mcp login MCP Server OAuth 登录 | 经由协议连通 | Model Context Protocol (MCP) | MCP 登录走 MCP 协议 OAuth 流程 |
+| claude daemon run 前台运行监督进程 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 监督进程管理后台子代理会话上下文 |
+| claude self-hosted-runner 自托管环境注册进程 | 受边界约束 | 权限与沙箱边界 | 自托管 runner 受权限与沙箱边界约束 |
+| claude setup-token CI/脚本长生命周期令牌生成 | 受边界约束 | 许可证与商用条款边界 | CI 令牌受账户授权与许可证边界约束 |
+| claude import 跨代理配置导入 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | 导入配置写入用户级设置体系 |
+| claude doctor 安装与设置只读诊断 | 集成 | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | 诊断读取设置优先级栈 |
+| 定位相关代码（探索式窄化提问流程） | 集成 | 工作流：代码库概览与定位相关代码 | 窄化定位承接代码库概览流程 |
+| 笔记与非代码目录工作流 | 集成 | 代码库理解与搜索 | 非代码目录工作流依托代码库理解能力 |
+| 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | 集成 | 云端定时任务 Cloud Scheduled Tasks | 定时落点体系衔接云端调度 |
+| 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 衔接桌面调度 |
+| 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | 集成 | GitLab CI/CD 流水线集成 | 衔接 CI 流水线调度 |
+| 托管优先级例外：限制性值覆盖托管设置 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 例外规则依附托管设置层级 |
+| claude update 版本更新命令 | 集成 | Claude Code CLI | 版本更新命令属于 CLI 命令族 |
+| claude install [version] 原生二进制安装/重装 | 集成 | Claude Code CLI | 二进制安装命令属于 CLI 命令族 |
+| claude auth login 登录命令（--email/--sso/--console） | 集成 | claude auth status 认证状态 JSON 查询 | 登录与认证状态同属认证命令族 |
+| claude auth logout 登出命令 | 集成 | claude auth status 认证状态 JSON 查询 | 登出与认证状态同属认证命令族 |
+| claude attach 附加到后台会话 | 集成 | claude agents 代理视图（后台会话监控与派发） | 接入后台会话衔接代理视图 |
+| claude auto-mode defaults 内置分类规则导出 | 集成 | claude auto-mode reset 分类配置重置 | 默认规则导出与配置重置配对 |
+| claude daemon logs 后台监督进程日志跟随 | 集成 | claude daemon status 监督进程状态诊断 | 日志跟随与状态诊断同属监督进程命令族 |
+| claude daemon stop 停止监督进程 | 集成 | claude daemon status 监督进程状态诊断 | 停止监督进程衔接状态诊断 |
+| claude logs 后台会话近期输出查询 | 集成 | claude attach 附加到后台会话 | 会话输出查询与后台接入同属后台会话命令族 |
+| claude mcp logout 清除 MCP Server OAuth 凭证 | 集成 | claude mcp login MCP Server OAuth 登录 | 登出与登录同属 MCP 认证命令族 |
+| claude respawn 重启后台会话 | 集成 | claude attach 附加到后台会话 | 重启后台会话衔接会话接入 |
+| claude stop / kill 停止后台会话 | 集成 | claude respawn 重启后台会话 | 停止与重启同属后台会话生命周期命令族 |
+| claude ultrareview 非交互代码审查 | 集成 | 工作流：变更总结与 PR 创建 | 非交互审查衔接 PR 工作流 |
+| claude gateway 自托管 Claude apps 网关服务 | 经由协议连通 | Claude Model / Managed Model Channel | 网关服务经由模型服务通道部署 |
+| 裸工具名 Deny：整工具移出上下文 | 受边界约束 | Deny 权限规则（阻止调用） | 裸工具移除属于 Deny 规则行为类别 |
+| 工作区信任对话框与 allow 规则生效前提 | 受边界约束 | 权限与沙箱边界 | 信任对话框属权限沙箱准入环节 |
+| 受保护路径（.git / .claude 目录）写入限制 | 受边界约束 | 权限与沙箱边界 | 受保护路径写入限制归属权限沙箱边界 |
+| 阻塞型 Hook 优先于 Allow 规则 | 集成 | PreToolUse | 阻塞 Hook 经 PreToolUse 节点介入审批 |
+| 未匹配已知工具的规则启动告警 | 集成 | 命令行 --settings 会话级覆盖 | 规则拼写校验在设置加载阶段产生告警 |
+| Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS | 集成 | Team lead 团队主会话（协调者） | 实验开关控制 Lead 与队友团队启动 |
+| 代理面板：队友选择/消息/空闲折叠显示 | 集成 | Teammate 独立队友会话 | 面板展示与操作队友会话 |
+| 任务分派模式：Lead 指派与队友自认领 | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 认领模式作用于共享任务列表 |
+| Mailbox 条目格式校验与写失败语义 | 集成 | Agent mailbox 消息邮箱（JSON 收件箱文件） | 校验规则作用于 mailbox 文件 |
+| 团队本地存储布局：config.json 与 tasks 目录 | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 存储布局承载任务列表持久化 |
+| 会话与 PR 关联及 --from-pr 恢复 | 集成 | Git 分支、提交与 PR 协作 | 会话 PR 关联衔接 Git PR 协作流程 |
+| @ 文件/目录/MCP 资源引用语法与限制 | 集成 | Agent / SendMessage / ListAgents | @ 引用经消息输入进入会话上下文 |
+| 队友模型选择优先级（派生提示指定优先） | 集成 | Teammate 独立队友会话 | 模型选择作用于派生队友 |
+| MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 经由协议连通 | Model Context Protocol (MCP) | 状态分类依托 MCP 协议连接管理 |
+| MCP Server 注册作用域（local/project/user）与配置文件 | 集成 | 项目级 MCP 配置 .mcp.json（团队共享与审批） | 注册作用域衔接项目级 .mcp.json 配置 |
+| MCP OAuth 浏览器登录流程与静态 Token Header 备选 | 经由协议连通 | Model Context Protocol (MCP) | OAuth 登录经 MCP Server 认证通道 |
+| 网关 Bedrock assume_role 跨账号 IAM 角色 | 经由协议连通 | Claude Model / Managed Model Channel | 网关角色调用经模型服务通道 |
+| 网关 Bedrock 上游 guardrail {id,version} 绑定 | 受边界约束 | 网络与外部服务边界 | guardrail 作用于出站模型请求边界 |
+| settings attribution:false 隐藏提交与 PR 署名 | 集成 | Git 分支、提交与 PR 协作 | 署名开关作用于提交与 PR 流程 |
+| Remote 会话 Fast mode（host 设置或 /fast） | 集成 | Remote Control 跨设备会话遥控 | 快速模式覆盖 Remote Control 远程会话 |
+| claude plugin eval 插件评测套件运行 | 集成 | 插件打包单元 | 评测针对插件打包组件运行 |
+| /output-style 输出风格列表与切换 | 集成 | 会话记录与上下文衔接 | 输出风格作用于会话响应呈现 |
+| Bash 工具结果附带文件改动 diff（bashEditDiffEnabled） | 集成 | Glob 文件模式匹配工具 | diff 随 Bash 工具结果返回 |
+| OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY | 集成 | OpenTelemetry user_prompt prompt_text 字段 | 仓库属性与提示词字段同属可观测事件层 |
+| maxEffortLevel 设置限制努力级别上限 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | 努力上限与分模型设置联合解析 |
+| --system-prompt-snapshot off 每请求新鲜渲染提示词 | 集成 | 系统提示词分段构建与缓存分界（社区逆向观察） | 快照开关作用于提示词构建流程 |
+| 自动模式沙箱命令级 allowed_domains | 受边界约束 | 权限与沙箱边界 | 命令级域名放行归属权限沙箱边界 |
+| 子代理 omitClaudeMd 跳过用户/项目/本地 CLAUDE.md | 集成 | 子代理定义（prompt/frontmatter 字段集） | 字段属子代理定义 frontmatter |
+| Terminal CLI 终端命令行形态 | 集成 | Claude Code CLI | 终端形态即 CLI 运行载体 |
+| VS Code / Cursor 扩展 | 集成 | Claude Code IDE / Desktop / Web Surfaces | VS Code/Cursor 隶属 IDE 扩展形态 |
+| Web 浏览器形态 | 集成 | Remote Control 跨设备会话遥控 | Web 形态与跨设备会话遥控衔接 |
+| 原生安装脚本（install.sh / install.ps1 / install.cmd） | 捆绑 | Terminal CLI 终端命令行形态 | 安装脚本落地终端 CLI |
+| Homebrew 安装渠道（claude-code / claude-code@latest cask） | 依赖 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | Homebrew 渠道包装同一 CLI 制品 |
+| WinGet 安装渠道（Anthropic.ClaudeCode） | 依赖 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | WinGet 渠道包装同一 CLI 制品 |
+| --teleport 会话迁移（云端/移动端拉回终端） | 集成 | 会话恢复 Resume/Continue | 会话迁移依托恢复机制接续上下文 |
+| /desktop 终端会话移交桌面应用 | 集成 | 桌面应用 | 移交目标为桌面应用形态 |
+| 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 经由协议连通 | Claude Model / Managed Model Channel | 第三方提供商作为模型调用通道备选 |
+| Telegram 频道插件 | 集成 | Channels 事件接入通道 | Telegram 隶属 Channels 事件接入通道 |
+| Discord 频道插件 | 集成 | Channels 事件接入通道 | Discord 隶属 Channels 事件接入通道 |
+| iMessage 频道插件 | 集成 | Channels 事件接入通道 | iMessage 隶属 Channels 事件接入通道 |
+| Fakechat 本地演示频道 | 集成 | Channels 事件接入通道 | Fakechat 隶属 Channels 演示通道 |
+| 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） | 受边界约束 | 权限与沙箱边界 | 白名单准入受权限沙箱边界约束 |
+| 频道权限提示远程转发（permission relay） | 受边界约束 | 权限与沙箱边界 | 远程审批转发受权限边界约束 |
+| CLI 管道非交互批处理（-p 输入流串联） | 集成 | CLI 子进程调用模式（-p / JSON 输出） | 管道批处理衔接脚本结构化会话接口 |
+| 工作流：图片作为上下文输入 | 集成 | 会话记录与上下文衔接 | 图片条目进入会话上下文记录 |
+| @ 文件引用关闭开关（CLAUDE_CODE_DISABLE_FILE_MENTIONS） | 受边界约束 | 权限与沙箱边界 | 文件引用关闭配合读取权限规则 |
+| 基于文档的自身能力问答（/powerup 交互课程） | 集成 | 子代理编排 | 能力问答可委派子代理检索文档 |
+| MCP 状态：已连接但工具列表获取失败 | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 工具获取失败是连接状态分类的一种 |
+| MCP 状态：项目内禁用（disabledMcpServers） | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 禁用状态归入连接状态分类 |
+| MCP 状态：被企业托管策略阻止 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 托管策略阻止受托管设置边界约束 |
+| claude mcp remove 服务器移除命令 | 经由协议连通 | Model Context Protocol (MCP) | 移除命令作用于 MCP 服务器注册配置 |
+| claude mcp reset-project-choices 重置项目审批 | 集成 | 项目级 MCP 配置 .mcp.json（团队共享与审批） | 重置项目审批配合项目级 .mcp.json 审批流程 |
+| MCP 配置条目字段：HTTP url / stdio command+args | 集成 | type: sdk 进程内 Server（仅 SDK 宿主应用可注册） | 配置字段与服务器类型对应 |
+| CLAUDE.md 写入范围原则：只记录代码读不到的信息 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 写入原则衔接 CLAUDE.md 记忆文件 |
+| 具体提示词写法：文件、症状、验收标准前置 | 集成 | @ 文件/目录/MCP 资源引用语法与限制 | 素材交付衔接 @ 文件引用语法 |
+| 推理强度由 effort level 控制，普通措辞不提升档位 | 集成 | maxEffortLevel 设置限制努力级别上限 | 推理强度原则与最大 effort 级别设置衔接 |
+| .worktreeinclude 工作tree复制文件清单 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 文件清单配合 worktree 创建流程 |
+| /batch 大规模机械改动拆分工作流 | 集成 | 工作流：worktree 并行会话隔离 | 批量拆分依托并行 worktree 执行 |
+| /init 从代码库生成初始 CLAUDE.md | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | /init 生成 CLAUDE.md 起始版本 |
+| /btw 不入历史的快速问答 | 集成 | 本地 transcript 会话记录 | 快速问答不写入会话记录历史 |
+| /context all 确认已加载指令文件 | 集成 | 压缩后指令重读重注入机制 | 上下文查看衔接指令文件加载状态 |
+| 插件清单 .claude-plugin/plugin.json | 捆绑 | 插件打包单元 | 清单是插件打包目录的元数据载体 |
+| 插件市场 marketplace.json 目录仓库 | 暴露能力 | 插件打包单元 | 市场目录列出可安装插件条目 |
+| 市场分层：官方 / 社区 / 第三方 | 受边界约束 | 许可证与商用条款边界 | 市场分层受许可证与来源信任边界约束 |
+| 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 加载层级配合设置优先级栈 |
+| 插件安装作用域：用户 / 项目 / 本地 | 集成 | 项目本地设置 .claude/settings.local.json | 安装作用域与设置文件作用域对应 |
+| 插件上下文占用与用量计费 | 集成 | 会话记录与上下文衔接 | 上下文占用计入会话上下文预算 |
+| 指令确定性分层：模型决策 vs harness 强制 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 非确定性指令载体与 CLAUDE.md 衔接 |
+| 指令确定性分层：模型决策 vs harness 强制 | 受边界约束 | 权限与沙箱边界 | 确定性强制规则落在权限与沙箱边界内 |
+| /goal 目标条件检查（独立模型逐轮校验完成条件） | 集成 | 上下文压缩 Compact | 目标条件逐轮校验服务于长会话推进 |
+| Stop Hook 强制收尾检查（退出码 2 送回继续） | 集成 | SessionEnd 会话结束事件 | Stop Hook 与会话结束钩子机制衔接 |
+| /code-review 独立子代理评审（未见对话历史） | 委派 | General-purpose 通用子代理 | 独立评审依托子代理上下文隔离 |
+| 无人值守运行五项前置检查 | 受边界约束 | 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） | 前置检查中的停止上限由预算/回合边界约束 |
+| 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） | 受边界约束 | 权限与沙箱边界 | 花费与回合上限属于运行约束边界 |
+| ultrathink 单回合深度推理提示词 | 集成 | maxEffortLevel 设置限制努力级别上限 | 单回合提示与 effort 级别控制互补 |
+| 可运行的 pass/fail 自检闭环（测试/构建退出码/lint/截图比对） | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 自检闭环可作为目标条件的校验手段 |
+| Claude in Slack：频道/线程 @Claude 触发云会话 | 集成 | Channels 事件接入通道 | Slack 触发并入频道事件接入体系 |
+| Channel 权限转发受发送者白名单门禁约束 | 受边界约束 | 频道权限提示远程转发（permission relay） | 转发能力受既有权限转发边界与白名单规则约束 |
+| Channels 托管开关与允许插件清单（channelsEnabled / allowedChannelPlugins） | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 托管开关与清单由托管设置下发 |
+| 开发频道加载标志 --dangerously-load-development-channels | 集成 | --tools 内置工具允许清单限制 | 开发标志与插件白名单机制配合 |
+| 频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话 | 经由协议连通 | Model Context Protocol (MCP) | 频道作为推送型 MCP Server 接入 |
+| 频道配对码流程（Telegram/Discord 私信配对后加入白名单） | 集成 | 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） | 配对流程产出白名单条目 |
+| autoMemoryDirectory 自定义记忆目录设置 | 集成 | MEMORY.md 记忆索引文件 | 自定义目录内仍以 MEMORY.md 作为索引 |
+| Auto Memory 开关作用域与限制（/memory 切换 / autoMemoryEnabled / 环境变量） | 集成 | Auto Memory 自动记忆 | 开关作用于 Auto Memory 机制本身 |
+| 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） | 集成 | AGENTS.md 指令文件 | 指令来源模式决定 AGENTS.md 是否被加载 |
+| CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 导入/链接方式连接 CLAUDE.md 与 AGENTS.md |
+| /powerup 交互式功能演示课程 | 集成 | 基于文档的自身能力问答（/powerup 交互课程） | 演示课程与文档能力问答并列 |
+| 小步可测重构工作流 | 集成 | 工作流：安全重构 | 小步增量衔接重构流程 |
+| 图片上下文三种附加方式 | 集成 | 工作流：图片作为上下文输入 | 附加方式衔接图片上下文流程 |
+| 环境变量与设置键配对覆盖规则 | 集成 | 设置文件 env 块（普通键，走优先级栈） | 配对规则作用于环境变量与文件键之间 |
+| 托管优先级例外：disableClaudeAiConnectors | 受边界约束 | 权限与沙箱边界 | 例外键服务于权限与连接安全边界 |
+| 托管模型锁定 availableModels / deniedModels | 受边界约束 | Claude Model / Managed Model Channel | 模型锁定受模型服务边界约束 |
+| 宿主嵌入应用模型配置覆盖（PROVIDER_MANAGED_BY_HOST） | 集成 | Claude Agent SDK (TypeScript) | 宿主覆盖衔接嵌入应用 SDK 场景 |
+| Monorepo / 大型仓库概览流程 | 集成 | 工作流：代码库概览与定位相关代码 | 大型仓库概览衔接代码库概览 |
+| 错误复现与堆栈追踪工作流 | 集成 | 工作流：错误复现与修复 | 复现追踪衔接错误修复 |
+| 边界条件测试补全工作流 | 集成 | 工作流：测试补全与用例生成 | 边界用例衔接测试生成 |
+| GitLab MR 创建（glab mr create） | 集成 | 工作流：变更总结与 PR 创建 | MR 衔接 PR 创建流程 |
+| 文档补全风格指定工作流 | 集成 | 工作流：文档补全与规范核对 | 风格指定衔接文档补全 |
+| ~/.claude.json 全局自持状态文件 | 集成 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | 全局状态文件承接 /config 全局键写入 |
+| JetBrains IDE 插件 | 集成 | Claude Code CLI | JetBrains 插件依托独立安装的 CLI 运行 |
+| isolatePeerMachines 跨机器会话隔离提示 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 隔离提示键纳入设置优先级栈解析 |
+| language 响应语言设置键 | 集成 | Claude Model / Managed Model Channel | 语言设置作用于模型响应 |
+| theme 界面颜色主题键 | 集成 | JetBrains IDE 插件 | 主题键作用于各界面形态 |
+| verbose 完整工具输出键 | 集成 | 会话记录与上下文衔接 | 完整输出影响 transcript 展开粒度 |
+| viewMode 会话视图模式键 | 集成 | verbose 完整工具输出键 | 视图模式与 verbose 输出存在优先关系 |
+| editorMode 输入键绑定模式 | 集成 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | 编辑器模式经 /config 菜单写入 |
+| skillOverrides 技能可见性覆盖键 | 集成 | 可复用技能工作流 | 技能可见性覆盖作用于技能清单与自动补全 |
+| syncClaudeAiSkills 账号技能同步开关 | 集成 | 可复用技能工作流 | 账号同步技能纳入技能加载来源 |
+| allowedChannelPlugins 频道插件白名单键 | 集成 | 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） | 频道插件白名单键约束频道准入 |
+| blockedMarketplaces 插件市场屏蔽名单 | 集成 | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | 市场屏蔽名单参与插件加载层检查 |
+| modelSettings 分模型条目字段（effortLevel/maxEffortLevel/autoCompactWindow） | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | 分模型条目是 modelSettings 键的内部结构 |
+| PR 描述完善与风险提示流程 | 集成 | 工作流：变更总结与 PR 创建 | PR 完善流程衔接 PR 创建工作流 |
+| 图片拖放/粘贴/路径三种附加方式细节 | 集成 | 工作流：图片作为上下文输入 | 图片附加细节归属图片上下文工作流 |
+| @ 引用 token 预算与大小上限 | 集成 | @ 文件/目录/MCP 资源引用语法与限制 | 引用预算规则衔接 @ 文件引用机制 |
+| @ 引用不触发 PreToolUse Hook 的边界 | 受边界约束 | PreToolUse | Hook 缺口边界受 PreToolUse 事件约束 |
+| 计划模式会话内切换（Shift+Tab） | 集成 | 计划模式 Plan | 会话内切换归属计划权限模式 |
+| timeFormat 界面时间格式键 | 集成 | theme 界面颜色主题键 | 时间格式与主题同属界面与终端分组设置 |
+| --debug / --debug-file 调试日志开关与日志路径 | 集成 | Transcript 存储位置与保留配置 | 调试日志写入日志文件，与 transcript 存储同属本地会话记录 |
+| --environment 自托管云环境会话 ID | 经由协议连通 | Model Context Protocol (MCP) | 云会话经环境通道运行；环境 ID 指向自托管 runner |
+| --forward-subagent-text 子代理文本与思考块转发 | 集成 | General-purpose 通用子代理 | 子代理文本转发衔接通用子代理输出流 |
+| --json-schema 结构化输出 JSON Schema | 集成 | Claude Agent SDK (TypeScript) | 结构化输出 schema 服务于 SDK/脚本接入场景 |
+| --max-budget-usd 花费上限（美元） | 受边界约束 | 权限与沙箱边界 | 花费上限属运行资源约束，纳入权限/沙箱边界 |
+| --max-turns 代理回合数上限 | 受边界约束 | 权限与沙箱边界 | 回合数上限属运行资源约束 |
+| --plugin-dir 目录/zip 本地插件加载 | 集成 | 插件打包单元 | 本地插件目录加载衔接插件打包体系 |
+| --plugin-url URL 插件归档加载 | 集成 | 插件打包单元 | URL 插件归档加载衔接插件打包体系 |
+| crossSessionInbound 跨会话入站接收档位 | 受边界约束 | 网络与外部服务边界 | 跨会话入站属网络连接边界主题 |
+| permissions.blockReadsOutsideWorkingDirectories 工作区外读阻断 | 受边界约束 | 权限与沙箱边界 | 工作区外读阻断受权限沙箱约束 |
+| permissions.blockWritesOutsideWorkingDirectories 工作区外写阻断 | 受边界约束 | 权限与沙箱边界 | 工作区外写阻断受权限沙箱约束 |
+| 云会话设置可达范围规则 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | 云会话设置规则作用于云会话启动与恢复上下文 |
+| --disable-slash-commands 禁用技能与命令 | 集成 | 可复用技能工作流 | 禁用开关作用于技能与命令工作流 |
+| --exclude-dynamic-system-prompt-sections 动态提示段外移 | 集成 | 子代理独立 Auto Memory 目录 | 动态段外移涉及记忆目录等用户上下文位置 |
+| --exec PTY 后台 shell 任务 | 集成 | Agent / SendMessage / ListAgents | 后台 shell 作业与会话后台任务通道衔接 |
+| --maintenance 启动前维护 Hooks 运行 | 集成 | SessionStart / Setup | 维护 Hook 在会话启动前运行 |
+| --no-chrome 禁用 Chrome 浏览器集成 | 经由协议连通 | 网络与外部服务边界 | Chrome 集成属外部浏览器连接边界 |
+| --permission-prompts 无人值守审批应答方式 | 受边界约束 | 权限与沙箱边界 | 审批应答方式受权限沙箱约束 |
+| --prompt-suggestions 预测下一条用户提示消息 | 集成 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | 预测提示消息经脚本输出流交付 |
+| syncClaudeAiPlugins 与 claude.ai 插件同步开关 | 集成 | 插件打包单元 | 插件同步开关衔接插件打包体系 |
+| enableArtifact / disableArtifact Artifact 工具开关 | 集成 | Skills、Hooks、Memory 与插件 | Artifact 工具开关属能力配置层 |
+| permissions.denyInsteadOfPrompting 拒绝替代提示 | 受边界约束 | 权限与沙箱边界 | 拒绝替代提示受权限沙箱约束 |
+| autoMode.classifyAllShell 全部 shell 命令分类开关 | 受边界约束 | 权限与沙箱边界 | shell 分类开关属自动审批权限边界 |
+| remoteControlAtStartup 启动时遥控连接开关 | 受边界约束 | 网络与外部服务边界 | 启动遥控连接属网络连接边界 |
+| useAutoModeDuringPlan 计划模式内自动模式开关 | 受边界约束 | 计划模式 Plan | 计划模式内自动模式衔接计划权限模式 |
+| advisorModel 服务端顾问模型配置 | 经由协议连通 | Claude Model / Managed Model Channel | 顾问模型经模型服务通道调用 |
+| Code Mode 代码模式（实验特性，JS 批量工具调用） | 暴露能力 | REPL JavaScript 执行工具 | Code Mode 启用 REPL 工具运行 JS |
+| Code Mode 权限审查：分类器审查代码而非逐个工具调用 | 受边界约束 | 自动分类模式 Auto | 代码审查规则衔接 auto 模式分类器 |
+| Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝 | 集成 | 会话恢复 Resume/Continue | 恢复条件受会话恢复机制约束 |
+| CLAUDE_CODE_EXPERIMENTAL_CODE_MODE 环境变量开关 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 环境变量控制 Code Mode 开关 |
+| disableClaudeAiConnectors 托管例外键 | 受边界约束 | 权限与沙箱边界 | 连接器限制属权限沙箱边界 |
+| enableArtifact / disableArtifact Artifact 工具开关例外键 | 集成 | Artifact 制品发布工具 | 开关直接控制 Artifact 工具可用性 |
+| isolatePeerMachines 对等机器隔离例外键 | 受边界约束 | 网络与外部服务边界 | 机器隔离属网络与外部服务边界 |
+| blockReadsOutsideWorkingDirectories 工作区外读阻断例外键 | 受边界约束 | 权限与沙箱边界 | 工作区外读阻断属权限沙箱边界 |
+| denyInsteadOfPrompting 例外键（用户/命令行作用域） | 受边界约束 | Deny 权限规则（阻止调用） | 拒绝替代提示规则衔接 deny 规则体系 |
+| autoMode.classifyAllShell 全 Shell 分类例外键 | 集成 | 自动分类模式 Auto | 全 Shell 分类衔接 auto 模式 |
+| remoteControlAtStartup 启动遥控例外键（项目/本地作用域） | 集成 | Remote Control 跨设备会话遥控 | 启动遥控开关衔接 Remote Control 通道 |
+| crossSessionInbound 跨会话入站严格值例外键 | 集成 | SendMessage 跨代理/会话消息 | 入站限制衔接跨会话消息通道 |
+| useAutoModeDuringPlan 计划模式 auto 例外键 | 集成 | 计划模式 Plan | 计划模式 auto 衔接计划权限模式 |
+| syncClaudeAiSkills 技能同步例外键 | 集成 | ListSkills 技能列表工具 | 技能同步衔接技能列表工具 |
+| syncClaudeAiPlugins 插件同步例外键 | 集成 | ListPlugins 插件列表工具 | 插件同步衔接插件列表工具 |
+| maxEffortLevel 推理强度上限最低值例外键 | 受边界约束 | Claude Model / Managed Model Channel | 推理强度上限约束模型调用配置 |
+| 宿主嵌入应用模型配置覆盖（CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST） | 集成 | Claude Agent SDK (TypeScript) | 宿主嵌入场景衔接 Agent SDK 嵌入形态 |
+| MCP 服务器发现缓存（cached 状态） | 经由协议连通 | Model Context Protocol (MCP) | 缓存机制依托 MCP 协议发现流程 |
+| WaitForMcpServers 等待未连接 MCP 服务器工具 | 集成 | WaitForMcpServers 等待 MCP 服务 | 等待工具与既有 MCP 等待能力衔接 |
+| MCP list_changed 动态工具更新通知 | 经由协议连通 | Model Context Protocol (MCP) | 变更通知走 MCP 协议消息通道 |
+| MCP Apps UI 资源（ui:// URI / HTML profile） | 集成 | ListMcpResourcesTool MCP 资源列表工具 | UI 资源与资源列表工具的排除规则相关 |
+| MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N | 集成 | ToolSearch 延迟工具检索加载工具 | 阈值模式衔接 ToolSearch 工具 |
+| MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION | 经由协议连通 | Model Context Protocol (MCP) | 代际与协商变量作用于 MCP 协议运行时 |
+| 各工具类型 Manual 模式审批行为表 | 受边界约束 | 手动审批模式 Manual | 审批行为表对应 Manual 模式 |
+| 规则模式匹配深度：锚定与 gitignore 语义 | 集成 | 权限规则通配符模式（* 与 :* 后缀） | 深度规则衔接通配符模式匹配 |
+| MCP 工具规则命名：mcp__server__tool 与通配符 | 经由协议连通 | Model Context Protocol (MCP) | MCP 工具规则经由 MCP 工具命名空间生效 |
+| 计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行 | 受边界约束 | 计划模式 Plan | 计划模式 Hook 审批限制受计划模式约束 |
+| 工作区信任键定范围：仓库根 / 启动目录 / 主检出 | 集成 | 工作区信任对话框与 allow 规则生效前提 | 信任键范围规则属于工作区信任机制 |
+| 永久审批规则落盘位置与有效期 | 集成 | Allow 权限规则（免手动审批） | 永久审批落盘衔接 Allow 规则 |
+| EndConversation 工具豁免裸名移除 | 集成 | 裸工具名 Deny：整工具移出上下文 | 豁免例外补充裸工具移除规则 |
+| 规则特异性不改变求值顺序：deny > ask > allow | 受边界约束 | Deny 权限规则（阻止调用） | 求值顺序由 Deny/Ask/Allow 规则层级保证 |
+| 代码库概览：宽泛提问到窄化组件的探索顺序 | 集成 | 子代理编排 | 概览探索可委派子代理 |
+| 定位相关代码（探索式窄化提问流程） | 集成 | 代码库概览：宽泛提问到窄化组件的探索顺序 | 定位代码衔接概览探索顺序 |
+| PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 集成 | 会话与 PR 关联及 --from-pr 恢复 | PR 评审流程衔接会话与 PR 关联 |
+| 委派研究给子代理：只回传结论以保持主上下文清洁 | 委派 | General-purpose 通用子代理 | 研究委派交给通用子代理执行 |
+| ListMcpResourcesTool MCP 资源列表工具 | 经由协议连通 | Model Context Protocol (MCP) | 经 MCP 协议枚举资源 |
+| ReadMcpResourceTool MCP 资源读取工具 | 经由协议连通 | Model Context Protocol (MCP) | 经 MCP 协议按 URI 读取资源 |
+| ShareOnboardingGuide 入职指南分享工具 | 集成 | Team lead 团队主会话（协调者） | 入职指南服务于 Agent Teams 队友协作 |
+| SuggestPluginInstall 推荐插件安装卡片 | 集成 | 插件打包单元 | 推荐卡片衔接插件安装流程 |
+| TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件 | 依赖 | Read 文件读取工具 | 退役后替代路径为 Read 读取后台输出文件 |
+| /config 选项落盘位置分流（用户设置 / 项目本地 / 全局状态文件） | 集成 | ~/.claude.json 全局自持状态文件 | 全局选项落盘到 ~/.claude.json 自持状态文件 |
+| /model 选择器 s 键切换不保存为用户默认 | 集成 | 会话恢复 Resume/Continue | 会话级模型切换不跨会话持久化 |
+| UserPromptSubmit 提示词提交事件 | 集成 | 会话记录与上下文衔接 | 提交事件进入会话上下文流程 |
+| PreSkillShellCommand | 集成 | 可复用技能工作流 | 前置事件衔接技能命令执行 |
+| FileChanged | 集成 | AGENTS.md 指令文件 | 文件变更监听可覆盖指令类配置文件 |
+| allowedProviders 托管设置：限定可用 API 提供商 | 受边界约束 | 计划模式 Plan | 托管权限范围限定可用模型通道 |
+| CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 | 集成 | 上下文压缩 Compact | 重发上限作用于会话请求重试链路 |
+| 会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复 | 集成 | Claude Agent SDK (TypeScript) | 模型切换行为经 Agent SDK 暴露 |
+| telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | 集成 | 会话记录与上下文衔接 | 遥测属性与会话行为记录层衔接 |
+| claude plugin configure 插件选项查看与 stdin 写入 | 集成 | 插件打包单元 | 配置命令作用于插件打包体系 |
+| plugin install --config 安装期配置捆绑 MCP 服务器 | 经由协议连通 | Model Context Protocol (MCP) | 安装期配置作用于捆绑 MCP 服务器 |
+| desktop 策略块键（blockReadsOutsideWorkingDirectories / disableBypassPermissionsMode） | 受边界约束 | 计划模式 Plan | 策略键约束桌面会话权限边界 |
+| /insights 自动模式权限提示估算建议 | 集成 | 计划模式 Plan | 权限提示统计衔接权限模式决策 |
+| Artifact 同时可监听发布数量上限（5 → 10） | 集成 | Artifact 制品发布工具 | 监听能力依托 Artifact 工具 |
+| 未配置权限模式时终端/VS Code 默认进入 auto mode | 集成 | 计划模式 Plan | 默认启动模式属于权限模式体系 |
+| Hook matcher 按事件类型匹配不同字段 | 集成 | SessionStart / Setup | matcher 字段规则作用于各事件匹配层 |
+| matcher 字面匹配与正则路径规则 | 集成 | Hook 处理器 if 字段按权限规则语法过滤工具参数 | 字面/正则路径与 if 参数过滤互补 |
+| Exit code 2 阻塞能力矩阵（按事件区分） | 受边界约束 | 权限与沙箱边界 | 阻塞能力受权限沙箱边界约束 |
+| SessionStart 后台运行与等待语义 | 集成 | SessionStart / Setup | 后台等待语义属于 SessionStart 事件机制 |
+| 设置文件严格 JSON 语法与 Settings Error 报告 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 设置文件语法规则作用于各作用域设置 |
+| 托管来源合并规则（availableModels 等列表不跨托管源合并） | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 托管来源合并规则衔接托管设置体系 |
+| 仓库共享设置文件的作用域键限制 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 作用域键限制衔接托管与项目设置优先级栈 |
+| Cowork 桌面会话策略读取规则 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 桌面 Cowork 策略读取属于托管设置分发场景 |
+| 云会话线程设置可达范围 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | 云会话设置范围与会话运行环境相关联 |
+| CLAUDE_CONFIG_DIR 自定义配置目录 | 集成 | Transcript 存储位置与保留配置 | 配置目录同时承载会话历史与插件存储 |
+| 错误修复流程：复现命令与堆栈追踪输入 | 集成 | 子代理编排 | 调试流程可委派子代理保持主上下文清洁 |
+| 小步可测重构流程与向后兼容要求 | 集成 | 计划模式 Plan | 重构前计划评审衔接计划模式 |
+| 测试生成匹配项目既有模式与边界用例 | 集成 | 子代理编排 | 测试补全可经子代理探索现有测试模式 |
+| 会话与 PR 关联及 --from-pr 恢复 | 集成 | 会话恢复 Resume/Continue | PR 链接会话经恢复机制找回 |
+| 笔记与非代码目录工作流 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 笔记目录工作流与 CLAUDE.md 指令文件共存 |
+| 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | 集成 | GitHub Action 交互模式 | 定时落点衔接 GitHub Action 触发模式 |
+| CLAUDE_CODE_DISABLE_WEB_FETCH 关闭 WebFetch 工具开关 | 集成 | WebFetch 网页内容抓取工具 | 环境变量开关作用于 WebFetch 工具 |
+| claude --desktop 在当前目录或指定会话打开桌面应用 | 集成 | /desktop 终端会话移交桌面应用 | --desktop 标志衔接桌面应用移交通道 |
+| maxProseWidth 宽终端正文宽度上限 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | 排版设置与宿主运行配置同属设置体系 |
+| CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限 | 经由协议连通 | Model Context Protocol (MCP) | 描述长度上限作用于 MCP 工具与服务器指令 |
+| availableModelsMatch 托管模型版本精确匹配规则 | 受边界约束 | allowedProviders 托管设置：限定可用 API 提供商 | 模型匹配规则受托管提供商限制设置约束 |
+| load_test_mode 网关配置块（请求构造签名但不发上游） | 集成 | claude gateway 自托管 Claude apps 网关服务 | 压测模式属于 Claude apps 网关配置 |
+| allowClaudeInChromeWithManagedMcp 托管 MCP 下允许 Chrome 运行 | 受边界约束 | desktop 策略块键（blockReadsOutsideWorkingDirectories / disableBypassPermissionsMode） | Chrome/MCP 并存例外受桌面策略块约束 |
+| store.readiness_grace_seconds 网关就绪宽限时长 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 就绪宽限属于网关运行配置 |
+| x-claude-code-prompt-id 网关提示头（按用户提示分组请求） | 经由协议连通 | Claude Model / Managed Model Channel | 提示头经模型调用通道透传给网关 |
+| tool.output OTel span 事件纳入 MCP/WebFetch/WebSearch 输出 | 集成 | OpenTelemetry user_prompt prompt_text 字段 | 工具输出 span 与提示词事件同属 OTel 可观测层 |
+| hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 | 集成 | OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY | Hook 执行体积事件与仓库属性标记同属 OTel 层 |
+| /doctor prompt-audit（别名 /checkup prompt-audit）提示词审计 | 集成 | claude doctor 安装与设置只读诊断 | 提示词审计是 doctor 诊断命令的子能力 |
+| 启动通知与 /status、doctor 中被忽略的遥测变量清单 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | 遥测变量通知依托遥测配置体系 |
+| Mantle 上游提供商（Amazon Bedrock Mantle 端点） | 经由协议连通 | Claude Model / Managed Model Channel | Mantle 上游经模型服务通道接入 |
+| Claude Opus 5.5（claude-opus-5-5，默认 Opus 模型） | 经由协议连通 | Claude Model / Managed Model Channel | Opus 5.5 经模型服务通道调用 |
+| Claude Academy 免费自学课程（Code 101 / Code in Action） | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 课程指南与内置技能条目同属学习与技能体系 |
+| Troubleshooting 常见问题排障指南 | 集成 | claude doctor 安装与设置只读诊断 | 排障指南与诊断命令衔接 |
+| claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 集成 | Managed Agents 托管代理 | 技能推荐 ant apply 管理托管代理资源 |
+| 宿主嵌入 managedSettings 策略选项（SDK 传入） | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 宿主 managedSettings 并入托管设置来源栈 |
+| 宿主嵌入 managedSettings 策略选项（SDK 传入） | 集成 | 宿主嵌入应用模型配置覆盖（CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST） | 宿主策略与宿主模型配置覆盖配合生效 |
+| Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | Cowork 策略读取衔接托管设置来源 |
+| Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox | 集成 | 桌面应用 | 策略作用于桌面应用 Cowork 会话 |
+| 仓库共享设置键的信任门禁（allow/additionalDirectories/marketplace/env） | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | 共享键生效受工作区信任状态约束 |
+| 仓库共享设置键的信任门禁（allow/additionalDirectories/marketplace/env） | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 信任门禁位于设置优先级栈的项目共享层 |
+| 全局配置键载体 ~/.claude.json（账号/MCP/项目状态/全局键） | 集成 | Transcript 存储位置与保留配置 | 同属本地持久化状态文件层 |
+| MCP bareElicitationCapability 配置项（URL 提示兼容） | 经由协议连通 | Model Context Protocol (MCP) | 配置项依附 MCP 协议连接条目 |
+| 插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包 | 集成 | 插件安装作用域：用户 / 项目 / 本地 | 来源限制作用于插件安装流程 |
+| 插件安装/启停菜单关闭即生效，无需 /reload-plugins | 集成 | 插件打包单元 | 热重载衔接插件打包加载链路 |
+| CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS 网关模型发现超时 | 集成 | LLM 网关提示头（类/类型/时长/压缩标记） | 同属网关连接配置层 |
+| 代理视图 n:<text> 名称与任务过滤（Enter 最佳匹配） | 集成 | ListAgents 代理列表工具 | 过滤作用于代理/会话列表视图 |
+| 后台命令时限仅无人值守会话（-p/SDK/CI/云）适用 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | 后台任务时限与会话运行形态相关 |
+| 中断行提示：ctrl+enter 排队消息后的替代操作提示 | 集成 | 上下文清理 Clear | 提示边界属会话中断与清理交互层 |
+| MCP alwaysLoad:false 服务器首回合不阻塞等待 | 经由协议连通 | Model Context Protocol (MCP) | 加载策略依附 MCP 服务器配置 |
+| 技能 frontmatter: when_to_use 触发条件字段 | 集成 | 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） | 字段集衔接命令/技能 frontmatter 兼容形态 |
+| 技能 frontmatter: argument-hint 自动补全提示 | 集成 | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 | 参数提示与参数占位符配套 |
+| 技能 frontmatter: user-invocable 菜单可见性 | 集成 | 可复用技能工作流 | 菜单可见性作用于技能工作流条目 |
+| 技能 frontmatter: disallowed-tools 本回合移除工具 | 受边界约束 | 权限与沙箱边界 | 工具移除受权限沙箱与 EndConversation 豁免约束 |
+| 技能 frontmatter: model 回合级模型覆盖 | 集成 | Claude Model / Managed Model Channel | 回合级模型覆盖衔接模型服务选择 |
+| 技能 frontmatter: effort 回合级推理强度覆盖 | 集成 | Claude Model / Managed Model Channel | 推理强度覆盖作用于当前回合模型调用 |
+| 技能 frontmatter: context=fork 子代理上下文运行 | 委派 | General-purpose 通用子代理 | fork 上下文经子代理委派运行 |
+| 技能 frontmatter: background 后台等待开关 | 集成 | Fork 模式与子代理等待开关 | 后台等待开关衔接 fork 子代理模式 |
+| 技能 frontmatter: hooks 技能注册钩子 | 集成 | Agent / SendMessage / ListAgents | 技能注册钩子与会话事件通道衔接 |
+| DISABLE_DOCTOR_COMMAND 关闭 /doctor 命令 | 集成 | 可复用技能工作流 | 命令可见性受技能开关设置约束 |
+| 托管 model 为起始默认而非锁定；锁定键 availableModels/deniedModels | 受边界约束 | 许可证与商用条款边界 | 托管模型锁定规则属于组织策略边界 |
+| 设置文件 env 块为普通键、走优先级栈 | 集成 | Transcript 存储位置与保留配置 | env 块与配置目录/状态文件同属配置层 |
+| 列表型设置键合并而非覆盖 | 集成 | 子代理作用域：用户/项目/托管/插件/CLI 临时 | 列表合并规则作用于各作用域设置文件 |
+| AskUserQuestion 多选澄清提问工具 | 集成 | Agent / SendMessage / ListAgents | 提问结果回交主代理上下文 |
+| SubagentStop 输入字段（agent_id/agent_type/transcript/last message） | 集成 | capability-derived | 输入结构挂载到 SubagentStop 事件 |
+| 进程内存上限分类排除（CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE） | 受边界约束 | 权限与沙箱边界 | 内存分类与权限门禁 Hook 隔离相关 |
+| Glob 对 .gitignore 的忽略开关（CLAUDE_CODE_GLOB_NO_IGNORE） | 集成 | Glob 文件模式匹配工具 | 忽略开关作用于 Glob 工具行为 |
+| Task 跟踪工具模型可用性与 TodoWrite 回退开关 | 集成 | TaskCreate 任务清单创建工具 | 可用性规则约束 Task 系列工具 |
+| MCP Apps UI 资源（宿主应用渲染页面，不列入资源枚举） | 经由协议连通 | Model Context Protocol (MCP) | UI 资源依托 MCP 协议暴露 |
+| 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 受边界约束 | 权限与沙箱边界 | 托管策略属于权限与策略边界 |
+| 环境变量与设置键配对覆盖规则（非优先级层级） | 集成 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 配对规则与托管来源层级配合判定最终值 |
+| 云会话设置可达范围（项目线程 / 多仓库 / 用户本地排除） | 集成 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 云会话托管设置可达性衔接托管来源 |
+| 列表型设置键跨作用域合并规则 | 集成 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 列表合并在托管优先级框架内执行 |
+| PowerShell 原生命令工具 | 集成 | Bash Shell 命令执行工具 | 同属 shell 命令执行层；Bash deny 规则在 Windows Git Bash 会话中同时关闭 PowerShell |
+| 任务跟踪工具模型可用性与 opt-in 开关 | 集成 | TaskCreate 任务清单创建工具 | 可用性规则约束任务跟踪工具组 |
+| 任务跟踪工具模型可用性与 opt-in 开关 | 集成 | TodoWrite 会话待办清单工具 | 可用性规则约束 TodoWrite 回退形态 |
+| enforceAvailableModels 默认选择受允许列表约束 | 受边界约束 | 计划模式 Plan | 模型选择限制属权限/策略配置范畴 |
+| fastMode 快速模式开关设置键 | 集成 | Claude Model / Managed Model Channel | 快速模式作用于模型响应通道 |
+| modelOverrides 模型 ID 到提供商 ID 映射 | 经由协议连通 | Model Context Protocol (MCP) | 映射衔接模型提供商调用通道 |
+| CLAUDE_CODE_USE_POWERSHELL_TOOL PowerShell 工具开关 | 集成 | PowerShell 原生命令工具 | 变量直接控制 PowerShell 工具可用性 |
+| CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量 | 集成 | 任务跟踪工具模型可用性与 opt-in 开关 | 变量是任务工具 opt-in 通道之一 |
+| Bash/PowerShell 输出流式落盘与读回限额 | 集成 | Bash Shell 命令执行工具 | 输出限额作用于 Bash 工具结果回流 |
+| Bash/PowerShell 输出流式落盘与读回限额 | 集成 | PowerShell 原生命令工具 | 同一超时与输出规则适用于 PowerShell 工具 |
+| Mods $.ui.selection() 全屏选中文本读取 | 集成 | Claude Mods 插件深度行为修改机制 | Mod UI 选择能力依托 Claude Mods 机制 |
+| Ctrl+C 清空提示后草稿恢复（Up 键） | 集成 | 本地 transcript 会话记录 | 草稿恢复作用于会话提示输入与历史记录 |
+| 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 | 经由协议连通 | Model Context Protocol (MCP) | 重新授权依托 MCP OAuth 连接流程 |
+| /code-review --max-findings 发现条数上限参数 | 集成 | ReportFindings 代码审查结论工具 | 条数上限作用于评审发现报告工具 |
+| 代理视图会话查找与分组跳转快捷键（可重绑定） | 集成 | ListAgents 代理列表工具 | 快捷键服务于代理视图与代理名册 |
+| modelPricing / 网关 pricing 倍率（multiplier ≤10） | 受边界约束 | 许可证与商用条款边界 | 计费倍率受商用条款与许可证边界约束 |
+| ExitWorktree 工作树清理与风险拒绝 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 退出工作树与进入工作树工具成对衔接 |
+| ReportFindings 发现条目分类 slug（correctness / test-coverage） | 集成 | ReportFindings 代码审查结论工具 | 分类字段挂接评审发现报告工具 |
+| Monitor 后台命令与 WebSocket 事件监听 | 集成 | Monitor 后台监控工具 | WebSocket 监听是 Monitor 工具的扩展形态 |
+| SendMessage 可选 summary 一行预览（≤200 字符截断） | 集成 | SendMessage 跨代理/会话消息 | 预览摘要属于代理消息工具输入 |
+| SendUserFile display 呈现模式（render / attach / 默认按类型） | 集成 | SendUserFile 文件送达工具 | 呈现模式属于用户文件发送工具输入 |
+| 云会话内置 gh api（无 GitHub CLI 镜像） | 集成 | GitLab CI/CD 流水线集成 | 内置命令能力与 CI 流水线命令执行衔接 |
+| self-hosted-runner --drain-marker-file 排空标记文件 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 排空标记参数挂接自托管 runner CLI 命令 |
+| WebFetch 超时截止与 CLAUDE_CODE_WEBFETCH_DEADLINE_MS | 集成 | WebFetch 网页内容抓取工具 | 超时截止作用于 WebFetch 工具 |
+| 网关访问控制 allow_cidrs 与公网地址告警 | 受边界约束 | 网络与外部服务边界 | CIDR 访问控制属网络边界主题 |
+| gatewayInternalNetworks 托管设置放行组织公网 IPv4 段 | 受边界约束 | 网络与外部服务边界 | 内部网络放行规则属网络边界主题 |
+| self-hosted-runner --remove-session-state 会话目录清理 | 集成 | Transcript 存储位置与保留配置 | 会话目录清理作用于 transcript 与状态存储 |
+| 插件命令 --json 输出与 errorDetails/noteDetails 行字段 | 集成 | 插件打包单元 | 插件命令输出衔接插件打包体系 |
+| 已发布 Artifact 浏览器标签页图标由 Claude 按页面选择 | 集成 | Agent / SendMessage / ListAgents | Artifact 呈现衔接消息交付通道 |
+| plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | 经由协议连通 | Model Context Protocol (MCP) | 校验检查针对 MCP 配置条目 |
+| MCP OAuth 本地回调端口绑定失败处理 | 经由协议连通 | Model Context Protocol (MCP) | OAuth 回调属 MCP 连接认证环节 |
+| /compact 与自动压缩对 $ 序列文本的摘要修复 | 集成 | 上下文压缩 Compact | 文本修复作用于压缩摘要流程 |
+| 工作负载身份联邦 profile 共享 jti 复用 401 修复 | 受边界约束 | 网络与外部服务边界 | 身份联邦属网络与认证边界主题 |
+| auth status --json 输出 configDirectory 字段 | 集成 | CLAUDE_CONFIG_DIR 自定义配置目录 | 配置目录字段衔接既有配置目录设置 |
+| /skills /mcp /plugin 已安装列表全屏滚动条 | 集成 | ListSkills 技能列表工具 | 滚动条衔接技能列表视图（同模式覆盖 MCP/插件列表） |
+| maxProseWidth 宽终端正文宽度上限 | 集成 | claude auto-mode defaults 内置分类规则导出 | 设置项归入会话配置体系 |
+| 服务端分类器默认自动模式（auto mode server-side classifier） | 受边界约束 | 权限与沙箱边界 | 服务端分类器属于自动模式审批边界 |
+| VS Code Status 状态对话框（/status） | 集成 | Claude Code IDE / Desktop / Web Surfaces | 对话框依托 IDE 扩展呈现 |
+| VS Code Sandbox 沙箱对话框（/sandbox） | 受边界约束 | 权限与沙箱边界 | 沙箱对话框服务于权限沙箱边界 |
+| VS Code Claude in Chrome 对话框（/chrome） | 集成 | allowClaudeInChromeWithManagedMcp 托管 MCP 下允许 Chrome 运行 | Chrome 对话框与托管 MCP 并存设置衔接 |
+| VS Code /plan 计划模式命令 | 集成 | 计划模式 Plan | 计划命令衔接计划权限模式 |
+| Slack 线程原生状态指示与停止按钮 | 经由协议连通 | Claude in Slack：频道/线程 @Claude 触发云会话 | 线程状态依托 Slack 频道通道 |
+| 保留名称插件市场注册守卫 | 受边界约束 | 许可证与商用条款边界 | 市场名称守卫受插件分发合规边界约束 |
+| PermissionRequest 钩子排除 agent 类型处理器 | 集成 | PreToolUse | 钩子类型排除规则衔接工具调用钩子体系 |
+| redacted_thinking 块无效时丢弃并重试一次 | 集成 | 上下文压缩 Compact | thinking 块重试与会话上下文恢复衔接 |
+| 压缩摘要被拒时回退模型重试 | 集成 | 上下文压缩 Compact | 压缩回退模型衔接压缩机制 |
+| --bare 会话登录凭据保护 | 受边界约束 | 网络与外部服务边界 | 登录凭据保护属于网络与凭据边界 |
+| PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 | 集成 | PreToolUse | 序列化阻塞规则挂到 PreToolUse 钩子 |
+| MCP URL 提示等待“完成后继续”确认 | 经由协议连通 | Model Context Protocol (MCP) | URL 提示依托 MCP 协议交互 |
+| 自托管 runner 生命周期钩子 Git 协议白名单 | 集成 | Git 分支、提交与 PR 协作 | runner Git 协议规则衔接 Git 工作流 |
+| Remote Control 过期服务端凭据自动恢复 | 集成 | Remote Control 跨设备会话遥控 | 凭据恢复衔接远程控制通道 |
+| Bash 权限提示简短原因 | 受边界约束 | 权限与沙箱边界 | 简短原因提示服务于审批流程 |
+| managed_settings_resolved OTel 事件（托管设置来源与策略状态） | 集成 | 权限与沙箱边界 | 托管设置来源属权限与策略边界主题 |
+| 网关 Postgres 连接超时 store.connect_timeout_seconds | 经由协议连通 | Claude Model / Managed Model Channel | 网关配置衔接模型服务通道 |
+| 遥测 enduser.sub IdP 主体标识 | 集成 | 会话记录与上下文衔接 | 遥测标识与会话记录同属可观测层 |
+| CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | 集成 | Model Context Protocol (MCP) | 等待上限作用于 MCP 服务器连接阶段 |
+| 损坏 transcript 自愈与 tool_use_id 400 终止循环 | 集成 | 会话恢复 Resume/Continue | 自愈机制保障会话恢复时记录可用 |
+| MCP 403 insufficient_scope 错误命名缺失权限 | 经由协议连通 | Model Context Protocol (MCP) | 权限不足错误经由 MCP 连接报告 |
+| 托管 Hook URL / 环境变量 / 渠道插件不可读时默认拒绝 | 受边界约束 | 权限与沙箱边界 | 托管白名单默认拒绝属权限沙箱边界 |
+| MCP 2026-07-28 协议 URL-mode 引导 | 经由协议连通 | Model Context Protocol (MCP) | 协议版本条目挂接 MCP 协议本体 |
+| 全屏队友/代理消息点击展开（click-to-expand） | 委派 | 子代理编排 | 队友消息展开依托子代理/队友会话体系 |
+| 内存临界占用告警与安全释放步骤 | 集成 | 子代理独立 Auto Memory 目录 | 内存告警衔接记忆与会话资源管理 |
+| claudeCode.lockEditorGroups 编辑器组锁定开关 | 集成 | Claude Code IDE / Desktop / Web Surfaces | VS Code 设置项衔接 IDE 扩展界面 |
+| 云端 Routine 连接缺失时跳过并 72 小时重试 | 集成 | Channels 事件接入通道 | 云端 Routine 属于外部事件接入通道的定时任务形态 |
+| 云会话 diff 视图“Compare against”分支选择器 | 集成 | 会话分支 Branch / Fork | 分支对比衔接会话分支与 Git 工作流 |
+| Claude Tag Guests 访客作用域设置（Inherit/Allow/Channel only/Restrict） | 受边界约束 | 权限与沙箱边界 | 访客作用域受权限与沙箱边界约束 |
+| Slack 实时进度清单字符上限与重发节流 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 进度清单属于 Slack 频道会话表现 |
+| 代码审查发现条目措辞规范（受影响方/问题位置/修复前置） | 集成 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 审查措辞服务于 PR 评审流程 |
+| 组织限额跳过审查的检查运行卡片与 PR 评论说明 | 集成 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 限额卡片衔接 PR 评论与检查运行 |
+| 代码审查启动期瞬时失败等待重试 | 集成 | claude ultrareview 非交互代码审查 | 重试机制作用于代码审查命令 |
+| SDK 会话早退时延迟工具调用与已完成结果保留修复 | 集成 | Claude Agent SDK (TypeScript) | SDK 会话恢复能力归属 Agent SDK |
+| 长时工具调用转后台后保留最新 MCP 进度通知 | 经由协议连通 | Model Context Protocol (MCP) | 进度通知依托 MCP 协议事件通道 |
+| 无状态远程 MCP Server 瞬时 404 后的可用性恢复 | 经由协议连通 | Model Context Protocol (MCP) | 远程 Server 可用性恢复依托 MCP 连接层 |
+| 模型选择器跟随 ANTHROPIC_DEFAULT_HAIKU_MODEL 固定版本 | 集成 | modelPicker 模型选择器列表与替换标志 | 选择器修复衔接模型选择器设置 |
+| 模型回退期间动态工作流各代理模型一致性修复 | 集成 | Workflow 动态工作流工具 | 动态工作流模型指派衔接工作流工具 |
+| --plugin-dir 加载失败条目携带目录路径 | 集成 | --plugin-dir 目录/zip 本地插件加载 | 错误路径字段归属插件目录加载标志 |
+| idle_prompt 通知钩子在后台代理运行期间不再触发 | 集成 | 子代理编排 | 钩子触发时机与后台子代理运行状态相关 |
+| InstructionsLoaded 钩子补全 agent_id / agent_type 与 effort 字段 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 指令加载事件衔接 CLAUDE.md 层级 |
+| claude mcp serve 下 Agent 工具可用子代理类型修复 | 集成 | claude mcp serve 将 Claude Code 自身作为 MCP Server | Agent 列表修复发生在 MCP Server 模式下 |
+| 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server | 经由协议连通 | MCP stdio 本地进程传输 | 首轮等待规则作用于 stdio 传输 Server |
+| You should know 备注按决策归属切换人称 | 集成 | You should know 内置监督侧代理 | 备注人称归属属于监督侧代理输出行为 |
+| Artifact 数据库写入超限错误提示容量与释放方式 | 集成 | Artifact 制品发布工具 | 容量错误属于 Artifact 制品工具的数据层 |
+| 自托管 runner 内置 gh api 拒绝命令的等价命令打印与分页跟随 | 集成 | claude self-hosted-runner 自托管环境注册进程 | gh api 能力归属自托管 runner |
+| Remote Control 服务端凭据过期期间会话保持连接 | 集成 | Remote Control 跨设备会话遥控 | 凭据续期衔接 Remote Control 跨设备会话 |
+| 后台命令时限仅适用于无人值守会话 | 受边界约束 | 权限与沙箱边界 | 时限规则受运行形态与权限边界约束 |
+| 组织关闭用量额度请求时 /usage-credits 提示适配 | 集成 | Claude Model / Managed Model Channel | 额度提示衔接模型服务计费通道 |
+| effortSlider 快捷键动作（decrease/increase/toggleUltracode） | 集成 | 可复用技能工作流 | 快捷键动作衔接技能/命令配置层 |
+| /rate-limit-options 用量限制命令入口 | 集成 | 上下文清理 Clear | 命令入口挂接会话命令体系 |
+| /mcp reconnect all 交互式终端批量重连命令 | 经由协议连通 | Model Context Protocol (MCP) | 重连命令经 MCP 协议通道 |
+| 网关花费限额美元字段（used_usd/limit_usd/period） | 集成 | Claude Model / Managed Model Channel | 花费字段对接模型服务计费统计 |
+| Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 | 经由协议连通 | Claude Model / Managed Model Channel | 模型条目归属模型服务通道 |
+| 工作区外读取“本次允许、下次再问”审批选项 | 受边界约束 | 手动审批模式 Manual | 审批选项受权限沙箱边界约束 |
+| fork 子代理保留父会话计划模式 / dontAsk 模式 | 集成 | Fork 模式与子代理等待开关 | fork 模式权限模式保留机制 |
+| 会话中途切换模型后输出限额与压缩窗口沿用修复 | 集成 | 上下文压缩 Compact | 模型切换影响压缩窗口与限额配置 |
+| 内联脚本沙箱自动放行不再因等号重复审批 | 受边界约束 | 手动审批模式 Manual | 内联脚本审批属权限沙箱流程 |
+| Remote Control 附件下载失败重试（最多两次） | 集成 | Remote Control 跨设备会话遥控 | 附件重试属遥控会话通道 |
+| 会话中途关闭 MCP 服务器后工具残留修复 | 经由协议连通 | Model Context Protocol (MCP) | 工具残留修复依托 MCP 连接状态 |
+| MCP 列表输出转义字符与换行清理修复 | 经由协议连通 | Model Context Protocol (MCP) | 列表输出清理属 MCP CLI 命令层 |
+| class:PermissionMode | 归类为 | acceptEdits 自动接受编辑模式 | 权限模式类到 acceptEdits 实例的归类 |
 | acceptEdits 自动接受编辑模式 | 受边界约束 | 权限与沙箱边界 | 编辑与文件命令放行仍受权限沙箱边界约束 |
 | acceptEdits 自动接受编辑模式 | 集成 | 手动审批模式 Manual | 同属 CLI/IDE/桌面权限模式族 |
-| class:PermissionMode | instance of | dontAsk 自动拒绝待审批调用模式 | 权限模式类到 dontAsk 实例的归类 |
+| class:PermissionMode | 归类为 | dontAsk 自动拒绝待审批调用模式 | 权限模式类到 dontAsk 实例的归类 |
 | dontAsk 自动拒绝待审批调用模式 | 受边界约束 | 权限与沙箱边界 | 自动拒绝策略受权限与沙箱边界约束 |
 | dontAsk 自动拒绝待审批调用模式 | 集成 | 自动分类模式 Auto | 自动模式分类决策与 dontAsk 拒绝兜底相邻 |
-| class:PermissionMode | instance of | 复合命令子命令权限拆分规则 | 权限规则类到复合命令拆分规则的归类 |
+| class:PermissionMode | 归类为 | 复合命令子命令权限拆分规则 | 权限规则类到复合命令拆分规则的归类 |
 | 复合命令子命令权限拆分规则 | 集成 | 权限规则求值顺序：deny → ask → allow | 复合命令拆分与 deny→ask→allow 求值顺序配合 |
 | 复合命令子命令权限拆分规则 | 受边界约束 | 权限与沙箱边界 | 命令子命令匹配结果受沙箱与权限边界约束 |
-| class:PermissionMode | instance of | 符号链接请求路径与解析目标匹配规则 | 权限规则类到符号链接匹配规则的归类 |
+| class:PermissionMode | 归类为 | 符号链接请求路径与解析目标匹配规则 | 权限规则类到符号链接匹配规则的归类 |
 | 符号链接请求路径与解析目标匹配规则 | 集成 | 文件读取工具 Read | 读取路径经符号链接时适用目标解析检查 |
 | 符号链接请求路径与解析目标匹配规则 | 集成 | 文件编辑工具 Edit / Write / NotebookEdit | 编辑路径经符号链接时适用目标解析检查 |
-| class:Capability | instance of | 权限规则、Hook 与 Mod 审批优先级 | 能力类到 Hook/Mod/规则优先级能力的归类 |
+| class:Capability | 归类为 | 权限规则、Hook 与 Mod 审批优先级 | 能力类到 Hook/Mod/规则优先级能力的归类 |
 | 权限规则、Hook 与 Mod 审批优先级 | 集成 | 阻塞型 Hook 优先于 Allow 规则 | 阻塞型 Hook 规则是整体优先级体系的一部分 |
 | 权限规则、Hook 与 Mod 审批优先级 | 受边界约束 | 权限与沙箱边界 | Mod 与 Hook 审批不能越过组织权限边界 |
-| class:Tool | instance of | Monitor 后台监控任务时限 | 工具类到 Monitor 时限实例的归类 |
+| class:Tool | 归类为 | Monitor 后台监控任务时限 | 工具类到 Monitor 时限实例的归类 |
 | Monitor 后台监控任务时限 | 集成 | Monitor 后台监控工具 | 时限规则作用于 Monitor 后台观察任务 |
-| class:Capability | instance of | Workflow 并发代理上限环境变量 | 能力类到 Workflow 并发配置实例的归类 |
+| class:Capability | 归类为 | Workflow 并发代理上限环境变量 | 能力类到 Workflow 并发配置实例的归类 |
 | Workflow 并发代理上限环境变量 | 集成 | Workflow 动态工作流工具 | 环境变量调整 Workflow 工具单次运行并发代理数 |
-| class:Capability | instance of | 大型 MCP 工具结果内存与会话文件处理 | 能力类到大型 MCP 结果处理实例的归类 |
+| class:Capability | 归类为 | 大型 MCP 工具结果内存与会话文件处理 | 能力类到大型 MCP 结果处理实例的归类 |
 | 大型 MCP 工具结果内存与会话文件处理 | 集成 | MCP 资源与工具调用 | 内存与会话文件优化作用于 MCP 工具结果 |
-| class:Capability | instance of | 远程会话文件流式传输与失败重试 | 能力类到远程文件传输实例的归类 |
+| class:Capability | 归类为 | 远程会话文件流式传输与失败重试 | 能力类到远程文件传输实例的归类 |
 | 远程会话文件流式传输与失败重试 | 集成 | SendUserFile 文件送达工具 | 流式传输服务于会话文件送达工具 |
 | 远程会话文件流式传输与失败重试 | 集成 | Remote Control 附件下载失败重试（最多两次） | 流式文件传输与远程控制附件重试链路衔接 |
-| class:Capability | instance of | /goal API 错误、断网与限额退避重试 | 能力类到 /goal 退避重试实例的归类 |
+| class:Capability | 归类为 | /goal API 错误、断网与限额退避重试 | 能力类到 /goal 退避重试实例的归类 |
 | /goal API 错误、断网与限额退避重试 | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 退避重试保障 /goal 后台长任务持续推进 |
-| class:Capability | instance of | 网关遥测 Google Cloud OTLP 导出认证 | 能力类到网关遥测认证配置实例的归类 |
+| class:Capability | 归类为 | 网关遥测 Google Cloud OTLP 导出认证 | 能力类到网关遥测认证配置实例的归类 |
 | 网关遥测 Google Cloud OTLP 导出认证 | 集成 | store.readiness_grace_seconds 网关就绪宽限时长 | 同属 Claude apps 网关运行配置 |
-| class:ModelService | instance of | 默认 1M 上下文窗口与关闭开关 | 模型服务类到上下文窗口配置实例的归类 |
+| class:ModelService | 归类为 | 默认 1M 上下文窗口与关闭开关 | 模型服务类到上下文窗口配置实例的归类 |
 | 默认 1M 上下文窗口与关闭开关 | 依赖 | Claude Model / Managed Model Channel | 1M 窗口配置依附 Claude 模型与托管调用通道 |
-| Session | instance of | 非交互会话与子代理部分响应续跑重试 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 恢复 2.1.286 及更早会话时早期思考内容丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS 结构化输出关闭开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | LSP 动态能力注册或无响应服务 60 秒超时 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 跨会话消息被持有时未送达提示与 SDK 中途可见 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | 插件定义代理按名称派生时保留自定义 prompt、工具与限制配置 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 仓库/分发制品 | instance of | npm 自动更新器原生二进制下载失败占位桩误报成功修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | Write/Edit 触发路径作用域规则与嵌套 CLAUDE.md 加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | bash -c / sh -c 包装脚本内危险 rm 权限检查绕过修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 非交互会话与子代理部分响应续跑重试 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 恢复 2.1.286 及更早会话时早期思考内容丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS 结构化输出关闭开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | LSP 动态能力注册或无响应服务 60 秒超时 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 跨会话消息被持有时未送达提示与 SDK 中途可见 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | 插件定义代理按名称派生时保留自定义 prompt、工具与限制配置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 仓库/分发制品 | 归类为 | npm 自动更新器原生二进制下载失败占位桩误报成功修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | Write/Edit 触发路径作用域规则与嵌套 CLAUDE.md 加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | bash -c / sh -c 包装脚本内危险 rm 权限检查绕过修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 非交互会话与子代理部分响应续跑重试 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | 部分响应续跑纳入会话恢复状态处理 |
 | 恢复 2.1.286 及更早会话时早期思考内容丢失修复 | 集成 | 会话恢复 Resume/Continue | 恢复旧版本会话时保留早期 thinking |
 | CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS 结构化输出关闭开关 | 集成 | 环境变量与设置键配对覆盖 | 环境变量与设置键配对覆盖规则适用 |
@@ -3109,42 +3119,42 @@
 | npm 自动更新器原生二进制下载失败占位桩误报成功修复 | 集成 | @anthropic-ai/claude-code npm package | 更新器成功状态需对应原生 npm 包可执行二进制 |
 | Write/Edit 触发路径作用域规则与嵌套 CLAUDE.md 加载 | 集成 | InstructionsLoaded 指令文件加载事件 | 规则与嵌套指令文件加载进入 InstructionsLoaded 事件链路 |
 | bash -c / sh -c 包装脚本内危险 rm 权限检查绕过修复 | 受边界约束 | 权限与沙箱边界 | 包装脚本内危险命令仍受权限与沙箱边界约束 |
-| PermissionMode | instance of | 复合命令嵌套权限规则与用户安装 Mod 审批在托管机上的保持修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 复合命令嵌套权限规则与用户安装 Mod 审批在托管机上的保持修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 复合命令嵌套权限规则与用户安装 Mod 审批在托管机上的保持修复 | 集成 | 复合命令子命令权限拆分规则 | 复合命令拆分规则与 Mod 审批优先级配合 |
 | 复合命令嵌套权限规则与用户安装 Mod 审批在托管机上的保持修复 | 集成 | 权限规则、Hook 与 Mod 审批优先级 | 规则、Hook 与 Mod 审批先后顺序适用本修复 |
 | 复合命令嵌套权限规则与用户安装 Mod 审批在托管机上的保持修复 | 受边界约束 | 权限与沙箱边界 | 命令嵌套片段匹配结果仍受权限与沙箱边界约束 |
-| PermissionMode | instance of | Read 拒绝规则覆盖 @提及与 IDE 符号链接选中文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | Read 拒绝规则覆盖 @提及与 IDE 符号链接选中文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Read 拒绝规则覆盖 @提及与 IDE 符号链接选中文件 | 集成 | 符号链接请求路径与解析目标匹配规则 | 符号链接请求路径与解析目标匹配规则覆盖该场景 |
 | Read 拒绝规则覆盖 @提及与 IDE 符号链接选中文件 | 集成 | 文件读取工具 Read | Read 工具在 @提及与 IDE 选中文件上执行拒绝规则 |
 | Read 拒绝规则覆盖 @提及与 IDE 符号链接选中文件 | 受边界约束 | 权限与沙箱边界 | 读取路径审批受权限与沙箱边界约束 |
-| 核心能力 | instance of | 插件代码面板大文件一次性最终宽度布局性能优化 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | 插件代码面板大文件一次性最终宽度布局性能优化 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 插件代码面板大文件一次性最终宽度布局性能优化 | 集成 | 插件打包单元 | 优化作用于插件打包单元提供的代码面板视图 |
-| 核心能力 | instance of | 本地文件夹市场插件陈旧副本与符号链接 --plugin-dir 热重载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | 本地文件夹市场插件陈旧副本与符号链接 --plugin-dir 热重载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 本地文件夹市场插件陈旧副本与符号链接 --plugin-dir 热重载修复 | 集成 | 插件市场 marketplace.json 目录仓库 | 本地文件夹市场条目的安装副本与刷新状态纳入修复 |
 | 本地文件夹市场插件陈旧副本与符号链接 --plugin-dir 热重载修复 | 集成 | --plugin-dir 目录/zip 本地插件加载 | --plugin-dir 符号链接目录的热重载路径纳入修复 |
 | 本地文件夹市场插件陈旧副本与符号链接 --plugin-dir 热重载修复 | 集成 | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | 磁盘缓存与会话加载层不再保留陈旧插件副本 |
-| 核心能力 | instance of | 升级后首个会话已安装 Mod 未加载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | 升级后首个会话已安装 Mod 未加载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 升级后首个会话已安装 Mod 未加载修复 | 集成 | Claude Mods 插件深度行为修改机制 | 修复作用于 Claude Mods 的会话加载链路 |
 | 升级后首个会话已安装 Mod 未加载修复 | 集成 | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | 升级后磁盘清单、缓存与会话加载层需一致恢复已安装 Mod |
-| 安全与许可边界 | instance of | 用户插件不得改写组织托管 MCP 服务器登录工具描述守卫 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 安全与许可边界 | 归类为 | 用户插件不得改写组织托管 MCP 服务器登录工具描述守卫 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 用户插件不得改写组织托管 MCP 服务器登录工具描述守卫 | 集成 | Model Context Protocol (MCP) | 隔离对象为 MCP 服务器及其登录工具对象 |
 | 用户插件不得改写组织托管 MCP 服务器登录工具描述守卫 | 集成 | 插件打包单元 | 用户插件对托管 MCP 工具描述的修改被边界拦截 |
 | 用户插件不得改写组织托管 MCP 服务器登录工具描述守卫 | 受边界约束 | 权限与沙箱边界 | 托管 MCP 工具与第三方插件之间的隔离受权限边界约束 |
-| 核心能力 | instance of | plugin validate 同目录市场清单导致插件被跳过与误报修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | plugin validate 同目录市场清单导致插件被跳过与误报修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | plugin validate 同目录市场清单导致插件被跳过与误报修复 | 集成 | 插件清单 .claude-plugin/plugin.json | 校验同时识别 plugin.json 与同目录 marketplace 清单 |
 | plugin validate 同目录市场清单导致插件被跳过与误报修复 | 集成 | 插件市场 marketplace.json 目录仓库 | 市场清单存在时保留对插件本体的校验 |
 | plugin validate 同目录市场清单导致插件被跳过与误报修复 | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | 插件校验流程与既有 MCP 配置校验检查同属加载前检查 |
-| PermissionMode | instance of | Bash 环境变量前缀与裸赋值命令的权限规则匹配修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | Bash 环境变量前缀与裸赋值命令的权限规则匹配修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Bash 环境变量前缀与裸赋值命令的权限规则匹配修复 | 集成 | Bash Shell 命令执行工具 | 规则匹配作用于 Bash 命令及其前缀解析 |
 | Bash 环境变量前缀与裸赋值命令的权限规则匹配修复 | 集成 | 权限规则、Hook 与 Mod 审批优先级 | 命令前缀规则与 Hook/Mod 审批优先级保持一致 |
 | Bash 环境变量前缀与裸赋值命令的权限规则匹配修复 | 受边界约束 | 权限与沙箱边界 | 自动允许沙箱策略与命令审批边界共同约束该匹配行为 |
-| Session | instance of | 新环境或模型切换后首轮输出限额与压缩窗口沿用修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | 超长会话自动模式分类器容量不足时压缩兜底 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 模型与托管服务 | instance of | 自动模式分类器忽略 5.5 模型钉选并回退 Sonnet 5 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | VS Code claude.ai 连接器授权后检查连接入口 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CI/自动化集成 | instance of | 自托管 Runner 启动期间停止取消排队消息 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Channel | instance of | Slack 主动关注相关公开频道 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | plugin test 远程 Mod 开关陈旧保存设置误报修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 新环境或模型切换后首轮输出限额与压缩窗口沿用修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 超长会话自动模式分类器容量不足时压缩兜底 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 模型与托管服务 | 归类为 | 自动模式分类器忽略 5.5 模型钉选并回退 Sonnet 5 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | VS Code claude.ai 连接器授权后检查连接入口 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CI/自动化集成 | 归类为 | 自托管 Runner 启动期间停止取消排队消息 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | Slack 主动关注相关公开频道 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | plugin test 远程 Mod 开关陈旧保存设置误报修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 新环境或模型切换后首轮输出限额与压缩窗口沿用修复 | 集成 | 上下文压缩 Compact | 首轮自动压缩窗口纳入会话压缩状态处理 |
 | 新环境或模型切换后首轮输出限额与压缩窗口沿用修复 | 依赖 | Claude Model / Managed Model Channel | 模型切换后输出限额与窗口随模型通道沿用 |
 | 超长会话自动模式分类器容量不足时压缩兜底 | 集成 | 自动分类模式 Auto | 超长历史兜底作用于自动模式审批路径 |
@@ -3155,31 +3165,31 @@
 | 自托管 Runner 启动期间停止取消排队消息 | 集成 | anthropics/claude-code-action | 停止信号与排队消息生命周期关联 CI 自动化执行 |
 | Slack 主动关注相关公开频道 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 主动关注相关公开频道属于 Claude in Slack 的上下文衔接行为 |
 | plugin test 远程 Mod 开关陈旧保存设置误报修复 | 集成 | 插件打包单元 | Mod 状态由插件打包单元承载并被测试命令读取 |
-| PermissionMode | instance of | 自动模式拒绝非 Bash 工具时权限规则指向修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | Bedrock/Mantle 自动模式旧模型请求后本地分类器切换修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 云会话服务器拒绝模型后仍用被拒模型回复修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | Cowork 云会话 WebFetch 权限提示超时后等待输入状态修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | 手机加入跨设备 Cowork 云会话时提示建议缺失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | Mod 旧视图按钮偶发执行其他按钮动作修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件面板不可解析 diff 降级为普通代码绘制修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 插件 LSP Server 配置占位符未替换修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | 插件 tool.call Hook 影响 worktree 子代理 Bash 与文件搜索修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 仓库/分发制品 | instance of | 旧 Git 版本 git-subdir 插件安装与缓存不完整修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | --plugin-dir 插件 /plugin 配置选项入口缺失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 插件重载禁用时后台会话定时器与读取被结束修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | 沙箱自动允许下 heredoc 重复审批提示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | BASHPID 算术赋值 Bash 权限静默放行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | tool.blocked_on_user OTel span 来源与决策 unknown 修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | 未答复权限请求遗漏 tool_decision 事件修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | 大型或不可解析 MCP 结果导致工具重复调用修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 代理 SDK | instance of | Desktop Code 子代理缺失 memory MCP Server 工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | Chrome 已允许站点截图与页面读取重复询问修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 无 SSH Key 机器 GitHub 源插件安装 HTTPS 回退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Artifact 幻灯片与设计遗漏组织设计系统修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | 大量 Agent(...) 工具条目导致代理启动卡顿修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 整份 PDF 进入对话后 Claude 3 会话每回合失败修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件市场 SSH 与 HTTPS 失败错误同时展示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Channel | instance of | 跨频道相关 Slack 线程跟随修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 自动模式拒绝非 Bash 工具时权限规则指向修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | Bedrock/Mantle 自动模式旧模型请求后本地分类器切换修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 云会话服务器拒绝模型后仍用被拒模型回复修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Cowork 云会话 WebFetch 权限提示超时后等待输入状态修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | 手机加入跨设备 Cowork 云会话时提示建议缺失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | Mod 旧视图按钮偶发执行其他按钮动作修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件面板不可解析 diff 降级为普通代码绘制修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 插件 LSP Server 配置占位符未替换修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | 插件 tool.call Hook 影响 worktree 子代理 Bash 与文件搜索修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 仓库/分发制品 | 归类为 | 旧 Git 版本 git-subdir 插件安装与缓存不完整修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | --plugin-dir 插件 /plugin 配置选项入口缺失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 插件重载禁用时后台会话定时器与读取被结束修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 沙箱自动允许下 heredoc 重复审批提示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | BASHPID 算术赋值 Bash 权限静默放行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | tool.blocked_on_user OTel span 来源与决策 unknown 修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | 未答复权限请求遗漏 tool_decision 事件修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | 大型或不可解析 MCP 结果导致工具重复调用修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 代理 SDK | 归类为 | Desktop Code 子代理缺失 memory MCP Server 工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | Chrome 已允许站点截图与页面读取重复询问修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 无 SSH Key 机器 GitHub 源插件安装 HTTPS 回退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Artifact 幻灯片与设计遗漏组织设计系统修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | 大量 Agent(...) 工具条目导致代理启动卡顿修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 整份 PDF 进入对话后 Claude 3 会话每回合失败修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件市场 SSH 与 HTTPS 失败错误同时展示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | 跨频道相关 Slack 线程跟随修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 自动模式拒绝非 Bash 工具时权限规则指向修复 | 集成 | PermissionDenied 自动模式拒绝事件 | 拒绝规则按实际工具归类，不再误指 Bash 规则 |
 | Bedrock/Mantle 自动模式旧模型请求后本地分类器切换修复 | 集成 | 服务端分类器默认自动模式（auto mode server-side classifier） | 分类器通道回退行为纳入自动模式分类器分组 |
 | 云会话服务器拒绝模型后仍用被拒模型回复修复 | 集成 | 会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复 | 模型切换后的拒绝处理与会话模型状态衔接 |
@@ -3204,16 +3214,16 @@
 | 整份 PDF 进入对话后 Claude 3 会话每回合失败修复 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | PDF 上下文导致的会话回合失败归入会话状态恢复分组 |
 | 插件市场 SSH 与 HTTPS 失败错误同时展示修复 | 集成 | 插件市场 marketplace.json 目录仓库 | 市场传输错误展示归入插件市场分组 |
 | 跨频道相关 Slack 线程跟随修复 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 跨频道线程跟随归入 Slack 频道/线程会话分组 |
-| Surface | instance of | 短代码块未闭合 script 标签与深层 ${} 替换导致渲染冻结修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件界面处理器异步抛错结束监督/后台会话修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件面板 localhost、@路径、大写主机与 file: 路径空白渲染修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | Mod Client 绘制失败独立隔离并触发 ui.fault | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 无高度 Mod 区域持续增长导致接口错误结束会话修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | VS Code 新建会话快捷键只作用于当前 Claude 视图修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | 归档当前会话后聊天窗口误恢复下一会话修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Channel | instance of | Slack 频道配置页保存错误提示区分过长指令与失去访问权限 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Channel | instance of | 自动创建频道设置不再提供无效移除范围选项修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | 云会话管理开关被无关安全设置加载失败连带锁定修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | 短代码块未闭合 script 标签与深层 ${} 替换导致渲染冻结修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件界面处理器异步抛错结束监督/后台会话修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件面板 localhost、@路径、大写主机与 file: 路径空白渲染修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | Mod Client 绘制失败独立隔离并触发 ui.fault | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 无高度 Mod 区域持续增长导致接口错误结束会话修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | VS Code 新建会话快捷键只作用于当前 Claude 视图修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | 归档当前会话后聊天窗口误恢复下一会话修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | Slack 频道配置页保存错误提示区分过长指令与失去访问权限 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | 自动创建频道设置不再提供无效移除范围选项修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | 云会话管理开关被无关安全设置加载失败连带锁定修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 短代码块未闭合 script 标签与深层 ${} 替换导致渲染冻结修复 | 集成 | 终端 CLI 形态 | 渲染冻结修复作用于终端界面与 Artifact 读者页面 |
 | 插件界面处理器异步抛错结束监督/后台会话修复 | 集成 | 插件打包单元 | 异步界面处理器异常由插件打包单元承载 |
 | 插件面板 localhost、@路径、大写主机与 file: 路径空白渲染修复 | 集成 | 插件打包单元 | URL 渲染问题属于插件面板显示行为 |
@@ -3225,28 +3235,28 @@
 | Slack 频道配置页保存错误提示区分过长指令与失去访问权限 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 配置保存提示属于 Claude in Slack 频道管理行为 |
 | 自动创建频道设置不再提供无效移除范围选项修复 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 无效范围选项属于 Claude Tag 频道管理入口 |
 | 云会话管理开关被无关安全设置加载失败连带锁定修复 | 集成 | 云会话设置可达范围规则 | 管理开关加载状态纳入云会话设置可达范围规则 |
-| Surface | instance of | VS Code auth status 改动导致频繁登出的回退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 后台任务对话框全屏时插件提示行陈旧副本修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件 Box 使用终端未知边框样式导致启动冻结或强退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 制表符、转义与 C1 控制字符文本覆盖下方行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | Mod 面板或带区右对齐内容与关闭标记重叠修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | Mod 带区绘制失败原因提示与相邻卡片避让修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 安全与许可边界 | instance of | 已撤销 claude.ai 登录返回 OAuth 令牌撤销而非通用 401 提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 压缩过程中重启的云会话丢失早期对话修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | MCP Server 协议版本切换导致工具重复调用或连接失败修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | 同步插件的 SessionStart Hook 在新云会话未运行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | Hook 摘要与调试日志误计内部回调数量修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 会话中途添加仓库的技能、插件与 CLAUDE.md 延迟加载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 远端会话超 8000 像素图片发送失败改为缩放副本修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 无头会话 MCP Server 单次拒绝调用后误报需认证修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件市场被忽略或拒绝原因与处理建议的清晰提示改进 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件依赖未安装状态标注与未完成安装重试改进 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 模型与托管服务 | instance of | 网关拒绝 Bedrock 模型 ID 时错误信息命名不可用模型修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 代理 SDK | instance of | SDK 优先消息不再取消运行中的 WebFetch 或 WebSearch | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | 等待中的权限提示按最早优先展示，倒计时提示仍置顶 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 模型与托管服务 | instance of | 标记消息后的自动模型切换保留当前 effort 级别 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | VS Code auth status 改动导致频繁登出的回退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 后台任务对话框全屏时插件提示行陈旧副本修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件 Box 使用终端未知边框样式导致启动冻结或强退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 制表符、转义与 C1 控制字符文本覆盖下方行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | Mod 面板或带区右对齐内容与关闭标记重叠修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | Mod 带区绘制失败原因提示与相邻卡片避让修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 安全与许可边界 | 归类为 | 已撤销 claude.ai 登录返回 OAuth 令牌撤销而非通用 401 提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 压缩过程中重启的云会话丢失早期对话修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | MCP Server 协议版本切换导致工具重复调用或连接失败修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | 同步插件的 SessionStart Hook 在新云会话未运行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Hook 摘要与调试日志误计内部回调数量修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 会话中途添加仓库的技能、插件与 CLAUDE.md 延迟加载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 远端会话超 8000 像素图片发送失败改为缩放副本修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 无头会话 MCP Server 单次拒绝调用后误报需认证修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件市场被忽略或拒绝原因与处理建议的清晰提示改进 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件依赖未安装状态标注与未完成安装重试改进 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 模型与托管服务 | 归类为 | 网关拒绝 Bedrock 模型 ID 时错误信息命名不可用模型修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 代理 SDK | 归类为 | SDK 优先消息不再取消运行中的 WebFetch 或 WebSearch | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 等待中的权限提示按最早优先展示，倒计时提示仍置顶 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 模型与托管服务 | 归类为 | 标记消息后的自动模型切换保留当前 effort 级别 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | VS Code auth status 改动导致频繁登出的回退修复 | 集成 | VS Code / Cursor 扩展 | 认证状态问题发生在 VS Code 扩展界面 |
 | VS Code auth status 改动导致频繁登出的回退修复 | 集成 | claude auth status 认证状态 JSON 查询 | 回退对象为 claude auth status 行为 |
 | 后台任务对话框全屏时插件提示行陈旧副本修复 | 集成 | 插件打包单元 | 陈旧提示行属于插件界面刷新链路 |
@@ -3284,30 +3294,30 @@
 | 等待中的权限提示按最早优先展示，倒计时提示仍置顶 | 集成 | Ask 权限规则（每次确认） | 排队提示对应 ask 权限规则请求 |
 | 标记消息后的自动模型切换保留当前 effort 级别 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | effort 偏好由模型设置条目保存 |
 | 标记消息后的自动模型切换保留当前 effort 级别 | 集成 | maxEffortLevel 设置限制努力级别上限 | 保留档位与 effort level 上限规则衔接 |
-| 核心能力 | instance of | CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS 关闭内置 Explore/Plan 代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | --append-subagent-system-prompt-file 子代理系统提示文件入口 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | 子代理工具池两层过滤与 fork 豁免 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | 子代理 permissionMode 随主会话模式继承与覆盖规则 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 核心能力 | instance of | Agent name 参数与可寻址子代理/队友名称 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | Mod ui.render 行抛错时引擎回退绘制自有行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | plugin validate 不再误判官方市场插件并列出干净 plugin.json | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件失败组件展示携带的失败原因而非空 Error | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | Mod Client 区域单次绘制抛错后不再整会话持续失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 云端/遥控会话附件超过 16 个时不再只送达首批 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Channel | instance of | macOS 空闲睡眠期间 Remote Control 会话不再中途停止 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 安全与许可边界 | instance of | 跳过鉴权可用性检查保持自定义 Authorization 头部一致 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 代理回复排队送达与运行中斜杠命令延后执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 恢复崩溃会话时并行工具调用后的回合记录不再丢失 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | 工具或钩子返回非文本对象不再触发 API 400 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 超大历史云会话在 transcript 加载期间容器停止后仍可唤醒 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 模型与托管服务 | instance of | 回退模型无法快速运行时采用标准速度并给出一次性提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 协议/标准 | instance of | 发现缓存开启时重新授权后不再重复提示 MCP 需要认证 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 代理 SDK | instance of | 子代理回交消息优先显示代理名称而非原始 task id | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Workflow 子代理连接停滞时不再从原始提示重启 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 协议/标准 | instance of | MCP 旧握手断连后工具列表延迟恢复修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance of | --bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS 关闭内置 Explore/Plan 代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | --append-subagent-system-prompt-file 子代理系统提示文件入口 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | 子代理工具池两层过滤与 fork 豁免 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 子代理 permissionMode 随主会话模式继承与覆盖规则 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | Agent name 参数与可寻址子代理/队友名称 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | Mod ui.render 行抛错时引擎回退绘制自有行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | plugin validate 不再误判官方市场插件并列出干净 plugin.json | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件失败组件展示携带的失败原因而非空 Error | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | Mod Client 区域单次绘制抛错后不再整会话持续失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 云端/遥控会话附件超过 16 个时不再只送达首批 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | macOS 空闲睡眠期间 Remote Control 会话不再中途停止 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 安全与许可边界 | 归类为 | 跳过鉴权可用性检查保持自定义 Authorization 头部一致 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 代理回复排队送达与运行中斜杠命令延后执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 恢复崩溃会话时并行工具调用后的回合记录不再丢失 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | 工具或钩子返回非文本对象不再触发 API 400 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 超大历史云会话在 transcript 加载期间容器停止后仍可唤醒 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 模型与托管服务 | 归类为 | 回退模型无法快速运行时采用标准速度并给出一次性提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 协议/标准 | 归类为 | 发现缓存开启时重新授权后不再重复提示 MCP 需要认证 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 代理 SDK | 归类为 | 子代理回交消息优先显示代理名称而非原始 task id | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Workflow 子代理连接停滞时不再从原始提示重启 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 协议/标准 | 归类为 | MCP 旧握手断连后工具列表延迟恢复修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | --bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 强制模型选择纳入子代理上下文配置 |
 | CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS 关闭内置 Explore/Plan 代理 | 集成 | Explore 只读探索子代理 | 开关直接影响内置 Explore 代理是否注册 |
 | CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS 关闭内置 Explore/Plan 代理 | 集成 | Plan 计划研究子代理 | 开关同时影响内置 Plan 代理是否注册 |
@@ -3335,82 +3345,82 @@
 | Workflow 子代理连接停滞时不再从原始提示重启 | 集成 | Workflow 动态工作流工具 | 停滞恢复属于 Workflow 动态工作流工具调度 |
 | MCP 旧握手断连后工具列表延迟恢复修复 | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 握手恢复后同步刷新 MCP 连接状态与工具枚举 |
 | --bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒 | 集成 | CLI 子进程调用模式（-p / JSON 输出） | 最小会话语义与 CLI 子进程/非交互调用模式衔接 |
-| Session | instance of | 恢复会话时活跃目标（goal）及其状态基线还原 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 恢复会话时活跃目标（goal）及其状态基线还原 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 恢复会话时活跃目标（goal）及其状态基线还原 | 集成 | 会话恢复 Resume/Continue | 活跃目标随 --continue/--resume 恢复链路还原 |
 | 恢复会话时活跃目标（goal）及其状态基线还原 | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 恢复后的目标继续受 goal 条件检查机制约束 |
-| Session | instance of | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 集成 | 会话恢复 Resume/Continue | 定时任务恢复属于会话恢复状态还原的一部分 |
 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 集成 | CLI 会话内 /loop 轮询 | 会话内 /loop 等会话级定时任务纳入可恢复范围 |
 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 集成 | Monitor 后台监控工具 | 后台 Monitor 任务被明确列为恢复后不还原的对象 |
-| Session | instance of | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | 会话恢复 Resume/Continue | 未还原标志需要在恢复命令中显式补齐 |
 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | --plugin-dir 目录/zip 本地插件加载 | --plugin-dir 插件目录配置不随普通恢复路径自动还原 |
 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | --add-dir 附加工作目录授权 | --add-dir 附加工作目录需要重新授权传入 |
 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | 命令行 --settings 会话级覆盖 | --settings 会话级覆盖配置不会随历史会话自动恢复 |
 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | fallbackModel 有序回退模型链 | --fallback-model 回退模型链需要在恢复命令中重新指定 |
-| Session | instance of | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 集成 | 会话选择器 Session Picker | 范围展开与过滤作用于交互式会话选择器 |
 | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 集成 | 会话分支 Branch / Fork | 分支会话作为独立条目出现在选择器分组中 |
 | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 集成 | 本地 transcript 会话记录 | 选择器范围依据本地 transcript 存储位置解析会话条目 |
-| Session | instance of | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | 会话分支 Branch / Fork | 分支继承规则描述 /branch 与 --fork-session 的状态差异 |
 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | 永久审批规则落盘位置与有效期 | 进程内会话授权与独立进程审批边界构成继承差异 |
 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | Remote Control 跨设备会话遥控 | Remote Control 连接随分支切换到新会话 |
 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | Monitor 后台监控工具 | 后台 Bash/Monitor 任务继续运行并把输出交给分支会话 |
-| Session | instance of | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 集成 | 会话分支 Branch / Fork | --fork-session 通过独立分支会话避免共写同一记录 |
 | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 集成 | 本地 transcript 会话记录 | 并发恢复风险直接体现为 transcript 消息缺失 |
 | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 | 集成 | 会话恢复 Resume/Continue | 防护规则适用于 --continue/--resume 的并发恢复场景 |
-| 核心能力 | instance of | CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 | 集成 | CLAUDE_CONFIG_DIR 自定义配置目录 | 项目目录名依附于自定义 CLAUDE_CONFIG_DIR 存储布局 |
 | CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 | 集成 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | 分目录影响会话历史、记忆与客户端自持状态文件的落盘位置 |
-| HookEvent | instance of | Notification 事件 matcher 通知类型枚举 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Notification 事件 matcher 通知类型枚举 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Notification 事件 matcher 通知类型枚举 | 集成 | capability-derived | 类型枚举服务于 Notification 事件匹配 |
 | Notification 事件 matcher 通知类型枚举 | 集成 | Hook matcher 按事件类型匹配不同字段 | 各事件 matcher 匹配字段规则适用于通知类型过滤 |
-| HookEvent | instance of | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 矩阵按已有命令/HTTP/MCP/prompt/代理处理器形态展开 |
 | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 集成 | PreToolUse | 工具调用前事件是支持五类处理器的代表事件 |
 | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | 集成 | SessionStart / Setup | 会话级事件与工具回合事件的处理器支持范围需要区分 |
-| HookEvent | instance of | Setup 生命周期事件与 init/maintenance 启动标志匹配 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Setup 生命周期事件与 init/maintenance 启动标志匹配 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Setup 生命周期事件与 init/maintenance 启动标志匹配 | 集成 | SessionStart / Setup | Setup 与会话启动类生命周期事件同属启动阶段钩子 |
 | Setup 生命周期事件与 init/maintenance 启动标志匹配 | 集成 | --maintenance 启动前维护 Hooks 运行 | maintenance 启动标志参与 Setup 事件匹配 |
 | Setup 生命周期事件与 init/maintenance 启动标志匹配 | 集成 | capability-derived | 一次性准备动作与配置变更钩子职责分离 |
-| 核心能力 | instance of | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 核心能力 | 归类为 | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 集成 | PreToolUse | 路径归一化发生在工具调用前的 Hook 输入比较阶段 |
 | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 受边界约束 | 权限与沙箱边界 | 路径匹配规则属于权限与沙箱边界的一部分 |
 | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 | 集成 | 符号链接请求路径与解析目标匹配规则 | 符号链接解析路径同样要求避免分隔符写法造成误匹配 |
-| HookEvent | instance of | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 集成 | Hook 决策优先级 deny > defer > ask > allow | 决策格式兼容不改变 deny/defer/ask/allow 的优先级顺序 |
 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 集成 | PreToolUse | 旧版与新版字段过渡规则作用于 PreToolUse 事件 |
-| HookEvent | instance of | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | SubagentStop 输入字段（agent_id/agent_type/transcript/last message） | 父会话任务数组是 SubagentStop 输入字段补充 |
 | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | capability-derived | 数组作用域规则约束子代理停止钩子读取的任务上下文 |
 | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | TaskList 任务清单列表工具 | 任务清单条目与 background_tasks 概念相关联 |
 | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | CLI 会话内 /loop 轮询 | session_crons 与会话内定时任务作用域一致 |
-| HookEvent | instance of | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 集成 | capability-derived | 作用域规则限定内置 web-fetch 子代理停止钩子来源 |
 | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 集成 | WebFetch 网页内容抓取工具 | 替代观测路径为 PostToolUse 匹配 WebFetch 工具 |
 | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 集成 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK | 托管设置来源是该子代理 SubagentStop 钩子的唯一生效范围 |
-| 子代理 autoCompactWindow 前置字段（100k–1M tokens） | integrates with | 子代理定义（prompt/frontmatter 字段集） | 压缩窗口字段属于子代理定义前置配置 |
-| 子代理 autoCompactWindow 前置字段（100k–1M tokens） | integrates with | 上下文压缩 Compact | 字段作用于子代理运行时自动压缩机制 |
-| 子代理 prompt / initialPrompt 定义输入字段 | integrates with | 子代理定义（prompt/frontmatter 字段集） | prompt/initialPrompt 是代理定义的输入字段 |
-| 子代理 prompt / initialPrompt 定义输入字段 | integrates with | CLI 子进程调用模式（-p / JSON 输出） | CLI JSON 定义与空 prompt 语义用于非交互代理配置 |
-| 子代理 description 合并超 15k tokens 启动警告 | integrates with | 子代理定义（prompt/frontmatter 字段集） | 警告依据子代理 description 字段计算 |
-| 子代理 description 合并超 15k tokens 启动警告 | integrates with | 子代理编排 | description 预算约束主代理拆分与子代理编排 |
-| WebFetch 请求头：Claude-User UA 与 Markdown Accept | integrates with | WebFetch 网页内容抓取工具 | 请求头行为隶属于 WebFetch 工具 |
-| WebFetch 请求头：Claude-User UA 与 Markdown Accept | constrained by | 网络与外部服务边界 | 外部 HTTP 请求边界只记录公开头语义，不记录内部凭证 |
-| WebSearch 单次八次检索与 allowed/blocked 域名范围 | integrates with | WebSearch 网络搜索工具 | 域名清单与检索次数限制隶属于 WebSearch 工具 |
-| WebSearch 单次八次检索与 allowed/blocked 域名范围 | integrates with | MCP 外部工具与上下文接入 | 更换搜索提供商的替代路径是外接 MCP 搜索工具 |
-| --agents 非交互 JSON 文件路径与空 prompt 定义 | integrates with | 子代理作用域：用户/项目/托管/插件/CLI 临时 | CLI 临时定义对应不落盘的会话级子代理作用域 |
-| --agents 非交互 JSON 文件路径与空 prompt 定义 | integrates with | 子代理定义（prompt/frontmatter 字段集） | JSON 文件承载与内联定义相同的代理字段结构 |
-| --agents 非交互 JSON 文件路径与空 prompt 定义 | integrates with | CLI 子进程调用模式（-p / JSON 输出） | 文件路径形式仅在非交互 CLI 运行方式下接受 |
-| 插件子代理忽略 hooks / mcpServers / permissionMode | integrates with | 插件打包单元 | 受限字段规则属于插件打包与加载边界 |
-| 插件子代理忽略 hooks / mcpServers / permissionMode | integrates with | 子代理作用域：用户/项目/托管/插件/CLI 临时 | 规则限定插件来源子代理与其他用户/项目代理作用域 |
-| 插件子代理忽略 hooks / mcpServers / permissionMode | integrates with | 子代理定义（prompt/frontmatter 字段集） | 被忽略字段与允许配置的代理定义字段形成边界 |
-| Capability | instance of | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 子代理 autoCompactWindow 前置字段（100k–1M tokens） | 集成 | 子代理定义（prompt/frontmatter 字段集） | 压缩窗口字段属于子代理定义前置配置 |
+| 子代理 autoCompactWindow 前置字段（100k–1M tokens） | 集成 | 上下文压缩 Compact | 字段作用于子代理运行时自动压缩机制 |
+| 子代理 prompt / initialPrompt 定义输入字段 | 集成 | 子代理定义（prompt/frontmatter 字段集） | prompt/initialPrompt 是代理定义的输入字段 |
+| 子代理 prompt / initialPrompt 定义输入字段 | 集成 | CLI 子进程调用模式（-p / JSON 输出） | CLI JSON 定义与空 prompt 语义用于非交互代理配置 |
+| 子代理 description 合并超 15k tokens 启动警告 | 集成 | 子代理定义（prompt/frontmatter 字段集） | 警告依据子代理 description 字段计算 |
+| 子代理 description 合并超 15k tokens 启动警告 | 集成 | 子代理编排 | description 预算约束主代理拆分与子代理编排 |
+| WebFetch 请求头：Claude-User UA 与 Markdown Accept | 集成 | WebFetch 网页内容抓取工具 | 请求头行为隶属于 WebFetch 工具 |
+| WebFetch 请求头：Claude-User UA 与 Markdown Accept | 受边界约束 | 网络与外部服务边界 | 外部 HTTP 请求边界只记录公开头语义，不记录内部凭证 |
+| WebSearch 单次八次检索与 allowed/blocked 域名范围 | 集成 | WebSearch 网络搜索工具 | 域名清单与检索次数限制隶属于 WebSearch 工具 |
+| WebSearch 单次八次检索与 allowed/blocked 域名范围 | 集成 | MCP 外部工具与上下文接入 | 更换搜索提供商的替代路径是外接 MCP 搜索工具 |
+| --agents 非交互 JSON 文件路径与空 prompt 定义 | 集成 | 子代理作用域：用户/项目/托管/插件/CLI 临时 | CLI 临时定义对应不落盘的会话级子代理作用域 |
+| --agents 非交互 JSON 文件路径与空 prompt 定义 | 集成 | 子代理定义（prompt/frontmatter 字段集） | JSON 文件承载与内联定义相同的代理字段结构 |
+| --agents 非交互 JSON 文件路径与空 prompt 定义 | 集成 | CLI 子进程调用模式（-p / JSON 输出） | 文件路径形式仅在非交互 CLI 运行方式下接受 |
+| 插件子代理忽略 hooks / mcpServers / permissionMode | 集成 | 插件打包单元 | 受限字段规则属于插件打包与加载边界 |
+| 插件子代理忽略 hooks / mcpServers / permissionMode | 集成 | 子代理作用域：用户/项目/托管/插件/CLI 临时 | 规则限定插件来源子代理与其他用户/项目代理作用域 |
+| 插件子代理忽略 hooks / mcpServers / permissionMode | 集成 | 子代理定义（prompt/frontmatter 字段集） | 被忽略字段与允许配置的代理定义字段形成边界 |
+| Capability | 归类为 | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 集成 | 附加工作目录权限范围 | 网络共享映射后纳入附加工作目录授权范围 |
 | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 集成 | --add-dir 附加工作目录授权 | 本地挂载路径通过 --add-dir 传入会话 |
 | 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | capability-derived | 直接设置文件编辑触发 ConfigChange Hook |
@@ -3420,20 +3430,20 @@
 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 受边界约束 | Deny 权限规则（阻止调用） | domain 拒绝规则同时限制工具调用与沙箱主机清单 |
 | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 集成 | 设置文件严格 JSON 语法与 Settings Error 报告 | 严格 JSON 语法错误与单项 Warning 都是设置校验产物 |
 | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 托管非法条目回退严格默认值，不能被用户低层级配置放宽 |
-| Capability | instance of | claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | /code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | MCP 工具返回图片保存为文件，供 Bash/Read 打开 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Monitor 最终输出与退出码合并为一条通知，节省模型回合 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 删除含子模块检出的代理 worktree 前执行安全检查 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Skill | instance of | 提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 后台 Workflow 状态行展示名称、进度条、宽屏代理数、耗时、token 与大工作流警告 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 的 --system-prompt：分隔线上方文本全局缓存 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | MCP 工具返回图片保存为文件，供 Bash/Read 打开 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Monitor 最终输出与退出码合并为一条通知，节省模型回合 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 删除含子模块检出的代理 worktree 前执行安全检查 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | 提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 后台 Workflow 状态行展示名称、进度条、宽屏代理数、耗时、token 与大工作流警告 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 的 --system-prompt：分隔线上方文本全局缓存 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行 | 集成 | claude agents 代理视图（后台会话监控与派发） | 排队回复与延迟命令作用于 agents 代理视图 |
 | claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行 | 集成 | 子代理编排 | 后台子代理会话通过代理视图接收排队回复 |
 | 插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行 | 集成 | 插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包 | 安装脚本隔离与 registry-only 来源限制同属插件安装安全规则 |
@@ -3462,21 +3472,21 @@
 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | 集成 | 工作流：变更总结与 PR 创建 | 评审结果挂在对应 PR 的行内评论、摘要评论与 check run 上。 |
 | Code Review 评审深度等级（Quick / Standard / Deep） | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | 深度等级控制托管评审的彻底度、耗时与成本。 |
 | REVIEW.md 代码评审指导文件 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | REVIEW.md 与 CLAUDE.md 共同提供仓库级指导；REVIEW.md 只作用于 Code Review 评审关注点。 |
-| RepositoryArtifact | instance of | Linux 包管理器安装渠道（apt / dnf / apk 签名仓库） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CIIntegration | instance of | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Code Review 评审深度等级（Quick / Standard / Deep） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | REVIEW.md 代码评审指导文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | __proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| RepositoryArtifact | 归类为 | Linux 包管理器安装渠道（apt / dnf / apk 签名仓库） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Code Review 评审深度等级（Quick / Standard / Deep） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | REVIEW.md 代码评审指导文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | __proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 集成 | 插件打包单元 | Mod 作为插件打包单元内的钩子模块组件加载 |
 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 集成 | You should know 内置监督侧代理 | You should know 是内置 Mod 形态的监督侧代理示例 |
 | __proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃 | 受边界约束 | 权限与沙箱边界 | 权限上限保持属于组织托管权限与沙箱边界 |
 | __proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃 | 集成 | MCP 工具规则命名：mcp__server__tool 与通配符 | 修复对象是 MCP 工具命名规则对应的权限规则边界 |
 | __proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃 | 经由协议连通 | Model Context Protocol (MCP) | __proto__ 工具经由 MCP 协议暴露给会话 |
-| AgentSDK | instance of | `claude mcp serve` Agent 工具子代理注册表修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Agents 视图 `n:<text>` 筛选与回车最佳匹配会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 屏幕阅读器权限规则选择与播报保留 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | `--bare` 会话 `/login` 凭证适用范围提示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | `claude mcp serve` Agent 工具子代理注册表修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agents 视图 `n:<text>` 筛选与回车最佳匹配会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 屏幕阅读器权限规则选择与播报保留 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | `--bare` 会话 `/login` 凭证适用范围提示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `claude mcp serve` Agent 工具子代理注册表修复 | 经由协议连通 | Model Context Protocol (MCP) | MCP serve 通道暴露 Agent 工具与子代理注册表 |
 | `claude mcp serve` Agent 工具子代理注册表修复 | 委派 | SDK 子代理派生能力 | Agent 工具向子代理派生能力提交专项任务 |
 | Agents 视图 `n:<text>` 筛选与回车最佳匹配会话 | 集成 | claude agents 代理视图（后台会话监控与派发） | 筛选规则作用于后台代理视图的会话名称与任务 |
@@ -3485,20 +3495,20 @@
 | 屏幕阅读器权限规则选择与播报保留 | 受边界约束 | 权限与沙箱边界 | 权限规则选择不改变工作区与工具调用的沙箱边界 |
 | `--bare` 会话 `/login` 凭证适用范围提示修复 | 集成 | claude auth login 登录命令（--email/--sso/--console） | 凭证提示作用于 `/login` 登录命令流程 |
 | `--bare` 会话 `/login` 凭证适用范围提示修复 | 暴露能力 | Terminal CLI 终端命令行形态 | 非交互 bare 终端会话展示适用凭证提示 |
-| Capability | instance of | 堆叠权限请求的 “2 of 5” 数量提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 全屏列表 “N more” 行鼠标跳转与悬停按压状态 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | GCP/AWS 刷新凭证过期时避免重复打开登录浏览器 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Explore 子代理继承未知代理模型 ID | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 自节奏 /loop 状态更新与停止结果可见输出 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | MCP 连接阻塞模式与连接超时环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 堆叠权限请求的 “2 of 5” 数量提示 | 集成关联 | SDK 权限控制能力 | 计数提示伴随叠加权限审批流程 |
+| Capability | 归类为 | 堆叠权限请求的 “2 of 5” 数量提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 全屏列表 “N more” 行鼠标跳转与悬停按压状态 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | GCP/AWS 刷新凭证过期时避免重复打开登录浏览器 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Explore 子代理继承未知代理模型 ID | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 自节奏 /loop 状态更新与停止结果可见输出 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP 连接阻塞模式与连接超时环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 堆叠权限请求的 “2 of 5” 数量提示 | 集成 | SDK 权限控制能力 | 计数提示伴随叠加权限审批流程 |
 | 堆叠权限请求的 “2 of 5” 数量提示 | 受边界约束 | 权限与沙箱边界 | 提示计数不改变权限规则与沙箱边界 |
 | 全屏列表 “N more” 行鼠标跳转与悬停按压状态 | 暴露能力 | Terminal CLI 终端命令行形态 | 鼠标交互作用于终端全屏列表界面 |
-| GCP/AWS 刷新凭证过期时避免重复打开登录浏览器 | 集成关联 | claude auth login 登录命令（--email/--sso/--console） | 刷新凭证过期处理衔接登录认证流程 |
+| GCP/AWS 刷新凭证过期时避免重复打开登录浏览器 | 集成 | claude auth login 登录命令（--email/--sso/--console） | 刷新凭证过期处理衔接登录认证流程 |
 | Explore 子代理继承未知代理模型 ID | 委派 | Explore 只读探索子代理 | 模型继承规则作用于 Explore 只读探索子代理 |
-| 自节奏 /loop 状态更新与停止结果可见输出 | 集成关联 | CLI 会话内 /loop 轮询 | 可见状态输出作用于会话内 /loop 轮询机制 |
+| 自节奏 /loop 状态更新与停止结果可见输出 | 集成 | CLI 会话内 /loop 轮询 | 可见状态输出作用于会话内 /loop 轮询机制 |
 | MCP 连接阻塞模式与连接超时环境变量 | 经由协议连通 | Model Context Protocol (MCP) | 超时与阻塞模式约束 MCP 服务器连接阶段 |
-| MCP 连接阻塞模式与连接超时环境变量 | 集成关联 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 连接等待行为影响 MCP 服务器连接状态判定 |
+| MCP 连接阻塞模式与连接超时环境变量 | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 连接等待行为影响 MCP 服务器连接状态判定 |
 | OpenAI | 提供 | OpenAI GPT / Codex Model Service | OpenAI 提供 GPT/Codex 模型推理服务。 |
 | OpenAI | 提供 | OpenAI Codex Agent Surfaces | OpenAI 提供 Codex 多形态编程代理产品。 |
 | Anthropic | 提供 | Claude Model / Managed Model Channel | Anthropic 提供 Claude 模型及托管模型通道。 |
@@ -3513,8 +3523,8 @@
 | Tencent Cloud · Hunyuan | 提供 | Tencent Hunyuan Model Service | 腾讯云提供混元模型服务。 |
 | MiniMax | 提供 | MiniMax M-Series Model Service | MiniMax 提供 M 系列模型与 Agent 接入。 |
 | ByteDance · Doubao / Volcengine Ark | 提供 | Doubao Model Service on Volcengine Ark | 火山方舟提供豆包模型 API 服务。 |
-| OpenAI Codex Agent Surfaces | 作为后端服务于 | OpenAI GPT / Codex Model Service | Codex 产品调用 OpenAI 模型推理后端。 |
-| Gemini CLI | 作为后端服务于 | Google Gemini Model Service | Gemini CLI 调用 Gemini 模型服务。 |
+| OpenAI Codex Agent Surfaces | 作为后端服务 | OpenAI GPT / Codex Model Service | Codex 产品调用 OpenAI 模型推理后端。 |
+| Gemini CLI | 作为后端服务 | Google Gemini Model Service | Gemini CLI 调用 Gemini 模型服务。 |
 | GitHub Copilot CLI | 集成 | GitHub Copilot | Copilot CLI 接入 GitHub 仓库、Issue、PR 与账号权限体系。 |
 | OpenAI Codex Agent Surfaces | 经由协议连通 | Model Context Protocol (MCP) | Codex 可经 MCP 连接外部工具和系统。 |
 | Gemini CLI | 经由协议连通 | Model Context Protocol (MCP) | Gemini CLI 支持本地或远程 MCP 服务器。 |
@@ -3531,12 +3541,12 @@
 | MiniMax M-Series Model Service | 暴露接入面 | Anthropic Messages Compatible Format | MiniMax 可经 Anthropic SDK 接入。 |
 | Doubao Model Service on Volcengine Ark | 暴露接入面 | OpenAI Responses Compatible Format | Ark Doubao 推荐 Responses API 接入。 |
 | Doubao Model Service on Volcengine Ark | 暴露接入面 | OpenAI Chat Completions Compatible Format | Ark Doubao Chat API 兼容 OpenAI SDK 客户端使用方式。 |
-| Capability | instance of | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 屏幕阅读器短播报保留到下次按键或上方界面变化 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 屏幕阅读器问题对话框答复后播报 answered 标记 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 云会话管理开关不再被无关安全设置加载或失败状态锁定关闭 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 屏幕阅读器短播报保留到下次按键或上方界面变化 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 屏幕阅读器问题对话框答复后播报 answered 标记 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 云会话管理开关不再被无关安全设置加载或失败状态锁定关闭 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 | 集成 | PreToolUse | 阻断规则作用于 PreToolUse 工具调用前事件 |
 | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 | 集成 | PermissionRequest 权限请求事件 | 阻断规则作用于 PermissionRequest 权限请求事件 |
 | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 | 集成 | SDK Hooks 生命周期钩子 | 钩子决策语义由 SDK 与 CLI 共享的生命周期钩子机制承载 |
@@ -3569,16 +3579,16 @@
 | Web 浏览器形态 | 集成 | Claude mobile app 移动端会话形态 | Web 与移动端形态共享跨设备会话衔接。 |
 | Claude in Chrome 浏览器集成 | 集成 | 桌面应用 | Chrome 浏览器集成与桌面/浏览器产品形态衔接。 |
 | statusline-setup 内置状态行配置代理 | 委派 | 子代理编排 | 内置状态行配置代理通过子代理机制被调用。 |
-| 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | integrates with | Deny 权限规则（阻止调用） | 工具名 glob 属于 Deny 规则求值的一部分 |
-| MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill） | connects via | Model Context Protocol (MCP) | MCP 技能随 MCP 服务器协议通道接入 |
-| 其他会话挂起消息提示新增 “Always deliver” 送达选项 | integrates with | SendMessage 跨代理/会话消息 | 送达选项作用于跨代理/会话消息通道 |
-| OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | integrates with | OpenTelemetry user_prompt prompt_text 字段 | 同属 OpenTelemetry 会话消息可观测事件族 |
-| 会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存 | integrates with | 上下文压缩 Compact | 部分保存警告衔接 /compact 压缩保存流程 |
-| 恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页） | integrates with | 会话恢复 Resume/Continue | 未加载消息提示挂载到会话恢复流程 |
-| 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 | integrates with | 云端定时任务 Cloud Scheduled Tasks | 命名变更作用于云端定时任务条目 |
-| 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 | integrates with | modelSettings 分模型设置（与 effortLevel 联合解析） | effort 保留规则归入分模型模型设置解析 |
-| 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 | integrates with | SendFeedback 反馈草稿工具 | 草稿默认选项属于反馈草稿工具行为 |
-| 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） | integrates with | claude self-hosted-runner 自托管环境注册进程 | 令牌前缀规则依附自托管 runner 注册进程 |
+| 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | 集成 | Deny 权限规则（阻止调用） | 工具名 glob 属于 Deny 规则求值的一部分 |
+| MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill） | 经由协议连通 | Model Context Protocol (MCP) | MCP 技能随 MCP 服务器协议通道接入 |
+| 其他会话挂起消息提示新增 “Always deliver” 送达选项 | 集成 | SendMessage 跨代理/会话消息 | 送达选项作用于跨代理/会话消息通道 |
+| OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | 集成 | OpenTelemetry user_prompt prompt_text 字段 | 同属 OpenTelemetry 会话消息可观测事件族 |
+| 会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存 | 集成 | 上下文压缩 Compact | 部分保存警告衔接 /compact 压缩保存流程 |
+| 恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页） | 集成 | 会话恢复 Resume/Continue | 未加载消息提示挂载到会话恢复流程 |
+| 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 命名变更作用于云端定时任务条目 |
+| 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | effort 保留规则归入分模型模型设置解析 |
+| 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 | 集成 | SendFeedback 反馈草稿工具 | 草稿默认选项属于反馈草稿工具行为 |
+| 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） | 集成 | claude self-hosted-runner 自托管环境注册进程 | 令牌前缀规则依附自托管 runner 注册进程 |
 | VS Code agent map 子代理地图（N agents 页脚胶囊） | 集成 | 子代理编排 | VS Code 地图展示同一会话的子代理卡片、停止操作与只读 transcript |
 | VS Code agent map 子代理地图（N agents 页脚胶囊） | 暴露能力 | 桌面应用 | 地图作为 VS Code 界面能力，附着于代理运行界面 |
 | VS Code Permission rules 规则对话框 | 受边界约束 | 权限与沙箱边界 | 对话框可编辑 user/project/local 规则；托管与会话临时规则只读 |
@@ -3644,29 +3654,29 @@
 | 恢复子代理与队友重载 MCP 工具定义缓存修复 | 经由协议连通 | Model Context Protocol (MCP) | 重载对象为 MCP 工具定义 |
 | 恢复子代理与队友重载 MCP 工具定义缓存修复 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 子代理与队友上下文缓存避免重复渲染工具定义 |
 | 云会话与 /remote-env 环境列表最新二十项规则 | 集成 | 云会话设置可达范围 | 环境列表读取作用于云会话环境选择范围 |
-| `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | delegates_to | 子代理编排 | 队友派生属于子代理编排能力 |
-| Mod `$.ui.selection()`：返回全屏模式最近选中文本；选择位于单条 transcript 行时返回该行 | integrates_with | 插件打包单元 | 选择读取能力由插件 Mod 钩子模块提供 |
-| 云会话内置 `gh api`：镜像无 GitHub CLI 时可用；过滤文件名、jq 与错误中的控制字符不外泄到终端 | integrates_with | Claude Model / Managed Model Channel | 内置工具随云会话运行环境提供 |
-| Ctrl+C 清空提示词后按 Up 恢复草稿，含粘贴文本与图片 | integrates_with | 上下文压缩 Compact | 草稿恢复属于会话输入状态衔接 |
-| 工具调用期间 MCP 服务器请求更多 OAuth scope 时触发重新认证提示 | connects_via | Model Context Protocol (MCP) | 重新认证提示经由 MCP OAuth 授权流程 |
-| /code-review `--max-findings <n>\|all`：覆盖常规发现条数上限；选择沿用至传入 `--max-findings default` | integrates_with | Git 分支、提交与 PR 协作 | 发现条数上限作用于代码评审工作流 |
-| Agents 视图 Ctrl+F 按名称查找会话，Alt+↑/↓ 跳转分组；查找、跳转与重命名可在 keybindings.json 重绑 | integrates_with | 子代理编排 | 键盘导航作用于后台代理会话视图 |
-| 批准计划时播报新权限模式；Shift+Tab 切换同样播报 | integrates_with | SDK 权限控制能力 | 权限模式播报伴随权限审批流程 |
-| 托管设置 `allowedProviders`：限制机器可用 API 提供方（Anthropic、自定义端点、Bedrock、Mantle、Vertex、Foundry、AWS Claude Platform、Cloud 网关） | constrained_by | 托管设置 managed-settings.json / MDM / 控制台 | 提供方白名单属于托管策略边界 |
-| `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具 | constrained_by | WebFetch 网页内容抓取工具 | 环境变量开关约束 WebFetch 工具可用性 |
-| `claude --desktop`：在当前目录打开 Claude 桌面应用；可配合 `--continue` 或 `--resume <id>` 打开既有会话 | exposes_surface | Claude Model / Managed Model Channel | 命令行入口暴露桌面应用形态 |
-| `claude plugin configure <plugin>`：展示插件选项与未设置项；`--values-stdin` 从标准输入保存新值 | bundles | 插件打包单元 | 配置命令随插件打包单元提供 |
-| `claude plugin install --config <server>.<key>=<value>`：安装时设置捆绑 `.mcpb` MCP 服务器选项，无需进入 `/plugin → Configure` | bundles | 插件打包单元 | 安装期配置作用于插件捆绑的 MCP 服务器 |
-| Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 | connects_via | Claude Model / Managed Model Channel | 角色假设连接网关与 Bedrock 模型上游 |
-| 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 | integrates_with | PreToolUse | 等待语义作用于阻塞型工具钩子事件 |
-| `claude_code.managed_settings_resolved` OTel 事件：托管设置来源与策略辅助状态；`OTEL_LOG_MANAGED_SETTINGS=1` 记录脱敏设置与摘要 | integrates_with | 托管设置 managed-settings.json / MDM / 控制台 | 可观测事件反映托管设置解析结果 |
-| `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（1–256）：调高 Workflow 工具单次运行的并发代理上限 | integrates_with | Workflow 动态工作流工具 | 并发上限约束 Workflow 工具的代理扇出 |
-| `maxEffortLevel` 设置（顶层或 `modelSettings` 下按模型）：在所有提供方限制 effort 等级；用户仍可选更低等级 | integrates_with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | effort 上限属于模型调用策略设置 |
-| 自动模式沙箱下 Bash/PowerShell/Monitor 按命令配置 `allowed_domains`：仅为该命令评审并开放所需主机 | constrained_by | Deny 权限规则（阻止调用） | 按命令域名白名单受权限与沙箱边界约束 |
-| Monitor 监听始终带截止时间：最长 30 分钟；单提示 `-p` 运行中为 10 分钟；到期通知 Claude 重新武装 | integrates_with | Monitor 后台监控工具 | 截止时间规则约束 Monitor 后台监听 |
-| `--host-config-snapshot disk\|memory`：主机配置目录超 64 MiB 时避免静默丢失设置、技能、插件与 MCP 服务器 | integrates_with | 托管设置 managed-settings.json / MDM / 控制台 | 快照方式影响主机配置加载完整性 |
-| LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 | connects_via | Claude Model / Managed Model Channel | 提示头经由网关请求连接传递 |
-| MCP 会话中断且自动重连放弃后通知用户，并指向 `/mcp` | integrates_with | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 放弃重连通知对应 MCP 连接状态分类 |
+| `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | 委派 | 子代理编排 | 队友派生属于子代理编排能力 |
+| Mod `$.ui.selection()`：返回全屏模式最近选中文本；选择位于单条 transcript 行时返回该行 | 集成 | 插件打包单元 | 选择读取能力由插件 Mod 钩子模块提供 |
+| 云会话内置 `gh api`：镜像无 GitHub CLI 时可用；过滤文件名、jq 与错误中的控制字符不外泄到终端 | 集成 | Claude Model / Managed Model Channel | 内置工具随云会话运行环境提供 |
+| Ctrl+C 清空提示词后按 Up 恢复草稿，含粘贴文本与图片 | 集成 | 上下文压缩 Compact | 草稿恢复属于会话输入状态衔接 |
+| 工具调用期间 MCP 服务器请求更多 OAuth scope 时触发重新认证提示 | 经由协议连通 | Model Context Protocol (MCP) | 重新认证提示经由 MCP OAuth 授权流程 |
+| /code-review `--max-findings <n>\|all`：覆盖常规发现条数上限；选择沿用至传入 `--max-findings default` | 集成 | Git 分支、提交与 PR 协作 | 发现条数上限作用于代码评审工作流 |
+| Agents 视图 Ctrl+F 按名称查找会话，Alt+↑/↓ 跳转分组；查找、跳转与重命名可在 keybindings.json 重绑 | 集成 | 子代理编排 | 键盘导航作用于后台代理会话视图 |
+| 批准计划时播报新权限模式；Shift+Tab 切换同样播报 | 集成 | SDK 权限控制能力 | 权限模式播报伴随权限审批流程 |
+| 托管设置 `allowedProviders`：限制机器可用 API 提供方（Anthropic、自定义端点、Bedrock、Mantle、Vertex、Foundry、AWS Claude Platform、Cloud 网关） | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 提供方白名单属于托管策略边界 |
+| `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具 | 受边界约束 | WebFetch 网页内容抓取工具 | 环境变量开关约束 WebFetch 工具可用性 |
+| `claude --desktop`：在当前目录打开 Claude 桌面应用；可配合 `--continue` 或 `--resume <id>` 打开既有会话 | 暴露接入面 | Claude Model / Managed Model Channel | 命令行入口暴露桌面应用形态 |
+| `claude plugin configure <plugin>`：展示插件选项与未设置项；`--values-stdin` 从标准输入保存新值 | 捆绑 | 插件打包单元 | 配置命令随插件打包单元提供 |
+| `claude plugin install --config <server>.<key>=<value>`：安装时设置捆绑 `.mcpb` MCP 服务器选项，无需进入 `/plugin → Configure` | 捆绑 | 插件打包单元 | 安装期配置作用于插件捆绑的 MCP 服务器 |
+| Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 | 经由协议连通 | Claude Model / Managed Model Channel | 角色假设连接网关与 Bedrock 模型上游 |
+| 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 | 集成 | PreToolUse | 等待语义作用于阻塞型工具钩子事件 |
+| `claude_code.managed_settings_resolved` OTel 事件：托管设置来源与策略辅助状态；`OTEL_LOG_MANAGED_SETTINGS=1` 记录脱敏设置与摘要 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 可观测事件反映托管设置解析结果 |
+| `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（1–256）：调高 Workflow 工具单次运行的并发代理上限 | 集成 | Workflow 动态工作流工具 | 并发上限约束 Workflow 工具的代理扇出 |
+| `maxEffortLevel` 设置（顶层或 `modelSettings` 下按模型）：在所有提供方限制 effort 等级；用户仍可选更低等级 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | effort 上限属于模型调用策略设置 |
+| 自动模式沙箱下 Bash/PowerShell/Monitor 按命令配置 `allowed_domains`：仅为该命令评审并开放所需主机 | 受边界约束 | Deny 权限规则（阻止调用） | 按命令域名白名单受权限与沙箱边界约束 |
+| Monitor 监听始终带截止时间：最长 30 分钟；单提示 `-p` 运行中为 10 分钟；到期通知 Claude 重新武装 | 集成 | Monitor 后台监控工具 | 截止时间规则约束 Monitor 后台监听 |
+| `--host-config-snapshot disk\|memory`：主机配置目录超 64 MiB 时避免静默丢失设置、技能、插件与 MCP 服务器 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 快照方式影响主机配置加载完整性 |
+| LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 | 经由协议连通 | Claude Model / Managed Model Channel | 提示头经由网关请求连接传递 |
+| MCP 会话中断且自动重连放弃后通知用户，并指向 `/mcp` | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 放弃重连通知对应 MCP 连接状态分类 |
 | VS Code Hooks 对话框（命令菜单查看/增删 Hooks） | 集成 | VS Code / Cursor 扩展 | Hooks 对话框作为 VS Code 扩展内的 Hooks 管理界面 |
 | VS Code 按需诊断工具（读取 Problems 面板错误与警告） | 集成 | VS Code / Cursor 扩展 | 诊断工具依托 VS Code Problems 面板 |
 | 插件选项表单（Manage plugins 安装配置与后续修改） | 集成 | 插件打包单元 | 选项表单服务于插件打包单元的配置项 |
@@ -3760,92 +3770,92 @@
 | 恢复后台代理中断工具批次保留修复 | 委派 | 子代理编排 | 后台代理属于子代理委派运行时 |
 | 恢复中断回合时报告遗留后台任务 | 集成 | 本地 transcript 会话记录 | 后台任务状态来自会话恢复记录 |
 | 云会话首回合缺少连接中 SDK MCP 工具修复 | 经由协议连通 | Model Context Protocol (MCP) | 工具到达状态基于 MCP 连接进度 |
-| Capability | instance_of | 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 短代码块未闭合 script 标签与深层 ${} 替换终端冻结修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 插件代码面板大文件单次最终宽度布局优化 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 本地文件夹市场插件陈旧副本与符号链接热重载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 升级后首个会话 Mod 未加载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 后台任务对话框全屏时插件提示行陈旧显示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 插件面板 localhost/@/大写主机/file: 链接绘制修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance_of | 用户插件改写组织托管 MCP 登录工具描述边界修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 插件未知边框 Box 导致启动冻结强退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Mod 屏幕处理器异步抛错导致监督/后台会话结束修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 无高度插件区域持续增长接口错误修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance_of | 环境变量前缀展开值命令的 Bash deny/ask 规则缺失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance_of | 命令前裸变量赋值跳过 Bash 规则修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Mod ui.render 钩子行绘制抛错引擎自绘兜底 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 失败 Mod Client 区域隔离并抛出 ui.fault | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Mod 面板带绘制失败卡片避让修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 失败插件组件无消息时 Error/空白原因修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Mod 面板/带失败提示命名 Mod 且说明未绘制 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 已发布 Artifact 短代码块浏览器标签冻结修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | MCP 403 权限不足错误命名缺失权限并指向重认证 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance_of | MCP 错误信息不泄露 Bearer/Basic 凭证值 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance_of | 百分号编码 Bearer 令牌部分掩码修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance_of | 键名含不可见字符的密钥日志转录泄露修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance_of | URL 密码标点/括号/方括号主机泄露修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | /feedback zip 转录脱敏后无效 JSON 行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 旧握手丢弃后 MCP 连接器不列工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 重复 MCP 登录请求替换待处理链接修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | /usage 连接中 MCP 工具调用记账修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | claude.ai 插件瞬时服务器错误后丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 运行中子代理消息转录重复显示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 子代理 hand-back 原始任务 ID 显示名称修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance_of | Remote Control 策略关闭后会话断开提示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Remote Control 文件未到达通知与下载重试修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 退出时到达的 Remote Control 消息留待下次运行排队 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | auth status Console API Key 标签识别修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | /status 不再显示配置文件与 API Key 同时生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance_of | Fork 子代理继承父会话计划/dontAsk 权限模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 会话内切换模型输出上限与压缩窗口保留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance_of | worktree/teleport SSH 口令新主机提示快速失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | SDK/-p 会话中途关闭 MCP 服务器工具残留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance_of | 后台子代理权限请求走提示工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | MCP 命令输出服务器名称值换行转义序列修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionMode | instance_of | 内联脚本含等号不再触发重复沙箱批准 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Remote Control chrome 标志帮助说明与默认值修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 自动模式后台子代理冗余回复修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 自动模式子代理交还报告后立即结束 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 工具 _meta alwaysLoad false 保持延迟加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | VS Code 自动保存无响应导致工具停滞跳过修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | VS Code 代理地图子代理模型标注修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Manage plugins 对话框卸载插件错误安装修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | VS Code 返回重选同登录方式停留在授权码步骤修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | MCP 提示与资源 list-changed 通知刷新修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | Streamable HTTP MCP 工具调用遵循服务器超时 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 损坏转录 unexpected tool_use_id 400 自愈修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 钩子驱动会话上下文溢出压缩而非结束 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 恢复已压缩会话活动 /goal 丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | claude agents 自动更新重启保留命令行标志修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 语言服务器项目级诊断导致单回合变慢修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 托管平台 opus 子代理模型家族识别修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 自托管 Runner 401 后令牌刷新重试修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 本地文件链接 VS Code file:// URI 修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 转录有序列表编号不再重排修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | AskUserQuestion 预览备注附着选项修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | AskUserQuestion 预览模式提交备注高亮选项丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 恢复后台代理中断工具批次保留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 恢复中断回合时报告遗留后台任务 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance_of | 云会话首回合缺少连接中 SDK MCP 工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 遥测关闭时每周 Fable 用量限制在 /usage 与 VS Code 计量器显示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | /model 接受带日期或 -v1:0 后缀的 Sonnet 4.6 / Sonnet 5 ID | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | DISABLE_PROMPT_CACHING_HAIKU 在 Haiku 为主模型时生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | plugin details 展示 plugin.json 声明的 MCP 服务器数量 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | marketplace remove 列出随市场卸载的已安装插件 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Windows/WSL 无效或不可读托管策略不阻断用户可写策略应用 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | anthropic-skills / claude-ai 命名空间规则只覆盖 claude.ai 同步技能 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | /batch 在 WorktreeCreate Hook 提供代理工作树时也可运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | plugin validate 警告 shell 形式 Hook 未给 ${CLAUDE_PLUGIN_ROOT} 加引号 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | claude.ai 同步技能在菜单中按短名显示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Hook 详情页说明 Hook 类型与修改位置，而非固定指向 settings.json | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 升级后首个会话已安装 Mod 正常加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 短代码块未闭合 script 标签与深层 ${} 替换终端冻结修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 插件代码面板大文件单次最终宽度布局优化 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 本地文件夹市场插件陈旧副本与符号链接热重载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 升级后首个会话 Mod 未加载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 后台任务对话框全屏时插件提示行陈旧显示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 插件面板 localhost/@/大写主机/file: 链接绘制修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 用户插件改写组织托管 MCP 登录工具描述边界修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 插件未知边框 Box 导致启动冻结强退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod 屏幕处理器异步抛错导致监督/后台会话结束修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 无高度插件区域持续增长接口错误修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 环境变量前缀展开值命令的 Bash deny/ask 规则缺失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 命令前裸变量赋值跳过 Bash 规则修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod ui.render 钩子行绘制抛错引擎自绘兜底 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 失败 Mod Client 区域隔离并抛出 ui.fault | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod 面板带绘制失败卡片避让修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 失败插件组件无消息时 Error/空白原因修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod 面板/带失败提示命名 Mod 且说明未绘制 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 已发布 Artifact 短代码块浏览器标签冻结修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP 403 权限不足错误命名缺失权限并指向重认证 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | MCP 错误信息不泄露 Bearer/Basic 凭证值 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 百分号编码 Bearer 令牌部分掩码修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 键名含不可见字符的密钥日志转录泄露修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | URL 密码标点/括号/方括号主机泄露修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /feedback zip 转录脱敏后无效 JSON 行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 旧握手丢弃后 MCP 连接器不列工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 重复 MCP 登录请求替换待处理链接修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /usage 连接中 MCP 工具调用记账修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | claude.ai 插件瞬时服务器错误后丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 运行中子代理消息转录重复显示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 子代理 hand-back 原始任务 ID 显示名称修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Remote Control 策略关闭后会话断开提示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Remote Control 文件未到达通知与下载重试修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 退出时到达的 Remote Control 消息留待下次运行排队 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | auth status Console API Key 标签识别修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /status 不再显示配置文件与 API Key 同时生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | Fork 子代理继承父会话计划/dontAsk 权限模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 会话内切换模型输出上限与压缩窗口保留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | worktree/teleport SSH 口令新主机提示快速失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | SDK/-p 会话中途关闭 MCP 服务器工具残留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 后台子代理权限请求走提示工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP 命令输出服务器名称值换行转义序列修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 内联脚本含等号不再触发重复沙箱批准 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Remote Control chrome 标志帮助说明与默认值修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 自动模式后台子代理冗余回复修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 自动模式子代理交还报告后立即结束 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 工具 _meta alwaysLoad false 保持延迟加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | VS Code 自动保存无响应导致工具停滞跳过修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | VS Code 代理地图子代理模型标注修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Manage plugins 对话框卸载插件错误安装修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | VS Code 返回重选同登录方式停留在授权码步骤修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP 提示与资源 list-changed 通知刷新修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Streamable HTTP MCP 工具调用遵循服务器超时 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 损坏转录 unexpected tool_use_id 400 自愈修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 钩子驱动会话上下文溢出压缩而非结束 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 恢复已压缩会话活动 /goal 丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | claude agents 自动更新重启保留命令行标志修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 语言服务器项目级诊断导致单回合变慢修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 托管平台 opus 子代理模型家族识别修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 自托管 Runner 401 后令牌刷新重试修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 本地文件链接 VS Code file:// URI 修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 转录有序列表编号不再重排修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | AskUserQuestion 预览备注附着选项修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | AskUserQuestion 预览模式提交备注高亮选项丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 恢复后台代理中断工具批次保留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 恢复中断回合时报告遗留后台任务 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 云会话首回合缺少连接中 SDK MCP 工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 遥测关闭时每周 Fable 用量限制在 /usage 与 VS Code 计量器显示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /model 接受带日期或 -v1:0 后缀的 Sonnet 4.6 / Sonnet 5 ID | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | DISABLE_PROMPT_CACHING_HAIKU 在 Haiku 为主模型时生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | plugin details 展示 plugin.json 声明的 MCP 服务器数量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | marketplace remove 列出随市场卸载的已安装插件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Windows/WSL 无效或不可读托管策略不阻断用户可写策略应用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | anthropic-skills / claude-ai 命名空间规则只覆盖 claude.ai 同步技能 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /batch 在 WorktreeCreate Hook 提供代理工作树时也可运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | plugin validate 警告 shell 形式 Hook 未给 ${CLAUDE_PLUGIN_ROOT} 加引号 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | claude.ai 同步技能在菜单中按短名显示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Hook 详情页说明 Hook 类型与修改位置，而非固定指向 settings.json | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 升级后首个会话已安装 Mod 正常加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 | 集成 | 子代理编排 | 工具结果与审批提示保留发生在 SDK 会话及其代理任务链路 |
 | SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 | 受边界约束 | 权限与沙箱边界 | 保留审批提示不改变权限审批与沙箱边界 |
 | 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 | 经由协议连通 | MCP stdio 本地进程传输 | 生命周期修复作用于 stdio 本地进程传输 |
@@ -3888,57 +3898,57 @@
 | OpenAI Agents SDK | 经由协议连通 | Model Context Protocol (MCP) | OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。 |
 | Amazon Q Developer Agent | 集成 | Amazon Web Services · Bedrock / Nova | Amazon Q Developer 与 AWS 服务体系集成；具体模型后端以官方文档为准。 |
 | Cursor Coding Agent and IDE Surface | 集成 | Cursor | Cursor IDE 代理形态与 Cursor 产品体系衔接。 |
-| You Should Know 内置 Mod：侧代理观察并提示遗漏事项 | integrates_with | 插件打包单元 | Mod 作为插件/扩展组件挂载。 |
-| CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES：非流式超时重发上限 | integrates_with | Claude Code CLI | CLI 环境变量配置项。 |
-| 会话中途切换模型后保留输出上限与自动压缩窗口 | integrates_with | 会话恢复 Resume/Continue | 会话模型切换状态衔接。 |
-| Remote Control 附件下载失败重试 | integrates_with | Claude Code CLI | Remote Control 会话附件通道。 |
-| 会话中途关闭 MCP 服务器后移除其工具 | connects_via | Model Context Protocol (MCP) | MCP 服务器工具生命周期。 |
-| Fork 子代理继承父会话权限模式 | constrained_by | 权限与沙箱边界 | 子代理权限边界继承。 |
-| 托管设置限制 MCP 服务器为插件时拒绝手动添加 | connects_via | Model Context Protocol (MCP) | 托管 MCP 注册限制。 |
-| 项目与本地设置忽略 OpenTelemetry 导出变量 | integrates_with | Claude Code CLI | 设置与遥测边界。 |
-| anthropic-skills / claude-ai 技能规则仅限同步技能 | constrained_by | 权限与沙箱边界 | 技能命名空间权限规则范围。 |
-| Worktree 会话加载主仓库项目技能 | integrates_with | 可复用技能工作流 | 工作树会话技能加载。 |
-| 恢复后的子代理不重复渲染 MCP 工具定义 | connects_via | Model Context Protocol (MCP) | 子代理 MCP 定义缓存。 |
-| 已安装插件提示市场新版本与更新命令 | integrates_with | 插件打包单元 | 插件市场安装提示。 |
-| 代理面板行点击后键盘光标跟随选中行 | delegates_to | 子代理编排 | 代理面板交互。 |
-| Esc 在代理面板取消选中行而非中断运行回合 | delegates_to | 子代理编排 | 代理面板交互。 |
-| 全屏对话框列表支持 PgUp/PgDn 翻页 | integrates_with | 可复用技能工作流 | 对话框列表导航。 |
-| /heapdump 摘要区分 JS 堆快照与原生内存 | integrates_with | Claude Code CLI | 诊断工具输出分类。 |
-| Bash edit-diff 临时快照目录自动清理 | integrates_with | Claude Code CLI | 临时文件生命周期。 |
-| /workflows 列表新运行时指针与停止动作跟随目标 | integrates_with | Workflow 动态工作流工具 | 工作流列表交互。 |
-| 无颜色模式下标签对话框保留标签焦点高亮 | integrates_with | Claude Code CLI | 终端对话框焦点状态。 |
-| /plugin 已安装列表鼠标滚轮作用于列表本身 | integrates_with | 插件打包单元 | 插件列表交互。 |
-| 列表悬停高亮在滚动或过滤后清除 | integrates_with | Claude Code CLI | 列表交互状态。 |
-| 窄终端长列表行截断为省略号而非换行 | integrates_with | Claude Code CLI | 窄终端布局。 |
-| /hooks 与 /mcp 详情窄终端长值不覆盖下一行 | connects_via | Model Context Protocol (MCP) | 详情终端布局。 |
-| 列表状态选项支持屏幕阅读器数字选择 | integrates_with | 插件打包单元 | 无障碍交互。 |
-| Windows Bash 写入 TMPDIR 不再权限拒绝 | integrates_with | Claude Code CLI | Windows 运行环境边界。 |
-| Windows 并发会话不互删 claude.exe 备份 | integrates_with | 会话恢复 Resume/Continue | Windows 会话文件竞争。 |
-| 托管设置与策略获取不对注定失败请求重试 | integrates_with | Claude Code CLI | 启动策略获取。 |
-| 启动首帧前不阻塞读取 Git、遥测与模型升级检查 | integrates_with | Claude Code CLI | 启动性能。 |
-| 长会话恢复文件缓存匹配读取时状态 | integrates_with | 会话恢复 Resume/Continue | 会话恢复缓存。 |
-| 压缩超长会话恢复速度改善 | integrates_with | 会话恢复 Resume/Continue | 压缩会话恢复。 |
-| 超大首提示词单独摘要以恢复超长提示会话 | integrates_with | 会话恢复 Resume/Continue | 上下文压缩恢复。 |
-| 新进程恢复会话后自动模式复用提示缓存 | integrates_with | 会话恢复 Resume/Continue | 自动模式缓存复用。 |
-| 自动模式拒绝覆盖结果而非仅原命令 | constrained_by | 权限与沙箱边界 | 自动模式拒绝语义。 |
-| 危险 rm 检查覆盖变量派生目录与反斜杠目标 | constrained_by | 权限与沙箱边界 | 危险命令检查边界。 |
-| macOS 本地开发服务器端口绑定失败指向沙箱网络配置 | constrained_by | 权限与沙箱边界 | macOS 沙箱网络边界。 |
-| --agents 接受 JSON 文件路径并允许空 prompt | delegates_to | 子代理编排 | 代理配置输入形态。 |
-| /batch 在 WorktreeCreate Hook 提供工作树时运行 | integrates_with | WorktreeCreate 工作树创建事件 | 批量任务与工作树 Hook。 |
-| 插件 Hook 未引用 CLAUDE_PLUGIN_ROOT 时校验告警 | integrates_with | 插件打包单元 | 插件 Hook 校验。 |
-| /deep-research 长研究简报移除未用必填字段 | integrates_with | Workflow 动态工作流工具 | 研究工作流。 |
-| 制品页面设计技能要求平实直接文字 | integrates_with | 可复用技能工作流 | 制品页面技能。 |
-| 慢连接下大页面制品压缩上传 | integrates_with | Artifact 制品发布工具 | 制品上传通道。 |
-| CLAUDE.md 启动通知合并统计指令文件与 @-imports | integrates_with | 会话恢复 Resume/Continue | 启动上下文提示。 |
-| 调试日志标注被启动环境覆盖忽略的设置 env 变量 | integrates_with | Claude Code CLI | 调试日志可追溯性。 |
-| 标签对话框键盘焦点在标签行与内容间转移 | integrates_with | Claude Code CLI | 对话框键盘导航。 |
-| /help 与 /sandbox 标签列表内方向键切换 | integrates_with | Claude Code CLI | 帮助与沙箱对话框导航。 |
-| 安装/桌面/权限/插件提示使用标准对话框框架 | integrates_with | Claude Code CLI | 标准对话框交互。 |
-| /workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作 | connects_via | Model Context Protocol (MCP) | 工作流与 MCP 列表交互。 |
-| 插件详情与远程控制菜单支持 Home/End 与点击 | integrates_with | 插件打包单元 | 插件菜单交互。 |
-| 后台工作流行展示名称、进度、代理数、耗时与 token | integrates_with | Workflow 动态工作流工具 | 后台工作流状态展示。 |
-| /plugin 已安装列表按状态、名称、类型、详情对齐 | integrates_with | 插件打包单元 | 插件列表布局。 |
-| /skills 列表名称在前、开关单列、窄终端单行 | integrates_with | 可复用技能工作流 | 技能列表布局。 |
+| You Should Know 内置 Mod：侧代理观察并提示遗漏事项 | 集成 | 插件打包单元 | Mod 作为插件/扩展组件挂载。 |
+| CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES：非流式超时重发上限 | 集成 | Claude Code CLI | CLI 环境变量配置项。 |
+| 会话中途切换模型后保留输出上限与自动压缩窗口 | 集成 | 会话恢复 Resume/Continue | 会话模型切换状态衔接。 |
+| Remote Control 附件下载失败重试 | 集成 | Claude Code CLI | Remote Control 会话附件通道。 |
+| 会话中途关闭 MCP 服务器后移除其工具 | 经由协议连通 | Model Context Protocol (MCP) | MCP 服务器工具生命周期。 |
+| Fork 子代理继承父会话权限模式 | 受边界约束 | 权限与沙箱边界 | 子代理权限边界继承。 |
+| 托管设置限制 MCP 服务器为插件时拒绝手动添加 | 经由协议连通 | Model Context Protocol (MCP) | 托管 MCP 注册限制。 |
+| 项目与本地设置忽略 OpenTelemetry 导出变量 | 集成 | Claude Code CLI | 设置与遥测边界。 |
+| anthropic-skills / claude-ai 技能规则仅限同步技能 | 受边界约束 | 权限与沙箱边界 | 技能命名空间权限规则范围。 |
+| Worktree 会话加载主仓库项目技能 | 集成 | 可复用技能工作流 | 工作树会话技能加载。 |
+| 恢复后的子代理不重复渲染 MCP 工具定义 | 经由协议连通 | Model Context Protocol (MCP) | 子代理 MCP 定义缓存。 |
+| 已安装插件提示市场新版本与更新命令 | 集成 | 插件打包单元 | 插件市场安装提示。 |
+| 代理面板行点击后键盘光标跟随选中行 | 委派 | 子代理编排 | 代理面板交互。 |
+| Esc 在代理面板取消选中行而非中断运行回合 | 委派 | 子代理编排 | 代理面板交互。 |
+| 全屏对话框列表支持 PgUp/PgDn 翻页 | 集成 | 可复用技能工作流 | 对话框列表导航。 |
+| /heapdump 摘要区分 JS 堆快照与原生内存 | 集成 | Claude Code CLI | 诊断工具输出分类。 |
+| Bash edit-diff 临时快照目录自动清理 | 集成 | Claude Code CLI | 临时文件生命周期。 |
+| /workflows 列表新运行时指针与停止动作跟随目标 | 集成 | Workflow 动态工作流工具 | 工作流列表交互。 |
+| 无颜色模式下标签对话框保留标签焦点高亮 | 集成 | Claude Code CLI | 终端对话框焦点状态。 |
+| /plugin 已安装列表鼠标滚轮作用于列表本身 | 集成 | 插件打包单元 | 插件列表交互。 |
+| 列表悬停高亮在滚动或过滤后清除 | 集成 | Claude Code CLI | 列表交互状态。 |
+| 窄终端长列表行截断为省略号而非换行 | 集成 | Claude Code CLI | 窄终端布局。 |
+| /hooks 与 /mcp 详情窄终端长值不覆盖下一行 | 经由协议连通 | Model Context Protocol (MCP) | 详情终端布局。 |
+| 列表状态选项支持屏幕阅读器数字选择 | 集成 | 插件打包单元 | 无障碍交互。 |
+| Windows Bash 写入 TMPDIR 不再权限拒绝 | 集成 | Claude Code CLI | Windows 运行环境边界。 |
+| Windows 并发会话不互删 claude.exe 备份 | 集成 | 会话恢复 Resume/Continue | Windows 会话文件竞争。 |
+| 托管设置与策略获取不对注定失败请求重试 | 集成 | Claude Code CLI | 启动策略获取。 |
+| 启动首帧前不阻塞读取 Git、遥测与模型升级检查 | 集成 | Claude Code CLI | 启动性能。 |
+| 长会话恢复文件缓存匹配读取时状态 | 集成 | 会话恢复 Resume/Continue | 会话恢复缓存。 |
+| 压缩超长会话恢复速度改善 | 集成 | 会话恢复 Resume/Continue | 压缩会话恢复。 |
+| 超大首提示词单独摘要以恢复超长提示会话 | 集成 | 会话恢复 Resume/Continue | 上下文压缩恢复。 |
+| 新进程恢复会话后自动模式复用提示缓存 | 集成 | 会话恢复 Resume/Continue | 自动模式缓存复用。 |
+| 自动模式拒绝覆盖结果而非仅原命令 | 受边界约束 | 权限与沙箱边界 | 自动模式拒绝语义。 |
+| 危险 rm 检查覆盖变量派生目录与反斜杠目标 | 受边界约束 | 权限与沙箱边界 | 危险命令检查边界。 |
+| macOS 本地开发服务器端口绑定失败指向沙箱网络配置 | 受边界约束 | 权限与沙箱边界 | macOS 沙箱网络边界。 |
+| --agents 接受 JSON 文件路径并允许空 prompt | 委派 | 子代理编排 | 代理配置输入形态。 |
+| /batch 在 WorktreeCreate Hook 提供工作树时运行 | 集成 | WorktreeCreate 工作树创建事件 | 批量任务与工作树 Hook。 |
+| 插件 Hook 未引用 CLAUDE_PLUGIN_ROOT 时校验告警 | 集成 | 插件打包单元 | 插件 Hook 校验。 |
+| /deep-research 长研究简报移除未用必填字段 | 集成 | Workflow 动态工作流工具 | 研究工作流。 |
+| 制品页面设计技能要求平实直接文字 | 集成 | 可复用技能工作流 | 制品页面技能。 |
+| 慢连接下大页面制品压缩上传 | 集成 | Artifact 制品发布工具 | 制品上传通道。 |
+| CLAUDE.md 启动通知合并统计指令文件与 @-imports | 集成 | 会话恢复 Resume/Continue | 启动上下文提示。 |
+| 调试日志标注被启动环境覆盖忽略的设置 env 变量 | 集成 | Claude Code CLI | 调试日志可追溯性。 |
+| 标签对话框键盘焦点在标签行与内容间转移 | 集成 | Claude Code CLI | 对话框键盘导航。 |
+| /help 与 /sandbox 标签列表内方向键切换 | 集成 | Claude Code CLI | 帮助与沙箱对话框导航。 |
+| 安装/桌面/权限/插件提示使用标准对话框框架 | 集成 | Claude Code CLI | 标准对话框交互。 |
+| /workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作 | 经由协议连通 | Model Context Protocol (MCP) | 工作流与 MCP 列表交互。 |
+| 插件详情与远程控制菜单支持 Home/End 与点击 | 集成 | 插件打包单元 | 插件菜单交互。 |
+| 后台工作流行展示名称、进度、代理数、耗时与 token | 集成 | Workflow 动态工作流工具 | 后台工作流状态展示。 |
+| /plugin 已安装列表按状态、名称、类型、详情对齐 | 集成 | 插件打包单元 | 插件列表布局。 |
+| /skills 列表名称在前、开关单列、窄终端单行 | 集成 | 可复用技能工作流 | 技能列表布局。 |
 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 经由协议连通 | Model Context Protocol (MCP) | MCP 服务器经协议发布可被菜单发现的 Skill 条目。 |
 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 集成 | Plugin subagent 插件子代理 | Skill 菜单条目与插件/子代理扩展体系同属代理能力扩展层。 |
 | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | 受边界约束 | Auto Memory 自动记忆 | 加载期命令拒绝受权限与上下文边界约束；不代表命令自动执行。 |
@@ -3979,11 +3989,11 @@
 | 访问包仓库搜索覆盖 GitHub App 选定仓库安装 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 仓库搜索结果服务 Slack 频道访问包授权。 |
 | 新消息打断回复时避免重复发送同一条回复 | 集成 | 本地 transcript 会话记录 | 重复回复修复作用于会话消息转录状态。 |
 | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | 集成 | 子代理编排 | Workflow 并发代理上限服务子代理/队友扇出。 |
-| Worktree 拒绝符号链接目录或硬链接 Git 布局检出 | integrates_with | 检查点还原跳过符号链接与硬链接路径 | 工作树文件系统链接检查与检查点还原的符号/硬链接跳过规则同属文件系统边界。 |
-| IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复 | exposes_surface | modelPicker 模型选择器列表与替换标志 | 模型选择应用修复挂到 modelPicker 选择器接入面。 |
-| Agent 工具 name 参数误派生嵌套队友修复 | constrained_by | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | 嵌套队友派生修复受仅主会话可派生队友的层级边界约束。 |
-| Artifact 数据库行写入隐藏标记文件隔离 | bundles | Artifact 制品发布工具 | 标记文件隔离机制服务于 Artifact 制品工具的本地数据库行持久化。 |
-| MDM 托管策略缓慢读取重试与超时报告边界 | constrained_by | 托管设置 managed-settings.json / MDM / 控制台 | MDM 托管策略读取边界挂到托管设置分组。 |
+| Worktree 拒绝符号链接目录或硬链接 Git 布局检出 | 集成 | 检查点还原跳过符号链接与硬链接路径 | 工作树文件系统链接检查与检查点还原的符号/硬链接跳过规则同属文件系统边界。 |
+| IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复 | 暴露接入面 | modelPicker 模型选择器列表与替换标志 | 模型选择应用修复挂到 modelPicker 选择器接入面。 |
+| Agent 工具 name 参数误派生嵌套队友修复 | 受边界约束 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | 嵌套队友派生修复受仅主会话可派生队友的层级边界约束。 |
+| Artifact 数据库行写入隐藏标记文件隔离 | 捆绑 | Artifact 制品发布工具 | 标记文件隔离机制服务于 Artifact 制品工具的本地数据库行持久化。 |
+| MDM 托管策略缓慢读取重试与超时报告边界 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | MDM 托管策略读取边界挂到托管设置分组。 |
 | 插件清单 optionalDependencies 可选依赖声明 | 集成 | 插件市场 marketplace.json 目录仓库 | 插件清单可选依赖与插件市场安装/卸载体系衔接。 |
 | 插件更新中断残留目录与技能/组件缺失修复 | 集成 | 插件清单 optionalDependencies 可选依赖声明 | 残留目录修复覆盖可选依赖安装后插件组件完整性。 |
 | 插件缓存 temp_* 临时目录堆积清理规则 | 集成 | 插件市场 marketplace.json 目录仓库 | 临时缓存目录服务于插件市场安装流程。 |
@@ -4046,19 +4056,19 @@
 | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | 受边界约束 | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 | 团队结构边界与权限同意边界共同约束多代理协作。 |
 | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | 集成 | 检查点回溯 Checkpointing | 快照保留规则挂载到检查点回溯机制。 |
 | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 | 受边界约束 | 检查点是会话级恢复，不替代 Git 版本控制 | 检查点快照只承担会话级恢复，长期历史仍由版本控制承担。 |
-| auth login 保存失败退出码与诊断 | integrates with | claude auth login 登录命令（--email/--sso/--console） | 官方 changelog/文档条目挂载到既有分组。 |
-| Read / @提及 / 压缩在无写入命名管道上的 20 秒超时 | integrates with | Artifact 制品发布工具 | 官方 changelog/文档条目挂载到既有分组。 |
-| /permissions 拒绝启动即跳过的规则并说明原因 | integrates with | PermissionRequest 权限请求事件 | 官方 changelog/文档条目挂载到既有分组。 |
-| /context 全屏输出精简与单位图例 | integrates with | /context all 确认已加载指令文件 | 官方 changelog/文档条目挂载到既有分组。 |
-| /usage 在多历史会话场景的峰值内存与速度改进 | integrates with | /usage 连接中 MCP 工具调用记账修复 | 官方 changelog/文档条目挂载到既有分组。 |
-| Code Mode 发布 Artifact 前读取制品并更新已有制品 | integrates with | Artifact 制品发布工具 | 官方 changelog/文档条目挂载到既有分组。 |
-| 工具搜索完整展示适配窗口的长 MCP 工具描述 | integrates with | 文件搜索 Glob / Grep | 官方 changelog/文档条目挂载到既有分组。 |
-| Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip | integrates with | 文件搜索 Glob / Grep | 官方 changelog/文档条目挂载到既有分组。 |
-| Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回 | integrates with | Glob 文件模式匹配工具 | 官方 changelog/文档条目挂载到既有分组。 |
-| 代理/网关请求体积限制下长会话与 /compact 恢复改进 | integrates with | 检查点回溯 Checkpointing | 官方 changelog/文档条目挂载到既有分组。 |
-| PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 | integrates with | PermissionRequest / PermissionDenied | 官方 changelog/文档条目挂载到既有分组。 |
-| awsCredentialExport 10 分钟超时，不再永久等待 | constrained by | 网络与外部服务边界 | 官方 changelog/文档条目挂载到既有分组。 |
-| 语音口述输入 Tap-mode Voice Dictation | integrates with | SendFeedback 反馈草稿工具 | 官方 changelog/文档条目挂载到既有分组。 |
+| auth login 保存失败退出码与诊断 | 集成 | claude auth login 登录命令（--email/--sso/--console） | 官方 changelog/文档条目挂载到既有分组。 |
+| Read / @提及 / 压缩在无写入命名管道上的 20 秒超时 | 集成 | Artifact 制品发布工具 | 官方 changelog/文档条目挂载到既有分组。 |
+| /permissions 拒绝启动即跳过的规则并说明原因 | 集成 | PermissionRequest 权限请求事件 | 官方 changelog/文档条目挂载到既有分组。 |
+| /context 全屏输出精简与单位图例 | 集成 | /context all 确认已加载指令文件 | 官方 changelog/文档条目挂载到既有分组。 |
+| /usage 在多历史会话场景的峰值内存与速度改进 | 集成 | /usage 连接中 MCP 工具调用记账修复 | 官方 changelog/文档条目挂载到既有分组。 |
+| Code Mode 发布 Artifact 前读取制品并更新已有制品 | 集成 | Artifact 制品发布工具 | 官方 changelog/文档条目挂载到既有分组。 |
+| 工具搜索完整展示适配窗口的长 MCP 工具描述 | 集成 | 文件搜索 Glob / Grep | 官方 changelog/文档条目挂载到既有分组。 |
+| Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip | 集成 | 文件搜索 Glob / Grep | 官方 changelog/文档条目挂载到既有分组。 |
+| Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回 | 集成 | Glob 文件模式匹配工具 | 官方 changelog/文档条目挂载到既有分组。 |
+| 代理/网关请求体积限制下长会话与 /compact 恢复改进 | 集成 | 检查点回溯 Checkpointing | 官方 changelog/文档条目挂载到既有分组。 |
+| PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 | 集成 | PermissionRequest / PermissionDenied | 官方 changelog/文档条目挂载到既有分组。 |
+| awsCredentialExport 10 分钟超时，不再永久等待 | 受边界约束 | 网络与外部服务边界 | 官方 changelog/文档条目挂载到既有分组。 |
+| 语音口述输入 Tap-mode Voice Dictation | 集成 | SendFeedback 反馈草稿工具 | 官方 changelog/文档条目挂载到既有分组。 |
 | Product | 归类为 | Managed Agents 托管代理 | TBox 类层级归类边。 |
 | Capability | 归类为 | 用户级用户设置文件 ~/.claude/settings.json | TBox 类层级归类边。 |
 | Capability | 归类为 | 共享项目设置 .claude/settings.json | TBox 类层级归类边。 |
@@ -4659,106 +4669,106 @@
 | Session | 归类为 | Code Mode confirms before discarding worktree changes | TBox class membership edge |
 | Capability | 归类为 | VS Code panel open, long session stream and large-workspace diagnostics speed | TBox class membership edge |
 | Surface | 归类为 | VS Code plain text tab wraps commands and one-line output | TBox class membership edge |
-| VS Code：关闭建议差异导致编辑未应用时补提示；已应答差异的分屏副本不再重复差异通知 | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 通知行为挂载到 IDE 交互界面分组。 |
-| computer use 安装：屏幕录制权限提示可重启 Claude Code 并恢复对话 | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 安装权限流程挂载到客户端界面分组。 |
-| 代理/网关截断压缩响应时：回合以普通文案结束，不再暴露原始 ZlibError | constrained_by | Claude Model / Managed Model Channel | 错误呈现受模型调用通道的网络代理边界约束。 |
-| Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 | integrates_with | PreToolUse | 日志截断边界挂载到 Hook 事件分组。 |
-| 本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复 | connects_via | Model Context Protocol (MCP) | stdout 刷屏问题经由 MCP stdio 传输通道。 |
-| 提示词或管道输入中 @ 后超长无分隔字符串（如内嵌字体的压缩 CSS）导致挂起修复 | integrates_with | Read 文件读取工具 | 解析边界挂载到读取/提及工具分组。 |
-| SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复 | connects_via | Model Context Protocol (MCP) | 事件流恢复问题经由 MCP SSE 传输。 |
-| Remote Control：用量限额重置后仍被报为已达上限的状态修复 | integrates_with | Claude Model / Managed Model Channel | 限额状态挂载到模型服务用量通道分组。 |
-| Windows 部分公司 PC：启动后无输出退出的稳定性修复 | integrates_with | Claude Code CLI | 启动稳定性挂载到 CLI 运行形态分组。 |
-| computer use：在 Claude 使用前尽量少占上下文 | integrates_with | 上下文压缩 Compact | 上下文占用改进挂载到会话上下文分组。 |
-| OpenTelemetry tool_input text length recording boundary | integrates_with | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | Same OpenTelemetry assistant/message tool response logging boundary. |
-| Tap-mode voice dictation extended idle timeout | integrates_with | 语音口述输入 Tap-mode Voice Dictation | Timeout and idle stop behavior belong to the tap-mode dictation capability. |
-| Windows plugin marketplace file-lock retry | integrates_with | 插件市场 marketplace.json 目录仓库 | Retry behavior belongs to the plugin marketplace installation flow. |
+| VS Code：关闭建议差异导致编辑未应用时补提示；已应答差异的分屏副本不再重复差异通知 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 通知行为挂载到 IDE 交互界面分组。 |
+| computer use 安装：屏幕录制权限提示可重启 Claude Code 并恢复对话 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 安装权限流程挂载到客户端界面分组。 |
+| 代理/网关截断压缩响应时：回合以普通文案结束，不再暴露原始 ZlibError | 受边界约束 | Claude Model / Managed Model Channel | 错误呈现受模型调用通道的网络代理边界约束。 |
+| Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 | 集成 | PreToolUse | 日志截断边界挂载到 Hook 事件分组。 |
+| 本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复 | 经由协议连通 | Model Context Protocol (MCP) | stdout 刷屏问题经由 MCP stdio 传输通道。 |
+| 提示词或管道输入中 @ 后超长无分隔字符串（如内嵌字体的压缩 CSS）导致挂起修复 | 集成 | Read 文件读取工具 | 解析边界挂载到读取/提及工具分组。 |
+| SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复 | 经由协议连通 | Model Context Protocol (MCP) | 事件流恢复问题经由 MCP SSE 传输。 |
+| Remote Control：用量限额重置后仍被报为已达上限的状态修复 | 集成 | Claude Model / Managed Model Channel | 限额状态挂载到模型服务用量通道分组。 |
+| Windows 部分公司 PC：启动后无输出退出的稳定性修复 | 集成 | Claude Code CLI | 启动稳定性挂载到 CLI 运行形态分组。 |
+| computer use：在 Claude 使用前尽量少占上下文 | 集成 | 上下文压缩 Compact | 上下文占用改进挂载到会话上下文分组。 |
+| OpenTelemetry tool_input text length recording boundary | 集成 | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | Same OpenTelemetry assistant/message tool response logging boundary. |
+| Tap-mode voice dictation extended idle timeout | 集成 | 语音口述输入 Tap-mode Voice Dictation | Timeout and idle stop behavior belong to the tap-mode dictation capability. |
+| Windows plugin marketplace file-lock retry | 集成 | 插件市场 marketplace.json 目录仓库 | Retry behavior belongs to the plugin marketplace installation flow. |
 | Capability | 归类为 | OpenTelemetry tool_input text length recording boundary | Controlled TBox class membership |
 | Capability | 归类为 | Tap-mode voice dictation extended idle timeout | Controlled TBox class membership |
 | Capability | 归类为 | Windows plugin marketplace file-lock retry | Controlled TBox class membership |
-| Tool | instance of | NotebookEdit 拒绝把附件单元格改为代码 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| NotebookEdit 拒绝把附件单元格改为代码 | integrates with | NotebookEdit Jupyter 单元格编辑工具 | 官方 changelog：单元格附件类型约束挂载到 NotebookEdit 工具。 |
-| Session | instance of | 空闲压缩保留未达周限额的订阅会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 空闲压缩保留未达周限额的订阅会话 | integrates with | 会话记录与上下文衔接 | 官方 changelog：压缩会话上下文规则挂载到会话 transcript。 |
-| Tool | instance of | @ 提及超长文本文件给出尺寸与读取方式提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| @ 提及超长文本文件给出尺寸与读取方式提示 | integrates with | 文件编辑工具 Edit / Write / NotebookEdit | 官方 changelog：@ 文件读取边界挂载到文件编辑/读取工具组。 |
-| CIIntegration | instance of | 自托管 runner 规避 git includeIf 配置导致首次克隆失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 自托管 runner 规避 git includeIf 配置导致首次克隆失败 | integrates with | RemoteTrigger 云端定时任务工具 | 官方 changelog：runner 流水线克隆环境边界挂载到远程触发/CI 集成组。 |
-| Tool | instance of | Grep -o 空匹配、多行与非 UTF-8 行号边界修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Grep -o 空匹配、多行与非 UTF-8 行号边界修复 | integrates with | 文件搜索 Glob / Grep | 官方 changelog：Grep 匹配边界挂载到 Glob/Grep 文件搜索工具。 |
-| Capability | instance of | 键位和弦解绑 meta/alt 别名残留首键等待修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 键位和弦解绑 meta/alt 别名残留首键等待修复 | integrates with | claude gateway 自托管 Claude apps 网关服务 | 官方 changelog：快捷键绑定边界挂载到 CLI 交互能力组。 |
-| Capability | instance of | 未启用内置 MCP 服务器不再上报连接失败事件 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 未启用内置 MCP 服务器不再上报连接失败事件 | integrates with | MCP 资源与工具调用 | 官方 changelog：MCP 连接遥测边界挂载到 MCP 资源/工具组。 |
-| MemoryFile | instance of | 并发会话保存 ~/.claude.json 时不再误报损坏 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| 并发会话保存 ~/.claude.json 时不再误报损坏 | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | 官方 changelog：全局状态文件并发保存边界挂载到记忆/配置文件组。 |
-| PermissionBoundary | instance of | Web 搜索允许/阻止域名列表为空或重复时可运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Web 搜索允许/阻止域名列表为空或重复时可运行 | integrates with | 网络与外部服务边界 | 官方 changelog：网络域名规则边界挂载到现有安全边界。 |
-| CodingAgent | instance of | Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | integrates with | Background subagent 后台子代理 | 官方 changelog：子代理长脚本边界挂载到后台子代理分组。 |
-| 模型切换状态页脚提示 | integrates with | modelPicker 模型选择器列表与替换标志 | 模型选择状态与会话模型不一致提示 |
-| /stats 活动按本地时区日期统计，而非 UTC 日期日界 | integrates with | 会话记录与上下文衔接 | 会话统计日界使用本地时区 |
-| Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 | integrates with | Artifact 制品发布工具 | 设计制品上传与同步文件命名边界 |
-| macOS 钥匙串可读但不可写时，会话到期停止并说明原因，其他会话保持登录 | constrained_by | claude auth login 登录命令（--email/--sso/--console） | 本地凭证存储可写性边界 |
-| CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 从 settings.json | integrates with | 上下文压缩 Compact | 自动压缩阈值覆盖项的运行时失效边界 |
-| /terminal-setup 不再破坏 VS Code settings 或 keybindi | integrates with | 用户级用户设置文件 ~/.claude/settings.json | 终端初始化写入设置与键绑定文件 |
-| 云会话或其他电脑未列出时，跨会话消息说明 Remote Control 已关闭 | integrates with | Remote Control 跨设备会话遥控 | 远程控制关闭状态的跨会话提示 |
-| CLAUDE_STREAM_IDLE_TIMEOUT_MS 在网关、自定义 base URL 和 | integrates with | 环境变量与设置键配对覆盖 | 流式空闲超时覆盖网关与自定义端点 |
-| Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 | integrates with | Artifact 制品发布工具 | 制品列表分页失败恢复与提示 |
-| 配置目录不再堆积 .oauth_refresh.lock.owner.tmp.* 残留临时文件 | integrates with | CLAUDE_CONFIG_DIR 自定义配置目录 | OAuth 刷新锁临时文件清理边界 |
-| 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google | integrates with | claude auth login 登录命令（--email/--sso/--console） | 无 HOME 环境下云凭证发现路径 |
-| 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 | connects_via | MCP 资源与工具调用 | 插件重载后的 MCP 服务器清单一致性 |
-| 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart | integrates with | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 子代理压缩生命周期钩子上下文字段 |
-| 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 | integrates with | 本地 transcript 会话记录 | 并发重写下的转录文件裁剪一致性 |
-| claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | integrates with | CLI 子进程调用模式（-p / JSON 输出） | 附加/代理会话后台分离按键时序 |
-| Session | instance of | 恢复会话早期消息未加载提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 会话部分内容未保存与 /compact 恢复提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| ModelService | instance of | 默认模型不可用时回退到旧模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| ModelService | instance of | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | NotebookEdit 拒绝把附件单元格改为代码 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| NotebookEdit 拒绝把附件单元格改为代码 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 官方 changelog：单元格附件类型约束挂载到 NotebookEdit 工具。 |
+| Session | 归类为 | 空闲压缩保留未达周限额的订阅会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 空闲压缩保留未达周限额的订阅会话 | 集成 | 会话记录与上下文衔接 | 官方 changelog：压缩会话上下文规则挂载到会话 transcript。 |
+| Tool | 归类为 | @ 提及超长文本文件给出尺寸与读取方式提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| @ 提及超长文本文件给出尺寸与读取方式提示 | 集成 | 文件编辑工具 Edit / Write / NotebookEdit | 官方 changelog：@ 文件读取边界挂载到文件编辑/读取工具组。 |
+| CIIntegration | 归类为 | 自托管 runner 规避 git includeIf 配置导致首次克隆失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 自托管 runner 规避 git includeIf 配置导致首次克隆失败 | 集成 | RemoteTrigger 云端定时任务工具 | 官方 changelog：runner 流水线克隆环境边界挂载到远程触发/CI 集成组。 |
+| Tool | 归类为 | Grep -o 空匹配、多行与非 UTF-8 行号边界修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Grep -o 空匹配、多行与非 UTF-8 行号边界修复 | 集成 | 文件搜索 Glob / Grep | 官方 changelog：Grep 匹配边界挂载到 Glob/Grep 文件搜索工具。 |
+| Capability | 归类为 | 键位和弦解绑 meta/alt 别名残留首键等待修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 键位和弦解绑 meta/alt 别名残留首键等待修复 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方 changelog：快捷键绑定边界挂载到 CLI 交互能力组。 |
+| Capability | 归类为 | 未启用内置 MCP 服务器不再上报连接失败事件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 未启用内置 MCP 服务器不再上报连接失败事件 | 集成 | MCP 资源与工具调用 | 官方 changelog：MCP 连接遥测边界挂载到 MCP 资源/工具组。 |
+| MemoryFile | 归类为 | 并发会话保存 ~/.claude.json 时不再误报损坏 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 并发会话保存 ~/.claude.json 时不再误报损坏 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 官方 changelog：全局状态文件并发保存边界挂载到记忆/配置文件组。 |
+| PermissionBoundary | 归类为 | Web 搜索允许/阻止域名列表为空或重复时可运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Web 搜索允许/阻止域名列表为空或重复时可运行 | 集成 | 网络与外部服务边界 | 官方 changelog：网络域名规则边界挂载到现有安全边界。 |
+| CodingAgent | 归类为 | Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | 集成 | Background subagent 后台子代理 | 官方 changelog：子代理长脚本边界挂载到后台子代理分组。 |
+| 模型切换状态页脚提示 | 集成 | modelPicker 模型选择器列表与替换标志 | 模型选择状态与会话模型不一致提示 |
+| /stats 活动按本地时区日期统计，而非 UTC 日期日界 | 集成 | 会话记录与上下文衔接 | 会话统计日界使用本地时区 |
+| Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 | 集成 | Artifact 制品发布工具 | 设计制品上传与同步文件命名边界 |
+| macOS 钥匙串可读但不可写时，会话到期停止并说明原因，其他会话保持登录 | 受边界约束 | claude auth login 登录命令（--email/--sso/--console） | 本地凭证存储可写性边界 |
+| CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 从 settings.json | 集成 | 上下文压缩 Compact | 自动压缩阈值覆盖项的运行时失效边界 |
+| /terminal-setup 不再破坏 VS Code settings 或 keybindi | 集成 | 用户级用户设置文件 ~/.claude/settings.json | 终端初始化写入设置与键绑定文件 |
+| 云会话或其他电脑未列出时，跨会话消息说明 Remote Control 已关闭 | 集成 | Remote Control 跨设备会话遥控 | 远程控制关闭状态的跨会话提示 |
+| CLAUDE_STREAM_IDLE_TIMEOUT_MS 在网关、自定义 base URL 和 | 集成 | 环境变量与设置键配对覆盖 | 流式空闲超时覆盖网关与自定义端点 |
+| Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 | 集成 | Artifact 制品发布工具 | 制品列表分页失败恢复与提示 |
+| 配置目录不再堆积 .oauth_refresh.lock.owner.tmp.* 残留临时文件 | 集成 | CLAUDE_CONFIG_DIR 自定义配置目录 | OAuth 刷新锁临时文件清理边界 |
+| 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google | 集成 | claude auth login 登录命令（--email/--sso/--console） | 无 HOME 环境下云凭证发现路径 |
+| 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 | 经由协议连通 | MCP 资源与工具调用 | 插件重载后的 MCP 服务器清单一致性 |
+| 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 子代理压缩生命周期钩子上下文字段 |
+| 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 | 集成 | 本地 transcript 会话记录 | 并发重写下的转录文件裁剪一致性 |
+| claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | 集成 | CLI 子进程调用模式（-p / JSON 输出） | 附加/代理会话后台分离按键时序 |
+| Session | 归类为 | 恢复会话早期消息未加载提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 会话部分内容未保存与 /compact 恢复提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | 默认模型不可用时回退到旧模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 恢复会话早期消息未加载提示 | 集成 | 会话恢复 Resume/Continue | 提示挂载在会话恢复流程上；边界仅覆盖未加载早期消息的界面通知。 |
 | 会话部分内容未保存与 /compact 恢复提示 | 集成 | 上下文压缩 Compact | 部分未保存提示挂载在压缩/会话保存恢复流程上。 |
 | 默认模型不可用时回退到旧模型 | 集成 | Claude Model / Managed Model Channel | 模型不可用回退行为属于 Claude 模型调用通道的可用性策略。 |
 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 集成 | Claude Model / Managed Model Channel | 网关内置模型列表与桌面默认模型挂载在 Claude 模型调用通道上。 |
-| AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) | integrates with | AskUserQuestion 多选澄清提问工具 | 超时设置挂在 AskUserQuestion 提问工具行为上。 |
-| Subagent `mcpServers` frontmatter field | integrates with | 子代理编排 | mcpServers 字段属于子代理编排配置面。 |
-| Subagent `memory` persistent scope field (`user` / `project` / `local`) | integrates with | 子代理独立 Auto Memory 目录 | 记忆作用域字段挂载到子代理独立记忆目录。 |
-| Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | integrates with | 子代理编排 | 并发上限规则属于子代理编排能力边界。 |
-| MCP remote HTTP server installation option | connects via | Model Context Protocol (MCP) | 远程 HTTP 接入选项经由 MCP 协议通道注册。 |
-| MCP remote SSE server installation option | connects via | Model Context Protocol (MCP) | 远程 SSE 接入选项经由 MCP 事件流通道注册。 |
+| AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) | 集成 | AskUserQuestion 多选澄清提问工具 | 超时设置挂在 AskUserQuestion 提问工具行为上。 |
+| Subagent `mcpServers` frontmatter field | 集成 | 子代理编排 | mcpServers 字段属于子代理编排配置面。 |
+| Subagent `memory` persistent scope field (`user` / `project` / `local`) | 集成 | 子代理独立 Auto Memory 目录 | 记忆作用域字段挂载到子代理独立记忆目录。 |
+| Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 集成 | 子代理编排 | 并发上限规则属于子代理编排能力边界。 |
+| MCP remote HTTP server installation option | 经由协议连通 | Model Context Protocol (MCP) | 远程 HTTP 接入选项经由 MCP 协议通道注册。 |
+| MCP remote SSE server installation option | 经由协议连通 | Model Context Protocol (MCP) | 远程 SSE 接入选项经由 MCP 事件流通道注册。 |
 | Skill | 归类为 | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | TBox 类层级归类边。 |
 | Skill | 归类为 | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | TBox 类层级归类边。 |
 | PermissionBoundary | 归类为 | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | TBox 类层级归类边。 |
 | Session | 归类为 | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | TBox 类层级归类边。 |
-| Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | integrates_with | Teammate 独立队友会话 | 队友并行评审挂载到独立队友会话 |
-| Agent team workflow: competing hypotheses investigation（对抗性假设排查） | integrates_with | Teammate 独立队友会话 | 对抗性假设排查挂载到独立队友会话 |
-| Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | constrained_by | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 文件归属边界衔接共享任务拆分 |
-| Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | constrained_by | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | 进程内模式恢复限制衔接队友显示模式 |
-| Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | integrates_with | Teammate 独立队友会话 | Hook 在队友空闲与任务流转节点执行质量门 |
-| Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | integrates_with | 共享任务列表（pending/in-progress/completed/依赖阻塞） | TaskCreated/TaskCompleted 挂钩共享任务列表状态流转 |
-| Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | delegates_to | Teammate 独立队友会话 | Lead 按名称请求队友优雅关闭 |
-| Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） | constrained_by | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 任务状态滞后会使下游依赖任务保持阻塞 |
-| Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友） | constrained_by | Agent Teams 分屏面板模式（tmux / iTerm2） | 工具允许/禁止规则按分屏与进程内模式区分传递 |
-| Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | constrained_by | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | 关闭与目录清理作用于当前会话所属团队，不跨会话共享 |
-| PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | integrates with | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | PR Steward 与托管 Code Review 服务同属 PR 代理工作流；边界是不执行审批或合并。 |
-| PR Steward 不批准、不合并 PR 的权限边界 | constrained by | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。 |
-| Claude Approvals PR 检查与审批策略评估 | integrates with | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Approvals 检查与 Code Review 集成相邻；策略条件不能读取 CI 结果，CI 仍应作为独立必需检查。 |
-| `.claude/approvals.yml` 审批策略文件 | depends on | Claude Approvals PR 检查与审批策略评估 | 策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。 |
-| 检查点边界：子代理编辑通常不随会话检查点恢复 | integrates_with | 检查点回溯 Checkpointing | Checkpointing 文档：subagent edits not restored 边界 |
+| Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 集成 | Teammate 独立队友会话 | 队友并行评审挂载到独立队友会话 |
+| Agent team workflow: competing hypotheses investigation（对抗性假设排查） | 集成 | Teammate 独立队友会话 | 对抗性假设排查挂载到独立队友会话 |
+| Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | 受边界约束 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 文件归属边界衔接共享任务拆分 |
+| Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | 受边界约束 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | 进程内模式恢复限制衔接队友显示模式 |
+| Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | 集成 | Teammate 独立队友会话 | Hook 在队友空闲与任务流转节点执行质量门 |
+| Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | TaskCreated/TaskCompleted 挂钩共享任务列表状态流转 |
+| Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | 委派 | Teammate 独立队友会话 | Lead 按名称请求队友优雅关闭 |
+| Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） | 受边界约束 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 任务状态滞后会使下游依赖任务保持阻塞 |
+| Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友） | 受边界约束 | Agent Teams 分屏面板模式（tmux / iTerm2） | 工具允许/禁止规则按分屏与进程内模式区分传递 |
+| Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | 受边界约束 | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | 关闭与目录清理作用于当前会话所属团队，不跨会话共享 |
+| PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | PR Steward 与托管 Code Review 服务同属 PR 代理工作流；边界是不执行审批或合并。 |
+| PR Steward 不批准、不合并 PR 的权限边界 | 受边界约束 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。 |
+| Claude Approvals PR 检查与审批策略评估 | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Approvals 检查与 Code Review 集成相邻；策略条件不能读取 CI 结果，CI 仍应作为独立必需检查。 |
+| `.claude/approvals.yml` 审批策略文件 | 依赖 | Claude Approvals PR 检查与审批策略评估 | 策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。 |
+| 检查点边界：子代理编辑通常不随会话检查点恢复 | 集成 | 检查点回溯 Checkpointing | Checkpointing 文档：subagent edits not restored 边界 |
 | Session | 归类为 | 检查点边界：子代理编辑通常不随会话检查点恢复 | 受控 TBox 归类边 |
-| 检查点边界：会话外部与并发会话改动不被跟踪 | integrates_with | 检查点回溯 Checkpointing | Checkpointing 文档：external changes not tracked 边界 |
+| 检查点边界：会话外部与并发会话改动不被跟踪 | 集成 | 检查点回溯 Checkpointing | Checkpointing 文档：external changes not tracked 边界 |
 | Session | 归类为 | 检查点边界：会话外部与并发会话改动不被跟踪 | 受控 TBox 归类边 |
-| 工作流：笔记与非代码 Markdown 目录处理 | integrates_with | 工作流：文档补全与规范核对 | Common workflows：work in notes and non-code folders |
+| 工作流：笔记与非代码 Markdown 目录处理 | 集成 | 工作流：文档补全与规范核对 | Common workflows：work in notes and non-code folders |
 | Skill | 归类为 | 工作流：笔记与非代码 Markdown 目录处理 | 受控 TBox 归类边 |
-| 能力：查询自身功能与文档限制 | exposes | Claude Code CLI | Common workflows：ask Claude about its capabilities |
+| 能力：查询自身功能与文档限制 | 暴露能力 | Claude Code CLI | Common workflows：ask Claude about its capabilities |
 | Capability | 归类为 | 能力：查询自身功能与文档限制 | 受控 TBox 归类边 |
-| Agent Teams：复用子代理定义作为队友角色 | integrates_with | Teammate 独立队友会话 | Agent Teams：use subagent definitions for teammates |
+| Agent Teams：复用子代理定义作为队友角色 | 集成 | Teammate 独立队友会话 | Agent Teams：use subagent definitions for teammates |
 | Capability | 归类为 | Agent Teams：复用子代理定义作为队友角色 | 受控 TBox 归类边 |
-| Agent Teams：队友消息不能代为审批权限或绕过同意 | constrained_by | Teammate 独立队友会话 | Agent Teams：messages between agents 权限同意边界 |
+| Agent Teams：队友消息不能代为审批权限或绕过同意 | 受边界约束 | Teammate 独立队友会话 | Agent Teams：messages between agents 权限同意边界 |
 | PermissionBoundary | 归类为 | Agent Teams：队友消息不能代为审批权限或绕过同意 | 受控 TBox 归类边 |
-| Agent Teams：团队规模受 token 成本与协调开销约束 | integrates_with | Teammate 独立队友会话 | Agent Teams：choose an appropriate team size |
+| Agent Teams：团队规模受 token 成本与协调开销约束 | 集成 | Teammate 独立队友会话 | Agent Teams：choose an appropriate team size |
 | Capability | 归类为 | Agent Teams：团队规模受 token 成本与协调开销约束 | 受控 TBox 归类边 |
-| 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | integrates_with | 计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行 | Permissions：precedence among rules, hooks, and mods |
+| 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 集成 | 计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行 | Permissions：precedence among rules, hooks, and mods |
 | PermissionMode | 归类为 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 受控 TBox 归类边 |
-| 附加目录只授予文件访问，不成为完整配置根 | constrained_by | 工作区信任对话框与 allow 规则生效前提 | Permissions：additional directories grant file access, not configuration |
+| 附加目录只授予文件访问，不成为完整配置根 | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | Permissions：additional directories grant file access, not configuration |
 | PermissionBoundary | 归类为 | 附加目录只授予文件访问，不成为完整配置根 | 受控 TBox 归类边 |
 | Skill | 归类为 | Workflow: delegate research to subagents（委派研究任务给子代理） | TBox 类到实例归类边 |
 | Workflow: delegate research to subagents（委派研究任务给子代理） | 集成 | 子代理编排 | 研究委派工作流挂载到子代理编排能力。 |
@@ -4801,27 +4811,27 @@
 | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | capability-derived | 项目级钩子覆盖 SubagentStop 完成事件。 |
 | 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 | 受边界约束 | 项目本地设置 .claude/settings.local.json | 项目本地设置可在共享项目设置之上恢复本项目个人值。 |
 | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | 集成 | PowerShell 原生命令执行工具 | 联动关闭边界同样作用于 PowerShell 原生工具。 |
-| .claude/rules/ 模块化规则文件目录 | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 规则目录作为项目指令记忆的模块化组织载体。 |
-| paths frontmatter 路径作用域规则 | integrates_with | .claude/rules/ 模块化规则文件目录 | 路径作用域规则挂载到规则目录组织方式。 |
-| paths frontmatter 路径作用域规则 | constrained_by | CLAUDE.md / AGENTS.md 项目指令记忆 | 规则加载顺序与目录上下文受 CLAUDE.md 指令体系约束。 |
-| 规则目录跨项目符号链接共享 | integrates_with | .claude/rules/ 模块化规则文件目录 | 符号链接共享复用规则目录中的规则文件。 |
-| 规则目录跨项目符号链接共享 | constrained_by | CLAUDE.md / AGENTS.md 项目指令记忆 | 外部链接导入信任边界纳入项目指令记忆体系。 |
-| 附加目录 CLAUDE.md 加载开关 | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 附加目录指令加载开关衔接项目指令记忆加载链路。 |
-| 附加目录 CLAUDE.md 加载开关 | depends_on | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | 附加目录指令来源受设置作用域与排除规则约束。 |
-| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | integrates_with | Claude Agent SDK (Python wrapper) | 选型比较覆盖 Python Agent SDK 形态。 |
-| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | integrates_with | Claude Agent SDK (TypeScript) | 选型比较覆盖 TypeScript Agent SDK 形态。 |
-| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | connects_via | Anthropic Client SDK (Python / TypeScript) | 与直接调用模型 API 的 Client SDK 区分接入路径。 |
-| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | serves_backend_for | Managed Agents 托管代理 | 托管代理作为官方托管 harness 选型之一纳入比较。 |
-| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | exposes_surface | Claude Code CLI | CLI 子进程 -p JSON 输出是跨语言复用 agent loop 的衔接面。 |
-| Agent SDK 第三方 claude.ai 登录与商用条款边界 | constrained_by | 许可证与商用条款边界 | SDK 商用条款与组件许可证边界受许可证边界约束。 |
-| Agent SDK 第三方 claude.ai 登录与商用条款边界 | constrained_by | SDK 权限控制能力 | 第三方登录/速率限制限制不改变 SDK 工具权限审批模型。 |
-| PermissionBoundary | instance of | 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 检查点保留最近 100 个快照；旧快照引用解除后清理 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 恢复会话时中断的工具调用不自动重跑 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| .claude/rules/ 模块化规则文件目录 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 规则目录作为项目指令记忆的模块化组织载体。 |
+| paths frontmatter 路径作用域规则 | 集成 | .claude/rules/ 模块化规则文件目录 | 路径作用域规则挂载到规则目录组织方式。 |
+| paths frontmatter 路径作用域规则 | 受边界约束 | CLAUDE.md / AGENTS.md 项目指令记忆 | 规则加载顺序与目录上下文受 CLAUDE.md 指令体系约束。 |
+| 规则目录跨项目符号链接共享 | 集成 | .claude/rules/ 模块化规则文件目录 | 符号链接共享复用规则目录中的规则文件。 |
+| 规则目录跨项目符号链接共享 | 受边界约束 | CLAUDE.md / AGENTS.md 项目指令记忆 | 外部链接导入信任边界纳入项目指令记忆体系。 |
+| 附加目录 CLAUDE.md 加载开关 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 附加目录指令加载开关衔接项目指令记忆加载链路。 |
+| 附加目录 CLAUDE.md 加载开关 | 依赖 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | 附加目录指令来源受设置作用域与排除规则约束。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 集成 | Claude Agent SDK (Python wrapper) | 选型比较覆盖 Python Agent SDK 形态。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 集成 | Claude Agent SDK (TypeScript) | 选型比较覆盖 TypeScript Agent SDK 形态。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 经由协议连通 | Anthropic Client SDK (Python / TypeScript) | 与直接调用模型 API 的 Client SDK 区分接入路径。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 作为后端服务 | Managed Agents 托管代理 | 托管代理作为官方托管 harness 选型之一纳入比较。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 暴露接入面 | Claude Code CLI | CLI 子进程 -p JSON 输出是跨语言复用 agent loop 的衔接面。 |
+| Agent SDK 第三方 claude.ai 登录与商用条款边界 | 受边界约束 | 许可证与商用条款边界 | SDK 商用条款与组件许可证边界受许可证边界约束。 |
+| Agent SDK 第三方 claude.ai 登录与商用条款边界 | 受边界约束 | SDK 权限控制能力 | 第三方登录/速率限制限制不改变 SDK 工具权限审批模型。 |
+| PermissionBoundary | 归类为 | 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 检查点保留最近 100 个快照；旧快照引用解除后清理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 恢复会话时中断的工具调用不自动重跑 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 | 集成 | 权限规则求值顺序：deny → ask → allow | 规范名匹配规则依附权限规则求值体系 |
 | 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 | 受边界约束 | 裸工具名 Deny：整工具移出上下文 | 裸名与作用域规则同样以规范名作为匹配端点 |
 | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | 集成 | Read 文件读取工具 | Read/Edit/Write 类文件工具的工作目录边界由该规则限定 |
@@ -4868,38 +4878,38 @@
 | NotebookEdit 替换代码单元清除保存输出 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 挂载到既有工具或工作流锚点 |
 | 工作流：PR 关联会话按 PR 恢复 | 集成 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 挂载到既有工具或工作流锚点 |
 | 工作流：非交互 CLI 管道接入脚本 | 集成 | Workflow: delegate research to subagents（委派研究任务给子代理） | 挂载到既有工具或工作流锚点 |
-| --restricted 评测托管受限模式 | constrained_by | 权限与沙箱边界 | restricted 模式作为权限/沙箱边界子项挂载 |
-| 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | integrates_with | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | 挂到既有记忆作用域家族 |
-| 项目记忆外部路径导入首次审批对话 | constrained_by | CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 | 导入路径边界挂到既有导入/符号链接记录 |
-| --replay-user-messages 用户输入回执重放开关 | integrates_with | 脚本结构化会话接口 -p JSON / stream-json | 挂到脚本结构化会话接口 |
-| 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 策略指令文件与项目指令文件同属 CLAUDE.md 分层体系 |
-| --restricted 评测托管受限模式 | integrates_with | Claude Code CLI | restricted 是 CLI 启动模式 |
-| PermissionBoundary | 实例化 | Bash 规则匹配前剥离固定命令包装器 | TBox 类层级归类边。 |
-| PermissionBoundary | 实例化 | Bash 前缀规则不能自动批准 exec 包装器与 find 写删动作 | TBox 类层级归类边。 |
-| SecurityBoundary | 实例化 | Bash 规则只匹配生成命令文本，不构成程序级安全边界 | TBox 类层级归类边。 |
-| PermissionMode | 实例化 | 内置只读 Bash 命令免提示集合与例外 | TBox 类层级归类边。 |
-| PermissionBoundary | 实例化 | Shell 重定向目标按文件规则检查 | TBox 类层级归类边。 |
-| PermissionMode | 实例化 | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | TBox 类层级归类边。 |
-| PermissionBoundary | 实例化 | Read(path) 拒绝规则覆盖粘贴图片与目录清单范围 | TBox 类层级归类边。 |
-| PermissionBoundary | 实例化 | Write/Glob/Grep 路径规则应映射为 Edit/Read 规则 | TBox 类层级归类边。 |
-| Session | 实例化 | 会话命名方式与按名称恢复 | TBox 类层级归类边。 |
-| Session | 实例化 | 按会话 ID 恢复的查找顺序与唯一匹配边界 | TBox 类层级归类边。 |
-| Session | 实例化 | 其他工作树与无关项目的恢复位置规则 | TBox 类层级归类边。 |
-| Capability | 实例化 | 脚本读取会话结构化结果、transcript 路径与事件流接口 | TBox 类层级归类边。 |
-| Session | 实例化 | claude purge 删除本地状态与后台会话 transcript 保留边界 | TBox 类层级归类边。 |
-| IntegrationArtifact | 实例化 | CLAUDE_CODE_PROJECT_DIR_NAME 自定义项目目录名 | TBox 类层级归类边。 |
-| PermissionBoundary | 实例化 | settings.local.json 在仓库根/主检出根的写入位置边界 | TBox 类层级归类边。 |
-| PermissionBoundary | 实例化 | 组织托管设置来源与 /status 可见性 | TBox 类层级归类边。 |
-| PermissionBoundary | 实例化 | 损坏设置文件的 Error/Warning/托管配置处理边界 | TBox 类层级归类边。 |
-| Capability | 实例化 | 子代理模型被 availableModels 允许列表阻止时的回退顺序 | TBox 类层级归类边。 |
-| Session | 实例化 | EndConversation 后会话锁定与非交互退出码边界 | TBox 类层级归类边。 |
-| PermissionBoundary | 实例化 | EnterWorktree 进入外部路径的审批与目录限制边界 | TBox 类层级归类边。 |
-| Capability | 实例化 | Glob/Grep 在平台默认工具集中的可用性条件 | TBox 类层级归类边。 |
-| Capability | 实例化 | Grep 基于 ripgrep 语法与三种输出模式 | TBox 类层级归类边。 |
-| Session | 实例化 | 后台命令生命周期：父级会话/子代理运行结束规则 | TBox 类层级归类边。 |
-| Capability | 实例化 | 无人值守会话后台命令时限与超时提升环境变量 | TBox 类层级归类边。 |
-| Capability | 实例化 | 前台命令超时自动转后台与目录变更不继承规则 | TBox 类层级归类边。 |
-| SecurityBoundary | 实例化 | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | TBox 类层级归类边。 |
+| --restricted 评测托管受限模式 | 受边界约束 | 权限与沙箱边界 | restricted 模式作为权限/沙箱边界子项挂载 |
+| 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | 集成 | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | 挂到既有记忆作用域家族 |
+| 项目记忆外部路径导入首次审批对话 | 受边界约束 | CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 | 导入路径边界挂到既有导入/符号链接记录 |
+| --replay-user-messages 用户输入回执重放开关 | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 挂到脚本结构化会话接口 |
+| 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 策略指令文件与项目指令文件同属 CLAUDE.md 分层体系 |
+| --restricted 评测托管受限模式 | 集成 | Claude Code CLI | restricted 是 CLI 启动模式 |
+| PermissionBoundary | 归类为 | Bash 规则匹配前剥离固定命令包装器 | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | Bash 前缀规则不能自动批准 exec 包装器与 find 写删动作 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | Bash 规则只匹配生成命令文本，不构成程序级安全边界 | TBox 类层级归类边。 |
+| PermissionMode | 归类为 | 内置只读 Bash 命令免提示集合与例外 | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | Shell 重定向目标按文件规则检查 | TBox 类层级归类边。 |
+| PermissionMode | 归类为 | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | Read(path) 拒绝规则覆盖粘贴图片与目录清单范围 | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | Write/Glob/Grep 路径规则应映射为 Edit/Read 规则 | TBox 类层级归类边。 |
+| Session | 归类为 | 会话命名方式与按名称恢复 | TBox 类层级归类边。 |
+| Session | 归类为 | 按会话 ID 恢复的查找顺序与唯一匹配边界 | TBox 类层级归类边。 |
+| Session | 归类为 | 其他工作树与无关项目的恢复位置规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 脚本读取会话结构化结果、transcript 路径与事件流接口 | TBox 类层级归类边。 |
+| Session | 归类为 | claude purge 删除本地状态与后台会话 transcript 保留边界 | TBox 类层级归类边。 |
+| IntegrationArtifact | 归类为 | CLAUDE_CODE_PROJECT_DIR_NAME 自定义项目目录名 | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | settings.local.json 在仓库根/主检出根的写入位置边界 | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | 组织托管设置来源与 /status 可见性 | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | 损坏设置文件的 Error/Warning/托管配置处理边界 | TBox 类层级归类边。 |
+| Capability | 归类为 | 子代理模型被 availableModels 允许列表阻止时的回退顺序 | TBox 类层级归类边。 |
+| Session | 归类为 | EndConversation 后会话锁定与非交互退出码边界 | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | EnterWorktree 进入外部路径的审批与目录限制边界 | TBox 类层级归类边。 |
+| Capability | 归类为 | Glob/Grep 在平台默认工具集中的可用性条件 | TBox 类层级归类边。 |
+| Capability | 归类为 | Grep 基于 ripgrep 语法与三种输出模式 | TBox 类层级归类边。 |
+| Session | 归类为 | 后台命令生命周期：父级会话/子代理运行结束规则 | TBox 类层级归类边。 |
+| Capability | 归类为 | 无人值守会话后台命令时限与超时提升环境变量 | TBox 类层级归类边。 |
+| Capability | 归类为 | 前台命令超时自动转后台与目录变更不继承规则 | TBox 类层级归类边。 |
+| SecurityBoundary | 归类为 | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | TBox 类层级归类边。 |
 | Bash 规则匹配前剥离固定命令包装器 | 受边界约束 | 工具输入参数匹配规则 Tool(param:value) | Bash 包装器剥离规则与命令参数匹配规则共同构成权限匹配面。 |
 | Bash 前缀规则不能自动批准 exec 包装器与 find 写删动作 | 受边界约束 | 工具输入参数匹配规则 Tool(param:value) | exec/find 动作限制属于 Bash 命令文本匹配边界。 |
 | Bash 规则只匹配生成命令文本，不构成程序级安全边界 | 受边界约束 | 工具输入参数匹配规则 Tool(param:value) | 文本规则边界与程序级沙箱强制区分。 |
@@ -4942,110 +4952,110 @@
 | PermissionBoundary | 归类为 | Inline MCP server declared in a subagent definition: trust required | TBox 类层级归类边。 |
 | PermissionBoundary | 归类为 | Permission rule match by tool input parameter | TBox 类层级归类边。 |
 | PermissionBoundary | 归类为 | Permission rule tool-name wildcard patterns | TBox 类层级归类边。 |
-| GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） | integrates_with | anthropics/claude-code-action | GitHub App 权限集覆盖 Action 集成链路 |
-| Action prompt 输入调用仓库或插件 Skill | integrates_with | Action 常用输入参数集 | prompt 参数支持 Skill 调用形态 |
-| Agent Teams 遗留 tmux 会话清理边界 | integrates_with | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 团队会话排查挂到 Agent Teams 分组 |
-| 队友遇错提前停止的恢复与替换边界 | integrates_with | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 队友恢复与替换挂到团队工作流分组 |
-| 队友空闲行隐藏与折叠显示规则 | integrates_with | Agent Teams 显示模式（in-process / split panes） | 空闲显示规则挂到团队显示形态 |
-| 恢复仍在运行的后台会话边界 | integrates_with | Background session 后台会话 | 运行后台会话恢复边界挂到后台会话锚点 |
-| 交互式会话选择器键盘导航与预览规则 | integrates_with | 会话选择器 Session Picker | 选择器导航规则挂到会话选择器 |
-| 会话恢复可还原的对话与保存状态边界 | integrates_with | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 可还原状态边界与未恢复启动标志规则衔接 |
-| 会话选择器默认项目目录与工作树范围 | integrates_with | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 选择器范围规则挂到既有工作树范围条目 |
-| 团队共享 .claude/settings.json 与本地例外边界 | integrates_with | Subagent `memory` persistent scope field (`user` / `project` / `local`) | 项目共享设置与个人例外边界挂到设置/作用域分组 |
-| 单次会话启动设置覆盖层级与受限键边界 | integrates_with | Bash 复合命令分隔符与逐条放行规则 | 单次启动设置覆盖层级挂到权限规则分组 |
-| 云端会话项目线程设置应用边界 | integrates_with | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 云端会话设置边界挂到团队/云端上下文分组 |
-| SendFeedback 草稿触发条件与本地未发送边界 | integrates_with | SendFeedback 反馈草稿工具 | 反馈草稿条件挂到 SendFeedback 工具 |
-| 会话 WebSearch 调用限额与子代理共享计数 | integrates_with | SendFeedback 反馈草稿工具 | 搜索限额作为会话能力边界挂到工具分组 |
-| 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 | integrates_with | SendFeedback 反馈草稿工具 | 运行工具查看方式挂到工具分组 |
-| PowerShell 工具启用变量与平台依赖边界 | integrates_with | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | PowerShell 启用环境挂到 PowerShell 规则条目 |
-| Git worktree 并行隔离会话工作流 | integrates_with | 会话分支 Branch / Fork | 并行 worktree 会话挂到分支会话锚点 |
-| Team config runtime state file（config.json 成员、session ID、tmux pane ID） | integrates with | Team lead 团队主会话（协调者） | Lead 读写团队配置运行态状态。 |
-| Capability | 归类 | Team config runtime state file（config.json 成员、session ID、tmux pane ID） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Team task list on-disk directory（~/.claude/tasks/{team-name}/） | integrates with | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 共享任务列表依托本地任务目录持久化。 |
-| Capability | 归类 | Team task list on-disk directory（~/.claude/tasks/{team-name}/） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | constrained by | Agent mailbox 消息邮箱（JSON 收件箱文件） | 邮箱交付成功以收件人文件写入成功为准。 |
-| PermissionBoundary | 归类 | Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Team task dependency automatic downstream unblock | integrates with | 团队任务依赖：完成任务自动解除下游阻塞 | 任务依赖衔接自动下游解除阻塞规则。 |
-| Capability | 归类 | Team task dependency automatic downstream unblock | 类到实例的层级归类关系，供按类查询其全部实例 |
-| User settings machine-only scope（~/.claude/settings.json） | integrates with | 用户级用户设置文件 ~/.claude/settings.json | 用户级设置作用域限定为本机项目。 |
-| Capability | 归类 | User settings machine-only scope（~/.claude/settings.json） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Shared project settings version-control reachability | integrates with | 共享项目设置 .claude/settings.json | 共享项目设置可达范围受版本控制提交状态约束。 |
-| Capability | 归类 | Shared project settings version-control reachability | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Project local settings personal file git exclusion | integrates with | 项目本地设置 .claude/settings.local.json | 本地设置文件作为个人配置排除在仓库提交之外。 |
-| Capability | 归类 | Project local settings personal file git exclusion | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Managed settings non-editable deployment source boundary | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | 托管设置来源不可由终端用户编辑。 |
-| PermissionBoundary | 归类 | Managed settings non-editable deployment source boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Subagent inherited built-in and MCP tool pool first filter | constrained by | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 第一重工具池过滤依附子代理可用工具边界。 |
-| PermissionBoundary | 归类 | Subagent inherited built-in and MCP tool pool first filter | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Background subagent removal of most inherited built-in tools | constrained by | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 后台运行第二重工具移除规则依附子代理工具边界。 |
-| PermissionBoundary | 归类 | Background subagent removal of most inherited built-in tools | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Agent-team teammate retained task and cron tools | integrates with | 任务跟踪工具在子代理与队友中的继承边界 | 队友保留任务与定时工具属于团队工具继承规则。 |
-| Capability | 归类 | Agent-team teammate retained task and cron tools | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: understand new codebase prompt recipe | integrates with | 工作流：代码库概览与定位相关代码 | 代码库探索提示模式挂载到概览工作流。 |
-| Skill | 归类 | Common workflow: understand new codebase prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: fix bugs efficiently prompt recipe | integrates with | 工作流：错误复现与修复 | 缺陷调试提示模式挂载到错误修复工作流。 |
-| Skill | 归类 | Common workflow: fix bugs efficiently prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: refactor code prompt recipe | integrates with | 工作流：安全重构 | 重构提示模式挂载到重构工作流。 |
-| Skill | 归类 | Common workflow: refactor code prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: work with tests prompt recipe | integrates with | 工作流：测试补全与用例生成 | 测试工作流提示模式挂载到测试生成工作流。 |
-| Skill | 归类 | Common workflow: work with tests prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: create pull requests prompt recipe | integrates with | 工作流：变更总结与 PR 创建 | PR 提示模式挂载到 PR 创建工作流。 |
-| Skill | 归类 | Common workflow: create pull requests prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: handle documentation prompt recipe | integrates with | 工作流：文档补全与规范核对 | 文档提示模式挂载到文档补全工作流。 |
-| Skill | 归类 | Common workflow: handle documentation prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: notes and non-code folder prompt recipe | integrates with | 笔记与非代码目录工作流 | 笔记与非代码目录提示模式挂载到既有非代码目录工作流。 |
-| Skill | 归类 | Common workflow: notes and non-code folder prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: work with images prompt recipe | integrates with | 工作流：图片作为上下文输入 | 图片输入提示模式挂载到图片上下文工作流。 |
-| Skill | 归类 | Common workflow: work with images prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: ask Claude about its capabilities prompt recipe | integrates with | 能力：查询自身功能与文档限制 | 能力自查询提示模式挂载到既有能力问答工作流。 |
-| Skill | 归类 | Common workflow: ask Claude about its capabilities prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: resume previous conversations prompt recipe | integrates with | 会话恢复 Resume/Continue | 会话恢复提示模式挂载到既有会话恢复能力。 |
-| Skill | 归类 | Common workflow: resume previous conversations prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: run parallel sessions with worktrees prompt recipe | integrates with | 工作流：worktree 并行会话隔离 | 并行 worktree 提示模式挂载到既有并行隔离工作流。 |
-| Skill | 归类 | Common workflow: run parallel sessions with worktrees prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: plan before editing prompt recipe | integrates with | 工作流：编辑前计划评审 | 编辑前计划提示模式挂载到计划评审工作流。 |
-| Skill | 归类 | Common workflow: plan before editing prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: delegate research to subagents prompt recipe | integrates with | Workflow: delegate research to subagents（委派研究任务给子代理） | 研究委派提示模式挂载到子代理研究委派工作流。 |
-| Skill | 归类 | Common workflow: delegate research to subagents prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Common workflow: pipe Claude into scripts prompt recipe | integrates with | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | 脚本管道提示模式挂载到既有脚本管道工作流。 |
-| Skill | 归类 | Common workflow: pipe Claude into scripts prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
-| --advisor | exposes | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --append-system-prompt | exposes | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --append-system-prompt-file | depends on | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --betas | connects via | Claude Model / Managed Model Channel | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --correlation-id | integrates with | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --include-partial-messages | exposes | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --replay-user-messages | exposes | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --session-id | integrates with | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --setting-sources | integrates with | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --system-prompt | exposes | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --system-prompt-file | depends on | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --system-prompt-snapshot | integrates with | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --ref | integrates with | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --metadata | integrates with | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --input-format | exposes | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --dry-run | exposes | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --all | integrates with | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --cwd | integrates with | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --from-pr | integrates with | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --agents | delegates to | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --append-subagent-system-prompt | integrates with | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --append-subagent-system-prompt-file | depends on | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --autocompact | integrates with | 会话恢复 Resume/Continue | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --ax-screen-reader | integrates with | 终端 CLI 形态 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --channels | integrates with | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --exclude-dynamic-system-prompt-sections | integrates with | 会话恢复 Resume/Continue | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --include-hook-events | integrates with | SessionStart / Setup | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --no-browser | connects via | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --permission-prompt-tool | constrained by | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --permission-prompts | constrained by | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --remote-control-session-name-prefix | integrates with | Remote Control 跨设备会话遥控 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --safe-mode | constrained by | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --setting-sources | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --strict-mcp-config | connects via | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --teammate-mode | integrates with | Agent Teams 分屏面板模式（tmux / iTerm2） | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --hook-label | integrates with | SessionStart / Setup | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
-| --keep-workers | integrates with | Background session 后台会话 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） | 集成 | anthropics/claude-code-action | GitHub App 权限集覆盖 Action 集成链路 |
+| Action prompt 输入调用仓库或插件 Skill | 集成 | Action 常用输入参数集 | prompt 参数支持 Skill 调用形态 |
+| Agent Teams 遗留 tmux 会话清理边界 | 集成 | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 团队会话排查挂到 Agent Teams 分组 |
+| 队友遇错提前停止的恢复与替换边界 | 集成 | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 队友恢复与替换挂到团队工作流分组 |
+| 队友空闲行隐藏与折叠显示规则 | 集成 | Agent Teams 显示模式（in-process / split panes） | 空闲显示规则挂到团队显示形态 |
+| 恢复仍在运行的后台会话边界 | 集成 | Background session 后台会话 | 运行后台会话恢复边界挂到后台会话锚点 |
+| 交互式会话选择器键盘导航与预览规则 | 集成 | 会话选择器 Session Picker | 选择器导航规则挂到会话选择器 |
+| 会话恢复可还原的对话与保存状态边界 | 集成 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 可还原状态边界与未恢复启动标志规则衔接 |
+| 会话选择器默认项目目录与工作树范围 | 集成 | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 选择器范围规则挂到既有工作树范围条目 |
+| 团队共享 .claude/settings.json 与本地例外边界 | 集成 | Subagent `memory` persistent scope field (`user` / `project` / `local`) | 项目共享设置与个人例外边界挂到设置/作用域分组 |
+| 单次会话启动设置覆盖层级与受限键边界 | 集成 | Bash 复合命令分隔符与逐条放行规则 | 单次启动设置覆盖层级挂到权限规则分组 |
+| 云端会话项目线程设置应用边界 | 集成 | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 云端会话设置边界挂到团队/云端上下文分组 |
+| SendFeedback 草稿触发条件与本地未发送边界 | 集成 | SendFeedback 反馈草稿工具 | 反馈草稿条件挂到 SendFeedback 工具 |
+| 会话 WebSearch 调用限额与子代理共享计数 | 集成 | SendFeedback 反馈草稿工具 | 搜索限额作为会话能力边界挂到工具分组 |
+| 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 | 集成 | SendFeedback 反馈草稿工具 | 运行工具查看方式挂到工具分组 |
+| PowerShell 工具启用变量与平台依赖边界 | 集成 | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | PowerShell 启用环境挂到 PowerShell 规则条目 |
+| Git worktree 并行隔离会话工作流 | 集成 | 会话分支 Branch / Fork | 并行 worktree 会话挂到分支会话锚点 |
+| Team config runtime state file（config.json 成员、session ID、tmux pane ID） | 集成 | Team lead 团队主会话（协调者） | Lead 读写团队配置运行态状态。 |
+| Capability | 归类为 | Team config runtime state file（config.json 成员、session ID、tmux pane ID） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Team task list on-disk directory（~/.claude/tasks/{team-name}/） | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 共享任务列表依托本地任务目录持久化。 |
+| Capability | 归类为 | Team task list on-disk directory（~/.claude/tasks/{team-name}/） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | 受边界约束 | Agent mailbox 消息邮箱（JSON 收件箱文件） | 邮箱交付成功以收件人文件写入成功为准。 |
+| PermissionBoundary | 归类为 | Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Team task dependency automatic downstream unblock | 集成 | 团队任务依赖：完成任务自动解除下游阻塞 | 任务依赖衔接自动下游解除阻塞规则。 |
+| Capability | 归类为 | Team task dependency automatic downstream unblock | 类到实例的层级归类关系，供按类查询其全部实例 |
+| User settings machine-only scope（~/.claude/settings.json） | 集成 | 用户级用户设置文件 ~/.claude/settings.json | 用户级设置作用域限定为本机项目。 |
+| Capability | 归类为 | User settings machine-only scope（~/.claude/settings.json） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Shared project settings version-control reachability | 集成 | 共享项目设置 .claude/settings.json | 共享项目设置可达范围受版本控制提交状态约束。 |
+| Capability | 归类为 | Shared project settings version-control reachability | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Project local settings personal file git exclusion | 集成 | 项目本地设置 .claude/settings.local.json | 本地设置文件作为个人配置排除在仓库提交之外。 |
+| Capability | 归类为 | Project local settings personal file git exclusion | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Managed settings non-editable deployment source boundary | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 托管设置来源不可由终端用户编辑。 |
+| PermissionBoundary | 归类为 | Managed settings non-editable deployment source boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Subagent inherited built-in and MCP tool pool first filter | 受边界约束 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 第一重工具池过滤依附子代理可用工具边界。 |
+| PermissionBoundary | 归类为 | Subagent inherited built-in and MCP tool pool first filter | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Background subagent removal of most inherited built-in tools | 受边界约束 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 后台运行第二重工具移除规则依附子代理工具边界。 |
+| PermissionBoundary | 归类为 | Background subagent removal of most inherited built-in tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent-team teammate retained task and cron tools | 集成 | 任务跟踪工具在子代理与队友中的继承边界 | 队友保留任务与定时工具属于团队工具继承规则。 |
+| Capability | 归类为 | Agent-team teammate retained task and cron tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: understand new codebase prompt recipe | 集成 | 工作流：代码库概览与定位相关代码 | 代码库探索提示模式挂载到概览工作流。 |
+| Skill | 归类为 | Common workflow: understand new codebase prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: fix bugs efficiently prompt recipe | 集成 | 工作流：错误复现与修复 | 缺陷调试提示模式挂载到错误修复工作流。 |
+| Skill | 归类为 | Common workflow: fix bugs efficiently prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: refactor code prompt recipe | 集成 | 工作流：安全重构 | 重构提示模式挂载到重构工作流。 |
+| Skill | 归类为 | Common workflow: refactor code prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: work with tests prompt recipe | 集成 | 工作流：测试补全与用例生成 | 测试工作流提示模式挂载到测试生成工作流。 |
+| Skill | 归类为 | Common workflow: work with tests prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: create pull requests prompt recipe | 集成 | 工作流：变更总结与 PR 创建 | PR 提示模式挂载到 PR 创建工作流。 |
+| Skill | 归类为 | Common workflow: create pull requests prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: handle documentation prompt recipe | 集成 | 工作流：文档补全与规范核对 | 文档提示模式挂载到文档补全工作流。 |
+| Skill | 归类为 | Common workflow: handle documentation prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: notes and non-code folder prompt recipe | 集成 | 笔记与非代码目录工作流 | 笔记与非代码目录提示模式挂载到既有非代码目录工作流。 |
+| Skill | 归类为 | Common workflow: notes and non-code folder prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: work with images prompt recipe | 集成 | 工作流：图片作为上下文输入 | 图片输入提示模式挂载到图片上下文工作流。 |
+| Skill | 归类为 | Common workflow: work with images prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: ask Claude about its capabilities prompt recipe | 集成 | 能力：查询自身功能与文档限制 | 能力自查询提示模式挂载到既有能力问答工作流。 |
+| Skill | 归类为 | Common workflow: ask Claude about its capabilities prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: resume previous conversations prompt recipe | 集成 | 会话恢复 Resume/Continue | 会话恢复提示模式挂载到既有会话恢复能力。 |
+| Skill | 归类为 | Common workflow: resume previous conversations prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: run parallel sessions with worktrees prompt recipe | 集成 | 工作流：worktree 并行会话隔离 | 并行 worktree 提示模式挂载到既有并行隔离工作流。 |
+| Skill | 归类为 | Common workflow: run parallel sessions with worktrees prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: plan before editing prompt recipe | 集成 | 工作流：编辑前计划评审 | 编辑前计划提示模式挂载到计划评审工作流。 |
+| Skill | 归类为 | Common workflow: plan before editing prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: delegate research to subagents prompt recipe | 集成 | Workflow: delegate research to subagents（委派研究任务给子代理） | 研究委派提示模式挂载到子代理研究委派工作流。 |
+| Skill | 归类为 | Common workflow: delegate research to subagents prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Common workflow: pipe Claude into scripts prompt recipe | 集成 | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | 脚本管道提示模式挂载到既有脚本管道工作流。 |
+| Skill | 归类为 | Common workflow: pipe Claude into scripts prompt recipe | 类到实例的层级归类关系，供按类查询其全部实例 |
+| --advisor | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --append-system-prompt | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --append-system-prompt-file | 依赖 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --betas | 经由协议连通 | Claude Model / Managed Model Channel | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --correlation-id | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --include-partial-messages | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --replay-user-messages | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --session-id | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --setting-sources | 集成 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --system-prompt | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --system-prompt-file | 依赖 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --system-prompt-snapshot | 集成 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --ref | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --metadata | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --input-format | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --dry-run | 暴露能力 | Claude Code CLI | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --all | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --cwd | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --from-pr | 集成 | 会话选择器 Session Picker | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --agents | 委派 | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --append-subagent-system-prompt | 集成 | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --append-subagent-system-prompt-file | 依赖 | General-purpose 通用子代理 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --autocompact | 集成 | 会话恢复 Resume/Continue | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --ax-screen-reader | 集成 | 终端 CLI 形态 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --channels | 集成 | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --exclude-dynamic-system-prompt-sections | 集成 | 会话恢复 Resume/Continue | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --include-hook-events | 集成 | SessionStart / Setup | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --no-browser | 经由协议连通 | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --permission-prompt-tool | 受边界约束 | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --permission-prompts | 受边界约束 | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --remote-control-session-name-prefix | 集成 | Remote Control 跨设备会话遥控 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --safe-mode | 受边界约束 | Permission rule match by tool input parameter | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --setting-sources | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --strict-mcp-config | 经由协议连通 | Model Context Protocol (MCP) | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --teammate-mode | 集成 | Agent Teams 分屏面板模式（tmux / iTerm2） | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --hook-label | 集成 | SessionStart / Setup | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| --keep-workers | 集成 | Background session 后台会话 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
 | SDK agent loop message types（System/Assistant/User/Stream/Result） | 集成 | SDK 会话持久与恢复能力 | 消息类型归属 SDK 会话循环接口。 |
 | SDK max_turns / maxTurns 循环回合上限 | 受边界约束 | SDK 会话持久与恢复能力 | 回合上限约束 SDK 代理循环长度。 |
 | StreamEvent 与 include_partial_messages / includePartialMessages | 集成 | SDK 实时流式响应接口 | 部分消息开关接入 SDK 流式响应接口。 |
@@ -5063,49 +5073,49 @@
 | Worktree 会话 transcript 随检出目录迁移 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 转录位置跟随 EnterWorktree 创建的工作树会话。 |
 | 隔离 Worktree 阻止重定向 Git 命令回主检出 | 受边界约束 | EnterWorktree 进入 Git Worktree 工具 | Git 重定向隔离规则约束 Worktree 会话工具调用。 |
 | Permission prompt comment note field（审批/拒绝时附带备注） | 集成 | 永久审批规则落盘位置与有效期 | 备注字段附着在单次权限审批/拒绝交互上，不改变永久规则落盘范围。 |
-| Capability | instance of | doctor API connectivity section: reachability, HTTP status or error | 类到实例的层级归类关系。 |
+| Capability | 归类为 | doctor API connectivity section: reachability, HTTP status or error | 类到实例的层级归类关系。 |
 | doctor API connectivity section: reachability, HTTP status or error | 集成 | claude doctor 安装与设置只读诊断 | 连通性诊断属于 doctor 只读诊断能力。 |
-| IntegrationArtifact | instance of | llm_request span: gen_ai usage, model, operation; input_tokens include prompt cache tokens | 类到实例的层级归类关系。 |
+| IntegrationArtifact | 归类为 | llm_request span: gen_ai usage, model, operation; input_tokens include prompt cache tokens | 类到实例的层级归类关系。 |
 | llm_request span: gen_ai usage, model, operation; input_tokens include prompt cache tokens | 集成 | OTel gen_ai 用量、模型与操作命名事件 | 缓存 token 字段口径挂到既有 gen_ai OTel 事件锚点。 |
-| HookEvent | instance of | PermissionDenied retry:true resends only the originally requested call | 类到实例的层级归类关系。 |
+| HookEvent | 归类为 | PermissionDenied retry:true resends only the originally requested call | 类到实例的层级归类关系。 |
 | PermissionDenied retry:true resends only the originally requested call | 集成 | PermissionDenied 自动模式拒绝事件 | 重试边界属于 PermissionDenied 钩子决策语义。 |
-| Session | instance of | Long conversation resume peak memory improvement | 类到实例的层级归类关系。 |
+| Session | 归类为 | Long conversation resume peak memory improvement | 类到实例的层级归类关系。 |
 | Long conversation resume peak memory improvement | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | 长会话恢复内存改进挂到会话恢复状态锚点。 |
-| Capability | instance of | Startup memory improvement for MCP servers listing many tools | 类到实例的层级归类关系。 |
+| Capability | 归类为 | Startup memory improvement for MCP servers listing many tools | 类到实例的层级归类关系。 |
 | Startup memory improvement for MCP servers listing many tools | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | MCP 工具清单规模相关启动内存改进挂到 MCP 启动行为锚点。 |
-| HookEvent | instance of | Hook unbounded output freeze and runaway memory fix | 类到实例的层级归类关系。 |
+| HookEvent | 归类为 | Hook unbounded output freeze and runaway memory fix | 类到实例的层级归类关系。 |
 | Hook unbounded output freeze and runaway memory fix | 受边界约束 | PermissionRequest / PermissionDenied | 无界输出风险受钩子生命周期与资源边界约束。 |
-| Session | instance of | Rewind point freeze after large tracked file rewrite fix | 类到实例的层级归类关系。 |
+| Session | 归类为 | Rewind point freeze after large tracked file rewrite fix | 类到实例的层级归类关系。 |
 | Rewind point freeze after large tracked file rewrite fix | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 回退点冻结修复挂到 /rewind 菜单操作锚点。 |
-| Tool | instance of | MCP task handle ID supports up to 1024 characters | 类到实例的层级归类关系。 |
+| Tool | 归类为 | MCP task handle ID supports up to 1024 characters | 类到实例的层级归类关系。 |
 | MCP task handle ID supports up to 1024 characters | 集成 | MCP 资源与工具调用 | 任务句柄长度边界属于 MCP 工具调用协议行为。 |
-| Session | instance of | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp | 类到实例的层级归类关系。 |
+| Session | 归类为 | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp | 类到实例的层级归类关系。 |
 | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp | 集成 | 会话选择器 Session Picker | 历史选择器重复行修复挂到会话选择器锚点。 |
-| Tool | instance of | Code Mode tool input list >4096 items and large Typed Array refusal boundary | 类到实例的层级归类关系。 |
+| Tool | 归类为 | Code Mode tool input list >4096 items and large Typed Array refusal boundary | 类到实例的层级归类关系。 |
 | Code Mode tool input list >4096 items and large Typed Array refusal boundary | 受边界约束 | Task 任务清单工具组 | 工具输入规模边界约束任务工具调用输入。 |
-| Tool | instance of | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | 类到实例的层级归类关系。 |
+| Tool | 归类为 | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | 类到实例的层级归类关系。 |
 | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | 集成 | Grep 文件内容搜索工具 | Grep 输出模式边界修复挂到 Grep 工具锚点。 |
-| MemoryFile | instance of | 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 | 集成 | 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | 托管内容键与系统路径托管文件同属组织级指令作用域；不记录组织内部策略文本。 |
-| MemoryFile | instance of | claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md | 类到实例的层级归类关系，供按类查询其全部实例 |
 | claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md | 受边界约束 | CLAUDE.md / AGENTS.md 项目指令记忆 | 排除规则是指令加载边界；被排除文件本身仍属公开文档描述的项目指令机制。 |
-| MemoryFile | instance of | @path 导入语法：递归引用最多四跳 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | @path 导入语法：递归引用最多四跳 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | @path 导入语法：递归引用最多四跳 | 集成 | CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 | 导入深度与路径解析规则挂载到既有 CLAUDE.md/AGENTS.md 引用边界。 |
-| Capability | instance of | MCP 资源 @ 提及格式：@server:protocol://resource/path | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP 资源 @ 提及格式：@server:protocol://resource/path | 类到实例的层级归类关系，供按类查询其全部实例 |
 | MCP 资源 @ 提及格式：@server:protocol://resource/path | 集成 | MCP 资源与工具调用 | 资源 URI 提及属于 MCP 资源接入能力，不把资源内容或第三方服务条款写入本体。 |
-| Capability | instance of | 单条提示引用多个 MCP 资源 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 单条提示引用多个 MCP 资源 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 单条提示引用多个 MCP 资源 | 集成 | MCP 资源 @ 提及格式：@server:protocol://resource/path | 多资源引用挂载到资源 URI 提及格式；不推断资源之间的排名或兼容性。 |
-| Capability | instance of | MCP Prompt 暴露为 /servername:promptname 命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP Prompt 暴露为 /servername:promptname 命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | MCP Prompt 暴露为 /servername:promptname 命令 | 集成 | Skill 技能执行工具 | MCP Prompt 命令与技能执行入口相关，但 Prompt 不等于 Skill；二者分别建模。 |
-| IntegrationArtifact | instance of | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | 集成 | MCP Tasks 扩展：服务器侧长任务 | 任务字段挂载到既有 MCP Tasks 扩展；字段语义来自官方 MCP Tasks 文档与 Claude Code MCP 页面。 |
-| Tool | instance of | NotebookEdit：replace / insert / delete 与 cell_id 定位 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | NotebookEdit：replace / insert / delete 与 cell_id 定位 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | NotebookEdit：replace / insert / delete 与 cell_id 定位 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 编辑模式与定位字段属于 NotebookEdit 工具行为；不跨 Notebook 做普通字符串替换。 |
-| Tool | instance of | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 | 集成 | LSP 语言服务器工具 | 导航动作挂载到既有 LSP 工具；语言服务器二进制由插件配置并由用户安装。 |
-| Channel | instance of | Monitor WebSocket：protocols 子协议握手字段 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | Monitor WebSocket：protocols 子协议握手字段 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Monitor WebSocket：protocols 子协议握手字段 | 经由协议连通 | Monitor 后台监控工具 | 子协议字段经由 WebSocket 通道；凭证不得嵌入 ws/wss URL。 |
-| SecurityBoundary | instance of | Monitor WebSocket：二进制帧不透传，仅占位提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Monitor WebSocket：二进制帧不透传，仅占位提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Monitor WebSocket：二进制帧不透传，仅占位提示 | 受边界约束 | Monitor WebSocket：protocols 子协议握手字段 | 二进制帧与大小限制属于监控通道边界；不记录帧载荷、密钥或内部协议实现。 |
 | 会话恢复 Resume/Continue | 集成 | Resume dialog usage-limit estimate | 恢复对话框与会话恢复流程衔接 |
 | 会话选择器 Session Picker | 集成 | Picker hides /loop, -p, Agent SDK and background sessions | 选择器可见性边界 |
@@ -5118,121 +5128,121 @@
 | Bash Shell 命令执行工具 | 集成 | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling | 前台命令超时配置边界 |
 | Bash/PowerShell 输出流式落盘与读回限额 | 集成 | Bash output valid and failure read-back windows | 输出限额与失败结果边界 |
 | 文件编辑工具 Edit / Write / NotebookEdit | 受边界约束 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | 文件编码保护边界 |
-| Surface | instance of | Agent view 默认打开（Open agent view by default） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Agent view 行摘要（Row summaries） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Agent view PR 状态列（Pull request status） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Agent view 查看与回复（Peek and reply） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | Agent view 附着到会话（Attach to a session） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Agent view 会话筛选（Filter sessions） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 从 Shell 派发代理会话（Dispatch from shell） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Skill | instance of | 内置捆绑工作流（Bundled workflows） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | 工作流计划审批（Approve the plan before it runs） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Skill | instance of | 保存并复用工作流（Save the workflow for reuse） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 经插件分发工作流（Distribute a workflow in a plugin） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 工作流输入参数（Pass input to a saved workflow） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 工作流扇出提示缓存（Prompt caching in a fan-out） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Chrome 集成前置条件（Prerequisites） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | 默认启用 Chrome（Enable Chrome by default） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Chrome 站点权限（Site permissions） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | 计划模式下的浏览器工具（Browser tools in plan mode） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Skill | instance of | Chrome Web 应用测试流程（Web app testing workflow） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Computer use 按会话审批应用（Approve apps per session） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Computer use 单会话约束（One session at a time） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | 工作期间隐藏应用边界（Apps are hidden while Claude works） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 截图自动降分辨率（Screenshots are downscaled automatically） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Computer use 辅助功能权限（Accessibility permission） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 提示缓存层顺序（How the cache is organized） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| ModelService | instance of | 提示缓存位置（Where the cache lives） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 模型切换使缓存失效（Switching models） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 推理强度切换使缓存失效（Changing effort level） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | MCP 服务器连接/移除使缓存失效 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 插件启用/停用使缓存失效 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 上下文压缩使缓存失效（Compacting the conversation） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 仓库文件编辑保持缓存（Editing files in your repository） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 缓存 TTL 与请求生命周期（Which TTL each request gets） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| RepositoryArtifact | instance of | .claude 目录文件参考（File reference） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| IntegrationArtifact | instance of | 会话暂存目录（Session scratchpad directory） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| IntegrationArtifact | instance of | 暂存目录平台路径（Scratchpad platform paths） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | 本地应用数据清理边界（Local application data cleanup） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | 自动记忆保留清理边界（Auto memory retention sweep） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Agent view 默认打开（Open agent view by default） | exposes | Claude Code CLI | 默认打开属于 CLI 代理视图入口能力 |
-| Agent view 行摘要（Row summaries） | integrates_with | Monitor 后台监控工具 | 行摘要服务于后台会话监控视图 |
-| Agent view PR 状态列（Pull request status） | integrates_with | Task 任务清单工具组 | PR 状态与任务会话行并列展示 |
-| Agent view 查看与回复（Peek and reply） | integrates_with | 本地 transcript 会话记录 | 查看与回复依托会话 transcript 上下文 |
-| Agent view 附着到会话（Attach to a session） | depends_on | 会话恢复 Resume/Continue | 附着会话需要恢复状态与 transcript 支撑 |
-| Agent view 会话筛选（Filter sessions） | exposes | Claude Code CLI | 筛选条件作用于代理视图面板 |
-| 从 Shell 派发代理会话（Dispatch from shell） | delegates_to | Background session 后台会话 | shell 派发的会话进入后台会话运行集合 |
-| 内置捆绑工作流（Bundled workflows） | integrates_with | Workflow 动态工作流工具 | 捆绑流程由动态工作流工具加载执行 |
-| 工作流计划审批（Approve the plan before it runs） | constrained_by | 权限与沙箱边界 | 计划审批不替代沙箱和工具权限规则 |
-| 保存并复用工作流（Save the workflow for reuse） | integrates_with | Workflow 动态工作流工具 | 保存的流程再次由 Workflow 工具加载运行 |
-| 经插件分发工作流（Distribute a workflow in a plugin） | bundles | 插件打包单元 | 工作流作为插件分发内容被插件打包单元承载 |
-| 工作流输入参数（Pass input to a saved workflow） | integrates_with | Workflow 动态工作流工具 | 输入参数传给工作流扇出的子代理 |
-| 工作流扇出提示缓存（Prompt caching in a fan-out） | integrates_with | MCP 服务器连接/移除使缓存失效 | 扇出缓存与 MCP/插件等工具定义变化共同影响命中 |
-| Chrome 集成前置条件（Prerequisites） | integrates_with | Claude in Chrome 浏览器集成 | 前置条件约束浏览器集成是否可用 |
-| 默认启用 Chrome（Enable Chrome by default） | integrates_with | Web 浏览器形态 | 默认启用作用于 Web/浏览器形态 |
-| Chrome 站点权限（Site permissions） | constrained_by | 权限与沙箱边界 | 站点权限纳入权限与沙箱边界 |
-| 计划模式下的浏览器工具（Browser tools in plan mode） | constrained_by | 权限与沙箱边界 | 计划模式浏览器工具受权限边界约束 |
-| Chrome Web 应用测试流程（Web app testing workflow） | integrates_with | Claude in Chrome 浏览器集成 | Web 应用测试流程依托 Chrome 浏览器工具 |
-| Computer use 按会话审批应用（Approve apps per session） | constrained_by | 权限与沙箱边界 | 按会话审批应用属于权限沙箱边界 |
-| Computer use 单会话约束（One session at a time） | constrained_by | 权限与沙箱边界 | 单会话约束受权限与运行时边界控制 |
-| 工作期间隐藏应用边界（Apps are hidden while Claude works） | constrained_by | 权限与沙箱边界 | 隐藏应用边界保护代理可见屏幕范围 |
-| 截图自动降分辨率（Screenshots are downscaled automatically） | integrates_with | Claude Code CLI | 截图降尺度发生在 CLI computer-use 运行链路 |
-| Computer use 辅助功能权限（Accessibility permission） | constrained_by | 权限与沙箱边界 | 辅助功能权限是操作系统授权边界 |
-| 提示缓存层顺序（How the cache is organized） | integrates_with | Claude Model / Managed Model Channel | 前缀排序作用于发往模型服务的请求 |
-| 提示缓存位置（Where the cache lives） | depends_on | Claude Model / Managed Model Channel | 缓存位置跟随模型托管通道 |
-| 模型切换使缓存失效（Switching models） | integrates_with | Claude Model / Managed Model Channel | 模型切换失效规则作用于模型服务缓存 |
-| 推理强度切换使缓存失效（Changing effort level） | integrates_with | Claude Model / Managed Model Channel | 强度级别缓存属于模型请求通道行为 |
-| MCP 服务器连接/移除使缓存失效 | connects_via | Model Context Protocol (MCP) | MCP 服务器变化改变协议接入的工具定义集合 |
-| 插件启用/停用使缓存失效 | integrates_with | 插件打包单元 | 插件启停改变打包组件与可用工具 |
-| 上下文压缩使缓存失效（Compacting the conversation） | integrates_with | 本地 transcript 会话记录 | 压缩作用于会话上下文记录 |
-| 仓库文件编辑保持缓存（Editing files in your repository） | integrates_with | 本地 transcript 会话记录 | 仓库编辑与会话上下文稳定前缀相关 |
-| 缓存 TTL 与请求生命周期（Which TTL each request gets） | integrates_with | Claude Model / Managed Model Channel | TTL 规则由模型服务请求生命周期管理 |
-| .claude 目录文件参考（File reference） | depends_on | anthropics/claude-code public repository | 目录参考作为公开仓库文档制品存在 |
-| 会话暂存目录（Session scratchpad directory） | integrates_with | 本地 transcript 会话记录 | 暂存目录与会话运行产物相邻 |
-| 暂存目录平台路径（Scratchpad platform paths） | integrates_with | 会话暂存目录（Session scratchpad directory） | 平台路径规则描述暂存目录位置 |
-| 本地应用数据清理边界（Local application data cleanup） | constrained_by | 权限与沙箱边界 | 本地数据清理边界受权限与保留策略约束 |
-| 自动记忆保留清理边界（Auto memory retention sweep） | integrates_with | Auto Memory 自动记忆 | 记忆保留扫描约束自动记忆目录 |
-| Capability | instance of | 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | 等待审批的后台任务不再显示已完成 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件市场被忽略或拒绝时用普通语言说明原因与处理方式 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Skill | instance of | 提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 子代理视图发送即时消息时，运行中的子代理命令转入后台 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| ModelService | instance of | 模型调用共享一次重试预算，默认最多发出 14 个请求 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PluginSkill | instance of | 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Plugin | instance of | 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| AgentSDK | instance of | SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| ModelService | instance of | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | 域名安全检查限流的 WebFetch 错误提示不要循环重试 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CodingAgent | instance of | 自动模式子代理回交报告后立即结束，不再额外消耗无人接收的回合 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| AgentSDK | instance of | 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | /resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Protocol | instance of | 工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| ModelService | instance of | 托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CodingAgent | instance of | Explore 子代理在代理背后自定义模型 ID 不识别时继承该会话模型，不切到 Opus | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | 屏幕阅读器权限对话框不把引用命令和路径读作对话框自身文本 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Protocol | instance of | claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | sandbox.excludedCommands 复合 Bash 命令必须每一部分匹配才能整体豁免 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | Claude 仍在工作时输入的消息不被模型忽略 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| AgentSDK | instance of | SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Protocol | instance of | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Channel | instance of | 从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Tool | instance of | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | Agent view 默认打开（Open agent view by default） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agent view 行摘要（Row summaries） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agent view PR 状态列（Pull request status） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agent view 查看与回复（Peek and reply） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Agent view 附着到会话（Attach to a session） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agent view 会话筛选（Filter sessions） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 从 Shell 派发代理会话（Dispatch from shell） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | 内置捆绑工作流（Bundled workflows） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | 工作流计划审批（Approve the plan before it runs） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | 保存并复用工作流（Save the workflow for reuse） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 经插件分发工作流（Distribute a workflow in a plugin） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 工作流输入参数（Pass input to a saved workflow） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 工作流扇出提示缓存（Prompt caching in a fan-out） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Chrome 集成前置条件（Prerequisites） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | 默认启用 Chrome（Enable Chrome by default） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Chrome 站点权限（Site permissions） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | 计划模式下的浏览器工具（Browser tools in plan mode） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | Chrome Web 应用测试流程（Web app testing workflow） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Computer use 按会话审批应用（Approve apps per session） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Computer use 单会话约束（One session at a time） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 工作期间隐藏应用边界（Apps are hidden while Claude works） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 截图自动降分辨率（Screenshots are downscaled automatically） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Computer use 辅助功能权限（Accessibility permission） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 提示缓存层顺序（How the cache is organized） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | 提示缓存位置（Where the cache lives） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 模型切换使缓存失效（Switching models） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 推理强度切换使缓存失效（Changing effort level） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP 服务器连接/移除使缓存失效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 插件启用/停用使缓存失效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 上下文压缩使缓存失效（Compacting the conversation） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 仓库文件编辑保持缓存（Editing files in your repository） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| RepositoryArtifact | 归类为 | .claude 目录文件参考（File reference） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | 会话暂存目录（Session scratchpad directory） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | 暂存目录平台路径（Scratchpad platform paths） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 本地应用数据清理边界（Local application data cleanup） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | 自动记忆保留清理边界（Auto memory retention sweep） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent view 默认打开（Open agent view by default） | 暴露能力 | Claude Code CLI | 默认打开属于 CLI 代理视图入口能力 |
+| Agent view 行摘要（Row summaries） | 集成 | Monitor 后台监控工具 | 行摘要服务于后台会话监控视图 |
+| Agent view PR 状态列（Pull request status） | 集成 | Task 任务清单工具组 | PR 状态与任务会话行并列展示 |
+| Agent view 查看与回复（Peek and reply） | 集成 | 本地 transcript 会话记录 | 查看与回复依托会话 transcript 上下文 |
+| Agent view 附着到会话（Attach to a session） | 依赖 | 会话恢复 Resume/Continue | 附着会话需要恢复状态与 transcript 支撑 |
+| Agent view 会话筛选（Filter sessions） | 暴露能力 | Claude Code CLI | 筛选条件作用于代理视图面板 |
+| 从 Shell 派发代理会话（Dispatch from shell） | 委派 | Background session 后台会话 | shell 派发的会话进入后台会话运行集合 |
+| 内置捆绑工作流（Bundled workflows） | 集成 | Workflow 动态工作流工具 | 捆绑流程由动态工作流工具加载执行 |
+| 工作流计划审批（Approve the plan before it runs） | 受边界约束 | 权限与沙箱边界 | 计划审批不替代沙箱和工具权限规则 |
+| 保存并复用工作流（Save the workflow for reuse） | 集成 | Workflow 动态工作流工具 | 保存的流程再次由 Workflow 工具加载运行 |
+| 经插件分发工作流（Distribute a workflow in a plugin） | 捆绑 | 插件打包单元 | 工作流作为插件分发内容被插件打包单元承载 |
+| 工作流输入参数（Pass input to a saved workflow） | 集成 | Workflow 动态工作流工具 | 输入参数传给工作流扇出的子代理 |
+| 工作流扇出提示缓存（Prompt caching in a fan-out） | 集成 | MCP 服务器连接/移除使缓存失效 | 扇出缓存与 MCP/插件等工具定义变化共同影响命中 |
+| Chrome 集成前置条件（Prerequisites） | 集成 | Claude in Chrome 浏览器集成 | 前置条件约束浏览器集成是否可用 |
+| 默认启用 Chrome（Enable Chrome by default） | 集成 | Web 浏览器形态 | 默认启用作用于 Web/浏览器形态 |
+| Chrome 站点权限（Site permissions） | 受边界约束 | 权限与沙箱边界 | 站点权限纳入权限与沙箱边界 |
+| 计划模式下的浏览器工具（Browser tools in plan mode） | 受边界约束 | 权限与沙箱边界 | 计划模式浏览器工具受权限边界约束 |
+| Chrome Web 应用测试流程（Web app testing workflow） | 集成 | Claude in Chrome 浏览器集成 | Web 应用测试流程依托 Chrome 浏览器工具 |
+| Computer use 按会话审批应用（Approve apps per session） | 受边界约束 | 权限与沙箱边界 | 按会话审批应用属于权限沙箱边界 |
+| Computer use 单会话约束（One session at a time） | 受边界约束 | 权限与沙箱边界 | 单会话约束受权限与运行时边界控制 |
+| 工作期间隐藏应用边界（Apps are hidden while Claude works） | 受边界约束 | 权限与沙箱边界 | 隐藏应用边界保护代理可见屏幕范围 |
+| 截图自动降分辨率（Screenshots are downscaled automatically） | 集成 | Claude Code CLI | 截图降尺度发生在 CLI computer-use 运行链路 |
+| Computer use 辅助功能权限（Accessibility permission） | 受边界约束 | 权限与沙箱边界 | 辅助功能权限是操作系统授权边界 |
+| 提示缓存层顺序（How the cache is organized） | 集成 | Claude Model / Managed Model Channel | 前缀排序作用于发往模型服务的请求 |
+| 提示缓存位置（Where the cache lives） | 依赖 | Claude Model / Managed Model Channel | 缓存位置跟随模型托管通道 |
+| 模型切换使缓存失效（Switching models） | 集成 | Claude Model / Managed Model Channel | 模型切换失效规则作用于模型服务缓存 |
+| 推理强度切换使缓存失效（Changing effort level） | 集成 | Claude Model / Managed Model Channel | 强度级别缓存属于模型请求通道行为 |
+| MCP 服务器连接/移除使缓存失效 | 经由协议连通 | Model Context Protocol (MCP) | MCP 服务器变化改变协议接入的工具定义集合 |
+| 插件启用/停用使缓存失效 | 集成 | 插件打包单元 | 插件启停改变打包组件与可用工具 |
+| 上下文压缩使缓存失效（Compacting the conversation） | 集成 | 本地 transcript 会话记录 | 压缩作用于会话上下文记录 |
+| 仓库文件编辑保持缓存（Editing files in your repository） | 集成 | 本地 transcript 会话记录 | 仓库编辑与会话上下文稳定前缀相关 |
+| 缓存 TTL 与请求生命周期（Which TTL each request gets） | 集成 | Claude Model / Managed Model Channel | TTL 规则由模型服务请求生命周期管理 |
+| .claude 目录文件参考（File reference） | 依赖 | anthropics/claude-code public repository | 目录参考作为公开仓库文档制品存在 |
+| 会话暂存目录（Session scratchpad directory） | 集成 | 本地 transcript 会话记录 | 暂存目录与会话运行产物相邻 |
+| 暂存目录平台路径（Scratchpad platform paths） | 集成 | 会话暂存目录（Session scratchpad directory） | 平台路径规则描述暂存目录位置 |
+| 本地应用数据清理边界（Local application data cleanup） | 受边界约束 | 权限与沙箱边界 | 本地数据清理边界受权限与保留策略约束 |
+| 自动记忆保留清理边界（Auto memory retention sweep） | 集成 | Auto Memory 自动记忆 | 记忆保留扫描约束自动记忆目录 |
+| Capability | 归类为 | 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | 等待审批的后台任务不再显示已完成 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件市场被忽略或拒绝时用普通语言说明原因与处理方式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | 提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 子代理视图发送即时消息时，运行中的子代理命令转入后台 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | 模型调用共享一次重试预算，默认最多发出 14 个请求 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PluginSkill | 归类为 | 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | 域名安全检查限流的 WebFetch 错误提示不要循环重试 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CodingAgent | 归类为 | 自动模式子代理回交报告后立即结束，不再额外消耗无人接收的回合 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | /resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | 归类为 | 工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | 托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CodingAgent | 归类为 | Explore 子代理在代理背后自定义模型 ID 不识别时继承该会话模型，不切到 Opus | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | 屏幕阅读器权限对话框不把引用命令和路径读作对话框自身文本 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | 归类为 | claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | sandbox.excludedCommands 复合 Bash 命令必须每一部分匹配才能整体豁免 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Claude 仍在工作时输入的消息不被模型忽略 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | 归类为 | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | 从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md | 集成 | 可复用技能工作流 | 仓库技能与工作流上下文在加入仓库后进入会话 |
 | 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md | 集成 | Auto Memory 自动记忆 | 迟到的 CLAUDE.md 属于项目记忆文件加载边界 |
 | 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 | 集成 | Remote Control 跨设备会话遥控 | 流式大文件路径同时服务云会话与 Remote Control 文件交付 |
@@ -5288,12 +5298,12 @@
 | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | 暴露能力 | VS Code / Cursor 扩展 | 思考进度指示器属于代理会话界面 |
 | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | 集成 | claude mcp serve 下 Agent 工具可用子代理类型修复 | 进度更新挂在 claude mcp serve 的服务器运行态 |
 | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | 受边界约束 | enableArtifact / disableArtifact Artifact 工具开关 | 发布路径拒绝规则受 Artifact 工具配置与边界约束 |
-| SecurityBoundary | instance of | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Zero Data Retention (ZDR) 组织级配置覆盖边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | OAuth 令牌与 API Key 认证用途区分边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryFile | instance of | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Zero Data Retention (ZDR) 组织级配置覆盖边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | OAuth 令牌与 API Key 认证用途区分边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 受边界约束 | 权限与沙箱边界 | HIPAA 配置覆盖范围受产品运行模式与路由边界约束 |
 | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 集成 | Claude Code CLI | 受 HIPAA 配置约束的 CLI 运行形态 |
 | Zero Data Retention (ZDR) 组织级配置覆盖边界 | 受边界约束 | 权限与沙箱边界 | ZDR 数据保留边界属于组织合规约束 |
@@ -5306,44 +5316,44 @@
 | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | 集成 | 压缩、清理与上下文窗口管理 | 主体读取隔离与上下文窗口管理相关 |
 | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 受边界约束 | 权限与沙箱边界 | 允许列表写入受权限提示边界约束 |
 | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 集成 | 项目本地设置 .claude/settings.local.json | 允许项写入项目本地设置文件 |
-| 团队任务领取的文件锁与竞态防护 | integrates with | 团队任务清单：分配、领取与依赖阻塞 | 文件锁语义依附共享任务清单的分配、领取与依赖阻塞流程 |
-| 权限规则求值顺序先于规则粒度：deny → ask → allow | constrained by | 权限规则求值顺序：deny → ask → allow | 顺序规则记录 deny/ask/allow 求值先于规则粒度匹配 |
-| MCP allow 规则工具名 glob 必须带固定服务器前缀 | integrates with | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | MCP allow glob 前缀约束属于工具名通配规则的一部分 |
-| 网络路径读取的独立权限检查与凭证外发边界 | constrained by | 附加目录只授予文件访问，不成为完整配置根 | 网络路径检查与附加目录文件访问边界分开建模 |
+| 团队任务领取的文件锁与竞态防护 | 集成 | 团队任务清单：分配、领取与依赖阻塞 | 文件锁语义依附共享任务清单的分配、领取与依赖阻塞流程 |
+| 权限规则求值顺序先于规则粒度：deny → ask → allow | 受边界约束 | 权限规则求值顺序：deny → ask → allow | 顺序规则记录 deny/ask/allow 求值先于规则粒度匹配 |
+| MCP allow 规则工具名 glob 必须带固定服务器前缀 | 集成 | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | MCP allow glob 前缀约束属于工具名通配规则的一部分 |
+| 网络路径读取的独立权限检查与凭证外发边界 | 受边界约束 | 附加目录只授予文件访问，不成为完整配置根 | 网络路径检查与附加目录文件访问边界分开建模 |
 | claude -p / headless 运行内存占用改进 | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 无头 -p 内存改进挂到结构化脚本会话接口。 |
 | 工具搜索中完整展示可容纳的长 MCP 工具描述 | 集成 | MCP 资源与工具调用 | MCP 工具描述展示规则挂到 MCP 资源与工具调用能力。 |
 | 代理/网关请求体积限制下长会话压缩恢复改进 | 集成 | Long conversation resume peak memory improvement | 体积限制恢复规则挂到长会话恢复改进锚点。 |
-| Capability | instance of | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | 集成 | Skills、Hooks、Memory 与插件 | 技能重扫机制属于 Skills、Hooks 与插件协同能力。 |
-| Capability | instance of | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | 集成 | Skills、Hooks、Memory 与插件 | 环境变量持久化属于 SessionStart Hook 输出与会话运行环境协同。 |
-| PermissionMode | instance of | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 | 集成 | 同类列表键合并而非整体覆盖 | 特殊有序模型键是普通列表合并规则的例外边界。 |
-| MemoryFile | instance of | CLAUDE.md @path 导入支持递归路径与四跳深度 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | CLAUDE.md @path 导入支持递归路径与四跳深度 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE.md @path 导入支持递归路径与四跳深度 | 集成 | MEMORY.md 记忆索引文件 | 导入路径规则挂到 CLAUDE.md/记忆文件索引。 |
-| MemoryFile | instance of | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 | 集成 | Auto Memory 自动记忆 | 指令文件选择器边界挂到自动记忆与项目指令配置。 |
-| MemoryFile | instance of | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 集成 | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | AGENTS.md 差异边界挂靠既有等位替代关系条目。 |
-| MemoryFile | instance of | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 | 集成 | MEMORY.md 记忆索引文件 | 跨工具指令共享与迁移挂到记忆文件索引。 |
-| MemoryFile | instance of | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | 集成 | Auto Memory 自动记忆 | 记忆文件查看编辑命令挂靠自动记忆能力。 |
-| CodingAgent | instance of | 队友可复用项目、用户、托管或插件作用域的子代理定义 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CodingAgent | 归类为 | 队友可复用项目、用户、托管或插件作用域的子代理定义 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 队友可复用项目、用户、托管或插件作用域的子代理定义 | 集成 | 队友角色复用子代理定义 | 子代理定义作用域补充既有队友角色复用锚点。 |
-| Capability | instance of | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 任务粒度规则挂到共享任务清单流程。 |
-| Tool | instance of | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 单元格输出清除边界挂靠 NotebookEdit 工具。 |
-| CodingAgent | instance of | 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CodingAgent | 归类为 | 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch | 集成 | WebFetch 网页内容抓取工具 | WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。 |
-| 频道通知载荷：content 事件体与 meta 路由属性 | integrates with | Channels 事件接入通道 | 频道通知载荷挂到 Channels 事件接入通道 |
-| 频道通知载荷：content 事件体与 meta 路由属性 | connects via | Model Context Protocol (MCP) | 通知经标准 MCP 通知通道传输 |
-| 频道入站发送者白名单门禁（sender allowlist gate） | constrained by | Channels 事件接入通道 | 入站门禁约束频道外部事件接收 |
-| 频道入站发送者白名单门禁（sender allowlist gate） | constrained by | Channel 权限转发受发送者白名单门禁约束 | 发送者门禁与权限转发可信发送者边界对齐 |
-| 频道权限转发请求字段：request_id、tool_name、description、input_preview | integrates with | 频道权限提示远程转发（permission relay） | 请求字段属于权限转发提示协议 |
-| claude/channel/permission 权限转发能力声明 | integrates with | 频道权限提示远程转发（permission relay） | 能力声明开启权限转发接收 |
-| claude/channel/permission 权限转发能力声明 | constrained by | 频道入站发送者白名单门禁（sender allowlist gate） | 权限转发能力受已认证发送者门禁约束 |
+| 频道通知载荷：content 事件体与 meta 路由属性 | 集成 | Channels 事件接入通道 | 频道通知载荷挂到 Channels 事件接入通道 |
+| 频道通知载荷：content 事件体与 meta 路由属性 | 经由协议连通 | Model Context Protocol (MCP) | 通知经标准 MCP 通知通道传输 |
+| 频道入站发送者白名单门禁（sender allowlist gate） | 受边界约束 | Channels 事件接入通道 | 入站门禁约束频道外部事件接收 |
+| 频道入站发送者白名单门禁（sender allowlist gate） | 受边界约束 | Channel 权限转发受发送者白名单门禁约束 | 发送者门禁与权限转发可信发送者边界对齐 |
+| 频道权限转发请求字段：request_id、tool_name、description、input_preview | 集成 | 频道权限提示远程转发（permission relay） | 请求字段属于权限转发提示协议 |
+| claude/channel/permission 权限转发能力声明 | 集成 | 频道权限提示远程转发（permission relay） | 能力声明开启权限转发接收 |
+| claude/channel/permission 权限转发能力声明 | 受边界约束 | 频道入站发送者白名单门禁（sender allowlist gate） | 权限转发能力受已认证发送者门禁约束 |
 | Tool | 归类为 | Read 大文件 PARTIAL view 截断提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Tool | 归类为 | Artifact 发布拒绝未声明连接器工具名 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CIIntegration | 归类为 | 自托管 Runner 恢复会话保留任务清单 | 类到实例的层级归类关系，供按类查询其全部实例 |
@@ -5371,20 +5381,20 @@
 | claudeCode.escapeStopsClaude Escape 停止开关 | 集成 | Terminal CLI 终端命令行形态 | Escape 快捷键行为作用于编辑器交互表面。 |
 | claudeCode.pinPrompt 消息输入框固定开关 | 集成 | Terminal CLI 终端命令行形态 | 输入框固定开关作用于终端/编辑器界面布局。 |
 | claudeCode.contextUsageThreshold 上下文指标阈值 | 集成 | 会话记录与上下文衔接 | 上下文用量阈值依据会话上下文状态触发界面提示。 |
-| Capability | instance of | 示例子代理：code-reviewer 代码评审代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 示例子代理：debugger 调试排错代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 示例子代理：data scientist 数据分析代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 示例子代理：database query validator 只读 SQL 校验代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 动态工作流：逐文件审计同类问题并交叉验证 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 动态工作流：循环修复直到检查通过或无进展 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 动态工作流：隔离副本并行迁移多文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 动态工作流：逐文件评审并汇总去重排名 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 动态工作流：跨公开来源并行调研同一主题 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 动态工作流：轮次搜索直到问题清单不再增长 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 工作流代理规模指引（size guideline） | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | 动态工作流关闭范围：个人 / 托管组织设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CIIntegration | instance of | GitHub Action 自动识别交互模式与自动化模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CIIntegration | instance of | GitHub Action beta 到 v1 升级：移除 mode 输入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 示例子代理：code-reviewer 代码评审代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 示例子代理：debugger 调试排错代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 示例子代理：data scientist 数据分析代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 示例子代理：database query validator 只读 SQL 校验代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 动态工作流：逐文件审计同类问题并交叉验证 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 动态工作流：循环修复直到检查通过或无进展 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 动态工作流：隔离副本并行迁移多文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 动态工作流：逐文件评审并汇总去重排名 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 动态工作流：跨公开来源并行调研同一主题 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 动态工作流：轮次搜索直到问题清单不再增长 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 工作流代理规模指引（size guideline） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 动态工作流关闭范围：个人 / 托管组织设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | GitHub Action 自动识别交互模式与自动化模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | GitHub Action beta 到 v1 升级：移除 mode 输入 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 示例子代理：code-reviewer 代码评审代理 | 委派 | General-purpose 通用子代理 | 评审示例代理挂在通用子代理定义模式下 |
 | 示例子代理：debugger 调试排错代理 | 委派 | General-purpose 通用子代理 | 调试示例代理挂在通用子代理定义模式下 |
 | 示例子代理：data scientist 数据分析代理 | 委派 | General-purpose 通用子代理 | 数据分析示例代理挂在通用子代理定义模式下 |
@@ -5396,51 +5406,51 @@
 | 动态工作流：逐文件评审并汇总去重排名 | 依赖 | Workflow 动态工作流工具 | 汇总评审模式由动态 Workflow 工具编排 |
 | 动态工作流：跨公开来源并行调研同一主题 | 依赖 | Workflow 动态工作流工具 | 并行来源调研模式由动态 Workflow 工具编排 |
 | 动态工作流：轮次搜索直到问题清单不再增长 | 依赖 | Workflow 动态工作流工具 | 轮次搜索停止规则由动态 Workflow 工具编排 |
-| 工作流代理规模指引（size guideline） | 集成关联 | Workflow 动态工作流工具 | 规模指引作用于工作流生成阶段的代理数量选择 |
+| 工作流代理规模指引（size guideline） | 集成 | Workflow 动态工作流工具 | 规模指引作用于工作流生成阶段的代理数量选择 |
 | 动态工作流关闭范围：个人 / 托管组织设置 | 受边界约束 | 云会话设置可达范围 | 组织级关闭边界与托管设置作用域一致 |
-| GitHub Action 自动识别交互模式与自动化模式 | 集成关联 | Action 交互模式（@claude 触发短语） | 模式识别补充既有交互模式与自动化模式划分 |
+| GitHub Action 自动识别交互模式与自动化模式 | 集成 | Action 交互模式（@claude 触发短语） | 模式识别补充既有交互模式与自动化模式划分 |
 | GitHub Action 自动识别交互模式与自动化模式 | 受边界约束 | 触发者写权限检查 | 无论哪种模式，触发者写权限检查都先于代理运行 |
-| GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成关联 | anthropics/claude-code-action | 升级规则作用于 GitHub Action 仓库引用 |
-| GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成关联 | Action 常用输入参数集 | 旧 mode 输入被自动模式检测替代，参数迁移需同步核对 |
-| CIIntegration | instance of | 定时任务 API trigger：外部程序调用触发运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| CIIntegration | instance of | 定时任务 GitHub trigger：仓库事件触发运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | 定时任务仓库与分支权限边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Protocol | instance of | 定时任务使用的已连接 claude.ai 连接器 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Remote Control Trusted Devices 受信设备登记边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Surface | instance of | Claude Desktop Code tab 会话界面 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Product | instance of | Claude Desktop 平台安装包：macOS / Windows / Linux beta | 类到实例的层级归类关系，供按类查询其全部实例 |
-| AgentSDK | instance of | Agent SDK Hosting：宿主应用部署位置 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Agent SDK Securely deploying AI agents 部署安全边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | 检查点边界：外部与并发会话改动不被跟踪 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成 | anthropics/claude-code-action | 升级规则作用于 GitHub Action 仓库引用 |
+| GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成 | Action 常用输入参数集 | 旧 mode 输入被自动模式检测替代，参数迁移需同步核对 |
+| CIIntegration | 归类为 | 定时任务 API trigger：外部程序调用触发运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | 定时任务 GitHub trigger：仓库事件触发运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | 定时任务仓库与分支权限边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | 归类为 | 定时任务使用的已连接 claude.ai 连接器 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Remote Control Trusted Devices 受信设备登记边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | Claude Desktop Code tab 会话界面 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Agent SDK Hosting：宿主应用部署位置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Agent SDK Securely deploying AI agents 部署安全边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 检查点边界：外部与并发会话改动不被跟踪 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 定时任务 API trigger：外部程序调用触发运行 | 依赖 | 云端定时任务 Cloud Scheduled Tasks | API 触发作用于云端定时任务运行 |
 | 定时任务 GitHub trigger：仓库事件触发运行 | 依赖 | 云端定时任务 Cloud Scheduled Tasks | GitHub 触发作用于云端定时任务运行 |
-| 定时任务 GitHub trigger：仓库事件触发运行 | 集成关联 | RemoteTrigger 云端定时任务工具 | 仓库事件触发与远程任务触发工具口径衔接 |
+| 定时任务 GitHub trigger：仓库事件触发运行 | 集成 | RemoteTrigger 云端定时任务工具 | 仓库事件触发与远程任务触发工具口径衔接 |
 | 定时任务仓库与分支权限边界 | 受边界约束 | 定时任务 GitHub trigger：仓库事件触发运行 | GitHub 触发运行先受仓库与分支权限边界约束 |
-| 定时任务使用的已连接 claude.ai 连接器 | 集成关联 | 定时任务 API trigger：外部程序调用触发运行 | 任务运行可使用已连接连接器读取或写入外部服务 |
-| 定时任务使用的已连接 claude.ai 连接器 | 集成关联 | 定时任务 GitHub trigger：仓库事件触发运行 | GitHub 触发的任务同样受连接器配置范围约束 |
+| 定时任务使用的已连接 claude.ai 连接器 | 集成 | 定时任务 API trigger：外部程序调用触发运行 | 任务运行可使用已连接连接器读取或写入外部服务 |
+| 定时任务使用的已连接 claude.ai 连接器 | 集成 | 定时任务 GitHub trigger：仓库事件触发运行 | GitHub 触发的任务同样受连接器配置范围约束 |
 | Remote Control Trusted Devices 受信设备登记边界 | 受边界约束 | Remote Control 跨设备会话遥控 | 受信设备登记是 Remote Control 连接安全边界的一部分 |
-| Claude Desktop Code tab 会话界面 | 集成关联 | 桌面应用 | Code tab 是桌面应用内的 Claude Code 会话表面 |
+| Claude Desktop Code tab 会话界面 | 集成 | 桌面应用 | Code tab 是桌面应用内的 Claude Code 会话表面 |
 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | 捆绑 | 桌面应用 | 平台安装包分发桌面应用表面；安装包本身为专有分发制品 |
 | Agent SDK Hosting：宿主应用部署位置 | 依赖 | Claude Agent SDK (Python wrapper) | Hosting 部署主题挂靠 Python Agent SDK 锚点；TypeScript SDK 同理适用 |
 | Agent SDK Securely deploying AI agents 部署安全边界 | 受边界约束 | Claude Agent SDK (Python wrapper) | 生产部署安全边界约束 SDK 代理宿主应用 |
 | 检查点边界：外部与并发会话改动不被跟踪 | 受边界约束 | 检查点回溯 Checkpointing | 外部改动排除在检查点跟踪与恢复范围之外 |
-| 检查点边界：外部与并发会话改动不被跟踪 | 集成关联 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 补充既有检查点限制中外部改动不完整还原的口径 |
-| Capability | instance of | UltraReview diff size limit and empty-diff fallback | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | UltraReview background running review tracked by /tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | UltraReview --trust-workspace one-run folder trust boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Advisor common main/advisor model pairings | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Advisor toggle preserves main-model prompt cache prefix | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod event matcher filter narrows on() hook event handling | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Mod tool.call hook pending approval before user decision | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod tool.check e.isReadOnly read-only tool-call report | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod hook middleware chain execution order and outer mod | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod background timer jobs via $.clock.every and $.clock.after | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod background job $.prompt.submit starts a new idle session turn | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Mod post-interruption queued prompt/command drop boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod dialog holdToasts delays notifications while decision pane shows | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod theme backdrop and Backdrop render site | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod theme sound layers and session cue lifecycle | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Mod pane keyboard focus, autoFocus and control hotkey rules | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 检查点边界：外部与并发会话改动不被跟踪 | 集成 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 补充既有检查点限制中外部改动不完整还原的口径 |
+| Capability | 归类为 | UltraReview diff size limit and empty-diff fallback | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | UltraReview background running review tracked by /tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | UltraReview --trust-workspace one-run folder trust boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Advisor common main/advisor model pairings | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Advisor toggle preserves main-model prompt cache prefix | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod event matcher filter narrows on() hook event handling | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Mod tool.call hook pending approval before user decision | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod tool.check e.isReadOnly read-only tool-call report | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod hook middleware chain execution order and outer mod | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod background timer jobs via $.clock.every and $.clock.after | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod background job $.prompt.submit starts a new idle session turn | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Mod post-interruption queued prompt/command drop boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod dialog holdToasts delays notifications while decision pane shows | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod theme backdrop and Backdrop render site | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod theme sound layers and session cue lifecycle | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod pane keyboard focus, autoFocus and control hotkey rules | 类到实例的层级归类关系，供按类查询其全部实例 |
 | UltraReview diff size limit and empty-diff fallback | 集成 | UltraReview background running review tracked by /tasks | 审查规模门槛与后台审查任务跟踪同属 UltraReview 流程 |
 | UltraReview background running review tracked by /tasks | 集成 | Claude Mods 插件深度行为修改机制 | 后台任务跟踪对应 Mod/插件运行态面板与任务清单机制 |
 | UltraReview --trust-workspace one-run folder trust boundary | 受边界约束 | 权限与沙箱边界 | 文件夹信任与单次信任标志受工作区权限沙箱边界约束 |
@@ -5481,67 +5491,67 @@
 | WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置 | 集成 | WebSearch 网络搜索工具 | 官方公开文档边界挂载到既有工具/能力锚点 |
 | 队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置 | 集成 | CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量 | 官方公开文档边界挂载到既有工具/能力锚点 |
 | 组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复 | 集成 | WebFetch 网页内容抓取工具 | 官方公开文档边界挂载到既有工具/能力锚点 |
-| CIIntegration | instance of | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation | 类到实例的层级归类关系，供按类查询其全部实例 |
 | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation | 集成 | GitLab CI/CD 流水线集成 | 云身份联邦认证挂靠既有 GitLab CI/CD 流水线集成。 |
-| CIIntegration | instance of | GitLab MR 创建、Issue 转代码与项目感知行为 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | GitLab MR 创建、Issue 转代码与项目感知行为 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | GitLab MR 创建、Issue 转代码与项目感知行为 | 集成 | GitLab CI/CD 流水线集成 | GitLab 作业能力边界挂靠既有流水线集成。 |
-| Surface | instance of | JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | IDE 差异查看能力挂靠 JetBrains 插件接入面。 |
-| Surface | instance of | JetBrains 当前选择或标签页上下文自动共享给 Claude Code | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | JetBrains 当前选择或标签页上下文自动共享给 Claude Code | 类到实例的层级归类关系，供按类查询其全部实例 |
 | JetBrains 当前选择或标签页上下文自动共享给 Claude Code | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 选择上下文共享边界挂靠 JetBrains 插件接入面。 |
-| Tool | instance of | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 诊断读取工具边界挂靠 JetBrains 插件接入面。 |
-| Tool | instance of | JetBrains 文件引用快捷键插入 @file:line 范围引用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | JetBrains 文件引用快捷键插入 @file:line 范围引用 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | JetBrains 文件引用快捷键插入 @file:line 范围引用 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | 文件引用快捷键挂靠 JetBrains 插件接入面。 |
-| Surface | instance of | /mobile、/ios、/android 显示 QR 码并打开对应应用商店 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | /mobile、/ios、/android 显示 QR 码并打开对应应用商店 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /mobile、/ios、/android 显示 QR 码并打开对应应用商店 | 集成 | Claude mobile app 移动端会话形态 | 移动入口命令挂靠既有移动端会话形态。 |
-| Channel | instance of | 移动端 Dispatch 是在应用内发送消息的任务通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | 移动端 Dispatch 是在应用内发送消息的任务通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 移动端 Dispatch 是在应用内发送消息的任务通道 | 集成 | Dispatch 任务派发通道 | Dispatch 任务形态边界挂靠既有派发通道。 |
-| Capability | instance of | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 | 集成 | claude doctor 安装与设置只读诊断 | 系统安装要求挂靠 doctor 安装诊断能力。 |
-| Capability | instance of | 原生安装、包管理器与 npm 卸载及配置文件移除路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 原生安装、包管理器与 npm 卸载及配置文件移除路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 原生安装、包管理器与 npm 卸载及配置文件移除路径 | 集成 | claude doctor 安装与设置只读诊断 | 卸载与配置移除边界挂靠安装诊断能力。 |
-| Capability | instance of | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 | 集成 | Troubleshooting 常见问题排障指南 | 磁盘资源错误类别挂靠既有排障指南。 |
-| Session | instance of | Not enough messages to compact：会话轮次过少导致无法压缩 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Not enough messages to compact：会话轮次过少导致无法压缩 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Not enough messages to compact：会话轮次过少导致无法压缩 | 集成 | 压缩、清理与上下文窗口管理 | 压缩失败边界挂靠既有上下文清理机制。 |
-| Session | instance of | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | 集成 | 会话记录与上下文衔接 | 上下文时间线模拟挂靠会话记录与上下文衔接。 |
-| CodingAgent | instance of | 子代理把大型读取隔离在主会话上下文之外 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CodingAgent | 归类为 | 子代理把大型读取隔离在主会话上下文之外 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 子代理把大型读取隔离在主会话上下文之外 | 集成 | 子代理编排 | 子代理上下文隔离边界挂靠既有子代理编排锚点。 |
-| Tool | instance of | Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 该入口是 NotebookEdit 编辑工具在 IDE 聊天面板中的附加动作；不把单元格输出内容作为本体事实。 |
-| Surface | instance of | VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 | 暴露能力 | VS Code / Cursor 扩展 | 入口属于 VS Code 测试视图与 Claude Code 聊天面板的集成；测试结果本身不由本体解释为代码缺陷。 |
-| Surface | instance of | VS Code Source Control：变更文件右键 Add to Chat | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | VS Code Source Control：变更文件右键 Add to Chat | 类到实例的层级归类关系，供按类查询其全部实例 |
 | VS Code Source Control：变更文件右键 Add to Chat | 暴露能力 | VS Code / Cursor 扩展 | 文件选择动作挂载到既有 VS Code 表面；不推断文件之间的依赖或修改排名。 |
-| Surface | instance of | VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts | 类到实例的层级归类关系，供按类查询其全部实例 |
 | VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts | 暴露能力 | VS Code / Cursor 扩展 | 命令入口属于 IDE 版本控制集成；冲突解决方案与文件内容不纳入本体事实。 |
-| Session | instance of | VS Code /fork：在最后一条回复之后分叉会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | VS Code /fork：在最后一条回复之后分叉会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | VS Code /fork：在最后一条回复之后分叉会话 | 集成 | 会话恢复 Resume/Continue | 分叉动作挂载到既有会话恢复/分支边界；不记录分叉后的对话内容。 |
-| Tool | instance of | VS Code /workflows：打开运行中工作流的代理地图 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | VS Code /workflows：打开运行中工作流的代理地图 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | VS Code /workflows：打开运行中工作流的代理地图 | 暴露能力 | Workflow 动态工作流工具 | 命令是工作流工具在 IDE 中的查看入口；地图中的代理状态由运行时生成，本体不固化瞬时状态。 |
-| Capability | instance of | /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 | 集成 | 代码库理解与搜索 | 诊断清单挂载到既有配置/代码库理解能力；只记录配置检查范围，不保存具体报错文本。 |
-| Surface | instance of | /tui classic：非全屏渲染器名称；/tui default 仍可用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | /tui classic：非全屏渲染器名称；/tui default 仍可用 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /tui classic：非全屏渲染器名称；/tui default 仍可用 | 集成 | VS Code / Cursor 扩展 | 渲染器命名属于终端/IDE 表面配置；不记录内部 TUI 实现或像素布局。 |
-| HookEvent | instance of | mcp_tool Hook：onFailure=block 在调用失败时阻断动作 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | mcp_tool Hook：onFailure=block 在调用失败时阻断动作 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | mcp_tool Hook：onFailure=block 在调用失败时阻断动作 | 受边界约束 | PreToolUse | 失败阻断策略属于 Hook 执行边界；Hook 处理器类型、命令与第三方服务条款分别建模。 |
-| IntegrationArtifact | instance of | OTel 导出器无端点：/status 与 claude doctor 提示数据可能丢失 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | OTel 导出器无端点：/status 与 claude doctor 提示数据可能丢失 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | OTel 导出器无端点：/status 与 claude doctor 提示数据可能丢失 | 受边界约束 | OTel gen_ai 用量、模型与操作命名事件 | 端点缺失提示挂载到既有 OTel 用量/模型事件工件；不记录遥测载荷或导出地址。 |
-| SecurityBoundary | instance of | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | 受边界约束 | 会话恢复 Resume/Continue | 环境变量是会话恢复与 Hook 延迟工具之间的安全边界；不绕过权限规则或组织策略。 |
-| Protocol | instance of | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | 归类为 | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | 集成 | Model Context Protocol (MCP) | 错误展示属于 MCP 连接诊断；JSON-RPC 错误载荷只作为边界提示，不纳入本体事实三元组。 |
-| Plugin | instance of | /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 | 集成 | 插件市场 marketplace.json 目录仓库 | 市场更新状态挂载到既有插件市场工件；不推断市场排名、许可证或插件兼容性。 |
-| Capability | instance of | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 | 受边界约束 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 中途配置变更边界挂载到既有托管 MCP 配置；托管策略文本与服务器名单不写入本体。 |
-| Plugin | instance of | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 | 受边界约束 | 插件清单 optionalDependencies 可选依赖声明 | 引擎版本范围属于插件清单兼容性边界；插件自身源码、依赖许可证与服务条款另行核对。 |
-| Tool | instance of | Artifact 工具支持 .docx 资产上传 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Artifact 工具支持 .docx 资产上传 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Artifact 工具支持 .docx 资产上传 | 暴露能力 | Artifact 制品发布工具 | 资产格式能力挂载到既有 Artifact 工具；不记录文件内部段落、表格或样式。 |
-| Product | instance of | claude remote-control --settings：为启动的每个会话应用设置文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | claude remote-control --settings：为启动的每个会话应用设置文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | claude remote-control --settings：为启动的每个会话应用设置文件 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 参数属于 Remote Control 表面与会话设置作用域；设置文件内容不纳入本体。 |
 | HTTP Hook 远端端点处理器（HTTP hooks） | 经由协议连通 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | HTTP 端点是 Hook 处理器类型之一 |
 | HTTP Hook 远端端点处理器（HTTP hooks） | 经由协议连通 | Model Context Protocol (MCP) | Hook 文档将 HTTP 端点与 MCP 工具处理器并列；本边界不把 HTTP Hook 等同于 MCP 协议 |
@@ -5551,51 +5561,51 @@
 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | 集成 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | JSON 输出决策格式与退出码契约衔接 |
 | MDM 策略作为托管设置来源 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | MDM 策略归入组织托管设置来源层 |
 | Managed Agents 运行主体与内置能力选型边界 | 集成 | Managed Agents 托管代理 | 条目描述 Managed Agents 在 SDK/CLI/Client SDK 选型中的运行主体边界 |
-| Capability | instance of | promptCacheTtl：主对话提示缓存保留时长设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | subagentPromptCacheTtl：子代理提示缓存保留时长设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| HookEvent | instance of | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | promptCacheTtl：主对话提示缓存保留时长设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | subagentPromptCacheTtl：子代理提示缓存保留时长设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | 类到实例的层级归类关系，供按类查询其全部实例 |
 | promptCacheTtl：主对话提示缓存保留时长设置 | 依赖 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | 主对话 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念 |
 | subagentPromptCacheTtl：子代理提示缓存保留时长设置 | 依赖 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | 子代理 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念 |
-| subagentPromptCacheTtl：子代理提示缓存保留时长设置 | 集成关联 | Agent Teams 队友独立上下文窗口与项目上下文通信范围 | 队友/子代理缓存时长与独立上下文窗口通信口径衔接 |
-| Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 集成关联 | PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 | 输入校验补充既有 Hook 序列化失败阻塞边界 |
+| subagentPromptCacheTtl：子代理提示缓存保留时长设置 | 集成 | Agent Teams 队友独立上下文窗口与项目上下文通信范围 | 队友/子代理缓存时长与独立上下文窗口通信口径衔接 |
+| Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 集成 | PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 | 输入校验补充既有 Hook 序列化失败阻塞边界 |
 | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 受边界约束 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | updatedInput 结果仍受 Hook JSON 输入输出与退出码契约约束 |
 | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | 受边界约束 | MDM 策略作为托管设置来源 | 托管 Hook 不可被个人设置关闭，纳入组织托管设置边界 |
-| 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | constrained by | Deny 权限规则（阻止调用） | 权限执行主体边界约束 deny 规则的强制地位 |
-| 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | constrained by | Allow 权限规则（免手动审批） | 提示词与 CLAUDE.md 不能放宽 allow/deny 规则 |
-| 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | integrates with | Allow 权限规则（免手动审批） | 持久审批形成的 allow 规则与本地设置文件衔接 |
-| 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | integrates with | 项目本地设置 .claude/settings.local.json | Allow 规则落盘到项目本地设置文件 |
-| 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | constrained by | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 托管/企业登录下 Mod 审批不能越过规则与 Hook 优先级 |
-| 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | integrates with | dontAsk 自动拒绝待审批调用模式 | Mod 审批与 dontAsk 拒绝行为按公开前置条件区分 |
-| 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | integrates with | 会话恢复 Resume/Continue | 代理定义、工具限制与模型属于会话恢复状态的一部分 |
-| 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | integrates with | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 恢复代理保留子代理/代理工具限制边界 |
-| 少数安全敏感设置在较低层级的更严格值优先于托管值 | constrained by | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 安全敏感键在常规托管优先级栈之外保留更严格值 |
-| 少数安全敏感设置在较低层级的更严格值优先于托管值 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 例外规则作用于托管设置与组织部署来源 |
-| Windows plugin marketplace file-lock retry | integrates_with | 插件代码面板大文件一次性最终宽度布局性能优化 | 插件市场安装重试属于插件安装流程；锚点为插件流程分组 |
-| Computer use Screen Recording permission prompt restart and chat resume | constrained_by | 权限与沙箱边界 | 屏幕录制授予恢复流程受 OS 权限边界约束 |
-| Code Mode resume warns earlier script variables are unavailable | integrates_with | 会话恢复 Resume/Continue | Code Mode 恢复变量状态提示属于会话恢复流程 |
-| Held message “Always deliver” prompt from another session | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 跨会话持有消息提示由 IDE/桌面会话表面展示 |
-| Persistent model-mismatch footer on a different-model session | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 模型不一致页脚由会话表面持续展示，直到 /model 选择 |
-| Notice that resumed session earlier messages were not loaded | integrates_with | 会话恢复 Resume/Continue | 恢复会话早期消息未加载提示挂到会话恢复流程 |
-| macOS computer-use updated safety rules | depends_on | Claude Code CLI | macOS computer-use 安全规则由 Claude Code 调用表面执行 |
-| Model switch preserves previous model saved effort when new model has none | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 模型切换保留旧模型 effort 偏好衔接模型选择表面 |
-| awsCredentialExport times out after 10 minutes instead of waiting forever | depends_on | Claude Code CLI | awsCredentialExport 超时边界挂到 CLI 外部凭证导出操作 |
-| Proxy/gateway compressed-response failure ends turn in plain error instead of ZlibError text | depends_on | Claude Code CLI | 压缩响应损坏错误由 CLI 网络层转为普通提示 |
-| /context shorter fullscreen output and single-unit legend | integrates_with | Claude Code CLI | /context 全屏输出压缩属于 CLI 上下文展示命令 |
-| /usage peak memory and speed improved with many recent sessions | integrates_with | Claude Code CLI | /usage 多会话内存与速度改进挂到 CLI 统计命令 |
-| Code Mode reads artifact files before publishing and updates existing artifact | integrates_with | Artifact 制品发布工具 | Artifact 发布前读取与既有制品更新流程挂到制品工具 |
-| Proxy/gateway request-size-limit long conversation recovery after 413 | integrates_with | Long conversation resume peak memory improvement | 网关载荷限制长会话恢复挂到长会话恢复改进锚点 |
-| Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | depends_on | 文件编辑工具 Edit / Write / NotebookEdit | Glob 并行遍历性能边界挂到文件工具族 |
-| /permissions refuses rules that would be skipped at next start, such as bare rm -rf | constrained_by | 权限与沙箱边界 | 无效权限规则校验受权限与沙箱边界约束 |
-| 内置 Explore / Plan 子代理（read-only 代码探索与计划上下文代理） | delegates_to | 子代理编排 | 主代理把只读探索或计划上下文任务委派给内置 Explore/Plan 子代理 |
-| 子代理生命周期钩子：frontmatter 私有钩子与 settings 会话级钩子 | integrates_with | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | frontmatter 私有钩子与 settings 会话级钩子并入子代理生命周期钩子分组 |
-| 非 fork 子代理启动上下文：隔离窗口、任务消息与继承资料 | depends_on | 子代理把大型读取隔离在主会话上下文之外 | 隔离启动上下文与大型读取留在子代理上下文的边界相互挂载 |
-| 子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow | depends_on | Resumed subagent 可恢复子代理 | 压缩事件与 transcript 边界挂到子代理恢复会话锚点 |
-| Fork 子代理继承整段父会话上下文、提示、工具与模型 | integrates_with | Fork 模式与子代理等待开关 | 继承父会话的 fork 行为挂到 fork 模式能力锚点 |
-| 运行中 fork 面板：行列导航、转录查看、后续消息、停止与关闭 | integrates_with | Fork 子代理继承整段父会话上下文、提示、工具与模型 | 运行面板观察与操控挂到 fork 会话本体 |
-| Fork 与普通子代理差异：完整历史、同源提示工具模型、共享提示缓存与独立工具调用 | depends_on | Fork 子代理继承整段父会话上下文、提示、工具与模型 | fork/普通子代理差异对比挂到继承父会话的 fork 定义 |
-| Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | constrained_by | Agent(subagent-name) deny 规则禁用指定子代理 | Agent(fork) 拒绝规则挂到子代理 deny 规则分组 |
-| Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | integrates_with | Fork 模式与子代理等待开关 | 环境变量关闭开关与 fork 模式能力锚点连通 |
+| 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | 受边界约束 | Deny 权限规则（阻止调用） | 权限执行主体边界约束 deny 规则的强制地位 |
+| 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 | 受边界约束 | Allow 权限规则（免手动审批） | 提示词与 CLAUDE.md 不能放宽 allow/deny 规则 |
+| 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | 集成 | Allow 权限规则（免手动审批） | 持久审批形成的 allow 规则与本地设置文件衔接 |
+| 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） | 集成 | 项目本地设置 .claude/settings.local.json | Allow 规则落盘到项目本地设置文件 |
+| 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | 受边界约束 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 托管/企业登录下 Mod 审批不能越过规则与 Hook 优先级 |
+| 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | 集成 | dontAsk 自动拒绝待审批调用模式 | Mod 审批与 dontAsk 拒绝行为按公开前置条件区分 |
+| 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | 集成 | 会话恢复 Resume/Continue | 代理定义、工具限制与模型属于会话恢复状态的一部分 |
+| 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | 集成 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 恢复代理保留子代理/代理工具限制边界 |
+| 少数安全敏感设置在较低层级的更严格值优先于托管值 | 受边界约束 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 安全敏感键在常规托管优先级栈之外保留更严格值 |
+| 少数安全敏感设置在较低层级的更严格值优先于托管值 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 例外规则作用于托管设置与组织部署来源 |
+| Windows plugin marketplace file-lock retry | 集成 | 插件代码面板大文件一次性最终宽度布局性能优化 | 插件市场安装重试属于插件安装流程；锚点为插件流程分组 |
+| Computer use Screen Recording permission prompt restart and chat resume | 受边界约束 | 权限与沙箱边界 | 屏幕录制授予恢复流程受 OS 权限边界约束 |
+| Code Mode resume warns earlier script variables are unavailable | 集成 | 会话恢复 Resume/Continue | Code Mode 恢复变量状态提示属于会话恢复流程 |
+| Held message “Always deliver” prompt from another session | 集成 | Claude Code IDE / Desktop / Web Surfaces | 跨会话持有消息提示由 IDE/桌面会话表面展示 |
+| Persistent model-mismatch footer on a different-model session | 集成 | Claude Code IDE / Desktop / Web Surfaces | 模型不一致页脚由会话表面持续展示，直到 /model 选择 |
+| Notice that resumed session earlier messages were not loaded | 集成 | 会话恢复 Resume/Continue | 恢复会话早期消息未加载提示挂到会话恢复流程 |
+| macOS computer-use updated safety rules | 依赖 | Claude Code CLI | macOS computer-use 安全规则由 Claude Code 调用表面执行 |
+| Model switch preserves previous model saved effort when new model has none | 集成 | Claude Code IDE / Desktop / Web Surfaces | 模型切换保留旧模型 effort 偏好衔接模型选择表面 |
+| awsCredentialExport times out after 10 minutes instead of waiting forever | 依赖 | Claude Code CLI | awsCredentialExport 超时边界挂到 CLI 外部凭证导出操作 |
+| Proxy/gateway compressed-response failure ends turn in plain error instead of ZlibError text | 依赖 | Claude Code CLI | 压缩响应损坏错误由 CLI 网络层转为普通提示 |
+| /context shorter fullscreen output and single-unit legend | 集成 | Claude Code CLI | /context 全屏输出压缩属于 CLI 上下文展示命令 |
+| /usage peak memory and speed improved with many recent sessions | 集成 | Claude Code CLI | /usage 多会话内存与速度改进挂到 CLI 统计命令 |
+| Code Mode reads artifact files before publishing and updates existing artifact | 集成 | Artifact 制品发布工具 | Artifact 发布前读取与既有制品更新流程挂到制品工具 |
+| Proxy/gateway request-size-limit long conversation recovery after 413 | 集成 | Long conversation resume peak memory improvement | 网关载荷限制长会话恢复挂到长会话恢复改进锚点 |
+| Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | 依赖 | 文件编辑工具 Edit / Write / NotebookEdit | Glob 并行遍历性能边界挂到文件工具族 |
+| /permissions refuses rules that would be skipped at next start, such as bare rm -rf | 受边界约束 | 权限与沙箱边界 | 无效权限规则校验受权限与沙箱边界约束 |
+| 内置 Explore / Plan 子代理（read-only 代码探索与计划上下文代理） | 委派 | 子代理编排 | 主代理把只读探索或计划上下文任务委派给内置 Explore/Plan 子代理 |
+| 子代理生命周期钩子：frontmatter 私有钩子与 settings 会话级钩子 | 集成 | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | frontmatter 私有钩子与 settings 会话级钩子并入子代理生命周期钩子分组 |
+| 非 fork 子代理启动上下文：隔离窗口、任务消息与继承资料 | 依赖 | 子代理把大型读取隔离在主会话上下文之外 | 隔离启动上下文与大型读取留在子代理上下文的边界相互挂载 |
+| 子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow | 依赖 | Resumed subagent 可恢复子代理 | 压缩事件与 transcript 边界挂到子代理恢复会话锚点 |
+| Fork 子代理继承整段父会话上下文、提示、工具与模型 | 集成 | Fork 模式与子代理等待开关 | 继承父会话的 fork 行为挂到 fork 模式能力锚点 |
+| 运行中 fork 面板：行列导航、转录查看、后续消息、停止与关闭 | 集成 | Fork 子代理继承整段父会话上下文、提示、工具与模型 | 运行面板观察与操控挂到 fork 会话本体 |
+| Fork 与普通子代理差异：完整历史、同源提示工具模型、共享提示缓存与独立工具调用 | 依赖 | Fork 子代理继承整段父会话上下文、提示、工具与模型 | fork/普通子代理差异对比挂到继承父会话的 fork 定义 |
+| Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | 受边界约束 | Agent(subagent-name) deny 规则禁用指定子代理 | Agent(fork) 拒绝规则挂到子代理 deny 规则分组 |
+| Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | 集成 | Fork 模式与子代理等待开关 | 环境变量关闭开关与 fork 模式能力锚点连通 |
 | 能力项 | 归类为 | Background subagent may use the LSP tool when an LSP plugin is active | TBox 归类边 |
 | 能力项 | 归类为 | /tasks folds Claude Code self-run background work under one System tasks row | TBox 归类边 |
 | 工具 | 归类为 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | TBox 归类边 |
@@ -5606,17 +5616,17 @@
 | ListPlugins 插件列表工具 | 集成 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | ListPlugins 工具锚点挂载账号与本地安装范围说明 |
 | Skill / Plugin 检索与执行 | 集成 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | 插件/技能能力分组挂载插件列举范围边界 |
 | Artifact 制品发布工具 | 集成 | Classifier rules and the Artifact tool load lazily on first use rather than at startup | Artifact 工具锚点挂载延迟加载边界 |
-| Claude Agent SDK (Python wrapper) | exposes | SessionStore external transcript adapter interface | Python Agent SDK exposes the SessionStore adapter capability |
-| Claude Agent SDK (TypeScript) | exposes | SessionStore external transcript adapter interface | TypeScript Agent SDK exposes the SessionStore adapter capability |
-| SDK 会话持久与恢复能力 | integrates_with | SessionStore external transcript adapter interface | Session persistence capability anchors external transcript adapter |
-| SDK 结构化输出接口 | integrates_with | Structured output JSON Schema, Zod and Pydantic schema boundary | Structured-output interface anchors schema/validation boundary |
-| SDK 外接 MCP 工具能力 | integrates_with | Agent SDK custom tool annotations and per-tool approval/access policy | SDK external-tool capability anchors custom tool policy record |
-| Agent SDK custom tool annotations and per-tool approval/access policy | connects_via | Model Context Protocol (MCP) | Custom tools are registered through the SDK in-process MCP server |
-| Task 任务清单工具组 | integrates_with | Todo lifecycle states and structured progress-change observation | Task tool group anchors todo lifecycle record |
-| TodoWrite 会话待办清单工具 | integrates_with | Todo lifecycle states and structured progress-change observation | TodoWrite anchors todo lifecycle and progress observation |
-| SDK 待办跟踪能力 | integrates_with | Todo lifecycle states and structured progress-change observation | SDK todo tracking capability anchors structured progress observation |
-| Tool search on-demand deferral, discovery optimization and deployment limits | depends_on | Agent SDK custom tool annotations and per-tool approval/access policy | Tool-search catalog applies to registered custom tools |
-| SDK 会话持久与恢复能力 | integrates_with | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Session/SDK telemetry anchor links external observability record |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | SessionStore external transcript adapter interface | Python Agent SDK exposes the SessionStore adapter capability |
+| Claude Agent SDK (TypeScript) | 暴露能力 | SessionStore external transcript adapter interface | TypeScript Agent SDK exposes the SessionStore adapter capability |
+| SDK 会话持久与恢复能力 | 集成 | SessionStore external transcript adapter interface | Session persistence capability anchors external transcript adapter |
+| SDK 结构化输出接口 | 集成 | Structured output JSON Schema, Zod and Pydantic schema boundary | Structured-output interface anchors schema/validation boundary |
+| SDK 外接 MCP 工具能力 | 集成 | Agent SDK custom tool annotations and per-tool approval/access policy | SDK external-tool capability anchors custom tool policy record |
+| Agent SDK custom tool annotations and per-tool approval/access policy | 经由协议连通 | Model Context Protocol (MCP) | Custom tools are registered through the SDK in-process MCP server |
+| Task 任务清单工具组 | 集成 | Todo lifecycle states and structured progress-change observation | Task tool group anchors todo lifecycle record |
+| TodoWrite 会话待办清单工具 | 集成 | Todo lifecycle states and structured progress-change observation | TodoWrite anchors todo lifecycle and progress observation |
+| SDK 待办跟踪能力 | 集成 | Todo lifecycle states and structured progress-change observation | SDK todo tracking capability anchors structured progress observation |
+| Tool search on-demand deferral, discovery optimization and deployment limits | 依赖 | Agent SDK custom tool annotations and per-tool approval/access policy | Tool-search catalog applies to registered custom tools |
+| SDK 会话持久与恢复能力 | 集成 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Session/SDK telemetry anchor links external observability record |
 | MCP server added from a remote URL endpoint | 集成 | claude mcp add / add-json 配置命令 | Installation input, not a runtime transport implementation; do not store token values. |
 | MCP server added from an npx, uvx, or binary launch command | 集成 | MCP stdio 本地进程传输 | Documents the -- separator and env placement; process internals and package registry availability are not ontology facts. |
 | MCP server imported from an mcpServers JSON block | 集成 | claude mcp add / add-json 配置命令 | Import mapping and validation boundary; shell escaping and project scope remain documented separately. |
@@ -5636,85 +5646,85 @@
 | MCP Tasks in cloud sessions and supported claude.ai chats | 集成 | MCP Tasks 扩展：服务器侧长任务 | Cloud availability boundary; connector support and plan eligibility remain outside this local ontology record. |
 | MCP server author task capability negotiation in _meta clientCapabilities | 实现 | Model Context Protocol (MCP) | Server-author protocol negotiation; extension names are public protocol fields, not internal source structure. |
 | MCP task result object: taskId, status, timestamps, TTL, poll interval, and statusMessage | 集成 | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | Public result schema and status vocabulary; task handles remain opaque to the model and are not modeled as model identifiers. |
-| AgentSDK | instance of | SessionKey projectKey, sessionId and optional subpath transcript address | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SessionKey projectKey, sessionId and optional subpath transcript address | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionKey projectKey, sessionId and optional subpath transcript address | 集成 | SessionStore external transcript adapter interface | SessionKey address fields hang on the existing SessionStore external adapter anchor. |
-| AgentSDK | instance of | SessionStoreEntry transcript entry passed to append and load | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SessionStoreEntry transcript entry passed to append and load | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStoreEntry transcript entry passed to append and load | 集成 | SessionStore external transcript adapter interface | Transcript record type hangs on the existing SessionStore adapter anchor. |
-| AgentSDK | instance of | SessionSummaryEntry session metadata with sessionId, mtime and data | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SessionSummaryEntry session metadata with sessionId, mtime and data | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionSummaryEntry session metadata with sessionId, mtime and data | 集成 | SessionStore external transcript adapter interface | Summary metadata entry hangs on the existing SessionStore adapter anchor. |
-| Session | instance of | SessionStore local-first dual-write: external store mirrors local transcript | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | SessionStore local-first dual-write: external store mirrors local transcript | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore local-first dual-write: external store mirrors local transcript | 集成 | SessionStore external transcript adapter interface | Local-first mirror boundary hangs on the existing SessionStore anchor. |
-| SecurityBoundary | instance of | SessionStore mirror append retry, timeout and mirror_error failure boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | SessionStore mirror append retry, timeout and mirror_error failure boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore mirror append retry, timeout and mirror_error failure boundary | 受边界约束 | SessionStore external transcript adapter interface | Mirror reliability and failure boundary hangs on the existing SessionStore anchor. |
-| Session | instance of | getSessionMessages returns post-compaction linked message chain | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | getSessionMessages returns post-compaction linked message chain | 类到实例的层级归类关系，供按类查询其全部实例 |
 | getSessionMessages returns post-compaction linked message chain | 集成 | SessionStore external transcript adapter interface | Compaction-aware message chain boundary hangs on the existing SessionStore anchor. |
-| Session | instance of | forkSession rewrites sessionId and remaps message UUIDs under a new key | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | forkSession rewrites sessionId and remaps message UUIDs under a new key | 类到实例的层级归类关系，供按类查询其全部实例 |
 | forkSession rewrites sessionId and remaps message UUIDs under a new key | 集成 | SessionStore external transcript adapter interface | Fork transcript remap boundary hangs on the existing SessionStore anchor. |
-| Session | instance of | Subagent transcripts mirrored under subagents/agent-<id> subpath | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Subagent transcripts mirrored under subagents/agent-<id> subpath | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Subagent transcripts mirrored under subagents/agent-<id> subpath | 集成 | SessionStore external transcript adapter interface | Subagent transcript address boundary hangs on the existing SessionStore anchor. |
-| SecurityBoundary | instance of | SessionStore retention is adapter-managed; SDK does not delete external transcripts | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | SessionStore retention is adapter-managed; SDK does not delete external transcripts | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore retention is adapter-managed; SDK does not delete external transcripts | 受边界约束 | SessionStore external transcript adapter interface | External retention responsibility boundary hangs on the existing SessionStore anchor. |
-| Capability | instance of | Tool search returns up to five most relevant tools per search by default | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Tool search returns up to five most relevant tools per search by default | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Tool search returns up to five most relevant tools per search by default | 集成 | Tool search on-demand deferral, discovery optimization and deployment limits | Default result count hangs on the existing tool-search deferral anchor. |
-| Session | instance of | Discovered tools are rediscovered after compaction removes discovery messages | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Discovered tools are rediscovered after compaction removes discovery messages | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Discovered tools are rediscovered after compaction removes discovery messages | 集成 | Tool search on-demand deferral, discovery optimization and deployment limits | Post-compaction rediscovery boundary hangs on the existing tool-search anchor. |
-| AgentSDK | instance of | Structured output validation re-prompts and returns error after retry limit | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Structured output validation re-prompts and returns error after retry limit | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Structured output validation re-prompts and returns error after retry limit | 集成 | Structured output JSON Schema, Zod and Pydantic schema boundary | Validation retry and error boundary hangs on the existing structured-output schema anchor. |
-| ModelService | instance of | Default model selection steps to an available older model instead of stopping on error | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Default model selection steps to an available older model instead of stopping on error | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Default model selection steps to an available older model instead of stopping on error | 集成 | Foundry and Vertex Sonnet/Opus alias and region model mapping | Model selection fallback hangs on the existing platform model alias and mapping anchor. |
-| SecurityBoundary | instance of | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- | 受边界约束 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Runner token prefix boundary hangs on the existing third-party provider/runner capability anchor. |
-| PermissionBoundary | instance of | Permissions rejects a rule that would be skipped at next startup and shows reason | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Permissions rejects a rule that would be skipped at next startup and shows reason | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Permissions rejects a rule that would be skipped at next startup and shows reason | 受边界约束 | 定时、通知与反馈工具 | Invalid rule validation boundary hangs on an existing permissions-facing utility anchor. |
-| Session | instance of | Memory use improved when resuming a long conversation | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Memory use improved when resuming a long conversation | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Memory use improved when resuming a long conversation | 集成 | 代理/网关请求体积限制下长会话与 /compact 恢复改进 | Long-session resume memory behavior hangs on the existing long-conversation recovery anchor. |
 | Team lead 团队主会话（协调者） | 委派 | Agent Teams 队友模型选择（per-teammate model selection） | official-agent-teams-docs |
 | Teammate 独立队友会话 | 集成 | Agent Teams 队友先计划后实现（plan before implementing） | official-agent-teams-docs |
-| 共享任务列表（pending/in-progress/completed/依赖阻塞） | 提供能力 | Agent Teams 任务分派与自认领工作流（assignment and claim） | official-agent-teams-docs |
+| 共享任务列表（pending/in-progress/completed/依赖阻塞） | 暴露能力 | Agent Teams 任务分派与自认领工作流（assignment and claim） | official-agent-teams-docs |
 | Agent Teams 队友权限作用域边界（teammate permission scope） | 受边界约束 | Agent Teams 代理间 SendMessage 权限提示与同意边界 | official-agent-teams-docs |
 | Teammate 独立队友会话 | 集成 | Agent Teams 先研究评审再实施的团队序列（research and review first） | official-agent-teams-docs |
-| Team lead 团队主会话（协调者） | 作为后端服务于 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | official-agent-teams-docs |
+| Team lead 团队主会话（协调者） | 作为后端服务 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | official-agent-teams-docs |
 | `agent` setting: run the main thread as a named subagent | 委派 | 子代理编排 | Named main-thread agent hangs on the existing subagent orchestration anchor. |
 | `disableAgentView`: background agents and agent-view availability boundary | 受边界约束 | Agent view 默认打开（Open agent view by default） | Disable boundary hangs on the existing agent-view surface anchor. |
-| `processWrapper`: corporate argv-prefix launcher for background processes | 集成关联 | Background session 后台会话 | Wrapper applies to background processes started by a background session. |
-| `teammateMode`: in-process, auto, tmux and iTerm2 teammate display values | 集成关联 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | Setting values supplement the existing teammate-mode CLI anchor. |
+| `processWrapper`: corporate argv-prefix launcher for background processes | 集成 | Background session 后台会话 | Wrapper applies to background processes started by a background session. |
+| `teammateMode`: in-process, auto, tmux and iTerm2 teammate display values | 集成 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | Setting values supplement the existing teammate-mode CLI anchor. |
 | `worktree.baseRef`: fresh remote default branch or local HEAD branch source | 依赖 | Git worktree 并行隔离会话工作流 | Base-ref selection hangs on the existing parallel isolated worktree workflow. |
-| `worktree.symlinkDirectories`: shared large directories symlinked into worktrees | 集成关联 | Git worktree 并行隔离会话工作流 | Shared directory symlinks hang on the existing worktree workflow. |
-| `worktree.sparsePaths`: sparse-checkout directories retained in each worktree | 集成关联 | Git worktree 并行隔离会话工作流 | Sparse checkout paths hang on the existing worktree workflow. |
+| `worktree.symlinkDirectories`: shared large directories symlinked into worktrees | 集成 | Git worktree 并行隔离会话工作流 | Shared directory symlinks hang on the existing worktree workflow. |
+| `worktree.sparsePaths`: sparse-checkout directories retained in each worktree | 集成 | Git worktree 并行隔离会话工作流 | Sparse checkout paths hang on the existing worktree workflow. |
 | `worktree.bgIsolation`: background session worktree or direct working-copy edit mode | 受边界约束 | Background session 后台会话 | Background edit isolation boundary hangs on the existing background session anchor. |
-| `worktree.location`: Desktop SSH remote-machine worktree folder | 暴露界面 | Git worktree 并行隔离会话工作流 | Desktop remote folder setting hangs on the existing worktree session surface. |
-| PR/MR number, GitHub URL or GitLab MR URL worktree creation reference | 集成关联 | Git worktree 并行隔离会话工作流 | PR/MR creation reference hangs on the existing worktree workflow. |
-| Existing worktree name reuse: reopen at old tip or reset to fresh default branch | 集成关联 | 其他工作树与无关项目的恢复位置规则 | Reuse/reset boundary hangs on the existing worktree resume behavior anchor. |
-| Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | 集成关联 | WorktreeCreate 工作树创建事件 | Non-git VCS creation hangs on the existing WorktreeCreate hook anchor. |
-| Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | 集成关联 | WorktreeRemove 工作树移除事件 | Non-git VCS cleanup hangs on the existing WorktreeRemove hook anchor. |
-| SecurityBoundary | instance of | Sandbox filesystem isolation: write/read paths and per-user temp directory | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | 类到实例的层级归类关系，供按类查询其全部实例 |
-| IntegrationArtifact | instance of | Sandbox custom localhost proxy ports and corporate upstream proxy configuration | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution | 类到实例的层级归类关系，供按类查询其全部实例 |
-| IntegrationArtifact | instance of | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter | 类到实例的层级归类关系，供按类查询其全部实例 |
-| RepositoryArtifact | instance of | @anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | 类到实例的层级归类关系，供按类查询其全部实例 |
-| AgentSDK | instance of | Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback | 类到实例的层级归类关系，供按类查询其全部实例 |
-| IntegrationArtifact | instance of | Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | isolatePeerMachines: explicit approval required before messages leave this machine | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Session | instance of | Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored | 类到实例的层级归类关系，供按类查询其全部实例 |
-| SecurityBoundary | instance of | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Capability | instance of | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions | 类到实例的层级归类关系，供按类查询其全部实例 |
-| MemoryContext | instance of | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | 类到实例的层级归类关系，供按类查询其全部实例 |
-| PermissionBoundary | instance of | Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups | 类到实例的层级归类关系，供按类查询其全部实例 |
-| Skill | instance of | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob | 类到实例的层级归类关系，供按类查询其全部实例 |
+| `worktree.location`: Desktop SSH remote-machine worktree folder | 暴露接入面 | Git worktree 并行隔离会话工作流 | Desktop remote folder setting hangs on the existing worktree session surface. |
+| PR/MR number, GitHub URL or GitLab MR URL worktree creation reference | 集成 | Git worktree 并行隔离会话工作流 | PR/MR creation reference hangs on the existing worktree workflow. |
+| Existing worktree name reuse: reopen at old tip or reset to fresh default branch | 集成 | 其他工作树与无关项目的恢复位置规则 | Reuse/reset boundary hangs on the existing worktree resume behavior anchor. |
+| Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | 集成 | WorktreeCreate 工作树创建事件 | Non-git VCS creation hangs on the existing WorktreeCreate hook anchor. |
+| Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | 集成 | WorktreeRemove 工作树移除事件 | Non-git VCS cleanup hangs on the existing WorktreeRemove hook anchor. |
+| SecurityBoundary | 归类为 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | Sandbox custom localhost proxy ports and corporate upstream proxy configuration | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter | 类到实例的层级归类关系，供按类查询其全部实例 |
+| RepositoryArtifact | 归类为 | @anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | isolatePeerMachines: explicit approval required before messages leave this machine | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryContext | 归类为 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 集成 | Claude Code CLI | 文件系统隔离作用于 CLI 启动的 Bash/PowerShell/Monitor 命令及其子进程 |
 | Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 受保护路径是可写目录内的文件系统写入限制补充层 |
 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 集成 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 网络隔离与文件系统隔离共同构成沙箱边界；协议与代理变量在网络层生效 |
@@ -5744,415 +5754,415 @@
 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | 集成 | Monorepo / 大型仓库概览流程 | 分层 CLAUDE.md 是大型仓库工作流中按目录聚焦约定的记忆上下文方案 |
 | Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups | 受边界约束 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | 读取缩减规则保护相关目录记忆上下文不被生成代码、vendor 代码占用 |
 | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob | 集成 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | 按目录技能与分层 CLAUDE.md 一同提供包级约定加载 |
-| Session partial-save warning suggesting /compact in VS Code / Desktop Code tab | integrates_with | 会话恢复 Resume/Continue | Attaches session-save warning to session resume/compact lifecycle. |
-| VERTEX_REGION_CLAUDE_5_5_SONNET region selection for Vertex Sonnet and background requests | integrates_with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Provider routing boundary anchored to third-party provider group. |
-| Settings env empty string treated as unset; subprocess still inherits empty value | constrained_by | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | Attaches empty-value selection boundary to subprocess environment boundary. |
-| Output style: session-wide role, tone and response format | integrates_with | /output-style 输出风格列表与切换 | Anchors response-format concept to existing output-style command entry. |
-| .claude/rules files with paths frontmatter scoped to matching files | integrates_with | .claude/rules/ 模块化规则文件目录 | Attaches path-scoped rules concept to existing rules directory. |
-| Reference skill versus action skill: knowledge supply versus invocable workflow | integrates_with | 可复用技能工作流 | Anchors skill-kind distinction to reusable skill workflow group. |
-| Subagent preloads named skills; a skill can run in isolated fork context | integrates_with | Plugin subagent 插件子代理 | Attaches skill/subagent composition to plugin subagent anchor. |
-| Extension name precedence by source scope; hooks merge across registered sources | integrates_with | Model Context Protocol (MCP) | Protocol group anchor carries MCP scope precedence; hooks merge behavior noted in summary. |
-| Hook deterministic lifecycle execution versus skill instruction interpretation | integrates_with | PermissionRequest / PermissionDenied | Hook comparison anchored to permission hook event group. |
-| Extension context-window cost versus retained signal tradeoff | integrates_with | 上下文压缩 Compact | Context-cost tradeoff attached to compact/context management anchor. |
-| Artifact published as a private interactive web page rather than terminal text | integrates_with | Artifact 制品发布工具 | Attaches artifact presentation boundary to existing artifact tool. |
-| Dynamic workflow: script-written background run of many subagents returning one result | depends_on | CLI 会话内 /loop 轮询 | Background workflow capability anchored to existing background loop/schedule group. |
-| Settings env values copied as written; shell shorthand remains literal, paths need absolute form | constrained_by | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions | Value-encoding boundary attached to settings env application entry. |
-| /goal evaluator verdicts: not yet met, met, impossible | integrates_with | /goal 目标条件检查（独立模型逐轮校验完成条件） | 评估器判定挂接到目标条件检查机制 |
-| Goal condition: measurable end state, stated check, constraints and 4,000-character limit | integrates_with | /goal 目标条件检查（独立模型逐轮校验完成条件） | 条件写法约束服务于目标评估证据 |
-| Goal status check and clear aliases: stop, off, reset, none, cancel | integrates_with | 会话恢复 Resume/Continue | 目标状态查看与清除随会话状态管理 |
-| Goal in non-interactive mode: single invocation loop and stream-json visibility | integrates_with | Claude Code CLI | headless CLI 单次进程运行目标循环 |
-| Goal cleared by unrecoverable authentication, disk-full, balance, overflow or unavailable-model errors | constrained_by | /goal 目标条件检查（独立模型逐轮校验完成条件） | 不可恢复错误触发目标清除边界 |
-| Goal retry versus pause: transient retry, rate-limit or usage-limit pause | integrates_with | /goal 目标条件检查（独立模型逐轮校验完成条件） | 可重试与暂停错误分类作用于目标推进 |
-| Goal background-work deferral and idle check-in intervals | integrates_with | /goal 目标条件检查（独立模型逐轮校验完成条件） | 后台工作延迟评估与检查节奏挂接目标循环 |
-| Headless background-work wait ceiling and MCP work exclusion | integrates_with | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 后台等待边界属于非交互运行约束 |
-| Headless piped stdin 10 MB input cap and non-zero failure status | constrained_by | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks | 输入容量与失败退出状态共同约束脚本化运行 |
-| Status line shell script receives JSON session data on stdin and prints displayed output | integrates with | statusline-setup 内置状态行配置代理 | Attaches the statusline script/stdin-data concept to the existing built-in statusline setup agent anchor. |
-| Keybindings configuration file bindings array maps per-context keystrokes to actions | integrates with | effortSlider 快捷键动作（decrease/increase/toggleUltracode） | Attaches the keybindings file and bindings array to the existing shortcut-action anchor. |
-| Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | constrained by | 语音口述输入 Tap-mode Voice Dictation | Constrains the voice dictation capability to the documented audio-transcription and availability boundary. |
-| Built-in output styles: four styles besides Default keep base instructions and add their own changes | integrates with | Output style: session-wide role, tone and response format | Attaches the built-in style set concept to the existing output-style role/tone/format entry. |
-| Code Mode experimental JavaScript runs several tool calls in one step inside the session | integrates with | Code Mode 代码模式（实验特性，JS 批量工具调用） | Attaches the documented Code Mode JavaScript/tool-call execution concept to the existing Code Mode capability anchor. |
-| Surface | instance of | Status line shell script receives JSON session data on stdin and prints displayed output | TBox class membership edge for the incremental documentation entry. |
-| Surface | instance of | Keybindings configuration file bindings array maps per-context keystrokes to actions | TBox class membership edge for the incremental documentation entry. |
-| SecurityBoundary | instance of | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | TBox class membership edge for the incremental documentation entry. |
-| Capability | instance of | Built-in output styles: four styles besides Default keep base instructions and add their own changes | TBox class membership edge for the incremental documentation entry. |
-| Capability | instance of | Code Mode experimental JavaScript runs several tool calls in one step inside the session | TBox class membership edge for the incremental documentation entry. |
-| PermissionMode | instance of | 复合命令尾部空操作数不可解析时不拆分匹配 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session partial-save warning suggesting /compact in VS Code / Desktop Code tab | 集成 | 会话恢复 Resume/Continue | Attaches session-save warning to session resume/compact lifecycle. |
+| VERTEX_REGION_CLAUDE_5_5_SONNET region selection for Vertex Sonnet and background requests | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Provider routing boundary anchored to third-party provider group. |
+| Settings env empty string treated as unset; subprocess still inherits empty value | 受边界约束 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | Attaches empty-value selection boundary to subprocess environment boundary. |
+| Output style: session-wide role, tone and response format | 集成 | /output-style 输出风格列表与切换 | Anchors response-format concept to existing output-style command entry. |
+| .claude/rules files with paths frontmatter scoped to matching files | 集成 | .claude/rules/ 模块化规则文件目录 | Attaches path-scoped rules concept to existing rules directory. |
+| Reference skill versus action skill: knowledge supply versus invocable workflow | 集成 | 可复用技能工作流 | Anchors skill-kind distinction to reusable skill workflow group. |
+| Subagent preloads named skills; a skill can run in isolated fork context | 集成 | Plugin subagent 插件子代理 | Attaches skill/subagent composition to plugin subagent anchor. |
+| Extension name precedence by source scope; hooks merge across registered sources | 集成 | Model Context Protocol (MCP) | Protocol group anchor carries MCP scope precedence; hooks merge behavior noted in summary. |
+| Hook deterministic lifecycle execution versus skill instruction interpretation | 集成 | PermissionRequest / PermissionDenied | Hook comparison anchored to permission hook event group. |
+| Extension context-window cost versus retained signal tradeoff | 集成 | 上下文压缩 Compact | Context-cost tradeoff attached to compact/context management anchor. |
+| Artifact published as a private interactive web page rather than terminal text | 集成 | Artifact 制品发布工具 | Attaches artifact presentation boundary to existing artifact tool. |
+| Dynamic workflow: script-written background run of many subagents returning one result | 依赖 | CLI 会话内 /loop 轮询 | Background workflow capability anchored to existing background loop/schedule group. |
+| Settings env values copied as written; shell shorthand remains literal, paths need absolute form | 受边界约束 | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions | Value-encoding boundary attached to settings env application entry. |
+| /goal evaluator verdicts: not yet met, met, impossible | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 评估器判定挂接到目标条件检查机制 |
+| Goal condition: measurable end state, stated check, constraints and 4,000-character limit | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 条件写法约束服务于目标评估证据 |
+| Goal status check and clear aliases: stop, off, reset, none, cancel | 集成 | 会话恢复 Resume/Continue | 目标状态查看与清除随会话状态管理 |
+| Goal in non-interactive mode: single invocation loop and stream-json visibility | 集成 | Claude Code CLI | headless CLI 单次进程运行目标循环 |
+| Goal cleared by unrecoverable authentication, disk-full, balance, overflow or unavailable-model errors | 受边界约束 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 不可恢复错误触发目标清除边界 |
+| Goal retry versus pause: transient retry, rate-limit or usage-limit pause | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 可重试与暂停错误分类作用于目标推进 |
+| Goal background-work deferral and idle check-in intervals | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 后台工作延迟评估与检查节奏挂接目标循环 |
+| Headless background-work wait ceiling and MCP work exclusion | 集成 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 后台等待边界属于非交互运行约束 |
+| Headless piped stdin 10 MB input cap and non-zero failure status | 受边界约束 | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks | 输入容量与失败退出状态共同约束脚本化运行 |
+| Status line shell script receives JSON session data on stdin and prints displayed output | 集成 | statusline-setup 内置状态行配置代理 | Attaches the statusline script/stdin-data concept to the existing built-in statusline setup agent anchor. |
+| Keybindings configuration file bindings array maps per-context keystrokes to actions | 集成 | effortSlider 快捷键动作（decrease/increase/toggleUltracode） | Attaches the keybindings file and bindings array to the existing shortcut-action anchor. |
+| Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | 受边界约束 | 语音口述输入 Tap-mode Voice Dictation | Constrains the voice dictation capability to the documented audio-transcription and availability boundary. |
+| Built-in output styles: four styles besides Default keep base instructions and add their own changes | 集成 | Output style: session-wide role, tone and response format | Attaches the built-in style set concept to the existing output-style role/tone/format entry. |
+| Code Mode experimental JavaScript runs several tool calls in one step inside the session | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | Attaches the documented Code Mode JavaScript/tool-call execution concept to the existing Code Mode capability anchor. |
+| Surface | 归类为 | Status line shell script receives JSON session data on stdin and prints displayed output | TBox class membership edge for the incremental documentation entry. |
+| Surface | 归类为 | Keybindings configuration file bindings array maps per-context keystrokes to actions | TBox class membership edge for the incremental documentation entry. |
+| SecurityBoundary | 归类为 | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | TBox class membership edge for the incremental documentation entry. |
+| Capability | 归类为 | Built-in output styles: four styles besides Default keep base instructions and add their own changes | TBox class membership edge for the incremental documentation entry. |
+| Capability | 归类为 | Code Mode experimental JavaScript runs several tool calls in one step inside the session | TBox class membership edge for the incremental documentation entry. |
+| PermissionMode | 归类为 | 复合命令尾部空操作数不可解析时不拆分匹配 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 复合命令尾部空操作数不可解析时不拆分匹配 | 受边界约束 | Bash 复合命令分隔符与逐条放行规则 | 该边界只记录命令解析与规则匹配语义；不把未解析命令视为已获审批。 |
-| Capability | instance of | 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 | 集成 | Agent Teams：复用子代理定义作为队友角色 | 技能加载挂载到既有队友角色复用锚点；不记录具体技能内容或排名。 |
-| Capability | instance of | 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead | 集成 | Team config runtime state file（config.json 成员、session ID、tmux pane ID） | 成员标识结构挂到团队运行态配置；不推断成员之间的权限继承。 |
-| Capability | instance of | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | 受边界约束 | 云会话设置可达范围 | 缺失项按官方可达范围建模；不把本地项目规则视为云端自动继承。 |
-| SecurityBoundary | instance of | 主目录启动的工作区信任仅当前会话有效且不落盘 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 主目录启动的工作区信任仅当前会话有效且不落盘 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 主目录启动的工作区信任仅当前会话有效且不落盘 | 受边界约束 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | 信任边界挂载到既有工作区范围；不保存具体目录凭证或审批状态。 |
-| Capability | instance of | Agentic harness: tools, context management and execution environment around the model | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agentic harness: tools, context management and execution environment around the model | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agentic harness: tools, context management and execution environment around the model | 集成 | SDK agent loop message types（System/Assistant/User/Stream/Result） | Harness concept hangs on the SDK agent-loop message-type anchor. |
-| Capability | instance of | Agentic loop: gather context, act, verify, repeat until done | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agentic loop: gather context, act, verify, repeat until done | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agentic loop: gather context, act, verify, repeat until done | 集成 | SDK agent loop message types（System/Assistant/User/Stream/Result） | Agent loop concept hangs on the existing SDK loop anchor. |
-| Capability | instance of | System prompt: pre-request instructions for tools, safety and response format | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | System prompt: pre-request instructions for tools, safety and response format | 类到实例的层级归类关系，供按类查询其全部实例 |
 | System prompt: pre-request instructions for tools, safety and response format | 集成 | --system-prompt / --system-prompt-file / --system-prompt-snapshot | System prompt definition hangs on the existing system-prompt CLI flag anchor. |
-| Capability | instance of | System reminder: harness-injected conversation context beyond the system prompt | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | System reminder: harness-injected conversation context beyond the system prompt | 类到实例的层级归类关系，供按类查询其全部实例 |
 | System reminder: harness-injected conversation context beyond the system prompt | 集成 | --system-prompt / --system-prompt-file / --system-prompt-snapshot | System reminder boundary hangs on the system-prompt anchor that separates prompt layers. |
-| SecurityBoundary | instance of | Project trust: directory approval before repository configuration loads | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Project trust: directory approval before repository configuration loads | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Project trust: directory approval before repository configuration loads | 受边界约束 | 主目录启动的工作区信任仅当前会话有效且不落盘 | Project trust concept hangs on the existing home-directory trust boundary anchor. |
-| SecurityBoundary | instance of | Prompt injection: hostile instructions embedded in files, web pages or tool results | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Prompt injection: hostile instructions embedded in files, web pages or tool results | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Prompt injection: hostile instructions embedded in files, web pages or tool results | 受边界约束 | 子代理最终报告指令注入扫描边界 | Prompt-injection threat boundary hangs on the existing report-scan security anchor. |
-| Capability | instance of | Verification loop: iterate until a supplied check passes instead of trusting a plausible result | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Verification loop: iterate until a supplied check passes instead of trusting a plausible result | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Verification loop: iterate until a supplied check passes instead of trusting a plausible result | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | Verification-loop prerequisite hangs on the existing goal condition-check anchor. |
-| Skill | instance of | Bundled skills: prompt-based playbooks included with Claude Code | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | Bundled skills: prompt-based playbooks included with Claude Code | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Bundled skills: prompt-based playbooks included with Claude Code | 集成 | 内置捆绑工作流（Bundled workflows） | Bundled skill concept hangs on the existing bundled-workflow anchor. |
-| Capability | instance of | Settings layers: managed policy, --settings, local, shared project and user precedence | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Settings layers: managed policy, --settings, local, shared project and user precedence | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Settings layers: managed policy, --settings, local, shared project and user precedence | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Settings-layer concept hangs on the existing precedence-stack anchor. |
-| PermissionMode | instance of | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | 集成 | 权限规则求值顺序：deny → ask → allow | Canonical permission-rule concept hangs on the existing rule evaluation-order anchor. |
-| IntegrationArtifact | instance of | Worktree isolation: separate git worktree directory and branch for parallel edits | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | Worktree isolation: separate git worktree directory and branch for parallel edits | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Worktree isolation: separate git worktree directory and branch for parallel edits | 集成 | Git worktree 并行隔离会话工作流 | Canonical worktree-isolation concept hangs on the existing parallel-worktree workflow anchor. |
-| Session | instance of | Cloud session: session kept running on cloud infrastructure after the laptop closes | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 集成 | MCP Tasks in cloud sessions and supported claude.ai chats | Cloud session concept hangs on the existing cloud-session availability anchor; Remote Control distinction is recorded in the summary. |
-| Protocol | instance of | Connector: claude.ai-account MCP server shown beside locally configured servers | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | 归类为 | Connector: claude.ai-account MCP server shown beside locally configured servers | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Connector: claude.ai-account MCP server shown beside locally configured servers | 集成 | disableClaudeAiConnectors 托管例外键 | Account-connector concept hangs on the existing connector-disable setting anchor. |
-| Capability | instance of | MCP Tool Search: defer full MCP tool schemas until a tool is needed | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | MCP Tool Search: defer full MCP tool schemas until a tool is needed | 类到实例的层级归类关系，供按类查询其全部实例 |
 | MCP Tool Search: defer full MCP tool schemas until a tool is needed | 集成 | Tool search on-demand deferral, discovery optimization and deployment limits | MCP Tool Search canonical concept hangs on the existing tool-search deferral anchor. |
-| SecurityBoundary | instance of | Sandboxing: OS-level filesystem and network isolation for the Bash tool | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Sandboxing: OS-level filesystem and network isolation for the Bash tool | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Sandboxing: OS-level filesystem and network isolation for the Bash tool | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | Canonical sandboxing boundary hangs on the existing filesystem-isolation sandbox anchor. |
-| Capability | instance of | Dictated text past 10,000 characters no longer lost | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Dictated text past 10,000 characters no longer lost | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Dictated text past 10,000 characters no longer lost | 集成 | 语音口述输入 Tap-mode Voice Dictation | Dictation length fix hangs on the existing voice dictation capability anchor. |
-| Plugin | instance of | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | 集成 | 插件市场 marketplace.json 目录仓库 | Distribution routes hang on the existing plugin marketplace catalog anchor. |
-| Capability | instance of | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates | 依赖 | claude plugin eval 插件评测套件运行 | Cost measurement hangs on the existing plugin evaluation run anchor; evaluation and token estimation are separate documented concerns. |
-| Plugin | instance of | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist | 集成 | 插件清单 optionalDependencies 可选依赖声明 | Semver dependency constraints hang on the existing optional-dependency declaration entry. |
-| Capability | instance of | CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt | 集成 | 插件市场 marketplace.json 目录仓库 | Hint-tag install prompt hangs on the official marketplace plugin grouping. |
-| CIIntegration | instance of | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing | 集成 | Claude Approvals PR 检查与审批策略评估 | Classifier concept hangs on the existing Approvals PR check; rule conditions read the classifier answer. |
-| Capability | instance of | Mods API: session.start registers user commands and Claude-callable tools with input schema | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mods API: session.start registers user commands and Claude-callable tools with input schema | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Mods API: session.start registers user commands and Claude-callable tools with input schema | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | Mod API registration hangs on the existing Mod hook module anchor. |
-| HookEvent | instance of | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | 集成 | Mod event matcher filter narrows on() hook event handling | Event middleware behavior hangs on the existing Mod event matcher filter anchor. |
-| Capability | instance of | Mod test kit: fire events and stub answers with no session, sign-in, or network | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod test kit: fire events and stub answers with no session, sign-in, or network | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Mod test kit: fire events and stub answers with no session, sign-in, or network | 集成 | claude plugin eval 插件评测套件运行 | Mod test kit hangs on the existing plugin evaluation run anchor; tests do not require a session or network. |
-| Capability | instance of | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | Render-site layout hangs on the Mod hook module anchor; interface positions and state boundaries come from public documentation. |
-| AgentSDK | instance of | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install | 集成 | Claude Agent SDK (Python wrapper) | SDK runtime prerequisites hang on the Python SDK anchor; TypeScript runtime and package are recorded in attributes. |
 | Workflow runtime isolated script environment and retained script file | 依赖 | Workflow 动态工作流工具 | Runtime isolation hangs on the existing Workflow tool anchor. |
-| Saved workflow `meta` block, JavaScript body and helper functions | 集成关联 | 可复用技能工作流 | Saved script structure hangs on the existing reusable workflow skill anchor. |
+| Saved workflow `meta` block, JavaScript body and helper functions | 集成 | 可复用技能工作流 | Saved script structure hangs on the existing reusable workflow skill anchor. |
 | Workflow deterministic replay: Date.now, Math.random and no-arg Date throw | 受边界约束 | 会话恢复 Resume/Continue | Replay determinism hangs on the existing session resume anchor. |
-| Workflow script caps: agent count, concurrent agents and list-item length | 集成关联 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | Script caps hang on the existing concurrent subagent limit anchor. |
-| Workflow agent schema: self-contradiction checked before start; validation retries before failure | 集成关联 | Structured output validation re-prompts and returns error after retry limit | Workflow schema checks hang on the existing structured-output retry anchor. |
+| Workflow script caps: agent count, concurrent agents and list-item length | 集成 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | Script caps hang on the existing concurrent subagent limit anchor. |
+| Workflow agent schema: self-contradiction checked before start; validation retries before failure | 集成 | Structured output validation re-prompts and returns error after retry limit | Workflow schema checks hang on the existing structured-output retry anchor. |
 | Workflow usage-limit pause scope versus failing agent | 依赖 | Workflow 动态工作流工具 | Pause eligibility hangs on the existing Workflow tool anchor. |
 | Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result | 依赖 | Workflow 动态工作流工具 | Stall restart semantics hang on the existing Workflow tool anchor. |
-| Workflow large-run advisory warning: agent count and projected token threshold | 提供能力 | 工作流代理规模指引（size guideline） | Advisory warning hangs on the existing workflow size guideline anchor. |
-| Workflow agent model selection order and allowlist substitution | 集成关联 | 工作流扇出提示缓存（Prompt caching in a fan-out） | Workflow model selection hangs on the existing workflow fan-out anchor. |
+| Workflow large-run advisory warning: agent count and projected token threshold | 暴露能力 | 工作流代理规模指引（size guideline） | Advisory warning hangs on the existing workflow size guideline anchor. |
+| Workflow agent model selection order and allowlist substitution | 集成 | 工作流扇出提示缓存（Prompt caching in a fan-out） | Workflow model selection hangs on the existing workflow fan-out anchor. |
 | Workflow save symlink guard for project and personal locations | 受边界约束 | 保存并复用工作流（Save the workflow for reuse） | Save symlink guard hangs on the existing saved-workflow anchor. |
-| Project and personal workflow loading: nearest project directory, project wins on name clash | 集成关联 | 保存并复用工作流（Save the workflow for reuse） | Name-scope resolution hangs on the existing saved-workflow anchor. |
+| Project and personal workflow loading: nearest project directory, project wins on name clash | 集成 | 保存并复用工作流（Save the workflow for reuse） | Name-scope resolution hangs on the existing saved-workflow anchor. |
 | Plugin workflow namespaced command: `<plugin-name>:<workflow-name>` | 捆绑 | 经插件分发工作流（Distribute a workflow in a plugin） | Namespaced plugin command hangs on the existing plugin distribution anchor. |
 | Settings list keys merge across non-managed scopes | 捆绑 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Settings list keys merge across non-managed settings scopes |
-| --settings session override sits below managed settings | 受约束 | Settings layers: managed policy, --settings, local, shared project and user precedence | --settings session override sits below managed settings |
+| --settings session override sits below managed settings | 受边界约束 | Settings layers: managed policy, --settings, local, shared project and user precedence | --settings session override sits below managed settings |
 | Reference skill versus action skill | 捆绑 | Extension name precedence by source scope; hooks merge across registered sources | Reference versus action skill distinction in extension layer |
 | skillOverrides suppresses skill description context without editing the file | 集成 | 技能 frontmatter: model 回合级模型覆盖 | Skill description context suppression through frontmatter or skillOverrides |
-| Bare WebFetch deny removes the tool; domain deny keeps it | 受约束 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | Bare versus domain-scoped WebFetch deny tool-removal boundary |
-| Mod approval cannot override managed deny, ask, hook or read blocks | 受约束 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | Managed or enterprise-login policy locks mod approval above deny, ask, hooks and read blocks |
-| Custom tool definition: name, description, input schema and validated handler | integrates_with | Agent SDK custom tool annotations and per-tool approval/access policy | Definition structure anchored to existing SDK custom-tool policy entry. |
-| SDK in-process MCP server wraps custom tools inside the host application | integrates_with | SDK 外接 MCP 工具能力 | In-process server concept attached to existing SDK external-tool MCP capability. |
-| Optional schema parameter omitted from required; handler applies fallback default | integrates_with | Agent SDK custom tool annotations and per-tool approval/access policy | Optional-parameter boundary anchored to custom-tool entry. |
-| Tool result content array accepts text, image, audio, resource and resource_link blocks | integrates_with | Agent SDK custom tool annotations and per-tool approval/access policy | Result block boundary anchored to custom-tool entry. |
-| Custom tool error: caught isError result versus uncaught raw exception continuation | constrained_by | Agent SDK custom tool annotations and per-tool approval/access policy | Error-message boundary anchored to custom-tool policy entry. |
-| SessionStore adapter conformance suite checks append, load and optional method contract | integrates_with | SessionStore external transcript adapter interface | Adapter validation anchored to external SessionStore interface. |
-| InMemorySessionStore development and testing transcript mirror | integrates_with | SessionStore external transcript adapter interface | Built-in development adapter anchored to SessionStore interface. |
-| SessionStore delete: main-key cascade to subkeys and summary; omission is append-only no-op | constrained_by | SessionStore retention is adapter-managed; SDK does not delete external transcripts | Delete cascade boundary anchored to retention boundary entry. |
-| Store resume seeds temporary config directory; copied credentials and settings differ by SDK | integrates_with | SessionStore local-first dual-write: external store mirrors local transcript | Resume temporary-config behavior anchored to dual-write boundary. |
-| Structured output draft-07 schema validation and Zod/Pydantic typed parse | integrates_with | Structured output JSON Schema, Zod and Pydantic schema boundary | Schema dialect and typed parsing anchored to structured-output runtime entry. |
-| TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id | integrates_with | Todo lifecycle states and structured progress-change observation | Task ID result correlation anchored to todo lifecycle/progress observation entry. |
-| MCP server skills shown as `server:skill` in the `/` menu (beta) | integrates_with | Skill / Plugin 检索与执行 | MCP-sourced skill menu naming anchored to plugin/skill search group. |
-| Flagged message on a different model keeps footer until `/model` selection | integrates_with | 模型切换状态页脚提示 | Different-model message footer anchored to existing model-footer flag entry. |
-| Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode | integrates_with | Bedrock/Mantle 自动模式旧模型请求后本地分类器切换修复 | Managed-platform auto-mode default anchored to existing Bedrock/Mantle auto-mode entry. |
-| Unavailable requested model falls back to an older available model; auto mode accepts only accepted models | integrates_with | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | Model fallback selection rule anchored to existing platform model-switch fallback entry. |
-| Retired Foundry models stop step-downs above them; pinned retired model warns | constrained_by | 网关 Bedrock assume_role 跨账号 IAM 角色 | Retired-model selection boundary anchored to gateway/platform model group. |
-| SDK and `claude -p` relayed mid-turn messages mark synthetic text with isSynthetic | integrates_with | SDK 实时流式响应接口 | Mid-turn relayed-message flag anchored to SDK stream response entry. |
-| OTel tool_input records SendUserMessage/Cowork message text length unless response logging is enabled | integrates_with | OpenTelemetry user_prompt prompt_text 字段 | OTel input-length boundary anchored to existing prompt-text telemetry entry. |
-| Desktop Code tab ignores non-Claude sidecar model IDs beside a gateway address | constrained_by | Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address | Related desktop gateway setting boundary anchored to its existing changelog entry. |
-| Terminal `/feedback` draft opens on Not now; separate rows send report alone or with transcript | integrates_with | SendFeedback 反馈草稿工具 | Feedback draft state anchored to SendFeedback tool entry. |
-| Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected | depends_on | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | Enablement and exporter selection anchored to existing OTel signal exporter entry. |
-| SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess | integrates_with | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | W3C trace propagation anchored to existing SDK trace-linking entry. |
-| OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event | integrates_with | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | Service-name and resource tagging anchored to existing fixed telemetry resource-attribute entry. |
-| Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans | integrates_with | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Agent-loop span inventory anchored to existing SDK trace-linking entry. |
-| Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings | constrained_by | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | Launch-directory access boundary anchored to layered CLAUDE.md entry. |
-| additionalDirectories grants sibling package or separate-checkout access outside the working directory | integrates_with | 附加工作目录权限范围 | Cross-package directory grant anchored to existing additional-directories permission entry. |
-| Centralize stale layered conventions in on-demand skills and centrally owned plugins | integrates_with | 插件打包单元 | Centralized convention packaging anchored to existing plugin bundle entry. |
-| SessionStart hook maps launch directory to a repository-owned plugin recommendation | integrates_with | SessionStart / Setup | Directory-to-plugin recommendation hook anchored to existing SessionStart event entry. |
-| Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | integrates_with | 压缩后指令重读重注入机制 | Compaction survivor inventory anchored to existing post-compaction reinjection entry. |
-| Automatic compaction runs near the context limit; a full window does not end the session | integrates_with | 上下文压缩 Compact | Automatic compaction trigger anchored to existing Compact session entry. |
-| Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH | constrained_by | Tool search on-demand deferral, discovery optimization and deployment limits | Model and platform tool-search defaults anchored to existing deferral/limit entry. |
-| Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests | integrates_with | Todo lifecycle states and structured progress-change observation | Todo creation conditions anchored to existing todo lifecycle/progress observation entry. |
-| Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates | integrates_with | TaskUpdate 任务状态更新工具 | Task-list consistency fix anchored to existing TaskUpdate tool entry. |
-| ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | connects via | Claude Model / Managed Model Channel | env-vars: custom headers attach to outgoing API requests |
-| ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | credential, tenant, routing or behavior headers require approval under server-managed settings |
-| Workload Identity Federation 联邦身份环境变量 | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | federation rule, organization and workspace identifiers resolve under authentication policy |
-| Microsoft Foundry 认证与端点环境变量 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Foundry credentials and resource endpoint configure a third-party managed provider |
-| AWS Claude Platform 工作区与端点环境变量 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | AWS Claude Platform key, endpoint and workspace identify the managed provider channel |
-| Google Cloud Anthropic Managed 工作区环境变量 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Google Cloud project, location and workspace identify the managed provider channel |
-| Bedrock 区域前缀与服务等级环境变量 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Bedrock region prefix and service tier configure the managed Bedrock inference channel |
-| 模型别名与自定义 /model 选择器环境变量 | exposes | Claude Model / Managed Model Channel | alias and custom option variables expose selectable model entries to the /model picker |
-| ANTHROPIC_PROFILE 认证配置文件 | constrained by | 命令行 --settings 会话级覆盖 | profile selection participates in authentication precedence alongside CLI and session configuration |
-| PermissionBoundary | instance of | permissions.allow 无需审批的工具规则列表 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| Bare WebFetch deny removes the tool; domain deny keeps it | 受边界约束 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | Bare versus domain-scoped WebFetch deny tool-removal boundary |
+| Mod approval cannot override managed deny, ask, hook or read blocks | 受边界约束 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | Managed or enterprise-login policy locks mod approval above deny, ask, hooks and read blocks |
+| Custom tool definition: name, description, input schema and validated handler | 集成 | Agent SDK custom tool annotations and per-tool approval/access policy | Definition structure anchored to existing SDK custom-tool policy entry. |
+| SDK in-process MCP server wraps custom tools inside the host application | 集成 | SDK 外接 MCP 工具能力 | In-process server concept attached to existing SDK external-tool MCP capability. |
+| Optional schema parameter omitted from required; handler applies fallback default | 集成 | Agent SDK custom tool annotations and per-tool approval/access policy | Optional-parameter boundary anchored to custom-tool entry. |
+| Tool result content array accepts text, image, audio, resource and resource_link blocks | 集成 | Agent SDK custom tool annotations and per-tool approval/access policy | Result block boundary anchored to custom-tool entry. |
+| Custom tool error: caught isError result versus uncaught raw exception continuation | 受边界约束 | Agent SDK custom tool annotations and per-tool approval/access policy | Error-message boundary anchored to custom-tool policy entry. |
+| SessionStore adapter conformance suite checks append, load and optional method contract | 集成 | SessionStore external transcript adapter interface | Adapter validation anchored to external SessionStore interface. |
+| InMemorySessionStore development and testing transcript mirror | 集成 | SessionStore external transcript adapter interface | Built-in development adapter anchored to SessionStore interface. |
+| SessionStore delete: main-key cascade to subkeys and summary; omission is append-only no-op | 受边界约束 | SessionStore retention is adapter-managed; SDK does not delete external transcripts | Delete cascade boundary anchored to retention boundary entry. |
+| Store resume seeds temporary config directory; copied credentials and settings differ by SDK | 集成 | SessionStore local-first dual-write: external store mirrors local transcript | Resume temporary-config behavior anchored to dual-write boundary. |
+| Structured output draft-07 schema validation and Zod/Pydantic typed parse | 集成 | Structured output JSON Schema, Zod and Pydantic schema boundary | Schema dialect and typed parsing anchored to structured-output runtime entry. |
+| TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id | 集成 | Todo lifecycle states and structured progress-change observation | Task ID result correlation anchored to todo lifecycle/progress observation entry. |
+| MCP server skills shown as `server:skill` in the `/` menu (beta) | 集成 | Skill / Plugin 检索与执行 | MCP-sourced skill menu naming anchored to plugin/skill search group. |
+| Flagged message on a different model keeps footer until `/model` selection | 集成 | 模型切换状态页脚提示 | Different-model message footer anchored to existing model-footer flag entry. |
+| Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode | 集成 | Bedrock/Mantle 自动模式旧模型请求后本地分类器切换修复 | Managed-platform auto-mode default anchored to existing Bedrock/Mantle auto-mode entry. |
+| Unavailable requested model falls back to an older available model; auto mode accepts only accepted models | 集成 | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | Model fallback selection rule anchored to existing platform model-switch fallback entry. |
+| Retired Foundry models stop step-downs above them; pinned retired model warns | 受边界约束 | 网关 Bedrock assume_role 跨账号 IAM 角色 | Retired-model selection boundary anchored to gateway/platform model group. |
+| SDK and `claude -p` relayed mid-turn messages mark synthetic text with isSynthetic | 集成 | SDK 实时流式响应接口 | Mid-turn relayed-message flag anchored to SDK stream response entry. |
+| OTel tool_input records SendUserMessage/Cowork message text length unless response logging is enabled | 集成 | OpenTelemetry user_prompt prompt_text 字段 | OTel input-length boundary anchored to existing prompt-text telemetry entry. |
+| Desktop Code tab ignores non-Claude sidecar model IDs beside a gateway address | 受边界约束 | Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address | Related desktop gateway setting boundary anchored to its existing changelog entry. |
+| Terminal `/feedback` draft opens on Not now; separate rows send report alone or with transcript | 集成 | SendFeedback 反馈草稿工具 | Feedback draft state anchored to SendFeedback tool entry. |
+| Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected | 依赖 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | Enablement and exporter selection anchored to existing OTel signal exporter entry. |
+| SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess | 集成 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | W3C trace propagation anchored to existing SDK trace-linking entry. |
+| OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | Service-name and resource tagging anchored to existing fixed telemetry resource-attribute entry. |
+| Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans | 集成 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Agent-loop span inventory anchored to existing SDK trace-linking entry. |
+| Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings | 受边界约束 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | Launch-directory access boundary anchored to layered CLAUDE.md entry. |
+| additionalDirectories grants sibling package or separate-checkout access outside the working directory | 集成 | 附加工作目录权限范围 | Cross-package directory grant anchored to existing additional-directories permission entry. |
+| Centralize stale layered conventions in on-demand skills and centrally owned plugins | 集成 | 插件打包单元 | Centralized convention packaging anchored to existing plugin bundle entry. |
+| SessionStart hook maps launch directory to a repository-owned plugin recommendation | 集成 | SessionStart / Setup | Directory-to-plugin recommendation hook anchored to existing SessionStart event entry. |
+| Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | 集成 | 压缩后指令重读重注入机制 | Compaction survivor inventory anchored to existing post-compaction reinjection entry. |
+| Automatic compaction runs near the context limit; a full window does not end the session | 集成 | 上下文压缩 Compact | Automatic compaction trigger anchored to existing Compact session entry. |
+| Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH | 受边界约束 | Tool search on-demand deferral, discovery optimization and deployment limits | Model and platform tool-search defaults anchored to existing deferral/limit entry. |
+| Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests | 集成 | Todo lifecycle states and structured progress-change observation | Todo creation conditions anchored to existing todo lifecycle/progress observation entry. |
+| Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates | 集成 | TaskUpdate 任务状态更新工具 | Task-list consistency fix anchored to existing TaskUpdate tool entry. |
+| ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | 经由协议连通 | Claude Model / Managed Model Channel | env-vars: custom headers attach to outgoing API requests |
+| ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | credential, tenant, routing or behavior headers require approval under server-managed settings |
+| Workload Identity Federation 联邦身份环境变量 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | federation rule, organization and workspace identifiers resolve under authentication policy |
+| Microsoft Foundry 认证与端点环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Foundry credentials and resource endpoint configure a third-party managed provider |
+| AWS Claude Platform 工作区与端点环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | AWS Claude Platform key, endpoint and workspace identify the managed provider channel |
+| Google Cloud Anthropic Managed 工作区环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Google Cloud project, location and workspace identify the managed provider channel |
+| Bedrock 区域前缀与服务等级环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Bedrock region prefix and service tier configure the managed Bedrock inference channel |
+| 模型别名与自定义 /model 选择器环境变量 | 暴露能力 | Claude Model / Managed Model Channel | alias and custom option variables expose selectable model entries to the /model picker |
+| ANTHROPIC_PROFILE 认证配置文件 | 受边界约束 | 命令行 --settings 会话级覆盖 | profile selection participates in authentication precedence alongside CLI and session configuration |
+| PermissionBoundary | 归类为 | permissions.allow 无需审批的工具规则列表 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | permissions.allow 无需审批的工具规则列表 | 受边界约束 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | allow 规则作为权限规则锚点的一类条目；官方设置口径，不收录未公开匹配算法。 |
-| PermissionBoundary | instance of | permissions.ask 强制确认的工具规则列表 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| PermissionBoundary | 归类为 | permissions.ask 强制确认的工具规则列表 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | permissions.ask 强制确认的工具规则列表 | 受边界约束 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | ask 规则挂靠既有权限规则概念；规则叠加优先级边界以官方 permissions 文档为准。 |
-| PermissionBoundary | instance of | permissions.defaultMode 新会话默认权限模式 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| PermissionBoundary | 归类为 | permissions.defaultMode 新会话默认权限模式 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | permissions.defaultMode 新会话默认权限模式 | 受边界约束 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | 默认模式挂靠权限规则/权限模式锚点；模式枚举边界以官方 permission-modes 页面为准。 |
-| PermissionBoundary | instance of | permissions.additionalDirectories 附加工作目录访问 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| PermissionBoundary | 归类为 | permissions.additionalDirectories 附加工作目录访问 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | permissions.additionalDirectories 附加工作目录访问 | 受边界约束 | Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings | 附加目录与启动目录访问范围同属文件访问边界；不扩展为配置目录继承。 |
-| SecurityBoundary | instance of | sandbox.enabled Bash 命令沙箱总开关 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.enabled Bash 命令沙箱总开关 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.enabled Bash 命令沙箱总开关 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 沙箱总开关挂靠既有文件系统隔离锚点；运行原语边界另由 OS enforcement 条目承载。 |
-| SecurityBoundary | instance of | sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 自动允许挂靠沙箱文件系统隔离；权限提示交互边界与 permissions 规则衔接。 |
-| SecurityBoundary | instance of | sandbox.allowUnsandboxedCommands 沙箱外重试开关 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.allowUnsandboxedCommands 沙箱外重试开关 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.allowUnsandboxedCommands 沙箱外重试开关 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 沙箱外重试边界挂靠既有隔离锚点；托管 false 覆盖其覆盖开发者的严格模式。 |
-| SecurityBoundary | instance of | sandbox.filesystem.allowWrite 沙箱允许写路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.filesystem.allowWrite 沙箱允许写路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.filesystem.allowWrite 沙箱允许写路径 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 写入允许路径挂靠文件系统隔离锚点；路径前缀与覆盖规则以官方 sandboxing 文档为准。 |
-| SecurityBoundary | instance of | sandbox.filesystem.denyWrite 沙箱禁止写路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.filesystem.denyWrite 沙箱禁止写路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.filesystem.denyWrite 沙箱禁止写路径 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 写入拒绝路径挂靠文件系统隔离锚点；不扩展为读取或网络允许规则。 |
-| SecurityBoundary | instance of | sandbox.filesystem.denyRead 沙箱禁止读路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.filesystem.denyRead 沙箱禁止读路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.filesystem.denyRead 沙箱禁止读路径 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 读取拒绝路径挂靠文件系统隔离锚点；与凭据替换规则分开建模。 |
-| SecurityBoundary | instance of | sandbox.filesystem.allowRead 受限区域内允许读路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.filesystem.allowRead 受限区域内允许读路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.filesystem.allowRead 受限区域内允许读路径 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 读取允许路径挂靠文件系统隔离锚点；重叠优先级以官方 sandboxing 路径覆盖表为准。 |
-| SecurityBoundary | instance of | sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 文件系统豁免与网络隔离互补；托管凭据 deny 文件存在时该开关只能由托管设置设定。 |
-| SecurityBoundary | instance of | sandbox.network.strictAllowlist 网络严格白名单 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.network.strictAllowlist 网络严格白名单 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.network.strictAllowlist 网络严格白名单 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 严格网络白名单挂靠既有网络隔离锚点；模式相关放行边界不在本条目内重述。 |
-| SecurityBoundary | instance of | sandbox.network.allowedDomains 预允许出站域名 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.network.allowedDomains 预允许出站域名 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.network.allowedDomains 预允许出站域名 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 网络允许域名挂靠网络隔离锚点；通配符与端口语法边界以官方 sandboxing 文档为准。 |
-| SecurityBoundary | instance of | sandbox.network.deniedDomains 阻断出站域名 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| SecurityBoundary | 归类为 | sandbox.network.deniedDomains 阻断出站域名 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.network.deniedDomains 阻断出站域名 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 网络拒绝域名挂靠网络隔离锚点；deny 优先于 allow 的官方边界仅记录域名匹配层。 |
-| PR/MR 会话行编号标签（#1234 / !1234） | integrates_with | Agent view PR 状态列（Pull request status） | 视图行标签与 PR/MR 状态列共用同一后台会话行展示 |
-| FORCE_HYPERLINK 终端超链接开关与纯文本回退 | constrained_by | Agent view PR 状态列（Pull request status） | 超链接开关作用于代理视图 PR/MR 标签展示 |
-| 跨会话消息 Delivered 已送达状态 | integrates_with | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | 送达状态由入站接受/持有/拒绝控制链路管理 |
-| 跨会话消息 Held 暂存未送达状态 | constrained_by | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | Held 属于入站消息控制规则的一种结果状态 |
-| sessions/ 运行会话小文件：并发检测与崩溃残留清理 | integrates_with | 会话暂存目录（Session scratchpad directory） | 运行会话目录文件与暂存目录同属会话工作区布局 |
-| seed-admin/ 打包评审与云会话上传临时 Git 目录 | depends_on | 会话暂存目录（Session scratchpad directory） | 临时 Git 目录复用会话工作区隔离边界 |
-| 最近 Artifact 快捷键重开（Ctrl+]） | integrates_with | Artifact 制品发布工具 | 快捷键绑定到 Artifact 发布工具的会话制品集合 |
-| Tool Search 工具目录上下文预算与按需加载 | integrates_with | ToolSearch 延迟工具检索加载工具 | 目录预算规则作用于延迟工具检索工具 |
-| Workflow 权限规则：通用 Workflow 与具名工作流审批 | constrained_by | Workflow 动态工作流工具 | 审批规则约束动态工作流工具的启动行为 |
-| Monorepo 子目录 CLAUDE.md 分层指令 | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 子目录指令是项目指令记忆在分层代码库中的组织方式 |
-| SessionStore 多主机部署、持久化与合规审计理由 | integrates_with | SessionStore external transcript adapter interface | 多主机与持久化需求由外部会话存储适配器承接 |
-| Session | instance of | Interactive worktree cleanup: changed files, submodule work and new commits kept or removed | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PR/MR 会话行编号标签（#1234 / !1234） | 集成 | Agent view PR 状态列（Pull request status） | 视图行标签与 PR/MR 状态列共用同一后台会话行展示 |
+| FORCE_HYPERLINK 终端超链接开关与纯文本回退 | 受边界约束 | Agent view PR 状态列（Pull request status） | 超链接开关作用于代理视图 PR/MR 标签展示 |
+| 跨会话消息 Delivered 已送达状态 | 集成 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | 送达状态由入站接受/持有/拒绝控制链路管理 |
+| 跨会话消息 Held 暂存未送达状态 | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | Held 属于入站消息控制规则的一种结果状态 |
+| sessions/ 运行会话小文件：并发检测与崩溃残留清理 | 集成 | 会话暂存目录（Session scratchpad directory） | 运行会话目录文件与暂存目录同属会话工作区布局 |
+| seed-admin/ 打包评审与云会话上传临时 Git 目录 | 依赖 | 会话暂存目录（Session scratchpad directory） | 临时 Git 目录复用会话工作区隔离边界 |
+| 最近 Artifact 快捷键重开（Ctrl+]） | 集成 | Artifact 制品发布工具 | 快捷键绑定到 Artifact 发布工具的会话制品集合 |
+| Tool Search 工具目录上下文预算与按需加载 | 集成 | ToolSearch 延迟工具检索加载工具 | 目录预算规则作用于延迟工具检索工具 |
+| Workflow 权限规则：通用 Workflow 与具名工作流审批 | 受边界约束 | Workflow 动态工作流工具 | 审批规则约束动态工作流工具的启动行为 |
+| Monorepo 子目录 CLAUDE.md 分层指令 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 子目录指令是项目指令记忆在分层代码库中的组织方式 |
+| SessionStore 多主机部署、持久化与合规审计理由 | 集成 | SessionStore external transcript adapter interface | 多主机与持久化需求由外部会话存储适配器承接 |
+| Session | 归类为 | Interactive worktree cleanup: changed files, submodule work and new commits kept or removed | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Interactive worktree cleanup: changed files, submodule work and new commits kept or removed | 集成 | Git worktree 并行隔离会话工作流 | Interactive cleanup preservation rules hang on the existing parallel-worktree session workflow anchor. |
-| IntegrationArtifact | instance of | Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands | 集成 | settings.local.json 在仓库根/主检出根的写入位置边界 | Shared main-checkout state hangs on the existing local-settings location boundary anchor; plugin and skills read-through are recorded as public scope behavior. |
-| IntegrationArtifact | instance of | Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree | 集成 | Git 分支、提交与 PR 协作 | Manual Git worktree lifecycle hangs on the existing Git workflow capability anchor. |
-| PermissionBoundary | instance of | Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree | 受边界约束 | 隔离 Worktree 阻止重定向 Git 命令回主检出 | Command-shape isolation check hangs on the existing worktree Git-redirect boundary anchor; its text-only inspection limit matches the existing Bash command-text permission boundary. |
-| Session | instance of | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree | 依赖 | Git worktree 并行隔离会话工作流 | Fresh-checkout environment setup hangs on the existing parallel-worktree workflow anchor and depends on the recorded worktree include file mechanism. |
-| Product | instance of | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings | 集成 | Managed settings non-editable deployment source boundary | Teams deployment hangs on the existing managed-settings deployment-source boundary anchor; server-managed settings are recorded as an organization-wide configuration surface. |
-| Product | instance of | Claude for Enterprise: domain capture, role-based permissions and compliance API access | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | 集成 | Managed settings non-editable deployment source boundary | Enterprise deployment hangs on the existing managed-settings anchor; role-based permissions and compliance API access are recorded as organization-level deployment attributes. |
-| Product | instance of | Anthropic Console deployment: individual-developer PAYG option with Console sign-in or API key | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | 归类为 | Anthropic Console deployment: individual-developer PAYG option with Console sign-in or API key | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Anthropic Console deployment: individual-developer PAYG option with Console sign-in or API key | 依赖 | Claude Model / Managed Model Channel | Console deployment depends on the existing managed Claude model service channel anchor; it records the individual-developer access and billing comparison row. |
-| ModelService | instance of | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 集成 | Amazon Web Services · Bedrock / Nova | AWS Bedrock deployment row hangs on the existing AWS Bedrock vendor anchor; credentials, billing dashboard and documented IAM/CloudTrail controls are public deployment attributes. |
-| ModelService | instance of | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | GCP Agent Platform deployment row hangs on the existing third-party provider capability anchor; credentials, billing and documented audit-log control come from the public comparison table. |
-| ModelService | instance of | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Microsoft Foundry Azure deployment row hangs on the existing third-party provider anchor; Entra authentication, billing dashboard and documented RBAC/monitor controls are public comparison attributes. |
-| `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | 集成关联 | ListAgents 代理列表工具 | Command surface hangs on the existing ListAgents tool anchor. |
-| `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | 集成关联 | Agent Teams 队友独立上下文窗口与项目上下文通信范围 | Listing teammates hangs on the existing Agent Teams context communication anchor. |
+| `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | 集成 | ListAgents 代理列表工具 | Command surface hangs on the existing ListAgents tool anchor. |
+| `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | 集成 | Agent Teams 队友独立上下文窗口与项目上下文通信范围 | Listing teammates hangs on the existing Agent Teams context communication anchor. |
 | `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | Availability follows the existing cross-session messaging control anchor. |
-| `/install-github-app`: install Claude GitHub App and optional Actions workflow setup | 集成关联 | anthropics/claude-code-action | GitHub App setup hangs on the existing Claude Code Action integration anchor. |
+| `/install-github-app`: install Claude GitHub App and optional Actions workflow setup | 集成 | anthropics/claude-code-action | GitHub App setup hangs on the existing Claude Code Action integration anchor. |
 | `/install-github-app`: install Claude GitHub App and optional Actions workflow setup | 依赖 | GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） | Shared permission scope hangs on the existing GitHub App permissions anchor. |
 | `/install-slack-app`: install Claude Slack app through browser OAuth flow | 经由协议连通 | Claude in Slack：频道/线程 @Claude 触发云会话 | Slack app installation hangs on the existing Claude-in-Slack channel anchor. |
-| `/reload-skills`: rescan on-disk skill and command directories without restart | 集成关联 | Skill / Plugin 检索与执行 | Skill/command rescanning hangs on the existing Skill/Plugin retrieval anchor. |
-| `/reload-skills`: rescan on-disk skill and command directories without restart | 集成关联 | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | Runtime rescan is distinguished from the existing SessionStart reloadSkills hook boundary. |
+| `/reload-skills`: rescan on-disk skill and command directories without restart | 集成 | Skill / Plugin 检索与执行 | Skill/command rescanning hangs on the existing Skill/Plugin retrieval anchor. |
+| `/reload-skills`: rescan on-disk skill and command directories without restart | 集成 | SessionStart Hook 返回 reloadSkills 后重扫技能目录 | Runtime rescan is distinguished from the existing SessionStart reloadSkills hook boundary. |
 | `/plugin-authoring`: built-in plugin reference for writing a Mod | 捆绑 | 插件清单 .claude-plugin/plugin.json | Built-in plugin authoring reference hangs on the existing plugin manifest anchor. |
-| `/skill-doctor`: skill context cost and usage-frequency diagnostics | 提供能力 | Skills、Hooks、Memory 与插件 | Skill cost diagnostics hang on the existing Skills/Hooks/Memory capability anchor. |
-| `/tasks` (`/bashes`): manage background work and finished subagents in the current session | 集成关联 | Agent-team teammate retained task and cron tools | Session task listing is separated from the existing teammate retained task-tools boundary. |
-| `/team-onboarding`: generate teammate onboarding guide from recent usage history | 委派给 | 子代理编排 | Onboarding guide generation hangs on the existing subagent/capability orchestration anchor. |
+| `/skill-doctor`: skill context cost and usage-frequency diagnostics | 暴露能力 | Skills、Hooks、Memory 与插件 | Skill cost diagnostics hang on the existing Skills/Hooks/Memory capability anchor. |
+| `/tasks` (`/bashes`): manage background work and finished subagents in the current session | 集成 | Agent-team teammate retained task and cron tools | Session task listing is separated from the existing teammate retained task-tools boundary. |
+| `/team-onboarding`: generate teammate onboarding guide from recent usage history | 委派 | 子代理编排 | Onboarding guide generation hangs on the existing subagent/capability orchestration anchor. |
 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard | 依赖 | Amazon Web Services · Bedrock / Nova | Bedrock wizard hangs on the existing AWS Bedrock vendor anchor. |
 | `/setup-vertex`: interactive Google Cloud Agent Platform auth, project, region and model-pin wizard | 依赖 | Google Cloud Anthropic Managed 工作区环境变量 | Vertex wizard hangs on the existing Google Cloud workspace configuration anchor. |
-| `/plugin-authoring`: built-in plugin reference for writing a Mod | 集成关联 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | Built-in plugin authoring reference anchors alongside existing server-published skill entries; MCP server skills remain the separate beta entry. |
+| `/plugin-authoring`: built-in plugin reference for writing a Mod | 集成 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | Built-in plugin authoring reference anchors alongside existing server-published skill entries; MCP server skills remain the separate beta entry. |
 | `OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector | 依赖 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | Metrics exporter selector hangs on the existing independent-signals OTel anchor. |
 | `OTEL_LOGS_EXPORTER`: OpenTelemetry log-event exporter selector | 依赖 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | Log-event exporter selector hangs on the existing independent-signals OTel anchor. |
 | `OTEL_TRACES_EXPORTER`: OpenTelemetry trace-span exporter selector | 依赖 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | Trace exporter selector hangs on the existing independent-signals OTel anchor. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`: OTLP collector endpoint for telemetry export | 经由协议连通 | SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess | OTLP endpoint configuration sits alongside the existing W3C trace-context channel anchor; endpoint and context propagation remain distinct. |
 | `OTEL_EXPORTER_OTLP_HEADERS`: OTLP exporter request headers and credential-masking boundary | 受边界约束 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Header credential boundary hangs on the existing SDK export-control anchor. |
-| `OTEL_METRICS_INCLUDE_SESSION_ID`: session ID inclusion in metric and event attributes | 集成关联 | OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event | Session-ID attribution metadata hangs on the existing resource-tagging OTel anchor. |
-| `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`: resource-attribute labels on metric datapoints | 集成关联 | OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event | Resource-attribute metric labels hang on the existing resource-tagging OTel anchor. |
+| `OTEL_METRICS_INCLUDE_SESSION_ID`: session ID inclusion in metric and event attributes | 集成 | OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event | Session-ID attribution metadata hangs on the existing resource-tagging OTel anchor. |
+| `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`: resource-attribute labels on metric datapoints | 集成 | OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event | Resource-attribute metric labels hang on the existing resource-tagging OTel anchor. |
 | `OTEL_LOG_USER_PROMPTS=1`: opt-in prompt-text telemetry content gate | 受边界约束 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Prompt-content gate hangs on the existing export-control anchor. |
 | `OTEL_LOG_TOOL_DETAILS=1`: tool arguments, actor names and classifier-category telemetry gate | 受边界约束 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Tool-detail gate hangs on the existing export-control anchor. |
 | `OTEL_LOG_RAW_API_BODIES`: full Messages API request and response body telemetry gate | 受边界约束 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Raw API-body gate hangs on the existing export-control anchor. |
-| alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit | integrates_with | advisorModel 服务端顾问模型配置 | Model response setting anchored to existing advisor-model settings entry. |
-| fastModePerSessionOptIn: require each session to opt in to saved fast mode | integrates_with | fastMode 快速模式开关设置键 | Per-session opt-in rule anchored to existing fastMode setting entry. |
-| skipDangerousModePermissionPrompt: suppress confirmation before entering bypassPermissions | constrained_by | 绕过权限 BypassPermissions | Dangerous-mode confirmation gate anchored to existing bypassPermissions mode. |
-| sandbox.ignoreViolations: suppress expected denied-path violation reports without removing the block | constrained_by | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | Violation reporting suppression anchored to OS-level sandbox enforcement. |
-| sandbox.enableWeakerNestedSandbox: reuse container /proc instead of mounting a fresh one | constrained_by | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | Weakened nested-container isolation anchored to OS sandbox primitives. |
-| sandbox.enableWeakerNetworkIsolation: macOS trustd access for Go CLI TLS verification behind a MITM proxy | constrained_by | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Weakened macOS network isolation anchored to existing sandbox network isolation. |
-| sandbox.allowAppleEvents: permit macOS Apple Events from sandboxed commands | constrained_by | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | Apple Events isolation widening anchored to OS-level sandbox enforcement. |
-| sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance | constrained_by | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | Nested namespace permission anchored to OS sandbox enforcement and its loss-of-isolation warning. |
-| sandbox.bwrapPath: managed absolute path to a bubblewrap binary outside PATH | depends_on | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter | Managed bubblewrap path anchored to existing sandbox dependency entry. |
-| sandbox.socatPath: managed absolute path to the socat proxy binary outside PATH | depends_on | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter | Managed socat path anchored to existing sandbox dependency entry. |
-| sandbox.credentials.allowPlaintextInject: allow masked-credential injection on plain HTTP | constrained_by | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | Plain HTTP credential injection boundary anchored to credential masking. |
-| sandbox.credentials.awsPairs: group custom-named masked variables into one AWS SigV4 credential | constrained_by | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | Custom AWS credential pairing anchored to credential masking and signing boundary. |
-| sandbox.credentials.sigv4: deny or passthrough policy for non-resignable AWS request forms | constrained_by | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | Non-resignable AWS request policy anchored to credential masking. |
-| sandbox.network.allowAllUnixSockets: allow every sandboxed Unix/VM socket connection | constrained_by | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Socket-wide allow rule anchored to existing sandbox network isolation. |
-| sandbox.network.allowLocalBinding: macOS sandboxed port listening and localhost connections | constrained_by | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Local binding permission anchored to sandbox network isolation. |
-| sandbox.network.allowMachLookup: list permitted macOS XPC/Mach service names | constrained_by | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Mach/XPC service allowlist anchored to network isolation. |
-| sandbox.network.allowManagedDomainsOnly: lock domain allowlist to managed settings | constrained_by | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Managed-only domain lock anchored to existing network isolation boundary. |
-| sandbox.network.httpProxyPort: custom local HTTP proxy for sandboxed traffic | integrates_with | Sandbox custom localhost proxy ports and corporate upstream proxy configuration | HTTP proxy port anchored to existing custom-proxy documentation entry. |
-| sandbox.network.socksProxyPort: custom local SOCKS5 proxy for sandboxed traffic | integrates_with | Sandbox custom localhost proxy ports and corporate upstream proxy configuration | SOCKS proxy port anchored to existing custom-proxy documentation entry. |
-| sandbox.network.tlsTerminate: sandbox proxy TLS termination for HTTPS inspection and masked credentials | constrained_by | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | TLS termination boundary anchored to credential masking, because mask injection depends on it. |
-| SessionStore.listSessions optional project-session listing method | integrates with | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
-| SessionStore.listSessionSummaries optional metadata listing method | integrates with | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
-| SessionStore.listSubkeys optional subagent transcript discovery method | integrates with | Subagent transcripts mirrored under subagents/agent-<id> subpath | Official public documentation mapping; entry mounted to existing anchor group. |
-| SessionStore object-store reference adapter model | depends on | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
-| SessionStore key-value store reference adapter model | depends on | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
-| SessionStore relational/document database reference adapter model | depends on | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
-| Artifact comment threads: activated threads, reply and public-link boundary | integrates with | Artifact 制品发布工具 | Official public documentation mapping; entry mounted to existing anchor group. |
-| Artifact MCP connector calls for viewer live data | connects via | Artifact 制品发布工具 | Official public documentation mapping; entry mounted to existing anchor group. |
-| Artifact declared file download control and viewer download boundary | integrates with | Artifact 制品发布工具 | Official public documentation mapping; entry mounted to existing anchor group. |
-| Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel | connects via | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | Official public documentation mapping; entry mounted to existing anchor group. |
-| Cross-session inbox socket token and per-user socket ownership boundary | constrained by | Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary | Official public documentation mapping; entry mounted to existing anchor group. |
-| Large-codebase LSP code-intelligence plugin lookup boundary | integrates with | Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups | Official public documentation mapping; entry mounted to existing anchor group. |
-| Per-package .claude/skills directory and SKILL.md scoped skill boundary | integrates with | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob | Official public documentation mapping; entry mounted to existing anchor group. |
-| Prompt cache kept when an MCP server drops out without deliberate removal | integrates with | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
-| Prompt cache invalidated by enabling or disabling a plugin | integrates with | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
-| Prompt cache invalidated when an entire tool is denied | integrates with | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
-| Prompt cache invalidated by accumulating many images in conversation | integrates with | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
-| Prompt cache invalidated by upgrading Claude Code | integrates with | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
-| Prompt cache retained when changing permission mode | integrates with | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
-| Prompt cache retained when changing output style | integrates with | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
-| Prompt cache retained by running /recap | integrates with | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
-| Skill + MCP composition: MCP connection supplied, skill documents usage patterns | integrates with | Extension context-window cost versus retained signal tradeoff | Official public documentation mapping; entry mounted to existing anchor group. |
-| Skill + Subagent composition: reusable skill spawns isolated parallel workers | integrates with | Extension context-window cost versus retained signal tradeoff | Official public documentation mapping; entry mounted to existing anchor group. |
-| CLAUDE.md + Skills composition: always-on rules versus on-demand reference material | integrates with | Extension context-window cost versus retained signal tradeoff | Official public documentation mapping; entry mounted to existing anchor group. |
-| Hook + MCP composition: event trigger invokes external action through MCP | integrates with | Extension context-window cost versus retained signal tradeoff | Official public documentation mapping; entry mounted to existing anchor group. |
-| Tool search auto threshold: deferred-definition share of context window and auto:N override | integrates with | MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N | Official public documentation mapping; entry mounted to existing anchor group. |
-| PermissionMode | instance of | disableAutoMode: stop Bedrock Mantle, Agent Platform and Foundry sessions starting in auto mode | 类到实例的层级归类关系，供按类查询其全部实例 |
+| alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit | 集成 | advisorModel 服务端顾问模型配置 | Model response setting anchored to existing advisor-model settings entry. |
+| fastModePerSessionOptIn: require each session to opt in to saved fast mode | 集成 | fastMode 快速模式开关设置键 | Per-session opt-in rule anchored to existing fastMode setting entry. |
+| skipDangerousModePermissionPrompt: suppress confirmation before entering bypassPermissions | 受边界约束 | 绕过权限 BypassPermissions | Dangerous-mode confirmation gate anchored to existing bypassPermissions mode. |
+| sandbox.ignoreViolations: suppress expected denied-path violation reports without removing the block | 受边界约束 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | Violation reporting suppression anchored to OS-level sandbox enforcement. |
+| sandbox.enableWeakerNestedSandbox: reuse container /proc instead of mounting a fresh one | 受边界约束 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | Weakened nested-container isolation anchored to OS sandbox primitives. |
+| sandbox.enableWeakerNetworkIsolation: macOS trustd access for Go CLI TLS verification behind a MITM proxy | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Weakened macOS network isolation anchored to existing sandbox network isolation. |
+| sandbox.allowAppleEvents: permit macOS Apple Events from sandboxed commands | 受边界约束 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | Apple Events isolation widening anchored to OS-level sandbox enforcement. |
+| sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance | 受边界约束 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | Nested namespace permission anchored to OS sandbox enforcement and its loss-of-isolation warning. |
+| sandbox.bwrapPath: managed absolute path to a bubblewrap binary outside PATH | 依赖 | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter | Managed bubblewrap path anchored to existing sandbox dependency entry. |
+| sandbox.socatPath: managed absolute path to the socat proxy binary outside PATH | 依赖 | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter | Managed socat path anchored to existing sandbox dependency entry. |
+| sandbox.credentials.allowPlaintextInject: allow masked-credential injection on plain HTTP | 受边界约束 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | Plain HTTP credential injection boundary anchored to credential masking. |
+| sandbox.credentials.awsPairs: group custom-named masked variables into one AWS SigV4 credential | 受边界约束 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | Custom AWS credential pairing anchored to credential masking and signing boundary. |
+| sandbox.credentials.sigv4: deny or passthrough policy for non-resignable AWS request forms | 受边界约束 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | Non-resignable AWS request policy anchored to credential masking. |
+| sandbox.network.allowAllUnixSockets: allow every sandboxed Unix/VM socket connection | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Socket-wide allow rule anchored to existing sandbox network isolation. |
+| sandbox.network.allowLocalBinding: macOS sandboxed port listening and localhost connections | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Local binding permission anchored to sandbox network isolation. |
+| sandbox.network.allowMachLookup: list permitted macOS XPC/Mach service names | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Mach/XPC service allowlist anchored to network isolation. |
+| sandbox.network.allowManagedDomainsOnly: lock domain allowlist to managed settings | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Managed-only domain lock anchored to existing network isolation boundary. |
+| sandbox.network.httpProxyPort: custom local HTTP proxy for sandboxed traffic | 集成 | Sandbox custom localhost proxy ports and corporate upstream proxy configuration | HTTP proxy port anchored to existing custom-proxy documentation entry. |
+| sandbox.network.socksProxyPort: custom local SOCKS5 proxy for sandboxed traffic | 集成 | Sandbox custom localhost proxy ports and corporate upstream proxy configuration | SOCKS proxy port anchored to existing custom-proxy documentation entry. |
+| sandbox.network.tlsTerminate: sandbox proxy TLS termination for HTTPS inspection and masked credentials | 受边界约束 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | TLS termination boundary anchored to credential masking, because mask injection depends on it. |
+| SessionStore.listSessions optional project-session listing method | 集成 | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
+| SessionStore.listSessionSummaries optional metadata listing method | 集成 | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
+| SessionStore.listSubkeys optional subagent transcript discovery method | 集成 | Subagent transcripts mirrored under subagents/agent-<id> subpath | Official public documentation mapping; entry mounted to existing anchor group. |
+| SessionStore object-store reference adapter model | 依赖 | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
+| SessionStore key-value store reference adapter model | 依赖 | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
+| SessionStore relational/document database reference adapter model | 依赖 | SessionStore external transcript adapter interface | Official public documentation mapping; entry mounted to existing anchor group. |
+| Artifact comment threads: activated threads, reply and public-link boundary | 集成 | Artifact 制品发布工具 | Official public documentation mapping; entry mounted to existing anchor group. |
+| Artifact MCP connector calls for viewer live data | 经由协议连通 | Artifact 制品发布工具 | Official public documentation mapping; entry mounted to existing anchor group. |
+| Artifact declared file download control and viewer download boundary | 集成 | Artifact 制品发布工具 | Official public documentation mapping; entry mounted to existing anchor group. |
+| Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel | 经由协议连通 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | Official public documentation mapping; entry mounted to existing anchor group. |
+| Cross-session inbox socket token and per-user socket ownership boundary | 受边界约束 | Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary | Official public documentation mapping; entry mounted to existing anchor group. |
+| Large-codebase LSP code-intelligence plugin lookup boundary | 集成 | Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups | Official public documentation mapping; entry mounted to existing anchor group. |
+| Per-package .claude/skills directory and SKILL.md scoped skill boundary | 集成 | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob | Official public documentation mapping; entry mounted to existing anchor group. |
+| Prompt cache kept when an MCP server drops out without deliberate removal | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
+| Prompt cache invalidated by enabling or disabling a plugin | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
+| Prompt cache invalidated when an entire tool is denied | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
+| Prompt cache invalidated by accumulating many images in conversation | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
+| Prompt cache invalidated by upgrading Claude Code | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
+| Prompt cache retained when changing permission mode | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
+| Prompt cache retained when changing output style | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
+| Prompt cache retained by running /recap | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | Official public documentation mapping; entry mounted to existing anchor group. |
+| Skill + MCP composition: MCP connection supplied, skill documents usage patterns | 集成 | Extension context-window cost versus retained signal tradeoff | Official public documentation mapping; entry mounted to existing anchor group. |
+| Skill + Subagent composition: reusable skill spawns isolated parallel workers | 集成 | Extension context-window cost versus retained signal tradeoff | Official public documentation mapping; entry mounted to existing anchor group. |
+| CLAUDE.md + Skills composition: always-on rules versus on-demand reference material | 集成 | Extension context-window cost versus retained signal tradeoff | Official public documentation mapping; entry mounted to existing anchor group. |
+| Hook + MCP composition: event trigger invokes external action through MCP | 集成 | Extension context-window cost versus retained signal tradeoff | Official public documentation mapping; entry mounted to existing anchor group. |
+| Tool search auto threshold: deferred-definition share of context window and auto:N override | 集成 | MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N | Official public documentation mapping; entry mounted to existing anchor group. |
+| PermissionMode | 归类为 | disableAutoMode: stop Bedrock Mantle, Agent Platform and Foundry sessions starting in auto mode | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableAutoMode: stop Bedrock Mantle, Agent Platform and Foundry sessions starting in auto mode | 受边界约束 | Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode | Hangs on the existing managed-platform auto-mode session entry; the setting disables only that platform-start default. |
-| HookEvent | instance of | Permission rule or hook condition with several wildcards checked against a long command: freeze fixed | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Permission rule or hook condition with several wildcards checked against a long command: freeze fixed | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Permission rule or hook condition with several wildcards checked against a long command: freeze fixed | 集成 | Hooks 生命周期钩子 | Mounted on the existing Hooks lifecycle anchor as a hook-condition matching boundary. |
-| HookEvent | instance of | Hook block or failure with large log: turn/after-compaction log text shortened around 50,000 characters | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Hook block or failure with large log: turn/after-compaction log text shortened around 50,000 characters | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Hook block or failure with large log: turn/after-compaction log text shortened around 50,000 characters | 受边界约束 | Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse） | Mounted on tool-call hook cadence; records public log-size truncation after hook block or failure. |
-| Capability | instance of | Local MCP server flooded standard output: terminal freeze and ignored Ctrl+C fixed | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Local MCP server flooded standard output: terminal freeze and ignored Ctrl+C fixed | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Local MCP server flooded standard output: terminal freeze and ignored Ctrl+C fixed | 集成 | MCP HTTP / SSE / WebSocket 远程传输 | Mounted on existing MCP transport anchor alongside recorded remote SSE behavior; local stdout flood remains a separate transport condition. |
-| Session | instance of | Prompt or piped input with an @ followed by a very long unbroken string: long-freeze condition fixed | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Prompt or piped input with an @ followed by a very long unbroken string: long-freeze condition fixed | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Prompt or piped input with an @ followed by a very long unbroken string: long-freeze condition fixed | 依赖 | 本地 transcript 会话记录 | Mounted on the local session transcript anchor as an input-loading regression boundary. |
-| Session | instance of | Remote Control session waiting on a dialog or MCP question no longer shown as running in Desktop, VS Code or Agent SDK | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Remote Control session waiting on a dialog or MCP question no longer shown as running in Desktop, VS Code or Agent SDK | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Remote Control session waiting on a dialog or MCP question no longer shown as running in Desktop, VS Code or Agent SDK | 集成 | Remote Control 跨设备会话遥控 | Mounted on Remote Control channel anchor; applies to Desktop, VS Code and Agent SDK presentation. |
-| Session | instance of | Usage limit reset no longer reported as reached to Remote Control, IDE and SDK clients | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Usage limit reset no longer reported as reached to Remote Control, IDE and SDK clients | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Usage limit reset no longer reported as reached to Remote Control, IDE and SDK clients | 受边界约束 | Remote Control 跨设备会话遥控 | Mounted on Remote Control anchor; clients covered are Remote Control, IDE and SDK. |
-| MemoryFile | instance of | CLAUDE.md and rules files sent only once after EnterWorktree or resume under .claude/worktrees | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | CLAUDE.md and rules files sent only once after EnterWorktree or resume under .claude/worktrees | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE.md and rules files sent only once after EnterWorktree or resume under .claude/worktrees | 集成 | EnterWorktree 进入 Git Worktree 工具 | Mounted on EnterWorktree tool anchor; applies to moving into and resuming a .claude/worktrees worktree. |
-| Session | instance of | Tool calls that never ran after a declined permission prompt are not counted as done in claude.ai summary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Tool calls that never ran after a declined permission prompt are not counted as done in claude.ai summary | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Tool calls that never ran after a declined permission prompt are not counted as done in claude.ai summary | 受边界约束 | 本地 transcript 会话记录 | Mounted on transcript anchor; distinguishes declined and unexecuted calls from completed tool results. |
-| Tool | instance of | Bash edit diff no longer shows an unchanged symlink as edited after reading through it | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Bash edit diff no longer shows an unchanged symlink as edited after reading through it | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Bash edit diff no longer shows an unchanged symlink as edited after reading through it | 集成 | Glob 文件模式匹配工具 | Mounted on file-search/tool filesystem anchor as a Bash diff regression boundary. |
-| Session | instance of | /stats lag and transcript-keyboard freeze fixed for transcripts holding many damaged lines | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | /stats lag and transcript-keyboard freeze fixed for transcripts holding many damaged lines | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /stats lag and transcript-keyboard freeze fixed for transcripts holding many damaged lines | 受边界约束 | 本地 transcript 会话记录 | Mounted on transcript anchor; covers resume, /stats reading and large diagnostic output as public performance conditions. |
-| ModelService | instance of | Family name in --fallback-model retained when availableModels allows only an older version | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Family name in --fallback-model retained when availableModels allows only an older version | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Family name in --fallback-model retained when availableModels allows only an older version | 集成 | Unavailable requested model falls back to an older available model; auto mode accepts only accepted models | Mounted on existing unavailable-model fallback rule anchor. |
-| Session | instance of | Cloud session failing when gateway refused default model and non-enforced availableModels named neither it nor an older model | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Cloud session failing when gateway refused default model and non-enforced availableModels named neither it nor an older model | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Cloud session failing when gateway refused default model and non-enforced availableModels named neither it nor an older model | 依赖 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Mounted on third-party provider capability anchor as a cloud model refusal regression. |
-| ModelService | instance of | Enforced older-model list on Agent Platform and Foundry steps down to next listed family model when first is refused | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Enforced older-model list on Agent Platform and Foundry steps down to next listed family model when first is refused | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Enforced older-model list on Agent Platform and Foundry steps down to next listed family model when first is refused | 集成 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | Mounted on GCP Agent Platform deployment anchor; behavior also applies to Foundry per changelog wording. |
-| ModelService | instance of | Bedrock and Vertex startup model upgrade offer no longer names a model omitted by the availableModels list | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Bedrock and Vertex startup model upgrade offer no longer names a model omitted by the availableModels list | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Bedrock and Vertex startup model upgrade offer no longer names a model omitted by the availableModels list | 受边界约束 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Mounted on provider/Mantle anchor; Bedrock and Vertex offer availability is governed by availableModels. |
-| ModelService | instance of | Bedrock sub-agents use the model's own profile outside the parent region when account lists no parent-region profile | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Bedrock sub-agents use the model's own profile outside the parent region when account lists no parent-region profile | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Bedrock sub-agents use the model's own profile outside the parent region when account lists no parent-region profile | 依赖 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Mounted on Bedrock provider anchor; applies to sub-agent model profile region selection. |
-| ModelService | instance of | Foundry session uses newest allowed version under built-in or mapped name when admin list blocks the version sonnet, opus or haiku points to | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Foundry session uses newest allowed version under built-in or mapped name when admin list blocks the version sonnet, opus or haiku points to | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Foundry session uses newest allowed version under built-in or mapped name when admin list blocks the version sonnet, opus or haiku points to | 受边界约束 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | Mounted on Microsoft Foundry deployment anchor; aliases covered are sonnet, opus and haiku. |
-| ModelService | instance of | Bedrock Mantle sonnet alias resolves to Sonnet 5, not Haiku 4.5; account without Sonnet 5 gets an explicit enablement error | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | 归类为 | Bedrock Mantle sonnet alias resolves to Sonnet 5, not Haiku 4.5; account without Sonnet 5 gets an explicit enablement error | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Bedrock Mantle sonnet alias resolves to Sonnet 5, not Haiku 4.5; account without Sonnet 5 gets an explicit enablement error | 集成 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Mounted on Mantle provider anchor; alias mapping and error condition are official changelog facts. |
-| Session | instance of | Windows company PC startup exiting with no output stability fix | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Windows company PC startup exiting with no output stability fix | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Windows company PC startup exiting with no output stability fix | 集成 | Claude Code CLI | Mounted on CLI product anchor as a Windows startup stability boundary. |
-| Tool | instance of | /install-github-app no longer ticks a workflow again after going back with Esc | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | /install-github-app no longer ticks a workflow again after going back with Esc | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /install-github-app no longer ticks a workflow again after going back with Esc | 集成 | Skill / Plugin 检索与执行 | Mounted on existing command/tool capability anchor for the install-github-app wizard. |
-| Capability | instance of | Broken or interrupted non-streaming retry no longer surfaces raw JSON Parse error or aborted-operation API text | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Broken or interrupted non-streaming retry no longer surfaces raw JSON Parse error or aborted-operation API text | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Broken or interrupted non-streaming retry no longer surfaces raw JSON Parse error or aborted-operation API text | 受边界约束 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Mounted on provider capability anchor as a non-streaming retry error boundary. |
-| PermissionBoundary | instance of | Esc means computer-use stop instead of reaching an allowed app popup when Claude Code or allowed app window is front on macOS | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Esc means computer-use stop instead of reaching an allowed app popup when Claude Code or allowed app window is front on macOS | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Esc means computer-use stop instead of reaching an allowed app popup when Claude Code or allowed app window is front on macOS | 受边界约束 | Computer use Screen Recording permission prompt restart and chat resume | Mounted on existing macOS computer-use permission boundary anchor. |
-| SecurityBoundary | instance of | Helper command such as an API key helper running past its time limit no longer causes a rare hang | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Helper command such as an API key helper running past its time limit no longer causes a rare hang | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Helper command such as an API key helper running past its time limit no longer causes a rare hang | 受边界约束 | claude auth login 登录命令（--email/--sso/--console） | Mounted on auth login CLI anchor; helper examples are public changelog wording only. |
-| HookEvent | instance of | PromptHint hook hint omits selected-text hint when fullscreen footer has a right-hand label | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | PromptHint hook hint omits selected-text hint when fullscreen footer has a right-hand label | 类到实例的层级归类关系，供按类查询其全部实例 |
 | PromptHint hook hint omits selected-text hint when fullscreen footer has a right-hand label | 集成 | Hooks 生命周期钩子 | Mounted on Hooks lifecycle anchor as a PromptHint input-shape boundary. |
-| HookEvent | instance of | PreToolUse hook ask reason now shown on terminal Read, Grep, Glob, Edit and Write permission prompts | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | PreToolUse hook ask reason now shown on terminal Read, Grep, Glob, Edit and Write permission prompts | 类到实例的层级归类关系，供按类查询其全部实例 |
 | PreToolUse hook ask reason now shown on terminal Read, Grep, Glob, Edit and Write permission prompts | 暴露能力 | Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse） | Mounted on tool-call hook cadence; exposed reason appears in terminal file-tool permission prompts. |
-| Plugin | instance of | temp_* folders no longer pile up in ~/.claude/plugins/cache after a downloaded plugin cannot be copied into place | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | temp_* folders no longer pile up in ~/.claude/plugins/cache after a downloaded plugin cannot be copied into place | 类到实例的层级归类关系，供按类查询其全部实例 |
 | temp_* folders no longer pile up in ~/.claude/plugins/cache after a downloaded plugin cannot be copied into place | 依赖 | Windows plugin marketplace file-lock retry | Mounted on existing plugin marketplace Windows file-lock improvement anchor. |
-| Capability | instance of | --effort ignored at interactive session start with --environment when CLAUDE_CODE_EFFORT_LEVEL already sets the same level | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | --effort ignored at interactive session start with --environment when CLAUDE_CODE_EFFORT_LEVEL already sets the same level | 类到实例的层级归类关系，供按类查询其全部实例 |
 | --effort ignored at interactive session start with --environment when CLAUDE_CODE_EFFORT_LEVEL already sets the same level | 依赖 | Model switch preserves previous model saved effort when new model has none | Mounted on existing effort-preservation entry; covers interactive --environment startup only. |
-| AgentSDK | instance of | SessionStore.append required method: ordered transcript-entry batch write | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SessionStore.append required method: ordered transcript-entry batch write | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore.append required method: ordered transcript-entry batch write | 集成 | SessionStore external transcript adapter interface | Mounted on the external SessionStore adapter anchor; append is one of the two required interface methods. |
-| AgentSDK | instance of | SessionStore.load required method: read transcript entries back for resume | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SessionStore.load required method: read transcript entries back for resume | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore.load required method: read transcript entries back for resume | 集成 | SessionStore external transcript adapter interface | Mounted on the external SessionStore adapter anchor; load is the companion required method to append. |
-| AgentSDK | instance of | SessionStore conformance suite skips optional-method tests when an adapter omits them | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SessionStore conformance suite skips optional-method tests when an adapter omits them | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore conformance suite skips optional-method tests when an adapter omits them | 受边界约束 | SessionStore adapter conformance suite checks append, load and optional method contract | Hangs on the existing conformance-suite anchor; optional omission is allowed and exercised by skipping its contract tests. |
-| AgentSDK | instance of | Structured output outputFormat / output_format option: json_schema type and schema object | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Structured output outputFormat / output_format option: json_schema type and schema object | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Structured output outputFormat / output_format option: json_schema type and schema object | 集成 | Structured output JSON Schema, Zod and Pydantic schema boundary | Mounted on the existing schema-runtime anchor; records the language-specific option names and option object fields. |
-| Tool | instance of | StructuredOutput tool call: injected schema-returning tool call and paired tool_result block | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | StructuredOutput tool call: injected schema-returning tool call and paired tool_result block | 类到实例的层级归类关系，供按类查询其全部实例 |
 | StructuredOutput tool call: injected schema-returning tool call and paired tool_result block | 集成 | Structured output validation re-prompts and returns error after retry limit | Hangs on the existing validation retry/error anchor; records the injected tool call and paired result block boundary. |
-| SecurityBoundary | instance of | JSON Schema format keyword accepted as annotation and not enforced by the SDK validator | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | JSON Schema format keyword accepted as annotation and not enforced by the SDK validator | 类到实例的层级归类关系，供按类查询其全部实例 |
 | JSON Schema format keyword accepted as annotation and not enforced by the SDK validator | 受边界约束 | Structured output draft-07 schema validation and Zod/Pydantic typed parse | Mounted on the draft-07 typed parse anchor; distinguishes supported schema constraints from non-enforced format annotations. |
-| Capability | instance of | Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests | 暴露能力 | Todo lifecycle states and structured progress-change observation | Hangs on the lifecycle/progress anchor; creation conditions complement the existing pending, in_progress, completed and deleted status records. |
-| Tool | instance of | Todo activeForm: optional in-progress display label carried by task tracker state | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Todo activeForm: optional in-progress display label carried by task tracker state | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Todo activeForm: optional in-progress display label carried by task tracker state | 集成 | TaskUpdate 任务状态更新工具 | Mounted on TaskUpdate anchor; activeForm is a display label rather than a separate lifecycle status. |
-| AgentSDK | instance of | Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type | 集成 | TaskCreate 任务清单创建工具 | Hangs on TaskCreate anchor as the companion notification message type for task-tracking streams. |
-| Capability | instance of | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | 集成 | Tool Search 工具目录上下文预算与按需加载 | Mounted on the catalog context-budget anchor; records remote MCP and custom SDK MCP inclusion in the registered-tool set. |
-| SecurityBoundary | instance of | Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results | 受边界约束 | Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH | Hangs on the model-support/defaults anchor; complements the existing platform and beta-header availability boundary. |
-| Session | instance of | Worktree name reuse: existing named worktree opens instead of a fresh clone | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Worktree name reuse: existing named worktree opens instead of a fresh clone | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Worktree name reuse: existing named worktree opens instead of a fresh clone | 集成 | Common workflow: run parallel sessions with worktrees prompt recipe | Mounted on the parallel worktree recipe anchor; distinguishes opening an existing named worktree from creating a new branch checkout. |
-| CIIntegration | instance of | Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit | 集成 | Common workflow: run parallel sessions with worktrees prompt recipe | Hangs on the worktree parallel workflow anchor; covers PR/MR source selection rather than code-review subagent behavior. |
-| Tool | instance of | Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard | 集成 | Custom tool definition: name, description, input schema and validated handler | Mounted on the custom-tool definition anchor; complements the existing single definition, annotation and error boundary records. |
-| Capability | instance of | Settings env variable removal: running session retains value; unset applies only at next launch | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Settings env variable removal: running session retains value; unset applies only at next launch | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Settings env variable removal: running session retains value; unset applies only at next launch | 受边界约束 | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions | Hangs on the settings-file env application anchor; records deletion/removal lifecycle separately from shell-versus-file precedence. |
-| RepositoryArtifact | instance of | SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories | 类到实例的层级归类关系，供按类查询其全部实例 |
+| RepositoryArtifact | 归类为 | SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories | 捆绑 | SessionStore external transcript adapter interface | Mounted on the external SessionStore adapter anchor; complements the existing object-store, key-value, relational/document and in-memory adapter model entries. |
-| SecurityBoundary | instance of | Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing | 受边界约束 | Teammate 独立队友会话 | Team session-scope boundary hangs on the existing teammate anchor. |
-| SecurityBoundary | instance of | Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates | 受边界约束 | Team lead 团队主会话（协调者） | Nested-team prohibition hangs on the existing lead anchor. |
-| SecurityBoundary | instance of | Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer | 受边界约束 | Team lead 团队主会话（协调者） | Fixed-lead boundary hangs on the existing lead anchor. |
-| SecurityBoundary | instance of | In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process | 类到实例的层级归类关系，供按类查询其全部实例 |
 | In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process | 受边界约束 | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | Subagent foreground boundary hangs on the existing in-process teammate limitation anchor. |
-| SecurityBoundary | instance of | Claude Action OIDC federation requires workflow id-token: write permission | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Claude Action OIDC federation requires workflow id-token: write permission | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude Action OIDC federation requires workflow id-token: write permission | 受边界约束 | anthropics/claude-code-action | OIDC token permission hangs on the existing Claude Code Action anchor. |
-| CIIntegration | instance of | Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow | 集成 | anthropics/claude-code-action | Organization rollout configuration hangs on the existing Action integration anchor. |
-| SecurityBoundary | instance of | Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity | 受边界约束 | GitHub Action 自动化模式 | Schedule branch and activity boundary hangs on the existing Action automation anchor. |
-| Capability | instance of | Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install | 暴露能力 | Action 常用输入参数集 | Skill prompt invocation hangs on the existing Action input-parameter anchor. |
-| Session | instance of | Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | Rewind keyboard boundary hangs on the existing rewind action anchor. |
-| Session | instance of | Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting | 集成 | 检查点随会话持久化，恢复后仍可 /rewind | Returned-message boundary hangs on the existing persistent checkpoint anchor. |
-| Session | instance of | Rewind after /clear exposes a previous-session resume entry until exit or another session resumes | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Rewind after /clear exposes a previous-session resume entry until exit or another session resumes | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Rewind after /clear exposes a previous-session resume entry until exit or another session resumes | 集成 | 检查点回溯 Checkpointing | Cleared-session rewind entry hangs on the existing checkpoint session anchor. |
-| Session | instance of | Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | Summary preservation boundary hangs on the existing rewind action anchor. |
-| `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | 集成关联 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Spinner wording follows the existing settings precedence stack. |
+| `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Spinner wording follows the existing settings precedence stack. |
 | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | Managed-settings source remains distinct from the spinner verb configuration. |
 | NotebookEdit refuses changing an attachment-bearing cell to a code cell | 受边界约束 | NotebookEdit Jupyter 单元格编辑工具 | The refusal boundary hangs on the existing NotebookEdit tool anchor. |
 | NotebookEdit refuses changing an attachment-bearing cell to a code cell | 受边界约束 | NotebookEdit 拒绝把附件单元格改为代码 | Cell attachment refusal is grouped with the existing NotebookEdit attachment boundary. |
-| Artifact deck/design retains migrated design-system README file load list | 集成关联 | Artifact 制品发布工具 | Design-system file retention hangs on the existing Artifact tool anchor. |
+| Artifact deck/design retains migrated design-system README file load list | 集成 | Artifact 制品发布工具 | Design-system file retention hangs on the existing Artifact tool anchor. |
 | Artifact deck/design retains migrated design-system README file load list | 依赖 | Artifact 幻灯片与设计遗漏组织设计系统修复 | The retained design-system list is grouped with the existing Artifact design-system boundary entry. |
-| VS Code spinnerVerbs loaded from user and managed settings | 集成关联 | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | The VS Code fix applies to the existing spinnerVerbs configuration anchor. |
+| VS Code spinnerVerbs loaded from user and managed settings | 集成 | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | The VS Code fix applies to the existing spinnerVerbs configuration anchor. |
 | VS Code spinnerVerbs loaded from user and managed settings | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | Managed settings source is preserved as the existing managed settings anchor. |
 | Command skill chaining: up to six skills in one message | 依赖 | 可复用技能工作流 | Skill chaining hangs on the existing reusable skill workflow anchor. |
-| Command while Claude responds: queue versus immediate command handling | 集成关联 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | Command queue timing hangs on the existing session interaction anchor. |
-| Artifact republished to the same URL; another session needs URL or /artifacts attachment | 集成关联 | Artifact published as a private interactive web page rather than terminal text | Same-URL republish hangs on the existing private artifact page anchor. |
+| Command while Claude responds: queue versus immediate command handling | 集成 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | Command queue timing hangs on the existing session interaction anchor. |
+| Artifact republished to the same URL; another session needs URL or /artifacts attachment | 集成 | Artifact published as a private interactive web page rather than terminal text | Same-URL republish hangs on the existing private artifact page anchor. |
 | Artifact gallery and /artifacts owner-plus-shared session picker | 暴露能力 | Artifact 制品发布工具 | Gallery and picker actions hang on the existing artifact tool anchor. |
 | Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge | 受边界约束 | Artifact published as a private interactive web page rather than terminal text | Viewer/editor sharing boundary hangs on the existing artifact page anchor. |
 | CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS=0 disables one-step publish edits | 受边界约束 | Artifact 制品发布工具 | Publish-edit environment gate hangs on the existing artifact tool anchor. |
@@ -6162,7 +6172,7 @@
 | SessionStore method contract: append and load required; four methods optional | 实现 | SessionStore.append required method: ordered transcript-entry batch write | Method contract anchors the existing required append method. |
 | SessionStore method contract: append and load required; four methods optional | 实现 | SessionStore.listSessions optional project-session listing method | Optional method grouping anchors the existing listSessions anchor. |
 | Fresh-session dual-write durability: local transcript outlives run; store receives mirror copy | 依赖 | SessionStore local-first dual-write: external store mirrors local transcript | Durability copy rule hangs on the existing dual-write anchor. |
-| Custom tool availability versus approval permission: tools, allowedTools and disallowedTools layers | 集成关联 | Agent SDK custom tool annotations and per-tool approval/access policy | Availability/permission layers hang on the existing custom-tool access-policy anchor. |
+| Custom tool availability versus approval permission: tools, allowedTools and disallowedTools layers | 集成 | Agent SDK custom tool annotations and per-tool approval/access policy | Availability/permission layers hang on the existing custom-tool access-policy anchor. |
 | TypeScript custom-tool permission_policy: always_ask reaches callback; always_deny blocks tool | 受边界约束 | SDK in-process MCP server wraps custom tools inside the host application | Per-tool policy hangs on the existing in-process custom MCP server anchor. |
 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership | 集成 | SDK agent loop message types（System/Assistant/User/Stream/Result） | Stream subagent messages join the documented SDK agent-loop message types. |
 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership | 委派 | --forward-subagent-text 子代理文本与思考块转发 | Forwarding control applies to subagent/skill message output already carried by parent_tool_use_id. |
@@ -6182,214 +6192,214 @@
 | Structured-output failure subtype and is_error/absent structured_output result checks | 集成 | Structured output validation re-prompts and returns error after retry limit | Result subtype and absent-output checks extend the structured-output retry failure boundary. |
 | TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair | 集成 | Todo lifecycle states and structured progress-change observation | Stream create/update observation is a monitoring view over the documented todo lifecycle. |
 | TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair | 依赖 | TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id | Tracker correlation still relies on the paired tool_use_result task ID captured separately from streamed TaskCreate input. |
-| Supervisor process hosts each background session as its own Claude Code process | integrates_with | 从 Shell 派发代理会话（Dispatch from shell） | Supervisor process model anchored to existing shell dispatch entry. |
-| Supervisor roster, daemon log, session state.json, scratch tmp directory and CLAUDE_JOB_DIR storage boundary | integrates_with | claude daemon status 监督进程状态诊断 | State storage layout anchored to existing daemon status diagnostic entry. |
-| Dispatch prompt prefixes select subagent, repository, command, shell job or existing PR row | integrates_with | 从 Shell 派发代理会话（Dispatch from shell） | Dispatch prefix grammar anchored to existing shell dispatch entry. |
-| Repository, registered worktree, existing-session and grouped-row target directory selection | integrates_with | 从 Shell 派发代理会话（Dispatch from shell） | Target directory selection anchored to existing shell dispatch entry. |
-| Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary | integrates_with | Agent view 附着到会话（Attach to a session） | Background work carryover boundary anchored to existing attach-session entry. |
-| MCP, settings, setting sources, add-dir, plugin dir, fallback model and session-added directories carried into background | constrained_by | 从 Shell 派发代理会话（Dispatch from shell） | Carried launch-flag boundary anchored to existing shell dispatch entry. |
-| Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags | integrates_with | claude agents 代理视图（后台会话监控与派发） | Dispatch default flag boundary anchored to existing agents-view CLI entry. |
-| claude agents --json session array: state, busy/waiting/idle status, waitingFor, pid and sessionId fields | integrates_with | claude agents 代理视图（后台会话监控与派发） | JSON session-state array anchored to existing agents-view CLI entry. |
-| Supervisor reconnect within about one minute after stop, restart after auto-update, and restart stalled or exited session processes | integrates_with | claude daemon status 监督进程状态诊断 | Supervisor reconnect and restart boundary anchored to existing daemon status entry. |
-| Custom tool structuredContent optional JSON object separate from content array; Python @tool forwards only content and is_error | integrates_with | Custom tool definition: name, description, input schema and validated handler | structuredContent result field anchored to existing custom-tool definition entry. |
-| prompt.change Mod hook fires when prompt text changes without a typed edit | integrates_with | Mod event matcher filter narrows on() hook event handling | prompt.change Mod hook anchored to existing Mod matcher-filter entry. |
-| Capability | instance of | /goal evaluator: session-configured provider, small fast model and tool-free verdict | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Supervisor process hosts each background session as its own Claude Code process | 集成 | 从 Shell 派发代理会话（Dispatch from shell） | Supervisor process model anchored to existing shell dispatch entry. |
+| Supervisor roster, daemon log, session state.json, scratch tmp directory and CLAUDE_JOB_DIR storage boundary | 集成 | claude daemon status 监督进程状态诊断 | State storage layout anchored to existing daemon status diagnostic entry. |
+| Dispatch prompt prefixes select subagent, repository, command, shell job or existing PR row | 集成 | 从 Shell 派发代理会话（Dispatch from shell） | Dispatch prefix grammar anchored to existing shell dispatch entry. |
+| Repository, registered worktree, existing-session and grouped-row target directory selection | 集成 | 从 Shell 派发代理会话（Dispatch from shell） | Target directory selection anchored to existing shell dispatch entry. |
+| Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary | 集成 | Agent view 附着到会话（Attach to a session） | Background work carryover boundary anchored to existing attach-session entry. |
+| MCP, settings, setting sources, add-dir, plugin dir, fallback model and session-added directories carried into background | 受边界约束 | 从 Shell 派发代理会话（Dispatch from shell） | Carried launch-flag boundary anchored to existing shell dispatch entry. |
+| Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags | 集成 | claude agents 代理视图（后台会话监控与派发） | Dispatch default flag boundary anchored to existing agents-view CLI entry. |
+| claude agents --json session array: state, busy/waiting/idle status, waitingFor, pid and sessionId fields | 集成 | claude agents 代理视图（后台会话监控与派发） | JSON session-state array anchored to existing agents-view CLI entry. |
+| Supervisor reconnect within about one minute after stop, restart after auto-update, and restart stalled or exited session processes | 集成 | claude daemon status 监督进程状态诊断 | Supervisor reconnect and restart boundary anchored to existing daemon status entry. |
+| Custom tool structuredContent optional JSON object separate from content array; Python @tool forwards only content and is_error | 集成 | Custom tool definition: name, description, input schema and validated handler | structuredContent result field anchored to existing custom-tool definition entry. |
+| prompt.change Mod hook fires when prompt text changes without a typed edit | 集成 | Mod event matcher filter narrows on() hook event handling | prompt.change Mod hook anchored to existing Mod matcher-filter entry. |
+| Capability | 归类为 | /goal evaluator: session-configured provider, small fast model and tool-free verdict | 类到实例的层级归类关系，供按类查询其全部实例 |
 | /goal evaluator: session-configured provider, small fast model and tool-free verdict | 依赖 | /goal 目标条件检查（独立模型逐轮校验完成条件） | Evaluator model boundary hangs on the existing goal condition anchor. |
-| Capability | instance of | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks | 依赖 | /goal evaluator verdicts: not yet met, met, impossible | Global small-model variable boundary hangs on the existing goal verdict anchor. |
-| Capability | instance of | Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector | 集成 | OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event | Multi-agent telemetry filtering hangs on the existing resource-attribute anchor. |
-| IntegrationArtifact | instance of | Agent traces expose interaction, request, tool and hook spans for reading an agent run | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | Agent traces expose interaction, request, tool and hook spans for reading an agent run | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agent traces expose interaction, request, tool and hook spans for reading an agent run | 暴露能力 | Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans | Trace-reading surface hangs on the existing enhanced agent-loop span anchor. |
-| AgentSDK | instance of | system/init plugins array and plugin_errors array record loaded plugins versus load failures | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | system/init plugins array and plugin_errors array record loaded plugins versus load failures | 类到实例的层级归类关系，供按类查询其全部实例 |
 | system/init plugins array and plugin_errors array record loaded plugins versus load failures | 集成 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership | Init plugin/error fields hang on the existing headless stream-event anchor. |
-| AgentSDK | instance of | system/plugin_install stream event reports started, installed, failed and completed marketplace install states | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | system/plugin_install stream event reports started, installed, failed and completed marketplace install states | 类到实例的层级归类关系，供按类查询其全部实例 |
 | system/plugin_install stream event reports started, installed, failed and completed marketplace install states | 集成 | system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure | Plugin install event states hang on the existing headless system-event anchor. |
-| Skill | instance of | Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Skill | 归类为 | Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer | 集成 | 工作流：管道输入与非交互批处理 | Scripted reviewer pattern hangs on the existing non-interactive pipe workflow anchor. |
-| AgentSDK | instance of | system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it | 类到实例的层级归类关系，供按类查询其全部实例 |
 | system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it | 暴露能力 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership | Init metadata and startup-event precedence hang on the existing headless stream anchor. |
-| PluginSkill | instance of | Per-directory skills under .claude/skills scope a package or subsystem and load on demand | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PluginSkill | 归类为 | Per-directory skills under .claude/skills scope a package or subsystem and load on demand | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Per-directory skills under .claude/skills scope a package or subsystem and load on demand | 集成 | Skill + Subagent composition: reusable skill spawns isolated parallel workers | Per-directory skill layout hangs on the existing skill composition anchor. |
-| PluginSkill | instance of | Skill discovery reads name and description; only the chosen skill's full content enters context | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PluginSkill | 归类为 | Skill discovery reads name and description; only the chosen skill's full content enters context | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Skill discovery reads name and description; only the chosen skill's full content enters context | 依赖 | Skill + MCP composition: MCP connection supplied, skill documents usage patterns | Discovery-on-demand loading boundary hangs on the existing skill/MCP composition anchor. |
-| PermissionBoundary | instance of | Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels | 受边界约束 | Skill + Subagent composition: reusable skill spawns isolated parallel workers | Skill filesystem scope hangs on the existing skill composition anchor as a boundary. |
-| PermissionBoundary | instance of | skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice | 类到实例的层级归类关系，供按类查询其全部实例 |
 | skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice | 受边界约束 | 网络路径读取的独立权限检查与凭证外发边界 | Auto-mode notice suppression hangs on the existing permission boundary anchor. |
-| SecurityBoundary | instance of | sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only | 类到实例的层级归类关系，供按类查询其全部实例 |
 | sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | Managed read-path lock hangs on the existing filesystem isolation anchor. |
-| SecurityBoundary | instance of | sandbox.credentials.files: deny or mask credential files for sandboxed commands | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | sandbox.credentials.files: deny or mask credential files for sandboxed commands | 类到实例的层级归类关系，供按类查询其全部实例 |
 | sandbox.credentials.files: deny or mask credential files for sandboxed commands | 受边界约束 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | Credential-file protection entries hang on the existing credential masking anchor. |
-| SecurityBoundary | instance of | sandbox.credentials.envVars: remove or mask credential environment variables | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | sandbox.credentials.envVars: remove or mask credential environment variables | 类到实例的层级归类关系，供按类查询其全部实例 |
 | sandbox.credentials.envVars: remove or mask credential environment variables | 受边界约束 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | Credential-variable protection entries hang on the existing credential masking anchor. |
-| SecurityBoundary | instance of | sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands | 类到实例的层级归类关系，供按类查询其全部实例 |
 | sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | Per-path socket allowlist hangs on the existing network isolation anchor. |
-| IntegrationArtifact | instance of | sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments | 类到实例的层级归类关系，供按类查询其全部实例 |
 | sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments | 依赖 | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter | Alternate ripgrep runtime dependency hangs on the existing sandbox dependency artifact. |
-| Capability | instance of | bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback | 类到实例的层级归类关系，供按类查询其全部实例 |
 | bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback | 依赖 | Bash/PowerShell 输出流式落盘与读回限额 | Inline output size setting hangs on the existing Bash output limit capability anchor. |
-| Capability | instance of | API_TIMEOUT_MS：单次 API 请求响应头等待上限 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | API_TIMEOUT_MS：单次 API 请求响应头等待上限 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | API_TIMEOUT_MS：单次 API 请求响应头等待上限 | 集成 | 环境变量与设置键配对覆盖 | API timeout variable pairs with settings/configuration precedence and request lifecycle. |
-| SecurityBoundary | instance of | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 | 受边界约束 | 权限与沙箱边界 | Streaming idle timeout boundary remains a runtime safety/availability constraint. |
-| Capability | instance of | CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点 | 集成 | 检查点回溯 Checkpointing | Disable-file-checkpoint variable attaches to existing checkpoint session capability. |
-| Capability | instance of | CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖 | 集成 | 插件打包单元 | Plugin root directory override hangs on existing plugin packaging/load group. |
-| Capability | instance of | CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载 | 集成 | 插件打包单元 | Session plugin directory loading hangs on existing plugin load capability. |
-| Capability | instance of | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 | 集成 | 插件打包单元 | Container plugin seed directories hang on existing plugin distribution group. |
-| SecurityBoundary | instance of | CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 | 受边界约束 | 权限与沙箱边界 | Process launcher inheritance and settings-scope limit is a process-launch configuration boundary. |
-| SecurityBoundary | instance of | CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界 | 受边界约束 | 权限与沙箱边界 | Internal temp override retains the sandbox short-path fallback boundary. |
-| Capability | instance of | CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警 | 集成 | 压缩、清理与上下文窗口管理 | Resource warning threshold attaches to existing session context/resource-management anchor. |
-| Capability | instance of | CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警 | 集成 | 压缩、清理与上下文窗口管理 | Memory warning threshold attaches to existing session resource-management anchor. |
-| Capability | instance of | CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 | 集成 | 压缩、清理与上下文窗口管理 | Idle-compaction token threshold attaches to existing compaction anchor. |
-| Capability | instance of | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | Host resource attributes hang on existing OTel resource-attribute capability. |
-| Capability | instance of | CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量 | 集成 | 动态工作流关闭范围：个人 / 托管组织设置 | Workflow-disable variable hangs on existing workflow scope anchor. |
-| Capability | instance of | CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量 | 集成 | disableBundledSkills 内置技能关闭设置 | Bundled-skills disable variable hangs on existing bundled-skills setting anchor. |
-| PluginSkill | instance of | virtualText：Mod 提示框装饰文本且不进入草稿/提交提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PluginSkill | 归类为 | virtualText：Mod 提示框装饰文本且不进入草稿/提交提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | virtualText：Mod 提示框装饰文本且不进入草稿/提交提示 | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | virtualText decoration hangs on existing Mod hooks module group. |
-| Capability | instance of | feedbackDrafts 设置：关闭 SendFeedback 反馈草稿 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | feedbackDrafts 设置：关闭 SendFeedback 反馈草稿 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | feedbackDrafts 设置：关闭 SendFeedback 反馈草稿 | 集成 | SendFeedback 反馈草稿工具 | feedbackDrafts toggle hangs on existing SendFeedback tool record. |
-| Capability | instance of | SessionStore.delete optional method: main-key deletion cascades subkeys and summary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | SessionStore.delete optional method: main-key deletion cascades subkeys and summary | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore.delete optional method: main-key deletion cascades subkeys and summary | 集成 | SessionStore external transcript adapter interface | Optional adapter delete operation hangs on the existing SessionStore external adapter anchor. |
-| Surface | instance of | deleteSession SDK operation routes to the optional SessionStore.delete adapter method | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | deleteSession SDK operation routes to the optional SessionStore.delete adapter method | 类到实例的层级归类关系，供按类查询其全部实例 |
 | deleteSession SDK operation routes to the optional SessionStore.delete adapter method | 委派 | SessionStore.delete optional method: main-key deletion cascades subkeys and summary | SDK deletion operation hangs on the optional adapter delete method. |
-| Capability | instance of | foldSessionSummary helper derives main-session summary entries from append batches | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | foldSessionSummary helper derives main-session summary entries from append batches | 类到实例的层级归类关系，供按类查询其全部实例 |
 | foldSessionSummary helper derives main-session summary entries from append batches | 依赖 | SessionStore.listSessionSummaries optional metadata listing method | Summary fold helper hangs on the existing session summary listing method. |
-| Capability | instance of | Custom-tool resource block uri field identifies the referenced resource | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Custom-tool resource block uri field identifies the referenced resource | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Custom-tool resource block uri field identifies the referenced resource | 集成 | Custom-tool resource block: URI-identified inline text or blob content | Resource URI field hangs on the existing custom-tool resource block anchor. |
-| Capability | instance of | Custom-tool resource block text field carries inline plaintext resource content | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Custom-tool resource block text field carries inline plaintext resource content | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Custom-tool resource block text field carries inline plaintext resource content | 集成 | Custom-tool resource block uri field identifies the referenced resource | Inline resource text field hangs on the resource URI field record. |
-| Capability | instance of | Custom-tool resource block blob field carries inline binary resource payload | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Custom-tool resource block blob field carries inline binary resource payload | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Custom-tool resource block blob field carries inline binary resource payload | 集成 | Custom-tool resource block uri field identifies the referenced resource | Inline resource blob field hangs on the resource URI field record. |
-| Capability | instance of | Custom-tool resource block mimeType field declares the inline resource media type | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Custom-tool resource block mimeType field declares the inline resource media type | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Custom-tool resource block mimeType field declares the inline resource media type | 集成 | Custom-tool resource block uri field identifies the referenced resource | Resource media-type field hangs on the resource URI field record. |
-| Capability | instance of | Custom-tool resource_link result block associates a referenced resource with linked content | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Custom-tool resource_link result block associates a referenced resource with linked content | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Custom-tool resource_link result block associates a referenced resource with linked content | 集成 | Tool result content array accepts text, image, audio, resource and resource_link blocks | Resource-link block hangs on the existing tool-result content block type anchor. |
-| Capability | instance of | ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand | 类到实例的层级归类关系，供按类查询其全部实例 |
 | ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand | 集成 | ToolSearch 延迟工具检索加载工具 | Deferred custom-tool schema behavior hangs on the existing ToolSearch anchor. |
-| Capability | instance of | outputStyle setting selects a built-in or custom output style by name | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | outputStyle setting selects a built-in or custom output style by name | 类到实例的层级归类关系，供按类查询其全部实例 |
 | outputStyle setting selects a built-in or custom output style by name | 集成 | Output style: session-wide role, tone and response format | Settings key hangs on the existing output-style role/tone/format capability. |
-| Capability | instance of | showThinkingSummaries exposes full extended-thinking summaries when expanded | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | showThinkingSummaries exposes full extended-thinking summaries when expanded | 类到实例的层级归类关系，供按类查询其全部实例 |
 | showThinkingSummaries exposes full extended-thinking summaries when expanded | 集成 | alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit | Thinking-summary display setting hangs on the existing extended-thinking setting anchor. |
-| PermissionMode | instance of | switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request | 类到实例的层级归类关系，供按类查询其全部实例 |
 | switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request | 依赖 | fallbackModel 有序回退模型链 | Flag-triggered model-switch policy hangs on the existing fallback-model anchor. |
-| Capability | instance of | ultracode starts sessions with workflow-first planning when supported | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | ultracode starts sessions with workflow-first planning when supported | 类到实例的层级归类关系，供按类查询其全部实例 |
 | ultracode starts sessions with workflow-first planning when supported | 集成 | effortSlider 快捷键动作（decrease/increase/toggleUltracode） | Session-start ultracode setting hangs on the existing effort/ultracode keybinding anchor. |
-| PermissionBoundary | instance of | allowManagedHooksOnly restricts hook execution to organization-deployed hooks | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | allowManagedHooksOnly restricts hook execution to organization-deployed hooks | 类到实例的层级归类关系，供按类查询其全部实例 |
 | allowManagedHooksOnly restricts hook execution to organization-deployed hooks | 受边界约束 | Hooks 生命周期钩子 | Managed-only hook policy hangs on the existing hooks lifecycle anchor. |
-| PermissionBoundary | instance of | strictKnownMarketplaces allowlists marketplace sources for add, install and update | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | strictKnownMarketplaces allowlists marketplace sources for add, install and update | 类到实例的层级归类关系，供按类查询其全部实例 |
 | strictKnownMarketplaces allowlists marketplace sources for add, install and update | 受边界约束 | 插件市场 marketplace.json 目录仓库 | Marketplace source allowlist hangs on the existing plugin marketplace anchor. |
-| Plugin | instance of | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans | 类到实例的层级归类关系，供按类查询其全部实例 |
 | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans | 集成 | Skill / Plugin 检索与执行 | Per-plugin enablement map hangs on the existing Skill/Plugin retrieval and execution anchor. |
-| Plugin | instance of | extraKnownMarketplaces pre-registers additional marketplace sources by name | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | extraKnownMarketplaces pre-registers additional marketplace sources by name | 类到实例的层级归类关系，供按类查询其全部实例 |
 | extraKnownMarketplaces pre-registers additional marketplace sources by name | 集成 | 插件市场 marketplace.json 目录仓库 | Pre-registered marketplace configuration hangs on the existing plugin marketplace anchor. |
-| Plugin | instance of | prependPlugins orders managed-plugin mods before every user-installed mod | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | prependPlugins orders managed-plugin mods before every user-installed mod | 类到实例的层级归类关系，供按类查询其全部实例 |
 | prependPlugins orders managed-plugin mods before every user-installed mod | 集成 | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans | Mod ordering list hangs on the existing per-plugin enablement configuration. |
-| Plugin | instance of | appendPlugins orders managed-plugin mods after every user-installed mod | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | appendPlugins orders managed-plugin mods after every user-installed mod | 类到实例的层级归类关系，供按类查询其全部实例 |
 | appendPlugins orders managed-plugin mods after every user-installed mod | 集成 | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans | Secondary mod ordering list hangs on the existing per-plugin enablement configuration. |
-| PermissionBoundary | instance of | allowedMcpServers allowlists MCP servers regardless of where the server definition appears | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | allowedMcpServers allowlists MCP servers regardless of where the server definition appears | 类到实例的层级归类关系，供按类查询其全部实例 |
 | allowedMcpServers allowlists MCP servers regardless of where the server definition appears | 受边界约束 | MCP Server 注册作用域（local/project/user）与配置文件 | MCP server allowlist hangs on the existing MCP registration-scope protocol anchor. |
-| PermissionBoundary | instance of | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | 受边界约束 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | Direct MCP skill policy hangs on the existing MCP-server skill entry. |
-| PermissionBoundary | instance of | disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle | 受边界约束 | Remote Control 跨设备会话遥控 | Remote Control availability policy hangs on the existing Remote Control product anchor. |
-| Capability | instance of | agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters | 类到实例的层级归类关系，供按类查询其全部实例 |
 | agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters | 通信 | Remote Control 跨设备会话遥控 | Push-notification preference hangs on the existing Remote Control/session channel anchor. |
-| SecurityBoundary | instance of | apiKeyHelper runs a shell command to produce rotating model-request credentials | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | apiKeyHelper runs a shell command to produce rotating model-request credentials | 类到实例的层级归类关系，供按类查询其全部实例 |
 | apiKeyHelper runs a shell command to produce rotating model-request credentials | 依赖 | allowedProviders 托管设置：限定可用 API 提供商 | Credential helper boundary hangs on the existing managed provider policy anchor. |
-| SecurityBoundary | instance of | otelHeadersHelper generates rotating OpenTelemetry export headers from a command | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | otelHeadersHelper generates rotating OpenTelemetry export headers from a command | 类到实例的层级归类关系，供按类查询其全部实例 |
 | otelHeadersHelper generates rotating OpenTelemetry export headers from a command | 依赖 | `OTEL_EXPORTER_OTLP_HEADERS`: OTLP exporter request headers and credential-masking boundary | Telemetry header helper hangs on the existing OTLP header/credential-masking boundary. |
-| PermissionBoundary | instance of | disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run | 受边界约束 | strictKnownMarketplaces allowlists marketplace sources for add, install and update | Sideload-flag rejection policy hangs on the existing marketplace source allowlist. |
-| Capability | instance of | `plansDirectory`: plan-mode plan files directory, relative to project root | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | `plansDirectory`: plan-mode plan files directory, relative to project root | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `plansDirectory`: plan-mode plan files directory, relative to project root | 集成 | 计划模式 Plan | Plan-file directory hangs on the existing Plan mode anchor. |
-| IntegrationArtifact | instance of | `prUrlTemplate`: internal review-tool URL template for rendered PR links | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | `prUrlTemplate`: internal review-tool URL template for rendered PR links | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `prUrlTemplate`: internal review-tool URL template for rendered PR links | 集成 | settings attribution:false 隐藏提交与 PR 署名 | Review-link template hangs on the existing commit/PR attribution setting anchor. |
-| Capability | instance of | `workflowSizeGuideline`: advisory agent-count guideline for generated dynamic workflows | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | `workflowSizeGuideline`: advisory agent-count guideline for generated dynamic workflows | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `workflowSizeGuideline`: advisory agent-count guideline for generated dynamic workflows | 集成 | 工作流代理规模指引（size guideline） | Settings key hangs on the existing workflow size-guideline concept. |
-| Capability | instance of | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing | 集成 | Skill / Plugin 检索与执行 | Skill listing budget setting hangs on the existing Skill/Plugin retrieval anchor. |
-| Capability | instance of | `skillListingMaxDescChars`: character cap on each listed skill description | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | `skillListingMaxDescChars`: character cap on each listed skill description | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `skillListingMaxDescChars`: character cap on each listed skill description | 集成 | Skill / Plugin 检索与执行 | Per-skill description character cap hangs on the existing Skill/Plugin retrieval anchor. |
-| PermissionBoundary | instance of | `disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | `disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands | 受边界约束 | Skill / Plugin 检索与执行 | Inline shell policy boundary hangs on the existing Skill/Plugin retrieval anchor. |
-| SecurityBoundary | instance of | `strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | `strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources | 受边界约束 | syncClaudeAiPlugins 与 claude.ai 插件同步开关 | Strict source-lock boundary hangs on the existing plugin synchronization anchor. |
-| Plugin | instance of | `pluginTrustMessage`: organization text appended to the pre-install plugin trust warning | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | `pluginTrustMessage`: organization text appended to the pre-install plugin trust warning | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `pluginTrustMessage`: organization text appended to the pre-install plugin trust warning | 集成 | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | Trust-warning custom text hangs on the existing plugin distribution anchor. |
-| Plugin | instance of | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID | 集成 | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | Persistent plugin configuration answers hang on the existing plugin distribution anchor. |
-| Capability | instance of | `includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | `includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate | 类到实例的层级归类关系，供按类查询其全部实例 |
 | `includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate | 集成 | settings attribution:false 隐藏提交与 PR 署名 | Git instruction inclusion gate hangs on the existing commit/PR attribution anchor. |
-| PermissionBoundary | instance of | policyHelper: startup executable derives managed session policy | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | policyHelper: startup executable derives managed session policy | 类到实例的层级归类关系，供按类查询其全部实例 |
 | policyHelper: startup executable derives managed session policy | 受边界约束 | Managed settings non-editable deployment source boundary | Policy helper hangs on the existing managed-settings deployment source anchor. |
-| SecurityBoundary | instance of | httpHookAllowedEnvVars lists environment variables an HTTP hook may expose | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | httpHookAllowedEnvVars lists environment variables an HTTP hook may expose | 类到实例的层级归类关系，供按类查询其全部实例 |
 | httpHookAllowedEnvVars lists environment variables an HTTP hook may expose | 受边界约束 | HTTP Hook 远端端点处理器（HTTP hooks） | HTTP hook environment-variable allowlist hangs on the existing HTTP hook endpoint anchor. |
-| SecurityBoundary | instance of | allowedHttpHookUrls restricts HTTP hook target URL patterns | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | allowedHttpHookUrls restricts HTTP hook target URL patterns | 类到实例的层级归类关系，供按类查询其全部实例 |
 | allowedHttpHookUrls restricts HTTP hook target URL patterns | 受边界约束 | HTTP Hook 远端端点处理器（HTTP hooks） | HTTP hook destination allowlist hangs on the existing HTTP hook endpoint anchor. |
-| PermissionBoundary | instance of | allowManagedMcpServersOnly locks the MCP allowlist to managed settings | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | allowManagedMcpServersOnly locks the MCP allowlist to managed settings | 类到实例的层级归类关系，供按类查询其全部实例 |
 | allowManagedMcpServersOnly locks the MCP allowlist to managed settings | 受边界约束 | allowedMcpServers allowlists MCP servers regardless of where the server definition appears | Managed-only MCP allowlist boundary hangs on the existing MCP allowlist anchor. |
-| PermissionBoundary | instance of | deniedMcpServers blocks matching MCP servers from any defined source | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | deniedMcpServers blocks matching MCP servers from any defined source | 类到实例的层级归类关系，供按类查询其全部实例 |
 | deniedMcpServers blocks matching MCP servers from any defined source | 受边界约束 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | MCP server denylist hangs on the existing managed MCP configuration anchor. |
-| Capability | instance of | managedMcpServers distributes remote MCP servers from managed settings | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | managedMcpServers distributes remote MCP servers from managed settings | 类到实例的层级归类关系，供按类查询其全部实例 |
 | managedMcpServers distributes remote MCP servers from managed settings | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | Managed distributed MCP server entries hang on the existing managed MCP configuration anchor. |
-| PermissionBoundary | instance of | enableAllProjectMcpServers approves every project .mcp.json server without prompting | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | enableAllProjectMcpServers approves every project .mcp.json server without prompting | 类到实例的层级归类关系，供按类查询其全部实例 |
 | enableAllProjectMcpServers approves every project .mcp.json server without prompting | 受边界约束 | 项目 MCP Server 审批与工作区信任边界 | Project-wide MCP approval gate hangs on the existing project-server trust approval anchor. |
-| PermissionBoundary | instance of | enabledMcpjsonServers approves named project .mcp.json servers on connection | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | enabledMcpjsonServers approves named project .mcp.json servers on connection | 类到实例的层级归类关系，供按类查询其全部实例 |
 | enabledMcpjsonServers approves named project .mcp.json servers on connection | 受边界约束 | 项目 MCP Server 审批与工作区信任边界 | Named project MCP allowlist hangs on the existing project-server trust approval anchor. |
-| PermissionBoundary | instance of | disabledMcpjsonServers rejects named project .mcp.json servers before approval | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | disabledMcpjsonServers rejects named project .mcp.json servers before approval | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disabledMcpjsonServers rejects named project .mcp.json servers before approval | 受边界约束 | 项目 MCP Server 审批与工作区信任边界 | Named project MCP denylist hangs on the existing project-server trust approval anchor. |
-| PermissionBoundary | instance of | allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json | 类到实例的层级归类关系，供按类查询其全部实例 |
 | allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json | 受边界约束 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | claude.ai connector coexistence rule hangs on the existing managed MCP configuration anchor. |
-| Capability | instance of | workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword | 类到实例的层级归类关系，供按类查询其全部实例 |
 | workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword | 集成 | 动态工作流关闭范围：个人 / 托管组织设置 | Workflow keyword trigger hangs on the existing dynamic-workflow scope anchor. |
-| Plugin | instance of | pluginSuggestionMarketplaces names sources for contextual plugin install suggestions | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin | 归类为 | pluginSuggestionMarketplaces names sources for contextual plugin install suggestions | 类到实例的层级归类关系，供按类查询其全部实例 |
 | pluginSuggestionMarketplaces names sources for contextual plugin install suggestions | 集成 | 插件市场 marketplace.json 目录仓库 | Plugin suggestion marketplace allowlist hangs on the existing plugin marketplace anchor. |
-| Surface | instance of | autoConnectIde connects to a running IDE from an external terminal | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | autoConnectIde connects to a running IDE from an external terminal | 类到实例的层级归类关系，供按类查询其全部实例 |
 | autoConnectIde connects to a running IDE from an external terminal | 集成 | Claude Code IDE / Desktop / Web Surfaces | IDE auto-connect surface behavior hangs on the existing IDE/desktop/web surface product anchor. |
-| Surface | instance of | autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal | 类到实例的层级归类关系，供按类查询其全部实例 |
 | autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal | 集成 | Claude Code IDE / Desktop / Web Surfaces | IDE extension auto-install setting hangs on the existing IDE surface product anchor. |
-| PermissionBoundary | instance of | requiredMinimumVersion blocks startup below the organization's oldest allowed version | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | requiredMinimumVersion blocks startup below the organization's oldest allowed version | 类到实例的层级归类关系，供按类查询其全部实例 |
 | requiredMinimumVersion blocks startup below the organization's oldest allowed version | 受边界约束 | Managed settings non-editable deployment source boundary | Managed startup version floor hangs on the existing managed-settings source anchor. |
-| PermissionBoundary | instance of | requiredMaximumVersion blocks startup above the organization's newest allowed version | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | requiredMaximumVersion blocks startup above the organization's newest allowed version | 类到实例的层级归类关系，供按类查询其全部实例 |
 | requiredMaximumVersion blocks startup above the organization's newest allowed version | 受边界约束 | Managed settings non-editable deployment source boundary | Managed startup version ceiling hangs on the existing managed-settings source anchor. |
-| SecurityBoundary | instance of | skipWebFetchPreflight skips the per-hostname WebFetch domain safety check | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | skipWebFetchPreflight skips the per-hostname WebFetch domain safety check | 类到实例的层级归类关系，供按类查询其全部实例 |
 | skipWebFetchPreflight skips the per-hostname WebFetch domain safety check | 受边界约束 | WebFetch 网页内容抓取工具 | WebFetch preflight bypass boundary hangs on the existing WebFetch tool anchor. |
-| Capability | instance of | feedbackSurveyRate controls session quality survey appearance probability | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | feedbackSurveyRate controls session quality survey appearance probability | 类到实例的层级归类关系，供按类查询其全部实例 |
 | feedbackSurveyRate controls session quality survey appearance probability | 集成 | SendFeedback 反馈草稿工具 | Survey rate setting hangs on the existing feedback tool anchor. |
-| Session | instance of | desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits | 类到实例的层级归类关系，供按类查询其全部实例 |
 | desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits | 依赖 | 本地 transcript 会话记录 | Desktop transcript retention limit hangs on the existing transcript session anchor. |
-| PermissionBoundary | instance of | sshHostAllowlist restricts Desktop SSH session host patterns | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | sshHostAllowlist restricts Desktop SSH session host patterns | 类到实例的层级归类关系，供按类查询其全部实例 |
 | sshHostAllowlist restricts Desktop SSH session host patterns | 受边界约束 | 桌面应用 | Desktop SSH host allowlist hangs on the existing desktop surface anchor. |
-| IntegrationArtifact | instance of | sshConfigs distributes shared Desktop SSH connections to a team | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | sshConfigs distributes shared Desktop SSH connections to a team | 类到实例的层级归类关系，供按类查询其全部实例 |
 | sshConfigs distributes shared Desktop SSH connections to a team | 集成 | 桌面应用 | Shared SSH connection configuration hangs on the existing desktop surface anchor. |
-| Session | instance of | awaySummaryEnabled shows a one-line session recap after returning from away | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | awaySummaryEnabled shows a one-line session recap after returning from away | 类到实例的层级归类关系，供按类查询其全部实例 |
 | awaySummaryEnabled shows a one-line session recap after returning from away | 依赖 | 本地 transcript 会话记录 | Return recap setting hangs on the existing transcript session anchor. |
-| Tool | instance of | inputNeededNotifEnabled pushes a phone notification when input is waiting | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | inputNeededNotifEnabled pushes a phone notification when input is waiting | 类到实例的层级归类关系，供按类查询其全部实例 |
 | inputNeededNotifEnabled pushes a phone notification when input is waiting | 集成 | PushNotification 桌面/手机推送通知工具 | Input-needed notification gate hangs on the existing push-notification tool anchor. |
-| SecurityBoundary | instance of | disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler | 受边界约束 | 终端 CLI 形态 | Protocol-handler registration boundary hangs on the existing terminal surface anchor. |
-| PermissionBoundary | instance of | disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments | 受边界约束 | 桌面应用 | On-device desktop session lock hangs on the existing desktop surface anchor. |
-| PermissionBoundary | instance of | disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane | 受边界约束 | 桌面应用 | External browser navigation boundary hangs on the existing desktop surface anchor. |
-| PermissionBoundary | instance of | browserExternalPageTools stops Claude tools from acting on external desktop Browser pages | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | browserExternalPageTools stops Claude tools from acting on external desktop Browser pages | 类到实例的层级归类关系，供按类查询其全部实例 |
 | browserExternalPageTools stops Claude tools from acting on external desktop Browser pages | 受边界约束 | 桌面应用 | Agent tool access to external pages hangs on the existing desktop surface anchor. |
-| PermissionBoundary | instance of | disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane | 受边界约束 | 桌面应用 | Simulator tool-access boundary hangs on the existing desktop surface anchor. |
-| SecurityBoundary | instance of | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running | 受边界约束 | 桌面应用 | Remote HTML preview script boundary hangs on the existing desktop surface anchor. |
 | --name / -n 会话显示名 | 暴露能力 | 会话命名与生成标题 | CLI 启动标志挂载到会话命名能力 |
 | --cloud 云会话派发标志 | 暴露能力 | Cloud session: session kept running on cloud infrastructure after the laptop closes | CLI 标志挂载到云端会话概念 |
@@ -6401,109 +6411,131 @@
 | Hook 退出码、stdout 与 stderr 决策通道 | 依赖 | Exit code 2 阻塞能力矩阵（按事件区分） | 通用钩子输出通道挂载到退出码矩阵锚点 |
 | hookSpecificOutput.worktreePath 钩子返回工作树路径 | 依赖 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 钩子输出字段挂载到决策格式兼容锚点 |
 | hookSpecificOutput.additionalContext 非错误对话上下文 | 依赖 | PreToolUse | 上下文字段挂载到 PreToolUse 钩子锚点 |
-| Session | instance of | SessionStore resume writes transcript to a temporary config directory | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | SessionStore resume writes transcript to a temporary config directory | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore resume writes transcript to a temporary config directory | 集成 | SessionStore local-first dual-write: external store mirrors local transcript | Store-resume transcript materializes in a temporary config directory; local copy is removed at run end. |
-| AgentSDK | instance of | SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent | 依赖 | Subagent transcripts mirrored under subagents/agent-<id> subpath | Subagent transcript discovery uses listSubkeys when implemented and falls back to the fixed subpath otherwise. |
-| SecurityBoundary | instance of | SessionStore external retention is adapter- or backend-managed, not SDK-deleted | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | SessionStore external retention is adapter- or backend-managed, not SDK-deleted | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionStore external retention is adapter- or backend-managed, not SDK-deleted | 受边界约束 | SessionStore retention is adapter-managed; SDK does not delete external transcripts | SDK does not delete store transcripts; backend expiry, lifecycle policy or scheduled cleanup owns external retention. |
-| Tool | instance of | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning | 集成 | Tool result content array accepts text, image, audio, resource and resource_link blocks | Audio tool-result blocks have documented TypeScript and Python SDK handling differences. |
-| SecurityBoundary | instance of | Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning | 受边界约束 | Custom-tool resource block blob field carries inline binary resource payload | Python SDK drops binary resource blocks; TypeScript carries base64 resource blob content. |
-| SecurityBoundary | instance of | Worktree creation in a partial clone requires the starting commit objects to be available | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Worktree creation in a partial clone requires the starting commit objects to be available | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Worktree creation in a partial clone requires the starting commit objects to be available | 受边界约束 | Git worktree 并行隔离会话工作流 | Partial-clone worktree creation can fail when the starting commit objects are not fetched. |
-| PermissionBoundary | instance of | Claude Code refuses a directory whose Git identity resolves back to the main checkout | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Claude Code refuses a directory whose Git identity resolves back to the main checkout | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude Code refuses a directory whose Git identity resolves back to the main checkout | 受边界约束 | Git worktree 并行隔离会话工作流 | A directory whose Git metadata resolves to the main checkout is refused as an isolated worktree. |
-| Session | instance of | Worktree binding clearance is recorded in the session transcript | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | Worktree binding clearance is recorded in the session transcript | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Worktree binding clearance is recorded in the session transcript | 集成 | Git worktree 并行隔离会话工作流 | Clearing a missing worktree binding is recorded in the transcript; suppressed writes defer the clear to a later resume check. |
-| autoScrollEnabled 全屏渲染跟随新输出到底部 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| autoScrollEnabled 全屏渲染跟随新输出到底部 | integrates with | 共享项目设置 .claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| autoScrollEnabled 全屏渲染跟随新输出到底部 | integrates with | 项目本地设置 .claude/settings.local.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| autoScrollEnabled 全屏渲染跟随新输出到底部 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| awsAuthRefresh 自定义命令刷新 Amazon Bedrock 过期凭证 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| companyAnnouncements 启动时展示组织公告数组 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| copyOnSelect 关闭鼠标选择文本自动复制 | integrates with | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| diffTool 选择 IDE diff 查看器或终端展示变更 | integrates with | Claude Code IDE / Desktop / Web Surfaces | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| emojiCompletionEnabled 输入框短码表情建议与替换开关 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| footerLinksRegexes 输出 ID 匹配正则生成可点击页脚链接 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| forceLoginGatewayUrl 登录屏幕连接的云网关 URL | constrained by | claude auth login 登录命令（--email/--sso/--console） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| forceLoginMethod 限制 claude.ai、Console 或网关登录类型 | constrained by | claude auth login 登录命令（--email/--sso/--console） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID | constrained by | claude auth login 登录命令（--email/--sso/--console） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| gcpAuthRefresh 自定义命令刷新 Google Cloud 应用默认凭证 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| parentSettingsBehavior 嵌入宿主与托管设置的合并或覆盖策略 | integrates with | 宿主嵌入 managedSettings 策略选项（SDK 传入） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| preferredNotifChannel 任务完成或权限等待的通知渠道选择 | integrates with | PushNotification 桌面/手机推送通知工具 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| prefersReducedMotion 减少或关闭界面动画 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| prStatusFooterEnabled 关闭页脚 PR 评审状态徽章与检查请求 | integrates with | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| remote.defaultEnvironmentId CLI 云会话默认云环境 ID | integrates with | remoteControlAtStartup 启动时遥控连接开关 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| respectGitignore @ 文件选择器排除 gitignore 匹配文件 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| showClearContextOnPlanAccept 计划批准菜单显示清除上下文选项 | integrates with | 计划模式与 Worktree 工具 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| showTurnDuration 回合结束时长消息显示开关 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| spellcheck 输入框已安装拼写检查器下划线标记错词 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| spinnerTipsEnabled 工作时旋转功能提示开关 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| spinnerTipsOverride 追加或替换自定义 spinner 提示 | integrates with | spinnerTipsEnabled 工作时旋转功能提示开关 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| sshHostCommands 命令来源主机的 Desktop SSH 连接清单 | integrates with | sshConfigs distributes shared Desktop SSH connections to a team | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| syntaxHighlightingDisabled 关闭 diff、代码块与文件预览语法着色 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| terminalProgressBarEnabled 终端标签或任务栏忙碌进度指示开关 | integrates with | 桌面应用 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| timeZone 界面时间显示时区覆盖 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| voiceEnabled 旧版布尔语音口述开关 | integrates with | 语音口述输入 Tap-mode Voice Dictation | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关 | integrates with | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| wslInheritsWindowsSettings WSL 读取 Windows 策略链托管设置 | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
-| Session | instance of | Agent-view /fork copies the conversation; the original and copy stay independent | 类到实例的层级归类关系，供按类查询其全部实例 |
+| autoScrollEnabled 全屏渲染跟随新输出到底部 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| autoScrollEnabled 全屏渲染跟随新输出到底部 | 集成 | 共享项目设置 .claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| autoScrollEnabled 全屏渲染跟随新输出到底部 | 集成 | 项目本地设置 .claude/settings.local.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| autoScrollEnabled 全屏渲染跟随新输出到底部 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| awsAuthRefresh 自定义命令刷新 Amazon Bedrock 过期凭证 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| companyAnnouncements 启动时展示组织公告数组 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| copyOnSelect 关闭鼠标选择文本自动复制 | 集成 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| diffTool 选择 IDE diff 查看器或终端展示变更 | 集成 | Claude Code IDE / Desktop / Web Surfaces | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| emojiCompletionEnabled 输入框短码表情建议与替换开关 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| footerLinksRegexes 输出 ID 匹配正则生成可点击页脚链接 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| forceLoginGatewayUrl 登录屏幕连接的云网关 URL | 受边界约束 | claude auth login 登录命令（--email/--sso/--console） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| forceLoginMethod 限制 claude.ai、Console 或网关登录类型 | 受边界约束 | claude auth login 登录命令（--email/--sso/--console） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID | 受边界约束 | claude auth login 登录命令（--email/--sso/--console） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| gcpAuthRefresh 自定义命令刷新 Google Cloud 应用默认凭证 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| parentSettingsBehavior 嵌入宿主与托管设置的合并或覆盖策略 | 集成 | 宿主嵌入 managedSettings 策略选项（SDK 传入） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| preferredNotifChannel 任务完成或权限等待的通知渠道选择 | 集成 | PushNotification 桌面/手机推送通知工具 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| prefersReducedMotion 减少或关闭界面动画 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| prStatusFooterEnabled 关闭页脚 PR 评审状态徽章与检查请求 | 集成 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| remote.defaultEnvironmentId CLI 云会话默认云环境 ID | 集成 | remoteControlAtStartup 启动时遥控连接开关 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| respectGitignore @ 文件选择器排除 gitignore 匹配文件 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| showClearContextOnPlanAccept 计划批准菜单显示清除上下文选项 | 集成 | 计划模式与 Worktree 工具 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| showTurnDuration 回合结束时长消息显示开关 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| spellcheck 输入框已安装拼写检查器下划线标记错词 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| spinnerTipsEnabled 工作时旋转功能提示开关 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| spinnerTipsOverride 追加或替换自定义 spinner 提示 | 集成 | spinnerTipsEnabled 工作时旋转功能提示开关 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| sshHostCommands 命令来源主机的 Desktop SSH 连接清单 | 集成 | sshConfigs distributes shared Desktop SSH connections to a team | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| syntaxHighlightingDisabled 关闭 diff、代码块与文件预览语法着色 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| terminalProgressBarEnabled 终端标签或任务栏忙碌进度指示开关 | 集成 | 桌面应用 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| timeZone 界面时间显示时区覆盖 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| voiceEnabled 旧版布尔语音口述开关 | 集成 | 语音口述输入 Tap-mode Voice Dictation | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关 | 集成 | 用户级用户设置文件 ~/.claude/settings.json | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| wslInheritsWindowsSettings WSL 读取 Windows 策略链托管设置 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | Official settings-reference configuration mounted to its existing anchor; relation channel: public documentation. |
+| Session | 归类为 | Agent-view /fork copies the conversation; the original and copy stay independent | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agent-view /fork copies the conversation; the original and copy stay independent | 集成 | Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary | /fork copies the conversation; the two sessions remain independent after the fork. |
-| PermissionBoundary | instance of | Unforkable launch-flag sessions: replaced prompt or --tools allowlist prevents a partial copy | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Unforkable launch-flag sessions: replaced prompt or --tools allowlist prevents a partial copy | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Unforkable launch-flag sessions: replaced prompt or --tools allowlist prevents a partial copy | 受边界约束 | Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags | Sessions launched with flags the copy would not inherit cannot be forked; Claude Code refuses rather than making a partial copy. |
-| Capability | instance of | Agent-view row icon shape: running process, exited restorable process, sleeping /loop session | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Agent-view row icon shape: running process, exited restorable process, sleeping /loop session | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agent-view row icon shape: running process, exited restorable process, sleeping /loop session | 集成 | Supervisor roster, daemon log, session state.json, scratch tmp directory and CLAUDE_JOB_DIR storage boundary | Row icon shape distinguishes a running or waiting process, an exited process that can be restarted, and a sleeping /loop session. |
-| HookEvent | instance of | Agent-view Notification hook: agent_needs_input and agent_completed background-session types | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | 归类为 | Agent-view Notification hook: agent_needs_input and agent_completed background-session types | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Agent-view Notification hook: agent_needs_input and agent_completed background-session types | 集成 | capability-derived | Agent-view local background sessions fire the Notification hook with agent_needs_input or agent_completed through the configured notification channel. |
-| PermissionBoundary | instance of | Cross-session unreachable hosts: container versus host, and WSL 2 versus native Windows | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Cross-session unreachable hosts: container versus host, and WSL 2 versus native Windows | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Cross-session unreachable hosts: container versus host, and WSL 2 versus native Windows | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | A container session and its host cannot message each other; WSL 2 and native Windows sessions on the same computer also cannot reach each other. |
-| Channel | instance of | Cross-machine and cloud messages are one-way; cloud session replies cannot use SendMessage | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel | 归类为 | Cross-machine and cloud messages are one-way; cloud session replies cannot use SendMessage | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Cross-machine and cloud messages are one-way; cloud session replies cannot use SendMessage | 受边界约束 | Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel | A cloud or other-machine session cannot use SendMessage to answer a message; the original cloud transcript is read at claude.ai/code, and other-machine replies need Remote Control connected before sending. |
-| AgentSDK | instance of | SessionSummaryEntry data is opaque SDK-owned state; mtime must share the listSessions clock source | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SessionSummaryEntry data is opaque SDK-owned state; mtime must share the listSessions clock source | 类到实例的层级归类关系，供按类查询其全部实例 |
 | SessionSummaryEntry data is opaque SDK-owned state; mtime must share the listSessions clock source | 受边界约束 | SessionSummaryEntry session metadata with sessionId, mtime and data | Summary entry data is opaque SDK-owned state persisted verbatim; mtime must share a clock source with listSessions mtime values. |
-| SecurityBoundary | instance of | Monorepo project settings do not inherit from parent directories unlike CLAUDE.md loading | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Monorepo project settings do not inherit from parent directories unlike CLAUDE.md loading | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Monorepo project settings do not inherit from parent directories unlike CLAUDE.md loading | 受边界约束 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | Project .claude/settings.json is not inherited from parent directories the way ancestor CLAUDE.md files are loaded. |
-| MemoryFile | instance of | Per-directory rules files versus layered CLAUDE.md: path-scoped rules complement directory conventions | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | 归类为 | Per-directory rules files versus layered CLAUDE.md: path-scoped rules complement directory conventions | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Per-directory rules files versus layered CLAUDE.md: path-scoped rules complement directory conventions | 集成 | paths frontmatter 路径作用域规则 | Paths-scoped .claude/rules files complement per-directory CLAUDE.md conventions; rules are scoped by matching file paths rather than directory memory inheritance. |
-| Tool | instance of | Artifact static page has no backend and cannot perform viewer authentication itself | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Artifact static page has no backend and cannot perform viewer authentication itself | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Artifact static page has no backend and cannot perform viewer authentication itself | 受边界约束 | Artifact published as a private interactive web page rather than terminal text | An artifact is a static page with no backend; it cannot authenticate viewers itself. Hosted internal-tool backend needs belong on separate self-deployed infrastructure. |
-| SecurityBoundary | instance of | Artifact source file type, source location and 16 MiB rendered-size publish constraints | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Artifact source file type, source location and 16 MiB rendered-size publish constraints | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Artifact source file type, source location and 16 MiB rendered-size publish constraints | 受边界约束 | Artifact 制品发布工具 | Published source must be .html/.htm/.md with valid decoding; a network-host-named path is refused; rendered page must be 16 MiB or smaller. |
-| PermissionBoundary | instance of | Artifact availability: plan, claude.ai authentication, Anthropic provider, organization policy and supported surface | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Artifact availability: plan, claude.ai authentication, Anthropic provider, organization policy and supported surface | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Artifact availability: plan, claude.ai authentication, Anthropic provider, organization policy and supported surface | 受边界约束 | Artifact 制品发布工具 | Artifact publishing requires an Anthropic API provider, claude.ai-backed session, plan, organization policy and supported surface; API key, gateway token, cloud-provider credentials and excluded providers cannot publish. |
-| Capability | instance of | enableWorkflows: per-user dynamic workflow on/off setting versus managed disableWorkflows scope | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | enableWorkflows: per-user dynamic workflow on/off setting versus managed disableWorkflows scope | 类到实例的层级归类关系，供按类查询其全部实例 |
 | enableWorkflows: per-user dynamic workflow on/off setting versus managed disableWorkflows scope | 集成 | 动态工作流关闭范围：个人 / 托管组织设置 | enableWorkflows turns dynamic workflows on or off for the current user when the plan default differs; disableWorkflows controls the reachable managed-organization scope. |
-| PermissionBoundary | instance of | disableWorkflows: organization-reachable managed off switch for dynamic workflows and bundled commands | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | disableWorkflows: organization-reachable managed off switch for dynamic workflows and bundled commands | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableWorkflows: organization-reachable managed off switch for dynamic workflows and bundled commands | 受边界约束 | 动态工作流关闭范围：个人 / 托管组织设置 | disableWorkflows turns off dynamic workflows and bundled workflow commands for everyone the settings reach; managed settings deploy the organization-wide off switch. |
-| Capability | instance of | preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection | 类到实例的层级归类关系，供按类查询其全部实例 |
 | preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection | 集成 | capability-derived | preferredNotifChannel selects auto, terminal bell, iTerm2, Kitty, Ghostty, or disabled notification delivery for task completion and waiting permission prompts. |
-| PermissionBoundary | instance of | forceRemoteSettingsRefresh: fail-closed startup block until server-managed settings are fetched | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | forceRemoteSettingsRefresh: fail-closed startup block until server-managed settings are fetched | 类到实例的层级归类关系，供按类查询其全部实例 |
 | forceRemoteSettingsRefresh: fail-closed startup block until server-managed settings are fetched | 受边界约束 | Managed settings non-editable deployment source boundary | forceRemoteSettingsRefresh blocks CLI startup until server-managed settings are freshly fetched; fetch failure exits rather than continuing on cached or absent settings. |
-| PermissionBoundary | instance of | managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources | 类到实例的层级归类关系，供按类查询其全部实例 |
 | managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources | 受边界约束 | Managed settings non-editable deployment source boundary | managedSourcesBehavior chooses first-wins policy-key source application or merge across every admin source; merge requires lower-ranked sources to be admin-controlled. |
-| PermissionBoundary | instance of | policyHelper.timeoutMs: policy helper wait in milliseconds before failed-run startup refusal | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | policyHelper.timeoutMs: policy helper wait in milliseconds before failed-run startup refusal | 类到实例的层级归类关系，供按类查询其全部实例 |
 | policyHelper.timeoutMs: policy helper wait in milliseconds before failed-run startup refusal | 集成 | policyHelper: startup executable derives managed session policy | policyHelper.timeoutMs is the helper wait in milliseconds; a timed-out run fails like a non-zero exit and refuses startup. |
-| PermissionBoundary | instance of | policyHelper.refreshIntervalMs: background interval rerun replacing managed policy on successful refresh | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | policyHelper.refreshIntervalMs: background interval rerun replacing managed policy on successful refresh | 类到实例的层级归类关系，供按类查询其全部实例 |
 | policyHelper.refreshIntervalMs: background interval rerun replacing managed policy on successful refresh | 集成 | policyHelper: startup executable derives managed session policy | policyHelper.refreshIntervalMs reruns the helper in the background on an interval; successful refresh replaces prior managed settings without restart, failures retain the existing policy. |
-| Capability | instance of | copyFullResponse: /copy skips the picker and copies the full response every time | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | copyFullResponse: /copy skips the picker and copies the full response every time | 类到实例的层级归类关系，供按类查询其全部实例 |
 | copyFullResponse: /copy skips the picker and copies the full response every time | 集成 | 桌面应用 | copyFullResponse makes /copy copy the full response without showing the block/full-response picker; it is a global config key ignored in settings.json. |
-| Surface | instance of | defaultToAgentsView: open agent view for bare claude unless agent view is disabled | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | defaultToAgentsView: open agent view for bare claude unless agent view is disabled | 类到实例的层级归类关系，供按类查询其全部实例 |
 | defaultToAgentsView: open agent view for bare claude unless agent view is disabled | 集成 | Agent view 默认打开（Open agent view by default） | defaultToAgentsView opens agent view instead of a new conversation when claude runs with no arguments, unless agent view is disabled. |
-| Capability | instance of | externalEditorContext: previous response as commented context in the Ctrl+G external editor buffer | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | externalEditorContext: previous response as commented context in the Ctrl+G external editor buffer | 类到实例的层级归类关系，供按类查询其全部实例 |
 | externalEditorContext: previous response as commented context in the Ctrl+G external editor buffer | 集成 | 桌面应用 | externalEditorContext starts the Ctrl+G external-editor buffer with the previous response as stripped # comment lines; Claude Code keeps the last 50 response lines. |
-| Capability | instance of | leftArrowOpensAgents: empty-prompt arrow shortcut backgrounds the session and opens agent view | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | leftArrowOpensAgents: empty-prompt arrow shortcut backgrounds the session and opens agent view | 类到实例的层级归类关系，供按类查询其全部实例 |
 | leftArrowOpensAgents: empty-prompt arrow shortcut backgrounds the session and opens agent view | 集成 | Agent view 默认打开（Open agent view by default） | leftArrowOpensAgents enables the empty-prompt ← shortcut to background a terminal session and open agent view; attached-session ← still detaches when off. |
-| Session | instance of | autoCompactEnabled: automatic near-limit conversation compaction on/off setting | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | autoCompactEnabled: automatic near-limit conversation compaction on/off setting | 类到实例的层级归类关系，供按类查询其全部实例 |
 | autoCompactEnabled: automatic near-limit conversation compaction on/off setting | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | autoCompactEnabled toggles automatic conversation compaction near the context limit; disabling it also turns idle compaction off. |
-| Session | instance of | fileCheckpointingEnabled: pre-edit file snapshots enabling /rewind restore | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | fileCheckpointingEnabled: pre-edit file snapshots enabling /rewind restore | 类到实例的层级归类关系，供按类查询其全部实例 |
 | fileCheckpointingEnabled: pre-edit file snapshots enabling /rewind restore | 集成 | 检查点回溯 Checkpointing | fileCheckpointingEnabled snapshots files before each edit so /rewind can restore them; SDK/headless exception requires the documented managed false or SDK enable option. |
-| Session | instance of | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | 类到实例的层级归类关系，供按类查询其全部实例 |
 | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | idleCompaction compacts a long conversation after leaving; next message sends a summary, subject to interactive session, auto-compact, prompt-cache TTL, token threshold and about-an-hour idle conditions. |
-| Tool | instance of | Removed taskOutputMaxChars: legacy TaskOutput inline output character limit replaced by Read output file | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Removed taskOutputMaxChars: legacy TaskOutput inline output character limit replaced by Read output file | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Removed taskOutputMaxChars: legacy TaskOutput inline output character limit replaced by Read output file | 集成 | TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件 | taskOutputMaxChars was removed with the TaskOutput tool in v2.1.277; current versions read the background task output file with Read. |
+| Capability | 归类为 | Prompt cache invalidated by fast-mode speed toggle; standard and fast caches do not share prefix | Controlled TBox class assignment from official documentation-derived instance. |
+| Capability | 归类为 | Prompt cache invalidation boundary for mid-session MCP server connect, disconnect, reconnect or intentional tool removal | Controlled TBox class assignment from official documentation-derived instance. |
+| Capability | 归类为 | Editing project-root or user CLAUDE.md mid-session keeps the cached prefix | Controlled TBox class assignment from official documentation-derived instance. |
+| Capability | 归类为 | Invoking skills or commands injects a user message and retains the earlier cached prefix | Controlled TBox class assignment from official documentation-derived instance. |
+| Capability | 归类为 | Prompt-cache TTL bucket controls resolved by force flag, environment variable, setting and subagent frontmatter order | Controlled TBox class assignment from official documentation-derived instance. |
+| Surface | 归类为 | axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active | Controlled TBox class assignment from official documentation-derived instance. |
+| Capability | 归类为 | fileSuggestion: custom command supplies @ path autocomplete instead of built-in traversal | Controlled TBox class assignment from official documentation-derived instance. |
+| Capability | 归类为 | attribution.commit: commit attribution text or empty-string hiding boundary | Controlled TBox class assignment from official documentation-derived instance. |
+| Capability | 归类为 | attribution.pr: pull-request description attribution text or empty-string hiding boundary | Controlled TBox class assignment from official documentation-derived instance. |
+| PermissionBoundary | 归类为 | attribution.sessionUrl: claude.ai session trailer/link on cloud or Remote Control commits and PRs | Controlled TBox class assignment from official documentation-derived instance. |
+| Plugin | 归类为 | disableCommandPluginSources: block marketplace-declared command plugin installation source | Controlled TBox class assignment from official documentation-derived instance. |
+| Prompt cache invalidated by fast-mode speed toggle; standard and fast caches do not share prefix | 集成 | Prompt cache retained when changing output style | Official documentation links this public concept to the existing anchor. |
+| Prompt cache invalidation boundary for mid-session MCP server connect, disconnect, reconnect or intentional tool removal | 集成 | Prompt cache retained when changing output style | Official documentation links this public concept to the existing anchor. |
+| Editing project-root or user CLAUDE.md mid-session keeps the cached prefix | 集成 | Prompt cache retained when changing output style | Official documentation links this public concept to the existing anchor. |
+| Invoking skills or commands injects a user message and retains the earlier cached prefix | 集成 | Prompt cache retained when changing output style | Official documentation links this public concept to the existing anchor. |
+| Prompt-cache TTL bucket controls resolved by force flag, environment variable, setting and subagent frontmatter order | 集成 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | Official documentation links this public concept to the existing anchor. |
+| axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active | 集成 | Agent view 附着到会话（Attach to a session） | Official documentation links this public concept to the existing anchor. |
+| fileSuggestion: custom command supplies @ path autocomplete instead of built-in traversal | 集成 | ListMcpResourcesTool MCP 资源列表工具 | Official documentation links this public concept to the existing anchor. |
+| attribution.commit: commit attribution text or empty-string hiding boundary | 集成 | Git 分支、提交与 PR 协作 | Official documentation links this public concept to the existing anchor. |
+| attribution.pr: pull-request description attribution text or empty-string hiding boundary | 集成 | Git 分支、提交与 PR 协作 | Official documentation links this public concept to the existing anchor. |
+| attribution.sessionUrl: claude.ai session trailer/link on cloud or Remote Control commits and PRs | 集成 | 工作流：PR 关联会话按 PR 恢复 | Official documentation links this public concept to the existing anchor. |
+| disableCommandPluginSources: block marketplace-declared command plugin installation source | 集成 | 可复用技能工作流 | Official documentation links this public concept to the existing anchor. |
 
 ## 边界规则
 
