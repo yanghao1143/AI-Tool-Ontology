@@ -9552,6 +9552,51 @@
     rdfs:comment "Env-vars documentation: settings-file env values are copied into the process environment as written and are not shell-processed; shorthand such as ~ or $HOME stays typed, so path variables must use an absolute path." ;
     :licenseStatus "official-document-derived-entry" .
 
+:doc_goal_evaluator_verdicts a :Capability ;
+    rdfs:label "/goal evaluator verdicts: not yet met, met, impossible" ;
+    rdfs:comment "独立评估模型每轮返回三种判定：未满足则继续工作，满足则清除目标并记录完成，不可满足则清除目标并记录失败原因；评估器不调用工具，只能依据会话已呈现内容判断。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
+:doc_goal_condition_writing_boundary a :Capability ;
+    rdfs:label "Goal condition: measurable end state, stated check, constraints and 4,000-character limit" ;
+    rdfs:comment "有效目标条件应包含可度量终态、明确校验方式和必要约束；条件最长 4,000 字符，可加入轮次或时间上限；评估条件必须能由 Claude 输出或 transcript 结果证明。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
+:doc_goal_status_clear_aliases a :Session ;
+    rdfs:label "Goal status check and clear aliases: stop, off, reset, none, cancel" ;
+    rdfs:comment "无参数 /goal 查看当前条件、运行时长、评估轮次、token 消耗和最近评估原因；/goal clear 移除活跃目标，stop、off、reset、none、cancel 为 clear 别名，/clear 开启新会话也会移除目标。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
+:doc_goal_noninteractive_loop_boundary a :Session ;
+    rdfs:label "Goal in non-interactive mode: single invocation loop and stream-json visibility" ;
+    rdfs:comment "/goal 可在 headless、Desktop 和 Remote Control 中使用；-p 调用在单次进程内运行到完成，默认文本输出只在循环结束时打印最终回复，可用 stream-json --verbose 观察每轮消息；Ctrl+C 可中断。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
+:doc_goal_unrecoverable_error_clears_goal a :PermissionBoundary ;
+    rdfs:label "Goal cleared by unrecoverable authentication, disk-full, balance, overflow or unavailable-model errors" ;
+    rdfs:comment "需用户修复的失败会清除目标：自管凭证认证失败、登录磁盘已满、额度耗尽、自动压缩无法清除的上下文溢出、模型不可用；宿主自行恢复凭证的云端或桌面场景保留目标。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
+:doc_goal_retry_pause_error_boundary a :Capability ;
+    rdfs:label "Goal retry versus pause: transient retry, rate-limit or usage-limit pause" ;
+    rdfs:comment "其他失败默认保留目标；可自愈的服务器过载或断连自动重试，三次后暂停；限流、用量上限或结束回合的 Hook 类失败进入暂停，等待条件恢复后继续；CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0 关闭检查与自动重试。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
+:doc_goal_background_work_checkin a :Session ;
+    rdfs:label "Goal background-work deferral and idle check-in intervals" ;
+    rdfs:comment "子代理或后台 Shell 仍运行时跳过本轮评估；后台工作结束后作为新回合交付结果。等待超过 30 分钟触发检查，后续间隔按倍率递增；交互会话最多三次空闲检查，第三次后暂停直到用户发消息。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
+:doc_headless_background_wait_ceiling a :Session ;
+    rdfs:label "Headless background-work wait ceiling and MCP work exclusion" ;
+    rdfs:comment "claude -p 在 stdin 关闭后可等待后台命令、子代理、Workflow、Monitor 和待处理 loop 唤醒；默认连续空闲 10 分钟后停止并丢弃部分结果，可用 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 调整，0 表示不限时；后台 MCP 任务或自动转后台的 MCP 调用不在本次等待范围内。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
+:doc_headless_stdin_10mb_cap a :PermissionBoundary ;
+    rdfs:label "Headless piped stdin 10 MB input cap and non-zero failure status" ;
+    rdfs:comment "非交互模式读取管道 stdin，输入超过 10MB 会报错并以非零状态退出；更大输入应写入文件并在提示中引用路径；运行失败时进程退出码非零，脚本可据此分支处理。" ;
+    :licenseStatus "official-documentation-visible-source" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -20114,3 +20159,30 @@
 
 :entry_env_settings_absolute_path_shorthand_boundary :constrained_by :doc_env_settings_file_application ;
     :relationNote "Value-encoding boundary attached to settings env application entry." .
+
+:doc_goal_evaluator_verdicts :integrates_with :bp_goal_condition ;
+    :relationNote "评估器判定挂接到目标条件检查机制" .
+
+:doc_goal_condition_writing_boundary :integrates_with :bp_goal_condition ;
+    :relationNote "条件写法约束服务于目标评估证据" .
+
+:doc_goal_status_clear_aliases :integrates_with :session_resume ;
+    :relationNote "目标状态查看与清除随会话状态管理" .
+
+:doc_goal_noninteractive_loop_boundary :integrates_with :claude_code_cli ;
+    :relationNote "headless CLI 单次进程运行目标循环" .
+
+:doc_goal_unrecoverable_error_clears_goal :constrained_by :bp_goal_condition ;
+    :relationNote "不可恢复错误触发目标清除边界" .
+
+:doc_goal_retry_pause_error_boundary :integrates_with :bp_goal_condition ;
+    :relationNote "可重试与暂停错误分类作用于目标推进" .
+
+:doc_goal_background_work_checkin :integrates_with :bp_goal_condition ;
+    :relationNote "后台工作延迟评估与检查节奏挂接目标循环" .
+
+:doc_headless_background_wait_ceiling :integrates_with :doc_headless_bare_mode ;
+    :relationNote "后台等待边界属于非交互运行约束" .
+
+:doc_headless_stdin_10mb_cap :constrained_by :doc_headless_sigterm_exit ;
+    :relationNote "输入容量与失败退出状态共同约束脚本化运行" .

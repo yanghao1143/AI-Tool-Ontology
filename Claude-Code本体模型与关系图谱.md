@@ -1923,6 +1923,15 @@
 | doc_artifact_private_interactive_web_page | Tool | Artifact published as a private interactive web page rather than terminal text | official-document-derived-entry | Overview documentation: an artifact publishes session output as a private, interactive web page for output the user wants to see or share visually instead of terminal text. Privacy and sharing remain governed by product permissions. |
 | doc_dynamic_workflow_script_background_subagents | 核心能力 | Dynamic workflow: script-written background run of many subagents returning one result | official-document-derived-entry | Overview documentation: a dynamic workflow is a script Claude writes that runs many subagents in the background and returns one result; it suits work that outgrows a handful of subagents or findings needing cross-checking. |
 | entry_env_settings_absolute_path_shorthand_boundary | 安全与许可边界 | Settings env values copied as written; shell shorthand remains literal, paths need absolute form | official-document-derived-entry | Env-vars documentation: settings-file env values are copied into the process environment as written and are not shell-processed; shorthand such as ~ or $HOME stays typed, so path variables must use an absolute path. |
+| doc_goal_evaluator_verdicts | 核心能力 | /goal evaluator verdicts: not yet met, met, impossible | official-documentation-visible-source | 独立评估模型每轮返回三种判定：未满足则继续工作，满足则清除目标并记录完成，不可满足则清除目标并记录失败原因；评估器不调用工具，只能依据会话已呈现内容判断。 |
+| doc_goal_condition_writing_boundary | 核心能力 | Goal condition: measurable end state, stated check, constraints and 4,000-character limit | official-documentation-visible-source | 有效目标条件应包含可度量终态、明确校验方式和必要约束；条件最长 4,000 字符，可加入轮次或时间上限；评估条件必须能由 Claude 输出或 transcript 结果证明。 |
+| doc_goal_status_clear_aliases | Session | Goal status check and clear aliases: stop, off, reset, none, cancel | official-documentation-visible-source | 无参数 /goal 查看当前条件、运行时长、评估轮次、token 消耗和最近评估原因；/goal clear 移除活跃目标，stop、off、reset、none、cancel 为 clear 别名，/clear 开启新会话也会移除目标。 |
+| doc_goal_noninteractive_loop_boundary | Session | Goal in non-interactive mode: single invocation loop and stream-json visibility | official-documentation-visible-source | /goal 可在 headless、Desktop 和 Remote Control 中使用；-p 调用在单次进程内运行到完成，默认文本输出只在循环结束时打印最终回复，可用 stream-json --verbose 观察每轮消息；Ctrl+C 可中断。 |
+| doc_goal_unrecoverable_error_clears_goal | PermissionBoundary | Goal cleared by unrecoverable authentication, disk-full, balance, overflow or unavailable-model errors | official-documentation-visible-source | 需用户修复的失败会清除目标：自管凭证认证失败、登录磁盘已满、额度耗尽、自动压缩无法清除的上下文溢出、模型不可用；宿主自行恢复凭证的云端或桌面场景保留目标。 |
+| doc_goal_retry_pause_error_boundary | 核心能力 | Goal retry versus pause: transient retry, rate-limit or usage-limit pause | official-documentation-visible-source | 其他失败默认保留目标；可自愈的服务器过载或断连自动重试，三次后暂停；限流、用量上限或结束回合的 Hook 类失败进入暂停，等待条件恢复后继续；CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0 关闭检查与自动重试。 |
+| doc_goal_background_work_checkin | Session | Goal background-work deferral and idle check-in intervals | official-documentation-visible-source | 子代理或后台 Shell 仍运行时跳过本轮评估；后台工作结束后作为新回合交付结果。等待超过 30 分钟触发检查，后续间隔按倍率递增；交互会话最多三次空闲检查，第三次后暂停直到用户发消息。 |
+| doc_headless_background_wait_ceiling | Session | Headless background-work wait ceiling and MCP work exclusion | official-documentation-visible-source | claude -p 在 stdin 关闭后可等待后台命令、子代理、Workflow、Monitor 和待处理 loop 唤醒；默认连续空闲 10 分钟后停止并丢弃部分结果，可用 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 调整，0 表示不限时；后台 MCP 任务或自动转后台的 MCP 调用不在本次等待范围内。 |
+| doc_headless_stdin_10mb_cap | PermissionBoundary | Headless piped stdin 10 MB input cap and non-zero failure status | official-documentation-visible-source | 非交互模式读取管道 stdin，输入超过 10MB 会报错并以非零状态退出；更大输入应写入文件并在提示中引用路径；运行失败时进程退出码非零，脚本可据此分支处理。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5449,6 +5458,15 @@
 | Artifact published as a private interactive web page rather than terminal text | 集成 | Artifact 制品发布工具 | Attaches artifact presentation boundary to existing artifact tool. |
 | Dynamic workflow: script-written background run of many subagents returning one result | 依赖 | CLI 会话内 /loop 轮询 | Background workflow capability anchored to existing background loop/schedule group. |
 | Settings env values copied as written; shell shorthand remains literal, paths need absolute form | 受边界约束 | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions | Value-encoding boundary attached to settings env application entry. |
+| /goal evaluator verdicts: not yet met, met, impossible | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 评估器判定挂接到目标条件检查机制 |
+| Goal condition: measurable end state, stated check, constraints and 4,000-character limit | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 条件写法约束服务于目标评估证据 |
+| Goal status check and clear aliases: stop, off, reset, none, cancel | 集成 | 会话恢复 Resume/Continue | 目标状态查看与清除随会话状态管理 |
+| Goal in non-interactive mode: single invocation loop and stream-json visibility | 集成 | Claude Code CLI | headless CLI 单次进程运行目标循环 |
+| Goal cleared by unrecoverable authentication, disk-full, balance, overflow or unavailable-model errors | 受边界约束 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 不可恢复错误触发目标清除边界 |
+| Goal retry versus pause: transient retry, rate-limit or usage-limit pause | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 可重试与暂停错误分类作用于目标推进 |
+| Goal background-work deferral and idle check-in intervals | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 后台工作延迟评估与检查节奏挂接目标循环 |
+| Headless background-work wait ceiling and MCP work exclusion | 集成 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 后台等待边界属于非交互运行约束 |
+| Headless piped stdin 10 MB input cap and non-zero failure status | 受边界约束 | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks | 输入容量与失败退出状态共同约束脚本化运行 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

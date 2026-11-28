@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>1902</strong> 个实例、<strong>3521</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>1911</strong> 个实例、<strong>3530</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -6676,6 +6676,24 @@
 <td>official-document-derived-entry</td>
 <td>Overview documentation: a dynamic workflow is a script Claude writes that runs many subagents in the background and returns one result; it suits work that outgrows a handful of subagents or findings needing cross-checking.</td>
 </tr>
+<tr>
+<td>doc_goal_evaluator_verdicts</td>
+<td>/goal evaluator verdicts: not yet met, met, impossible</td>
+<td>official-documentation-visible-source</td>
+<td>独立评估模型每轮返回三种判定：未满足则继续工作，满足则清除目标并记录完成，不可满足则清除目标并记录失败原因；评估器不调用工具，只能依据会话已呈现内容判断。</td>
+</tr>
+<tr>
+<td>doc_goal_condition_writing_boundary</td>
+<td>Goal condition: measurable end state, stated check, constraints and 4,000-character limit</td>
+<td>official-documentation-visible-source</td>
+<td>有效目标条件应包含可度量终态、明确校验方式和必要约束；条件最长 4,000 字符，可加入轮次或时间上限；评估条件必须能由 Claude 输出或 transcript 结果证明。</td>
+</tr>
+<tr>
+<td>doc_goal_retry_pause_error_boundary</td>
+<td>Goal retry versus pause: transient retry, rate-limit or usage-limit pause</td>
+<td>official-documentation-visible-source</td>
+<td>其他失败默认保留目标；可自愈的服务器过载或断连自动重试，三次后暂停；限流、用量上限或结束回合的 Hook 类失败进入暂停，等待条件恢复后继续；CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0 关闭检查与自动重试。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -10032,6 +10050,30 @@
 <td>Session partial-save warning suggesting /compact in VS Code / Desktop Code tab</td>
 <td>official-document-derived-entry</td>
 <td>Changelog 2.1.332: when part of a session could not be saved, the VS Code and Desktop Code tab warn and explain saving the remaining session with /compact; records the warning affordance, not transcript contents.</td>
+</tr>
+<tr>
+<td>doc_goal_status_clear_aliases</td>
+<td>Goal status check and clear aliases: stop, off, reset, none, cancel</td>
+<td>official-documentation-visible-source</td>
+<td>无参数 /goal 查看当前条件、运行时长、评估轮次、token 消耗和最近评估原因；/goal clear 移除活跃目标，stop、off、reset、none、cancel 为 clear 别名，/clear 开启新会话也会移除目标。</td>
+</tr>
+<tr>
+<td>doc_goal_noninteractive_loop_boundary</td>
+<td>Goal in non-interactive mode: single invocation loop and stream-json visibility</td>
+<td>official-documentation-visible-source</td>
+<td>/goal 可在 headless、Desktop 和 Remote Control 中使用；-p 调用在单次进程内运行到完成，默认文本输出只在循环结束时打印最终回复，可用 stream-json --verbose 观察每轮消息；Ctrl+C 可中断。</td>
+</tr>
+<tr>
+<td>doc_goal_background_work_checkin</td>
+<td>Goal background-work deferral and idle check-in intervals</td>
+<td>official-documentation-visible-source</td>
+<td>子代理或后台 Shell 仍运行时跳过本轮评估；后台工作结束后作为新回合交付结果。等待超过 30 分钟触发检查，后续间隔按倍率递增；交互会话最多三次空闲检查，第三次后暂停直到用户发消息。</td>
+</tr>
+<tr>
+<td>doc_headless_background_wait_ceiling</td>
+<td>Headless background-work wait ceiling and MCP work exclusion</td>
+<td>official-documentation-visible-source</td>
+<td>claude -p 在 stdin 关闭后可等待后台命令、子代理、Workflow、Monitor 和待处理 loop 唤醒；默认连续空闲 10 分钟后停止并丢弃部分结果，可用 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 调整，0 表示不限时；后台 MCP 任务或自动转后台的 MCP 调用不在本次等待范围内。</td>
 </tr>
 </tbody>
 </table>
@@ -32818,6 +32860,60 @@
 <td>constrained_by</td>
 <td>Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions</td>
 <td>Value-encoding boundary attached to settings env application entry.</td>
+</tr>
+<tr>
+<td>/goal evaluator verdicts: not yet met, met, impossible</td>
+<td>integrates_with</td>
+<td>/goal 目标条件检查（独立模型逐轮校验完成条件）</td>
+<td>评估器判定挂接到目标条件检查机制</td>
+</tr>
+<tr>
+<td>Goal condition: measurable end state, stated check, constraints and 4,000-character limit</td>
+<td>integrates_with</td>
+<td>/goal 目标条件检查（独立模型逐轮校验完成条件）</td>
+<td>条件写法约束服务于目标评估证据</td>
+</tr>
+<tr>
+<td>Goal status check and clear aliases: stop, off, reset, none, cancel</td>
+<td>integrates_with</td>
+<td>会话恢复 Resume/Continue</td>
+<td>目标状态查看与清除随会话状态管理</td>
+</tr>
+<tr>
+<td>Goal in non-interactive mode: single invocation loop and stream-json visibility</td>
+<td>integrates_with</td>
+<td>Claude Code CLI</td>
+<td>headless CLI 单次进程运行目标循环</td>
+</tr>
+<tr>
+<td>Goal cleared by unrecoverable authentication, disk-full, balance, overflow or unavailable-model errors</td>
+<td>constrained_by</td>
+<td>/goal 目标条件检查（独立模型逐轮校验完成条件）</td>
+<td>不可恢复错误触发目标清除边界</td>
+</tr>
+<tr>
+<td>Goal retry versus pause: transient retry, rate-limit or usage-limit pause</td>
+<td>integrates_with</td>
+<td>/goal 目标条件检查（独立模型逐轮校验完成条件）</td>
+<td>可重试与暂停错误分类作用于目标推进</td>
+</tr>
+<tr>
+<td>Goal background-work deferral and idle check-in intervals</td>
+<td>integrates_with</td>
+<td>/goal 目标条件检查（独立模型逐轮校验完成条件）</td>
+<td>后台工作延迟评估与检查节奏挂接目标循环</td>
+</tr>
+<tr>
+<td>Headless background-work wait ceiling and MCP work exclusion</td>
+<td>integrates_with</td>
+<td>--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery</td>
+<td>后台等待边界属于非交互运行约束</td>
+</tr>
+<tr>
+<td>Headless piped stdin 10 MB input cap and non-zero failure status</td>
+<td>constrained_by</td>
+<td>SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks</td>
+<td>输入容量与失败退出状态共同约束脚本化运行</td>
 </tr>
 </tbody>
 </table>
