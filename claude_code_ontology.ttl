@@ -10257,6 +10257,56 @@
     rdfs:comment "Official deployment comparison row: Microsoft Foundry is the Azure-native deployment option. Public authentication uses an API key or Microsoft Entra ID; cost tracking uses Azure Cost Management. Documented enterprise controls are RBAC policies and Azure Monitor. The entry records this Azure deployment boundary against the existing Foundry provider anchor; it does not model Entra group mappings, RBAC role internals or Monitor retention settings that the public comparison does not disclose." ;
     :licenseStatus "official-public-docs-derived" .
 
+:cmd_list_agents_peers a :Capability ;
+    rdfs:label "`/list-agents` (`/peers`): list messageable subagents, teammates and sessions" ;
+    rdfs:comment "Official commands documentation: /list-agents, also available as /peers, lists subagents, agent-team teammates and other Claude Code sessions that Claude can message, with the name to use for each. It applies only where cross-session messaging is enabled; teammate rows and the local session's own name require v2.1.239 or later." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_install_github_app a :CIIntegration ;
+    rdfs:label "`/install-github-app`: install Claude GitHub App and optional Actions workflow setup" ;
+    rdfs:comment "Official commands documentation: /install-github-app installs the Claude GitHub App for a repository, with an optional step to set up GitHub Actions workflows and secrets. It walks through selecting a repository and configuring integration; it works only with github.com repositories. GitLab or Bitbucket remotes print a notice and exit instead of starting setup." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_install_slack_app a :Channel ;
+    rdfs:label "`/install-slack-app`: install Claude Slack app through browser OAuth flow" ;
+    rdfs:comment "Official commands documentation: /install-slack-app installs the Claude Slack app and opens a browser to complete the OAuth flow. It records the Slack application installation entry point; OAuth consent and workspace access remain outside this local ontology instance." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_reload_skills a :Capability ;
+    rdfs:label "`/reload-skills`: rescan on-disk skill and command directories without restart" ;
+    rdfs:comment "Official commands documentation: /reload-skills re-scans skill and command directories so skills added or changed on disk during the session become available without restarting. It reports how many skills are available and how many were added or removed; this runtime rescanning is distinct from a SessionStart hook returning reloadSkills." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_plugin_authoring a :PluginSkill ;
+    rdfs:label "`/plugin-authoring`: built-in plugin reference for writing a Mod" ;
+    rdfs:comment "Official commands documentation: /plugin-authoring loads the reference Claude uses to write a Mod, and can be loaded on demand when the user asks for a Mod. It is a skill supplied by a built-in plugin and can be turned off in /plugin; it requires Claude Code v2.1.287 or later." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_skill_doctor a :Capability ;
+    rdfs:label "`/skill-doctor`: skill context cost and usage-frequency diagnostics" ;
+    rdfs:comment "Official commands documentation: /skill-doctor shows the context cost of each installed skill and how often it is used, supporting identification of skills to turn off. It requires Claude Code v2.1.252 or later and feature-flag fetching." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_tasks_bashes a :Session ;
+    rdfs:label "`/tasks` (`/bashes`): manage background work and finished subagents in the current session" ;
+    rdfs:comment "Official commands documentation: /tasks views and manages background work in the current session, including subagents that have finished; it is also available as /bashes. This session-local task listing is separate from the agent-team teammate retention boundary and from cross-session messageable peers." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_team_onboarding a :Skill ;
+    rdfs:label "`/team-onboarding`: generate teammate onboarding guide from recent usage history" ;
+    rdfs:comment "Official commands documentation: /team-onboarding analyzes the past 30 days of Claude Code sessions, commands and MCP server usage and produces a Markdown guide a teammate can paste as a first message to start quickly. Team and Enterprise claude.ai subscribers may also receive a share link a teammate can open directly in Claude Code." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_setup_bedrock_wizard a :ModelService ;
+    rdfs:label "`/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard" ;
+    rdfs:comment "Official commands documentation: /setup-bedrock configures Amazon Bedrock authentication, region and model pins through an interactive wizard. The command is hidden from the command menu until CLAUDE_CODE_USE_BEDROCK=1 is set and must be typed in full; first-time Bedrock users can also open the wizard from the login screen." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cmd_setup_vertex_wizard a :ModelService ;
+    rdfs:label "`/setup-vertex`: interactive Google Cloud Agent Platform auth, project, region and model-pin wizard" ;
+    rdfs:comment "Official commands documentation: /setup-vertex configures Google Cloud's Agent Platform authentication, project, region and model pins through an interactive wizard. It is hidden from the command menu until CLAUDE_CODE_USE_VERTEX=1 is set and typed in full; first-time users can also reach it from the login screen." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -21431,3 +21481,48 @@
 
 :doc_deployment_microsoft_foundry_azure :integrates_with :feat_third_party_provider ;
     :relationNote "Microsoft Foundry Azure deployment row hangs on the existing third-party provider anchor; Entra authentication, billing dashboard and documented RBAC/monitor controls are public comparison attributes." .
+
+:cmd_list_agents_peers :integrates_with :tool_list_agents ;
+    :relationNote "Command surface hangs on the existing ListAgents tool anchor." .
+
+:cmd_list_agents_peers :integrates_with :doc_agent_team_context_communication ;
+    :relationNote "Listing teammates hangs on the existing Agent Teams context communication anchor." .
+
+:cmd_list_agents_peers :constrained_by :doc_cross_session_inbound_controls ;
+    :relationNote "Availability follows the existing cross-session messaging control anchor." .
+
+:cmd_install_github_app :integrates_with :claude_code_action ;
+    :relationNote "GitHub App setup hangs on the existing Claude Code Action integration anchor." .
+
+:cmd_install_github_app :depends_on :doc_github_app_shared_permissions ;
+    :relationNote "Shared permission scope hangs on the existing GitHub App permissions anchor." .
+
+:cmd_install_slack_app :connects_via :chan_claude_slack ;
+    :relationNote "Slack app installation hangs on the existing Claude-in-Slack channel anchor." .
+
+:cmd_reload_skills :integrates_with :tool_plugin_skill ;
+    :relationNote "Skill/command rescanning hangs on the existing Skill/Plugin retrieval anchor." .
+
+:cmd_reload_skills :integrates_with :doc_hook_session_start_reload_skills ;
+    :relationNote "Runtime rescan is distinguished from the existing SessionStart reloadSkills hook boundary." .
+
+:cmd_plugin_authoring :bundles :plugin_manifest ;
+    :relationNote "Built-in plugin authoring reference hangs on the existing plugin manifest anchor." .
+
+:cmd_skill_doctor :exposes :cap_skills_hooks_memory ;
+    :relationNote "Skill cost diagnostics hang on the existing Skills/Hooks/Memory capability anchor." .
+
+:cmd_tasks_bashes :integrates_with :team_teammate_task_and_cron_tool_retention ;
+    :relationNote "Session task listing is separated from the existing teammate retained task-tools boundary." .
+
+:cmd_team_onboarding :delegates_to :cap_subagents ;
+    :relationNote "Onboarding guide generation hangs on the existing subagent/capability orchestration anchor." .
+
+:cmd_setup_bedrock_wizard :depends_on :vendor_aws_bedrock ;
+    :relationNote "Bedrock wizard hangs on the existing AWS Bedrock vendor anchor." .
+
+:cmd_setup_vertex_wizard :depends_on :env_google_cloud_workspace ;
+    :relationNote "Vertex wizard hangs on the existing Google Cloud workspace configuration anchor." .
+
+:cmd_plugin_authoring :integrates_with :skill_mcp_server_publish ;
+    :relationNote "Built-in plugin authoring reference anchors alongside existing server-published skill entries; MCP server skills remain the separate beta entry." .
