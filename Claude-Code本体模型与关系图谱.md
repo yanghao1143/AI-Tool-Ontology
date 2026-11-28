@@ -2325,11 +2325,39 @@
 | setting_desktop_browser_external_page_tools_disabled | PermissionBoundary | browserExternalPageTools stops Claude tools from acting on external desktop Browser pages | official-doc-derived | Official settings reference: this Managed string disables Claude's tools for reading or acting on external pages in the desktop app Browser pane. People in the organization can still open external sites themselves, and local dev-server previews keep working. The desktop app reads the key; the terminal CLI ignores it. The accepted disabled value is disabled, with disable also accepted. |
 | setting_desktop_mobile_simulator_tools_disabled | PermissionBoundary | disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane | official-doc-derived | Official settings reference: this Managed Boolean blocks Claude's tools for the desktop app's iOS Simulator pane. People keep manual use of the pane; only Claude's access is removed, and nobody can turn it back on from inside the app. Only JSON true takes effect; the desktop app reads the key and the terminal CLI ignores it. |
 | setting_desktop_remote_preview_scripts_disabled | 安全与许可边界 | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running | official-doc-derived | Official settings reference: this Managed Boolean keeps scripts from running when people preview an HTML file in the desktop Browser pane from an SSH or WSL session. External browsing in that pane is unaffected. The desktop app does not read the key from the remote machine or WSL distribution; earlier Desktop versions ignore it, and there disableBrowserExternalNavigation also disables external browsing. |
+| cli_flag_session_display_name | Session | --name / -n 会话显示名 | official-public-documentation | CLI 启动标志设置会话显示名；/resume 与终端标题可见，可按名称恢复。仅为展示名，不等同会话 ID。 |
+| cli_flag_cloud_session | Session | --cloud 云会话派发标志 | official-public-documentation | 按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。 |
+| cli_flag_mcp_config | 协议/标准 | --mcp-config MCP 配置输入标志 | official-public-documentation | 从 JSON 文件或字符串加载 MCP 服务器；首轮前等待待连接服务器，最长为 MCP_TIMEOUT，缓存工具列表的服务器可跳过等待。 |
+| cli_flag_tmux_worktree | Session | --tmux 工作树 tmux 会话标志 | official-public-documentation | 创建工作树对应的 tmux 会话；必须搭配 --worktree，可使用 iTerm2 原生面板，--tmux=classic 选择传统 tmux。 |
+| cli_flag_ultrareview_no_post | CI/自动化集成 | --no-post UltraReview 不回写 PR 标志 | official-public-documentation | UltraReview 默认 --no-post，不把评审结果发到拉取请求；--post 才以 GitHub 账号发布一条普通评论。 |
+| mem_env_additional_dirs_claude_md | MemoryFile | CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载 | official-public-documentation | 开启后加载 --add-dir 目录中的 CLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md 与匹配规则；带 paths 字段的路径作用域规则仍排除。 |
+| mem_env_new_init | MemoryFile | CLAUDE_CODE_NEW_INIT /init 交互式初始化流程 | official-public-documentation | 启用后 /init 询问要创建的 CLAUDE.md 文件、技能和钩子，经子代理探索并在写文件前呈现可审阅提案；变量只改变 /init 流程。 |
+| hook_exit_code_stdout_stderr | HookEvent | Hook 退出码、stdout 与 stderr 决策通道 | official-public-documentation | 命令钩子经 stdin 接收 JSON；退出码与 stdout/stderr 表达阻塞或非阻塞决策，事件专用 JSON 字段定义各事件支持的决策，stderr 可展示给 Claude。 |
+| hook_specific_output_worktree_path | HookEvent | hookSpecificOutput.worktreePath 钩子返回工作树路径 | official-public-documentation | 事件专用钩子输出可提供 worktreePath；支持事件与字段范围以官方钩子参考为准，不从其他输出字段推断。 |
+| hook_specific_output_additional_context | HookEvent | hookSpecificOutput.additionalContext 非错误对话上下文 | official-public-documentation | additionalContext 附加非错误反馈并延续对话；它补充阻塞决策理由，不替代拒绝原因或决策结果。 |
+| doc_sdk_session_store_resume_temporary_config_dir | Session | SessionStore resume writes transcript to a temporary config directory | official-doc-derived | Official session-storage documentation: when resume or continue uses a SessionStore, the SDK requests the transcript before spawning the subprocess, writes it to a temporary config directory, points CLAUDE_CONFIG_DIR there, and deletes that directory when the run ends. The real config directory is seeded selectively; because the local transcript disappears with the temporary directory, the external store is the only durable copy on this resume path. |
+| doc_sdk_session_store_subagent_list_subkeys_fallback | 代理 SDK | SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent | official-doc-derived | Official session-storage documentation: listSubagents requires the adapter to implement listSubkeys. getSubagentMessages uses listSubkeys when available, but falls back to the documented subagents/agent-<id> subpath when it is undefined. Resume likewise calls listSubkeys to restore subagent files; without that method, only the main transcript is materialized. |
+| doc_sdk_session_store_adapter_retention_lifecycle_boundary | 安全与许可边界 | SessionStore external retention is adapter- or backend-managed, not SDK-deleted | official-doc-derived | Official session-storage documentation: the SDK never deletes transcripts from an external store on its own. Retention belongs to the adapter and its backend through expiry, lifecycle rules, or scheduled cleanup chosen for compliance. Local transcripts under CLAUDE_CONFIG_DIR are swept independently by cleanupPeriodDays; a store-resumed run leaves no local transcript, so its store retention is the only retention on that path. |
+| doc_sdk_custom_tool_audio_block_sdk_difference | Tool | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning | official-doc-derived | Official custom-tools documentation: the tool-result content array accepts audio blocks alongside text, image, resource and resource_link blocks. In TypeScript, the SDK saves audio blocks to disk and Claude receives a text block carrying the saved file path. In Python, the SDK drops audio blocks from the tool result and logs a warning. |
+| doc_sdk_custom_tool_python_binary_resource_drop_boundary | 安全与许可边界 | Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning | official-doc-derived | Official custom-tools documentation: a resource block identifies content by URI and carries either inline text or binary blob content, not both. TypeScript SDK can pass the base64 binary resource blob; the Python SDK drops binary resources from the tool result and logs a warning. Text resources remain the portable cross-language path when binary payload support differs. |
+| doc_worktree_partial_clone_object_fetch_boundary | 安全与许可边界 | Worktree creation in a partial clone requires the starting commit objects to be available | official-doc-derived | Official worktrees documentation: an error naming a partial clone means Claude Code could not fetch every Git object needed for the worktree's starting commit. Follow the repository fetch step named in the message, then retry claude --worktree or start Claude in that worktree. This is a Git object-availability boundary, not a permission grant for an existing checkout. |
+| doc_worktree_existing_directory_git_identity_refusal | PermissionBoundary | Claude Code refuses a directory whose Git identity resolves back to the main checkout | official-doc-derived | Official worktrees documentation: before adopting an existing directory as a session or subagent isolated checkout, Claude Code checks its Git identity. The refusal covers creation, entering an existing worktree, and reuse of an earlier worktree. A .git file pointing at the main repository's own .git directory, or a core.worktree redirect resolving to the main checkout, makes ordinary Git commands act on the main checkout; such a directory cannot provide isolation and is declined. |
+| doc_worktree_binding_clear_recorded_in_transcript | Session | Worktree binding clearance is recorded in the session transcript | official-doc-derived | Official worktrees documentation: when a resumed interactive session cannot return to its worktree and the worktree binding is cleared, the clearance is recorded in the session transcript. If transcript writes are suppressed, the message instead records that the binding could not be cleared and Claude Code will re-check the worktree on a later resume. |
 
 ## 3. 关系表：组件如何连通
 
 | 源组件 | 关系 | 目标组件 | 连通通道 / 说明 |
 | --- | --- | --- | --- |
+| HookEvent | instance_of | hookSpecificOutput.additionalContext 非错误对话上下文 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | instance_of | hookSpecificOutput.worktreePath 钩子返回工作树路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | instance_of | Hook 退出码、stdout 与 stderr 决策通道 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | instance_of | CLAUDE_CODE_NEW_INIT /init 交互式初始化流程 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | instance_of | CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | instance_of | --no-post UltraReview 不回写 PR 标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | --tmux 工作树 tmux 会话标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | instance_of | --mcp-config MCP 配置输入标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | --cloud 云会话派发标志 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | --name / -n 会话显示名 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude Code CLI | 集成 | Claude Code IDE / Desktop / Web Surfaces | 同一引擎共享 CLAUDE.md、settings、MCP 配置 |
 | Claude Code CLI | 依赖 | Claude Model / Managed Model Channel | 运行时调用 Claude 模型服务或云模型通道 |
 | Claude Code CLI | 经由协议连通 | Model Context Protocol (MCP) | CLI 作为 MCP Client 连接外部工具/资源 |
@@ -6485,6 +6513,32 @@
 | disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane | 受边界约束 | 桌面应用 | Simulator tool-access boundary hangs on the existing desktop surface anchor. |
 | SecurityBoundary | instance_of | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running | 类到实例的层级归类关系，供按类查询其全部实例 |
 | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running | 受边界约束 | 桌面应用 | Remote HTML preview script boundary hangs on the existing desktop surface anchor. |
+| --name / -n 会话显示名 | 暴露能力 | 会话命名与生成标题 | CLI 启动标志挂载到会话命名能力 |
+| --cloud 云会话派发标志 | 暴露能力 | Cloud session: session kept running on cloud infrastructure after the laptop closes | CLI 标志挂载到云端会话概念 |
+| --mcp-config MCP 配置输入标志 | 暴露能力 | Model Context Protocol (MCP) | CLI 配置入口挂载到 MCP 协议 |
+| --tmux 工作树 tmux 会话标志 | 暴露能力 | 检查点回溯 Checkpointing | 工作树终端展示挂载到会话检查点锚点 |
+| --no-post UltraReview 不回写 PR 标志 | 暴露能力 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | CI 评审输出边界挂载到代码评审服务 |
+| CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载 | 依赖 | 附加目录 CLAUDE.md 加载开关 | 附加目录记忆加载变量挂载到既有附加目录开关 |
+| CLAUDE_CODE_NEW_INIT /init 交互式初始化流程 | 依赖 | AGENTS.md 指令文件 | 初始化流程变量挂载到项目指令文件锚点 |
+| Hook 退出码、stdout 与 stderr 决策通道 | 依赖 | Exit code 2 阻塞能力矩阵（按事件区分） | 通用钩子输出通道挂载到退出码矩阵锚点 |
+| hookSpecificOutput.worktreePath 钩子返回工作树路径 | 依赖 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | 钩子输出字段挂载到决策格式兼容锚点 |
+| hookSpecificOutput.additionalContext 非错误对话上下文 | 依赖 | PreToolUse | 上下文字段挂载到 PreToolUse 钩子锚点 |
+| Session | instance_of | SessionStore resume writes transcript to a temporary config directory | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStore resume writes transcript to a temporary config directory | 集成 | SessionStore local-first dual-write: external store mirrors local transcript | Store-resume transcript materializes in a temporary config directory; local copy is removed at run end. |
+| AgentSDK | instance_of | SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent | 依赖 | Subagent transcripts mirrored under subagents/agent-<id> subpath | Subagent transcript discovery uses listSubkeys when implemented and falls back to the fixed subpath otherwise. |
+| SecurityBoundary | instance_of | SessionStore external retention is adapter- or backend-managed, not SDK-deleted | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStore external retention is adapter- or backend-managed, not SDK-deleted | 受边界约束 | SessionStore retention is adapter-managed; SDK does not delete external transcripts | SDK does not delete store transcripts; backend expiry, lifecycle policy or scheduled cleanup owns external retention. |
+| Tool | instance_of | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning | 集成 | Tool result content array accepts text, image, audio, resource and resource_link blocks | Audio tool-result blocks have documented TypeScript and Python SDK handling differences. |
+| SecurityBoundary | instance_of | Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning | 受边界约束 | Custom-tool resource block blob field carries inline binary resource payload | Python SDK drops binary resource blocks; TypeScript carries base64 resource blob content. |
+| SecurityBoundary | instance_of | Worktree creation in a partial clone requires the starting commit objects to be available | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Worktree creation in a partial clone requires the starting commit objects to be available | 受边界约束 | Git worktree 并行隔离会话工作流 | Partial-clone worktree creation can fail when the starting commit objects are not fetched. |
+| PermissionBoundary | instance_of | Claude Code refuses a directory whose Git identity resolves back to the main checkout | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Code refuses a directory whose Git identity resolves back to the main checkout | 受边界约束 | Git worktree 并行隔离会话工作流 | A directory whose Git metadata resolves to the main checkout is refused as an isolated worktree. |
+| Session | instance_of | Worktree binding clearance is recorded in the session transcript | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Worktree binding clearance is recorded in the session transcript | 集成 | Git worktree 并行隔离会话工作流 | Clearing a missing worktree binding is recorded in the transcript; suppressed writes defer the clear to a later resume check. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
