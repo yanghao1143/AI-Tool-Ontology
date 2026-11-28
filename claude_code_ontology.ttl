@@ -13302,6 +13302,81 @@
     rdfs:comment "Official Skills documentation: the command shown in the /menu and typed to invoke a skill comes from the layout rather than a single universal field. Personal/project skills use frontmatter name or the skill directory name; nested or added-directory clashes use the relative added-directory path before the skill directory name; plugin skills retain the plugin prefix and use the frontmatter name for the final command segment; synced account skills retain their account-origin display rule. This entry records public naming precedence, not hidden resolution implementation." ;
     :licenseStatus "official-public-documentation-entry" .
 
+:doc_perm_startup_selection_order a :PermissionMode ;
+    rdfs:label "Permission mode startup selection order: CLI flag, settings defaultMode, built-in default" ;
+    rdfs:comment "Official permission-modes documentation: a new session resolves its mode from the --permission-mode/--dangerously-skip-permissions flag, then permissions.defaultMode in a settings file, then the built-in default. Project/local settings cannot force auto or bypassPermissions, and an unavailable auto mode falls back to Manual." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_perm_p_mode_read_plan_approval a :PermissionMode ;
+    rdfs:label "Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved" ;
+    rdfs:comment "Official permission-modes documentation: plan mode permits reads plus classifier-approved commands when auto mode is available; Claude Code blocks edits until the plan is reviewed and approved." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_perm_dontask_preapproved_only a :PermissionMode ;
+    rdfs:label "dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied" ;
+    rdfs:comment "Official permission-modes documentation: dontAsk allows reads inside working directories and pre-approved tools; calls that would otherwise prompt are denied, while an installed mod may still approve selected calls. The mode targets locked-down CI and scripts." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_perm_mcp_org_ask_connector_boundary a :PermissionBoundary ;
+    rdfs:label "Organization ask-rule connector tool remains a manual prompt boundary in every mode" ;
+    rdfs:comment "Official permission-modes documentation: connector tools an organization set to ask are governed as manual prompts in sessions where that setting reaches Claude Code. The ask treatment sits alongside explicit ask rules and user-interaction MCP tools; it is not removed by the selected baseline mode." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_mcp_connector_requires_user_interaction a :PermissionBoundary ;
+    rdfs:label "MCP tool marked requiresUserInteraction requires approval rather than silent execution" ;
+    rdfs:comment "Official permission-modes documentation: built-in AskUserQuestion and MCP tools marked requiresUserInteraction are tools that require user interaction; they follow the approval boundary instead of being auto-executed by any mode." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_mcp_approved_catalog_managed_only a :PermissionBoundary ;
+    rdfs:label "Approved-catalog MCP pattern: allowedMcpServers plus allowManagedMcpServersOnly blocks unlisted servers" ;
+    rdfs:comment "Official managed-MCP documentation: the approved-catalog pattern publishes an approved server list; users add listed servers while anything else is blocked. allowManagedMcpServersOnly keeps the allowlist authoritative to the managed settings scope; the denylist still merges from every scope." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_mcp_disable_exclusive_empty_server_map a :PermissionBoundary ;
+    rdfs:label "Disable-MCP pattern: an empty managed-mcp.json server map loads no user-configured servers" ;
+    rdfs:comment "Official managed-MCP documentation: the disable-MCP pattern uses managed-mcp.json with an empty server map so ordinary configured servers do not load; servers that load under exclusive control are excepted by the documented rule." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_fast_mode_speed_configuration_same_model a :Capability ;
+    rdfs:label "Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities" ;
+    rdfs:comment "Official fast-mode documentation: fast mode is a high-speed configuration for supported models, using the same model with a different API configuration that prioritizes speed over cost efficiency; quality and capabilities remain the same. It applies to supported Fable and Opus models and is not available for Sonnet, Haiku or every other model." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_fast_mode_opus_48_deprecation_removal_boundary a :SecurityBoundary ;
+    rdfs:label "Opus 4.8 fast-mode deprecation: support ended 2026-10-30 and API removal scheduled 2026-11-30" ;
+    rdfs:comment "Official fast-mode documentation: fast mode for Opus 4.8 was deprecated on October 30, 2026 and will be removed on November 30, 2026. After that date, requests are rejected if Opus 4.8 remains selected with fast mode on; the documented recovery is switching to Opus 5.5 or turning fast mode off." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tui_fullscreen_alternate_screen_renderer a :Surface ;
+    rdfs:label "Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support" ;
+    rdfs:comment "Official fullscreen documentation: fullscreen rendering is an alternative CLI rendering path that removes flicker, keeps memory usage flat in long conversations and adds mouse support. It draws on the terminal alternate screen buffer, like vim or htop, and renders only currently visible messages to reduce per-update terminal data." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tui_screen_reader_classic_renderer_boundary a :SecurityBoundary ;
+    rdfs:label "Screen-reader sessions stay on the classic renderer; fullscreen remains allowed in attached background sessions" ;
+    rdfs:comment "Official fullscreen documentation: in screen-reader mode, Claude Code always uses the classic renderer except attached background sessions, which still render fullscreen. Running /tui fullscreen in any other screen-reader session prints an explanation and does not change the saved tui setting." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_desktop_wsl_distribution_session_boundary a :PermissionBoundary ;
+    rdfs:label "WSL 2 session: CLI process, tools and git execute inside the chosen distribution with Linux paths" ;
+    rdfs:comment "Official Desktop WSL documentation: a Windows Code session can run inside a WSL 2 distribution instead of Windows itself. The Claude Code process, its tools and git execute inside that distribution using its Linux toolchain and native Linux paths; WSL 1 is unsupported and git must be installed in the distribution." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_desktop_wsl_trust_scope_plugins_limits a :PermissionBoundary ;
+    rdfs:label "WSL trust is per distribution and folder; plugins, terminal and connectors may be unavailable or limited" ;
+    rdfs:comment "Official Desktop WSL documentation: workspace trust is granted per distribution and folder, so trust in one distribution does not transfer to another distribution or the same Windows path. WSL sessions may lack the integrated terminal or connectors, plugins are not available in WSL sessions, and file-pane editing and attachments have documented limits. Managed devices may make WSL sessions unavailable under administrator control." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_desktop_linux_cowork_kvm_qemu_requirement a :IntegrationArtifact ;
+    rdfs:label "Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm" ;
+    rdfs:comment "Official Desktop Linux documentation: on Linux, Cowork runs dispatched and longer agentic tasks in a QEMU/KVM virtual machine hosted by the desktop app. Requirements include firmware-enabled hardware virtualization, qemu-system with UEFI firmware and virtiofsd, user access to /dev/kvm and /dev/vhost-vsock, and the kernel virtualization support modules." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_runtime_error_reference_surface_scope a :Capability ;
+    rdfs:label "Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog" ;
+    rdfs:comment "Official error-reference documentation: except wrapper and IDE errors printed by the launching program, runtime errors and recovery steps apply across the CLI, Desktop app and cloud sessions because all three wrap the same Claude Code CLI. Most runtime errors map to an underlying Claude API error code; the reference covers meaning and recovery inside Claude Code rather than raw HTTP platform status definitions." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -27527,3 +27602,93 @@
 
 :skill_command_name_source_precedence :integrates_with :skill_workflow ;
     :relationNote "Command-name source precedence hangs on the reusable skill workflow anchor; layout-specific sources come from the official Skills naming table." .
+
+:perm_default :integrates_with :doc_perm_startup_selection_order ;
+    :relationNote "Startup precedence documents how each existing permission mode is selected" .
+
+:perm_plan :integrates_with :doc_perm_p_mode_read_plan_approval ;
+    :relationNote "Plan-mode baseline behavior mounted on the existing Plan anchor" .
+
+:perm_dont_ask :integrates_with :doc_perm_dontask_preapproved_only ;
+    :relationNote "dontAsk baseline mounted on the existing dontAsk anchor" .
+
+:mcp_protocol :constrained_by :doc_perm_mcp_org_ask_connector_boundary ;
+    :relationNote "Organization ask rule constrains how MCP connector tools are approved" .
+
+:perm_rule_ask :constrained_by :doc_mcp_connector_requires_user_interaction ;
+    :relationNote "Ask rule boundary applies to interactive MCP tools" .
+
+:setting_mcp_allow_managed_only :integrates_with :doc_mcp_approved_catalog_managed_only ;
+    :relationNote "Approved catalog pattern mounted on the existing managed-only allowlist anchor" .
+
+:doc_setting_allowed_mcp_servers :constrained_by :doc_mcp_disable_exclusive_empty_server_map ;
+    :relationNote "Empty exclusive managed map forms the disable-MCP boundary" .
+
+:claude_code_cli :exposes :doc_fast_mode_speed_configuration_same_model ;
+    :relationNote "Fast mode capability mounted on the CLI product anchor" .
+
+:claude_code_cli :constrained_by :doc_fast_mode_opus_48_deprecation_removal_boundary ;
+    :relationNote "Documented model-version availability boundary constrains the CLI fast-mode call" .
+
+:surface_terminal :integrates_with :doc_tui_fullscreen_alternate_screen_renderer ;
+    :relationNote "Fullscreen rendering path mounted on the existing terminal surface" .
+
+:entry_2_1_327_tui_classic_renderer_name :constrained_by :doc_tui_screen_reader_classic_renderer_boundary ;
+    :relationNote "Accessibility rendering boundary constrains the existing classic renderer anchor" .
+
+:surface_desktop :integrates_with :doc_desktop_wsl_distribution_session_boundary ;
+    :relationNote "WSL distribution session boundary mounted on the desktop surface" .
+
+:doc_desktop_platform_installers :constrained_by :doc_desktop_wsl_trust_scope_plugins_limits ;
+    :relationNote "WSL feature-availability and trust boundary mounted on the Desktop install anchor" .
+
+:doc_desktop_platform_installers :depends_on :doc_desktop_linux_cowork_kvm_qemu_requirement ;
+    :relationNote "Linux Cowork VM prerequisites mounted on the existing Desktop product anchor" .
+
+:claude_code_cli :exposes :doc_runtime_error_reference_surface_scope ;
+    :relationNote "Runtime error reference mounted as a documented CLI diagnostic capability" .
+
+:class:PermissionMode :instance_of :doc_perm_startup_selection_order ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionMode :instance_of :doc_perm_p_mode_read_plan_approval ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionMode :instance_of :doc_perm_dontask_preapproved_only ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_perm_mcp_org_ask_connector_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_mcp_connector_requires_user_interaction ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_mcp_approved_catalog_managed_only ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_mcp_disable_exclusive_empty_server_map ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_fast_mode_speed_configuration_same_model ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_fast_mode_opus_48_deprecation_removal_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Surface :instance_of :doc_tui_fullscreen_alternate_screen_renderer ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_tui_screen_reader_classic_renderer_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_desktop_wsl_distribution_session_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_desktop_wsl_trust_scope_plugins_limits ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:IntegrationArtifact :instance_of :doc_desktop_linux_cowork_kvm_qemu_requirement ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_runtime_error_reference_surface_scope ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .

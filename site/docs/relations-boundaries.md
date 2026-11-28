@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2652** 个实例、**4742** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2667** 个实例、**4772** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1280,6 +1280,8 @@
 | setting_default_shell | defaultShell: choose Bash or PowerShell for !-prefixed inline shell commands | official-doc-derived | 官方 settings-reference：defaultShell 选择输入框 ! 前缀内联命令以及 Claude Code 直接运行并写入会话的命令使用 Bash 还是 PowerShell；powershell 仅在 PowerShell 工具可用时生效。不可用时另一个 shell 回退：PowerShell 工具关闭时 powershell 回退 Bash，Bash 未安装时 bash 回退 PowerShell。取值 bash、powershell，默认 bash；Windows 无 Bash 时默认 PowerShell。 |
 | change_mcp_reserved_widgets_name | Cloud and self-hosted runner MCP server name widgets is reserved; close spellings do not load | official-doc-derived | 官方 changelog 2.1.285：MCP 服务器名 widgets 在云会话与自托管 runner 中保留；用户自定义同名服务器，或 widgets_ 等近似拼写，都不再加载，需改名。条目记录公开命名保留边界，不收录服务器内部实现。 |
 | change_mcp_bare_elicitation_capability | MCP URL elicitation on 2025-11-25 protocol: bareElicitationCapability compatibility flag for older servers | official-doc-derived | 官方 changelog 2.1.332 与 2.1.283：2025-11-25 协议下 MCP 服务器可提供 URL 提示（例如登录）；若更新后服务器不再连接，可在 MCP 配置条目加入 bareElicitationCapability: true。2026-07-28 连接还支持 URL 模式 elicitation 浏览器流程；服务器无完成确认方式时不保留等待对话框。条目只记录协议兼容配置项。 |
+| doc_fast_mode_speed_configuration_same_model | Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities | official-public-docs-derived | Official fast-mode documentation: fast mode is a high-speed configuration for supported models, using the same model with a different API configuration that prioritizes speed over cost efficiency; quality and capabilities remain the same. It applies to supported Fable and Opus models and is not available for Sonnet, Haiku or every other model. |
+| doc_runtime_error_reference_surface_scope | Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | official-public-docs-derived | Official error-reference documentation: except wrapper and IDE errors printed by the launching program, runtime errors and recovery steps apply across the CLI, Desktop app and cloud sessions because all three wrap the same Claude Code CLI. Most runtime errors map to an underlying Claude API error code; the reference covers meaning and recovery inside Claude Code rather than raw HTTP platform status definitions. |
 
 ## 安全与许可边界
 
@@ -1489,6 +1491,8 @@
 | doc_deployment_multi_tenant_setting_sources_memory_config_dir_cwd_egress | Shared-container tenant isolation: setting sources, auto memory, per-tenant config directory, cwd and egress rules | official-doc-derived | 官方 hosting 多租户隔离文档：共享容器默认从文件系统读取设置与 CLAUDE.md，可能把一个租户上下文泄漏到另一租户会话。隔离可清空 settingSources/setting_sources、禁用 Auto Memory、把 CLAUDE_CONFIG_DIR 指向租户目录、使用每次 query 的独立 cwd，并在代理施加按租户出站规则。受代理 compromise 后不能借其他租户出站策略外泄数据。 |
 | entry_gateway_store_postgres_connect_timeout | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout | official-doc-derived | 官方 changelog 2.1.285：store.connect_timeout_seconds 用于延长网关配置中 Postgres 连接超时，默认 5 秒；数据库不可达时启动错误指向 store.postgres_url 与配置的超时时间。条目记录公开部署配置边界与排障提示，不收录数据库凭证、内部连接串密钥或表结构。 |
 | doc_approvals_builtin_protected_file_list | Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS | official-public-document | A protected file controls how pull requests are reviewed, so editing it can weaken later review. Built-in protected files cover policy and classifier files, everything under .claude/classifiers/, root REVIEW.md, .gitmodules, .gitattributes, symlinks, submodule pointers and any CODEOWNERS file. Other important files must be protected by an explicit rule; do not rely on other files being built in. |
+| doc_fast_mode_opus_48_deprecation_removal_boundary | Opus 4.8 fast-mode deprecation: support ended 2026-10-30 and API removal scheduled 2026-11-30 | official-public-docs-derived | Official fast-mode documentation: fast mode for Opus 4.8 was deprecated on October 30, 2026 and will be removed on November 30, 2026. After that date, requests are rejected if Opus 4.8 remains selected with fast mode on; the documented recovery is switching to Opus 5.5 or turning fast mode off. |
+| doc_tui_screen_reader_classic_renderer_boundary | Screen-reader sessions stay on the classic renderer; fullscreen remains allowed in attached background sessions | official-public-docs-derived | Official fullscreen documentation: in screen-reader mode, Claude Code always uses the classic renderer except attached background sessions, which still render fullscreen. Running /tui fullscreen in any other screen-reader session prints an explanation and does not change the saved tui setting. |
 
 ## 模型与托管服务
 
@@ -1849,6 +1853,9 @@
 | doc_setting_switch_models_on_flag | switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request | official-doc-derived | Official settings-reference: when a safety classifier flags a request, true switches to the fallback model and continues; false pauses an interactive session so the user can switch or edit the prompt. In a context without a dialog, such as a -p run, the flagged request ends as an error. |
 | setting_permissions_disable_bypass_permissions_mode | permissions.disableBypassPermissionsMode: prevent entering bypassPermissions | official-doc-derived | Official settings reference: this key prevents anyone from entering bypassPermissions mode. Claude Code rejects the --dangerously-skip-permissions flag and ignores an agent definition's permissionMode: bypassPermissions, so a subagent keeps the parent session's permission mode. It is typically delivered through managed settings for organizational policy. |
 | setting_denied_models | deniedModels managed setting: block listed models even when availableModels permits them | official-doc-derived | 官方 settings-reference：deniedModels 为托管设置，用于阻断特定模型；即使 availableModels 允许该模型，deniedModels 仍可排除。该条目只记录模型允许/拒绝策略边界，不记录模型内部参数或未发布代号。 |
+| doc_perm_startup_selection_order | Permission mode startup selection order: CLI flag, settings defaultMode, built-in default | configuration-documentation | Official permission-modes documentation: a new session resolves its mode from the --permission-mode/--dangerously-skip-permissions flag, then permissions.defaultMode in a settings file, then the built-in default. Project/local settings cannot force auto or bypassPermissions, and an unavailable auto mode falls back to Manual. |
+| doc_perm_p_mode_read_plan_approval | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | configuration-documentation | Official permission-modes documentation: plan mode permits reads plus classifier-approved commands when auto mode is available; Claude Code blocks edits until the plan is reviewed and approved. |
+| doc_perm_dontask_preapproved_only | dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied | configuration-documentation | Official permission-modes documentation: dontAsk allows reads inside working directories and pre-approved tools; calls that would otherwise prompt are denied, while an installed mod may still approve selected calls. The mode targets locked-down CI and scripts. |
 
 ## Plugin
 
@@ -2262,6 +2269,7 @@
 | doc_artifact_artifacts_list_command_keys | /artifacts lists owned and shared artifacts; Enter, o, c and d control open, copy and delete | official-public-docs-derived | Official Artifacts documentation: /artifacts lists artifacts owned by the user and those shared with them; current-session artifacts appear first. Enter opens or attaches the artifact, o opens it in a browser, c copies its link, and d permanently deletes an owned artifact outside a cloud session after confirmation. The list reads the claude.ai account and survives a new session or /clear. |
 | doc_agent_view_list_grouping_keyboard_actions | Agent-view grouping separates Ready for review; Ctrl+S, Ctrl+T, Ctrl+R, Shift arrows and Enter organize rows | official-public-docs-derived | Official agent-view documentation: sessions needing input appear above Working and Completed; Ready for review groups sessions with an open review PR or failing checks, while Completed collects finished, failed and stopped sessions. Ctrl+S groups by directory and persists; Ctrl+T pins a session and keeps its idle process running; Shift arrows reorder; Ctrl+R renames; Enter collapses a group unless a filter keeps every group expanded. |
 | doc_deep_link_open_parameters_prompt_inert_until_enter | claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter | official-doc-derived | 官方深链文档：`claude-cli://open` 可带 q 预填提示（URL 编码、最多 5000 字符）、cwd 绝对路径或 repo 的 GitHub owner/name slug；同时传 cwd 与 repo 时 cwd 优先。链接只选择目录并填充提示，在用户阅读并按 Enter 前不会把任何内容发给模型；不可信页面链接的提示仍保持惰性。 |
+| doc_tui_fullscreen_alternate_screen_renderer | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | official-public-docs-derived | Official fullscreen documentation: fullscreen rendering is an alternative CLI rendering path that removes flicker, keeps memory usage flat in long conversations and adds mouse support. It draws on the terminal alternate screen buffer, like vim or htop, and renders only currently visible messages to reduce per-update terminal data. |
 
 ## Tool
 
@@ -7205,6 +7213,36 @@
 | Stacked skill invocation: terminal stacks several skills; headless/SDK loads the first skill and passes the rest as arguments | 集成 | Skill / Plugin 检索与执行 | Stacked invocation differs by interactive versus headless/SDK surface and mounts on the Skill/Plugin retrieval anchor; expansion stop rule comes from the official Skills page. |
 | Skill | 归类为 | Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name | 集成 | 可复用技能工作流 | Command-name source precedence hangs on the reusable skill workflow anchor; layout-specific sources come from the official Skills naming table. |
+| default 手动权限模式（Manual 别名） | 集成 | Permission mode startup selection order: CLI flag, settings defaultMode, built-in default | Startup precedence documents how each existing permission mode is selected |
+| 计划模式 Plan | 集成 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | Plan-mode baseline behavior mounted on the existing Plan anchor |
+| dontAsk 自动拒绝待审批调用模式 | 集成 | dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied | dontAsk baseline mounted on the existing dontAsk anchor |
+| Model Context Protocol (MCP) | 受边界约束 | Organization ask-rule connector tool remains a manual prompt boundary in every mode | Organization ask rule constrains how MCP connector tools are approved |
+| Ask 权限规则（每次确认） | 受边界约束 | MCP tool marked requiresUserInteraction requires approval rather than silent execution | Ask rule boundary applies to interactive MCP tools |
+| allowManagedMcpServersOnly locks the MCP allowlist to managed settings | 集成 | Approved-catalog MCP pattern: allowedMcpServers plus allowManagedMcpServersOnly blocks unlisted servers | Approved catalog pattern mounted on the existing managed-only allowlist anchor |
+| allowedMcpServers allowlists MCP servers regardless of where the server definition appears | 受边界约束 | Disable-MCP pattern: an empty managed-mcp.json server map loads no user-configured servers | Empty exclusive managed map forms the disable-MCP boundary |
+| Claude Code CLI | 暴露能力 | Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities | Fast mode capability mounted on the CLI product anchor |
+| Claude Code CLI | 受边界约束 | Opus 4.8 fast-mode deprecation: support ended 2026-10-30 and API removal scheduled 2026-11-30 | Documented model-version availability boundary constrains the CLI fast-mode call |
+| 终端 CLI 形态 | 集成 | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | Fullscreen rendering path mounted on the existing terminal surface |
+| /tui classic：非全屏渲染器名称；/tui default 仍可用 | 受边界约束 | Screen-reader sessions stay on the classic renderer; fullscreen remains allowed in attached background sessions | Accessibility rendering boundary constrains the existing classic renderer anchor |
+| 桌面应用 | 集成 | WSL 2 session: CLI process, tools and git execute inside the chosen distribution with Linux paths | WSL distribution session boundary mounted on the desktop surface |
+| Claude Desktop 平台安装包：macOS / Windows / Linux beta | 受边界约束 | WSL trust is per distribution and folder; plugins, terminal and connectors may be unavailable or limited | WSL feature-availability and trust boundary mounted on the Desktop install anchor |
+| Claude Desktop 平台安装包：macOS / Windows / Linux beta | 依赖 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm | Linux Cowork VM prerequisites mounted on the existing Desktop product anchor |
+| Claude Code CLI | 暴露能力 | Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | Runtime error reference mounted as a documented CLI diagnostic capability |
+| PermissionMode | 归类为 | Permission mode startup selection order: CLI flag, settings defaultMode, built-in default | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | 归类为 | dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Organization ask-rule connector tool remains a manual prompt boundary in every mode | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | MCP tool marked requiresUserInteraction requires approval rather than silent execution | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Approved-catalog MCP pattern: allowedMcpServers plus allowManagedMcpServersOnly blocks unlisted servers | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Disable-MCP pattern: an empty managed-mcp.json server map loads no user-configured servers | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Opus 4.8 fast-mode deprecation: support ended 2026-10-30 and API removal scheduled 2026-11-30 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | 归类为 | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Screen-reader sessions stay on the classic renderer; fullscreen remains allowed in attached background sessions | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | WSL 2 session: CLI process, tools and git execute inside the chosen distribution with Linux paths | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | WSL trust is per distribution and folder; plugins, terminal and connectors may be unavailable or limited | 类到实例的层级归类关系，供按类查询其全部实例 |
+| IntegrationArtifact | 归类为 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 类到实例的层级归类关系，供按类查询其全部实例 |
 
 ## 边界规则
 
