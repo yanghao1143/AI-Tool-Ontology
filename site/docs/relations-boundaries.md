@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1429** 个实例、**2706** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1446** 个实例、**2723** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -17,6 +17,7 @@
 | community_reimpl | 社区第三方重实现项目（非 Anthropic 官方） | third-party-open-source | 泄露事件后出现的第三方 Python/Rust 复刻与逆向工具；与官方 CLI/SDK 无授权关系；许可证以各项目仓库为准 |
 | team_split_pane_mode | Agent Teams 分屏面板模式（tmux / iTerm2） | official-public-document-entry | 队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。 |
 | sdk_comparison_cli_client_managed | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | official-document-derived-entry | 官方概览按运行者、内置能力与接入方式区分 Agent SDK、CLI、Client SDK 与 Managed Agents；Agent SDK 在自有进程内运行 Claude Code 二进制；其他语言驱动同一 agent loop 可经 CLI 子进程 -p 与 JSON 输出衔接。 |
+| doc_team_teammate_early_stop_recovery | 队友遇错提前停止的恢复与替换边界 | proprietary-all-rights-reserved | 队友遇到错误后可能停止而不是自动恢复；可在代理面板查看输出后追加指令，或派生替换队友继续工作；进程内等待重试的队友收到消息会立即重试。 |
 
 ## 代理 SDK
 
@@ -107,6 +108,7 @@
 | entry_2_1_289_code_review_pr_fetch_retry | Code Review PR fetch failure single retry and explanatory comment | official-public-document-entry | GitHub 获取 PR 失败导致 @claude review 静默时，请求重试一次；仍失败则在评论中说明原因。 |
 | fix_self_hosted_runner_git_includeif_clone | 自托管 runner 规避 git includeIf 配置导致首次克隆失败 | proprietary-all-rights-reserved | Anthropic 托管 Git 下机器 git 配置含 includeIf gitdir 或 2.44–2.46 onbranch 条件时，自托管 runner 首次克隆失败；该配置边界已修复。 |
 | doc_claude_approvals_check | Claude Approvals PR 检查与审批策略评估 | official-public-documentation-entry | Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。 |
+| doc_github_app_shared_permissions | GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） | proprietary-all-rights-reserved | Claude GitHub App 为 Action、Code Review 与云端 PR 自动修复共用；权限集统一覆盖这些特性，不能把 Action 所需权限推断为每个特性单独申请。 |
 
 ## 核心能力
 
@@ -767,6 +769,8 @@
 | doc_tool_foreground_auto_background_directory_cwd | 前台命令超时自动转后台与目录变更不继承规则 | official-public-documentation-entry | 前台命令超时未完成时转入后台（sleep 开头除外）；禁用后台任务或 bare mode 可改为直接停止；转入后台命令内的 cd、pushd、popd、chdir 不影响后续命令的会话工作目录。 |
 | doc_mcp_oauth_preconfigured_client | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | proprietary-all-rights-reserved | 部分 MCP Server 不支持动态客户端注册，需要预先在服务端注册 OAuth 应用；Claude Code 通过 `oauth.clientId`、`callbackPort` 与 `--client-secret` 配置预注册凭证。 |
 | doc_mcp_oauth_metadata_override | MCP OAuth authorization server metadata override (`authServerMetadataUrl`) | proprietary-all-rights-reserved | 当标准 OAuth 元数据端点报错或需要路由到指定授权服务器时，可在 MCP Server 的 `oauth` 配置中设置 `authServerMetadataUrl`，绕过默认发现链。 |
+| doc_session_websearch_call_limit | 会话 WebSearch 调用限额与子代理共享计数 | proprietary-all-rights-reserved | 交互式终端会话限制 200 次 WebSearch 调用；主对话与子代理（含并行研究 fan-out）搜索计入同一限额，超限搜索在对话中显示为空调用。 |
+| doc_tool_availability_check_runtime | 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 | proprietary-all-rights-reserved | 运行中会话可直接询问已加载工具获得对话式摘要；需要精确 MCP 工具名称时运行 /mcp；服务器侧工具与本地 Claude Code 工具分开建模。 |
 
 ## 安全与许可边界
 
@@ -828,6 +832,7 @@
 | doc_perm_bash_rule_command_text_not_program_boundary | Bash 规则只匹配生成命令文本，不构成程序级安全边界 | official-public-documentation-entry | 同一程序用绝对路径、shell -c 或 git -C 等不同形式调用时，文本规则不会自动覆盖；跨形式的文件系统与网络强制需依赖沙箱，PreToolUse Hook 可检查完整命令文本。 |
 | doc_tool_memory_limit_linux_wsl | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | official-public-documentation-entry | CLAUDE_CODE_TOOL_MEMORY_LIMIT 限制 Bash、PowerShell、Monitor 命令内存；同一会话这些命令计入同一配额，不按进程单独计；通过 cgroup 生效，设置失败则无限制；首次开启/关闭后需重启会话生效，内核杀进程结果不点名配额。 |
 | doc_mcp_proxy_auth_header_boundary | MCP OAuth behind authenticating proxy: required header and Authorization separation | proprietary-all-rights-reserved | 当 MCP Server 位于检查自定义头的代理或网关之后，缺少代理头会导致 OAuth 登录失败；Claude Code 区分静态 `headers` 凭证、helper 输出凭证与 OAuth 流程，不把三者自动互相回退。 |
+| doc_cloud_session_settings_application | 云端会话项目线程设置应用边界 | proprietary-all-rights-reserved | 云端会话运行在仓库新鲜克隆的云环境中，设置可达来源改变；项目线程不等同本地项目设置文件自动继承，权限规则、Hook 与环境变量需按云端会话边界核对。 |
 
 ## 模型与托管服务
 
@@ -1217,6 +1222,12 @@
 | doc_session_purge_background_transcript_retention | claude purge 删除本地状态与后台会话 transcript 保留边界 | official-public-documentation-entry | purge 可提前清理项目 transcript 与相关本地状态；用 claude rm <id> 删除后台会话时，transcript 仍留在磁盘并可通过 --resume 访问，后台会话删除不等于 transcript 删除。 |
 | doc_tool_end_conversation_lock_noninteractive_exit | EndConversation 后会话锁定与非交互退出码边界 | official-public-documentation-entry | 交互会话被结束后锁定，仅 /clear、/resume、/help、/exit、/feedback 可运行；结束记录写入 transcript，历史不删除；-p 非交互恢复已结束会话报错并以退出码 1 退出，避免脚本误读成功。 |
 | doc_tool_background_command_lifecycle | 后台命令生命周期：父级会话/子代理运行结束规则 | official-public-documentation-entry | 前台子代理启动的命令随该子代理结束；主会话或后台子代理启动的命令在最终响应后继续运行，直到退出、被停止或达到时限；非交互 -p 主会话在后台命令退出或超时前保持打开，后台子代理命令随运行退出停止。 |
+| doc_team_orphaned_tmux_session | Agent Teams 遗留 tmux 会话清理边界 | proprietary-all-rights-reserved | Claude Code 会话结束后若 tmux 会话仍残留，说明团队会话未完全清理；官方排查方式是列出 tmux 会话并结束团队创建的对应会话。 |
+| doc_session_resume_running_background | 恢复仍在运行的后台会话边界 | proprietary-all-rights-reserved | 用 --resume 或 /resume 恢复属于后台会话且仍在运行的对话时，Claude Code 打开该运行会话；命令带 --bg 时恢复动作属于后台派发。 |
+| doc_session_picker_keyboard_navigation | 交互式会话选择器键盘导航与预览规则 | proprietary-all-rights-reserved | /resume 或无参数 claude --resume 打开交互式选择器；支持上下方向键或 k/j 导航、Enter 恢复、Space 预览、Ctrl+R 重命名，可输入字符搜索会话。 |
+| doc_session_resumed_restored_state | 会话恢复可还原的对话与保存状态边界 | proprietary-all-rights-reserved | 会话从 transcript 加载后恢复历史消息、工具调用与结果；压缩会话从最后压缩摘要、未摘要消息及之后消息继续；其他可还原状态以会话保存内容为准。 |
+| doc_session_picker_project_worktree_scope | 会话选择器默认项目目录与工作树范围 | proprietary-all-rights-reserved | 会话按项目目录存储；选择器默认显示当前工作树会话（含 bg 标记后台会话）以及通过 /add-dir 加入当前目录的其他项目会话，快捷键可扩大范围。 |
+| doc_worktree_parallel_isolated_sessions | Git worktree 并行隔离会话工作流 | proprietary-all-rights-reserved | 不同终端可分别用 claude --worktree <name> 创建独立并行会话，在各自 Git worktree 上处理功能或修复，避免编辑相互冲突。 |
 
 ## Skill
 
@@ -1258,6 +1269,7 @@
 | wf_pipe_claude_scripts | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | official-public-documentation-workflow | 以非交互 `claude -p` 形式把 CLI 输出和标准输入接入 CI、pre-commit 钩子或批处理脚本；边界是输出格式、权限标志与 fan-out 模式需按 headless 文档配置。 |
 | doc_workflow_pr_session_resume_by_pr | 工作流：PR 关联会话按 PR 恢复 | official-public-documentation | 通过 gh pr create、glab mr create 或处理现有 PR 建立会话关联；可用 claude --from-pr <number> 打开按 PR 过滤的会话选择器，或在 /resume 选择器粘贴 PR URL。 |
 | doc_workflow_pipe_claude_into_scripts | 工作流：非交互 CLI 管道接入脚本 | official-public-documentation | 将命令输出管道传给 claude -p 做 CI、预提交钩子或批处理；输出格式、权限标志与 fan-out 模式由非交互模式文档约束。 |
+| doc_action_skill_prompt_invocation | Action prompt 输入调用仓库或插件 Skill | proprietary-all-rights-reserved | Action 的 prompt 输入既接受纯文本，也接受 Skill 调用；仓库 .claude/skills 技能需在 Action 步骤前运行 actions/checkout，打包插件技能需先安装对应插件市场与插件。 |
 
 ## Surface
 
@@ -1294,6 +1306,7 @@
 | entry_2_1_332_cyber_verification_access_tier | Cyber Verification Program access tier startup header | official-document-derived-entry | 启动头部在适用模型且已登录 claude.ai 账号时，于模型名称旁展示 Cyber Verification Program 访问等级。 |
 | entry_2_1_332_vscode_plain_text_tab_command_output_wrap | VS Code plain text tab wraps commands and one-line output | official-document-derived-entry | VS Code 中命令和单行输出在纯文本标签页打开时改为自动换行。 |
 | doc_team_display_mode | Agent Teams 显示模式（in-process / split panes） | configuration-documentation | Agent Teams 支持进程内终端面板切换队友，或分屏为每个队友独立窗格；分屏需要 tmux 或 iTerm2，进程内模式可在普通终端使用。 |
+| doc_team_teammate_row_hidden_idle | 队友空闲行隐藏与折叠显示规则 | proprietary-all-rights-reserved | 进程内模式下队友出现在输入框下方代理面板；面板整体空闲 30 秒后空闲队友行隐藏，超过三个空闲队友时折叠为 N idle agents；隐藏行在队友下一轮重新出现。 |
 
 ## Tool
 
@@ -1426,6 +1439,8 @@
 | fix_artifacts_list_partial_load_retry | Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 | proprietary-all-rights-reserved | Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 |
 | fix_plugin_mcp_server_removed_on_reload_listing | 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 | proprietary-all-rights-reserved | 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 |
 | doc_ask_user_question_timeout | AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) | official-public-documentation-entry | 未回答的 AskUserQuestion 问题可按 askUserQuestionTimeout（60s/5m/10m）自动关闭，让 Claude 继续；超时不会代替用户作答。来源：官方 tools-reference 文档。 |
+| doc_tool_send_feedback_draft_conditions | SendFeedback 草稿触发条件与本地未发送边界 | proprietary-all-rights-reserved | SendFeedback 工具在工具或命令持续失败、无法完成请求、发现错误或被要求提交反馈时生成 Claude 草拟反馈；v2.1.238 及以上可用，草稿未发送前仅保留在本地。 |
+| doc_powershell_tool_enable_environment | PowerShell 工具启用变量与平台依赖边界 | proprietary-all-rights-reserved | CLAUDE_CODE_USE_POWERSHELL_TOOL=1 或 settings.json env 开启 PowerShell 工具；启用后 Claude 通过原生 PowerShell 执行命令，平台依赖与自动检测规则单独记录。 |
 
 ## 关系清单
 
@@ -4137,6 +4152,23 @@
 | PermissionBoundary | 归类为 | Inline MCP server declared in a subagent definition: trust required | TBox 类层级归类边。 |
 | PermissionBoundary | 归类为 | Permission rule match by tool input parameter | TBox 类层级归类边。 |
 | PermissionBoundary | 归类为 | Permission rule tool-name wildcard patterns | TBox 类层级归类边。 |
+| GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） | integrates_with | anthropics/claude-code-action | GitHub App 权限集覆盖 Action 集成链路 |
+| Action prompt 输入调用仓库或插件 Skill | integrates_with | Action 常用输入参数集 | prompt 参数支持 Skill 调用形态 |
+| Agent Teams 遗留 tmux 会话清理边界 | integrates_with | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 团队会话排查挂到 Agent Teams 分组 |
+| 队友遇错提前停止的恢复与替换边界 | integrates_with | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 队友恢复与替换挂到团队工作流分组 |
+| 队友空闲行隐藏与折叠显示规则 | integrates_with | Agent Teams 显示模式（in-process / split panes） | 空闲显示规则挂到团队显示形态 |
+| 恢复仍在运行的后台会话边界 | integrates_with | Background session 后台会话 | 运行后台会话恢复边界挂到后台会话锚点 |
+| 交互式会话选择器键盘导航与预览规则 | integrates_with | 会话选择器 Session Picker | 选择器导航规则挂到会话选择器 |
+| 会话恢复可还原的对话与保存状态边界 | integrates_with | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 可还原状态边界与未恢复启动标志规则衔接 |
+| 会话选择器默认项目目录与工作树范围 | integrates_with | 会话选择器工作树、全项目范围展开与分支过滤快捷键 | 选择器范围规则挂到既有工作树范围条目 |
+| 团队共享 .claude/settings.json 与本地例外边界 | integrates_with | Subagent `memory` persistent scope field (`user` / `project` / `local`) | 项目共享设置与个人例外边界挂到设置/作用域分组 |
+| 单次会话启动设置覆盖层级与受限键边界 | integrates_with | Bash 复合命令分隔符与逐条放行规则 | 单次启动设置覆盖层级挂到权限规则分组 |
+| 云端会话项目线程设置应用边界 | integrates_with | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 云端会话设置边界挂到团队/云端上下文分组 |
+| SendFeedback 草稿触发条件与本地未发送边界 | integrates_with | SendFeedback 反馈草稿工具 | 反馈草稿条件挂到 SendFeedback 工具 |
+| 会话 WebSearch 调用限额与子代理共享计数 | integrates_with | SendFeedback 反馈草稿工具 | 搜索限额作为会话能力边界挂到工具分组 |
+| 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 | integrates_with | SendFeedback 反馈草稿工具 | 运行工具查看方式挂到工具分组 |
+| PowerShell 工具启用变量与平台依赖边界 | integrates_with | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | PowerShell 启用环境挂到 PowerShell 规则条目 |
+| Git worktree 并行隔离会话工作流 | integrates_with | 会话分支 Branch / Fork | 并行 worktree 会话挂到分支会话锚点 |
 
 ## 边界规则
 

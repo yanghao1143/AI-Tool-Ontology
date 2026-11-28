@@ -16188,6 +16188,350 @@
         "area": "tool-shell-memory",
         "doc_concept": "tool-memory-limit"
       }
+    },
+    {
+      "id": "doc_mcp_oauth_preconfigured_client",
+      "class": "Capability",
+      "label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "OAuth client ID、回调端口与可选客户端密钥只作为连接配置；密钥不得写入公开仓库或日志。",
+      "summary": "部分 MCP Server 不支持动态客户端注册，需要预先在服务端注册 OAuth 应用；Claude Code 通过 `oauth.clientId`、`callbackPort` 与 `--client-secret` 配置预注册凭证。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "frontmatter_or_config": "oauth.clientId / oauth.callbackPort / --client-secret",
+        "boundary": "公开 OAuth 客户端可只传 clientId；机密客户端需 clientSecret；凭证边界由 MCP Server 授权策略决定。"
+      }
+    },
+    {
+      "id": "doc_mcp_oauth_metadata_override",
+      "class": "Capability",
+      "label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "仅覆盖授权服务器元数据发现地址；不改变 Token 端点的 HTTPS/本地主机安全边界。",
+      "summary": "当标准 OAuth 元数据端点报错或需要路由到指定授权服务器时，可在 MCP Server 的 `oauth` 配置中设置 `authServerMetadataUrl`，绕过默认发现链。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "config_key": "oauth.authServerMetadataUrl",
+        "boundary": "元数据覆盖只作用于授权服务器发现；凭证发送仍受 OAuth 安全端点规则约束。"
+      }
+    },
+    {
+      "id": "doc_mcp_oauth_pinned_scopes",
+      "class": "PermissionBoundary",
+      "label": "MCP OAuth pinned request scopes (`oauth.scopes`)",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "固定请求范围；服务端广告的其他 scope 不会自动加入授权请求。",
+      "summary": "`oauth.scopes` 用于把 MCP Server 请求的 OAuth 权限范围限制在批准子集；该配置优先于授权服务器元数据和自动发现的 scope 集合。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "config_key": "oauth.scopes",
+        "boundary": "scope 限制是客户端请求边界；服务端授权、拒绝和令牌范围仍由授权服务器决定。"
+      }
+    },
+    {
+      "id": "doc_mcp_proxy_auth_header_boundary",
+      "class": "SecurityBoundary",
+      "label": "MCP OAuth behind authenticating proxy: required header and Authorization separation",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "代理要求的自定义头需写入服务器配置；OAuth 登录阶段不要把 `Authorization` 同时放进静态 headers，避免覆盖 OAuth 流程。",
+      "summary": "当 MCP Server 位于检查自定义头的代理或网关之后，缺少代理头会导致 OAuth 登录失败；Claude Code 区分静态 `headers` 凭证、helper 输出凭证与 OAuth 流程，不把三者自动互相回退。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "channel_or_note": "proxy/gateway header + MCP OAuth sign-in",
+        "boundary": "代理头、Authorization 头和 OAuth token 的职责边界需分别核对。"
+      }
+    },
+    {
+      "id": "doc_subagent_inline_mcp_server_trust",
+      "class": "PermissionBoundary",
+      "label": "Inline MCP server declared in a subagent definition: trust required",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "内联在子代理定义中的 MCP Server 按定义来源（项目、个人或本地）检查信任；不可信来源不自动执行 helper 或加载服务器。",
+      "summary": "子代理 `mcpServers` 可声明内联服务器；服务器信任随子代理文件来源和工作区信任规则判断，与主会话独立 MCP Server 配置分开建模。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "related_field": "mcpServers",
+        "boundary": "信任边界控制服务器配置执行；工具权限仍受子代理工具池和会话权限规则约束。"
+      }
+    },
+    {
+      "id": "doc_permission_rule_input_parameter_match",
+      "class": "PermissionBoundary",
+      "label": "Permission rule match by tool input parameter",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "规则可按工具收到的参数路径匹配；只匹配 Claude 实际发送给工具的参数，不匹配未发送字段。",
+      "summary": "细粒度权限规则除工具名和路径外，可按输入参数规范匹配；规则检查基于工具调用参数，需核对参数名、路径和通配符范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "rule_dimension": "tool input parameter",
+        "boundary": "参数匹配是授权判断输入；不改变工具本身的文件、网络或命令执行边界。"
+      }
+    },
+    {
+      "id": "doc_permission_rule_tool_name_wildcard",
+      "class": "PermissionBoundary",
+      "label": "Permission rule tool-name wildcard patterns",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "工具名通配符匹配同一命名空间下的工具族；通配范围不得被解读为命令参数或路径规则。",
+      "summary": "权限规则可用工具名通配符批量匹配工具族；工具名规则、路径规则和输入参数规则分别作用于不同匹配维度，复合命令与包装器另有规则口径。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "rule_dimension": "tool name wildcard",
+        "boundary": "工具名通配符不自动覆盖 Bash 复合命令、包装器或文件路径。"
+      }
+    },
+    {
+      "id": "doc_github_app_shared_permissions",
+      "class": "CIIntegration",
+      "label": "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "GitHub App 单一权限集覆盖多个 GitHub 集成特性；超出 Action 所需的权限属于共享 App 边界。",
+      "summary": "Claude GitHub App 为 Action、Code Review 与云端 PR 自动修复共用；权限集统一覆盖这些特性，不能把 Action 所需权限推断为每个特性单独申请。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "scope": "GitHub App shared permission set",
+        "anchor": "claude_code_action"
+      }
+    },
+    {
+      "id": "doc_action_skill_prompt_invocation",
+      "class": "Skill",
+      "label": "Action prompt 输入调用仓库或插件 Skill",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "仓库 Skill 需先 checkout；插件 Skill 需通过 plugin_marketplaces 与 plugins 输入安装。",
+      "summary": "Action 的 prompt 输入既接受纯文本，也接受 Skill 调用；仓库 .claude/skills 技能需在 Action 步骤前运行 actions/checkout，打包插件技能需先安装对应插件市场与插件。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "anchor": "ci_action_params"
+      }
+    },
+    {
+      "id": "doc_team_orphaned_tmux_session",
+      "class": "Session",
+      "label": "Agent Teams 遗留 tmux 会话清理边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "仅列出并结束团队创建的 tmux 会话；不终止其他用途终端会话。",
+      "summary": "Claude Code 会话结束后若 tmux 会话仍残留，说明团队会话未完全清理；官方排查方式是列出 tmux 会话并结束团队创建的对应会话。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "anchor": "doc_team_parallel_domain_review"
+      }
+    },
+    {
+      "id": "doc_team_teammate_early_stop_recovery",
+      "class": "Product",
+      "label": "队友遇错提前停止的恢复与替换边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "主代理或队友消息可唤醒等待重试失败 API 请求的进程内队友；不能替代用户审批或绕过权限规则。",
+      "summary": "队友遇到错误后可能停止而不是自动恢复；可在代理面板查看输出后追加指令，或派生替换队友继续工作；进程内等待重试的队友收到消息会立即重试。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "anchor": "doc_team_parallel_domain_review"
+      }
+    },
+    {
+      "id": "doc_team_teammate_row_hidden_idle",
+      "class": "Surface",
+      "label": "队友空闲行隐藏与折叠显示规则",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "空闲行隐藏不等于停止；恢复显示取决于队友下一轮活动。",
+      "summary": "进程内模式下队友出现在输入框下方代理面板；面板整体空闲 30 秒后空闲队友行隐藏，超过三个空闲队友时折叠为 N idle agents；隐藏行在队友下一轮重新出现。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "anchor": "doc_team_display_mode"
+      }
+    },
+    {
+      "id": "doc_session_resume_running_background",
+      "class": "Session",
+      "label": "恢复仍在运行的后台会话边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "--bg 下恢复为后台派发；非后台恢复直接打开仍在运行的会话。",
+      "summary": "用 --resume 或 /resume 恢复属于后台会话且仍在运行的对话时，Claude Code 打开该运行会话；命令带 --bg 时恢复动作属于后台派发。",
+      "sources": [
+        "https://code.claude.com/docs/en/sessions"
+      ],
+      "attributes": {
+        "anchor": "bg_session"
+      }
+    },
+    {
+      "id": "doc_session_picker_keyboard_navigation",
+      "class": "Session",
+      "label": "交互式会话选择器键盘导航与预览规则",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "选择器仅浏览和恢复已有本地会话；权限审批仍由对应会话规则控制。",
+      "summary": "/resume 或无参数 claude --resume 打开交互式选择器；支持上下方向键或 k/j 导航、Enter 恢复、Space 预览、Ctrl+R 重命名，可输入字符搜索会话。",
+      "sources": [
+        "https://code.claude.com/docs/en/sessions"
+      ],
+      "attributes": {
+        "anchor": "session_picker"
+      }
+    },
+    {
+      "id": "doc_session_resumed_restored_state",
+      "class": "Session",
+      "label": "会话恢复可还原的对话与保存状态边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "恢复只加载 transcript 中保存的会话状态；未保存的启动标志、外部并发改动等不随普通恢复自动还原。",
+      "summary": "会话从 transcript 加载后恢复历史消息、工具调用与结果；压缩会话从最后压缩摘要、未摘要消息及之后消息继续；其他可还原状态以会话保存内容为准。",
+      "sources": [
+        "https://code.claude.com/docs/en/sessions"
+      ],
+      "attributes": {
+        "anchor": "session_resume_unrestored_launch_flags"
+      }
+    },
+    {
+      "id": "doc_session_picker_project_worktree_scope",
+      "class": "Session",
+      "label": "会话选择器默认项目目录与工作树范围",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "Ctrl+W 展开仓库全部工作树；Ctrl+A 展开本机所有项目；范围操作不改写会话来源目录。",
+      "summary": "会话按项目目录存储；选择器默认显示当前工作树会话（含 bg 标记后台会话）以及通过 /add-dir 加入当前目录的其他项目会话，快捷键可扩大范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/sessions"
+      ],
+      "attributes": {
+        "anchor": "session_picker_worktree_project_scope"
+      }
+    },
+    {
+      "id": "doc_team_shared_project_settings_file",
+      "class": "IntegrationArtifact",
+      "label": "团队共享 .claude/settings.json 与本地例外边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "提交项目设置供团队继承；个人例外写入 settings.local.json，无需提交仓库；部分设置还受工作区信任约束。",
+      "summary": ".claude/settings.json 随仓库克隆分发统一权限、Hooks 与插件设置；队友可在本地 settings.local.json 覆盖个人例外，提交内容需等队友信任文件夹后生效。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "anchor": "doc_subagent_memory_scope_field"
+      }
+    },
+    {
+      "id": "doc_session_inline_settings_override_scope",
+      "class": "PermissionBoundary",
+      "label": "单次会话启动设置覆盖层级与受限键边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "--settings 位于用户、项目、本地文件之上、托管设置之下；不能设置 Managed/Global config 或部分用户设置键。",
+      "summary": "启动 Claude Code 时可用 --settings 传入内联 JSON 或文件路径，临时试用设置而不保存；覆盖层级受托管设置优先规则约束，受限配置键不能通过该入口修改。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "anchor": "doc_perm_compound_command_separators"
+      }
+    },
+    {
+      "id": "doc_cloud_session_settings_application",
+      "class": "SecurityBoundary",
+      "label": "云端会话项目线程设置应用边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "云端项目线程中仓库 .claude/settings.json 的权限规则、Hooks 与 env 不生效；云端环境按其可用设置来源加载。",
+      "summary": "云端会话运行在仓库新鲜克隆的云环境中，设置可达来源改变；项目线程不等同本地项目设置文件自动继承，权限规则、Hook 与环境变量需按云端会话边界核对。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "anchor": "doc_team_parallel_domain_review"
+      }
+    },
+    {
+      "id": "doc_tool_send_feedback_draft_conditions",
+      "class": "Tool",
+      "label": "SendFeedback 草稿触发条件与本地未发送边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "草稿保存在本机 ~/.claude/feedback/drafts/；用户发送前不会到达 Anthropic。",
+      "summary": "SendFeedback 工具在工具或命令持续失败、无法完成请求、发现错误或被要求提交反馈时生成 Claude 草拟反馈；v2.1.238 及以上可用，草稿未发送前仅保留在本地。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "anchor": "tool_send_feedback"
+      }
+    },
+    {
+      "id": "doc_session_websearch_call_limit",
+      "class": "Capability",
+      "label": "会话 WebSearch 调用限额与子代理共享计数",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "主会话与子代理并行研究共享同一限额；达到上限后搜索不再产生结果，需基于已收集信息回答或由用户提高限额。",
+      "summary": "交互式终端会话限制 200 次 WebSearch 调用；主对话与子代理（含并行研究 fan-out）搜索计入同一限额，超限搜索在对话中显示为空调用。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "anchor": "tool_send_feedback"
+      }
+    },
+    {
+      "id": "doc_tool_availability_check_runtime",
+      "class": "Capability",
+      "label": "运行会话工具集查看方式：对话摘要与 /mcp 精确名称",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "可用工具集取决于提供商、平台与设置；advisor 等服务器工具不属于 Claude Code 本地工具集。",
+      "summary": "运行中会话可直接询问已加载工具获得对话式摘要；需要精确 MCP 工具名称时运行 /mcp；服务器侧工具与本地 Claude Code 工具分开建模。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "anchor": "tool_send_feedback"
+      }
+    },
+    {
+      "id": "doc_powershell_tool_enable_environment",
+      "class": "Tool",
+      "label": "PowerShell 工具启用变量与平台依赖边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "Windows 可置 0 关闭；Linux/macOS/WSL 需 PowerShell 7+ 的 pwsh 在 PATH；Windows 自动检测 pwsh.exe 并回退 powershell.exe。",
+      "summary": "CLAUDE_CODE_USE_POWERSHELL_TOOL=1 或 settings.json env 开启 PowerShell 工具；启用后 Claude 通过原生 PowerShell 执行命令，平台依赖与自动检测规则单独记录。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "anchor": "tool_power_shell"
+      }
+    },
+    {
+      "id": "doc_worktree_parallel_isolated_sessions",
+      "class": "Session",
+      "label": "Git worktree 并行隔离会话工作流",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "每个 worktree 是独立检出与分支；仓库至少需已有一次提交；并行会话编辑在各自工作树隔离。",
+      "summary": "不同终端可分别用 claude --worktree <name> 创建独立并行会话，在各自 Git worktree 上处理功能或修复，避免编辑相互冲突。",
+      "sources": [
+        "https://code.claude.com/docs/en/common-workflows"
+      ],
+      "attributes": {
+        "anchor": "session_branch"
+      }
     }
   ],
   "relations": [
@@ -40400,6 +40744,303 @@
       "target_id": "tool_bash",
       "target_label": "Bash Shell 命令执行工具",
       "channel_or_note": "工具命令内存配额边界约束 Bash/Shell 命令集合。"
+    },
+    {
+      "source_id": "doc_mcp_oauth_preconfigured_client",
+      "source_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "预注册 OAuth 客户端配置依附 MCP Server 连接认证通道"
+    },
+    {
+      "source_id": "doc_mcp_oauth_metadata_override",
+      "source_label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "授权服务器元数据覆盖作用于 MCP OAuth 发现流程"
+    },
+    {
+      "source_id": "doc_mcp_oauth_pinned_scopes",
+      "source_label": "MCP OAuth pinned request scopes (`oauth.scopes`)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "mcp_oauth_signin",
+      "target_label": "MCP OAuth 浏览器登录流程与静态 Token Header 备选",
+      "channel_or_note": "固定 scope 边界约束 MCP OAuth 授权请求范围"
+    },
+    {
+      "source_id": "doc_mcp_proxy_auth_header_boundary",
+      "source_label": "MCP OAuth behind authenticating proxy: required header and Authorization separation",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "mcp_oauth_signin",
+      "target_label": "MCP OAuth 浏览器登录流程与静态 Token Header 备选",
+      "channel_or_note": "代理头与 Authorization 分离边界约束 MCP OAuth 登录流程"
+    },
+    {
+      "source_id": "doc_mcp_project_server_trust_approvals",
+      "source_label": "项目 MCP Server 审批与工作区信任边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_remote_http_server",
+      "target_label": "MCP remote HTTP server installation option",
+      "channel_or_note": "项目服务器审批与信任规则约束远程 HTTP MCP Server 接入"
+    },
+    {
+      "source_id": "doc_mcp_project_server_trust_approvals",
+      "source_label": "项目 MCP Server 审批与工作区信任边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_remote_sse_server",
+      "target_label": "MCP remote SSE server installation option",
+      "channel_or_note": "项目服务器审批与信任规则约束远程 SSE MCP Server 接入"
+    },
+    {
+      "source_id": "doc_subagent_inline_mcp_server_trust",
+      "source_label": "Inline MCP server declared in a subagent definition: trust required",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_subagent_mcp_servers_field",
+      "target_label": "Subagent `mcpServers` frontmatter field",
+      "channel_or_note": "内联 MCP Server 信任边界挂接到子代理 mcpServers 字段"
+    },
+    {
+      "source_id": "doc_permission_rule_input_parameter_match",
+      "source_label": "Permission rule match by tool input parameter",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_mcp_rule_pattern",
+      "target_label": "MCP 工具规则命名：mcp__server__tool 与通配符",
+      "channel_or_note": "参数匹配规则与 MCP 工具命名空间权限规则同属权限规则维度"
+    },
+    {
+      "source_id": "doc_permission_rule_tool_name_wildcard",
+      "source_label": "Permission rule tool-name wildcard patterns",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_mcp_rule_pattern",
+      "target_label": "MCP 工具规则命名：mcp__server__tool 与通配符",
+      "channel_or_note": "工具名通配符规则与 MCP 工具命名空间权限规则同属权限规则维度"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mcp_oauth_preconfigured_client",
+      "target_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mcp_oauth_metadata_override",
+      "target_label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mcp_oauth_pinned_scopes",
+      "target_label": "MCP OAuth pinned request scopes (`oauth.scopes`)",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mcp_proxy_auth_header_boundary",
+      "target_label": "MCP OAuth behind authenticating proxy: required header and Authorization separation",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_inline_mcp_server_trust",
+      "target_label": "Inline MCP server declared in a subagent definition: trust required",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_permission_rule_input_parameter_match",
+      "target_label": "Permission rule match by tool input parameter",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_permission_rule_tool_name_wildcard",
+      "target_label": "Permission rule tool-name wildcard patterns",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "doc_github_app_shared_permissions",
+      "source_label": "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "claude_code_action",
+      "target_label": "anthropics/claude-code-action",
+      "channel_or_note": "GitHub App 权限集覆盖 Action 集成链路"
+    },
+    {
+      "source_id": "doc_action_skill_prompt_invocation",
+      "source_label": "Action prompt 输入调用仓库或插件 Skill",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "ci_action_params",
+      "target_label": "Action 常用输入参数集",
+      "channel_or_note": "prompt 参数支持 Skill 调用形态"
+    },
+    {
+      "source_id": "doc_team_orphaned_tmux_session",
+      "source_label": "Agent Teams 遗留 tmux 会话清理边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_team_parallel_domain_review",
+      "target_label": "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）",
+      "channel_or_note": "团队会话排查挂到 Agent Teams 分组"
+    },
+    {
+      "source_id": "doc_team_teammate_early_stop_recovery",
+      "source_label": "队友遇错提前停止的恢复与替换边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_team_parallel_domain_review",
+      "target_label": "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）",
+      "channel_or_note": "队友恢复与替换挂到团队工作流分组"
+    },
+    {
+      "source_id": "doc_team_teammate_row_hidden_idle",
+      "source_label": "队友空闲行隐藏与折叠显示规则",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_team_display_mode",
+      "target_label": "Agent Teams 显示模式（in-process / split panes）",
+      "channel_or_note": "空闲显示规则挂到团队显示形态"
+    },
+    {
+      "source_id": "doc_session_resume_running_background",
+      "source_label": "恢复仍在运行的后台会话边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "bg_session",
+      "target_label": "Background session 后台会话",
+      "channel_or_note": "运行后台会话恢复边界挂到后台会话锚点"
+    },
+    {
+      "source_id": "doc_session_picker_keyboard_navigation",
+      "source_label": "交互式会话选择器键盘导航与预览规则",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "session_picker",
+      "target_label": "会话选择器 Session Picker",
+      "channel_or_note": "选择器导航规则挂到会话选择器"
+    },
+    {
+      "source_id": "doc_session_resumed_restored_state",
+      "source_label": "会话恢复可还原的对话与保存状态边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "session_resume_unrestored_launch_flags",
+      "target_label": "恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型）",
+      "channel_or_note": "可还原状态边界与未恢复启动标志规则衔接"
+    },
+    {
+      "source_id": "doc_session_picker_project_worktree_scope",
+      "source_label": "会话选择器默认项目目录与工作树范围",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "session_picker_worktree_project_scope",
+      "target_label": "会话选择器工作树、全项目范围展开与分支过滤快捷键",
+      "channel_or_note": "选择器范围规则挂到既有工作树范围条目"
+    },
+    {
+      "source_id": "doc_team_shared_project_settings_file",
+      "source_label": "团队共享 .claude/settings.json 与本地例外边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_subagent_memory_scope_field",
+      "target_label": "Subagent `memory` persistent scope field (`user` / `project` / `local`)",
+      "channel_or_note": "项目共享设置与个人例外边界挂到设置/作用域分组"
+    },
+    {
+      "source_id": "doc_session_inline_settings_override_scope",
+      "source_label": "单次会话启动设置覆盖层级与受限键边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_perm_compound_command_separators",
+      "target_label": "Bash 复合命令分隔符与逐条放行规则",
+      "channel_or_note": "单次启动设置覆盖层级挂到权限规则分组"
+    },
+    {
+      "source_id": "doc_cloud_session_settings_application",
+      "source_label": "云端会话项目线程设置应用边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_team_parallel_domain_review",
+      "target_label": "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）",
+      "channel_or_note": "云端会话设置边界挂到团队/云端上下文分组"
+    },
+    {
+      "source_id": "doc_tool_send_feedback_draft_conditions",
+      "source_label": "SendFeedback 草稿触发条件与本地未发送边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "tool_send_feedback",
+      "target_label": "SendFeedback 反馈草稿工具",
+      "channel_or_note": "反馈草稿条件挂到 SendFeedback 工具"
+    },
+    {
+      "source_id": "doc_session_websearch_call_limit",
+      "source_label": "会话 WebSearch 调用限额与子代理共享计数",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "tool_send_feedback",
+      "target_label": "SendFeedback 反馈草稿工具",
+      "channel_or_note": "搜索限额作为会话能力边界挂到工具分组"
+    },
+    {
+      "source_id": "doc_tool_availability_check_runtime",
+      "source_label": "运行会话工具集查看方式：对话摘要与 /mcp 精确名称",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "tool_send_feedback",
+      "target_label": "SendFeedback 反馈草稿工具",
+      "channel_or_note": "运行工具查看方式挂到工具分组"
+    },
+    {
+      "source_id": "doc_powershell_tool_enable_environment",
+      "source_label": "PowerShell 工具启用变量与平台依赖边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_perm_powershell_alias_ast_compound_rule",
+      "target_label": "PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查",
+      "channel_or_note": "PowerShell 启用环境挂到 PowerShell 规则条目"
+    },
+    {
+      "source_id": "doc_worktree_parallel_isolated_sessions",
+      "source_label": "Git worktree 并行隔离会话工作流",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "session_branch",
+      "target_label": "会话分支 Branch / Fork",
+      "channel_or_note": "并行 worktree 会话挂到分支会话锚点"
     }
   ],
   "derived_relations": [
@@ -42682,6 +43323,66 @@
       "target_class": "SDKImplementation",
       "derived_by_rule": "agent-uses-protocol-implementation",
       "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_oauth_preconfigured_client",
+      "source_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_oauth_preconfigured_client",
+      "source_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_oauth_metadata_override",
+      "source_label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_oauth_metadata_override",
+      "source_label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
     }
-  ]
+  ],
+  "reasoner_counts": {
+    "instances": 1446,
+    "relations": 2723,
+    "boundaries": 9,
+    "tbox_classes": 26,
+    "tbox_relations": 14,
+    "errors": 0,
+    "warnings": 2868,
+    "duplicate_relations": 0,
+    "derived_relations": 194,
+    "class_ancestor_edges": 31
+  }
 }
