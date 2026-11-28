@@ -1798,6 +1798,19 @@
 | doc_permission_mod_approval_managed_setup_boundary | PermissionBoundary | 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 | configuration-documentation | 官方规则、Hook 与 Mod 优先级：托管设置或 Team/Enterprise 登录时，Mod 的 tool.check 审批不能改变 deny 规则、ask 提示、PreToolUse Hook 阻断或 blockReadsOutsideWorkingDirectories 提示；仅在 API key 或长期 OAuth token 等非托管登录设置下，Mod 审批才可覆盖部分提示。边界：只记录公开前置条件与结果，不记录绕过步骤。 |
 | doc_session_resume_agent_definition_restriction | Session | 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | configuration-documentation | 官方 Sessions 恢复状态：以 --agent 或 agent 设置启动的会话恢复后继续作为该代理，保留其工具限制和模型；Claude Code 先在会话原始目录、再在恢复所在目录查找代理定义；两处都找不到时回退默认工具并给出代理缺失警告。边界：记录恢复查找顺序与限制继承，不收录代理定义内部提示。 |
 | doc_settings_strict_security_key_managed_exception | PermissionBoundary | 少数安全敏感设置在较低层级的更严格值优先于托管值 | configuration-documentation | 官方 Settings 优先级：多数同名键由最高层级覆盖；少数安全敏感键例外，Claude Code 采用任何文件中的更严格值，覆盖托管、--settings 或用户设置。crossSessionInbound、useAutoModeDuringPlan、syncClaudeAiSkills、syncClaudeAiPlugins 等按各自严格值规则生效。边界：记录公开例外类别与档位，不推断未列出的内部键。 |
+| entry_2_1_332_held_message_always_deliver_prompt | Surface | Held message “Always deliver” prompt from another session | official-document-derived-entry | Session / surface behavior: when a held message arrives from another session, the prompt includes “Always deliver” so the user can choose delivery; this records the prompt affordance, not message content or authorization. |
+| entry_2_1_332_mismatched_model_footer_persists | Surface | Persistent model-mismatch footer on a different-model session | official-document-derived-entry | The footer remains while a flagged message keeps the session on another model until the user picks a model with /model; it records UI persistence, not a model-switch permission. |
+| entry_2_1_332_resumed_session_missing_messages_notice | Session | Notice that resumed session earlier messages were not loaded | official-document-derived-entry | VS Code and Desktop Code tab show a notice when earlier messages of a resumed session were not loaded, matching the terminal notice; resume records loaded-history availability, not missing content. |
+| entry_2_1_332_macos_computer_use_safety_rules_update | 核心能力 | macOS computer-use updated safety rules | official-document-derived-entry | Computer use on macOS follows newer safety rules, so some actions are refused and typing may be slower; safety-rule gating affects action approval, not a claim of full automation. |
+| entry_2_1_332_model_switch_preserves_saved_effort | 核心能力 | Model switch preserves previous model saved effort when new model has none | official-document-derived-entry | Model switches from the mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new one; effort preference carry-over boundary between per-model saved settings. |
+| entry_2_1_332_aws_credential_export_ten_minute_timeout | 核心能力 | awsCredentialExport times out after 10 minutes instead of waiting forever | official-document-derived-entry | awsCredentialExport now times out after 10 minutes rather than waiting indefinitely; external credential export operation deadline boundary, not credential content or scope. |
+| entry_2_1_332_proxy_compressed_response_plain_error | 核心能力 | Proxy/gateway compressed-response failure ends turn in plain error instead of ZlibError text | official-document-derived-entry | When a proxy or gateway cuts or damages a compressed response, the turn now ends in plain words instead of raw “ZlibError fetching” text; transport error presentation boundary, not a protocol fix. |
+| entry_2_1_332_context_command_fullscreen_compact_output | Surface | /context shorter fullscreen output and single-unit legend | official-document-derived-entry | /context produces shorter fullscreen output to reduce scrolling off a short window; the legend names its unit once; context display compaction, not a change to context limits. |
+| entry_2_1_332_usage_command_peak_memory_many_sessions | 核心能力 | /usage peak memory and speed improved with many recent sessions | official-document-derived-entry | /usage peak memory use and speed improve on machines with many recent sessions; performance optimization over session-history reading, not usage-accounting rule change. |
+| entry_2_1_332_permissions_refuse_next-start_skipped_rule | PermissionBoundary | /permissions refuses rules that would be skipped at next start, such as bare rm -rf | official-document-derived-entry | /permissions refuses a rule that would be skipped at next start, such as rm -rf with no tool name, and shows the reason; permission-rule validation boundary for skipped/non-applicable rules. |
+| entry_2_1_332_code_mode_artifact_read_before_publish_update | IntegrationArtifact | Code Mode reads artifact files before publishing and updates existing artifact | official-document-derived-entry | Code Mode reads artifact files before publishing and updates an existing artifact instead of creating a second one; artifact publish-state continuity boundary. |
+| entry_2_1_332_proxy_413_long_conversation_recovery | 核心能力 | Proxy/gateway request-size-limit long conversation recovery after 413 | official-document-derived-entry | Improved recovery for long conversations behind a proxy or gateway with a request size limit where every message and /compact failed with 413; session-size recovery boundary for gateway payload limits. |
+| entry_2_1_332_windows_glob_parallel_folder_walk | 核心能力 | Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | official-document-derived-entry | Glob speed improves in large local Windows folders with 6 or more CPUs: folders are walked in parallel, and a stopped search lists what it found; file-search performance boundary, not new search semantics. |
 
 ## 3. 关系表：组件如何连通
 
@@ -5138,6 +5151,22 @@
 | 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | 集成 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 恢复代理保留子代理/代理工具限制边界 |
 | 少数安全敏感设置在较低层级的更严格值优先于托管值 | 受边界约束 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 安全敏感键在常规托管优先级栈之外保留更严格值 |
 | 少数安全敏感设置在较低层级的更严格值优先于托管值 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 例外规则作用于托管设置与组织部署来源 |
+| Windows plugin marketplace file-lock retry | 集成 | 插件代码面板大文件一次性最终宽度布局性能优化 | 插件市场安装重试属于插件安装流程；锚点为插件流程分组 |
+| Computer use Screen Recording permission prompt restart and chat resume | 受边界约束 | 权限与沙箱边界 | 屏幕录制授予恢复流程受 OS 权限边界约束 |
+| Code Mode resume warns earlier script variables are unavailable | 集成 | 会话恢复 Resume/Continue | Code Mode 恢复变量状态提示属于会话恢复流程 |
+| Held message “Always deliver” prompt from another session | 集成 | Claude Code IDE / Desktop / Web Surfaces | 跨会话持有消息提示由 IDE/桌面会话表面展示 |
+| Persistent model-mismatch footer on a different-model session | 集成 | Claude Code IDE / Desktop / Web Surfaces | 模型不一致页脚由会话表面持续展示，直到 /model 选择 |
+| Notice that resumed session earlier messages were not loaded | 集成 | 会话恢复 Resume/Continue | 恢复会话早期消息未加载提示挂到会话恢复流程 |
+| macOS computer-use updated safety rules | 依赖 | Claude Code CLI | macOS computer-use 安全规则由 Claude Code 调用表面执行 |
+| Model switch preserves previous model saved effort when new model has none | 集成 | Claude Code IDE / Desktop / Web Surfaces | 模型切换保留旧模型 effort 偏好衔接模型选择表面 |
+| awsCredentialExport times out after 10 minutes instead of waiting forever | 依赖 | Claude Code CLI | awsCredentialExport 超时边界挂到 CLI 外部凭证导出操作 |
+| Proxy/gateway compressed-response failure ends turn in plain error instead of ZlibError text | 依赖 | Claude Code CLI | 压缩响应损坏错误由 CLI 网络层转为普通提示 |
+| /context shorter fullscreen output and single-unit legend | 集成 | Claude Code CLI | /context 全屏输出压缩属于 CLI 上下文展示命令 |
+| /usage peak memory and speed improved with many recent sessions | 集成 | Claude Code CLI | /usage 多会话内存与速度改进挂到 CLI 统计命令 |
+| Code Mode reads artifact files before publishing and updates existing artifact | 集成 | Artifact 制品发布工具 | Artifact 发布前读取与既有制品更新流程挂到制品工具 |
+| Proxy/gateway request-size-limit long conversation recovery after 413 | 集成 | Long conversation resume peak memory improvement | 网关载荷限制长会话恢复挂到长会话恢复改进锚点 |
+| Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | 依赖 | 文件编辑工具 Edit / Write / NotebookEdit | Glob 并行遍历性能边界挂到文件工具族 |
+| /permissions refuses rules that would be skipped at next start, such as bare rm -rf | 受边界约束 | 权限与沙箱边界 | 无效权限规则校验受权限与沙箱边界约束 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

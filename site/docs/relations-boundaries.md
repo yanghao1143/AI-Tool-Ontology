@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1777** 个实例、**3335** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1790** 个实例、**3351** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -913,6 +913,13 @@
 | entry_2_1_326_managed_mcp_mid_session_addition_stop_message | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 | official-document-derived-entry | 管理员在会话运行期间添加 managed-mcp.json 时，MCP 服务器会停止加载并给出原因；完整生效需重启打开中的会话。 |
 | doc_setting_prompt_cache_ttl | promptCacheTtl：主对话提示缓存保留时长设置 | official-public-docs-derived | promptCacheTtl 允许 API-key 与云提供商用户把主对话提示缓存保持在 1 小时；默认短 TTL 场景下主对话与子代理分别按配置口径统计缓存保留边界。 |
 | doc_setting_subagent_prompt_cache_ttl | subagentPromptCacheTtl：子代理提示缓存保留时长设置 | official-public-docs-derived | 子代理提示缓存默认按较短时长保留；subagentPromptCacheTtl 可设为 1h 延长保留，1 小时缓存写入在 API 侧按更高费率计费，本体只记录设置边界不固化账单金额。 |
+| entry_2_1_332_macos_computer_use_safety_rules_update | macOS computer-use updated safety rules | official-document-derived-entry | Computer use on macOS follows newer safety rules, so some actions are refused and typing may be slower; safety-rule gating affects action approval, not a claim of full automation. |
+| entry_2_1_332_model_switch_preserves_saved_effort | Model switch preserves previous model saved effort when new model has none | official-document-derived-entry | Model switches from the mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new one; effort preference carry-over boundary between per-model saved settings. |
+| entry_2_1_332_aws_credential_export_ten_minute_timeout | awsCredentialExport times out after 10 minutes instead of waiting forever | official-document-derived-entry | awsCredentialExport now times out after 10 minutes rather than waiting indefinitely; external credential export operation deadline boundary, not credential content or scope. |
+| entry_2_1_332_proxy_compressed_response_plain_error | Proxy/gateway compressed-response failure ends turn in plain error instead of ZlibError text | official-document-derived-entry | When a proxy or gateway cuts or damages a compressed response, the turn now ends in plain words instead of raw “ZlibError fetching” text; transport error presentation boundary, not a protocol fix. |
+| entry_2_1_332_usage_command_peak_memory_many_sessions | /usage peak memory and speed improved with many recent sessions | official-document-derived-entry | /usage peak memory use and speed improve on machines with many recent sessions; performance optimization over session-history reading, not usage-accounting rule change. |
+| entry_2_1_332_proxy_413_long_conversation_recovery | Proxy/gateway request-size-limit long conversation recovery after 413 | official-document-derived-entry | Improved recovery for long conversations behind a proxy or gateway with a request size limit where every message and /compact failed with 413; session-size recovery boundary for gateway payload limits. |
+| entry_2_1_332_windows_glob_parallel_folder_walk | Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | official-document-derived-entry | Glob speed improves in large local Windows folders with 6 or more CPUs: folders are walked in parallel, and a stopped search lists what it found; file-search performance boundary, not new search semantics. |
 
 ## 安全与许可边界
 
@@ -1454,6 +1461,7 @@
 | doc_context_window_timeline_simulation | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | official-doc-derived | 官方上下文窗口页面提供会话从启动到压缩的交互模拟，展示哪些内容自动加载、每次文件读取消耗多少上下文，以及规则和钩子何时触发；模拟用于理解上下文占用，不提供后端常驻查询服务。 |
 | entry_2_1_330_vscode_fork_after_last_reply | VS Code /fork：在最后一条回复之后分叉会话 | official-document-derived-entry | VS Code 提供 /fork 命令，在会话最后一条回复之后创建分叉；分叉会话保留既有对话上下文，并从分叉点继续尝试另一路线。 |
 | doc_session_resume_agent_definition_restriction | 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | configuration-documentation | 官方 Sessions 恢复状态：以 --agent 或 agent 设置启动的会话恢复后继续作为该代理，保留其工具限制和模型；Claude Code 先在会话原始目录、再在恢复所在目录查找代理定义；两处都找不到时回退默认工具并给出代理缺失警告。边界：记录恢复查找顺序与限制继承，不收录代理定义内部提示。 |
+| entry_2_1_332_resumed_session_missing_messages_notice | Notice that resumed session earlier messages were not loaded | official-document-derived-entry | VS Code and Desktop Code tab show a notice when earlier messages of a resumed session were not loaded, matching the terminal notice; resume records loaded-history availability, not missing content. |
 
 ## Skill
 
@@ -1565,6 +1573,9 @@
 | entry_2_1_331_vscode_source_control_add_to_chat | VS Code Source Control：变更文件右键 Add to Chat | Surface | Source Control 视图中变更文件的右键菜单提供 Add to Chat；选中文件被 @ 提及到聊天输入，便于把代码变更上下文带入后续请求。 |
 | entry_2_1_331_vscode_merge_conflict_resolve_command | VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts | official-document-derived-entry | 存在合并冲突的文件在编辑器标题和 Source Control 的 Merge Changes 组提供 Resolve Merge Conflicts 命令，引导处理冲突文件。 |
 | entry_2_1_327_tui_classic_renderer_name | /tui classic：非全屏渲染器名称；/tui default 仍可用 | official-document-derived-entry | 终端界面提供 /tui classic 作为非全屏渲染器名称；/tui default 命令仍然可用，用于切换默认渲染模式。 |
+| entry_2_1_332_held_message_always_deliver_prompt | Held message “Always deliver” prompt from another session | official-document-derived-entry | Session / surface behavior: when a held message arrives from another session, the prompt includes “Always deliver” so the user can choose delivery; this records the prompt affordance, not message content or authorization. |
+| entry_2_1_332_mismatched_model_footer_persists | Persistent model-mismatch footer on a different-model session | official-document-derived-entry | The footer remains while a flagged message keeps the session on another model until the user picks a model with /model; it records UI persistence, not a model-switch permission. |
+| entry_2_1_332_context_command_fullscreen_compact_output | /context shorter fullscreen output and single-unit legend | official-document-derived-entry | /context produces shorter fullscreen output to reduce scrolling off a short window; the legend names its unit once; context display compaction, not a change to context limits. |
 
 ## Tool
 
@@ -5063,6 +5074,22 @@
 | 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 | integrates with | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 恢复代理保留子代理/代理工具限制边界 |
 | 少数安全敏感设置在较低层级的更严格值优先于托管值 | constrained by | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 安全敏感键在常规托管优先级栈之外保留更严格值 |
 | 少数安全敏感设置在较低层级的更严格值优先于托管值 | integrates with | 托管设置 managed-settings.json / MDM / 控制台 | 例外规则作用于托管设置与组织部署来源 |
+| Windows plugin marketplace file-lock retry | integrates_with | 插件代码面板大文件一次性最终宽度布局性能优化 | 插件市场安装重试属于插件安装流程；锚点为插件流程分组 |
+| Computer use Screen Recording permission prompt restart and chat resume | constrained_by | 权限与沙箱边界 | 屏幕录制授予恢复流程受 OS 权限边界约束 |
+| Code Mode resume warns earlier script variables are unavailable | integrates_with | 会话恢复 Resume/Continue | Code Mode 恢复变量状态提示属于会话恢复流程 |
+| Held message “Always deliver” prompt from another session | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 跨会话持有消息提示由 IDE/桌面会话表面展示 |
+| Persistent model-mismatch footer on a different-model session | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 模型不一致页脚由会话表面持续展示，直到 /model 选择 |
+| Notice that resumed session earlier messages were not loaded | integrates_with | 会话恢复 Resume/Continue | 恢复会话早期消息未加载提示挂到会话恢复流程 |
+| macOS computer-use updated safety rules | depends_on | Claude Code CLI | macOS computer-use 安全规则由 Claude Code 调用表面执行 |
+| Model switch preserves previous model saved effort when new model has none | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 模型切换保留旧模型 effort 偏好衔接模型选择表面 |
+| awsCredentialExport times out after 10 minutes instead of waiting forever | depends_on | Claude Code CLI | awsCredentialExport 超时边界挂到 CLI 外部凭证导出操作 |
+| Proxy/gateway compressed-response failure ends turn in plain error instead of ZlibError text | depends_on | Claude Code CLI | 压缩响应损坏错误由 CLI 网络层转为普通提示 |
+| /context shorter fullscreen output and single-unit legend | integrates_with | Claude Code CLI | /context 全屏输出压缩属于 CLI 上下文展示命令 |
+| /usage peak memory and speed improved with many recent sessions | integrates_with | Claude Code CLI | /usage 多会话内存与速度改进挂到 CLI 统计命令 |
+| Code Mode reads artifact files before publishing and updates existing artifact | integrates_with | Artifact 制品发布工具 | Artifact 发布前读取与既有制品更新流程挂到制品工具 |
+| Proxy/gateway request-size-limit long conversation recovery after 413 | integrates_with | Long conversation resume peak memory improvement | 网关载荷限制长会话恢复挂到长会话恢复改进锚点 |
+| Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | depends_on | 文件编辑工具 Edit / Write / NotebookEdit | Glob 并行遍历性能边界挂到文件工具族 |
+| /permissions refuses rules that would be skipped at next start, such as bare rm -rf | constrained_by | 权限与沙箱边界 | 无效权限规则校验受权限与沙箱边界约束 |
 
 ## 边界规则
 
