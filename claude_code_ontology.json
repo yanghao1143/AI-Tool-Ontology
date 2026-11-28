@@ -28960,6 +28960,137 @@
         "tool": "SendFeedback",
         "setting": "feedbackDrafts"
       }
+    },
+    {
+      "id": "doc_sdk_session_store_delete_method",
+      "class": "Capability",
+      "label": "SessionStore.delete optional method: main-key deletion cascades subkeys and summary",
+      "license_status": "official-doc-derived",
+      "summary": "Official SessionStore interface: delete is optional. Removing the main key, which has no subpath, must cascade to every subkey for that session and also remove its summary entry; otherwise a deleted session still appears in listSessionSummaries. Omitting the method makes deletion a no-op, suitable for append-only backends.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage"
+      ],
+      "attributes": {
+        "method": "delete",
+        "required": false,
+        "cascade": [
+          "subkeys",
+          "summary entry"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_delete_session_operation",
+      "class": "Surface",
+      "label": "deleteSession SDK operation routes to the optional SessionStore.delete adapter method",
+      "license_status": "official-doc-derived",
+      "summary": "Official supported-operations list: deleteSession accepts a sessionStore and, when the adapter implements delete, calls the adapter deletion path. The Python equivalent is delete_session_via_store; without an adapter method, store-backed deletion remains a no-op.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage"
+      ],
+      "attributes": {
+        "typescript": "deleteSession",
+        "python": "delete_session_via_store"
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_fold_summary_helper",
+      "class": "Capability",
+      "label": "foldSessionSummary helper derives main-session summary entries from append batches",
+      "license_status": "official-doc-derived",
+      "summary": "Official SessionStore behavior: exported foldSessionSummary (fold_session_summary in Python) builds a SessionSummaryEntry from each append batch. Batches with a subpath must be skipped because subagent transcripts do not contribute to the main session summary; the fold itself is pure, while mtime is stamped at persist time and concurrent append calls must serialize the read-fold-write step.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage"
+      ],
+      "attributes": {
+        "typescript": "foldSessionSummary",
+        "python": "fold_session_summary"
+      }
+    },
+    {
+      "id": "doc_sdk_custom_tool_resource_uri_field",
+      "class": "Capability",
+      "label": "Custom-tool resource block uri field identifies the referenced resource",
+      "license_status": "official-doc-derived",
+      "summary": "Official custom-tools result contract: resource blocks carry a URI-identified resource reference. The URI names the resource; inline content is supplied separately through text or blob fields, and the block remains distinct from a resource_link result block.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+      ],
+      "attributes": {
+        "block_type": "resource",
+        "field": "uri"
+      }
+    },
+    {
+      "id": "doc_sdk_custom_tool_resource_text_field",
+      "class": "Capability",
+      "label": "Custom-tool resource block text field carries inline plaintext resource content",
+      "license_status": "official-doc-derived",
+      "summary": "Official custom-tools result contract: a resource block may place plaintext resource content in its text field alongside the resource URI. This field carries readable inline content; binary payload belongs in the blob field instead.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+      ],
+      "attributes": {
+        "block_type": "resource",
+        "field": "text",
+        "content_kind": "plaintext"
+      }
+    },
+    {
+      "id": "doc_sdk_custom_tool_resource_blob_field",
+      "class": "Capability",
+      "label": "Custom-tool resource block blob field carries inline binary resource payload",
+      "license_status": "official-doc-derived",
+      "summary": "Official custom-tools result contract: a resource block may place binary payload in its blob field, paired with a URI and mimeType. The blob carries the resource bytes; it does not replace the text field used for plaintext content.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+      ],
+      "attributes": {
+        "block_type": "resource",
+        "field": "blob",
+        "content_kind": "binary"
+      }
+    },
+    {
+      "id": "doc_sdk_custom_tool_resource_mime_type_field",
+      "class": "Capability",
+      "label": "Custom-tool resource block mimeType field declares the inline resource media type",
+      "license_status": "official-doc-derived",
+      "summary": "Official custom-tools result contract: resource blocks declare their media type through mimeType, matching the image-block metadata boundary. The field identifies the inline text or blob resource format; unsupported resource formats follow the tool-result handling documented for non-supported content.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+      ],
+      "attributes": {
+        "block_type": "resource",
+        "field": "mimeType"
+      }
+    },
+    {
+      "id": "doc_sdk_custom_tool_resource_link_block",
+      "class": "Capability",
+      "label": "Custom-tool resource_link result block associates a referenced resource with linked content",
+      "license_status": "official-doc-derived",
+      "summary": "Official custom-tools result contract: the content array accepts resource_link as a separate block type from resource. A resource_link references a resource together with associated linked content; this entry records the block-type boundary only, not an internal MCP implementation detail.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+      ],
+      "attributes": {
+        "block_type": "resource_link"
+      }
+    },
+    {
+      "id": "doc_sdk_custom_tool_toolsearch_deferred_schema",
+      "class": "Capability",
+      "label": "ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand",
+      "license_status": "official-doc-derived",
+      "summary": "Official custom-tools note: ToolSearch is on by default and defers SDK MCP tools. Claude first sees each tool name in a compact list and loads the full schema on demand; with tool search disabled, every registered tool's schema consumes context window space on every turn. TypeScript can pass alwaysLoad in extras or server options to keep a schema in the initial prompt.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+      ],
+      "attributes": {
+        "default": "enabled",
+        "typescript_alwaysLoad": true
+      }
     }
   ],
   "relations": [
@@ -65187,6 +65318,168 @@
       "target_id": "tool_send_feedback",
       "target_label": "SendFeedback 反馈草稿工具",
       "channel_or_note": "feedbackDrafts toggle hangs on existing SendFeedback tool record."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_delete_method",
+      "target_label": "SessionStore.delete optional method: main-key deletion cascades subkeys and summary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_delete_method",
+      "source_label": "SessionStore.delete optional method: main-key deletion cascades subkeys and summary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Optional adapter delete operation hangs on the existing SessionStore external adapter anchor."
+    },
+    {
+      "source_id": "class:Surface",
+      "source_label": "Surface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_delete_session_operation",
+      "target_label": "deleteSession SDK operation routes to the optional SessionStore.delete adapter method",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_delete_session_operation",
+      "source_label": "deleteSession SDK operation routes to the optional SessionStore.delete adapter method",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "doc_sdk_session_store_delete_method",
+      "target_label": "SessionStore.delete optional method: main-key deletion cascades subkeys and summary",
+      "channel_or_note": "SDK deletion operation hangs on the optional adapter delete method."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_fold_summary_helper",
+      "target_label": "foldSessionSummary helper derives main-session summary entries from append batches",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_fold_summary_helper",
+      "source_label": "foldSessionSummary helper derives main-session summary entries from append batches",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_sdk_session_store_list_summaries_method",
+      "target_label": "SessionStore.listSessionSummaries optional metadata listing method",
+      "channel_or_note": "Summary fold helper hangs on the existing session summary listing method."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_custom_tool_resource_uri_field",
+      "target_label": "Custom-tool resource block uri field identifies the referenced resource",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_resource_uri_field",
+      "source_label": "Custom-tool resource block uri field identifies the referenced resource",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_resource_block",
+      "target_label": "Custom-tool resource block: URI-identified inline text or blob content",
+      "channel_or_note": "Resource URI field hangs on the existing custom-tool resource block anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_custom_tool_resource_text_field",
+      "target_label": "Custom-tool resource block text field carries inline plaintext resource content",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_resource_text_field",
+      "source_label": "Custom-tool resource block text field carries inline plaintext resource content",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_resource_uri_field",
+      "target_label": "Custom-tool resource block uri field identifies the referenced resource",
+      "channel_or_note": "Inline resource text field hangs on the resource URI field record."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_custom_tool_resource_blob_field",
+      "target_label": "Custom-tool resource block blob field carries inline binary resource payload",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_resource_blob_field",
+      "source_label": "Custom-tool resource block blob field carries inline binary resource payload",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_resource_uri_field",
+      "target_label": "Custom-tool resource block uri field identifies the referenced resource",
+      "channel_or_note": "Inline resource blob field hangs on the resource URI field record."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_custom_tool_resource_mime_type_field",
+      "target_label": "Custom-tool resource block mimeType field declares the inline resource media type",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_resource_mime_type_field",
+      "source_label": "Custom-tool resource block mimeType field declares the inline resource media type",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_resource_uri_field",
+      "target_label": "Custom-tool resource block uri field identifies the referenced resource",
+      "channel_or_note": "Resource media-type field hangs on the resource URI field record."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_custom_tool_resource_link_block",
+      "target_label": "Custom-tool resource_link result block associates a referenced resource with linked content",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_resource_link_block",
+      "source_label": "Custom-tool resource_link result block associates a referenced resource with linked content",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_content_block_types",
+      "target_label": "Tool result content array accepts text, image, audio, resource and resource_link blocks",
+      "channel_or_note": "Resource-link block hangs on the existing tool-result content block type anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_custom_tool_toolsearch_deferred_schema",
+      "target_label": "ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_custom_tool_toolsearch_deferred_schema",
+      "source_label": "ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_tool_search",
+      "target_label": "ToolSearch 延迟工具检索加载工具",
+      "channel_or_note": "Deferred custom-tool schema behavior hangs on the existing ToolSearch anchor."
     }
   ],
   "boundaries": [

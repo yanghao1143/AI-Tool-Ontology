@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2239</strong> 个实例、<strong>4025</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2248</strong> 个实例、<strong>4043</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -7450,6 +7450,54 @@
 <td>official-doc-derived</td>
 <td>Official changelog records SendFeedback drafting a reviewable feedback report from /feedback; the feedbackDrafts setting turns that feedback draft behavior off. Existing SendFeedback tool record anchors this setting boundary.</td>
 </tr>
+<tr>
+<td>doc_sdk_session_store_delete_method</td>
+<td>SessionStore.delete optional method: main-key deletion cascades subkeys and summary</td>
+<td>official-doc-derived</td>
+<td>Official SessionStore interface: delete is optional. Removing the main key, which has no subpath, must cascade to every subkey for that session and also remove its summary entry; otherwise a deleted session still appears in listSessionSummaries. Omitting the method makes deletion a no-op, suitable for append-only backends.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_fold_summary_helper</td>
+<td>foldSessionSummary helper derives main-session summary entries from append batches</td>
+<td>official-doc-derived</td>
+<td>Official SessionStore behavior: exported foldSessionSummary (fold_session_summary in Python) builds a SessionSummaryEntry from each append batch. Batches with a subpath must be skipped because subagent transcripts do not contribute to the main session summary; the fold itself is pure, while mtime is stamped at persist time and concurrent append calls must serialize the read-fold-write step.</td>
+</tr>
+<tr>
+<td>doc_sdk_custom_tool_resource_uri_field</td>
+<td>Custom-tool resource block uri field identifies the referenced resource</td>
+<td>official-doc-derived</td>
+<td>Official custom-tools result contract: resource blocks carry a URI-identified resource reference. The URI names the resource; inline content is supplied separately through text or blob fields, and the block remains distinct from a resource_link result block.</td>
+</tr>
+<tr>
+<td>doc_sdk_custom_tool_resource_text_field</td>
+<td>Custom-tool resource block text field carries inline plaintext resource content</td>
+<td>official-doc-derived</td>
+<td>Official custom-tools result contract: a resource block may place plaintext resource content in its text field alongside the resource URI. This field carries readable inline content; binary payload belongs in the blob field instead.</td>
+</tr>
+<tr>
+<td>doc_sdk_custom_tool_resource_blob_field</td>
+<td>Custom-tool resource block blob field carries inline binary resource payload</td>
+<td>official-doc-derived</td>
+<td>Official custom-tools result contract: a resource block may place binary payload in its blob field, paired with a URI and mimeType. The blob carries the resource bytes; it does not replace the text field used for plaintext content.</td>
+</tr>
+<tr>
+<td>doc_sdk_custom_tool_resource_mime_type_field</td>
+<td>Custom-tool resource block mimeType field declares the inline resource media type</td>
+<td>official-doc-derived</td>
+<td>Official custom-tools result contract: resource blocks declare their media type through mimeType, matching the image-block metadata boundary. The field identifies the inline text or blob resource format; unsupported resource formats follow the tool-result handling documented for non-supported content.</td>
+</tr>
+<tr>
+<td>doc_sdk_custom_tool_resource_link_block</td>
+<td>Custom-tool resource_link result block associates a referenced resource with linked content</td>
+<td>official-doc-derived</td>
+<td>Official custom-tools result contract: the content array accepts resource_link as a separate block type from resource. A resource_link references a resource together with associated linked content; this entry records the block-type boundary only, not an internal MCP implementation detail.</td>
+</tr>
+<tr>
+<td>doc_sdk_custom_tool_toolsearch_deferred_schema</td>
+<td>ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand</td>
+<td>official-doc-derived</td>
+<td>Official custom-tools note: ToolSearch is on by default and defers SDK MCP tools. Claude first sees each tool name in a compact list and loads the full schema on demand; with tool search disabled, every registered tool's schema consumes context window space on every turn. TypeScript can pass alwaysLoad in extras or server options to keep a schema in the initial prompt.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -12326,6 +12374,12 @@
 <td>Artifact gallery and /artifacts owner-plus-shared session picker</td>
 <td>official-public-docs-derived</td>
 <td>Official Artifacts documentation: the browser page header links to the claude.ai gallery listing artifacts the user created; /artifacts lists owned artifacts and shared artifacts, with current-session entries first. Selector actions open, attach, copy the link or delete an owned non-cloud artifact after confirmation.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_delete_session_operation</td>
+<td>deleteSession SDK operation routes to the optional SessionStore.delete adapter method</td>
+<td>official-doc-derived</td>
+<td>Official supported-operations list: deleteSession accepts a sessionStore and, when the adapter implements delete, calls the adapter deletion path. The Python equivalent is delete_session_via_store; without an adapter method, store-backed deletion remains a no-op.</td>
 </tr>
 </tbody>
 </table>
@@ -37588,6 +37642,114 @@
 <td>集成</td>
 <td>SendFeedback 反馈草稿工具</td>
 <td>feedbackDrafts toggle hangs on existing SendFeedback tool record.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>SessionStore.delete optional method: main-key deletion cascades subkeys and summary</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SessionStore.delete optional method: main-key deletion cascades subkeys and summary</td>
+<td>集成</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>Optional adapter delete operation hangs on the existing SessionStore external adapter anchor.</td>
+</tr>
+<tr>
+<td>Surface</td>
+<td>instance of</td>
+<td>deleteSession SDK operation routes to the optional SessionStore.delete adapter method</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>deleteSession SDK operation routes to the optional SessionStore.delete adapter method</td>
+<td>委派</td>
+<td>SessionStore.delete optional method: main-key deletion cascades subkeys and summary</td>
+<td>SDK deletion operation hangs on the optional adapter delete method.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>foldSessionSummary helper derives main-session summary entries from append batches</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>foldSessionSummary helper derives main-session summary entries from append batches</td>
+<td>依赖</td>
+<td>SessionStore.listSessionSummaries optional metadata listing method</td>
+<td>Summary fold helper hangs on the existing session summary listing method.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Custom-tool resource block uri field identifies the referenced resource</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Custom-tool resource block uri field identifies the referenced resource</td>
+<td>集成</td>
+<td>Custom-tool resource block: URI-identified inline text or blob content</td>
+<td>Resource URI field hangs on the existing custom-tool resource block anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Custom-tool resource block text field carries inline plaintext resource content</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Custom-tool resource block text field carries inline plaintext resource content</td>
+<td>集成</td>
+<td>Custom-tool resource block uri field identifies the referenced resource</td>
+<td>Inline resource text field hangs on the resource URI field record.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Custom-tool resource block blob field carries inline binary resource payload</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Custom-tool resource block blob field carries inline binary resource payload</td>
+<td>集成</td>
+<td>Custom-tool resource block uri field identifies the referenced resource</td>
+<td>Inline resource blob field hangs on the resource URI field record.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Custom-tool resource block mimeType field declares the inline resource media type</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Custom-tool resource block mimeType field declares the inline resource media type</td>
+<td>集成</td>
+<td>Custom-tool resource block uri field identifies the referenced resource</td>
+<td>Resource media-type field hangs on the resource URI field record.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Custom-tool resource_link result block associates a referenced resource with linked content</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Custom-tool resource_link result block associates a referenced resource with linked content</td>
+<td>集成</td>
+<td>Tool result content array accepts text, image, audio, resource and resource_link blocks</td>
+<td>Resource-link block hangs on the existing tool-result content block type anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand</td>
+<td>集成</td>
+<td>ToolSearch 延迟工具检索加载工具</td>
+<td>Deferred custom-tool schema behavior hangs on the existing ToolSearch anchor.</td>
 </tr>
 </tbody>
 </table>

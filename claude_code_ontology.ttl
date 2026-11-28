@@ -11237,6 +11237,51 @@
     rdfs:comment "Official changelog records SendFeedback drafting a reviewable feedback report from /feedback; the feedbackDrafts setting turns that feedback draft behavior off. Existing SendFeedback tool record anchors this setting boundary." ;
     :licenseStatus "official-doc-derived" .
 
+:doc_sdk_session_store_delete_method a :Capability ;
+    rdfs:label "SessionStore.delete optional method: main-key deletion cascades subkeys and summary" ;
+    rdfs:comment "Official SessionStore interface: delete is optional. Removing the main key, which has no subpath, must cascade to every subkey for that session and also remove its summary entry; otherwise a deleted session still appears in listSessionSummaries. Omitting the method makes deletion a no-op, suitable for append-only backends." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_delete_session_operation a :Surface ;
+    rdfs:label "deleteSession SDK operation routes to the optional SessionStore.delete adapter method" ;
+    rdfs:comment "Official supported-operations list: deleteSession accepts a sessionStore and, when the adapter implements delete, calls the adapter deletion path. The Python equivalent is delete_session_via_store; without an adapter method, store-backed deletion remains a no-op." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_fold_summary_helper a :Capability ;
+    rdfs:label "foldSessionSummary helper derives main-session summary entries from append batches" ;
+    rdfs:comment "Official SessionStore behavior: exported foldSessionSummary (fold_session_summary in Python) builds a SessionSummaryEntry from each append batch. Batches with a subpath must be skipped because subagent transcripts do not contribute to the main session summary; the fold itself is pure, while mtime is stamped at persist time and concurrent append calls must serialize the read-fold-write step." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_custom_tool_resource_uri_field a :Capability ;
+    rdfs:label "Custom-tool resource block uri field identifies the referenced resource" ;
+    rdfs:comment "Official custom-tools result contract: resource blocks carry a URI-identified resource reference. The URI names the resource; inline content is supplied separately through text or blob fields, and the block remains distinct from a resource_link result block." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_custom_tool_resource_text_field a :Capability ;
+    rdfs:label "Custom-tool resource block text field carries inline plaintext resource content" ;
+    rdfs:comment "Official custom-tools result contract: a resource block may place plaintext resource content in its text field alongside the resource URI. This field carries readable inline content; binary payload belongs in the blob field instead." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_custom_tool_resource_blob_field a :Capability ;
+    rdfs:label "Custom-tool resource block blob field carries inline binary resource payload" ;
+    rdfs:comment "Official custom-tools result contract: a resource block may place binary payload in its blob field, paired with a URI and mimeType. The blob carries the resource bytes; it does not replace the text field used for plaintext content." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_custom_tool_resource_mime_type_field a :Capability ;
+    rdfs:label "Custom-tool resource block mimeType field declares the inline resource media type" ;
+    rdfs:comment "Official custom-tools result contract: resource blocks declare their media type through mimeType, matching the image-block metadata boundary. The field identifies the inline text or blob resource format; unsupported resource formats follow the tool-result handling documented for non-supported content." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_custom_tool_resource_link_block a :Capability ;
+    rdfs:label "Custom-tool resource_link result block associates a referenced resource with linked content" ;
+    rdfs:comment "Official custom-tools result contract: the content array accepts resource_link as a separate block type from resource. A resource_link references a resource together with associated linked content; this entry records the block-type boundary only, not an internal MCP implementation detail." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_custom_tool_toolsearch_deferred_schema a :Capability ;
+    rdfs:label "ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand" ;
+    rdfs:comment "Official custom-tools note: ToolSearch is on by default and defers SDK MCP tools. Claude first sees each tool name in a compact list and loads the full schema on demand; with tool search disabled, every registered tool's schema consumes context window space on every turn. TypeScript can pass alwaysLoad in extras or server options to keep a schema in the initial prompt." ;
+    :licenseStatus "official-doc-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -23311,3 +23356,57 @@
 
 :entry_feedback_drafts_setting_toggle :integrates_with :tool_send_feedback ;
     :relationNote "feedbackDrafts toggle hangs on existing SendFeedback tool record." .
+
+:class:Capability :instance_of :doc_sdk_session_store_delete_method ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_delete_method :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Optional adapter delete operation hangs on the existing SessionStore external adapter anchor." .
+
+:class:Surface :instance_of :doc_sdk_session_store_delete_session_operation ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_delete_session_operation :delegates_to :doc_sdk_session_store_delete_method ;
+    :relationNote "SDK deletion operation hangs on the optional adapter delete method." .
+
+:class:Capability :instance_of :doc_sdk_session_store_fold_summary_helper ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_fold_summary_helper :depends_on :doc_sdk_session_store_list_summaries_method ;
+    :relationNote "Summary fold helper hangs on the existing session summary listing method." .
+
+:class:Capability :instance_of :doc_sdk_custom_tool_resource_uri_field ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_custom_tool_resource_uri_field :integrates_with :doc_sdk_custom_tool_resource_block ;
+    :relationNote "Resource URI field hangs on the existing custom-tool resource block anchor." .
+
+:class:Capability :instance_of :doc_sdk_custom_tool_resource_text_field ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_custom_tool_resource_text_field :integrates_with :doc_sdk_custom_tool_resource_uri_field ;
+    :relationNote "Inline resource text field hangs on the resource URI field record." .
+
+:class:Capability :instance_of :doc_sdk_custom_tool_resource_blob_field ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_custom_tool_resource_blob_field :integrates_with :doc_sdk_custom_tool_resource_uri_field ;
+    :relationNote "Inline resource blob field hangs on the resource URI field record." .
+
+:class:Capability :instance_of :doc_sdk_custom_tool_resource_mime_type_field ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_custom_tool_resource_mime_type_field :integrates_with :doc_sdk_custom_tool_resource_uri_field ;
+    :relationNote "Resource media-type field hangs on the resource URI field record." .
+
+:class:Capability :instance_of :doc_sdk_custom_tool_resource_link_block ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_custom_tool_resource_link_block :integrates_with :doc_sdk_custom_tool_content_block_types ;
+    :relationNote "Resource-link block hangs on the existing tool-result content block type anchor." .
+
+:class:Capability :instance_of :doc_sdk_custom_tool_toolsearch_deferred_schema ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_custom_tool_toolsearch_deferred_schema :integrates_with :tool_tool_search ;
+    :relationNote "Deferred custom-tool schema behavior hangs on the existing ToolSearch anchor." .
