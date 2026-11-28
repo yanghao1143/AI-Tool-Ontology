@@ -1352,6 +1352,25 @@
 | doc_team_size_token_coordination_boundary | 核心能力 | Agent Teams：团队规模受 token 成本与协调开销约束 | proprietary-all-rights-reserved | 队友数量无硬性上限，但每个队友有独立上下文窗口并独立消耗 token；队友越多，任务通信与协调开销越高，需按任务粒度选择规模。 |
 | perm_rule_hook_deny_ask_precedence | PermissionMode | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | proprietary-all-rights-reserved | PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。 |
 | perm_add_dir_file_access_not_config_root | PermissionBoundary | 附加目录只授予文件访问，不成为完整配置根 | proprietary-all-rights-reserved | --add-dir 或 /add-dir 扩展可读可编辑文件范围；多数 .claude/ 配置不从附加目录发现，仅有少数例外类型按附加目录加载。 |
+| wf_delegate_research_subagents | Skill | Workflow: delegate research to subagents（委派研究任务给子代理） | official-public-documentation-workflow | 大型代码库探索在子代理独立上下文窗口中读取文件，仅回传结论摘要，以保持主会话上下文干净；边界是研究结果依赖子代理定义的工具、提示与权限。 |
+| wf_pipe_claude_scripts | Skill | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | official-public-documentation-workflow | 以非交互 `claude -p` 形式把 CLI 输出和标准输入接入 CI、pre-commit 钩子或批处理脚本；边界是输出格式、权限标志与 fan-out 模式需按 headless 文档配置。 |
+| doc_agent_team_compare_subagents | 核心能力 | Agent Teams 与 Subagents 并行模型适用边界比较 | official-public-documentation-entry | 两者都可并行工作：Subagents 由主代理派生并回报结果；Agent Teams 通过共享任务列表协调队友。无团队的分离会话消息协作应走跨会话消息机制。 |
+| doc_agent_team_permissions_agent_messages | PermissionBoundary | Agent Teams 代理间 SendMessage 权限提示与同意边界 | official-public-documentation-entry | 队友经 SendMessage 收到的消息来自另一个 Claude 会话而非用户；队友不能代为批准权限提示或提供同意，被拒绝动作也不能转给其他队友绕过检查。 |
+| doc_agent_team_context_communication | 核心能力 | Agent Teams 队友独立上下文窗口与项目上下文通信范围 | official-public-documentation-entry | 每个队友拥有独立上下文窗口；派生时加载普通会话同等的 CLAUDE.md、MCP 服务器与技能，并接收 Lead 派生提示；Lead 会话历史不自动带入队友上下文。 |
+| doc_agent_team_token_usage_boundary | 核心能力 | Agent Teams token 用量随活跃队友增长与成本权衡边界 | official-public-documentation-entry | 团队 token 用量随活跃队友数和各自上下文窗口增长；研究、评审与新功能通常值得额外成本，例程任务使用单会话更经济；进程内队友请求另有上下文计量边界。 |
+| doc_subagent_scope_config | 核心能力 | 子代理定义文件作用域与优先级位置配置 | official-public-documentation-entry | 子代理定义按托管设置、`--agents` CLI 标志、项目 `.claude/agents/` 等位置确定作用域；同名定义按更高优先级位置覆盖。 |
+| doc_subagent_available_tools_restriction | PermissionBoundary | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | official-public-documentation-entry | 子代理继承主会话内置与 MCP 工具并经过两层过滤；`tools` 作为允许清单、`disallowedTools` 作为拒绝清单；同时列出的工具先按拒绝清单移除，工具限制不等同关闭 Bash 变更文件的间接路径。 |
+| doc_subagent_spawn_restriction | PermissionBoundary | Agent(agent_type) 限制可派生子代理类型的边界 | official-public-documentation-entry | 主线代理可用 `Agent(agent_type)` 语法在工具字段中限制可派生的子代理类型；Task 旧引用在兼容期仍作为 Agent 别名。 |
+| doc_subagent_mcp_trust_boundary | PermissionBoundary | 子代理 mcpServers 内联 MCP 服务器目录信任要求 | official-public-documentation-entry | 内联 MCP 服务器在子代理启动时连接、最后使用者结束后断开；来自项目 `.claude/agents/` 或 `--add-dir` 代理文件的内联服务器须先信任其所在目录；父目录信任不等于该目录信任。 |
+| doc_subagent_preload_skills | 核心能力 | 子代理启动时 skills 字段预加载技能内容 | official-public-documentation-entry | `skills` 字段在子代理启动时把指定技能内容注入上下文，使子代理无需执行期自行发现和加载技能；完整技能内容注入占用子代理上下文。 |
+| doc_subagent_disable_definition | PermissionMode | Agent(subagent-name) deny 规则禁用指定子代理 | official-public-documentation-entry | 在 permissions.deny 中使用 `Agent(subagent-name)` 可禁用内置或自定义子代理；也可用 `--disallowedTools`；要阻止任何子代理，需拒绝 Agent 工具本身。 |
+| doc_subagent_project_hooks | HookEvent | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | official-public-documentation-entry | settings.json 可配置响应子代理生命周期事件的项目级钩子；`SubagentStart` 在子代理开始时触发，`SubagentStop` 在完成时触发，匹配器按代理类型 frontmatter 名称或插件作用域标识定位。 |
+| doc_permission_prompt_comment | 核心能力 | 权限提示单条批准/拒绝答复附加评论字段 | official-public-documentation-entry | 多数 Bash、PowerShell、文件与 MCP 权限提示可在 Yes/No 上按 Tab 打开评论字段；WebFetch 与浏览器提示不提供该字段，会话永久允许或保存规则选项也不接收评论。 |
+| doc_settings_team_shared_personal_boundary | PermissionBoundary | 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 | official-public-documentation-entry | 共享项目 `.claude/settings.json` 优先级高于用户级设置；项目本地 `.claude/settings.local.json` 又高于共享项目，可在不改变队友会话的前提下恢复本项目个人值。 |
+| doc_settings_managed_precedence_exception | PermissionBoundary | 少数安全敏感限制性键可在低作用域覆盖托管设置的例外 | official-public-documentation-entry | 对限制会话能力的少数安全敏感键，Claude Code 会 honoring 更低作用域的限制性值，覆盖托管来源的对应值；例外按键名和来源范围判定，不放宽普通托管配置优先级。 |
+| doc_session_delete_data | Session | 会话 transcript 与相关状态删除命令及保留期清理边界 | official-public-documentation-entry | transcript 按保留扫描规则过期；`claude purge` 可更早删除项目 transcript 与相关状态；后台会话用 `claude rm <id>` 删除后，其 transcript 仍按既有保留规则留在磁盘。 |
+| doc_monitor_websocket_host_deny_boundary | 安全与许可边界 | Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界 | official-public-documentation-entry | WebSocket 监听拒绝指向私有、链路本地或云元数据地址的 URL，包括本机解析到这些地址的主机名；代理后的地址由代理侧阻断，Claude Code 不检查代理解析结果；被拒绝域名还包括 `sandbox.network.deniedDomains` 及托管策略主机范围。 |
+| doc_powershell_bash_deny_rule_link | PermissionMode | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | official-public-documentation-entry | Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；裸 `Bash` 或 `Bash(git push *)` 等作用域规则、设置文件与 `--disallowedTools` 均适用；Bash 规则本身不限制 PowerShell，PowerShell 有独立权限规则。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3881,6 +3900,47 @@
 | PermissionMode | instance_of | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 受控 TBox 归类边 |
 | 附加目录只授予文件访问，不成为完整配置根 | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | Permissions：additional directories grant file access, not configuration |
 | PermissionBoundary | instance_of | 附加目录只授予文件访问，不成为完整配置根 | 受控 TBox 归类边 |
+| Skill | instance_of | Workflow: delegate research to subagents（委派研究任务给子代理） | TBox 类到实例归类边 |
+| Workflow: delegate research to subagents（委派研究任务给子代理） | 集成 | 子代理编排 | 研究委派工作流挂载到子代理编排能力。 |
+| Skill | instance_of | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | TBox 类到实例归类边 |
+| Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | 集成 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | 脚本化管道工作流挂载到结构化会话脚本接口。 |
+| Capability | instance_of | Agent Teams 与 Subagents 并行模型适用边界比较 | TBox 类到实例归类边 |
+| Agent Teams 与 Subagents 并行模型适用边界比较 | 集成 | 子代理编排 | 架构比较边界挂载到子代理/团队编排能力。 |
+| PermissionBoundary | instance_of | Agent Teams 代理间 SendMessage 权限提示与同意边界 | TBox 类到实例归类边 |
+| Agent Teams 代理间 SendMessage 权限提示与同意边界 | 受边界约束 | Teammate 独立队友会话 | 代理间消息不可代同意边界约束独立队友会话。 |
+| Capability | instance_of | Agent Teams 队友独立上下文窗口与项目上下文通信范围 | TBox 类到实例归类边 |
+| Agent Teams 队友独立上下文窗口与项目上下文通信范围 | 集成 | 队友上下文加载：项目上下文与派生提示，不带主会话历史 | 上下文通信范围挂载到队友上下文加载条目。 |
+| Capability | instance_of | Agent Teams token 用量随活跃队友增长与成本权衡边界 | TBox 类到实例归类边 |
+| Agent Teams token 用量随活跃队友增长与成本权衡边界 | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 成本权衡边界与共享任务列表协作模型关联。 |
+| Capability | instance_of | 子代理定义文件作用域与优先级位置配置 | TBox 类到实例归类边 |
+| 子代理定义文件作用域与优先级位置配置 | 集成 | 子代理编排 | 定义文件作用域配置属于子代理编排配置面。 |
+| PermissionBoundary | instance_of | 子代理可用工具继承池与 tools/disallowedTools 限制边界 | TBox 类到实例归类边 |
+| 子代理可用工具继承池与 tools/disallowedTools 限制边界 | 受边界约束 | 子代理编排 | 工具池限制边界约束子代理编排能力。 |
+| PermissionBoundary | instance_of | Agent(agent_type) 限制可派生子代理类型的边界 | TBox 类到实例归类边 |
+| Agent(agent_type) 限制可派生子代理类型的边界 | 受边界约束 | 子代理编排 | 派生类型限制边界约束子代理编排。 |
+| PermissionBoundary | instance_of | 子代理 mcpServers 内联 MCP 服务器目录信任要求 | TBox 类到实例归类边 |
+| 子代理 mcpServers 内联 MCP 服务器目录信任要求 | 受边界约束 | MCP 资源与工具调用 | 内联 MCP 信任边界约束 MCP 资源/工具接入面。 |
+| Capability | instance_of | 子代理启动时 skills 字段预加载技能内容 | TBox 类到实例归类边 |
+| 子代理启动时 skills 字段预加载技能内容 | 集成 | Skill 技能执行工具 | 预加载技能能力挂载到技能执行工具。 |
+| PermissionMode | instance_of | Agent(subagent-name) deny 规则禁用指定子代理 | TBox 类到实例归类边 |
+| Agent(subagent-name) deny 规则禁用指定子代理 | 受边界约束 | 子代理编排 | 禁用规则作为子代理编排的权限模式边界。 |
+| HookEvent | instance_of | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | TBox 类到实例归类边 |
+| 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | capability-derived | 项目级子代理钩子事件挂载到 SubagentStart 事件。 |
+| Capability | instance_of | 权限提示单条批准/拒绝答复附加评论字段 | TBox 类到实例归类边 |
+| 权限提示单条批准/拒绝答复附加评论字段 | 集成 | Agent / SendMessage / ListAgents | 评论答复能力与代理/权限提示交互面关联。 |
+| PermissionBoundary | instance_of | 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 | TBox 类到实例归类边 |
+| 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 | 受边界约束 | 共享项目设置 .claude/settings.json | 共享/个人覆盖边界约束共享项目设置。 |
+| PermissionBoundary | instance_of | 少数安全敏感限制性键可在低作用域覆盖托管设置的例外 | TBox 类到实例归类边 |
+| 少数安全敏感限制性键可在低作用域覆盖托管设置的例外 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 托管优先级例外边界约束托管设置。 |
+| Session | instance_of | 会话 transcript 与相关状态删除命令及保留期清理边界 | TBox 类到实例归类边 |
+| 会话 transcript 与相关状态删除命令及保留期清理边界 | 集成 | 会话清理：claude purge / claude rm | 会话删除边界挂载到既有会话清理命令条目。 |
+| SecurityBoundary | instance_of | Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界 | TBox 类到实例归类边 |
+| Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界 | 受边界约束 | Monitor 后台命令与 WebSocket 事件监听 | WebSocket 监听地址边界约束 Monitor WebSocket 工具。 |
+| PermissionMode | instance_of | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | TBox 类到实例归类边 |
+| Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | 集成 | Bash Shell 命令执行工具 | Bash/PowerShell 联动关闭规则挂载到 Bash 工具。 |
+| 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | capability-derived | 项目级钩子覆盖 SubagentStop 完成事件。 |
+| 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 | 受边界约束 | 项目本地设置 .claude/settings.local.json | 项目本地设置可在共享项目设置之上恢复本项目个人值。 |
+| Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | 集成 | PowerShell 原生命令执行工具 | 联动关闭边界同样作用于 PowerShell 原生工具。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -15047,6 +15047,272 @@
         "source_section": "permissions",
         "workflow_boundary": "Permissions：additional directories grant file access, not configuration"
       }
+    },
+    {
+      "id": "wf_delegate_research_subagents",
+      "class": "Skill",
+      "label": "Workflow: delegate research to subagents（委派研究任务给子代理）",
+      "license_status": "official-public-documentation-workflow",
+      "summary": "大型代码库探索在子代理独立上下文窗口中读取文件，仅回传结论摘要，以保持主会话上下文干净；边界是研究结果依赖子代理定义的工具、提示与权限。",
+      "sources": [
+        "https://code.claude.com/docs/en/common-workflows"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "wf_pipe_claude_scripts",
+      "class": "Skill",
+      "label": "Workflow: pipe Claude into scripts（把 Claude 管道接入脚本）",
+      "license_status": "official-public-documentation-workflow",
+      "summary": "以非交互 `claude -p` 形式把 CLI 输出和标准输入接入 CI、pre-commit 钩子或批处理脚本；边界是输出格式、权限标志与 fan-out 模式需按 headless 文档配置。",
+      "sources": [
+        "https://code.claude.com/docs/en/common-workflows"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_agent_team_compare_subagents",
+      "class": "Capability",
+      "label": "Agent Teams 与 Subagents 并行模型适用边界比较",
+      "license_status": "official-public-documentation-entry",
+      "summary": "两者都可并行工作：Subagents 由主代理派生并回报结果；Agent Teams 通过共享任务列表协调队友。无团队的分离会话消息协作应走跨会话消息机制。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_agent_team_permissions_agent_messages",
+      "class": "PermissionBoundary",
+      "label": "Agent Teams 代理间 SendMessage 权限提示与同意边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "队友经 SendMessage 收到的消息来自另一个 Claude 会话而非用户；队友不能代为批准权限提示或提供同意，被拒绝动作也不能转给其他队友绕过检查。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_agent_team_context_communication",
+      "class": "Capability",
+      "label": "Agent Teams 队友独立上下文窗口与项目上下文通信范围",
+      "license_status": "official-public-documentation-entry",
+      "summary": "每个队友拥有独立上下文窗口；派生时加载普通会话同等的 CLAUDE.md、MCP 服务器与技能，并接收 Lead 派生提示；Lead 会话历史不自动带入队友上下文。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_agent_team_token_usage_boundary",
+      "class": "Capability",
+      "label": "Agent Teams token 用量随活跃队友增长与成本权衡边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "团队 token 用量随活跃队友数和各自上下文窗口增长；研究、评审与新功能通常值得额外成本，例程任务使用单会话更经济；进程内队友请求另有上下文计量边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_subagent_scope_config",
+      "class": "Capability",
+      "label": "子代理定义文件作用域与优先级位置配置",
+      "license_status": "official-public-documentation-entry",
+      "summary": "子代理定义按托管设置、`--agents` CLI 标志、项目 `.claude/agents/` 等位置确定作用域；同名定义按更高优先级位置覆盖。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_subagent_available_tools_restriction",
+      "class": "PermissionBoundary",
+      "label": "子代理可用工具继承池与 tools/disallowedTools 限制边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "子代理继承主会话内置与 MCP 工具并经过两层过滤；`tools` 作为允许清单、`disallowedTools` 作为拒绝清单；同时列出的工具先按拒绝清单移除，工具限制不等同关闭 Bash 变更文件的间接路径。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_subagent_spawn_restriction",
+      "class": "PermissionBoundary",
+      "label": "Agent(agent_type) 限制可派生子代理类型的边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "主线代理可用 `Agent(agent_type)` 语法在工具字段中限制可派生的子代理类型；Task 旧引用在兼容期仍作为 Agent 别名。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_subagent_mcp_trust_boundary",
+      "class": "PermissionBoundary",
+      "label": "子代理 mcpServers 内联 MCP 服务器目录信任要求",
+      "license_status": "official-public-documentation-entry",
+      "summary": "内联 MCP 服务器在子代理启动时连接、最后使用者结束后断开；来自项目 `.claude/agents/` 或 `--add-dir` 代理文件的内联服务器须先信任其所在目录；父目录信任不等于该目录信任。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_subagent_preload_skills",
+      "class": "Capability",
+      "label": "子代理启动时 skills 字段预加载技能内容",
+      "license_status": "official-public-documentation-entry",
+      "summary": "`skills` 字段在子代理启动时把指定技能内容注入上下文，使子代理无需执行期自行发现和加载技能；完整技能内容注入占用子代理上下文。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_subagent_disable_definition",
+      "class": "PermissionMode",
+      "label": "Agent(subagent-name) deny 规则禁用指定子代理",
+      "license_status": "official-public-documentation-entry",
+      "summary": "在 permissions.deny 中使用 `Agent(subagent-name)` 可禁用内置或自定义子代理；也可用 `--disallowedTools`；要阻止任何子代理，需拒绝 Agent 工具本身。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_subagent_project_hooks",
+      "class": "HookEvent",
+      "label": "项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器",
+      "license_status": "official-public-documentation-entry",
+      "summary": "settings.json 可配置响应子代理生命周期事件的项目级钩子；`SubagentStart` 在子代理开始时触发，`SubagentStop` 在完成时触发，匹配器按代理类型 frontmatter 名称或插件作用域标识定位。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_permission_prompt_comment",
+      "class": "Capability",
+      "label": "权限提示单条批准/拒绝答复附加评论字段",
+      "license_status": "official-public-documentation-entry",
+      "summary": "多数 Bash、PowerShell、文件与 MCP 权限提示可在 Yes/No 上按 Tab 打开评论字段；WebFetch 与浏览器提示不提供该字段，会话永久允许或保存规则选项也不接收评论。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_settings_team_shared_personal_boundary",
+      "class": "PermissionBoundary",
+      "label": "团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "共享项目 `.claude/settings.json` 优先级高于用户级设置；项目本地 `.claude/settings.local.json` 又高于共享项目，可在不改变队友会话的前提下恢复本项目个人值。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_settings_managed_precedence_exception",
+      "class": "PermissionBoundary",
+      "label": "少数安全敏感限制性键可在低作用域覆盖托管设置的例外",
+      "license_status": "official-public-documentation-entry",
+      "summary": "对限制会话能力的少数安全敏感键，Claude Code 会 honoring 更低作用域的限制性值，覆盖托管来源的对应值；例外按键名和来源范围判定，不放宽普通托管配置优先级。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_session_delete_data",
+      "class": "Session",
+      "label": "会话 transcript 与相关状态删除命令及保留期清理边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "transcript 按保留扫描规则过期；`claude purge` 可更早删除项目 transcript 与相关状态；后台会话用 `claude rm <id>` 删除后，其 transcript 仍按既有保留规则留在磁盘。",
+      "sources": [
+        "https://code.claude.com/docs/en/sessions"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_monitor_websocket_host_deny_boundary",
+      "class": "SecurityBoundary",
+      "label": "Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "WebSocket 监听拒绝指向私有、链路本地或云元数据地址的 URL，包括本机解析到这些地址的主机名；代理后的地址由代理侧阻断，Claude Code 不检查代理解析结果；被拒绝域名还包括 `sandbox.network.deniedDomains` 及托管策略主机范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_powershell_bash_deny_rule_link",
+      "class": "PermissionMode",
+      "label": "Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；裸 `Bash` 或 `Bash(git push *)` 等作用域规则、设置文件与 `--disallowedTools` 均适用；Bash 规则本身不限制 PowerShell，PowerShell 有独立权限规则。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "document_phase": "20-minute cron increment",
+        "source_channel": "official-public-docs"
+      }
     }
   ],
   "relations": [
@@ -36372,7 +36638,7 @@
       "channel_or_note": "浏览器标签页图标挂载到 Artifact 发布工具分组。"
     },
     {
-      "source_id": "Capability",
+      "source_id": "class:Capability",
       "source_label": "能力项",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36381,7 +36647,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "SecurityBoundary",
+      "source_id": "class:SecurityBoundary",
       "source_label": "安全与许可边界",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36390,7 +36656,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "PluginSkill",
+      "source_id": "class:PluginSkill",
       "source_label": "插件技能",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36399,7 +36665,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "Capability",
+      "source_id": "class:Capability",
       "source_label": "能力项",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36408,7 +36674,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "AgentSDK",
+      "source_id": "class:AgentSDK",
       "source_label": "代理 SDK",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36417,7 +36683,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "Plugin",
+      "source_id": "class:Plugin",
       "source_label": "插件",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36426,7 +36692,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "Session",
+      "source_id": "class:Session",
       "source_label": "会话",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36435,7 +36701,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "CIIntegration",
+      "source_id": "class:CIIntegration",
       "source_label": "流水线集成",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36444,7 +36710,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "SecurityBoundary",
+      "source_id": "class:SecurityBoundary",
       "source_label": "安全与许可边界",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36453,7 +36719,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "Tool",
+      "source_id": "class:Tool",
       "source_label": "工具",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36462,7 +36728,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "SecurityBoundary",
+      "source_id": "class:SecurityBoundary",
       "source_label": "安全与许可边界",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36471,7 +36737,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "Surface",
+      "source_id": "class:Surface",
       "source_label": "交互形态",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36480,7 +36746,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "SecurityBoundary",
+      "source_id": "class:SecurityBoundary",
       "source_label": "安全与许可边界",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36489,7 +36755,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "Surface",
+      "source_id": "class:Surface",
       "source_label": "交互形态",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36498,7 +36764,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "Surface",
+      "source_id": "class:Surface",
       "source_label": "交互形态",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36507,7 +36773,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "SecurityBoundary",
+      "source_id": "class:SecurityBoundary",
       "source_label": "安全与许可边界",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36516,7 +36782,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "IntegrationArtifact",
+      "source_id": "class:IntegrationArtifact",
       "source_label": "集成制品",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -36525,7 +36791,7 @@
       "channel_or_note": "TBox 归类边"
     },
     {
-      "source_id": "PluginSkill",
+      "source_id": "class:PluginSkill",
       "source_label": "插件技能",
       "relation": "instance_of",
       "relation_label": "归类为",
@@ -37765,6 +38031,375 @@
       "target_id": "perm_add_dir_file_access_not_config_root",
       "target_label": "附加目录只授予文件访问，不成为完整配置根",
       "channel_or_note": "受控 TBox 归类边"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "wf_delegate_research_subagents",
+      "target_label": "Workflow: delegate research to subagents（委派研究任务给子代理）",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "wf_delegate_research_subagents",
+      "source_label": "Workflow: delegate research to subagents（委派研究任务给子代理）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "研究委派工作流挂载到子代理编排能力。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "wf_pipe_claude_scripts",
+      "target_label": "Workflow: pipe Claude into scripts（把 Claude 管道接入脚本）",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "wf_pipe_claude_scripts",
+      "source_label": "Workflow: pipe Claude into scripts（把 Claude 管道接入脚本）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_script_export",
+      "target_label": "脚本结构化会话接口（JSON / transcript 路径 / 事件流）",
+      "channel_or_note": "脚本化管道工作流挂载到结构化会话脚本接口。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_agent_team_compare_subagents",
+      "target_label": "Agent Teams 与 Subagents 并行模型适用边界比较",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_agent_team_compare_subagents",
+      "source_label": "Agent Teams 与 Subagents 并行模型适用边界比较",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "架构比较边界挂载到子代理/团队编排能力。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_agent_team_permissions_agent_messages",
+      "target_label": "Agent Teams 代理间 SendMessage 权限提示与同意边界",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_agent_team_permissions_agent_messages",
+      "source_label": "Agent Teams 代理间 SendMessage 权限提示与同意边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "team_teammate",
+      "target_label": "Teammate 独立队友会话",
+      "channel_or_note": "代理间消息不可代同意边界约束独立队友会话。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_agent_team_context_communication",
+      "target_label": "Agent Teams 队友独立上下文窗口与项目上下文通信范围",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_agent_team_context_communication",
+      "source_label": "Agent Teams 队友独立上下文窗口与项目上下文通信范围",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_context_scope",
+      "target_label": "队友上下文加载：项目上下文与派生提示，不带主会话历史",
+      "channel_or_note": "上下文通信范围挂载到队友上下文加载条目。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_agent_team_token_usage_boundary",
+      "target_label": "Agent Teams token 用量随活跃队友增长与成本权衡边界",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_agent_team_token_usage_boundary",
+      "source_label": "Agent Teams token 用量随活跃队友增长与成本权衡边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_task_list",
+      "target_label": "共享任务列表（pending/in-progress/completed/依赖阻塞）",
+      "channel_or_note": "成本权衡边界与共享任务列表协作模型关联。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_scope_config",
+      "target_label": "子代理定义文件作用域与优先级位置配置",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_subagent_scope_config",
+      "source_label": "子代理定义文件作用域与优先级位置配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "定义文件作用域配置属于子代理编排配置面。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_available_tools_restriction",
+      "target_label": "子代理可用工具继承池与 tools/disallowedTools 限制边界",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_subagent_available_tools_restriction",
+      "source_label": "子代理可用工具继承池与 tools/disallowedTools 限制边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "工具池限制边界约束子代理编排能力。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_spawn_restriction",
+      "target_label": "Agent(agent_type) 限制可派生子代理类型的边界",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_subagent_spawn_restriction",
+      "source_label": "Agent(agent_type) 限制可派生子代理类型的边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "派生类型限制边界约束子代理编排。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_mcp_trust_boundary",
+      "target_label": "子代理 mcpServers 内联 MCP 服务器目录信任要求",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_subagent_mcp_trust_boundary",
+      "source_label": "子代理 mcpServers 内联 MCP 服务器目录信任要求",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "tool_mcp_resources",
+      "target_label": "MCP 资源与工具调用",
+      "channel_or_note": "内联 MCP 信任边界约束 MCP 资源/工具接入面。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_preload_skills",
+      "target_label": "子代理启动时 skills 字段预加载技能内容",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_subagent_preload_skills",
+      "source_label": "子代理启动时 skills 字段预加载技能内容",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_skill_exec",
+      "target_label": "Skill 技能执行工具",
+      "channel_or_note": "预加载技能能力挂载到技能执行工具。"
+    },
+    {
+      "source_id": "class:PermissionMode",
+      "source_label": "PermissionMode",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_disable_definition",
+      "target_label": "Agent(subagent-name) deny 规则禁用指定子代理",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_subagent_disable_definition",
+      "source_label": "Agent(subagent-name) deny 规则禁用指定子代理",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "禁用规则作为子代理编排的权限模式边界。"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_project_hooks",
+      "target_label": "项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_subagent_project_hooks",
+      "source_label": "项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_subagent_start",
+      "target_label": "capability-derived",
+      "channel_or_note": "项目级子代理钩子事件挂载到 SubagentStart 事件。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_permission_prompt_comment",
+      "target_label": "权限提示单条批准/拒绝答复附加评论字段",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_permission_prompt_comment",
+      "source_label": "权限提示单条批准/拒绝答复附加评论字段",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_agent_message",
+      "target_label": "Agent / SendMessage / ListAgents",
+      "channel_or_note": "评论答复能力与代理/权限提示交互面关联。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_settings_team_shared_personal_boundary",
+      "target_label": "团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_settings_team_shared_personal_boundary",
+      "source_label": "团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_project_shared",
+      "target_label": "共享项目设置 .claude/settings.json",
+      "channel_or_note": "共享/个人覆盖边界约束共享项目设置。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_settings_managed_precedence_exception",
+      "target_label": "少数安全敏感限制性键可在低作用域覆盖托管设置的例外",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_settings_managed_precedence_exception",
+      "source_label": "少数安全敏感限制性键可在低作用域覆盖托管设置的例外",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "channel_or_note": "托管优先级例外边界约束托管设置。"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_session_delete_data",
+      "target_label": "会话 transcript 与相关状态删除命令及保留期清理边界",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_session_delete_data",
+      "source_label": "会话 transcript 与相关状态删除命令及保留期清理边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_purge",
+      "target_label": "会话清理：claude purge / claude rm",
+      "channel_or_note": "会话删除边界挂载到既有会话清理命令条目。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_monitor_websocket_host_deny_boundary",
+      "target_label": "Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_monitor_websocket_host_deny_boundary",
+      "source_label": "Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "tool_monitor_websocket",
+      "target_label": "Monitor 后台命令与 WebSocket 事件监听",
+      "channel_or_note": "WebSocket 监听地址边界约束 Monitor WebSocket 工具。"
+    },
+    {
+      "source_id": "class:PermissionMode",
+      "source_label": "PermissionMode",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_powershell_bash_deny_rule_link",
+      "target_label": "Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界",
+      "channel_or_note": "TBox 类到实例归类边"
+    },
+    {
+      "source_id": "doc_powershell_bash_deny_rule_link",
+      "source_label": "Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_bash",
+      "target_label": "Bash Shell 命令执行工具",
+      "channel_or_note": "Bash/PowerShell 联动关闭规则挂载到 Bash 工具。"
+    },
+    {
+      "source_id": "doc_subagent_project_hooks",
+      "source_label": "项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_subagent_stop",
+      "target_label": "capability-derived",
+      "channel_or_note": "项目级钩子覆盖 SubagentStop 完成事件。"
+    },
+    {
+      "source_id": "doc_settings_team_shared_personal_boundary",
+      "source_label": "团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_project_local",
+      "target_label": "项目本地设置 .claude/settings.local.json",
+      "channel_or_note": "项目本地设置可在共享项目设置之上恢复本项目个人值。"
+    },
+    {
+      "source_id": "doc_powershell_bash_deny_rule_link",
+      "source_label": "Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_power_shell",
+      "target_label": "PowerShell 原生命令执行工具",
+      "channel_or_note": "联动关闭边界同样作用于 PowerShell 原生工具。"
     }
   ],
   "boundaries": [

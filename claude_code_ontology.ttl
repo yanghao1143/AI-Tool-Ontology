@@ -6697,6 +6697,101 @@
     rdfs:comment "--add-dir 或 /add-dir 扩展可读可编辑文件范围；多数 .claude/ 配置不从附加目录发现，仅有少数例外类型按附加目录加载。" ;
     :licenseStatus "proprietary-all-rights-reserved" .
 
+:wf_delegate_research_subagents a :Skill ;
+    rdfs:label "Workflow: delegate research to subagents（委派研究任务给子代理）" ;
+    rdfs:comment "大型代码库探索在子代理独立上下文窗口中读取文件，仅回传结论摘要，以保持主会话上下文干净；边界是研究结果依赖子代理定义的工具、提示与权限。" ;
+    :licenseStatus "official-public-documentation-workflow" .
+
+:wf_pipe_claude_scripts a :Skill ;
+    rdfs:label "Workflow: pipe Claude into scripts（把 Claude 管道接入脚本）" ;
+    rdfs:comment "以非交互 `claude -p` 形式把 CLI 输出和标准输入接入 CI、pre-commit 钩子或批处理脚本；边界是输出格式、权限标志与 fan-out 模式需按 headless 文档配置。" ;
+    :licenseStatus "official-public-documentation-workflow" .
+
+:doc_agent_team_compare_subagents a :Capability ;
+    rdfs:label "Agent Teams 与 Subagents 并行模型适用边界比较" ;
+    rdfs:comment "两者都可并行工作：Subagents 由主代理派生并回报结果；Agent Teams 通过共享任务列表协调队友。无团队的分离会话消息协作应走跨会话消息机制。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_agent_team_permissions_agent_messages a :PermissionBoundary ;
+    rdfs:label "Agent Teams 代理间 SendMessage 权限提示与同意边界" ;
+    rdfs:comment "队友经 SendMessage 收到的消息来自另一个 Claude 会话而非用户；队友不能代为批准权限提示或提供同意，被拒绝动作也不能转给其他队友绕过检查。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_agent_team_context_communication a :Capability ;
+    rdfs:label "Agent Teams 队友独立上下文窗口与项目上下文通信范围" ;
+    rdfs:comment "每个队友拥有独立上下文窗口；派生时加载普通会话同等的 CLAUDE.md、MCP 服务器与技能，并接收 Lead 派生提示；Lead 会话历史不自动带入队友上下文。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_agent_team_token_usage_boundary a :Capability ;
+    rdfs:label "Agent Teams token 用量随活跃队友增长与成本权衡边界" ;
+    rdfs:comment "团队 token 用量随活跃队友数和各自上下文窗口增长；研究、评审与新功能通常值得额外成本，例程任务使用单会话更经济；进程内队友请求另有上下文计量边界。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_subagent_scope_config a :Capability ;
+    rdfs:label "子代理定义文件作用域与优先级位置配置" ;
+    rdfs:comment "子代理定义按托管设置、`--agents` CLI 标志、项目 `.claude/agents/` 等位置确定作用域；同名定义按更高优先级位置覆盖。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_subagent_available_tools_restriction a :PermissionBoundary ;
+    rdfs:label "子代理可用工具继承池与 tools/disallowedTools 限制边界" ;
+    rdfs:comment "子代理继承主会话内置与 MCP 工具并经过两层过滤；`tools` 作为允许清单、`disallowedTools` 作为拒绝清单；同时列出的工具先按拒绝清单移除，工具限制不等同关闭 Bash 变更文件的间接路径。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_subagent_spawn_restriction a :PermissionBoundary ;
+    rdfs:label "Agent(agent_type) 限制可派生子代理类型的边界" ;
+    rdfs:comment "主线代理可用 `Agent(agent_type)` 语法在工具字段中限制可派生的子代理类型；Task 旧引用在兼容期仍作为 Agent 别名。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_subagent_mcp_trust_boundary a :PermissionBoundary ;
+    rdfs:label "子代理 mcpServers 内联 MCP 服务器目录信任要求" ;
+    rdfs:comment "内联 MCP 服务器在子代理启动时连接、最后使用者结束后断开；来自项目 `.claude/agents/` 或 `--add-dir` 代理文件的内联服务器须先信任其所在目录；父目录信任不等于该目录信任。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_subagent_preload_skills a :Capability ;
+    rdfs:label "子代理启动时 skills 字段预加载技能内容" ;
+    rdfs:comment "`skills` 字段在子代理启动时把指定技能内容注入上下文，使子代理无需执行期自行发现和加载技能；完整技能内容注入占用子代理上下文。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_subagent_disable_definition a :PermissionMode ;
+    rdfs:label "Agent(subagent-name) deny 规则禁用指定子代理" ;
+    rdfs:comment "在 permissions.deny 中使用 `Agent(subagent-name)` 可禁用内置或自定义子代理；也可用 `--disallowedTools`；要阻止任何子代理，需拒绝 Agent 工具本身。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_subagent_project_hooks a :HookEvent ;
+    rdfs:label "项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器" ;
+    rdfs:comment "settings.json 可配置响应子代理生命周期事件的项目级钩子；`SubagentStart` 在子代理开始时触发，`SubagentStop` 在完成时触发，匹配器按代理类型 frontmatter 名称或插件作用域标识定位。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_permission_prompt_comment a :Capability ;
+    rdfs:label "权限提示单条批准/拒绝答复附加评论字段" ;
+    rdfs:comment "多数 Bash、PowerShell、文件与 MCP 权限提示可在 Yes/No 上按 Tab 打开评论字段；WebFetch 与浏览器提示不提供该字段，会话永久允许或保存规则选项也不接收评论。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_settings_team_shared_personal_boundary a :PermissionBoundary ;
+    rdfs:label "团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界" ;
+    rdfs:comment "共享项目 `.claude/settings.json` 优先级高于用户级设置；项目本地 `.claude/settings.local.json` 又高于共享项目，可在不改变队友会话的前提下恢复本项目个人值。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_settings_managed_precedence_exception a :PermissionBoundary ;
+    rdfs:label "少数安全敏感限制性键可在低作用域覆盖托管设置的例外" ;
+    rdfs:comment "对限制会话能力的少数安全敏感键，Claude Code 会 honoring 更低作用域的限制性值，覆盖托管来源的对应值；例外按键名和来源范围判定，不放宽普通托管配置优先级。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_session_delete_data a :Session ;
+    rdfs:label "会话 transcript 与相关状态删除命令及保留期清理边界" ;
+    rdfs:comment "transcript 按保留扫描规则过期；`claude purge` 可更早删除项目 transcript 与相关状态；后台会话用 `claude rm <id>` 删除后，其 transcript 仍按既有保留规则留在磁盘。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_monitor_websocket_host_deny_boundary a :SecurityBoundary ;
+    rdfs:label "Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界" ;
+    rdfs:comment "WebSocket 监听拒绝指向私有、链路本地或云元数据地址的 URL，包括本机解析到这些地址的主机名；代理后的地址由代理侧阻断，Claude Code 不检查代理解析结果；被拒绝域名还包括 `sandbox.network.deniedDomains` 及托管策略主机范围。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_powershell_bash_deny_rule_link a :PermissionMode ;
+    rdfs:label "Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界" ;
+    rdfs:comment "Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；裸 `Bash` 或 `Bash(git push *)` 等作用域规则、设置文件与 `--disallowedTools` 均适用；Bash 规则本身不限制 PowerShell，PowerShell 有独立权限规则。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -13804,58 +13899,58 @@
 :entry_2_1_269_artifact_browser_tab_icon :integrates_with :tool_artifact ;
     :relationNote "浏览器标签页图标挂载到 Artifact 发布工具分组。" .
 
-:Capability :instance_of :entry_2_1_289_gateway_telemetry_google_oauth ;
+:class:Capability :instance_of :entry_2_1_289_gateway_telemetry_google_oauth ;
     :relationNote "TBox 归类边" .
 
-:SecurityBoundary :instance_of :entry_2_1_289_gateway_certificate_client_auth_private_key_jwt ;
+:class:SecurityBoundary :instance_of :entry_2_1_289_gateway_certificate_client_auth_private_key_jwt ;
     :relationNote "TBox 归类边" .
 
-:PluginSkill :instance_of :entry_2_1_289_plugin_hook_root_unquoted_validation ;
+:class:PluginSkill :instance_of :entry_2_1_289_plugin_hook_root_unquoted_validation ;
     :relationNote "TBox 归类边" .
 
-:Capability :instance_of :entry_2_1_289_mcp_alwaysload_defer_tool_search ;
+:class:Capability :instance_of :entry_2_1_289_mcp_alwaysload_defer_tool_search ;
     :relationNote "TBox 归类边" .
 
-:AgentSDK :instance_of :entry_2_1_289_agent_spawn_teammate_shared_id ;
+:class:AgentSDK :instance_of :entry_2_1_289_agent_spawn_teammate_shared_id ;
     :relationNote "TBox 归类边" .
 
-:Plugin :instance_of :entry_2_1_289_plugin_marketplace_sparse_git_subdir_http_fix ;
+:class:Plugin :instance_of :entry_2_1_289_plugin_marketplace_sparse_git_subdir_http_fix ;
     :relationNote "TBox 归类边" .
 
-:Session :instance_of :entry_2_1_289_remote_env_cloud_session_limit ;
+:class:Session :instance_of :entry_2_1_289_remote_env_cloud_session_limit ;
     :relationNote "TBox 归类边" .
 
-:CIIntegration :instance_of :entry_2_1_289_code_review_pr_fetch_retry ;
+:class:CIIntegration :instance_of :entry_2_1_289_code_review_pr_fetch_retry ;
     :relationNote "TBox 归类边" .
 
-:SecurityBoundary :instance_of :entry_2_1_289_code_review_billing_incomplete_timeout ;
+:class:SecurityBoundary :instance_of :entry_2_1_289_code_review_billing_incomplete_timeout ;
     :relationNote "TBox 归类边" .
 
-:Tool :instance_of :entry_2_1_289_heapdump_js_heap_native_label_fix ;
+:class:Tool :instance_of :entry_2_1_289_heapdump_js_heap_native_label_fix ;
     :relationNote "TBox 归类边" .
 
-:SecurityBoundary :instance_of :entry_2_1_289_windows_bash_tmpdir_permission ;
+:class:SecurityBoundary :instance_of :entry_2_1_289_windows_bash_tmpdir_permission ;
     :relationNote "TBox 归类边" .
 
-:Surface :instance_of :entry_2_1_289_desktop_signin_usage_limit_message ;
+:class:Surface :instance_of :entry_2_1_289_desktop_signin_usage_limit_message ;
     :relationNote "TBox 归类边" .
 
-:SecurityBoundary :instance_of :entry_2_1_289_managed_settings_policy_fetch_no_retry ;
+:class:SecurityBoundary :instance_of :entry_2_1_289_managed_settings_policy_fetch_no_retry ;
     :relationNote "TBox 归类边" .
 
-:Surface :instance_of :entry_2_1_289_remote_control_already_connected_menu_home_end ;
+:class:Surface :instance_of :entry_2_1_289_remote_control_already_connected_menu_home_end ;
     :relationNote "TBox 归类边" .
 
-:Surface :instance_of :entry_2_1_273_mobile_qr_single_app_store_surface ;
+:class:Surface :instance_of :entry_2_1_273_mobile_qr_single_app_store_surface ;
     :relationNote "TBox 归类边" .
 
-:SecurityBoundary :instance_of :entry_2_1_269_gateway_internal_networks_managed_setting ;
+:class:SecurityBoundary :instance_of :entry_2_1_269_gateway_internal_networks_managed_setting ;
     :relationNote "TBox 归类边" .
 
-:IntegrationArtifact :instance_of :entry_2_1_269_plugin_json_output_error_details ;
+:class:IntegrationArtifact :instance_of :entry_2_1_269_plugin_json_output_error_details ;
     :relationNote "TBox 归类边" .
 
-:PluginSkill :instance_of :entry_2_1_269_artifact_browser_tab_icon ;
+:class:PluginSkill :instance_of :entry_2_1_269_artifact_browser_tab_icon ;
     :relationNote "TBox 归类边" .
 
 :entry_2_1_332_cyber_verification_access_tier :integrates_with :surface_desktop ;
@@ -14268,3 +14363,126 @@
 
 :class:PermissionBoundary :instance_of :perm_add_dir_file_access_not_config_root ;
     :relationNote "受控 TBox 归类边" .
+
+:class:Skill :instance_of :wf_delegate_research_subagents ;
+    :relationNote "TBox 类到实例归类边" .
+
+:wf_delegate_research_subagents :integrates_with :cap_subagents ;
+    :relationNote "研究委派工作流挂载到子代理编排能力。" .
+
+:class:Skill :instance_of :wf_pipe_claude_scripts ;
+    :relationNote "TBox 类到实例归类边" .
+
+:wf_pipe_claude_scripts :integrates_with :session_script_export ;
+    :relationNote "脚本化管道工作流挂载到结构化会话脚本接口。" .
+
+:class:Capability :instance_of :doc_agent_team_compare_subagents ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_agent_team_compare_subagents :integrates_with :cap_subagents ;
+    :relationNote "架构比较边界挂载到子代理/团队编排能力。" .
+
+:class:PermissionBoundary :instance_of :doc_agent_team_permissions_agent_messages ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_agent_team_permissions_agent_messages :constrained_by :team_teammate ;
+    :relationNote "代理间消息不可代同意边界约束独立队友会话。" .
+
+:class:Capability :instance_of :doc_agent_team_context_communication ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_agent_team_context_communication :integrates_with :team_context_scope ;
+    :relationNote "上下文通信范围挂载到队友上下文加载条目。" .
+
+:class:Capability :instance_of :doc_agent_team_token_usage_boundary ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_agent_team_token_usage_boundary :integrates_with :team_task_list ;
+    :relationNote "成本权衡边界与共享任务列表协作模型关联。" .
+
+:class:Capability :instance_of :doc_subagent_scope_config ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_subagent_scope_config :integrates_with :cap_subagents ;
+    :relationNote "定义文件作用域配置属于子代理编排配置面。" .
+
+:class:PermissionBoundary :instance_of :doc_subagent_available_tools_restriction ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_subagent_available_tools_restriction :constrained_by :cap_subagents ;
+    :relationNote "工具池限制边界约束子代理编排能力。" .
+
+:class:PermissionBoundary :instance_of :doc_subagent_spawn_restriction ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_subagent_spawn_restriction :constrained_by :cap_subagents ;
+    :relationNote "派生类型限制边界约束子代理编排。" .
+
+:class:PermissionBoundary :instance_of :doc_subagent_mcp_trust_boundary ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_subagent_mcp_trust_boundary :constrained_by :tool_mcp_resources ;
+    :relationNote "内联 MCP 信任边界约束 MCP 资源/工具接入面。" .
+
+:class:Capability :instance_of :doc_subagent_preload_skills ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_subagent_preload_skills :integrates_with :tool_skill_exec ;
+    :relationNote "预加载技能能力挂载到技能执行工具。" .
+
+:class:PermissionMode :instance_of :doc_subagent_disable_definition ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_subagent_disable_definition :constrained_by :cap_subagents ;
+    :relationNote "禁用规则作为子代理编排的权限模式边界。" .
+
+:class:HookEvent :instance_of :doc_subagent_project_hooks ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_subagent_project_hooks :integrates_with :hook_subagent_start ;
+    :relationNote "项目级子代理钩子事件挂载到 SubagentStart 事件。" .
+
+:class:Capability :instance_of :doc_permission_prompt_comment ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_permission_prompt_comment :integrates_with :tool_agent_message ;
+    :relationNote "评论答复能力与代理/权限提示交互面关联。" .
+
+:class:PermissionBoundary :instance_of :doc_settings_team_shared_personal_boundary ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_settings_team_shared_personal_boundary :constrained_by :settings_project_shared ;
+    :relationNote "共享/个人覆盖边界约束共享项目设置。" .
+
+:class:PermissionBoundary :instance_of :doc_settings_managed_precedence_exception ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_settings_managed_precedence_exception :constrained_by :settings_managed ;
+    :relationNote "托管优先级例外边界约束托管设置。" .
+
+:class:Session :instance_of :doc_session_delete_data ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_session_delete_data :integrates_with :session_purge ;
+    :relationNote "会话删除边界挂载到既有会话清理命令条目。" .
+
+:class:SecurityBoundary :instance_of :doc_monitor_websocket_host_deny_boundary ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_monitor_websocket_host_deny_boundary :constrained_by :tool_monitor_websocket ;
+    :relationNote "WebSocket 监听地址边界约束 Monitor WebSocket 工具。" .
+
+:class:PermissionMode :instance_of :doc_powershell_bash_deny_rule_link ;
+    :relationNote "TBox 类到实例归类边" .
+
+:doc_powershell_bash_deny_rule_link :integrates_with :tool_bash ;
+    :relationNote "Bash/PowerShell 联动关闭规则挂载到 Bash 工具。" .
+
+:doc_subagent_project_hooks :integrates_with :hook_subagent_stop ;
+    :relationNote "项目级钩子覆盖 SubagentStop 完成事件。" .
+
+:doc_settings_team_shared_personal_boundary :constrained_by :settings_project_local ;
+    :relationNote "项目本地设置可在共享项目设置之上恢复本项目个人值。" .
+
+:doc_powershell_bash_deny_rule_link :integrates_with :tool_power_shell ;
+    :relationNote "联动关闭边界同样作用于 PowerShell 原生工具。" .
