@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2182</strong> 个实例、<strong>3928</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2189</strong> 个实例、<strong>3939</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1498,6 +1498,24 @@
 <td>SessionStore method contract: append and load required; four methods optional</td>
 <td>official-public-docs-derived</td>
 <td>Official session-storage documentation: append writes ordered transcript-entry batches during a query and load reads entries back for resume; listSessions, listSessionSummaries, delete and listSubkeys are optional adapter methods. The conformance contract separates required resume methods from optional discovery or lifecycle methods.</td>
+</tr>
+<tr>
+<td>doc_headless_subagent_stream_parent_tool_use_id</td>
+<td>Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership</td>
+<td>official-public-docs-derived</td>
+<td>Official headless/streaming documentation: assistant and user messages emitted for subagents or subagent-running skills appear in the stream; parent_tool_use_id identifies the run that owns the message, while main-conversation messages carry null. The first forked-skill or foreground subagent message is a user message holding the driving prompt or skill content.</td>
+</tr>
+<tr>
+<td>doc_headless_api_retry_system_event</td>
+<td>system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure</td>
+<td>official-public-docs-derived</td>
+<td>Official headless documentation: when an API request fails with a retryable error, Claude Code emits system/api_retry before retrying. The event carries attempt, max_retries, retry_delay_ms and reason; on 401/403 apiKeyHelper credential rejection, the first two retries are quiet on v2.1.246+ and the event starts on the third consecutive retry, while quiet attempts still count toward attempt.</td>
+</tr>
+<tr>
+<td>doc_sessionstore_ts_sdk_methods_accept_store_option</td>
+<td>TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied</td>
+<td>official-public-docs-derived</td>
+<td>Official session-storage documentation: query, startup, listSessions, getSessionInfo, getSessionMessages, renameSession, tagSession, deleteSession and forkSession accept the sessionStore option and operate against that store instead of the local filesystem when it is provided. This defines the SDK entry-point surface that an adapter must serve; it does not by itself describe adapter deletion semantics.</td>
 </tr>
 </tbody>
 </table>
@@ -8105,6 +8123,12 @@
 <td>official-public-docs-derived</td>
 <td>Official Artifacts documentation: the claude.ai viewer loads each artifact from a sandboxed *.claudeusercontent.com origin; organizations restricting outbound network access must allowlist that domain alongside claude.ai. External typefaces and viewer-side dependencies may impose additional network requirements.</td>
 </tr>
+<tr>
+<td>doc_worktree_agent_git_lock_lifecycle</td>
+<td>Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks</td>
+<td>official-public-docs-derived</td>
+<td>Official worktree documentation: Claude Code takes git worktree lock on a worktree created for an agent so concurrent cleanup cannot remove it before resume; a backgrounded-session worktree keeps the same lock while the session runs. The sweep releases locks set for exited sessions, preventing a killed background session from leaving a permanent lock, but never releases a lock the user set manually. Cleanup may require git worktree unlock before --force removal.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -11311,6 +11335,12 @@
 <td>official-public-docs-derived</td>
 <td>Official SessionStore behavior notes: a fresh session, or a resume with no stored session, writes local transcript under the config directory as the durable run copy while the external store receives a mirror copy. A run resumed from the store deletes its local copy at run end, leaving the store as the only durable copy. A private temporary CLAUDE_CONFIG_DIR can prevent a fresh session from leaving local transcript.</td>
 </tr>
+<tr>
+<td>doc_cross_session_noninteractive_inbound_socket_and_expiry</td>
+<td>Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket</td>
+<td>official-public-docs-derived</td>
+<td>Official cross-session messaging documentation: a claude -p session binds an inbox socket like an interactive session, so a long-running worker can receive messages and appears in the listing; bare-mode sessions do not bind the socket, cannot receive messages, and do not appear. A non-interactive session cannot show an approval dialog; a held message keeps the dialogExpiry deadline, five minutes by default, and is delivered if an allow mode or setting applies before expiry, otherwise dropped and reported expired to a reachable sender.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -13131,6 +13161,12 @@
 <td>Artifact republished to the same URL; another session needs URL or /artifacts attachment</td>
 <td>official-public-docs-derived</td>
 <td>Official Artifacts documentation: revisions and long-running progress updates publish again to the same artifact URL. To update that artifact from a different session, Claude needs its URL or an /artifacts attachment; without either, the session creates a new artifact.</td>
+</tr>
+<tr>
+<td>doc_custom_tool_image_block_inline_base64</td>
+<td>Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk</td>
+<td>official-public-docs-derived</td>
+<td>Official custom-tools documentation: an image block carries inline base64 bytes with no URL field. To return a URL image, the handler fetches bytes and base64-encodes them; PNG, JPEG, GIF and WebP reach Claude as visual input, and any other image type is saved to disk where Claude receives a file path as text. Raw base64 must omit the data:image/...;base64, prefix.</td>
 </tr>
 </tbody>
 </table>
@@ -36712,6 +36748,72 @@
 <td>受边界约束</td>
 <td>SDK in-process MCP server wraps custom tools inside the host application</td>
 <td>Per-tool policy hangs on the existing in-process custom MCP server anchor.</td>
+</tr>
+<tr>
+<td>Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership</td>
+<td>集成</td>
+<td>SDK agent loop message types（System/Assistant/User/Stream/Result）</td>
+<td>Stream subagent messages join the documented SDK agent-loop message types.</td>
+</tr>
+<tr>
+<td>Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership</td>
+<td>委派</td>
+<td>--forward-subagent-text 子代理文本与思考块转发</td>
+<td>Forwarding control applies to subagent/skill message output already carried by parent_tool_use_id.</td>
+</tr>
+<tr>
+<td>system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure</td>
+<td>集成</td>
+<td>SDK 实时流式响应接口</td>
+<td>Retry event is part of the SDK stream response surface observed by a headless consumer.</td>
+</tr>
+<tr>
+<td>Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk</td>
+<td>集成</td>
+<td>Tool result content array accepts text, image, audio, resource and resource_link blocks</td>
+<td>Image block is one block kind inside the documented tool-result content array.</td>
+</tr>
+<tr>
+<td>Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk</td>
+<td>受边界约束</td>
+<td>Custom tool error: caught isError result versus uncaught raw exception continuation</td>
+<td>Result block formatting remains separate from the documented handler error continuation boundary.</td>
+</tr>
+<tr>
+<td>Artifact comment auto-reply follows permission mode: auto-reply, waiting approval, or plan-mode pause</td>
+<td>受边界约束</td>
+<td>Artifact comment threads: activated threads, reply and public-link boundary</td>
+<td>Auto-reply behavior is mounted on the existing activated-thread and public-link comment boundary.</td>
+</tr>
+<tr>
+<td>TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied</td>
+<td>集成</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>SDK methods route to the external adapter through the documented sessionStore option.</td>
+</tr>
+<tr>
+<td>TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied</td>
+<td>依赖</td>
+<td>Subagent transcripts mirrored under subagents/agent-<id> subpath</td>
+<td>Adapter-facing main-session methods coexist with the documented subagent transcript subpath boundary.</td>
+</tr>
+<tr>
+<td>Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks</td>
+<td>受边界约束</td>
+<td>EnterWorktree 进入 Git Worktree 工具</td>
+<td>Lock lifecycle constrains worktree creation, sweep and cleanup for agent-owned worktrees.</td>
+</tr>
+<tr>
+<td>Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket</td>
+<td>受边界约束</td>
+<td>crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules</td>
+<td>Non-interactive socket and expiry rules extend the accept/hold/refuse inbound control boundary.</td>
+</tr>
+<tr>
+<td>Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket</td>
+<td>集成</td>
+<td>Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary</td>
+<td>The non-interactive session reuses the documented inbox socket transport boundary.</td>
 </tr>
 </tbody>
 </table>

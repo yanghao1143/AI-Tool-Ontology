@@ -27985,6 +27985,128 @@
         "runtime_boundary": "TypeScript-only; Agent SDK v0.3.301+",
         "config_location": "tools array on createSdkMcpServer config object"
       }
+    },
+    {
+      "id": "doc_headless_subagent_stream_parent_tool_use_id",
+      "class": "AgentSDK",
+      "license_status": "official-public-docs-derived",
+      "label": "Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership",
+      "summary": "Official headless/streaming documentation: assistant and user messages emitted for subagents or subagent-running skills appear in the stream; parent_tool_use_id identifies the run that owns the message, while main-conversation messages carry null. The first forked-skill or foreground subagent message is a user message holding the driving prompt or skill content.",
+      "sources": [
+        "https://code.claude.com/docs/en/headless"
+      ],
+      "attributes": {
+        "field": "parent_tool_use_id",
+        "main_conversation_value": "null",
+        "message_scope": "subagent and forked skill runs"
+      }
+    },
+    {
+      "id": "doc_headless_api_retry_system_event",
+      "class": "AgentSDK",
+      "license_status": "official-public-docs-derived",
+      "label": "system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure",
+      "summary": "Official headless documentation: when an API request fails with a retryable error, Claude Code emits system/api_retry before retrying. The event carries attempt, max_retries, retry_delay_ms and reason; on 401/403 apiKeyHelper credential rejection, the first two retries are quiet on v2.1.246+ and the event starts on the third consecutive retry, while quiet attempts still count toward attempt.",
+      "sources": [
+        "https://code.claude.com/docs/en/headless"
+      ],
+      "attributes": {
+        "event_type": "system",
+        "subtype": "api_retry",
+        "min_version": "2.1.246"
+      }
+    },
+    {
+      "id": "doc_custom_tool_image_block_inline_base64",
+      "class": "Tool",
+      "license_status": "official-public-docs-derived",
+      "label": "Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk",
+      "summary": "Official custom-tools documentation: an image block carries inline base64 bytes with no URL field. To return a URL image, the handler fetches bytes and base64-encodes them; PNG, JPEG, GIF and WebP reach Claude as visual input, and any other image type is saved to disk where Claude receives a file path as text. Raw base64 must omit the data:image/...;base64, prefix.",
+      "sources": [
+        "https://code.claude.com/docs/en/custom-tools"
+      ],
+      "attributes": {
+        "supported_mime_types": [
+          "image/png",
+          "image/jpeg",
+          "image/gif",
+          "image/webp"
+        ],
+        "encoding": "base64 without data URI prefix"
+      }
+    },
+    {
+      "id": "doc_artifact_comment_auto_reply_permission_mode",
+      "class": "PermissionBoundary",
+      "license_status": "official-public-docs-derived",
+      "label": "Artifact comment auto-reply follows permission mode: auto-reply, waiting approval, or plan-mode pause",
+      "summary": "Official artifact documentation: after a session publishes an artifact, Claude Code watches it for comments from editors. The receiving permission mode decides whether Claude replies without asking, waits for approval to read the thread and post the reply, or pauses in plan mode; this separates autonomous comment replies from approval-gated posting and requires v2.1.228 or later.",
+      "sources": [
+        "https://code.claude.com/docs/en/artifacts"
+      ],
+      "attributes": {
+        "min_version": "2.1.228",
+        "reply_states": [
+          "auto-reply without asking",
+          "waiting for approval",
+          "paused in plan mode"
+        ]
+      }
+    },
+    {
+      "id": "doc_sessionstore_ts_sdk_methods_accept_store_option",
+      "class": "AgentSDK",
+      "license_status": "official-public-docs-derived",
+      "label": "TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied",
+      "summary": "Official session-storage documentation: query, startup, listSessions, getSessionInfo, getSessionMessages, renameSession, tagSession, deleteSession and forkSession accept the sessionStore option and operate against that store instead of the local filesystem when it is provided. This defines the SDK entry-point surface that an adapter must serve; it does not by itself describe adapter deletion semantics.",
+      "sources": [
+        "https://code.claude.com/docs/en/session-storage"
+      ],
+      "attributes": {
+        "option": "sessionStore",
+        "language": "TypeScript",
+        "methods": [
+          "query",
+          "startup",
+          "listSessions",
+          "getSessionInfo",
+          "getSessionMessages",
+          "renameSession",
+          "tagSession",
+          "deleteSession",
+          "forkSession"
+        ]
+      }
+    },
+    {
+      "id": "doc_worktree_agent_git_lock_lifecycle",
+      "class": "SecurityBoundary",
+      "license_status": "official-public-docs-derived",
+      "label": "Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks",
+      "summary": "Official worktree documentation: Claude Code takes git worktree lock on a worktree created for an agent so concurrent cleanup cannot remove it before resume; a backgrounded-session worktree keeps the same lock while the session runs. The sweep releases locks set for exited sessions, preventing a killed background session from leaving a permanent lock, but never releases a lock the user set manually. Cleanup may require git worktree unlock before --force removal.",
+      "sources": [
+        "https://code.claude.com/docs/en/worktrees"
+      ],
+      "attributes": {
+        "command": "git worktree lock",
+        "manual_lock_release": "not released by sweep",
+        "unlock_required": "git worktree unlock before forced removal"
+      }
+    },
+    {
+      "id": "doc_cross_session_noninteractive_inbound_socket_and_expiry",
+      "class": "Session",
+      "license_status": "official-public-docs-derived",
+      "label": "Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket",
+      "summary": "Official cross-session messaging documentation: a claude -p session binds an inbox socket like an interactive session, so a long-running worker can receive messages and appears in the listing; bare-mode sessions do not bind the socket, cannot receive messages, and do not appear. A non-interactive session cannot show an approval dialog; a held message keeps the dialogExpiry deadline, five minutes by default, and is delivered if an allow mode or setting applies before expiry, otherwise dropped and reported expired to a reachable sender.",
+      "sources": [
+        "https://code.claude.com/docs/en/cross-session-messaging"
+      ],
+      "attributes": {
+        "default_dialog_expiry_minutes": 5,
+        "bare_mode_socket": false,
+        "noninteractive_dialog": "approval dialog unavailable"
+      }
     }
   ],
   "relations": [
@@ -63339,6 +63461,105 @@
       "target_id": "doc_sdk_custom_tool_in_process_server",
       "target_label": "SDK in-process MCP server wraps custom tools inside the host application",
       "channel_or_note": "Per-tool policy hangs on the existing in-process custom MCP server anchor."
+    },
+    {
+      "source_id": "doc_headless_subagent_stream_parent_tool_use_id",
+      "source_label": "Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_agent_loop_message_types",
+      "target_label": "SDK agent loop message types（System/Assistant/User/Stream/Result）",
+      "channel_or_note": "Stream subagent messages join the documented SDK agent-loop message types."
+    },
+    {
+      "source_id": "doc_headless_subagent_stream_parent_tool_use_id",
+      "source_label": "Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "flag_forward_subagent_text",
+      "target_label": "--forward-subagent-text 子代理文本与思考块转发",
+      "channel_or_note": "Forwarding control applies to subagent/skill message output already carried by parent_tool_use_id."
+    },
+    {
+      "source_id": "doc_headless_api_retry_system_event",
+      "source_label": "system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_stream_response",
+      "target_label": "SDK 实时流式响应接口",
+      "channel_or_note": "Retry event is part of the SDK stream response surface observed by a headless consumer."
+    },
+    {
+      "source_id": "doc_custom_tool_image_block_inline_base64",
+      "source_label": "Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_content_block_types",
+      "target_label": "Tool result content array accepts text, image, audio, resource and resource_link blocks",
+      "channel_or_note": "Image block is one block kind inside the documented tool-result content array."
+    },
+    {
+      "source_id": "doc_custom_tool_image_block_inline_base64",
+      "source_label": "Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_custom_tool_error_is_error_raw_exception",
+      "target_label": "Custom tool error: caught isError result versus uncaught raw exception continuation",
+      "channel_or_note": "Result block formatting remains separate from the documented handler error continuation boundary."
+    },
+    {
+      "source_id": "doc_artifact_comment_auto_reply_permission_mode",
+      "source_label": "Artifact comment auto-reply follows permission mode: auto-reply, waiting approval, or plan-mode pause",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_artifact_comment_threads",
+      "target_label": "Artifact comment threads: activated threads, reply and public-link boundary",
+      "channel_or_note": "Auto-reply behavior is mounted on the existing activated-thread and public-link comment boundary."
+    },
+    {
+      "source_id": "doc_sessionstore_ts_sdk_methods_accept_store_option",
+      "source_label": "TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "SDK methods route to the external adapter through the documented sessionStore option."
+    },
+    {
+      "source_id": "doc_sessionstore_ts_sdk_methods_accept_store_option",
+      "source_label": "TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_sdk_session_store_subagent_subpath",
+      "target_label": "Subagent transcripts mirrored under subagents/agent-<id> subpath",
+      "channel_or_note": "Adapter-facing main-session methods coexist with the documented subagent transcript subpath boundary."
+    },
+    {
+      "source_id": "doc_worktree_agent_git_lock_lifecycle",
+      "source_label": "Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "tool_enter_worktree",
+      "target_label": "EnterWorktree 进入 Git Worktree 工具",
+      "channel_or_note": "Lock lifecycle constrains worktree creation, sweep and cleanup for agent-owned worktrees."
+    },
+    {
+      "source_id": "doc_cross_session_noninteractive_inbound_socket_and_expiry",
+      "source_label": "Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_cross_session_inbound_controls",
+      "target_label": "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules",
+      "channel_or_note": "Non-interactive socket and expiry rules extend the accept/hold/refuse inbound control boundary."
+    },
+    {
+      "source_id": "doc_cross_session_noninteractive_inbound_socket_and_expiry",
+      "source_label": "Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_cross_session_inbox_socket",
+      "target_label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
+      "channel_or_note": "The non-interactive session reuses the documented inbox socket transport boundary."
     }
   ],
   "boundaries": [
