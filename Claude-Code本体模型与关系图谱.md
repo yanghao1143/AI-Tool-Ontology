@@ -1811,6 +1811,14 @@
 | entry_2_1_332_code_mode_artifact_read_before_publish_update | IntegrationArtifact | Code Mode reads artifact files before publishing and updates existing artifact | official-document-derived-entry | Code Mode reads artifact files before publishing and updates an existing artifact instead of creating a second one; artifact publish-state continuity boundary. |
 | entry_2_1_332_proxy_413_long_conversation_recovery | 核心能力 | Proxy/gateway request-size-limit long conversation recovery after 413 | official-document-derived-entry | Improved recovery for long conversations behind a proxy or gateway with a request size limit where every message and /compact failed with 413; session-size recovery boundary for gateway payload limits. |
 | entry_2_1_332_windows_glob_parallel_folder_walk | 核心能力 | Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | official-document-derived-entry | Glob speed improves in large local Windows folders with 6 or more CPUs: folders are walked in parallel, and a stopped search lists what it found; file-search performance boundary, not new search semantics. |
+| doc_builtin_explore_plan_subagents | CodingAgent | 内置 Explore / Plan 子代理（read-only 代码探索与计划上下文代理） | official-public-documentation-entry | 官方文档记录的内置子代理：Explore 为只读代码搜索、发现与分析代理，Plan 在计划模式下收集上下文并在计划前供主代理使用；二者默认不加载 CLAUDE.md 与 git 状态快照以降低研究成本。边界：内置代理可被同名用户/项目子代理覆盖；模型继承与限制规则另见子代理模型章节。 |
+| doc_subagent_frontmatter_and_settings_hooks | HookEvent | 子代理生命周期钩子：frontmatter 私有钩子与 settings 会话级钩子 | official-public-documentation-entry | 官方文档区分两种子代理钩子配置：代理 Markdown frontmatter 中的私有钩子，以及 settings.json 中覆盖主会话与子代理的会话级钩子；PreToolUse/PostToolUse 对子代理工具调用按主会话相同方式触发。边界：frontmatter 钩子通过 Agent 工具或 @-mention 派生为子代理，或经 --agent/agent 设置作为主会话运行时触发；主会话运行场景与 settings 钩子并存。 |
+| doc_subagent_startup_isolated_context | Session | 非 fork 子代理启动上下文：隔离窗口、任务消息与继承资料 | official-public-documentation-entry | 官方文档说明每个普通子代理启动于全新隔离上下文，看不到父对话历史、已调用技能或已读文件；Claude 撰写委派消息承载任务。初始上下文按文档列出系统提示、任务消息、CLAUDE.md 文件、git 状态、预加载技能和仅在具备 SendMessage 及至少一个具名代理时出现的兄弟名册。边界：omitClaudeMd、worktree 快照与内置 Explore/Plan/web-fetch 的跳过规则属于各自专项边界。 |
+| doc_subagent_autocompact_transcript_boundary | Session | 子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow | official-public-documentation-entry | 官方文档记录子代理自动压缩事件在 transcript 文件中以 system/compact_boundary 条目落盘，compactMetadata 包含 trigger 与 preTokens；frontmatter autoCompactWindow 以 token 数设置单个子代理更早压缩，要求 v2.1.296 或更高版本。边界：本条目只记录公开压缩窗口与日志边界，不推断内部压缩算法或上下文替换实现。 |
+| doc_fork_inherits_parent_conversation | Session | Fork 子代理继承整段父会话上下文、提示、工具与模型 | official-public-documentation-entry | 官方文档定义 fork 为继承当前完整对话而非全新启动的子代理；适用于其他子代理需要过多背景、或需从同一出发点并行尝试多种方案的场景。可由 Claude 在 fork 模式开启时自行启动，也可通过 /subtask 加任务手动启动；fork 名称取自任务首词。边界：fork 的 worktree 隔离、权限模式继承与缓存复用由对应专项边界记录。 |
+| doc_fork_panel_observe_and_steer | Session | 运行中 fork 面板：行列导航、转录查看、后续消息、停止与关闭 | official-public-documentation-entry | 官方文档列出面板交互：上下箭头在行间移动，Enter 打开所选 fork 转录并发送后续消息，x 停止运行中 fork 或关闭已停止行，Esc 返回提示输入；打开子代理/fork 转录后，后续消息与技能进入该代理。边界：v2.1.314 之后 /btw 的回答行为另属交互命令文档，不在本条目展开。 |
+| doc_fork_vs_subagent_cache_and_isolation | 核心能力 | Fork 与普通子代理差异：完整历史、同源提示工具模型、共享提示缓存与独立工具调用 | official-public-documentation-entry | 官方对比表记录 fork 与非 fork 子代理在上下文、系统提示/工具、模型和提示缓存上的差异；fork 首请求复用父会话提示缓存，因此在需要同一上下文的任务上比全新子代理成本更低。Agent 工具可传 isolation:"worktree" 使 fork 文件编辑进入独立 git worktree；fork 不能继续派生更多 fork。边界：缓存成本与 worktree 隔离是公开行为描述，不代表缓存内部实现开放。 |
+| doc_fork_mode_deny_agent_fork_boundary | PermissionMode | Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | official-public-documentation-entry | 官方文档记录两种关闭 Claude 自行启动 fork 的路径：拒绝 Agent(fork) 只阻止自动 fork 派生，环境变量关闭 fork 模式；fork 模式自 v2.1.302 默认开启，交互式终端场景自 v2.1.232 默认开启。边界：本条目记录公开开关与等待行为约束，不记录未公开内部派生策略。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5167,6 +5175,15 @@
 | Proxy/gateway request-size-limit long conversation recovery after 413 | 集成 | Long conversation resume peak memory improvement | 网关载荷限制长会话恢复挂到长会话恢复改进锚点 |
 | Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | 依赖 | 文件编辑工具 Edit / Write / NotebookEdit | Glob 并行遍历性能边界挂到文件工具族 |
 | /permissions refuses rules that would be skipped at next start, such as bare rm -rf | 受边界约束 | 权限与沙箱边界 | 无效权限规则校验受权限与沙箱边界约束 |
+| 内置 Explore / Plan 子代理（read-only 代码探索与计划上下文代理） | 委派 | 子代理编排 | 主代理把只读探索或计划上下文任务委派给内置 Explore/Plan 子代理 |
+| 子代理生命周期钩子：frontmatter 私有钩子与 settings 会话级钩子 | 集成 | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | frontmatter 私有钩子与 settings 会话级钩子并入子代理生命周期钩子分组 |
+| 非 fork 子代理启动上下文：隔离窗口、任务消息与继承资料 | 依赖 | 子代理把大型读取隔离在主会话上下文之外 | 隔离启动上下文与大型读取留在子代理上下文的边界相互挂载 |
+| 子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow | 依赖 | Resumed subagent 可恢复子代理 | 压缩事件与 transcript 边界挂到子代理恢复会话锚点 |
+| Fork 子代理继承整段父会话上下文、提示、工具与模型 | 集成 | Fork 模式与子代理等待开关 | 继承父会话的 fork 行为挂到 fork 模式能力锚点 |
+| 运行中 fork 面板：行列导航、转录查看、后续消息、停止与关闭 | 集成 | Fork 子代理继承整段父会话上下文、提示、工具与模型 | 运行面板观察与操控挂到 fork 会话本体 |
+| Fork 与普通子代理差异：完整历史、同源提示工具模型、共享提示缓存与独立工具调用 | 依赖 | Fork 子代理继承整段父会话上下文、提示、工具与模型 | fork/普通子代理差异对比挂到继承父会话的 fork 定义 |
+| Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | 受边界约束 | Agent(subagent-name) deny 规则禁用指定子代理 | Agent(fork) 拒绝规则挂到子代理 deny 规则分组 |
+| Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | 集成 | Fork 模式与子代理等待开关 | 环境变量关闭开关与 fork 模式能力锚点连通 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
