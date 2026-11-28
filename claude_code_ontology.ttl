@@ -11067,6 +11067,61 @@
     rdfs:comment "Official changelog 2.1.300: the prompt.change Mod hook is raised when the prompt box text changes without a typed edit, including a recalled history entry, a clear, an undo, or a plugin fill. This records the public Mod hook trigger boundary; it does not expose internal Mod dispatch internals or claim an undocumented official plugin runtime contract." ;
     :licenseStatus "changelog-derived" .
 
+:doc_goal_evaluator_small_fast_model_no_tools a :Capability ;
+    rdfs:label "/goal evaluator: session-configured provider, small fast model and tool-free verdict" ;
+    rdfs:comment "Official goal documentation: each finished turn sends the condition and conversation to the configured small fast model; the evaluator runs on the session provider and does not call tools, so it judges only available conversation evidence. This entry records the public evaluation boundary, not an internal model route or ranking." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_goal_haiku_model_global_background_use a :Capability ;
+    rdfs:label "ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks" ;
+    rdfs:comment "Official goal documentation warns that ANTHROPIC_DEFAULT_HAIKU_MODEL is not scoped only to /goal evaluation: Claude Code reads it everywhere the small fast model is used, including the haiku alias resolution, session title generation and other background tasks." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_otel_agent_resource_metadata_filter a :Capability ;
+    rdfs:label "Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector" ;
+    rdfs:comment "Official observability documentation: with several agents or an SDK beside other services exporting to the same collector, override service.name and attach resource metadata; each emitted span, metric and event carries those resource attributes for backend filtering. The entry records public telemetry labeling, not sensitive payload contents." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_otel_agent_trace_reading_span_model a :IntegrationArtifact ;
+    rdfs:label "Agent traces expose interaction, request, tool and hook spans for reading an agent run" ;
+    rdfs:comment "Official observability documentation groups enhanced agent-loop spans into readable agent traces; these public span surfaces let callers inspect an interaction and its tool/hook work. Internal span ordering, sampling policy and private data contents are not inferred from this entry." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_headless_init_plugins_and_plugin_errors_fields a :AgentSDK ;
+    rdfs:label "system/init plugins array and plugin_errors array record loaded plugins versus load failures" ;
+    rdfs:comment "Official headless documentation: system/init exposes a plugins array for successfully loaded plugins with name and path; plugin_errors lists load-time failures with plugin, type and message, including unsatisfied dependency versions and --plugin-dir archive or missing-path failures. A failed plugin is absent from plugins; the errors key is omitted when there are none." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_headless_plugin_install_event_statuses a :AgentSDK ;
+    rdfs:label "system/plugin_install stream event reports started, installed, failed and completed marketplace install states" ;
+    rdfs:comment "Official headless documentation: when CLAUDE_CODE_SYNC_PLUGIN_INSTALL is set, Claude Code emits system/plugin_install events before the first turn. started and completed bracket the overall install; installed and failed report individual marketplaces. The event stream supports external UI progress, not internal marketplace resolution." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_headless_stdin_pipe_and_script_reviewer a :Skill ;
+    rdfs:label "Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer" ;
+    rdfs:comment "Official headless documentation: a non-interactive call reads stdin, so a build log or diff can be piped in and the response redirected out; a package script can wrap claude -p as a project-specific typo linter or reviewer. Piping the diff means the reviewer does not need Bash permission to read it; this entry records the documented script boundary, not a general permission bypass." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_headless_init_metadata_precedence a :AgentSDK ;
+    rdfs:label "system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it" ;
+    rdfs:comment "Official headless documentation: system/init carries session metadata such as model, tools, MCP servers and loaded plugins. It is normally the first stream event, but plugin_install events can appear when synchronization is enabled, and hook_started, hook_progress and hook_response events can stream while SessionStart or Setup hooks run." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_skill_per_directory_scope_skill_md a :PluginSkill ;
+    rdfs:label "Per-directory skills under .claude/skills scope a package or subsystem and load on demand" ;
+    rdfs:comment "Official large-codebase documentation: a subdirectory may define stack-specific skills in its .claude/skills directory; commit SKILL.md with the area's code so clones receive them. In a monorepo this is one set per package; in a single large tree it can be one set per subsystem such as src/db/.claude/skills." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_skill_discovery_name_description_on_demand_content a :PluginSkill ;
+    rdfs:label "Skill discovery reads name and description; only the chosen skill's full content enters context" ;
+    rdfs:comment "Official large-codebase documentation: when many directories contribute skills, Claude chooses from each discovered skill's name and description; the selected skill's full content then loads into context. Keeping the description list small is a discoverability and context-size boundary." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_skill_scope_subdir_parent_root_user_enterprise a :PermissionBoundary ;
+    rdfs:label "Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels" ;
+    rdfs:comment "Official large-codebase documentation: starting from a subdirectory exposes skills in that directory, every parent up to the repository root, and user/enterprise levels; starting at the root adds root skills and skills from subdirectories touched during the session. This records filesystem-scope visibility, not plugin installation scope." ;
+    :licenseStatus "official-doc-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -22937,3 +22992,69 @@
 
 :entry_2_1_300_prompt_change_mod_hook :integrates_with :doc_mod_event_matcher_filter ;
     :relationNote "prompt.change Mod hook anchored to existing Mod matcher-filter entry." .
+
+:class:Capability :instance_of :doc_goal_evaluator_small_fast_model_no_tools ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_goal_evaluator_small_fast_model_no_tools :depends_on :bp_goal_condition ;
+    :relationNote "Evaluator model boundary hangs on the existing goal condition anchor." .
+
+:class:Capability :instance_of :doc_goal_haiku_model_global_background_use ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_goal_haiku_model_global_background_use :depends_on :doc_goal_evaluator_verdicts ;
+    :relationNote "Global small-model variable boundary hangs on the existing goal verdict anchor." .
+
+:class:Capability :instance_of :doc_otel_agent_resource_metadata_filter ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_otel_agent_resource_metadata_filter :integrates_with :doc_otel_service_name_and_resource_attributes ;
+    :relationNote "Multi-agent telemetry filtering hangs on the existing resource-attribute anchor." .
+
+:class:IntegrationArtifact :instance_of :doc_otel_agent_trace_reading_span_model ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_otel_agent_trace_reading_span_model :exposes :doc_otel_enhanced_agent_loop_trace_spans ;
+    :relationNote "Trace-reading surface hangs on the existing enhanced agent-loop span anchor." .
+
+:class:AgentSDK :instance_of :doc_headless_init_plugins_and_plugin_errors_fields ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_headless_init_plugins_and_plugin_errors_fields :integrates_with :doc_headless_subagent_stream_parent_tool_use_id ;
+    :relationNote "Init plugin/error fields hang on the existing headless stream-event anchor." .
+
+:class:AgentSDK :instance_of :doc_headless_plugin_install_event_statuses ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_headless_plugin_install_event_statuses :integrates_with :doc_headless_api_retry_system_event ;
+    :relationNote "Plugin install event states hang on the existing headless system-event anchor." .
+
+:class:Skill :instance_of :doc_headless_stdin_pipe_and_script_reviewer ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_headless_stdin_pipe_and_script_reviewer :integrates_with :wf_pipe_noninteractive ;
+    :relationNote "Scripted reviewer pattern hangs on the existing non-interactive pipe workflow anchor." .
+
+:class:AgentSDK :instance_of :doc_headless_init_metadata_precedence ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_headless_init_metadata_precedence :exposes :doc_headless_subagent_stream_parent_tool_use_id ;
+    :relationNote "Init metadata and startup-event precedence hang on the existing headless stream anchor." .
+
+:class:PluginSkill :instance_of :doc_skill_per_directory_scope_skill_md ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_skill_per_directory_scope_skill_md :integrates_with :doc_feature_skill_subagent_composition ;
+    :relationNote "Per-directory skill layout hangs on the existing skill composition anchor." .
+
+:class:PluginSkill :instance_of :doc_skill_discovery_name_description_on_demand_content ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_skill_discovery_name_description_on_demand_content :depends_on :doc_feature_skill_mcp_composition ;
+    :relationNote "Discovery-on-demand loading boundary hangs on the existing skill/MCP composition anchor." .
+
+:class:PermissionBoundary :instance_of :doc_skill_scope_subdir_parent_root_user_enterprise ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_skill_scope_subdir_parent_root_user_enterprise :constrained_by :doc_feature_skill_subagent_composition ;
+    :relationNote "Skill filesystem scope hangs on the existing skill composition anchor as a boundary." .

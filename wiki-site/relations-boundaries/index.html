@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2205</strong> 个实例、<strong>3957</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2216</strong> 个实例、<strong>3979</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1528,6 +1528,24 @@
 <td>Structured-output failure subtype and is_error/absent structured_output result checks</td>
 <td>official-public-documentation</td>
 <td>error_max_structured_output_retries covers validation retries or a fallback retraction with no successful retry; success subtype alone does not prove an answer exists.</td>
+</tr>
+<tr>
+<td>doc_headless_init_plugins_and_plugin_errors_fields</td>
+<td>system/init plugins array and plugin_errors array record loaded plugins versus load failures</td>
+<td>official-doc-derived</td>
+<td>Official headless documentation: system/init exposes a plugins array for successfully loaded plugins with name and path; plugin_errors lists load-time failures with plugin, type and message, including unsatisfied dependency versions and --plugin-dir archive or missing-path failures. A failed plugin is absent from plugins; the errors key is omitted when there are none.</td>
+</tr>
+<tr>
+<td>doc_headless_plugin_install_event_statuses</td>
+<td>system/plugin_install stream event reports started, installed, failed and completed marketplace install states</td>
+<td>official-doc-derived</td>
+<td>Official headless documentation: when CLAUDE_CODE_SYNC_PLUGIN_INSTALL is set, Claude Code emits system/plugin_install events before the first turn. started and completed bracket the overall install; installed and failed report individual marketplaces. The event stream supports external UI progress, not internal marketplace resolution.</td>
+</tr>
+<tr>
+<td>doc_headless_init_metadata_precedence</td>
+<td>system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it</td>
+<td>official-doc-derived</td>
+<td>Official headless documentation: system/init carries session metadata such as model, tools, MCP servers and loaded plugins. It is normally the first stream event, but plugin_install events can appear when synchronization is enabled, and hook_started, hook_progress and hook_response events can stream while SessionStart or Setup hooks run.</td>
 </tr>
 </tbody>
 </table>
@@ -7336,6 +7354,24 @@
 <td>changelog-derived</td>
 <td>Official changelog 2.1.300: the prompt.change Mod hook is raised when the prompt box text changes without a typed edit, including a recalled history entry, a clear, an undo, or a plugin fill. This records the public Mod hook trigger boundary; it does not expose internal Mod dispatch internals or claim an undocumented official plugin runtime contract.</td>
 </tr>
+<tr>
+<td>doc_goal_evaluator_small_fast_model_no_tools</td>
+<td>/goal evaluator: session-configured provider, small fast model and tool-free verdict</td>
+<td>official-doc-derived</td>
+<td>Official goal documentation: each finished turn sends the condition and conversation to the configured small fast model; the evaluator runs on the session provider and does not call tools, so it judges only available conversation evidence. This entry records the public evaluation boundary, not an internal model route or ranking.</td>
+</tr>
+<tr>
+<td>doc_goal_haiku_model_global_background_use</td>
+<td>ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks</td>
+<td>official-doc-derived</td>
+<td>Official goal documentation warns that ANTHROPIC_DEFAULT_HAIKU_MODEL is not scoped only to /goal evaluation: Claude Code reads it everywhere the small fast model is used, including the haiku alias resolution, session title generation and other background tasks.</td>
+</tr>
+<tr>
+<td>doc_otel_agent_resource_metadata_filter</td>
+<td>Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector</td>
+<td>official-doc-derived</td>
+<td>Official observability documentation: with several agents or an SDK beside other services exporting to the same collector, override service.name and attach resource metadata; each emitted span, metric and event carries those resource attributes for backend filtering. The entry records public telemetry labeling, not sensitive payload contents.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -11833,6 +11869,12 @@
 <td>Command skill chaining: up to six skills in one message</td>
 <td>official-public-docs-derived</td>
 <td>Official commands documentation: a terminal message can load several skills with separate slash entries; up to six skills may be chained, and trailing text is passed to each as arguments. This records the message-level composition limit, not per-skill internals.</td>
+</tr>
+<tr>
+<td>doc_headless_stdin_pipe_and_script_reviewer</td>
+<td>Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer</td>
+<td>official-doc-derived</td>
+<td>Official headless documentation: a non-interactive call reads stdin, so a build log or diff can be piped in and the response redirected out; a package script can wrap claude -p as a project-specific typo linter or reviewer. Piping the diff means the reviewer does not need Bash permission to read it; this entry records the documented script boundary, not a general permission bypass.</td>
 </tr>
 </tbody>
 </table>
@@ -37018,6 +37060,138 @@
 <td>integrates_with</td>
 <td>Mod event matcher filter narrows on() hook event handling</td>
 <td>prompt.change Mod hook anchored to existing Mod matcher-filter entry.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>/goal evaluator: session-configured provider, small fast model and tool-free verdict</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>/goal evaluator: session-configured provider, small fast model and tool-free verdict</td>
+<td>依赖</td>
+<td>/goal 目标条件检查（独立模型逐轮校验完成条件）</td>
+<td>Evaluator model boundary hangs on the existing goal condition anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks</td>
+<td>依赖</td>
+<td>/goal evaluator verdicts: not yet met, met, impossible</td>
+<td>Global small-model variable boundary hangs on the existing goal verdict anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector</td>
+<td>集成</td>
+<td>OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event</td>
+<td>Multi-agent telemetry filtering hangs on the existing resource-attribute anchor.</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>instance of</td>
+<td>Agent traces expose interaction, request, tool and hook spans for reading an agent run</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Agent traces expose interaction, request, tool and hook spans for reading an agent run</td>
+<td>暴露能力</td>
+<td>Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans</td>
+<td>Trace-reading surface hangs on the existing enhanced agent-loop span anchor.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>system/init plugins array and plugin_errors array record loaded plugins versus load failures</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>system/init plugins array and plugin_errors array record loaded plugins versus load failures</td>
+<td>集成</td>
+<td>Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership</td>
+<td>Init plugin/error fields hang on the existing headless stream-event anchor.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>system/plugin_install stream event reports started, installed, failed and completed marketplace install states</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>system/plugin_install stream event reports started, installed, failed and completed marketplace install states</td>
+<td>集成</td>
+<td>system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure</td>
+<td>Plugin install event states hang on the existing headless system-event anchor.</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>instance of</td>
+<td>Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer</td>
+<td>集成</td>
+<td>工作流：管道输入与非交互批处理</td>
+<td>Scripted reviewer pattern hangs on the existing non-interactive pipe workflow anchor.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it</td>
+<td>暴露能力</td>
+<td>Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership</td>
+<td>Init metadata and startup-event precedence hang on the existing headless stream anchor.</td>
+</tr>
+<tr>
+<td>PluginSkill</td>
+<td>instance of</td>
+<td>Per-directory skills under .claude/skills scope a package or subsystem and load on demand</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Per-directory skills under .claude/skills scope a package or subsystem and load on demand</td>
+<td>集成</td>
+<td>Skill + Subagent composition: reusable skill spawns isolated parallel workers</td>
+<td>Per-directory skill layout hangs on the existing skill composition anchor.</td>
+</tr>
+<tr>
+<td>PluginSkill</td>
+<td>instance of</td>
+<td>Skill discovery reads name and description; only the chosen skill's full content enters context</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Skill discovery reads name and description; only the chosen skill's full content enters context</td>
+<td>依赖</td>
+<td>Skill + MCP composition: MCP connection supplied, skill documents usage patterns</td>
+<td>Discovery-on-demand loading boundary hangs on the existing skill/MCP composition anchor.</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels</td>
+<td>受边界约束</td>
+<td>Skill + Subagent composition: reusable skill spawns isolated parallel workers</td>
+<td>Skill filesystem scope hangs on the existing skill composition anchor as a boundary.</td>
 </tr>
 </tbody>
 </table>
