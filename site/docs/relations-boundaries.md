@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2810** 个实例、**4982** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2818** 个实例、**4990** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -119,6 +119,10 @@
 | doc_sdk_loop_turn_lifecycle_max_turns_budget | Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run | official-public-document | One agent turn is a pass through the loop: Claude emits output, requested tools run, and their results feed back without returning control to the host code. The loop continues until a response contains no tool calls. The turn count includes every tool-call turn plus the final text-only response; max_turns or maxTurns stops before that final turn and yields an error_max_turns result, while max_budget_usd or maxBudgetUsd caps spend. Without a limit, an open-ended prompt can run long. |
 | doc_sdk_loop_message_handler_selection | Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages | official-public-document | Final success, cost and limit state are read from ResultMessage. AssistantMessage reports each response content block and the tool calls already requested, while partial API deltas and tool-input chunks arrive only when StreamEvent output is enabled through include_partial_messages or includePartialMessages. Host code should iterate the stream to completion because a small number of system events such as prompt_suggestion can arrive after ResultMessage. |
 | doc_sdk_stream_tool_input_json_delta_block_lifecycle | StreamEvent tool-use input lifecycle: content_block_start begins the tool, input_json_delta chunks accumulate partial JSON, content_block_stop marks completion | official-public-documentation-entry | Official streaming-output documentation tracks streamed tool calls with three events: content_block_start identifies that a tool-use block begins; content_block_delta with input_json_delta carries arriving input chunks, which the application accumulates into JSON; content_block_stop marks that the tool call has completed. This entry complements the already-recorded generic tool-input JSON delta event with the start/stop block lifecycle around it. |
+| doc_sdk_programmatic_agent_definition_agents_param | Agent SDK agents 参数与 AgentDefinition 程序化子代理定义 | proprietary-all-rights-reserved | 官方 Subagents/SDK 文档：程序化路径在 query() 选项的 agents 参数中用 AgentDefinition 声明子代理描述、行为提示、可用工具与模型；文件系统定义为另一路径，同名程序化定义优先。 |
+| doc_sdk_subagent_context_isolation | 子代理上下文隔离：独立对话且仅最终消息返回父代理 | proprietary-all-rights-reserved | 官方文档：每个子代理运行在自己的对话中；中间工具调用与结果留在子代理内，只有最终消息返回父代理，避免探索文件等中间内容累积到主对话。 |
+| doc_sdk_subagent_parallel_execution | 子代理并行执行：独立子任务并发运行 | proprietary-all-rights-reserved | 官方文档：多个子代理可并发运行，独立子任务的完成时间取决于最慢子代理，而不是顺序执行耗时之和；评审场景可同时运行风格检查、安全扫描与测试覆盖子代理。 |
+| doc_sdk_subagent_tool_restrictions | 子代理工具限制：只读评审子代理限定可用工具 | proprietary-all-rights-reserved | 官方文档：子代理可被限制为特定工具集合，降低非预期动作风险；文档评审类子代理可仅访问 Read、Grep 等工具，只分析而不修改文档文件。 |
 
 ## 模型 Client SDK
 
@@ -248,6 +252,7 @@
 | doc_approvals_public_beta_subscription_and_exclusion_boundaries | Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions | official-public-docs-derived | Approvals 作为 Claude Ship 的一部分，面向 Team 与 Enterprise 组织公开测试；启用 Zero Data Retention、HIPAA 配置、CMEK 时不可用，FERPA 或 Access Transparency 设置下不能启动。 |
 | doc_approvals_observe_mode_policy_preview_and_billing | Approvals observe mode previews policy decisions; reviews and classifier runs are billed | official-public-docs-derived | 策略先以 observe 模式启动，Claude Approvals 检查展示策略将会如何决定；观察模式下的审查与分类器运行同样计入计费。 |
 | doc_self_hosted_e2e_capture_hook_test_runner | Self-hosted E2E capture hook on test runner writes final assistant reply for driver | official-public-docs-derived | 测试 Runner 安装停止钩子，把每回合最终助手回复写入 E2E_REPLY_DIR 下按 session_id 命名的文本文件，供同机测试驱动读取；仅在驱动监听时生效，失败不阻断回合，且只应安装在测试 Runner。 |
+| doc_routine_schedule_trigger | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | proprietary-all-rights-reserved | 官方 scheduled tasks 文档：Schedule 触发器按每小时、夜间、每周等周期运行，也可在指定未来时间单次运行；与按需 API 触发和仓库事件 GitHub 触发分开建模。 |
 
 ## 核心能力
 
@@ -1335,6 +1340,8 @@
 | doc_security_review_commit_push_agentic_context_review | Commit/push agentic review reads surrounding callers, sanitizers and related files | official-public-docs-derived | When Claude runs git commit or git push through the Bash tool, a deeper background agentic review reads surrounding code including callers, sanitizers and related files before deciding whether a finding is real. It fires only on Claude-made Bash commits/pushes; shell commits and the in-session ! shell escape are not reviewed, and review is capped at 20 per rolling hour. |
 | doc_voice_tap_mode_submit_threshold_and_recording_resume | Tap-mode voice dictation submits at three-plus words; stopped recording resumes unsent until edited | official-public-docs-derived | Tap mode starts on one keypress and stops on the next; after the second tap, transcripts of three words or more submit automatically, while fewer words insert without sending. A recording that stops by itself keeps words unsent in the prompt; Enter sends them, or appending text at the cursor and a second tap resends all text when at least three words were added. |
 | doc_feature_setup_overtime_additive_context_layering | Extension setup grows over time; CLAUDE.md loads additively, while skills, subagents and MCP resolve same-name conflicts by source priority | official-public-docs-derived | Official features-overview documentation: start with project conventions in CLAUDE.md and add skills, subagents, hooks, MCP and plugins as concrete triggers arise. Instruction files contribute additively; same-named skills, subagents and MCP servers resolve by documented source priority. Hooks merge across sources instead of resolving by name. |
+| doc_plugin_eval_init_interactive_generator | claude plugin eval init：交互式生成评测用例与评分器 | proprietary-all-rights-reserved | 官方 plugin-evals 文档：claude plugin eval init 读取插件后交互式询问期望结果，提议应触发与不应触发插件的提示、设计评分器并试跑一次，再向 evals/ 写入用例目录；与既有隔离会话运行、评分器类型和基线得分条目分开挂载。 |
+| doc_routine_prompt_repo_connector_saved_configuration | 云端定时任务保存配置：提示、仓库与连接器 | proprietary-all-rights-reserved | 官方文档：云端定时任务是一次打包保存的 Claude Code 配置，包含提示、一个或多个仓库与一组连接器；触发后作为完整云端会话自动运行，可使用仓库中提交的技能和已包含的连接器。 |
 
 ## 安全与许可边界
 
@@ -1576,6 +1583,7 @@
 | doc_security_review_independence_nonblocking_defense_boundary | Security reviewer uses fresh independent context; no layer blocks writes or commits | official-public-docs-derived | The writing Claude instance does not grade itself: the per-edit check is a deterministic match, while end-of-turn and commit reviews use a separate Claude call with fresh context and a security-focused prompt. No layer blocks writes or commits; findings reach the writing Claude as instructions, the review model can miss issues, and the plugin is one defense-in-depth layer rather than a complete security solution. |
 | doc_voice_dictation_cancel_transcript_discard_prompt_restore | Esc/Ctrl+C cancels dictation: microphone stops, transcript discarded, prior prompt restored | official-public-docs-derived | With no panel, question, or permission prompt open, Esc or Ctrl+C cancels a dictation instead of finalizing it: the microphone stops, transcript is discarded, and prompt content returns to what it held before recording. The same keys can cancel while a finished transcript processes; the cancel press does not interrupt Claude's response, clear the prompt, or count as the two-press exit. |
 | doc_cloud_setup_script_network_access_level_boundary | Cloud environment network access level governs session internet access; configured setup script installs dependencies at session preparation | official-public-docs-derived | Official cloud quickstart and cloud-environment documentation: internet access during a cloud session follows the configured environment network access level. When a setup script is configured it runs during repository preparation; package registries available to that level, Ubuntu invocation differences, long retry sleeps and background SessionStart hook moves are documented operational boundaries rather than code facts. |
+| doc_routine_personal_account_not_shared_boundary | 定时任务归属个人 claude.ai 账号，不与队友共享 | proprietary-all-rights-reserved | 官方文档：定时任务属于个人 claude.ai 账号，不与队友共享；运行计入账号用量与限额。通过已连接 GitHub 身份或连接器执行的动作归属该账号，提交和 PR 携带该 GitHub 用户，Slack、Linear 等连接器消息使用其关联账户。 |
 
 ## 模型与托管服务
 
@@ -7560,6 +7568,14 @@
 | 云环境 Setup script 与会话缓存边界 | 受边界约束 | Cloud environment network access level governs session internet access; configured setup script installs dependencies at session preparation | Setup-script operational boundary constrained by the cloud network-access-level record. |
 | .claude 目录文件参考（File reference） | 集成 | Project .claude files are committed to Git and shared; ~/.claude home-directory files remain personal configuration across projects | Shared-versus-personal configuration location mounted on the existing directory reference anchor. |
 | 本地 transcript 会话记录 | 集成 | Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session | Plaintext JSONL on-disk transcript record mounted on the existing transcript session anchor. |
+| SDK 子代理派生能力 | 集成 | Agent SDK agents 参数与 AgentDefinition 程序化子代理定义 | SDK 子代理能力挂载程序化 AgentDefinition 定义路径。 |
+| SDK 子代理派生能力 | 集成 | 子代理上下文隔离：独立对话且仅最终消息返回父代理 | 子代理能力挂载上下文隔离公开边界。 |
+| SDK 子代理派生能力 | 集成 | 子代理并行执行：独立子任务并发运行 | 子代理能力挂载并发执行公开说明。 |
+| SDK 子代理派生能力 | 集成 | 子代理工具限制：只读评审子代理限定可用工具 | 子代理能力挂载工具集合限制公开边界。 |
+| Plugin eval suite: fresh isolated non-interactive session, case prompt and graders | 集成 | claude plugin eval init：交互式生成评测用例与评分器 | 评测套件运行锚点挂载 init 交互式生成器；运行、评分与生成步骤分开。 |
+| 云端定时任务 Cloud Scheduled Tasks | 集成 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | 云端定时任务挂载 Schedule 触发类别，区别于 API 与 GitHub 触发。 |
+| 云端定时任务 Cloud Scheduled Tasks | 集成 | 云端定时任务保存配置：提示、仓库与连接器 | 云端定时任务挂载保存配置组成部分。 |
+| 定时任务 API trigger：外部程序调用触发运行 | 受边界约束 | 定时任务归属个人 claude.ai 账号，不与队友共享 | API 触发任务同样受个人账号归属、用量与连接身份边界约束。 |
 
 ## 边界规则
 

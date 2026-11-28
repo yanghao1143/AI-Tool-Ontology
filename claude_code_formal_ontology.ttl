@@ -20426,6 +20426,15 @@ cc:doc_plugin_eval_grader_types_cost_and_weights a cc:Plugin ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
 
+cc:doc_plugin_eval_init_interactive_generator a cc:Capability ;
+    rdfs:label "claude plugin eval init：交互式生成评测用例与评分器" ;
+    rdfs:comment "官方 plugin-evals 文档：claude plugin eval init 读取插件后交互式询问期望结果，提议应触发与不应触发插件的提示、设计评分器并试跑一次，再向 evals/ 写入用例目录；与既有隔离会话运行、评分器类型和基线得分条目分开挂载。" ;
+    cc:attribute_boundary "不记录未公开文件格式以外的内部评测算法；评分器规则以官方文档为准。" ;
+    cc:attribute_command "claude plugin eval init" ;
+    cc:attribute_concept "eval suite generator" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/plugin-evals" .
+
 cc:doc_plugin_eval_results_report_html_location a cc:IntegrationArtifact ;
     rdfs:label "Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution" ;
     rdfs:comment "After a suite finishes, the summary table lists each case WITH score, W/OUT score, Δ, run count and estimated cost, followed by a report path under evals/results and an optional published URL. Δ is the with-arm score minus the without-arm score; a case with the same score on both arms means the plugin did not establish the pass. The results directory is meant to be ignored by Git, and --no-publish keeps the report local when the account can publish reports." ;
@@ -20443,10 +20452,12 @@ cc:doc_plugin_eval_suite_isolated_noneductive_session a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_bundles "An eval suite organizes each prompt, run limits and required grader into a per-case directory" ;
     cc:note_exposes "Grader type determines whether scoring is local transcript/file analysis or a paid judge-model call" ;
-    cc:note_integrates_with "Plugin eval capability hangs on the existing plugin-component anchor; evals exercise a plugin and its loaded components." ;
+    cc:note_integrates_with "Plugin eval capability hangs on the existing plugin-component anchor; evals exercise a plugin and its loaded components.",
+        "评测套件运行锚点挂载 init 交互式生成器；运行、评分与生成步骤分开。" ;
     cc:rel_bundles cc:doc_plugin_eval_case_directory_prompt_grader_layout ;
     cc:rel_exposes cc:doc_plugin_eval_grader_types_cost_and_weights ;
-    cc:rel_integrates_with cc:doc_plugin_component_supported_component_type_set ;
+    cc:rel_integrates_with cc:doc_plugin_component_supported_component_type_set,
+        cc:doc_plugin_eval_init_interactive_generator ;
     cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
 
 cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict a cc:IntegrationArtifact ;
@@ -20528,8 +20539,35 @@ cc:doc_routine_api_trigger a cc:CIIntegration ;
     cc:attribute_surface "cloud scheduled task" ;
     cc:attribute_trigger_type "api" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "API 触发任务同样受个人账号归属、用量与连接身份边界约束。" ;
     cc:note_depends_on "API 触发作用于云端定时任务运行" ;
+    cc:rel_constrained_by cc:doc_routine_personal_account_not_shared_boundary ;
     cc:rel_depends_on cc:sched_cloud ;
+    cc:source "https://code.claude.com/docs/en/routines" .
+
+cc:doc_routine_personal_account_not_shared_boundary a cc:SecurityBoundary ;
+    rdfs:label "定时任务归属个人 claude.ai 账号，不与队友共享" ;
+    rdfs:comment "官方文档：定时任务属于个人 claude.ai 账号，不与队友共享；运行计入账号用量与限额。通过已连接 GitHub 身份或连接器执行的动作归属该账号，提交和 PR 携带该 GitHub 用户，Slack、Linear 等连接器消息使用其关联账户。" ;
+    cc:attribute_boundary "只记录账号、用量与连接身份归属；不保存令牌、密钥或连接器凭据值。" ;
+    cc:attribute_concept "personal scheduled task account boundary" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/routines" .
+
+cc:doc_routine_prompt_repo_connector_saved_configuration a cc:Capability ;
+    rdfs:label "云端定时任务保存配置：提示、仓库与连接器" ;
+    rdfs:comment "官方文档：云端定时任务是一次打包保存的 Claude Code 配置，包含提示、一个或多个仓库与一组连接器；触发后作为完整云端会话自动运行，可使用仓库中提交的技能和已包含的连接器。" ;
+    cc:attribute_boundary "保存提示不是运行期到达的不可信用户输入；它不能替代运行期间动作所需的审批或同意。" ;
+    cc:attribute_concept "saved scheduled task configuration" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/routines" .
+
+cc:doc_routine_schedule_trigger a cc:CIIntegration ;
+    rdfs:label "定时任务 Schedule trigger：周期、单次未来时间或自定义 cron" ;
+    rdfs:comment "官方 scheduled tasks 文档：Schedule 触发器按每小时、夜间、每周等周期运行，也可在指定未来时间单次运行；与按需 API 触发和仓库事件 GitHub 触发分开建模。" ;
+    cc:attribute_boundary "时区、迟到启动与自定义 cron 细节以官方定时任务子页面为准；本条目只记录触发类别。" ;
+    cc:attribute_concept "cloud scheduled task trigger" ;
+    cc:attribute_trigger_type "schedule" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/routines" .
 
 cc:doc_runtime_error_reference_surface_scope a cc:Capability ;
@@ -20670,6 +20708,15 @@ cc:doc_sdk_per_step_message_usage_dedup a cc:AgentSDK ;
     cc:attribute_topic "agent-sdk-usage" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+
+cc:doc_sdk_programmatic_agent_definition_agents_param a cc:AgentSDK ;
+    rdfs:label "Agent SDK agents 参数与 AgentDefinition 程序化子代理定义" ;
+    rdfs:comment "官方 Subagents/SDK 文档：程序化路径在 query() 选项的 agents 参数中用 AgentDefinition 声明子代理描述、行为提示、可用工具与模型；文件系统定义为另一路径，同名程序化定义优先。" ;
+    cc:attribute_boundary "只记录公开参数与定义边界，不收录内部派生调度或未发布模型代号。" ;
+    cc:attribute_concept "AgentDefinition" ;
+    cc:attribute_definition_path "programmatic agents parameter" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:doc_sdk_python_claude_sdk_client a cc:AgentSDK ;
     rdfs:label "ClaudeSDKClient: Python Agent SDK client passed to client.query()" ;
@@ -20892,6 +20939,30 @@ cc:doc_sdk_structured_output_draft07_typed_parse a cc:AgentSDK ;
     cc:note_integrates_with "Schema dialect and typed parsing anchored to structured-output runtime entry." ;
     cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
+cc:doc_sdk_subagent_context_isolation a cc:AgentSDK ;
+    rdfs:label "子代理上下文隔离：独立对话且仅最终消息返回父代理" ;
+    rdfs:comment "官方文档：每个子代理运行在自己的对话中；中间工具调用与结果留在子代理内，只有最终消息返回父代理，避免探索文件等中间内容累积到主对话。" ;
+    cc:attribute_boundary "fork 子代理是否继承对话以官方 fork 说明为准；本条目不推断压缩或上下文替换算法。" ;
+    cc:attribute_concept "context isolation" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_sdk_subagent_parallel_execution a cc:AgentSDK ;
+    rdfs:label "子代理并行执行：独立子任务并发运行" ;
+    rdfs:comment "官方文档：多个子代理可并发运行，独立子任务的完成时间取决于最慢子代理，而不是顺序执行耗时之和；评审场景可同时运行风格检查、安全扫描与测试覆盖子代理。" ;
+    cc:attribute_boundary "记录公开并行收益；不建模内部队列、并发上限或线程实现。" ;
+    cc:attribute_concept "parallelization" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_sdk_subagent_tool_restrictions a cc:AgentSDK ;
+    rdfs:label "子代理工具限制：只读评审子代理限定可用工具" ;
+    rdfs:comment "官方文档：子代理可被限制为特定工具集合，降低非预期动作风险；文档评审类子代理可仅访问 Read、Grep 等工具，只分析而不修改文档文件。" ;
+    cc:attribute_boundary "工具限制不等同于权限审批豁免；文件系统、网络与连接器访问边界仍按官方权限文档判断。" ;
+    cc:attribute_concept "tool restrictions" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:doc_sdk_todo_tool_use_result_created_task_id a cc:Tool ;
     rdfs:label "TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id" ;
@@ -22821,8 +22892,16 @@ cc:sdk_cap_subagents a cc:AgentSDK ;
     rdfs:label "SDK 子代理派生能力" ;
     rdfs:comment "SDK 内可派生专用子代理处理聚焦子任务；子代理定义与作用域规则同 CLI" ;
     cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "SDK 子代理依托子代理编排" ;
-    cc:rel_integrates_with cc:cap_subagents .
+    cc:note_integrates_with "SDK 子代理依托子代理编排",
+        "SDK 子代理能力挂载程序化 AgentDefinition 定义路径。",
+        "子代理能力挂载上下文隔离公开边界。",
+        "子代理能力挂载工具集合限制公开边界。",
+        "子代理能力挂载并发执行公开说明。" ;
+    cc:rel_integrates_with cc:cap_subagents,
+        cc:doc_sdk_programmatic_agent_definition_agents_param,
+        cc:doc_sdk_subagent_context_isolation,
+        cc:doc_sdk_subagent_parallel_execution,
+        cc:doc_sdk_subagent_tool_restrictions .
 
 cc:sdk_quickstart_runtime_prerequisites a cc:AgentSDK ;
     rdfs:label "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install" ;
@@ -25825,9 +25904,13 @@ cc:sched_cloud a cc:Capability ;
     rdfs:comment "云端运行，本机关机仍持续；可由 API 调用或 GitHub 事件触发；Web/桌面应用或 CLI /schedule 创建" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:note_depends_on "云端定时任务由模型服务驱动执行" ;
-    cc:note_integrates_with "Scheduled-task anchor: session-scoped cron and task firing disable boundary." ;
+    cc:note_integrates_with "Scheduled-task anchor: session-scoped cron and task firing disable boundary.",
+        "云端定时任务挂载 Schedule 触发类别，区别于 API 与 GitHub 触发。",
+        "云端定时任务挂载保存配置组成部分。" ;
     cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_integrates_with cc:env_disable_session_scoped_cron .
+    cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
+        cc:doc_routine_schedule_trigger,
+        cc:env_disable_session_scoped_cron .
 
 cc:sched_loop a cc:Capability ;
     rdfs:label "CLI 会话内 /loop 轮询" ;
@@ -27064,6 +27147,7 @@ cc:CIIntegration a owl:Class ;
         cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
         cc:doc_routine_api_trigger,
         cc:doc_routine_github_trigger,
+        cc:doc_routine_schedule_trigger,
         cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
         cc:doc_self_hosted_e2e_capture_hook_test_runner,
         cc:doc_ship_enterprise_fork_pr_opening_boundary,
@@ -27521,96 +27605,6 @@ cc:Skill a owl:Class ;
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
 
-cc:AgentSDK a owl:Class ;
-    rdfs:label "代理 SDK" ;
-    cc:rel_instance_of cc:agent_sdk_python,
-        cc:agent_sdk_typescript,
-        cc:doc_headless_api_retry_system_event,
-        cc:doc_headless_init_metadata_precedence,
-        cc:doc_headless_init_plugins_and_plugin_errors_fields,
-        cc:doc_headless_plugin_install_event_statuses,
-        cc:doc_headless_subagent_stream_parent_tool_use_id,
-        cc:doc_otel_per_call_env_options,
-        cc:doc_sdk_agent_loop_message_types,
-        cc:doc_sdk_container_runtime_language_binary_pinned_to_sdk_version,
-        cc:doc_sdk_conversation_reset_message,
-        cc:doc_sdk_cost_budget_call_scope,
-        cc:doc_sdk_cost_subagent_scope_split,
-        cc:doc_sdk_custom_tool_in_process_server,
-        cc:doc_sdk_data_residency_pricing_multiplier,
-        cc:doc_sdk_file_checkpoint_rewind_method,
-        cc:doc_sdk_hosting_deployment,
-        cc:doc_sdk_hosting_subprocess_one_session_one_cli_process,
-        cc:doc_sdk_loop_message_handler_selection,
-        cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
-        cc:doc_sdk_max_turns_limit,
-        cc:doc_sdk_per_step_message_usage_dedup,
-        cc:doc_sdk_python_claude_sdk_client,
-        cc:doc_sdk_query_step_session_usage_scope,
-        cc:doc_sdk_result_message_cumulative_estimate,
-        cc:doc_sdk_result_message_limit_subtype,
-        cc:doc_sdk_session_key_identity,
-        cc:doc_sdk_session_store_append_required_method,
-        cc:doc_sdk_session_store_conformance_factory_empty_storage,
-        cc:doc_sdk_session_store_conformance_optional_method_skip,
-        cc:doc_sdk_session_store_conformance_suite,
-        cc:doc_sdk_session_store_entry_transcript_record,
-        cc:doc_sdk_session_store_in_memory_development_adapter,
-        cc:doc_sdk_session_store_list_sessions_method,
-        cc:doc_sdk_session_store_list_subkeys_method,
-        cc:doc_sdk_session_store_list_summaries_method,
-        cc:doc_sdk_session_store_load_required_method,
-        cc:doc_sdk_session_store_subagent_list_subkeys_fallback,
-        cc:doc_sdk_session_summary_entry,
-        cc:doc_sdk_sessionstore_external_adapter,
-        cc:doc_sdk_sessionstore_multi_host_durability,
-        cc:doc_sdk_single_shot_query_call_mode,
-        cc:doc_sdk_stream_content_block_delta_event,
-        cc:doc_sdk_stream_content_block_start_event,
-        cc:doc_sdk_stream_content_block_stop_event,
-        cc:doc_sdk_stream_event_partial_messages,
-        cc:doc_sdk_stream_message_delta_event,
-        cc:doc_sdk_stream_message_start_event,
-        cc:doc_sdk_stream_message_stop_event,
-        cc:doc_sdk_stream_tool_input_json_delta_block_lifecycle,
-        cc:doc_sdk_stream_tool_input_json_delta_event,
-        cc:doc_sdk_streaming_input_result_message_scope,
-        cc:doc_sdk_streaming_input_session_mode,
-        cc:doc_sdk_structured_output_draft07_typed_parse,
-        cc:doc_sdk_structured_output_error_subtype_result_check,
-        cc:doc_sdk_structured_output_output_format_option,
-        cc:doc_sdk_structured_output_schema_retry_error,
-        cc:doc_sdk_structured_output_schema_runtime,
-        cc:doc_sdk_summary_entry_data_opaque_mtime_clock_boundary,
-        cc:doc_sdk_task_notification_message_stream_type,
-        cc:doc_sdk_user_message_object,
-        cc:doc_session_store_required_optional_method_contract,
-        cc:doc_sessionstore_python_store_backed_functions_startup_no_equivalent,
-        cc:doc_sessionstore_ts_sdk_methods_accept_store_option,
-        cc:doc_workflow_structured_schema_contradiction_and_retries,
-        cc:entry_2_1_289_agent_spawn_teammate_shared_id,
-        cc:fix_desktop_subagent_memory_mcp_tools,
-        cc:fix_mcp_serve_agent_registry,
-        cc:fix_subagent_handback_task_id_name,
-        cc:improve_sdk_headless_first_turn_skip_claude_md_lookup,
-        cc:improve_sdk_liveness_ping_every_30_seconds,
-        cc:improve_sdk_priority_now_background_fetch,
-        cc:improve_sdk_priority_now_does_not_cancel_background_fetch,
-        cc:product_openai_agents_sdk,
-        cc:sdk_cap_builtin_tools,
-        cc:sdk_cap_hooks,
-        cc:sdk_cap_permissions,
-        cc:sdk_cap_plugins,
-        cc:sdk_cap_sessions,
-        cc:sdk_cap_skills_memory,
-        cc:sdk_cap_subagents,
-        cc:sdk_cost_usage_track,
-        cc:sdk_external_tools_mcp,
-        cc:sdk_quickstart_runtime_prerequisites,
-        cc:sdk_stream_response,
-        cc:sdk_structured_output,
-        cc:sdk_todos_track .
-
 cc:PermissionMode a owl:Class ;
     rdfs:label "PermissionMode" ;
     cc:rel_instance_of cc:agent_team_experimental_flag,
@@ -27703,6 +27697,100 @@ cc:PermissionMode a owl:Class ;
         cc:setting_deny_instead_prompting,
         cc:setting_permissions_disable_bypass_permissions_mode,
         cc:setting_skip_dangerous_mode_permission_prompt .
+
+cc:AgentSDK a owl:Class ;
+    rdfs:label "代理 SDK" ;
+    cc:rel_instance_of cc:agent_sdk_python,
+        cc:agent_sdk_typescript,
+        cc:doc_headless_api_retry_system_event,
+        cc:doc_headless_init_metadata_precedence,
+        cc:doc_headless_init_plugins_and_plugin_errors_fields,
+        cc:doc_headless_plugin_install_event_statuses,
+        cc:doc_headless_subagent_stream_parent_tool_use_id,
+        cc:doc_otel_per_call_env_options,
+        cc:doc_sdk_agent_loop_message_types,
+        cc:doc_sdk_container_runtime_language_binary_pinned_to_sdk_version,
+        cc:doc_sdk_conversation_reset_message,
+        cc:doc_sdk_cost_budget_call_scope,
+        cc:doc_sdk_cost_subagent_scope_split,
+        cc:doc_sdk_custom_tool_in_process_server,
+        cc:doc_sdk_data_residency_pricing_multiplier,
+        cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_hosting_deployment,
+        cc:doc_sdk_hosting_subprocess_one_session_one_cli_process,
+        cc:doc_sdk_loop_message_handler_selection,
+        cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
+        cc:doc_sdk_max_turns_limit,
+        cc:doc_sdk_per_step_message_usage_dedup,
+        cc:doc_sdk_programmatic_agent_definition_agents_param,
+        cc:doc_sdk_python_claude_sdk_client,
+        cc:doc_sdk_query_step_session_usage_scope,
+        cc:doc_sdk_result_message_cumulative_estimate,
+        cc:doc_sdk_result_message_limit_subtype,
+        cc:doc_sdk_session_key_identity,
+        cc:doc_sdk_session_store_append_required_method,
+        cc:doc_sdk_session_store_conformance_factory_empty_storage,
+        cc:doc_sdk_session_store_conformance_optional_method_skip,
+        cc:doc_sdk_session_store_conformance_suite,
+        cc:doc_sdk_session_store_entry_transcript_record,
+        cc:doc_sdk_session_store_in_memory_development_adapter,
+        cc:doc_sdk_session_store_list_sessions_method,
+        cc:doc_sdk_session_store_list_subkeys_method,
+        cc:doc_sdk_session_store_list_summaries_method,
+        cc:doc_sdk_session_store_load_required_method,
+        cc:doc_sdk_session_store_subagent_list_subkeys_fallback,
+        cc:doc_sdk_session_summary_entry,
+        cc:doc_sdk_sessionstore_external_adapter,
+        cc:doc_sdk_sessionstore_multi_host_durability,
+        cc:doc_sdk_single_shot_query_call_mode,
+        cc:doc_sdk_stream_content_block_delta_event,
+        cc:doc_sdk_stream_content_block_start_event,
+        cc:doc_sdk_stream_content_block_stop_event,
+        cc:doc_sdk_stream_event_partial_messages,
+        cc:doc_sdk_stream_message_delta_event,
+        cc:doc_sdk_stream_message_start_event,
+        cc:doc_sdk_stream_message_stop_event,
+        cc:doc_sdk_stream_tool_input_json_delta_block_lifecycle,
+        cc:doc_sdk_stream_tool_input_json_delta_event,
+        cc:doc_sdk_streaming_input_result_message_scope,
+        cc:doc_sdk_streaming_input_session_mode,
+        cc:doc_sdk_structured_output_draft07_typed_parse,
+        cc:doc_sdk_structured_output_error_subtype_result_check,
+        cc:doc_sdk_structured_output_output_format_option,
+        cc:doc_sdk_structured_output_schema_retry_error,
+        cc:doc_sdk_structured_output_schema_runtime,
+        cc:doc_sdk_subagent_context_isolation,
+        cc:doc_sdk_subagent_parallel_execution,
+        cc:doc_sdk_subagent_tool_restrictions,
+        cc:doc_sdk_summary_entry_data_opaque_mtime_clock_boundary,
+        cc:doc_sdk_task_notification_message_stream_type,
+        cc:doc_sdk_user_message_object,
+        cc:doc_session_store_required_optional_method_contract,
+        cc:doc_sessionstore_python_store_backed_functions_startup_no_equivalent,
+        cc:doc_sessionstore_ts_sdk_methods_accept_store_option,
+        cc:doc_workflow_structured_schema_contradiction_and_retries,
+        cc:entry_2_1_289_agent_spawn_teammate_shared_id,
+        cc:fix_desktop_subagent_memory_mcp_tools,
+        cc:fix_mcp_serve_agent_registry,
+        cc:fix_subagent_handback_task_id_name,
+        cc:improve_sdk_headless_first_turn_skip_claude_md_lookup,
+        cc:improve_sdk_liveness_ping_every_30_seconds,
+        cc:improve_sdk_priority_now_background_fetch,
+        cc:improve_sdk_priority_now_does_not_cancel_background_fetch,
+        cc:product_openai_agents_sdk,
+        cc:sdk_cap_builtin_tools,
+        cc:sdk_cap_hooks,
+        cc:sdk_cap_permissions,
+        cc:sdk_cap_plugins,
+        cc:sdk_cap_sessions,
+        cc:sdk_cap_skills_memory,
+        cc:sdk_cap_subagents,
+        cc:sdk_cost_usage_track,
+        cc:sdk_external_tools_mcp,
+        cc:sdk_quickstart_runtime_prerequisites,
+        cc:sdk_stream_response,
+        cc:sdk_structured_output,
+        cc:sdk_todos_track .
 
 cc:HookEvent a owl:Class ;
     rdfs:label "HookEvent" ;
@@ -28520,6 +28608,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_process_wrapper_covered_processes_excluded_windows_boundary,
         cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
         cc:doc_remote_trusted_devices,
+        cc:doc_routine_personal_account_not_shared_boundary,
         cc:doc_sandbox_approach_scope_docker_effort_comparison,
         cc:doc_sandbox_filesystem_isolation,
         cc:doc_sandbox_mask_credentials,
@@ -28988,12 +29077,14 @@ cc:Capability a owl:Class ;
         cc:doc_output_style_four_builtin_styles_keep_base_instructions,
         cc:doc_output_style_role_tone_format,
         cc:doc_permission_prompt_comment,
+        cc:doc_plugin_eval_init_interactive_generator,
         cc:doc_plugin_eval_no_plugin_baseline_with_without_score,
         cc:doc_plugin_eval_suite_isolated_noneductive_session,
         cc:doc_plugin_relevance_topic_session_signals_local_match,
         cc:doc_plugin_unused_recently_usage_signal_boundary,
         cc:doc_powershell_shell_selection_scope,
         cc:doc_prompt_cache_layer_ordering,
+        cc:doc_routine_prompt_repo_connector_saved_configuration,
         cc:doc_runtime_error_reference_surface_scope,
         cc:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary,
         cc:doc_scheduled_task_loop_md_default_prompt,

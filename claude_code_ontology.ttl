@@ -14092,6 +14092,46 @@
     rdfs:comment "Official how-Code-works and directory documentation: Claude Code saves the conversation locally as it works. Each message, tool use and result passes through the session transcript and is recorded in a plaintext JSONL file on disk; this entry records the public transcript persistence boundary and its role in resume/continue/branch/fork, not internal transcript encoding details beyond that public statement." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_sdk_programmatic_agent_definition_agents_param a :AgentSDK ;
+    rdfs:label "Agent SDK agents 参数与 AgentDefinition 程序化子代理定义" ;
+    rdfs:comment "官方 Subagents/SDK 文档：程序化路径在 query() 选项的 agents 参数中用 AgentDefinition 声明子代理描述、行为提示、可用工具与模型；文件系统定义为另一路径，同名程序化定义优先。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_subagent_context_isolation a :AgentSDK ;
+    rdfs:label "子代理上下文隔离：独立对话且仅最终消息返回父代理" ;
+    rdfs:comment "官方文档：每个子代理运行在自己的对话中；中间工具调用与结果留在子代理内，只有最终消息返回父代理，避免探索文件等中间内容累积到主对话。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_subagent_parallel_execution a :AgentSDK ;
+    rdfs:label "子代理并行执行：独立子任务并发运行" ;
+    rdfs:comment "官方文档：多个子代理可并发运行，独立子任务的完成时间取决于最慢子代理，而不是顺序执行耗时之和；评审场景可同时运行风格检查、安全扫描与测试覆盖子代理。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_subagent_tool_restrictions a :AgentSDK ;
+    rdfs:label "子代理工具限制：只读评审子代理限定可用工具" ;
+    rdfs:comment "官方文档：子代理可被限制为特定工具集合，降低非预期动作风险；文档评审类子代理可仅访问 Read、Grep 等工具，只分析而不修改文档文件。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_plugin_eval_init_interactive_generator a :Capability ;
+    rdfs:label "claude plugin eval init：交互式生成评测用例与评分器" ;
+    rdfs:comment "官方 plugin-evals 文档：claude plugin eval init 读取插件后交互式询问期望结果，提议应触发与不应触发插件的提示、设计评分器并试跑一次，再向 evals/ 写入用例目录；与既有隔离会话运行、评分器类型和基线得分条目分开挂载。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_routine_schedule_trigger a :CIIntegration ;
+    rdfs:label "定时任务 Schedule trigger：周期、单次未来时间或自定义 cron" ;
+    rdfs:comment "官方 scheduled tasks 文档：Schedule 触发器按每小时、夜间、每周等周期运行，也可在指定未来时间单次运行；与按需 API 触发和仓库事件 GitHub 触发分开建模。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_routine_prompt_repo_connector_saved_configuration a :Capability ;
+    rdfs:label "云端定时任务保存配置：提示、仓库与连接器" ;
+    rdfs:comment "官方文档：云端定时任务是一次打包保存的 Claude Code 配置，包含提示、一个或多个仓库与一组连接器；触发后作为完整云端会话自动运行，可使用仓库中提交的技能和已包含的连接器。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_routine_personal_account_not_shared_boundary a :SecurityBoundary ;
+    rdfs:label "定时任务归属个人 claude.ai 账号，不与队友共享" ;
+    rdfs:comment "官方文档：定时任务属于个人 claude.ai 账号，不与队友共享；运行计入账号用量与限额。通过已连接 GitHub 身份或连接器执行的动作归属该账号，提交和 PR 携带该 GitHub 用户，Slack、Linear 等连接器消息使用其关联账户。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -29037,3 +29077,27 @@
 
 :session_transcript :integrates_with :doc_session_plaintext_jsonl_transcript_disk_record ;
     :relationNote "Plaintext JSONL on-disk transcript record mounted on the existing transcript session anchor." .
+
+:sdk_cap_subagents :integrates_with :doc_sdk_programmatic_agent_definition_agents_param ;
+    :relationNote "SDK 子代理能力挂载程序化 AgentDefinition 定义路径。" .
+
+:sdk_cap_subagents :integrates_with :doc_sdk_subagent_context_isolation ;
+    :relationNote "子代理能力挂载上下文隔离公开边界。" .
+
+:sdk_cap_subagents :integrates_with :doc_sdk_subagent_parallel_execution ;
+    :relationNote "子代理能力挂载并发执行公开说明。" .
+
+:sdk_cap_subagents :integrates_with :doc_sdk_subagent_tool_restrictions ;
+    :relationNote "子代理能力挂载工具集合限制公开边界。" .
+
+:doc_plugin_eval_suite_isolated_noneductive_session :integrates_with :doc_plugin_eval_init_interactive_generator ;
+    :relationNote "评测套件运行锚点挂载 init 交互式生成器；运行、评分与生成步骤分开。" .
+
+:sched_cloud :integrates_with :doc_routine_schedule_trigger ;
+    :relationNote "云端定时任务挂载 Schedule 触发类别，区别于 API 与 GitHub 触发。" .
+
+:sched_cloud :integrates_with :doc_routine_prompt_repo_connector_saved_configuration ;
+    :relationNote "云端定时任务挂载保存配置组成部分。" .
+
+:doc_routine_api_trigger :constrained_by :doc_routine_personal_account_not_shared_boundary ;
+    :relationNote "API 触发任务同样受个人账号归属、用量与连接身份边界约束。" .
