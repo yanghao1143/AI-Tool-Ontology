@@ -2958,6 +2958,20 @@ cc:doc_cloud_env_setup_script_cache a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:feat_cloud_session_first_turn_mcp ;
     cc:source "https://code.claude.com/docs/en/cloud-environments" .
 
+cc:doc_cloud_provider_default_model_pin_env_vars a cc:ModelService ;
+    rdfs:label "云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖" ;
+    rdfs:comment "官方企业部署文档：Bedrock、Google Agent Platform、Foundry 或 AWS Platform 部署可用 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_HAIKU_MODEL 钉选具体模型版本；不钉选时别名解析到提供商内置默认，可能滞后于最新发布。" ;
+    cc:attribute_boundary "本条不推断模型权重、缓存策略或未公开的提供商内部映射；不可用模型回退规则另由模型配置文档记录。" ;
+    cc:attribute_concept "cloud provider default model pin environment variables" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_depends_on "模型钉选变量依赖 AWS/Bedrock 部署上下文。",
+        "模型钉选变量依赖 Google Agent Platform 部署上下文。",
+        "模型钉选变量依赖 Microsoft Foundry 部署上下文。" ;
+    cc:rel_depends_on cc:doc_deployment_aws_bedrock_platform,
+        cc:doc_deployment_gcp_agent_platform,
+        cc:doc_deployment_microsoft_foundry_azure ;
+    cc:source "https://code.claude.com/docs/en/third-party-integrations.md" .
+
 cc:doc_cloud_session_settings_application a cc:SecurityBoundary ;
     rdfs:label "云端会话项目线程设置应用边界" ;
     rdfs:comment "云端会话运行在仓库新鲜克隆的云环境中，设置可达来源改变；项目线程不等同本地项目设置文件自动继承，权限规则、Hook 与环境变量需按云端会话边界核对。" ;
@@ -3290,32 +3304,6 @@ cc:doc_deep_link_os_handler_registration_platform_terminal a cc:SecurityBoundary
     cc:rel_constrained_by cc:setting_deep_link_registration_disabled ;
     cc:source "https://code.claude.com/docs/en/deep-links.md" .
 
-cc:doc_deployment_anthropic_console a cc:Product ;
-    rdfs:label "Anthropic Console deployment: individual-developer PAYG option with Console sign-in or API key" ;
-    rdfs:comment "Official deployment comparison row: Anthropic Console is the individual-developer pay-as-you-go option. Authentication can use an API key or a Console sign-in without an API key; cost tracking uses the usage dashboard. This entry separates Console access from Teams/Enterprise organization administration and cloud-provider deployment rows; it does not infer SSO or enterprise policy management for this option." ;
-    cc:attribute_area "enterprise-deployment" ;
-    cc:attribute_authentication "['API key', 'Console sign-in without an API key']" ;
-    cc:attribute_best_for "individual developers" ;
-    cc:attribute_billing "pay-as-you-go" ;
-    cc:attribute_cost_tracking "usage dashboard" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "Console deployment depends on the existing managed Claude model service channel anchor; it records the individual-developer access and billing comparison row." ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
-
-cc:doc_deployment_aws_bedrock_platform a cc:ModelService ;
-    rdfs:label "Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls" ;
-    rdfs:comment "Official deployment comparison row: the AWS-native deployment runs on Amazon Bedrock / Claude Platform on AWS and can be billed through AWS. Public authentication uses an API key or AWS credentials; cost tracking uses AWS Cost Explorer. The recorded enterprise controls are IAM policies, CloudTrail, IAM policies and CloudTrail IAM roles. This entry keeps AWS provider management separate from the model-service channel and does not claim AWS-native audit details beyond the documented comparison row." ;
-    cc:attribute_area "enterprise-deployment" ;
-    cc:attribute_authentication "['API key', 'AWS credentials']" ;
-    cc:attribute_cost_tracking "AWS Cost Explorer" ;
-    cc:attribute_deployment_target "Amazon Bedrock / Claude Platform on AWS" ;
-    cc:attribute_enterprise_controls "['IAM policies', 'CloudTrail', 'IAM roles']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "AWS Bedrock deployment row hangs on the existing AWS Bedrock vendor anchor; credentials, billing dashboard and documented IAM/CloudTrail controls are public deployment attributes." ;
-    cc:rel_integrates_with cc:vendor_aws_bedrock ;
-    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
-
 cc:doc_deployment_claude_for_enterprise a cc:Product ;
     rdfs:label "Claude for Enterprise: domain capture, role-based permissions and compliance API access" ;
     rdfs:comment "Official deployment option: Claude for Enterprise targets larger organizations and extends the Teams-style organization offering with domain capture, role-based permissions and compliance API access. The entry records these public administrative and compliance boundaries; permission enforcement, directory sync and API internals are not modeled beyond what the public deployment comparison states." ;
@@ -3567,6 +3555,20 @@ cc:doc_gateway_hint_request_class_and_agent_type_headers a cc:Protocol ;
     cc:note_connects_via "Request-class and agent-type facts are mounted on the existing gateway hint-header protocol anchor." ;
     cc:rel_connects_via cc:gateway_hint_headers ;
     cc:source "https://code.claude.com/docs/en/llm-gateway-protocol" .
+
+cc:doc_gateway_provider_base_url_env_mapping a cc:Protocol ;
+    rdfs:label "LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量" ;
+    rdfs:comment "官方企业部署文档：组织代理或 LLM 网关可通过 ANTHROPIC_BASE_URL、ANTHROPIC_AWS_BASE_URL、ANTHROPIC_BEDROCK_BASE_URL、ANTHROPIC_VERTEX_BASE_URL、ANTHROPIC_FOUNDRY_BASE_URL 路由对应提供商；本条只记录公开变量与路由边界，不记录密钥或请求内部结构。" ;
+    cc:attribute_boundary "代理与 LLM 网关是不同配置；变量冲突、登录覆盖和网关凭证管理以官方连接文档为准。" ;
+    cc:attribute_concept "provider gateway base URL environment mapping" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_connects_via "网关 base URL 映射连接 AWS/Bedrock 部署。",
+        "网关 base URL 映射连接 Google Agent Platform 部署。",
+        "网关 base URL 映射连接 Microsoft Foundry 部署。" ;
+    cc:rel_connects_via cc:doc_deployment_aws_bedrock_platform,
+        cc:doc_deployment_gcp_agent_platform,
+        cc:doc_deployment_microsoft_foundry_azure ;
+    cc:source "https://code.claude.com/docs/en/third-party-integrations.md" .
 
 cc:doc_gitlab_agent_platform_workload_identity a cc:CIIntegration ;
     rdfs:label "GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation" ;
@@ -4874,6 +4876,22 @@ cc:doc_permission_rule_tool_name_wildcard a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_plugin_analytics_api_endpoint_read_scope a cc:IntegrationArtifact ;
+    rdfs:label "Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围" ;
+    rdfs:comment "官方插件测量文档：Enterprise Analytics API 从 Anthropic 记录查询组织插件安装和调用计数，端点为 GET /v1/organizations/analytics/plugins；API key 需 read:analytics 范围。未具名第三方插件活动聚合为 third-party 行。" ;
+    cc:attribute_boundary "本条不记录内部认证实现、响应结构以外的后端存储，也不把 API 可用性推断为所有订阅计划通用。" ;
+    cc:attribute_concept "plugin Analytics API endpoint and OAuth/API scope" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "插件 Analytics API 端点与会话启动插件清单事件相互挂载。",
+        "插件 Analytics API 端点与安装事件来源相互挂载。",
+        "插件 Analytics API 端点与技能激活事件相互挂载。",
+        "插件 Analytics API 端点与插件 Hook 指标事件相互挂载。" ;
+    cc:rel_integrates_with cc:doc_otel_hook_plugin_metrics_event,
+        cc:doc_otel_plugin_installed_event,
+        cc:doc_otel_plugin_loaded_event,
+        cc:doc_otel_skill_activated_event ;
+    cc:source "https://code.claude.com/docs/en/measure.md" .
+
 cc:doc_plugin_component_default_folder_manifest_key_label a cc:PluginSkill ;
     rdfs:label "Plugin component default folder, optional manifest key and visible name" ;
     rdfs:comment "官方插件组件文档：每个组件有默认目录；.claude-plugin/plugin.json 的可选清单键可替换或补充该目录；组件还有用户可见名称。新增组件后需在运行会话执行 /reload-plugins 或开新会话加载；`claude plugin validate .` 可在加载前检查文件。" ;
@@ -4937,6 +4955,16 @@ cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
     cc:note_bundles "Theme/output-style entries are component types under the existing supported-component set." ;
     cc:rel_bundles cc:doc_plugin_component_supported_component_type_set ;
     cc:source "https://code.claude.com/docs/en/components" .
+
+cc:doc_plugin_unused_recently_threshold_local_machine_signal a cc:Capability ;
+    rdfs:label "插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机" ;
+    rdfs:comment "官方插件测量文档：已安装的市场插件至少 14 天且 10 个会话未使用后进入“Not used recently”分组；Claude Code 不把插件使用情况回报给作者，个人组织内可见的用量信号来自本机命令与本机遥测后端。" ;
+    cc:attribute_boundary "--plugin-dir、skills 目录、托管设置、seed 目录以及含主题/输出样式/监控/工作流的插件不适用该未使用分组。" ;
+    cc:attribute_concept "plugin unused threshold and local usage signal" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "插件未使用阈值挂到插件成本与用量测量能力。" ;
+    cc:rel_integrates_with cc:plugin_cost_usage_measurement ;
+    cc:source "https://code.claude.com/docs/en/measure.md" .
 
 cc:doc_plugin_workflow_namespaced_command a cc:Plugin ;
     rdfs:label "Plugin workflow namespaced command: `<plugin-name>:<workflow-name>`" ;
@@ -5042,6 +5070,22 @@ cc:doc_prompt_cache_location a cc:ModelService ;
     cc:note_depends_on "缓存位置跟随模型托管通道" ;
     cc:rel_depends_on cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
+cc:doc_provider_authentication_switch_env_vars a cc:PermissionMode ;
+    rdfs:label "提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关" ;
+    rdfs:comment "官方特性可用性文档：CLAUDE_CODE_USE_BEDROCK、CLAUDE_CODE_USE_MANTLE、CLAUDE_CODE_USE_ANTHROPIC_AWS、CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD、CLAUDE_CODE_USE_VERTEX、CLAUDE_CODE_USE_FOUNDRY 标识对应提供商认证路径；变量只记录选择边界，不记录凭证值。" ;
+    cc:attribute_boundary "各提供商支持的特性、模型与认证要求以官方可用性矩阵和提供商文档为准。" ;
+    cc:attribute_concept "provider authentication switch environment variables" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "提供商认证开关与 Console 部署认证边界相互挂载。" ;
+    cc:note_integrates_with "提供商认证开关挂到 AWS/Bedrock 部署。",
+        "提供商认证开关挂到 Google Agent Platform 部署。",
+        "提供商认证开关挂到 Microsoft Foundry 部署。" ;
+    cc:rel_constrained_by cc:doc_deployment_anthropic_console ;
+    cc:rel_integrates_with cc:doc_deployment_aws_bedrock_platform,
+        cc:doc_deployment_gcp_agent_platform,
+        cc:doc_deployment_microsoft_foundry_azure ;
+    cc:source "https://code.claude.com/docs/en/feature-availability.md" .
 
 cc:doc_remote_trusted_devices a cc:SecurityBoundary ;
     rdfs:label "Remote Control Trusted Devices 受信设备登记边界" ;
@@ -7866,6 +7910,26 @@ cc:doc_write_full_content_no_append_or_merge a cc:Tool ;
     cc:note_integrates_with "完整覆盖、不追加合并的写入口径属于 Write 工具行为。" ;
     cc:rel_integrates_with cc:tool_write ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_zdr_backend_disabled_feature_list_boundary a cc:SecurityBoundary ;
+    rdfs:label "ZDR 后端禁用云会话、Claude Tag、Artifacts、Remote Control 等需存储提示或完成内容的特性" ;
+    rdfs:comment "官方 ZDR 文档：需要服务端保存会话历史、渠道记忆、制品页面内容或跨设备转录的特性在后端被禁用；包括云会话、Claude Tag、Artifacts、Claude Docs、反馈提交与 Remote Control。客户端显示不能绕过后端阻断。" ;
+    cc:attribute_boundary "本条记录公开特性与排除类别；未公开的服务端存储、缓存或日志实现不入库。" ;
+    cc:attribute_concept "ZDR backend-disabled feature boundary" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "ZDR 后端禁用特性清单挂到组织级 ZDR 覆盖边界。" ;
+    cc:rel_constrained_by cc:doc_legal_zdr_organization_configuration ;
+    cc:source "https://code.claude.com/docs/en/zero-data-retention.md" .
+
+cc:doc_zdr_third_party_external_integration_exclusion a cc:SecurityBoundary ;
+    rdfs:label "ZDR 不覆盖第三方工具、MCP 服务器与外部集成处理的数据" ;
+    rdfs:comment "官方 ZDR 文档：启用 ZDR 的组织中，第三方工具、MCP 服务器或其他外部集成处理的数据不在 ZDR 覆盖范围内；本条只记录排除边界，不推断外部服务的存储或训练行为。" ;
+    cc:attribute_boundary "第三方服务数据处理、保留与安全义务须按其公开条款和组织合规审查另行建模。" ;
+    cc:attribute_concept "ZDR third-party integration exclusion" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "ZDR 第三方外部集成排除挂到组织级 ZDR 覆盖边界。" ;
+    cc:rel_constrained_by cc:doc_legal_zdr_organization_configuration ;
+    cc:source "https://code.claude.com/docs/en/zero-data-retention.md" .
 
 cc:entry_2_1_269_artifact_browser_tab_icon a cc:PluginSkill ;
     rdfs:label "Published artifact browser-tab icon selected by Claude" ;
@@ -15613,19 +15677,6 @@ cc:plugin_configure_command a cc:PluginSkill ;
     cc:rel_bundles cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:plugin_cost_usage_measurement a cc:Capability ;
-    rdfs:label "Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates" ;
-    rdfs:comment "Official measure documentation: claude plugin details inventories skills, agents, hooks, MCP servers and LSP servers, then separates always-on names and descriptions from per-invoke body cost. Token counts are estimates; hooks and MCP tool schemas do not receive the same per-component cost row." ;
-    cc:attribute_area "plugin-cost-usage-measurement" ;
-    cc:attribute_command "claude plugin details" ;
-    cc:attribute_cost_split "['always-on', 'on-invoke']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_depends_on "Cost measurement hangs on the existing plugin evaluation run anchor; evaluation and token estimation are separate documented concerns." ;
-    cc:note_integrates_with "Usage-signal boundary mounted on the existing plugin cost-and-usage measurement anchor." ;
-    cc:rel_depends_on cc:feat_plugin_eval ;
-    cc:rel_integrates_with cc:doc_plugin_unused_recently_usage_signal_boundary ;
-    cc:source "https://code.claude.com/docs/en/plugins/measure.md" .
-
 cc:plugin_dependency_semver_range a cc:Plugin ;
     rdfs:label "Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist" ;
     rdfs:comment "Official dependencies documentation: a bare dependency string follows the version supplied by its marketplace; an object pins name, semver range such as ^2.0 or ~2.1.0, and optional marketplace. Pre-release ranges require an explicit pre-release suffix; cross-marketplace resolution follows an allowlist." ;
@@ -19772,6 +19823,19 @@ cc:doc_delegate_context_direction_not_dictated_steps a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/how-claude-code-works" .
 
+cc:doc_deployment_anthropic_console a cc:Product ;
+    rdfs:label "Anthropic Console deployment: individual-developer PAYG option with Console sign-in or API key" ;
+    rdfs:comment "Official deployment comparison row: Anthropic Console is the individual-developer pay-as-you-go option. Authentication can use an API key or a Console sign-in without an API key; cost tracking uses the usage dashboard. This entry separates Console access from Teams/Enterprise organization administration and cloud-provider deployment rows; it does not infer SSO or enterprise policy management for this option." ;
+    cc:attribute_area "enterprise-deployment" ;
+    cc:attribute_authentication "['API key', 'Console sign-in without an API key']" ;
+    cc:attribute_best_for "individual developers" ;
+    cc:attribute_billing "pay-as-you-go" ;
+    cc:attribute_cost_tracking "usage dashboard" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Console deployment depends on the existing managed Claude model service channel anchor; it records the individual-developer access and billing comparison row." ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
+
 cc:doc_deployment_claude_for_teams a cc:Product ;
     rdfs:label "Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings" ;
     rdfs:comment "Official deployment option: Claude for Teams is self-service and targets smaller teams that start quickly. Members share one subscription for Claude Code and Claude on the web, centralized billing and no infrastructure setup; the option includes collaboration features, admin tools, SSO, billing management and server-managed settings for organization-wide Claude Code configuration. This records the public product deployment boundary; it does not expose internal account provisioning, billing internals or SSO implementation." ;
@@ -19781,19 +19845,6 @@ cc:doc_deployment_claude_for_teams a cc:Product ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "Teams deployment hangs on the existing managed-settings deployment-source boundary anchor; server-managed settings are recorded as an organization-wide configuration surface." ;
     cc:rel_integrates_with cc:settings_managed_non_editable_source ;
-    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
-
-cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
-    rdfs:label "Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs" ;
-    rdfs:comment "Official deployment comparison row: Google Cloud's Agent Platform, formerly Vertex AI, is the GCP-native deployment option. Public authentication uses GCP credentials; cost tracking uses GCP Billing. The recorded enterprise control for this row is Cloud Audit Logs alongside IAM policies. This entry distinguishes the GCP Agent Platform deployment channel from Anthropic-managed Google Cloud model offerings already tracked elsewhere; it does not add unverified audit-log retention or policy details." ;
-    cc:attribute_area "enterprise-deployment" ;
-    cc:attribute_authentication "['GCP credentials']" ;
-    cc:attribute_cost_tracking "GCP Billing" ;
-    cc:attribute_deployment_target "Google Cloud Agent Platform, formerly Vertex AI" ;
-    cc:attribute_enterprise_controls "['IAM policies', 'Cloud Audit Logs']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "GCP Agent Platform deployment row hangs on the existing third-party provider capability anchor; credentials, billing and documented audit-log control come from the public comparison table." ;
-    cc:rel_integrates_with cc:feat_third_party_provider ;
     cc:source "https://code.claude.com/docs/en/third-party-integrations" .
 
 cc:doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface a cc:SecurityBoundary ;
@@ -20221,19 +20272,6 @@ cc:doc_legal_third_party_developer_api_key_no_oauth_login_boundary a cc:Permissi
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/legal-and-compliance.md" .
 
-cc:doc_legal_zdr_organization_configuration a cc:SecurityBoundary ;
-    rdfs:label "Zero Data Retention (ZDR) 组织级配置覆盖边界" ;
-    rdfs:comment "为相关组织启用 ZDR 的 Claude Code 会话适用零数据保留配置；ZDR 并非对所有组织开放，覆盖范围与未覆盖路由需按官方实施指南逐项核对。" ;
-    cc:attribute_area "compliance-data-retention" ;
-    cc:attribute_availability "not-all-organizations" ;
-    cc:attribute_scope "organization" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "ZDR 数据保留边界属于组织合规约束" ;
-    cc:note_depends_on "ZDR 配置作用于 Claude 模型托管会话通道" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
-
 cc:doc_llm_gateway_connect_credential_base_url_header_mapping a cc:Protocol ;
     rdfs:label "Gateway connection sets credential variable and base URL; credential maps to a request header with existing-login conflict handling" ;
     rdfs:comment "Official gateway connection documentation: Claude Code is configured with a credential variable and gateway base URL, then verified; the credential variable maps to the corresponding request header. Existing login conflicts, per-surface configuration, GitHub Actions use, extra headers, apiKeyHelper rotation and provider-route confirmation are documented connection boundaries. Credential values themselves are not stored in the ontology." ;
@@ -20529,30 +20567,6 @@ cc:doc_otel_flush_short_lived a cc:Capability ;
     cc:note_depends_on "短生命周期调用的缓冲导出与间隔变量依赖三类 OTel 信号导出机制" ;
     cc:rel_depends_on cc:doc_otel_signal_exporters ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
-
-cc:doc_otel_hook_plugin_metrics_event a cc:IntegrationArtifact ;
-    rdfs:label "claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it" ;
-    rdfs:comment "Official monitoring-usage documentation: hook_plugin_metrics logs per-invocation metrics for hooks in plugins installed from an official Anthropic marketplace. The event carries plugin_id in name@marketplace form, hook_event, and up to 20 plugin-emitted Boolean or numeric metric keys. Third-party marketplace plugins and user-configured hooks do not emit this event." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
-
-cc:doc_otel_plugin_installed_event a cc:IntegrationArtifact ;
-    rdfs:label "claude_code.plugin_installed: one plugin-install event per CLI or UI install, with official-marketplace flag, trigger and attribution" ;
-    rdfs:comment "Official monitoring-usage documentation: plugin_installed logs when a plugin finishes installing through claude plugin install or the interactive /plugin UI. Attributes include standard event fields, marketplace.is_official, install.trigger, and plugin.name, plugin.version, and marketplace.name; third-party marketplace names are omitted unless OTEL_LOG_TOOL_DETAILS=1." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
-
-cc:doc_otel_plugin_loaded_event a cc:IntegrationArtifact ;
-    rdfs:label "claude_code.plugin_loaded: session-start enabled-plugin inventory with scope, enablement source, hook/MCP flags, path counts, id hash and safe-mode inventory" ;
-    rdfs:comment "Official monitoring-usage documentation: plugin_loaded emits once per enabled plugin at session start to inventory active plugins across a fleet. Attributes cover plugin scope, enabled_via, has_hooks, has_mcp, host_owned_mcp, skill/command/agent path counts, deterministic plugin_id_hash, and safe-mode inventory reporting; third-party names are redacted unless OTEL_LOG_TOOL_DETAILS=1." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
-
-cc:doc_otel_skill_activated_event a cc:IntegrationArtifact ;
-    rdfs:label "claude_code.skill_activated: invocation trigger, source and kind; owning plugin and marketplace appear under official-marketplace or OTEL_LOG_TOOL_DETAILS conditions" ;
-    rdfs:comment "Official monitoring-usage documentation: skill_activated logs a skill invocation whether it reaches the Skill tool or runs as a / command. Attributes record invocation_trigger, skill.source, and optional workflow kind. Owning plugin.name and marketplace.name appear for official-marketplace plugins, or when OTEL_LOG_TOOL_DETAILS=1; custom and third-party skill names use the custom_skill placeholder otherwise." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
 
 cc:doc_otel_w3c_trace_context_propagation a cc:Channel ;
     rdfs:label "SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess" ;
@@ -23034,6 +23048,19 @@ cc:perm_wildcard_pattern a cc:Capability ;
     cc:note_integrates_with "通配符是参数与命令模式匹配的组成部分" ;
     cc:rel_integrates_with cc:perm_param_match .
 
+cc:plugin_cost_usage_measurement a cc:Capability ;
+    rdfs:label "Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates" ;
+    rdfs:comment "Official measure documentation: claude plugin details inventories skills, agents, hooks, MCP servers and LSP servers, then separates always-on names and descriptions from per-invoke body cost. Token counts are estimates; hooks and MCP tool schemas do not receive the same per-component cost row." ;
+    cc:attribute_area "plugin-cost-usage-measurement" ;
+    cc:attribute_command "claude plugin details" ;
+    cc:attribute_cost_split "['always-on', 'on-invoke']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_depends_on "Cost measurement hangs on the existing plugin evaluation run anchor; evaluation and token estimation are separate documented concerns." ;
+    cc:note_integrates_with "Usage-signal boundary mounted on the existing plugin cost-and-usage measurement anchor." ;
+    cc:rel_depends_on cc:feat_plugin_eval ;
+    cc:rel_integrates_with cc:doc_plugin_unused_recently_usage_signal_boundary ;
+    cc:source "https://code.claude.com/docs/en/plugins/measure.md" .
+
 cc:product_amazon_q_agent a cc:CodingAgent ;
     rdfs:label "Amazon Q Developer Agent" ;
     rdfs:comment "Amazon Q Developer 编程助手与 AWS 集成代理形态。" ;
@@ -23982,19 +24009,6 @@ cc:doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu
     cc:rel_integrates_with cc:doc_sandbox_runtime_package ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/secure-deployment" .
 
-cc:doc_deployment_microsoft_foundry_azure a cc:ModelService ;
-    rdfs:label "Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor" ;
-    rdfs:comment "Official deployment comparison row: Microsoft Foundry is the Azure-native deployment option. Public authentication uses an API key or Microsoft Entra ID; cost tracking uses Azure Cost Management. Documented enterprise controls are RBAC policies and Azure Monitor. The entry records this Azure deployment boundary against the existing Foundry provider anchor; it does not model Entra group mappings, RBAC role internals or Monitor retention settings that the public comparison does not disclose." ;
-    cc:attribute_area "enterprise-deployment" ;
-    cc:attribute_authentication "['API key', 'Microsoft Entra ID']" ;
-    cc:attribute_cost_tracking "Azure Cost Management" ;
-    cc:attribute_deployment_target "Microsoft Foundry on Azure" ;
-    cc:attribute_enterprise_controls "['RBAC policies', 'Azure Monitor']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "Microsoft Foundry Azure deployment row hangs on the existing third-party provider anchor; Entra authentication, billing dashboard and documented RBAC/monitor controls are public comparison attributes." ;
-    cc:rel_integrates_with cc:feat_third_party_provider ;
-    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
-
 cc:doc_env_settings_file_application a cc:Capability ;
     rdfs:label "Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions" ;
     rdfs:comment "Official env-vars docs: shell variables last for the terminal session while a settings-file env block applies each claude launch. In most sessions the settings env value replaces the inherited shell value; between settings files, env follows settings precedence, and managed settings override user/project/local values. A running session reapplies changed settings env values, but features that read variables once at startup keep startup values until relaunch; removing a file entry does not unset a variable in the running session." ;
@@ -24121,6 +24135,30 @@ cc:doc_mod_event_matcher_filter a cc:Capability ;
     cc:note_integrates_with "matcher 是 Mod 插件 Hook 模块的事件过滤参数" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
+
+cc:doc_otel_hook_plugin_metrics_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it" ;
+    rdfs:comment "Official monitoring-usage documentation: hook_plugin_metrics logs per-invocation metrics for hooks in plugins installed from an official Anthropic marketplace. The event carries plugin_id in name@marketplace form, hook_event, and up to 20 plugin-emitted Boolean or numeric metric keys. Third-party marketplace plugins and user-configured hooks do not emit this event." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:doc_otel_plugin_installed_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.plugin_installed: one plugin-install event per CLI or UI install, with official-marketplace flag, trigger and attribution" ;
+    rdfs:comment "Official monitoring-usage documentation: plugin_installed logs when a plugin finishes installing through claude plugin install or the interactive /plugin UI. Attributes include standard event fields, marketplace.is_official, install.trigger, and plugin.name, plugin.version, and marketplace.name; third-party marketplace names are omitted unless OTEL_LOG_TOOL_DETAILS=1." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:doc_otel_plugin_loaded_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.plugin_loaded: session-start enabled-plugin inventory with scope, enablement source, hook/MCP flags, path counts, id hash and safe-mode inventory" ;
+    rdfs:comment "Official monitoring-usage documentation: plugin_loaded emits once per enabled plugin at session start to inventory active plugins across a fleet. Attributes cover plugin scope, enabled_via, has_hooks, has_mcp, host_owned_mcp, skill/command/agent path counts, deterministic plugin_id_hash, and safe-mode inventory reporting; third-party names are redacted unless OTEL_LOG_TOOL_DETAILS=1." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:doc_otel_skill_activated_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.skill_activated: invocation trigger, source and kind; owning plugin and marketplace appear under official-marketplace or OTEL_LOG_TOOL_DETAILS conditions" ;
+    rdfs:comment "Official monitoring-usage documentation: skill_activated logs a skill invocation whether it reaches the Skill tool or runs as a / command. Attributes record invocation_trigger, skill.source, and optional workflow kind. Owning plugin.name and marketplace.name appear for official-marketplace plugins, or when OTEL_LOG_TOOL_DETAILS=1; custom and third-party skill names use the custom_skill placeholder otherwise." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
 
 cc:doc_output_style_role_tone_format a cc:Capability ;
     rdfs:label "Output style: session-wide role, tone and response format" ;
@@ -25094,6 +25132,32 @@ cc:doc_claude_approvals_check a cc:CIIntegration ;
         cc:doc_approvals_strictest_verdict_selection ;
     cc:source "https://code.claude.com/docs/en/approvals.md" .
 
+cc:doc_deployment_aws_bedrock_platform a cc:ModelService ;
+    rdfs:label "Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls" ;
+    rdfs:comment "Official deployment comparison row: the AWS-native deployment runs on Amazon Bedrock / Claude Platform on AWS and can be billed through AWS. Public authentication uses an API key or AWS credentials; cost tracking uses AWS Cost Explorer. The recorded enterprise controls are IAM policies, CloudTrail, IAM policies and CloudTrail IAM roles. This entry keeps AWS provider management separate from the model-service channel and does not claim AWS-native audit details beyond the documented comparison row." ;
+    cc:attribute_area "enterprise-deployment" ;
+    cc:attribute_authentication "['API key', 'AWS credentials']" ;
+    cc:attribute_cost_tracking "AWS Cost Explorer" ;
+    cc:attribute_deployment_target "Amazon Bedrock / Claude Platform on AWS" ;
+    cc:attribute_enterprise_controls "['IAM policies', 'CloudTrail', 'IAM roles']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "AWS Bedrock deployment row hangs on the existing AWS Bedrock vendor anchor; credentials, billing dashboard and documented IAM/CloudTrail controls are public deployment attributes." ;
+    cc:rel_integrates_with cc:vendor_aws_bedrock ;
+    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
+
+cc:doc_legal_zdr_organization_configuration a cc:SecurityBoundary ;
+    rdfs:label "Zero Data Retention (ZDR) 组织级配置覆盖边界" ;
+    rdfs:comment "为相关组织启用 ZDR 的 Claude Code 会话适用零数据保留配置；ZDR 并非对所有组织开放，覆盖范围与未覆盖路由需按官方实施指南逐项核对。" ;
+    cc:attribute_area "compliance-data-retention" ;
+    cc:attribute_availability "not-all-organizations" ;
+    cc:attribute_scope "organization" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "ZDR 数据保留边界属于组织合规约束" ;
+    cc:note_depends_on "ZDR 配置作用于 Claude 模型托管会话通道" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
+
 cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
     rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
     rdfs:comment "Server-managed configuration may be managed by Primary Owner or Owner roles. Access should be restricted to trusted personnel because a settings change can apply to every user in the organization. This records role authorization and deployment blast-radius boundary; it does not describe per-member credentials." ;
@@ -25686,6 +25750,19 @@ cc:doc_cross_session_inbox_socket a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
 
+cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
+    rdfs:label "Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs" ;
+    rdfs:comment "Official deployment comparison row: Google Cloud's Agent Platform, formerly Vertex AI, is the GCP-native deployment option. Public authentication uses GCP credentials; cost tracking uses GCP Billing. The recorded enterprise control for this row is Cloud Audit Logs alongside IAM policies. This entry distinguishes the GCP Agent Platform deployment channel from Anthropic-managed Google Cloud model offerings already tracked elsewhere; it does not add unverified audit-log retention or policy details." ;
+    cc:attribute_area "enterprise-deployment" ;
+    cc:attribute_authentication "['GCP credentials']" ;
+    cc:attribute_cost_tracking "GCP Billing" ;
+    cc:attribute_deployment_target "Google Cloud Agent Platform, formerly Vertex AI" ;
+    cc:attribute_enterprise_controls "['IAM policies', 'Cloud Audit Logs']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "GCP Agent Platform deployment row hangs on the existing third-party provider capability anchor; credentials, billing and documented audit-log control come from the public comparison table." ;
+    cc:rel_integrates_with cc:feat_third_party_provider ;
+    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
+
 cc:doc_feature_context_cost_tradeoff a cc:Capability ;
     rdfs:label "Extension context-window cost versus retained signal tradeoff" ;
     rdfs:comment "Overview documentation: every added extension consumes context; too much context adds noise, can prevent correct skill triggers and weaken retained conventions. Records the documented cost/benefit tradeoff, not a tuning threshold." ;
@@ -26068,6 +26145,19 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:note_delegates_to "shell 派发的会话进入后台会话运行集合" ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
+
+cc:doc_deployment_microsoft_foundry_azure a cc:ModelService ;
+    rdfs:label "Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor" ;
+    rdfs:comment "Official deployment comparison row: Microsoft Foundry is the Azure-native deployment option. Public authentication uses an API key or Microsoft Entra ID; cost tracking uses Azure Cost Management. Documented enterprise controls are RBAC policies and Azure Monitor. The entry records this Azure deployment boundary against the existing Foundry provider anchor; it does not model Entra group mappings, RBAC role internals or Monitor retention settings that the public comparison does not disclose." ;
+    cc:attribute_area "enterprise-deployment" ;
+    cc:attribute_authentication "['API key', 'Microsoft Entra ID']" ;
+    cc:attribute_cost_tracking "Azure Cost Management" ;
+    cc:attribute_deployment_target "Microsoft Foundry on Azure" ;
+    cc:attribute_enterprise_controls "['RBAC policies', 'Azure Monitor']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Microsoft Foundry Azure deployment row hangs on the existing third-party provider anchor; Entra authentication, billing dashboard and documented RBAC/monitor controls are public comparison attributes." ;
+    cc:rel_integrates_with cc:feat_third_party_provider ;
+    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
 
 cc:doc_sandbox_runtime_package a cc:RepositoryArtifact ;
     rdfs:label "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process" ;
@@ -27421,6 +27511,7 @@ cc:Protocol a owl:Class ;
         cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
         cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log,
         cc:doc_gateway_hint_request_class_and_agent_type_headers,
+        cc:doc_gateway_provider_base_url_env_mapping,
         cc:doc_llm_gateway_connect_credential_base_url_header_mapping,
         cc:doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary,
         cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
@@ -27468,6 +27559,7 @@ cc:ModelService a owl:Class ;
     cc:rel_instance_of cc:change_api_request_retry_budget_per_model_call,
         cc:cmd_setup_bedrock_wizard,
         cc:cmd_setup_vertex_wizard,
+        cc:doc_cloud_provider_default_model_pin_env_vars,
         cc:doc_deployment_aws_bedrock_platform,
         cc:doc_deployment_gcp_agent_platform,
         cc:doc_deployment_microsoft_foundry_azure,
@@ -27846,87 +27938,6 @@ cc:plugin_bundle a cc:Plugin ;
         cc:hook_lifecycle,
         cc:skill_workflow .
 
-cc:IntegrationArtifact a owl:Class ;
-    rdfs:label "IntegrationArtifact" ;
-    cc:rel_instance_of cc:adoption_communications_drip_campaign,
-        cc:adoption_communications_faq_responses,
-        cc:adoption_communications_prompt_templates,
-        cc:adoption_communications_rollout_checklist,
-        cc:doc_artifact_compliance_artifact_endpoints,
-        cc:doc_cloud_env_setup_script_cache,
-        cc:doc_cross_session_inbox_socket,
-        cc:doc_cursor_magnifier_accessibility_env,
-        cc:doc_desktop_linux_cowork_kvm_qemu_requirement,
-        cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
-        cc:doc_directory_seed_admin_scratch_git_dir,
-        cc:doc_directory_session_concurrent_crash_file,
-        cc:doc_managed_settings_audit_event_fields,
-        cc:doc_marketplace_host_private_access_company_rollout_size_limits,
-        cc:doc_marketplace_host_source_git_url_json_directory,
-        cc:doc_mcp_server_task_extension,
-        cc:doc_mcp_task_result_object_status_handle_schema,
-        cc:doc_mcp_task_server_side_long_job,
-        cc:doc_mod_reference_files_hook_function_events_elements,
-        cc:doc_otel_agent_trace_reading_span_model,
-        cc:doc_otel_enhanced_agent_loop_trace_spans,
-        cc:doc_otel_hook_plugin_metrics_event,
-        cc:doc_otel_plugin_installed_event,
-        cc:doc_otel_plugin_loaded_event,
-        cc:doc_otel_skill_activated_event,
-        cc:doc_plugin_eval_results_report_html_location,
-        cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
-        cc:doc_plugin_manifest_unrecognized_field_strip_or_reject,
-        cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
-        cc:doc_process_wrapper_exec_contract_argv_env_working_directory_stdin,
-        cc:doc_prompt_library_related_workflows_practices_external_blog,
-        cc:doc_sandbox_custom_proxy,
-        cc:doc_sandbox_dependency_bubblewrap_socat,
-        cc:doc_scratchpad_platform_path,
-        cc:doc_screen_reader_osc133_turn_markers,
-        cc:doc_screen_reader_source_precedence_confirmation,
-        cc:doc_self_hosted_podmonitor_manifest,
-        cc:doc_self_hosted_runner_health_metrics,
-        cc:doc_session_project_dir_name_env,
-        cc:doc_session_scratchpad_dir,
-        cc:doc_setting_process_wrapper_launcher,
-        cc:doc_setting_worktree_sparse_paths,
-        cc:doc_setting_worktree_symlink_directories,
-        cc:doc_team_shared_project_settings_file,
-        cc:doc_terminal_setup_shiftenter_editor_settings,
-        cc:doc_worktree_manual_git_lifecycle,
-        cc:doc_worktree_shared_main_checkout_state,
-        cc:entry_2_1_269_plugin_json_output_error_details,
-        cc:entry_2_1_328_otel_exporter_missing_endpoint_notice,
-        cc:entry_2_1_331_otel_usage_cache_tokens_span_fields,
-        cc:entry_2_1_332_code_mode_artifact_read_before_publish_update,
-        cc:entry_2_1_332_runner_setup_terminal_environment_key_hidden_input,
-        cc:env_ax_prepark_ms,
-        cc:env_ax_startup_quiet_ms,
-        cc:feat_artifact_database_row_marker_file,
-        cc:feat_otel_gen_ai_usage_model_operation_spans,
-        cc:feat_plugin_install_marketplace_source,
-        cc:fix_artifact_invitation_link_acceptance,
-        cc:fix_electron_run_as_node_wrapper_env,
-        cc:fix_self_hosted_host_config_snapshot_64mib,
-        cc:fix_session_artifact_history_after_compact_restart,
-        cc:fix_slack_repo_search_github_app_installs,
-        cc:fork_worktree,
-        cc:git_for_windows,
-        cc:glossary_worktree_isolation,
-        cc:mcp_task_poll_ttl_status_fields,
-        cc:otel_assistant_response_event,
-        cc:otel_desktop_service_name,
-        cc:project_directory_layout,
-        cc:setting_desktop_ssh_configs,
-        cc:setting_pr_url_template,
-        cc:setting_sandbox_bwrap_path,
-        cc:setting_sandbox_network_http_proxy_port,
-        cc:setting_sandbox_network_socks_proxy_port,
-        cc:setting_sandbox_ripgrep_binary,
-        cc:setting_sandbox_socat_path,
-        cc:setting_ssh_host_commands,
-        cc:team_config_file .
-
 cc:Skill a owl:Class ;
     rdfs:label "Skill" ;
     cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
@@ -28008,6 +28019,88 @@ cc:Skill a owl:Class ;
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
 
+cc:IntegrationArtifact a owl:Class ;
+    rdfs:label "IntegrationArtifact" ;
+    cc:rel_instance_of cc:adoption_communications_drip_campaign,
+        cc:adoption_communications_faq_responses,
+        cc:adoption_communications_prompt_templates,
+        cc:adoption_communications_rollout_checklist,
+        cc:doc_artifact_compliance_artifact_endpoints,
+        cc:doc_cloud_env_setup_script_cache,
+        cc:doc_cross_session_inbox_socket,
+        cc:doc_cursor_magnifier_accessibility_env,
+        cc:doc_desktop_linux_cowork_kvm_qemu_requirement,
+        cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
+        cc:doc_directory_seed_admin_scratch_git_dir,
+        cc:doc_directory_session_concurrent_crash_file,
+        cc:doc_managed_settings_audit_event_fields,
+        cc:doc_marketplace_host_private_access_company_rollout_size_limits,
+        cc:doc_marketplace_host_source_git_url_json_directory,
+        cc:doc_mcp_server_task_extension,
+        cc:doc_mcp_task_result_object_status_handle_schema,
+        cc:doc_mcp_task_server_side_long_job,
+        cc:doc_mod_reference_files_hook_function_events_elements,
+        cc:doc_otel_agent_trace_reading_span_model,
+        cc:doc_otel_enhanced_agent_loop_trace_spans,
+        cc:doc_otel_hook_plugin_metrics_event,
+        cc:doc_otel_plugin_installed_event,
+        cc:doc_otel_plugin_loaded_event,
+        cc:doc_otel_skill_activated_event,
+        cc:doc_plugin_analytics_api_endpoint_read_scope,
+        cc:doc_plugin_eval_results_report_html_location,
+        cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
+        cc:doc_plugin_manifest_unrecognized_field_strip_or_reject,
+        cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
+        cc:doc_process_wrapper_exec_contract_argv_env_working_directory_stdin,
+        cc:doc_prompt_library_related_workflows_practices_external_blog,
+        cc:doc_sandbox_custom_proxy,
+        cc:doc_sandbox_dependency_bubblewrap_socat,
+        cc:doc_scratchpad_platform_path,
+        cc:doc_screen_reader_osc133_turn_markers,
+        cc:doc_screen_reader_source_precedence_confirmation,
+        cc:doc_self_hosted_podmonitor_manifest,
+        cc:doc_self_hosted_runner_health_metrics,
+        cc:doc_session_project_dir_name_env,
+        cc:doc_session_scratchpad_dir,
+        cc:doc_setting_process_wrapper_launcher,
+        cc:doc_setting_worktree_sparse_paths,
+        cc:doc_setting_worktree_symlink_directories,
+        cc:doc_team_shared_project_settings_file,
+        cc:doc_terminal_setup_shiftenter_editor_settings,
+        cc:doc_worktree_manual_git_lifecycle,
+        cc:doc_worktree_shared_main_checkout_state,
+        cc:entry_2_1_269_plugin_json_output_error_details,
+        cc:entry_2_1_328_otel_exporter_missing_endpoint_notice,
+        cc:entry_2_1_331_otel_usage_cache_tokens_span_fields,
+        cc:entry_2_1_332_code_mode_artifact_read_before_publish_update,
+        cc:entry_2_1_332_runner_setup_terminal_environment_key_hidden_input,
+        cc:env_ax_prepark_ms,
+        cc:env_ax_startup_quiet_ms,
+        cc:feat_artifact_database_row_marker_file,
+        cc:feat_otel_gen_ai_usage_model_operation_spans,
+        cc:feat_plugin_install_marketplace_source,
+        cc:fix_artifact_invitation_link_acceptance,
+        cc:fix_electron_run_as_node_wrapper_env,
+        cc:fix_self_hosted_host_config_snapshot_64mib,
+        cc:fix_session_artifact_history_after_compact_restart,
+        cc:fix_slack_repo_search_github_app_installs,
+        cc:fork_worktree,
+        cc:git_for_windows,
+        cc:glossary_worktree_isolation,
+        cc:mcp_task_poll_ttl_status_fields,
+        cc:otel_assistant_response_event,
+        cc:otel_desktop_service_name,
+        cc:project_directory_layout,
+        cc:setting_desktop_ssh_configs,
+        cc:setting_pr_url_template,
+        cc:setting_sandbox_bwrap_path,
+        cc:setting_sandbox_network_http_proxy_port,
+        cc:setting_sandbox_network_socks_proxy_port,
+        cc:setting_sandbox_ripgrep_binary,
+        cc:setting_sandbox_socat_path,
+        cc:setting_ssh_host_commands,
+        cc:team_config_file .
+
 cc:PermissionMode a owl:Class ;
     rdfs:label "PermissionMode" ;
     cc:rel_instance_of cc:agent_team_experimental_flag,
@@ -28028,6 +28121,7 @@ cc:PermissionMode a owl:Class ;
         cc:doc_perm_read_only_bash_commands,
         cc:doc_perm_startup_selection_order,
         cc:doc_powershell_bash_deny_rule_link,
+        cc:doc_provider_authentication_switch_env_vars,
         cc:doc_setting_switch_models_on_flag,
         cc:doc_settings_list_merge_ordered_special_keys,
         cc:doc_ship_steward_builtin_disable_env,
@@ -29087,6 +29181,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_workflow_save_symlink_guard,
         cc:doc_worktree_agent_git_lock_lifecycle,
         cc:doc_worktree_partial_clone_object_fetch_boundary,
+        cc:doc_zdr_backend_disabled_feature_list_boundary,
+        cc:doc_zdr_third_party_external_integration_exclusion,
         cc:entry_2_1_269_gateway_internal_networks_managed_setting,
         cc:entry_2_1_289_code_review_billing_incomplete_timeout,
         cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
@@ -29509,6 +29605,7 @@ cc:Capability a owl:Class ;
         cc:doc_plugin_eval_no_plugin_baseline_with_without_score,
         cc:doc_plugin_eval_suite_isolated_noneductive_session,
         cc:doc_plugin_relevance_topic_session_signals_local_match,
+        cc:doc_plugin_unused_recently_threshold_local_machine_signal,
         cc:doc_plugin_unused_recently_usage_signal_boundary,
         cc:doc_powershell_shell_selection_scope,
         cc:doc_prompt_cache_layer_ordering,
