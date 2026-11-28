@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1160** 个实例、**1727** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1172** 个实例、**1743** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -678,6 +678,11 @@
 | team_idle_row_collapse | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 | official-public-document-entry | 空闲队友面板在超过三个空闲代理时，将多余行折叠为一条 N idle agents 汇总行；选中可展开，Esc 可折叠；工作中、失败中或正在查看的队友保留独立行。 |
 | feat_compaction_spinner_token_timer | 压缩进度条：压缩开始计时并流式统计摘要 token | official-document-derived | 压缩（compaction）进度提示在压缩开始时启动计时，并随摘要 token 流式计数；替代旧的百分比进度条。 |
 | feat_artifact_db_ordered_page_view_level | Artifact 数据库有序分页查询与查看层级（as_level view） | official-document-derived | Artifact 数据库有序查询返回完整页时标明分页状态及后续读取方式；写入结果区分查看者私有 data/users/ 子树访问，并补充 view 层级。 |
+| fix_subagent_resume_mcp_definition_prompt_cache | 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 | official-public-changelog-entry | 恢复后的子代理与队友不再重新渲染此前已加载的 MCP 工具定义，避免重复定义打断对应代理的提示缓存。 |
+| fix_headless_resume_cost_usage_totals | 无头恢复会话退出时保存成本与用量累计 | official-public-changelog-entry | 无头恢复（claude -p --resume、SDK、VS Code 扩展窗口重载）不再把成本和用量清零；会话退出时保存累计总量。 |
+| fix_cloud_remote_env_only_newest_20 | 云会话 /remote-env 读取账号环境数量限制修复 | official-public-changelog-entry | 修复云会话创建和 /remote-env 只读取账号最新 20 个环境的问题。 |
+| fix_interrupted_reply_duplicate_message | 新消息打断回复时避免重复发送同一条回复 | official-public-changelog-entry | 修复 Claude 在回复中途被新消息打断后，偶尔重复发送同一条回复的问题。 |
+| cap_workflow_per_run_concurrent_agent_limit | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | official-public-changelog-entry | CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS（1–256）用于提高 Workflow 工具单次运行的并发代理数量上限，适配推理密集型扇出。 |
 
 ## 安全与许可边界
 
@@ -784,6 +789,9 @@
 | fix_slack_configure_save_error_clarity | Slack 频道配置页保存错误提示区分过长指令与失去访问权限 | changelog-derived | 2.1.289 修复：Slack Configure 页保存失败时，频道指令过长提示应缩短指令；失去访问权限导致的保存被拒不再提示重试。边界：提示文案改进，不改变频道权限、连接器或仓库授权。 |
 | fix_slack_auto_channel_remove_scope_guard | 自动创建频道设置不再提供无效移除范围选项修复 | changelog-derived | 2.1.289 修复：对于自动创建设置的 Claude Tag 频道，管理员界面不再提供始终失败的 Remove this scope 选项。边界：仅移除无效管理入口，不改变频道加入范围或成员可见性。 |
 | fix_remote_control_mac_idle_sleep | macOS 空闲睡眠期间 Remote Control 会话不再中途停止 | changelog-derived | changelog 修复：macOS 上由 claude remote-control 启动的 Remote Control 会话，不再因机器进入空闲睡眠而在回合中途停止。边界：记录操作系统电源状态对遥控通道的公开影响，不收录睡眠唤醒内部进程机制。 |
+| fix_remote_control_queued_message_resume | Remote Control 退出时排队消息保留并在下次恢复到达 | official-public-changelog-entry | Remote Control 不再在消息刚到达时即标记已读；终端退出时仍排队的消息会在下次恢复时送达。 |
+| cap_slack_searchable_channels_admin_scope | Claude Tag 可搜索 Slack 频道管理员设置（组织/工作区/频道级） | official-public-changelog-entry | 管理员设置“Channels Claude can search”按组织、工作区或频道限制 Slack 搜索范围。 |
+| fix_slack_access_bundle_rule_plugins_list | 规则附着访问包的 Slack 频道展示连接器与插件 | official-public-changelog-entry | 频道通过 attach rule 获得访问包时，配置页不再遗漏连接器或插件列表；规则附着的访问包会正常显示。 |
 
 ## HookEvent
 
@@ -1072,6 +1080,7 @@
 | feat_commit_verify_skill_pre_commit | 提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外 | changelog-derived | 当项目或用户技能中存在名为 verify 的技能时，Claude 在提交前运行该技能；纯文档提交与纯测试提交不触发这一前置检查。 |
 | skill_mcp_server_publish | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | official-document-feature-entry | MCP 服务器可在 beta 阶段发布 Skills；Claude Code `/` 菜单以 `server:skill` 形式显示，其他 Skills 保持原名称。 |
 | skill_reserved_computer_use_macos | macOS computer-use 保留 Skill 名称冲突规则 | official-document-feature-entry | 开启 computer use 后，`computer-use` 成为保留 Skill 名称；同名用户 Skill 或命令停止加载，启动通知要求改名。 |
+| fix_project_skills_worktree_untracked_load | --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 | official-public-changelog-entry | 修复 --worktree 会话中主仓库 .claude/skills 未被 Git 跟踪时项目技能未加载的问题。 |
 
 ## Surface
 
@@ -1213,6 +1222,7 @@
 | built_in_gh_api_cloud_session | 云会话内置 `gh api`：镜像无 GitHub CLI 时可用；过滤文件名、jq 与错误中的控制字符不外泄到终端 | changelog-derived | 官方 changelog：云会话镜像未安装 GitHub CLI 时提供内置 `gh api`；内置实现会过滤文件名、jq 过滤器与 GitHub 错误中的终端控制字符。 |
 | disable_web_fetch_env | `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具 | changelog-derived | 官方 changelog：设置 `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量可关闭 WebFetch 工具；该开关只控制 WebFetch，不替代网络沙箱域名规则。 |
 | feat_vscode_on_demand_diagnostics | VS Code 按需诊断工具（读取 Problems 面板错误与警告） | proprietary-all-rights-reserved | 按需诊断工具：Claude 在面板中可随时读取 Problems 面板当前错误与警告，不再仅限编辑文件后的瞬间。 |
+| cap_artifact_watch_idle_deadline_3_5h | 自动 Artifact 监听空闲 3.5 小时截止与重新挂载 | official-public-changelog-entry | 自动挂载而非用户显式请求的 Artifact 监听在无活动 3.5 小时后结束；再次发布或监听该 Artifact 会重新挂载监听。 |
 
 ## 关系清单
 
@@ -2945,6 +2955,22 @@
 | Amazon Web Services · Bedrock / Nova | 提供 | Amazon Bedrock / Nova Model Service | Amazon Bedrock 提供托管模型推理服务，包含 Amazon Nova 模型通道。 |
 | 压缩进度条：压缩开始计时并流式统计摘要 token | 集成 | 上下文压缩 Compact | 压缩进度计时与 token 计数挂载到上下文压缩会话流程。 |
 | Artifact 数据库有序分页查询与查看层级（as_level view） | 集成 | Artifact 制品发布工具 | 分页查询与查看层级提示服务于 Artifact 制品发布工具的数据读取。 |
+| 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 | 集成 | 子代理编排 | 恢复子代理/队友场景；MCP 工具定义重复渲染会影响提示缓存。 |
+| 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 | 经由协议连通 | Model Context Protocol (MCP) | MCP 工具定义来自 MCP 服务器连接。 |
+| 无头恢复会话退出时保存成本与用量累计 | 集成 | 会话恢复 Resume/Continue | 无头恢复会话的成本用量累计随恢复流程保存。 |
+| --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 | 集成 | 可复用技能工作流 | 项目技能加载到 worktree 隔离会话。 |
+| --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 | 依赖 | 计划模式与 Worktree 工具 | worktree 隔离目录是该修复的运行场景。 |
+| 自动 Artifact 监听空闲 3.5 小时截止与重新挂载 | 暴露能力 | Artifact 制品发布工具 | Artifact 监听截止行为挂载到 Artifact 工具。 |
+| 自托管 Runner 主机配置快照模式与 64 MiB 上限保护 | 捆绑 | 托管设置 managed-settings.json / MDM / 控制台 | 主机配置快照覆盖托管设置、技能、插件与 MCP 配置。 |
+| 自托管 Runner 主机配置快照模式与 64 MiB 上限保护 | 集成 | 子代理编排 | 自托管 Runner 主机配置服务代理运行环境。 |
+| 云会话 /remote-env 读取账号环境数量限制修复 | 集成 | 会话恢复 Resume/Continue | 云会话环境上下文在创建与恢复流程中读取。 |
+| Remote Control 退出时排队消息保留并在下次恢复到达 | 集成 | Remote Control 跨设备会话遥控 | 排队消息状态属于 Remote Control 通道。 |
+| Remote Control 退出时排队消息保留并在下次恢复到达 | 集成 | 会话恢复 Resume/Continue | 排队消息在下次会话恢复时送达。 |
+| Claude Tag 可搜索 Slack 频道管理员设置（组织/工作区/频道级） | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 频道搜索范围规则作用于 Claude in Slack 通道。 |
+| 规则附着访问包的 Slack 频道展示连接器与插件 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 规则附着访问包的连接器/插件展示属于 Slack 频道配置。 |
+| 访问包仓库搜索覆盖 GitHub App 选定仓库安装 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 仓库搜索结果服务 Slack 频道访问包授权。 |
+| 新消息打断回复时避免重复发送同一条回复 | 集成 | 本地 transcript 会话记录 | 重复回复修复作用于会话消息转录状态。 |
+| Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | 集成 | 子代理编排 | Workflow 并发代理上限服务子代理/队友扇出。 |
 
 ## 边界规则
 

@@ -1178,6 +1178,21 @@
 | checkpoint_symlink_hardlink_skip | 安全与许可边界 | 检查点还原跳过符号链接与硬链接路径 | official-public-document-entry | /rewind 还原代码或代码与对话时，跳过符号链接和硬链接跟踪路径；被跳过文件保留当前内容，需通过反向编辑或版本控制处理。 |
 | checkpoint_midturn_message_no_snapshot | Session | 回合进行中发送的消息无独立检查点快照 | official-public-document-entry | Claude 工作期间输入的消息在检查点菜单中标记为 No code restore；该消息没有自己的文件快照，整回合文件改动通过启动提示对应的代码还原处理。 |
 | checkpoint_version_control_boundary | 安全与许可边界 | 检查点是会话级恢复，不替代 Git 版本控制 | official-public-document-entry | 检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。 |
+| model_aws_bedrock_nova | 模型与托管服务 | Amazon Bedrock / Nova Model Service | organization-public-ecosystem-entry | Amazon Bedrock 托管基础模型推理服务，包含 Amazon Nova 模型及第三方提供商模型；本体只记录公开托管模型服务形态、推理通道与边界，不推断未公开训练数据或内部实现。 |
+| feat_compaction_spinner_token_timer | 核心能力 | 压缩进度条：压缩开始计时并流式统计摘要 token | official-document-derived | 压缩（compaction）进度提示在压缩开始时启动计时，并随摘要 token 流式计数；替代旧的百分比进度条。 |
+| feat_artifact_db_ordered_page_view_level | 核心能力 | Artifact 数据库有序分页查询与查看层级（as_level view） | official-document-derived | Artifact 数据库有序查询返回完整页时标明分页状态及后续读取方式；写入结果区分查看者私有 data/users/ 子树访问，并补充 view 层级。 |
+| fix_subagent_resume_mcp_definition_prompt_cache | 核心能力 | 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 | official-public-changelog-entry | 恢复后的子代理与队友不再重新渲染此前已加载的 MCP 工具定义，避免重复定义打断对应代理的提示缓存。 |
+| fix_headless_resume_cost_usage_totals | 核心能力 | 无头恢复会话退出时保存成本与用量累计 | official-public-changelog-entry | 无头恢复（claude -p --resume、SDK、VS Code 扩展窗口重载）不再把成本和用量清零；会话退出时保存累计总量。 |
+| fix_project_skills_worktree_untracked_load | Skill | --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 | official-public-changelog-entry | 修复 --worktree 会话中主仓库 .claude/skills 未被 Git 跟踪时项目技能未加载的问题。 |
+| cap_artifact_watch_idle_deadline_3_5h | Tool | 自动 Artifact 监听空闲 3.5 小时截止与重新挂载 | official-public-changelog-entry | 自动挂载而非用户显式请求的 Artifact 监听在无活动 3.5 小时后结束；再次发布或监听该 Artifact 会重新挂载监听。 |
+| fix_self_hosted_host_config_snapshot_64mib | IntegrationArtifact | 自托管 Runner 主机配置快照模式与 64 MiB 上限保护 | official-public-changelog-entry | 主机配置目录超过 64 MiB 时自托管 Runner 不再静默丢失全部主机配置；提供 --host-config-snapshot disk/memory 快照模式。 |
+| fix_cloud_remote_env_only_newest_20 | 核心能力 | 云会话 /remote-env 读取账号环境数量限制修复 | official-public-changelog-entry | 修复云会话创建和 /remote-env 只读取账号最新 20 个环境的问题。 |
+| fix_remote_control_queued_message_resume | Channel | Remote Control 退出时排队消息保留并在下次恢复到达 | official-public-changelog-entry | Remote Control 不再在消息刚到达时即标记已读；终端退出时仍排队的消息会在下次恢复时送达。 |
+| cap_slack_searchable_channels_admin_scope | Channel | Claude Tag 可搜索 Slack 频道管理员设置（组织/工作区/频道级） | official-public-changelog-entry | 管理员设置“Channels Claude can search”按组织、工作区或频道限制 Slack 搜索范围。 |
+| fix_slack_access_bundle_rule_plugins_list | Channel | 规则附着访问包的 Slack 频道展示连接器与插件 | official-public-changelog-entry | 频道通过 attach rule 获得访问包时，配置页不再遗漏连接器或插件列表；规则附着的访问包会正常显示。 |
+| fix_slack_repo_search_github_app_installs | IntegrationArtifact | 访问包仓库搜索覆盖 GitHub App 选定仓库安装 | official-public-changelog-entry | 修复 GitHub App 安装被限制为大量选定仓库时，访问包仓库搜索遗漏这些仓库的问题。 |
+| fix_interrupted_reply_duplicate_message | 核心能力 | 新消息打断回复时避免重复发送同一条回复 | official-public-changelog-entry | 修复 Claude 在回复中途被新消息打断后，偶尔重复发送同一条回复的问题。 |
+| cap_workflow_per_run_concurrent_agent_limit | 核心能力 | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | official-public-changelog-entry | CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS（1–256）用于提高 Workflow 工具单次运行的并发代理数量上限，适配推理密集型扇出。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -2907,6 +2922,25 @@
 | 检查点回溯 Checkpointing | 集成 | 回合进行中发送的消息无独立检查点快照 | 回合中途消息无独立快照规则挂到检查点会话。 |
 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 集成 | 检查点是会话级恢复，不替代 Git 版本控制 | 检查点会话级恢复边界与版本控制职责分离。 |
 | 检查点还原跳过符号链接与硬链接路径 | 受边界约束 | 检查点是会话级恢复，不替代 Git 版本控制 | 链接路径还原仍需版本控制或反向编辑兜底。 |
+| Amazon Web Services · Bedrock / Nova | offers | Amazon Bedrock / Nova Model Service | Amazon Bedrock 提供托管模型推理服务，包含 Amazon Nova 模型通道。 |
+| 压缩进度条：压缩开始计时并流式统计摘要 token | 集成 | 上下文压缩 Compact | 压缩进度计时与 token 计数挂载到上下文压缩会话流程。 |
+| Artifact 数据库有序分页查询与查看层级（as_level view） | 集成 | Artifact 制品发布工具 | 分页查询与查看层级提示服务于 Artifact 制品发布工具的数据读取。 |
+| 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 | 集成 | 子代理编排 | 恢复子代理/队友场景；MCP 工具定义重复渲染会影响提示缓存。 |
+| 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 | 经由协议连通 | Model Context Protocol (MCP) | MCP 工具定义来自 MCP 服务器连接。 |
+| 无头恢复会话退出时保存成本与用量累计 | 集成 | 会话恢复 Resume/Continue | 无头恢复会话的成本用量累计随恢复流程保存。 |
+| --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 | 集成 | 可复用技能工作流 | 项目技能加载到 worktree 隔离会话。 |
+| --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 | 依赖 | 计划模式与 Worktree 工具 | worktree 隔离目录是该修复的运行场景。 |
+| 自动 Artifact 监听空闲 3.5 小时截止与重新挂载 | 暴露能力 | Artifact 制品发布工具 | Artifact 监听截止行为挂载到 Artifact 工具。 |
+| 自托管 Runner 主机配置快照模式与 64 MiB 上限保护 | 捆绑 | 托管设置 managed-settings.json / MDM / 控制台 | 主机配置快照覆盖托管设置、技能、插件与 MCP 配置。 |
+| 自托管 Runner 主机配置快照模式与 64 MiB 上限保护 | 集成 | 子代理编排 | 自托管 Runner 主机配置服务代理运行环境。 |
+| 云会话 /remote-env 读取账号环境数量限制修复 | 集成 | 会话恢复 Resume/Continue | 云会话环境上下文在创建与恢复流程中读取。 |
+| Remote Control 退出时排队消息保留并在下次恢复到达 | 集成 | Remote Control 跨设备会话遥控 | 排队消息状态属于 Remote Control 通道。 |
+| Remote Control 退出时排队消息保留并在下次恢复到达 | 集成 | 会话恢复 Resume/Continue | 排队消息在下次会话恢复时送达。 |
+| Claude Tag 可搜索 Slack 频道管理员设置（组织/工作区/频道级） | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 频道搜索范围规则作用于 Claude in Slack 通道。 |
+| 规则附着访问包的 Slack 频道展示连接器与插件 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 规则附着访问包的连接器/插件展示属于 Slack 频道配置。 |
+| 访问包仓库搜索覆盖 GitHub App 选定仓库安装 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 仓库搜索结果服务 Slack 频道访问包授权。 |
+| 新消息打断回复时避免重复发送同一条回复 | 集成 | 本地 transcript 会话记录 | 重复回复修复作用于会话消息转录状态。 |
+| Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | 集成 | 子代理编排 | Workflow 并发代理上限服务子代理/队友扇出。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
