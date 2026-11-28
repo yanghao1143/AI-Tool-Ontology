@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2922** 个实例、**5135** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2937** 个实例、**5150** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -135,6 +135,15 @@
 | doc_env_claude_agent_sdk_mcp_no_prefix | `CLAUDE_AGENT_SDK_MCP_NO_PREFIX`：SDK 创建 MCP 服务器工具名去掉 `mcp__<server>__` 前缀 | configuration-documentation | 官方 SDK 环境变量：设为 `1` 时，SDK 创建的 MCP 服务器工具名跳过 `mcp__<server>__` 前缀，工具保留原始名称；该变量为 SDK 使用场景，不改变普通用户配置 MCP 服务器的工具命名规则。 |
 | entry_2_1_332_headless_cloud_foreground_fork_agent_status | Headless and cloud sessions no longer report a foreground fork Agent call as finished when the fork starts | configuration-documentation | 无头会话与云会话曾在前台 fork 的 Agent 调用刚启动时即报告完成；修复后状态延迟到调用真正结束。边界只记录 SDK/会话可见状态时序，不收录进程调度内部结构。 |
 | entry_2_1_332_code_mode_resume_last_reply_script_stopped | Code Mode Agent SDK and `claude -p` sessions keep Claude's last reply on resume after stopping while a script ran | configuration-documentation | 脚本运行期间停止后恢复时，Code Mode 的 Agent SDK 与 `claude -p` 会话曾丢失 Claude 最后回复；修复后保留该回复。条目只记录会话恢复结果边界。 |
+| doc_sdk_python_sdk_mcp_tool_return_type | SdkMcpTool[Any]: Python @tool decorator return type for typed custom MCP tools | official-public-docs-derived | Python Agent SDK 的 @tool 装饰器返回 SdkMcpTool[Any]，用于把带类型输入 schema 的自定义工具包装为 SDK/MCP 工具；该类型依附于公开工具定义入口，不代表工具本身已注册。 |
+| doc_sdk_python_system_prompt_preset | SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type | official-public-docs-derived | SystemPromptPreset 是 ClaudeAgentOptions.system_prompt 的预设系统提示选择类型，用于在 SDK 配置中选择官方预设；本条只记录公开配置类型，不推断预设文本或内部渲染逻辑。 |
+| doc_sdk_python_system_prompt_custom | SystemPromptCustom: explicit custom system prompt option type | official-public-docs-derived | SystemPromptCustom 表示 ClaudeAgentOptions.system_prompt 的显式自定义系统提示类型，与预设类型并列；本条只记录选项类型，不记录提示词合并顺序或模板内部实现。 |
+| doc_sdk_python_system_prompt_file | SystemPromptFile: file-backed system prompt option type | official-public-docs-derived | SystemPromptFile 是 ClaudeAgentOptions.system_prompt 的文件承载系统提示类型，用于从文件提供系统提示；本条只记录公开选项类型，不推断文件加载、缓存或覆盖规则。 |
+| doc_sdk_python_tools_preset | ToolsPreset: preset built-in tool configuration TypedDict for ClaudeAgentOptions.tools | official-public-docs-derived | ToolsPreset 是 ClaudeAgentOptions.tools 使用的预设内置工具配置 TypedDict，用于选择 SDK 默认工具集合；本条只记录公开配置类型，不推断工具启用策略或权限审批内部实现。 |
+| doc_sdk_ts_v2_create_session | unstable_v2_createSession(): TypeScript V2 session API creates a multi-turn SDKSession | official-public-docs-derived | unstable_v2_createSession() 创建用于多轮对话的 TypeScript V2 SDKSession；该 V2 会话 API 不支持全部 V1 功能，本条只记录公开方法用途与边界，不记录内部会话进程实现。 |
+| doc_sdk_ts_v2_resume_session | unstable_v2_resumeSession(): TypeScript V2 resumes an existing session by ID | official-public-docs-derived | unstable_v2_resumeSession() 按会话 ID 恢复既有 TypeScript V2 会话；该方法属于已移除预览 API，本条只记录公开恢复入口，不记录 transcript 存储、状态还原或缓存内部实现。 |
+| doc_sdk_ts_v2_prompt | unstable_v2_prompt(): TypeScript V2 one-shot convenience query function | official-public-docs-derived | unstable_v2_prompt() 是 TypeScript V2 单轮查询便捷函数，用于不需要保持会话的一次性提示；本条只记录公开方法用途，不记录流式响应、消息类型或后台任务内部实现。 |
+| doc_sdk_ts_v2_sdk_session | SDKSession V2 interface: sessionId, send(), stream() and close() lifecycle methods | official-public-docs-derived | SDKSession 是 TypeScript V2 会话接口，暴露只读 sessionId、send()、stream() 与 close() 生命周期方法；本条只记录公开接口边界，不记录会话生命周期进程、消息队列或清理内部实现。 |
 
 ## 模型 Client SDK
 
@@ -1379,6 +1388,8 @@
 | entry_2_1_332_code_mode_slow_background_command_notice | Code Mode tells Claude when a slow command moves to the background, its script output is empty, or a background time limit applies | configuration-documentation | Code Mode 会告知 Claude 慢速命令转入后台、脚本输出为空，以及后台命令时限；记录公开命令状态通知边界，不收录后台进程私有排队或 shell 内部实现。 |
 | entry_2_1_332_code_mode_inline_shell_after_background_output | Typed slash-command inline shell commands run in Code Mode after background script output arrives | configuration-documentation | 后台脚本输出到达后，输入斜杠命令的内联 shell 命令在 Code Mode 中继续执行。该条目记录公开命令执行顺序边界；不建模 shell 子进程、私有环境变量或未公开命令注册。 |
 | entry_2_1_332_computer_use_reduced_context_until_needed | Computer use takes less context until Claude uses it | configuration-documentation | computer use 在 Claude 使用前尽量减少上下文占用。记录公开上下文预算边界，不收录屏幕图像内部编码、视觉模型参数或未公开采集策略。 |
+| entry_2_1_331_code_mode_provider_platform_terminal_support | 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS | official-document-derived-entry | 官方 changelog 2.1.331：Code Mode 在终端会话中支持 Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 与 Claude Platform on AWS。边界：条目只记录交付平台覆盖，不记录模型权重、内部实现或提供商未公开配额。 |
+| entry_2_1_331_workflow_background_shell_mcp_cleanup_after_report | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | official-document-derived-entry | 官方 changelog 2.1.331：Workflow 代理交还报告后，后台 Shell 与 MCP 服务器有时仍继续运行；该修复覆盖报告交接后的资源清理。边界：只记录代理生命周期清理行为，不暴露进程树、服务器内部结构或未公开调度算法。 |
 
 ## 安全与许可边界
 
@@ -2677,6 +2688,8 @@
 | entry_2_1_332_pasted_image_link_relative_path_enter | Pasted links and relative paths ending in an image filename appear promptly and do not swallow the following Enter | configuration-documentation | 粘贴的链接与以图片文件名结尾的相对路径及时显示，且不会吞掉紧随其后的 Enter。记录公开输入解析边界；不推断剪贴板内部格式或图片私有元数据。 |
 | entry_2_1_332_web_search_empty_duplicate_domain_list | Web search succeeds when the allowed or blocked domain list is empty or has duplicates | configuration-documentation | 允许或拦截域名列表为空或存在重复项时，网页搜索仍可成功执行。记录公开域名范围配置边界；不推断搜索后端索引、过滤算法或服务器策略。 |
 | entry_2_1_332_code_mode_tool_search_long_mcp_description | Code Mode tool search shows long MCP tool descriptions whole where they fit | configuration-documentation | Code Mode 工具检索在界面可容纳时完整展示较长 MCP 工具描述，避免截断描述导致错误调用。记录公开工具检索展示边界，不收录描述缓存或相关性排序内部算法。 |
+| entry_2_1_331_mcp_malformed_reply_local_websocket_hang | 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls | official-document-derived-entry | 官方 changelog 2.1.331：本地或 WebSocket MCP 服务器返回畸形回复时，工具调用曾长时间挂起；该修复覆盖异常回复路径。边界：只记录 MCP 传输/工具调用行为，不收录服务器内部源码、协议未公开字段或错误常量。 |
+| entry_2_1_331_push_notification_headless_first_minute_activity | 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity | official-document-derived-entry | 官方 changelog 2.1.331：无头运行（例如定时任务）曾在第一分钟报告终端处于活动；修复后按是否请求移动端推送判断。边界：通知状态不等于会话已完成，也不代表后台任务仍在运行。 |
 
 ## 关系清单
 
@@ -7809,6 +7822,29 @@
 | Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | 集成 | Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 | Sonnet 5.5 模型条目挂载网关内置列表与 Desktop 默认选择边界。 |
 | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 第三方提供商分组挂载平台别名映射条目；Bedrock 与 Vertex/Foundry 版本边界分开记录。 |
 | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | 集成 | Foundry and Vertex Sonnet/Opus alias and region model mapping | 既有别名/区域映射条目挂载本轮新增的平台别名与 Bedrock 保持版本边界。 |
+| Capability | 归类为 | 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | Code Mode 能力挂到既有代码模式能力条目；平台覆盖来自官方 changelog。 |
+| Tool | 归类为 | 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls | 经由协议连通 | Model Context Protocol (MCP) | MCP 修复挂到既有 MCP 协议条目；连接通道关系标注为协议连通。 |
+| Tool | 归类为 | 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity | 集成 | PushNotification 桌面/手机推送通知工具 | 推送通知状态修复挂到既有 PushNotification 工具。 |
+| Capability | 归类为 | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | 集成 | Workflow 动态工作流工具 | Workflow 后台资源清理挂到既有 Workflow 工具生命周期条目。 |
+| AgentSDK | 归类为 | SdkMcpTool[Any]: Python @tool decorator return type for typed custom MCP tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SystemPromptCustom: explicit custom system prompt option type | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SystemPromptFile: file-backed system prompt option type | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | ToolsPreset: preset built-in tool configuration TypedDict for ClaudeAgentOptions.tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | ToolPermissionContext: callback context passed to Python can_use_tool permission handler | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | PermissionResult: union result returned by Python tool permission callback | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | PermissionResultAllow: allow callback result with optional updated tool input | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | PermissionResultDeny: deny callback result with message and optional interrupt flag | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | PermissionRuleValue: tool-name rule content carried by a permission update | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | unstable_v2_createSession(): TypeScript V2 session API creates a multi-turn SDKSession | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | unstable_v2_resumeSession(): TypeScript V2 resumes an existing session by ID | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | unstable_v2_prompt(): TypeScript V2 one-shot convenience query function | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | SDKSession V2 interface: sessionId, send(), stream() and close() lifecycle methods | 类到实例的层级归类关系，供按类查询其全部实例 |
 
 ## 边界规则
 

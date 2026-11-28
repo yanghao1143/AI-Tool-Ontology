@@ -2943,6 +2943,21 @@
 | entry_2_1_331_mcp_malformed_reply_local_websocket_hang | Tool | 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls | official-document-derived-entry | 官方 changelog 2.1.331：本地或 WebSocket MCP 服务器返回畸形回复时，工具调用曾长时间挂起；该修复覆盖异常回复路径。边界：只记录 MCP 传输/工具调用行为，不收录服务器内部源码、协议未公开字段或错误常量。 |
 | entry_2_1_331_push_notification_headless_first_minute_activity | Tool | 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity | official-document-derived-entry | 官方 changelog 2.1.331：无头运行（例如定时任务）曾在第一分钟报告终端处于活动；修复后按是否请求移动端推送判断。边界：通知状态不等于会话已完成，也不代表后台任务仍在运行。 |
 | entry_2_1_331_workflow_background_shell_mcp_cleanup_after_report | 核心能力 | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | official-document-derived-entry | 官方 changelog 2.1.331：Workflow 代理交还报告后，后台 Shell 与 MCP 服务器有时仍继续运行；该修复覆盖报告交接后的资源清理。边界：只记录代理生命周期清理行为，不暴露进程树、服务器内部结构或未公开调度算法。 |
+| doc_sdk_python_sdk_mcp_tool_return_type | 代理 SDK | SdkMcpTool[Any]: Python @tool decorator return type for typed custom MCP tools | official-public-docs-derived | Python Agent SDK 的 @tool 装饰器返回 SdkMcpTool[Any]，用于把带类型输入 schema 的自定义工具包装为 SDK/MCP 工具；该类型依附于公开工具定义入口，不代表工具本身已注册。 |
+| doc_sdk_python_system_prompt_preset | 代理 SDK | SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type | official-public-docs-derived | SystemPromptPreset 是 ClaudeAgentOptions.system_prompt 的预设系统提示选择类型，用于在 SDK 配置中选择官方预设；本条只记录公开配置类型，不推断预设文本或内部渲染逻辑。 |
+| doc_sdk_python_system_prompt_custom | 代理 SDK | SystemPromptCustom: explicit custom system prompt option type | official-public-docs-derived | SystemPromptCustom 表示 ClaudeAgentOptions.system_prompt 的显式自定义系统提示类型，与预设类型并列；本条只记录选项类型，不记录提示词合并顺序或模板内部实现。 |
+| doc_sdk_python_system_prompt_file | 代理 SDK | SystemPromptFile: file-backed system prompt option type | official-public-docs-derived | SystemPromptFile 是 ClaudeAgentOptions.system_prompt 的文件承载系统提示类型，用于从文件提供系统提示；本条只记录公开选项类型，不推断文件加载、缓存或覆盖规则。 |
+| doc_sdk_python_tools_preset | 代理 SDK | ToolsPreset: preset built-in tool configuration TypedDict for ClaudeAgentOptions.tools | official-public-docs-derived | ToolsPreset 是 ClaudeAgentOptions.tools 使用的预设内置工具配置 TypedDict，用于选择 SDK 默认工具集合；本条只记录公开配置类型，不推断工具启用策略或权限审批内部实现。 |
+| doc_sdk_python_tool_permission_context | PermissionBoundary | ToolPermissionContext: callback context passed to Python can_use_tool permission handler | official-public-docs-derived | ToolPermissionContext 传给 Python can_use_tool 权限回调，承载工具调用标识、子代理标识、阻断路径、决策原因等上下文；本条只记录公开回调上下文边界，不记录权限判定内部算法。 |
+| doc_sdk_python_permission_result | PermissionBoundary | PermissionResult: union result returned by Python tool permission callback | official-public-docs-derived | PermissionResult 是 Python 工具权限回调返回结果的联合类型，覆盖允许与拒绝两类结果；本条只记录公开结果类型，不替代权限规则、模式或托管策略。 |
+| doc_sdk_python_permission_result_allow | PermissionBoundary | PermissionResultAllow: allow callback result with optional updated tool input | official-public-docs-derived | PermissionResultAllow 表示权限回调允许工具调用，可附带更新后的工具输入；本条只记录公开允许结果类型，不记录输入改写后的校验或审批流程内部实现。 |
+| doc_sdk_python_permission_result_deny | PermissionBoundary | PermissionResultDeny: deny callback result with message and optional interrupt flag | official-public-docs-derived | PermissionResultDeny 表示权限回调拒绝工具调用，可携带拒绝消息与可选中断标志；本条只记录公开拒绝结果类型，不绕过托管权限规则或组织策略。 |
+| doc_sdk_python_permission_update | PermissionBoundary | PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration | official-public-docs-derived | PermissionUpdate 描述程序化权限更新操作，可覆盖规则增删替换、模式、目录与目标设置位置；本条只记录公开配置类型，不记录规则合并、持久化或安全校验内部实现。 |
+| doc_sdk_python_permission_rule_value | PermissionBoundary | PermissionRuleValue: tool-name rule content carried by a permission update | official-public-docs-derived | PermissionRuleValue 是权限更新携带的单条规则值，包含工具名与可选规则内容；本条只记录公开规则值结构，不推断规则匹配顺序、通配符解析或缓存行为。 |
+| doc_sdk_ts_v2_create_session | 代理 SDK | unstable_v2_createSession(): TypeScript V2 session API creates a multi-turn SDKSession | official-public-docs-derived | unstable_v2_createSession() 创建用于多轮对话的 TypeScript V2 SDKSession；该 V2 会话 API 不支持全部 V1 功能，本条只记录公开方法用途与边界，不记录内部会话进程实现。 |
+| doc_sdk_ts_v2_resume_session | 代理 SDK | unstable_v2_resumeSession(): TypeScript V2 resumes an existing session by ID | official-public-docs-derived | unstable_v2_resumeSession() 按会话 ID 恢复既有 TypeScript V2 会话；该方法属于已移除预览 API，本条只记录公开恢复入口，不记录 transcript 存储、状态还原或缓存内部实现。 |
+| doc_sdk_ts_v2_prompt | 代理 SDK | unstable_v2_prompt(): TypeScript V2 one-shot convenience query function | official-public-docs-derived | unstable_v2_prompt() 是 TypeScript V2 单轮查询便捷函数，用于不需要保持会话的一次性提示；本条只记录公开方法用途，不记录流式响应、消息类型或后台任务内部实现。 |
+| doc_sdk_ts_v2_sdk_session | 代理 SDK | SDKSession V2 interface: sessionId, send(), stream() and close() lifecycle methods | official-public-docs-derived | SDKSession 是 TypeScript V2 会话接口，暴露只读 sessionId、send()、stream() 与 close() 生命周期方法；本条只记录公开接口边界，不记录会话生命周期进程、消息队列或清理内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -8083,6 +8098,21 @@
 | 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity | 集成 | PushNotification 桌面/手机推送通知工具 | 推送通知状态修复挂到既有 PushNotification 工具。 |
 | Capability | instance_of | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | 集成 | Workflow 动态工作流工具 | Workflow 后台资源清理挂到既有 Workflow 工具生命周期条目。 |
+| AgentSDK | instance_of | SdkMcpTool[Any]: Python @tool decorator return type for typed custom MCP tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | SystemPromptCustom: explicit custom system prompt option type | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | SystemPromptFile: file-backed system prompt option type | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | ToolsPreset: preset built-in tool configuration TypedDict for ClaudeAgentOptions.tools | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | ToolPermissionContext: callback context passed to Python can_use_tool permission handler | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | PermissionResult: union result returned by Python tool permission callback | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | PermissionResultAllow: allow callback result with optional updated tool input | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | PermissionResultDeny: deny callback result with message and optional interrupt flag | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | PermissionRuleValue: tool-name rule content carried by a permission update | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | unstable_v2_createSession(): TypeScript V2 session API creates a multi-turn SDKSession | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | unstable_v2_resumeSession(): TypeScript V2 resumes an existing session by ID | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | unstable_v2_prompt(): TypeScript V2 one-shot convenience query function | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | SDKSession V2 interface: sessionId, send(), stream() and close() lifecycle methods | 类到实例的层级归类关系，供按类查询其全部实例 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
