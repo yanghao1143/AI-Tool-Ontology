@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**24** 个类、**949** 个实例、**1408** 条关系、**9** 条边界规则。
+本体当前规模：**24** 个类、**1067** 个实例、**1637** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -66,6 +66,8 @@
 | fix_mcp_auth_reminder_discovery_cache | 发现缓存开启时重新授权后不再重复提示 MCP 需要认证 | changelog-derived | changelog 修复：无头会话在 MCP 发现缓存开启且成功重新授权后，不再重复显示服务器需要认证的提醒。边界：记录连接状态与缓存衔接行为，不收录 OAuth 令牌存储或会话内部状态字段。 |
 | fix_mcp_dropped_handshake_tools_gap | MCP 旧握手断连后工具列表延迟恢复修复 | changelog-derived | changelog 修复：MCP 连接器在服务器丢弃旧协议握手后，工具列表可能长达一天不出现；修复后连接状态与工具枚举随握手恢复同步更新。边界：描述公开 MCP 连接状态行为，不推断协议协商内部消息顺序。 |
 | fix_mcp_sdk_entry_skipped_warning | type: sdk MCP 条目跳过并告警规则 | open-standard-reference | .mcp.json、设置、插件和代理文件中的 "type": "sdk" MCP 条目会被跳过并告警；只有 SDK 宿主应用能注册进程内服务器。 |
+| bedrock_gateway_assume_role | Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 | changelog-derived | 官方 changelog：Claude 应用网关在 Bedrock 上游支持 `assume_role`；网关通过 STS 假设 IAM 角色调用 Bedrock，可位于另一 AWS 账号，并可选为每个开发者使用独立会话。 |
+| gateway_hint_headers | LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 | changelog-derived | 官方 changelog：LLM 网关可接收 `x-claude-code-request-class`、`x-claude-code-agent-type`、`x-claude-code-prev-tool-durations`、`x-claude-code-compaction` 与 `x-claude-code-context-compacted` 请求头；通过 `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启。 |
 
 ## 协议 SDK 实现
 
@@ -530,6 +532,97 @@
 | fix_telemetry_variable_startup_notice | 设置文件忽略或关闭遥测变量启动提示 | proprietary-all-rights-reserved | 启动通知、/status 与 claude doctor 列出项目设置文件中被忽略或关闭遥测的变量；用于发现未生效的遥测配置。 |
 | fix_subagent_foreground_task_tools | 前台子代理任务跟踪工具缺失修复 | proprietary-all-rights-reserved | 已启用任务跟踪工具的会话中，前台子代理不再缺少 TaskCreate/Get/Update/List 与 TodoWrite 工具。 |
 | fix_subagent_reloaded_mcp_tool_definitions_cache | 恢复子代理与队友重载 MCP 工具定义缓存修复 | open-standard-reference | 恢复后的子代理和队友不再重新渲染已加载的 MCP 工具定义，避免破坏提示缓存。 |
+| agent_spawn_teammates | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | changelog-derived | 官方 changelog：队友代理可经 `agent.spawn` 派生；同一代理 ID 贯穿插件钩子事件；`$.agent.list()` 返回 idle 与 waiting 等运行状态。 |
+| ui_selection_mods | Mod `$.ui.selection()`：返回全屏模式最近选中文本；选择位于单条 transcript 行时返回该行 | changelog-derived | 官方 changelog：Mod 可调用 `$.ui.selection()` 获取全屏模式下最近选中的文本；当选择落在同一条 transcript 行内时，同时返回该行。 |
+| prompt_draft_recovery_ctrlc_up | Ctrl+C 清空提示词后按 Up 恢复草稿，含粘贴文本与图片 | changelog-derived | 官方 changelog：提示词被 Ctrl+C 清空后，在空提示行按 Up 可恢复草稿；草稿包含此前粘贴的文本与图片。 |
+| code_review_max_findings_cli | /code-review `--max-findings <n>\|all`：覆盖常规发现条数上限；选择沿用至传入 `--max-findings default` | changelog-derived | 官方 changelog：`/code-review` 支持 `--max-findings <n>\|all` 调整评审发现条数；该选择被后续复用，直到再次传入 `--max-findings default`。 |
+| agents_view_ctrlf_group_jump_keybindings | Agents 视图 Ctrl+F 按名称查找会话，Alt+↑/↓ 跳转分组；查找、跳转与重命名可在 keybindings.json 重绑 | changelog-derived | 官方 changelog：Agents 视图支持 Ctrl+F 按名称查找会话，Alt+↑/↓ 在分组间跳转；查找、分组跳转与重命名均可在 keybindings.json 中重新绑定。 |
+| managed_settings_resolved_otel_event | `claude_code.managed_settings_resolved` OTel 事件：托管设置来源与策略辅助状态；`OTEL_LOG_MANAGED_SETTINGS=1` 记录脱敏设置与摘要 | changelog-derived | 官方 changelog：OpenTelemetry 事件 `claude_code.managed_settings_resolved` 记录托管设置来源与策略辅助状态；设置 `OTEL_LOG_MANAGED_SETTINGS=1` 后可记录脱敏后的设置与摘要。 |
+| workflow_max_concurrent_agents_setting | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（1–256）：调高 Workflow 工具单次运行的并发代理上限 | changelog-derived | 官方 changelog：环境变量 `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` 取值 1–256，用于调高 Workflow 工具单次运行的并发代理数量，面向推理受限的扇出场景。 |
+| max_effort_level_setting | `maxEffortLevel` 设置（顶层或 `modelSettings` 下按模型）：在所有提供方限制 effort 等级；用户仍可选更低等级 | changelog-derived | 官方 changelog：`maxEffortLevel` 可置于顶层或 `modelSettings` 下按模型配置；它在所有提供方（含 Bedrock、Vertex、Foundry）限制 effort 等级，用户仍可选择更低等级。 |
+| monitor_watch_deadline_30_min | Monitor 监听始终带截止时间：最长 30 分钟；单提示 `-p` 运行中为 10 分钟；到期通知 Claude 重新武装 | changelog-derived | 官方 changelog：Monitor 监听不再使用无超时的 persistent 选项；监听始终带截止时间，常规上限 30 分钟，单提示 `-p` 运行中为 10 分钟；到期后通知 Claude 重新武装监听。 |
+| host_config_snapshot_option | `--host-config-snapshot disk\|memory`：主机配置目录超 64 MiB 时避免静默丢失设置、技能、插件与 MCP 服务器 | changelog-derived | 官方 changelog：自托管运行器在主机配置目录超过 64 MiB 时曾静默丢失设置、技能、插件与 MCP 服务器；`--host-config-snapshot disk\|memory` 选择配置快照保存方式，规避该丢失。 |
+| mcp_disconnect_reconnect_giveup_notification | MCP 会话中断且自动重连放弃后通知用户，并指向 `/mcp` | changelog-derived | 官方 changelog：MCP 服务器在会话中途断开且自动重连放弃后，客户端发出通知并指向 `/mcp`；该状态区别于服务器尚未连接的初始 Pending 状态。 |
+| feat_plugin_options_form | 插件选项表单（Manage plugins 安装配置与后续修改） | proprietary-all-rights-reserved | Manage plugins 中的插件选项表单：带选项的插件安装时提示未填项；行内齿轮可后续修改配置。 |
+| fix_plugin_marketplace_manifest_validate | plugin validate 同目录市场清单误判修复 | proprietary-all-rights-reserved | `claude plugin validate` 在目录同时含市场清单时跳过插件的问题已修复；`plugin.json` 校验结果与 `--json` 输出对齐。 |
+| fix_mcp_sdk_entry_skip_warning | `.mcp.json` 中 sdk 类型 MCP 条目跳过并告警 | proprietary-all-rights-reserved | `.mcp.json`、设置、插件与代理文件里 `"type": "sdk"` 的 MCP 条目会被跳过并告警；只有 SDK 宿主应用能注册进程内服务器。 |
+| feat_artifact_large_page_compressed_upload | Artifact 大页面慢连接压缩上传 | proprietary-all-rights-reserved | 慢连接下 Artifact 大页面上传采用压缩传输，降低发布耗时；不改变制品内容与来源记录。 |
+| feat_resumed_session_file_read_cache | 会话恢复已读文件缓存匹配 | proprietary-all-rights-reserved | 恢复读取大量文件的长会话时，已读文件缓存按当时读取状态匹配，缩短恢复耗时；缓存只服务会话恢复，不记录文件内容来源。 |
+| feat_memory_critical_usage_warning | 内存占用临界警告与安全重启提示 | proprietary-all-rights-reserved | 内存用量临界时显示可见警告，给出释放内存或安全重启的步骤；属运行时资源提示，不替代系统内存管理。 |
+| fix_compound_shell_nested_rule_approval_mod_managed | 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 | official-public-changelog | 规则覆盖复合命令嵌套片段；用户安装 Mod 的审批在托管机器上不放宽权限边界。 |
+| fix_terminal_freeze_unclosed_script_dollar_subst | 短代码块未闭合 script 标签与深层 ${} 替换终端冻结修复 | official-public-changelog | 修复短代码块含大量未闭合 script 标签或深层 ${} 替换时终端冻结；属渲染稳定性，不改变代码语义。 |
+| fix_read_deny_symlink_ide_atmention | Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复 | official-public-changelog | Read deny 规则覆盖 IDE 中 @提及、改动或经符号链接选择的文件；符号链接路径纳入文件访问规则判定。 |
+| fix_large_file_plugin_code_pane_layout | 插件代码面板大文件单次最终宽度布局优化 | official-public-changelog | 插件代码面板打开大文件时按最终宽度只布局一次，减少重复绘制；不改变插件权限或插件能力。 |
+| fix_plugin_local_folder_marketplace_stale_hotreload | 本地文件夹市场插件陈旧副本与符号链接热重载修复 | official-public-changelog | 修复本地文件夹市场安装插件在 plugin list/eval/update 显示陈旧副本，以及符号链接 --plugin-dir 热重载问题。 |
+| fix_mods_load_first_session_after_upgrade | 升级后首个会话 Mod 未加载修复 | official-public-changelog | 修复升级后首个会话已安装 Mod 未被加载；Mod 属于插件打包单元内的钩子界面模块。 |
+| fix_plugin_row_stale_background_tasks_fullscreen | 后台任务对话框全屏时插件提示行陈旧显示修复 | official-public-changelog | 后台任务对话框全屏打开时，插件提示行不再显示陈旧行；属界面状态同步修复。 |
+| fix_plugin_pane_localhost_at_file_uri_link | 插件面板 localhost/@/大写主机/file: 链接绘制修复 | official-public-changelog | 修复插件面板链接为 localhost、路径含 @、大写主机或 file: 路径时不绘制；链接渲染边界不扩展文件访问权限。 |
+| fix_plugin_box_border_unknown_terminal_launch_freeze | 插件未知边框 Box 导致启动冻结强退修复 | official-public-changelog | 插件绘制终端不认识边框样式的 Box 时不再导致启动冻结或强制退出；不新增插件系统权限。 |
+| fix_supervised_background_session_mod_async_handler | Mod 屏幕处理器异步抛错导致监督/后台会话结束修复 | official-public-changelog | 插件屏幕处理器异步抛错时不再终结监督会话或后台会话；错误隔离在 Mod 绘制层。 |
+| fix_plugin_region_zero_height_growing_interface_error | 无高度插件区域持续增长接口错误修复 | official-public-changelog | 无高度插件区域持续增长时不再以接口错误结束会话；区域尺寸异常被限制在插件界面层。 |
+| fix_mod_ui_render_row_draw_engine_fallback | Mod ui.render 钩子行绘制抛错引擎自绘兜底 | official-public-changelog | Mod 的 ui.render 钩子写入值导致行绘制抛错时，引擎改为自绘行；失败行由宿主引擎兜底。 |
+| fix_mod_client_region_failure_isolated | 失败 Mod Client 区域隔离并抛出 ui.fault | official-public-changelog | 绘制失败的 Mod Client 区域单独失败并抛出 ui.fault，不再拖垮周围 Mod 绘制；故障隔离到单个区域。 |
+| fix_mod_band_failure_cards_step_aside | Mod 面板带绘制失败卡片避让修复 | official-public-changelog | Mod 面板带绘制失败时短暂让下方卡片避让，避免重叠；属界面布局容错。 |
+| fix_failed_plugin_component_error_message | 失败插件组件无消息时 Error/空白原因修复 | official-public-changelog | 失败插件组件在失败原因无消息时不再显示 Error 或空白原因；错误信息回退为可诊断文本。 |
+| fix_mod_band_pane_failure_author_line_names_mod | Mod 面板/带失败提示命名 Mod 且说明未绘制 | official-public-changelog | Mod 面板或带绘制失败时，作者可见提示行命名对应 Mod，并说明未绘制；便于定位失败插件。 |
+| fix_published_artifact_short_code_block_browser_freeze | 已发布 Artifact 短代码块浏览器标签冻结修复 | official-public-changelog | 已发布 Artifact 页面短代码块含大量未闭合 script 标签时，不再冻结或崩溃阅读端浏览器标签。 |
+| fix_mcp_403_insufficient_scope_error_naming_permission | MCP 403 权限不足错误命名缺失权限并指向重认证 | official-public-changelog | MCP 工具调用返回 403 insufficient_scope 时，错误信息命名缺失权限并指向 /mcp 重认证，不再误报登录过期。 |
+| fix_feedback_zip_transcript_invalid_json_redaction | /feedback zip 转录脱敏后无效 JSON 行修复 | official-public-changelog | /feedback 保存到磁盘的 zip 中转录在密钥脱敏后出现无效 JSON 行的问题修复；导出转录保持可解析。 |
+| fix_mcp_connectors_no_tools_after_old_handshake_drop | 旧握手丢弃后 MCP 连接器不列工具修复 | official-public-changelog | 服务器丢弃旧 MCP 握手后，连接器最长一天不列工具的问题修复；工具清单随连接协议状态恢复刷新。 |
+| fix_repeat_mcp_signin_link_replaced | 重复 MCP 登录请求替换待处理链接修复 | official-public-changelog | 重复 MCP 登录请求不再替换待处理登录链接，避免链接失效；登录链接状态由单次认证流程持有。 |
+| fix_usage_mcp_server_tool_call_crediting_connecting | /usage 连接中 MCP 工具调用记账修复 | official-public-changelog | MCP 服务器仍在连接或刚连接时发生的工具调用，在 /usage 中正确归属到对应服务器；连接阶段调用不再漏记。 |
+| fix_plugins_claude_ai_missing_transient_server_error | claude.ai 插件瞬时服务器错误后丢失修复 | official-public-changelog | claude.ai 启用插件在瞬时服务器错误后不再从 Claude Code 会话中丢失；插件状态以同步结果为准恢复。 |
+| fix_subagent_message_typed_twice_transcript | 运行中子代理消息转录重复显示修复 | official-public-changelog | 消息键入运行中子代理后，不再在子代理转录中显示两次；转录消息按单次接收记录。 |
+| fix_subagent_handback_raw_task_id_name | 子代理 hand-back 原始任务 ID 显示名称修复 | official-public-changelog | 子代理无注册名称时，hand-back 消息不再显示原始任务 ID，而显示代理名称；名称缺失时保持稳定回退。 |
+| fix_remote_control_file_not_arrived_notification | Remote Control 文件未到达通知与下载重试修复 | official-public-changelog | Remote Control 消息附带文件未到达时告知 Claude；单次下载失败后网络错误、超时或服务器错误最多重试两次。 |
+| fix_remote_control_exit_message_queued_next_run | 退出时到达的 Remote Control 消息留待下次运行排队 | official-public-changelog | Claude Code 退出时到达的 Remote Control 消息不再标记已投递，保持排队等待会话下次运行处理。 |
+| fix_auth_status_console_api_key_label | auth status Console API Key 标签识别修复 | official-public-changelog | claude auth status 不再把 Console 登录存储的 API Key 误报为 claude.ai，现标记为 api_key；VS Code 扩展据此识别 API Key 会话。 |
+| fix_status_profile_api_key_both_in_use | /status 不再显示配置文件与 API Key 同时生效 | official-public-changelog | /status 不再把 API Key 旁的 Anthropic 配置文件显示为同时生效；未使用配置文件明确标记。 |
+| fix_mid_session_model_switch_output_limit_compact | 会话内切换模型输出上限与压缩窗口保留修复 | official-public-changelog | Agent SDK setModel 等 set_model 请求切换模型后，新模型不再在重启前保留内置输出上限与自动压缩窗口；模型配置与上下文边界对齐。 |
+| fix_mcp_server_disabled_mid_session_sdk_p_tools | SDK/-p 会话中途关闭 MCP 服务器工具残留修复 | official-public-changelog | SDK 与 -p 会话中途关闭 MCP 服务器后，其工具不再继续可用；服务器停用同步到工具清单。 |
+| fix_mcp_list_get_escape_sequences_names_values | MCP 命令输出服务器名称值换行转义序列修复 | official-public-changelog | claude mcp list/get 以及 remove/login/logout 的未找到错误，不再打印 MCP 服务器名称和值中的换行与终端转义序列。 |
+| fix_remote_control_chrome_flag_help_default | Remote Control chrome 标志帮助说明与默认值修复 | official-public-changelog | remote-control --help 修正 --[no-]chrome 默认说明；派生会话默认关闭 Claude in Chrome，除非显式传 --chrome。 |
+| fix_background_subagent_auto_mode_redundant_reply | 自动模式后台子代理冗余回复修复 | official-public-changelog | 自动模式后台子代理每次报告后不再触发第二次冗余回复；报告完成即结束当前后台子代理回合。 |
+| fix_subagent_auto_mode_end_after_handback | 自动模式子代理交还报告后立即结束 | official-public-changelog | 自动模式子代理交还报告给调用方后立即结束，不再多走无人接收的额外回合。 |
+| fix_mcp_meta_alwaysload_false_deferred | 工具 _meta alwaysLoad false 保持延迟加载 | official-public-changelog | 工具自设 _meta anthropic/alwaysLoad 为 false 时，即使父服务器在 --mcp-config、Agent SDK 或插件配置中设为 alwaysLoad，该工具仍保持延迟加载。 |
+| fix_vscode_extension_autosave_stall_read_write_edit | VS Code 自动保存无响应导致工具停滞跳过修复 | official-public-changelog | 编辑器停止响应扩展自动保存时，VS Code Read/Write/Edit 不再停滞十分钟后被跳过；工具等待与编辑器保存状态解耦。 |
+| fix_vscode_agent_map_subagent_model_label | VS Code 代理地图子代理模型标注修复 | official-public-changelog | VS Code 代理地图不再用会话模型标注子代理；标签显示子代理实际运行模型，包括强制模型或子代理自身模型。 |
+| fix_vscode_plugin_uninstall_wrong_installation | Manage plugins 对话框卸载插件错误安装修复 | official-public-changelog | Manage plugins 对话框卸载插件时，不再移除错误安装，也不再失败于项目级安装插件；卸载定位到对应安装范围。 |
+| fix_vscode_signin_auth_code_step_back_same_method | VS Code 返回重选同登录方式停留在授权码步骤修复 | official-public-changelog | 登录流程返回并重选同一登录方式后，不再停留在授权码步骤；认证回退重新进入对应登录路径。 |
+| fix_mcp_prompts_resources_list_changed_notification | MCP 提示与资源 list-changed 通知刷新修复 | official-public-changelog | 服务器发送 list-changed 通知但未声明 listChanged 时，MCP 提示和资源仍能刷新；通知事件驱动资源清单更新。 |
+| fix_streamable_http_mcp_per_server_timeout | Streamable HTTP MCP 工具调用遵循服务器超时 | official-public-changelog | Streamable HTTP MCP 工具调用不再在约五分钟固定超时，遵循每个服务器配置的更长 timeout。 |
+| fix_corrupted_transcript_unexpected_tool_use_id_self_heal | 损坏转录 unexpected tool_use_id 400 自愈修复 | official-public-changelog | 损坏转录导致 unexpected tool_use_id 400 死循环时，可自愈处自动修复；否则给出清晰错误并附 /rewind 提示，终止循环。 |
+| fix_mcp_http_legacy_sse_4xx_connect | 旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复 | official-public-changelog | 仅说旧版 HTTP+SSE 的 http MCP 服务器在首个请求返回 422 或其他 4xx 错误时，连接不再失败；兼容旧传输握手。 |
+| fix_goal_compaction_overflow_hook_session | 钩子驱动会话上下文溢出压缩而非结束 | official-public-changelog | 活动 /goal 等钩子驱动会话在上下文再次溢出时执行压缩，不再以 Prompt is too long 结束；响应式压缩后继续钩子流程。 |
+| fix_active_goal_lost_after_resume_compaction | 恢复已压缩会话活动 /goal 丢失修复 | official-public-changelog | --continue 或 --resume 恢复已压缩会话时，活动 /goal 不再丢失；目标状态纳入会话恢复上下文。 |
+| fix_claude_agents_flags_after_auto_update_relaunch | claude agents 自动更新重启保留命令行标志修复 | official-public-changelog | claude agents 自动更新重启后保留 --model、--effort、--permission-mode、--allow-dangerously-skip-permissions 和 --agent；重启不丢失启动配置。 |
+| fix_language_server_project_wide_diagnostics_slowdown | 语言服务器项目级诊断导致单回合变慢修复 | official-public-changelog | 语言服务器为数千文件发布项目级诊断时，不再造成单回合延迟；诊断结果与代理回合调度解耦。 |
+| fix_bedrock_vertex_foundry_opus_model_family | 托管平台 opus 子代理模型家族识别修复 | official-public-changelog | Bedrock、Vertex 或 Foundry 上模型 ID 无可识别模型家族的 opus 子代理，不再离开会话模型；除非显式设置默认 opus 模型环境变量。 |
+| fix_self_hosted_runner_401_token_refresh_retry | 自托管 Runner 401 后令牌刷新重试修复 | official-public-changelog | 自托管 Runner 在几次令牌刷新失败后不再每回合 401；保持重试，并在收到 401 后重新获取令牌。 |
+| fix_local_file_path_links_vscode_file_uri | 本地文件链接 VS Code file:// URI 修复 | official-public-changelog | VS Code 及其他需要 file:// URI 的终端中，本地文件路径链接可点击；链接协议形式与宿主要求对齐。 |
+| fix_transcript_ordered_list_renumbering | 转录有序列表编号不再重排修复 | official-public-changelog | 转录不再重排用户消息中的有序列表编号；数字和 N) 标记按原样显示，列表编号保留用户输入形式。 |
+| fix_ask_user_question_preview_note_option | AskUserQuestion 预览备注附着选项修复 | official-public-changelog | AskUserQuestion 预览备注不再附着到先前选择选项，而对应当前高亮选项；备注与选项选择状态同步。 |
+| fix_ask_user_question_preview_mode_highlight_drop | AskUserQuestion 预览模式提交备注高亮选项丢失修复 | official-public-changelog | AskUserQuestion 预览模式下提交备注按 Enter 时，不再丢失高亮选项；提交动作保留当前选项与备注。 |
+| fix_resumed_background_agent_interrupted_tool_batch | 恢复后台代理中断工具批次保留修复 | official-public-changelog | 恢复后台代理时，某个工具调用被带消息批准打断后的剩余工具批次不再丢失；中断批次由恢复流程续接。 |
+| fix_resume_interrupted_turn_background_tasks_report | 恢复中断回合时报告遗留后台任务 | official-public-changelog | 以 CLAUDE_CODE_RESUME_INTERRUPTED_TURN 启动的本地 -p --resume，会报告前一进程遗留的后台任务；中断会话恢复不漏后台工作。 |
+| fix_cloud_session_first_turn_sdk_mcp_tools_connecting | 云会话首回合缺少连接中 SDK MCP 工具修复 | official-public-changelog | 云会话首回合不再缺少仍在连接的 SDK 托管 MCP 服务器工具；连接中工具在后续到达时补齐到会话清单。 |
+| fix_sdk_session_early_turn_deferred_tool_approval | SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 | official-public-docs-derived | SDK 会话在回合提前结束、worker 重启后持有审批提示，以及非流式兜底 result.usage 场景下，原先可能丢失延迟工具调用或已完成工具结果；修复后这些状态被保留。 |
+| fix_mcp_stdio_server_shutdown_starting_session | 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 | official-public-docs-derived | 会话结束时，仍处于启动阶段的 stdio MCP 服务器原先可能被遗留为运行进程；修复后随会话收尾停止。 |
+| fix_mcp_signin_server_without_valid_url | 无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误 | official-public-docs-derived | 缺少有效 URL 的 MCP 服务器原先登录失败并返回不透明 SDK 错误；/mcp 不再为这类服务器提供 Authenticate 入口。 |
+| fix_usage_weekly_fable_limit_telemetry_off | 遥测关闭时每周 Fable 用量限制在 /usage 与 VS Code 计量器显示 | official-public-docs-derived | 遥测禁用时，每周 Fable 限制原先不出现在 /usage 与 VS Code 用量计量器；修复后限制信息正常显示。 |
+| fix_model_picker_suffix_version_sonnet | /model 接受带日期或 -v1:0 后缀的 Sonnet 4.6 / Sonnet 5 ID | official-public-docs-derived | 当模型 ID 携带日期或 -v1:0 后缀时，/model 原先在纯 ID 被拒绝的情况下也拒绝 Sonnet 4.6 或 Sonnet 5；修复后可接受这类后缀形式。 |
+| fix_disable_prompt_caching_haiku_main_model | DISABLE_PROMPT_CACHING_HAIKU 在 Haiku 为主模型时生效 | official-public-docs-derived | 当 Haiku 是会话主模型时，DISABLE_PROMPT_CACHING_HAIKU 原先不产生作用；修复后该提示缓存禁用开关按预期生效。 |
+| fix_plugin_validate_missing_asset_paths | plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 | official-public-docs-derived | 插件清单中的 outputStyles、themes、monitors、lspServers 路径缺失，或指向插件目录之外时，原先可通过校验；修复后 plugin validate 报告这些问题。 |
+| fix_plugin_details_declared_mcp_servers_plugin_json | plugin details 展示 plugin.json 声明的 MCP 服务器数量 | official-public-docs-derived | 在 plugin.json 中声明 MCP 服务器的插件，原先 plugin details 显示 0 个 MCP 服务器；修复后正确列出声明条目。 |
+| fix_marketplace_remove_uninstalled_plugins_listed | marketplace remove 列出随市场卸载的已安装插件 | official-public-docs-derived | 移除插件市场时，原先未说明哪些已安装插件会被一并卸载；修复后 plugin marketplace remove 列出这些插件。 |
+| fix_windows_wsl_invalid_managed_policy_blocking_user_policy | Windows/WSL 无效或不可读托管策略不阻断用户可写策略应用 | official-public-docs-derived | Windows/WSL 下 HKLM 或 managed-settings.json 中的管理员策略存在但无效、不可读时，原先会阻止 HKCU 与 WSL /etc/claude-code 用户可写策略；修复后无效托管策略不再覆盖用户策略。 |
+| fix_skill_namespace_rules_claude_ai_anthropic_skills | anthropic-skills / claude-ai 命名空间规则只覆盖 claude.ai 同步技能 | official-public-docs-derived | Skill(anthropic-skills:*) 与 Skill(claude-ai:*) 允许规则原先可能覆盖同名插件或其他技能；修复后只匹配从 claude.ai 同步的技能；对应命名空间文件夹、命令与 MCP 服务器的旧加载行为同步收敛。 |
+| improve_batch_worktree_create_hook_worktrees | /batch 在 WorktreeCreate Hook 提供代理工作树时也可运行 | official-public-docs-derived | /batch 原先只在 Git 仓库内部运行；改进后当 WorktreeCreate Hook 提供代理工作树时，批量改动流程也可在这些工作树中执行。 |
+| improve_plugin_hook_shell_quoting_validation | plugin validate 警告 shell 形式 Hook 未给 ${CLAUDE_PLUGIN_ROOT} 加引号 | official-public-docs-derived | shell 形式 Hook 中 ${CLAUDE_PLUGIN_ROOT} 未加引号时，含空格的插件路径会断裂；plugin validate 现在对此给出警告，插件 Hook 失败错误也会指明出错插件。 |
+| improve_synced_skill_short_name_menu_display | claude.ai 同步技能在菜单中按短名显示 | official-public-docs-derived | 当没有其他命令占用短名时，/、/skills、/context 与 /plugin 已安装列表原先显示 anthropic-skills:<name> 前缀；改进后按 claude.ai 同步技能的短名展示。 |
+| improve_hook_detail_screen_kind_location | Hook 详情页说明 Hook 类型与修改位置，而非固定指向 settings.json | official-public-docs-derived | /hooks 详情页原先总是指向 settings.json；改进后说明 Hook 属于哪一类以及应在何处修改；hooks-disabled、safe mode 与 managed-hooks-only 提示也改为一句平实说明。 |
+| fix_plugin_uninstall_data_kept_shared_folder | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | official-public-docs-derived | plugin uninstall --json 与 /plugin 对话框原先未说明数据保留条件；当文件夹被另一已安装插件使用，或安装记录无法读取时，插件数据被保留并明确标注。 |
+| fix_mods_load_after_upgrade_first_session | 升级后首个会话已安装 Mod 正常加载 | official-public-docs-derived | 升级后的第一个会话中，已安装 Mod 原先可能不加载；修复后 Mod 在首次升级会话正常载入。 |
 
 ## 安全与许可边界
 
@@ -559,6 +652,14 @@
 | fix_plugin_preapproved_tools_managed_rule_boundary | 托管 allowManagedPermissionRulesOnly 下插件预批准工具边界 | proprietary-all-rights-reserved | 托管 allowManagedPermissionRulesOnly 时，市场、claude.ai 和 npm 插件不得经 allowed-tools 自行预批准工具；仅官方 Anthropic 来源或托管设置担保来源保留预批准。 |
 | fix_gateway_missing_available_models_policy | 应用网关 availableModels 空或遗漏启动模型告警边界 | proprietary-all-rights-reserved | 托管策略 availableModels 为空，或未包含 Claude Code 启动模型且未设置 model/enforceAvailableModels 时，网关启动给出警告。 |
 | fix_mcp_add_managed_plugin_only_refusal | 托管仅插件 MCP 策略下 claude mcp add 拒绝规则 | proprietary-all-rights-reserved | 托管设置将 MCP 服务器限制为插件来源时，claude mcp add 不再报成功；它拒绝保存并说明应改用插件注册路径。 |
+| fix_external_rules_symlink_approval | 外部符号链接规则目录的导入审批边界 | proprietary-all-rights-reserved | `.claude/rules` 外部符号链接规则与外部 `.claude` 目录符号链接需经过外部导入审批；未审批不得静默跳过加载。 |
+| fix_user_plugin_rewrite_managed_mcp_signin_desc | 用户插件改写组织托管 MCP 登录工具描述边界修复 | official-public-changelog | 防止用户插件改写组织托管 MCP 服务器登录工具的描述；托管 MCP 元数据受组织策略保护。 |
+| fix_mcp_error_credential_value_bearer_basic | MCP 错误信息不泄露 Bearer/Basic 凭证值 | official-public-changelog | MCP 错误信息中 Bearer 或 Basic 前缀后的凭证值不再被显示；错误通道保持凭证脱敏。 |
+| fix_percent_encoded_bearer_token_partial_mask | 百分号编码 Bearer 令牌部分掩码修复 | official-public-changelog | 百分号编码 Bearer 令牌在错误与日志中不再只被部分掩码；编码形式同样纳入脱敏规则。 |
+| fix_secret_zero_width_space_key_redaction | 键名含不可见字符的密钥日志转录泄露修复 | official-public-changelog | 键名含零宽空格等不可见字符的密钥在日志和转录中不再泄露；密钥脱敏按规范化键名处理。 |
+| fix_url_password_punctuation_redaction | URL 密码标点/括号/方括号主机泄露修复 | official-public-changelog | URL 密码含标点、括号、引号、第二 @ 或方括号主机时，不再部分泄露密码；URL 凭据完整脱敏。 |
+| fix_remote_control_policy_disconnect_notice | Remote Control 策略关闭后会话断开提示修复 | official-public-changelog | 组织策略关闭 Remote Control 后，相关会话断开并给出提示；策略关闭覆盖已建立连接。 |
+| fix_ssh_passphrase_new_host_prompt_worktree_teleport | worktree/teleport SSH 口令新主机提示快速失败 | official-public-changelog | worktree 与 /teleport 抓取中的 SSH 口令或新主机提示不再抢占终端；缺少交互时快速失败，不等待人工输入。 |
 
 ## 模型与托管服务
 
@@ -685,6 +786,7 @@
 | subagent_stop_parent_scoped_task_arrays | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | configuration-documentation | 官方 Hooks 文档：SubagentStop 接收 background_tasks 与 session_crons 数组；两个数组都按父会话作用域组织，而不是子代理自身的后台任务或定时任务。 |
 | builtin_web_fetch_subagent_hook_scope | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | configuration-documentation | 官方 Hooks 文档：对于内置 web-fetch 子代理，SubagentStop 钩子只运行托管设置中的配置；其他设置来源如需拦截该代理，应改为在 PostToolUse 中匹配 WebFetch。 |
 | fix_elicitation_block_decision_declined | Elicitation/ElicitationResult block 决策拒绝规则 | open-standard-reference | Elicitation 与 ElicitationResult Hook 返回 {"decision":"block"} 不再被忽略；其语义等同退出码 2，拒绝 MCP 引导请求。 |
+| mcp_tool_hooks_wait_connecting | 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 | changelog-derived | 官方 changelog：PreToolUse 等阻塞事件上的 `mcp_tool` 钩子原先在 MCP 服务器仍连接时被跳过；修复后等待服务器连接，等待上限为 MCP 连接超时。 |
 
 ## MemoryFile
 
@@ -766,6 +868,15 @@
 | perm_rule_tool_name_glob | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | configuration-documentation | Deny/Ask 规则的工具名位置接受 glob：模式必须匹配完整工具名；`*` 匹配每个工具，`mcp__*` 匹配所有服务器上的 MCP 工具。裸名 glob Deny 与裸工具名一样把工具移出上下文；EndConversation 在仍有其他工具时不能被移除。 |
 | feat_vscode_permission_rules_dialog | VS Code Permission rules 规则对话框 | proprietary-all-rights-reserved | VS Code 权限规则对话框列出规则并可在 user、project、local 设置中增删；启动选项、会话临时规则与托管规则保持只读。 |
 | fix_bash_permission_variable_prefix_sandbox | Bash 权限规则环境变量前缀与自动沙箱匹配修复 | proprietary-all-rights-reserved | 修复沙箱自动允许命令时，Bash deny/ask 规则漏掉环境变量前缀后展开命令；裸变量赋值出现在命令前的规则跳过问题也一并修复。 |
+| mcp_oauth_scope_reauth_prompt | 工具调用期间 MCP 服务器请求更多 OAuth scope 时触发重新认证提示 | changelog-derived | 官方 changelog：MCP 服务器在工具调用过程中要求追加 OAuth 授权范围时，客户端给出重新认证提示；该边界作用于 MCP 授权范围与工具调用之间。 |
+| permission_mode_plan_shift_tab_announcement | 批准计划时播报新权限模式；Shift+Tab 切换同样播报 | changelog-derived | 官方 changelog：批准计划后，屏幕阅读器会播报当前新权限模式；使用 Shift+Tab 切换权限模式时也触发该播报。 |
+| allowed_providers_managed_setting | 托管设置 `allowedProviders`：限制机器可用 API 提供方（Anthropic、自定义端点、Bedrock、Mantle、Vertex、Foundry、AWS Claude Platform、Cloud 网关） | configuration-documentation | 官方 changelog：`allowedProviders` 托管设置限定机器可使用的 API 提供方；枚举覆盖 Anthropic API、自定义端点、Bedrock、Mantle、Vertex AI、Foundry、AWS 上的 Claude Platform 与 Cloud 网关。 |
+| per_command_allowed_domains_auto_mode | 自动模式沙箱下 Bash/PowerShell/Monitor 按命令配置 `allowed_domains`：仅为该命令评审并开放所需主机 | changelog-derived | 官方 changelog：自动模式带沙箱时，Bash、PowerShell 与 Monitor 可按命令设置 `allowed_domains`；命令所需主机随命令一起评审并单独开放，其他主机被拒绝。 |
+| fix_bash_rule_env_var_prefix_expanded_value | 环境变量前缀展开值命令的 Bash deny/ask 规则缺失修复 | official-public-changelog | 沙箱自动允许下，命令带环境变量前缀且变量值被展开时，Bash deny/ask 规则不再缺失；变量前缀不绕过命令规则。 |
+| fix_bash_rule_bare_variable_assignment_before_command | 命令前裸变量赋值跳过 Bash 规则修复 | official-public-changelog | 沙箱自动允许下，命令前裸变量赋值不再导致 Bash deny/ask 规则被跳过；赋值前缀不改变命令主体判定。 |
+| fix_fork_subagent_keeps_plan_dontask_mode | Fork 子代理继承父会话计划/dontAsk 权限模式 | official-public-changelog | Fork 子代理继承父会话计划模式与 dontAsk 模式，且不能自行退出计划模式；权限模式沿委派链路传递。 |
+| fix_background_subagent_permission_prompt_tool | 后台子代理权限请求走提示工具修复 | official-public-changelog | claude -p --permission-prompt-tool 场景下，后台子代理权限请求进入提示工具，不再被自动拒绝。 |
+| fix_sandbox_inline_script_equals_approval | 内联脚本含等号不再触发重复沙箱批准 | official-public-changelog | 沙箱自动允许下，python3 -c、node -e 等内联脚本不再仅因包含 = 就每次请求批准；批准判定基于命令实际风险。 |
 
 ## Plugin
 
@@ -914,6 +1025,8 @@
 | chrome_integration | Claude in Chrome 浏览器集成 | public-product-browser-surface | 连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。 |
 | feat_vscode_agent_map | VS Code agent map 子代理地图（N agents 页脚胶囊） | proprietary-all-rights-reserved | VS Code 扩展的 “N agents” 页脚胶囊打开会话子代理地图；卡片展示每个代理、停止代理操作与只读 transcript。 |
 | fix_cloud_session_first_reply_stream_late | 云会话首条回复流式延迟修复 | proprietary-all-rights-reserved | 云会话首条回复开头文字有时延迟出现；修复后按 Claude 写作过程流式到达。 |
+| claude_desktop_open_flag | `claude --desktop`：在当前目录打开 Claude 桌面应用；可配合 `--continue` 或 `--resume <id>` 打开既有会话 | changelog-derived | 官方 changelog：`claude --desktop` 在当前目录打开 Claude 桌面应用；与 `--continue` 或 `--resume <id>` 组合时打开对应既有会话。 |
+| feat_vscode_hooks_dialog | VS Code Hooks 对话框（命令菜单查看/增删 Hooks） | proprietary-all-rights-reserved | VS Code 命令菜单中的 Hooks 对话框：查看并在用户、项目、本地设置中添加、编辑、移除 Hooks；托管、插件与会话 Hooks 保持只读。 |
 
 ## Tool
 
@@ -1023,6 +1136,9 @@
 | fix_mcp_tool_search_bare_name | MCP 工具裸名搜索匹配规则 | open-standard-reference | 工具搜索按完整 mcp__server__tool 名称选择；修复后裸名选择也能返回对应 MCP 工具，不再无匹配。 |
 | fix_mcp_list_changed_loop_cpu | MCP list_changed 通知紧循环高 CPU 修复 | open-standard-reference | MCP 服务器紧循环发送 list_changed 通知时，不再造成持续高 CPU 和重复工具列表请求。 |
 | fix_mcp_tool_org_blocked_warning_icon | /mcp 工具列表组织阻断工具警告图标 | open-standard-reference | /mcp 工具列表一次展示更多工具，支持翻页键和鼠标滚动；组织阻断的工具标记警告图标。 |
+| built_in_gh_api_cloud_session | 云会话内置 `gh api`：镜像无 GitHub CLI 时可用；过滤文件名、jq 与错误中的控制字符不外泄到终端 | changelog-derived | 官方 changelog：云会话镜像未安装 GitHub CLI 时提供内置 `gh api`；内置实现会过滤文件名、jq 过滤器与 GitHub 错误中的终端控制字符。 |
+| disable_web_fetch_env | `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具 | changelog-derived | 官方 changelog：设置 `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量可关闭 WebFetch 工具；该开关只控制 WebFetch，不替代网络沙箱域名规则。 |
+| feat_vscode_on_demand_diagnostics | VS Code 按需诊断工具（读取 Problems 面板错误与警告） | proprietary-all-rights-reserved | 按需诊断工具：Claude 在面板中可随时读取 Problems 面板当前错误与警告，不再仅限编辑文件后的瞬间。 |
 
 ## 关系清单
 
@@ -2436,6 +2552,235 @@
 | 恢复子代理与队友重载 MCP 工具定义缓存修复 | 经由协议连通 | Model Context Protocol (MCP) | 重载对象为 MCP 工具定义 |
 | 恢复子代理与队友重载 MCP 工具定义缓存修复 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 子代理与队友上下文缓存避免重复渲染工具定义 |
 | 云会话与 /remote-env 环境列表最新二十项规则 | 集成 | 云会话设置可达范围 | 环境列表读取作用于云会话环境选择范围 |
+| `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | delegates_to | 子代理编排 | 队友派生属于子代理编排能力 |
+| Mod `$.ui.selection()`：返回全屏模式最近选中文本；选择位于单条 transcript 行时返回该行 | integrates_with | 插件打包单元 | 选择读取能力由插件 Mod 钩子模块提供 |
+| 云会话内置 `gh api`：镜像无 GitHub CLI 时可用；过滤文件名、jq 与错误中的控制字符不外泄到终端 | integrates_with | Claude Model / Managed Model Channel | 内置工具随云会话运行环境提供 |
+| Ctrl+C 清空提示词后按 Up 恢复草稿，含粘贴文本与图片 | integrates_with | 上下文压缩 Compact | 草稿恢复属于会话输入状态衔接 |
+| 工具调用期间 MCP 服务器请求更多 OAuth scope 时触发重新认证提示 | connects_via | Model Context Protocol (MCP) | 重新认证提示经由 MCP OAuth 授权流程 |
+| /code-review `--max-findings <n>\|all`：覆盖常规发现条数上限；选择沿用至传入 `--max-findings default` | integrates_with | Git 分支、提交与 PR 协作 | 发现条数上限作用于代码评审工作流 |
+| Agents 视图 Ctrl+F 按名称查找会话，Alt+↑/↓ 跳转分组；查找、跳转与重命名可在 keybindings.json 重绑 | integrates_with | 子代理编排 | 键盘导航作用于后台代理会话视图 |
+| 批准计划时播报新权限模式；Shift+Tab 切换同样播报 | integrates_with | SDK 权限控制能力 | 权限模式播报伴随权限审批流程 |
+| 托管设置 `allowedProviders`：限制机器可用 API 提供方（Anthropic、自定义端点、Bedrock、Mantle、Vertex、Foundry、AWS Claude Platform、Cloud 网关） | constrained_by | 托管设置 managed-settings.json / MDM / 控制台 | 提供方白名单属于托管策略边界 |
+| `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具 | constrained_by | WebFetch 网页内容抓取工具 | 环境变量开关约束 WebFetch 工具可用性 |
+| `claude --desktop`：在当前目录打开 Claude 桌面应用；可配合 `--continue` 或 `--resume <id>` 打开既有会话 | exposes_surface | Claude Model / Managed Model Channel | 命令行入口暴露桌面应用形态 |
+| `claude plugin configure <plugin>`：展示插件选项与未设置项；`--values-stdin` 从标准输入保存新值 | bundles | 插件打包单元 | 配置命令随插件打包单元提供 |
+| `claude plugin install --config <server>.<key>=<value>`：安装时设置捆绑 `.mcpb` MCP 服务器选项，无需进入 `/plugin → Configure` | bundles | 插件打包单元 | 安装期配置作用于插件捆绑的 MCP 服务器 |
+| Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 | connects_via | Claude Model / Managed Model Channel | 角色假设连接网关与 Bedrock 模型上游 |
+| 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 | integrates_with | PreToolUse | 等待语义作用于阻塞型工具钩子事件 |
+| `claude_code.managed_settings_resolved` OTel 事件：托管设置来源与策略辅助状态；`OTEL_LOG_MANAGED_SETTINGS=1` 记录脱敏设置与摘要 | integrates_with | 托管设置 managed-settings.json / MDM / 控制台 | 可观测事件反映托管设置解析结果 |
+| `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（1–256）：调高 Workflow 工具单次运行的并发代理上限 | integrates_with | Workflow 动态工作流工具 | 并发上限约束 Workflow 工具的代理扇出 |
+| `maxEffortLevel` 设置（顶层或 `modelSettings` 下按模型）：在所有提供方限制 effort 等级；用户仍可选更低等级 | integrates_with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | effort 上限属于模型调用策略设置 |
+| 自动模式沙箱下 Bash/PowerShell/Monitor 按命令配置 `allowed_domains`：仅为该命令评审并开放所需主机 | constrained_by | Deny 权限规则（阻止调用） | 按命令域名白名单受权限与沙箱边界约束 |
+| Monitor 监听始终带截止时间：最长 30 分钟；单提示 `-p` 运行中为 10 分钟；到期通知 Claude 重新武装 | integrates_with | Monitor 后台监控工具 | 截止时间规则约束 Monitor 后台监听 |
+| `--host-config-snapshot disk\|memory`：主机配置目录超 64 MiB 时避免静默丢失设置、技能、插件与 MCP 服务器 | integrates_with | 托管设置 managed-settings.json / MDM / 控制台 | 快照方式影响主机配置加载完整性 |
+| LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 | connects_via | Claude Model / Managed Model Channel | 提示头经由网关请求连接传递 |
+| MCP 会话中断且自动重连放弃后通知用户，并指向 `/mcp` | integrates_with | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 放弃重连通知对应 MCP 连接状态分类 |
+| VS Code Hooks 对话框（命令菜单查看/增删 Hooks） | 集成 | VS Code / Cursor 扩展 | Hooks 对话框作为 VS Code 扩展内的 Hooks 管理界面 |
+| VS Code 按需诊断工具（读取 Problems 面板错误与警告） | 集成 | VS Code / Cursor 扩展 | 诊断工具依托 VS Code Problems 面板 |
+| 插件选项表单（Manage plugins 安装配置与后续修改） | 集成 | 插件打包单元 | 选项表单服务于插件打包单元的配置项 |
+| 外部符号链接规则目录的导入审批边界 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 外部导入审批属于托管与项目设置加载边界 |
+| plugin validate 同目录市场清单误判修复 | 集成 | 插件打包单元 | 校验规则作用于插件打包单元 |
+| `.mcp.json` 中 sdk 类型 MCP 条目跳过并告警 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | SDK 条目边界属于托管 MCP 配置解析规则 |
+| Artifact 大页面慢连接压缩上传 | 集成 | Artifact 制品发布工具 | 压缩上传作用于 Artifact 制品发布工具 |
+| 会话恢复已读文件缓存匹配 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 文件缓存衔接子代理/会话上下文恢复机制 |
+| 内存占用临界警告与安全重启提示 | 集成 | 子代理编排 | 内存提示作用于会话与子代理运行时资源状态 |
+| 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 | 受边界约束 | 权限与沙箱边界 | 复合命令规则受权限沙箱边界约束 |
+| 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 | 集成 | Deny 权限规则（阻止调用） | deny 规则作用于命令嵌套片段 |
+| 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 | 集成 | Ask 权限规则（每次确认） | ask 规则作用于命令嵌套片段 |
+| 短代码块未闭合 script 标签与深层 ${} 替换终端冻结修复 | 暴露能力 | Terminal CLI 终端命令行形态 | 渲染问题发生在终端 CLI 界面 |
+| Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复 | 集成 | Read 文件读取工具 | 规则作用于 Read 文件读取工具 |
+| Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复 | 受边界约束 | 权限与沙箱边界 | 文件访问受权限沙箱边界约束 |
+| 插件代码面板大文件单次最终宽度布局优化 | 集成 | 插件打包单元 | 面板绘制属于插件打包单元渲染层 |
+| 本地文件夹市场插件陈旧副本与符号链接热重载修复 | 集成 | 插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包 | 本地文件夹来源与插件安装来源限制相关 |
+| 升级后首个会话 Mod 未加载修复 | 集成 | 插件打包单元 | Mod 加载依赖插件打包单元初始化 |
+| 后台任务对话框全屏时插件提示行陈旧显示修复 | 集成 | Monitor 后台监控工具 | 后台任务对话框与 Monitor 后台监控工具关联 |
+| 插件面板 localhost/@/大写主机/file: 链接绘制修复 | 集成 | 插件打包单元 | 链接绘制属于插件打包单元界面组件 |
+| 用户插件改写组织托管 MCP 登录工具描述边界修复 | 受边界约束 | 权限与沙箱边界 | 托管描述篡改属于权限与沙箱边界问题 |
+| 用户插件改写组织托管 MCP 登录工具描述边界修复 | 集成 | MCP 资源与工具调用 | 保护对象是 MCP 服务器登录工具 |
+| 插件未知边框 Box 导致启动冻结强退修复 | 集成 | 插件打包单元 | 问题组件来自插件打包单元界面绘制 |
+| Mod 屏幕处理器异步抛错导致监督/后台会话结束修复 | 集成 | 子代理编排 | 后台会话与子代理编排运行时相邻 |
+| Mod 屏幕处理器异步抛错导致监督/后台会话结束修复 | 集成 | 插件打包单元 | 处理器属于插件 Mod 钩子模块 |
+| 无高度插件区域持续增长接口错误修复 | 集成 | 插件打包单元 | 区域属于插件打包单元界面布局 |
+| 环境变量前缀展开值命令的 Bash deny/ask 规则缺失修复 | 受边界约束 | 权限与沙箱边界 | 命令规则受沙箱权限边界约束 |
+| 环境变量前缀展开值命令的 Bash deny/ask 规则缺失修复 | 集成 | Deny 权限规则（阻止调用） | 修复对象包含 Bash deny 规则 |
+| 命令前裸变量赋值跳过 Bash 规则修复 | 受边界约束 | 权限与沙箱边界 | 规则判定受权限沙箱边界约束 |
+| 命令前裸变量赋值跳过 Bash 规则修复 | 集成 | Ask 权限规则（每次确认） | 修复对象包含 Bash ask 规则 |
+| Mod ui.render 钩子行绘制抛错引擎自绘兜底 | 集成 | 插件打包单元 | ui.render 属于插件 Mod 钩子模块 |
+| 失败 Mod Client 区域隔离并抛出 ui.fault | 集成 | 插件打包单元 | Client 区域属于插件打包单元 |
+| Mod 面板带绘制失败卡片避让修复 | 集成 | 插件打包单元 | 面板带属于插件 Mod 界面组件 |
+| 失败插件组件无消息时 Error/空白原因修复 | 集成 | 插件打包单元 | 组件属于插件打包单元 |
+| Mod 面板/带失败提示命名 Mod 且说明未绘制 | 集成 | 插件打包单元 | 失败提示来自插件 Mod 绘制层 |
+| 已发布 Artifact 短代码块浏览器标签冻结修复 | 集成 | Artifact 制品发布工具 | 修复对象是 Artifact 制品发布页面 |
+| MCP 403 权限不足错误命名缺失权限并指向重认证 | 经由协议连通 | Model Context Protocol (MCP) | 错误来自 MCP 协议调用响应 |
+| MCP 403 权限不足错误命名缺失权限并指向重认证 | 集成 | MCP 资源与工具调用 | 关联 MCP 服务器工具接入 |
+| MCP 错误信息不泄露 Bearer/Basic 凭证值 | 受边界约束 | 权限与沙箱边界 | 凭证保护属于安全与沙箱边界 |
+| MCP 错误信息不泄露 Bearer/Basic 凭证值 | 经由协议连通 | Model Context Protocol (MCP) | 保护对象是 MCP 连接错误消息 |
+| 百分号编码 Bearer 令牌部分掩码修复 | 受边界约束 | 权限与沙箱边界 | 令牌脱敏属于安全边界 |
+| 键名含不可见字符的密钥日志转录泄露修复 | 受边界约束 | 权限与沙箱边界 | 秘密信息保护属于安全边界 |
+| URL 密码标点/括号/方括号主机泄露修复 | 受边界约束 | 权限与沙箱边界 | URL 凭据保护属于安全边界 |
+| /feedback zip 转录脱敏后无效 JSON 行修复 | 集成 | 本地 transcript 会话记录 | 修复对象是会话记录导出文件 |
+| 旧握手丢弃后 MCP 连接器不列工具修复 | 经由协议连通 | Model Context Protocol (MCP) | 握手与工具清单属于 MCP 协议层 |
+| 重复 MCP 登录请求替换待处理链接修复 | 经由协议连通 | Model Context Protocol (MCP) | 认证流程走 MCP 服务器连接通道 |
+| /usage 连接中 MCP 工具调用记账修复 | 经由协议连通 | Model Context Protocol (MCP) | 用量归属基于 MCP 服务器连接状态 |
+| claude.ai 插件瞬时服务器错误后丢失修复 | 集成 | 插件打包单元 | 恢复对象是已安装插件打包单元 |
+| 运行中子代理消息转录重复显示修复 | 委派 | 子代理编排 | 修复对象是子代理运行时转录 |
+| 子代理 hand-back 原始任务 ID 显示名称修复 | 委派 | 子代理编排 | hand-back 发生在子代理委派链路 |
+| Remote Control 策略关闭后会话断开提示修复 | 受边界约束 | 权限与沙箱边界 | 远程控制开关属于组织权限边界 |
+| Remote Control 文件未到达通知与下载重试修复 | 集成 | 本地 transcript 会话记录 | 文件交接属于远程会话消息记录 |
+| 退出时到达的 Remote Control 消息留待下次运行排队 | 集成 | 本地 transcript 会话记录 | 排队消息进入会话记录队列 |
+| auth status Console API Key 标签识别修复 | 集成 | claude auth login 登录命令（--email/--sso/--console） | 状态识别衔接登录命令认证流程 |
+| /status 不再显示配置文件与 API Key 同时生效 | 集成 | claude auth login 登录命令（--email/--sso/--console） | 状态页反映登录会话认证状态 |
+| Fork 子代理继承父会话计划/dontAsk 权限模式 | 委派 | 子代理编排 | 模式继承作用于派生子代理 |
+| Fork 子代理继承父会话计划/dontAsk 权限模式 | 受边界约束 | 权限与沙箱边界 | 权限模式受沙箱边界约束 |
+| 会话内切换模型输出上限与压缩窗口保留修复 | 集成 | Claude Model / Managed Model Channel | 模型切换衔接托管模型通道 |
+| 会话内切换模型输出上限与压缩窗口保留修复 | 集成 | 上下文压缩 Compact | 压缩窗口属于上下文压缩机制 |
+| worktree/teleport SSH 口令新主机提示快速失败 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 抓取场景围绕代理 Git worktree |
+| worktree/teleport SSH 口令新主机提示快速失败 | 受边界约束 | 权限与沙箱边界 | 终端交互与凭据提示属于安全边界 |
+| SDK/-p 会话中途关闭 MCP 服务器工具残留修复 | 经由协议连通 | Model Context Protocol (MCP) | 服务器停用状态走 MCP 连接通道 |
+| 后台子代理权限请求走提示工具修复 | 委派 | 子代理编排 | 后台子代理属于委派链路 |
+| 后台子代理权限请求走提示工具修复 | 受边界约束 | 权限与沙箱边界 | 权限请求受沙箱边界约束 |
+| MCP 命令输出服务器名称值换行转义序列修复 | 经由协议连通 | Model Context Protocol (MCP) | 输出来自 MCP 服务器配置命令 |
+| 内联脚本含等号不再触发重复沙箱批准 | 受边界约束 | 权限与沙箱边界 | 内联脚本判定受沙箱边界约束 |
+| Remote Control chrome 标志帮助说明与默认值修复 | 集成 | 桌面应用 | Chrome 集成与桌面/浏览器产品形态衔接 |
+| 自动模式后台子代理冗余回复修复 | 委派 | 子代理编排 | 修复对象是后台子代理自动模式行为 |
+| 自动模式子代理交还报告后立即结束 | 委派 | 子代理编排 | 结束时机由子代理委派回路控制 |
+| 工具 _meta alwaysLoad false 保持延迟加载 | 经由协议连通 | Model Context Protocol (MCP) | 延迟加载标记属于 MCP 工具元数据 |
+| VS Code 自动保存无响应导致工具停滞跳过修复 | 暴露能力 | VS Code / Cursor 扩展 | 问题发生在 VS Code 扩展形态 |
+| VS Code 自动保存无响应导致工具停滞跳过修复 | 集成 | Read 文件读取工具 | 涉及文件读取工具停滞场景 |
+| VS Code 代理地图子代理模型标注修复 | 委派 | 子代理编排 | 地图标注对象是派生子代理 |
+| Manage plugins 对话框卸载插件错误安装修复 | 集成 | 插件打包单元 | 卸载对象是插件打包单元安装记录 |
+| VS Code 返回重选同登录方式停留在授权码步骤修复 | 暴露能力 | VS Code / Cursor 扩展 | 登录流程位于 VS Code 扩展形态 |
+| MCP 提示与资源 list-changed 通知刷新修复 | 经由协议连通 | Model Context Protocol (MCP) | 通知属于 MCP 服务器协议消息 |
+| Streamable HTTP MCP 工具调用遵循服务器超时 | 经由协议连通 | Model Context Protocol (MCP) | 超时约束作用于 MCP HTTP 传输 |
+| 损坏转录 unexpected tool_use_id 400 自愈修复 | 集成 | 本地 transcript 会话记录 | 损坏对象是本地会话转录记录 |
+| 旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复 | 经由协议连通 | Model Context Protocol (MCP) | 传输兼容属于 MCP 协议连接层 |
+| 钩子驱动会话上下文溢出压缩而非结束 | 集成 | 上下文压缩 Compact | 溢出恢复走上下文压缩机制 |
+| 钩子驱动会话上下文溢出压缩而非结束 | 集成 | PreToolUse | 钩子驱动会话由生命周期钩子触发 |
+| 恢复已压缩会话活动 /goal 丢失修复 | 集成 | 本地 transcript 会话记录 | 恢复读取会话转录与任务状态 |
+| claude agents 自动更新重启保留命令行标志修复 | 集成 | CLI 子进程调用模式（-p / JSON 输出） | 标志属于 CLI 子进程调用配置 |
+| 语言服务器项目级诊断导致单回合变慢修复 | 集成 | VS Code / Cursor 扩展 | 诊断来源是编辑器语言服务器扩展 |
+| 托管平台 opus 子代理模型家族识别修复 | 委派 | 子代理编排 | 修复对象是子代理模型选择 |
+| 自托管 Runner 401 后令牌刷新重试修复 | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Runner 场景关联 CI 自动化集成 |
+| 本地文件链接 VS Code file:// URI 修复 | 暴露能力 | VS Code / Cursor 扩展 | 链接可用性位于 VS Code 宿主界面 |
+| 转录有序列表编号不再重排修复 | 集成 | 本地 transcript 会话记录 | 编号显示属于会话转录渲染 |
+| AskUserQuestion 预览备注附着选项修复 | 集成 | 子代理编排 | 提问工具用于子代理与主会话交互 |
+| AskUserQuestion 预览模式提交备注高亮选项丢失修复 | 集成 | 子代理编排 | 提问选项交互属于代理会话能力 |
+| 恢复后台代理中断工具批次保留修复 | 委派 | 子代理编排 | 后台代理属于子代理委派运行时 |
+| 恢复中断回合时报告遗留后台任务 | 集成 | 本地 transcript 会话记录 | 后台任务状态来自会话恢复记录 |
+| 云会话首回合缺少连接中 SDK MCP 工具修复 | 经由协议连通 | Model Context Protocol (MCP) | 工具到达状态基于 MCP 连接进度 |
+| Capability | instance_of | 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 短代码块未闭合 script 标签与深层 ${} 替换终端冻结修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 插件代码面板大文件单次最终宽度布局优化 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 本地文件夹市场插件陈旧副本与符号链接热重载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 升级后首个会话 Mod 未加载修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 后台任务对话框全屏时插件提示行陈旧显示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 插件面板 localhost/@/大写主机/file: 链接绘制修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | 用户插件改写组织托管 MCP 登录工具描述边界修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 插件未知边框 Box 导致启动冻结强退修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Mod 屏幕处理器异步抛错导致监督/后台会话结束修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 无高度插件区域持续增长接口错误修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | instance_of | 环境变量前缀展开值命令的 Bash deny/ask 规则缺失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | instance_of | 命令前裸变量赋值跳过 Bash 规则修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Mod ui.render 钩子行绘制抛错引擎自绘兜底 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 失败 Mod Client 区域隔离并抛出 ui.fault | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Mod 面板带绘制失败卡片避让修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 失败插件组件无消息时 Error/空白原因修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Mod 面板/带失败提示命名 Mod 且说明未绘制 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 已发布 Artifact 短代码块浏览器标签冻结修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | MCP 403 权限不足错误命名缺失权限并指向重认证 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | MCP 错误信息不泄露 Bearer/Basic 凭证值 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | 百分号编码 Bearer 令牌部分掩码修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | 键名含不可见字符的密钥日志转录泄露修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | URL 密码标点/括号/方括号主机泄露修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | /feedback zip 转录脱敏后无效 JSON 行修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 旧握手丢弃后 MCP 连接器不列工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 重复 MCP 登录请求替换待处理链接修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | /usage 连接中 MCP 工具调用记账修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | claude.ai 插件瞬时服务器错误后丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 运行中子代理消息转录重复显示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 子代理 hand-back 原始任务 ID 显示名称修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | Remote Control 策略关闭后会话断开提示修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Remote Control 文件未到达通知与下载重试修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 退出时到达的 Remote Control 消息留待下次运行排队 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | auth status Console API Key 标签识别修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | /status 不再显示配置文件与 API Key 同时生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | instance_of | Fork 子代理继承父会话计划/dontAsk 权限模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 会话内切换模型输出上限与压缩窗口保留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | worktree/teleport SSH 口令新主机提示快速失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | SDK/-p 会话中途关闭 MCP 服务器工具残留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | instance_of | 后台子代理权限请求走提示工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | MCP 命令输出服务器名称值换行转义序列修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionMode | instance_of | 内联脚本含等号不再触发重复沙箱批准 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Remote Control chrome 标志帮助说明与默认值修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 自动模式后台子代理冗余回复修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 自动模式子代理交还报告后立即结束 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 工具 _meta alwaysLoad false 保持延迟加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | VS Code 自动保存无响应导致工具停滞跳过修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | VS Code 代理地图子代理模型标注修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Manage plugins 对话框卸载插件错误安装修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | VS Code 返回重选同登录方式停留在授权码步骤修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | MCP 提示与资源 list-changed 通知刷新修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | Streamable HTTP MCP 工具调用遵循服务器超时 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 损坏转录 unexpected tool_use_id 400 自愈修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 钩子驱动会话上下文溢出压缩而非结束 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 恢复已压缩会话活动 /goal 丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | claude agents 自动更新重启保留命令行标志修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 语言服务器项目级诊断导致单回合变慢修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 托管平台 opus 子代理模型家族识别修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 自托管 Runner 401 后令牌刷新重试修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 本地文件链接 VS Code file:// URI 修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 转录有序列表编号不再重排修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | AskUserQuestion 预览备注附着选项修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | AskUserQuestion 预览模式提交备注高亮选项丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 恢复后台代理中断工具批次保留修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 恢复中断回合时报告遗留后台任务 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 云会话首回合缺少连接中 SDK MCP 工具修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 遥测关闭时每周 Fable 用量限制在 /usage 与 VS Code 计量器显示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | /model 接受带日期或 -v1:0 后缀的 Sonnet 4.6 / Sonnet 5 ID | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | DISABLE_PROMPT_CACHING_HAIKU 在 Haiku 为主模型时生效 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | plugin details 展示 plugin.json 声明的 MCP 服务器数量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | marketplace remove 列出随市场卸载的已安装插件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Windows/WSL 无效或不可读托管策略不阻断用户可写策略应用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | anthropic-skills / claude-ai 命名空间规则只覆盖 claude.ai 同步技能 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | /batch 在 WorktreeCreate Hook 提供代理工作树时也可运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | plugin validate 警告 shell 形式 Hook 未给 ${CLAUDE_PLUGIN_ROOT} 加引号 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | claude.ai 同步技能在菜单中按短名显示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Hook 详情页说明 Hook 类型与修改位置，而非固定指向 settings.json | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | 升级后首个会话已安装 Mod 正常加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 | 集成 | 子代理编排 | 工具结果与审批提示保留发生在 SDK 会话及其代理任务链路 |
+| SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 | 受边界约束 | 权限与沙箱边界 | 保留审批提示不改变权限审批与沙箱边界 |
+| 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 | 经由协议连通 | MCP stdio 本地进程传输 | 生命周期修复作用于 stdio 本地进程传输 |
+| 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 | 集成 | stdio Server 断开时的进程信号收尾顺序 | 收尾规则并入 stdio 服务器断开信号顺序 |
+| 无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误 | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 缺少有效 URL 的服务器登录入口受连接状态校验约束 |
+| 无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误 | 经由协议连通 | Model Context Protocol (MCP) | 登录校验属于 MCP 服务器接入面规则 |
+| 遥测关闭时每周 Fable 用量限制在 /usage 与 VS Code 计量器显示 | 集成 | SDK 成本与用量追踪 | 限制信息纳入用量计量与成本追踪展示 |
+| /model 接受带日期或 -v1:0 后缀的 Sonnet 4.6 / Sonnet 5 ID | 集成 | Claude Model / Managed Model Channel | 模型 ID 后缀接受规则作用于会话模型选择通道 |
+| DISABLE_PROMPT_CACHING_HAIKU 在 Haiku 为主模型时生效 | 集成 | 含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 的 --system-prompt：分隔线上方文本全局缓存 | 同属提示缓存与会话模型配置边界 |
+| plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 | 集成 | 插件清单 .claude-plugin/plugin.json | 路径校验读取插件清单声明的资源条目 |
+| plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | 与 plugin validate 的 MCP 服务器检查同属清单校验 |
+| plugin details 展示 plugin.json 声明的 MCP 服务器数量 | 集成 | 插件清单 .claude-plugin/plugin.json | MCP 服务器声明来自 plugin.json 清单 |
+| plugin details 展示 plugin.json 声明的 MCP 服务器数量 | 经由协议连通 | Model Context Protocol (MCP) | 清单声明的 MCP 服务器经由 MCP 协议接入 |
+| marketplace remove 列出随市场卸载的已安装插件 | 集成 | 插件市场 marketplace.json 目录仓库 | 卸载清单关联插件市场移除流程 |
+| Windows/WSL 无效或不可读托管策略不阻断用户可写策略应用 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 无效托管策略与用户策略的优先级边界受托管设置规则约束 |
+| anthropic-skills / claude-ai 命名空间规则只覆盖 claude.ai 同步技能 | 集成 | Skill 技能执行工具 | 命名空间规则约束技能匹配与执行入口 |
+| anthropic-skills / claude-ai 命名空间规则只覆盖 claude.ai 同步技能 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 受限命名空间与托管允许规则保持一致 |
+| /batch 在 WorktreeCreate Hook 提供代理工作树时也可运行 | 集成 | WorktreeCreate 工作树创建事件 | 批量流程依赖 WorktreeCreate Hook 提供的工作树 |
+| /batch 在 WorktreeCreate Hook 提供代理工作树时也可运行 | 集成 | /batch 大规模机械改动拆分工作流 | 工作树能力接入 /batch 批量改动工作流 |
+| plugin validate 警告 shell 形式 Hook 未给 ${CLAUDE_PLUGIN_ROOT} 加引号 | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 引号校验针对插件 Mod Hook 模块的 shell 命令 |
+| plugin validate 警告 shell 形式 Hook 未给 ${CLAUDE_PLUGIN_ROOT} 加引号 | 集成 | 插件清单 .claude-plugin/plugin.json | Hook 命令声明位于插件清单与加载配置 |
+| claude.ai 同步技能在菜单中按短名显示 | 集成 | ListSkills 技能列表工具 | 短名展示作用于技能列表菜单 |
+| Hook 详情页说明 Hook 类型与修改位置，而非固定指向 settings.json | 集成 | SDK Hooks 生命周期钩子 | 详情页类型与位置说明对应生命周期 Hooks 机制 |
+| 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | 集成 | 插件安装作用域：用户 / 项目 / 本地 | 数据保留规则按插件安装作用域与共用文件夹判定 |
+| 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | 集成 | 插件打包单元 | 保留对象为插件打包单元及其配置数据 |
+| 失败 Mod Client 区域隔离并抛出 ui.fault | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 故障隔离作用于 Mod 客户端绘制区域 |
+| 升级后首个会话已安装 Mod 正常加载 | 集成 | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | 升级首会话加载纳入插件/Mod 三层加载流程 |
 
 ## 边界规则
 
