@@ -14856,6 +14856,62 @@
         "surface": "agent-teams",
         "official_section": "Permissions"
       }
+    },
+    {
+      "id": "doc_pr_steward_agent",
+      "class": "CodingAgent",
+      "label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "license_status": "official-public-documentation-entry",
+      "summary": "官方 PR Steward 代理在云端会话处理打开的 GitHub PR：针对失败检查、合并冲突、人工或 Code Review 评审反馈推送小修复并回复评论；公开文档明确其设计上不批准、不合并 PR。",
+      "sources": [
+        "https://code.claude.com/docs/en/pr-steward.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "doc_pr_steward_agent"
+      }
+    },
+    {
+      "id": "doc_pr_steward_security_boundary",
+      "class": "SecurityBoundary",
+      "label": "PR Steward 不批准、不合并 PR 的权限边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "PR Steward 可在受关注 PR 上推送提交并回复评论；审批与合并必须由 GitHub 分支保护、人工审批和组织规则控制，不能由 Steward 代理代替完成。",
+      "sources": [
+        "https://code.claude.com/docs/en/pr-steward.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "doc_pr_steward_security_boundary"
+      }
+    },
+    {
+      "id": "doc_claude_approvals_check",
+      "class": "CIIntegration",
+      "label": "Claude Approvals PR 检查与审批策略评估",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "doc_claude_approvals_check"
+      }
+    },
+    {
+      "id": "doc_claude_approvals_policy_file",
+      "class": "RepositoryArtifact",
+      "label": "`.claude/approvals.yml` 审批策略文件",
+      "license_status": "official-public-documentation-entry",
+      "summary": "仓库内 `.claude/approvals.yml` 按路径规则定义审批座位数、Claude 可否审批以及是否咨询 Code Review；策略文件是 Approvals 检查读取的可追溯配置制品。",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-policy.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "doc_claude_approvals_policy_file"
+      }
     }
   ],
   "relations": [
@@ -37376,6 +37432,42 @@
       "target_id": "team_single_session_boundary",
       "target_label": "单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复",
       "channel_or_note": "关闭与目录清理作用于当前会话所属团队，不跨会话共享"
+    },
+    {
+      "source_id": "doc_pr_steward_agent",
+      "source_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "ci_code_review_service",
+      "target_label": "Code Review 托管自动 PR 评审服务（无需维护工作流文件）",
+      "channel_or_note": "PR Steward 与托管 Code Review 服务同属 PR 代理工作流；边界是不执行审批或合并。"
+    },
+    {
+      "source_id": "doc_pr_steward_security_boundary",
+      "source_label": "PR Steward 不批准、不合并 PR 的权限边界",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。"
+    },
+    {
+      "source_id": "doc_claude_approvals_check",
+      "source_label": "Claude Approvals PR 检查与审批策略评估",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "ci_code_review_service",
+      "target_label": "Code Review 托管自动 PR 评审服务（无需维护工作流文件）",
+      "channel_or_note": "Approvals 检查与 Code Review 集成相邻；策略条件不能读取 CI 结果，CI 仍应作为独立必需检查。"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": "`.claude/approvals.yml` 审批策略文件",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "doc_claude_approvals_check",
+      "target_label": "Claude Approvals PR 检查与审批策略评估",
+      "channel_or_note": "策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。"
     }
   ],
   "boundaries": [

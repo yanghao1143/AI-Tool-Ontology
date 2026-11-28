@@ -1335,6 +1335,14 @@
 | doc_team_competing_hypotheses | Skill | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | configuration-documentation | 官方 Agent Teams 工作流：根因不明时派生多名队友各自调查独立假设，并互相反驳其他理论；通过辩论结构避免顺序调查被首个理论锚定，最终汇总共识发现。 |
 | doc_team_file_ownership_conflict_boundary | PermissionBoundary | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | configuration-documentation | 官方 Agent Teams 边界：两名队友同时编辑同一文件会导致互相覆盖；任务拆分时应让每名队友拥有不同文件集合。 |
 | doc_team_in_process_resumption_limit | Session | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | configuration-documentation | 官方 Agent Teams 限制：in-process 队友不随 /resume 或 /rewind 恢复；恢复后 lead 可能向已不存在的队友发消息，需要重新派生队友。 |
+| doc_team_hooks_quality_gates | HookEvent | Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | proprietary-all-rights-reserved | 队友空闲、任务创建、任务完成三个团队质量门 Hook；TeammateIdle 阻止空闲，TaskCreated/TaskCompleted 阻止对应状态流转。 |
+| doc_team_shutdown_flow | Session | Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | proprietary-all-rights-reserved | 队友优雅关闭流程：主会话发起关闭请求，队友完成当前请求或工具调用后响应；拒绝时附带原因，不强制终止。 |
+| doc_team_task_status_lag_limit | Session | Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） | proprietary-all-rights-reserved | 实验性团队限制：队友有时未把任务标记为完成，导致依赖任务保持阻塞；属于已知协调滞后，不是任务依赖规则失效。 |
+| doc_team_split_pane_tool_rule_boundary | PermissionBoundary | Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友） | proprietary-all-rights-reserved | 分屏面板队友的命令行工具规则边界：禁止工具与工具列表随 lead 传递，单独允许标志不自动下发；提前批准规则应放在 settings 允许清单。 |
+| doc_pr_steward_agent | CodingAgent | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | official-public-documentation-entry | 官方 PR Steward 代理在云端会话处理打开的 GitHub PR：针对失败检查、合并冲突、人工或 Code Review 评审反馈推送小修复并回复评论；公开文档明确其设计上不批准、不合并 PR。 |
+| doc_pr_steward_security_boundary | 安全与许可边界 | PR Steward 不批准、不合并 PR 的权限边界 | official-public-documentation-entry | PR Steward 可在受关注 PR 上推送提交并回复评论；审批与合并必须由 GitHub 分支保护、人工审批和组织规则控制，不能由 Steward 代理代替完成。 |
+| doc_claude_approvals_check | CI/自动化集成 | Claude Approvals PR 检查与审批策略评估 | official-public-documentation-entry | Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。 |
+| doc_claude_approvals_policy_file | 仓库/分发制品 | `.claude/approvals.yml` 审批策略文件 | official-public-documentation-entry | 仓库内 `.claude/approvals.yml` 按路径规则定义审批座位数、Claude 可否审批以及是否咨询 Code Review；策略文件是 Approvals 检查读取的可追溯配置制品。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3836,6 +3844,16 @@
 | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | 集成 | Teammate 独立队友会话 | 对抗性假设排查挂载到独立队友会话 |
 | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | 受边界约束 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 文件归属边界衔接共享任务拆分 |
 | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | 受边界约束 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | 进程内模式恢复限制衔接队友显示模式 |
+| Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | 集成 | Teammate 独立队友会话 | Hook 在队友空闲与任务流转节点执行质量门 |
+| Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | 集成 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | TaskCreated/TaskCompleted 挂钩共享任务列表状态流转 |
+| Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | 委派 | Teammate 独立队友会话 | Lead 按名称请求队友优雅关闭 |
+| Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） | 受边界约束 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 任务状态滞后会使下游依赖任务保持阻塞 |
+| Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友） | 受边界约束 | Agent Teams 分屏面板模式（tmux / iTerm2） | 工具允许/禁止规则按分屏与进程内模式区分传递 |
+| Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | 受边界约束 | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | 关闭与目录清理作用于当前会话所属团队，不跨会话共享 |
+| PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | PR Steward 与托管 Code Review 服务同属 PR 代理工作流；边界是不执行审批或合并。 |
+| PR Steward 不批准、不合并 PR 的权限边界 | 受边界约束 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。 |
+| Claude Approvals PR 检查与审批策略评估 | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Approvals 检查与 Code Review 集成相邻；策略条件不能读取 CI 结果，CI 仍应作为独立必需检查。 |
+| `.claude/approvals.yml` 审批策略文件 | 依赖 | Claude Approvals PR 检查与审批策略评估 | 策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
