@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2084</strong> 个实例、<strong>3770</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2110</strong> 个实例、<strong>3796</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1444,6 +1444,24 @@
 <td>SessionStore 多主机部署、持久化与合规审计理由</td>
 <td>official-public-documentation</td>
 <td>外部 SessionStore 适用于 Serverless、自动扩缩 Worker、CI Runner 等不共享文件系统的部署；用于跨副本恢复会话、容器重启后保留转录，以及按自有保留策略、加密和访问控制审计会话记录。</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_list_sessions_method</td>
+<td>SessionStore.listSessions optional project-session listing method</td>
+<td>official-doc-derived</td>
+<td>Optional listSessions(projectKey) returns sessionId and mtime entries; without listSessionSummaries, listing may fall back to loading each session.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_list_summaries_method</td>
+<td>SessionStore.listSessionSummaries optional metadata listing method</td>
+<td>official-doc-derived</td>
+<td>Optional listSessionSummaries(projectKey) returns SessionSummaryEntry metadata in one call; implementations maintain summaries inside append.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_list_subkeys_method</td>
+<td>SessionStore.listSubkeys optional subagent transcript discovery method</td>
+<td>official-doc-derived</td>
+<td>Optional listSubkeys(projectKey, sessionId) returns transcript subkeys during resume; if omitted, only the main transcript is restored.</td>
 </tr>
 </tbody>
 </table>
@@ -7096,6 +7114,60 @@
 <td>official-document-derived-entry</td>
 <td>Official settings-reference: when fastModePerSessionOptIn is true, a saved fastMode=true no longer enables fast mode at session start; each session must run /fast if desired. A fastMode value passed through --settings still counts unless managed settings set this key. Team or Enterprise owners can deploy it through server-managed settings; managed setting refuses /fast on in non-interactive, VS Code extension and cloud sessions.</td>
 </tr>
+<tr>
+<td>doc_cache_mcp_server_dropout_kept_definitions</td>
+<td>Prompt cache kept when an MCP server drops out without deliberate removal</td>
+<td>official-public-docs-derived</td>
+<td>When a stdio MCP server process exits on its own or a remote server reconnects automatically, the cache is kept and existing server definitions remain unchanged; deliberate removal, deny rules or disabled servers invalidate the cache.</td>
+</tr>
+<tr>
+<td>doc_cache_plugin_toggle_invalidation</td>
+<td>Prompt cache invalidated by enabling or disabling a plugin</td>
+<td>official-public-docs-derived</td>
+<td>Enabling or disabling a plugin changes loaded plugin-provided context and invalidates the prompt cache; this is distinct from retaining the cache during ordinary permission-mode or output-style changes.</td>
+</tr>
+<tr>
+<td>doc_cache_denied_tool_invalidation</td>
+<td>Prompt cache invalidated when an entire tool is denied</td>
+<td>official-public-docs-derived</td>
+<td>Denying an entire tool removes its definition from the loaded tool set and invalidates the prompt cache; the removed definition is absent from the next request.</td>
+</tr>
+<tr>
+<td>doc_cache_accumulated_images_invalidation</td>
+<td>Prompt cache invalidated by accumulating many images in conversation</td>
+<td>official-public-docs-derived</td>
+<td>Accumulating many images changes the conversation prefix and invalidates the prompt cache; this is listed as a cache-invalidation action rather than a retained-cache action.</td>
+</tr>
+<tr>
+<td>doc_cache_cli_upgrade_invalidation</td>
+<td>Prompt cache invalidated by upgrading Claude Code</td>
+<td>official-public-docs-derived</td>
+<td>Upgrading Claude Code can change bundled tool definitions or runtime context and invalidates the prompt cache; the next request should not assume a warm prefix.</td>
+</tr>
+<tr>
+<td>doc_cache_permission_mode_retained</td>
+<td>Prompt cache retained when changing permission mode</td>
+<td>official-public-docs-derived</td>
+<td>Changing permission mode appends to or does not touch the request prefix, so the prompt cache is retained; it does not invalidate the conversation prefix the way model, MCP removal, plugin toggle, tool denial or compaction do.</td>
+</tr>
+<tr>
+<td>doc_cache_output_style_retained</td>
+<td>Prompt cache retained when changing output style</td>
+<td>official-public-docs-derived</td>
+<td>Changing output style leaves the cached prefix intact; output-style changes are retained-cache actions alongside permission-mode changes, skill/command invocation and /recap.</td>
+</tr>
+<tr>
+<td>doc_cache_recap_retained</td>
+<td>Prompt cache retained by running /recap</td>
+<td>official-public-docs-derived</td>
+<td>Running /recap does not invalidate the cached prefix; it is one of the retained-cache actions listed for conversation and context management.</td>
+</tr>
+<tr>
+<td>doc_tool_search_auto_threshold_context_ratio</td>
+<td>Tool search auto threshold: deferred-definition share of context window and auto:N override</td>
+<td>official-public-docs-derived</td>
+<td>auto loads definitions upfront until deferrable tool definitions reach 10% of the model context window, then activates; auto:N sets a custom percentage such as auto:5 at 5%. Once activated in a conversation, tool search can stay on even if definitions later drop below the threshold.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -7853,6 +7925,12 @@
 <td>official-document-derived-entry</td>
 <td>Official settings-reference: tlsTerminate makes the sandbox proxy terminate TLS so it can read HTTPS request contents. The feature is experimental; mask credential substitution requires it. An empty object generates an ephemeral session certificate authority, or caCertPath and caKeyPath select an own CA. A repository cannot enable it or supply a CA; among honored sources the highest-precedence value wins: managed settings, --settings, then user settings.</td>
 </tr>
+<tr>
+<td>doc_cross_session_inbox_token_boundary</td>
+<td>Cross-session inbox socket token and per-user socket ownership boundary</td>
+<td>official-public-docs-derived</td>
+<td>Each messaging-enabled session exports CLAUDE_CODE_MESSAGING_SOCKET and a per-session CLAUDE_CODE_MESSAGING_TOKEN. macOS/Linux restrict the socket to the OS user; native Windows requires connection authentication with a user-readable key; unsafe directories are rejected in favor of a private per-user directory.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -8215,6 +8293,24 @@
 <td>official-public-docs-derived</td>
 <td>Official sandboxing docs: Claude Code builds the built-in sandbox on the open-source @anthropic-ai/sandbox-runtime package; the package can also run on its own to wrap the Claude Code process. Public reference does not establish that Claude Code CLI source or model weights are open.</td>
 </tr>
+<tr>
+<td>doc_sdk_session_store_object_store_adapter</td>
+<td>SessionStore object-store reference adapter model</td>
+<td>official-public-docs-derived</td>
+<td>Object-store reference adapters store one part file per append(); load lists, sorts and concatenates parts; SDK examples cover S3 in TypeScript and Python.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_key_value_adapter</td>
+<td>SessionStore key-value store reference adapter model</td>
+<td>official-public-docs-derived</td>
+<td>Key-value reference adapters keep one transcript list per session plus a sorted session index; append pushes entries and load reads a range; Redis examples are provided.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_relational_document_adapter</td>
+<td>SessionStore relational/document database reference adapter model</td>
+<td>official-public-docs-derived</td>
+<td>Relational or document-store reference adapters persist one JSON entry per row or document, ordered by an insert-assigned key; Postgres examples are provided.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="channel">Channel<a class="headerlink" href="#channel" title="Permanent link">&para;</a></h2>
@@ -8383,6 +8479,12 @@
 <td><code>/install-slack-app</code>: install Claude Slack app through browser OAuth flow</td>
 <td>official-public-docs-derived</td>
 <td>Official commands documentation: /install-slack-app installs the Claude Slack app and opens a browser to complete the OAuth flow. It records the Slack application installation entry point; OAuth consent and workspace access remain outside this local ontology instance.</td>
+</tr>
+<tr>
+<td>doc_cross_session_machine_transport</td>
+<td>Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel</td>
+<td>official-public-docs-derived</td>
+<td>Same-machine messages use a per-session Unix socket or Windows named pipe and never Anthropic servers; another-machine sessions relay through Anthropic servers over Remote Control; cloud sessions receive messages directly through Anthropic servers.</td>
 </tr>
 </tbody>
 </table>
@@ -8913,6 +9015,12 @@
 <td>official-document-derived-entry</td>
 <td>Official large-codebase documentation: after conventions live in plugins, a teammate in an unfamiliar tree may lack a signal for the area plugin. A SessionStart hook can read the launch directory from hook input, look it up in a committed path-to-plugin map, and print plain recommendation text to stdout; Claude Code adds that text to context before the first prompt.</td>
 </tr>
+<tr>
+<td>doc_feature_hook_mcp_composition</td>
+<td>Hook + MCP composition: event trigger invokes external action through MCP</td>
+<td>official-public-docs-derived</td>
+<td>A hook runs on a matching lifecycle event and can trigger external actions through MCP; the hook supplies event timing, while MCP supplies the external service connection.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="memoryfile">MemoryFile<a class="headerlink" href="#memoryfile" title="Permanent link">&para;</a></h2>
@@ -9141,6 +9249,12 @@
 <td>.claude/rules files with paths frontmatter scoped to matching files</td>
 <td>official-document-derived-entry</td>
 <td>Overview documentation: rules files under .claude/rules can use paths frontmatter so language- or directory-specific guidance loads only when Claude works with matching files; this keeps CLAUDE.md focused on core conventions.</td>
+</tr>
+<tr>
+<td>doc_feature_claude_md_skill_composition</td>
+<td>CLAUDE.md + Skills composition: always-on rules versus on-demand reference material</td>
+<td>official-public-docs-derived</td>
+<td>CLAUDE.md holds always-on project conventions; skills retain reference material loaded on demand when relevant, separating persistent rules from reusable specialized procedures.</td>
 </tr>
 </tbody>
 </table>
@@ -9971,6 +10085,12 @@
 <td>Centralize stale layered conventions in on-demand skills and centrally owned plugins</td>
 <td>official-document-derived-entry</td>
 <td>Official large-codebase documentation: as per-directory CLAUDE.md files drift, conventions and reference material should move out of always-loaded instructions into mechanisms that load on demand. Skills hold reference material relevant to a task; plugins are versioned bundles of skills, hooks and commands owned centrally by the team maintaining the repository setup.</td>
+</tr>
+<tr>
+<td>doc_large_codebase_lsp_code_intelligence_plugin</td>
+<td>Large-codebase LSP code-intelligence plugin lookup boundary</td>
+<td>official-public-docs-derived</td>
+<td>Code-intelligence plugins connect Claude to a language server so symbol definitions and callers are found through LSP navigation instead of broad file scans; each developer machine still needs the language-server binary for that language.</td>
 </tr>
 </tbody>
 </table>
@@ -11245,6 +11365,24 @@
 <td><code>/team-onboarding</code>: generate teammate onboarding guide from recent usage history</td>
 <td>official-public-docs-derived</td>
 <td>Official commands documentation: /team-onboarding analyzes the past 30 days of Claude Code sessions, commands and MCP server usage and produces a Markdown guide a teammate can paste as a first message to start quickly. Team and Enterprise claude.ai subscribers may also receive a share link a teammate can open directly in Claude Code.</td>
+</tr>
+<tr>
+<td>doc_large_codebase_package_scoped_skill_directory</td>
+<td>Per-package .claude/skills directory and SKILL.md scoped skill boundary</td>
+<td>official-public-docs-derived</td>
+<td>A subdirectory can define stack-scoped skills under its own .claude/skills directory; SKILL.md frontmatter names and describes the skill, the skill loads on demand when relevant, and it is committed beside the package code.</td>
+</tr>
+<tr>
+<td>doc_feature_skill_mcp_composition</td>
+<td>Skill + MCP composition: MCP connection supplied, skill documents usage patterns</td>
+<td>official-public-docs-derived</td>
+<td>In the documented feature layering, MCP provides the external connection while a skill teaches Claude how to use that connection well; the two are complementary rather than substitutes.</td>
+</tr>
+<tr>
+<td>doc_feature_skill_subagent_composition</td>
+<td>Skill + Subagent composition: reusable skill spawns isolated parallel workers</td>
+<td>official-public-docs-derived</td>
+<td>A skill can delegate to subagents for parallel work; subagents run in isolated context and return summarized results, keeping the main conversation focused.</td>
 </tr>
 </tbody>
 </table>
@@ -12573,6 +12711,24 @@
 <td>Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates</td>
 <td>official-changelog-derived-entry</td>
 <td>Changelog 2.1.332: after several tasks are deleted or updated at once, task IDs no longer reuse values, deleted tasks do not return, and TaskGet no longer lists completed tasks as blockers. This records the task-list consistency boundary; it does not expose internal task storage layout.</td>
+</tr>
+<tr>
+<td>doc_artifact_comment_threads</td>
+<td>Artifact comment threads: activated threads, reply and public-link boundary</td>
+<td>official-public-docs-derived</td>
+<td>Organization-shared artifacts support comments; Claude reads comments when given the URL or replies only to an activated Send-to-Claude/@claude thread. Public-link-only viewers cannot see or add comments.</td>
+</tr>
+<tr>
+<td>doc_artifact_mcp_connector_live_data</td>
+<td>Artifact MCP connector calls for viewer live data</td>
+<td>official-public-docs-derived</td>
+<td>Artifact pages can call declared MCP connectors to show live data to viewers; connector availability and approval are runtime publish capabilities, and an artifact itself remains a page without a backend.</td>
+</tr>
+<tr>
+<td>doc_artifact_declared_file_download</td>
+<td>Artifact declared file download control and viewer download boundary</td>
+<td>official-public-docs-derived</td>
+<td>An artifact can declare a generated-file download control such as a CSV or PNG button. The viewer blocks ordinary page-initiated downloads, including data: and blob: links; downloads are a declared publish capability.</td>
 </tr>
 </tbody>
 </table>
@@ -35206,6 +35362,162 @@
 <td>constrained_by</td>
 <td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
 <td>TLS termination boundary anchored to credential masking, because mask injection depends on it.</td>
+</tr>
+<tr>
+<td>SessionStore.listSessions optional project-session listing method</td>
+<td>integrates with</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>SessionStore.listSessionSummaries optional metadata listing method</td>
+<td>integrates with</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>SessionStore.listSubkeys optional subagent transcript discovery method</td>
+<td>integrates with</td>
+<td>Subagent transcripts mirrored under subagents/agent-<id> subpath</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>SessionStore object-store reference adapter model</td>
+<td>depends on</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>SessionStore key-value store reference adapter model</td>
+<td>depends on</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>SessionStore relational/document database reference adapter model</td>
+<td>depends on</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Artifact comment threads: activated threads, reply and public-link boundary</td>
+<td>integrates with</td>
+<td>Artifact 制品发布工具</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Artifact MCP connector calls for viewer live data</td>
+<td>connects via</td>
+<td>Artifact 制品发布工具</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Artifact declared file download control and viewer download boundary</td>
+<td>integrates with</td>
+<td>Artifact 制品发布工具</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel</td>
+<td>connects via</td>
+<td>crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Cross-session inbox socket token and per-user socket ownership boundary</td>
+<td>constrained by</td>
+<td>Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Large-codebase LSP code-intelligence plugin lookup boundary</td>
+<td>integrates with</td>
+<td>Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Per-package .claude/skills directory and SKILL.md scoped skill boundary</td>
+<td>integrates with</td>
+<td>Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Prompt cache kept when an MCP server drops out without deliberate removal</td>
+<td>integrates with</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Prompt cache invalidated by enabling or disabling a plugin</td>
+<td>integrates with</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Prompt cache invalidated when an entire tool is denied</td>
+<td>integrates with</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Prompt cache invalidated by accumulating many images in conversation</td>
+<td>integrates with</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Prompt cache invalidated by upgrading Claude Code</td>
+<td>integrates with</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Prompt cache retained when changing permission mode</td>
+<td>integrates with</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Prompt cache retained when changing output style</td>
+<td>integrates with</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Prompt cache retained by running /recap</td>
+<td>integrates with</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Skill + MCP composition: MCP connection supplied, skill documents usage patterns</td>
+<td>integrates with</td>
+<td>Extension context-window cost versus retained signal tradeoff</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Skill + Subagent composition: reusable skill spawns isolated parallel workers</td>
+<td>integrates with</td>
+<td>Extension context-window cost versus retained signal tradeoff</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>CLAUDE.md + Skills composition: always-on rules versus on-demand reference material</td>
+<td>integrates with</td>
+<td>Extension context-window cost versus retained signal tradeoff</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Hook + MCP composition: event trigger invokes external action through MCP</td>
+<td>integrates with</td>
+<td>Extension context-window cost versus retained signal tradeoff</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
+</tr>
+<tr>
+<td>Tool search auto threshold: deferred-definition share of context window and auto:N override</td>
+<td>integrates with</td>
+<td>MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N</td>
+<td>Official public documentation mapping; entry mounted to existing anchor group.</td>
 </tr>
 </tbody>
 </table>
