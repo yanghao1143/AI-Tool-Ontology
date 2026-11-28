@@ -5688,7 +5688,11 @@ cc:doc_self_hosted_runner_health_metrics a cc:IntegrationArtifact ;
     cc:attribute_topic "doc_self_hosted_runner_health_metrics" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_exposes "Runner 对外暴露健康检查与指标采集端点。" ;
+    cc:note_integrates_with "Alert rules consume the documented self-hosted runner and session metric series",
+        "Official Prometheus Operator monitoring manifest mounted to the runner/orchestrator metrics endpoint" ;
     cc:rel_exposes cc:cli_cmd_self_hosted_runner ;
+    cc:rel_integrates_with cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
+        cc:doc_self_hosted_podmonitor_manifest ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
 
 cc:doc_self_hosted_runner_idle_release_policy a cc:Capability ;
@@ -6993,7 +6997,9 @@ cc:doc_ultrareview_diff_size_limit a cc:Capability ;
     cc:attribute_feature_area "ultrareview" ;
     cc:attribute_official_page "https://code.claude.com/docs/en/ultrareview.md" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_depends_on "Review eligibility and run counting follow the documented usage-credit free-run allocation" ;
     cc:note_integrates_with "审查规模门槛与后台审查任务跟踪同属 UltraReview 流程" ;
+    cc:rel_depends_on cc:doc_ultrareview_pricing_free_run_allocation ;
     cc:rel_integrates_with cc:doc_ultrareview_running_review_task ;
     cc:source "https://code.claude.com/docs/en/ultrareview.md" .
 
@@ -19725,6 +19731,54 @@ cc:doc_llm_gateway_connect_credential_base_url_header_mapping a cc:Protocol ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/llm-gateway-connect.md" .
 
+cc:doc_managed_invalid_payload_salvage_boundary a cc:SecurityBoundary ;
+    rdfs:label "Invalid delivered managed settings: valid keys survive validation; empty failed payload leaves cache unchanged and stripped entries skip approval" ;
+    rdfs:comment "When part of a payload fails schema validation, Claude Code surfaces the error and applies every remaining valid setting. Cache replay preserves previously dropped invalid entries and stricter fail-closed fallback values; an invalid retention-period value stays in cache and is never applied. If every setting fails, none falls back to a stricter value, and the payload has another key, the client applies nothing and leaves the cache unchanged. The security approval dialog evaluates only the salvaged payload, so a stripped invalid entry is neither approved nor executed." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "managed-settings-invalid-payload" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_managed_only_settings_scope a cc:PermissionBoundary ;
+    rdfs:label "Managed-only settings keys are read only from managed settings and do not apply in user or project files" ;
+    rdfs:comment "Most settings keys operate in every scope; a handful are managed-only and have no effect when placed in a user settings file or project settings file. The full set and permission/plugin controls are listed in the managed-settings documentation and the Scope column of the all-settings index." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "managed-only-setting-scope" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_managed_settings_audit_event_fields a cc:IntegrationArtifact ;
+    rdfs:label "Server-managed settings audit events expose action type, actor account/device and previous-to-new value references" ;
+    rdfs:comment "Audit-log events for settings changes are available through the compliance API or audit-log export and require access arranged with the Anthropic account team. Documented event information covers the action performed, the account and device that performed it, and references to previous and new values. No secret material or credential value is recorded as an audit field." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "managed-settings-audit-log" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env a cc:SecurityBoundary ;
+    rdfs:label "Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed" ;
+    rdfs:comment "Settings fetch at startup and poll hourly in active sessions. A cached policy applies immediately except explicitly withheld categories: cached model pricing, managed MCP servers, guarded plugin-list changes, startup-withheld proxy/TLS, provider routing, authentication credentials, configuration-directory selectors, workload-identity and profile/directory selectors. The cached settings expire 24 hours after the last successful fetch; startup failures before expiry warn that cached policy applies, while expired or absent cache starts without server policy unless fail-closed refresh is enforced. The hardening applies only to the server-fetched cache, not endpoint-managed MDM or managed-settings.json deployment." ;
+    cc:attribute_cache_ttl_hours "24" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
+    rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
+    rdfs:comment "Server-managed configuration may be managed by Primary Owner or Owner roles. Access should be restricted to trusted personnel because a settings change can apply to every user in the organization. This records role authorization and deployment blast-radius boundary; it does not describe per-member credentials." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_roles "['Primary Owner', 'Owner']" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_managed_source_per_key_exceptions a cc:PermissionBoundary ;
+    rdfs:label "Per-key managed-source exceptions: lock keys, env merging, telemetry unit, credential-paired routing and sign-in keys" ;
+    rdfs:comment "Most keys come from one selected managed source, but exceptions span cross-source lock keys; the env block merged per admin-controlled variable; the OTEL exporter/logging unit; routing variables paired with a selected-source-only credential helper; allowedProviders combination; first-party sign-in keys; enforceAnthropicSignIn; and gateway sign-in keys excluded from server-managed settings. Version floors and source-specific helper behavior are stated in the official reference." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "managed-source-per-key-exceptions" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
 cc:doc_mcp_approved_catalog_managed_only a cc:PermissionBoundary ;
     rdfs:label "Approved-catalog MCP pattern: allowedMcpServers plus allowManagedMcpServersOnly blocks unlisted servers" ;
     rdfs:comment "Official managed-MCP documentation: the approved-catalog pattern publishes an approved server list; users add listed servers while anything else is blocked. allowManagedMcpServersOnly keeps the allowlist authoritative to the managed settings scope; the denylist still merges from every scope." ;
@@ -19998,8 +20052,10 @@ cc:doc_pr_steward_security_boundary a cc:SecurityBoundary ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_pr_steward_security_boundary" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。" ;
-    cc:rel_constrained_by cc:doc_pr_steward_agent ;
+    cc:note_constrained_by "Watch continuity depends on unchanged Git settings, local permission settings and relied-on files",
+        "该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。" ;
+    cc:rel_constrained_by cc:doc_pr_steward_agent,
+        cc:doc_watch_relied_on_file_change_boundary ;
     cc:source "https://code.claude.com/docs/en/pr-steward.md" .
 
 cc:doc_project_mcp_config_root_mcp_servers_key_boundary a cc:PermissionBoundary ;
@@ -20335,6 +20391,59 @@ cc:doc_sdk_user_message_object a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
 
+cc:doc_self_hosted_alert_rules_missing_runner_and_queue a cc:CIIntegration ;
+    rdfs:label "Self-hosted runner lost-runner and waiting-session Prometheus alert rules" ;
+    rdfs:comment "Sample alert rules watch runner presence and queued/waiting sessions; thresholds are tuned to fleet size and SLO. The source distinguishes runner inventory, capacity, active sessions, poll age, poll errors and session lifecycle counters; only documented metric-series responsibilities are recorded here." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "self-hosted-alert-rules" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference.md" .
+
+cc:doc_self_hosted_ci_session_oauth_refresh_boundary a cc:SecurityBoundary ;
+    rdfs:label "CI self-hosted session calls use claude.ai OAuth; API keys are rejected and refresh grant expires after 30 days" ;
+    rdfs:comment "Both claude -p --environment and --cloud session calls authenticate with a claude.ai OAuth token; API keys such as sk-ant-... are not accepted. A long-lived CI host stores the token and refreshes the short-lived access token automatically, but the refresh-token grant is capped at 30 days from initial login. Ephemeral runners have no long-lived CI token; the session-control scope is capped server-side at 30 days." ;
+    cc:attribute_credential_kind "OAuth" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_refresh_grant_days "30" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-testing.md" .
+
+cc:doc_self_hosted_dedicated_test_environment_admin_token a cc:SecurityBoundary ;
+    rdfs:label "Dedicated CI test environment creation uses fresh Owner-scoped admin token and masked pool secret" ;
+    rdfs:comment "Programmatic create/delete lets each CI run register its runner into a clean environment. The admin token belongs to an Owner account, should be read fresh each run because the CLI rotates access tokens, and passes via stdin so it does not appear in a curl argument list or build log. The returned pool_secret is a long-lived runner-registration credential and must be stored only as a masked CI secret; its value and token material are not modeled as public facts." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "ci-test-environment-secret-boundary" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-testing.md" .
+
+cc:doc_self_hosted_e2e_stop_capture_hook a cc:HookEvent ;
+    rdfs:label "Self-hosted E2E test Stop hook captures final assistant reply for the local test driver" ;
+    rdfs:comment "The test-only Stop hook receives last_assistant_message on stdin and appends it to E2E_REPLY_DIR/<session_id>.txt. It requires jq, installs on the test runner only, is a no-op unless the driver listens, and must never fail the turn. A tool-use-only turn with no text yields an empty file rather than a null string." ;
+    cc:attribute_hook "Stop" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_scope "test-runner-only" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_connects_via "Separate-infrastructure runners use HTTP POST to the driver endpoint instead of a shared file" ;
+    cc:rel_connects_via cc:doc_self_hosted_remote_capture_endpoint ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-testing.md" .
+
+cc:doc_self_hosted_podmonitor_manifest a cc:IntegrationArtifact ;
+    rdfs:label "Self-hosted Runner and Orchestrator Prometheus Operator PodMonitor example" ;
+    rdfs:comment "Official reference provides an example PodMonitor for the self-hosted runner and optional orchestrator. Namespace and label selectors are deployment-specific; both processes expose /metrics on the configured health port, whose default is 8080. This entry records the monitoring artifact boundary, not internal metric implementation." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "self-hosted-prometheus-podmonitor" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference.md" .
+
+cc:doc_self_hosted_remote_capture_endpoint a cc:Channel ;
+    rdfs:label "Remote self-hosted test runner forwards captured replies to driver endpoint through POST" ;
+    rdfs:comment "When test runners and the CI driver do not share a filesystem, such as a separate Kubernetes fleet, the Stop hook variant replaces the local file write with a POST to an endpoint controlled by the driver. E2E_REPLY_URL names that endpoint; the local directory capture applies only to co-located runners." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "remote-test-feedback-channel" ;
+    cc:attribute_transport "HTTP POST" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-testing.md" .
+
 cc:doc_self_hosted_session_access_token_jwt_identity_boundary a cc:SecurityBoundary ;
     rdfs:label "Self-hosted session JWT identifies session/environment/creator; does not identify presenting process" ;
     rdfs:comment "Official self-hosted identity documentation: CLAUDE_CODE_SESSION_ACCESS_TOKEN is an Anthropic-signed JWT proving a specific session and environment and its creator identity. It does not prove which runner-host process presents it; derived service credentials must be scoped to one coding session rather than the full creator permission set." ;
@@ -20442,6 +20551,23 @@ cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary a cc:Securi
     cc:note_constrained_by "共享可见内容与非实时边界挂在既有本地/云端运行边界锚点下；可见类别来自官方共享文档。" ;
     cc:rel_constrained_by cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
     cc:source "https://code.claude.com/docs/en/share-sessions.md" .
+
+cc:doc_ship_enterprise_fork_pr_opening_boundary a cc:CIIntegration ;
+    rdfs:label "/ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch" ;
+    rdfs:comment "/ship leaves GitHub Enterprise and fork pull-request opening to the user: push the branch, open the PR manually, then run /ship. From a fork, the checkout must also carry a remote for the repository that the pull request targets; without it, no watch starts." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "ship-github-enterprise-fork-boundary" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
+
+cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
+    rdfs:label "CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command" ;
+    rdfs:comment "A custom skill or command named ship, ship-local or steward collides with reserved built-in names and stops loading unless renamed. CLAUDE_CODE_DISABLE_SHIP=1 disables both built-in commands together, requires Claude Code v2.1.331 or later, and must follow removal of any off skillOverrides entry for the command. The repository .claude/skills/steward/SKILL.md remains instructions for PR Steward and the watch and is not counted as the conflicting custom command." ;
+    cc:attribute_min_version "2.1.331" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_setting_key "CLAUDE_CODE_DISABLE_SHIP" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
 
 cc:doc_subagent_disable_definition a cc:PermissionMode ;
     rdfs:label "Agent(subagent-name) deny 规则禁用指定子代理" ;
@@ -20669,6 +20795,15 @@ cc:doc_tui_screen_reader_classic_renderer_boundary a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/fullscreen" .
 
+cc:doc_ultrareview_pricing_free_run_allocation a cc:Product ;
+    rdfs:label "UltraReview premium usage-credit billing: three one-time free Pro/Max/Ultra runs, then size-dependent credits" ;
+    rdfs:comment "UltraReview bills against usage credits rather than the plan's included usage. Pro, Max and Ultra each receive three free runs once per account; the allotment does not refresh. After free runs, reviews typically cost five to twenty-five usage credits depending on change size, matching the launch-dialog estimate. A cloud-session start counts the run; an early-stopped or failed review still uses a free run, while a paid review bills only for the portion that ran. Usage credits must be enabled before a paid review can launch." ;
+    cc:attribute_billing_model "usage-credits" ;
+    cc:attribute_free_runs_per_account "3" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ultrareview.md" .
+
 cc:doc_ultrareview_running_review_task a cc:Session ;
     rdfs:label "UltraReview background running review tracked by /tasks" ;
     rdfs:comment "审查通常 5–15 分钟，作为后台任务运行；保留会话到完成才能向 PR 发布结果；可在 /tasks 查看、打开详情或停止。" ;
@@ -20678,6 +20813,23 @@ cc:doc_ultrareview_running_review_task a cc:Session ;
     cc:note_integrates_with "后台任务跟踪对应 Mod/插件运行态面板与任务清单机制" ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/ultrareview.md" .
+
+cc:doc_watch_relied_on_file_change_boundary a cc:SecurityBoundary ;
+    rdfs:label "Watch stops when Git settings, local permission settings or a relied-on runner file changes" ;
+    rdfs:comment "A watch ends when gh, git or /steward relies on a file that changes. Documented examples include Git settings changed by push -u, branch -u, remote add or an editor writing .git/config, and .claude/settings.local.json written when a permission prompt is answered with do-not-ask-again. On Linux/WSL2, a sandboxed command starting or ending during the watch can be another cause; review the change before restarting through the reported command." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "watch-relied-file-boundary" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
+
+cc:doc_watch_stopped_reason_classification a cc:Session ;
+    rdfs:label "PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in" ;
+    rdfs:comment "A running watch ends when the user cancels or stops the task, the original process closes and is not resumed with the watch, the user moves to another session, another loop or command replaces it, a deny rule blocks a watched command, the seven-day time limit is reached, a permission prompt/error/usage limit stalls the check-in, plan mode or background state blocks continuation, or the user stops it. The Stopped watching line reports the reason and any restart command." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "watch-lifecycle-termination" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md",
+        "https://code.claude.com/docs/en/ship-command.md" .
 
 cc:doc_workflow_bundled a cc:Skill ;
     rdfs:label "内置捆绑工作流（Bundled workflows）" ;
@@ -22956,7 +23108,13 @@ cc:doc_pr_steward_agent a cc:CodingAgent ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_pr_steward_agent" ;
     cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "Custom reserved-name commands require disabling both built-in ship and steward through the documented env variable",
+        "Enterprise and fork PRs must be opened by the user; fork watch requires target-repository remote" ;
+    cc:note_exposes "Steward watch lifecycle reports documented stop reasons and restart instructions" ;
     cc:note_integrates_with "PR Steward 与托管 Code Review 服务同属 PR 代理工作流；边界是不执行审批或合并。" ;
+    cc:rel_constrained_by cc:doc_ship_enterprise_fork_pr_opening_boundary,
+        cc:doc_ship_steward_builtin_disable_env ;
+    cc:rel_exposes cc:doc_watch_stopped_reason_classification ;
     cc:rel_integrates_with cc:ci_code_review_service ;
     cc:source "https://code.claude.com/docs/en/pr-steward.md" .
 
@@ -25108,8 +25266,20 @@ cc:settings_managed_non_editable_source a cc:PermissionBoundary ;
     cc:attribute_ingestion_phase "30-minute cron increment" ;
     cc:attribute_source_kind "official-doc" ;
     cc:licenseStatus "official-public-documentation" ;
-    cc:note_constrained_by "托管设置来源不可由终端用户编辑。" ;
-    cc:rel_constrained_by cc:settings_managed ;
+    cc:note_constrained_by "Cached policy TTL and withheld startup env categories define the remote-settings fetch boundary",
+        "Managed configuration changes are restricted to Owner and Primary Owner roles",
+        "Managed-only keys do not take effect when placed in user or project settings files",
+        "Selected-source precedence has documented per-key exceptions for lock, env, telemetry, routing and sign-in keys",
+        "Validation salvage, cache preservation and approval scope govern invalid delivered managed settings",
+        "托管设置来源不可由终端用户编辑。" ;
+    cc:note_integrates_with "Compliance export records managed-settings action, actor account/device and previous/new value references" ;
+    cc:rel_constrained_by cc:doc_managed_invalid_payload_salvage_boundary,
+        cc:doc_managed_only_settings_scope,
+        cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
+        cc:doc_managed_settings_owner_access_control,
+        cc:doc_managed_source_per_key_exceptions,
+        cc:settings_managed ;
+    cc:rel_integrates_with cc:doc_managed_settings_audit_event_fields ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:team_lead a cc:Capability ;
@@ -25151,8 +25321,14 @@ cc:cli_cmd_self_hosted_runner a cc:Capability ;
     rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
     rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "自托管 runner 受权限与沙箱边界约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:note_bundles "Test-only Stop hook captures runner replies for an end-to-end test driver" ;
+    cc:note_constrained_by "CI session authentication accepts OAuth only and caps the refresh grant at 30 days",
+        "Clean CI environments use a fresh Owner admin token and masked registration secret",
+        "自托管 runner 受权限与沙箱边界约束" ;
+    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
 cc:doc_cross_session_inbound_controls a cc:PermissionBoundary ;
     rdfs:label "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules" ;
@@ -25615,26 +25791,6 @@ cc:mcp_connection_status a cc:Protocol ;
     cc:note_connects_via "状态分类依托 MCP 协议连接管理" ;
     cc:rel_connects_via cc:mcp_protocol .
 
-cc:Product a owl:Class ;
-    rdfs:label "产品/运行形态" ;
-    cc:rel_instance_of cc:chan_channels,
-        cc:chan_dispatch,
-        cc:chan_remote_control,
-        cc:claude_code_cli,
-        cc:claude_code_ide_extensions,
-        cc:community_reimpl,
-        cc:doc_deployment_anthropic_console,
-        cc:doc_deployment_claude_for_enterprise,
-        cc:doc_deployment_claude_for_teams,
-        cc:doc_desktop_platform_installers,
-        cc:doc_managed_agents_runner_ownership_boundary,
-        cc:doc_team_teammate_early_stop_recovery,
-        cc:entry_2_1_321_remote_control_settings_file_argument,
-        cc:managed_agents,
-        cc:review_plan_team_enterprise_eligibility,
-        cc:sdk_comparison_cli_client_managed,
-        cc:team_split_pane_mode .
-
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库/分发制品" ;
     cc:rel_instance_of cc:doc_claude_approvals_policy_file,
@@ -25681,6 +25837,27 @@ cc:session_picker a cc:Session ;
         "选择器是 --resume 恢复入口之一" ;
     cc:rel_integrates_with cc:doc_session_picker_hidden_loop_p_sdk_bg,
         cc:session_resume .
+
+cc:Product a owl:Class ;
+    rdfs:label "产品/运行形态" ;
+    cc:rel_instance_of cc:chan_channels,
+        cc:chan_dispatch,
+        cc:chan_remote_control,
+        cc:claude_code_cli,
+        cc:claude_code_ide_extensions,
+        cc:community_reimpl,
+        cc:doc_deployment_anthropic_console,
+        cc:doc_deployment_claude_for_enterprise,
+        cc:doc_deployment_claude_for_teams,
+        cc:doc_desktop_platform_installers,
+        cc:doc_managed_agents_runner_ownership_boundary,
+        cc:doc_team_teammate_early_stop_recovery,
+        cc:doc_ultrareview_pricing_free_run_allocation,
+        cc:entry_2_1_321_remote_control_settings_file_argument,
+        cc:managed_agents,
+        cc:review_plan_team_enterprise_eligibility,
+        cc:sdk_comparison_cli_client_managed,
+        cc:team_split_pane_mode .
 
 cc:doc_cache_invalidate_compaction a cc:Capability ;
     rdfs:label "上下文压缩使缓存失效（Compacting the conversation）" ;
@@ -25886,6 +26063,7 @@ cc:Channel a owl:Class ;
         cc:doc_mobile_dispatch_message_task_boundary,
         cc:doc_otel_w3c_trace_context_propagation,
         cc:doc_screen_reader_bell_notification_events,
+        cc:doc_self_hosted_remote_capture_endpoint,
         cc:entry_2_1_332_synthetic_midturn_relayed_message_flag,
         cc:feat_slack_related_channel_watch,
         cc:fix_remote_control_idle_during_compact,
@@ -25945,56 +26123,6 @@ cc:settings_managed a cc:Capability ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:rel_integrates_with cc:settings_precedence .
 
-cc:CIIntegration a owl:Class ;
-    rdfs:label "CI/自动化集成" ;
-    cc:rel_instance_of cc:approvals_custom_classifier,
-        cc:approvals_policy_consumes_review_result,
-        cc:ci_action_params,
-        cc:ci_code_review_service,
-        cc:ci_gitlab_pipeline,
-        cc:ci_mode_automation,
-        cc:ci_mode_interactive,
-        cc:ci_schedule_run,
-        cc:ci_trigger_human_actor,
-        cc:ci_trigger_write_access,
-        cc:claude_code_action,
-        cc:cli_flag_ultrareview_no_post,
-        cc:cmd_install_github_app,
-        cc:doc_action_beta_to_v1_upgrade,
-        cc:doc_action_mode_detection_boundary,
-        cc:doc_action_organization_rollout_secret_scope,
-        cc:doc_approvals_earlier_approval_reuse_after_push,
-        cc:doc_approvals_policy_size_count_and_pr_limits,
-        cc:doc_approvals_strictest_verdict_selection,
-        cc:doc_claude_approvals_check,
-        cc:doc_github_app_shared_permissions,
-        cc:doc_gitlab_agent_platform_workload_identity,
-        cc:doc_gitlab_mr_issue_project_aware_behavior,
-        cc:doc_routine_api_trigger,
-        cc:doc_routine_github_trigger,
-        cc:doc_worktree_pr_mr_head_branch_input,
-        cc:entry_2_1_289_code_review_pr_fetch_retry,
-        cc:entry_2_1_311_review_retry_exhausted_no_automatic_review,
-        cc:entry_2_1_311_review_session_start_transient_fault_retry,
-        cc:entry_2_1_312_review_late_push_current_commit,
-        cc:entry_2_1_319_review_unlink_org_all_repositories_off,
-        cc:entry_2_1_323_review_cost_csv_download,
-        cc:entry_2_1_332_runner_configure_git_hung_git_version_path,
-        cc:entry_runner_registration_lifecycle_metrics,
-        cc:feat_cloud_runner_stop_queued_cancel,
-        cc:fix_runner_resume_preserves_task_list,
-        cc:fix_self_hosted_runner_git_hooks_policy,
-        cc:fix_self_hosted_runner_git_includeif_clone,
-        cc:github_action_trigger_phrase_separation,
-        cc:local_review_comment_pr_mr_posting,
-        cc:review_org_wide_coverage_eligibility,
-        cc:review_runs_after_every_push,
-        cc:review_runs_manual_comment_command,
-        cc:review_runs_once_after_pr_creation,
-        cc:review_setup_github_org_owner_app_install,
-        cc:review_setup_owner_role_requirement,
-        cc:review_setup_repository_write_access .
-
 cc:Protocol a owl:Class ;
     rdfs:label "协议/标准" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
@@ -26045,6 +26173,58 @@ cc:Protocol a owl:Class ;
         cc:mcp_transport_stdio,
         cc:mcp_type_sdk_host,
         cc:proto_a2a .
+
+cc:CIIntegration a owl:Class ;
+    rdfs:label "CI/自动化集成" ;
+    cc:rel_instance_of cc:approvals_custom_classifier,
+        cc:approvals_policy_consumes_review_result,
+        cc:ci_action_params,
+        cc:ci_code_review_service,
+        cc:ci_gitlab_pipeline,
+        cc:ci_mode_automation,
+        cc:ci_mode_interactive,
+        cc:ci_schedule_run,
+        cc:ci_trigger_human_actor,
+        cc:ci_trigger_write_access,
+        cc:claude_code_action,
+        cc:cli_flag_ultrareview_no_post,
+        cc:cmd_install_github_app,
+        cc:doc_action_beta_to_v1_upgrade,
+        cc:doc_action_mode_detection_boundary,
+        cc:doc_action_organization_rollout_secret_scope,
+        cc:doc_approvals_earlier_approval_reuse_after_push,
+        cc:doc_approvals_policy_size_count_and_pr_limits,
+        cc:doc_approvals_strictest_verdict_selection,
+        cc:doc_claude_approvals_check,
+        cc:doc_github_app_shared_permissions,
+        cc:doc_gitlab_agent_platform_workload_identity,
+        cc:doc_gitlab_mr_issue_project_aware_behavior,
+        cc:doc_routine_api_trigger,
+        cc:doc_routine_github_trigger,
+        cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
+        cc:doc_ship_enterprise_fork_pr_opening_boundary,
+        cc:doc_worktree_pr_mr_head_branch_input,
+        cc:entry_2_1_289_code_review_pr_fetch_retry,
+        cc:entry_2_1_311_review_retry_exhausted_no_automatic_review,
+        cc:entry_2_1_311_review_session_start_transient_fault_retry,
+        cc:entry_2_1_312_review_late_push_current_commit,
+        cc:entry_2_1_319_review_unlink_org_all_repositories_off,
+        cc:entry_2_1_323_review_cost_csv_download,
+        cc:entry_2_1_332_runner_configure_git_hung_git_version_path,
+        cc:entry_runner_registration_lifecycle_metrics,
+        cc:feat_cloud_runner_stop_queued_cancel,
+        cc:fix_runner_resume_preserves_task_list,
+        cc:fix_self_hosted_runner_git_hooks_policy,
+        cc:fix_self_hosted_runner_git_includeif_clone,
+        cc:github_action_trigger_phrase_separation,
+        cc:local_review_comment_pr_mr_posting,
+        cc:review_org_wide_coverage_eligibility,
+        cc:review_runs_after_every_push,
+        cc:review_runs_manual_comment_command,
+        cc:review_runs_once_after_pr_creation,
+        cc:review_setup_github_org_owner_app_install,
+        cc:review_setup_owner_role_requirement,
+        cc:review_setup_repository_write_access .
 
 cc:MemoryFile a owl:Class ;
     rdfs:label "MemoryFile" ;
@@ -26412,6 +26592,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_desktop_linux_cowork_kvm_qemu_requirement,
         cc:doc_directory_seed_admin_scratch_git_dir,
         cc:doc_directory_session_concurrent_crash_file,
+        cc:doc_managed_settings_audit_event_fields,
         cc:doc_marketplace_host_source_git_url_json_directory,
         cc:doc_mcp_server_task_extension,
         cc:doc_mcp_task_result_object_status_handle_schema,
@@ -26428,6 +26609,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_scratchpad_platform_path,
         cc:doc_screen_reader_osc133_turn_markers,
         cc:doc_screen_reader_source_precedence_confirmation,
+        cc:doc_self_hosted_podmonitor_manifest,
         cc:doc_self_hosted_runner_health_metrics,
         cc:doc_session_project_dir_name_env,
         cc:doc_session_scratchpad_dir,
@@ -26668,6 +26850,7 @@ cc:PermissionMode a owl:Class ;
         cc:doc_powershell_bash_deny_rule_link,
         cc:doc_setting_switch_models_on_flag,
         cc:doc_settings_list_merge_ordered_special_keys,
+        cc:doc_ship_steward_builtin_disable_env,
         cc:doc_subagent_disable_definition,
         cc:entry_2_1_332_auto_mode_missing_mode_managed_platforms,
         cc:entry_2_1_332_destructive_question_pgup_home_no_selection,
@@ -26754,6 +26937,7 @@ cc:HookEvent a owl:Class ;
         cc:doc_large_codebase_sessionstart_hook_plugin_recommendation,
         cc:doc_mcp_task_elicitation_question_dialog,
         cc:doc_self_hosted_checkout_lifecycle_hook,
+        cc:doc_self_hosted_e2e_stop_capture_hook,
         cc:doc_self_hosted_post_session_lifecycle_hook,
         cc:doc_subagent_frontmatter_and_settings_hooks,
         cc:doc_subagent_project_hooks,
@@ -26960,6 +27144,7 @@ cc:Session a owl:Class ;
         cc:doc_tool_end_conversation_lock_noninteractive_exit,
         cc:doc_troubleshooting_compact_too_few_messages,
         cc:doc_ultrareview_running_review_task,
+        cc:doc_watch_stopped_reason_classification,
         cc:doc_workflow_usage_limit_pause_scope,
         cc:doc_worktree_binding_clear_recorded_in_transcript,
         cc:doc_worktree_existing_name_reuse,
@@ -27059,198 +27244,6 @@ cc:Session a owl:Class ;
         cc:setting_idle_compaction,
         cc:setting_remote_default_environment_id,
         cc:subagent_resume .
-
-cc:PermissionBoundary a owl:Class ;
-    rdfs:label "PermissionBoundary" ;
-    cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
-        cc:cap_skills_namespace_rule_scope,
-        cc:cli_flag_permission_prompt_tool,
-        cc:cli_flag_permission_prompts,
-        cc:cli_flag_safe_mode,
-        cc:cli_restricted_mode,
-        cc:doc_advisor_token_cost_billing_boundary,
-        cc:doc_agent_team_permissions_agent_messages,
-        cc:doc_agent_view_configuration_flag_propagation_boundary,
-        cc:doc_agent_view_fork_unforkable_launch_flag_boundary,
-        cc:doc_approvals_author_seat_exclusion_rule,
-        cc:doc_approvals_people_list_bot_machine_user_boundary,
-        cc:doc_artifact_comment_auto_reply_permission_mode,
-        cc:doc_artifact_one_step_publish_edit_env_gate,
-        cc:doc_artifact_provider_organization_policy_availability_boundary,
-        cc:doc_artifact_publisher_identity_visibility_boundary,
-        cc:doc_artifact_shared_source_approval_boundary,
-        cc:doc_artifact_template_account_plan_availability_boundary,
-        cc:doc_artifact_viewer_editor_role_and_conflict_republish,
-        cc:doc_best_practices_fewer_permission_prompts_allowlist,
-        cc:doc_channel_notification_meta_identifier_key_boundary,
-        cc:doc_chrome_site_permissions,
-        cc:doc_chrome_tools_plan_mode,
-        cc:doc_computer_use_accessibility_permission,
-        cc:doc_computer_use_app_approval_session,
-        cc:doc_computer_use_single_session,
-        cc:doc_cross_message_held_state,
-        cc:doc_cross_session_container_wsl_host_unreachable,
-        cc:doc_cross_session_inbound_controls,
-        cc:doc_cross_session_incoming_message_permissions,
-        cc:doc_cross_session_isolate_peer_machines,
-        cc:doc_custom_tool_availability_vs_permission_layers,
-        cc:doc_custom_tool_permission_policy_ask_deny_ts_only,
-        cc:doc_data_error_reporting_eligibility_boundary,
-        cc:doc_debug_clean_config_dir_setting_sources_isolation,
-        cc:doc_desktop_ios_simulator_device_consent_permission_mode_actions_boundary,
-        cc:doc_desktop_ios_simulator_local_session_only_anchor_boundary,
-        cc:doc_desktop_wsl_distribution_session_boundary,
-        cc:doc_desktop_wsl_trust_scope_plugins_limits,
-        cc:doc_feedback_survey_rating_only_transcript_optin_retention_boundary,
-        cc:doc_goal_unrecoverable_error_clears_goal,
-        cc:doc_headless_stdin_10mb_cap,
-        cc:doc_hook_matcher_array_case_sensitive_boundary,
-        cc:doc_large_codebase_additional_directories_cross_package_access,
-        cc:doc_large_codebase_launch_directory_access_and_memory_scope,
-        cc:doc_large_codebase_reduce_reads,
-        cc:doc_legal_third_party_developer_api_key_no_oauth_login_boundary,
-        cc:doc_mcp_approved_catalog_managed_only,
-        cc:doc_mcp_connector_requires_user_interaction,
-        cc:doc_mcp_disable_exclusive_empty_server_map,
-        cc:doc_mcp_oauth_pinned_scopes,
-        cc:doc_mcp_project_server_trust_approvals,
-        cc:doc_mcp_tool_call_timeout,
-        cc:doc_mdm_policy_managed_settings_source,
-        cc:doc_memory_retention_sweep_boundary,
-        cc:doc_mod_tool_call_pending_approval,
-        cc:doc_model_restricted_selection_default_model_enforcement,
-        cc:doc_network_settings_reach_background_agents_through_settings_not_shell,
-        cc:doc_non_utf8_file_edit_refusal,
-        cc:doc_perforce_readonly_file_guard,
-        cc:doc_perm_bash_exec_wrapper_find_actions,
-        cc:doc_perm_bash_wrappers_strip,
-        cc:doc_perm_mcp_allow_glob_prefix,
-        cc:doc_perm_mcp_org_ask_connector_boundary,
-        cc:doc_perm_network_path_separate_check,
-        cc:doc_perm_read_deny_image_directory_scope,
-        cc:doc_perm_rule_precedence_specificity,
-        cc:doc_perm_shell_redirection_target_check,
-        cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
-        cc:doc_permission_bare_webfetch_deny_tool_removal,
-        cc:doc_permission_enforcement_not_model,
-        cc:doc_permission_mod_approval_managed_policy_lock,
-        cc:doc_permission_mod_approval_managed_setup_boundary,
-        cc:doc_permission_persistent_allow_local_settings,
-        cc:doc_permission_prompt_comment_field,
-        cc:doc_permission_rule_input_parameter_match,
-        cc:doc_permission_rule_tool_name_wildcard,
-        cc:doc_powershell_profile_and_windows_sandbox_limit,
-        cc:doc_project_mcp_config_root_mcp_servers_key_boundary,
-        cc:doc_routine_repo_branch_permission_boundary,
-        cc:doc_sandbox_excluded_commands,
-        cc:doc_sandbox_fail_if_unavailable,
-        cc:doc_scheduled_task_one_shot_early_reminder_boundary,
-        cc:doc_scheduled_task_recurring_expiry_boundary,
-        cc:doc_screen_reader_mode_limits_boundary,
-        cc:doc_screen_reader_project_settings_cannot_enable,
-        cc:doc_session_inline_settings_override_scope,
-        cc:doc_setting_allow_managed_hooks_only,
-        cc:doc_setting_allowed_mcp_servers,
-        cc:doc_setting_disable_direct_mcp_skills,
-        cc:doc_setting_disable_remote_control,
-        cc:doc_setting_disable_sideload_flags,
-        cc:doc_setting_strict_known_marketplaces,
-        cc:doc_settings_broken_file_error_warning_modes,
-        cc:doc_settings_command_line_settings_session_override,
-        cc:doc_settings_local_file_git_root_location,
-        cc:doc_settings_managed_precedence_exception,
-        cc:doc_settings_managed_source_status,
-        cc:doc_settings_shared_team_personal_override,
-        cc:doc_settings_strict_security_key_managed_exception,
-        cc:doc_settings_team_shared_personal_boundary,
-        cc:doc_shared_session_plan_team_public_repository_access_boundary,
-        cc:doc_shared_session_plan_visibility_repo_access_unshareable_boundary,
-        cc:doc_skill_scope_subdir_parent_root_user_enterprise,
-        cc:doc_subagent_available_tools_restriction,
-        cc:doc_subagent_inline_mcp_server_trust,
-        cc:doc_subagent_mcp_trust_boundary,
-        cc:doc_subagent_output_report_scan,
-        cc:doc_subagent_spawn_restriction,
-        cc:doc_subagent_spawnable_type_restriction,
-        cc:doc_subagent_tools_denylist_order,
-        cc:doc_task_tools_subagent_team_inheritance,
-        cc:doc_team_file_ownership_conflict_boundary,
-        cc:doc_team_message_consent_boundary,
-        cc:doc_team_split_pane_tool_rule_boundary,
-        cc:doc_team_teammate_permission_scope_boundary,
-        cc:doc_tool_enter_worktree_external_path_approval,
-        cc:doc_ultrareview_workspace_trust_flag,
-        cc:doc_webfetch_organization_policy_reload_boundary,
-        cc:doc_workflow_permission_rule_workflow_name,
-        cc:doc_workflow_plan_approval,
-        cc:doc_worktree_existing_directory_git_identity_refusal,
-        cc:doc_worktree_git_redirect_block,
-        cc:doc_worktree_isolation_command_shape_check,
-        cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
-        cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
-        cc:entry_2_1_332_desktop_ignores_short_auto_compact_window_setting,
-        cc:entry_2_1_332_desktop_ignores_sidecar_model_ids_boundary,
-        cc:entry_2_1_332_escape_stops_macOS_computer_use_popup,
-        cc:entry_2_1_332_permissions_refuse_next-start_skipped_rule,
-        cc:env_force_hyperlink_terminal_fallback,
-        cc:fix_background_job_done_while_waiting_approval,
-        cc:fix_managed_skills_plugin_lock_add_dir_agents,
-        cc:fix_permission_dialog_screen_reader_quoted_text_scope,
-        cc:fix_permissionrequest_skill_allow_local_settings,
-        cc:fix_subagent_model_permission_followup_message,
-        cc:fix_teammate_permission_duplicate_mailbox_lock,
-        cc:fix_web_search_empty_duplicate_domain_list,
-        cc:improvement_permissions_refuse_unskippable_rule,
-        cc:local_review_fix_edits_permission_mode,
-        cc:mem_external_import_approval,
-        cc:otel_exporter_otlp_headers_var,
-        cc:otel_log_assistant_response_var,
-        cc:otel_log_raw_api_bodies_var,
-        cc:otel_log_tool_details_var,
-        cc:otel_log_user_prompts_var,
-        cc:perm_add_dir_file_access_not_config_root,
-        cc:perm_file_tool_asterisk_working_directory_scope,
-        cc:perm_rule_canonical_tool_name,
-        cc:review_billing_organization_usage_credits,
-        cc:review_comment_command_gate,
-        cc:review_spend_limit_skip_conditions,
-        cc:setting_attribution_session_url,
-        cc:setting_claude_ai_mcp_connectors_allowed,
-        cc:setting_desktop_browser_external_navigation_disabled,
-        cc:setting_desktop_browser_external_page_tools_disabled,
-        cc:setting_desktop_local_sessions_disabled,
-        cc:setting_desktop_mobile_simulator_tools_disabled,
-        cc:setting_desktop_ssh_host_allowlist,
-        cc:setting_disable_skill_shell_execution,
-        cc:setting_disable_workflows,
-        cc:setting_enforce_anthropic_sign_in,
-        cc:setting_force_login_gateway_url,
-        cc:setting_force_login_method,
-        cc:setting_force_login_org_uuid,
-        cc:setting_force_remote_settings_refresh,
-        cc:setting_managed_sources_behavior,
-        cc:setting_mcp_allow_managed_only,
-        cc:setting_mcp_denied_servers,
-        cc:setting_permission_explainer_enabled,
-        cc:setting_permissions_additional_directories,
-        cc:setting_permissions_allow_rule_list,
-        cc:setting_permissions_ask_rule_list,
-        cc:setting_permissions_default_mode,
-        cc:setting_permissions_skip_auto_prompt,
-        cc:setting_policy_helper_executable,
-        cc:setting_policy_helper_path,
-        cc:setting_policy_helper_refresh_interval_ms,
-        cc:setting_policy_helper_timeout_ms,
-        cc:setting_project_mcp_servers_approve_all,
-        cc:setting_project_mcp_servers_disabled,
-        cc:setting_project_mcp_servers_enabled,
-        cc:setting_required_maximum_version,
-        cc:setting_required_minimum_version,
-        cc:setting_wsl_inherits_windows_settings,
-        cc:settings_managed_non_editable_source,
-        cc:subagent_background_tool_removal_filter,
-        cc:subagent_inherited_tool_pool_first_filter,
-        cc:team_mailbox_delivery_write_success .
 
 cc:Tool a owl:Class ;
     rdfs:label "Tool" ;
@@ -27446,6 +27439,201 @@ cc:Tool a owl:Class ;
         cc:tool_workflow,
         cc:tool_write .
 
+cc:PermissionBoundary a owl:Class ;
+    rdfs:label "PermissionBoundary" ;
+    cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
+        cc:cap_skills_namespace_rule_scope,
+        cc:cli_flag_permission_prompt_tool,
+        cc:cli_flag_permission_prompts,
+        cc:cli_flag_safe_mode,
+        cc:cli_restricted_mode,
+        cc:doc_advisor_token_cost_billing_boundary,
+        cc:doc_agent_team_permissions_agent_messages,
+        cc:doc_agent_view_configuration_flag_propagation_boundary,
+        cc:doc_agent_view_fork_unforkable_launch_flag_boundary,
+        cc:doc_approvals_author_seat_exclusion_rule,
+        cc:doc_approvals_people_list_bot_machine_user_boundary,
+        cc:doc_artifact_comment_auto_reply_permission_mode,
+        cc:doc_artifact_one_step_publish_edit_env_gate,
+        cc:doc_artifact_provider_organization_policy_availability_boundary,
+        cc:doc_artifact_publisher_identity_visibility_boundary,
+        cc:doc_artifact_shared_source_approval_boundary,
+        cc:doc_artifact_template_account_plan_availability_boundary,
+        cc:doc_artifact_viewer_editor_role_and_conflict_republish,
+        cc:doc_best_practices_fewer_permission_prompts_allowlist,
+        cc:doc_channel_notification_meta_identifier_key_boundary,
+        cc:doc_chrome_site_permissions,
+        cc:doc_chrome_tools_plan_mode,
+        cc:doc_computer_use_accessibility_permission,
+        cc:doc_computer_use_app_approval_session,
+        cc:doc_computer_use_single_session,
+        cc:doc_cross_message_held_state,
+        cc:doc_cross_session_container_wsl_host_unreachable,
+        cc:doc_cross_session_inbound_controls,
+        cc:doc_cross_session_incoming_message_permissions,
+        cc:doc_cross_session_isolate_peer_machines,
+        cc:doc_custom_tool_availability_vs_permission_layers,
+        cc:doc_custom_tool_permission_policy_ask_deny_ts_only,
+        cc:doc_data_error_reporting_eligibility_boundary,
+        cc:doc_debug_clean_config_dir_setting_sources_isolation,
+        cc:doc_desktop_ios_simulator_device_consent_permission_mode_actions_boundary,
+        cc:doc_desktop_ios_simulator_local_session_only_anchor_boundary,
+        cc:doc_desktop_wsl_distribution_session_boundary,
+        cc:doc_desktop_wsl_trust_scope_plugins_limits,
+        cc:doc_feedback_survey_rating_only_transcript_optin_retention_boundary,
+        cc:doc_goal_unrecoverable_error_clears_goal,
+        cc:doc_headless_stdin_10mb_cap,
+        cc:doc_hook_matcher_array_case_sensitive_boundary,
+        cc:doc_large_codebase_additional_directories_cross_package_access,
+        cc:doc_large_codebase_launch_directory_access_and_memory_scope,
+        cc:doc_large_codebase_reduce_reads,
+        cc:doc_legal_third_party_developer_api_key_no_oauth_login_boundary,
+        cc:doc_managed_only_settings_scope,
+        cc:doc_managed_settings_owner_access_control,
+        cc:doc_managed_source_per_key_exceptions,
+        cc:doc_mcp_approved_catalog_managed_only,
+        cc:doc_mcp_connector_requires_user_interaction,
+        cc:doc_mcp_disable_exclusive_empty_server_map,
+        cc:doc_mcp_oauth_pinned_scopes,
+        cc:doc_mcp_project_server_trust_approvals,
+        cc:doc_mcp_tool_call_timeout,
+        cc:doc_mdm_policy_managed_settings_source,
+        cc:doc_memory_retention_sweep_boundary,
+        cc:doc_mod_tool_call_pending_approval,
+        cc:doc_model_restricted_selection_default_model_enforcement,
+        cc:doc_network_settings_reach_background_agents_through_settings_not_shell,
+        cc:doc_non_utf8_file_edit_refusal,
+        cc:doc_perforce_readonly_file_guard,
+        cc:doc_perm_bash_exec_wrapper_find_actions,
+        cc:doc_perm_bash_wrappers_strip,
+        cc:doc_perm_mcp_allow_glob_prefix,
+        cc:doc_perm_mcp_org_ask_connector_boundary,
+        cc:doc_perm_network_path_separate_check,
+        cc:doc_perm_read_deny_image_directory_scope,
+        cc:doc_perm_rule_precedence_specificity,
+        cc:doc_perm_shell_redirection_target_check,
+        cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
+        cc:doc_permission_bare_webfetch_deny_tool_removal,
+        cc:doc_permission_enforcement_not_model,
+        cc:doc_permission_mod_approval_managed_policy_lock,
+        cc:doc_permission_mod_approval_managed_setup_boundary,
+        cc:doc_permission_persistent_allow_local_settings,
+        cc:doc_permission_prompt_comment_field,
+        cc:doc_permission_rule_input_parameter_match,
+        cc:doc_permission_rule_tool_name_wildcard,
+        cc:doc_powershell_profile_and_windows_sandbox_limit,
+        cc:doc_project_mcp_config_root_mcp_servers_key_boundary,
+        cc:doc_routine_repo_branch_permission_boundary,
+        cc:doc_sandbox_excluded_commands,
+        cc:doc_sandbox_fail_if_unavailable,
+        cc:doc_scheduled_task_one_shot_early_reminder_boundary,
+        cc:doc_scheduled_task_recurring_expiry_boundary,
+        cc:doc_screen_reader_mode_limits_boundary,
+        cc:doc_screen_reader_project_settings_cannot_enable,
+        cc:doc_session_inline_settings_override_scope,
+        cc:doc_setting_allow_managed_hooks_only,
+        cc:doc_setting_allowed_mcp_servers,
+        cc:doc_setting_disable_direct_mcp_skills,
+        cc:doc_setting_disable_remote_control,
+        cc:doc_setting_disable_sideload_flags,
+        cc:doc_setting_strict_known_marketplaces,
+        cc:doc_settings_broken_file_error_warning_modes,
+        cc:doc_settings_command_line_settings_session_override,
+        cc:doc_settings_local_file_git_root_location,
+        cc:doc_settings_managed_precedence_exception,
+        cc:doc_settings_managed_source_status,
+        cc:doc_settings_shared_team_personal_override,
+        cc:doc_settings_strict_security_key_managed_exception,
+        cc:doc_settings_team_shared_personal_boundary,
+        cc:doc_shared_session_plan_team_public_repository_access_boundary,
+        cc:doc_shared_session_plan_visibility_repo_access_unshareable_boundary,
+        cc:doc_skill_scope_subdir_parent_root_user_enterprise,
+        cc:doc_subagent_available_tools_restriction,
+        cc:doc_subagent_inline_mcp_server_trust,
+        cc:doc_subagent_mcp_trust_boundary,
+        cc:doc_subagent_output_report_scan,
+        cc:doc_subagent_spawn_restriction,
+        cc:doc_subagent_spawnable_type_restriction,
+        cc:doc_subagent_tools_denylist_order,
+        cc:doc_task_tools_subagent_team_inheritance,
+        cc:doc_team_file_ownership_conflict_boundary,
+        cc:doc_team_message_consent_boundary,
+        cc:doc_team_split_pane_tool_rule_boundary,
+        cc:doc_team_teammate_permission_scope_boundary,
+        cc:doc_tool_enter_worktree_external_path_approval,
+        cc:doc_ultrareview_workspace_trust_flag,
+        cc:doc_webfetch_organization_policy_reload_boundary,
+        cc:doc_workflow_permission_rule_workflow_name,
+        cc:doc_workflow_plan_approval,
+        cc:doc_worktree_existing_directory_git_identity_refusal,
+        cc:doc_worktree_git_redirect_block,
+        cc:doc_worktree_isolation_command_shape_check,
+        cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
+        cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
+        cc:entry_2_1_332_desktop_ignores_short_auto_compact_window_setting,
+        cc:entry_2_1_332_desktop_ignores_sidecar_model_ids_boundary,
+        cc:entry_2_1_332_escape_stops_macOS_computer_use_popup,
+        cc:entry_2_1_332_permissions_refuse_next-start_skipped_rule,
+        cc:env_force_hyperlink_terminal_fallback,
+        cc:fix_background_job_done_while_waiting_approval,
+        cc:fix_managed_skills_plugin_lock_add_dir_agents,
+        cc:fix_permission_dialog_screen_reader_quoted_text_scope,
+        cc:fix_permissionrequest_skill_allow_local_settings,
+        cc:fix_subagent_model_permission_followup_message,
+        cc:fix_teammate_permission_duplicate_mailbox_lock,
+        cc:fix_web_search_empty_duplicate_domain_list,
+        cc:improvement_permissions_refuse_unskippable_rule,
+        cc:local_review_fix_edits_permission_mode,
+        cc:mem_external_import_approval,
+        cc:otel_exporter_otlp_headers_var,
+        cc:otel_log_assistant_response_var,
+        cc:otel_log_raw_api_bodies_var,
+        cc:otel_log_tool_details_var,
+        cc:otel_log_user_prompts_var,
+        cc:perm_add_dir_file_access_not_config_root,
+        cc:perm_file_tool_asterisk_working_directory_scope,
+        cc:perm_rule_canonical_tool_name,
+        cc:review_billing_organization_usage_credits,
+        cc:review_comment_command_gate,
+        cc:review_spend_limit_skip_conditions,
+        cc:setting_attribution_session_url,
+        cc:setting_claude_ai_mcp_connectors_allowed,
+        cc:setting_desktop_browser_external_navigation_disabled,
+        cc:setting_desktop_browser_external_page_tools_disabled,
+        cc:setting_desktop_local_sessions_disabled,
+        cc:setting_desktop_mobile_simulator_tools_disabled,
+        cc:setting_desktop_ssh_host_allowlist,
+        cc:setting_disable_skill_shell_execution,
+        cc:setting_disable_workflows,
+        cc:setting_enforce_anthropic_sign_in,
+        cc:setting_force_login_gateway_url,
+        cc:setting_force_login_method,
+        cc:setting_force_login_org_uuid,
+        cc:setting_force_remote_settings_refresh,
+        cc:setting_managed_sources_behavior,
+        cc:setting_mcp_allow_managed_only,
+        cc:setting_mcp_denied_servers,
+        cc:setting_permission_explainer_enabled,
+        cc:setting_permissions_additional_directories,
+        cc:setting_permissions_allow_rule_list,
+        cc:setting_permissions_ask_rule_list,
+        cc:setting_permissions_default_mode,
+        cc:setting_permissions_skip_auto_prompt,
+        cc:setting_policy_helper_executable,
+        cc:setting_policy_helper_path,
+        cc:setting_policy_helper_refresh_interval_ms,
+        cc:setting_policy_helper_timeout_ms,
+        cc:setting_project_mcp_servers_approve_all,
+        cc:setting_project_mcp_servers_disabled,
+        cc:setting_project_mcp_servers_enabled,
+        cc:setting_required_maximum_version,
+        cc:setting_required_minimum_version,
+        cc:setting_wsl_inherits_windows_settings,
+        cc:settings_managed_non_editable_source,
+        cc:subagent_background_tool_removal_filter,
+        cc:subagent_inherited_tool_pool_first_filter,
+        cc:team_mailbox_delivery_write_success .
+
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
     cc:rel_instance_of cc:boundary_license,
@@ -27506,6 +27694,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_legal_zdr_organization_configuration,
         cc:doc_local_app_data_cleanup,
         cc:doc_lsp_plugin_server_install_boundary,
+        cc:doc_managed_invalid_payload_salvage_boundary,
+        cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
         cc:doc_marketplace_host_size_timeout_redirect_security_boundary,
         cc:doc_mcp_proxy_auth_header_boundary,
         cc:doc_mcp_remove_server_local_oauth_boundary,
@@ -27543,6 +27733,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_sdk_stream_cutoff_missing_delta_boundary,
         cc:doc_sdk_stream_event_subagent_exclusion_boundary,
         cc:doc_sdk_structured_output_format_annotation_not_enforced,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token,
         cc:doc_self_hosted_session_access_token_jwt_identity_boundary,
         cc:doc_self_hosted_session_token_verification_audience_role_expiry,
         cc:doc_setting_api_key_helper_command,
@@ -27560,6 +27752,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_tool_search_catalog_size_limit,
         cc:doc_tui_screen_reader_classic_renderer_boundary,
         cc:doc_voice_dictation_audio_server_transcription_boundary,
+        cc:doc_watch_relied_on_file_change_boundary,
         cc:doc_webfetch_preflight_hostname_only_cache_provider_independent_boundary,
         cc:doc_workflow_deterministic_timestamps_randomness_boundary,
         cc:doc_workflow_save_symlink_guard,

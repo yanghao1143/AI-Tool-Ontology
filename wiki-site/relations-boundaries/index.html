@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2710</strong> 个实例、<strong>4854</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2727</strong> 个实例、<strong>4888</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1173,6 +1173,12 @@
 <td>Code Review availability requires Team or Enterprise plan</td>
 <td>official-public-docs-derived</td>
 <td>Official Code Review availability documentation: plans supported are Team and Enterprise; local /code-review remains available on other plans as a session review rather than the managed service.</td>
+</tr>
+<tr>
+<td>doc_ultrareview_pricing_free_run_allocation</td>
+<td>UltraReview premium usage-credit billing: three one-time free Pro/Max/Ultra runs, then size-dependent credits</td>
+<td>official-public-document</td>
+<td>UltraReview bills against usage credits rather than the plan's included usage. Pro, Max and Ultra each receive three free runs once per account; the allotment does not refresh. After free runs, reviews typically cost five to twenty-five usage credits depending on change size, matching the launch-dialog estimate. A cloud-session start counts the run; an early-stopped or failed review still uses a free run, while a paid review bills only for the portion that ran. Usage credits must be enabled before a paid review can launch.</td>
 </tr>
 </tbody>
 </table>
@@ -2330,6 +2336,18 @@
 <td>Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds</td>
 <td>official-public-document</td>
 <td>Approvals refuses policy files past configured size/count thresholds, including 448 KiB per file, 1,024 files or 8 MiB repository total, 512 rules, 512 locals, 256 patterns per rule, 16 overrides per rule and 128 per file, 1,024 list entries, and listed verdict/condition/seat bounds. A pull request with 2,000 or more changed files, or more than 250 commits when excluding authors, reaches GitHub Action-required sizing limits.</td>
+</tr>
+<tr>
+<td>doc_self_hosted_alert_rules_missing_runner_and_queue</td>
+<td>Self-hosted runner lost-runner and waiting-session Prometheus alert rules</td>
+<td>official-public-document</td>
+<td>Sample alert rules watch runner presence and queued/waiting sessions; thresholds are tuned to fleet size and SLO. The source distinguishes runner inventory, capacity, active sessions, poll age, poll errors and session lifecycle counters; only documented metric-series responsibilities are recorded here.</td>
+</tr>
+<tr>
+<td>doc_ship_enterprise_fork_pr_opening_boundary</td>
+<td>/ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch</td>
+<td>official-public-document</td>
+<td>/ship leaves GitHub Enterprise and fork pull-request opening to the user: push the branch, open the PR manually, then run /ship. From a fork, the checkout must also carry a remote for the repository that the pull request targets; without it, no watch starts.</td>
 </tr>
 </tbody>
 </table>
@@ -10031,6 +10049,36 @@
 <td>official-public-docs-derived</td>
 <td>官方 PR Steward security 文档：Anthropic 托管环境会拒绝 Steward 以 GitHub App 身份发出的审批、修改分支保护/规则集/状态或写 check run、删除分支、推送标签请求；其余请求留给 GitHub 分支规则控制。条目记录公开服务拒绝边界，不收录令牌或内部调用签名。</td>
 </tr>
+<tr>
+<td>doc_self_hosted_ci_session_oauth_refresh_boundary</td>
+<td>CI self-hosted session calls use claude.ai OAuth; API keys are rejected and refresh grant expires after 30 days</td>
+<td>official-public-document</td>
+<td>Both claude -p --environment and --cloud session calls authenticate with a claude.ai OAuth token; API keys such as sk-ant-... are not accepted. A long-lived CI host stores the token and refreshes the short-lived access token automatically, but the refresh-token grant is capped at 30 days from initial login. Ephemeral runners have no long-lived CI token; the session-control scope is capped server-side at 30 days.</td>
+</tr>
+<tr>
+<td>doc_self_hosted_dedicated_test_environment_admin_token</td>
+<td>Dedicated CI test environment creation uses fresh Owner-scoped admin token and masked pool secret</td>
+<td>official-public-document</td>
+<td>Programmatic create/delete lets each CI run register its runner into a clean environment. The admin token belongs to an Owner account, should be read fresh each run because the CLI rotates access tokens, and passes via stdin so it does not appear in a curl argument list or build log. The returned pool_secret is a long-lived runner-registration credential and must be stored only as a masked CI secret; its value and token material are not modeled as public facts.</td>
+</tr>
+<tr>
+<td>doc_watch_relied_on_file_change_boundary</td>
+<td>Watch stops when Git settings, local permission settings or a relied-on runner file changes</td>
+<td>official-public-document</td>
+<td>A watch ends when gh, git or /steward relies on a file that changes. Documented examples include Git settings changed by push -u, branch -u, remote add or an editor writing .git/config, and .claude/settings.local.json written when a permission prompt is answered with do-not-ask-again. On Linux/WSL2, a sandboxed command starting or ending during the watch can be another cause; review the change before restarting through the reported command.</td>
+</tr>
+<tr>
+<td>doc_managed_settings_fetch_cache_expiry_and_withheld_env</td>
+<td>Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed</td>
+<td>official-public-document</td>
+<td>Settings fetch at startup and poll hourly in active sessions. A cached policy applies immediately except explicitly withheld categories: cached model pricing, managed MCP servers, guarded plugin-list changes, startup-withheld proxy/TLS, provider routing, authentication credentials, configuration-directory selectors, workload-identity and profile/directory selectors. The cached settings expire 24 hours after the last successful fetch; startup failures before expiry warn that cached policy applies, while expired or absent cache starts without server policy unless fail-closed refresh is enforced. The hardening applies only to the server-fetched cache, not endpoint-managed MDM or managed-settings.json deployment.</td>
+</tr>
+<tr>
+<td>doc_managed_invalid_payload_salvage_boundary</td>
+<td>Invalid delivered managed settings: valid keys survive validation; empty failed payload leaves cache unchanged and stripped entries skip approval</td>
+<td>official-public-document</td>
+<td>When part of a payload fails schema validation, Claude Code surfaces the error and applies every remaining valid setting. Cache replay preserves previously dropped invalid entries and stricter fail-closed fallback values; an invalid retention-period value stays in cache and is never applied. If every setting fails, none falls back to a stricter value, and the payload has another key, the client applies nothing and leaves the cache unchanged. The security approval dialog evaluates only the salvaged payload, so a stripped invalid entry is neither approved nor executed.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -10658,6 +10706,12 @@
 <td>official-public-documentation</td>
 <td>屏幕阅读器模式下 Claude 完成回复、提示或对话框等待答复、运行超过 5 秒的工具结束时响终端铃声；铃声是标准终端提示，可在终端应用内静音。非屏幕阅读器模式可将 preferredNotifChannel 设为 terminal_bell 获取类似等待提示。</td>
 </tr>
+<tr>
+<td>doc_self_hosted_remote_capture_endpoint</td>
+<td>Remote self-hosted test runner forwards captured replies to driver endpoint through POST</td>
+<td>official-public-document</td>
+<td>When test runners and the CI driver do not share a filesystem, such as a separate Kubernetes fleet, the Stop hook variant replaces the local file write with a POST to an endpoint controlled by the driver. E2E_REPLY_URL names that endpoint; the local directory capture applies only to co-located runners.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="hookevent">HookEvent<a class="headerlink" href="#hookevent" title="Permanent link">&para;</a></h2>
@@ -11252,6 +11306,12 @@
 <td>2.1.332 turn.step interruption reports Interrupted instead of user-cancel error</td>
 <td>official-public-changelog</td>
 <td>Changelog fix: when a turn is interrupted while a Mod turn.step hook is waiting, the interruption surfaces as Interrupted rather than a user-cancel error. Boundary: records public hook lifecycle and cancellation classification; no Mod internal queue or state machine is modeled.</td>
+</tr>
+<tr>
+<td>doc_self_hosted_e2e_stop_capture_hook</td>
+<td>Self-hosted E2E test Stop hook captures final assistant reply for the local test driver</td>
+<td>official-public-document</td>
+<td>The test-only Stop hook receives last_assistant_message on stdin and appends it to E2E_REPLY_DIR/<session_id>.txt. It requires jq, installs on the test runner only, is a no-op unless the driver listens, and must never fail the turn. A tool-use-only turn with no text yields an empty file rather than a null string.</td>
 </tr>
 </tbody>
 </table>
@@ -12106,6 +12166,12 @@
 <td>dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied</td>
 <td>configuration-documentation</td>
 <td>Official permission-modes documentation: dontAsk allows reads inside working directories and pre-approved tools; calls that would otherwise prompt are denied, while an installed mod may still approve selected calls. The mode targets locked-down CI and scripts.</td>
+</tr>
+<tr>
+<td>doc_ship_steward_builtin_disable_env</td>
+<td>CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command</td>
+<td>official-public-document</td>
+<td>A custom skill or command named ship, ship-local or steward collides with reserved built-in names and stops loading unless renamed. CLAUDE_CODE_DISABLE_SHIP=1 disables both built-in commands together, requires Claude Code v2.1.331 or later, and must follow removal of any off skillOverrides entry for the command. The repository .claude/skills/steward/SKILL.md remains instructions for PR Steward and the watch and is not counted as the conflicting custom command.</td>
 </tr>
 </tbody>
 </table>
@@ -13644,6 +13710,12 @@
 <td>self-hosted-runner --remove-session-state deletes per-session _sessions directories after session ends</td>
 <td>official-doc-derived</td>
 <td>官方 changelog 2.1.273：claude self-hosted-runner --remove-session-state（默认关闭）在会话结束时删除 <base-dir>/_sessions/ 下每个会话的目录。该条目记录 runner 会话状态清理开关与目录位置边界；不记录内部状态文件格式。</td>
+</tr>
+<tr>
+<td>doc_watch_stopped_reason_classification</td>
+<td>PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in</td>
+<td>official-public-document</td>
+<td>A running watch ends when the user cancels or stops the task, the original process closes and is not resumed with the watch, the user moves to another session, another loop or command replaces it, a deny rule blocks a watched command, the seven-day time limit is reached, a permission prompt/error/usage limit stalls the check-in, plan mode or background state blocks continuation, or the user stops it. The Stopped watching line reports the reason and any restart command.</td>
 </tr>
 </tbody>
 </table>
@@ -44824,6 +44896,210 @@
 <td>受边界约束</td>
 <td>PR Steward 不批准、不合并 PR 的权限边界</td>
 <td>拒绝清单挂在既有 Steward 权限边界下；请求类别、托管环境与 GitHub 分支规则分工来自官方安全页面。</td>
+</tr>
+<tr>
+<td>Runner /healthz 与 /metrics 健康和指标端点</td>
+<td>集成</td>
+<td>Self-hosted Runner and Orchestrator Prometheus Operator PodMonitor example</td>
+<td>Official Prometheus Operator monitoring manifest mounted to the runner/orchestrator metrics endpoint</td>
+</tr>
+<tr>
+<td>Runner /healthz 与 /metrics 健康和指标端点</td>
+<td>集成</td>
+<td>Self-hosted runner lost-runner and waiting-session Prometheus alert rules</td>
+<td>Alert rules consume the documented self-hosted runner and session metric series</td>
+</tr>
+<tr>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>捆绑</td>
+<td>Self-hosted E2E test Stop hook captures final assistant reply for the local test driver</td>
+<td>Test-only Stop hook captures runner replies for an end-to-end test driver</td>
+</tr>
+<tr>
+<td>Self-hosted E2E test Stop hook captures final assistant reply for the local test driver</td>
+<td>经由协议连通</td>
+<td>Remote self-hosted test runner forwards captured replies to driver endpoint through POST</td>
+<td>Separate-infrastructure runners use HTTP POST to the driver endpoint instead of a shared file</td>
+</tr>
+<tr>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>受边界约束</td>
+<td>CI self-hosted session calls use claude.ai OAuth; API keys are rejected and refresh grant expires after 30 days</td>
+<td>CI session authentication accepts OAuth only and caps the refresh grant at 30 days</td>
+</tr>
+<tr>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>受边界约束</td>
+<td>Dedicated CI test environment creation uses fresh Owner-scoped admin token and masked pool secret</td>
+<td>Clean CI environments use a fresh Owner admin token and masked registration secret</td>
+</tr>
+<tr>
+<td>PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）</td>
+<td>暴露能力</td>
+<td>PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in</td>
+<td>Steward watch lifecycle reports documented stop reasons and restart instructions</td>
+</tr>
+<tr>
+<td>PR Steward 不批准、不合并 PR 的权限边界</td>
+<td>受边界约束</td>
+<td>Watch stops when Git settings, local permission settings or a relied-on runner file changes</td>
+<td>Watch continuity depends on unchanged Git settings, local permission settings and relied-on files</td>
+</tr>
+<tr>
+<td>PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）</td>
+<td>受边界约束</td>
+<td>/ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch</td>
+<td>Enterprise and fork PRs must be opened by the user; fork watch requires target-repository remote</td>
+</tr>
+<tr>
+<td>PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）</td>
+<td>受边界约束</td>
+<td>CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command</td>
+<td>Custom reserved-name commands require disabling both built-in ship and steward through the documented env variable</td>
+</tr>
+<tr>
+<td>UltraReview diff size limit and empty-diff fallback</td>
+<td>依赖</td>
+<td>UltraReview premium usage-credit billing: three one-time free Pro/Max/Ultra runs, then size-dependent credits</td>
+<td>Review eligibility and run counting follow the documented usage-credit free-run allocation</td>
+</tr>
+<tr>
+<td>Managed settings non-editable deployment source boundary</td>
+<td>受边界约束</td>
+<td>Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide</td>
+<td>Managed configuration changes are restricted to Owner and Primary Owner roles</td>
+</tr>
+<tr>
+<td>Managed settings non-editable deployment source boundary</td>
+<td>受边界约束</td>
+<td>Managed-only settings keys are read only from managed settings and do not apply in user or project files</td>
+<td>Managed-only keys do not take effect when placed in user or project settings files</td>
+</tr>
+<tr>
+<td>Managed settings non-editable deployment source boundary</td>
+<td>受边界约束</td>
+<td>Per-key managed-source exceptions: lock keys, env merging, telemetry unit, credential-paired routing and sign-in keys</td>
+<td>Selected-source precedence has documented per-key exceptions for lock, env, telemetry, routing and sign-in keys</td>
+</tr>
+<tr>
+<td>Managed settings non-editable deployment source boundary</td>
+<td>受边界约束</td>
+<td>Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed</td>
+<td>Cached policy TTL and withheld startup env categories define the remote-settings fetch boundary</td>
+</tr>
+<tr>
+<td>Managed settings non-editable deployment source boundary</td>
+<td>受边界约束</td>
+<td>Invalid delivered managed settings: valid keys survive validation; empty failed payload leaves cache unchanged and stripped entries skip approval</td>
+<td>Validation salvage, cache preservation and approval scope govern invalid delivered managed settings</td>
+</tr>
+<tr>
+<td>Managed settings non-editable deployment source boundary</td>
+<td>集成</td>
+<td>Server-managed settings audit events expose action type, actor account/device and previous-to-new value references</td>
+<td>Compliance export records managed-settings action, actor account/device and previous/new value references</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Self-hosted Runner and Orchestrator Prometheus Operator PodMonitor example</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CIIntegration</td>
+<td>归类为</td>
+<td>Self-hosted runner lost-runner and waiting-session Prometheus alert rules</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Self-hosted E2E test Stop hook captures final assistant reply for the local test driver</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Channel</td>
+<td>归类为</td>
+<td>Remote self-hosted test runner forwards captured replies to driver endpoint through POST</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>CI self-hosted session calls use claude.ai OAuth; API keys are rejected and refresh grant expires after 30 days</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Dedicated CI test environment creation uses fresh Owner-scoped admin token and masked pool secret</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>归类为</td>
+<td>PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Watch stops when Git settings, local permission settings or a relied-on runner file changes</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CIIntegration</td>
+<td>归类为</td>
+<td>/ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionMode</td>
+<td>归类为</td>
+<td>CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>归类为</td>
+<td>UltraReview premium usage-credit billing: three one-time free Pro/Max/Ultra runs, then size-dependent credits</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Managed-only settings keys are read only from managed settings and do not apply in user or project files</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Per-key managed-source exceptions: lock keys, env merging, telemetry unit, credential-paired routing and sign-in keys</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Invalid delivered managed settings: valid keys survive validation; empty failed payload leaves cache unchanged and stripped entries skip approval</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>归类为</td>
+<td>Server-managed settings audit events expose action type, actor account/device and previous-to-new value references</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
 </tr>
 </tbody>
 </table>
