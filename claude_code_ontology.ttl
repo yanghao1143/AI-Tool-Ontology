@@ -9867,6 +9867,106 @@
     rdfs:comment "托管设置或企业登录会话中，Mod 的 tool.check 批准不能解除 deny 规则、ask 提示、PreToolUse Hook 阻断或工作区外读取限制。" ;
     :licenseStatus "official-public-documentation" .
 
+:doc_sdk_custom_tool_definition_four_parts a :Tool ;
+    rdfs:label "Custom tool definition: name, description, input schema and validated handler" ;
+    rdfs:comment "Agent SDK custom-tools documentation: a tool helper registers a unique callable name, a description Claude reads when choosing a call, the accepted input schema, and an async handler that receives validated arguments. The handler result separates required content blocks from optional structuredContent and isError metadata." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_custom_tool_in_process_server a :AgentSDK ;
+    rdfs:label "SDK in-process MCP server wraps custom tools inside the host application" ;
+    rdfs:comment "Agent SDK custom-tools documentation: createSdkMcpServer / create_sdk_mcp_server bundles listed tools into a server that runs in-process with the host application rather than as a separate MCP process; the server is supplied through query options under mcpServers / mcp_servers." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_custom_tool_optional_schema_required_default a :Capability ;
+    rdfs:label "Optional schema parameter omitted from required; handler applies fallback default" ;
+    rdfs:comment "Agent SDK custom-tools documentation: a parameter is optional when the schema omits it from required; TypeScript marks the Zod field optional, while Python JSON Schema leaves the key out of required and reads it with args.get(). The handler itself applies the fallback default; absence in the schema does not create the runtime value." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_custom_tool_content_block_types a :Tool ;
+    rdfs:label "Tool result content array accepts text, image, audio, resource and resource_link blocks" ;
+    rdfs:comment "Agent SDK custom-tools documentation: the required content array may mix result block types text, image, audio, resource and resource_link. TypeScript saves audio to disk and returns a file-path text block; Python drops audio blocks and logs a warning. Resource links expose name, URI and description, with SDK language differences for structured link exposure." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_custom_tool_error_is_error_raw_exception a :SecurityBoundary ;
+    rdfs:label "Custom tool error: caught isError result versus uncaught raw exception continuation" ;
+    rdfs:comment "Agent SDK custom-tools documentation: the in-process MCP server catches an uncaught handler exception and returns the raw exception message as an error result; the agent loop continues. A handler that catches the failure and returns isError: true composes the message Claude reads, allowing added context. The error report determines wording, not whether the query fails." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_session_store_conformance_suite a :AgentSDK ;
+    rdfs:label "SessionStore adapter conformance suite checks append, load and optional method contract" ;
+    rdfs:comment "Session-storage documentation: both SDKs ship a conformance suite asserting the append, load and optional SessionStore method contract; optional-method tests skip when unimplemented. Python exposes run_session_store_conformance for a zero-argument factory returning a fresh isolated store; TypeScript copies the shared conformance test into the application suite." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_session_store_in_memory_development_adapter a :AgentSDK ;
+    rdfs:label "InMemorySessionStore development and testing transcript mirror" ;
+    rdfs:comment "Session-storage documentation: the SDK includes InMemorySessionStore for development and testing. A first query captures the session ID from its result message; a second query passes the same store with resume so the transcript loads from memory instead of the local filesystem." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_session_store_optional_delete_cascade a :SecurityBoundary ;
+    rdfs:label "SessionStore delete: main-key cascade to subkeys and summary; omission is append-only no-op" ;
+    rdfs:comment "Session-storage documentation: the optional delete method removes the main key, all subkeys for that session, and the summary entry so a deleted session disappears from listSessionSummaries. If delete is omitted, deletion is a no-op, which suits append-only backends; retention remains adapter-managed." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_session_store_resume_temp_config_copy a :Session ;
+    rdfs:label "Store resume seeds temporary config directory; copied credentials and settings differ by SDK" ;
+    rdfs:comment "Session-storage documentation: when resume or continue runs against a store, the SDK writes the transcript into a temporary config directory, points CLAUDE_CONFIG_DIR there, and deletes it at run end. TypeScript copies credentials, .claude.json and user settings while stripping incompatible plugin/marketplace and env keys; Python copies credentials and .claude.json only, so settings-file apiKeyHelper authentication may fail on Python resume." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_structured_output_draft07_typed_parse a :AgentSDK ;
+    rdfs:label "Structured output draft-07 schema validation and Zod/Pydantic typed parse" ;
+    rdfs:comment "Structured-outputs documentation: the SDK validates with JSON Schema draft-07; newer schema drafts are rejected. Zod output must target draft-7; Pydantic generates JSON Schema from the model. After structured_output arrives, TypeScript safeParse and Python model_validate produce the typed application object for UI, database or business logic." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_todo_tool_use_result_created_task_id a :Tool ;
+    rdfs:label "TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id" ;
+    rdfs:comment "Todo-tracking documentation: the TaskCreate input does not carry the assigned task ID. The paired user message carries the structured tool output in tool_use_result; for TaskCreate that output contains task.id and subject. A progress tracker matches the tool_result block to its tool_use call by tool_use_id before reading the returned task ID." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:entry_2_1_332_mcp_server_skills_beta a :PluginSkill ;
+    rdfs:label "MCP server skills shown as `server:skill` in the `/` menu (beta)" ;
+    rdfs:comment "Changelog 2.1.332: skills supplied by MCP servers appear in the slash menu with the `server:skill` naming form; ordinary skills keep their names. This records the menu naming and beta status, not internal MCP skill transport implementation." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:entry_2_1_332_model_footer_held_flagged_message a :Capability ;
+    rdfs:label "Flagged message on a different model keeps footer until `/model` selection" ;
+    rdfs:comment "Changelog 2.1.332: when a flagged message leaves the session on another model, a footer line remains while that condition persists until the user picks a model with /model. This records the persistent UI state and selection boundary; it does not record message contents." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:entry_2_1_332_auto_mode_missing_mode_managed_platforms a :PermissionMode ;
+    rdfs:label "Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode" ;
+    rdfs:comment "Changelog 2.1.332: terminal and VS Code sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Google Cloud Agent Platform and Foundry start in auto mode when no mode is set; disableAutoMode set to disable stops this behavior. Records platform permission-mode default, not model weights or account credentials." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:entry_2_1_332_unavailable_model_fallback_selection_rule a :ModelService ;
+    rdfs:label "Unavailable requested model falls back to an older available model; auto mode accepts only accepted models" ;
+    rdfs:comment "Changelog 2.1.332: `--model default` and a Default pick move to an older model when the requested model is unavailable instead of stopping with an error. In auto mode the fallback must remain within the model set auto mode accepts; the rule concerns selection, not authentication or deployment inventory." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:entry_2_1_332_retired_model_step_down_warning a :SecurityBoundary ;
+    rdfs:label "Retired Foundry models stop step-downs above them; pinned retired model warns" ;
+    rdfs:comment "Changelog 2.1.332: Microsoft Foundry treats Claude Sonnet 4, Opus 4 and Opus 4.1 as retired, so model step-downs stop above those versions and a pin to a retired model warns. The entry records retirement status and selection boundary; it does not expose deployment credentials or internal model identifiers beyond public release names." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:entry_2_1_332_synthetic_midturn_relayed_message_flag a :Channel ;
+    rdfs:label "SDK and `claude -p` relayed mid-turn messages mark synthetic text with isSynthetic" ;
+    rdfs:comment "Changelog 2.1.332: where feature flags are not fetched (for example clouds or telemetry off), SDK and `claude -p` mid-turn messages count as the user's from Opus 4.8 onward; relayed text is marked `isSynthetic: true`. This distinguishes relayed application messages from ordinary user input in the message stream." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:entry_2_1_332_otel_tool_input_text_length_boundary a :Capability ;
+    rdfs:label "OTel tool_input records SendUserMessage/Cowork message text length unless response logging is enabled" ;
+    rdfs:comment "Changelog 2.1.332: OpenTelemetry tool_input normally shows only the length of text sent through SendUserMessage or the Cowork message tool; full response logging is controlled by OTEL_LOG_ASSISTANT_RESPONSES=1. This records a telemetry text-content boundary, not a request for credential handling." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:entry_2_1_332_desktop_ignores_sidecar_model_ids_boundary a :PermissionBoundary ;
+    rdfs:label "Desktop Code tab ignores non-Claude sidecar model IDs beside a gateway address" ;
+    rdfs:comment "Changelog 2.1.332: on Anthropic's API, the Desktop Code tab ignores default, side-request, alias and subagent model IDs from local settings that do not start with `claude` when they appear beside a gateway address. The entry records the settings-ignore boundary; it does not grant model access." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:entry_2_1_332_feedback_draft_not_now_separate_rows a :Tool ;
+    rdfs:label "Terminal `/feedback` draft opens on Not now; separate rows send report alone or with transcript" ;
+    rdfs:comment "Changelog 2.1.332: terminal `/feedback` drafts open on Not now, with separate rows above to send the report alone or with the transcript. This records the feedback cancellation affordance and submission split; transcript contents remain outside the ontology." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -20726,3 +20826,63 @@
 
 :doc_permission_mod_approval_managed_policy_lock :constrained_by :perm_rule_hook_deny_ask_precedence ;
     :relationNote "Managed or enterprise-login policy locks mod approval above deny, ask, hooks and read blocks" .
+
+:doc_sdk_custom_tool_definition_four_parts :integrates_with :doc_sdk_custom_tool_annotation_and_access_policy ;
+    :relationNote "Definition structure anchored to existing SDK custom-tool policy entry." .
+
+:doc_sdk_custom_tool_in_process_server :integrates_with :sdk_external_tools_mcp ;
+    :relationNote "In-process server concept attached to existing SDK external-tool MCP capability." .
+
+:doc_sdk_custom_tool_optional_schema_required_default :integrates_with :doc_sdk_custom_tool_annotation_and_access_policy ;
+    :relationNote "Optional-parameter boundary anchored to custom-tool entry." .
+
+:doc_sdk_custom_tool_content_block_types :integrates_with :doc_sdk_custom_tool_annotation_and_access_policy ;
+    :relationNote "Result block boundary anchored to custom-tool entry." .
+
+:doc_sdk_custom_tool_error_is_error_raw_exception :constrained_by :doc_sdk_custom_tool_annotation_and_access_policy ;
+    :relationNote "Error-message boundary anchored to custom-tool policy entry." .
+
+:doc_sdk_session_store_conformance_suite :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Adapter validation anchored to external SessionStore interface." .
+
+:doc_sdk_session_store_in_memory_development_adapter :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Built-in development adapter anchored to SessionStore interface." .
+
+:doc_sdk_session_store_optional_delete_cascade :constrained_by :doc_sdk_session_store_adapter_retention_boundary ;
+    :relationNote "Delete cascade boundary anchored to retention boundary entry." .
+
+:doc_sdk_session_store_resume_temp_config_copy :integrates_with :doc_sdk_session_store_dual_write_boundary ;
+    :relationNote "Resume temporary-config behavior anchored to dual-write boundary." .
+
+:doc_sdk_structured_output_draft07_typed_parse :integrates_with :doc_sdk_structured_output_schema_runtime ;
+    :relationNote "Schema dialect and typed parsing anchored to structured-output runtime entry." .
+
+:doc_sdk_todo_tool_use_result_created_task_id :integrates_with :doc_sdk_todo_lifecycle_and_progress_watch ;
+    :relationNote "Task ID result correlation anchored to todo lifecycle/progress observation entry." .
+
+:entry_2_1_332_mcp_server_skills_beta :integrates_with :tool_plugin_skill ;
+    :relationNote "MCP-sourced skill menu naming anchored to plugin/skill search group." .
+
+:entry_2_1_332_model_footer_held_flagged_message :integrates_with :feat_model_footer_different_model_flag ;
+    :relationNote "Different-model message footer anchored to existing model-footer flag entry." .
+
+:entry_2_1_332_auto_mode_missing_mode_managed_platforms :integrates_with :fix_auto_mode_bedrock_mantle_classifier_fallback ;
+    :relationNote "Managed-platform auto-mode default anchored to existing Bedrock/Mantle auto-mode entry." .
+
+:entry_2_1_332_unavailable_model_fallback_selection_rule :integrates_with :improve_bedrock_vertex_switch_older_available_model_same_tier ;
+    :relationNote "Model fallback selection rule anchored to existing platform model-switch fallback entry." .
+
+:entry_2_1_332_retired_model_step_down_warning :constrained_by :feat_gateway_bedrock_role ;
+    :relationNote "Retired-model selection boundary anchored to gateway/platform model group." .
+
+:entry_2_1_332_synthetic_midturn_relayed_message_flag :integrates_with :sdk_stream_response ;
+    :relationNote "Mid-turn relayed-message flag anchored to SDK stream response entry." .
+
+:entry_2_1_332_otel_tool_input_text_length_boundary :integrates_with :feat_otel_prompt_text ;
+    :relationNote "OTel input-length boundary anchored to existing prompt-text telemetry entry." .
+
+:entry_2_1_332_desktop_ignores_sidecar_model_ids_boundary :constrained_by :entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids ;
+    :relationNote "Related desktop gateway setting boundary anchored to its existing changelog entry." .
+
+:entry_2_1_332_feedback_draft_not_now_separate_rows :integrates_with :tool_send_feedback ;
+    :relationNote "Feedback draft state anchored to SendFeedback tool entry." .
