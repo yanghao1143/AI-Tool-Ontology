@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1226** 个实例、**2355** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1244** 个实例、**2387** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -40,6 +40,7 @@
 | fix_subagent_handback_task_id_name | 子代理回交消息优先显示代理名称而非原始 task id | changelog-derived | changelog 修复：子代理未注册名称时，回交消息不再展示原始任务 ID；结果回交界面按可用代理名称或标识呈现。边界：只影响消息标签可读性，不改变子代理结果结构、委派链或权限。 |
 | fix_mcp_serve_agent_registry | `claude mcp serve` Agent 工具子代理注册表修复 | official-public-docs-derived | 在 `claude mcp serve` 模式下，Agent 工具原先报告没有可用代理，并拒绝所有 subagent_type；修复后托管服务面可识别已注册的子代理类型。 |
 | product_openai_agents_sdk | OpenAI Agents SDK | organization-public-ecosystem-entry | OpenAI Agents SDK 提供代理编排、工具、会话、追踪与 MCP 接入能力。 |
+| entry_2_1_289_agent_spawn_teammate_shared_id | agent.spawn teammate shared agent id across plugin hook events | official-public-document-entry | 队友派生使用 agent.spawn；同一 agent id 贯穿插件钩子事件，$.agent.list() 暴露 idle 与 waiting 状态。 |
 
 ## 模型 Client SDK
 
@@ -96,6 +97,7 @@
 | feat_cloud_runner_stop_queued_cancel | 自托管 Runner 启动期间停止取消排队消息 | changelog-derived | 2.1.288 云会话修复：Runner 仍在启动时按 Stop，排队消息应被取消；修复前 Runner 启动后仍可能执行该消息。边界：只修正停止信号与队列生命周期，不改变 Runner 权限。 |
 | ci_code_review_service | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | configuration-documentation | 在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。 |
 | fix_self_hosted_runner_git_hooks_policy | 自托管 Runner Git LFS pre-push、hooksPath 与提交签名策略 | proprietary-all-rights-reserved | 自托管 Runner 生命周期 Hook 的 Git 跳过仓库 LFS pre-push Hook、忽略可写系统 core.hooksPath，且不签署提交。 |
+| entry_2_1_289_code_review_pr_fetch_retry | Code Review PR fetch failure single retry and explanatory comment | official-public-document-entry | GitHub 获取 PR 失败导致 @claude review 静默时，请求重试一次；仍失败则在评论中说明原因。 |
 
 ## 核心能力
 
@@ -699,6 +701,8 @@
 | feat_context_fullscreen_shorter_output | /context 全屏输出精简与单位图例 | official-public-documentation-entry | /context 在全屏模式缩短输出，减少短窗口滚动；图例只标注一次单位。 |
 | improvement_usage_memory_many_sessions | /usage 在多历史会话场景的峰值内存与速度改进 | official-public-documentation-entry | 针对近期会话较多的机器，优化 /usage 峰值内存占用和速度；属于性能改进条目，不记录内部算法实现。 |
 | cap_voice_dictation | 语音口述输入 Tap-mode Voice Dictation | official-public-documentation-entry | 终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。 |
+| entry_2_1_289_gateway_telemetry_google_oauth | Gateway telemetry Google Cloud OTLP export destination | official-public-document-entry | Claude apps gateway telemetry.forward_to 支持 auth: { google: {} }，使用 Google Cloud 凭证直接导出到 Google Cloud OTLP 端点；仅记录公开网关配置形态。 |
+| entry_2_1_289_mcp_alwaysload_defer_tool_search | MCP alwaysLoad false defers tool definitions behind tool search | official-public-document-entry | MCP 服务器或工具设置 _meta anthropic/alwaysLoad 为 false 时，工具定义推迟到工具搜索阶段加载；用于降低启动上下文占用。 |
 
 ## 安全与许可边界
 
@@ -746,6 +750,11 @@
 | team_permission_prompt_relay_boundary | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 | official-public-document-entry | 记录 Agent Team 权限边界：来自其他代理的批准声明属于不可信输入；计划审批与工具授权必须回到用户主会话确认。 |
 | team_single_session_boundary | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | official-public-document-entry | 记录 Agent Team 结构限制：单团队作用域、无嵌套团队、Lead 生命周期固定、进程内队友恢复限制；拆分并行任务应使用子代理或独立会话。 |
 | feat_aws_credential_export_timeout_10m | awsCredentialExport 10 分钟超时，不再永久等待 | official-public-documentation-entry | AWS 凭证导出动作设置 10 分钟超时，避免一直等待；凭证可用性和 AWS 权限以官方文档为准。 |
+| entry_2_1_289_gateway_certificate_client_auth_private_key_jwt | Gateway identity provider private_key_jwt client certificate authentication boundary | official-public-document-entry | 网关与身份提供方之间在使用证书凭证而非客户端密钥时，采用 private_key_jwt 客户端认证；属于认证边界，不等同 MCP 或许可证授权。 |
+| entry_2_1_289_code_review_billing_incomplete_timeout | Timed-out unverified Code Review marked incomplete and not charged | official-public-document-entry | 评审到达时间限制且未完成验证时标记为 incomplete、不计费并允许一次重试；记录计费与评审完成状态边界。 |
+| entry_2_1_289_windows_bash_tmpdir_permission | Windows Bash TMPDIR write permission boundary | official-public-document-entry | Windows 下写入 $TMPDIR/… 的 Bash 命令曾报 Permission denied；该边界记录临时目录写权限平台差异。 |
+| entry_2_1_289_managed_settings_policy_fetch_no_retry | Non-retryable managed settings and policy startup fetch boundary | official-public-document-entry | 托管设置与策略请求在不可能成功时不再启动重试；记录策略获取失败边界，不记录凭证或内部策略内容。 |
+| entry_2_1_269_gateway_internal_networks_managed_setting | gatewayInternalNetworks managed setting organization public IPv4 login block | official-public-document-entry | 管理员可通过 gatewayInternalNetworks 托管设置允许组织自有公共 IPv4 网段访问 Claude apps 网关 /login；属于网络访问边界。 |
 
 ## 模型与托管服务
 
@@ -1025,6 +1034,7 @@
 | feat_plugin_optional_dependencies | 插件清单 optionalDependencies 可选依赖声明 | official-public-documentation | 插件清单可声明 optionalDependencies；被列出的插件可作为依赖安装，也可单独禁用或卸载。 |
 | fix_plugin_partial_folder_missing_components | 插件更新中断残留目录与技能/组件缺失修复 | official-public-documentation | 中断或失败的插件更新曾留下部分目录，后续加载时技能等组件缺失；修复目标是避免残留目录导致组件不全。 |
 | fix_plugin_temp_cache_folders_cleanup | 插件缓存 temp_* 临时目录堆积清理规则 | official-public-documentation | 下载插件未能复制到位时，~/.claude/plugins/cache 下 temp_* 文件夹会堆积；该修复覆盖临时缓存目录清理。 |
+| entry_2_1_289_plugin_marketplace_sparse_git_subdir_http_fix | plugin marketplace sparse and git-subdir plain http transport install fix | official-public-document-entry | 修复 marketplace add --sparse 与 git-subdir 插件安装在仓库经 plain http 提供时被“http 传输不允许”阻断的问题；仅记录安装来源边界修复。 |
 
 ## Session
 
@@ -1083,6 +1093,7 @@
 | fix_code_mode_resume_last_reply_after_script_stop | Code Mode 脚本停止后恢复丢失最后回复修复 | official-public-documentation | Agent SDK 与 claude -p 的 Code Mode 会话在脚本运行中停止后恢复，有时丢失 Claude 最后回复；该修复覆盖恢复路径。 |
 | fix_needs_input_status_after_background_report | 后台任务报告后 needs-input 状态保留修复 | official-public-documentation | Claude Desktop 中后台任务报告后，会话有时丢失“需要输入”状态；修复覆盖报告后的状态衔接。 |
 | improvement_proxy_413_compact_recovery | 代理/网关请求体积限制下长会话与 /compact 恢复改进 | official-public-documentation-entry | 在代理或网关限制请求大小、每条消息和 /compact 返回 413 的场景下，改善长会话恢复能力。 |
+| entry_2_1_289_remote_env_cloud_session_limit | Cloud session remote-env account environment count limit | official-public-document-entry | 云会话创建与 /remote-env 读取账号环境数量存在上限；该条目记录环境清单作用域与会话边界，不保存环境变量值。 |
 
 ## Skill
 
@@ -1146,6 +1157,9 @@
 | feat_vscode_hooks_dialog | VS Code Hooks 对话框（命令菜单查看/增删 Hooks） | proprietary-all-rights-reserved | VS Code 命令菜单中的 Hooks 对话框：查看并在用户、项目、本地设置中添加、编辑、移除 Hooks；托管、插件与会话 Hooks 保持只读。 |
 | surface_jetbrains_plugin | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | official-document-feature-entry | JetBrains 系列 IDE 插件提供交互式 diff 查看和选择上下文共享；CLI 作为独立运行前提。 |
 | fix_history_picker_duplicate_timestamp_rows | 全屏 Ctrl+R 历史选择器同时间戳重复行修复 | official-public-documentation | 提示共享时间戳时，全屏 Ctrl+R 历史选择器曾出现陈旧重复行；修复覆盖历史行去重展示。 |
+| entry_2_1_289_desktop_signin_usage_limit_message | Claude Desktop sign-in and usage-limit message points to app | official-public-document-entry | 改进 Claude Desktop 登录失败与用量限制错误提示，引导用户在桌面应用内处理，而不是终端命令；属于接入面提示边界。 |
+| entry_2_1_289_remote_control_already_connected_menu_home_end | Remote Control connected menu Home/End and row click navigation | official-public-document-entry | Remote Control 已连接菜单支持 Home/End 与点击行导航；记录界面接入面交互能力，不涉及远程会话授权。 |
+| entry_2_1_273_mobile_qr_single_app_store_surface | Mobile single QR code opens matching app store | official-public-document-entry | /mobile 为 claude.ai/mobile 展示单个二维码，按手机系统打开对应应用商店；属于移动端接入面。 |
 
 ## Tool
 
@@ -1270,6 +1284,7 @@
 | improvement_mcp_tool_search_description_whole | 工具搜索完整展示适配窗口的长 MCP 工具描述 | official-public-documentation-entry | Code Mode 工具搜索在长 MCP 工具描述可放入窗口时完整展示，避免描述截断导致错误调用。 |
 | fix_linux_clipboard_package_message | Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip | official-public-documentation-entry | Linux 无法从剪贴板读取图片时，Ctrl+V 提示明确需安装 wl-clipboard 或 xclip 对应包。 |
 | improvement_glob_parallel_windows_many_cores | Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回 | official-public-documentation-entry | 6 核及以上 Windows 机器上，Glob 并行遍历大目录；搜索达到时间限制时返回已发现结果。 |
+| entry_2_1_289_heapdump_js_heap_native_label_fix | heapdump summary JS heap versus native memory classification fix | official-public-document-entry | 修复 /heapdump 摘要在内存位于 JS 堆快照时仍错误称多数内存为 native 的标签分类问题。 |
 
 ## 关系清单
 
@@ -3630,6 +3645,38 @@
 | Capability | 归类为 | /usage 在多历史会话场景的峰值内存与速度改进 | TBox 类层级归类边。 |
 | SecurityBoundary | 归类为 | awsCredentialExport 10 分钟超时，不再永久等待 | TBox 类层级归类边。 |
 | Capability | 归类为 | 语音口述输入 Tap-mode Voice Dictation | TBox 类层级归类边。 |
+| MCP alwaysLoad false defers tool definitions behind tool search | 经由协议连通 | Model Context Protocol (MCP) | 工具定义推迟加载经 MCP 服务器配置与工具搜索机制生效。 |
+| agent.spawn teammate shared agent id across plugin hook events | 委派 | Claude Agent SDK (Python wrapper) | 队友派生状态与共享 agent id 挂载到 Agent SDK 子代理能力分组。 |
+| plugin validate unquoted CLAUDE_PLUGIN_ROOT shell-form hook warning | 集成 | 插件打包单元 | 钩子路径校验属于插件打包清单与安装校验分组。 |
+| Cloud session remote-env account environment count limit | 集成 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 远程环境数量限制挂载到云会话状态分组。 |
+| Code Review PR fetch failure single retry and explanatory comment | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | PR 获取重试挂载到 Code Review 托管评审服务分组。 |
+| Timed-out unverified Code Review marked incomplete and not charged | 受边界约束 | Code Review PR fetch failure single retry and explanatory comment | 未完成评审的计费边界依附于评审重试流程。 |
+| Windows Bash TMPDIR write permission boundary | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 临时目录写权限受平台命令沙箱与托管设置约束。 |
+| Claude Desktop sign-in and usage-limit message points to app | 集成 | 桌面应用 | 桌面登录与用量提示属于 Claude 桌面接入面。 |
+| Non-retryable managed settings and policy startup fetch boundary | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 策略获取不重试边界依附托管设置分组。 |
+| Remote Control connected menu Home/End and row click navigation | 集成 | Remote Control 跨设备会话遥控 | 远程控制菜单交互挂载到 Remote Control 通道分组。 |
+| Mobile single QR code opens matching app store | 集成 | Claude mobile app 移动端会话形态 | 移动端二维码接入面挂载到移动应用会话形态。 |
+| gatewayInternalNetworks managed setting organization public IPv4 login block | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 网关内部网段登录边界由托管策略配置。 |
+| Plugin CLI JSON row errorDetails and noteDetails fields | 捆绑 | 插件打包单元 | 插件 CLI JSON 明细字段作为插件命令导出制品捆绑到插件分组。 |
+| Published artifact browser-tab icon selected by Claude | 集成 | Artifact 制品发布工具 | 浏览器标签页图标挂载到 Artifact 发布工具分组。 |
+| 能力项 | 归类为 | Gateway telemetry Google Cloud OTLP export destination | TBox 归类边 |
+| 安全与许可边界 | 归类为 | Gateway identity provider private_key_jwt client certificate authentication boundary | TBox 归类边 |
+| 插件技能 | 归类为 | plugin validate unquoted CLAUDE_PLUGIN_ROOT shell-form hook warning | TBox 归类边 |
+| 能力项 | 归类为 | MCP alwaysLoad false defers tool definitions behind tool search | TBox 归类边 |
+| 代理 SDK | 归类为 | agent.spawn teammate shared agent id across plugin hook events | TBox 归类边 |
+| 插件 | 归类为 | plugin marketplace sparse and git-subdir plain http transport install fix | TBox 归类边 |
+| 会话 | 归类为 | Cloud session remote-env account environment count limit | TBox 归类边 |
+| 流水线集成 | 归类为 | Code Review PR fetch failure single retry and explanatory comment | TBox 归类边 |
+| 安全与许可边界 | 归类为 | Timed-out unverified Code Review marked incomplete and not charged | TBox 归类边 |
+| 工具 | 归类为 | heapdump summary JS heap versus native memory classification fix | TBox 归类边 |
+| 安全与许可边界 | 归类为 | Windows Bash TMPDIR write permission boundary | TBox 归类边 |
+| 交互形态 | 归类为 | Claude Desktop sign-in and usage-limit message points to app | TBox 归类边 |
+| 安全与许可边界 | 归类为 | Non-retryable managed settings and policy startup fetch boundary | TBox 归类边 |
+| 交互形态 | 归类为 | Remote Control connected menu Home/End and row click navigation | TBox 归类边 |
+| 交互形态 | 归类为 | Mobile single QR code opens matching app store | TBox 归类边 |
+| 安全与许可边界 | 归类为 | gatewayInternalNetworks managed setting organization public IPv4 login block | TBox 归类边 |
+| 集成制品 | 归类为 | Plugin CLI JSON row errorDetails and noteDetails fields | TBox 归类边 |
+| 插件技能 | 归类为 | Published artifact browser-tab icon selected by Claude | TBox 归类边 |
 
 ## 边界规则
 
