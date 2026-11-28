@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2897** 个实例、**5104** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2916** 个实例、**5123** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -133,6 +133,8 @@
 | doc_sdk_system_message_subtypes_init_compact_worker_info | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | official-public-documentation | 官方 agent-loop 文档：SystemMessage 生命周期细分中，init 携带会话元数据；compact_boundary 在压缩后出现；informational 是普通文本状态横幅；worker_shutting_down 表示宿主正在退出或 Remote Control 已断开。本条只记录公开消息阶段边界，不收录内部队列、进程调度或未发布事件。 |
 | doc_env_claude_agent_sdk_disable_builtin_agents | `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS`：非交互模式下关闭内置子代理类型 | configuration-documentation | 官方 SDK 环境变量：设为 `1` 可禁用 Explore、Plan 等内置子代理类型；仅作用于非交互 `-p` 模式，供 SDK 用户获得空白代理起点。该变量同时移除 `general-purpose`，此时 Agent 工具调用若省略 `subagent_type` 会以 `subagent_type is required` 失败。 |
 | doc_env_claude_agent_sdk_mcp_no_prefix | `CLAUDE_AGENT_SDK_MCP_NO_PREFIX`：SDK 创建 MCP 服务器工具名去掉 `mcp__<server>__` 前缀 | configuration-documentation | 官方 SDK 环境变量：设为 `1` 时，SDK 创建的 MCP 服务器工具名跳过 `mcp__<server>__` 前缀，工具保留原始名称；该变量为 SDK 使用场景，不改变普通用户配置 MCP 服务器的工具命名规则。 |
+| entry_2_1_332_headless_cloud_foreground_fork_agent_status | Headless and cloud sessions no longer report a foreground fork Agent call as finished when the fork starts | configuration-documentation | 无头会话与云会话曾在前台 fork 的 Agent 调用刚启动时即报告完成；修复后状态延迟到调用真正结束。边界只记录 SDK/会话可见状态时序，不收录进程调度内部结构。 |
+| entry_2_1_332_code_mode_resume_last_reply_script_stopped | Code Mode Agent SDK and `claude -p` sessions keep Claude's last reply on resume after stopping while a script ran | configuration-documentation | 脚本运行期间停止后恢复时，Code Mode 的 Agent SDK 与 `claude -p` 会话曾丢失 Claude 最后回复；修复后保留该回复。条目只记录会话恢复结果边界。 |
 
 ## 模型 Client SDK
 
@@ -200,6 +202,7 @@
 | doc_gateway_provider_base_url_env_mapping | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | proprietary-all-rights-reserved | 官方企业部署文档：组织代理或 LLM 网关可通过 ANTHROPIC_BASE_URL、ANTHROPIC_AWS_BASE_URL、ANTHROPIC_BEDROCK_BASE_URL、ANTHROPIC_VERTEX_BASE_URL、ANTHROPIC_FOUNDRY_BASE_URL 路由对应提供商；本条只记录公开变量与路由边界，不记录密钥或请求内部结构。 |
 | doc_env_mcp_remote_connection_batch_size | `MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的远程 MCP 服务器数量上限 | configuration-documentation | 官方环境变量：`MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE` 限制启动期间并行连接的远程 MCP 服务器（HTTP/SSE）数量；默认上限为 20。该批量尺寸只控制远程连接并发，不决定服务器认证、工具授权或 MCP 消息协议内容。 |
 | doc_env_mcp_local_connection_batch_size | `MCP_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的本地 stdio MCP 服务器数量上限 | configuration-documentation | 官方环境变量：`MCP_SERVER_CONNECTION_BATCH_SIZE` 限制启动期间并行连接的本地 stdio MCP 服务器数量；默认上限为 3。该变量与远程 MCP 批量尺寸分开配置，只控制本地进程启动并发，不改变 stdio 传输格式、工具权限或服务器环境清理规则。 |
+| entry_2_1_332_mcp_reconnect_disable_all_builtin_count | `/mcp reconnect all` and `/mcp disable all` do not count an account-disabled built-in server | configuration-documentation | 账号未启用的内置 MCP 服务器不计入 `/mcp reconnect all` 与 `/mcp disable all` 的批量操作。记录公开 MCP 命令计数边界，不收录服务器内部认证状态或私有配置。 |
 
 ## 协议 SDK 实现
 
@@ -1372,6 +1375,10 @@
 | doc_env_automount_roots_skip | `CLAUDE_CODE_AUTOMOUNT_ROOTS`：跳过上层目录查找的自动挂载根路径清单 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_AUTOMOUNT_ROOTS` 指定 Claude Code 在工作目录上层查找 `CLAUDE.md`、技能与 `.mcp.json` 时应跳过的自动挂载根目录。多个路径在 Unix 以 `:` 分隔、Windows 以 `;` 分隔；每个路径须为绝对路径且不含符号链接。该变量用于自动挂载器导致上层查找等待的场景，要求 Claude Code v2.1.323 或更高版本。 |
 | doc_env_subagent_default_model | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_SUBAGENT_MODEL` 为未另行指定模型的子代理、Agent Teams 队友和 Workflow 代理设置默认模型，接受可用模型 ID。它与强制覆盖已有模型选择的 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 不同，只承担默认分配边界。 |
 | doc_env_subagent_default_effort | `CLAUDE_CODE_SUBAGENT_EFFORT`：子代理与工作流代理默认推理强度级别 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_SUBAGENT_EFFORT` 设置子代理与 Workflow 代理的默认 effort 级别，可选 `low`、`medium`、`high`、`xhigh`、`max`。官方文档标明该级别不应用于 fork 出来的分支；该变量控制代理请求的强度提示，不等同替换模型选择。 |
+| entry_2_1_332_code_mode_unanswered_typed_message_esc_turn | Code Mode message typed during a command and left unanswered by Esc starts a new turn | configuration-documentation | 命令运行期间输入、随后按 Esc 未获答复的 Code Mode 消息会开启新回合；第二次 Esc 停止该回合。记录公开交互状态转换，不建模内部消息队列或任务调度源码。 |
+| entry_2_1_332_code_mode_slow_background_command_notice | Code Mode tells Claude when a slow command moves to the background, its script output is empty, or a background time limit applies | configuration-documentation | Code Mode 会告知 Claude 慢速命令转入后台、脚本输出为空，以及后台命令时限；记录公开命令状态通知边界，不收录后台进程私有排队或 shell 内部实现。 |
+| entry_2_1_332_code_mode_inline_shell_after_background_output | Typed slash-command inline shell commands run in Code Mode after background script output arrives | configuration-documentation | 后台脚本输出到达后，输入斜杠命令的内联 shell 命令在 Code Mode 中继续执行。该条目记录公开命令执行顺序边界；不建模 shell 子进程、私有环境变量或未公开命令注册。 |
+| entry_2_1_332_computer_use_reduced_context_until_needed | Computer use takes less context until Claude uses it | configuration-documentation | computer use 在 Claude 使用前尽量减少上下文占用。记录公开上下文预算边界，不收录屏幕图像内部编码、视觉模型参数或未公开采集策略。 |
 
 ## 安全与许可边界
 
@@ -1626,6 +1633,7 @@
 | doc_error_beta_field_gateway_header_schema_mismatch | Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界 | proprietary-all-rights-reserved | 官方错误参考：context_management、defer_loading、tool_reference 等 beta-only 字段随 anthropic-beta 头发送；网关若只转发请求体而丢弃该头，API 会识别为未知字段；若把 Anthropic 格式请求体转发到 schema 不同的上游，也会拒绝这些字段。新版本可在被拒后去掉对应字段重试；网关应转发 beta 头，必要时用 CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 关闭预发布能力。 |
 | doc_zdr_third_party_external_integration_exclusion | ZDR 不覆盖第三方工具、MCP 服务器与外部集成处理的数据 | proprietary-all-rights-reserved | 官方 ZDR 文档：启用 ZDR 的组织中，第三方工具、MCP 服务器或其他外部集成处理的数据不在 ZDR 覆盖范围内；本条只记录排除边界，不推断外部服务的存储或训练行为。 |
 | doc_zdr_backend_disabled_feature_list_boundary | ZDR 后端禁用云会话、Claude Tag、Artifacts、Remote Control 等需存储提示或完成内容的特性 | proprietary-all-rights-reserved | 官方 ZDR 文档：需要服务端保存会话历史、渠道记忆、制品页面内容或跨设备转录的特性在后端被禁用；包括云会话、Claude Tag、Artifacts、Claude Docs、反馈提交与 Remote Control。客户端显示不能绕过后端阻断。 |
+| entry_2_1_332_auth_login_unsaved_credentials_exit_1 | `claude auth login` exits 1 when a claude.ai login cannot be saved | configuration-documentation | 登录命令曾在 claude.ai 凭据无法保存时误报 Login successful；修复后退出码为 1，并提示检查残留锁文件或磁盘已满。条目只记录公开认证命令退出状态与检查线索，不收录凭证内容或内部令牌格式。 |
 
 ## 模型与托管服务
 
@@ -1687,6 +1695,7 @@
 | doc_sdk_config_fallback_model_chain | fallbackModel / fallback_model：主模型过载或不可用时的备份模型链 | proprietary-model-weights-not-published | 官方配置文档：设置 fallbackModel（TypeScript）或 fallback_model（Python）命名备份模型；主模型过载或不可用时会话切换到备份，每个用户回合开始重试主模型，恢复后回到主模型。该选项接受单个模型或以逗号分隔的备份列表。 |
 | doc_cloud_provider_default_model_pin_env_vars | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | proprietary-all-rights-reserved | 官方企业部署文档：Bedrock、Google Agent Platform、Foundry 或 AWS Platform 部署可用 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_HAIKU_MODEL 钉选具体模型版本；不钉选时别名解析到提供商内置默认，可能滞后于最新发布。 |
 | entry_2_1_332_vscode_model_picker_tab_completion_switch_guard | VS Code /model Tab completion does not switch model; picker closes without active run | official-document-derived-entry | Official 2.1.332 changelog fix: completing /model with Tab no longer switches the model, and closing the picker immediately does not act when nothing is running. |
+| entry_2_1_332_opus_gateway_refused_model_step_down | `opus` steps down to an answering older model behind a gateway that refuses a model in its own words | configuration-documentation | 网关以自有措辞拒绝某模型时，`opus` 会回退到可应答的旧模型；条目记录模型家族回退边界，不建模网关私有错误策略、未发布模型或服务端路由实现。 |
 
 ## 仓库/分发制品
 
@@ -2287,6 +2296,9 @@
 | doc_agent_view_background_session_kind_vs_interactive | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | official-public-documentation | 官方 agent-view 文档：agent view 列表中的每个会话都按后台会话处理，无论当前是否附着；/status 在该会话中显示 background job · attached 或 background job · unattended。直接运行 claude 启动的会话绑定原终端，除非发送到后台，否则状态为 interactive。 |
 | fix_usage_limit_opening_phrases_not_red_error | 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 | official-public-documentation | 2.1.332 修复：回复以 “You've used” 或 “You've hit your” 等短语开头时，曾被错误显示为红色 usage limit 错误；该修复区分普通提示与真正额度限制错误。 |
 | fix_vscode_rewind_checking_code_changes_process_hang | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | official-public-documentation | 2.1.332 VS Code 修复：恢复对话时 /rewind 曾停留在 “Checking code changes…”，而 Claude 进程在启动阶段挂起；该修复覆盖回退检查点的界面状态与进程启动路径。 |
+| entry_2_1_332_remote_control_compaction_idle_status | Remote Control sessions hosted by desktop app or VS Code no longer show idle while `/compact` runs | configuration-documentation | 由桌面应用或 VS Code 托管的 Remote Control 会话在 `/compact` 运行期间不再显示为空闲。记录跨设备会话状态展示边界，不收录会话内部线程或事件队列结构。 |
+| entry_2_1_332_desktop_needs_input_background_report_status | Claude Desktop session keeps its needs-input status after a background task report | configuration-documentation | 后台任务报告到达后，Claude Desktop 会话不再丢失 needs-input 状态。记录公开桌面会话状态转换边界，不推断后台任务私有状态机。 |
+| entry_2_1_332_empty_session_background_transcript_load | Moving an empty session to the background no longer fails with transcript load error | configuration-documentation | 空会话转入后台时不再出现 transcript 文件加载错误。条目记录会话落盘与后台恢复的公开边界，不建模 transcript 私有格式字段或磁盘缓存实现。 |
 
 ## Skill
 
@@ -2453,6 +2465,8 @@
 | entry_2_1_332_vscode_held_up_key_unsent_message_history | VS Code held Up key preserves unsent message; Down restores recalled prompt | official-document-derived-entry | Official 2.1.332 changelog fix: holding Up no longer replaces an unsent message with an earlier prompt; Down returns the message after the recalled prompt gains a newline or clears. |
 | entry_2_1_332_vscode_banner_menu_layout_and_tool_call_count | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls | official-document-derived-entry | Official 2.1.332 changelog fixes: chat no longer moves when a menu opens over banners; long sessions show how many listed tool calls have been counted. |
 | entry_2_1_332_vscode_extension_links_folders_line_column | VS Code links to extensionless files, folders, and line/column locations work | official-document-derived-entry | Official 2.1.332 changelog fix: most links to files without extensions, folders, and file:line:column locations no longer do nothing; records public navigation boundary. |
+| entry_2_1_332_vscode_web_fetch_error_redirect_success_dot | VS Code Web Fetch no longer shows a success dot and Fetched from for an error or an unfollowed redirect | configuration-documentation | 站点返回错误或未跟随的重定向时，VS Code Web Fetch 不再显示成功圆点与 Fetched from。记录公开网页抓取结果展示边界，不推断 HTTP 客户端内部缓存或错误分类实现。 |
+| entry_2_1_332_keybinding_unbind_meta_alt_remainder | Unbinding a chord in `keybindings.json` no longer leaves its first key waiting for a second when meta and alt are swapped | configuration-documentation | 在 `keybindings.json` 解绑组合键时，若 `meta` 与 `alt` 写法互换，不再遗留第一个键等待第二个按键。记录公开键位配置解析边界，不收录快捷键内部匹配算法。 |
 
 ## Tool
 
@@ -2657,6 +2671,10 @@
 | doc_env_glob_hidden_dotfiles | `CLAUDE_CODE_GLOB_HIDDEN`：Glob 结果是否纳入点文件 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_GLOB_HIDDEN` 设为 `false` 可在 Glob 工具结果中排除点文件；默认点文件包含在内。该开关只作用于 Glob，不影响 `@` 文件自动补全、`ls`、Grep 或 Read 的独立行为。 |
 | doc_env_glob_timeout_seconds | `CLAUDE_CODE_GLOB_TIMEOUT_SECONDS`：Glob 与 Grep 搜索超时秒数 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_GLOB_TIMEOUT_SECONDS` 设置 Glob 与 Grep 工具搜索的超时秒数；多数平台默认 20 秒，WSL 默认 60 秒。超时只约束公开文件搜索工具等待窗口，不替代权限审批、沙箱隔离或文件访问边界。 |
 | fix_atmentioned_extension_file_read_limit_size_hint | @提及扩展名文件超读取行数时给出大小与读取方式提示 | official-public-documentation | 2.1.332 修复：带扩展名的 @提及文本文件若前 2,000 行已超过读取上限，曾被静默丢弃；修复后 Claude 会获知文件大小以及应如何读取。 |
+| entry_2_1_332_bash_esc_file_diff_large_slow_repo | Esc stops a Bash command waiting on its file diff in large or slow Git repositories | configuration-documentation | 在大型或慢速 Git 仓库中，等待文件 diff 的 Bash 命令可由 Esc 停止，不再阻塞下一条消息。记录公开工具中断边界，不收录 Git 内部索引或 diff 计算源码。 |
+| entry_2_1_332_pasted_image_link_relative_path_enter | Pasted links and relative paths ending in an image filename appear promptly and do not swallow the following Enter | configuration-documentation | 粘贴的链接与以图片文件名结尾的相对路径及时显示，且不会吞掉紧随其后的 Enter。记录公开输入解析边界；不推断剪贴板内部格式或图片私有元数据。 |
+| entry_2_1_332_web_search_empty_duplicate_domain_list | Web search succeeds when the allowed or blocked domain list is empty or has duplicates | configuration-documentation | 允许或拦截域名列表为空或存在重复项时，网页搜索仍可成功执行。记录公开域名范围配置边界；不推断搜索后端索引、过滤算法或服务器策略。 |
+| entry_2_1_332_code_mode_tool_search_long_mcp_description | Code Mode tool search shows long MCP tool descriptions whole where they fit | configuration-documentation | Code Mode 工具检索在界面可容纳时完整展示较长 MCP 工具描述，避免截断描述导致错误调用。记录公开工具检索展示边界，不收录描述缓存或相关性排序内部算法。 |
 
 ## 关系清单
 
@@ -7766,6 +7784,25 @@
 | 文件编辑工具 Edit / Write / NotebookEdit | 集成 | VS Code links to extensionless files, folders, and line/column locations work | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
 | ModelService | 归类为 | VS Code /model Tab completion does not switch model; picker closes without active run | TBox 类层级归类边。 |
 | claude doctor 安装与设置只读诊断 | 集成 | VS Code /model Tab completion does not switch model; picker closes without active run | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| claude auth login 登录命令（--email/--sso/--console） | 集成 | `claude auth login` exits 1 when a claude.ai login cannot be saved | 既有认证命令挂载同命令失败退出码修复条目；关系只连接公开命令与其可见退出状态边界。 |
+| 2.1.332 idle compaction no longer skipped for subscribers still under the weekly limit | 集成 | One additional compaction attempt continues a turn after repeated auto-compaction failures | 既有压缩条目挂载压缩重试修复；二者同属会话上下文压缩边界，不表示内部摘要策略公开。 |
+| Cloud session failing when gateway refused default model and non-enforced availableModels named neither it nor an older model | 集成 | `opus` steps down to an answering older model behind a gateway that refuses a model in its own words | 既有云模型拒绝/列表边界挂载 opus 家族回退修复；关系限定公开模型选择行为。 |
+| Claude Agent SDK (TypeScript) | 暴露能力 | Headless and cloud sessions no longer report a foreground fork Agent call as finished when the fork starts | TypeScript SDK 宿主挂载 fork Agent 调用完成状态时序修复条目。 |
+| Code Mode 代码模式（实验特性，JS 批量工具调用） | 暴露能力 | Code Mode message typed during a command and left unanswered by Esc starts a new turn | Code Mode 分组挂载未答复输入消息的回合状态转换修复条目。 |
+| Claude Agent SDK (TypeScript) | 暴露能力 | Code Mode Agent SDK and `claude -p` sessions keep Claude's last reply on resume after stopping while a script ran | SDK 宿主挂载脚本停止后恢复保留最后回复的会话边界条目。 |
+| VS Code / Cursor 扩展 | 暴露接入面 | VS Code Web Fetch no longer shows a success dot and Fetched from for an error or an unfollowed redirect | VS Code 接入面挂载 Web Fetch 错误与重定向成功指示器修复条目。 |
+| Code Mode 代码模式（实验特性，JS 批量工具调用） | 暴露能力 | Code Mode tells Claude when a slow command moves to the background, its script output is empty, or a background time limit applies | Code Mode 分组挂载慢速后台命令通知与时限可见边界条目。 |
+| Code Mode 代码模式（实验特性，JS 批量工具调用） | 暴露能力 | Typed slash-command inline shell commands run in Code Mode after background script output arrives | Code Mode 分组挂载后台输出到达后内联 shell 命令执行顺序条目。 |
+| Remote Control 跨设备会话遥控 | 集成 | Remote Control sessions hosted by desktop app or VS Code no longer show idle while `/compact` runs | Remote Control 分组挂载压缩运行期间空闲状态展示修复条目。 |
+| Claude Desktop Code tab 会话界面 | 暴露接入面 | Claude Desktop session keeps its needs-input status after a background task report | 桌面 Code 标签页挂载后台任务报告后 needs-input 状态保留条目。 |
+| Keybindings configuration file bindings array maps per-context keystrokes to actions | 集成 | Unbinding a chord in `keybindings.json` no longer leaves its first key waiting for a second when meta and alt are swapped | 键位配置分组挂载 meta/alt 互换后的组合键解绑解析修复条目。 |
+| Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session | 集成 | Moving an empty session to the background no longer fails with transcript load error | Transcript 落盘条目挂载空会话后台恢复不再加载失败的会话边界条目。 |
+| Bash 工具每条命令在独立进程中运行 | 集成 | Esc stops a Bash command waiting on its file diff in large or slow Git repositories | Bash 进程边界条目挂载大型慢速仓库中 Esc 中断等待 diff 的工具条目。 |
+| WebFetch 网页内容抓取工具 | 集成 | Pasted links and relative paths ending in an image filename appear promptly and do not swallow the following Enter | 网页抓取工具分组粘贴链接/图片路径输入解析边界条目；关系只连接输入行为公开规则。 |
+| Model Context Protocol (MCP) | 经由协议连通 | `/mcp reconnect all` and `/mcp disable all` do not count an account-disabled built-in server | MCP 协议分组挂载批量重连/禁用命令排除未启用内置服务器的计数边界条目。 |
+| WebFetch / WebSearch | 集成 | Web search succeeds when the allowed or blocked domain list is empty or has duplicates | 网页工具分组挂载允许/拦截域名列表为空或重复时仍可搜索的配置容错条目。 |
+| Computer use 按会话审批应用（Approve apps per session） | 集成 | Computer use takes less context until Claude uses it | Computer use 会话审批分组挂载使用前减少上下文占用的能力边界条目。 |
+| Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | 集成 | Code Mode tool search shows long MCP tool descriptions whole where they fit | 工具检索分组挂载 Code Mode 完整展示长 MCP 工具描述的 UI 边界条目。 |
 
 ## 边界规则
 

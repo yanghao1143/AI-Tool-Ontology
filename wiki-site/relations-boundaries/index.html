@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2897</strong> 个实例、<strong>5104</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2916</strong> 个实例、<strong>5123</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1805,6 +1805,18 @@
 <td>configuration-documentation</td>
 <td>官方 SDK 环境变量：设为 <code>1</code> 时，SDK 创建的 MCP 服务器工具名跳过 <code>mcp__&lt;server&gt;__</code> 前缀，工具保留原始名称；该变量为 SDK 使用场景，不改变普通用户配置 MCP 服务器的工具命名规则。</td>
 </tr>
+<tr>
+<td>entry_2_1_332_headless_cloud_foreground_fork_agent_status</td>
+<td>Headless and cloud sessions no longer report a foreground fork Agent call as finished when the fork starts</td>
+<td>configuration-documentation</td>
+<td>无头会话与云会话曾在前台 fork 的 Agent 调用刚启动时即报告完成；修复后状态延迟到调用真正结束。边界只记录 SDK/会话可见状态时序，不收录进程调度内部结构。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_code_mode_resume_last_reply_script_stopped</td>
+<td>Code Mode Agent SDK and <code>claude -p</code> sessions keep Claude's last reply on resume after stopping while a script ran</td>
+<td>configuration-documentation</td>
+<td>脚本运行期间停止后恢复时，Code Mode 的 Agent SDK 与 <code>claude -p</code> 会话曾丢失 Claude 最后回复；修复后保留该回复。条目只记录会话恢复结果边界。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="client-sdk">模型 Client SDK<a class="headerlink" href="#client-sdk" title="Permanent link">&para;</a></h2>
@@ -2172,6 +2184,12 @@
 <td><code>MCP_SERVER_CONNECTION_BATCH_SIZE</code>：启动时并行连接的本地 stdio MCP 服务器数量上限</td>
 <td>configuration-documentation</td>
 <td>官方环境变量：<code>MCP_SERVER_CONNECTION_BATCH_SIZE</code> 限制启动期间并行连接的本地 stdio MCP 服务器数量；默认上限为 3。该变量与远程 MCP 批量尺寸分开配置，只控制本地进程启动并发，不改变 stdio 传输格式、工具权限或服务器环境清理规则。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_mcp_reconnect_disable_all_builtin_count</td>
+<td><code>/mcp reconnect all</code> and <code>/mcp disable all</code> do not count an account-disabled built-in server</td>
+<td>configuration-documentation</td>
+<td>账号未启用的内置 MCP 服务器不计入 <code>/mcp reconnect all</code> 与 <code>/mcp disable all</code> 的批量操作。记录公开 MCP 命令计数边界，不收录服务器内部认证状态或私有配置。</td>
 </tr>
 </tbody>
 </table>
@@ -9154,6 +9172,30 @@
 <td>configuration-documentation</td>
 <td>官方环境变量：<code>CLAUDE_CODE_SUBAGENT_EFFORT</code> 设置子代理与 Workflow 代理的默认 effort 级别，可选 <code>low</code>、<code>medium</code>、<code>high</code>、<code>xhigh</code>、<code>max</code>。官方文档标明该级别不应用于 fork 出来的分支；该变量控制代理请求的强度提示，不等同替换模型选择。</td>
 </tr>
+<tr>
+<td>entry_2_1_332_code_mode_unanswered_typed_message_esc_turn</td>
+<td>Code Mode message typed during a command and left unanswered by Esc starts a new turn</td>
+<td>configuration-documentation</td>
+<td>命令运行期间输入、随后按 Esc 未获答复的 Code Mode 消息会开启新回合；第二次 Esc 停止该回合。记录公开交互状态转换，不建模内部消息队列或任务调度源码。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_code_mode_slow_background_command_notice</td>
+<td>Code Mode tells Claude when a slow command moves to the background, its script output is empty, or a background time limit applies</td>
+<td>configuration-documentation</td>
+<td>Code Mode 会告知 Claude 慢速命令转入后台、脚本输出为空，以及后台命令时限；记录公开命令状态通知边界，不收录后台进程私有排队或 shell 内部实现。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_code_mode_inline_shell_after_background_output</td>
+<td>Typed slash-command inline shell commands run in Code Mode after background script output arrives</td>
+<td>configuration-documentation</td>
+<td>后台脚本输出到达后，输入斜杠命令的内联 shell 命令在 Code Mode 中继续执行。该条目记录公开命令执行顺序边界；不建模 shell 子进程、私有环境变量或未公开命令注册。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_computer_use_reduced_context_until_needed</td>
+<td>Computer use takes less context until Claude uses it</td>
+<td>configuration-documentation</td>
+<td>computer use 在 Claude 使用前尽量减少上下文占用。记录公开上下文预算边界，不收录屏幕图像内部编码、视觉模型参数或未公开采集策略。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -10661,6 +10703,12 @@
 <td>proprietary-all-rights-reserved</td>
 <td>官方 ZDR 文档：需要服务端保存会话历史、渠道记忆、制品页面内容或跨设备转录的特性在后端被禁用；包括云会话、Claude Tag、Artifacts、Claude Docs、反馈提交与 Remote Control。客户端显示不能绕过后端阻断。</td>
 </tr>
+<tr>
+<td>entry_2_1_332_auth_login_unsaved_credentials_exit_1</td>
+<td><code>claude auth login</code> exits 1 when a claude.ai login cannot be saved</td>
+<td>configuration-documentation</td>
+<td>登录命令曾在 claude.ai 凭据无法保存时误报 Login successful；修复后退出码为 1，并提示检查残留锁文件或磁盘已满。条目只记录公开认证命令退出状态与检查线索，不收录凭证内容或内部令牌格式。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -11009,6 +11057,12 @@
 <td>VS Code /model Tab completion does not switch model; picker closes without active run</td>
 <td>official-document-derived-entry</td>
 <td>Official 2.1.332 changelog fix: completing /model with Tab no longer switches the model, and closing the picker immediately does not act when nothing is running.</td>
+</tr>
+<tr>
+<td>entry_2_1_332_opus_gateway_refused_model_step_down</td>
+<td><code>opus</code> steps down to an answering older model behind a gateway that refuses a model in its own words</td>
+<td>configuration-documentation</td>
+<td>网关以自有措辞拒绝某模型时，<code>opus</code> 会回退到可应答的旧模型；条目记录模型家族回退边界，不建模网关私有错误策略、未发布模型或服务端路由实现。</td>
 </tr>
 </tbody>
 </table>
@@ -14491,6 +14545,24 @@
 <td>official-public-documentation</td>
 <td>2.1.332 VS Code 修复：恢复对话时 /rewind 曾停留在 “Checking code changes…”，而 Claude 进程在启动阶段挂起；该修复覆盖回退检查点的界面状态与进程启动路径。</td>
 </tr>
+<tr>
+<td>entry_2_1_332_remote_control_compaction_idle_status</td>
+<td>Remote Control sessions hosted by desktop app or VS Code no longer show idle while <code>/compact</code> runs</td>
+<td>configuration-documentation</td>
+<td>由桌面应用或 VS Code 托管的 Remote Control 会话在 <code>/compact</code> 运行期间不再显示为空闲。记录跨设备会话状态展示边界，不收录会话内部线程或事件队列结构。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_desktop_needs_input_background_report_status</td>
+<td>Claude Desktop session keeps its needs-input status after a background task report</td>
+<td>configuration-documentation</td>
+<td>后台任务报告到达后，Claude Desktop 会话不再丢失 needs-input 状态。记录公开桌面会话状态转换边界，不推断后台任务私有状态机。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_empty_session_background_transcript_load</td>
+<td>Moving an empty session to the background no longer fails with transcript load error</td>
+<td>configuration-documentation</td>
+<td>空会话转入后台时不再出现 transcript 文件加载错误。条目记录会话落盘与后台恢复的公开边界，不建模 transcript 私有格式字段或磁盘缓存实现。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -15452,6 +15524,18 @@
 <td>VS Code links to extensionless files, folders, and line/column locations work</td>
 <td>official-document-derived-entry</td>
 <td>Official 2.1.332 changelog fix: most links to files without extensions, folders, and file:line:column locations no longer do nothing; records public navigation boundary.</td>
+</tr>
+<tr>
+<td>entry_2_1_332_vscode_web_fetch_error_redirect_success_dot</td>
+<td>VS Code Web Fetch no longer shows a success dot and Fetched from for an error or an unfollowed redirect</td>
+<td>configuration-documentation</td>
+<td>站点返回错误或未跟随的重定向时，VS Code Web Fetch 不再显示成功圆点与 Fetched from。记录公开网页抓取结果展示边界，不推断 HTTP 客户端内部缓存或错误分类实现。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_keybinding_unbind_meta_alt_remainder</td>
+<td>Unbinding a chord in <code>keybindings.json</code> no longer leaves its first key waiting for a second when meta and alt are swapped</td>
+<td>configuration-documentation</td>
+<td>在 <code>keybindings.json</code> 解绑组合键时，若 <code>meta</code> 与 <code>alt</code> 写法互换，不再遗留第一个键等待第二个按键。记录公开键位配置解析边界，不收录快捷键内部匹配算法。</td>
 </tr>
 </tbody>
 </table>
@@ -16659,6 +16743,30 @@
 <td>@提及扩展名文件超读取行数时给出大小与读取方式提示</td>
 <td>official-public-documentation</td>
 <td>2.1.332 修复：带扩展名的 @提及文本文件若前 2,000 行已超过读取上限，曾被静默丢弃；修复后 Claude 会获知文件大小以及应如何读取。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_bash_esc_file_diff_large_slow_repo</td>
+<td>Esc stops a Bash command waiting on its file diff in large or slow Git repositories</td>
+<td>configuration-documentation</td>
+<td>在大型或慢速 Git 仓库中，等待文件 diff 的 Bash 命令可由 Esc 停止，不再阻塞下一条消息。记录公开工具中断边界，不收录 Git 内部索引或 diff 计算源码。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_pasted_image_link_relative_path_enter</td>
+<td>Pasted links and relative paths ending in an image filename appear promptly and do not swallow the following Enter</td>
+<td>configuration-documentation</td>
+<td>粘贴的链接与以图片文件名结尾的相对路径及时显示，且不会吞掉紧随其后的 Enter。记录公开输入解析边界；不推断剪贴板内部格式或图片私有元数据。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_web_search_empty_duplicate_domain_list</td>
+<td>Web search succeeds when the allowed or blocked domain list is empty or has duplicates</td>
+<td>configuration-documentation</td>
+<td>允许或拦截域名列表为空或存在重复项时，网页搜索仍可成功执行。记录公开域名范围配置边界；不推断搜索后端索引、过滤算法或服务器策略。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_code_mode_tool_search_long_mcp_description</td>
+<td>Code Mode tool search shows long MCP tool descriptions whole where they fit</td>
+<td>configuration-documentation</td>
+<td>Code Mode 工具检索在界面可容纳时完整展示较长 MCP 工具描述，避免截断描述导致错误调用。记录公开工具检索展示边界，不收录描述缓存或相关性排序内部算法。</td>
 </tr>
 </tbody>
 </table>
@@ -47296,6 +47404,120 @@
 <td>集成</td>
 <td>VS Code /model Tab completion does not switch model; picker closes without active run</td>
 <td>官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。</td>
+</tr>
+<tr>
+<td>claude auth login 登录命令（--email/--sso/--console）</td>
+<td>集成</td>
+<td><code>claude auth login</code> exits 1 when a claude.ai login cannot be saved</td>
+<td>既有认证命令挂载同命令失败退出码修复条目；关系只连接公开命令与其可见退出状态边界。</td>
+</tr>
+<tr>
+<td>2.1.332 idle compaction no longer skipped for subscribers still under the weekly limit</td>
+<td>集成</td>
+<td>One additional compaction attempt continues a turn after repeated auto-compaction failures</td>
+<td>既有压缩条目挂载压缩重试修复；二者同属会话上下文压缩边界，不表示内部摘要策略公开。</td>
+</tr>
+<tr>
+<td>Cloud session failing when gateway refused default model and non-enforced availableModels named neither it nor an older model</td>
+<td>集成</td>
+<td><code>opus</code> steps down to an answering older model behind a gateway that refuses a model in its own words</td>
+<td>既有云模型拒绝/列表边界挂载 opus 家族回退修复；关系限定公开模型选择行为。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>暴露能力</td>
+<td>Headless and cloud sessions no longer report a foreground fork Agent call as finished when the fork starts</td>
+<td>TypeScript SDK 宿主挂载 fork Agent 调用完成状态时序修复条目。</td>
+</tr>
+<tr>
+<td>Code Mode 代码模式（实验特性，JS 批量工具调用）</td>
+<td>暴露能力</td>
+<td>Code Mode message typed during a command and left unanswered by Esc starts a new turn</td>
+<td>Code Mode 分组挂载未答复输入消息的回合状态转换修复条目。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>暴露能力</td>
+<td>Code Mode Agent SDK and <code>claude -p</code> sessions keep Claude's last reply on resume after stopping while a script ran</td>
+<td>SDK 宿主挂载脚本停止后恢复保留最后回复的会话边界条目。</td>
+</tr>
+<tr>
+<td>VS Code / Cursor 扩展</td>
+<td>暴露接入面</td>
+<td>VS Code Web Fetch no longer shows a success dot and Fetched from for an error or an unfollowed redirect</td>
+<td>VS Code 接入面挂载 Web Fetch 错误与重定向成功指示器修复条目。</td>
+</tr>
+<tr>
+<td>Code Mode 代码模式（实验特性，JS 批量工具调用）</td>
+<td>暴露能力</td>
+<td>Code Mode tells Claude when a slow command moves to the background, its script output is empty, or a background time limit applies</td>
+<td>Code Mode 分组挂载慢速后台命令通知与时限可见边界条目。</td>
+</tr>
+<tr>
+<td>Code Mode 代码模式（实验特性，JS 批量工具调用）</td>
+<td>暴露能力</td>
+<td>Typed slash-command inline shell commands run in Code Mode after background script output arrives</td>
+<td>Code Mode 分组挂载后台输出到达后内联 shell 命令执行顺序条目。</td>
+</tr>
+<tr>
+<td>Remote Control 跨设备会话遥控</td>
+<td>集成</td>
+<td>Remote Control sessions hosted by desktop app or VS Code no longer show idle while <code>/compact</code> runs</td>
+<td>Remote Control 分组挂载压缩运行期间空闲状态展示修复条目。</td>
+</tr>
+<tr>
+<td>Claude Desktop Code tab 会话界面</td>
+<td>暴露接入面</td>
+<td>Claude Desktop session keeps its needs-input status after a background task report</td>
+<td>桌面 Code 标签页挂载后台任务报告后 needs-input 状态保留条目。</td>
+</tr>
+<tr>
+<td>Keybindings configuration file bindings array maps per-context keystrokes to actions</td>
+<td>集成</td>
+<td>Unbinding a chord in <code>keybindings.json</code> no longer leaves its first key waiting for a second when meta and alt are swapped</td>
+<td>键位配置分组挂载 meta/alt 互换后的组合键解绑解析修复条目。</td>
+</tr>
+<tr>
+<td>Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session</td>
+<td>集成</td>
+<td>Moving an empty session to the background no longer fails with transcript load error</td>
+<td>Transcript 落盘条目挂载空会话后台恢复不再加载失败的会话边界条目。</td>
+</tr>
+<tr>
+<td>Bash 工具每条命令在独立进程中运行</td>
+<td>集成</td>
+<td>Esc stops a Bash command waiting on its file diff in large or slow Git repositories</td>
+<td>Bash 进程边界条目挂载大型慢速仓库中 Esc 中断等待 diff 的工具条目。</td>
+</tr>
+<tr>
+<td>WebFetch 网页内容抓取工具</td>
+<td>集成</td>
+<td>Pasted links and relative paths ending in an image filename appear promptly and do not swallow the following Enter</td>
+<td>网页抓取工具分组粘贴链接/图片路径输入解析边界条目；关系只连接输入行为公开规则。</td>
+</tr>
+<tr>
+<td>Model Context Protocol (MCP)</td>
+<td>经由协议连通</td>
+<td><code>/mcp reconnect all</code> and <code>/mcp disable all</code> do not count an account-disabled built-in server</td>
+<td>MCP 协议分组挂载批量重连/禁用命令排除未启用内置服务器的计数边界条目。</td>
+</tr>
+<tr>
+<td>WebFetch / WebSearch</td>
+<td>集成</td>
+<td>Web search succeeds when the allowed or blocked domain list is empty or has duplicates</td>
+<td>网页工具分组挂载允许/拦截域名列表为空或重复时仍可搜索的配置容错条目。</td>
+</tr>
+<tr>
+<td>Computer use 按会话审批应用（Approve apps per session）</td>
+<td>集成</td>
+<td>Computer use takes less context until Claude uses it</td>
+<td>Computer use 会话审批分组挂载使用前减少上下文占用的能力边界条目。</td>
+</tr>
+<tr>
+<td>Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers</td>
+<td>集成</td>
+<td>Code Mode tool search shows long MCP tool descriptions whole where they fit</td>
+<td>工具检索分组挂载 Code Mode 完整展示长 MCP 工具描述的 UI 边界条目。</td>
 </tr>
 </tbody>
 </table>
