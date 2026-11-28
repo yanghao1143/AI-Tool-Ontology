@@ -4,13 +4,13 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 1523 |
-| 业务与归类关系 | 2826 |
+| 实例 | 1524 |
+| 业务与归类关系 | 2827 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 681 |
+| 警告 | 677 |
 | 重复关系 | 0 |
 
 ## 错误
@@ -153,11 +153,9 @@
 | instance-field-missing | session_checkpoint: missing sources |
 | instance-field-missing | session_script_export: missing sources |
 | instance-field-missing | session_transcript_storage: missing sources |
-| instance-field-missing | hook_session_end: missing sources |
 | instance-field-missing | hook_stop: missing sources |
 | instance-field-missing | hook_stop_failure: missing sources |
 | instance-field-missing | hook_notification: missing sources |
-| instance-field-missing | hook_message_display: missing sources |
 | instance-field-missing | hook_subagent_start: missing sources |
 | instance-field-missing | hook_subagent_stop: missing sources |
 | instance-field-missing | hook_pre_compact: missing sources |
@@ -166,8 +164,6 @@
 | instance-field-missing | hook_teammate_idle: missing sources |
 | instance-field-missing | hook_task_created: missing sources |
 | instance-field-missing | hook_task_completed: missing sources |
-| instance-field-missing | hook_pre_model_switch: missing sources |
-| instance-field-missing | hook_post_model_switch: missing sources |
 | instance-field-missing | hook_instructions_loaded: missing sources |
 | instance-field-missing | hook_cwd_changed: missing sources |
 | instance-field-missing | hook_directory_added: missing sources |
@@ -221,4 +217,8 @@
 | instance-field-missing | settings_env_var_pair: missing sources |
 | instance-field-missing | settings_list_merge: missing sources |
 | instance-field-missing | settings_cloud_session_scope: missing sources |
+| instance-field-missing | wf_codebase_overview: missing sources |
+| instance-field-missing | wf_bug_fix: missing sources |
+| instance-field-missing | wf_refactor: missing sources |
+| instance-field-missing | wf_test_generation: missing sources |
 仅展示前 200 条；完整明细见 `validation_report.json`。

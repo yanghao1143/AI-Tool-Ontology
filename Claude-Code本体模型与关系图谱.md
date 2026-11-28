@@ -149,11 +149,11 @@
 | session_checkpoint | Session | 检查点回溯 Checkpointing | capability-derived | 单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制 |
 | session_script_export | Session | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | capability-derived | -p --output-format json/stream-json 输出结果、会话 ID、用量与成本；Hook 与状态栏命令接收 transcript_path；Agent SDK 按消息接收 |
 | session_transcript_storage | MemoryFile | Transcript 存储位置与保留配置 | configuration-documentation | 默认 ~/.claude/projects/<project>/<session-id>.jsonl；存储位置、项目目录名、保留天数与本地 GC 可经环境变量或 settings 配置；条目格式为内部实现，不建议脚本直接解析 |
-| hook_session_end | HookEvent | capability-derived | SessionEnd 会话结束事件 | per-session 事件；会话结束时触发，可据此归档 transcript；匹配 clear/resume/logout/prompt_input_exit/other 等结束原因 |
+| hook_session_end | HookEvent | SessionEnd 会话结束事件 | official-public-documentation | 会话结束时触发的每会话级 Hook；可衔接 transcript 归档与结束原因分类；不属于可阻断已发生动作的事件。 |
 | hook_stop | HookEvent | capability-derived | Stop 停止事件 | per-turn 事件；Claude 准备停止时触发；exit 2 可阻止停止并继续对话 |
 | hook_stop_failure | HookEvent | capability-derived | StopFailure 停止失败事件 | per-turn 事件；停止失败时触发，按错误类型匹配（rate_limit/auth/billing/model_not_found 等）；决策输出被忽略 |
 | hook_notification | HookEvent | capability-derived | Notification 通知事件 | Claude Code 发送通知时触发；按通知类型匹配；exit 2 与 stderr 被忽略，无决策控制 |
-| hook_message_display | HookEvent | capability-derived | MessageDisplay 消息展示事件 | 助手消息文本展示期间触发；无 matcher 支持，每次出现都触发 |
+| hook_message_display | HookEvent | MessageDisplay 消息展示事件 | official-public-documentation | 助手消息文本展示期间触发；无 matcher 支持，消息每次出现都会触发。 |
 | hook_subagent_start | HookEvent | capability-derived | SubagentStart 子代理启动事件 | 按代理类型匹配（general-purpose/Explore/Plan/自定义或插件代理名）；无阻断能力 |
 | hook_subagent_stop | HookEvent | capability-derived | SubagentStop 子代理停止事件 | 按代理类型匹配；exit 2 可阻止子代理停止 |
 | hook_pre_compact | HookEvent | capability-derived | PreCompact 压缩前事件 | 按压缩触发原因匹配 manual/auto；上下文压缩前触发 |
@@ -162,8 +162,8 @@
 | hook_teammate_idle | HookEvent | capability-derived | TeammateIdle 队友空闲事件 | 队友代理进入空闲时触发；exit 2 可阻止其空闲、继续工作；无 matcher |
 | hook_task_created | HookEvent | capability-derived | TaskCreated 任务创建事件 | 任务创建时触发；exit 2 可回滚任务创建；无 matcher |
 | hook_task_completed | HookEvent | capability-derived | TaskCompleted 任务完成事件 | 任务完成标记时触发；exit 2 可阻止标记完成；无 matcher |
-| hook_pre_model_switch | HookEvent | capability-derived | PreModelSwitch 模型切换前事件 | 按会话切换到的模型规范名匹配；模型切换前触发 |
-| hook_post_model_switch | HookEvent | capability-derived | PostModelSwitch 模型切换后事件 | 按切换后的模型规范名匹配；模型切换后触发 |
+| hook_pre_model_switch | HookEvent | PreModelSwitch 模型切换前事件 | official-public-documentation | 按切换目标模型规范名匹配；在模型切换发生前触发。 |
+| hook_post_model_switch | HookEvent | PostModelSwitch 模型切换后事件 | official-public-documentation | 按切换后的模型规范名匹配；在模型切换发生后触发。 |
 | hook_instructions_loaded | HookEvent | InstructionsLoaded 指令文件加载事件 | 能力派生 | CLAUDE.md 或 .claude/rules/*.md 加载进上下文时触发；会话开始及会话中惰性加载时均触发，无决策控制 |
 | hook_cwd_changed | HookEvent | CwdChanged 工作目录变更事件 | 能力派生 | 工作目录变化（如执行 cd）时触发；无 matcher 支持，每次发生都触发；可配合 direnv 等做环境反应式管理 |
 | hook_directory_added | HookEvent | DirectoryAdded 工作目录添加事件 | 能力派生 | 会话中途经 /add-dir 或 SDK register_repo_root 控制请求添加工作目录时触发；按 slash_command 或 register_repo_root 匹配 |
@@ -1528,6 +1528,23 @@
 | cli_flag_teammate_mode | Surface | --teammate-mode | proprietary-cli-flag-documented-publicly | 覆盖 teammateMode 设置，控制队友显示方式：in-process、auto、tmux 或 iterm2。 |
 | cli_flag_hook_label | 核心能力 | --hook-label | proprietary-cli-flag-documented-publicly | 配合 --environment，为编排器的 Hook 重复添加标签；标签不得包含秘密。 |
 | cli_flag_keep_workers | Session | --keep-workers | proprietary-cli-flag-documented-publicly | 停止后台会话 supervisor 时保留后台会话，供下一个 supervisor 重新连接。 |
+| doc_sdk_agent_loop_message_types | 代理 SDK | SDK agent loop message types（System/Assistant/User/Stream/Result） | official-public-documentation-entry | 官方 Agent SDK agent-loop 文档：循环按 SystemMessage、AssistantMessage、UserMessage、StreamEvent 与 ResultMessage 输出；ResultMessage 标记循环结束并携带最终结果、用量、成本与会话标识。 |
+| doc_sdk_max_turns_limit | 代理 SDK | SDK max_turns / maxTurns 循环回合上限 | official-public-documentation-entry | 官方文档：max_turns（Python）或 maxTurns（TypeScript）限制代理循环；带工具调用的每个回合加最终纯文本响应一回合，超限后循环以结果或限制状态结束。 |
+| doc_sdk_stream_event_partial_messages | 代理 SDK | StreamEvent 与 include_partial_messages / includePartialMessages | official-public-documentation-entry | 官方文档：开启部分消息后 SDK 输出 StreamEvent，承载原始 API 流式事件与文本/工具输入片段；未开启时不输出该实时流事件。 |
+| doc_sdk_result_message_limit_subtype | 代理 SDK | ResultMessage subtype：成功、限额与任务结束状态 | official-public-documentation-entry | 官方文档：ResultMessage 的 subtype 区分任务成功、命中回合/预算限制或其他结束状态；调用方应检查 ResultMessage 获取输出、成本与是否触限，而不是只读取最后一条 AssistantMessage。 |
+| doc_sdk_cost_subagent_scope_split | 代理 SDK | 成本/用量字段对子代理开销的统计口径 | official-public-documentation-entry | 官方成本追踪文档：顶层 usage 只统计主代理循环，不含子代理；total_cost_usd 与 modelUsage/model_usage 计入子代理请求并按模型拆分；该口径属于 SDK 客户端估算，不是权威账单。 |
+| doc_sdk_cost_budget_call_scope | 代理 SDK | maxBudgetUsd / max_budget_usd 仅统计当前 query 调用 | official-public-documentation-entry | 官方文档：预算上限只计入当前 query 调用自身花费；恢复会话时带回的历史累计花费不计入该上限，/clear 后预算按重置后的新会话计数。 |
+| doc_self_hosted_checkout_lifecycle_hook | HookEvent | 自托管 Runner checkout 生命周期钩子 | official-public-documentation-entry | 官方自托管配置文档：checkout 钩子在会话取得仓库检出时运行，可处理检出目录、Git 凭证与失败状态；钩子失败会影响会话启动流程。 |
+| doc_self_hosted_post_session_lifecycle_hook | HookEvent | 自托管 Runner post-session 生命周期钩子 | official-public-documentation-entry | 官方自托管配置文档：post-session 钩子在会话结束后运行，用于收尾、状态推送或清理；Runner 为该钩子提供独立超时预算，钩子与会话进程隔离。 |
+| doc_self_hosted_runner_idle_release_policy | 核心能力 | Runner 空闲会话释放与待机退出策略 | official-public-documentation-entry | 官方自托管参考：release-idle-session-min 在回合结束或会话等待用户后释放空闲槽位；exit-if-unused-min 让未接到任务的待机 Runner 退出；kill-session-after-min 作为卡死会话的最长墙钟上限。 |
+| doc_self_hosted_runner_health_metrics | IntegrationArtifact | Runner /healthz 与 /metrics 健康和指标端点 | official-public-documentation-entry | 官方参考文档：Runner 与编排器在 health-port（默认 8080）提供健康检查与 Prometheus 指标；端口设为 0 可关闭。只记录公开端点职责，不推断内部指标实现。 |
+| doc_self_hosted_mcp_first_turn_wait | 核心能力 | 自托管会话首轮等待 MCP Server 就绪配置 | official-public-documentation-entry | 官方自托管配置文档：会话可配置在首个回合前等待 MCP 服务器完成连接；与默认不阻塞 alwaysLoad:false 服务器的云会话行为分开建模。 |
+| doc_network_egress_default_deny | 安全与许可边界 | 自托管部署默认拒绝出站网络访问 | official-public-documentation-entry | 官方部署文档：加固后的自托管环境采用 default-deny egress，只放行显式允许的域名、代理或服务；未列入规则的外部连接不能假设可访问。 |
+| doc_network_proxy_authorization_source | 安全与许可边界 | 出站代理授权来源：命令或文件，禁止持久化明文凭证 | official-public-documentation-entry | 官方部署文档：Runner 通过 proxy-authorization-command 或 proxy-authorization-file 获取代理授权；凭证由部署环境提供，条目只记录授权来源边界，不收录令牌值。 |
+| doc_cloud_env_setup_script_cache | IntegrationArtifact | 云环境 Setup script 与会话缓存边界 | official-public-documentation-entry | 官方云环境文档：setup script 在环境初始化时安装依赖并受环境缓存影响；脚本要求、缓存命中与 SessionStart Hook 安装依赖的用法分开记录。 |
+| doc_worktree_transcript_follows_checkout | Session | Worktree 会话 transcript 随检出目录迁移 | official-public-documentation-entry | 官方 worktree 文档：Claude 进入或退出由 Git 创建的 worktree 时，会话记录跟随新的工作目录；恢复隔离在 worktree 的会话前，Runner/客户端会核验其仍是独立检出。 |
+| doc_worktree_git_redirect_block | PermissionBoundary | 隔离 Worktree 阻止重定向 Git 命令回主检出 | official-public-documentation-entry | 官方 worktree 文档：隔离会话中，Bash 或 Monitor 通过 git -C、--git-dir、GIT_DIR 或 GI 变量把 Git 重定向回主检出的命令会被拦截；文件编辑主检出同样受限。 |
+| doc_permission_prompt_comment_field | PermissionBoundary | Permission prompt comment note field（审批/拒绝时附带备注） | official-public-documentation | 多数 Bash/PowerShell/文件/MCP 权限提示可在 Yes 或 No 后按 Tab 打开备注字段；Yes 时动作完成后备注送给 Claude，No 时备注随拒绝反馈送达。WebFetch、浏览器提示以及只允许会话内或永久放行的选项不提供该字段。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4343,6 +4360,23 @@
 | --teammate-mode | 集成 | Agent Teams 分屏面板模式（tmux / iTerm2） | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
 | --hook-label | 集成 | SessionStart / Setup | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
 | --keep-workers | 集成 | Background session 后台会话 | 官方 CLI reference 命令行参数；挂载到既有功能锚点。 |
+| SDK agent loop message types（System/Assistant/User/Stream/Result） | 集成 | SDK 会话持久与恢复能力 | 消息类型归属 SDK 会话循环接口。 |
+| SDK max_turns / maxTurns 循环回合上限 | 受边界约束 | SDK 会话持久与恢复能力 | 回合上限约束 SDK 代理循环长度。 |
+| StreamEvent 与 include_partial_messages / includePartialMessages | 集成 | SDK 实时流式响应接口 | 部分消息开关接入 SDK 流式响应接口。 |
+| ResultMessage subtype：成功、限额与任务结束状态 | 集成 | SDK 会话持久与恢复能力 | 结束状态子类型挂到 SDK 会话结果模型。 |
+| 成本/用量字段对子代理开销的统计口径 | 集成 | SDK 成本与用量追踪 | 子代理成本拆分规则挂到 SDK 成本追踪能力。 |
+| maxBudgetUsd / max_budget_usd 仅统计当前 query 调用 | 受边界约束 | SDK 成本与用量追踪 | 预算边界限定单次 SDK 调用成本范围。 |
+| 自托管 Runner checkout 生命周期钩子 | 委派 | claude self-hosted-runner 自托管环境注册进程 | Runner 把仓库检出阶段委派给 checkout 生命周期钩子。 |
+| 自托管 Runner post-session 生命周期钩子 | 委派 | claude self-hosted-runner 自托管环境注册进程 | Runner 将会话后收尾委派给 post-session 钩子。 |
+| Runner 空闲会话释放与待机退出策略 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 空闲回收与寿命上限属于 Runner 调度策略。 |
+| Runner /healthz 与 /metrics 健康和指标端点 | 暴露能力 | claude self-hosted-runner 自托管环境注册进程 | Runner 对外暴露健康检查与指标采集端点。 |
+| 自托管会话首轮等待 MCP Server 就绪配置 | 集成 | 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server | 首轮 MCP 等待规则挂到既有 MCP 连接行为锚点。 |
+| 自托管部署默认拒绝出站网络访问 | 受边界约束 | 网络与外部服务边界 | 默认拒绝出站规则属于网络边界约束。 |
+| 出站代理授权来源：命令或文件，禁止持久化明文凭证 | 受边界约束 | 网络与外部服务边界 | 代理授权受网络凭证边界约束。 |
+| 云环境 Setup script 与会话缓存边界 | 集成 | 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server | 云环境初始化脚本归入会话环境准备制品。 |
+| Worktree 会话 transcript 随检出目录迁移 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 转录位置跟随 EnterWorktree 创建的工作树会话。 |
+| 隔离 Worktree 阻止重定向 Git 命令回主检出 | 受边界约束 | EnterWorktree 进入 Git Worktree 工具 | Git 重定向隔离规则约束 Worktree 会话工具调用。 |
+| Permission prompt comment note field（审批/拒绝时附带备注） | 集成 | 永久审批规则落盘位置与有效期 | 备注字段附着在单次权限审批/拒绝交互上，不改变永久规则落盘范围。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

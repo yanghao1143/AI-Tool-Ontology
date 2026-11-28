@@ -2025,6 +2025,17 @@ cc:doc_permission_prompt_comment a cc:Capability ;
     cc:rel_integrates_with cc:tool_agent_message ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_permission_prompt_comment_field a cc:PermissionBoundary ;
+    rdfs:label "Permission prompt comment note field（审批/拒绝时附带备注）" ;
+    rdfs:comment "多数 Bash/PowerShell/文件/MCP 权限提示可在 Yes 或 No 后按 Tab 打开备注字段；Yes 时动作完成后备注送给 Claude，No 时备注随拒绝反馈送达。WebFetch、浏览器提示以及只允许会话内或永久放行的选项不提供该字段。" ;
+    cc:attribute_boundary "备注不是预批准规则；空备注提交时按无备注处理。" ;
+    cc:attribute_ingestion_phase "45-minute cron increment" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "备注字段附着在单次权限审批/拒绝交互上，不改变永久规则落盘范围。" ;
+    cc:rel_integrates_with cc:perm_approval_save_scope ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
 cc:doc_permission_rule_tool_name_wildcard a cc:PermissionBoundary ;
     rdfs:label "Permission rule tool-name wildcard patterns" ;
     rdfs:comment "权限规则可用工具名通配符批量匹配工具族；工具名规则、路径规则和输入参数规则分别作用于不同匹配维度，复合命令与包装器另有规则口径。" ;
@@ -7670,11 +7681,15 @@ cc:hook_matcher_regex a cc:HookEvent ;
     cc:rel_integrates_with cc:hook_if_field .
 
 cc:hook_message_display a cc:HookEvent ;
-    rdfs:label "capability-derived" ;
-    rdfs:comment "助手消息文本展示期间触发；无 matcher 支持，每次出现都触发" ;
-    cc:licenseStatus "MessageDisplay 消息展示事件" ;
+    rdfs:label "MessageDisplay 消息展示事件" ;
+    rdfs:comment "助手消息文本展示期间触发；无 matcher 支持，消息每次出现都会触发。" ;
+    cc:attribute_ingestion_phase "45-minute cron increment" ;
+    cc:attribute_repaired_from "missing required display/source fields" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
     cc:note_integrates_with "消息展示事件衔接代理消息通道" ;
-    cc:rel_integrates_with cc:tool_agent_message .
+    cc:rel_integrates_with cc:tool_agent_message ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_notification_matcher_type_values a cc:HookEvent ;
     rdfs:label "Notification 事件 matcher 通知类型枚举" ;
@@ -7717,11 +7732,15 @@ cc:hook_pre_compact a cc:HookEvent ;
     cc:rel_integrates_with cc:session_compact .
 
 cc:hook_pre_model_switch a cc:HookEvent ;
-    rdfs:label "capability-derived" ;
-    rdfs:comment "按会话切换到的模型规范名匹配；模型切换前触发" ;
-    cc:licenseStatus "PreModelSwitch 模型切换前事件" ;
+    rdfs:label "PreModelSwitch 模型切换前事件" ;
+    rdfs:comment "按切换目标模型规范名匹配；在模型切换发生前触发。" ;
+    cc:attribute_ingestion_phase "45-minute cron increment" ;
+    cc:attribute_repaired_from "missing required display/source fields" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
     cc:note_integrates_with "模型切换前事件衔接模型服务通道" ;
-    cc:rel_integrates_with cc:model_service_claude .
+    cc:rel_integrates_with cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_pre_skill_shell_refusal a cc:HookEvent ;
     rdfs:label "PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件" ;
@@ -10981,11 +11000,15 @@ cc:hook_notification a cc:HookEvent ;
     cc:rel_integrates_with cc:tool_push_notification .
 
 cc:hook_post_model_switch a cc:HookEvent ;
-    rdfs:label "capability-derived" ;
-    rdfs:comment "按切换后的模型规范名匹配；模型切换后触发" ;
-    cc:licenseStatus "PostModelSwitch 模型切换后事件" ;
+    rdfs:label "PostModelSwitch 模型切换后事件" ;
+    rdfs:comment "按切换后的模型规范名匹配；在模型切换发生后触发。" ;
+    cc:attribute_ingestion_phase "45-minute cron increment" ;
+    cc:attribute_repaired_from "missing required display/source fields" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
     cc:note_integrates_with "模型切换后事件衔接模型服务通道" ;
-    cc:rel_integrates_with cc:model_service_claude .
+    cc:rel_integrates_with cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_pre_skill_shell a cc:HookEvent ;
     rdfs:label "PreSkillShellCommand" ;
@@ -11303,13 +11326,6 @@ cc:perm_additional_dirs a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "目录范围属于沙箱文件系统边界" ;
     cc:rel_integrates_with cc:boundary_permission_sandbox .
-
-cc:perm_approval_save_scope a cc:PermissionMode ;
-    rdfs:label "永久审批规则落盘位置与有效期" ;
-    rdfs:comment "Bash 命令与 WebFetch 域名等永久审批写入仓库根 .claude/settings.local.json，worktree 解析到主检出；文件修改审批只持续到会话结束，不落盘" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "永久审批落盘衔接 Allow 规则" ;
-    cc:rel_integrates_with cc:perm_rule_allow .
 
 cc:perm_compound_command a cc:PermissionMode ;
     rdfs:label "复合命令子命令权限拆分规则" ;
@@ -12081,11 +12097,15 @@ cc:hook_handler_types a cc:Capability ;
     cc:rel_integrates_with cc:hook_matcher_group .
 
 cc:hook_session_end a cc:HookEvent ;
-    rdfs:label "capability-derived" ;
-    rdfs:comment "per-session 事件；会话结束时触发，可据此归档 transcript；匹配 clear/resume/logout/prompt_input_exit/other 等结束原因" ;
-    cc:licenseStatus "SessionEnd 会话结束事件" ;
+    rdfs:label "SessionEnd 会话结束事件" ;
+    rdfs:comment "会话结束时触发的每会话级 Hook；可衔接 transcript 归档与结束原因分类；不属于可阻断已发生动作的事件。" ;
+    cc:attribute_ingestion_phase "45-minute cron increment" ;
+    cc:attribute_repaired_from "missing required display/source fields" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
     cc:note_integrates_with "会话结束事件可触发 transcript 归档" ;
-    cc:rel_integrates_with cc:session_transcript .
+    cc:rel_integrates_with cc:session_transcript ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_worktree_create a cc:HookEvent ;
     rdfs:label "WorktreeCreate 工作树创建事件" ;
@@ -12204,6 +12224,13 @@ cc:model_openai_gpt_codex a cc:ModelService ;
     cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
+
+cc:perm_approval_save_scope a cc:PermissionMode ;
+    rdfs:label "永久审批规则落盘位置与有效期" ;
+    rdfs:comment "Bash 命令与 WebFetch 域名等永久审批写入仓库根 .claude/settings.local.json，worktree 解析到主检出；文件修改审批只持续到会话结束，不落盘" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "永久审批落盘衔接 Allow 规则" ;
+    cc:rel_integrates_with cc:perm_rule_allow .
 
 cc:perm_bare_tool_removal a cc:PermissionMode ;
     rdfs:label "裸工具名 Deny：整工具移出上下文" ;
@@ -14110,6 +14137,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_perm_read_deny_image_directory_scope,
         cc:doc_perm_shell_redirection_target_check,
         cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
+        cc:doc_permission_prompt_comment_field,
         cc:doc_permission_rule_input_parameter_match,
         cc:doc_permission_rule_tool_name_wildcard,
         cc:doc_session_inline_settings_override_scope,

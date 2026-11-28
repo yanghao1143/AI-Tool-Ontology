@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1523** 个实例、**2826** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1524** 个实例、**2827** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -960,11 +960,11 @@
 | hook_permission | PermissionRequest / PermissionDenied | capability-derived | 权限决策节点；PermissionDenied 可返回 retry:true 允许模型重试被拒工具 |
 | hook_file_changed | FileChanged | capability-derived | 文件变更后触发；无决策控制，不能阻断写入 |
 | hook_pre_skill_shell | PreSkillShellCommand | capability-derived | 技能注入 Shell 命令运行前拦截；可阻断命令，不能批准或修改命令 |
-| hook_session_end | capability-derived | SessionEnd 会话结束事件 | per-session 事件；会话结束时触发，可据此归档 transcript；匹配 clear/resume/logout/prompt_input_exit/other 等结束原因 |
+| hook_session_end | SessionEnd 会话结束事件 | official-public-documentation | 会话结束时触发的每会话级 Hook；可衔接 transcript 归档与结束原因分类；不属于可阻断已发生动作的事件。 |
 | hook_stop | capability-derived | Stop 停止事件 | per-turn 事件；Claude 准备停止时触发；exit 2 可阻止停止并继续对话 |
 | hook_stop_failure | capability-derived | StopFailure 停止失败事件 | per-turn 事件；停止失败时触发，按错误类型匹配（rate_limit/auth/billing/model_not_found 等）；决策输出被忽略 |
 | hook_notification | capability-derived | Notification 通知事件 | Claude Code 发送通知时触发；按通知类型匹配；exit 2 与 stderr 被忽略，无决策控制 |
-| hook_message_display | capability-derived | MessageDisplay 消息展示事件 | 助手消息文本展示期间触发；无 matcher 支持，每次出现都触发 |
+| hook_message_display | MessageDisplay 消息展示事件 | official-public-documentation | 助手消息文本展示期间触发；无 matcher 支持，消息每次出现都会触发。 |
 | hook_subagent_start | capability-derived | SubagentStart 子代理启动事件 | 按代理类型匹配（general-purpose/Explore/Plan/自定义或插件代理名）；无阻断能力 |
 | hook_subagent_stop | capability-derived | SubagentStop 子代理停止事件 | 按代理类型匹配；exit 2 可阻止子代理停止 |
 | hook_pre_compact | capability-derived | PreCompact 压缩前事件 | 按压缩触发原因匹配 manual/auto；上下文压缩前触发 |
@@ -973,8 +973,8 @@
 | hook_teammate_idle | capability-derived | TeammateIdle 队友空闲事件 | 队友代理进入空闲时触发；exit 2 可阻止其空闲、继续工作；无 matcher |
 | hook_task_created | capability-derived | TaskCreated 任务创建事件 | 任务创建时触发；exit 2 可回滚任务创建；无 matcher |
 | hook_task_completed | capability-derived | TaskCompleted 任务完成事件 | 任务完成标记时触发；exit 2 可阻止标记完成；无 matcher |
-| hook_pre_model_switch | capability-derived | PreModelSwitch 模型切换前事件 | 按会话切换到的模型规范名匹配；模型切换前触发 |
-| hook_post_model_switch | capability-derived | PostModelSwitch 模型切换后事件 | 按切换后的模型规范名匹配；模型切换后触发 |
+| hook_pre_model_switch | PreModelSwitch 模型切换前事件 | official-public-documentation | 按切换目标模型规范名匹配；在模型切换发生前触发。 |
+| hook_post_model_switch | PostModelSwitch 模型切换后事件 | official-public-documentation | 按切换后的模型规范名匹配；在模型切换发生后触发。 |
 | hook_instructions_loaded | InstructionsLoaded 指令文件加载事件 | 能力派生 | CLAUDE.md 或 .claude/rules/*.md 加载进上下文时触发；会话开始及会话中惰性加载时均触发，无决策控制 |
 | hook_cwd_changed | CwdChanged 工作目录变更事件 | 能力派生 | 工作目录变化（如执行 cd）时触发；无 matcher 支持，每次发生都触发；可配合 direnv 等做环境反应式管理 |
 | hook_directory_added | DirectoryAdded 工作目录添加事件 | 能力派生 | 会话中途经 /add-dir 或 SDK register_repo_root 控制请求添加工作目录时触发；按 slash_command 或 register_repo_root 匹配 |
@@ -1762,11 +1762,11 @@
 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | connects via | 会话记录与上下文衔接 | 脚本接口读取 transcript 路径与结构化事件 |
 | Transcript 存储位置与保留配置 | depends on | CLAUDE.md / AGENTS.md 项目指令记忆 | 存储配置与 CLAUDE.md 同属配置/持久化层 |
 | Transcript 存储位置与保留配置 | integrates with | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 保留天数等配置经设置文件与优先级栈生效 |
-| capability-derived | integrates with | 本地 transcript 会话记录 | 会话结束事件可触发 transcript 归档 |
+| SessionEnd 会话结束事件 | integrates with | 本地 transcript 会话记录 | 会话结束事件可触发 transcript 归档 |
 | capability-derived | integrates with | Hooks 生命周期钩子 | Stop 归属会话生命周期钩子链 |
 | capability-derived | integrates with | Hooks 生命周期钩子 | StopFailure 归属生命周期钩子链 |
 | capability-derived | integrates with | PushNotification 桌面/手机推送通知工具 | 通知事件衔接推送通知工具 |
-| capability-derived | integrates with | Agent / SendMessage / ListAgents | 消息展示事件衔接代理消息通道 |
+| MessageDisplay 消息展示事件 | integrates with | Agent / SendMessage / ListAgents | 消息展示事件衔接代理消息通道 |
 | capability-derived | delegates to | 子代理编排 | 子代理启动事件归属子代理编排 |
 | capability-derived | delegates to | 子代理编排 | 子代理停止事件归属子代理编排 |
 | capability-derived | integrates with | 上下文压缩 Compact | 压缩前事件衔接上下文压缩流程 |
@@ -1775,8 +1775,8 @@
 | capability-derived | delegates to | 子代理编排 | 队友空闲事件归属代理团队编排 |
 | capability-derived | integrates with | Task 任务清单工具组 | 任务创建事件衔接任务清单工具组 |
 | capability-derived | integrates with | Task 任务清单工具组 | 任务完成事件衔接任务清单工具组 |
-| capability-derived | integrates with | Claude Model / Managed Model Channel | 模型切换前事件衔接模型服务通道 |
-| capability-derived | integrates with | Claude Model / Managed Model Channel | 模型切换后事件衔接模型服务通道 |
+| PreModelSwitch 模型切换前事件 | integrates with | Claude Model / Managed Model Channel | 模型切换前事件衔接模型服务通道 |
+| PostModelSwitch 模型切换后事件 | integrates with | Claude Model / Managed Model Channel | 模型切换后事件衔接模型服务通道 |
 | InstructionsLoaded 指令文件加载事件 | integrates with | Hooks 生命周期钩子 | 指令加载事件归属会话生命周期钩子 |
 | InstructionsLoaded 指令文件加载事件 | connects via | CLAUDE.md / AGENTS.md 项目指令记忆 | 触发于 CLAUDE.md / rules 文件进入上下文的时刻 |
 | CwdChanged 工作目录变更事件 | integrates with | Hooks 生命周期钩子 | 目录变更事件归属生命周期钩子 |
@@ -1922,7 +1922,7 @@
 | SDK 实时流式响应接口 | integrates with | Claude Agent SDK (TypeScript) | TS SDK 接收流式消息 |
 | SDK 结构化输出接口 | integrates with | 脚本结构化会话接口 -p JSON / stream-json | 结构化输出衔接脚本 JSON 结果格式 |
 | Hook 事件节奏：每会话级（SessionStart / SessionEnd） | integrates with | SessionStart / Setup | 会话级节奏承载 SessionStart 事件 |
-| Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | integrates with | capability-derived | 回合级与会话级节奏同属 Hook 生命周期体系 |
+| Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | integrates with | SessionEnd 会话结束事件 | 回合级与会话级节奏同属 Hook 生命周期体系 |
 | Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse） | integrates with | PreSkillShellCommand | 工具调用级节奏覆盖工具与技能命令前置事件 |
 | UserPromptExpansion 提示词展开事件 | integrates with | Skills、Hooks、Memory 与插件 | 提示词展开事件属 Hooks 能力组 |
 | PermissionRequest 权限请求事件 | constrained by | 权限与沙箱边界 | 权限请求事件受权限沙箱边界约束 |
@@ -2039,7 +2039,7 @@
 | 指令确定性分层：模型决策 vs harness 强制 | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | 非确定性指令载体与 CLAUDE.md 衔接 |
 | 指令确定性分层：模型决策 vs harness 强制 | constrained by | 权限与沙箱边界 | 确定性强制规则落在权限与沙箱边界内 |
 | /goal 目标条件检查（独立模型逐轮校验完成条件） | integrates with | 上下文压缩 Compact | 目标条件逐轮校验服务于长会话推进 |
-| Stop Hook 强制收尾检查（退出码 2 送回继续） | integrates with | capability-derived | Stop Hook 与会话结束钩子机制衔接 |
+| Stop Hook 强制收尾检查（退出码 2 送回继续） | integrates with | SessionEnd 会话结束事件 | Stop Hook 与会话结束钩子机制衔接 |
 | /code-review 独立子代理评审（未见对话历史） | delegates to | General-purpose 通用子代理 | 独立评审依托子代理上下文隔离 |
 | 无人值守运行五项前置检查 | constrained by | 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） | 前置检查中的停止上限由预算/回合边界约束 |
 | 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） | constrained by | 权限与沙箱边界 | 花费与回合上限属于运行约束边界 |
@@ -2818,7 +2818,7 @@
 | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 | 集成 | SDK Hooks 生命周期钩子 | 钩子决策语义由 SDK 与 CLI 共享的生命周期钩子机制承载 |
 | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 | 受边界约束 | 权限与沙箱边界 | 阻断不改变权限沙箱规则，只防止钩子在异常输入下被静默跳过 |
 | 新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口 | 集成 | 上下文压缩 Compact | 自动压缩窗口与输出上限共同约束首个请求的上下文边界 |
-| 新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口 | 集成 | capability-derived | 模型切换触发场景衔接切换后的模型会话配置 |
+| 新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口 | 集成 | PostModelSwitch 模型切换后事件 | 模型切换触发场景衔接切换后的模型会话配置 |
 | 新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口 | 集成 | Claude Model / Managed Model Channel | 服务端模型配置决定输出上限与自动压缩窗口 |
 | 屏幕阅读器短播报保留到下次按键或上方界面变化 | 集成 | 屏幕阅读器权限规则选择与播报保留 | 同属屏幕阅读器界面播报可见性修复 |
 | 屏幕阅读器短播报保留到下次按键或上方界面变化 | 暴露能力 | Terminal CLI 终端命令行形态 | 播报行为作用于终端 CLI 界面 |
@@ -4338,6 +4338,7 @@
 | 云环境 Setup script 与会话缓存边界 | 集成 | 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server | 云环境初始化脚本归入会话环境准备制品。 |
 | Worktree 会话 transcript 随检出目录迁移 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 转录位置跟随 EnterWorktree 创建的工作树会话。 |
 | 隔离 Worktree 阻止重定向 Git 命令回主检出 | 受边界约束 | EnterWorktree 进入 Git Worktree 工具 | Git 重定向隔离规则约束 Worktree 会话工具调用。 |
+| Permission prompt comment note field（审批/拒绝时附带备注） | 集成 | 永久审批规则落盘位置与有效期 | 备注字段附着在单次权限审批/拒绝交互上，不改变永久规则落盘范围。 |
 
 ## 边界规则
 
