@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1350** 个实例、**2565** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1356** 个实例、**2579** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -16,6 +16,7 @@
 | managed_agents | Managed Agents 托管代理 | proprietary-model-weights-not-published | Anthropic 托管的代理 harness，运行代理循环；会话位于 Anthropic 托管云沙箱或自托管沙箱；可经语言 SDK、ant CLI 或 REST API 调用。 |
 | community_reimpl | 社区第三方重实现项目（非 Anthropic 官方） | third-party-open-source | 泄露事件后出现的第三方 Python/Rust 复刻与逆向工具；与官方 CLI/SDK 无授权关系；许可证以各项目仓库为准 |
 | team_split_pane_mode | Agent Teams 分屏面板模式（tmux / iTerm2） | official-public-document-entry | 队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。 |
+| sdk_comparison_cli_client_managed | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | official-document-derived-entry | 官方概览按运行者、内置能力与接入方式区分 Agent SDK、CLI、Client SDK 与 Managed Agents；Agent SDK 在自有进程内运行 Claude Code 二进制；其他语言驱动同一 agent loop 可经 CLI 子进程 -p 与 JSON 输出衔接。 |
 
 ## 代理 SDK
 
@@ -799,6 +800,7 @@
 | entry_2_1_269_gateway_internal_networks_managed_setting | gatewayInternalNetworks managed setting organization public IPv4 login block | official-public-document-entry | 管理员可通过 gatewayInternalNetworks 托管设置允许组织自有公共 IPv4 网段访问 Claude apps 网关 /login；属于网络访问边界。 |
 | doc_pr_steward_security_boundary | PR Steward 不批准、不合并 PR 的权限边界 | official-public-documentation-entry | PR Steward 可在受关注 PR 上推送提交并回复评论；审批与合并必须由 GitHub 分支保护、人工审批和组织规则控制，不能由 Steward 代理代替完成。 |
 | doc_monitor_websocket_host_deny_boundary | Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界 | official-public-documentation-entry | WebSocket 监听拒绝指向私有、链路本地或云元数据地址的 URL，包括本机解析到这些地址的主机名；代理后的地址由代理侧阻断，Claude Code 不检查代理解析结果；被拒绝域名还包括 `sandbox.network.deniedDomains` 及托管策略主机范围。 |
+| sdk_third_party_login_terms_boundary | Agent SDK 第三方 claude.ai 登录与商用条款边界 | official-document-derived-entry | 未经预先批准，第三方开发者不得在其产品（含 Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 的 API key 认证；SDK 受 Anthropic Commercial Terms 约束，特定组件另有 LICENSE 时以组件许可证为准。 |
 
 ## 模型与托管服务
 
@@ -972,6 +974,10 @@
 | fix_plan_file_fork_rewind_copy_warning | Fork/Rewind 计划文件复制失败警告边界 | official-public-documentation | Fork 对话曾覆盖原对话计划文件；无法复制计划的 fork 或 rewind 现在显示警告，避免静默覆盖。 |
 | fix_concurrent_claude_json_save_corrupt_report | 并发会话保存 ~/.claude.json 时不再误报损坏 | proprietary-all-rights-reserved | 另一个会话正在保存 ~/.claude.json 时，读取方曾报告配置损坏；修复避免并发保存期间的错误损坏判定。 |
 | doc_subagent_memory_scope_field | Subagent `memory` persistent scope field (`user` / `project` / `local`) | official-public-documentation-entry | 子代理 memory 字段选择 user/project/local 持久记忆作用域并开启跨会话学习；该作用域与主会话 Auto Memory 目录分开建模。 |
+| mem_rules_directory | .claude/rules/ 模块化规则文件目录 | official-document-derived-entry | 项目指令按主题拆分为 Markdown 规则文件；目录递归发现子目录；无 paths frontmatter 的规则启动时随 CLAUDE.md 同等优先级加载；任务专属指令应改用 Skill 以避免常驻上下文噪声。 |
+| mem_path_scoped_rules | paths frontmatter 路径作用域规则 | official-document-derived-entry | 规则用 YAML frontmatter paths 字段限定匹配文件；Read/Write/Edit 或等价 Bash 读取触发；glob 模式相对规则基础目录解析；paths 是规则唯一读取字段；超出 1000 模式与 4 MiB 预算时按未展开字面量处理。 |
+| mem_rules_symlink_share | 规则目录跨项目符号链接共享 | official-document-derived-entry | .claude/rules/ 目录支持符号链接以复用共享规则集；循环符号链接被检测并优雅处理；外部链接目录首次导入受项目信任与审批边界约束，用户级规则在非 Cowork 会话按个人配置信任加载。 |
+| mem_additional_dir_claude_md | 附加目录 CLAUDE.md 加载开关 | official-document-derived-entry | --add-dir 默认不加载附加目录指令；CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 时加载附加目录 CLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md 与 rules；paths 作用域规则除外；local 来源被 --setting-sources 排除时跳过 CLAUDE.local.md。 |
 
 ## PermissionMode
 
@@ -3944,6 +3950,20 @@
 | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | capability-derived | 项目级钩子覆盖 SubagentStop 完成事件。 |
 | 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 | 受边界约束 | 项目本地设置 .claude/settings.local.json | 项目本地设置可在共享项目设置之上恢复本项目个人值。 |
 | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | 集成 | PowerShell 原生命令执行工具 | 联动关闭边界同样作用于 PowerShell 原生工具。 |
+| .claude/rules/ 模块化规则文件目录 | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 规则目录作为项目指令记忆的模块化组织载体。 |
+| paths frontmatter 路径作用域规则 | integrates_with | .claude/rules/ 模块化规则文件目录 | 路径作用域规则挂载到规则目录组织方式。 |
+| paths frontmatter 路径作用域规则 | constrained_by | CLAUDE.md / AGENTS.md 项目指令记忆 | 规则加载顺序与目录上下文受 CLAUDE.md 指令体系约束。 |
+| 规则目录跨项目符号链接共享 | integrates_with | .claude/rules/ 模块化规则文件目录 | 符号链接共享复用规则目录中的规则文件。 |
+| 规则目录跨项目符号链接共享 | constrained_by | CLAUDE.md / AGENTS.md 项目指令记忆 | 外部链接导入信任边界纳入项目指令记忆体系。 |
+| 附加目录 CLAUDE.md 加载开关 | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 附加目录指令加载开关衔接项目指令记忆加载链路。 |
+| 附加目录 CLAUDE.md 加载开关 | depends_on | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | 附加目录指令来源受设置作用域与排除规则约束。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | integrates_with | Claude Agent SDK (Python wrapper) | 选型比较覆盖 Python Agent SDK 形态。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | integrates_with | Claude Agent SDK (TypeScript) | 选型比较覆盖 TypeScript Agent SDK 形态。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | connects_via | Anthropic Client SDK (Python / TypeScript) | 与直接调用模型 API 的 Client SDK 区分接入路径。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | serves_backend_for | Managed Agents 托管代理 | 托管代理作为官方托管 harness 选型之一纳入比较。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | exposes_surface | Claude Code CLI | CLI 子进程 -p JSON 输出是跨语言复用 agent loop 的衔接面。 |
+| Agent SDK 第三方 claude.ai 登录与商用条款边界 | constrained_by | 许可证与商用条款边界 | SDK 商用条款与组件许可证边界受许可证边界约束。 |
+| Agent SDK 第三方 claude.ai 登录与商用条款边界 | constrained_by | SDK 权限控制能力 | 第三方登录/速率限制限制不改变 SDK 工具权限审批模型。 |
 
 ## 边界规则
 

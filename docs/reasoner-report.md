@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 1350 |
-| 原始关系 | 2565 |
+| 实例 | 1356 |
+| 原始关系 | 2579 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 2664 |
+| 警告 | 2685 |
 | 重复关系 | 0 |
-| 规则推导关系 | 189 |
+| 规则推导关系 | 190 |
 
 ## 类层级闭包
 
@@ -278,6 +278,7 @@
 | Amazon Web Services · Bedrock / Nova | offers | Amazon Bedrock / Nova Model Service | vendor-offers-model-service |
 | OpenAI GPT / Codex Model Service | communicates_with | OpenAI Codex Agent Surfaces | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
+| Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
 | Claude Code CLI | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | Claude Code CLI | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | Claude Agent SDK (Python wrapper) | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
@@ -310,4 +311,3 @@
 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | claude mcp remove 服务器移除命令 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | claude mcp remove 服务器移除命令 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| 频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |

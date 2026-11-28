@@ -1371,6 +1371,12 @@
 | doc_session_delete_data | Session | 会话 transcript 与相关状态删除命令及保留期清理边界 | official-public-documentation-entry | transcript 按保留扫描规则过期；`claude purge` 可更早删除项目 transcript 与相关状态；后台会话用 `claude rm <id>` 删除后，其 transcript 仍按既有保留规则留在磁盘。 |
 | doc_monitor_websocket_host_deny_boundary | 安全与许可边界 | Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界 | official-public-documentation-entry | WebSocket 监听拒绝指向私有、链路本地或云元数据地址的 URL，包括本机解析到这些地址的主机名；代理后的地址由代理侧阻断，Claude Code 不检查代理解析结果；被拒绝域名还包括 `sandbox.network.deniedDomains` 及托管策略主机范围。 |
 | doc_powershell_bash_deny_rule_link | PermissionMode | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | official-public-documentation-entry | Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；裸 `Bash` 或 `Bash(git push *)` 等作用域规则、设置文件与 `--disallowedTools` 均适用；Bash 规则本身不限制 PowerShell，PowerShell 有独立权限规则。 |
+| mem_rules_directory | MemoryFile | .claude/rules/ 模块化规则文件目录 | official-document-derived-entry | 项目指令按主题拆分为 Markdown 规则文件；目录递归发现子目录；无 paths frontmatter 的规则启动时随 CLAUDE.md 同等优先级加载；任务专属指令应改用 Skill 以避免常驻上下文噪声。 |
+| mem_path_scoped_rules | MemoryFile | paths frontmatter 路径作用域规则 | official-document-derived-entry | 规则用 YAML frontmatter paths 字段限定匹配文件；Read/Write/Edit 或等价 Bash 读取触发；glob 模式相对规则基础目录解析；paths 是规则唯一读取字段；超出 1000 模式与 4 MiB 预算时按未展开字面量处理。 |
+| mem_rules_symlink_share | MemoryFile | 规则目录跨项目符号链接共享 | official-document-derived-entry | .claude/rules/ 目录支持符号链接以复用共享规则集；循环符号链接被检测并优雅处理；外部链接目录首次导入受项目信任与审批边界约束，用户级规则在非 Cowork 会话按个人配置信任加载。 |
+| mem_additional_dir_claude_md | MemoryFile | 附加目录 CLAUDE.md 加载开关 | official-document-derived-entry | --add-dir 默认不加载附加目录指令；CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 时加载附加目录 CLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md 与 rules；paths 作用域规则除外；local 来源被 --setting-sources 排除时跳过 CLAUDE.local.md。 |
+| sdk_comparison_cli_client_managed | 产品/运行形态 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | official-document-derived-entry | 官方概览按运行者、内置能力与接入方式区分 Agent SDK、CLI、Client SDK 与 Managed Agents；Agent SDK 在自有进程内运行 Claude Code 二进制；其他语言驱动同一 agent loop 可经 CLI 子进程 -p 与 JSON 输出衔接。 |
+| sdk_third_party_login_terms_boundary | 安全与许可边界 | Agent SDK 第三方 claude.ai 登录与商用条款边界 | official-document-derived-entry | 未经预先批准，第三方开发者不得在其产品（含 Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 的 API key 认证；SDK 受 Anthropic Commercial Terms 约束，特定组件另有 LICENSE 时以组件许可证为准。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3941,6 +3947,20 @@
 | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | capability-derived | 项目级钩子覆盖 SubagentStop 完成事件。 |
 | 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 | 受边界约束 | 项目本地设置 .claude/settings.local.json | 项目本地设置可在共享项目设置之上恢复本项目个人值。 |
 | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | 集成 | PowerShell 原生命令执行工具 | 联动关闭边界同样作用于 PowerShell 原生工具。 |
+| .claude/rules/ 模块化规则文件目录 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 规则目录作为项目指令记忆的模块化组织载体。 |
+| paths frontmatter 路径作用域规则 | 集成 | .claude/rules/ 模块化规则文件目录 | 路径作用域规则挂载到规则目录组织方式。 |
+| paths frontmatter 路径作用域规则 | 受边界约束 | CLAUDE.md / AGENTS.md 项目指令记忆 | 规则加载顺序与目录上下文受 CLAUDE.md 指令体系约束。 |
+| 规则目录跨项目符号链接共享 | 集成 | .claude/rules/ 模块化规则文件目录 | 符号链接共享复用规则目录中的规则文件。 |
+| 规则目录跨项目符号链接共享 | 受边界约束 | CLAUDE.md / AGENTS.md 项目指令记忆 | 外部链接导入信任边界纳入项目指令记忆体系。 |
+| 附加目录 CLAUDE.md 加载开关 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 附加目录指令加载开关衔接项目指令记忆加载链路。 |
+| 附加目录 CLAUDE.md 加载开关 | 依赖 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 | 附加目录指令来源受设置作用域与排除规则约束。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 集成 | Claude Agent SDK (Python wrapper) | 选型比较覆盖 Python Agent SDK 形态。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 集成 | Claude Agent SDK (TypeScript) | 选型比较覆盖 TypeScript Agent SDK 形态。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 经由协议连通 | Anthropic Client SDK (Python / TypeScript) | 与直接调用模型 API 的 Client SDK 区分接入路径。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | serves_backend_for | Managed Agents 托管代理 | 托管代理作为官方托管 harness 选型之一纳入比较。 |
+| Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | exposes_surface | Claude Code CLI | CLI 子进程 -p JSON 输出是跨语言复用 agent loop 的衔接面。 |
+| Agent SDK 第三方 claude.ai 登录与商用条款边界 | 受边界约束 | 许可证与商用条款边界 | SDK 商用条款与组件许可证边界受许可证边界约束。 |
+| Agent SDK 第三方 claude.ai 登录与商用条款边界 | 受边界约束 | SDK 权限控制能力 | 第三方登录/速率限制限制不改变 SDK 工具权限审批模型。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
