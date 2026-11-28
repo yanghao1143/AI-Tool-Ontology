@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2667</strong> 个实例、<strong>4772</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2677</strong> 个实例、<strong>4792</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1678,6 +1678,12 @@
 <td>Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version</td>
 <td>official-doc-derived</td>
 <td>官方 hosting 文档：容器需 SDK 语言运行时：Python SDK 需要 Python 3.10+，TypeScript SDK 需要 Node.js 18.14+。多数安装同时捆绑原生 Claude Code 二进制，派生 CLI 无需另装 Node；捆绑二进制钉在 SDK 包版本，更新 SDK 即更新 CLI。SDK 遵循 semver，补丁持续采纳，minor 升级前查看对应 SDK changelog。</td>
+</tr>
+<tr>
+<td>doc_sessionstore_python_store_backed_functions_startup_no_equivalent</td>
+<td>Python SessionStore: store-backed functions expose startup() with no Python equivalent</td>
+<td>mixed-source-verify-license</td>
+<td>Python SDK 在 ClaudeAgentOptions 设置 session_store 后运行 query()；其余会话操作由 _from_store 函数承接。startup() 无 Python 等价物，独立 Python 会话函数读取本地文件。</td>
 </tr>
 </tbody>
 </table>
@@ -8613,6 +8619,60 @@
 <td>Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog</td>
 <td>official-public-docs-derived</td>
 <td>Official error-reference documentation: except wrapper and IDE errors printed by the launching program, runtime errors and recovery steps apply across the CLI, Desktop app and cloud sessions because all three wrap the same Claude Code CLI. Most runtime errors map to an underlying Claude API error code; the reference covers meaning and recovery inside Claude Code rather than raw HTTP platform status definitions.</td>
+</tr>
+<tr>
+<td>doc_cache_scope_machine_directory_prefix</td>
+<td>Prompt cache scope: one machine and working directory prefix</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方文档说明缓存按机器与工作目录形成前缀；系统提示嵌入自动记忆路径，会话开场包含目录、平台、shell 与 OS 版本，不同目录会话不会共享前缀。</td>
+</tr>
+<tr>
+<td>doc_cache_parallel_same_directory_shared_prefix</td>
+<td>Parallel sessions in the same directory may read one another’s cache prefix</td>
+<td>proprietary-all-rights-reserved</td>
+<td>同一目录并行会话构建匹配前缀，可读取彼此缓存；这是目录与前缀匹配结果，不代表跨会话共享消息内容授权。</td>
+</tr>
+<tr>
+<td>doc_cache_sequential_session_git_status_snapshot_prefix</td>
+<td>Sequential session cache prefix depends on matching startup Git status snapshot</td>
+<td>proprietary-all-rights-reserved</td>
+<td>顺序会话只有启动时 Git 状态快照匹配时才共享前缀；会话携带分支与近期提交快照，快照不同会导致缓存未命中。</td>
+</tr>
+<tr>
+<td>doc_cache_performance_read_creation_token_counts</td>
+<td>Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts</td>
+<td>proprietary-all-rights-reserved</td>
+<td>API 每次响应报告缓存读取与写入 token；高读取/创建比表示缓存有效，创建持续偏高说明前缀发生变化。</td>
+</tr>
+<tr>
+<td>doc_cache_performance_usage_hit_ratio_miss_warm_status</td>
+<td>/usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方会话用量摘要展示主对话缓存命中率、未命中次数与当前是否温热；可识别最近一次未命中的可能原因。</td>
+</tr>
+<tr>
+<td>doc_cache_rewind_retained_prefix_checkpoint_restoration_no_effect</td>
+<td>/rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect</td>
+<td>proprietary-all-rights-reserved</td>
+<td>Rewind 把对话截断到更早回合；剩余历史与缓存构建内容一致，系统提示和项目上下文层不变，下一请求可命中旧缓存。文件检查点恢复本身对缓存无独立影响。</td>
+</tr>
+<tr>
+<td>doc_cache_resume_session_prefix_unchanged_within_ttl</td>
+<td>Resumed session reads unchanged prefix from cache while still inside cache lifetime</td>
+<td>proprietary-all-rights-reserved</td>
+<td>恢复会话会重新发送完整对话；前缀未变且仍在缓存生命周期内的部分可命中缓存。默认恢复对话保留启动时系统提示，改动到压缩或新会话才生效。</td>
+</tr>
+<tr>
+<td>doc_cache_subagent_separate_system_prompt_tool_cache_fork_inherits_parent</td>
+<td>Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix</td>
+<td>proprietary-all-rights-reserved</td>
+<td>子代理自带独立系统提示与工具集，首请求不读父代理缓存并在自身回合预热；Fork 完全继承父代理系统提示、工具和历史，因此首请求可读父代理缓存。</td>
+</tr>
+<tr>
+<td>doc_cache_disable_model_alias_environment_variables</td>
+<td>Disable prompt caching by model alias environment variables</td>
+<td>proprietary-all-rights-reserved</td>
+<td>DISABLE_PROMPT_CACHING 系列变量可关闭全部或按 Haiku/Sonnet/Opus/Fable 默认模型关闭缓存；别名解析到的模型与手动固定模型 ID 的覆盖范围存在文档边界。</td>
 </tr>
 </tbody>
 </table>
@@ -44158,6 +44218,126 @@
 <td>归类为</td>
 <td>Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog</td>
 <td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Prompt cache scope: one machine and working directory prefix</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Parallel sessions in the same directory may read one another’s cache prefix</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Sequential session cache prefix depends on matching startup Git status snapshot</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>/usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>/rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Resumed session reads unchanged prefix from cache while still inside cache lifetime</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Disable prompt caching by model alias environment variables</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td>Python SessionStore: store-backed functions expose startup() with no Python equivalent</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Prompt cache scope: one machine and working directory prefix</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>Parallel sessions in the same directory may read one another’s cache prefix</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>Sequential session cache prefix depends on matching startup Git status snapshot</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>/usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>/rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>Resumed session reads unchanged prefix from cache while still inside cache lifetime</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>Disable prompt caching by model alias environment variables</td>
+<td>集成</td>
+<td>上下文压缩使缓存失效（Compacting the conversation）</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
+</tr>
+<tr>
+<td>Python SessionStore: store-backed functions expose startup() with no Python equivalent</td>
+<td>集成</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。</td>
 </tr>
 </tbody>
 </table>

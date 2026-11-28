@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2667** 个实例、**4772** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2677** 个实例、**4792** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -112,6 +112,7 @@
 | doc_sdk_data_residency_pricing_multiplier | Data residency pricing multiplies eligible listed-token price by 1.1; per-request fees are excluded | official-public-docs-derived | When a response usage reports inference_geo: "us", the SDK multiplies the listed price for that response's tokens by 1.1. Per-request fees such as web search are not multiplied; this requires TypeScript Agent SDK v0.3.239+ or Python Agent SDK v0.2.144+. |
 | doc_sdk_hosting_subprocess_one_session_one_cli_process | Agent SDK hosting subprocess: one session maps to one supervised claude CLI process | official-doc-derived | 官方 Agent SDK hosting 文档：调用 query() 时 SDK 派生独立 claude CLI 进程并经 stdio 通信；该子进程拥有 shell、工作目录与本地 JSONL 会话记录。N 个并发会话对应 N 个子进程、各自进程树与转录文件；默认继承应用工作目录，会话可在 options.cwd 指定独立目录。 |
 | doc_sdk_container_runtime_language_binary_pinned_to_sdk_version | Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version | official-doc-derived | 官方 hosting 文档：容器需 SDK 语言运行时：Python SDK 需要 Python 3.10+，TypeScript SDK 需要 Node.js 18.14+。多数安装同时捆绑原生 Claude Code 二进制，派生 CLI 无需另装 Node；捆绑二进制钉在 SDK 包版本，更新 SDK 即更新 CLI。SDK 遵循 semver，补丁持续采纳，minor 升级前查看对应 SDK changelog。 |
+| doc_sessionstore_python_store_backed_functions_startup_no_equivalent | Python SessionStore: store-backed functions expose startup() with no Python equivalent | mixed-source-verify-license | Python SDK 在 ClaudeAgentOptions 设置 session_store 后运行 query()；其余会话操作由 _from_store 函数承接。startup() 无 Python 等价物，独立 Python 会话函数读取本地文件。 |
 
 ## 模型 Client SDK
 
@@ -1282,6 +1283,15 @@
 | change_mcp_bare_elicitation_capability | MCP URL elicitation on 2025-11-25 protocol: bareElicitationCapability compatibility flag for older servers | official-doc-derived | 官方 changelog 2.1.332 与 2.1.283：2025-11-25 协议下 MCP 服务器可提供 URL 提示（例如登录）；若更新后服务器不再连接，可在 MCP 配置条目加入 bareElicitationCapability: true。2026-07-28 连接还支持 URL 模式 elicitation 浏览器流程；服务器无完成确认方式时不保留等待对话框。条目只记录协议兼容配置项。 |
 | doc_fast_mode_speed_configuration_same_model | Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities | official-public-docs-derived | Official fast-mode documentation: fast mode is a high-speed configuration for supported models, using the same model with a different API configuration that prioritizes speed over cost efficiency; quality and capabilities remain the same. It applies to supported Fable and Opus models and is not available for Sonnet, Haiku or every other model. |
 | doc_runtime_error_reference_surface_scope | Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | official-public-docs-derived | Official error-reference documentation: except wrapper and IDE errors printed by the launching program, runtime errors and recovery steps apply across the CLI, Desktop app and cloud sessions because all three wrap the same Claude Code CLI. Most runtime errors map to an underlying Claude API error code; the reference covers meaning and recovery inside Claude Code rather than raw HTTP platform status definitions. |
+| doc_cache_scope_machine_directory_prefix | Prompt cache scope: one machine and working directory prefix | proprietary-all-rights-reserved | 官方文档说明缓存按机器与工作目录形成前缀；系统提示嵌入自动记忆路径，会话开场包含目录、平台、shell 与 OS 版本，不同目录会话不会共享前缀。 |
+| doc_cache_parallel_same_directory_shared_prefix | Parallel sessions in the same directory may read one another’s cache prefix | proprietary-all-rights-reserved | 同一目录并行会话构建匹配前缀，可读取彼此缓存；这是目录与前缀匹配结果，不代表跨会话共享消息内容授权。 |
+| doc_cache_sequential_session_git_status_snapshot_prefix | Sequential session cache prefix depends on matching startup Git status snapshot | proprietary-all-rights-reserved | 顺序会话只有启动时 Git 状态快照匹配时才共享前缀；会话携带分支与近期提交快照，快照不同会导致缓存未命中。 |
+| doc_cache_performance_read_creation_token_counts | Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts | proprietary-all-rights-reserved | API 每次响应报告缓存读取与写入 token；高读取/创建比表示缓存有效，创建持续偏高说明前缀发生变化。 |
+| doc_cache_performance_usage_hit_ratio_miss_warm_status | /usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause | proprietary-all-rights-reserved | 官方会话用量摘要展示主对话缓存命中率、未命中次数与当前是否温热；可识别最近一次未命中的可能原因。 |
+| doc_cache_rewind_retained_prefix_checkpoint_restoration_no_effect | /rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect | proprietary-all-rights-reserved | Rewind 把对话截断到更早回合；剩余历史与缓存构建内容一致，系统提示和项目上下文层不变，下一请求可命中旧缓存。文件检查点恢复本身对缓存无独立影响。 |
+| doc_cache_resume_session_prefix_unchanged_within_ttl | Resumed session reads unchanged prefix from cache while still inside cache lifetime | proprietary-all-rights-reserved | 恢复会话会重新发送完整对话；前缀未变且仍在缓存生命周期内的部分可命中缓存。默认恢复对话保留启动时系统提示，改动到压缩或新会话才生效。 |
+| doc_cache_subagent_separate_system_prompt_tool_cache_fork_inherits_parent | Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix | proprietary-all-rights-reserved | 子代理自带独立系统提示与工具集，首请求不读父代理缓存并在自身回合预热；Fork 完全继承父代理系统提示、工具和历史，因此首请求可读父代理缓存。 |
+| doc_cache_disable_model_alias_environment_variables | Disable prompt caching by model alias environment variables | proprietary-all-rights-reserved | DISABLE_PROMPT_CACHING 系列变量可关闭全部或按 Haiku/Sonnet/Opus/Fable 默认模型关闭缓存；别名解析到的模型与手动固定模型 ID 的覆盖范围存在文档边界。 |
 
 ## 安全与许可边界
 
@@ -7243,6 +7253,26 @@
 | PermissionBoundary | 归类为 | WSL trust is per distribution and folder; plugins, terminal and connectors may be unavailable or limited | 类到实例的层级归类关系，供按类查询其全部实例 |
 | IntegrationArtifact | 归类为 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Capability | 归类为 | Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Prompt cache scope: one machine and working directory prefix | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Parallel sessions in the same directory may read one another’s cache prefix | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Sequential session cache prefix depends on matching startup Git status snapshot | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | /rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Resumed session reads unchanged prefix from cache while still inside cache lifetime | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | 归类为 | Disable prompt caching by model alias environment variables | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | 归类为 | Python SessionStore: store-backed functions expose startup() with no Python equivalent | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Prompt cache scope: one machine and working directory prefix | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| Parallel sessions in the same directory may read one another’s cache prefix | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| Sequential session cache prefix depends on matching startup Git status snapshot | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| /usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| /rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| Resumed session reads unchanged prefix from cache while still inside cache lifetime | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| Disable prompt caching by model alias environment variables | 集成 | 上下文压缩使缓存失效（Compacting the conversation） | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
+| Python SessionStore: store-backed functions expose startup() with no Python equivalent | 集成 | SessionStore external transcript adapter interface | 官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。 |
 
 ## 边界规则
 

@@ -2433,6 +2433,15 @@ cc:doc_cache_denied_tool_invalidation a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
 
+cc:doc_cache_disable_model_alias_environment_variables a cc:Capability ;
+    rdfs:label "Disable prompt caching by model alias environment variables" ;
+    rdfs:comment "DISABLE_PROMPT_CACHING 系列变量可关闭全部或按 Haiku/Sonnet/Opus/Fable 默认模型关闭缓存；别名解析到的模型与手动固定模型 ID 的覆盖范围存在文档边界。" ;
+    cc:attribute_boundary_note "组织策略可把变量放入托管设置 env；普通使用应保持缓存开启。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
 cc:doc_cache_fast_mode_separate_prefix a cc:Capability ;
     rdfs:label "Prompt cache invalidated by fast-mode speed toggle; standard and fast caches do not share prefix" ;
     rdfs:comment "Official prompt-caching reference: standard speed and fast mode keep separate caches; turning fast mode on or off means the next request cannot reuse the other speed cached prefix, and the first toggle in a conversation reads the current conversation uncached. Boundary: this records cache reuse behavior only, not model availability or rate-limit fallback." ;
@@ -2491,6 +2500,32 @@ cc:doc_cache_mcp_server_dropout_kept_definitions a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
 
+cc:doc_cache_parallel_same_directory_shared_prefix a cc:Capability ;
+    rdfs:label "Parallel sessions in the same directory may read one another’s cache prefix" ;
+    rdfs:comment "同一目录并行会话构建匹配前缀，可读取彼此缓存；这是目录与前缀匹配结果，不代表跨会话共享消息内容授权。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
+cc:doc_cache_performance_read_creation_token_counts a cc:Capability ;
+    rdfs:label "Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts" ;
+    rdfs:comment "API 每次响应报告缓存读取与写入 token；高读取/创建比表示缓存有效，创建持续偏高说明前缀发生变化。" ;
+    cc:attribute_boundary_note "字段名称与计费含义来自官方文档；定价档位以平台定价页为准。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
+cc:doc_cache_performance_usage_hit_ratio_miss_warm_status a cc:Capability ;
+    rdfs:label "/usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause" ;
+    rdfs:comment "官方会话用量摘要展示主对话缓存命中率、未命中次数与当前是否温热；可识别最近一次未命中的可能原因。" ;
+    cc:attribute_boundary_note "要求 Claude Code v2.1.251 起可见命中率；可能原因文本要求 v2.1.260 起。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
 cc:doc_cache_permission_mode_retained a cc:Capability ;
     rdfs:label "Prompt cache retained when changing permission mode" ;
     rdfs:comment "Changing permission mode appends to or does not touch the request prefix, so the prompt cache is retained; it does not invalidate the conversation prefix the way model, MCP removal, plugin toggle, tool denial or compaction do." ;
@@ -2528,6 +2563,39 @@ cc:doc_cache_recap_retained a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
 
+cc:doc_cache_resume_session_prefix_unchanged_within_ttl a cc:Capability ;
+    rdfs:label "Resumed session reads unchanged prefix from cache while still inside cache lifetime" ;
+    rdfs:comment "恢复会话会重新发送完整对话；前缀未变且仍在缓存生命周期内的部分可命中缓存。默认恢复对话保留启动时系统提示，改动到压缩或新会话才生效。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
+cc:doc_cache_rewind_retained_prefix_checkpoint_restoration_no_effect a cc:Capability ;
+    rdfs:label "/rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect" ;
+    rdfs:comment "Rewind 把对话截断到更早回合；剩余历史与缓存构建内容一致，系统提示和项目上下文层不变，下一请求可命中旧缓存。文件检查点恢复本身对缓存无独立影响。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
+cc:doc_cache_scope_machine_directory_prefix a cc:Capability ;
+    rdfs:label "Prompt cache scope: one machine and working directory prefix" ;
+    rdfs:comment "官方文档说明缓存按机器与工作目录形成前缀；系统提示嵌入自动记忆路径，会话开场包含目录、平台、shell 与 OS 版本，不同目录会话不会共享前缀。" ;
+    cc:attribute_boundary_note "底层 API 缓存还受组织、工作区、模型、速度与前缀匹配隔离；条目只记录 Claude Code 侧文档边界。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
+cc:doc_cache_sequential_session_git_status_snapshot_prefix a cc:Capability ;
+    rdfs:label "Sequential session cache prefix depends on matching startup Git status snapshot" ;
+    rdfs:comment "顺序会话只有启动时 Git 状态快照匹配时才共享前缀；会话携带分支与近期提交快照，快照不同会导致缓存未命中。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
 cc:doc_cache_skill_command_invocation_retained a cc:Capability ;
     rdfs:label "Invoking skills or commands injects a user message and retains the earlier cached prefix" ;
     rdfs:comment "Official prompt-caching reference: skills and commands inject their instructions as user messages at invocation point; earlier conversation contents are unchanged, so the cached prefix survives. A skill or command with an applicable model frontmatter can still be a model switch for that turn, which would start a fresh cache." ;
@@ -2536,6 +2604,14 @@ cc:doc_cache_skill_command_invocation_retained a cc:Capability ;
     cc:note_integrates_with "Official documentation links this public concept to the existing anchor." ;
     cc:rel_integrates_with cc:doc_cache_output_style_retained ;
     cc:source "doc_cache_output_style_retained" .
+
+cc:doc_cache_subagent_separate_system_prompt_tool_cache_fork_inherits_parent a cc:Capability ;
+    rdfs:label "Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix" ;
+    rdfs:comment "子代理自带独立系统提示与工具集，首请求不读父代理缓存并在自身回合预热；Fork 完全继承父代理系统提示、工具和历史，因此首请求可读父代理缓存。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
 cc:doc_cache_ttl_control_resolution_order a cc:Capability ;
     rdfs:label "Prompt-cache TTL bucket controls resolved by force flag, environment variable, setting and subagent frontmatter order" ;
@@ -5694,6 +5770,15 @@ cc:doc_session_websearch_call_limit a cc:Capability ;
     cc:note_integrates_with "搜索限额作为会话能力边界挂到工具分组" ;
     cc:rel_integrates_with cc:tool_send_feedback ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_sessionstore_python_store_backed_functions_startup_no_equivalent a cc:AgentSDK ;
+    rdfs:label "Python SessionStore: store-backed functions expose startup() with no Python equivalent" ;
+    rdfs:comment "Python SDK 在 ClaudeAgentOptions 设置 session_store 后运行 query()；其余会话操作由 _from_store 函数承接。startup() 无 Python 等价物，独立 Python 会话函数读取本地文件。" ;
+    cc:attribute_boundary_note "SDK 包装层许可证需核对；调用的 Claude Code 二进制与模型服务仍为专有。" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "官方公开文档概念挂载到既有锚点分组；关系通道来自 code.claude.com 文档。" ;
+    cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/session-storage" .
 
 cc:doc_sessionstore_ts_sdk_methods_accept_store_option a cc:AgentSDK ;
     rdfs:label "TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied" ;
@@ -24789,16 +24874,6 @@ cc:cli_cmd_self_hosted_runner a cc:Capability ;
     cc:note_constrained_by "自托管 runner 受权限与沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:doc_cache_invalidate_compaction a cc:Capability ;
-    rdfs:label "上下文压缩使缓存失效（Compacting the conversation）" ;
-    rdfs:comment "对话压缩会重排或替换上下文内容，原有提示前缀缓存不再直接命中。" ;
-    cc:attribute_area "prompt-caching" ;
-    cc:attribute_doc_key "invalidate-compaction" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "压缩作用于会话上下文记录" ;
-    cc:rel_integrates_with cc:session_transcript ;
-    cc:source "https://code.claude.com/docs/en/prompt-caching" .
-
 cc:doc_cross_session_inbound_controls a cc:PermissionBoundary ;
     rdfs:label "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules" ;
     rdfs:comment "Official messaging docs: crossSessionInbound chooses accept (deliver), hold (retain until approval or a later allow), or refuse (drop). When no value applies, permission-mode class decides delivery; held messages pass through an approval dialog or expiry deadline, with a 100-message hold cap. Non-interactive -p sessions cannot show the dialog and follow the same expiry rules." ;
@@ -25320,6 +25395,16 @@ cc:session_picker a cc:Session ;
         "选择器是 --resume 恢复入口之一" ;
     cc:rel_integrates_with cc:doc_session_picker_hidden_loop_p_sdk_bg,
         cc:session_resume .
+
+cc:doc_cache_invalidate_compaction a cc:Capability ;
+    rdfs:label "上下文压缩使缓存失效（Compacting the conversation）" ;
+    rdfs:comment "对话压缩会重排或替换上下文内容，原有提示前缀缓存不再直接命中。" ;
+    cc:attribute_area "prompt-caching" ;
+    cc:attribute_doc_key "invalidate-compaction" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "压缩作用于会话上下文记录" ;
+    cc:rel_integrates_with cc:session_transcript ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
 cc:team_teammate a cc:Capability ;
     rdfs:label "Teammate 独立队友会话" ;
@@ -26235,6 +26320,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_task_notification_message_stream_type,
         cc:doc_sdk_user_message_object,
         cc:doc_session_store_required_optional_method_contract,
+        cc:doc_sessionstore_python_store_backed_functions_startup_no_equivalent,
         cc:doc_sessionstore_ts_sdk_methods_accept_store_option,
         cc:doc_workflow_structured_schema_contradiction_and_retries,
         cc:entry_2_1_289_agent_spawn_teammate_shared_id,
@@ -27465,6 +27551,7 @@ cc:Capability a owl:Class ;
         cc:doc_cache_claude_mid_session_edit_retained,
         cc:doc_cache_cli_upgrade_invalidation,
         cc:doc_cache_denied_tool_invalidation,
+        cc:doc_cache_disable_model_alias_environment_variables,
         cc:doc_cache_fast_mode_separate_prefix,
         cc:doc_cache_invalidate_compaction,
         cc:doc_cache_invalidate_effort,
@@ -27474,11 +27561,19 @@ cc:Capability a owl:Class ;
         cc:doc_cache_mcp_server_change_tool_definition_invalidation,
         cc:doc_cache_mcp_server_dropout_kept_definitions,
         cc:doc_cache_output_style_retained,
+        cc:doc_cache_parallel_same_directory_shared_prefix,
+        cc:doc_cache_performance_read_creation_token_counts,
+        cc:doc_cache_performance_usage_hit_ratio_miss_warm_status,
         cc:doc_cache_permission_mode_retained,
         cc:doc_cache_plugin_toggle_invalidation,
         cc:doc_cache_preserve_repo_edits,
         cc:doc_cache_recap_retained,
+        cc:doc_cache_resume_session_prefix_unchanged_within_ttl,
+        cc:doc_cache_rewind_retained_prefix_checkpoint_restoration_no_effect,
+        cc:doc_cache_scope_machine_directory_prefix,
+        cc:doc_cache_sequential_session_git_status_snapshot_prefix,
         cc:doc_cache_skill_command_invocation_retained,
+        cc:doc_cache_subagent_separate_system_prompt_tool_cache_fork_inherits_parent,
         cc:doc_cache_ttl_control_resolution_order,
         cc:doc_cache_ttl_request_lifetime,
         cc:doc_channel_experimental_permission_capability_option,
