@@ -1265,6 +1265,24 @@
 | entry_2_1_269_gateway_internal_networks_managed_setting | 安全与许可边界 | gatewayInternalNetworks managed setting organization public IPv4 login block | official-public-document-entry | 管理员可通过 gatewayInternalNetworks 托管设置允许组织自有公共 IPv4 网段访问 Claude apps 网关 /login；属于网络访问边界。 |
 | entry_2_1_269_plugin_json_output_error_details | IntegrationArtifact | Plugin CLI JSON row errorDetails and noteDetails fields | official-public-document-entry | plugin install、uninstall、update、enable、disable 的 --json 输出及 plugin list --json 每行携带 errorDetails 与 noteDetails；属于 CLI 导出制品。 |
 | entry_2_1_269_artifact_browser_tab_icon | PluginSkill | Published artifact browser-tab icon selected by Claude | official-public-document-entry | 已发布 Artifact 页面拥有浏览器标签页图标，由 Claude 依据页面内容选择；记录 Artifact 展示能力。 |
+| entry_2_1_332_cyber_verification_access_tier | Surface | Cyber Verification Program access tier startup header | official-document-derived-entry | 启动头部在适用模型且已登录 claude.ai 账号时，于模型名称旁展示 Cyber Verification Program 访问等级。 |
+| entry_2_1_332_vscode_diff_close_unapplied_notification | 核心能力 | VS Code proposed diff close leaves edit unapplied notification | official-document-derived-entry | 关闭提议 diff 且编辑未应用时，VS Code 增加更多场景通知；已答复 diff 的拆分副本不再重复推送 diff 通知。 |
+| entry_2_1_332_vscode_rewind_stops_self_paced_loop_warning | Session | VS Code /rewind restore stops self-paced /loop warning | official-document-derived-entry | 侧边栏 /rewind 恢复对话时若停止了自节奏 /loop，VS Code 给出警告说明。 |
+| entry_2_1_332_plugin_manage_installed_version_row | Plugin | Manage plugins row shows installed plugin version | official-document-derived-entry | 插件管理列表行展示已安装插件版本，便于识别当前安装版本。 |
+| entry_2_1_332_computer_use_screen_recording_permission_resume | PermissionBoundary | Computer use Screen Recording permission prompt restart and chat resume | official-document-derived-entry | computer use 安装阶段的屏幕录制权限提示可重启 Claude Code，并恢复原有聊天会话。 |
+| entry_2_1_332_foundry_vertex_model_alias_region_mapping | 模型与托管服务 | Foundry and Vertex Sonnet/Opus alias and region model mapping | official-document-derived-entry | Microsoft Foundry 与 Google Cloud Agent Platform 的 Sonnet/Opus 别名、默认模型和 Vertex 区域环境变量映射在该版本调整；Bedrock Sonnet 别名保持原有版本。 |
+| entry_2_1_332_retired_platform_models_step_down_boundary | 模型与托管服务 | Retired Foundry platform models excluded from step-down | official-document-derived-entry | Microsoft Foundry 的 Sonnet 4、Opus 4、Opus 4.1 标记为退役；模型回退停止在这些版本之上，固定到退役模型时给出警告。 |
+| entry_2_1_332_synthetic_relayed_midturn_message_flag | Session | SDK and claude -p relayed mid-turn message marked isSynthetic | official-document-derived-entry | 在未获取功能标志的云端或遥测关闭场景，SDK 与 claude -p 回合中消息按用户消息计数；转发文本标记 isSynthetic: true。 |
+| entry_2_1_332_computer_use_reserved_skill_name_mac | Skill | macOS computer-use reserved skill name blocks local command load | official-document-derived-entry | 开启 computer-use 的 Mac 上 computer-use 成为保留技能名；同名本地技能或命令停止加载，并在启动通知中提示改名。 |
+| entry_2_1_332_runner_setup_terminal_environment_key_hidden_input | IntegrationArtifact | Self-hosted runner setup terminal environment key hidden paste input | official-document-derived-entry | macOS 与 Linux 上无参数的 claude self-hosted-runner setup 在 Claude 启动前于终端询问环境密钥，并在粘贴时隐藏输入。 |
+| entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids | PermissionBoundary | Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address | official-document-derived-entry | Anthropic API 上的 Claude Desktop Code 标签页会忽略自定义设置中网关地址旁、不以 claude 开头的默认、侧请求、别名和子代理模型 ID。 |
+| entry_2_1_332_desktop_ignores_short_auto_compact_window_setting | PermissionBoundary | Desktop ignores under-200K local auto-compact-window beside gateway | official-document-derived-entry | 网关地址旁的本地设置中，低于 200K 的 CLAUDE_CODE_AUTO_COMPACT_WINDOW 被忽略；应使用 /autocompact 配置。 |
+| entry_2_1_332_plan_mode_unjudgeable_command_approval | PermissionMode | Plan mode asks approval instead of refusing unjudgeable command | official-document-derived-entry | 桌面应用 Code 标签页与 VS Code 的计划模式中，当自动模式安全检查无法判断命令时，改为请求批准而不是直接拒绝。 |
+| entry_2_1_332_destructive_question_pgup_home_no_selection | PermissionMode | PgUp and Home choose No on destructive questions from agent view | official-document-derived-entry | 在代理视图的 /clear 等破坏性问题中，PgUp 与 Home 键选择 No。 |
+| entry_2_1_332_code_mode_resume_script_variables_gone_notice | Session | Code Mode resume warns earlier script variables are unavailable | official-document-derived-entry | 恢复 Code Mode 会话时，代理预先获知早期脚本变量已不存在，避免把旧变量当作当前上下文。 |
+| entry_2_1_332_code_mode_worktree_changes_discard_confirmation | Session | Code Mode confirms before discarding worktree changes | official-document-derived-entry | Code Mode 在丢弃 worktree 改动前先请求确认，避免未提交变更被直接清除。 |
+| entry_2_1_332_vscode_panel_open_long_session_and_diagnostics_speed | 核心能力 | VS Code panel open, long session stream and large-workspace diagnostics speed | official-document-derived-entry | VS Code 改进 Claude 面板打开速度、长会话流式回复性能，以及超大工作区诊断读取速度。 |
+| entry_2_1_332_vscode_plain_text_tab_command_output_wrap | Surface | VS Code plain text tab wraps commands and one-line output | official-document-derived-entry | VS Code 中命令和单行输出在纯文本标签页打开时改为自动换行。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3657,6 +3675,42 @@
 | 安全与许可边界 | instance_of | gatewayInternalNetworks managed setting organization public IPv4 login block | TBox 归类边 |
 | 集成制品 | instance_of | Plugin CLI JSON row errorDetails and noteDetails fields | TBox 归类边 |
 | 插件技能 | instance_of | Published artifact browser-tab icon selected by Claude | TBox 归类边 |
+| Cyber Verification Program access tier startup header | 集成 | 桌面应用 | 启动头部访问等级展示与桌面/IDE 会话界面衔接。 |
+| VS Code proposed diff close leaves edit unapplied notification | 集成 | Claude Code IDE / Desktop / Web Surfaces | diff 未应用通知挂载到 VS Code 编辑器交互。 |
+| VS Code /rewind restore stops self-paced /loop warning | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 回退检查点与自节奏轮询任务的会话状态提示。 |
+| Manage plugins row shows installed plugin version | 集成 | 插件市场 marketplace.json 目录仓库 | 插件管理版本行属于插件市场与安装清单展示。 |
+| Computer use Screen Recording permission prompt restart and chat resume | 受边界约束 | 桌面应用 | 屏幕录制权限受操作系统授权边界约束。 |
+| Foundry and Vertex Sonnet/Opus alias and region model mapping | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 第三方托管平台模型别名、区域变量与部署模型映射。 |
+| Retired Foundry platform models excluded from step-down | 受边界约束 | modelPicker 模型选择器列表与替换标志 | 退役模型可用性限制模型自动回退选择。 |
+| SDK and claude -p relayed mid-turn message marked isSynthetic | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 回合中转发消息的来源标记与 Code Mode/CLI 会话上下文衔接。 |
+| macOS computer-use reserved skill name blocks local command load | 受边界约束 | 可复用技能工作流 | 保留技能名称规则约束本地同名技能或命令加载。 |
+| Self-hosted runner setup terminal environment key hidden paste input | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 Runner 安装阶段的终端密钥输入流程。 |
+| Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address | 受边界约束 | 桌面应用 | 桌面客户端模型 ID 过滤边界与网关配置相邻。 |
+| Desktop ignores under-200K local auto-compact-window beside gateway | 受边界约束 | 桌面应用 | 桌面自动压缩窗口本地配置忽略边界。 |
+| Plan mode asks approval instead of refusing unjudgeable command | 受边界约束 | /permissions 拒绝启动即跳过的规则并说明原因 | 计划模式无法判断命令时回落到审批权限模式。 |
+| PgUp and Home choose No on destructive questions from agent view | 受边界约束 | /permissions 拒绝启动即跳过的规则并说明原因 | 破坏性确认问题的键盘默认否定选择受权限确认边界约束。 |
+| Code Mode resume warns earlier script variables are unavailable | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 恢复会话脚本变量可用性提示挂载到 Code Mode。 |
+| Code Mode confirms before discarding worktree changes | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | Code Mode 工作树改动丢弃确认流程。 |
+| VS Code panel open, long session stream and large-workspace diagnostics speed | 集成 | Claude Code IDE / Desktop / Web Surfaces | 面板、长会话和诊断性能改进挂载到 VS Code 客户端。 |
+| VS Code plain text tab wraps commands and one-line output | 集成 | Claude Code IDE / Desktop / Web Surfaces | 纯文本标签页输出换行属于 VS Code 展示形态。 |
+| Surface | instance_of | Cyber Verification Program access tier startup header | TBox class membership edge |
+| Capability | instance_of | VS Code proposed diff close leaves edit unapplied notification | TBox class membership edge |
+| Session | instance_of | VS Code /rewind restore stops self-paced /loop warning | TBox class membership edge |
+| Plugin | instance_of | Manage plugins row shows installed plugin version | TBox class membership edge |
+| PermissionBoundary | instance_of | Computer use Screen Recording permission prompt restart and chat resume | TBox class membership edge |
+| ModelService | instance_of | Foundry and Vertex Sonnet/Opus alias and region model mapping | TBox class membership edge |
+| ModelService | instance_of | Retired Foundry platform models excluded from step-down | TBox class membership edge |
+| Session | instance_of | SDK and claude -p relayed mid-turn message marked isSynthetic | TBox class membership edge |
+| Skill | instance_of | macOS computer-use reserved skill name blocks local command load | TBox class membership edge |
+| IntegrationArtifact | instance_of | Self-hosted runner setup terminal environment key hidden paste input | TBox class membership edge |
+| PermissionBoundary | instance_of | Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address | TBox class membership edge |
+| PermissionBoundary | instance_of | Desktop ignores under-200K local auto-compact-window beside gateway | TBox class membership edge |
+| PermissionMode | instance_of | Plan mode asks approval instead of refusing unjudgeable command | TBox class membership edge |
+| PermissionMode | instance_of | PgUp and Home choose No on destructive questions from agent view | TBox class membership edge |
+| Session | instance_of | Code Mode resume warns earlier script variables are unavailable | TBox class membership edge |
+| Session | instance_of | Code Mode confirms before discarding worktree changes | TBox class membership edge |
+| Capability | instance_of | VS Code panel open, long session stream and large-workspace diagnostics speed | TBox class membership edge |
+| Surface | instance_of | VS Code plain text tab wraps commands and one-line output | TBox class membership edge |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
