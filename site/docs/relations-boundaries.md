@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1300** 个实例、**2474** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1304** 个实例、**2482** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -816,6 +816,8 @@
 | model_aws_bedrock_nova | Amazon Bedrock / Nova Model Service | organization-public-ecosystem-entry | Amazon Bedrock 托管基础模型推理服务，包含 Amazon Nova 模型及第三方提供商模型；本体只记录公开托管模型服务形态、推理通道与边界，不推断未公开训练数据或内部实现。 |
 | entry_2_1_332_foundry_vertex_model_alias_region_mapping | Foundry and Vertex Sonnet/Opus alias and region model mapping | official-document-derived-entry | Microsoft Foundry 与 Google Cloud Agent Platform 的 Sonnet/Opus 别名、默认模型和 Vertex 区域环境变量映射在该版本调整；Bedrock Sonnet 别名保持原有版本。 |
 | entry_2_1_332_retired_platform_models_step_down_boundary | Retired Foundry platform models excluded from step-down | official-document-derived-entry | Microsoft Foundry 的 Sonnet 4、Opus 4、Opus 4.1 标记为退役；模型回退停止在这些版本之上，固定到退役模型时给出警告。 |
+| entry_2_1_332_unavailable_default_model_fallback_older | 默认模型不可用时回退到旧模型 | official-public-changelog-entry | Claude Code 2.1.332：--model default 与 Default 选择在目标模型不可用时改为回退到旧模型，而不是停止并报错；auto 模式仅回退到自动模式接受的模型。边界：回退不绕过提供商策略或模型访问限制。 |
+| entry_2_1_332_gateway_builtin_model_list_sonnet_55 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | official-public-changelog-entry | Claude Code 2.1.332：Claude apps 网关内置模型列表中 Sonnet 5.5 取代 Sonnet 4.5 成为第二模型；在策略允许且无 Opus 4.6 可用时，Claude Desktop 从该模型启动。边界：该条目描述列表与默认选择行为，不公开模型权重或服务端实现。 |
 
 ## 仓库/分发制品
 
@@ -1135,6 +1137,8 @@
 | entry_2_1_332_code_mode_resume_script_variables_gone_notice | Code Mode resume warns earlier script variables are unavailable | official-document-derived-entry | 恢复 Code Mode 会话时，代理预先获知早期脚本变量已不存在，避免把旧变量当作当前上下文。 |
 | entry_2_1_332_code_mode_worktree_changes_discard_confirmation | Code Mode confirms before discarding worktree changes | official-document-derived-entry | Code Mode 在丢弃 worktree 改动前先请求确认，避免未提交变更被直接清除。 |
 | fix_idle_compaction_subscriber_weekly_limit | 空闲压缩保留未达周限额的订阅会话 | proprietary-all-rights-reserved | 此前未达到每周额度的订阅会话会被跳过空闲压缩；修复后空闲压缩按订阅者周限额正常工作。 |
+| entry_2_1_332_resumed_session_early_messages_notice | 恢复会话早期消息未加载提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页恢复会话时，若早期消息未加载会显示提示。边界：该提示只展示恢复状态，不补取、重建或改写缺失历史。 |
+| entry_2_1_332_partial_session_save_compact_warning | 会话部分内容未保存与 /compact 恢复提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页在会话部分内容无法保存时给出警告，并说明可用 /compact 保存。边界：提示不保证历史完整，压缩仍受上下文窗口和权限规则约束。 |
 
 ## Skill
 
@@ -3814,6 +3818,14 @@
 | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart | integrates with | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 子代理压缩生命周期钩子上下文字段 |
 | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 | integrates with | 本地 transcript 会话记录 | 并发重写下的转录文件裁剪一致性 |
 | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | integrates with | CLI 子进程调用模式（-p / JSON 输出） | 附加/代理会话后台分离按键时序 |
+| Session | instance of | 恢复会话早期消息未加载提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance of | 会话部分内容未保存与 /compact 恢复提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | instance of | 默认模型不可用时回退到旧模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | instance of | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 恢复会话早期消息未加载提示 | 集成 | 会话恢复 Resume/Continue | 提示挂载在会话恢复流程上；边界仅覆盖未加载早期消息的界面通知。 |
+| 会话部分内容未保存与 /compact 恢复提示 | 集成 | 上下文压缩 Compact | 部分未保存提示挂载在压缩/会话保存恢复流程上。 |
+| 默认模型不可用时回退到旧模型 | 集成 | Claude Model / Managed Model Channel | 模型不可用回退行为属于 Claude 模型调用通道的可用性策略。 |
+| 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 集成 | Claude Model / Managed Model Channel | 网关内置模型列表与桌面默认模型挂载在 Claude 模型调用通道上。 |
 
 ## 边界规则
 

@@ -1321,6 +1321,10 @@
 | fix_subagent_compaction_hook_missing_agent_fields | HookEvent | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart  | proprietary-all-rights-reserved | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart 钩子收到 agent_id 与 agent_type |
 | fix_transcript_local_gc_concurrent_rewrite_message_loss | 核心能力 | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 | proprietary-all-rights-reserved | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 |
 | fix_attach_agents_move_to_background_key | 核心能力 | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | proprietary-all-rights-reserved | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+B d 需在 800 ms 内按下 d |
+| entry_2_1_332_resumed_session_early_messages_notice | Session | 恢复会话早期消息未加载提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页恢复会话时，若早期消息未加载会显示提示。边界：该提示只展示恢复状态，不补取、重建或改写缺失历史。 |
+| entry_2_1_332_partial_session_save_compact_warning | Session | 会话部分内容未保存与 /compact 恢复提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页在会话部分内容无法保存时给出警告，并说明可用 /compact 保存。边界：提示不保证历史完整，压缩仍受上下文窗口和权限规则约束。 |
+| entry_2_1_332_unavailable_default_model_fallback_older | 模型与托管服务 | 默认模型不可用时回退到旧模型 | official-public-changelog-entry | Claude Code 2.1.332：--model default 与 Default 选择在目标模型不可用时改为回退到旧模型，而不是停止并报错；auto 模式仅回退到自动模式接受的模型。边界：回退不绕过提供商策略或模型访问限制。 |
+| entry_2_1_332_gateway_builtin_model_list_sonnet_55 | 模型与托管服务 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | official-public-changelog-entry | Claude Code 2.1.332：Claude apps 网关内置模型列表中 Sonnet 5.5 取代 Sonnet 4.5 成为第二模型；在策略允许且无 Opus 4.6 可用时，Claude Desktop 从该模型启动。边界：该条目描述列表与默认选择行为，不公开模型权重或服务端实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3800,6 +3804,14 @@
 | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart  | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 | 子代理压缩生命周期钩子上下文字段 |
 | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 | 集成 | 本地 transcript 会话记录 | 并发重写下的转录文件裁剪一致性 |
 | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | 集成 | CLI 子进程调用模式（-p / JSON 输出） | 附加/代理会话后台分离按键时序 |
+| Session | instance_of | 恢复会话早期消息未加载提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | 会话部分内容未保存与 /compact 恢复提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | instance_of | 默认模型不可用时回退到旧模型 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ModelService | instance_of | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 恢复会话早期消息未加载提示 | 集成 | 会话恢复 Resume/Continue | 提示挂载在会话恢复流程上；边界仅覆盖未加载早期消息的界面通知。 |
+| 会话部分内容未保存与 /compact 恢复提示 | 集成 | 上下文压缩 Compact | 部分未保存提示挂载在压缩/会话保存恢复流程上。 |
+| 默认模型不可用时回退到旧模型 | 集成 | Claude Model / Managed Model Channel | 模型不可用回退行为属于 Claude 模型调用通道的可用性策略。 |
+| 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 集成 | Claude Model / Managed Model Channel | 网关内置模型列表与桌面默认模型挂载在 Claude 模型调用通道上。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
