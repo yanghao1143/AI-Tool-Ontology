@@ -14756,6 +14756,46 @@
         "origin": "official-public-docs",
         "topic": "doc_mcp_remote_sse_server"
       }
+    },
+    {
+      "id": "doc_team_parallel_domain_review",
+      "class": "Skill",
+      "label": "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 Agent Teams 工作流：把同一 PR 的评审标准拆成互不重叠的领域，由不同队友分别聚焦安全影响、性能影响与测试覆盖；lead 在队友完成后汇总发现。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ]
+    },
+    {
+      "id": "doc_team_competing_hypotheses",
+      "class": "Skill",
+      "label": "Agent team workflow: competing hypotheses investigation（对抗性假设排查）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 Agent Teams 工作流：根因不明时派生多名队友各自调查独立假设，并互相反驳其他理论；通过辩论结构避免顺序调查被首个理论锚定，最终汇总共识发现。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ]
+    },
+    {
+      "id": "doc_team_file_ownership_conflict_boundary",
+      "class": "PermissionBoundary",
+      "label": "Agent team file-ownership conflict boundary（队友避免同文件并发覆盖）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 Agent Teams 边界：两名队友同时编辑同一文件会导致互相覆盖；任务拆分时应让每名队友拥有不同文件集合。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ]
+    },
+    {
+      "id": "doc_team_in_process_resumption_limit",
+      "class": "Session",
+      "label": "Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 Agent Teams 限制：in-process 队友不随 /resume 或 /rewind 恢复；恢复后 lead 可能向已不存在的队友发消息，需要重新派生队友。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ]
     }
   ],
   "relations": [
@@ -37150,6 +37190,78 @@
       "target_id": "mcp_protocol",
       "target_label": "Model Context Protocol (MCP)",
       "channel_or_note": "远程 SSE 接入选项经由 MCP 事件流通道注册。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_team_parallel_domain_review",
+      "target_label": "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_team_competing_hypotheses",
+      "target_label": "Agent team workflow: competing hypotheses investigation（对抗性假设排查）",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_team_file_ownership_conflict_boundary",
+      "target_label": "Agent team file-ownership conflict boundary（队友避免同文件并发覆盖）",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_team_in_process_resumption_limit",
+      "target_label": "Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复）",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "doc_team_parallel_domain_review",
+      "source_label": "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "team_teammate",
+      "target_label": "Teammate 独立队友会话",
+      "channel_or_note": "队友并行评审挂载到独立队友会话"
+    },
+    {
+      "source_id": "doc_team_competing_hypotheses",
+      "source_label": "Agent team workflow: competing hypotheses investigation（对抗性假设排查）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "team_teammate",
+      "target_label": "Teammate 独立队友会话",
+      "channel_or_note": "对抗性假设排查挂载到独立队友会话"
+    },
+    {
+      "source_id": "doc_team_file_ownership_conflict_boundary",
+      "source_label": "Agent team file-ownership conflict boundary（队友避免同文件并发覆盖）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "team_task_list",
+      "target_label": "共享任务列表（pending/in-progress/completed/依赖阻塞）",
+      "channel_or_note": "文件归属边界衔接共享任务拆分"
+    },
+    {
+      "source_id": "doc_team_in_process_resumption_limit",
+      "source_label": "Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "cli_teammate_mode",
+      "target_label": "--teammate-mode 队友显示模式（in-process/auto/tmux/iterm2）",
+      "channel_or_note": "进程内模式恢复限制衔接队友显示模式"
     }
   ],
   "boundaries": [

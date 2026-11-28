@@ -1331,6 +1331,10 @@
 | doc_subagent_concurrent_limit | 核心能力 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | official-public-documentation-entry | 默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。 |
 | doc_mcp_remote_http_server | 协议/标准 | MCP remote HTTP server installation option | official-public-documentation-entry | MCP 安装流程提供远程 HTTP 服务器选项；公开文档记录服务器 URL 与认证配置入口，不暴露或推断服务端内部实现。 |
 | doc_mcp_remote_sse_server | 协议/标准 | MCP remote SSE server installation option | official-public-documentation-entry | 远程 SSE 是 MCP 服务器的另一种长事件流接入选项；配置记录 URL 与认证头规则，不收录内部服务器算法、密钥或未公开实现。 |
+| doc_team_parallel_domain_review | Skill | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | configuration-documentation | 官方 Agent Teams 工作流：把同一 PR 的评审标准拆成互不重叠的领域，由不同队友分别聚焦安全影响、性能影响与测试覆盖；lead 在队友完成后汇总发现。 |
+| doc_team_competing_hypotheses | Skill | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | configuration-documentation | 官方 Agent Teams 工作流：根因不明时派生多名队友各自调查独立假设，并互相反驳其他理论；通过辩论结构避免顺序调查被首个理论锚定，最终汇总共识发现。 |
+| doc_team_file_ownership_conflict_boundary | PermissionBoundary | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | configuration-documentation | 官方 Agent Teams 边界：两名队友同时编辑同一文件会导致互相覆盖；任务拆分时应让每名队友拥有不同文件集合。 |
+| doc_team_in_process_resumption_limit | Session | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | configuration-documentation | 官方 Agent Teams 限制：in-process 队友不随 /resume 或 /rewind 恢复；恢复后 lead 可能向已不存在的队友发消息，需要重新派生队友。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3824,6 +3828,14 @@
 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 集成 | 子代理编排 | 并发上限规则属于子代理编排能力边界。 |
 | MCP remote HTTP server installation option | 经由协议连通 | Model Context Protocol (MCP) | 远程 HTTP 接入选项经由 MCP 协议通道注册。 |
 | MCP remote SSE server installation option | 经由协议连通 | Model Context Protocol (MCP) | 远程 SSE 接入选项经由 MCP 事件流通道注册。 |
+| Skill | instance_of | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | TBox 类层级归类边。 |
+| Skill | instance_of | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | TBox 类层级归类边。 |
+| PermissionBoundary | instance_of | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | TBox 类层级归类边。 |
+| Session | instance_of | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | TBox 类层级归类边。 |
+| Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | 集成 | Teammate 独立队友会话 | 队友并行评审挂载到独立队友会话 |
+| Agent team workflow: competing hypotheses investigation（对抗性假设排查） | 集成 | Teammate 独立队友会话 | 对抗性假设排查挂载到独立队友会话 |
+| Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | 受边界约束 | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 文件归属边界衔接共享任务拆分 |
+| Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | 受边界约束 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | 进程内模式恢复限制衔接队友显示模式 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1310** 个实例、**2488** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1314** 个实例、**2496** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1144,6 +1144,7 @@
 | fix_idle_compaction_subscriber_weekly_limit | 空闲压缩保留未达周限额的订阅会话 | proprietary-all-rights-reserved | 此前未达到每周额度的订阅会话会被跳过空闲压缩；修复后空闲压缩按订阅者周限额正常工作。 |
 | entry_2_1_332_resumed_session_early_messages_notice | 恢复会话早期消息未加载提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页恢复会话时，若早期消息未加载会显示提示。边界：该提示只展示恢复状态，不补取、重建或改写缺失历史。 |
 | entry_2_1_332_partial_session_save_compact_warning | 会话部分内容未保存与 /compact 恢复提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页在会话部分内容无法保存时给出警告，并说明可用 /compact 保存。边界：提示不保证历史完整，压缩仍受上下文窗口和权限规则约束。 |
+| doc_team_in_process_resumption_limit | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | configuration-documentation | 官方 Agent Teams 限制：in-process 队友不随 /resume 或 /rewind 恢复；恢复后 lead 可能向已不存在的队友发消息，需要重新派生队友。 |
 
 ## Skill
 
@@ -1178,6 +1179,8 @@
 | skill_reserved_computer_use_macos | macOS computer-use 保留 Skill 名称冲突规则 | official-document-feature-entry | 开启 computer use 后，`computer-use` 成为保留 Skill 名称；同名用户 Skill 或命令停止加载，启动通知要求改名。 |
 | fix_project_skills_worktree_untracked_load | --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 | official-public-changelog-entry | 修复 --worktree 会话中主仓库 .claude/skills 未被 Git 跟踪时项目技能未加载的问题。 |
 | entry_2_1_332_computer_use_reserved_skill_name_mac | macOS computer-use reserved skill name blocks local command load | official-document-derived-entry | 开启 computer-use 的 Mac 上 computer-use 成为保留技能名；同名本地技能或命令停止加载，并在启动通知中提示改名。 |
+| doc_team_parallel_domain_review | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | configuration-documentation | 官方 Agent Teams 工作流：把同一 PR 的评审标准拆成互不重叠的领域，由不同队友分别聚焦安全影响、性能影响与测试覆盖；lead 在队友完成后汇总发现。 |
+| doc_team_competing_hypotheses | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | configuration-documentation | 官方 Agent Teams 工作流：根因不明时派生多名队友各自调查独立假设，并互相反驳其他理论；通过辩论结构避免顺序调查被首个理论锚定，最终汇总共识发现。 |
 
 ## Surface
 
@@ -3838,6 +3841,14 @@
 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | integrates with | 子代理编排 | 并发上限规则属于子代理编排能力边界。 |
 | MCP remote HTTP server installation option | connects via | Model Context Protocol (MCP) | 远程 HTTP 接入选项经由 MCP 协议通道注册。 |
 | MCP remote SSE server installation option | connects via | Model Context Protocol (MCP) | 远程 SSE 接入选项经由 MCP 事件流通道注册。 |
+| Skill | 归类为 | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | TBox 类层级归类边。 |
+| Skill | 归类为 | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | TBox 类层级归类边。 |
+| PermissionBoundary | 归类为 | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | TBox 类层级归类边。 |
+| Session | 归类为 | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | TBox 类层级归类边。 |
+| Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | integrates_with | Teammate 独立队友会话 | 队友并行评审挂载到独立队友会话 |
+| Agent team workflow: competing hypotheses investigation（对抗性假设排查） | integrates_with | Teammate 独立队友会话 | 对抗性假设排查挂载到独立队友会话 |
+| Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | constrained_by | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 文件归属边界衔接共享任务拆分 |
+| Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | constrained_by | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | 进程内模式恢复限制衔接队友显示模式 |
 
 ## 边界规则
 
