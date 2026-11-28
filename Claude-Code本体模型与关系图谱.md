@@ -1746,6 +1746,12 @@
 | doc_bash_command_runs_in_separate_process | Tool | Bash 工具每条命令在独立进程中运行 | official-public-docs-derived | 官方 tools-reference：Bash 工具将每条命令放入单独进程运行；命令之间的工作目录、环境变量与持久化范围以官方持久化规则为准，进程隔离不等于共享 shell 会话。 |
 | doc_websearch_backend_returns_titles_urls_not_pages | Tool | WebSearch 后端返回标题与 URL，不抓取结果页 | official-public-docs-derived | 官方 tools-reference：WebSearch 查询 Anthropic 网络搜索后端并返回结果标题与 URL；它不抓取页面，读取搜索结果页面需后续调用 WebFetch。条目区分搜索结果检索与页面内容读取。 |
 | doc_write_full_content_no_append_or_merge | Tool | Write 以完整内容创建或覆盖文件，不追加或合并 | official-public-docs-derived | 官方 tools-reference：Write 创建新文件或用提供的完整内容覆盖已有文件；它不追加、不做内容合并。覆盖前是否要求当前会话读过已有文件，取决于模型与文件条件。 |
+| doc_powershell_profile_and_windows_sandbox_limit | PermissionBoundary | PowerShell 预览限制：不加载 PowerShell profile；Windows 平台不支持沙箱 | official-public-doc | 官方 tools-reference：PowerShell 工具预览限制；profile 不加载，Windows 沙箱不受支持。 |
+| doc_powershell_shell_selection_scope | 核心能力 | settings `defaultShell`、Hook `shell` 与 Skill frontmatter `shell` 选择 PowerShell 的作用域边界 | official-public-doc | 官方 tools-reference：defaultShell 路由交互命令；Hook shell 直接派生 PowerShell；Skill frontmatter shell 需启用 PowerShell 工具。 |
+| doc_subagent_resume_slot_limit_boundary | 核心能力 | 已结束子代理恢复时占用新槽位且不先检查并发上限，可能使运行数量越过限制 | official-public-doc | 官方 subagents：/subtask 会话内派生运行期间占槽且不受上限阻塞；恢复已完成子代理取新槽位并跳过上限检查。 |
+| doc_websearch_session_cap_and_refill | Tool | WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置 | official-public-doc | 官方 tools-reference：CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 提高上限；CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR 调整每小时补充量；/clear 重置计数。 |
+| doc_team_todo_tools_environment_inheritance | 核心能力 | 队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置 | official-public-doc | 官方 tools-reference：未列 --tools/deny 且未设置 CLAUDE_CODE_ENABLE_TODO_TOOLS 时队友保留模型自带任务工具；导出变量不会自动传给队友。 |
+| doc_webfetch_organization_policy_reload_boundary | PermissionBoundary | 组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复 | official-public-doc | 官方 tools-reference：HIPAA/组织配置可关闭 WebFetch；策略报告未加载并命名 web fetch；允许策略加载后无需重启恢复。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4990,6 +4996,12 @@
 | Bash 工具每条命令在独立进程中运行 | 集成 | Bash/PowerShell 输出流式落盘与读回限额 | 命令独立进程边界与 Bash 输出读回限额同属 Bash 工具运行规则。 |
 | WebSearch 后端返回标题与 URL，不抓取结果页 | 集成 | WebSearch 网络搜索工具 | 搜索标题/URL 返回与页面抓取分离属于 WebSearch 工具行为边界。 |
 | Write 以完整内容创建或覆盖文件，不追加或合并 | 集成 | Write 文件创建/覆盖工具 | 完整覆盖、不追加合并的写入口径属于 Write 工具行为。 |
+| PowerShell 预览限制：不加载 PowerShell profile；Windows 平台不支持沙箱 | 集成 | PowerShell 原生命令工具 | 官方公开文档边界挂载到既有工具/能力锚点 |
+| settings `defaultShell`、Hook `shell` 与 Skill frontmatter `shell` 选择 PowerShell 的作用域边界 | 集成 | PowerShell 原生命令工具 | 官方公开文档边界挂载到既有工具/能力锚点 |
+| 已结束子代理恢复时占用新槽位且不先检查并发上限，可能使运行数量越过限制 | 集成 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 官方公开文档边界挂载到既有工具/能力锚点 |
+| WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置 | 集成 | WebSearch 网络搜索工具 | 官方公开文档边界挂载到既有工具/能力锚点 |
+| 队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置 | 集成 | CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量 | 官方公开文档边界挂载到既有工具/能力锚点 |
+| 组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复 | 集成 | WebFetch 网页内容抓取工具 | 官方公开文档边界挂载到既有工具/能力锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

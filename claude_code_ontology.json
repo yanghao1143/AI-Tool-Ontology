@@ -20723,6 +20723,72 @@
         "area": "tool-write",
         "write_mode": "full-content-overwrite"
       }
+    },
+    {
+      "id": "doc_powershell_profile_and_windows_sandbox_limit",
+      "class": "PermissionBoundary",
+      "label": "PowerShell 预览限制：不加载 PowerShell profile；Windows 平台不支持沙箱",
+      "license_status": "official-public-doc",
+      "summary": "官方 tools-reference：PowerShell 工具预览限制；profile 不加载，Windows 沙箱不受支持。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_powershell_shell_selection_scope",
+      "class": "Capability",
+      "label": "settings `defaultShell`、Hook `shell` 与 Skill frontmatter `shell` 选择 PowerShell 的作用域边界",
+      "license_status": "official-public-doc",
+      "summary": "官方 tools-reference：defaultShell 路由交互命令；Hook shell 直接派生 PowerShell；Skill frontmatter shell 需启用 PowerShell 工具。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_subagent_resume_slot_limit_boundary",
+      "class": "Capability",
+      "label": "已结束子代理恢复时占用新槽位且不先检查并发上限，可能使运行数量越过限制",
+      "license_status": "official-public-doc",
+      "summary": "官方 subagents：/subtask 会话内派生运行期间占槽且不受上限阻塞；恢复已完成子代理取新槽位并跳过上限检查。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_websearch_session_cap_and_refill",
+      "class": "Tool",
+      "label": "WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置",
+      "license_status": "official-public-doc",
+      "summary": "官方 tools-reference：CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 提高上限；CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR 调整每小时补充量；/clear 重置计数。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_team_todo_tools_environment_inheritance",
+      "class": "Capability",
+      "label": "队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置",
+      "license_status": "official-public-doc",
+      "summary": "官方 tools-reference：未列 --tools/deny 且未设置 CLAUDE_CODE_ENABLE_TODO_TOOLS 时队友保留模型自带任务工具；导出变量不会自动传给队友。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_webfetch_organization_policy_reload_boundary",
+      "class": "PermissionBoundary",
+      "label": "组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复",
+      "license_status": "official-public-doc",
+      "summary": "官方 tools-reference：HIPAA/组织配置可关闭 WebFetch；策略报告未加载并命名 web fetch；允许策略加载后无需重启恢复。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
     }
   ],
   "relations": [
@@ -49876,6 +49942,60 @@
       "target_id": "tool_write",
       "target_label": "Write 文件创建/覆盖工具",
       "channel_or_note": "完整覆盖、不追加合并的写入口径属于 Write 工具行为。"
+    },
+    {
+      "source_id": "doc_powershell_profile_and_windows_sandbox_limit",
+      "source_label": "PowerShell 预览限制：不加载 PowerShell profile；Windows 平台不支持沙箱",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_powershell",
+      "target_label": "PowerShell 原生命令工具",
+      "channel_or_note": "官方公开文档边界挂载到既有工具/能力锚点"
+    },
+    {
+      "source_id": "doc_powershell_shell_selection_scope",
+      "source_label": "settings `defaultShell`、Hook `shell` 与 Skill frontmatter `shell` 选择 PowerShell 的作用域边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_powershell",
+      "target_label": "PowerShell 原生命令工具",
+      "channel_or_note": "官方公开文档边界挂载到既有工具/能力锚点"
+    },
+    {
+      "source_id": "doc_subagent_resume_slot_limit_boundary",
+      "source_label": "已结束子代理恢复时占用新槽位且不先检查并发上限，可能使运行数量越过限制",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_subagent_concurrent_limit",
+      "target_label": "Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`",
+      "channel_or_note": "官方公开文档边界挂载到既有工具/能力锚点"
+    },
+    {
+      "source_id": "doc_websearch_session_cap_and_refill",
+      "source_label": "WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_web_search",
+      "target_label": "WebSearch 网络搜索工具",
+      "channel_or_note": "官方公开文档边界挂载到既有工具/能力锚点"
+    },
+    {
+      "source_id": "doc_team_todo_tools_environment_inheritance",
+      "source_label": "队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_enable_todo_tools",
+      "target_label": "CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量",
+      "channel_or_note": "官方公开文档边界挂载到既有工具/能力锚点"
+    },
+    {
+      "source_id": "doc_webfetch_organization_policy_reload_boundary",
+      "source_label": "组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_web_fetch",
+      "target_label": "WebFetch 网页内容抓取工具",
+      "channel_or_note": "官方公开文档边界挂载到既有工具/能力锚点"
     }
   ],
   "boundaries": [
