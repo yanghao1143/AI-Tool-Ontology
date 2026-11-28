@@ -24219,6 +24219,218 @@
         "typescript_package": "@anthropic-ai/claude-agent-sdk",
         "python_package": "claude-agent-sdk"
       }
+    },
+    {
+      "id": "doc_workflow_runtime_isolated_script_environment",
+      "class": "Capability",
+      "label": "Workflow runtime isolated script environment and retained script file",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: the workflow runtime runs its script in an isolated environment separate from the conversation; intermediate results remain in script variables instead of entering Claude's context. Unless started from an existing script path, Claude Code writes the run script under the current session's directory in ~/.claude/projects, and the script can only be started from a file the session is already allowed to read.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "isolation_scope": "script runtime versus conversation context",
+        "script_location": "session directory under ~/.claude/projects",
+        "read_permission": "session Read allow rule or /add-dir required for external scripts"
+      }
+    },
+    {
+      "id": "doc_workflow_saved_meta_block_and_body",
+      "class": "Skill",
+      "label": "Saved workflow `meta` block, JavaScript body and helper functions",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: a saved .js workflow begins with an `export const meta` object literal containing name and description; the plain-JavaScript body orchestrates agents with `agent()`, `pipeline()`, and `parallel()`, and may also call `phase()` for titled progress groups, `log()` for messages, and read the global `args`. Non-literal values in `meta` remove `/<name>` autocomplete; body syntax errors are reported when the workflow runs.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "meta_fields": [
+          "name",
+          "description"
+        ],
+        "body_functions": [
+          "agent",
+          "pipeline",
+          "parallel",
+          "phase",
+          "log"
+        ],
+        "global_input": "args"
+      }
+    },
+    {
+      "id": "doc_workflow_deterministic_timestamps_randomness_boundary",
+      "class": "SecurityBoundary",
+      "label": "Workflow deterministic replay: Date.now, Math.random and no-arg Date throw",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: `Date.now()`, `Math.random()`, and a no-argument `new Date()` throw inside the workflow script so a relaunched run repeats the same `agent()` calls. Pass any required timestamp or random value through `args` instead of reading nondeterministic runtime APIs in the script.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "throwing_apis": [
+          "Date.now()",
+          "Math.random()",
+          "new Date()"
+        ],
+        "replay_boundary": "same agent calls on relaunch"
+      }
+    },
+    {
+      "id": "doc_workflow_script_resource_caps",
+      "class": "Capability",
+      "label": "Workflow script caps: agent count, concurrent agents and list-item length",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: the script body may not use module loading through `import()`; it has no direct filesystem or shell access, and the agents perform reads, writes and commands. By default up to 16 agents run concurrently (fewer on constrained CPUs; configurable through the existing maximum-concurrent-agent setting), one `parallel()` or `pipeline()` call accepts at most 4,096 items, and a single run contains at most 1,000 agents to bound runaway work.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "default_concurrent_agents": 16,
+        "max_list_items_per_call": 4096,
+        "max_agents_per_run": 1000,
+        "module_loading": "import() rejected before run start"
+      }
+    },
+    {
+      "id": "doc_workflow_structured_schema_contradiction_and_retries",
+      "class": "AgentSDK",
+      "label": "Workflow agent schema: self-contradiction checked before start; validation retries before failure",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: when an `agent()` call supplies a schema, Claude Code checks the schema before starting the subagent; a provable contradiction, such as a `required` key ruled out by `additionalProperties: false`, fails without starting the agent. If returned output still fails validation after five attempts, the call fails with the last validation failure; the retry count can be changed through `MAX_STRUCTURED_OUTPUT_RETRIES`.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "pre_start_check": "provable schema contradiction",
+        "validation_attempts": 5,
+        "retry_env": "MAX_STRUCTURED_OUTPUT_RETRIES"
+      }
+    },
+    {
+      "id": "doc_workflow_usage_limit_pause_scope",
+      "class": "Session",
+      "label": "Workflow usage-limit pause scope versus failing agent",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: an agent that reaches a claude.ai usage limit pauses rather than failing when the session is an eligible signed-in interactive terminal or local Code-tab session, `autoContinueAtUsageLimit` is enabled, the limit resets within the allowed window, and the run has not already waited twice. Non-interactive `-p`/Agent SDK sessions, background sessions, Remote Control or teammate sessions, SSH/WSL/Dispatch/scheduled-task sessions, corporate launcher sessions, and sessions with nonessential traffic disabled do not pause under these rules; on a third limit hit the agent fails.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "eligible_session_types": [
+          "interactive terminal",
+          "local Code-tab session"
+        ],
+        "non_pausing_excluded": [
+          "headless -p",
+          "Agent SDK",
+          "background",
+          "Remote Control",
+          "teammate",
+          "SSH",
+          "WSL",
+          "Dispatch",
+          "scheduled task",
+          "corporate launcher"
+        ],
+        "max_wait_count": 2
+      }
+    },
+    {
+      "id": "doc_workflow_stall_restart_attempts_and_null_result",
+      "class": "Capability",
+      "label": "Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: an agent whose output stops arriving restarts from the same prompt; the new attempt omits the stalled transcript, files already changed remain changed, and spent tokens remain in the run total. The agent restarts at most five manual or automatic restarts; a sixth stalled or lost-reply attempt fails the `agent()` call. Inside `parallel()` or `pipeline()`, the run continues with `null` for that result; a directly awaited agent() failure ends the run. Per-agent `stallMs` or `CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS` widens the stall window; waiting on an own tool call or usage-limit reset does not count toward it.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "restart_count": "five restarts before sixth-attempt failure",
+        "stalled_transcript": "omitted from new attempt",
+        "null_in_fanout": true,
+        "per_agent_option": "stallMs",
+        "global_env": "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS"
+      }
+    },
+    {
+      "id": "doc_workflow_large_run_advisory_warning",
+      "class": "Capability",
+      "label": "Workflow large-run advisory warning: agent count and projected token threshold",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: a run that schedules more than 25 agents, or whose projected token total passes 1.5 million, shows a `Large workflow` warning in the task panel and `/workflows` view. The warning is advisory only: it does not pause or limit the run. A user-selected size guideline replaces the 25-agent threshold; sessions with ultracode enabled do not show the warning because large runs are already opted into.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "default_agent_threshold": 25,
+        "projected_token_threshold": 1500000,
+        "warning_effect": "advisory only, no pause or enforcement"
+      }
+    },
+    {
+      "id": "doc_workflow_agent_model_selection_and_allowlist_substitution",
+      "class": "ModelService",
+      "label": "Workflow agent model selection order and allowlist substitution",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: a workflow agent chooses its model in the same order as subagents; a model named by the script stage counts as the per-invocation model, and otherwise the agent runs on the session model. When an `availableModels` allowlist blocks the requested script-stage model, the agent runs on a substituted model following the same substitution rules as subagents.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "selection_order": "subagent model order",
+        "stage_override": "script-named model",
+        "allowlist_substitution": "existing subagent substitution rules"
+      }
+    },
+    {
+      "id": "doc_workflow_save_symlink_guard",
+      "class": "SecurityBoundary",
+      "label": "Workflow save symlink guard for project and personal locations",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: before writing a saved workflow, Claude Code checks symlinks and shows an error rather than writing through one. In the project location it refuses if `.claude`, `.claude/workflows`, or the target file is a symlink; in the personal home location it refuses only when the target file itself is a symlink, leaving a dotfiles-managed `~/.claude` directory usable.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "project_symlink_targets": [
+          ".claude",
+          ".claude/workflows",
+          "target file"
+        ],
+        "personal_symlink_target": "target file only"
+      }
+    },
+    {
+      "id": "doc_workflow_name_scope_project_personal_precedence",
+      "class": "Skill",
+      "label": "Project and personal workflow loading: nearest project directory, project wins on name clash",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: in a monorepo with several `.claude/` directories, saving to the project location writes to the closest existing `.claude/workflows/` between the working directory and repository root, or the root if none exists. Project workflows load from every such directory along the path; when two project entries define the same name, the one nearest the working directory runs. If a project workflow and a personal workflow share a name, the project workflow runs.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "project_resolution": "closest existing .claude/workflows",
+        "same_name_project_rule": "nearest working-directory entry wins",
+        "project_personal_clash": "project workflow wins"
+      }
+    },
+    {
+      "id": "doc_plugin_workflow_namespaced_command",
+      "class": "Plugin",
+      "label": "Plugin workflow namespaced command: `<plugin-name>:<workflow-name>`",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official workflows documentation: plugin workflows are placed in the plugin-root `workflows/` directory or referenced by the plugin manifest `workflows` field. Plugin workflows are namespaced by plugin name: a plugin named `acme-tools` whose script `meta.name` is `release-audit` runs as `/acme-tools:release-audit`.",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows.md"
+      ],
+      "attributes": {
+        "directory": "plugin-root workflows/",
+        "manifest_field": "workflows",
+        "command_pattern": "<plugin-name>:<workflow-name>"
+      }
     }
   ],
   "relations": [
@@ -56639,6 +56851,114 @@
       "target_id": "agent_sdk_python",
       "target_label": "Claude Agent SDK (Python wrapper)",
       "channel_or_note": "SDK runtime prerequisites hang on the Python SDK anchor; TypeScript runtime and package are recorded in attributes."
+    },
+    {
+      "source_id": "doc_workflow_runtime_isolated_script_environment",
+      "source_label": "Workflow runtime isolated script environment and retained script file",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "channel_or_note": "Runtime isolation hangs on the existing Workflow tool anchor."
+    },
+    {
+      "source_id": "doc_workflow_saved_meta_block_and_body",
+      "source_label": "Saved workflow `meta` block, JavaScript body and helper functions",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "Saved script structure hangs on the existing reusable workflow skill anchor."
+    },
+    {
+      "source_id": "doc_workflow_deterministic_timestamps_randomness_boundary",
+      "source_label": "Workflow deterministic replay: Date.now, Math.random and no-arg Date throw",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "Replay determinism hangs on the existing session resume anchor."
+    },
+    {
+      "source_id": "doc_workflow_script_resource_caps",
+      "source_label": "Workflow script caps: agent count, concurrent agents and list-item length",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "doc_subagent_concurrent_limit",
+      "target_label": "Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`",
+      "channel_or_note": "Script caps hang on the existing concurrent subagent limit anchor."
+    },
+    {
+      "source_id": "doc_workflow_structured_schema_contradiction_and_retries",
+      "source_label": "Workflow agent schema: self-contradiction checked before start; validation retries before failure",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "doc_sdk_structured_output_schema_retry_error",
+      "target_label": "Structured output validation re-prompts and returns error after retry limit",
+      "channel_or_note": "Workflow schema checks hang on the existing structured-output retry anchor."
+    },
+    {
+      "source_id": "doc_workflow_usage_limit_pause_scope",
+      "source_label": "Workflow usage-limit pause scope versus failing agent",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "channel_or_note": "Pause eligibility hangs on the existing Workflow tool anchor."
+    },
+    {
+      "source_id": "doc_workflow_stall_restart_attempts_and_null_result",
+      "source_label": "Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "channel_or_note": "Stall restart semantics hang on the existing Workflow tool anchor."
+    },
+    {
+      "source_id": "doc_workflow_large_run_advisory_warning",
+      "source_label": "Workflow large-run advisory warning: agent count and projected token threshold",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "doc_workflow_size_guideline",
+      "target_label": "工作流代理规模指引（size guideline）",
+      "channel_or_note": "Advisory warning hangs on the existing workflow size guideline anchor."
+    },
+    {
+      "source_id": "doc_workflow_agent_model_selection_and_allowlist_substitution",
+      "source_label": "Workflow agent model selection order and allowlist substitution",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "doc_workflow_fanout_cache",
+      "target_label": "工作流扇出提示缓存（Prompt caching in a fan-out）",
+      "channel_or_note": "Workflow model selection hangs on the existing workflow fan-out anchor."
+    },
+    {
+      "source_id": "doc_workflow_save_symlink_guard",
+      "source_label": "Workflow save symlink guard for project and personal locations",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_workflow_saved_reuse",
+      "target_label": "保存并复用工作流（Save the workflow for reuse）",
+      "channel_or_note": "Save symlink guard hangs on the existing saved-workflow anchor."
+    },
+    {
+      "source_id": "doc_workflow_name_scope_project_personal_precedence",
+      "source_label": "Project and personal workflow loading: nearest project directory, project wins on name clash",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "doc_workflow_saved_reuse",
+      "target_label": "保存并复用工作流（Save the workflow for reuse）",
+      "channel_or_note": "Name-scope resolution hangs on the existing saved-workflow anchor."
+    },
+    {
+      "source_id": "doc_plugin_workflow_namespaced_command",
+      "source_label": "Plugin workflow namespaced command: `<plugin-name>:<workflow-name>`",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "doc_workflow_plugin_distribution",
+      "target_label": "经插件分发工作流（Distribute a workflow in a plugin）",
+      "channel_or_note": "Namespaced plugin command hangs on the existing plugin distribution anchor."
     }
   ],
   "boundaries": [

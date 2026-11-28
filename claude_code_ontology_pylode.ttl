@@ -3384,6 +3384,17 @@ cc:doc_permission_rule_tool_name_wildcard a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_plugin_workflow_namespaced_command a cc:Plugin ;
+    rdfs:label "Plugin workflow namespaced command: `<plugin-name>:<workflow-name>`" ;
+    rdfs:comment "Official workflows documentation: plugin workflows are placed in the plugin-root `workflows/` directory or referenced by the plugin manifest `workflows` field. Plugin workflows are namespaced by plugin name: a plugin named `acme-tools` whose script `meta.name` is `release-audit` runs as `/acme-tools:release-audit`." ;
+    cc:attribute_command_pattern "<plugin-name>:<workflow-name>" ;
+    cc:attribute_directory "plugin-root workflows/" ;
+    cc:attribute_manifest_field "workflows" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_bundles "Namespaced plugin command hangs on the existing plugin distribution anchor." ;
+    cc:rel_bundles cc:doc_workflow_plugin_distribution ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
 cc:doc_powershell_bash_deny_rule_link a cc:PermissionMode ;
     rdfs:label "Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界" ;
     rdfs:comment "Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；裸 `Bash` 或 `Bash(git push *)` 等作用域规则、设置文件与 `--disallowedTools` 均适用；Bash 规则本身不限制 PowerShell，PowerShell 有独立权限规则。" ;
@@ -3709,16 +3720,6 @@ cc:doc_sdk_stream_event_partial_messages a cc:AgentSDK ;
     cc:note_integrates_with "部分消息开关接入 SDK 流式响应接口。" ;
     cc:rel_integrates_with cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
-
-cc:doc_sdk_structured_output_schema_retry_error a cc:AgentSDK ;
-    rdfs:label "Structured output validation re-prompts and returns error after retry limit" ;
-    rdfs:comment "Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes." ;
-    cc:attribute_area "structured-output-error-handling" ;
-    cc:attribute_failure_result "error instead of validated structured data" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "Validation retry and error boundary hangs on the existing structured-output schema anchor." ;
-    cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
 
 cc:doc_sdk_tool_search_five_result_default a cc:Capability ;
     rdfs:label "Tool search returns up to five most relevant tools per search by default" ;
@@ -4760,6 +4761,17 @@ cc:doc_websearch_session_cap_and_refill a cc:Tool ;
     cc:rel_integrates_with cc:tool_web_search ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_workflow_agent_model_selection_and_allowlist_substitution a cc:ModelService ;
+    rdfs:label "Workflow agent model selection order and allowlist substitution" ;
+    rdfs:comment "Official workflows documentation: a workflow agent chooses its model in the same order as subagents; a model named by the script stage counts as the per-invocation model, and otherwise the agent runs on the session model. When an `availableModels` allowlist blocks the requested script-stage model, the agent runs on a substituted model following the same substitution rules as subagents." ;
+    cc:attribute_allowlist_substitution "existing subagent substitution rules" ;
+    cc:attribute_selection_order "subagent model order" ;
+    cc:attribute_stage_override "script-named model" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Workflow model selection hangs on the existing workflow fan-out anchor." ;
+    cc:rel_integrates_with cc:doc_workflow_fanout_cache ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
 cc:doc_workflow_audit_many_files a cc:Capability ;
     rdfs:label "动态工作流：逐文件审计同类问题并交叉验证" ;
     rdfs:comment "官方 workflows 示例：每个文件派发一个代理，收集发现并在上报前对抗性核验；用于审查路由处理器缺鉴权等同类问题。" ;
@@ -4769,6 +4781,16 @@ cc:doc_workflow_audit_many_files a cc:Capability ;
     cc:rel_depends_on cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/workflows" .
 
+cc:doc_workflow_deterministic_timestamps_randomness_boundary a cc:SecurityBoundary ;
+    rdfs:label "Workflow deterministic replay: Date.now, Math.random and no-arg Date throw" ;
+    rdfs:comment "Official workflows documentation: `Date.now()`, `Math.random()`, and a no-argument `new Date()` throw inside the workflow script so a relaunched run repeats the same `agent()` calls. Pass any required timestamp or random value through `args` instead of reading nondeterministic runtime APIs in the script." ;
+    cc:attribute_replay_boundary "same agent calls on relaunch" ;
+    cc:attribute_throwing_apis "['Date.now()', 'Math.random()', 'new Date()']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Replay determinism hangs on the existing session resume anchor." ;
+    cc:rel_constrained_by cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
 cc:doc_workflow_disable_scope a cc:Capability ;
     rdfs:label "动态工作流关闭范围：个人 / 托管组织设置" ;
     rdfs:comment "工作流可在 /config 个人关闭；组织级关闭通过托管设置 disableWorkflows: true 或管理后台开关；CLI、Desktop、IDE、claude -p 与 Agent SDK 均属可用表面。" ;
@@ -4776,16 +4798,6 @@ cc:doc_workflow_disable_scope a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "组织级关闭边界与托管设置作用域一致" ;
     cc:rel_constrained_by cc:settings_cloud_session_scope ;
-    cc:source "https://code.claude.com/docs/en/workflows" .
-
-cc:doc_workflow_fanout_cache a cc:Capability ;
-    rdfs:label "工作流扇出提示缓存（Prompt caching in a fan-out）" ;
-    rdfs:comment "动态工作流向多个子代理扇出时，公共前缀尽量复用提示缓存；模型切换、上下文压缩等事件可使缓存失效。" ;
-    cc:attribute_area "workflows" ;
-    cc:attribute_doc_key "fanout-cache" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "扇出缓存与 MCP/插件等工具定义变化共同影响命中" ;
-    cc:rel_integrates_with cc:doc_cache_invalidate_mcp ;
     cc:source "https://code.claude.com/docs/en/workflows" .
 
 cc:doc_workflow_find_issues_until_list_stops a cc:Capability ;
@@ -4815,6 +4827,28 @@ cc:doc_workflow_input_parameters a cc:Capability ;
     cc:note_integrates_with "输入参数传给工作流扇出的子代理" ;
     cc:rel_integrates_with cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:doc_workflow_large_run_advisory_warning a cc:Capability ;
+    rdfs:label "Workflow large-run advisory warning: agent count and projected token threshold" ;
+    rdfs:comment "Official workflows documentation: a run that schedules more than 25 agents, or whose projected token total passes 1.5 million, shows a `Large workflow` warning in the task panel and `/workflows` view. The warning is advisory only: it does not pause or limit the run. A user-selected size guideline replaces the 25-agent threshold; sessions with ultracode enabled do not show the warning because large runs are already opted into." ;
+    cc:attribute_default_agent_threshold "25" ;
+    cc:attribute_projected_token_threshold "1500000" ;
+    cc:attribute_warning_effect "advisory only, no pause or enforcement" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "Advisory warning hangs on the existing workflow size guideline anchor." ;
+    cc:rel_exposes cc:doc_workflow_size_guideline ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
+cc:doc_workflow_name_scope_project_personal_precedence a cc:Skill ;
+    rdfs:label "Project and personal workflow loading: nearest project directory, project wins on name clash" ;
+    rdfs:comment "Official workflows documentation: in a monorepo with several `.claude/` directories, saving to the project location writes to the closest existing `.claude/workflows/` between the working directory and repository root, or the root if none exists. Project workflows load from every such directory along the path; when two project entries define the same name, the one nearest the working directory runs. If a project workflow and a personal workflow share a name, the project workflow runs." ;
+    cc:attribute_project_personal_clash "project workflow wins" ;
+    cc:attribute_project_resolution "closest existing .claude/workflows" ;
+    cc:attribute_same_name_project_rule "nearest working-directory entry wins" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Name-scope resolution hangs on the existing saved-workflow anchor." ;
+    cc:rel_integrates_with cc:doc_workflow_saved_reuse ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
 
 cc:doc_workflow_notes_noncode_folder a cc:Skill ;
     rdfs:label "工作流：笔记与非代码 Markdown 目录处理" ;
@@ -4853,16 +4887,6 @@ cc:doc_workflow_plan_approval a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/workflows" .
 
-cc:doc_workflow_plugin_distribution a cc:Plugin ;
-    rdfs:label "经插件分发工作流（Distribute a workflow in a plugin）" ;
-    rdfs:comment "工作流可打包进插件进行分发；插件清单与安装渠道负责交付，工作流脚本本身仍运行于代理编排环境。" ;
-    cc:attribute_area "workflows" ;
-    cc:attribute_doc_key "plugin-distribution" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_bundles "工作流作为插件分发内容被插件打包单元承载" ;
-    cc:rel_bundles cc:plugin_bundle ;
-    cc:source "https://code.claude.com/docs/en/workflows" .
-
 cc:doc_workflow_pr_session_resume_by_pr a cc:Skill ;
     rdfs:label "工作流：PR 关联会话按 PR 恢复" ;
     rdfs:comment "通过 gh pr create、glab mr create 或处理现有 PR 建立会话关联；可用 claude --from-pr <number> 打开按 PR 过滤的会话选择器，或在 /resume 选择器粘贴 PR URL。" ;
@@ -4889,24 +4913,84 @@ cc:doc_workflow_review_changed_files_one_summary a cc:Capability ;
     cc:rel_depends_on cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/workflows" .
 
-cc:doc_workflow_saved_reuse a cc:Skill ;
-    rdfs:label "保存并复用工作流（Save the workflow for reuse）" ;
-    rdfs:comment "Claude 生成的工作流可保存为可复用流程；后续任务可再次加载同一脚本而不必逐轮重写。" ;
-    cc:attribute_area "workflows" ;
-    cc:attribute_doc_key "saved-reuse" ;
+cc:doc_workflow_runtime_isolated_script_environment a cc:Capability ;
+    rdfs:label "Workflow runtime isolated script environment and retained script file" ;
+    rdfs:comment "Official workflows documentation: the workflow runtime runs its script in an isolated environment separate from the conversation; intermediate results remain in script variables instead of entering Claude's context. Unless started from an existing script path, Claude Code writes the run script under the current session's directory in ~/.claude/projects, and the script can only be started from a file the session is already allowed to read." ;
+    cc:attribute_isolation_scope "script runtime versus conversation context" ;
+    cc:attribute_read_permission "session Read allow rule or /add-dir required for external scripts" ;
+    cc:attribute_script_location "session directory under ~/.claude/projects" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "保存的流程再次由 Workflow 工具加载运行" ;
-    cc:rel_integrates_with cc:tool_workflow ;
-    cc:source "https://code.claude.com/docs/en/workflows" .
+    cc:note_depends_on "Runtime isolation hangs on the existing Workflow tool anchor." ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
 
-cc:doc_workflow_size_guideline a cc:Capability ;
-    rdfs:label "工作流代理规模指引（size guideline）" ;
-    rdfs:comment "size guideline 告诉 Claude 在编写动态工作流时目标使用多少代理；自定义规模会替代默认 25 代理阈值。" ;
-    cc:attribute_default_threshold_agents "25" ;
+cc:doc_workflow_save_symlink_guard a cc:SecurityBoundary ;
+    rdfs:label "Workflow save symlink guard for project and personal locations" ;
+    rdfs:comment "Official workflows documentation: before writing a saved workflow, Claude Code checks symlinks and shows an error rather than writing through one. In the project location it refuses if `.claude`, `.claude/workflows`, or the target file is a symlink; in the personal home location it refuses only when the target file itself is a symlink, leaving a dotfiles-managed `~/.claude` directory usable." ;
+    cc:attribute_personal_symlink_target "target file only" ;
+    cc:attribute_project_symlink_targets "['.claude', '.claude/workflows', 'target file']" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "规模指引作用于工作流生成阶段的代理数量选择" ;
-    cc:rel_integrates_with cc:tool_workflow ;
-    cc:source "https://code.claude.com/docs/en/workflows" .
+    cc:note_constrained_by "Save symlink guard hangs on the existing saved-workflow anchor." ;
+    cc:rel_constrained_by cc:doc_workflow_saved_reuse ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
+cc:doc_workflow_saved_meta_block_and_body a cc:Skill ;
+    rdfs:label "Saved workflow `meta` block, JavaScript body and helper functions" ;
+    rdfs:comment "Official workflows documentation: a saved .js workflow begins with an `export const meta` object literal containing name and description; the plain-JavaScript body orchestrates agents with `agent()`, `pipeline()`, and `parallel()`, and may also call `phase()` for titled progress groups, `log()` for messages, and read the global `args`. Non-literal values in `meta` remove `/<name>` autocomplete; body syntax errors are reported when the workflow runs." ;
+    cc:attribute_body_functions "['agent', 'pipeline', 'parallel', 'phase', 'log']" ;
+    cc:attribute_global_input "args" ;
+    cc:attribute_meta_fields "['name', 'description']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Saved script structure hangs on the existing reusable workflow skill anchor." ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
+cc:doc_workflow_script_resource_caps a cc:Capability ;
+    rdfs:label "Workflow script caps: agent count, concurrent agents and list-item length" ;
+    rdfs:comment "Official workflows documentation: the script body may not use module loading through `import()`; it has no direct filesystem or shell access, and the agents perform reads, writes and commands. By default up to 16 agents run concurrently (fewer on constrained CPUs; configurable through the existing maximum-concurrent-agent setting), one `parallel()` or `pipeline()` call accepts at most 4,096 items, and a single run contains at most 1,000 agents to bound runaway work." ;
+    cc:attribute_default_concurrent_agents "16" ;
+    cc:attribute_max_agents_per_run "1000" ;
+    cc:attribute_max_list_items_per_call "4096" ;
+    cc:attribute_module_loading "import() rejected before run start" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Script caps hang on the existing concurrent subagent limit anchor." ;
+    cc:rel_integrates_with cc:doc_subagent_concurrent_limit ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
+cc:doc_workflow_stall_restart_attempts_and_null_result a cc:Capability ;
+    rdfs:label "Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result" ;
+    rdfs:comment "Official workflows documentation: an agent whose output stops arriving restarts from the same prompt; the new attempt omits the stalled transcript, files already changed remain changed, and spent tokens remain in the run total. The agent restarts at most five manual or automatic restarts; a sixth stalled or lost-reply attempt fails the `agent()` call. Inside `parallel()` or `pipeline()`, the run continues with `null` for that result; a directly awaited agent() failure ends the run. Per-agent `stallMs` or `CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS` widens the stall window; waiting on an own tool call or usage-limit reset does not count toward it." ;
+    cc:attribute_global_env "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS" ;
+    cc:attribute_null_in_fanout "True" ;
+    cc:attribute_per_agent_option "stallMs" ;
+    cc:attribute_restart_count "five restarts before sixth-attempt failure" ;
+    cc:attribute_stalled_transcript "omitted from new attempt" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Stall restart semantics hang on the existing Workflow tool anchor." ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
+cc:doc_workflow_structured_schema_contradiction_and_retries a cc:AgentSDK ;
+    rdfs:label "Workflow agent schema: self-contradiction checked before start; validation retries before failure" ;
+    rdfs:comment "Official workflows documentation: when an `agent()` call supplies a schema, Claude Code checks the schema before starting the subagent; a provable contradiction, such as a `required` key ruled out by `additionalProperties: false`, fails without starting the agent. If returned output still fails validation after five attempts, the call fails with the last validation failure; the retry count can be changed through `MAX_STRUCTURED_OUTPUT_RETRIES`." ;
+    cc:attribute_pre_start_check "provable schema contradiction" ;
+    cc:attribute_retry_env "MAX_STRUCTURED_OUTPUT_RETRIES" ;
+    cc:attribute_validation_attempts "5" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Workflow schema checks hang on the existing structured-output retry anchor." ;
+    cc:rel_integrates_with cc:doc_sdk_structured_output_schema_retry_error ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
+
+cc:doc_workflow_usage_limit_pause_scope a cc:Session ;
+    rdfs:label "Workflow usage-limit pause scope versus failing agent" ;
+    rdfs:comment "Official workflows documentation: an agent that reaches a claude.ai usage limit pauses rather than failing when the session is an eligible signed-in interactive terminal or local Code-tab session, `autoContinueAtUsageLimit` is enabled, the limit resets within the allowed window, and the run has not already waited twice. Non-interactive `-p`/Agent SDK sessions, background sessions, Remote Control or teammate sessions, SSH/WSL/Dispatch/scheduled-task sessions, corporate launcher sessions, and sessions with nonessential traffic disabled do not pause under these rules; on a third limit hit the agent fails." ;
+    cc:attribute_eligible_session_types "['interactive terminal', 'local Code-tab session']" ;
+    cc:attribute_max_wait_count "2" ;
+    cc:attribute_non_pausing_excluded "['headless -p', 'Agent SDK', 'background', 'Remote Control', 'teammate', 'SSH', 'WSL', 'Dispatch', 'scheduled task', 'corporate launcher']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Pause eligibility hangs on the existing Workflow tool anchor." ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows.md" .
 
 cc:doc_worktree_git_redirect_block a cc:PermissionBoundary ;
     rdfs:label "隔离 Worktree 阻止重定向 Git 命令回主检出" ;
@@ -14160,6 +14244,16 @@ cc:doc_sandbox_mask_credentials a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_sandbox_network_isolation ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
+cc:doc_sdk_structured_output_schema_retry_error a cc:AgentSDK ;
+    rdfs:label "Structured output validation re-prompts and returns error after retry limit" ;
+    rdfs:comment "Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes." ;
+    cc:attribute_area "structured-output-error-handling" ;
+    cc:attribute_failure_result "error instead of validated structured data" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Validation retry and error boundary hangs on the existing structured-output schema anchor." ;
+    cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
 cc:doc_session_picker_hidden_loop_p_sdk_bg a cc:Session ;
     rdfs:label "Picker hides /loop, -p, Agent SDK and background sessions" ;
     rdfs:comment "会话选择器不显示 /loop 首轮、-p、Agent SDK 及后台会话；后续在会话内运行 /loop 不会隐藏该会话。" ;
@@ -14205,16 +14299,6 @@ cc:doc_settings_list_keys_merge_not_override a cc:Capability ;
     cc:note_integrates_with "列表合并规则属于设置优先级处理逻辑" ;
     cc:rel_integrates_with cc:cfg_precedence_stack ;
     cc:source "https://code.claude.com/docs/en/settings" .
-
-cc:doc_subagent_concurrent_limit a cc:Capability ;
-    rdfs:label "Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`" ;
-    rdfs:comment "默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_subagent_concurrent_limit" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "并发上限规则属于子代理编排能力边界。" ;
-    cc:rel_integrates_with cc:cap_subagents ;
-    cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:doc_subagent_disable_definition a cc:PermissionMode ;
     rdfs:label "Agent(subagent-name) deny 规则禁用指定子代理" ;
@@ -14432,6 +14516,35 @@ cc:doc_workflow_capability_self_query a cc:Capability ;
     cc:note_exposes "Common workflows：ask Claude about its capabilities" ;
     cc:rel_exposes cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
+
+cc:doc_workflow_fanout_cache a cc:Capability ;
+    rdfs:label "工作流扇出提示缓存（Prompt caching in a fan-out）" ;
+    rdfs:comment "动态工作流向多个子代理扇出时，公共前缀尽量复用提示缓存；模型切换、上下文压缩等事件可使缓存失效。" ;
+    cc:attribute_area "workflows" ;
+    cc:attribute_doc_key "fanout-cache" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "扇出缓存与 MCP/插件等工具定义变化共同影响命中" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_mcp ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:doc_workflow_plugin_distribution a cc:Plugin ;
+    rdfs:label "经插件分发工作流（Distribute a workflow in a plugin）" ;
+    rdfs:comment "工作流可打包进插件进行分发；插件清单与安装渠道负责交付，工作流脚本本身仍运行于代理编排环境。" ;
+    cc:attribute_area "workflows" ;
+    cc:attribute_doc_key "plugin-distribution" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_bundles "工作流作为插件分发内容被插件打包单元承载" ;
+    cc:rel_bundles cc:plugin_bundle ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:doc_workflow_size_guideline a cc:Capability ;
+    rdfs:label "工作流代理规模指引（size guideline）" ;
+    rdfs:comment "size guideline 告诉 Claude 在编写动态工作流时目标使用多少代理；自定义规模会替代默认 25 代理阈值。" ;
+    cc:attribute_default_threshold_agents "25" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "规模指引作用于工作流生成阶段的代理数量选择" ;
+    cc:rel_integrates_with cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
 
 cc:entry_2_1_289_code_review_pr_fetch_retry a cc:CIIntegration ;
     rdfs:label "Code Review PR fetch failure single retry and explanatory comment" ;
@@ -16092,6 +16205,26 @@ cc:doc_sdk_structured_output_schema_runtime a cc:AgentSDK ;
     cc:attribute_topic "Structured output schema and validation boundary" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
+cc:doc_subagent_concurrent_limit a cc:Capability ;
+    rdfs:label "Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`" ;
+    rdfs:comment "默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_subagent_concurrent_limit" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "并发上限规则属于子代理编排能力边界。" ;
+    cc:rel_integrates_with cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_workflow_saved_reuse a cc:Skill ;
+    rdfs:label "保存并复用工作流（Save the workflow for reuse）" ;
+    rdfs:comment "Claude 生成的工作流可保存为可复用流程；后续任务可再次加载同一脚本而不必逐轮重写。" ;
+    cc:attribute_area "workflows" ;
+    cc:attribute_doc_key "saved-reuse" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "保存的流程再次由 Workflow 工具加载运行" ;
+    cc:rel_integrates_with cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
 
 cc:entry_2_1_332_bg_subagent_lsp_plugin_active a cc:Capability ;
     rdfs:label "Background subagent may use the LSP tool when an LSP plugin is active" ;
@@ -18079,13 +18212,6 @@ cc:Vendor a owl:Class ;
         cc:vendor_xai,
         cc:vendor_zhipu .
 
-cc:skill_workflow a cc:Skill ;
-    rdfs:label "可复用技能工作流" ;
-    rdfs:comment "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "技能经 Skill 工具在主会话执行" ;
-    cc:rel_integrates_with cc:tool_plugin_skill .
-
 cc:ctx_session_transcript a cc:Capability ;
     rdfs:label "会话记录与上下文衔接" ;
     rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
@@ -18103,6 +18229,13 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:skill_workflow a cc:Skill ;
+    rdfs:label "可复用技能工作流" ;
+    rdfs:comment "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "技能经 Skill 工具在主会话执行" ;
+    cc:rel_integrates_with cc:tool_plugin_skill .
 
 cc:Channel a owl:Class ;
     rdfs:label "Channel" ;
@@ -18134,13 +18267,6 @@ cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
     rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
     cc:licenseStatus "boundary-or-capability-derived" .
-
-cc:tool_workflow a cc:Tool ;
-    rdfs:label "Workflow 动态工作流工具" ;
-    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "工作流后台编排多个子代理并合并结果" ;
-    cc:rel_delegates_to cc:cap_subagents .
 
 cc:CIIntegration a owl:Class ;
     rdfs:label "CI/自动化集成" ;
@@ -18177,6 +18303,13 @@ cc:tool_artifact a cc:Tool ;
         "制品发布与通知/反馈工具组衔接" ;
     cc:rel_integrates_with cc:entry_2_1_332_artifact_classifier_deferred_until_first_use,
         cc:tool_schedule_notify .
+
+cc:tool_workflow a cc:Tool ;
+    rdfs:label "Workflow 动态工作流工具" ;
+    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "工作流后台编排多个子代理并合并结果" ;
+    cc:rel_delegates_to cc:cap_subagents .
 
 cc:session_compact a cc:Session ;
     rdfs:label "上下文压缩 Compact" ;
@@ -18277,6 +18410,7 @@ cc:ModelService a owl:Class ;
     cc:rel_instance_of cc:change_api_request_retry_budget_per_model_call,
         cc:doc_prompt_cache_location,
         cc:doc_subagent_model_alias_family_resolution,
+        cc:doc_workflow_agent_model_selection_and_allowlist_substitution,
         cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping,
         cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55,
         cc:entry_2_1_332_model_default_stepdown_unavailable,
@@ -18338,6 +18472,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_stream_event_partial_messages,
         cc:doc_sdk_structured_output_schema_retry_error,
         cc:doc_sdk_structured_output_schema_runtime,
+        cc:doc_workflow_structured_schema_contradiction_and_retries,
         cc:entry_2_1_289_agent_spawn_teammate_shared_id,
         cc:fix_desktop_subagent_memory_mcp_tools,
         cc:fix_mcp_serve_agent_registry,
@@ -18416,6 +18551,7 @@ cc:session_resume a cc:Session ;
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;
     cc:rel_instance_of cc:change_plugin_install_npm_git_folder_refuse_registry_deps,
+        cc:doc_plugin_workflow_namespaced_command,
         cc:doc_workflow_plugin_distribution,
         cc:entry_2_1_289_plugin_marketplace_sparse_git_subdir_http_fix,
         cc:entry_2_1_323_plugin_engines_claude_code_version_range,
@@ -18568,6 +18704,12 @@ cc:claude_code_cli a cc:Product ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
 
+cc:model_service_claude a cc:ModelService ;
+    rdfs:label "Claude Model / Managed Model Channel" ;
+    rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
+    cc:licenseStatus "proprietary-model-weights-not-published" ;
+    cc:source "https://www.anthropic.com/claude-code" .
+
 cc:Skill a owl:Class ;
     rdfs:label "Skill" ;
     cc:rel_instance_of cc:doc_action_skill_prompt_invocation,
@@ -18579,9 +18721,11 @@ cc:Skill a owl:Class ;
         cc:doc_team_plan_before_implement,
         cc:doc_team_research_review_sequencing_workflow,
         cc:doc_workflow_bundled,
+        cc:doc_workflow_name_scope_project_personal_precedence,
         cc:doc_workflow_notes_noncode_folder,
         cc:doc_workflow_pipe_claude_into_scripts,
         cc:doc_workflow_pr_session_resume_by_pr,
+        cc:doc_workflow_saved_meta_block_and_body,
         cc:doc_workflow_saved_reuse,
         cc:entry_2_1_332_computer_use_reserved_skill_name_mac,
         cc:feat_commit_verify_skill_pre_commit,
@@ -18630,12 +18774,6 @@ cc:Skill a owl:Class ;
         cc:wf_script_pipe_batch_recipe,
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
-
-cc:model_service_claude a cc:ModelService ;
-    rdfs:label "Claude Model / Managed Model Channel" ;
-    rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
-    cc:licenseStatus "proprietary-model-weights-not-published" ;
-    cc:source "https://www.anthropic.com/claude-code" .
 
 cc:cap_subagents a cc:Capability ;
     rdfs:label "子代理编排" ;
@@ -18973,6 +19111,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_setting_worktree_background_isolation,
         cc:doc_tool_memory_limit_linux_wsl,
         cc:doc_voice_dictation_audio_server_transcription_boundary,
+        cc:doc_workflow_deterministic_timestamps_randomness_boundary,
+        cc:doc_workflow_save_symlink_guard,
         cc:entry_2_1_269_gateway_internal_networks_managed_setting,
         cc:entry_2_1_289_code_review_billing_incomplete_timeout,
         cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
@@ -19105,6 +19245,7 @@ cc:Session a owl:Class ;
         cc:doc_tool_end_conversation_lock_noninteractive_exit,
         cc:doc_troubleshooting_compact_too_few_messages,
         cc:doc_ultrareview_running_review_task,
+        cc:doc_workflow_usage_limit_pause_scope,
         cc:doc_worktree_name_reuse_reset_boundary,
         cc:doc_worktree_parallel_isolated_sessions,
         cc:doc_worktree_pr_mr_ref_creation,
@@ -19622,10 +19763,14 @@ cc:Capability a owl:Class ;
         cc:doc_workflow_find_issues_until_list_stops,
         cc:doc_workflow_fix_until_check_passes,
         cc:doc_workflow_input_parameters,
+        cc:doc_workflow_large_run_advisory_warning,
         cc:doc_workflow_parallel_file_migration,
         cc:doc_workflow_research_topic_parallel_sources,
         cc:doc_workflow_review_changed_files_one_summary,
+        cc:doc_workflow_runtime_isolated_script_environment,
+        cc:doc_workflow_script_resource_caps,
         cc:doc_workflow_size_guideline,
+        cc:doc_workflow_stall_restart_attempts_and_null_result,
         cc:entry_2_1_289_gateway_telemetry_google_oauth,
         cc:entry_2_1_289_mcp_alwaysload_defer_tool_search,
         cc:entry_2_1_326_managed_mcp_mid_session_addition_stop_message,

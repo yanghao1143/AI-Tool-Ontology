@@ -9777,6 +9777,66 @@
     rdfs:comment "Official quickstart documentation: the Python or TypeScript Agent SDK project requires Node.js 18.14+ or Python 3.10+; TypeScript installs @anthropic-ai/claude-agent-sdk with tsx, Python uses uv or pip with claude-agent-sdk. This entry records public runtime prerequisites, not internal SDK implementation." ;
     :licenseStatus "official-doc-derived" .
 
+:doc_workflow_runtime_isolated_script_environment a :Capability ;
+    rdfs:label "Workflow runtime isolated script environment and retained script file" ;
+    rdfs:comment "Official workflows documentation: the workflow runtime runs its script in an isolated environment separate from the conversation; intermediate results remain in script variables instead of entering Claude's context. Unless started from an existing script path, Claude Code writes the run script under the current session's directory in ~/.claude/projects, and the script can only be started from a file the session is already allowed to read." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_saved_meta_block_and_body a :Skill ;
+    rdfs:label "Saved workflow `meta` block, JavaScript body and helper functions" ;
+    rdfs:comment "Official workflows documentation: a saved .js workflow begins with an `export const meta` object literal containing name and description; the plain-JavaScript body orchestrates agents with `agent()`, `pipeline()`, and `parallel()`, and may also call `phase()` for titled progress groups, `log()` for messages, and read the global `args`. Non-literal values in `meta` remove `/<name>` autocomplete; body syntax errors are reported when the workflow runs." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_deterministic_timestamps_randomness_boundary a :SecurityBoundary ;
+    rdfs:label "Workflow deterministic replay: Date.now, Math.random and no-arg Date throw" ;
+    rdfs:comment "Official workflows documentation: `Date.now()`, `Math.random()`, and a no-argument `new Date()` throw inside the workflow script so a relaunched run repeats the same `agent()` calls. Pass any required timestamp or random value through `args` instead of reading nondeterministic runtime APIs in the script." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_script_resource_caps a :Capability ;
+    rdfs:label "Workflow script caps: agent count, concurrent agents and list-item length" ;
+    rdfs:comment "Official workflows documentation: the script body may not use module loading through `import()`; it has no direct filesystem or shell access, and the agents perform reads, writes and commands. By default up to 16 agents run concurrently (fewer on constrained CPUs; configurable through the existing maximum-concurrent-agent setting), one `parallel()` or `pipeline()` call accepts at most 4,096 items, and a single run contains at most 1,000 agents to bound runaway work." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_structured_schema_contradiction_and_retries a :AgentSDK ;
+    rdfs:label "Workflow agent schema: self-contradiction checked before start; validation retries before failure" ;
+    rdfs:comment "Official workflows documentation: when an `agent()` call supplies a schema, Claude Code checks the schema before starting the subagent; a provable contradiction, such as a `required` key ruled out by `additionalProperties: false`, fails without starting the agent. If returned output still fails validation after five attempts, the call fails with the last validation failure; the retry count can be changed through `MAX_STRUCTURED_OUTPUT_RETRIES`." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_usage_limit_pause_scope a :Session ;
+    rdfs:label "Workflow usage-limit pause scope versus failing agent" ;
+    rdfs:comment "Official workflows documentation: an agent that reaches a claude.ai usage limit pauses rather than failing when the session is an eligible signed-in interactive terminal or local Code-tab session, `autoContinueAtUsageLimit` is enabled, the limit resets within the allowed window, and the run has not already waited twice. Non-interactive `-p`/Agent SDK sessions, background sessions, Remote Control or teammate sessions, SSH/WSL/Dispatch/scheduled-task sessions, corporate launcher sessions, and sessions with nonessential traffic disabled do not pause under these rules; on a third limit hit the agent fails." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_stall_restart_attempts_and_null_result a :Capability ;
+    rdfs:label "Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result" ;
+    rdfs:comment "Official workflows documentation: an agent whose output stops arriving restarts from the same prompt; the new attempt omits the stalled transcript, files already changed remain changed, and spent tokens remain in the run total. The agent restarts at most five manual or automatic restarts; a sixth stalled or lost-reply attempt fails the `agent()` call. Inside `parallel()` or `pipeline()`, the run continues with `null` for that result; a directly awaited agent() failure ends the run. Per-agent `stallMs` or `CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS` widens the stall window; waiting on an own tool call or usage-limit reset does not count toward it." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_large_run_advisory_warning a :Capability ;
+    rdfs:label "Workflow large-run advisory warning: agent count and projected token threshold" ;
+    rdfs:comment "Official workflows documentation: a run that schedules more than 25 agents, or whose projected token total passes 1.5 million, shows a `Large workflow` warning in the task panel and `/workflows` view. The warning is advisory only: it does not pause or limit the run. A user-selected size guideline replaces the 25-agent threshold; sessions with ultracode enabled do not show the warning because large runs are already opted into." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_agent_model_selection_and_allowlist_substitution a :ModelService ;
+    rdfs:label "Workflow agent model selection order and allowlist substitution" ;
+    rdfs:comment "Official workflows documentation: a workflow agent chooses its model in the same order as subagents; a model named by the script stage counts as the per-invocation model, and otherwise the agent runs on the session model. When an `availableModels` allowlist blocks the requested script-stage model, the agent runs on a substituted model following the same substitution rules as subagents." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_save_symlink_guard a :SecurityBoundary ;
+    rdfs:label "Workflow save symlink guard for project and personal locations" ;
+    rdfs:comment "Official workflows documentation: before writing a saved workflow, Claude Code checks symlinks and shows an error rather than writing through one. In the project location it refuses if `.claude`, `.claude/workflows`, or the target file is a symlink; in the personal home location it refuses only when the target file itself is a symlink, leaving a dotfiles-managed `~/.claude` directory usable." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_name_scope_project_personal_precedence a :Skill ;
+    rdfs:label "Project and personal workflow loading: nearest project directory, project wins on name clash" ;
+    rdfs:comment "Official workflows documentation: in a monorepo with several `.claude/` directories, saving to the project location writes to the closest existing `.claude/workflows/` between the working directory and repository root, or the root if none exists. Project workflows load from every such directory along the path; when two project entries define the same name, the one nearest the working directory runs. If a project workflow and a personal workflow share a name, the project workflow runs." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_plugin_workflow_namespaced_command a :Plugin ;
+    rdfs:label "Plugin workflow namespaced command: `<plugin-name>:<workflow-name>`" ;
+    rdfs:comment "Official workflows documentation: plugin workflows are placed in the plugin-root `workflows/` directory or referenced by the plugin manifest `workflows` field. Plugin workflows are namespaced by plugin name: a plugin named `acme-tools` whose script `meta.name` is `release-audit` runs as `/acme-tools:release-audit`." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -20582,3 +20642,39 @@
 
 :sdk_quickstart_runtime_prerequisites :integrates_with :agent_sdk_python ;
     :relationNote "SDK runtime prerequisites hang on the Python SDK anchor; TypeScript runtime and package are recorded in attributes." .
+
+:doc_workflow_runtime_isolated_script_environment :depends_on :tool_workflow ;
+    :relationNote "Runtime isolation hangs on the existing Workflow tool anchor." .
+
+:doc_workflow_saved_meta_block_and_body :integrates_with :skill_workflow ;
+    :relationNote "Saved script structure hangs on the existing reusable workflow skill anchor." .
+
+:doc_workflow_deterministic_timestamps_randomness_boundary :constrained_by :session_resume ;
+    :relationNote "Replay determinism hangs on the existing session resume anchor." .
+
+:doc_workflow_script_resource_caps :integrates_with :doc_subagent_concurrent_limit ;
+    :relationNote "Script caps hang on the existing concurrent subagent limit anchor." .
+
+:doc_workflow_structured_schema_contradiction_and_retries :integrates_with :doc_sdk_structured_output_schema_retry_error ;
+    :relationNote "Workflow schema checks hang on the existing structured-output retry anchor." .
+
+:doc_workflow_usage_limit_pause_scope :depends_on :tool_workflow ;
+    :relationNote "Pause eligibility hangs on the existing Workflow tool anchor." .
+
+:doc_workflow_stall_restart_attempts_and_null_result :depends_on :tool_workflow ;
+    :relationNote "Stall restart semantics hang on the existing Workflow tool anchor." .
+
+:doc_workflow_large_run_advisory_warning :exposes :doc_workflow_size_guideline ;
+    :relationNote "Advisory warning hangs on the existing workflow size guideline anchor." .
+
+:doc_workflow_agent_model_selection_and_allowlist_substitution :integrates_with :doc_workflow_fanout_cache ;
+    :relationNote "Workflow model selection hangs on the existing workflow fan-out anchor." .
+
+:doc_workflow_save_symlink_guard :constrained_by :doc_workflow_saved_reuse ;
+    :relationNote "Save symlink guard hangs on the existing saved-workflow anchor." .
+
+:doc_workflow_name_scope_project_personal_precedence :integrates_with :doc_workflow_saved_reuse ;
+    :relationNote "Name-scope resolution hangs on the existing saved-workflow anchor." .
+
+:doc_plugin_workflow_namespaced_command :bundles :doc_workflow_plugin_distribution ;
+    :relationNote "Namespaced plugin command hangs on the existing plugin distribution anchor." .

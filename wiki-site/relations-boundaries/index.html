@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>1947</strong> 个实例、<strong>3602</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>1959</strong> 个实例、<strong>3614</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1390,6 +1390,12 @@
 <td>Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install</td>
 <td>official-doc-derived</td>
 <td>Official quickstart documentation: the Python or TypeScript Agent SDK project requires Node.js 18.14+ or Python 3.10+; TypeScript installs @anthropic-ai/claude-agent-sdk with tsx, Python uses uv or pip with claude-agent-sdk. This entry records public runtime prerequisites, not internal SDK implementation.</td>
+</tr>
+<tr>
+<td>doc_workflow_structured_schema_contradiction_and_retries</td>
+<td>Workflow agent schema: self-contradiction checked before start; validation retries before failure</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: when an <code>agent()</code> call supplies a schema, Claude Code checks the schema before starting the subagent; a provable contradiction, such as a <code>required</code> key ruled out by <code>additionalProperties: false</code>, fails without starting the agent. If returned output still fails validation after five attempts, the call fails with the last validation failure; the retry count can be changed through <code>MAX_STRUCTURED_OUTPUT_RETRIES</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -6820,6 +6826,30 @@
 <td>official-doc-derived</td>
 <td>Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions.</td>
 </tr>
+<tr>
+<td>doc_workflow_runtime_isolated_script_environment</td>
+<td>Workflow runtime isolated script environment and retained script file</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: the workflow runtime runs its script in an isolated environment separate from the conversation; intermediate results remain in script variables instead of entering Claude's context. Unless started from an existing script path, Claude Code writes the run script under the current session's directory in ~/.claude/projects, and the script can only be started from a file the session is already allowed to read.</td>
+</tr>
+<tr>
+<td>doc_workflow_script_resource_caps</td>
+<td>Workflow script caps: agent count, concurrent agents and list-item length</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: the script body may not use module loading through <code>import()</code>; it has no direct filesystem or shell access, and the agents perform reads, writes and commands. By default up to 16 agents run concurrently (fewer on constrained CPUs; configurable through the existing maximum-concurrent-agent setting), one <code>parallel()</code> or <code>pipeline()</code> call accepts at most 4,096 items, and a single run contains at most 1,000 agents to bound runaway work.</td>
+</tr>
+<tr>
+<td>doc_workflow_stall_restart_attempts_and_null_result</td>
+<td>Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: an agent whose output stops arriving restarts from the same prompt; the new attempt omits the stalled transcript, files already changed remain changed, and spent tokens remain in the run total. The agent restarts at most five manual or automatic restarts; a sixth stalled or lost-reply attempt fails the <code>agent()</code> call. Inside <code>parallel()</code> or <code>pipeline()</code>, the run continues with <code>null</code> for that result; a directly awaited agent() failure ends the run. Per-agent <code>stallMs</code> or <code>CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS</code> widens the stall window; waiting on an own tool call or usage-limit reset does not count toward it.</td>
+</tr>
+<tr>
+<td>doc_workflow_large_run_advisory_warning</td>
+<td>Workflow large-run advisory warning: agent count and projected token threshold</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: a run that schedules more than 25 agents, or whose projected token total passes 1.5 million, shows a <code>Large workflow</code> warning in the task panel and <code>/workflows</code> view. The warning is advisory only: it does not pause or limit the run. A user-selected size guideline replaces the 25-agent threshold; sessions with ultracode enabled do not show the warning because large runs are already opted into.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -7397,6 +7427,18 @@
 <td>official-doc-derived</td>
 <td>Official glossary: commands run inside an upfront-defined boundary; sandboxing is a separate layer from permission rules. Existing sandbox records break out filesystem isolation, protected paths, network isolation, OS enforcement, credential masking, excluded commands and unavailable-fail behavior.</td>
 </tr>
+<tr>
+<td>doc_workflow_deterministic_timestamps_randomness_boundary</td>
+<td>Workflow deterministic replay: Date.now, Math.random and no-arg Date throw</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: <code>Date.now()</code>, <code>Math.random()</code>, and a no-argument <code>new Date()</code> throw inside the workflow script so a relaunched run repeats the same <code>agent()</code> calls. Pass any required timestamp or random value through <code>args</code> instead of reading nondeterministic runtime APIs in the script.</td>
+</tr>
+<tr>
+<td>doc_workflow_save_symlink_guard</td>
+<td>Workflow save symlink guard for project and personal locations</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: before writing a saved workflow, Claude Code checks symlinks and shows an error rather than writing through one. In the project location it refuses if <code>.claude</code>, <code>.claude/workflows</code>, or the target file is a symlink; in the personal home location it refuses only when the target file itself is a symlink, leaving a dotfiles-managed <code>~/.claude</code> directory usable.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -7625,6 +7667,12 @@
 <td>Default model selection steps to an available older model instead of stopping on error</td>
 <td>official-doc-derived</td>
 <td>Changelog 2.1.332: --model default and a Default pick move to an older model when the requested model is unavailable; in auto mode, step-downs are limited to models auto mode accepts. This records public selection fallback behavior, not an unlisted model route.</td>
+</tr>
+<tr>
+<td>doc_workflow_agent_model_selection_and_allowlist_substitution</td>
+<td>Workflow agent model selection order and allowlist substitution</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: a workflow agent chooses its model in the same order as subagents; a model named by the script stage counts as the per-invocation model, and otherwise the agent runs on the session model. When an <code>availableModels</code> allowlist blocks the requested script-stage model, the agent runs on a substituted model following the same substitution rules as subagents.</td>
 </tr>
 </tbody>
 </table>
@@ -9426,6 +9474,12 @@
 <td>official-doc-derived</td>
 <td>Official dependencies documentation: a bare dependency string follows the version supplied by its marketplace; an object pins name, semver range such as ^2.0 or ~2.1.0, and optional marketplace. Pre-release ranges require an explicit pre-release suffix; cross-marketplace resolution follows an allowlist.</td>
 </tr>
+<tr>
+<td>doc_plugin_workflow_namespaced_command</td>
+<td>Plugin workflow namespaced command: <code>&lt;plugin-name&gt;:&lt;workflow-name&gt;</code></td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: plugin workflows are placed in the plugin-root <code>workflows/</code> directory or referenced by the plugin manifest <code>workflows</code> field. Plugin workflows are namespaced by plugin name: a plugin named <code>acme-tools</code> whose script <code>meta.name</code> is <code>release-audit</code> runs as <code>/acme-tools:release-audit</code>.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="session">Session<a class="headerlink" href="#session" title="Permanent link">&para;</a></h2>
@@ -10267,6 +10321,12 @@
 <td>official-doc-derived</td>
 <td>Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session.</td>
 </tr>
+<tr>
+<td>doc_workflow_usage_limit_pause_scope</td>
+<td>Workflow usage-limit pause scope versus failing agent</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: an agent that reaches a claude.ai usage limit pauses rather than failing when the session is an eligible signed-in interactive terminal or local Code-tab session, <code>autoContinueAtUsageLimit</code> is enabled, the limit resets within the allowed window, and the run has not already waited twice. Non-interactive <code>-p</code>/Agent SDK sessions, background sessions, Remote Control or teammate sessions, SSH/WSL/Dispatch/scheduled-task sessions, corporate launcher sessions, and sessions with nonessential traffic disabled do not pause under these rules; on a third limit hit the agent fails.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -10639,6 +10699,18 @@
 <td>Bundled skills: prompt-based playbooks included with Claude Code</td>
 <td>official-doc-derived</td>
 <td>Official glossary: bundled skills such as /batch, /code-review, /debug and /loop differ from fixed-logic built-in commands; they give Claude a detailed prompt that can spawn agents, read files and adapt to the codebase.</td>
+</tr>
+<tr>
+<td>doc_workflow_saved_meta_block_and_body</td>
+<td>Saved workflow <code>meta</code> block, JavaScript body and helper functions</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: a saved .js workflow begins with an <code>export const meta</code> object literal containing name and description; the plain-JavaScript body orchestrates agents with <code>agent()</code>, <code>pipeline()</code>, and <code>parallel()</code>, and may also call <code>phase()</code> for titled progress groups, <code>log()</code> for messages, and read the global <code>args</code>. Non-literal values in <code>meta</code> remove <code>/&lt;name&gt;</code> autocomplete; body syntax errors are reported when the workflow runs.</td>
+</tr>
+<tr>
+<td>doc_workflow_name_scope_project_personal_precedence</td>
+<td>Project and personal workflow loading: nearest project directory, project wins on name clash</td>
+<td>official-public-docs-derived</td>
+<td>Official workflows documentation: in a monorepo with several <code>.claude/</code> directories, saving to the project location writes to the closest existing <code>.claude/workflows/</code> between the working directory and repository root, or the root if none exists. Project workflows load from every such directory along the path; when two project entries define the same name, the one nearest the working directory runs. If a project workflow and a personal workflow share a name, the project workflow runs.</td>
 </tr>
 </tbody>
 </table>
@@ -33556,6 +33628,78 @@
 <td>集成</td>
 <td>Claude Agent SDK (Python wrapper)</td>
 <td>SDK runtime prerequisites hang on the Python SDK anchor; TypeScript runtime and package are recorded in attributes.</td>
+</tr>
+<tr>
+<td>Workflow runtime isolated script environment and retained script file</td>
+<td>依赖</td>
+<td>Workflow 动态工作流工具</td>
+<td>Runtime isolation hangs on the existing Workflow tool anchor.</td>
+</tr>
+<tr>
+<td>Saved workflow <code>meta</code> block, JavaScript body and helper functions</td>
+<td>集成关联</td>
+<td>可复用技能工作流</td>
+<td>Saved script structure hangs on the existing reusable workflow skill anchor.</td>
+</tr>
+<tr>
+<td>Workflow deterministic replay: Date.now, Math.random and no-arg Date throw</td>
+<td>受边界约束</td>
+<td>会话恢复 Resume/Continue</td>
+<td>Replay determinism hangs on the existing session resume anchor.</td>
+</tr>
+<tr>
+<td>Workflow script caps: agent count, concurrent agents and list-item length</td>
+<td>集成关联</td>
+<td>Concurrent subagent limit and <code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code></td>
+<td>Script caps hang on the existing concurrent subagent limit anchor.</td>
+</tr>
+<tr>
+<td>Workflow agent schema: self-contradiction checked before start; validation retries before failure</td>
+<td>集成关联</td>
+<td>Structured output validation re-prompts and returns error after retry limit</td>
+<td>Workflow schema checks hang on the existing structured-output retry anchor.</td>
+</tr>
+<tr>
+<td>Workflow usage-limit pause scope versus failing agent</td>
+<td>依赖</td>
+<td>Workflow 动态工作流工具</td>
+<td>Pause eligibility hangs on the existing Workflow tool anchor.</td>
+</tr>
+<tr>
+<td>Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result</td>
+<td>依赖</td>
+<td>Workflow 动态工作流工具</td>
+<td>Stall restart semantics hang on the existing Workflow tool anchor.</td>
+</tr>
+<tr>
+<td>Workflow large-run advisory warning: agent count and projected token threshold</td>
+<td>提供能力</td>
+<td>工作流代理规模指引（size guideline）</td>
+<td>Advisory warning hangs on the existing workflow size guideline anchor.</td>
+</tr>
+<tr>
+<td>Workflow agent model selection order and allowlist substitution</td>
+<td>集成关联</td>
+<td>工作流扇出提示缓存（Prompt caching in a fan-out）</td>
+<td>Workflow model selection hangs on the existing workflow fan-out anchor.</td>
+</tr>
+<tr>
+<td>Workflow save symlink guard for project and personal locations</td>
+<td>受边界约束</td>
+<td>保存并复用工作流（Save the workflow for reuse）</td>
+<td>Save symlink guard hangs on the existing saved-workflow anchor.</td>
+</tr>
+<tr>
+<td>Project and personal workflow loading: nearest project directory, project wins on name clash</td>
+<td>集成关联</td>
+<td>保存并复用工作流（Save the workflow for reuse）</td>
+<td>Name-scope resolution hangs on the existing saved-workflow anchor.</td>
+</tr>
+<tr>
+<td>Plugin workflow namespaced command: <code>&lt;plugin-name&gt;:&lt;workflow-name&gt;</code></td>
+<td>捆绑</td>
+<td>经插件分发工作流（Distribute a workflow in a plugin）</td>
+<td>Namespaced plugin command hangs on the existing plugin distribution anchor.</td>
 </tr>
 </tbody>
 </table>
