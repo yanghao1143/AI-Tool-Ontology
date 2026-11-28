@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1762** 个实例、**3307** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1768** 个实例、**3315** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -20,6 +20,7 @@
 | doc_team_teammate_early_stop_recovery | 队友遇错提前停止的恢复与替换边界 | proprietary-all-rights-reserved | 队友遇到错误后可能停止而不是自动恢复；可在代理面板查看输出后追加指令，或派生替换队友继续工作；进程内等待重试的队友收到消息会立即重试。 |
 | doc_desktop_platform_installers | Claude Desktop 平台安装包：macOS / Windows / Linux beta | proprietary-all-rights-reserved | 官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。 |
 | entry_2_1_321_remote_control_settings_file_argument | claude remote-control --settings：为启动的每个会话应用设置文件 | official-document-derived-entry | claude remote-control 支持 --settings <file>；该设置文件应用到其启动的每个会话。文件变更后，在重启 remote-control 之前不会启动新会话。 |
+| doc_managed_agents_runner_ownership_boundary | Managed Agents 运行主体与内置能力选型边界 | official-public-docs-derived | Agent SDK、CLI、Client SDK 与 Managed Agents 的区别在于谁运行代理、内置哪些能力以及接入方式；Managed Agents 表示由托管侧运行代理，与进程内嵌入应用的 SDK 形态区分。 |
 
 ## 代理 SDK
 
@@ -1154,6 +1155,10 @@
 | change_hooks_menu_grouped_by_event_single_list | /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 | changelog-derived | /hooks 菜单原先需要多层回车才能查看配置 Hook；改动后打开一个按事件分组的 Hook 列表，查看某条 Hook 只需一次回车。 |
 | improve_hook_feedback_spinner_elapsed_time_esc_cancel | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | changelog-derived | Hook 反馈改进：SessionStart、UserPromptSubmit、PreToolUse 与 SessionEnd 运行期间，加载指示器显示已用时间；等待 SessionStart Hook 的提示可用 Esc 取消。 |
 | entry_2_1_328_mcp_tool_hook_on_failure_block | mcp_tool Hook：onFailure=block 在调用失败时阻断动作 | official-document-derived-entry | mcp_tool Hook 与 command、HTTP Hook 一样支持 onFailure: block；Hook 调用失败时阻断对应动作，避免在失败未处理时继续执行。 |
+| doc_http_hook_endpoint | HTTP Hook 远端端点处理器（HTTP hooks） | official-public-docs-derived | Hook 处理器可指向 HTTP 端点；该通道与命令、MCP 工具、提示或子代理处理器并列，由 Hook 生命周期事件触发，请求与响应按 Hook 输入输出格式处理。 |
+| doc_hook_common_handler_fields | Hook 处理器公共字段（Common fields） | official-public-docs-derived | 各类 Hook 处理器共享配置字段，与命令、HTTP、MCP 工具、提示/代理等特定字段分开；公共字段描述事件匹配、处理器位置与执行控制等通用配置。 |
+| doc_hook_prompt_agent_handler_fields | Prompt / Agent Hook 处理器字段 | official-public-docs-derived | 提示型与代理型 Hook 的专用字段分组，用于描述提示或子代理处理器如何参与 Hook 事件；其专用字段与命令/HTTP/MCP 工具字段区分。 |
+| doc_hook_io_exit_code_contract | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | official-public-docs-derived | Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。 |
 
 ## MemoryFile
 
@@ -5025,6 +5030,14 @@
 | Artifact 工具支持 .docx 资产上传 | 暴露能力 | Artifact 制品发布工具 | 资产格式能力挂载到既有 Artifact 工具；不记录文件内部段落、表格或样式。 |
 | Product | instance of | claude remote-control --settings：为启动的每个会话应用设置文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | claude remote-control --settings：为启动的每个会话应用设置文件 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 参数属于 Remote Control 表面与会话设置作用域；设置文件内容不纳入本体。 |
+| HTTP Hook 远端端点处理器（HTTP hooks） | 经由协议连通 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | HTTP 端点是 Hook 处理器类型之一 |
+| HTTP Hook 远端端点处理器（HTTP hooks） | 经由协议连通 | Model Context Protocol (MCP) | Hook 文档将 HTTP 端点与 MCP 工具处理器并列；本边界不把 HTTP Hook 等同于 MCP 协议 |
+| Hook 处理器公共字段（Common fields） | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 公共字段适用于各类 Hook 处理器配置 |
+| Prompt / Agent Hook 处理器字段 | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 提示/代理专用字段属于 Hook 处理器配置分组 |
+| Hook 输入输出与退出码契约（JSON input/output、Exit code output） | 受边界约束 | Exit code 2 阻塞能力矩阵（按事件区分） | 退出码 2 的阻塞语义受事件矩阵约束 |
+| Hook 输入输出与退出码契约（JSON input/output、Exit code output） | 集成 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | JSON 输出决策格式与退出码契约衔接 |
+| MDM 策略作为托管设置来源 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | MDM 策略归入组织托管设置来源层 |
+| Managed Agents 运行主体与内置能力选型边界 | 集成 | Managed Agents 托管代理 | 条目描述 Managed Agents 在 SDK/CLI/Client SDK 选型中的运行主体边界 |
 
 ## 边界规则
 

@@ -2246,6 +2246,38 @@ cc:doc_gitlab_mr_issue_project_aware_behavior a cc:CIIntegration ;
     cc:rel_integrates_with cc:ci_gitlab_pipeline ;
     cc:source "https://code.claude.com/docs/en/gitlab-ci-cd" .
 
+cc:doc_hook_common_handler_fields a cc:HookEvent ;
+    rdfs:label "Hook 处理器公共字段（Common fields）" ;
+    rdfs:comment "各类 Hook 处理器共享配置字段，与命令、HTTP、MCP 工具、提示/代理等特定字段分开；公共字段描述事件匹配、处理器位置与执行控制等通用配置。" ;
+    cc:attribute_area "hook-configuration" ;
+    cc:attribute_section "Common fields" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "公共字段适用于各类 Hook 处理器配置" ;
+    cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
+    rdfs:label "Hook 输入输出与退出码契约（JSON input/output、Exit code output）" ;
+    rdfs:comment "Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。" ;
+    cc:attribute_area "hook-io" ;
+    cc:attribute_contract "JSON input/output; exit code output" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "退出码 2 的阻塞语义受事件矩阵约束" ;
+    cc:note_integrates_with "JSON 输出决策格式与退出码契约衔接" ;
+    cc:rel_constrained_by cc:hook_exit2_block_matrix ;
+    cc:rel_integrates_with cc:hook_decision_output_format_compat ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_prompt_agent_handler_fields a cc:HookEvent ;
+    rdfs:label "Prompt / Agent Hook 处理器字段" ;
+    rdfs:comment "提示型与代理型 Hook 的专用字段分组，用于描述提示或子代理处理器如何参与 Hook 事件；其专用字段与命令/HTTP/MCP 工具字段区分。" ;
+    cc:attribute_area "hook-configuration" ;
+    cc:attribute_section "Prompt and agent hook fields" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "提示/代理专用字段属于 Hook 处理器配置分组" ;
+    cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
 cc:doc_hook_session_start_persist_env_file a cc:Capability ;
     rdfs:label "SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量" ;
     rdfs:comment "SessionStart 钩子可访问 CLAUDE_ENV_FILE 文件路径，把后续会话 shell 命令所需环境变量写入 export 语句；应使用追加方式保留其他钩子设置的变量。该条目只记录公开环境文件边界，不推断内部进程实现。" ;
@@ -2265,6 +2297,18 @@ cc:doc_hook_session_start_reload_skills a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "技能重扫机制属于 Skills、Hooks 与插件协同能力。" ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_http_hook_endpoint a cc:HookEvent ;
+    rdfs:label "HTTP Hook 远端端点处理器（HTTP hooks）" ;
+    rdfs:comment "Hook 处理器可指向 HTTP 端点；该通道与命令、MCP 工具、提示或子代理处理器并列，由 Hook 生命周期事件触发，请求与响应按 Hook 输入输出格式处理。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_handler_kind "http-endpoint" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "HTTP 端点是 Hook 处理器类型之一",
+        "Hook 文档将 HTTP 端点与 MCP 工具处理器并列；本边界不把 HTTP Hook 等同于 MCP 协议" ;
+    cc:rel_connects_via cc:hook_handler_types,
+        cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_jetbrains_diagnostic_sharing_get_diagnostics a cc:Tool ;
@@ -2365,6 +2409,16 @@ cc:doc_lsp_plugin_server_install_boundary a cc:SecurityBoundary ;
     cc:note_integrates_with "挂载到既有工具或工作流锚点" ;
     cc:rel_integrates_with cc:tool_lsp ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_managed_agents_runner_ownership_boundary a cc:Product ;
+    rdfs:label "Managed Agents 运行主体与内置能力选型边界" ;
+    rdfs:comment "Agent SDK、CLI、Client SDK 与 Managed Agents 的区别在于谁运行代理、内置哪些能力以及接入方式；Managed Agents 表示由托管侧运行代理，与进程内嵌入应用的 SDK 形态区分。" ;
+    cc:attribute_area "agent-sdk-selection" ;
+    cc:attribute_comparison_dimensions "['runner ownership', 'built-in capabilities', 'access interface']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "条目描述 Managed Agents 在 SDK/CLI/Client SDK 选型中的运行主体边界" ;
+    cc:rel_integrates_with cc:managed_agents ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:doc_mcp_cached_tool_list_status a cc:Protocol ;
     rdfs:label "MCP 服务器缓存工具列表状态（cached）" ;
@@ -2469,6 +2523,16 @@ cc:doc_mcp_tool_call_timeout a cc:PermissionBoundary ;
     cc:note_constrained_by "MCP 工具调用超时与权限规则共同约束调用边界" ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mdm_policy_managed_settings_source a cc:PermissionBoundary ;
+    rdfs:label "MDM 策略作为托管设置来源" ;
+    rdfs:comment "组织托管设置可来自 managed-settings.json、MDM 策略或 claude.ai 控制台服务端托管配置；MDM 策略属于组织部署的托管层，用户不可直接创建或编辑。" ;
+    cc:attribute_area "settings-precedence" ;
+    cc:attribute_managed_sources "['managed-settings.json', 'MDM policy', 'server-managed settings']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "MDM 策略归入组织托管设置来源层" ;
+    cc:rel_constrained_by cc:settings_managed ;
+    cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:doc_memory_agents_md_hook_import_add_dir_difference a cc:MemoryFile ;
     rdfs:label "设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异" ;
@@ -9420,18 +9484,6 @@ cc:hook_cwd_changed a cc:HookEvent ;
     cc:note_integrates_with "目录变更事件归属生命周期钩子" ;
     cc:rel_integrates_with cc:hook_lifecycle .
 
-cc:hook_decision_output_format_compat a cc:HookEvent ;
-    rdfs:label "PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容" ;
-    rdfs:comment "官方 Hooks 文档：PreToolUse 早期使用顶层 decision 与 reason 字段；现已弃用，应使用 hookSpecificOutput.permissionDecision 与 permissionDecisionReason；旧值 approve/block 映射为 allow/deny。PostToolUse、Stop 等其他事件继续使用顶层 decision/reason 格式。" ;
-    cc:attribute_area "hook-decision" ;
-    cc:attribute_doc_concept "output-format-compatibility" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "决策格式兼容不改变 deny/defer/ask/allow 的优先级顺序",
-        "旧版与新版字段过渡规则作用于 PreToolUse 事件" ;
-    cc:rel_integrates_with cc:hook_decision_precedence,
-        cc:hook_pre_tool_use ;
-    cc:source "https://code.claude.com/docs/en/hooks" .
-
 cc:hook_directory_added a cc:HookEvent ;
     rdfs:label "DirectoryAdded 工作目录添加事件" ;
     rdfs:comment "会话中途经 /add-dir 或 SDK register_repo_root 控制请求添加工作目录时触发；按 slash_command 或 register_repo_root 匹配" ;
@@ -9473,13 +9525,6 @@ cc:hook_event_user_prompt_expansion a cc:HookEvent ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "提示词展开事件属 Hooks 能力组" ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory .
-
-cc:hook_exit2_block_matrix a cc:HookEvent ;
-    rdfs:label "Exit code 2 阻塞能力矩阵（按事件区分）" ;
-    rdfs:comment "PreToolUse/UserPromptSubmit/Stop/SubagentStop/TaskCreated 等可阻断；PostToolUse/Notification/SessionEnd 等已发生或不可阻止，退出码仅回显 stderr；PermissionDenied 用 JSON retry 控制重试" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "阻塞能力受权限沙箱边界约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:hook_file_changed a cc:HookEvent ;
     rdfs:label "FileChanged" ;
@@ -13192,6 +13237,18 @@ cc:hook_cadence_session a cc:HookEvent ;
     cc:note_integrates_with "会话级节奏承载 SessionStart 事件" ;
     cc:rel_integrates_with cc:hook_session_start .
 
+cc:hook_decision_output_format_compat a cc:HookEvent ;
+    rdfs:label "PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容" ;
+    rdfs:comment "官方 Hooks 文档：PreToolUse 早期使用顶层 decision 与 reason 字段；现已弃用，应使用 hookSpecificOutput.permissionDecision 与 permissionDecisionReason；旧值 approve/block 映射为 allow/deny。PostToolUse、Stop 等其他事件继续使用顶层 decision/reason 格式。" ;
+    cc:attribute_area "hook-decision" ;
+    cc:attribute_doc_concept "output-format-compatibility" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "决策格式兼容不改变 deny/defer/ask/allow 的优先级顺序",
+        "旧版与新版字段过渡规则作用于 PreToolUse 事件" ;
+    cc:rel_integrates_with cc:hook_decision_precedence,
+        cc:hook_pre_tool_use ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
 cc:hook_decision_precedence a cc:Capability ;
     rdfs:label "Hook 决策优先级 deny > defer > ask > allow" ;
     rdfs:comment "多个 PreToolUse Hook 返回不同决策时按 deny 优先；退出码 2 等同 deny，stderr 作为拒绝原因；ask 提示标注来源 [settings]/[plugin:name]/[skill]" ;
@@ -13212,6 +13269,13 @@ cc:hook_event_post_tool_use_failure a cc:HookEvent ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "失败后事件属 Hooks 能力组" ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory .
+
+cc:hook_exit2_block_matrix a cc:HookEvent ;
+    rdfs:label "Exit code 2 阻塞能力矩阵（按事件区分）" ;
+    rdfs:comment "PreToolUse/UserPromptSubmit/Stop/SubagentStop/TaskCreated 等可阻断；PostToolUse/Notification/SessionEnd 等已发生或不可阻止，退出码仅回显 stderr；PermissionDenied 用 JSON retry 控制重试" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "阻塞能力受权限沙箱边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:hook_if_field a cc:HookEvent ;
     rdfs:label "Hook 处理器 if 字段按权限规则语法过滤工具参数" ;
@@ -14462,28 +14526,12 @@ cc:hook_event_permission_denied a cc:HookEvent ;
     cc:note_constrained_by "拒绝事件与重试标志属权限审批流程" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:hook_handler_types a cc:Capability ;
-    rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
-    rdfs:comment "命中匹配组后运行的处理器形态；命令经 stdin 收 JSON 输入，HTTP 经 POST 请求体；处理器可检查输入、采取动作并返回决策" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "处理器挂载在匹配组之下" ;
-    cc:rel_integrates_with cc:hook_matcher_group .
-
 cc:hook_worktree_create a cc:HookEvent ;
     rdfs:label "WorktreeCreate 工作树创建事件" ;
     rdfs:comment "经 --worktree、isolation: worktree 或后台会话创建 git worktree 时触发；替代默认 git 行为" ;
     cc:licenseStatus "能力派生" ;
     cc:note_integrates_with "worktree 创建事件与进入 worktree 工具衔接" ;
     cc:rel_integrates_with cc:tool_enter_worktree .
-
-cc:managed_agents a cc:Product ;
-    rdfs:label "Managed Agents 托管代理" ;
-    rdfs:comment "Anthropic 托管的代理 harness，运行代理循环；会话位于 Anthropic 托管云沙箱或自托管沙箱；可经语言 SDK、ant CLI 或 REST API 调用。" ;
-    cc:licenseStatus "proprietary-model-weights-not-published" ;
-    cc:note_constrained_by "托管与自托管沙箱构成执行隔离边界" ;
-    cc:note_depends_on "托管 harness 依托 Claude 模型服务运行" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_depends_on cc:model_service_claude .
 
 cc:mcp_oauth_signin a cc:Protocol ;
     rdfs:label "MCP OAuth 浏览器登录流程与静态 Token Header 备选" ;
@@ -14957,6 +15005,15 @@ cc:hook_event_permission_request a cc:HookEvent ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "权限请求事件受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:managed_agents a cc:Product ;
+    rdfs:label "Managed Agents 托管代理" ;
+    rdfs:comment "Anthropic 托管的代理 harness，运行代理循环；会话位于 Anthropic 托管云沙箱或自托管沙箱；可经语言 SDK、ant CLI 或 REST API 调用。" ;
+    cc:licenseStatus "proprietary-model-weights-not-published" ;
+    cc:note_constrained_by "托管与自托管沙箱构成执行隔离边界" ;
+    cc:note_depends_on "托管 harness 依托 Claude 模型服务运行" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_depends_on cc:model_service_claude .
 
 cc:mcp_scope_project_file a cc:Capability ;
     rdfs:label "项目级 MCP 配置 .mcp.json（团队共享与审批）" ;
@@ -15449,6 +15506,13 @@ cc:cli_cmd_gateway a cc:Capability ;
     cc:note_connects_via "网关服务经由模型服务通道部署" ;
     cc:rel_connects_via cc:model_service_claude .
 
+cc:hook_handler_types a cc:Capability ;
+    rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
+    rdfs:comment "命中匹配组后运行的处理器形态；命令经 stdin 收 JSON 输入，HTTP 经 POST 请求体；处理器可检查输入、采取动作并返回决策" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "处理器挂载在匹配组之下" ;
+    cc:rel_integrates_with cc:hook_matcher_group .
+
 cc:install_native_script a cc:RepositoryArtifact ;
     rdfs:label "原生安装脚本（install.sh / install.ps1 / install.cmd）" ;
     rdfs:comment "官方推荐安装渠道；macOS/Linux/WSL 用 curl 脚本，Windows PowerShell 与 CMD 分别提供脚本；安装完成后 claude --version 校验" ;
@@ -15879,21 +15943,6 @@ cc:tool_plugin_skill a cc:Capability ;
     rdfs:comment "Skill 执行可复用工作流；ListSkills/SearchSkills/ListPlugins/SearchPlugins 检索技能和插件。" ;
     cc:licenseStatus "extension-tool" .
 
-cc:Product a owl:Class ;
-    rdfs:label "产品/运行形态" ;
-    cc:rel_instance_of cc:chan_channels,
-        cc:chan_dispatch,
-        cc:chan_remote_control,
-        cc:claude_code_cli,
-        cc:claude_code_ide_extensions,
-        cc:community_reimpl,
-        cc:doc_desktop_platform_installers,
-        cc:doc_team_teammate_early_stop_recovery,
-        cc:entry_2_1_321_remote_control_settings_file_argument,
-        cc:managed_agents,
-        cc:sdk_comparison_cli_client_managed,
-        cc:team_split_pane_mode .
-
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库/分发制品" ;
     cc:rel_instance_of cc:doc_claude_approvals_policy_file,
@@ -15943,6 +15992,22 @@ cc:tool_web_fetch a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "外部内容获取与工具通道并列于外部资源访问" ;
     cc:rel_integrates_with cc:cap_mcp_tools .
+
+cc:Product a owl:Class ;
+    rdfs:label "产品/运行形态" ;
+    cc:rel_instance_of cc:chan_channels,
+        cc:chan_dispatch,
+        cc:chan_remote_control,
+        cc:claude_code_cli,
+        cc:claude_code_ide_extensions,
+        cc:community_reimpl,
+        cc:doc_desktop_platform_installers,
+        cc:doc_managed_agents_runner_ownership_boundary,
+        cc:doc_team_teammate_early_stop_recovery,
+        cc:entry_2_1_321_remote_control_settings_file_argument,
+        cc:managed_agents,
+        cc:sdk_comparison_cli_client_managed,
+        cc:team_split_pane_mode .
 
 cc:agent_sdk_typescript a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (TypeScript)" ;
@@ -16693,6 +16758,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_mcp_oauth_pinned_scopes,
         cc:doc_mcp_project_server_trust_approvals,
         cc:doc_mcp_tool_call_timeout,
+        cc:doc_mdm_policy_managed_settings_source,
         cc:doc_memory_retention_sweep_boundary,
         cc:doc_mod_tool_call_pending_approval,
         cc:doc_non_utf8_file_edit_refusal,
@@ -16751,84 +16817,6 @@ cc:PermissionBoundary a owl:Class ;
         cc:subagent_background_tool_removal_filter,
         cc:subagent_inherited_tool_pool_first_filter,
         cc:team_mailbox_delivery_write_success .
-
-cc:HookEvent a owl:Class ;
-    rdfs:label "HookEvent" ;
-    cc:rel_instance_of cc:builtin_web_fetch_subagent_hook_scope,
-        cc:change_hooks_menu_grouped_by_event_single_list,
-        cc:cli_flag_include_hook_events,
-        cc:doc_self_hosted_checkout_lifecycle_hook,
-        cc:doc_self_hosted_post_session_lifecycle_hook,
-        cc:doc_subagent_project_hooks,
-        cc:doc_team_hooks_quality_gates,
-        cc:entry_2_1_328_mcp_tool_hook_on_failure_block,
-        cc:entry_2_1_331_permissiondenied_retry_only_requested_call,
-        cc:entry_2_1_332_hook_output_infinite_memory_freeze_fix,
-        cc:feat_idle_prompt_hook_background,
-        cc:feat_instructions_loaded_agent_fields,
-        cc:fix_elicitation_block_decision_declined,
-        cc:fix_hook_summary_internal_callback_count,
-        cc:fix_plugin_toolcall_hook_worktree_subagent,
-        cc:fix_prompt_hint_selected_text_fullscreen_label,
-        cc:fix_subagent_compaction_hook_missing_agent_fields,
-        cc:fix_synced_plugin_sessionstart_hook_cloud,
-        cc:fix_tool_hook_nontext_object_api_400,
-        cc:fix_unanswered_permission_tool_decision_event,
-        cc:hook_cadence_session,
-        cc:hook_cadence_toolcall,
-        cc:hook_cadence_turn,
-        cc:hook_config_change,
-        cc:hook_cwd_changed,
-        cc:hook_decision_output_format_compat,
-        cc:hook_directory_added,
-        cc:hook_elicitation,
-        cc:hook_elicitation_result,
-        cc:hook_event_handler_type_support_matrix,
-        cc:hook_event_permission_denied,
-        cc:hook_event_permission_request,
-        cc:hook_event_post_tool_batch,
-        cc:hook_event_post_tool_use_failure,
-        cc:hook_event_user_prompt_expansion,
-        cc:hook_exit2_block_matrix,
-        cc:hook_file_changed,
-        cc:hook_if_field,
-        cc:hook_instructions_loaded,
-        cc:hook_matcher_field,
-        cc:hook_matcher_regex,
-        cc:hook_message_display,
-        cc:hook_notification,
-        cc:hook_notification_matcher_type_values,
-        cc:hook_permission,
-        cc:hook_permission_agent_type_exclusion,
-        cc:hook_post_compact,
-        cc:hook_post_model_switch,
-        cc:hook_post_tool_use,
-        cc:hook_pre_compact,
-        cc:hook_pre_model_switch,
-        cc:hook_pre_skill_shell,
-        cc:hook_pre_skill_shell_refusal,
-        cc:hook_pre_tool_use,
-        cc:hook_pretooluse_serialize_block,
-        cc:hook_session_end,
-        cc:hook_session_start,
-        cc:hook_session_start_async,
-        cc:hook_setup_lifecycle_matcher,
-        cc:hook_stop,
-        cc:hook_stop_failure,
-        cc:hook_subagent_start,
-        cc:hook_subagent_stop,
-        cc:hook_subagent_stop_input,
-        cc:hook_task_completed,
-        cc:hook_task_created,
-        cc:hook_teammate_idle,
-        cc:hook_user_prompt,
-        cc:hook_user_prompt_submit,
-        cc:hook_worktree_create,
-        cc:hook_worktree_remove,
-        cc:improve_hook_feedback_spinner_elapsed_time_esc_cancel,
-        cc:improvement_hook_overflow_large_log_truncation,
-        cc:mcp_tool_hooks_wait_connecting,
-        cc:subagent_stop_parent_scoped_task_arrays .
 
 cc:PermissionMode a owl:Class ;
     rdfs:label "PermissionMode" ;
@@ -16908,6 +16896,88 @@ cc:PermissionMode a owl:Class ;
         cc:setting_block_writes_outside,
         cc:setting_chrome_mcp_allow,
         cc:setting_deny_instead_prompting .
+
+cc:HookEvent a owl:Class ;
+    rdfs:label "HookEvent" ;
+    cc:rel_instance_of cc:builtin_web_fetch_subagent_hook_scope,
+        cc:change_hooks_menu_grouped_by_event_single_list,
+        cc:cli_flag_include_hook_events,
+        cc:doc_hook_common_handler_fields,
+        cc:doc_hook_io_exit_code_contract,
+        cc:doc_hook_prompt_agent_handler_fields,
+        cc:doc_http_hook_endpoint,
+        cc:doc_self_hosted_checkout_lifecycle_hook,
+        cc:doc_self_hosted_post_session_lifecycle_hook,
+        cc:doc_subagent_project_hooks,
+        cc:doc_team_hooks_quality_gates,
+        cc:entry_2_1_328_mcp_tool_hook_on_failure_block,
+        cc:entry_2_1_331_permissiondenied_retry_only_requested_call,
+        cc:entry_2_1_332_hook_output_infinite_memory_freeze_fix,
+        cc:feat_idle_prompt_hook_background,
+        cc:feat_instructions_loaded_agent_fields,
+        cc:fix_elicitation_block_decision_declined,
+        cc:fix_hook_summary_internal_callback_count,
+        cc:fix_plugin_toolcall_hook_worktree_subagent,
+        cc:fix_prompt_hint_selected_text_fullscreen_label,
+        cc:fix_subagent_compaction_hook_missing_agent_fields,
+        cc:fix_synced_plugin_sessionstart_hook_cloud,
+        cc:fix_tool_hook_nontext_object_api_400,
+        cc:fix_unanswered_permission_tool_decision_event,
+        cc:hook_cadence_session,
+        cc:hook_cadence_toolcall,
+        cc:hook_cadence_turn,
+        cc:hook_config_change,
+        cc:hook_cwd_changed,
+        cc:hook_decision_output_format_compat,
+        cc:hook_directory_added,
+        cc:hook_elicitation,
+        cc:hook_elicitation_result,
+        cc:hook_event_handler_type_support_matrix,
+        cc:hook_event_permission_denied,
+        cc:hook_event_permission_request,
+        cc:hook_event_post_tool_batch,
+        cc:hook_event_post_tool_use_failure,
+        cc:hook_event_user_prompt_expansion,
+        cc:hook_exit2_block_matrix,
+        cc:hook_file_changed,
+        cc:hook_if_field,
+        cc:hook_instructions_loaded,
+        cc:hook_matcher_field,
+        cc:hook_matcher_regex,
+        cc:hook_message_display,
+        cc:hook_notification,
+        cc:hook_notification_matcher_type_values,
+        cc:hook_permission,
+        cc:hook_permission_agent_type_exclusion,
+        cc:hook_post_compact,
+        cc:hook_post_model_switch,
+        cc:hook_post_tool_use,
+        cc:hook_pre_compact,
+        cc:hook_pre_model_switch,
+        cc:hook_pre_skill_shell,
+        cc:hook_pre_skill_shell_refusal,
+        cc:hook_pre_tool_use,
+        cc:hook_pretooluse_serialize_block,
+        cc:hook_session_end,
+        cc:hook_session_start,
+        cc:hook_session_start_async,
+        cc:hook_setup_lifecycle_matcher,
+        cc:hook_stop,
+        cc:hook_stop_failure,
+        cc:hook_subagent_start,
+        cc:hook_subagent_stop,
+        cc:hook_subagent_stop_input,
+        cc:hook_task_completed,
+        cc:hook_task_created,
+        cc:hook_teammate_idle,
+        cc:hook_user_prompt,
+        cc:hook_user_prompt_submit,
+        cc:hook_worktree_create,
+        cc:hook_worktree_remove,
+        cc:improve_hook_feedback_spinner_elapsed_time_esc_cancel,
+        cc:improvement_hook_overflow_large_log_truncation,
+        cc:mcp_tool_hooks_wait_connecting,
+        cc:subagent_stop_parent_scoped_task_arrays .
 
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
