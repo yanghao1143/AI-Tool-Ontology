@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1802** 个实例、**3370** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1808** 个实例、**3381** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -56,6 +56,8 @@
 | improve_sdk_liveness_ping_every_30_seconds | 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 | changelog-derived | 在 Anthropic API、AWS 上的 Claude Platform 与网关上，非流式回退请求期间若开启部分消息，改进后每 30 秒发送一次 ping 流事件以维持 SDK 活跃状态。 |
 | improve_sdk_headless_first_turn_skip_claude_md_lookup | SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 | changelog-derived | SDK 与无头（-p）使用的会话启动改进：首轮不再等待逐目录 CLAUDE.md 查找，缩短首轮启动路径。 |
 | doc_sdk_hosting_deployment | Agent SDK Hosting：宿主应用部署位置 | official-public-docs-derived | 官方 Agent SDK Deployment 分组下的 Hosting 条目：描述把 SDK 代理应用部署到宿主环境的位置与部署主题；SDK 库许可边界不覆盖模型服务与 Claude Code 二进制。 |
+| doc_sdk_sessionstore_external_adapter | SessionStore external transcript adapter interface | official-document-derived-entry | Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone. |
+| doc_sdk_structured_output_schema_runtime | Structured output JSON Schema, Zod and Pydantic schema boundary | official-document-derived-entry | Official structured-outputs reference: define JSON Schema for the required output shape; Zod on the TypeScript side or Pydantic on the Python side provides type-safe schema/object handling. This records schema definition and validation support, distinct from the existing SDK structured-output call interface. |
 
 ## 模型 Client SDK
 
@@ -924,6 +926,8 @@
 | entry_2_1_332_bg_subagent_lsp_plugin_active | Background subagent may use the LSP tool when an LSP plugin is active | official-document-derived-entry | Official changelog: background subagents previously could not use the LSP tool while an LSP plugin was active; the fixed behavior preserves the background-agent/tool boundary and separates this availability issue from plugin LSP server installation. |
 | entry_2_1_332_tasks_system_tasks_folded_row | /tasks folds Claude Code self-run background work under one System tasks row | official-document-derived-entry | Official changelog: /tasks groups work Claude Code runs for itself under a single “System tasks” row; Enter opens those tasks. This records a panel grouping/surface behavior, not a new agent runtime. |
 | entry_2_1_332_artifact_classifier_deferred_until_first_use | Classifier rules and the Artifact tool load lazily on first use rather than at startup | official-document-derived-entry | Official changelog startup improvement: classifier rules and the Artifact tool are loaded on first use rather than eagerly at startup. This records deferred loading behavior; it is not evidence that Artifact publishing or classifier checks are skipped. |
+| doc_sdk_tool_search_deferral_optimization_limit | Tool search on-demand deferral, discovery optimization and deployment limits | official-document-derived-entry | Official tool-search reference: tool search scales to many tools by discovering and loading definitions on demand, reducing context consumption and preserving selection accuracy for large tool catalogs. This records deferral behavior, optimization rationale, and deployment/model limits rather than an implementation of the search API. |
+| doc_sdk_otel_trace_link_enduser_and_export_control | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | official-document-derived-entry | Official observability reference: Agent SDK telemetry reaches an OTLP backend through CLI spans, metrics, and log events. This entry records trace-to-application linking, end-user attribution, tagging, and export-sensitive-data controls, complementing existing OpenTelemetry CLI events rather than duplicating event fields. |
 
 ## 安全与许可边界
 
@@ -1745,6 +1749,8 @@
 | entry_2_1_330_vscode_workflows_open_agent_map | VS Code /workflows：打开运行中工作流的代理地图 | official-document-derived-entry | VS Code 的 /workflows 命令打开代理地图，展示正在运行的工作流及其代理状态；与既有 Workflow 动态工作流工具组对应。 |
 | entry_2_1_323_artifact_docx_asset_upload | Artifact 工具支持 .docx 资产上传 | official-document-derived-entry | Artifact 工具的资产上传范围新增 .docx 文档；文档作为附件资产发布，其内容与生成过程不属于本体结构事实。 |
 | entry_2_1_332_listplugins_account_scope_description | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | official-document-derived-entry | Official changelog: ListPlugins tool description now states it lists plugins enabled on the claude.ai account, rather than plugins installed locally through /plugin. This models the listing-scope clarification, not an installation or synchronization rule. |
+| doc_sdk_custom_tool_annotation_and_access_policy | Agent SDK custom tool annotations and per-tool approval/access policy | official-document-derived-entry | Official custom-tools reference: a custom tool has name, description, input schema, and handler; SDK in-process MCP server registration wraps the tool. This entry records annotations and per-tool access/approval policy, separating custom tool definition from the general MCP protocol surface. |
+| doc_sdk_todo_lifecycle_and_progress_watch | Todo lifecycle states and structured progress-change observation | official-document-derived-entry | Official todo-tracking reference: in sessions with task-tracking tools, Claude keeps a written todo list and updates item status; lifecycle states are Created/pending, Activated/in_progress, Completed, and Removed/deleted. This records lifecycle and observation behavior alongside the existing Task/TodoWrite tool anchors. |
 
 ## 关系清单
 
@@ -5120,6 +5126,17 @@
 | ListPlugins 插件列表工具 | 集成 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | ListPlugins 工具锚点挂载账号与本地安装范围说明 |
 | Skill / Plugin 检索与执行 | 集成 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | 插件/技能能力分组挂载插件列举范围边界 |
 | Artifact 制品发布工具 | 集成 | Classifier rules and the Artifact tool load lazily on first use rather than at startup | Artifact 工具锚点挂载延迟加载边界 |
+| Claude Agent SDK (Python wrapper) | exposes | SessionStore external transcript adapter interface | Python Agent SDK exposes the SessionStore adapter capability |
+| Claude Agent SDK (TypeScript) | exposes | SessionStore external transcript adapter interface | TypeScript Agent SDK exposes the SessionStore adapter capability |
+| SDK 会话持久与恢复能力 | integrates_with | SessionStore external transcript adapter interface | Session persistence capability anchors external transcript adapter |
+| SDK 结构化输出接口 | integrates_with | Structured output JSON Schema, Zod and Pydantic schema boundary | Structured-output interface anchors schema/validation boundary |
+| SDK 外接 MCP 工具能力 | integrates_with | Agent SDK custom tool annotations and per-tool approval/access policy | SDK external-tool capability anchors custom tool policy record |
+| Agent SDK custom tool annotations and per-tool approval/access policy | connects_via | Model Context Protocol (MCP) | Custom tools are registered through the SDK in-process MCP server |
+| Task 任务清单工具组 | integrates_with | Todo lifecycle states and structured progress-change observation | Task tool group anchors todo lifecycle record |
+| TodoWrite 会话待办清单工具 | integrates_with | Todo lifecycle states and structured progress-change observation | TodoWrite anchors todo lifecycle and progress observation |
+| SDK 待办跟踪能力 | integrates_with | Todo lifecycle states and structured progress-change observation | SDK todo tracking capability anchors structured progress observation |
+| Tool search on-demand deferral, discovery optimization and deployment limits | depends_on | Agent SDK custom tool annotations and per-tool approval/access policy | Tool-search catalog applies to registered custom tools |
+| SDK 会话持久与恢复能力 | integrates_with | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control | Session/SDK telemetry anchor links external observability record |
 
 ## 边界规则
 

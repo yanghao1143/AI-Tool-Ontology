@@ -9052,6 +9052,36 @@
     rdfs:comment "Official changelog startup improvement: classifier rules and the Artifact tool are loaded on first use rather than eagerly at startup. This records deferred loading behavior; it is not evidence that Artifact publishing or classifier checks are skipped." ;
     :licenseStatus "official-document-derived-entry" .
 
+:doc_sdk_sessionstore_external_adapter a :AgentSDK ;
+    rdfs:label "SessionStore external transcript adapter interface" ;
+    rdfs:comment "Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_structured_output_schema_runtime a :AgentSDK ;
+    rdfs:label "Structured output JSON Schema, Zod and Pydantic schema boundary" ;
+    rdfs:comment "Official structured-outputs reference: define JSON Schema for the required output shape; Zod on the TypeScript side or Pydantic on the Python side provides type-safe schema/object handling. This records schema definition and validation support, distinct from the existing SDK structured-output call interface." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_custom_tool_annotation_and_access_policy a :Tool ;
+    rdfs:label "Agent SDK custom tool annotations and per-tool approval/access policy" ;
+    rdfs:comment "Official custom-tools reference: a custom tool has name, description, input schema, and handler; SDK in-process MCP server registration wraps the tool. This entry records annotations and per-tool access/approval policy, separating custom tool definition from the general MCP protocol surface." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_tool_search_deferral_optimization_limit a :Capability ;
+    rdfs:label "Tool search on-demand deferral, discovery optimization and deployment limits" ;
+    rdfs:comment "Official tool-search reference: tool search scales to many tools by discovering and loading definitions on demand, reducing context consumption and preserving selection accuracy for large tool catalogs. This records deferral behavior, optimization rationale, and deployment/model limits rather than an implementation of the search API." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_otel_trace_link_enduser_and_export_control a :Capability ;
+    rdfs:label "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control" ;
+    rdfs:comment "Official observability reference: Agent SDK telemetry reaches an OTLP backend through CLI spans, metrics, and log events. This entry records trace-to-application linking, end-user attribution, tagging, and export-sensitive-data controls, complementing existing OpenTelemetry CLI events rather than duplicating event fields." ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_sdk_todo_lifecycle_and_progress_watch a :Tool ;
+    rdfs:label "Todo lifecycle states and structured progress-change observation" ;
+    rdfs:comment "Official todo-tracking reference: in sessions with task-tracking tools, Claude keeps a written todo list and updates item status; lifecycle states are Created/pending, Activated/in_progress, Completed, and Removed/deleted. This records lifecycle and observation behavior alongside the existing Task/TodoWrite tool anchors." ;
+    :licenseStatus "official-document-derived-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -19161,3 +19191,36 @@
 
 :tool_artifact :integrates_with :entry_2_1_332_artifact_classifier_deferred_until_first_use ;
     :relationNote "Artifact 工具锚点挂载延迟加载边界" .
+
+:agent_sdk_python :exposes :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Python Agent SDK exposes the SessionStore adapter capability" .
+
+:agent_sdk_typescript :exposes :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "TypeScript Agent SDK exposes the SessionStore adapter capability" .
+
+:sdk_cap_sessions :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Session persistence capability anchors external transcript adapter" .
+
+:sdk_structured_output :integrates_with :doc_sdk_structured_output_schema_runtime ;
+    :relationNote "Structured-output interface anchors schema/validation boundary" .
+
+:sdk_external_tools_mcp :integrates_with :doc_sdk_custom_tool_annotation_and_access_policy ;
+    :relationNote "SDK external-tool capability anchors custom tool policy record" .
+
+:doc_sdk_custom_tool_annotation_and_access_policy :connects_via :mcp_protocol ;
+    :relationNote "Custom tools are registered through the SDK in-process MCP server" .
+
+:tool_task :integrates_with :doc_sdk_todo_lifecycle_and_progress_watch ;
+    :relationNote "Task tool group anchors todo lifecycle record" .
+
+:tool_todo_write :integrates_with :doc_sdk_todo_lifecycle_and_progress_watch ;
+    :relationNote "TodoWrite anchors todo lifecycle and progress observation" .
+
+:sdk_todos_track :integrates_with :doc_sdk_todo_lifecycle_and_progress_watch ;
+    :relationNote "SDK todo tracking capability anchors structured progress observation" .
+
+:doc_sdk_tool_search_deferral_optimization_limit :depends_on :doc_sdk_custom_tool_annotation_and_access_policy ;
+    :relationNote "Tool-search catalog applies to registered custom tools" .
+
+:sdk_cap_sessions :integrates_with :doc_sdk_otel_trace_link_enduser_and_export_control ;
+    :relationNote "Session/SDK telemetry anchor links external observability record" .
