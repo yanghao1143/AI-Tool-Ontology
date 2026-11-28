@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2426** 个实例、**4372** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2439** 个实例、**4398** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1168,6 +1168,9 @@
 | doc_model_automatic_content_based_fallback | Automatic content-based fallback for classifier-flagged requests | capability-derived | Documented automatic fallback applies to content flagged by safety classifiers for the listed Fable, Opus 5.5, Sonnet 5.5 and Opus 5 model families; availability-based overloaded/unavailable-model fallback is a separate fallbackModel chain topic. |
 | doc_model_effort_subagents_teammates_inheritance | Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level | capability-derived | When a subagent or teammate has no separate effort level configured, it runs at the level selected for the main conversation model; explicit subagent/teammate configuration takes precedence. This documents inheritance only, not model or tool access. |
 | doc_model_adaptive_reasoning_fixed_thinking_budget | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode | capability-derived | Adaptive reasoning makes thinking optional on each step, reserving deeper thinking for steps that benefit from it. Prompt or CLAUDE.md guidance can adjust frequency, while fixed thinking budgets remain a separate budget boundary rather than the adaptive behavior itself. |
+| doc_advisor_advisor_model_source_precedence | Advisor model source precedence: --advisor flag, advisorModel setting, /advisor command | official-doc-derived | 官方 advisor 文档：启动旗标 --advisor 对单会话覆盖 advisorModel 设置；/advisor 命令可在会话中选择或修改顾问模型并持久化为用户设置，命令只在当前会话被可用模型、允许列表和配对规则接受时生效。 |
+| doc_advisor_turn_guidance_reviewed_declined_unavailable | Advisor session transcript states: Reviewed guidance, Declined, or Unavailable error | official-doc-derived | 官方 advisor 文档：顾问调用进行中显示 Advising；返回后结果分为 Reviewed（顾问审阅了对话并可读取可读指导）、Declined（顾问拒绝并附可能原因）和 Unavailable（调用失败并报告错误码）。Claude 通常遵循指导，但与自身证据冲突时会暴露冲突而非无条件服从。 |
+| doc_voice_dictation_language_setting_fallback_english | Dictation follows response language setting; unsupported or empty setting falls back to English | official-doc-derived | 官方语音口述文档：听写语言复用控制 Claude 回复语言的 language 设置；设置为空时默认为英语。VS Code 扩展在 language 为空时先读取 accessibility.voice.speechLanguage，再回退英语；不在支持列表的语言会在启用时告警并回退英语，文本回复不受该回退影响。 |
 
 ## 安全与许可边界
 
@@ -1335,6 +1338,9 @@
 | doc_artifact_csp_public_cdn_fonts_boundary | Artifact CSP: Google Fonts and five public script CDN hosts; other external images, scripts, stylesheets and fonts blocked | proprietary-all-rights-reserved | 制品页面被封装在 HTML shell 中并受严格 CSP：可加载 Google Fonts 以及 cdnjs、unpkg、Tailwind CDN、jQuery CDN、jsDelivr 选定路径；其他外部图片、脚本、样式表与字体被阻断，页面内其他 CSS/JS 需内联，图片以 data URI 嵌入。 |
 | doc_artifact_viewer_sandbox_origin_allowlist | Artifact viewer sandboxed *.claudeusercontent.com origin and outbound allowlist boundary | proprietary-all-rights-reserved | 查看器在沙箱化 *.claudeusercontent.com 来源加载制品；组织出站网络限制时需将该域名加入允许清单，字体请求可选访问 fonts.googleapis.com 与 fonts.gstatic.com。 |
 | doc_artifact_download_capability_declaration_boundary | Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads | proprietary-all-rights-reserved | 制品生成的 CSV、PNG 等文件下载是 claude.ai 按账号启用的运行时能力；发布时随制品声明下载能力。查看器阻断页面自行启动的普通下载链接与脚本下载，包括 data: 或 blob: URL。 |
+| doc_channel_inbound_sender_identity_gate | Channel inbound message gating checks sender identity, not chat or room identity | official-doc-derived | 官方 Channels reference：未加门禁的频道是提示注入向量；发出 mcp.notification 前必须按发送者允许列表检查。群聊应使用 message.from.id，而不是 message.chat.id；允许房间身份不能让群内其他人注入消息。 |
+| doc_statusline_local_script_no_api_tokens | Status line runs locally with JSON on stdin and does not consume API tokens | official-doc-derived | 官方 statusline 文档：状态行脚本在本地运行，从 stdin 接收会话 JSON 并显示 stdout 输出；该本地展示环节不消耗 API 令牌。脚本在帮助菜单、权限提示等部分 UI 交互期间临时隐藏。 |
+| doc_remote_control_local_vs_cloud_session_runtime_boundary | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure | official-doc-derived | 官方 Remote Control 文档：Remote Control 与云会话共享 claude.ai/code 界面，区别在运行位置：Remote Control 在用户机器上执行，本地 MCP 服务器、工具和项目配置保持可用；云会话在云基础设施执行，默认由 Anthropic 托管。本地机器须保持开机且 claude 进程持续运行。 |
 
 ## 模型与托管服务
 
@@ -1932,6 +1938,7 @@
 | setting_idle_compaction | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | official-doc-derived | Official settings reference: idle compaction compacts a long conversation you have stepped away from; the next message sends a summary instead of the whole conversation. After compaction the terminal, VS Code chat panel, or desktop app shows the documented idle-compacted notice. It is on by default only for an interactive terminal session, VS Code chat panel, or desktop Code tab on the machine or SSH; auto-compaction must be on; the conversation uses the one-hour prompt cache TTL; context reaches the token threshold, changeable from the default 200,000; and about an hour has passed since the last request with the computer awake until then. Set the key to false to turn idle compaction off. |
 | entry_2_1_332_compaction_summary_attribution_fix | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 | official-public-changelog-entry | 官方 changelog 2.1.332：修复压缩摘要在重新加载、恢复或分叉压缩会话后显示为用户自己的提示，并出现在 Rewind 与提示历史中的归属问题。条目只记录公开会话展示边界，不记录内部摘要算法或提示模板。 |
 | doc_session_independent_fresh_context | Session independence: each new session starts a fresh context window | capability-derived | 新会话默认携带独立上下文窗口，不继承前一会话对话历史；跨会话持久信息依靠 Auto Memory、CLAUDE.md 等显式记忆与指令渠道。 |
+| doc_goal_single_active_per_session_condition_replaces_previous | Goal: one active condition per session; a new /goal condition replaces the previous one | official-doc-derived | 官方 /goal 文档：每个会话最多一个活跃目标；再次运行 /goal 并给出条件会替换旧目标。设置目标立即以条件为指令启动回合，活跃期间显示运行时长；目标本身不改变权限模式。 |
 
 ## Skill
 
@@ -2007,6 +2014,7 @@
 | doc_command_skill_chain_six_limit | Command skill chaining: up to six skills in one message | official-public-docs-derived | Official commands documentation: a terminal message can load several skills with separate slash entries; up to six skills may be chained, and trailing text is passed to each as arguments. This records the message-level composition limit, not per-skill internals. |
 | doc_headless_stdin_pipe_and_script_reviewer | Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer | official-doc-derived | Official headless documentation: a non-interactive call reads stdin, so a build log or diff can be piped in and the response redirected out; a package script can wrap claude -p as a project-specific typo linter or reviewer. Piping the diff means the reviewer does not need Bash permission to read it; this entry records the documented script boundary, not a general permission bypass. |
 | ch_foreground_subagent_task_tracking_tools_fix | Changelog fix: foreground subagent keeps enabled TaskCreate/Get/Update/List and TodoWrite tracking tools | capability-derived | 官方 changelog 修复：前台子代理有时缺少已启用的任务跟踪工具 TaskCreate、TaskGet、TaskUpdate、TaskList 或 TodoWrite；修复后跟踪工具随子代理启动配置保留。 |
+| doc_voice_dictation_push_to_talk_keybinding_binding | Voice dictation voice:pushToTalk Chat binding defaults to Space and can be rebound | official-doc-derived | 官方语音口述文档：口述按键在 Chat 上下文绑定为 voice:pushToTalk，默认 Space；同一绑定同时控制 hold 与 tap 模式。可在 keybindings.json 改为 meta+k 等修饰键组合并取消 Space 绑定。 |
 
 ## Surface
 
@@ -2072,6 +2080,7 @@
 | setting_ax_screen_reader | axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active | official-doc-derived | Official settings-reference: axScreenReader renders flat text without decorative borders or animations; screen-reader mode uses the classic renderer, so tui has no effect while active, and attached background sessions still render fullscreen. Scope and available values follow the official reference. |
 | setting_claude_in_chrome_default_enabled | claudeInChromeDefaultEnabled 默认启用 Chrome 集成开关 | official-doc-derived | 官方 settings-reference：该键让每次交互式 CLI 会话默认开启 Chrome 集成，无需每次传 --chrome；Remote Control 启动的项目线程会话跟随此键，bypassPermissions 模式除外。v2.1.287 起也适用于 VS Code 扩展会话；从 /chrome 或启动对话框开启默认 Chrome 时写入。 |
 | doc_claude_code_interface_list | Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD | proprietary-all-rights-reserved | 官方列出终端、桌面应用、IDE 扩展、claude.ai/code、Remote Control、Slack 与 CI/CD 管道等交互界面；界面决定呈现与操作方式，底层代理循环保持一致。 |
+| doc_statusline_config_fields_padding_refresh_hide_vim | StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator | official-doc-derived | 官方 statusline 文档：statusLine 使用 type command 与 command 指向脚本或内联 Shell；padding 控制额外横向字符间距，refreshInterval 以秒为最小 1 的定时刷新补充事件驱动更新，hideVimModeIndicator 在脚本自行渲染 vim.mode 时抑制内置 INSERT 提示。 |
 
 ## Tool
 
@@ -2262,6 +2271,9 @@
 | doc_sdk_custom_tool_audio_block_sdk_difference | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning | official-doc-derived | Official custom-tools documentation: the tool-result content array accepts audio blocks alongside text, image, resource and resource_link blocks. In TypeScript, the SDK saves audio blocks to disk and Claude receives a text block carrying the saved file path. In Python, the SDK drops audio blocks from the tool result and logs a warning. |
 | doc_artifact_static_page_no_backend_viewer_auth_boundary | Artifact static page has no backend and cannot perform viewer authentication itself | official-doc-derived | Official artifacts documentation: an artifact captures work as one self-contained page with no backend, so it cannot serve multiple routes. It is a static page and cannot authenticate viewers itself. For a hosted internal tool that needs a backend, Claude Code directs deployment to the user's own infrastructure rather than the artifact viewer. |
 | setting_task_output_max_chars_removed | Removed taskOutputMaxChars: legacy TaskOutput inline output character limit replaced by Read output file | official-doc-derived | Official settings reference: taskOutputMaxChars was removed in v2.1.277 together with the TaskOutput tool it sized; the setting has no effect on current versions. Through v2.1.276 it set the number of characters of a background task output Claude received inline when reading the task with TaskOutput. Current Claude reads a background task's output file with Read instead. This entry records the removed setting and its successor tool boundary; it does not retain a live TaskOutput configuration. |
+| doc_channel_two_way_reply_tool_capability | Channel two-way reply tool: tools capability, handler schema and reply instructions | official-doc-derived | 官方 Channels reference：双向聊天桥接在 Server 构造器声明空 tools 能力，通过工具处理器注册发送消息的 schema 与逻辑，并用 instructions 告知 Claude 何时、如何以及用哪个通道属性回复；单向告警转发省略该工具能力。 |
+| doc_computer_use_builtin_mcp_server_app_permission_scope | computer-use built-in MCP server enabled per project; app approvals last for the current session | official-doc-derived | 官方 computer-use 文档：computer-use 是默认关闭的内置 MCP 服务器，在 /mcp 中按项目启用；特定应用首次需要时按会话提示批准，批准范围仅限当前会话。终端、IDE、Finder 和系统设置等宽范围应用会显示额外风险警告。 |
+| doc_sdk_custom_tool_fully_qualified_mcp_server_tool_name | Custom SDK tool pre-approval uses fully qualified mcp__server__tool name | official-doc-derived | 官方 Agent SDK custom-tools 文档：自定义工具通过进程内 MCP 服务器注册后，allowedTools 使用 mcp__{server_name}__{tool_name} 完全限定名预先批准；服务器名中的点或空格在限定名中替换为下划线。 |
 
 ## 关系清单
 
@@ -6639,6 +6651,32 @@
 | fallbackModel 有序回退模型链 | 集成 | Automatic content-based fallback for classifier-flagged requests | Fallback model anchor: separate content-based automatic fallback |
 | 子代理编排 | 集成 | Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level | Subagent anchor: explicit versus inherited effort level |
 | Claude Model / Managed Model Channel | 集成 | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode | Model service anchor: adaptive reasoning versus fixed thinking budget boundary |
+| Tool | 归类为 | Channel two-way reply tool: tools capability, handler schema and reply instructions | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel two-way reply tool: tools capability, handler schema and reply instructions | 集成 | Channels 事件接入通道 | 双向回复工具挂在既有 Channels 锚点下；能力声明、处理器和指令三分法来自官方页面。 |
+| PermissionBoundary | 归类为 | Channel notification meta keys must be identifier-safe; non-identifier keys are dropped | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel notification meta keys must be identifier-safe; non-identifier keys are dropped | 受边界约束 | 频道通知载荷：content 事件体与 meta 路由属性 | meta 键名格式边界挂在既有频道通知载荷锚点下；静默丢弃行为来自官方文档。 |
+| SecurityBoundary | 归类为 | Channel inbound message gating checks sender identity, not chat or room identity | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Channel inbound message gating checks sender identity, not chat or room identity | 受边界约束 | 频道入站发送者白名单门禁（sender allowlist gate） | 发送者身份门禁边界复用既有 inbound sender gate 锚点；群组身份误配风险来自官方文档。 |
+| Capability | 归类为 | Advisor model source precedence: --advisor flag, advisorModel setting, /advisor command | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Advisor model source precedence: --advisor flag, advisorModel setting, /advisor command | 集成 | --advisor 服务端 advisor 工具模型指定 | 顾问模型来源与会话内命令挂在既有 --advisor 能力锚点下；持久化例外以官方 advisorModel 条目为准。 |
+| Capability | 归类为 | Advisor session transcript states: Reviewed guidance, Declined, or Unavailable error | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Advisor session transcript states: Reviewed guidance, Declined, or Unavailable error | 集成 | Advisor common main/advisor model pairings | 顾问结果状态挂在既有模型配对条目锚点下；只记录公开会话展示与证据冲突边界。 |
+| Surface | 归类为 | StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator | 类到实例的层级归类关系，供按类查询其全部实例 |
+| StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator | 暴露接入面 | Status line shell script receives JSON session data on stdin and prints displayed output | 状态行配置字段挂在既有状态行脚本/JSON 锚点下；刷新间隔与 Vim 指示边界来自官方页面。 |
+| SecurityBoundary | 归类为 | Status line runs locally with JSON on stdin and does not consume API tokens | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Status line runs locally with JSON on stdin and does not consume API tokens | 受边界约束 | Status line shell script receives JSON session data on stdin and prints displayed output | 本地运行与零令牌边界挂在既有状态行锚点下；临时隐藏场景来自官方文档。 |
+| Session | 归类为 | Goal: one active condition per session; a new /goal condition replaces the previous one | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Goal: one active condition per session; a new /goal condition replaces the previous one | 集成 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 单目标与会话内替换规则挂在既有 goal 条件检查锚点下；权限模式不变边界来自官方页面。 |
+| Tool | 归类为 | computer-use built-in MCP server enabled per project; app approvals last for the current session | 类到实例的层级归类关系，供按类查询其全部实例 |
+| computer-use built-in MCP server enabled per project; app approvals last for the current session | 集成 | Computer use 按会话审批应用（Approve apps per session） | 内置服务器与按会话审批边界挂在既有计算机使用审批锚点下；项目启用和宽范围警告来自官方文档。 |
+| SecurityBoundary | 归类为 | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure | 受边界约束 | Remote Control 跨设备会话遥控 | 本地执行与云托管运行边界挂在既有 Remote Control 锚点下；本地 MCP/工具/配置可用性差异来自官方页面。 |
+| Skill | 归类为 | Voice dictation voice:pushToTalk Chat binding defaults to Space and can be rebound | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Voice dictation voice:pushToTalk Chat binding defaults to Space and can be rebound | 集成 | 语音口述输入 Tap-mode Voice Dictation | 口述按键绑定挂在既有语音口述能力锚点下；hold/tap 共用绑定规则来自官方文档。 |
+| Capability | 归类为 | Dictation follows response language setting; unsupported or empty setting falls back to English | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Dictation follows response language setting; unsupported or empty setting falls back to English | 集成 | 语音口述输入 Tap-mode Voice Dictation | 语言设置与英语回退边界挂在既有语音口述锚点下；VS Code 次级设置顺序来自官方页面。 |
+| Tool | 归类为 | Custom SDK tool pre-approval uses fully qualified mcp__server__tool name | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Custom SDK tool pre-approval uses fully qualified mcp__server__tool name | 集成 | Custom tool definition: name, description, input schema and validated handler | 自定义工具完全限定命名挂在既有工具定义锚点下；名称规范化规则来自官方 SDK 文档。 |
 
 ## 边界规则
 
