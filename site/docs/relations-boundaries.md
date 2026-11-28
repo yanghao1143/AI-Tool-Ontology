@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1396** 个实例、**2638** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1422** 个实例、**2690** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -759,6 +759,12 @@
 | doc_settings_list_keys_merge_not_override | 同类列表键合并而非整体覆盖 | configuration-documentation | permissions.allow 等列表键在多个设置文件中出现时合并条目，各文件可追加规则而不移除其他文件条目；fallbackModel 等模型列表或模型条目按各自有序链或合并规则处理。 |
 | doc_notebook_replace_cell_output_cleared | NotebookEdit 替换代码单元清除保存输出 | official-public-documentation | NotebookEdit 替换代码单元源码后，执行计数与已保存输出被清除；需要重新运行该单元及其依赖函数或变量所在单元。 |
 | cli_replay_user_messages | --replay-user-messages 用户输入回执重放开关 | configuration-documentation | 要求 stdin 与 stdout 均为 stream-json；把来自 stdin 的用户消息重新发到 stdout 作为接收确认；需配合 --input-format/--output-format stream-json，不改变权限或模型调用。 |
+| doc_session_script_structured_interfaces | 脚本读取会话结构化结果、transcript 路径与事件流接口 | official-public-documentation-entry | 非交互 -p 配合 JSON/stream-json 获取结果、会话 ID、用量与成本；可 --resume 现有会话发送后续提示；Hook 与状态行命令接收 transcript_path；Agent SDK 按消息流嵌入应用。 |
+| doc_subagent_model_allowlist_fallback | 子代理模型被 availableModels 允许列表阻止时的回退顺序 | official-public-documentation-entry | 被阻止的非 web-fetch 子代理模型依次回退：家族别名下最新允许版本（支持替换的提供商）、CLAUDE_CODE_SUBAGENT_MODEL、主会话或派生父级模型；交互顶层子代理会提示请求模型与替换结果。 |
+| doc_tool_glob_grep_platform_availability | Glob/Grep 在平台默认工具集中的可用性条件 | official-public-documentation-entry | Windows 默认包含 Glob；macOS/Linux/WSL 默认由 Bash 内 bfs/ugrep 替代；可由 --tools/--allowedTools、移除 Bash 的 deny/限制、子代理 tools 字段或其他条件恢复对应 Glob/Grep 工具。 |
+| doc_tool_grep_ripgrep_modes | Grep 基于 ripgrep 语法与三种输出模式 | official-public-documentation-entry | Grep 使用 ripgrep 正则语法而非 POSIX grep；非法正则返回 ripgrep 诊断；files_with_matches 仅返回路径（默认），content 返回匹配行与行号，count 返回每文件与总匹配数。 |
+| doc_tool_background_command_time_limit | 无人值守会话后台命令时限与超时提升环境变量 | official-public-documentation-entry | -p、SDK、CI 或云会话等无人值守会话后台 Bash/PowerShell 有时限：后台启动默认 30 分钟且上限 2 小时，前台转入后台从转入起 30 分钟；文本提示 -p 默认 10 分钟；BASH_DEFAULT_TIMEOUT_MS 与 BASH_MAX_TIMEOUT_MS 只提高不缩短限制。 |
+| doc_tool_foreground_auto_background_directory_cwd | 前台命令超时自动转后台与目录变更不继承规则 | official-public-documentation-entry | 前台命令超时未完成时转入后台（sleep 开头除外）；禁用后台任务或 bare mode 可改为直接停止；转入后台命令内的 cd、pushd、popd、chdir 不影响后续命令的会话工作目录。 |
 
 ## 安全与许可边界
 
@@ -817,6 +823,8 @@
 | sdk_third_party_claude_login_terms_boundary | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 | official-public-documentation-entry | 官方 Agent SDK 概览：除非先前获批，第三方开发者不得在自己产品（包括基于 Claude Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 描述的 API key 认证方式。该条目记录商用条款边界，不记录未公开认证实现。 |
 | sdk_claude_branding_allowed_terms | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 | official-public-documentation-entry | 官方 Agent SDK 品牌指南：下拉菜单优先用 Claude Agent；菜单已标 Agents 时可用 Claude；可使用 {YourAgentName} Powered by Claude。禁止使用 Claude Code、Claude Code Agent，以及模仿 Claude Code 的 ASCII 艺术或视觉元素；产品须保留自有品牌，不得呈现为 Claude Code 或 Anthropic 产品。 |
 | doc_lsp_plugin_server_install_boundary | LSP 语言服务器插件与二进制安装边界 | official-public-documentation | LSP 工具从插件读取语言服务器配置；服务器二进制由使用者自行安装；云端会话不启动插件语言服务器，无法启动服务器的 LSP 调用返回错误。 |
+| doc_perm_bash_rule_command_text_not_program_boundary | Bash 规则只匹配生成命令文本，不构成程序级安全边界 | official-public-documentation-entry | 同一程序用绝对路径、shell -c 或 git -C 等不同形式调用时，文本规则不会自动覆盖；跨形式的文件系统与网络强制需依赖沙箱，PreToolUse Hook 可检查完整命令文本。 |
+| doc_tool_memory_limit_linux_wsl | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | official-public-documentation-entry | CLAUDE_CODE_TOOL_MEMORY_LIMIT 限制 Bash、PowerShell、Monitor 命令内存；同一会话这些命令计入同一配额，不按进程单独计；通过 cgroup 生效，设置失败则无限制；首次开启/关闭后需重启会话生效，内核杀进程结果不点名配额。 |
 
 ## 模型与托管服务
 
@@ -1073,6 +1081,8 @@
 | doc_perm_compound_command_separators | Bash 复合命令分隔符与逐条放行规则 | configuration-documentation | Bash 规则识别 &&、\|\|、;、\|、\|&、& 与换行等命令分隔符；复合命令要无提示运行，每个子命令都需匹配允许规则或属于只读命令，单条前缀规则不会放行整条复合命令。 |
 | doc_perm_agent_subagent_rule | Agent(AgentName) 子代理权限规则 | configuration-documentation | Agent(Explore)、Agent(Plan) 或 Agent(自定义名称) 规则控制可用子代理；可加入 deny 数组，或通过 --disallowedTools CLI 标志禁用指定代理。 |
 | doc_perm_cd_directory_rule | Cd 目录切换规则边界 | configuration-documentation | Cd 规则约束用户执行的 /cd 命令目标目录；Cd 不是模型可调用工具；裸 Cd deny 关闭整个 /cd，Cd(<path>) deny 拦截匹配目标，符号链接跳转路径也纳入检查。 |
+| doc_perm_read_only_bash_commands | 内置只读 Bash 命令免提示集合与例外 | official-public-documentation-entry | ls、cat、echo、pwd、head、tail、grep、find、wc、which、diff、stat、du、cd 及只读 git 形式为内置只读命令；集合不可配置，可由 ask/deny 规则要求提示；写能力标志、未引用 glob 或其他守护进程场景仍可能提示。 |
+| doc_perm_powershell_alias_ast_compound_rule | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | official-public-documentation-entry | PowerShell 规则形态与 Bash 相同；常见别名先规范化为 cmdlet，匹配大小写不敏感；AST 解析管道、分号与 PowerShell 7+ 的 &&/\|\|，复合命令中每个子命令都需允许。 |
 
 ## Plugin
 
@@ -1198,6 +1208,12 @@
 | checkpoint_snapshot_retention_days_cleanup | 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 | official-public-documentation-entry | 官方 Checkpointing：文件快照由保留清扫按默认约 30 天删除；快照缺失后回滚到对应检查点可能失败并提示 No files were restored。可通过 cleanupPeriodDays 设置延长保留期。 |
 | session_resume_interrupted_tool_call_not_rerun | 恢复会话时中断的工具调用不自动重跑 | official-public-documentation-entry | 官方会话恢复：从前次进程结束（例如崩溃）时仍在运行的工具不会在恢复后自动重新执行；transcript 中的历史消息、工具调用与结果按记录恢复，工具调用需要由后续提示再次触发。 |
 | doc_mcp_long_call_backgrounding | 长时间 MCP 工具调用自动转入后台任务 | configuration-documentation | 主会话中仍在运行超过两分钟的 MCP 工具调用转入后台任务，避免阻塞会话；Claude 立即收到任务 ID 并继续工作；可由环境变量关闭自动后台化。 |
+| doc_session_naming_methods | 会话命名方式与按名称恢复 | official-public-documentation-entry | 会话可在启动时用 -n、会话内 /rename、选择器 Ctrl+R、计划接受生成标题、claude.ai/桌面应用重命名；命名后可用 --resume <name> 或 /resume <name> 恢复，跨工作树按精确名称与歧义选择器处理。 |
+| doc_session_resume_id_lookup_order | 按会话 ID 恢复的查找顺序与唯一匹配边界 | official-public-documentation-entry | --resume <session-id> 先查当前项目目录及其 Git 工作树，再查本机其他项目；跨项目 ID 仅当另一个项目唯一持有含消息的 transcript 时解析，重复副本不会任意恢复。 |
+| doc_session_resume_worktree_project_behavior | 其他工作树与无关项目的恢复位置规则 | official-public-documentation-entry | 同一仓库其他工作树就地恢复；工作树已删除时回到当前目录恢复；无关项目不会跨目录打开，而是复制 cd 与恢复命令到剪贴板，项目目录不存在时再落到当前目录。 |
+| doc_session_purge_background_transcript_retention | claude purge 删除本地状态与后台会话 transcript 保留边界 | official-public-documentation-entry | purge 可提前清理项目 transcript 与相关本地状态；用 claude rm <id> 删除后台会话时，transcript 仍留在磁盘并可通过 --resume 访问，后台会话删除不等于 transcript 删除。 |
+| doc_tool_end_conversation_lock_noninteractive_exit | EndConversation 后会话锁定与非交互退出码边界 | official-public-documentation-entry | 交互会话被结束后锁定，仅 /clear、/resume、/help、/exit、/feedback 可运行；结束记录写入 transcript，历史不删除；-p 非交互恢复已结束会话报错并以退出码 1 退出，避免脚本误读成功。 |
+| doc_tool_background_command_lifecycle | 后台命令生命周期：父级会话/子代理运行结束规则 | official-public-documentation-entry | 前台子代理启动的命令随该子代理结束；主会话或后台子代理启动的命令在最终响应后继续运行，直到退出、被停止或达到时限；非交互 -p 主会话在后台命令退出或超时前保持打开，后台子代理命令随运行退出停止。 |
 
 ## Skill
 
@@ -4050,6 +4066,58 @@
 | --replay-user-messages 用户输入回执重放开关 | integrates_with | 脚本结构化会话接口 -p JSON / stream-json | 挂到脚本结构化会话接口 |
 | 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 策略指令文件与项目指令文件同属 CLAUDE.md 分层体系 |
 | --restricted 评测托管受限模式 | integrates_with | Claude Code CLI | restricted 是 CLI 启动模式 |
+| PermissionBoundary | 实例化 | Bash 规则匹配前剥离固定命令包装器 | TBox 类层级归类边。 |
+| PermissionBoundary | 实例化 | Bash 前缀规则不能自动批准 exec 包装器与 find 写删动作 | TBox 类层级归类边。 |
+| SecurityBoundary | 实例化 | Bash 规则只匹配生成命令文本，不构成程序级安全边界 | TBox 类层级归类边。 |
+| PermissionMode | 实例化 | 内置只读 Bash 命令免提示集合与例外 | TBox 类层级归类边。 |
+| PermissionBoundary | 实例化 | Shell 重定向目标按文件规则检查 | TBox 类层级归类边。 |
+| PermissionMode | 实例化 | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | TBox 类层级归类边。 |
+| PermissionBoundary | 实例化 | Read(path) 拒绝规则覆盖粘贴图片与目录清单范围 | TBox 类层级归类边。 |
+| PermissionBoundary | 实例化 | Write/Glob/Grep 路径规则应映射为 Edit/Read 规则 | TBox 类层级归类边。 |
+| Session | 实例化 | 会话命名方式与按名称恢复 | TBox 类层级归类边。 |
+| Session | 实例化 | 按会话 ID 恢复的查找顺序与唯一匹配边界 | TBox 类层级归类边。 |
+| Session | 实例化 | 其他工作树与无关项目的恢复位置规则 | TBox 类层级归类边。 |
+| Capability | 实例化 | 脚本读取会话结构化结果、transcript 路径与事件流接口 | TBox 类层级归类边。 |
+| Session | 实例化 | claude purge 删除本地状态与后台会话 transcript 保留边界 | TBox 类层级归类边。 |
+| IntegrationArtifact | 实例化 | CLAUDE_CODE_PROJECT_DIR_NAME 自定义项目目录名 | TBox 类层级归类边。 |
+| PermissionBoundary | 实例化 | settings.local.json 在仓库根/主检出根的写入位置边界 | TBox 类层级归类边。 |
+| PermissionBoundary | 实例化 | 组织托管设置来源与 /status 可见性 | TBox 类层级归类边。 |
+| PermissionBoundary | 实例化 | 损坏设置文件的 Error/Warning/托管配置处理边界 | TBox 类层级归类边。 |
+| Capability | 实例化 | 子代理模型被 availableModels 允许列表阻止时的回退顺序 | TBox 类层级归类边。 |
+| Session | 实例化 | EndConversation 后会话锁定与非交互退出码边界 | TBox 类层级归类边。 |
+| PermissionBoundary | 实例化 | EnterWorktree 进入外部路径的审批与目录限制边界 | TBox 类层级归类边。 |
+| Capability | 实例化 | Glob/Grep 在平台默认工具集中的可用性条件 | TBox 类层级归类边。 |
+| Capability | 实例化 | Grep 基于 ripgrep 语法与三种输出模式 | TBox 类层级归类边。 |
+| Session | 实例化 | 后台命令生命周期：父级会话/子代理运行结束规则 | TBox 类层级归类边。 |
+| Capability | 实例化 | 无人值守会话后台命令时限与超时提升环境变量 | TBox 类层级归类边。 |
+| Capability | 实例化 | 前台命令超时自动转后台与目录变更不继承规则 | TBox 类层级归类边。 |
+| SecurityBoundary | 实例化 | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | TBox 类层级归类边。 |
+| Bash 规则匹配前剥离固定命令包装器 | 受边界约束 | 工具输入参数匹配规则 Tool(param:value) | Bash 包装器剥离规则与命令参数匹配规则共同构成权限匹配面。 |
+| Bash 前缀规则不能自动批准 exec 包装器与 find 写删动作 | 受边界约束 | 工具输入参数匹配规则 Tool(param:value) | exec/find 动作限制属于 Bash 命令文本匹配边界。 |
+| Bash 规则只匹配生成命令文本，不构成程序级安全边界 | 受边界约束 | 工具输入参数匹配规则 Tool(param:value) | 文本规则边界与程序级沙箱强制区分。 |
+| 内置只读 Bash 命令免提示集合与例外 | 集成 | Bash Shell 命令执行工具 | 只读命令集合挂在 Bash Shell 工具行为上。 |
+| Shell 重定向目标按文件规则检查 | 受边界约束 | 文件编辑工具 Edit / Write / NotebookEdit | 输出重定向目标文件写访问受文件规则约束。 |
+| PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 | 集成 | PowerShell 原生命令执行工具 | PowerShell AST/别名规则挂载到 PowerShell 原生工具。 |
+| Read(path) 拒绝规则覆盖粘贴图片与目录清单范围 | 受边界约束 | 文件编辑工具 Edit / Write / NotebookEdit | Read deny 的图片与目录范围边界衔接文件读取/编辑工具。 |
+| Write/Glob/Grep 路径规则应映射为 Edit/Read 规则 | 受边界约束 | 文件编辑工具 Edit / Write / NotebookEdit | 路径规则映射到既有 Edit/Read 文件规则。 |
+| 会话命名方式与按名称恢复 | 集成 | 会话选择器 Session Picker | 会话名称作为选择器与恢复查找依据。 |
+| 按会话 ID 恢复的查找顺序与唯一匹配边界 | 集成 | 会话选择器 Session Picker | 按 ID 恢复规则挂载到会话选择/恢复面。 |
+| 其他工作树与无关项目的恢复位置规则 | 集成 | 会话选择器 Session Picker | 跨工作树/项目恢复位置规则衔接会话选择器。 |
+| 脚本读取会话结构化结果、transcript 路径与事件流接口 | 集成 | 本地 transcript 会话记录 | 结构化脚本接口依赖 transcript 与会话状态数据。 |
+| claude purge 删除本地状态与后台会话 transcript 保留边界 | 集成 | 会话清理：claude purge / claude rm | 后台会话删除与本地清理命令的 transcript 保留边界。 |
+| CLAUDE_CODE_PROJECT_DIR_NAME 自定义项目目录名 | 集成 | Session project directory 会话项目目录布局 | 项目目录名环境变量影响 transcript 与 auto memory 目录布局。 |
+| settings.local.json 在仓库根/主检出根的写入位置边界 | 受边界约束 | 项目本地设置 .claude/settings.local.json | 本地设置文件根位置边界约束项目本地设置。 |
+| 组织托管设置来源与 /status 可见性 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 托管来源可见性边界约束组织托管设置。 |
+| 损坏设置文件的 Error/Warning/托管配置处理边界 | 受边界约束 | 设置文件严格 JSON 语法与 Settings Error 报告 | 损坏设置处理模式与设置 JSON 校验衔接。 |
+| 子代理模型被 availableModels 允许列表阻止时的回退顺序 | 集成 | 子代理定义（prompt/frontmatter 字段集） | 模型回退规则属于子代理定义模型配置面。 |
+| EndConversation 后会话锁定与非交互退出码边界 | 集成 | EndConversation 结束会话工具 | 结束会话工具的锁定与退出码行为挂载到 EndConversation。 |
+| EnterWorktree 进入外部路径的审批与目录限制边界 | 受边界约束 | EnterWorktree 进入 Git Worktree 工具 | 外部路径审批边界约束 EnterWorktree 工具。 |
+| Glob/Grep 在平台默认工具集中的可用性条件 | 集成 | Glob 文件模式匹配工具 | 平台可用性条件同时覆盖 Glob 与 Grep 文件搜索工具。 |
+| Grep 基于 ripgrep 语法与三种输出模式 | 集成 | Grep 文件内容搜索工具 | ripgrep 语法与输出模式挂载到 Grep 工具。 |
+| 后台命令生命周期：父级会话/子代理运行结束规则 | 集成 | Background subagent 后台子代理 | 后台命令生命周期与后台/前台子代理运行边界衔接。 |
+| 无人值守会话后台命令时限与超时提升环境变量 | 集成 | Background subagent 后台子代理 | 无人值守后台命令时限规则挂载到后台任务能力。 |
+| 前台命令超时自动转后台与目录变更不继承规则 | 集成 | Background subagent 后台子代理 | 自动转后台与目录 cwd 规则衔接后台任务运行面。 |
+| Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | 受边界约束 | Bash Shell 命令执行工具 | 工具命令内存配额边界约束 Bash/Shell 命令集合。 |
 
 ## 边界规则
 
