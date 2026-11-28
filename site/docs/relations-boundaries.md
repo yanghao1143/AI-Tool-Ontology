@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1172** 个实例、**1743** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1177** 个实例、**1748** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -683,6 +683,9 @@
 | fix_cloud_remote_env_only_newest_20 | 云会话 /remote-env 读取账号环境数量限制修复 | official-public-changelog-entry | 修复云会话创建和 /remote-env 只读取账号最新 20 个环境的问题。 |
 | fix_interrupted_reply_duplicate_message | 新消息打断回复时避免重复发送同一条回复 | official-public-changelog-entry | 修复 Claude 在回复中途被新消息打断后，偶尔重复发送同一条回复的问题。 |
 | cap_workflow_per_run_concurrent_agent_limit | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | official-public-changelog-entry | CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS（1–256）用于提高 Workflow 工具单次运行的并发代理数量上限，适配推理密集型扇出。 |
+| feat_worktree_hard_link_checkout_refuse | Worktree 拒绝符号链接目录或硬链接 Git 布局检出 | official-public-changelog-entry | 新建 worktree 时拒绝 .git 目录为链接、或包含硬链接的 Git 目录布局，例如 git-new-workdir 与 cp -al 复制；普通 clone 作为替代。 |
+| fix_ide_model_picker_selection_apply | IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复 | official-public-changelog-entry | 修复 IDE 模型选择器改动、或启动后经 applyFlagSettings 改变模型时，模型选择未实际应用的问题。 |
+| fix_nested_teammate_via_agent_name_param | Agent 工具 name 参数误派生嵌套队友修复 | official-public-changelog-entry | 修复队友会话通过 Agent 工具 name 参数意外再派生嵌套队友的问题；与仅主会话可派生队友的团队边界一致。 |
 
 ## 安全与许可边界
 
@@ -723,6 +726,7 @@
 | team_no_nested_teams_boundary | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | official-public-document-entry | 一个会话只对应一个团队，团队不可跨会话共享；队友不能嵌套派生团队；Lead 固定为主会话，不能转交领导权。 |
 | checkpoint_symlink_hardlink_skip | 检查点还原跳过符号链接与硬链接路径 | official-public-document-entry | /rewind 还原代码或代码与对话时，跳过符号链接和硬链接跟踪路径；被跳过文件保留当前内容，需通过反向编辑或版本控制处理。 |
 | checkpoint_version_control_boundary | 检查点是会话级恢复，不替代 Git 版本控制 | official-public-document-entry | 检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。 |
+| fix_mdm_managed_policy_slow_read_timeout_retry | MDM 托管策略缓慢读取重试与超时报告边界 | official-public-changelog-entry | 修复 macOS 启动时有效 MDM 配置文件读取缓慢导致“无法读取托管策略设置”的问题；读取重试一次，超时明确报告。 |
 
 ## 模型与托管服务
 
@@ -2971,6 +2975,11 @@
 | 访问包仓库搜索覆盖 GitHub App 选定仓库安装 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 仓库搜索结果服务 Slack 频道访问包授权。 |
 | 新消息打断回复时避免重复发送同一条回复 | 集成 | 本地 transcript 会话记录 | 重复回复修复作用于会话消息转录状态。 |
 | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | 集成 | 子代理编排 | Workflow 并发代理上限服务子代理/队友扇出。 |
+| Worktree 拒绝符号链接目录或硬链接 Git 布局检出 | integrates_with | 检查点还原跳过符号链接与硬链接路径 | 工作树文件系统链接检查与检查点还原的符号/硬链接跳过规则同属文件系统边界。 |
+| IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复 | exposes_surface | modelPicker 模型选择器列表与替换标志 | 模型选择应用修复挂到 modelPicker 选择器接入面。 |
+| Agent 工具 name 参数误派生嵌套队友修复 | constrained_by | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | 嵌套队友派生修复受仅主会话可派生队友的层级边界约束。 |
+| Artifact 数据库行写入隐藏标记文件隔离 | bundles | Artifact 制品发布工具 | 标记文件隔离机制服务于 Artifact 制品工具的本地数据库行持久化。 |
+| MDM 托管策略缓慢读取重试与超时报告边界 | constrained_by | 托管设置 managed-settings.json / MDM / 控制台 | MDM 托管策略读取边界挂到托管设置分组。 |
 
 ## 边界规则
 

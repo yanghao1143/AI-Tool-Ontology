@@ -12664,6 +12664,86 @@
         "changelog_version": "2.1.273",
         "topic": "Workflow tool, concurrent agents, inference fan-out, environment variable"
       }
+    },
+    {
+      "id": "feat_worktree_hard_link_checkout_refuse",
+      "class": "Capability",
+      "label": "Worktree 拒绝符号链接目录或硬链接 Git 布局检出",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "公开 changelog 描述的工作树检出限制；具体文件系统与 Git 行为以本地 Git 与官方文档为准。",
+      "summary": "新建 worktree 时拒绝 .git 目录为链接、或包含硬链接的 Git 目录布局，例如 git-new-workdir 与 cp -al 复制；普通 clone 作为替代。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T05:12:07.258934+00:00",
+        "origin": "official changelog",
+        "topic": "worktree filesystem boundary"
+      }
+    },
+    {
+      "id": "fix_ide_model_picker_selection_apply",
+      "class": "Capability",
+      "label": "IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "模型选择受账号、可用模型、策略与启动标志约束；本条只记录选择应用修复，不推断模型权限。",
+      "summary": "修复 IDE 模型选择器改动、或启动后经 applyFlagSettings 改变模型时，模型选择未实际应用的问题。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T05:12:07.258934+00:00",
+        "origin": "official changelog",
+        "topic": "model selection surface"
+      }
+    },
+    {
+      "id": "fix_nested_teammate_via_agent_name_param",
+      "class": "Capability",
+      "label": "Agent 工具 name 参数误派生嵌套队友修复",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Agent Teams 层级受团队边界约束；队友不能通过 Agent 工具参数创建第二层队友。",
+      "summary": "修复队友会话通过 Agent 工具 name 参数意外再派生嵌套队友的问题；与仅主会话可派生队友的团队边界一致。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T05:12:07.258934+00:00",
+        "origin": "official changelog",
+        "topic": "agent teams boundary"
+      }
+    },
+    {
+      "id": "feat_artifact_database_row_marker_file",
+      "class": "IntegrationArtifact",
+      "label": "Artifact 数据库行写入隐藏标记文件隔离",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Artifact 本地数据库行文件的并发写入保护；旧版导出或缺少标记文件的既有文件保持不动并被报告。",
+      "summary": "Artifact 数据库保存其他参与者可能写入的行时，每行附带隐藏标记文件；无标记文件的早期版本导出等既有文件不被覆盖。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T05:12:07.258934+00:00",
+        "origin": "official changelog",
+        "topic": "artifact persistence"
+      }
+    },
+    {
+      "id": "fix_mdm_managed_policy_slow_read_timeout_retry",
+      "class": "SecurityBoundary",
+      "label": "MDM 托管策略缓慢读取重试与超时报告边界",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "托管策略由 MDM/托管设置下发；启动时慢读重试一次，超时按超时报告，不等同策略缺失或拒绝。",
+      "summary": "修复 macOS 启动时有效 MDM 配置文件读取缓慢导致“无法读取托管策略设置”的问题；读取重试一次，超时明确报告。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-28T05:12:07.258934+00:00",
+        "origin": "official changelog",
+        "topic": "managed policy permission boundary"
+      }
     }
   ],
   "relations": [
@@ -28353,6 +28433,51 @@
       "target_id": "cap_subagents",
       "target_label": "子代理编排",
       "channel_or_note": "Workflow 并发代理上限服务子代理/队友扇出。"
+    },
+    {
+      "source_id": "feat_worktree_hard_link_checkout_refuse",
+      "source_label": "Worktree 拒绝符号链接目录或硬链接 Git 布局检出",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "checkpoint_symlink_hardlink_skip",
+      "target_label": "检查点还原跳过符号链接与硬链接路径",
+      "channel_or_note": "工作树文件系统链接检查与检查点还原的符号/硬链接跳过规则同属文件系统边界。"
+    },
+    {
+      "source_id": "fix_ide_model_picker_selection_apply",
+      "source_label": "IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复",
+      "relation": "exposes_surface",
+      "relation_label": "exposes_surface",
+      "target_id": "set_model_picker",
+      "target_label": "modelPicker 模型选择器列表与替换标志",
+      "channel_or_note": "模型选择应用修复挂到 modelPicker 选择器接入面。"
+    },
+    {
+      "source_id": "fix_nested_teammate_via_agent_name_param",
+      "source_label": "Agent 工具 name 参数误派生嵌套队友修复",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "team_no_nested_teams_boundary",
+      "target_label": "团队层级边界：仅主会话可派生队友，禁止嵌套团队",
+      "channel_or_note": "嵌套队友派生修复受仅主会话可派生队友的层级边界约束。"
+    },
+    {
+      "source_id": "feat_artifact_database_row_marker_file",
+      "source_label": "Artifact 数据库行写入隐藏标记文件隔离",
+      "relation": "bundles",
+      "relation_label": "bundles",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "channel_or_note": "标记文件隔离机制服务于 Artifact 制品工具的本地数据库行持久化。"
+    },
+    {
+      "source_id": "fix_mdm_managed_policy_slow_read_timeout_retry",
+      "source_label": "MDM 托管策略缓慢读取重试与超时报告边界",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "channel_or_note": "MDM 托管策略读取边界挂到托管设置分组。"
     }
   ],
   "boundaries": [
