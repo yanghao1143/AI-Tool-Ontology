@@ -10202,6 +10202,31 @@
     rdfs:comment "外部 SessionStore 适用于 Serverless、自动扩缩 Worker、CI Runner 等不共享文件系统的部署；用于跨副本恢复会话、容器重启后保留转录，以及按自有保留策略、加密和访问控制审计会话记录。" ;
     :licenseStatus "official-public-documentation" .
 
+:doc_worktree_interactive_cleanup_work_preservation a :Session ;
+    rdfs:label "Interactive worktree cleanup: changed files, submodule work and new commits kept or removed" ;
+    rdfs:comment "Official worktree cleanup: when an interactive worktree session exits, Claude Code checks changed or untracked files, uncommitted work inside checked-out submodules and new commits. Another active session keeps the worktree and branch; a clean unnamed worktree is removed automatically, a named session prompts first, a worktree with pending work prompts to keep or remove, and an unverifiable state prompts rather than deleting. These rules apply to Git-created worktrees; a WorktreeCreate hook-created worktree uses WorktreeRemove cleanup." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_shared_main_checkout_state a :IntegrationArtifact ;
+    rdfs:label "Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands" ;
+    rdfs:comment "Official shared-state boundary: a worktree has its own files and branch but shares the main repository's .git directory; project-scope plugins installed from the main checkout load in same-repository worktrees; a Bash approval saved with \"Yes, and don't ask again\" writes to the main checkout's .claude/settings.local.json and applies in the main checkout and every other repository worktree until the worktree is removed; when a worktree checkout lacks its own .claude/skills, .claude/agents or .claude/commands directory, the main checkout's untracked project files are read through. Windows and other non-root settings-file exceptions remain governed by the local settings-file location rule." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_manual_git_lifecycle a :IntegrationArtifact ;
+    rdfs:label "Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree" ;
+    rdfs:comment "Official manual-worktree workflow: use git worktree add with a new branch or an existing branch when the required checkout must sit outside the repository; run git worktree list to inspect checkouts, start claude inside the chosen directory, and use git worktree remove when finished. This records public Git command-level workflow and its boundary with Claude-managed --worktree sessions; it does not expose internal Git implementation details." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_isolation_command_shape_check a :PermissionBoundary ;
+    rdfs:label "Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree" ;
+    rdfs:comment "Official isolation check: besides file-edit targets and command working directories, Claude Code blocks a Bash or Monitor command when it cannot verify from the command text that any Git command it runs stays inside the worktree. Refusal cases include a command name computed at runtime, syntax that cannot be parsed, or an expansion such as ${!name} or ${ command; } that may run a command absent from the spelled-out text. The check reads target paths, working directory and command text; it does not track which files a shell command writes, so ordinary shell writes remain under permission and sandbox rules." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_fresh_checkout_environment_setup a :Session ;
+    rdfs:label "Fresh worktree checkout environment: install dependencies or run project setup inside the worktree" ;
+    rdfs:comment "Official worktree setup: a worktree starts as a fresh checkout, so its development environment must be initialized there; Claude can install dependencies on request, or the user can run project setup in the .claude/worktrees/ directory. Gitignored files such as .env are carried into new worktrees through the existing .worktreeinclude mechanism. This entry records the public fresh-checkout setup boundary, not package-manager or dependency internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -21310,3 +21335,33 @@
 
 :doc_sdk_sessionstore_multi_host_durability :integrates_with :doc_sdk_sessionstore_external_adapter ;
     :relationNote "多主机与持久化需求由外部会话存储适配器承接" .
+
+:class:Session :instance_of :doc_worktree_interactive_cleanup_work_preservation ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_interactive_cleanup_work_preservation :integrates_with :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "Interactive cleanup preservation rules hang on the existing parallel-worktree session workflow anchor." .
+
+:class:IntegrationArtifact :instance_of :doc_worktree_shared_main_checkout_state ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_shared_main_checkout_state :integrates_with :doc_settings_local_file_git_root_location ;
+    :relationNote "Shared main-checkout state hangs on the existing local-settings location boundary anchor; plugin and skills read-through are recorded as public scope behavior." .
+
+:class:IntegrationArtifact :instance_of :doc_worktree_manual_git_lifecycle ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_manual_git_lifecycle :integrates_with :cap_git_workflow ;
+    :relationNote "Manual Git worktree lifecycle hangs on the existing Git workflow capability anchor." .
+
+:class:PermissionBoundary :instance_of :doc_worktree_isolation_command_shape_check ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_isolation_command_shape_check :constrained_by :doc_worktree_git_redirect_block ;
+    :relationNote "Command-shape isolation check hangs on the existing worktree Git-redirect boundary anchor; its text-only inspection limit matches the existing Bash command-text permission boundary." .
+
+:class:Session :instance_of :doc_worktree_fresh_checkout_environment_setup ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_fresh_checkout_environment_setup :depends_on :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "Fresh-checkout environment setup hangs on the existing parallel-worktree workflow anchor and depends on the recorded worktree include file mechanism." .

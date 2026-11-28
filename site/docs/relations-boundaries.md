@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2032** 个实例、**3703** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2037** 个实例、**3713** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1641,6 +1641,8 @@
 | doc_workflow_usage_limit_pause_scope | Workflow usage-limit pause scope versus failing agent | official-public-docs-derived | Official workflows documentation: an agent that reaches a claude.ai usage limit pauses rather than failing when the session is an eligible signed-in interactive terminal or local Code-tab session, `autoContinueAtUsageLimit` is enabled, the limit resets within the allowed window, and the run has not already waited twice. Non-interactive `-p`/Agent SDK sessions, background sessions, Remote Control or teammate sessions, SSH/WSL/Dispatch/scheduled-task sessions, corporate launcher sessions, and sessions with nonessential traffic disabled do not pause under these rules; on a third limit hit the agent fails. |
 | doc_sdk_session_store_resume_temp_config_copy | Store resume seeds temporary config directory; copied credentials and settings differ by SDK | official-document-derived-entry | Session-storage documentation: when resume or continue runs against a store, the SDK writes the transcript into a temporary config directory, points CLAUDE_CONFIG_DIR there, and deletes it at run end. TypeScript copies credentials, .claude.json and user settings while stripping incompatible plugin/marketplace and env keys; Python copies credentials and .claude.json only, so settings-file apiKeyHelper authentication may fail on Python resume. |
 | doc_context_window_automatic_compaction_before_limit | Automatic compaction runs near the context limit; a full window does not end the session | official-document-derived-entry | Official context-window documentation: Claude Code compacts automatically as it approaches the limit, so a full context window does not end the session. The automatic pass follows the same compaction behavior as /compact; users can also run a focused /compact before a long new task, and idle compaction applies separately to conversations left idle. |
+| doc_worktree_interactive_cleanup_work_preservation | Interactive worktree cleanup: changed files, submodule work and new commits kept or removed | official-public-docs-derived | Official worktree cleanup: when an interactive worktree session exits, Claude Code checks changed or untracked files, uncommitted work inside checked-out submodules and new commits. Another active session keeps the worktree and branch; a clean unnamed worktree is removed automatically, a named session prompts first, a worktree with pending work prompts to keep or remove, and an unverifiable state prompts rather than deleting. These rules apply to Git-created worktrees; a WorktreeCreate hook-created worktree uses WorktreeRemove cleanup. |
+| doc_worktree_fresh_checkout_environment_setup | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree | official-public-docs-derived | Official worktree setup: a worktree starts as a fresh checkout, so its development environment must be initialized there; Claude can install dependencies on request, or the user can run project setup in the .claude/worktrees/ directory. Gitignored files such as .env are carried into new worktrees through the existing .worktreeinclude mechanism. This entry records the public fresh-checkout setup boundary, not package-manager or dependency internals. |
 
 ## Skill
 
@@ -5644,6 +5646,16 @@
 | Workflow 权限规则：通用 Workflow 与具名工作流审批 | constrained_by | Workflow 动态工作流工具 | 审批规则约束动态工作流工具的启动行为 |
 | Monorepo 子目录 CLAUDE.md 分层指令 | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 子目录指令是项目指令记忆在分层代码库中的组织方式 |
 | SessionStore 多主机部署、持久化与合规审计理由 | integrates_with | SessionStore external transcript adapter interface | 多主机与持久化需求由外部会话存储适配器承接 |
+| Session | instance of | Interactive worktree cleanup: changed files, submodule work and new commits kept or removed | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Interactive worktree cleanup: changed files, submodule work and new commits kept or removed | 集成 | Git worktree 并行隔离会话工作流 | Interactive cleanup preservation rules hang on the existing parallel-worktree session workflow anchor. |
+| IntegrationArtifact | instance of | Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands | 集成 | settings.local.json 在仓库根/主检出根的写入位置边界 | Shared main-checkout state hangs on the existing local-settings location boundary anchor; plugin and skills read-through are recorded as public scope behavior. |
+| IntegrationArtifact | instance of | Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree | 集成 | Git 分支、提交与 PR 协作 | Manual Git worktree lifecycle hangs on the existing Git workflow capability anchor. |
+| PermissionBoundary | instance of | Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree | 受边界约束 | 隔离 Worktree 阻止重定向 Git 命令回主检出 | Command-shape isolation check hangs on the existing worktree Git-redirect boundary anchor; its text-only inspection limit matches the existing Bash command-text permission boundary. |
+| Session | instance of | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Fresh worktree checkout environment: install dependencies or run project setup inside the worktree | 依赖 | Git worktree 并行隔离会话工作流 | Fresh-checkout environment setup hangs on the existing parallel-worktree workflow anchor and depends on the recorded worktree include file mechanism. |
 
 ## 边界规则
 
