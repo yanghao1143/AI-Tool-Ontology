@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1798** 个实例、**3360** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1802** 个实例、**3370** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -921,6 +921,9 @@
 | entry_2_1_332_proxy_413_long_conversation_recovery | Proxy/gateway request-size-limit long conversation recovery after 413 | official-document-derived-entry | Improved recovery for long conversations behind a proxy or gateway with a request size limit where every message and /compact failed with 413; session-size recovery boundary for gateway payload limits. |
 | entry_2_1_332_windows_glob_parallel_folder_walk | Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit | official-document-derived-entry | Glob speed improves in large local Windows folders with 6 or more CPUs: folders are walked in parallel, and a stopped search lists what it found; file-search performance boundary, not new search semantics. |
 | doc_fork_vs_subagent_cache_and_isolation | Fork 与普通子代理差异：完整历史、同源提示工具模型、共享提示缓存与独立工具调用 | official-public-documentation-entry | 官方对比表记录 fork 与非 fork 子代理在上下文、系统提示/工具、模型和提示缓存上的差异；fork 首请求复用父会话提示缓存，因此在需要同一上下文的任务上比全新子代理成本更低。Agent 工具可传 isolation:"worktree" 使 fork 文件编辑进入独立 git worktree；fork 不能继续派生更多 fork。边界：缓存成本与 worktree 隔离是公开行为描述，不代表缓存内部实现开放。 |
+| entry_2_1_332_bg_subagent_lsp_plugin_active | Background subagent may use the LSP tool when an LSP plugin is active | official-document-derived-entry | Official changelog: background subagents previously could not use the LSP tool while an LSP plugin was active; the fixed behavior preserves the background-agent/tool boundary and separates this availability issue from plugin LSP server installation. |
+| entry_2_1_332_tasks_system_tasks_folded_row | /tasks folds Claude Code self-run background work under one System tasks row | official-document-derived-entry | Official changelog: /tasks groups work Claude Code runs for itself under a single “System tasks” row; Enter opens those tasks. This records a panel grouping/surface behavior, not a new agent runtime. |
+| entry_2_1_332_artifact_classifier_deferred_until_first_use | Classifier rules and the Artifact tool load lazily on first use rather than at startup | official-document-derived-entry | Official changelog startup improvement: classifier rules and the Artifact tool are loaded on first use rather than eagerly at startup. This records deferred loading behavior; it is not evidence that Artifact publishing or classifier checks are skipped. |
 
 ## 安全与许可边界
 
@@ -1741,6 +1744,7 @@
 | entry_2_1_331_notebook_add_cell_to_chat | Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 | official-document-derived-entry | VS Code Notebook 单元格菜单提供 Add Cell to Chat；附加单元格时连同其输出或错误信息一起进入聊天输入，供后续对话引用。 |
 | entry_2_1_330_vscode_workflows_open_agent_map | VS Code /workflows：打开运行中工作流的代理地图 | official-document-derived-entry | VS Code 的 /workflows 命令打开代理地图，展示正在运行的工作流及其代理状态；与既有 Workflow 动态工作流工具组对应。 |
 | entry_2_1_323_artifact_docx_asset_upload | Artifact 工具支持 .docx 资产上传 | official-document-derived-entry | Artifact 工具的资产上传范围新增 .docx 文档；文档作为附件资产发布，其内容与生成过程不属于本体结构事实。 |
+| entry_2_1_332_listplugins_account_scope_description | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | official-document-derived-entry | Official changelog: ListPlugins tool description now states it lists plugins enabled on the claude.ai account, rather than plugins installed locally through /plugin. This models the listing-scope clarification, not an installation or synchronization rule. |
 
 ## 关系清单
 
@@ -5106,6 +5110,16 @@
 | Fork 与普通子代理差异：完整历史、同源提示工具模型、共享提示缓存与独立工具调用 | depends_on | Fork 子代理继承整段父会话上下文、提示、工具与模型 | fork/普通子代理差异对比挂到继承父会话的 fork 定义 |
 | Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | constrained_by | Agent(subagent-name) deny 规则禁用指定子代理 | Agent(fork) 拒绝规则挂到子代理 deny 规则分组 |
 | Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 | integrates_with | Fork 模式与子代理等待开关 | 环境变量关闭开关与 fork 模式能力锚点连通 |
+| 能力项 | 归类为 | Background subagent may use the LSP tool when an LSP plugin is active | TBox 归类边 |
+| 能力项 | 归类为 | /tasks folds Claude Code self-run background work under one System tasks row | TBox 归类边 |
+| 工具 | 归类为 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | TBox 归类边 |
+| 能力项 | 归类为 | Classifier rules and the Artifact tool load lazily on first use rather than at startup | TBox 归类边 |
+| 内置 Explore / Plan 子代理（read-only 代码探索与计划上下文代理） | 集成 | Background subagent may use the LSP tool when an LSP plugin is active | 后台子代理锚点挂载 LSP 插件可用边界 |
+| LSP 语言服务器工具 | 集成 | Background subagent may use the LSP tool when an LSP plugin is active | LSP 工具分组挂载后台子代理可用性条目 |
+| 代理面板：队友选择/消息/空闲折叠显示 | 集成 | /tasks folds Claude Code self-run background work under one System tasks row | /tasks 面板锚点挂载系统任务分组行为 |
+| ListPlugins 插件列表工具 | 集成 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | ListPlugins 工具锚点挂载账号与本地安装范围说明 |
+| Skill / Plugin 检索与执行 | 集成 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins | 插件/技能能力分组挂载插件列举范围边界 |
+| Artifact 制品发布工具 | 集成 | Classifier rules and the Artifact tool load lazily on first use rather than at startup | Artifact 工具锚点挂载延迟加载边界 |
 
 ## 边界规则
 
