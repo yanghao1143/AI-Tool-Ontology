@@ -9287,6 +9287,66 @@
     rdfs:comment "官方团队流程中 lead 等待队友完成任务并汇总结果；条目记录会话协作收尾时机，区分既有优雅关闭流程与进程内队友不可恢复限制。" ;
     :licenseStatus "official-public-document-entry" .
 
+:doc_setting_named_agent_main_thread a :Capability ;
+    rdfs:label "`agent` setting: run the main thread as a named subagent" ;
+    rdfs:comment "Official settings reference: the agent key names a built-in or custom agent whose system prompt, tool restrictions, and model apply to the main session; `--agent` overrides this key for one session and also sets the default agent for `claude agents` dispatch." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_disable_agent_view a :SecurityBoundary ;
+    rdfs:label "`disableAgentView`: background agents and agent-view availability boundary" ;
+    rdfs:comment "Official settings reference: disabling this key turns off `claude agents`, `--bg`, `/background`, and the on-demand supervisor; managed settings can enforce it organization-wide. The environment variable and setting cannot re-enable each other after either disables the view." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_process_wrapper_launcher a :IntegrationArtifact ;
+    rdfs:label "`processWrapper`: corporate argv-prefix launcher for background processes" ;
+    rdfs:comment "Official settings reference: on macOS and Linux the wrapper command is prepended to background processes Claude Code starts and must exec into Claude Code; Windows ignores the launcher and starts processes unwrapped. The environment variable overrides the setting for one session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_teammate_mode_values a :Capability ;
+    rdfs:label "`teammateMode`: in-process, auto, tmux and iTerm2 teammate display values" ;
+    rdfs:comment "Official settings reference: teammateMode chooses whether teammates appear in the main terminal pane or split panes. Values are `in-process`, `auto`, `tmux`, and `iterm2`; `--teammate-mode` overrides the setting for one session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_worktree_base_ref a :Capability ;
+    rdfs:label "`worktree.baseRef`: fresh remote default branch or local HEAD branch source" ;
+    rdfs:comment "Official worktree settings: `fresh` branches from the remote default branch for a clean tree; `head` branches from the current local HEAD and carries unpushed commits and feature-branch state. Inside a linked worktree, `head` resolves to that worktree's HEAD rather than the main checkout's HEAD." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_worktree_symlink_directories a :IntegrationArtifact ;
+    rdfs:label "`worktree.symlinkDirectories`: shared large directories symlinked into worktrees" ;
+    rdfs:comment "Official worktree settings: listed repository-root-relative directories are symlinked from the main checkout into each new worktree to avoid duplicating large directories on disk; no directories are symlinked when the array is unset." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_worktree_sparse_paths a :IntegrationArtifact ;
+    rdfs:label "`worktree.sparsePaths`: sparse-checkout directories retained in each worktree" ;
+    rdfs:comment "Official worktree settings: sparsePaths checks out only listed directories plus root-level files through git sparse-checkout, which helps large monorepos; while a sparse worktree exists, git enables `extensions.worktreeConfig` in the shared `.git/config`." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_worktree_background_isolation a :SecurityBoundary ;
+    rdfs:label "`worktree.bgIsolation`: background session worktree or direct working-copy edit mode" ;
+    rdfs:comment "Official worktree settings: `worktree` blocks Edit and Write in the main checkout until a background session calls EnterWorktree; `none` lets background jobs edit the working copy directly. A session moved to the background with `←` or `/background` edits in place regardless of this key." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_worktree_desktop_location a :Surface ;
+    rdfs:label "`worktree.location`: Desktop SSH remote-machine worktree folder" ;
+    rdfs:comment "Official worktree settings: only the desktop app reads this user-scoped remote-machine folder for SSH session worktrees; `--worktree`, EnterWorktree, isolated subagents, and background sessions ignore it. A Worktree folder configured on the SSH connection takes precedence." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_pr_mr_ref_creation a :Session ;
+    rdfs:label "PR/MR number, GitHub URL or GitLab MR URL worktree creation reference" ;
+    rdfs:comment "Official worktree workflow: `--worktree` accepts a `#number`, GitHub pull-request URL, or GitLab merge-request URL; Claude Code fetches the change's head commit from origin and creates `.claude/worktrees/pr-<number>`. The fetch never waits for terminal input and fails on password, passphrase, or new-host confirmation prompts." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_name_reuse_reset_boundary a :Session ;
+    rdfs:label "Existing worktree name reuse: reopen at old tip or reset to fresh default branch" ;
+    rdfs:comment "Official worktree workflow: an existing worktree with the requested name is opened instead of creating a new one. With the fresh base, it resets to the default branch only when sandbox write restrictions are absent, there are no uncommitted or untracked changes, it remains on its created branch, and it has no own commits or a merged remote-branch-deleted state; otherwise it reopens at its old tip." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_non_git_vcs_hook_boundary a :HookEvent ;
+    rdfs:label "Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic" ;
+    rdfs:comment "Official worktree boundary: for SVN, Perforce, Mercurial, or other non-git systems, WorktreeCreate and WorktreeRemove hooks provide custom creation and cleanup. Because the hook replaces default git behavior, `.worktreeinclude` is not processed under `--worktree`; local configuration files must be copied inside the hook script." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -19600,3 +19660,42 @@
 
 :team_lead :serves_backend_for :doc_team_teammate_finish_wait_workflow ;
     :relationNote "official-agent-teams-docs" .
+
+:doc_setting_named_agent_main_thread :delegates_to :cap_subagents ;
+    :relationNote "Named main-thread agent hangs on the existing subagent orchestration anchor." .
+
+:doc_setting_disable_agent_view :constrained_by :doc_agent_view_default_open ;
+    :relationNote "Disable boundary hangs on the existing agent-view surface anchor." .
+
+:doc_setting_process_wrapper_launcher :integrates_with :bg_session ;
+    :relationNote "Wrapper applies to background processes started by a background session." .
+
+:doc_setting_teammate_mode_values :integrates_with :cli_teammate_mode ;
+    :relationNote "Setting values supplement the existing teammate-mode CLI anchor." .
+
+:doc_setting_worktree_base_ref :depends_on :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "Base-ref selection hangs on the existing parallel isolated worktree workflow." .
+
+:doc_setting_worktree_symlink_directories :integrates_with :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "Shared directory symlinks hang on the existing worktree workflow." .
+
+:doc_setting_worktree_sparse_paths :integrates_with :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "Sparse checkout paths hang on the existing worktree workflow." .
+
+:doc_setting_worktree_background_isolation :constrained_by :bg_session ;
+    :relationNote "Background edit isolation boundary hangs on the existing background session anchor." .
+
+:doc_setting_worktree_desktop_location :exposes_surface :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "Desktop remote folder setting hangs on the existing worktree session surface." .
+
+:doc_worktree_pr_mr_ref_creation :integrates_with :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "PR/MR creation reference hangs on the existing worktree workflow." .
+
+:doc_worktree_name_reuse_reset_boundary :integrates_with :doc_session_resume_worktree_project_behavior ;
+    :relationNote "Reuse/reset boundary hangs on the existing worktree resume behavior anchor." .
+
+:doc_worktree_non_git_vcs_hook_boundary :integrates_with :hook_worktree_create ;
+    :relationNote "Non-git VCS creation hangs on the existing WorktreeCreate hook anchor." .
+
+:doc_worktree_non_git_vcs_hook_boundary :integrates_with :hook_worktree_remove ;
+    :relationNote "Non-git VCS cleanup hangs on the existing WorktreeRemove hook anchor." .

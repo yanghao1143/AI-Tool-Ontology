@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1849** 个实例、**3438** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1861** 个实例、**3451** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -945,6 +945,9 @@
 | doc_sdk_tool_search_five_result_default | Tool search returns up to five most relevant tools per search by default | official-doc-derived | Official tool-search reference: when discovery runs, the catalog search returns up to the five most relevant tools by default; those definitions remain available for subsequent turns until the messages that discovered them are compacted. |
 | doc_team_teammate_model_selection | Agent Teams 队友模型选择（per-teammate model selection） | official-public-document-entry | 官方 Agent Teams 文档支持为不同队友选择不同模型；该能力记录模型分配粒度，不记录内部模型路由、未发布模型代号或性能排名。 |
 | doc_team_task_assignment_claim_workflow | Agent Teams 任务分派与自认领工作流（assignment and claim） | official-public-document-entry | 官方任务清单同时支持 lead 直接指派队友，以及队友认领 pending 任务；条目记录分派/认领模式与依赖阻塞关系，文件锁已由既有团队任务认领边界建模。 |
+| doc_setting_named_agent_main_thread | `agent` setting: run the main thread as a named subagent | official-public-docs-derived | Official settings reference: the agent key names a built-in or custom agent whose system prompt, tool restrictions, and model apply to the main session; `--agent` overrides this key for one session and also sets the default agent for `claude agents` dispatch. |
+| doc_setting_teammate_mode_values | `teammateMode`: in-process, auto, tmux and iTerm2 teammate display values | official-public-docs-derived | Official settings reference: teammateMode chooses whether teammates appear in the main terminal pane or split panes. Values are `in-process`, `auto`, `tmux`, and `iterm2`; `--teammate-mode` overrides the setting for one session. |
+| doc_setting_worktree_base_ref | `worktree.baseRef`: fresh remote default branch or local HEAD branch source | official-public-docs-derived | Official worktree settings: `fresh` branches from the remote default branch for a clean tree; `head` branches from the current local HEAD and carries unpushed commits and feature-branch state. Inside a linked worktree, `head` resolves to that worktree's HEAD rather than the main checkout's HEAD. |
 
 ## 安全与许可边界
 
@@ -1029,6 +1032,8 @@
 | doc_sdk_session_store_mirror_best_effort | SessionStore mirror append retry, timeout and mirror_error failure boundary | official-doc-derived | Official session-storage reference: rejected append batches retry up to two more times, three attempts total; timeouts are not retried because the original call may still land. Failed batches are logged as mirror_error and dropped without stopping the query; adapter implementations should dedupe by entry uuid. |
 | doc_sdk_session_store_adapter_retention_boundary | SessionStore retention is adapter-managed; SDK does not delete external transcripts | official-doc-derived | Official session-storage reference: the SDK never deletes records from an external store on its own; expiry, lifecycle, access controls and compliance retention belong to the adapter/backend. Local transcripts under CLAUDE_CONFIG_DIR are independently swept by cleanupPeriodDays. |
 | entry_2_1_332_selfhosted_oauth_prefix_oat02 | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- | official-doc-derived | Changelog 2.1.332: CLAUDE_CODE_OAUTH_TOKEN may now use a prefix ending oat02- in addition to oat01-; proxy rules and log scrubbers matching oat01- should be updated and the full value masked. Entry records public token-format boundary only, not token contents or validation internals. |
+| doc_setting_disable_agent_view | `disableAgentView`: background agents and agent-view availability boundary | official-public-docs-derived | Official settings reference: disabling this key turns off `claude agents`, `--bg`, `/background`, and the on-demand supervisor; managed settings can enforce it organization-wide. The environment variable and setting cannot re-enable each other after either disables the view. |
+| doc_setting_worktree_background_isolation | `worktree.bgIsolation`: background session worktree or direct working-copy edit mode | official-public-docs-derived | Official worktree settings: `worktree` blocks Edit and Write in the main checkout until a background session calls EnterWorktree; `none` lets background jobs edit the working copy directly. A session moved to the background with `←` or `/background` edits in place regardless of this key. |
 
 ## 模型与托管服务
 
@@ -1202,6 +1207,7 @@
 | doc_hook_updated_input_validation | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | official-public-docs-derived | PreToolUse 与 PermissionRequest Hook 返回的 updatedInput 按 Claude 自身输入规则校验；未知键被移除，工具拒绝的输入会导致调用被拒绝；该字段用于改写工具参数，不替代权限审批。 |
 | doc_subagent_frontmatter_and_settings_hooks | 子代理生命周期钩子：frontmatter 私有钩子与 settings 会话级钩子 | official-public-documentation-entry | 官方文档区分两种子代理钩子配置：代理 Markdown frontmatter 中的私有钩子，以及 settings.json 中覆盖主会话与子代理的会话级钩子；PreToolUse/PostToolUse 对子代理工具调用按主会话相同方式触发。边界：frontmatter 钩子通过 Agent 工具或 @-mention 派生为子代理，或经 --agent/agent 设置作为主会话运行时触发；主会话运行场景与 settings 钩子并存。 |
 | doc_mcp_task_elicitation_question_dialog | MCP task elicitation question dialog and deferred answer | official-public-documentation-entry | A running task can open an elicitation dialog for input. With /tasks open the dialog stays hidden; declining answers the server, which decides whether the task continues. Outside interactive terminal sessions, some session types cancel the task instead of running elicitation hooks or SDK callbacks. |
+| doc_worktree_non_git_vcs_hook_boundary | Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | official-public-docs-derived | Official worktree boundary: for SVN, Perforce, Mercurial, or other non-git systems, WorktreeCreate and WorktreeRemove hooks provide custom creation and cleanup. Because the hook replaces default git behavior, `.worktreeinclude` is not processed under `--worktree`; local configuration files must be copied inside the hook script. |
 
 ## MemoryFile
 
@@ -1509,6 +1515,8 @@
 | doc_sdk_tool_search_rediscovery_after_compaction | Discovered tools are rediscovered after compaction removes discovery messages | official-doc-derived | Official tool-search reference: loaded tool definitions stay available until the SDK compacts the messages in which the tools were discovered; after that compaction, the agent searches again when the same tools are needed. This records context-lifetime behavior, not persistent tool registration. |
 | improvement_long_conversation_resume_memory | Memory use improved when resuming a long conversation | official-doc-derived | Changelog 2.1.332 improvement: resuming a long conversation uses less memory after the improvement. Entry records a public session resume resource characteristic; it does not disclose heap layout, compression internals or platform memory limits. |
 | doc_team_teammate_finish_wait_workflow | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | official-public-document-entry | 官方团队流程中 lead 等待队友完成任务并汇总结果；条目记录会话协作收尾时机，区分既有优雅关闭流程与进程内队友不可恢复限制。 |
+| doc_worktree_pr_mr_ref_creation | PR/MR number, GitHub URL or GitLab MR URL worktree creation reference | official-public-docs-derived | Official worktree workflow: `--worktree` accepts a `#number`, GitHub pull-request URL, or GitLab merge-request URL; Claude Code fetches the change's head commit from origin and creates `.claude/worktrees/pr-<number>`. The fetch never waits for terminal input and fails on password, passphrase, or new-host confirmation prompts. |
+| doc_worktree_name_reuse_reset_boundary | Existing worktree name reuse: reopen at old tip or reset to fresh default branch | official-public-docs-derived | Official worktree workflow: an existing worktree with the requested name is opened instead of creating a new one. With the fresh base, it resets to the default branch only when sandbox write restrictions are absent, there are no uncommitted or untracked changes, it remains on its created branch, and it has no own commits or a merged remote-branch-deleted state; otherwise it reopens at its old tip. |
 
 ## Skill
 
@@ -1625,6 +1633,7 @@
 | entry_2_1_332_held_message_always_deliver_prompt | Held message “Always deliver” prompt from another session | official-document-derived-entry | Session / surface behavior: when a held message arrives from another session, the prompt includes “Always deliver” so the user can choose delivery; this records the prompt affordance, not message content or authorization. |
 | entry_2_1_332_mismatched_model_footer_persists | Persistent model-mismatch footer on a different-model session | official-document-derived-entry | The footer remains while a flagged message keeps the session on another model until the user picks a model with /model; it records UI persistence, not a model-switch permission. |
 | entry_2_1_332_context_command_fullscreen_compact_output | /context shorter fullscreen output and single-unit legend | official-document-derived-entry | /context produces shorter fullscreen output to reduce scrolling off a short window; the legend names its unit once; context display compaction, not a change to context limits. |
+| doc_setting_worktree_desktop_location | `worktree.location`: Desktop SSH remote-machine worktree folder | official-public-docs-derived | Official worktree settings: only the desktop app reads this user-scoped remote-machine folder for SSH session worktrees; `--worktree`, EnterWorktree, isolated subagents, and background sessions ignore it. A Worktree folder configured on the SSH connection takes precedence. |
 
 ## Tool
 
@@ -5231,6 +5240,19 @@
 | Agent Teams 队友权限作用域边界（teammate permission scope） | 受边界约束 | Agent Teams 代理间 SendMessage 权限提示与同意边界 | official-agent-teams-docs |
 | Teammate 独立队友会话 | 集成 | Agent Teams 先研究评审再实施的团队序列（research and review first） | official-agent-teams-docs |
 | Team lead 团队主会话（协调者） | 作为后端服务于 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | official-agent-teams-docs |
+| `agent` setting: run the main thread as a named subagent | 委派 | 子代理编排 | Named main-thread agent hangs on the existing subagent orchestration anchor. |
+| `disableAgentView`: background agents and agent-view availability boundary | 受边界约束 | Agent view 默认打开（Open agent view by default） | Disable boundary hangs on the existing agent-view surface anchor. |
+| `processWrapper`: corporate argv-prefix launcher for background processes | 集成关联 | Background session 后台会话 | Wrapper applies to background processes started by a background session. |
+| `teammateMode`: in-process, auto, tmux and iTerm2 teammate display values | 集成关联 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | Setting values supplement the existing teammate-mode CLI anchor. |
+| `worktree.baseRef`: fresh remote default branch or local HEAD branch source | 依赖 | Git worktree 并行隔离会话工作流 | Base-ref selection hangs on the existing parallel isolated worktree workflow. |
+| `worktree.symlinkDirectories`: shared large directories symlinked into worktrees | 集成关联 | Git worktree 并行隔离会话工作流 | Shared directory symlinks hang on the existing worktree workflow. |
+| `worktree.sparsePaths`: sparse-checkout directories retained in each worktree | 集成关联 | Git worktree 并行隔离会话工作流 | Sparse checkout paths hang on the existing worktree workflow. |
+| `worktree.bgIsolation`: background session worktree or direct working-copy edit mode | 受边界约束 | Background session 后台会话 | Background edit isolation boundary hangs on the existing background session anchor. |
+| `worktree.location`: Desktop SSH remote-machine worktree folder | 暴露界面 | Git worktree 并行隔离会话工作流 | Desktop remote folder setting hangs on the existing worktree session surface. |
+| PR/MR number, GitHub URL or GitLab MR URL worktree creation reference | 集成关联 | Git worktree 并行隔离会话工作流 | PR/MR creation reference hangs on the existing worktree workflow. |
+| Existing worktree name reuse: reopen at old tip or reset to fresh default branch | 集成关联 | 其他工作树与无关项目的恢复位置规则 | Reuse/reset boundary hangs on the existing worktree resume behavior anchor. |
+| Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | 集成关联 | WorktreeCreate 工作树创建事件 | Non-git VCS creation hangs on the existing WorktreeCreate hook anchor. |
+| Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | 集成关联 | WorktreeRemove 工作树移除事件 | Non-git VCS cleanup hangs on the existing WorktreeRemove hook anchor. |
 
 ## 边界规则
 
