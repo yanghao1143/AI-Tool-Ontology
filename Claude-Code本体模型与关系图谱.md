@@ -2958,6 +2958,26 @@
 | doc_sdk_ts_v2_resume_session | 代理 SDK | unstable_v2_resumeSession(): TypeScript V2 resumes an existing session by ID | official-public-docs-derived | unstable_v2_resumeSession() 按会话 ID 恢复既有 TypeScript V2 会话；该方法属于已移除预览 API，本条只记录公开恢复入口，不记录 transcript 存储、状态还原或缓存内部实现。 |
 | doc_sdk_ts_v2_prompt | 代理 SDK | unstable_v2_prompt(): TypeScript V2 one-shot convenience query function | official-public-docs-derived | unstable_v2_prompt() 是 TypeScript V2 单轮查询便捷函数，用于不需要保持会话的一次性提示；本条只记录公开方法用途，不记录流式响应、消息类型或后台任务内部实现。 |
 | doc_sdk_ts_v2_sdk_session | 代理 SDK | SDKSession V2 interface: sessionId, send(), stream() and close() lifecycle methods | official-public-docs-derived | SDKSession 是 TypeScript V2 会话接口，暴露只读 sessionId、send()、stream() 与 close() 生命周期方法；本条只记录公开接口边界，不记录会话生命周期进程、消息队列或清理内部实现。 |
+| doc_sdk_python_content_block_union | 代理 SDK | ContentBlock: union type of all SDK response content blocks | official-public-docs-derived | ContentBlock 是 Python Agent SDK 响应内容块的联合类型；本条只记录公开联合类型边界，不记录模型生成内容或内部序列化算法。 |
+| doc_sdk_python_text_block | 代理 SDK | TextBlock: plain-text response content block | official-public-docs-derived | TextBlock 承载响应中的纯文本内容块；属于公开消息内容结构，不记录文本生成、截断或缓存内部实现。 |
+| doc_sdk_python_thinking_block | 代理 SDK | ThinkingBlock: reasoning/thinking response content block | official-public-docs-derived | ThinkingBlock 承载响应中的思考内容块；本条只记录公开块类型，不推断推理预算、模型策略或未公开提示词。 |
+| doc_sdk_python_tool_use_block | 代理 SDK | ToolUseBlock: tool-call request content block | official-public-docs-derived | ToolUseBlock 表示响应中的工具调用请求块；本条只记录公开工具调用块结构，不记录工具执行结果之外的内部调度细节。 |
+| doc_sdk_python_tool_result_block | 代理 SDK | ToolResultBlock: tool execution result content block | official-public-docs-derived | ToolResultBlock 表示工具执行结果内容块；本条只记录公开结果块结构，不记录权限判定、沙箱隔离或错误恢复内部流程。 |
+| doc_sdk_python_mcp_server_config_union | 代理 SDK | McpServerConfig: union of stdio, SSE, HTTP and in-process SDK MCP server configurations | official-public-docs-derived | McpServerConfig 聚合 stdio、SSE、HTTP 与进程内 SDK MCP 服务器配置；本条只记录公开配置联合类型，不记录服务器鉴权、进程生命周期或协议内部实现。 |
+| doc_sdk_python_mcp_stdio_server_config | 代理 SDK | McpStdioServerConfig: stdio MCP server command, args and environment configuration | official-public-docs-derived | McpStdioServerConfig 描述标准输入输出 MCP 服务器的命令、参数与环境变量配置；本条只记录公开配置字段边界。 |
+| doc_sdk_python_mcp_sse_server_config | 代理 SDK | McpSSEServerConfig: SSE MCP server URL and headers configuration | official-public-docs-derived | McpSSEServerConfig 描述 SSE MCP 服务器的 URL 与请求头配置；本条只记录公开配置字段，不记录连接重连或传输内部机制。 |
+| doc_sdk_python_mcp_http_server_config | 代理 SDK | McpHttpServerConfig: HTTP MCP server URL and headers configuration | official-public-docs-derived | McpHttpServerConfig 描述 HTTP MCP 服务器的 URL 与请求头配置；本条只记录公开配置字段，不记录认证头注入或网络隔离内部实现。 |
+| doc_sdk_python_mcp_sdk_server_config | 代理 SDK | McpSdkServerConfig: in-process SDK MCP server name and hosted instance configuration | official-public-docs-derived | McpSdkServerConfig 描述宿主应用内进程 MCP 服务器的名称与实例；本条只记录公开配置类型，不记录进程内工具注册或消息转发内部实现。 |
+| doc_sdk_python_sandbox_settings | 代理 SDK | SandboxSettings: programmatic command sandbox behavior configuration | official-public-docs-derived | SandboxSettings 是 Python Agent SDK 可编程命令沙箱行为配置；本条只记录公开配置边界，不记录沙箱系统调用拦截、隔离内核或权限校验内部实现。 |
+| doc_sdk_python_sandbox_network_config | 代理 SDK | SandboxNetworkConfig: network-specific sandbox configuration | official-public-docs-derived | SandboxNetworkConfig 描述沙箱网络专项配置；本条只记录公开配置结构，不记录网络命名空间、代理或策略合并内部实现。 |
+| doc_sdk_python_task_budget | 代理 SDK | TaskBudget: API-side token budget used with the SDK task_budget option | official-public-docs-derived | TaskBudget 是与 ClaudeAgentOptions.task_budget 配合使用的 API 侧令牌预算类型；本条只记录公开预算配置边界，不记录预算分配或模型调度内部算法。 |
+| doc_sdk_python_task_usage | 代理 SDK | TaskUsage: token, tool-call and timing data for a background task | official-public-docs-derived | TaskUsage 记录后台任务的令牌、工具调用次数与耗时数据；本条只记录公开用量结构，不记录任务排队、调度或资源回收内部流程。 |
+| doc_sdk_python_rate_limit_event | 代理 SDK | RateLimitEvent: emitted when rate-limit status changes in the SDK message stream | official-public-docs-derived | RateLimitEvent 在 SDK 消息流中报告限流状态变化；本条只记录公开事件类型与状态边界，不记录限流策略、配额计算或服务端判定内部实现。 |
+| doc_sdk_python_rate_limit_info | 代理 SDK | RateLimitInfo: current rate-limit state carried by RateLimitEvent | official-public-docs-derived | RateLimitInfo 承载 RateLimitEvent 的当前限流状态；本条只记录公开状态结构，不推断配额窗口、刷新规则或服务端账户策略。 |
+| doc_sdk_python_process_error | 代理 SDK | ProcessError: raised when the Claude Code process fails | official-public-docs-derived | ProcessError 在 Claude Code 进程失败时抛出；本条只记录公开异常类型及其退出码、标准错误边界，不记录进程崩溃诊断内部流程。 |
+| doc_sdk_python_claude_sdk_error | 代理 SDK | ClaudeSDKError: base exception class for all Python Agent SDK errors | official-public-docs-derived | ClaudeSDKError 是 Python Agent SDK 所有错误的基类；本条只记录公开异常基类边界，不记录错误分类、重试策略或内部栈处理。 |
+| doc_sdk_python_result_error | 代理 SDK | ResultError: raised when a query ends with an error result message | official-public-docs-derived | ResultError 在单次 query() 以错误结果消息结束时抛出；本条只记录公开异常类型边界，不记录结果消息解析或错误恢复内部实现。 |
+| doc_sdk_python_assistant_message_error | 代理 SDK | AssistantMessageError: optional error carried by an AssistantMessage response | official-public-docs-derived | AssistantMessageError 是 AssistantMessage 响应携带的可选错误类型；本条只记录公开消息错误字段边界，不记录错误原因归因或模型输出修复内部流程。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -8113,6 +8133,26 @@
 | AgentSDK | instance_of | unstable_v2_resumeSession(): TypeScript V2 resumes an existing session by ID | 类到实例的层级归类关系，供按类查询其全部实例 |
 | AgentSDK | instance_of | unstable_v2_prompt(): TypeScript V2 one-shot convenience query function | 类到实例的层级归类关系，供按类查询其全部实例 |
 | AgentSDK | instance_of | SDKSession V2 interface: sessionId, send(), stream() and close() lifecycle methods | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | ContentBlock: union type of all SDK response content blocks | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | TextBlock: plain-text response content block | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | ThinkingBlock: reasoning/thinking response content block | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | ToolUseBlock: tool-call request content block | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | ToolResultBlock: tool execution result content block | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | McpServerConfig: union of stdio, SSE, HTTP and in-process SDK MCP server configurations | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | McpStdioServerConfig: stdio MCP server command, args and environment configuration | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | McpSSEServerConfig: SSE MCP server URL and headers configuration | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | McpHttpServerConfig: HTTP MCP server URL and headers configuration | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | McpSdkServerConfig: in-process SDK MCP server name and hosted instance configuration | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | SandboxSettings: programmatic command sandbox behavior configuration | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | SandboxNetworkConfig: network-specific sandbox configuration | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | TaskBudget: API-side token budget used with the SDK task_budget option | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | TaskUsage: token, tool-call and timing data for a background task | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | RateLimitEvent: emitted when rate-limit status changes in the SDK message stream | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | RateLimitInfo: current rate-limit state carried by RateLimitEvent | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | ProcessError: raised when the Claude Code process fails | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | ClaudeSDKError: base exception class for all Python Agent SDK errors | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | ResultError: raised when a query ends with an error result message | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | AssistantMessageError: optional error carried by an AssistantMessage response | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
