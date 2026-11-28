@@ -22272,6 +22272,251 @@
       "attributes": {
         "topic": "mcp-tasks-result-schema"
       }
+    },
+    {
+      "id": "doc_sdk_session_key_identity",
+      "class": "AgentSDK",
+      "label": "SessionKey projectKey, sessionId and optional subpath transcript address",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: a SessionKey identifies one transcript with a filesystem-safe projectKey for the working directory, a session UUID, and an optional subpath. It is an adapter address/key concept, not a hosted session store.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-storage-key",
+        "fields": [
+          "projectKey",
+          "sessionId",
+          "subpath"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_entry_transcript_record",
+      "class": "AgentSDK",
+      "label": "SessionStoreEntry transcript entry passed to append and load",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: SessionStoreEntry objects are the transcript records the SDK forwards in append batches and reads back through load. The adapter preserves entry uuid-based dedupe metadata; this records the public record boundary, not an internal transcript format beyond that reference.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-storage-entry",
+        "identifier_field": "uuid"
+      }
+    },
+    {
+      "id": "doc_sdk_session_summary_entry",
+      "class": "AgentSDK",
+      "label": "SessionSummaryEntry session metadata with sessionId, mtime and data",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: SessionSummaryEntry exposes a session identifier, modification time, and arbitrary summary data for listing session summaries. It supplements the transcript entry rather than storing full history.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-summary-entry",
+        "fields": [
+          "sessionId",
+          "mtime",
+          "data"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_dual_write_boundary",
+      "class": "Session",
+      "label": "SessionStore local-first dual-write: external store mirrors local transcript",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: the CLI subprocess writes each transcript batch to local disk first; the SDK then forwards the same batch to the external store append() method. The store is a mirror, not a replacement for local transcript handling during a fresh run.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-storage-dual-write",
+        "write_order": [
+          "local disk",
+          "external append()"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_mirror_best_effort",
+      "class": "SecurityBoundary",
+      "label": "SessionStore mirror append retry, timeout and mirror_error failure boundary",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: rejected append batches retry up to two more times, three attempts total; timeouts are not retried because the original call may still land. Failed batches are logged as mirror_error and dropped without stopping the query; adapter implementations should dedupe by entry uuid.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-store-best-effort",
+        "max_attempts": 3,
+        "failure_message_type": "mirror_error"
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_compaction_message_chain",
+      "class": "Session",
+      "label": "getSessionMessages returns post-compaction linked message chain",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: getSessionMessages with sessionStore returns the linked message chain visible on resume after auto-compaction; earlier raw turns are replaced by a summary. Raw pre-compaction history and metadata require direct store.load(key).",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-store-compaction-chain",
+        "raw_history_method": "store.load(key)"
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_fork_id_remap",
+      "class": "Session",
+      "label": "forkSession rewrites sessionId and remaps message UUIDs under a new key",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: forkSession reads source entries, rewrites every sessionId field, remaps message UUIDs, and appends transformed entries under a new key. An adapter byte-copy shortcut would retain references to the old session ID and is not used.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-store-fork",
+        "rewritten_fields": [
+          "sessionId",
+          "message UUID"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_subagent_subpath",
+      "class": "Session",
+      "label": "Subagent transcripts mirrored under subagents/agent-<id> subpath",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: subagent transcripts are mirrored with subpath subagents/agent-<id>; listSubagents requires listSubkeys, getSubagentMessages falls back to the direct subpath when that method is absent, and resuming restores subagent files only when listSubkeys is implemented.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-store-subagent-transcripts",
+        "subpath_pattern": "subagents/agent-<id>"
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_adapter_retention_boundary",
+      "class": "SecurityBoundary",
+      "label": "SessionStore retention is adapter-managed; SDK does not delete external transcripts",
+      "license_status": "official-doc-derived",
+      "summary": "Official session-storage reference: the SDK never deletes records from an external store on its own; expiry, lifecycle, access controls and compliance retention belong to the adapter/backend. Local transcripts under CLAUDE_CONFIG_DIR are independently swept by cleanupPeriodDays.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+      ],
+      "attributes": {
+        "area": "session-store-retention",
+        "local_retention_setting": "cleanupPeriodDays"
+      }
+    },
+    {
+      "id": "doc_sdk_tool_search_five_result_default",
+      "class": "Capability",
+      "label": "Tool search returns up to five most relevant tools per search by default",
+      "license_status": "official-doc-derived",
+      "summary": "Official tool-search reference: when discovery runs, the catalog search returns up to the five most relevant tools by default; those definitions remain available for subsequent turns until the messages that discovered them are compacted.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/tool-search.md"
+      ],
+      "attributes": {
+        "area": "tool-search-limits",
+        "default_max_results": 5
+      }
+    },
+    {
+      "id": "doc_sdk_tool_search_rediscovery_after_compaction",
+      "class": "Session",
+      "label": "Discovered tools are rediscovered after compaction removes discovery messages",
+      "license_status": "official-doc-derived",
+      "summary": "Official tool-search reference: loaded tool definitions stay available until the SDK compacts the messages in which the tools were discovered; after that compaction, the agent searches again when the same tools are needed. This records context-lifetime behavior, not persistent tool registration.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/tool-search.md"
+      ],
+      "attributes": {
+        "area": "tool-search-compaction-rediscovery"
+      }
+    },
+    {
+      "id": "doc_sdk_structured_output_schema_retry_error",
+      "class": "AgentSDK",
+      "label": "Structured output validation re-prompts and returns error after retry limit",
+      "license_status": "official-doc-derived",
+      "summary": "Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md"
+      ],
+      "attributes": {
+        "area": "structured-output-error-handling",
+        "failure_result": "error instead of validated structured data"
+      }
+    },
+    {
+      "id": "entry_2_1_332_model_default_stepdown_unavailable",
+      "class": "ModelService",
+      "label": "Default model selection steps to an available older model instead of stopping on error",
+      "license_status": "official-doc-derived",
+      "summary": "Changelog 2.1.332: --model default and a Default pick move to an older model when the requested model is unavailable; in auto mode, step-downs are limited to models auto mode accepts. This records public selection fallback behavior, not an unlisted model route.",
+      "sources": [
+        "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "area": "model-default-step-down",
+        "auto_mode_constraint": "only models auto mode accepts"
+      }
+    },
+    {
+      "id": "entry_2_1_332_selfhosted_oauth_prefix_oat02",
+      "class": "SecurityBoundary",
+      "label": "Self-hosted runner OAuth token accepts oat02- prefix alongside oat01-",
+      "license_status": "official-doc-derived",
+      "summary": "Changelog 2.1.332: CLAUDE_CODE_OAUTH_TOKEN may now use a prefix ending oat02- in addition to oat01-; proxy rules and log scrubbers matching oat01- should be updated and the full value masked. Entry records public token-format boundary only, not token contents or validation internals.",
+      "sources": [
+        "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "area": "self-hosted-runner-token",
+        "prefixes": [
+          "oat01-",
+          "oat02-"
+        ],
+        "masking": "full value"
+      }
+    },
+    {
+      "id": "improvement_permissions_refuse_unskippable_rule",
+      "class": "PermissionBoundary",
+      "label": "Permissions rejects a rule that would be skipped at next startup and shows reason",
+      "license_status": "official-doc-derived",
+      "summary": "Changelog 2.1.332 improvement: /permissions refuses a rule that would be skipped on the next start, such as rm -rf without a tool name, and displays the reason. This records rule-input validation behavior, not an approved bypass.",
+      "sources": [
+        "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "area": "permissions-rule-validation",
+        "example": "rm -rf without tool name"
+      }
+    },
+    {
+      "id": "improvement_long_conversation_resume_memory",
+      "class": "Session",
+      "label": "Memory use improved when resuming a long conversation",
+      "license_status": "official-doc-derived",
+      "summary": "Changelog 2.1.332 improvement: resuming a long conversation uses less memory after the improvement. Entry records a public session resume resource characteristic; it does not disclose heap layout, compression internals or platform memory limits.",
+      "sources": [
+        "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "area": "session-resume-memory"
+      }
     }
   ],
   "relations": [
@@ -52874,6 +53119,294 @@
       "target_id": "mcp_task_poll_ttl_status_fields",
       "target_label": "MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段",
       "channel_or_note": "Public result schema and status vocabulary; task handles remain opaque to the model and are not modeled as model identifiers."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_key_identity",
+      "target_label": "SessionKey projectKey, sessionId and optional subpath transcript address",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_key_identity",
+      "source_label": "SessionKey projectKey, sessionId and optional subpath transcript address",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "SessionKey address fields hang on the existing SessionStore external adapter anchor."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_entry_transcript_record",
+      "target_label": "SessionStoreEntry transcript entry passed to append and load",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_entry_transcript_record",
+      "source_label": "SessionStoreEntry transcript entry passed to append and load",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Transcript record type hangs on the existing SessionStore adapter anchor."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_summary_entry",
+      "target_label": "SessionSummaryEntry session metadata with sessionId, mtime and data",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_summary_entry",
+      "source_label": "SessionSummaryEntry session metadata with sessionId, mtime and data",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Summary metadata entry hangs on the existing SessionStore adapter anchor."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_dual_write_boundary",
+      "target_label": "SessionStore local-first dual-write: external store mirrors local transcript",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_dual_write_boundary",
+      "source_label": "SessionStore local-first dual-write: external store mirrors local transcript",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Local-first mirror boundary hangs on the existing SessionStore anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_mirror_best_effort",
+      "target_label": "SessionStore mirror append retry, timeout and mirror_error failure boundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_mirror_best_effort",
+      "source_label": "SessionStore mirror append retry, timeout and mirror_error failure boundary",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Mirror reliability and failure boundary hangs on the existing SessionStore anchor."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_compaction_message_chain",
+      "target_label": "getSessionMessages returns post-compaction linked message chain",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_compaction_message_chain",
+      "source_label": "getSessionMessages returns post-compaction linked message chain",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Compaction-aware message chain boundary hangs on the existing SessionStore anchor."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_fork_id_remap",
+      "target_label": "forkSession rewrites sessionId and remaps message UUIDs under a new key",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_fork_id_remap",
+      "source_label": "forkSession rewrites sessionId and remaps message UUIDs under a new key",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Fork transcript remap boundary hangs on the existing SessionStore anchor."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_subagent_subpath",
+      "target_label": "Subagent transcripts mirrored under subagents/agent-<id> subpath",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_subagent_subpath",
+      "source_label": "Subagent transcripts mirrored under subagents/agent-<id> subpath",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Subagent transcript address boundary hangs on the existing SessionStore anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_adapter_retention_boundary",
+      "target_label": "SessionStore retention is adapter-managed; SDK does not delete external transcripts",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_adapter_retention_boundary",
+      "source_label": "SessionStore retention is adapter-managed; SDK does not delete external transcripts",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "External retention responsibility boundary hangs on the existing SessionStore anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_tool_search_five_result_default",
+      "target_label": "Tool search returns up to five most relevant tools per search by default",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_tool_search_five_result_default",
+      "source_label": "Tool search returns up to five most relevant tools per search by default",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_tool_search_deferral_optimization_limit",
+      "target_label": "Tool search on-demand deferral, discovery optimization and deployment limits",
+      "channel_or_note": "Default result count hangs on the existing tool-search deferral anchor."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_tool_search_rediscovery_after_compaction",
+      "target_label": "Discovered tools are rediscovered after compaction removes discovery messages",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_tool_search_rediscovery_after_compaction",
+      "source_label": "Discovered tools are rediscovered after compaction removes discovery messages",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_tool_search_deferral_optimization_limit",
+      "target_label": "Tool search on-demand deferral, discovery optimization and deployment limits",
+      "channel_or_note": "Post-compaction rediscovery boundary hangs on the existing tool-search anchor."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_structured_output_schema_retry_error",
+      "target_label": "Structured output validation re-prompts and returns error after retry limit",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_structured_output_schema_retry_error",
+      "source_label": "Structured output validation re-prompts and returns error after retry limit",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_structured_output_schema_runtime",
+      "target_label": "Structured output JSON Schema, Zod and Pydantic schema boundary",
+      "channel_or_note": "Validation retry and error boundary hangs on the existing structured-output schema anchor."
+    },
+    {
+      "source_id": "class:ModelService",
+      "source_label": "ModelService",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_model_default_stepdown_unavailable",
+      "target_label": "Default model selection steps to an available older model instead of stopping on error",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "entry_2_1_332_model_default_stepdown_unavailable",
+      "source_label": "Default model selection steps to an available older model instead of stopping on error",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_332_foundry_vertex_model_alias_region_mapping",
+      "target_label": "Foundry and Vertex Sonnet/Opus alias and region model mapping",
+      "channel_or_note": "Model selection fallback hangs on the existing platform model alias and mapping anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_selfhosted_oauth_prefix_oat02",
+      "target_label": "Self-hosted runner OAuth token accepts oat02- prefix alongside oat01-",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "entry_2_1_332_selfhosted_oauth_prefix_oat02",
+      "source_label": "Self-hosted runner OAuth token accepts oat02- prefix alongside oat01-",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "feat_third_party_provider",
+      "target_label": "第三方模型提供商接入（Bedrock / Vertex / Foundry）",
+      "channel_or_note": "Runner token prefix boundary hangs on the existing third-party provider/runner capability anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "improvement_permissions_refuse_unskippable_rule",
+      "target_label": "Permissions rejects a rule that would be skipped at next startup and shows reason",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "improvement_permissions_refuse_unskippable_rule",
+      "source_label": "Permissions rejects a rule that would be skipped at next startup and shows reason",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "tool_schedule_notify",
+      "target_label": "定时、通知与反馈工具",
+      "channel_or_note": "Invalid rule validation boundary hangs on an existing permissions-facing utility anchor."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "improvement_long_conversation_resume_memory",
+      "target_label": "Memory use improved when resuming a long conversation",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "improvement_long_conversation_resume_memory",
+      "source_label": "Memory use improved when resuming a long conversation",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "improvement_proxy_413_compact_recovery",
+      "target_label": "代理/网关请求体积限制下长会话与 /compact 恢复改进",
+      "channel_or_note": "Long-session resume memory behavior hangs on the existing long-conversation recovery anchor."
     }
   ],
   "boundaries": [

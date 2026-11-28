@@ -9177,6 +9177,86 @@
     rdfs:comment "A task reply is the JSON-RPC result of tools/call, without a content array. taskId and status are required; status is working, input_required, completed, failed, or cancelled. createdAt, lastUpdatedAt, and ttlMs follow the extension; pollIntervalMs and statusMessage are optional and are reflected in /tasks." ;
     :licenseStatus "official-public-documentation-entry" .
 
+:doc_sdk_session_key_identity a :AgentSDK ;
+    rdfs:label "SessionKey projectKey, sessionId and optional subpath transcript address" ;
+    rdfs:comment "Official session-storage reference: a SessionKey identifies one transcript with a filesystem-safe projectKey for the working directory, a session UUID, and an optional subpath. It is an adapter address/key concept, not a hosted session store." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_entry_transcript_record a :AgentSDK ;
+    rdfs:label "SessionStoreEntry transcript entry passed to append and load" ;
+    rdfs:comment "Official session-storage reference: SessionStoreEntry objects are the transcript records the SDK forwards in append batches and reads back through load. The adapter preserves entry uuid-based dedupe metadata; this records the public record boundary, not an internal transcript format beyond that reference." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_summary_entry a :AgentSDK ;
+    rdfs:label "SessionSummaryEntry session metadata with sessionId, mtime and data" ;
+    rdfs:comment "Official session-storage reference: SessionSummaryEntry exposes a session identifier, modification time, and arbitrary summary data for listing session summaries. It supplements the transcript entry rather than storing full history." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_dual_write_boundary a :Session ;
+    rdfs:label "SessionStore local-first dual-write: external store mirrors local transcript" ;
+    rdfs:comment "Official session-storage reference: the CLI subprocess writes each transcript batch to local disk first; the SDK then forwards the same batch to the external store append() method. The store is a mirror, not a replacement for local transcript handling during a fresh run." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_mirror_best_effort a :SecurityBoundary ;
+    rdfs:label "SessionStore mirror append retry, timeout and mirror_error failure boundary" ;
+    rdfs:comment "Official session-storage reference: rejected append batches retry up to two more times, three attempts total; timeouts are not retried because the original call may still land. Failed batches are logged as mirror_error and dropped without stopping the query; adapter implementations should dedupe by entry uuid." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_compaction_message_chain a :Session ;
+    rdfs:label "getSessionMessages returns post-compaction linked message chain" ;
+    rdfs:comment "Official session-storage reference: getSessionMessages with sessionStore returns the linked message chain visible on resume after auto-compaction; earlier raw turns are replaced by a summary. Raw pre-compaction history and metadata require direct store.load(key)." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_fork_id_remap a :Session ;
+    rdfs:label "forkSession rewrites sessionId and remaps message UUIDs under a new key" ;
+    rdfs:comment "Official session-storage reference: forkSession reads source entries, rewrites every sessionId field, remaps message UUIDs, and appends transformed entries under a new key. An adapter byte-copy shortcut would retain references to the old session ID and is not used." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_subagent_subpath a :Session ;
+    rdfs:label "Subagent transcripts mirrored under subagents/agent-<id> subpath" ;
+    rdfs:comment "Official session-storage reference: subagent transcripts are mirrored with subpath subagents/agent-<id>; listSubagents requires listSubkeys, getSubagentMessages falls back to the direct subpath when that method is absent, and resuming restores subagent files only when listSubkeys is implemented." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_adapter_retention_boundary a :SecurityBoundary ;
+    rdfs:label "SessionStore retention is adapter-managed; SDK does not delete external transcripts" ;
+    rdfs:comment "Official session-storage reference: the SDK never deletes records from an external store on its own; expiry, lifecycle, access controls and compliance retention belong to the adapter/backend. Local transcripts under CLAUDE_CONFIG_DIR are independently swept by cleanupPeriodDays." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_tool_search_five_result_default a :Capability ;
+    rdfs:label "Tool search returns up to five most relevant tools per search by default" ;
+    rdfs:comment "Official tool-search reference: when discovery runs, the catalog search returns up to the five most relevant tools by default; those definitions remain available for subsequent turns until the messages that discovered them are compacted." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_tool_search_rediscovery_after_compaction a :Session ;
+    rdfs:label "Discovered tools are rediscovered after compaction removes discovery messages" ;
+    rdfs:comment "Official tool-search reference: loaded tool definitions stay available until the SDK compacts the messages in which the tools were discovered; after that compaction, the agent searches again when the same tools are needed. This records context-lifetime behavior, not persistent tool registration." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_structured_output_schema_retry_error a :AgentSDK ;
+    rdfs:label "Structured output validation re-prompts and returns error after retry limit" ;
+    rdfs:comment "Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes." ;
+    :licenseStatus "official-doc-derived" .
+
+:entry_2_1_332_model_default_stepdown_unavailable a :ModelService ;
+    rdfs:label "Default model selection steps to an available older model instead of stopping on error" ;
+    rdfs:comment "Changelog 2.1.332: --model default and a Default pick move to an older model when the requested model is unavailable; in auto mode, step-downs are limited to models auto mode accepts. This records public selection fallback behavior, not an unlisted model route." ;
+    :licenseStatus "official-doc-derived" .
+
+:entry_2_1_332_selfhosted_oauth_prefix_oat02 a :SecurityBoundary ;
+    rdfs:label "Self-hosted runner OAuth token accepts oat02- prefix alongside oat01-" ;
+    rdfs:comment "Changelog 2.1.332: CLAUDE_CODE_OAUTH_TOKEN may now use a prefix ending oat02- in addition to oat01-; proxy rules and log scrubbers matching oat01- should be updated and the full value masked. Entry records public token-format boundary only, not token contents or validation internals." ;
+    :licenseStatus "official-doc-derived" .
+
+:improvement_permissions_refuse_unskippable_rule a :PermissionBoundary ;
+    rdfs:label "Permissions rejects a rule that would be skipped at next startup and shows reason" ;
+    rdfs:comment "Changelog 2.1.332 improvement: /permissions refuses a rule that would be skipped on the next start, such as rm -rf without a tool name, and displays the reason. This records rule-input validation behavior, not an approved bypass." ;
+    :licenseStatus "official-doc-derived" .
+
+:improvement_long_conversation_resume_memory a :Session ;
+    rdfs:label "Memory use improved when resuming a long conversation" ;
+    rdfs:comment "Changelog 2.1.332 improvement: resuming a long conversation uses less memory after the improvement. Entry records a public session resume resource characteristic; it does not disclose heap layout, compression internals or platform memory limits." ;
+    :licenseStatus "official-doc-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -19376,3 +19456,99 @@
 
 :doc_mcp_task_result_object_status_handle_schema :integrates_with :mcp_task_poll_ttl_status_fields ;
     :relationNote "Public result schema and status vocabulary; task handles remain opaque to the model and are not modeled as model identifiers." .
+
+:class:AgentSDK :instance_of :doc_sdk_session_key_identity ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_key_identity :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "SessionKey address fields hang on the existing SessionStore external adapter anchor." .
+
+:class:AgentSDK :instance_of :doc_sdk_session_store_entry_transcript_record ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_entry_transcript_record :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Transcript record type hangs on the existing SessionStore adapter anchor." .
+
+:class:AgentSDK :instance_of :doc_sdk_session_summary_entry ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_summary_entry :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Summary metadata entry hangs on the existing SessionStore adapter anchor." .
+
+:class:Session :instance_of :doc_sdk_session_store_dual_write_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_dual_write_boundary :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Local-first mirror boundary hangs on the existing SessionStore anchor." .
+
+:class:SecurityBoundary :instance_of :doc_sdk_session_store_mirror_best_effort ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_mirror_best_effort :constrained_by :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Mirror reliability and failure boundary hangs on the existing SessionStore anchor." .
+
+:class:Session :instance_of :doc_sdk_session_store_compaction_message_chain ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_compaction_message_chain :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Compaction-aware message chain boundary hangs on the existing SessionStore anchor." .
+
+:class:Session :instance_of :doc_sdk_session_store_fork_id_remap ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_fork_id_remap :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Fork transcript remap boundary hangs on the existing SessionStore anchor." .
+
+:class:Session :instance_of :doc_sdk_session_store_subagent_subpath ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_subagent_subpath :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Subagent transcript address boundary hangs on the existing SessionStore anchor." .
+
+:class:SecurityBoundary :instance_of :doc_sdk_session_store_adapter_retention_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_adapter_retention_boundary :constrained_by :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "External retention responsibility boundary hangs on the existing SessionStore anchor." .
+
+:class:Capability :instance_of :doc_sdk_tool_search_five_result_default ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_tool_search_five_result_default :integrates_with :doc_sdk_tool_search_deferral_optimization_limit ;
+    :relationNote "Default result count hangs on the existing tool-search deferral anchor." .
+
+:class:Session :instance_of :doc_sdk_tool_search_rediscovery_after_compaction ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_tool_search_rediscovery_after_compaction :integrates_with :doc_sdk_tool_search_deferral_optimization_limit ;
+    :relationNote "Post-compaction rediscovery boundary hangs on the existing tool-search anchor." .
+
+:class:AgentSDK :instance_of :doc_sdk_structured_output_schema_retry_error ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_structured_output_schema_retry_error :integrates_with :doc_sdk_structured_output_schema_runtime ;
+    :relationNote "Validation retry and error boundary hangs on the existing structured-output schema anchor." .
+
+:class:ModelService :instance_of :entry_2_1_332_model_default_stepdown_unavailable ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:entry_2_1_332_model_default_stepdown_unavailable :integrates_with :entry_2_1_332_foundry_vertex_model_alias_region_mapping ;
+    :relationNote "Model selection fallback hangs on the existing platform model alias and mapping anchor." .
+
+:class:SecurityBoundary :instance_of :entry_2_1_332_selfhosted_oauth_prefix_oat02 ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:entry_2_1_332_selfhosted_oauth_prefix_oat02 :constrained_by :feat_third_party_provider ;
+    :relationNote "Runner token prefix boundary hangs on the existing third-party provider/runner capability anchor." .
+
+:class:PermissionBoundary :instance_of :improvement_permissions_refuse_unskippable_rule ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:improvement_permissions_refuse_unskippable_rule :constrained_by :tool_schedule_notify ;
+    :relationNote "Invalid rule validation boundary hangs on an existing permissions-facing utility anchor." .
+
+:class:Session :instance_of :improvement_long_conversation_resume_memory ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:improvement_long_conversation_resume_memory :integrates_with :improvement_proxy_413_compact_recovery ;
+    :relationNote "Long-session resume memory behavior hangs on the existing long-conversation recovery anchor." .

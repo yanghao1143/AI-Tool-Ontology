@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1827** 个实例、**3400** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1843** 个实例、**3432** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -58,6 +58,10 @@
 | doc_sdk_hosting_deployment | Agent SDK Hosting：宿主应用部署位置 | official-public-docs-derived | 官方 Agent SDK Deployment 分组下的 Hosting 条目：描述把 SDK 代理应用部署到宿主环境的位置与部署主题；SDK 库许可边界不覆盖模型服务与 Claude Code 二进制。 |
 | doc_sdk_sessionstore_external_adapter | SessionStore external transcript adapter interface | official-document-derived-entry | Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone. |
 | doc_sdk_structured_output_schema_runtime | Structured output JSON Schema, Zod and Pydantic schema boundary | official-document-derived-entry | Official structured-outputs reference: define JSON Schema for the required output shape; Zod on the TypeScript side or Pydantic on the Python side provides type-safe schema/object handling. This records schema definition and validation support, distinct from the existing SDK structured-output call interface. |
+| doc_sdk_session_key_identity | SessionKey projectKey, sessionId and optional subpath transcript address | official-doc-derived | Official session-storage reference: a SessionKey identifies one transcript with a filesystem-safe projectKey for the working directory, a session UUID, and an optional subpath. It is an adapter address/key concept, not a hosted session store. |
+| doc_sdk_session_store_entry_transcript_record | SessionStoreEntry transcript entry passed to append and load | official-doc-derived | Official session-storage reference: SessionStoreEntry objects are the transcript records the SDK forwards in append batches and reads back through load. The adapter preserves entry uuid-based dedupe metadata; this records the public record boundary, not an internal transcript format beyond that reference. |
+| doc_sdk_session_summary_entry | SessionSummaryEntry session metadata with sessionId, mtime and data | official-doc-derived | Official session-storage reference: SessionSummaryEntry exposes a session identifier, modification time, and arbitrary summary data for listing session summaries. It supplements the transcript entry rather than storing full history. |
+| doc_sdk_structured_output_schema_retry_error | Structured output validation re-prompts and returns error after retry limit | official-doc-derived | Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes. |
 
 ## 模型 Client SDK
 
@@ -938,6 +942,7 @@
 | doc_mcp_reserved_builtin_server_name_warning | MCP reserved built-in server names and rename warning | official-public-documentation-entry | Built-in server names such as workspace, claude-in-chrome, computer-use, Claude Preview, and Claude Browser are reserved. A configured reserved name is skipped at load with a rename warning; add rejects the reserved name. |
 | doc_mcp_missing_env_var_warning | MCP configuration warning: missing referenced environment variable | official-public-documentation-entry | A ${VAR} reference without a set variable and no :-default produces a warning naming the variable; the server still loads with the unexpanded text. Some remote url and header credential variables read as empty instead. |
 | doc_mcp_task_call_requirements | Requirements for a plain tool call to become an MCP task | official-public-documentation-entry | A call becomes an MCP task only when the server supports tasks, connects on protocol revision 2026-07-28 over an allowed transport, the session type has tasks enabled, feature-flag and session-format conditions hold, and the call originates from an allowed main conversation or non-fork subagent context. |
+| doc_sdk_tool_search_five_result_default | Tool search returns up to five most relevant tools per search by default | official-doc-derived | Official tool-search reference: when discovery runs, the catalog search returns up to the five most relevant tools by default; those definitions remain available for subsequent turns until the messages that discovered them are compacted. |
 
 ## 安全与许可边界
 
@@ -1019,6 +1024,9 @@
 | entry_2_1_328_deferred_tool_resume_disable_env | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | official-document-derived-entry | 该环境变量允许宿主停止 claude -p --resume 与 --continue 继续执行被 Hook 延迟的工具调用；用于控制恢复会话中挂起工具动作的续跑边界。 |
 | doc_hook_disable_all_hooks_managed_hierarchy | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | official-public-docs-derived | disableAllHooks 开关受托管设置层级约束；非托管用户设置不能禁用组织策略下发的托管 Hook。该边界区分个人 Hook 关闭权限与组织策略强制 Hook。 |
 | doc_mcp_remove_server_local_oauth_boundary | MCP remove deletes local OAuth tokens and client registration; server-side revocation is separate | official-public-documentation-entry | Removing a remote server deletes locally stored OAuth tokens and client registration, but does not revoke tokens at the issuing authorization server. Server-side revocation requires logout before remove when supported. |
+| doc_sdk_session_store_mirror_best_effort | SessionStore mirror append retry, timeout and mirror_error failure boundary | official-doc-derived | Official session-storage reference: rejected append batches retry up to two more times, three attempts total; timeouts are not retried because the original call may still land. Failed batches are logged as mirror_error and dropped without stopping the query; adapter implementations should dedupe by entry uuid. |
+| doc_sdk_session_store_adapter_retention_boundary | SessionStore retention is adapter-managed; SDK does not delete external transcripts | official-doc-derived | Official session-storage reference: the SDK never deletes records from an external store on its own; expiry, lifecycle, access controls and compliance retention belong to the adapter/backend. Local transcripts under CLAUDE_CONFIG_DIR are independently swept by cleanupPeriodDays. |
+| entry_2_1_332_selfhosted_oauth_prefix_oat02 | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- | official-doc-derived | Changelog 2.1.332: CLAUDE_CODE_OAUTH_TOKEN may now use a prefix ending oat02- in addition to oat01-; proxy rules and log scrubbers matching oat01- should be updated and the full value masked. Entry records public token-format boundary only, not token contents or validation internals. |
 
 ## 模型与托管服务
 
@@ -1059,6 +1067,7 @@
 | change_api_request_retry_budget_per_model_call | 模型调用共享一次重试预算，默认最多发出 14 个请求 | changelog-derived | 失败 API 请求的重试原先可能在流式与非流式回退之间重复获得预算；改动后整个模型调用共享同一预算，默认重试设置下失败调用最多发送 14 个请求。 |
 | improve_bedrock_vertex_switch_older_available_model_same_tier | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | changelog-derived | 管理员移除默认模型访问权限时，Bedrock 与 Vertex AI 会话原先会失败；改进后切换到同档位仍可用的旧模型，会话标题与摘要随该回退一起回退。 |
 | improve_gateway_available_models_empty_or_missing_warning | 托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告 | changelog-derived | 当托管策略的 availableModels 为空，或遗漏 Claude Code 启动所用模型，且未设置 model 或 enforceAvailableModels 时，Claude 应用网关在启动时给出警告。 |
+| entry_2_1_332_model_default_stepdown_unavailable | Default model selection steps to an available older model instead of stopping on error | official-doc-derived | Changelog 2.1.332: --model default and a Default pick move to an older model when the requested model is unavailable; in auto mode, step-downs are limited to models auto mode accepts. This records public selection fallback behavior, not an unlisted model route. |
 
 ## 仓库/分发制品
 
@@ -1491,6 +1500,12 @@
 | doc_mcp_task_stop_follow_cancel_boundary | Stop following an MCP task and request server cancellation | official-public-documentation-entry | A running task can be selected in /tasks and stopped; Claude Code stops following it and asks the server to cancel, although the server may still finish it. A disconnected server must reconnect before the cancel request can be sent; a stopped task cannot be followed again. |
 | doc_mcp_task_exit_clear_resume_lifetime | MCP task lifetime across exit, clear, branch, resume, fork, and one-shot runs | official-public-documentation-entry | A remote server task continues after exit; a stdio server process stops when Claude Code exits. The lifetime table distinguishes /clear, /branch, /resume, interactive resume, one-shot claude -p, new sessions, and --fork-session follow behavior. |
 | doc_mcp_task_cloud_session_availability | MCP Tasks in cloud sessions and supported claude.ai chats | official-public-documentation-entry | MCP tasks work in Anthropic-hosted cloud sessions and supported unified Claude chats with claude.ai connectors that support the tasks extension on protocol revision 2026-07-28. |
+| doc_sdk_session_store_dual_write_boundary | SessionStore local-first dual-write: external store mirrors local transcript | official-doc-derived | Official session-storage reference: the CLI subprocess writes each transcript batch to local disk first; the SDK then forwards the same batch to the external store append() method. The store is a mirror, not a replacement for local transcript handling during a fresh run. |
+| doc_sdk_session_store_compaction_message_chain | getSessionMessages returns post-compaction linked message chain | official-doc-derived | Official session-storage reference: getSessionMessages with sessionStore returns the linked message chain visible on resume after auto-compaction; earlier raw turns are replaced by a summary. Raw pre-compaction history and metadata require direct store.load(key). |
+| doc_sdk_session_store_fork_id_remap | forkSession rewrites sessionId and remaps message UUIDs under a new key | official-doc-derived | Official session-storage reference: forkSession reads source entries, rewrites every sessionId field, remaps message UUIDs, and appends transformed entries under a new key. An adapter byte-copy shortcut would retain references to the old session ID and is not used. |
+| doc_sdk_session_store_subagent_subpath | Subagent transcripts mirrored under subagents/agent-<id> subpath | official-doc-derived | Official session-storage reference: subagent transcripts are mirrored with subpath subagents/agent-<id>; listSubagents requires listSubkeys, getSubagentMessages falls back to the direct subpath when that method is absent, and resuming restores subagent files only when listSubkeys is implemented. |
+| doc_sdk_tool_search_rediscovery_after_compaction | Discovered tools are rediscovered after compaction removes discovery messages | official-doc-derived | Official tool-search reference: loaded tool definitions stay available until the SDK compacts the messages in which the tools were discovered; after that compaction, the agent searches again when the same tools are needed. This records context-lifetime behavior, not persistent tool registration. |
+| improvement_long_conversation_resume_memory | Memory use improved when resuming a long conversation | official-doc-derived | Changelog 2.1.332 improvement: resuming a long conversation uses less memory after the improvement. Entry records a public session resume resource characteristic; it does not disclose heap layout, compression internals or platform memory limits. |
 
 ## Skill
 
@@ -5173,6 +5188,38 @@
 | MCP Tasks in cloud sessions and supported claude.ai chats | 集成 | MCP Tasks 扩展：服务器侧长任务 | Cloud availability boundary; connector support and plan eligibility remain outside this local ontology record. |
 | MCP server author task capability negotiation in _meta clientCapabilities | 实现 | Model Context Protocol (MCP) | Server-author protocol negotiation; extension names are public protocol fields, not internal source structure. |
 | MCP task result object: taskId, status, timestamps, TTL, poll interval, and statusMessage | 集成 | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | Public result schema and status vocabulary; task handles remain opaque to the model and are not modeled as model identifiers. |
+| AgentSDK | instance of | SessionKey projectKey, sessionId and optional subpath transcript address | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionKey projectKey, sessionId and optional subpath transcript address | 集成 | SessionStore external transcript adapter interface | SessionKey address fields hang on the existing SessionStore external adapter anchor. |
+| AgentSDK | instance of | SessionStoreEntry transcript entry passed to append and load | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStoreEntry transcript entry passed to append and load | 集成 | SessionStore external transcript adapter interface | Transcript record type hangs on the existing SessionStore adapter anchor. |
+| AgentSDK | instance of | SessionSummaryEntry session metadata with sessionId, mtime and data | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionSummaryEntry session metadata with sessionId, mtime and data | 集成 | SessionStore external transcript adapter interface | Summary metadata entry hangs on the existing SessionStore adapter anchor. |
+| Session | instance of | SessionStore local-first dual-write: external store mirrors local transcript | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStore local-first dual-write: external store mirrors local transcript | 集成 | SessionStore external transcript adapter interface | Local-first mirror boundary hangs on the existing SessionStore anchor. |
+| SecurityBoundary | instance of | SessionStore mirror append retry, timeout and mirror_error failure boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStore mirror append retry, timeout and mirror_error failure boundary | 受边界约束 | SessionStore external transcript adapter interface | Mirror reliability and failure boundary hangs on the existing SessionStore anchor. |
+| Session | instance of | getSessionMessages returns post-compaction linked message chain | 类到实例的层级归类关系，供按类查询其全部实例 |
+| getSessionMessages returns post-compaction linked message chain | 集成 | SessionStore external transcript adapter interface | Compaction-aware message chain boundary hangs on the existing SessionStore anchor. |
+| Session | instance of | forkSession rewrites sessionId and remaps message UUIDs under a new key | 类到实例的层级归类关系，供按类查询其全部实例 |
+| forkSession rewrites sessionId and remaps message UUIDs under a new key | 集成 | SessionStore external transcript adapter interface | Fork transcript remap boundary hangs on the existing SessionStore anchor. |
+| Session | instance of | Subagent transcripts mirrored under subagents/agent-<id> subpath | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Subagent transcripts mirrored under subagents/agent-<id> subpath | 集成 | SessionStore external transcript adapter interface | Subagent transcript address boundary hangs on the existing SessionStore anchor. |
+| SecurityBoundary | instance of | SessionStore retention is adapter-managed; SDK does not delete external transcripts | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SessionStore retention is adapter-managed; SDK does not delete external transcripts | 受边界约束 | SessionStore external transcript adapter interface | External retention responsibility boundary hangs on the existing SessionStore anchor. |
+| Capability | instance of | Tool search returns up to five most relevant tools per search by default | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool search returns up to five most relevant tools per search by default | 集成 | Tool search on-demand deferral, discovery optimization and deployment limits | Default result count hangs on the existing tool-search deferral anchor. |
+| Session | instance of | Discovered tools are rediscovered after compaction removes discovery messages | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Discovered tools are rediscovered after compaction removes discovery messages | 集成 | Tool search on-demand deferral, discovery optimization and deployment limits | Post-compaction rediscovery boundary hangs on the existing tool-search anchor. |
+| AgentSDK | instance of | Structured output validation re-prompts and returns error after retry limit | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Structured output validation re-prompts and returns error after retry limit | 集成 | Structured output JSON Schema, Zod and Pydantic schema boundary | Validation retry and error boundary hangs on the existing structured-output schema anchor. |
+| ModelService | instance of | Default model selection steps to an available older model instead of stopping on error | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Default model selection steps to an available older model instead of stopping on error | 集成 | Foundry and Vertex Sonnet/Opus alias and region model mapping | Model selection fallback hangs on the existing platform model alias and mapping anchor. |
+| SecurityBoundary | instance of | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- | 受边界约束 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Runner token prefix boundary hangs on the existing third-party provider/runner capability anchor. |
+| PermissionBoundary | instance of | Permissions rejects a rule that would be skipped at next startup and shows reason | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Permissions rejects a rule that would be skipped at next startup and shows reason | 受边界约束 | 定时、通知与反馈工具 | Invalid rule validation boundary hangs on an existing permissions-facing utility anchor. |
+| Session | instance of | Memory use improved when resuming a long conversation | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Memory use improved when resuming a long conversation | 集成 | 代理/网关请求体积限制下长会话与 /compact 恢复改进 | Long-session resume memory behavior hangs on the existing long-conversation recovery anchor. |
 
 ## 边界规则
 
