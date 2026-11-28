@@ -2907,6 +2907,17 @@
 | fix_vscode_rewind_checking_code_changes_process_hang | Session | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | official-public-documentation | 2.1.332 VS Code 修复：恢复对话时 /rewind 曾停留在 “Checking code changes…”，而 Claude 进程在启动阶段挂起；该修复覆盖回退检查点的界面状态与进程启动路径。 |
 | fix_vscode_microphone_tooltip_webfetch_rows_contrast_thinking_row | Surface | VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | official-public-documentation | 2.1.332 VS Code 修复：被阻断麦克风的提示框不再被截断；长地址不再溢出 Web Fetch 行；高对比度模式下用量条不再显示为满；Thinking 行点击后不再跳开。 |
 | fix_vscode_chat_banner_menu_movement_and_tool_call_count | Surface | VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 | official-public-documentation | 2.1.332 VS Code 修复：菜单在部分横幅上方打开时聊天曾发生位移；长会话中代理工具调用计数曾缩小，修复后显示已列出调用数量。 |
+| entry_2_1_332_vscode_locked_empty_editor_pane_removal | Surface | VS Code empty locked editor pane no longer stays beside next file after last Claude tab closes | official-document-derived-entry | Official 2.1.332 changelog fix: an empty, locked editor pane no longer remains beside the next file after the last Claude tab closes; records only the public IDE layout boundary. |
+| entry_2_1_332_vscode_split_copy_answered_diff_notification | Surface | VS Code answered diff split copy no longer repeats proposed-diff notifications | official-document-derived-entry | Official 2.1.332 changelog fix: diff notifications stop firing on a split copy of an answered proposed diff; records the public IDE notification boundary, not editor internals. |
+| entry_2_1_332_vscode_queued_messages_attachments_order | Surface | VS Code queued messages and attached files preserve order after conversation reopen | official-document-derived-entry | Official 2.1.332 changelog fix: queued messages and attached files no longer appear in reverse order after a conversation is reopened; records session/UI ordering boundary. |
+| entry_2_1_332_vscode_screen_reader_session_status_group_collapse | Surface | VS Code screen reader announces session status, open session and collapsed groups | official-document-derived-entry | Official 2.1.332 changelog fix: screen readers receive session status, which session is open, and which groups are collapsed; an earlier session-rename save failure no longer reverts silently. |
+| entry_2_1_332_vscode_hidden_panel_notice_names_waiting_session | Surface | VS Code hidden panel notice names the waiting session; RTL question order and truncated-question error notice fixed | official-document-derived-entry | Official 2.1.332 changelog fixes: a hidden panel notice names the waiting session; Hebrew/Arabic questions read in order; a question that ended in an error no longer shows a generic message when its stored result has no text. |
+| entry_2_1_332_vscode_redacted_thinking_unsupported_content_type | Surface | VS Code redacted thinking no longer renders as Unsupported content type | official-document-derived-entry | Official 2.1.332 changelog fix: redacted thinking content no longer displays as Unsupported content type; records public display boundary only. |
+| entry_2_1_332_vscode_ime_composing_underline | Surface | VS Code message box underlines the IME composing word | official-document-derived-entry | Official 2.1.332 changelog fix: the input message box underlines the character or word an input method editor is composing; records public input UI boundary. |
+| entry_2_1_332_vscode_held_up_key_unsent_message_history | Surface | VS Code held Up key preserves unsent message; Down restores recalled prompt | official-document-derived-entry | Official 2.1.332 changelog fix: holding Up no longer replaces an unsent message with an earlier prompt; Down returns the message after the recalled prompt gains a newline or clears. |
+| entry_2_1_332_vscode_banner_menu_layout_and_tool_call_count | Surface | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls | official-document-derived-entry | Official 2.1.332 changelog fixes: chat no longer moves when a menu opens over banners; long sessions show how many listed tool calls have been counted. |
+| entry_2_1_332_vscode_extension_links_folders_line_column | Surface | VS Code links to extensionless files, folders, and line/column locations work | official-document-derived-entry | Official 2.1.332 changelog fix: most links to files without extensions, folders, and file:line:column locations no longer do nothing; records public navigation boundary. |
+| entry_2_1_332_vscode_model_picker_tab_completion_switch_guard | 模型与托管服务 | VS Code /model Tab completion does not switch model; picker closes without active run | official-document-derived-entry | Official 2.1.332 changelog fix: completing /model with Tab no longer switches the model, and closing the picker immediately does not act when nothing is running. |
 
 ## 3. 关系表：组件如何连通
 
@@ -7994,6 +8005,28 @@
 | Session | instance_of | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | TBox class membership edge |
 | Surface | instance_of | VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | TBox class membership edge |
 | Surface | instance_of | VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 | TBox class membership edge |
+| Surface | instance_of | VS Code empty locked editor pane no longer stays beside next file after last Claude tab closes | TBox 类层级归类边。 |
+| claudeCode.lockEditorGroups 编辑器组锁定开关 | 集成 | VS Code empty locked editor pane no longer stays beside next file after last Claude tab closes | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code answered diff split copy no longer repeats proposed-diff notifications | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code answered diff split copy no longer repeats proposed-diff notifications | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code queued messages and attached files preserve order after conversation reopen | TBox 类层级归类边。 |
+| 检查点回溯 Checkpointing | 依赖 | VS Code queued messages and attached files preserve order after conversation reopen | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code screen reader announces session status, open session and collapsed groups | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code screen reader announces session status, open session and collapsed groups | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code hidden panel notice names the waiting session; RTL question order and truncated-question error notice fixed | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code hidden panel notice names the waiting session; RTL question order and truncated-question error notice fixed | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code redacted thinking no longer renders as Unsupported content type | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code redacted thinking no longer renders as Unsupported content type | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code message box underlines the IME composing word | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code message box underlines the IME composing word | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code held Up key preserves unsent message; Down restores recalled prompt | TBox 类层级归类边。 |
+| 检查点回溯 Checkpointing | 集成 | VS Code held Up key preserves unsent message; Down restores recalled prompt | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | instance_of | VS Code links to extensionless files, folders, and line/column locations work | TBox 类层级归类边。 |
+| 文件编辑工具 Edit / Write / NotebookEdit | 集成 | VS Code links to extensionless files, folders, and line/column locations work | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| ModelService | instance_of | VS Code /model Tab completion does not switch model; picker closes without active run | TBox 类层级归类边。 |
+| claude doctor 安装与设置只读诊断 | 集成 | VS Code /model Tab completion does not switch model; picker closes without active run | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

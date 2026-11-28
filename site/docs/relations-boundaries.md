@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2880** 个实例、**5069** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2897** 个实例、**5104** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1686,6 +1686,7 @@
 | entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override | Microsoft Foundry default model is Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model | official-public-documentation-entry | Official 2.1.332 changelog states Microsoft Foundry's default model changed to Sonnet 5.5. Operators deploy claude-sonnet-5-5, or set ANTHROPIC_DEFAULT_SONNET_MODEL to a model they have deployed. This complements the separate Foundry sonnet/opus alias mapping entry. |
 | doc_sdk_config_fallback_model_chain | fallbackModel / fallback_model：主模型过载或不可用时的备份模型链 | proprietary-model-weights-not-published | 官方配置文档：设置 fallbackModel（TypeScript）或 fallback_model（Python）命名备份模型；主模型过载或不可用时会话切换到备份，每个用户回合开始重试主模型，恢复后回到主模型。该选项接受单个模型或以逗号分隔的备份列表。 |
 | doc_cloud_provider_default_model_pin_env_vars | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | proprietary-all-rights-reserved | 官方企业部署文档：Bedrock、Google Agent Platform、Foundry 或 AWS Platform 部署可用 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_HAIKU_MODEL 钉选具体模型版本；不钉选时别名解析到提供商内置默认，可能滞后于最新发布。 |
+| entry_2_1_332_vscode_model_picker_tab_completion_switch_guard | VS Code /model Tab completion does not switch model; picker closes without active run | official-document-derived-entry | Official 2.1.332 changelog fix: completing /model with Tab no longer switches the model, and closing the picker immediately does not act when nothing is running. |
 
 ## 仓库/分发制品
 
@@ -1912,6 +1913,7 @@
 | review_instructions_base_default_branch_boundary | REVIEW.md and included files read from base or default branch, never PR changes | official-public-docs-derived | Official customize documentation: protected default branch reads default-branch files; a ruleset-protected base branch reads that base branch; unprotected defaults read the default branch; unverifiable protection reads none. The review and included files come from the same commit, never from the pull request's own changes. |
 | managed_service_reads_both_instructions_local_claude_md_only | Managed review reads REVIEW.md and CLAUDE.md; local review follows CLAUDE.md only and not REVIEW.md | official-public-docs-derived | Official local review documentation: the local review follows CLAUDE.md, including in a non-interactive -p run, and does not read REVIEW.md; REVIEW.md configures the managed Code Review service on GitHub pull requests. This separates managed-service review guidance from local session review input. |
 | doc_security_review_rule_file_scope_locations_size_cap | Security guidance and pattern files load from user/project/local scopes; concatenated guidance capped at 8 KB | official-public-docs-derived | claude-security-guidance.md and security-patterns.yaml are checked independently in user (~/.claude), project (.claude), and project-local (.claude/*.local.md) locations. Existing locations load and concatenate, with an 8 KB guidance-file cap; administrators may distribute organization rules through the user-scope file via device management. |
+| fix_dotclaude_json_concurrent_save_not_corrupted | 另一会话保存期间 ~/.claude.json 不再被误报损坏 | official-public-documentation | 2.1.332 修复：当另一个会话正在保存 ~/.claude.json 时，文件曾被报告为 corrupted；修复覆盖并发保存期间的状态文件读取边界。 |
 
 ## PermissionMode
 
@@ -2283,6 +2285,8 @@
 | entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds | Read, @-mentions and compaction fail after 20 seconds on a named pipe with no writer, such as a locked secrets-manager .env mount | official-public-documentation-entry | Official 2.1.332 changelog fixes Read, @-mentions and compaction hanging on a named pipe that nothing writes to, for example a .env mounted by a locked secrets manager. The read now fails after a 20-second timeout instead of waiting indefinitely. |
 | doc_error_waiting_banner_local_20_seconds | Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 | proprietary-all-rights-reserved | 官方错误参考：请求至少 20 秒未收到任何数据时出现 Waiting for API response · will retry in … · check your network 横幅；请求此时尚未失败，倒计时继续到中止停滞连接的时点。数据恢复或重试成功后横幅自行清除；若每次尝试都重复出现，应按网络问题排查。 |
 | doc_agent_view_background_session_kind_vs_interactive | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | official-public-documentation | 官方 agent-view 文档：agent view 列表中的每个会话都按后台会话处理，无论当前是否附着；/status 在该会话中显示 background job · attached 或 background job · unattended。直接运行 claude 启动的会话绑定原终端，除非发送到后台，否则状态为 interactive。 |
+| fix_usage_limit_opening_phrases_not_red_error | 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 | official-public-documentation | 2.1.332 修复：回复以 “You've used” 或 “You've hit your” 等短语开头时，曾被错误显示为红色 usage limit 错误；该修复区分普通提示与真正额度限制错误。 |
+| fix_vscode_rewind_checking_code_changes_process_hang | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | official-public-documentation | 2.1.332 VS Code 修复：恢复对话时 /rewind 曾停留在 “Checking code changes…”，而 Claude 进程在启动阶段挂起；该修复覆盖回退检查点的界面状态与进程启动路径。 |
 
 ## Skill
 
@@ -2437,6 +2441,18 @@
 | doc_deep_link_open_parameters_prompt_inert_until_enter | claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter | official-doc-derived | 官方深链文档：`claude-cli://open` 可带 q 预填提示（URL 编码、最多 5000 字符）、cwd 绝对路径或 repo 的 GitHub owner/name slug；同时传 cwd 与 repo 时 cwd 优先。链接只选择目录并填充提示，在用户阅读并按 Enter 前不会把任何内容发给模型；不可信页面链接的提示仍保持惰性。 |
 | doc_tui_fullscreen_alternate_screen_renderer | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | official-public-docs-derived | Official fullscreen documentation: fullscreen rendering is an alternative CLI rendering path that removes flicker, keeps memory usage flat in long conversations and adds mouse support. It draws on the terminal alternate screen buffer, like vim or htop, and renders only currently visible messages to reduce per-update terminal data. |
 | doc_mobile_local_only_terminal_commands_remote_control_limit | Mobile app limitations: photos and attached files pass through; terminal-only local commands such as /plugin and /resume follow Remote Control limits | official-public-documentation-entry | 移动端文档：照片作为消息附件直接可见，其他文件下载后以 @ 引用传入；仅终端本地可用命令不随 App 运行，其限制归入 Remote Control 边界。 |
+| fix_vscode_microphone_tooltip_webfetch_rows_contrast_thinking_row | VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | official-public-documentation | 2.1.332 VS Code 修复：被阻断麦克风的提示框不再被截断；长地址不再溢出 Web Fetch 行；高对比度模式下用量条不再显示为满；Thinking 行点击后不再跳开。 |
+| fix_vscode_chat_banner_menu_movement_and_tool_call_count | VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 | official-public-documentation | 2.1.332 VS Code 修复：菜单在部分横幅上方打开时聊天曾发生位移；长会话中代理工具调用计数曾缩小，修复后显示已列出调用数量。 |
+| entry_2_1_332_vscode_locked_empty_editor_pane_removal | VS Code empty locked editor pane no longer stays beside next file after last Claude tab closes | official-document-derived-entry | Official 2.1.332 changelog fix: an empty, locked editor pane no longer remains beside the next file after the last Claude tab closes; records only the public IDE layout boundary. |
+| entry_2_1_332_vscode_split_copy_answered_diff_notification | VS Code answered diff split copy no longer repeats proposed-diff notifications | official-document-derived-entry | Official 2.1.332 changelog fix: diff notifications stop firing on a split copy of an answered proposed diff; records the public IDE notification boundary, not editor internals. |
+| entry_2_1_332_vscode_queued_messages_attachments_order | VS Code queued messages and attached files preserve order after conversation reopen | official-document-derived-entry | Official 2.1.332 changelog fix: queued messages and attached files no longer appear in reverse order after a conversation is reopened; records session/UI ordering boundary. |
+| entry_2_1_332_vscode_screen_reader_session_status_group_collapse | VS Code screen reader announces session status, open session and collapsed groups | official-document-derived-entry | Official 2.1.332 changelog fix: screen readers receive session status, which session is open, and which groups are collapsed; an earlier session-rename save failure no longer reverts silently. |
+| entry_2_1_332_vscode_hidden_panel_notice_names_waiting_session | VS Code hidden panel notice names the waiting session; RTL question order and truncated-question error notice fixed | official-document-derived-entry | Official 2.1.332 changelog fixes: a hidden panel notice names the waiting session; Hebrew/Arabic questions read in order; a question that ended in an error no longer shows a generic message when its stored result has no text. |
+| entry_2_1_332_vscode_redacted_thinking_unsupported_content_type | VS Code redacted thinking no longer renders as Unsupported content type | official-document-derived-entry | Official 2.1.332 changelog fix: redacted thinking content no longer displays as Unsupported content type; records public display boundary only. |
+| entry_2_1_332_vscode_ime_composing_underline | VS Code message box underlines the IME composing word | official-document-derived-entry | Official 2.1.332 changelog fix: the input message box underlines the character or word an input method editor is composing; records public input UI boundary. |
+| entry_2_1_332_vscode_held_up_key_unsent_message_history | VS Code held Up key preserves unsent message; Down restores recalled prompt | official-document-derived-entry | Official 2.1.332 changelog fix: holding Up no longer replaces an unsent message with an earlier prompt; Down returns the message after the recalled prompt gains a newline or clears. |
+| entry_2_1_332_vscode_banner_menu_layout_and_tool_call_count | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls | official-document-derived-entry | Official 2.1.332 changelog fixes: chat no longer moves when a menu opens over banners; long sessions show how many listed tool calls have been counted. |
+| entry_2_1_332_vscode_extension_links_folders_line_column | VS Code links to extensionless files, folders, and line/column locations work | official-document-derived-entry | Official 2.1.332 changelog fix: most links to files without extensions, folders, and file:line:column locations no longer do nothing; records public navigation boundary. |
 
 ## Tool
 
@@ -2640,6 +2656,7 @@
 | doc_env_file_read_max_output_tokens | `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`：文件读取默认 token 上限覆盖 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` 覆盖文件读取默认 25,000 token 上限，便于完整读取更大文件。当上下文窗口尚有空间时，带 `allow_large` 参数发起的读取可越过此限制；该变量只调整 Read 工具的输出预算，不改变文件访问权限审批规则。 |
 | doc_env_glob_hidden_dotfiles | `CLAUDE_CODE_GLOB_HIDDEN`：Glob 结果是否纳入点文件 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_GLOB_HIDDEN` 设为 `false` 可在 Glob 工具结果中排除点文件；默认点文件包含在内。该开关只作用于 Glob，不影响 `@` 文件自动补全、`ls`、Grep 或 Read 的独立行为。 |
 | doc_env_glob_timeout_seconds | `CLAUDE_CODE_GLOB_TIMEOUT_SECONDS`：Glob 与 Grep 搜索超时秒数 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_GLOB_TIMEOUT_SECONDS` 设置 Glob 与 Grep 工具搜索的超时秒数；多数平台默认 20 秒，WSL 默认 60 秒。超时只约束公开文件搜索工具等待窗口，不替代权限审批、沙箱隔离或文件访问边界。 |
+| fix_atmentioned_extension_file_read_limit_size_hint | @提及扩展名文件超读取行数时给出大小与读取方式提示 | official-public-documentation | 2.1.332 修复：带扩展名的 @提及文本文件若前 2,000 行已超过读取上限，曾被静默丢弃；修复后 Claude 会获知文件大小以及应如何读取。 |
 
 ## 关系清单
 
@@ -7714,6 +7731,41 @@
 | Model Context Protocol (MCP) | 集成 | `MCP_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的本地 stdio MCP 服务器数量上限 | MCP 协议节点挂载本地 stdio 服务器连接批量尺寸条目。 |
 | CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型 | 集成 | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 | 强制模型覆盖条目挂载默认模型变量条目；关系区分默认分配与强制覆盖两种边界。 |
 | CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: nested subagent layer limit below the main conversation | 集成 | `CLAUDE_CODE_SUBAGENT_EFFORT`：子代理与工作流代理默认推理强度级别 | 子代理嵌套深度条目挂载子代理默认 effort 变量条目，归入既有代理配置分组。 |
+| @提及扩展名文件超读取行数时给出大小与读取方式提示 | 集成 | Read 文件读取工具 | @提及文件读取边界挂载到 Read 工具。 |
+| 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 | 集成 | Usage limit reset no longer reported as reached to Remote Control, IDE and SDK clients | 用量提示显示修复与既有客户端额度状态条目同组。 |
+| 另一会话保存期间 ~/.claude.json 不再被误报损坏 | 集成 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | 并发保存状态文件修复挂载到既有 ~/.claude.json 条目。 |
+| VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | VS Code rewind 启动挂起修复挂载到既有 /rewind 操作条目。 |
+| VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | 集成 | WebFetch 网页内容抓取工具 | Web Fetch 地址行修复挂载到既有 WebFetch 工具；麦克风与 Thinking 行为属同一 VS Code 界面修复组。 |
+| VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | 集成 | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | Thinking 行界面修复挂载到既有思考状态界面条目。 |
+| VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 | 集成 | VS Code panel open, long session stream and large-workspace diagnostics speed | 长会话界面工具计数修复挂载到既有 VS Code 面板性能条目。 |
+| Tool | 归类为 | @提及扩展名文件超读取行数时给出大小与读取方式提示 | TBox class membership edge |
+| Session | 归类为 | 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 | TBox class membership edge |
+| MemoryFile | 归类为 | 另一会话保存期间 ~/.claude.json 不再被误报损坏 | TBox class membership edge |
+| Session | 归类为 | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 | TBox class membership edge |
+| Surface | 归类为 | VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 | TBox class membership edge |
+| Surface | 归类为 | VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 | TBox class membership edge |
+| Surface | 归类为 | VS Code empty locked editor pane no longer stays beside next file after last Claude tab closes | TBox 类层级归类边。 |
+| claudeCode.lockEditorGroups 编辑器组锁定开关 | 集成 | VS Code empty locked editor pane no longer stays beside next file after last Claude tab closes | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code answered diff split copy no longer repeats proposed-diff notifications | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code answered diff split copy no longer repeats proposed-diff notifications | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code queued messages and attached files preserve order after conversation reopen | TBox 类层级归类边。 |
+| 检查点回溯 Checkpointing | 依赖 | VS Code queued messages and attached files preserve order after conversation reopen | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code screen reader announces session status, open session and collapsed groups | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code screen reader announces session status, open session and collapsed groups | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code hidden panel notice names the waiting session; RTL question order and truncated-question error notice fixed | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code hidden panel notice names the waiting session; RTL question order and truncated-question error notice fixed | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code redacted thinking no longer renders as Unsupported content type | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code redacted thinking no longer renders as Unsupported content type | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code message box underlines the IME composing word | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code message box underlines the IME composing word | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code held Up key preserves unsent message; Down restores recalled prompt | TBox 类层级归类边。 |
+| 检查点回溯 Checkpointing | 集成 | VS Code held Up key preserves unsent message; Down restores recalled prompt | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls | TBox 类层级归类边。 |
+| Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| Surface | 归类为 | VS Code links to extensionless files, folders, and line/column locations work | TBox 类层级归类边。 |
+| 文件编辑工具 Edit / Write / NotebookEdit | 集成 | VS Code links to extensionless files, folders, and line/column locations work | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
+| ModelService | 归类为 | VS Code /model Tab completion does not switch model; picker closes without active run | TBox 类层级归类边。 |
+| claude doctor 安装与设置只读诊断 | 集成 | VS Code /model Tab completion does not switch model; picker closes without active run | 官方 changelog 2.1.332 条目挂载到既有概念；通道为公开文档。 |
 
 ## 边界规则
 
