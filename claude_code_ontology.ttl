@@ -13012,6 +13012,71 @@
     rdfs:comment "Official env-vars and headless documentation: set this to 1 to run with a minimal system prompt and only Bash, file read, and file edit tools. MCP tools supplied by --mcp-config remain available. OAuth tokens and keychain credentials are not read; for the Anthropic API, set ANTHROPIC_API_KEY or an apiKeyHelper in --settings. It matches the --bare headless mode." ;
     :licenseStatus "official-doc-derived" .
 
+:doc_plugin_eval_suite_isolated_noneductive_session a :Capability ;
+    rdfs:label "Plugin eval suite: fresh isolated non-interactive session, case prompt and graders" ;
+    rdfs:comment "Official plugin eval documentation: each case runs a fresh isolated non-interactive session with only the plugin loaded, sends the case prompt, applies transcript/file/reply graders after completion or turn/time limits. Eval and judge calls count against usage or API bill; no internal source structure or score algorithm beyond documented grader rules is modeled." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_plugin_eval_no_plugin_baseline_with_without_score a :Capability ;
+    rdfs:label "Plugin eval no-plugin baseline: WITH, W/OUT arms and contribution Δ" ;
+    rdfs:comment "Official plugin eval baseline: the same case repeats with the plugin loaded and without it; WITH and W/OUT scores compare, and positive Δ marks the plugin contribution. Equal scores in both arms mean the plugin was not the cause of passing." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_self_hosted_session_access_token_jwt_identity_boundary a :SecurityBoundary ;
+    rdfs:label "Self-hosted session JWT identifies session/environment/creator; does not identify presenting process" ;
+    rdfs:comment "Official self-hosted identity documentation: CLAUDE_CODE_SESSION_ACCESS_TOKEN is an Anthropic-signed JWT proving a specific session and environment and its creator identity. It does not prove which runner-host process presents it; derived service credentials must be scoped to one coding session rather than the full creator permission set." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_self_hosted_session_token_verification_audience_role_expiry a :SecurityBoundary ;
+    rdfs:label "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry" ;
+    rdfs:comment "Official verification checklist: reject non-sk-ant-cc- prefixes, verify ES256 signature with published JWKS, require issuer ccr, audience containing the environment ccpool ID, ccr:role session_worker, and unexpired exp. Other self-hosted environment tokens carry different roles and must not be accepted as session tokens." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_mtls_client_cert_key_reload_on_stale_connection_boundary a :SecurityBoundary ;
+    rdfs:label "mTLS certificate/key reload happens on qualifying connection failure or settings apply, not by file watching" ;
+    rdfs:comment "Official network configuration: Claude Code reads client certificate, private key and optional passphrase at startup, and re-reads on qualifying connection-level failures or the next settings application. It does not watch files; half-written rotated pairs retain the previous pair until the next failure. OTLP exporters keep the certificate loaded at first use and require restart for rotation; the reload can be disabled with the documented environment switch." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_network_settings_reach_background_agents_through_settings_not_shell a :PermissionBoundary ;
+    rdfs:label "Background agent network variables must live in settings env; shared supervisor shell alone is not reliable" ;
+    rdfs:comment "Official network documentation: background agents run under a shared on-demand supervisor that inherits whichever shell first cold-started it. Proxy, CA and mTLS variables exported only in that shell do not reliably reach every background session; settings env blocks in user settings or managed settings are the configuration that reaches background agents on each machine. A PATH-level wrapper also bypassed by the supervisor." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_desktop_ios_simulator_local_session_only_anchor_boundary a :PermissionBoundary ;
+    rdfs:label "Desktop iOS Simulator pane runs in local macOS sessions; cloud and SSH sessions cannot reach the Mac simulator" ;
+    rdfs:comment "Official iOS Simulator documentation: the simulator pane is a macOS Desktop local-session feature requiring Apple simulator tooling and Xcode simulator devices. Cloud and SSH sessions run on a machine that cannot reach the simulator on the user Mac, so the pane and its device attachment do not apply there. Third-party provider and HIPAA Enterprise availability restrictions are documented separately from this local-runtime boundary." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_desktop_ios_simulator_device_consent_permission_mode_actions_boundary a :PermissionBoundary ;
+    rdfs:label "Simulator device consent covers control and screenshots; URL open, build, install and launch still follow permission mode" ;
+    rdfs:comment "Official simulator consent boundary: first use asks once per simulator device and covers controlling it and taking screenshots. After consent, taps, typing and screenshots proceed, but opening a URL on the device, building the app through xcodebuild, and installing/launching an app remain governed by the session permission mode. Simulator actions touch only the simulated device and do not request the macOS Accessibility or Screen Recording permissions computer use requires." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_shared_session_plan_team_public_repository_access_boundary a :PermissionBoundary ;
+    rdfs:label "Shared session visibility and repository access differ by Team/Enterprise versus Max/Ultra/Pro plan" ;
+    rdfs:comment "Official sharing documentation: Team/Enterprise shared sessions expose Private or Team options; recipients need connected-GitHub access to each private repository for cloud sessions, though Remote Control links may still open without it. Max/Ultra/Pro sessions expose Private or Public options; repository access is off by default and can be enabled. Shared session links and visibility rules change under plan upgrade, downgrade or organization policy." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_shared_session_unshareable_uploaded_non_github_code_boundary a :SecurityBoundary ;
+    rdfs:label "Uploaded or non-GitHub-code sessions cannot be shared; share links may stop after policy, access or plan changes" ;
+    rdfs:comment "Official sharing restrictions: uploaded local code and non-GitHub-hosted repositories cannot be shared because recipient access cannot be checked. A share link can stop opening because the session becomes Private, the recipient is signed out or outside the organization, repository access is missing, the link is invalid, organization sharing is disabled, or the plan changed after a Public link was created. Deleted or unshareable sessions cannot have the prior link restored." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary a :Capability ;
+    rdfs:label "Scheduled session loops support fixed interval, Claude-chosen interval, maintenance prompt, jitter and one-time reminder" ;
+    rdfs:comment "Official scheduled-task documentation: a /loop repeats the prompt on a fixed interval or an interval Claude chooses, can run the built-in maintenance prompt or a customized loop.md default, records scheduling jitter for late recurring and early one-shot runs, and supports a separate one-time reminder. This describes session-scoped recurring prompts; cloud scheduled task triggers are modeled as a separate capability." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary a :Protocol ;
+    rdfs:label "LLM gateway compatibility: connection method shapes defaults, headers, feature pass-through and model discovery" ;
+    rdfs:comment "Official LLM gateway guide: supported API formats and connection method determine request defaults, request/response header handling, optional beta feature pass-through, rejected-beta suppression and model discovery/caching. Upstream format mismatch and streaming behavior are compatibility boundaries; the entry records public protocol surface, not gateway internals or undisclosed routing logic." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_llm_gateway_connect_credential_base_url_header_mapping a :Protocol ;
+    rdfs:label "Gateway connection sets credential variable and base URL; credential maps to a request header with existing-login conflict handling" ;
+    rdfs:comment "Official gateway connection documentation: Claude Code is configured with a credential variable and gateway base URL, then verified; the credential variable maps to the corresponding request header. Existing login conflicts, per-surface configuration, GitHub Actions use, extra headers, apiKeyHelper rotation and provider-route confirmation are documented connection boundaries. Credential values themselves are not stored in the ontology." ;
+    :licenseStatus "official-doc-derived" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -26919,3 +26984,39 @@
 
 :doc_headless_bare_mode :constrained_by :env_simple_minimal_tools_and_prompt ;
     :relationNote "Headless/security boundary: minimal prompt and retained tool set, excluded credential sources." .
+
+:doc_plugin_eval_suite_isolated_noneductive_session :integrates_with :doc_plugin_component_supported_component_type_set ;
+    :relationNote "Plugin eval capability hangs on the existing plugin-component anchor; evals exercise a plugin and its loaded components." .
+
+:doc_plugin_eval_no_plugin_baseline_with_without_score :integrates_with :doc_plugin_eval_suite_isolated_noneductive_session ;
+    :relationNote "Baseline comparison depends on the isolated eval run definition and its with/without plugin arms." .
+
+:doc_self_hosted_session_access_token_jwt_identity_boundary :constrained_by :doc_remote_control_local_vs_cloud_session_runtime_boundary ;
+    :relationNote "Self-hosted session identity boundary hangs on the existing local versus remote runtime boundary anchor." .
+
+:doc_self_hosted_session_token_verification_audience_role_expiry :constrained_by :doc_self_hosted_session_access_token_jwt_identity_boundary ;
+    :relationNote "Verification checklist constrains the session token identity boundary and its accepted claims." .
+
+:doc_mtls_client_cert_key_reload_on_stale_connection_boundary :constrained_by :doc_network_proxy_authorization_source ;
+    :relationNote "mTLS reload boundary hangs on the existing outbound network/credential-source security boundary." .
+
+:doc_network_settings_reach_background_agents_through_settings_not_shell :depends_on :doc_agent_view_background_work_carryover ;
+    :relationNote "Background-agent network configuration hangs on the existing background session host/carryover anchor." .
+
+:doc_desktop_ios_simulator_local_session_only_anchor_boundary :constrained_by :surface_desktop ;
+    :relationNote "Simulator local-session boundary hangs on the existing Desktop surface anchor." .
+
+:doc_desktop_ios_simulator_device_consent_permission_mode_actions_boundary :constrained_by :doc_desktop_ios_simulator_local_session_only_anchor_boundary ;
+    :relationNote "Consent and permission-mode action boundary is scoped by the local-only simulator runtime boundary." .
+
+:doc_shared_session_plan_team_public_repository_access_boundary :constrained_by :doc_shared_session_recipient_visible_content_nonrealtime_boundary ;
+    :relationNote "Plan-scoped sharing access boundary hangs on the existing shared-session recipient visibility anchor." .
+
+:doc_shared_session_unshareable_uploaded_non_github_code_boundary :constrained_by :doc_shared_session_plan_team_public_repository_access_boundary ;
+    :relationNote "Unshareable session and link-stop reasons hang under the plan-scoped sharing access boundary." .
+
+:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary :depends_on :sched_cloud ;
+    :relationNote "Session-loop scheduling concepts are mounted beside the existing cloud scheduled-task anchor; loop and cloud triggers remain distinct." .
+
+:doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary :connects_via :doc_llm_gateway_connect_credential_base_url_header_mapping ;
+    :relationNote "Protocol compatibility boundary connects to the existing gateway connection configuration anchor." .
