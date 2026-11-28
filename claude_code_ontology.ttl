@@ -13872,6 +13872,61 @@
     rdfs:comment "Official user-input documentation: when Claude needs a multiple-choice clarifying question, it calls AskUserQuestion and the SDK triggers the canUseTool callback with toolName AskUserQuestion; the application displays the questions and options and returns the user selections. If query options restrict Claude to an explicit tools array, AskUserQuestion must be listed there, otherwise Claude cannot ask clarifying questions." ;
     :licenseStatus "official-public-documentation-entry" .
 
+:doc_ultrareview_custom_base_branch_commit_tag a :Capability ;
+    rdfs:label "UltraReview custom base: branch, commit ID or tag" ;
+    rdfs:comment "UltraReview 可把当前分支对照默认分支之外的 base 比较；base 可为远端分支、提交 ID 或标签，缺失分支由 origin 拉取。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ultrareview_github_pr_mode a :CIIntegration ;
+    rdfs:label "UltraReview GitHub PR mode: PR number, #number, PR label or URL" ;
+    rdfs:comment "PR 模式接受 PR 编号、#编号、PR 编号字样或粘贴的 PR URL；云端沙箱从 github.com 克隆 PR，连接的 GitHub 账号需仓库读权限。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ultrareview_plain_language_request_note a :Capability ;
+    rdfs:label "UltraReview plain-word request retained as review note" ;
+    rdfs:comment "普通自然语言请求作为审查备注保留，在启动对话框显示并关联后续发现；多词且非分支名/PR 引用时才按备注处理，单词按分支名解析。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ultrareview_diff_size_empty_first_commit_no_merge_base_fallback a :SecurityBoundary ;
+    rdfs:label "UltraReview diff limits: size, empty diff, first commit and no-merge-base fallback" ;
+    rdfs:comment "审查前先检查 diff：默认分支审查约 500 个变更文件、8,000 行；空 diff 拒绝；首次提交经确认后全量审查；无共同历史时回退到跟踪文件全量审查并受完整克隆与尺寸限制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ultrareview_background_task_tracking a :Session ;
+    rdfs:label "UltraReview background review task tracked through /tasks" ;
+    rdfs:comment "审查通常耗时 5–15 分钟并作为后台任务运行；/tasks 可查看运行/完成状态、详情或停止审查；停止后云端会话归档，不返回部分发现。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ultrareview_noninteractive_cli_subcommand a :CIIntegration ;
+    rdfs:label "claude ultrareview non-interactive subcommand for scripts and CI" ;
+    rdfs:comment "claude ultrareview 子命令供脚本或 CI 启动同一审查，阻塞到远端审查完成并输出结果；脚本运行本身构成全仓回退、计费与条款同意；`claude -p '/code-review ultra'` 不等审查结果。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_team_teammate_independent_context_window a :MemoryContext ;
+    rdfs:label "Agent Teams teammate independent context window and inherited project context" ;
+    rdfs:comment "每个队友有独立上下文窗口；启动时像普通会话加载 CLAUDE.md、MCP 服务器和技能，并接收主会话派发提示；主会话历史不复制给队友。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_team_teammate_token_usage_cache_boundary a :ModelService ;
+    rdfs:label "Agent Teams teammate token usage scales with active teammates; in-process cache TTL boundary" ;
+    rdfs:comment "团队总 token 用量随活跃队友数增长；进程内队友请求落在主对话缓存 TTL 桶之外，缓存默认保留五分钟；常规重复性任务需权衡额外成本。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_approvals_public_beta_subscription_and_exclusion_boundaries a :CIIntegration ;
+    rdfs:label "Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions" ;
+    rdfs:comment "Approvals 作为 Claude Ship 的一部分，面向 Team 与 Enterprise 组织公开测试；启用 Zero Data Retention、HIPAA 配置、CMEK 时不可用，FERPA 或 Access Transparency 设置下不能启动。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_approvals_policy_merge_access_and_owner_disable_boundary a :PermissionBoundary ;
+    rdfs:label "Approvals policy-file merge access turns policy on; Organization Owner can turn it off" ;
+    rdfs:comment "满足前置条件后，能把策略文件合入默认分支的人可开启 Approvals；Claude 组织 Owner 可关闭 Approvals。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_approvals_observe_mode_policy_preview_and_billing a :CIIntegration ;
+    rdfs:label "Approvals observe mode previews policy decisions; reviews and classifier runs are billed" ;
+    rdfs:comment "策略先以 observe 模式启动，Claude Approvals 检查展示策略将会如何决定；观察模式下的审查与分类器运行同样计入计费。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -28682,3 +28737,39 @@
 
 :doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array :integrates_with :tool_ask_user ;
     :relationNote "Clarifying-question callback flow attaches to the existing AskUserQuestion tool anchor." .
+
+:setting_sandbox_network_strict_allowlist :constrained_by :setting_sandbox_network_allow_managed_domains_only ;
+    :relationNote "Strict allowlist policy attaches to the existing managed sandbox domain-lock setting anchor." .
+
+:doc_ultrareview_custom_base_branch_commit_tag :depends_on :cli_cmd_ultrareview ;
+    :relationNote "UltraReview custom-base concept attaches to the existing UltraReview command anchor." .
+
+:doc_ultrareview_github_pr_mode :integrates_with :claude_code_action ;
+    :relationNote "PR-mode review connects to the existing GitHub review integration group." .
+
+:doc_ultrareview_plain_language_request_note :integrates_with :cli_cmd_ultrareview ;
+    :relationNote "Plain-language request note is a command-input property mounted on the UltraReview command." .
+
+:doc_ultrareview_diff_size_empty_first_commit_no_merge_base_fallback :constrained_by :cli_cmd_ultrareview ;
+    :relationNote "Diff limits and fallback rules constrain UltraReview before review work starts." .
+
+:doc_ultrareview_background_task_tracking :integrates_with :bg_session ;
+    :relationNote "Running review uses the existing background-session anchor for task lifecycle." .
+
+:doc_ultrareview_noninteractive_cli_subcommand :depends_on :cli_cmd_ultrareview ;
+    :relationNote "Non-interactive subcommand reuses the same UltraReview review flow anchor." .
+
+:doc_team_teammate_independent_context_window :integrates_with :team_lead ;
+    :relationNote "Teammate context sits under the existing Agent Teams lead session anchor." .
+
+:doc_team_teammate_token_usage_cache_boundary :depends_on :model_service_claude ;
+    :relationNote "Token usage and teammate cache TTL are tied to the managed Claude model service." .
+
+:doc_approvals_public_beta_subscription_and_exclusion_boundaries :constrained_by :doc_approvals_policy_size_count_and_pr_limits ;
+    :relationNote "Availability exclusions mount under the existing Approvals policy documentation group." .
+
+:doc_approvals_policy_merge_access_and_owner_disable_boundary :constrained_by :review_comment_command_gate ;
+    :relationNote "Policy on/off access boundary attaches to the existing approval/review access gate." .
+
+:doc_approvals_observe_mode_policy_preview_and_billing :integrates_with :doc_approvals_policy_size_count_and_pr_limits ;
+    :relationNote "Observe mode lifecycle is mounted on the existing Approvals policy entry." .
