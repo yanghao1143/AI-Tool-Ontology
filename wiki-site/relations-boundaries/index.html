@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2791</strong> 个实例、<strong>4963</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2805</strong> 个实例、<strong>4977</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -8890,6 +8890,42 @@
 <td>official-public-docs-derived</td>
 <td>内置 /auto-mode-setup 命令读取项目与近期会话，草拟 autoMode.environment 条目及必要规则条目；接受草稿后写入用户 settings.json。该命令是内置命令而非 bundled skill。</td>
 </tr>
+<tr>
+<td>doc_orchestrator_spawn_metadata_label_policy</td>
+<td>Orchestrator --hook-label passes session metadata to spawn-runner hook as allowed labels</td>
+<td>official-public-docs-derived</td>
+<td>A --hook-label entry forwards a session's metadata label to the hook as CLAUDE_RUNNER_META_<LABEL>; listed values are allowlisted, such as size=small,large or cpus=1..64. A spawn request carrying another value blocks the session from spawning; fixed-fleet runners ignore labels.</td>
+</tr>
+<tr>
+<td>doc_orchestrator_expected_spawn_lease_and_prewarm</td>
+<td>Orchestrator expected-spawn-seconds lease and --min-idle pre-warm runner slots</td>
+<td>official-public-docs-derived</td>
+<td>Expected spawn seconds is the p99 time from spawn request to runner registration, including platform capacity wait; the server-side lease range is 10 to 3600 seconds, and all replicas share the value. --min-idle keeps a configured number of idle slots free by proactively spawning standby runners; 0 disables pre-warming and pairs with idle runner exit.</td>
+</tr>
+<tr>
+<td>doc_security_review_per_edit_pattern_no_model_call</td>
+<td>Per-edit security pattern check is deterministic string match with no model call and no usage cost</td>
+<td>official-public-docs-derived</td>
+<td>When Claude writes a file, the plugin scans new content for known risky patterns such as dynamic execution, unsafe deserialization, DOM injection, or workflow-file edits. This is a deterministic string match with no model call; warnings append to the next-step context and fire once per pattern, file, and session.</td>
+</tr>
+<tr>
+<td>doc_security_review_end_turn_background_diff_review</td>
+<td>End-of-turn security review sends working-tree diff to separate background model reviewer</td>
+<td>official-public-docs-derived</td>
+<td>After a turn, the plugin computes the git diff of working-tree changes from edit tools, Bash commands, and subagents, then sends it to a separate focused security reviewer in the background. The reply is not delayed; if issues are found, Claude is re-prompted with findings as a follow-up. Coverage caps at 30 changed files per turn and three consecutive findings rounds.</td>
+</tr>
+<tr>
+<td>doc_security_review_commit_push_agentic_context_review</td>
+<td>Commit/push agentic review reads surrounding callers, sanitizers and related files</td>
+<td>official-public-docs-derived</td>
+<td>When Claude runs git commit or git push through the Bash tool, a deeper background agentic review reads surrounding code including callers, sanitizers and related files before deciding whether a finding is real. It fires only on Claude-made Bash commits/pushes; shell commits and the in-session ! shell escape are not reviewed, and review is capped at 20 per rolling hour.</td>
+</tr>
+<tr>
+<td>doc_voice_tap_mode_submit_threshold_and_recording_resume</td>
+<td>Tap-mode voice dictation submits at three-plus words; stopped recording resumes unsent until edited</td>
+<td>official-public-docs-derived</td>
+<td>Tap mode starts on one keypress and stops on the next; after the second tap, transcripts of three words or more submit automatically, while fewer words insert without sending. A recording that stops by itself keeps words unsent in the prompt; Enter sends them, or appending text at the cursor and a second tap resends all text when at least three words were added.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -10295,6 +10331,24 @@
 <td>official-public-docs-derived</td>
 <td>连接截断的流式响应可能缺少增量与结束标记；读取流式 UI 不能假定 message_stop 前所有内容块停止和消息增量都完整到达，需把截断作为协议边界处理。</td>
 </tr>
+<tr>
+<td>doc_self_hosted_confine_repo_settings_guard_modes</td>
+<td>Self-hosted runner --confine-repo-settings guard: warn, enforce, off modes</td>
+<td>official-public-docs-derived</td>
+<td>Guard detects repository committed settings that try to grant workspace read/write outside the session, set environment variables, or override operator sandbox/hook posture such as sandbox.enabled: false or disableAllHooks. warn logs and starts the session; enforce refuses the session; off disables the scan.</td>
+</tr>
+<tr>
+<td>doc_security_review_independence_nonblocking_defense_boundary</td>
+<td>Security reviewer uses fresh independent context; no layer blocks writes or commits</td>
+<td>official-public-docs-derived</td>
+<td>The writing Claude instance does not grade itself: the per-edit check is a deterministic match, while end-of-turn and commit reviews use a separate Claude call with fresh context and a security-focused prompt. No layer blocks writes or commits; findings reach the writing Claude as instructions, the review model can miss issues, and the plugin is one defense-in-depth layer rather than a complete security solution.</td>
+</tr>
+<tr>
+<td>doc_voice_dictation_cancel_transcript_discard_prompt_restore</td>
+<td>Esc/Ctrl+C cancels dictation: microphone stops, transcript discarded, prior prompt restored</td>
+<td>official-public-docs-derived</td>
+<td>With no panel, question, or permission prompt open, Esc or Ctrl+C cancels a dictation instead of finalizing it: the microphone stops, transcript is discarded, and prompt content returns to what it held before recording. The same keys can cancel while a finished transcript processes; the cancel press does not interrupt Claude's response, clear the prompt, or count as the two-press exit.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -10613,6 +10667,12 @@
 <td>Agent Teams teammate token usage scales with active teammates; in-process cache TTL boundary</td>
 <td>official-public-docs-derived</td>
 <td>团队总 token 用量随活跃队友数增长；进程内队友请求落在主对话缓存 TTL 桶之外，缓存默认保留五分钟；常规重复性任务需权衡额外成本。</td>
+</tr>
+<tr>
+<td>doc_mantle_custom_model_id_picker_specific_entry_boundary</td>
+<td>availableModels anthropic. entries become Mantle custom picker options; specific ID disables family wildcard</td>
+<td>official-public-docs-derived</td>
+<td>availableModels entries beginning with anthropic. are added to the /model picker as custom options, an exception to third-party deployment alias matching. With Bedrock Mantle enabled, matching Mantle-format entries route to that endpoint. The setting still restricts the picker; a Mantle ID embeds a family name and counts as a specific entry, disabling that family wildcard unless other version prefixes or full IDs are listed.</td>
 </tr>
 </tbody>
 </table>
@@ -10933,6 +10993,12 @@
 <td>Remote self-hosted test runner forwards captured replies to driver endpoint through POST</td>
 <td>official-public-document</td>
 <td>When test runners and the CI driver do not share a filesystem, such as a separate Kubernetes fleet, the Stop hook variant replaces the local file write with a POST to an endpoint controlled by the driver. E2E_REPLY_URL names that endpoint; the local directory capture applies only to co-located runners.</td>
+</tr>
+<tr>
+<td>doc_self_hosted_scm_connector_reserved_ws_boundary</td>
+<td>Self-hosted SCM connector: standing orchestrator-to-control-plane WebSocket for internal GHE routing</td>
+<td>official-public-docs-derived</td>
+<td>The reserved SCM connector is a standing WebSocket from the orchestrator to Anthropic's control plane so hosted pre-session flows such as repository picker and ref resolver can reach an internal-network GitHub Enterprise Server. The SCM connector itself is not available; if its host flag is set, the orchestrator keeps retrying it while runners still start queued sessions.</td>
 </tr>
 </tbody>
 </table>
@@ -11547,6 +11613,12 @@
 <td>official-public-docs-derived</td>
 <td>Hooks 在 JSON 设置文件中定义；插件与技能/子代理 frontmatter 也可按同一格式声明。云端会话不读取本地用户设置；自托管环境运行操作员播种的 Runner 主机钩子及受管设置文件中的钩子。</td>
 </tr>
+<tr>
+<td>doc_orchestrator_spawn_hook_concurrency_timeout</td>
+<td>On-demand runner orchestrator spawn-runner hook concurrency and process timeout</td>
+<td>official-public-docs-derived</td>
+<td>Orchestrator spawn-runner hooks run with a configurable maximum parallel count; the hook process tree terminates after the configured timeout. Default concurrency is 4 and default timeout is 60 seconds; timeout plus the five-second kill grace must remain below expected-spawn seconds.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="memoryfile">MemoryFile<a class="headerlink" href="#memoryfile" title="Permanent link">&para;</a></h2>
@@ -11853,6 +11925,12 @@
 <td>Managed review reads REVIEW.md and CLAUDE.md; local review follows CLAUDE.md only and not REVIEW.md</td>
 <td>official-public-docs-derived</td>
 <td>Official local review documentation: the local review follows CLAUDE.md, including in a non-interactive -p run, and does not read REVIEW.md; REVIEW.md configures the managed Code Review service on GitHub pull requests. This separates managed-service review guidance from local session review input.</td>
+</tr>
+<tr>
+<td>doc_security_review_rule_file_scope_locations_size_cap</td>
+<td>Security guidance and pattern files load from user/project/local scopes; concatenated guidance capped at 8 KB</td>
+<td>official-public-docs-derived</td>
+<td>claude-security-guidance.md and security-patterns.yaml are checked independently in user (~/.claude), project (.claude), and project-local (.claude/*.local.md) locations. Existing locations load and concatenate, with an 8 KB guidance-file cap; administrators may distribute organization rules through the user-scope file via device management.</td>
 </tr>
 </tbody>
 </table>
@@ -45838,6 +45916,90 @@
 <td>集成</td>
 <td>Hook matcher 匹配组过滤层</td>
 <td>Hook locations are mounted on the existing hook event/matcher configuration group.</td>
+</tr>
+<tr>
+<td>Self-hosted runner --confine-repo-settings guard: warn, enforce, off modes</td>
+<td>受边界约束</td>
+<td>Self-hosted session token act chain records creator, runner, environment and secret-creator delegation</td>
+<td>Repository-settings guard mounts on the existing self-hosted session identity/operator boundary group.</td>
+</tr>
+<tr>
+<td>On-demand runner orchestrator spawn-runner hook concurrency and process timeout</td>
+<td>集成</td>
+<td>自托管 Runner checkout 生命周期钩子</td>
+<td>Spawn hook concurrency/timeout attaches to the existing runner lifecycle hook group.</td>
+</tr>
+<tr>
+<td>Orchestrator --hook-label passes session metadata to spawn-runner hook as allowed labels</td>
+<td>集成</td>
+<td>自托管 Runner checkout 生命周期钩子</td>
+<td>Metadata label policy mounts on the existing spawn/runner lifecycle hook anchor.</td>
+</tr>
+<tr>
+<td>Orchestrator expected-spawn-seconds lease and --min-idle pre-warm runner slots</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Spawn lease and standby pre-warm attach to the existing self-hosted runner command anchor.</td>
+</tr>
+<tr>
+<td>Self-hosted SCM connector: standing orchestrator-to-control-plane WebSocket for internal GHE routing</td>
+<td>经由协议连通</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Reserved SCM WebSocket channel mounts on the existing orchestrator/runner command anchor.</td>
+</tr>
+<tr>
+<td>Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points</td>
+<td>集成</td>
+<td>/code-review 独立子代理评审（未见对话历史）</td>
+<td>Security review plugin review points attach to the existing independent review-subagent anchor.</td>
+</tr>
+<tr>
+<td>Per-edit security pattern check is deterministic string match with no model call and no usage cost</td>
+<td>依赖</td>
+<td>Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points</td>
+<td>Per-edit pattern layer belongs under the three-point security review grouping.</td>
+</tr>
+<tr>
+<td>End-of-turn security review sends working-tree diff to separate background model reviewer</td>
+<td>依赖</td>
+<td>Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points</td>
+<td>End-of-turn background review belongs under the three-point security review grouping.</td>
+</tr>
+<tr>
+<td>Commit/push agentic review reads surrounding callers, sanitizers and related files</td>
+<td>依赖</td>
+<td>Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points</td>
+<td>Commit/push agentic review belongs under the three-point security review grouping.</td>
+</tr>
+<tr>
+<td>Security reviewer uses fresh independent context; no layer blocks writes or commits</td>
+<td>受边界约束</td>
+<td>Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points</td>
+<td>Independence and non-blocking boundary constrains the security review plugin layers.</td>
+</tr>
+<tr>
+<td>Security guidance and pattern files load from user/project/local scopes; concatenated guidance capped at 8 KB</td>
+<td>捆绑</td>
+<td>/code-review 独立子代理评审（未见对话历史）</td>
+<td>Guidance/pattern files are review inputs mounted to the existing independent review anchor.</td>
+</tr>
+<tr>
+<td>availableModels anthropic. entries become Mantle custom picker options; specific ID disables family wildcard</td>
+<td>经由协议连通</td>
+<td>Mantle 上游提供商（Amazon Bedrock Mantle 端点）</td>
+<td>Mantle-format model IDs attach to the existing Mantle upstream provider anchor.</td>
+</tr>
+<tr>
+<td>Tap-mode voice dictation submits at three-plus words; stopped recording resumes unsent until edited</td>
+<td>集成</td>
+<td>语音口述输入 Tap-mode Voice Dictation</td>
+<td>Tap-mode submit and resume behavior attaches to the existing voice dictation capability anchor.</td>
+</tr>
+<tr>
+<td>Esc/Ctrl+C cancels dictation: microphone stops, transcript discarded, prior prompt restored</td>
+<td>受边界约束</td>
+<td>语音口述输入 Tap-mode Voice Dictation</td>
+<td>Cancel/restore boundary constrains the existing voice dictation capability.</td>
 </tr>
 </tbody>
 </table>
