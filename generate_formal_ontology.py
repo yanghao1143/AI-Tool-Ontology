@@ -10,7 +10,7 @@ DATA = ROOT / "claude_code_ontology.json"
 FORMAL = ROOT / "claude_code_formal_ontology.ttl"
 PYLODE = ROOT / "claude_code_ontology_pylode.ttl"
 
-CC = Namespace("https://yanghao1143.github.io/claude-code-ontology/ontology/")
+CC = Namespace("https://yanghao1143.github.io/ai-tool-ontology/ontology/")
 ONT = URIRef(str(CC))
 data = json.loads(DATA.read_text(encoding="utf-8"))
 g = Graph()
@@ -20,8 +20,8 @@ g.bind("rdfs", RDFS)
 g.bind("dcterms", DCTERMS)
 
 g.add((ONT, RDF.type, OWL.Ontology))
-g.add((ONT, DCTERMS.title, Literal("Claude Code Ecosystem Ontology")))
-g.add((ONT, RDFS.comment, Literal("Claude Code 公开文档概念本体：TBox 类/属性/公理 + ABox 实例/关系/边界")))
+g.add((ONT, DCTERMS.title, Literal(data["ontology"].get("title", "AI Tool Ontology"))))
+g.add((ONT, RDFS.comment, Literal("AI 工具与代理生态本体：受控 TBox 类/属性/公理 + ABox 实例/关系/边界")))
 g.add((ONT, OWL.versionInfo, Literal("1.0.0")))
 
 metadata_classes = {c["id"]: c["label"] for c in data["ontology"]["classes"]}

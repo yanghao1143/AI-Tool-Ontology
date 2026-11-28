@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>19</strong> 个类、<strong>819</strong> 个实例、<strong>1184</strong> 条关系、<strong>8</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>24</strong> 个类、<strong>897</strong> 个实例、<strong>1333</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1228,6 +1228,12 @@
 <td>子代理回交消息优先显示代理名称而非原始 task id</td>
 <td>changelog-derived</td>
 <td>changelog 修复：子代理未注册名称时，回交消息不再展示原始任务 ID；结果回交界面按可用代理名称或标识呈现。边界：只影响消息标签可读性，不改变子代理结果结构、委派链或权限。</td>
+</tr>
+<tr>
+<td>fix_mcp_serve_agent_registry</td>
+<td><code>claude mcp serve</code> Agent 工具子代理注册表修复</td>
+<td>official-public-docs-derived</td>
+<td>在 <code>claude mcp serve</code> 模式下，Agent 工具原先报告没有可用代理，并拒绝所有 subagent_type；修复后托管服务面可识别已注册的子代理类型。</td>
 </tr>
 </tbody>
 </table>
@@ -1448,6 +1454,12 @@
 <td>自托管 Runner 启动期间停止取消排队消息</td>
 <td>changelog-derived</td>
 <td>2.1.288 云会话修复：Runner 仍在启动时按 Stop，排队消息应被取消；修复前 Runner 启动后仍可能执行该消息。边界：只修正停止信号与队列生命周期，不改变 Runner 权限。</td>
+</tr>
+<tr>
+<td>ci_code_review_service</td>
+<td>Code Review 托管自动 PR 评审服务（无需维护工作流文件）</td>
+<td>configuration-documentation</td>
+<td>在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。</td>
 </tr>
 </tbody>
 </table>
@@ -3760,10 +3772,218 @@
 <td>configuration-documentation</td>
 <td>官方子代理文档：非交互模式 --agents 除内联 JSON 外还接受 JSON 文件路径，用于承载过大的代理定义；交互式会话拒绝文件路径，文件形式要求 v2.1.281 或更高版本。CLI 定义只存在于当前会话，不会写入磁盘。</td>
 </tr>
+<tr>
+<td>perm_network_share_add_dir_mapping</td>
+<td>网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点</td>
+<td>official-public-docs-derived</td>
+<td>读取网络共享目录前需要给共享一个本地路径：Windows 映射驱动器后用 --add-dir 传入盘符；macOS/Linux 先挂载到 /mnt 或 /Volumes，再读取本地挂载路径。</td>
+</tr>
+<tr>
+<td>settings_reload_timing_configchange_managed_schedule</td>
+<td>设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次</td>
+<td>official-public-docs-derived</td>
+<td>直接编辑用户/项目/本地设置文件会触发 ConfigChange Hook；MDM 或控制台托管设置按计划到达运行会话；少数敏感配置键只在会话启动时读取，运行中修改不会立即生效。</td>
+</tr>
+<tr>
+<td>settings_invalid_entry_warning_strict_fallback</td>
+<td>设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值</td>
+<td>official-public-docs-derived</td>
+<td>无效 JSON 或被 schema 拒绝的值形成 Settings Error；单项规则或未知 Hook 事件只产生 Warning，跳过该项并保留其余设置；托管文档中的非法条目回退到更严格的默认值。</td>
+</tr>
+<tr>
+<td>feat_agents_view_queued_reply_deferred_slash</td>
+<td>claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行</td>
+<td>changelog-derived</td>
+<td>代理视图回复以排队消息形式到达；回合正在运行时发送的斜杠命令，除 /stop 外都会等到当前回合结束后再执行。</td>
+</tr>
+<tr>
+<td>feat_code_review_inline_prompts_uncustomized_models</td>
+<td>/code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理</td>
+<td>changelog-derived</td>
+<td>对没有专属调参配置的模型，/code-review 使用更精简的内联评审提示，替代派生多个评审子代理的做法。</td>
+</tr>
+<tr>
+<td>fix_headless_mcp_transient_connect_retry_without_slowest_wait</td>
+<td>无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接</td>
+<td>changelog-derived</td>
+<td>无头模式下，远程 MCP 服务器首次连接瞬时失败时会重试；该重试不需要等待最慢的其他服务器先完成连接。</td>
+</tr>
+<tr>
+<td>feat_stream_json_startup_deferred_mcp_arrive_later</td>
+<td>stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达</td>
+<td>changelog-derived</td>
+<td>使用 --input-format stream-json 的会话首轮不再等待仍在连接、且由工具搜索延迟加载的 MCP 服务器；其工具列表在后续回合到达。</td>
+</tr>
+<tr>
+<td>feat_worktree_submodule_removal_safety_check</td>
+<td>删除含子模块检出的代理 worktree 前执行安全检查</td>
+<td>changelog-derived</td>
+<td>移除代理使用的 Git worktree 前，会检查其中是否包含子模块检出；存在子模块时先经过安全检查再删除。</td>
+</tr>
+<tr>
+<td>feat_local_session_artifact_watch_no_automatic_turn</td>
+<td>本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知</td>
+<td>changelog-derived</td>
+<td>本地会话中，已监听 Artifact 在别处发布新版本时不再自动触发新回合；Claude 在后续 Artifact 工具结果中获知版本变化。</td>
+</tr>
+<tr>
+<td>feat_background_workflow_status_row</td>
+<td>后台 Workflow 状态行展示名称、进度条、宽屏代理数、耗时、token 与大工作流警告</td>
+<td>changelog-derived</td>
+<td>提示下方的后台 Workflow 状态行显示名称、进度条；宽屏终端显示代理数量，并展示已用时间、总 token 数以及大工作流警告。</td>
+</tr>
+<tr>
+<td>feat_mcp_managed_config_parse_failure_exclusive_warn</td>
+<td>managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警</td>
+<td>changelog-derived</td>
+<td>企业托管 managed-mcp.json 无法读取或解析时，仍保持独占 MCP 控制：用户、项目与插件服务器不加载，并在启动时给出告警。</td>
+</tr>
+<tr>
+<td>feat_api_retry_budget_shared_whole_model_call</td>
+<td>API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算</td>
+<td>changelog-derived</td>
+<td>失败 API 请求的重试预算覆盖整个模型调用；默认重试设置下一次失败调用最多发送 14 个请求，流式与非流式兜底、中途断连共享同一预算。</td>
+</tr>
+<tr>
+<td>feat_system_prompt_dynamic_boundary_global_cache</td>
+<td>含 <strong>SYSTEM_PROMPT_DYNAMIC_BOUNDARY</strong> 的 --system-prompt：分隔线上方文本全局缓存</td>
+<td>changelog-derived</td>
+<td>--system-prompt 中包含 <strong>SYSTEM_PROMPT_DYNAMIC_BOUNDARY</strong> 行时，该行上方文本按全局方式缓存；行为与 SDK 的数组形式一致。</td>
+</tr>
+<tr>
+<td>ci_review_levels</td>
+<td>Code Review 评审深度等级（Quick / Standard / Deep）</td>
+<td>capability-derived</td>
+<td>Quick 轻量快速低成本；Standard 为深度、速度与成本的默认平衡；Deep 最彻底、耗时最长且成本最高。组织可选默认等级，单个仓库可覆盖为不同等级。</td>
+</tr>
+<tr>
+<td>plugin_mod_hooks_module</td>
+<td>Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）</td>
+<td>public-docs-derived</td>
+<td>Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。</td>
+</tr>
+<tr>
+<td>feat_agents_view_n_filter_match</td>
+<td>Agents 视图 <code>n:&lt;text&gt;</code> 筛选与回车最佳匹配会话</td>
+<td>official-public-docs-derived</td>
+<td>Agents 视图的 <code>n:&lt;text&gt;</code> 筛选匹配会话名称与任务；折叠分区内也显示匹配项，按 Enter 打开最佳匹配的后台会话。</td>
+</tr>
+<tr>
+<td>fix_screen_reader_permissions_announcements</td>
+<td>屏幕阅读器权限规则选择与播报保留</td>
+<td>official-public-docs-derived</td>
+<td>屏幕阅读器模式下，在 <code>/permissions</code> 输入规则编号会选中对应规则，而不是打开搜索框；短播报保留到下次按键或上方内容变化，已回答的问题对话框会播报 answered。</td>
+</tr>
+<tr>
+<td>fix_bare_session_login_credential_hint</td>
+<td><code>--bare</code> 会话 <code>/login</code> 凭证适用范围提示修复</td>
+<td>official-public-docs-derived</td>
+<td>全新 <code>--bare</code> 会话中的 <code>/login</code> 原先可能执行会话从不读取的登录流程，并覆盖已保存登录；修复后明确提示哪些凭证可用于当前会话。</td>
+</tr>
+<tr>
+<td>feat_permission_prompt_stack_count</td>
+<td>堆叠权限请求的 “2 of 5” 数量提示</td>
+<td>official-public-docs-derived</td>
+<td>当多个权限请求排队叠加时，权限提示显示 “2 of 5” 这类计数，帮助用户识别当前请求在整批待审批请求中的位置。</td>
+</tr>
+<tr>
+<td>feat_list_mouse_support</td>
+<td>全屏列表 “N more” 行鼠标跳转与悬停按压状态</td>
+<td>official-public-docs-derived</td>
+<td>全屏模式下列表的 “N more” 行支持鼠标点击跳转到列表对应末端，并提供 hover 与 pressed 状态反馈。</td>
+</tr>
+<tr>
+<td>fix_cloud_credentials_expiry_refresh</td>
+<td>GCP/AWS 刷新凭证过期时避免重复打开登录浏览器</td>
+<td>official-public-docs-derived</td>
+<td>gcpAuthRefresh 或 awsAuthRefresh 凭证过期时，多个 Claude Code 进程与 IDE 扩展原先可能各自打开登录浏览器；修复后避免重复唤起登录窗口。</td>
+</tr>
+<tr>
+<td>fix_explore_subagent_model_inheritance</td>
+<td>Explore 子代理继承未知代理模型 ID</td>
+<td>official-public-docs-derived</td>
+<td>当会话运行代理无法识别的模型 ID（例如代理后的自定义模型）时，Explore 子代理原先切换到 Claude API 的 Opus；修复后继承当前会话模型。</td>
+</tr>
+<tr>
+<td>fix_loop_visible_status_updates</td>
+<td>自节奏 /loop 状态更新与停止结果可见输出</td>
+<td>official-public-docs-derived</td>
+<td>自节奏模式下 /loop 的状态更新原先只写在推理中，界面不可见；修复后每次更新以及循环停止时的结果都作为可见文本输出。</td>
+</tr>
+<tr>
+<td>setting_mcp_connection_timeout_env</td>
+<td>MCP 连接阻塞模式与连接超时环境变量</td>
+<td>official-public-docs-derived</td>
+<td>MCP_CONNECTION_NONBLOCKING=0 控制非阻塞连接行为；MCP_CONNECT_TIMEOUT_MS 控制 MCP 服务器连接等待超时，替代旧的固定 1 秒放弃行为。</td>
+</tr>
+<tr>
+<td>fix_hook_matcher_input_serialization_block</td>
+<td>PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用</td>
+<td>changelog-derived</td>
+<td>当钩子匹配失败，或工具输入不能序列化为 JSON 时，PreToolUse 与 PermissionRequest 钩子原先会被跳过；修复后该工具调用被阻断，避免绕过钩子决策。</td>
+</tr>
+<tr>
+<td>fix_fresh_session_model_switch_builtin_limit_window</td>
+<td>新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口</td>
+<td>changelog-derived</td>
+<td>全新环境或模型切换后的首个请求原先使用客户端内置输出上限与自动压缩窗口，而不是服务端配置；修复后采用服务端配置，该请求最多可能等待 1.5 秒。</td>
+</tr>
+<tr>
+<td>fix_screen_reader_short_announcement_persistence</td>
+<td>屏幕阅读器短播报保留到下次按键或上方界面变化</td>
+<td>changelog-derived</td>
+<td>删除单词等短屏幕阅读器播报原先可能立即消失；改进后播报保留到下一次按键，或屏幕上方其他内容发生变化为止。</td>
+</tr>
+<tr>
+<td>fix_screen_reader_answered_dialog_label</td>
+<td>屏幕阅读器问题对话框答复后播报 answered 标记</td>
+<td>changelog-derived</td>
+<td>问题对话框中的问题被答复后，屏幕阅读器现在会在输入框旁播报 answered，标识该问答已经完成。</td>
+</tr>
+<tr>
+<td>fix_fullscreen_transcript_cursor_search_follow</td>
+<td>全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本</td>
+<td>changelog-derived</td>
+<td>全屏转录查看器的搜索框，以及 /theme 的自定义颜色搜索框，原先终端光标可能不跟随输入文本；修复后光标随已输入内容移动。</td>
+</tr>
+<tr>
+<td>fix_cloud_admin_session_switch_security_setting_lock</td>
+<td>云会话管理开关不再被无关安全设置加载或失败状态锁定关闭</td>
+<td>changelog-derived</td>
+<td>Claude Code 管理设置中的 Cloud sessions 开关，原先可能在无关安全设置加载中或加载失败时保持锁定关闭；修复后不再受该无关状态影响。</td>
+</tr>
+<tr>
+<td>bg_subagent</td>
+<td>Background subagent 后台子代理</td>
+<td>public-product-runtime-concept</td>
+<td>在主会话继续工作时并发执行的子代理；使用较小内置工具集，完成后把结果返回主对话。</td>
+</tr>
+<tr>
+<td>fg_subagent</td>
+<td>Foreground subagent 前台子代理</td>
+<td>public-product-runtime-concept</td>
+<td>主对话等待其完成的子代理模式；任务结束后结果回到主会话，适用于需要先取得结论的步骤。</td>
+</tr>
+<tr>
+<td>managed_subagent</td>
+<td>Managed subagent 组织托管子代理定义</td>
+<td>administrator-managed-configuration</td>
+<td>组织级托管的子代理配置条目，沿用 frontmatter 格式；属于配置管理边界，不暴露模型权重或内部实现。</td>
+</tr>
+<tr>
+<td>sibling_roster</td>
+<td>Sibling roster 兄弟代理名册</td>
+<td>public-runtime-state</td>
+<td>列出 main 与会话中已命名代理及其 SendMessage to 地址的运行时清单；用于定位可通信的兄弟代理。</td>
+</tr>
+<tr>
+<td>statusline_setup_agent</td>
+<td>statusline-setup 内置状态行配置代理</td>
+<td>built-in-help-agent</td>
+<td>内置 helper agent 之一，专门服务状态行配置场景；通常自动调用，无需用户直接派生。</td>
+</tr>
 </tbody>
 </table>
-<p>| perm_network_share_add_dir_mapping | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | official-public-docs-derived | 读取网络共享目录前需要给共享一个本地路径：Windows 映射驱动器后用 --add-dir 传入盘符；macOS/Linux 先挂载到 /mnt 或 /Volumes，再读取本地挂载路径。 |
-| settings_invalid_entry_warning_strict_fallback | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | official-public-docs-derived | 无效 JSON 或被 schema 拒绝的值形成 Settings Error；单项规则或未知 Hook 事件只产生 Warning，跳过该项并保留其余设置；托管文档中的非法条目回退到更严格的默认值。 |</p>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3877,6 +4097,12 @@
 <td>changelog-derived</td>
 <td>changelog 修复：Bedrock、Vertex、Mantle 等第三方提供商在跳过鉴权的可用性检查中，不再因 ANTHROPIC_CUSTOM_HEADERS 重复设置 Authorization 而发送与真实请求不同的头部。边界：属于请求头部一致性与鉴权边界事实，不收录凭证值、令牌格式或认证算法。</td>
 </tr>
+<tr>
+<td>fix_mcp_tool_proto_permission_ceiling</td>
+<td><strong>proto</strong> 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃</td>
+<td>changelog-derived</td>
+<td>修复名为 <strong>proto</strong> 的 MCP 工具导致组织托管的每工具权限上限被静默丢弃的问题；该边界作用于 MCP 工具规则与托管权限策略。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -3962,6 +4188,60 @@
 <td>changelog-derived</td>
 <td>changelog 修复：被拒绝后重试或 --fallback-model 回退到的模型不能运行快速模式时，按标准速度运行；交互式会话给出一次性提示。边界：回退仍受模型可用性、托管锁定和额度限制约束，不绕过提供商策略。</td>
 </tr>
+<tr>
+<td>model_openai_gpt_codex</td>
+<td>OpenAI GPT / Codex Model Service</td>
+<td>proprietary-cloud-model-service</td>
+<td>OpenAI 模型服务为 ChatGPT、Codex 和开发者 API 提供推理后端；公开材料覆盖代理循环中的 prompt、inference、工具调用、工具结果回灌和最终 assistant message。</td>
+</tr>
+<tr>
+<td>model_gemini_series</td>
+<td>Google Gemini Model Service</td>
+<td>proprietary-cloud-model-service</td>
+<td>Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。</td>
+</tr>
+<tr>
+<td>model_kimi_series</td>
+<td>Kimi Model Service</td>
+<td>proprietary-cloud-model-service</td>
+<td>Kimi 模型服务面向编程代理、知识工作和深度推理；公开文档列出旗舰长上下文、视觉理解、对话补全、Responses、Anthropic Messages 兼容、工具调用、联网搜索与网页抓取入口。</td>
+</tr>
+<tr>
+<td>model_qwen_series</td>
+<td>Qwen Model Service on DashScope / Model Studio</td>
+<td>mixed-open-or-commercial-model-service-verify-source</td>
+<td>Qwen 模型系列经 DashScope / Model Studio 调用；公开覆盖语言模型、Qwen-VL、Qwen-Coder、Qwen-Audio、数学模型、深度思考、长上下文与深度研究模型及对应消息格式。</td>
+</tr>
+<tr>
+<td>model_deepseek_series</td>
+<td>DeepSeek Model Service</td>
+<td>proprietary-cloud-model-service</td>
+<td>DeepSeek API 提供 V4-Pro、Flash 等模型接入；支持 OpenAI 与 Anthropic 兼容格式、思考/非思考模式、JSON 输出、工具调用、Responses API 和前缀补全，并可作为编程代理后端模型。</td>
+</tr>
+<tr>
+<td>model_glm_series</td>
+<td>GLM Model Service on Zhipu Open Platform</td>
+<td>proprietary-cloud-model-service</td>
+<td>GLM 模型系列通过智谱开放平台提供对话补全、思考模式、流式响应、Agent 对话、托管 Agent、工具、Skills、Subagent 和外部工具/MCP 接入能力。</td>
+</tr>
+<tr>
+<td>model_hunyuan_series</td>
+<td>Tencent Hunyuan Model Service</td>
+<td>proprietary-cloud-model-service</td>
+<td>混元模型服务提供中文创作、语境推理和任务执行能力；公开文档列出现行 Hy3/Hy4 系列的 Agent、代码、长程任务、视觉理解、上下文规模，以及 OpenAI / Responses / Anthropic Messages 兼容说明。</td>
+</tr>
+<tr>
+<td>model_minimax_series</td>
+<td>MiniMax M-Series Model Service</td>
+<td>proprietary-cloud-model-service</td>
+<td>MiniMax M 系列模型面向 Agent 推理、工具调用、代码和长上下文任务；可通过 HTTP、Anthropic SDK 或 OpenAI SDK 接入，并对接主流编程工具与 Mini Agent。</td>
+</tr>
+<tr>
+<td>model_doubao_series</td>
+<td>Doubao Model Service on Volcengine Ark</td>
+<td>proprietary-cloud-model-service</td>
+<td>豆包模型经火山方舟 Ark 平台调用；公开文档覆盖 Responses API、Chat API、深度思考、工具调用、文件/视频/文档理解、多语言 SDK 与 OpenAI SDK 兼容入口。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_7">仓库/分发制品<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
@@ -4016,6 +4296,12 @@
 <td>旧 Git 版本 git-subdir 插件安装与缓存不完整修复</td>
 <td>changelog-derived</td>
 <td>Git 早于 2.39（如 Ubuntu 22.04 的 2.34）上 git-subdir 插件安装失败或缓存不完整的问题修复。</td>
+</tr>
+<tr>
+<td>install_linux_pkg_manager</td>
+<td>Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）</td>
+<td>third-party-package-manager</td>
+<td>Debian/Ubuntu 用 apt、Fedora/RHEL 用 dnf、Alpine 用 apk 接入官方签名仓库；stable 与 latest 两个通道；包管理器安装不自动更新，升级需走系统包管理器流程。</td>
 </tr>
 </tbody>
 </table>
@@ -4596,6 +4882,12 @@
 <td>changelog-derived</td>
 <td>2.1.288 修复：Write 或 Edit 在路径作用域内创建或修改文件时，.claude/rules 与嵌套 CLAUDE.md 文件随之加载；此前仅 Read 触发。</td>
 </tr>
+<tr>
+<td>mem_review_md</td>
+<td>REVIEW.md 代码评审指导文件</td>
+<td>configuration-documentation</td>
+<td>供 Code Review 遵循的仓库指导文件；只读取基准分支或默认分支上的 REVIEW.md，不采用 PR 自身改动带来的版本；与 CLAUDE.md 一起细化评审关注点。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="permissionmode">PermissionMode<a class="headerlink" href="#permissionmode" title="Permanent link">&para;</a></h2>
@@ -4903,6 +5195,18 @@
 <td>configuration-documentation</td>
 <td>--bare 会话只连接命令行显式命名的 MCP 服务器，不加载系统提醒与后台任务；shell 超时停止而不是转入后台运行。边界：最小会话仍遵守工具权限、网络与模型提供商边界，不成为无审批隔离模式。</td>
 </tr>
+<tr>
+<td>fork_mode</td>
+<td>Fork mode 子代理分叉模式（CLAUDE_CODE_FORK_SUBAGENT）</td>
+<td>public-configuration-flag</td>
+<td>控制子代理是否以后台分叉方式启动；默认为开启，关闭后 Claude 可等待子代理完成。</td>
+</tr>
+<tr>
+<td>agent_type_allowlist</td>
+<td>Agent(agent_type) 子代理类型白名单</td>
+<td>public-permission-configuration</td>
+<td>限制可派生子代理类型的工具配置语法；未列入白名单的类型请求会失败。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="plugin">Plugin<a class="headerlink" href="#plugin" title="Permanent link">&para;</a></h2>
@@ -5083,6 +5387,12 @@
 <td>插件子代理忽略 hooks / mcpServers / permissionMode</td>
 <td>configuration-documentation</td>
 <td>官方子代理文档：出于安全原因，插件子代理不支持 hooks、mcpServers 与 permissionMode，加载时这些字段被忽略。需要这些能力时，应把代理文件复制到 .claude/agents 或 ~/.claude/agents；插件级能力则应放入插件 hooks/hooks.json 与 .mcp.json。</td>
+</tr>
+<tr>
+<td>feat_plugin_npm_pack_ignore_scripts_integrity</td>
+<td>插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行</td>
+<td>changelog-derived</td>
+<td>来自 npm 源的插件包以 npm pack --ignore-scripts 方式抓取并做完整性校验；包安装脚本不再随安装流程执行。</td>
 </tr>
 </tbody>
 </table>
@@ -5331,6 +5641,18 @@
 <td>configuration-documentation</td>
 <td>官方 Sessions 文档：两个终端或两条 claude -p 命令同时恢复同一会话时都会写入同一 transcript；后续恢复可能丢失消息。为保留两份对话，每条命令都应添加 --fork-session。</td>
 </tr>
+<tr>
+<td>bg_session</td>
+<td>Background session 后台会话</td>
+<td>public-product-runtime-concept</td>
+<td>独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。</td>
+</tr>
+<tr>
+<td>subagent_resume</td>
+<td>Resumed subagent 可恢复子代理</td>
+<td>public-product-runtime-concept</td>
+<td>通过 agent ID 或名称使用 SendMessage 继续先前子代理工作；Explore/Plan 一次性代理不返回 agent ID，不可恢复。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -5488,6 +5810,12 @@
 <td>configuration-documentation</td>
 <td>按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串</td>
 </tr>
+<tr>
+<td>feat_commit_verify_skill_pre_commit</td>
+<td>提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外</td>
+<td>changelog-derived</td>
+<td>当项目或用户技能中存在名为 verify 的技能时，Claude 在提交前运行该技能；纯文档提交与纯测试提交不触发这一前置检查。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="surface">Surface<a class="headerlink" href="#surface" title="Permanent link">&para;</a></h2>
@@ -5603,9 +5931,20 @@
 <td>changelog-derived</td>
 <td>2.1.289 修复：Windows 上交互式 claude 在输入被管道或重定向时，不再因 Raw mode 不支持而挂起或崩溃；现在说明原因并退出，管道输入应使用 -p。边界：改善 CLI 启动失败诊断，不改变非交互模式的工具与权限语义。</td>
 </tr>
+<tr>
+<td>mobile_app_surface</td>
+<td>Claude mobile app 移动端会话形态</td>
+<td>public-product-surface</td>
+<td>iOS/Android Claude 应用形态，可与 Web、桌面和 CLI 会话衔接；远程控制与任务派发属于跨设备会话通道。</td>
+</tr>
+<tr>
+<td>chrome_integration</td>
+<td>Claude in Chrome 浏览器集成</td>
+<td>public-product-browser-surface</td>
+<td>连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。</td>
+</tr>
 </tbody>
 </table>
-<p>| settings_reload_timing_configchange_managed_schedule | 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | official-public-docs-derived | 直接编辑用户/项目/本地设置文件会触发 ConfigChange Hook；MDM 或控制台托管设置按计划到达运行会话；少数敏感配置键只在会话启动时读取，运行中修改不会立即生效。 |</p>
 <h2 id="tool">Tool<a class="headerlink" href="#tool" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6199,9 +6538,26 @@
 <td>configuration-documentation</td>
 <td>官方工具参考：单次 WebSearch 最多向后端发起八次搜索；可用 allowed_domains 限定主机、blocked_domains 排除主机，两类清单不能在同一次调用中合并。搜索后端本身不可配置；要使用其他搜索提供商，需接入对应 MCP 服务器暴露的搜索工具。</td>
 </tr>
+<tr>
+<td>perm_webfetch_rule_sandbox_domain_split</td>
+<td>WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单</td>
+<td>official-public-docs-derived</td>
+<td>裸 WebFetch 规则只控制工具调用，不改变沙箱命令可达主机；WebFetch(domain:*) 或具体 domain 规则会同时影响沙箱允许/拒绝域名。Artifact 页面读取另有规则：裸 deny/ask 不覆盖，覆盖 claude.ai 或内容主机的 domain 规则才限制。</td>
+</tr>
+<tr>
+<td>feat_mcp_tool_result_images_persisted_file</td>
+<td>MCP 工具返回图片保存为文件，供 Bash/Read 打开</td>
+<td>changelog-derived</td>
+<td>MCP 工具结果中的图片会被保存为文件，使 Bash、Read 等工具可以直接打开查看。</td>
+</tr>
+<tr>
+<td>feat_monitor_notification_output_exit_single</td>
+<td>Monitor 最终输出与退出码合并为一条通知，节省模型回合</td>
+<td>changelog-derived</td>
+<td>Monitor 后台脚本的最终输出与退出状态合并为一条通知送达，不再分成两条通知，从而节省一次模型回合。</td>
+</tr>
 </tbody>
 </table>
-<p>| perm_webfetch_rule_sandbox_domain_split | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | official-public-docs-derived | 裸 WebFetch 规则只控制工具调用，不改变沙箱命令可达主机；WebFetch(domain:*) 或具体 domain 规则会同时影响沙箱允许/拒绝域名。Artifact 页面读取另有规则：裸 deny/ask 不覆盖，覆盖 claude.ai 或内容主机的 domain 规则才限制。 |</p>
 <h2 id="_8">关系清单<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -13239,17 +13595,980 @@
 <td>子代理定义（prompt/frontmatter 字段集）</td>
 <td>被忽略字段与允许配置的代理定义字段形成边界</td>
 </tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>instance of</td>
+<td>WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点</td>
+<td>集成</td>
+<td>附加工作目录权限范围</td>
+<td>网络共享映射后纳入附加工作目录授权范围</td>
+</tr>
+<tr>
+<td>网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点</td>
+<td>集成</td>
+<td>--add-dir 附加工作目录授权</td>
+<td>本地挂载路径通过 --add-dir 传入会话</td>
+</tr>
+<tr>
+<td>设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次</td>
+<td>集成</td>
+<td>capability-derived</td>
+<td>直接设置文件编辑触发 ConfigChange Hook</td>
+</tr>
+<tr>
+<td>设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次</td>
+<td>集成</td>
+<td>托管设置 managed-settings.json / MDM / 控制台</td>
+<td>托管 MDM/控制台策略不走文件编辑 Hook，按计划到达会话</td>
+</tr>
+<tr>
+<td>设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次</td>
+<td>集成</td>
+<td>设置优先级栈（托管 &gt; 命令行 &gt; 项目本地 &gt; 共享项目 &gt; 用户）</td>
+<td>重载时机位于优先级栈之下的运行态生效规则</td>
+</tr>
+<tr>
+<td>WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单</td>
+<td>集成</td>
+<td>WebFetch 网页内容抓取工具</td>
+<td>规则作用于 WebFetch 工具及其主机访问边界</td>
+</tr>
+<tr>
+<td>WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单</td>
+<td>受边界约束</td>
+<td>Deny 权限规则（阻止调用）</td>
+<td>domain 拒绝规则同时限制工具调用与沙箱主机清单</td>
+</tr>
+<tr>
+<td>设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值</td>
+<td>集成</td>
+<td>设置文件严格 JSON 语法与 Settings Error 报告</td>
+<td>严格 JSON 语法错误与单项 Warning 都是设置校验产物</td>
+</tr>
+<tr>
+<td>设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值</td>
+<td>集成</td>
+<td>托管设置 managed-settings.json / MDM / 控制台</td>
+<td>托管非法条目回退严格默认值，不能被用户低层级配置放宽</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>instance of</td>
+<td>插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>/code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>instance of</td>
+<td>MCP 工具返回图片保存为文件，供 Bash/Read 打开</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>instance of</td>
+<td>Monitor 最终输出与退出码合并为一条通知，节省模型回合</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>删除含子模块检出的代理 worktree 前执行安全检查</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>instance of</td>
+<td>提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>后台 Workflow 状态行展示名称、进度条、宽屏代理数、耗时、token 与大工作流警告</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>含 <strong>SYSTEM_PROMPT_DYNAMIC_BOUNDARY</strong> 的 --system-prompt：分隔线上方文本全局缓存</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行</td>
+<td>集成</td>
+<td>claude agents 代理视图（后台会话监控与派发）</td>
+<td>排队回复与延迟命令作用于 agents 代理视图</td>
+</tr>
+<tr>
+<td>claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行</td>
+<td>集成</td>
+<td>子代理编排</td>
+<td>后台子代理会话通过代理视图接收排队回复</td>
+</tr>
+<tr>
+<td>插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行</td>
+<td>集成</td>
+<td>插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包</td>
+<td>安装脚本隔离与 registry-only 来源限制同属插件安装安全规则</td>
+</tr>
+<tr>
+<td>插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行</td>
+<td>捆绑</td>
+<td>插件打包单元</td>
+<td>校验后的插件包随插件打包单元分发</td>
+</tr>
+<tr>
+<td>/code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理</td>
+<td>集成</td>
+<td>/code-review 独立子代理评审（未见对话历史）</td>
+<td>内联提示模式替代或补充独立评审子代理路径</td>
+</tr>
+<tr>
+<td>/code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理</td>
+<td>集成</td>
+<td>/code-review --max-findings 发现条数上限参数</td>
+<td>评审提示精简后仍受发现条数上限参数约束</td>
+</tr>
+<tr>
+<td>MCP 工具返回图片保存为文件，供 Bash/Read 打开</td>
+<td>集成</td>
+<td>MCP 资源与工具调用</td>
+<td>图片结果来自 MCP 工具/资源返回通道</td>
+</tr>
+<tr>
+<td>MCP 工具返回图片保存为文件，供 Bash/Read 打开</td>
+<td>集成</td>
+<td>Read 文件读取工具</td>
+<td>落盘图片可由 Read 文件读取工具打开</td>
+</tr>
+<tr>
+<td>无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接</td>
+<td>经由协议连通</td>
+<td>MCP HTTP / SSE / WebSocket 远程传输</td>
+<td>瞬时重试作用于远程 HTTP/SSE/WebSocket MCP 传输</td>
+</tr>
+<tr>
+<td>无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限</td>
+<td>重试语义与启动阶段 MCP 等待上限共同约束首回合连接行为</td>
+</tr>
+<tr>
+<td>stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达</td>
+<td>集成</td>
+<td>脚本结构化会话接口 -p JSON / stream-json</td>
+<td>延迟 MCP 工具到达行为发生在 stream-json 结构化会话接口中</td>
+</tr>
+<tr>
+<td>stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达</td>
+<td>集成</td>
+<td>MCP alwaysLoad:false 服务器首回合不阻塞等待</td>
+<td>延迟加载服务器对应 alwaysLoad:false 的首回合非阻塞模式</td>
+</tr>
+<tr>
+<td>Monitor 最终输出与退出码合并为一条通知，节省模型回合</td>
+<td>集成</td>
+<td>Monitor 后台监控工具</td>
+<td>合并通知由 Monitor 后台监控工具产生</td>
+</tr>
+<tr>
+<td>删除含子模块检出的代理 worktree 前执行安全检查</td>
+<td>集成</td>
+<td>EnterWorktree 进入 Git Worktree 工具</td>
+<td>安全检查围绕代理进入和移除的 Git worktree 执行</td>
+</tr>
+<tr>
+<td>删除含子模块检出的代理 worktree 前执行安全检查</td>
+<td>集成</td>
+<td>子代理编排</td>
+<td>受检查的 worktree 属于子代理隔离运行环境</td>
+</tr>
+<tr>
+<td>本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知</td>
+<td>集成</td>
+<td>Artifact 制品发布工具</td>
+<td>监听对象是 Artifact 工具发布的制品</td>
+</tr>
+<tr>
+<td>本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知</td>
+<td>集成</td>
+<td>Artifact 同时可监听发布数量上限（5 → 10）</td>
+<td>不自动开回合的行为与同时监听数量上限同属 Artifact 监听规则</td>
+</tr>
+<tr>
+<td>提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外</td>
+<td>集成</td>
+<td>Git 分支、提交与 PR 协作</td>
+<td>verify 技能挂载到提交前的 Git 工作流环节</td>
+</tr>
+<tr>
+<td>后台 Workflow 状态行展示名称、进度条、宽屏代理数、耗时、token 与大工作流警告</td>
+<td>集成</td>
+<td>Workflow 动态工作流工具</td>
+<td>状态行展示的数据来自 Workflow 动态工作流工具</td>
+</tr>
+<tr>
+<td>managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警</td>
+<td>集成</td>
+<td>托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单</td>
+<td>解析失败兜底是托管 MCP 配置策略的启动期边界规则</td>
+</tr>
+<tr>
+<td>API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>共享重试预算与既有非流式超时重试上限配置相互约束</td>
+</tr>
+<tr>
+<td>含 <strong>SYSTEM_PROMPT_DYNAMIC_BOUNDARY</strong> 的 --system-prompt：分隔线上方文本全局缓存</td>
+<td>集成</td>
+<td>--system-prompt / --system-prompt-file / --system-prompt-snapshot</td>
+<td>动态边界缓存规则作用于 --system-prompt 系列命令行提示入口</td>
+</tr>
+<tr>
+<td>Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）</td>
+<td>依赖</td>
+<td>原生安装脚本（install.sh / install.ps1 / install.cmd）</td>
+<td>Linux 包仓库渠道落地同一 CLI 二进制制品，包管理器负责仓库签名与系统升级流程。</td>
+</tr>
+<tr>
+<td>Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）</td>
+<td>捆绑</td>
+<td>Terminal CLI 终端命令行形态</td>
+<td>包安装完成后提供终端运行的 claude CLI。</td>
+</tr>
+<tr>
+<td>Code Review 托管自动 PR 评审服务（无需维护工作流文件）</td>
+<td>集成</td>
+<td>anthropics/claude-code-action</td>
+<td>同属 GitHub 评审链路：Action 在自有 runner 按工作流触发；Code Review 是托管服务，无需编写或维护工作流文件。</td>
+</tr>
+<tr>
+<td>Code Review 托管自动 PR 评审服务（无需维护工作流文件）</td>
+<td>集成</td>
+<td>工作流：变更总结与 PR 创建</td>
+<td>评审结果挂在对应 PR 的行内评论、摘要评论与 check run 上。</td>
+</tr>
+<tr>
+<td>Code Review 评审深度等级（Quick / Standard / Deep）</td>
+<td>集成</td>
+<td>Code Review 托管自动 PR 评审服务（无需维护工作流文件）</td>
+<td>深度等级控制托管评审的彻底度、耗时与成本。</td>
+</tr>
+<tr>
+<td>REVIEW.md 代码评审指导文件</td>
+<td>集成</td>
+<td>CLAUDE.md / AGENTS.md 项目指令记忆</td>
+<td>REVIEW.md 与 CLAUDE.md 共同提供仓库级指导；REVIEW.md 只作用于 Code Review 评审关注点。</td>
+</tr>
+<tr>
+<td>RepositoryArtifact</td>
+<td>instance of</td>
+<td>Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CIIntegration</td>
+<td>instance of</td>
+<td>Code Review 托管自动 PR 评审服务（无需维护工作流文件）</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Code Review 评审深度等级（Quick / Standard / Deep）</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>MemoryFile</td>
+<td>instance of</td>
+<td>REVIEW.md 代码评审指导文件</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td><strong>proto</strong> 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）</td>
+<td>集成</td>
+<td>插件打包单元</td>
+<td>Mod 作为插件打包单元内的钩子模块组件加载</td>
+</tr>
+<tr>
+<td>Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）</td>
+<td>集成</td>
+<td>You should know 内置监督侧代理</td>
+<td>You should know 是内置 Mod 形态的监督侧代理示例</td>
+</tr>
+<tr>
+<td><strong>proto</strong> 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>权限上限保持属于组织托管权限与沙箱边界</td>
+</tr>
+<tr>
+<td><strong>proto</strong> 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃</td>
+<td>集成</td>
+<td>MCP 工具规则命名：mcp__server__tool 与通配符</td>
+<td>修复对象是 MCP 工具命名规则对应的权限规则边界</td>
+</tr>
+<tr>
+<td><strong>proto</strong> 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td><strong>proto</strong> 工具经由 MCP 协议暴露给会话</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td><code>claude mcp serve</code> Agent 工具子代理注册表修复</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Agents 视图 <code>n:&lt;text&gt;</code> 筛选与回车最佳匹配会话</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>屏幕阅读器权限规则选择与播报保留</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td><code>--bare</code> 会话 <code>/login</code> 凭证适用范围提示修复</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td><code>claude mcp serve</code> Agent 工具子代理注册表修复</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>MCP serve 通道暴露 Agent 工具与子代理注册表</td>
+</tr>
+<tr>
+<td><code>claude mcp serve</code> Agent 工具子代理注册表修复</td>
+<td>委派</td>
+<td>SDK 子代理派生能力</td>
+<td>Agent 工具向子代理派生能力提交专项任务</td>
+</tr>
+<tr>
+<td>Agents 视图 <code>n:&lt;text&gt;</code> 筛选与回车最佳匹配会话</td>
+<td>集成</td>
+<td>claude agents 代理视图（后台会话监控与派发）</td>
+<td>筛选规则作用于后台代理视图的会话名称与任务</td>
+</tr>
+<tr>
+<td>Agents 视图 <code>n:&lt;text&gt;</code> 筛选与回车最佳匹配会话</td>
+<td>暴露能力</td>
+<td>Terminal CLI 终端命令行形态</td>
+<td>终端 CLI 视图提供筛选与会话跳转交互</td>
+</tr>
+<tr>
+<td>屏幕阅读器权限规则选择与播报保留</td>
+<td>集成</td>
+<td>SDK 权限控制能力</td>
+<td>无障碍播报伴随权限规则选择流程</td>
+</tr>
+<tr>
+<td>屏幕阅读器权限规则选择与播报保留</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>权限规则选择不改变工作区与工具调用的沙箱边界</td>
+</tr>
+<tr>
+<td><code>--bare</code> 会话 <code>/login</code> 凭证适用范围提示修复</td>
+<td>集成</td>
+<td>claude auth login 登录命令（--email/--sso/--console）</td>
+<td>凭证提示作用于 <code>/login</code> 登录命令流程</td>
+</tr>
+<tr>
+<td><code>--bare</code> 会话 <code>/login</code> 凭证适用范围提示修复</td>
+<td>暴露能力</td>
+<td>Terminal CLI 终端命令行形态</td>
+<td>非交互 bare 终端会话展示适用凭证提示</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>堆叠权限请求的 “2 of 5” 数量提示</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>全屏列表 “N more” 行鼠标跳转与悬停按压状态</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>GCP/AWS 刷新凭证过期时避免重复打开登录浏览器</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Explore 子代理继承未知代理模型 ID</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>自节奏 /loop 状态更新与停止结果可见输出</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>MCP 连接阻塞模式与连接超时环境变量</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>堆叠权限请求的 “2 of 5” 数量提示</td>
+<td>集成关联</td>
+<td>SDK 权限控制能力</td>
+<td>计数提示伴随叠加权限审批流程</td>
+</tr>
+<tr>
+<td>堆叠权限请求的 “2 of 5” 数量提示</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>提示计数不改变权限规则与沙箱边界</td>
+</tr>
+<tr>
+<td>全屏列表 “N more” 行鼠标跳转与悬停按压状态</td>
+<td>暴露能力</td>
+<td>Terminal CLI 终端命令行形态</td>
+<td>鼠标交互作用于终端全屏列表界面</td>
+</tr>
+<tr>
+<td>GCP/AWS 刷新凭证过期时避免重复打开登录浏览器</td>
+<td>集成关联</td>
+<td>claude auth login 登录命令（--email/--sso/--console）</td>
+<td>刷新凭证过期处理衔接登录认证流程</td>
+</tr>
+<tr>
+<td>Explore 子代理继承未知代理模型 ID</td>
+<td>委派</td>
+<td>Explore 只读探索子代理</td>
+<td>模型继承规则作用于 Explore 只读探索子代理</td>
+</tr>
+<tr>
+<td>自节奏 /loop 状态更新与停止结果可见输出</td>
+<td>集成关联</td>
+<td>CLI 会话内 /loop 轮询</td>
+<td>可见状态输出作用于会话内 /loop 轮询机制</td>
+</tr>
+<tr>
+<td>MCP 连接阻塞模式与连接超时环境变量</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>超时与阻塞模式约束 MCP 服务器连接阶段</td>
+</tr>
+<tr>
+<td>MCP 连接阻塞模式与连接超时环境变量</td>
+<td>集成关联</td>
+<td>MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked）</td>
+<td>连接等待行为影响 MCP 服务器连接状态判定</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>提供</td>
+<td>OpenAI GPT / Codex Model Service</td>
+<td>OpenAI 提供 GPT/Codex 模型推理服务。</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>提供</td>
+<td>OpenAI Codex Agent Surfaces</td>
+<td>OpenAI 提供 Codex 多形态编程代理产品。</td>
+</tr>
+<tr>
+<td>Anthropic</td>
+<td>提供</td>
+<td>Claude Model / Managed Model Channel</td>
+<td>Anthropic 提供 Claude 模型及托管模型通道。</td>
+</tr>
+<tr>
+<td>Anthropic</td>
+<td>提供</td>
+<td>Claude Code CLI</td>
+<td>Anthropic 提供 Claude Code CLI 编程代理形态。</td>
+</tr>
+<tr>
+<td>Google AI / Gemini</td>
+<td>提供</td>
+<td>Google Gemini Model Service</td>
+<td>Google 提供 Gemini 模型 API 与云端模型通道。</td>
+</tr>
+<tr>
+<td>Google AI / Gemini</td>
+<td>提供</td>
+<td>Gemini CLI</td>
+<td>Google 提供 Gemini CLI 开源终端代理。</td>
+</tr>
+<tr>
+<td>GitHub Copilot</td>
+<td>提供</td>
+<td>GitHub Copilot CLI</td>
+<td>GitHub 提供 Copilot CLI 与 GitHub 工作流代理形态。</td>
+</tr>
+<tr>
+<td>Moonshot AI · Kimi</td>
+<td>提供</td>
+<td>Kimi Model Service</td>
+<td>Moonshot AI 提供 Kimi 模型服务。</td>
+</tr>
+<tr>
+<td>Alibaba Cloud Model Studio · Qwen</td>
+<td>提供</td>
+<td>Qwen Model Service on DashScope / Model Studio</td>
+<td>阿里云 Model Studio 提供 Qwen 模型服务。</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>提供</td>
+<td>DeepSeek Model Service</td>
+<td>DeepSeek 提供模型 API 与 Harness 预览接入。</td>
+</tr>
+<tr>
+<td>Zhipu AI · GLM</td>
+<td>提供</td>
+<td>GLM Model Service on Zhipu Open Platform</td>
+<td>智谱提供 GLM 模型服务与 Agent API。</td>
+</tr>
+<tr>
+<td>Tencent Cloud · Hunyuan</td>
+<td>提供</td>
+<td>Tencent Hunyuan Model Service</td>
+<td>腾讯云提供混元模型服务。</td>
+</tr>
+<tr>
+<td>MiniMax</td>
+<td>提供</td>
+<td>MiniMax M-Series Model Service</td>
+<td>MiniMax 提供 M 系列模型与 Agent 接入。</td>
+</tr>
+<tr>
+<td>ByteDance · Doubao / Volcengine Ark</td>
+<td>提供</td>
+<td>Doubao Model Service on Volcengine Ark</td>
+<td>火山方舟提供豆包模型 API 服务。</td>
+</tr>
+<tr>
+<td>OpenAI Codex Agent Surfaces</td>
+<td>作为后端服务于</td>
+<td>OpenAI GPT / Codex Model Service</td>
+<td>Codex 产品调用 OpenAI 模型推理后端。</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>作为后端服务于</td>
+<td>Google Gemini Model Service</td>
+<td>Gemini CLI 调用 Gemini 模型服务。</td>
+</tr>
+<tr>
+<td>GitHub Copilot CLI</td>
+<td>集成</td>
+<td>GitHub Copilot</td>
+<td>Copilot CLI 接入 GitHub 仓库、Issue、PR 与账号权限体系。</td>
+</tr>
+<tr>
+<td>OpenAI Codex Agent Surfaces</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>Codex 可经 MCP 连接外部工具和系统。</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>Gemini CLI 支持本地或远程 MCP 服务器。</td>
+</tr>
+<tr>
+<td>GitHub Copilot CLI</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>Copilot CLI 默认 GitHub MCP server，并支持自定义 MCP 服务器。</td>
+</tr>
+<tr>
+<td>OpenAI Codex Agent Surfaces</td>
+<td>暴露接入面</td>
+<td>OpenAI Responses Compatible Format</td>
+<td>Codex/开发者工具使用 Responses 相关模型与工具调用接口。</td>
+</tr>
+<tr>
+<td>Kimi Model Service</td>
+<td>暴露接入面</td>
+<td>OpenAI Chat Completions Compatible Format</td>
+<td>Kimi API 提供 OpenAI Chat Completions 兼容接入。</td>
+</tr>
+<tr>
+<td>Kimi Model Service</td>
+<td>暴露接入面</td>
+<td>OpenAI Responses Compatible Format</td>
+<td>Kimi API 提供 OpenAI Responses 兼容接入。</td>
+</tr>
+<tr>
+<td>Kimi Model Service</td>
+<td>暴露接入面</td>
+<td>Anthropic Messages Compatible Format</td>
+<td>Kimi API 提供 Anthropic Messages 兼容接入。</td>
+</tr>
+<tr>
+<td>DeepSeek Model Service</td>
+<td>暴露接入面</td>
+<td>OpenAI Chat Completions Compatible Format</td>
+<td>DeepSeek API 兼容 OpenAI Chat Completions 格式。</td>
+</tr>
+<tr>
+<td>DeepSeek Model Service</td>
+<td>暴露接入面</td>
+<td>Anthropic Messages Compatible Format</td>
+<td>DeepSeek API 提供 Anthropic Messages 兼容接入。</td>
+</tr>
+<tr>
+<td>Qwen Model Service on DashScope / Model Studio</td>
+<td>暴露接入面</td>
+<td>OpenAI Chat Completions Compatible Format</td>
+<td>Qwen/DashScope 提供 OpenAI 兼容 SDK 或对话接入方式。</td>
+</tr>
+<tr>
+<td>Tencent Hunyuan Model Service</td>
+<td>暴露接入面</td>
+<td>OpenAI Chat Completions Compatible Format</td>
+<td>混元提供 OpenAI 兼容 Chat Completions 接口。</td>
+</tr>
+<tr>
+<td>MiniMax M-Series Model Service</td>
+<td>暴露接入面</td>
+<td>OpenAI Chat Completions Compatible Format</td>
+<td>MiniMax 可经 OpenAI SDK 接入。</td>
+</tr>
+<tr>
+<td>MiniMax M-Series Model Service</td>
+<td>暴露接入面</td>
+<td>Anthropic Messages Compatible Format</td>
+<td>MiniMax 可经 Anthropic SDK 接入。</td>
+</tr>
+<tr>
+<td>Doubao Model Service on Volcengine Ark</td>
+<td>暴露接入面</td>
+<td>OpenAI Responses Compatible Format</td>
+<td>Ark Doubao 推荐 Responses API 接入。</td>
+</tr>
+<tr>
+<td>Doubao Model Service on Volcengine Ark</td>
+<td>暴露接入面</td>
+<td>OpenAI Chat Completions Compatible Format</td>
+<td>Ark Doubao Chat API 兼容 OpenAI SDK 客户端使用方式。</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>屏幕阅读器短播报保留到下次按键或上方界面变化</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>屏幕阅读器问题对话框答复后播报 answered 标记</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>云会话管理开关不再被无关安全设置加载或失败状态锁定关闭</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用</td>
+<td>集成</td>
+<td>PreToolUse</td>
+<td>阻断规则作用于 PreToolUse 工具调用前事件</td>
+</tr>
+<tr>
+<td>PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用</td>
+<td>集成</td>
+<td>PermissionRequest 权限请求事件</td>
+<td>阻断规则作用于 PermissionRequest 权限请求事件</td>
+</tr>
+<tr>
+<td>PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用</td>
+<td>集成</td>
+<td>SDK Hooks 生命周期钩子</td>
+<td>钩子决策语义由 SDK 与 CLI 共享的生命周期钩子机制承载</td>
+</tr>
+<tr>
+<td>PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>阻断不改变权限沙箱规则，只防止钩子在异常输入下被静默跳过</td>
+</tr>
+<tr>
+<td>新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口</td>
+<td>集成</td>
+<td>上下文压缩 Compact</td>
+<td>自动压缩窗口与输出上限共同约束首个请求的上下文边界</td>
+</tr>
+<tr>
+<td>新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口</td>
+<td>集成</td>
+<td>capability-derived</td>
+<td>模型切换触发场景衔接切换后的模型会话配置</td>
+</tr>
+<tr>
+<td>新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口</td>
+<td>集成</td>
+<td>Claude Model / Managed Model Channel</td>
+<td>服务端模型配置决定输出上限与自动压缩窗口</td>
+</tr>
+<tr>
+<td>屏幕阅读器短播报保留到下次按键或上方界面变化</td>
+<td>集成</td>
+<td>屏幕阅读器权限规则选择与播报保留</td>
+<td>同属屏幕阅读器界面播报可见性修复</td>
+</tr>
+<tr>
+<td>屏幕阅读器短播报保留到下次按键或上方界面变化</td>
+<td>暴露能力</td>
+<td>Terminal CLI 终端命令行形态</td>
+<td>播报行为作用于终端 CLI 界面</td>
+</tr>
+<tr>
+<td>屏幕阅读器问题对话框答复后播报 answered 标记</td>
+<td>集成</td>
+<td>屏幕阅读器权限规则选择与播报保留</td>
+<td>同属屏幕阅读器对话框状态播报改进</td>
+</tr>
+<tr>
+<td>屏幕阅读器问题对话框答复后播报 answered 标记</td>
+<td>暴露能力</td>
+<td>Terminal CLI 终端命令行形态</td>
+<td>对话框状态标记作用于终端 CLI 界面</td>
+</tr>
+<tr>
+<td>全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本</td>
+<td>暴露能力</td>
+<td>Terminal CLI 终端命令行形态</td>
+<td>光标跟随作用于终端全屏搜索界面</td>
+</tr>
+<tr>
+<td>云会话管理开关不再被无关安全设置加载或失败状态锁定关闭</td>
+<td>集成</td>
+<td>托管设置 managed-settings.json / MDM / 控制台</td>
+<td>锁定状态来源为托管管理设置加载流程</td>
+</tr>
+<tr>
+<td>云会话管理开关不再被无关安全设置加载或失败状态锁定关闭</td>
+<td>集成</td>
+<td>云会话设置可达范围</td>
+<td>修复对象是云会话功能的管理设置开关</td>
+</tr>
+<tr>
+<td>子代理编排</td>
+<td>委派</td>
+<td>Background session 后台会话</td>
+<td>子代理编排能力区分独立后台会话与后台子代理。</td>
+</tr>
+<tr>
+<td>子代理编排</td>
+<td>委派</td>
+<td>Background subagent 后台子代理</td>
+<td>后台子代理在主会话继续工作时并发执行。</td>
+</tr>
+<tr>
+<td>子代理编排</td>
+<td>委派</td>
+<td>Foreground subagent 前台子代理</td>
+<td>前台子代理阻塞主对话直到任务完成。</td>
+</tr>
+<tr>
+<td>Background subagent 后台子代理</td>
+<td>集成</td>
+<td>Fork mode 子代理分叉模式（CLAUDE_CODE_FORK_SUBAGENT）</td>
+<td>后台子代理行为受 fork mode 配置控制。</td>
+</tr>
+<tr>
+<td>Foreground subagent 前台子代理</td>
+<td>集成</td>
+<td>Fork mode 子代理分叉模式（CLAUDE_CODE_FORK_SUBAGENT）</td>
+<td>关闭 fork mode 后可让 Claude 等待前台子代理结果。</td>
+</tr>
+<tr>
+<td>Background subagent 后台子代理</td>
+<td>集成</td>
+<td>Fork worktree isolation 分叉会话工作树隔离</td>
+<td>隔离型分叉子代理可把文件改动写入独立 Git worktree。</td>
+</tr>
+<tr>
+<td>子代理编排</td>
+<td>集成</td>
+<td>Managed subagent 组织托管子代理定义</td>
+<td>托管子代理定义纳入子代理配置来源层级。</td>
+</tr>
+<tr>
+<td>Plugin subagent 插件子代理</td>
+<td>集成</td>
+<td>子代理编排</td>
+<td>插件子代理作为可派生代理类型参与子代理编排。</td>
+</tr>
+<tr>
+<td>Agent(agent_type) 子代理类型白名单</td>
+<td>受边界约束</td>
+<td>PermissionMode</td>
+<td>白名单语法属于主线程 Agent 工具的权限配置边界。</td>
+</tr>
+<tr>
+<td>子代理上下文：指令层级/Git 快照/预载技能/兄弟名册</td>
+<td>集成</td>
+<td>Agent(agent_type) 子代理类型白名单</td>
+<td>子代理上下文配置包含可派生类型限制。</td>
+</tr>
+<tr>
+<td>子代理上下文：指令层级/Git 快照/预载技能/兄弟名册</td>
+<td>集成</td>
+<td>Sibling roster 兄弟代理名册</td>
+<td>兄弟名册是子代理可通信代理清单的运行时上下文状态。</td>
+</tr>
+<tr>
+<td>SendMessage 跨代理/会话消息</td>
+<td>委派</td>
+<td>Resumed subagent 可恢复子代理</td>
+<td>SendMessage 按代理 ID 或名称恢复先前子代理。</td>
+</tr>
+<tr>
+<td>Team lead 团队主会话（协调者）</td>
+<td>集成</td>
+<td>Team config 团队配置文件（config.json）</td>
+<td>团队主会话读写团队配置文件中的成员与运行状态。</td>
+</tr>
+<tr>
+<td>本地 transcript 会话记录</td>
+<td>集成</td>
+<td>Session project directory 会话项目目录布局</td>
+<td>transcript 文件按项目目录布局存储与恢复。</td>
+</tr>
+<tr>
+<td>Shell 执行 Bash / PowerShell / Monitor</td>
+<td>集成</td>
+<td>Git for Windows Bash 工具依赖</td>
+<td>Windows Bash 工具依赖 Git for Windows；缺失时回退 PowerShell。</td>
+</tr>
+<tr>
+<td>Web 浏览器形态</td>
+<td>集成</td>
+<td>Claude mobile app 移动端会话形态</td>
+<td>Web 与移动端形态共享跨设备会话衔接。</td>
+</tr>
+<tr>
+<td>Claude in Chrome 浏览器集成</td>
+<td>集成</td>
+<td>桌面应用</td>
+<td>Chrome 浏览器集成与桌面/浏览器产品形态衔接。</td>
+</tr>
+<tr>
+<td>statusline-setup 内置状态行配置代理</td>
+<td>委派</td>
+<td>子代理编排</td>
+<td>内置状态行配置代理通过子代理机制被调用。</td>
+</tr>
 </tbody>
 </table>
-<p>| 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 集成 | 附加工作目录权限范围 | 网络共享映射后纳入附加工作目录授权范围 |
-| 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 | 集成 | --add-dir 附加工作目录授权 | 本地挂载路径通过 --add-dir 传入会话 |
-| 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | capability-derived | 直接设置文件编辑触发 ConfigChange Hook |
-| 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 托管 MDM/控制台策略不走文件编辑 Hook，按计划到达会话 |
-| 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | 设置优先级栈（托管 &gt; 命令行 &gt; 项目本地 &gt; 共享项目 &gt; 用户） | 重载时机位于优先级栈之下的运行态生效规则 |
-| WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 集成 | WebFetch 网页内容抓取工具 | 规则作用于 WebFetch 工具及其主机访问边界 |
-| WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 受边界约束 | Deny 权限规则（阻止调用） | domain 拒绝规则同时限制工具调用与沙箱主机清单 |
-| 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 集成 | 设置文件严格 JSON 语法与 Settings Error 报告 | 严格 JSON 语法错误与单项 Warning 都是设置校验产物 |
-| 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 托管非法条目回退严格默认值，不能被用户低层级配置放宽 |</p>
 <h2 id="_9">边界规则<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -13326,6 +14645,14 @@
 <td>内部源码结构、未公开算法实现、密钥/签名常量、绕过步骤、未发布模型代号细节</td>
 <td>社区来源标记 unverified-community-source；只记主题、边界与可信度；可核实关系才连线；细节缺失不可追溯则不入库；不把推测写成官方事实</td>
 <td>混淆官方公开能力与内部传闻；引用未核实条目导致判断错误；收录受限实现细节带来合规风险</td>
+</tr>
+<tr>
+<td>B09</td>
+<td>公开文档证据边界（AI 工具生态）</td>
+<td>本体收录的厂商、模型、代理、协议、SDK、产品形态、公开能力和来源链接</td>
+<td>未公开内部实现、私有提示词、权重细节、训练数据、闭源架构、未发布路线图和未经官方文档证实的性能排名</td>
+<td>每条生态实例必须保留官方公开文档来源；摘要只陈述文档可支持的产品形态、接入面、协议兼容和公开能力；兼容协议不得被解释为服务条款或许可证等价。</td>
+<td>把协议兼容、模型选择或厂商目录位置误写成官方认证、性能背书、开源授权或排名推荐；混入私有实现和未公开路线图。</td>
 </tr>
 </tbody>
 </table>

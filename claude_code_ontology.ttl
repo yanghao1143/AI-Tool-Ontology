@@ -4117,16 +4117,6 @@
     rdfs:comment "官方子代理文档：出于安全原因，插件子代理不支持 hooks、mcpServers 与 permissionMode，加载时这些字段被忽略。需要这些能力时，应把代理文件复制到 .claude/agents 或 ~/.claude/agents；插件级能力则应放入插件 hooks/hooks.json 与 .mcp.json。" ;
     :licenseStatus "configuration-documentation" .
 
-:perm_bare_tool_deny_context_removal a :PermissionMode ;
-    rdfs:label "裸工具名 Deny 移出工具上下文；作用域规则保留工具并拦截匹配调用" ;
-    rdfs:comment "权限文档：裸工具名规则（如 Bash）会把工具移出 Claude 上下文；带参数/路径的作用域规则（如 Bash(rm *)）保留工具可见，只在匹配调用发生时拦截。边界：工具是否被移除与调用是否被阻止是两层行为。" ;
-    :licenseStatus "official-public-docs-derived" .
-
-:perm_file_modification_approval_session_scope a :PermissionMode ;
-    rdfs:label "文件修改审批仅会话有效；命令前缀与域名规则可持久保存" ;
-    rdfs:comment "Bash 命令前缀、WebFetch 域名等持久审批会写入仓库本地权限规则；文件修改（Edit/Write）审批只保留到当前会话结束，不形成长期规则。" ;
-    :licenseStatus "official-public-docs-derived" .
-
 :perm_network_share_add_dir_mapping a :Capability ;
     rdfs:label "网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点" ;
     rdfs:comment "读取网络共享目录前需要给共享一个本地路径：Windows 映射驱动器后用 --add-dir 传入盘符；macOS/Linux 先挂载到 /mnt 或 /Volumes，再读取本地挂载路径。" ;
@@ -4147,15 +4137,395 @@
     rdfs:comment "无效 JSON 或被 schema 拒绝的值形成 Settings Error；单项规则或未知 Hook 事件只产生 Warning，跳过该项并保留其余设置；托管文档中的非法条目回退到更严格的默认值。" ;
     :licenseStatus "official-public-docs-derived" .
 
-:perm_rule_wildcard_depth_semantics a :PermissionMode ;
-    rdfs:label "权限通配符与目录深度：Allow 与 Deny/Ask 单段目录规则的深度行为不同" ;
-    rdfs:comment "裸文件名按 gitignore 语义匹配任意深度；Allow 的单段目录规则只锚定当前目录及子树；Deny/Ask 的单段目录规则可匹配同名嵌套目录；需要任意深度时显式使用 **/ 形式。" ;
+:feat_agents_view_queued_reply_deferred_slash a :Capability ;
+    rdfs:label "claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行" ;
+    rdfs:comment "代理视图回复以排队消息形式到达；回合正在运行时发送的斜杠命令，除 /stop 外都会等到当前回合结束后再执行。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_plugin_npm_pack_ignore_scripts_integrity a :Plugin ;
+    rdfs:label "插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行" ;
+    rdfs:comment "来自 npm 源的插件包以 npm pack --ignore-scripts 方式抓取并做完整性校验；包安装脚本不再随安装流程执行。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_code_review_inline_prompts_uncustomized_models a :Capability ;
+    rdfs:label "/code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理" ;
+    rdfs:comment "对没有专属调参配置的模型，/code-review 使用更精简的内联评审提示，替代派生多个评审子代理的做法。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_mcp_tool_result_images_persisted_file a :Tool ;
+    rdfs:label "MCP 工具返回图片保存为文件，供 Bash/Read 打开" ;
+    rdfs:comment "MCP 工具结果中的图片会被保存为文件，使 Bash、Read 等工具可以直接打开查看。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_headless_mcp_transient_connect_retry_without_slowest_wait a :Capability ;
+    rdfs:label "无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接" ;
+    rdfs:comment "无头模式下，远程 MCP 服务器首次连接瞬时失败时会重试；该重试不需要等待最慢的其他服务器先完成连接。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_stream_json_startup_deferred_mcp_arrive_later a :Capability ;
+    rdfs:label "stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达" ;
+    rdfs:comment "使用 --input-format stream-json 的会话首轮不再等待仍在连接、且由工具搜索延迟加载的 MCP 服务器；其工具列表在后续回合到达。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_monitor_notification_output_exit_single a :Tool ;
+    rdfs:label "Monitor 最终输出与退出码合并为一条通知，节省模型回合" ;
+    rdfs:comment "Monitor 后台脚本的最终输出与退出状态合并为一条通知送达，不再分成两条通知，从而节省一次模型回合。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_worktree_submodule_removal_safety_check a :Capability ;
+    rdfs:label "删除含子模块检出的代理 worktree 前执行安全检查" ;
+    rdfs:comment "移除代理使用的 Git worktree 前，会检查其中是否包含子模块检出；存在子模块时先经过安全检查再删除。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_local_session_artifact_watch_no_automatic_turn a :Capability ;
+    rdfs:label "本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知" ;
+    rdfs:comment "本地会话中，已监听 Artifact 在别处发布新版本时不再自动触发新回合；Claude 在后续 Artifact 工具结果中获知版本变化。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_commit_verify_skill_pre_commit a :Skill ;
+    rdfs:label "提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外" ;
+    rdfs:comment "当项目或用户技能中存在名为 verify 的技能时，Claude 在提交前运行该技能；纯文档提交与纯测试提交不触发这一前置检查。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_background_workflow_status_row a :Capability ;
+    rdfs:label "后台 Workflow 状态行展示名称、进度条、宽屏代理数、耗时、token 与大工作流警告" ;
+    rdfs:comment "提示下方的后台 Workflow 状态行显示名称、进度条；宽屏终端显示代理数量，并展示已用时间、总 token 数以及大工作流警告。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_mcp_managed_config_parse_failure_exclusive_warn a :Capability ;
+    rdfs:label "managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警" ;
+    rdfs:comment "企业托管 managed-mcp.json 无法读取或解析时，仍保持独占 MCP 控制：用户、项目与插件服务器不加载，并在启动时给出告警。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_api_retry_budget_shared_whole_model_call a :Capability ;
+    rdfs:label "API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算" ;
+    rdfs:comment "失败 API 请求的重试预算覆盖整个模型调用；默认重试设置下一次失败调用最多发送 14 个请求，流式与非流式兜底、中途断连共享同一预算。" ;
+    :licenseStatus "changelog-derived" .
+
+:feat_system_prompt_dynamic_boundary_global_cache a :Capability ;
+    rdfs:label "含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 的 --system-prompt：分隔线上方文本全局缓存" ;
+    rdfs:comment "--system-prompt 中包含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 行时，该行上方文本按全局方式缓存；行为与 SDK 的数组形式一致。" ;
+    :licenseStatus "changelog-derived" .
+
+:install_linux_pkg_manager a :RepositoryArtifact ;
+    rdfs:label "Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）" ;
+    rdfs:comment "Debian/Ubuntu 用 apt、Fedora/RHEL 用 dnf、Alpine 用 apk 接入官方签名仓库；stable 与 latest 两个通道；包管理器安装不自动更新，升级需走系统包管理器流程。" ;
+    :licenseStatus "third-party-package-manager" .
+
+:ci_code_review_service a :CIIntegration ;
+    rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
+    rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
+    :licenseStatus "configuration-documentation" .
+
+:ci_review_levels a :Capability ;
+    rdfs:label "Code Review 评审深度等级（Quick / Standard / Deep）" ;
+    rdfs:comment "Quick 轻量快速低成本；Standard 为深度、速度与成本的默认平衡；Deep 最彻底、耗时最长且成本最高。组织可选默认等级，单个仓库可覆盖为不同等级。" ;
+    :licenseStatus "capability-derived" .
+
+:mem_review_md a :MemoryFile ;
+    rdfs:label "REVIEW.md 代码评审指导文件" ;
+    rdfs:comment "供 Code Review 遵循的仓库指导文件；只读取基准分支或默认分支上的 REVIEW.md，不采用 PR 自身改动带来的版本；与 CLAUDE.md 一起细化评审关注点。" ;
+    :licenseStatus "configuration-documentation" .
+
+:plugin_mod_hooks_module a :Capability ;
+    rdfs:label "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）" ;
+    rdfs:comment "Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。" ;
+    :licenseStatus "public-docs-derived" .
+
+:fix_mcp_tool_proto_permission_ceiling a :SecurityBoundary ;
+    rdfs:label "__proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃" ;
+    rdfs:comment "修复名为 __proto__ 的 MCP 工具导致组织托管的每工具权限上限被静默丢弃的问题；该边界作用于 MCP 工具规则与托管权限策略。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_mcp_serve_agent_registry a :AgentSDK ;
+    rdfs:label "`claude mcp serve` Agent 工具子代理注册表修复" ;
+    rdfs:comment "在 `claude mcp serve` 模式下，Agent 工具原先报告没有可用代理，并拒绝所有 subagent_type；修复后托管服务面可识别已注册的子代理类型。" ;
     :licenseStatus "official-public-docs-derived" .
 
-:settings_env_variable_not_precedence_level a :Capability ;
-    rdfs:label "环境变量不是设置优先级层级；变量与设置键按配对规则决定先后" ;
-    rdfs:comment "环境变量不属于托管、命令行、项目、共享项目、用户这一设置优先级栈；具体变量和设置键有独立配对规则，例如 ANTHROPIC_MODEL 覆盖 model，ANTHROPIC_DEFAULT_MODEL 只在文件未设置 model 时生效。" ;
+:feat_agents_view_n_filter_match a :Capability ;
+    rdfs:label "Agents 视图 `n:<text>` 筛选与回车最佳匹配会话" ;
+    rdfs:comment "Agents 视图的 `n:<text>` 筛选匹配会话名称与任务；折叠分区内也显示匹配项，按 Enter 打开最佳匹配的后台会话。" ;
     :licenseStatus "official-public-docs-derived" .
+
+:fix_screen_reader_permissions_announcements a :Capability ;
+    rdfs:label "屏幕阅读器权限规则选择与播报保留" ;
+    rdfs:comment "屏幕阅读器模式下，在 `/permissions` 输入规则编号会选中对应规则，而不是打开搜索框；短播报保留到下次按键或上方内容变化，已回答的问题对话框会播报 answered。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_bare_session_login_credential_hint a :Capability ;
+    rdfs:label "`--bare` 会话 `/login` 凭证适用范围提示修复" ;
+    rdfs:comment "全新 `--bare` 会话中的 `/login` 原先可能执行会话从不读取的登录流程，并覆盖已保存登录；修复后明确提示哪些凭证可用于当前会话。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:feat_permission_prompt_stack_count a :Capability ;
+    rdfs:label "堆叠权限请求的 “2 of 5” 数量提示" ;
+    rdfs:comment "当多个权限请求排队叠加时，权限提示显示 “2 of 5” 这类计数，帮助用户识别当前请求在整批待审批请求中的位置。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:feat_list_mouse_support a :Capability ;
+    rdfs:label "全屏列表 “N more” 行鼠标跳转与悬停按压状态" ;
+    rdfs:comment "全屏模式下列表的 “N more” 行支持鼠标点击跳转到列表对应末端，并提供 hover 与 pressed 状态反馈。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_cloud_credentials_expiry_refresh a :Capability ;
+    rdfs:label "GCP/AWS 刷新凭证过期时避免重复打开登录浏览器" ;
+    rdfs:comment "gcpAuthRefresh 或 awsAuthRefresh 凭证过期时，多个 Claude Code 进程与 IDE 扩展原先可能各自打开登录浏览器；修复后避免重复唤起登录窗口。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_explore_subagent_model_inheritance a :Capability ;
+    rdfs:label "Explore 子代理继承未知代理模型 ID" ;
+    rdfs:comment "当会话运行代理无法识别的模型 ID（例如代理后的自定义模型）时，Explore 子代理原先切换到 Claude API 的 Opus；修复后继承当前会话模型。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_loop_visible_status_updates a :Capability ;
+    rdfs:label "自节奏 /loop 状态更新与停止结果可见输出" ;
+    rdfs:comment "自节奏模式下 /loop 的状态更新原先只写在推理中，界面不可见；修复后每次更新以及循环停止时的结果都作为可见文本输出。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_mcp_connection_timeout_env a :Capability ;
+    rdfs:label "MCP 连接阻塞模式与连接超时环境变量" ;
+    rdfs:comment "MCP_CONNECTION_NONBLOCKING=0 控制非阻塞连接行为；MCP_CONNECT_TIMEOUT_MS 控制 MCP 服务器连接等待超时，替代旧的固定 1 秒放弃行为。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:vendor_openai a :Vendor ;
+    rdfs:label "OpenAI" ;
+    rdfs:comment "OpenAI 提供 ChatGPT/Codex 产品形态、模型推理服务及开发者 API；公开文档覆盖 Codex CLI、IDE 扩展、桌面/Web 形态、代理循环与工具调用。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_anthropic a :Vendor ;
+    rdfs:label "Anthropic" ;
+    rdfs:comment "Anthropic 提供 Claude 模型服务、Claude Code 编程代理、Agent SDK、Client SDK、托管代理及相关官方库与集成。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_google a :Vendor ;
+    rdfs:label "Google AI / Gemini" ;
+    rdfs:comment "Google 提供 Gemini 模型 API、AI Studio、Vertex AI 通道、Gemini CLI 和 Gemini Code Assist；CLI 为终端优先的开源代理，支持内置工具、MCP、上下文文件、会话检查点和 GitHub 工作流集成。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_github a :Vendor ;
+    rdfs:label "GitHub Copilot" ;
+    rdfs:comment "GitHub Copilot 提供 IDE 内辅助、Copilot coding agent 与 Copilot CLI；CLI 为终端原生代理，深度接入仓库、Issue、PR、模型选择、MCP、插件、技能、会话记忆与审批差异评审。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_moonshot a :Vendor ;
+    rdfs:label "Moonshot AI · Kimi" ;
+    rdfs:comment "Moonshot AI 提供 Kimi 模型服务与开放平台；API 兼容 OpenAI Chat Completions、OpenAI Responses 与 Anthropic Messages 格式，并面向编程代理、知识工作和深度推理场景提供模型接入。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_alibaba a :Vendor ;
+    rdfs:label "Alibaba Cloud Model Studio · Qwen" ;
+    rdfs:comment "阿里云 Model Studio / DashScope 提供 Qwen 系列模型调用，覆盖商业版、开源版、VL、Coder、Audio、数学、深度思考和长上下文/深度研究模型；HTTP、DashScope SDK 与 OpenAI 兼容 SDK 均为公开接入入口。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_deepseek a :Vendor ;
+    rdfs:label "DeepSeek" ;
+    rdfs:comment "DeepSeek 提供 API 模型服务与 Harness 开发者预览；API 兼容 OpenAI 与 Anthropic 格式，支持思考/非思考模式、JSON 输出、工具调用、Responses API、前缀补全，并可作为 Claude Code、GitHub Copilot、OpenCode 等代理工具的后端模型。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_zhipu a :Vendor ;
+    rdfs:label "Zhipu AI · GLM" ;
+    rdfs:comment "智谱 AI 开放平台提供 GLM 系列模型、对话与 Agent API、托管 Agent、编程计划工具助手及 Agentic 扩展组件；公开文档覆盖模型调用、思考模式、SDK、系统提示词、工具、Skills、Subagent、外部工具与 MCP。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_tencent a :Vendor ;
+    rdfs:label "Tencent Cloud · Hunyuan" ;
+    rdfs:comment "腾讯混元提供大模型对话与推理能力；公开文档包含旧版接口、OpenAI 兼容 Chat Completions 接口、TokenHub 迁移入口、Hy3/Hy4 系列模型说明、Agent 能力、长上下文、代码与视觉理解等接入信息。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_minimax a :Vendor ;
+    rdfs:label "MiniMax" ;
+    rdfs:comment "MiniMax 开放平台提供 M 系列语言模型、Agent 推理、工具调用、代码和长上下文能力；可经 HTTP、Anthropic SDK 或 OpenAI SDK 接入，并通过 Token Plan 对接 Claude Code、Codex CLI、Cursor、Trae、OpenCode 等编程工具。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:vendor_bytedance a :Vendor ;
+    rdfs:label "ByteDance · Doubao / Volcengine Ark" ;
+    rdfs:comment "火山方舟承载豆包大模型 API 服务；公开文档覆盖 Responses API、Chat API、深度思考、工具调用、文件与多模态输入、Python/Go/Java SDK 以及 OpenAI SDK 兼容接入。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:model_openai_gpt_codex a :ModelService ;
+    rdfs:label "OpenAI GPT / Codex Model Service" ;
+    rdfs:comment "OpenAI 模型服务为 ChatGPT、Codex 和开发者 API 提供推理后端；公开材料覆盖代理循环中的 prompt、inference、工具调用、工具结果回灌和最终 assistant message。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_gemini_series a :ModelService ;
+    rdfs:label "Google Gemini Model Service" ;
+    rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_kimi_series a :ModelService ;
+    rdfs:label "Kimi Model Service" ;
+    rdfs:comment "Kimi 模型服务面向编程代理、知识工作和深度推理；公开文档列出旗舰长上下文、视觉理解、对话补全、Responses、Anthropic Messages 兼容、工具调用、联网搜索与网页抓取入口。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_qwen_series a :ModelService ;
+    rdfs:label "Qwen Model Service on DashScope / Model Studio" ;
+    rdfs:comment "Qwen 模型系列经 DashScope / Model Studio 调用；公开覆盖语言模型、Qwen-VL、Qwen-Coder、Qwen-Audio、数学模型、深度思考、长上下文与深度研究模型及对应消息格式。" ;
+    :licenseStatus "mixed-open-or-commercial-model-service-verify-source" .
+
+:model_deepseek_series a :ModelService ;
+    rdfs:label "DeepSeek Model Service" ;
+    rdfs:comment "DeepSeek API 提供 V4-Pro、Flash 等模型接入；支持 OpenAI 与 Anthropic 兼容格式、思考/非思考模式、JSON 输出、工具调用、Responses API 和前缀补全，并可作为编程代理后端模型。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_glm_series a :ModelService ;
+    rdfs:label "GLM Model Service on Zhipu Open Platform" ;
+    rdfs:comment "GLM 模型系列通过智谱开放平台提供对话补全、思考模式、流式响应、Agent 对话、托管 Agent、工具、Skills、Subagent 和外部工具/MCP 接入能力。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_hunyuan_series a :ModelService ;
+    rdfs:label "Tencent Hunyuan Model Service" ;
+    rdfs:comment "混元模型服务提供中文创作、语境推理和任务执行能力；公开文档列出现行 Hy3/Hy4 系列的 Agent、代码、长程任务、视觉理解、上下文规模，以及 OpenAI / Responses / Anthropic Messages 兼容说明。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_minimax_series a :ModelService ;
+    rdfs:label "MiniMax M-Series Model Service" ;
+    rdfs:comment "MiniMax M 系列模型面向 Agent 推理、工具调用、代码和长上下文任务；可通过 HTTP、Anthropic SDK 或 OpenAI SDK 接入，并对接主流编程工具与 Mini Agent。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_doubao_series a :ModelService ;
+    rdfs:label "Doubao Model Service on Volcengine Ark" ;
+    rdfs:comment "豆包模型经火山方舟 Ark 平台调用；公开文档覆盖 Responses API、Chat API、深度思考、工具调用、文件/视频/文档理解、多语言 SDK 与 OpenAI SDK 兼容入口。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:product_openai_codex a :CodingAgent ;
+    rdfs:label "OpenAI Codex Agent Surfaces" ;
+    rdfs:comment "Codex 是 OpenAI 的编程代理，覆盖桌面 Codex 模式、CLI、IDE 扩展和 Web；公开产品特性包括代理视图、多任务派生、Git 工作树、用量统计、图像附件、待办、Web 搜索、MCP、审批级别和会话压缩。" ;
+    :licenseStatus "mixed-product-verify-official-terms" .
+
+:product_gemini_cli a :CodingAgent ;
+    rdfs:label "Gemini CLI" ;
+    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
+    :licenseStatus "open-source-agent-project-apache-2.0-verify-repository" .
+
+:product_copilot_cli a :CodingAgent ;
+    rdfs:label "GitHub Copilot CLI" ;
+    rdfs:comment "Copilot CLI 是终端原生编程代理，与 Copilot coding agent 共享代理 harness；围绕 GitHub 仓库、Issue 和 PR 工作流规划、构建、评审、记忆跨会话，并支持切换后端模型、MCP、插件、技能、审批 diff 与撤销。" ;
+    :licenseStatus "proprietary-subscription-product" .
+
+:proto_openai_chat_completions a :APISurface ;
+    rdfs:label "OpenAI Chat Completions Compatible Format" ;
+    rdfs:comment "对话补全兼容格式被多家模型服务用于复用 OpenAI SDK 与 HTTP 客户端；消息角色、内容、工具调用和流式响应是跨厂商建模字段。" ;
+    :licenseStatus "public-protocol-compatibility-interface" .
+
+:proto_openai_responses a :APISurface ;
+    rdfs:label "OpenAI Responses Compatible Format" ;
+    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
+    :licenseStatus "public-protocol-compatibility-interface" .
+
+:proto_anthropic_messages a :APISurface ;
+    rdfs:label "Anthropic Messages Compatible Format" ;
+    rdfs:comment "Anthropic Messages 兼容格式被部分模型服务用于接入 Anthropic SDK、Claude Code 或相似代理工具；本体记录协议兼容关系，不记录未公开内部映射。" ;
+    :licenseStatus "public-protocol-compatibility-interface" .
+
+:fix_hook_matcher_input_serialization_block a :Capability ;
+    rdfs:label "PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用" ;
+    rdfs:comment "当钩子匹配失败，或工具输入不能序列化为 JSON 时，PreToolUse 与 PermissionRequest 钩子原先会被跳过；修复后该工具调用被阻断，避免绕过钩子决策。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_fresh_session_model_switch_builtin_limit_window a :Capability ;
+    rdfs:label "新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口" ;
+    rdfs:comment "全新环境或模型切换后的首个请求原先使用客户端内置输出上限与自动压缩窗口，而不是服务端配置；修复后采用服务端配置，该请求最多可能等待 1.5 秒。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_screen_reader_short_announcement_persistence a :Capability ;
+    rdfs:label "屏幕阅读器短播报保留到下次按键或上方界面变化" ;
+    rdfs:comment "删除单词等短屏幕阅读器播报原先可能立即消失；改进后播报保留到下一次按键，或屏幕上方其他内容发生变化为止。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_screen_reader_answered_dialog_label a :Capability ;
+    rdfs:label "屏幕阅读器问题对话框答复后播报 answered 标记" ;
+    rdfs:comment "问题对话框中的问题被答复后，屏幕阅读器现在会在输入框旁播报 answered，标识该问答已经完成。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_fullscreen_transcript_cursor_search_follow a :Capability ;
+    rdfs:label "全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本" ;
+    rdfs:comment "全屏转录查看器的搜索框，以及 /theme 的自定义颜色搜索框，原先终端光标可能不跟随输入文本；修复后光标随已输入内容移动。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_cloud_admin_session_switch_security_setting_lock a :Capability ;
+    rdfs:label "云会话管理开关不再被无关安全设置加载或失败状态锁定关闭" ;
+    rdfs:comment "Claude Code 管理设置中的 Cloud sessions 开关，原先可能在无关安全设置加载中或加载失败时保持锁定关闭；修复后不再受该无关状态影响。" ;
+    :licenseStatus "changelog-derived" .
+
+:bg_session a :Session ;
+    rdfs:label "Background session 后台会话" ;
+    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
+    :licenseStatus "public-product-runtime-concept" .
+
+:bg_subagent a :Capability ;
+    rdfs:label "Background subagent 后台子代理" ;
+    rdfs:comment "在主会话继续工作时并发执行的子代理；使用较小内置工具集，完成后把结果返回主对话。" ;
+    :licenseStatus "public-product-runtime-concept" .
+
+:fg_subagent a :Capability ;
+    rdfs:label "Foreground subagent 前台子代理" ;
+    rdfs:comment "主对话等待其完成的子代理模式；任务结束后结果回到主会话，适用于需要先取得结论的步骤。" ;
+    :licenseStatus "public-product-runtime-concept" .
+
+:fork_mode a :PermissionMode ;
+    rdfs:label "Fork mode 子代理分叉模式（CLAUDE_CODE_FORK_SUBAGENT）" ;
+    rdfs:comment "控制子代理是否以后台分叉方式启动；默认为开启，关闭后 Claude 可等待子代理完成。" ;
+    :licenseStatus "public-configuration-flag" .
+
+:fork_worktree a :IntegrationArtifact ;
+    rdfs:label "Fork worktree isolation 分叉会话工作树隔离" ;
+    rdfs:comment "为分叉子代理提供独立工作树隔离；使并行改动不直接写入当前检出区，边界仍受仓库与权限规则约束。" ;
+    :licenseStatus "public-product-runtime-concept" .
+
+:managed_subagent a :Capability ;
+    rdfs:label "Managed subagent 组织托管子代理定义" ;
+    rdfs:comment "组织级托管的子代理配置条目，沿用 frontmatter 格式；属于配置管理边界，不暴露模型权重或内部实现。" ;
+    :licenseStatus "administrator-managed-configuration" .
+
+:plugin_subagent a :PluginSkill ;
+    rdfs:label "Plugin subagent 插件子代理" ;
+    rdfs:comment "随已安装插件加载的子代理定义；与项目、用户和托管子代理并列，按插件作用域名称出现在 @-mention 列表。" ;
+    :licenseStatus "plugin-package-configuration" .
+
+:agent_type_allowlist a :PermissionMode ;
+    rdfs:label "Agent(agent_type) 子代理类型白名单" ;
+    rdfs:comment "限制可派生子代理类型的工具配置语法；未列入白名单的类型请求会失败。" ;
+    :licenseStatus "public-permission-configuration" .
+
+:sibling_roster a :Capability ;
+    rdfs:label "Sibling roster 兄弟代理名册" ;
+    rdfs:comment "列出 main 与会话中已命名代理及其 SendMessage to 地址的运行时清单；用于定位可通信的兄弟代理。" ;
+    :licenseStatus "public-runtime-state" .
+
+:subagent_resume a :Session ;
+    rdfs:label "Resumed subagent 可恢复子代理" ;
+    rdfs:comment "通过 agent ID 或名称使用 SendMessage 继续先前子代理工作；Explore/Plan 一次性代理不返回 agent ID，不可恢复。" ;
+    :licenseStatus "public-product-runtime-concept" .
+
+:team_config_file a :IntegrationArtifact ;
+    rdfs:label "Team config 团队配置文件（config.json）" ;
+    rdfs:comment "会话派生团队的本地配置条目，路径为 ~/.claude/teams/{team-name}/config.json；属于本地运行状态，不是项目级配置。" ;
+    :licenseStatus "local-runtime-state-file" .
+
+:project_directory_layout a :IntegrationArtifact ;
+    rdfs:label "Session project directory 会话项目目录布局" ;
+    rdfs:comment "本地会话 JSONL transcript、memory 目录与项目名之间的存储组织规则；记录目录边界，不包含会话明文内容。" ;
+    :licenseStatus "local-runtime-storage-layout" .
+
+:git_for_windows a :IntegrationArtifact ;
+    rdfs:label "Git for Windows Bash 工具依赖" ;
+    rdfs:comment "Windows 原生安装中供 Bash 工具使用的外部依赖；属于安装环境边界，不构成 Claude Code 本体的开源许可。" ;
+    :licenseStatus "external-dependency-install-status" .
+
+:mobile_app_surface a :Surface ;
+    rdfs:label "Claude mobile app 移动端会话形态" ;
+    rdfs:comment "iOS/Android Claude 应用形态，可与 Web、桌面和 CLI 会话衔接；远程控制与任务派发属于跨设备会话通道。" ;
+    :licenseStatus "public-product-surface" .
+
+:chrome_integration a :Surface ;
+    rdfs:label "Claude in Chrome 浏览器集成" ;
+    rdfs:comment "连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。" ;
+    :licenseStatus "public-product-browser-surface" .
+
+:statusline_setup_agent a :Capability ;
+    rdfs:label "statusline-setup 内置状态行配置代理" ;
+    rdfs:comment "内置 helper agent 之一，专门服务状态行配置场景；通常自动调用，无需用户直接派生。" ;
+    :licenseStatus "built-in-help-agent" .
 
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
@@ -7670,12 +8040,6 @@
 :plugin_subagent_ignored_config_fields :integrates_with :sa_agent_definition ;
     :relationNote "被忽略字段与允许配置的代理定义字段形成边界" .
 
-:class:PermissionMode :instance_of :perm_bare_tool_deny_context_removal ;
-    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
-
-:class:PermissionMode :instance_of :perm_file_modification_approval_session_scope ;
-    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
-
 :class:Capability :instance_of :perm_network_share_add_dir_mapping ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -7687,21 +8051,6 @@
 
 :class:Capability :instance_of :settings_invalid_entry_warning_strict_fallback ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
-
-:class:PermissionMode :instance_of :perm_rule_wildcard_depth_semantics ;
-    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
-
-:class:Capability :instance_of :settings_env_variable_not_precedence_level ;
-    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
-
-:perm_bare_tool_deny_context_removal :constrained_by :perm_rule_deny ;
-    :relationNote "裸工具名与作用域规则都归入 Deny 规则体系，但移除工具上下文是特殊行为" .
-
-:perm_bare_tool_deny_context_removal :integrates_with :perm_rule_eval_order ;
-    :relationNote "规则求值顺序决定 Deny 先于 Ask/Allow 生效" .
-
-:perm_file_modification_approval_session_scope :integrates_with :perm_rule_allow ;
-    :relationNote "持久允许规则与会话内临时文件修改审批共享同一权限提示体系" .
 
 :perm_network_share_add_dir_mapping :integrates_with :perm_additional_dirs ;
     :relationNote "网络共享映射后纳入附加工作目录授权范围" .
@@ -7730,14 +8079,449 @@
 :settings_invalid_entry_warning_strict_fallback :integrates_with :settings_managed ;
     :relationNote "托管非法条目回退严格默认值，不能被用户低层级配置放宽" .
 
-:perm_rule_wildcard_depth_semantics :integrates_with :perm_rule_eval_order ;
-    :relationNote "深度匹配发生在 deny→ask→allow 求值之前的规则匹配阶段" .
+:class:Capability :instance_of :feat_agents_view_queued_reply_deferred_slash ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
-:perm_rule_wildcard_depth_semantics :integrates_with :perm_param_match ;
-    :relationNote "通配符与路径模式共同决定工具参数/目录匹配范围" .
+:class:Plugin :instance_of :feat_plugin_npm_pack_ignore_scripts_integrity ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
-:settings_env_variable_not_precedence_level :integrates_with :settings_env_var_pair ;
-    :relationNote "变量与设置键的配对覆盖规则由该概念承载" .
+:class:Capability :instance_of :feat_code_review_inline_prompts_uncustomized_models ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
-:settings_env_variable_not_precedence_level :integrates_with :settings_precedence ;
-    :relationNote "独立于五级文件/命令行优先级栈，避免误把变量当作一层设置来源" .
+:class:Tool :instance_of :feat_mcp_tool_result_images_persisted_file ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_headless_mcp_transient_connect_retry_without_slowest_wait ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_stream_json_startup_deferred_mcp_arrive_later ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Tool :instance_of :feat_monitor_notification_output_exit_single ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_worktree_submodule_removal_safety_check ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_local_session_artifact_watch_no_automatic_turn ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Skill :instance_of :feat_commit_verify_skill_pre_commit ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_background_workflow_status_row ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_mcp_managed_config_parse_failure_exclusive_warn ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_api_retry_budget_shared_whole_model_call ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_system_prompt_dynamic_boundary_global_cache ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:feat_agents_view_queued_reply_deferred_slash :integrates_with :cli_cmd_agents_view ;
+    :relationNote "排队回复与延迟命令作用于 agents 代理视图" .
+
+:feat_agents_view_queued_reply_deferred_slash :integrates_with :cap_subagents ;
+    :relationNote "后台子代理会话通过代理视图接收排队回复" .
+
+:feat_plugin_npm_pack_ignore_scripts_integrity :integrates_with :plugin_install_registry_only ;
+    :relationNote "安装脚本隔离与 registry-only 来源限制同属插件安装安全规则" .
+
+:feat_plugin_npm_pack_ignore_scripts_integrity :bundles :plugin_bundle ;
+    :relationNote "校验后的插件包随插件打包单元分发" .
+
+:feat_code_review_inline_prompts_uncustomized_models :integrates_with :bp_code_review_subagent ;
+    :relationNote "内联提示模式替代或补充独立评审子代理路径" .
+
+:feat_code_review_inline_prompts_uncustomized_models :integrates_with :feat_code_review_max_findings ;
+    :relationNote "评审提示精简后仍受发现条数上限参数约束" .
+
+:feat_mcp_tool_result_images_persisted_file :integrates_with :tool_mcp_resources ;
+    :relationNote "图片结果来自 MCP 工具/资源返回通道" .
+
+:feat_mcp_tool_result_images_persisted_file :integrates_with :tool_read ;
+    :relationNote "落盘图片可由 Read 文件读取工具打开" .
+
+:fix_headless_mcp_transient_connect_retry_without_slowest_wait :connects_via :mcp_transport_http_sse_ws ;
+    :relationNote "瞬时重试作用于远程 HTTP/SSE/WebSocket MCP 传输" .
+
+:fix_headless_mcp_transient_connect_retry_without_slowest_wait :integrates_with :feat_mcp_startup_wait_ms ;
+    :relationNote "重试语义与启动阶段 MCP 等待上限共同约束首回合连接行为" .
+
+:feat_stream_json_startup_deferred_mcp_arrive_later :integrates_with :session_script_json ;
+    :relationNote "延迟 MCP 工具到达行为发生在 stream-json 结构化会话接口中" .
+
+:feat_stream_json_startup_deferred_mcp_arrive_later :integrates_with :mcp_always_load_false ;
+    :relationNote "延迟加载服务器对应 alwaysLoad:false 的首回合非阻塞模式" .
+
+:feat_monitor_notification_output_exit_single :integrates_with :tool_monitor ;
+    :relationNote "合并通知由 Monitor 后台监控工具产生" .
+
+:feat_worktree_submodule_removal_safety_check :integrates_with :tool_enter_worktree ;
+    :relationNote "安全检查围绕代理进入和移除的 Git worktree 执行" .
+
+:feat_worktree_submodule_removal_safety_check :integrates_with :cap_subagents ;
+    :relationNote "受检查的 worktree 属于子代理隔离运行环境" .
+
+:feat_local_session_artifact_watch_no_automatic_turn :integrates_with :tool_artifact ;
+    :relationNote "监听对象是 Artifact 工具发布的制品" .
+
+:feat_local_session_artifact_watch_no_automatic_turn :integrates_with :feat_artifact_watch_limit ;
+    :relationNote "不自动开回合的行为与同时监听数量上限同属 Artifact 监听规则" .
+
+:feat_commit_verify_skill_pre_commit :integrates_with :cap_git_workflow ;
+    :relationNote "verify 技能挂载到提交前的 Git 工作流环节" .
+
+:feat_background_workflow_status_row :integrates_with :tool_workflow ;
+    :relationNote "状态行展示的数据来自 Workflow 动态工作流工具" .
+
+:feat_mcp_managed_config_parse_failure_exclusive_warn :integrates_with :mcp_managed_config ;
+    :relationNote "解析失败兜底是托管 MCP 配置策略的启动期边界规则" .
+
+:feat_api_retry_budget_shared_whole_model_call :integrates_with :env_nonstreaming_timeout_retries ;
+    :relationNote "共享重试预算与既有非流式超时重试上限配置相互约束" .
+
+:feat_system_prompt_dynamic_boundary_global_cache :integrates_with :cli_system_prompt_flags ;
+    :relationNote "动态边界缓存规则作用于 --system-prompt 系列命令行提示入口" .
+
+:install_linux_pkg_manager :depends_on :install_native_script ;
+    :relationNote "Linux 包仓库渠道落地同一 CLI 二进制制品，包管理器负责仓库签名与系统升级流程。" .
+
+:install_linux_pkg_manager :bundles :surface_terminal_cli ;
+    :relationNote "包安装完成后提供终端运行的 claude CLI。" .
+
+:ci_code_review_service :integrates_with :claude_code_action ;
+    :relationNote "同属 GitHub 评审链路：Action 在自有 runner 按工作流触发；Code Review 是托管服务，无需编写或维护工作流文件。" .
+
+:ci_code_review_service :integrates_with :wf_pull_request ;
+    :relationNote "评审结果挂在对应 PR 的行内评论、摘要评论与 check run 上。" .
+
+:ci_review_levels :integrates_with :ci_code_review_service ;
+    :relationNote "深度等级控制托管评审的彻底度、耗时与成本。" .
+
+:mem_review_md :integrates_with :mem_claude_md ;
+    :relationNote "REVIEW.md 与 CLAUDE.md 共同提供仓库级指导；REVIEW.md 只作用于 Code Review 评审关注点。" .
+
+:class:RepositoryArtifact :instance_of :install_linux_pkg_manager ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:CIIntegration :instance_of :ci_code_review_service ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :ci_review_levels ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:MemoryFile :instance_of :mem_review_md ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :plugin_mod_hooks_module ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :fix_mcp_tool_proto_permission_ceiling ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:plugin_mod_hooks_module :integrates_with :plugin_bundle ;
+    :relationNote "Mod 作为插件打包单元内的钩子模块组件加载" .
+
+:plugin_mod_hooks_module :integrates_with :feat_you_should_know ;
+    :relationNote "You should know 是内置 Mod 形态的监督侧代理示例" .
+
+:fix_mcp_tool_proto_permission_ceiling :constrained_by :boundary_permission_sandbox ;
+    :relationNote "权限上限保持属于组织托管权限与沙箱边界" .
+
+:fix_mcp_tool_proto_permission_ceiling :integrates_with :perm_mcp_rule_pattern ;
+    :relationNote "修复对象是 MCP 工具命名规则对应的权限规则边界" .
+
+:fix_mcp_tool_proto_permission_ceiling :connects_via :mcp_protocol ;
+    :relationNote "__proto__ 工具经由 MCP 协议暴露给会话" .
+
+:class:AgentSDK :instance_of :fix_mcp_serve_agent_registry ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_agents_view_n_filter_match ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_screen_reader_permissions_announcements ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_bare_session_login_credential_hint ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:fix_mcp_serve_agent_registry :connects_via :mcp_protocol ;
+    :relationNote "MCP serve 通道暴露 Agent 工具与子代理注册表" .
+
+:fix_mcp_serve_agent_registry :delegates_to :sdk_cap_subagents ;
+    :relationNote "Agent 工具向子代理派生能力提交专项任务" .
+
+:feat_agents_view_n_filter_match :integrates_with :cli_cmd_agents_view ;
+    :relationNote "筛选规则作用于后台代理视图的会话名称与任务" .
+
+:feat_agents_view_n_filter_match :exposes :surface_terminal_cli ;
+    :relationNote "终端 CLI 视图提供筛选与会话跳转交互" .
+
+:fix_screen_reader_permissions_announcements :integrates_with :sdk_cap_permissions ;
+    :relationNote "无障碍播报伴随权限规则选择流程" .
+
+:fix_screen_reader_permissions_announcements :constrained_by :boundary_permission_sandbox ;
+    :relationNote "权限规则选择不改变工作区与工具调用的沙箱边界" .
+
+:fix_bare_session_login_credential_hint :integrates_with :cli_cmd_auth_login ;
+    :relationNote "凭证提示作用于 `/login` 登录命令流程" .
+
+:fix_bare_session_login_credential_hint :exposes :surface_terminal_cli ;
+    :relationNote "非交互 bare 终端会话展示适用凭证提示" .
+
+:class:Capability :instance_of :feat_permission_prompt_stack_count ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :feat_list_mouse_support ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_cloud_credentials_expiry_refresh ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_explore_subagent_model_inheritance ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_loop_visible_status_updates ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :setting_mcp_connection_timeout_env ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:feat_permission_prompt_stack_count :integrates_with :sdk_cap_permissions ;
+    :relationNote "计数提示伴随叠加权限审批流程" .
+
+:feat_permission_prompt_stack_count :constrained_by :boundary_permission_sandbox ;
+    :relationNote "提示计数不改变权限规则与沙箱边界" .
+
+:feat_list_mouse_support :exposes :surface_terminal_cli ;
+    :relationNote "鼠标交互作用于终端全屏列表界面" .
+
+:fix_cloud_credentials_expiry_refresh :integrates_with :cli_cmd_auth_login ;
+    :relationNote "刷新凭证过期处理衔接登录认证流程" .
+
+:fix_explore_subagent_model_inheritance :delegates_to :sa_explore ;
+    :relationNote "模型继承规则作用于 Explore 只读探索子代理" .
+
+:fix_loop_visible_status_updates :integrates_with :sched_loop ;
+    :relationNote "可见状态输出作用于会话内 /loop 轮询机制" .
+
+:setting_mcp_connection_timeout_env :connects_via :mcp_protocol ;
+    :relationNote "超时与阻塞模式约束 MCP 服务器连接阶段" .
+
+:setting_mcp_connection_timeout_env :integrates_with :mcp_connection_status ;
+    :relationNote "连接等待行为影响 MCP 服务器连接状态判定" .
+
+:vendor_openai :offers :model_openai_gpt_codex ;
+    :relationNote "OpenAI 提供 GPT/Codex 模型推理服务。" .
+
+:vendor_openai :offers :product_openai_codex ;
+    :relationNote "OpenAI 提供 Codex 多形态编程代理产品。" .
+
+:vendor_anthropic :offers :model_service_claude ;
+    :relationNote "Anthropic 提供 Claude 模型及托管模型通道。" .
+
+:vendor_anthropic :offers :claude_code_cli ;
+    :relationNote "Anthropic 提供 Claude Code CLI 编程代理形态。" .
+
+:vendor_google :offers :model_gemini_series ;
+    :relationNote "Google 提供 Gemini 模型 API 与云端模型通道。" .
+
+:vendor_google :offers :product_gemini_cli ;
+    :relationNote "Google 提供 Gemini CLI 开源终端代理。" .
+
+:vendor_github :offers :product_copilot_cli ;
+    :relationNote "GitHub 提供 Copilot CLI 与 GitHub 工作流代理形态。" .
+
+:vendor_moonshot :offers :model_kimi_series ;
+    :relationNote "Moonshot AI 提供 Kimi 模型服务。" .
+
+:vendor_alibaba :offers :model_qwen_series ;
+    :relationNote "阿里云 Model Studio 提供 Qwen 模型服务。" .
+
+:vendor_deepseek :offers :model_deepseek_series ;
+    :relationNote "DeepSeek 提供模型 API 与 Harness 预览接入。" .
+
+:vendor_zhipu :offers :model_glm_series ;
+    :relationNote "智谱提供 GLM 模型服务与 Agent API。" .
+
+:vendor_tencent :offers :model_hunyuan_series ;
+    :relationNote "腾讯云提供混元模型服务。" .
+
+:vendor_minimax :offers :model_minimax_series ;
+    :relationNote "MiniMax 提供 M 系列模型与 Agent 接入。" .
+
+:vendor_bytedance :offers :model_doubao_series ;
+    :relationNote "火山方舟提供豆包模型 API 服务。" .
+
+:product_openai_codex :serves_backend_for :model_openai_gpt_codex ;
+    :relationNote "Codex 产品调用 OpenAI 模型推理后端。" .
+
+:product_gemini_cli :serves_backend_for :model_gemini_series ;
+    :relationNote "Gemini CLI 调用 Gemini 模型服务。" .
+
+:product_copilot_cli :integrates_with :vendor_github ;
+    :relationNote "Copilot CLI 接入 GitHub 仓库、Issue、PR 与账号权限体系。" .
+
+:product_openai_codex :connects_via :mcp_protocol ;
+    :relationNote "Codex 可经 MCP 连接外部工具和系统。" .
+
+:product_gemini_cli :connects_via :mcp_protocol ;
+    :relationNote "Gemini CLI 支持本地或远程 MCP 服务器。" .
+
+:product_copilot_cli :connects_via :mcp_protocol ;
+    :relationNote "Copilot CLI 默认 GitHub MCP server，并支持自定义 MCP 服务器。" .
+
+:product_openai_codex :exposes_surface :proto_openai_responses ;
+    :relationNote "Codex/开发者工具使用 Responses 相关模型与工具调用接口。" .
+
+:model_kimi_series :exposes_surface :proto_openai_chat_completions ;
+    :relationNote "Kimi API 提供 OpenAI Chat Completions 兼容接入。" .
+
+:model_kimi_series :exposes_surface :proto_openai_responses ;
+    :relationNote "Kimi API 提供 OpenAI Responses 兼容接入。" .
+
+:model_kimi_series :exposes_surface :proto_anthropic_messages ;
+    :relationNote "Kimi API 提供 Anthropic Messages 兼容接入。" .
+
+:model_deepseek_series :exposes_surface :proto_openai_chat_completions ;
+    :relationNote "DeepSeek API 兼容 OpenAI Chat Completions 格式。" .
+
+:model_deepseek_series :exposes_surface :proto_anthropic_messages ;
+    :relationNote "DeepSeek API 提供 Anthropic Messages 兼容接入。" .
+
+:model_qwen_series :exposes_surface :proto_openai_chat_completions ;
+    :relationNote "Qwen/DashScope 提供 OpenAI 兼容 SDK 或对话接入方式。" .
+
+:model_hunyuan_series :exposes_surface :proto_openai_chat_completions ;
+    :relationNote "混元提供 OpenAI 兼容 Chat Completions 接口。" .
+
+:model_minimax_series :exposes_surface :proto_openai_chat_completions ;
+    :relationNote "MiniMax 可经 OpenAI SDK 接入。" .
+
+:model_minimax_series :exposes_surface :proto_anthropic_messages ;
+    :relationNote "MiniMax 可经 Anthropic SDK 接入。" .
+
+:model_doubao_series :exposes_surface :proto_openai_responses ;
+    :relationNote "Ark Doubao 推荐 Responses API 接入。" .
+
+:model_doubao_series :exposes_surface :proto_openai_chat_completions ;
+    :relationNote "Ark Doubao Chat API 兼容 OpenAI SDK 客户端使用方式。" .
+
+:class:Capability :instance_of :fix_hook_matcher_input_serialization_block ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_fresh_session_model_switch_builtin_limit_window ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_screen_reader_short_announcement_persistence ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_screen_reader_answered_dialog_label ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_fullscreen_transcript_cursor_search_follow ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :fix_cloud_admin_session_switch_security_setting_lock ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:fix_hook_matcher_input_serialization_block :integrates_with :hook_pre_tool_use ;
+    :relationNote "阻断规则作用于 PreToolUse 工具调用前事件" .
+
+:fix_hook_matcher_input_serialization_block :integrates_with :hook_event_permission_request ;
+    :relationNote "阻断规则作用于 PermissionRequest 权限请求事件" .
+
+:fix_hook_matcher_input_serialization_block :integrates_with :sdk_cap_hooks ;
+    :relationNote "钩子决策语义由 SDK 与 CLI 共享的生命周期钩子机制承载" .
+
+:fix_hook_matcher_input_serialization_block :constrained_by :boundary_permission_sandbox ;
+    :relationNote "阻断不改变权限沙箱规则，只防止钩子在异常输入下被静默跳过" .
+
+:fix_fresh_session_model_switch_builtin_limit_window :integrates_with :session_compact ;
+    :relationNote "自动压缩窗口与输出上限共同约束首个请求的上下文边界" .
+
+:fix_fresh_session_model_switch_builtin_limit_window :integrates_with :hook_post_model_switch ;
+    :relationNote "模型切换触发场景衔接切换后的模型会话配置" .
+
+:fix_fresh_session_model_switch_builtin_limit_window :integrates_with :model_service_claude ;
+    :relationNote "服务端模型配置决定输出上限与自动压缩窗口" .
+
+:fix_screen_reader_short_announcement_persistence :integrates_with :fix_screen_reader_permissions_announcements ;
+    :relationNote "同属屏幕阅读器界面播报可见性修复" .
+
+:fix_screen_reader_short_announcement_persistence :exposes :surface_terminal_cli ;
+    :relationNote "播报行为作用于终端 CLI 界面" .
+
+:fix_screen_reader_answered_dialog_label :integrates_with :fix_screen_reader_permissions_announcements ;
+    :relationNote "同属屏幕阅读器对话框状态播报改进" .
+
+:fix_screen_reader_answered_dialog_label :exposes :surface_terminal_cli ;
+    :relationNote "对话框状态标记作用于终端 CLI 界面" .
+
+:fix_fullscreen_transcript_cursor_search_follow :exposes :surface_terminal_cli ;
+    :relationNote "光标跟随作用于终端全屏搜索界面" .
+
+:fix_cloud_admin_session_switch_security_setting_lock :integrates_with :settings_managed ;
+    :relationNote "锁定状态来源为托管管理设置加载流程" .
+
+:fix_cloud_admin_session_switch_security_setting_lock :integrates_with :settings_cloud_session_scope ;
+    :relationNote "修复对象是云会话功能的管理设置开关" .
+
+:cap_subagents :delegates_to :bg_session ;
+    :relationNote "子代理编排能力区分独立后台会话与后台子代理。" .
+
+:cap_subagents :delegates_to :bg_subagent ;
+    :relationNote "后台子代理在主会话继续工作时并发执行。" .
+
+:cap_subagents :delegates_to :fg_subagent ;
+    :relationNote "前台子代理阻塞主对话直到任务完成。" .
+
+:bg_subagent :integrates_with :fork_mode ;
+    :relationNote "后台子代理行为受 fork mode 配置控制。" .
+
+:fg_subagent :integrates_with :fork_mode ;
+    :relationNote "关闭 fork mode 后可让 Claude 等待前台子代理结果。" .
+
+:bg_subagent :integrates_with :fork_worktree ;
+    :relationNote "隔离型分叉子代理可把文件改动写入独立 Git worktree。" .
+
+:cap_subagents :integrates_with :managed_subagent ;
+    :relationNote "托管子代理定义纳入子代理配置来源层级。" .
+
+:plugin_subagent :integrates_with :cap_subagents ;
+    :relationNote "插件子代理作为可派生代理类型参与子代理编排。" .
+
+:agent_type_allowlist :constrained_by :PermissionMode ;
+    :relationNote "白名单语法属于主线程 Agent 工具的权限配置边界。" .
+
+:sa_context :integrates_with :agent_type_allowlist ;
+    :relationNote "子代理上下文配置包含可派生类型限制。" .
+
+:sa_context :integrates_with :sibling_roster ;
+    :relationNote "兄弟名册是子代理可通信代理清单的运行时上下文状态。" .
+
+:tool_send_message :delegates_to :subagent_resume ;
+    :relationNote "SendMessage 按代理 ID 或名称恢复先前子代理。" .
+
+:team_lead :integrates_with :team_config_file ;
+    :relationNote "团队主会话读写团队配置文件中的成员与运行状态。" .
+
+:session_transcript :integrates_with :project_directory_layout ;
+    :relationNote "transcript 文件按项目目录布局存储与恢复。" .
+
+:tool_shell :integrates_with :git_for_windows ;
+    :relationNote "Windows Bash 工具依赖 Git for Windows；缺失时回退 PowerShell。" .
+
+:surface_web :integrates_with :mobile_app_surface ;
+    :relationNote "Web 与移动端形态共享跨设备会话衔接。" .
+
+:chrome_integration :integrates_with :surface_desktop ;
+    :relationNote "Chrome 浏览器集成与桌面/浏览器产品形态衔接。" .
+
+:statusline_setup_agent :delegates_to :cap_subagents ;
+    :relationNote "内置状态行配置代理通过子代理机制被调用。" .

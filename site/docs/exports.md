@@ -7,7 +7,7 @@
 | `assets/claude_code_boundaries.csv` | 边界规则、左右两侧与风险清单 |
 | `assets/claude_code_ontology.ttl` | 基础 Turtle/RDF 本体序列化 |
 | `assets/claude_code_formal_ontology.ttl` | 补齐类层次、对象属性、数据属性、个体与公理的 Turtle 文件 |
-| `ontology-html/claude-code-ontology.html` | pyLODE 生成的本体文档静态 HTML |
+| `ontology-html/ai-tool-ontology.html` | pyLODE 生成的本体文档静态 HTML；历史文件名 `claude-code-ontology.html` 作为兼容副本保留 |
 
 ## 官方资料来源
 

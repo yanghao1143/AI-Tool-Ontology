@@ -19,8 +19,8 @@ OWL_TTL = BASE / "claude_code_ontology.ttl"
 # -----------------------------------------------------------------------------
 
 ontology = {
-    "namespace": "https://yanghao1143.github.io/claude-code-ontology/ontology#",
-    "title": "Claude Code Ecosystem Ontology",
+    "namespace": "https://yanghao1143.github.io/ai-tool-ontology/ontology#",
+    "title": "AI Tool Ontology · AI 工具与代理生态本体",
     "version": "1.0.0",
     "generated_at": "2026-11-28",
     "classes": [
@@ -476,7 +476,7 @@ def ttl_escape(value):
     return text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 ttl_lines = [
-    "@prefix : <https://yanghao1143.github.io/claude-code-ontology/ontology#> .",
+    "@prefix : <https://yanghao1143.github.io/ai-tool-ontology/ontology#> .",
     "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
     "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
     "",

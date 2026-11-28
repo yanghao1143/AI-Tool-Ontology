@@ -8,10 +8,12 @@ English: An open-source, queryable ontology for AI coding tools, agent runtimes,
 
 | Metric / 指标 | Value / 数值 |
 | --- | --- |
-| Instances / 实例 | 843 |
-| Relations / 关系 | 1249 |
-| Boundary rules / 边界规则 | 8 |
-| Registered classes / 登记类 | 10 |
+| Instances / 实例 | 881 |
+| Relations / 关系 | 1315 |
+| Boundary rules / 边界规则 | 9 |
+| Registered classes / 登记类 | 26 |
+| Registered relations / 登记关系 | 14 |
+| Validation errors / 校验错误 | 0 |
 | Export formats / 导出格式 | JSON, CSV, Turtle, pyLODE HTML, MkDocs Wiki |
 
 ## What this ontology models / 建模范围
@@ -54,13 +56,16 @@ Tool, agent, protocol, SDK, memory, permission, plugin, model-service, and integ
 
 | Path / 路径 | Description / 说明 |
 | --- | --- |
-| `claude_code_ontology.json` | Main ontology data: class metadata, instances, relations, boundaries / 本体主数据：类元数据、实例、关系、边界 |
+| `tbox_definition.json` | Controlled TBox: classes, relation signatures, standard terms, validation rules / 受控 TBox：类、关系签名、标准术语与校验规则 |
+| `claude_code_ontology.json` | Main ABox data: instances, relations, boundaries and synced TBox metadata / 正式 ABox 主数据：实例、关系、边界与同步后的 TBox 元数据 |
 | `claude_code_relations.csv` | Instance relation table for spreadsheets or graph databases / 实例关系表，便于表格或图数据库导入 |
 | `claude_code_boundaries.csv` | License, permission, network, and trademark boundary rules / 许可证、权限、网络与商标边界规则表 |
 | `claude_code_ontology.ttl` | RDF/Turtle ontology serialization / RDF/Turtle 风格本体序列化 |
 | `claude_code_formal_ontology.ttl` | Formal ontology Turtle export / 形式化本体 Turtle 导出 |
 | `claude_code_ontology_pylode.ttl` | pyLODE documentation input / pyLODE 文档生成输入 |
-| `build_claude_code_ontology.py` | Ontology merge, export, and static-documentation build script / 本体合并、导出与静态文档构建脚本 |
+| `validate_ontology.py` | TBox whitelist, relation endpoint, duplicate and source completeness validation / TBox 白名单、关系端点、重复关系与来源完整性校验 |
+| `docs/ontology-governance.md` | TBox governance, naming rules, candidate lifecycle and anti-pollution rules / TBox 治理、命名规则、候选生命周期与防污染规则 |
+| `candidates/` | Isolated external crawls, directories, aliases and unverified candidate records / 隔离的外部抓取、目录、别名与未核验候选记录 |
 | `site/docs/` | MkDocs Wiki source documents and asset copies / MkDocs Wiki 源文档与资产副本 |
 | `wiki-site/` | Built MkDocs Material static site / 已构建的 MkDocs Material 静态站点 |
 | `screenshots/` | Acceptance screenshots for home, relation/boundary, and ontology documentation pages / 首页、关系边界页与本体文档页验收截图 |

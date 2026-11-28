@@ -1,0 +1,62 @@
+name: Deploy ontology Wiki to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate controlled ontology
+        run: python3 validate_ontology.py
+
+      - name: Refresh formal and Wiki exports
+        run: |
+          python3 generate_formal_ontology.py
+          python3 refresh_wiki_boundaries.py
+
+      - name: Sync generated assets into wiki-site
+        run: |
+          mkdir -p wiki-site/assets
+          cp claude_code_ontology.json wiki-site/assets/claude_code_ontology.json
+          cp claude_code_relations.csv wiki-site/assets/claude_code_relations.csv
+          cp claude_code_boundaries.csv wiki-site/assets/claude_code_boundaries.csv
+          cp claude_code_ontology.ttl wiki-site/assets/claude_code_ontology.ttl
+          cp claude_code_formal_ontology.ttl wiki-site/assets/claude_code_formal_ontology.ttl
+          cp claude_code_ontology_pylode.ttl wiki-site/assets/claude_code_ontology_pylode.ttl
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: wiki-site
+
+  deploy:
+    needs: validate-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
