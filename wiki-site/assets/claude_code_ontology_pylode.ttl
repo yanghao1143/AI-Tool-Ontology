@@ -1337,17 +1337,6 @@ cc:env_web_fetch_disable a cc:Capability ;
     cc:note_integrates_with "环境变量开关作用于 WebFetch 工具" ;
     cc:rel_integrates_with cc:tool_web_fetch .
 
-cc:feat_agent_reply_queued_delivery a cc:Session ;
-    rdfs:label "代理回复排队送达与运行中斜杠命令延后执行" ;
-    rdfs:comment "changelog 变更：Claude 代理回复以排队消息形式送达；回合运行期间发送的斜杠命令，除 /stop 外，在当前回合结束后再执行。边界：描述消息队列与命令调度顺序，不改变命令自身权限审批。" ;
-    cc:attribute_area "agent-message-queue" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_communicates_with "排队消息通过跨代理消息通道送达" ;
-    cc:note_integrates_with "命令与回复顺序进入会话记录衔接流程" ;
-    cc:rel_communicates_with cc:tool_send_message ;
-    cc:rel_integrates_with cc:session_transcript ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:feat_agent_spawn a cc:Capability ;
     rdfs:label "agent.spawn 队友派生与代理状态查询" ;
     rdfs:comment "2.1.289 新增 agent.spawn；钩子事件携带统一 agent id；$.agent.list() 含 idle/waiting 状态" ;
@@ -2091,6 +2080,17 @@ cc:feat_plugin_install_config a cc:Plugin ;
     cc:note_connects_via "安装期配置作用于捆绑 MCP 服务器" ;
     cc:rel_connects_via cc:mcp_protocol .
 
+cc:feat_plugin_install_marketplace_source a cc:IntegrationArtifact ;
+    rdfs:label "plugin install --marketplace <source> 先注册市场再安装" ;
+    rdfs:comment "claude plugin install <plugin> --marketplace <source> 在安装前提示添加对应插件市场来源；属于插件分发制品入口。" ;
+    cc:attribute_channel "plugin CLI" ;
+    cc:attribute_provenance_timestamp "2026-11-28T05:20:41Z" ;
+    cc:attribute_topic "plugin-marketplace" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_bundles "安装命令通过市场来源条目定位插件市场。" ;
+    cc:rel_bundles cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:feat_plugin_json_flags a cc:Capability ;
     rdfs:label "插件命令 --json 输出与 errorDetails/noteDetails 行字段" ;
     rdfs:comment "2.1.268：plugin install/uninstall/update/enable/disable 支持 --json；plugin list --json 每行带 errorDetails 与 noteDetails" ;
@@ -2254,6 +2254,17 @@ cc:feat_send_message_summary a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "预览摘要属于代理消息工具输入" ;
     cc:rel_integrates_with cc:tool_send_message .
+
+cc:feat_send_now_key a cc:Capability ;
+    rdfs:label "Send-Now 快捷键：打断当前回合并发送排队消息" ;
+    rdfs:comment "ctrl+enter 或 ctrl+x ctrl+s 中断当前回合并一次性发送全部排队消息；已发送与排队消息在模型接收前以灰色展示。" ;
+    cc:attribute_channel "CLI / Desktop / IDE surface" ;
+    cc:attribute_provenance_timestamp "2026-11-28T05:20:41Z" ;
+    cc:attribute_topic "keyboard-shortcut" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Send-Now 快捷键作用于排队消息送达流程。" ;
+    cc:rel_integrates_with cc:feat_agent_reply_queued_delivery ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:feat_send_user_file_display a cc:Capability ;
     rdfs:label "SendUserFile display 呈现模式（render / attach / 默认按类型）" ;
@@ -2969,6 +2980,17 @@ cc:fix_disable_prompt_caching_haiku_main_model a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "同属提示缓存与会话模型配置边界" ;
     cc:rel_integrates_with cc:feat_system_prompt_dynamic_boundary_global_cache ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_dynamodb_kinesis_connection_auth a cc:SecurityBoundary ;
+    rdfs:label "AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复" ;
+    rdfs:comment "经 Claude Tag 的 AWS 连接发送 DynamoDB 与 Kinesis 账号级端点请求时，认证链路正确处理；该条目记录连接认证边界，不记录内部凭证或密钥。" ;
+    cc:attribute_channel "Claude Tag / AWS connection" ;
+    cc:attribute_provenance_timestamp "2026-11-28T05:20:41Z" ;
+    cc:attribute_topic "aws-connection-auth" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_constrained_by "AWS 连接端点认证受 AWS 账号与连接权限边界约束。" ;
+    cc:rel_constrained_by cc:vendor_aws_bedrock ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_electron_run_as_node_wrapper_env a cc:IntegrationArtifact ;
@@ -7930,6 +7952,17 @@ cc:env_nonstreaming_timeout_retries a cc:Capability ;
     cc:note_integrates_with "重发上限作用于会话请求重试链路" ;
     cc:rel_integrates_with cc:session_compact .
 
+cc:feat_agent_reply_queued_delivery a cc:Session ;
+    rdfs:label "代理回复排队送达与运行中斜杠命令延后执行" ;
+    rdfs:comment "changelog 变更：Claude 代理回复以排队消息形式送达；回合运行期间发送的斜杠命令，除 /stop 外，在当前回合结束后再执行。边界：描述消息队列与命令调度顺序，不改变命令自身权限审批。" ;
+    cc:attribute_area "agent-message-queue" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_communicates_with "排队消息通过跨代理消息通道送达" ;
+    cc:note_integrates_with "命令与回复顺序进入会话记录衔接流程" ;
+    cc:rel_communicates_with cc:tool_send_message ;
+    cc:rel_integrates_with cc:session_transcript ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:feat_code_review_max_findings a cc:Capability ;
     rdfs:label "/code-review --max-findings 发现条数上限参数" ;
     rdfs:comment "2.1.288：--max-findings <n>|all 调整评审发现条数；选择被复用，传 --max-findings default 恢复默认" ;
@@ -8992,18 +9025,6 @@ cc:tool_tool_search a cc:Tool ;
     cc:note_integrates_with "延迟工具检索与按需加载；启用时承担 MCP 等待职责" ;
     cc:rel_integrates_with cc:tool_mcp_resources .
 
-cc:vendor_aws_bedrock a cc:Vendor ;
-    rdfs:label "Amazon Web Services · Bedrock / Nova" ;
-    rdfs:comment "Amazon Bedrock 是全托管基础模型服务，聚合第三方提供商与 Amazon Nova 模型，并提供 Agents、Flows、Knowledge bases、Guardrails 等应用工具。" ;
-    cc:attribute_design_philosophy "平台作为模型托管与应用工具层；第三方模型授权、服务条款和平台策略边界分开记录。" ;
-    cc:attribute_ecosystem_tags "['model-service', 'managed-platform', 'agent-runtime']" ;
-    cc:attribute_product_forms "['Managed foundation model service', 'Agents', 'Flows', 'Knowledge bases', 'Guardrails']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "Amazon Bedrock 提供托管模型推理服务，包含 Amazon Nova 模型通道。" ;
-    cc:rel_offers cc:model_aws_bedrock_nova ;
-    cc:source "https://docs.aws.amazon.com/bedrock/" .
-
 cc:vendor_cursor a cc:Vendor ;
     rdfs:label "Cursor" ;
     rdfs:comment "Cursor 提供终端 CLI 编码代理，支持交互式会话、Plan/Ask/Agent 模式、打印自动化与沙箱命令执行控制。" ;
@@ -9574,6 +9595,18 @@ cc:tool_web_search a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "网络检索属外部信息获取通道" ;
     cc:rel_integrates_with cc:cap_mcp_tools .
+
+cc:vendor_aws_bedrock a cc:Vendor ;
+    rdfs:label "Amazon Web Services · Bedrock / Nova" ;
+    rdfs:comment "Amazon Bedrock 是全托管基础模型服务，聚合第三方提供商与 Amazon Nova 模型，并提供 Agents、Flows、Knowledge bases、Guardrails 等应用工具。" ;
+    cc:attribute_design_philosophy "平台作为模型托管与应用工具层；第三方模型授权、服务条款和平台策略边界分开记录。" ;
+    cc:attribute_ecosystem_tags "['model-service', 'managed-platform', 'agent-runtime']" ;
+    cc:attribute_product_forms "['Managed foundation model service', 'Agents', 'Flows', 'Knowledge bases', 'Guardrails']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "organization-public-ecosystem-entry" ;
+    cc:note_offers "Amazon Bedrock 提供托管模型推理服务，包含 Amazon Nova 模型通道。" ;
+    cc:rel_offers cc:model_aws_bedrock_nova ;
+    cc:source "https://docs.aws.amazon.com/bedrock/" .
 
 cc:wf_codebase_overview a cc:Skill ;
     rdfs:label "工作流：代码库概览与定位相关代码" ;
@@ -10349,13 +10382,6 @@ cc:cap_git_workflow a cc:Capability ;
     rdfs:comment "支持分支、提交信息、Issue/PR 协作和流水线集成。" ;
     cc:licenseStatus "capability-derived" .
 
-cc:plugin_marketplace a cc:Plugin ;
-    rdfs:label "插件市场 marketplace.json 目录仓库" ;
-    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_exposes "市场目录列出可安装插件条目" ;
-    cc:rel_exposes cc:plugin_bundle .
-
 cc:surface_terminal_cli a cc:Surface ;
     rdfs:label "Terminal CLI 终端命令行形态" ;
     rdfs:comment "功能最全的 CLI，直接在终端编辑文件、运行命令、管理项目；原生安装脚本、Homebrew、WinGet 三种安装渠道" ;
@@ -10396,6 +10422,13 @@ cc:perm_rule_deny a cc:PermissionMode ;
     cc:note_constrained_by "deny 规则受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:plugin_marketplace a cc:Plugin ;
+    rdfs:label "插件市场 marketplace.json 目录仓库" ;
+    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_exposes "市场目录列出可安装插件条目" ;
+    cc:rel_exposes cc:plugin_bundle .
+
 cc:surface_vscode a cc:Surface ;
     rdfs:label "VS Code / Cursor 扩展" ;
     rdfs:comment "编辑器内联 diff、@-mention、计划评审与会话历史" ;
@@ -10410,10 +10443,18 @@ cc:tool_mcp_resources a cc:Capability ;
     cc:note_integrates_with "管理 MCP Server 资源、连接等待和资源读取" ;
     cc:rel_integrates_with cc:mcp_protocol .
 
+cc:hook_pre_tool_use a cc:HookEvent ;
+    rdfs:label "PreToolUse" ;
+    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "工具名匹配规则同时作用于内置工具与 MCP 工具" ;
+    cc:rel_integrates_with cc:tool_agent_message .
+
 cc:IntegrationArtifact a owl:Class ;
     rdfs:label "IntegrationArtifact" ;
     cc:rel_instance_of cc:feat_artifact_database_row_marker_file,
         cc:feat_otel_gen_ai_usage_model_operation_spans,
+        cc:feat_plugin_install_marketplace_source,
         cc:fix_artifact_invitation_link_acceptance,
         cc:fix_electron_run_as_node_wrapper_env,
         cc:fix_self_hosted_host_config_snapshot_64mib,
@@ -10425,13 +10466,6 @@ cc:IntegrationArtifact a owl:Class ;
         cc:otel_desktop_service_name,
         cc:project_directory_layout,
         cc:team_config_file .
-
-cc:hook_pre_tool_use a cc:HookEvent ;
-    rdfs:label "PreToolUse" ;
-    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "工具名匹配规则同时作用于内置工具与 MCP 工具" ;
-    cc:rel_integrates_with cc:tool_agent_message .
 
 cc:boundary_license a cc:SecurityBoundary ;
     rdfs:label "许可证与商用条款边界" ;
@@ -10839,6 +10873,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:feat_gateway_internal_networks,
         cc:feat_managed_hook_urls_default_deny,
         cc:feat_workload_identity_federation,
+        cc:fix_dynamodb_kinesis_connection_auth,
         cc:fix_external_rules_symlink_approval,
         cc:fix_gateway_missing_available_models_policy,
         cc:fix_managed_settings_unreadable_start_warning,
@@ -11445,6 +11480,7 @@ cc:Capability a owl:Class ;
         cc:feat_runner_remove_session_state,
         cc:feat_sdk_deferred_tool_recovery,
         cc:feat_send_message_summary,
+        cc:feat_send_now_key,
         cc:feat_send_user_file_display,
         cc:feat_server_classifier_default,
         cc:feat_session_save_partial_warning,

@@ -1224,6 +1224,9 @@
 | feat_gateway_idp_connect_by_hostname | 协议/标准 | 网关 OIDC 代理按 IdP 主机名连接开关 | official-public-documentation | CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1 配合 oidc.use_proxy: true 时，即使设置 NO_PROXY，登录请求也把代理交给 https IdP 主机名。 |
 | feat_otel_gen_ai_usage_model_operation_spans | IntegrationArtifact | OTel gen_ai 用量、模型与操作命名事件 | official-public-documentation | trace spans 增加 gen_ai.usage.*、gen_ai.response.model、gen_ai.operation.name；gen_ai.usage.input_tokens 包含提示缓存 token。 |
 | fix_push_notification_headless_active_first_minute | Tool | 无头运行推送通知首分钟活动状态修复 | official-public-documentation | PushNotification 曾在无头运行（例如定时任务）第一分钟报告终端活动；修复后按是否请求移动端推送判断。 |
+| feat_send_now_key | 核心能力 | Send-Now 快捷键：打断当前回合并发送排队消息 | official-public-changelog-entry | ctrl+enter 或 ctrl+x ctrl+s 中断当前回合并一次性发送全部排队消息；已发送与排队消息在模型接收前以灰色展示。 |
+| feat_plugin_install_marketplace_source | IntegrationArtifact | plugin install --marketplace <source> 先注册市场再安装 | official-public-changelog-entry | claude plugin install <plugin> --marketplace <source> 在安装前提示添加对应插件市场来源；属于插件分发制品入口。 |
+| fix_dynamodb_kinesis_connection_auth | 安全与许可边界 | AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复 | official-public-changelog-entry | 经 Claude Tag 的 AWS 连接发送 DynamoDB 与 Kinesis 账号级端点请求时，认证链路正确处理；该条目记录连接认证边界，不记录内部凭证或密钥。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3029,6 +3032,9 @@
 | Protocol | instance_of | 网关 OIDC 代理按 IdP 主机名连接开关 | TBox 类归类边 |
 | IntegrationArtifact | instance_of | OTel gen_ai 用量、模型与操作命名事件 | TBox 类归类边 |
 | Tool | instance_of | 无头运行推送通知首分钟活动状态修复 | TBox 类归类边 |
+| Send-Now 快捷键：打断当前回合并发送排队消息 | 集成 | 代理回复排队送达与运行中斜杠命令延后执行 | Send-Now 快捷键作用于排队消息送达流程。 |
+| plugin install --marketplace <source> 先注册市场再安装 | 捆绑 | 插件市场 marketplace.json 目录仓库 | 安装命令通过市场来源条目定位插件市场。 |
+| AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复 | 受边界约束 | Amazon Web Services · Bedrock / Nova | AWS 连接端点认证受 AWS 账号与连接权限边界约束。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
