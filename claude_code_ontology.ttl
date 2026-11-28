@@ -10032,6 +10032,46 @@
     rdfs:comment "Changelog 2.1.332: after several tasks are deleted or updated at once, task IDs no longer reuse values, deleted tasks do not return, and TaskGet no longer lists completed tasks as blockers. This records the task-list consistency boundary; it does not expose internal task storage layout." ;
     :licenseStatus "official-changelog-derived-entry" .
 
+:env_custom_request_headers a :Capability ;
+    rdfs:label "ANTHROPIC_CUSTOM_HEADERS 自定义请求头" ;
+    rdfs:comment "请求头以 Name: Value 形式配置；多行用换行分隔；非法字符会定位到对应请求头配对；凭证、组织、租户、路由或 API 行为头属于需审批的服务托管设置。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:env_workload_identity_federation a :SecurityBoundary ;
+    rdfs:label "Workload Identity Federation 联邦身份环境变量" ;
+    rdfs:comment "ANTHROPIC_FEDERATION_RULE_ID 与 ANTHROPIC_ORGANIZATION_ID 配对用于 Workload Identity Federation；ANTHROPIC_WORKSPACE_ID 在联邦规则覆盖多个工作区时指定目标工作区。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:env_foundry_credential_endpoint a :Capability ;
+    rdfs:label "Microsoft Foundry 认证与端点环境变量" ;
+    rdfs:comment "ANTHROPIC_FOUNDRY_API_KEY、FOUNDRY_AUTH_TOKEN、FOUNDRY_BASE_URL 或 FOUNDRY_RESOURCE 配置 Foundry 认证和资源；Bearer token 优先于 API key 与 Azure 默认凭证链。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:env_aws_workspace_endpoint a :Capability ;
+    rdfs:label "AWS Claude Platform 工作区与端点环境变量" ;
+    rdfs:comment "ANTHROPIC_AWS_API_KEY、AWS_BASE_URL、AWS_WORKSPACE_ID 配置 Claude Platform on AWS；工作区 ID 随每个请求发送，AWS API key 优先于 AWS SigV4。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:env_google_cloud_workspace a :Capability ;
+    rdfs:label "Google Cloud Anthropic Managed 工作区环境变量" ;
+    rdfs:comment "ANTHROPIC_GOOGLE_CLOUD_BASE_URL、LOCATION、PROJECT、WORKSPACE_ID 配置 Google Cloud 托管 Claude Models 的端点、区域、项目和工作区；无独立 base URL 时工作区 ID 为必需。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:env_bedrock_region_tier a :Capability ;
+    rdfs:label "Bedrock 区域前缀与服务等级环境变量" ;
+    rdfs:comment "ANTHROPIC_BEDROCK_REGION_PREFIX 指定优先尝试的跨区域推理 profile 前缀；ANTHROPIC_BEDROCK_SERVICE_TIER 选择 default、flex 或 priority 服务等级。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:env_model_alias_picker_option a :Capability ;
+    rdfs:label "模型别名与自定义 /model 选择器环境变量" ;
+    rdfs:comment "ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL 及对应描述、名称、能力变量固定别名模型；CUSTOM_MODEL_OPTION 系列把非标准或网关模型加入 /model 选择器。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:env_claude_profile a :Capability ;
+    rdfs:label "ANTHROPIC_PROFILE 认证配置文件" ;
+    rdfs:comment "按 ant auth login 或无 API key 控制台登录创建的 Anthropic profile 名称选择认证身份；用于认证优先级解析。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -20990,3 +21030,30 @@
 
 :entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix :integrates_with :tool_task_update ;
     :relationNote "Task-list consistency fix anchored to existing TaskUpdate tool entry." .
+
+:env_custom_request_headers :connects_via :model_service_claude ;
+    :relationNote "env-vars: custom headers attach to outgoing API requests" .
+
+:env_custom_request_headers :constrained_by :settings_managed ;
+    :relationNote "credential, tenant, routing or behavior headers require approval under server-managed settings" .
+
+:env_workload_identity_federation :constrained_by :settings_managed ;
+    :relationNote "federation rule, organization and workspace identifiers resolve under authentication policy" .
+
+:env_foundry_credential_endpoint :integrates_with :feat_third_party_provider ;
+    :relationNote "Foundry credentials and resource endpoint configure a third-party managed provider" .
+
+:env_aws_workspace_endpoint :integrates_with :feat_third_party_provider ;
+    :relationNote "AWS Claude Platform key, endpoint and workspace identify the managed provider channel" .
+
+:env_google_cloud_workspace :integrates_with :feat_third_party_provider ;
+    :relationNote "Google Cloud project, location and workspace identify the managed provider channel" .
+
+:env_bedrock_region_tier :integrates_with :feat_third_party_provider ;
+    :relationNote "Bedrock region prefix and service tier configure the managed Bedrock inference channel" .
+
+:env_model_alias_picker_option :exposes :model_service_claude ;
+    :relationNote "alias and custom option variables expose selectable model entries to the /model picker" .
+
+:env_claude_profile :constrained_by :settings_cli_override ;
+    :relationNote "profile selection participates in authentication precedence alongside CLI and session configuration" .

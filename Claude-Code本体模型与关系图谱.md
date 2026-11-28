@@ -2019,6 +2019,14 @@
 | doc_tool_search_model_support_and_platform_defaults | 核心能力 | Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH | official-document-derived-entry | Official tool-search documentation: tool search is on by default. Models on the SDK unsupported-model list load definitions upfront and no ENABLE_TOOL_SEARCH value overrides that. On Google Cloud Agent Platform, Opus 4.5, Sonnet 4.5, Haiku 4.5 and later default to tool search; earlier platform models load definitions upfront because their serving stack rejects the required beta header, and ENABLE_TOOL_SEARCH cannot override this. |
 | doc_todo_creation_conditions_for_multistep_work | Tool | Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests | official-document-derived-entry | Official todo-tracking documentation: in a session with task-tracking tools, Claude creates todos for complex multi-step work requiring three or more distinct actions, user-provided lists with multiple items, longer operations that benefit from progress tracking, and explicit requests to organize work. Very short or single-step requests may skip todos. |
 | entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix | Tool | Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates | official-changelog-derived-entry | Changelog 2.1.332: after several tasks are deleted or updated at once, task IDs no longer reuse values, deleted tasks do not return, and TaskGet no longer lists completed tasks as blockers. This records the task-list consistency boundary; it does not expose internal task storage layout. |
+| env_custom_request_headers | 核心能力 | ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | proprietary-all-rights-reserved | 请求头以 Name: Value 形式配置；多行用换行分隔；非法字符会定位到对应请求头配对；凭证、组织、租户、路由或 API 行为头属于需审批的服务托管设置。 |
+| env_workload_identity_federation | 安全与许可边界 | Workload Identity Federation 联邦身份环境变量 | proprietary-all-rights-reserved | ANTHROPIC_FEDERATION_RULE_ID 与 ANTHROPIC_ORGANIZATION_ID 配对用于 Workload Identity Federation；ANTHROPIC_WORKSPACE_ID 在联邦规则覆盖多个工作区时指定目标工作区。 |
+| env_foundry_credential_endpoint | 核心能力 | Microsoft Foundry 认证与端点环境变量 | proprietary-all-rights-reserved | ANTHROPIC_FOUNDRY_API_KEY、FOUNDRY_AUTH_TOKEN、FOUNDRY_BASE_URL 或 FOUNDRY_RESOURCE 配置 Foundry 认证和资源；Bearer token 优先于 API key 与 Azure 默认凭证链。 |
+| env_aws_workspace_endpoint | 核心能力 | AWS Claude Platform 工作区与端点环境变量 | proprietary-all-rights-reserved | ANTHROPIC_AWS_API_KEY、AWS_BASE_URL、AWS_WORKSPACE_ID 配置 Claude Platform on AWS；工作区 ID 随每个请求发送，AWS API key 优先于 AWS SigV4。 |
+| env_google_cloud_workspace | 核心能力 | Google Cloud Anthropic Managed 工作区环境变量 | proprietary-all-rights-reserved | ANTHROPIC_GOOGLE_CLOUD_BASE_URL、LOCATION、PROJECT、WORKSPACE_ID 配置 Google Cloud 托管 Claude Models 的端点、区域、项目和工作区；无独立 base URL 时工作区 ID 为必需。 |
+| env_bedrock_region_tier | 核心能力 | Bedrock 区域前缀与服务等级环境变量 | proprietary-all-rights-reserved | ANTHROPIC_BEDROCK_REGION_PREFIX 指定优先尝试的跨区域推理 profile 前缀；ANTHROPIC_BEDROCK_SERVICE_TIER 选择 default、flex 或 priority 服务等级。 |
+| env_model_alias_picker_option | 核心能力 | 模型别名与自定义 /model 选择器环境变量 | proprietary-all-rights-reserved | ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL 及对应描述、名称、能力变量固定别名模型；CUSTOM_MODEL_OPTION 系列把非标准或网关模型加入 /model 选择器。 |
+| env_claude_profile | 核心能力 | ANTHROPIC_PROFILE 认证配置文件 | proprietary-all-rights-reserved | 按 ant auth login 或无 API key 控制台登录创建的 Anthropic profile 名称选择认证身份；用于认证优先级解析。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5677,6 +5685,15 @@
 | Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH | 受边界约束 | Tool search on-demand deferral, discovery optimization and deployment limits | Model and platform tool-search defaults anchored to existing deferral/limit entry. |
 | Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests | 集成 | Todo lifecycle states and structured progress-change observation | Todo creation conditions anchored to existing todo lifecycle/progress observation entry. |
 | Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates | 集成 | TaskUpdate 任务状态更新工具 | Task-list consistency fix anchored to existing TaskUpdate tool entry. |
+| ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | 经由协议连通 | Claude Model / Managed Model Channel | env-vars: custom headers attach to outgoing API requests |
+| ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | credential, tenant, routing or behavior headers require approval under server-managed settings |
+| Workload Identity Federation 联邦身份环境变量 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | federation rule, organization and workspace identifiers resolve under authentication policy |
+| Microsoft Foundry 认证与端点环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Foundry credentials and resource endpoint configure a third-party managed provider |
+| AWS Claude Platform 工作区与端点环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | AWS Claude Platform key, endpoint and workspace identify the managed provider channel |
+| Google Cloud Anthropic Managed 工作区环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Google Cloud project, location and workspace identify the managed provider channel |
+| Bedrock 区域前缀与服务等级环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Bedrock region prefix and service tier configure the managed Bedrock inference channel |
+| 模型别名与自定义 /model 选择器环境变量 | 暴露能力 | Claude Model / Managed Model Channel | alias and custom option variables expose selectable model entries to the /model picker |
+| ANTHROPIC_PROFILE 认证配置文件 | 受边界约束 | 命令行 --settings 会话级覆盖 | profile selection participates in authentication precedence alongside CLI and session configuration |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

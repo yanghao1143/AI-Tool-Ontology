@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**1998** 个实例、**3653** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2006** 个实例、**3662** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1000,6 +1000,13 @@
 | doc_otel_telemetry_enable_and_exporter_selection | Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected | official-document-derived-entry | Official observability documentation: telemetry is off until CLAUDE_CODE_ENABLE_TELEMETRY=1 is set and at least one exporter is configured. The common configuration sends traces, metrics and events over OTLP HTTP to a collector; SDK per-call env options can pass the exporter configuration to the CLI child process. This records the enablement boundary, not collector credentials or internal telemetry payloads. |
 | doc_otel_service_name_and_resource_attributes | OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event | official-document-derived-entry | Official observability documentation: the CLI defaults service.name to claude-code. Several agents or SDK services sharing one collector can override the service name and attach deployment metadata through OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES; these values are applied as OpenTelemetry resource attributes on every span, metric and event the agent emits. |
 | doc_tool_search_model_support_and_platform_defaults | Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH | official-document-derived-entry | Official tool-search documentation: tool search is on by default. Models on the SDK unsupported-model list load definitions upfront and no ENABLE_TOOL_SEARCH value overrides that. On Google Cloud Agent Platform, Opus 4.5, Sonnet 4.5, Haiku 4.5 and later default to tool search; earlier platform models load definitions upfront because their serving stack rejects the required beta header, and ENABLE_TOOL_SEARCH cannot override this. |
+| env_custom_request_headers | ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | proprietary-all-rights-reserved | 请求头以 Name: Value 形式配置；多行用换行分隔；非法字符会定位到对应请求头配对；凭证、组织、租户、路由或 API 行为头属于需审批的服务托管设置。 |
+| env_foundry_credential_endpoint | Microsoft Foundry 认证与端点环境变量 | proprietary-all-rights-reserved | ANTHROPIC_FOUNDRY_API_KEY、FOUNDRY_AUTH_TOKEN、FOUNDRY_BASE_URL 或 FOUNDRY_RESOURCE 配置 Foundry 认证和资源；Bearer token 优先于 API key 与 Azure 默认凭证链。 |
+| env_aws_workspace_endpoint | AWS Claude Platform 工作区与端点环境变量 | proprietary-all-rights-reserved | ANTHROPIC_AWS_API_KEY、AWS_BASE_URL、AWS_WORKSPACE_ID 配置 Claude Platform on AWS；工作区 ID 随每个请求发送，AWS API key 优先于 AWS SigV4。 |
+| env_google_cloud_workspace | Google Cloud Anthropic Managed 工作区环境变量 | proprietary-all-rights-reserved | ANTHROPIC_GOOGLE_CLOUD_BASE_URL、LOCATION、PROJECT、WORKSPACE_ID 配置 Google Cloud 托管 Claude Models 的端点、区域、项目和工作区；无独立 base URL 时工作区 ID 为必需。 |
+| env_bedrock_region_tier | Bedrock 区域前缀与服务等级环境变量 | proprietary-all-rights-reserved | ANTHROPIC_BEDROCK_REGION_PREFIX 指定优先尝试的跨区域推理 profile 前缀；ANTHROPIC_BEDROCK_SERVICE_TIER 选择 default、flex 或 priority 服务等级。 |
+| env_model_alias_picker_option | 模型别名与自定义 /model 选择器环境变量 | proprietary-all-rights-reserved | ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL 及对应描述、名称、能力变量固定别名模型；CUSTOM_MODEL_OPTION 系列把非标准或网关模型加入 /model 选择器。 |
+| env_claude_profile | ANTHROPIC_PROFILE 认证配置文件 | proprietary-all-rights-reserved | 按 ant auth login 或无 API key 控制台登录创建的 Anthropic profile 名称选择认证身份；用于认证优先级解析。 |
 
 ## 安全与许可边界
 
@@ -1104,6 +1111,7 @@
 | doc_sdk_custom_tool_error_is_error_raw_exception | Custom tool error: caught isError result versus uncaught raw exception continuation | official-document-derived-entry | Agent SDK custom-tools documentation: the in-process MCP server catches an uncaught handler exception and returns the raw exception message as an error result; the agent loop continues. A handler that catches the failure and returns isError: true composes the message Claude reads, allowing added context. The error report determines wording, not whether the query fails. |
 | doc_sdk_session_store_optional_delete_cascade | SessionStore delete: main-key cascade to subkeys and summary; omission is append-only no-op | official-document-derived-entry | Session-storage documentation: the optional delete method removes the main key, all subkeys for that session, and the summary entry so a deleted session disappears from listSessionSummaries. If delete is omitted, deletion is a no-op, which suits append-only backends; retention remains adapter-managed. |
 | entry_2_1_332_retired_model_step_down_warning | Retired Foundry models stop step-downs above them; pinned retired model warns | official-changelog-derived-entry | Changelog 2.1.332: Microsoft Foundry treats Claude Sonnet 4, Opus 4 and Opus 4.1 as retired, so model step-downs stop above those versions and a pin to a retired model warns. The entry records retirement status and selection boundary; it does not expose deployment credentials or internal model identifiers beyond public release names. |
+| env_workload_identity_federation | Workload Identity Federation 联邦身份环境变量 | proprietary-all-rights-reserved | ANTHROPIC_FEDERATION_RULE_ID 与 ANTHROPIC_ORGANIZATION_ID 配对用于 Workload Identity Federation；ANTHROPIC_WORKSPACE_ID 在联邦规则覆盖多个工作区时指定目标工作区。 |
 
 ## 模型与托管服务
 
@@ -5569,6 +5577,15 @@
 | Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH | constrained_by | Tool search on-demand deferral, discovery optimization and deployment limits | Model and platform tool-search defaults anchored to existing deferral/limit entry. |
 | Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests | integrates_with | Todo lifecycle states and structured progress-change observation | Todo creation conditions anchored to existing todo lifecycle/progress observation entry. |
 | Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates | integrates_with | TaskUpdate 任务状态更新工具 | Task-list consistency fix anchored to existing TaskUpdate tool entry. |
+| ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | connects via | Claude Model / Managed Model Channel | env-vars: custom headers attach to outgoing API requests |
+| ANTHROPIC_CUSTOM_HEADERS 自定义请求头 | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | credential, tenant, routing or behavior headers require approval under server-managed settings |
+| Workload Identity Federation 联邦身份环境变量 | constrained by | 托管设置 managed-settings.json / MDM / 控制台 | federation rule, organization and workspace identifiers resolve under authentication policy |
+| Microsoft Foundry 认证与端点环境变量 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Foundry credentials and resource endpoint configure a third-party managed provider |
+| AWS Claude Platform 工作区与端点环境变量 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | AWS Claude Platform key, endpoint and workspace identify the managed provider channel |
+| Google Cloud Anthropic Managed 工作区环境变量 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Google Cloud project, location and workspace identify the managed provider channel |
+| Bedrock 区域前缀与服务等级环境变量 | integrates with | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Bedrock region prefix and service tier configure the managed Bedrock inference channel |
+| 模型别名与自定义 /model 选择器环境变量 | exposes | Claude Model / Managed Model Channel | alias and custom option variables expose selectable model entries to the /model picker |
+| ANTHROPIC_PROFILE 认证配置文件 | constrained by | 命令行 --settings 会话级覆盖 | profile selection participates in authentication precedence alongside CLI and session configuration |
 
 ## 边界规则
 
