@@ -29414,6 +29414,449 @@
         "setting_key": "includeGitInstructions",
         "default": true
       }
+    },
+    {
+      "id": "setting_policy_helper_executable",
+      "class": "PermissionBoundary",
+      "label": "policyHelper: startup executable derives managed session policy",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: policyHelper runs a deployed executable before the first prompt and treats its emitted output as this session's managed settings. It derives policy from device posture, identity, or a remote service instead of a static file; the object contains path, timeoutMs, and refreshIntervalMs. The helper runs only from macOS plist, Windows HKLM registry, or a managed settings file, and server-managed settings delivered at launch take precedence.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "fields": [
+          "path",
+          "timeoutMs",
+          "refreshIntervalMs"
+        ],
+        "scope": "Managed"
+      }
+    },
+    {
+      "id": "setting_http_hook_allowed_env_vars",
+      "class": "SecurityBoundary",
+      "label": "httpHookAllowedEnvVars lists environment variables an HTTP hook may expose",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: an HTTP hook can place an environment variable value in a request header only when both the hook's own allowedEnvVars and this setting's merged list name it. Arrays merge across settings files; managed settings can cover organization-deployed hooks. This records the credential/header exposure boundary, not hook internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "array of environment variable names",
+        "merge": "across settings files"
+      }
+    },
+    {
+      "id": "setting_http_hook_allowed_urls",
+      "class": "SecurityBoundary",
+      "label": "allowedHttpHookUrls restricts HTTP hook target URL patterns",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this setting limits which URLs HTTP hooks can target. A covered hook runs only when its URL matches a wildcard pattern in the list merged across settings files; unset means no URL restriction. It constrains outbound hook destinations rather than hook script execution details.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "array of URL patterns",
+        "wildcard": "*"
+      }
+    },
+    {
+      "id": "setting_mcp_allow_managed_only",
+      "class": "PermissionBoundary",
+      "label": "allowManagedMcpServersOnly locks the MCP allowlist to managed settings",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: when true, allowedMcpServers is read from managed settings alone and user, project, and local allowlists are ignored. deniedMcpServers still merges from every settings scope, so users may continue to block servers for themselves. The setting prevents a user's own settings from broadening what the managed allowlist permits.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "denylist_scope": "merges from every settings scope"
+      }
+    },
+    {
+      "id": "setting_mcp_denied_servers",
+      "class": "PermissionBoundary",
+      "label": "deniedMcpServers blocks matching MCP servers from any defined source",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: deniedMcpServers refuses a matching server wherever it is defined, including plugin servers, --mcp-config servers, managed-mcp.json servers, managedMcpServers entries, and fetched claude.ai connectors. In-process type:sdk servers are exempt because the starting application registers them. Each entry matches by serverName, exact serverCommand arguments, or wildcard serverUrl; denylist entries merge across files and allowManagedMcpServersOnly does not change that.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "match": [
+          "serverName",
+          "serverCommand",
+          "serverUrl"
+        ],
+        "exempt": [
+          "type: sdk in-process servers"
+        ]
+      }
+    },
+    {
+      "id": "setting_mcp_managed_servers",
+      "class": "Capability",
+      "label": "managedMcpServers distributes remote MCP servers from managed settings",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: managedMcpServers provides remote MCP servers to every user from managed settings. Users keep servers they added themselves and cannot edit or remove the managed entries. Entries follow the .mcp.json http or sse shape, with a required https URL and optional headers, oauth, and other transport options; invalid entries are dropped.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "transport": [
+          "http",
+          "sse"
+        ],
+        "required_url_scheme": "https"
+      }
+    },
+    {
+      "id": "setting_project_mcp_servers_approve_all",
+      "class": "PermissionBoundary",
+      "label": "enableAllProjectMcpServers approves every project .mcp.json server without prompting",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Boolean approves every MCP server defined in project .mcp.json files without a prompt. Claude Code writes it to .claude/settings.local.json after an approval-dialog choice. In an untrusted folder, honored sources are user settings, managed settings, and --settings; the shared project file is ignored for this session and CLI listing/get commands.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "settings_file": ".claude/settings.local.json"
+      }
+    },
+    {
+      "id": "setting_project_mcp_servers_enabled",
+      "class": "PermissionBoundary",
+      "label": "enabledMcpjsonServers approves named project .mcp.json servers on connection",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this array approves specific servers defined in project .mcp.json files so Claude Code connects without asking. Names match the server names in .mcp.json; the setting is written to .claude/settings.local.json when approved in the dialog. Untrusted-folder source precedence matches enableAllProjectMcpServers.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "type": "array of server name strings"
+      }
+    },
+    {
+      "id": "setting_project_mcp_servers_disabled",
+      "class": "PermissionBoundary",
+      "label": "disabledMcpjsonServers rejects named project .mcp.json servers before approval",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this array rejects specific servers defined in a project's .mcp.json file so Claude Code never connects or asks to approve them. A rejection in any settings file applies, including a checked-in project .claude/settings.json.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "type": "array of server name strings"
+      }
+    },
+    {
+      "id": "setting_claude_ai_mcp_connectors_allowed",
+      "class": "PermissionBoundary",
+      "label": "allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: without this key, a deployed managed-mcp.json takes exclusive control and suppresses the claude.ai connectors Claude Code fetches itself. When true, those connectors load alongside managed MCP servers. Users cannot re-enable connectors that exclusive control suppressed.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "scope": "Managed"
+      }
+    },
+    {
+      "id": "setting_workflow_keyword_trigger",
+      "class": "Capability",
+      "label": "workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword",
+      "license_status": "official-doc-derived",
+      "summary": "Official workflows/settings reference: this Boolean chooses whether typing the keyword ultracode in a prompt triggers a dynamic workflow. True triggers a workflow; false lets the word be typed without triggering one. It appears in /config as Ultracode keyword trigger and applies to any settings file scope.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "keyword": "ultracode",
+        "default": true
+      }
+    },
+    {
+      "id": "setting_plugin_suggestion_marketplaces",
+      "class": "Plugin",
+      "label": "pluginSuggestionMarketplaces names sources for contextual plugin install suggestions",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this array names marketplaces whose plugins can appear as contextual install suggestions, spinner tips, and pinned entries at the top of the /plugin Discover tab. The built-in first-party frontend-design tip is unaffected; suggestions follow each marketplace entry's relevance declaration. The setting is Managed scope.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "array of marketplace names",
+        "scope": "Managed"
+      }
+    },
+    {
+      "id": "setting_ide_auto_connect",
+      "class": "Surface",
+      "label": "autoConnectIde connects to a running IDE from an external terminal",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Boolean connects Claude Code to a running IDE automatically when started from an external terminal. Inside a VS Code or JetBrains terminal, or with --ide, connection still applies. CLAUDE_CODE_AUTO_CONNECT_IDE overrides the key for one session in either direction.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "scope": "Global config"
+      }
+    },
+    {
+      "id": "setting_ide_extension_auto_install",
+      "class": "Surface",
+      "label": "autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Boolean lets /ide install the Claude Code IDE extension in a running VS Code, Cursor, or Devin Desktop when the command runs from an external terminal. Claude Code does not install or update the extension when starting claude. CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL=1 skips one session even when the key is true.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "default": true
+      }
+    },
+    {
+      "id": "setting_required_minimum_version",
+      "class": "PermissionBoundary",
+      "label": "requiredMinimumVersion blocks startup below the organization's oldest allowed version",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Managed version string sets the oldest Claude Code version an organization allows to start. An older running version exits at startup and tells the user to update through the approved organizational method. The check runs at startup only; an already running session continues. Invalid version values are ignored.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "scope": "Managed",
+        "check_timing": "startup only"
+      }
+    },
+    {
+      "id": "setting_required_maximum_version",
+      "class": "PermissionBoundary",
+      "label": "requiredMaximumVersion blocks startup above the organization's newest allowed version",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Managed version string sets the newest Claude Code version an organization allows to start. A newer running version exits at startup and directs the user to an approved installation; claude install <version> may also work. The check runs at startup only, and invalid version values are ignored.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "scope": "Managed",
+        "check_timing": "startup only"
+      }
+    },
+    {
+      "id": "setting_webfetch_skip_preflight",
+      "class": "SecurityBoundary",
+      "label": "skipWebFetchPreflight skips the per-hostname WebFetch domain safety check",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: the WebFetch domain safety check normally sends each requested hostname to api.anthropic.com before fetching. This Boolean skips that check in environments that block traffic to Anthropic, such as restrictive-egress Bedrock, Agent Platform, or Foundry deployments. False or unset runs the check before the first fetch to each hostname in a session, and again after a blocked or failed earlier check.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "check_target": "hostname before first fetch"
+      }
+    },
+    {
+      "id": "setting_feedback_survey_rate",
+      "class": "Capability",
+      "label": "feedbackSurveyRate controls session quality survey appearance probability",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this number between 0 and 1 sets the probability an eligible session quality survey appears; zero keeps the survey from appearing. Unset uses Anthropic's remote rate, or the built-in 0.005 on Bedrock, Agent Platform, and Foundry, which do not receive remote configuration. CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1 turns the survey off for one session regardless of the rate.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "number",
+        "range": "0 to 1",
+        "built_in_platform_rate": 0.005
+      }
+    },
+    {
+      "id": "setting_desktop_transcript_cleanup_days",
+      "class": "Session",
+      "label": "desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this age-limit-in-days setting applies to transcripts of sessions the user started or most recently continued in Claude Desktop or Cowork. Without it, transcripts are kept at any age except documented deleted-session cases. A transcript is deleted only after it is older than both this limit and cleanupPeriodDays; with cleanupPeriodDays at its default 30, a seven-day value still retains 30 days. The key is User or Managed scope and ignored in project/local settings.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "whole number of days",
+        "minimum": 0,
+        "combined_with": "cleanupPeriodDays"
+      }
+    },
+    {
+      "id": "setting_desktop_ssh_host_allowlist",
+      "class": "PermissionBoundary",
+      "label": "sshHostAllowlist restricts Desktop SSH session host patterns",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: only the Desktop app reads this Managed array; the CLI does not. Patterns are case-insensitive: * matches any host, *.example.com matches the host and subdomains, otherwise matching is exact after ~/.ssh/config resolution. An empty array turns SSH sessions off. Since Claude Desktop v3.1623.0, jump hosts must also match a pattern. Server-managed deployments should mirror the list on each computer.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "array of hostname patterns",
+        "scope": "Managed",
+        "cli_reads": false
+      }
+    },
+    {
+      "id": "setting_desktop_ssh_configs",
+      "class": "IntegrationArtifact",
+      "label": "sshConfigs distributes shared Desktop SSH connections to a team",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: sshConfigs adds SSH connections to the Desktop environment selector. Administrators use it to distribute shared connections; users may select a managed connection and set their own worktree folder, but cannot edit other fields or delete it in the app. Each object requires id, name, and sshHost, with optional sshPort and sshIdentityFile; the desktop app reads User or Managed scope.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "required": [
+          "id",
+          "name",
+          "sshHost"
+        ],
+        "optional": [
+          "sshPort",
+          "sshIdentityFile"
+        ]
+      }
+    },
+    {
+      "id": "setting_away_summary_enabled",
+      "class": "Session",
+      "label": "awaySummaryEnabled shows a one-line session recap after returning from away",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Boolean shows a one-line session recap when the user returns to the terminal after a few minutes away; false, or disabling Session recap in /config, stops it. CLAUDE_CODE_ENABLE_AWAY_SUMMARY overrides the key for one session in either direction.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "default": "on when unset"
+      }
+    },
+    {
+      "id": "setting_input_needed_push_notification",
+      "class": "Tool",
+      "label": "inputNeededNotifEnabled pushes a phone notification when input is waiting",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Boolean sends a phone push notification when a permission prompt or question waits for user input. In a local session, notifications are sent only while Remote Control is connected. It appears in /config as Push when actions required; older versions may leave a value in ~/.claude.json.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "local_session_condition": "Remote Control connected"
+      }
+    },
+    {
+      "id": "setting_deep_link_registration_disabled",
+      "class": "SecurityBoundary",
+      "label": "disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this string value stops Claude Code from registering the claude-cli:// protocol handler with the operating system. Deep links let external tools open a Claude Code session with a pre-filled prompt; the setting suits environments where handler registration is restricted or managed separately. Unset means Claude Code registers the handler.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "value": "disable",
+        "protocol": "claude-cli://"
+      }
+    },
+    {
+      "id": "setting_desktop_local_sessions_disabled",
+      "class": "PermissionBoundary",
+      "label": "disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Managed Boolean turns off Code sessions that run on the device in the desktop app, for deployments where developers should work on remote machines over SSH. The local computer entry and Windows WSL entry are grayed out and unselectable; new sessions default to the first configured SSH connection; the app refuses to start or resume an on-device session, including an SSH connection back to the same machine. Other-host SSH and cloud sessions are unaffected; the CLI ignores the key.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "scope": "Managed",
+        "cli_reads": false
+      }
+    },
+    {
+      "id": "setting_desktop_browser_external_navigation_disabled",
+      "class": "PermissionBoundary",
+      "label": "disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Managed Boolean disables external browsing in the desktop app Browser pane for people and Claude alike; localhost dev-server previews keep working. HTML previews in SSH and WSL sessions still open, but do not run scripts. Only JSON true takes effect; the desktop app reads the key and the terminal CLI ignores it.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "scope": "Managed",
+        "cli_reads": false
+      }
+    },
+    {
+      "id": "setting_desktop_browser_external_page_tools_disabled",
+      "class": "PermissionBoundary",
+      "label": "browserExternalPageTools stops Claude tools from acting on external desktop Browser pages",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Managed string disables Claude's tools for reading or acting on external pages in the desktop app Browser pane. People in the organization can still open external sites themselves, and local dev-server previews keep working. The desktop app reads the key; the terminal CLI ignores it. The accepted disabled value is disabled, with disable also accepted.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "scope": "Managed",
+        "accepted_values": [
+          "disabled",
+          "disable"
+        ],
+        "cli_reads": false
+      }
+    },
+    {
+      "id": "setting_desktop_mobile_simulator_tools_disabled",
+      "class": "PermissionBoundary",
+      "label": "disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Managed Boolean blocks Claude's tools for the desktop app's iOS Simulator pane. People keep manual use of the pane; only Claude's access is removed, and nobody can turn it back on from inside the app. Only JSON true takes effect; the desktop app reads the key and the terminal CLI ignores it.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "scope": "Managed",
+        "cli_reads": false
+      }
+    },
+    {
+      "id": "setting_desktop_remote_preview_scripts_disabled",
+      "class": "SecurityBoundary",
+      "label": "disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running",
+      "license_status": "official-doc-derived",
+      "summary": "Official settings reference: this Managed Boolean keeps scripts from running when people preview an HTML file in the desktop Browser pane from an SSH or WSL session. External browsing in that pane is unaffected. The desktop app does not read the key from the remote machine or WSL distribution; earlier Desktop versions ignore it, and there disableBrowserExternalNavigation also disables external browsing.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "type": "Boolean",
+        "scope": "Managed",
+        "cli_reads": false
+      }
     }
   ],
   "relations": [
@@ -66289,6 +66732,528 @@
       "target_id": "feat_commit_attribution_off",
       "target_label": "settings attribution:false 隐藏提交与 PR 署名",
       "channel_or_note": "Git instruction inclusion gate hangs on the existing commit/PR attribution anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_policy_helper_executable",
+      "target_label": "policyHelper: startup executable derives managed session policy",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_policy_helper_executable",
+      "source_label": "policyHelper: startup executable derives managed session policy",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_managed_non_editable_source",
+      "target_label": "Managed settings non-editable deployment source boundary",
+      "channel_or_note": "Policy helper hangs on the existing managed-settings deployment source anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_http_hook_allowed_env_vars",
+      "target_label": "httpHookAllowedEnvVars lists environment variables an HTTP hook may expose",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_http_hook_allowed_env_vars",
+      "source_label": "httpHookAllowedEnvVars lists environment variables an HTTP hook may expose",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_http_hook_endpoint",
+      "target_label": "HTTP Hook 远端端点处理器（HTTP hooks）",
+      "channel_or_note": "HTTP hook environment-variable allowlist hangs on the existing HTTP hook endpoint anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_http_hook_allowed_urls",
+      "target_label": "allowedHttpHookUrls restricts HTTP hook target URL patterns",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_http_hook_allowed_urls",
+      "source_label": "allowedHttpHookUrls restricts HTTP hook target URL patterns",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_http_hook_endpoint",
+      "target_label": "HTTP Hook 远端端点处理器（HTTP hooks）",
+      "channel_or_note": "HTTP hook destination allowlist hangs on the existing HTTP hook endpoint anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_mcp_allow_managed_only",
+      "target_label": "allowManagedMcpServersOnly locks the MCP allowlist to managed settings",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_mcp_allow_managed_only",
+      "source_label": "allowManagedMcpServersOnly locks the MCP allowlist to managed settings",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_setting_allowed_mcp_servers",
+      "target_label": "allowedMcpServers allowlists MCP servers regardless of where the server definition appears",
+      "channel_or_note": "Managed-only MCP allowlist boundary hangs on the existing MCP allowlist anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_mcp_denied_servers",
+      "target_label": "deniedMcpServers blocks matching MCP servers from any defined source",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_mcp_denied_servers",
+      "source_label": "deniedMcpServers blocks matching MCP servers from any defined source",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "mcp_managed_config",
+      "target_label": "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单",
+      "channel_or_note": "MCP server denylist hangs on the existing managed MCP configuration anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_mcp_managed_servers",
+      "target_label": "managedMcpServers distributes remote MCP servers from managed settings",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_mcp_managed_servers",
+      "source_label": "managedMcpServers distributes remote MCP servers from managed settings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_managed_config",
+      "target_label": "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单",
+      "channel_or_note": "Managed distributed MCP server entries hang on the existing managed MCP configuration anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_project_mcp_servers_approve_all",
+      "target_label": "enableAllProjectMcpServers approves every project .mcp.json server without prompting",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_project_mcp_servers_approve_all",
+      "source_label": "enableAllProjectMcpServers approves every project .mcp.json server without prompting",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_project_server_trust_approvals",
+      "target_label": "项目 MCP Server 审批与工作区信任边界",
+      "channel_or_note": "Project-wide MCP approval gate hangs on the existing project-server trust approval anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_project_mcp_servers_enabled",
+      "target_label": "enabledMcpjsonServers approves named project .mcp.json servers on connection",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_project_mcp_servers_enabled",
+      "source_label": "enabledMcpjsonServers approves named project .mcp.json servers on connection",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_project_server_trust_approvals",
+      "target_label": "项目 MCP Server 审批与工作区信任边界",
+      "channel_or_note": "Named project MCP allowlist hangs on the existing project-server trust approval anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_project_mcp_servers_disabled",
+      "target_label": "disabledMcpjsonServers rejects named project .mcp.json servers before approval",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_project_mcp_servers_disabled",
+      "source_label": "disabledMcpjsonServers rejects named project .mcp.json servers before approval",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_project_server_trust_approvals",
+      "target_label": "项目 MCP Server 审批与工作区信任边界",
+      "channel_or_note": "Named project MCP denylist hangs on the existing project-server trust approval anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_claude_ai_mcp_connectors_allowed",
+      "target_label": "allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_claude_ai_mcp_connectors_allowed",
+      "source_label": "allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "mcp_managed_config",
+      "target_label": "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单",
+      "channel_or_note": "claude.ai connector coexistence rule hangs on the existing managed MCP configuration anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_workflow_keyword_trigger",
+      "target_label": "workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_workflow_keyword_trigger",
+      "source_label": "workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_workflow_disable_scope",
+      "target_label": "动态工作流关闭范围：个人 / 托管组织设置",
+      "channel_or_note": "Workflow keyword trigger hangs on the existing dynamic-workflow scope anchor."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_plugin_suggestion_marketplaces",
+      "target_label": "pluginSuggestionMarketplaces names sources for contextual plugin install suggestions",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_plugin_suggestion_marketplaces",
+      "source_label": "pluginSuggestionMarketplaces names sources for contextual plugin install suggestions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_marketplace",
+      "target_label": "插件市场 marketplace.json 目录仓库",
+      "channel_or_note": "Plugin suggestion marketplace allowlist hangs on the existing plugin marketplace anchor."
+    },
+    {
+      "source_id": "class:Surface",
+      "source_label": "Surface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_ide_auto_connect",
+      "target_label": "autoConnectIde connects to a running IDE from an external terminal",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_ide_auto_connect",
+      "source_label": "autoConnectIde connects to a running IDE from an external terminal",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_ide_extensions",
+      "target_label": "Claude Code IDE / Desktop / Web Surfaces",
+      "channel_or_note": "IDE auto-connect surface behavior hangs on the existing IDE/desktop/web surface product anchor."
+    },
+    {
+      "source_id": "class:Surface",
+      "source_label": "Surface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_ide_extension_auto_install",
+      "target_label": "autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_ide_extension_auto_install",
+      "source_label": "autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_ide_extensions",
+      "target_label": "Claude Code IDE / Desktop / Web Surfaces",
+      "channel_or_note": "IDE extension auto-install setting hangs on the existing IDE surface product anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_required_minimum_version",
+      "target_label": "requiredMinimumVersion blocks startup below the organization's oldest allowed version",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_required_minimum_version",
+      "source_label": "requiredMinimumVersion blocks startup below the organization's oldest allowed version",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_managed_non_editable_source",
+      "target_label": "Managed settings non-editable deployment source boundary",
+      "channel_or_note": "Managed startup version floor hangs on the existing managed-settings source anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_required_maximum_version",
+      "target_label": "requiredMaximumVersion blocks startup above the organization's newest allowed version",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_required_maximum_version",
+      "source_label": "requiredMaximumVersion blocks startup above the organization's newest allowed version",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_managed_non_editable_source",
+      "target_label": "Managed settings non-editable deployment source boundary",
+      "channel_or_note": "Managed startup version ceiling hangs on the existing managed-settings source anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_webfetch_skip_preflight",
+      "target_label": "skipWebFetchPreflight skips the per-hostname WebFetch domain safety check",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_webfetch_skip_preflight",
+      "source_label": "skipWebFetchPreflight skips the per-hostname WebFetch domain safety check",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "tool_web_fetch",
+      "target_label": "WebFetch 网页内容抓取工具",
+      "channel_or_note": "WebFetch preflight bypass boundary hangs on the existing WebFetch tool anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_feedback_survey_rate",
+      "target_label": "feedbackSurveyRate controls session quality survey appearance probability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_feedback_survey_rate",
+      "source_label": "feedbackSurveyRate controls session quality survey appearance probability",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_send_feedback",
+      "target_label": "SendFeedback 反馈草稿工具",
+      "channel_or_note": "Survey rate setting hangs on the existing feedback tool anchor."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_transcript_cleanup_days",
+      "target_label": "desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_desktop_transcript_cleanup_days",
+      "source_label": "desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "session_transcript",
+      "target_label": "本地 transcript 会话记录",
+      "channel_or_note": "Desktop transcript retention limit hangs on the existing transcript session anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_ssh_host_allowlist",
+      "target_label": "sshHostAllowlist restricts Desktop SSH session host patterns",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_desktop_ssh_host_allowlist",
+      "source_label": "sshHostAllowlist restricts Desktop SSH session host patterns",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Desktop SSH host allowlist hangs on the existing desktop surface anchor."
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_ssh_configs",
+      "target_label": "sshConfigs distributes shared Desktop SSH connections to a team",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_desktop_ssh_configs",
+      "source_label": "sshConfigs distributes shared Desktop SSH connections to a team",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Shared SSH connection configuration hangs on the existing desktop surface anchor."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_away_summary_enabled",
+      "target_label": "awaySummaryEnabled shows a one-line session recap after returning from away",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_away_summary_enabled",
+      "source_label": "awaySummaryEnabled shows a one-line session recap after returning from away",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "session_transcript",
+      "target_label": "本地 transcript 会话记录",
+      "channel_or_note": "Return recap setting hangs on the existing transcript session anchor."
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "Tool",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_input_needed_push_notification",
+      "target_label": "inputNeededNotifEnabled pushes a phone notification when input is waiting",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_input_needed_push_notification",
+      "source_label": "inputNeededNotifEnabled pushes a phone notification when input is waiting",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_push_notification",
+      "target_label": "PushNotification 桌面/手机推送通知工具",
+      "channel_or_note": "Input-needed notification gate hangs on the existing push-notification tool anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_deep_link_registration_disabled",
+      "target_label": "disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_deep_link_registration_disabled",
+      "source_label": "disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "Protocol-handler registration boundary hangs on the existing terminal surface anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_local_sessions_disabled",
+      "target_label": "disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_desktop_local_sessions_disabled",
+      "source_label": "disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "On-device desktop session lock hangs on the existing desktop surface anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_browser_external_navigation_disabled",
+      "target_label": "disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_desktop_browser_external_navigation_disabled",
+      "source_label": "disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "External browser navigation boundary hangs on the existing desktop surface anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_browser_external_page_tools_disabled",
+      "target_label": "browserExternalPageTools stops Claude tools from acting on external desktop Browser pages",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_desktop_browser_external_page_tools_disabled",
+      "source_label": "browserExternalPageTools stops Claude tools from acting on external desktop Browser pages",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Agent tool access to external pages hangs on the existing desktop surface anchor."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_mobile_simulator_tools_disabled",
+      "target_label": "disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_desktop_mobile_simulator_tools_disabled",
+      "source_label": "disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Simulator tool-access boundary hangs on the existing desktop surface anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_remote_preview_scripts_disabled",
+      "target_label": "disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "setting_desktop_remote_preview_scripts_disabled",
+      "source_label": "disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Remote HTML preview script boundary hangs on the existing desktop surface anchor."
     }
   ],
   "instance_relations": [
@@ -79953,6 +80918,267 @@
       "target_id": "setting_include_git_instructions",
       "target_label": "`includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate",
       "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_policy_helper_executable",
+      "target_label": "policyHelper: startup executable derives managed session policy",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_http_hook_allowed_env_vars",
+      "target_label": "httpHookAllowedEnvVars lists environment variables an HTTP hook may expose",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_http_hook_allowed_urls",
+      "target_label": "allowedHttpHookUrls restricts HTTP hook target URL patterns",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_mcp_allow_managed_only",
+      "target_label": "allowManagedMcpServersOnly locks the MCP allowlist to managed settings",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_mcp_denied_servers",
+      "target_label": "deniedMcpServers blocks matching MCP servers from any defined source",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_mcp_managed_servers",
+      "target_label": "managedMcpServers distributes remote MCP servers from managed settings",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_project_mcp_servers_approve_all",
+      "target_label": "enableAllProjectMcpServers approves every project .mcp.json server without prompting",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_project_mcp_servers_enabled",
+      "target_label": "enabledMcpjsonServers approves named project .mcp.json servers on connection",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_project_mcp_servers_disabled",
+      "target_label": "disabledMcpjsonServers rejects named project .mcp.json servers before approval",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_claude_ai_mcp_connectors_allowed",
+      "target_label": "allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_workflow_keyword_trigger",
+      "target_label": "workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_plugin_suggestion_marketplaces",
+      "target_label": "pluginSuggestionMarketplaces names sources for contextual plugin install suggestions",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Surface",
+      "source_label": "Surface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_ide_auto_connect",
+      "target_label": "autoConnectIde connects to a running IDE from an external terminal",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Surface",
+      "source_label": "Surface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_ide_extension_auto_install",
+      "target_label": "autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_required_minimum_version",
+      "target_label": "requiredMinimumVersion blocks startup below the organization's oldest allowed version",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_required_maximum_version",
+      "target_label": "requiredMaximumVersion blocks startup above the organization's newest allowed version",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_webfetch_skip_preflight",
+      "target_label": "skipWebFetchPreflight skips the per-hostname WebFetch domain safety check",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_feedback_survey_rate",
+      "target_label": "feedbackSurveyRate controls session quality survey appearance probability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_transcript_cleanup_days",
+      "target_label": "desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_ssh_host_allowlist",
+      "target_label": "sshHostAllowlist restricts Desktop SSH session host patterns",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_ssh_configs",
+      "target_label": "sshConfigs distributes shared Desktop SSH connections to a team",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_away_summary_enabled",
+      "target_label": "awaySummaryEnabled shows a one-line session recap after returning from away",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "Tool",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_input_needed_push_notification",
+      "target_label": "inputNeededNotifEnabled pushes a phone notification when input is waiting",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_deep_link_registration_disabled",
+      "target_label": "disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_local_sessions_disabled",
+      "target_label": "disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_browser_external_navigation_disabled",
+      "target_label": "disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_browser_external_page_tools_disabled",
+      "target_label": "browserExternalPageTools stops Claude tools from acting on external desktop Browser pages",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_mobile_simulator_tools_disabled",
+      "target_label": "disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_desktop_remote_preview_scripts_disabled",
+      "target_label": "disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
     }
   ],
   "derived_relations": [
@@ -84964,17 +86190,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 2275,
-    "relations": 4097,
+    "instances": 2304,
+    "relations": 4155,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 4425,
+    "warnings": 4474,
     "duplicate_relations": 0,
     "derived_relations": 411,
     "class_ancestor_edges": 31
   },
   "reasoner_errors": [],
-  "reasoner_warning_count": 4425
+  "reasoner_warning_count": 4474
 }
