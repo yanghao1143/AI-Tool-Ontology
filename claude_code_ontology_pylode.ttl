@@ -1741,6 +1741,25 @@ cc:doc_action_skill_prompt_invocation a cc:Skill ;
     cc:rel_integrates_with cc:ci_action_params ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
+cc:doc_advisor_model_pairing a cc:Capability ;
+    rdfs:label "Advisor common main/advisor model pairings" ;
+    rdfs:comment "Sonnet+Opus、Sonnet+Fable、Haiku+Opus、Opus+Opus 等组合在成本、规划能力与独立复核强度间取舍。" ;
+    cc:attribute_feature_area "advisor" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "主模型与 advisor 模型配对经由 Claude 模型服务通道调用" ;
+    cc:rel_integrates_with cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/advisor.md" .
+
+cc:doc_advisor_toggle_prompt_cache a cc:Capability ;
+    rdfs:label "Advisor toggle preserves main-model prompt cache prefix" ;
+    rdfs:comment "会话中开启或关闭 advisor 不使主模型 prompt cache 失效；缓存前缀保留，advisor 指引进入后续 transcript。" ;
+    cc:attribute_depends_on "prompt caching" ;
+    cc:attribute_feature_area "advisor" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_depends_on "缓存前缀保留与 advisor 调用读取依赖模型服务的提示缓存行为" ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/advisor.md" .
+
 cc:doc_agent_team_compare_subagents a cc:Capability ;
     rdfs:label "Agent Teams 与 Subagents 并行模型适用边界比较" ;
     rdfs:comment "两者都可并行工作：Subagents 由主代理派生并回报结果；Agent Teams 通过共享任务列表协调队友。无团队的分离会话消息协作应走跨会话消息机制。" ;
@@ -2367,6 +2386,113 @@ cc:doc_memory_shared_file_cross_tool_migration a cc:MemoryFile ;
     cc:note_integrates_with "跨工具指令共享与迁移挂到记忆文件索引。" ;
     cc:rel_integrates_with cc:mem_memory_md_index ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:doc_mod_background_prompt_submit a cc:Capability ;
+    rdfs:label "Mod background job $.prompt.submit starts a new idle session turn" ;
+    rdfs:comment "后台任务发现需要 Claude 关注的事项时，可用 $.prompt.submit 提交文本；会话空闲后开启新回合；默认发送者句子标明 mod。" ;
+    cc:attribute_api "$.prompt.submit" ;
+    cc:attribute_feature_area "mods" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "后台任务提交 prompt 是 Mod 模块启动新回合的接口" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
+
+cc:doc_mod_background_timer_jobs a cc:Capability ;
+    rdfs:label "Mod background timer jobs via $.clock.every and $.clock.after" ;
+    rdfs:comment "跨事件存活的工作使用 session.start 启动定时器；$.clock.every 与 $.clock.after 替代 setInterval/setTimeout，延迟单位毫秒，返回可 cancel 的定时器。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_timer_api "['$.clock.every', '$.clock.after']" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "定时器后台工作属于 Mod Hook 模块跨事件能力" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
+
+cc:doc_mod_dialog_hold_toasts a cc:Capability ;
+    rdfs:label "Mod dialog holdToasts delays notifications while decision pane shows" ;
+    rdfs:comment "$.ui.open 对对话框传 holdToasts:true 时，toast 在用户决策期间不显示；终端中保持条件为该 pane 正在显示，等待结束后再展示。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_ui_api "$.ui.open" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "toast 延迟显示属于 Mod 界面行为机制" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:doc_mod_event_matcher_filter a cc:Capability ;
+    rdfs:label "Mod event matcher filter narrows on() hook event handling" ;
+    rdfs:comment "Hook 通过 on 的第二个参数 matcher 只处理匹配事件；字段可为单值、允许值数组或正则；所有字段匹配后才运行。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_hook_api "on(event, matcher, hook)" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "matcher 是 Mod 插件 Hook 模块的事件过滤参数" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
+
+cc:doc_mod_interrupt_queue_drop_boundary a cc:SecurityBoundary ;
+    rdfs:label "Mod post-interruption queued prompt/command drop boundary" ;
+    rdfs:comment "Esc 或 Stop 中断运行回合后，新会话工作在下次用户输入前被拒绝；排队中的 prompt 返回 drop 原因，排队命令被拒绝并报错；例外接口按版本规则处理。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_interrupt_signals "['Esc', 'Stop']" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_constrained_by "中断后队列丢弃规则受会话权限与任务生命周期边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
+
+cc:doc_mod_middleware_chain_order a cc:Capability ;
+    rdfs:label "Mod hook middleware chain execution order and outer mod" ;
+    rdfs:comment "同一事件的 Hook 组成中间件链；每个 mod 的 next 调用下一个 mod，最后到达 Claude Code 自身行为；首个 mod 在最外层，先看到事件并决定其他 mod 是否运行。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "中间件链顺序描述 Mod Hook 模块的执行层关系" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
+
+cc:doc_mod_pane_keyboard_focus_hotkey a cc:Capability ;
+    rdfs:label "Mod pane keyboard focus, autoFocus and control hotkey rules" ;
+    rdfs:comment "Pane 可经 focus:true、Ctrl+X 然后 Tab 或点击获得焦点；hotkey 为一位数字或小写字母；控件焦点与热键规则按官方界面接口处理。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "Pane 焦点与控件热键属于 Mod 界面交互规则" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:doc_mod_theme_backdrop_render a cc:Capability ;
+    rdfs:label "Mod theme backdrop and Backdrop render site" ;
+    rdfs:comment "$.theme.set 设置 backdrop 后需在 Backdrop render site 绘制背景；$.theme.clear 移除任一 mod 的背景；终端不绘制背景。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_render_site "Backdrop" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "背景主题与渲染站点属于 Mod 界面绘制机制" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:doc_mod_theme_sound_lifecycle a cc:Capability ;
+    rdfs:label "Mod theme sound layers and session cue lifecycle" ;
+    rdfs:comment "sound 由桌面端合成；ambience 在窗口聚焦时播放，10 分钟无输入暂停并在下次输入恢复；cues 对应发送消息、工具调用、压缩与回合完成等时刻。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "主题声音生命周期属于 Mod 界面与主题能力" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:doc_mod_tool_call_pending_approval a cc:PermissionBoundary ;
+    rdfs:label "Mod tool.call hook pending approval before user decision" ;
+    rdfs:comment "tool.call Hook 可在调用 next 或返回前等待；工具调用保持挂起，再由 $.ui.ask 向用户展示选项并解析所选标签。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_hook_event "tool.call" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_constrained_by "挂起工具调用等待用户审批属于权限沙箱与审批边界" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
+
+cc:doc_mod_tool_check_readonly_flag a cc:Capability ;
+    rdfs:label "Mod tool.check e.isReadOnly read-only tool-call report" ;
+    rdfs:comment "e.isReadOnly 为工具报告的只读标志；Read/Grep/Glob/WebSearch 报告只读，Bash 与 MCP 工具按命令检查或 readOnlyHint 标注。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_hook_event "tool.check" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "只读标志由 tool.check Mod Hook 模块读取并报告" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
 cc:doc_monitor_websocket_host_deny_boundary a cc:SecurityBoundary ;
     rdfs:label "Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界" ;
@@ -3472,6 +3598,26 @@ cc:doc_tool_web_fetch_subagent_model_and_disable a cc:CodingAgent ;
     cc:note_integrates_with "WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。" ;
     cc:rel_integrates_with cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_ultrareview_diff_size_limit a cc:Capability ;
+    rdfs:label "UltraReview diff size limit and empty-diff fallback" ;
+    rdfs:comment "审查前检查 diff；默认 500 个变更文件与 8000 行上限；空 diff 拒绝并命名比较基准；超限拒绝时给出规模与热点文件。" ;
+    cc:attribute_feature_area "ultrareview" ;
+    cc:attribute_official_page "https://code.claude.com/docs/en/ultrareview.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "审查规模门槛与后台审查任务跟踪同属 UltraReview 流程" ;
+    cc:rel_integrates_with cc:doc_ultrareview_running_review_task ;
+    cc:source "https://code.claude.com/docs/en/ultrareview.md" .
+
+cc:doc_ultrareview_workspace_trust_flag a cc:PermissionBoundary ;
+    rdfs:label "UltraReview --trust-workspace one-run folder trust boundary" ;
+    rdfs:comment "运行前信任文件夹只在代码可信时接受；CI 或输出到文件等无法询问场景会以 Workspace not trusted 退出；单次信任标志不延续到后续运行。" ;
+    cc:attribute_feature_area "ultrareview" ;
+    cc:attribute_one_run_flag "--trust-workspace" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "文件夹信任与单次信任标志受工作区权限沙箱边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/ultrareview.md" .
 
 cc:doc_workflow_audit_many_files a cc:Capability ;
     rdfs:label "动态工作流：逐文件审计同类问题并交叉验证" ;
@@ -12334,6 +12480,16 @@ cc:doc_team_task_assign_claim_dependency a cc:Capability ;
     cc:rel_integrates_with cc:team_mailbox ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:doc_ultrareview_running_review_task a cc:Session ;
+    rdfs:label "UltraReview background running review tracked by /tasks" ;
+    rdfs:comment "审查通常 5–15 分钟，作为后台任务运行；保留会话到完成才能向 PR 发布结果；可在 /tasks 查看、打开详情或停止。" ;
+    cc:attribute_feature_area "ultrareview" ;
+    cc:attribute_task_ui "/tasks" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "后台任务跟踪对应 Mod/插件运行态面板与任务清单机制" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/ultrareview.md" .
+
 cc:doc_workflow_capability_self_query a cc:Capability ;
     rdfs:label "能力：查询自身功能与文档限制" ;
     rdfs:comment "代理可回答自身特性与限制；答案查阅当前 Claude Code 公开文档，不局限于本机运行版本。" ;
@@ -14603,13 +14759,6 @@ cc:cli_cmd_auth_status a cc:Capability ;
     cc:note_constrained_by "认证状态查询属于网络与外部服务边界" ;
     cc:rel_constrained_by cc:boundary_network .
 
-cc:feat_mods a cc:Capability ;
-    rdfs:label "Claude Mods 插件深度行为修改机制" ;
-    rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "Mods 依托插件打包体系加载" ;
-    cc:rel_integrates_with cc:plugin_bundle .
-
 cc:feat_otel_prompt_text a cc:Capability ;
     rdfs:label "OpenTelemetry user_prompt prompt_text 字段" ;
     rdfs:comment "2.1.287 新增 prompt_text，供嵌套点键后端；与 prompt 同级丢弃或脱敏" ;
@@ -14697,18 +14846,6 @@ cc:plugin_load_layers a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "加载层级配合设置优先级栈" ;
     cc:rel_integrates_with cc:settings_precedence .
-
-cc:plugin_mod_hooks_module a cc:Capability ;
-    rdfs:label "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）" ;
-    rdfs:comment "Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。" ;
-    cc:attribute_area "plugin-mod" ;
-    cc:attribute_implementation "javascript-hooks-module" ;
-    cc:licenseStatus "public-docs-derived" ;
-    cc:note_integrates_with "Mod 作为插件打包单元内的钩子模块组件加载",
-        "You should know 是内置 Mod 形态的监督侧代理示例" ;
-    cc:rel_integrates_with cc:feat_you_should_know,
-        cc:plugin_bundle ;
-    cc:source "https://code.claude.com/docs/en/plugins" .
 
 cc:sa_scope a cc:Capability ;
     rdfs:label "子代理作用域：用户/项目/托管/插件/CLI 临时" ;
@@ -15156,6 +15293,13 @@ cc:claude_code_ide_extensions a cc:Product ;
     cc:source "https://code.claude.com",
         "https://code.claude.com/docs/en" .
 
+cc:feat_mods a cc:Capability ;
+    rdfs:label "Claude Mods 插件深度行为修改机制" ;
+    rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Mods 依托插件打包体系加载" ;
+    cc:rel_integrates_with cc:plugin_bundle .
+
 cc:hook_lifecycle a cc:Capability ;
     rdfs:label "Hooks 生命周期钩子" ;
     rdfs:comment "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。" ;
@@ -15163,6 +15307,18 @@ cc:hook_lifecycle a cc:Capability ;
     cc:note_constrained_by "Hook 在权限闸门前后拦截或记录工具动作" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:plugin_mod_hooks_module a cc:Capability ;
+    rdfs:label "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）" ;
+    rdfs:comment "Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。" ;
+    cc:attribute_area "plugin-mod" ;
+    cc:attribute_implementation "javascript-hooks-module" ;
+    cc:licenseStatus "public-docs-derived" ;
+    cc:note_integrates_with "Mod 作为插件打包单元内的钩子模块组件加载",
+        "You should know 是内置 Mod 形态的监督侧代理示例" ;
+    cc:rel_integrates_with cc:feat_you_should_know,
+        cc:plugin_bundle ;
+    cc:source "https://code.claude.com/docs/en/plugins" .
 
 cc:session_transcript_storage a cc:MemoryFile ;
     rdfs:label "Transcript 存储位置与保留配置" ;
@@ -16046,6 +16202,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_mcp_project_server_trust_approvals,
         cc:doc_mcp_tool_call_timeout,
         cc:doc_memory_retention_sweep_boundary,
+        cc:doc_mod_tool_call_pending_approval,
         cc:doc_non_utf8_file_edit_refusal,
         cc:doc_perforce_readonly_file_guard,
         cc:doc_perm_bash_exec_wrapper_find_actions,
@@ -16079,6 +16236,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_team_message_consent_boundary,
         cc:doc_team_split_pane_tool_rule_boundary,
         cc:doc_tool_enter_worktree_external_path_approval,
+        cc:doc_ultrareview_workspace_trust_flag,
         cc:doc_workflow_plan_approval,
         cc:doc_worktree_git_redirect_block,
         cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
@@ -16277,6 +16435,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_local_app_data_cleanup,
         cc:doc_lsp_plugin_server_install_boundary,
         cc:doc_mcp_proxy_auth_header_boundary,
+        cc:doc_mod_interrupt_queue_drop_boundary,
         cc:doc_monitor_websocket_host_deny_boundary,
         cc:doc_network_egress_default_deny,
         cc:doc_network_proxy_authorization_source,
@@ -16366,6 +16525,7 @@ cc:Session a owl:Class ;
         cc:doc_team_task_status_lag_limit,
         cc:doc_tool_background_command_lifecycle,
         cc:doc_tool_end_conversation_lock_noninteractive_exit,
+        cc:doc_ultrareview_running_review_task,
         cc:doc_worktree_parallel_isolated_sessions,
         cc:doc_worktree_transcript_follows_checkout,
         cc:entry_2_1_289_remote_env_cloud_session_limit,
@@ -16757,6 +16917,8 @@ cc:Capability a owl:Class ;
         cc:code_review_max_findings_cli,
         cc:ctx_compact_clear,
         cc:ctx_session_transcript,
+        cc:doc_advisor_model_pairing,
+        cc:doc_advisor_toggle_prompt_cache,
         cc:doc_agent_team_compare_subagents,
         cc:doc_agent_team_context_communication,
         cc:doc_agent_team_token_usage_boundary,
@@ -16782,6 +16944,15 @@ cc:Capability a owl:Class ;
         cc:doc_hook_session_start_reload_skills,
         cc:doc_mcp_oauth_metadata_override,
         cc:doc_mcp_oauth_preconfigured_client,
+        cc:doc_mod_background_prompt_submit,
+        cc:doc_mod_background_timer_jobs,
+        cc:doc_mod_dialog_hold_toasts,
+        cc:doc_mod_event_matcher_filter,
+        cc:doc_mod_middleware_chain_order,
+        cc:doc_mod_pane_keyboard_focus_hotkey,
+        cc:doc_mod_theme_backdrop_render,
+        cc:doc_mod_theme_sound_lifecycle,
+        cc:doc_mod_tool_check_readonly_flag,
         cc:doc_notebook_replace_cell_output_cleared,
         cc:doc_permission_prompt_comment,
         cc:doc_prompt_cache_layer_ordering,
@@ -16816,6 +16987,7 @@ cc:Capability a owl:Class ;
         cc:doc_tool_foreground_auto_background_directory_cwd,
         cc:doc_tool_glob_grep_platform_availability,
         cc:doc_tool_grep_ripgrep_modes,
+        cc:doc_ultrareview_diff_size_limit,
         cc:doc_workflow_audit_many_files,
         cc:doc_workflow_capability_self_query,
         cc:doc_workflow_disable_scope,

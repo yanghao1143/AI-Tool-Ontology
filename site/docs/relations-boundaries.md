@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1700** 个实例、**3189** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1716** 个实例、**3221** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -886,6 +886,18 @@
 | doc_workflow_find_issues_until_list_stops | 动态工作流：轮次搜索直到问题清单不再增长 | official-public-docs-derived | 官方 workflows 示例：分多轮继续搜索，当新一轮没有出现新问题时停止；避免在清单仍增长时过早结束。 |
 | doc_workflow_size_guideline | 工作流代理规模指引（size guideline） | official-public-docs-derived | size guideline 告诉 Claude 在编写动态工作流时目标使用多少代理；自定义规模会替代默认 25 代理阈值。 |
 | doc_workflow_disable_scope | 动态工作流关闭范围：个人 / 托管组织设置 | official-public-docs-derived | 工作流可在 /config 个人关闭；组织级关闭通过托管设置 disableWorkflows: true 或管理后台开关；CLI、Desktop、IDE、claude -p 与 Agent SDK 均属可用表面。 |
+| doc_ultrareview_diff_size_limit | UltraReview diff size limit and empty-diff fallback | proprietary-all-rights-reserved | 审查前检查 diff；默认 500 个变更文件与 8000 行上限；空 diff 拒绝并命名比较基准；超限拒绝时给出规模与热点文件。 |
+| doc_advisor_model_pairing | Advisor common main/advisor model pairings | proprietary-all-rights-reserved | Sonnet+Opus、Sonnet+Fable、Haiku+Opus、Opus+Opus 等组合在成本、规划能力与独立复核强度间取舍。 |
+| doc_advisor_toggle_prompt_cache | Advisor toggle preserves main-model prompt cache prefix | proprietary-all-rights-reserved | 会话中开启或关闭 advisor 不使主模型 prompt cache 失效；缓存前缀保留，advisor 指引进入后续 transcript。 |
+| doc_mod_event_matcher_filter | Mod event matcher filter narrows on() hook event handling | mixed-source-verify-license | Hook 通过 on 的第二个参数 matcher 只处理匹配事件；字段可为单值、允许值数组或正则；所有字段匹配后才运行。 |
+| doc_mod_tool_check_readonly_flag | Mod tool.check e.isReadOnly read-only tool-call report | mixed-source-verify-license | e.isReadOnly 为工具报告的只读标志；Read/Grep/Glob/WebSearch 报告只读，Bash 与 MCP 工具按命令检查或 readOnlyHint 标注。 |
+| doc_mod_middleware_chain_order | Mod hook middleware chain execution order and outer mod | mixed-source-verify-license | 同一事件的 Hook 组成中间件链；每个 mod 的 next 调用下一个 mod，最后到达 Claude Code 自身行为；首个 mod 在最外层，先看到事件并决定其他 mod 是否运行。 |
+| doc_mod_background_timer_jobs | Mod background timer jobs via $.clock.every and $.clock.after | mixed-source-verify-license | 跨事件存活的工作使用 session.start 启动定时器；$.clock.every 与 $.clock.after 替代 setInterval/setTimeout，延迟单位毫秒，返回可 cancel 的定时器。 |
+| doc_mod_background_prompt_submit | Mod background job $.prompt.submit starts a new idle session turn | mixed-source-verify-license | 后台任务发现需要 Claude 关注的事项时，可用 $.prompt.submit 提交文本；会话空闲后开启新回合；默认发送者句子标明 mod。 |
+| doc_mod_dialog_hold_toasts | Mod dialog holdToasts delays notifications while decision pane shows | mixed-source-verify-license | $.ui.open 对对话框传 holdToasts:true 时，toast 在用户决策期间不显示；终端中保持条件为该 pane 正在显示，等待结束后再展示。 |
+| doc_mod_theme_backdrop_render | Mod theme backdrop and Backdrop render site | mixed-source-verify-license | $.theme.set 设置 backdrop 后需在 Backdrop render site 绘制背景；$.theme.clear 移除任一 mod 的背景；终端不绘制背景。 |
+| doc_mod_theme_sound_lifecycle | Mod theme sound layers and session cue lifecycle | mixed-source-verify-license | sound 由桌面端合成；ambience 在窗口聚焦时播放，10 分钟无输入暂停并在下次输入恢复；cues 对应发送消息、工具调用、压缩与回合完成等时刻。 |
+| doc_mod_pane_keyboard_focus_hotkey | Mod pane keyboard focus, autoFocus and control hotkey rules | mixed-source-verify-license | Pane 可经 focus:true、Ctrl+X 然后 Tab 或点击获得焦点；hotkey 为一位数字或小写字母；控件焦点与热键规则按官方界面接口处理。 |
 
 ## 安全与许可边界
 
@@ -961,6 +973,7 @@
 | chan_inbound_sender_gate | 频道入站发送者白名单门禁（sender allowlist gate） | configuration-documentation | 未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。 |
 | doc_remote_trusted_devices | Remote Control Trusted Devices 受信设备登记边界 | official-public-docs-derived | Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。 |
 | doc_sdk_secure_deployment | Agent SDK Securely deploying AI agents 部署安全边界 | official-public-docs-derived | 官方 Agent SDK Deployment 分组下的安全部署条目：面向生产 AI 代理应用的部署安全约束；权限、Hook、会话与工具边界仍需在宿主应用内按 SDK 能力配置。 |
+| doc_mod_interrupt_queue_drop_boundary | Mod post-interruption queued prompt/command drop boundary | mixed-source-verify-license | Esc 或 Stop 中断运行回合后，新会话工作在下次用户输入前被拒绝；排队中的 prompt 返回 drop 原因，排队命令被拒绝并报错；例外接口按版本规则处理。 |
 
 ## 模型与托管服务
 
@@ -1405,6 +1418,7 @@
 | fix_messages_typed_while_claude_working_not_ignored | Claude 仍在工作时输入的消息不被模型忽略 | changelog-derived | Claude 仍在处理任务期间，用户输入的消息有时会被模型忽略；修复后工作期间键入消息进入后续会话处理，不再被丢弃。 |
 | entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery | 代理/网关请求体积限制下长会话压缩恢复改进 | official-public-documentation-entry | 官方 changelog 2.1.332：代理或网关存在请求体积限制时，长对话在消息与 /compact 路径下的恢复得到改进；条目记录网络体积限制与会话压缩边界，不推断内部重试算法。 |
 | doc_checkpoint_external_changes_not_tracked | 检查点边界：外部与并发会话改动不被跟踪 | official-public-docs-derived | 官方 Checkpointing 限制：会话外部修改以及其他并发会话造成的改动不纳入 Claude 文件编辑检查点；恢复时不能依赖检查点还原这些外部改动。 |
+| doc_ultrareview_running_review_task | UltraReview background running review tracked by /tasks | proprietary-all-rights-reserved | 审查通常 5–15 分钟，作为后台任务运行；保留会话到完成才能向 PR 发布结果；可在 /tasks 查看、打开详情或停止。 |
 
 ## Skill
 
@@ -4851,6 +4865,38 @@
 | Agent SDK Securely deploying AI agents 部署安全边界 | 受边界约束 | Claude Agent SDK (Python wrapper) | 生产部署安全边界约束 SDK 代理宿主应用 |
 | 检查点边界：外部与并发会话改动不被跟踪 | 受边界约束 | 检查点回溯 Checkpointing | 外部改动排除在检查点跟踪与恢复范围之外 |
 | 检查点边界：外部与并发会话改动不被跟踪 | 集成关联 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 补充既有检查点限制中外部改动不完整还原的口径 |
+| Capability | instance of | UltraReview diff size limit and empty-diff fallback | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance of | UltraReview background running review tracked by /tasks | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance of | UltraReview --trust-workspace one-run folder trust boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Advisor common main/advisor model pairings | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Advisor toggle preserves main-model prompt cache prefix | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod event matcher filter narrows on() hook event handling | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance of | Mod tool.call hook pending approval before user decision | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod tool.check e.isReadOnly read-only tool-call report | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod hook middleware chain execution order and outer mod | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod background timer jobs via $.clock.every and $.clock.after | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod background job $.prompt.submit starts a new idle session turn | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance of | Mod post-interruption queued prompt/command drop boundary | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod dialog holdToasts delays notifications while decision pane shows | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod theme backdrop and Backdrop render site | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod theme sound layers and session cue lifecycle | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | Mod pane keyboard focus, autoFocus and control hotkey rules | 类到实例的层级归类关系，供按类查询其全部实例 |
+| UltraReview diff size limit and empty-diff fallback | 集成 | UltraReview background running review tracked by /tasks | 审查规模门槛与后台审查任务跟踪同属 UltraReview 流程 |
+| UltraReview background running review tracked by /tasks | 集成 | Claude Mods 插件深度行为修改机制 | 后台任务跟踪对应 Mod/插件运行态面板与任务清单机制 |
+| UltraReview --trust-workspace one-run folder trust boundary | 受边界约束 | 权限与沙箱边界 | 文件夹信任与单次信任标志受工作区权限沙箱边界约束 |
+| Advisor common main/advisor model pairings | 集成 | Claude Model / Managed Model Channel | 主模型与 advisor 模型配对经由 Claude 模型服务通道调用 |
+| Advisor toggle preserves main-model prompt cache prefix | 依赖 | Claude Model / Managed Model Channel | 缓存前缀保留与 advisor 调用读取依赖模型服务的提示缓存行为 |
+| Mod event matcher filter narrows on() hook event handling | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | matcher 是 Mod 插件 Hook 模块的事件过滤参数 |
+| Mod tool.call hook pending approval before user decision | 受边界约束 | 权限与沙箱边界 | 挂起工具调用等待用户审批属于权限沙箱与审批边界 |
+| Mod tool.check e.isReadOnly read-only tool-call report | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 只读标志由 tool.check Mod Hook 模块读取并报告 |
+| Mod hook middleware chain execution order and outer mod | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 中间件链顺序描述 Mod Hook 模块的执行层关系 |
+| Mod background timer jobs via $.clock.every and $.clock.after | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 定时器后台工作属于 Mod Hook 模块跨事件能力 |
+| Mod background job $.prompt.submit starts a new idle session turn | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 后台任务提交 prompt 是 Mod 模块启动新回合的接口 |
+| Mod post-interruption queued prompt/command drop boundary | 受边界约束 | 权限与沙箱边界 | 中断后队列丢弃规则受会话权限与任务生命周期边界约束 |
+| Mod dialog holdToasts delays notifications while decision pane shows | 集成 | Claude Mods 插件深度行为修改机制 | toast 延迟显示属于 Mod 界面行为机制 |
+| Mod theme backdrop and Backdrop render site | 集成 | Claude Mods 插件深度行为修改机制 | 背景主题与渲染站点属于 Mod 界面绘制机制 |
+| Mod theme sound layers and session cue lifecycle | 集成 | Claude Mods 插件深度行为修改机制 | 主题声音生命周期属于 Mod 界面与主题能力 |
+| Mod pane keyboard focus, autoFocus and control hotkey rules | 集成 | Claude Mods 插件深度行为修改机制 | Pane 焦点与控件热键属于 Mod 界面交互规则 |
 
 ## 边界规则
 
