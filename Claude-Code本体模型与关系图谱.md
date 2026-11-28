@@ -2883,6 +2883,10 @@
 | doc_provider_authentication_switch_env_vars | PermissionMode | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | proprietary-all-rights-reserved | 官方特性可用性文档：CLAUDE_CODE_USE_BEDROCK、CLAUDE_CODE_USE_MANTLE、CLAUDE_CODE_USE_ANTHROPIC_AWS、CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD、CLAUDE_CODE_USE_VERTEX、CLAUDE_CODE_USE_FOUNDRY 标识对应提供商认证路径；变量只记录选择边界，不记录凭证值。 |
 | doc_gateway_provider_base_url_env_mapping | 协议/标准 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | proprietary-all-rights-reserved | 官方企业部署文档：组织代理或 LLM 网关可通过 ANTHROPIC_BASE_URL、ANTHROPIC_AWS_BASE_URL、ANTHROPIC_BEDROCK_BASE_URL、ANTHROPIC_VERTEX_BASE_URL、ANTHROPIC_FOUNDRY_BASE_URL 路由对应提供商；本条只记录公开变量与路由边界，不记录密钥或请求内部结构。 |
 | doc_cloud_provider_default_model_pin_env_vars | 模型与托管服务 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | proprietary-all-rights-reserved | 官方企业部署文档：Bedrock、Google Agent Platform、Foundry 或 AWS Platform 部署可用 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_HAIKU_MODEL 钉选具体模型版本；不钉选时别名解析到提供商内置默认，可能滞后于最新发布。 |
+| doc_sdk_system_message_subtypes_init_compact_worker_info | 代理 SDK | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | official-public-documentation | 官方 agent-loop 文档：SystemMessage 生命周期细分中，init 携带会话元数据；compact_boundary 在压缩后出现；informational 是普通文本状态横幅；worker_shutting_down 表示宿主正在退出或 Remote Control 已断开。本条只记录公开消息阶段边界，不收录内部队列、进程调度或未发布事件。 |
+| doc_advisor_subagent_inherits_configured_pairing | 核心能力 | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 | official-public-documentation | 官方 advisor 文档：子代理继承已配置的 advisor，并针对自己的模型执行同一配对校验。本条记录继承配置与配对边界；不推断 advisor 调用频率、服务端路由或未公开评分算法。 |
+| doc_agent_view_background_session_kind_vs_interactive | Session | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | official-public-documentation | 官方 agent-view 文档：agent view 列表中的每个会话都按后台会话处理，无论当前是否附着；/status 在该会话中显示 background job · attached 或 background job · unattended。直接运行 claude 启动的会话绑定原终端，除非发送到后台，否则状态为 interactive。 |
+| doc_agent_view_respawn_restart_saved_conversation | Tool | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 | official-public-documentation | 官方 agent-view Shell 参考：claude respawn 重启运行中或已停止的后台会话，例如切换到更新后的 Claude Code 二进制；保存过对话的会话会恢复该对话。claude respawn --all 一次性重启全部运行中会话。本条只记录公开命令与恢复行为边界。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -7936,6 +7940,10 @@
 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 模型钉选变量依赖 AWS/Bedrock 部署上下文。 |
 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | 模型钉选变量依赖 Google Agent Platform 部署上下文。 |
 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | 模型钉选变量依赖 Microsoft Foundry 部署上下文。 |
+| SDK agent loop message types（System/Assistant/User/Stream/Result） | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | 消息类型锚点挂载 SystemMessage 子类型公开语义条目。 |
+| Advisor common main/advisor model pairings | 集成 | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 | 主模型/advisor 配对锚点挂载子代理继承与配对校验条目。 |
+| Agent view 附着到会话（Attach to a session） | 依赖 | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | 附着会话条目依赖后台会话与 interactive 会话类型公开边界。 |
+| claude respawn 重启后台会话 | 集成 | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 | 既有 respawn 命令锚点挂载保存对话恢复与 --all 公开行为条目。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

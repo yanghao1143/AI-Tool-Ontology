@@ -19343,8 +19343,10 @@ cc:cli_cmd_respawn a cc:Capability ;
     rdfs:label "claude respawn 重启后台会话" ;
     rdfs:comment "重启运行中或已停止的后台会话并保留对话；--all 重启全部运行中会话，用于加载更新后的二进制" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "重启后台会话衔接会话接入" ;
-    cc:rel_integrates_with cc:cli_cmd_attach .
+    cc:note_integrates_with "既有 respawn 命令锚点挂载保存对话恢复与 --all 公开行为条目。",
+        "重启后台会话衔接会话接入" ;
+    cc:rel_integrates_with cc:cli_cmd_attach,
+        cc:doc_agent_view_respawn_restart_saved_conversation .
 
 cc:cli_tools_allowlist a cc:Capability ;
     rdfs:label "--tools 内置工具允许清单限制" ;
@@ -19389,6 +19391,15 @@ cc:doc_advisor_advisor_model_source_precedence a cc:Capability ;
     cc:rel_integrates_with cc:cli_advisor ;
     cc:source "https://code.claude.com/docs/en/advisor" .
 
+cc:doc_advisor_subagent_inherits_configured_pairing a cc:Capability ;
+    rdfs:label "Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验" ;
+    rdfs:comment "官方 advisor 文档：子代理继承已配置的 advisor，并针对自己的模型执行同一配对校验。本条记录继承配置与配对边界；不推断 advisor 调用频率、服务端路由或未公开评分算法。" ;
+    cc:attribute_boundary "记录公开继承关系与配对校验；不含内部模型排序实现。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "advisor-subagent-pairing-inheritance" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:source "https://code.claude.com/docs/en/advisor" .
+
 cc:doc_advisor_toggle_prompt_cache a cc:Capability ;
     rdfs:label "Advisor toggle preserves main-model prompt cache prefix" ;
     rdfs:comment "会话中开启或关闭 advisor 不使主模型 prompt cache 失效；缓存前缀保留，advisor 指引进入后续 transcript。" ;
@@ -19408,6 +19419,15 @@ cc:doc_agent_team_permissions_agent_messages a cc:PermissionBoundary ;
     cc:note_constrained_by "代理间消息不可代同意边界约束独立队友会话。" ;
     cc:rel_constrained_by cc:team_teammate ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
+
+cc:doc_agent_view_background_session_kind_vs_interactive a cc:Session ;
+    rdfs:label "Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive" ;
+    rdfs:comment "官方 agent-view 文档：agent view 列表中的每个会话都按后台会话处理，无论当前是否附着；/status 在该会话中显示 background job · attached 或 background job · unattended。直接运行 claude 启动的会话绑定原终端，除非发送到后台，否则状态为 interactive。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_states "['background job · attached', 'background job · unattended', 'interactive']" ;
+    cc:attribute_topic "agent-view-session-kind" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:source "https://code.claude.com/docs/en/agent-view" .
 
 cc:doc_agent_view_dispatch_default_flags a cc:PermissionMode ;
     rdfs:label "Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags" ;
@@ -19441,6 +19461,16 @@ cc:doc_agent_view_launch_flags_carryover a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "Carried launch-flag boundary anchored to existing shell dispatch entry." ;
     cc:rel_constrained_by cc:doc_agent_view_shell_dispatch ;
+    cc:source "https://code.claude.com/docs/en/agent-view" .
+
+cc:doc_agent_view_respawn_restart_saved_conversation a cc:Tool ;
+    rdfs:label "claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话" ;
+    rdfs:comment "官方 agent-view Shell 参考：claude respawn 重启运行中或已停止的后台会话，例如切换到更新后的 Claude Code 二进制；保存过对话的会话会恢复该对话。claude respawn --all 一次性重启全部运行中会话。本条只记录公开命令与恢复行为边界。" ;
+    cc:attribute_all_flag "--all" ;
+    cc:attribute_command "claude respawn" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "agent-view-respawn" ;
+    cc:licenseStatus "official-public-documentation" ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
 cc:doc_agent_view_row_summary a cc:Capability ;
@@ -21256,6 +21286,15 @@ cc:doc_sdk_subagent_tool_restrictions a cc:AgentSDK ;
     cc:attribute_concept "tool restrictions" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_sdk_system_message_subtypes_init_compact_worker_info a cc:AgentSDK ;
+    rdfs:label "SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down" ;
+    rdfs:comment "官方 agent-loop 文档：SystemMessage 生命周期细分中，init 携带会话元数据；compact_boundary 在压缩后出现；informational 是普通文本状态横幅；worker_shutting_down 表示宿主正在退出或 Remote Control 已断开。本条只记录公开消息阶段边界，不收录内部队列、进程调度或未发布事件。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_subtypes "['init', 'compact_boundary', 'informational', 'worker_shutting_down']" ;
+    cc:attribute_topic "system-message-subtypes" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
 
 cc:doc_sdk_todo_tool_use_result_created_task_id a cc:Tool ;
     rdfs:label "TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id" ;
@@ -23919,8 +23958,10 @@ cc:doc_advisor_model_pairing a cc:Capability ;
     rdfs:comment "Sonnet+Opus、Sonnet+Fable、Haiku+Opus、Opus+Opus 等组合在成本、规划能力与独立复核强度间取舍。" ;
     cc:attribute_feature_area "advisor" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "主模型与 advisor 模型配对经由 Claude 模型服务通道调用" ;
-    cc:rel_integrates_with cc:model_service_claude ;
+    cc:note_integrates_with "主模型/advisor 配对锚点挂载子代理继承与配对校验条目。",
+        "主模型与 advisor 模型配对经由 Claude 模型服务通道调用" ;
+    cc:rel_integrates_with cc:doc_advisor_subagent_inherits_configured_pairing,
+        cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/advisor.md" .
 
 cc:doc_agent_team_context_communication a cc:Capability ;
@@ -23939,8 +23980,10 @@ cc:doc_agent_view_attach_session a cc:Session ;
     cc:attribute_area "agent-view" ;
     cc:attribute_doc_key "attach" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "附着会话需要恢复状态与 transcript 支撑" ;
-    cc:rel_depends_on cc:session_resume ;
+    cc:note_depends_on "附着会话条目依赖后台会话与 interactive 会话类型公开边界。",
+        "附着会话需要恢复状态与 transcript 支撑" ;
+    cc:rel_depends_on cc:doc_agent_view_background_session_kind_vs_interactive,
+        cc:session_resume ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
 cc:doc_agent_view_background_work_carryover a cc:Session ;
@@ -25789,8 +25832,10 @@ cc:doc_sdk_agent_loop_message_types a cc:AgentSDK ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_sdk_agent_loop_message_types" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "消息类型归属 SDK 会话循环接口。" ;
-    cc:rel_integrates_with cc:sdk_cap_sessions ;
+    cc:note_integrates_with "消息类型归属 SDK 会话循环接口。",
+        "消息类型锚点挂载 SystemMessage 子类型公开语义条目。" ;
+    cc:rel_integrates_with cc:doc_sdk_system_message_subtypes_init_compact_worker_info,
+        cc:sdk_cap_sessions ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
 
 cc:doc_sdk_custom_tool_content_block_types a cc:Tool ;
@@ -28265,6 +28310,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_subagent_parallel_execution,
         cc:doc_sdk_subagent_tool_restrictions,
         cc:doc_sdk_summary_entry_data_opaque_mtime_clock_boundary,
+        cc:doc_sdk_system_message_subtypes_init_compact_worker_info,
         cc:doc_sdk_task_notification_message_stream_type,
         cc:doc_sdk_typescript_stream_input_queue_callbacks,
         cc:doc_sdk_user_message_object,
@@ -28458,6 +28504,7 @@ cc:Session a owl:Class ;
         cc:cli_flag_tmux_worktree,
         cc:cmd_tasks_bashes,
         cc:doc_agent_view_attach_session,
+        cc:doc_agent_view_background_session_kind_vs_interactive,
         cc:doc_agent_view_background_work_carryover,
         cc:doc_agent_view_fork_copy_independent_session,
         cc:doc_agent_view_target_directory,
@@ -28642,6 +28689,7 @@ cc:Tool a owl:Class ;
         cc:change_artifact_publish_refuse_network_share_unmapped,
         cc:cli_flag_advisor,
         cc:disable_web_fetch_env,
+        cc:doc_agent_view_respawn_restart_saved_conversation,
         cc:doc_agent_view_shell_id_logs_stop_commands,
         cc:doc_artifact_comment_threads,
         cc:doc_artifact_declared_file_download,
@@ -29458,6 +29506,7 @@ cc:Capability a owl:Class ;
         cc:doc_advisor_advisor_model_source_precedence,
         cc:doc_advisor_consultation_decision_timing,
         cc:doc_advisor_model_pairing,
+        cc:doc_advisor_subagent_inherits_configured_pairing,
         cc:doc_advisor_toggle_prompt_cache,
         cc:doc_advisor_turn_guidance_reviewed_declined_unavailable,
         cc:doc_agent_team_compare_subagents,

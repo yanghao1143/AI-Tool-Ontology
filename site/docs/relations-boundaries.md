@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2862** 个实例、**5048** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2866** 个实例、**5052** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -130,6 +130,7 @@
 | doc_sdk_config_options_object_session | Agent SDK options 对象：会话启动参数组合入口 | proprietary-all-rights-reserved | 官方配置文档：query() 调用接受 Options（TypeScript）或 ClaudeAgentOptions（Python）对象；每个字段可选，未传 options 时使用 SDK 默认配置。配置同时来自设置文件、环境变量与传入的 options 对象。 |
 | doc_sdk_config_mid_session_setters_runtime_settings | 流式会话中途配置：setModel、setPermissionMode 与运行期设置更新方法 | proprietary-all-rights-reserved | 官方配置文档：流式输入会话运行中可切换模型与权限模式。TypeScript 在 query() 返回对象上调用方法，Python 在 ClaudeSDKClient 上调用；两侧均有 setModel()/set_model() 与 setPermissionMode()/set_permission_mode()。TypeScript 另有 applyFlagSettings() 应用运行期标志设置，以及 updateSettings() 写入允许清单中的设置键。 |
 | doc_sdk_migration_python_options_type_rename | Python 迁移：ClaudeCodeOptions 改名为 ClaudeAgentOptions | proprietary-all-rights-reserved | 官方迁移指南：Python SDK 类型 ClaudeCodeOptions 已改名为 ClaudeAgentOptions；迁移时同步替换导入与实例化代码。该 breaking change 出现在迁移自 Claude Code SDK 的 v0.1.0 隔离与显式配置调整中。 |
+| doc_sdk_system_message_subtypes_init_compact_worker_info | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | official-public-documentation | 官方 agent-loop 文档：SystemMessage 生命周期细分中，init 携带会话元数据；compact_boundary 在压缩后出现；informational 是普通文本状态横幅；worker_shutting_down 表示宿主正在退出或 Remote Control 已断开。本条只记录公开消息阶段边界，不收录内部队列、进程调度或未发布事件。 |
 
 ## 模型 Client SDK
 
@@ -1359,6 +1360,7 @@
 | doc_error_retry_countdown_reason_display | 重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示 | proprietary-all-rights-reserved | 官方错误参考：重试期间 spinner 显示 Retrying in Ns · attempt x/y 倒计时；可直接处理的失败会在标签中命名首条原因（网络中断、TLS 握手失败或限流），其他错误先显示通用 API error。v2.1.198 起第三次尝试或最后一次尝试切换到具体原因；529 过载时倒计时下方还会提示查看服务状态的位置。 |
 | doc_error_request_body_32mb_separate_context_window | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 | proprietary-all-rights-reserved | 官方错误参考：原始请求体在分词前超过 API 32MB 限制时出现 Request too large；常见原因是粘贴内容、工具结果或附件累积。该限制与上下文窗口 token 限制分开：图片/文档导致超限可剥离附件后重试；仅消息本身超限则压缩也无法容纳，非交互模式应减少输入或另开会话。 |
 | doc_plugin_unused_recently_threshold_local_machine_signal | 插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机 | proprietary-all-rights-reserved | 官方插件测量文档：已安装的市场插件至少 14 天且 10 个会话未使用后进入“Not used recently”分组；Claude Code 不把插件使用情况回报给作者，个人组织内可见的用量信号来自本机命令与本机遥测后端。 |
+| doc_advisor_subagent_inherits_configured_pairing | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 | official-public-documentation | 官方 advisor 文档：子代理继承已配置的 advisor，并针对自己的模型执行同一配对校验。本条记录继承配置与配对边界；不推断 advisor 调用频率、服务端路由或未公开评分算法。 |
 
 ## 安全与许可边界
 
@@ -2269,6 +2271,7 @@
 | doc_session_plaintext_jsonl_transcript_disk_record | Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session | official-public-docs-derived | Official how-Code-works and directory documentation: Claude Code saves the conversation locally as it works. Each message, tool use and result passes through the session transcript and is recorded in a plaintext JSONL file on disk; this entry records the public transcript persistence boundary and its role in resume/continue/branch/fork, not internal transcript encoding details beyond that public statement. |
 | entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds | Read, @-mentions and compaction fail after 20 seconds on a named pipe with no writer, such as a locked secrets-manager .env mount | official-public-documentation-entry | Official 2.1.332 changelog fixes Read, @-mentions and compaction hanging on a named pipe that nothing writes to, for example a .env mounted by a locked secrets manager. The read now fails after a 20-second timeout instead of waiting indefinitely. |
 | doc_error_waiting_banner_local_20_seconds | Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 | proprietary-all-rights-reserved | 官方错误参考：请求至少 20 秒未收到任何数据时出现 Waiting for API response · will retry in … · check your network 横幅；请求此时尚未失败，倒计时继续到中止停滞连接的时点。数据恢复或重试成功后横幅自行清除；若每次尝试都重复出现，应按网络问题排查。 |
+| doc_agent_view_background_session_kind_vs_interactive | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | official-public-documentation | 官方 agent-view 文档：agent view 列表中的每个会话都按后台会话处理，无论当前是否附着；/status 在该会话中显示 background job · attached 或 background job · unattended。直接运行 claude 启动的会话绑定原终端，除非发送到后台，否则状态为 interactive。 |
 
 ## Skill
 
@@ -2622,6 +2625,7 @@
 | doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array | AskUserQuestion clarification flow: canUseTool callback receives the tool request; when restricting the tool list, AskUserQuestion must be included | official-public-documentation-entry | Official user-input documentation: when Claude needs a multiple-choice clarifying question, it calls AskUserQuestion and the SDK triggers the canUseTool callback with toolName AskUserQuestion; the application displays the questions and options and returns the user selections. If query options restrict Claude to an explicit tools array, AskUserQuestion must be listed there, otherwise Claude cannot ask clarifying questions. |
 | doc_error_image_size_dimension_limits | 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px | proprietary-all-rights-reserved | 官方错误参考：粘贴或附加图片超过 API 大小或尺寸限制时出现 Image was too large。单张图片最长边可接受至 8000 像素；上下文内超过 20 张图片时使用 3000 像素多图阈值。处理方式为先缩放图片、截取更紧的屏幕区域，或用 /compact 移除旧图片、另开图片更少的会话。 |
 | doc_error_pdf_attachment_pages_size_password_render_dependency | PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖 | proprietary-all-rights-reserved | 官方错误参考：PDF 附件可能因超过 100 页或 20MB、密码保护或文件无效而无法处理；页面范围读取需要 pdftoppm，缺少时提示安装 poppler-utils。恢复方式为用 Read 读取页面范围、用 pdftotext 等工具提取文本后按路径引用，或移除密码/从源应用重新导出有效 PDF。 |
+| doc_agent_view_respawn_restart_saved_conversation | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 | official-public-documentation | 官方 agent-view Shell 参考：claude respawn 重启运行中或已停止的后台会话，例如切换到更新后的 Claude Code 二进制；保存过对话的会话会恢复该对话。claude respawn --all 一次性重启全部运行中会话。本条只记录公开命令与恢复行为边界。 |
 
 ## 关系清单
 
@@ -7675,6 +7679,10 @@
 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 模型钉选变量依赖 AWS/Bedrock 部署上下文。 |
 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | 模型钉选变量依赖 Google Agent Platform 部署上下文。 |
 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | 模型钉选变量依赖 Microsoft Foundry 部署上下文。 |
+| SDK agent loop message types（System/Assistant/User/Stream/Result） | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | 消息类型锚点挂载 SystemMessage 子类型公开语义条目。 |
+| Advisor common main/advisor model pairings | 集成 | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 | 主模型/advisor 配对锚点挂载子代理继承与配对校验条目。 |
+| Agent view 附着到会话（Attach to a session） | 依赖 | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive | 附着会话条目依赖后台会话与 interactive 会话类型公开边界。 |
+| claude respawn 重启后台会话 | 集成 | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 | 既有 respawn 命令锚点挂载保存对话恢复与 --all 公开行为条目。 |
 
 ## 边界规则
 
