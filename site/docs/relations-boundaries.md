@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1745** 个实例、**3273** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1762** 个实例、**3307** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -19,6 +19,7 @@
 | sdk_comparison_cli_client_managed | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | official-document-derived-entry | 官方概览按运行者、内置能力与接入方式区分 Agent SDK、CLI、Client SDK 与 Managed Agents；Agent SDK 在自有进程内运行 Claude Code 二进制；其他语言驱动同一 agent loop 可经 CLI 子进程 -p 与 JSON 输出衔接。 |
 | doc_team_teammate_early_stop_recovery | 队友遇错提前停止的恢复与替换边界 | proprietary-all-rights-reserved | 队友遇到错误后可能停止而不是自动恢复；可在代理面板查看输出后追加指令，或派生替换队友继续工作；进程内等待重试的队友收到消息会立即重试。 |
 | doc_desktop_platform_installers | Claude Desktop 平台安装包：macOS / Windows / Linux beta | proprietary-all-rights-reserved | 官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。 |
+| entry_2_1_321_remote_control_settings_file_argument | claude remote-control --settings：为启动的每个会话应用设置文件 | official-document-derived-entry | claude remote-control 支持 --settings <file>；该设置文件应用到其启动的每个会话。文件变更后，在重启 remote-control 之前不会启动新会话。 |
 
 ## 代理 SDK
 
@@ -101,6 +102,7 @@
 | fix_mcp_add_config_write_failure_not_reported_success | claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 | changelog-derived | 在沙箱等环境中无法写入用户或本地配置文件时，claude mcp add、add-json 与 remove 原先报告成功；修复后如实反映写入失败。 |
 | fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 | changelog-derived | 在没有 ToolSearch 的会话中，会话中途加入的 MCP 与插件工具原先会进入工具列表并破坏提示缓存；修复后受支持模型接收这些工具的延迟定义。 |
 | doc_routine_connected_connectors | 定时任务使用的已连接 claude.ai 连接器 | official-public-docs-derived | 任务运行时可调用纳入配置的已连接 MCP/连接器，从外部服务读取或写入数据；本地 CLI 添加的 MCP 服务器与账号连接器需区分。 |
+| entry_2_1_329_mcp_remote_server_message_error_row | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | official-document-derived-entry | 远程 HTTP MCP Server 拒绝连接时，/mcp 服务器页面显示 Server message 行，展示 JSON-RPC 错误消息；用于区分连接失败与服务器未提供工具。 |
 
 ## 协议 SDK 实现
 
@@ -906,6 +908,8 @@
 | doc_setup_system_requirements | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 | official-doc-derived | 公开安装要求覆盖 macOS 13.0+、Windows 10 1809+/Windows Server 2019+、Ubuntu 20.04+、Debian 10+、Alpine 3.19+；硬件为 4 GB+ RAM、x64 或 ARM64；需要网络连接，Shell 支持 Bash、Zsh、PowerShell 或 CMD。 |
 | doc_setup_uninstall_and_config_removal_paths | 原生安装、包管理器与 npm 卸载及配置文件移除路径 | official-doc-derived | 卸载覆盖原生安装、Homebrew、WinGet、apt/dnf/apk 与 npm 路径；文档另列移除配置文件步骤。条目只记录公开安装卸载渠道，不记录内部文件权限实现。 |
 | doc_troubleshooting_disk_full_error_class | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 | official-doc-derived | 排障参考列出 Disk full、Disk quota used up、Nearly out of inodes、命令未启动、磁盘配额已满、ENOSPC 或命令输出丢失等命令执行失败情形；这些是环境资源错误提示，不等同于本体关系错误。 |
+| entry_2_1_327_status_broken_configuration_files | /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 | official-document-derived-entry | /status 列出损坏的 agent、skill、command、output style 文件，按键绑定错误、不可用沙箱、被忽略的权限设置，以及永不匹配的 Hook matcher；用于诊断配置加载问题。 |
+| entry_2_1_326_managed_mcp_mid_session_addition_stop_message | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 | official-document-derived-entry | 管理员在会话运行期间添加 managed-mcp.json 时，MCP 服务器会停止加载并给出原因；完整生效需重启打开中的会话。 |
 
 ## 安全与许可边界
 
@@ -984,6 +988,7 @@
 | doc_mod_interrupt_queue_drop_boundary | Mod post-interruption queued prompt/command drop boundary | mixed-source-verify-license | Esc 或 Stop 中断运行回合后，新会话工作在下次用户输入前被拒绝；排队中的 prompt 返回 drop 原因，排队命令被拒绝并报错；例外接口按版本规则处理。 |
 | doc_checkpoint_symlink_hardlink_skipped_on_restore | 检查点恢复：符号链接与硬链接路径跳过 | official-public-docs-derived | 官方 checkpointing 文档：/rewind 恢复代码时，检查点跳过符号链接或硬链接路径，并显示跳过文件数警告；这些文件保留当前内容。边界：链接目标本身的外部改动不受检查点管理。 |
 | doc_checkpoint_not_replacement_for_version_control | 检查点不是版本控制替代品 | official-public-docs-derived | 官方 checkpointing 文档：检查点面向会话内快速恢复；永久版本历史、协作、提交、分支与长期历史仍应使用 Git 等版本控制。条目区分会话恢复状态与仓库版本历史。 |
+| entry_2_1_328_deferred_tool_resume_disable_env | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | official-document-derived-entry | 该环境变量允许宿主停止 claude -p --resume 与 --continue 继续执行被 Hook 延迟的工具调用；用于控制恢复会话中挂起工具动作的续跑边界。 |
 
 ## 模型与托管服务
 
@@ -1148,6 +1153,7 @@
 | entry_2_1_332_hook_output_infinite_memory_freeze_fix | Hook unbounded output freeze and runaway memory fix | changelog-derived | 官方 changelog 2.1.332：多数情况下修复钩子持续输出导致的冻结与内存失控；条目记录钩子输出边界风险，不收录钩子脚本内容或内部进程实现。 |
 | change_hooks_menu_grouped_by_event_single_list | /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 | changelog-derived | /hooks 菜单原先需要多层回车才能查看配置 Hook；改动后打开一个按事件分组的 Hook 列表，查看某条 Hook 只需一次回车。 |
 | improve_hook_feedback_spinner_elapsed_time_esc_cancel | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 | changelog-derived | Hook 反馈改进：SessionStart、UserPromptSubmit、PreToolUse 与 SessionEnd 运行期间，加载指示器显示已用时间；等待 SessionStart Hook 的提示可用 Esc 取消。 |
+| entry_2_1_328_mcp_tool_hook_on_failure_block | mcp_tool Hook：onFailure=block 在调用失败时阻断动作 | official-document-derived-entry | mcp_tool Hook 与 command、HTTP Hook 一样支持 onFailure: block；Hook 调用失败时阻断对应动作，避免在失败未处理时继续执行。 |
 
 ## MemoryFile
 
@@ -1321,6 +1327,8 @@
 | doc_workflow_plugin_distribution | 经插件分发工作流（Distribute a workflow in a plugin） | official-public-docs-derived | 工作流可打包进插件进行分发；插件清单与安装渠道负责交付，工作流脚本本身仍运行于代理编排环境。 |
 | fix_plugin_marketplace_plain_error_reason_and_action | 插件市场被忽略或拒绝时用普通语言说明原因与处理方式 | changelog-derived | 插件市场加载失败或被拒绝时，错误提示原先不够明确；改进后直接说明市场为何被忽略或拒绝，以及下一步应如何处理。 |
 | change_plugin_install_npm_git_folder_refuse_registry_deps | 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 | changelog-derived | 插件安装规则改动：npm 来源如果是 Git 仓库或文件夹会被拒绝；插件依赖只从注册表包安装。 |
+| entry_2_1_329_marketplace_auto_update_status_row | /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 | official-document-derived-entry | /status 的 Marketplace auto-update 行命名受托管且不自动更新的插件市场，并说明原因；该状态用于市场更新策略诊断。 |
+| entry_2_1_323_plugin_engines_claude_code_version_range | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 | official-document-derived-entry | 插件清单 engines["claude-code"] 声明兼容版本范围；范围外插件不会被安装、更新或加载，安装与更新选择最适合的最新版本。 |
 
 ## Session
 
@@ -1435,6 +1443,7 @@
 | doc_checkpoint_mid_turn_message_no_own_checkpoint | 检查点：回合进行中输入的消息没有独立检查点 | official-public-docs-derived | 官方 checkpointing 文档：Claude 仍在工作时输入的消息在 /rewind 菜单可标记为 No code restore；该消息自身没有检查点。要撤销消息之后产生的文件编辑，需选择启动本回合的 prompt 并恢复整回合代码改动。 |
 | doc_troubleshooting_compact_too_few_messages | Not enough messages to compact：会话轮次过少导致无法压缩 | official-doc-derived | 性能排障中，/compact 返回 Not enough messages to compact 表示会话轮次太少无法摘要；即使上下文已满，单次大段粘贴占满上下文时也可能出现该情形。 |
 | doc_context_window_timeline_simulation | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | official-doc-derived | 官方上下文窗口页面提供会话从启动到压缩的交互模拟，展示哪些内容自动加载、每次文件读取消耗多少上下文，以及规则和钩子何时触发；模拟用于理解上下文占用，不提供后端常驻查询服务。 |
+| entry_2_1_330_vscode_fork_after_last_reply | VS Code /fork：在最后一条回复之后分叉会话 | official-document-derived-entry | VS Code 提供 /fork 命令，在会话最后一条回复之后创建分叉；分叉会话保留既有对话上下文，并从分叉点继续尝试另一路线。 |
 
 ## Skill
 
@@ -1542,6 +1551,10 @@
 | doc_jetbrains_diff_viewer_setting | JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 | official-doc-derived | JetBrains 插件把代码变更打开在 IDE diff viewer 而非终端；该查看方式可通过 /config 中的 Diff 工具设置调整。 |
 | doc_jetbrains_selection_context_sharing | JetBrains 当前选择或标签页上下文自动共享给 Claude Code | official-doc-derived | IDE 当前选择或标签页会自动作为选择上下文共享给 Claude Code；匹配 Read deny 规则的文件会阻止该共享。 |
 | doc_mobile_qr_entry_commands | /mobile、/ios、/android 显示 QR 码并打开对应应用商店 | official-doc-derived | 在 Claude Code 会话中运行 /mobile 会显示 claude.ai/mobile 的 QR 码，打开手机对应应用商店；/ios 与 /android 命令执行相同入口。iPad 安装同一 iOS 应用。 |
+| entry_2_1_331_vscode_fix_with_claude_quickfix | VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 | official-document-derived-entry | 测试窥视面板与 Test Results 视图中的错误、警告和失败测试提供 Fix with Claude Code 快速修复动作；问题文本进入聊天框，由代理继续处理。 |
+| entry_2_1_331_vscode_source_control_add_to_chat | VS Code Source Control：变更文件右键 Add to Chat | Surface | Source Control 视图中变更文件的右键菜单提供 Add to Chat；选中文件被 @ 提及到聊天输入，便于把代码变更上下文带入后续请求。 |
+| entry_2_1_331_vscode_merge_conflict_resolve_command | VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts | official-document-derived-entry | 存在合并冲突的文件在编辑器标题和 Source Control 的 Merge Changes 组提供 Resolve Merge Conflicts 命令，引导处理冲突文件。 |
+| entry_2_1_327_tui_classic_renderer_name | /tui classic：非全屏渲染器名称；/tui default 仍可用 | official-document-derived-entry | 终端界面提供 /tui classic 作为非全屏渲染器名称；/tui default 命令仍然可用，用于切换默认渲染模式。 |
 
 ## Tool
 
@@ -1697,6 +1710,9 @@
 | doc_websearch_session_cap_and_refill | WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置 | official-public-doc | 官方 tools-reference：CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 提高上限；CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR 调整每小时补充量；/clear 重置计数。 |
 | doc_jetbrains_diagnostic_sharing_get_diagnostics | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | official-doc-derived | 诊断共享机制下，Claude 调用 getDiagnostics 工具读取 IDE 检查结果，例如 lint 和语法错误；Claude Code 不会在编辑后自行持续向插件请求诊断。 |
 | doc_jetbrains_file_reference_keyboard_shortcut | JetBrains 文件引用快捷键插入 @file:line 范围引用 | official-doc-derived | macOS 使用 Cmd+Option+K，Linux/Windows 使用 Alt+Ctrl+K，可插入如 @src/auth.ts#L1-99 的文件引用；快捷键把当前 IDE 选择转换为可传递给会话的文件路径引用。 |
+| entry_2_1_331_notebook_add_cell_to_chat | Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 | official-document-derived-entry | VS Code Notebook 单元格菜单提供 Add Cell to Chat；附加单元格时连同其输出或错误信息一起进入聊天输入，供后续对话引用。 |
+| entry_2_1_330_vscode_workflows_open_agent_map | VS Code /workflows：打开运行中工作流的代理地图 | official-document-derived-entry | VS Code 的 /workflows 命令打开代理地图，展示正在运行的工作流及其代理状态；与既有 Workflow 动态工作流工具组对应。 |
+| entry_2_1_323_artifact_docx_asset_upload | Artifact 工具支持 .docx 资产上传 | official-document-derived-entry | Artifact 工具的资产上传范围新增 .docx 文档；文档作为附件资产发布，其内容与生成过程不属于本体结构事实。 |
 
 ## 关系清单
 
@@ -4975,6 +4991,40 @@
 | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 | 集成 | 会话记录与上下文衔接 | 上下文时间线模拟挂靠会话记录与上下文衔接。 |
 | CodingAgent | instance of | 子代理把大型读取隔离在主会话上下文之外 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 子代理把大型读取隔离在主会话上下文之外 | 集成 | 子代理编排 | 子代理上下文隔离边界挂靠既有子代理编排锚点。 |
+| Tool | instance of | Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 该入口是 NotebookEdit 编辑工具在 IDE 聊天面板中的附加动作；不把单元格输出内容作为本体事实。 |
+| Surface | instance of | VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 | 暴露能力 | VS Code / Cursor 扩展 | 入口属于 VS Code 测试视图与 Claude Code 聊天面板的集成；测试结果本身不由本体解释为代码缺陷。 |
+| Surface | instance of | VS Code Source Control：变更文件右键 Add to Chat | 类到实例的层级归类关系，供按类查询其全部实例 |
+| VS Code Source Control：变更文件右键 Add to Chat | 暴露能力 | VS Code / Cursor 扩展 | 文件选择动作挂载到既有 VS Code 表面；不推断文件之间的依赖或修改排名。 |
+| Surface | instance of | VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts | 类到实例的层级归类关系，供按类查询其全部实例 |
+| VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts | 暴露能力 | VS Code / Cursor 扩展 | 命令入口属于 IDE 版本控制集成；冲突解决方案与文件内容不纳入本体事实。 |
+| Session | instance of | VS Code /fork：在最后一条回复之后分叉会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| VS Code /fork：在最后一条回复之后分叉会话 | 集成 | 会话恢复 Resume/Continue | 分叉动作挂载到既有会话恢复/分支边界；不记录分叉后的对话内容。 |
+| Tool | instance of | VS Code /workflows：打开运行中工作流的代理地图 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| VS Code /workflows：打开运行中工作流的代理地图 | 暴露能力 | Workflow 动态工作流工具 | 命令是工作流工具在 IDE 中的查看入口；地图中的代理状态由运行时生成，本体不固化瞬时状态。 |
+| Capability | instance of | /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 | 集成 | 代码库理解与搜索 | 诊断清单挂载到既有配置/代码库理解能力；只记录配置检查范围，不保存具体报错文本。 |
+| Surface | instance of | /tui classic：非全屏渲染器名称；/tui default 仍可用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| /tui classic：非全屏渲染器名称；/tui default 仍可用 | 集成 | VS Code / Cursor 扩展 | 渲染器命名属于终端/IDE 表面配置；不记录内部 TUI 实现或像素布局。 |
+| HookEvent | instance of | mcp_tool Hook：onFailure=block 在调用失败时阻断动作 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| mcp_tool Hook：onFailure=block 在调用失败时阻断动作 | 受边界约束 | PreToolUse | 失败阻断策略属于 Hook 执行边界；Hook 处理器类型、命令与第三方服务条款分别建模。 |
+| IntegrationArtifact | instance of | OTel 导出器无端点：/status 与 claude doctor 提示数据可能丢失 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| OTel 导出器无端点：/status 与 claude doctor 提示数据可能丢失 | 受边界约束 | OTel gen_ai 用量、模型与操作命名事件 | 端点缺失提示挂载到既有 OTel 用量/模型事件工件；不记录遥测载荷或导出地址。 |
+| SecurityBoundary | instance of | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | 受边界约束 | 会话恢复 Resume/Continue | 环境变量是会话恢复与 Hook 延迟工具之间的安全边界；不绕过权限规则或组织策略。 |
+| Protocol | instance of | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | 集成 | Model Context Protocol (MCP) | 错误展示属于 MCP 连接诊断；JSON-RPC 错误载荷只作为边界提示，不纳入本体事实三元组。 |
+| Plugin | instance of | /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 | 集成 | 插件市场 marketplace.json 目录仓库 | 市场更新状态挂载到既有插件市场工件；不推断市场排名、许可证或插件兼容性。 |
+| Capability | instance of | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 | 受边界约束 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 中途配置变更边界挂载到既有托管 MCP 配置；托管策略文本与服务器名单不写入本体。 |
+| Plugin | instance of | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 | 受边界约束 | 插件清单 optionalDependencies 可选依赖声明 | 引擎版本范围属于插件清单兼容性边界；插件自身源码、依赖许可证与服务条款另行核对。 |
+| Tool | instance of | Artifact 工具支持 .docx 资产上传 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Artifact 工具支持 .docx 资产上传 | 暴露能力 | Artifact 制品发布工具 | 资产格式能力挂载到既有 Artifact 工具；不记录文件内部段落、表格或样式。 |
+| Product | instance of | claude remote-control --settings：为启动的每个会话应用设置文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| claude remote-control --settings：为启动的每个会话应用设置文件 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 参数属于 Remote Control 表面与会话设置作用域；设置文件内容不纳入本体。 |
 
 ## 边界规则
 
