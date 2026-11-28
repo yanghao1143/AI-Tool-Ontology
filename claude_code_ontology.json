@@ -25188,6 +25188,222 @@
         "documentation_page": "env-vars.md",
         "configuration_source": "shell or settings env block"
       }
+    },
+    {
+      "id": "setting_permissions_allow_rule_list",
+      "class": "PermissionBoundary",
+      "label": "permissions.allow 无需审批的工具规则列表",
+      "license_status": "official-public-docs-derived",
+      "summary": "列出 Claude Code 可不询问直接批准的工具调用；MCP 规则的通配符只能出现在 mcp__<server>__ 前缀之后的工具名部分。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "permissions.allow",
+        "rule_scope": "tool-name and argument pattern"
+      }
+    },
+    {
+      "id": "setting_permissions_ask_rule_list",
+      "class": "PermissionBoundary",
+      "label": "permissions.ask 强制确认的工具规则列表",
+      "license_status": "official-public-docs-derived",
+      "summary": "列出在本可自动批准的权限模式下仍需确认的工具调用；dontAsk 模式对匹配项改为自动拒绝，Hook/Mod 仍可单独放行。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "permissions.ask",
+        "mode_boundary": "dontAsk denies matching tool use"
+      }
+    },
+    {
+      "id": "setting_permissions_default_mode",
+      "class": "PermissionBoundary",
+      "label": "permissions.defaultMode 新会话默认权限模式",
+      "license_status": "official-public-docs-derived",
+      "summary": "为新会话设置默认权限模式；auto 与 bypassPermissions 不能从项目或本地设置生效，需放在用户级或托管设置。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "permissions.defaultMode",
+        "available_modes": [
+          "default",
+          "acceptEdits",
+          "plan",
+          "auto",
+          "dontAsk"
+        ]
+      }
+    },
+    {
+      "id": "setting_permissions_additional_directories",
+      "class": "PermissionBoundary",
+      "label": "permissions.additionalDirectories 附加工作目录访问",
+      "license_status": "official-public-docs-derived",
+      "summary": "授予启动目录之外的附加工作目录文件访问；这些目录通常不被发现 .claude 配置，访问授权不等于配置加载。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "permissions.additionalDirectories",
+        "session_override": "--add-dir and /add-dir"
+      }
+    },
+    {
+      "id": "setting_sandbox_enabled",
+      "class": "SecurityBoundary",
+      "label": "sandbox.enabled Bash 命令沙箱总开关",
+      "license_status": "official-public-docs-derived",
+      "summary": "开启后 Claude Code 对 Bash 命令执行沙箱隔离；/sandbox 面板选择模式时会把该键写入项目本地设置，用户级设置可覆盖所有项目。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.enabled",
+        "default": "false"
+      }
+    },
+    {
+      "id": "setting_sandbox_auto_allow_bash",
+      "class": "SecurityBoundary",
+      "label": "sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示",
+      "license_status": "official-public-docs-derived",
+      "summary": "沙箱内 Bash 命令可跳过权限提示；无法在沙箱内运行的命令仍走常规权限流，deny 规则与内容范围 ask 规则继续适用。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.autoAllowBashIfSandboxed",
+        "default": "false before v2.1.324; false in current documented default"
+      }
+    },
+    {
+      "id": "setting_sandbox_allow_unsandboxed_retry",
+      "class": "SecurityBoundary",
+      "label": "sandbox.allowUnsandboxedCommands 沙箱外重试开关",
+      "license_status": "official-public-docs-derived",
+      "summary": "为 true 时被沙箱阻断的命令可携带 dangerouslyDisableSandbox 参数在沙箱外重试；false 时忽略该参数，形成严格沙箱模式。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.allowUnsandboxedCommands",
+        "default": "true"
+      }
+    },
+    {
+      "id": "setting_sandbox_fs_allow_write",
+      "class": "SecurityBoundary",
+      "label": "sandbox.filesystem.allowWrite 沙箱允许写路径",
+      "license_status": "official-public-docs-derived",
+      "summary": "在工作目录、用户临时目录与已添加目录之外，追加沙箱命令可写路径，用于构建工具或 kubectl 等子进程写项目外位置。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.filesystem.allowWrite",
+        "type": "array of path strings"
+      }
+    },
+    {
+      "id": "setting_sandbox_fs_deny_write",
+      "class": "SecurityBoundary",
+      "label": "sandbox.filesystem.denyWrite 沙箱禁止写路径",
+      "license_status": "official-public-docs-derived",
+      "summary": "阻断沙箱命令对指定路径的写入，包括可写目录内部的路径；常用于保护系统配置或安装二进制位置。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.filesystem.denyWrite",
+        "type": "array of path strings"
+      }
+    },
+    {
+      "id": "setting_sandbox_fs_deny_read",
+      "class": "SecurityBoundary",
+      "label": "sandbox.filesystem.denyRead 沙箱禁止读路径",
+      "license_status": "official-public-docs-derived",
+      "summary": "阻断沙箱命令读取默认读取策略可能暴露的指定路径；凭据类文件且需要经代理使用时应优先查看 sandbox.credentials 边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.filesystem.denyRead",
+        "type": "array of path strings"
+      }
+    },
+    {
+      "id": "setting_sandbox_fs_allow_read",
+      "class": "SecurityBoundary",
+      "label": "sandbox.filesystem.allowRead 受限区域内允许读路径",
+      "license_status": "official-public-docs-derived",
+      "summary": "在 denyRead 阻断的区域内重新开放特定路径读取，用于构建仅限工作区的读取访问；精确或通配 denyRead 仍优先于更宽 allowRead。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.filesystem.allowRead",
+        "type": "array of path strings"
+      }
+    },
+    {
+      "id": "setting_sandbox_fs_disabled",
+      "class": "SecurityBoundary",
+      "label": "sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免",
+      "license_status": "official-public-docs-derived",
+      "summary": "开启后跳过文件系统隔离、保留网络隔离；沙箱命令可 unrestricted 读写主机文件系统，出站网络仍受允许域约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.filesystem.disabled",
+        "default": "false"
+      }
+    },
+    {
+      "id": "setting_sandbox_network_strict_allowlist",
+      "class": "SecurityBoundary",
+      "label": "sandbox.network.strictAllowlist 网络严格白名单",
+      "license_status": "official-public-docs-derived",
+      "summary": "白名单之外主机直接拒绝，而不是按权限模式提示；白名单由 allowedDomains 与 WebFetch domain allow 规则组成，托管模式下仅采用托管条目。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.network.strictAllowlist",
+        "requires_version": "v2.1.219+"
+      }
+    },
+    {
+      "id": "setting_sandbox_network_allowed_domains",
+      "class": "SecurityBoundary",
+      "label": "sandbox.network.allowedDomains 预允许出站域名",
+      "license_status": "official-public-docs-derived",
+      "summary": "预允许沙箱命令出站访问的域名、通配符、IP 字面量与可选端口后缀；未配置时新主机由权限模式决定。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.network.allowedDomains",
+        "type": "array of domain, wildcard, IP literal or optional :port"
+      }
+    },
+    {
+      "id": "setting_sandbox_network_denied_domains",
+      "class": "SecurityBoundary",
+      "label": "sandbox.network.deniedDomains 阻断出站域名",
+      "license_status": "official-public-docs-derived",
+      "summary": "使用与 allowedDomains 相同的通配符、端口和 IPv6 语法阻断域名；即使同时匹配允许条目，被拒绝域名仍保持阻断。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.network.deniedDomains",
+        "type": "array of domain, wildcard, IP literal or optional :port"
+      }
     }
   ],
   "relations": [
@@ -58148,6 +58364,276 @@
       "target_id": "settings_cli_override",
       "target_label": "命令行 --settings 会话级覆盖",
       "channel_or_note": "profile selection participates in authentication precedence alongside CLI and session configuration"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_permissions_allow_rule_list",
+      "target_label": "permissions.allow 无需审批的工具规则列表",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_permissions_allow_rule_list",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "glossary_permission_rule",
+      "target_label": "Permission rule: allow/ask/deny entry matched by tool name and argument pattern",
+      "source_label": "permissions.allow 无需审批的工具规则列表",
+      "channel_or_note": "allow 规则作为权限规则锚点的一类条目；官方设置口径，不收录未公开匹配算法。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_permissions_ask_rule_list",
+      "target_label": "permissions.ask 强制确认的工具规则列表",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_permissions_ask_rule_list",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "glossary_permission_rule",
+      "target_label": "Permission rule: allow/ask/deny entry matched by tool name and argument pattern",
+      "source_label": "permissions.ask 强制确认的工具规则列表",
+      "channel_or_note": "ask 规则挂靠既有权限规则概念；规则叠加优先级边界以官方 permissions 文档为准。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_permissions_default_mode",
+      "target_label": "permissions.defaultMode 新会话默认权限模式",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_permissions_default_mode",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "glossary_permission_rule",
+      "target_label": "Permission rule: allow/ask/deny entry matched by tool name and argument pattern",
+      "source_label": "permissions.defaultMode 新会话默认权限模式",
+      "channel_or_note": "默认模式挂靠权限规则/权限模式锚点；模式枚举边界以官方 permission-modes 页面为准。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_permissions_additional_directories",
+      "target_label": "permissions.additionalDirectories 附加工作目录访问",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_permissions_additional_directories",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_large_codebase_launch_directory_access_and_memory_scope",
+      "target_label": "Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings",
+      "source_label": "permissions.additionalDirectories 附加工作目录访问",
+      "channel_or_note": "附加目录与启动目录访问范围同属文件访问边界；不扩展为配置目录继承。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_enabled",
+      "target_label": "sandbox.enabled Bash 命令沙箱总开关",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_enabled",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "sandbox.enabled Bash 命令沙箱总开关",
+      "channel_or_note": "沙箱总开关挂靠既有文件系统隔离锚点；运行原语边界另由 OS enforcement 条目承载。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_auto_allow_bash",
+      "target_label": "sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_auto_allow_bash",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示",
+      "channel_or_note": "自动允许挂靠沙箱文件系统隔离；权限提示交互边界与 permissions 规则衔接。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_allow_unsandboxed_retry",
+      "target_label": "sandbox.allowUnsandboxedCommands 沙箱外重试开关",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_allow_unsandboxed_retry",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "sandbox.allowUnsandboxedCommands 沙箱外重试开关",
+      "channel_or_note": "沙箱外重试边界挂靠既有隔离锚点；托管 false 覆盖其覆盖开发者的严格模式。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_fs_allow_write",
+      "target_label": "sandbox.filesystem.allowWrite 沙箱允许写路径",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_fs_allow_write",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "sandbox.filesystem.allowWrite 沙箱允许写路径",
+      "channel_or_note": "写入允许路径挂靠文件系统隔离锚点；路径前缀与覆盖规则以官方 sandboxing 文档为准。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_fs_deny_write",
+      "target_label": "sandbox.filesystem.denyWrite 沙箱禁止写路径",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_fs_deny_write",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "sandbox.filesystem.denyWrite 沙箱禁止写路径",
+      "channel_or_note": "写入拒绝路径挂靠文件系统隔离锚点；不扩展为读取或网络允许规则。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_fs_deny_read",
+      "target_label": "sandbox.filesystem.denyRead 沙箱禁止读路径",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_fs_deny_read",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "sandbox.filesystem.denyRead 沙箱禁止读路径",
+      "channel_or_note": "读取拒绝路径挂靠文件系统隔离锚点；与凭据替换规则分开建模。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_fs_allow_read",
+      "target_label": "sandbox.filesystem.allowRead 受限区域内允许读路径",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_fs_allow_read",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "sandbox.filesystem.allowRead 受限区域内允许读路径",
+      "channel_or_note": "读取允许路径挂靠文件系统隔离锚点；重叠优先级以官方 sandboxing 路径覆盖表为准。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_fs_disabled",
+      "target_label": "sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_fs_disabled",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免",
+      "channel_or_note": "文件系统豁免与网络隔离互补；托管凭据 deny 文件存在时该开关只能由托管设置设定。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_network_strict_allowlist",
+      "target_label": "sandbox.network.strictAllowlist 网络严格白名单",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_network_strict_allowlist",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_network_isolation",
+      "target_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "source_label": "sandbox.network.strictAllowlist 网络严格白名单",
+      "channel_or_note": "严格网络白名单挂靠既有网络隔离锚点；模式相关放行边界不在本条目内重述。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_network_allowed_domains",
+      "target_label": "sandbox.network.allowedDomains 预允许出站域名",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_network_allowed_domains",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_network_isolation",
+      "target_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "source_label": "sandbox.network.allowedDomains 预允许出站域名",
+      "channel_or_note": "网络允许域名挂靠网络隔离锚点；通配符与端口语法边界以官方 sandboxing 文档为准。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "setting_sandbox_network_denied_domains",
+      "target_label": "sandbox.network.deniedDomains 阻断出站域名",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "TBox 类层级归类边，供按类查询该设置边界实例。"
+    },
+    {
+      "source_id": "setting_sandbox_network_denied_domains",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_network_isolation",
+      "target_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "source_label": "sandbox.network.deniedDomains 阻断出站域名",
+      "channel_or_note": "网络拒绝域名挂靠网络隔离锚点；deny 优先于 allow 的官方边界仅记录域名匹配层。"
     }
   ],
   "boundaries": [

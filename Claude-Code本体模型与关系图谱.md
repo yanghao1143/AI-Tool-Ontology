@@ -2027,6 +2027,21 @@
 | env_bedrock_region_tier | 核心能力 | Bedrock 区域前缀与服务等级环境变量 | proprietary-all-rights-reserved | ANTHROPIC_BEDROCK_REGION_PREFIX 指定优先尝试的跨区域推理 profile 前缀；ANTHROPIC_BEDROCK_SERVICE_TIER 选择 default、flex 或 priority 服务等级。 |
 | env_model_alias_picker_option | 核心能力 | 模型别名与自定义 /model 选择器环境变量 | proprietary-all-rights-reserved | ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL 及对应描述、名称、能力变量固定别名模型；CUSTOM_MODEL_OPTION 系列把非标准或网关模型加入 /model 选择器。 |
 | env_claude_profile | 核心能力 | ANTHROPIC_PROFILE 认证配置文件 | proprietary-all-rights-reserved | 按 ant auth login 或无 API key 控制台登录创建的 Anthropic profile 名称选择认证身份；用于认证优先级解析。 |
+| setting_permissions_allow_rule_list | PermissionBoundary | permissions.allow 无需审批的工具规则列表 | official-public-docs-derived | 列出 Claude Code 可不询问直接批准的工具调用；MCP 规则的通配符只能出现在 mcp__<server>__ 前缀之后的工具名部分。 |
+| setting_permissions_ask_rule_list | PermissionBoundary | permissions.ask 强制确认的工具规则列表 | official-public-docs-derived | 列出在本可自动批准的权限模式下仍需确认的工具调用；dontAsk 模式对匹配项改为自动拒绝，Hook/Mod 仍可单独放行。 |
+| setting_permissions_default_mode | PermissionBoundary | permissions.defaultMode 新会话默认权限模式 | official-public-docs-derived | 为新会话设置默认权限模式；auto 与 bypassPermissions 不能从项目或本地设置生效，需放在用户级或托管设置。 |
+| setting_permissions_additional_directories | PermissionBoundary | permissions.additionalDirectories 附加工作目录访问 | official-public-docs-derived | 授予启动目录之外的附加工作目录文件访问；这些目录通常不被发现 .claude 配置，访问授权不等于配置加载。 |
+| setting_sandbox_enabled | 安全与许可边界 | sandbox.enabled Bash 命令沙箱总开关 | official-public-docs-derived | 开启后 Claude Code 对 Bash 命令执行沙箱隔离；/sandbox 面板选择模式时会把该键写入项目本地设置，用户级设置可覆盖所有项目。 |
+| setting_sandbox_auto_allow_bash | 安全与许可边界 | sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示 | official-public-docs-derived | 沙箱内 Bash 命令可跳过权限提示；无法在沙箱内运行的命令仍走常规权限流，deny 规则与内容范围 ask 规则继续适用。 |
+| setting_sandbox_allow_unsandboxed_retry | 安全与许可边界 | sandbox.allowUnsandboxedCommands 沙箱外重试开关 | official-public-docs-derived | 为 true 时被沙箱阻断的命令可携带 dangerouslyDisableSandbox 参数在沙箱外重试；false 时忽略该参数，形成严格沙箱模式。 |
+| setting_sandbox_fs_allow_write | 安全与许可边界 | sandbox.filesystem.allowWrite 沙箱允许写路径 | official-public-docs-derived | 在工作目录、用户临时目录与已添加目录之外，追加沙箱命令可写路径，用于构建工具或 kubectl 等子进程写项目外位置。 |
+| setting_sandbox_fs_deny_write | 安全与许可边界 | sandbox.filesystem.denyWrite 沙箱禁止写路径 | official-public-docs-derived | 阻断沙箱命令对指定路径的写入，包括可写目录内部的路径；常用于保护系统配置或安装二进制位置。 |
+| setting_sandbox_fs_deny_read | 安全与许可边界 | sandbox.filesystem.denyRead 沙箱禁止读路径 | official-public-docs-derived | 阻断沙箱命令读取默认读取策略可能暴露的指定路径；凭据类文件且需要经代理使用时应优先查看 sandbox.credentials 边界。 |
+| setting_sandbox_fs_allow_read | 安全与许可边界 | sandbox.filesystem.allowRead 受限区域内允许读路径 | official-public-docs-derived | 在 denyRead 阻断的区域内重新开放特定路径读取，用于构建仅限工作区的读取访问；精确或通配 denyRead 仍优先于更宽 allowRead。 |
+| setting_sandbox_fs_disabled | 安全与许可边界 | sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免 | official-public-docs-derived | 开启后跳过文件系统隔离、保留网络隔离；沙箱命令可 unrestricted 读写主机文件系统，出站网络仍受允许域约束。 |
+| setting_sandbox_network_strict_allowlist | 安全与许可边界 | sandbox.network.strictAllowlist 网络严格白名单 | official-public-docs-derived | 白名单之外主机直接拒绝，而不是按权限模式提示；白名单由 allowedDomains 与 WebFetch domain allow 规则组成，托管模式下仅采用托管条目。 |
+| setting_sandbox_network_allowed_domains | 安全与许可边界 | sandbox.network.allowedDomains 预允许出站域名 | official-public-docs-derived | 预允许沙箱命令出站访问的域名、通配符、IP 字面量与可选端口后缀；未配置时新主机由权限模式决定。 |
+| setting_sandbox_network_denied_domains | 安全与许可边界 | sandbox.network.deniedDomains 阻断出站域名 | official-public-docs-derived | 使用与 allowedDomains 相同的通配符、端口和 IPv6 语法阻断域名；即使同时匹配允许条目，被拒绝域名仍保持阻断。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5694,6 +5709,36 @@
 | Bedrock 区域前缀与服务等级环境变量 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | Bedrock region prefix and service tier configure the managed Bedrock inference channel |
 | 模型别名与自定义 /model 选择器环境变量 | 暴露能力 | Claude Model / Managed Model Channel | alias and custom option variables expose selectable model entries to the /model picker |
 | ANTHROPIC_PROFILE 认证配置文件 | 受边界约束 | 命令行 --settings 会话级覆盖 | profile selection participates in authentication precedence alongside CLI and session configuration |
+| PermissionBoundary | instance_of | permissions.allow 无需审批的工具规则列表 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| permissions.allow 无需审批的工具规则列表 | 受边界约束 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | allow 规则作为权限规则锚点的一类条目；官方设置口径，不收录未公开匹配算法。 |
+| PermissionBoundary | instance_of | permissions.ask 强制确认的工具规则列表 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| permissions.ask 强制确认的工具规则列表 | 受边界约束 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | ask 规则挂靠既有权限规则概念；规则叠加优先级边界以官方 permissions 文档为准。 |
+| PermissionBoundary | instance_of | permissions.defaultMode 新会话默认权限模式 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| permissions.defaultMode 新会话默认权限模式 | 受边界约束 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | 默认模式挂靠权限规则/权限模式锚点；模式枚举边界以官方 permission-modes 页面为准。 |
+| PermissionBoundary | instance_of | permissions.additionalDirectories 附加工作目录访问 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| permissions.additionalDirectories 附加工作目录访问 | 受边界约束 | Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings | 附加目录与启动目录访问范围同属文件访问边界；不扩展为配置目录继承。 |
+| SecurityBoundary | instance_of | sandbox.enabled Bash 命令沙箱总开关 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.enabled Bash 命令沙箱总开关 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 沙箱总开关挂靠既有文件系统隔离锚点；运行原语边界另由 OS enforcement 条目承载。 |
+| SecurityBoundary | instance_of | sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 自动允许挂靠沙箱文件系统隔离；权限提示交互边界与 permissions 规则衔接。 |
+| SecurityBoundary | instance_of | sandbox.allowUnsandboxedCommands 沙箱外重试开关 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.allowUnsandboxedCommands 沙箱外重试开关 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 沙箱外重试边界挂靠既有隔离锚点；托管 false 覆盖其覆盖开发者的严格模式。 |
+| SecurityBoundary | instance_of | sandbox.filesystem.allowWrite 沙箱允许写路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.filesystem.allowWrite 沙箱允许写路径 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 写入允许路径挂靠文件系统隔离锚点；路径前缀与覆盖规则以官方 sandboxing 文档为准。 |
+| SecurityBoundary | instance_of | sandbox.filesystem.denyWrite 沙箱禁止写路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.filesystem.denyWrite 沙箱禁止写路径 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 写入拒绝路径挂靠文件系统隔离锚点；不扩展为读取或网络允许规则。 |
+| SecurityBoundary | instance_of | sandbox.filesystem.denyRead 沙箱禁止读路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.filesystem.denyRead 沙箱禁止读路径 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 读取拒绝路径挂靠文件系统隔离锚点；与凭据替换规则分开建模。 |
+| SecurityBoundary | instance_of | sandbox.filesystem.allowRead 受限区域内允许读路径 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.filesystem.allowRead 受限区域内允许读路径 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 读取允许路径挂靠文件系统隔离锚点；重叠优先级以官方 sandboxing 路径覆盖表为准。 |
+| SecurityBoundary | instance_of | sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 文件系统豁免与网络隔离互补；托管凭据 deny 文件存在时该开关只能由托管设置设定。 |
+| SecurityBoundary | instance_of | sandbox.network.strictAllowlist 网络严格白名单 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.network.strictAllowlist 网络严格白名单 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 严格网络白名单挂靠既有网络隔离锚点；模式相关放行边界不在本条目内重述。 |
+| SecurityBoundary | instance_of | sandbox.network.allowedDomains 预允许出站域名 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.network.allowedDomains 预允许出站域名 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 网络允许域名挂靠网络隔离锚点；通配符与端口语法边界以官方 sandboxing 文档为准。 |
+| SecurityBoundary | instance_of | sandbox.network.deniedDomains 阻断出站域名 | TBox 类层级归类边，供按类查询该设置边界实例。 |
+| sandbox.network.deniedDomains 阻断出站域名 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 网络拒绝域名挂靠网络隔离锚点；deny 优先于 allow 的官方边界仅记录域名匹配层。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

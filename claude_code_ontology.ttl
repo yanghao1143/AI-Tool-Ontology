@@ -10072,6 +10072,81 @@
     rdfs:comment "按 ant auth login 或无 API key 控制台登录创建的 Anthropic profile 名称选择认证身份；用于认证优先级解析。" ;
     :licenseStatus "proprietary-all-rights-reserved" .
 
+:setting_permissions_allow_rule_list a :PermissionBoundary ;
+    rdfs:label "permissions.allow 无需审批的工具规则列表" ;
+    rdfs:comment "列出 Claude Code 可不询问直接批准的工具调用；MCP 规则的通配符只能出现在 mcp__<server>__ 前缀之后的工具名部分。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_permissions_ask_rule_list a :PermissionBoundary ;
+    rdfs:label "permissions.ask 强制确认的工具规则列表" ;
+    rdfs:comment "列出在本可自动批准的权限模式下仍需确认的工具调用；dontAsk 模式对匹配项改为自动拒绝，Hook/Mod 仍可单独放行。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_permissions_default_mode a :PermissionBoundary ;
+    rdfs:label "permissions.defaultMode 新会话默认权限模式" ;
+    rdfs:comment "为新会话设置默认权限模式；auto 与 bypassPermissions 不能从项目或本地设置生效，需放在用户级或托管设置。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_permissions_additional_directories a :PermissionBoundary ;
+    rdfs:label "permissions.additionalDirectories 附加工作目录访问" ;
+    rdfs:comment "授予启动目录之外的附加工作目录文件访问；这些目录通常不被发现 .claude 配置，访问授权不等于配置加载。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_enabled a :SecurityBoundary ;
+    rdfs:label "sandbox.enabled Bash 命令沙箱总开关" ;
+    rdfs:comment "开启后 Claude Code 对 Bash 命令执行沙箱隔离；/sandbox 面板选择模式时会把该键写入项目本地设置，用户级设置可覆盖所有项目。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_auto_allow_bash a :SecurityBoundary ;
+    rdfs:label "sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示" ;
+    rdfs:comment "沙箱内 Bash 命令可跳过权限提示；无法在沙箱内运行的命令仍走常规权限流，deny 规则与内容范围 ask 规则继续适用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_allow_unsandboxed_retry a :SecurityBoundary ;
+    rdfs:label "sandbox.allowUnsandboxedCommands 沙箱外重试开关" ;
+    rdfs:comment "为 true 时被沙箱阻断的命令可携带 dangerouslyDisableSandbox 参数在沙箱外重试；false 时忽略该参数，形成严格沙箱模式。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_fs_allow_write a :SecurityBoundary ;
+    rdfs:label "sandbox.filesystem.allowWrite 沙箱允许写路径" ;
+    rdfs:comment "在工作目录、用户临时目录与已添加目录之外，追加沙箱命令可写路径，用于构建工具或 kubectl 等子进程写项目外位置。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_fs_deny_write a :SecurityBoundary ;
+    rdfs:label "sandbox.filesystem.denyWrite 沙箱禁止写路径" ;
+    rdfs:comment "阻断沙箱命令对指定路径的写入，包括可写目录内部的路径；常用于保护系统配置或安装二进制位置。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_fs_deny_read a :SecurityBoundary ;
+    rdfs:label "sandbox.filesystem.denyRead 沙箱禁止读路径" ;
+    rdfs:comment "阻断沙箱命令读取默认读取策略可能暴露的指定路径；凭据类文件且需要经代理使用时应优先查看 sandbox.credentials 边界。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_fs_allow_read a :SecurityBoundary ;
+    rdfs:label "sandbox.filesystem.allowRead 受限区域内允许读路径" ;
+    rdfs:comment "在 denyRead 阻断的区域内重新开放特定路径读取，用于构建仅限工作区的读取访问；精确或通配 denyRead 仍优先于更宽 allowRead。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_fs_disabled a :SecurityBoundary ;
+    rdfs:label "sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免" ;
+    rdfs:comment "开启后跳过文件系统隔离、保留网络隔离；沙箱命令可 unrestricted 读写主机文件系统，出站网络仍受允许域约束。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_network_strict_allowlist a :SecurityBoundary ;
+    rdfs:label "sandbox.network.strictAllowlist 网络严格白名单" ;
+    rdfs:comment "白名单之外主机直接拒绝，而不是按权限模式提示；白名单由 allowedDomains 与 WebFetch domain allow 规则组成，托管模式下仅采用托管条目。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_network_allowed_domains a :SecurityBoundary ;
+    rdfs:label "sandbox.network.allowedDomains 预允许出站域名" ;
+    rdfs:comment "预允许沙箱命令出站访问的域名、通配符、IP 字面量与可选端口后缀；未配置时新主机由权限模式决定。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_sandbox_network_denied_domains a :SecurityBoundary ;
+    rdfs:label "sandbox.network.deniedDomains 阻断出站域名" ;
+    rdfs:comment "使用与 allowedDomains 相同的通配符、端口和 IPv6 语法阻断域名；即使同时匹配允许条目，被拒绝域名仍保持阻断。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -21057,3 +21132,93 @@
 
 :env_claude_profile :constrained_by :settings_cli_override ;
     :relationNote "profile selection participates in authentication precedence alongside CLI and session configuration" .
+
+:class:PermissionBoundary :instance_of :setting_permissions_allow_rule_list ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_permissions_allow_rule_list :constrained_by :glossary_permission_rule ;
+    :relationNote "allow 规则作为权限规则锚点的一类条目；官方设置口径，不收录未公开匹配算法。" .
+
+:class:PermissionBoundary :instance_of :setting_permissions_ask_rule_list ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_permissions_ask_rule_list :constrained_by :glossary_permission_rule ;
+    :relationNote "ask 规则挂靠既有权限规则概念；规则叠加优先级边界以官方 permissions 文档为准。" .
+
+:class:PermissionBoundary :instance_of :setting_permissions_default_mode ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_permissions_default_mode :constrained_by :glossary_permission_rule ;
+    :relationNote "默认模式挂靠权限规则/权限模式锚点；模式枚举边界以官方 permission-modes 页面为准。" .
+
+:class:PermissionBoundary :instance_of :setting_permissions_additional_directories ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_permissions_additional_directories :constrained_by :doc_large_codebase_launch_directory_access_and_memory_scope ;
+    :relationNote "附加目录与启动目录访问范围同属文件访问边界；不扩展为配置目录继承。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_enabled ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_enabled :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "沙箱总开关挂靠既有文件系统隔离锚点；运行原语边界另由 OS enforcement 条目承载。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_auto_allow_bash ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_auto_allow_bash :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "自动允许挂靠沙箱文件系统隔离；权限提示交互边界与 permissions 规则衔接。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_allow_unsandboxed_retry ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_allow_unsandboxed_retry :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "沙箱外重试边界挂靠既有隔离锚点；托管 false 覆盖其覆盖开发者的严格模式。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_fs_allow_write ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_fs_allow_write :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "写入允许路径挂靠文件系统隔离锚点；路径前缀与覆盖规则以官方 sandboxing 文档为准。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_fs_deny_write ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_fs_deny_write :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "写入拒绝路径挂靠文件系统隔离锚点；不扩展为读取或网络允许规则。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_fs_deny_read ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_fs_deny_read :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "读取拒绝路径挂靠文件系统隔离锚点；与凭据替换规则分开建模。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_fs_allow_read ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_fs_allow_read :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "读取允许路径挂靠文件系统隔离锚点；重叠优先级以官方 sandboxing 路径覆盖表为准。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_fs_disabled ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_fs_disabled :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "文件系统豁免与网络隔离互补；托管凭据 deny 文件存在时该开关只能由托管设置设定。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_network_strict_allowlist ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_network_strict_allowlist :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "严格网络白名单挂靠既有网络隔离锚点；模式相关放行边界不在本条目内重述。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_network_allowed_domains ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_network_allowed_domains :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "网络允许域名挂靠网络隔离锚点；通配符与端口语法边界以官方 sandboxing 文档为准。" .
+
+:class:SecurityBoundary :instance_of :setting_sandbox_network_denied_domains ;
+    :relationNote "TBox 类层级归类边，供按类查询该设置边界实例。" .
+
+:setting_sandbox_network_denied_domains :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "网络拒绝域名挂靠网络隔离锚点；deny 优先于 allow 的官方边界仅记录域名匹配层。" .

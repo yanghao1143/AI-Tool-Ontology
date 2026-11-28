@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2006</strong> 个实例、<strong>3662</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2021</strong> 个实例、<strong>3692</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -7576,6 +7576,72 @@
 <td>Workload Identity Federation 联邦身份环境变量</td>
 <td>proprietary-all-rights-reserved</td>
 <td>ANTHROPIC_FEDERATION_RULE_ID 与 ANTHROPIC_ORGANIZATION_ID 配对用于 Workload Identity Federation；ANTHROPIC_WORKSPACE_ID 在联邦规则覆盖多个工作区时指定目标工作区。</td>
+</tr>
+<tr>
+<td>setting_sandbox_enabled</td>
+<td>sandbox.enabled Bash 命令沙箱总开关</td>
+<td>official-public-docs-derived</td>
+<td>开启后 Claude Code 对 Bash 命令执行沙箱隔离；/sandbox 面板选择模式时会把该键写入项目本地设置，用户级设置可覆盖所有项目。</td>
+</tr>
+<tr>
+<td>setting_sandbox_auto_allow_bash</td>
+<td>sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示</td>
+<td>official-public-docs-derived</td>
+<td>沙箱内 Bash 命令可跳过权限提示；无法在沙箱内运行的命令仍走常规权限流，deny 规则与内容范围 ask 规则继续适用。</td>
+</tr>
+<tr>
+<td>setting_sandbox_allow_unsandboxed_retry</td>
+<td>sandbox.allowUnsandboxedCommands 沙箱外重试开关</td>
+<td>official-public-docs-derived</td>
+<td>为 true 时被沙箱阻断的命令可携带 dangerouslyDisableSandbox 参数在沙箱外重试；false 时忽略该参数，形成严格沙箱模式。</td>
+</tr>
+<tr>
+<td>setting_sandbox_fs_allow_write</td>
+<td>sandbox.filesystem.allowWrite 沙箱允许写路径</td>
+<td>official-public-docs-derived</td>
+<td>在工作目录、用户临时目录与已添加目录之外，追加沙箱命令可写路径，用于构建工具或 kubectl 等子进程写项目外位置。</td>
+</tr>
+<tr>
+<td>setting_sandbox_fs_deny_write</td>
+<td>sandbox.filesystem.denyWrite 沙箱禁止写路径</td>
+<td>official-public-docs-derived</td>
+<td>阻断沙箱命令对指定路径的写入，包括可写目录内部的路径；常用于保护系统配置或安装二进制位置。</td>
+</tr>
+<tr>
+<td>setting_sandbox_fs_deny_read</td>
+<td>sandbox.filesystem.denyRead 沙箱禁止读路径</td>
+<td>official-public-docs-derived</td>
+<td>阻断沙箱命令读取默认读取策略可能暴露的指定路径；凭据类文件且需要经代理使用时应优先查看 sandbox.credentials 边界。</td>
+</tr>
+<tr>
+<td>setting_sandbox_fs_allow_read</td>
+<td>sandbox.filesystem.allowRead 受限区域内允许读路径</td>
+<td>official-public-docs-derived</td>
+<td>在 denyRead 阻断的区域内重新开放特定路径读取，用于构建仅限工作区的读取访问；精确或通配 denyRead 仍优先于更宽 allowRead。</td>
+</tr>
+<tr>
+<td>setting_sandbox_fs_disabled</td>
+<td>sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免</td>
+<td>official-public-docs-derived</td>
+<td>开启后跳过文件系统隔离、保留网络隔离；沙箱命令可 unrestricted 读写主机文件系统，出站网络仍受允许域约束。</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_strict_allowlist</td>
+<td>sandbox.network.strictAllowlist 网络严格白名单</td>
+<td>official-public-docs-derived</td>
+<td>白名单之外主机直接拒绝，而不是按权限模式提示；白名单由 allowedDomains 与 WebFetch domain allow 规则组成，托管模式下仅采用托管条目。</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_allowed_domains</td>
+<td>sandbox.network.allowedDomains 预允许出站域名</td>
+<td>official-public-docs-derived</td>
+<td>预允许沙箱命令出站访问的域名、通配符、IP 字面量与可选端口后缀；未配置时新主机由权限模式决定。</td>
+</tr>
+<tr>
+<td>setting_sandbox_network_denied_domains</td>
+<td>sandbox.network.deniedDomains 阻断出站域名</td>
+<td>official-public-docs-derived</td>
+<td>使用与 allowedDomains 相同的通配符、端口和 IPv6 语法阻断域名；即使同时匹配允许条目，被拒绝域名仍保持阻断。</td>
 </tr>
 </tbody>
 </table>
@@ -34216,6 +34282,186 @@
 <td>constrained by</td>
 <td>命令行 --settings 会话级覆盖</td>
 <td>profile selection participates in authentication precedence alongside CLI and session configuration</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>permissions.allow 无需审批的工具规则列表</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>permissions.allow 无需审批的工具规则列表</td>
+<td>受边界约束</td>
+<td>Permission rule: allow/ask/deny entry matched by tool name and argument pattern</td>
+<td>allow 规则作为权限规则锚点的一类条目；官方设置口径，不收录未公开匹配算法。</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>permissions.ask 强制确认的工具规则列表</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>permissions.ask 强制确认的工具规则列表</td>
+<td>受边界约束</td>
+<td>Permission rule: allow/ask/deny entry matched by tool name and argument pattern</td>
+<td>ask 规则挂靠既有权限规则概念；规则叠加优先级边界以官方 permissions 文档为准。</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>permissions.defaultMode 新会话默认权限模式</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>permissions.defaultMode 新会话默认权限模式</td>
+<td>受边界约束</td>
+<td>Permission rule: allow/ask/deny entry matched by tool name and argument pattern</td>
+<td>默认模式挂靠权限规则/权限模式锚点；模式枚举边界以官方 permission-modes 页面为准。</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>permissions.additionalDirectories 附加工作目录访问</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>permissions.additionalDirectories 附加工作目录访问</td>
+<td>受边界约束</td>
+<td>Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings</td>
+<td>附加目录与启动目录访问范围同属文件访问边界；不扩展为配置目录继承。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.enabled Bash 命令沙箱总开关</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.enabled Bash 命令沙箱总开关</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>沙箱总开关挂靠既有文件系统隔离锚点；运行原语边界另由 OS enforcement 条目承载。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>自动允许挂靠沙箱文件系统隔离；权限提示交互边界与 permissions 规则衔接。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.allowUnsandboxedCommands 沙箱外重试开关</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.allowUnsandboxedCommands 沙箱外重试开关</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>沙箱外重试边界挂靠既有隔离锚点；托管 false 覆盖其覆盖开发者的严格模式。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.filesystem.allowWrite 沙箱允许写路径</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.filesystem.allowWrite 沙箱允许写路径</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>写入允许路径挂靠文件系统隔离锚点；路径前缀与覆盖规则以官方 sandboxing 文档为准。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.filesystem.denyWrite 沙箱禁止写路径</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.filesystem.denyWrite 沙箱禁止写路径</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>写入拒绝路径挂靠文件系统隔离锚点；不扩展为读取或网络允许规则。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.filesystem.denyRead 沙箱禁止读路径</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.filesystem.denyRead 沙箱禁止读路径</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>读取拒绝路径挂靠文件系统隔离锚点；与凭据替换规则分开建模。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.filesystem.allowRead 受限区域内允许读路径</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.filesystem.allowRead 受限区域内允许读路径</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>读取允许路径挂靠文件系统隔离锚点；重叠优先级以官方 sandboxing 路径覆盖表为准。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>文件系统豁免与网络隔离互补；托管凭据 deny 文件存在时该开关只能由托管设置设定。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.network.strictAllowlist 网络严格白名单</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.network.strictAllowlist 网络严格白名单</td>
+<td>受边界约束</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>严格网络白名单挂靠既有网络隔离锚点；模式相关放行边界不在本条目内重述。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.network.allowedDomains 预允许出站域名</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.network.allowedDomains 预允许出站域名</td>
+<td>受边界约束</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>网络允许域名挂靠网络隔离锚点；通配符与端口语法边界以官方 sandboxing 文档为准。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>sandbox.network.deniedDomains 阻断出站域名</td>
+<td>TBox 类层级归类边，供按类查询该设置边界实例。</td>
+</tr>
+<tr>
+<td>sandbox.network.deniedDomains 阻断出站域名</td>
+<td>受边界约束</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>网络拒绝域名挂靠网络隔离锚点；deny 优先于 allow 的官方边界仅记录域名匹配层。</td>
 </tr>
 </tbody>
 </table>
