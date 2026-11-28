@@ -2042,6 +2042,17 @@
 | setting_sandbox_network_strict_allowlist | 安全与许可边界 | sandbox.network.strictAllowlist 网络严格白名单 | official-public-docs-derived | 白名单之外主机直接拒绝，而不是按权限模式提示；白名单由 allowedDomains 与 WebFetch domain allow 规则组成，托管模式下仅采用托管条目。 |
 | setting_sandbox_network_allowed_domains | 安全与许可边界 | sandbox.network.allowedDomains 预允许出站域名 | official-public-docs-derived | 预允许沙箱命令出站访问的域名、通配符、IP 字面量与可选端口后缀；未配置时新主机由权限模式决定。 |
 | setting_sandbox_network_denied_domains | 安全与许可边界 | sandbox.network.deniedDomains 阻断出站域名 | official-public-docs-derived | 使用与 allowedDomains 相同的通配符、端口和 IPv6 语法阻断域名；即使同时匹配允许条目，被拒绝域名仍保持阻断。 |
+| doc_agent_view_pr_mr_label_format | 核心能力 | PR/MR 会话行编号标签（#1234 / !1234） | official-public-documentation | Agent view 会话行按 GitHub PR 与 GitLab MR 输出编号标签：PR 为 `#1234`，MR 为 `!1234`；标签用于终端状态行识别版本控制条目。 |
+| env_force_hyperlink_terminal_fallback | PermissionBoundary | FORCE_HYPERLINK 终端超链接开关与纯文本回退 | official-public-documentation | `FORCE_HYPERLINK` 控制 OSC 8 终端超链接；无法检测超链接支持（如 SSH、tmux）时可设 `FORCE_HYPERLINK=0`，将 PR/MR 标签渲染为纯文本。 |
+| doc_cross_message_delivered_state | 核心能力 | 跨会话消息 Delivered 已送达状态 | official-public-documentation | Delivered 表示消息已传给接收侧 Claude；送达后按一次提示计入用量，接收方可通过 SendMessage 回复，除非跨机器或限制规则适用。 |
+| doc_cross_message_held_state | PermissionBoundary | 跨会话消息 Held 暂存未送达状态 | official-public-documentation | Held 将消息留在未送达队列；只有用户批准，或后续权限模式/设置允许后才释放；未批准前接收侧 Claude 不处理该消息。 |
+| doc_directory_session_concurrent_crash_file | IntegrationArtifact | sessions/ 运行会话小文件：并发检测与崩溃残留清理 | official-public-documentation | `sessions/` 为每个运行会话保存小文件，用于检测并发会话和崩溃；不参与按年龄扫描，会话退出时删除文件，并在下一次启动清理崩溃残留。 |
+| doc_directory_seed_admin_scratch_git_dir | IntegrationArtifact | seed-admin/ 打包评审与云会话上传临时 Git 目录 | official-public-documentation | `seed-admin/` 是 Claude Code 在打包仓库供 UltraReview 或云会话上传时创建的临时 scratch Git 目录；属于过程性工件，不作为正式源码产物。 |
+| tool_artifact_recent_reopen_ctrl_bracket | 核心能力 | 最近 Artifact 快捷键重开（Ctrl+]） | official-public-documentation | 会话内按 `Ctrl+]` 可重新打开当前会话最近发布的 Artifact；该快捷键只恢复最近制品，不等同于列出全部历史制品。 |
+| doc_tool_search_catalog_context_budget | 核心能力 | Tool Search 工具目录上下文预算与按需加载 | official-public-documentation | 工具搜索面对数百到数千个工具目录；工具定义不全量进入上下文，只在任务需要能力时检索相关工具，以降低上下文占用并改善多工具选择准确率。 |
+| doc_workflow_permission_rule_workflow_name | PermissionBoundary | Workflow 权限规则：通用 Workflow 与具名工作流审批 | official-public-documentation | 权限规则可写入 `Workflow` 批准所有工作流启动，或 `Workflow(<name>)` 只批准指定保存工作流；规则与其他权限/审批边界共同决定是否需要用户确认。 |
+| doc_large_codebase_per_subdirectory_claude_md | 核心能力 | Monorepo 子目录 CLAUDE.md 分层指令 | official-public-documentation | 大型仓库按根目录、包或子系统放置 `CLAUDE.md`；根目录约定全局适用，子目录文件只描述该区域技术栈与约定，评审时应把该类指令改动作为文档变更跟踪。 |
+| doc_sdk_sessionstore_multi_host_durability | 代理 SDK | SessionStore 多主机部署、持久化与合规审计理由 | official-public-documentation | 外部 SessionStore 适用于 Serverless、自动扩缩 Worker、CI Runner 等不共享文件系统的部署；用于跨副本恢复会话、容器重启后保留转录，以及按自有保留策略、加密和访问控制审计会话记录。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5739,6 +5750,17 @@
 | sandbox.network.allowedDomains 预允许出站域名 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 网络允许域名挂靠网络隔离锚点；通配符与端口语法边界以官方 sandboxing 文档为准。 |
 | SecurityBoundary | instance_of | sandbox.network.deniedDomains 阻断出站域名 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.network.deniedDomains 阻断出站域名 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 网络拒绝域名挂靠网络隔离锚点；deny 优先于 allow 的官方边界仅记录域名匹配层。 |
+| PR/MR 会话行编号标签（#1234 / !1234） | 集成 | Agent view PR 状态列（Pull request status） | 视图行标签与 PR/MR 状态列共用同一后台会话行展示 |
+| FORCE_HYPERLINK 终端超链接开关与纯文本回退 | 受边界约束 | Agent view PR 状态列（Pull request status） | 超链接开关作用于代理视图 PR/MR 标签展示 |
+| 跨会话消息 Delivered 已送达状态 | 集成 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | 送达状态由入站接受/持有/拒绝控制链路管理 |
+| 跨会话消息 Held 暂存未送达状态 | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | Held 属于入站消息控制规则的一种结果状态 |
+| sessions/ 运行会话小文件：并发检测与崩溃残留清理 | 集成 | 会话暂存目录（Session scratchpad directory） | 运行会话目录文件与暂存目录同属会话工作区布局 |
+| seed-admin/ 打包评审与云会话上传临时 Git 目录 | 依赖 | 会话暂存目录（Session scratchpad directory） | 临时 Git 目录复用会话工作区隔离边界 |
+| 最近 Artifact 快捷键重开（Ctrl+]） | 集成 | Artifact 制品发布工具 | 快捷键绑定到 Artifact 发布工具的会话制品集合 |
+| Tool Search 工具目录上下文预算与按需加载 | 集成 | ToolSearch 延迟工具检索加载工具 | 目录预算规则作用于延迟工具检索工具 |
+| Workflow 权限规则：通用 Workflow 与具名工作流审批 | 受边界约束 | Workflow 动态工作流工具 | 审批规则约束动态工作流工具的启动行为 |
+| Monorepo 子目录 CLAUDE.md 分层指令 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 子目录指令是项目指令记忆在分层代码库中的组织方式 |
+| SessionStore 多主机部署、持久化与合规审计理由 | 集成 | SessionStore external transcript adapter interface | 多主机与持久化需求由外部会话存储适配器承接 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

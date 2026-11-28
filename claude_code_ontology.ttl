@@ -10147,6 +10147,61 @@
     rdfs:comment "使用与 allowedDomains 相同的通配符、端口和 IPv6 语法阻断域名；即使同时匹配允许条目，被拒绝域名仍保持阻断。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_agent_view_pr_mr_label_format a :Capability ;
+    rdfs:label "PR/MR 会话行编号标签（#1234 / !1234）" ;
+    rdfs:comment "Agent view 会话行按 GitHub PR 与 GitLab MR 输出编号标签：PR 为 `#1234`，MR 为 `!1234`；标签用于终端状态行识别版本控制条目。" ;
+    :licenseStatus "official-public-documentation" .
+
+:env_force_hyperlink_terminal_fallback a :PermissionBoundary ;
+    rdfs:label "FORCE_HYPERLINK 终端超链接开关与纯文本回退" ;
+    rdfs:comment "`FORCE_HYPERLINK` 控制 OSC 8 终端超链接；无法检测超链接支持（如 SSH、tmux）时可设 `FORCE_HYPERLINK=0`，将 PR/MR 标签渲染为纯文本。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_cross_message_delivered_state a :Capability ;
+    rdfs:label "跨会话消息 Delivered 已送达状态" ;
+    rdfs:comment "Delivered 表示消息已传给接收侧 Claude；送达后按一次提示计入用量，接收方可通过 SendMessage 回复，除非跨机器或限制规则适用。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_cross_message_held_state a :PermissionBoundary ;
+    rdfs:label "跨会话消息 Held 暂存未送达状态" ;
+    rdfs:comment "Held 将消息留在未送达队列；只有用户批准，或后续权限模式/设置允许后才释放；未批准前接收侧 Claude 不处理该消息。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_directory_session_concurrent_crash_file a :IntegrationArtifact ;
+    rdfs:label "sessions/ 运行会话小文件：并发检测与崩溃残留清理" ;
+    rdfs:comment "`sessions/` 为每个运行会话保存小文件，用于检测并发会话和崩溃；不参与按年龄扫描，会话退出时删除文件，并在下一次启动清理崩溃残留。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_directory_seed_admin_scratch_git_dir a :IntegrationArtifact ;
+    rdfs:label "seed-admin/ 打包评审与云会话上传临时 Git 目录" ;
+    rdfs:comment "`seed-admin/` 是 Claude Code 在打包仓库供 UltraReview 或云会话上传时创建的临时 scratch Git 目录；属于过程性工件，不作为正式源码产物。" ;
+    :licenseStatus "official-public-documentation" .
+
+:tool_artifact_recent_reopen_ctrl_bracket a :Capability ;
+    rdfs:label "最近 Artifact 快捷键重开（Ctrl+]）" ;
+    rdfs:comment "会话内按 `Ctrl+]` 可重新打开当前会话最近发布的 Artifact；该快捷键只恢复最近制品，不等同于列出全部历史制品。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_tool_search_catalog_context_budget a :Capability ;
+    rdfs:label "Tool Search 工具目录上下文预算与按需加载" ;
+    rdfs:comment "工具搜索面对数百到数千个工具目录；工具定义不全量进入上下文，只在任务需要能力时检索相关工具，以降低上下文占用并改善多工具选择准确率。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_workflow_permission_rule_workflow_name a :PermissionBoundary ;
+    rdfs:label "Workflow 权限规则：通用 Workflow 与具名工作流审批" ;
+    rdfs:comment "权限规则可写入 `Workflow` 批准所有工作流启动，或 `Workflow(<name>)` 只批准指定保存工作流；规则与其他权限/审批边界共同决定是否需要用户确认。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_large_codebase_per_subdirectory_claude_md a :Capability ;
+    rdfs:label "Monorepo 子目录 CLAUDE.md 分层指令" ;
+    rdfs:comment "大型仓库按根目录、包或子系统放置 `CLAUDE.md`；根目录约定全局适用，子目录文件只描述该区域技术栈与约定，评审时应把该类指令改动作为文档变更跟踪。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_sdk_sessionstore_multi_host_durability a :AgentSDK ;
+    rdfs:label "SessionStore 多主机部署、持久化与合规审计理由" ;
+    rdfs:comment "外部 SessionStore 适用于 Serverless、自动扩缩 Worker、CI Runner 等不共享文件系统的部署；用于跨副本恢复会话、容器重启后保留转录，以及按自有保留策略、加密和访问控制审计会话记录。" ;
+    :licenseStatus "official-public-documentation" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -21222,3 +21277,36 @@
 
 :setting_sandbox_network_denied_domains :constrained_by :doc_sandbox_network_isolation ;
     :relationNote "网络拒绝域名挂靠网络隔离锚点；deny 优先于 allow 的官方边界仅记录域名匹配层。" .
+
+:doc_agent_view_pr_mr_label_format :integrates_with :doc_agent_view_pr_status ;
+    :relationNote "视图行标签与 PR/MR 状态列共用同一后台会话行展示" .
+
+:env_force_hyperlink_terminal_fallback :constrained_by :doc_agent_view_pr_status ;
+    :relationNote "超链接开关作用于代理视图 PR/MR 标签展示" .
+
+:doc_cross_message_delivered_state :integrates_with :doc_cross_session_inbound_controls ;
+    :relationNote "送达状态由入站接受/持有/拒绝控制链路管理" .
+
+:doc_cross_message_held_state :constrained_by :doc_cross_session_inbound_controls ;
+    :relationNote "Held 属于入站消息控制规则的一种结果状态" .
+
+:doc_directory_session_concurrent_crash_file :integrates_with :doc_session_scratchpad_dir ;
+    :relationNote "运行会话目录文件与暂存目录同属会话工作区布局" .
+
+:doc_directory_seed_admin_scratch_git_dir :depends_on :doc_session_scratchpad_dir ;
+    :relationNote "临时 Git 目录复用会话工作区隔离边界" .
+
+:tool_artifact_recent_reopen_ctrl_bracket :integrates_with :tool_artifact ;
+    :relationNote "快捷键绑定到 Artifact 发布工具的会话制品集合" .
+
+:doc_tool_search_catalog_context_budget :integrates_with :tool_tool_search ;
+    :relationNote "目录预算规则作用于延迟工具检索工具" .
+
+:doc_workflow_permission_rule_workflow_name :constrained_by :tool_workflow ;
+    :relationNote "审批规则约束动态工作流工具的启动行为" .
+
+:doc_large_codebase_per_subdirectory_claude_md :integrates_with :mem_claude_md ;
+    :relationNote "子目录指令是项目指令记忆在分层代码库中的组织方式" .
+
+:doc_sdk_sessionstore_multi_host_durability :integrates_with :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "多主机与持久化需求由外部会话存储适配器承接" .

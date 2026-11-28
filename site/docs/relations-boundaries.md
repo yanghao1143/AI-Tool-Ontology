@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2021** 个实例、**3692** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2032** 个实例、**3703** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -69,6 +69,7 @@
 | doc_sdk_session_store_conformance_suite | SessionStore adapter conformance suite checks append, load and optional method contract | official-document-derived-entry | Session-storage documentation: both SDKs ship a conformance suite asserting the append, load and optional SessionStore method contract; optional-method tests skip when unimplemented. Python exposes run_session_store_conformance for a zero-argument factory returning a fresh isolated store; TypeScript copies the shared conformance test into the application suite. |
 | doc_sdk_session_store_in_memory_development_adapter | InMemorySessionStore development and testing transcript mirror | official-document-derived-entry | Session-storage documentation: the SDK includes InMemorySessionStore for development and testing. A first query captures the session ID from its result message; a second query passes the same store with resume so the transcript loads from memory instead of the local filesystem. |
 | doc_sdk_structured_output_draft07_typed_parse | Structured output draft-07 schema validation and Zod/Pydantic typed parse | official-document-derived-entry | Structured-outputs documentation: the SDK validates with JSON Schema draft-07; newer schema drafts are rejected. Zod output must target draft-7; Pydantic generates JSON Schema from the model. After structured_output arrives, TypeScript safeParse and Python model_validate produce the typed application object for UI, database or business logic. |
+| doc_sdk_sessionstore_multi_host_durability | SessionStore 多主机部署、持久化与合规审计理由 | official-public-documentation | 外部 SessionStore 适用于 Serverless、自动扩缩 Worker、CI Runner 等不共享文件系统的部署；用于跨副本恢复会话、容器重启后保留转录，以及按自有保留策略、加密和访问控制审计会话记录。 |
 
 ## 模型 Client SDK
 
@@ -1007,6 +1008,11 @@
 | env_bedrock_region_tier | Bedrock 区域前缀与服务等级环境变量 | proprietary-all-rights-reserved | ANTHROPIC_BEDROCK_REGION_PREFIX 指定优先尝试的跨区域推理 profile 前缀；ANTHROPIC_BEDROCK_SERVICE_TIER 选择 default、flex 或 priority 服务等级。 |
 | env_model_alias_picker_option | 模型别名与自定义 /model 选择器环境变量 | proprietary-all-rights-reserved | ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL 及对应描述、名称、能力变量固定别名模型；CUSTOM_MODEL_OPTION 系列把非标准或网关模型加入 /model 选择器。 |
 | env_claude_profile | ANTHROPIC_PROFILE 认证配置文件 | proprietary-all-rights-reserved | 按 ant auth login 或无 API key 控制台登录创建的 Anthropic profile 名称选择认证身份；用于认证优先级解析。 |
+| doc_agent_view_pr_mr_label_format | PR/MR 会话行编号标签（#1234 / !1234） | official-public-documentation | Agent view 会话行按 GitHub PR 与 GitLab MR 输出编号标签：PR 为 `#1234`，MR 为 `!1234`；标签用于终端状态行识别版本控制条目。 |
+| doc_cross_message_delivered_state | 跨会话消息 Delivered 已送达状态 | official-public-documentation | Delivered 表示消息已传给接收侧 Claude；送达后按一次提示计入用量，接收方可通过 SendMessage 回复，除非跨机器或限制规则适用。 |
+| tool_artifact_recent_reopen_ctrl_bracket | 最近 Artifact 快捷键重开（Ctrl+]） | official-public-documentation | 会话内按 `Ctrl+]` 可重新打开当前会话最近发布的 Artifact；该快捷键只恢复最近制品，不等同于列出全部历史制品。 |
+| doc_tool_search_catalog_context_budget | Tool Search 工具目录上下文预算与按需加载 | official-public-documentation | 工具搜索面对数百到数千个工具目录；工具定义不全量进入上下文，只在任务需要能力时检索相关工具，以降低上下文占用并改善多工具选择准确率。 |
+| doc_large_codebase_per_subdirectory_claude_md | Monorepo 子目录 CLAUDE.md 分层指令 | official-public-documentation | 大型仓库按根目录、包或子系统放置 `CLAUDE.md`；根目录约定全局适用，子目录文件只描述该区域技术栈与约定，评审时应把该类指令改动作为文档变更跟踪。 |
 
 ## 安全与许可边界
 
@@ -5627,6 +5633,17 @@
 | sandbox.network.allowedDomains 预允许出站域名 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 网络允许域名挂靠网络隔离锚点；通配符与端口语法边界以官方 sandboxing 文档为准。 |
 | SecurityBoundary | instance of | sandbox.network.deniedDomains 阻断出站域名 | TBox 类层级归类边，供按类查询该设置边界实例。 |
 | sandbox.network.deniedDomains 阻断出站域名 | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | 网络拒绝域名挂靠网络隔离锚点；deny 优先于 allow 的官方边界仅记录域名匹配层。 |
+| PR/MR 会话行编号标签（#1234 / !1234） | integrates_with | Agent view PR 状态列（Pull request status） | 视图行标签与 PR/MR 状态列共用同一后台会话行展示 |
+| FORCE_HYPERLINK 终端超链接开关与纯文本回退 | constrained_by | Agent view PR 状态列（Pull request status） | 超链接开关作用于代理视图 PR/MR 标签展示 |
+| 跨会话消息 Delivered 已送达状态 | integrates_with | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | 送达状态由入站接受/持有/拒绝控制链路管理 |
+| 跨会话消息 Held 暂存未送达状态 | constrained_by | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | Held 属于入站消息控制规则的一种结果状态 |
+| sessions/ 运行会话小文件：并发检测与崩溃残留清理 | integrates_with | 会话暂存目录（Session scratchpad directory） | 运行会话目录文件与暂存目录同属会话工作区布局 |
+| seed-admin/ 打包评审与云会话上传临时 Git 目录 | depends_on | 会话暂存目录（Session scratchpad directory） | 临时 Git 目录复用会话工作区隔离边界 |
+| 最近 Artifact 快捷键重开（Ctrl+]） | integrates_with | Artifact 制品发布工具 | 快捷键绑定到 Artifact 发布工具的会话制品集合 |
+| Tool Search 工具目录上下文预算与按需加载 | integrates_with | ToolSearch 延迟工具检索加载工具 | 目录预算规则作用于延迟工具检索工具 |
+| Workflow 权限规则：通用 Workflow 与具名工作流审批 | constrained_by | Workflow 动态工作流工具 | 审批规则约束动态工作流工具的启动行为 |
+| Monorepo 子目录 CLAUDE.md 分层指令 | integrates_with | CLAUDE.md / AGENTS.md 项目指令记忆 | 子目录指令是项目指令记忆在分层代码库中的组织方式 |
+| SessionStore 多主机部署、持久化与合规审计理由 | integrates_with | SessionStore external transcript adapter interface | 多主机与持久化需求由外部会话存储适配器承接 |
 
 ## 边界规则
 
