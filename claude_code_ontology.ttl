@@ -11562,6 +11562,126 @@
     rdfs:comment "Official settings reference: this Managed Boolean keeps scripts from running when people preview an HTML file in the desktop Browser pane from an SSH or WSL session. External browsing in that pane is unaffected. The desktop app does not read the key from the remote machine or WSL distribution; earlier Desktop versions ignore it, and there disableBrowserExternalNavigation also disables external browsing." ;
     :licenseStatus "official-doc-derived" .
 
+:cli_flag_session_display_name a :Session ;
+    rdfs:label "--name / -n 会话显示名" ;
+    rdfs:comment "CLI 启动标志设置会话显示名；/resume 与终端标题可见，可按名称恢复。仅为展示名，不等同会话 ID。" ;
+    :licenseStatus "official-public-documentation" .
+
+:cli_flag_cloud_session a :Session ;
+    rdfs:label "--cloud 云会话派发标志" ;
+    rdfs:comment "按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。" ;
+    :licenseStatus "official-public-documentation" .
+
+:cli_flag_mcp_config a :Protocol ;
+    rdfs:label "--mcp-config MCP 配置输入标志" ;
+    rdfs:comment "从 JSON 文件或字符串加载 MCP 服务器；首轮前等待待连接服务器，最长为 MCP_TIMEOUT，缓存工具列表的服务器可跳过等待。" ;
+    :licenseStatus "official-public-documentation" .
+
+:cli_flag_tmux_worktree a :Session ;
+    rdfs:label "--tmux 工作树 tmux 会话标志" ;
+    rdfs:comment "创建工作树对应的 tmux 会话；必须搭配 --worktree，可使用 iTerm2 原生面板，--tmux=classic 选择传统 tmux。" ;
+    :licenseStatus "official-public-documentation" .
+
+:cli_flag_ultrareview_no_post a :CIIntegration ;
+    rdfs:label "--no-post UltraReview 不回写 PR 标志" ;
+    rdfs:comment "UltraReview 默认 --no-post，不把评审结果发到拉取请求；--post 才以 GitHub 账号发布一条普通评论。" ;
+    :licenseStatus "official-public-documentation" .
+
+:mem_env_additional_dirs_claude_md a :MemoryFile ;
+    rdfs:label "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载" ;
+    rdfs:comment "开启后加载 --add-dir 目录中的 CLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md 与匹配规则；带 paths 字段的路径作用域规则仍排除。" ;
+    :licenseStatus "official-public-documentation" .
+
+:mem_env_new_init a :MemoryFile ;
+    rdfs:label "CLAUDE_CODE_NEW_INIT /init 交互式初始化流程" ;
+    rdfs:comment "启用后 /init 询问要创建的 CLAUDE.md 文件、技能和钩子，经子代理探索并在写文件前呈现可审阅提案；变量只改变 /init 流程。" ;
+    :licenseStatus "official-public-documentation" .
+
+:hook_exit_code_stdout_stderr a :HookEvent ;
+    rdfs:label "Hook 退出码、stdout 与 stderr 决策通道" ;
+    rdfs:comment "命令钩子经 stdin 接收 JSON；退出码与 stdout/stderr 表达阻塞或非阻塞决策，事件专用 JSON 字段定义各事件支持的决策，stderr 可展示给 Claude。" ;
+    :licenseStatus "official-public-documentation" .
+
+:hook_specific_output_worktree_path a :HookEvent ;
+    rdfs:label "hookSpecificOutput.worktreePath 钩子返回工作树路径" ;
+    rdfs:comment "事件专用钩子输出可提供 worktreePath；支持事件与字段范围以官方钩子参考为准，不从其他输出字段推断。" ;
+    :licenseStatus "official-public-documentation" .
+
+:hook_specific_output_additional_context a :HookEvent ;
+    rdfs:label "hookSpecificOutput.additionalContext 非错误对话上下文" ;
+    rdfs:comment "additionalContext 附加非错误反馈并延续对话；它补充阻塞决策理由，不替代拒绝原因或决策结果。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_sdk_session_store_resume_temporary_config_dir a :Session ;
+    rdfs:label "SessionStore resume writes transcript to a temporary config directory" ;
+    rdfs:comment "Official session-storage documentation: when resume or continue uses a SessionStore, the SDK requests the transcript before spawning the subprocess, writes it to a temporary config directory, points CLAUDE_CONFIG_DIR there, and deletes that directory when the run ends. The real config directory is seeded selectively; because the local transcript disappears with the temporary directory, the external store is the only durable copy on this resume path." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_subagent_list_subkeys_fallback a :AgentSDK ;
+    rdfs:label "SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent" ;
+    rdfs:comment "Official session-storage documentation: listSubagents requires the adapter to implement listSubkeys. getSubagentMessages uses listSubkeys when available, but falls back to the documented subagents/agent-<id> subpath when it is undefined. Resume likewise calls listSubkeys to restore subagent files; without that method, only the main transcript is materialized." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_session_store_adapter_retention_lifecycle_boundary a :SecurityBoundary ;
+    rdfs:label "SessionStore external retention is adapter- or backend-managed, not SDK-deleted" ;
+    rdfs:comment "Official session-storage documentation: the SDK never deletes transcripts from an external store on its own. Retention belongs to the adapter and its backend through expiry, lifecycle rules, or scheduled cleanup chosen for compliance. Local transcripts under CLAUDE_CONFIG_DIR are swept independently by cleanupPeriodDays; a store-resumed run leaves no local transcript, so its store retention is the only retention on that path." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_custom_tool_audio_block_sdk_difference a :Tool ;
+    rdfs:label "Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning" ;
+    rdfs:comment "Official custom-tools documentation: the tool-result content array accepts audio blocks alongside text, image, resource and resource_link blocks. In TypeScript, the SDK saves audio blocks to disk and Claude receives a text block carrying the saved file path. In Python, the SDK drops audio blocks from the tool result and logs a warning." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_custom_tool_python_binary_resource_drop_boundary a :SecurityBoundary ;
+    rdfs:label "Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning" ;
+    rdfs:comment "Official custom-tools documentation: a resource block identifies content by URI and carries either inline text or binary blob content, not both. TypeScript SDK can pass the base64 binary resource blob; the Python SDK drops binary resources from the tool result and logs a warning. Text resources remain the portable cross-language path when binary payload support differs." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_worktree_partial_clone_object_fetch_boundary a :SecurityBoundary ;
+    rdfs:label "Worktree creation in a partial clone requires the starting commit objects to be available" ;
+    rdfs:comment "Official worktrees documentation: an error naming a partial clone means Claude Code could not fetch every Git object needed for the worktree's starting commit. Follow the repository fetch step named in the message, then retry claude --worktree or start Claude in that worktree. This is a Git object-availability boundary, not a permission grant for an existing checkout." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_worktree_existing_directory_git_identity_refusal a :PermissionBoundary ;
+    rdfs:label "Claude Code refuses a directory whose Git identity resolves back to the main checkout" ;
+    rdfs:comment "Official worktrees documentation: before adopting an existing directory as a session or subagent isolated checkout, Claude Code checks its Git identity. The refusal covers creation, entering an existing worktree, and reuse of an earlier worktree. A .git file pointing at the main repository's own .git directory, or a core.worktree redirect resolving to the main checkout, makes ordinary Git commands act on the main checkout; such a directory cannot provide isolation and is declined." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_worktree_binding_clear_recorded_in_transcript a :Session ;
+    rdfs:label "Worktree binding clearance is recorded in the session transcript" ;
+    rdfs:comment "Official worktrees documentation: when a resumed interactive session cannot return to its worktree and the worktree binding is cleared, the clearance is recorded in the session transcript. If transcript writes are suppressed, the message instead records that the binding could not be cleared and Claude Code will re-check the worktree on a later resume." ;
+    :licenseStatus "official-doc-derived" .
+
+:class:HookEvent :instance_of :hook_specific_output_additional_context ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:HookEvent :instance_of :hook_specific_output_worktree_path ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:HookEvent :instance_of :hook_exit_code_stdout_stderr ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:MemoryFile :instance_of :mem_env_new_init ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:MemoryFile :instance_of :mem_env_additional_dirs_claude_md ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:CIIntegration :instance_of :cli_flag_ultrareview_no_post ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :cli_flag_tmux_worktree ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Protocol :instance_of :cli_flag_mcp_config ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :cli_flag_cloud_session ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :cli_flag_session_display_name ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -24026,3 +24146,81 @@
 
 :setting_desktop_remote_preview_scripts_disabled :constrained_by :surface_desktop ;
     :relationNote "Remote HTML preview script boundary hangs on the existing desktop surface anchor." .
+
+:cli_flag_session_display_name :exposes :session_naming ;
+    :relationNote "CLI 启动标志挂载到会话命名能力" .
+
+:cli_flag_cloud_session :exposes :glossary_cloud_session ;
+    :relationNote "CLI 标志挂载到云端会话概念" .
+
+:cli_flag_mcp_config :exposes :mcp_protocol ;
+    :relationNote "CLI 配置入口挂载到 MCP 协议" .
+
+:cli_flag_tmux_worktree :exposes :session_checkpoint ;
+    :relationNote "工作树终端展示挂载到会话检查点锚点" .
+
+:cli_flag_ultrareview_no_post :exposes :ci_code_review_service ;
+    :relationNote "CI 评审输出边界挂载到代码评审服务" .
+
+:mem_env_additional_dirs_claude_md :depends_on :mem_additional_dir_claude_md ;
+    :relationNote "附加目录记忆加载变量挂载到既有附加目录开关" .
+
+:mem_env_new_init :depends_on :mem_agents_md ;
+    :relationNote "初始化流程变量挂载到项目指令文件锚点" .
+
+:hook_exit_code_stdout_stderr :depends_on :hook_exit2_block_matrix ;
+    :relationNote "通用钩子输出通道挂载到退出码矩阵锚点" .
+
+:hook_specific_output_worktree_path :depends_on :hook_decision_output_format_compat ;
+    :relationNote "钩子输出字段挂载到决策格式兼容锚点" .
+
+:hook_specific_output_additional_context :depends_on :hook_pre_tool_use ;
+    :relationNote "上下文字段挂载到 PreToolUse 钩子锚点" .
+
+:class:Session :instance_of :doc_sdk_session_store_resume_temporary_config_dir ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_resume_temporary_config_dir :integrates_with :doc_sdk_session_store_dual_write_boundary ;
+    :relationNote "Store-resume transcript materializes in a temporary config directory; local copy is removed at run end." .
+
+:class:AgentSDK :instance_of :doc_sdk_session_store_subagent_list_subkeys_fallback ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_subagent_list_subkeys_fallback :depends_on :doc_sdk_session_store_subagent_subpath ;
+    :relationNote "Subagent transcript discovery uses listSubkeys when implemented and falls back to the fixed subpath otherwise." .
+
+:class:SecurityBoundary :instance_of :doc_sdk_session_store_adapter_retention_lifecycle_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_adapter_retention_lifecycle_boundary :constrained_by :doc_sdk_session_store_adapter_retention_boundary ;
+    :relationNote "SDK does not delete store transcripts; backend expiry, lifecycle policy or scheduled cleanup owns external retention." .
+
+:class:Tool :instance_of :doc_sdk_custom_tool_audio_block_sdk_difference ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_custom_tool_audio_block_sdk_difference :integrates_with :doc_sdk_custom_tool_content_block_types ;
+    :relationNote "Audio tool-result blocks have documented TypeScript and Python SDK handling differences." .
+
+:class:SecurityBoundary :instance_of :doc_sdk_custom_tool_python_binary_resource_drop_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_custom_tool_python_binary_resource_drop_boundary :constrained_by :doc_sdk_custom_tool_resource_blob_field ;
+    :relationNote "Python SDK drops binary resource blocks; TypeScript carries base64 resource blob content." .
+
+:class:SecurityBoundary :instance_of :doc_worktree_partial_clone_object_fetch_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_partial_clone_object_fetch_boundary :constrained_by :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "Partial-clone worktree creation can fail when the starting commit objects are not fetched." .
+
+:class:PermissionBoundary :instance_of :doc_worktree_existing_directory_git_identity_refusal ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_existing_directory_git_identity_refusal :constrained_by :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "A directory whose Git metadata resolves to the main checkout is refused as an isolated worktree." .
+
+:class:Session :instance_of :doc_worktree_binding_clear_recorded_in_transcript ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_binding_clear_recorded_in_transcript :integrates_with :doc_worktree_parallel_isolated_sessions ;
+    :relationNote "Clearing a missing worktree binding is recorded in the transcript; suppressed writes defer the clear to a later resume check." .
