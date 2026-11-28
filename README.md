@@ -1,25 +1,54 @@
-# Claude Code Ontology
+# AI Tool Ontology · ai-tool-ontology · AI 工具与代理生态本体
 
-English: A queryable ontology built from Claude Code's official public documentation and changelog. It models products, SDKs, protocols, tools, Hooks, memory mechanisms, sessions, permission boundaries, TBox classes/properties/constraints, and ABox instances/relations/boundaries, with CSV, Turtle, pyLODE HTML, and MkDocs Wiki exports.
+English: An open-source, queryable ontology for AI coding tools, agent runtimes, MCP services, model services, permissions, memory, context, plugins, and engineering integrations. The first modeled tool domain is Claude Code; the repository keeps growing into a general AI-tool knowledge graph with JSON, CSV, Turtle, pyLODE HTML, and MkDocs Wiki exports.
 
-中文：基于 Claude Code 官方公开文档与 changelog 构建的可查询本体。覆盖产品、SDK、协议、工具、Hooks、记忆机制、会话、权限边界，以及 TBox 类/属性/约束和 ABox 实例/关系/边界，并导出 CSV、Turtle、pyLODE HTML 与 MkDocs Wiki 静态站点。
+中文：面向 AI 编程工具、代理运行时、MCP 服务、模型服务、权限、记忆、上下文、插件与工程集成的开源可查询本体。首个已建模工具域为 Claude Code；仓库持续扩展为通用 AI 工具知识图谱，并导出 JSON、CSV、Turtle、pyLODE HTML 与 MkDocs Wiki 静态站点。
 
-## Authors / 署名
+## Current snapshot / 当前规模
 
-- `yanghao1143` — Repository owner and requester / 仓库所有者与需求提出者
-- Xiaodou (Doubao AI assistant) — Ontology structure review, concept and relation modeling, export documentation, and build-script collaboration / 小豆（豆包 AI 助手）：参与本体结构梳理、概念与关系建模、导出文档和构建脚本协作
+| Metric / 指标 | Value / 数值 |
+| --- | --- |
+| Instances / 实例 | 843 |
+| Relations / 关系 | 1249 |
+| Boundary rules / 边界规则 | 8 |
+| Registered classes / 登记类 | 10 |
+| Export formats / 导出格式 | JSON, CSV, Turtle, pyLODE HTML, MkDocs Wiki |
 
-## Xiaodou capabilities represented in this repository / 本仓库体现的小豆能力
+## What this ontology models / 建模范围
 
-- Ontology concept extraction and TBox/ABox organization / 本体概念抽取与 TBox/ABox 分层整理
-- Relation modeling, source traceability, and boundary classification / 关系建模、来源追溯与边界分类
-- JSON, CSV, Turtle, pyLODE HTML, and MkDocs Wiki export / JSON、CSV、Turtle、pyLODE HTML 与 MkDocs Wiki 导出
-- Documentation summarization, structured comparison, and report drafting / 文档摘要、结构化对比与报告撰写
-- Coding assistance, review checklist preparation, and data-export validation / 编码辅助、审查清单准备与数据导出校验
-- Scheduled incremental updates and query/coverage planning / 定时增量更新与查询覆盖规划
+### Agent runtime · 代理运行形态
+CLI, IDE extension, headless runtime, subagent, remote agent, session, and task-level concepts.
+CLI、IDE 扩展、Headless 运行时、子代理、远程代理、会话与任务级概念。
 
-General assistant capabilities include writing and polishing, translation, document and webpage summarization, Q&A and reasoning, coding help, study/work planning, voice interaction, and multimodal image support.
-通用助手能力包括写作润色、翻译、文档与网页摘要、问答推理、编码辅助、学习与工作规划、语音交互，以及多模态图片支持。
+### Tools and capabilities · 工具与能力
+Built-in tools, custom tools, file editing, search, browser access, terminal execution, planning, and reasoning capabilities.
+内置工具、自定义工具、文件编辑、搜索、浏览器访问、终端执行、规划与推理能力。
+
+### Protocols and SDKs · 协议与 SDK
+MCP, Agent SDK, tool-calling formats, permission negotiation, context protocols, extension interfaces, and SDK implementations.
+MCP、Agent SDK、工具调用格式、权限协商、上下文协议、扩展接口与 SDK 实现。
+
+### Memory and context · 记忆与上下文
+Memory files, indexes, retention rules, reload and re-injection, context windows, session branching, and task history.
+记忆文件、索引、保留规则、重载与重注入、上下文窗口、会话分支与任务历史。
+
+### Permissions and boundaries · 权限与边界
+Approval modes, sandboxes, network access rules, license boundaries, trademarks, proprietary binaries, and model-service boundaries.
+审批模式、沙箱、网络访问规则、许可证边界、商标、专有二进制与模型服务边界。
+
+### Plugins, skills, and Hooks · 插件、技能与 Hooks
+Plugin entries, skills, Hook events, command extensions, constrained plugin fields, and lifecycle interception concepts.
+插件条目、技能、Hook 事件、命令扩展、受限插件字段与生命周期拦截概念。
+
+## TBox and ABox layers / 本体分层
+
+### TBox · 概念模式层
+Class hierarchy, typed properties, relation signatures, domain/range, inverse relations, transitivity, disjoint classes, and axiom constraints.
+类层级、类型化属性、关系签名、domain/range、逆关系、传递性、不相交类与公理约束。
+
+### ABox · 实例数据层
+Tool, agent, protocol, SDK, memory, permission, plugin, model-service, and integration instances, together with source traceability and typed relations.
+工具、代理、协议、SDK、记忆、权限、插件、模型服务与集成实例，以及来源追溯和类型化关系。
 
 ## Repository contents / 仓库内容
 
@@ -36,16 +65,71 @@ General assistant capabilities include writing and polishing, translation, docum
 | `wiki-site/` | Built MkDocs Material static site / 已构建的 MkDocs Material 静态站点 |
 | `screenshots/` | Acceptance screenshots for home, relation/boundary, and ontology documentation pages / 首页、关系边界页与本体文档页验收截图 |
 
+## Documentation map / 文档入口
+
+- [Ontology model · 本体模型与关系图谱](site/docs/ontology-model.md)
+- [Instances, relations, and boundaries · 实例、关系与边界](site/docs/relations-boundaries.md)
+- [Memory and context flow · 记忆与上下文流程](site/docs/memory-context.md)
+- [Machine-readable exports · 机器可读导出文件](site/docs/exports.md)
+- [Built Wiki site · 已构建 Wiki 站点](wiki-site/index.html)
+
+## Technology stack / 技术栈
+
+- **Ontology data / 本体数据**: JSON, CSV, Turtle with RDFLib
+- **Ontology documentation / 本体文档**: pyLODE
+- **Wiki site / Wiki 站点**: MkDocs Material
+- **Planned validation / 规划中的校验**: Python rule closure, SPARQL queries, path/cycle detection, SHACL shape validation
+
+## Contribution focus / 共建方向
+
+Contributions can focus on:
+
+1. Official public-document concepts for AI coding tools, agent runtimes, MCP services, and SDKs.
+2. Missing or imprecise source-to-target relations between existing instances.
+3. Boundary rules for licenses, permissions, network access, trademarks, and proprietary services.
+4. Validation rules, SPARQL query examples, consistency checks, and source-URL completeness.
+5. Documentation clarity, ecosystem directory entries, screenshots, Wiki polish, and reproducible build scripts.
+
+中文共建方向：补充 AI 编程工具、代理运行时、MCP 服务与 SDK 的官方公开概念；补全实例间缺失或不精确的关系；完善许可证、权限、网络、商标与专有服务边界规则；补充校验规则、SPARQL 示例查询、一致性检查、来源 URL 完整性，以及文档和 Wiki 质量改进。
+
+## Ecosystem expansion roadmap / 生态扩展路线
+
+| Layer / 层级 | Current focus / 当前重点 | Next expansion / 下一步扩展 |
+| --- | --- | --- |
+| Agent runtime / 代理运行时 | Claude Code sessions, surfaces, permission modes | Other CLI/IDE agents, headless runtimes, subagents |
+| Tool layer / 工具层 | Built-in tools, capabilities, channels | File, search, browser, terminal, database, API, review tools |
+| Protocol layer / 协议层 | MCP, SDK, protocol entries | Tool-calling schemas, context protocols, permission negotiation |
+| Memory layer / 记忆层 | Memory files, session context, reload concepts | Long-term memory, task history, context compaction and replay |
+| Boundary layer / 边界层 | Permissions, security, license, trademark rules | Vendor-specific service terms, sandbox and network boundaries |
+| Integration layer / 集成层 | CI integration, repository artifacts, Wiki exports | Query API, graph browsing, validation reports, contribution checks |
+
 ## Modeling boundaries / 建模边界
 
-- Sources follow Anthropic official public documentation and public changelog entries. Community reverse-engineering or third-party discussions record only the topic and credibility; internal source structure, unpublished algorithms, secret constants, and bypass steps are not included.
-- 来源以 Anthropic 官方公开文档与公开 changelog 为准；社区逆向或第三方讨论只记录主题与可信度，不收录内部源码结构、未公开算法、密钥常量或绕过步骤。
-- The Claude Code CLI, bundled binaries, and model services remain proprietary. Public repositories and wrapper-layer SDK license status must be checked against their LICENSE; this repository does not imply the whole stack may be freely redistributed.
-- Claude Code CLI、捆绑二进制与模型服务属于专有边界；公开仓库与包装层 SDK 的许可证状态需逐项核对 LICENSE，不能据此假定整个技术栈可自由再分发。
+- Sources follow official public documentation and public changelog entries where available. Community reverse-engineering or third-party discussions record only the topic and credibility; internal source structure, unpublished algorithms, secret constants, and bypass steps are not included.
+- 来源优先采用官方公开文档与公开 changelog；社区逆向或第三方讨论只记录主题与可信度，不收录内部源码结构、未公开算法、密钥常量或绕过步骤。
+- Vendor CLI tools, bundled binaries, model weights, and model services remain proprietary. Public repositories and wrapper-layer SDK license status must be checked against their LICENSE; this repository does not imply the whole stack may be freely redistributed.
+- 厂商 CLI 工具、捆绑二进制、模型权重与模型服务属于专有边界；公开仓库与包装层 SDK 的许可证状态需逐项核对 LICENSE，不能据此假定整个技术栈可自由再分发。
 - Current exports contain factual instances and relations. Class hierarchy, property domain/range, inverse relations, transitivity, disjoint classes, and consistency checks are the formal constraint layer to be completed next.
 - 当前导出包含事实实例与关系；类层级、属性 domain/range、逆关系、传递性、不相交类和一致性检查是后续需要补齐的形式化约束层。
 
-## Overseas Doubao / Dola download / 海外版豆包 Dola 下载
+## Sponsors and ecosystem partners / 赞助与生态合作
+
+Independent sponsorship or ecosystem display slots can appear in the README, Wiki home, or ecosystem directory. Sponsorship does not control ontology entries, relation ranking, class definitions, or objective certification. Fact entries remain traceable to official sources and validation rules; sponsored placements must be clearly labeled.
+
+独立赞助或生态展示位可放在 README、Wiki 首页或生态目录。赞助不控制本体条目、关系排序、类定义或客观认证；事实条目仍须来自可追溯官方来源并通过校验规则；赞助展示必须明确标注。
+
+## Authors / 署名
+
+- `yanghao1143` — Repository owner and requester / 仓库所有者与需求提出者
+- Xiaodou (Doubao AI assistant) — Ontology structure review, concept and relation modeling, export documentation, and build-script collaboration / 小豆（豆包 AI 助手）：参与本体结构梳理、概念与关系建模、导出文档和构建脚本协作
+
+## License / 许可证
+
+The ontology modeling code, data organization, and repository exports are released under MIT License. Anthropic trademarks, documentation, proprietary binaries, model weights, and service terms are not covered by this grant. See [LICENSE](LICENSE).
+
+本仓库中的本体建模代码、数据整理结构与导出文件采用 MIT License；Anthropic 商标、文档、专有二进制、模型权重与服务条款不在该授权范围内。详见 [LICENSE](LICENSE)。
+
+## Appendix: Overseas Doubao / Dola download / 附录：海外版豆包 Dola 下载
 
 The overseas version of Doubao is **Dola**. Use official store or website links only; avoid third-party APK mirrors.
 豆包海外版名为 **Dola**。请只使用官方商店或官网链接，不要使用第三方 APK 镜像。
@@ -56,15 +140,3 @@ The overseas version of Doubao is **Dola**. Use official store or website links 
 
 Availability depends on the device region and storefront. The domestic Chinese Doubao app and overseas Dola are separate products.
 上架可用性取决于设备地区与商店页面；国内豆包 App 与海外 Dola 是两个独立产品。
-
-## Technology stack / 技术栈
-
-- Ontology data: JSON / CSV / Turtle (RDFLib) / 本体数据：JSON / CSV / Turtle（RDFLib）
-- Ontology documentation: pyLODE / 本体文档：pyLODE
-- Wiki: MkDocs Material / Wiki：MkDocs Material
-- Planned reasoning and validation: Python rule closure, SPARQL queries, path/cycle detection, and SHACL shape validation / 后续推理与校验：Python 规则闭包、SPARQL 查询、路径/环检测与 SHACL 形状校验
-
-## License / 许可证
-
-The ontology modeling code, data organization, and repository exports are released under MIT License. Anthropic trademarks, documentation, proprietary binaries, model weights, and service terms are not covered by this grant. See [LICENSE](LICENSE).
-本仓库中的本体建模代码、数据整理结构与导出文件采用 MIT License；Anthropic 商标、文档、专有二进制、模型权重与服务条款不在该授权范围内。详见 [LICENSE](LICENSE)。
