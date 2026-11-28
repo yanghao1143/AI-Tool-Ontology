@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2818</strong> 个实例、<strong>4990</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2844</strong> 个实例、<strong>5019</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1744,6 +1744,48 @@
 <td>子代理工具限制：只读评审子代理限定可用工具</td>
 <td>proprietary-all-rights-reserved</td>
 <td>官方文档：子代理可被限制为特定工具集合，降低非预期动作风险；文档评审类子代理可仅访问 Read、Grep 等工具，只分析而不修改文档文件。</td>
+</tr>
+<tr>
+<td>doc_sdk_compact_boundary_message_type</td>
+<td>SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary</td>
+<td>official-public-documentation-entry</td>
+<td>Official streaming-output documentation lists the compact boundary message as a normal non-StreamEvent loop message: TypeScript exposes SDKCompactBoundaryMessage, while Python uses a SystemMessage whose subtype is compact_boundary. It marks where conversation history was compacted, complementing the already-recorded System, Assistant, User, Stream and Result message types.</td>
+</tr>
+<tr>
+<td>doc_sdk_typescript_stream_input_queue_callbacks</td>
+<td>TypeScript streaming input queue: pushMessage() adds messages, closeInput() closes the chat, userMessages() reads the queue as an SDKUserMessage generator</td>
+<td>official-public-documentation-entry</td>
+<td>Official streaming-input documentation describes the TypeScript host-side queue: the input handler calls pushMessage(text) for each user message, closeInput() when the chat closes, and userMessages() is the async generator passed as query()'s prompt. The generator reads from the queue and waits when it is empty until a message arrives or the chat closes.</td>
+</tr>
+<tr>
+<td>doc_sdk_user_message_priority_same_response</td>
+<td>SDK follow-up message priority field controls when a message pushed during a response shares that response</td>
+<td>official-public-documentation-entry</td>
+<td>Official streaming-input documentation states messages pushed while a response is running can share one response. The SDKUserMessage priority field chooses when Claude reads the queued message; otherwise queued messages follow the documented message versus command/shell-command dispatch order.</td>
+</tr>
+<tr>
+<td>doc_sdk_interrupt_error_during_execution_pending_messages</td>
+<td>interrupt() ends the active response with error_during_execution; unread messages still reach Claude after that result</td>
+<td>official-public-documentation-entry</td>
+<td>Official streaming-input documentation: calling interrupt() stops a response partway through and keeps the session open. That response finishes with an error_during_execution result; messages already sent but not yet read still reach Claude after the interrupted response ends. In Python, a receive_response loop ends at the interrupted ResultMessage, and the next message is sent after it arrives.</td>
+</tr>
+<tr>
+<td>doc_sdk_config_options_object_session</td>
+<td>Agent SDK options 对象：会话启动参数组合入口</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方配置文档：query() 调用接受 Options（TypeScript）或 ClaudeAgentOptions（Python）对象；每个字段可选，未传 options 时使用 SDK 默认配置。配置同时来自设置文件、环境变量与传入的 options 对象。</td>
+</tr>
+<tr>
+<td>doc_sdk_config_mid_session_setters_runtime_settings</td>
+<td>流式会话中途配置：setModel、setPermissionMode 与运行期设置更新方法</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方配置文档：流式输入会话运行中可切换模型与权限模式。TypeScript 在 query() 返回对象上调用方法，Python 在 ClaudeSDKClient 上调用；两侧均有 setModel()/set_model() 与 setPermissionMode()/set_permission_mode()。TypeScript 另有 applyFlagSettings() 应用运行期标志设置，以及 updateSettings() 写入允许清单中的设置键。</td>
+</tr>
+<tr>
+<td>doc_sdk_migration_python_options_type_rename</td>
+<td>Python 迁移：ClaudeCodeOptions 改名为 ClaudeAgentOptions</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方迁移指南：Python SDK 类型 ClaudeCodeOptions 已改名为 ClaudeAgentOptions；迁移时同步替换导入与实例化代码。该 breaking change 出现在迁移自 Claude Code SDK 的 v0.1.0 隔离与显式配置调整中。</td>
 </tr>
 </tbody>
 </table>
@@ -8974,6 +9016,24 @@
 <td>proprietary-all-rights-reserved</td>
 <td>官方文档：云端定时任务是一次打包保存的 Claude Code 配置，包含提示、一个或多个仓库与一组连接器；触发后作为完整云端会话自动运行，可使用仓库中提交的技能和已包含的连接器。</td>
 </tr>
+<tr>
+<td>entry_2_1_332_claude_p_sdk_hosted_session_startup_memory</td>
+<td>claude -p and SDK-hosted sessions reduce memory use at the start of a conversation</td>
+<td>official-public-documentation-entry</td>
+<td>Official 2.1.332 changelog improves memory use of claude -p and SDK-hosted sessions at the start of a conversation. This complements the existing separate improvements for resuming long conversations and startup with MCP servers that list many tools; it concerns initial session memory rather than resumed transcript size.</td>
+</tr>
+<tr>
+<td>doc_sdk_config_setting_sources_files</td>
+<td>settingSources / setting_sources：用户、项目与本地设置文件加载来源</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方配置文档：settingSources（TypeScript）或 setting_sources（Python）控制用户、项目、本地三类文件系统来源；设置文件与 CLAUDE.md 文件经这些来源加载。传入空列表可禁用这些文件系统来源。</td>
+</tr>
+<tr>
+<td>doc_sdk_config_cwd_working_directory_resolution</td>
+<td>cwd：会话工作目录决定项目设置、技能发现与会话存储归属</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方配置文档：cwd 指定会话运行目录；未设置时使用调用进程的工作目录。SDK 没有 cwd setter，更换目录需以该 cwd 另启会话。Claude Code 依据工作目录确定项目设置与 Hooks、技能发现位置，以及存储会话所属项目。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -10409,6 +10469,54 @@
 <td>proprietary-all-rights-reserved</td>
 <td>官方文档：定时任务属于个人 claude.ai 账号，不与队友共享；运行计入账号用量与限额。通过已连接 GitHub 身份或连接器执行的动作归属该账号，提交和 PR 携带该 GitHub 用户，Slack、Linear 等连接器消息使用其关联账户。</td>
 </tr>
+<tr>
+<td>doc_sdk_session_store_append_uuid_deduplication</td>
+<td>SessionStore append must deduplicate by entry.uuid; entries without a uuid are retained because retries can redeliver a batch</td>
+<td>official-public-documentation-entry</td>
+<td>Official SessionStore documentation warns an append() retry can redeliver entries that already landed. Adapter implementations should deduplicate by entry.uuid, while keeping every entry that has no uuid. The best-effort mirror also emits mirror_error after retries fail and drops the batch without interrupting the agent.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_retention_adapter_responsibility</td>
+<td>SessionStore never deletes entries itself; retention expiry, lifecycle cleanup and compliance policy are the adapter's responsibility</td>
+<td>official-public-documentation-entry</td>
+<td>Official SessionStore documentation states the SDK never deletes from the store on its own. The adapter must apply its backend expiry, lifecycle mechanism, or scheduled cleanup according to compliance requirements. A run resumed from the store leaves no local transcript, so for those runs the store's retention is the only retention.</td>
+</tr>
+<tr>
+<td>doc_sdk_store_mirror_conflicting_persist_checkpoint_options</td>
+<td>SessionStore mirror conflicts with persistSession: false and file checkpointing; the SDK throws at startup if combined</td>
+<td>official-public-documentation-entry</td>
+<td>Official SessionStore documentation records two incompatible options: TypeScript persistSession: false turns off the local writes the mirror is built from, and Python has no equivalent; enableFileCheckpointing writes file backups directly to local disk and the SDK does not mirror them. Combining either with a store causes the SDK to throw at startup.</td>
+</tr>
+<tr>
+<td>doc_deployment_vm_isolation_strength_performance_complexity_tradeoff</td>
+<td>VM isolation tier: Firecracker/QEMU VMs provide excellent isolation with high overhead and medium-to-high operational complexity</td>
+<td>official-public-documentation-entry</td>
+<td>Official secure-deployment documentation compares isolation technologies: sandbox runtime has very low overhead and low complexity, Docker containers are setup-dependent with low overhead, gVisor adds medium/high overhead, while VMs such as Firecracker or QEMU offer excellent isolation when correctly configured but have high overhead and medium-to-high complexity. Claude Code or the Agent SDK application runs inside whichever isolation boundary is selected.</td>
+</tr>
+<tr>
+<td>doc_deployment_container_readonly_code_host_sensitive_mount_boundary</td>
+<td>Hardened container mounts code read-only; sensitive host directories such as ~/.ssh, ~/.aws and ~/.config must not be mounted</td>
+<td>official-public-documentation-entry</td>
+<td>Official secure-deployment documentation shows a workspace code mount with :ro so the agent can analyze but not modify code, and warns against mounting sensitive host directories such as ~/.ssh, ~/.aws, or ~/.config. This complements the existing dropped-capabilities, seccomp, root-filesystem, network, memory, CPU and PID limit entries.</td>
+</tr>
+<tr>
+<td>doc_legal_credential_oauth_subscription_vs_api_key_developer_boundary</td>
+<td>OAuth tokens are for subscription purchasers; developers building products use API-key authentication, with separate third-party provider credential management</td>
+<td>official-public-documentation-entry</td>
+<td>Official legal-and-compliance documentation: OAuth authentication is intended exclusively for Free, Pro, Max, Ultra, Team and Enterprise subscription purchasers and ordinary subscription use. Developers building products or services that interact with Claude capabilities, including Agent SDK applications, authenticate with API keys. Customers may still provision and manage their own API keys or third-party inference-provider credentials; Anthropic may enforce restrictions without prior notice.</td>
+</tr>
+<tr>
+<td>doc_sdk_config_env_option_language_merge_boundary</td>
+<td>SDK env 选项：TypeScript 替换子进程环境，Python 在继承环境上合并覆盖</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方配置文档：env 选项为运行会话的 Claude Code 进程设置环境变量。TypeScript 的 env 替换子进程环境；Python SDK 将传入值合并到继承环境并覆盖同名继承变量。TypeScript 需显式展开 process.env 才能保留 PATH、HOME 与 ANTHROPIC_API_KEY 等继承变量。</td>
+</tr>
+<tr>
+<td>doc_sdk_migration_system_prompt_explicit_preset_boundary</td>
+<td>Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方迁移指南：SDK 不再默认使用 Claude Code 系统提示；v0.1.0 后默认最小系统提示。要恢复旧行为需在 options 中显式请求 claude_code 预设，或传入自定义系统提示。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -10734,6 +10842,18 @@
 <td>official-public-docs-derived</td>
 <td>availableModels entries beginning with anthropic. are added to the /model picker as custom options, an exception to third-party deployment alias matching. With Bedrock Mantle enabled, matching Mantle-format entries route to that endpoint. The setting still restricts the picker; a Mantle ID embeds a family name and counts as a specific entry, disabling that family wildcard unless other version prefixes or full IDs are listed.</td>
 </tr>
+<tr>
+<td>entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override</td>
+<td>Microsoft Foundry default model is Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model</td>
+<td>official-public-documentation-entry</td>
+<td>Official 2.1.332 changelog states Microsoft Foundry's default model changed to Sonnet 5.5. Operators deploy claude-sonnet-5-5, or set ANTHROPIC_DEFAULT_SONNET_MODEL to a model they have deployed. This complements the separate Foundry sonnet/opus alias mapping entry.</td>
+</tr>
+<tr>
+<td>doc_sdk_config_fallback_model_chain</td>
+<td>fallbackModel / fallback_model：主模型过载或不可用时的备份模型链</td>
+<td>proprietary-model-weights-not-published</td>
+<td>官方配置文档：设置 fallbackModel（TypeScript）或 fallback_model（Python）命名备份模型；主模型过载或不可用时会话切换到备份，每个用户回合开始重试主模型，恢复后回到主模型。该选项接受单个模型或以逗号分隔的备份列表。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_7">仓库/分发制品<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
@@ -10854,6 +10974,18 @@
 <td>Project .claude files are committed to Git and shared; ~/.claude home-directory files remain personal configuration across projects</td>
 <td>official-public-docs-derived</td>
 <td>Official .claude directory documentation: project-level configuration lives in the repository and is committed to Git to share with teammates. Files under the home-directory ~/.claude path are personal configuration applied across all projects; CLAUDE_CONFIG_DIR changes the effective home-configuration root, and the boundary records file location/ownership, not source code or an open-source license.</td>
+</tr>
+<tr>
+<td>doc_sdk_migration_typescript_package_name</td>
+<td>Claude Agent SDK TypeScript/JS 包 @anthropic-ai/claude-agent-sdk（旧 @anthropic-ai/claude-code）</td>
+<td>mixed-source-verify-license</td>
+<td>官方迁移指南：TypeScript/JavaScript 项目从旧包 @anthropic-ai/claude-code 迁移到 @anthropic-ai/claude-agent-sdk；卸载旧包、安装新包、更新导入语句，并同步替换 package.json 中的包名与版本范围。</td>
+</tr>
+<tr>
+<td>doc_sdk_migration_python_package_name</td>
+<td>Claude Agent SDK Python 包 claude-agent-sdk（旧 claude-code-sdk）</td>
+<td>mixed-source-verify-license</td>
+<td>官方迁移指南：Python 项目从 claude-code-sdk 迁移到 claude-agent-sdk；卸载旧包、安装新包，将 claude_code_sdk 导入替换为 claude_agent_sdk，并更新 requirements.txt 或 pyproject.toml。</td>
 </tr>
 </tbody>
 </table>
@@ -11065,6 +11197,12 @@
 <td>Self-hosted SCM connector: standing orchestrator-to-control-plane WebSocket for internal GHE routing</td>
 <td>official-public-docs-derived</td>
 <td>The reserved SCM connector is a standing WebSocket from the orchestrator to Anthropic's control plane so hosted pre-session flows such as repository picker and ref resolver can reach an internal-network GitHub Enterprise Server. The SCM connector itself is not available; if its host flag is set, the orchestrator keeps retrying it while runners still start queued sessions.</td>
+</tr>
+<tr>
+<td>doc_deployment_container_proxy_socket_network_none_allowlist</td>
+<td>With --network none, a host-side proxy socket carries outbound traffic; proxy allowlists, injected credentials and traffic logging are deployment controls</td>
+<td>official-public-documentation-entry</td>
+<td>Official secure-deployment documentation: --network none blocks DNS and direct external connections inside the container. A proxy runs on the host and exposes a Unix socket mounted into the container, so outbound requests leave through that proxy. The proxy may enforce domain allowlists, inject credentials and log traffic; the allowlist still permits any request to an allowed domain, so operators list only needed domains.</td>
 </tr>
 </tbody>
 </table>
@@ -14148,6 +14286,12 @@
 <td>Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session</td>
 <td>official-public-docs-derived</td>
 <td>Official how-Code-works and directory documentation: Claude Code saves the conversation locally as it works. Each message, tool use and result passes through the session transcript and is recorded in a plaintext JSONL file on disk; this entry records the public transcript persistence boundary and its role in resume/continue/branch/fork, not internal transcript encoding details beyond that public statement.</td>
+</tr>
+<tr>
+<td>entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds</td>
+<td>Read, @-mentions and compaction fail after 20 seconds on a named pipe with no writer, such as a locked secrets-manager .env mount</td>
+<td>official-public-documentation-entry</td>
+<td>Official 2.1.332 changelog fixes Read, @-mentions and compaction hanging on a named pipe that nothing writes to, for example a .env mounted by a locked secrets manager. The read now fails after a 20-second timeout instead of waiting indefinitely.</td>
 </tr>
 </tbody>
 </table>
@@ -46156,6 +46300,180 @@
 <td>受边界约束</td>
 <td>定时任务归属个人 claude.ai 账号，不与队友共享</td>
 <td>API 触发任务同样受个人账号归属、用量与连接身份边界约束。</td>
+</tr>
+<tr>
+<td>SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary</td>
+<td>集成</td>
+<td>SDK agent loop message types（System/Assistant/User/Stream/Result）</td>
+<td>Compact-boundary message attaches to the existing SDK loop message-type anchor.</td>
+</tr>
+<tr>
+<td>TypeScript streaming input queue: pushMessage() adds messages, closeInput() closes the chat, userMessages() reads the queue as an SDKUserMessage generator</td>
+<td>集成</td>
+<td>Streaming input keeps an Agent SDK session open for multiple follow-up messages</td>
+<td>TypeScript queue callbacks attach to the existing streaming-input session anchor.</td>
+</tr>
+<tr>
+<td>TypeScript streaming input queue: pushMessage() adds messages, closeInput() closes the chat, userMessages() reads the queue as an SDKUserMessage generator</td>
+<td>集成</td>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>Host-side queue wrapper belongs to the TypeScript Agent SDK surface.</td>
+</tr>
+<tr>
+<td>SDK follow-up message priority field controls when a message pushed during a response shares that response</td>
+<td>集成</td>
+<td>TypeScript streaming input queue: pushMessage() adds messages, closeInput() closes the chat, userMessages() reads the queue as an SDKUserMessage generator</td>
+<td>Message priority field applies to the documented TypeScript SDKUserMessage queue input.</td>
+</tr>
+<tr>
+<td>interrupt() ends the active response with error_during_execution; unread messages still reach Claude after that result</td>
+<td>集成</td>
+<td>Streaming input keeps an Agent SDK session open for multiple follow-up messages</td>
+<td>Interrupt lifecycle attaches to the existing open-session streaming-input anchor.</td>
+</tr>
+<tr>
+<td>SessionStore append must deduplicate by entry.uuid; entries without a uuid are retained because retries can redeliver a batch</td>
+<td>集成</td>
+<td>SessionStore mirror append retry, timeout and mirror_error failure boundary</td>
+<td>UUID deduplication attaches to the existing best-effort mirror retry and mirror_error boundary.</td>
+</tr>
+<tr>
+<td>SessionStore never deletes entries itself; retention expiry, lifecycle cleanup and compliance policy are the adapter's responsibility</td>
+<td>受边界约束</td>
+<td>getSessionMessages returns post-compaction linked message chain</td>
+<td>Store retention policy hangs on the SessionStore transcript chain anchor; raw versus compacted history remains a separate documented behavior.</td>
+</tr>
+<tr>
+<td>SessionStore mirror conflicts with persistSession: false and file checkpointing; the SDK throws at startup if combined</td>
+<td>受边界约束</td>
+<td>SessionStore mirror append retry, timeout and mirror_error failure boundary</td>
+<td>Startup incompatibility attaches to the existing mirror-write SessionStore boundary.</td>
+</tr>
+<tr>
+<td>VM isolation tier: Firecracker/QEMU VMs provide excellent isolation with high overhead and medium-to-high operational complexity</td>
+<td>受边界约束</td>
+<td>gVisor intercepts syscalls in userspace to reduce host-kernel attack surface; VMs remain another isolation tier</td>
+<td>VM tier attaches to the existing gVisor/kernel-isolation comparison anchor.</td>
+</tr>
+<tr>
+<td>Hardened container mounts code read-only; sensitive host directories such as ~/.ssh, ~/.aws and ~/.config must not be mounted</td>
+<td>集成</td>
+<td>Hardened container controls: dropped capabilities, no-new-privileges, seccomp, read-only root, tmpfs, network, memory, CPU and PID limits</td>
+<td>Read-only code mount and excluded host paths attach to the existing hardened-container controls entry.</td>
+</tr>
+<tr>
+<td>With --network none, a host-side proxy socket carries outbound traffic; proxy allowlists, injected credentials and traffic logging are deployment controls</td>
+<td>经由协议连通</td>
+<td>Hardened container controls: dropped capabilities, no-new-privileges, seccomp, read-only root, tmpfs, network, memory, CPU and PID limits</td>
+<td>Host proxy socket channel connects the hardened no-network container to outbound proxy egress.</td>
+</tr>
+<tr>
+<td>OAuth tokens are for subscription purchasers; developers building products use API-key authentication, with separate third-party provider credential management</td>
+<td>受边界约束</td>
+<td>Claude Model / Managed Model Channel</td>
+<td>Credential-use policy bounds authentication against the Claude model-service anchor.</td>
+</tr>
+<tr>
+<td>Microsoft Foundry default model is Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model</td>
+<td>集成</td>
+<td>Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor</td>
+<td>Foundry default-model policy attaches to the existing Microsoft Foundry deployment anchor.</td>
+</tr>
+<tr>
+<td>claude -p and SDK-hosted sessions reduce memory use at the start of a conversation</td>
+<td>集成</td>
+<td>Streaming input keeps an Agent SDK session open for multiple follow-up messages</td>
+<td>Headless/SDK startup-memory scope attaches to the existing Agent SDK session input anchor.</td>
+</tr>
+<tr>
+<td>Read, @-mentions and compaction fail after 20 seconds on a named pipe with no writer, such as a locked secrets-manager .env mount</td>
+<td>受边界约束</td>
+<td>getSessionMessages returns post-compaction linked message chain</td>
+<td>Pipe timeout applies to transcript/compaction operations and hangs on the session transcript anchor.</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>暴露能力</td>
+<td>Agent SDK options 对象：会话启动参数组合入口</td>
+<td>TypeScript SDK 挂载 Options 配置入口；Python 对应类型在同一配置概念下分开记录。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>暴露能力</td>
+<td>Agent SDK options 对象：会话启动参数组合入口</td>
+<td>Python SDK 挂载 ClaudeAgentOptions 配置入口。</td>
+</tr>
+<tr>
+<td>Agent SDK options 对象：会话启动参数组合入口</td>
+<td>集成</td>
+<td>settingSources / setting_sources：用户、项目与本地设置文件加载来源</td>
+<td>options 配置挂载文件系统设置来源选择项。</td>
+</tr>
+<tr>
+<td>Agent SDK options 对象：会话启动参数组合入口</td>
+<td>集成</td>
+<td>fallbackModel / fallback_model：主模型过载或不可用时的备份模型链</td>
+<td>options 配置挂载备份模型链选择项。</td>
+</tr>
+<tr>
+<td>Agent SDK options 对象：会话启动参数组合入口</td>
+<td>受边界约束</td>
+<td>SDK env 选项：TypeScript 替换子进程环境，Python 在继承环境上合并覆盖</td>
+<td>env 配置受语言间环境合并差异边界约束。</td>
+</tr>
+<tr>
+<td>Agent SDK options 对象：会话启动参数组合入口</td>
+<td>集成</td>
+<td>cwd：会话工作目录决定项目设置、技能发现与会话存储归属</td>
+<td>options 配置挂载 cwd 工作目录解析项。</td>
+</tr>
+<tr>
+<td>SDK 会话持久与恢复能力</td>
+<td>集成</td>
+<td>流式会话中途配置：setModel、setPermissionMode 与运行期设置更新方法</td>
+<td>会话能力挂载流式输入运行期模型、权限模式与设置更新方法。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK TypeScript/JS 包 @anthropic-ai/claude-agent-sdk（旧 @anthropic-ai/claude-code）</td>
+<td>依赖</td>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>TS/JS 分发制品挂载 TypeScript Agent SDK 实现。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK Python 包 claude-agent-sdk（旧 claude-code-sdk）</td>
+<td>依赖</td>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>Python 分发制品挂载 Python Agent SDK 包装层。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>暴露能力</td>
+<td>Python 迁移：ClaudeCodeOptions 改名为 ClaudeAgentOptions</td>
+<td>Python SDK 挂载公开选项类型重命名迁移条目。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>受边界约束</td>
+<td>Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求</td>
+<td>TypeScript SDK 受默认最小系统提示与显式预设边界约束。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>受边界约束</td>
+<td>Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求</td>
+<td>Python SDK 受同一系统提示默认与预设选择边界约束。</td>
+</tr>
+<tr>
+<td>settingSources / setting_sources：用户、项目与本地设置文件加载来源</td>
+<td>受边界约束</td>
+<td>迁移指南：省略 settingSources 当前加载用户、项目与本地文件系统设置</td>
+<td>设置来源选择受迁移回退后的当前默认加载行为边界约束。</td>
+</tr>
+<tr>
+<td>fallbackModel / fallback_model：主模型过载或不可用时的备份模型链</td>
+<td>集成</td>
+<td>会话中途切换模型使下一次请求以未缓存全量对话重新计算</td>
+<td>模型切换（含 fallback 切换）挂载提示缓存失效公开规则。</td>
 </tr>
 </tbody>
 </table>

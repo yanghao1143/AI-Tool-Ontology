@@ -14132,6 +14132,136 @@
     rdfs:comment "官方文档：定时任务属于个人 claude.ai 账号，不与队友共享；运行计入账号用量与限额。通过已连接 GitHub 身份或连接器执行的动作归属该账号，提交和 PR 携带该 GitHub 用户，Slack、Linear 等连接器消息使用其关联账户。" ;
     :licenseStatus "proprietary-all-rights-reserved" .
 
+:doc_sdk_compact_boundary_message_type a :AgentSDK ;
+    rdfs:label "SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary" ;
+    rdfs:comment "Official streaming-output documentation lists the compact boundary message as a normal non-StreamEvent loop message: TypeScript exposes SDKCompactBoundaryMessage, while Python uses a SystemMessage whose subtype is compact_boundary. It marks where conversation history was compacted, complementing the already-recorded System, Assistant, User, Stream and Result message types." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_sdk_typescript_stream_input_queue_callbacks a :AgentSDK ;
+    rdfs:label "TypeScript streaming input queue: pushMessage() adds messages, closeInput() closes the chat, userMessages() reads the queue as an SDKUserMessage generator" ;
+    rdfs:comment "Official streaming-input documentation describes the TypeScript host-side queue: the input handler calls pushMessage(text) for each user message, closeInput() when the chat closes, and userMessages() is the async generator passed as query()'s prompt. The generator reads from the queue and waits when it is empty until a message arrives or the chat closes." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_sdk_user_message_priority_same_response a :AgentSDK ;
+    rdfs:label "SDK follow-up message priority field controls when a message pushed during a response shares that response" ;
+    rdfs:comment "Official streaming-input documentation states messages pushed while a response is running can share one response. The SDKUserMessage priority field chooses when Claude reads the queued message; otherwise queued messages follow the documented message versus command/shell-command dispatch order." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_sdk_interrupt_error_during_execution_pending_messages a :AgentSDK ;
+    rdfs:label "interrupt() ends the active response with error_during_execution; unread messages still reach Claude after that result" ;
+    rdfs:comment "Official streaming-input documentation: calling interrupt() stops a response partway through and keeps the session open. That response finishes with an error_during_execution result; messages already sent but not yet read still reach Claude after the interrupted response ends. In Python, a receive_response loop ends at the interrupted ResultMessage, and the next message is sent after it arrives." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_sdk_session_store_append_uuid_deduplication a :SecurityBoundary ;
+    rdfs:label "SessionStore append must deduplicate by entry.uuid; entries without a uuid are retained because retries can redeliver a batch" ;
+    rdfs:comment "Official SessionStore documentation warns an append() retry can redeliver entries that already landed. Adapter implementations should deduplicate by entry.uuid, while keeping every entry that has no uuid. The best-effort mirror also emits mirror_error after retries fail and drops the batch without interrupting the agent." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_sdk_session_store_retention_adapter_responsibility a :SecurityBoundary ;
+    rdfs:label "SessionStore never deletes entries itself; retention expiry, lifecycle cleanup and compliance policy are the adapter's responsibility" ;
+    rdfs:comment "Official SessionStore documentation states the SDK never deletes from the store on its own. The adapter must apply its backend expiry, lifecycle mechanism, or scheduled cleanup according to compliance requirements. A run resumed from the store leaves no local transcript, so for those runs the store's retention is the only retention." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_sdk_store_mirror_conflicting_persist_checkpoint_options a :SecurityBoundary ;
+    rdfs:label "SessionStore mirror conflicts with persistSession: false and file checkpointing; the SDK throws at startup if combined" ;
+    rdfs:comment "Official SessionStore documentation records two incompatible options: TypeScript persistSession: false turns off the local writes the mirror is built from, and Python has no equivalent; enableFileCheckpointing writes file backups directly to local disk and the SDK does not mirror them. Combining either with a store causes the SDK to throw at startup." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_deployment_vm_isolation_strength_performance_complexity_tradeoff a :SecurityBoundary ;
+    rdfs:label "VM isolation tier: Firecracker/QEMU VMs provide excellent isolation with high overhead and medium-to-high operational complexity" ;
+    rdfs:comment "Official secure-deployment documentation compares isolation technologies: sandbox runtime has very low overhead and low complexity, Docker containers are setup-dependent with low overhead, gVisor adds medium/high overhead, while VMs such as Firecracker or QEMU offer excellent isolation when correctly configured but have high overhead and medium-to-high complexity. Claude Code or the Agent SDK application runs inside whichever isolation boundary is selected." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_deployment_container_readonly_code_host_sensitive_mount_boundary a :SecurityBoundary ;
+    rdfs:label "Hardened container mounts code read-only; sensitive host directories such as ~/.ssh, ~/.aws and ~/.config must not be mounted" ;
+    rdfs:comment "Official secure-deployment documentation shows a workspace code mount with :ro so the agent can analyze but not modify code, and warns against mounting sensitive host directories such as ~/.ssh, ~/.aws, or ~/.config. This complements the existing dropped-capabilities, seccomp, root-filesystem, network, memory, CPU and PID limit entries." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_deployment_container_proxy_socket_network_none_allowlist a :Channel ;
+    rdfs:label "With --network none, a host-side proxy socket carries outbound traffic; proxy allowlists, injected credentials and traffic logging are deployment controls" ;
+    rdfs:comment "Official secure-deployment documentation: --network none blocks DNS and direct external connections inside the container. A proxy runs on the host and exposes a Unix socket mounted into the container, so outbound requests leave through that proxy. The proxy may enforce domain allowlists, inject credentials and log traffic; the allowlist still permits any request to an allowed domain, so operators list only needed domains." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_legal_credential_oauth_subscription_vs_api_key_developer_boundary a :SecurityBoundary ;
+    rdfs:label "OAuth tokens are for subscription purchasers; developers building products use API-key authentication, with separate third-party provider credential management" ;
+    rdfs:comment "Official legal-and-compliance documentation: OAuth authentication is intended exclusively for Free, Pro, Max, Ultra, Team and Enterprise subscription purchasers and ordinary subscription use. Developers building products or services that interact with Claude capabilities, including Agent SDK applications, authenticate with API keys. Customers may still provision and manage their own API keys or third-party inference-provider credentials; Anthropic may enforce restrictions without prior notice." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override a :ModelService ;
+    rdfs:label "Microsoft Foundry default model is Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model" ;
+    rdfs:comment "Official 2.1.332 changelog states Microsoft Foundry's default model changed to Sonnet 5.5. Operators deploy claude-sonnet-5-5, or set ANTHROPIC_DEFAULT_SONNET_MODEL to a model they have deployed. This complements the separate Foundry sonnet/opus alias mapping entry." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:entry_2_1_332_claude_p_sdk_hosted_session_startup_memory a :Capability ;
+    rdfs:label "claude -p and SDK-hosted sessions reduce memory use at the start of a conversation" ;
+    rdfs:comment "Official 2.1.332 changelog improves memory use of claude -p and SDK-hosted sessions at the start of a conversation. This complements the existing separate improvements for resuming long conversations and startup with MCP servers that list many tools; it concerns initial session memory rather than resumed transcript size." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds a :Session ;
+    rdfs:label "Read, @-mentions and compaction fail after 20 seconds on a named pipe with no writer, such as a locked secrets-manager .env mount" ;
+    rdfs:comment "Official 2.1.332 changelog fixes Read, @-mentions and compaction hanging on a named pipe that nothing writes to, for example a .env mounted by a locked secrets manager. The read now fails after a 20-second timeout instead of waiting indefinitely." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_sdk_config_options_object_session a :AgentSDK ;
+    rdfs:label "Agent SDK options 对象：会话启动参数组合入口" ;
+    rdfs:comment "官方配置文档：query() 调用接受 Options（TypeScript）或 ClaudeAgentOptions（Python）对象；每个字段可选，未传 options 时使用 SDK 默认配置。配置同时来自设置文件、环境变量与传入的 options 对象。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_config_setting_sources_files a :Capability ;
+    rdfs:label "settingSources / setting_sources：用户、项目与本地设置文件加载来源" ;
+    rdfs:comment "官方配置文档：settingSources（TypeScript）或 setting_sources（Python）控制用户、项目、本地三类文件系统来源；设置文件与 CLAUDE.md 文件经这些来源加载。传入空列表可禁用这些文件系统来源。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_config_fallback_model_chain a :ModelService ;
+    rdfs:label "fallbackModel / fallback_model：主模型过载或不可用时的备份模型链" ;
+    rdfs:comment "官方配置文档：设置 fallbackModel（TypeScript）或 fallback_model（Python）命名备份模型；主模型过载或不可用时会话切换到备份，每个用户回合开始重试主模型，恢复后回到主模型。该选项接受单个模型或以逗号分隔的备份列表。" ;
+    :licenseStatus "proprietary-model-weights-not-published" .
+
+:doc_sdk_config_env_option_language_merge_boundary a :SecurityBoundary ;
+    rdfs:label "SDK env 选项：TypeScript 替换子进程环境，Python 在继承环境上合并覆盖" ;
+    rdfs:comment "官方配置文档：env 选项为运行会话的 Claude Code 进程设置环境变量。TypeScript 的 env 替换子进程环境；Python SDK 将传入值合并到继承环境并覆盖同名继承变量。TypeScript 需显式展开 process.env 才能保留 PATH、HOME 与 ANTHROPIC_API_KEY 等继承变量。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_config_cwd_working_directory_resolution a :Capability ;
+    rdfs:label "cwd：会话工作目录决定项目设置、技能发现与会话存储归属" ;
+    rdfs:comment "官方配置文档：cwd 指定会话运行目录；未设置时使用调用进程的工作目录。SDK 没有 cwd setter，更换目录需以该 cwd 另启会话。Claude Code 依据工作目录确定项目设置与 Hooks、技能发现位置，以及存储会话所属项目。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_config_mid_session_setters_runtime_settings a :AgentSDK ;
+    rdfs:label "流式会话中途配置：setModel、setPermissionMode 与运行期设置更新方法" ;
+    rdfs:comment "官方配置文档：流式输入会话运行中可切换模型与权限模式。TypeScript 在 query() 返回对象上调用方法，Python 在 ClaudeSDKClient 上调用；两侧均有 setModel()/set_model() 与 setPermissionMode()/set_permission_mode()。TypeScript 另有 applyFlagSettings() 应用运行期标志设置，以及 updateSettings() 写入允许清单中的设置键。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_migration_typescript_package_name a :RepositoryArtifact ;
+    rdfs:label "Claude Agent SDK TypeScript/JS 包 @anthropic-ai/claude-agent-sdk（旧 @anthropic-ai/claude-code）" ;
+    rdfs:comment "官方迁移指南：TypeScript/JavaScript 项目从旧包 @anthropic-ai/claude-code 迁移到 @anthropic-ai/claude-agent-sdk；卸载旧包、安装新包、更新导入语句，并同步替换 package.json 中的包名与版本范围。" ;
+    :licenseStatus "mixed-source-verify-license" .
+
+:doc_sdk_migration_python_package_name a :RepositoryArtifact ;
+    rdfs:label "Claude Agent SDK Python 包 claude-agent-sdk（旧 claude-code-sdk）" ;
+    rdfs:comment "官方迁移指南：Python 项目从 claude-code-sdk 迁移到 claude-agent-sdk；卸载旧包、安装新包，将 claude_code_sdk 导入替换为 claude_agent_sdk，并更新 requirements.txt 或 pyproject.toml。" ;
+    :licenseStatus "mixed-source-verify-license" .
+
+:doc_sdk_migration_python_options_type_rename a :AgentSDK ;
+    rdfs:label "Python 迁移：ClaudeCodeOptions 改名为 ClaudeAgentOptions" ;
+    rdfs:comment "官方迁移指南：Python SDK 类型 ClaudeCodeOptions 已改名为 ClaudeAgentOptions；迁移时同步替换导入与实例化代码。该 breaking change 出现在迁移自 Claude Code SDK 的 v0.1.0 隔离与显式配置调整中。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_migration_system_prompt_explicit_preset_boundary a :SecurityBoundary ;
+    rdfs:label "Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求" ;
+    rdfs:comment "官方迁移指南：SDK 不再默认使用 Claude Code 系统提示；v0.1.0 后默认最小系统提示。要恢复旧行为需在 options 中显式请求 claude_code 预设，或传入自定义系统提示。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_sdk_migration_settings_sources_default_current_behavior a :PermissionBoundary ;
+    rdfs:label "迁移指南：省略 settingSources 当前加载用户、项目与本地文件系统设置" ;
+    rdfs:comment "官方迁移指南：v0.1.0 曾短暂改为不加载文件系统设置，随后回退；当前省略 settingSources 会加载用户、项目、本地设置文件、CLAUDE.md 文件与自定义命令，行为对齐 CLI。要隔离文件系统设置，需传入空来源列表；CI/CD、部署应用、测试与多租户环境是重要隔离场景。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_prompt_cache_mid_session_model_switch_invalidation a :MemoryContext ;
+    rdfs:label "会话中途切换模型使下一次请求以未缓存全量对话重新计算" ;
+    rdfs:comment "官方提示缓存文档：每个模型有独立提示缓存；会话中途切换模型后，下一次请求在新模型下按未缓存状态重新计算完整对话。自动模型 fallback 也属于模型切换；本条只记录公开失效边界，不推断缓存前缀构造或服务端存储细节。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -29101,3 +29231,90 @@
 
 :doc_routine_api_trigger :constrained_by :doc_routine_personal_account_not_shared_boundary ;
     :relationNote "API 触发任务同样受个人账号归属、用量与连接身份边界约束。" .
+
+:doc_sdk_compact_boundary_message_type :integrates_with :doc_sdk_agent_loop_message_types ;
+    :relationNote "Compact-boundary message attaches to the existing SDK loop message-type anchor." .
+
+:doc_sdk_typescript_stream_input_queue_callbacks :integrates_with :doc_sdk_streaming_input_session_mode ;
+    :relationNote "TypeScript queue callbacks attach to the existing streaming-input session anchor." .
+
+:doc_sdk_typescript_stream_input_queue_callbacks :integrates_with :agent_sdk_typescript ;
+    :relationNote "Host-side queue wrapper belongs to the TypeScript Agent SDK surface." .
+
+:doc_sdk_user_message_priority_same_response :integrates_with :doc_sdk_typescript_stream_input_queue_callbacks ;
+    :relationNote "Message priority field applies to the documented TypeScript SDKUserMessage queue input." .
+
+:doc_sdk_interrupt_error_during_execution_pending_messages :integrates_with :doc_sdk_streaming_input_session_mode ;
+    :relationNote "Interrupt lifecycle attaches to the existing open-session streaming-input anchor." .
+
+:doc_sdk_session_store_append_uuid_deduplication :integrates_with :doc_sdk_session_store_mirror_best_effort ;
+    :relationNote "UUID deduplication attaches to the existing best-effort mirror retry and mirror_error boundary." .
+
+:doc_sdk_session_store_retention_adapter_responsibility :constrained_by :doc_sdk_session_store_compaction_message_chain ;
+    :relationNote "Store retention policy hangs on the SessionStore transcript chain anchor; raw versus compacted history remains a separate documented behavior." .
+
+:doc_sdk_store_mirror_conflicting_persist_checkpoint_options :constrained_by :doc_sdk_session_store_mirror_best_effort ;
+    :relationNote "Startup incompatibility attaches to the existing mirror-write SessionStore boundary." .
+
+:doc_deployment_vm_isolation_strength_performance_complexity_tradeoff :constrained_by :doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface ;
+    :relationNote "VM tier attaches to the existing gVisor/kernel-isolation comparison anchor." .
+
+:doc_deployment_container_readonly_code_host_sensitive_mount_boundary :integrates_with :doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu ;
+    :relationNote "Read-only code mount and excluded host paths attach to the existing hardened-container controls entry." .
+
+:doc_deployment_container_proxy_socket_network_none_allowlist :connects_via :doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu ;
+    :relationNote "Host proxy socket channel connects the hardened no-network container to outbound proxy egress." .
+
+:doc_legal_credential_oauth_subscription_vs_api_key_developer_boundary :constrained_by :model_service_claude ;
+    :relationNote "Credential-use policy bounds authentication against the Claude model-service anchor." .
+
+:entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override :integrates_with :doc_deployment_microsoft_foundry_azure ;
+    :relationNote "Foundry default-model policy attaches to the existing Microsoft Foundry deployment anchor." .
+
+:entry_2_1_332_claude_p_sdk_hosted_session_startup_memory :integrates_with :doc_sdk_streaming_input_session_mode ;
+    :relationNote "Headless/SDK startup-memory scope attaches to the existing Agent SDK session input anchor." .
+
+:entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds :constrained_by :doc_sdk_session_store_compaction_message_chain ;
+    :relationNote "Pipe timeout applies to transcript/compaction operations and hangs on the session transcript anchor." .
+
+:agent_sdk_typescript :exposes :doc_sdk_config_options_object_session ;
+    :relationNote "TypeScript SDK 挂载 Options 配置入口；Python 对应类型在同一配置概念下分开记录。" .
+
+:agent_sdk_python :exposes :doc_sdk_config_options_object_session ;
+    :relationNote "Python SDK 挂载 ClaudeAgentOptions 配置入口。" .
+
+:doc_sdk_config_options_object_session :integrates_with :doc_sdk_config_setting_sources_files ;
+    :relationNote "options 配置挂载文件系统设置来源选择项。" .
+
+:doc_sdk_config_options_object_session :integrates_with :doc_sdk_config_fallback_model_chain ;
+    :relationNote "options 配置挂载备份模型链选择项。" .
+
+:doc_sdk_config_options_object_session :constrained_by :doc_sdk_config_env_option_language_merge_boundary ;
+    :relationNote "env 配置受语言间环境合并差异边界约束。" .
+
+:doc_sdk_config_options_object_session :integrates_with :doc_sdk_config_cwd_working_directory_resolution ;
+    :relationNote "options 配置挂载 cwd 工作目录解析项。" .
+
+:sdk_cap_sessions :integrates_with :doc_sdk_config_mid_session_setters_runtime_settings ;
+    :relationNote "会话能力挂载流式输入运行期模型、权限模式与设置更新方法。" .
+
+:doc_sdk_migration_typescript_package_name :depends_on :agent_sdk_typescript ;
+    :relationNote "TS/JS 分发制品挂载 TypeScript Agent SDK 实现。" .
+
+:doc_sdk_migration_python_package_name :depends_on :agent_sdk_python ;
+    :relationNote "Python 分发制品挂载 Python Agent SDK 包装层。" .
+
+:agent_sdk_python :exposes :doc_sdk_migration_python_options_type_rename ;
+    :relationNote "Python SDK 挂载公开选项类型重命名迁移条目。" .
+
+:agent_sdk_typescript :constrained_by :doc_sdk_migration_system_prompt_explicit_preset_boundary ;
+    :relationNote "TypeScript SDK 受默认最小系统提示与显式预设边界约束。" .
+
+:agent_sdk_python :constrained_by :doc_sdk_migration_system_prompt_explicit_preset_boundary ;
+    :relationNote "Python SDK 受同一系统提示默认与预设选择边界约束。" .
+
+:doc_sdk_config_setting_sources_files :constrained_by :doc_sdk_migration_settings_sources_default_current_behavior ;
+    :relationNote "设置来源选择受迁移回退后的当前默认加载行为边界约束。" .
+
+:doc_sdk_config_fallback_model_chain :integrates_with :doc_prompt_cache_mid_session_model_switch_invalidation ;
+    :relationNote "模型切换（含 fallback 切换）挂载提示缓存失效公开规则。" .
