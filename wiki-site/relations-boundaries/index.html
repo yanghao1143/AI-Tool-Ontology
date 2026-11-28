@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2053</strong> 个实例、<strong>3740</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2064</strong> 个实例、<strong>3750</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -7041,6 +7041,48 @@
 <td><code>/skill-doctor</code>: skill context cost and usage-frequency diagnostics</td>
 <td>official-public-docs-derived</td>
 <td>Official commands documentation: /skill-doctor shows the context cost of each installed skill and how often it is used, supporting identification of skills to turn off. It requires Claude Code v2.1.252 or later and feature-flag fetching.</td>
+</tr>
+<tr>
+<td>otel_metrics_exporter_var</td>
+<td><code>OTEL_METRICS_EXPORTER</code>: OpenTelemetry metrics signal exporter selector</td>
+<td>official-public-docs-derived</td>
+<td>Official observability documentation: OTEL_METRICS_EXPORTER selects the exporter for token, cost, session, line-of-code and tool-decision counters. Metrics are one of the three independent OTel signals; this entry records exporter selection, not exporter implementation or a hosted backend.</td>
+</tr>
+<tr>
+<td>otel_logs_exporter_var</td>
+<td><code>OTEL_LOGS_EXPORTER</code>: OpenTelemetry log-event exporter selector</td>
+<td>official-public-docs-derived</td>
+<td>Official observability documentation: OTEL_LOGS_EXPORTER selects the exporter for structured prompt, API request, API error and tool-result log events. It applies to the log-event signal separately from traces and metrics.</td>
+</tr>
+<tr>
+<td>otel_traces_exporter_var</td>
+<td><code>OTEL_TRACES_EXPORTER</code>: OpenTelemetry trace-span exporter selector</td>
+<td>official-public-docs-derived</td>
+<td>Official observability documentation: OTEL_TRACES_EXPORTER selects the exporter for interaction, model-request, tool-call and hook spans. Enhanced trace spans also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1; this entry does not model beta span internals beyond the public documentation boundary.</td>
+</tr>
+<tr>
+<td>otel_exporter_otlp_endpoint_var</td>
+<td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code>: OTLP collector endpoint for telemetry export</td>
+<td>official-public-docs-derived</td>
+<td>Official environment-vars documentation: OTEL_EXPORTER_OTLP_ENDPOINT sets the collector address contacted by the standard OpenTelemetry exporter configuration. It records the public endpoint-configuration variable, not network credentials or backend deployment details.</td>
+</tr>
+<tr>
+<td>otel_exporter_otlp_protocol_var</td>
+<td><code>OTEL_EXPORTER_OTLP_PROTOCOL</code>: OTLP exporter protocol configuration</td>
+<td>official-public-docs-derived</td>
+<td>Official observability documentation example: OTEL_EXPORTER_OTLP_PROTOCOL configures the standard OTLP transport protocol; the documented example uses http/protobuf. This entry records the configuration surface, not the serializer implementation.</td>
+</tr>
+<tr>
+<td>otel_metrics_include_session_id_var</td>
+<td><code>OTEL_METRICS_INCLUDE_SESSION_ID</code>: session ID inclusion in metric and event attributes</td>
+<td>official-public-docs-derived</td>
+<td>Official observability and environment-vars documentation: set OTEL_METRICS_INCLUDE_SESSION_ID to false to omit the session ID from metric and event attributes; the session ID is included by default. This controls attribution metadata, not prompt or tool content.</td>
+</tr>
+<tr>
+<td>otel_metrics_include_resource_attributes_var</td>
+<td><code>OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES</code>: resource-attribute labels on metric datapoints</td>
+<td>official-public-docs-derived</td>
+<td>Official environment-vars documentation: since v2.1.161 Claude Code attaches OTEL_RESOURCE_ATTRIBUTES keys to metric datapoint labels; set OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES to false to exclude them. Default inclusion applies to metric labels only.</td>
 </tr>
 </tbody>
 </table>
@@ -34888,6 +34930,66 @@
 <td>集成关联</td>
 <td>MCP 服务器发布的 Skills（beta）：<code>server:skill</code> 菜单条目</td>
 <td>Built-in plugin authoring reference anchors alongside existing server-published skill entries; MCP server skills remain the separate beta entry.</td>
+</tr>
+<tr>
+<td><code>OTEL_METRICS_EXPORTER</code>: OpenTelemetry metrics signal exporter selector</td>
+<td>依赖</td>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>Metrics exporter selector hangs on the existing independent-signals OTel anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_LOGS_EXPORTER</code>: OpenTelemetry log-event exporter selector</td>
+<td>依赖</td>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>Log-event exporter selector hangs on the existing independent-signals OTel anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_TRACES_EXPORTER</code>: OpenTelemetry trace-span exporter selector</td>
+<td>依赖</td>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>Trace exporter selector hangs on the existing independent-signals OTel anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code>: OTLP collector endpoint for telemetry export</td>
+<td>经由协议连通</td>
+<td>SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess</td>
+<td>OTLP endpoint configuration sits alongside the existing W3C trace-context channel anchor; endpoint and context propagation remain distinct.</td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_HEADERS</code>: OTLP exporter request headers and credential-masking boundary</td>
+<td>受边界约束</td>
+<td>Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control</td>
+<td>Header credential boundary hangs on the existing SDK export-control anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_METRICS_INCLUDE_SESSION_ID</code>: session ID inclusion in metric and event attributes</td>
+<td>集成关联</td>
+<td>OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event</td>
+<td>Session-ID attribution metadata hangs on the existing resource-tagging OTel anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES</code>: resource-attribute labels on metric datapoints</td>
+<td>集成关联</td>
+<td>OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event</td>
+<td>Resource-attribute metric labels hang on the existing resource-tagging OTel anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_LOG_USER_PROMPTS=1</code>: opt-in prompt-text telemetry content gate</td>
+<td>受边界约束</td>
+<td>Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control</td>
+<td>Prompt-content gate hangs on the existing export-control anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_LOG_TOOL_DETAILS=1</code>: tool arguments, actor names and classifier-category telemetry gate</td>
+<td>受边界约束</td>
+<td>Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control</td>
+<td>Tool-detail gate hangs on the existing export-control anchor.</td>
+</tr>
+<tr>
+<td><code>OTEL_LOG_RAW_API_BODIES</code>: full Messages API request and response body telemetry gate</td>
+<td>受边界约束</td>
+<td>Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control</td>
+<td>Raw API-body gate hangs on the existing export-control anchor.</td>
 </tr>
 </tbody>
 </table>
