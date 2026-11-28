@@ -1,103 +1,462 @@
 #!/usr/bin/env python3
 """30-minute phase: add traceable changelog concepts not already modeled."""
 import json
-from pathlib import Path
+import pathlib
+import sys
 
-p = Path('claude_code_ontology.json')
+p = pathlib.Path('claude_code_ontology.json')
 d = json.loads(p.read_text(encoding='utf-8'))
 inst = d['instances']
 rel = d['relations']
-by_id = {i['id']: i for i in inst}
-ids = set(by_id)
+by = {i['id']: i for i in inst}
+ids = set(by)
 triples = {(r['source_id'], r['relation'], r['target_id']) for r in rel}
-
+relation_labels = {r['id']: r['label'] for r in d['ontology']['relation_types']}
 changelog = 'https://code.claude.com/docs/en/changelog'
 
 new = [
     {
-        'id': 'fix_hook_matcher_input_serialization_block',
+        'id': 'fix_mid_session_repository_skills_plugins_loading',
         'class': 'Capability',
-        'label': 'PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用',
+        'label': '会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md',
         'license_status': 'changelog-derived',
-        'summary': '当钩子匹配失败，或工具输入不能序列化为 JSON 时，PreToolUse 与 PermissionRequest 钩子原先会被跳过；修复后该工具调用被阻断，避免绕过钩子决策。',
+        'summary': '云会话与 SDK 会话中会话中途加入的仓库原先可能不加载技能、插件，或在切换目录后才迟到读取 CLAUDE.md；修复后仓库技能、插件与记忆文件随仓库加载流程正确衔接。',
         'sources': [changelog],
-        'attributes': {'area': 'hook-decision', 'events': ['PreToolUse', 'PermissionRequest'], 'guard': 'block-on-match-or-serialization-failure'},
+        'attributes': {'area': 'session-repository-context', 'objects': ['skills', 'plugins', 'CLAUDE.md']},
     },
     {
-        'id': 'fix_fresh_session_model_switch_builtin_limit_window',
+        'id': 'improve_remote_session_large_files_stream_disk',
         'class': 'Capability',
-        'label': '新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口',
+        'label': '远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝',
         'license_status': 'changelog-derived',
-        'summary': '全新环境或模型切换后的首个请求原先使用客户端内置输出上限与自动压缩窗口，而不是服务端配置；修复后采用服务端配置，该请求最多可能等待 1.5 秒。',
+        'summary': '云会话与 Remote Control 发送的大文件原先整文件读入内存；改进后从磁盘流式读取，超过大小上限的文件被拒绝并标明服务端限制。',
         'sources': [changelog],
-        'attributes': {'area': 'session-limit', 'trigger': ['fresh-environment', 'model-switch'], 'wait_upper_bound_seconds': 1.5},
+        'attributes': {'area': 'remote-file-transfer', 'boundary': 'size-limit-named-by-server'},
     },
     {
-        'id': 'fix_screen_reader_short_announcement_persistence',
+        'id': 'improve_large_mcp_tool_results_memory_session_files',
         'class': 'Capability',
-        'label': '屏幕阅读器短播报保留到下次按键或上方界面变化',
+        'label': '大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传',
         'license_status': 'changelog-derived',
-        'summary': '删除单词等短屏幕阅读器播报原先可能立即消失；改进后播报保留到下一次按键，或屏幕上方其他内容发生变化为止。',
+        'summary': '针对远超结果上限的 MCP 工具结果，改进后占用更少内存、生成更小会话文件，且不再为结果 token 计数额外上传。',
         'sources': [changelog],
-        'attributes': {'area': 'screen-reader-ui', 'announcement_lifetime': 'until-next-key-or-above-change'},
+        'attributes': {'area': 'mcp-result-memory', 'result_size': 'oversized'},
     },
     {
-        'id': 'fix_screen_reader_answered_dialog_label',
-        'class': 'Capability',
-        'label': '屏幕阅读器问题对话框答复后播报 answered 标记',
+        'id': 'fix_foreground_subagent_task_tracking_tools',
+        'class': 'Tool',
+        'label': '前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite',
         'license_status': 'changelog-derived',
-        'summary': '问题对话框中的问题被答复后，屏幕阅读器现在会在输入框旁播报 answered，标识该问答已经完成。',
+        'summary': '在已启用任务跟踪工具的会话中，前台子代理原先偶尔缺失 TaskCreate、TaskGet、TaskUpdate、TaskList 与 TodoWrite；修复后这些工具按子代理工具池保留。',
         'sources': [changelog],
-        'attributes': {'area': 'screen-reader-ui', 'dialog_state': 'answered'},
+        'attributes': {'area': 'subagent-tool-pool', 'tools': ['TaskCreate', 'TaskGet', 'TaskUpdate', 'TaskList', 'TodoWrite']},
     },
     {
-        'id': 'fix_fullscreen_transcript_cursor_search_follow',
-        'class': 'Capability',
-        'label': '全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本',
+        'id': 'fix_worktree_subagent_claude_md_second_load',
+        'class': 'Session',
+        'label': 'worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入',
         'license_status': 'changelog-derived',
-        'summary': '全屏转录查看器的搜索框，以及 /theme 的自定义颜色搜索框，原先终端光标可能不跟随输入文本；修复后光标随已输入内容移动。',
+        'summary': '带 worktree 隔离启动的子代理原先在首次读取文件时，会从 worktree 副本第二次加载项目 CLAUDE.md 及其导入；修复后避免重复上下文加载。',
         'sources': [changelog],
-        'attributes': {'area': 'terminal-ui', 'components': ['fullscreen-transcript-search', 'theme-custom-color-search']},
+        'attributes': {'area': 'worktree-subagent-memory', 'file': 'CLAUDE.md'},
     },
     {
-        'id': 'fix_cloud_admin_session_switch_security_setting_lock',
-        'class': 'Capability',
-        'label': '云会话管理开关不再被无关安全设置加载或失败状态锁定关闭',
+        'id': 'fix_background_compact_clear_rewind_target_dialog',
+        'class': 'Session',
+        'label': '后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标',
         'license_status': 'changelog-derived',
-        'summary': 'Claude Code 管理设置中的 Cloud sessions 开关，原先可能在无关安全设置加载中或加载失败时保持锁定关闭；修复后不再受该无关状态影响。',
+        'summary': '在查看后台代理或队友转录时输入 /compact、/clear 或 /rewind，原先会静默作用于主对话；修复后对话框先命名目标并请求确认。',
         'sources': [changelog],
-        'attributes': {'area': 'admin-cloud-sessions', 'setting_scope': 'managed-settings'},
+        'attributes': {'area': 'session-command-target', 'commands': ['/compact', '/clear', '/rewind']},
+    },
+    {
+        'id': 'fix_background_job_done_while_waiting_approval',
+        'class': 'PermissionBoundary',
+        'label': '等待审批的后台任务不再显示已完成',
+        'license_status': 'changelog-derived',
+        'summary': '后台任务等待用户审批期间，界面原先可能显示任务已完成；修复后状态保持为等待审批，避免把未获批准的动作误报为结束。',
+        'sources': [changelog],
+        'attributes': {'area': 'background-task-status', 'state': 'waiting-approval'},
+    },
+    {
+        'id': 'fix_collapsed_row_click_not_expanding_fullscreen',
+        'class': 'Surface',
+        'label': '全屏模式点击折叠行文字间隙只选中行，不展开完整内容',
+        'license_status': 'changelog-derived',
+        'summary': 'Thought for 4s 等折叠行的词间空隙被点击时，原先会在全屏模式下展开；修复后点击间隙只高亮该行，不展开完整转录。',
+        'sources': [changelog],
+        'attributes': {'area': 'terminal-transcript-ui', 'mode': 'fullscreen'},
+    },
+    {
+        'id': 'fix_plugin_marketplace_plain_error_reason_and_action',
+        'class': 'Plugin',
+        'label': '插件市场被忽略或拒绝时用普通语言说明原因与处理方式',
+        'license_status': 'changelog-derived',
+        'summary': '插件市场加载失败或被拒绝时，错误提示原先不够明确；改进后直接说明市场为何被忽略或拒绝，以及下一步应如何处理。',
+        'sources': [changelog],
+        'attributes': {'area': 'plugin-marketplace-error', 'error_kind': 'reason-and-remediation'},
+    },
+    {
+        'id': 'improve_verify_skill_run_before_commit_except_docs_tests',
+        'class': 'Skill',
+        'label': '提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外',
+        'license_status': 'changelog-derived',
+        'summary': '当项目或用户技能包含名为 verify 的技能时，Claude 现在被要求在提交前运行；docs-only 与 tests-only 提交除外。',
+        'sources': [changelog],
+        'attributes': {'area': 'commit-guard', 'skill_name': 'verify', 'excluded_commit_kinds': ['docs-only', 'tests-only']},
+    },
+    {
+        'id': 'improve_send_now_subagent_command_background',
+        'class': 'Tool',
+        'label': '子代理视图发送即时消息时，运行中的子代理命令转入后台',
+        'license_status': 'changelog-derived',
+        'summary': '子代理视图中使用发送即时消息（Ctrl+Enter）时，改进后先把子代理正在运行的命令移到后台，使用户消息可以被立即读取。',
+        'sources': [changelog],
+        'attributes': {'area': 'subagent-ui', 'shortcut': 'ctrl+enter'},
+    },
+    {
+        'id': 'improve_slash_command_prefix_word_match_suggestions',
+        'class': 'Capability',
+        'label': '技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应',
+        'license_status': 'changelog-derived',
+        'summary': '安装大量技能或插件命令时，斜杠命令建议输入响应原先变慢；改进后命令描述按词前缀匹配，保持输入时建议响应。',
+        'sources': [changelog],
+        'attributes': {'area': 'command-suggestion', 'match': 'word-prefix'},
+    },
+    {
+        'id': 'change_api_request_retry_budget_per_model_call',
+        'class': 'ModelService',
+        'label': '模型调用共享一次重试预算，默认最多发出 14 个请求',
+        'license_status': 'changelog-derived',
+        'summary': '失败 API 请求的重试原先可能在流式与非流式回退之间重复获得预算；改动后整个模型调用共享同一预算，默认重试设置下失败调用最多发送 14 个请求。',
+        'sources': [changelog],
+        'attributes': {'area': 'api-retry', 'default_max_requests': 14, 'scope': 'one-model-call'},
+    },
+    {
+        'id': 'change_skill_shell_command_send_now_background',
+        'class': 'PluginSkill',
+        'label': '发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令',
+        'license_status': 'changelog-derived',
+        'summary': '发送即时消息按键的语义已改为把技能自身的 Shell 命令移到后台；该命令不再因按键而结束。',
+        'sources': [changelog],
+        'attributes': {'area': 'skill-shell-command', 'shortcut': 'ctrl+enter'},
+    },
+    {
+        'id': 'change_plugin_install_npm_git_folder_refuse_registry_deps',
+        'class': 'Plugin',
+        'label': '插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包',
+        'license_status': 'changelog-derived',
+        'summary': '插件安装规则改动：npm 来源如果是 Git 仓库或文件夹会被拒绝；插件依赖只从注册表包安装。',
+        'sources': [changelog],
+        'attributes': {'area': 'plugin-install-policy', 'dependency_source': 'registry-package-only'},
+    },
+    {
+        'id': 'change_hooks_menu_grouped_by_event_single_list',
+        'class': 'HookEvent',
+        'label': '/hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车',
+        'license_status': 'changelog-derived',
+        'summary': '/hooks 菜单原先需要多层回车才能查看配置 Hook；改动后打开一个按事件分组的 Hook 列表，查看某条 Hook 只需一次回车。',
+        'sources': [changelog],
+        'attributes': {'area': 'hooks-ui', 'group_by': 'event'},
+    },
+    {
+        'id': 'improve_sdk_priority_now_does_not_cancel_background_fetch',
+        'class': 'AgentSDK',
+        'label': 'SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载',
+        'license_status': 'changelog-derived',
+        'summary': 'SDK 会话中以 priority now 发送的消息原先可能取消运行中的网页抓取或搜索；改进后该任务继续在后台加载，不再被取消。',
+        'sources': [changelog],
+        'attributes': {'area': 'sdk-message-priority', 'background_tasks': ['WebFetch', 'WebSearch']},
+    },
+    {
+        'id': 'improve_monitor_event_rows_printed_output_not_description',
+        'class': 'Tool',
+        'label': 'Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述',
+        'license_status': 'changelog-derived',
+        'summary': 'Monitor 事件行原先重复描述而不展示实际输出；改进后每行显示事件打印内容，且不再在每个事件后重复未完成事件的等待提示。',
+        'sources': [changelog],
+        'attributes': {'area': 'monitor-ui', 'row_content': 'printed-event-output'},
+    },
+    {
+        'id': 'improve_settings_schema_parts_only_for_configured_files',
+        'class': 'Capability',
+        'label': '设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存',
+        'license_status': 'changelog-derived',
+        'summary': '设置 Schema 原先可能整体校验与构建；改进后只构建实际设置文件使用到的部分，改善启动时间和内存占用。',
+        'sources': [changelog],
+        'attributes': {'area': 'settings-schema-lazy-load', 'benefits': ['startup-time', 'memory']},
+    },
+    {
+        'id': 'fix_settings_local_hold_back_git_trace2_output',
+        'class': 'Capability',
+        'label': 'Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外',
+        'license_status': 'changelog-derived',
+        'summary': '当 Git trace2 输出被配置时，项目本地设置文件中的 allow 规则原先可能被挡在 Git 仓库之外；修复后规则按本地设置作用域正确保留。',
+        'sources': [changelog],
+        'attributes': {'area': 'local-settings-rule-scope', 'related_git_output': 'trace2'},
+    },
+    {
+        'id': 'improve_bedrock_vertex_switch_older_available_model_same_tier',
+        'class': 'ModelService',
+        'label': 'Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型',
+        'license_status': 'changelog-derived',
+        'summary': '管理员移除默认模型访问权限时，Bedrock 与 Vertex AI 会话原先会失败；改进后切换到同档位仍可用的旧模型，会话标题与摘要随该回退一起回退。',
+        'sources': [changelog],
+        'attributes': {'area': 'model-fallback', 'providers': ['Bedrock', 'Vertex AI'], 'fallback': 'same-tier-available-model'},
+    },
+    {
+        'id': 'improve_web_fetch_safety_check_rate_limit_no_retry_loop',
+        'class': 'Tool',
+        'label': '域名安全检查限流的 WebFetch 错误提示不要循环重试',
+        'license_status': 'changelog-derived',
+        'summary': '域名安全检查被限流时 WebFetch 的错误原先可能诱发循环重试；改动后错误提示明确要求不要在循环中重试。',
+        'sources': [changelog],
+        'attributes': {'area': 'webfetch-safety-check', 'retry_boundary': 'no-loop-retry'},
+    },
+    {
+        'id': 'improve_subagent_auto_mode_end_on_report_handback',
+        'class': 'CodingAgent',
+        'label': '自动模式子代理回交报告后立即结束，不再额外消耗无人接收的回合',
+        'license_status': 'changelog-derived',
+        'summary': '自动模式下子代理运行原先可能在报告回交给调用方后继续消耗额外回合；改进为报告回交后立即结束。',
+        'sources': [changelog],
+        'attributes': {'area': 'subagent-lifecycle', 'mode': 'auto', 'termination': 'on-report-handback'},
+    },
+    {
+        'id': 'improve_sdk_liveness_ping_every_30_seconds',
+        'class': 'AgentSDK',
+        'label': '非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活',
+        'license_status': 'changelog-derived',
+        'summary': '在 Anthropic API、AWS 上的 Claude Platform 与网关上，非流式回退请求期间若开启部分消息，改进后每 30 秒发送一次 ping 流事件以维持 SDK 活跃状态。',
+        'sources': [changelog],
+        'attributes': {'area': 'sdk-liveness', 'ping_interval_seconds': 30, 'applies_to': ['Anthropic API', 'Claude Platform on AWS', 'gateway']},
+    },
+    {
+        'id': 'feat_resume_background_session_open_and_accept_prompt',
+        'class': 'Session',
+        'label': '/resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送',
+        'license_status': 'changelog-derived',
+        'summary': '恢复正在后台运行的会话原先可能被拒绝；改进后 /resume 与 claude --resume 打开该后台会话，claude --resume <id> "prompt" 给出的提示作为下一回合发送。',
+        'sources': [changelog],
+        'attributes': {'area': 'resume-background-session', 'prompt_delivery': 'next-turn'},
+    },
+    {
+        'id': 'change_mcp_alwaysload_false_meta_deferred_independently',
+        'class': 'Protocol',
+        'label': '工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载',
+        'license_status': 'changelog-derived',
+        'summary': 'MCP 工具若在自身 _meta[\'anthropic/alwaysLoad\'] 中设置 false，当 --mcp-config、Agent SDK 或插件服务器配置为 alwaysLoad 时，改进后仍保持延迟加载。',
+        'sources': [changelog],
+        'attributes': {'area': 'mcp-tool-loading', 'meta_key': 'anthropic/alwaysLoad', 'deferral': 'tool-level-independent'},
+    },
+    {
+        'id': 'change_automemory_off_background_or_tool_spawned_session',
+        'class': 'MemoryFile',
+        'label': 'Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许',
+        'license_status': 'changelog-derived',
+        'summary': '/memory 的自动记忆开关改动：后台会话以及由 Claude Code 自有工具启动的会话不能开启 Auto-memory；在这些环境中关闭开关仍然有效。',
+        'sources': [changelog],
+        'attributes': {'area': 'auto-memory-toggle-scope', 'forbid_enable_from': ['background-session', 'tool-spawned-session']},
+    },
+    {
+        'id': 'improve_gateway_available_models_empty_or_missing_warning',
+        'class': 'ModelService',
+        'label': '托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告',
+        'license_status': 'changelog-derived',
+        'summary': '当托管策略的 availableModels 为空，或遗漏 Claude Code 启动所用模型，且未设置 model 或 enforceAvailableModels 时，Claude 应用网关在启动时给出警告。',
+        'sources': [changelog],
+        'attributes': {'area': 'managed-gateway-model-policy', 'setting': 'availableModels'},
+    },
+    {
+        'id': 'fix_explore_subagent_inherit_unrecognized_proxy_model',
+        'class': 'CodingAgent',
+        'label': 'Explore 子代理在代理背后自定义模型 ID 不识别时继承该会话模型，不切到 Opus',
+        'license_status': 'changelog-derived',
+        'summary': '会话运行 Claude Code 不识别的模型 ID（例如代理背后的自定义模型）时，Explore 子代理原先切换到 Opus；修复后继承当前会话模型。',
+        'sources': [changelog],
+        'attributes': {'area': 'subagent-model-inheritance', 'subagent': 'Explore'},
+    },
+    {
+        'id': 'fix_permission_dialog_screen_reader_quoted_text_scope',
+        'class': 'PermissionBoundary',
+        'label': '屏幕阅读器权限对话框不把引用命令和路径读作对话框自身文本',
+        'license_status': 'changelog-derived',
+        'summary': '屏幕阅读器模式下，权限对话框引用的命令与路径原先被读作对话框自己的文本；修复后文本归属范围正确，引用内容由辅助技术按原边界播报。',
+        'sources': [changelog],
+        'attributes': {'area': 'screen-reader-permission-prompt', 'text_scope': 'quoted-command-and-path'},
+    },
+    {
+        'id': 'fix_mcp_add_config_write_failure_not_reported_success',
+        'class': 'Protocol',
+        'label': 'claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功',
+        'license_status': 'changelog-derived',
+        'summary': '在沙箱等环境中无法写入用户或本地配置文件时，claude mcp add、add-json 与 remove 原先报告成功；修复后如实反映写入失败。',
+        'sources': [changelog],
+        'attributes': {'area': 'mcp-config-write-failure', 'commands': ['claude mcp add', 'claude mcp add-json', 'claude mcp remove']},
+    },
+    {
+        'id': 'fix_resume_stop_hook_summary_without_hook_list_crash',
+        'class': 'Session',
+        'label': '恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃',
+        'license_status': 'changelog-derived',
+        'summary': '恢复会话保存转录中若存在 stop hook 摘要，却缺少格式良好的 Hook 列表，原先会触发不可恢复接口错误；修复后恢复路径可处理该残缺记录。',
+        'sources': [changelog],
+        'attributes': {'area': 'resume-hook-record', 'broken_record': 'stop-hook-summary-without-well-formed-hook-list'},
+    },
+    {
+        'id': 'fix_sandbox_excluded_commands_each_part_must_match',
+        'class': 'SecurityBoundary',
+        'label': 'sandbox.excludedCommands 复合 Bash 命令必须每一部分匹配才能整体豁免',
+        'license_status': 'changelog-derived',
+        'summary': 'sandbox.excludedCommands 的 glob 原先可能让整个复合 Bash 命令在仅一部分匹配时退出沙箱；修复后复合命令的每个部分都必须匹配才能豁免。',
+        'sources': [changelog],
+        'attributes': {'area': 'sandbox-excluded-commands', 'matching_rule': 'every-part-must-match'},
+    },
+    {
+        'id': 'fix_messages_typed_while_claude_working_not_ignored',
+        'class': 'Session',
+        'label': 'Claude 仍在工作时输入的消息不被模型忽略',
+        'license_status': 'changelog-derived',
+        'summary': 'Claude 仍在处理任务期间，用户输入的消息有时会被模型忽略；修复后工作期间键入消息进入后续会话处理，不再被丢弃。',
+        'sources': [changelog],
+        'attributes': {'area': 'input-while-working', 'state': 'model-busy'},
+    },
+    {
+        'id': 'improve_sdk_headless_first_turn_skip_claude_md_lookup',
+        'class': 'AgentSDK',
+        'label': 'SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找',
+        'license_status': 'changelog-derived',
+        'summary': 'SDK 与无头（-p）使用的会话启动改进：首轮不再等待逐目录 CLAUDE.md 查找，缩短首轮启动路径。',
+        'sources': [changelog],
+        'attributes': {'area': 'headless-session-startup', 'file': 'CLAUDE.md'},
+    },
+    {
+        'id': 'fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch',
+        'class': 'Protocol',
+        'label': '无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存',
+        'license_status': 'changelog-derived',
+        'summary': '在没有 ToolSearch 的会话中，会话中途加入的 MCP 与插件工具原先会进入工具列表并破坏提示缓存；修复后受支持模型接收这些工具的延迟定义。',
+        'sources': [changelog],
+        'attributes': {'area': 'mcp-plugin-tool-listing', 'cache_boundary': 'prompt-cache-reuse'},
+    },
+    {
+        'id': 'add_remote_control_fork_background_session_from_app',
+        'class': 'Channel',
+        'label': '从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行',
+        'license_status': 'changelog-derived',
+        'summary': '新增能力：可从 Claude 应用启动 Remote Control 会话的分叉；分叉会话作为后台会话在用户计算机上运行。',
+        'sources': [changelog],
+        'attributes': {'area': 'remote-control-fork', 'runtime': 'background-session-on-local-machine'},
+    },
+    {
+        'id': 'improve_hook_feedback_spinner_elapsed_time_esc_cancel',
+        'class': 'HookEvent',
+        'label': 'SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示',
+        'license_status': 'changelog-derived',
+        'summary': 'Hook 反馈改进：SessionStart、UserPromptSubmit、PreToolUse 与 SessionEnd 运行期间，加载指示器显示已用时间；等待 SessionStart Hook 的提示可用 Esc 取消。',
+        'sources': [changelog],
+        'attributes': {'area': 'hook-feedback', 'events': ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'SessionEnd'], 'cancel_key': 'Esc'},
+    },
+    {
+        'id': 'improve_thinking_spinner_45_seconds_deep_in_thought',
+        'class': 'Surface',
+        'label': '长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up',
+        'license_status': 'changelog-derived',
+        'summary': '长时间思考期间，加载指示器在 45 秒后显示 deep in thought；从输出 token 限制恢复时显示 picking the thought back up。',
+        'sources': [changelog],
+        'attributes': {'area': 'thinking-progress-ui', 'deep_in_thought_after_seconds': 45},
+    },
+    {
+        'id': 'improve_mcp_serve_progress_update_every_30_seconds',
+        'class': 'Capability',
+        'label': 'claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令',
+        'license_status': 'changelog-derived',
+        'summary': 'claude mcp serve 下正在运行的工具调用改进后每 30 秒发送一次进度更新；客户端可见命令仍在运行，空闲超时不会中止长时间无输出的命令。',
+        'sources': [changelog],
+        'attributes': {'area': 'mcp-serve-progress', 'progress_interval_seconds': 30},
+    },
+    {
+        'id': 'change_artifact_publish_refuse_network_share_unmapped',
+        'class': 'Tool',
+        'label': 'Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外',
+        'license_status': 'changelog-derived',
+        'summary': 'Artifact 发布改动：网络共享路径（\\\\host\\share 路径或 /net 自动挂载）会被拒绝；只有通过 --add-dir 添加的映射网络驱动器允许。',
+        'sources': [changelog],
+        'attributes': {'area': 'artifact-publish-path', 'allowed_exclusion': 'mapped-network-drive-added-with-add-dir'},
     },
 ]
 
 links = [
-    ('fix_hook_matcher_input_serialization_block', 'integrates_with', 'hook_pre_tool_use', '阻断规则作用于 PreToolUse 工具调用前事件'),
-    ('fix_hook_matcher_input_serialization_block', 'integrates_with', 'hook_event_permission_request', '阻断规则作用于 PermissionRequest 权限请求事件'),
-    ('fix_hook_matcher_input_serialization_block', 'integrates_with', 'sdk_cap_hooks', '钩子决策语义由 SDK 与 CLI 共享的生命周期钩子机制承载'),
-    ('fix_hook_matcher_input_serialization_block', 'constrained_by', 'boundary_permission_sandbox', '阻断不改变权限沙箱规则，只防止钩子在异常输入下被静默跳过'),
-    ('fix_fresh_session_model_switch_builtin_limit_window', 'integrates_with', 'session_compact', '自动压缩窗口与输出上限共同约束首个请求的上下文边界'),
-    ('fix_fresh_session_model_switch_builtin_limit_window', 'integrates_with', 'hook_post_model_switch', '模型切换触发场景衔接切换后的模型会话配置'),
-    ('fix_fresh_session_model_switch_builtin_limit_window', 'integrates_with', 'model_service_claude', '服务端模型配置决定输出上限与自动压缩窗口'),
-    ('fix_screen_reader_short_announcement_persistence', 'integrates_with', 'fix_screen_reader_permissions_announcements', '同属屏幕阅读器界面播报可见性修复'),
-    ('fix_screen_reader_short_announcement_persistence', 'exposes', 'surface_terminal_cli', '播报行为作用于终端 CLI 界面'),
-    ('fix_screen_reader_answered_dialog_label', 'integrates_with', 'fix_screen_reader_permissions_announcements', '同属屏幕阅读器对话框状态播报改进'),
-    ('fix_screen_reader_answered_dialog_label', 'exposes', 'surface_terminal_cli', '对话框状态标记作用于终端 CLI 界面'),
-    ('fix_fullscreen_transcript_cursor_search_follow', 'exposes', 'surface_terminal_cli', '光标跟随作用于终端全屏搜索界面'),
-    ('fix_cloud_admin_session_switch_security_setting_lock', 'integrates_with', 'settings_managed', '锁定状态来源为托管管理设置加载流程'),
-    ('fix_cloud_admin_session_switch_security_setting_lock', 'integrates_with', 'settings_cloud_session_scope', '修复对象是云会话功能的管理设置开关'),
+    ('fix_mid_session_repository_skills_plugins_loading', 'integrates_with', 'skill_workflow', '仓库技能与工作流上下文在加入仓库后进入会话'),
+    ('fix_mid_session_repository_skills_plugins_loading', 'integrates_with', 'mem_auto_memory', '迟到的 CLAUDE.md 属于项目记忆文件加载边界'),
+    ('improve_remote_session_large_files_stream_disk', 'integrates_with', 'chan_remote_control', '流式大文件路径同时服务云会话与 Remote Control 文件交付'),
+    ('improve_remote_session_large_files_stream_disk', 'constrained_by', 'tool_bash_output_limits', '内存与读回限额边界同属大体积内容的流式处理规则'),
+    ('improve_large_mcp_tool_results_memory_session_files', 'connects_via', 'mcp_protocol', '大型结果是 MCP 工具调用返回内容'),
+    ('improve_large_mcp_tool_results_memory_session_files', 'integrates_with', 'tool_monitor', '会话文件体积与后台工具结果记录共享内存约束'),
+    ('fix_foreground_subagent_task_tracking_tools', 'delegates_to', 'tool_agent_message', '任务跟踪工具属于代理与子代理工具池边界'),
+    ('fix_foreground_subagent_task_tracking_tools', 'integrates_with', 'feat_vscode_agent_map', '子代理工具池状态可在代理地图中观察'),
+    ('fix_worktree_subagent_claude_md_second_load', 'integrates_with', 'mem_auto_memory', '重复加载对象为项目 CLAUDE.md 及其导入'),
+    ('fix_worktree_subagent_claude_md_second_load', 'integrates_with', 'session_resume_state', 'worktree 隔离会话状态与上下文加载规则衔接'),
+    ('fix_background_compact_clear_rewind_target_dialog', 'integrates_with', 'session_compact', '目标确认规则覆盖 /compact 命令'),
+    ('fix_background_compact_clear_rewind_target_dialog', 'integrates_with', 'session_clear', '目标确认规则覆盖 /clear 命令'),
+    ('fix_background_compact_clear_rewind_target_dialog', 'integrates_with', 'checkpoint_rewind_actions', '目标确认规则覆盖 /rewind 操作'),
+    ('fix_background_job_done_while_waiting_approval', 'constrained_by', 'boundary_permission_sandbox', '审批未完成前任务状态受权限决策边界约束'),
+    ('fix_collapsed_row_click_not_expanding_fullscreen', 'exposes', 'surface_vscode', '折叠行交互属于终端与编辑器转录界面'),
+    ('fix_plugin_marketplace_plain_error_reason_and_action', 'integrates_with', 'plugin_marketplace', '市场错误提示挂到插件市场加载对象'),
+    ('improve_verify_skill_run_before_commit_except_docs_tests', 'delegates_to', 'wf_research_delegation_recipe', '提交前技能检查属于可复用工作流前置步骤'),
+    ('improve_send_now_subagent_command_background', 'integrates_with', 'tool_send_message', '发送即时消息工具与子代理后台命令状态衔接'),
+    ('improve_slash_command_prefix_word_match_suggestions', 'integrates_with', 'skill_workflow', '命令建议覆盖技能与插件命令入口'),
+    ('improve_slash_command_prefix_word_match_suggestions', 'exposes', 'surface_vscode', '建议响应作用于编辑器与终端命令界面'),
+    ('change_api_request_retry_budget_per_model_call', 'depends_on', 'model_service_claude', '重试预算作用于对模型服务的请求'),
+    ('change_skill_shell_command_send_now_background', 'integrates_with', 'skill_workflow', '技能 Shell 命令受技能工作流运行边界约束'),
+    ('change_plugin_install_npm_git_folder_refuse_registry_deps', 'constrained_by', 'plugin_marketplace', '安装源策略约束插件市场与插件依赖来源'),
+    ('change_hooks_menu_grouped_by_event_single_list', 'integrates_with', 'hook_session_start', 'Hook 列表按 SessionStart 等事件分组展示'),
+    ('improve_sdk_priority_now_does_not_cancel_background_fetch', 'integrates_with', 'agent_sdk_typescript', 'SDK 优先级消息行为属于 SDK 会话能力'),
+    ('improve_sdk_priority_now_does_not_cancel_background_fetch', 'integrates_with', 'tool_web_fetch', '后台不取消的任务包括 WebFetch'),
+    ('improve_monitor_event_rows_printed_output_not_description', 'integrates_with', 'tool_monitor', '事件行展示规则属于 Monitor 工具界面'),
+    ('improve_settings_schema_parts_only_for_configured_files', 'integrates_with', 'settings_project_local', '按需 Schema 构建与本地及托管设置文件加载相关'),
+    ('fix_settings_local_hold_back_git_trace2_output', 'integrates_with', 'settings_project_local', '修复对象为本地设置 allow 规则保留范围'),
+    ('improve_bedrock_vertex_switch_older_available_model_same_tier', 'integrates_with', 'feat_third_party_provider', '回退规则作用于第三方模型提供商会话'),
+    ('improve_bedrock_vertex_switch_older_available_model_same_tier', 'depends_on', 'model_service_claude', '模型回退通过托管模型通道完成'),
+    ('improve_web_fetch_safety_check_rate_limit_no_retry_loop', 'integrates_with', 'tool_web_fetch', '安全检查限流规则属于 WebFetch 错误边界'),
+    ('improve_subagent_auto_mode_end_on_report_handback', 'delegates_to', 'tool_agent_message', '子代理回交报告通过代理消息通道送达调用方'),
+    ('improve_sdk_liveness_ping_every_30_seconds', 'integrates_with', 'agent_sdk_python', 'SDK 保活事件作用于 SDK 运行时消息流'),
+    ('feat_resume_background_session_open_and_accept_prompt', 'integrates_with', 'session_resume', '后台会话恢复沿用既有恢复入口与提示投递规则'),
+    ('change_mcp_alwaysload_false_meta_deferred_independently', 'connects_via', 'mcp_protocol', '工具级延迟加载标记遵循 MCP 工具元数据规则'),
+    ('change_automemory_off_background_or_tool_spawned_session', 'constrained_by', 'mem_toggle_scope', 'Auto-memory 开关作用域由会话来源边界决定'),
+    ('improve_gateway_available_models_empty_or_missing_warning', 'depends_on', 'model_service_claude', '网关模型策略警告约束启动模型选择'),
+    ('fix_explore_subagent_inherit_unrecognized_proxy_model', 'delegates_to', 'tool_agent_message', 'Explore 子代理模型继承属于子代理委派边界'),
+    ('fix_permission_dialog_screen_reader_quoted_text_scope', 'constrained_by', 'boundary_permission_sandbox', '对话框文本归属受权限提示展示边界约束'),
+    ('fix_mcp_add_config_write_failure_not_reported_success', 'connects_via', 'mcp_protocol', '配置写入命令管理 MCP Server 注册配置'),
+    ('fix_resume_stop_hook_summary_without_hook_list_crash', 'integrates_with', 'session_resume_state', '残缺 Hook 摘要在恢复状态还原路径处理'),
+    ('fix_resume_stop_hook_summary_without_hook_list_crash', 'integrates_with', 'hook_session_end', '记录残缺类型来自 stop hook 摘要与 Hook 列表边界'),
+    ('fix_sandbox_excluded_commands_each_part_must_match', 'constrained_by', 'boundary_permission_sandbox', '复合命令豁免规则受沙箱权限边界约束'),
+    ('fix_messages_typed_while_claude_working_not_ignored', 'integrates_with', 'session_resume_state', '工作期间输入消息与会话状态保留衔接'),
+    ('improve_sdk_headless_first_turn_skip_claude_md_lookup', 'integrates_with', 'agent_sdk_python', '无头会话启动路径属于 SDK 与命令行会话能力'),
+    ('improve_sdk_headless_first_turn_skip_claude_md_lookup', 'integrates_with', 'mem_auto_memory', '首轮跳过的查找对象为 CLAUDE.md 项目记忆文件'),
+    ('fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch', 'connects_via', 'mcp_protocol', '中途工具延迟定义涉及 MCP 与插件服务器工具清单'),
+    ('add_remote_control_fork_background_session_from_app', 'integrates_with', 'chan_remote_control', '分叉运行对象为 Remote Control 跨设备会话'),
+    ('improve_hook_feedback_spinner_elapsed_time_esc_cancel', 'integrates_with', 'hook_session_start', '反馈事件覆盖 SessionStart Hook 运行'),
+    ('improve_hook_feedback_spinner_elapsed_time_esc_cancel', 'integrates_with', 'hook_user_prompt_submit', '反馈事件覆盖 UserPromptSubmit Hook 运行'),
+    ('improve_hook_feedback_spinner_elapsed_time_esc_cancel', 'integrates_with', 'hook_session_end', '反馈事件覆盖 SessionEnd Hook 运行'),
+    ('improve_thinking_spinner_45_seconds_deep_in_thought', 'exposes', 'surface_vscode', '思考进度指示器属于代理会话界面'),
+    ('improve_mcp_serve_progress_update_every_30_seconds', 'integrates_with', 'feat_mcp_serve_agent_list', '进度更新挂在 claude mcp serve 的服务器运行态'),
+    ('change_artifact_publish_refuse_network_share_unmapped', 'constrained_by', 'setting_artifact_tool', '发布路径拒绝规则受 Artifact 工具配置与边界约束'),
 ]
 
-relation_labels = {r['id']: r['label'] for r in d['ontology']['relation_types']}
-relation_labels.update({'instance_of': 'instance of'})
+new_ids = {item['id'] for item in new}
+missing = sorted({tid for _, _, tid, _ in links if tid not in by} | {sid for sid, _, _, _ in links if sid not in by and sid not in new_ids})
+if missing:
+    print('MISSING ANCHORS:', missing)
+    sys.exit(1)
 
-added_inst = 0
-added_rel = 0
+added_inst = added_rel = 0
 for item in new:
     if item['id'] in ids:
         continue
     inst.append(item)
     ids.add(item['id'])
-    by_id[item['id']] = item
+    by[item['id']] = item
     added_inst += 1
     triple = ('class:' + item['class'], 'instance_of', item['id'])
     if triple not in triples:
@@ -114,12 +473,10 @@ for item in new:
         added_rel += 1
 
 for sid, prop, tid, note in links:
-    if sid not in by_id or tid not in by_id:
-        continue
     triple = (sid, prop, tid)
     if triple in triples:
         continue
-    si, ti = by_id[sid], by_id[tid]
+    si, ti = by[sid], by[tid]
     rel.append({
         'source_id': sid,
         'relation': prop,
@@ -133,5 +490,4 @@ for sid, prop, tid, note in links:
     added_rel += 1
 
 p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding='utf-8')
-print('added instances', added_inst, 'added relations', added_rel,
-      'total', len(inst), len(rel), len(d['boundaries']))
+print('added instances', added_inst, 'added relations', added_rel, 'total', len(inst), len(rel), len(d['boundaries']))

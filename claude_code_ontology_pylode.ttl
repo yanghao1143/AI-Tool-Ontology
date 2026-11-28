@@ -1150,13 +1150,6 @@ cc:ci_mode_automation a cc:CIIntegration ;
     cc:note_integrates_with "自动化模式衔接动态工作流工具" ;
     cc:rel_integrates_with cc:tool_workflow .
 
-cc:ci_mode_interactive a cc:CIIntegration ;
-    rdfs:label "Action 交互模式（@claude 触发短语）" ;
-    rdfs:comment "工作流未提供 prompt 输入时，Claude 等待 issue/PR 评论、PR review 或 issue 标题正文中的触发短语（默认 @claude）后响应；结果以评论发布" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "交互模式衔接 Git issue/PR 协作流" ;
-    cc:rel_integrates_with cc:cap_git_workflow .
-
 cc:ci_review_levels a cc:Capability ;
     rdfs:label "Code Review 评审深度等级（Quick / Standard / Deep）" ;
     rdfs:comment "Quick 轻量快速低成本；Standard 为深度、速度与成本的默认平衡；Deep 最彻底、耗时最长且成本最高。组织可选默认等级，单个仓库可覆盖为不同等级。" ;
@@ -1187,13 +1180,6 @@ cc:ci_trigger_human_actor a cc:CIIntegration ;
     rdfs:comment "除列入 allowed_bots 的机器人外拒绝 bot actor 触发；计划任务归属的仓库用户若为 bot 也需列入白名单，防止机器人循环触发 Claude" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "防 bot 循环检查属权限边界" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
-cc:ci_trigger_write_access a cc:CIIntegration ;
-    rdfs:label "触发者写权限检查" ;
-    rdfs:comment "issue/PR 事件中触发用户须有仓库写权限；无写权限者可列入 allowed_non_write_users 并自带 github_token；无作者事件（如 schedule）跳过该检查" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "触发权限检查属权限沙箱边界" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:claude_desktop_open_flag a cc:Surface ;
@@ -1732,6 +1718,28 @@ cc:disable_web_fetch_env a cc:Tool ;
     cc:note_constrained_by "环境变量开关约束 WebFetch 工具可用性" ;
     cc:rel_constrained_by cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:doc_action_beta_to_v1_upgrade a cc:CIIntegration ;
+    rdfs:label "GitHub Action beta 到 v1 升级：移除 mode 输入" ;
+    rdfs:comment "旧 workflow 引用 anthropics/claude-code-action@beta 时应更新到 v1；uses 行将 @beta 改为 @v1，并移除由 Action 自动检测的 mode 输入。" ;
+    cc:attribute_upgrade "beta-to-v1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "升级规则作用于 GitHub Action 仓库引用",
+        "旧 mode 输入被自动模式检测替代，参数迁移需同步核对" ;
+    cc:rel_integrates_with cc:ci_action_params,
+        cc:claude_code_action ;
+    cc:source "https://code.claude.com/docs/en/github-actions" .
+
+cc:doc_action_mode_detection_boundary a cc:CIIntegration ;
+    rdfs:label "GitHub Action 自动识别交互模式与自动化模式" ;
+    rdfs:comment "Action 根据 workflow 配置判断模式：无 prompt 输入时等待 @claude 触发短语；提供 prompt 输入时直接运行，不等待提及，并受触发者检查约束。" ;
+    cc:attribute_mode_detection "automatic" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "无论哪种模式，触发者写权限检查都先于代理运行" ;
+    cc:note_integrates_with "模式识别补充既有交互模式与自动化模式划分" ;
+    cc:rel_constrained_by cc:ci_trigger_write_access ;
+    cc:rel_integrates_with cc:ci_mode_interactive ;
+    cc:source "https://code.claude.com/docs/en/github-actions" .
 
 cc:doc_action_skill_prompt_invocation a cc:Skill ;
     rdfs:label "Action prompt 输入调用仓库或插件 Skill" ;
@@ -2949,6 +2957,16 @@ cc:doc_subagent_api_error_partial_output a cc:Capability ;
     cc:rel_delegates_to cc:bg_subagent ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:doc_subagent_code_reviewer_example a cc:Capability ;
+    rdfs:label "示例子代理：code-reviewer 代码评审代理" ;
+    rdfs:comment "官方 sub-agents 文档示例定义的 code-reviewer：聚焦代码质量、安全与最佳实践，通常限定 Read、Grep、Glob、Bash 等评审所需工具。" ;
+    cc:attribute_example_type "built-in-subagent-pattern" ;
+    cc:attribute_tools "['Read', 'Grep', 'Glob', 'Bash']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_delegates_to "评审示例代理挂在通用子代理定义模式下" ;
+    cc:rel_delegates_to cc:sa_general ;
+    cc:source "https://code.claude.com/docs/en/sub-agents" .
+
 cc:doc_subagent_concurrent_limit a cc:Capability ;
     rdfs:label "Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`" ;
     rdfs:comment "默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。" ;
@@ -2958,6 +2976,38 @@ cc:doc_subagent_concurrent_limit a cc:Capability ;
     cc:note_integrates_with "并发上限规则属于子代理编排能力边界。" ;
     cc:rel_integrates_with cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_subagent_data_scientist_example a cc:Capability ;
+    rdfs:label "示例子代理：data scientist 数据分析代理" ;
+    rdfs:comment "官方示例中的领域专用 data scientist 子代理，面向 SQL 与 BigQuery 等数据分析工作；工具边界按文档示例限定。" ;
+    cc:attribute_domain "data analysis" ;
+    cc:attribute_example_type "built-in-subagent-pattern" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_delegates_to "数据分析示例代理挂在通用子代理定义模式下" ;
+    cc:rel_delegates_to cc:sa_general ;
+    cc:source "https://code.claude.com/docs/en/sub-agents" .
+
+cc:doc_subagent_db_query_validator_example a cc:Capability ;
+    rdfs:label "示例子代理：database query validator 只读 SQL 校验代理" ;
+    rdfs:comment "官方示例允许 Bash 访问、但校验命令只放行只读 SQL 查询的数据库查询校验子代理；写操作与非查询命令不纳入该代理边界。" ;
+    cc:attribute_boundary "read-only SQL validation" ;
+    cc:attribute_example_type "built-in-subagent-pattern" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "只读命令校验边界不替代工作区信任与文件访问权限" ;
+    cc:note_delegates_to "只读 SQL 校验示例代理挂在通用子代理定义模式下" ;
+    cc:rel_constrained_by cc:perm_workspace_trust ;
+    cc:rel_delegates_to cc:sa_general ;
+    cc:source "https://code.claude.com/docs/en/sub-agents" .
+
+cc:doc_subagent_debugger_example a cc:Capability ;
+    rdfs:label "示例子代理：debugger 调试排错代理" ;
+    rdfs:comment "官方示例中的 debugger：分析错误、测试失败与异常行为，定位根因；与 code-reviewer 不同，排错代理可包含 Edit 以便修改代码。" ;
+    cc:attribute_example_type "built-in-subagent-pattern" ;
+    cc:attribute_tools "['Read', 'Edit', 'Bash', 'Grep', 'Glob']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_delegates_to "调试示例代理挂在通用子代理定义模式下" ;
+    cc:rel_delegates_to cc:sa_general ;
+    cc:source "https://code.claude.com/docs/en/sub-agents" .
 
 cc:doc_subagent_disable_definition a cc:PermissionMode ;
     rdfs:label "Agent(subagent-name) deny 规则禁用指定子代理" ;
@@ -3354,6 +3404,15 @@ cc:doc_tool_web_fetch_subagent_model_and_disable a cc:CodingAgent ;
     cc:rel_integrates_with cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_workflow_audit_many_files a cc:Capability ;
+    rdfs:label "动态工作流：逐文件审计同类问题并交叉验证" ;
+    rdfs:comment "官方 workflows 示例：每个文件派发一个代理，收集发现并在上报前对抗性核验；用于审查路由处理器缺鉴权等同类问题。" ;
+    cc:attribute_workflow_pattern "fan-out-per-file-audit" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "逐文件审计模式由动态 Workflow 工具编排" ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
 cc:doc_workflow_bundled a cc:Skill ;
     rdfs:label "内置捆绑工作流（Bundled workflows）" ;
     rdfs:comment "动态工作流提供可直接运行的捆绑流程；用户选择后由 Workflow 工具编排子代理执行。" ;
@@ -3364,6 +3423,15 @@ cc:doc_workflow_bundled a cc:Skill ;
     cc:rel_integrates_with cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/workflows" .
 
+cc:doc_workflow_disable_scope a cc:Capability ;
+    rdfs:label "动态工作流关闭范围：个人 / 托管组织设置" ;
+    rdfs:comment "工作流可在 /config 个人关闭；组织级关闭通过托管设置 disableWorkflows: true 或管理后台开关；CLI、Desktop、IDE、claude -p 与 Agent SDK 均属可用表面。" ;
+    cc:attribute_managed_setting "disableWorkflows" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "组织级关闭边界与托管设置作用域一致" ;
+    cc:rel_constrained_by cc:settings_cloud_session_scope ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
 cc:doc_workflow_fanout_cache a cc:Capability ;
     rdfs:label "工作流扇出提示缓存（Prompt caching in a fan-out）" ;
     rdfs:comment "动态工作流向多个子代理扇出时，公共前缀尽量复用提示缓存；模型切换、上下文压缩等事件可使缓存失效。" ;
@@ -3372,6 +3440,24 @@ cc:doc_workflow_fanout_cache a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "扇出缓存与 MCP/插件等工具定义变化共同影响命中" ;
     cc:rel_integrates_with cc:doc_cache_invalidate_mcp ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:doc_workflow_find_issues_until_list_stops a cc:Capability ;
+    rdfs:label "动态工作流：轮次搜索直到问题清单不再增长" ;
+    rdfs:comment "官方 workflows 示例：分多轮继续搜索，当新一轮没有出现新问题时停止；避免在清单仍增长时过早结束。" ;
+    cc:attribute_workflow_pattern "rounds-until-no-new-findings" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "轮次搜索停止规则由动态 Workflow 工具编排" ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:doc_workflow_fix_until_check_passes a cc:Capability ;
+    rdfs:label "动态工作流：循环修复直到检查通过或无进展" ;
+    rdfs:comment "官方 workflows 示例：运行检查器、修复失败项并重复，直到类型检查等检查通过，或连续两轮没有进展。" ;
+    cc:attribute_workflow_pattern "fix-until-pass-or-stall" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "循环修复模式由动态 Workflow 工具编排" ;
+    cc:rel_depends_on cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/workflows" .
 
 cc:doc_workflow_input_parameters a cc:Capability ;
@@ -3393,6 +3479,15 @@ cc:doc_workflow_notes_noncode_folder a cc:Skill ;
     cc:note_integrates_with "Common workflows：work in notes and non-code folders" ;
     cc:rel_integrates_with cc:wf_documentation ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
+
+cc:doc_workflow_parallel_file_migration a cc:Capability ;
+    rdfs:label "动态工作流：隔离副本并行迁移多文件" ;
+    rdfs:comment "官方 workflows 示例：发现待迁移文件，在隔离副本中逐个转换以避免编辑冲突，并验证每个结果；如 JS 组件迁移到 TypeScript。" ;
+    cc:attribute_workflow_pattern "parallel-isolated-migration" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "隔离并行迁移模式由动态 Workflow 工具编排" ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
 
 cc:doc_workflow_pipe_claude_into_scripts a cc:Skill ;
     rdfs:label "工作流：非交互 CLI 管道接入脚本" ;
@@ -3430,6 +3525,24 @@ cc:doc_workflow_pr_session_resume_by_pr a cc:Skill ;
     cc:rel_integrates_with cc:wf_pr_summary_review ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
 
+cc:doc_workflow_research_topic_parallel_sources a cc:Capability ;
+    rdfs:label "动态工作流：跨公开来源并行调研同一主题" ;
+    rdfs:comment "官方 workflows 示例：并行读取公开文档与最近 changelog，再比较不同来源对同一议题（如限流策略）的处理方式。" ;
+    cc:attribute_workflow_pattern "parallel-source-research" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "并行来源调研模式由动态 Workflow 工具编排" ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:doc_workflow_review_changed_files_one_summary a cc:Capability ;
+    rdfs:label "动态工作流：逐文件评审并汇总去重排名" ;
+    rdfs:comment "官方 workflows 示例：每个文件一名评审代理，再把全部发现交给一名代理排序、去重并写成统一总结。" ;
+    cc:attribute_workflow_pattern "per-file-review-single-summary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "汇总评审模式由动态 Workflow 工具编排" ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
 cc:doc_workflow_saved_reuse a cc:Skill ;
     rdfs:label "保存并复用工作流（Save the workflow for reuse）" ;
     rdfs:comment "Claude 生成的工作流可保存为可复用流程；后续任务可再次加载同一脚本而不必逐轮重写。" ;
@@ -3437,6 +3550,15 @@ cc:doc_workflow_saved_reuse a cc:Skill ;
     cc:attribute_doc_key "saved-reuse" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "保存的流程再次由 Workflow 工具加载运行" ;
+    cc:rel_integrates_with cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:doc_workflow_size_guideline a cc:Capability ;
+    rdfs:label "工作流代理规模指引（size guideline）" ;
+    rdfs:comment "size guideline 告诉 Claude 在编写动态工作流时目标使用多少代理；自定义规模会替代默认 25 代理阈值。" ;
+    cc:attribute_default_threshold_agents "25" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "规模指引作用于工作流生成阶段的代理数量选择" ;
     cc:rel_integrates_with cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/workflows" .
 
@@ -11766,6 +11888,20 @@ cc:checkpoint_resume_persist a cc:Session ;
     cc:note_integrates_with "检查点在会话恢复后仍可用" ;
     cc:rel_integrates_with cc:session_resume .
 
+cc:ci_mode_interactive a cc:CIIntegration ;
+    rdfs:label "Action 交互模式（@claude 触发短语）" ;
+    rdfs:comment "工作流未提供 prompt 输入时，Claude 等待 issue/PR 评论、PR review 或 issue 标题正文中的触发短语（默认 @claude）后响应；结果以评论发布" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "交互模式衔接 Git issue/PR 协作流" ;
+    cc:rel_integrates_with cc:cap_git_workflow .
+
+cc:ci_trigger_write_access a cc:CIIntegration ;
+    rdfs:label "触发者写权限检查" ;
+    rdfs:comment "issue/PR 事件中触发用户须有仓库写权限；无写权限者可列入 allowed_non_write_users 并自带 github_token；无作者事件（如 schedule）跳过该检查" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "触发权限检查属权限沙箱边界" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
+
 cc:cli_cmd_auto_mode_defaults a cc:Capability ;
     rdfs:label "claude auto-mode defaults 内置分类规则导出" ;
     rdfs:comment "打印 auto mode 内置分类器规则 JSON；--label 按前缀过滤；auto-mode config 查看叠加设置后的有效配置" ;
@@ -13497,13 +13633,6 @@ cc:chrome_integration a cc:Surface ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en" .
 
-cc:ci_action_params a cc:CIIntegration ;
-    rdfs:label "Action 常用输入参数集" ;
-    rdfs:comment "prompt、claude_args、anthropic_api_key、claude_code_oauth_token、github_token、plugin_marketplaces、plugins、settings、trigger_phrase、use_bedrock/use_vertex/use_foundry" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "Action 参数透传 CLI 参数与 SDK 配置" ;
-    cc:rel_integrates_with cc:agent_sdk_typescript .
-
 cc:cli_cmd_attach a cc:Capability ;
     rdfs:label "claude attach 附加到后台会话" ;
     rdfs:comment "在当前终端接入指定后台会话；可按会话 ID 或部分名称匹配" ;
@@ -14070,6 +14199,13 @@ cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/checkpointing" .
 
+cc:ci_action_params a cc:CIIntegration ;
+    rdfs:label "Action 常用输入参数集" ;
+    rdfs:comment "prompt、claude_args、anthropic_api_key、claude_code_oauth_token、github_token、plugin_marketplaces、plugins、settings、trigger_phrase、use_bedrock/use_vertex/use_foundry" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Action 参数透传 CLI 参数与 SDK 配置" ;
+    cc:rel_integrates_with cc:agent_sdk_typescript .
+
 cc:ci_gitlab_pipeline a cc:CIIntegration ;
     rdfs:label "GitLab CI/CD 流水线集成" ;
     rdfs:comment "GitLab Pipeline 中委派 CLI 代理完成审查、Issue 分流与定时维护；与 GitHub Action 为并列 CI 通道" ;
@@ -14234,15 +14370,6 @@ cc:session_clear a cc:Session ;
     cc:licenseStatus "capability-derived" ;
     cc:note_connects_via "清理前保存前一会话记录，可恢复" ;
     cc:rel_connects_via cc:ctx_session_transcript .
-
-cc:settings_cloud_session_scope a cc:Capability ;
-    rdfs:label "云会话设置可达范围" ;
-    rdfs:comment "云会话运行于仓库新克隆；用户与项目本地设置不读取；托管 managed-settings.json/MDM 不到达云会话，仅服务器托管设置可达；项目线程内共享项目文件的权限规则、hooks、env 不应用" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "云会话仅接收服务器托管设置",
-        "设置范围衔接云会话运行形态" ;
-    cc:rel_integrates_with cc:sched_cloud,
-        cc:settings_managed .
 
 cc:settings_config_dir a cc:Capability ;
     rdfs:label "CLAUDE_CONFIG_DIR 自定义配置目录" ;
@@ -14471,13 +14598,6 @@ cc:perm_rule_ask a cc:PermissionMode ;
     cc:note_constrained_by "ask 规则受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:perm_workspace_trust a cc:PermissionMode ;
-    rdfs:label "工作区信任对话框与 allow 规则生效前提" ;
-    rdfs:comment "项目 .claude/settings.json 的 allow 规则与 additionalDirectories 须先接受工作区信任；deny/ask 不受信任影响；仓库内信任按 git 根键定，worktree 用主检出根；非交互 -p 与 SDK 会话不弹对话框" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "信任对话框属权限沙箱准入环节" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:plugin_load_layers a cc:Capability ;
     rdfs:label "插件加载三层：设置清单 / 磁盘缓存 / 会话加载" ;
     rdfs:comment "设置记录已添加市场与启用插件；~/.claude/plugins/ 存放拉取安装内容；会话启动时加载或经重载生效；各层有优先级规则" ;
@@ -14536,6 +14656,15 @@ cc:setting_managed_source a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "托管策略属于权限与策略边界" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:settings_cloud_session_scope a cc:Capability ;
+    rdfs:label "云会话设置可达范围" ;
+    rdfs:comment "云会话运行于仓库新克隆；用户与项目本地设置不读取；托管 managed-settings.json/MDM 不到达云会话，仅服务器托管设置可达；项目线程内共享项目文件的权限规则、hooks、env 不应用" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "云会话仅接收服务器托管设置",
+        "设置范围衔接云会话运行形态" ;
+    cc:rel_integrates_with cc:sched_cloud,
+        cc:settings_managed .
 
 cc:settings_project_shared a cc:Capability ;
     rdfs:label "共享项目设置 .claude/settings.json" ;
@@ -14643,6 +14772,13 @@ cc:perm_param_match a cc:Capability ;
         "参数匹配作用于 deny 规则" ;
     cc:rel_integrates_with cc:perm_rule_ask,
         cc:perm_rule_deny .
+
+cc:perm_workspace_trust a cc:PermissionMode ;
+    rdfs:label "工作区信任对话框与 allow 规则生效前提" ;
+    rdfs:comment "项目 .claude/settings.json 的 allow 规则与 additionalDirectories 须先接受工作区信任；deny/ask 不受信任影响；仓库内信任按 git 根键定，worktree 用主检出根；非交互 -p 与 SDK 会话不弹对话框" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "信任对话框属权限沙箱准入环节" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:plugin_manifest a cc:Plugin ;
     rdfs:label "插件清单 .claude-plugin/plugin.json" ;
@@ -14823,6 +14959,13 @@ cc:cap_multi_file_editing a cc:Capability ;
     rdfs:comment "按任务在多个文件中协调编辑，并结合测试/构建命令验证。" ;
     cc:licenseStatus "capability-derived" .
 
+cc:chan_channels a cc:Product ;
+    rdfs:label "Channels 事件接入通道" ;
+    rdfs:comment "Telegram/Discord/iMessage/Webhook 等外部事件推入会话" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_connects_via "外部事件通道经标准接入推入会话；与 MCP 事件接入对齐" ;
+    cc:rel_connects_via cc:mcp_protocol .
+
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
     rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
@@ -14845,20 +14988,6 @@ cc:claude_code_action a cc:CIIntegration ;
         cc:repo_claude_code ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
-
-cc:sa_general a cc:Capability ;
-    rdfs:label "General-purpose 通用子代理" ;
-    rdfs:comment "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "General-purpose 隶属子代理编排" ;
-    cc:rel_delegates_to cc:cap_subagents .
-
-cc:chan_channels a cc:Product ;
-    rdfs:label "Channels 事件接入通道" ;
-    rdfs:comment "Telegram/Discord/iMessage/Webhook 等外部事件推入会话" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_connects_via "外部事件通道经标准接入推入会话；与 MCP 事件接入对齐" ;
-    cc:rel_connects_via cc:mcp_protocol .
 
 cc:cli_cmd_auth_login a cc:Capability ;
     rdfs:label "claude auth login 登录命令（--email/--sso/--console）" ;
@@ -15067,6 +15196,13 @@ cc:perm_rule_deny a cc:PermissionMode ;
     cc:note_constrained_by "deny 规则受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:sa_general a cc:Capability ;
+    rdfs:label "General-purpose 通用子代理" ;
+    rdfs:comment "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "General-purpose 隶属子代理编排" ;
+    cc:rel_delegates_to cc:cap_subagents .
+
 cc:session_checkpoint a cc:Session ;
     rdfs:label "检查点回溯 Checkpointing" ;
     rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
@@ -15191,13 +15327,6 @@ cc:surface_vscode a cc:Surface ;
     cc:note_integrates_with "VS Code/Cursor 隶属 IDE 扩展形态" ;
     cc:rel_integrates_with cc:claude_code_ide_extensions .
 
-cc:tool_workflow a cc:Tool ;
-    rdfs:label "Workflow 动态工作流工具" ;
-    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "工作流后台编排多个子代理并合并结果" ;
-    cc:rel_delegates_to cc:cap_subagents .
-
 cc:perm_plan a cc:PermissionMode ;
     rdfs:label "计划模式 Plan" ;
     rdfs:comment "先设计方案再编码；ExitPlanMode 提交计划待批准；恢复时满足条件可回到计划模式" ;
@@ -15211,26 +15340,6 @@ cc:plugin_marketplace a cc:Plugin ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_exposes "市场目录列出可安装插件条目" ;
     cc:rel_exposes cc:plugin_bundle .
-
-cc:CIIntegration a owl:Class ;
-    rdfs:label "CI/自动化集成" ;
-    cc:rel_instance_of cc:ci_action_params,
-        cc:ci_code_review_service,
-        cc:ci_gitlab_pipeline,
-        cc:ci_mode_automation,
-        cc:ci_mode_interactive,
-        cc:ci_schedule_run,
-        cc:ci_trigger_human_actor,
-        cc:ci_trigger_write_access,
-        cc:claude_code_action,
-        cc:doc_claude_approvals_check,
-        cc:doc_github_app_shared_permissions,
-        cc:entry_2_1_289_code_review_pr_fetch_retry,
-        cc:entry_runner_registration_lifecycle_metrics,
-        cc:feat_cloud_runner_stop_queued_cancel,
-        cc:fix_runner_resume_preserves_task_list,
-        cc:fix_self_hosted_runner_git_hooks_policy,
-        cc:fix_self_hosted_runner_git_includeif_clone .
 
 cc:chan_remote_control a cc:Product ;
     rdfs:label "Remote Control 跨设备会话遥控" ;
@@ -15254,6 +15363,28 @@ cc:tool_mcp_resources a cc:Capability ;
     cc:licenseStatus "mcp-integration-tool" ;
     cc:note_integrates_with "管理 MCP Server 资源、连接等待和资源读取" ;
     cc:rel_integrates_with cc:mcp_protocol .
+
+cc:CIIntegration a owl:Class ;
+    rdfs:label "CI/自动化集成" ;
+    cc:rel_instance_of cc:ci_action_params,
+        cc:ci_code_review_service,
+        cc:ci_gitlab_pipeline,
+        cc:ci_mode_automation,
+        cc:ci_mode_interactive,
+        cc:ci_schedule_run,
+        cc:ci_trigger_human_actor,
+        cc:ci_trigger_write_access,
+        cc:claude_code_action,
+        cc:doc_action_beta_to_v1_upgrade,
+        cc:doc_action_mode_detection_boundary,
+        cc:doc_claude_approvals_check,
+        cc:doc_github_app_shared_permissions,
+        cc:entry_2_1_289_code_review_pr_fetch_retry,
+        cc:entry_runner_registration_lifecycle_metrics,
+        cc:feat_cloud_runner_stop_queued_cancel,
+        cc:fix_runner_resume_preserves_task_list,
+        cc:fix_self_hosted_runner_git_hooks_policy,
+        cc:fix_self_hosted_runner_git_includeif_clone .
 
 cc:skill_workflow a cc:Skill ;
     rdfs:label "可复用技能工作流" ;
@@ -15335,6 +15466,13 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:tool_workflow a cc:Tool ;
+    rdfs:label "Workflow 动态工作流工具" ;
+    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "工作流后台编排多个子代理并合并结果" ;
+    cc:rel_delegates_to cc:cap_subagents .
 
 cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
@@ -16545,7 +16683,11 @@ cc:Capability a owl:Class ;
         cc:doc_settings_list_keys_merge_not_override,
         cc:doc_settings_scope_files_comparison,
         cc:doc_subagent_api_error_partial_output,
+        cc:doc_subagent_code_reviewer_example,
         cc:doc_subagent_concurrent_limit,
+        cc:doc_subagent_data_scientist_example,
+        cc:doc_subagent_db_query_validator_example,
+        cc:doc_subagent_debugger_example,
         cc:doc_subagent_effort_missing_field_fallback,
         cc:doc_subagent_extended_thinking_inheritance,
         cc:doc_subagent_frontmatter_skip_rules,
@@ -16564,9 +16706,17 @@ cc:Capability a owl:Class ;
         cc:doc_tool_foreground_auto_background_directory_cwd,
         cc:doc_tool_glob_grep_platform_availability,
         cc:doc_tool_grep_ripgrep_modes,
+        cc:doc_workflow_audit_many_files,
         cc:doc_workflow_capability_self_query,
+        cc:doc_workflow_disable_scope,
         cc:doc_workflow_fanout_cache,
+        cc:doc_workflow_find_issues_until_list_stops,
+        cc:doc_workflow_fix_until_check_passes,
         cc:doc_workflow_input_parameters,
+        cc:doc_workflow_parallel_file_migration,
+        cc:doc_workflow_research_topic_parallel_sources,
+        cc:doc_workflow_review_changed_files_one_summary,
+        cc:doc_workflow_size_guideline,
         cc:entry_2_1_289_gateway_telemetry_google_oauth,
         cc:entry_2_1_289_mcp_alwaysload_defer_tool_search,
         cc:entry_2_1_331_doctor_api_connectivity_section,

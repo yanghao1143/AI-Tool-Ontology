@@ -1697,6 +1697,20 @@
 | feat_vscode_escape_stops_claude_setting | 核心能力 | claudeCode.escapeStopsClaude Escape 停止开关 | official-public-docs-derived | claudeCode.escapeStopsClaude 关闭后，Escape 不再停止 Claude；该设置只控制编辑器快捷键行为，不改变权限规则或工具审批。 |
 | feat_vscode_pin_prompt_setting | 核心能力 | claudeCode.pinPrompt 消息输入框固定开关 | official-public-docs-derived | claudeCode.pinPrompt 控制消息输入框是否随内容滚走而保持固定；该开关只影响界面滚动布局，不改变会话持久化或上下文容量。 |
 | feat_vscode_context_usage_threshold_setting | 核心能力 | claudeCode.contextUsageThreshold 上下文指标阈值 | official-public-docs-derived | claudeCode.contextUsageThreshold 控制上下文用量指示何时显示；阈值属于界面提示配置，不执行压缩、模型切换或权限决策。 |
+| doc_subagent_code_reviewer_example | 核心能力 | 示例子代理：code-reviewer 代码评审代理 | official-public-docs-derived | 官方 sub-agents 文档示例定义的 code-reviewer：聚焦代码质量、安全与最佳实践，通常限定 Read、Grep、Glob、Bash 等评审所需工具。 |
+| doc_subagent_debugger_example | 核心能力 | 示例子代理：debugger 调试排错代理 | official-public-docs-derived | 官方示例中的 debugger：分析错误、测试失败与异常行为，定位根因；与 code-reviewer 不同，排错代理可包含 Edit 以便修改代码。 |
+| doc_subagent_data_scientist_example | 核心能力 | 示例子代理：data scientist 数据分析代理 | official-public-docs-derived | 官方示例中的领域专用 data scientist 子代理，面向 SQL 与 BigQuery 等数据分析工作；工具边界按文档示例限定。 |
+| doc_subagent_db_query_validator_example | 核心能力 | 示例子代理：database query validator 只读 SQL 校验代理 | official-public-docs-derived | 官方示例允许 Bash 访问、但校验命令只放行只读 SQL 查询的数据库查询校验子代理；写操作与非查询命令不纳入该代理边界。 |
+| doc_workflow_audit_many_files | 核心能力 | 动态工作流：逐文件审计同类问题并交叉验证 | official-public-docs-derived | 官方 workflows 示例：每个文件派发一个代理，收集发现并在上报前对抗性核验；用于审查路由处理器缺鉴权等同类问题。 |
+| doc_workflow_fix_until_check_passes | 核心能力 | 动态工作流：循环修复直到检查通过或无进展 | official-public-docs-derived | 官方 workflows 示例：运行检查器、修复失败项并重复，直到类型检查等检查通过，或连续两轮没有进展。 |
+| doc_workflow_parallel_file_migration | 核心能力 | 动态工作流：隔离副本并行迁移多文件 | official-public-docs-derived | 官方 workflows 示例：发现待迁移文件，在隔离副本中逐个转换以避免编辑冲突，并验证每个结果；如 JS 组件迁移到 TypeScript。 |
+| doc_workflow_review_changed_files_one_summary | 核心能力 | 动态工作流：逐文件评审并汇总去重排名 | official-public-docs-derived | 官方 workflows 示例：每个文件一名评审代理，再把全部发现交给一名代理排序、去重并写成统一总结。 |
+| doc_workflow_research_topic_parallel_sources | 核心能力 | 动态工作流：跨公开来源并行调研同一主题 | official-public-docs-derived | 官方 workflows 示例：并行读取公开文档与最近 changelog，再比较不同来源对同一议题（如限流策略）的处理方式。 |
+| doc_workflow_find_issues_until_list_stops | 核心能力 | 动态工作流：轮次搜索直到问题清单不再增长 | official-public-docs-derived | 官方 workflows 示例：分多轮继续搜索，当新一轮没有出现新问题时停止；避免在清单仍增长时过早结束。 |
+| doc_workflow_size_guideline | 核心能力 | 工作流代理规模指引（size guideline） | official-public-docs-derived | size guideline 告诉 Claude 在编写动态工作流时目标使用多少代理；自定义规模会替代默认 25 代理阈值。 |
+| doc_workflow_disable_scope | 核心能力 | 动态工作流关闭范围：个人 / 托管组织设置 | official-public-docs-derived | 工作流可在 /config 个人关闭；组织级关闭通过托管设置 disableWorkflows: true 或管理后台开关；CLI、Desktop、IDE、claude -p 与 Agent SDK 均属可用表面。 |
+| doc_action_mode_detection_boundary | CI/自动化集成 | GitHub Action 自动识别交互模式与自动化模式 | official-public-docs-derived | Action 根据 workflow 配置判断模式：无 prompt 输入时等待 @claude 触发短语；提供 prompt 输入时直接运行，不等待提及，并受触发者检查约束。 |
+| doc_action_beta_to_v1_upgrade | CI/自动化集成 | GitHub Action beta 到 v1 升级：移除 mode 输入 | official-public-docs-derived | 旧 workflow 引用 anthropics/claude-code-action@beta 时应更新到 v1；uses 行将 @beta 改为 @v1，并移除由 Action 自动检测的 mode 输入。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4837,6 +4851,37 @@
 | claudeCode.escapeStopsClaude Escape 停止开关 | 集成 | Terminal CLI 终端命令行形态 | Escape 快捷键行为作用于编辑器交互表面。 |
 | claudeCode.pinPrompt 消息输入框固定开关 | 集成 | Terminal CLI 终端命令行形态 | 输入框固定开关作用于终端/编辑器界面布局。 |
 | claudeCode.contextUsageThreshold 上下文指标阈值 | 集成 | 会话记录与上下文衔接 | 上下文用量阈值依据会话上下文状态触发界面提示。 |
+| Capability | instance_of | 示例子代理：code-reviewer 代码评审代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 示例子代理：debugger 调试排错代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 示例子代理：data scientist 数据分析代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 示例子代理：database query validator 只读 SQL 校验代理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 动态工作流：逐文件审计同类问题并交叉验证 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 动态工作流：循环修复直到检查通过或无进展 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 动态工作流：隔离副本并行迁移多文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 动态工作流：逐文件评审并汇总去重排名 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 动态工作流：跨公开来源并行调研同一主题 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 动态工作流：轮次搜索直到问题清单不再增长 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 工作流代理规模指引（size guideline） | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 动态工作流关闭范围：个人 / 托管组织设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | instance_of | GitHub Action 自动识别交互模式与自动化模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | instance_of | GitHub Action beta 到 v1 升级：移除 mode 输入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 示例子代理：code-reviewer 代码评审代理 | 委派 | General-purpose 通用子代理 | 评审示例代理挂在通用子代理定义模式下 |
+| 示例子代理：debugger 调试排错代理 | 委派 | General-purpose 通用子代理 | 调试示例代理挂在通用子代理定义模式下 |
+| 示例子代理：data scientist 数据分析代理 | 委派 | General-purpose 通用子代理 | 数据分析示例代理挂在通用子代理定义模式下 |
+| 示例子代理：database query validator 只读 SQL 校验代理 | 委派 | General-purpose 通用子代理 | 只读 SQL 校验示例代理挂在通用子代理定义模式下 |
+| 示例子代理：database query validator 只读 SQL 校验代理 | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | 只读命令校验边界不替代工作区信任与文件访问权限 |
+| 动态工作流：逐文件审计同类问题并交叉验证 | 依赖 | Workflow 动态工作流工具 | 逐文件审计模式由动态 Workflow 工具编排 |
+| 动态工作流：循环修复直到检查通过或无进展 | 依赖 | Workflow 动态工作流工具 | 循环修复模式由动态 Workflow 工具编排 |
+| 动态工作流：隔离副本并行迁移多文件 | 依赖 | Workflow 动态工作流工具 | 隔离并行迁移模式由动态 Workflow 工具编排 |
+| 动态工作流：逐文件评审并汇总去重排名 | 依赖 | Workflow 动态工作流工具 | 汇总评审模式由动态 Workflow 工具编排 |
+| 动态工作流：跨公开来源并行调研同一主题 | 依赖 | Workflow 动态工作流工具 | 并行来源调研模式由动态 Workflow 工具编排 |
+| 动态工作流：轮次搜索直到问题清单不再增长 | 依赖 | Workflow 动态工作流工具 | 轮次搜索停止规则由动态 Workflow 工具编排 |
+| 工作流代理规模指引（size guideline） | 集成 | Workflow 动态工作流工具 | 规模指引作用于工作流生成阶段的代理数量选择 |
+| 动态工作流关闭范围：个人 / 托管组织设置 | 受边界约束 | 云会话设置可达范围 | 组织级关闭边界与托管设置作用域一致 |
+| GitHub Action 自动识别交互模式与自动化模式 | 集成 | Action 交互模式（@claude 触发短语） | 模式识别补充既有交互模式与自动化模式划分 |
+| GitHub Action 自动识别交互模式与自动化模式 | 受边界约束 | 触发者写权限检查 | 无论哪种模式，触发者写权限检查都先于代理运行 |
+| GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成 | anthropics/claude-code-action | 升级规则作用于 GitHub Action 仓库引用 |
+| GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成 | Action 常用输入参数集 | 旧 mode 输入被自动模式检测替代，参数迁移需同步核对 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
