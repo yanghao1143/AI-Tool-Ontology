@@ -11157,6 +11157,86 @@
     rdfs:comment "Official settings-reference: this positive integer controls how many characters of successful Bash or PowerShell output Claude receives inline. Above the limit, output is saved to a file and Claude receives a short preview plus path. Values clamp to 4000 through 128000; when set, Claude Code ignores the BASH_MAX_OUTPUT_LENGTH environment variable." ;
     :licenseStatus "official-doc-derived" .
 
+:env_api_timeout_ms a :Capability ;
+    rdfs:label "API_TIMEOUT_MS：单次 API 请求响应头等待上限" ;
+    rdfs:comment "Each API request attempt receives a response-header timeout; streaming runtime after headers is not bounded by this variable. Default 600000 ms; positive value applies per non-streaming attempt." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_api_force_idle_timeout a :SecurityBoundary ;
+    rdfs:label "API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖" ;
+    rdfs:comment "Override the five-minute body idle timeout that aborts a streaming model response when no bytes arrive; 0 disables it, 1 keeps it active for every provider, unset leaves the default provider-specific behavior." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_checkpoint_disable_file_checkpointing a :Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点" ;
+    rdfs:comment "Set to 1 to disable file checkpointing; /rewind cannot restore code changes, and the variable overrides the fileCheckpointingEnabled setting." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_plugin_cache_dir a :Capability ;
+    rdfs:label "CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖" ;
+    rdfs:comment "Overrides the parent directory under which marketplaces and the plugin cache live; despite the name it sets the root, not the cache itself. Default root is ~/.claude/plugins." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_plugin_dirs_session_load a :Capability ;
+    rdfs:label "CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载" ;
+    rdfs:comment "Loads plugin directories for one session with the same semantics as --plugin-dir; multiple paths are colon-separated on Unix and semicolon-separated on Windows; relative paths are skipped and absolute or ~-prefixed paths are required." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_plugin_seed_dir_container a :Capability ;
+    rdfs:label "CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录" ;
+    rdfs:comment "Registers marketplaces from read-only seed directories at startup and reuses cached plugins without re-cloning; intended for bundling a pre-populated plugins directory into a container image." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_process_wrapper_corporate_launcher a :SecurityBoundary ;
+    rdfs:label "CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀" ;
+    rdfs:comment "Launches Claude Code-spawned processes, including the background service hosting agent-view sessions, through a corporate argv-prefix launcher. Set in user or managed settings env; project/local settings cannot set it and detached background services must inherit it." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_tmpdir_internal_temp_override a :SecurityBoundary ;
+    rdfs:label "CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界" ;
+    rdfs:comment "Overrides the temp directory used for internal files; Claude Code appends /claude-{uid}/ on Unix or /claude/ on Windows. Sandboxed macOS/Linux Bash subprocesses receive a short fallback TMPDIR under the system default when the override path is too long." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_warn_disk_free_gib a :Capability ;
+    rdfs:label "CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警" ;
+    rdfs:comment "Whole-GiB threshold warns Claude through a system reminder when free space on the working directory filesystem falls below it; unset, 0, or non-plain-digits disables the reminder. Read from the launching process environment, not a settings env copy." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_warn_memory_free_gib a :Capability ;
+    rdfs:label "CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警" ;
+    rdfs:comment "On Linux and WSL, a whole-GiB threshold warns through a system reminder when available memory falls below it; unset, 0, or non-plain digits disables the reminder. Read from the launching process environment rather than a settings env copy." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_idle_compact_min_tokens a :Capability ;
+    rdfs:label "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值" ;
+    rdfs:comment "Token context size at which idle compaction applies to a conversation; default 200000, positive whole-number input only, sub-100000 values are raised to 100000. Idle compaction remains controllable through the idleCompaction setting." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_otel_resource_include_host a :Capability ;
+    rdfs:label "OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性" ;
+    rdfs:comment "Set to 1 to add machine name and ID to OpenTelemetry resource attributes as host.name and host.id; excluded by default. Accepted from shell, user or managed settings; ignored in project and local settings." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_disable_workflows a :Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量" ;
+    rdfs:comment "Set to 1 to disable workflows; equivalent to the disableWorkflows setting." ;
+    :licenseStatus "official-doc-derived" .
+
+:env_disable_bundled_skills a :Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量" ;
+    rdfs:comment "Set to 1 to remove bundled skills and workflows entirely; built-in commands such as /init remain typable but hidden from the model. Plugin skills and .claude/skills or .claude/commands sources are unaffected; equivalent to disableBundledSkills." ;
+    :licenseStatus "official-doc-derived" .
+
+:entry_virtual_text_mod_prompt_decoration a :PluginSkill ;
+    rdfs:label "virtualText：Mod 提示框装饰文本且不进入草稿/提交提示" ;
+    rdfs:comment "Changelog 2.1.332 adds virtualText to a mod prompt decorations: text drawn in the prompt box that never enters the draft or submitted prompt." ;
+    :licenseStatus "official-doc-derived" .
+
+:entry_feedback_drafts_setting_toggle a :Capability ;
+    rdfs:label "feedbackDrafts 设置：关闭 SendFeedback 反馈草稿" ;
+    rdfs:comment "Official changelog records SendFeedback drafting a reviewable feedback report from /feedback; the feedbackDrafts setting turns that feedback draft behavior off. Existing SendFeedback tool record anchors this setting boundary." ;
+    :licenseStatus "official-doc-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -23135,3 +23215,99 @@
 
 :setting_bash_output_max_chars :depends_on :tool_bash_output_limits ;
     :relationNote "Inline output size setting hangs on the existing Bash output limit capability anchor." .
+
+:class:Capability :instance_of :env_api_timeout_ms ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_api_timeout_ms :integrates_with :settings_env_var_pair ;
+    :relationNote "API timeout variable pairs with settings/configuration precedence and request lifecycle." .
+
+:class:SecurityBoundary :instance_of :env_api_force_idle_timeout ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_api_force_idle_timeout :constrained_by :boundary_permission_sandbox ;
+    :relationNote "Streaming idle timeout boundary remains a runtime safety/availability constraint." .
+
+:class:Capability :instance_of :env_checkpoint_disable_file_checkpointing ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_checkpoint_disable_file_checkpointing :integrates_with :session_checkpoint ;
+    :relationNote "Disable-file-checkpoint variable attaches to existing checkpoint session capability." .
+
+:class:Capability :instance_of :env_plugin_cache_dir ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_plugin_cache_dir :integrates_with :plugin_bundle ;
+    :relationNote "Plugin root directory override hangs on existing plugin packaging/load group." .
+
+:class:Capability :instance_of :env_plugin_dirs_session_load ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_plugin_dirs_session_load :integrates_with :plugin_bundle ;
+    :relationNote "Session plugin directory loading hangs on existing plugin load capability." .
+
+:class:Capability :instance_of :env_plugin_seed_dir_container ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_plugin_seed_dir_container :integrates_with :plugin_bundle ;
+    :relationNote "Container plugin seed directories hang on existing plugin distribution group." .
+
+:class:SecurityBoundary :instance_of :env_process_wrapper_corporate_launcher ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_process_wrapper_corporate_launcher :constrained_by :boundary_permission_sandbox ;
+    :relationNote "Process launcher inheritance and settings-scope limit is a process-launch configuration boundary." .
+
+:class:SecurityBoundary :instance_of :env_tmpdir_internal_temp_override ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_tmpdir_internal_temp_override :constrained_by :boundary_permission_sandbox ;
+    :relationNote "Internal temp override retains the sandbox short-path fallback boundary." .
+
+:class:Capability :instance_of :env_warn_disk_free_gib ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_warn_disk_free_gib :integrates_with :ctx_compact_clear ;
+    :relationNote "Resource warning threshold attaches to existing session context/resource-management anchor." .
+
+:class:Capability :instance_of :env_warn_memory_free_gib ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_warn_memory_free_gib :integrates_with :ctx_compact_clear ;
+    :relationNote "Memory warning threshold attaches to existing session resource-management anchor." .
+
+:class:Capability :instance_of :env_idle_compact_min_tokens ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_idle_compact_min_tokens :integrates_with :ctx_compact_clear ;
+    :relationNote "Idle-compaction token threshold attaches to existing compaction anchor." .
+
+:class:Capability :instance_of :env_otel_resource_include_host ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_otel_resource_include_host :integrates_with :feat_otel_resource_attributes ;
+    :relationNote "Host resource attributes hang on existing OTel resource-attribute capability." .
+
+:class:Capability :instance_of :env_disable_workflows ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_disable_workflows :integrates_with :doc_workflow_disable_scope ;
+    :relationNote "Workflow-disable variable hangs on existing workflow scope anchor." .
+
+:class:Capability :instance_of :env_disable_bundled_skills ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:env_disable_bundled_skills :integrates_with :skill_disable_setting ;
+    :relationNote "Bundled-skills disable variable hangs on existing bundled-skills setting anchor." .
+
+:class:PluginSkill :instance_of :entry_virtual_text_mod_prompt_decoration ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:entry_virtual_text_mod_prompt_decoration :integrates_with :plugin_mod_hooks_module ;
+    :relationNote "virtualText decoration hangs on existing Mod hooks module group." .
+
+:class:Capability :instance_of :entry_feedback_drafts_setting_toggle ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:entry_feedback_drafts_setting_toggle :integrates_with :tool_send_feedback ;
+    :relationNote "feedbackDrafts toggle hangs on existing SendFeedback tool record." .

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2223</strong> 个实例、<strong>3993</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2239</strong> 个实例、<strong>4025</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -7378,6 +7378,78 @@
 <td>official-doc-derived</td>
 <td>Official settings-reference: this positive integer controls how many characters of successful Bash or PowerShell output Claude receives inline. Above the limit, output is saved to a file and Claude receives a short preview plus path. Values clamp to 4000 through 128000; when set, Claude Code ignores the BASH_MAX_OUTPUT_LENGTH environment variable.</td>
 </tr>
+<tr>
+<td>env_api_timeout_ms</td>
+<td>API_TIMEOUT_MS：单次 API 请求响应头等待上限</td>
+<td>official-doc-derived</td>
+<td>Each API request attempt receives a response-header timeout; streaming runtime after headers is not bounded by this variable. Default 600000 ms; positive value applies per non-streaming attempt.</td>
+</tr>
+<tr>
+<td>env_checkpoint_disable_file_checkpointing</td>
+<td>CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点</td>
+<td>official-doc-derived</td>
+<td>Set to 1 to disable file checkpointing; /rewind cannot restore code changes, and the variable overrides the fileCheckpointingEnabled setting.</td>
+</tr>
+<tr>
+<td>env_plugin_cache_dir</td>
+<td>CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖</td>
+<td>official-doc-derived</td>
+<td>Overrides the parent directory under which marketplaces and the plugin cache live; despite the name it sets the root, not the cache itself. Default root is ~/.claude/plugins.</td>
+</tr>
+<tr>
+<td>env_plugin_dirs_session_load</td>
+<td>CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载</td>
+<td>official-doc-derived</td>
+<td>Loads plugin directories for one session with the same semantics as --plugin-dir; multiple paths are colon-separated on Unix and semicolon-separated on Windows; relative paths are skipped and absolute or ~-prefixed paths are required.</td>
+</tr>
+<tr>
+<td>env_plugin_seed_dir_container</td>
+<td>CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录</td>
+<td>official-doc-derived</td>
+<td>Registers marketplaces from read-only seed directories at startup and reuses cached plugins without re-cloning; intended for bundling a pre-populated plugins directory into a container image.</td>
+</tr>
+<tr>
+<td>env_warn_disk_free_gib</td>
+<td>CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警</td>
+<td>official-doc-derived</td>
+<td>Whole-GiB threshold warns Claude through a system reminder when free space on the working directory filesystem falls below it; unset, 0, or non-plain-digits disables the reminder. Read from the launching process environment, not a settings env copy.</td>
+</tr>
+<tr>
+<td>env_warn_memory_free_gib</td>
+<td>CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警</td>
+<td>official-doc-derived</td>
+<td>On Linux and WSL, a whole-GiB threshold warns through a system reminder when available memory falls below it; unset, 0, or non-plain digits disables the reminder. Read from the launching process environment rather than a settings env copy.</td>
+</tr>
+<tr>
+<td>env_idle_compact_min_tokens</td>
+<td>CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值</td>
+<td>official-doc-derived</td>
+<td>Token context size at which idle compaction applies to a conversation; default 200000, positive whole-number input only, sub-100000 values are raised to 100000. Idle compaction remains controllable through the idleCompaction setting.</td>
+</tr>
+<tr>
+<td>env_otel_resource_include_host</td>
+<td>OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性</td>
+<td>official-doc-derived</td>
+<td>Set to 1 to add machine name and ID to OpenTelemetry resource attributes as host.name and host.id; excluded by default. Accepted from shell, user or managed settings; ignored in project and local settings.</td>
+</tr>
+<tr>
+<td>env_disable_workflows</td>
+<td>CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量</td>
+<td>official-doc-derived</td>
+<td>Set to 1 to disable workflows; equivalent to the disableWorkflows setting.</td>
+</tr>
+<tr>
+<td>env_disable_bundled_skills</td>
+<td>CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量</td>
+<td>official-doc-derived</td>
+<td>Set to 1 to remove bundled skills and workflows entirely; built-in commands such as /init remain typable but hidden from the model. Plugin skills and .claude/skills or .claude/commands sources are unaffected; equivalent to disableBundledSkills.</td>
+</tr>
+<tr>
+<td>entry_feedback_drafts_setting_toggle</td>
+<td>feedbackDrafts 设置：关闭 SendFeedback 反馈草稿</td>
+<td>official-doc-derived</td>
+<td>Official changelog records SendFeedback drafting a reviewable feedback report from /feedback; the feedbackDrafts setting turns that feedback draft behavior off. Existing SendFeedback tool record anchors this setting boundary.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -8248,6 +8320,24 @@
 <td>sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands</td>
 <td>official-doc-derived</td>
 <td>Official settings-reference: this array names Unix socket paths sandboxed commands may connect to on macOS. Claude Code ignores the list on Linux and WSL2, where the seccomp filter cannot inspect socket paths; allowAllUnixSockets is the platform-wide alternative there.</td>
+</tr>
+<tr>
+<td>env_api_force_idle_timeout</td>
+<td>API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖</td>
+<td>official-doc-derived</td>
+<td>Override the five-minute body idle timeout that aborts a streaming model response when no bytes arrive; 0 disables it, 1 keeps it active for every provider, unset leaves the default provider-specific behavior.</td>
+</tr>
+<tr>
+<td>env_process_wrapper_corporate_launcher</td>
+<td>CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀</td>
+<td>official-doc-derived</td>
+<td>Launches Claude Code-spawned processes, including the background service hosting agent-view sessions, through a corporate argv-prefix launcher. Set in user or managed settings env; project/local settings cannot set it and detached background services must inherit it.</td>
+</tr>
+<tr>
+<td>env_tmpdir_internal_temp_override</td>
+<td>CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界</td>
+<td>official-doc-derived</td>
+<td>Overrides the temp directory used for internal files; Claude Code appends /claude-{uid}/ on Unix or /claude/ on Windows. Sandboxed macOS/Linux Bash subprocesses receive a short fallback TMPDIR under the system default when the override path is too long.</td>
 </tr>
 </tbody>
 </table>
@@ -37306,6 +37396,198 @@
 <td>依赖</td>
 <td>Bash/PowerShell 输出流式落盘与读回限额</td>
 <td>Inline output size setting hangs on the existing Bash output limit capability anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>API_TIMEOUT_MS：单次 API 请求响应头等待上限</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>API_TIMEOUT_MS：单次 API 请求响应头等待上限</td>
+<td>集成</td>
+<td>环境变量与设置键配对覆盖</td>
+<td>API timeout variable pairs with settings/configuration precedence and request lifecycle.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>Streaming idle timeout boundary remains a runtime safety/availability constraint.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点</td>
+<td>集成</td>
+<td>检查点回溯 Checkpointing</td>
+<td>Disable-file-checkpoint variable attaches to existing checkpoint session capability.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖</td>
+<td>集成</td>
+<td>插件打包单元</td>
+<td>Plugin root directory override hangs on existing plugin packaging/load group.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载</td>
+<td>集成</td>
+<td>插件打包单元</td>
+<td>Session plugin directory loading hangs on existing plugin load capability.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录</td>
+<td>集成</td>
+<td>插件打包单元</td>
+<td>Container plugin seed directories hang on existing plugin distribution group.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>Process launcher inheritance and settings-scope limit is a process-launch configuration boundary.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>Internal temp override retains the sandbox short-path fallback boundary.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警</td>
+<td>集成</td>
+<td>压缩、清理与上下文窗口管理</td>
+<td>Resource warning threshold attaches to existing session context/resource-management anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警</td>
+<td>集成</td>
+<td>压缩、清理与上下文窗口管理</td>
+<td>Memory warning threshold attaches to existing session resource-management anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值</td>
+<td>集成</td>
+<td>压缩、清理与上下文窗口管理</td>
+<td>Idle-compaction token threshold attaches to existing compaction anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性</td>
+<td>集成</td>
+<td>telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）</td>
+<td>Host resource attributes hang on existing OTel resource-attribute capability.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量</td>
+<td>集成</td>
+<td>动态工作流关闭范围：个人 / 托管组织设置</td>
+<td>Workflow-disable variable hangs on existing workflow scope anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量</td>
+<td>集成</td>
+<td>disableBundledSkills 内置技能关闭设置</td>
+<td>Bundled-skills disable variable hangs on existing bundled-skills setting anchor.</td>
+</tr>
+<tr>
+<td>PluginSkill</td>
+<td>instance of</td>
+<td>virtualText：Mod 提示框装饰文本且不进入草稿/提交提示</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>virtualText：Mod 提示框装饰文本且不进入草稿/提交提示</td>
+<td>集成</td>
+<td>Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）</td>
+<td>virtualText decoration hangs on existing Mod hooks module group.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>feedbackDrafts 设置：关闭 SendFeedback 反馈草稿</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>feedbackDrafts 设置：关闭 SendFeedback 反馈草稿</td>
+<td>集成</td>
+<td>SendFeedback 反馈草稿工具</td>
+<td>feedbackDrafts toggle hangs on existing SendFeedback tool record.</td>
 </tr>
 </tbody>
 </table>

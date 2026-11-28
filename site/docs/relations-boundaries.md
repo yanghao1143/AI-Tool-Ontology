@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2223** 个实例、**3993** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2239** 个实例、**4025** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1076,6 +1076,18 @@
 | doc_goal_haiku_model_global_background_use | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks | official-doc-derived | Official goal documentation warns that ANTHROPIC_DEFAULT_HAIKU_MODEL is not scoped only to /goal evaluation: Claude Code reads it everywhere the small fast model is used, including the haiku alias resolution, session title generation and other background tasks. |
 | doc_otel_agent_resource_metadata_filter | Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector | official-doc-derived | Official observability documentation: with several agents or an SDK beside other services exporting to the same collector, override service.name and attach resource metadata; each emitted span, metric and event carries those resource attributes for backend filtering. The entry records public telemetry labeling, not sensitive payload contents. |
 | setting_bash_output_max_chars | bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback | official-doc-derived | Official settings-reference: this positive integer controls how many characters of successful Bash or PowerShell output Claude receives inline. Above the limit, output is saved to a file and Claude receives a short preview plus path. Values clamp to 4000 through 128000; when set, Claude Code ignores the BASH_MAX_OUTPUT_LENGTH environment variable. |
+| env_api_timeout_ms | API_TIMEOUT_MS：单次 API 请求响应头等待上限 | official-doc-derived | Each API request attempt receives a response-header timeout; streaming runtime after headers is not bounded by this variable. Default 600000 ms; positive value applies per non-streaming attempt. |
+| env_checkpoint_disable_file_checkpointing | CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点 | official-doc-derived | Set to 1 to disable file checkpointing; /rewind cannot restore code changes, and the variable overrides the fileCheckpointingEnabled setting. |
+| env_plugin_cache_dir | CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖 | official-doc-derived | Overrides the parent directory under which marketplaces and the plugin cache live; despite the name it sets the root, not the cache itself. Default root is ~/.claude/plugins. |
+| env_plugin_dirs_session_load | CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载 | official-doc-derived | Loads plugin directories for one session with the same semantics as --plugin-dir; multiple paths are colon-separated on Unix and semicolon-separated on Windows; relative paths are skipped and absolute or ~-prefixed paths are required. |
+| env_plugin_seed_dir_container | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 | official-doc-derived | Registers marketplaces from read-only seed directories at startup and reuses cached plugins without re-cloning; intended for bundling a pre-populated plugins directory into a container image. |
+| env_warn_disk_free_gib | CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警 | official-doc-derived | Whole-GiB threshold warns Claude through a system reminder when free space on the working directory filesystem falls below it; unset, 0, or non-plain-digits disables the reminder. Read from the launching process environment, not a settings env copy. |
+| env_warn_memory_free_gib | CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警 | official-doc-derived | On Linux and WSL, a whole-GiB threshold warns through a system reminder when available memory falls below it; unset, 0, or non-plain digits disables the reminder. Read from the launching process environment rather than a settings env copy. |
+| env_idle_compact_min_tokens | CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 | official-doc-derived | Token context size at which idle compaction applies to a conversation; default 200000, positive whole-number input only, sub-100000 values are raised to 100000. Idle compaction remains controllable through the idleCompaction setting. |
+| env_otel_resource_include_host | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 | official-doc-derived | Set to 1 to add machine name and ID to OpenTelemetry resource attributes as host.name and host.id; excluded by default. Accepted from shell, user or managed settings; ignored in project and local settings. |
+| env_disable_workflows | CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量 | official-doc-derived | Set to 1 to disable workflows; equivalent to the disableWorkflows setting. |
+| env_disable_bundled_skills | CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量 | official-doc-derived | Set to 1 to remove bundled skills and workflows entirely; built-in commands such as /init remain typable but hidden from the model. Plugin skills and .claude/skills or .claude/commands sources are unaffected; equivalent to disableBundledSkills. |
+| entry_feedback_drafts_setting_toggle | feedbackDrafts 设置：关闭 SendFeedback 反馈草稿 | official-doc-derived | Official changelog records SendFeedback drafting a reviewable feedback report from /feedback; the feedbackDrafts setting turns that feedback draft behavior off. Existing SendFeedback tool record anchors this setting boundary. |
 
 ## 安全与许可边界
 
@@ -1224,6 +1236,9 @@
 | setting_sandbox_credentials_files | sandbox.credentials.files: deny or mask credential files for sandboxed commands | official-doc-derived | Official settings-reference: each entry names a file or directory path with deny or mask. deny blocks sandboxed reads like filesystem.denyRead; mask gives Linux/WSL2 commands a sentinel copy and the proxy substitutes the real value only on requests to the entry's injectHosts, while macOS exposes the file as unreadable. Project and local settings drop mask entries. |
 | setting_sandbox_credentials_env_vars | sandbox.credentials.envVars: remove or mask credential environment variables | official-doc-derived | Official settings-reference: deny removes the variable from the sandboxed command environment; mask exposes a per-session sentinel, and the sandbox proxy substitutes the real value on outbound requests to the entry's injectHosts so tools such as gh and npm can authenticate without holding the real credential. Project and local settings drop mask entries; variable names must match the documented letter, underscore, digit grammar. |
 | setting_sandbox_network_allowed_unix_sockets | sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands | official-doc-derived | Official settings-reference: this array names Unix socket paths sandboxed commands may connect to on macOS. Claude Code ignores the list on Linux and WSL2, where the seccomp filter cannot inspect socket paths; allowAllUnixSockets is the platform-wide alternative there. |
+| env_api_force_idle_timeout | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 | official-doc-derived | Override the five-minute body idle timeout that aborts a streaming model response when no bytes arrive; 0 disables it, 1 keeps it active for every provider, unset leaves the default provider-specific behavior. |
+| env_process_wrapper_corporate_launcher | CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 | official-doc-derived | Launches Claude Code-spawned processes, including the background service hosting agent-view sessions, through a corporate argv-prefix launcher. Set in user or managed settings env; project/local settings cannot set it and detached background services must inherit it. |
+| env_tmpdir_internal_temp_override | CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界 | official-doc-derived | Overrides the temp directory used for internal files; Claude Code appends /claude-{uid}/ on Unix or /claude/ on Windows. Sandboxed macOS/Linux Bash subprocesses receive a short fallback TMPDIR under the system default when the override path is too long. |
 
 ## 模型与托管服务
 
@@ -6101,6 +6116,38 @@
 | sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments | 依赖 | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter | Alternate ripgrep runtime dependency hangs on the existing sandbox dependency artifact. |
 | Capability | instance of | bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback | 类到实例的层级归类关系，供按类查询其全部实例 |
 | bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback | 依赖 | Bash/PowerShell 输出流式落盘与读回限额 | Inline output size setting hangs on the existing Bash output limit capability anchor. |
+| Capability | instance of | API_TIMEOUT_MS：单次 API 请求响应头等待上限 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| API_TIMEOUT_MS：单次 API 请求响应头等待上限 | 集成 | 环境变量与设置键配对覆盖 | API timeout variable pairs with settings/configuration precedence and request lifecycle. |
+| SecurityBoundary | instance of | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 | 受边界约束 | 权限与沙箱边界 | Streaming idle timeout boundary remains a runtime safety/availability constraint. |
+| Capability | instance of | CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点 | 集成 | 检查点回溯 Checkpointing | Disable-file-checkpoint variable attaches to existing checkpoint session capability. |
+| Capability | instance of | CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖 | 集成 | 插件打包单元 | Plugin root directory override hangs on existing plugin packaging/load group. |
+| Capability | instance of | CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载 | 集成 | 插件打包单元 | Session plugin directory loading hangs on existing plugin load capability. |
+| Capability | instance of | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 | 集成 | 插件打包单元 | Container plugin seed directories hang on existing plugin distribution group. |
+| SecurityBoundary | instance of | CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 | 受边界约束 | 权限与沙箱边界 | Process launcher inheritance and settings-scope limit is a process-launch configuration boundary. |
+| SecurityBoundary | instance of | CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界 | 受边界约束 | 权限与沙箱边界 | Internal temp override retains the sandbox short-path fallback boundary. |
+| Capability | instance of | CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警 | 集成 | 压缩、清理与上下文窗口管理 | Resource warning threshold attaches to existing session context/resource-management anchor. |
+| Capability | instance of | CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警 | 集成 | 压缩、清理与上下文窗口管理 | Memory warning threshold attaches to existing session resource-management anchor. |
+| Capability | instance of | CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 | 集成 | 压缩、清理与上下文窗口管理 | Idle-compaction token threshold attaches to existing compaction anchor. |
+| Capability | instance of | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | Host resource attributes hang on existing OTel resource-attribute capability. |
+| Capability | instance of | CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量 | 集成 | 动态工作流关闭范围：个人 / 托管组织设置 | Workflow-disable variable hangs on existing workflow scope anchor. |
+| Capability | instance of | CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量 | 集成 | disableBundledSkills 内置技能关闭设置 | Bundled-skills disable variable hangs on existing bundled-skills setting anchor. |
+| PluginSkill | instance of | virtualText：Mod 提示框装饰文本且不进入草稿/提交提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| virtualText：Mod 提示框装饰文本且不进入草稿/提交提示 | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | virtualText decoration hangs on existing Mod hooks module group. |
+| Capability | instance of | feedbackDrafts 设置：关闭 SendFeedback 反馈草稿 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| feedbackDrafts 设置：关闭 SendFeedback 反馈草稿 | 集成 | SendFeedback 反馈草稿工具 | feedbackDrafts toggle hangs on existing SendFeedback tool record. |
 
 ## 边界规则
 
