@@ -15793,6 +15793,102 @@
         "area": "settings-precedence",
         "doc_concept": "list-merge"
       }
+    },
+    {
+      "id": "doc_perforce_readonly_file_guard",
+      "class": "PermissionBoundary",
+      "label": "Perforce 工作区只读文件保护模式",
+      "license_status": "official-public-documentation",
+      "permissions": "",
+      "summary": "CLAUDE_CODE_PERFORCE_MODE=1 时 Edit、Write、NotebookEdit 不覆盖 Perforce 只读文件；提示先执行 p4 edit。边界仅记录官方保护行为，不收录文件锁定内部算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_non_utf8_file_edit_refusal",
+      "class": "PermissionBoundary",
+      "label": "非 UTF-8 文件编辑拒绝边界",
+      "license_status": "official-public-documentation",
+      "permissions": "",
+      "summary": "Edit、NotebookEdit 遇到非法 UTF-8 或旧编码文件时拒绝改写并保留原文件；Write 的替代规则与 U+FFFD 守卫由官方文档记录。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_lsp_plugin_server_install_boundary",
+      "class": "SecurityBoundary",
+      "label": "LSP 语言服务器插件与二进制安装边界",
+      "license_status": "official-public-documentation",
+      "permissions": "",
+      "summary": "LSP 工具从插件读取语言服务器配置；服务器二进制由使用者自行安装；云端会话不启动插件语言服务器，无法启动服务器的 LSP 调用返回错误。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_monitor_websocket_message_rules",
+      "class": "Protocol",
+      "label": "Monitor WebSocket 事件消息规则",
+      "license_status": "official-public-documentation",
+      "permissions": "",
+      "summary": "WebSocket 监听把文本消息转为事件；二进制消息仅返回占位帧；超过 1 MiB 或 socket 关闭则结束监听；ws 输入使用 URL 与可选子协议字段。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_task_tools_subagent_team_inheritance",
+      "class": "PermissionBoundary",
+      "label": "任务跟踪工具在子代理与队友中的继承边界",
+      "license_status": "official-public-documentation",
+      "permissions": "",
+      "summary": "子代理仅在主会话拥有任务跟踪工具时具备；进程内队友继承会话工具可用性，分屏队友继承 --tools 列表和拒绝规则而不继承 --allowedTools。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_notebook_replace_cell_output_cleared",
+      "class": "Capability",
+      "label": "NotebookEdit 替换代码单元清除保存输出",
+      "license_status": "official-public-documentation",
+      "permissions": "",
+      "summary": "NotebookEdit 替换代码单元源码后，执行计数与已保存输出被清除；需要重新运行该单元及其依赖函数或变量所在单元。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_workflow_pr_session_resume_by_pr",
+      "class": "Skill",
+      "label": "工作流：PR 关联会话按 PR 恢复",
+      "license_status": "official-public-documentation",
+      "permissions": "",
+      "summary": "通过 gh pr create、glab mr create 或处理现有 PR 建立会话关联；可用 claude --from-pr <number> 打开按 PR 过滤的会话选择器，或在 /resume 选择器粘贴 PR URL。",
+      "sources": [
+        "https://code.claude.com/docs/en/common-workflows"
+      ],
+      "attributes": {}
+    },
+    {
+      "id": "doc_workflow_pipe_claude_into_scripts",
+      "class": "Skill",
+      "label": "工作流：非交互 CLI 管道接入脚本",
+      "license_status": "official-public-documentation",
+      "permissions": "",
+      "summary": "将命令输出管道传给 claude -p 做 CI、预提交钩子或批处理；输出格式、权限标志与 fan-out 模式由非交互模式文档约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/common-workflows"
+      ],
+      "attributes": {}
     }
   ],
   "relations": [
@@ -39384,6 +39480,105 @@
       "target_id": "cfg_precedence_stack",
       "target_label": "设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户",
       "channel_or_note": "列表合并规则属于设置优先级处理逻辑"
+    },
+    {
+      "source_id": "doc_perforce_readonly_file_guard",
+      "source_label": "Perforce 工作区只读文件保护模式",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_file_edit",
+      "target_label": "文件编辑工具 Edit / Write / NotebookEdit",
+      "channel_or_note": "挂载到既有工具或工作流锚点"
+    },
+    {
+      "source_id": "doc_non_utf8_file_edit_refusal",
+      "source_label": "非 UTF-8 文件编辑拒绝边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_file_edit",
+      "target_label": "文件编辑工具 Edit / Write / NotebookEdit",
+      "channel_or_note": "挂载到既有工具或工作流锚点"
+    },
+    {
+      "source_id": "SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_lsp_plugin_server_install_boundary",
+      "target_label": "LSP 语言服务器插件与二进制安装边界",
+      "channel_or_note": "TBox 归类边"
+    },
+    {
+      "source_id": "doc_lsp_plugin_server_install_boundary",
+      "source_label": "LSP 语言服务器插件与二进制安装边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_lsp",
+      "target_label": "LSP 语言服务器工具",
+      "channel_or_note": "挂载到既有工具或工作流锚点"
+    },
+    {
+      "source_id": "Protocol",
+      "source_label": "协议/标准",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_monitor_websocket_message_rules",
+      "target_label": "Monitor WebSocket 事件消息规则",
+      "channel_or_note": "TBox 归类边"
+    },
+    {
+      "source_id": "doc_monitor_websocket_message_rules",
+      "source_label": "Monitor WebSocket 事件消息规则",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_monitor_websocket",
+      "target_label": "Monitor 后台命令与 WebSocket 事件监听",
+      "channel_or_note": "挂载到既有工具或工作流锚点"
+    },
+    {
+      "source_id": "doc_task_tools_subagent_team_inheritance",
+      "source_label": "任务跟踪工具在子代理与队友中的继承边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_task_tool_availability",
+      "target_label": "Task 跟踪工具模型可用性与 TodoWrite 回退开关",
+      "channel_or_note": "挂载到既有工具或工作流锚点"
+    },
+    {
+      "source_id": "Capability",
+      "source_label": "核心能力",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_notebook_replace_cell_output_cleared",
+      "target_label": "NotebookEdit 替换代码单元清除保存输出",
+      "channel_or_note": "TBox 归类边"
+    },
+    {
+      "source_id": "doc_notebook_replace_cell_output_cleared",
+      "source_label": "NotebookEdit 替换代码单元清除保存输出",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_notebook_edit",
+      "target_label": "NotebookEdit Jupyter 单元格编辑工具",
+      "channel_or_note": "挂载到既有工具或工作流锚点"
+    },
+    {
+      "source_id": "doc_workflow_pr_session_resume_by_pr",
+      "source_label": "工作流：PR 关联会话按 PR 恢复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "wf_pr_summary_review",
+      "target_label": "PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示",
+      "channel_or_note": "挂载到既有工具或工作流锚点"
+    },
+    {
+      "source_id": "doc_workflow_pipe_claude_into_scripts",
+      "source_label": "工作流：非交互 CLI 管道接入脚本",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "wf_delegate_research_subagents",
+      "target_label": "Workflow: delegate research to subagents（委派研究任务给子代理）",
+      "channel_or_note": "挂载到既有工具或工作流锚点"
     }
   ],
   "boundaries": [

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1384** 个实例、**2621** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1392** 个实例、**2632** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -80,6 +80,7 @@
 | doc_mcp_list_changed_notification_reconnect | MCP v2 list_changed 通知流与重连限制 | configuration-documentation | v2 MCP 运行时通过保持打开的通知流接收服务器 list_changed；流关闭后重连：10 秒内反复关闭最多重连三次；超过 10 秒后关闭的连接按各自重连规则处理。 |
 | doc_mcp_channel_push_message_capability | MCP claude/channel 推送消息能力 | configuration-documentation | MCP Server 声明 claude/channel 能力并由启动 --channels 选项启用后，可直接向会话推送 CI 结果、监控告警或聊天消息等外部事件，供 Claude 响应。 |
 | doc_mcp_cached_tool_list_status | MCP 服务器缓存工具列表状态（cached） | configuration-documentation | /mcp 与插件管理器中，历史使用过的远程 HTTP/SSE 服务器可显示 cached 状态；工具列表来自上次会话发现缓存而非启动时连接，首次使用时再连接。 |
+| doc_monitor_websocket_message_rules | Monitor WebSocket 事件消息规则 | official-public-documentation | WebSocket 监听把文本消息转为事件；二进制消息仅返回占位帧；超过 1 MiB 或 socket 关闭则结束监听；ws 输入使用 URL 与可选子协议字段。 |
 
 ## 协议 SDK 实现
 
@@ -756,6 +757,7 @@
 | doc_settings_scope_files_comparison | 设置文件作用域比较（机器/队友/云会话/项目） | configuration-documentation | 不同设置文件按当前机器、队友机器、云会话与项目目录确定可达范围；从对应目录启动 Claude Code 时，用户、项目共享、项目本地与托管文件分别作用于不同文件夹集合。 |
 | doc_settings_broken_headless_run_skip | 无头 -p 运行损坏设置跳过与 stderr 报告 | configuration-documentation | -p 运行无对话框；除托管设置文档无法解析外，损坏的用户、项目或本地设置文件或其损坏值会被跳过，其余配置继续加载；默认 text 输出在 stderr 列出未加载内容。 |
 | doc_settings_list_keys_merge_not_override | 同类列表键合并而非整体覆盖 | configuration-documentation | permissions.allow 等列表键在多个设置文件中出现时合并条目，各文件可追加规则而不移除其他文件条目；fallbackModel 等模型列表或模型条目按各自有序链或合并规则处理。 |
+| doc_notebook_replace_cell_output_cleared | NotebookEdit 替换代码单元清除保存输出 | official-public-documentation | NotebookEdit 替换代码单元源码后，执行计数与已保存输出被清除；需要重新运行该单元及其依赖函数或变量所在单元。 |
 
 ## 安全与许可边界
 
@@ -813,6 +815,7 @@
 | sdk_third_party_login_terms_boundary | Agent SDK 第三方 claude.ai 登录与商用条款边界 | official-document-derived-entry | 未经预先批准，第三方开发者不得在其产品（含 Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 的 API key 认证；SDK 受 Anthropic Commercial Terms 约束，特定组件另有 LICENSE 时以组件许可证为准。 |
 | sdk_third_party_claude_login_terms_boundary | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 | official-public-documentation-entry | 官方 Agent SDK 概览：除非先前获批，第三方开发者不得在自己产品（包括基于 Claude Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 描述的 API key 认证方式。该条目记录商用条款边界，不记录未公开认证实现。 |
 | sdk_claude_branding_allowed_terms | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 | official-public-documentation-entry | 官方 Agent SDK 品牌指南：下拉菜单优先用 Claude Agent；菜单已标 Agents 时可用 Claude；可使用 {YourAgentName} Powered by Claude。禁止使用 Claude Code、Claude Code Agent，以及模仿 Claude Code 的 ASCII 艺术或视觉元素；产品须保留自有品牌，不得呈现为 Claude Code 或 Anthropic 产品。 |
+| doc_lsp_plugin_server_install_boundary | LSP 语言服务器插件与二进制安装边界 | official-public-documentation | LSP 工具从插件读取语言服务器配置；服务器二进制由使用者自行安装；云端会话不启动插件语言服务器，无法启动服务器的 LSP 调用返回错误。 |
 
 ## 模型与托管服务
 
@@ -1232,6 +1235,8 @@
 | doc_workflow_notes_noncode_folder | 工作流：笔记与非代码 Markdown 目录处理 | public-documentation-workflow | Claude Code 可在笔记库、文档目录或 Markdown 集合中搜索、编辑和重组内容；.claude/ 目录与其他工具配置目录并存，文件在每次工具调用时新鲜读取。 |
 | wf_delegate_research_subagents | Workflow: delegate research to subagents（委派研究任务给子代理） | official-public-documentation-workflow | 大型代码库探索在子代理独立上下文窗口中读取文件，仅回传结论摘要，以保持主会话上下文干净；边界是研究结果依赖子代理定义的工具、提示与权限。 |
 | wf_pipe_claude_scripts | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） | official-public-documentation-workflow | 以非交互 `claude -p` 形式把 CLI 输出和标准输入接入 CI、pre-commit 钩子或批处理脚本；边界是输出格式、权限标志与 fan-out 模式需按 headless 文档配置。 |
+| doc_workflow_pr_session_resume_by_pr | 工作流：PR 关联会话按 PR 恢复 | official-public-documentation | 通过 gh pr create、glab mr create 或处理现有 PR 建立会话关联；可用 claude --from-pr <number> 打开按 PR 过滤的会话选择器，或在 /resume 选择器粘贴 PR URL。 |
+| doc_workflow_pipe_claude_into_scripts | 工作流：非交互 CLI 管道接入脚本 | official-public-documentation | 将命令输出管道传给 claude -p 做 CI、预提交钩子或批处理；输出格式、权限标志与 fan-out 模式由非交互模式文档约束。 |
 
 ## Surface
 
@@ -4026,6 +4031,17 @@
 | 团队共享设置与个人本地例外覆盖边界 | 集成 | 项目本地设置 .claude/settings.local.json | 个人本地例外覆盖共享项目设置 |
 | 无头 -p 运行损坏设置跳过与 stderr 报告 | 集成 | 设置文件严格 JSON 语法与 Settings Error 报告 | 损坏设置跳过规则与严格 JSON 设置校验衔接 |
 | 同类列表键合并而非整体覆盖 | 集成 | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | 列表合并规则属于设置优先级处理逻辑 |
+| Perforce 工作区只读文件保护模式 | 集成 | 文件编辑工具 Edit / Write / NotebookEdit | 挂载到既有工具或工作流锚点 |
+| 非 UTF-8 文件编辑拒绝边界 | 集成 | 文件编辑工具 Edit / Write / NotebookEdit | 挂载到既有工具或工作流锚点 |
+| 安全与许可边界 | 归类为 | LSP 语言服务器插件与二进制安装边界 | TBox 归类边 |
+| LSP 语言服务器插件与二进制安装边界 | 集成 | LSP 语言服务器工具 | 挂载到既有工具或工作流锚点 |
+| 协议/标准 | 归类为 | Monitor WebSocket 事件消息规则 | TBox 归类边 |
+| Monitor WebSocket 事件消息规则 | 集成 | Monitor 后台命令与 WebSocket 事件监听 | 挂载到既有工具或工作流锚点 |
+| 任务跟踪工具在子代理与队友中的继承边界 | 集成 | Task 跟踪工具模型可用性与 TodoWrite 回退开关 | 挂载到既有工具或工作流锚点 |
+| 核心能力 | 归类为 | NotebookEdit 替换代码单元清除保存输出 | TBox 归类边 |
+| NotebookEdit 替换代码单元清除保存输出 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 挂载到既有工具或工作流锚点 |
+| 工作流：PR 关联会话按 PR 恢复 | 集成 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 | 挂载到既有工具或工作流锚点 |
+| 工作流：非交互 CLI 管道接入脚本 | 集成 | Workflow: delegate research to subagents（委派研究任务给子代理） | 挂载到既有工具或工作流锚点 |
 
 ## 边界规则
 

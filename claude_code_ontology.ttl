@@ -6962,6 +6962,46 @@
     rdfs:comment "permissions.allow 等列表键在多个设置文件中出现时合并条目，各文件可追加规则而不移除其他文件条目；fallbackModel 等模型列表或模型条目按各自有序链或合并规则处理。" ;
     :licenseStatus "configuration-documentation" .
 
+:doc_perforce_readonly_file_guard a :PermissionBoundary ;
+    rdfs:label "Perforce 工作区只读文件保护模式" ;
+    rdfs:comment "CLAUDE_CODE_PERFORCE_MODE=1 时 Edit、Write、NotebookEdit 不覆盖 Perforce 只读文件；提示先执行 p4 edit。边界仅记录官方保护行为，不收录文件锁定内部算法。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_non_utf8_file_edit_refusal a :PermissionBoundary ;
+    rdfs:label "非 UTF-8 文件编辑拒绝边界" ;
+    rdfs:comment "Edit、NotebookEdit 遇到非法 UTF-8 或旧编码文件时拒绝改写并保留原文件；Write 的替代规则与 U+FFFD 守卫由官方文档记录。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_lsp_plugin_server_install_boundary a :SecurityBoundary ;
+    rdfs:label "LSP 语言服务器插件与二进制安装边界" ;
+    rdfs:comment "LSP 工具从插件读取语言服务器配置；服务器二进制由使用者自行安装；云端会话不启动插件语言服务器，无法启动服务器的 LSP 调用返回错误。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_monitor_websocket_message_rules a :Protocol ;
+    rdfs:label "Monitor WebSocket 事件消息规则" ;
+    rdfs:comment "WebSocket 监听把文本消息转为事件；二进制消息仅返回占位帧；超过 1 MiB 或 socket 关闭则结束监听；ws 输入使用 URL 与可选子协议字段。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_task_tools_subagent_team_inheritance a :PermissionBoundary ;
+    rdfs:label "任务跟踪工具在子代理与队友中的继承边界" ;
+    rdfs:comment "子代理仅在主会话拥有任务跟踪工具时具备；进程内队友继承会话工具可用性，分屏队友继承 --tools 列表和拒绝规则而不继承 --allowedTools。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_notebook_replace_cell_output_cleared a :Capability ;
+    rdfs:label "NotebookEdit 替换代码单元清除保存输出" ;
+    rdfs:comment "NotebookEdit 替换代码单元源码后，执行计数与已保存输出被清除；需要重新运行该单元及其依赖函数或变量所在单元。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_workflow_pr_session_resume_by_pr a :Skill ;
+    rdfs:label "工作流：PR 关联会话按 PR 恢复" ;
+    rdfs:comment "通过 gh pr create、glab mr create 或处理现有 PR 建立会话关联；可用 claude --from-pr <number> 打开按 PR 过滤的会话选择器，或在 /resume 选择器粘贴 PR URL。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_workflow_pipe_claude_into_scripts a :Skill ;
+    rdfs:label "工作流：非交互 CLI 管道接入脚本" ;
+    rdfs:comment "将命令输出管道传给 claude -p 做 CI、预提交钩子或批处理；输出格式、权限标志与 fan-out 模式由非交互模式文档约束。" ;
+    :licenseStatus "official-public-documentation" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -14824,3 +14864,36 @@
 
 :doc_settings_list_keys_merge_not_override :integrates_with :cfg_precedence_stack ;
     :relationNote "列表合并规则属于设置优先级处理逻辑" .
+
+:doc_perforce_readonly_file_guard :integrates_with :tool_file_edit ;
+    :relationNote "挂载到既有工具或工作流锚点" .
+
+:doc_non_utf8_file_edit_refusal :integrates_with :tool_file_edit ;
+    :relationNote "挂载到既有工具或工作流锚点" .
+
+:SecurityBoundary :instance_of :doc_lsp_plugin_server_install_boundary ;
+    :relationNote "TBox 归类边" .
+
+:doc_lsp_plugin_server_install_boundary :integrates_with :tool_lsp ;
+    :relationNote "挂载到既有工具或工作流锚点" .
+
+:Protocol :instance_of :doc_monitor_websocket_message_rules ;
+    :relationNote "TBox 归类边" .
+
+:doc_monitor_websocket_message_rules :integrates_with :tool_monitor_websocket ;
+    :relationNote "挂载到既有工具或工作流锚点" .
+
+:doc_task_tools_subagent_team_inheritance :integrates_with :feat_task_tool_availability ;
+    :relationNote "挂载到既有工具或工作流锚点" .
+
+:Capability :instance_of :doc_notebook_replace_cell_output_cleared ;
+    :relationNote "TBox 归类边" .
+
+:doc_notebook_replace_cell_output_cleared :integrates_with :tool_notebook_edit ;
+    :relationNote "挂载到既有工具或工作流锚点" .
+
+:doc_workflow_pr_session_resume_by_pr :integrates_with :wf_pr_summary_review ;
+    :relationNote "挂载到既有工具或工作流锚点" .
+
+:doc_workflow_pipe_claude_into_scripts :integrates_with :wf_delegate_research_subagents ;
+    :relationNote "挂载到既有工具或工作流锚点" .
