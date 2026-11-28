@@ -27241,6 +27241,193 @@
         "environment_variable": "CLAUDE_CODE_EFFORT_LEVEL",
         "condition": "same level"
       }
+    },
+    {
+      "id": "doc_sdk_session_store_append_required_method",
+      "class": "AgentSDK",
+      "label": "SessionStore.append required method: ordered transcript-entry batch write",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official SessionStore contract: append is a required method that receives SessionKey and an ordered batch of SessionStoreEntry records during a query. Entries are opaque JSON-safe values; the adapter must persist them in order and return them in the same order from load. This records the public adapter method boundary, not backend storage internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage"
+      ],
+      "attributes": {
+        "area": "session-store-interface",
+        "required_method": "append",
+        "input": [
+          "SessionKey",
+          "SessionStoreEntry[]"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_load_required_method",
+      "class": "AgentSDK",
+      "label": "SessionStore.load required method: read transcript entries back for resume",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official SessionStore contract: load is a required method that reads transcript entries for a stored session and returns them, or null when the store has no transcript for the key. The SDK uses load during resume; entry order must match the order supplied to append.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage"
+      ],
+      "attributes": {
+        "area": "session-store-interface",
+        "required_method": "load",
+        "return": "SessionStoreEntry[] | null"
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_conformance_optional_method_skip",
+      "class": "AgentSDK",
+      "label": "SessionStore conformance suite skips optional-method tests when an adapter omits them",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official adapter validation: the conformance suite asserts append, load and optional methods satisfy the behavioral contract; tests for optional methods skip automatically when the adapter does not implement them. This records the public test-contract boundary, not the TypeScript or Python test implementation details.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage"
+      ],
+      "attributes": {
+        "area": "session-store-conformance",
+        "policy": "optional-method tests skip when method is absent"
+      }
+    },
+    {
+      "id": "doc_sdk_structured_output_output_format_option",
+      "class": "AgentSDK",
+      "label": "Structured output outputFormat / output_format option: json_schema type and schema object",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official structured-output configuration: TypeScript passes outputFormat and Python passes output_format to query(); the option object uses type json_schema and a schema field holding the JSON Schema describing the required output structure. This entry records the public option surface; model request internals are not inferred.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/structured-outputs"
+      ],
+      "attributes": {
+        "area": "structured-output-option",
+        "typescript_option": "outputFormat",
+        "python_option": "output_format",
+        "option_fields": [
+          "type",
+          "schema"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_structured_output_tool_call_stream_contract",
+      "class": "Tool",
+      "label": "StructuredOutput tool call: injected schema-returning tool call and paired tool_result block",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official structured-output stream contract: when outputFormat or output_format is set, the message stream carries an undeclared StructuredOutput tool call. Its tool_use input is the object produced for the schema; a matching tool_result reports success, or is_error when the object does not match. Applications should skip StructuredOutput when displaying or logging tool calls.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/structured-outputs"
+      ],
+      "attributes": {
+        "area": "structured-output-stream",
+        "tool_name": "StructuredOutput",
+        "result_block": "tool_result",
+        "failure_flag": "is_error"
+      }
+    },
+    {
+      "id": "doc_sdk_structured_output_format_annotation_not_enforced",
+      "class": "SecurityBoundary",
+      "label": "JSON Schema format keyword accepted as annotation and not enforced by the SDK validator",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official schema boundary: standard JSON Schema basic types, enum, const, required, nested objects and $ref definitions are supported; the format keyword such as email is accepted as an annotation and the SDK validator does not enforce it. This records validation scope, not the validator's internal schema parser.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/structured-outputs"
+      ],
+      "attributes": {
+        "area": "structured-output-schema-scope",
+        "non_enforced_keyword": "format",
+        "examples": [
+          "email"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_todo_creation_trigger_conditions",
+      "class": "Capability",
+      "label": "Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official todo-tracking behavior: in a session with task-tracking tools, Claude creates todos for most multi-step work, user-provided lists with multiple items, longer operations that benefit from progress tracking, and explicit requests to organize todos; very short or single-step requests may skip todos. This records when the tracker is used, not a guaranteed todo for every turn.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/todo-tracking"
+      ],
+      "attributes": {
+        "area": "todo-creation",
+        "conditions": [
+          "complex multi-step task",
+          "user-provided multi-item list",
+          "longer progress-tracking operation",
+          "explicit todo-organization request"
+        ],
+        "exceptions": [
+          "very short or single-step requests"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_todo_active_form_progress_label",
+      "class": "Tool",
+      "label": "Todo activeForm: optional in-progress display label carried by task tracker state",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official tracker state: a tracked task may carry subject, optional activeForm and status. The real-time progress view uses activeForm when a task is in_progress and activeForm exists; otherwise it shows subject. This records the public tracker field and display-selection boundary.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/todo-tracking"
+      ],
+      "attributes": {
+        "area": "todo-tracker-state",
+        "fields": [
+          "subject",
+          "activeForm",
+          "status"
+        ],
+        "display_rule": "activeForm when in_progress and present; otherwise subject"
+      }
+    },
+    {
+      "id": "doc_sdk_task_notification_message_stream_type",
+      "class": "AgentSDK",
+      "label": "Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official SDK stream type: task system messages are surfaced as SDKTaskNotificationMessage in TypeScript or TaskNotificationMessage in Python. This entry records the public message-type boundary for task notifications; message routing and internal notification queue implementation are not modeled.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/todo-tracking"
+      ],
+      "attributes": {
+        "area": "task-notification-message",
+        "typescript_type": "SDKTaskNotificationMessage",
+        "python_type": "TaskNotificationMessage"
+      }
+    },
+    {
+      "id": "doc_tool_search_registered_tool_scope_mcp_and_custom",
+      "class": "Capability",
+      "label": "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official tool-search scope: search applies to all registered tools, whether they come from remote MCP servers or custom SDK MCP servers. The auto threshold counts every deferrable tool definition that tool search can withhold. This records the public coverage boundary; tool discovery scoring internals are not inferred.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/tool-search"
+      ],
+      "attributes": {
+        "area": "tool-search-scope",
+        "tool_sources": [
+          "remote MCP servers",
+          "custom SDK MCP servers"
+        ]
+      }
+    },
+    {
+      "id": "doc_tool_search_catalog_size_limit",
+      "class": "SecurityBoundary",
+      "label": "Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official tool-search limits: the tool catalog supports a maximum of 10,000 tools, and each search returns up to the five most relevant tools by default. This entry records public catalog-size and result-count boundaries, not ranking model internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/tool-search"
+      ],
+      "attributes": {
+        "area": "tool-search-limits",
+        "max_catalog_tools": 10000,
+        "default_max_results": 5
+      }
     }
   ],
   "relations": [
@@ -61893,6 +62080,204 @@
       "target_id": "entry_2_1_332_model_switch_preserves_saved_effort",
       "target_label": "Model switch preserves previous model saved effort when new model has none",
       "channel_or_note": "Mounted on existing effort-preservation entry; covers interactive --environment startup only."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_append_required_method",
+      "target_label": "SessionStore.append required method: ordered transcript-entry batch write",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_append_required_method",
+      "source_label": "SessionStore.append required method: ordered transcript-entry batch write",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Mounted on the external SessionStore adapter anchor; append is one of the two required interface methods."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_load_required_method",
+      "target_label": "SessionStore.load required method: read transcript entries back for resume",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_load_required_method",
+      "source_label": "SessionStore.load required method: read transcript entries back for resume",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Mounted on the external SessionStore adapter anchor; load is the companion required method to append."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_conformance_optional_method_skip",
+      "target_label": "SessionStore conformance suite skips optional-method tests when an adapter omits them",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_conformance_optional_method_skip",
+      "source_label": "SessionStore conformance suite skips optional-method tests when an adapter omits them",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_session_store_conformance_suite",
+      "target_label": "SessionStore adapter conformance suite checks append, load and optional method contract",
+      "channel_or_note": "Hangs on the existing conformance-suite anchor; optional omission is allowed and exercised by skipping its contract tests."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_structured_output_output_format_option",
+      "target_label": "Structured output outputFormat / output_format option: json_schema type and schema object",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_structured_output_output_format_option",
+      "source_label": "Structured output outputFormat / output_format option: json_schema type and schema object",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_structured_output_schema_runtime",
+      "target_label": "Structured output JSON Schema, Zod and Pydantic schema boundary",
+      "channel_or_note": "Mounted on the existing schema-runtime anchor; records the language-specific option names and option object fields."
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "Tool",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_structured_output_tool_call_stream_contract",
+      "target_label": "StructuredOutput tool call: injected schema-returning tool call and paired tool_result block",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_structured_output_tool_call_stream_contract",
+      "source_label": "StructuredOutput tool call: injected schema-returning tool call and paired tool_result block",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_structured_output_schema_retry_error",
+      "target_label": "Structured output validation re-prompts and returns error after retry limit",
+      "channel_or_note": "Hangs on the existing validation retry/error anchor; records the injected tool call and paired result block boundary."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_structured_output_format_annotation_not_enforced",
+      "target_label": "JSON Schema format keyword accepted as annotation and not enforced by the SDK validator",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_structured_output_format_annotation_not_enforced",
+      "source_label": "JSON Schema format keyword accepted as annotation and not enforced by the SDK validator",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_structured_output_draft07_typed_parse",
+      "target_label": "Structured output draft-07 schema validation and Zod/Pydantic typed parse",
+      "channel_or_note": "Mounted on the draft-07 typed parse anchor; distinguishes supported schema constraints from non-enforced format annotations."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_todo_creation_trigger_conditions",
+      "target_label": "Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_todo_creation_trigger_conditions",
+      "source_label": "Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_todo_lifecycle_and_progress_watch",
+      "target_label": "Todo lifecycle states and structured progress-change observation",
+      "channel_or_note": "Hangs on the lifecycle/progress anchor; creation conditions complement the existing pending, in_progress, completed and deleted status records."
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "Tool",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_todo_active_form_progress_label",
+      "target_label": "Todo activeForm: optional in-progress display label carried by task tracker state",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_todo_active_form_progress_label",
+      "source_label": "Todo activeForm: optional in-progress display label carried by task tracker state",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_task_update",
+      "target_label": "TaskUpdate 任务状态更新工具",
+      "channel_or_note": "Mounted on TaskUpdate anchor; activeForm is a display label rather than a separate lifecycle status."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_task_notification_message_stream_type",
+      "target_label": "Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_task_notification_message_stream_type",
+      "source_label": "Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_task_create",
+      "target_label": "TaskCreate 任务清单创建工具",
+      "channel_or_note": "Hangs on TaskCreate anchor as the companion notification message type for task-tracking streams."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_tool_search_registered_tool_scope_mcp_and_custom",
+      "target_label": "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_tool_search_registered_tool_scope_mcp_and_custom",
+      "source_label": "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_tool_search_catalog_context_budget",
+      "target_label": "Tool Search 工具目录上下文预算与按需加载",
+      "channel_or_note": "Mounted on the catalog context-budget anchor; records remote MCP and custom SDK MCP inclusion in the registered-tool set."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_tool_search_catalog_size_limit",
+      "target_label": "Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_tool_search_catalog_size_limit",
+      "source_label": "Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_tool_search_model_support_and_platform_defaults",
+      "target_label": "Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH",
+      "channel_or_note": "Hangs on the model-support/defaults anchor; complements the existing platform and beta-header availability boundary."
     }
   ],
   "boundaries": [

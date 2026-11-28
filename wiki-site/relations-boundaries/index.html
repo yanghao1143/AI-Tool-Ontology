@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2137</strong> 个实例、<strong>3850</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2148</strong> 个实例、<strong>3872</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1462,6 +1462,36 @@
 <td>SessionStore.listSubkeys optional subagent transcript discovery method</td>
 <td>official-doc-derived</td>
 <td>Optional listSubkeys(projectKey, sessionId) returns transcript subkeys during resume; if omitted, only the main transcript is restored.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_append_required_method</td>
+<td>SessionStore.append required method: ordered transcript-entry batch write</td>
+<td>official-public-docs-derived</td>
+<td>Official SessionStore contract: append is a required method that receives SessionKey and an ordered batch of SessionStoreEntry records during a query. Entries are opaque JSON-safe values; the adapter must persist them in order and return them in the same order from load. This records the public adapter method boundary, not backend storage internals.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_load_required_method</td>
+<td>SessionStore.load required method: read transcript entries back for resume</td>
+<td>official-public-docs-derived</td>
+<td>Official SessionStore contract: load is a required method that reads transcript entries for a stored session and returns them, or null when the store has no transcript for the key. The SDK uses load during resume; entry order must match the order supplied to append.</td>
+</tr>
+<tr>
+<td>doc_sdk_session_store_conformance_optional_method_skip</td>
+<td>SessionStore conformance suite skips optional-method tests when an adapter omits them</td>
+<td>official-public-docs-derived</td>
+<td>Official adapter validation: the conformance suite asserts append, load and optional methods satisfy the behavioral contract; tests for optional methods skip automatically when the adapter does not implement them. This records the public test-contract boundary, not the TypeScript or Python test implementation details.</td>
+</tr>
+<tr>
+<td>doc_sdk_structured_output_output_format_option</td>
+<td>Structured output outputFormat / output_format option: json_schema type and schema object</td>
+<td>official-public-docs-derived</td>
+<td>Official structured-output configuration: TypeScript passes outputFormat and Python passes output_format to query(); the option object uses type json_schema and a schema field holding the JSON Schema describing the required output structure. This entry records the public option surface; model request internals are not inferred.</td>
+</tr>
+<tr>
+<td>doc_sdk_task_notification_message_stream_type</td>
+<td>Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type</td>
+<td>official-public-docs-derived</td>
+<td>Official SDK stream type: task system messages are surfaced as SDKTaskNotificationMessage in TypeScript or TaskNotificationMessage in Python. This entry records the public message-type boundary for task notifications; message routing and internal notification queue implementation are not modeled.</td>
 </tr>
 </tbody>
 </table>
@@ -7186,6 +7216,18 @@
 <td>official-public-docs-derived</td>
 <td>Official changelog fix: --effort was ignored when starting an interactive session with --environment while CLAUDE_CODE_EFFORT_LEVEL was set to the same level. This records CLI flag versus environment-variable effort resolution boundary.</td>
 </tr>
+<tr>
+<td>doc_sdk_todo_creation_trigger_conditions</td>
+<td>Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests</td>
+<td>official-public-docs-derived</td>
+<td>Official todo-tracking behavior: in a session with task-tracking tools, Claude creates todos for most multi-step work, user-provided lists with multiple items, longer operations that benefit from progress tracking, and explicit requests to organize todos; very short or single-step requests may skip todos. This records when the tracker is used, not a guaranteed todo for every turn.</td>
+</tr>
+<tr>
+<td>doc_tool_search_registered_tool_scope_mcp_and_custom</td>
+<td>Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers</td>
+<td>official-public-docs-derived</td>
+<td>Official tool-search scope: search applies to all registered tools, whether they come from remote MCP servers or custom SDK MCP servers. The auto threshold counts every deferrable tool definition that tool search can withhold. This records the public coverage boundary; tool discovery scoring internals are not inferred.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -7954,6 +7996,18 @@
 <td>Helper command such as an API key helper running past its time limit no longer causes a rare hang</td>
 <td>official-public-docs-derived</td>
 <td>Official changelog fix: a rare hang occurred when a helper command, such as an API key helper, ran past its time limit. The entry records helper subprocess timeout boundary; credential values, helper script source and key material are excluded.</td>
+</tr>
+<tr>
+<td>doc_sdk_structured_output_format_annotation_not_enforced</td>
+<td>JSON Schema format keyword accepted as annotation and not enforced by the SDK validator</td>
+<td>official-public-docs-derived</td>
+<td>Official schema boundary: standard JSON Schema basic types, enum, const, required, nested objects and $ref definitions are supported; the format keyword such as email is accepted as an annotation and the SDK validator does not enforce it. This records validation scope, not the validator's internal schema parser.</td>
+</tr>
+<tr>
+<td>doc_tool_search_catalog_size_limit</td>
+<td>Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results</td>
+<td>official-public-docs-derived</td>
+<td>Official tool-search limits: the tool catalog supports a maximum of 10,000 tools, and each search returns up to the five most relevant tools by default. This entry records public catalog-size and result-count boundaries, not ranking model internals.</td>
 </tr>
 </tbody>
 </table>
@@ -12885,6 +12939,18 @@
 <td>/install-github-app no longer ticks a workflow again after going back with Esc</td>
 <td>official-public-docs-derived</td>
 <td>Official changelog fix: /install-github-app ticked a workflow again after the user went back with Esc. This records the GitHub App installation wizard navigation-state boundary; repository permissions and Actions internals remain outside the entry.</td>
+</tr>
+<tr>
+<td>doc_sdk_structured_output_tool_call_stream_contract</td>
+<td>StructuredOutput tool call: injected schema-returning tool call and paired tool_result block</td>
+<td>official-public-docs-derived</td>
+<td>Official structured-output stream contract: when outputFormat or output_format is set, the message stream carries an undeclared StructuredOutput tool call. Its tool_use input is the object produced for the schema; a matching tool_result reports success, or is_error when the object does not match. Applications should skip StructuredOutput when displaying or logging tool calls.</td>
+</tr>
+<tr>
+<td>doc_sdk_todo_active_form_progress_label</td>
+<td>Todo activeForm: optional in-progress display label carried by task tracker state</td>
+<td>official-public-docs-derived</td>
+<td>Official tracker state: a tracked task may carry subject, optional activeForm and status. The real-time progress view uses activeForm when a task is in_progress and activeForm exists; otherwise it shows subject. This records the public tracker field and display-selection boundary.</td>
 </tr>
 </tbody>
 </table>
@@ -35998,6 +36064,138 @@
 <td>依赖</td>
 <td>Model switch preserves previous model saved effort when new model has none</td>
 <td>Mounted on existing effort-preservation entry; covers interactive --environment startup only.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>SessionStore.append required method: ordered transcript-entry batch write</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SessionStore.append required method: ordered transcript-entry batch write</td>
+<td>集成</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>Mounted on the external SessionStore adapter anchor; append is one of the two required interface methods.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>SessionStore.load required method: read transcript entries back for resume</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SessionStore.load required method: read transcript entries back for resume</td>
+<td>集成</td>
+<td>SessionStore external transcript adapter interface</td>
+<td>Mounted on the external SessionStore adapter anchor; load is the companion required method to append.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>SessionStore conformance suite skips optional-method tests when an adapter omits them</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SessionStore conformance suite skips optional-method tests when an adapter omits them</td>
+<td>受边界约束</td>
+<td>SessionStore adapter conformance suite checks append, load and optional method contract</td>
+<td>Hangs on the existing conformance-suite anchor; optional omission is allowed and exercised by skipping its contract tests.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>Structured output outputFormat / output_format option: json_schema type and schema object</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Structured output outputFormat / output_format option: json_schema type and schema object</td>
+<td>集成</td>
+<td>Structured output JSON Schema, Zod and Pydantic schema boundary</td>
+<td>Mounted on the existing schema-runtime anchor; records the language-specific option names and option object fields.</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>instance of</td>
+<td>StructuredOutput tool call: injected schema-returning tool call and paired tool_result block</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>StructuredOutput tool call: injected schema-returning tool call and paired tool_result block</td>
+<td>集成</td>
+<td>Structured output validation re-prompts and returns error after retry limit</td>
+<td>Hangs on the existing validation retry/error anchor; records the injected tool call and paired result block boundary.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>JSON Schema format keyword accepted as annotation and not enforced by the SDK validator</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>JSON Schema format keyword accepted as annotation and not enforced by the SDK validator</td>
+<td>受边界约束</td>
+<td>Structured output draft-07 schema validation and Zod/Pydantic typed parse</td>
+<td>Mounted on the draft-07 typed parse anchor; distinguishes supported schema constraints from non-enforced format annotations.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests</td>
+<td>暴露能力</td>
+<td>Todo lifecycle states and structured progress-change observation</td>
+<td>Hangs on the lifecycle/progress anchor; creation conditions complement the existing pending, in_progress, completed and deleted status records.</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>instance of</td>
+<td>Todo activeForm: optional in-progress display label carried by task tracker state</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Todo activeForm: optional in-progress display label carried by task tracker state</td>
+<td>集成</td>
+<td>TaskUpdate 任务状态更新工具</td>
+<td>Mounted on TaskUpdate anchor; activeForm is a display label rather than a separate lifecycle status.</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type</td>
+<td>集成</td>
+<td>TaskCreate 任务清单创建工具</td>
+<td>Hangs on TaskCreate anchor as the companion notification message type for task-tracking streams.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers</td>
+<td>集成</td>
+<td>Tool Search 工具目录上下文预算与按需加载</td>
+<td>Mounted on the catalog context-budget anchor; records remote MCP and custom SDK MCP inclusion in the registered-tool set.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results</td>
+<td>受边界约束</td>
+<td>Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH</td>
+<td>Hangs on the model-support/defaults anchor; complements the existing platform and beta-header availability boundary.</td>
 </tr>
 </tbody>
 </table>
