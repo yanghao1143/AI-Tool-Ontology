@@ -1711,6 +1711,16 @@
 | doc_workflow_disable_scope | 核心能力 | 动态工作流关闭范围：个人 / 托管组织设置 | official-public-docs-derived | 工作流可在 /config 个人关闭；组织级关闭通过托管设置 disableWorkflows: true 或管理后台开关；CLI、Desktop、IDE、claude -p 与 Agent SDK 均属可用表面。 |
 | doc_action_mode_detection_boundary | CI/自动化集成 | GitHub Action 自动识别交互模式与自动化模式 | official-public-docs-derived | Action 根据 workflow 配置判断模式：无 prompt 输入时等待 @claude 触发短语；提供 prompt 输入时直接运行，不等待提及，并受触发者检查约束。 |
 | doc_action_beta_to_v1_upgrade | CI/自动化集成 | GitHub Action beta 到 v1 升级：移除 mode 输入 | official-public-docs-derived | 旧 workflow 引用 anthropics/claude-code-action@beta 时应更新到 v1；uses 行将 @beta 改为 @v1，并移除由 Action 自动检测的 mode 输入。 |
+| doc_routine_api_trigger | CI/自动化集成 | 定时任务 API trigger：外部程序调用触发运行 | official-public-docs-derived | 官方 scheduled tasks 文档的 API trigger 配置：外部程序可通过 API 触发定时任务运行；触发方式与 schedule、GitHub trigger 分开建模。 |
+| doc_routine_github_trigger | CI/自动化集成 | 定时任务 GitHub trigger：仓库事件触发运行 | official-public-docs-derived | 官方 scheduled tasks 文档的 GitHub trigger：按支持的仓库事件与 PR 过滤条件触发任务；区别于 API 调用和定时 schedule。 |
+| doc_routine_repo_branch_permission_boundary | PermissionBoundary | 定时任务仓库与分支权限边界 | official-public-docs-derived | 定时任务运行受连接仓库与分支权限约束；GitHub 连接规则作用于 GitHub 访问，自托管运行提供的 Git 凭证按对应权限检查。 |
+| doc_routine_connected_connectors | 协议/标准 | 定时任务使用的已连接 claude.ai 连接器 | official-public-docs-derived | 任务运行时可调用纳入配置的已连接 MCP/连接器，从外部服务读取或写入数据；本地 CLI 添加的 MCP 服务器与账号连接器需区分。 |
+| doc_remote_trusted_devices | 安全与许可边界 | Remote Control Trusted Devices 受信设备登记边界 | official-public-docs-derived | Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。 |
+| doc_desktop_code_tab_surface | Surface | Claude Desktop Code tab 会话界面 | official-public-docs-derived | 官方 Desktop 文档：Claude Code 在桌面应用中位于 Code tab；每个对话是独立会话，拥有独立聊天历史与项目文件夹，侧边栏可并行列出会话。 |
+| doc_desktop_platform_installers | 产品/运行形态 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | proprietary-all-rights-reserved | 官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。 |
+| doc_sdk_hosting_deployment | 代理 SDK | Agent SDK Hosting：宿主应用部署位置 | official-public-docs-derived | 官方 Agent SDK Deployment 分组下的 Hosting 条目：描述把 SDK 代理应用部署到宿主环境的位置与部署主题；SDK 库许可边界不覆盖模型服务与 Claude Code 二进制。 |
+| doc_sdk_secure_deployment | 安全与许可边界 | Agent SDK Securely deploying AI agents 部署安全边界 | official-public-docs-derived | 官方 Agent SDK Deployment 分组下的安全部署条目：面向生产 AI 代理应用的部署安全约束；权限、Hook、会话与工具边界仍需在宿主应用内按 SDK 能力配置。 |
+| doc_checkpoint_external_changes_not_tracked | Session | 检查点边界：外部与并发会话改动不被跟踪 | official-public-docs-derived | 官方 Checkpointing 限制：会话外部修改以及其他并发会话造成的改动不纳入 Claude 文件编辑检查点；恢复时不能依赖检查点还原这些外部改动。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4882,6 +4892,29 @@
 | GitHub Action 自动识别交互模式与自动化模式 | 受边界约束 | 触发者写权限检查 | 无论哪种模式，触发者写权限检查都先于代理运行 |
 | GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成 | anthropics/claude-code-action | 升级规则作用于 GitHub Action 仓库引用 |
 | GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成 | Action 常用输入参数集 | 旧 mode 输入被自动模式检测替代，参数迁移需同步核对 |
+| CIIntegration | instance_of | 定时任务 API trigger：外部程序调用触发运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | instance_of | 定时任务 GitHub trigger：仓库事件触发运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | 定时任务仓库与分支权限边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | instance_of | 定时任务使用的已连接 claude.ai 连接器 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | Remote Control Trusted Devices 受信设备登记边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | instance_of | Claude Desktop Code tab 会话界面 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | instance_of | Claude Desktop 平台安装包：macOS / Windows / Linux beta | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance_of | Agent SDK Hosting：宿主应用部署位置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | Agent SDK Securely deploying AI agents 部署安全边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | 检查点边界：外部与并发会话改动不被跟踪 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 定时任务 API trigger：外部程序调用触发运行 | 依赖 | 云端定时任务 Cloud Scheduled Tasks | API 触发作用于云端定时任务运行 |
+| 定时任务 GitHub trigger：仓库事件触发运行 | 依赖 | 云端定时任务 Cloud Scheduled Tasks | GitHub 触发作用于云端定时任务运行 |
+| 定时任务 GitHub trigger：仓库事件触发运行 | 集成 | RemoteTrigger 云端定时任务工具 | 仓库事件触发与远程任务触发工具口径衔接 |
+| 定时任务仓库与分支权限边界 | 受边界约束 | 定时任务 GitHub trigger：仓库事件触发运行 | GitHub 触发运行先受仓库与分支权限边界约束 |
+| 定时任务使用的已连接 claude.ai 连接器 | 集成 | 定时任务 API trigger：外部程序调用触发运行 | 任务运行可使用已连接连接器读取或写入外部服务 |
+| 定时任务使用的已连接 claude.ai 连接器 | 集成 | 定时任务 GitHub trigger：仓库事件触发运行 | GitHub 触发的任务同样受连接器配置范围约束 |
+| Remote Control Trusted Devices 受信设备登记边界 | 受边界约束 | Remote Control 跨设备会话遥控 | 受信设备登记是 Remote Control 连接安全边界的一部分 |
+| Claude Desktop Code tab 会话界面 | 集成 | 桌面应用 | Code tab 是桌面应用内的 Claude Code 会话表面 |
+| Claude Desktop 平台安装包：macOS / Windows / Linux beta | 捆绑 | 桌面应用 | 平台安装包分发桌面应用表面；安装包本身为专有分发制品 |
+| Agent SDK Hosting：宿主应用部署位置 | 依赖 | Claude Agent SDK (Python wrapper) | Hosting 部署主题挂靠 Python Agent SDK 锚点；TypeScript SDK 同理适用 |
+| Agent SDK Securely deploying AI agents 部署安全边界 | 受边界约束 | Claude Agent SDK (Python wrapper) | 生产部署安全边界约束 SDK 代理宿主应用 |
+| 检查点边界：外部与并发会话改动不被跟踪 | 受边界约束 | 检查点回溯 Checkpointing | 外部改动排除在检查点跟踪与恢复范围之外 |
+| 检查点边界：外部与并发会话改动不被跟踪 | 集成 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 补充既有检查点限制中外部改动不完整还原的口径 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

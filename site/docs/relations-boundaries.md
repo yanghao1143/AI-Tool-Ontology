@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1690** 个实例、**3166** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1700** 个实例、**3189** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -18,6 +18,7 @@
 | team_split_pane_mode | Agent Teams 分屏面板模式（tmux / iTerm2） | official-public-document-entry | 队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。 |
 | sdk_comparison_cli_client_managed | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | official-document-derived-entry | 官方概览按运行者、内置能力与接入方式区分 Agent SDK、CLI、Client SDK 与 Managed Agents；Agent SDK 在自有进程内运行 Claude Code 二进制；其他语言驱动同一 agent loop 可经 CLI 子进程 -p 与 JSON 输出衔接。 |
 | doc_team_teammate_early_stop_recovery | 队友遇错提前停止的恢复与替换边界 | proprietary-all-rights-reserved | 队友遇到错误后可能停止而不是自动恢复；可在代理面板查看输出后追加指令，或派生替换队友继续工作；进程内等待重试的队友收到消息会立即重试。 |
+| doc_desktop_platform_installers | Claude Desktop 平台安装包：macOS / Windows / Linux beta | proprietary-all-rights-reserved | 官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。 |
 
 ## 代理 SDK
 
@@ -52,6 +53,7 @@
 | improve_sdk_priority_now_does_not_cancel_background_fetch | SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 | changelog-derived | SDK 会话中以 priority now 发送的消息原先可能取消运行中的网页抓取或搜索；改进后该任务继续在后台加载，不再被取消。 |
 | improve_sdk_liveness_ping_every_30_seconds | 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 | changelog-derived | 在 Anthropic API、AWS 上的 Claude Platform 与网关上，非流式回退请求期间若开启部分消息，改进后每 30 秒发送一次 ping 流事件以维持 SDK 活跃状态。 |
 | improve_sdk_headless_first_turn_skip_claude_md_lookup | SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 | changelog-derived | SDK 与无头（-p）使用的会话启动改进：首轮不再等待逐目录 CLAUDE.md 查找，缩短首轮启动路径。 |
+| doc_sdk_hosting_deployment | Agent SDK Hosting：宿主应用部署位置 | official-public-docs-derived | 官方 Agent SDK Deployment 分组下的 Hosting 条目：描述把 SDK 代理应用部署到宿主环境的位置与部署主题；SDK 库许可边界不覆盖模型服务与 Claude Code 二进制。 |
 
 ## 模型 Client SDK
 
@@ -98,6 +100,7 @@
 | change_mcp_alwaysload_false_meta_deferred_independently | 工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载 | changelog-derived | MCP 工具若在自身 _meta['anthropic/alwaysLoad'] 中设置 false，当 --mcp-config、Agent SDK 或插件服务器配置为 alwaysLoad 时，改进后仍保持延迟加载。 |
 | fix_mcp_add_config_write_failure_not_reported_success | claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 | changelog-derived | 在沙箱等环境中无法写入用户或本地配置文件时，claude mcp add、add-json 与 remove 原先报告成功；修复后如实反映写入失败。 |
 | fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 | changelog-derived | 在没有 ToolSearch 的会话中，会话中途加入的 MCP 与插件工具原先会进入工具列表并破坏提示缓存；修复后受支持模型接收这些工具的延迟定义。 |
+| doc_routine_connected_connectors | 定时任务使用的已连接 claude.ai 连接器 | official-public-docs-derived | 任务运行时可调用纳入配置的已连接 MCP/连接器，从外部服务读取或写入数据；本地 CLI 添加的 MCP 服务器与账号连接器需区分。 |
 
 ## 协议 SDK 实现
 
@@ -129,6 +132,8 @@
 | entry_runner_registration_lifecycle_metrics | Runner 工单到注册与首会话生命周期指标 | official-public-docs-derived | 自托管 Runner /metrics 记录工单发出到注册接受的时长，以及工单发出到首个会话交付的时长；指标仅描述运行阶段，不代表模型能力排名。 |
 | doc_action_mode_detection_boundary | GitHub Action 自动识别交互模式与自动化模式 | official-public-docs-derived | Action 根据 workflow 配置判断模式：无 prompt 输入时等待 @claude 触发短语；提供 prompt 输入时直接运行，不等待提及，并受触发者检查约束。 |
 | doc_action_beta_to_v1_upgrade | GitHub Action beta 到 v1 升级：移除 mode 输入 | official-public-docs-derived | 旧 workflow 引用 anthropics/claude-code-action@beta 时应更新到 v1；uses 行将 @beta 改为 @v1，并移除由 Action 自动检测的 mode 输入。 |
+| doc_routine_api_trigger | 定时任务 API trigger：外部程序调用触发运行 | official-public-docs-derived | 官方 scheduled tasks 文档的 API trigger 配置：外部程序可通过 API 触发定时任务运行；触发方式与 schedule、GitHub trigger 分开建模。 |
+| doc_routine_github_trigger | 定时任务 GitHub trigger：仓库事件触发运行 | official-public-docs-derived | 官方 scheduled tasks 文档的 GitHub trigger：按支持的仓库事件与 PR 过滤条件触发任务；区别于 API 调用和定时 schedule。 |
 
 ## 核心能力
 
@@ -954,6 +959,8 @@
 | doc_legal_zdr_organization_configuration | Zero Data Retention (ZDR) 组织级配置覆盖边界 | official-doc-derived | 为相关组织启用 ZDR 的 Claude Code 会话适用零数据保留配置；ZDR 并非对所有组织开放，覆盖范围与未覆盖路由需按官方实施指南逐项核对。 |
 | doc_legal_authentication_oauth_api_key_purpose | OAuth 令牌与 API Key 认证用途区分边界 | official-doc-derived | Claude Code 通过 OAuth 令牌或 API Key 向 Anthropic 服务器认证；OAuth 面向 Free、Pro、Max、Ultra、Team、Enterprise 订阅购买者及普通原生应用使用，API Key 用于另一类凭证用途，二者不得混同。 |
 | chan_inbound_sender_gate | 频道入站发送者白名单门禁（sender allowlist gate） | configuration-documentation | 未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。 |
+| doc_remote_trusted_devices | Remote Control Trusted Devices 受信设备登记边界 | official-public-docs-derived | Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。 |
+| doc_sdk_secure_deployment | Agent SDK Securely deploying AI agents 部署安全边界 | official-public-docs-derived | 官方 Agent SDK Deployment 分组下的安全部署条目：面向生产 AI 代理应用的部署安全约束；权限、Hook、会话与工具边界仍需在宿主应用内按 SDK 能力配置。 |
 
 ## 模型与托管服务
 
@@ -1397,6 +1404,7 @@
 | fix_resume_stop_hook_summary_without_hook_list_crash | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | changelog-derived | 恢复会话保存转录中若存在 stop hook 摘要，却缺少格式良好的 Hook 列表，原先会触发不可恢复接口错误；修复后恢复路径可处理该残缺记录。 |
 | fix_messages_typed_while_claude_working_not_ignored | Claude 仍在工作时输入的消息不被模型忽略 | changelog-derived | Claude 仍在处理任务期间，用户输入的消息有时会被模型忽略；修复后工作期间键入消息进入后续会话处理，不再被丢弃。 |
 | entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery | 代理/网关请求体积限制下长会话压缩恢复改进 | official-public-documentation-entry | 官方 changelog 2.1.332：代理或网关存在请求体积限制时，长对话在消息与 /compact 路径下的恢复得到改进；条目记录网络体积限制与会话压缩边界，不推断内部重试算法。 |
+| doc_checkpoint_external_changes_not_tracked | 检查点边界：外部与并发会话改动不被跟踪 | official-public-docs-derived | 官方 Checkpointing 限制：会话外部修改以及其他并发会话造成的改动不纳入 Claude 文件编辑检查点；恢复时不能依赖检查点还原这些外部改动。 |
 
 ## Skill
 
@@ -1500,6 +1508,7 @@
 | doc_chrome_default_enable | 默认启用 Chrome（Enable Chrome by default） | official-public-docs-derived | 官方启动选项可让后续会话默认启用 Chrome 浏览器集成；一次性启动对话框用于说明站点权限边界。 |
 | fix_collapsed_row_click_not_expanding_fullscreen | 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 | changelog-derived | Thought for 4s 等折叠行的词间空隙被点击时，原先会在全屏模式下展开；修复后点击间隙只高亮该行，不展开完整转录。 |
 | improve_thinking_spinner_45_seconds_deep_in_thought | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | changelog-derived | 长时间思考期间，加载指示器在 45 秒后显示 deep in thought；从输出 token 限制恢复时显示 picking the thought back up。 |
+| doc_desktop_code_tab_surface | Claude Desktop Code tab 会话界面 | official-public-docs-derived | 官方 Desktop 文档：Claude Code 在桌面应用中位于 Code tab；每个对话是独立会话，拥有独立聊天历史与项目文件夹，侧边栏可并行列出会话。 |
 
 ## Tool
 
@@ -4819,6 +4828,29 @@
 | GitHub Action 自动识别交互模式与自动化模式 | 受边界约束 | 触发者写权限检查 | 无论哪种模式，触发者写权限检查都先于代理运行 |
 | GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成关联 | anthropics/claude-code-action | 升级规则作用于 GitHub Action 仓库引用 |
 | GitHub Action beta 到 v1 升级：移除 mode 输入 | 集成关联 | Action 常用输入参数集 | 旧 mode 输入被自动模式检测替代，参数迁移需同步核对 |
+| CIIntegration | instance of | 定时任务 API trigger：外部程序调用触发运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | instance of | 定时任务 GitHub trigger：仓库事件触发运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance of | 定时任务仓库与分支权限边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Protocol | instance of | 定时任务使用的已连接 claude.ai 连接器 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance of | Remote Control Trusted Devices 受信设备登记边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Surface | instance of | Claude Desktop Code tab 会话界面 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Product | instance of | Claude Desktop 平台安装包：macOS / Windows / Linux beta | 类到实例的层级归类关系，供按类查询其全部实例 |
+| AgentSDK | instance of | Agent SDK Hosting：宿主应用部署位置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance of | Agent SDK Securely deploying AI agents 部署安全边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance of | 检查点边界：外部与并发会话改动不被跟踪 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 定时任务 API trigger：外部程序调用触发运行 | 依赖 | 云端定时任务 Cloud Scheduled Tasks | API 触发作用于云端定时任务运行 |
+| 定时任务 GitHub trigger：仓库事件触发运行 | 依赖 | 云端定时任务 Cloud Scheduled Tasks | GitHub 触发作用于云端定时任务运行 |
+| 定时任务 GitHub trigger：仓库事件触发运行 | 集成关联 | RemoteTrigger 云端定时任务工具 | 仓库事件触发与远程任务触发工具口径衔接 |
+| 定时任务仓库与分支权限边界 | 受边界约束 | 定时任务 GitHub trigger：仓库事件触发运行 | GitHub 触发运行先受仓库与分支权限边界约束 |
+| 定时任务使用的已连接 claude.ai 连接器 | 集成关联 | 定时任务 API trigger：外部程序调用触发运行 | 任务运行可使用已连接连接器读取或写入外部服务 |
+| 定时任务使用的已连接 claude.ai 连接器 | 集成关联 | 定时任务 GitHub trigger：仓库事件触发运行 | GitHub 触发的任务同样受连接器配置范围约束 |
+| Remote Control Trusted Devices 受信设备登记边界 | 受边界约束 | Remote Control 跨设备会话遥控 | 受信设备登记是 Remote Control 连接安全边界的一部分 |
+| Claude Desktop Code tab 会话界面 | 集成关联 | 桌面应用 | Code tab 是桌面应用内的 Claude Code 会话表面 |
+| Claude Desktop 平台安装包：macOS / Windows / Linux beta | 捆绑 | 桌面应用 | 平台安装包分发桌面应用表面；安装包本身为专有分发制品 |
+| Agent SDK Hosting：宿主应用部署位置 | 依赖 | Claude Agent SDK (Python wrapper) | Hosting 部署主题挂靠 Python Agent SDK 锚点；TypeScript SDK 同理适用 |
+| Agent SDK Securely deploying AI agents 部署安全边界 | 受边界约束 | Claude Agent SDK (Python wrapper) | 生产部署安全边界约束 SDK 代理宿主应用 |
+| 检查点边界：外部与并发会话改动不被跟踪 | 受边界约束 | 检查点回溯 Checkpointing | 外部改动排除在检查点跟踪与恢复范围之外 |
+| 检查点边界：外部与并发会话改动不被跟踪 | 集成关联 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | 补充既有检查点限制中外部改动不完整还原的口径 |
 
 ## 边界规则
 

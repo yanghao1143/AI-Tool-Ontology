@@ -19779,6 +19779,578 @@
         "area": "web-fetch-subagent",
         "subagent_name": "web-fetch"
       }
+    },
+    {
+      "id": "chan_notification_payload",
+      "class": "Capability",
+      "label": "频道通知载荷：content 事件体与 meta 路由属性",
+      "license_status": "configuration-documentation",
+      "summary": "notifications/claude/channel 的 content 成为 <channel> 标签正文；meta 记录字符串键值并映射为标签属性，用于聊天 ID、发送者或告警级别等路由上下文。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels-reference"
+      ],
+      "attributes": {
+        "method": "notifications/claude/channel",
+        "params": "content; meta Record<string,string>",
+        "transport": "standard MCP notification"
+      }
+    },
+    {
+      "id": "chan_inbound_sender_gate",
+      "class": "SecurityBoundary",
+      "label": "频道入站发送者白名单门禁（sender allowlist gate）",
+      "license_status": "configuration-documentation",
+      "summary": "未门禁的频道是提示注入入口；频道应在发出通知前按发送者身份而非房间身份校验白名单，阻止外部端点把文本直接注入会话。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels-reference"
+      ],
+      "attributes": {
+        "gate_key": "message.from.id",
+        "boundary": "sender identity, not room identity"
+      }
+    },
+    {
+      "id": "chan_permission_relay_request_fields",
+      "class": "Capability",
+      "label": "频道权限转发请求字段：request_id、tool_name、description、input_preview",
+      "license_status": "configuration-documentation",
+      "summary": "notifications/claude/channel/permission_request 携带请求 ID、工具名、人类可读说明和参数预览；远端答复必须回传匹配的 request_id，Claude Code 只接受对应开放请求的裁决。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels-reference"
+      ],
+      "attributes": {
+        "request_method": "notifications/claude/channel/permission_request",
+        "verdict_method": "notifications/claude/channel/permission"
+      }
+    },
+    {
+      "id": "chan_permission_relay_capability_flag",
+      "class": "Capability",
+      "label": "claude/channel/permission 权限转发能力声明",
+      "license_status": "configuration-documentation",
+      "summary": "MCP Server 在 capabilities.experimental 下声明 claude/channel/permission 后，可接收工具审批提示的远程转发；省略或 false 表示不参与转发。该能力只应在发送者已认证的频道上声明。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels-reference"
+      ],
+      "attributes": {
+        "capability": "capabilities.experimental['claude/channel/permission\\]"
+      }
+    },
+    {
+      "id": "fix_read_partial_view_token_notice",
+      "class": "Tool",
+      "label": "Read 大文件 PARTIAL view 截断提示",
+      "license_status": "official-public-docs-derived",
+      "summary": "整文件读取超过 token 限制时，Read 返回截断首页并标注 PARTIAL view，而不是直接硬错误；截断边界不等于完整文件内容。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "tool-read",
+        "boundary": "partial-view-notice"
+      }
+    },
+    {
+      "id": "fix_artifact_publish_connector_unknown_tools",
+      "class": "Tool",
+      "label": "Artifact 发布拒绝未声明连接器工具名",
+      "license_status": "official-public-docs-derived",
+      "summary": "Artifact 发布时只接受连接器实际声明的工具；全部缺失则拒绝发布，部分缺失给出警告，避免把不存在的工具名写入发布链路。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "artifact-publish",
+        "validation": "declared-connector-tools"
+      }
+    },
+    {
+      "id": "fix_runner_resume_preserves_task_list",
+      "class": "CIIntegration",
+      "label": "自托管 Runner 恢复会话保留任务清单",
+      "license_status": "official-public-docs-derived",
+      "summary": "自托管 Runner 在新的 Claude 配置目录恢复会话时，不再丢失任务清单；任务清单属于会话恢复状态的一部分。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "self-hosted-runner",
+        "restored_state": "task-list"
+      }
+    },
+    {
+      "id": "fix_teammate_permission_duplicate_mailbox_lock",
+      "class": "PermissionBoundary",
+      "label": "队友权限提示邮箱短暂锁定导致重复答复",
+      "license_status": "official-public-docs-derived",
+      "summary": "Lead 邮箱写入短暂锁定时，队友权限请求可能被重复答复；该修复区分邮箱锁竞态与真实审批状态，不把重复写视为新增授权。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "agent-team-mailbox",
+        "boundary": "duplicate-permission-reply"
+      }
+    },
+    {
+      "id": "fix_policy_helper_timer_values_clamped",
+      "class": "Capability",
+      "label": "策略助手超时与刷新间隔定时器上限钳制",
+      "license_status": "official-public-docs-derived",
+      "summary": "policyHelper 的 timeoutMs 与 refreshIntervalMs 超过定时器最大值时被钳制到合法范围，避免定时器失败或每毫秒重复运行。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "managed-policy-helper",
+        "timer_fields": [
+          "timeoutMs",
+          "refreshIntervalMs"
+        ]
+      }
+    },
+    {
+      "id": "entry_runner_registration_lifecycle_metrics",
+      "class": "CIIntegration",
+      "label": "Runner 工单到注册与首会话生命周期指标",
+      "license_status": "official-public-docs-derived",
+      "summary": "自托管 Runner /metrics 记录工单发出到注册接受的时长，以及工单发出到首个会话交付的时长；指标仅描述运行阶段，不代表模型能力排名。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "self-hosted-runner-metrics",
+        "metrics": [
+          "claude_code_self_hosted_runner_order_to_registered_seconds",
+          "claude_code_self_hosted_runner_order_to_first_session_seconds"
+        ]
+      }
+    },
+    {
+      "id": "fix_managed_skills_plugin_lock_add_dir_agents",
+      "class": "PermissionBoundary",
+      "label": "托管技能插件锁定下附加目录子代理加载边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "托管策略仅把 Skills 锁定到插件时，/add-dir 子目录不应拒绝加载子代理；只有代理本身被锁定时才应拒绝，避免承诺错误的可用范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "managed-policy",
+        "locked_component": "skills-plugins"
+      }
+    },
+    {
+      "id": "fix_keybinding_chord_unbind_timeout_notice",
+      "class": "Capability",
+      "label": "键位和弦解绑等待与超时提示",
+      "license_status": "official-public-docs-derived",
+      "summary": "解绑 keybindings.json 中的两键和弦时，第二键延迟超过一秒仍会等待三秒并在超时给出提示，避免两个键事件被静默取消。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "keybinding",
+        "boundary": "chord-unbind-timeout"
+      }
+    },
+    {
+      "id": "feat_vscode_workflows_agent_map_command",
+      "class": "Capability",
+      "label": "/workflows 打开运行中工作流代理地图",
+      "license_status": "official-public-docs-derived",
+      "summary": "VS Code 命令 /workflows 打开代理地图，展示正在运行的工作流；它是界面导航入口，不新增工作流执行协议。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "vscode-workflow-ui",
+        "command": "/workflows"
+      }
+    },
+    {
+      "id": "feat_vscode_escape_stops_claude_setting",
+      "class": "Capability",
+      "label": "claudeCode.escapeStopsClaude Escape 停止开关",
+      "license_status": "official-public-docs-derived",
+      "summary": "claudeCode.escapeStopsClaude 关闭后，Escape 不再停止 Claude；该设置只控制编辑器快捷键行为，不改变权限规则或工具审批。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "vscode-keybinding",
+        "setting": "claudeCode.escapeStopsClaude"
+      }
+    },
+    {
+      "id": "feat_vscode_pin_prompt_setting",
+      "class": "Capability",
+      "label": "claudeCode.pinPrompt 消息输入框固定开关",
+      "license_status": "official-public-docs-derived",
+      "summary": "claudeCode.pinPrompt 控制消息输入框是否随内容滚走而保持固定；该开关只影响界面滚动布局，不改变会话持久化或上下文容量。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "vscode-ui",
+        "setting": "claudeCode.pinPrompt"
+      }
+    },
+    {
+      "id": "feat_vscode_context_usage_threshold_setting",
+      "class": "Capability",
+      "label": "claudeCode.contextUsageThreshold 上下文指标阈值",
+      "license_status": "official-public-docs-derived",
+      "summary": "claudeCode.contextUsageThreshold 控制上下文用量指示何时显示；阈值属于界面提示配置，不执行压缩、模型切换或权限决策。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "vscode-context-ui",
+        "setting": "claudeCode.contextUsageThreshold"
+      }
+    },
+    {
+      "id": "doc_subagent_code_reviewer_example",
+      "class": "Capability",
+      "label": "示例子代理：code-reviewer 代码评审代理",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 sub-agents 文档示例定义的 code-reviewer：聚焦代码质量、安全与最佳实践，通常限定 Read、Grep、Glob、Bash 等评审所需工具。",
+      "sources": [
+        "https://code.claude.com/docs/en/sub-agents"
+      ],
+      "attributes": {
+        "example_type": "built-in-subagent-pattern",
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob",
+          "Bash"
+        ]
+      }
+    },
+    {
+      "id": "doc_subagent_debugger_example",
+      "class": "Capability",
+      "label": "示例子代理：debugger 调试排错代理",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方示例中的 debugger：分析错误、测试失败与异常行为，定位根因；与 code-reviewer 不同，排错代理可包含 Edit 以便修改代码。",
+      "sources": [
+        "https://code.claude.com/docs/en/sub-agents"
+      ],
+      "attributes": {
+        "example_type": "built-in-subagent-pattern",
+        "tools": [
+          "Read",
+          "Edit",
+          "Bash",
+          "Grep",
+          "Glob"
+        ]
+      }
+    },
+    {
+      "id": "doc_subagent_data_scientist_example",
+      "class": "Capability",
+      "label": "示例子代理：data scientist 数据分析代理",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方示例中的领域专用 data scientist 子代理，面向 SQL 与 BigQuery 等数据分析工作；工具边界按文档示例限定。",
+      "sources": [
+        "https://code.claude.com/docs/en/sub-agents"
+      ],
+      "attributes": {
+        "example_type": "built-in-subagent-pattern",
+        "domain": "data analysis"
+      }
+    },
+    {
+      "id": "doc_subagent_db_query_validator_example",
+      "class": "Capability",
+      "label": "示例子代理：database query validator 只读 SQL 校验代理",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方示例允许 Bash 访问、但校验命令只放行只读 SQL 查询的数据库查询校验子代理；写操作与非查询命令不纳入该代理边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/sub-agents"
+      ],
+      "attributes": {
+        "example_type": "built-in-subagent-pattern",
+        "boundary": "read-only SQL validation"
+      }
+    },
+    {
+      "id": "doc_workflow_audit_many_files",
+      "class": "Capability",
+      "label": "动态工作流：逐文件审计同类问题并交叉验证",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 workflows 示例：每个文件派发一个代理，收集发现并在上报前对抗性核验；用于审查路由处理器缺鉴权等同类问题。",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "workflow_pattern": "fan-out-per-file-audit"
+      }
+    },
+    {
+      "id": "doc_workflow_fix_until_check_passes",
+      "class": "Capability",
+      "label": "动态工作流：循环修复直到检查通过或无进展",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 workflows 示例：运行检查器、修复失败项并重复，直到类型检查等检查通过，或连续两轮没有进展。",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "workflow_pattern": "fix-until-pass-or-stall"
+      }
+    },
+    {
+      "id": "doc_workflow_parallel_file_migration",
+      "class": "Capability",
+      "label": "动态工作流：隔离副本并行迁移多文件",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 workflows 示例：发现待迁移文件，在隔离副本中逐个转换以避免编辑冲突，并验证每个结果；如 JS 组件迁移到 TypeScript。",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "workflow_pattern": "parallel-isolated-migration"
+      }
+    },
+    {
+      "id": "doc_workflow_review_changed_files_one_summary",
+      "class": "Capability",
+      "label": "动态工作流：逐文件评审并汇总去重排名",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 workflows 示例：每个文件一名评审代理，再把全部发现交给一名代理排序、去重并写成统一总结。",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "workflow_pattern": "per-file-review-single-summary"
+      }
+    },
+    {
+      "id": "doc_workflow_research_topic_parallel_sources",
+      "class": "Capability",
+      "label": "动态工作流：跨公开来源并行调研同一主题",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 workflows 示例：并行读取公开文档与最近 changelog，再比较不同来源对同一议题（如限流策略）的处理方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "workflow_pattern": "parallel-source-research"
+      }
+    },
+    {
+      "id": "doc_workflow_find_issues_until_list_stops",
+      "class": "Capability",
+      "label": "动态工作流：轮次搜索直到问题清单不再增长",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 workflows 示例：分多轮继续搜索，当新一轮没有出现新问题时停止；避免在清单仍增长时过早结束。",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "workflow_pattern": "rounds-until-no-new-findings"
+      }
+    },
+    {
+      "id": "doc_workflow_size_guideline",
+      "class": "Capability",
+      "label": "工作流代理规模指引（size guideline）",
+      "license_status": "official-public-docs-derived",
+      "summary": "size guideline 告诉 Claude 在编写动态工作流时目标使用多少代理；自定义规模会替代默认 25 代理阈值。",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "default_threshold_agents": 25
+      }
+    },
+    {
+      "id": "doc_workflow_disable_scope",
+      "class": "Capability",
+      "label": "动态工作流关闭范围：个人 / 托管组织设置",
+      "license_status": "official-public-docs-derived",
+      "summary": "工作流可在 /config 个人关闭；组织级关闭通过托管设置 disableWorkflows: true 或管理后台开关；CLI、Desktop、IDE、claude -p 与 Agent SDK 均属可用表面。",
+      "sources": [
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "managed_setting": "disableWorkflows"
+      }
+    },
+    {
+      "id": "doc_action_mode_detection_boundary",
+      "class": "CIIntegration",
+      "label": "GitHub Action 自动识别交互模式与自动化模式",
+      "license_status": "official-public-docs-derived",
+      "summary": "Action 根据 workflow 配置判断模式：无 prompt 输入时等待 @claude 触发短语；提供 prompt 输入时直接运行，不等待提及，并受触发者检查约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "mode_detection": "automatic"
+      }
+    },
+    {
+      "id": "doc_action_beta_to_v1_upgrade",
+      "class": "CIIntegration",
+      "label": "GitHub Action beta 到 v1 升级：移除 mode 输入",
+      "license_status": "official-public-docs-derived",
+      "summary": "旧 workflow 引用 anthropics/claude-code-action@beta 时应更新到 v1；uses 行将 @beta 改为 @v1，并移除由 Action 自动检测的 mode 输入。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "upgrade": "beta-to-v1"
+      }
+    },
+    {
+      "id": "doc_routine_api_trigger",
+      "class": "CIIntegration",
+      "label": "定时任务 API trigger：外部程序调用触发运行",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 scheduled tasks 文档的 API trigger 配置：外部程序可通过 API 触发定时任务运行；触发方式与 schedule、GitHub trigger 分开建模。",
+      "sources": [
+        "https://code.claude.com/docs/en/routines"
+      ],
+      "attributes": {
+        "trigger_type": "api",
+        "surface": "cloud scheduled task"
+      }
+    },
+    {
+      "id": "doc_routine_github_trigger",
+      "class": "CIIntegration",
+      "label": "定时任务 GitHub trigger：仓库事件触发运行",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 scheduled tasks 文档的 GitHub trigger：按支持的仓库事件与 PR 过滤条件触发任务；区别于 API 调用和定时 schedule。",
+      "sources": [
+        "https://code.claude.com/docs/en/routines"
+      ],
+      "attributes": {
+        "trigger_type": "github",
+        "filters": [
+          "supported events",
+          "pull request filters"
+        ]
+      }
+    },
+    {
+      "id": "doc_routine_repo_branch_permission_boundary",
+      "class": "PermissionBoundary",
+      "label": "定时任务仓库与分支权限边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "定时任务运行受连接仓库与分支权限约束；GitHub 连接规则作用于 GitHub 访问，自托管运行提供的 Git 凭证按对应权限检查。",
+      "sources": [
+        "https://code.claude.com/docs/en/routines"
+      ],
+      "attributes": {
+        "scope": "repository and branch access"
+      }
+    },
+    {
+      "id": "doc_routine_connected_connectors",
+      "class": "Protocol",
+      "label": "定时任务使用的已连接 claude.ai 连接器",
+      "license_status": "official-public-docs-derived",
+      "summary": "任务运行时可调用纳入配置的已连接 MCP/连接器，从外部服务读取或写入数据；本地 CLI 添加的 MCP 服务器与账号连接器需区分。",
+      "sources": [
+        "https://code.claude.com/docs/en/routines"
+      ],
+      "attributes": {
+        "connector_scope": "connected claude.ai integrations"
+      }
+    },
+    {
+      "id": "doc_remote_trusted_devices",
+      "class": "SecurityBoundary",
+      "label": "Remote Control Trusted Devices 受信设备登记边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。",
+      "sources": [
+        "https://code.claude.com/docs/en/remote-control"
+      ],
+      "attributes": {
+        "mechanism": "trusted device enrollment",
+        "applies_to": [
+          "Team",
+          "Enterprise organization"
+        ]
+      }
+    },
+    {
+      "id": "doc_desktop_code_tab_surface",
+      "class": "Surface",
+      "label": "Claude Desktop Code tab 会话界面",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Desktop 文档：Claude Code 在桌面应用中位于 Code tab；每个对话是独立会话，拥有独立聊天历史与项目文件夹，侧边栏可并行列出会话。",
+      "sources": [
+        "https://code.claude.com/docs/en/desktop"
+      ],
+      "attributes": {
+        "host_app": "Claude Desktop",
+        "tab": "Code"
+      }
+    },
+    {
+      "id": "doc_desktop_platform_installers",
+      "class": "Product",
+      "label": "Claude Desktop 平台安装包：macOS / Windows / Linux beta",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。",
+      "sources": [
+        "https://code.claude.com/docs/en/desktop"
+      ],
+      "attributes": {
+        "platforms": [
+          "macOS Universal",
+          "Windows x64",
+          "Windows ARM64",
+          "Linux beta apt/deb"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_hosting_deployment",
+      "class": "AgentSDK",
+      "label": "Agent SDK Hosting：宿主应用部署位置",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Agent SDK Deployment 分组下的 Hosting 条目：描述把 SDK 代理应用部署到宿主环境的位置与部署主题；SDK 库许可边界不覆盖模型服务与 Claude Code 二进制。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk"
+      ],
+      "attributes": {
+        "deployment_section": "Hosting the Agent SDK"
+      }
+    },
+    {
+      "id": "doc_sdk_secure_deployment",
+      "class": "SecurityBoundary",
+      "label": "Agent SDK Securely deploying AI agents 部署安全边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Agent SDK Deployment 分组下的安全部署条目：面向生产 AI 代理应用的部署安全约束；权限、Hook、会话与工具边界仍需在宿主应用内按 SDK 能力配置。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk"
+      ],
+      "attributes": {
+        "deployment_section": "Securely deploying AI agents"
+      }
+    },
+    {
+      "id": "doc_checkpoint_external_changes_not_tracked",
+      "class": "Session",
+      "label": "检查点边界：外部与并发会话改动不被跟踪",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Checkpointing 限制：会话外部修改以及其他并发会话造成的改动不纳入 Claude 文件编辑检查点；恢复时不能依赖检查点还原这些外部改动。",
+      "sources": [
+        "https://code.claude.com/docs/en/checkpointing"
+      ],
+      "attributes": {
+        "boundary": "external and concurrent-session changes excluded"
+      }
     }
   ],
   "relations": [
@@ -47690,6 +48262,798 @@
       "target_id": "tool_web_fetch",
       "target_label": "WebFetch 网页内容抓取工具",
       "channel_or_note": "WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。"
+    },
+    {
+      "source_id": "chan_notification_payload",
+      "source_label": "频道通知载荷：content 事件体与 meta 路由属性",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "chan_channels",
+      "target_label": "Channels 事件接入通道",
+      "channel_or_note": "频道通知载荷挂到 Channels 事件接入通道"
+    },
+    {
+      "source_id": "chan_notification_payload",
+      "source_label": "频道通知载荷：content 事件体与 meta 路由属性",
+      "relation": "connects_via",
+      "relation_label": "connects via",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "通知经标准 MCP 通知通道传输"
+    },
+    {
+      "source_id": "chan_inbound_sender_gate",
+      "source_label": "频道入站发送者白名单门禁（sender allowlist gate）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "chan_channels",
+      "target_label": "Channels 事件接入通道",
+      "channel_or_note": "入站门禁约束频道外部事件接收"
+    },
+    {
+      "source_id": "chan_inbound_sender_gate",
+      "source_label": "频道入站发送者白名单门禁（sender allowlist gate）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "chan_permission_relay_gate",
+      "target_label": "Channel 权限转发受发送者白名单门禁约束",
+      "channel_or_note": "发送者门禁与权限转发可信发送者边界对齐"
+    },
+    {
+      "source_id": "chan_permission_relay_request_fields",
+      "source_label": "频道权限转发请求字段：request_id、tool_name、description、input_preview",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "chan_permission_relay",
+      "target_label": "频道权限提示远程转发（permission relay）",
+      "channel_or_note": "请求字段属于权限转发提示协议"
+    },
+    {
+      "source_id": "chan_permission_relay_capability_flag",
+      "source_label": "claude/channel/permission 权限转发能力声明",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "chan_permission_relay",
+      "target_label": "频道权限提示远程转发（permission relay）",
+      "channel_or_note": "能力声明开启权限转发接收"
+    },
+    {
+      "source_id": "chan_permission_relay_capability_flag",
+      "source_label": "claude/channel/permission 权限转发能力声明",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "chan_inbound_sender_gate",
+      "target_label": "频道入站发送者白名单门禁（sender allowlist gate）",
+      "channel_or_note": "权限转发能力受已认证发送者门禁约束"
+    },
+    {
+      "source_id": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_read_partial_view_token_notice",
+      "target_label": "Read 大文件 PARTIAL view 截断提示",
+      "source_label": "Tool",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_artifact_publish_connector_unknown_tools",
+      "target_label": "Artifact 发布拒绝未声明连接器工具名",
+      "source_label": "Tool",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_runner_resume_preserves_task_list",
+      "target_label": "自托管 Runner 恢复会话保留任务清单",
+      "source_label": "CIIntegration",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_teammate_permission_duplicate_mailbox_lock",
+      "target_label": "队友权限提示邮箱短暂锁定导致重复答复",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_policy_helper_timer_values_clamped",
+      "target_label": "策略助手超时与刷新间隔定时器上限钳制",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_runner_registration_lifecycle_metrics",
+      "target_label": "Runner 工单到注册与首会话生命周期指标",
+      "source_label": "CIIntegration",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_managed_skills_plugin_lock_add_dir_agents",
+      "target_label": "托管技能插件锁定下附加目录子代理加载边界",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "fix_keybinding_chord_unbind_timeout_notice",
+      "target_label": "键位和弦解绑等待与超时提示",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_vscode_workflows_agent_map_command",
+      "target_label": "/workflows 打开运行中工作流代理地图",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_vscode_escape_stops_claude_setting",
+      "target_label": "claudeCode.escapeStopsClaude Escape 停止开关",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_vscode_pin_prompt_setting",
+      "target_label": "claudeCode.pinPrompt 消息输入框固定开关",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_vscode_context_usage_threshold_setting",
+      "target_label": "claudeCode.contextUsageThreshold 上下文指标阈值",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "fix_read_partial_view_token_notice",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_read",
+      "target_label": "Read 文件读取工具",
+      "source_label": "Read 大文件 PARTIAL view 截断提示",
+      "channel_or_note": "截断提示作用于 Read 文件读取工具的超限首页返回。"
+    },
+    {
+      "source_id": "fix_artifact_publish_connector_unknown_tools",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "source_label": "Artifact 发布拒绝未声明连接器工具名",
+      "channel_or_note": "连接器工具名校验属于 Artifact 发布流程的前置检查。"
+    },
+    {
+      "source_id": "fix_runner_resume_preserves_task_list",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_task_list",
+      "target_label": "TaskList 任务清单列表工具",
+      "source_label": "自托管 Runner 恢复会话保留任务清单",
+      "channel_or_note": "恢复会话时任务清单与 TaskList 工具状态保持关联。"
+    },
+    {
+      "source_id": "fix_runner_resume_preserves_task_list",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_action",
+      "target_label": "anthropics/claude-code-action",
+      "source_label": "自托管 Runner 恢复会话保留任务清单",
+      "channel_or_note": "Runner 恢复状态属于流水线集成运行上下文。"
+    },
+    {
+      "source_id": "fix_teammate_permission_duplicate_mailbox_lock",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_mailbox",
+      "target_label": "Agent mailbox 消息邮箱（JSON 收件箱文件）",
+      "source_label": "队友权限提示邮箱短暂锁定导致重复答复",
+      "channel_or_note": "重复答复竞态通过队友邮箱写入链路暴露。"
+    },
+    {
+      "source_id": "fix_teammate_permission_duplicate_mailbox_lock",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "team_mailbox_delivery_write_success",
+      "target_label": "Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds）",
+      "source_label": "队友权限提示邮箱短暂锁定导致重复答复",
+      "channel_or_note": "邮箱写入成功语义不能被重复权限答复替代。"
+    },
+    {
+      "source_id": "fix_policy_helper_timer_values_clamped",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "source_label": "策略助手超时与刷新间隔定时器上限钳制",
+      "channel_or_note": "策略助手定时器字段跟随托管设置策略配置。"
+    },
+    {
+      "source_id": "entry_runner_registration_lifecycle_metrics",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_action",
+      "target_label": "anthropics/claude-code-action",
+      "source_label": "Runner 工单到注册与首会话生命周期指标",
+      "channel_or_note": "生命周期指标采集于流水线 Runner 运行阶段。"
+    },
+    {
+      "source_id": "fix_managed_skills_plugin_lock_add_dir_agents",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "source_label": "托管技能插件锁定下附加目录子代理加载边界",
+      "channel_or_note": "子代理加载范围受托管 Skills/插件锁定策略约束。"
+    },
+    {
+      "source_id": "fix_managed_skills_plugin_lock_add_dir_agents",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_project_shared",
+      "target_label": "共享项目设置 .claude/settings.json",
+      "source_label": "托管技能插件锁定下附加目录子代理加载边界",
+      "channel_or_note": "附加目录与项目共享设置共同决定可加载范围。"
+    },
+    {
+      "source_id": "fix_keybinding_chord_unbind_timeout_notice",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "surface_terminal_cli",
+      "target_label": "Terminal CLI 终端命令行形态",
+      "source_label": "键位和弦解绑等待与超时提示",
+      "channel_or_note": "和弦解绑超时提示出现在终端/编辑器键位交互层。"
+    },
+    {
+      "source_id": "feat_vscode_workflows_agent_map_command",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "/workflows 打开运行中工作流代理地图",
+      "channel_or_note": "/workflows 入口导航到运行中工作流的代理地图。"
+    },
+    {
+      "source_id": "feat_vscode_escape_stops_claude_setting",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal_cli",
+      "target_label": "Terminal CLI 终端命令行形态",
+      "source_label": "claudeCode.escapeStopsClaude Escape 停止开关",
+      "channel_or_note": "Escape 快捷键行为作用于编辑器交互表面。"
+    },
+    {
+      "source_id": "feat_vscode_pin_prompt_setting",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal_cli",
+      "target_label": "Terminal CLI 终端命令行形态",
+      "source_label": "claudeCode.pinPrompt 消息输入框固定开关",
+      "channel_or_note": "输入框固定开关作用于终端/编辑器界面布局。"
+    },
+    {
+      "source_id": "feat_vscode_context_usage_threshold_setting",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ctx_session_transcript",
+      "target_label": "会话记录与上下文衔接",
+      "source_label": "claudeCode.contextUsageThreshold 上下文指标阈值",
+      "channel_or_note": "上下文用量阈值依据会话上下文状态触发界面提示。"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_subagent_code_reviewer_example",
+      "target_label": "示例子代理：code-reviewer 代码评审代理",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_subagent_debugger_example",
+      "target_label": "示例子代理：debugger 调试排错代理",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_subagent_data_scientist_example",
+      "target_label": "示例子代理：data scientist 数据分析代理",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_subagent_db_query_validator_example",
+      "target_label": "示例子代理：database query validator 只读 SQL 校验代理",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_workflow_audit_many_files",
+      "target_label": "动态工作流：逐文件审计同类问题并交叉验证",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_workflow_fix_until_check_passes",
+      "target_label": "动态工作流：循环修复直到检查通过或无进展",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_workflow_parallel_file_migration",
+      "target_label": "动态工作流：隔离副本并行迁移多文件",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_workflow_review_changed_files_one_summary",
+      "target_label": "动态工作流：逐文件评审并汇总去重排名",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_workflow_research_topic_parallel_sources",
+      "target_label": "动态工作流：跨公开来源并行调研同一主题",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_workflow_find_issues_until_list_stops",
+      "target_label": "动态工作流：轮次搜索直到问题清单不再增长",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_workflow_size_guideline",
+      "target_label": "工作流代理规模指引（size guideline）",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_workflow_disable_scope",
+      "target_label": "动态工作流关闭范围：个人 / 托管组织设置",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_action_mode_detection_boundary",
+      "target_label": "GitHub Action 自动识别交互模式与自动化模式",
+      "source_label": "CIIntegration",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_action_beta_to_v1_upgrade",
+      "target_label": "GitHub Action beta 到 v1 升级：移除 mode 输入",
+      "source_label": "CIIntegration",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_subagent_code_reviewer_example",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "sa_general",
+      "target_label": "General-purpose 通用子代理",
+      "source_label": "示例子代理：code-reviewer 代码评审代理",
+      "channel_or_note": "评审示例代理挂在通用子代理定义模式下"
+    },
+    {
+      "source_id": "doc_subagent_debugger_example",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "sa_general",
+      "target_label": "General-purpose 通用子代理",
+      "source_label": "示例子代理：debugger 调试排错代理",
+      "channel_or_note": "调试示例代理挂在通用子代理定义模式下"
+    },
+    {
+      "source_id": "doc_subagent_data_scientist_example",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "sa_general",
+      "target_label": "General-purpose 通用子代理",
+      "source_label": "示例子代理：data scientist 数据分析代理",
+      "channel_or_note": "数据分析示例代理挂在通用子代理定义模式下"
+    },
+    {
+      "source_id": "doc_subagent_db_query_validator_example",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "sa_general",
+      "target_label": "General-purpose 通用子代理",
+      "source_label": "示例子代理：database query validator 只读 SQL 校验代理",
+      "channel_or_note": "只读 SQL 校验示例代理挂在通用子代理定义模式下"
+    },
+    {
+      "source_id": "doc_subagent_db_query_validator_example",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_workspace_trust",
+      "target_label": "工作区信任对话框与 allow 规则生效前提",
+      "source_label": "示例子代理：database query validator 只读 SQL 校验代理",
+      "channel_or_note": "只读命令校验边界不替代工作区信任与文件访问权限"
+    },
+    {
+      "source_id": "doc_workflow_audit_many_files",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "动态工作流：逐文件审计同类问题并交叉验证",
+      "channel_or_note": "逐文件审计模式由动态 Workflow 工具编排"
+    },
+    {
+      "source_id": "doc_workflow_fix_until_check_passes",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "动态工作流：循环修复直到检查通过或无进展",
+      "channel_or_note": "循环修复模式由动态 Workflow 工具编排"
+    },
+    {
+      "source_id": "doc_workflow_parallel_file_migration",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "动态工作流：隔离副本并行迁移多文件",
+      "channel_or_note": "隔离并行迁移模式由动态 Workflow 工具编排"
+    },
+    {
+      "source_id": "doc_workflow_review_changed_files_one_summary",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "动态工作流：逐文件评审并汇总去重排名",
+      "channel_or_note": "汇总评审模式由动态 Workflow 工具编排"
+    },
+    {
+      "source_id": "doc_workflow_research_topic_parallel_sources",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "动态工作流：跨公开来源并行调研同一主题",
+      "channel_or_note": "并行来源调研模式由动态 Workflow 工具编排"
+    },
+    {
+      "source_id": "doc_workflow_find_issues_until_list_stops",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "动态工作流：轮次搜索直到问题清单不再增长",
+      "channel_or_note": "轮次搜索停止规则由动态 Workflow 工具编排"
+    },
+    {
+      "source_id": "doc_workflow_size_guideline",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "source_label": "工作流代理规模指引（size guideline）",
+      "channel_or_note": "规模指引作用于工作流生成阶段的代理数量选择"
+    },
+    {
+      "source_id": "doc_workflow_disable_scope",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_cloud_session_scope",
+      "target_label": "云会话设置可达范围",
+      "source_label": "动态工作流关闭范围：个人 / 托管组织设置",
+      "channel_or_note": "组织级关闭边界与托管设置作用域一致"
+    },
+    {
+      "source_id": "doc_action_mode_detection_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "ci_mode_interactive",
+      "target_label": "Action 交互模式（@claude 触发短语）",
+      "source_label": "GitHub Action 自动识别交互模式与自动化模式",
+      "channel_or_note": "模式识别补充既有交互模式与自动化模式划分"
+    },
+    {
+      "source_id": "doc_action_mode_detection_boundary",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "ci_trigger_write_access",
+      "target_label": "触发者写权限检查",
+      "source_label": "GitHub Action 自动识别交互模式与自动化模式",
+      "channel_or_note": "无论哪种模式，触发者写权限检查都先于代理运行"
+    },
+    {
+      "source_id": "doc_action_beta_to_v1_upgrade",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "claude_code_action",
+      "target_label": "anthropics/claude-code-action",
+      "source_label": "GitHub Action beta 到 v1 升级：移除 mode 输入",
+      "channel_or_note": "升级规则作用于 GitHub Action 仓库引用"
+    },
+    {
+      "source_id": "doc_action_beta_to_v1_upgrade",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "ci_action_params",
+      "target_label": "Action 常用输入参数集",
+      "source_label": "GitHub Action beta 到 v1 升级：移除 mode 输入",
+      "channel_or_note": "旧 mode 输入被自动模式检测替代，参数迁移需同步核对"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_routine_api_trigger",
+      "target_label": "定时任务 API trigger：外部程序调用触发运行",
+      "source_label": "CIIntegration",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_routine_github_trigger",
+      "target_label": "定时任务 GitHub trigger：仓库事件触发运行",
+      "source_label": "CIIntegration",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_routine_repo_branch_permission_boundary",
+      "target_label": "定时任务仓库与分支权限边界",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Protocol",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_routine_connected_connectors",
+      "target_label": "定时任务使用的已连接 claude.ai 连接器",
+      "source_label": "Protocol",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_remote_trusted_devices",
+      "target_label": "Remote Control Trusted Devices 受信设备登记边界",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Surface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_desktop_code_tab_surface",
+      "target_label": "Claude Desktop Code tab 会话界面",
+      "source_label": "Surface",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Product",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_desktop_platform_installers",
+      "target_label": "Claude Desktop 平台安装包：macOS / Windows / Linux beta",
+      "source_label": "Product",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_hosting_deployment",
+      "target_label": "Agent SDK Hosting：宿主应用部署位置",
+      "source_label": "AgentSDK",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_secure_deployment",
+      "target_label": "Agent SDK Securely deploying AI agents 部署安全边界",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_checkpoint_external_changes_not_tracked",
+      "target_label": "检查点边界：外部与并发会话改动不被跟踪",
+      "source_label": "Session",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_routine_api_trigger",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "sched_cloud",
+      "target_label": "云端定时任务 Cloud Scheduled Tasks",
+      "source_label": "定时任务 API trigger：外部程序调用触发运行",
+      "channel_or_note": "API 触发作用于云端定时任务运行"
+    },
+    {
+      "source_id": "doc_routine_github_trigger",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "sched_cloud",
+      "target_label": "云端定时任务 Cloud Scheduled Tasks",
+      "source_label": "定时任务 GitHub trigger：仓库事件触发运行",
+      "channel_or_note": "GitHub 触发作用于云端定时任务运行"
+    },
+    {
+      "source_id": "doc_routine_github_trigger",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "tool_cron_remote",
+      "target_label": "RemoteTrigger 云端定时任务工具",
+      "source_label": "定时任务 GitHub trigger：仓库事件触发运行",
+      "channel_or_note": "仓库事件触发与远程任务触发工具口径衔接"
+    },
+    {
+      "source_id": "doc_routine_repo_branch_permission_boundary",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_routine_github_trigger",
+      "target_label": "定时任务 GitHub trigger：仓库事件触发运行",
+      "source_label": "定时任务仓库与分支权限边界",
+      "channel_or_note": "GitHub 触发运行先受仓库与分支权限边界约束"
+    },
+    {
+      "source_id": "doc_routine_connected_connectors",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "doc_routine_api_trigger",
+      "target_label": "定时任务 API trigger：外部程序调用触发运行",
+      "source_label": "定时任务使用的已连接 claude.ai 连接器",
+      "channel_or_note": "任务运行可使用已连接连接器读取或写入外部服务"
+    },
+    {
+      "source_id": "doc_routine_connected_connectors",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "doc_routine_github_trigger",
+      "target_label": "定时任务 GitHub trigger：仓库事件触发运行",
+      "source_label": "定时任务使用的已连接 claude.ai 连接器",
+      "channel_or_note": "GitHub 触发的任务同样受连接器配置范围约束"
+    },
+    {
+      "source_id": "doc_remote_trusted_devices",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "chan_remote_control",
+      "target_label": "Remote Control 跨设备会话遥控",
+      "source_label": "Remote Control Trusted Devices 受信设备登记边界",
+      "channel_or_note": "受信设备登记是 Remote Control 连接安全边界的一部分"
+    },
+    {
+      "source_id": "doc_desktop_code_tab_surface",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "source_label": "Claude Desktop Code tab 会话界面",
+      "channel_or_note": "Code tab 是桌面应用内的 Claude Code 会话表面"
+    },
+    {
+      "source_id": "doc_desktop_platform_installers",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "source_label": "Claude Desktop 平台安装包：macOS / Windows / Linux beta",
+      "channel_or_note": "平台安装包分发桌面应用表面；安装包本身为专有分发制品"
+    },
+    {
+      "source_id": "doc_sdk_hosting_deployment",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "source_label": "Agent SDK Hosting：宿主应用部署位置",
+      "channel_or_note": "Hosting 部署主题挂靠 Python Agent SDK 锚点；TypeScript SDK 同理适用"
+    },
+    {
+      "source_id": "doc_sdk_secure_deployment",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "source_label": "Agent SDK Securely deploying AI agents 部署安全边界",
+      "channel_or_note": "生产部署安全边界约束 SDK 代理宿主应用"
+    },
+    {
+      "source_id": "doc_checkpoint_external_changes_not_tracked",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "session_checkpoint",
+      "target_label": "检查点回溯 Checkpointing",
+      "source_label": "检查点边界：外部与并发会话改动不被跟踪",
+      "channel_or_note": "外部改动排除在检查点跟踪与恢复范围之外"
+    },
+    {
+      "source_id": "doc_checkpoint_external_changes_not_tracked",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "checkpoint_limits",
+      "target_label": "检查点追踪边界：Bash/子代理/外部改动不完整还原",
+      "source_label": "检查点边界：外部与并发会话改动不被跟踪",
+      "channel_or_note": "补充既有检查点限制中外部改动不完整还原的口径"
     }
   ],
   "boundaries": [
@@ -47766,17 +49130,2538 @@
       "risk": "把协议兼容、模型选择或厂商目录位置误写成官方认证、性能背书、开源授权或排名推荐；混入私有实现和未公开路线图。"
     }
   ],
-  "derived_relations": [],
+  "derived_relations": [
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_openai_gpt_codex",
+      "target_label": "OpenAI GPT / Codex Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_anthropic",
+      "source_label": "Anthropic",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_service_claude",
+      "target_label": "Claude Model / Managed Model Channel",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_google",
+      "source_label": "Google AI / Gemini",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_gemini_series",
+      "target_label": "Google Gemini Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_moonshot",
+      "source_label": "Moonshot AI · Kimi",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_kimi_series",
+      "target_label": "Kimi Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_qwen_series",
+      "target_label": "Qwen Model Service on DashScope / Model Studio",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_deepseek",
+      "source_label": "DeepSeek",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_deepseek_series",
+      "target_label": "DeepSeek Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_zhipu",
+      "source_label": "Zhipu AI · GLM",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_glm_series",
+      "target_label": "GLM Model Service on Zhipu Open Platform",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_tencent",
+      "source_label": "Tencent Cloud · Hunyuan",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_hunyuan_series",
+      "target_label": "Tencent Hunyuan Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_minimax",
+      "source_label": "MiniMax",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_minimax_series",
+      "target_label": "MiniMax M-Series Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_bytedance",
+      "source_label": "ByteDance · Doubao / Volcengine Ark",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_doubao_series",
+      "target_label": "Doubao Model Service on Volcengine Ark",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_meta",
+      "source_label": "Meta AI · Llama",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_meta_llama",
+      "target_label": "Meta Llama Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_mistral",
+      "source_label": "Mistral AI",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_mistral",
+      "target_label": "Mistral AI Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_xai",
+      "source_label": "xAI · Grok",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_xai_grok",
+      "target_label": "xAI Grok Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_cohere",
+      "source_label": "Cohere",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_cohere",
+      "target_label": "Cohere Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "vendor_aws_bedrock",
+      "source_label": "Amazon Web Services · Bedrock / Nova",
+      "source_class": "Vendor",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "model_aws_bedrock_nova",
+      "target_label": "Amazon Bedrock / Nova Model Service",
+      "target_class": "ModelService",
+      "derived_by_rule": "vendor-offers-model-service",
+      "channel_or_note": "Vendor offers the model service exposed through this product line."
+    },
+    {
+      "source_id": "model_openai_gpt_codex",
+      "source_label": "OpenAI GPT / Codex Model Service",
+      "source_class": "ModelService",
+      "relation": "communicates_with",
+      "relation_label": "communicates_with",
+      "target_id": "product_openai_codex",
+      "target_label": "OpenAI Codex Agent Surfaces",
+      "target_class": "CodingAgent",
+      "derived_by_rule": "agent-uses-model-backend",
+      "channel_or_note": "Coding agent reaches the model service recorded as its backend."
+    },
+    {
+      "source_id": "model_gemini_series",
+      "source_label": "Google Gemini Model Service",
+      "source_class": "ModelService",
+      "relation": "communicates_with",
+      "relation_label": "communicates_with",
+      "target_id": "product_gemini_cli",
+      "target_label": "Gemini CLI",
+      "target_class": "CodingAgent",
+      "derived_by_rule": "agent-uses-model-backend",
+      "channel_or_note": "Coding agent reaches the model service recorded as its backend."
+    },
+    {
+      "source_id": "managed_agents",
+      "source_label": "Managed Agents 托管代理",
+      "source_class": "Product",
+      "relation": "communicates_with",
+      "relation_label": "communicates_with",
+      "target_id": "sdk_comparison_cli_client_managed",
+      "target_label": "Agent SDK / CLI / Client SDK / Managed Agents 选型比较",
+      "target_class": "Product",
+      "derived_by_rule": "agent-uses-model-backend",
+      "channel_or_note": "Coding agent reaches the model service recorded as its backend."
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "source_class": "Product",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "source_class": "Product",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "agent_sdk_python",
+      "source_label": "Claude Agent SDK (Python wrapper)",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "agent_sdk_python",
+      "source_label": "Claude Agent SDK (Python wrapper)",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "agent_sdk_typescript",
+      "source_label": "Claude Agent SDK (TypeScript)",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "agent_sdk_typescript",
+      "source_label": "Claude Agent SDK (TypeScript)",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "claude_code_action",
+      "source_label": "anthropics/claude-code-action",
+      "source_class": "CIIntegration",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "claude_code_action",
+      "source_label": "anthropics/claude-code-action",
+      "source_class": "CIIntegration",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "chan_channels",
+      "source_label": "Channels 事件接入通道",
+      "source_class": "Product",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "chan_channels",
+      "source_label": "Channels 事件接入通道",
+      "source_class": "Product",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cli_subprocess_mode",
+      "source_label": "CLI 子进程调用模式（-p / JSON 输出）",
+      "source_class": "Surface",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cli_subprocess_mode",
+      "source_label": "CLI 子进程调用模式（-p / JSON 输出）",
+      "source_class": "Surface",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_disconnect",
+      "source_label": "MCP 断线通知与自动重连放弃提示",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_disconnect",
+      "source_label": "MCP 断线通知与自动重连放弃提示",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_transport_stdio",
+      "source_label": "MCP stdio 本地进程传输",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_transport_stdio",
+      "source_label": "MCP stdio 本地进程传输",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_transport_http_sse_ws",
+      "source_label": "MCP HTTP / SSE / WebSocket 远程传输",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_transport_http_sse_ws",
+      "source_label": "MCP HTTP / SSE / WebSocket 远程传输",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_roots_list",
+      "source_label": "MCP roots/list 工作目录边界请求",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_roots_list",
+      "source_label": "MCP roots/list 工作目录边界请求",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_code_as_server",
+      "source_label": "claude mcp serve 将 Claude Code 自身作为 MCP Server",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_code_as_server",
+      "source_label": "claude mcp serve 将 Claude Code 自身作为 MCP Server",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "sdk_external_tools_mcp",
+      "source_label": "SDK 外接 MCP 工具能力",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "sdk_external_tools_mcp",
+      "source_label": "SDK 外接 MCP 工具能力",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cli_cmd_mcp_login",
+      "source_label": "claude mcp login MCP Server OAuth 登录",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cli_cmd_mcp_login",
+      "source_label": "claude mcp login MCP Server OAuth 登录",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_connection_status",
+      "source_label": "MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked）",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_connection_status",
+      "source_label": "MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked）",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_oauth_signin",
+      "source_label": "MCP OAuth 浏览器登录流程与静态 Token Header 备选",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_oauth_signin",
+      "source_label": "MCP OAuth 浏览器登录流程与静态 Token Header 备选",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_cmd_remove",
+      "source_label": "claude mcp remove 服务器移除命令",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_cmd_remove",
+      "source_label": "claude mcp remove 服务器移除命令",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "chan_webhook_receiver",
+      "source_label": "频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "chan_webhook_receiver",
+      "source_label": "频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "flag_environment",
+      "source_label": "--environment 自托管云环境会话 ID",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "flag_environment",
+      "source_label": "--environment 自托管云环境会话 ID",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_discovery_cache",
+      "source_label": "MCP 服务器发现缓存（cached 状态）",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_discovery_cache",
+      "source_label": "MCP 服务器发现缓存（cached 状态）",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_list_changed",
+      "source_label": "MCP list_changed 动态工具更新通知",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_list_changed",
+      "source_label": "MCP list_changed 动态工具更新通知",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_protocol_generation",
+      "source_label": "MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_protocol_generation",
+      "source_label": "MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "perm_mcp_rule_pattern",
+      "source_label": "MCP 工具规则命名：mcp__server__tool 与通配符",
+      "source_class": "PermissionMode",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "perm_mcp_rule_pattern",
+      "source_label": "MCP 工具规则命名：mcp__server__tool 与通配符",
+      "source_class": "PermissionMode",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "tool_list_mcp_resources",
+      "source_label": "ListMcpResourcesTool MCP 资源列表工具",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "tool_list_mcp_resources",
+      "source_label": "ListMcpResourcesTool MCP 资源列表工具",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "tool_read_mcp_resource",
+      "source_label": "ReadMcpResourceTool MCP 资源读取工具",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "tool_read_mcp_resource",
+      "source_label": "ReadMcpResourceTool MCP 资源读取工具",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_plugin_install_config",
+      "source_label": "plugin install --config 安装期配置捆绑 MCP 服务器",
+      "source_class": "Plugin",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_plugin_install_config",
+      "source_label": "plugin install --config 安装期配置捆绑 MCP 服务器",
+      "source_class": "Plugin",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "setting_max_mcp_desc_len",
+      "source_label": "CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "setting_max_mcp_desc_len",
+      "source_label": "CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_bare_elicitation_capability",
+      "source_label": "MCP bareElicitationCapability 配置项（URL 提示兼容）",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_bare_elicitation_capability",
+      "source_label": "MCP bareElicitationCapability 配置项（URL 提示兼容）",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_always_load_false",
+      "source_label": "MCP alwaysLoad:false 服务器首回合不阻塞等待",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_always_load_false",
+      "source_label": "MCP alwaysLoad:false 服务器首回合不阻塞等待",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_apps_ui_resource",
+      "source_label": "MCP Apps UI 资源（宿主应用渲染页面，不列入资源枚举）",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_apps_ui_resource",
+      "source_label": "MCP Apps UI 资源（宿主应用渲染页面，不列入资源枚举）",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cfg_model_overrides",
+      "source_label": "modelOverrides 模型 ID 到提供商 ID 映射",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cfg_model_overrides",
+      "source_label": "modelOverrides 模型 ID 到提供商 ID 映射",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_oauth_reauth",
+      "source_label": "工具调用中 MCP 追加 OAuth 作用域的重新授权提示",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_oauth_reauth",
+      "source_label": "工具调用中 MCP 追加 OAuth 作用域的重新授权提示",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_validate_checks",
+      "source_label": "plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL）",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_validate_checks",
+      "source_label": "plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL）",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_oauth_callback_port",
+      "source_label": "MCP OAuth 本地回调端口绑定失败处理",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_oauth_callback_port",
+      "source_label": "MCP OAuth 本地回调端口绑定失败处理",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_url_done_prompt",
+      "source_label": "MCP URL 提示等待“完成后继续”确认",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_url_done_prompt",
+      "source_label": "MCP URL 提示等待“完成后继续”确认",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_403_scope",
+      "source_label": "MCP 403 insufficient_scope 错误命名缺失权限",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_403_scope",
+      "source_label": "MCP 403 insufficient_scope 错误命名缺失权限",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_protocol_elicit_20260728",
+      "source_label": "MCP 2026-07-28 协议 URL-mode 引导",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_protocol_elicit_20260728",
+      "source_label": "MCP 2026-07-28 协议 URL-mode 引导",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_progress_background",
+      "source_label": "长时工具调用转后台后保留最新 MCP 进度通知",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_progress_background",
+      "source_label": "长时工具调用转后台后保留最新 MCP 进度通知",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_404_recover",
+      "source_label": "无状态远程 MCP Server 瞬时 404 后的可用性恢复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_404_recover",
+      "source_label": "无状态远程 MCP Server 瞬时 404 后的可用性恢复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_reconnect_all",
+      "source_label": "/mcp reconnect all 交互式终端批量重连命令",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_mcp_reconnect_all",
+      "source_label": "/mcp reconnect all 交互式终端批量重连命令",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_tools_after_off",
+      "source_label": "会话中途关闭 MCP 服务器后工具残留修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_tools_after_off",
+      "source_label": "会话中途关闭 MCP 服务器后工具残留修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_list_escape",
+      "source_label": "MCP 列表输出转义字符与换行清理修复",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_list_escape",
+      "source_label": "MCP 列表输出转义字符与换行清理修复",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_tool_proto_permission_ceiling",
+      "source_label": "__proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃",
+      "source_class": "SecurityBoundary",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_tool_proto_permission_ceiling",
+      "source_label": "__proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃",
+      "source_class": "SecurityBoundary",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_serve_agent_registry",
+      "source_label": "`claude mcp serve` Agent 工具子代理注册表修复",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_serve_agent_registry",
+      "source_label": "`claude mcp serve` Agent 工具子代理注册表修复",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "setting_mcp_connection_timeout_env",
+      "source_label": "MCP 连接阻塞模式与连接超时环境变量",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "setting_mcp_connection_timeout_env",
+      "source_label": "MCP 连接阻塞模式与连接超时环境变量",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_openai_codex",
+      "source_label": "OpenAI Codex Agent Surfaces",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_openai_codex",
+      "source_label": "OpenAI Codex Agent Surfaces",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_copilot_cli",
+      "source_label": "GitHub Copilot CLI",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_copilot_cli",
+      "source_label": "GitHub Copilot CLI",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_skills_from_mcp_beta",
+      "source_label": "MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill）",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "feat_skills_from_mcp_beta",
+      "source_label": "MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill）",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_sdk_entry_skipped_warning",
+      "source_label": "type: sdk MCP 条目跳过并告警规则",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_sdk_entry_skipped_warning",
+      "source_label": "type: sdk MCP 条目跳过并告警规则",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_connector_protocol_version_reconnect",
+      "source_label": "MCP 连接器协议版本切换重复调用与重连修复",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_connector_protocol_version_reconnect",
+      "source_label": "MCP 连接器协议版本切换重复调用与重连修复",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_tool_search_bare_name",
+      "source_label": "MCP 工具裸名搜索匹配规则",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_tool_search_bare_name",
+      "source_label": "MCP 工具裸名搜索匹配规则",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_list_changed_loop_cpu",
+      "source_label": "MCP list_changed 通知紧循环高 CPU 修复",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_list_changed_loop_cpu",
+      "source_label": "MCP list_changed 通知紧循环高 CPU 修复",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_tool_org_blocked_warning_icon",
+      "source_label": "/mcp 工具列表组织阻断工具警告图标",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_tool_org_blocked_warning_icon",
+      "source_label": "/mcp 工具列表组织阻断工具警告图标",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_subagent_reloaded_mcp_tool_definitions_cache",
+      "source_label": "恢复子代理与队友重载 MCP 工具定义缓存修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_subagent_reloaded_mcp_tool_definitions_cache",
+      "source_label": "恢复子代理与队友重载 MCP 工具定义缓存修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_oauth_scope_reauth_prompt",
+      "source_label": "工具调用期间 MCP 服务器请求更多 OAuth scope 时触发重新认证提示",
+      "source_class": "PermissionMode",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "mcp_oauth_scope_reauth_prompt",
+      "source_label": "工具调用期间 MCP 服务器请求更多 OAuth scope 时触发重新认证提示",
+      "source_class": "PermissionMode",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_403_insufficient_scope_error_naming_permission",
+      "source_label": "MCP 403 权限不足错误命名缺失权限并指向重认证",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_403_insufficient_scope_error_naming_permission",
+      "source_label": "MCP 403 权限不足错误命名缺失权限并指向重认证",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_error_credential_value_bearer_basic",
+      "source_label": "MCP 错误信息不泄露 Bearer/Basic 凭证值",
+      "source_class": "SecurityBoundary",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_error_credential_value_bearer_basic",
+      "source_label": "MCP 错误信息不泄露 Bearer/Basic 凭证值",
+      "source_class": "SecurityBoundary",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_connectors_no_tools_after_old_handshake_drop",
+      "source_label": "旧握手丢弃后 MCP 连接器不列工具修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_connectors_no_tools_after_old_handshake_drop",
+      "source_label": "旧握手丢弃后 MCP 连接器不列工具修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_repeat_mcp_signin_link_replaced",
+      "source_label": "重复 MCP 登录请求替换待处理链接修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_repeat_mcp_signin_link_replaced",
+      "source_label": "重复 MCP 登录请求替换待处理链接修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_usage_mcp_server_tool_call_crediting_connecting",
+      "source_label": "/usage 连接中 MCP 工具调用记账修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_usage_mcp_server_tool_call_crediting_connecting",
+      "source_label": "/usage 连接中 MCP 工具调用记账修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_server_disabled_mid_session_sdk_p_tools",
+      "source_label": "SDK/-p 会话中途关闭 MCP 服务器工具残留修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_server_disabled_mid_session_sdk_p_tools",
+      "source_label": "SDK/-p 会话中途关闭 MCP 服务器工具残留修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_list_get_escape_sequences_names_values",
+      "source_label": "MCP 命令输出服务器名称值换行转义序列修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_list_get_escape_sequences_names_values",
+      "source_label": "MCP 命令输出服务器名称值换行转义序列修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_meta_alwaysload_false_deferred",
+      "source_label": "工具 _meta alwaysLoad false 保持延迟加载",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_meta_alwaysload_false_deferred",
+      "source_label": "工具 _meta alwaysLoad false 保持延迟加载",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_prompts_resources_list_changed_notification",
+      "source_label": "MCP 提示与资源 list-changed 通知刷新修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_prompts_resources_list_changed_notification",
+      "source_label": "MCP 提示与资源 list-changed 通知刷新修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_streamable_http_mcp_per_server_timeout",
+      "source_label": "Streamable HTTP MCP 工具调用遵循服务器超时",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_streamable_http_mcp_per_server_timeout",
+      "source_label": "Streamable HTTP MCP 工具调用遵循服务器超时",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_http_legacy_sse_4xx_connect",
+      "source_label": "旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_http_legacy_sse_4xx_connect",
+      "source_label": "旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_cloud_session_first_turn_sdk_mcp_tools_connecting",
+      "source_label": "云会话首回合缺少连接中 SDK MCP 工具修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_cloud_session_first_turn_sdk_mcp_tools_connecting",
+      "source_label": "云会话首回合缺少连接中 SDK MCP 工具修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_signin_server_without_valid_url",
+      "source_label": "无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_signin_server_without_valid_url",
+      "source_label": "无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_plugin_details_declared_mcp_servers_plugin_json",
+      "source_label": "plugin details 展示 plugin.json 声明的 MCP 服务器数量",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_plugin_details_declared_mcp_servers_plugin_json",
+      "source_label": "plugin details 展示 plugin.json 声明的 MCP 服务器数量",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_cursor_agent",
+      "source_label": "Cursor Coding Agent and IDE Surface",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_cursor_agent",
+      "source_label": "Cursor Coding Agent and IDE Surface",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_cline_agent",
+      "source_label": "Cline Coding Agent",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_cline_agent",
+      "source_label": "Cline Coding Agent",
+      "source_class": "CodingAgent",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "source_class": "AgentSDK",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_mid_session_mcp_server_tools_removed",
+      "source_label": "会话中途关闭 MCP 服务器后移除其工具",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_mid_session_mcp_server_tools_removed",
+      "source_label": "会话中途关闭 MCP 服务器后移除其工具",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_managed_mcp_plugin_restriction_refusal",
+      "source_label": "托管设置限制 MCP 服务器为插件时拒绝手动添加",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_managed_mcp_plugin_restriction_refusal",
+      "source_label": "托管设置限制 MCP 服务器为插件时拒绝手动添加",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_resumed_subagent_mcp_definitions_not_rerendered",
+      "source_label": "恢复后的子代理不重复渲染 MCP 工具定义",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_resumed_subagent_mcp_definitions_not_rerendered",
+      "source_label": "恢复后的子代理不重复渲染 MCP 工具定义",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_hook_mcp_detail_narrow_value_wrap",
+      "source_label": "/hooks 与 /mcp 详情窄终端长值不覆盖下一行",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_hook_mcp_detail_narrow_value_wrap",
+      "source_label": "/hooks 与 /mcp 详情窄终端长值不覆盖下一行",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_workflow_mcp_list_paging_and_mouse",
+      "source_label": "/workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cap_workflow_mcp_list_paging_and_mouse",
+      "source_label": "/workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "skill_mcp_server_publish",
+      "source_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "source_class": "Skill",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "skill_mcp_server_publish",
+      "source_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "source_class": "Skill",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_subagent_resume_mcp_definition_prompt_cache",
+      "source_label": "已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_subagent_resume_mcp_definition_prompt_cache",
+      "source_label": "已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_task_handle_long_id_1024",
+      "source_label": "MCP 任务句柄长 ID（≤1024 字符）支持修复",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_task_handle_long_id_1024",
+      "source_label": "MCP 任务句柄长 ID（≤1024 字符）支持修复",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_malformed_reply_hang_timeout",
+      "source_label": "本地/WebSocket MCP 畸形回复挂起超时修复",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_malformed_reply_hang_timeout",
+      "source_label": "本地/WebSocket MCP 畸形回复挂起超时修复",
+      "source_class": "Tool",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "entry_2_1_289_mcp_alwaysload_defer_tool_search",
+      "source_label": "MCP alwaysLoad false defers tool definitions behind tool search",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "entry_2_1_289_mcp_alwaysload_defer_tool_search",
+      "source_label": "MCP alwaysLoad false defers tool definitions behind tool search",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_local_mcp_server_stdout_freeze_ctrlc",
+      "source_label": "本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_local_mcp_server_stdout_freeze_ctrlc",
+      "source_label": "本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_sse_stream_reconnect_tool_hang",
+      "source_label": "SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_sse_stream_reconnect_tool_hang",
+      "source_label": "SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_remote_http_server",
+      "source_label": "MCP remote HTTP server installation option",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_remote_http_server",
+      "source_label": "MCP remote HTTP server installation option",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_remote_sse_server",
+      "source_label": "MCP remote SSE server installation option",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_remote_sse_server",
+      "source_label": "MCP remote SSE server installation option",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_oauth_preconfigured_client",
+      "source_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_oauth_preconfigured_client",
+      "source_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_oauth_metadata_override",
+      "source_label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_mcp_oauth_metadata_override",
+      "source_label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cli_flag_no_browser",
+      "source_label": "--no-browser",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cli_flag_no_browser",
+      "source_label": "--no-browser",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cli_flag_strict_mcp_config",
+      "source_label": "--strict-mcp-config",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "cli_flag_strict_mcp_config",
+      "source_label": "--strict-mcp-config",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_cache_invalidate_mcp",
+      "source_label": "MCP 服务器连接/移除使缓存失效",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "doc_cache_invalidate_mcp",
+      "source_label": "MCP 服务器连接/移除使缓存失效",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "improve_large_mcp_tool_results_memory_session_files",
+      "source_label": "大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "improve_large_mcp_tool_results_memory_session_files",
+      "source_label": "大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "change_mcp_alwaysload_false_meta_deferred_independently",
+      "source_label": "工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "change_mcp_alwaysload_false_meta_deferred_independently",
+      "source_label": "工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_add_config_write_failure_not_reported_success",
+      "source_label": "claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mcp_add_config_write_failure_not_reported_success",
+      "source_label": "claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch",
+      "source_label": "无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch",
+      "source_label": "无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存",
+      "source_class": "Protocol",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "chan_notification_payload",
+      "source_label": "频道通知载荷：content 事件体与 meta 路由属性",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "chan_notification_payload",
+      "source_label": "频道通知载荷：content 事件体与 meta 路由属性",
+      "source_class": "Capability",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    }
+  ],
   "reasoner_counts": {
-    "instances": 1660,
-    "relations": 3101,
+    "instances": 1700,
+    "relations": 3189,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 3283,
+    "warnings": 3374,
     "duplicate_relations": 0,
-    "derived_relations": 208,
+    "derived_relations": 210,
     "class_ancestor_edges": 31
   }
 }
