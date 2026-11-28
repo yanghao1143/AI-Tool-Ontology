@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>25</strong> 个类、<strong>1861</strong> 个实例、<strong>3451</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>1889</strong> 个实例、<strong>3508</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1378,6 +1378,12 @@
 <td>Structured output validation re-prompts and returns error after retry limit</td>
 <td>official-doc-derived</td>
 <td>Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes.</td>
+</tr>
+<tr>
+<td>doc_otel_per_call_env_options</td>
+<td>Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent SDK observability docs: telemetry configuration passes through the CLI child process environment. Process environment applies to every query; ClaudeAgentOptions.env in Python or options.env in TypeScript apply per call. Python env merges over inherited environment; TypeScript env replaces inherited environment, so pass ...process.env first.</td>
 </tr>
 </tbody>
 </table>
@@ -6610,6 +6616,36 @@
 <td>official-public-docs-derived</td>
 <td>Official worktree settings: <code>fresh</code> branches from the remote default branch for a clean tree; <code>head</code> branches from the current local HEAD and carries unpushed commits and feature-branch state. Inside a linked worktree, <code>head</code> resolves to that worktree's HEAD rather than the main checkout's HEAD.</td>
 </tr>
+<tr>
+<td>doc_otel_signal_exporters</td>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1.</td>
+</tr>
+<tr>
+<td>doc_otel_flush_short_lived</td>
+<td>OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent SDK observability docs: the CLI batches telemetry and exports on an interval; clean exit attempts a bounded flush, so slow collectors can still drop spans, and a process killed before shutdown loses buffered data. Metrics default to a 60-second export interval; traces and logs default to 5 seconds; OTEL_METRIC/LOGS/TRACES_EXPORT_INTERVAL can shorten them.</td>
+</tr>
+<tr>
+<td>doc_otel_exporter_diagnostics_stderr</td>
+<td>OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent SDK observability docs: unreachable or rejecting exporters fail silently by default and the agent continues while telemetry is dropped. CLAUDE_CODE_OTEL_DIAG_STDERR=1 surfaces exporter diagnostics; read them through the Python stderr callback or TypeScript stderr option. Requires Claude Code v2.1.179 or later.</td>
+</tr>
+<tr>
+<td>doc_headless_bare_mode</td>
+<td>--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery</td>
+<td>official-public-docs-derived</td>
+<td>Official headless docs: --bare reduces startup by skipping auto-discovery of hooks, skills, custom commands, subagents, installed plugins, MCP servers, auto memory and CLAUDE.md. It still reads settings files and permission rules; hooks and project MCP servers do not run. In bare mode the CLI never reads OAuth credentials or the system keychain; provider credentials for non-Anthropic providers still apply. It also limits system reminders and background tasks.</td>
+</tr>
+<tr>
+<td>doc_env_settings_file_application</td>
+<td>Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions</td>
+<td>official-public-docs-derived</td>
+<td>Official env-vars docs: shell variables last for the terminal session while a settings-file env block applies each claude launch. In most sessions the settings env value replaces the inherited shell value; between settings files, env follows settings precedence, and managed settings override user/project/local values. A running session reapplies changed settings env values, but features that read variables once at startup keep startup values until relaunch; removing a file entry does not unset a variable in the running session.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -7109,6 +7145,42 @@
 <td>official-public-docs-derived</td>
 <td>Official worktree settings: <code>worktree</code> blocks Edit and Write in the main checkout until a background session calls EnterWorktree; <code>none</code> lets background jobs edit the working copy directly. A session moved to the background with <code>←</code> or <code>/background</code> edits in place regardless of this key.</td>
 </tr>
+<tr>
+<td>doc_sandbox_filesystem_isolation</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>official-public-docs-derived</td>
+<td>Official sandboxing docs: sandboxed Bash/PowerShell/Monitor commands write to the working directory, added directories, and the per-user temp directory; default reads are broad except denied paths, while permissions.blockReadsOutsideWorkingDirectories narrows reads. filesystem.disabled turns the filesystem layer off but network isolation can remain.</td>
+</tr>
+<tr>
+<td>doc_sandbox_protected_paths</td>
+<td>Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store</td>
+<td>official-public-docs-derived</td>
+<td>Official sandboxing docs: within writable directories, the sandbox denies writes to loaded configuration/code paths such as .claude settings/skills/agents/commands/hooks, .mcp.json, workflows, scheduled tasks, shell startup files, .git hooks/config, bare-repository HEAD/objects/refs, and ~/.claude credential store. Permission rules protect before execution; this list applies to a running command.</td>
+</tr>
+<tr>
+<td>doc_sandbox_network_isolation</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>official-public-docs-derived</td>
+<td>Official sandboxing docs: sandboxed commands have no direct network route; Linux/WSL2 use a separate network namespace and macOS Seatbelt allows only the local sandbox proxy. The proxy checks requested hosts against allowed and denied domains; tools that ignore proxy variables, UDP/QUIC/HTTP3, and ICMP such as ping cannot leave the sandbox.</td>
+</tr>
+<tr>
+<td>doc_sandbox_os_enforcement</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>official-public-docs-derived</td>
+<td>Official sandboxing docs: enforcement uses operating-system security primitives: macOS Seatbelt; Linux and WSL2 bubblewrap. The same boundary applies to Bash, PowerShell, Monitor commands and child processes; it complements permission rules rather than replacing them.</td>
+</tr>
+<tr>
+<td>doc_sandbox_mask_credentials</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>official-public-docs-derived</td>
+<td>Official sandboxing docs: mask entries expose a per-session sentinel to the command; the sandbox proxy substitutes the real credential on approved outbound requests. Masking requires TLS termination, an allowed destination/injectHosts, and trusted user/managed/--settings scope; deny takes precedence over mask, and file masking behavior differs on macOS versus Linux/WSL2.</td>
+</tr>
+<tr>
+<td>doc_env_subprocess_scrub</td>
+<td>CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace</td>
+<td>official-public-docs-derived</td>
+<td>Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -7422,6 +7494,12 @@
 <td>.claude 目录文件参考（File reference）</td>
 <td>official-public-docs-derived</td>
 <td>官方 .claude 目录参考列明 CLAUDE.md、settings、hooks、skills、commands、subagents、workflows 与记忆文件的位置和职责。</td>
+</tr>
+<tr>
+<td>doc_sandbox_runtime_package</td>
+<td>@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process</td>
+<td>official-public-docs-derived</td>
+<td>Official sandboxing docs: Claude Code builds the built-in sandbox on the open-source @anthropic-ai/sandbox-runtime package; the package can also run on its own to wrap the Claude Code process. Public reference does not establish that Claude Code CLI source or model weights are open.</td>
 </tr>
 </tbody>
 </table>
@@ -9871,6 +9949,30 @@
 <td>official-public-docs-derived</td>
 <td>Official worktree workflow: an existing worktree with the requested name is opened instead of creating a new one. With the fresh base, it resets to the default branch only when sandbox write restrictions are absent, there are no uncommitted or untracked changes, it remains on its created branch, and it has no own commits or a merged remote-branch-deleted state; otherwise it reopens at its old tip.</td>
 </tr>
+<tr>
+<td>doc_cross_session_idle_notice</td>
+<td>notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope</td>
+<td>official-public-docs-derived</td>
+<td>Official messaging docs: SendMessage can subscribe notify_when_idle so another local session sends one notice when it next goes idle or exits. A standalone subscription starts no turn or watched-session token spend; if the watched session is already idle the notice arrives immediately. Subscriptions expire after 12 hours, inbound controls apply to notices, and only the main conversation on this machine can subscribe to local sessions.</td>
+</tr>
+<tr>
+<td>doc_headless_background_wait_exit</td>
+<td>claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups</td>
+<td>official-public-docs-derived</td>
+<td>Official headless docs: after the turn finishes and stdin closes, a -p run can remain open for background commands, background subagents/workflows, Monitor watches and pending /loop wakeups. Unless a started background command still runs, Claude Code stops remaining work after a default 10-minute continuous idle wait and drops the partial result; CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS changes the ceiling, with 0 disabling it. MCP backgrounded tasks/calls are not waited on.</td>
+</tr>
+<tr>
+<td>doc_headless_sigterm_exit</td>
+<td>SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks</td>
+<td>official-public-docs-derived</td>
+<td>Official headless docs: SIGTERM stops a claude -p run with exit code 143, leaves the in-progress turn unfinished with no recorded result, terminates still-running Bash process trees, then runs SessionEnd hooks and exits. No new tool call, model request, or non-SessionEnd hook starts during exit. Use SIGINT or the Agent SDK interrupt() to end the turn instead; resume keeps the interrupted turn by default unless CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1 continues it.</td>
+</tr>
+<tr>
+<td>doc_headless_deleted_working_directory</td>
+<td>Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored</td>
+<td>official-public-docs-derived</td>
+<td>Official headless docs: if the working directory of a claude -p or Agent SDK session is deleted mid-session, the session keeps running. When a turn starts while the directory is missing, a warning appears in stream-json output; shell commands fail until the directory exists again.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -10225,6 +10327,12 @@
 <td>Agent Teams 先研究评审再实施的团队序列（research and review first）</td>
 <td>official-public-document-entry</td>
 <td>官方建议从研究与评审类队友起步，先收集上下文和评估方案，再让实现队友动手；条目记录阶段顺序，不预设模型组合或内部提示。</td>
+</tr>
+<tr>
+<td>doc_large_codebase_per_directory_skills</td>
+<td>Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob</td>
+<td>official-public-docs-derived</td>
+<td>Official large-codebase docs: a subdirectory can define package-scoped skills under its .claude/skills directory, committed beside that area’s code; Claude loads a relevant skill on demand. A repository-root skill can instead be scoped to matching files with the paths frontmatter glob. Skills loaded from --add-dir follow the documented additional-directory skill/CLAUDE.md boundary.</td>
 </tr>
 </tbody>
 </table>
@@ -32218,6 +32326,348 @@
 <td>集成关联</td>
 <td>WorktreeRemove 工作树移除事件</td>
 <td>Non-git VCS cleanup hangs on the existing WorktreeRemove hook anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>instance of</td>
+<td>Sandbox custom localhost proxy ports and corporate upstream proxy configuration</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>instance of</td>
+<td>Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>RepositoryArtifact</td>
+<td>instance of</td>
+<td>@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>instance of</td>
+<td>Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>IntegrationArtifact</td>
+<td>instance of</td>
+<td>Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>isolatePeerMachines: explicit approval required before messages leave this machine</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>instance of</td>
+<td>notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>instance of</td>
+<td>claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>instance of</td>
+<td>SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>instance of</td>
+<td>Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>MemoryContext</td>
+<td>instance of</td>
+<td>Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>instance of</td>
+<td>Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>instance of</td>
+<td>Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>文件系统隔离作用于 CLI 启动的 Bash/PowerShell/Monitor 命令及其子进程</td>
+</tr>
+<tr>
+<td>Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store</td>
+<td>受边界约束</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>受保护路径是可写目录内的文件系统写入限制补充层</td>
+</tr>
+<tr>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>集成</td>
+<td>Sandbox filesystem isolation: write/read paths and per-user temp directory</td>
+<td>网络隔离与文件系统隔离共同构成沙箱边界；协议与代理变量在网络层生效</td>
+</tr>
+<tr>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>受边界约束</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>操作系统原语强制执行网络与文件系统边界</td>
+</tr>
+<tr>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>受边界约束</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>凭据替换依赖沙箱代理在允许出站连接上工作，并受网络允许域约束</td>
+</tr>
+<tr>
+<td>Sandbox custom localhost proxy ports and corporate upstream proxy configuration</td>
+<td>集成</td>
+<td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>自定义 localhost 代理端口或企业上游代理替换/承载内置沙箱代理链路</td>
+</tr>
+<tr>
+<td>Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions</td>
+<td>受边界约束</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>排除命令在 OS 沙箱之外运行，是受权限规则约束的例外通道</td>
+</tr>
+<tr>
+<td>Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution</td>
+<td>受边界约束</td>
+<td>Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions</td>
+<td>沙箱不可用时的启动拒绝策略与排除命令例外同属沙箱可用性治理</td>
+</tr>
+<tr>
+<td>Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter</td>
+<td>依赖</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>Linux/WSL2 隔离原语依赖 bubblewrap、socat 与可选 seccomp 组件</td>
+</tr>
+<tr>
+<td>@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process</td>
+<td>捆绑</td>
+<td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
+<td>内置沙箱构建于公开引用的 sandbox-runtime 包，该包也可单独包裹 Claude Code 进程</td>
+</tr>
+<tr>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>集成</td>
+<td>Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control</td>
+<td>指标、日志事件与追踪信号属于既有 OTel 链路关联、终端用户归因和导出控制的观测能力组</td>
+</tr>
+<tr>
+<td>Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration</td>
+<td>集成</td>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>Python Agent SDK 的 ClaudeAgentOptions.env 提供每次调用的遥测配置入口</td>
+</tr>
+<tr>
+<td>Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration</td>
+<td>集成</td>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>TypeScript Agent SDK 的 options.env 提供每次调用的遥测配置入口，且需先展开 process.env</td>
+</tr>
+<tr>
+<td>OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss</td>
+<td>依赖</td>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>短生命周期调用的缓冲导出与间隔变量依赖三类 OTel 信号导出机制</td>
+</tr>
+<tr>
+<td>OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback</td>
+<td>受边界约束</td>
+<td>OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss</td>
+<td>导出诊断用于观察失败/丢弃的遥测，与短任务缓冲丢失边界相关</td>
+</tr>
+<tr>
+<td>Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>每会话收件箱套接字由 CLI 会话绑定并通过状态行与环境变量暴露</td>
+</tr>
+<tr>
+<td>crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules</td>
+<td>受边界约束</td>
+<td>Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary</td>
+<td>入站 accept/hold/refuse 规则应用于到达收件箱套接字的消息</td>
+</tr>
+<tr>
+<td>isolatePeerMachines: explicit approval required before messages leave this machine</td>
+<td>受边界约束</td>
+<td>crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules</td>
+<td>跨机器审批隔离是入站消息控制之外的出站机器范围边界</td>
+</tr>
+<tr>
+<td>Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply</td>
+<td>受边界约束</td>
+<td>crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules</td>
+<td>入站消息不能替代用户同意；接收会话自身权限规则继续约束其动作</td>
+</tr>
+<tr>
+<td>notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope</td>
+<td>通信</td>
+<td>Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary</td>
+<td>空闲通知经由会话间消息通道与收件箱套接字投递</td>
+</tr>
+<tr>
+<td>--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>--bare 是非交互 CLI 启动模式，跳过自动发现并保留设置与权限规则读取</td>
+</tr>
+<tr>
+<td>claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups</td>
+<td>集成</td>
+<td>--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery</td>
+<td>非交互运行退出时等待后台任务；bare 模式同时关闭后台任务等可用特性</td>
+</tr>
+<tr>
+<td>SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks</td>
+<td>受边界约束</td>
+<td>claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups</td>
+<td>SIGTERM 退出中断后台等待流程并按会话结束钩子生命周期处理</td>
+</tr>
+<tr>
+<td>Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored</td>
+<td>受边界约束</td>
+<td>SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks</td>
+<td>工作目录删除后的继续运行边界与非交互会话退出/恢复行为同属会话生命周期</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace</td>
+<td>受边界约束</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>子进程环境凭据清除与沙箱凭据遮蔽共同保护出站请求和子进程环境</td>
+</tr>
+<tr>
+<td>Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>设置文件 env 块、shell 变量、CLI 参数与会话命令共同决定 CLI 启动配置</td>
+</tr>
+<tr>
+<td>Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes</td>
+<td>集成</td>
+<td>Monorepo / 大型仓库概览流程</td>
+<td>分层 CLAUDE.md 是大型仓库工作流中按目录聚焦约定的记忆上下文方案</td>
+</tr>
+<tr>
+<td>Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups</td>
+<td>受边界约束</td>
+<td>Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes</td>
+<td>读取缩减规则保护相关目录记忆上下文不被生成代码、vendor 代码占用</td>
+</tr>
+<tr>
+<td>Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob</td>
+<td>集成</td>
+<td>Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes</td>
+<td>按目录技能与分层 CLAUDE.md 一同提供包级约定加载</td>
 </tr>
 </tbody>
 </table>

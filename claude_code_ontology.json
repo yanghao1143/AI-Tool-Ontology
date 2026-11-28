@@ -22832,6 +22832,525 @@
         "replaced_default": "git worktree",
         "worktreeinclude_processed": false
       }
+    },
+    {
+      "id": "doc_sandbox_filesystem_isolation",
+      "class": "SecurityBoundary",
+      "label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: sandboxed Bash/PowerShell/Monitor commands write to the working directory, added directories, and the per-user temp directory; default reads are broad except denied paths, while permissions.blockReadsOutsideWorkingDirectories narrows reads. filesystem.disabled turns the filesystem layer off but network isolation can remain.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "layer": "filesystem isolation",
+        "scope": "Bash, PowerShell, Monitor commands and child processes",
+        "settings": [
+          "filesystem.allowWrite",
+          "filesystem.denyWrite",
+          "filesystem.denyRead",
+          "filesystem.allowRead",
+          "filesystem.disabled"
+        ]
+      }
+    },
+    {
+      "id": "doc_sandbox_protected_paths",
+      "class": "SecurityBoundary",
+      "label": "Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: within writable directories, the sandbox denies writes to loaded configuration/code paths such as .claude settings/skills/agents/commands/hooks, .mcp.json, workflows, scheduled tasks, shell startup files, .git hooks/config, bare-repository HEAD/objects/refs, and ~/.claude credential store. Permission rules protect before execution; this list applies to a running command.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "protection_groups": [
+          "project settings and agent directories",
+          "shell startup and IDE config",
+          "bare Git metadata",
+          "~/.claude and credential store"
+        ]
+      }
+    },
+    {
+      "id": "doc_sandbox_network_isolation",
+      "class": "SecurityBoundary",
+      "label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: sandboxed commands have no direct network route; Linux/WSL2 use a separate network namespace and macOS Seatbelt allows only the local sandbox proxy. The proxy checks requested hosts against allowed and denied domains; tools that ignore proxy variables, UDP/QUIC/HTTP3, and ICMP such as ping cannot leave the sandbox.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "proxy_variables": [
+          "HTTP_PROXY",
+          "HTTPS_PROXY",
+          "ALL_PROXY"
+        ],
+        "settings": [
+          "network.allowedDomains",
+          "network.deniedDomains",
+          "network.strictAllowlist",
+          "network.allowManagedDomainsOnly"
+        ]
+      }
+    },
+    {
+      "id": "doc_sandbox_os_enforcement",
+      "class": "SecurityBoundary",
+      "label": "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: enforcement uses operating-system security primitives: macOS Seatbelt; Linux and WSL2 bubblewrap. The same boundary applies to Bash, PowerShell, Monitor commands and child processes; it complements permission rules rather than replacing them.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "primitives": {
+          "macOS": "Seatbelt",
+          "Linux/WSL2": "bubblewrap"
+        },
+        "boundary_note": "OS enforcement on the running process; permission rules decide before a tool runs"
+      }
+    },
+    {
+      "id": "doc_sandbox_mask_credentials",
+      "class": "SecurityBoundary",
+      "label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: mask entries expose a per-session sentinel to the command; the sandbox proxy substitutes the real credential on approved outbound requests. Masking requires TLS termination, an allowed destination/injectHosts, and trusted user/managed/--settings scope; deny takes precedence over mask, and file masking behavior differs on macOS versus Linux/WSL2.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "settings": [
+          "credentials.envVars",
+          "credentials.files",
+          "network.tlsTerminate",
+          "credentials.allowPlaintextInject"
+        ],
+        "trusted_scopes": [
+          "user settings",
+          "managed settings",
+          "--settings"
+        ]
+      }
+    },
+    {
+      "id": "doc_sandbox_custom_proxy",
+      "class": "IntegrationArtifact",
+      "label": "Sandbox custom localhost proxy ports and corporate upstream proxy configuration",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: sandbox traffic can be directed to a proxy on the same machine through httpProxyPort and socksProxyPort settings; for a corporate upstream proxy, HTTPS_PROXY/HTTP_PROXY/NO_PROXY retain Claude Code domain allowlisting before tunneling approved connections onward.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "settings": [
+          "network.httpProxyPort",
+          "network.socksProxyPort"
+        ],
+        "upstream_proxy_variables": [
+          "HTTPS_PROXY",
+          "HTTP_PROXY",
+          "NO_PROXY"
+        ]
+      }
+    },
+    {
+      "id": "doc_sandbox_excluded_commands",
+      "class": "PermissionBoundary",
+      "label": "Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: sandbox.excludedCommands patterns match commands that run unsandboxed, with no filesystem restrictions and no network proxy. Prefer allowWrite or allowedDomains when only one extra path/host is needed; under an admin-required managed sandbox, repository excludedCommands entries are ignored.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "setting": "sandbox.excludedCommands",
+        "recommended_alternatives": [
+          "filesystem.allowWrite",
+          "network.allowedDomains"
+        ]
+      }
+    },
+    {
+      "id": "doc_sandbox_fail_if_unavailable",
+      "class": "PermissionBoundary",
+      "label": "Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: by default, unsupported platforms or failed startup dependency checks run commands unsandboxed; sandbox.failIfUnavailable=true makes Claude Code refuse to start instead. Managed deployments that require sandboxing as a security gate can use this setting; native Windows has no sandbox.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "setting": "sandbox.failIfUnavailable",
+        "fallback": "unsandboxed execution when false or unset",
+        "platform_note": "native Windows runs commands unsandboxed; WSL2 is required on Windows"
+      }
+    },
+    {
+      "id": "doc_sandbox_dependency_bubblewrap_socat",
+      "class": "IntegrationArtifact",
+      "label": "Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: Linux and WSL2 rely on bubblewrap for unprivileged filesystem isolation and socat to relay network traffic through the sandbox proxy; ripgrep is bundled in the native binary and an optional seccomp filter adds Unix-domain-socket blocking. Missing dependencies appear on the /sandbox Dependencies tab before startup can proceed.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "packages": [
+          "bubblewrap",
+          "socat"
+        ],
+        "optional": "seccomp filter",
+        "bundled": "ripgrep"
+      }
+    },
+    {
+      "id": "doc_sandbox_runtime_package",
+      "class": "RepositoryArtifact",
+      "label": "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandboxing docs: Claude Code builds the built-in sandbox on the open-source @anthropic-ai/sandbox-runtime package; the package can also run on its own to wrap the Claude Code process. Public reference does not establish that Claude Code CLI source or model weights are open.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandboxing.md"
+      ],
+      "attributes": {
+        "package": "@anthropic-ai/sandbox-runtime",
+        "usage": [
+          "built-in sandbox",
+          "standalone wrapper around Claude Code process"
+        ]
+      }
+    },
+    {
+      "id": "doc_otel_signal_exporters",
+      "class": "Capability",
+      "label": "OpenTelemetry metrics, log events and traces: independent exporter switches and signals",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1.",
+      "sources": [
+        "https://code.claude.com/docs/en/observability.md"
+      ],
+      "attributes": {
+        "exporters": {
+          "metrics": "OTEL_METRICS_EXPORTER",
+          "logs": "OTEL_LOGS_EXPORTER",
+          "traces": "OTEL_TRACES_EXPORTER"
+        },
+        "trace_beta_flag": "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1"
+      }
+    },
+    {
+      "id": "doc_otel_per_call_env_options",
+      "class": "AgentSDK",
+      "label": "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Agent SDK observability docs: telemetry configuration passes through the CLI child process environment. Process environment applies to every query; ClaudeAgentOptions.env in Python or options.env in TypeScript apply per call. Python env merges over inherited environment; TypeScript env replaces inherited environment, so pass ...process.env first.",
+      "sources": [
+        "https://code.claude.com/docs/en/observability.md"
+      ],
+      "attributes": {
+        "python_option": "ClaudeAgentOptions.env",
+        "typescript_option": "options.env",
+        "merge_rule": "Python merges; TypeScript replaces inherited environment"
+      }
+    },
+    {
+      "id": "doc_otel_flush_short_lived",
+      "class": "Capability",
+      "label": "OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Agent SDK observability docs: the CLI batches telemetry and exports on an interval; clean exit attempts a bounded flush, so slow collectors can still drop spans, and a process killed before shutdown loses buffered data. Metrics default to a 60-second export interval; traces and logs default to 5 seconds; OTEL_METRIC/LOGS/TRACES_EXPORT_INTERVAL can shorten them.",
+      "sources": [
+        "https://code.claude.com/docs/en/observability.md"
+      ],
+      "attributes": {
+        "default_intervals": {
+          "metrics_seconds": 60,
+          "traces_logs_seconds": 5
+        },
+        "interval_variables": [
+          "OTEL_METRIC_EXPORT_INTERVAL",
+          "OTEL_LOGS_EXPORT_INTERVAL",
+          "OTEL_TRACES_EXPORT_INTERVAL"
+        ]
+      }
+    },
+    {
+      "id": "doc_otel_exporter_diagnostics_stderr",
+      "class": "Capability",
+      "label": "OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Agent SDK observability docs: unreachable or rejecting exporters fail silently by default and the agent continues while telemetry is dropped. CLAUDE_CODE_OTEL_DIAG_STDERR=1 surfaces exporter diagnostics; read them through the Python stderr callback or TypeScript stderr option. Requires Claude Code v2.1.179 or later.",
+      "sources": [
+        "https://code.claude.com/docs/en/observability.md"
+      ],
+      "attributes": {
+        "diagnostics_variable": "CLAUDE_CODE_OTEL_DIAG_STDERR=1",
+        "minimum_version": "2.1.179"
+      }
+    },
+    {
+      "id": "doc_cross_session_inbox_socket",
+      "class": "IntegrationArtifact",
+      "label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official messaging docs: a messaging-enabled session binds an inbox socket on macOS/Linux/WSL2 (Unix domain socket) or native Windows (named pipe). The socket path appears in /status Peer address and is exported as CLAUDE_CODE_MESSAGING_SOCKET; CLAUDE_CODE_MESSAGING_TOKEN authenticates connections where the platform requires it. Sandboxed Bash access to the socket follows sandbox Unix-socket settings.",
+      "sources": [
+        "https://code.claude.com/docs/en/cross-session-messaging.md"
+      ],
+      "attributes": {
+        "transport": {
+          "macOS_Linux_WSL2": "Unix domain socket",
+          "native_Windows": "named pipe"
+        },
+        "variables": [
+          "CLAUDE_CODE_MESSAGING_SOCKET",
+          "CLAUDE_CODE_MESSAGING_TOKEN"
+        ]
+      }
+    },
+    {
+      "id": "doc_cross_session_inbound_controls",
+      "class": "PermissionBoundary",
+      "label": "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official messaging docs: crossSessionInbound chooses accept (deliver), hold (retain until approval or a later allow), or refuse (drop). When no value applies, permission-mode class decides delivery; held messages pass through an approval dialog or expiry deadline, with a 100-message hold cap. Non-interactive -p sessions cannot show the dialog and follow the same expiry rules.",
+      "sources": [
+        "https://code.claude.com/docs/en/cross-session-messaging.md"
+      ],
+      "attributes": {
+        "setting": "crossSessionInbound",
+        "values": [
+          "accept",
+          "hold",
+          "refuse"
+        ],
+        "held_message_cap": 100
+      }
+    },
+    {
+      "id": "doc_cross_session_isolate_peer_machines",
+      "class": "PermissionBoundary",
+      "label": "isolatePeerMachines: explicit approval required before messages leave this machine",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official messaging docs: isolatePeerMachines=true requires explicit approval before SendMessage reaches a session beyond this machine, even in bypassPermissions mode. Same-machine messages are not prompted. A true setting from any scope can turn the requirement on; repository settings cannot turn it off when managed settings require it.",
+      "sources": [
+        "https://code.claude.com/docs/en/cross-session-messaging.md"
+      ],
+      "attributes": {
+        "setting": "isolatePeerMachines",
+        "approval_scope": "cross-machine messages only",
+        "same_machine": "no approval prompt"
+      }
+    },
+    {
+      "id": "doc_cross_session_incoming_message_permissions",
+      "class": "PermissionBoundary",
+      "label": "Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official messaging docs: an incoming peer message never counts as user consent, cannot change permission settings or CLAUDE.md, and command text such as /compact arrives as plain text and is not executed. Acting on the message still follows the receiving session’s own permission prompts and rules; permission boundaries stay per-session.",
+      "sources": [
+        "https://code.claude.com/docs/en/cross-session-messaging.md"
+      ],
+      "attributes": {
+        "incoming_message_limits": [
+          "not consent",
+          "cannot change configuration",
+          "commands are plain text",
+          "receiving-side permission prompts apply"
+        ]
+      }
+    },
+    {
+      "id": "doc_cross_session_idle_notice",
+      "class": "Session",
+      "label": "notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official messaging docs: SendMessage can subscribe notify_when_idle so another local session sends one notice when it next goes idle or exits. A standalone subscription starts no turn or watched-session token spend; if the watched session is already idle the notice arrives immediately. Subscriptions expire after 12 hours, inbound controls apply to notices, and only the main conversation on this machine can subscribe to local sessions.",
+      "sources": [
+        "https://code.claude.com/docs/en/cross-session-messaging.md"
+      ],
+      "attributes": {
+        "tool_input": "notify_when_idle",
+        "expiry_hours": 12,
+        "scope": "main conversation, local sessions only"
+      }
+    },
+    {
+      "id": "doc_headless_bare_mode",
+      "class": "Capability",
+      "label": "--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official headless docs: --bare reduces startup by skipping auto-discovery of hooks, skills, custom commands, subagents, installed plugins, MCP servers, auto memory and CLAUDE.md. It still reads settings files and permission rules; hooks and project MCP servers do not run. In bare mode the CLI never reads OAuth credentials or the system keychain; provider credentials for non-Anthropic providers still apply. It also limits system reminders and background tasks.",
+      "sources": [
+        "https://code.claude.com/docs/en/headless.md"
+      ],
+      "attributes": {
+        "flag": "--bare",
+        "skipped_discovery": [
+          "hooks",
+          "skills",
+          "custom commands",
+          "subagents",
+          "plugins",
+          "MCP servers",
+          "auto memory",
+          "CLAUDE.md"
+        ],
+        "still_loaded": [
+          "settings files",
+          "permission rules"
+        ]
+      }
+    },
+    {
+      "id": "doc_headless_background_wait_exit",
+      "class": "Session",
+      "label": "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official headless docs: after the turn finishes and stdin closes, a -p run can remain open for background commands, background subagents/workflows, Monitor watches and pending /loop wakeups. Unless a started background command still runs, Claude Code stops remaining work after a default 10-minute continuous idle wait and drops the partial result; CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS changes the ceiling, with 0 disabling it. MCP backgrounded tasks/calls are not waited on.",
+      "sources": [
+        "https://code.claude.com/docs/en/headless.md"
+      ],
+      "attributes": {
+        "default_idle_wait_minutes": 10,
+        "ceiling_variable": "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS",
+        "waits_for": [
+          "background commands",
+          "background subagents and workflows",
+          "Monitor watches",
+          "pending loop wakeups"
+        ]
+      }
+    },
+    {
+      "id": "doc_headless_sigterm_exit",
+      "class": "Session",
+      "label": "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official headless docs: SIGTERM stops a claude -p run with exit code 143, leaves the in-progress turn unfinished with no recorded result, terminates still-running Bash process trees, then runs SessionEnd hooks and exits. No new tool call, model request, or non-SessionEnd hook starts during exit. Use SIGINT or the Agent SDK interrupt() to end the turn instead; resume keeps the interrupted turn by default unless CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1 continues it.",
+      "sources": [
+        "https://code.claude.com/docs/en/headless.md"
+      ],
+      "attributes": {
+        "signal": "SIGTERM",
+        "exit_code": 143,
+        "exit_hooks": [
+          "SessionEnd"
+        ],
+        "resume_continue_flag": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1"
+      }
+    },
+    {
+      "id": "doc_headless_deleted_working_directory",
+      "class": "Session",
+      "label": "Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official headless docs: if the working directory of a claude -p or Agent SDK session is deleted mid-session, the session keeps running. When a turn starts while the directory is missing, a warning appears in stream-json output; shell commands fail until the directory exists again.",
+      "sources": [
+        "https://code.claude.com/docs/en/headless.md"
+      ],
+      "attributes": {
+        "condition": "working directory deleted mid-session",
+        "runtime_behavior": "session continues; shell commands fail until directory restored"
+      }
+    },
+    {
+      "id": "doc_env_subprocess_scrub",
+      "class": "SecurityBoundary",
+      "label": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments.",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars.md"
+      ],
+      "attributes": {
+        "variable": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB",
+        "removed_examples": [
+          "ANTHROPIC_API_KEY",
+          "AWS_SECRET_ACCESS_KEY",
+          "NPM_TOKEN",
+          "DB_PASSWORD",
+          "DATABASE_URL with password"
+        ],
+        "retained_examples": [
+          "GITHUB_TOKEN",
+          "GH_TOKEN",
+          "HTTP_PROXY",
+          "HTTPS_PROXY"
+        ],
+        "linux_isolation": "isolated PID namespace"
+      }
+    },
+    {
+      "id": "doc_env_settings_file_application",
+      "class": "Capability",
+      "label": "Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official env-vars docs: shell variables last for the terminal session while a settings-file env block applies each claude launch. In most sessions the settings env value replaces the inherited shell value; between settings files, env follows settings precedence, and managed settings override user/project/local values. A running session reapplies changed settings env values, but features that read variables once at startup keep startup values until relaunch; removing a file entry does not unset a variable in the running session.",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars.md"
+      ],
+      "attributes": {
+        "configuration_sources": [
+          "shell environment",
+          "settings.json env block",
+          "CLI flags",
+          "in-session command"
+        ],
+        "running_session_rule": "changed settings env reapplied; startup-only features retain startup values"
+      }
+    },
+    {
+      "id": "doc_large_codebase_layered_claude_md",
+      "class": "MemoryContext",
+      "label": "Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official large-codebase docs: root CLAUDE.md holds repository-wide standards while per-subdirectory CLAUDE.md files add stack/package conventions and load on demand. Path-scoped .claude/rules provide a central alternative; claudeMdExcludes skips selected files by path or glob for packages never worked in. Project .claude/settings.json is not inherited from parent directories the way CLAUDE.md files are.",
+      "sources": [
+        "https://code.claude.com/docs/en/large-codebases.md"
+      ],
+      "attributes": {
+        "layered_files": [
+          "root CLAUDE.md",
+          "per-directory CLAUDE.md"
+        ],
+        "alternative": ".claude/rules path-scoped rules",
+        "exclude_setting": "claudeMdExcludes"
+      }
+    },
+    {
+      "id": "doc_large_codebase_reduce_reads",
+      "class": "PermissionBoundary",
+      "label": "Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official large-codebase docs: committed generated code and vendored SDK paths are blocked with Read deny rules in permissions.deny, complementing .gitignore exclusion for untracked search paths. Code-intelligence plugins connect a language server so definitions, references and type errors are found without exhaustive file scans; deny rules cover built-in file tools and recognized Bash file commands, not subprocesses that open files themselves.",
+      "sources": [
+        "https://code.claude.com/docs/en/large-codebases.md"
+      ],
+      "attributes": {
+        "deny_scope": "built-in file tools and recognized Bash file commands; not self-opening subprocesses",
+        "code_intelligence": "language-server definition/reference/type-error lookup"
+      }
+    },
+    {
+      "id": "doc_large_codebase_per_directory_skills",
+      "class": "Skill",
+      "label": "Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official large-codebase docs: a subdirectory can define package-scoped skills under its .claude/skills directory, committed beside that area’s code; Claude loads a relevant skill on demand. A repository-root skill can instead be scoped to matching files with the paths frontmatter glob. Skills loaded from --add-dir follow the documented additional-directory skill/CLAUDE.md boundary.",
+      "sources": [
+        "https://code.claude.com/docs/en/large-codebases.md"
+      ],
+      "attributes": {
+        "skill_directory": ".claude/skills/",
+        "scoping": [
+          "directory placement",
+          "paths frontmatter glob"
+        ]
+      }
     }
   ],
   "relations": [
@@ -53893,6 +54412,519 @@
       "target_id": "hook_worktree_remove",
       "target_label": "WorktreeRemove 工作树移除事件",
       "channel_or_note": "Non-git VCS cleanup hangs on the existing WorktreeRemove hook anchor."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_protected_paths",
+      "target_label": "Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_network_isolation",
+      "target_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_os_enforcement",
+      "target_label": "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_mask_credentials",
+      "target_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_custom_proxy",
+      "target_label": "Sandbox custom localhost proxy ports and corporate upstream proxy configuration",
+      "source_label": "IntegrationArtifact",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_excluded_commands",
+      "target_label": "Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_fail_if_unavailable",
+      "target_label": "Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_dependency_bubblewrap_socat",
+      "target_label": "Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter",
+      "source_label": "IntegrationArtifact",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:RepositoryArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_runtime_package",
+      "target_label": "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process",
+      "source_label": "RepositoryArtifact",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_otel_signal_exporters",
+      "target_label": "OpenTelemetry metrics, log events and traces: independent exporter switches and signals",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_otel_per_call_env_options",
+      "target_label": "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration",
+      "source_label": "AgentSDK",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_otel_flush_short_lived",
+      "target_label": "OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_otel_exporter_diagnostics_stderr",
+      "target_label": "OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_cross_session_inbox_socket",
+      "target_label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
+      "source_label": "IntegrationArtifact",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_cross_session_inbound_controls",
+      "target_label": "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_cross_session_isolate_peer_machines",
+      "target_label": "isolatePeerMachines: explicit approval required before messages leave this machine",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_cross_session_incoming_message_permissions",
+      "target_label": "Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_cross_session_idle_notice",
+      "target_label": "notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope",
+      "source_label": "Session",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_headless_bare_mode",
+      "target_label": "--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_headless_background_wait_exit",
+      "target_label": "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups",
+      "source_label": "Session",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_headless_sigterm_exit",
+      "target_label": "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks",
+      "source_label": "Session",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_headless_deleted_working_directory",
+      "target_label": "Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored",
+      "source_label": "Session",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_env_subprocess_scrub",
+      "target_label": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_env_settings_file_application",
+      "target_label": "Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_large_codebase_layered_claude_md",
+      "target_label": "Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes",
+      "source_label": "MemoryContext",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_large_codebase_reduce_reads",
+      "target_label": "Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups",
+      "source_label": "PermissionBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_large_codebase_per_directory_skills",
+      "target_label": "Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob",
+      "source_label": "Skill",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sandbox_filesystem_isolation",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_cli",
+      "target_label": "Claude Code CLI",
+      "source_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "channel_or_note": "文件系统隔离作用于 CLI 启动的 Bash/PowerShell/Monitor 命令及其子进程"
+    },
+    {
+      "source_id": "doc_sandbox_protected_paths",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store",
+      "channel_or_note": "受保护路径是可写目录内的文件系统写入限制补充层"
+    },
+    {
+      "source_id": "doc_sandbox_network_isolation",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "source_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "channel_or_note": "网络隔离与文件系统隔离共同构成沙箱边界；协议与代理变量在网络层生效"
+    },
+    {
+      "source_id": "doc_sandbox_os_enforcement",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_network_isolation",
+      "target_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "source_label": "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives",
+      "channel_or_note": "操作系统原语强制执行网络与文件系统边界"
+    },
+    {
+      "source_id": "doc_sandbox_mask_credentials",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_network_isolation",
+      "target_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "source_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "channel_or_note": "凭据替换依赖沙箱代理在允许出站连接上工作，并受网络允许域约束"
+    },
+    {
+      "source_id": "doc_sandbox_custom_proxy",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sandbox_network_isolation",
+      "target_label": "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries",
+      "source_label": "Sandbox custom localhost proxy ports and corporate upstream proxy configuration",
+      "channel_or_note": "自定义 localhost 代理端口或企业上游代理替换/承载内置沙箱代理链路"
+    },
+    {
+      "source_id": "doc_sandbox_excluded_commands",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_os_enforcement",
+      "target_label": "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives",
+      "source_label": "Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions",
+      "channel_or_note": "排除命令在 OS 沙箱之外运行，是受权限规则约束的例外通道"
+    },
+    {
+      "source_id": "doc_sandbox_fail_if_unavailable",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_excluded_commands",
+      "target_label": "Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions",
+      "source_label": "Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution",
+      "channel_or_note": "沙箱不可用时的启动拒绝策略与排除命令例外同属沙箱可用性治理"
+    },
+    {
+      "source_id": "doc_sandbox_dependency_bubblewrap_socat",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_sandbox_os_enforcement",
+      "target_label": "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives",
+      "source_label": "Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter",
+      "channel_or_note": "Linux/WSL2 隔离原语依赖 bubblewrap、socat 与可选 seccomp 组件"
+    },
+    {
+      "source_id": "doc_sandbox_runtime_package",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "doc_sandbox_os_enforcement",
+      "target_label": "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives",
+      "source_label": "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process",
+      "channel_or_note": "内置沙箱构建于公开引用的 sandbox-runtime 包，该包也可单独包裹 Claude Code 进程"
+    },
+    {
+      "source_id": "doc_otel_signal_exporters",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_otel_trace_link_enduser_and_export_control",
+      "target_label": "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control",
+      "source_label": "OpenTelemetry metrics, log events and traces: independent exporter switches and signals",
+      "channel_or_note": "指标、日志事件与追踪信号属于既有 OTel 链路关联、终端用户归因和导出控制的观测能力组"
+    },
+    {
+      "source_id": "doc_otel_per_call_env_options",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "source_label": "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration",
+      "channel_or_note": "Python Agent SDK 的 ClaudeAgentOptions.env 提供每次调用的遥测配置入口"
+    },
+    {
+      "source_id": "doc_otel_per_call_env_options",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_typescript",
+      "target_label": "Claude Agent SDK (TypeScript)",
+      "source_label": "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration",
+      "channel_or_note": "TypeScript Agent SDK 的 options.env 提供每次调用的遥测配置入口，且需先展开 process.env"
+    },
+    {
+      "source_id": "doc_otel_flush_short_lived",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_otel_signal_exporters",
+      "target_label": "OpenTelemetry metrics, log events and traces: independent exporter switches and signals",
+      "source_label": "OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss",
+      "channel_or_note": "短生命周期调用的缓冲导出与间隔变量依赖三类 OTel 信号导出机制"
+    },
+    {
+      "source_id": "doc_otel_exporter_diagnostics_stderr",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_otel_flush_short_lived",
+      "target_label": "OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss",
+      "source_label": "OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback",
+      "channel_or_note": "导出诊断用于观察失败/丢弃的遥测，与短任务缓冲丢失边界相关"
+    },
+    {
+      "source_id": "doc_cross_session_inbox_socket",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_cli",
+      "target_label": "Claude Code CLI",
+      "source_label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
+      "channel_or_note": "每会话收件箱套接字由 CLI 会话绑定并通过状态行与环境变量暴露"
+    },
+    {
+      "source_id": "doc_cross_session_inbound_controls",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_cross_session_inbox_socket",
+      "target_label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
+      "source_label": "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules",
+      "channel_or_note": "入站 accept/hold/refuse 规则应用于到达收件箱套接字的消息"
+    },
+    {
+      "source_id": "doc_cross_session_isolate_peer_machines",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_cross_session_inbound_controls",
+      "target_label": "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules",
+      "source_label": "isolatePeerMachines: explicit approval required before messages leave this machine",
+      "channel_or_note": "跨机器审批隔离是入站消息控制之外的出站机器范围边界"
+    },
+    {
+      "source_id": "doc_cross_session_incoming_message_permissions",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_cross_session_inbound_controls",
+      "target_label": "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules",
+      "source_label": "Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply",
+      "channel_or_note": "入站消息不能替代用户同意；接收会话自身权限规则继续约束其动作"
+    },
+    {
+      "source_id": "doc_cross_session_idle_notice",
+      "relation": "communicates_with",
+      "relation_label": "通信",
+      "target_id": "doc_cross_session_inbox_socket",
+      "target_label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
+      "source_label": "notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope",
+      "channel_or_note": "空闲通知经由会话间消息通道与收件箱套接字投递"
+    },
+    {
+      "source_id": "doc_headless_bare_mode",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_cli",
+      "target_label": "Claude Code CLI",
+      "source_label": "--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery",
+      "channel_or_note": "--bare 是非交互 CLI 启动模式，跳过自动发现并保留设置与权限规则读取"
+    },
+    {
+      "source_id": "doc_headless_background_wait_exit",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_headless_bare_mode",
+      "target_label": "--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery",
+      "source_label": "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups",
+      "channel_or_note": "非交互运行退出时等待后台任务；bare 模式同时关闭后台任务等可用特性"
+    },
+    {
+      "source_id": "doc_headless_sigterm_exit",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_headless_background_wait_exit",
+      "target_label": "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups",
+      "source_label": "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks",
+      "channel_or_note": "SIGTERM 退出中断后台等待流程并按会话结束钩子生命周期处理"
+    },
+    {
+      "source_id": "doc_headless_deleted_working_directory",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_headless_sigterm_exit",
+      "target_label": "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks",
+      "source_label": "Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored",
+      "channel_or_note": "工作目录删除后的继续运行边界与非交互会话退出/恢复行为同属会话生命周期"
+    },
+    {
+      "source_id": "doc_env_subprocess_scrub",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_credentials",
+      "target_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "source_label": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace",
+      "channel_or_note": "子进程环境凭据清除与沙箱凭据遮蔽共同保护出站请求和子进程环境"
+    },
+    {
+      "source_id": "doc_env_settings_file_application",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_cli",
+      "target_label": "Claude Code CLI",
+      "source_label": "Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions",
+      "channel_or_note": "设置文件 env 块、shell 变量、CLI 参数与会话命令共同决定 CLI 启动配置"
+    },
+    {
+      "source_id": "doc_large_codebase_layered_claude_md",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "wf_monorepo_overview",
+      "target_label": "Monorepo / 大型仓库概览流程",
+      "source_label": "Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes",
+      "channel_or_note": "分层 CLAUDE.md 是大型仓库工作流中按目录聚焦约定的记忆上下文方案"
+    },
+    {
+      "source_id": "doc_large_codebase_reduce_reads",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_large_codebase_layered_claude_md",
+      "target_label": "Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes",
+      "source_label": "Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups",
+      "channel_or_note": "读取缩减规则保护相关目录记忆上下文不被生成代码、vendor 代码占用"
+    },
+    {
+      "source_id": "doc_large_codebase_per_directory_skills",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_large_codebase_layered_claude_md",
+      "target_label": "Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes",
+      "source_label": "Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob",
+      "channel_or_note": "按目录技能与分层 CLAUDE.md 一同提供包级约定加载"
     }
   ],
   "boundaries": [

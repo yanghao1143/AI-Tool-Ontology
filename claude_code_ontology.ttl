@@ -9347,6 +9347,146 @@
     rdfs:comment "Official worktree boundary: for SVN, Perforce, Mercurial, or other non-git systems, WorktreeCreate and WorktreeRemove hooks provide custom creation and cleanup. Because the hook replaces default git behavior, `.worktreeinclude` is not processed under `--worktree`; local configuration files must be copied inside the hook script." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_sandbox_filesystem_isolation a :SecurityBoundary ;
+    rdfs:label "Sandbox filesystem isolation: write/read paths and per-user temp directory" ;
+    rdfs:comment "Official sandboxing docs: sandboxed Bash/PowerShell/Monitor commands write to the working directory, added directories, and the per-user temp directory; default reads are broad except denied paths, while permissions.blockReadsOutsideWorkingDirectories narrows reads. filesystem.disabled turns the filesystem layer off but network isolation can remain." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_protected_paths a :SecurityBoundary ;
+    rdfs:label "Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store" ;
+    rdfs:comment "Official sandboxing docs: within writable directories, the sandbox denies writes to loaded configuration/code paths such as .claude settings/skills/agents/commands/hooks, .mcp.json, workflows, scheduled tasks, shell startup files, .git hooks/config, bare-repository HEAD/objects/refs, and ~/.claude credential store. Permission rules protect before execution; this list applies to a running command." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_network_isolation a :SecurityBoundary ;
+    rdfs:label "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries" ;
+    rdfs:comment "Official sandboxing docs: sandboxed commands have no direct network route; Linux/WSL2 use a separate network namespace and macOS Seatbelt allows only the local sandbox proxy. The proxy checks requested hosts against allowed and denied domains; tools that ignore proxy variables, UDP/QUIC/HTTP3, and ICMP such as ping cannot leave the sandbox." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_os_enforcement a :SecurityBoundary ;
+    rdfs:label "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives" ;
+    rdfs:comment "Official sandboxing docs: enforcement uses operating-system security primitives: macOS Seatbelt; Linux and WSL2 bubblewrap. The same boundary applies to Bash, PowerShell, Monitor commands and child processes; it complements permission rules rather than replacing them." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_mask_credentials a :SecurityBoundary ;
+    rdfs:label "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope" ;
+    rdfs:comment "Official sandboxing docs: mask entries expose a per-session sentinel to the command; the sandbox proxy substitutes the real credential on approved outbound requests. Masking requires TLS termination, an allowed destination/injectHosts, and trusted user/managed/--settings scope; deny takes precedence over mask, and file masking behavior differs on macOS versus Linux/WSL2." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_custom_proxy a :IntegrationArtifact ;
+    rdfs:label "Sandbox custom localhost proxy ports and corporate upstream proxy configuration" ;
+    rdfs:comment "Official sandboxing docs: sandbox traffic can be directed to a proxy on the same machine through httpProxyPort and socksProxyPort settings; for a corporate upstream proxy, HTTPS_PROXY/HTTP_PROXY/NO_PROXY retain Claude Code domain allowlisting before tunneling approved connections onward." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_excluded_commands a :PermissionBoundary ;
+    rdfs:label "Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions" ;
+    rdfs:comment "Official sandboxing docs: sandbox.excludedCommands patterns match commands that run unsandboxed, with no filesystem restrictions and no network proxy. Prefer allowWrite or allowedDomains when only one extra path/host is needed; under an admin-required managed sandbox, repository excludedCommands entries are ignored." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_fail_if_unavailable a :PermissionBoundary ;
+    rdfs:label "Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution" ;
+    rdfs:comment "Official sandboxing docs: by default, unsupported platforms or failed startup dependency checks run commands unsandboxed; sandbox.failIfUnavailable=true makes Claude Code refuse to start instead. Managed deployments that require sandboxing as a security gate can use this setting; native Windows has no sandbox." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_dependency_bubblewrap_socat a :IntegrationArtifact ;
+    rdfs:label "Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter" ;
+    rdfs:comment "Official sandboxing docs: Linux and WSL2 rely on bubblewrap for unprivileged filesystem isolation and socat to relay network traffic through the sandbox proxy; ripgrep is bundled in the native binary and an optional seccomp filter adds Unix-domain-socket blocking. Missing dependencies appear on the /sandbox Dependencies tab before startup can proceed." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_runtime_package a :RepositoryArtifact ;
+    rdfs:label "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process" ;
+    rdfs:comment "Official sandboxing docs: Claude Code builds the built-in sandbox on the open-source @anthropic-ai/sandbox-runtime package; the package can also run on its own to wrap the Claude Code process. Public reference does not establish that Claude Code CLI source or model weights are open." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_signal_exporters a :Capability ;
+    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
+    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_per_call_env_options a :AgentSDK ;
+    rdfs:label "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration" ;
+    rdfs:comment "Official Agent SDK observability docs: telemetry configuration passes through the CLI child process environment. Process environment applies to every query; ClaudeAgentOptions.env in Python or options.env in TypeScript apply per call. Python env merges over inherited environment; TypeScript env replaces inherited environment, so pass ...process.env first." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_flush_short_lived a :Capability ;
+    rdfs:label "OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss" ;
+    rdfs:comment "Official Agent SDK observability docs: the CLI batches telemetry and exports on an interval; clean exit attempts a bounded flush, so slow collectors can still drop spans, and a process killed before shutdown loses buffered data. Metrics default to a 60-second export interval; traces and logs default to 5 seconds; OTEL_METRIC/LOGS/TRACES_EXPORT_INTERVAL can shorten them." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_exporter_diagnostics_stderr a :Capability ;
+    rdfs:label "OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback" ;
+    rdfs:comment "Official Agent SDK observability docs: unreachable or rejecting exporters fail silently by default and the agent continues while telemetry is dropped. CLAUDE_CODE_OTEL_DIAG_STDERR=1 surfaces exporter diagnostics; read them through the Python stderr callback or TypeScript stderr option. Requires Claude Code v2.1.179 or later." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cross_session_inbox_socket a :IntegrationArtifact ;
+    rdfs:label "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary" ;
+    rdfs:comment "Official messaging docs: a messaging-enabled session binds an inbox socket on macOS/Linux/WSL2 (Unix domain socket) or native Windows (named pipe). The socket path appears in /status Peer address and is exported as CLAUDE_CODE_MESSAGING_SOCKET; CLAUDE_CODE_MESSAGING_TOKEN authenticates connections where the platform requires it. Sandboxed Bash access to the socket follows sandbox Unix-socket settings." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cross_session_inbound_controls a :PermissionBoundary ;
+    rdfs:label "crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules" ;
+    rdfs:comment "Official messaging docs: crossSessionInbound chooses accept (deliver), hold (retain until approval or a later allow), or refuse (drop). When no value applies, permission-mode class decides delivery; held messages pass through an approval dialog or expiry deadline, with a 100-message hold cap. Non-interactive -p sessions cannot show the dialog and follow the same expiry rules." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cross_session_isolate_peer_machines a :PermissionBoundary ;
+    rdfs:label "isolatePeerMachines: explicit approval required before messages leave this machine" ;
+    rdfs:comment "Official messaging docs: isolatePeerMachines=true requires explicit approval before SendMessage reaches a session beyond this machine, even in bypassPermissions mode. Same-machine messages are not prompted. A true setting from any scope can turn the requirement on; repository settings cannot turn it off when managed settings require it." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cross_session_incoming_message_permissions a :PermissionBoundary ;
+    rdfs:label "Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply" ;
+    rdfs:comment "Official messaging docs: an incoming peer message never counts as user consent, cannot change permission settings or CLAUDE.md, and command text such as /compact arrives as plain text and is not executed. Acting on the message still follows the receiving session’s own permission prompts and rules; permission boundaries stay per-session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cross_session_idle_notice a :Session ;
+    rdfs:label "notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope" ;
+    rdfs:comment "Official messaging docs: SendMessage can subscribe notify_when_idle so another local session sends one notice when it next goes idle or exits. A standalone subscription starts no turn or watched-session token spend; if the watched session is already idle the notice arrives immediately. Subscriptions expire after 12 hours, inbound controls apply to notices, and only the main conversation on this machine can subscribe to local sessions." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_headless_bare_mode a :Capability ;
+    rdfs:label "--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery" ;
+    rdfs:comment "Official headless docs: --bare reduces startup by skipping auto-discovery of hooks, skills, custom commands, subagents, installed plugins, MCP servers, auto memory and CLAUDE.md. It still reads settings files and permission rules; hooks and project MCP servers do not run. In bare mode the CLI never reads OAuth credentials or the system keychain; provider credentials for non-Anthropic providers still apply. It also limits system reminders and background tasks." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_headless_background_wait_exit a :Session ;
+    rdfs:label "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups" ;
+    rdfs:comment "Official headless docs: after the turn finishes and stdin closes, a -p run can remain open for background commands, background subagents/workflows, Monitor watches and pending /loop wakeups. Unless a started background command still runs, Claude Code stops remaining work after a default 10-minute continuous idle wait and drops the partial result; CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS changes the ceiling, with 0 disabling it. MCP backgrounded tasks/calls are not waited on." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_headless_sigterm_exit a :Session ;
+    rdfs:label "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks" ;
+    rdfs:comment "Official headless docs: SIGTERM stops a claude -p run with exit code 143, leaves the in-progress turn unfinished with no recorded result, terminates still-running Bash process trees, then runs SessionEnd hooks and exits. No new tool call, model request, or non-SessionEnd hook starts during exit. Use SIGINT or the Agent SDK interrupt() to end the turn instead; resume keeps the interrupted turn by default unless CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1 continues it." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_headless_deleted_working_directory a :Session ;
+    rdfs:label "Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored" ;
+    rdfs:comment "Official headless docs: if the working directory of a claude -p or Agent SDK session is deleted mid-session, the session keeps running. When a turn starts while the directory is missing, a warning appears in stream-json output; shell commands fail until the directory exists again." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_env_subprocess_scrub a :SecurityBoundary ;
+    rdfs:label "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace" ;
+    rdfs:comment "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_env_settings_file_application a :Capability ;
+    rdfs:label "Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions" ;
+    rdfs:comment "Official env-vars docs: shell variables last for the terminal session while a settings-file env block applies each claude launch. In most sessions the settings env value replaces the inherited shell value; between settings files, env follows settings precedence, and managed settings override user/project/local values. A running session reapplies changed settings env values, but features that read variables once at startup keep startup values until relaunch; removing a file entry does not unset a variable in the running session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_large_codebase_layered_claude_md a :MemoryContext ;
+    rdfs:label "Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes" ;
+    rdfs:comment "Official large-codebase docs: root CLAUDE.md holds repository-wide standards while per-subdirectory CLAUDE.md files add stack/package conventions and load on demand. Path-scoped .claude/rules provide a central alternative; claudeMdExcludes skips selected files by path or glob for packages never worked in. Project .claude/settings.json is not inherited from parent directories the way CLAUDE.md files are." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_large_codebase_reduce_reads a :PermissionBoundary ;
+    rdfs:label "Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups" ;
+    rdfs:comment "Official large-codebase docs: committed generated code and vendored SDK paths are blocked with Read deny rules in permissions.deny, complementing .gitignore exclusion for untracked search paths. Code-intelligence plugins connect a language server so definitions, references and type errors are found without exhaustive file scans; deny rules cover built-in file tools and recognized Bash file commands, not subprocesses that open files themselves." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_large_codebase_per_directory_skills a :Skill ;
+    rdfs:label "Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob" ;
+    rdfs:comment "Official large-codebase docs: a subdirectory can define package-scoped skills under its .claude/skills directory, committed beside that area’s code; Claude loads a relevant skill on demand. A repository-root skill can instead be scoped to matching files with the paths frontmatter glob. Skills loaded from --add-dir follow the documented additional-directory skill/CLAUDE.md boundary." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -19699,3 +19839,174 @@
 
 :doc_worktree_non_git_vcs_hook_boundary :integrates_with :hook_worktree_remove ;
     :relationNote "Non-git VCS cleanup hangs on the existing WorktreeRemove hook anchor." .
+
+:class:SecurityBoundary :instance_of :doc_sandbox_filesystem_isolation ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_sandbox_protected_paths ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_sandbox_network_isolation ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_sandbox_os_enforcement ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_sandbox_mask_credentials ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:IntegrationArtifact :instance_of :doc_sandbox_custom_proxy ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_sandbox_excluded_commands ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_sandbox_fail_if_unavailable ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:IntegrationArtifact :instance_of :doc_sandbox_dependency_bubblewrap_socat ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:RepositoryArtifact :instance_of :doc_sandbox_runtime_package ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_otel_signal_exporters ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:AgentSDK :instance_of :doc_otel_per_call_env_options ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_otel_flush_short_lived ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_otel_exporter_diagnostics_stderr ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:IntegrationArtifact :instance_of :doc_cross_session_inbox_socket ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_cross_session_inbound_controls ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_cross_session_isolate_peer_machines ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_cross_session_incoming_message_permissions ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :doc_cross_session_idle_notice ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_headless_bare_mode ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :doc_headless_background_wait_exit ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :doc_headless_sigterm_exit ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :doc_headless_deleted_working_directory ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_env_subprocess_scrub ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_env_settings_file_application ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:MemoryContext :instance_of :doc_large_codebase_layered_claude_md ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_large_codebase_reduce_reads ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Skill :instance_of :doc_large_codebase_per_directory_skills ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sandbox_filesystem_isolation :integrates_with :claude_code_cli ;
+    :relationNote "文件系统隔离作用于 CLI 启动的 Bash/PowerShell/Monitor 命令及其子进程" .
+
+:doc_sandbox_protected_paths :constrained_by :doc_sandbox_filesystem_isolation ;
+    :relationNote "受保护路径是可写目录内的文件系统写入限制补充层" .
+
+:doc_sandbox_network_isolation :integrates_with :doc_sandbox_filesystem_isolation ;
+    :relationNote "网络隔离与文件系统隔离共同构成沙箱边界；协议与代理变量在网络层生效" .
+
+:doc_sandbox_os_enforcement :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "操作系统原语强制执行网络与文件系统边界" .
+
+:doc_sandbox_mask_credentials :constrained_by :doc_sandbox_network_isolation ;
+    :relationNote "凭据替换依赖沙箱代理在允许出站连接上工作，并受网络允许域约束" .
+
+:doc_sandbox_custom_proxy :integrates_with :doc_sandbox_network_isolation ;
+    :relationNote "自定义 localhost 代理端口或企业上游代理替换/承载内置沙箱代理链路" .
+
+:doc_sandbox_excluded_commands :constrained_by :doc_sandbox_os_enforcement ;
+    :relationNote "排除命令在 OS 沙箱之外运行，是受权限规则约束的例外通道" .
+
+:doc_sandbox_fail_if_unavailable :constrained_by :doc_sandbox_excluded_commands ;
+    :relationNote "沙箱不可用时的启动拒绝策略与排除命令例外同属沙箱可用性治理" .
+
+:doc_sandbox_dependency_bubblewrap_socat :depends_on :doc_sandbox_os_enforcement ;
+    :relationNote "Linux/WSL2 隔离原语依赖 bubblewrap、socat 与可选 seccomp 组件" .
+
+:doc_sandbox_runtime_package :bundles :doc_sandbox_os_enforcement ;
+    :relationNote "内置沙箱构建于公开引用的 sandbox-runtime 包，该包也可单独包裹 Claude Code 进程" .
+
+:doc_otel_signal_exporters :integrates_with :doc_sdk_otel_trace_link_enduser_and_export_control ;
+    :relationNote "指标、日志事件与追踪信号属于既有 OTel 链路关联、终端用户归因和导出控制的观测能力组" .
+
+:doc_otel_per_call_env_options :integrates_with :agent_sdk_python ;
+    :relationNote "Python Agent SDK 的 ClaudeAgentOptions.env 提供每次调用的遥测配置入口" .
+
+:doc_otel_per_call_env_options :integrates_with :agent_sdk_typescript ;
+    :relationNote "TypeScript Agent SDK 的 options.env 提供每次调用的遥测配置入口，且需先展开 process.env" .
+
+:doc_otel_flush_short_lived :depends_on :doc_otel_signal_exporters ;
+    :relationNote "短生命周期调用的缓冲导出与间隔变量依赖三类 OTel 信号导出机制" .
+
+:doc_otel_exporter_diagnostics_stderr :constrained_by :doc_otel_flush_short_lived ;
+    :relationNote "导出诊断用于观察失败/丢弃的遥测，与短任务缓冲丢失边界相关" .
+
+:doc_cross_session_inbox_socket :integrates_with :claude_code_cli ;
+    :relationNote "每会话收件箱套接字由 CLI 会话绑定并通过状态行与环境变量暴露" .
+
+:doc_cross_session_inbound_controls :constrained_by :doc_cross_session_inbox_socket ;
+    :relationNote "入站 accept/hold/refuse 规则应用于到达收件箱套接字的消息" .
+
+:doc_cross_session_isolate_peer_machines :constrained_by :doc_cross_session_inbound_controls ;
+    :relationNote "跨机器审批隔离是入站消息控制之外的出站机器范围边界" .
+
+:doc_cross_session_incoming_message_permissions :constrained_by :doc_cross_session_inbound_controls ;
+    :relationNote "入站消息不能替代用户同意；接收会话自身权限规则继续约束其动作" .
+
+:doc_cross_session_idle_notice :communicates_with :doc_cross_session_inbox_socket ;
+    :relationNote "空闲通知经由会话间消息通道与收件箱套接字投递" .
+
+:doc_headless_bare_mode :integrates_with :claude_code_cli ;
+    :relationNote "--bare 是非交互 CLI 启动模式，跳过自动发现并保留设置与权限规则读取" .
+
+:doc_headless_background_wait_exit :integrates_with :doc_headless_bare_mode ;
+    :relationNote "非交互运行退出时等待后台任务；bare 模式同时关闭后台任务等可用特性" .
+
+:doc_headless_sigterm_exit :constrained_by :doc_headless_background_wait_exit ;
+    :relationNote "SIGTERM 退出中断后台等待流程并按会话结束钩子生命周期处理" .
+
+:doc_headless_deleted_working_directory :constrained_by :doc_headless_sigterm_exit ;
+    :relationNote "工作目录删除后的继续运行边界与非交互会话退出/恢复行为同属会话生命周期" .
+
+:doc_env_subprocess_scrub :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "子进程环境凭据清除与沙箱凭据遮蔽共同保护出站请求和子进程环境" .
+
+:doc_env_settings_file_application :integrates_with :claude_code_cli ;
+    :relationNote "设置文件 env 块、shell 变量、CLI 参数与会话命令共同决定 CLI 启动配置" .
+
+:doc_large_codebase_layered_claude_md :integrates_with :wf_monorepo_overview ;
+    :relationNote "分层 CLAUDE.md 是大型仓库工作流中按目录聚焦约定的记忆上下文方案" .
+
+:doc_large_codebase_reduce_reads :constrained_by :doc_large_codebase_layered_claude_md ;
+    :relationNote "读取缩减规则保护相关目录记忆上下文不被生成代码、vendor 代码占用" .
+
+:doc_large_codebase_per_directory_skills :integrates_with :doc_large_codebase_layered_claude_md ;
+    :relationNote "按目录技能与分层 CLAUDE.md 一同提供包级约定加载" .
