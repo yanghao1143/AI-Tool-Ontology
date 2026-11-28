@@ -1282,6 +1282,66 @@ cc:disable_web_fetch_env a cc:Tool ;
     cc:rel_constrained_by cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:doc_ask_user_question_timeout a cc:Tool ;
+    rdfs:label "AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`)" ;
+    rdfs:comment "未回答的 AskUserQuestion 问题可按 askUserQuestionTimeout（60s/5m/10m）自动关闭，让 Claude 继续；超时不会代替用户作答。来源：官方 tools-reference 文档。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_ask_user_question_timeout" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "超时设置挂在 AskUserQuestion 提问工具行为上。" ;
+    cc:rel_integrates_with cc:tool_ask_user_question ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_mcp_remote_http_server a cc:Protocol ;
+    rdfs:label "MCP remote HTTP server installation option" ;
+    rdfs:comment "MCP 安装流程提供远程 HTTP 服务器选项；公开文档记录服务器 URL 与认证配置入口，不暴露或推断服务端内部实现。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_mcp_remote_http_server" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_connects_via "远程 HTTP 接入选项经由 MCP 协议通道注册。" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_remote_sse_server a cc:Protocol ;
+    rdfs:label "MCP remote SSE server installation option" ;
+    rdfs:comment "远程 SSE 是 MCP 服务器的另一种长事件流接入选项；配置记录 URL 与认证头规则，不收录内部服务器算法、密钥或未公开实现。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_mcp_remote_sse_server" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_connects_via "远程 SSE 接入选项经由 MCP 事件流通道注册。" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_subagent_concurrent_limit a cc:Capability ;
+    rdfs:label "Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`" ;
+    rdfs:comment "默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_subagent_concurrent_limit" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "并发上限规则属于子代理编排能力边界。" ;
+    cc:rel_integrates_with cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_subagent_mcp_servers_field a cc:Capability ;
+    rdfs:label "Subagent `mcpServers` frontmatter field" ;
+    rdfs:comment "子代理 frontmatter 的 mcpServers 字段可引用已配置服务器或内联 MCP 定义；内联服务器在子代理启动时连接，最后一个使用代理结束后断开；插件子代理忽略该字段。边界：只记录配置作用域，不收录内部 MCP 实现。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_subagent_mcp_servers_field" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "mcpServers 字段属于子代理编排配置面。" ;
+    cc:rel_integrates_with cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_subagent_memory_scope_field a cc:MemoryFile ;
+    rdfs:label "Subagent `memory` persistent scope field (`user` / `project` / `local`)" ;
+    rdfs:comment "子代理 memory 字段选择 user/project/local 持久记忆作用域并开启跨会话学习；该作用域与主会话 Auto Memory 目录分开建模。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_subagent_memory_scope_field" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "记忆作用域字段挂载到子代理独立记忆目录。" ;
+    cc:rel_integrates_with cc:mem_subagent_memory ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
 cc:entry_2_1_269_artifact_browser_tab_icon a cc:PluginSkill ;
     rdfs:label "Published artifact browser-tab icon selected by Claude" ;
     rdfs:comment "已发布 Artifact 页面拥有浏览器标签页图标，由 Claude 依据页面内容选择；记录 Artifact 展示能力。" ;
@@ -7981,13 +8041,6 @@ cc:tool_ask_user a cc:Tool ;
     cc:note_integrates_with "提问与代理消息通信衔接" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
-cc:tool_ask_user_question a cc:Tool ;
-    rdfs:label "AskUserQuestion 多选澄清提问工具" ;
-    rdfs:comment "向用户提出选择题以收集需求或消除歧义；问题默认保持开放直到作答；Manual 模式下工作区内不触发审批提示" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "提问结果回交主代理上下文" ;
-    cc:rel_integrates_with cc:tool_agent_message .
-
 cc:tool_bash_output_limits a cc:Capability ;
     rdfs:label "Bash/PowerShell 输出流式落盘与读回限额" ;
     rdfs:comment "命令输出流式写入工作文件，超 5 GB 被杀；成功结果内联约 30000 字符、失败约 10000 字符，超出后读回会话目录文件并截断；exit 1 仅特定 grep/find/diff/test/git 命令视为良性结果" ;
@@ -9849,6 +9902,13 @@ cc:team_task_claim_mode a cc:Capability ;
     cc:note_integrates_with "认领模式作用于共享任务列表" ;
     cc:rel_integrates_with cc:team_task_list .
 
+cc:tool_ask_user_question a cc:Tool ;
+    rdfs:label "AskUserQuestion 多选澄清提问工具" ;
+    rdfs:comment "向用户提出选择题以收集需求或消除歧义；问题默认保持开放直到作答；Manual 模式下工作区内不触发审批提示" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "提问结果回交主代理上下文" ;
+    cc:rel_integrates_with cc:tool_agent_message .
+
 cc:tool_exit_worktree a cc:Tool ;
     rdfs:label "ExitWorktree 退出 Worktree 工具" ;
     rdfs:comment "离开 worktree 会话回到原目录；在自身独立工作目录运行的子代理不可用" ;
@@ -10640,13 +10700,6 @@ cc:mem_agents_md a cc:MemoryFile ;
     cc:note_connects_via "AGENTS.md 与 CLAUDE.md 可同时加载；目录顺序先 CLAUDE.md 后 AGENTS.md" ;
     cc:rel_connects_via cc:mem_claude_md .
 
-cc:mem_subagent_memory a cc:MemoryFile ;
-    rdfs:label "子代理独立 Auto Memory 目录" ;
-    rdfs:comment "主会话 auto memory 默认不载入子代理；fork 例外继承父对话与 system prompt；子代理自身记忆由 memory 字段开启，独立目录" ;
-    cc:licenseStatus "local-markdown-files" ;
-    cc:note_delegates_to "子代理记忆目录依托子代理编排；fork 继承父对话上下文" ;
-    cc:rel_delegates_to cc:cap_subagents .
-
 cc:perm_rule_allow a cc:PermissionMode ;
     rdfs:label "Allow 权限规则（免手动审批）" ;
     rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
@@ -10903,6 +10956,13 @@ cc:flag_plugin_dir a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "本地插件目录加载衔接插件打包体系" ;
     cc:rel_integrates_with cc:plugin_bundle .
+
+cc:mem_subagent_memory a cc:MemoryFile ;
+    rdfs:label "子代理独立 Auto Memory 目录" ;
+    rdfs:comment "主会话 auto memory 默认不载入子代理；fork 例外继承父对话与 system prompt；子代理自身记忆由 memory 字段开启，独立目录" ;
+    cc:licenseStatus "local-markdown-files" ;
+    cc:note_delegates_to "子代理记忆目录依托子代理编排；fork 继承父对话上下文" ;
+    cc:rel_delegates_to cc:cap_subagents .
 
 cc:perm_manual a cc:PermissionMode ;
     rdfs:label "手动审批模式 Manual" ;
@@ -11518,28 +11578,6 @@ cc:skill_workflow a cc:Skill ;
     cc:note_integrates_with "技能经 Skill 工具在主会话执行" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
-cc:MemoryFile a owl:Class ;
-    rdfs:label "MemoryFile" ;
-    cc:rel_instance_of cc:feat_memory_critical_warn,
-        cc:fix_concurrent_claude_json_save_corrupt_report,
-        cc:fix_feedback_transcript_redacted_json_lines,
-        cc:fix_path_scoped_rules_load_on_edit,
-        cc:fix_plan_file_fork_rewind_copy_warning,
-        cc:mem_agents_md,
-        cc:mem_custom_directory,
-        cc:mem_frontmatter_timestamp,
-        cc:mem_local_md,
-        cc:mem_memory_md_index,
-        cc:mem_project_instructions_mode,
-        cc:mem_review_md,
-        cc:mem_subagent_memory,
-        cc:mem_symlink_import,
-        cc:mem_toggle_scope,
-        cc:mem_topic_file,
-        cc:session_transcript_storage,
-        cc:setting_global_config_file,
-        cc:settings_state_dotclaude .
-
 cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
     cc:rel_instance_of cc:agent_sdk_python,
@@ -11586,6 +11624,29 @@ cc:Channel a owl:Class ;
         cc:fix_slack_configure_save_error_clarity,
         cc:fix_slack_thread_other_channel_follow .
 
+cc:MemoryFile a owl:Class ;
+    rdfs:label "MemoryFile" ;
+    cc:rel_instance_of cc:doc_subagent_memory_scope_field,
+        cc:feat_memory_critical_warn,
+        cc:fix_concurrent_claude_json_save_corrupt_report,
+        cc:fix_feedback_transcript_redacted_json_lines,
+        cc:fix_path_scoped_rules_load_on_edit,
+        cc:fix_plan_file_fork_rewind_copy_warning,
+        cc:mem_agents_md,
+        cc:mem_custom_directory,
+        cc:mem_frontmatter_timestamp,
+        cc:mem_local_md,
+        cc:mem_memory_md_index,
+        cc:mem_project_instructions_mode,
+        cc:mem_review_md,
+        cc:mem_subagent_memory,
+        cc:mem_symlink_import,
+        cc:mem_toggle_scope,
+        cc:mem_topic_file,
+        cc:session_transcript_storage,
+        cc:setting_global_config_file,
+        cc:settings_state_dotclaude .
+
 cc:ctx_session_transcript a cc:Capability ;
     rdfs:label "会话记录与上下文衔接" ;
     rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
@@ -11623,9 +11684,18 @@ cc:boundary_network a cc:SecurityBoundary ;
     rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
     cc:licenseStatus "boundary-or-capability-derived" .
 
+cc:tool_artifact a cc:Tool ;
+    rdfs:label "Artifact 制品发布工具" ;
+    rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "制品发布与通知/反馈工具组衔接" ;
+    cc:rel_integrates_with cc:tool_schedule_notify .
+
 cc:Protocol a owl:Class ;
     rdfs:label "协议/标准" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
+        cc:doc_mcp_remote_http_server,
+        cc:doc_mcp_remote_sse_server,
         cc:feat_gateway_idp_connect_by_hostname,
         cc:feat_gateway_oidc_groups_jsonpath,
         cc:feat_mcp_protocol_elicit_20260728,
@@ -11647,13 +11717,6 @@ cc:Protocol a owl:Class ;
         cc:mcp_transport_stdio,
         cc:mcp_type_sdk_host,
         cc:proto_a2a .
-
-cc:tool_artifact a cc:Tool ;
-    rdfs:label "Artifact 制品发布工具" ;
-    rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "制品发布与通知/反馈工具组衔接" ;
-    cc:rel_integrates_with cc:tool_schedule_notify .
 
 cc:session_transcript a cc:Session ;
     rdfs:label "本地 transcript 会话记录" ;
@@ -12183,6 +12246,7 @@ cc:Tool a owl:Class ;
         cc:built_in_gh_api_cloud_session,
         cc:cap_artifact_watch_idle_deadline_3_5h,
         cc:disable_web_fetch_env,
+        cc:doc_ask_user_question_timeout,
         cc:entry_2_1_289_heapdump_js_heap_native_label_fix,
         cc:feat_mcp_tool_result_images_persisted_file,
         cc:feat_monitor_notification_output_exit_single,
@@ -12440,6 +12504,8 @@ cc:Capability a owl:Class ;
         cc:code_review_max_findings_cli,
         cc:ctx_compact_clear,
         cc:ctx_session_transcript,
+        cc:doc_subagent_concurrent_limit,
+        cc:doc_subagent_mcp_servers_field,
         cc:entry_2_1_289_gateway_telemetry_google_oauth,
         cc:entry_2_1_289_mcp_alwaysload_defer_tool_search,
         cc:entry_2_1_332_otel_tool_input_text_length,

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1304** 个实例、**2482** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1310** 个实例、**2488** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -74,6 +74,8 @@
 | proto_a2a | Agent2Agent (A2A) Protocol | public-protocol-reference-entry | Agent2Agent 代理间通信协议参考条目；用于区分代理间任务通道与 MCP 工具上下文通道。 |
 | feat_gateway_oidc_groups_jsonpath | Claude 网关 OIDC groups JSONPath 配置 | official-public-documentation | Claude apps 网关支持 oidc.groups_jsonpath，从对象列表匹配条目读取组；使用小范围 RFC 9535 JSONPath 子集。 |
 | feat_gateway_idp_connect_by_hostname | 网关 OIDC 代理按 IdP 主机名连接开关 | official-public-documentation | CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1 配合 oidc.use_proxy: true 时，即使设置 NO_PROXY，登录请求也把代理交给 https IdP 主机名。 |
+| doc_mcp_remote_http_server | MCP remote HTTP server installation option | official-public-documentation-entry | MCP 安装流程提供远程 HTTP 服务器选项；公开文档记录服务器 URL 与认证配置入口，不暴露或推断服务端内部实现。 |
+| doc_mcp_remote_sse_server | MCP remote SSE server installation option | official-public-documentation-entry | 远程 SSE 是 MCP 服务器的另一种长事件流接入选项；配置记录 URL 与认证头规则，不收录内部服务器算法、密钥或未公开实现。 |
 
 ## 协议 SDK 实现
 
@@ -731,6 +733,8 @@
 | fix_aws_gcp_credentials_without_home_env | 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google | proprietary-all-rights-reserved | 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google Cloud 默认凭证仍可读取 |
 | fix_transcript_local_gc_concurrent_rewrite_message_loss | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 | proprietary-all-rights-reserved | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 |
 | fix_attach_agents_move_to_background_key | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | proprietary-all-rights-reserved | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+B d 需在 800 ms 内按下 d |
+| doc_subagent_mcp_servers_field | Subagent `mcpServers` frontmatter field | official-public-documentation-entry | 子代理 frontmatter 的 mcpServers 字段可引用已配置服务器或内联 MCP 定义；内联服务器在子代理启动时连接，最后一个使用代理结束后断开；插件子代理忽略该字段。边界：只记录配置作用域，不收录内部 MCP 实现。 |
+| doc_subagent_concurrent_limit | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | official-public-documentation-entry | 默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。 |
 
 ## 安全与许可边界
 
@@ -952,6 +956,7 @@
 | fix_feedback_transcript_redacted_json_lines | /feedback 导出 transcript 脱敏后 JSON 行有效性修复 | proprietary-all-rights-reserved | /feedback 保存到磁盘的 zip 中，会话 transcript 在密钥脱敏后不再包含无效 JSON 行。 |
 | fix_plan_file_fork_rewind_copy_warning | Fork/Rewind 计划文件复制失败警告边界 | official-public-documentation | Fork 对话曾覆盖原对话计划文件；无法复制计划的 fork 或 rewind 现在显示警告，避免静默覆盖。 |
 | fix_concurrent_claude_json_save_corrupt_report | 并发会话保存 ~/.claude.json 时不再误报损坏 | proprietary-all-rights-reserved | 另一个会话正在保存 ~/.claude.json 时，读取方曾报告配置损坏；修复避免并发保存期间的错误损坏判定。 |
+| doc_subagent_memory_scope_field | Subagent `memory` persistent scope field (`user` / `project` / `local`) | official-public-documentation-entry | 子代理 memory 字段选择 user/project/local 持久记忆作用域并开启跨会话学习；该作用域与主会话 Auto Memory 目录分开建模。 |
 
 ## PermissionMode
 
@@ -1339,6 +1344,7 @@
 | fix_design_sync_renamed_uploaded_file_deletion | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 | proprietary-all-rights-reserved | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 |
 | fix_artifacts_list_partial_load_retry | Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 | proprietary-all-rights-reserved | Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 |
 | fix_plugin_mcp_server_removed_on_reload_listing | 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 | proprietary-all-rights-reserved | 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 |
+| doc_ask_user_question_timeout | AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) | official-public-documentation-entry | 未回答的 AskUserQuestion 问题可按 askUserQuestionTimeout（60s/5m/10m）自动关闭，让 Claude 继续；超时不会代替用户作答。来源：官方 tools-reference 文档。 |
 
 ## 关系清单
 
@@ -3826,6 +3832,12 @@
 | 会话部分内容未保存与 /compact 恢复提示 | 集成 | 上下文压缩 Compact | 部分未保存提示挂载在压缩/会话保存恢复流程上。 |
 | 默认模型不可用时回退到旧模型 | 集成 | Claude Model / Managed Model Channel | 模型不可用回退行为属于 Claude 模型调用通道的可用性策略。 |
 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 集成 | Claude Model / Managed Model Channel | 网关内置模型列表与桌面默认模型挂载在 Claude 模型调用通道上。 |
+| AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) | integrates with | AskUserQuestion 多选澄清提问工具 | 超时设置挂在 AskUserQuestion 提问工具行为上。 |
+| Subagent `mcpServers` frontmatter field | integrates with | 子代理编排 | mcpServers 字段属于子代理编排配置面。 |
+| Subagent `memory` persistent scope field (`user` / `project` / `local`) | integrates with | 子代理独立 Auto Memory 目录 | 记忆作用域字段挂载到子代理独立记忆目录。 |
+| Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | integrates with | 子代理编排 | 并发上限规则属于子代理编排能力边界。 |
+| MCP remote HTTP server installation option | connects via | Model Context Protocol (MCP) | 远程 HTTP 接入选项经由 MCP 协议通道注册。 |
+| MCP remote SSE server installation option | connects via | Model Context Protocol (MCP) | 远程 SSE 接入选项经由 MCP 事件流通道注册。 |
 
 ## 边界规则
 

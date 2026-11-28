@@ -1325,6 +1325,12 @@
 | entry_2_1_332_partial_session_save_compact_warning | Session | 会话部分内容未保存与 /compact 恢复提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页在会话部分内容无法保存时给出警告，并说明可用 /compact 保存。边界：提示不保证历史完整，压缩仍受上下文窗口和权限规则约束。 |
 | entry_2_1_332_unavailable_default_model_fallback_older | 模型与托管服务 | 默认模型不可用时回退到旧模型 | official-public-changelog-entry | Claude Code 2.1.332：--model default 与 Default 选择在目标模型不可用时改为回退到旧模型，而不是停止并报错；auto 模式仅回退到自动模式接受的模型。边界：回退不绕过提供商策略或模型访问限制。 |
 | entry_2_1_332_gateway_builtin_model_list_sonnet_55 | 模型与托管服务 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | official-public-changelog-entry | Claude Code 2.1.332：Claude apps 网关内置模型列表中 Sonnet 5.5 取代 Sonnet 4.5 成为第二模型；在策略允许且无 Opus 4.6 可用时，Claude Desktop 从该模型启动。边界：该条目描述列表与默认选择行为，不公开模型权重或服务端实现。 |
+| doc_ask_user_question_timeout | Tool | AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) | official-public-documentation-entry | 未回答的 AskUserQuestion 问题可按 askUserQuestionTimeout（60s/5m/10m）自动关闭，让 Claude 继续；超时不会代替用户作答。来源：官方 tools-reference 文档。 |
+| doc_subagent_mcp_servers_field | 核心能力 | Subagent `mcpServers` frontmatter field | official-public-documentation-entry | 子代理 frontmatter 的 mcpServers 字段可引用已配置服务器或内联 MCP 定义；内联服务器在子代理启动时连接，最后一个使用代理结束后断开；插件子代理忽略该字段。边界：只记录配置作用域，不收录内部 MCP 实现。 |
+| doc_subagent_memory_scope_field | MemoryFile | Subagent `memory` persistent scope field (`user` / `project` / `local`) | official-public-documentation-entry | 子代理 memory 字段选择 user/project/local 持久记忆作用域并开启跨会话学习；该作用域与主会话 Auto Memory 目录分开建模。 |
+| doc_subagent_concurrent_limit | 核心能力 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | official-public-documentation-entry | 默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。 |
+| doc_mcp_remote_http_server | 协议/标准 | MCP remote HTTP server installation option | official-public-documentation-entry | MCP 安装流程提供远程 HTTP 服务器选项；公开文档记录服务器 URL 与认证配置入口，不暴露或推断服务端内部实现。 |
+| doc_mcp_remote_sse_server | 协议/标准 | MCP remote SSE server installation option | official-public-documentation-entry | 远程 SSE 是 MCP 服务器的另一种长事件流接入选项；配置记录 URL 与认证头规则，不收录内部服务器算法、密钥或未公开实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3812,6 +3818,12 @@
 | 会话部分内容未保存与 /compact 恢复提示 | 集成 | 上下文压缩 Compact | 部分未保存提示挂载在压缩/会话保存恢复流程上。 |
 | 默认模型不可用时回退到旧模型 | 集成 | Claude Model / Managed Model Channel | 模型不可用回退行为属于 Claude 模型调用通道的可用性策略。 |
 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 | 集成 | Claude Model / Managed Model Channel | 网关内置模型列表与桌面默认模型挂载在 Claude 模型调用通道上。 |
+| AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) | 集成 | AskUserQuestion 多选澄清提问工具 | 超时设置挂在 AskUserQuestion 提问工具行为上。 |
+| Subagent `mcpServers` frontmatter field | 集成 | 子代理编排 | mcpServers 字段属于子代理编排配置面。 |
+| Subagent `memory` persistent scope field (`user` / `project` / `local`) | 集成 | 子代理独立 Auto Memory 目录 | 记忆作用域字段挂载到子代理独立记忆目录。 |
+| Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 集成 | 子代理编排 | 并发上限规则属于子代理编排能力边界。 |
+| MCP remote HTTP server installation option | 经由协议连通 | Model Context Protocol (MCP) | 远程 HTTP 接入选项经由 MCP 协议通道注册。 |
+| MCP remote SSE server installation option | 经由协议连通 | Model Context Protocol (MCP) | 远程 SSE 接入选项经由 MCP 事件流通道注册。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
