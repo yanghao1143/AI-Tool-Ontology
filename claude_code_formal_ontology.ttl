@@ -1189,13 +1189,6 @@ cc:cli_session_persistence a cc:Capability ;
     cc:note_integrates_with "落盘开关作用于 transcript 存储" ;
     cc:rel_integrates_with cc:session_transcript_storage .
 
-cc:cli_teammate_mode a cc:Capability ;
-    rdfs:label "--teammate-mode 队友显示模式（in-process/auto/tmux/iterm2）" ;
-    rdfs:comment "指定 agent team 队友展示方式：in-process 默认、auto、tmux、iterm2；覆盖 teammateMode 设置" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "队友显示模式服务于代理团队协作通道" ;
-    cc:rel_integrates_with cc:tool_send_message .
-
 cc:client_sdk_python_typescript a cc:ClientSDK ;
     rdfs:label "Anthropic Client SDK (Python / TypeScript)" ;
     rdfs:comment "直接访问 Claude API 的客户端库；工具循环通常由调用方自行实现。" ;
@@ -1341,6 +1334,82 @@ cc:doc_subagent_memory_scope_field a cc:MemoryFile ;
     cc:note_integrates_with "记忆作用域字段挂载到子代理独立记忆目录。" ;
     cc:rel_integrates_with cc:mem_subagent_memory ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_team_competing_hypotheses a cc:Skill ;
+    rdfs:label "Agent team workflow: competing hypotheses investigation（对抗性假设排查）" ;
+    rdfs:comment "官方 Agent Teams 工作流：根因不明时派生多名队友各自调查独立假设，并互相反驳其他理论；通过辩论结构避免顺序调查被首个理论锚定，最终汇总共识发现。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "对抗性假设排查挂载到独立队友会话" ;
+    cc:rel_integrates_with cc:team_teammate ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
+cc:doc_team_file_ownership_conflict_boundary a cc:PermissionBoundary ;
+    rdfs:label "Agent team file-ownership conflict boundary（队友避免同文件并发覆盖）" ;
+    rdfs:comment "官方 Agent Teams 边界：两名队友同时编辑同一文件会导致互相覆盖；任务拆分时应让每名队友拥有不同文件集合。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "文件归属边界衔接共享任务拆分" ;
+    cc:rel_constrained_by cc:team_task_list ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
+cc:doc_team_hooks_quality_gates a cc:HookEvent ;
+    rdfs:label "Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted）" ;
+    rdfs:comment "队友空闲、任务创建、任务完成三个团队质量门 Hook；TeammateIdle 阻止空闲，TaskCreated/TaskCompleted 阻止对应状态流转。" ;
+    cc:attribute_official_section "Enforce quality gates with hooks" ;
+    cc:attribute_surface "agent-teams" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "Hook 在队友空闲与任务流转节点执行质量门",
+        "TaskCreated/TaskCompleted 挂钩共享任务列表状态流转" ;
+    cc:rel_integrates_with cc:team_task_list,
+        cc:team_teammate ;
+    cc:source "https://code.claude.com/docs/en/agent-teams.md" .
+
+cc:doc_team_in_process_resumption_limit a cc:Session ;
+    rdfs:label "Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复）" ;
+    rdfs:comment "官方 Agent Teams 限制：in-process 队友不随 /resume 或 /rewind 恢复；恢复后 lead 可能向已不存在的队友发消息，需要重新派生队友。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "进程内模式恢复限制衔接队友显示模式" ;
+    cc:rel_constrained_by cc:cli_teammate_mode ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
+cc:doc_team_parallel_domain_review a cc:Skill ;
+    rdfs:label "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）" ;
+    rdfs:comment "官方 Agent Teams 工作流：把同一 PR 的评审标准拆成互不重叠的领域，由不同队友分别聚焦安全影响、性能影响与测试覆盖；lead 在队友完成后汇总发现。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "队友并行评审挂载到独立队友会话" ;
+    cc:rel_integrates_with cc:team_teammate ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
+cc:doc_team_shutdown_flow a cc:Session ;
+    rdfs:label "Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明）" ;
+    rdfs:comment "队友优雅关闭流程：主会话发起关闭请求，队友完成当前请求或工具调用后响应；拒绝时附带原因，不强制终止。" ;
+    cc:attribute_official_section "Shut down teammates" ;
+    cc:attribute_surface "agent-teams" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "关闭与目录清理作用于当前会话所属团队，不跨会话共享" ;
+    cc:note_delegates_to "Lead 按名称请求队友优雅关闭" ;
+    cc:rel_constrained_by cc:team_single_session_boundary ;
+    cc:rel_delegates_to cc:team_teammate ;
+    cc:source "https://code.claude.com/docs/en/agent-teams.md" .
+
+cc:doc_team_split_pane_tool_rule_boundary a cc:PermissionBoundary ;
+    rdfs:label "Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友）" ;
+    rdfs:comment "分屏面板队友的命令行工具规则边界：禁止工具与工具列表随 lead 传递，单独允许标志不自动下发；提前批准规则应放在 settings 允许清单。" ;
+    cc:attribute_official_section "Permissions" ;
+    cc:attribute_surface "agent-teams" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "工具允许/禁止规则按分屏与进程内模式区分传递" ;
+    cc:rel_constrained_by cc:team_split_pane_mode ;
+    cc:source "https://code.claude.com/docs/en/agent-teams.md" .
+
+cc:doc_team_task_status_lag_limit a cc:Session ;
+    rdfs:label "Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游）" ;
+    rdfs:comment "实验性团队限制：队友有时未把任务标记为完成，导致依赖任务保持阻塞；属于已知协调滞后，不是任务依赖规则失效。" ;
+    cc:attribute_official_section "Limitations" ;
+    cc:attribute_surface "agent-teams" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "任务状态滞后会使下游依赖任务保持阻塞" ;
+    cc:rel_constrained_by cc:team_task_list ;
+    cc:source "https://code.claude.com/docs/en/agent-teams.md" .
 
 cc:entry_2_1_269_artifact_browser_tab_icon a cc:PluginSkill ;
     rdfs:label "Published artifact browser-tab icon selected by Claude" ;
@@ -8007,16 +8076,6 @@ cc:team_roles_reuse a cc:Capability ;
     cc:note_integrates_with "队友角色复用子代理定义字段" ;
     cc:rel_integrates_with cc:sa_agent_definition .
 
-cc:team_single_session_boundary a cc:SecurityBoundary ;
-    rdfs:label "单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复" ;
-    rdfs:comment "记录 Agent Team 结构限制：单团队作用域、无嵌套团队、Lead 生命周期固定、进程内队友恢复限制；拆分并行任务应使用子代理或独立会话。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T05:31:15Z" ;
-    cc:attribute_topic "agent-team-scope-boundary" ;
-    cc:licenseStatus "official-public-document-entry" ;
-    cc:note_constrained_by "团队结构边界与权限同意边界共同约束多代理协作。" ;
-    cc:rel_constrained_by cc:team_permission_prompt_relay_boundary ;
-    cc:source "https://code.claude.com/docs/en/agent-teams" .
-
 cc:team_storage_layout a cc:Capability ;
     rdfs:label "团队本地存储布局：config.json 与 tasks 目录" ;
     rdfs:comment "团队配置 ~/.claude/teams/{team-name}/config.json（会话结束移除，含成员名称与 agent id，Lead 类型为 team-lead）；任务列表 ~/.claude/tasks/{team-name}/ 会话结束后留盘，保留期受 cleanupPeriodDays 控制；无项目级团队配置文件" ;
@@ -8859,6 +8918,13 @@ cc:cli_cmd_ultrareview a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "非交互审查衔接 PR 工作流" ;
     cc:rel_integrates_with cc:wf_pull_request .
+
+cc:cli_teammate_mode a cc:Capability ;
+    rdfs:label "--teammate-mode 队友显示模式（in-process/auto/tmux/iterm2）" ;
+    rdfs:comment "指定 agent team 队友展示方式：in-process 默认、auto、tmux、iterm2；覆盖 teammateMode 设置" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "队友显示模式服务于代理团队协作通道" ;
+    cc:rel_integrates_with cc:tool_send_message .
 
 cc:cli_tools_allowlist a cc:Capability ;
     rdfs:label "--tools 内置工具允许清单限制" ;
@@ -9887,12 +9953,14 @@ cc:team_permission_prompt_relay_boundary a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:workspace_trust_scope ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
-cc:team_split_pane_mode a cc:Product ;
-    rdfs:label "Agent Teams 分屏面板模式（tmux / iTerm2）" ;
-    rdfs:comment "队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
-    cc:attribute_topic "agent-teams-display" ;
+cc:team_single_session_boundary a cc:SecurityBoundary ;
+    rdfs:label "单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复" ;
+    rdfs:comment "记录 Agent Team 结构限制：单团队作用域、无嵌套团队、Lead 生命周期固定、进程内队友恢复限制；拆分并行任务应使用子代理或独立会话。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T05:31:15Z" ;
+    cc:attribute_topic "agent-team-scope-boundary" ;
     cc:licenseStatus "official-public-document-entry" ;
+    cc:note_constrained_by "团队结构边界与权限同意边界共同约束多代理协作。" ;
+    cc:rel_constrained_by cc:team_permission_prompt_relay_boundary ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
 cc:team_task_claim_mode a cc:Capability ;
@@ -10503,6 +10571,14 @@ cc:team_mailbox a cc:Capability ;
     rdfs:comment "代理间消息系统；每个代理邮箱为 ~/.claude/teams/{team}/inboxes/{agent}.json；写入收件箱文件成功才标记已发送；格式不符条目读取时报错并剔除" ;
     cc:licenseStatus "configuration-documentation" .
 
+cc:team_split_pane_mode a cc:Product ;
+    rdfs:label "Agent Teams 分屏面板模式（tmux / iTerm2）" ;
+    rdfs:comment "队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
+    cc:attribute_topic "agent-teams-display" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
 cc:tool_agent a cc:Tool ;
     rdfs:label "Agent 子代理派生工具" ;
     rdfs:comment "派生拥有独立上下文窗口的子代理处理任务；启用 agent teams 时携带 name 的调用可启动队友而非子代理" ;
@@ -10811,26 +10887,6 @@ cc:team_no_nested_teams_boundary a cc:SecurityBoundary ;
     cc:attribute_topic "agent-teams-boundary" ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
-
-cc:team_task_list a cc:Capability ;
-    rdfs:label "共享任务列表（pending/in-progress/completed/依赖阻塞）" ;
-    rdfs:comment "团队协作的共享工作项清单；任务有 pending、in progress、completed 三态，依赖未完成时显示 blocked；无 Task 工具的代理改走消息协调" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "共享任务列表依托 Task 工具体系" ;
-    cc:rel_integrates_with cc:tool_task_create .
-
-cc:team_teammate a cc:Capability ;
-    rdfs:label "Teammate 独立队友会话" ;
-    rdfs:comment "独立 Claude Code 实例，各自拥有独立上下文窗口与分配任务；可被直接消息沟通；模型与 fast mode 在派生时固定" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_communicates_with "队友经邮箱收发消息" ;
-    cc:note_constrained_by "队友不能嵌套派生自己的团队。" ;
-    cc:note_exposes_surface "队友可在分屏面板表面展示。" ;
-    cc:note_integrates_with "空闲队友行折叠规则挂载到队友面板展示。" ;
-    cc:rel_communicates_with cc:team_mailbox ;
-    cc:rel_constrained_by cc:team_no_nested_teams_boundary ;
-    cc:rel_exposes_surface cc:team_split_pane_mode ;
-    cc:rel_integrates_with cc:team_idle_row_collapse .
 
 cc:tool_glob a cc:Tool ;
     rdfs:label "Glob 文件模式匹配工具" ;
@@ -11196,6 +11252,13 @@ cc:proto_openai_chat_completions a cc:APISurface ;
         "https://cloud.tencent.com/document/product/1729/111007",
         "https://platform.kimi.com/docs/api/overview" .
 
+cc:team_task_list a cc:Capability ;
+    rdfs:label "共享任务列表（pending/in-progress/completed/依赖阻塞）" ;
+    rdfs:comment "团队协作的共享工作项清单；任务有 pending、in progress、completed 三态，依赖未完成时显示 blocked；无 Task 工具的代理改走消息协调" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "共享任务列表依托 Task 工具体系" ;
+    cc:rel_integrates_with cc:tool_task_create .
+
 cc:tool_enter_worktree a cc:Tool ;
     rdfs:label "EnterWorktree 进入 Git Worktree 工具" ;
     rdfs:comment "创建隔离 git worktree 并切入，或切换到已有 worktree" ;
@@ -11211,17 +11274,6 @@ cc:tool_read a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "读取文件支撑代码库理解" ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
-
-cc:PermissionBoundary a owl:Class ;
-    rdfs:label "PermissionBoundary" ;
-    cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
-        cc:cap_skills_namespace_rule_scope,
-        cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
-        cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
-        cc:entry_2_1_332_desktop_ignores_short_auto_compact_window_setting,
-        cc:fix_permissionrequest_skill_allow_local_settings,
-        cc:fix_subagent_model_permission_followup_message,
-        cc:fix_web_search_empty_duplicate_domain_list .
 
 cc:Product a owl:Class ;
     rdfs:label "产品/运行形态" ;
@@ -11288,6 +11340,19 @@ cc:session_resume_state a cc:Session ;
     cc:note_integrates_with "状态还原是 Resume/Continue 机制" ;
     cc:rel_integrates_with cc:session_resume .
 
+cc:team_teammate a cc:Capability ;
+    rdfs:label "Teammate 独立队友会话" ;
+    rdfs:comment "独立 Claude Code 实例，各自拥有独立上下文窗口与分配任务；可被直接消息沟通；模型与 fast mode 在派生时固定" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_communicates_with "队友经邮箱收发消息" ;
+    cc:note_constrained_by "队友不能嵌套派生自己的团队。" ;
+    cc:note_exposes_surface "队友可在分屏面板表面展示。" ;
+    cc:note_integrates_with "空闲队友行折叠规则挂载到队友面板展示。" ;
+    cc:rel_communicates_with cc:team_mailbox ;
+    cc:rel_constrained_by cc:team_no_nested_teams_boundary ;
+    cc:rel_exposes_surface cc:team_split_pane_mode ;
+    cc:rel_integrates_with cc:team_idle_row_collapse .
+
 cc:tool_bash a cc:Tool ;
     rdfs:label "Bash Shell 命令执行工具" ;
     rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
@@ -11335,6 +11400,19 @@ cc:sa_context a cc:Capability ;
     cc:rel_integrates_with cc:agent_type_allowlist,
         cc:mem_subagent_memory,
         cc:sibling_roster .
+
+cc:PermissionBoundary a owl:Class ;
+    rdfs:label "PermissionBoundary" ;
+    cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
+        cc:cap_skills_namespace_rule_scope,
+        cc:doc_team_file_ownership_conflict_boundary,
+        cc:doc_team_split_pane_tool_rule_boundary,
+        cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
+        cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
+        cc:entry_2_1_332_desktop_ignores_short_auto_compact_window_setting,
+        cc:fix_permissionrequest_skill_allow_local_settings,
+        cc:fix_subagent_model_permission_followup_message,
+        cc:fix_web_search_empty_duplicate_domain_list .
 
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库/分发制品" ;
@@ -11734,38 +11812,6 @@ cc:session_compact a cc:Session ;
     cc:note_connects_via "压缩在 transcript 历史上生成摘要替换" ;
     cc:rel_connects_via cc:ctx_session_transcript .
 
-cc:Skill a owl:Class ;
-    rdfs:label "Skill" ;
-    cc:rel_instance_of cc:entry_2_1_332_computer_use_reserved_skill_name_mac,
-        cc:feat_commit_verify_skill_pre_commit,
-        cc:fix_project_skills_worktree_untracked_load,
-        cc:guide_academy,
-        cc:skill_arg_indexed,
-        cc:skill_argument_hint,
-        cc:skill_background_flag,
-        cc:skill_claude_api,
-        cc:skill_command_legacy,
-        cc:skill_context_fork,
-        cc:skill_disallowed_tools,
-        cc:skill_effort_override,
-        cc:skill_hooks_reg,
-        cc:skill_mcp_server_publish,
-        cc:skill_model_override,
-        cc:skill_reserved_computer_use_macos,
-        cc:skill_user_invocable,
-        cc:skill_when_to_use,
-        cc:skill_workflow,
-        cc:wf_bug_fix,
-        cc:wf_codebase_overview,
-        cc:wf_documentation,
-        cc:wf_image_context,
-        cc:wf_parallel_worktree,
-        cc:wf_pipe_noninteractive,
-        cc:wf_plan_before_edit,
-        cc:wf_pull_request,
-        cc:wf_refactor,
-        cc:wf_test_generation .
-
 cc:ModelService a owl:Class ;
     rdfs:label "模型与托管服务" ;
     cc:rel_instance_of cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping,
@@ -11840,6 +11886,40 @@ cc:settings_managed a cc:Capability ;
     cc:note_integrates_with "托管设置处于优先级栈最高层" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:rel_integrates_with cc:settings_precedence .
+
+cc:Skill a owl:Class ;
+    rdfs:label "Skill" ;
+    cc:rel_instance_of cc:doc_team_competing_hypotheses,
+        cc:doc_team_parallel_domain_review,
+        cc:entry_2_1_332_computer_use_reserved_skill_name_mac,
+        cc:feat_commit_verify_skill_pre_commit,
+        cc:fix_project_skills_worktree_untracked_load,
+        cc:guide_academy,
+        cc:skill_arg_indexed,
+        cc:skill_argument_hint,
+        cc:skill_background_flag,
+        cc:skill_claude_api,
+        cc:skill_command_legacy,
+        cc:skill_context_fork,
+        cc:skill_disallowed_tools,
+        cc:skill_effort_override,
+        cc:skill_hooks_reg,
+        cc:skill_mcp_server_publish,
+        cc:skill_model_override,
+        cc:skill_reserved_computer_use_macos,
+        cc:skill_user_invocable,
+        cc:skill_when_to_use,
+        cc:skill_workflow,
+        cc:wf_bug_fix,
+        cc:wf_codebase_overview,
+        cc:wf_documentation,
+        cc:wf_image_context,
+        cc:wf_parallel_worktree,
+        cc:wf_pipe_noninteractive,
+        cc:wf_plan_before_edit,
+        cc:wf_pull_request,
+        cc:wf_refactor,
+        cc:wf_test_generation .
 
 cc:session_resume a cc:Session ;
     rdfs:label "会话恢复 Resume/Continue" ;
@@ -12017,6 +12097,9 @@ cc:Session a owl:Class ;
         cc:checkpoint_resume_persist,
         cc:checkpoint_rewind_actions,
         cc:checkpoint_snapshot_100,
+        cc:doc_team_in_process_resumption_limit,
+        cc:doc_team_shutdown_flow,
+        cc:doc_team_task_status_lag_limit,
         cc:entry_2_1_289_remote_env_cloud_session_limit,
         cc:entry_2_1_332_code_mode_resume_script_variables_gone_notice,
         cc:entry_2_1_332_code_mode_worktree_changes_discard_confirmation,
@@ -12086,6 +12169,7 @@ cc:plugin_bundle a cc:Plugin ;
 cc:HookEvent a owl:Class ;
     rdfs:label "HookEvent" ;
     cc:rel_instance_of cc:builtin_web_fetch_subagent_hook_scope,
+        cc:doc_team_hooks_quality_gates,
         cc:feat_idle_prompt_hook_background,
         cc:feat_instructions_loaded_agent_fields,
         cc:fix_elicitation_block_decision_declined,

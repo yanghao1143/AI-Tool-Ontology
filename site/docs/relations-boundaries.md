@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1314** 个实例、**2496** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1318** 个实例、**2502** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -932,6 +932,7 @@
 | fix_prompt_hint_selected_text_fullscreen_label | PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 | official-public-documentation-entry | Mod 的 PromptHint hook 收到的 hint 在全屏页脚右侧已有标签时，不再包含选中文本片段。 |
 | improvement_hook_overflow_large_log_truncation | Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 | changelog-derived | 官方 changelog 2.1.332：Hook 在回合中阻塞或失败，或在 /compact 后附带超大日志时，约 50,000 字符以上的文本被缩短，防止冻结和上下文溢出。 |
 | fix_subagent_compaction_hook_missing_agent_fields | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart | proprietary-all-rights-reserved | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart 钩子收到 agent_id 与 agent_type |
+| doc_team_hooks_quality_gates | Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | proprietary-all-rights-reserved | 队友空闲、任务创建、任务完成三个团队质量门 Hook；TeammateIdle 阻止空闲，TaskCreated/TaskCompleted 阻止对应状态流转。 |
 
 ## MemoryFile
 
@@ -1145,6 +1146,8 @@
 | entry_2_1_332_resumed_session_early_messages_notice | 恢复会话早期消息未加载提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页恢复会话时，若早期消息未加载会显示提示。边界：该提示只展示恢复状态，不补取、重建或改写缺失历史。 |
 | entry_2_1_332_partial_session_save_compact_warning | 会话部分内容未保存与 /compact 恢复提示 | official-public-changelog-entry | Claude Code 2.1.332：VS Code 与桌面 Code 标签页在会话部分内容无法保存时给出警告，并说明可用 /compact 保存。边界：提示不保证历史完整，压缩仍受上下文窗口和权限规则约束。 |
 | doc_team_in_process_resumption_limit | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | configuration-documentation | 官方 Agent Teams 限制：in-process 队友不随 /resume 或 /rewind 恢复；恢复后 lead 可能向已不存在的队友发消息，需要重新派生队友。 |
+| doc_team_shutdown_flow | Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | proprietary-all-rights-reserved | 队友优雅关闭流程：主会话发起关闭请求，队友完成当前请求或工具调用后响应；拒绝时附带原因，不强制终止。 |
+| doc_team_task_status_lag_limit | Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） | proprietary-all-rights-reserved | 实验性团队限制：队友有时未把任务标记为完成，导致依赖任务保持阻塞；属于已知协调滞后，不是任务依赖规则失效。 |
 
 ## Skill
 
@@ -3849,6 +3852,12 @@
 | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | integrates_with | Teammate 独立队友会话 | 对抗性假设排查挂载到独立队友会话 |
 | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） | constrained_by | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 文件归属边界衔接共享任务拆分 |
 | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | constrained_by | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） | 进程内模式恢复限制衔接队友显示模式 |
+| Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | integrates_with | Teammate 独立队友会话 | Hook 在队友空闲与任务流转节点执行质量门 |
+| Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | integrates_with | 共享任务列表（pending/in-progress/completed/依赖阻塞） | TaskCreated/TaskCompleted 挂钩共享任务列表状态流转 |
+| Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | delegates_to | Teammate 独立队友会话 | Lead 按名称请求队友优雅关闭 |
+| Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） | constrained_by | 共享任务列表（pending/in-progress/completed/依赖阻塞） | 任务状态滞后会使下游依赖任务保持阻塞 |
+| Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友） | constrained_by | Agent Teams 分屏面板模式（tmux / iTerm2） | 工具允许/禁止规则按分屏与进程内模式区分传递 |
+| Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | constrained_by | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 | 关闭与目录清理作用于当前会话所属团队，不跨会话共享 |
 
 ## 边界规则
 

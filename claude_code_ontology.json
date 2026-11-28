@@ -14796,6 +14796,66 @@
       "sources": [
         "https://code.claude.com/docs/en/agent-teams"
       ]
+    },
+    {
+      "id": "doc_team_hooks_quality_gates",
+      "class": "HookEvent",
+      "label": "Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted）",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "Hook 事件由代理生命周期触发；退出码 2 可反馈并阻止队友空闲、任务创建或任务完成。",
+      "summary": "队友空闲、任务创建、任务完成三个团队质量门 Hook；TeammateIdle 阻止空闲，TaskCreated/TaskCompleted 阻止对应状态流转。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams.md"
+      ],
+      "attributes": {
+        "surface": "agent-teams",
+        "official_section": "Enforce quality gates with hooks"
+      }
+    },
+    {
+      "id": "doc_team_shutdown_flow",
+      "class": "Session",
+      "label": "Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明）",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "Lead 按名称发送关闭请求；队友可批准退出或带说明拒绝；共享目录在会话结束后自动清理。",
+      "summary": "队友优雅关闭流程：主会话发起关闭请求，队友完成当前请求或工具调用后响应；拒绝时附带原因，不强制终止。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams.md"
+      ],
+      "attributes": {
+        "surface": "agent-teams",
+        "official_section": "Shut down teammates"
+      }
+    },
+    {
+      "id": "doc_team_task_status_lag_limit",
+      "class": "Session",
+      "label": "Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游）",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "任务状态可能未及时标记完成；阻塞任务需人工核对或提示队友更新状态。",
+      "summary": "实验性团队限制：队友有时未把任务标记为完成，导致依赖任务保持阻塞；属于已知协调滞后，不是任务依赖规则失效。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams.md"
+      ],
+      "attributes": {
+        "surface": "agent-teams",
+        "official_section": "Limitations"
+      }
+    },
+    {
+      "id": "doc_team_split_pane_tool_rule_boundary",
+      "class": "PermissionBoundary",
+      "label": "Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友）",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "分屏队友继承 lead 的 --disallowedTools/--tools；--allowedTools 单独规则需写入 settings permissions.allow 才对队友生效。",
+      "summary": "分屏面板队友的命令行工具规则边界：禁止工具与工具列表随 lead 传递，单独允许标志不自动下发；提前批准规则应放在 settings 允许清单。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams.md"
+      ],
+      "attributes": {
+        "surface": "agent-teams",
+        "official_section": "Permissions"
+      }
     }
   ],
   "relations": [
@@ -37262,6 +37322,60 @@
       "target_id": "cli_teammate_mode",
       "target_label": "--teammate-mode 队友显示模式（in-process/auto/tmux/iterm2）",
       "channel_or_note": "进程内模式恢复限制衔接队友显示模式"
+    },
+    {
+      "source_id": "doc_team_hooks_quality_gates",
+      "source_label": "Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "team_teammate",
+      "target_label": "Teammate 独立队友会话",
+      "channel_or_note": "Hook 在队友空闲与任务流转节点执行质量门"
+    },
+    {
+      "source_id": "doc_team_hooks_quality_gates",
+      "source_label": "Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "team_task_list",
+      "target_label": "共享任务列表（pending/in-progress/completed/依赖阻塞）",
+      "channel_or_note": "TaskCreated/TaskCompleted 挂钩共享任务列表状态流转"
+    },
+    {
+      "source_id": "doc_team_shutdown_flow",
+      "source_label": "Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明）",
+      "relation": "delegates_to",
+      "relation_label": "delegates_to",
+      "target_id": "team_teammate",
+      "target_label": "Teammate 独立队友会话",
+      "channel_or_note": "Lead 按名称请求队友优雅关闭"
+    },
+    {
+      "source_id": "doc_team_task_status_lag_limit",
+      "source_label": "Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "team_task_list",
+      "target_label": "共享任务列表（pending/in-progress/completed/依赖阻塞）",
+      "channel_or_note": "任务状态滞后会使下游依赖任务保持阻塞"
+    },
+    {
+      "source_id": "doc_team_split_pane_tool_rule_boundary",
+      "source_label": "Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "team_split_pane_mode",
+      "target_label": "Agent Teams 分屏面板模式（tmux / iTerm2）",
+      "channel_or_note": "工具允许/禁止规则按分屏与进程内模式区分传递"
+    },
+    {
+      "source_id": "doc_team_shutdown_flow",
+      "source_label": "Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "team_single_session_boundary",
+      "target_label": "单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复",
+      "channel_or_note": "关闭与目录清理作用于当前会话所属团队，不跨会话共享"
     }
   ],
   "boundaries": [
