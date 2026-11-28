@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**24** 个类、**1088** 个实例、**1652** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1139** 个实例、**1703** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -625,6 +625,55 @@
 | improve_hook_detail_screen_kind_location | Hook 详情页说明 Hook 类型与修改位置，而非固定指向 settings.json | official-public-docs-derived | /hooks 详情页原先总是指向 settings.json；改进后说明 Hook 属于哪一类以及应在何处修改；hooks-disabled、safe mode 与 managed-hooks-only 提示也改为一句平实说明。 |
 | fix_plugin_uninstall_data_kept_shared_folder | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | official-public-docs-derived | plugin uninstall --json 与 /plugin 对话框原先未说明数据保留条件；当文件夹被另一已安装插件使用，或安装记录无法读取时，插件数据被保留并明确标注。 |
 | fix_mods_load_after_upgrade_first_session | 升级后首个会话已安装 Mod 正常加载 | official-public-docs-derived | 升级后的第一个会话中，已安装 Mod 原先可能不加载；修复后 Mod 在首次升级会话正常载入。 |
+| cap_you_should_know_mod | You Should Know 内置 Mod：侧代理观察并提示遗漏事项 | official-public-document-entry | Built-in mod where a side agent watches the session and flags items the user or Claude might miss; first-party telemetry-gated entry. |
+| cap_nonstreaming_timeout_retries | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES：非流式超时重发上限 | official-public-document-entry | Environment variable caps resends of a timed-out non-streaming fallback request. |
+| cap_mid_session_model_output_limit_preserved | 会话中途切换模型后保留输出上限与自动压缩窗口 | official-public-document-entry | Fix: a set_model request no longer leaves the new model on the built-in output-token limit and auto-compact window until restart. |
+| cap_remote_control_attachment_retry | Remote Control 附件下载失败重试 | official-public-document-entry | Message attachment over Remote Control retries up to twice after network error, timeout or server error. |
+| cap_mid_session_mcp_server_tools_removed | 会话中途关闭 MCP 服务器后移除其工具 | official-public-document-entry | Fix: switching off an MCP server added mid-session in SDK and -p sessions no longer leaves its tools available. |
+| cap_managed_mcp_plugin_restriction_refusal | 托管设置限制 MCP 服务器为插件时拒绝手动添加 | official-public-document-entry | claude mcp add refuses and explains when managed settings restrict MCP servers to plugins. |
+| cap_otel_settings_variables_ignored | 项目与本地设置忽略 OpenTelemetry 导出变量 | official-public-document-entry | Project and local settings ignore OTEL export, endpoint and content-capture variables such as telemetry enablement and OTEL_LOG_*. |
+| cap_worktree_session_project_skills_load | Worktree 会话加载主仓库项目技能 | official-public-document-entry | Project skills from the main repository load in --worktree sessions when .claude/skills is untracked. |
+| cap_resumed_subagent_mcp_definitions_not_rerendered | 恢复后的子代理不重复渲染 MCP 工具定义 | official-public-document-entry | Resumed subagents and teammates keep loaded MCP tool definitions to preserve prompt caching. |
+| cap_plugin_install_newer_version_update_hint | 已安装插件提示市场新版本与更新命令 | official-public-document-entry | claude plugin install on an installed plugin reports a newer marketplace version and names claude plugin update. |
+| cap_agent_panel_keyboard_cursor_follow | 代理面板行点击后键盘光标跟随选中行 | official-public-document-entry | Mouse click on an agent-panel row leaves the keyboard cursor on the selected row. |
+| cap_agent_panel_escape_deselects_row | Esc 在代理面板取消选中行而非中断运行回合 | official-public-document-entry | Esc deselects the selected agent-panel row instead of interrupting the running turn. |
+| cap_dialog_list_fullscreen_paging_keys | 全屏对话框列表支持 PgUp/PgDn 翻页 | official-public-document-entry | Dialog list such as /skills responds to PgUp and PgDn in fullscreen mode. |
+| cap_heapdump_native_js_classification | /heapdump 摘要区分 JS 堆快照与原生内存 | official-public-document-entry | Heapdump summary no longer reports native memory when memory resides in the JS heap snapshot. |
+| cap_bash_edit_diff_snapshot_cleanup | Bash edit-diff 临时快照目录自动清理 | official-public-document-entry | Abandoned snapshot directories delete immediately; remaining directories delete on Claude Code exit. |
+| cap_workflow_list_run_pointer_and_stop_fix | /workflows 列表新运行时指针与停止动作跟随目标 | official-public-document-entry | A new run while the list open no longer moves the pointer or stops another run. |
+| cap_tabbed_dialog_no_color_tab_focus_highlight | 无颜色模式下标签对话框保留标签焦点高亮 | official-public-document-entry | Selected tab in /config, /plugin, /permissions shows focus highlight while the tab bar has focus with NO_COLOR. |
+| cap_plugin_installed_list_mouse_wheel_scope | /plugin 已安装列表鼠标滚轮作用于列表本身 | official-public-document-entry | Mouse wheel over the Installed list scrolls the list rather than the pane behind it. |
+| cap_list_hover_highlight_after_filter | 列表悬停高亮在滚动或过滤后清除 | official-public-document-entry | Hover highlight no longer lingers on a row after scroll or filter moves the mouse away. |
+| cap_narrow_list_row_ellipsis_wrap | 窄终端长列表行截断为省略号而非换行 | official-public-document-entry | Long rows such as the /remote-control menu wrap onto one line with ellipsis in narrow terminals. |
+| cap_hook_mcp_detail_narrow_value_wrap | /hooks 与 /mcp 详情窄终端长值不覆盖下一行 | official-public-document-entry | Detail views keep a long value on its row instead of printing over the next row in narrow terminals. |
+| cap_list_screen_reader_number_selection | 列表状态选项支持屏幕阅读器数字选择 | official-public-document-entry | Skill state options in /plugin are answerable by typing a number in screen-reader mode. |
+| cap_windows_tmpdir_bash_permission | Windows Bash 写入 TMPDIR 不再权限拒绝 | official-public-document-entry | Windows Bash commands writing to $TMPDIR succeed without Permission denied. |
+| cap_windows_session_backup_exe_race | Windows 并发会话不互删 claude.exe 备份 | official-public-document-entry | A race between simultaneous session updates no longer deletes another session claude.exe backup. |
+| cap_startup_policy_fetch_no_retry | 托管设置与策略获取不对注定失败请求重试 | official-public-document-entry | Managed settings and policy fetches skip requests that can never succeed. |
+| cap_startup_nonblocking_git_telemetry_model_checks | 启动首帧前不阻塞读取 Git、遥测与模型升级检查 | official-public-document-entry | Git reads, startup telemetry and Bedrock/Vertex model-upgrade checks do not run before the first frame. |
+| cap_resumed_file_cache_matches_read_state | 长会话恢复文件缓存匹配读取时状态 | official-public-document-entry | Restored file cache matches files as they were read to improve resume time. |
+| cap_compacted_long_session_resume_speed | 压缩超长会话恢复速度改善 | official-public-document-entry | Compacted very long sessions resume faster, especially through Agent SDK and Claude Desktop. |
+| cap_large_first_prompt_summary_recovery | 超大首提示词单独摘要以恢复超长提示会话 | official-public-document-entry | A very large first prompt is summarized on its own instead of omitted from the summary. |
+| cap_auto_mode_prompt_cache_reused_after_resume | 新进程恢复会话后自动模式复用提示缓存 | official-public-document-entry | The permission classifier reuses its earlier prompt cache after a session resume in a new process. |
+| cap_auto_mode_denial_outcome_scope | 自动模式拒绝覆盖结果而非仅原命令 | official-public-document-entry | Denial message treats the denial as covering the outcome, not only the exact command. |
+| cap_dangerous_rm_variable_target_check | 危险 rm 检查覆盖变量派生目录与反斜杠目标 | official-public-document-entry | Dangerous-rm flags a shell variable followed by a top-level directory, cwd-derived variable, or backslash-only target. |
+| cap_macos_local_binding_sandbox_guidance | macOS 本地开发服务器端口绑定失败指向沙箱网络配置 | official-public-document-entry | Sandbox guidance points to sandbox.network.allowLocalBinding when a local dev server cannot bind a port. |
+| cap_agents_json_file_and_empty_prompt | --agents 接受 JSON 文件路径并允许空 prompt | official-public-document-entry | --agents accepts a JSON file path with -p and allows an empty prompt. |
+| cap_batch_worktree_hook_support | /batch 在 WorktreeCreate Hook 提供工作树时运行 | official-public-document-entry | /batch runs where a WorktreeCreate hook provides agent worktrees, not only inside a git repository. |
+| cap_plugin_hook_root_quote_validation_warning | 插件 Hook 未引用 CLAUDE_PLUGIN_ROOT 时校验告警 | official-public-document-entry | plugin validate warns when a shell-form hook leaves CLAUDE_PLUGIN_ROOT unquoted for paths with spaces. |
+| cap_deep_research_scope_required_fields | /deep-research 长研究简报移除未用必填字段 | official-public-document-entry | The scope step output removes unused required fields to improve long-research reliability. |
+| cap_artifact_design_plain_prose_skill | 制品页面设计技能要求平实直接文字 | official-public-document-entry | The bundled artifact-design skill asks Claude for plain, direct prose in published artifact pages. |
+| cap_large_artifact_compressed_upload | 慢连接下大页面制品压缩上传 | official-public-document-entry | Large artifact page uploads are sent compressed on slow connections. |
+| cap_claude_md_startup_notice_instruction_file_count | CLAUDE.md 启动通知合并统计指令文件与 @-imports | official-public-document-entry | The large CLAUDE.md notice counts instruction files together to catch many mid-sized files and imports. |
+| cap_debug_env_variable_ignored_source_naming | 调试日志标注被启动环境覆盖忽略的设置 env 变量 | official-public-document-entry | Debug logs name settings env variables ignored because the launch environment already sets them. |
+| cap_tabbed_dialog_keyboard_focus_transfer | 标签对话框键盘焦点在标签行与内容间转移 | official-public-document-entry | Up/down move focus between the tab row and content; a list responds only while focused. |
+| cap_help_sandbox_tab_list_key_navigation | /help 与 /sandbox 标签列表内方向键切换 | official-public-document-entry | Left/right and Tab switch tabs from inside a list; an empty custom commands tab does not trap keys. |
+| cap_standard_dialog_frame_prompts | 安装/桌面/权限/插件提示使用标准对话框框架 | official-public-document-entry | Install-github-app, desktop, auto-mode prompts and plugin marketplace/command prompts use the standard dialog frame with key hints; Ctrl+C/D cancels on the second press. |
+| cap_workflow_mcp_list_paging_and_mouse | /workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作 | official-public-document-entry | Lists page with PgUp/PgDn, Home/End, j/k and mouse; arrows follow select rebinds; x stops a workflow run. |
+| cap_plugin_detail_menu_home_end_click | 插件详情与远程控制菜单支持 Home/End 与点击 | official-public-document-entry | Plugin/marketplace details and the connected remote-control menu support Home/End and row click. |
+| cap_background_workflow_row_progress_fields | 后台工作流行展示名称、进度、代理数、耗时与 token | official-public-document-entry | The background workflow row shows name, progress bar, agent count on wide terminals, elapsed time, total tokens and large-workflow warning. |
+| cap_plugin_installed_list_column_alignment | /plugin 已安装列表按状态、名称、类型、详情对齐 | official-public-document-entry | Installed list rows line up in columns across every section. |
+| cap_skills_list_name_onoff_single_line | /skills 列表名称在前、开关单列、窄终端单行 | official-public-document-entry | Each row leads with the skill name; check/circle shows on/off; it stays one line in narrow terminals. |
 
 ## 安全与许可边界
 
@@ -2802,6 +2851,57 @@
 | OpenAI Agents SDK | 经由协议连通 | Model Context Protocol (MCP) | OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。 |
 | Amazon Q Developer Agent | 集成 | Amazon Web Services · Bedrock / Nova | Amazon Q Developer 与 AWS 服务体系集成；具体模型后端以官方文档为准。 |
 | Cursor Coding Agent and IDE Surface | 集成 | Cursor | Cursor IDE 代理形态与 Cursor 产品体系衔接。 |
+| You Should Know 内置 Mod：侧代理观察并提示遗漏事项 | integrates_with | 插件打包单元 | Mod 作为插件/扩展组件挂载。 |
+| CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES：非流式超时重发上限 | integrates_with | Claude Code CLI | CLI 环境变量配置项。 |
+| 会话中途切换模型后保留输出上限与自动压缩窗口 | integrates_with | 会话恢复 Resume/Continue | 会话模型切换状态衔接。 |
+| Remote Control 附件下载失败重试 | integrates_with | Claude Code CLI | Remote Control 会话附件通道。 |
+| 会话中途关闭 MCP 服务器后移除其工具 | connects_via | Model Context Protocol (MCP) | MCP 服务器工具生命周期。 |
+| Fork 子代理继承父会话权限模式 | constrained_by | 权限与沙箱边界 | 子代理权限边界继承。 |
+| 托管设置限制 MCP 服务器为插件时拒绝手动添加 | connects_via | Model Context Protocol (MCP) | 托管 MCP 注册限制。 |
+| 项目与本地设置忽略 OpenTelemetry 导出变量 | integrates_with | Claude Code CLI | 设置与遥测边界。 |
+| anthropic-skills / claude-ai 技能规则仅限同步技能 | constrained_by | 权限与沙箱边界 | 技能命名空间权限规则范围。 |
+| Worktree 会话加载主仓库项目技能 | integrates_with | 可复用技能工作流 | 工作树会话技能加载。 |
+| 恢复后的子代理不重复渲染 MCP 工具定义 | connects_via | Model Context Protocol (MCP) | 子代理 MCP 定义缓存。 |
+| 已安装插件提示市场新版本与更新命令 | integrates_with | 插件打包单元 | 插件市场安装提示。 |
+| 代理面板行点击后键盘光标跟随选中行 | delegates_to | 子代理编排 | 代理面板交互。 |
+| Esc 在代理面板取消选中行而非中断运行回合 | delegates_to | 子代理编排 | 代理面板交互。 |
+| 全屏对话框列表支持 PgUp/PgDn 翻页 | integrates_with | 可复用技能工作流 | 对话框列表导航。 |
+| /heapdump 摘要区分 JS 堆快照与原生内存 | integrates_with | Claude Code CLI | 诊断工具输出分类。 |
+| Bash edit-diff 临时快照目录自动清理 | integrates_with | Claude Code CLI | 临时文件生命周期。 |
+| /workflows 列表新运行时指针与停止动作跟随目标 | integrates_with | Workflow 动态工作流工具 | 工作流列表交互。 |
+| 无颜色模式下标签对话框保留标签焦点高亮 | integrates_with | Claude Code CLI | 终端对话框焦点状态。 |
+| /plugin 已安装列表鼠标滚轮作用于列表本身 | integrates_with | 插件打包单元 | 插件列表交互。 |
+| 列表悬停高亮在滚动或过滤后清除 | integrates_with | Claude Code CLI | 列表交互状态。 |
+| 窄终端长列表行截断为省略号而非换行 | integrates_with | Claude Code CLI | 窄终端布局。 |
+| /hooks 与 /mcp 详情窄终端长值不覆盖下一行 | connects_via | Model Context Protocol (MCP) | 详情终端布局。 |
+| 列表状态选项支持屏幕阅读器数字选择 | integrates_with | 插件打包单元 | 无障碍交互。 |
+| Windows Bash 写入 TMPDIR 不再权限拒绝 | integrates_with | Claude Code CLI | Windows 运行环境边界。 |
+| Windows 并发会话不互删 claude.exe 备份 | integrates_with | 会话恢复 Resume/Continue | Windows 会话文件竞争。 |
+| 托管设置与策略获取不对注定失败请求重试 | integrates_with | Claude Code CLI | 启动策略获取。 |
+| 启动首帧前不阻塞读取 Git、遥测与模型升级检查 | integrates_with | Claude Code CLI | 启动性能。 |
+| 长会话恢复文件缓存匹配读取时状态 | integrates_with | 会话恢复 Resume/Continue | 会话恢复缓存。 |
+| 压缩超长会话恢复速度改善 | integrates_with | 会话恢复 Resume/Continue | 压缩会话恢复。 |
+| 超大首提示词单独摘要以恢复超长提示会话 | integrates_with | 会话恢复 Resume/Continue | 上下文压缩恢复。 |
+| 新进程恢复会话后自动模式复用提示缓存 | integrates_with | 会话恢复 Resume/Continue | 自动模式缓存复用。 |
+| 自动模式拒绝覆盖结果而非仅原命令 | constrained_by | 权限与沙箱边界 | 自动模式拒绝语义。 |
+| 危险 rm 检查覆盖变量派生目录与反斜杠目标 | constrained_by | 权限与沙箱边界 | 危险命令检查边界。 |
+| macOS 本地开发服务器端口绑定失败指向沙箱网络配置 | constrained_by | 权限与沙箱边界 | macOS 沙箱网络边界。 |
+| --agents 接受 JSON 文件路径并允许空 prompt | delegates_to | 子代理编排 | 代理配置输入形态。 |
+| /batch 在 WorktreeCreate Hook 提供工作树时运行 | integrates_with | WorktreeCreate 工作树创建事件 | 批量任务与工作树 Hook。 |
+| 插件 Hook 未引用 CLAUDE_PLUGIN_ROOT 时校验告警 | integrates_with | 插件打包单元 | 插件 Hook 校验。 |
+| /deep-research 长研究简报移除未用必填字段 | integrates_with | Workflow 动态工作流工具 | 研究工作流。 |
+| 制品页面设计技能要求平实直接文字 | integrates_with | 可复用技能工作流 | 制品页面技能。 |
+| 慢连接下大页面制品压缩上传 | integrates_with | Artifact 制品发布工具 | 制品上传通道。 |
+| CLAUDE.md 启动通知合并统计指令文件与 @-imports | integrates_with | 会话恢复 Resume/Continue | 启动上下文提示。 |
+| 调试日志标注被启动环境覆盖忽略的设置 env 变量 | integrates_with | Claude Code CLI | 调试日志可追溯性。 |
+| 标签对话框键盘焦点在标签行与内容间转移 | integrates_with | Claude Code CLI | 对话框键盘导航。 |
+| /help 与 /sandbox 标签列表内方向键切换 | integrates_with | Claude Code CLI | 帮助与沙箱对话框导航。 |
+| 安装/桌面/权限/插件提示使用标准对话框框架 | integrates_with | Claude Code CLI | 标准对话框交互。 |
+| /workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作 | connects_via | Model Context Protocol (MCP) | 工作流与 MCP 列表交互。 |
+| 插件详情与远程控制菜单支持 Home/End 与点击 | integrates_with | 插件打包单元 | 插件菜单交互。 |
+| 后台工作流行展示名称、进度、代理数、耗时与 token | integrates_with | Workflow 动态工作流工具 | 后台工作流状态展示。 |
+| /plugin 已安装列表按状态、名称、类型、详情对齐 | integrates_with | 插件打包单元 | 插件列表布局。 |
+| /skills 列表名称在前、开关单列、窄终端单行 | integrates_with | 可复用技能工作流 | 技能列表布局。 |
 
 ## 边界规则
 
