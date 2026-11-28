@@ -1443,6 +1443,13 @@
 | doc_tool_background_command_time_limit | 核心能力 | 无人值守会话后台命令时限与超时提升环境变量 | official-public-documentation-entry | -p、SDK、CI 或云会话等无人值守会话后台 Bash/PowerShell 有时限：后台启动默认 30 分钟且上限 2 小时，前台转入后台从转入起 30 分钟；文本提示 -p 默认 10 分钟；BASH_DEFAULT_TIMEOUT_MS 与 BASH_MAX_TIMEOUT_MS 只提高不缩短限制。 |
 | doc_tool_foreground_auto_background_directory_cwd | 核心能力 | 前台命令超时自动转后台与目录变更不继承规则 | official-public-documentation-entry | 前台命令超时未完成时转入后台（sleep 开头除外）；禁用后台任务或 bare mode 可改为直接停止；转入后台命令内的 cd、pushd、popd、chdir 不影响后续命令的会话工作目录。 |
 | doc_tool_memory_limit_linux_wsl | 安全与许可边界 | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | official-public-documentation-entry | CLAUDE_CODE_TOOL_MEMORY_LIMIT 限制 Bash、PowerShell、Monitor 命令内存；同一会话这些命令计入同一配额，不按进程单独计；通过 cgroup 生效，设置失败则无限制；首次开启/关闭后需重启会话生效，内核杀进程结果不点名配额。 |
+| doc_mcp_oauth_preconfigured_client | 核心能力 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | proprietary-all-rights-reserved | 部分 MCP Server 不支持动态客户端注册，需要预先在服务端注册 OAuth 应用；Claude Code 通过 `oauth.clientId`、`callbackPort` 与 `--client-secret` 配置预注册凭证。 |
+| doc_mcp_oauth_metadata_override | 核心能力 | MCP OAuth authorization server metadata override (`authServerMetadataUrl`) | proprietary-all-rights-reserved | 当标准 OAuth 元数据端点报错或需要路由到指定授权服务器时，可在 MCP Server 的 `oauth` 配置中设置 `authServerMetadataUrl`，绕过默认发现链。 |
+| doc_mcp_oauth_pinned_scopes | PermissionBoundary | MCP OAuth pinned request scopes (`oauth.scopes`) | proprietary-all-rights-reserved | `oauth.scopes` 用于把 MCP Server 请求的 OAuth 权限范围限制在批准子集；该配置优先于授权服务器元数据和自动发现的 scope 集合。 |
+| doc_mcp_proxy_auth_header_boundary | 安全与许可边界 | MCP OAuth behind authenticating proxy: required header and Authorization separation | proprietary-all-rights-reserved | 当 MCP Server 位于检查自定义头的代理或网关之后，缺少代理头会导致 OAuth 登录失败；Claude Code 区分静态 `headers` 凭证、helper 输出凭证与 OAuth 流程，不把三者自动互相回退。 |
+| doc_subagent_inline_mcp_server_trust | PermissionBoundary | Inline MCP server declared in a subagent definition: trust required | proprietary-all-rights-reserved | 子代理 `mcpServers` 可声明内联服务器；服务器信任随子代理文件来源和工作区信任规则判断，与主会话独立 MCP Server 配置分开建模。 |
+| doc_permission_rule_input_parameter_match | PermissionBoundary | Permission rule match by tool input parameter | proprietary-all-rights-reserved | 细粒度权限规则除工具名和路径外，可按输入参数规范匹配；规则检查基于工具调用参数，需核对参数名、路径和通配符范围。 |
+| doc_permission_rule_tool_name_wildcard | PermissionBoundary | Permission rule tool-name wildcard patterns | proprietary-all-rights-reserved | 权限规则可用工具名通配符批量匹配工具族；工具名规则、路径规则和输入参数规则分别作用于不同匹配维度，复合命令与包装器另有规则口径。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4138,6 +4145,22 @@
 | 无人值守会话后台命令时限与超时提升环境变量 | 集成 | Background subagent 后台子代理 | 无人值守后台命令时限规则挂载到后台任务能力。 |
 | 前台命令超时自动转后台与目录变更不继承规则 | 集成 | Background subagent 后台子代理 | 自动转后台与目录 cwd 规则衔接后台任务运行面。 |
 | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | 受边界约束 | Bash Shell 命令执行工具 | 工具命令内存配额边界约束 Bash/Shell 命令集合。 |
+| MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 经由协议连通 | Model Context Protocol (MCP) | 预注册 OAuth 客户端配置依附 MCP Server 连接认证通道 |
+| MCP OAuth authorization server metadata override (`authServerMetadataUrl`) | 经由协议连通 | Model Context Protocol (MCP) | 授权服务器元数据覆盖作用于 MCP OAuth 发现流程 |
+| MCP OAuth pinned request scopes (`oauth.scopes`) | 受边界约束 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 | 固定 scope 边界约束 MCP OAuth 授权请求范围 |
+| MCP OAuth behind authenticating proxy: required header and Authorization separation | 受边界约束 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 | 代理头与 Authorization 分离边界约束 MCP OAuth 登录流程 |
+| 项目 MCP Server 审批与工作区信任边界 | 受边界约束 | MCP remote HTTP server installation option | 项目服务器审批与信任规则约束远程 HTTP MCP Server 接入 |
+| 项目 MCP Server 审批与工作区信任边界 | 受边界约束 | MCP remote SSE server installation option | 项目服务器审批与信任规则约束远程 SSE MCP Server 接入 |
+| Inline MCP server declared in a subagent definition: trust required | 集成 | Subagent `mcpServers` frontmatter field | 内联 MCP Server 信任边界挂接到子代理 mcpServers 字段 |
+| Permission rule match by tool input parameter | 受边界约束 | MCP 工具规则命名：mcp__server__tool 与通配符 | 参数匹配规则与 MCP 工具命名空间权限规则同属权限规则维度 |
+| Permission rule tool-name wildcard patterns | 受边界约束 | MCP 工具规则命名：mcp__server__tool 与通配符 | 工具名通配符规则与 MCP 工具命名空间权限规则同属权限规则维度 |
+| Capability | instance_of | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | TBox 类层级归类边。 |
+| Capability | instance_of | MCP OAuth authorization server metadata override (`authServerMetadataUrl`) | TBox 类层级归类边。 |
+| PermissionBoundary | instance_of | MCP OAuth pinned request scopes (`oauth.scopes`) | TBox 类层级归类边。 |
+| SecurityBoundary | instance_of | MCP OAuth behind authenticating proxy: required header and Authorization separation | TBox 类层级归类边。 |
+| PermissionBoundary | instance_of | Inline MCP server declared in a subagent definition: trust required | TBox 类层级归类边。 |
+| PermissionBoundary | instance_of | Permission rule match by tool input parameter | TBox 类层级归类边。 |
+| PermissionBoundary | instance_of | Permission rule tool-name wildcard patterns | TBox 类层级归类边。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

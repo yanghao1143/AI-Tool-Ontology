@@ -16293,6 +16293,111 @@
         "area": "tool-shell-memory",
         "doc_concept": "tool-memory-limit"
       }
+    },
+    {
+      "id": "doc_mcp_oauth_preconfigured_client",
+      "class": "Capability",
+      "label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "OAuth client ID、回调端口与可选客户端密钥只作为连接配置；密钥不得写入公开仓库或日志。",
+      "summary": "部分 MCP Server 不支持动态客户端注册，需要预先在服务端注册 OAuth 应用；Claude Code 通过 `oauth.clientId`、`callbackPort` 与 `--client-secret` 配置预注册凭证。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "frontmatter_or_config": "oauth.clientId / oauth.callbackPort / --client-secret",
+        "boundary": "公开 OAuth 客户端可只传 clientId；机密客户端需 clientSecret；凭证边界由 MCP Server 授权策略决定。"
+      }
+    },
+    {
+      "id": "doc_mcp_oauth_metadata_override",
+      "class": "Capability",
+      "label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "仅覆盖授权服务器元数据发现地址；不改变 Token 端点的 HTTPS/本地主机安全边界。",
+      "summary": "当标准 OAuth 元数据端点报错或需要路由到指定授权服务器时，可在 MCP Server 的 `oauth` 配置中设置 `authServerMetadataUrl`，绕过默认发现链。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "config_key": "oauth.authServerMetadataUrl",
+        "boundary": "元数据覆盖只作用于授权服务器发现；凭证发送仍受 OAuth 安全端点规则约束。"
+      }
+    },
+    {
+      "id": "doc_mcp_oauth_pinned_scopes",
+      "class": "PermissionBoundary",
+      "label": "MCP OAuth pinned request scopes (`oauth.scopes`)",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "固定请求范围；服务端广告的其他 scope 不会自动加入授权请求。",
+      "summary": "`oauth.scopes` 用于把 MCP Server 请求的 OAuth 权限范围限制在批准子集；该配置优先于授权服务器元数据和自动发现的 scope 集合。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "config_key": "oauth.scopes",
+        "boundary": "scope 限制是客户端请求边界；服务端授权、拒绝和令牌范围仍由授权服务器决定。"
+      }
+    },
+    {
+      "id": "doc_mcp_proxy_auth_header_boundary",
+      "class": "SecurityBoundary",
+      "label": "MCP OAuth behind authenticating proxy: required header and Authorization separation",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "代理要求的自定义头需写入服务器配置；OAuth 登录阶段不要把 `Authorization` 同时放进静态 headers，避免覆盖 OAuth 流程。",
+      "summary": "当 MCP Server 位于检查自定义头的代理或网关之后，缺少代理头会导致 OAuth 登录失败；Claude Code 区分静态 `headers` 凭证、helper 输出凭证与 OAuth 流程，不把三者自动互相回退。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "channel_or_note": "proxy/gateway header + MCP OAuth sign-in",
+        "boundary": "代理头、Authorization 头和 OAuth token 的职责边界需分别核对。"
+      }
+    },
+    {
+      "id": "doc_subagent_inline_mcp_server_trust",
+      "class": "PermissionBoundary",
+      "label": "Inline MCP server declared in a subagent definition: trust required",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "内联在子代理定义中的 MCP Server 按定义来源（项目、个人或本地）检查信任；不可信来源不自动执行 helper 或加载服务器。",
+      "summary": "子代理 `mcpServers` 可声明内联服务器；服务器信任随子代理文件来源和工作区信任规则判断，与主会话独立 MCP Server 配置分开建模。",
+      "sources": [
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "related_field": "mcpServers",
+        "boundary": "信任边界控制服务器配置执行；工具权限仍受子代理工具池和会话权限规则约束。"
+      }
+    },
+    {
+      "id": "doc_permission_rule_input_parameter_match",
+      "class": "PermissionBoundary",
+      "label": "Permission rule match by tool input parameter",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "规则可按工具收到的参数路径匹配；只匹配 Claude 实际发送给工具的参数，不匹配未发送字段。",
+      "summary": "细粒度权限规则除工具名和路径外，可按输入参数规范匹配；规则检查基于工具调用参数，需核对参数名、路径和通配符范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "rule_dimension": "tool input parameter",
+        "boundary": "参数匹配是授权判断输入；不改变工具本身的文件、网络或命令执行边界。"
+      }
+    },
+    {
+      "id": "doc_permission_rule_tool_name_wildcard",
+      "class": "PermissionBoundary",
+      "label": "Permission rule tool-name wildcard patterns",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "工具名通配符匹配同一命名空间下的工具族；通配范围不得被解读为命令参数或路径规则。",
+      "summary": "权限规则可用工具名通配符批量匹配工具族；工具名规则、路径规则和输入参数规则分别作用于不同匹配维度，复合命令与包装器另有规则口径。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "rule_dimension": "tool name wildcard",
+        "boundary": "工具名通配符不自动覆盖 Bash 复合命令、包装器或文件路径。"
+      }
     }
   ],
   "relations": [
@@ -40505,6 +40610,150 @@
       "target_id": "tool_bash",
       "target_label": "Bash Shell 命令执行工具",
       "channel_or_note": "工具命令内存配额边界约束 Bash/Shell 命令集合。"
+    },
+    {
+      "source_id": "doc_mcp_oauth_preconfigured_client",
+      "source_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "预注册 OAuth 客户端配置依附 MCP Server 连接认证通道"
+    },
+    {
+      "source_id": "doc_mcp_oauth_metadata_override",
+      "source_label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "授权服务器元数据覆盖作用于 MCP OAuth 发现流程"
+    },
+    {
+      "source_id": "doc_mcp_oauth_pinned_scopes",
+      "source_label": "MCP OAuth pinned request scopes (`oauth.scopes`)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "mcp_oauth_signin",
+      "target_label": "MCP OAuth 浏览器登录流程与静态 Token Header 备选",
+      "channel_or_note": "固定 scope 边界约束 MCP OAuth 授权请求范围"
+    },
+    {
+      "source_id": "doc_mcp_proxy_auth_header_boundary",
+      "source_label": "MCP OAuth behind authenticating proxy: required header and Authorization separation",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "mcp_oauth_signin",
+      "target_label": "MCP OAuth 浏览器登录流程与静态 Token Header 备选",
+      "channel_or_note": "代理头与 Authorization 分离边界约束 MCP OAuth 登录流程"
+    },
+    {
+      "source_id": "doc_mcp_project_server_trust_approvals",
+      "source_label": "项目 MCP Server 审批与工作区信任边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_remote_http_server",
+      "target_label": "MCP remote HTTP server installation option",
+      "channel_or_note": "项目服务器审批与信任规则约束远程 HTTP MCP Server 接入"
+    },
+    {
+      "source_id": "doc_mcp_project_server_trust_approvals",
+      "source_label": "项目 MCP Server 审批与工作区信任边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_remote_sse_server",
+      "target_label": "MCP remote SSE server installation option",
+      "channel_or_note": "项目服务器审批与信任规则约束远程 SSE MCP Server 接入"
+    },
+    {
+      "source_id": "doc_subagent_inline_mcp_server_trust",
+      "source_label": "Inline MCP server declared in a subagent definition: trust required",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_subagent_mcp_servers_field",
+      "target_label": "Subagent `mcpServers` frontmatter field",
+      "channel_or_note": "内联 MCP Server 信任边界挂接到子代理 mcpServers 字段"
+    },
+    {
+      "source_id": "doc_permission_rule_input_parameter_match",
+      "source_label": "Permission rule match by tool input parameter",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_mcp_rule_pattern",
+      "target_label": "MCP 工具规则命名：mcp__server__tool 与通配符",
+      "channel_or_note": "参数匹配规则与 MCP 工具命名空间权限规则同属权限规则维度"
+    },
+    {
+      "source_id": "doc_permission_rule_tool_name_wildcard",
+      "source_label": "Permission rule tool-name wildcard patterns",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_mcp_rule_pattern",
+      "target_label": "MCP 工具规则命名：mcp__server__tool 与通配符",
+      "channel_or_note": "工具名通配符规则与 MCP 工具命名空间权限规则同属权限规则维度"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mcp_oauth_preconfigured_client",
+      "target_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mcp_oauth_metadata_override",
+      "target_label": "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mcp_oauth_pinned_scopes",
+      "target_label": "MCP OAuth pinned request scopes (`oauth.scopes`)",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mcp_proxy_auth_header_boundary",
+      "target_label": "MCP OAuth behind authenticating proxy: required header and Authorization separation",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_subagent_inline_mcp_server_trust",
+      "target_label": "Inline MCP server declared in a subagent definition: trust required",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_permission_rule_input_parameter_match",
+      "target_label": "Permission rule match by tool input parameter",
+      "channel_or_note": "TBox 类层级归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_permission_rule_tool_name_wildcard",
+      "target_label": "Permission rule tool-name wildcard patterns",
+      "channel_or_note": "TBox 类层级归类边。"
     }
   ],
   "boundaries": [

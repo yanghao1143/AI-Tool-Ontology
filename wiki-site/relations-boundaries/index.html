@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>25</strong> 个类、<strong>1422</strong> 个实例、<strong>2690</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>25</strong> 个类、<strong>1429</strong> 个实例、<strong>2706</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -5512,6 +5512,18 @@
 <td>official-public-documentation-entry</td>
 <td>前台命令超时未完成时转入后台（sleep 开头除外）；禁用后台任务或 bare mode 可改为直接停止；转入后台命令内的 cd、pushd、popd、chdir 不影响后续命令的会话工作目录。</td>
 </tr>
+<tr>
+<td>doc_mcp_oauth_preconfigured_client</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>proprietary-all-rights-reserved</td>
+<td>部分 MCP Server 不支持动态客户端注册，需要预先在服务端注册 OAuth 应用；Claude Code 通过 <code>oauth.clientId</code>、<code>callbackPort</code> 与 <code>--client-secret</code> 配置预注册凭证。</td>
+</tr>
+<tr>
+<td>doc_mcp_oauth_metadata_override</td>
+<td>MCP OAuth authorization server metadata override (<code>authServerMetadataUrl</code>)</td>
+<td>proprietary-all-rights-reserved</td>
+<td>当标准 OAuth 元数据端点报错或需要路由到指定授权服务器时，可在 MCP Server 的 <code>oauth</code> 配置中设置 <code>authServerMetadataUrl</code>，绕过默认发现链。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -5854,6 +5866,12 @@
 <td>Linux/WSL 工具命令内存上限 cgroup 与共享配额边界</td>
 <td>official-public-documentation-entry</td>
 <td>CLAUDE_CODE_TOOL_MEMORY_LIMIT 限制 Bash、PowerShell、Monitor 命令内存；同一会话这些命令计入同一配额，不按进程单独计；通过 cgroup 生效，设置失败则无限制；首次开启/关闭后需重启会话生效，内核杀进程结果不点名配额。</td>
+</tr>
+<tr>
+<td>doc_mcp_proxy_auth_header_boundary</td>
+<td>MCP OAuth behind authenticating proxy: required header and Authorization separation</td>
+<td>proprietary-all-rights-reserved</td>
+<td>当 MCP Server 位于检查自定义头的代理或网关之后，缺少代理头会导致 OAuth 登录失败；Claude Code 区分静态 <code>headers</code> 凭证、helper 输出凭证与 OAuth 流程，不把三者自动互相回退。</td>
 </tr>
 </tbody>
 </table>
@@ -25408,6 +25426,102 @@
 <td>受边界约束</td>
 <td>Bash Shell 命令执行工具</td>
 <td>工具命令内存配额边界约束 Bash/Shell 命令集合。</td>
+</tr>
+<tr>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>预注册 OAuth 客户端配置依附 MCP Server 连接认证通道</td>
+</tr>
+<tr>
+<td>MCP OAuth authorization server metadata override (<code>authServerMetadataUrl</code>)</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>授权服务器元数据覆盖作用于 MCP OAuth 发现流程</td>
+</tr>
+<tr>
+<td>MCP OAuth pinned request scopes (<code>oauth.scopes</code>)</td>
+<td>受边界约束</td>
+<td>MCP OAuth 浏览器登录流程与静态 Token Header 备选</td>
+<td>固定 scope 边界约束 MCP OAuth 授权请求范围</td>
+</tr>
+<tr>
+<td>MCP OAuth behind authenticating proxy: required header and Authorization separation</td>
+<td>受边界约束</td>
+<td>MCP OAuth 浏览器登录流程与静态 Token Header 备选</td>
+<td>代理头与 Authorization 分离边界约束 MCP OAuth 登录流程</td>
+</tr>
+<tr>
+<td>项目 MCP Server 审批与工作区信任边界</td>
+<td>受边界约束</td>
+<td>MCP remote HTTP server installation option</td>
+<td>项目服务器审批与信任规则约束远程 HTTP MCP Server 接入</td>
+</tr>
+<tr>
+<td>项目 MCP Server 审批与工作区信任边界</td>
+<td>受边界约束</td>
+<td>MCP remote SSE server installation option</td>
+<td>项目服务器审批与信任规则约束远程 SSE MCP Server 接入</td>
+</tr>
+<tr>
+<td>Inline MCP server declared in a subagent definition: trust required</td>
+<td>集成</td>
+<td>Subagent <code>mcpServers</code> frontmatter field</td>
+<td>内联 MCP Server 信任边界挂接到子代理 mcpServers 字段</td>
+</tr>
+<tr>
+<td>Permission rule match by tool input parameter</td>
+<td>受边界约束</td>
+<td>MCP 工具规则命名：mcp__server__tool 与通配符</td>
+<td>参数匹配规则与 MCP 工具命名空间权限规则同属权限规则维度</td>
+</tr>
+<tr>
+<td>Permission rule tool-name wildcard patterns</td>
+<td>受边界约束</td>
+<td>MCP 工具规则命名：mcp__server__tool 与通配符</td>
+<td>工具名通配符规则与 MCP 工具命名空间权限规则同属权限规则维度</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>TBox 类层级归类边。</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>MCP OAuth authorization server metadata override (<code>authServerMetadataUrl</code>)</td>
+<td>TBox 类层级归类边。</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>MCP OAuth pinned request scopes (<code>oauth.scopes</code>)</td>
+<td>TBox 类层级归类边。</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>MCP OAuth behind authenticating proxy: required header and Authorization separation</td>
+<td>TBox 类层级归类边。</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Inline MCP server declared in a subagent definition: trust required</td>
+<td>TBox 类层级归类边。</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Permission rule match by tool input parameter</td>
+<td>TBox 类层级归类边。</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Permission rule tool-name wildcard patterns</td>
+<td>TBox 类层级归类边。</td>
 </tr>
 </tbody>
 </table>

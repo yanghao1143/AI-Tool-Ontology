@@ -7152,6 +7152,41 @@
     rdfs:comment "CLAUDE_CODE_TOOL_MEMORY_LIMIT 限制 Bash、PowerShell、Monitor 命令内存；同一会话这些命令计入同一配额，不按进程单独计；通过 cgroup 生效，设置失败则无限制；首次开启/关闭后需重启会话生效，内核杀进程结果不点名配额。" ;
     :licenseStatus "official-public-documentation-entry" .
 
+:doc_mcp_oauth_preconfigured_client a :Capability ;
+    rdfs:label "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)" ;
+    rdfs:comment "部分 MCP Server 不支持动态客户端注册，需要预先在服务端注册 OAuth 应用；Claude Code 通过 `oauth.clientId`、`callbackPort` 与 `--client-secret` 配置预注册凭证。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_mcp_oauth_metadata_override a :Capability ;
+    rdfs:label "MCP OAuth authorization server metadata override (`authServerMetadataUrl`)" ;
+    rdfs:comment "当标准 OAuth 元数据端点报错或需要路由到指定授权服务器时，可在 MCP Server 的 `oauth` 配置中设置 `authServerMetadataUrl`，绕过默认发现链。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_mcp_oauth_pinned_scopes a :PermissionBoundary ;
+    rdfs:label "MCP OAuth pinned request scopes (`oauth.scopes`)" ;
+    rdfs:comment "`oauth.scopes` 用于把 MCP Server 请求的 OAuth 权限范围限制在批准子集；该配置优先于授权服务器元数据和自动发现的 scope 集合。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_mcp_proxy_auth_header_boundary a :SecurityBoundary ;
+    rdfs:label "MCP OAuth behind authenticating proxy: required header and Authorization separation" ;
+    rdfs:comment "当 MCP Server 位于检查自定义头的代理或网关之后，缺少代理头会导致 OAuth 登录失败；Claude Code 区分静态 `headers` 凭证、helper 输出凭证与 OAuth 流程，不把三者自动互相回退。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_subagent_inline_mcp_server_trust a :PermissionBoundary ;
+    rdfs:label "Inline MCP server declared in a subagent definition: trust required" ;
+    rdfs:comment "子代理 `mcpServers` 可声明内联服务器；服务器信任随子代理文件来源和工作区信任规则判断，与主会话独立 MCP Server 配置分开建模。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_permission_rule_input_parameter_match a :PermissionBoundary ;
+    rdfs:label "Permission rule match by tool input parameter" ;
+    rdfs:comment "细粒度权限规则除工具名和路径外，可按输入参数规范匹配；规则检查基于工具调用参数，需核对参数名、路径和通配符范围。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_permission_rule_tool_name_wildcard a :PermissionBoundary ;
+    rdfs:label "Permission rule tool-name wildcard patterns" ;
+    rdfs:comment "权限规则可用工具名通配符批量匹配工具族；工具名规则、路径规则和输入参数规则分别作用于不同匹配维度，复合命令与包装器另有规则口径。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -15221,3 +15256,51 @@
 
 :doc_tool_memory_limit_linux_wsl :constrained_by :tool_bash ;
     :relationNote "工具命令内存配额边界约束 Bash/Shell 命令集合。" .
+
+:doc_mcp_oauth_preconfigured_client :connects_via :mcp_protocol ;
+    :relationNote "预注册 OAuth 客户端配置依附 MCP Server 连接认证通道" .
+
+:doc_mcp_oauth_metadata_override :connects_via :mcp_protocol ;
+    :relationNote "授权服务器元数据覆盖作用于 MCP OAuth 发现流程" .
+
+:doc_mcp_oauth_pinned_scopes :constrained_by :mcp_oauth_signin ;
+    :relationNote "固定 scope 边界约束 MCP OAuth 授权请求范围" .
+
+:doc_mcp_proxy_auth_header_boundary :constrained_by :mcp_oauth_signin ;
+    :relationNote "代理头与 Authorization 分离边界约束 MCP OAuth 登录流程" .
+
+:doc_mcp_project_server_trust_approvals :constrained_by :doc_mcp_remote_http_server ;
+    :relationNote "项目服务器审批与信任规则约束远程 HTTP MCP Server 接入" .
+
+:doc_mcp_project_server_trust_approvals :constrained_by :doc_mcp_remote_sse_server ;
+    :relationNote "项目服务器审批与信任规则约束远程 SSE MCP Server 接入" .
+
+:doc_subagent_inline_mcp_server_trust :integrates_with :doc_subagent_mcp_servers_field ;
+    :relationNote "内联 MCP Server 信任边界挂接到子代理 mcpServers 字段" .
+
+:doc_permission_rule_input_parameter_match :constrained_by :perm_mcp_rule_pattern ;
+    :relationNote "参数匹配规则与 MCP 工具命名空间权限规则同属权限规则维度" .
+
+:doc_permission_rule_tool_name_wildcard :constrained_by :perm_mcp_rule_pattern ;
+    :relationNote "工具名通配符规则与 MCP 工具命名空间权限规则同属权限规则维度" .
+
+:class:Capability :instance_of :doc_mcp_oauth_preconfigured_client ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:Capability :instance_of :doc_mcp_oauth_metadata_override ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:PermissionBoundary :instance_of :doc_mcp_oauth_pinned_scopes ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:SecurityBoundary :instance_of :doc_mcp_proxy_auth_header_boundary ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:PermissionBoundary :instance_of :doc_subagent_inline_mcp_server_trust ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:PermissionBoundary :instance_of :doc_permission_rule_input_parameter_match ;
+    :relationNote "TBox 类层级归类边。" .
+
+:class:PermissionBoundary :instance_of :doc_permission_rule_tool_name_wildcard ;
+    :relationNote "TBox 类层级归类边。" .
