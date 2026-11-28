@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1716** 个实例、**3221** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1725** 个实例、**3239** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -974,6 +974,8 @@
 | doc_remote_trusted_devices | Remote Control Trusted Devices 受信设备登记边界 | official-public-docs-derived | Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。 |
 | doc_sdk_secure_deployment | Agent SDK Securely deploying AI agents 部署安全边界 | official-public-docs-derived | 官方 Agent SDK Deployment 分组下的安全部署条目：面向生产 AI 代理应用的部署安全约束；权限、Hook、会话与工具边界仍需在宿主应用内按 SDK 能力配置。 |
 | doc_mod_interrupt_queue_drop_boundary | Mod post-interruption queued prompt/command drop boundary | mixed-source-verify-license | Esc 或 Stop 中断运行回合后，新会话工作在下次用户输入前被拒绝；排队中的 prompt 返回 drop 原因，排队命令被拒绝并报错；例外接口按版本规则处理。 |
+| doc_checkpoint_symlink_hardlink_skipped_on_restore | 检查点恢复：符号链接与硬链接路径跳过 | official-public-docs-derived | 官方 checkpointing 文档：/rewind 恢复代码时，检查点跳过符号链接或硬链接路径，并显示跳过文件数警告；这些文件保留当前内容。边界：链接目标本身的外部改动不受检查点管理。 |
+| doc_checkpoint_not_replacement_for_version_control | 检查点不是版本控制替代品 | official-public-docs-derived | 官方 checkpointing 文档：检查点面向会话内快速恢复；永久版本历史、协作、提交、分支与长期历史仍应使用 Git 等版本控制。条目区分会话恢复状态与仓库版本历史。 |
 
 ## 模型与托管服务
 
@@ -1419,6 +1421,9 @@
 | entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery | 代理/网关请求体积限制下长会话压缩恢复改进 | official-public-documentation-entry | 官方 changelog 2.1.332：代理或网关存在请求体积限制时，长对话在消息与 /compact 路径下的恢复得到改进；条目记录网络体积限制与会话压缩边界，不推断内部重试算法。 |
 | doc_checkpoint_external_changes_not_tracked | 检查点边界：外部与并发会话改动不被跟踪 | official-public-docs-derived | 官方 Checkpointing 限制：会话外部修改以及其他并发会话造成的改动不纳入 Claude 文件编辑检查点；恢复时不能依赖检查点还原这些外部改动。 |
 | doc_ultrareview_running_review_task | UltraReview background running review tracked by /tasks | proprietary-all-rights-reserved | 审查通常 5–15 分钟，作为后台任务运行；保留会话到完成才能向 PR 发布结果；可在 /tasks 查看、打开详情或停止。 |
+| doc_checkpoint_bash_only_changes_not_tracked | 检查点：仅 Bash 命令改动的文件不被跟踪 | official-public-docs-derived | 官方 checkpointing 文档：文件若先由文件编辑工具改过，/rewind 可撤销其后 Bash 造成的改动；只被 Bash 修改的文件不进入会话跟踪，需用 Git 等版本控制恢复。条目只记录跟踪边界，不推断内部 diff 存储。 |
+| doc_checkpoint_subagent_edits_restore_depends_on_mode | 检查点：子代理编辑是否恢复取决于运行模式 | official-public-docs-derived | 官方 checkpointing 文档：子代理使用文件编辑工具的改动通常不被父会话检查点捕获；能否在 /rewind 时恢复取决于子代理运行模式，例如前台 fork 技能在本回合编辑工作树时按常规恢复。边界：不记录未公开的子代理 transcript 内部结构。 |
+| doc_checkpoint_mid_turn_message_no_own_checkpoint | 检查点：回合进行中输入的消息没有独立检查点 | official-public-docs-derived | 官方 checkpointing 文档：Claude 仍在工作时输入的消息在 /rewind 菜单可标记为 No code restore；该消息自身没有检查点。要撤销消息之后产生的文件编辑，需选择启动本回合的 prompt 并恢复整回合代码改动。 |
 
 ## Skill
 
@@ -1671,6 +1676,10 @@
 | doc_tool_notebook_replace_cell_clears_outputs | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 | official-doc-derived | NotebookEdit 替换代码单元格时，该单元格执行计数和文件内已保存输出会被清除；要恢复输出需重新运行该单元格及依赖其函数、变量的下游单元格。 |
 | fix_read_partial_view_token_notice | Read 大文件 PARTIAL view 截断提示 | official-public-docs-derived | 整文件读取超过 token 限制时，Read 返回截断首页并标注 PARTIAL view，而不是直接硬错误；截断边界不等于完整文件内容。 |
 | fix_artifact_publish_connector_unknown_tools | Artifact 发布拒绝未声明连接器工具名 | official-public-docs-derived | Artifact 发布时只接受连接器实际声明的工具；全部缺失则拒绝发布，部分缺失给出警告，避免把不存在的工具名写入发布链路。 |
+| doc_ask_user_question_multiple_choice_or_free_text | AskUserQuestion 多选选项、Other 行与备注自由文本输入 | official-public-docs-derived | 官方 tools-reference：AskUserQuestion 在需要决策或澄清时提出多选问题；用户可选择选项，也可通过 Other 行或备注字段输入自有文本。该条目记录交互输入口径，不改变审批权限。 |
+| doc_bash_command_runs_in_separate_process | Bash 工具每条命令在独立进程中运行 | official-public-docs-derived | 官方 tools-reference：Bash 工具将每条命令放入单独进程运行；命令之间的工作目录、环境变量与持久化范围以官方持久化规则为准，进程隔离不等于共享 shell 会话。 |
+| doc_websearch_backend_returns_titles_urls_not_pages | WebSearch 后端返回标题与 URL，不抓取结果页 | official-public-docs-derived | 官方 tools-reference：WebSearch 查询 Anthropic 网络搜索后端并返回结果标题与 URL；它不抓取页面，读取搜索结果页面需后续调用 WebFetch。条目区分搜索结果检索与页面内容读取。 |
+| doc_write_full_content_no_append_or_merge | Write 以完整内容创建或覆盖文件，不追加或合并 | official-public-docs-derived | 官方 tools-reference：Write 创建新文件或用提供的完整内容覆盖已有文件；它不追加、不做内容合并。覆盖前是否要求当前会话读过已有文件，取决于模型与文件条件。 |
 
 ## 关系清单
 
@@ -4897,6 +4906,24 @@
 | Mod theme backdrop and Backdrop render site | 集成 | Claude Mods 插件深度行为修改机制 | 背景主题与渲染站点属于 Mod 界面绘制机制 |
 | Mod theme sound layers and session cue lifecycle | 集成 | Claude Mods 插件深度行为修改机制 | 主题声音生命周期属于 Mod 界面与主题能力 |
 | Mod pane keyboard focus, autoFocus and control hotkey rules | 集成 | Claude Mods 插件深度行为修改机制 | Pane 焦点与控件热键属于 Mod 界面交互规则 |
+| Session | 归类为 | 检查点：仅 Bash 命令改动的文件不被跟踪 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 检查点：子代理编辑是否恢复取决于运行模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | 归类为 | 检查点：回合进行中输入的消息没有独立检查点 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 检查点恢复：符号链接与硬链接路径跳过 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | 检查点不是版本控制替代品 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | AskUserQuestion 多选选项、Other 行与备注自由文本输入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Bash 工具每条命令在独立进程中运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | WebSearch 后端返回标题与 URL，不抓取结果页 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | 归类为 | Write 以完整内容创建或覆盖文件，不追加或合并 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 检查点：仅 Bash 命令改动的文件不被跟踪 | 集成 | 检查点回溯 Checkpointing | Bash-only 文件跟踪限制属于会话检查点的恢复边界。 |
+| 检查点：子代理编辑是否恢复取决于运行模式 | 集成 | 检查点回溯 Checkpointing | 子代理编辑恢复条件由检查点会话状态与运行模式共同决定。 |
+| 检查点：回合进行中输入的消息没有独立检查点 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 回合中消息的独立检查点缺失体现在 /rewind 菜单恢复选择中。 |
+| 检查点恢复：符号链接与硬链接路径跳过 | 受边界约束 | 检查点回溯 Checkpointing | 链接路径跳过规则受检查点恢复范围约束。 |
+| 检查点不是版本控制替代品 | 受边界约束 | 检查点回溯 Checkpointing | 会话检查点与长期版本控制职责分离。 |
+| AskUserQuestion 多选选项、Other 行与备注自由文本输入 | 集成 | AskUserQuestion 多选澄清提问工具 | 选项、Other 行与备注输入属于 AskUserQuestion 交互能力。 |
+| Bash 工具每条命令在独立进程中运行 | 集成 | Bash/PowerShell 输出流式落盘与读回限额 | 命令独立进程边界与 Bash 输出读回限额同属 Bash 工具运行规则。 |
+| WebSearch 后端返回标题与 URL，不抓取结果页 | 集成 | WebSearch 网络搜索工具 | 搜索标题/URL 返回与页面抓取分离属于 WebSearch 工具行为边界。 |
+| Write 以完整内容创建或覆盖文件，不追加或合并 | 集成 | Write 文件创建/覆盖工具 | 完整覆盖、不追加合并的写入口径属于 Write 工具行为。 |
 
 ## 边界规则
 

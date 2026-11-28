@@ -1870,6 +1870,16 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
+cc:doc_ask_user_question_multiple_choice_or_free_text a cc:Tool ;
+    rdfs:label "AskUserQuestion 多选选项、Other 行与备注自由文本输入" ;
+    rdfs:comment "官方 tools-reference：AskUserQuestion 在需要决策或澄清时提出多选问题；用户可选择选项，也可通过 Other 行或备注字段输入自有文本。该条目记录交互输入口径，不改变审批权限。" ;
+    cc:attribute_area "tool-ask-user-question" ;
+    cc:attribute_input_modes "['multiple-choice', 'other-row', 'notes-field']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "选项、Other 行与备注输入属于 AskUserQuestion 交互能力。" ;
+    cc:rel_integrates_with cc:tool_ask_user_question ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_ask_user_question_timeout a cc:Tool ;
     rdfs:label "AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`)" ;
     rdfs:comment "未回答的 AskUserQuestion 问题可按 askUserQuestionTimeout（60s/5m/10m）自动关闭，让 Claude 继续；超时不会代替用户作答。来源：官方 tools-reference 文档。" ;
@@ -1878,6 +1888,16 @@ cc:doc_ask_user_question_timeout a cc:Tool ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "超时设置挂在 AskUserQuestion 提问工具行为上。" ;
     cc:rel_integrates_with cc:tool_ask_user_question ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_bash_command_runs_in_separate_process a cc:Tool ;
+    rdfs:label "Bash 工具每条命令在独立进程中运行" ;
+    rdfs:comment "官方 tools-reference：Bash 工具将每条命令放入单独进程运行；命令之间的工作目录、环境变量与持久化范围以官方持久化规则为准，进程隔离不等于共享 shell 会话。" ;
+    cc:attribute_area "tool-bash" ;
+    cc:attribute_process_boundary "separate-process-per-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "命令独立进程边界与 Bash 输出读回限额同属 Bash 工具运行规则。" ;
+    cc:rel_integrates_with cc:tool_bash_output_limits ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_best_practices_fewer_permission_prompts_allowlist a cc:PermissionBoundary ;
@@ -1953,6 +1973,16 @@ cc:doc_cache_ttl_request_lifetime a cc:Capability ;
     cc:rel_integrates_with cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
+cc:doc_checkpoint_bash_only_changes_not_tracked a cc:Session ;
+    rdfs:label "检查点：仅 Bash 命令改动的文件不被跟踪" ;
+    rdfs:comment "官方 checkpointing 文档：文件若先由文件编辑工具改过，/rewind 可撤销其后 Bash 造成的改动；只被 Bash 修改的文件不进入会话跟踪，需用 Git 等版本控制恢复。条目只记录跟踪边界，不推断内部 diff 存储。" ;
+    cc:attribute_area "checkpointing" ;
+    cc:attribute_limitation "bash-only-file-changes" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Bash-only 文件跟踪限制属于会话检查点的恢复边界。" ;
+    cc:rel_integrates_with cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/checkpointing" .
+
 cc:doc_checkpoint_external_changes_not_tracked a cc:Session ;
     rdfs:label "检查点边界：外部与并发会话改动不被跟踪" ;
     rdfs:comment "官方 Checkpointing 限制：会话外部修改以及其他并发会话造成的改动不纳入 Claude 文件编辑检查点；恢复时不能依赖检查点还原这些外部改动。" ;
@@ -1962,6 +1992,46 @@ cc:doc_checkpoint_external_changes_not_tracked a cc:Session ;
     cc:note_integrates_with "补充既有检查点限制中外部改动不完整还原的口径" ;
     cc:rel_constrained_by cc:session_checkpoint ;
     cc:rel_integrates_with cc:checkpoint_limits ;
+    cc:source "https://code.claude.com/docs/en/checkpointing" .
+
+cc:doc_checkpoint_mid_turn_message_no_own_checkpoint a cc:Session ;
+    rdfs:label "检查点：回合进行中输入的消息没有独立检查点" ;
+    rdfs:comment "官方 checkpointing 文档：Claude 仍在工作时输入的消息在 /rewind 菜单可标记为 No code restore；该消息自身没有检查点。要撤销消息之后产生的文件编辑，需选择启动本回合的 prompt 并恢复整回合代码改动。" ;
+    cc:attribute_area "checkpointing" ;
+    cc:attribute_limitation "mid-turn-message" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "回合中消息的独立检查点缺失体现在 /rewind 菜单恢复选择中。" ;
+    cc:rel_integrates_with cc:checkpoint_rewind_actions ;
+    cc:source "https://code.claude.com/docs/en/checkpointing" .
+
+cc:doc_checkpoint_not_replacement_for_version_control a cc:SecurityBoundary ;
+    rdfs:label "检查点不是版本控制替代品" ;
+    rdfs:comment "官方 checkpointing 文档：检查点面向会话内快速恢复；永久版本历史、协作、提交、分支与长期历史仍应使用 Git 等版本控制。条目区分会话恢复状态与仓库版本历史。" ;
+    cc:attribute_area "checkpointing" ;
+    cc:attribute_boundary "version-control-separation" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "会话检查点与长期版本控制职责分离。" ;
+    cc:rel_constrained_by cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/checkpointing" .
+
+cc:doc_checkpoint_subagent_edits_restore_depends_on_mode a cc:Session ;
+    rdfs:label "检查点：子代理编辑是否恢复取决于运行模式" ;
+    rdfs:comment "官方 checkpointing 文档：子代理使用文件编辑工具的改动通常不被父会话检查点捕获；能否在 /rewind 时恢复取决于子代理运行模式，例如前台 fork 技能在本回合编辑工作树时按常规恢复。边界：不记录未公开的子代理 transcript 内部结构。" ;
+    cc:attribute_area "checkpointing" ;
+    cc:attribute_limitation "subagent-edits" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "子代理编辑恢复条件由检查点会话状态与运行模式共同决定。" ;
+    cc:rel_integrates_with cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/checkpointing" .
+
+cc:doc_checkpoint_symlink_hardlink_skipped_on_restore a cc:SecurityBoundary ;
+    rdfs:label "检查点恢复：符号链接与硬链接路径跳过" ;
+    rdfs:comment "官方 checkpointing 文档：/rewind 恢复代码时，检查点跳过符号链接或硬链接路径，并显示跳过文件数警告；这些文件保留当前内容。边界：链接目标本身的外部改动不受检查点管理。" ;
+    cc:attribute_area "checkpointing" ;
+    cc:attribute_limitation "symlink-hardlink-paths" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "链接路径跳过规则受检查点恢复范围约束。" ;
+    cc:rel_constrained_by cc:session_checkpoint ;
     cc:source "https://code.claude.com/docs/en/checkpointing" .
 
 cc:doc_chrome_default_enable a cc:Surface ;
@@ -3619,6 +3689,16 @@ cc:doc_ultrareview_workspace_trust_flag a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/ultrareview.md" .
 
+cc:doc_websearch_backend_returns_titles_urls_not_pages a cc:Tool ;
+    rdfs:label "WebSearch 后端返回标题与 URL，不抓取结果页" ;
+    rdfs:comment "官方 tools-reference：WebSearch 查询 Anthropic 网络搜索后端并返回结果标题与 URL；它不抓取页面，读取搜索结果页面需后续调用 WebFetch。条目区分搜索结果检索与页面内容读取。" ;
+    cc:attribute_area "tool-web-search" ;
+    cc:attribute_backend "anthropic-web-search" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "搜索标题/URL 返回与页面抓取分离属于 WebSearch 工具行为边界。" ;
+    cc:rel_integrates_with cc:tool_web_search ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_workflow_audit_many_files a cc:Capability ;
     rdfs:label "动态工作流：逐文件审计同类问题并交叉验证" ;
     rdfs:comment "官方 workflows 示例：每个文件派发一个代理，收集发现并在上报前对抗性核验；用于审查路由处理器缺鉴权等同类问题。" ;
@@ -3805,6 +3885,16 @@ cc:doc_worktree_transcript_follows_checkout a cc:Session ;
     cc:note_integrates_with "转录位置跟随 EnterWorktree 创建的工作树会话。" ;
     cc:rel_integrates_with cc:tool_enter_worktree ;
     cc:source "https://code.claude.com/docs/en/worktrees" .
+
+cc:doc_write_full_content_no_append_or_merge a cc:Tool ;
+    rdfs:label "Write 以完整内容创建或覆盖文件，不追加或合并" ;
+    rdfs:comment "官方 tools-reference：Write 创建新文件或用提供的完整内容覆盖已有文件；它不追加、不做内容合并。覆盖前是否要求当前会话读过已有文件，取决于模型与文件条件。" ;
+    cc:attribute_area "tool-write" ;
+    cc:attribute_write_mode "full-content-overwrite" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "完整覆盖、不追加合并的写入口径属于 Write 工具行为。" ;
+    cc:rel_integrates_with cc:tool_write ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:entry_2_1_269_artifact_browser_tab_icon a cc:PluginSkill ;
     rdfs:label "Published artifact browser-tab icon selected by Claude" ;
@@ -13622,24 +13712,6 @@ cc:team_task_dependency a cc:Capability ;
     cc:rel_integrates_with cc:team_task_claim_mode ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
-cc:tool_ask_user_question a cc:Tool ;
-    rdfs:label "AskUserQuestion 多选澄清提问工具" ;
-    rdfs:comment "向用户提出选择题以收集需求或消除歧义；问题默认保持开放直到作答；Manual 模式下工作区内不触发审批提示" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "提问结果回交主代理上下文" ;
-    cc:rel_integrates_with cc:tool_agent_message .
-
-cc:tool_bash_output_limits a cc:Capability ;
-    rdfs:label "Bash/PowerShell 输出流式落盘与读回限额" ;
-    rdfs:comment "命令输出流式写入工作文件，超 5 GB 被杀；成功结果内联约 30000 字符、失败约 10000 字符，超出后读回会话目录文件并截断；exit 1 仅特定 grep/find/diff/test/git 命令视为良性结果" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "同一超时与输出规则适用于 PowerShell 工具",
-        "输出限额与失败结果边界",
-        "输出限额作用于 Bash 工具结果回流" ;
-    cc:rel_integrates_with cc:doc_bash_output_valid_failure_windows,
-        cc:tool_bash,
-        cc:tool_powershell .
-
 cc:tool_edit a cc:Tool ;
     rdfs:label "Edit 定向编辑工具" ;
     rdfs:comment "对已有文件做靶向片段编辑；文件修改类操作需审批，授权不持久化到仓库设置文件" ;
@@ -13747,13 +13819,6 @@ cc:tool_tool_search a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "延迟工具检索与按需加载；启用时承担 MCP 等待职责" ;
     cc:rel_integrates_with cc:tool_mcp_resources .
-
-cc:tool_write a cc:Tool ;
-    rdfs:label "Write 文件创建/覆盖工具" ;
-    rdfs:comment "创建或整体覆盖文件；文件修改类操作在手动模式下需审批，授权仅持续到会话结束" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "整体写文件属于多文件编辑能力" ;
-    cc:rel_integrates_with cc:cap_multi_file_editing .
 
 cc:vendor_cursor a cc:Vendor ;
     rdfs:label "Cursor" ;
@@ -14310,6 +14375,24 @@ cc:team_config_file a cc:IntegrationArtifact ;
     cc:licenseStatus "local-runtime-state-file" ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:tool_ask_user_question a cc:Tool ;
+    rdfs:label "AskUserQuestion 多选澄清提问工具" ;
+    rdfs:comment "向用户提出选择题以收集需求或消除歧义；问题默认保持开放直到作答；Manual 模式下工作区内不触发审批提示" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "提问结果回交主代理上下文" ;
+    cc:rel_integrates_with cc:tool_agent_message .
+
+cc:tool_bash_output_limits a cc:Capability ;
+    rdfs:label "Bash/PowerShell 输出流式落盘与读回限额" ;
+    rdfs:comment "命令输出流式写入工作文件，超 5 GB 被杀；成功结果内联约 30000 字符、失败约 10000 字符，超出后读回会话目录文件并截断；exit 1 仅特定 grep/find/diff/test/git 命令视为良性结果" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "同一超时与输出规则适用于 PowerShell 工具",
+        "输出限额与失败结果边界",
+        "输出限额作用于 Bash 工具结果回流" ;
+    cc:rel_integrates_with cc:doc_bash_output_valid_failure_windows,
+        cc:tool_bash,
+        cc:tool_powershell .
+
 cc:tool_monitor_websocket a cc:Tool ;
     rdfs:label "Monitor 后台命令与 WebSocket 事件监听" ;
     rdfs:comment "Monitor 后台运行命令并把每行输出回喂 Claude；也可打开 WebSocket，把每条入站消息作为事件处理，用于日志、文件变化或轮询状态的会话内反应" ;
@@ -14352,12 +14435,12 @@ cc:tool_task_list a cc:Tool ;
     cc:note_integrates_with "TaskList 隶属任务清单工具组" ;
     cc:rel_integrates_with cc:tool_task .
 
-cc:tool_web_search a cc:Tool ;
-    rdfs:label "WebSearch 网络搜索工具" ;
-    rdfs:comment "执行网络检索；手动模式需审批；授权可按仓库永久保存" ;
+cc:tool_write a cc:Tool ;
+    rdfs:label "Write 文件创建/覆盖工具" ;
+    rdfs:comment "创建或整体覆盖文件；文件修改类操作在手动模式下需审批，授权仅持续到会话结束" ;
     cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "网络检索属外部信息获取通道" ;
-    cc:rel_integrates_with cc:cap_mcp_tools .
+    cc:note_integrates_with "整体写文件属于多文件编辑能力" ;
+    cc:rel_integrates_with cc:cap_multi_file_editing .
 
 cc:vendor_aws_bedrock a cc:Vendor ;
     rdfs:label "Amazon Web Services · Bedrock / Nova" ;
@@ -14699,6 +14782,13 @@ cc:tool_task_output a cc:Tool ;
     cc:note_integrates_with "后台任务输出读取；该工具已移除，由 Read 替代" ;
     cc:rel_integrates_with cc:tool_task .
 
+cc:tool_web_search a cc:Tool ;
+    rdfs:label "WebSearch 网络搜索工具" ;
+    rdfs:comment "执行网络检索；手动模式需审批；授权可按仓库永久保存" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "网络检索属外部信息获取通道" ;
+    cc:rel_integrates_with cc:cap_mcp_tools .
+
 cc:wf_codebase_overview a cc:Skill ;
     rdfs:label "工作流：代码库概览与定位相关代码" ;
     rdfs:comment "先宽后窄提问：高层概览 → 架构模式 → 数据模型 → 认证等专项；定位与某功能相关的代码；适配 monorepo/大型仓库配置" ;
@@ -14744,13 +14834,6 @@ cc:cfg_precedence_stack a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "优先级栈定义各设置文件覆盖关系" ;
     cc:rel_integrates_with cc:cfg_project_local .
-
-cc:checkpoint_rewind_actions a cc:Session ;
-    rdfs:label "/rewind 菜单操作：还原代码/对话/单向/总结" ;
-    rdfs:comment "还原代码与对话、仅还原对话、仅还原代码、从此点向前总结、总结到此点、取消；代码还原选项仅在该检查点追踪到文件改动时出现" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "回退菜单项是检查点机制的交互入口" ;
-    cc:rel_integrates_with cc:session_checkpoint .
 
 cc:cli_cmd_auth_status a cc:Capability ;
     rdfs:label "claude auth status 认证状态 JSON 查询" ;
@@ -14950,6 +15033,13 @@ cc:tool_lsp a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "代码智能基于文件读取结果" ;
     cc:rel_integrates_with cc:tool_file_read .
+
+cc:checkpoint_rewind_actions a cc:Session ;
+    rdfs:label "/rewind 菜单操作：还原代码/对话/单向/总结" ;
+    rdfs:comment "还原代码与对话、仅还原对话、仅还原代码、从此点向前总结、总结到此点、取消；代码还原选项仅在该检查点追踪到文件改动时出现" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "回退菜单项是检查点机制的交互入口" ;
+    cc:rel_integrates_with cc:session_checkpoint .
 
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
@@ -15496,17 +15586,6 @@ cc:mem_auto_memory a cc:Capability ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
-cc:session_checkpoint a cc:Session ;
-    rdfs:label "检查点回溯 Checkpointing" ;
-    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "检查点还原跳过符号链接与硬链接路径。" ;
-    cc:note_depends_on "检查点回溯基于会话记录状态" ;
-    cc:note_integrates_with "回合中途消息无独立快照规则挂到检查点会话。" ;
-    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
-    cc:rel_depends_on cc:session_transcript ;
-    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot .
-
 cc:team_teammate a cc:Capability ;
     rdfs:label "Teammate 独立队友会话" ;
     rdfs:comment "独立 Claude Code 实例，各自拥有独立上下文窗口与分配任务；可被直接消息沟通；模型与 fast mode 在派生时固定" ;
@@ -15597,6 +15676,17 @@ cc:plugin_marketplace a cc:Plugin ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_exposes "市场目录列出可安装插件条目" ;
     cc:rel_exposes cc:plugin_bundle .
+
+cc:session_checkpoint a cc:Session ;
+    rdfs:label "检查点回溯 Checkpointing" ;
+    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "检查点还原跳过符号链接与硬链接路径。" ;
+    cc:note_depends_on "检查点回溯基于会话记录状态" ;
+    cc:note_integrates_with "回合中途消息无独立快照规则挂到检查点会话。" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot .
 
 cc:session_picker a cc:Session ;
     rdfs:label "会话选择器 Session Picker" ;
@@ -16427,6 +16517,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:ci_secrets_boundary,
         cc:closed_attestation,
         cc:community_leak_event,
+        cc:doc_checkpoint_not_replacement_for_version_control,
+        cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
         cc:doc_cloud_session_settings_application,
         cc:doc_computer_use_hidden_apps,
         cc:doc_legal_authentication_oauth_api_key_purpose,
@@ -16488,6 +16580,16 @@ cc:SecurityBoundary a owl:Class ;
         cc:tool_monitor_ws_binary_frame_boundary,
         cc:workspace_trust_scope .
 
+cc:mcp_protocol a cc:Protocol ;
+    rdfs:label "Model Context Protocol (MCP)" ;
+    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
+    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
+    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
+    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
+    cc:licenseStatus "open-standard-license-transition" ;
+    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
+        "https://pypi.org/project/mcp/1.7.0/" .
+
 cc:Session a owl:Class ;
     rdfs:label "Session" ;
     cc:rel_instance_of cc:bg_session,
@@ -16506,7 +16608,10 @@ cc:Session a owl:Class ;
         cc:cli_flag_remote_control_name_prefix,
         cc:cli_flag_session_id,
         cc:doc_agent_view_attach_session,
+        cc:doc_checkpoint_bash_only_changes_not_tracked,
         cc:doc_checkpoint_external_changes_not_tracked,
+        cc:doc_checkpoint_mid_turn_message_no_own_checkpoint,
+        cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
         cc:doc_mcp_long_call_backgrounding,
         cc:doc_session_delete_data,
         cc:doc_session_naming_methods,
@@ -16595,16 +16700,6 @@ cc:Session a owl:Class ;
         cc:session_transcript,
         cc:subagent_resume .
 
-cc:mcp_protocol a cc:Protocol ;
-    rdfs:label "Model Context Protocol (MCP)" ;
-    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
-    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
-    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
-    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
-    cc:licenseStatus "open-standard-license-transition" ;
-    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
-        "https://pypi.org/project/mcp/1.7.0/" .
-
 cc:boundary_permission_sandbox a cc:SecurityBoundary ;
     rdfs:label "权限与沙箱边界" ;
     rdfs:comment "权限模式、审批闸门、Bash 沙箱、文件系统与网络隔离、工作目录边界。" ;
@@ -16622,10 +16717,14 @@ cc:Tool a owl:Class ;
         cc:change_artifact_publish_refuse_network_share_unmapped,
         cc:cli_flag_advisor,
         cc:disable_web_fetch_env,
+        cc:doc_ask_user_question_multiple_choice_or_free_text,
         cc:doc_ask_user_question_timeout,
+        cc:doc_bash_command_runs_in_separate_process,
         cc:doc_powershell_tool_enable_environment,
         cc:doc_tool_notebook_replace_cell_clears_outputs,
         cc:doc_tool_send_feedback_draft_conditions,
+        cc:doc_websearch_backend_returns_titles_urls_not_pages,
+        cc:doc_write_full_content_no_append_or_merge,
         cc:entry_2_1_289_heapdump_js_heap_native_label_fix,
         cc:entry_2_1_332_code_mode_tool_input_list_typed_array_boundary,
         cc:entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix,

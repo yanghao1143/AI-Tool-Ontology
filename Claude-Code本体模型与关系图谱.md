@@ -1737,6 +1737,15 @@
 | doc_mod_theme_backdrop_render | 核心能力 | Mod theme backdrop and Backdrop render site | mixed-source-verify-license | $.theme.set 设置 backdrop 后需在 Backdrop render site 绘制背景；$.theme.clear 移除任一 mod 的背景；终端不绘制背景。 |
 | doc_mod_theme_sound_lifecycle | 核心能力 | Mod theme sound layers and session cue lifecycle | mixed-source-verify-license | sound 由桌面端合成；ambience 在窗口聚焦时播放，10 分钟无输入暂停并在下次输入恢复；cues 对应发送消息、工具调用、压缩与回合完成等时刻。 |
 | doc_mod_pane_keyboard_focus_hotkey | 核心能力 | Mod pane keyboard focus, autoFocus and control hotkey rules | mixed-source-verify-license | Pane 可经 focus:true、Ctrl+X 然后 Tab 或点击获得焦点；hotkey 为一位数字或小写字母；控件焦点与热键规则按官方界面接口处理。 |
+| doc_checkpoint_bash_only_changes_not_tracked | Session | 检查点：仅 Bash 命令改动的文件不被跟踪 | official-public-docs-derived | 官方 checkpointing 文档：文件若先由文件编辑工具改过，/rewind 可撤销其后 Bash 造成的改动；只被 Bash 修改的文件不进入会话跟踪，需用 Git 等版本控制恢复。条目只记录跟踪边界，不推断内部 diff 存储。 |
+| doc_checkpoint_subagent_edits_restore_depends_on_mode | Session | 检查点：子代理编辑是否恢复取决于运行模式 | official-public-docs-derived | 官方 checkpointing 文档：子代理使用文件编辑工具的改动通常不被父会话检查点捕获；能否在 /rewind 时恢复取决于子代理运行模式，例如前台 fork 技能在本回合编辑工作树时按常规恢复。边界：不记录未公开的子代理 transcript 内部结构。 |
+| doc_checkpoint_mid_turn_message_no_own_checkpoint | Session | 检查点：回合进行中输入的消息没有独立检查点 | official-public-docs-derived | 官方 checkpointing 文档：Claude 仍在工作时输入的消息在 /rewind 菜单可标记为 No code restore；该消息自身没有检查点。要撤销消息之后产生的文件编辑，需选择启动本回合的 prompt 并恢复整回合代码改动。 |
+| doc_checkpoint_symlink_hardlink_skipped_on_restore | 安全与许可边界 | 检查点恢复：符号链接与硬链接路径跳过 | official-public-docs-derived | 官方 checkpointing 文档：/rewind 恢复代码时，检查点跳过符号链接或硬链接路径，并显示跳过文件数警告；这些文件保留当前内容。边界：链接目标本身的外部改动不受检查点管理。 |
+| doc_checkpoint_not_replacement_for_version_control | 安全与许可边界 | 检查点不是版本控制替代品 | official-public-docs-derived | 官方 checkpointing 文档：检查点面向会话内快速恢复；永久版本历史、协作、提交、分支与长期历史仍应使用 Git 等版本控制。条目区分会话恢复状态与仓库版本历史。 |
+| doc_ask_user_question_multiple_choice_or_free_text | Tool | AskUserQuestion 多选选项、Other 行与备注自由文本输入 | official-public-docs-derived | 官方 tools-reference：AskUserQuestion 在需要决策或澄清时提出多选问题；用户可选择选项，也可通过 Other 行或备注字段输入自有文本。该条目记录交互输入口径，不改变审批权限。 |
+| doc_bash_command_runs_in_separate_process | Tool | Bash 工具每条命令在独立进程中运行 | official-public-docs-derived | 官方 tools-reference：Bash 工具将每条命令放入单独进程运行；命令之间的工作目录、环境变量与持久化范围以官方持久化规则为准，进程隔离不等于共享 shell 会话。 |
+| doc_websearch_backend_returns_titles_urls_not_pages | Tool | WebSearch 后端返回标题与 URL，不抓取结果页 | official-public-docs-derived | 官方 tools-reference：WebSearch 查询 Anthropic 网络搜索后端并返回结果标题与 URL；它不抓取页面，读取搜索结果页面需后续调用 WebFetch。条目区分搜索结果检索与页面内容读取。 |
+| doc_write_full_content_no_append_or_merge | Tool | Write 以完整内容创建或覆盖文件，不追加或合并 | official-public-docs-derived | 官方 tools-reference：Write 创建新文件或用提供的完整内容覆盖已有文件；它不追加、不做内容合并。覆盖前是否要求当前会话读过已有文件，取决于模型与文件条件。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4963,6 +4972,24 @@
 | Mod theme backdrop and Backdrop render site | 集成 | Claude Mods 插件深度行为修改机制 | 背景主题与渲染站点属于 Mod 界面绘制机制 |
 | Mod theme sound layers and session cue lifecycle | 集成 | Claude Mods 插件深度行为修改机制 | 主题声音生命周期属于 Mod 界面与主题能力 |
 | Mod pane keyboard focus, autoFocus and control hotkey rules | 集成 | Claude Mods 插件深度行为修改机制 | Pane 焦点与控件热键属于 Mod 界面交互规则 |
+| Session | instance_of | 检查点：仅 Bash 命令改动的文件不被跟踪 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | 检查点：子代理编辑是否恢复取决于运行模式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | 检查点：回合进行中输入的消息没有独立检查点 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | 检查点恢复：符号链接与硬链接路径跳过 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | 检查点不是版本控制替代品 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance_of | AskUserQuestion 多选选项、Other 行与备注自由文本输入 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance_of | Bash 工具每条命令在独立进程中运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance_of | WebSearch 后端返回标题与 URL，不抓取结果页 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Tool | instance_of | Write 以完整内容创建或覆盖文件，不追加或合并 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 检查点：仅 Bash 命令改动的文件不被跟踪 | 集成 | 检查点回溯 Checkpointing | Bash-only 文件跟踪限制属于会话检查点的恢复边界。 |
+| 检查点：子代理编辑是否恢复取决于运行模式 | 集成 | 检查点回溯 Checkpointing | 子代理编辑恢复条件由检查点会话状态与运行模式共同决定。 |
+| 检查点：回合进行中输入的消息没有独立检查点 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 回合中消息的独立检查点缺失体现在 /rewind 菜单恢复选择中。 |
+| 检查点恢复：符号链接与硬链接路径跳过 | 受边界约束 | 检查点回溯 Checkpointing | 链接路径跳过规则受检查点恢复范围约束。 |
+| 检查点不是版本控制替代品 | 受边界约束 | 检查点回溯 Checkpointing | 会话检查点与长期版本控制职责分离。 |
+| AskUserQuestion 多选选项、Other 行与备注自由文本输入 | 集成 | AskUserQuestion 多选澄清提问工具 | 选项、Other 行与备注输入属于 AskUserQuestion 交互能力。 |
+| Bash 工具每条命令在独立进程中运行 | 集成 | Bash/PowerShell 输出流式落盘与读回限额 | 命令独立进程边界与 Bash 输出读回限额同属 Bash 工具运行规则。 |
+| WebSearch 后端返回标题与 URL，不抓取结果页 | 集成 | WebSearch 网络搜索工具 | 搜索标题/URL 返回与页面抓取分离属于 WebSearch 工具行为边界。 |
+| Write 以完整内容创建或覆盖文件，不追加或合并 | 集成 | Write 文件创建/覆盖工具 | 完整覆盖、不追加合并的写入口径属于 Write 工具行为。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
