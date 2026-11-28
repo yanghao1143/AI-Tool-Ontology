@@ -27428,6 +27428,89 @@
         "max_catalog_tools": 10000,
         "default_max_results": 5
       }
+    },
+    {
+      "id": "doc_worktree_existing_name_reuse",
+      "class": "Session",
+      "label": "Worktree name reuse: existing named worktree opens instead of a fresh clone",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official worktree behavior: when --worktree names a worktree that already exists, Claude Code opens it rather than creating a second worktree. Under the default fresh base, a reopened clean worktree resets to the repository default branch only when the documented sandbox, cleanliness and branch conditions hold; this records the public reuse boundary, not local Git internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/worktrees"
+      ],
+      "attributes": {
+        "area": "worktree-naming",
+        "cli_option": "--worktree",
+        "default_base": "fresh"
+      }
+    },
+    {
+      "id": "doc_worktree_pr_mr_head_branch_input",
+      "class": "CIIntegration",
+      "label": "Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official worktree input boundary: a worktree can start from a pull/merge request using #<number>, a GitHub PR URL, or a GitLab MR URL. Claude Code fetches that change head from origin and places the worktree under .claude/worktrees/pr-<number>; URL host/repository selection follows origin and the documented GitHub/GitLab fetch paths. This records the supported input contract, not Git ref implementation.",
+      "sources": [
+        "https://code.claude.com/docs/en/worktrees"
+      ],
+      "attributes": {
+        "area": "worktree-pr-source",
+        "inputs": [
+          "#<number>",
+          "GitHub PR URL",
+          "GitLab MR URL"
+        ],
+        "directory": ".claude/worktrees/pr-<number>"
+      }
+    },
+    {
+      "id": "doc_custom_tool_multi_tool_server_array",
+      "class": "Tool",
+      "label": "Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official custom-tools documentation: an in-process MCP server exposes every tool listed in its tools array. With more than one tool on one server, allowedTools may name each tool separately or use a server wildcard such as mcp__weather__* to cover the whole exposed server group. This records the public registration and access-policy boundary; tool ranking internals are not inferred.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+      ],
+      "attributes": {
+        "area": "custom-tool-server",
+        "config": "tools array",
+        "allowlist_modes": [
+          "individual tool name",
+          "server wildcard"
+        ]
+      }
+    },
+    {
+      "id": "doc_env_settings_removed_variable_next_launch",
+      "class": "Capability",
+      "label": "Settings env variable removal: running session retains value; unset applies only at next launch",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official settings environment-variable boundary: new or changed env block values apply to a running session when saved, but deleting a variable from settings.json does not unset it in that session. Removal takes effect on the next Claude Code launch; startup-once features such as telemetry export keep their startup values until relaunch. This records configuration lifecycle, not process environment internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "area": "env-settings-lifecycle",
+        "running_session": "retains removed variable",
+        "effective_after": "next claude launch"
+      }
+    },
+    {
+      "id": "doc_sdk_session_store_reference_example_locations",
+      "class": "RepositoryArtifact",
+      "label": "SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official SessionStore reference boundary: runnable adapters are checked in the SDK repositories under TypeScript examples/session-stores and Python examples/session_stores. Each storage-type adapter shows how append and load map onto that backend; the examples are not published as standalone packages, and consumers copy the closest adapter, install the backend client, and adapt it. This records source-artifact location and reuse boundary only.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/session-storage"
+      ],
+      "attributes": {
+        "area": "session-store-reference-examples",
+        "typescript_path": "examples/session-stores",
+        "python_path": "examples/session_stores",
+        "distribution": "copy-in-project; not a published package"
+      }
     }
   ],
   "relations": [
@@ -62278,6 +62361,96 @@
       "target_id": "doc_tool_search_model_support_and_platform_defaults",
       "target_label": "Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH",
       "channel_or_note": "Hangs on the model-support/defaults anchor; complements the existing platform and beta-header availability boundary."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_worktree_existing_name_reuse",
+      "target_label": "Worktree name reuse: existing named worktree opens instead of a fresh clone",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_worktree_existing_name_reuse",
+      "source_label": "Worktree name reuse: existing named worktree opens instead of a fresh clone",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "wf_parallel_worktree_recipe",
+      "target_label": "Common workflow: run parallel sessions with worktrees prompt recipe",
+      "channel_or_note": "Mounted on the parallel worktree recipe anchor; distinguishes opening an existing named worktree from creating a new branch checkout."
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_worktree_pr_mr_head_branch_input",
+      "target_label": "Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_worktree_pr_mr_head_branch_input",
+      "source_label": "Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "wf_parallel_worktree_recipe",
+      "target_label": "Common workflow: run parallel sessions with worktrees prompt recipe",
+      "channel_or_note": "Hangs on the worktree parallel workflow anchor; covers PR/MR source selection rather than code-review subagent behavior."
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "Tool",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_custom_tool_multi_tool_server_array",
+      "target_label": "Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_custom_tool_multi_tool_server_array",
+      "source_label": "Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_definition_four_parts",
+      "target_label": "Custom tool definition: name, description, input schema and validated handler",
+      "channel_or_note": "Mounted on the custom-tool definition anchor; complements the existing single definition, annotation and error boundary records."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_env_settings_removed_variable_next_launch",
+      "target_label": "Settings env variable removal: running session retains value; unset applies only at next launch",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_env_settings_removed_variable_next_launch",
+      "source_label": "Settings env variable removal: running session retains value; unset applies only at next launch",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_env_settings_file_application",
+      "target_label": "Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions",
+      "channel_or_note": "Hangs on the settings-file env application anchor; records deletion/removal lifecycle separately from shell-versus-file precedence."
+    },
+    {
+      "source_id": "class:RepositoryArtifact",
+      "source_label": "RepositoryArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_session_store_reference_example_locations",
+      "target_label": "SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_sdk_session_store_reference_example_locations",
+      "source_label": "SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "doc_sdk_sessionstore_external_adapter",
+      "target_label": "SessionStore external transcript adapter interface",
+      "channel_or_note": "Mounted on the external SessionStore adapter anchor; complements the existing object-store, key-value, relational/document and in-memory adapter model entries."
     }
   ],
   "boundaries": [

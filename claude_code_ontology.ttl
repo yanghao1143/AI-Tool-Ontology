@@ -10782,6 +10782,31 @@
     rdfs:comment "Official tool-search limits: the tool catalog supports a maximum of 10,000 tools, and each search returns up to the five most relevant tools by default. This entry records public catalog-size and result-count boundaries, not ranking model internals." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_worktree_existing_name_reuse a :Session ;
+    rdfs:label "Worktree name reuse: existing named worktree opens instead of a fresh clone" ;
+    rdfs:comment "Official worktree behavior: when --worktree names a worktree that already exists, Claude Code opens it rather than creating a second worktree. Under the default fresh base, a reopened clean worktree resets to the repository default branch only when the documented sandbox, cleanliness and branch conditions hold; this records the public reuse boundary, not local Git internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_pr_mr_head_branch_input a :CIIntegration ;
+    rdfs:label "Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit" ;
+    rdfs:comment "Official worktree input boundary: a worktree can start from a pull/merge request using #<number>, a GitHub PR URL, or a GitLab MR URL. Claude Code fetches that change head from origin and places the worktree under .claude/worktrees/pr-<number>; URL host/repository selection follows origin and the documented GitHub/GitLab fetch paths. This records the supported input contract, not Git ref implementation." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_custom_tool_multi_tool_server_array a :Tool ;
+    rdfs:label "Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard" ;
+    rdfs:comment "Official custom-tools documentation: an in-process MCP server exposes every tool listed in its tools array. With more than one tool on one server, allowedTools may name each tool separately or use a server wildcard such as mcp__weather__* to cover the whole exposed server group. This records the public registration and access-policy boundary; tool ranking internals are not inferred." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_env_settings_removed_variable_next_launch a :Capability ;
+    rdfs:label "Settings env variable removal: running session retains value; unset applies only at next launch" ;
+    rdfs:comment "Official settings environment-variable boundary: new or changed env block values apply to a running session when saved, but deleting a variable from settings.json does not unset it in that session. Removal takes effect on the next Claude Code launch; startup-once features such as telemetry export keep their startup values until relaunch. This records configuration lifecycle, not process environment internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_session_store_reference_example_locations a :RepositoryArtifact ;
+    rdfs:label "SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories" ;
+    rdfs:comment "Official SessionStore reference boundary: runnable adapters are checked in the SDK repositories under TypeScript examples/session-stores and Python examples/session_stores. Each storage-type adapter shows how append and load map onto that backend; the examples are not published as standalone packages, and consumers copy the closest adapter, install the backend client, and adapt it. This records source-artifact location and reuse boundary only." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -22397,3 +22422,33 @@
 
 :doc_tool_search_catalog_size_limit :constrained_by :doc_tool_search_model_support_and_platform_defaults ;
     :relationNote "Hangs on the model-support/defaults anchor; complements the existing platform and beta-header availability boundary." .
+
+:class:Session :instance_of :doc_worktree_existing_name_reuse ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_existing_name_reuse :integrates_with :wf_parallel_worktree_recipe ;
+    :relationNote "Mounted on the parallel worktree recipe anchor; distinguishes opening an existing named worktree from creating a new branch checkout." .
+
+:class:CIIntegration :instance_of :doc_worktree_pr_mr_head_branch_input ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_worktree_pr_mr_head_branch_input :integrates_with :wf_parallel_worktree_recipe ;
+    :relationNote "Hangs on the worktree parallel workflow anchor; covers PR/MR source selection rather than code-review subagent behavior." .
+
+:class:Tool :instance_of :doc_custom_tool_multi_tool_server_array ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_custom_tool_multi_tool_server_array :integrates_with :doc_sdk_custom_tool_definition_four_parts ;
+    :relationNote "Mounted on the custom-tool definition anchor; complements the existing single definition, annotation and error boundary records." .
+
+:class:Capability :instance_of :doc_env_settings_removed_variable_next_launch ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_env_settings_removed_variable_next_launch :constrained_by :doc_env_settings_file_application ;
+    :relationNote "Hangs on the settings-file env application anchor; records deletion/removal lifecycle separately from shell-versus-file precedence." .
+
+:class:RepositoryArtifact :instance_of :doc_sdk_session_store_reference_example_locations ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_sdk_session_store_reference_example_locations :bundles :doc_sdk_sessionstore_external_adapter ;
+    :relationNote "Mounted on the external SessionStore adapter anchor; complements the existing object-store, key-value, relational/document and in-memory adapter model entries." .
