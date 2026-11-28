@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**1937** 个实例、**3582** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**1947** 个实例、**3602** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -63,6 +63,7 @@
 | doc_sdk_session_summary_entry | SessionSummaryEntry session metadata with sessionId, mtime and data | official-doc-derived | Official session-storage reference: SessionSummaryEntry exposes a session identifier, modification time, and arbitrary summary data for listing session summaries. It supplements the transcript entry rather than storing full history. |
 | doc_sdk_structured_output_schema_retry_error | Structured output validation re-prompts and returns error after retry limit | official-doc-derived | Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes. |
 | doc_otel_per_call_env_options | Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration | official-public-docs-derived | Official Agent SDK observability docs: telemetry configuration passes through the CLI child process environment. Process environment applies to every query; ClaudeAgentOptions.env in Python or options.env in TypeScript apply per call. Python env merges over inherited environment; TypeScript env replaces inherited environment, so pass ...process.env first. |
+| sdk_quickstart_runtime_prerequisites | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install | official-doc-derived | Official quickstart documentation: the Python or TypeScript Agent SDK project requires Node.js 18.14+ or Python 3.10+; TypeScript installs @anthropic-ai/claude-agent-sdk with tsx, Python uses uv or pip with claude-agent-sdk. This entry records public runtime prerequisites, not internal SDK implementation. |
 
 ## 模型 Client SDK
 
@@ -149,6 +150,7 @@
 | doc_routine_github_trigger | 定时任务 GitHub trigger：仓库事件触发运行 | official-public-docs-derived | 官方 scheduled tasks 文档的 GitHub trigger：按支持的仓库事件与 PR 过滤条件触发任务；区别于 API 调用和定时 schedule。 |
 | doc_gitlab_agent_platform_workload_identity | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation | official-doc-derived | GitLab CI/CD 作业可对接 Google Cloud Agent Platform；该配置示例采用 Workload Identity Federation 身份联邦方式认证。条目只记录公开部署身份边界，不推断内部令牌流程。 |
 | doc_gitlab_mr_issue_project_aware_behavior | GitLab MR 创建、Issue 转代码与项目感知行为 | official-doc-derived | GitLab 集成可在描述需求后生成完整 MR 及变更说明；通过命令或提及把 Issue 转为工作代码；项目感知使 Claude 遵循 CLAUDE.md 规范和既有代码模式。 |
+| approvals_custom_classifier | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing | official-doc-derived | Official Approvals classifiers documentation: claude/code_review and claude/diff are built in; a custom classifier lives at .claude/classifiers/<name>/def.yml with prompt, model and outputs. Its answer feeds a rule condition; each model-calling run bills to the organization usage credits. |
 
 ## 核心能力
 
@@ -976,6 +978,11 @@
 | glossary_settings_layers | Settings layers: managed policy, --settings, local, shared project and user precedence | official-doc-derived | Official glossary: configuration is read as a hierarchy; most lists such as permissions.allow merge across files rather than overriding wholesale. This entry records the public layer order and merge boundary, not a hidden settings parser. |
 | glossary_mcp_tool_search | MCP Tool Search: defer full MCP tool schemas until a tool is needed | official-doc-derived | Official glossary: startup loads only tool names and server instructions; Claude fetches the full schema on demand when it decides to use a specific tool, keeping idle MCP servers from consuming context. This public deferral boundary complements the existing on-demand tool-search optimization record. |
 | entry_2_1_332_dictated_text_10000_characters_preserved | Dictated text past 10,000 characters no longer lost | official-doc-derived | Official changelog 2.1.332 bug fix: dictated text past 10,000 characters was previously lost; this entry records the public character-length preservation boundary only, not audio processing internals. |
+| plugin_cost_usage_measurement | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates | official-doc-derived | Official measure documentation: claude plugin details inventories skills, agents, hooks, MCP servers and LSP servers, then separates always-on names and descriptions from per-invoke body cost. Token counts are estimates; hooks and MCP tool schemas do not receive the same per-component cost row. |
+| plugin_cli_hint_tag | CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt | official-doc-derived | Official CLI hints documentation: a CLI or SDK running inside Claude Code may emit a one-line stderr <claude-code-hint /> tag; Claude removes the line before model context and shows a one-time install prompt. The mechanism applies to official-marketplace plugins only; CLAUDECODE and CLAUDE_CODE_CHILD_SESSION gate the emitter. |
+| mods_api_command_tool_registration | Mods API: session.start registers user commands and Claude-callable tools with input schema | official-doc-derived | Official Mods API documentation: a mod registers a command for the user or a tool for Claude in session.start; tool calls arrive through tool.call filtered by the full mcp__plugin__name identifier. The API exposes namespaces such as $.ui and $.fs; this entry records the public registration surface only. |
+| mod_test_kit_no_session_network | Mod test kit: fire events and stub answers with no session, sign-in, or network | official-doc-derived | Official Mod test documentation: claude plugin test loads the mod, sends events through hooks and checks behavior; tests import claude-code/testing, use *.test.ts files, and the command exits 1 on failure for CI. No live session, login, or network connection is required. |
+| mod_render_site_interface_layout | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | official-doc-derived | Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions. |
 
 ## 安全与许可边界
 
@@ -1251,6 +1258,7 @@
 | doc_mcp_task_elicitation_question_dialog | MCP task elicitation question dialog and deferred answer | official-public-documentation-entry | A running task can open an elicitation dialog for input. With /tasks open the dialog stays hidden; declining answers the server, which decides whether the task continues. Outside interactive terminal sessions, some session types cancel the task instead of running elicitation hooks or SDK callbacks. |
 | doc_worktree_non_git_vcs_hook_boundary | Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | official-public-docs-derived | Official worktree boundary: for SVN, Perforce, Mercurial, or other non-git systems, WorktreeCreate and WorktreeRemove hooks provide custom creation and cleanup. Because the hook replaces default git behavior, `.worktreeinclude` is not processed under `--worktree`; local configuration files must be copied inside the hook script. |
 | doc_hook_determinism_vs_skill_interpretation | Hook deterministic lifecycle execution versus skill instruction interpretation | official-document-derived-entry | Overview documentation: a hook fires on its lifecycle event without Claude deciding; a skill loads instructions that Claude interprets, so outcome can vary. Hooks are enforcement points; skills supply reasoning and reference material. |
+| mod_event_middleware_observe_rewrite_answer | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | official-doc-derived | Official Mod events documentation: an on() handler receives the $ API, event e and next; it observes by returning next(e), rewrites by passing a modified event copy, or answers itself. Handlers form a middleware chain before Claude Code native behavior runs. |
 
 ## MemoryFile
 
@@ -1430,6 +1438,8 @@
 | change_plugin_install_npm_git_folder_refuse_registry_deps | 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 | changelog-derived | 插件安装规则改动：npm 来源如果是 Git 仓库或文件夹会被拒绝；插件依赖只从注册表包安装。 |
 | entry_2_1_329_marketplace_auto_update_status_row | /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 | official-document-derived-entry | /status 的 Marketplace auto-update 行命名受托管且不自动更新的插件市场，并说明原因；该状态用于市场更新策略诊断。 |
 | entry_2_1_323_plugin_engines_claude_code_version_range | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 | official-document-derived-entry | 插件清单 engines["claude-code"] 声明兼容版本范围；范围外插件不会被安装、更新或加载，安装与更新选择最适合的最新版本。 |
+| plugin_publish_distribution | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | official-doc-derived | Official publish documentation: a plugin reaches users through a marketplace catalog, a sent folder, or a .zip; the plugin name and version are permanent release boundaries. Auto-update is a per-marketplace user-side background setting. This entry records public distribution routes only, not marketplace ranking, license, or compatibility claims. |
+| plugin_dependency_semver_range | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist | official-doc-derived | Official dependencies documentation: a bare dependency string follows the version supplied by its marketplace; an object pins name, semver range such as ^2.0 or ~2.1.0, and optional marketplace. Pre-release ranges require an explicit pre-release suffix; cross-marketplace resolution follows an allowlist. |
 
 ## Session
 
@@ -5446,6 +5456,26 @@
 | Sandboxing: OS-level filesystem and network isolation for the Bash tool | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | Canonical sandboxing boundary hangs on the existing filesystem-isolation sandbox anchor. |
 | Capability | instance of | Dictated text past 10,000 characters no longer lost | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Dictated text past 10,000 characters no longer lost | 集成 | 语音口述输入 Tap-mode Voice Dictation | Dictation length fix hangs on the existing voice dictation capability anchor. |
+| Plugin | instance of | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | 集成 | 插件市场 marketplace.json 目录仓库 | Distribution routes hang on the existing plugin marketplace catalog anchor. |
+| Capability | instance of | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates | 依赖 | claude plugin eval 插件评测套件运行 | Cost measurement hangs on the existing plugin evaluation run anchor; evaluation and token estimation are separate documented concerns. |
+| Plugin | instance of | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist | 集成 | 插件清单 optionalDependencies 可选依赖声明 | Semver dependency constraints hang on the existing optional-dependency declaration entry. |
+| Capability | instance of | CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt | 集成 | 插件市场 marketplace.json 目录仓库 | Hint-tag install prompt hangs on the official marketplace plugin grouping. |
+| CIIntegration | instance of | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Approvals classifier: named question, defined outputs, rule condition and per-run usage billing | 集成 | Claude Approvals PR 检查与审批策略评估 | Classifier concept hangs on the existing Approvals PR check; rule conditions read the classifier answer. |
+| Capability | instance of | Mods API: session.start registers user commands and Claude-callable tools with input schema | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Mods API: session.start registers user commands and Claude-callable tools with input schema | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | Mod API registration hangs on the existing Mod hook module anchor. |
+| HookEvent | instance of | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | 集成 | Mod event matcher filter narrows on() hook event handling | Event middleware behavior hangs on the existing Mod event matcher filter anchor. |
+| Capability | instance of | Mod test kit: fire events and stub answers with no session, sign-in, or network | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Mod test kit: fire events and stub answers with no session, sign-in, or network | 集成 | claude plugin eval 插件评测套件运行 | Mod test kit hangs on the existing plugin evaluation run anchor; tests do not require a session or network. |
+| Capability | instance of | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | Render-site layout hangs on the Mod hook module anchor; interface positions and state boundaries come from public documentation. |
+| AgentSDK | instance of | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install | 集成 | Claude Agent SDK (Python wrapper) | SDK runtime prerequisites hang on the Python SDK anchor; TypeScript runtime and package are recorded in attributes. |
 
 ## 边界规则
 
