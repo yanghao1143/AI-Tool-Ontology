@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1322** 个实例、**2506** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1331** 个实例、**2524** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -736,6 +736,9 @@
 | fix_attach_agents_move_to_background_key | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ | proprietary-all-rights-reserved | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+B d 需在 800 ms 内按下 d |
 | doc_subagent_mcp_servers_field | Subagent `mcpServers` frontmatter field | official-public-documentation-entry | 子代理 frontmatter 的 mcpServers 字段可引用已配置服务器或内联 MCP 定义；内联服务器在子代理启动时连接，最后一个使用代理结束后断开；插件子代理忽略该字段。边界：只记录配置作用域，不收录内部 MCP 实现。 |
 | doc_subagent_concurrent_limit | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | official-public-documentation-entry | 默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。 |
+| doc_workflow_capability_self_query | 能力：查询自身功能与文档限制 | proprietary-all-rights-reserved | 代理可回答自身特性与限制；答案查阅当前 Claude Code 公开文档，不局限于本机运行版本。 |
+| doc_team_subagent_definition_teammate | Agent Teams：复用子代理定义作为队友角色 | proprietary-all-rights-reserved | 启动队友时可引用项目、用户、托管或插件作用域的子代理类型；同一角色定义可同时作为委派子代理和 Agent Teams 队友复用。 |
+| doc_team_size_token_coordination_boundary | Agent Teams：团队规模受 token 成本与协调开销约束 | proprietary-all-rights-reserved | 队友数量无硬性上限，但每个队友有独立上下文窗口并独立消耗 token；队友越多，任务通信与协调开销越高，需按任务粒度选择规模。 |
 
 ## 安全与许可边界
 
@@ -1033,6 +1036,7 @@
 | feat_permission_refuse_skipped_rule_reason | /permissions 拒绝启动即跳过的规则并说明原因 | official-public-documentation-entry | 权限规则若下次启动会被跳过（例如未指定工具名的 rm -rf），/permissions 拒绝该规则并展示原因。 |
 | entry_2_1_332_plan_mode_unjudgeable_command_approval | Plan mode asks approval instead of refusing unjudgeable command | official-document-derived-entry | 桌面应用 Code 标签页与 VS Code 的计划模式中，当自动模式安全检查无法判断命令时，改为请求批准而不是直接拒绝。 |
 | entry_2_1_332_destructive_question_pgup_home_no_selection | PgUp and Home choose No on destructive questions from agent view | official-document-derived-entry | 在代理视图的 /clear 等破坏性问题中，PgUp 与 Home 键选择 No。 |
+| perm_rule_hook_deny_ask_precedence | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | proprietary-all-rights-reserved | PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。 |
 
 ## Plugin
 
@@ -1151,6 +1155,8 @@
 | doc_team_in_process_resumption_limit | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） | configuration-documentation | 官方 Agent Teams 限制：in-process 队友不随 /resume 或 /rewind 恢复；恢复后 lead 可能向已不存在的队友发消息，需要重新派生队友。 |
 | doc_team_shutdown_flow | Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） | proprietary-all-rights-reserved | 队友优雅关闭流程：主会话发起关闭请求，队友完成当前请求或工具调用后响应；拒绝时附带原因，不强制终止。 |
 | doc_team_task_status_lag_limit | Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） | proprietary-all-rights-reserved | 实验性团队限制：队友有时未把任务标记为完成，导致依赖任务保持阻塞；属于已知协调滞后，不是任务依赖规则失效。 |
+| checkpoint_subagent_edits_not_restored | 检查点边界：子代理编辑通常不随会话检查点恢复 | proprietary-all-rights-reserved | 子代理使用文件编辑工具产生的改动一般不进入主会话检查点；是否可恢复取决于子代理运行方式，/rewind 不保证还原其文件改动。 |
+| checkpoint_external_changes_not_tracked | 检查点边界：会话外部与并发会话改动不被跟踪 | proprietary-all-rights-reserved | 检查点只跟踪当前会话内编辑过的文件；手动外部改动或其他并发会话的编辑通常不捕获，除非恰好修改同一文件。 |
 
 ## Skill
 
@@ -1187,6 +1193,7 @@
 | entry_2_1_332_computer_use_reserved_skill_name_mac | macOS computer-use reserved skill name blocks local command load | official-document-derived-entry | 开启 computer-use 的 Mac 上 computer-use 成为保留技能名；同名本地技能或命令停止加载，并在启动通知中提示改名。 |
 | doc_team_parallel_domain_review | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） | configuration-documentation | 官方 Agent Teams 工作流：把同一 PR 的评审标准拆成互不重叠的领域，由不同队友分别聚焦安全影响、性能影响与测试覆盖；lead 在队友完成后汇总发现。 |
 | doc_team_competing_hypotheses | Agent team workflow: competing hypotheses investigation（对抗性假设排查） | configuration-documentation | 官方 Agent Teams 工作流：根因不明时派生多名队友各自调查独立假设，并互相反驳其他理论；通过辩论结构避免顺序调查被首个理论锚定，最终汇总共识发现。 |
+| doc_workflow_notes_noncode_folder | 工作流：笔记与非代码 Markdown 目录处理 | public-documentation-workflow | Claude Code 可在笔记库、文档目录或 Markdown 集合中搜索、编辑和重组内容；.claude/ 目录与其他工具配置目录并存，文件在每次工具调用时新鲜读取。 |
 
 ## Surface
 
@@ -3865,6 +3872,24 @@
 | PR Steward 不批准、不合并 PR 的权限边界 | constrained by | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。 |
 | Claude Approvals PR 检查与审批策略评估 | integrates with | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Approvals 检查与 Code Review 集成相邻；策略条件不能读取 CI 结果，CI 仍应作为独立必需检查。 |
 | `.claude/approvals.yml` 审批策略文件 | depends on | Claude Approvals PR 检查与审批策略评估 | 策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。 |
+| 检查点边界：子代理编辑通常不随会话检查点恢复 | integrates_with | 检查点回溯 Checkpointing | Checkpointing 文档：subagent edits not restored 边界 |
+| Session | 归类为 | 检查点边界：子代理编辑通常不随会话检查点恢复 | 受控 TBox 归类边 |
+| 检查点边界：会话外部与并发会话改动不被跟踪 | integrates_with | 检查点回溯 Checkpointing | Checkpointing 文档：external changes not tracked 边界 |
+| Session | 归类为 | 检查点边界：会话外部与并发会话改动不被跟踪 | 受控 TBox 归类边 |
+| 工作流：笔记与非代码 Markdown 目录处理 | integrates_with | 工作流：文档补全与规范核对 | Common workflows：work in notes and non-code folders |
+| Skill | 归类为 | 工作流：笔记与非代码 Markdown 目录处理 | 受控 TBox 归类边 |
+| 能力：查询自身功能与文档限制 | exposes | Claude Code CLI | Common workflows：ask Claude about its capabilities |
+| Capability | 归类为 | 能力：查询自身功能与文档限制 | 受控 TBox 归类边 |
+| Agent Teams：复用子代理定义作为队友角色 | integrates_with | Teammate 独立队友会话 | Agent Teams：use subagent definitions for teammates |
+| Capability | 归类为 | Agent Teams：复用子代理定义作为队友角色 | 受控 TBox 归类边 |
+| Agent Teams：队友消息不能代为审批权限或绕过同意 | constrained_by | Teammate 独立队友会话 | Agent Teams：messages between agents 权限同意边界 |
+| PermissionBoundary | 归类为 | Agent Teams：队友消息不能代为审批权限或绕过同意 | 受控 TBox 归类边 |
+| Agent Teams：团队规模受 token 成本与协调开销约束 | integrates_with | Teammate 独立队友会话 | Agent Teams：choose an appropriate team size |
+| Capability | 归类为 | Agent Teams：团队规模受 token 成本与协调开销约束 | 受控 TBox 归类边 |
+| 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | integrates_with | 计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行 | Permissions：precedence among rules, hooks, and mods |
+| PermissionMode | 归类为 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 受控 TBox 归类边 |
+| 附加目录只授予文件访问，不成为完整配置根 | constrained_by | 工作区信任对话框与 allow 规则生效前提 | Permissions：additional directories grant file access, not configuration |
+| PermissionBoundary | 归类为 | 附加目录只授予文件访问，不成为完整配置根 | 受控 TBox 归类边 |
 
 ## 边界规则
 

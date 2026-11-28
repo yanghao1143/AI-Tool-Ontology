@@ -6652,6 +6652,51 @@
     rdfs:comment "仓库内 `.claude/approvals.yml` 按路径规则定义审批座位数、Claude 可否审批以及是否咨询 Code Review；策略文件是 Approvals 检查读取的可追溯配置制品。" ;
     :licenseStatus "official-public-documentation-entry" .
 
+:checkpoint_subagent_edits_not_restored a :Session ;
+    rdfs:label "检查点边界：子代理编辑通常不随会话检查点恢复" ;
+    rdfs:comment "子代理使用文件编辑工具产生的改动一般不进入主会话检查点；是否可恢复取决于子代理运行方式，/rewind 不保证还原其文件改动。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:checkpoint_external_changes_not_tracked a :Session ;
+    rdfs:label "检查点边界：会话外部与并发会话改动不被跟踪" ;
+    rdfs:comment "检查点只跟踪当前会话内编辑过的文件；手动外部改动或其他并发会话的编辑通常不捕获，除非恰好修改同一文件。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_workflow_notes_noncode_folder a :Skill ;
+    rdfs:label "工作流：笔记与非代码 Markdown 目录处理" ;
+    rdfs:comment "Claude Code 可在笔记库、文档目录或 Markdown 集合中搜索、编辑和重组内容；.claude/ 目录与其他工具配置目录并存，文件在每次工具调用时新鲜读取。" ;
+    :licenseStatus "public-documentation-workflow" .
+
+:doc_workflow_capability_self_query a :Capability ;
+    rdfs:label "能力：查询自身功能与文档限制" ;
+    rdfs:comment "代理可回答自身特性与限制；答案查阅当前 Claude Code 公开文档，不局限于本机运行版本。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_team_subagent_definition_teammate a :Capability ;
+    rdfs:label "Agent Teams：复用子代理定义作为队友角色" ;
+    rdfs:comment "启动队友时可引用项目、用户、托管或插件作用域的子代理类型；同一角色定义可同时作为委派子代理和 Agent Teams 队友复用。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_team_message_consent_boundary a :PermissionBoundary ;
+    rdfs:label "Agent Teams：队友消息不能代为审批权限或绕过同意" ;
+    rdfs:comment "SendMessage 告知接收方消息来自另一会话而非用户；队友不能审批权限提示或代为同意，被拒绝动作也不能转交给其他队友绕过检查。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:doc_team_size_token_coordination_boundary a :Capability ;
+    rdfs:label "Agent Teams：团队规模受 token 成本与协调开销约束" ;
+    rdfs:comment "队友数量无硬性上限，但每个队友有独立上下文窗口并独立消耗 token；队友越多，任务通信与协调开销越高，需按任务粒度选择规模。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:perm_rule_hook_deny_ask_precedence a :PermissionMode ;
+    rdfs:label "权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则" ;
+    rdfs:comment "PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:perm_add_dir_file_access_not_config_root a :PermissionBoundary ;
+    rdfs:label "附加目录只授予文件访问，不成为完整配置根" ;
+    rdfs:comment "--add-dir 或 /add-dir 扩展可读可编辑文件范围；多数 .claude/ 配置不从附加目录发现，仅有少数例外类型按附加目录加载。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -14169,3 +14214,57 @@
 
 :doc_claude_approvals_policy_file :depends_on :doc_claude_approvals_check ;
     :relationNote "策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。" .
+
+:checkpoint_subagent_edits_not_restored :integrates_with :session_checkpoint ;
+    :relationNote "Checkpointing 文档：subagent edits not restored 边界" .
+
+:class:Session :instance_of :checkpoint_subagent_edits_not_restored ;
+    :relationNote "受控 TBox 归类边" .
+
+:checkpoint_external_changes_not_tracked :integrates_with :session_checkpoint ;
+    :relationNote "Checkpointing 文档：external changes not tracked 边界" .
+
+:class:Session :instance_of :checkpoint_external_changes_not_tracked ;
+    :relationNote "受控 TBox 归类边" .
+
+:doc_workflow_notes_noncode_folder :integrates_with :wf_documentation ;
+    :relationNote "Common workflows：work in notes and non-code folders" .
+
+:class:Skill :instance_of :doc_workflow_notes_noncode_folder ;
+    :relationNote "受控 TBox 归类边" .
+
+:doc_workflow_capability_self_query :exposes :claude_code_cli ;
+    :relationNote "Common workflows：ask Claude about its capabilities" .
+
+:class:Capability :instance_of :doc_workflow_capability_self_query ;
+    :relationNote "受控 TBox 归类边" .
+
+:doc_team_subagent_definition_teammate :integrates_with :team_teammate ;
+    :relationNote "Agent Teams：use subagent definitions for teammates" .
+
+:class:Capability :instance_of :doc_team_subagent_definition_teammate ;
+    :relationNote "受控 TBox 归类边" .
+
+:doc_team_message_consent_boundary :constrained_by :team_teammate ;
+    :relationNote "Agent Teams：messages between agents 权限同意边界" .
+
+:class:PermissionBoundary :instance_of :doc_team_message_consent_boundary ;
+    :relationNote "受控 TBox 归类边" .
+
+:doc_team_size_token_coordination_boundary :integrates_with :team_teammate ;
+    :relationNote "Agent Teams：choose an appropriate team size" .
+
+:class:Capability :instance_of :doc_team_size_token_coordination_boundary ;
+    :relationNote "受控 TBox 归类边" .
+
+:perm_rule_hook_deny_ask_precedence :integrates_with :perm_plan_hook_approval ;
+    :relationNote "Permissions：precedence among rules, hooks, and mods" .
+
+:class:PermissionMode :instance_of :perm_rule_hook_deny_ask_precedence ;
+    :relationNote "受控 TBox 归类边" .
+
+:perm_add_dir_file_access_not_config_root :constrained_by :perm_workspace_trust ;
+    :relationNote "Permissions：additional directories grant file access, not configuration" .
+
+:class:PermissionBoundary :instance_of :perm_add_dir_file_access_not_config_root ;
+    :relationNote "受控 TBox 归类边" .

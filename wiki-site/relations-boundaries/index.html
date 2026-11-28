@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>25</strong> 个类、<strong>1322</strong> 个实例、<strong>2506</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>25</strong> 个类、<strong>1331</strong> 个实例、<strong>2524</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -5338,6 +5338,24 @@
 <td>official-public-documentation-entry</td>
 <td>默认会话同时运行 20 个子代理；达到上限后新的 Agent 派生失败并报 Concurrent subagent limit reached，数量回落到阈值以下才可再派生；环境变量可设为正整数；ultracode 会话豁免该限制。</td>
 </tr>
+<tr>
+<td>doc_workflow_capability_self_query</td>
+<td>能力：查询自身功能与文档限制</td>
+<td>proprietary-all-rights-reserved</td>
+<td>代理可回答自身特性与限制；答案查阅当前 Claude Code 公开文档，不局限于本机运行版本。</td>
+</tr>
+<tr>
+<td>doc_team_subagent_definition_teammate</td>
+<td>Agent Teams：复用子代理定义作为队友角色</td>
+<td>proprietary-all-rights-reserved</td>
+<td>启动队友时可引用项目、用户、托管或插件作用域的子代理类型；同一角色定义可同时作为委派子代理和 Agent Teams 队友复用。</td>
+</tr>
+<tr>
+<td>doc_team_size_token_coordination_boundary</td>
+<td>Agent Teams：团队规模受 token 成本与协调开销约束</td>
+<td>proprietary-all-rights-reserved</td>
+<td>队友数量无硬性上限，但每个队友有独立上下文窗口并独立消耗 token；队友越多，任务通信与协调开销越高，需按任务粒度选择规模。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -7001,6 +7019,12 @@
 <td>official-document-derived-entry</td>
 <td>在代理视图的 /clear 等破坏性问题中，PgUp 与 Home 键选择 No。</td>
 </tr>
+<tr>
+<td>perm_rule_hook_deny_ask_precedence</td>
+<td>权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则</td>
+<td>proprietary-all-rights-reserved</td>
+<td>PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="plugin">Plugin<a class="headerlink" href="#plugin" title="Permanent link">&para;</a></h2>
@@ -7675,6 +7699,18 @@
 <td>proprietary-all-rights-reserved</td>
 <td>实验性团队限制：队友有时未把任务标记为完成，导致依赖任务保持阻塞；属于已知协调滞后，不是任务依赖规则失效。</td>
 </tr>
+<tr>
+<td>checkpoint_subagent_edits_not_restored</td>
+<td>检查点边界：子代理编辑通常不随会话检查点恢复</td>
+<td>proprietary-all-rights-reserved</td>
+<td>子代理使用文件编辑工具产生的改动一般不进入主会话检查点；是否可恢复取决于子代理运行方式，/rewind 不保证还原其文件改动。</td>
+</tr>
+<tr>
+<td>checkpoint_external_changes_not_tracked</td>
+<td>检查点边界：会话外部与并发会话改动不被跟踪</td>
+<td>proprietary-all-rights-reserved</td>
+<td>检查点只跟踪当前会话内编辑过的文件；手动外部改动或其他并发会话的编辑通常不捕获，除非恰好修改同一文件。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -7873,6 +7909,12 @@
 <td>Agent team workflow: competing hypotheses investigation（对抗性假设排查）</td>
 <td>configuration-documentation</td>
 <td>官方 Agent Teams 工作流：根因不明时派生多名队友各自调查独立假设，并互相反驳其他理论；通过辩论结构避免顺序调查被首个理论锚定，最终汇总共识发现。</td>
+</tr>
+<tr>
+<td>doc_workflow_notes_noncode_folder</td>
+<td>工作流：笔记与非代码 Markdown 目录处理</td>
+<td>public-documentation-workflow</td>
+<td>Claude Code 可在笔记库、文档目录或 Markdown 集合中搜索、编辑和重组内容；.claude/ 目录与其他工具配置目录并存，文件在每次工具调用时新鲜读取。</td>
 </tr>
 </tbody>
 </table>
@@ -23890,6 +23932,114 @@
 <td>depends on</td>
 <td>Claude Approvals PR 检查与审批策略评估</td>
 <td>策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。</td>
+</tr>
+<tr>
+<td>检查点边界：子代理编辑通常不随会话检查点恢复</td>
+<td>integrates_with</td>
+<td>检查点回溯 Checkpointing</td>
+<td>Checkpointing 文档：subagent edits not restored 边界</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>归类为</td>
+<td>检查点边界：子代理编辑通常不随会话检查点恢复</td>
+<td>受控 TBox 归类边</td>
+</tr>
+<tr>
+<td>检查点边界：会话外部与并发会话改动不被跟踪</td>
+<td>integrates_with</td>
+<td>检查点回溯 Checkpointing</td>
+<td>Checkpointing 文档：external changes not tracked 边界</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>归类为</td>
+<td>检查点边界：会话外部与并发会话改动不被跟踪</td>
+<td>受控 TBox 归类边</td>
+</tr>
+<tr>
+<td>工作流：笔记与非代码 Markdown 目录处理</td>
+<td>integrates_with</td>
+<td>工作流：文档补全与规范核对</td>
+<td>Common workflows：work in notes and non-code folders</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>归类为</td>
+<td>工作流：笔记与非代码 Markdown 目录处理</td>
+<td>受控 TBox 归类边</td>
+</tr>
+<tr>
+<td>能力：查询自身功能与文档限制</td>
+<td>exposes</td>
+<td>Claude Code CLI</td>
+<td>Common workflows：ask Claude about its capabilities</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>能力：查询自身功能与文档限制</td>
+<td>受控 TBox 归类边</td>
+</tr>
+<tr>
+<td>Agent Teams：复用子代理定义作为队友角色</td>
+<td>integrates_with</td>
+<td>Teammate 独立队友会话</td>
+<td>Agent Teams：use subagent definitions for teammates</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Agent Teams：复用子代理定义作为队友角色</td>
+<td>受控 TBox 归类边</td>
+</tr>
+<tr>
+<td>Agent Teams：队友消息不能代为审批权限或绕过同意</td>
+<td>constrained_by</td>
+<td>Teammate 独立队友会话</td>
+<td>Agent Teams：messages between agents 权限同意边界</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Agent Teams：队友消息不能代为审批权限或绕过同意</td>
+<td>受控 TBox 归类边</td>
+</tr>
+<tr>
+<td>Agent Teams：团队规模受 token 成本与协调开销约束</td>
+<td>integrates_with</td>
+<td>Teammate 独立队友会话</td>
+<td>Agent Teams：choose an appropriate team size</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Agent Teams：团队规模受 token 成本与协调开销约束</td>
+<td>受控 TBox 归类边</td>
+</tr>
+<tr>
+<td>权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则</td>
+<td>integrates_with</td>
+<td>计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行</td>
+<td>Permissions：precedence among rules, hooks, and mods</td>
+</tr>
+<tr>
+<td>PermissionMode</td>
+<td>归类为</td>
+<td>权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则</td>
+<td>受控 TBox 归类边</td>
+</tr>
+<tr>
+<td>附加目录只授予文件访问，不成为完整配置根</td>
+<td>constrained_by</td>
+<td>工作区信任对话框与 allow 规则生效前提</td>
+<td>Permissions：additional directories grant file access, not configuration</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>附加目录只授予文件访问，不成为完整配置根</td>
+<td>受控 TBox 归类边</td>
 </tr>
 </tbody>
 </table>

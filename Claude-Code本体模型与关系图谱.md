@@ -1343,6 +1343,15 @@
 | doc_pr_steward_security_boundary | 安全与许可边界 | PR Steward 不批准、不合并 PR 的权限边界 | official-public-documentation-entry | PR Steward 可在受关注 PR 上推送提交并回复评论；审批与合并必须由 GitHub 分支保护、人工审批和组织规则控制，不能由 Steward 代理代替完成。 |
 | doc_claude_approvals_check | CI/自动化集成 | Claude Approvals PR 检查与审批策略评估 | official-public-documentation-entry | Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。 |
 | doc_claude_approvals_policy_file | 仓库/分发制品 | `.claude/approvals.yml` 审批策略文件 | official-public-documentation-entry | 仓库内 `.claude/approvals.yml` 按路径规则定义审批座位数、Claude 可否审批以及是否咨询 Code Review；策略文件是 Approvals 检查读取的可追溯配置制品。 |
+| checkpoint_subagent_edits_not_restored | Session | 检查点边界：子代理编辑通常不随会话检查点恢复 | proprietary-all-rights-reserved | 子代理使用文件编辑工具产生的改动一般不进入主会话检查点；是否可恢复取决于子代理运行方式，/rewind 不保证还原其文件改动。 |
+| checkpoint_external_changes_not_tracked | Session | 检查点边界：会话外部与并发会话改动不被跟踪 | proprietary-all-rights-reserved | 检查点只跟踪当前会话内编辑过的文件；手动外部改动或其他并发会话的编辑通常不捕获，除非恰好修改同一文件。 |
+| doc_workflow_notes_noncode_folder | Skill | 工作流：笔记与非代码 Markdown 目录处理 | public-documentation-workflow | Claude Code 可在笔记库、文档目录或 Markdown 集合中搜索、编辑和重组内容；.claude/ 目录与其他工具配置目录并存，文件在每次工具调用时新鲜读取。 |
+| doc_workflow_capability_self_query | 核心能力 | 能力：查询自身功能与文档限制 | proprietary-all-rights-reserved | 代理可回答自身特性与限制；答案查阅当前 Claude Code 公开文档，不局限于本机运行版本。 |
+| doc_team_subagent_definition_teammate | 核心能力 | Agent Teams：复用子代理定义作为队友角色 | proprietary-all-rights-reserved | 启动队友时可引用项目、用户、托管或插件作用域的子代理类型；同一角色定义可同时作为委派子代理和 Agent Teams 队友复用。 |
+| doc_team_message_consent_boundary | PermissionBoundary | Agent Teams：队友消息不能代为审批权限或绕过同意 | proprietary-all-rights-reserved | SendMessage 告知接收方消息来自另一会话而非用户；队友不能审批权限提示或代为同意，被拒绝动作也不能转交给其他队友绕过检查。 |
+| doc_team_size_token_coordination_boundary | 核心能力 | Agent Teams：团队规模受 token 成本与协调开销约束 | proprietary-all-rights-reserved | 队友数量无硬性上限，但每个队友有独立上下文窗口并独立消耗 token；队友越多，任务通信与协调开销越高，需按任务粒度选择规模。 |
+| perm_rule_hook_deny_ask_precedence | PermissionMode | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | proprietary-all-rights-reserved | PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。 |
+| perm_add_dir_file_access_not_config_root | PermissionBoundary | 附加目录只授予文件访问，不成为完整配置根 | proprietary-all-rights-reserved | --add-dir 或 /add-dir 扩展可读可编辑文件范围；多数 .claude/ 配置不从附加目录发现，仅有少数例外类型按附加目录加载。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3854,6 +3863,24 @@
 | PR Steward 不批准、不合并 PR 的权限边界 | 受边界约束 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 该边界限定 PR Steward 的动作范围，不扩展其代码仓库或模型服务权限。 |
 | Claude Approvals PR 检查与审批策略评估 | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Approvals 检查与 Code Review 集成相邻；策略条件不能读取 CI 结果，CI 仍应作为独立必需检查。 |
 | `.claude/approvals.yml` 审批策略文件 | 依赖 | Claude Approvals PR 检查与审批策略评估 | 策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。 |
+| 检查点边界：子代理编辑通常不随会话检查点恢复 | 集成 | 检查点回溯会话记录 | Checkpointing 文档：subagent edits not restored 边界 |
+| Session | instance_of | 检查点边界：子代理编辑通常不随会话检查点恢复 | 受控 TBox 归类边 |
+| 检查点边界：会话外部与并发会话改动不被跟踪 | 集成 | 检查点回溯会话记录 | Checkpointing 文档：external changes not tracked 边界 |
+| Session | instance_of | 检查点边界：会话外部与并发会话改动不被跟踪 | 受控 TBox 归类边 |
+| 工作流：笔记与非代码 Markdown 目录处理 | 集成 | 文档补全与规范核对工作流 | Common workflows：work in notes and non-code folders |
+| Skill | instance_of | 工作流：笔记与非代码 Markdown 目录处理 | 受控 TBox 归类边 |
+| 能力：查询自身功能与文档限制 | 暴露能力 | Claude Code CLI | Common workflows：ask Claude about its capabilities |
+| Capability | instance_of | 能力：查询自身功能与文档限制 | 受控 TBox 归类边 |
+| Agent Teams：复用子代理定义作为队友角色 | 集成 | Teammate 独立队友会话 | Agent Teams：use subagent definitions for teammates |
+| Capability | instance_of | Agent Teams：复用子代理定义作为队友角色 | 受控 TBox 归类边 |
+| Agent Teams：队友消息不能代为审批权限或绕过同意 | 受边界约束 | Teammate 独立队友会话 | Agent Teams：messages between agents 权限同意边界 |
+| PermissionBoundary | instance_of | Agent Teams：队友消息不能代为审批权限或绕过同意 | 受控 TBox 归类边 |
+| Agent Teams：团队规模受 token 成本与协调开销约束 | 集成 | Teammate 独立队友会话 | Agent Teams：choose an appropriate team size |
+| Capability | instance_of | Agent Teams：团队规模受 token 成本与协调开销约束 | 受控 TBox 归类边 |
+| 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 集成 | 计划模式 Hook/Mod 审批受限 | Permissions：precedence among rules, hooks, and mods |
+| PermissionMode | instance_of | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | 受控 TBox 归类边 |
+| 附加目录只授予文件访问，不成为完整配置根 | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | Permissions：additional directories grant file access, not configuration |
+| PermissionBoundary | instance_of | 附加目录只授予文件访问，不成为完整配置根 | 受控 TBox 归类边 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
