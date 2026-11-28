@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1275** 个实例、**2439** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1285** 个实例、**2459** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -98,6 +98,7 @@
 | ci_code_review_service | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | configuration-documentation | 在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。 |
 | fix_self_hosted_runner_git_hooks_policy | 自托管 Runner Git LFS pre-push、hooksPath 与提交签名策略 | proprietary-all-rights-reserved | 自托管 Runner 生命周期 Hook 的 Git 跳过仓库 LFS pre-push Hook、忽略可写系统 core.hooksPath，且不签署提交。 |
 | entry_2_1_289_code_review_pr_fetch_retry | Code Review PR fetch failure single retry and explanatory comment | official-public-document-entry | GitHub 获取 PR 失败导致 @claude review 静默时，请求重试一次；仍失败则在评论中说明原因。 |
+| fix_self_hosted_runner_git_includeif_clone | 自托管 runner 规避 git includeIf 配置导致首次克隆失败 | proprietary-all-rights-reserved | Anthropic 托管 Git 下机器 git 配置含 includeIf gitdir 或 2.44–2.46 onbranch 条件时，自托管 runner 首次克隆失败；该配置边界已修复。 |
 
 ## 核心能力
 
@@ -717,6 +718,8 @@
 | entry_2_1_332_otel_tool_input_text_length | OpenTelemetry tool_input text length recording boundary | proprietary-all-rights-reserved | OpenTelemetry tool_input records only the length of text sent through SendUserMessage or the Cowork message tool unless OTEL_LOG_ASSISTANT_RESPONSES enables response logging. |
 | entry_2_1_332_voice_dictation_idle_timeout_extended | Tap-mode voice dictation extended idle timeout | proprietary-all-rights-reserved | Tap-mode voice dictation keeps the microphone open until 60 seconds without new words or 10 minutes; unsent draft text is retained and the next tap appends to it. |
 | entry_2_1_332_plugin_marketplace_windows_file_lock_retry | Windows plugin marketplace file-lock retry | proprietary-all-rights-reserved | On Windows, claude plugin marketplace add waits and retries when another program, such as a virus scanner, briefly holds downloaded plugin files. |
+| fix_keybinding_chord_meta_alt_unbind | 键位和弦解绑 meta/alt 别名残留首键等待修复 | proprietary-all-rights-reserved | keybindings.json 中解除和弦绑定时，若按键拼写为 meta 而绑定为 alt（或反向），首个按键仍等待第二键；该残留状态已修复。 |
+| fix_mcp_builtin_connection_telemetry_unused | 未启用内置 MCP 服务器不再上报连接失败事件 | proprietary-all-rights-reserved | 账户未开启的内置服务器在每次启动时被上报为失败 mcp_server_connection 事件；修复后遥测只反映实际启用的连接。 |
 
 ## 安全与许可边界
 
@@ -934,6 +937,7 @@
 | mem_review_md | REVIEW.md 代码评审指导文件 | configuration-documentation | 供 Code Review 遵循的仓库指导文件；只读取基准分支或默认分支上的 REVIEW.md，不采用 PR 自身改动带来的版本；与 CLAUDE.md 一起细化评审关注点。 |
 | fix_feedback_transcript_redacted_json_lines | /feedback 导出 transcript 脱敏后 JSON 行有效性修复 | proprietary-all-rights-reserved | /feedback 保存到磁盘的 zip 中，会话 transcript 在密钥脱敏后不再包含无效 JSON 行。 |
 | fix_plan_file_fork_rewind_copy_warning | Fork/Rewind 计划文件复制失败警告边界 | official-public-documentation | Fork 对话曾覆盖原对话计划文件；无法复制计划的 fork 或 rewind 现在显示警告，避免静默覆盖。 |
+| fix_concurrent_claude_json_save_corrupt_report | 并发会话保存 ~/.claude.json 时不再误报损坏 | proprietary-all-rights-reserved | 另一个会话正在保存 ~/.claude.json 时，读取方曾报告配置损坏；修复避免并发保存期间的错误损坏判定。 |
 
 ## PermissionMode
 
@@ -1118,6 +1122,7 @@
 | entry_2_1_332_synthetic_relayed_midturn_message_flag | SDK and claude -p relayed mid-turn message marked isSynthetic | official-document-derived-entry | 在未获取功能标志的云端或遥测关闭场景，SDK 与 claude -p 回合中消息按用户消息计数；转发文本标记 isSynthetic: true。 |
 | entry_2_1_332_code_mode_resume_script_variables_gone_notice | Code Mode resume warns earlier script variables are unavailable | official-document-derived-entry | 恢复 Code Mode 会话时，代理预先获知早期脚本变量已不存在，避免把旧变量当作当前上下文。 |
 | entry_2_1_332_code_mode_worktree_changes_discard_confirmation | Code Mode confirms before discarding worktree changes | official-document-derived-entry | Code Mode 在丢弃 worktree 改动前先请求确认，避免未提交变更被直接清除。 |
+| fix_idle_compaction_subscriber_weekly_limit | 空闲压缩保留未达周限额的订阅会话 | proprietary-all-rights-reserved | 此前未达到每周额度的订阅会话会被跳过空闲压缩；修复后空闲压缩按订阅者周限额正常工作。 |
 
 ## Skill
 
@@ -1312,6 +1317,9 @@
 | fix_linux_clipboard_package_message | Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip | official-public-documentation-entry | Linux 无法从剪贴板读取图片时，Ctrl+V 提示明确需安装 wl-clipboard 或 xclip 对应包。 |
 | improvement_glob_parallel_windows_many_cores | Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回 | official-public-documentation-entry | 6 核及以上 Windows 机器上，Glob 并行遍历大目录；搜索达到时间限制时返回已发现结果。 |
 | entry_2_1_289_heapdump_js_heap_native_label_fix | heapdump summary JS heap versus native memory classification fix | official-public-document-entry | 修复 /heapdump 摘要在内存位于 JS 堆快照时仍错误称多数内存为 native 的标签分类问题。 |
+| fix_notebook_edit_cell_attachment_refused | NotebookEdit 拒绝把附件单元格改为代码 | proprietary-all-rights-reserved | 修复 NotebookEdit 在单元格类型变更时保存无效 notebook；带有附件的单元格不能被改成代码单元格。 |
+| fix_at_mention_file_read_size_notice | @ 提及超长文本文件给出尺寸与读取方式提示 | proprietary-all-rights-reserved | 带扩展名的 @ 文本文件即使前 2000 行已超读取上限也会被静默丢弃；修复后代理获知文件大小及读取方式。 |
+| fix_grep_empty_match_multiline_utf8_boundary | Grep -o 空匹配、多行与非 UTF-8 行号边界修复 | proprietary-all-rights-reserved | 修复 Grep -o 在文件末尾无最后换行时漏空匹配、多行模式插入空行或非 UTF-8 文件行号错位，以及 -A/-B 上下文遗漏问题。 |
 
 ## 关系清单
 
@@ -3756,6 +3764,26 @@
 | Capability | 归类为 | OpenTelemetry tool_input text length recording boundary | Controlled TBox class membership |
 | Capability | 归类为 | Tap-mode voice dictation extended idle timeout | Controlled TBox class membership |
 | Capability | 归类为 | Windows plugin marketplace file-lock retry | Controlled TBox class membership |
+| Tool | instance of | NotebookEdit 拒绝把附件单元格改为代码 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| NotebookEdit 拒绝把附件单元格改为代码 | integrates with | NotebookEdit Jupyter 单元格编辑工具 | 官方 changelog：单元格附件类型约束挂载到 NotebookEdit 工具。 |
+| Session | instance of | 空闲压缩保留未达周限额的订阅会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 空闲压缩保留未达周限额的订阅会话 | integrates with | 会话记录与上下文衔接 | 官方 changelog：压缩会话上下文规则挂载到会话 transcript。 |
+| Tool | instance of | @ 提及超长文本文件给出尺寸与读取方式提示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| @ 提及超长文本文件给出尺寸与读取方式提示 | integrates with | 文件编辑工具 Edit / Write / NotebookEdit | 官方 changelog：@ 文件读取边界挂载到文件编辑/读取工具组。 |
+| CIIntegration | instance of | 自托管 runner 规避 git includeIf 配置导致首次克隆失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 自托管 runner 规避 git includeIf 配置导致首次克隆失败 | integrates with | RemoteTrigger 云端定时任务工具 | 官方 changelog：runner 流水线克隆环境边界挂载到远程触发/CI 集成组。 |
+| Tool | instance of | Grep -o 空匹配、多行与非 UTF-8 行号边界修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Grep -o 空匹配、多行与非 UTF-8 行号边界修复 | integrates with | 文件搜索 Glob / Grep | 官方 changelog：Grep 匹配边界挂载到 Glob/Grep 文件搜索工具。 |
+| Capability | instance of | 键位和弦解绑 meta/alt 别名残留首键等待修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 键位和弦解绑 meta/alt 别名残留首键等待修复 | integrates with | claude gateway 自托管 Claude apps 网关服务 | 官方 changelog：快捷键绑定边界挂载到 CLI 交互能力组。 |
+| Capability | instance of | 未启用内置 MCP 服务器不再上报连接失败事件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 未启用内置 MCP 服务器不再上报连接失败事件 | integrates with | MCP 资源与工具调用 | 官方 changelog：MCP 连接遥测边界挂载到 MCP 资源/工具组。 |
+| MemoryFile | instance of | 并发会话保存 ~/.claude.json 时不再误报损坏 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 并发会话保存 ~/.claude.json 时不再误报损坏 | integrates with | CLAUDE.md / AGENTS.md 项目指令记忆 | 官方 changelog：全局状态文件并发保存边界挂载到记忆/配置文件组。 |
+| PermissionBoundary | instance of | Web 搜索允许/阻止域名列表为空或重复时可运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Web 搜索允许/阻止域名列表为空或重复时可运行 | integrates with | 网络与外部服务边界 | 官方 changelog：网络域名规则边界挂载到现有安全边界。 |
+| CodingAgent | instance of | Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | integrates with | Background subagent 后台子代理 | 官方 changelog：子代理长脚本边界挂载到后台子代理分组。 |
 
 ## 边界规则
 
