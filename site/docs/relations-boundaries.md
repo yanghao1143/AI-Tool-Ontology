@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1363** 个实例、**2600** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1384** 个实例、**2621** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -77,6 +77,9 @@
 | feat_gateway_idp_connect_by_hostname | 网关 OIDC 代理按 IdP 主机名连接开关 | official-public-documentation | CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1 配合 oidc.use_proxy: true 时，即使设置 NO_PROXY，登录请求也把代理交给 https IdP 主机名。 |
 | doc_mcp_remote_http_server | MCP remote HTTP server installation option | official-public-documentation-entry | MCP 安装流程提供远程 HTTP 服务器选项；公开文档记录服务器 URL 与认证配置入口，不暴露或推断服务端内部实现。 |
 | doc_mcp_remote_sse_server | MCP remote SSE server installation option | official-public-documentation-entry | 远程 SSE 是 MCP 服务器的另一种长事件流接入选项；配置记录 URL 与认证头规则，不收录内部服务器算法、密钥或未公开实现。 |
+| doc_mcp_list_changed_notification_reconnect | MCP v2 list_changed 通知流与重连限制 | configuration-documentation | v2 MCP 运行时通过保持打开的通知流接收服务器 list_changed；流关闭后重连：10 秒内反复关闭最多重连三次；超过 10 秒后关闭的连接按各自重连规则处理。 |
+| doc_mcp_channel_push_message_capability | MCP claude/channel 推送消息能力 | configuration-documentation | MCP Server 声明 claude/channel 能力并由启动 --channels 选项启用后，可直接向会话推送 CI 结果、监控告警或聊天消息等外部事件，供 Claude 响应。 |
+| doc_mcp_cached_tool_list_status | MCP 服务器缓存工具列表状态（cached） | configuration-documentation | /mcp 与插件管理器中，历史使用过的远程 HTTP/SSE 服务器可显示 cached 状态；工具列表来自上次会话发现缓存而非启动时连接，首次使用时再连接。 |
 
 ## 协议 SDK 实现
 
@@ -746,6 +749,13 @@
 | doc_subagent_scope_config | 子代理定义文件作用域与优先级位置配置 | official-public-documentation-entry | 子代理定义按托管设置、`--agents` CLI 标志、项目 `.claude/agents/` 等位置确定作用域；同名定义按更高优先级位置覆盖。 |
 | doc_subagent_preload_skills | 子代理启动时 skills 字段预加载技能内容 | official-public-documentation-entry | `skills` 字段在子代理启动时把指定技能内容注入上下文，使子代理无需执行期自行发现和加载技能；完整技能内容注入占用子代理上下文。 |
 | doc_permission_prompt_comment | 权限提示单条批准/拒绝答复附加评论字段 | official-public-documentation-entry | 多数 Bash、PowerShell、文件与 MCP 权限提示可在 Yes/No 上按 Tab 打开评论字段；WebFetch 与浏览器提示不提供该字段，会话永久允许或保存规则选项也不接收评论。 |
+| doc_subagent_extended_thinking_inheritance | 子代理继承主会话 Extended thinking 配置 | configuration-documentation | 官方子代理文档：子代理继承主对话的 extended thinking 配置；没有按单个子代理单独设置 thinking 的字段。 |
+| doc_subagent_api_error_partial_output | 子代理 API 错误与部分输出回交 | configuration-documentation | 子代理因限流、过载或服务器错误结束时，把失败报告回交主会话；前台子代理若已产出文本，Agent 工具返回截断部分输出并说明任务未完成。 |
+| doc_subagent_nested_model_inheritance | 嵌套子代理模型默认继承父级 | configuration-documentation | 嵌套子代理默认运行在派生它的父级子代理模型上；要切换模型，需在子代理 model 字段或调用参数中显式指定。 |
+| doc_team_task_assign_claim_dependency | 团队任务清单：分配、领取与依赖阻塞 | configuration-documentation | 共享任务列表含 pending、in progress、completed 状态；任务可依赖其他任务，依赖未完成时显示 blocked；队友不自行领取阻塞任务，但主会话或 team lead 仍可分配。 |
+| doc_settings_scope_files_comparison | 设置文件作用域比较（机器/队友/云会话/项目） | configuration-documentation | 不同设置文件按当前机器、队友机器、云会话与项目目录确定可达范围；从对应目录启动 Claude Code 时，用户、项目共享、项目本地与托管文件分别作用于不同文件夹集合。 |
+| doc_settings_broken_headless_run_skip | 无头 -p 运行损坏设置跳过与 stderr 报告 | configuration-documentation | -p 运行无对话框；除托管设置文档无法解析外，损坏的用户、项目或本地设置文件或其损坏值会被跳过，其余配置继续加载；默认 text 输出在 stderr 列出未加载内容。 |
+| doc_settings_list_keys_merge_not_override | 同类列表键合并而非整体覆盖 | configuration-documentation | permissions.allow 等列表键在多个设置文件中出现时合并条目，各文件可追加规则而不移除其他文件条目；fallbackModel 等模型列表或模型条目按各自有序链或合并规则处理。 |
 
 ## 安全与许可边界
 
@@ -1055,6 +1065,9 @@
 | perm_rule_hook_deny_ask_precedence | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 | proprietary-all-rights-reserved | PreToolUse Hook 决策不绕过权限规则；匹配的 deny 规则仍阻断调用，匹配的 ask 规则仍提示审批，即使 Hook 返回 allow 或 ask。 |
 | doc_subagent_disable_definition | Agent(subagent-name) deny 规则禁用指定子代理 | official-public-documentation-entry | 在 permissions.deny 中使用 `Agent(subagent-name)` 可禁用内置或自定义子代理；也可用 `--disallowedTools`；要阻止任何子代理，需拒绝 Agent 工具本身。 |
 | doc_powershell_bash_deny_rule_link | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | official-public-documentation-entry | Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；裸 `Bash` 或 `Bash(git push *)` 等作用域规则、设置文件与 `--disallowedTools` 均适用；Bash 规则本身不限制 PowerShell，PowerShell 有独立权限规则。 |
+| doc_perm_compound_command_separators | Bash 复合命令分隔符与逐条放行规则 | configuration-documentation | Bash 规则识别 &&、\|\|、;、\|、\|&、& 与换行等命令分隔符；复合命令要无提示运行，每个子命令都需匹配允许规则或属于只读命令，单条前缀规则不会放行整条复合命令。 |
+| doc_perm_agent_subagent_rule | Agent(AgentName) 子代理权限规则 | configuration-documentation | Agent(Explore)、Agent(Plan) 或 Agent(自定义名称) 规则控制可用子代理；可加入 deny 数组，或通过 --disallowedTools CLI 标志禁用指定代理。 |
+| doc_perm_cd_directory_rule | Cd 目录切换规则边界 | configuration-documentation | Cd 规则约束用户执行的 /cd 命令目标目录；Cd 不是模型可调用工具；裸 Cd deny 关闭整个 /cd，Cd(<path>) deny 拦截匹配目标，符号链接跳转路径也纳入检查。 |
 
 ## Plugin
 
@@ -1179,6 +1192,7 @@
 | checkpoint_recent_snapshot_retention | 检查点保留最近 100 个快照；旧快照引用解除后清理 | official-public-documentation-entry | 官方 Checkpointing：每次启动一轮提示产生新检查点；会话内保留最近 100 个检查点的文件快照。旧检查点被丢弃且不再有剩余检查点引用时，对应快照文件删除，但每个文件的首个快照除外。快照随会话保存，恢复会话后仍可 /rewind。 |
 | checkpoint_snapshot_retention_days_cleanup | 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 | official-public-documentation-entry | 官方 Checkpointing：文件快照由保留清扫按默认约 30 天删除；快照缺失后回滚到对应检查点可能失败并提示 No files were restored。可通过 cleanupPeriodDays 设置延长保留期。 |
 | session_resume_interrupted_tool_call_not_rerun | 恢复会话时中断的工具调用不自动重跑 | official-public-documentation-entry | 官方会话恢复：从前次进程结束（例如崩溃）时仍在运行的工具不会在恢复后自动重新执行；transcript 中的历史消息、工具调用与结果按记录恢复，工具调用需要由后续提示再次触发。 |
+| doc_mcp_long_call_backgrounding | 长时间 MCP 工具调用自动转入后台任务 | configuration-documentation | 主会话中仍在运行超过两分钟的 MCP 工具调用转入后台任务，避免阻塞会话；Claude 立即收到任务 ID 并继续工作；可由环境变量关闭自动后台化。 |
 
 ## Skill
 
@@ -1253,6 +1267,7 @@
 | entry_2_1_273_mobile_qr_single_app_store_surface | Mobile single QR code opens matching app store | official-public-document-entry | /mobile 为 claude.ai/mobile 展示单个二维码，按手机系统打开对应应用商店；属于移动端接入面。 |
 | entry_2_1_332_cyber_verification_access_tier | Cyber Verification Program access tier startup header | official-document-derived-entry | 启动头部在适用模型且已登录 claude.ai 账号时，于模型名称旁展示 Cyber Verification Program 访问等级。 |
 | entry_2_1_332_vscode_plain_text_tab_command_output_wrap | VS Code plain text tab wraps commands and one-line output | official-document-derived-entry | VS Code 中命令和单行输出在纯文本标签页打开时改为自动换行。 |
+| doc_team_display_mode | Agent Teams 显示模式（in-process / split panes） | configuration-documentation | Agent Teams 支持进程内终端面板切换队友，或分屏为每个队友独立窗格；分屏需要 tmux 或 iTerm2，进程内模式可在普通终端使用。 |
 
 ## Tool
 
@@ -3990,6 +4005,27 @@
 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | Background session 后台会话 | 仍在运行的后台会话保留自身标志；该规则适用于普通恢复路径 |
 | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 | 受边界约束 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 条款边界区分 Agent SDK 嵌入式产品与官方 Managed Agents 接入方式 |
 | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 | 受边界约束 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 品牌用语边界适用于 SDK 集成方产品呈现 |
+| 子代理继承主会话 Extended thinking 配置 | 集成 | 子代理定义（prompt/frontmatter 字段集） | 子代理 frontmatter 与运行模型配置衔接 |
+| 子代理 API 错误与部分输出回交 | 委派 | Background subagent 后台子代理 | 后台/前台子代理失败结果回交主会话 |
+| 子代理最终报告指令注入扫描边界 | 受边界约束 | 阻塞型 Hook 优先于 Allow 规则 | 报告扫描属于子代理输出安全约束层 |
+| 可派生子代理类型限制（Agent(agent_type) tools 规则） | 受边界约束 | Agent 子代理派生工具 | Agent 工具派生范围受 tools/Agent 规则限制 |
+| 嵌套子代理模型默认继承父级 | 集成 | 子代理定义（prompt/frontmatter 字段集） | 嵌套子代理模型字段与父级模型关系 |
+| Agent Teams 显示模式（in-process / split panes） | 暴露能力 | Teammate 独立队友会话 | 队友会话通过终端面板或分屏展示 |
+| 团队任务清单：分配、领取与依赖阻塞 | 集成 | Agent mailbox 消息邮箱（JSON 收件箱文件） | 任务清单与团队消息/协作状态衔接 |
+| MCP v2 list_changed 通知流与重连限制 | 经由协议连通 | MCP Server 注册作用域（local/project/user）与配置文件 | 通知流属于 MCP 服务器运行时连接范围 |
+| MCP claude/channel 推送消息能力 | 经由协议连通 | MCP Server 来源 provenance（plugin/sdk/user/project 等） | 通道推送能力由 MCP Server 来源与配置声明 |
+| MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT） | 受边界约束 | MCP 工具规则命名：mcp__server__tool 与通配符 | MCP 工具调用超时与权限规则共同约束调用边界 |
+| 长时间 MCP 工具调用自动转入后台任务 | 集成 | Background session 后台会话 | 长 MCP 调用转入后台会话任务 |
+| MCP Tasks 扩展：服务器侧长任务 | 实现 | 项目级 MCP 配置 .mcp.json（团队共享与审批） | 服务器任务扩展通过 MCP 配置/接入面集成 |
+| 项目 MCP Server 审批与工作区信任边界 | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | 项目服务器审批依赖工作区信任门禁 |
+| MCP 服务器缓存工具列表状态（cached） | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | 缓存状态归入 MCP 服务器连接状态分类 |
+| Bash 复合命令分隔符与逐条放行规则 | 受边界约束 | 工具输入参数匹配规则 Tool(param:value) | 复合命令与参数匹配共同构成 Bash 权限规则 |
+| Agent(AgentName) 子代理权限规则 | 受边界约束 | 可派生子代理类型限制（Agent(agent_type) tools 规则） | Agent 名称规则与可派生类型限制互相衔接 |
+| Cd 目录切换规则边界 | 受边界约束 | --add-dir 附加工作目录授权 | 目录切换规则与附加工作目录授权边界相关 |
+| 设置文件作用域比较（机器/队友/云会话/项目） | 集成 | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | 设置文件作用域并入优先级栈模型 |
+| 团队共享设置与个人本地例外覆盖边界 | 集成 | 项目本地设置 .claude/settings.local.json | 个人本地例外覆盖共享项目设置 |
+| 无头 -p 运行损坏设置跳过与 stderr 报告 | 集成 | 设置文件严格 JSON 语法与 Settings Error 报告 | 损坏设置跳过规则与严格 JSON 设置校验衔接 |
+| 同类列表键合并而非整体覆盖 | 集成 | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 | 列表合并规则属于设置优先级处理逻辑 |
 
 ## 边界规则
 
