@@ -35129,6 +35129,66 @@
           "configured timeout"
         ]
       }
+    },
+    {
+      "id": "doc_approvals_strictest_verdict_selection",
+      "class": "CIIntegration",
+      "label": "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled",
+      "license_status": "official-public-document",
+      "summary": "For one changed file, applicable rules produce verdicts; Approvals selects the strictest applicable verdict across all changed files. blocks outranks comments, comments outrank approves, and each applicable rule's seats must be filled. A rule matches paths, applies when enforce and if is true or absent, and covers a file when enforce with a verdict regardless of if.",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-policy.md"
+      ]
+    },
+    {
+      "id": "doc_approvals_author_seat_exclusion_rule",
+      "class": "PermissionBoundary",
+      "label": "Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply",
+      "license_status": "official-public-document",
+      "summary": "On a write-access-opened pull request, the author may fill one admitting seat without approving. The seat holder is the opener at the opening commit, normally the latest commit writer-and-pusher afterward; a split-write-push commit may leave nobody holding it. Authors are excluded from a people list with !pr/authors; fork and outside-contributor pull requests have special limits.",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-policy.md"
+      ]
+    },
+    {
+      "id": "doc_approvals_earlier_approval_reuse_after_push",
+      "class": "CIIntegration",
+      "label": "Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers",
+      "license_status": "official-public-document",
+      "summary": "After a push, an earlier approval that GitHub has not dismissed can continue to count only when the diff text stays identical. When the diff text changes, earlier approvals normally stop counting; policy reuse can preserve people's approvals and classifier answers under its declared conditions. Approvals normally asks GitHub to dismiss Claude's own approval on a push and reapprove only when the check passes again.",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-policy.md"
+      ]
+    },
+    {
+      "id": "doc_approvals_builtin_protected_file_list",
+      "class": "SecurityBoundary",
+      "label": "Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS",
+      "license_status": "official-public-document",
+      "summary": "A protected file controls how pull requests are reviewed, so editing it can weaken later review. Built-in protected files cover policy and classifier files, everything under .claude/classifiers/, root REVIEW.md, .gitmodules, .gitattributes, symlinks, submodule pointers and any CODEOWNERS file. Other important files must be protected by an explicit rule; do not rely on other files being built in.",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-policy.md"
+      ]
+    },
+    {
+      "id": "doc_approvals_policy_size_count_and_pr_limits",
+      "class": "CIIntegration",
+      "label": "Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds",
+      "license_status": "official-public-document",
+      "summary": "Approvals refuses policy files past configured size/count thresholds, including 448 KiB per file, 1,024 files or 8 MiB repository total, 512 rules, 512 locals, 256 patterns per rule, 16 overrides per rule and 128 per file, 1,024 list entries, and listed verdict/condition/seat bounds. A pull request with 2,000 or more changed files, or more than 250 commits when excluding authors, reaches GitHub Action-required sizing limits.",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-policy.md"
+      ]
+    },
+    {
+      "id": "doc_approvals_people_list_bot_machine_user_boundary",
+      "class": "PermissionBoundary",
+      "label": "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count",
+      "license_status": "official-public-document",
+      "summary": "A people list names accounts admitted to seats or findings. Only repository write-access accounts count; humans includes people and script/agent-driven machine users, but the Claude cloud-commit account does not; bots cover bots and GitHub Apps. A bot fills a seat only in an admitting list on a bot-opened pull request whose latest commit it pushed. Teams, logins, bot: accounts, pr/authors, pr/opened_by and ! exclusions have their own documented matching rules.",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-policy.md"
+      ]
     }
   ],
   "relations": [
@@ -75962,6 +76022,114 @@
       "target_id": "boundary_network",
       "target_label": "网络与外部服务边界",
       "channel_or_note": "网关数据库连接超时边界挂在既有网络边界锚点下；配置键、默认值、启动错误指向字段来自 changelog。"
+    },
+    {
+      "source_id": "doc_claude_approvals_check",
+      "source_label": "Claude Approvals PR 检查与审批策略评估",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_strictest_verdict_selection",
+      "target_label": "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled",
+      "channel_or_note": "Official Approvals policy verdict-combination rule attached to the PR check"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": ".claude/approvals.yml 审批策略文件",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_approvals_author_seat_exclusion_rule",
+      "target_label": "Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply",
+      "channel_or_note": "Policy seats admit or exclude authors under the approval-counting rule"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": ".claude/approvals.yml 审批策略文件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_earlier_approval_reuse_after_push",
+      "target_label": "Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers",
+      "channel_or_note": "Policy reuse section controls whether earlier approvals and classifier answers survive a push"
+    },
+    {
+      "source_id": "doc_claude_approvals_check",
+      "source_label": "Claude Approvals PR 检查与审批策略评估",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_approvals_builtin_protected_file_list",
+      "target_label": "Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS",
+      "channel_or_note": "Protected-file boundary determines who must approve a review-control change"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": ".claude/approvals.yml 审批策略文件",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_approvals_policy_size_count_and_pr_limits",
+      "target_label": "Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds",
+      "channel_or_note": "Policy file and pull-request size/count thresholds are refused or reported by the check"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": ".claude/approvals.yml 审批策略文件",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_approvals_people_list_bot_machine_user_boundary",
+      "target_label": "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count",
+      "channel_or_note": "People-list membership determines which write-access accounts fill approval seats"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_strictest_verdict_selection",
+      "target_label": "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_author_seat_exclusion_rule",
+      "target_label": "Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_earlier_approval_reuse_after_push",
+      "target_label": "Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_builtin_protected_file_list",
+      "target_label": "Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_policy_size_count_and_pr_limits",
+      "target_label": "Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_people_list_bot_machine_user_boundary",
+      "target_label": "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
     }
   ],
   "instance_relations": [
@@ -116795,6 +116963,114 @@
       "target_id": "boundary_network",
       "target_label": "网络与外部服务边界",
       "channel_or_note": "网关数据库连接超时边界挂在既有网络边界锚点下；配置键、默认值、启动错误指向字段来自 changelog。"
+    },
+    {
+      "source_id": "doc_claude_approvals_check",
+      "source_label": "Claude Approvals PR 检查与审批策略评估",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_strictest_verdict_selection",
+      "target_label": "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled",
+      "channel_or_note": "Official Approvals policy verdict-combination rule attached to the PR check"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": ".claude/approvals.yml 审批策略文件",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_approvals_author_seat_exclusion_rule",
+      "target_label": "Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply",
+      "channel_or_note": "Policy seats admit or exclude authors under the approval-counting rule"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": ".claude/approvals.yml 审批策略文件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_earlier_approval_reuse_after_push",
+      "target_label": "Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers",
+      "channel_or_note": "Policy reuse section controls whether earlier approvals and classifier answers survive a push"
+    },
+    {
+      "source_id": "doc_claude_approvals_check",
+      "source_label": "Claude Approvals PR 检查与审批策略评估",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_approvals_builtin_protected_file_list",
+      "target_label": "Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS",
+      "channel_or_note": "Protected-file boundary determines who must approve a review-control change"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": ".claude/approvals.yml 审批策略文件",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_approvals_policy_size_count_and_pr_limits",
+      "target_label": "Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds",
+      "channel_or_note": "Policy file and pull-request size/count thresholds are refused or reported by the check"
+    },
+    {
+      "source_id": "doc_claude_approvals_policy_file",
+      "source_label": ".claude/approvals.yml 审批策略文件",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_approvals_people_list_bot_machine_user_boundary",
+      "target_label": "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count",
+      "channel_or_note": "People-list membership determines which write-access accounts fill approval seats"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_strictest_verdict_selection",
+      "target_label": "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_author_seat_exclusion_rule",
+      "target_label": "Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_earlier_approval_reuse_after_push",
+      "target_label": "Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_builtin_protected_file_list",
+      "target_label": "Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_policy_size_count_and_pr_limits",
+      "target_label": "Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_approvals_people_list_bot_machine_user_boundary",
+      "target_label": "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
     }
   ],
   "derived_relations": [
@@ -121854,17 +122130,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 2641,
-    "relations": 4716,
+    "instances": 2647,
+    "relations": 4728,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 5028,
+    "warnings": 5036,
     "duplicate_relations": 0,
     "derived_relations": 415,
     "class_ancestor_edges": 31
   },
   "reasoner_errors": [],
-  "reasoner_warning_count": 5028
+  "reasoner_warning_count": 5036
 }

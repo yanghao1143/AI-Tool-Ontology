@@ -2749,8 +2749,16 @@ cc:doc_claude_approvals_policy_file a cc:RepositoryArtifact ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_claude_approvals_policy_file" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_depends_on "策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。" ;
-    cc:rel_depends_on cc:doc_claude_approvals_check ;
+    cc:note_constrained_by "People-list membership determines which write-access accounts fill approval seats",
+        "Policy file and pull-request size/count thresholds are refused or reported by the check" ;
+    cc:note_depends_on "Policy seats admit or exclude authors under the approval-counting rule",
+        "策略文件挂载到 Approvals 检查；只记录公开配置规则，不收录组织内部审批身份或密钥。" ;
+    cc:note_integrates_with "Policy reuse section controls whether earlier approvals and classifier answers survive a push" ;
+    cc:rel_constrained_by cc:doc_approvals_people_list_bot_machine_user_boundary,
+        cc:doc_approvals_policy_size_count_and_pr_limits ;
+    cc:rel_depends_on cc:doc_approvals_author_seat_exclusion_rule,
+        cc:doc_claude_approvals_check ;
+    cc:rel_integrates_with cc:doc_approvals_earlier_approval_reuse_after_push ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
 cc:doc_claude_dir_file_reference a cc:RepositoryArtifact ;
@@ -18825,6 +18833,42 @@ cc:doc_analytics_zdr_contribution_metrics_boundary a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/analytics.md" .
 
+cc:doc_approvals_author_seat_exclusion_rule a cc:PermissionBoundary ;
+    rdfs:label "Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply" ;
+    rdfs:comment "On a write-access-opened pull request, the author may fill one admitting seat without approving. The seat holder is the opener at the opening commit, normally the latest commit writer-and-pusher afterward; a split-write-push commit may leave nobody holding it. Authors are excluded from a people list with !pr/authors; fork and outside-contributor pull requests have special limits." ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_builtin_protected_file_list a cc:SecurityBoundary ;
+    rdfs:label "Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS" ;
+    rdfs:comment "A protected file controls how pull requests are reviewed, so editing it can weaken later review. Built-in protected files cover policy and classifier files, everything under .claude/classifiers/, root REVIEW.md, .gitmodules, .gitattributes, symlinks, submodule pointers and any CODEOWNERS file. Other important files must be protected by an explicit rule; do not rely on other files being built in." ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_earlier_approval_reuse_after_push a cc:CIIntegration ;
+    rdfs:label "Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers" ;
+    rdfs:comment "After a push, an earlier approval that GitHub has not dismissed can continue to count only when the diff text stays identical. When the diff text changes, earlier approvals normally stop counting; policy reuse can preserve people's approvals and classifier answers under its declared conditions. Approvals normally asks GitHub to dismiss Claude's own approval on a push and reapprove only when the check passes again." ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_people_list_bot_machine_user_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count" ;
+    rdfs:comment "A people list names accounts admitted to seats or findings. Only repository write-access accounts count; humans includes people and script/agent-driven machine users, but the Claude cloud-commit account does not; bots cover bots and GitHub Apps. A bot fills a seat only in an admitting list on a bot-opened pull request whose latest commit it pushed. Teams, logins, bot: accounts, pr/authors, pr/opened_by and ! exclusions have their own documented matching rules." ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_policy_size_count_and_pr_limits a cc:CIIntegration ;
+    rdfs:label "Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds" ;
+    rdfs:comment "Approvals refuses policy files past configured size/count thresholds, including 448 KiB per file, 1,024 files or 8 MiB repository total, 512 rules, 512 locals, 256 patterns per rule, 16 overrides per rule and 128 per file, 1,024 list entries, and listed verdict/condition/seat bounds. A pull request with 2,000 or more changed files, or more than 250 commits when excluding authors, reaches GitHub Action-required sizing limits." ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_strictest_verdict_selection a cc:CIIntegration ;
+    rdfs:label "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled" ;
+    rdfs:comment "For one changed file, applicable rules produce verdicts; Approvals selects the strictest applicable verdict across all changed files. blocks outranks comments, comments outrank approves, and each applicable rule's seats must be filled. A rule matches paths, applies when enforce and if is true or absent, and covers a file when enforce with a verdict regardless of if." ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
 cc:doc_artifact_comment_auto_reply_permission_mode a cc:PermissionBoundary ;
     rdfs:label "Artifact comment auto-reply follows permission mode: auto-reply, waiting approval, or plan-mode pause" ;
     rdfs:comment "Official artifact documentation: after a session publishes an artifact, Claude Code watches it for comments from editors. The receiving permission mode decides whether Claude replies without asking, waits for approval to read the thread and post the reply, or pauses in plan mode; this separates autonomous comment replies from approval-gated posting and requires v2.1.228 or later." ;
@@ -23258,8 +23302,12 @@ cc:doc_claude_approvals_check a cc:CIIntegration ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_claude_approvals_check" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "Approvals 检查与 Code Review 集成相邻；策略条件不能读取 CI 结果，CI 仍应作为独立必需检查。" ;
-    cc:rel_integrates_with cc:ci_code_review_service ;
+    cc:note_constrained_by "Protected-file boundary determines who must approve a review-control change" ;
+    cc:note_integrates_with "Approvals 检查与 Code Review 集成相邻；策略条件不能读取 CI 结果，CI 仍应作为独立必需检查。",
+        "Official Approvals policy verdict-combination rule attached to the PR check" ;
+    cc:rel_constrained_by cc:doc_approvals_builtin_protected_file_list ;
+    cc:rel_integrates_with cc:ci_code_review_service,
+        cc:doc_approvals_strictest_verdict_selection ;
     cc:source "https://code.claude.com/docs/en/approvals.md" .
 
 cc:doc_otel_service_name_and_resource_attributes a cc:Capability ;
@@ -25338,6 +25386,24 @@ cc:tool_artifact a cc:Tool ;
     cc:rel_integrates_with cc:entry_2_1_332_artifact_classifier_deferred_until_first_use,
         cc:tool_schedule_notify .
 
+cc:session_resume a cc:Session ;
+    rdfs:label "会话恢复 Resume/Continue" ;
+    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "--resume 可配合 -p 结构化接口向既有会话追问",
+        "恢复对话框与会话恢复流程衔接" ;
+    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
+        cc:session_script_json .
+
+cc:settings_managed a cc:Capability ;
+    rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
+    rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "托管策略下发的权限与合规约束受权限沙箱边界保护" ;
+    cc:note_integrates_with "托管设置处于优先级栈最高层" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:settings_precedence .
+
 cc:CIIntegration a owl:Class ;
     rdfs:label "CI/自动化集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
@@ -25356,6 +25422,9 @@ cc:CIIntegration a owl:Class ;
         cc:doc_action_beta_to_v1_upgrade,
         cc:doc_action_mode_detection_boundary,
         cc:doc_action_organization_rollout_secret_scope,
+        cc:doc_approvals_earlier_approval_reuse_after_push,
+        cc:doc_approvals_policy_size_count_and_pr_limits,
+        cc:doc_approvals_strictest_verdict_selection,
         cc:doc_claude_approvals_check,
         cc:doc_github_app_shared_permissions,
         cc:doc_gitlab_agent_platform_workload_identity,
@@ -25384,24 +25453,6 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_github_org_owner_app_install,
         cc:review_setup_owner_role_requirement,
         cc:review_setup_repository_write_access .
-
-cc:session_resume a cc:Session ;
-    rdfs:label "会话恢复 Resume/Continue" ;
-    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "--resume 可配合 -p 结构化接口向既有会话追问",
-        "恢复对话框与会话恢复流程衔接" ;
-    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
-        cc:session_script_json .
-
-cc:settings_managed a cc:Capability ;
-    rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
-    rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "托管策略下发的权限与合规约束受权限沙箱边界保护" ;
-    cc:note_integrates_with "托管设置处于优先级栈最高层" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:settings_precedence .
 
 cc:Protocol a owl:Class ;
     rdfs:label "协议/标准" ;
@@ -26260,6 +26311,8 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_agent_team_permissions_agent_messages,
         cc:doc_agent_view_configuration_flag_propagation_boundary,
         cc:doc_agent_view_fork_unforkable_launch_flag_boundary,
+        cc:doc_approvals_author_seat_exclusion_rule,
+        cc:doc_approvals_people_list_bot_machine_user_boundary,
         cc:doc_artifact_comment_auto_reply_permission_mode,
         cc:doc_artifact_one_step_publish_edit_env_gate,
         cc:doc_artifact_provider_organization_policy_availability_boundary,
@@ -26829,6 +26882,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_agent_view_preview_local_quota_worktree_limits,
         cc:doc_agent_view_state_storage_files,
         cc:doc_analytics_zdr_contribution_metrics_boundary,
+        cc:doc_approvals_builtin_protected_file_list,
         cc:doc_artifact_compliance_activity_feed_boundary,
         cc:doc_artifact_csp_public_cdn_fonts_boundary,
         cc:doc_artifact_download_capability_declaration_boundary,

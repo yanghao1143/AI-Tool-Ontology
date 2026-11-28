@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2641</strong> 个实例、<strong>4716</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2647</strong> 个实例、<strong>4728</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -2300,6 +2300,24 @@
 <td>2.1.319 Unlinking GitHub organization turns off its All repositories Code Review setting</td>
 <td>official-public-changelog-entry</td>
 <td>Changelog 2.1.319: unlinking a GitHub organization also turns off its All repositories setting in Code Review; it stays off after relinking until turned back on.</td>
+</tr>
+<tr>
+<td>doc_approvals_strictest_verdict_selection</td>
+<td>Approvals strictest-verdict combination: blocks &gt; comments &gt; approves; every applicable seat must be filled</td>
+<td>official-public-document</td>
+<td>For one changed file, applicable rules produce verdicts; Approvals selects the strictest applicable verdict across all changed files. blocks outranks comments, comments outrank approves, and each applicable rule's seats must be filled. A rule matches paths, applies when enforce and if is true or absent, and covers a file when enforce with a verdict regardless of if.</td>
+</tr>
+<tr>
+<td>doc_approvals_earlier_approval_reuse_after_push</td>
+<td>Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers</td>
+<td>official-public-document</td>
+<td>After a push, an earlier approval that GitHub has not dismissed can continue to count only when the diff text stays identical. When the diff text changes, earlier approvals normally stop counting; policy reuse can preserve people's approvals and classifier answers under its declared conditions. Approvals normally asks GitHub to dismiss Claude's own approval on a push and reapprove only when the check passes again.</td>
+</tr>
+<tr>
+<td>doc_approvals_policy_size_count_and_pr_limits</td>
+<td>Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds</td>
+<td>official-public-document</td>
+<td>Approvals refuses policy files past configured size/count thresholds, including 448 KiB per file, 1,024 files or 8 MiB repository total, 512 rules, 512 locals, 256 patterns per rule, 16 overrides per rule and 128 per file, 1,024 list entries, and listed verdict/condition/seat bounds. A pull request with 2,000 or more changed files, or more than 250 commits when excluding authors, reaches GitHub Action-required sizing limits.</td>
 </tr>
 </tbody>
 </table>
@@ -9814,6 +9832,12 @@
 <td>Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout</td>
 <td>official-doc-derived</td>
 <td>官方 changelog 2.1.285：store.connect_timeout_seconds 用于延长网关配置中 Postgres 连接超时，默认 5 秒；数据库不可达时启动错误指向 store.postgres_url 与配置的超时时间。条目记录公开部署配置边界与排障提示，不收录数据库凭证、内部连接串密钥或表结构。</td>
+</tr>
+<tr>
+<td>doc_approvals_builtin_protected_file_list</td>
+<td>Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS</td>
+<td>official-public-document</td>
+<td>A protected file controls how pull requests are reviewed, so editing it can weaken later review. Built-in protected files cover policy and classifier files, everything under .claude/classifiers/, root REVIEW.md, .gitmodules, .gitattributes, symlinks, submodule pointers and any CODEOWNERS file. Other important files must be protected by an explicit rule; do not rely on other files being built in.</td>
 </tr>
 </tbody>
 </table>
@@ -43720,6 +43744,78 @@
 <td>受边界约束</td>
 <td>网络与外部服务边界</td>
 <td>网关数据库连接超时边界挂在既有网络边界锚点下；配置键、默认值、启动错误指向字段来自 changelog。</td>
+</tr>
+<tr>
+<td>Claude Approvals PR 检查与审批策略评估</td>
+<td>集成</td>
+<td>Approvals strictest-verdict combination: blocks &gt; comments &gt; approves; every applicable seat must be filled</td>
+<td>Official Approvals policy verdict-combination rule attached to the PR check</td>
+</tr>
+<tr>
+<td><code>.claude/approvals.yml</code> 审批策略文件</td>
+<td>依赖</td>
+<td>Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply</td>
+<td>Policy seats admit or exclude authors under the approval-counting rule</td>
+</tr>
+<tr>
+<td><code>.claude/approvals.yml</code> 审批策略文件</td>
+<td>集成</td>
+<td>Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers</td>
+<td>Policy reuse section controls whether earlier approvals and classifier answers survive a push</td>
+</tr>
+<tr>
+<td>Claude Approvals PR 检查与审批策略评估</td>
+<td>受边界约束</td>
+<td>Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS</td>
+<td>Protected-file boundary determines who must approve a review-control change</td>
+</tr>
+<tr>
+<td><code>.claude/approvals.yml</code> 审批策略文件</td>
+<td>受边界约束</td>
+<td>Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds</td>
+<td>Policy file and pull-request size/count thresholds are refused or reported by the check</td>
+</tr>
+<tr>
+<td><code>.claude/approvals.yml</code> 审批策略文件</td>
+<td>受边界约束</td>
+<td>Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count</td>
+<td>People-list membership determines which write-access accounts fill approval seats</td>
+</tr>
+<tr>
+<td>CIIntegration</td>
+<td>归类为</td>
+<td>Approvals strictest-verdict combination: blocks &gt; comments &gt; approves; every applicable seat must be filled</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CIIntegration</td>
+<td>归类为</td>
+<td>Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>CIIntegration</td>
+<td>归类为</td>
+<td>Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
 </tr>
 </tbody>
 </table>

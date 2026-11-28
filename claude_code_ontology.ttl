@@ -13247,6 +13247,36 @@
     rdfs:comment "官方 changelog 2.1.285：store.connect_timeout_seconds 用于延长网关配置中 Postgres 连接超时，默认 5 秒；数据库不可达时启动错误指向 store.postgres_url 与配置的超时时间。条目记录公开部署配置边界与排障提示，不收录数据库凭证、内部连接串密钥或表结构。" ;
     :licenseStatus "official-doc-derived" .
 
+:doc_approvals_strictest_verdict_selection a :CIIntegration ;
+    rdfs:label "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled" ;
+    rdfs:comment "For one changed file, applicable rules produce verdicts; Approvals selects the strictest applicable verdict across all changed files. blocks outranks comments, comments outrank approves, and each applicable rule's seats must be filled. A rule matches paths, applies when enforce and if is true or absent, and covers a file when enforce with a verdict regardless of if." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_author_seat_exclusion_rule a :PermissionBoundary ;
+    rdfs:label "Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply" ;
+    rdfs:comment "On a write-access-opened pull request, the author may fill one admitting seat without approving. The seat holder is the opener at the opening commit, normally the latest commit writer-and-pusher afterward; a split-write-push commit may leave nobody holding it. Authors are excluded from a people list with !pr/authors; fork and outside-contributor pull requests have special limits." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_earlier_approval_reuse_after_push a :CIIntegration ;
+    rdfs:label "Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers" ;
+    rdfs:comment "After a push, an earlier approval that GitHub has not dismissed can continue to count only when the diff text stays identical. When the diff text changes, earlier approvals normally stop counting; policy reuse can preserve people's approvals and classifier answers under its declared conditions. Approvals normally asks GitHub to dismiss Claude's own approval on a push and reapprove only when the check passes again." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_builtin_protected_file_list a :SecurityBoundary ;
+    rdfs:label "Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS" ;
+    rdfs:comment "A protected file controls how pull requests are reviewed, so editing it can weaken later review. Built-in protected files cover policy and classifier files, everything under .claude/classifiers/, root REVIEW.md, .gitmodules, .gitattributes, symlinks, submodule pointers and any CODEOWNERS file. Other important files must be protected by an explicit rule; do not rely on other files being built in." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_policy_size_count_and_pr_limits a :CIIntegration ;
+    rdfs:label "Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds" ;
+    rdfs:comment "Approvals refuses policy files past configured size/count thresholds, including 448 KiB per file, 1,024 files or 8 MiB repository total, 512 rules, 512 locals, 256 patterns per rule, 16 overrides per rule and 128 per file, 1,024 list entries, and listed verdict/condition/seat bounds. A pull request with 2,000 or more changed files, or more than 250 commits when excluding authors, reaches GitHub Action-required sizing limits." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_people_list_bot_machine_user_boundary a :PermissionBoundary ;
+    rdfs:label "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count" ;
+    rdfs:comment "A people list names accounts admitted to seats or findings. Only repository write-access accounts count; humans includes people and script/agent-driven machine users, but the Claude cloud-commit account does not; bots cover bots and GitHub Apps. A bot fills a seat only in an admitting list on a bot-opened pull request whose latest commit it pushed. Teams, logins, bot: accounts, pr/authors, pr/opened_by and ! exclusions have their own documented matching rules." ;
+    :licenseStatus "official-public-document" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -27394,3 +27424,39 @@
 
 :entry_gateway_store_postgres_connect_timeout :constrained_by :boundary_network ;
     :relationNote "网关数据库连接超时边界挂在既有网络边界锚点下；配置键、默认值、启动错误指向字段来自 changelog。" .
+
+:doc_claude_approvals_check :integrates_with :doc_approvals_strictest_verdict_selection ;
+    :relationNote "Official Approvals policy verdict-combination rule attached to the PR check" .
+
+:doc_claude_approvals_policy_file :depends_on :doc_approvals_author_seat_exclusion_rule ;
+    :relationNote "Policy seats admit or exclude authors under the approval-counting rule" .
+
+:doc_claude_approvals_policy_file :integrates_with :doc_approvals_earlier_approval_reuse_after_push ;
+    :relationNote "Policy reuse section controls whether earlier approvals and classifier answers survive a push" .
+
+:doc_claude_approvals_check :constrained_by :doc_approvals_builtin_protected_file_list ;
+    :relationNote "Protected-file boundary determines who must approve a review-control change" .
+
+:doc_claude_approvals_policy_file :constrained_by :doc_approvals_policy_size_count_and_pr_limits ;
+    :relationNote "Policy file and pull-request size/count thresholds are refused or reported by the check" .
+
+:doc_claude_approvals_policy_file :constrained_by :doc_approvals_people_list_bot_machine_user_boundary ;
+    :relationNote "People-list membership determines which write-access accounts fill approval seats" .
+
+:class:CIIntegration :instance_of :doc_approvals_strictest_verdict_selection ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_approvals_author_seat_exclusion_rule ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:CIIntegration :instance_of :doc_approvals_earlier_approval_reuse_after_push ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_approvals_builtin_protected_file_list ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:CIIntegration :instance_of :doc_approvals_policy_size_count_and_pr_limits ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :doc_approvals_people_list_bot_machine_user_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .

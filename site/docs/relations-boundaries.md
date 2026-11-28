@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2641** 个实例、**4716** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2647** 个实例、**4728** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -227,6 +227,9 @@
 | entry_2_1_311_review_retry_exhausted_no_automatic_review | 2.1.311 Check run states no further automatic review after automatic retry still cannot analyze change | official-public-changelog-entry | Changelog 2.1.311: Code Review's check run says no further automatic review will start when the model still cannot analyze a change on the automatic retry. |
 | entry_2_1_311_review_session_start_transient_fault_retry | 2.1.311 Review session start transient server fault retried once automatically and check run notes it | official-public-changelog-entry | Changelog 2.1.311: a review whose session fails to start because of a transient server fault is retried once automatically, and its check run says so. |
 | entry_2_1_319_review_unlink_org_all_repositories_off | 2.1.319 Unlinking GitHub organization turns off its All repositories Code Review setting | official-public-changelog-entry | Changelog 2.1.319: unlinking a GitHub organization also turns off its All repositories setting in Code Review; it stays off after relinking until turned back on. |
+| doc_approvals_strictest_verdict_selection | Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled | official-public-document | For one changed file, applicable rules produce verdicts; Approvals selects the strictest applicable verdict across all changed files. blocks outranks comments, comments outrank approves, and each applicable rule's seats must be filled. A rule matches paths, applies when enforce and if is true or absent, and covers a file when enforce with a verdict regardless of if. |
+| doc_approvals_earlier_approval_reuse_after_push | Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers | official-public-document | After a push, an earlier approval that GitHub has not dismissed can continue to count only when the diff text stays identical. When the diff text changes, earlier approvals normally stop counting; policy reuse can preserve people's approvals and classifier answers under its declared conditions. Approvals normally asks GitHub to dismiss Claude's own approval on a push and reapprove only when the check passes again. |
+| doc_approvals_policy_size_count_and_pr_limits | Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds | official-public-document | Approvals refuses policy files past configured size/count thresholds, including 448 KiB per file, 1,024 files or 8 MiB repository total, 512 rules, 512 locals, 256 patterns per rule, 16 overrides per rule and 128 per file, 1,024 list entries, and listed verdict/condition/seat bounds. A pull request with 2,000 or more changed files, or more than 250 commits when excluding authors, reaches GitHub Action-required sizing limits. |
 
 ## 核心能力
 
@@ -1485,6 +1488,7 @@
 | doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface | gVisor intercepts syscalls in userspace to reduce host-kernel attack surface; VMs remain another isolation tier | official-doc-derived | 官方 secure-deployment 文档：标准容器内系统调用直达宿主内核；gVisor 在用户空间拦截系统调用并实现兼容层，多数 syscall 不触及真实内核。代理运行恶意代码时需先突破 gVisor 用户空间实现，真实内核访问受限。文档同时列出 CPU、简单 syscall、文件 I/O 开销差异；Firecracker/QEMU VM 为更强隔离方案。 |
 | doc_deployment_multi_tenant_setting_sources_memory_config_dir_cwd_egress | Shared-container tenant isolation: setting sources, auto memory, per-tenant config directory, cwd and egress rules | official-doc-derived | 官方 hosting 多租户隔离文档：共享容器默认从文件系统读取设置与 CLAUDE.md，可能把一个租户上下文泄漏到另一租户会话。隔离可清空 settingSources/setting_sources、禁用 Auto Memory、把 CLAUDE_CONFIG_DIR 指向租户目录、使用每次 query 的独立 cwd，并在代理施加按租户出站规则。受代理 compromise 后不能借其他租户出站策略外泄数据。 |
 | entry_gateway_store_postgres_connect_timeout | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout | official-doc-derived | 官方 changelog 2.1.285：store.connect_timeout_seconds 用于延长网关配置中 Postgres 连接超时，默认 5 秒；数据库不可达时启动错误指向 store.postgres_url 与配置的超时时间。条目记录公开部署配置边界与排障提示，不收录数据库凭证、内部连接串密钥或表结构。 |
+| doc_approvals_builtin_protected_file_list | Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS | official-public-document | A protected file controls how pull requests are reviewed, so editing it can weaken later review. Built-in protected files cover policy and classifier files, everything under .claude/classifiers/, root REVIEW.md, .gitmodules, .gitattributes, symlinks, submodule pointers and any CODEOWNERS file. Other important files must be protected by an explicit rule; do not rely on other files being built in. |
 
 ## 模型与托管服务
 
@@ -7170,6 +7174,18 @@
 | self-hosted-runner --remove-session-state deletes per-session _sessions directories after session ends | 集成 | 本地 transcript 会话记录 | Runner 会话状态清理挂在既有会话转录锚点下；命令参数、默认关闭与会话结束触发条件来自 changelog。 |
 | SecurityBoundary | 归类为 | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout | 受边界约束 | 网络与外部服务边界 | 网关数据库连接超时边界挂在既有网络边界锚点下；配置键、默认值、启动错误指向字段来自 changelog。 |
+| Claude Approvals PR 检查与审批策略评估 | 集成 | Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled | Official Approvals policy verdict-combination rule attached to the PR check |
+| `.claude/approvals.yml` 审批策略文件 | 依赖 | Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply | Policy seats admit or exclude authors under the approval-counting rule |
+| `.claude/approvals.yml` 审批策略文件 | 集成 | Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers | Policy reuse section controls whether earlier approvals and classifier answers survive a push |
+| Claude Approvals PR 检查与审批策略评估 | 受边界约束 | Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS | Protected-file boundary determines who must approve a review-control change |
+| `.claude/approvals.yml` 审批策略文件 | 受边界约束 | Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds | Policy file and pull-request size/count thresholds are refused or reported by the check |
+| `.claude/approvals.yml` 审批策略文件 | 受边界约束 | Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count | People-list membership determines which write-access accounts fill approval seats |
+| CIIntegration | 归类为 | Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | 归类为 | Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CIIntegration | 归类为 | Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | 归类为 | Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count | 类到实例的层级归类关系，供按类查询其全部实例 |
 
 ## 边界规则
 
