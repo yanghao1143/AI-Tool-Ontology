@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1272** 个实例、**2433** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1275** 个实例、**2439** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -714,6 +714,9 @@
 | fix_remote_control_usage_limit_reset_report | Remote Control：用量限额重置后仍被报为已达上限的状态修复 | changelog-derived | 官方 changelog 2.1.332：用量限额已经重置后，Remote Control、IDE 与 SDK 客户端仍可能报告达到上限；该状态同步问题已修复。 |
 | improvement_windows_company_pc_startup_stability | Windows 部分公司 PC：启动后无输出退出的稳定性修复 | changelog-derived | 官方 changelog 2.1.332：在部分公司配发 Windows PC 上，Claude Code 启动后不久可能无输出退出；该稳定性问题已改善。 |
 | improvement_computer_use_reduced_context_until_needed | computer use：在 Claude 使用前尽量少占上下文 | changelog-derived | 官方 changelog 2.1.332：computer use 改进为在实际使用前减少上下文占用，避免早期视觉信息过度进入会话上下文。 |
+| entry_2_1_332_otel_tool_input_text_length | OpenTelemetry tool_input text length recording boundary | proprietary-all-rights-reserved | OpenTelemetry tool_input records only the length of text sent through SendUserMessage or the Cowork message tool unless OTEL_LOG_ASSISTANT_RESPONSES enables response logging. |
+| entry_2_1_332_voice_dictation_idle_timeout_extended | Tap-mode voice dictation extended idle timeout | proprietary-all-rights-reserved | Tap-mode voice dictation keeps the microphone open until 60 seconds without new words or 10 minutes; unsent draft text is retained and the next tap appends to it. |
+| entry_2_1_332_plugin_marketplace_windows_file_lock_retry | Windows plugin marketplace file-lock retry | proprietary-all-rights-reserved | On Windows, claude plugin marketplace add waits and retries when another program, such as a virus scanner, briefly holds downloaded plugin files. |
 
 ## 安全与许可边界
 
@@ -3747,6 +3750,12 @@
 | Remote Control：用量限额重置后仍被报为已达上限的状态修复 | integrates_with | Claude Model / Managed Model Channel | 限额状态挂载到模型服务用量通道分组。 |
 | Windows 部分公司 PC：启动后无输出退出的稳定性修复 | integrates_with | Claude Code CLI | 启动稳定性挂载到 CLI 运行形态分组。 |
 | computer use：在 Claude 使用前尽量少占上下文 | integrates_with | 上下文压缩 Compact | 上下文占用改进挂载到会话上下文分组。 |
+| OpenTelemetry tool_input text length recording boundary | integrates_with | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | Same OpenTelemetry assistant/message tool response logging boundary. |
+| Tap-mode voice dictation extended idle timeout | integrates_with | 语音口述输入 Tap-mode Voice Dictation | Timeout and idle stop behavior belong to the tap-mode dictation capability. |
+| Windows plugin marketplace file-lock retry | integrates_with | 插件市场 marketplace.json 目录仓库 | Retry behavior belongs to the plugin marketplace installation flow. |
+| Capability | 归类为 | OpenTelemetry tool_input text length recording boundary | Controlled TBox class membership |
+| Capability | 归类为 | Tap-mode voice dictation extended idle timeout | Controlled TBox class membership |
+| Capability | 归类为 | Windows plugin marketplace file-lock retry | Controlled TBox class membership |
 
 ## 边界规则
 

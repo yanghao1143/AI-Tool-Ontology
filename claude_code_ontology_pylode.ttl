@@ -751,14 +751,6 @@ cc:cap_tabbed_dialog_no_color_tab_focus_highlight a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:cap_voice_dictation a cc:Capability ;
-    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
-    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "官方 changelog/文档条目挂载到既有分组。" ;
-    cc:rel_integrates_with cc:tool_send_feedback ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:cap_windows_session_backup_exe_race a cc:Capability ;
     rdfs:label "Windows 并发会话不互删 claude.exe 备份" ;
     rdfs:comment "A race between simultaneous session updates no longer deletes another session claude.exe backup." ;
@@ -1568,6 +1560,16 @@ cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping a cc:ModelService ;
     cc:rel_integrates_with cc:feat_third_party_provider ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_otel_tool_input_text_length a cc:Capability ;
+    rdfs:label "OpenTelemetry tool_input text length recording boundary" ;
+    rdfs:comment "OpenTelemetry tool_input records only the length of text sent through SendUserMessage or the Cowork message tool unless OTEL_LOG_ASSISTANT_RESPONSES enables response logging." ;
+    cc:attribute_scope "message tool text length" ;
+    cc:attribute_telemetry_event "tool_input" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "Same OpenTelemetry assistant/message tool response logging boundary." ;
+    cc:rel_integrates_with cc:feat_otel_assistant_response_event ;
+    cc:source "https://code.claude.com/docs/en/changelog.md" .
+
 cc:entry_2_1_332_plan_mode_unjudgeable_command_approval a cc:PermissionMode ;
     rdfs:label "Plan mode asks approval instead of refusing unjudgeable command" ;
     rdfs:comment "桌面应用 Code 标签页与 VS Code 的计划模式中，当自动模式安全检查无法判断命令时，改为请求批准而不是直接拒绝。" ;
@@ -1589,6 +1591,16 @@ cc:entry_2_1_332_plugin_manage_installed_version_row a cc:Plugin ;
     cc:note_integrates_with "插件管理版本行属于插件市场与安装清单展示。" ;
     cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_plugin_marketplace_windows_file_lock_retry a cc:Capability ;
+    rdfs:label "Windows plugin marketplace file-lock retry" ;
+    rdfs:comment "On Windows, claude plugin marketplace add waits and retries when another program, such as a virus scanner, briefly holds downloaded plugin files." ;
+    cc:attribute_component "plugin marketplace add" ;
+    cc:attribute_platform "Windows" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "Retry behavior belongs to the plugin marketplace installation flow." ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/changelog.md" .
 
 cc:entry_2_1_332_retired_platform_models_step_down_boundary a cc:ModelService ;
     rdfs:label "Retired Foundry platform models excluded from step-down" ;
@@ -1622,6 +1634,17 @@ cc:entry_2_1_332_synthetic_relayed_midturn_message_flag a cc:Session ;
     cc:note_integrates_with "回合中转发消息的来源标记与 Code Mode/CLI 会话上下文衔接。" ;
     cc:rel_integrates_with cc:cap_code_mode ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_voice_dictation_idle_timeout_extended a cc:Capability ;
+    rdfs:label "Tap-mode voice dictation extended idle timeout" ;
+    rdfs:comment "Tap-mode voice dictation keeps the microphone open until 60 seconds without new words or 10 minutes; unsent draft text is retained and the next tap appends to it." ;
+    cc:attribute_idle_timeout_seconds "60" ;
+    cc:attribute_max_duration_minutes "10" ;
+    cc:attribute_runtime_platforms "['terminal', 'VS Code']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "Timeout and idle stop behavior belong to the tap-mode dictation capability." ;
+    cc:rel_integrates_with cc:cap_voice_dictation ;
+    cc:source "https://code.claude.com/docs/en/changelog.md" .
 
 cc:entry_2_1_332_vscode_diff_close_unapplied_notification a cc:Capability ;
     rdfs:label "VS Code proposed diff close leaves edit unapplied notification" ;
@@ -2381,15 +2404,6 @@ cc:feat_oauth_callback_port a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_connects_via "OAuth 回调属 MCP 连接认证环节" ;
     cc:rel_connects_via cc:mcp_protocol .
-
-cc:feat_otel_assistant_response_event a cc:Capability ;
-    rdfs:label "OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本" ;
-    rdfs:comment "开启响应日志后，OTel `assistant_response` 事件记录经 SendUserMessage 或 Cowork 消息工具发出的文本。" ;
-    cc:attribute_origin "official-changelog" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "同属 OpenTelemetry 会话消息可观测事件族" ;
-    cc:rel_integrates_with cc:feat_otel_prompt_text ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:feat_otel_enduser_sub a cc:Capability ;
     rdfs:label "遥测 enduser.sub IdP 主体标识" ;
@@ -8427,6 +8441,14 @@ cc:bp_turn_budget a cc:Capability ;
     cc:note_constrained_by "花费与回合上限属于运行约束边界" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:cap_voice_dictation a cc:Capability ;
+    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
+    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "官方 changelog/文档条目挂载到既有分组。" ;
+    cc:rel_integrates_with cc:tool_send_feedback ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:cfg_project_local a cc:Capability ;
     rdfs:label "项目本地设置 .claude/settings.local.json" ;
     rdfs:comment "本人在单一项目的个人覆盖与测试；不进 git；未跟踪时其 allow 规则跳过信任步骤；常驻审批保存到此处" ;
@@ -8587,6 +8609,15 @@ cc:feat_mod_ui_selection a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "Mod UI 选择能力依托 Claude Mods 机制" ;
     cc:rel_integrates_with cc:feat_mods .
+
+cc:feat_otel_assistant_response_event a cc:Capability ;
+    rdfs:label "OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本" ;
+    rdfs:comment "开启响应日志后，OTel `assistant_response` 事件记录经 SendUserMessage 或 Cowork 消息工具发出的文本。" ;
+    cc:attribute_origin "official-changelog" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "同属 OpenTelemetry 会话消息可观测事件族" ;
+    cc:rel_integrates_with cc:feat_otel_prompt_text ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:feat_otel_repo_attributes a cc:Capability ;
     rdfs:label "OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY" ;
@@ -11106,13 +11137,6 @@ cc:chan_remote_control a cc:Product ;
     cc:note_integrates_with "跨设备遥控连接到本机 Claude Code 会话" ;
     cc:rel_integrates_with cc:claude_code_cli .
 
-cc:plugin_marketplace a cc:Plugin ;
-    rdfs:label "插件市场 marketplace.json 目录仓库" ;
-    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_exposes "市场目录列出可安装插件条目" ;
-    cc:rel_exposes cc:plugin_bundle .
-
 cc:surface_desktop a cc:Surface ;
     rdfs:label "桌面应用" ;
     rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
@@ -11141,6 +11165,13 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:plugin_marketplace a cc:Plugin ;
+    rdfs:label "插件市场 marketplace.json 目录仓库" ;
+    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_exposes "市场目录列出可安装插件条目" ;
+    cc:rel_exposes cc:plugin_bundle .
 
 cc:IntegrationArtifact a owl:Class ;
     rdfs:label "IntegrationArtifact" ;
@@ -12093,6 +12124,9 @@ cc:Capability a owl:Class ;
         cc:ctx_session_transcript,
         cc:entry_2_1_289_gateway_telemetry_google_oauth,
         cc:entry_2_1_289_mcp_alwaysload_defer_tool_search,
+        cc:entry_2_1_332_otel_tool_input_text_length,
+        cc:entry_2_1_332_plugin_marketplace_windows_file_lock_retry,
+        cc:entry_2_1_332_voice_dictation_idle_timeout_extended,
         cc:entry_2_1_332_vscode_diff_close_unapplied_notification,
         cc:entry_2_1_332_vscode_panel_open_long_session_and_diagnostics_speed,
         cc:env_code_mode,
