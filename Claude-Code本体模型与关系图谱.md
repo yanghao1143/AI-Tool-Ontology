@@ -2939,6 +2939,10 @@
 | entry_2_1_332_code_mode_tool_search_long_mcp_description | Tool | Code Mode tool search shows long MCP tool descriptions whole where they fit | configuration-documentation | Code Mode 工具检索在界面可容纳时完整展示较长 MCP 工具描述，避免截断描述导致错误调用。记录公开工具检索展示边界，不收录描述缓存或相关性排序内部算法。 |
 | entry_2_1_332_gateway_model_list_desktop_default_policy | 模型与托管服务 | Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | proprietary-model-weights-not-published | Official changelog 2.1.332: the Claude apps gateway built-in model list replaces Sonnet 4.5 with Sonnet 5.5 as the second model; Claude Desktop starts on it where policy allows and Opus 4.6 is unavailable. This entry records the visible list/default boundary only, not model weights or server-side selection internals. |
 | entry_2_1_332_foundry_sonnet_opus_alias_mapping_bedrock_sonnet_stays | 模型与托管服务 | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | proprietary-model-weights-not-published | Official changelog 2.1.332: the sonnet alias on Google Cloud Agent Platform and Microsoft Foundry changes to Sonnet 5.5, and the Foundry opus alias to Opus 5.5; sonnet on Amazon Bedrock stays at Sonnet 4.5. The entry separates public alias mapping from deployed model access. |
+| entry_2_1_331_code_mode_provider_platform_terminal_support | 核心能力 | 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS | official-document-derived-entry | 官方 changelog 2.1.331：Code Mode 在终端会话中支持 Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 与 Claude Platform on AWS。边界：条目只记录交付平台覆盖，不记录模型权重、内部实现或提供商未公开配额。 |
+| entry_2_1_331_mcp_malformed_reply_local_websocket_hang | Tool | 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls | official-document-derived-entry | 官方 changelog 2.1.331：本地或 WebSocket MCP 服务器返回畸形回复时，工具调用曾长时间挂起；该修复覆盖异常回复路径。边界：只记录 MCP 传输/工具调用行为，不收录服务器内部源码、协议未公开字段或错误常量。 |
+| entry_2_1_331_push_notification_headless_first_minute_activity | Tool | 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity | official-document-derived-entry | 官方 changelog 2.1.331：无头运行（例如定时任务）曾在第一分钟报告终端处于活动；修复后按是否请求移动端推送判断。边界：通知状态不等于会话已完成，也不代表后台任务仍在运行。 |
+| entry_2_1_331_workflow_background_shell_mcp_cleanup_after_report | 核心能力 | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | official-document-derived-entry | 官方 changelog 2.1.331：Workflow 代理交还报告后，后台 Shell 与 MCP 服务器有时仍继续运行；该修复覆盖报告交接后的资源清理。边界：只记录代理生命周期清理行为，不暴露进程树、服务器内部结构或未公开调度算法。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -8071,6 +8075,14 @@
 | Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy | 集成 | Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 | Sonnet 5.5 模型条目挂载网关内置列表与 Desktop 默认选择边界。 |
 | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 第三方提供商分组挂载平台别名映射条目；Bedrock 与 Vertex/Foundry 版本边界分开记录。 |
 | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 | 集成 | Foundry and Vertex Sonnet/Opus alias and region model mapping | 既有别名/区域映射条目挂载本轮新增的平台别名与 Bedrock 保持版本边界。 |
+| Capability | instance_of | 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | Code Mode 能力挂到既有代码模式能力条目；平台覆盖来自官方 changelog。 |
+| Tool | instance_of | 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls | 经由协议连通 | Model Context Protocol (MCP) | MCP 修复挂到既有 MCP 协议条目；连接通道关系标注为协议连通。 |
+| Tool | instance_of | 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity | 集成 | PushNotification 桌面/手机推送通知工具 | 推送通知状态修复挂到既有 PushNotification 工具。 |
+| Capability | instance_of | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | 集成 | Workflow 动态工作流工具 | Workflow 后台资源清理挂到既有 Workflow 工具生命周期条目。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
