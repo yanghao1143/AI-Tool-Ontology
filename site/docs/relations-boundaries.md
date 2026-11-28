@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1177** 个实例、**1748** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1203** 个实例、**1800** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -71,6 +71,8 @@
 | bedrock_gateway_assume_role | Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 | changelog-derived | 官方 changelog：Claude 应用网关在 Bedrock 上游支持 `assume_role`；网关通过 STS 假设 IAM 角色调用 Bedrock，可位于另一 AWS 账号，并可选为每个开发者使用独立会话。 |
 | gateway_hint_headers | LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 | changelog-derived | 官方 changelog：LLM 网关可接收 `x-claude-code-request-class`、`x-claude-code-agent-type`、`x-claude-code-prev-tool-durations`、`x-claude-code-compaction` 与 `x-claude-code-context-compacted` 请求头；通过 `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启。 |
 | proto_a2a | Agent2Agent (A2A) Protocol | public-protocol-reference-entry | Agent2Agent 代理间通信协议参考条目；用于区分代理间任务通道与 MCP 工具上下文通道。 |
+| feat_gateway_oidc_groups_jsonpath | Claude 网关 OIDC groups JSONPath 配置 | official-public-documentation | Claude apps 网关支持 oidc.groups_jsonpath，从对象列表匹配条目读取组；使用小范围 RFC 9535 JSONPath 子集。 |
+| feat_gateway_idp_connect_by_hostname | 网关 OIDC 代理按 IdP 主机名连接开关 | official-public-documentation | CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1 配合 oidc.use_proxy: true 时，即使设置 NO_PROXY，登录请求也把代理交给 https IdP 主机名。 |
 
 ## 协议 SDK 实现
 
@@ -686,6 +688,9 @@
 | feat_worktree_hard_link_checkout_refuse | Worktree 拒绝符号链接目录或硬链接 Git 布局检出 | official-public-changelog-entry | 新建 worktree 时拒绝 .git 目录为链接、或包含硬链接的 Git 目录布局，例如 git-new-workdir 与 cp -al 复制；普通 clone 作为替代。 |
 | fix_ide_model_picker_selection_apply | IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复 | official-public-changelog-entry | 修复 IDE 模型选择器改动、或启动后经 applyFlagSettings 改变模型时，模型选择未实际应用的问题。 |
 | fix_nested_teammate_via_agent_name_param | Agent 工具 name 参数误派生嵌套队友修复 | official-public-changelog-entry | 修复队友会话通过 Agent 工具 name 参数意外再派生嵌套队友的问题；与仅主会话可派生队友的团队边界一致。 |
+| fix_workflow_background_shell_mcp_cleanup | Workflow 回交后后台 Shell 与 MCP 服务器清理 | official-public-documentation | Workflow 代理回交报告后，后台 Shell 和 MCP 服务器有时仍继续运行；该修复覆盖报告交接后的资源清理。 |
+| fix_code_mode_background_command_empty_output_notice | 后台慢命令空输出与时限通知 | official-public-documentation | 慢命令转入后台后，脚本输出为空时代理未收到提示；claude -p 与 Agent SDK 后台命令时限通知也在修复范围内。 |
+| feat_disable_response_compression_setting | CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 响应压缩开关 | official-public-documentation | 代理截断压缩响应的网关后，可设置该变量请求未压缩模型响应；当前不建议用于自托管 Runner 或 Remote Control。 |
 
 ## 安全与许可边界
 
@@ -727,6 +732,7 @@
 | checkpoint_symlink_hardlink_skip | 检查点还原跳过符号链接与硬链接路径 | official-public-document-entry | /rewind 还原代码或代码与对话时，跳过符号链接和硬链接跟踪路径；被跳过文件保留当前内容，需通过反向编辑或版本控制处理。 |
 | checkpoint_version_control_boundary | 检查点是会话级恢复，不替代 Git 版本控制 | official-public-document-entry | 检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。 |
 | fix_mdm_managed_policy_slow_read_timeout_retry | MDM 托管策略缓慢读取重试与超时报告边界 | official-public-changelog-entry | 修复 macOS 启动时有效 MDM 配置文件读取缓慢导致“无法读取托管策略设置”的问题；读取重试一次，超时明确报告。 |
+| fix_sandbox_temp_disk_full_command_start | 临时盘满时沙箱 Bash 命令启动失败边界 | official-public-documentation | 文件规则把命令留在临时目录的沙箱中，临时盘满时 Bash 命令有时无法启动；修复覆盖该启动失败路径。 |
 
 ## 模型与托管服务
 
@@ -796,6 +802,7 @@
 | fix_remote_control_queued_message_resume | Remote Control 退出时排队消息保留并在下次恢复到达 | official-public-changelog-entry | Remote Control 不再在消息刚到达时即标记已读；终端退出时仍排队的消息会在下次恢复时送达。 |
 | cap_slack_searchable_channels_admin_scope | Claude Tag 可搜索 Slack 频道管理员设置（组织/工作区/频道级） | official-public-changelog-entry | 管理员设置“Channels Claude can search”按组织、工作区或频道限制 Slack 搜索范围。 |
 | fix_slack_access_bundle_rule_plugins_list | 规则附着访问包的 Slack 频道展示连接器与插件 | official-public-changelog-entry | 频道通过 attach rule 获得访问包时，配置页不再遗漏连接器或插件列表；规则附着的访问包会正常显示。 |
+| fix_remote_control_idle_during_compact | Remote Control 压缩期间空闲状态误报修复 | official-public-documentation | 桌面应用或 VS Code 托管的 Remote Control 会话在 /compact 运行时曾显示为空闲；修复覆盖压缩期间状态展示。 |
 
 ## HookEvent
 
@@ -885,6 +892,7 @@
 | fix_path_scoped_rules_load_on_edit | Write/Edit 触发路径作用域规则与嵌套 CLAUDE.md 加载 | changelog-derived | 2.1.288 修复：Write 或 Edit 在路径作用域内创建或修改文件时，.claude/rules 与嵌套 CLAUDE.md 文件随之加载；此前仅 Read 触发。 |
 | mem_review_md | REVIEW.md 代码评审指导文件 | configuration-documentation | 供 Code Review 遵循的仓库指导文件；只读取基准分支或默认分支上的 REVIEW.md，不采用 PR 自身改动带来的版本；与 CLAUDE.md 一起细化评审关注点。 |
 | fix_feedback_transcript_redacted_json_lines | /feedback 导出 transcript 脱敏后 JSON 行有效性修复 | proprietary-all-rights-reserved | /feedback 保存到磁盘的 zip 中，会话 transcript 在密钥脱敏后不再包含无效 JSON 行。 |
+| fix_plan_file_fork_rewind_copy_warning | Fork/Rewind 计划文件复制失败警告边界 | official-public-documentation | Fork 对话曾覆盖原对话计划文件；无法复制计划的 fork 或 rewind 现在显示警告，避免静默覆盖。 |
 
 ## PermissionMode
 
@@ -998,6 +1006,9 @@
 | fix_plugin_async_handler_region_height_end | 插件异步处理器与无高度区域导致会话结束修复 | proprietary-all-rights-reserved | 插件屏幕处理器异步抛错时，监督与会话代理不再结束；无高度且持续增长的插件区域不再造成接口错误结束会话。 |
 | fix_plugin_uninstall_case_id_collision | 插件卸载大小写 ID 碰撞移除其他插件修复 | proprietary-all-rights-reserved | 两个插件 ID 仅大小写不同且被卸载插件缺少 enabledPlugins 条目时，不再移除另一个插件及其选项和密钥。 |
 | plugin_manage_installed_version_row | Manage plugins 插件管理行显示已安装版本 | official-document-feature-entry | VS Code 的 Manage plugins 管理列表行展示插件已安装版本，便于区分本地与市场版本状态。 |
+| feat_plugin_optional_dependencies | 插件清单 optionalDependencies 可选依赖声明 | official-public-documentation | 插件清单可声明 optionalDependencies；被列出的插件可作为依赖安装，也可单独禁用或卸载。 |
+| fix_plugin_partial_folder_missing_components | 插件更新中断残留目录与技能/组件缺失修复 | official-public-documentation | 中断或失败的插件更新曾留下部分目录，后续加载时技能等组件缺失；修复目标是避免残留目录导致组件不全。 |
+| fix_plugin_temp_cache_folders_cleanup | 插件缓存 temp_* 临时目录堆积清理规则 | official-public-documentation | 下载插件未能复制到位时，~/.claude/plugins/cache 下 temp_* 文件夹会堆积；该修复覆盖临时缓存目录清理。 |
 
 ## Session
 
@@ -1052,6 +1063,9 @@
 | session_save_partial_warning_compact | 会话部分内容未保存时的 `/compact` 补救警告 | official-document-feature-entry | VS Code 与 Desktop Code 标签页提示部分会话无法保存，并说明可通过 `/compact` 保存相关内容。 |
 | session_resumed_missing_prior_notice | 恢复会话早期消息未加载的提示通知 | official-document-feature-entry | 恢复会话时若早期消息未加载，VS Code 与 Desktop Code 标签页显示通知；终端已有同类提示。 |
 | checkpoint_midturn_message_no_snapshot | 回合进行中发送的消息无独立检查点快照 | official-public-document-entry | Claude 工作期间输入的消息在检查点菜单中标记为 No code restore；该消息没有自己的文件快照，整回合文件改动通过启动提示对应的代码还原处理。 |
+| fix_code_mode_typed_message_esc_unanswered | Code Mode 命令运行中输入消息与 Esc 未答复边界 | official-public-documentation | Code Mode 中命令运行时输入的消息，若在回复前按 Esc，曾留下未答复消息；修复后消息进入新回合，第二次 Esc 可停止。 |
+| fix_code_mode_resume_last_reply_after_script_stop | Code Mode 脚本停止后恢复丢失最后回复修复 | official-public-documentation | Agent SDK 与 claude -p 的 Code Mode 会话在脚本运行中停止后恢复，有时丢失 Claude 最后回复；该修复覆盖恢复路径。 |
+| fix_needs_input_status_after_background_report | 后台任务报告后 needs-input 状态保留修复 | official-public-documentation | Claude Desktop 中后台任务报告后，会话有时丢失“需要输入”状态；修复覆盖报告后的状态衔接。 |
 
 ## Skill
 
@@ -1114,6 +1128,7 @@
 | claude_desktop_open_flag | `claude --desktop`：在当前目录打开 Claude 桌面应用；可配合 `--continue` 或 `--resume <id>` 打开既有会话 | changelog-derived | 官方 changelog：`claude --desktop` 在当前目录打开 Claude 桌面应用；与 `--continue` 或 `--resume <id>` 组合时打开对应既有会话。 |
 | feat_vscode_hooks_dialog | VS Code Hooks 对话框（命令菜单查看/增删 Hooks） | proprietary-all-rights-reserved | VS Code 命令菜单中的 Hooks 对话框：查看并在用户、项目、本地设置中添加、编辑、移除 Hooks；托管、插件与会话 Hooks 保持只读。 |
 | surface_jetbrains_plugin | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | official-document-feature-entry | JetBrains 系列 IDE 插件提供交互式 diff 查看和选择上下文共享；CLI 作为独立运行前提。 |
+| fix_history_picker_duplicate_timestamp_rows | 全屏 Ctrl+R 历史选择器同时间戳重复行修复 | official-public-documentation | 提示共享时间戳时，全屏 Ctrl+R 历史选择器曾出现陈旧重复行；修复覆盖历史行去重展示。 |
 
 ## Tool
 
@@ -1227,6 +1242,12 @@
 | disable_web_fetch_env | `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具 | changelog-derived | 官方 changelog：设置 `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量可关闭 WebFetch 工具；该开关只控制 WebFetch，不替代网络沙箱域名规则。 |
 | feat_vscode_on_demand_diagnostics | VS Code 按需诊断工具（读取 Problems 面板错误与警告） | proprietary-all-rights-reserved | 按需诊断工具：Claude 在面板中可随时读取 Problems 面板当前错误与警告，不再仅限编辑文件后的瞬间。 |
 | cap_artifact_watch_idle_deadline_3_5h | 自动 Artifact 监听空闲 3.5 小时截止与重新挂载 | official-public-changelog-entry | 自动挂载而非用户显式请求的 Artifact 监听在无活动 3.5 小时后结束；再次发布或监听该 Artifact 会重新挂载监听。 |
+| fix_mcp_task_handle_long_id_1024 | MCP 任务句柄长 ID（≤1024 字符）支持修复 | official-public-documentation | MCP 工具调用曾在服务器任务 ID 超过 128 字符时报 malformed task handle；修复后最长 1024 字符的 ID 可工作。 |
+| fix_mcp_malformed_reply_hang_timeout | 本地/WebSocket MCP 畸形回复挂起超时修复 | official-public-documentation | 本地或 WebSocket MCP 服务器返回畸形回复时，工具调用曾挂起最长 30 分钟；修复覆盖该异常回复路径。 |
+| fix_grep_empty_match_multiline_non_utf8 | Grep 空匹配、多行与非 UTF-8 文件编号修复 | official-public-documentation | 修复 Grep -o 文件末尾无换行的空匹配、多行模式空行或非 UTF-8 文件行号错位，以及 -A/-B 在零 -C 旁被忽略。 |
+| fix_tool_input_large_list_typed_array_refused | 工具输入超大列表与 Typed Array 拒绝边界 | official-public-documentation | Code Mode 曾静默跳过输入列表超过 4096 项的工具调用，超大 Typed Array 会冻结；修复改为拒绝超限输入并避免冻结。 |
+| fix_notebook_null_output_traceback_read | 空输出或无 traceback 错误输出 Notebook 读取修复 | official-public-documentation | 读取输出为 null、或错误输出没有 traceback 的 Notebook 曾失败；修复覆盖这类单元格输出读取路径。 |
+| fix_push_notification_headless_active_first_minute | 无头运行推送通知首分钟活动状态修复 | official-public-documentation | PushNotification 曾在无头运行（例如定时任务）第一分钟报告终端活动；修复后按是否请求移动端推送判断。 |
 
 ## 关系清单
 
@@ -2980,6 +3001,58 @@
 | Agent 工具 name 参数误派生嵌套队友修复 | constrained_by | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 | 嵌套队友派生修复受仅主会话可派生队友的层级边界约束。 |
 | Artifact 数据库行写入隐藏标记文件隔离 | bundles | Artifact 制品发布工具 | 标记文件隔离机制服务于 Artifact 制品工具的本地数据库行持久化。 |
 | MDM 托管策略缓慢读取重试与超时报告边界 | constrained_by | 托管设置 managed-settings.json / MDM / 控制台 | MDM 托管策略读取边界挂到托管设置分组。 |
+| 插件清单 optionalDependencies 可选依赖声明 | 集成 | 插件市场 marketplace.json 目录仓库 | 插件清单可选依赖与插件市场安装/卸载体系衔接。 |
+| 插件更新中断残留目录与技能/组件缺失修复 | 集成 | 插件清单 optionalDependencies 可选依赖声明 | 残留目录修复覆盖可选依赖安装后插件组件完整性。 |
+| 插件缓存 temp_* 临时目录堆积清理规则 | 集成 | 插件市场 marketplace.json 目录仓库 | 临时缓存目录服务于插件市场安装流程。 |
+| MCP 任务句柄长 ID（≤1024 字符）支持修复 | 经由协议连通 | Model Context Protocol (MCP) | 长任务句柄属于 MCP 工具调用协议边界。 |
+| 本地/WebSocket MCP 畸形回复挂起超时修复 | 经由协议连通 | Model Context Protocol (MCP) | 畸形回复挂起路径发生在 MCP 传输与工具调用之间。 |
+| Workflow 回交后后台 Shell 与 MCP 服务器清理 | 集成 | Workflow 动态工作流工具 | 后台 Shell 与 MCP 服务器由 Workflow 代理生命周期管理。 |
+| 子代理模型权限规则与后续消息边界 | 受边界约束 | 权限与沙箱边界 | 模型选择规则与后续消息边界受权限规则求值约束。 |
+| PermissionRequest 钩子 Skill(name:*) 本地设置允许规则保存 | 受边界约束 | PermissionRequest / PermissionDenied | Skill 允许规则通过 PermissionRequest 钩子进入本地设置。 |
+| Code Mode 命令运行中输入消息与 Esc 未答复边界 | 集成 | 会话恢复 Resume/Continue | 未答复消息与会话回合恢复状态衔接。 |
+| 后台慢命令空输出与时限通知 | 集成 | TaskOutput 后台任务输出工具 | 后台命令输出与任务输出通知衔接。 |
+| Code Mode 脚本停止后恢复丢失最后回复修复 | 集成 | 会话恢复 Resume/Continue | 脚本停止后的最后回复属于会话恢复路径。 |
+| Remote Control 压缩期间空闲状态误报修复 | 集成 | Remote Control 跨设备会话遥控 | 压缩期间空闲状态由 Remote Control 宿主通道展示。 |
+| 后台任务报告后 needs-input 状态保留修复 | 集成 | TaskOutput 后台任务输出工具 | 后台任务报告后会话待输入状态需要保留。 |
+| Grep 空匹配、多行与非 UTF-8 文件编号修复 | 集成 | Grep 文件内容搜索工具 | Grep 编码、换行和行号规则挂到 Grep 工具。 |
+| 全屏 Ctrl+R 历史选择器同时间戳重复行修复 | 集成 | 会话选择器 Session Picker | 历史选择器行去重展示属于会话选择界面。 |
+| 工具输入超大列表与 Typed Array 拒绝边界 | 受边界约束 | MCP 外部工具与上下文接入 | 工具输入大小边界保护 MCP 与内置工具调用。 |
+| 空输出或无 traceback 错误输出 Notebook 读取修复 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 空输出 Notebook 读取与单元格编辑工具衔接。 |
+| Fork/Rewind 计划文件复制失败警告边界 | 集成 | MEMORY.md 记忆索引文件 | 计划文件复制失败警告挂到会话记忆文件体系。 |
+| Artifact 邀请链接识别与接受提示修复 | 集成 | Artifact 制品发布工具 | 邀请链接接受流程属于 Artifact 制品分享。 |
+| 临时盘满时沙箱 Bash 命令启动失败边界 | 受边界约束 | 权限与沙箱边界 | 临时盘满命令启动失败受沙箱文件规则约束。 |
+| Electron 包装器启动 ELECTRON_RUN_AS_NODE 环境变量要求 | 依赖 | 文件编辑工具 Edit / Write / NotebookEdit | Electron/Node 启动包装环境与宿主编辑器进程衔接。 |
+| Claude 网关 OIDC groups JSONPath 配置 | 集成 | claude gateway 自托管 Claude apps 网关服务 | OIDC 组 JSONPath 配置挂到 Claude apps 网关命令/配置体系。 |
+| CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 响应压缩开关 | 暴露能力 | MCP 外部工具与上下文接入 | 响应压缩开关影响工具与模型响应传输。 |
+| 网关 OIDC 代理按 IdP 主机名连接开关 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 网关代理按 IdP 主机名连接配置挂到网关体系。 |
+| OTel gen_ai 用量、模型与操作命名事件 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | gen_ai 用量、模型和操作命名挂到 OTel 资源属性体系。 |
+| 无头运行推送通知首分钟活动状态修复 | 集成 | PushNotification 桌面/手机推送通知工具 | 无头活动状态修复挂到推送通知工具。 |
+| Plugin | 归类为 | 插件清单 optionalDependencies 可选依赖声明 | TBox 类归类边 |
+| Plugin | 归类为 | 插件更新中断残留目录与技能/组件缺失修复 | TBox 类归类边 |
+| Plugin | 归类为 | 插件缓存 temp_* 临时目录堆积清理规则 | TBox 类归类边 |
+| Tool | 归类为 | MCP 任务句柄长 ID（≤1024 字符）支持修复 | TBox 类归类边 |
+| Tool | 归类为 | 本地/WebSocket MCP 畸形回复挂起超时修复 | TBox 类归类边 |
+| Capability | 归类为 | Workflow 回交后后台 Shell 与 MCP 服务器清理 | TBox 类归类边 |
+| PermissionBoundary | 归类为 | 子代理模型权限规则与后续消息边界 | TBox 类归类边 |
+| PermissionBoundary | 归类为 | PermissionRequest 钩子 Skill(name:*) 本地设置允许规则保存 | TBox 类归类边 |
+| Session | 归类为 | Code Mode 命令运行中输入消息与 Esc 未答复边界 | TBox 类归类边 |
+| Capability | 归类为 | 后台慢命令空输出与时限通知 | TBox 类归类边 |
+| Session | 归类为 | Code Mode 脚本停止后恢复丢失最后回复修复 | TBox 类归类边 |
+| Channel | 归类为 | Remote Control 压缩期间空闲状态误报修复 | TBox 类归类边 |
+| Session | 归类为 | 后台任务报告后 needs-input 状态保留修复 | TBox 类归类边 |
+| Tool | 归类为 | Grep 空匹配、多行与非 UTF-8 文件编号修复 | TBox 类归类边 |
+| Surface | 归类为 | 全屏 Ctrl+R 历史选择器同时间戳重复行修复 | TBox 类归类边 |
+| Tool | 归类为 | 工具输入超大列表与 Typed Array 拒绝边界 | TBox 类归类边 |
+| Tool | 归类为 | 空输出或无 traceback 错误输出 Notebook 读取修复 | TBox 类归类边 |
+| MemoryFile | 归类为 | Fork/Rewind 计划文件复制失败警告边界 | TBox 类归类边 |
+| IntegrationArtifact | 归类为 | Artifact 邀请链接识别与接受提示修复 | TBox 类归类边 |
+| SecurityBoundary | 归类为 | 临时盘满时沙箱 Bash 命令启动失败边界 | TBox 类归类边 |
+| IntegrationArtifact | 归类为 | Electron 包装器启动 ELECTRON_RUN_AS_NODE 环境变量要求 | TBox 类归类边 |
+| Protocol | 归类为 | Claude 网关 OIDC groups JSONPath 配置 | TBox 类归类边 |
+| Capability | 归类为 | CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 响应压缩开关 | TBox 类归类边 |
+| Protocol | 归类为 | 网关 OIDC 代理按 IdP 主机名连接开关 | TBox 类归类边 |
+| IntegrationArtifact | 归类为 | OTel gen_ai 用量、模型与操作命名事件 | TBox 类归类边 |
+| Tool | 归类为 | 无头运行推送通知首分钟活动状态修复 | TBox 类归类边 |
 
 ## 边界规则
 
