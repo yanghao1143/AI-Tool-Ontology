@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1524** 个实例、**2827** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1535** 个实例、**2849** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -808,6 +808,8 @@
 | cli_flag_hook_label | --hook-label | proprietary-cli-flag-documented-publicly | 配合 --environment，为编排器的 Hook 重复添加标签；标签不得包含秘密。 |
 | doc_self_hosted_runner_idle_release_policy | Runner 空闲会话释放与待机退出策略 | official-public-documentation-entry | 官方自托管参考：release-idle-session-min 在回合结束或会话等待用户后释放空闲槽位；exit-if-unused-min 让未接到任务的待机 Runner 退出；kill-session-after-min 作为卡死会话的最长墙钟上限。 |
 | doc_self_hosted_mcp_first_turn_wait | 自托管会话首轮等待 MCP Server 就绪配置 | official-public-documentation-entry | 官方自托管配置文档：会话可配置在首个回合前等待 MCP 服务器完成连接；与默认不阻塞 alwaysLoad:false 服务器的云会话行为分开建模。 |
+| entry_2_1_331_doctor_api_connectivity_section | doctor API connectivity section: reachability, HTTP status or error | changelog-derived | 官方 changelog 2.1.331：claude doctor 增加 API 连通性分区；报告 API 是否可达，给出 HTTP 状态、错误原因，或说明为何未测试。条目只记录诊断可见性，不记录凭证或内部网络拓扑。 |
+| entry_2_1_332_startup_mcp_many_tools_memory_improvement | Startup memory improvement for MCP servers listing many tools | changelog-derived | 官方 changelog 2.1.332：启动阶段面对列出大量工具的 MCP 服务器时内存占用得到改进；与首轮等待 MCP 就绪的配置分开建模。 |
 
 ## 安全与许可边界
 
@@ -1023,6 +1025,8 @@
 | cli_flag_include_hook_events | --include-hook-events | proprietary-cli-flag-documented-publicly | 在输出流中包含 Hook 生命周期事件；SessionStart 与 Setup 始终包含，无需该开关。 |
 | doc_self_hosted_checkout_lifecycle_hook | 自托管 Runner checkout 生命周期钩子 | official-public-documentation-entry | 官方自托管配置文档：checkout 钩子在会话取得仓库检出时运行，可处理检出目录、Git 凭证与失败状态；钩子失败会影响会话启动流程。 |
 | doc_self_hosted_post_session_lifecycle_hook | 自托管 Runner post-session 生命周期钩子 | official-public-documentation-entry | 官方自托管配置文档：post-session 钩子在会话结束后运行，用于收尾、状态推送或清理；Runner 为该钩子提供独立超时预算，钩子与会话进程隔离。 |
+| entry_2_1_331_permissiondenied_retry_only_requested_call | PermissionDenied retry:true resends only the originally requested call | changelog-derived | 官方 changelog 2.1.331：PermissionDenied 钩子的 retry: true 语义被限定为：仅当调用方最初请求该被拒绝调用时才重试；它不授权自动重试其他派生或后续调用。 |
+| entry_2_1_332_hook_output_infinite_memory_freeze_fix | Hook unbounded output freeze and runaway memory fix | changelog-derived | 官方 changelog 2.1.332：多数情况下修复钩子持续输出导致的冻结与内存失控；条目记录钩子输出边界风险，不收录钩子脚本内容或内部进程实现。 |
 
 ## MemoryFile
 
@@ -1277,6 +1281,9 @@
 | cli_flag_remote_control_name_prefix | --remote-control-session-name-prefix | proprietary-cli-flag-documented-publicly | 未显式命名时，为自动生成的 Remote Control 会话名设置前缀；默认使用主机名。 |
 | cli_flag_keep_workers | --keep-workers | proprietary-cli-flag-documented-publicly | 停止后台会话 supervisor 时保留后台会话，供下一个 supervisor 重新连接。 |
 | doc_worktree_transcript_follows_checkout | Worktree 会话 transcript 随检出目录迁移 | official-public-documentation-entry | 官方 worktree 文档：Claude 进入或退出由 Git 创建的 worktree 时，会话记录跟随新的工作目录；恢复隔离在 worktree 的会话前，Runner/客户端会核验其仍是独立检出。 |
+| entry_2_1_332_long_session_resume_memory_improvement | Long conversation resume peak memory improvement | changelog-derived | 官方 changelog 2.1.332：恢复长对话时的内存占用得到改进；条目记录会话恢复路径的内存口径，不推断具体内部缓存实现。 |
+| entry_2_1_332_rewind_point_large_tracked_file_freeze_fix | Rewind point freeze after large tracked file rewrite fix | changelog-derived | 官方 changelog 2.1.332：大型被跟踪文件被重写后打开检查点回退点曾出现长时间冻结；修复后回退点打开路径与文件改写状态衔接。 |
+| entry_2_1_332_history_picker_shared_timestamp_stale_rows | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp | changelog-derived | 官方 changelog 2.1.332：提示共享时间戳时，全屏 Ctrl+R 历史选择器曾出现陈旧或重复行；修复后历史条目按时间戳与提示内容区分展示。 |
 
 ## Skill
 
@@ -1507,6 +1514,9 @@
 | doc_tool_send_feedback_draft_conditions | SendFeedback 草稿触发条件与本地未发送边界 | proprietary-all-rights-reserved | SendFeedback 工具在工具或命令持续失败、无法完成请求、发现错误或被要求提交反馈时生成 Claude 草拟反馈；v2.1.238 及以上可用，草稿未发送前仅保留在本地。 |
 | doc_powershell_tool_enable_environment | PowerShell 工具启用变量与平台依赖边界 | proprietary-all-rights-reserved | CLAUDE_CODE_USE_POWERSHELL_TOOL=1 或 settings.json env 开启 PowerShell 工具；启用后 Claude 通过原生 PowerShell 执行命令，平台依赖与自动检测规则单独记录。 |
 | cli_flag_advisor | --advisor | proprietary-cli-flag-documented-publicly | 服务端 advisor 工具会话模型别名：fable、opus、sonnet 或完整模型 ID；优先于 advisorModel 设置。 |
+| entry_2_1_332_mcp_task_handle_id_1024_chars | MCP task handle ID supports up to 1024 characters | changelog-derived | 官方 changelog 2.1.332：MCP 服务器任务 ID 超过 128 字符时曾报 malformed task handle；修复后最长 1024 字符的任务句柄 ID 可用。条目只记录公开长度边界。 |
+| entry_2_1_332_code_mode_tool_input_list_typed_array_boundary | Code Mode tool input list >4096 items and large Typed Array refusal boundary | changelog-derived | 官方 changelog 2.1.332：Code Mode 曾静默跳过输入列表超过 4096 项的工具调用；超大 Typed Array 会冻结，修复后该类输入被拒绝。条目记录公开输入规模边界。 |
+| entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | changelog-derived | 官方 changelog 2.1.332：Grep 修复 -o 在文件末尾无换行时漏掉空匹配；多行模式下 -o 增加空行或非 UTF-8 文件行号错位；零 -C 时 -A/-B 曾被忽略。 |
 
 ## 关系清单
 
@@ -4339,6 +4349,28 @@
 | Worktree 会话 transcript 随检出目录迁移 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 转录位置跟随 EnterWorktree 创建的工作树会话。 |
 | 隔离 Worktree 阻止重定向 Git 命令回主检出 | 受边界约束 | EnterWorktree 进入 Git Worktree 工具 | Git 重定向隔离规则约束 Worktree 会话工具调用。 |
 | Permission prompt comment note field（审批/拒绝时附带备注） | 集成 | 永久审批规则落盘位置与有效期 | 备注字段附着在单次权限审批/拒绝交互上，不改变永久规则落盘范围。 |
+| Capability | instance of | doctor API connectivity section: reachability, HTTP status or error | 类到实例的层级归类关系。 |
+| doctor API connectivity section: reachability, HTTP status or error | 集成 | claude doctor 安装与设置只读诊断 | 连通性诊断属于 doctor 只读诊断能力。 |
+| IntegrationArtifact | instance of | llm_request span: gen_ai usage, model, operation; input_tokens include prompt cache tokens | 类到实例的层级归类关系。 |
+| llm_request span: gen_ai usage, model, operation; input_tokens include prompt cache tokens | 集成 | OTel gen_ai 用量、模型与操作命名事件 | 缓存 token 字段口径挂到既有 gen_ai OTel 事件锚点。 |
+| HookEvent | instance of | PermissionDenied retry:true resends only the originally requested call | 类到实例的层级归类关系。 |
+| PermissionDenied retry:true resends only the originally requested call | 集成 | PermissionDenied 自动模式拒绝事件 | 重试边界属于 PermissionDenied 钩子决策语义。 |
+| Session | instance of | Long conversation resume peak memory improvement | 类到实例的层级归类关系。 |
+| Long conversation resume peak memory improvement | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 | 长会话恢复内存改进挂到会话恢复状态锚点。 |
+| Capability | instance of | Startup memory improvement for MCP servers listing many tools | 类到实例的层级归类关系。 |
+| Startup memory improvement for MCP servers listing many tools | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | MCP 工具清单规模相关启动内存改进挂到 MCP 启动行为锚点。 |
+| HookEvent | instance of | Hook unbounded output freeze and runaway memory fix | 类到实例的层级归类关系。 |
+| Hook unbounded output freeze and runaway memory fix | 受边界约束 | PermissionRequest / PermissionDenied | 无界输出风险受钩子生命周期与资源边界约束。 |
+| Session | instance of | Rewind point freeze after large tracked file rewrite fix | 类到实例的层级归类关系。 |
+| Rewind point freeze after large tracked file rewrite fix | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 回退点冻结修复挂到 /rewind 菜单操作锚点。 |
+| Tool | instance of | MCP task handle ID supports up to 1024 characters | 类到实例的层级归类关系。 |
+| MCP task handle ID supports up to 1024 characters | 集成 | MCP 资源与工具调用 | 任务句柄长度边界属于 MCP 工具调用协议行为。 |
+| Session | instance of | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp | 类到实例的层级归类关系。 |
+| Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp | 集成 | 会话选择器 Session Picker | 历史选择器重复行修复挂到会话选择器锚点。 |
+| Tool | instance of | Code Mode tool input list >4096 items and large Typed Array refusal boundary | 类到实例的层级归类关系。 |
+| Code Mode tool input list >4096 items and large Typed Array refusal boundary | 受边界约束 | Task 任务清单工具组 | 工具输入规模边界约束任务工具调用输入。 |
+| Tool | instance of | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | 类到实例的层级归类关系。 |
+| Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix | 集成 | Grep 文件内容搜索工具 | Grep 输出模式边界修复挂到 Grep 工具锚点。 |
 
 ## 边界规则
 
