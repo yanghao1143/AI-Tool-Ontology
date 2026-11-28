@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2957** 个实例、**5170** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2964** 个实例、**5177** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -300,6 +300,8 @@
 | doc_approvals_observe_mode_policy_preview_and_billing | Approvals observe mode previews policy decisions; reviews and classifier runs are billed | official-public-docs-derived | 策略先以 observe 模式启动，Claude Approvals 检查展示策略将会如何决定；观察模式下的审查与分类器运行同样计入计费。 |
 | doc_self_hosted_e2e_capture_hook_test_runner | Self-hosted E2E capture hook on test runner writes final assistant reply for driver | official-public-docs-derived | 测试 Runner 安装停止钩子，把每回合最终助手回复写入 E2E_REPLY_DIR 下按 session_id 命名的文本文件，供同机测试驱动读取；仅在驱动监听时生效，失败不阻断回合，且只应安装在测试 Runner。 |
 | doc_routine_schedule_trigger | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | proprietary-all-rights-reserved | 官方 scheduled tasks 文档：Schedule 触发器按每小时、夜间、每周等周期运行，也可在指定未来时间单次运行；与按需 API 触发和仓库事件 GitHub 触发分开建模。 |
+| feat_runner_order_to_registered_metric | claude_code_self_hosted_runner_order_to_registered_seconds: runner order to registration accepted | official-public-changelog-entry | Official changelog runner /metrics metric: seconds from work order issued to registration accepted on orchestrator-spawned runners. This is a lifecycle stage duration only and does not rank runner quality or model capability. |
+| feat_runner_order_to_first_session_metric | claude_code_self_hosted_runner_order_to_first_session_seconds: runner order to first session handed over | official-public-changelog-entry | Official changelog runner /metrics metric: seconds from work order to first session handed over on runners started for a session. This metric describes a runner lifecycle stage only. |
 
 ## 核心能力
 
@@ -1410,6 +1412,9 @@
 | entry_2_1_332_computer_use_reduced_context_until_needed | Computer use takes less context until Claude uses it | configuration-documentation | computer use 在 Claude 使用前尽量减少上下文占用。记录公开上下文预算边界，不收录屏幕图像内部编码、视觉模型参数或未公开采集策略。 |
 | entry_2_1_331_code_mode_provider_platform_terminal_support | 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS | official-document-derived-entry | 官方 changelog 2.1.331：Code Mode 在终端会话中支持 Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 与 Claude Platform on AWS。边界：条目只记录交付平台覆盖，不记录模型权重、内部实现或提供商未公开配额。 |
 | entry_2_1_331_workflow_background_shell_mcp_cleanup_after_report | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback | official-document-derived-entry | 官方 changelog 2.1.331：Workflow 代理交还报告后，后台 Shell 与 MCP 服务器有时仍继续运行；该修复覆盖报告交接后的资源清理。边界：只记录代理生命周期清理行为，不暴露进程树、服务器内部结构或未公开调度算法。 |
+| feat_runner_start_dir | Self-hosted runner --start-dir / SELF_HOSTED_RUNNER_START_DIR repository starting directory | official-public-changelog-entry | Official changelog: the self-hosted runner accepts --start-dir and SELF_HOSTED_RUNNER_START_DIR so Claude starts its work in a repository folder; settings and hooks continue to load as without it. The entry records only the public directory-selection contract, not internal runner filesystem or process layout. |
+| feat_plugin_install_json_status_fields | claude plugin install --json commandPrinted and commandFailed install-result status fields | official-public-changelog-entry | Official changelog: commandPrinted is true when the plugin install command wrote to stderr; commandFailed marks an install command that exited with an error, was killed, or timed out. The entry records only the public CLI JSON result boundary. |
+| feat_signin_link_full | CLAUDE_CODE_FULL_SIGN_IN_LINK=1: print the full sign-in link when the short link errors or a script reads values | official-public-changelog-entry | Official changelog: CLAUDE_CODE_FULL_SIGN_IN_LINK=1 prints the full sign-in link when the short link shows an error or a script reads values from it. The boundary covers link presentation only, not auth secrets or internal implementation. |
 
 ## 安全与许可边界
 
@@ -1900,6 +1905,7 @@
 | doc_mod_events_hook_next_retry_answer | Mod event hook can change arguments, retry through next(e), or answer a tool call without next | official-public-documentation-entry | Mod 事件钩子公开三种处置：把修改后的参数传给 next；首结果为 isError 时再次调用 next(e) 重试；直接返回带 result 的对象、不调用 next；内置工具结果形状须遵循工具自身约定。 |
 | doc_hook_locations_settings_project_plugin_and_skill_scope | Hook configuration locations span settings files, plugins and skill/subagent frontmatter | official-public-docs-derived | Hooks 在 JSON 设置文件中定义；插件与技能/子代理 frontmatter 也可按同一格式声明。云端会话不读取本地用户设置；自托管环境运行操作员播种的 Runner 主机钩子及受管设置文件中的钩子。 |
 | doc_orchestrator_spawn_hook_concurrency_timeout | On-demand runner orchestrator spawn-runner hook concurrency and process timeout | official-public-docs-derived | Orchestrator spawn-runner hooks run with a configurable maximum parallel count; the hook process tree terminates after the configured timeout. Default concurrency is 4 and default timeout is 60 seconds; timeout plus the five-second kill grace must remain below expected-spawn seconds. |
+| entry_2_1_332_session_title | SessionStart hookSpecificOutput.sessionTitle: set session title at startup and resume | official-public-changelog-entry | Official changelog: SessionStart hooks can set the session title through hookSpecificOutput.sessionTitle on startup and resume. The entry records the public hook output field and lifecycle point, not hook internals. |
 
 ## MemoryFile
 
@@ -2127,6 +2133,7 @@
 | doc_marketplace_manifest_entry_name_source_description | Marketplace entry fields: name identifier, source location, description and plugin entry rules | official-public-documentation-entry | 官方市场创建文档：市场条目含安装前缀识别用 name、插件获取位置 source、浏览展示 description；字段规则与相对路径来源以 marketplace reference 为准。 |
 | doc_plugin_eval_case_directory_prompt_grader_layout | Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/ | official-public-document | Each eval case is a subdirectory of the plugin's evals directory. It contains a prompt.md, a case.yaml, or both, and at least one grader as graders/<name>.md or a graders entry in case.yaml; a graderless case fails to load. prompt.md frontmatter sets max_turns, timeout_seconds, model, tags and allowed_tools; the prompt body receives the exact user message and @path mentions are not expanded into attachments. |
 | doc_plugin_eval_grader_types_cost_and_weights | Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring | official-public-document | Grader frontmatter selects a type, optional weight and optional arm. regex, tool_used, tool_order and file_exists are computed from transcript and files with no model call; llm and baseline call a judge model and add usage cost. No custom-code grader exists. A grader marked with arm both scores in both with and without arms, while with-only graders are excluded from baseline scoring to keep the two arms comparable. |
+| feat_easel_builtin_mod | Easel: built-in Mod that draws charts on request and under MCP metrics results | proprietary-all-rights-reserved | Official changelog: Easel is a built-in Mod that draws charts when asked and under MCP metrics results; it is available on Pro, Max and, where available, Team and Enterprise on macOS and Linux, and automatic charts can be turned off in /config. The entry preserves the built-in Mod boundary. |
 
 ## Session
 
@@ -7885,6 +7892,13 @@
 | Claude Agent SDK (Python wrapper) | 暴露能力 | ClaudeSDKError: base exception class for all Python Agent SDK errors | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
 | Claude Agent SDK (Python wrapper) | 暴露能力 | ResultError: raised when a query ends with an error result message | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
 | Claude Agent SDK (Python wrapper) | 暴露能力 | AssistantMessageError: optional error carried by an AssistantMessage response | Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。 |
+| Claude Code CLI | 暴露能力 | Self-hosted runner --start-dir / SELF_HOSTED_RUNNER_START_DIR repository starting directory | CLI runner starting-directory capability mounted on the official CLI product. |
+| Claude Code CLI | 暴露能力 | claude plugin install --json commandPrinted and commandFailed install-result status fields | CLI plugin install JSON status fields mounted on the official CLI product. |
+| Runner /healthz 与 /metrics 健康和指标端点 | 暴露能力 | claude_code_self_hosted_runner_order_to_registered_seconds: runner order to registration accepted | Runner /metrics endpoint exposes the order-to-registration lifecycle duration metric. |
+| Runner /healthz 与 /metrics 健康和指标端点 | 暴露能力 | claude_code_self_hosted_runner_order_to_first_session_seconds: runner order to first session handed over | Runner /metrics endpoint exposes the order-to-first-session lifecycle duration metric. |
+| Claude Code CLI | 暴露能力 | CLAUDE_CODE_FULL_SIGN_IN_LINK=1: print the full sign-in link when the short link errors or a script reads values | CLI sign-in link presentation option mounted on the official CLI product. |
+| Create a mod: no Node.js, bundler or build step; session mod folder loads at turn end and reloads on changed turns | 捆绑 | Easel: built-in Mod that draws charts on request and under MCP metrics results | Mod component model groups the built-in Easel Mod as a public changelog feature. |
+| SessionStart / Setup | 暴露能力 | SessionStart hookSpecificOutput.sessionTitle: set session title at startup and resume | SessionStart lifecycle hook exposes the sessionTitle output field on startup and resume. |
 
 ## 边界规则
 

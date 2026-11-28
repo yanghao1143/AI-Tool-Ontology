@@ -6160,10 +6160,14 @@ cc:doc_self_hosted_runner_health_metrics a cc:IntegrationArtifact ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_self_hosted_runner_health_metrics" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_exposes "Runner 对外暴露健康检查与指标采集端点。" ;
+    cc:note_exposes "Runner /metrics endpoint exposes the order-to-first-session lifecycle duration metric.",
+        "Runner /metrics endpoint exposes the order-to-registration lifecycle duration metric.",
+        "Runner 对外暴露健康检查与指标采集端点。" ;
     cc:note_integrates_with "Alert rules consume the documented self-hosted runner and session metric series",
         "Official Prometheus Operator monitoring manifest mounted to the runner/orchestrator metrics endpoint" ;
-    cc:rel_exposes cc:cli_cmd_self_hosted_runner ;
+    cc:rel_exposes cc:cli_cmd_self_hosted_runner,
+        cc:feat_runner_order_to_first_session_metric,
+        cc:feat_runner_order_to_registered_metric ;
     cc:rel_integrates_with cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
         cc:doc_self_hosted_podmonitor_manifest ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
@@ -20814,6 +20818,8 @@ cc:doc_mod_create_self_contained_component a cc:Plugin ;
     cc:attribute_documentation_status "official public documentation" ;
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/create.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_bundles "Mod component model groups the built-in Easel Mod as a public changelog feature." ;
+    cc:rel_bundles cc:feat_easel_builtin_mod ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/create.md" .
 
 cc:doc_mod_events_hook_next_retry_answer a cc:HookEvent ;
@@ -21393,6 +21399,14 @@ cc:doc_sdk_programmatic_agent_definition_agents_param a cc:AgentSDK ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:doc_sdk_python_assistant_message_error a cc:AgentSDK ;
+    rdfs:label "AssistantMessageError: optional error carried by an AssistantMessage response" ;
+    rdfs:comment "AssistantMessageError 是 AssistantMessage 响应携带的可选错误类型；本条只记录公开消息错误字段边界，不记录错误原因归因或模型输出修复内部流程。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
 cc:doc_sdk_python_claude_sdk_client a cc:AgentSDK ;
     rdfs:label "ClaudeSDKClient: Python Agent SDK client passed to client.query()" ;
     rdfs:comment "The Python SDK opens a ClaudeSDKClient and sends each message through client.query(). Text messages use a string; image messages use an async generator yielding user-message dictionaries." ;
@@ -21400,6 +21414,158 @@ cc:doc_sdk_python_claude_sdk_client a cc:AgentSDK ;
     cc:attribute_topic "agent-sdk-message" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
+
+cc:doc_sdk_python_claude_sdk_error a cc:AgentSDK ;
+    rdfs:label "ClaudeSDKError: base exception class for all Python Agent SDK errors" ;
+    rdfs:comment "ClaudeSDKError 是 Python Agent SDK 所有错误的基类；本条只记录公开异常基类边界，不记录错误分类、重试策略或内部栈处理。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_content_block_union a cc:AgentSDK ;
+    rdfs:label "ContentBlock: union type of all SDK response content blocks" ;
+    rdfs:comment "ContentBlock 是 Python Agent SDK 响应内容块的联合类型；本条只记录公开联合类型边界，不记录模型生成内容或内部序列化算法。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_mcp_http_server_config a cc:AgentSDK ;
+    rdfs:label "McpHttpServerConfig: HTTP MCP server URL and headers configuration" ;
+    rdfs:comment "McpHttpServerConfig 描述 HTTP MCP 服务器的 URL 与请求头配置；本条只记录公开配置字段，不记录认证头注入或网络隔离内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_mcp_sdk_server_config a cc:AgentSDK ;
+    rdfs:label "McpSdkServerConfig: in-process SDK MCP server name and hosted instance configuration" ;
+    rdfs:comment "McpSdkServerConfig 描述宿主应用内进程 MCP 服务器的名称与实例；本条只记录公开配置类型，不记录进程内工具注册或消息转发内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_mcp_server_config_union a cc:AgentSDK ;
+    rdfs:label "McpServerConfig: union of stdio, SSE, HTTP and in-process SDK MCP server configurations" ;
+    rdfs:comment "McpServerConfig 聚合 stdio、SSE、HTTP 与进程内 SDK MCP 服务器配置；本条只记录公开配置联合类型，不记录服务器鉴权、进程生命周期或协议内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_mcp_sse_server_config a cc:AgentSDK ;
+    rdfs:label "McpSSEServerConfig: SSE MCP server URL and headers configuration" ;
+    rdfs:comment "McpSSEServerConfig 描述 SSE MCP 服务器的 URL 与请求头配置；本条只记录公开配置字段，不记录连接重连或传输内部机制。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_mcp_stdio_server_config a cc:AgentSDK ;
+    rdfs:label "McpStdioServerConfig: stdio MCP server command, args and environment configuration" ;
+    rdfs:comment "McpStdioServerConfig 描述标准输入输出 MCP 服务器的命令、参数与环境变量配置；本条只记录公开配置字段边界。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_process_error a cc:AgentSDK ;
+    rdfs:label "ProcessError: raised when the Claude Code process fails" ;
+    rdfs:comment "ProcessError 在 Claude Code 进程失败时抛出；本条只记录公开异常类型及其退出码、标准错误边界，不记录进程崩溃诊断内部流程。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_rate_limit_event a cc:AgentSDK ;
+    rdfs:label "RateLimitEvent: emitted when rate-limit status changes in the SDK message stream" ;
+    rdfs:comment "RateLimitEvent 在 SDK 消息流中报告限流状态变化；本条只记录公开事件类型与状态边界，不记录限流策略、配额计算或服务端判定内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_rate_limit_info a cc:AgentSDK ;
+    rdfs:label "RateLimitInfo: current rate-limit state carried by RateLimitEvent" ;
+    rdfs:comment "RateLimitInfo 承载 RateLimitEvent 的当前限流状态；本条只记录公开状态结构，不推断配额窗口、刷新规则或服务端账户策略。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_result_error a cc:AgentSDK ;
+    rdfs:label "ResultError: raised when a query ends with an error result message" ;
+    rdfs:comment "ResultError 在单次 query() 以错误结果消息结束时抛出；本条只记录公开异常类型边界，不记录结果消息解析或错误恢复内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_sandbox_network_config a cc:AgentSDK ;
+    rdfs:label "SandboxNetworkConfig: network-specific sandbox configuration" ;
+    rdfs:comment "SandboxNetworkConfig 描述沙箱网络专项配置；本条只记录公开配置结构，不记录网络命名空间、代理或策略合并内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_sandbox_settings a cc:AgentSDK ;
+    rdfs:label "SandboxSettings: programmatic command sandbox behavior configuration" ;
+    rdfs:comment "SandboxSettings 是 Python Agent SDK 可编程命令沙箱行为配置；本条只记录公开配置边界，不记录沙箱系统调用拦截、隔离内核或权限校验内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_task_budget a cc:AgentSDK ;
+    rdfs:label "TaskBudget: API-side token budget used with the SDK task_budget option" ;
+    rdfs:comment "TaskBudget 是与 ClaudeAgentOptions.task_budget 配合使用的 API 侧令牌预算类型；本条只记录公开预算配置边界，不记录预算分配或模型调度内部算法。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_task_usage a cc:AgentSDK ;
+    rdfs:label "TaskUsage: token, tool-call and timing data for a background task" ;
+    rdfs:comment "TaskUsage 记录后台任务的令牌、工具调用次数与耗时数据；本条只记录公开用量结构，不记录任务排队、调度或资源回收内部流程。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_text_block a cc:AgentSDK ;
+    rdfs:label "TextBlock: plain-text response content block" ;
+    rdfs:comment "TextBlock 承载响应中的纯文本内容块；属于公开消息内容结构，不记录文本生成、截断或缓存内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_thinking_block a cc:AgentSDK ;
+    rdfs:label "ThinkingBlock: reasoning/thinking response content block" ;
+    rdfs:comment "ThinkingBlock 承载响应中的思考内容块；本条只记录公开块类型，不推断推理预算、模型策略或未公开提示词。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_tool_result_block a cc:AgentSDK ;
+    rdfs:label "ToolResultBlock: tool execution result content block" ;
+    rdfs:comment "ToolResultBlock 表示工具执行结果内容块；本条只记录公开结果块结构，不记录权限判定、沙箱隔离或错误恢复内部流程。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_tool_use_block a cc:AgentSDK ;
+    rdfs:label "ToolUseBlock: tool-call request content block" ;
+    rdfs:comment "ToolUseBlock 表示响应中的工具调用请求块；本条只记录公开工具调用块结构，不记录工具执行结果之外的内部调度细节。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
 
 cc:doc_sdk_query_step_session_usage_scope a cc:AgentSDK ;
     rdfs:label "Usage scope separates query() call, step request/response cycle and resumed session" ;
@@ -22483,6 +22649,14 @@ cc:entry_2_1_332_remote_control_compaction_idle_status a cc:Session ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_session_title a cc:HookEvent ;
+    rdfs:label "SessionStart hookSpecificOutput.sessionTitle: set session title at startup and resume" ;
+    rdfs:comment "Official changelog: SessionStart hooks can set the session title through hookSpecificOutput.sessionTitle on startup and resume. The entry records the public hook output field and lifecycle point, not hook internals." ;
+    cc:attribute_origin "official-changelog" ;
+    cc:attribute_topic "sessionstart-session-title" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_332_stats_large_damaged_transcript_input_lag_freeze a cc:Session ;
     rdfs:label "/stats lag and transcript-keyboard freeze fixed for transcripts holding many damaged lines" ;
     rdfs:comment "Official changelog fix: resuming a session and /stats could freeze for seconds when a transcript held many damaged lines; keys also lagged while /stats read large transcripts, and debug logging with a language server flooding stderr worsened the lag. The entry records transcript corruption and diagnostic-volume performance boundary." ;
@@ -22829,6 +23003,14 @@ cc:feat_desktop_policy_blocks a cc:PermissionMode ;
     cc:note_constrained_by "策略键约束桌面会话权限边界" ;
     cc:rel_constrained_by cc:perm_plan .
 
+cc:feat_easel_builtin_mod a cc:Plugin ;
+    rdfs:label "Easel: built-in Mod that draws charts on request and under MCP metrics results" ;
+    rdfs:comment "Official changelog: Easel is a built-in Mod that draws charts when asked and under MCP metrics results; it is available on Pro, Max and, where available, Team and Enterprise on macOS and Linux, and automatic charts can be turned off in /config. The entry preserves the built-in Mod boundary." ;
+    cc:attribute_origin "official-changelog" ;
+    cc:attribute_topic "easel-builtin-mod" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:feat_gateway_bedrock_role a cc:ModelService ;
     rdfs:label "网关 Bedrock assume_role 跨账号 IAM 角色" ;
     rdfs:comment "Claude apps gateway Bedrock 上游经 STS 假定 IAM 角色调用 Bedrock，可跨 AWS 账号；可选每开发者一个会话" ;
@@ -22907,12 +23089,52 @@ cc:feat_plugin_configure a cc:Plugin ;
     cc:note_integrates_with "配置命令作用于插件打包体系" ;
     cc:rel_integrates_with cc:plugin_bundle .
 
+cc:feat_plugin_install_json_status_fields a cc:Capability ;
+    rdfs:label "claude plugin install --json commandPrinted and commandFailed install-result status fields" ;
+    rdfs:comment "Official changelog: commandPrinted is true when the plugin install command wrote to stderr; commandFailed marks an install command that exited with an error, was killed, or timed out. The entry records only the public CLI JSON result boundary." ;
+    cc:attribute_origin "official-changelog" ;
+    cc:attribute_topic "plugin-install-json-status-fields" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_runner_order_to_first_session_metric a cc:CIIntegration ;
+    rdfs:label "claude_code_self_hosted_runner_order_to_first_session_seconds: runner order to first session handed over" ;
+    rdfs:comment "Official changelog runner /metrics metric: seconds from work order to first session handed over on runners started for a session. This metric describes a runner lifecycle stage only." ;
+    cc:attribute_origin "official-changelog" ;
+    cc:attribute_topic "runner-order-to-first-session-metric" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_runner_order_to_registered_metric a cc:CIIntegration ;
+    rdfs:label "claude_code_self_hosted_runner_order_to_registered_seconds: runner order to registration accepted" ;
+    rdfs:comment "Official changelog runner /metrics metric: seconds from work order issued to registration accepted on orchestrator-spawned runners. This is a lifecycle stage duration only and does not rank runner quality or model capability." ;
+    cc:attribute_origin "official-changelog" ;
+    cc:attribute_topic "runner-order-to-registered-metric" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_runner_start_dir a cc:Capability ;
+    rdfs:label "Self-hosted runner --start-dir / SELF_HOSTED_RUNNER_START_DIR repository starting directory" ;
+    rdfs:comment "Official changelog: the self-hosted runner accepts --start-dir and SELF_HOSTED_RUNNER_START_DIR so Claude starts its work in a repository folder; settings and hooks continue to load as without it. The entry records only the public directory-selection contract, not internal runner filesystem or process layout." ;
+    cc:attribute_origin "official-changelog" ;
+    cc:attribute_topic "self-hosted-runner-start-dir" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:feat_set_model_mid_session a cc:Capability ;
     rdfs:label "会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复" ;
     rdfs:comment "SDK setModel 等 set_model 请求切换模型后，新模型应正确应用输出 token 上限与自动压缩窗口，而非沿用内置默认值。" ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_integrates_with "模型切换行为经 Agent SDK 暴露" ;
     cc:rel_integrates_with cc:agent_sdk_typescript .
+
+cc:feat_signin_link_full a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_FULL_SIGN_IN_LINK=1: print the full sign-in link when the short link errors or a script reads values" ;
+    rdfs:comment "Official changelog: CLAUDE_CODE_FULL_SIGN_IN_LINK=1 prints the full sign-in link when the short link shows an error or a script reads values from it. The boundary covers link presentation only, not auth secrets or internal implementation." ;
+    cc:attribute_origin "official-changelog" ;
+    cc:attribute_topic "full-sign-in-link" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:feat_sonnet_5_5_model a cc:ModelService ;
     rdfs:label "Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目" ;
@@ -27612,7 +27834,9 @@ cc:hook_session_start a cc:HookEvent ;
     rdfs:label "SessionStart / Setup" ;
     rdfs:comment "会话开始或恢复时触发；Setup 对应 --init-only/--init/--maintenance 的一次性准备" ;
     cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "SessionStart lifecycle hook exposes the sessionTitle output field on startup and resume." ;
     cc:note_integrates_with "会话开始/恢复事件与 transcript 状态衔接" ;
+    cc:rel_exposes cc:entry_2_1_332_session_title ;
     cc:rel_integrates_with cc:session_transcript .
 
 cc:perm_rule_deny a cc:PermissionMode ;
@@ -27687,6 +27911,7 @@ cc:agent_sdk_python a cc:AgentSDK ;
     cc:note_depends_on "代理执行需要模型服务" ;
     cc:note_exposes "Python Agent SDK exposes rewind_files() alongside the captured checkpoint UUID restore pattern.",
         "Python Agent SDK exposes the SessionStore adapter capability",
+        "Python Agent SDK 公开 API 类型挂载；仅记录官方参考文档可见结构与边界。",
         "Python SDK agent loop documents turn lifecycle, final-turn counting and turn/spend limits",
         "Python SDK 宿主共享同一内置子代理禁用开关边界；关系挂载到两个既有 SDK 实现。",
         "Python SDK 挂载 ClaudeAgentOptions 配置入口。",
@@ -27703,6 +27928,26 @@ cc:agent_sdk_python a cc:AgentSDK ;
         cc:doc_sdk_file_checkpoint_rewind_method,
         cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
         cc:doc_sdk_migration_python_options_type_rename,
+        cc:doc_sdk_python_assistant_message_error,
+        cc:doc_sdk_python_claude_sdk_error,
+        cc:doc_sdk_python_content_block_union,
+        cc:doc_sdk_python_mcp_http_server_config,
+        cc:doc_sdk_python_mcp_sdk_server_config,
+        cc:doc_sdk_python_mcp_server_config_union,
+        cc:doc_sdk_python_mcp_sse_server_config,
+        cc:doc_sdk_python_mcp_stdio_server_config,
+        cc:doc_sdk_python_process_error,
+        cc:doc_sdk_python_rate_limit_event,
+        cc:doc_sdk_python_rate_limit_info,
+        cc:doc_sdk_python_result_error,
+        cc:doc_sdk_python_sandbox_network_config,
+        cc:doc_sdk_python_sandbox_settings,
+        cc:doc_sdk_python_task_budget,
+        cc:doc_sdk_python_task_usage,
+        cc:doc_sdk_python_text_block,
+        cc:doc_sdk_python_thinking_block,
+        cc:doc_sdk_python_tool_result_block,
+        cc:doc_sdk_python_tool_use_block,
         cc:doc_sdk_sessionstore_external_adapter ;
     cc:rel_implements cc:claude_code_cli ;
     cc:rel_integrates_with cc:mcp_python_sdk ;
@@ -28270,65 +28515,6 @@ cc:MemoryFile a owl:Class ;
         cc:setting_pr_status_footer_enabled,
         cc:settings_state_dotclaude .
 
-cc:CIIntegration a owl:Class ;
-    rdfs:label "CI/自动化集成" ;
-    cc:rel_instance_of cc:approvals_custom_classifier,
-        cc:approvals_policy_consumes_review_result,
-        cc:ci_action_params,
-        cc:ci_code_review_service,
-        cc:ci_gitlab_pipeline,
-        cc:ci_mode_automation,
-        cc:ci_mode_interactive,
-        cc:ci_schedule_run,
-        cc:ci_trigger_human_actor,
-        cc:ci_trigger_write_access,
-        cc:claude_code_action,
-        cc:cli_flag_ultrareview_no_post,
-        cc:cmd_install_github_app,
-        cc:doc_action_beta_to_v1_upgrade,
-        cc:doc_action_mode_detection_boundary,
-        cc:doc_action_organization_rollout_secret_scope,
-        cc:doc_approvals_earlier_approval_reuse_after_push,
-        cc:doc_approvals_observe_mode_policy_preview_and_billing,
-        cc:doc_approvals_policy_size_count_and_pr_limits,
-        cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries,
-        cc:doc_approvals_strictest_verdict_selection,
-        cc:doc_claude_approvals_check,
-        cc:doc_github_app_shared_permissions,
-        cc:doc_gitlab_agent_platform_workload_identity,
-        cc:doc_gitlab_mr_issue_project_aware_behavior,
-        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
-        cc:doc_routine_api_trigger,
-        cc:doc_routine_github_trigger,
-        cc:doc_routine_schedule_trigger,
-        cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
-        cc:doc_self_hosted_e2e_capture_hook_test_runner,
-        cc:doc_ship_enterprise_fork_pr_opening_boundary,
-        cc:doc_ultrareview_github_pr_mode,
-        cc:doc_ultrareview_noninteractive_cli_subcommand,
-        cc:doc_worktree_pr_mr_head_branch_input,
-        cc:entry_2_1_289_code_review_pr_fetch_retry,
-        cc:entry_2_1_311_review_retry_exhausted_no_automatic_review,
-        cc:entry_2_1_311_review_session_start_transient_fault_retry,
-        cc:entry_2_1_312_review_late_push_current_commit,
-        cc:entry_2_1_319_review_unlink_org_all_repositories_off,
-        cc:entry_2_1_323_review_cost_csv_download,
-        cc:entry_2_1_332_runner_configure_git_hung_git_version_path,
-        cc:entry_runner_registration_lifecycle_metrics,
-        cc:feat_cloud_runner_stop_queued_cancel,
-        cc:fix_runner_resume_preserves_task_list,
-        cc:fix_self_hosted_runner_git_hooks_policy,
-        cc:fix_self_hosted_runner_git_includeif_clone,
-        cc:github_action_trigger_phrase_separation,
-        cc:local_review_comment_pr_mr_posting,
-        cc:review_org_wide_coverage_eligibility,
-        cc:review_runs_after_every_push,
-        cc:review_runs_manual_comment_command,
-        cc:review_runs_once_after_pr_creation,
-        cc:review_setup_github_org_owner_app_install,
-        cc:review_setup_owner_role_requirement,
-        cc:review_setup_repository_write_access .
-
 cc:Protocol a owl:Class ;
     rdfs:label "协议/标准" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
@@ -28388,6 +28574,67 @@ cc:Protocol a owl:Class ;
         cc:mcp_transport_stdio,
         cc:mcp_type_sdk_host,
         cc:proto_a2a .
+
+cc:CIIntegration a owl:Class ;
+    rdfs:label "CI/自动化集成" ;
+    cc:rel_instance_of cc:approvals_custom_classifier,
+        cc:approvals_policy_consumes_review_result,
+        cc:ci_action_params,
+        cc:ci_code_review_service,
+        cc:ci_gitlab_pipeline,
+        cc:ci_mode_automation,
+        cc:ci_mode_interactive,
+        cc:ci_schedule_run,
+        cc:ci_trigger_human_actor,
+        cc:ci_trigger_write_access,
+        cc:claude_code_action,
+        cc:cli_flag_ultrareview_no_post,
+        cc:cmd_install_github_app,
+        cc:doc_action_beta_to_v1_upgrade,
+        cc:doc_action_mode_detection_boundary,
+        cc:doc_action_organization_rollout_secret_scope,
+        cc:doc_approvals_earlier_approval_reuse_after_push,
+        cc:doc_approvals_observe_mode_policy_preview_and_billing,
+        cc:doc_approvals_policy_size_count_and_pr_limits,
+        cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries,
+        cc:doc_approvals_strictest_verdict_selection,
+        cc:doc_claude_approvals_check,
+        cc:doc_github_app_shared_permissions,
+        cc:doc_gitlab_agent_platform_workload_identity,
+        cc:doc_gitlab_mr_issue_project_aware_behavior,
+        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
+        cc:doc_routine_api_trigger,
+        cc:doc_routine_github_trigger,
+        cc:doc_routine_schedule_trigger,
+        cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
+        cc:doc_self_hosted_e2e_capture_hook_test_runner,
+        cc:doc_ship_enterprise_fork_pr_opening_boundary,
+        cc:doc_ultrareview_github_pr_mode,
+        cc:doc_ultrareview_noninteractive_cli_subcommand,
+        cc:doc_worktree_pr_mr_head_branch_input,
+        cc:entry_2_1_289_code_review_pr_fetch_retry,
+        cc:entry_2_1_311_review_retry_exhausted_no_automatic_review,
+        cc:entry_2_1_311_review_session_start_transient_fault_retry,
+        cc:entry_2_1_312_review_late_push_current_commit,
+        cc:entry_2_1_319_review_unlink_org_all_repositories_off,
+        cc:entry_2_1_323_review_cost_csv_download,
+        cc:entry_2_1_332_runner_configure_git_hung_git_version_path,
+        cc:entry_runner_registration_lifecycle_metrics,
+        cc:feat_cloud_runner_stop_queued_cancel,
+        cc:feat_runner_order_to_first_session_metric,
+        cc:feat_runner_order_to_registered_metric,
+        cc:fix_runner_resume_preserves_task_list,
+        cc:fix_self_hosted_runner_git_hooks_policy,
+        cc:fix_self_hosted_runner_git_includeif_clone,
+        cc:github_action_trigger_phrase_separation,
+        cc:local_review_comment_pr_mr_posting,
+        cc:review_org_wide_coverage_eligibility,
+        cc:review_runs_after_every_push,
+        cc:review_runs_manual_comment_command,
+        cc:review_runs_once_after_pr_creation,
+        cc:review_setup_github_org_owner_app_install,
+        cc:review_setup_owner_role_requirement,
+        cc:review_setup_repository_write_access .
 
 cc:ModelService a owl:Class ;
     rdfs:label "模型与托管服务" ;
@@ -28467,6 +28714,9 @@ cc:claude_code_cli a cc:Product ;
         "权限审批、沙箱、目录与网络边界" ;
     cc:note_depends_on "运行时调用 Claude 模型服务或云模型通道" ;
     cc:note_exposes "CLI interactive sessions expose OSC 7501 working/waiting/done status to supporting terminals",
+        "CLI plugin install JSON status fields mounted on the official CLI product.",
+        "CLI runner starting-directory capability mounted on the official CLI product.",
+        "CLI sign-in link presentation option mounted on the official CLI product.",
         "Capability anchor: CLI exposes the public execution-environment workflow distinction",
         "Capability anchor: accessible project, terminal, Git state, memory and extension set",
         "Capability anchor: interactive interrupt and queued correction controls",
@@ -28511,7 +28761,10 @@ cc:claude_code_cli a cc:Product ;
         cc:doc_fast_mode_speed_configuration_same_model,
         cc:doc_interrupt_and_queued_steering,
         cc:doc_runtime_error_reference_surface_scope,
-        cc:doc_terminal_os7501_session_status_protocol ;
+        cc:doc_terminal_os7501_session_status_protocol,
+        cc:feat_plugin_install_json_status_fields,
+        cc:feat_runner_start_dir,
+        cc:feat_signin_link_full ;
     cc:rel_exposes_surface cc:doc_claude_code_interface_list ;
     cc:rel_integrates_with cc:ch_plugin_marketplace_error_plain_words_and_dependency_listing,
         cc:claude_code_ide_extensions,
@@ -28564,6 +28817,18 @@ cc:model_service_claude a cc:ModelService ;
     cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
     cc:source "https://www.anthropic.com/claude-code" .
 
+cc:plugin_bundle a cc:Plugin ;
+    rdfs:label "插件打包单元" ;
+    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_bundles "插件可携带 Hooks 配置",
+        "插件打包技能、代理、Hooks、MCP Server",
+        "插件概念挂载到既有插件打包单元" ;
+    cc:rel_bundles cc:doc_marketplace_manifest_entry_name_source_description,
+        cc:doc_mod_create_self_contained_component,
+        cc:hook_lifecycle,
+        cc:skill_workflow .
+
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;
     cc:rel_instance_of cc:ch_plugin_marketplace_error_plain_words_and_dependency_listing,
@@ -28586,6 +28851,7 @@ cc:Plugin a owl:Class ;
         cc:entry_2_1_329_marketplace_auto_update_status_row,
         cc:entry_2_1_332_plugin_cache_temp_folders_copied_into_place,
         cc:entry_2_1_332_plugin_manage_installed_version_row,
+        cc:feat_easel_builtin_mod,
         cc:feat_plugin_configure,
         cc:feat_plugin_install_config,
         cc:feat_plugin_npm_pack_ignore_scripts_integrity,
@@ -28636,18 +28902,6 @@ cc:Plugin a owl:Class ;
         cc:setting_plugin_configs,
         cc:setting_plugin_suggestion_marketplaces,
         cc:setting_plugin_trust_message .
-
-cc:plugin_bundle a cc:Plugin ;
-    rdfs:label "插件打包单元" ;
-    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_bundles "插件可携带 Hooks 配置",
-        "插件打包技能、代理、Hooks、MCP Server",
-        "插件概念挂载到既有插件打包单元" ;
-    cc:rel_bundles cc:doc_marketplace_manifest_entry_name_source_description,
-        cc:doc_mod_create_self_contained_component,
-        cc:hook_lifecycle,
-        cc:skill_workflow .
 
 cc:Skill a owl:Class ;
     rdfs:label "Skill" ;
@@ -29021,6 +29275,7 @@ cc:HookEvent a owl:Class ;
         cc:entry_2_1_332_hook_output_infinite_memory_freeze_fix,
         cc:entry_2_1_332_hook_wildcard_pattern_long_command_freeze,
         cc:entry_2_1_332_pretooluse_ask_reason_terminal_file_tools,
+        cc:entry_2_1_332_session_title,
         cc:entry_2_1_332_unread_subagent_report_background_ctrl_c,
         cc:feat_idle_prompt_hook_background,
         cc:feat_instructions_loaded_agent_fields,
@@ -29093,6 +29348,47 @@ cc:HookEvent a owl:Class ;
         cc:mod_event_middleware_observe_rewrite_answer,
         cc:subagent_stop_parent_scoped_task_arrays .
 
+cc:mcp_protocol a cc:Protocol ;
+    rdfs:label "Model Context Protocol (MCP)" ;
+    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
+    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
+    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
+    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
+    cc:licenseStatus "open-standard-license-transition" ;
+    cc:note_connects_via "MCP 协议分组挂载批量重连/禁用命令排除未启用内置服务器的计数边界条目。",
+        "协议类概念挂载到协议分组" ;
+    cc:note_constrained_by "Organization ask rule constrains how MCP connector tools are approved" ;
+    cc:note_integrates_with "Capability anchor: headless MCP authentication state correction attaches to MCP protocol",
+        "Capability anchor: headless transient MCP connect retry attaches to MCP protocol",
+        "MCP anchor: idle no-progress abort window and excluded server classes.",
+        "MCP anchor: slow-call automatic backgrounding threshold.",
+        "MCP anchor: stdio server startup environment isolation.",
+        "MCP task anchor: keep interactive wait behavior under this switch.",
+        "MCP 协议节点挂载本地 stdio 服务器连接批量尺寸条目。",
+        "MCP 协议节点挂载远程服务器连接批量尺寸条目。",
+        "Protocol anchor: MCP version-change reconnect fix attaches to MCP protocol" ;
+    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
+        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
+    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
+    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
+        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
+        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
+        cc:doc_env_mcp_local_connection_batch_size,
+        cc:doc_env_mcp_remote_connection_batch_size,
+        cc:env_mcp_allowlist_environment,
+        cc:env_mcp_auto_background_ms,
+        cc:env_mcp_disable_task_background,
+        cc:env_mcp_tool_idle_timeout ;
+    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
+        "https://pypi.org/project/mcp/1.7.0/" .
+
+cc:boundary_permission_sandbox a cc:SecurityBoundary ;
+    rdfs:label "权限与沙箱边界" ;
+    rdfs:comment "权限模式、审批闸门、Bash 沙箱、文件系统与网络隔离、工作目录边界。" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_constrained_by "本地/CI 权限闸门限制网络访问范围" ;
+    cc:rel_constrained_by cc:boundary_network .
+
 cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
     cc:rel_instance_of cc:agent_sdk_python,
@@ -29125,11 +29421,31 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_migration_python_options_type_rename,
         cc:doc_sdk_per_step_message_usage_dedup,
         cc:doc_sdk_programmatic_agent_definition_agents_param,
+        cc:doc_sdk_python_assistant_message_error,
         cc:doc_sdk_python_claude_sdk_client,
+        cc:doc_sdk_python_claude_sdk_error,
+        cc:doc_sdk_python_content_block_union,
+        cc:doc_sdk_python_mcp_http_server_config,
+        cc:doc_sdk_python_mcp_sdk_server_config,
+        cc:doc_sdk_python_mcp_server_config_union,
+        cc:doc_sdk_python_mcp_sse_server_config,
+        cc:doc_sdk_python_mcp_stdio_server_config,
+        cc:doc_sdk_python_process_error,
+        cc:doc_sdk_python_rate_limit_event,
+        cc:doc_sdk_python_rate_limit_info,
+        cc:doc_sdk_python_result_error,
+        cc:doc_sdk_python_sandbox_network_config,
+        cc:doc_sdk_python_sandbox_settings,
         cc:doc_sdk_python_sdk_mcp_tool_return_type,
         cc:doc_sdk_python_system_prompt_custom,
         cc:doc_sdk_python_system_prompt_file,
         cc:doc_sdk_python_system_prompt_preset,
+        cc:doc_sdk_python_task_budget,
+        cc:doc_sdk_python_task_usage,
+        cc:doc_sdk_python_text_block,
+        cc:doc_sdk_python_thinking_block,
+        cc:doc_sdk_python_tool_result_block,
+        cc:doc_sdk_python_tool_use_block,
         cc:doc_sdk_python_tools_preset,
         cc:doc_sdk_query_step_session_usage_scope,
         cc:doc_sdk_result_message_cumulative_estimate,
@@ -29207,47 +29523,6 @@ cc:AgentSDK a owl:Class ;
         cc:sdk_stream_response,
         cc:sdk_structured_output,
         cc:sdk_todos_track .
-
-cc:mcp_protocol a cc:Protocol ;
-    rdfs:label "Model Context Protocol (MCP)" ;
-    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
-    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
-    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
-    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
-    cc:licenseStatus "open-standard-license-transition" ;
-    cc:note_connects_via "MCP 协议分组挂载批量重连/禁用命令排除未启用内置服务器的计数边界条目。",
-        "协议类概念挂载到协议分组" ;
-    cc:note_constrained_by "Organization ask rule constrains how MCP connector tools are approved" ;
-    cc:note_integrates_with "Capability anchor: headless MCP authentication state correction attaches to MCP protocol",
-        "Capability anchor: headless transient MCP connect retry attaches to MCP protocol",
-        "MCP anchor: idle no-progress abort window and excluded server classes.",
-        "MCP anchor: slow-call automatic backgrounding threshold.",
-        "MCP anchor: stdio server startup environment isolation.",
-        "MCP task anchor: keep interactive wait behavior under this switch.",
-        "MCP 协议节点挂载本地 stdio 服务器连接批量尺寸条目。",
-        "MCP 协议节点挂载远程服务器连接批量尺寸条目。",
-        "Protocol anchor: MCP version-change reconnect fix attaches to MCP protocol" ;
-    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
-        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
-    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
-    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
-        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
-        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
-        cc:doc_env_mcp_local_connection_batch_size,
-        cc:doc_env_mcp_remote_connection_batch_size,
-        cc:env_mcp_allowlist_environment,
-        cc:env_mcp_auto_background_ms,
-        cc:env_mcp_disable_task_background,
-        cc:env_mcp_tool_idle_timeout ;
-    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
-        "https://pypi.org/project/mcp/1.7.0/" .
-
-cc:boundary_permission_sandbox a cc:SecurityBoundary ;
-    rdfs:label "权限与沙箱边界" ;
-    rdfs:comment "权限模式、审批闸门、Bash 沙箱、文件系统与网络隔离、工作目录边界。" ;
-    cc:licenseStatus "boundary-or-capability-derived" ;
-    cc:note_constrained_by "本地/CI 权限闸门限制网络访问范围" ;
-    cc:rel_constrained_by cc:boundary_network .
 
 cc:Session a owl:Class ;
     rdfs:label "Session" ;
@@ -30719,6 +30994,7 @@ cc:Capability a owl:Class ;
         cc:feat_plugin_code_pane_large_file_layout,
         cc:feat_plugin_dir_error_path,
         cc:feat_plugin_eval,
+        cc:feat_plugin_install_json_status_fields,
         cc:feat_plugin_json_flags,
         cc:feat_plugin_live_reload,
         cc:feat_plugin_options_form,
@@ -30736,6 +31012,7 @@ cc:Capability a owl:Class ;
         cc:feat_runner_drain_marker,
         cc:feat_runner_gh_api_fallback,
         cc:feat_runner_remove_session_state,
+        cc:feat_runner_start_dir,
         cc:feat_sdk_deferred_tool_recovery,
         cc:feat_send_message_summary,
         cc:feat_send_now_key,
@@ -30744,6 +31021,7 @@ cc:Capability a owl:Class ;
         cc:feat_session_save_partial_warning,
         cc:feat_set_model_mid_session,
         cc:feat_should_know_note_attribution,
+        cc:feat_signin_link_full,
         cc:feat_skills_from_mcp_beta,
         cc:feat_slack_guest_scope,
         cc:feat_slack_progress_cap,
