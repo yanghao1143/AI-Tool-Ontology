@@ -21361,6 +21361,72 @@
         ],
         "area": "agent-sdk-selection"
       }
+    },
+    {
+      "id": "doc_setting_prompt_cache_ttl",
+      "class": "Capability",
+      "label": "promptCacheTtl：主对话提示缓存保留时长设置",
+      "license_status": "official-public-docs-derived",
+      "summary": "promptCacheTtl 允许 API-key 与云提供商用户把主对话提示缓存保持在 1 小时；默认短 TTL 场景下主对话与子代理分别按配置口径统计缓存保留边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "setting_key": "promptCacheTtl",
+        "example_value": "1h",
+        "scope": "main-conversation-prompt-cache"
+      }
+    },
+    {
+      "id": "doc_setting_subagent_prompt_cache_ttl",
+      "class": "Capability",
+      "label": "subagentPromptCacheTtl：子代理提示缓存保留时长设置",
+      "license_status": "official-public-docs-derived",
+      "summary": "子代理提示缓存默认按较短时长保留；subagentPromptCacheTtl 可设为 1h 延长保留，1 小时缓存写入在 API 侧按更高费率计费，本体只记录设置边界不固化账单金额。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/agent-teams",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "setting_key": "subagentPromptCacheTtl",
+        "example_value": "1h",
+        "scope": "subagent-prompt-cache"
+      }
+    },
+    {
+      "id": "doc_hook_updated_input_validation",
+      "class": "HookEvent",
+      "label": "Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用",
+      "license_status": "official-public-docs-derived",
+      "summary": "PreToolUse 与 PermissionRequest Hook 返回的 updatedInput 按 Claude 自身输入规则校验；未知键被移除，工具拒绝的输入会导致调用被拒绝；该字段用于改写工具参数，不替代权限审批。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "field": "updatedInput",
+        "validated_input_scope": [
+          "PreToolUse",
+          "PermissionRequest"
+        ]
+      }
+    },
+    {
+      "id": "doc_hook_disable_all_hooks_managed_hierarchy",
+      "class": "SecurityBoundary",
+      "label": "disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook",
+      "license_status": "official-public-docs-derived",
+      "summary": "disableAllHooks 开关受托管设置层级约束；非托管用户设置不能禁用组织策略下发的托管 Hook。该边界区分个人 Hook 关闭权限与组织策略强制 Hook。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "setting_key": "disableAllHooks",
+        "hierarchy": "managed-settings"
+      }
     }
   ],
   "relations": [
@@ -51198,6 +51264,96 @@
       "target_id": "managed_agents",
       "target_label": "Managed Agents 托管代理",
       "channel_or_note": "条目描述 Managed Agents 在 SDK/CLI/Client SDK 选型中的运行主体边界"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_prompt_cache_ttl",
+      "target_label": "promptCacheTtl：主对话提示缓存保留时长设置",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_setting_subagent_prompt_cache_ttl",
+      "target_label": "subagentPromptCacheTtl：子代理提示缓存保留时长设置",
+      "source_label": "Capability",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_hook_updated_input_validation",
+      "target_label": "Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用",
+      "source_label": "HookEvent",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_hook_disable_all_hooks_managed_hierarchy",
+      "target_label": "disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook",
+      "source_label": "SecurityBoundary",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "doc_setting_prompt_cache_ttl",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_cache_ttl_request_lifetime",
+      "target_label": "缓存 TTL 与请求生命周期（Which TTL each request gets）",
+      "source_label": "promptCacheTtl：主对话提示缓存保留时长设置",
+      "channel_or_note": "主对话 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念"
+    },
+    {
+      "source_id": "doc_setting_subagent_prompt_cache_ttl",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_cache_ttl_request_lifetime",
+      "target_label": "缓存 TTL 与请求生命周期（Which TTL each request gets）",
+      "source_label": "subagentPromptCacheTtl：子代理提示缓存保留时长设置",
+      "channel_or_note": "子代理 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念"
+    },
+    {
+      "source_id": "doc_setting_subagent_prompt_cache_ttl",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "doc_agent_team_context_communication",
+      "target_label": "Agent Teams 队友独立上下文窗口与项目上下文通信范围",
+      "source_label": "subagentPromptCacheTtl：子代理提示缓存保留时长设置",
+      "channel_or_note": "队友/子代理缓存时长与独立上下文窗口通信口径衔接"
+    },
+    {
+      "source_id": "doc_hook_updated_input_validation",
+      "relation": "integrates_with",
+      "relation_label": "集成关联",
+      "target_id": "hook_pretooluse_serialize_block",
+      "target_label": "PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用",
+      "source_label": "Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用",
+      "channel_or_note": "输入校验补充既有 Hook 序列化失败阻塞边界"
+    },
+    {
+      "source_id": "doc_hook_updated_input_validation",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_hook_io_exit_code_contract",
+      "target_label": "Hook 输入输出与退出码契约（JSON input/output、Exit code output）",
+      "source_label": "Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用",
+      "channel_or_note": "updatedInput 结果仍受 Hook JSON 输入输出与退出码契约约束"
+    },
+    {
+      "source_id": "doc_hook_disable_all_hooks_managed_hierarchy",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mdm_policy_managed_settings_source",
+      "target_label": "MDM 策略作为托管设置来源",
+      "source_label": "disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook",
+      "channel_or_note": "托管 Hook 不可被个人设置关闭，纳入组织托管设置边界"
     }
   ],
   "boundaries": [

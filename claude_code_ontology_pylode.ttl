@@ -1763,16 +1763,6 @@ cc:doc_agent_team_compare_subagents a cc:Capability ;
     cc:rel_integrates_with cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
-cc:doc_agent_team_context_communication a cc:Capability ;
-    rdfs:label "Agent Teams 队友独立上下文窗口与项目上下文通信范围" ;
-    rdfs:comment "每个队友拥有独立上下文窗口；派生时加载普通会话同等的 CLAUDE.md、MCP 服务器与技能，并接收 Lead 派生提示；Lead 会话历史不自动带入队友上下文。" ;
-    cc:attribute_document_phase "20-minute cron increment" ;
-    cc:attribute_source_channel "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "上下文通信范围挂载到队友上下文加载条目。" ;
-    cc:rel_integrates_with cc:team_context_scope ;
-    cc:source "https://code.claude.com/docs/en/agent-teams" .
-
 cc:doc_agent_team_permissions_agent_messages a cc:PermissionBoundary ;
     rdfs:label "Agent Teams 代理间 SendMessage 权限提示与同意边界" ;
     rdfs:comment "队友经 SendMessage 收到的消息来自另一个 Claude 会话而非用户；队友不能代为批准权限提示或提供同意，被拒绝动作也不能转给其他队友绕过检查。" ;
@@ -1954,16 +1944,6 @@ cc:doc_cache_preserve_repo_edits a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "仓库编辑与会话上下文稳定前缀相关" ;
     cc:rel_integrates_with cc:session_transcript ;
-    cc:source "https://code.claude.com/docs/en/prompt-caching" .
-
-cc:doc_cache_ttl_request_lifetime a cc:Capability ;
-    rdfs:label "缓存 TTL 与请求生命周期（Which TTL each request gets）" ;
-    rdfs:comment "每条请求按模型与平台规则获得缓存 TTL；TTL 到期后缓存条目需重新写入，查询命中状态不持久保存为事实。" ;
-    cc:attribute_area "prompt-caching" ;
-    cc:attribute_doc_key "ttl" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "TTL 规则由模型服务请求生命周期管理" ;
-    cc:rel_integrates_with cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
 cc:doc_checkpoint_bash_only_changes_not_tracked a cc:Session ;
@@ -2256,17 +2236,16 @@ cc:doc_hook_common_handler_fields a cc:HookEvent ;
     cc:rel_integrates_with cc:hook_handler_types ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
-cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
-    rdfs:label "Hook 输入输出与退出码契约（JSON input/output、Exit code output）" ;
-    rdfs:comment "Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。" ;
-    cc:attribute_area "hook-io" ;
-    cc:attribute_contract "JSON input/output; exit code output" ;
+cc:doc_hook_disable_all_hooks_managed_hierarchy a cc:SecurityBoundary ;
+    rdfs:label "disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook" ;
+    rdfs:comment "disableAllHooks 开关受托管设置层级约束；非托管用户设置不能禁用组织策略下发的托管 Hook。该边界区分个人 Hook 关闭权限与组织策略强制 Hook。" ;
+    cc:attribute_hierarchy "managed-settings" ;
+    cc:attribute_setting_key "disableAllHooks" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "退出码 2 的阻塞语义受事件矩阵约束" ;
-    cc:note_integrates_with "JSON 输出决策格式与退出码契约衔接" ;
-    cc:rel_constrained_by cc:hook_exit2_block_matrix ;
-    cc:rel_integrates_with cc:hook_decision_output_format_compat ;
-    cc:source "https://code.claude.com/docs/en/hooks" .
+    cc:note_constrained_by "托管 Hook 不可被个人设置关闭，纳入组织托管设置边界" ;
+    cc:rel_constrained_by cc:doc_mdm_policy_managed_settings_source ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings" .
 
 cc:doc_hook_prompt_agent_handler_fields a cc:HookEvent ;
     rdfs:label "Prompt / Agent Hook 处理器字段" ;
@@ -2298,6 +2277,19 @@ cc:doc_hook_session_start_reload_skills a cc:Capability ;
     cc:note_integrates_with "技能重扫机制属于 Skills、Hooks 与插件协同能力。" ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_updated_input_validation a cc:HookEvent ;
+    rdfs:label "Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用" ;
+    rdfs:comment "PreToolUse 与 PermissionRequest Hook 返回的 updatedInput 按 Claude 自身输入规则校验；未知键被移除，工具拒绝的输入会导致调用被拒绝；该字段用于改写工具参数，不替代权限审批。" ;
+    cc:attribute_field "updatedInput" ;
+    cc:attribute_validated_input_scope "['PreToolUse', 'PermissionRequest']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "updatedInput 结果仍受 Hook JSON 输入输出与退出码契约约束" ;
+    cc:note_integrates_with "输入校验补充既有 Hook 序列化失败阻塞边界" ;
+    cc:rel_constrained_by cc:doc_hook_io_exit_code_contract ;
+    cc:rel_integrates_with cc:hook_pretooluse_serialize_block ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings" .
 
 cc:doc_http_hook_endpoint a cc:HookEvent ;
     rdfs:label "HTTP Hook 远端端点处理器（HTTP hooks）" ;
@@ -2523,16 +2515,6 @@ cc:doc_mcp_tool_call_timeout a cc:PermissionBoundary ;
     cc:note_constrained_by "MCP 工具调用超时与权限规则共同约束调用边界" ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/mcp" .
-
-cc:doc_mdm_policy_managed_settings_source a cc:PermissionBoundary ;
-    rdfs:label "MDM 策略作为托管设置来源" ;
-    rdfs:comment "组织托管设置可来自 managed-settings.json、MDM 策略或 claude.ai 控制台服务端托管配置；MDM 策略属于组织部署的托管层，用户不可直接创建或编辑。" ;
-    cc:attribute_area "settings-precedence" ;
-    cc:attribute_managed_sources "['managed-settings.json', 'MDM policy', 'server-managed settings']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "MDM 策略归入组织托管设置来源层" ;
-    cc:rel_constrained_by cc:settings_managed ;
-    cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:doc_memory_agents_md_hook_import_add_dir_difference a cc:MemoryFile ;
     rdfs:label "设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异" ;
@@ -3292,6 +3274,33 @@ cc:doc_session_websearch_call_limit a cc:Capability ;
     cc:note_integrates_with "搜索限额作为会话能力边界挂到工具分组" ;
     cc:rel_integrates_with cc:tool_send_feedback ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_setting_prompt_cache_ttl a cc:Capability ;
+    rdfs:label "promptCacheTtl：主对话提示缓存保留时长设置" ;
+    rdfs:comment "promptCacheTtl 允许 API-key 与云提供商用户把主对话提示缓存保持在 1 小时；默认短 TTL 场景下主对话与子代理分别按配置口径统计缓存保留边界。" ;
+    cc:attribute_example_value "1h" ;
+    cc:attribute_scope "main-conversation-prompt-cache" ;
+    cc:attribute_setting_key "promptCacheTtl" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "主对话 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念" ;
+    cc:rel_depends_on cc:doc_cache_ttl_request_lifetime ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings" .
+
+cc:doc_setting_subagent_prompt_cache_ttl a cc:Capability ;
+    rdfs:label "subagentPromptCacheTtl：子代理提示缓存保留时长设置" ;
+    rdfs:comment "子代理提示缓存默认按较短时长保留；subagentPromptCacheTtl 可设为 1h 延长保留，1 小时缓存写入在 API 侧按更高费率计费，本体只记录设置边界不固化账单金额。" ;
+    cc:attribute_example_value "1h" ;
+    cc:attribute_scope "subagent-prompt-cache" ;
+    cc:attribute_setting_key "subagentPromptCacheTtl" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "子代理 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念" ;
+    cc:note_integrates_with "队友/子代理缓存时长与独立上下文窗口通信口径衔接" ;
+    cc:rel_depends_on cc:doc_cache_ttl_request_lifetime ;
+    cc:rel_integrates_with cc:doc_agent_team_context_communication ;
+    cc:source "https://code.claude.com/docs/en/agent-teams",
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings" .
 
 cc:doc_settings_broken_file_error_warning_modes a cc:PermissionBoundary ;
     rdfs:label "损坏设置文件的 Error/Warning/托管配置处理边界" ;
@@ -9615,13 +9624,6 @@ cc:hook_pre_skill_shell_refusal a cc:HookEvent ;
     cc:rel_constrained_by cc:mem_auto_memory ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:hook_pretooluse_serialize_block a cc:HookEvent ;
-    rdfs:label "PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用" ;
-    rdfs:comment "钩子匹配失败或工具输入无法序列化为 JSON 时，PreToolUse 与 PermissionRequest 不再被跳过；调用被阻塞" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "序列化阻塞规则挂到 PreToolUse 钩子" ;
-    cc:rel_integrates_with cc:hook_pre_tool_use .
-
 cc:hook_session_start_async a cc:HookEvent ;
     rdfs:label "SessionStart 后台运行与等待语义" ;
     rdfs:comment "交互启动/resume/clear 时 SessionStart 在后台运行，用户可先输入；首条回复等待钩子完成；会话内 /resume 切换等待钩子结束；Esc 可收回提示不发送" ;
@@ -12687,6 +12689,16 @@ cc:community_leak_event a cc:SecurityBoundary ;
     cc:note_constrained_by "泄露背景受许可证边界约束" ;
     cc:rel_constrained_by cc:boundary_license .
 
+cc:doc_agent_team_context_communication a cc:Capability ;
+    rdfs:label "Agent Teams 队友独立上下文窗口与项目上下文通信范围" ;
+    rdfs:comment "每个队友拥有独立上下文窗口；派生时加载普通会话同等的 CLAUDE.md、MCP 服务器与技能，并接收 Lead 派生提示；Lead 会话历史不自动带入队友上下文。" ;
+    cc:attribute_document_phase "20-minute cron increment" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "上下文通信范围挂载到队友上下文加载条目。" ;
+    cc:rel_integrates_with cc:team_context_scope ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
 cc:doc_bash_cwd_env_persistence a cc:Capability ;
     rdfs:label "Bash cwd carry-over and non-persistent environment variables" ;
     rdfs:comment "前台退出 0 且结束于项目或附加目录时 cwd 可延续；环境变量不跨命令保留；子代理会话不继承工作目录变更。" ;
@@ -12744,6 +12756,18 @@ cc:doc_context_agents_md_loads_in_place_of_claude_md a cc:MemoryFile ;
         cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/context-window" .
 
+cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
+    rdfs:label "Hook 输入输出与退出码契约（JSON input/output、Exit code output）" ;
+    rdfs:comment "Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。" ;
+    cc:attribute_area "hook-io" ;
+    cc:attribute_contract "JSON input/output; exit code output" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "退出码 2 的阻塞语义受事件矩阵约束" ;
+    cc:note_integrates_with "JSON 输出决策格式与退出码契约衔接" ;
+    cc:rel_constrained_by cc:hook_exit2_block_matrix ;
+    cc:rel_integrates_with cc:hook_decision_output_format_compat ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
 cc:doc_mcp_remote_http_server a cc:Protocol ;
     rdfs:label "MCP remote HTTP server installation option" ;
     rdfs:comment "MCP 安装流程提供远程 HTTP 服务器选项；公开文档记录服务器 URL 与认证配置入口，不暴露或推断服务端内部实现。" ;
@@ -12773,6 +12797,16 @@ cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
     cc:note_implements "服务器任务扩展通过 MCP 配置/接入面集成" ;
     cc:rel_implements cc:mcp_scope_project_file ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mdm_policy_managed_settings_source a cc:PermissionBoundary ;
+    rdfs:label "MDM 策略作为托管设置来源" ;
+    rdfs:comment "组织托管设置可来自 managed-settings.json、MDM 策略或 claude.ai 控制台服务端托管配置；MDM 策略属于组织部署的托管层，用户不可直接创建或编辑。" ;
+    cc:attribute_area "settings-precedence" ;
+    cc:attribute_managed_sources "['managed-settings.json', 'MDM policy', 'server-managed settings']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "MDM 策略归入组织托管设置来源层" ;
+    cc:rel_constrained_by cc:settings_managed ;
+    cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:doc_non_utf8_edit_write_encoding_guard a cc:SecurityBoundary ;
     rdfs:label "Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard" ;
@@ -13331,6 +13365,13 @@ cc:hook_pre_skill_shell a cc:HookEvent ;
         "技能 Shell 命令运行前拦截；归属技能/插件钩子链路" ;
     cc:rel_integrates_with cc:skill_workflow,
         cc:tool_plugin_skill .
+
+cc:hook_pretooluse_serialize_block a cc:HookEvent ;
+    rdfs:label "PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用" ;
+    rdfs:comment "钩子匹配失败或工具输入无法序列化为 JSON 时，PreToolUse 与 PermissionRequest 不再被跳过；调用被阻塞" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "序列化阻塞规则挂到 PreToolUse 钩子" ;
+    cc:rel_integrates_with cc:hook_pre_tool_use .
 
 cc:hook_subagent_start a cc:HookEvent ;
     rdfs:label "capability-derived" ;
@@ -14380,6 +14421,16 @@ cc:ctx_compact_clear a cc:Capability ;
     cc:rel_integrates_with cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory",
         "https://code.claude.com/docs/en/sessions" .
+
+cc:doc_cache_ttl_request_lifetime a cc:Capability ;
+    rdfs:label "缓存 TTL 与请求生命周期（Which TTL each request gets）" ;
+    rdfs:comment "每条请求按模型与平台规则获得缓存 TTL；TTL 到期后缓存条目需重新写入，查询命中状态不持久保存为事实。" ;
+    cc:attribute_area "prompt-caching" ;
+    cc:attribute_doc_key "ttl" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "TTL 规则由模型服务请求生命周期管理" ;
+    cc:rel_integrates_with cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
 cc:doc_routine_github_trigger a cc:CIIntegration ;
     rdfs:label "定时任务 GitHub trigger：仓库事件触发运行" ;
@@ -16905,6 +16956,7 @@ cc:HookEvent a owl:Class ;
         cc:doc_hook_common_handler_fields,
         cc:doc_hook_io_exit_code_contract,
         cc:doc_hook_prompt_agent_handler_fields,
+        cc:doc_hook_updated_input_validation,
         cc:doc_http_hook_endpoint,
         cc:doc_self_hosted_checkout_lifecycle_hook,
         cc:doc_self_hosted_post_session_lifecycle_hook,
@@ -16996,6 +17048,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
         cc:doc_cloud_session_settings_application,
         cc:doc_computer_use_hidden_apps,
+        cc:doc_hook_disable_all_hooks_managed_hierarchy,
         cc:doc_legal_authentication_oauth_api_key_purpose,
         cc:doc_legal_hipaa_baa_configuration,
         cc:doc_legal_zdr_organization_configuration,
@@ -17545,6 +17598,8 @@ cc:Capability a owl:Class ;
         cc:doc_self_hosted_runner_idle_release_policy,
         cc:doc_session_script_structured_interfaces,
         cc:doc_session_websearch_call_limit,
+        cc:doc_setting_prompt_cache_ttl,
+        cc:doc_setting_subagent_prompt_cache_ttl,
         cc:doc_settings_broken_headless_run_skip,
         cc:doc_settings_list_keys_merge_not_override,
         cc:doc_settings_scope_files_comparison,

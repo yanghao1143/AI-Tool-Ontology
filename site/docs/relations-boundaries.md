@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1768** 个实例、**3315** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1772** 个实例、**3325** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -911,6 +911,8 @@
 | doc_troubleshooting_disk_full_error_class | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 | official-doc-derived | 排障参考列出 Disk full、Disk quota used up、Nearly out of inodes、命令未启动、磁盘配额已满、ENOSPC 或命令输出丢失等命令执行失败情形；这些是环境资源错误提示，不等同于本体关系错误。 |
 | entry_2_1_327_status_broken_configuration_files | /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 | official-document-derived-entry | /status 列出损坏的 agent、skill、command、output style 文件，按键绑定错误、不可用沙箱、被忽略的权限设置，以及永不匹配的 Hook matcher；用于诊断配置加载问题。 |
 | entry_2_1_326_managed_mcp_mid_session_addition_stop_message | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 | official-document-derived-entry | 管理员在会话运行期间添加 managed-mcp.json 时，MCP 服务器会停止加载并给出原因；完整生效需重启打开中的会话。 |
+| doc_setting_prompt_cache_ttl | promptCacheTtl：主对话提示缓存保留时长设置 | official-public-docs-derived | promptCacheTtl 允许 API-key 与云提供商用户把主对话提示缓存保持在 1 小时；默认短 TTL 场景下主对话与子代理分别按配置口径统计缓存保留边界。 |
+| doc_setting_subagent_prompt_cache_ttl | subagentPromptCacheTtl：子代理提示缓存保留时长设置 | official-public-docs-derived | 子代理提示缓存默认按较短时长保留；subagentPromptCacheTtl 可设为 1h 延长保留，1 小时缓存写入在 API 侧按更高费率计费，本体只记录设置边界不固化账单金额。 |
 
 ## 安全与许可边界
 
@@ -990,6 +992,7 @@
 | doc_checkpoint_symlink_hardlink_skipped_on_restore | 检查点恢复：符号链接与硬链接路径跳过 | official-public-docs-derived | 官方 checkpointing 文档：/rewind 恢复代码时，检查点跳过符号链接或硬链接路径，并显示跳过文件数警告；这些文件保留当前内容。边界：链接目标本身的外部改动不受检查点管理。 |
 | doc_checkpoint_not_replacement_for_version_control | 检查点不是版本控制替代品 | official-public-docs-derived | 官方 checkpointing 文档：检查点面向会话内快速恢复；永久版本历史、协作、提交、分支与长期历史仍应使用 Git 等版本控制。条目区分会话恢复状态与仓库版本历史。 |
 | entry_2_1_328_deferred_tool_resume_disable_env | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 | official-document-derived-entry | 该环境变量允许宿主停止 claude -p --resume 与 --continue 继续执行被 Hook 延迟的工具调用；用于控制恢复会话中挂起工具动作的续跑边界。 |
+| doc_hook_disable_all_hooks_managed_hierarchy | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | official-public-docs-derived | disableAllHooks 开关受托管设置层级约束；非托管用户设置不能禁用组织策略下发的托管 Hook。该边界区分个人 Hook 关闭权限与组织策略强制 Hook。 |
 
 ## 模型与托管服务
 
@@ -1159,6 +1162,7 @@
 | doc_hook_common_handler_fields | Hook 处理器公共字段（Common fields） | official-public-docs-derived | 各类 Hook 处理器共享配置字段，与命令、HTTP、MCP 工具、提示/代理等特定字段分开；公共字段描述事件匹配、处理器位置与执行控制等通用配置。 |
 | doc_hook_prompt_agent_handler_fields | Prompt / Agent Hook 处理器字段 | official-public-docs-derived | 提示型与代理型 Hook 的专用字段分组，用于描述提示或子代理处理器如何参与 Hook 事件；其专用字段与命令/HTTP/MCP 工具字段区分。 |
 | doc_hook_io_exit_code_contract | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | official-public-docs-derived | Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。 |
+| doc_hook_updated_input_validation | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | official-public-docs-derived | PreToolUse 与 PermissionRequest Hook 返回的 updatedInput 按 Claude 自身输入规则校验；未知键被移除，工具拒绝的输入会导致调用被拒绝；该字段用于改写工具参数，不替代权限审批。 |
 
 ## MemoryFile
 
@@ -5038,6 +5042,16 @@
 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | 集成 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 | JSON 输出决策格式与退出码契约衔接 |
 | MDM 策略作为托管设置来源 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | MDM 策略归入组织托管设置来源层 |
 | Managed Agents 运行主体与内置能力选型边界 | 集成 | Managed Agents 托管代理 | 条目描述 Managed Agents 在 SDK/CLI/Client SDK 选型中的运行主体边界 |
+| Capability | instance of | promptCacheTtl：主对话提示缓存保留时长设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance of | subagentPromptCacheTtl：子代理提示缓存保留时长设置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HookEvent | instance of | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance of | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | 类到实例的层级归类关系，供按类查询其全部实例 |
+| promptCacheTtl：主对话提示缓存保留时长设置 | 依赖 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | 主对话 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念 |
+| subagentPromptCacheTtl：子代理提示缓存保留时长设置 | 依赖 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | 子代理 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念 |
+| subagentPromptCacheTtl：子代理提示缓存保留时长设置 | 集成关联 | Agent Teams 队友独立上下文窗口与项目上下文通信范围 | 队友/子代理缓存时长与独立上下文窗口通信口径衔接 |
+| Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 集成关联 | PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 | 输入校验补充既有 Hook 序列化失败阻塞边界 |
+| Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 | 受边界约束 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | updatedInput 结果仍受 Hook JSON 输入输出与退出码契约约束 |
+| disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook | 受边界约束 | MDM 策略作为托管设置来源 | 托管 Hook 不可被个人设置关闭，纳入组织托管设置边界 |
 
 ## 边界规则
 

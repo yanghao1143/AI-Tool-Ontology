@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>25</strong> 个类、<strong>1768</strong> 个实例、<strong>3315</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>25</strong> 个类、<strong>1772</strong> 个实例、<strong>3325</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -6388,6 +6388,18 @@
 <td>official-document-derived-entry</td>
 <td>管理员在会话运行期间添加 managed-mcp.json 时，MCP 服务器会停止加载并给出原因；完整生效需重启打开中的会话。</td>
 </tr>
+<tr>
+<td>doc_setting_prompt_cache_ttl</td>
+<td>promptCacheTtl：主对话提示缓存保留时长设置</td>
+<td>official-public-docs-derived</td>
+<td>promptCacheTtl 允许 API-key 与云提供商用户把主对话提示缓存保持在 1 小时；默认短 TTL 场景下主对话与子代理分别按配置口径统计缓存保留边界。</td>
+</tr>
+<tr>
+<td>doc_setting_subagent_prompt_cache_ttl</td>
+<td>subagentPromptCacheTtl：子代理提示缓存保留时长设置</td>
+<td>official-public-docs-derived</td>
+<td>子代理提示缓存默认按较短时长保留；subagentPromptCacheTtl 可设为 1h 延长保留，1 小时缓存写入在 API 侧按更高费率计费，本体只记录设置边界不固化账单金额。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -6844,6 +6856,12 @@
 <td>CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用</td>
 <td>official-document-derived-entry</td>
 <td>该环境变量允许宿主停止 claude -p --resume 与 --continue 继续执行被 Hook 延迟的工具调用；用于控制恢复会话中挂起工具动作的续跑边界。</td>
+</tr>
+<tr>
+<td>doc_hook_disable_all_hooks_managed_hierarchy</td>
+<td>disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook</td>
+<td>official-public-docs-derived</td>
+<td>disableAllHooks 开关受托管设置层级约束；非托管用户设置不能禁用组织策略下发的托管 Hook。该边界区分个人 Hook 关闭权限与组织策略强制 Hook。</td>
 </tr>
 </tbody>
 </table>
@@ -7790,6 +7808,12 @@
 <td>Hook 输入输出与退出码契约（JSON input/output、Exit code output）</td>
 <td>official-public-docs-derived</td>
 <td>Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。</td>
+</tr>
+<tr>
+<td>doc_hook_updated_input_validation</td>
+<td>Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用</td>
+<td>official-public-docs-derived</td>
+<td>PreToolUse 与 PermissionRequest Hook 返回的 updatedInput 按 Claude 自身输入规则校验；未知键被移除，工具拒绝的输入会导致调用被拒绝；该字段用于改写工具参数，不替代权限审批。</td>
 </tr>
 </tbody>
 </table>
@@ -30928,6 +30952,66 @@
 <td>集成</td>
 <td>Managed Agents 托管代理</td>
 <td>条目描述 Managed Agents 在 SDK/CLI/Client SDK 选型中的运行主体边界</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>promptCacheTtl：主对话提示缓存保留时长设置</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>subagentPromptCacheTtl：子代理提示缓存保留时长设置</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>instance of</td>
+<td>Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>promptCacheTtl：主对话提示缓存保留时长设置</td>
+<td>依赖</td>
+<td>缓存 TTL 与请求生命周期（Which TTL each request gets）</td>
+<td>主对话 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念</td>
+</tr>
+<tr>
+<td>subagentPromptCacheTtl：子代理提示缓存保留时长设置</td>
+<td>依赖</td>
+<td>缓存 TTL 与请求生命周期（Which TTL each request gets）</td>
+<td>子代理 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念</td>
+</tr>
+<tr>
+<td>subagentPromptCacheTtl：子代理提示缓存保留时长设置</td>
+<td>集成关联</td>
+<td>Agent Teams 队友独立上下文窗口与项目上下文通信范围</td>
+<td>队友/子代理缓存时长与独立上下文窗口通信口径衔接</td>
+</tr>
+<tr>
+<td>Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用</td>
+<td>集成关联</td>
+<td>PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用</td>
+<td>输入校验补充既有 Hook 序列化失败阻塞边界</td>
+</tr>
+<tr>
+<td>Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用</td>
+<td>受边界约束</td>
+<td>Hook 输入输出与退出码契约（JSON input/output、Exit code output）</td>
+<td>updatedInput 结果仍受 Hook JSON 输入输出与退出码契约约束</td>
+</tr>
+<tr>
+<td>disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook</td>
+<td>受边界约束</td>
+<td>MDM 策略作为托管设置来源</td>
+<td>托管 Hook 不可被个人设置关闭，纳入组织托管设置边界</td>
 </tr>
 </tbody>
 </table>

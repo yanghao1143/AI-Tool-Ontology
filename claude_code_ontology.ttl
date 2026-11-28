@@ -8882,6 +8882,26 @@
     rdfs:comment "Agent SDK、CLI、Client SDK 与 Managed Agents 的区别在于谁运行代理、内置哪些能力以及接入方式；Managed Agents 表示由托管侧运行代理，与进程内嵌入应用的 SDK 形态区分。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_setting_prompt_cache_ttl a :Capability ;
+    rdfs:label "promptCacheTtl：主对话提示缓存保留时长设置" ;
+    rdfs:comment "promptCacheTtl 允许 API-key 与云提供商用户把主对话提示缓存保持在 1 小时；默认短 TTL 场景下主对话与子代理分别按配置口径统计缓存保留边界。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_setting_subagent_prompt_cache_ttl a :Capability ;
+    rdfs:label "subagentPromptCacheTtl：子代理提示缓存保留时长设置" ;
+    rdfs:comment "子代理提示缓存默认按较短时长保留；subagentPromptCacheTtl 可设为 1h 延长保留，1 小时缓存写入在 API 侧按更高费率计费，本体只记录设置边界不固化账单金额。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_hook_updated_input_validation a :HookEvent ;
+    rdfs:label "Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用" ;
+    rdfs:comment "PreToolUse 与 PermissionRequest Hook 返回的 updatedInput 按 Claude 自身输入规则校验；未知键被移除，工具拒绝的输入会导致调用被拒绝；该字段用于改写工具参数，不替代权限审批。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_hook_disable_all_hooks_managed_hierarchy a :SecurityBoundary ;
+    rdfs:label "disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook" ;
+    rdfs:comment "disableAllHooks 开关受托管设置层级约束；非托管用户设置不能禁用组织策略下发的托管 Hook。该边界区分个人 Hook 关闭权限与组织策略强制 Hook。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -18826,3 +18846,33 @@
 
 :doc_managed_agents_runner_ownership_boundary :integrates_with :managed_agents ;
     :relationNote "条目描述 Managed Agents 在 SDK/CLI/Client SDK 选型中的运行主体边界" .
+
+:class:Capability :instance_of :doc_setting_prompt_cache_ttl ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Capability :instance_of :doc_setting_subagent_prompt_cache_ttl ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:HookEvent :instance_of :doc_hook_updated_input_validation ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :doc_hook_disable_all_hooks_managed_hierarchy ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_setting_prompt_cache_ttl :depends_on :doc_cache_ttl_request_lifetime ;
+    :relationNote "主对话 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念" .
+
+:doc_setting_subagent_prompt_cache_ttl :depends_on :doc_cache_ttl_request_lifetime ;
+    :relationNote "子代理 TTL 设置挂靠既有缓存 TTL 与请求生命周期概念" .
+
+:doc_setting_subagent_prompt_cache_ttl :integrates_with :doc_agent_team_context_communication ;
+    :relationNote "队友/子代理缓存时长与独立上下文窗口通信口径衔接" .
+
+:doc_hook_updated_input_validation :integrates_with :hook_pretooluse_serialize_block ;
+    :relationNote "输入校验补充既有 Hook 序列化失败阻塞边界" .
+
+:doc_hook_updated_input_validation :constrained_by :doc_hook_io_exit_code_contract ;
+    :relationNote "updatedInput 结果仍受 Hook JSON 输入输出与退出码契约约束" .
+
+:doc_hook_disable_all_hooks_managed_hierarchy :constrained_by :doc_mdm_policy_managed_settings_source ;
+    :relationNote "托管 Hook 不可被个人设置关闭，纳入组织托管设置边界" .
