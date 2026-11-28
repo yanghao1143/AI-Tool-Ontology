@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**1911** 个实例、**3530** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**1916** 个实例、**3540** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -962,6 +962,8 @@
 | doc_goal_evaluator_verdicts | /goal evaluator verdicts: not yet met, met, impossible | official-documentation-visible-source | 独立评估模型每轮返回三种判定：未满足则继续工作，满足则清除目标并记录完成，不可满足则清除目标并记录失败原因；评估器不调用工具，只能依据会话已呈现内容判断。 |
 | doc_goal_condition_writing_boundary | Goal condition: measurable end state, stated check, constraints and 4,000-character limit | official-documentation-visible-source | 有效目标条件应包含可度量终态、明确校验方式和必要约束；条件最长 4,000 字符，可加入轮次或时间上限；评估条件必须能由 Claude 输出或 transcript 结果证明。 |
 | doc_goal_retry_pause_error_boundary | Goal retry versus pause: transient retry, rate-limit or usage-limit pause | official-documentation-visible-source | 其他失败默认保留目标；可自愈的服务器过载或断连自动重试，三次后暂停；限流、用量上限或结束回合的 Hook 类失败进入暂停，等待条件恢复后继续；CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0 关闭检查与自动重试。 |
+| doc_output_style_four_builtin_styles_keep_base_instructions | Built-in output styles: four styles besides Default keep base instructions and add their own changes | official-document-derived-entry | Official output-style documentation: Claude Code starts in the Default style; the four other built-in styles retain those base instructions and add their own role, tone, or response-format changes. This distinguishes presentation output styles from project facts stored in CLAUDE.md and from hooks that enforce recurring actions. |
+| doc_code_mode_experimental_javascript_tool_calls_one_step | Code Mode experimental JavaScript runs several tool calls in one step inside the session | official-document-derived-entry | Official Code Mode documentation: Code Mode is an experimental feature in which Claude writes JavaScript that makes several tool calls in one step; Claude Code runs that code in the session. It differs from direct Bash, Read, or Edit calls that wait for each result before the next decision. Experimental status means the feature may change or be removed in a release. |
 
 ## 安全与许可边界
 
@@ -1056,6 +1058,7 @@
 | doc_env_subprocess_scrub | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | official-public-docs-derived | Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments. |
 | entry_2_1_332_env_empty_string_unset_boundary | Settings env empty string treated as unset; subprocess still inherits empty value | official-document-derived-entry | Env-vars documentation: an empty settings-file env value is treated as unset for provider selection; subprocesses still inherit the empty value. Distinguishes selection-time unset semantics from process-environment inheritance. |
 | entry_env_settings_absolute_path_shorthand_boundary | Settings env values copied as written; shell shorthand remains literal, paths need absolute form | official-document-derived-entry | Env-vars documentation: settings-file env values are copied into the process environment as written and are not shell-processed; shorthand such as ~ or $HOME stays typed, so path variables must use an absolute path. |
+| doc_voice_dictation_audio_server_transcription_boundary | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | official-document-derived-entry | Official voice dictation documentation: recorded audio is streamed to Anthropic servers for transcription and is not processed locally. Eligibility also depends on a Claude.ai account and supported local session/platform conditions; this entry records the public data-handling boundary only and excludes any speech model or internal recognition implementation. |
 
 ## 模型与托管服务
 
@@ -1670,6 +1673,8 @@
 | entry_2_1_332_mismatched_model_footer_persists | Persistent model-mismatch footer on a different-model session | official-document-derived-entry | The footer remains while a flagged message keeps the session on another model until the user picks a model with /model; it records UI persistence, not a model-switch permission. |
 | entry_2_1_332_context_command_fullscreen_compact_output | /context shorter fullscreen output and single-unit legend | official-document-derived-entry | /context produces shorter fullscreen output to reduce scrolling off a short window; the legend names its unit once; context display compaction, not a change to context limits. |
 | doc_setting_worktree_desktop_location | `worktree.location`: Desktop SSH remote-machine worktree folder | official-public-docs-derived | Official worktree settings: only the desktop app reads this user-scoped remote-machine folder for SSH session worktrees; `--worktree`, EnterWorktree, isolated subagents, and background sessions ignore it. A Worktree folder configured on the SSH connection takes precedence. |
+| doc_statusline_shell_script_stdin_json | Status line shell script receives JSON session data on stdin and prints displayed output | official-document-derived-entry | Official statusline documentation: the customizable bottom status bar runs a configured shell script; it receives JSON session data on stdin and displays whatever the script prints for persistent context, cost, git, or other tracked session information. The record covers the public configuration/output boundary, not a stored transcript or internal status renderer. |
+| doc_keybindings_bindings_array_context_actions | Keybindings configuration file bindings array maps per-context keystrokes to actions | official-document-derived-entry | Official keybinding documentation: keybindings.json is an object with a bindings array; each block specifies a context and a map of keystrokes to actions, and file changes are detected and applied without restarting Claude Code. This records the public configuration schema boundary, not internal key event processing. |
 
 ## Tool
 
@@ -5369,6 +5374,16 @@
 | Goal background-work deferral and idle check-in intervals | integrates_with | /goal 目标条件检查（独立模型逐轮校验完成条件） | 后台工作延迟评估与检查节奏挂接目标循环 |
 | Headless background-work wait ceiling and MCP work exclusion | integrates_with | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 后台等待边界属于非交互运行约束 |
 | Headless piped stdin 10 MB input cap and non-zero failure status | constrained_by | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks | 输入容量与失败退出状态共同约束脚本化运行 |
+| Status line shell script receives JSON session data on stdin and prints displayed output | integrates with | statusline-setup 内置状态行配置代理 | Attaches the statusline script/stdin-data concept to the existing built-in statusline setup agent anchor. |
+| Keybindings configuration file bindings array maps per-context keystrokes to actions | integrates with | effortSlider 快捷键动作（decrease/increase/toggleUltracode） | Attaches the keybindings file and bindings array to the existing shortcut-action anchor. |
+| Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | constrained by | 语音口述输入 Tap-mode Voice Dictation | Constrains the voice dictation capability to the documented audio-transcription and availability boundary. |
+| Built-in output styles: four styles besides Default keep base instructions and add their own changes | integrates with | Output style: session-wide role, tone and response format | Attaches the built-in style set concept to the existing output-style role/tone/format entry. |
+| Code Mode experimental JavaScript runs several tool calls in one step inside the session | integrates with | Code Mode 代码模式（实验特性，JS 批量工具调用） | Attaches the documented Code Mode JavaScript/tool-call execution concept to the existing Code Mode capability anchor. |
+| Surface | instance of | Status line shell script receives JSON session data on stdin and prints displayed output | TBox class membership edge for the incremental documentation entry. |
+| Surface | instance of | Keybindings configuration file bindings array maps per-context keystrokes to actions | TBox class membership edge for the incremental documentation entry. |
+| SecurityBoundary | instance of | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally | TBox class membership edge for the incremental documentation entry. |
+| Capability | instance of | Built-in output styles: four styles besides Default keep base instructions and add their own changes | TBox class membership edge for the incremental documentation entry. |
+| Capability | instance of | Code Mode experimental JavaScript runs several tool calls in one step inside the session | TBox class membership edge for the incremental documentation entry. |
 
 ## 边界规则
 
