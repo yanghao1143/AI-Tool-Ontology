@@ -1656,6 +1656,16 @@
 | improve_thinking_spinner_45_seconds_deep_in_thought | Surface | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | changelog-derived | 长时间思考期间，加载指示器在 45 秒后显示 deep in thought；从输出 token 限制恢复时显示 picking the thought back up。 |
 | improve_mcp_serve_progress_update_every_30_seconds | 核心能力 | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | changelog-derived | claude mcp serve 下正在运行的工具调用改进后每 30 秒发送一次进度更新；客户端可见命令仍在运行，空闲超时不会中止长时间无输出的命令。 |
 | change_artifact_publish_refuse_network_share_unmapped | Tool | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | changelog-derived | Artifact 发布改动：网络共享路径（\\host\share 路径或 /net 自动挂载）会被拒绝；只有通过 --add-dir 添加的映射网络驱动器允许。 |
+| doc_legal_hipaa_baa_configuration | 安全与许可边界 | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | official-doc-derived | 组织与 Anthropic 签署 BAA 且启用 HIPAA 后，Claude Code CLI 或 Claude Desktop Code 标签页在本地模式下适用 HIPAA 配置；云会话、Remote Control、移动端及第三方云提供商或网关路由不在该覆盖范围内。 |
+| doc_legal_zdr_organization_configuration | 安全与许可边界 | Zero Data Retention (ZDR) 组织级配置覆盖边界 | official-doc-derived | 为相关组织启用 ZDR 的 Claude Code 会话适用零数据保留配置；ZDR 并非对所有组织开放，覆盖范围与未覆盖路由需按官方实施指南逐项核对。 |
+| doc_legal_authentication_oauth_api_key_purpose | 安全与许可边界 | OAuth 令牌与 API Key 认证用途区分边界 | official-doc-derived | Claude Code 通过 OAuth 令牌或 API Key 向 Anthropic 服务器认证；OAuth 面向 Free、Pro、Max、Ultra、Team、Enterprise 订阅购买者及普通原生应用使用，API Key 用于另一类凭证用途，二者不得混同。 |
+| doc_context_agents_md_loads_in_place_of_claude_md | MemoryFile | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | official-doc-derived | 会话启动时 CLAUDE.md、自动记忆、MCP 工具名与技能描述进入上下文；AGENTS.md 文件可在该项目指令位置替代 CLAUDE.md 加载，额外输出风格或 --append-system-prompt 文本仍按自身规则加入。 |
+| doc_context_subagent_final_summary_context_saving | 核心能力 | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | official-doc-derived | 子代理可读取所需全部文件；其读取内容不进入主代理上下文，只有最终文本响应连同少量 token 数与时长元数据回传，以此体现上下文节省。 |
+| doc_best_practices_fewer_permission_prompts_allowlist | PermissionBoundary | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | official-doc-derived | Manual 模式下若权限提示过于频繁，/fewer-permission-prompts 扫描近期转录中的常见只读 Bash 与 MCP 调用，并把允许项加入 .claude/settings.json；该规则只覆盖被识别为只读的历史调用。 |
+| doc_team_task_claim_file_lock | 核心能力 | 团队任务领取的文件锁与竞态防护 | configuration-documentation | 共享任务清单中，无 Task 工具的代理通过消息协调领取；队友自行领取下一个未分配且未阻塞任务，领取由文件锁保护，避免多名队友同时领取同一任务产生竞态。 |
+| doc_perm_rule_precedence_specificity | PermissionBoundary | 权限规则求值顺序先于规则粒度：deny → ask → allow | configuration-documentation | 规则按 deny、ask、allow 顺序求值，首个匹配决定结果；规则更细粒度不改变顺序，宽 deny 可阻断同时匹配的窄 allow，ask 与 allow 之间也遵循同一优先级。 |
+| doc_perm_mcp_allow_glob_prefix | PermissionBoundary | MCP allow 规则工具名 glob 必须带固定服务器前缀 | configuration-documentation | Allow 规则仅在字面 mcp__<server>__ 前缀后接受工具名 glob；服务器段不能含 glob，以便命名具体已配置服务器；未锚定的 "*"、"B*"、"mcp__*" allow glob 会被跳过，不自动批准任何调用。 |
+| doc_perm_network_path_separate_check | PermissionBoundary | 网络路径读取的独立权限检查与凭证外发边界 | proprietary-all-rights-reserved | Read、Grep、Glob 读取 Windows UNC 路径或 macOS/Linux /net 自动挂载路径时获得独立权限检查；查找路径可能联系主机，Windows 联系还可能携带主机凭证；Manual 模式下含 UNC 参数的只读 Bash/PowerShell 命令另有提示。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4713,6 +4723,28 @@
 | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up | 暴露能力 | VS Code / Cursor 扩展 | 思考进度指示器属于代理会话界面 |
 | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | 集成 | claude mcp serve 下 Agent 工具可用子代理类型修复 | 进度更新挂在 claude mcp serve 的服务器运行态 |
 | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 | 受边界约束 | enableArtifact / disableArtifact Artifact 工具开关 | 发布路径拒绝规则受 Artifact 工具配置与边界约束 |
+| SecurityBoundary | instance_of | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | Zero Data Retention (ZDR) 组织级配置覆盖边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | OAuth 令牌与 API Key 认证用途区分边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| MemoryFile | instance_of | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Capability | instance_of | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 受边界约束 | 权限与沙箱边界 | HIPAA 配置覆盖范围受产品运行模式与路由边界约束 |
+| HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 集成 | Claude Code CLI | 受 HIPAA 配置约束的 CLI 运行形态 |
+| Zero Data Retention (ZDR) 组织级配置覆盖边界 | 受边界约束 | 权限与沙箱边界 | ZDR 数据保留边界属于组织合规约束 |
+| Zero Data Retention (ZDR) 组织级配置覆盖边界 | 依赖 | Claude Model / Managed Model Channel | ZDR 配置作用于 Claude 模型托管会话通道 |
+| OAuth 令牌与 API Key 认证用途区分边界 | 受边界约束 | 权限与沙箱边界 | 认证凭证用途区分受安全边界约束 |
+| OAuth 令牌与 API Key 认证用途区分边界 | 集成 | claude auth login 登录命令（--email/--sso/--console） | 认证边界挂靠官方登录命令流程 |
+| AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | AGENTS.md 与 CLAUDE.md 在项目指令上下文等位 |
+| AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 | 集成 | AGENTS.md 指令文件 | 新条目明确 AGENTS.md 自身加载位置与替代关系 |
+| 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | 集成 | 子代理编排 | 回传摘要机制属于子代理编排能力 |
+| 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | 集成 | 压缩、清理与上下文窗口管理 | 主体读取隔离与上下文窗口管理相关 |
+| /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 受边界约束 | 权限与沙箱边界 | 允许列表写入受权限提示边界约束 |
+| /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 集成 | 项目本地设置 .claude/settings.local.json | 允许项写入项目本地设置文件 |
+| 团队任务领取的文件锁与竞态防护 | 集成 | 团队任务清单：分配、领取与依赖阻塞 | 文件锁语义依附共享任务清单的分配、领取与依赖阻塞流程 |
+| 权限规则求值顺序先于规则粒度：deny → ask → allow | 受边界约束 | 权限规则求值顺序：deny → ask → allow | 顺序规则记录 deny/ask/allow 求值先于规则粒度匹配 |
+| MCP allow 规则工具名 glob 必须带固定服务器前缀 | 集成 | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | MCP allow glob 前缀约束属于工具名通配规则的一部分 |
+| 网络路径读取的独立权限检查与凭证外发边界 | 受边界约束 | 附加目录只授予文件访问，不成为完整配置根 | 网络路径检查与附加目录文件访问边界分开建模 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

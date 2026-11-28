@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1641** 个实例、**3070** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1645** 个实例、**3074** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -850,6 +850,7 @@
 | fix_settings_local_hold_back_git_trace2_output | Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外 | changelog-derived | 当 Git trace2 输出被配置时，项目本地设置文件中的 allow 规则原先可能被挡在 Git 仓库之外；修复后规则按本地设置作用域正确保留。 |
 | improve_mcp_serve_progress_update_every_30_seconds | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | changelog-derived | claude mcp serve 下正在运行的工具调用改进后每 30 秒发送一次进度更新；客户端可见命令仍在运行，空闲超时不会中止长时间无输出的命令。 |
 | doc_context_subagent_final_summary_context_saving | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | official-doc-derived | 子代理可读取所需全部文件；其读取内容不进入主代理上下文，只有最终文本响应连同少量 token 数与时长元数据回传，以此体现上下文节省。 |
+| doc_team_task_claim_file_lock | 团队任务领取的文件锁与竞态防护 | configuration-documentation | 共享任务清单中，无 Task 工具的代理通过消息协调领取；队友自行领取下一个未分配且未阻塞任务，领取由文件锁保护，避免多名队友同时领取同一任务产生竞态。 |
 
 ## 安全与许可边界
 
@@ -4681,6 +4682,10 @@
 | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | 集成 | 压缩、清理与上下文窗口管理 | 主体读取隔离与上下文窗口管理相关 |
 | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 受边界约束 | 权限与沙箱边界 | 允许列表写入受权限提示边界约束 |
 | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 | 集成 | 项目本地设置 .claude/settings.local.json | 允许项写入项目本地设置文件 |
+| 团队任务领取的文件锁与竞态防护 | integrates with | 团队任务清单：分配、领取与依赖阻塞 | 文件锁语义依附共享任务清单的分配、领取与依赖阻塞流程 |
+| 权限规则求值顺序先于规则粒度：deny → ask → allow | constrained by | 权限规则求值顺序：deny → ask → allow | 顺序规则记录 deny/ask/allow 求值先于规则粒度匹配 |
+| MCP allow 规则工具名 glob 必须带固定服务器前缀 | integrates with | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | MCP allow glob 前缀约束属于工具名通配规则的一部分 |
+| 网络路径读取的独立权限检查与凭证外发边界 | constrained by | 附加目录只授予文件访问，不成为完整配置根 | 网络路径检查与附加目录文件访问边界分开建模 |
 
 ## 边界规则
 

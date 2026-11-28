@@ -19501,6 +19501,63 @@
           "MCP calls"
         ]
       }
+    },
+    {
+      "id": "doc_team_task_claim_file_lock",
+      "class": "Capability",
+      "label": "团队任务领取的文件锁与竞态防护",
+      "license_status": "configuration-documentation",
+      "summary": "共享任务清单中，无 Task 工具的代理通过消息协调领取；队友自行领取下一个未分配且未阻塞任务，领取由文件锁保护，避免多名队友同时领取同一任务产生竞态。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "source_section": "agent-teams",
+        "doc_concept": "task-claim-file-locking"
+      }
+    },
+    {
+      "id": "doc_perm_rule_precedence_specificity",
+      "class": "PermissionBoundary",
+      "label": "权限规则求值顺序先于规则粒度：deny → ask → allow",
+      "license_status": "configuration-documentation",
+      "summary": "规则按 deny、ask、allow 顺序求值，首个匹配决定结果；规则更细粒度不改变顺序，宽 deny 可阻断同时匹配的窄 allow，ask 与 allow 之间也遵循同一优先级。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "source_section": "permissions",
+        "doc_concept": "rule-precedence-specificity"
+      }
+    },
+    {
+      "id": "doc_perm_mcp_allow_glob_prefix",
+      "class": "PermissionBoundary",
+      "label": "MCP allow 规则工具名 glob 必须带固定服务器前缀",
+      "license_status": "configuration-documentation",
+      "summary": "Allow 规则仅在字面 mcp__<server>__ 前缀后接受工具名 glob；服务器段不能含 glob，以便命名具体已配置服务器；未锚定的 \"*\"、\"B*\"、\"mcp__*\" allow glob 会被跳过，不自动批准任何调用。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "source_section": "permissions",
+        "doc_concept": "mcp-allow-glob-prefix"
+      }
+    },
+    {
+      "id": "doc_perm_network_path_separate_check",
+      "class": "PermissionBoundary",
+      "label": "网络路径读取的独立权限检查与凭证外发边界",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "公开文档记录的产品行为与权限边界；不收录内部实现、未公开算法或绕过步骤。",
+      "summary": "Read、Grep、Glob 读取 Windows UNC 路径或 macOS/Linux /net 自动挂载路径时获得独立权限检查；查找路径可能联系主机，Windows 联系还可能携带主机凭证；Manual 模式下含 UNC 参数的只读 Bash/PowerShell 命令另有提示。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "source_section": "permissions",
+        "doc_concept": "network-path-separate-check"
+      }
     }
   ],
   "relations": [
@@ -47133,6 +47190,42 @@
       "target_label": "项目本地设置 .claude/settings.local.json",
       "source_label": "/fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表",
       "channel_or_note": "允许项写入项目本地设置文件"
+    },
+    {
+      "source_id": "doc_team_task_claim_file_lock",
+      "source_label": "团队任务领取的文件锁与竞态防护",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_team_task_assign_claim_dependency",
+      "target_label": "团队任务清单：分配、领取与依赖阻塞",
+      "channel_or_note": "文件锁语义依附共享任务清单的分配、领取与依赖阻塞流程"
+    },
+    {
+      "source_id": "doc_perm_rule_precedence_specificity",
+      "source_label": "权限规则求值顺序先于规则粒度：deny → ask → allow",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "perm_rule_eval_order",
+      "target_label": "权限规则求值顺序：deny → ask → allow",
+      "channel_or_note": "顺序规则记录 deny/ask/allow 求值先于规则粒度匹配"
+    },
+    {
+      "source_id": "doc_perm_mcp_allow_glob_prefix",
+      "source_label": "MCP allow 规则工具名 glob 必须带固定服务器前缀",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "perm_rule_tool_name_glob",
+      "target_label": "工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具",
+      "channel_or_note": "MCP allow glob 前缀约束属于工具名通配规则的一部分"
+    },
+    {
+      "source_id": "doc_perm_network_path_separate_check",
+      "source_label": "网络路径读取的独立权限检查与凭证外发边界",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "perm_add_dir_file_access_not_config_root",
+      "target_label": "附加目录只授予文件访问，不成为完整配置根",
+      "channel_or_note": "网络路径检查与附加目录文件访问边界分开建模"
     }
   ],
   "boundaries": [

@@ -8247,6 +8247,26 @@
     rdfs:comment "Manual 模式下若权限提示过于频繁，/fewer-permission-prompts 扫描近期转录中的常见只读 Bash 与 MCP 调用，并把允许项加入 .claude/settings.json；该规则只覆盖被识别为只读的历史调用。" ;
     :licenseStatus "official-doc-derived" .
 
+:doc_team_task_claim_file_lock a :Capability ;
+    rdfs:label "团队任务领取的文件锁与竞态防护" ;
+    rdfs:comment "共享任务清单中，无 Task 工具的代理通过消息协调领取；队友自行领取下一个未分配且未阻塞任务，领取由文件锁保护，避免多名队友同时领取同一任务产生竞态。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_perm_rule_precedence_specificity a :PermissionBoundary ;
+    rdfs:label "权限规则求值顺序先于规则粒度：deny → ask → allow" ;
+    rdfs:comment "规则按 deny、ask、allow 顺序求值，首个匹配决定结果；规则更细粒度不改变顺序，宽 deny 可阻断同时匹配的窄 allow，ask 与 allow 之间也遵循同一优先级。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_perm_mcp_allow_glob_prefix a :PermissionBoundary ;
+    rdfs:label "MCP allow 规则工具名 glob 必须带固定服务器前缀" ;
+    rdfs:comment "Allow 规则仅在字面 mcp__<server>__ 前缀后接受工具名 glob；服务器段不能含 glob，以便命名具体已配置服务器；未锚定的 \"*\"、\"B*\"、\"mcp__*\" allow glob 会被跳过，不自动批准任何调用。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_perm_network_path_separate_check a :PermissionBoundary ;
+    rdfs:label "网络路径读取的独立权限检查与凭证外发边界" ;
+    rdfs:comment "Read、Grep、Glob 读取 Windows UNC 路径或 macOS/Linux /net 自动挂载路径时获得独立权限检查；查找路径可能联系主机，Windows 联系还可能携带主机凭证；Manual 模式下含 UNC 参数的只读 Bash/PowerShell 命令另有提示。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -17456,3 +17476,15 @@
 
 :doc_best_practices_fewer_permission_prompts_allowlist :integrates_with :settings_project_local ;
     :relationNote "允许项写入项目本地设置文件" .
+
+:doc_team_task_claim_file_lock :integrates_with :doc_team_task_assign_claim_dependency ;
+    :relationNote "文件锁语义依附共享任务清单的分配、领取与依赖阻塞流程" .
+
+:doc_perm_rule_precedence_specificity :constrained_by :perm_rule_eval_order ;
+    :relationNote "顺序规则记录 deny/ask/allow 求值先于规则粒度匹配" .
+
+:doc_perm_mcp_allow_glob_prefix :integrates_with :perm_rule_tool_name_glob ;
+    :relationNote "MCP allow glob 前缀约束属于工具名通配规则的一部分" .
+
+:doc_perm_network_path_separate_check :constrained_by :perm_add_dir_file_access_not_config_root ;
+    :relationNote "网络路径检查与附加目录文件访问边界分开建模" .

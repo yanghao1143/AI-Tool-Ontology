@@ -2366,6 +2366,26 @@ cc:doc_perm_cd_directory_rule a cc:PermissionMode ;
     cc:rel_constrained_by cc:cli_add_dir ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_perm_mcp_allow_glob_prefix a cc:PermissionBoundary ;
+    rdfs:label "MCP allow 规则工具名 glob 必须带固定服务器前缀" ;
+    rdfs:comment "Allow 规则仅在字面 mcp__<server>__ 前缀后接受工具名 glob；服务器段不能含 glob，以便命名具体已配置服务器；未锚定的 \"*\"、\"B*\"、\"mcp__*\" allow glob 会被跳过，不自动批准任何调用。" ;
+    cc:attribute_doc_concept "mcp-allow-glob-prefix" ;
+    cc:attribute_source_section "permissions" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "MCP allow glob 前缀约束属于工具名通配规则的一部分" ;
+    cc:rel_integrates_with cc:perm_rule_tool_name_glob ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_perm_network_path_separate_check a cc:PermissionBoundary ;
+    rdfs:label "网络路径读取的独立权限检查与凭证外发边界" ;
+    rdfs:comment "Read、Grep、Glob 读取 Windows UNC 路径或 macOS/Linux /net 自动挂载路径时获得独立权限检查；查找路径可能联系主机，Windows 联系还可能携带主机凭证；Manual 模式下含 UNC 参数的只读 Bash/PowerShell 命令另有提示。" ;
+    cc:attribute_doc_concept "network-path-separate-check" ;
+    cc:attribute_source_section "permissions" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "网络路径检查与附加目录文件访问边界分开建模" ;
+    cc:rel_constrained_by cc:perm_add_dir_file_access_not_config_root ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
 cc:doc_perm_read_deny_image_directory_scope a cc:PermissionBoundary ;
     rdfs:label "Read(path) 拒绝规则覆盖粘贴图片与目录清单范围" ;
     rdfs:comment "Read(path) deny 除文件读取外，也尽力作用于 Grep/Glob、@ 文件提及、IDE 选择/开放文件上下文、粘贴图片路径与目录清单；图片不附时路径可能保留为文本，目录清单排除匹配名称。" ;
@@ -2384,6 +2404,16 @@ cc:doc_perm_read_only_bash_commands a cc:PermissionMode ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "只读命令集合挂在 Bash Shell 工具行为上。" ;
     cc:rel_integrates_with cc:tool_bash ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_perm_rule_precedence_specificity a cc:PermissionBoundary ;
+    rdfs:label "权限规则求值顺序先于规则粒度：deny → ask → allow" ;
+    rdfs:comment "规则按 deny、ask、allow 顺序求值，首个匹配决定结果；规则更细粒度不改变顺序，宽 deny 可阻断同时匹配的窄 allow，ask 与 allow 之间也遵循同一优先级。" ;
+    cc:attribute_doc_concept "rule-precedence-specificity" ;
+    cc:attribute_source_section "permissions" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "顺序规则记录 deny/ask/allow 求值先于规则粒度匹配" ;
+    cc:rel_constrained_by cc:perm_rule_eval_order ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:doc_perm_shell_redirection_target_check a cc:PermissionBoundary ;
@@ -3064,14 +3094,14 @@ cc:doc_team_subagent_definition_teammate a cc:Capability ;
     cc:rel_integrates_with cc:team_teammate ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
-cc:doc_team_task_assign_claim_dependency a cc:Capability ;
-    rdfs:label "团队任务清单：分配、领取与依赖阻塞" ;
-    rdfs:comment "共享任务列表含 pending、in progress、completed 状态；任务可依赖其他任务，依赖未完成时显示 blocked；队友不自行领取阻塞任务，但主会话或 team lead 仍可分配。" ;
-    cc:attribute_area "team-workflow" ;
-    cc:attribute_doc_concept "task-claim-dependency" ;
+cc:doc_team_task_claim_file_lock a cc:Capability ;
+    rdfs:label "团队任务领取的文件锁与竞态防护" ;
+    rdfs:comment "共享任务清单中，无 Task 工具的代理通过消息协调领取；队友自行领取下一个未分配且未阻塞任务，领取由文件锁保护，避免多名队友同时领取同一任务产生竞态。" ;
+    cc:attribute_doc_concept "task-claim-file-locking" ;
+    cc:attribute_source_section "agent-teams" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "任务清单与团队消息/协作状态衔接" ;
-    cc:rel_integrates_with cc:team_mailbox ;
+    cc:note_integrates_with "文件锁语义依附共享任务清单的分配、领取与依赖阻塞流程" ;
+    cc:rel_integrates_with cc:doc_team_task_assign_claim_dependency ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
 cc:doc_team_task_status_lag_limit a cc:Session ;
@@ -9361,16 +9391,6 @@ cc:perm_accept_edits a cc:PermissionMode ;
     cc:rel_integrates_with cc:perm_manual ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:perm_add_dir_file_access_not_config_root a cc:PermissionBoundary ;
-    rdfs:label "附加目录只授予文件访问，不成为完整配置根" ;
-    rdfs:comment "--add-dir 或 /add-dir 扩展可读可编辑文件范围；多数 .claude/ 配置不从附加目录发现，仅有少数例外类型按附加目录加载。" ;
-    cc:attribute_source_section "permissions" ;
-    cc:attribute_workflow_boundary "Permissions：additional directories grant file access, not configuration" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_constrained_by "Permissions：additional directories grant file access, not configuration" ;
-    cc:rel_constrained_by cc:perm_workspace_trust ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
-
 cc:perm_bypass a cc:PermissionMode ;
     rdfs:label "绕过权限 BypassPermissions" ;
     rdfs:comment "跳过权限审批；由启动标志或 permissions.defaultMode 配置；恢复路径受规则约束" ;
@@ -9478,15 +9498,6 @@ cc:perm_rule_specificity a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "求值顺序由 Deny/Ask/Allow 规则层级保证" ;
     cc:rel_constrained_by cc:perm_rule_deny .
-
-cc:perm_rule_tool_name_glob a cc:PermissionMode ;
-    rdfs:label "工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具" ;
-    rdfs:comment "Deny/Ask 规则的工具名位置接受 glob：模式必须匹配完整工具名；`*` 匹配每个工具，`mcp__*` 匹配所有服务器上的 MCP 工具。裸名 glob Deny 与裸工具名一样把工具移出上下文；EndConversation 在仍有其他工具时不能被移除。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "工具名 glob 属于 Deny 规则求值的一部分" ;
-    cc:rel_integrates_with cc:perm_rule_deny ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_trust_key_scope a cc:PermissionMode ;
     rdfs:label "工作区信任键定范围：仓库根 / 启动目录 / 主检出" ;
@@ -11801,6 +11812,16 @@ cc:doc_team_display_mode a cc:Surface ;
     cc:rel_exposes cc:team_teammate ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:doc_team_task_assign_claim_dependency a cc:Capability ;
+    rdfs:label "团队任务清单：分配、领取与依赖阻塞" ;
+    rdfs:comment "共享任务列表含 pending、in progress、completed 状态；任务可依赖其他任务，依赖未完成时显示 blocked；队友不自行领取阻塞任务，但主会话或 team lead 仍可分配。" ;
+    cc:attribute_area "team-workflow" ;
+    cc:attribute_doc_concept "task-claim-dependency" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "任务清单与团队消息/协作状态衔接" ;
+    cc:rel_integrates_with cc:team_mailbox ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
 cc:doc_workflow_capability_self_query a cc:Capability ;
     rdfs:label "能力：查询自身功能与文档限制" ;
     rdfs:comment "代理可回答自身特性与限制；答案查阅当前 Claude Code 公开文档，不局限于本机运行版本。" ;
@@ -12461,6 +12482,16 @@ cc:otel_tool_output_span a cc:Capability ;
     cc:note_integrates_with "工具输出 span 与提示词事件同属 OTel 可观测层" ;
     cc:rel_integrates_with cc:feat_otel_prompt_text .
 
+cc:perm_add_dir_file_access_not_config_root a cc:PermissionBoundary ;
+    rdfs:label "附加目录只授予文件访问，不成为完整配置根" ;
+    rdfs:comment "--add-dir 或 /add-dir 扩展可读可编辑文件范围；多数 .claude/ 配置不从附加目录发现，仅有少数例外类型按附加目录加载。" ;
+    cc:attribute_source_section "permissions" ;
+    cc:attribute_workflow_boundary "Permissions：additional directories grant file access, not configuration" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "Permissions：additional directories grant file access, not configuration" ;
+    cc:rel_constrained_by cc:perm_workspace_trust ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
 cc:perm_additional_dirs a cc:Capability ;
     rdfs:label "附加工作目录权限范围" ;
     rdfs:comment "只读工具在工作目录与附加目录范围内免提示；additionalDirectories 规则需在文件夹受信任后生效" ;
@@ -12493,6 +12524,15 @@ cc:perm_plan_hook_approval a cc:PermissionMode ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "计划模式 Hook 审批限制受计划模式约束" ;
     cc:rel_constrained_by cc:perm_plan .
+
+cc:perm_rule_tool_name_glob a cc:PermissionMode ;
+    rdfs:label "工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具" ;
+    rdfs:comment "Deny/Ask 规则的工具名位置接受 glob：模式必须匹配完整工具名；`*` 匹配每个工具，`mcp__*` 匹配所有服务器上的 MCP 工具。裸名 glob Deny 与裸工具名一样把工具移出上下文；EndConversation 在仍有其他工具时不能被移除。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "工具名 glob 属于 Deny 规则求值的一部分" ;
+    cc:rel_integrates_with cc:perm_rule_deny ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_wildcard_pattern a cc:Capability ;
     rdfs:label "权限规则通配符模式（* 与 :* 后缀）" ;
@@ -13453,15 +13493,6 @@ cc:perm_hook_mod_rule_precedence a cc:Capability ;
     cc:rel_integrates_with cc:perm_hook_block_overrides ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:perm_rule_eval_order a cc:Capability ;
-    rdfs:label "权限规则求值顺序：deny → ask → allow" ;
-    rdfs:comment "规则按固定顺序求值，首个匹配决定结果；规则特异性不改变顺序；宽 deny 可拦截同时匹配窄 allow 的调用" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "求值顺序决定 deny/ask/allow 命中结果",
-        "求值顺序衔接 allow 规则" ;
-    cc:rel_integrates_with cc:perm_rule_allow,
-        cc:perm_rule_deny .
-
 cc:perm_symlink_path_matching a cc:PermissionMode ;
     rdfs:label "符号链接请求路径与解析目标匹配规则" ;
     rdfs:comment "经符号链接访问文件时，权限规则分别匹配请求路径与解析目标；允许规则只在两者都匹配时生效，拒绝规则在任一匹配时生效。macOS/Linux 上经符号链接目录的 //、~/、/ 模式也作用于真实位置。" ;
@@ -13811,6 +13842,15 @@ cc:perm_rule_allow a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "allow 规则受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:perm_rule_eval_order a cc:Capability ;
+    rdfs:label "权限规则求值顺序：deny → ask → allow" ;
+    rdfs:comment "规则按固定顺序求值，首个匹配决定结果；规则特异性不改变顺序；宽 deny 可拦截同时匹配窄 allow 的调用" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "求值顺序决定 deny/ask/allow 命中结果",
+        "求值顺序衔接 allow 规则" ;
+    cc:rel_integrates_with cc:perm_rule_allow,
+        cc:perm_rule_deny .
 
 cc:plugin_install_registry_only a cc:Plugin ;
     rdfs:label "插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包" ;
@@ -15403,6 +15443,15 @@ cc:cap_subagents a cc:Capability ;
         cc:fg_subagent ;
     cc:rel_integrates_with cc:managed_subagent .
 
+cc:plugin_bundle a cc:Plugin ;
+    rdfs:label "插件打包单元" ;
+    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_bundles "插件可携带 Hooks 配置",
+        "插件打包技能、代理、Hooks、MCP Server" ;
+    cc:rel_bundles cc:hook_lifecycle,
+        cc:skill_workflow .
+
 cc:PermissionBoundary a owl:Class ;
     rdfs:label "PermissionBoundary" ;
     cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
@@ -15426,7 +15475,10 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_perforce_readonly_file_guard,
         cc:doc_perm_bash_exec_wrapper_find_actions,
         cc:doc_perm_bash_wrappers_strip,
+        cc:doc_perm_mcp_allow_glob_prefix,
+        cc:doc_perm_network_path_separate_check,
         cc:doc_perm_read_deny_image_directory_scope,
+        cc:doc_perm_rule_precedence_specificity,
         cc:doc_perm_shell_redirection_target_check,
         cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
         cc:doc_permission_prompt_comment_field,
@@ -15469,15 +15521,6 @@ cc:PermissionBoundary a owl:Class ;
         cc:subagent_background_tool_removal_filter,
         cc:subagent_inherited_tool_pool_first_filter,
         cc:team_mailbox_delivery_write_success .
-
-cc:plugin_bundle a cc:Plugin ;
-    rdfs:label "插件打包单元" ;
-    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_bundles "插件可携带 Hooks 配置",
-        "插件打包技能、代理、Hooks、MCP Server" ;
-    cc:rel_bundles cc:hook_lifecycle,
-        cc:skill_workflow .
 
 cc:HookEvent a owl:Class ;
     rdfs:label "HookEvent" ;
@@ -16170,6 +16213,7 @@ cc:Capability a owl:Class ;
         cc:doc_team_size_token_coordination_boundary,
         cc:doc_team_subagent_definition_teammate,
         cc:doc_team_task_assign_claim_dependency,
+        cc:doc_team_task_claim_file_lock,
         cc:doc_tool_availability_check_runtime,
         cc:doc_tool_background_command_time_limit,
         cc:doc_tool_foreground_auto_background_directory_cwd,
