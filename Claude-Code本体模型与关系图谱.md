@@ -1377,6 +1377,13 @@
 | mem_additional_dir_claude_md | MemoryFile | 附加目录 CLAUDE.md 加载开关 | official-document-derived-entry | --add-dir 默认不加载附加目录指令；CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 时加载附加目录 CLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md 与 rules；paths 作用域规则除外；local 来源被 --setting-sources 排除时跳过 CLAUDE.local.md。 |
 | sdk_comparison_cli_client_managed | 产品/运行形态 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | official-document-derived-entry | 官方概览按运行者、内置能力与接入方式区分 Agent SDK、CLI、Client SDK 与 Managed Agents；Agent SDK 在自有进程内运行 Claude Code 二进制；其他语言驱动同一 agent loop 可经 CLI 子进程 -p 与 JSON 输出衔接。 |
 | sdk_third_party_login_terms_boundary | 安全与许可边界 | Agent SDK 第三方 claude.ai 登录与商用条款边界 | official-document-derived-entry | 未经预先批准，第三方开发者不得在其产品（含 Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 的 API key 认证；SDK 受 Anthropic Commercial Terms 约束，特定组件另有 LICENSE 时以组件许可证为准。 |
+| perm_rule_canonical_tool_name | PermissionBoundary | 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 | official-public-documentation-entry | 官方权限规则语法：权限规则和 Hook matcher 匹配工具的 canonical name，不匹配界面/转录中显示的标签；标签与规范名不同的工具（如转录 Stop Task 对应 TaskStop）必须按规范名书写，否则 deny/ask 规则启动时会出现匹配不到工具的警告。 |
+| perm_file_tool_asterisk_working_directory_scope | PermissionBoundary | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | official-public-documentation-entry | 官方权限规则：Edit(*)、Write(*)、NotebookEdit(*) 形式的 allow 规则只在工作目录内预批准；要覆盖工作目录之外的路径须使用裸工具名。受保护路径写入、网络路径读取等调用仍不被预批准；历史版本曾把 (*) 当作裸名，规则不能依赖该旧行为。 |
+| checkpoint_recent_snapshot_retention | Session | 检查点保留最近 100 个快照；旧快照引用解除后清理 | official-public-documentation-entry | 官方 Checkpointing：每次启动一轮提示产生新检查点；会话内保留最近 100 个检查点的文件快照。旧检查点被丢弃且不再有剩余检查点引用时，对应快照文件删除，但每个文件的首个快照除外。快照随会话保存，恢复会话后仍可 /rewind。 |
+| checkpoint_snapshot_retention_days_cleanup | Session | 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 | official-public-documentation-entry | 官方 Checkpointing：文件快照由保留清扫按默认约 30 天删除；快照缺失后回滚到对应检查点可能失败并提示 No files were restored。可通过 cleanupPeriodDays 设置延长保留期。 |
+| session_resume_interrupted_tool_call_not_rerun | Session | 恢复会话时中断的工具调用不自动重跑 | official-public-documentation-entry | 官方会话恢复：从前次进程结束（例如崩溃）时仍在运行的工具不会在恢复后自动重新执行；transcript 中的历史消息、工具调用与结果按记录恢复，工具调用需要由后续提示再次触发。 |
+| sdk_third_party_claude_login_terms_boundary | 安全与许可边界 | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 | official-public-documentation-entry | 官方 Agent SDK 概览：除非先前获批，第三方开发者不得在自己产品（包括基于 Claude Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 描述的 API key 认证方式。该条目记录商用条款边界，不记录未公开认证实现。 |
+| sdk_claude_branding_allowed_terms | 安全与许可边界 | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 | official-public-documentation-entry | 官方 Agent SDK 品牌指南：下拉菜单优先用 Claude Agent；菜单已标 Agents 时可用 Claude；可使用 {YourAgentName} Powered by Claude。禁止使用 Claude Code、Claude Code Agent，以及模仿 Claude Code 的 ASCII 艺术或视觉元素；产品须保留自有品牌，不得呈现为 Claude Code 或 Anthropic 产品。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -3961,6 +3968,27 @@
 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | exposes_surface | Claude Code CLI | CLI 子进程 -p JSON 输出是跨语言复用 agent loop 的衔接面。 |
 | Agent SDK 第三方 claude.ai 登录与商用条款边界 | 受边界约束 | 许可证与商用条款边界 | SDK 商用条款与组件许可证边界受许可证边界约束。 |
 | Agent SDK 第三方 claude.ai 登录与商用条款边界 | 受边界约束 | SDK 权限控制能力 | 第三方登录/速率限制限制不改变 SDK 工具权限审批模型。 |
+| PermissionBoundary | instance_of | 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| PermissionBoundary | instance_of | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | 检查点保留最近 100 个快照；旧快照引用解除后清理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Session | instance_of | 恢复会话时中断的工具调用不自动重跑 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SecurityBoundary | instance_of | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 | 集成 | 权限规则求值顺序：deny → ask → allow | 规范名匹配规则依附权限规则求值体系 |
+| 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 | 受边界约束 | 裸工具名 Deny：整工具移出上下文 | 裸名与作用域规则同样以规范名作为匹配端点 |
+| 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | 集成 | Read 文件读取工具 | Read/Edit/Write 类文件工具的工作目录边界由该规则限定 |
+| 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | 集成 | Edit 定向编辑工具 | 编辑工具 (*) 规则只覆盖工作目录内路径 |
+| 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | 集成 | Write 文件创建/覆盖工具 | 写入工具 (*) 规则只覆盖工作目录内路径 |
+| 检查点保留最近 100 个快照；旧快照引用解除后清理 | 集成 | 检查点回溯 Checkpointing | 快照数量规则隶属于检查点回溯机制 |
+| 检查点保留最近 100 个快照；旧快照引用解除后清理 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 保留的快照支撑还原代码或对话等 /rewind 动作 |
+| 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 | 集成 | 检查点回溯 Checkpointing | 保留天数规则隶属于检查点快照生命周期 |
+| 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 | 集成 | 检查点随会话持久化，恢复后仍可 /rewind | 快照随会话持久化后仍受保留清扫期限约束 |
+| 恢复会话时中断的工具调用不自动重跑 | 集成 | 会话恢复 Resume/Continue | 中断工具调用语义是会话恢复状态还原的一部分 |
+| 恢复会话时中断的工具调用不自动重跑 | 集成 | 本地 transcript 会话记录 | 恢复依据 transcript 记录，不补跑已中断调用 |
+| 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | Background session 后台会话 | 仍在运行的后台会话保留自身标志；该规则适用于普通恢复路径 |
+| Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 | 受边界约束 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 条款边界区分 Agent SDK 嵌入式产品与官方 Managed Agents 接入方式 |
+| Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 | 受边界约束 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | 品牌用语边界适用于 SDK 集成方产品呈现 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

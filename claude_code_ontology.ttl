@@ -6822,6 +6822,41 @@
     rdfs:comment "未经预先批准，第三方开发者不得在其产品（含 Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 的 API key 认证；SDK 受 Anthropic Commercial Terms 约束，特定组件另有 LICENSE 时以组件许可证为准。" ;
     :licenseStatus "official-document-derived-entry" .
 
+:perm_rule_canonical_tool_name a :PermissionBoundary ;
+    rdfs:label "权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签" ;
+    rdfs:comment "官方权限规则语法：权限规则和 Hook matcher 匹配工具的 canonical name，不匹配界面/转录中显示的标签；标签与规范名不同的工具（如转录 Stop Task 对应 TaskStop）必须按规范名书写，否则 deny/ask 规则启动时会出现匹配不到工具的警告。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:perm_file_tool_asterisk_working_directory_scope a :PermissionBoundary ;
+    rdfs:label "文件工具 (*) 允许规则仅预批准工作目录内路径的边界" ;
+    rdfs:comment "官方权限规则：Edit(*)、Write(*)、NotebookEdit(*) 形式的 allow 规则只在工作目录内预批准；要覆盖工作目录之外的路径须使用裸工具名。受保护路径写入、网络路径读取等调用仍不被预批准；历史版本曾把 (*) 当作裸名，规则不能依赖该旧行为。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:checkpoint_recent_snapshot_retention a :Session ;
+    rdfs:label "检查点保留最近 100 个快照；旧快照引用解除后清理" ;
+    rdfs:comment "官方 Checkpointing：每次启动一轮提示产生新检查点；会话内保留最近 100 个检查点的文件快照。旧检查点被丢弃且不再有剩余检查点引用时，对应快照文件删除，但每个文件的首个快照除外。快照随会话保存，恢复会话后仍可 /rewind。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:checkpoint_snapshot_retention_days_cleanup a :Session ;
+    rdfs:label "会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期" ;
+    rdfs:comment "官方 Checkpointing：文件快照由保留清扫按默认约 30 天删除；快照缺失后回滚到对应检查点可能失败并提示 No files were restored。可通过 cleanupPeriodDays 设置延长保留期。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:session_resume_interrupted_tool_call_not_rerun a :Session ;
+    rdfs:label "恢复会话时中断的工具调用不自动重跑" ;
+    rdfs:comment "官方会话恢复：从前次进程结束（例如崩溃）时仍在运行的工具不会在恢复后自动重新执行；transcript 中的历史消息、工具调用与结果按记录恢复，工具调用需要由后续提示再次触发。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:sdk_third_party_claude_login_terms_boundary a :SecurityBoundary ;
+    rdfs:label "Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款" ;
+    rdfs:comment "官方 Agent SDK 概览：除非先前获批，第三方开发者不得在自己产品（包括基于 Claude Agent SDK 构建的代理）中提供 claude.ai 登录或速率限制；应使用 Quickstart 描述的 API key 认证方式。该条目记录商用条款边界，不记录未公开认证实现。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:sdk_claude_branding_allowed_terms a :SecurityBoundary ;
+    rdfs:label "Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识" ;
+    rdfs:comment "官方 Agent SDK 品牌指南：下拉菜单优先用 Claude Agent；菜单已标 Agents 时可用 Claude；可使用 {YourAgentName} Powered by Claude。禁止使用 Claude Code、Claude Code Agent，以及模仿 Claude Code 的 ASCII 艺术或视觉元素；产品须保留自有品牌，不得呈现为 Claude Code 或 Anthropic 产品。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -14558,3 +14593,66 @@
 
 :sdk_third_party_login_terms_boundary :constrained_by :sdk_cap_permissions ;
     :relationNote "第三方登录/速率限制限制不改变 SDK 工具权限审批模型。" .
+
+:class:PermissionBoundary :instance_of :perm_rule_canonical_tool_name ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:PermissionBoundary :instance_of :perm_file_tool_asterisk_working_directory_scope ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :checkpoint_recent_snapshot_retention ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :checkpoint_snapshot_retention_days_cleanup ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:Session :instance_of :session_resume_interrupted_tool_call_not_rerun ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :sdk_third_party_claude_login_terms_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:class:SecurityBoundary :instance_of :sdk_claude_branding_allowed_terms ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:perm_rule_canonical_tool_name :integrates_with :perm_rule_eval_order ;
+    :relationNote "规范名匹配规则依附权限规则求值体系" .
+
+:perm_rule_canonical_tool_name :constrained_by :perm_bare_tool_removal ;
+    :relationNote "裸名与作用域规则同样以规范名作为匹配端点" .
+
+:perm_file_tool_asterisk_working_directory_scope :integrates_with :tool_read ;
+    :relationNote "Read/Edit/Write 类文件工具的工作目录边界由该规则限定" .
+
+:perm_file_tool_asterisk_working_directory_scope :integrates_with :tool_edit ;
+    :relationNote "编辑工具 (*) 规则只覆盖工作目录内路径" .
+
+:perm_file_tool_asterisk_working_directory_scope :integrates_with :tool_write ;
+    :relationNote "写入工具 (*) 规则只覆盖工作目录内路径" .
+
+:checkpoint_recent_snapshot_retention :integrates_with :session_checkpoint ;
+    :relationNote "快照数量规则隶属于检查点回溯机制" .
+
+:checkpoint_recent_snapshot_retention :integrates_with :checkpoint_rewind_actions ;
+    :relationNote "保留的快照支撑还原代码或对话等 /rewind 动作" .
+
+:checkpoint_snapshot_retention_days_cleanup :integrates_with :session_checkpoint ;
+    :relationNote "保留天数规则隶属于检查点快照生命周期" .
+
+:checkpoint_snapshot_retention_days_cleanup :integrates_with :checkpoint_resume_persist ;
+    :relationNote "快照随会话持久化后仍受保留清扫期限约束" .
+
+:session_resume_interrupted_tool_call_not_rerun :integrates_with :session_resume ;
+    :relationNote "中断工具调用语义是会话恢复状态还原的一部分" .
+
+:session_resume_interrupted_tool_call_not_rerun :integrates_with :session_transcript ;
+    :relationNote "恢复依据 transcript 记录，不补跑已中断调用" .
+
+:session_resume_unrestored_launch_flags :integrates_with :bg_session ;
+    :relationNote "仍在运行的后台会话保留自身标志；该规则适用于普通恢复路径" .
+
+:sdk_third_party_claude_login_terms_boundary :constrained_by :sdk_comparison_cli_client_managed ;
+    :relationNote "条款边界区分 Agent SDK 嵌入式产品与官方 Managed Agents 接入方式" .
+
+:sdk_claude_branding_allowed_terms :constrained_by :sdk_comparison_cli_client_managed ;
+    :relationNote "品牌用语边界适用于 SDK 集成方产品呈现" .
