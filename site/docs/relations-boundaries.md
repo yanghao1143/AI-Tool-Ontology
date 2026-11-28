@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2777** 个实例、**4949** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2791** 个实例、**4963** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -180,6 +180,7 @@
 | change_gateway_prompt_id_header | x-claude-code-prompt-id gateway hint header groups requests serving one user prompt | official-doc-derived | 官方 changelog 2.1.283：x-claude-code-prompt-id 是供 LLM 网关把同一用户提示服务的请求分组的提示标识头；需经 CLAUDE_CODE_GATEWAY_HINT_HEADERS=1 启用。条目只记录公开提示头名称、用途与启用开关，不记录内部请求签名或密钥。 |
 | doc_llm_gateway_protocol_api_formats_headers_passthrough_features | LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through | official-public-documentation-entry | 网关兼容指南记录 API 格式、连接方式如何影响模型 ID/beta/请求字段与默认值、请求与响应头、系统提示归属块和特性透传；兼容不等于官方认证或相同服务条款。 |
 | doc_terminal_os7501_session_status_protocol | OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done | official-public-document | A terminal implementing OSC 7501 can display whether each interactive Claude Code session is working, waiting for the user, or finished. No Claude Code setting enables the protocol. Status reporting requires v2.1.295 or later; inside tmux Claude Code checks tmux support rather than the outer terminal, background sessions do not report terminal status, and CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 disables support detection and status reporting. |
+| doc_gateway_hint_request_class_and_agent_type_headers | Gateway hint headers carry request class, subagent type, compaction and cache-drop facts | official-public-docs-derived | Claude Code 可向网关/路由器发送每请求路由提示：请求类别、子代理类型、压缩触发原因、压缩后首个主会话请求的上下文已弃用事实；提示头从指定版本起发送，便于调度、缓存与归因。 |
 
 ## 协议 SDK 实现
 
@@ -246,6 +247,7 @@
 | doc_ultrareview_noninteractive_cli_subcommand | claude ultrareview non-interactive subcommand for scripts and CI | official-public-docs-derived | claude ultrareview 子命令供脚本或 CI 启动同一审查，阻塞到远端审查完成并输出结果；脚本运行本身构成全仓回退、计费与条款同意；`claude -p '/code-review ultra'` 不等审查结果。 |
 | doc_approvals_public_beta_subscription_and_exclusion_boundaries | Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions | official-public-docs-derived | Approvals 作为 Claude Ship 的一部分，面向 Team 与 Enterprise 组织公开测试；启用 Zero Data Retention、HIPAA 配置、CMEK 时不可用，FERPA 或 Access Transparency 设置下不能启动。 |
 | doc_approvals_observe_mode_policy_preview_and_billing | Approvals observe mode previews policy decisions; reviews and classifier runs are billed | official-public-docs-derived | 策略先以 observe 模式启动，Claude Approvals 检查展示策略将会如何决定；观察模式下的审查与分类器运行同样计入计费。 |
+| doc_self_hosted_e2e_capture_hook_test_runner | Self-hosted E2E capture hook on test runner writes final assistant reply for driver | official-public-docs-derived | 测试 Runner 安装停止钩子，把每回合最终助手回复写入 E2E_REPLY_DIR 下按 session_id 命名的文本文件，供同机测试驱动读取；仅在驱动监听时生效，失败不阻断回合，且只应安装在测试 Runner。 |
 
 ## 核心能力
 
@@ -1325,6 +1327,7 @@
 | doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor | Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load | official-public-documentation-entry | Official hosting documentation gives 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a reasonable starting point for a freshly started instance. Memory grows with session length and tool activity, so operators must size for actual session lengths and concurrency rather than the idle baseline; per-host agent capacity is then derived from the measured per-session RAM ceiling. |
 | doc_ultrareview_custom_base_branch_commit_tag | UltraReview custom base: branch, commit ID or tag | official-public-docs-derived | UltraReview 可把当前分支对照默认分支之外的 base 比较；base 可为远端分支、提交 ID 或标签，缺失分支由 origin 拉取。 |
 | doc_ultrareview_plain_language_request_note | UltraReview plain-word request retained as review note | official-public-docs-derived | 普通自然语言请求作为审查备注保留，在启动对话框显示并关联后续发现；多词且非分支名/PR 引用时才按备注处理，单词按分支名解析。 |
+| doc_auto_mode_setup_command_drafts_environment | /auto-mode-setup drafts autoMode.environment entries from project and recent sessions | official-public-docs-derived | 内置 /auto-mode-setup 命令读取项目与近期会话，草拟 autoMode.environment 条目及必要规则条目；接受草稿后写入用户 settings.json。该命令是内置命令而非 bundled skill。 |
 
 ## 安全与许可边界
 
@@ -1558,6 +1561,10 @@
 | doc_terminal_tmux_passthrough_focus_events | tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications | official-public-document | Inside tmux, Shift+Enter submits by default and desktop notifications do not reach the outer terminal until ~/.tmux.conf enables allow-passthrough and focus-events, adds extended keys to terminal features, and the user detaches, reattaches and restarts Claude Code. The allow-passthrough line also lets a visible pane notify Ghostty, Kitty or iTerm2; an inactive pane sends none. Older tmux or pre-v2.1.326 fallback uses the documented notification-channel terminal selectors. |
 | doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy | Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy | official-public-documentation-entry | Official hosting documentation distinguishes three auth concerns: the subprocess reads ANTHROPIC_API_KEY from its environment or receives model calls through a proxy that injects the key; inbound requests should be authenticated at a gateway in front of the agent container; outbound tool credentials stay outside the agent environment and are added by a proxy after the request leaves the container. |
 | doc_ultrareview_diff_size_empty_first_commit_no_merge_base_fallback | UltraReview diff limits: size, empty diff, first commit and no-merge-base fallback | official-public-docs-derived | 审查前先检查 diff：默认分支审查约 500 个变更文件、8,000 行；空 diff 拒绝；首次提交经确认后全量审查；无共同历史时回退到跟踪文件全量审查并受完整克隆与尺寸限制。 |
+| doc_auto_mode_trusted_infrastructure_boundary_slots | autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary | official-public-docs-derived | 可信仓库、源码控制、内部域名、云桶、内部服务与包仓库等信任槽告诉分类器哪些目的地属于内部边界；未列入目的地视为潜在外泄目标。仓库私有性只约束机密材料，不清除密钥或敏感数据。 |
+| doc_marketplace_reserved_names_and_spelling_boundary | Reserved marketplace names, placeholder source names and claudeai- prefix guard impersonation | official-public-docs-derived | 官方/社区市场保留名、目录名、inline/builtin/skills-dir/synced 等来源占位名受保留规则约束；仅标点差异的近似拼写同样被拒绝，claudeai- 前缀留给 claude.ai 托管市场。 |
+| doc_self_hosted_act_delegation_chain_identity | Self-hosted session token act chain records creator, runner, environment and secret-creator delegation | official-public-docs-derived | act claim 记录从创建会话的用户或服务身份到环境及注册 Runner 所用环境密钥创建者的委托路径；外层 actor 的 act.sub 直接标识创建者，服务身份创建的会话使用 agent: 主体。 |
+| doc_stream_cut_missing_delta_and_stop_boundary | Cut-off streaming response may omit final deltas and content-block stop before message stop | official-public-docs-derived | 连接截断的流式响应可能缺少增量与结束标记；读取流式 UI 不能假定 message_stop 前所有内容块停止和消息增量都完整到达，需把截断作为协议边界处理。 |
 
 ## 模型与托管服务
 
@@ -1777,6 +1784,7 @@
 | fix_mod_turn_step_hook_interruption_cancel_label | 2.1.332 turn.step interruption reports Interrupted instead of user-cancel error | official-public-changelog | Changelog fix: when a turn is interrupted while a Mod turn.step hook is waiting, the interruption surfaces as Interrupted rather than a user-cancel error. Boundary: records public hook lifecycle and cancellation classification; no Mod internal queue or state machine is modeled. |
 | doc_self_hosted_e2e_stop_capture_hook | Self-hosted E2E test Stop hook captures final assistant reply for the local test driver | official-public-document | The test-only Stop hook receives last_assistant_message on stdin and appends it to E2E_REPLY_DIR/<session_id>.txt. It requires jq, installs on the test runner only, is a no-op unless the driver listens, and must never fail the turn. A tool-use-only turn with no text yields an empty file rather than a null string. |
 | doc_mod_events_hook_next_retry_answer | Mod event hook can change arguments, retry through next(e), or answer a tool call without next | official-public-documentation-entry | Mod 事件钩子公开三种处置：把修改后的参数传给 next；首结果为 isError 时再次调用 next(e) 重试；直接返回带 result 的对象、不调用 next；内置工具结果形状须遵循工具自身约定。 |
+| doc_hook_locations_settings_project_plugin_and_skill_scope | Hook configuration locations span settings files, plugins and skill/subagent frontmatter | official-public-docs-derived | Hooks 在 JSON 设置文件中定义；插件与技能/子代理 frontmatter 也可按同一格式声明。云端会话不读取本地用户设置；自托管环境运行操作员播种的 Runner 主机钩子及受管设置文件中的钩子。 |
 
 ## MemoryFile
 
@@ -2195,6 +2203,7 @@
 | doc_watch_stopped_reason_classification | PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in | official-public-document | A running watch ends when the user cancels or stops the task, the original process closes and is not resumed with the watch, the user moves to another session, another loop or command replaces it, a deny rule blocks a watched command, the seven-day time limit is reached, a permission prompt/error/usage limit stalls the check-in, plan mode or background state blocks continuation, or the user stops it. The Stopped watching line reports the reason and any restart command. |
 | doc_project_thread_instruction_context_overview_status | Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads | official-public-documentation-entry | Projects 文档：bug 报告、堆栈或任务列表进入同一项目并各自形成线程；项目指令作为常驻上下文到达新线程；概览面板显示完成、待审 PR 与等待中的线程。 |
 | doc_ultrareview_background_task_tracking | UltraReview background review task tracked through /tasks | official-public-docs-derived | 审查通常耗时 5–15 分钟并作为后台任务运行；/tasks 可查看运行/完成状态、详情或停止审查；停止后云端会话归档，不返回部分发现。 |
+| doc_worktree_isolated_subagent_per_agent_checkout | Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout | official-public-docs-derived | 子代理可在独立 worktree 中运行以避免并行编辑冲突；自定义子代理可用 frontmatter isolation: worktree 固化。完成后若有变更文件、未跟踪文件或新提交则保留 worktree，否则可清理。 |
 
 ## Skill
 
@@ -7500,6 +7509,20 @@
 | Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions | 受边界约束 | Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds | Availability exclusions mount under the existing Approvals policy documentation group. |
 | Approvals policy-file merge access turns policy on; Organization Owner can turn it off | 受边界约束 | @claude review comment command starts reviews; access gate applies to caller | Policy on/off access boundary attaches to the existing approval/review access gate. |
 | Approvals observe mode previews policy decisions; reviews and classifier runs are billed | 集成 | Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds | Observe mode lifecycle is mounted on the existing Approvals policy entry. |
+| /auto-mode-setup drafts autoMode.environment entries from project and recent sessions | 集成 | claude auto-mode defaults 内置分类规则导出 | Setup command mounts on the existing auto-mode configuration command anchor. |
+| autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary | 受边界约束 | claude auto-mode defaults 内置分类规则导出 | Trusted slots define the external boundary constrained by auto-mode classifier policy. |
+| Plugin dependency cross-marketplace install requires explicit allowlist or already-enabled match | 依赖 | 插件清单 optionalDependencies 可选依赖声明 | Cross-marketplace dependency rule attaches to the existing plugin dependency declaration anchor. |
+| Plugin manifest unrecognized top-level fields are stripped; nested unrecognized keys are rejected | 依赖 | 插件清单 .claude-plugin/plugin.json | Manifest field handling is mounted on the existing plugin manifest anchor. |
+| Reserved marketplace names, placeholder source names and claudeai- prefix guard impersonation | 受边界约束 | Marketplace entry fields: name identifier, source location, description and plugin entry rules | Reserved-name guard constrains marketplace entries and source identifiers. |
+| Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout | 集成 | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree | Subagent worktree checkout attaches to the existing worktree environment anchor. |
+| Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md | 捆绑 | Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors | Theme/output-style entries are component types under the existing supported-component set. |
+| Self-hosted session token act chain records creator, runner, environment and secret-creator delegation | 受边界约束 | Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide | Identity delegation chain is mounted on the existing organization/self-hosted identity boundary group. |
+| Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail | 受边界约束 | Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide | Session-scoped derived-credential boundary attaches to the self-hosted identity access-control anchor. |
+| Self-hosted E2E capture hook on test runner writes final assistant reply for driver | 集成 | anthropics/claude-code-action | E2E capture hook belongs with the existing CI/test integration anchor. |
+| Cut-off streaming response may omit final deltas and content-block stop before message stop | 受边界约束 | SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复 | Stream-cut protocol boundary attaches to the existing disconnected-stream reliability anchor. |
+| Gateway hint headers carry request class, subagent type, compaction and cache-drop facts | 经由协议连通 | LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 | Request-class and agent-type facts are mounted on the existing gateway hint-header protocol anchor. |
+| Server-managed group configurations rank highest match; catch-all covers unmatched members | 受边界约束 | Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed | Group ranking and catch-all rule attach to the existing managed-settings delivery boundary. |
+| Hook configuration locations span settings files, plugins and skill/subagent frontmatter | 集成 | Hook matcher 匹配组过滤层 | Hook locations are mounted on the existing hook event/matcher configuration group. |
 
 ## 边界规则
 

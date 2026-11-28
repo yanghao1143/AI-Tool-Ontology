@@ -2442,6 +2442,23 @@ cc:doc_ask_user_question_timeout a cc:Tool ;
     cc:rel_integrates_with cc:tool_ask_user_question ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_auto_mode_setup_command_drafts_environment a cc:Capability ;
+    rdfs:label "/auto-mode-setup drafts autoMode.environment entries from project and recent sessions" ;
+    rdfs:comment "内置 /auto-mode-setup 命令读取项目与近期会话，草拟 autoMode.environment 条目及必要规则条目；接受草稿后写入用户 settings.json。该命令是内置命令而非 bundled skill。" ;
+    cc:attribute_availability "Pro, Max, Ultra, Team, Enterprise and Claude Console API key; version thresholds listed in official docs." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Setup command mounts on the existing auto-mode configuration command anchor." ;
+    cc:rel_integrates_with cc:cli_cmd_auto_mode_defaults ;
+    cc:source "https://code.claude.com/docs/en/auto-mode-config" .
+
+cc:doc_auto_mode_trusted_infrastructure_boundary_slots a cc:SecurityBoundary ;
+    rdfs:label "autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary" ;
+    rdfs:comment "可信仓库、源码控制、内部域名、云桶、内部服务与包仓库等信任槽告诉分类器哪些目的地属于内部边界；未列入目的地视为潜在外泄目标。仓库私有性只约束机密材料，不清除密钥或敏感数据。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Trusted slots define the external boundary constrained by auto-mode classifier policy." ;
+    cc:rel_constrained_by cc:cli_cmd_auto_mode_defaults ;
+    cc:source "https://code.claude.com/docs/en/auto-mode-config" .
+
 cc:doc_bash_command_runs_in_separate_process a cc:Tool ;
     rdfs:label "Bash 工具每条命令在独立进程中运行" ;
     rdfs:comment "官方 tools-reference：Bash 工具将每条命令放入单独进程运行；命令之间的工作目录、环境变量与持久化范围以官方持久化规则为准，进程隔离不等于共享 shell 会话。" ;
@@ -3525,6 +3542,14 @@ cc:doc_fork_vs_subagent_cache_and_isolation a cc:Capability ;
     cc:rel_depends_on cc:doc_fork_inherits_parent_conversation ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:doc_gateway_hint_request_class_and_agent_type_headers a cc:Protocol ;
+    rdfs:label "Gateway hint headers carry request class, subagent type, compaction and cache-drop facts" ;
+    rdfs:comment "Claude Code 可向网关/路由器发送每请求路由提示：请求类别、子代理类型、压缩触发原因、压缩后首个主会话请求的上下文已弃用事实；提示头从指定版本起发送，便于调度、缓存与归因。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "Request-class and agent-type facts are mounted on the existing gateway hint-header protocol anchor." ;
+    cc:rel_connects_via cc:gateway_hint_headers ;
+    cc:source "https://code.claude.com/docs/en/llm-gateway-protocol" .
+
 cc:doc_gitlab_agent_platform_workload_identity a cc:CIIntegration ;
     rdfs:label "GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation" ;
     rdfs:comment "GitLab CI/CD 作业可对接 Google Cloud Agent Platform；该配置示例采用 Workload Identity Federation 身份联邦方式认证。条目只记录公开部署身份边界，不推断内部令牌流程。" ;
@@ -3716,6 +3741,14 @@ cc:doc_hook_disable_all_hooks_managed_hierarchy a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_mdm_policy_managed_settings_source ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/settings" .
+
+cc:doc_hook_locations_settings_project_plugin_and_skill_scope a cc:HookEvent ;
+    rdfs:label "Hook configuration locations span settings files, plugins and skill/subagent frontmatter" ;
+    rdfs:comment "Hooks 在 JSON 设置文件中定义；插件与技能/子代理 frontmatter 也可按同一格式声明。云端会话不读取本地用户设置；自托管环境运行操作员播种的 Runner 主机钩子及受管设置文件中的钩子。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Hook locations are mounted on the existing hook event/matcher configuration group." ;
+    cc:rel_integrates_with cc:hook_matcher_group ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_hook_prompt_agent_handler_fields a cc:HookEvent ;
     rdfs:label "Prompt / Agent Hook 处理器字段" ;
@@ -3936,6 +3969,14 @@ cc:doc_managed_agents_runner_ownership_boundary a cc:Product ;
     cc:rel_integrates_with cc:managed_agents ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
+cc:doc_managed_settings_group_rank_catch_all_boundary a cc:PermissionBoundary ;
+    rdfs:label "Server-managed group configurations rank highest match; catch-all covers unmatched members" ;
+    rdfs:comment "Enterprise 组配置按成员命中的最高排名组生效；未命中任何组配置的成员使用 catch-all。组配置之间、与组织级配置不合并，每个配置必须自带该组所需全部限制。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Group ranking and catch-all rule attach to the existing managed-settings delivery boundary." ;
+    cc:rel_constrained_by cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings" .
+
 cc:doc_marketplace_host_size_timeout_redirect_security_boundary a cc:SecurityBoundary ;
     rdfs:label "Hosted marketplace download limits: marketplace.json size/time, archive size/time, HTTPS redirect host restrictions" ;
     rdfs:comment "官方托管文档：URL 市场的 marketplace.json 上限 5 MiB、服务器 10 秒内响应；archive 插件 zip 上限 256 MiB、120 秒响应、最多五次重定向。重定向必须使用 HTTPS，不能指向 loopback、link-local 或云元数据主机。" ;
@@ -3955,6 +3996,14 @@ cc:doc_marketplace_host_source_git_url_json_directory a cc:IntegrationArtifact ;
     cc:note_integrates_with "市场来源类型与访问前提挂在既有市场仓库锚点下；分类来自官方托管文档。" ;
     cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/plugins/host-marketplace.md" .
+
+cc:doc_marketplace_reserved_names_and_spelling_boundary a cc:SecurityBoundary ;
+    rdfs:label "Reserved marketplace names, placeholder source names and claudeai- prefix guard impersonation" ;
+    rdfs:comment "官方/社区市场保留名、目录名、inline/builtin/skills-dir/synced 等来源占位名受保留规则约束；仅标点差异的近似拼写同样被拒绝，claudeai- 前缀留给 claude.ai 托管市场。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Reserved-name guard constrains marketplace entries and source identifiers." ;
+    cc:rel_constrained_by cc:doc_marketplace_manifest_entry_name_source_description ;
+    cc:source "https://code.claude.com/docs/en/marketplace-reference" .
 
 cc:doc_mcp_add_server_from_local_launch_command a cc:Capability ;
     rdfs:label "MCP server added from an npx, uvx, or binary launch command" ;
@@ -4772,6 +4821,14 @@ cc:doc_plugin_component_default_folder_manifest_key_label a cc:PluginSkill ;
     cc:rel_integrates_with cc:plugin_manifest ;
     cc:source "https://code.claude.com/docs/en/plugins/components.md" .
 
+cc:doc_plugin_dependency_cross_marketplace_allowlist_boundary a cc:PermissionBoundary ;
+    rdfs:label "Plugin dependency cross-marketplace install requires explicit allowlist or already-enabled match" ;
+    rdfs:comment "默认不从依赖声明插件所在市场之外安装依赖；只有用户已在同作用域启用匹配依赖，或 allowCrossMarketplaceDependenciesOn 包含目标市场时才放行，避免静默安装未经评审来源。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Cross-marketplace dependency rule attaches to the existing plugin dependency declaration anchor." ;
+    cc:rel_depends_on cc:feat_plugin_optional_dependencies ;
+    cc:source "https://code.claude.com/docs/en/dependencies" .
+
 cc:doc_plugin_eval_no_plugin_baseline_with_without_score a cc:Capability ;
     rdfs:label "Plugin eval no-plugin baseline: WITH, W/OUT arms and contribution Δ" ;
     rdfs:comment "Official plugin eval baseline: the same case repeats with the plugin loaded and without it; WITH and W/OUT scores compare, and positive Δ marks the plugin contribution. Equal scores in both arms mean the plugin was not the cause of passing." ;
@@ -4782,6 +4839,14 @@ cc:doc_plugin_eval_no_plugin_baseline_with_without_score a cc:Capability ;
     cc:note_integrates_with "Baseline comparison depends on the isolated eval run definition and its with/without plugin arms." ;
     cc:rel_integrates_with cc:doc_plugin_eval_suite_isolated_noneductive_session ;
     cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
+
+cc:doc_plugin_manifest_unrecognized_field_strip_or_reject a cc:IntegrationArtifact ;
+    rdfs:label "Plugin manifest unrecognized top-level fields are stripped; nested unrecognized keys are rejected" ;
+    rdfs:comment "顶层未识别键会被剥离且插件可加载，validate 给出警告；userConfig 选项、channels、lspServers 或 monitors 条目内的未识别键直接拒绝。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Manifest field handling is mounted on the existing plugin manifest anchor." ;
+    cc:rel_depends_on cc:plugin_manifest ;
+    cc:source "https://code.claude.com/docs/en/manifest-reference" .
 
 cc:doc_plugin_relevance_marketplace_managed_source_allowlist a cc:SecurityBoundary ;
     rdfs:label "Plugin suggestions remain hidden until managed settings allowlist the registered marketplace source" ;
@@ -4801,6 +4866,14 @@ cc:doc_plugin_relevance_topic_session_signals_local_match a cc:Capability ;
     cc:note_integrates_with "相关性信号与本地匹配边界挂在既有插件建议市场设置锚点下；不上报匹配值来自官方文档。" ;
     cc:rel_integrates_with cc:setting_plugin_suggestion_marketplaces ;
     cc:source "https://code.claude.com/docs/en/plugins/relevance.md" .
+
+cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
+    rdfs:label "Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md" ;
+    rdfs:comment "插件可包含界面颜色主题与输出风格；两者与用户自有条目出现在同一选择器。清单键可替代目录扫描，插件主题只读，用户在主题选择器中编辑会保存为个人副本。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_bundles "Theme/output-style entries are component types under the existing supported-component set." ;
+    cc:rel_bundles cc:doc_plugin_component_supported_component_type_set ;
+    cc:source "https://code.claude.com/docs/en/components" .
 
 cc:doc_plugin_workflow_namespaced_command a cc:Plugin ;
     rdfs:label "Plugin workflow namespaced command: `<plugin-name>:<workflow-name>`" ;
@@ -5693,6 +5766,14 @@ cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array a cc:Too
     cc:rel_integrates_with cc:tool_ask_user ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/user-input" .
 
+cc:doc_self_hosted_act_delegation_chain_identity a cc:SecurityBoundary ;
+    rdfs:label "Self-hosted session token act chain records creator, runner, environment and secret-creator delegation" ;
+    rdfs:comment "act claim 记录从创建会话的用户或服务身份到环境及注册 Runner 所用环境密钥创建者的委托路径；外层 actor 的 act.sub 直接标识创建者，服务身份创建的会话使用 agent: 主体。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Identity delegation chain is mounted on the existing organization/self-hosted identity boundary group." ;
+    cc:rel_constrained_by cc:doc_managed_settings_owner_access_control ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity" .
+
 cc:doc_self_hosted_checkout_lifecycle_hook a cc:HookEvent ;
     rdfs:label "自托管 Runner checkout 生命周期钩子" ;
     rdfs:comment "官方自托管配置文档：checkout 钩子在会话取得仓库检出时运行，可处理检出目录、Git 凭证与失败状态；钩子失败会影响会话启动流程。" ;
@@ -5702,6 +5783,22 @@ cc:doc_self_hosted_checkout_lifecycle_hook a cc:HookEvent ;
     cc:note_delegates_to "Runner 把仓库检出阶段委派给 checkout 生命周期钩子。" ;
     cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:doc_self_hosted_derived_credentials_session_scope_boundary a cc:PermissionBoundary ;
+    rdfs:label "Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail" ;
+    rdfs:comment "服务把会话令牌换成内部凭证时，应按单个编码会话可达范围授权，而不是创建者全部权限；限制凭证生命周期到令牌 exp 或更短，并把 ccr:session_id、jti 与创建者身份一并审计。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Session-scoped derived-credential boundary attaches to the self-hosted identity access-control anchor." ;
+    cc:rel_constrained_by cc:doc_managed_settings_owner_access_control ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity" .
+
+cc:doc_self_hosted_e2e_capture_hook_test_runner a cc:CIIntegration ;
+    rdfs:label "Self-hosted E2E capture hook on test runner writes final assistant reply for driver" ;
+    rdfs:comment "测试 Runner 安装停止钩子，把每回合最终助手回复写入 E2E_REPLY_DIR 下按 session_id 命名的文本文件，供同机测试驱动读取；仅在驱动监听时生效，失败不阻断回合，且只应安装在测试 Runner。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "E2E capture hook belongs with the existing CI/test integration anchor." ;
+    cc:rel_integrates_with cc:claude_code_action ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-testing" .
 
 cc:doc_self_hosted_mcp_first_turn_wait a cc:Capability ;
     rdfs:label "自托管会话首轮等待 MCP Server 就绪配置" ;
@@ -6433,6 +6530,14 @@ cc:doc_statusline_local_script_no_api_tokens a cc:SecurityBoundary ;
     cc:note_constrained_by "本地运行与零令牌边界挂在既有状态行锚点下；临时隐藏场景来自官方文档。" ;
     cc:rel_constrained_by cc:doc_statusline_shell_script_stdin_json ;
     cc:source "https://code.claude.com/docs/en/statusline" .
+
+cc:doc_stream_cut_missing_delta_and_stop_boundary a cc:SecurityBoundary ;
+    rdfs:label "Cut-off streaming response may omit final deltas and content-block stop before message stop" ;
+    rdfs:comment "连接截断的流式响应可能缺少增量与结束标记；读取流式 UI 不能假定 message_stop 前所有内容块停止和消息增量都完整到达，需把截断作为协议边界处理。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Stream-cut protocol boundary attaches to the existing disconnected-stream reliability anchor." ;
+    cc:rel_constrained_by cc:fix_mcp_sse_stream_reconnect_tool_hang ;
+    cc:source "https://code.claude.com/docs/en/streaming-output" .
 
 cc:doc_subagent_api_error_partial_output a cc:Capability ;
     rdfs:label "子代理 API 错误与部分输出回交" ;
@@ -7452,17 +7557,6 @@ cc:doc_worktree_existing_name_reuse a cc:Session ;
     cc:rel_integrates_with cc:wf_parallel_worktree_recipe ;
     cc:source "https://code.claude.com/docs/en/worktrees" .
 
-cc:doc_worktree_fresh_checkout_environment_setup a cc:Session ;
-    rdfs:label "Fresh worktree checkout environment: install dependencies or run project setup inside the worktree" ;
-    rdfs:comment "Official worktree setup: a worktree starts as a fresh checkout, so its development environment must be initialized there; Claude can install dependencies on request, or the user can run project setup in the .claude/worktrees/ directory. Gitignored files such as .env are carried into new worktrees through the existing .worktreeinclude mechanism. This entry records the public fresh-checkout setup boundary, not package-manager or dependency internals." ;
-    cc:attribute_area "worktree-fresh-checkout-setup" ;
-    cc:attribute_env_file_mechanism ".worktreeinclude" ;
-    cc:attribute_worktree_directory ".claude/worktrees/" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "Fresh-checkout environment setup hangs on the existing parallel-worktree workflow anchor and depends on the recorded worktree include file mechanism." ;
-    cc:rel_depends_on cc:doc_worktree_parallel_isolated_sessions ;
-    cc:source "https://code.claude.com/docs/en/worktrees.md" .
-
 cc:doc_worktree_interactive_cleanup_work_preservation a cc:Session ;
     rdfs:label "Interactive worktree cleanup: changed files, submodule work and new commits kept or removed" ;
     rdfs:comment "Official worktree cleanup: when an interactive worktree session exits, Claude Code checks changed or untracked files, uncommitted work inside checked-out submodules and new commits. Another active session keeps the worktree and branch; a clean unnamed worktree is removed automatically, a named session prompts first, a worktree with pending work prompts to keep or remove, and an unverifiable state prompts rather than deleting. These rules apply to Git-created worktrees; a WorktreeCreate hook-created worktree uses WorktreeRemove cleanup." ;
@@ -7473,6 +7567,15 @@ cc:doc_worktree_interactive_cleanup_work_preservation a cc:Session ;
     cc:note_integrates_with "Interactive cleanup preservation rules hang on the existing parallel-worktree session workflow anchor." ;
     cc:rel_integrates_with cc:doc_worktree_parallel_isolated_sessions ;
     cc:source "https://code.claude.com/docs/en/worktrees.md" .
+
+cc:doc_worktree_isolated_subagent_per_agent_checkout a cc:Session ;
+    rdfs:label "Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout" ;
+    rdfs:comment "子代理可在独立 worktree 中运行以避免并行编辑冲突；自定义子代理可用 frontmatter isolation: worktree 固化。完成后若有变更文件、未跟踪文件或新提交则保留 worktree，否则可清理。" ;
+    cc:attribute_note "Instruction files come from the main conversation; default-location worktree root CLAUDE.md/rules are not inherited at the worktree root." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Subagent worktree checkout attaches to the existing worktree environment anchor." ;
+    cc:rel_integrates_with cc:doc_worktree_fresh_checkout_environment_setup ;
+    cc:source "https://code.claude.com/docs/en/worktrees" .
 
 cc:doc_worktree_isolation_command_shape_check a cc:PermissionBoundary ;
     rdfs:label "Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree" ;
@@ -11789,17 +11892,6 @@ cc:fix_mcp_signin_server_without_valid_url a cc:Capability ;
     cc:rel_integrates_with cc:mcp_connection_status ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:fix_mcp_sse_stream_reconnect_tool_hang a cc:Capability ;
-    rdfs:label "SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复" ;
-    rdfs:comment "官方 changelog 2.1.332：SSE MCP 服务器事件流被切断、换用新端点或未恢复后，曾挂起或拒绝所有工具调用，直到手动重连；该连接恢复问题已修复。" ;
-    cc:attribute_area "mcp-sse-reconnect" ;
-    cc:attribute_symptom "tool-call-hang-or-refused" ;
-    cc:attribute_transport "SSE" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_connects_via "事件流恢复问题经由 MCP SSE 传输。" ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:fix_mcp_stdio_server_shutdown_starting_session a cc:Capability ;
     rdfs:label "会话结束时仍在启动的 stdio MCP 服务器不再残留运行" ;
     rdfs:comment "会话结束时，仍处于启动阶段的 stdio MCP 服务器原先可能被遗留为运行进程；修复后随会话收尾停止。" ;
@@ -13819,17 +13911,6 @@ cc:gateway_google_otlp_auth a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "同属 Claude apps 网关运行配置" ;
     cc:rel_integrates_with cc:gateway_readiness_grace ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:gateway_hint_headers a cc:Protocol ;
-    rdfs:label "LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启" ;
-    rdfs:comment "官方 changelog：LLM 网关可接收 `x-claude-code-request-class`、`x-claude-code-agent-type`、`x-claude-code-prev-tool-durations`、`x-claude-code-compaction` 与 `x-claude-code-context-compacted` 请求头；通过 `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启。" ;
-    cc:attribute_area "gateway-headers" ;
-    cc:attribute_env "CLAUDE_CODE_GATEWAY_HINT_HEADERS" ;
-    cc:attribute_headers "['x-claude-code-request-class', 'x-claude-code-agent-type', 'x-claude-code-prev-tool-durations', 'x-claude-code-compaction', 'x-claude-code-context-compacted']" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_connects_via "提示头经由网关请求连接传递" ;
-    cc:rel_connects_via cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:gateway_prompt_id_header a cc:Capability ;
@@ -18979,13 +19060,6 @@ cc:cli_advisor a cc:Capability ;
     cc:note_integrates_with "advisor 模型经模型服务通道调用" ;
     cc:rel_integrates_with cc:model_service_claude .
 
-cc:cli_cmd_auto_mode_defaults a cc:Capability ;
-    rdfs:label "claude auto-mode defaults 内置分类规则导出" ;
-    rdfs:comment "打印 auto mode 内置分类器规则 JSON；--label 按前缀过滤；auto-mode config 查看叠加设置后的有效配置" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "默认规则导出与配置重置配对" ;
-    cc:rel_integrates_with cc:cli_cmd_auto_mode_reset .
-
 cc:cli_cmd_auto_mode_reset a cc:Capability ;
     rdfs:label "claude auto-mode reset 分类配置重置" ;
     rdfs:comment "从用户设置文件移除 autoMode 段恢复默认；需确认，-y 跳过；托管设置与 --settings 规则仍生效" ;
@@ -19882,22 +19956,6 @@ cc:doc_managed_settings_audit_event_fields a cc:IntegrationArtifact ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
 
-cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env a cc:SecurityBoundary ;
-    rdfs:label "Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed" ;
-    rdfs:comment "Settings fetch at startup and poll hourly in active sessions. A cached policy applies immediately except explicitly withheld categories: cached model pricing, managed MCP servers, guarded plugin-list changes, startup-withheld proxy/TLS, provider routing, authentication credentials, configuration-directory selectors, workload-identity and profile/directory selectors. The cached settings expire 24 hours after the last successful fetch; startup failures before expiry warn that cached policy applies, while expired or absent cache starts without server policy unless fail-closed refresh is enforced. The hardening applies only to the server-fetched cache, not endpoint-managed MDM or managed-settings.json deployment." ;
-    cc:attribute_cache_ttl_hours "24" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
-
-cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
-    rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
-    rdfs:comment "Server-managed configuration may be managed by Primary Owner or Owner roles. Access should be restricted to trusted personnel because a settings change can apply to every user in the organization. This records role authorization and deployment blast-radius boundary; it does not describe per-member credentials." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_roles "['Primary Owner', 'Owner']" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
-
 cc:doc_managed_source_per_key_exceptions a cc:PermissionBoundary ;
     rdfs:label "Per-key managed-source exceptions: lock keys, env merging, telemetry unit, credential-paired routing and sign-in keys" ;
     rdfs:comment "Most keys come from one selected managed source, but exceptions span cross-source lock keys; the env block merged per admin-controlled variable; the OTEL exporter/logging unit; routing variables paired with a selected-source-only credential helper; allowedProviders combination; first-party sign-in keys; enforceAnthropicSignIn; and gateway sign-in keys excluded from server-managed settings. Version floors and source-specific helper behavior are stated in the official reference." ;
@@ -19913,14 +19971,6 @@ cc:doc_marketplace_host_private_access_company_rollout_size_limits a cc:Integrat
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/host-marketplace.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/host-marketplace.md" .
-
-cc:doc_marketplace_manifest_entry_name_source_description a cc:Plugin ;
-    rdfs:label "Marketplace entry fields: name identifier, source location, description and plugin entry rules" ;
-    rdfs:comment "官方市场创建文档：市场条目含安装前缀识别用 name、插件获取位置 source、浏览展示 description；字段规则与相对路径来源以 marketplace reference 为准。" ;
-    cc:attribute_documentation_status "official public documentation" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/create-marketplace.md" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/plugins/create-marketplace.md" .
 
 cc:doc_mcp_approved_catalog_managed_only a cc:PermissionBoundary ;
     rdfs:label "Approved-catalog MCP pattern: allowedMcpServers plus allowManagedMcpServersOnly blocks unlisted servers" ;
@@ -20234,15 +20284,6 @@ cc:doc_perm_workspace_trust_home_session_only_no_disk a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:workspace_trust_scope ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/permissions" .
-
-cc:doc_plugin_component_supported_component_type_set a cc:Plugin ;
-    rdfs:label "Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors" ;
-    rdfs:comment "官方组件文档列出可加入插件的组件类型：skills、commands、agents、hooks、MCP servers、LSP servers、executables、themes/output styles、channels 与 monitors；没有任何组件是必填项，插件无清单也可加载。" ;
-    cc:attribute_components "['skills', 'commands', 'agents', 'hooks', 'MCP servers', 'LSP servers', 'executables', 'themes and output styles', 'channels', 'monitors']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "组件类型全集挂在既有插件清单锚点下；类型清单与可选性来自官方页面。" ;
-    cc:rel_integrates_with cc:plugin_manifest ;
-    cc:source "https://code.claude.com/docs/en/plugins/components.md" .
 
 cc:doc_plugin_eval_case_directory_prompt_grader_layout a cc:Plugin ;
     rdfs:label "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/" ;
@@ -21275,6 +21316,17 @@ cc:doc_workflow_pr_session_resume_by_pr a cc:Skill ;
     cc:rel_integrates_with cc:wf_pr_summary_review ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
 
+cc:doc_worktree_fresh_checkout_environment_setup a cc:Session ;
+    rdfs:label "Fresh worktree checkout environment: install dependencies or run project setup inside the worktree" ;
+    rdfs:comment "Official worktree setup: a worktree starts as a fresh checkout, so its development environment must be initialized there; Claude can install dependencies on request, or the user can run project setup in the .claude/worktrees/ directory. Gitignored files such as .env are carried into new worktrees through the existing .worktreeinclude mechanism. This entry records the public fresh-checkout setup boundary, not package-manager or dependency internals." ;
+    cc:attribute_area "worktree-fresh-checkout-setup" ;
+    cc:attribute_env_file_mechanism ".worktreeinclude" ;
+    cc:attribute_worktree_directory ".claude/worktrees/" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Fresh-checkout environment setup hangs on the existing parallel-worktree workflow anchor and depends on the recorded worktree include file mechanism." ;
+    cc:rel_depends_on cc:doc_worktree_parallel_isolated_sessions ;
+    cc:source "https://code.claude.com/docs/en/worktrees.md" .
+
 cc:doc_worktree_git_redirect_block a cc:PermissionBoundary ;
     rdfs:label "隔离 Worktree 阻止重定向 Git 命令回主检出" ;
     rdfs:comment "官方 worktree 文档：隔离会话中，Bash 或 Monitor 通过 git -C、--git-dir、GIT_DIR 或 GI 变量把 Git 重定向回主检出的命令会被拦截；文件编辑主检出同样受限。" ;
@@ -21776,6 +21828,17 @@ cc:fix_mcp_protocol_version_double_or_stale_call a cc:Tool ;
         cc:mcp_protocol_generation ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_mcp_sse_stream_reconnect_tool_hang a cc:Capability ;
+    rdfs:label "SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复" ;
+    rdfs:comment "官方 changelog 2.1.332：SSE MCP 服务器事件流被切断、换用新端点或未恢复后，曾挂起或拒绝所有工具调用，直到手动重连；该连接恢复问题已修复。" ;
+    cc:attribute_area "mcp-sse-reconnect" ;
+    cc:attribute_symptom "tool-call-hang-or-refused" ;
+    cc:attribute_transport "SSE" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_connects_via "事件流恢复问题经由 MCP SSE 传输。" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_notebook_edit_cell_attachment_refused a cc:Tool ;
     rdfs:label "NotebookEdit 拒绝把附件单元格改为代码" ;
     rdfs:comment "修复 NotebookEdit 在单元格类型变更时保存无效 notebook；带有附件的单元格不能被改成代码单元格。" ;
@@ -21845,6 +21908,17 @@ cc:fork_worktree a cc:IntegrationArtifact ;
     cc:attribute_scope "file edits" ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:gateway_hint_headers a cc:Protocol ;
+    rdfs:label "LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启" ;
+    rdfs:comment "官方 changelog：LLM 网关可接收 `x-claude-code-request-class`、`x-claude-code-agent-type`、`x-claude-code-prev-tool-durations`、`x-claude-code-compaction` 与 `x-claude-code-context-compacted` 请求头；通过 `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启。" ;
+    cc:attribute_area "gateway-headers" ;
+    cc:attribute_env "CLAUDE_CODE_GATEWAY_HINT_HEADERS" ;
+    cc:attribute_headers "['x-claude-code-request-class', 'x-claude-code-agent-type', 'x-claude-code-prev-tool-durations', 'x-claude-code-compaction', 'x-claude-code-context-compacted']" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_connects_via "提示头经由网关请求连接传递" ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:gateway_readiness_grace a cc:Capability ;
     rdfs:label "store.readiness_grace_seconds 网关就绪宽限时长" ;
@@ -21942,15 +22016,6 @@ cc:hook_matcher_field a cc:HookEvent ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "matcher 字段规则作用于各事件匹配层" ;
     cc:rel_integrates_with cc:hook_session_start .
-
-cc:hook_matcher_group a cc:Capability ;
-    rdfs:label "Hook matcher 匹配组过滤层" ;
-    rdfs:comment "Hook 配置三层嵌套：事件 → matcher 匹配组（按工具名等过滤）→ handler 处理器；匹配组决定事件何时下发到处理器" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "Matcher syntax and case-sensitivity boundary hangs on the existing matcher group anchor." ;
-    cc:note_integrates_with "匹配组决定哪个处理器被触发" ;
-    cc:rel_constrained_by cc:doc_hook_matcher_array_case_sensitive_boundary ;
-    cc:rel_integrates_with cc:hook_handler_types .
 
 cc:hook_post_model_switch a cc:HookEvent ;
     rdfs:label "PostModelSwitch 模型切换后事件" ;
@@ -23501,6 +23566,22 @@ cc:doc_http_hook_endpoint a cc:HookEvent ;
         cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env a cc:SecurityBoundary ;
+    rdfs:label "Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed" ;
+    rdfs:comment "Settings fetch at startup and poll hourly in active sessions. A cached policy applies immediately except explicitly withheld categories: cached model pricing, managed MCP servers, guarded plugin-list changes, startup-withheld proxy/TLS, provider routing, authentication credentials, configuration-directory selectors, workload-identity and profile/directory selectors. The cached settings expire 24 hours after the last successful fetch; startup failures before expiry warn that cached policy applies, while expired or absent cache starts without server policy unless fail-closed refresh is enforced. The hardening applies only to the server-fetched cache, not endpoint-managed MDM or managed-settings.json deployment." ;
+    cc:attribute_cache_ttl_hours "24" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_marketplace_manifest_entry_name_source_description a cc:Plugin ;
+    rdfs:label "Marketplace entry fields: name identifier, source location, description and plugin entry rules" ;
+    rdfs:comment "官方市场创建文档：市场条目含安装前缀识别用 name、插件获取位置 source、浏览展示 description；字段规则与相对路径来源以 marketplace reference 为准。" ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/create-marketplace.md" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/plugins/create-marketplace.md" .
+
 cc:doc_mod_event_matcher_filter a cc:Capability ;
     rdfs:label "Mod event matcher filter narrows on() hook event handling" ;
     rdfs:comment "Hook 通过 on 的第二个参数 matcher 只处理匹配事件；字段可为单值、允许值数组或正则；所有字段匹配后才运行。" ;
@@ -23529,6 +23610,15 @@ cc:doc_perm_compound_command_separators a cc:PermissionMode ;
     cc:note_constrained_by "复合命令与参数匹配共同构成 Bash 权限规则" ;
     cc:rel_constrained_by cc:perm_param_match ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_plugin_component_supported_component_type_set a cc:Plugin ;
+    rdfs:label "Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors" ;
+    rdfs:comment "官方组件文档列出可加入插件的组件类型：skills、commands、agents、hooks、MCP servers、LSP servers、executables、themes/output styles、channels 与 monitors；没有任何组件是必填项，插件无清单也可加载。" ;
+    cc:attribute_components "['skills', 'commands', 'agents', 'hooks', 'MCP servers', 'LSP servers', 'executables', 'themes and output styles', 'channels', 'monitors']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "组件类型全集挂在既有插件清单锚点下；类型清单与可选性来自官方页面。" ;
+    cc:rel_integrates_with cc:plugin_manifest ;
+    cc:source "https://code.claude.com/docs/en/plugins/components.md" .
 
 cc:doc_pr_steward_agent a cc:CodingAgent ;
     rdfs:label "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）" ;
@@ -23885,6 +23975,15 @@ cc:hook_exit2_block_matrix a cc:HookEvent ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "阻塞能力受权限沙箱边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:hook_matcher_group a cc:Capability ;
+    rdfs:label "Hook matcher 匹配组过滤层" ;
+    rdfs:comment "Hook 配置三层嵌套：事件 → matcher 匹配组（按工具名等过滤）→ handler 处理器；匹配组决定事件何时下发到处理器" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "Matcher syntax and case-sensitivity boundary hangs on the existing matcher group anchor." ;
+    cc:note_integrates_with "匹配组决定哪个处理器被触发" ;
+    cc:rel_constrained_by cc:doc_hook_matcher_array_case_sensitive_boundary ;
+    cc:rel_integrates_with cc:hook_handler_types .
 
 cc:mcp_plugin_naming a cc:Capability ;
     rdfs:label "插件捆绑 MCP 的工具名与作用域命名规则" ;
@@ -24355,6 +24454,13 @@ cc:cli_add_dir a cc:Capability ;
     cc:note_constrained_by "附加目录授权受文件访问沙箱约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:cli_cmd_auto_mode_defaults a cc:Capability ;
+    rdfs:label "claude auto-mode defaults 内置分类规则导出" ;
+    rdfs:comment "打印 auto mode 内置分类器规则 JSON；--label 按前缀过滤；auto-mode config 查看叠加设置后的有效配置" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "默认规则导出与配置重置配对" ;
+    cc:rel_integrates_with cc:cli_cmd_auto_mode_reset .
+
 cc:doc_agent_view_default_open a cc:Surface ;
     rdfs:label "Agent view 默认打开（Open agent view by default）" ;
     rdfs:comment "代理视图可配置为启动时默认打开；用于同时监控多个独立后台会话的任务状态。" ;
@@ -24394,6 +24500,14 @@ cc:doc_claude_approvals_check a cc:CIIntegration ;
     cc:rel_integrates_with cc:ci_code_review_service,
         cc:doc_approvals_strictest_verdict_selection ;
     cc:source "https://code.claude.com/docs/en/approvals.md" .
+
+cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
+    rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
+    rdfs:comment "Server-managed configuration may be managed by Primary Owner or Owner roles. Access should be restricted to trusted personnel because a settings change can apply to every user in the organization. This records role authorization and deployment blast-radius boundary; it does not describe per-member credentials." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_roles "['Primary Owner', 'Owner']" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
 
 cc:doc_otel_service_name_and_resource_attributes a cc:Capability ;
     rdfs:label "OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event" ;
@@ -24523,16 +24637,6 @@ cc:feat_max_effort_level a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "努力上限与分模型设置联合解析" ;
     cc:rel_integrates_with cc:set_model_settings .
-
-cc:feat_plugin_optional_dependencies a cc:Plugin ;
-    rdfs:label "插件清单 optionalDependencies 可选依赖声明" ;
-    rdfs:comment "插件清单可声明 optionalDependencies；被列出的插件可作为依赖安装，也可单独禁用或卸载。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T05:16:58.522255+00:00" ;
-    cc:attribute_topic "plugin-manifest" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_integrates_with "插件清单可选依赖与插件市场安装/卸载体系衔接。" ;
-    cc:rel_integrates_with cc:plugin_marketplace ;
-    cc:source "https://code.claude.com/docs/en/changelog?version=2.1.332" .
 
 cc:glossary_permission_rule a cc:PermissionMode ;
     rdfs:label "Permission rule: allow/ask/deny entry matched by tool name and argument pattern" ;
@@ -25059,6 +25163,16 @@ cc:doc_workflow_disable_scope a cc:Capability ;
     cc:note_constrained_by "组织级关闭边界与托管设置作用域一致" ;
     cc:rel_constrained_by cc:settings_cloud_session_scope ;
     cc:source "https://code.claude.com/docs/en/workflows" .
+
+cc:feat_plugin_optional_dependencies a cc:Plugin ;
+    rdfs:label "插件清单 optionalDependencies 可选依赖声明" ;
+    rdfs:comment "插件清单可声明 optionalDependencies；被列出的插件可作为依赖安装，也可单独禁用或卸载。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T05:16:58.522255+00:00" ;
+    cc:attribute_topic "plugin-manifest" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "插件清单可选依赖与插件市场安装/卸载体系衔接。" ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/changelog?version=2.1.332" .
 
 cc:flag_plugin_dir a cc:Tool ;
     rdfs:label "--plugin-dir 目录/zip 本地插件加载" ;
@@ -25766,15 +25880,6 @@ cc:doc_sdk_otel_trace_link_enduser_and_export_control a cc:Capability ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/observability.md" .
 
-cc:plugin_manifest a cc:Plugin ;
-    rdfs:label "插件清单 .claude-plugin/plugin.json" ;
-    rdfs:comment "JSON 清单定义插件名称、版本、描述等元数据；插件目录聚合 skills、agents、hooks、hooks module、MCP servers 等组件为一体" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "清单是插件打包目录的元数据载体" ;
-    cc:note_integrates_with "Plugin manifest can point to an alternate eval directory; run outputs and HTML report remain under the suite results location" ;
-    cc:rel_bundles cc:plugin_bundle ;
-    cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
-
 cc:sa_context a cc:Capability ;
     rdfs:label "子代理上下文：指令层级/Git 快照/预载技能/兄弟名册" ;
     rdfs:comment "启动注入各级 CLAUDE.md、Git 状态快照、skills 预载；名册列 main 与命名代理作为 SendMessage 目标" ;
@@ -25866,6 +25971,15 @@ cc:feat_mods a cc:Capability ;
         cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
         cc:doc_prompt_library_related_workflows_practices_external_blog,
         cc:plugin_bundle .
+
+cc:plugin_manifest a cc:Plugin ;
+    rdfs:label "插件清单 .claude-plugin/plugin.json" ;
+    rdfs:comment "JSON 清单定义插件名称、版本、描述等元数据；插件目录聚合 skills、agents、hooks、hooks module、MCP servers 等组件为一体" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "清单是插件打包目录的元数据载体" ;
+    cc:note_integrates_with "Plugin manifest can point to an alternate eval directory; run outputs and HTML report remain under the suite results location" ;
+    cc:rel_bundles cc:plugin_bundle ;
+    cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
 
 cc:session_transcript_storage a cc:MemoryFile ;
     rdfs:label "Transcript 存储位置与保留配置" ;
@@ -26066,23 +26180,6 @@ cc:tool_web_fetch a cc:Tool ;
     cc:note_integrates_with "外部内容获取与工具通道并列于外部资源访问" ;
     cc:rel_integrates_with cc:cap_mcp_tools .
 
-cc:PluginSkill a owl:Class ;
-    rdfs:label "PluginSkill" ;
-    cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
-        cc:cmd_plugin_authoring,
-        cc:doc_plugin_component_default_folder_manifest_key_label,
-        cc:doc_skill_discovery_name_description_on_demand_content,
-        cc:doc_skill_per_directory_scope_skill_md,
-        cc:doc_subagent_preloaded_skill_context_fork,
-        cc:entry_2_1_269_artifact_browser_tab_icon,
-        cc:entry_2_1_289_plugin_hook_root_unquoted_validation,
-        cc:entry_2_1_332_mcp_server_skills_beta,
-        cc:entry_virtual_text_mod_prompt_decoration,
-        cc:fix_skill_deny_rule_plugin_delivery_match,
-        cc:plugin_configure_command,
-        cc:plugin_install_config_mcpb,
-        cc:plugin_subagent .
-
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
     rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
@@ -26108,31 +26205,6 @@ cc:agent_sdk_python a cc:AgentSDK ;
     cc:rel_implements cc:claude_code_cli ;
     cc:rel_integrates_with cc:mcp_python_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
-
-cc:claude_code_action a cc:CIIntegration ;
-    rdfs:label "anthropics/claude-code-action" ;
-    rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
-    cc:attribute_auth_modes "['Anthropic API Key', 'Claude OAuth Token', 'Bedrock', 'Vertex AI', 'Microsoft Foundry', 'OIDC federation']" ;
-    cc:attribute_permissions "['Contents read/write', 'Issues read/write', 'Pull Requests read/write']" ;
-    cc:licenseStatus "mit-verify-repo-license" ;
-    cc:note_connects_via "代理任务可通过 MCP 接入外部工具" ;
-    cc:note_constrained_by "GitHub 仓库权限、触发用户身份、机器人限制",
-        "Runner 到 API / 云厂商端点的网络与身份联邦" ;
-    cc:note_delegates_to "Action 在 Runner 上驱动 Claude Code CLI/代理执行任务" ;
-    cc:note_depends_on "流水线中调用 Anthropic 或云厂商模型通道" ;
-    cc:note_integrates_with "GitHub Action 与 GitLab CI/CD 为并列 CI 集成通道",
-        "官方仓库提供示例、文档和配置参考",
-        "自动化集成概念挂载到既有 CI 分组" ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_network,
-        cc:boundary_permission_sandbox ;
-    cc:rel_delegates_to cc:claude_code_cli ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_integrates_with cc:ci_gitlab_pipeline,
-        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
-        cc:repo_claude_code ;
-    cc:source "https://code.claude.com/docs/en/github-actions",
-        "https://context7.com/anthropics/claude-code-action" .
 
 cc:mem_auto_memory a cc:Capability ;
     rdfs:label "Auto Memory 自动记忆" ;
@@ -26163,6 +26235,24 @@ cc:tool_monitor a cc:Tool ;
     cc:note_integrates_with "后台监控建立在 Shell 命令执行之上" ;
     cc:rel_integrates_with cc:tool_shell .
 
+cc:PluginSkill a owl:Class ;
+    rdfs:label "PluginSkill" ;
+    cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
+        cc:cmd_plugin_authoring,
+        cc:doc_plugin_component_default_folder_manifest_key_label,
+        cc:doc_plugin_theme_and_output_style_components,
+        cc:doc_skill_discovery_name_description_on_demand_content,
+        cc:doc_skill_per_directory_scope_skill_md,
+        cc:doc_subagent_preloaded_skill_context_fork,
+        cc:entry_2_1_269_artifact_browser_tab_icon,
+        cc:entry_2_1_289_plugin_hook_root_unquoted_validation,
+        cc:entry_2_1_332_mcp_server_skills_beta,
+        cc:entry_virtual_text_mod_prompt_decoration,
+        cc:fix_skill_deny_rule_plugin_delivery_match,
+        cc:plugin_configure_command,
+        cc:plugin_install_config_mcpb,
+        cc:plugin_subagent .
+
 cc:boundary_license a cc:SecurityBoundary ;
     rdfs:label "许可证与商用条款边界" ;
     rdfs:comment "区分 CLI 专有、SDK 包装层开源、模型服务专有；商用前核对 Commercial/Consumer Terms。" ;
@@ -26176,6 +26266,31 @@ cc:cap_git_workflow a cc:Capability ;
     rdfs:label "Git 分支、提交与 PR 协作" ;
     rdfs:comment "支持分支、提交信息、Issue/PR 协作和流水线集成。" ;
     cc:licenseStatus "capability-derived" .
+
+cc:claude_code_action a cc:CIIntegration ;
+    rdfs:label "anthropics/claude-code-action" ;
+    rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
+    cc:attribute_auth_modes "['Anthropic API Key', 'Claude OAuth Token', 'Bedrock', 'Vertex AI', 'Microsoft Foundry', 'OIDC federation']" ;
+    cc:attribute_permissions "['Contents read/write', 'Issues read/write', 'Pull Requests read/write']" ;
+    cc:licenseStatus "mit-verify-repo-license" ;
+    cc:note_connects_via "代理任务可通过 MCP 接入外部工具" ;
+    cc:note_constrained_by "GitHub 仓库权限、触发用户身份、机器人限制",
+        "Runner 到 API / 云厂商端点的网络与身份联邦" ;
+    cc:note_delegates_to "Action 在 Runner 上驱动 Claude Code CLI/代理执行任务" ;
+    cc:note_depends_on "流水线中调用 Anthropic 或云厂商模型通道" ;
+    cc:note_integrates_with "GitHub Action 与 GitLab CI/CD 为并列 CI 集成通道",
+        "官方仓库提供示例、文档和配置参考",
+        "自动化集成概念挂载到既有 CI 分组" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_network,
+        cc:boundary_permission_sandbox ;
+    cc:rel_delegates_to cc:claude_code_cli ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_integrates_with cc:ci_gitlab_pipeline,
+        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
+        cc:repo_claude_code ;
+    cc:source "https://code.claude.com/docs/en/github-actions",
+        "https://context7.com/anthropics/claude-code-action" .
 
 cc:settings_user a cc:Capability ;
     rdfs:label "用户级用户设置文件 ~/.claude/settings.json" ;
@@ -26644,59 +26759,6 @@ cc:MemoryFile a owl:Class ;
         cc:setting_pr_status_footer_enabled,
         cc:settings_state_dotclaude .
 
-cc:Protocol a owl:Class ;
-    rdfs:label "协议/标准" ;
-    cc:rel_instance_of cc:bedrock_gateway_assume_role,
-        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
-        cc:change_gateway_prompt_id_header,
-        cc:change_mcp_alwaysload_false_meta_deferred_independently,
-        cc:cli_flag_channels,
-        cc:cli_flag_mcp_config,
-        cc:cli_flag_no_browser,
-        cc:cli_flag_strict_mcp_config,
-        cc:doc_channel_mcp_sdk_runtime_requirement,
-        cc:doc_llm_gateway_connect_credential_base_url_header_mapping,
-        cc:doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary,
-        cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
-        cc:doc_mcp_cached_tool_list_status,
-        cc:doc_mcp_channel_push_message_capability,
-        cc:doc_mcp_client_runtime_v1_v2_selection,
-        cc:doc_mcp_list_changed_notification_reconnect,
-        cc:doc_mcp_project_dir_server_environment,
-        cc:doc_mcp_remote_http_server,
-        cc:doc_mcp_remote_sse_server,
-        cc:doc_mcp_roots_list_changed_notification,
-        cc:doc_mcp_task_author_capability_negotiation,
-        cc:doc_monitor_websocket_message_rules,
-        cc:doc_routine_connected_connectors,
-        cc:doc_subagent_mcpserver_lifecycle_reference,
-        cc:doc_terminal_os7501_session_status_protocol,
-        cc:entry_2_1_329_mcp_remote_server_message_error_row,
-        cc:feat_gateway_idp_connect_by_hostname,
-        cc:feat_gateway_oidc_groups_jsonpath,
-        cc:feat_mcp_protocol_elicit_20260728,
-        cc:fix_mcp_add_config_write_failure_not_reported_success,
-        cc:fix_mcp_auth_reminder_discovery_cache,
-        cc:fix_mcp_dropped_handshake_tools_gap,
-        cc:fix_mcp_list_escape,
-        cc:fix_mcp_sdk_entry_skipped_warning,
-        cc:fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch,
-        cc:gateway_hint_headers,
-        cc:glossary_account_connector,
-        cc:mcp_app_ui_resource,
-        cc:mcp_connection_status,
-        cc:mcp_discovery_cache,
-        cc:mcp_list_changed,
-        cc:mcp_oauth_signin,
-        cc:mcp_protocol,
-        cc:mcp_protocol_generation,
-        cc:mcp_roots_list,
-        cc:mcp_server_scope,
-        cc:mcp_transport_http_sse_ws,
-        cc:mcp_transport_stdio,
-        cc:mcp_type_sdk_host,
-        cc:proto_a2a .
-
 cc:ModelService a owl:Class ;
     rdfs:label "模型与托管服务" ;
     cc:rel_instance_of cc:change_api_request_retry_budget_per_model_call,
@@ -26751,6 +26813,60 @@ cc:ModelService a owl:Class ;
         cc:provider_opus55,
         cc:review_third_party_provider_requires_claude_org .
 
+cc:Protocol a owl:Class ;
+    rdfs:label "协议/标准" ;
+    cc:rel_instance_of cc:bedrock_gateway_assume_role,
+        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
+        cc:change_gateway_prompt_id_header,
+        cc:change_mcp_alwaysload_false_meta_deferred_independently,
+        cc:cli_flag_channels,
+        cc:cli_flag_mcp_config,
+        cc:cli_flag_no_browser,
+        cc:cli_flag_strict_mcp_config,
+        cc:doc_channel_mcp_sdk_runtime_requirement,
+        cc:doc_gateway_hint_request_class_and_agent_type_headers,
+        cc:doc_llm_gateway_connect_credential_base_url_header_mapping,
+        cc:doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary,
+        cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
+        cc:doc_mcp_cached_tool_list_status,
+        cc:doc_mcp_channel_push_message_capability,
+        cc:doc_mcp_client_runtime_v1_v2_selection,
+        cc:doc_mcp_list_changed_notification_reconnect,
+        cc:doc_mcp_project_dir_server_environment,
+        cc:doc_mcp_remote_http_server,
+        cc:doc_mcp_remote_sse_server,
+        cc:doc_mcp_roots_list_changed_notification,
+        cc:doc_mcp_task_author_capability_negotiation,
+        cc:doc_monitor_websocket_message_rules,
+        cc:doc_routine_connected_connectors,
+        cc:doc_subagent_mcpserver_lifecycle_reference,
+        cc:doc_terminal_os7501_session_status_protocol,
+        cc:entry_2_1_329_mcp_remote_server_message_error_row,
+        cc:feat_gateway_idp_connect_by_hostname,
+        cc:feat_gateway_oidc_groups_jsonpath,
+        cc:feat_mcp_protocol_elicit_20260728,
+        cc:fix_mcp_add_config_write_failure_not_reported_success,
+        cc:fix_mcp_auth_reminder_discovery_cache,
+        cc:fix_mcp_dropped_handshake_tools_gap,
+        cc:fix_mcp_list_escape,
+        cc:fix_mcp_sdk_entry_skipped_warning,
+        cc:fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch,
+        cc:gateway_hint_headers,
+        cc:glossary_account_connector,
+        cc:mcp_app_ui_resource,
+        cc:mcp_connection_status,
+        cc:mcp_discovery_cache,
+        cc:mcp_list_changed,
+        cc:mcp_oauth_signin,
+        cc:mcp_protocol,
+        cc:mcp_protocol_generation,
+        cc:mcp_roots_list,
+        cc:mcp_server_scope,
+        cc:mcp_transport_http_sse_ws,
+        cc:mcp_transport_stdio,
+        cc:mcp_type_sdk_host,
+        cc:proto_a2a .
+
 cc:CIIntegration a owl:Class ;
     rdfs:label "CI/自动化集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
@@ -26782,6 +26898,7 @@ cc:CIIntegration a owl:Class ;
         cc:doc_routine_api_trigger,
         cc:doc_routine_github_trigger,
         cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
+        cc:doc_self_hosted_e2e_capture_hook_test_runner,
         cc:doc_ship_enterprise_fork_pr_opening_boundary,
         cc:doc_ultrareview_github_pr_mode,
         cc:doc_ultrareview_noninteractive_cli_subcommand,
@@ -27104,6 +27221,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_otel_skill_activated_event,
         cc:doc_plugin_eval_results_report_html_location,
         cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
+        cc:doc_plugin_manifest_unrecognized_field_strip_or_reject,
         cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
         cc:doc_process_wrapper_exec_contract_argv_env_working_directory_stdin,
         cc:doc_prompt_library_related_workflows_practices_external_blog,
@@ -27429,6 +27547,7 @@ cc:HookEvent a owl:Class ;
         cc:doc_hook_common_handler_fields,
         cc:doc_hook_determinism_vs_skill_interpretation,
         cc:doc_hook_io_exit_code_contract,
+        cc:doc_hook_locations_settings_project_plugin_and_skill_scope,
         cc:doc_hook_prompt_agent_handler_fields,
         cc:doc_hook_updated_input_validation,
         cc:doc_http_hook_endpoint,
@@ -27653,6 +27772,7 @@ cc:Session a owl:Class ;
         cc:doc_worktree_existing_name_reuse,
         cc:doc_worktree_fresh_checkout_environment_setup,
         cc:doc_worktree_interactive_cleanup_work_preservation,
+        cc:doc_worktree_isolated_subagent_per_agent_checkout,
         cc:doc_worktree_name_reuse_reset_boundary,
         cc:doc_worktree_parallel_isolated_sessions,
         cc:doc_worktree_pr_mr_ref_creation,
@@ -27994,6 +28114,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_large_codebase_reduce_reads,
         cc:doc_legal_third_party_developer_api_key_no_oauth_login_boundary,
         cc:doc_managed_only_settings_scope,
+        cc:doc_managed_settings_group_rank_catch_all_boundary,
         cc:doc_managed_settings_owner_access_control,
         cc:doc_managed_source_per_key_exceptions,
         cc:doc_mcp_approved_catalog_managed_only,
@@ -28026,6 +28147,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_permission_prompt_comment_field,
         cc:doc_permission_rule_input_parameter_match,
         cc:doc_permission_rule_tool_name_wildcard,
+        cc:doc_plugin_dependency_cross_marketplace_allowlist_boundary,
         cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
         cc:doc_powershell_profile_and_windows_sandbox_limit,
         cc:doc_project_mcp_config_root_mcp_servers_key_boundary,
@@ -28036,6 +28158,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_scheduled_task_recurring_expiry_boundary,
         cc:doc_screen_reader_mode_limits_boundary,
         cc:doc_screen_reader_project_settings_cannot_enable,
+        cc:doc_self_hosted_derived_credentials_session_scope_boundary,
         cc:doc_session_inline_settings_override_scope,
         cc:doc_setting_allow_managed_hooks_only,
         cc:doc_setting_allowed_mcp_servers,
@@ -28168,6 +28291,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_artifact_source_type_location_rendered_size_constraint,
         cc:doc_artifact_viewer_allowlist_sandbox_origin,
         cc:doc_artifact_viewer_sandbox_origin_allowlist,
+        cc:doc_auto_mode_trusted_infrastructure_boundary_slots,
         cc:doc_channel_inbound_sender_identity_gate,
         cc:doc_channel_plugin_marketplace_allowlist_boundary,
         cc:doc_checkpoint_not_replacement_for_version_control,
@@ -28205,6 +28329,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_managed_invalid_payload_salvage_boundary,
         cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
         cc:doc_marketplace_host_size_timeout_redirect_security_boundary,
+        cc:doc_marketplace_reserved_names_and_spelling_boundary,
         cc:doc_mcp_proxy_auth_header_boundary,
         cc:doc_mcp_remove_server_local_oauth_boundary,
         cc:doc_mod_interrupt_queue_drop_boundary,
@@ -28244,6 +28369,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_sdk_stream_cutoff_missing_delta_boundary,
         cc:doc_sdk_stream_event_subagent_exclusion_boundary,
         cc:doc_sdk_structured_output_format_annotation_not_enforced,
+        cc:doc_self_hosted_act_delegation_chain_identity,
         cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
         cc:doc_self_hosted_dedicated_test_environment_admin_token,
         cc:doc_self_hosted_session_access_token_jwt_identity_boundary,
@@ -28256,6 +28382,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary,
         cc:doc_shared_session_unshareable_uploaded_non_github_code_boundary,
         cc:doc_statusline_local_script_no_api_tokens,
+        cc:doc_stream_cut_missing_delta_and_stop_boundary,
         cc:doc_team_inprocess_subagents_foreground_boundary,
         cc:doc_team_lead_fixed_boundary,
         cc:doc_team_no_nested_teammates_boundary,
@@ -28572,6 +28699,7 @@ cc:Capability a owl:Class ;
         cc:doc_analytics_team_enterprise_dashboard,
         cc:doc_artifact_design_system_font_precedence_boundary,
         cc:doc_artifact_specific_view_anchor_link,
+        cc:doc_auto_mode_setup_command_drafts_environment,
         cc:doc_bash_cwd_env_persistence,
         cc:doc_bash_foreground_timeout_env,
         cc:doc_bash_output_valid_failure_windows,
