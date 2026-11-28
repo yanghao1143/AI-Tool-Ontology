@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2868</strong> 个实例、<strong>5056</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2880</strong> 个实例、<strong>5069</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1793,6 +1793,18 @@
 <td>official-public-documentation</td>
 <td>官方 agent-loop 文档：SystemMessage 生命周期细分中，init 携带会话元数据；compact_boundary 在压缩后出现；informational 是普通文本状态横幅；worker_shutting_down 表示宿主正在退出或 Remote Control 已断开。本条只记录公开消息阶段边界，不收录内部队列、进程调度或未发布事件。</td>
 </tr>
+<tr>
+<td>doc_env_claude_agent_sdk_disable_builtin_agents</td>
+<td><code>CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS</code>：非交互模式下关闭内置子代理类型</td>
+<td>configuration-documentation</td>
+<td>官方 SDK 环境变量：设为 <code>1</code> 可禁用 Explore、Plan 等内置子代理类型；仅作用于非交互 <code>-p</code> 模式，供 SDK 用户获得空白代理起点。该变量同时移除 <code>general-purpose</code>，此时 Agent 工具调用若省略 <code>subagent_type</code> 会以 <code>subagent_type is required</code> 失败。</td>
+</tr>
+<tr>
+<td>doc_env_claude_agent_sdk_mcp_no_prefix</td>
+<td><code>CLAUDE_AGENT_SDK_MCP_NO_PREFIX</code>：SDK 创建 MCP 服务器工具名去掉 <code>mcp__&lt;server&gt;__</code> 前缀</td>
+<td>configuration-documentation</td>
+<td>官方 SDK 环境变量：设为 <code>1</code> 时，SDK 创建的 MCP 服务器工具名跳过 <code>mcp__&lt;server&gt;__</code> 前缀，工具保留原始名称；该变量为 SDK 使用场景，不改变普通用户配置 MCP 服务器的工具命名规则。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="client-sdk">模型 Client SDK<a class="headerlink" href="#client-sdk" title="Permanent link">&para;</a></h2>
@@ -2148,6 +2160,18 @@
 <td>LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量</td>
 <td>proprietary-all-rights-reserved</td>
 <td>官方企业部署文档：组织代理或 LLM 网关可通过 ANTHROPIC_BASE_URL、ANTHROPIC_AWS_BASE_URL、ANTHROPIC_BEDROCK_BASE_URL、ANTHROPIC_VERTEX_BASE_URL、ANTHROPIC_FOUNDRY_BASE_URL 路由对应提供商；本条只记录公开变量与路由边界，不记录密钥或请求内部结构。</td>
+</tr>
+<tr>
+<td>doc_env_mcp_remote_connection_batch_size</td>
+<td><code>MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE</code>：启动时并行连接的远程 MCP 服务器数量上限</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE</code> 限制启动期间并行连接的远程 MCP 服务器（HTTP/SSE）数量；默认上限为 20。该批量尺寸只控制远程连接并发，不决定服务器认证、工具授权或 MCP 消息协议内容。</td>
+</tr>
+<tr>
+<td>doc_env_mcp_local_connection_batch_size</td>
+<td><code>MCP_SERVER_CONNECTION_BATCH_SIZE</code>：启动时并行连接的本地 stdio MCP 服务器数量上限</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>MCP_SERVER_CONNECTION_BATCH_SIZE</code> 限制启动期间并行连接的本地 stdio MCP 服务器数量；默认上限为 3。该变量与远程 MCP 批量尺寸分开配置，只控制本地进程启动并发，不改变 stdio 传输格式、工具权限或服务器环境清理规则。</td>
 </tr>
 </tbody>
 </table>
@@ -9099,6 +9123,36 @@
 <td><code>telemetry.forward_to</code> OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关</td>
 <td>configuration-documentation</td>
 <td>官方网关配置：<code>telemetry.forward_to</code> 列出 OTLP 导出目的地，每项含 URL、<code>headers</code> 认证头，以及独立的 <code>metrics</code>、<code>logs</code>、<code>traces</code> 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 <code>CLAUDE_GATEWAY_ALLOW_LOOPBACK=1</code> 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。</td>
+</tr>
+<tr>
+<td>doc_env_anthropic_betas_header</td>
+<td><code>ANTHROPIC_BETAS</code>：追加 anthropic-beta 请求头值的 API beta 开关</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>ANTHROPIC_BETAS</code> 接受逗号分隔的额外 <code>anthropic-beta</code> 头值，用于在 Claude Code 原生支持前选择 Anthropic API beta。Claude Code 已发送所需 beta 头；该变量与要求 API Key 认证的 <code>--betas</code> 标志不同，可配合 Claude.ai 订阅等其他认证方式使用。</td>
+</tr>
+<tr>
+<td>doc_env_auto_mode_classifier_model</td>
+<td><code>CLAUDE_CODE_AUTO_MODE_MODEL</code>：自动模式分类器请求使用的模型 ID</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>CLAUDE_CODE_AUTO_MODE_MODEL</code> 设置自动模式分类器请求所使用的模型，需传完整模型 ID（如 <code>claude-sonnet-4-6</code>）。官方文档说明存在忽略该变量的情形，并列出选择分类器模型的对应规则；该变量要求 Claude Code v2.1.302 或更高版本。</td>
+</tr>
+<tr>
+<td>doc_env_automount_roots_skip</td>
+<td><code>CLAUDE_CODE_AUTOMOUNT_ROOTS</code>：跳过上层目录查找的自动挂载根路径清单</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>CLAUDE_CODE_AUTOMOUNT_ROOTS</code> 指定 Claude Code 在工作目录上层查找 <code>CLAUDE.md</code>、技能与 <code>.mcp.json</code> 时应跳过的自动挂载根目录。多个路径在 Unix 以 <code>:</code> 分隔、Windows 以 <code>;</code> 分隔；每个路径须为绝对路径且不含符号链接。该变量用于自动挂载器导致上层查找等待的场景，要求 Claude Code v2.1.323 或更高版本。</td>
+</tr>
+<tr>
+<td>doc_env_subagent_default_model</td>
+<td><code>CLAUDE_CODE_SUBAGENT_MODEL</code>：子代理、队友与工作流代理的默认模型</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>CLAUDE_CODE_SUBAGENT_MODEL</code> 为未另行指定模型的子代理、Agent Teams 队友和 Workflow 代理设置默认模型，接受可用模型 ID。它与强制覆盖已有模型选择的 <code>CLAUDE_CODE_SUBAGENT_MODEL_FORCE</code> 不同，只承担默认分配边界。</td>
+</tr>
+<tr>
+<td>doc_env_subagent_default_effort</td>
+<td><code>CLAUDE_CODE_SUBAGENT_EFFORT</code>：子代理与工作流代理默认推理强度级别</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>CLAUDE_CODE_SUBAGENT_EFFORT</code> 设置子代理与 Workflow 代理的默认 effort 级别，可选 <code>low</code>、<code>medium</code>、<code>high</code>、<code>xhigh</code>、<code>max</code>。官方文档标明该级别不应用于 fork 出来的分支；该变量控制代理请求的强度提示，不等同替换模型选择。</td>
 </tr>
 </tbody>
 </table>
@@ -16485,6 +16539,24 @@
 <td>claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话</td>
 <td>official-public-documentation</td>
 <td>官方 agent-view Shell 参考：claude respawn 重启运行中或已停止的后台会话，例如切换到更新后的 Claude Code 二进制；保存过对话的会话会恢复该对话。claude respawn --all 一次性重启全部运行中会话。本条只记录公开命令与恢复行为边界。</td>
+</tr>
+<tr>
+<td>doc_env_file_read_max_output_tokens</td>
+<td><code>CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS</code>：文件读取默认 token 上限覆盖</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS</code> 覆盖文件读取默认 25,000 token 上限，便于完整读取更大文件。当上下文窗口尚有空间时，带 <code>allow_large</code> 参数发起的读取可越过此限制；该变量只调整 Read 工具的输出预算，不改变文件访问权限审批规则。</td>
+</tr>
+<tr>
+<td>doc_env_glob_hidden_dotfiles</td>
+<td><code>CLAUDE_CODE_GLOB_HIDDEN</code>：Glob 结果是否纳入点文件</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>CLAUDE_CODE_GLOB_HIDDEN</code> 设为 <code>false</code> 可在 Glob 工具结果中排除点文件；默认点文件包含在内。该开关只作用于 Glob，不影响 <code>@</code> 文件自动补全、<code>ls</code>、Grep 或 Read 的独立行为。</td>
+</tr>
+<tr>
+<td>doc_env_glob_timeout_seconds</td>
+<td><code>CLAUDE_CODE_GLOB_TIMEOUT_SECONDS</code>：Glob 与 Grep 搜索超时秒数</td>
+<td>configuration-documentation</td>
+<td>官方环境变量：<code>CLAUDE_CODE_GLOB_TIMEOUT_SECONDS</code> 设置 Glob 与 Grep 工具搜索的超时秒数；多数平台默认 20 秒，WSL 默认 60 秒。超时只约束公开文件搜索工具等待窗口，不替代权限审批、沙箱隔离或文件访问边界。</td>
 </tr>
 </tbody>
 </table>
@@ -46834,6 +46906,84 @@
 <td>集成</td>
 <td><code>telemetry.forward_to</code> OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关</td>
 <td>既有 OTel 资源属性条目挂载网关遥测目的地配置条目。</td>
+</tr>
+<tr>
+<td>ANTHROPIC_CUSTOM_HEADERS 自定义请求头</td>
+<td>集成</td>
+<td><code>ANTHROPIC_BETAS</code>：追加 anthropic-beta 请求头值的 API beta 开关</td>
+<td>既有自定义请求头条目挂载 beta 请求头变量条目；二者同为出口请求头配置，不表示 beta 头进入普通业务头清单。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>暴露能力</td>
+<td><code>CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS</code>：非交互模式下关闭内置子代理类型</td>
+<td>TypeScript SDK 宿主挂载内置子代理禁用环境变量条目。</td>
+</tr>
+<tr>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>暴露能力</td>
+<td><code>CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS</code>：非交互模式下关闭内置子代理类型</td>
+<td>Python SDK 宿主共享同一内置子代理禁用开关边界；关系挂载到两个既有 SDK 实现。</td>
+</tr>
+<tr>
+<td>SDK 外接 MCP 工具能力</td>
+<td>集成</td>
+<td><code>CLAUDE_AGENT_SDK_MCP_NO_PREFIX</code>：SDK 创建 MCP 服务器工具名去掉 <code>mcp__&lt;server&gt;__</code> 前缀</td>
+<td>既有 SDK 外接 MCP 工具能力挂载工具名前缀开关条目。</td>
+</tr>
+<tr>
+<td>Concurrent subagent limit and <code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code></td>
+<td>集成</td>
+<td><code>CLAUDE_CODE_AUTO_MODE_MODEL</code>：自动模式分类器请求使用的模型 ID</td>
+<td>子代理并发边界所在的代理配置分组挂载自动模式分类器模型变量条目。</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载</td>
+<td>集成</td>
+<td><code>CLAUDE_CODE_AUTOMOUNT_ROOTS</code>：跳过上层目录查找的自动挂载根路径清单</td>
+<td>既有记忆目录查找条目挂载自动挂载根路径跳过变量条目；二者约束上层目录扫描，不改变记忆文件权限。</td>
+</tr>
+<tr>
+<td>Glob 文件模式匹配工具</td>
+<td>暴露能力</td>
+<td><code>CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS</code>：文件读取默认 token 上限覆盖</td>
+<td>Glob 工具所在文件工具分组挂载 Read token 上限变量条目；该变量约束 Read，而非 Glob 匹配本身。</td>
+</tr>
+<tr>
+<td>Glob 文件模式匹配工具</td>
+<td>暴露能力</td>
+<td><code>CLAUDE_CODE_GLOB_HIDDEN</code>：Glob 结果是否纳入点文件</td>
+<td>Glob 工具挂载点文件包含开关条目。</td>
+</tr>
+<tr>
+<td>Glob 文件模式匹配工具</td>
+<td>暴露能力</td>
+<td><code>CLAUDE_CODE_GLOB_TIMEOUT_SECONDS</code>：Glob 与 Grep 搜索超时秒数</td>
+<td>Glob 工具挂载 Glob/Grep 共享超时变量条目。</td>
+</tr>
+<tr>
+<td>Model Context Protocol (MCP)</td>
+<td>集成</td>
+<td><code>MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE</code>：启动时并行连接的远程 MCP 服务器数量上限</td>
+<td>MCP 协议节点挂载远程服务器连接批量尺寸条目。</td>
+</tr>
+<tr>
+<td>Model Context Protocol (MCP)</td>
+<td>集成</td>
+<td><code>MCP_SERVER_CONNECTION_BATCH_SIZE</code>：启动时并行连接的本地 stdio MCP 服务器数量上限</td>
+<td>MCP 协议节点挂载本地 stdio 服务器连接批量尺寸条目。</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型</td>
+<td>集成</td>
+<td><code>CLAUDE_CODE_SUBAGENT_MODEL</code>：子代理、队友与工作流代理的默认模型</td>
+<td>强制模型覆盖条目挂载默认模型变量条目；关系区分默认分配与强制覆盖两种边界。</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: nested subagent layer limit below the main conversation</td>
+<td>集成</td>
+<td><code>CLAUDE_CODE_SUBAGENT_EFFORT</code>：子代理与工作流代理默认推理强度级别</td>
+<td>子代理嵌套深度条目挂载子代理默认 effort 变量条目，归入既有代理配置分组。</td>
 </tr>
 </tbody>
 </table>

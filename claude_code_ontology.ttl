@@ -14382,6 +14382,66 @@
     rdfs:comment "官方网关配置：`telemetry.forward_to` 列出 OTLP 导出目的地，每项含 URL、`headers` 认证头，以及独立的 `metrics`、`logs`、`traces` 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。" ;
     :licenseStatus "configuration-documentation" .
 
+:doc_env_anthropic_betas_header a :Capability ;
+    rdfs:label "`ANTHROPIC_BETAS`：追加 anthropic-beta 请求头值的 API beta 开关" ;
+    rdfs:comment "官方环境变量：`ANTHROPIC_BETAS` 接受逗号分隔的额外 `anthropic-beta` 头值，用于在 Claude Code 原生支持前选择 Anthropic API beta。Claude Code 已发送所需 beta 头；该变量与要求 API Key 认证的 `--betas` 标志不同，可配合 Claude.ai 订阅等其他认证方式使用。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_claude_agent_sdk_disable_builtin_agents a :AgentSDK ;
+    rdfs:label "`CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS`：非交互模式下关闭内置子代理类型" ;
+    rdfs:comment "官方 SDK 环境变量：设为 `1` 可禁用 Explore、Plan 等内置子代理类型；仅作用于非交互 `-p` 模式，供 SDK 用户获得空白代理起点。该变量同时移除 `general-purpose`，此时 Agent 工具调用若省略 `subagent_type` 会以 `subagent_type is required` 失败。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_claude_agent_sdk_mcp_no_prefix a :AgentSDK ;
+    rdfs:label "`CLAUDE_AGENT_SDK_MCP_NO_PREFIX`：SDK 创建 MCP 服务器工具名去掉 `mcp__<server>__` 前缀" ;
+    rdfs:comment "官方 SDK 环境变量：设为 `1` 时，SDK 创建的 MCP 服务器工具名跳过 `mcp__<server>__` 前缀，工具保留原始名称；该变量为 SDK 使用场景，不改变普通用户配置 MCP 服务器的工具命名规则。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_auto_mode_classifier_model a :Capability ;
+    rdfs:label "`CLAUDE_CODE_AUTO_MODE_MODEL`：自动模式分类器请求使用的模型 ID" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_AUTO_MODE_MODEL` 设置自动模式分类器请求所使用的模型，需传完整模型 ID（如 `claude-sonnet-4-6`）。官方文档说明存在忽略该变量的情形，并列出选择分类器模型的对应规则；该变量要求 Claude Code v2.1.302 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_automount_roots_skip a :Capability ;
+    rdfs:label "`CLAUDE_CODE_AUTOMOUNT_ROOTS`：跳过上层目录查找的自动挂载根路径清单" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_AUTOMOUNT_ROOTS` 指定 Claude Code 在工作目录上层查找 `CLAUDE.md`、技能与 `.mcp.json` 时应跳过的自动挂载根目录。多个路径在 Unix 以 `:` 分隔、Windows 以 `;` 分隔；每个路径须为绝对路径且不含符号链接。该变量用于自动挂载器导致上层查找等待的场景，要求 Claude Code v2.1.323 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_file_read_max_output_tokens a :Tool ;
+    rdfs:label "`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`：文件读取默认 token 上限覆盖" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` 覆盖文件读取默认 25,000 token 上限，便于完整读取更大文件。当上下文窗口尚有空间时，带 `allow_large` 参数发起的读取可越过此限制；该变量只调整 Read 工具的输出预算，不改变文件访问权限审批规则。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_glob_hidden_dotfiles a :Tool ;
+    rdfs:label "`CLAUDE_CODE_GLOB_HIDDEN`：Glob 结果是否纳入点文件" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_GLOB_HIDDEN` 设为 `false` 可在 Glob 工具结果中排除点文件；默认点文件包含在内。该开关只作用于 Glob，不影响 `@` 文件自动补全、`ls`、Grep 或 Read 的独立行为。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_glob_timeout_seconds a :Tool ;
+    rdfs:label "`CLAUDE_CODE_GLOB_TIMEOUT_SECONDS`：Glob 与 Grep 搜索超时秒数" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_GLOB_TIMEOUT_SECONDS` 设置 Glob 与 Grep 工具搜索的超时秒数；多数平台默认 20 秒，WSL 默认 60 秒。超时只约束公开文件搜索工具等待窗口，不替代权限审批、沙箱隔离或文件访问边界。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_mcp_remote_connection_batch_size a :Protocol ;
+    rdfs:label "`MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的远程 MCP 服务器数量上限" ;
+    rdfs:comment "官方环境变量：`MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE` 限制启动期间并行连接的远程 MCP 服务器（HTTP/SSE）数量；默认上限为 20。该批量尺寸只控制远程连接并发，不决定服务器认证、工具授权或 MCP 消息协议内容。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_mcp_local_connection_batch_size a :Protocol ;
+    rdfs:label "`MCP_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的本地 stdio MCP 服务器数量上限" ;
+    rdfs:comment "官方环境变量：`MCP_SERVER_CONNECTION_BATCH_SIZE` 限制启动期间并行连接的本地 stdio MCP 服务器数量；默认上限为 3。该变量与远程 MCP 批量尺寸分开配置，只控制本地进程启动并发，不改变 stdio 传输格式、工具权限或服务器环境清理规则。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_subagent_default_model a :Capability ;
+    rdfs:label "`CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_SUBAGENT_MODEL` 为未另行指定模型的子代理、Agent Teams 队友和 Workflow 代理设置默认模型，接受可用模型 ID。它与强制覆盖已有模型选择的 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 不同，只承担默认分配边界。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_env_subagent_default_effort a :Capability ;
+    rdfs:label "`CLAUDE_CODE_SUBAGENT_EFFORT`：子代理与工作流代理默认推理强度级别" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_SUBAGENT_EFFORT` 设置子代理与 Workflow 代理的默认 effort 级别，可选 `low`、`medium`、`high`、`xhigh`、`max`。官方文档标明该级别不应用于 fork 出来的分支；该变量控制代理请求的强度提示，不等同替换模型选择。" ;
+    :licenseStatus "configuration-documentation" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -29549,3 +29609,42 @@
 
 :feat_otel_resource_attributes :integrates_with :doc_gateway_telemetry_forward_to_destination ;
     :relationNote "既有 OTel 资源属性条目挂载网关遥测目的地配置条目。" .
+
+:env_custom_request_headers :integrates_with :doc_env_anthropic_betas_header ;
+    :relationNote "既有自定义请求头条目挂载 beta 请求头变量条目；二者同为出口请求头配置，不表示 beta 头进入普通业务头清单。" .
+
+:agent_sdk_typescript :exposes :doc_env_claude_agent_sdk_disable_builtin_agents ;
+    :relationNote "TypeScript SDK 宿主挂载内置子代理禁用环境变量条目。" .
+
+:agent_sdk_python :exposes :doc_env_claude_agent_sdk_disable_builtin_agents ;
+    :relationNote "Python SDK 宿主共享同一内置子代理禁用开关边界；关系挂载到两个既有 SDK 实现。" .
+
+:sdk_external_tools_mcp :integrates_with :doc_env_claude_agent_sdk_mcp_no_prefix ;
+    :relationNote "既有 SDK 外接 MCP 工具能力挂载工具名前缀开关条目。" .
+
+:doc_subagent_concurrent_limit :integrates_with :doc_env_auto_mode_classifier_model ;
+    :relationNote "子代理并发边界所在的代理配置分组挂载自动模式分类器模型变量条目。" .
+
+:mem_env_additional_dirs_claude_md :integrates_with :doc_env_automount_roots_skip ;
+    :relationNote "既有记忆目录查找条目挂载自动挂载根路径跳过变量条目；二者约束上层目录扫描，不改变记忆文件权限。" .
+
+:tool_glob :exposes :doc_env_file_read_max_output_tokens ;
+    :relationNote "Glob 工具所在文件工具分组挂载 Read token 上限变量条目；该变量约束 Read，而非 Glob 匹配本身。" .
+
+:tool_glob :exposes :doc_env_glob_hidden_dotfiles ;
+    :relationNote "Glob 工具挂载点文件包含开关条目。" .
+
+:tool_glob :exposes :doc_env_glob_timeout_seconds ;
+    :relationNote "Glob 工具挂载 Glob/Grep 共享超时变量条目。" .
+
+:mcp_protocol :integrates_with :doc_env_mcp_remote_connection_batch_size ;
+    :relationNote "MCP 协议节点挂载远程服务器连接批量尺寸条目。" .
+
+:mcp_protocol :integrates_with :doc_env_mcp_local_connection_batch_size ;
+    :relationNote "MCP 协议节点挂载本地 stdio 服务器连接批量尺寸条目。" .
+
+:env_subagent_model_force :integrates_with :doc_env_subagent_default_model ;
+    :relationNote "强制模型覆盖条目挂载默认模型变量条目；关系区分默认分配与强制覆盖两种边界。" .
+
+:env_subagent_max_spawn_depth :integrates_with :doc_env_subagent_default_effort ;
+    :relationNote "子代理嵌套深度条目挂载子代理默认 effort 变量条目，归入既有代理配置分组。" .
