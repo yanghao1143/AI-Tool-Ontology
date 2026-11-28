@@ -6352,6 +6352,56 @@
     rdfs:comment "VS Code 中命令和单行输出在纯文本标签页打开时改为自动换行。" ;
     :licenseStatus "official-document-derived-entry" .
 
+:fix_vscode_diff_notification_split_copy_stale a :Capability ;
+    rdfs:label "VS Code：关闭建议差异导致编辑未应用时补提示；已应答差异的分屏副本不再重复差异通知" ;
+    rdfs:comment "官方 changelog 2.1.332：关闭建议 diff 留下未应用编辑时给出通知；已应答 diff 的分屏副本上停止重复 diff 通知。" ;
+    :licenseStatus "changelog-derived" .
+
+:improvement_computer_use_setup_screen_recording_resume a :Capability ;
+    rdfs:label "computer use 安装：屏幕录制权限提示可重启 Claude Code 并恢复对话" ;
+    rdfs:comment "官方 changelog 2.1.332：computer use 设置流程中，屏幕录制权限提示可重启 Claude Code，并在重启后恢复聊天对话。" ;
+    :licenseStatus "changelog-derived" .
+
+:improvement_compressed_proxy_zlib_plain_error a :Capability ;
+    rdfs:label "代理/网关截断压缩响应时：回合以普通文案结束，不再暴露原始 ZlibError" ;
+    rdfs:comment "官方 changelog 2.1.332：代理或网关切断、损坏压缩响应时，回合以普通文字错误结束，不再输出原始 “ZlibError fetching” 文本。" ;
+    :licenseStatus "changelog-derived" .
+
+:improvement_hook_overflow_large_log_truncation a :HookEvent ;
+    rdfs:label "Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出" ;
+    rdfs:comment "官方 changelog 2.1.332：Hook 在回合中阻塞或失败，或在 /compact 后附带超大日志时，约 50,000 字符以上的文本被缩短，防止冻结和上下文溢出。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_local_mcp_server_stdout_freeze_ctrlc a :Capability ;
+    rdfs:label "本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复" ;
+    rdfs:comment "官方 changelog 2.1.332：本地 MCP 服务器向标准输出大量刷屏时，终端冻结且忽略 Ctrl+C；该问题修复为不再出现此冻结。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_prompt_at_long_unbroken_string_hang a :Capability ;
+    rdfs:label "提示词或管道输入中 @ 后超长无分隔字符串（如内嵌字体的压缩 CSS）导致挂起修复" ;
+    rdfs:comment "官方 changelog 2.1.332：提示词或管道输入中 @ 跟随超长无空白字符串（例如内嵌字体的 minified CSS）曾造成长时间挂起；该解析问题已修复。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_mcp_sse_stream_reconnect_tool_hang a :Capability ;
+    rdfs:label "SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复" ;
+    rdfs:comment "官方 changelog 2.1.332：SSE MCP 服务器事件流被切断、换用新端点或未恢复后，曾挂起或拒绝所有工具调用，直到手动重连；该连接恢复问题已修复。" ;
+    :licenseStatus "changelog-derived" .
+
+:fix_remote_control_usage_limit_reset_report a :Capability ;
+    rdfs:label "Remote Control：用量限额重置后仍被报为已达上限的状态修复" ;
+    rdfs:comment "官方 changelog 2.1.332：用量限额已经重置后，Remote Control、IDE 与 SDK 客户端仍可能报告达到上限；该状态同步问题已修复。" ;
+    :licenseStatus "changelog-derived" .
+
+:improvement_windows_company_pc_startup_stability a :Capability ;
+    rdfs:label "Windows 部分公司 PC：启动后无输出退出的稳定性修复" ;
+    rdfs:comment "官方 changelog 2.1.332：在部分公司配发 Windows PC 上，Claude Code 启动后不久可能无输出退出；该稳定性问题已改善。" ;
+    :licenseStatus "changelog-derived" .
+
+:improvement_computer_use_reduced_context_until_needed a :Capability ;
+    rdfs:label "computer use：在 Claude 使用前尽量少占上下文" ;
+    rdfs:comment "官方 changelog 2.1.332：computer use 改进为在实际使用前减少上下文占用，避免早期视觉信息过度进入会话上下文。" ;
+    :licenseStatus "changelog-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -13620,3 +13670,33 @@
 
 :class:Surface :instance_of :entry_2_1_332_vscode_plain_text_tab_command_output_wrap ;
     :relationNote "TBox class membership edge" .
+
+:fix_vscode_diff_notification_split_copy_stale :integrates_with :claude_code_ide_extensions ;
+    :relationNote "通知行为挂载到 IDE 交互界面分组。" .
+
+:improvement_computer_use_setup_screen_recording_resume :integrates_with :claude_code_ide_extensions ;
+    :relationNote "安装权限流程挂载到客户端界面分组。" .
+
+:improvement_compressed_proxy_zlib_plain_error :constrained_by :model_service_claude ;
+    :relationNote "错误呈现受模型调用通道的网络代理边界约束。" .
+
+:improvement_hook_overflow_large_log_truncation :integrates_with :hook_pre_tool_use ;
+    :relationNote "日志截断边界挂载到 Hook 事件分组。" .
+
+:fix_local_mcp_server_stdout_freeze_ctrlc :connects_via :mcp_protocol ;
+    :relationNote "stdout 刷屏问题经由 MCP stdio 传输通道。" .
+
+:fix_prompt_at_long_unbroken_string_hang :integrates_with :tool_read ;
+    :relationNote "解析边界挂载到读取/提及工具分组。" .
+
+:fix_mcp_sse_stream_reconnect_tool_hang :connects_via :mcp_protocol ;
+    :relationNote "事件流恢复问题经由 MCP SSE 传输。" .
+
+:fix_remote_control_usage_limit_reset_report :integrates_with :model_service_claude ;
+    :relationNote "限额状态挂载到模型服务用量通道分组。" .
+
+:improvement_windows_company_pc_startup_stability :integrates_with :claude_code_cli ;
+    :relationNote "启动稳定性挂载到 CLI 运行形态分组。" .
+
+:improvement_computer_use_reduced_context_until_needed :integrates_with :session_compact ;
+    :relationNote "上下文占用改进挂载到会话上下文分组。" .

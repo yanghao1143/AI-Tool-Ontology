@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1262** 个实例、**2423** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1272** 个实例、**2433** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -705,6 +705,15 @@
 | entry_2_1_289_mcp_alwaysload_defer_tool_search | MCP alwaysLoad false defers tool definitions behind tool search | official-public-document-entry | MCP 服务器或工具设置 _meta anthropic/alwaysLoad 为 false 时，工具定义推迟到工具搜索阶段加载；用于降低启动上下文占用。 |
 | entry_2_1_332_vscode_diff_close_unapplied_notification | VS Code proposed diff close leaves edit unapplied notification | official-document-derived-entry | 关闭提议 diff 且编辑未应用时，VS Code 增加更多场景通知；已答复 diff 的拆分副本不再重复推送 diff 通知。 |
 | entry_2_1_332_vscode_panel_open_long_session_and_diagnostics_speed | VS Code panel open, long session stream and large-workspace diagnostics speed | official-document-derived-entry | VS Code 改进 Claude 面板打开速度、长会话流式回复性能，以及超大工作区诊断读取速度。 |
+| fix_vscode_diff_notification_split_copy_stale | VS Code：关闭建议差异导致编辑未应用时补提示；已应答差异的分屏副本不再重复差异通知 | changelog-derived | 官方 changelog 2.1.332：关闭建议 diff 留下未应用编辑时给出通知；已应答 diff 的分屏副本上停止重复 diff 通知。 |
+| improvement_computer_use_setup_screen_recording_resume | computer use 安装：屏幕录制权限提示可重启 Claude Code 并恢复对话 | changelog-derived | 官方 changelog 2.1.332：computer use 设置流程中，屏幕录制权限提示可重启 Claude Code，并在重启后恢复聊天对话。 |
+| improvement_compressed_proxy_zlib_plain_error | 代理/网关截断压缩响应时：回合以普通文案结束，不再暴露原始 ZlibError | changelog-derived | 官方 changelog 2.1.332：代理或网关切断、损坏压缩响应时，回合以普通文字错误结束，不再输出原始 “ZlibError fetching” 文本。 |
+| fix_local_mcp_server_stdout_freeze_ctrlc | 本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复 | changelog-derived | 官方 changelog 2.1.332：本地 MCP 服务器向标准输出大量刷屏时，终端冻结且忽略 Ctrl+C；该问题修复为不再出现此冻结。 |
+| fix_prompt_at_long_unbroken_string_hang | 提示词或管道输入中 @ 后超长无分隔字符串（如内嵌字体的压缩 CSS）导致挂起修复 | changelog-derived | 官方 changelog 2.1.332：提示词或管道输入中 @ 跟随超长无空白字符串（例如内嵌字体的 minified CSS）曾造成长时间挂起；该解析问题已修复。 |
+| fix_mcp_sse_stream_reconnect_tool_hang | SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复 | changelog-derived | 官方 changelog 2.1.332：SSE MCP 服务器事件流被切断、换用新端点或未恢复后，曾挂起或拒绝所有工具调用，直到手动重连；该连接恢复问题已修复。 |
+| fix_remote_control_usage_limit_reset_report | Remote Control：用量限额重置后仍被报为已达上限的状态修复 | changelog-derived | 官方 changelog 2.1.332：用量限额已经重置后，Remote Control、IDE 与 SDK 客户端仍可能报告达到上限；该状态同步问题已修复。 |
+| improvement_windows_company_pc_startup_stability | Windows 部分公司 PC：启动后无输出退出的稳定性修复 | changelog-derived | 官方 changelog 2.1.332：在部分公司配发 Windows PC 上，Claude Code 启动后不久可能无输出退出；该稳定性问题已改善。 |
+| improvement_computer_use_reduced_context_until_needed | computer use：在 Claude 使用前尽量少占上下文 | changelog-derived | 官方 changelog 2.1.332：computer use 改进为在实际使用前减少上下文占用，避免早期视觉信息过度进入会话上下文。 |
 
 ## 安全与许可边界
 
@@ -898,6 +907,7 @@
 | mcp_tool_hooks_wait_connecting | 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 | changelog-derived | 官方 changelog：PreToolUse 等阻塞事件上的 `mcp_tool` 钩子原先在 MCP 服务器仍连接时被跳过；修复后等待服务器连接，等待上限为 MCP 连接超时。 |
 | hook_pre_skill_shell_refusal | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | official-document-feature-entry | Skill 或命令加载时触发，可拒绝其内联 Shell 命令；旧版本命名该钩子的设置文件会在启动时弹出对话框。 |
 | fix_prompt_hint_selected_text_fullscreen_label | PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 | official-public-documentation-entry | Mod 的 PromptHint hook 收到的 hint 在全屏页脚右侧已有标签时，不再包含选中文本片段。 |
+| improvement_hook_overflow_large_log_truncation | Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 | changelog-derived | 官方 changelog 2.1.332：Hook 在回合中阻塞或失败，或在 /compact 后附带超大日志时，约 50,000 字符以上的文本被缩短，防止冻结和上下文溢出。 |
 
 ## MemoryFile
 
@@ -3727,6 +3737,16 @@
 | Session | 归类为 | Code Mode confirms before discarding worktree changes | TBox class membership edge |
 | Capability | 归类为 | VS Code panel open, long session stream and large-workspace diagnostics speed | TBox class membership edge |
 | Surface | 归类为 | VS Code plain text tab wraps commands and one-line output | TBox class membership edge |
+| VS Code：关闭建议差异导致编辑未应用时补提示；已应答差异的分屏副本不再重复差异通知 | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 通知行为挂载到 IDE 交互界面分组。 |
+| computer use 安装：屏幕录制权限提示可重启 Claude Code 并恢复对话 | integrates_with | Claude Code IDE / Desktop / Web Surfaces | 安装权限流程挂载到客户端界面分组。 |
+| 代理/网关截断压缩响应时：回合以普通文案结束，不再暴露原始 ZlibError | constrained_by | Claude Model / Managed Model Channel | 错误呈现受模型调用通道的网络代理边界约束。 |
+| Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 | integrates_with | PreToolUse | 日志截断边界挂载到 Hook 事件分组。 |
+| 本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复 | connects_via | Model Context Protocol (MCP) | stdout 刷屏问题经由 MCP stdio 传输通道。 |
+| 提示词或管道输入中 @ 后超长无分隔字符串（如内嵌字体的压缩 CSS）导致挂起修复 | integrates_with | Read 文件读取工具 | 解析边界挂载到读取/提及工具分组。 |
+| SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复 | connects_via | Model Context Protocol (MCP) | 事件流恢复问题经由 MCP SSE 传输。 |
+| Remote Control：用量限额重置后仍被报为已达上限的状态修复 | integrates_with | Claude Model / Managed Model Channel | 限额状态挂载到模型服务用量通道分组。 |
+| Windows 部分公司 PC：启动后无输出退出的稳定性修复 | integrates_with | Claude Code CLI | 启动稳定性挂载到 CLI 运行形态分组。 |
+| computer use：在 Claude 使用前尽量少占上下文 | integrates_with | 上下文压缩 Compact | 上下文占用改进挂载到会话上下文分组。 |
 
 ## 边界规则
 
