@@ -35189,6 +35189,84 @@
       "sources": [
         "https://code.claude.com/docs/en/approvals-policy.md"
       ]
+    },
+    {
+      "id": "skill_standard_open_standard",
+      "class": "Skill",
+      "label": "Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Official Skills documentation: Claude Code skills follow the Agent Skills open standard so the same skill format can work across multiple AI tools. Claude Code extends that standard with invocation control, subagent execution and dynamic context injection. This entry records the public standard-to-product boundary; it does not infer compatibility with any specific tool implementation.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "standard": "Agent Skills",
+        "claude_code_extensions": [
+          "invocation control",
+          "subagent execution",
+          "dynamic context injection"
+        ]
+      }
+    },
+    {
+      "id": "skill_directory_supporting_files",
+      "class": "Skill",
+      "label": "Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR}",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Official Skills documentation: a skill can include supporting files such as scripts beside SKILL.md. The ${CLAUDE_SKILL_DIR} substitution resolves to the directory containing the skill's SKILL.md; for plugin skills it points to the skill subdirectory inside the plugin rather than the plugin root. The variable lets bash injection commands reference bundled skill scripts or files independent of the current working directory.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "placeholder": "${CLAUDE_SKILL_DIR}",
+        "points_to": "directory containing SKILL.md"
+      }
+    },
+    {
+      "id": "mcp_skill_supporting_files_resource_delivery",
+      "class": "Skill",
+      "label": "MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Official Skills documentation: MCP servers can provide skills, and Claude reads the skill's supporting files from the server as MCP resources. Because the server supplies the content, local-only skill features do not apply; the documentation lists ignored frontmatter/local behavior such as tool grants, hooks, model, effort, context, agent, background, shell, paths, metadata, commands, @ file references and the listed project/session placeholders. This entry records that availability boundary only, not server internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "delivery": "MCP resources",
+        "source_server_provided": true
+      }
+    },
+    {
+      "id": "skill_stacked_invocation",
+      "class": "Skill",
+      "label": "Stacked skill invocation: terminal stacks several skills; headless/SDK loads the first skill and passes the rest as arguments",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Official Skills documentation: in the interactive Claude Code prompt several skills can be stacked at the start of one message. In SDK or claude -p execution, Claude Code loads only the first skill; the remainder of the line becomes its arguments. Expansion stops at the first token that is not an inline user-invocable skill, and that token plus everything after it becomes argument text for every expanded skill.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "headless_first_skill_only": true
+      }
+    },
+    {
+      "id": "skill_command_name_source_precedence",
+      "class": "Skill",
+      "label": "Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Official Skills documentation: the command shown in the /menu and typed to invoke a skill comes from the layout rather than a single universal field. Personal/project skills use frontmatter name or the skill directory name; nested or added-directory clashes use the relative added-directory path before the skill directory name; plugin skills retain the plugin prefix and use the frontmatter name for the final command segment; synced account skills retain their account-origin display rule. This entry records public naming precedence, not hidden resolution implementation.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "sources": [
+          "frontmatter name",
+          "directory name",
+          "added-directory name",
+          "plugin namespace",
+          "synced account display name"
+        ]
+      }
     }
   ],
   "relations": [
@@ -76166,6 +76244,96 @@
       "target_id": "team_lead",
       "target_label": "Team lead 团队主会话（协调者）",
       "channel_or_note": "一个会话只能拥有一个团队；Lead 生命周期固定，不能提升队友为 Lead。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_standard_open_standard",
+      "target_label": "Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "skill_standard_open_standard",
+      "source_label": "Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "Open-standard skill format hangs on the reusable skill workflow anchor; extension features come from the official Skills page."
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_directory_supporting_files",
+      "target_label": "Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR}",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "skill_directory_supporting_files",
+      "source_label": "Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR}",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_frontmatter_fields",
+      "target_label": "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）",
+      "channel_or_note": "Skill directory substitution and bundled supporting files mount on the frontmatter field anchor; scope and plugin-root boundary come from the official Skills page."
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mcp_skill_supporting_files_resource_delivery",
+      "target_label": "MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "mcp_skill_supporting_files_resource_delivery",
+      "source_label": "MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_mcp_server_publish",
+      "target_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "channel_or_note": "Server-provided skill resource delivery hangs on the existing MCP-server skill entry; unsupported local-only feature boundary comes from the official Skills page."
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_stacked_invocation",
+      "target_label": "Stacked skill invocation: terminal stacks several skills; headless/SDK loads the first skill and passes the rest as arguments",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "skill_stacked_invocation",
+      "source_label": "Stacked skill invocation: terminal stacks several skills; headless/SDK loads the first skill and passes the rest as arguments",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": "Stacked invocation differs by interactive versus headless/SDK surface and mounts on the Skill/Plugin retrieval anchor; expansion stop rule comes from the official Skills page."
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_command_name_source_precedence",
+      "target_label": "Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name",
+      "channel_or_note": "类到实例的层级归类关系，供按类查询其全部实例"
+    },
+    {
+      "source_id": "skill_command_name_source_precedence",
+      "source_label": "Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "Command-name source precedence hangs on the reusable skill workflow anchor; layout-specific sources come from the official Skills naming table."
     }
   ],
   "boundaries": [

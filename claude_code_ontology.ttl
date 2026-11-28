@@ -13277,6 +13277,31 @@
     rdfs:comment "A people list names accounts admitted to seats or findings. Only repository write-access accounts count; humans includes people and script/agent-driven machine users, but the Claude cloud-commit account does not; bots cover bots and GitHub Apps. A bot fills a seat only in an admitting list on a bot-opened pull request whose latest commit it pushed. Teams, logins, bot: accounts, pr/authors, pr/opened_by and ! exclusions have their own documented matching rules." ;
     :licenseStatus "official-public-document" .
 
+:skill_standard_open_standard a :Skill ;
+    rdfs:label "Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection" ;
+    rdfs:comment "Official Skills documentation: Claude Code skills follow the Agent Skills open standard so the same skill format can work across multiple AI tools. Claude Code extends that standard with invocation control, subagent execution and dynamic context injection. This entry records the public standard-to-product boundary; it does not infer compatibility with any specific tool implementation." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_directory_supporting_files a :Skill ;
+    rdfs:label "Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR}" ;
+    rdfs:comment "Official Skills documentation: a skill can include supporting files such as scripts beside SKILL.md. The ${CLAUDE_SKILL_DIR} substitution resolves to the directory containing the skill's SKILL.md; for plugin skills it points to the skill subdirectory inside the plugin rather than the plugin root. The variable lets bash injection commands reference bundled skill scripts or files independent of the current working directory." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:mcp_skill_supporting_files_resource_delivery a :Skill ;
+    rdfs:label "MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill" ;
+    rdfs:comment "Official Skills documentation: MCP servers can provide skills, and Claude reads the skill's supporting files from the server as MCP resources. Because the server supplies the content, local-only skill features do not apply; the documentation lists ignored frontmatter/local behavior such as tool grants, hooks, model, effort, context, agent, background, shell, paths, metadata, commands, @ file references and the listed project/session placeholders. This entry records that availability boundary only, not server internals." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_stacked_invocation a :Skill ;
+    rdfs:label "Stacked skill invocation: terminal stacks several skills; headless/SDK loads the first skill and passes the rest as arguments" ;
+    rdfs:comment "Official Skills documentation: in the interactive Claude Code prompt several skills can be stacked at the start of one message. In SDK or claude -p execution, Claude Code loads only the first skill; the remainder of the line becomes its arguments. Expansion stops at the first token that is not an inline user-invocable skill, and that token plus everything after it becomes argument text for every expanded skill." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_command_name_source_precedence a :Skill ;
+    rdfs:label "Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name" ;
+    rdfs:comment "Official Skills documentation: the command shown in the /menu and typed to invoke a skill comes from the layout rather than a single universal field. Personal/project skills use frontmatter name or the skill directory name; nested or added-directory clashes use the relative added-directory path before the skill directory name; plugin skills retain the plugin prefix and use the frontmatter name for the final command segment; synced account skills retain their account-origin display rule. This entry records public naming precedence, not hidden resolution implementation." ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -27472,3 +27497,33 @@
 
 :doc_team_one_team_per_session_boundary :constrained_by :team_lead ;
     :relationNote "一个会话只能拥有一个团队；Lead 生命周期固定，不能提升队友为 Lead。" .
+
+:class:Skill :instance_of :skill_standard_open_standard ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:skill_standard_open_standard :integrates_with :skill_workflow ;
+    :relationNote "Open-standard skill format hangs on the reusable skill workflow anchor; extension features come from the official Skills page." .
+
+:class:Skill :instance_of :skill_directory_supporting_files ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:skill_directory_supporting_files :integrates_with :skill_frontmatter_fields ;
+    :relationNote "Skill directory substitution and bundled supporting files mount on the frontmatter field anchor; scope and plugin-root boundary come from the official Skills page." .
+
+:class:Skill :instance_of :mcp_skill_supporting_files_resource_delivery ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:mcp_skill_supporting_files_resource_delivery :integrates_with :skill_mcp_server_publish ;
+    :relationNote "Server-provided skill resource delivery hangs on the existing MCP-server skill entry; unsupported local-only feature boundary comes from the official Skills page." .
+
+:class:Skill :instance_of :skill_stacked_invocation ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:skill_stacked_invocation :integrates_with :tool_plugin_skill ;
+    :relationNote "Stacked invocation differs by interactive versus headless/SDK surface and mounts on the Skill/Plugin retrieval anchor; expansion stop rule comes from the official Skills page." .
+
+:class:Skill :instance_of :skill_command_name_source_precedence ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:skill_command_name_source_precedence :integrates_with :skill_workflow ;
+    :relationNote "Command-name source precedence hangs on the reusable skill workflow anchor; layout-specific sources come from the official Skills naming table." .
