@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2153</strong> 个实例、<strong>3882</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2165</strong> 个实例、<strong>3906</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1958,6 +1958,12 @@
 <td>Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit</td>
 <td>official-public-docs-derived</td>
 <td>Official worktree input boundary: a worktree can start from a pull/merge request using #<number>, a GitHub PR URL, or a GitLab MR URL. Claude Code fetches that change head from origin and places the worktree under .claude/worktrees/pr-<number>; URL host/repository selection follows origin and the documented GitHub/GitLab fetch paths. This records the supported input contract, not Git ref implementation.</td>
+</tr>
+<tr>
+<td>doc_action_organization_rollout_secret_scope</td>
+<td>Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow</td>
+<td>official-public-docs-derived</td>
+<td>Official organization setup: install the Claude GitHub App once at organization level for all or selected repositories; store the authentication secret as an organization-level Actions secret so each repository does not need its own copy; add the workflow file to each eligible repository or define one reusable workflow that repositories call. A shared repository secret uses a Console API key rather than an OAuth token.</td>
 </tr>
 </tbody>
 </table>
@@ -7240,6 +7246,12 @@
 <td>official-public-docs-derived</td>
 <td>Official settings environment-variable boundary: new or changed env block values apply to a running session when saved, but deleting a variable from settings.json does not unset it in that session. Removal takes effect on the next Claude Code launch; startup-once features such as telemetry export keep their startup values until relaunch. This records configuration lifecycle, not process environment internals.</td>
 </tr>
+<tr>
+<td>doc_action_skill_prompt_invocation_boundary</td>
+<td>Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install</td>
+<td>official-public-docs-derived</td>
+<td>Official Action use case: the prompt input accepts a skill invocation as well as plain text. Repository .claude/skills/ files are available after actions/checkout; a packaged plugin skill requires the plugin to be installed through plugin_marketplaces and plugins, then called as the namespaced /plugin-name:skill-name prompt. This entry records the public skill/tool-availability boundary, not plugin marketplace internals.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -8020,6 +8032,42 @@
 <td>Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results</td>
 <td>official-public-docs-derived</td>
 <td>Official tool-search limits: the tool catalog supports a maximum of 10,000 tools, and each search returns up to the five most relevant tools by default. This entry records public catalog-size and result-count boundaries, not ranking model internals.</td>
+</tr>
+<tr>
+<td>doc_team_one_team_per_session_boundary</td>
+<td>Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent Teams limitation: a session contains exactly one team, scoped to that session. A teammate definition cannot create additional named teams, and an existing team cannot be shared across sessions. This entry records the public session scope only; internal team-state storage is not modeled.</td>
+</tr>
+<tr>
+<td>doc_team_no_nested_teammates_boundary</td>
+<td>Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent Teams architecture limitation: teammates cannot spawn their own teammates; only the lead manages the team. This prevents nested team hierarchies. The entry records the public delegation boundary and does not expose internal spawn state.</td>
+</tr>
+<tr>
+<td>doc_team_lead_fixed_boundary</td>
+<td>Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent Teams limitation: the main session is the lead for its lifetime. A teammate cannot be promoted to lead, and leadership cannot be transferred to another session. This entry records the public role-stability boundary.</td>
+</tr>
+<tr>
+<td>doc_team_inprocess_subagents_foreground_boundary</td>
+<td>In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent Teams limitation: an in-process teammate's own subagents run in the foreground because a teammate's background work cannot outlive the lead process. The boundary separates in-process teammates from ordinary main-conversation background subagent defaults.</td>
+</tr>
+<tr>
+<td>doc_action_oidc_id_token_write_permission</td>
+<td>Claude Action OIDC federation requires workflow id-token: write permission</td>
+<td>official-public-docs-derived</td>
+<td>Official GitHub Actions documentation: Workload Identity Federation exchanges the workflow GitHub OIDC token for Claude API access through a Claude Console service account. The workflow must grant id-token: write for the federation exchange, even when a custom github_token input is passed. This entry records the documented permission boundary only.</td>
+</tr>
+<tr>
+<td>doc_action_scheduled_workflow_default_branch_activity_boundary</td>
+<td>Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity</td>
+<td>official-public-docs-derived</td>
+<td>Official GitHub Actions scheduling boundary: GitHub runs scheduled workflows only from the default branch. In public repositories, GitHub disables the schedule after 60 days without repository activity. This entry records the documented platform availability rule for scheduled Action runs.</td>
 </tr>
 </tbody>
 </table>
@@ -11190,6 +11238,30 @@
 <td>Worktree name reuse: existing named worktree opens instead of a fresh clone</td>
 <td>official-public-docs-derived</td>
 <td>Official worktree behavior: when --worktree names a worktree that already exists, Claude Code opens it rather than creating a second worktree. Under the default fresh base, a reopened clean worktree resets to the repository default branch only when the documented sandbox, cleanliness and branch conditions hold; this records the public reuse boundary, not local Git internals.</td>
+</tr>
+<tr>
+<td>doc_checkpoint_double_esc_vim_input_history_boundary</td>
+<td>Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history</td>
+<td>official-public-docs-derived</td>
+<td>Official checkpointing documentation: /rewind opens the rewind menu; pressing Esc twice opens it when the prompt input is empty. In vim mode, double Esc is pressed from NORMAL mode. Outside vim mode, if the prompt contains text, double Esc clears the text instead; the cleared text remains in input history and can be recalled with Up after the rewind session.</td>
+</tr>
+<tr>
+<td>doc_checkpoint_rewound_messages_return_boundary</td>
+<td>Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting</td>
+<td>official-public-docs-derived</td>
+<td>Official checkpointing edge case: messages returned after rewinding can reappear before the next prompt. To remove them again, run /rewind in the session and select the same prompt, then Restore conversation. Before exiting, send Claude a prompt because Claude Code saves the rewound conversation together with that prompt; restored files remain as rewind left them.</td>
+</tr>
+<tr>
+<td>doc_checkpoint_clear_previous_session_rewind_entry</td>
+<td>Rewind after /clear exposes a previous-session resume entry until exit or another session resumes</td>
+<td>official-public-docs-derived</td>
+<td>Official checkpointing boundary: if /clear ran earlier in the same Claude Code process, the rewind menu shows an additional top entry labeled /resume <session-id> (previous session). Selecting it resumes the conversation active before /clear. The entry remains available only until Claude Code exits or a different session resumes.</td>
+</tr>
+<tr>
+<td>doc_checkpoint_guide_summary_preserves_files_and_transcript</td>
+<td>Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus</td>
+<td>official-public-docs-derived</td>
+<td>Official checkpointing summary rule: summarizing does not change files on disk, and original messages remain in the session transcript, so Claude can still reference their details. To guide summary focus, highlight a Summarize option and type instructions in the add-context row, or use the number key to summarize immediately without instructions. Summary stays in the same session as a targeted /compact; /branch or claude --continue --fork-session preserves the original session for an alternative branch.</td>
 </tr>
 </tbody>
 </table>
@@ -36286,6 +36358,150 @@
 <td>捆绑</td>
 <td>SessionStore external transcript adapter interface</td>
 <td>Mounted on the external SessionStore adapter anchor; complements the existing object-store, key-value, relational/document and in-memory adapter model entries.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing</td>
+<td>受边界约束</td>
+<td>Teammate 独立队友会话</td>
+<td>Team session-scope boundary hangs on the existing teammate anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates</td>
+<td>受边界约束</td>
+<td>Team lead 团队主会话（协调者）</td>
+<td>Nested-team prohibition hangs on the existing lead anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer</td>
+<td>受边界约束</td>
+<td>Team lead 团队主会话（协调者）</td>
+<td>Fixed-lead boundary hangs on the existing lead anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process</td>
+<td>受边界约束</td>
+<td>Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复）</td>
+<td>Subagent foreground boundary hangs on the existing in-process teammate limitation anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Claude Action OIDC federation requires workflow id-token: write permission</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Claude Action OIDC federation requires workflow id-token: write permission</td>
+<td>受边界约束</td>
+<td>anthropics/claude-code-action</td>
+<td>OIDC token permission hangs on the existing Claude Code Action anchor.</td>
+</tr>
+<tr>
+<td>CIIntegration</td>
+<td>instance of</td>
+<td>Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow</td>
+<td>集成</td>
+<td>anthropics/claude-code-action</td>
+<td>Organization rollout configuration hangs on the existing Action integration anchor.</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>instance of</td>
+<td>Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity</td>
+<td>受边界约束</td>
+<td>GitHub Action 自动化模式</td>
+<td>Schedule branch and activity boundary hangs on the existing Action automation anchor.</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>instance of</td>
+<td>Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install</td>
+<td>暴露能力</td>
+<td>Action 常用输入参数集</td>
+<td>Skill prompt invocation hangs on the existing Action input-parameter anchor.</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>instance of</td>
+<td>Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history</td>
+<td>集成</td>
+<td>/rewind 菜单操作：还原代码/对话/单向/总结</td>
+<td>Rewind keyboard boundary hangs on the existing rewind action anchor.</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>instance of</td>
+<td>Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting</td>
+<td>集成</td>
+<td>检查点随会话持久化，恢复后仍可 /rewind</td>
+<td>Returned-message boundary hangs on the existing persistent checkpoint anchor.</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>instance of</td>
+<td>Rewind after /clear exposes a previous-session resume entry until exit or another session resumes</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Rewind after /clear exposes a previous-session resume entry until exit or another session resumes</td>
+<td>集成</td>
+<td>检查点回溯 Checkpointing</td>
+<td>Cleared-session rewind entry hangs on the existing checkpoint session anchor.</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>instance of</td>
+<td>Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus</td>
+<td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus</td>
+<td>集成</td>
+<td>/rewind 菜单操作：还原代码/对话/单向/总结</td>
+<td>Summary preservation boundary hangs on the existing rewind action anchor.</td>
 </tr>
 </tbody>
 </table>

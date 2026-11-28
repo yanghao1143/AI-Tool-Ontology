@@ -10807,6 +10807,66 @@
     rdfs:comment "Official SessionStore reference boundary: runnable adapters are checked in the SDK repositories under TypeScript examples/session-stores and Python examples/session_stores. Each storage-type adapter shows how append and load map onto that backend; the examples are not published as standalone packages, and consumers copy the closest adapter, install the backend client, and adapt it. This records source-artifact location and reuse boundary only." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_team_one_team_per_session_boundary a :SecurityBoundary ;
+    rdfs:label "Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing" ;
+    rdfs:comment "Official Agent Teams limitation: a session contains exactly one team, scoped to that session. A teammate definition cannot create additional named teams, and an existing team cannot be shared across sessions. This entry records the public session scope only; internal team-state storage is not modeled." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_team_no_nested_teammates_boundary a :SecurityBoundary ;
+    rdfs:label "Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates" ;
+    rdfs:comment "Official Agent Teams architecture limitation: teammates cannot spawn their own teammates; only the lead manages the team. This prevents nested team hierarchies. The entry records the public delegation boundary and does not expose internal spawn state." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_team_lead_fixed_boundary a :SecurityBoundary ;
+    rdfs:label "Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer" ;
+    rdfs:comment "Official Agent Teams limitation: the main session is the lead for its lifetime. A teammate cannot be promoted to lead, and leadership cannot be transferred to another session. This entry records the public role-stability boundary." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_team_inprocess_subagents_foreground_boundary a :SecurityBoundary ;
+    rdfs:label "In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process" ;
+    rdfs:comment "Official Agent Teams limitation: an in-process teammate's own subagents run in the foreground because a teammate's background work cannot outlive the lead process. The boundary separates in-process teammates from ordinary main-conversation background subagent defaults." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_action_oidc_id_token_write_permission a :SecurityBoundary ;
+    rdfs:label "Claude Action OIDC federation requires workflow id-token: write permission" ;
+    rdfs:comment "Official GitHub Actions documentation: Workload Identity Federation exchanges the workflow GitHub OIDC token for Claude API access through a Claude Console service account. The workflow must grant id-token: write for the federation exchange, even when a custom github_token input is passed. This entry records the documented permission boundary only." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_action_organization_rollout_secret_scope a :CIIntegration ;
+    rdfs:label "Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow" ;
+    rdfs:comment "Official organization setup: install the Claude GitHub App once at organization level for all or selected repositories; store the authentication secret as an organization-level Actions secret so each repository does not need its own copy; add the workflow file to each eligible repository or define one reusable workflow that repositories call. A shared repository secret uses a Console API key rather than an OAuth token." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_action_scheduled_workflow_default_branch_activity_boundary a :SecurityBoundary ;
+    rdfs:label "Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity" ;
+    rdfs:comment "Official GitHub Actions scheduling boundary: GitHub runs scheduled workflows only from the default branch. In public repositories, GitHub disables the schedule after 60 days without repository activity. This entry records the documented platform availability rule for scheduled Action runs." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_action_skill_prompt_invocation_boundary a :Capability ;
+    rdfs:label "Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install" ;
+    rdfs:comment "Official Action use case: the prompt input accepts a skill invocation as well as plain text. Repository .claude/skills/ files are available after actions/checkout; a packaged plugin skill requires the plugin to be installed through plugin_marketplaces and plugins, then called as the namespaced /plugin-name:skill-name prompt. This entry records the public skill/tool-availability boundary, not plugin marketplace internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_checkpoint_double_esc_vim_input_history_boundary a :Session ;
+    rdfs:label "Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history" ;
+    rdfs:comment "Official checkpointing documentation: /rewind opens the rewind menu; pressing Esc twice opens it when the prompt input is empty. In vim mode, double Esc is pressed from NORMAL mode. Outside vim mode, if the prompt contains text, double Esc clears the text instead; the cleared text remains in input history and can be recalled with Up after the rewind session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_checkpoint_rewound_messages_return_boundary a :Session ;
+    rdfs:label "Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting" ;
+    rdfs:comment "Official checkpointing edge case: messages returned after rewinding can reappear before the next prompt. To remove them again, run /rewind in the session and select the same prompt, then Restore conversation. Before exiting, send Claude a prompt because Claude Code saves the rewound conversation together with that prompt; restored files remain as rewind left them." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_checkpoint_clear_previous_session_rewind_entry a :Session ;
+    rdfs:label "Rewind after /clear exposes a previous-session resume entry until exit or another session resumes" ;
+    rdfs:comment "Official checkpointing boundary: if /clear ran earlier in the same Claude Code process, the rewind menu shows an additional top entry labeled /resume <session-id> (previous session). Selecting it resumes the conversation active before /clear. The entry remains available only until Claude Code exits or a different session resumes." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_checkpoint_guide_summary_preserves_files_and_transcript a :Session ;
+    rdfs:label "Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus" ;
+    rdfs:comment "Official checkpointing summary rule: summarizing does not change files on disk, and original messages remain in the session transcript, so Claude can still reference their details. To guide summary focus, highlight a Summarize option and type instructions in the add-context row, or use the number key to summarize immediately without instructions. Summary stays in the same session as a targeted /compact; /branch or claude --continue --fork-session preserves the original session for an alternative branch." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :claude_code_cli :integrates_with :claude_code_ide_extensions ;
     :relationNote "同一引擎共享 CLAUDE.md、settings、MCP 配置" .
 
@@ -22452,3 +22512,75 @@
 
 :doc_sdk_session_store_reference_example_locations :bundles :doc_sdk_sessionstore_external_adapter ;
     :relationNote "Mounted on the external SessionStore adapter anchor; complements the existing object-store, key-value, relational/document and in-memory adapter model entries." .
+
+:class:SecurityBoundary :instance_of :doc_team_one_team_per_session_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_team_one_team_per_session_boundary :constrained_by :team_teammate ;
+    :relationNote "Team session-scope boundary hangs on the existing teammate anchor." .
+
+:class:SecurityBoundary :instance_of :doc_team_no_nested_teammates_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_team_no_nested_teammates_boundary :constrained_by :team_lead ;
+    :relationNote "Nested-team prohibition hangs on the existing lead anchor." .
+
+:class:SecurityBoundary :instance_of :doc_team_lead_fixed_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_team_lead_fixed_boundary :constrained_by :team_lead ;
+    :relationNote "Fixed-lead boundary hangs on the existing lead anchor." .
+
+:class:SecurityBoundary :instance_of :doc_team_inprocess_subagents_foreground_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_team_inprocess_subagents_foreground_boundary :constrained_by :doc_team_in_process_resumption_limit ;
+    :relationNote "Subagent foreground boundary hangs on the existing in-process teammate limitation anchor." .
+
+:class:SecurityBoundary :instance_of :doc_action_oidc_id_token_write_permission ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_action_oidc_id_token_write_permission :constrained_by :claude_code_action ;
+    :relationNote "OIDC token permission hangs on the existing Claude Code Action anchor." .
+
+:class:CIIntegration :instance_of :doc_action_organization_rollout_secret_scope ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_action_organization_rollout_secret_scope :integrates_with :claude_code_action ;
+    :relationNote "Organization rollout configuration hangs on the existing Action integration anchor." .
+
+:class:SecurityBoundary :instance_of :doc_action_scheduled_workflow_default_branch_activity_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_action_scheduled_workflow_default_branch_activity_boundary :constrained_by :action_automation ;
+    :relationNote "Schedule branch and activity boundary hangs on the existing Action automation anchor." .
+
+:class:Capability :instance_of :doc_action_skill_prompt_invocation_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_action_skill_prompt_invocation_boundary :exposes :ci_action_params ;
+    :relationNote "Skill prompt invocation hangs on the existing Action input-parameter anchor." .
+
+:class:Session :instance_of :doc_checkpoint_double_esc_vim_input_history_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_checkpoint_double_esc_vim_input_history_boundary :integrates_with :checkpoint_rewind_actions ;
+    :relationNote "Rewind keyboard boundary hangs on the existing rewind action anchor." .
+
+:class:Session :instance_of :doc_checkpoint_rewound_messages_return_boundary ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_checkpoint_rewound_messages_return_boundary :integrates_with :checkpoint_resume_persist ;
+    :relationNote "Returned-message boundary hangs on the existing persistent checkpoint anchor." .
+
+:class:Session :instance_of :doc_checkpoint_clear_previous_session_rewind_entry ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_checkpoint_clear_previous_session_rewind_entry :integrates_with :session_checkpoint ;
+    :relationNote "Cleared-session rewind entry hangs on the existing checkpoint session anchor." .
+
+:class:Session :instance_of :doc_checkpoint_guide_summary_preserves_files_and_transcript ;
+    :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
+
+:doc_checkpoint_guide_summary_preserves_files_and_transcript :integrates_with :checkpoint_rewind_actions ;
+    :relationNote "Summary preservation boundary hangs on the existing rewind action anchor." .
