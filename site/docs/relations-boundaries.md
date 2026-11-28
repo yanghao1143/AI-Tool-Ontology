@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1843** 个实例、**3432** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1849** 个实例、**3438** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -943,6 +943,8 @@
 | doc_mcp_missing_env_var_warning | MCP configuration warning: missing referenced environment variable | official-public-documentation-entry | A ${VAR} reference without a set variable and no :-default produces a warning naming the variable; the server still loads with the unexpanded text. Some remote url and header credential variables read as empty instead. |
 | doc_mcp_task_call_requirements | Requirements for a plain tool call to become an MCP task | official-public-documentation-entry | A call becomes an MCP task only when the server supports tasks, connects on protocol revision 2026-07-28 over an allowed transport, the session type has tasks enabled, feature-flag and session-format conditions hold, and the call originates from an allowed main conversation or non-fork subagent context. |
 | doc_sdk_tool_search_five_result_default | Tool search returns up to five most relevant tools per search by default | official-doc-derived | Official tool-search reference: when discovery runs, the catalog search returns up to the five most relevant tools by default; those definitions remain available for subsequent turns until the messages that discovered them are compacted. |
+| doc_team_teammate_model_selection | Agent Teams 队友模型选择（per-teammate model selection） | official-public-document-entry | 官方 Agent Teams 文档支持为不同队友选择不同模型；该能力记录模型分配粒度，不记录内部模型路由、未发布模型代号或性能排名。 |
+| doc_team_task_assignment_claim_workflow | Agent Teams 任务分派与自认领工作流（assignment and claim） | official-public-document-entry | 官方任务清单同时支持 lead 直接指派队友，以及队友认领 pending 任务；条目记录分派/认领模式与依赖阻塞关系，文件锁已由既有团队任务认领边界建模。 |
 
 ## 安全与许可边界
 
@@ -1506,6 +1508,7 @@
 | doc_sdk_session_store_subagent_subpath | Subagent transcripts mirrored under subagents/agent-<id> subpath | official-doc-derived | Official session-storage reference: subagent transcripts are mirrored with subpath subagents/agent-<id>; listSubagents requires listSubkeys, getSubagentMessages falls back to the direct subpath when that method is absent, and resuming restores subagent files only when listSubkeys is implemented. |
 | doc_sdk_tool_search_rediscovery_after_compaction | Discovered tools are rediscovered after compaction removes discovery messages | official-doc-derived | Official tool-search reference: loaded tool definitions stay available until the SDK compacts the messages in which the tools were discovered; after that compaction, the agent searches again when the same tools are needed. This records context-lifetime behavior, not persistent tool registration. |
 | improvement_long_conversation_resume_memory | Memory use improved when resuming a long conversation | official-doc-derived | Changelog 2.1.332 improvement: resuming a long conversation uses less memory after the improvement. Entry records a public session resume resource characteristic; it does not disclose heap layout, compression internals or platform memory limits. |
+| doc_team_teammate_finish_wait_workflow | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | official-public-document-entry | 官方团队流程中 lead 等待队友完成任务并汇总结果；条目记录会话协作收尾时机，区分既有优雅关闭流程与进程内队友不可恢复限制。 |
 
 ## Skill
 
@@ -1566,6 +1569,8 @@
 | doc_workflow_saved_reuse | 保存并复用工作流（Save the workflow for reuse） | official-public-docs-derived | Claude 生成的工作流可保存为可复用流程；后续任务可再次加载同一脚本而不必逐轮重写。 |
 | doc_chrome_webapp_test_workflow | Chrome Web 应用测试流程（Web app testing workflow） | official-public-docs-derived | Chrome 集成可用于本地 Web 应用测试、表单验证、视觉回归和用户流程检查；流程依托浏览器工具与会话上下文。 |
 | improve_verify_skill_run_before_commit_except_docs_tests | 提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外 | changelog-derived | 当项目或用户技能包含名为 verify 的技能时，Claude 现在被要求在提交前运行；docs-only 与 tests-only 提交除外。 |
+| doc_team_plan_before_implement | Agent Teams 队友先计划后实现（plan before implementing） | official-public-document-entry | 官方工作流建议队友在实施前先形成计划，使 lead 可在写代码前检查方向；条目记录流程顺序与评审时机，不包含内部提示模板。 |
+| doc_team_research_review_sequencing_workflow | Agent Teams 先研究评审再实施的团队序列（research and review first） | official-public-document-entry | 官方建议从研究与评审类队友起步，先收集上下文和评估方案，再让实现队友动手；条目记录阶段顺序，不预设模型组合或内部提示。 |
 
 ## Surface
 
@@ -5220,6 +5225,12 @@
 | Permissions rejects a rule that would be skipped at next startup and shows reason | 受边界约束 | 定时、通知与反馈工具 | Invalid rule validation boundary hangs on an existing permissions-facing utility anchor. |
 | Session | instance of | Memory use improved when resuming a long conversation | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Memory use improved when resuming a long conversation | 集成 | 代理/网关请求体积限制下长会话与 /compact 恢复改进 | Long-session resume memory behavior hangs on the existing long-conversation recovery anchor. |
+| Team lead 团队主会话（协调者） | 委派 | Agent Teams 队友模型选择（per-teammate model selection） | official-agent-teams-docs |
+| Teammate 独立队友会话 | 集成 | Agent Teams 队友先计划后实现（plan before implementing） | official-agent-teams-docs |
+| 共享任务列表（pending/in-progress/completed/依赖阻塞） | 提供能力 | Agent Teams 任务分派与自认领工作流（assignment and claim） | official-agent-teams-docs |
+| Agent Teams 队友权限作用域边界（teammate permission scope） | 受边界约束 | Agent Teams 代理间 SendMessage 权限提示与同意边界 | official-agent-teams-docs |
+| Teammate 独立队友会话 | 集成 | Agent Teams 先研究评审再实施的团队序列（research and review first） | official-agent-teams-docs |
+| Team lead 团队主会话（协调者） | 作为后端服务于 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | official-agent-teams-docs |
 
 ## 边界规则
 

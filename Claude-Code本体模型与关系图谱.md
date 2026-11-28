@@ -1864,6 +1864,12 @@
 | entry_2_1_332_selfhosted_oauth_prefix_oat02 | 安全与许可边界 | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- | official-doc-derived | Changelog 2.1.332: CLAUDE_CODE_OAUTH_TOKEN may now use a prefix ending oat02- in addition to oat01-; proxy rules and log scrubbers matching oat01- should be updated and the full value masked. Entry records public token-format boundary only, not token contents or validation internals. |
 | improvement_permissions_refuse_unskippable_rule | PermissionBoundary | Permissions rejects a rule that would be skipped at next startup and shows reason | official-doc-derived | Changelog 2.1.332 improvement: /permissions refuses a rule that would be skipped on the next start, such as rm -rf without a tool name, and displays the reason. This records rule-input validation behavior, not an approved bypass. |
 | improvement_long_conversation_resume_memory | Session | Memory use improved when resuming a long conversation | official-doc-derived | Changelog 2.1.332 improvement: resuming a long conversation uses less memory after the improvement. Entry records a public session resume resource characteristic; it does not disclose heap layout, compression internals or platform memory limits. |
+| doc_team_teammate_model_selection | 核心能力 | Agent Teams 队友模型选择（per-teammate model selection） | official-public-document-entry | 官方 Agent Teams 文档支持为不同队友选择不同模型；该能力记录模型分配粒度，不记录内部模型路由、未发布模型代号或性能排名。 |
+| doc_team_plan_before_implement | Skill | Agent Teams 队友先计划后实现（plan before implementing） | official-public-document-entry | 官方工作流建议队友在实施前先形成计划，使 lead 可在写代码前检查方向；条目记录流程顺序与评审时机，不包含内部提示模板。 |
+| doc_team_task_assignment_claim_workflow | 核心能力 | Agent Teams 任务分派与自认领工作流（assignment and claim） | official-public-document-entry | 官方任务清单同时支持 lead 直接指派队友，以及队友认领 pending 任务；条目记录分派/认领模式与依赖阻塞关系，文件锁已由既有团队任务认领边界建模。 |
+| doc_team_teammate_permission_scope_boundary | PermissionBoundary | Agent Teams 队友权限作用域边界（teammate permission scope） | official-public-document-entry | 官方 Agent Teams 权限说明：队友可按团队配置或个人配置获得各自权限作用域；代理间 SendMessage 提示需同意，消息不能被当作权限审批。条目只记录公开配置与信任边界。 |
+| doc_team_research_review_sequencing_workflow | Skill | Agent Teams 先研究评审再实施的团队序列（research and review first） | official-public-document-entry | 官方建议从研究与评审类队友起步，先收集上下文和评估方案，再让实现队友动手；条目记录阶段顺序，不预设模型组合或内部提示。 |
+| doc_team_teammate_finish_wait_workflow | Session | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | official-public-document-entry | 官方团队流程中 lead 等待队友完成任务并汇总结果；条目记录会话协作收尾时机，区分既有优雅关闭流程与进程内队友不可恢复限制。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -5301,6 +5307,12 @@
 | Permissions rejects a rule that would be skipped at next startup and shows reason | 受边界约束 | 定时、通知与反馈工具 | Invalid rule validation boundary hangs on an existing permissions-facing utility anchor. |
 | Session | instance_of | Memory use improved when resuming a long conversation | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Memory use improved when resuming a long conversation | 集成 | 代理/网关请求体积限制下长会话与 /compact 恢复改进 | Long-session resume memory behavior hangs on the existing long-conversation recovery anchor. |
+| Team lead 团队主会话（协调者） | 委派 | Agent Teams 队友模型选择（per-teammate model selection） | official-agent-teams-docs |
+| Teammate 独立队友会话 | 集成 | Agent Teams 队友先计划后实现（plan before implementing） | official-agent-teams-docs |
+| 共享任务列表（pending/in-progress/completed/依赖阻塞） | 暴露能力 | Agent Teams 任务分派与自认领工作流（assignment and claim） | official-agent-teams-docs |
+| Agent Teams 队友权限作用域边界（teammate permission scope） | 受边界约束 | Agent Teams 代理间 SendMessage 权限提示与同意边界 | official-agent-teams-docs |
+| Teammate 独立队友会话 | 集成 | Agent Teams 先研究评审再实施的团队序列（research and review first） | official-agent-teams-docs |
+| Team lead 团队主会话（协调者） | serves_backend_for | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | official-agent-teams-docs |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 1843 |
-| 原始关系 | 3432 |
+| 实例 | 1849 |
+| 原始关系 | 3438 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 3653 |
+| 警告 | 3663 |
 | 重复关系 | 0 |
-| 规则推导关系 | 410 |
+| 规则推导关系 | 411 |
 
 ## 类层级闭包
 
@@ -279,6 +279,7 @@
 | OpenAI GPT / Codex Model Service | communicates_with | OpenAI Codex Agent Surfaces | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
+| Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | communicates_with | Team lead 团队主会话（协调者） | agent-uses-model-backend |
 | Claude Code CLI | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | Claude Code CLI | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | Claude Code CLI | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
@@ -310,4 +311,3 @@
 | MCP stdio 本地进程传输 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | MCP stdio 本地进程传输 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | MCP stdio 本地进程传输 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
-| MCP stdio 本地进程传输 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
