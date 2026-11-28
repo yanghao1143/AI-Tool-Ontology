@@ -1666,6 +1666,9 @@
 | doc_perm_rule_precedence_specificity | PermissionBoundary | 权限规则求值顺序先于规则粒度：deny → ask → allow | configuration-documentation | 规则按 deny、ask、allow 顺序求值，首个匹配决定结果；规则更细粒度不改变顺序，宽 deny 可阻断同时匹配的窄 allow，ask 与 allow 之间也遵循同一优先级。 |
 | doc_perm_mcp_allow_glob_prefix | PermissionBoundary | MCP allow 规则工具名 glob 必须带固定服务器前缀 | configuration-documentation | Allow 规则仅在字面 mcp__<server>__ 前缀后接受工具名 glob；服务器段不能含 glob，以便命名具体已配置服务器；未锚定的 "*"、"B*"、"mcp__*" allow glob 会被跳过，不自动批准任何调用。 |
 | doc_perm_network_path_separate_check | PermissionBoundary | 网络路径读取的独立权限检查与凭证外发边界 | proprietary-all-rights-reserved | Read、Grep、Glob 读取 Windows UNC 路径或 macOS/Linux /net 自动挂载路径时获得独立权限检查；查找路径可能联系主机，Windows 联系还可能携带主机凭证；Manual 模式下含 UNC 参数的只读 Bash/PowerShell 命令另有提示。 |
+| entry_2_1_332_headless_claude_p_memory_use | 核心能力 | claude -p / headless 运行内存占用改进 | official-public-documentation-entry | 官方 changelog 2.1.332：非交互 claude -p 运行的内存使用得到改进；条目只记录公开运行路径的内存口径，不推断内部缓存或进程实现。 |
+| entry_2_1_332_mcp_tool_description_whole_in_tool_search | 核心能力 | 工具搜索中完整展示可容纳的长 MCP 工具描述 | official-public-documentation-entry | 官方 changelog 2.1.332：Code Mode 工具搜索在描述可完整容纳时展示长 MCP 工具描述；截断描述曾可能导致错误调用。边界：只记录展示规则，不改变 MCP 工具定义或权限。 |
+| entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery | Session | 代理/网关请求体积限制下长会话压缩恢复改进 | official-public-documentation-entry | 官方 changelog 2.1.332：代理或网关存在请求体积限制时，长对话在消息与 /compact 路径下的恢复得到改进；条目记录网络体积限制与会话压缩边界，不推断内部重试算法。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4745,6 +4748,9 @@
 | 权限规则求值顺序先于规则粒度：deny → ask → allow | 受边界约束 | 权限规则求值顺序：deny → ask → allow | 顺序规则记录 deny/ask/allow 求值先于规则粒度匹配 |
 | MCP allow 规则工具名 glob 必须带固定服务器前缀 | 集成 | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | MCP allow glob 前缀约束属于工具名通配规则的一部分 |
 | 网络路径读取的独立权限检查与凭证外发边界 | 受边界约束 | 附加目录只授予文件访问，不成为完整配置根 | 网络路径检查与附加目录文件访问边界分开建模 |
+| claude -p / headless 运行内存占用改进 | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 无头 -p 内存改进挂到结构化脚本会话接口。 |
+| 工具搜索中完整展示可容纳的长 MCP 工具描述 | 集成 | MCP 资源与工具调用 | MCP 工具描述展示规则挂到 MCP 资源与工具调用能力。 |
+| 代理/网关请求体积限制下长会话压缩恢复改进 | 集成 | Long conversation resume peak memory improvement | 体积限制恢复规则挂到长会话恢复改进锚点。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

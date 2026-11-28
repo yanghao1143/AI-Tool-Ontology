@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**25** 个类、**1645** 个实例、**3074** 条关系、**9** 条边界规则。
+本体当前规模：**25** 个类、**1648** 个实例、**3077** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -851,6 +851,8 @@
 | improve_mcp_serve_progress_update_every_30_seconds | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 | changelog-derived | claude mcp serve 下正在运行的工具调用改进后每 30 秒发送一次进度更新；客户端可见命令仍在运行，空闲超时不会中止长时间无输出的命令。 |
 | doc_context_subagent_final_summary_context_saving | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 | official-doc-derived | 子代理可读取所需全部文件；其读取内容不进入主代理上下文，只有最终文本响应连同少量 token 数与时长元数据回传，以此体现上下文节省。 |
 | doc_team_task_claim_file_lock | 团队任务领取的文件锁与竞态防护 | configuration-documentation | 共享任务清单中，无 Task 工具的代理通过消息协调领取；队友自行领取下一个未分配且未阻塞任务，领取由文件锁保护，避免多名队友同时领取同一任务产生竞态。 |
+| entry_2_1_332_headless_claude_p_memory_use | claude -p / headless 运行内存占用改进 | official-public-documentation-entry | 官方 changelog 2.1.332：非交互 claude -p 运行的内存使用得到改进；条目只记录公开运行路径的内存口径，不推断内部缓存或进程实现。 |
+| entry_2_1_332_mcp_tool_description_whole_in_tool_search | 工具搜索中完整展示可容纳的长 MCP 工具描述 | official-public-documentation-entry | 官方 changelog 2.1.332：Code Mode 工具搜索在描述可完整容纳时展示长 MCP 工具描述；截断描述曾可能导致错误调用。边界：只记录展示规则，不改变 MCP 工具定义或权限。 |
 
 ## 安全与许可边界
 
@@ -1359,6 +1361,7 @@
 | feat_resume_background_session_open_and_accept_prompt | /resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送 | changelog-derived | 恢复正在后台运行的会话原先可能被拒绝；改进后 /resume 与 claude --resume 打开该后台会话，claude --resume <id> "prompt" 给出的提示作为下一回合发送。 |
 | fix_resume_stop_hook_summary_without_hook_list_crash | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | changelog-derived | 恢复会话保存转录中若存在 stop hook 摘要，却缺少格式良好的 Hook 列表，原先会触发不可恢复接口错误；修复后恢复路径可处理该残缺记录。 |
 | fix_messages_typed_while_claude_working_not_ignored | Claude 仍在工作时输入的消息不被模型忽略 | changelog-derived | Claude 仍在处理任务期间，用户输入的消息有时会被模型忽略；修复后工作期间键入消息进入后续会话处理，不再被丢弃。 |
+| entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery | 代理/网关请求体积限制下长会话压缩恢复改进 | official-public-documentation-entry | 官方 changelog 2.1.332：代理或网关存在请求体积限制时，长对话在消息与 /compact 路径下的恢复得到改进；条目记录网络体积限制与会话压缩边界，不推断内部重试算法。 |
 
 ## Skill
 
@@ -4686,6 +4689,9 @@
 | 权限规则求值顺序先于规则粒度：deny → ask → allow | constrained by | 权限规则求值顺序：deny → ask → allow | 顺序规则记录 deny/ask/allow 求值先于规则粒度匹配 |
 | MCP allow 规则工具名 glob 必须带固定服务器前缀 | integrates with | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 | MCP allow glob 前缀约束属于工具名通配规则的一部分 |
 | 网络路径读取的独立权限检查与凭证外发边界 | constrained by | 附加目录只授予文件访问，不成为完整配置根 | 网络路径检查与附加目录文件访问边界分开建模 |
+| claude -p / headless 运行内存占用改进 | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 无头 -p 内存改进挂到结构化脚本会话接口。 |
+| 工具搜索中完整展示可容纳的长 MCP 工具描述 | 集成 | MCP 资源与工具调用 | MCP 工具描述展示规则挂到 MCP 资源与工具调用能力。 |
+| 代理/网关请求体积限制下长会话压缩恢复改进 | 集成 | Long conversation resume peak memory improvement | 体积限制恢复规则挂到长会话恢复改进锚点。 |
 
 ## 边界规则
 
