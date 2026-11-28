@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2760</strong> 个实例、<strong>4929</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2766</strong> 个实例、<strong>4937</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1714,6 +1714,12 @@
 <td>Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages</td>
 <td>official-public-document</td>
 <td>Final success, cost and limit state are read from ResultMessage. AssistantMessage reports each response content block and the tool calls already requested, while partial API deltas and tool-input chunks arrive only when StreamEvent output is enabled through include_partial_messages or includePartialMessages. Host code should iterate the stream to completion because a small number of system events such as prompt_suggestion can arrive after ResultMessage.</td>
+</tr>
+<tr>
+<td>doc_sdk_stream_tool_input_json_delta_block_lifecycle</td>
+<td>StreamEvent tool-use input lifecycle: content_block_start begins the tool, input_json_delta chunks accumulate partial JSON, content_block_stop marks completion</td>
+<td>official-public-documentation-entry</td>
+<td>Official streaming-output documentation tracks streamed tool calls with three events: content_block_start identifies that a tool-use block begins; content_block_delta with input_json_delta carries arriving input chunks, which the application accumulates into JSON; content_block_stop marks that the tool call has completed. This entry complements the already-recorded generic tool-input JSON delta event with the start/stop block lifecycle around it.</td>
 </tr>
 </tbody>
 </table>
@@ -8812,6 +8818,24 @@
 <td>official-public-documentation-entry</td>
 <td>大型代码库指南按目录分层 CLAUDE.md、减少读取范围、限定 worktree 与文件访问、添加目录级技能；约定改动应随 PR 文档审阅。</td>
 </tr>
+<tr>
+<td>doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash</td>
+<td>Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash</td>
+<td>official-public-documentation-entry</td>
+<td>Official hosting documentation: each session runs in its own subprocess, so a host's concurrency is bounded by how many subprocesses its RAM can hold; capacity follows (host RAM minus overhead) divided by a per-session RAM ceiling measured from representative peak RSS. For long-running sessions, a pool sits behind a load balancer and each session is pinned to one container with consistent hashing on sessionId until eviction or restart.</td>
+</tr>
+<tr>
+<td>doc_sdk_loop_parallel_tools_readonly_stateful_custom_readonly_hint</td>
+<td>Agent SDK loop parallel tool execution: read-only tools may run concurrently; state-changing tools and custom tools default to sequential unless readOnlyHint marks the custom tool</td>
+<td>official-public-documentation-entry</td>
+<td>Official agent-loop documentation: when one turn requests multiple tool calls, read-only tools such as Read, Glob, Grep and read-only MCP tools can run concurrently; tools that modify state such as Edit, Write and Bash run sequentially to avoid conflicts. Custom tools default to sequential execution; parallel execution for a custom tool is enabled by setting readOnlyHint in its annotations, using the same field name in the TypeScript and Python SDKs.</td>
+</tr>
+<tr>
+<td>doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor</td>
+<td>Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load</td>
+<td>official-public-documentation-entry</td>
+<td>Official hosting documentation gives 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a reasonable starting point for a freshly started instance. Memory grows with session length and tool activity, so operators must size for actual session lengths and concurrency rather than the idle baseline; per-host agent capacity is then derived from the measured per-session RAM ceiling.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -10180,6 +10204,12 @@
 <td>tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications</td>
 <td>official-public-document</td>
 <td>Inside tmux, Shift+Enter submits by default and desktop notifications do not reach the outer terminal until ~/.tmux.conf enables allow-passthrough and focus-events, adds extended keys to terminal features, and the user detaches, reattaches and restarts Claude Code. The allow-passthrough line also lets a visible pane notify Ghostty, Kitty or iTerm2; an inactive pane sends none. Older tmux or pre-v2.1.326 fallback uses the documented notification-channel terminal selectors.</td>
+</tr>
+<tr>
+<td>doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy</td>
+<td>Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy</td>
+<td>official-public-documentation-entry</td>
+<td>Official hosting documentation distinguishes three auth concerns: the subprocess reads ANTHROPIC_API_KEY from its environment or receives model calls through a proxy that injects the key; inbound requests should be authenticated at a gateway in front of the agent container; outbound tool credentials stay outside the agent environment and are added by a proxy after the request leaves the container.</td>
 </tr>
 </tbody>
 </table>
@@ -15903,6 +15933,12 @@
 <td>2.1.332 paused workflow resume in Code Mode does not wait on other background work</td>
 <td>official-public-changelog</td>
 <td>Changelog fix: resuming a paused workflow in Code Mode no longer waits for minutes while other background work runs. Boundary: workflow scheduling and background-task status only; internal runner queue, thread state and persisted engine details remain outside the ontology.</td>
+</tr>
+<tr>
+<td>doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array</td>
+<td>AskUserQuestion clarification flow: canUseTool callback receives the tool request; when restricting the tool list, AskUserQuestion must be included</td>
+<td>official-public-documentation-entry</td>
+<td>Official user-input documentation: when Claude needs a multiple-choice clarifying question, it calls AskUserQuestion and the SDK triggers the canUseTool callback with toolName AskUserQuestion; the application displays the questions and options and returns the user selections. If query options restrict Claude to an explicit tools array, AskUserQuestion must be listed there, otherwise Claude cannot ask clarifying questions.</td>
 </tr>
 </tbody>
 </table>
@@ -45490,6 +45526,54 @@
 <td>归类为</td>
 <td>Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution</td>
 <td>类到实例的层级归类关系，供按类查询其全部实例</td>
+</tr>
+<tr>
+<td>Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy</td>
+<td>受边界约束</td>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>Hosting credential-separation boundary hangs on the Python Agent SDK anchor; TypeScript SDK runtime follows the same documented hosting concerns.</td>
+</tr>
+<tr>
+<td>Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy</td>
+<td>受边界约束</td>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>Mirror SDK anchor for the public hosting auth and secrets boundary; credential separation applies to the hosted application, not to repository source disclosure.</td>
+</tr>
+<tr>
+<td>Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash</td>
+<td>集成</td>
+<td>Agent SDK hosting subprocess: one session maps to one supervised claude CLI process</td>
+<td>Concurrency capacity and routing attach to the existing one-session-to-one-subprocess hosting anchor.</td>
+</tr>
+<tr>
+<td>Agent SDK loop parallel tool execution: read-only tools may run concurrently; state-changing tools and custom tools default to sequential unless readOnlyHint marks the custom tool</td>
+<td>集成</td>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>Parallel/sequential tool execution rule hangs on the Python SDK loop anchor; readOnlyHint naming matches the TypeScript SDK annotation field.</td>
+</tr>
+<tr>
+<td>Agent SDK loop parallel tool execution: read-only tools may run concurrently; state-changing tools and custom tools default to sequential unless readOnlyHint marks the custom tool</td>
+<td>集成</td>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>Mirror TypeScript SDK anchor for the documented tool-concurrency rule and custom-tool annotation.</td>
+</tr>
+<tr>
+<td>Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load</td>
+<td>集成</td>
+<td>Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash</td>
+<td>Starting resource floor attaches to the existing capacity-planning entry; memory ceiling and session-load growth remain operator-measured.</td>
+</tr>
+<tr>
+<td>StreamEvent tool-use input lifecycle: content_block_start begins the tool, input_json_delta chunks accumulate partial JSON, content_block_stop marks completion</td>
+<td>集成</td>
+<td>StreamEvent 与 include_partial_messages / includePartialMessages</td>
+<td>Tool-use block start/stop lifecycle attaches to the existing partial-message StreamEvent anchor.</td>
+</tr>
+<tr>
+<td>AskUserQuestion clarification flow: canUseTool callback receives the tool request; when restricting the tool list, AskUserQuestion must be included</td>
+<td>集成</td>
+<td>AskUserQuestion 提问工具</td>
+<td>Clarifying-question callback flow attaches to the existing AskUserQuestion tool anchor.</td>
 </tr>
 </tbody>
 </table>
