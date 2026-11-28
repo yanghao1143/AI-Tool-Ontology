@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**24** 个类、**1077** 个实例、**1637** 条关系、**9** 条边界规则。
+本体当前规模：**24** 个类、**1088** 个实例、**1652** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -38,6 +38,7 @@
 | improve_sdk_priority_now_background_fetch | SDK 优先消息不再取消运行中的 WebFetch 或 WebSearch | changelog-derived | 2.1.289 改进：SDK 会话中以 now 优先级发送的消息不再取消正在运行的网页抓取或搜索；原任务继续在后台加载。边界：调整消息排队与后台任务衔接，不改变 WebFetch/WebSearch 的网络访问审批。 |
 | fix_subagent_handback_task_id_name | 子代理回交消息优先显示代理名称而非原始 task id | changelog-derived | changelog 修复：子代理未注册名称时，回交消息不再展示原始任务 ID；结果回交界面按可用代理名称或标识呈现。边界：只影响消息标签可读性，不改变子代理结果结构、委派链或权限。 |
 | fix_mcp_serve_agent_registry | `claude mcp serve` Agent 工具子代理注册表修复 | official-public-docs-derived | 在 `claude mcp serve` 模式下，Agent 工具原先报告没有可用代理，并拒绝所有 subagent_type；修复后托管服务面可识别已注册的子代理类型。 |
+| product_openai_agents_sdk | OpenAI Agents SDK | organization-public-ecosystem-entry | OpenAI Agents SDK 提供代理编排、工具、会话、追踪与 MCP 接入能力。 |
 
 ## 模型 Client SDK
 
@@ -68,6 +69,7 @@
 | fix_mcp_sdk_entry_skipped_warning | type: sdk MCP 条目跳过并告警规则 | open-standard-reference | .mcp.json、设置、插件和代理文件中的 "type": "sdk" MCP 条目会被跳过并告警；只有 SDK 宿主应用能注册进程内服务器。 |
 | bedrock_gateway_assume_role | Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 | changelog-derived | 官方 changelog：Claude 应用网关在 Bedrock 上游支持 `assume_role`；网关通过 STS 假设 IAM 角色调用 Bedrock，可位于另一 AWS 账号，并可选为每个开发者使用独立会话。 |
 | gateway_hint_headers | LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 | changelog-derived | 官方 changelog：LLM 网关可接收 `x-claude-code-request-class`、`x-claude-code-agent-type`、`x-claude-code-prev-tool-durations`、`x-claude-code-compaction` 与 `x-claude-code-context-compacted` 请求头；通过 `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启。 |
+| proto_a2a | Agent2Agent (A2A) Protocol | public-protocol-reference-entry | Agent2Agent 代理间通信协议参考条目；用于区分代理间任务通道与 MCP 工具上下文通道。 |
 
 ## 协议 SDK 实现
 
@@ -686,6 +688,10 @@
 | model_hunyuan_series | Tencent Hunyuan Model Service | proprietary-cloud-model-service | 混元模型服务提供中文创作、语境推理和任务执行能力；公开文档列出现行 Hy3/Hy4 系列的 Agent、代码、长程任务、视觉理解、上下文规模，以及 OpenAI / Responses / Anthropic Messages 兼容说明。 |
 | model_minimax_series | MiniMax M-Series Model Service | proprietary-cloud-model-service | MiniMax M 系列模型面向 Agent 推理、工具调用、代码和长上下文任务；可通过 HTTP、Anthropic SDK 或 OpenAI SDK 接入，并对接主流编程工具与 Mini Agent。 |
 | model_doubao_series | Doubao Model Service on Volcengine Ark | proprietary-cloud-model-service | 豆包模型经火山方舟 Ark 平台调用；公开文档覆盖 Responses API、Chat API、深度思考、工具调用、文件/视频/文档理解、多语言 SDK 与 OpenAI SDK 兼容入口。 |
+| model_meta_llama | Meta Llama Model Service | organization-public-ecosystem-entry | Meta Llama 公开模型服务与开发者通道；候选事实仅记录公开模型服务形态，不推断未公开训练数据或内部实现。 |
+| model_mistral | Mistral AI Model Service | organization-public-ecosystem-entry | Mistral AI 公开模型推理服务与开发者接入通道。 |
+| model_xai_grok | xAI Grok Model Service | organization-public-ecosystem-entry | xAI Grok 公开模型推理服务与 API 接入通道。 |
+| model_cohere | Cohere Model Service | organization-public-ecosystem-entry | Cohere 公开模型推理服务与开发者接入通道。 |
 
 ## 仓库/分发制品
 
@@ -2781,6 +2787,21 @@
 | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | 集成 | 插件打包单元 | 保留对象为插件打包单元及其配置数据 |
 | 失败 Mod Client 区域隔离并抛出 ui.fault | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 故障隔离作用于 Mod 客户端绘制区域 |
 | 升级后首个会话已安装 Mod 正常加载 | 集成 | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 | 升级首会话加载纳入插件/Mod 三层加载流程 |
+| Meta AI · Llama | 提供 | Meta Llama Model Service | Meta 提供 Llama 模型服务与开发者通道。 |
+| Mistral AI | 提供 | Mistral AI Model Service | Mistral AI 提供模型推理服务。 |
+| xAI · Grok | 提供 | xAI Grok Model Service | xAI 提供 Grok 模型服务。 |
+| Cohere | 提供 | Cohere Model Service | Cohere 提供模型推理服务。 |
+| Cursor | 提供 | Cursor Coding Agent and IDE Surface | Cursor 提供编程代理与 IDE 接入面。 |
+| Cline | 提供 | Cline Coding Agent | Cline 提供编程代理扩展。 |
+| Continue | 提供 | Continue Assistant | Continue 提供编程助手扩展。 |
+| Devin AI | 提供 | Devin Autonomous Coding Agent | Devin 提供自主编程代理。 |
+| Amazon Q Developer | 提供 | Amazon Q Developer Agent | Amazon Q Developer 提供编程助手与 AWS 集成代理。 |
+| OpenAI | 提供 | OpenAI Agents SDK | OpenAI 提供 Agents SDK。 |
+| Cursor Coding Agent and IDE Surface | 经由协议连通 | Model Context Protocol (MCP) | Cursor 经 MCP 协议连接外部工具和数据源。 |
+| Cline Coding Agent | 经由协议连通 | Model Context Protocol (MCP) | Cline 经 MCP 协议连接外部工具和数据源。 |
+| OpenAI Agents SDK | 经由协议连通 | Model Context Protocol (MCP) | OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。 |
+| Amazon Q Developer Agent | 集成 | Amazon Web Services · Bedrock / Nova | Amazon Q Developer 与 AWS 服务体系集成；具体模型后端以官方文档为准。 |
+| Cursor Coding Agent and IDE Surface | 集成 | Cursor | Cursor IDE 代理形态与 Cursor 产品体系衔接。 |
 
 ## 边界规则
 
