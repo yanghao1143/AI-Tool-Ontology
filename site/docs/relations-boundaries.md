@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4748** 个实例、**9500** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4753** 个实例、**9510** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2803,6 +2803,11 @@
 | model_openai_audio_tts | OpenAI Text-to-Speech Model（gpt-4o-mini-tts） | proprietary-cloud-model-service | 文本转语音模型 gpt-4o-mini-tts，经 speech（/v1/audio/speech）端点合成语音；开发者可通过指令控制说话方式（语气、风格），输出仅限人工预设音色并受平台监控。属托管音频模型服务，与 Realtime API 实时语音模型族区分。 |
 | env_anthropic_small_fast_model | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 | official-doc-derived | 官方 env-vars 文档：[DEPRECATED] 指定后台任务所用 Haiku 级模型名称；与 ANTHROPIC_DEFAULT_HAIKU_MODEL 体系区分，弃用状态按官方标注，不推断替代内部路由。 |
 | env_anthropic_small_fast_model_aws_region | ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量 | official-doc-derived | 官方 env-vars 文档：在 Amazon Bedrock 或 Bedrock Mantle 上覆盖 Haiku 级模型的 AWS 区域；仅当 ANTHROPIC_DEFAULT_HAIKU_MODEL 或已弃用的 ANTHROPIC_SMALL_FAST_MODEL 同时设置时生效，否则 Bedrock 使用自身区域解析。 |
+| model_gemini_transcribe | Gemini Transcribe speech-to-text model family | proprietary-cloud-model-service | Gemini 3.5 Transcribe 低延迟语音转文本模型，支持按语句的语言检测、说话人分离、词级时间戳与自定义词汇偏置；归属 Gemini API Audio 模型族。 |
+| model_gemini_live_translate | Gemini Live Translate real-time speech-to-speech translation model | proprietary-cloud-model-service | Gemini 3.5 Live Translate 低延迟实时语音到语音翻译模型，支持 70 余种语言；属 Live API 语音模型方向，与文本 TTS、语音转文本条目分开建模。 |
+| model_gemini_omni_flash | Gemini Omni Flash video generation and editing model | proprietary-cloud-model-service | Gemini Omni Flash 快速视频生成与编辑模型，支持关键帧插值、画面延展并附带原生音频；归属 Gemini API Generative media 模型族，与 Nano Banana 图像模型分开建模。 |
+| model_gemini_deep_research_max | Gemini Deep Research Max research synthesis model | proprietary-cloud-model-service | Gemini Deep Research Max 在自动上下文收集与综合上追求最大覆盖度，跨数百个来源汇总研究材料；是基础 Deep Research 的更高覆盖度档位，与 agent_gemini_deep_research 同属研究代理模型族。 |
+| model_gemini_4_argon | Gemini 4 Argon flagship reasoning model | proprietary-cloud-model-service | Gemini 4 Argon 旗舰推理模型，统一 1M 上下文窗口，支持最长至 1M token 的长解码；属 Gemini 4 代旗舰推理家族，与既有 2.5 / 3.x 系列条目并列。 |
 
 ## 仓库/分发制品
 
@@ -13862,6 +13867,16 @@
 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | 集成 | CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试） |  |
 | `CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀 | 集成 | CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK |  |
 | `AWS_BEARER_TOKEN_BEDROCK`：Bedrock API Key 认证令牌环境变量 | 受边界约束 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 |  |
+| Google AI / Gemini | 提供 | Gemini Transcribe speech-to-text model family |  |
+| Gemini Transcribe speech-to-text model family | 依赖 | Google Gemini Model Service |  |
+| Google AI / Gemini | 提供 | Gemini Live Translate real-time speech-to-speech translation model |  |
+| Gemini Live Translate real-time speech-to-speech translation model | 依赖 | Google Gemini Model Service |  |
+| Google AI / Gemini | 提供 | Gemini Omni Flash video generation and editing model |  |
+| Gemini Omni Flash video generation and editing model | 依赖 | Google Gemini Model Service |  |
+| Google AI / Gemini | 提供 | Gemini Deep Research Max research synthesis model |  |
+| Gemini Deep Research Max research synthesis model | 依赖 | Google Gemini Model Service |  |
+| Google AI / Gemini | 提供 | Gemini 4 Argon flagship reasoning model |  |
+| Gemini 4 Argon flagship reasoning model | 依赖 | Google Gemini Model Service |  |
 
 ## 边界规则
 

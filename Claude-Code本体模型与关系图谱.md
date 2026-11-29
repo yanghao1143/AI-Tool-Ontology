@@ -4769,6 +4769,11 @@
 | env_enable_byte_watchdog | 核心能力 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | official-doc | 官方环境变量：启用字节级流式看门狗；Amazon Bedrock 场景另需 CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK=1。事件级流看门狗独立运行，即使此处置 0 仍会中止长时间静默暂停。条目只记录公开开关与适用范围。 |
 | env_remote_control_session_name_prefix | 核心能力 | `CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀 | official-doc | 官方环境变量（v2.1.214+）：未显式命名时，Remote Control 自动生成会话名的前缀；默认取机器主机名。供脚本识别或定向通知父 Claude Code 进程，不记录内部进程标识生成规则。 |
 | env_aws_bearer_token_bedrock | PermissionBoundary | `AWS_BEARER_TOKEN_BEDROCK`：Bedrock API Key 认证令牌环境变量 | official-doc | 官方环境变量：用于 Amazon Bedrock API Key 认证。条目仅记录认证通道与边界；令牌值本身不收录、不入库、不进日志。与 AWS 凭证链、Bedrock 区域配置分开标注。 |
+| model_gemini_transcribe | 模型与托管服务 | Gemini Transcribe speech-to-text model family | proprietary-cloud-model-service | Gemini 3.5 Transcribe 低延迟语音转文本模型，支持按语句的语言检测、说话人分离、词级时间戳与自定义词汇偏置；归属 Gemini API Audio 模型族。 |
+| model_gemini_live_translate | 模型与托管服务 | Gemini Live Translate real-time speech-to-speech translation model | proprietary-cloud-model-service | Gemini 3.5 Live Translate 低延迟实时语音到语音翻译模型，支持 70 余种语言；属 Live API 语音模型方向，与文本 TTS、语音转文本条目分开建模。 |
+| model_gemini_omni_flash | 模型与托管服务 | Gemini Omni Flash video generation and editing model | proprietary-cloud-model-service | Gemini Omni Flash 快速视频生成与编辑模型，支持关键帧插值、画面延展并附带原生音频；归属 Gemini API Generative media 模型族，与 Nano Banana 图像模型分开建模。 |
+| model_gemini_deep_research_max | 模型与托管服务 | Gemini Deep Research Max research synthesis model | proprietary-cloud-model-service | Gemini Deep Research Max 在自动上下文收集与综合上追求最大覆盖度，跨数百个来源汇总研究材料；是基础 Deep Research 的更高覆盖度档位，与 agent_gemini_deep_research 同属研究代理模型族。 |
+| model_gemini_4_argon | 模型与托管服务 | Gemini 4 Argon flagship reasoning model | proprietary-cloud-model-service | Gemini 4 Argon 旗舰推理模型，统一 1M 上下文窗口，支持最长至 1M token 的长解码；属 Gemini 4 代旗舰推理家族，与既有 2.5 / 3.x 系列条目并列。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14274,6 +14279,16 @@
 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | 集成 | CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试） |  |
 | `CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀 | 集成 | CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK |  |
 | `AWS_BEARER_TOKEN_BEDROCK`：Bedrock API Key 认证令牌环境变量 | 受边界约束 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 |  |
+| Google AI / Gemini | offers | Gemini Transcribe speech-to-text model family |  |
+| Gemini Transcribe speech-to-text model family | 依赖 | Google Gemini Model Service |  |
+| Google AI / Gemini | offers | Gemini Live Translate real-time speech-to-speech translation model |  |
+| Gemini Live Translate real-time speech-to-speech translation model | 依赖 | Google Gemini Model Service |  |
+| Google AI / Gemini | offers | Gemini Omni Flash video generation and editing model |  |
+| Gemini Omni Flash video generation and editing model | 依赖 | Google Gemini Model Service |  |
+| Google AI / Gemini | offers | Gemini Deep Research Max research synthesis model |  |
+| Gemini Deep Research Max research synthesis model | 依赖 | Google Gemini Model Service |  |
+| Google AI / Gemini | offers | Gemini 4 Argon flagship reasoning model |  |
+| Gemini 4 Argon flagship reasoning model | 依赖 | Google Gemini Model Service |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 4748 |
-| 原始关系 | 9500 |
+| 实例 | 4753 |
+| 原始关系 | 9510 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 8857 |
+| 警告 | 8872 |
 | 重复关系 | 0 |
-| 规则推导关系 | 514 |
+| 规则推导关系 | 519 |
 
 ## 类层级闭包
 
@@ -309,5 +309,5 @@
 | OpenAI | offers | OpenAI o1 Reasoning Model Series（o1 / o1-pro 推理模型） | vendor-offers-model-service |
 | OpenAI | offers | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | vendor-offers-model-service |
 | OpenAI | offers | OpenAI Text-to-Speech Model（gpt-4o-mini-tts） | vendor-offers-model-service |
-| OpenAI Codex Agent Surfaces | communicates_with | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | agent-uses-model-backend |
-| Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
+| Google AI / Gemini | offers | Gemini Transcribe speech-to-text model family | vendor-offers-model-service |
+| Google AI / Gemini | offers | Gemini Live Translate real-time speech-to-speech translation model | vendor-offers-model-service |
