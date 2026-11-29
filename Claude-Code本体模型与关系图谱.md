@@ -3625,6 +3625,8 @@
 | entry_2_1_332_pasted_image_link_path_late_swallow_enter | 核心能力 | 粘贴的链接与图片文件名相对路径延迟出现并吞掉紧随回车的修复（2.1.332） | official-changelog-documented | 修复粘贴链接与以图片文件名结尾的相对路径延迟出现，并吞掉紧随其后回车的问题。 |
 | entry_2_1_332_resumed_conversation_missing_last_messages_third_party | Session | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | official-changelog-documented | 修复 Bedrock、Google Cloud Agent Platform、Foundry 等第三方提供方上会话崩溃或被终止后恢复时丢失最后消息的问题。 |
 | entry_2_1_332_design_system_readme_loses_loaded_files | IntegrationArtifact | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） | official-changelog-documented | 修复设计系统 README 较长时，从独立 Claude Design 启动 deck 或设计丢失文件加载清单的问题。 |
+| entry_2_1_332_desktop_needs_input_status_after_background_report | 核心能力 | Desktop session keeps needs-input status after a background task report | official-public-changelog-entry | 2.1.332 fix: a Desktop session no longer loses its "needs input" status after a background task report arrives; the waiting-for-user state survives the background notification. |
+| entry_2_1_332_vscode_mic_tooltip_webfetch_highcontrast_fixes | 核心能力 | VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes | official-public-changelog-entry | 2.1.332 VS Code fixes: blocked microphone tooltip no longer cut off; long addresses do not overflow Web Fetch rows; usage bars render correctly in High Contrast; thumbnail UI corrected alongside the listed visual defects. |
 
 ## 3. 关系表：组件如何连通
 
@@ -9702,6 +9704,8 @@
 | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | 集成 | 会话恢复 Resume/Continue | third-party resume missing last messages |
 | IntegrationArtifact | instance_of | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） |  |
 | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） | 集成 | Artifact 制品发布工具 | design system README loaded files |
+| Desktop session keeps needs-input status after a background task report | 集成 | 会话恢复 Resume/Continue | 2.1.332 changelog wiring |
+| VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes | 集成 | VS Code / Cursor 扩展 | 2.1.332 changelog wiring |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
