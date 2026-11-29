@@ -24452,6 +24452,21 @@
     rdfs:comment "Official HIPAA setup documentation: local-mode Claude Code and Cowork store session data on each developer's computer; securing and deleting that data is the organization's responsibility. Local data spans Claude Code project transcripts and auto memory, Desktop Code tab transcript and data-folder storage, and Cowork local-mode data. The documented purge command removes project transcripts, auto memory, tasks/, debug/, file-history/, history.jsonl and project entries in ~/.claude.json; removing a seat or account deletes nothing on the computer, and /logout does not delete session data, so device-management wiping is the documented offboarding path. This entry records the local data lifecycle boundary only; it does not expand BAA coverage or describe model-service retention." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_approvals_two_person_change_rule_boundary a :PermissionBoundary ;
+    rdfs:label "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override" ;
+    rdfs:comment "Official Approvals setup documentation: the starter policy requires two people on a change; after enforcement a pull request usually needs one person besides the author, and Claude only comments. The rule covering changes under `.claude/` likewise requires two people. A `claude/code_review` advisory entry can follow Code Review settings; its override lowers the requirement to one person and lets Claude approve when the review passes. This entry records the documented reviewer-count rule and override scope only." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_approvals_github_status_check_source_boundary a :CIIntegration ;
+    rdfs:label "Approvals GitHub required status-check source: select the Claude app that reported the approval check" ;
+    rdfs:comment "Official Approvals setup documentation: for the default branch and each configured branch, branch protection requires status checks to pass and adds Claude Approvals. The approval check's source is the Claude app that reported it. This entry records the documented status-check source configuration boundary; it does not infer repository review permissions, merge rules, or internal check implementation." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_hipaa_anthropic_credential_subprocess_boundary a :SecurityBoundary ;
+    rdfs:label "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained" ;
+    rdfs:comment "Official HIPAA setup documentation: when the HIPAA configuration applies, Claude Code removes the credentials it uses to reach Anthropic, such as `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, from the environment of shell commands, hooks, and MCP servers it starts. Cloud-provider and GitHub credentials are not removed, so a command pushing to GitHub or calling another service still works with that developer's access; the Anthropic BAA does not cover data sent to those external services. This entry separates the HIPAA-scoped credential boundary from the general subprocess environment scrub." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -53677,3 +53692,33 @@
 
 :doc_hipaa_local_session_data_offboarding_boundary :integrates_with :session_purge ;
     :relationNote "本地会话数据清理命令与 HIPAA 本地数据生命周期衔接" .
+
+:class:PermissionBoundary :instance_of :doc_approvals_two_person_change_rule_boundary ;
+    :relationNote "归类为审批权限边界" .
+
+:doc_approvals_two_person_change_rule_boundary :constrained_by :doc_claude_approvals_policy_file ;
+    :relationNote "两人评审规则由 `.claude/approvals.yml` 策略文件定义" .
+
+:doc_approvals_two_person_change_rule_boundary :integrates_with :doc_approvals_builtin_code_review_classifier ;
+    :relationNote "Code Review 分类器结果支撑 advisory 覆盖与单人审批条件" .
+
+:doc_approvals_two_person_change_rule_boundary :integrates_with :approvals_policy_consumes_review_result ;
+    :relationNote "审批策略消费 Code Review 结果以决定覆盖后的审批结论" .
+
+:class:CIIntegration :instance_of :doc_approvals_github_status_check_source_boundary ;
+    :relationNote "归类为 GitHub CI 集成边界" .
+
+:doc_approvals_github_status_check_source_boundary :integrates_with :doc_claude_approvals_check ;
+    :relationNote "状态检查来源选择依附 Claude Approvals PR 检查" .
+
+:doc_approvals_github_status_check_source_boundary :integrates_with :doc_approvals_github_rules_interaction ;
+    :relationNote "状态检查来源与分支规则、CODEOWNERS 及合并队列交互边界衔接" .
+
+:class:SecurityBoundary :instance_of :doc_hipaa_anthropic_credential_subprocess_boundary ;
+    :relationNote "归类为安全边界" .
+
+:doc_hipaa_anthropic_credential_subprocess_boundary :constrained_by :doc_legal_hipaa_baa_configuration ;
+    :relationNote "凭证移除边界受既有 HIPAA/BAA 配置覆盖范围约束" .
+
+:doc_hipaa_anthropic_credential_subprocess_boundary :integrates_with :doc_env_subprocess_scrub ;
+    :relationNote "HIPAA 范围凭证移除与通用子代理环境变量清洗机制衔接；两者范围分开建模" .

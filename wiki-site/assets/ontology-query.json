@@ -67632,6 +67632,51 @@
         "concept": "hipaa-local-session-data-offboarding",
         "page": "hipaa-setup"
       }
+    },
+    {
+      "id": "doc_approvals_two_person_change_rule_boundary",
+      "class": "PermissionBoundary",
+      "label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开策略规则与审批边界；不代表源码开放、模型授权或服务条款放宽。",
+      "summary": "Official Approvals setup documentation: the starter policy requires two people on a change; after enforcement a pull request usually needs one person besides the author, and Claude only comments. The rule covering changes under `.claude/` likewise requires two people. A `claude/code_review` advisory entry can follow Code Review settings; its override lowers the requirement to one person and lets Claude approve when the review passes. This entry records the documented reviewer-count rule and override scope only.",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-setup"
+      ],
+      "attributes": {
+        "topic": "Approvals policy reviewer-count rule",
+        "source_page": "https://code.claude.com/docs/en/approvals-setup"
+      }
+    },
+    {
+      "id": "doc_approvals_github_status_check_source_boundary",
+      "class": "CIIntegration",
+      "label": "Approvals GitHub required status-check source: select the Claude app that reported the approval check",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开 GitHub 集成配置流程；不代表 GitHub 组织权限或模型服务授权。",
+      "summary": "Official Approvals setup documentation: for the default branch and each configured branch, branch protection requires status checks to pass and adds Claude Approvals. The approval check's source is the Claude app that reported it. This entry records the documented status-check source configuration boundary; it does not infer repository review permissions, merge rules, or internal check implementation.",
+      "sources": [
+        "https://code.claude.com/docs/en/approvals-setup"
+      ],
+      "attributes": {
+        "topic": "GitHub required status-check approval source",
+        "source_page": "https://code.claude.com/docs/en/approvals-setup"
+      }
+    },
+    {
+      "id": "doc_hipaa_anthropic_credential_subprocess_boundary",
+      "class": "SecurityBoundary",
+      "label": "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开 HIPAA 配置边界；不扩大 BAA 覆盖范围，不记录内部凭证值或算法。",
+      "summary": "Official HIPAA setup documentation: when the HIPAA configuration applies, Claude Code removes the credentials it uses to reach Anthropic, such as `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, from the environment of shell commands, hooks, and MCP servers it starts. Cloud-provider and GitHub credentials are not removed, so a command pushing to GitHub or calling another service still works with that developer's access; the Anthropic BAA does not cover data sent to those external services. This entry separates the HIPAA-scoped credential boundary from the general subprocess environment scrub.",
+      "sources": [
+        "https://code.claude.com/docs/en/hipaa-setup"
+      ],
+      "attributes": {
+        "topic": "HIPAA subprocess Anthropic credential egress boundary",
+        "source_page": "https://code.claude.com/docs/en/hipaa-setup"
+      }
     }
   ],
   "relations": [
@@ -155324,6 +155369,96 @@
       "target_id": "session_purge",
       "target_label": "会话清理：claude purge / claude rm",
       "channel_or_note": "本地会话数据清理命令与 HIPAA 本地数据生命周期衔接"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_approvals_two_person_change_rule_boundary",
+      "target_label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "channel_or_note": "归类为审批权限边界"
+    },
+    {
+      "source_id": "doc_approvals_two_person_change_rule_boundary",
+      "source_label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_claude_approvals_policy_file",
+      "target_label": "`.claude/approvals.yml` 审批策略文件",
+      "channel_or_note": "两人评审规则由 `.claude/approvals.yml` 策略文件定义"
+    },
+    {
+      "source_id": "doc_approvals_two_person_change_rule_boundary",
+      "source_label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_builtin_code_review_classifier",
+      "target_label": "Built-in `claude/code_review` classifier answers `pass`/`fail` with `.severity` level",
+      "channel_or_note": "Code Review 分类器结果支撑 advisory 覆盖与单人审批条件"
+    },
+    {
+      "source_id": "doc_approvals_two_person_change_rule_boundary",
+      "source_label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "approvals_policy_consumes_review_result",
+      "target_label": "Claude Approvals policy can consume Code Review result",
+      "channel_or_note": "审批策略消费 Code Review 结果以决定覆盖后的审批结论"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_approvals_github_status_check_source_boundary",
+      "target_label": "Approvals GitHub required status-check source: select the Claude app that reported the approval check",
+      "channel_or_note": "归类为 GitHub CI 集成边界"
+    },
+    {
+      "source_id": "doc_approvals_github_status_check_source_boundary",
+      "source_label": "Approvals GitHub required status-check source: select the Claude app that reported the approval check",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_claude_approvals_check",
+      "target_label": "Claude Approvals PR 检查与审批策略评估",
+      "channel_or_note": "状态检查来源选择依附 Claude Approvals PR 检查"
+    },
+    {
+      "source_id": "doc_approvals_github_status_check_source_boundary",
+      "source_label": "Approvals GitHub required status-check source: select the Claude app that reported the approval check",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_github_rules_interaction",
+      "target_label": "Approvals 策略与 GitHub 分支规则交互：required reviews、CODEOWNERS、merge queue 与放宽策略的权限",
+      "channel_or_note": "状态检查来源与分支规则、CODEOWNERS 及合并队列交互边界衔接"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_hipaa_anthropic_credential_subprocess_boundary",
+      "target_label": "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained",
+      "channel_or_note": "归类为安全边界"
+    },
+    {
+      "source_id": "doc_hipaa_anthropic_credential_subprocess_boundary",
+      "source_label": "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_legal_hipaa_baa_configuration",
+      "target_label": "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界",
+      "channel_or_note": "凭证移除边界受既有 HIPAA/BAA 配置覆盖范围约束"
+    },
+    {
+      "source_id": "doc_hipaa_anthropic_credential_subprocess_boundary",
+      "source_label": "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_env_subprocess_scrub",
+      "target_label": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace",
+      "channel_or_note": "HIPAA 范围凭证移除与通用子代理环境变量清洗机制衔接；两者范围分开建模"
     }
   ],
   "instance_relations": [
@@ -243016,6 +243151,96 @@
       "target_id": "session_purge",
       "target_label": "会话清理：claude purge / claude rm",
       "channel_or_note": "本地会话数据清理命令与 HIPAA 本地数据生命周期衔接"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_approvals_two_person_change_rule_boundary",
+      "target_label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "channel_or_note": "归类为审批权限边界"
+    },
+    {
+      "source_id": "doc_approvals_two_person_change_rule_boundary",
+      "source_label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_claude_approvals_policy_file",
+      "target_label": "`.claude/approvals.yml` 审批策略文件",
+      "channel_or_note": "两人评审规则由 `.claude/approvals.yml` 策略文件定义"
+    },
+    {
+      "source_id": "doc_approvals_two_person_change_rule_boundary",
+      "source_label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_builtin_code_review_classifier",
+      "target_label": "Built-in `claude/code_review` classifier answers `pass`/`fail` with `.severity` level",
+      "channel_or_note": "Code Review 分类器结果支撑 advisory 覆盖与单人审批条件"
+    },
+    {
+      "source_id": "doc_approvals_two_person_change_rule_boundary",
+      "source_label": "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "approvals_policy_consumes_review_result",
+      "target_label": "Claude Approvals policy can consume Code Review result",
+      "channel_or_note": "审批策略消费 Code Review 结果以决定覆盖后的审批结论"
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_approvals_github_status_check_source_boundary",
+      "target_label": "Approvals GitHub required status-check source: select the Claude app that reported the approval check",
+      "channel_or_note": "归类为 GitHub CI 集成边界"
+    },
+    {
+      "source_id": "doc_approvals_github_status_check_source_boundary",
+      "source_label": "Approvals GitHub required status-check source: select the Claude app that reported the approval check",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_claude_approvals_check",
+      "target_label": "Claude Approvals PR 检查与审批策略评估",
+      "channel_or_note": "状态检查来源选择依附 Claude Approvals PR 检查"
+    },
+    {
+      "source_id": "doc_approvals_github_status_check_source_boundary",
+      "source_label": "Approvals GitHub required status-check source: select the Claude app that reported the approval check",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_github_rules_interaction",
+      "target_label": "Approvals 策略与 GitHub 分支规则交互：required reviews、CODEOWNERS、merge queue 与放宽策略的权限",
+      "channel_or_note": "状态检查来源与分支规则、CODEOWNERS 及合并队列交互边界衔接"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_hipaa_anthropic_credential_subprocess_boundary",
+      "target_label": "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained",
+      "channel_or_note": "归类为安全边界"
+    },
+    {
+      "source_id": "doc_hipaa_anthropic_credential_subprocess_boundary",
+      "source_label": "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_legal_hipaa_baa_configuration",
+      "target_label": "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界",
+      "channel_or_note": "凭证移除边界受既有 HIPAA/BAA 配置覆盖范围约束"
+    },
+    {
+      "source_id": "doc_hipaa_anthropic_credential_subprocess_boundary",
+      "source_label": "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_env_subprocess_scrub",
+      "target_label": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace",
+      "channel_or_note": "HIPAA 范围凭证移除与通用子代理环境变量清洗机制衔接；两者范围分开建模"
     }
   ],
   "derived_relations": [
@@ -249371,17 +249596,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4882,
-    "relations": 9742,
+    "instances": 4885,
+    "relations": 9752,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9195,
+    "warnings": 9205,
     "duplicate_relations": 0,
     "derived_relations": 523,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9195
+  "reasoner_warning_count": 9205
 }

@@ -202,15 +202,6 @@ cc:allowed_providers_managed_setting a cc:PermissionMode ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:approvals_policy_consumes_review_result a cc:CIIntegration ;
-    rdfs:label "Claude Approvals policy can consume Code Review result" ;
-    rdfs:comment "Official Code Review and Approvals documentation: by itself a review neither approves nor blocks the PR; where a repository has a Claude Approvals policy file, the policy can use the review result to decide who must approve and which pull requests receive an automatic review." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_claude_approvals_check ;
-    cc:source "https://code.claude.com/docs/en/code-review",
-        "https://code.claude.com/docs/en/code-review-pull-requests" .
-
 cc:bedrock_gateway_assume_role a cc:Protocol ;
     rdfs:label "Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话" ;
     rdfs:comment "官方 changelog：Claude 应用网关在 Bedrock 上游支持 `assume_role`；网关通过 STS 假设 IAM 角色调用 Bedrock，可位于另一 AWS 账号，并可选为每个开发者使用独立会话。" ;
@@ -2406,14 +2397,6 @@ cc:doc_agent_view_target_directory a cc:Session ;
     cc:rel_integrates_with cc:doc_agent_view_shell_dispatch ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
-cc:doc_approvals_builtin_code_review_classifier a cc:CIIntegration ;
-    rdfs:label "Built-in `claude/code_review` classifier answers `pass`/`fail` with `.severity` level" ;
-    rdfs:comment "Approvals 内置分类器 `claude/code_review` 告知规则 Code Review 是否通过：无未解决 Important finding 为 `pass`，否则 `fail`；`claude/code_review.severity` 给出 `none`、`minimal` 或 `high`。规则条件如 `claude/code_review = pass`；与内置 `claude/diff` 分类器并列。" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:approvals_custom_classifier ;
-    cc:source "https://code.claude.com/docs/en/approvals-classifiers" .
-
 cc:doc_approvals_check_title_status_classes a cc:CIIntegration ;
     rdfs:label "Claude Approvals check title statuses: waiting on human, waiting on Code Review or classifier, rule or policy held, passed or nothing ran" ;
     rdfs:comment "Official Approvals PR reference: the check title groups into four documented classes: Approvals waits for a person (human review or dismissing Claude's review); waits for Code Review, a repo/change-risk rule or a classifier result; a rule or policy file keeps the PR from passing (held by findings, held rule, uncovered file, broken policy file); or Approvals passed and nothing blocked (passed with no Claude approval, uncovered file not blocking, observe mode not evaluated yet). The entry records these title classes and their next-action semantics against the existing Approvals check anchor." ;
@@ -2433,15 +2416,17 @@ cc:doc_approvals_classifier_outputs_and_definition_dir a cc:CIIntegration ;
     cc:rel_depends_on cc:approvals_custom_classifier ;
     cc:source "https://code.claude.com/docs/en/approvals-classifiers" .
 
-cc:doc_approvals_github_rules_interaction a cc:PermissionBoundary ;
-    rdfs:label "Approvals 策略与 GitHub 分支规则交互：required reviews、CODEOWNERS、merge queue 与放宽策略的权限" ;
-    rdfs:comment "Claude Approvals 检查与 GitHub 自身评审规则共同决定合并：必读 required reviews 与 CODEOWNERS 如何计数 Claude 的审批评审；auto-merge 与 merge queue 下无人操作可合并的情形；以及谁能编辑策略文件、停止要求检查或引导分类器答案。策略只在 GitHub 把该检查设为必需时才阻断合并。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "https://code.claude.com/docs/en/approvals-github-rules" ;
-    cc:licenseStatus "official-documentation-entry" ;
-    cc:note_constrained_by "Approvals policy versus GitHub branch rules, CODEOWNERS and merge queue" ;
-    cc:rel_constrained_by cc:doc_claude_approvals_check ;
-    cc:source "https://code.claude.com/docs/en/approvals-github-rules" .
+cc:doc_approvals_github_status_check_source_boundary a cc:CIIntegration ;
+    rdfs:label "Approvals GitHub required status-check source: select the Claude app that reported the approval check" ;
+    rdfs:comment "Official Approvals setup documentation: for the default branch and each configured branch, branch protection requires status checks to pass and adds Claude Approvals. The approval check's source is the Claude app that reported it. This entry records the documented status-check source configuration boundary; it does not infer repository review permissions, merge rules, or internal check implementation." ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/approvals-setup" ;
+    cc:attribute_topic "GitHub required status-check approval source" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "状态检查来源与分支规则、CODEOWNERS 及合并队列交互边界衔接",
+        "状态检查来源选择依附 Claude Approvals PR 检查" ;
+    cc:rel_integrates_with cc:doc_approvals_github_rules_interaction,
+        cc:doc_claude_approvals_check ;
+    cc:source "https://code.claude.com/docs/en/approvals-setup" .
 
 cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries a cc:CIIntegration ;
     rdfs:label "Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions" ;
@@ -2460,6 +2445,20 @@ cc:doc_approvals_troubleshooting_flow a cc:CIIntegration ;
     cc:note_integrates_with "Approvals troubleshooting decision flow" ;
     cc:rel_integrates_with cc:doc_claude_approvals_check ;
     cc:source "https://code.claude.com/docs/en/approvals-troubleshooting" .
+
+cc:doc_approvals_two_person_change_rule_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override" ;
+    rdfs:comment "Official Approvals setup documentation: the starter policy requires two people on a change; after enforcement a pull request usually needs one person besides the author, and Claude only comments. The rule covering changes under `.claude/` likewise requires two people. A `claude/code_review` advisory entry can follow Code Review settings; its override lowers the requirement to one person and lets Claude approve when the review passes. This entry records the documented reviewer-count rule and override scope only." ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/approvals-setup" ;
+    cc:attribute_topic "Approvals policy reviewer-count rule" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "两人评审规则由 `.claude/approvals.yml` 策略文件定义" ;
+    cc:note_integrates_with "Code Review 分类器结果支撑 advisory 覆盖与单人审批条件",
+        "审批策略消费 Code Review 结果以决定覆盖后的审批结论" ;
+    cc:rel_constrained_by cc:doc_claude_approvals_policy_file ;
+    cc:rel_integrates_with cc:approvals_policy_consumes_review_result,
+        cc:doc_approvals_builtin_code_review_classifier ;
+    cc:source "https://code.claude.com/docs/en/approvals-setup" .
 
 cc:doc_artifact_artifacts_list_command_keys a cc:Surface ;
     rdfs:label "/artifacts lists owned and shared artifacts; Enter, o, c and d control open, copy and delete" ;
@@ -3288,30 +3287,6 @@ cc:doc_chrome_webapp_test_workflow a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:chrome_integration ;
     cc:source "https://code.claude.com/docs/en/chrome" .
-
-cc:doc_claude_approvals_policy_file a cc:RepositoryArtifact ;
-    rdfs:label "`.claude/approvals.yml` 审批策略文件" ;
-    rdfs:comment "仓库内 `.claude/approvals.yml` 按路径规则定义审批座位数、Claude 可否审批以及是否咨询 Code Review；策略文件是 Approvals 检查读取的可追溯配置制品。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_claude_approvals_policy_file" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "",
-        "策略文件启动的模型运行受支出限额范围约束",
-        "策略文件的关闭路径受仓库、组织与全局范围约束" ;
-    cc:note_depends_on "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_approvals_disable_scope_boundary,
-        cc:doc_approvals_people_list_bot_machine_user_boundary,
-        cc:doc_approvals_policy_size_count_and_pr_limits,
-        cc:doc_approvals_policy_spend_limit_boundary ;
-    cc:rel_depends_on cc:doc_approvals_author_seat_exclusion_rule,
-        cc:doc_claude_approvals_check ;
-    cc:rel_exposes cc:doc_approvals_rule_files_added,
-        cc:doc_approvals_rule_files_changed,
-        cc:doc_approvals_rule_files_removed ;
-    cc:rel_integrates_with cc:doc_approvals_earlier_approval_reuse_after_push ;
-    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
 cc:doc_claude_dir_file_reference a cc:RepositoryArtifact ;
     rdfs:label ".claude 目录文件参考（File reference）" ;
@@ -4605,6 +4580,18 @@ cc:doc_headless_system_init_event_session_metadata a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
+
+cc:doc_hipaa_anthropic_credential_subprocess_boundary a cc:SecurityBoundary ;
+    rdfs:label "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained" ;
+    rdfs:comment "Official HIPAA setup documentation: when the HIPAA configuration applies, Claude Code removes the credentials it uses to reach Anthropic, such as `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, from the environment of shell commands, hooks, and MCP servers it starts. Cloud-provider and GitHub credentials are not removed, so a command pushing to GitHub or calling another service still works with that developer's access; the Anthropic BAA does not cover data sent to those external services. This entry separates the HIPAA-scoped credential boundary from the general subprocess environment scrub." ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/hipaa-setup" ;
+    cc:attribute_topic "HIPAA subprocess Anthropic credential egress boundary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "凭证移除边界受既有 HIPAA/BAA 配置覆盖范围约束" ;
+    cc:note_integrates_with "HIPAA 范围凭证移除与通用子代理环境变量清洗机制衔接；两者范围分开建模" ;
+    cc:rel_constrained_by cc:doc_legal_hipaa_baa_configuration ;
+    cc:rel_integrates_with cc:doc_env_subprocess_scrub ;
+    cc:source "https://code.claude.com/docs/en/hipaa-setup" .
 
 cc:doc_hipaa_local_session_data_offboarding_boundary a cc:SecurityBoundary ;
     rdfs:label "HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility" ;
@@ -33629,6 +33616,15 @@ cc:api_qwen_audio_realtime_websocket a cc:APISurface ;
         "https://www.alibabacloud.com/help/en/model-studio/audio-realtime-websocket-access",
         "https://www.alibabacloud.com/help/en/model-studio/fun-audiochat-realtime-websocket-api" .
 
+cc:approvals_policy_consumes_review_result a cc:CIIntegration ;
+    rdfs:label "Claude Approvals policy can consume Code Review result" ;
+    rdfs:comment "Official Code Review and Approvals documentation: by itself a review neither approves nor blocks the PR; where a repository has a Claude Approvals policy file, the policy can use the review result to decide who must approve and which pull requests receive an automatic review." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_claude_approvals_check ;
+    cc:source "https://code.claude.com/docs/en/code-review",
+        "https://code.claude.com/docs/en/code-review-pull-requests" .
+
 cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     rdfs:label "Codex CLI 本地执行与外发数据边界" ;
     rdfs:comment "Codex CLI 的文件读取、写入与命令执行在本地环境完成；仅提示词、高层上下文与可选 diff 摘要发送给模型。Full Auto 在目录范围内、禁用网络的沙箱中自主执行；Suggest 与 Auto Edit 模式下改动或命令仍需相应审批。" ;
@@ -34202,6 +34198,14 @@ cc:doc_approvals_author_seat_exclusion_rule a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
+cc:doc_approvals_builtin_code_review_classifier a cc:CIIntegration ;
+    rdfs:label "Built-in `claude/code_review` classifier answers `pass`/`fail` with `.severity` level" ;
+    rdfs:comment "Approvals 内置分类器 `claude/code_review` 告知规则 Code Review 是否通过：无未解决 Important finding 为 `pass`，否则 `fail`；`claude/code_review.severity` 给出 `none`、`minimal` 或 `high`。规则条件如 `claude/code_review = pass`；与内置 `claude/diff` 分类器并列。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:approvals_custom_classifier ;
+    cc:source "https://code.claude.com/docs/en/approvals-classifiers" .
+
 cc:doc_approvals_builtin_protected_file_list a cc:SecurityBoundary ;
     rdfs:label "Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS" ;
     rdfs:comment "A protected file controls how pull requests are reviewed, so editing it can weaken later review. Built-in protected files cover policy and classifier files, everything under .claude/classifiers/, root REVIEW.md, .gitmodules, .gitattributes, symlinks, submodule pointers and any CODEOWNERS file. Other important files must be protected by an explicit rule; do not rely on other files being built in." ;
@@ -34251,6 +34255,16 @@ cc:doc_approvals_finding_severity_classifier_input a cc:CIIntegration ;
     cc:attribute_topic "approvals-classifier-input" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_github_rules_interaction a cc:PermissionBoundary ;
+    rdfs:label "Approvals 策略与 GitHub 分支规则交互：required reviews、CODEOWNERS、merge queue 与放宽策略的权限" ;
+    rdfs:comment "Claude Approvals 检查与 GitHub 自身评审规则共同决定合并：必读 required reviews 与 CODEOWNERS 如何计数 Claude 的审批评审；auto-merge 与 merge queue 下无人操作可合并的情形；以及谁能编辑策略文件、停止要求检查或引导分类器答案。策略只在 GitHub 把该检查设为必需时才阻断合并。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/approvals-github-rules" ;
+    cc:licenseStatus "official-documentation-entry" ;
+    cc:note_constrained_by "Approvals policy versus GitHub branch rules, CODEOWNERS and merge queue" ;
+    cc:rel_constrained_by cc:doc_claude_approvals_check ;
+    cc:source "https://code.claude.com/docs/en/approvals-github-rules" .
 
 cc:doc_approvals_observe_mode_policy_preview_and_billing a cc:CIIntegration ;
     rdfs:label "Approvals observe mode previews policy decisions; reviews and classifier runs are billed" ;
@@ -34518,6 +34532,30 @@ cc:doc_claude_access_git_state a cc:Capability ;
     cc:attribute_access_scope "project files, terminal commands, Git state, instructions, Auto Memory, configured MCP/skills/subagents/Chrome extension" ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/how-claude-code-works" .
+
+cc:doc_claude_approvals_policy_file a cc:RepositoryArtifact ;
+    rdfs:label "`.claude/approvals.yml` 审批策略文件" ;
+    rdfs:comment "仓库内 `.claude/approvals.yml` 按路径规则定义审批座位数、Claude 可否审批以及是否咨询 Code Review；策略文件是 Approvals 检查读取的可追溯配置制品。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_claude_approvals_policy_file" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "",
+        "策略文件启动的模型运行受支出限额范围约束",
+        "策略文件的关闭路径受仓库、组织与全局范围约束" ;
+    cc:note_depends_on "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_approvals_disable_scope_boundary,
+        cc:doc_approvals_people_list_bot_machine_user_boundary,
+        cc:doc_approvals_policy_size_count_and_pr_limits,
+        cc:doc_approvals_policy_spend_limit_boundary ;
+    cc:rel_depends_on cc:doc_approvals_author_seat_exclusion_rule,
+        cc:doc_claude_approvals_check ;
+    cc:rel_exposes cc:doc_approvals_rule_files_added,
+        cc:doc_approvals_rule_files_changed,
+        cc:doc_approvals_rule_files_removed ;
+    cc:rel_integrates_with cc:doc_approvals_earlier_approval_reuse_after_push ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
 cc:doc_claude_code_interface_list a cc:Surface ;
     rdfs:label "Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD" ;
@@ -34794,18 +34832,6 @@ cc:doc_env_subagent_default_effort a cc:Capability ;
     cc:attribute_boundary "记录公开 effort 枚举、适用代理与 fork 排除边界；不建模推理预算内部实现、模型私有参数或未公开强度档位。" ;
     cc:attribute_concept "subagent default effort environment variable" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:source "https://code.claude.com/docs/en/env-vars.md" .
-
-cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
-    rdfs:label "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace" ;
-    rdfs:comment "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments." ;
-    cc:attribute_linux_isolation "isolated PID namespace" ;
-    cc:attribute_removed_examples "['ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY', 'NPM_TOKEN', 'DB_PASSWORD', 'DATABASE_URL with password']" ;
-    cc:attribute_retained_examples "['GITHUB_TOKEN', 'GH_TOKEN', 'HTTP_PROXY', 'HTTPS_PROXY']" ;
-    cc:attribute_variable "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:doc_error_beta_field_gateway_header_schema_mismatch a cc:SecurityBoundary ;
@@ -42395,6 +42421,18 @@ cc:doc_env_settings_file_application a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
+    rdfs:label "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace" ;
+    rdfs:comment "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments." ;
+    cc:attribute_linux_isolation "isolated PID namespace" ;
+    cc:attribute_removed_examples "['ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY', 'NPM_TOKEN', 'DB_PASSWORD', 'DATABASE_URL with password']" ;
+    cc:attribute_retained_examples "['GITHUB_TOKEN', 'GH_TOKEN', 'HTTP_PROXY', 'HTTPS_PROXY']" ;
+    cc:attribute_variable "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log a cc:Protocol ;
     rdfs:label "MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用" ;
     rdfs:comment "官方错误参考：mcp__<server>__<tool> 全限定名超过 API 接受的 128 字符时，Claude Code 将该工具排除在发送给 Claude 的工具清单之外，同一服务器的其他工具继续工作。claude --debug 启动的会话会在 ~/.claude/debug/<session-id>.txt 写入被排除工具的名称与字符数；问题处理应缩短服务器名或工具名。" ;
@@ -42505,20 +42543,6 @@ cc:doc_http_hook_endpoint a cc:HookEvent ;
     cc:rel_connects_via cc:hook_handler_types,
         cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/hooks" .
-
-cc:doc_legal_hipaa_baa_configuration a cc:SecurityBoundary ;
-    rdfs:label "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界" ;
-    rdfs:comment "组织与 Anthropic 签署 BAA 且启用 HIPAA 后，Claude Code CLI 或 Claude Desktop Code 标签页在本地模式下适用 HIPAA 配置；云会话、Remote Control、移动端及第三方云提供商或网关路由不在该覆盖范围内。" ;
-    cc:attribute_agreement "Business Associate Agreement" ;
-    cc:attribute_area "compliance-healthcare" ;
-    cc:attribute_covered_modes "['CLI local', 'Desktop Code local']" ;
-    cc:attribute_excluded_routes "['cloud session', 'Remote Control', 'mobile app', 'third-party cloud provider', 'gateway']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:claude_code_cli ;
-    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
 
 cc:doc_llm_gateway_provider_key_server_side_developer_credentials a cc:SecurityBoundary ;
     rdfs:label "Other LLM gateway: provider key stays server-side; developers hold gateway credentials; usage attribution and cost controls centralized" ;
@@ -44306,6 +44330,20 @@ cc:doc_goal_noninteractive_loop_boundary a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/goal" .
+
+cc:doc_legal_hipaa_baa_configuration a cc:SecurityBoundary ;
+    rdfs:label "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界" ;
+    rdfs:comment "组织与 Anthropic 签署 BAA 且启用 HIPAA 后，Claude Code CLI 或 Claude Desktop Code 标签页在本地模式下适用 HIPAA 配置；云会话、Remote Control、移动端及第三方云提供商或网关路由不在该覆盖范围内。" ;
+    cc:attribute_agreement "Business Associate Agreement" ;
+    cc:attribute_area "compliance-healthcare" ;
+    cc:attribute_covered_modes "['CLI local', 'Desktop Code local']" ;
+    cc:attribute_excluded_routes "['cloud session', 'Remote Control', 'mobile app', 'third-party cloud provider', 'gateway']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
 
 cc:doc_legal_zdr_organization_configuration a cc:SecurityBoundary ;
     rdfs:label "Zero Data Retention (ZDR) 组织级配置覆盖边界" ;
@@ -46117,19 +46155,6 @@ cc:cap_multi_file_editing a cc:Capability ;
     rdfs:comment "按任务在多个文件中协调编辑，并结合测试/构建命令验证。" ;
     cc:licenseStatus "capability-derived" .
 
-cc:doc_claude_approvals_check a cc:CIIntegration ;
-    rdfs:label "Claude Approvals PR 检查与审批策略评估" ;
-    rdfs:comment "Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_claude_approvals_check" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_approvals_builtin_protected_file_list ;
-    cc:rel_integrates_with cc:ci_code_review_service,
-        cc:doc_approvals_strictest_verdict_selection ;
-    cc:source "https://code.claude.com/docs/en/approvals.md" .
-
 cc:doc_deployment_aws_bedrock_platform a cc:ModelService ;
     rdfs:label "Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls" ;
     rdfs:comment "Official deployment comparison row: the AWS-native deployment runs on Amazon Bedrock / Claude Platform on AWS and can be billed through AWS. Public authentication uses an API key or AWS credentials; cost tracking uses AWS Cost Explorer. The recorded enterprise controls are IAM policies, CloudTrail, IAM policies and CloudTrail IAM roles. This entry keeps AWS provider management separate from the model-service channel and does not claim AWS-native audit details beyond the documented comparison row." ;
@@ -46324,6 +46349,19 @@ cc:comp_gemini_cli_core a cc:Product ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:rel_integrates_with cc:product_gemini_cli ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:doc_claude_approvals_check a cc:CIIntegration ;
+    rdfs:label "Claude Approvals PR 检查与审批策略评估" ;
+    rdfs:comment "Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_claude_approvals_check" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_approvals_builtin_protected_file_list ;
+    cc:rel_integrates_with cc:ci_code_review_service,
+        cc:doc_approvals_strictest_verdict_selection ;
+    cc:source "https://code.claude.com/docs/en/approvals.md" .
 
 cc:doc_sdk_otel_trace_link_enduser_and_export_control a cc:Capability ;
     rdfs:label "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control" ;
@@ -48488,117 +48526,6 @@ cc:PermissionMode a owl:Class ;
         cc:setting_permissions_disable_bypass_permissions_mode,
         cc:setting_skip_dangerous_mode_permission_prompt .
 
-cc:CIIntegration a owl:Class ;
-    rdfs:label "CI/自动化集成" ;
-    cc:rel_instance_of cc:approvals_custom_classifier,
-        cc:approvals_policy_consumes_review_result,
-        cc:ci_action_params,
-        cc:ci_code_review_service,
-        cc:ci_gitlab_pipeline,
-        cc:ci_mode_automation,
-        cc:ci_mode_interactive,
-        cc:ci_schedule_run,
-        cc:ci_trigger_human_actor,
-        cc:ci_trigger_write_access,
-        cc:claude_code_action,
-        cc:cli_flag_ultrareview_no_post,
-        cc:cmd_install_github_app,
-        cc:doc_action_beta_migration_direct_prompt_field,
-        cc:doc_action_beta_to_v1_upgrade,
-        cc:doc_action_cloud_provider_oidc_inputs,
-        cc:doc_action_mode_detection_boundary,
-        cc:doc_action_organization_rollout_secret_scope,
-        cc:doc_action_trigger_runner_permission,
-        cc:doc_action_troubleshooting_ci_not_running,
-        cc:doc_action_troubleshooting_not_responding,
-        cc:doc_approvals_builtin_code_review_classifier,
-        cc:doc_approvals_change_risk_custom_classifier,
-        cc:doc_approvals_check_title_status_classes,
-        cc:doc_approvals_classifier_outputs_and_definition_dir,
-        cc:doc_approvals_diff_same_intent_answer,
-        cc:doc_approvals_earlier_approval_reuse_after_push,
-        cc:doc_approvals_finding_severity_classifier_input,
-        cc:doc_approvals_observe_mode_policy_preview_and_billing,
-        cc:doc_approvals_policy_size_count_and_pr_limits,
-        cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries,
-        cc:doc_approvals_strictest_verdict_selection,
-        cc:doc_approvals_troubleshooting_flow,
-        cc:doc_claude_approvals_check,
-        cc:doc_code_review_troubleshooting_flow,
-        cc:doc_ghes_admin_owner_app_manifest_guided_or_manual_setup,
-        cc:doc_ghes_feature_support_matrix,
-        cc:doc_ghes_github_app_permissions_events,
-        cc:doc_github_app_shared_permissions,
-        cc:doc_gitlab_agent_platform_workload_identity,
-        cc:doc_gitlab_mr_issue_project_aware_behavior,
-        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
-        cc:doc_project_thread_pr_review,
-        cc:doc_routine_api_trigger,
-        cc:doc_routine_api_trigger_http_endpoint_bearer_token,
-        cc:doc_routine_cli_schedule_command_creation,
-        cc:doc_routine_github_pull_request_events,
-        cc:doc_routine_github_trigger,
-        cc:doc_routine_github_trigger_event_per_new_session,
-        cc:doc_routine_oneoff_schedule_single_future_timestamp,
-        cc:doc_routine_run_now_manage_list_update_cli,
-        cc:doc_routine_schedule_trigger,
-        cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
-        cc:doc_self_hosted_e2e_capture_hook_test_runner,
-        cc:doc_ship_default_branch_public_repo_commit_cases,
-        cc:doc_ship_enterprise_fork_pr_opening_boundary,
-        cc:doc_ship_prereq_gh_cli_git_versions,
-        cc:doc_ultrareview_github_pr_mode,
-        cc:doc_ultrareview_noninteractive_cli_subcommand,
-        cc:doc_worktree_pr_mr_head_branch_input,
-        cc:entry_2_1_289_code_review_pr_fetch_retry,
-        cc:entry_2_1_304_code_review_review_levels_quick_standard_deep,
-        cc:entry_2_1_305_code_review_re_review_no_lgtm_open_blocking,
-        cc:entry_2_1_307_code_review_review_stop_off_pause_subscription,
-        cc:entry_2_1_309_ultrareview_trust_flag_claude_code_disable_env,
-        cc:entry_2_1_311_review_retry_exhausted_no_automatic_review,
-        cc:entry_2_1_311_review_session_start_transient_fault_retry,
-        cc:entry_2_1_312_review_late_push_current_commit,
-        cc:entry_2_1_314_ultrareview_workspace_trust_before_git,
-        cc:entry_2_1_319_review_unlink_org_all_repositories_off,
-        cc:entry_2_1_323_review_cost_csv_download,
-        cc:entry_2_1_327_runner_clone_objects_refs_disk_error_protection,
-        cc:entry_2_1_327_runner_setup_wizard_key_rotation_revoke_warning,
-        cc:entry_2_1_328_runner_hook_label_orchestrator_option,
-        cc:entry_2_1_328_runner_orchestrator_sessions_given_up_total_metric,
-        cc:entry_2_1_328_runner_repository_folder_option,
-        cc:entry_2_1_328_runner_session_metadata_option,
-        cc:entry_2_1_328_runner_startup_default_permission_mode_warning,
-        cc:entry_2_1_330_checkout_hook_exit_108_runner_stop_session_start,
-        cc:entry_2_1_330_runner_403_logged_bad_secret_reason_prefix,
-        cc:entry_2_1_330_runner_bash_edit_diff_skip_transcript_setting,
-        cc:entry_2_1_330_runner_permission_prompt_transfer_vanishing_tool_call,
-        cc:entry_2_1_330_runner_spawn_hook_concurrency_orchestrator,
-        cc:entry_2_1_330_ultrareview_shell_other_repository_folder,
-        cc:entry_2_1_331_builtin_gh_api_rest_selfhosted_runner_macos_linux,
-        cc:entry_2_1_331_install_github_app_repo_step_warning_esc_back,
-        cc:entry_2_1_332_install_github_app_workflow_esc,
-        cc:entry_2_1_332_runner_configure_git_hung_git_version_path,
-        cc:entry_2_1_332_runner_configure_git_hung_version,
-        cc:entry_2_1_332_runner_git_config_includeif_clone,
-        cc:entry_2_1_332_ultrareview_no_merge_base_review_all_tracked,
-        cc:entry_2_1_332_ultrareview_post_direct_comment,
-        cc:entry_runner_registration_lifecycle_metrics,
-        cc:feat_cloud_runner_stop_queued_cancel,
-        cc:feat_runner_order_to_first_session_metric,
-        cc:feat_runner_order_to_registered_metric,
-        cc:fix_runner_resume_preserves_task_list,
-        cc:fix_self_hosted_runner_git_hooks_policy,
-        cc:fix_self_hosted_runner_git_includeif_clone,
-        cc:github_action_trigger_phrase_separation,
-        cc:local_review_comment_pr_mr_posting,
-        cc:review_org_wide_coverage_eligibility,
-        cc:review_runs_after_every_push,
-        cc:review_runs_manual_comment_command,
-        cc:review_runs_once_after_pr_creation,
-        cc:review_setup_github_org_owner_app_install,
-        cc:review_setup_owner_role_requirement,
-        cc:review_setup_repository_write_access .
-
 cc:Skill a owl:Class ;
     rdfs:label "Skill" ;
     cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
@@ -48709,6 +48636,118 @@ cc:Skill a owl:Class ;
         cc:wf_script_pipe_batch_recipe,
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
+
+cc:CIIntegration a owl:Class ;
+    rdfs:label "CI/自动化集成" ;
+    cc:rel_instance_of cc:approvals_custom_classifier,
+        cc:approvals_policy_consumes_review_result,
+        cc:ci_action_params,
+        cc:ci_code_review_service,
+        cc:ci_gitlab_pipeline,
+        cc:ci_mode_automation,
+        cc:ci_mode_interactive,
+        cc:ci_schedule_run,
+        cc:ci_trigger_human_actor,
+        cc:ci_trigger_write_access,
+        cc:claude_code_action,
+        cc:cli_flag_ultrareview_no_post,
+        cc:cmd_install_github_app,
+        cc:doc_action_beta_migration_direct_prompt_field,
+        cc:doc_action_beta_to_v1_upgrade,
+        cc:doc_action_cloud_provider_oidc_inputs,
+        cc:doc_action_mode_detection_boundary,
+        cc:doc_action_organization_rollout_secret_scope,
+        cc:doc_action_trigger_runner_permission,
+        cc:doc_action_troubleshooting_ci_not_running,
+        cc:doc_action_troubleshooting_not_responding,
+        cc:doc_approvals_builtin_code_review_classifier,
+        cc:doc_approvals_change_risk_custom_classifier,
+        cc:doc_approvals_check_title_status_classes,
+        cc:doc_approvals_classifier_outputs_and_definition_dir,
+        cc:doc_approvals_diff_same_intent_answer,
+        cc:doc_approvals_earlier_approval_reuse_after_push,
+        cc:doc_approvals_finding_severity_classifier_input,
+        cc:doc_approvals_github_status_check_source_boundary,
+        cc:doc_approvals_observe_mode_policy_preview_and_billing,
+        cc:doc_approvals_policy_size_count_and_pr_limits,
+        cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries,
+        cc:doc_approvals_strictest_verdict_selection,
+        cc:doc_approvals_troubleshooting_flow,
+        cc:doc_claude_approvals_check,
+        cc:doc_code_review_troubleshooting_flow,
+        cc:doc_ghes_admin_owner_app_manifest_guided_or_manual_setup,
+        cc:doc_ghes_feature_support_matrix,
+        cc:doc_ghes_github_app_permissions_events,
+        cc:doc_github_app_shared_permissions,
+        cc:doc_gitlab_agent_platform_workload_identity,
+        cc:doc_gitlab_mr_issue_project_aware_behavior,
+        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
+        cc:doc_project_thread_pr_review,
+        cc:doc_routine_api_trigger,
+        cc:doc_routine_api_trigger_http_endpoint_bearer_token,
+        cc:doc_routine_cli_schedule_command_creation,
+        cc:doc_routine_github_pull_request_events,
+        cc:doc_routine_github_trigger,
+        cc:doc_routine_github_trigger_event_per_new_session,
+        cc:doc_routine_oneoff_schedule_single_future_timestamp,
+        cc:doc_routine_run_now_manage_list_update_cli,
+        cc:doc_routine_schedule_trigger,
+        cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
+        cc:doc_self_hosted_e2e_capture_hook_test_runner,
+        cc:doc_ship_default_branch_public_repo_commit_cases,
+        cc:doc_ship_enterprise_fork_pr_opening_boundary,
+        cc:doc_ship_prereq_gh_cli_git_versions,
+        cc:doc_ultrareview_github_pr_mode,
+        cc:doc_ultrareview_noninteractive_cli_subcommand,
+        cc:doc_worktree_pr_mr_head_branch_input,
+        cc:entry_2_1_289_code_review_pr_fetch_retry,
+        cc:entry_2_1_304_code_review_review_levels_quick_standard_deep,
+        cc:entry_2_1_305_code_review_re_review_no_lgtm_open_blocking,
+        cc:entry_2_1_307_code_review_review_stop_off_pause_subscription,
+        cc:entry_2_1_309_ultrareview_trust_flag_claude_code_disable_env,
+        cc:entry_2_1_311_review_retry_exhausted_no_automatic_review,
+        cc:entry_2_1_311_review_session_start_transient_fault_retry,
+        cc:entry_2_1_312_review_late_push_current_commit,
+        cc:entry_2_1_314_ultrareview_workspace_trust_before_git,
+        cc:entry_2_1_319_review_unlink_org_all_repositories_off,
+        cc:entry_2_1_323_review_cost_csv_download,
+        cc:entry_2_1_327_runner_clone_objects_refs_disk_error_protection,
+        cc:entry_2_1_327_runner_setup_wizard_key_rotation_revoke_warning,
+        cc:entry_2_1_328_runner_hook_label_orchestrator_option,
+        cc:entry_2_1_328_runner_orchestrator_sessions_given_up_total_metric,
+        cc:entry_2_1_328_runner_repository_folder_option,
+        cc:entry_2_1_328_runner_session_metadata_option,
+        cc:entry_2_1_328_runner_startup_default_permission_mode_warning,
+        cc:entry_2_1_330_checkout_hook_exit_108_runner_stop_session_start,
+        cc:entry_2_1_330_runner_403_logged_bad_secret_reason_prefix,
+        cc:entry_2_1_330_runner_bash_edit_diff_skip_transcript_setting,
+        cc:entry_2_1_330_runner_permission_prompt_transfer_vanishing_tool_call,
+        cc:entry_2_1_330_runner_spawn_hook_concurrency_orchestrator,
+        cc:entry_2_1_330_ultrareview_shell_other_repository_folder,
+        cc:entry_2_1_331_builtin_gh_api_rest_selfhosted_runner_macos_linux,
+        cc:entry_2_1_331_install_github_app_repo_step_warning_esc_back,
+        cc:entry_2_1_332_install_github_app_workflow_esc,
+        cc:entry_2_1_332_runner_configure_git_hung_git_version_path,
+        cc:entry_2_1_332_runner_configure_git_hung_version,
+        cc:entry_2_1_332_runner_git_config_includeif_clone,
+        cc:entry_2_1_332_ultrareview_no_merge_base_review_all_tracked,
+        cc:entry_2_1_332_ultrareview_post_direct_comment,
+        cc:entry_runner_registration_lifecycle_metrics,
+        cc:feat_cloud_runner_stop_queued_cancel,
+        cc:feat_runner_order_to_first_session_metric,
+        cc:feat_runner_order_to_registered_metric,
+        cc:fix_runner_resume_preserves_task_list,
+        cc:fix_self_hosted_runner_git_hooks_policy,
+        cc:fix_self_hosted_runner_git_includeif_clone,
+        cc:github_action_trigger_phrase_separation,
+        cc:local_review_comment_pr_mr_posting,
+        cc:review_org_wide_coverage_eligibility,
+        cc:review_runs_after_every_push,
+        cc:review_runs_manual_comment_command,
+        cc:review_runs_once_after_pr_creation,
+        cc:review_setup_github_org_owner_app_install,
+        cc:review_setup_owner_role_requirement,
+        cc:review_setup_repository_write_access .
 
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;
@@ -49593,6 +49632,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_approvals_rule_files_added,
         cc:doc_approvals_rule_files_changed,
         cc:doc_approvals_rule_files_removed,
+        cc:doc_approvals_two_person_change_rule_boundary,
         cc:doc_artifact_comment_auto_reply_permission_mode,
         cc:doc_artifact_one_step_publish_edit_env_gate,
         cc:doc_artifact_provider_organization_policy_availability_boundary,
@@ -50283,6 +50323,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_gateway_provider_credential_shared_org,
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_ghes_marketplace_credential_surface_boundary,
+        cc:doc_hipaa_anthropic_credential_subprocess_boundary,
         cc:doc_hipaa_local_session_data_offboarding_boundary,
         cc:doc_hook_command_runs_full_user_permissions_disclaimer,
         cc:doc_hook_disable_all_hooks_managed_hierarchy,

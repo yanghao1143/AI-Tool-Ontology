@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>4882</strong> 个实例、<strong>9742</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>4885</strong> 个实例、<strong>9752</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -4100,6 +4100,12 @@
 <td>GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程</td>
 <td>official-public-docs-derived</td>
 <td>官方 GHES 接入流程：连接实例须为 Claude 组织 Owner 或 Primary Owner，并具备在 GHES 上创建 GitHub App 的权限。引导式安装从 Organization settings &gt; Git providers 发起，填写至多 20 字符显示名与 GHES 主机名（可选私钥 CA 证书），浏览器跳转 GHES 按预填 manifest 一键创建 GitHub App，凭据自动保存；随后在 GHES App 页面把 App 安装到所需仓库或组织。网络阻断跳转流时改用手动安装：在 GHES 自建 GitHub App（沿用同一套权限与订阅事件），表单录入显示名、主机名与端口、App ID、client ID、client secret、webhook secret、私钥及可选 CA 证书与只读副本主机名；保存后 Claude 生成 webhook URL，复制回填到 GHES App 的 webhook 设置并使用同一 webhook secret。</td>
+</tr>
+<tr>
+<td>doc_approvals_github_status_check_source_boundary</td>
+<td>Approvals GitHub required status-check source: select the Claude app that reported the approval check</td>
+<td>official-public-docs-derived</td>
+<td>Official Approvals setup documentation: for the default branch and each configured branch, branch protection requires status checks to pass and adds Claude Approvals. The approval check's source is the Claude app that reported it. This entry records the documented status-check source configuration boundary; it does not infer repository review permissions, merge rules, or internal check implementation.</td>
 </tr>
 </tbody>
 </table>
@@ -17356,6 +17362,12 @@
 <td>HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility</td>
 <td>official-public-docs-derived</td>
 <td>Official HIPAA setup documentation: local-mode Claude Code and Cowork store session data on each developer's computer; securing and deleting that data is the organization's responsibility. Local data spans Claude Code project transcripts and auto memory, Desktop Code tab transcript and data-folder storage, and Cowork local-mode data. The documented purge command removes project transcripts, auto memory, tasks/, debug/, file-history/, history.jsonl and project entries in ~/.claude.json; removing a seat or account deletes nothing on the computer, and /logout does not delete session data, so device-management wiping is the documented offboarding path. This entry records the local data lifecycle boundary only; it does not expand BAA coverage or describe model-service retention.</td>
+</tr>
+<tr>
+<td>doc_hipaa_anthropic_credential_subprocess_boundary</td>
+<td>HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained</td>
+<td>official-public-docs-derived</td>
+<td>Official HIPAA setup documentation: when the HIPAA configuration applies, Claude Code removes the credentials it uses to reach Anthropic, such as <code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_AUTH_TOKEN</code>, from the environment of shell commands, hooks, and MCP servers it starts. Cloud-provider and GitHub credentials are not removed, so a command pushing to GitHub or calling another service still works with that developer's access; the Anthropic BAA does not cover data sent to those external services. This entry separates the HIPAA-scoped credential boundary from the general subprocess environment scrub.</td>
 </tr>
 </tbody>
 </table>
@@ -85984,6 +85996,66 @@
 <td>集成</td>
 <td>会话清理：claude purge / claude rm</td>
 <td>本地会话数据清理命令与 HIPAA 本地数据生命周期衔接</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override</td>
+<td>归类为审批权限边界</td>
+</tr>
+<tr>
+<td>Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override</td>
+<td>受边界约束</td>
+<td><code>.claude/approvals.yml</code> 审批策略文件</td>
+<td>两人评审规则由 <code>.claude/approvals.yml</code> 策略文件定义</td>
+</tr>
+<tr>
+<td>Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override</td>
+<td>集成</td>
+<td>Built-in <code>claude/code_review</code> classifier answers <code>pass</code>/<code>fail</code> with <code>.severity</code> level</td>
+<td>Code Review 分类器结果支撑 advisory 覆盖与单人审批条件</td>
+</tr>
+<tr>
+<td>Approvals two-person change rule: author-independent reviewer requirement and Code Review advisory override</td>
+<td>集成</td>
+<td>Claude Approvals policy can consume Code Review result</td>
+<td>审批策略消费 Code Review 结果以决定覆盖后的审批结论</td>
+</tr>
+<tr>
+<td>class:CIIntegration</td>
+<td>归类为</td>
+<td>Approvals GitHub required status-check source: select the Claude app that reported the approval check</td>
+<td>归类为 GitHub CI 集成边界</td>
+</tr>
+<tr>
+<td>Approvals GitHub required status-check source: select the Claude app that reported the approval check</td>
+<td>集成</td>
+<td>Claude Approvals PR 检查与审批策略评估</td>
+<td>状态检查来源选择依附 Claude Approvals PR 检查</td>
+</tr>
+<tr>
+<td>Approvals GitHub required status-check source: select the Claude app that reported the approval check</td>
+<td>集成</td>
+<td>Approvals 策略与 GitHub 分支规则交互：required reviews、CODEOWNERS、merge queue 与放宽策略的权限</td>
+<td>状态检查来源与分支规则、CODEOWNERS 及合并队列交互边界衔接</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained</td>
+<td>归类为安全边界</td>
+</tr>
+<tr>
+<td>HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained</td>
+<td>受边界约束</td>
+<td>HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界</td>
+<td>凭证移除边界受既有 HIPAA/BAA 配置覆盖范围约束</td>
+</tr>
+<tr>
+<td>HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained</td>
+<td>集成</td>
+<td>CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace</td>
+<td>HIPAA 范围凭证移除与通用子代理环境变量清洗机制衔接；两者范围分开建模</td>
 </tr>
 </tbody>
 </table>
