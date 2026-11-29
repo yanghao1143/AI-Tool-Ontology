@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4804** 个实例、**9577** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4810** 个实例、**9588** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2709,6 +2709,8 @@
 | doc_project_enforced_thread_daily_cap | Projects enforced daily thread cap: 500 new threads per day across projects; a conversational thread-count request is a preference, not a hard cap | official-doc-derived | 官方 Projects 文档：跨所有项目每天强制上限为 500 个新线程；在对话里要求的并发线程数只是偏好、不是硬上限。运行中的线程、项目对话读取线程报告所耗 token、以及监听 PR 的空闲线程在 CI 失败或收到评审评论被唤醒时，都会继续计入套餐用量；无运行线程、无监听 PR 且无新消息的项目与归档项目空闲时不消耗套餐。 |
 | doc_project_plan_surface_provider_boundary | Projects plan, surface and provider boundary: Pro/Max/Ultra beta; claude.ai/code, desktop and mobile; unavailable in CLI, VS Code, JetBrains, Bedrock, Vertex and Foundry | official-doc-derived | 官方 Projects 文档：公开 beta 面向 Pro、Max、Ultra 计划，尚未提供 Team/Enterprise；可用表面为 claude.ai/code、桌面应用 Code 标签页与移动应用，终端 CLI、VS Code 扩展与 JetBrains 插件不提供；线程通常为云会话，需要本机资源时经 Remote Control 在本机运行，两种情形模型提供方均为 Anthropic；不支持 Amazon Bedrock、Google Cloud Agent Platform（Vertex）与 Microsoft Foundry。 |
 | doc_project_single_user_thread_ownership_boundary | Projects single-user ownership: project cannot be shared; thread fixed to its origin project; projects cannot merge; local started session cannot be added directly | official-doc-derived | 官方 Projects 文档：项目归属单一用户，beta 期没有组织级管控，不能与他人共享；线程只能属于创建它的那个项目，不能在项目间移动或复制，也不能迁出成为独立会话；两个项目不能合并。本机自行启动的会话不能直接加入项目，只能把其工作带入项目；项目触达本机的方式是经 Remote Control 在本机运行线程。 |
+| doc_jetbrains_ide_mcp_server_transport_auth | 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | official-doc-derived | 插件激活时本地运行名为 ide 的内置 MCP 服务器，对 /mcp 隐藏且无需配置；监听操作系统分配的临时、不可配置端口，传输为未加密 ws://；每次 IDE 启动生成随机鉴权令牌写入 ~/.claude/ide/<port>.lock（设置 CLAUDE_CONFIG_DIR 时改写至其 ide/ 子目录），CLI 以 X-Claude-Code-Ide-Authorization 请求头呈现；loopback 下本地攻击者可同时读取流量与锁文件，TLS 在该场景不额外提供防护。 |
+| doc_jetbrains_ide_server_network_interface_bind | IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | official-doc-derived | 服务器绑定网卡由插件 Networking（Advanced）的 Accept connections from all network interfaces 控制；关闭时仅监听 127.0.0.1，其他主机不可达；开启后端口可被局域网访问，连接仍需锁文件令牌，但因传输为明文 ws://，会话流量与令牌在网络上明文传输；仅在 loopback 不通（如 WSL2 NAT 或远程 IDE）时开启，WSL2 优先使用 mirrored networking 以保持 loopback。 |
 
 ## 模型与托管服务
 
@@ -4409,6 +4411,7 @@
 | doc_tool_websocket_watch_source | WebSocket 直连事件源：替代轮询脚本的监控接入方式 | official-doc-derived | 官方 tools-reference：服务端已通过 WebSocket 推送事件时，Claude 可直连该源而不必编写轮询脚本。文本消息逐条成为事件（跨行也计一条）；二进制消息不透传，Claude 收到占位内容。 |
 | skill_injected_command_shell_selection | 注入命令执行工具由 frontmatter shell 键与环境选择：Bash 或 PowerShell；不兼容组合直接失败调用 | official-public-documentation-entry | 技能注入命令运行工具取自 frontmatter shell 键与运行环境；多数组合经 Bash 或 PowerShell 工具执行；shell: powershell 与不兼容环境的组合会使调用直接失败。 |
 | doc_computer_use_screen_operation_flow | How Claude works on your screen：屏幕查看与操作工作流程 | official-public-documentation-entry | 官方 computer-use 文档：Claude 通过屏幕画面与界面元素定位并执行打开应用、点击、输入等操作；单会话约束、应用隐藏、截图降分辨率等边界由既有对应条目分别记录。 |
+| doc_jetbrains_ide_mcp_visible_tool_rpc_filter | IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | official-doc-derived | 服务器托管多个工具，但模型只可见只读的 mcp__ide__getDiagnostics（返回指定文件或活动编辑器的单文件 IDE 检查诊断）；打开 diff、读取选择等其余内部 RPC 仅供 CLI 自身 UI 使用，在进入模型工具列表前被过滤；JetBrains 插件不向模型暴露代码执行工具。 |
 
 ## 关系清单
 
@@ -13991,6 +13994,17 @@
 | Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads | 集成 | Project usage-limit auto-continue: thread or conversation resumes on quota reset by default; the project-wide General setting can disable it | official-public-docs |
 | Project model and context management: model choice delegated with context budget handling | 集成 | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | official-public-docs |
 | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | 依赖 | Claude Model / Managed Model Channel | official-public-docs |
+| JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | plugin runs external claude CLI; no bundled copy |
+| JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | 集成 | Claude Code CLI | plugin runs external claude CLI; no bundled copy |
+| 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | builtin ide MCP server transport, ephemeral port, lock-file token |
+| 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | 集成 | IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | builtin ide MCP server transport, ephemeral port, lock-file token |
+| IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | only getDiagnostics visible; internal RPC filtered; no code-exec tool |
+| IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | 集成 | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | only getDiagnostics visible; internal RPC filtered; no code-exec tool |
+| IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | bind interface loopback vs all-interfaces; cleartext LAN caveat |
+| IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | 受边界约束 | 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | bind interface loopback vs all-interfaces; cleartext LAN caveat |
+| JetBrains Remote Development：插件须安装在远程主机而非本地客户端 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | remote dev plugin installed on remote host, not local client |
+| acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 受边界约束 | acceptEdits 自动接受编辑模式 | acceptEdits config-file auto-execution risk; prefer Manual mode |
+| acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | acceptEdits config-file auto-execution risk; prefer Manual mode |
 
 ## 边界规则
 

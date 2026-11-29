@@ -4570,13 +4570,15 @@ cc:doc_install_login_troubleshooting_diagnostic_checks a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_doctor ;
     cc:source "https://code.claude.com/docs/en/troubleshoot-install" .
 
-cc:doc_jetbrains_diagnostic_sharing_get_diagnostics a cc:Tool ;
-    rdfs:label "JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断" ;
-    rdfs:comment "诊断共享机制下，Claude 调用 getDiagnostics 工具读取 IDE 检查结果，例如 lint 和语法错误；Claude Code 不会在编辑后自行持续向插件请求诊断。" ;
-    cc:attribute_area "jetbrains-diagnostics" ;
-    cc:attribute_tool_name "getDiagnostics" ;
+cc:doc_jetbrains_acceptedits_config_file_execution_risk a cc:PermissionBoundary ;
+    rdfs:label "acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界" ;
+    rdfs:comment "在 JetBrains IDE 中以 acceptEdits 权限模式运行时，Claude 可能修改可被 IDE 自动执行的配置文件；acceptEdits 与 auto 模式都会在工作目录内不经询问批准编辑（protected paths 除外），可能放大绕过 Bash 权限提示的风险；官方建议编辑使用 Manual 模式、仅配合可信提示并留意可修改文件范围。" ;
+    cc:attribute_area "jetbrains-ide" ;
+    cc:attribute_concept "acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
+    cc:note_constrained_by "acceptEdits config-file auto-execution risk; prefer Manual mode" ;
+    cc:note_integrates_with "acceptEdits config-file auto-execution risk; prefer Manual mode" ;
+    cc:rel_constrained_by cc:perm_accept_edits ;
     cc:rel_integrates_with cc:surface_jetbrains_plugin ;
     cc:source "https://code.claude.com/docs/en/jetbrains" .
 
@@ -4598,6 +4600,39 @@ cc:doc_jetbrains_file_reference_keyboard_shortcut a cc:Tool ;
     cc:attribute_shortcut_mac "Cmd+Option+K" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:surface_jetbrains_plugin ;
+    cc:source "https://code.claude.com/docs/en/jetbrains" .
+
+cc:doc_jetbrains_ide_server_network_interface_bind a cc:SecurityBoundary ;
+    rdfs:label "IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网" ;
+    rdfs:comment "服务器绑定网卡由插件 Networking（Advanced）的 Accept connections from all network interfaces 控制；关闭时仅监听 127.0.0.1，其他主机不可达；开启后端口可被局域网访问，连接仍需锁文件令牌，但因传输为明文 ws://，会话流量与令牌在网络上明文传输；仅在 loopback 不通（如 WSL2 NAT 或远程 IDE）时开启，WSL2 优先使用 mirrored networking 以保持 loopback。" ;
+    cc:attribute_area "jetbrains-ide" ;
+    cc:attribute_concept "IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "bind interface loopback vs all-interfaces; cleartext LAN caveat" ;
+    cc:note_integrates_with "bind interface loopback vs all-interfaces; cleartext LAN caveat" ;
+    cc:rel_constrained_by cc:doc_jetbrains_ide_mcp_server_transport_auth ;
+    cc:rel_integrates_with cc:surface_jetbrains_plugin ;
+    cc:source "https://code.claude.com/docs/en/jetbrains" .
+
+cc:doc_jetbrains_plugin_external_cli_boundary a cc:PermissionBoundary ;
+    rdfs:label "JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置" ;
+    rdfs:comment "JetBrains 插件在 IDE 集成终端内运行 claude 命令并连接，不自带 CLI 副本；须先单独安装 Claude Code CLI，插件在 claude 不在 PATH 时给出 Cannot launch Claude Code 通知；可在插件 Claude command 设置填写完整路径或 npx 启动命令。" ;
+    cc:attribute_area "jetbrains-ide" ;
+    cc:attribute_concept "JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "plugin runs external claude CLI; no bundled copy" ;
+    cc:rel_integrates_with cc:claude_code_cli,
+        cc:surface_jetbrains_plugin ;
+    cc:source "https://code.claude.com/docs/en/jetbrains" .
+
+cc:doc_jetbrains_remote_dev_plugin_host_install a cc:IntegrationArtifact ;
+    rdfs:label "JetBrains Remote Development：插件须安装在远程主机而非本地客户端" ;
+    rdfs:comment "使用 JetBrains Remote Development 时，插件须通过远程主机的 Settings → Plugin (Host) 安装，不能安装在本地客户端机器上。" ;
+    cc:attribute_area "jetbrains-ide" ;
+    cc:attribute_concept "JetBrains Remote Development：插件须安装在远程主机而非本地客户端" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "remote dev plugin installed on remote host, not local client" ;
     cc:rel_integrates_with cc:surface_jetbrains_plugin ;
     cc:source "https://code.claude.com/docs/en/jetbrains" .
 
@@ -29036,18 +29071,6 @@ cc:per_command_allowed_domains_auto_mode a cc:PermissionMode ;
     cc:rel_constrained_by cc:perm_rule_deny ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:perm_accept_edits a cc:PermissionMode ;
-    rdfs:label "acceptEdits 自动接受编辑模式" ;
-    rdfs:comment "acceptEdits 模式自动接受文件编辑，以及 mkdir、touch、mv、cp 等常见文件系统命令；适用路径限于工作目录和 additionalDirectories。" ;
-    cc:attribute_covered_commands "['mkdir', 'touch', 'mv', 'cp']" ;
-    cc:attribute_mode "acceptEdits" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:perm_manual ;
-    cc:source "https://code.claude.com/docs/en/permissions" .
-
 cc:perm_end_conversation_exempt a cc:PermissionMode ;
     rdfs:label "EndConversation 工具豁免裸名移除" ;
     rdfs:comment "除 EndConversation 外裸工具名 Deny 会把工具从上下文整体移除；Deny 规则不能移除 EndConversation，Ask 规则也不会对它提示" ;
@@ -34627,6 +34650,38 @@ cc:doc_interrupt_and_queued_steering a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/how-claude-code-works" .
 
+cc:doc_jetbrains_diagnostic_sharing_get_diagnostics a cc:Tool ;
+    rdfs:label "JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断" ;
+    rdfs:comment "诊断共享机制下，Claude 调用 getDiagnostics 工具读取 IDE 检查结果，例如 lint 和语法错误；Claude Code 不会在编辑后自行持续向插件请求诊断。" ;
+    cc:attribute_area "jetbrains-diagnostics" ;
+    cc:attribute_tool_name "getDiagnostics" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:surface_jetbrains_plugin ;
+    cc:source "https://code.claude.com/docs/en/jetbrains" .
+
+cc:doc_jetbrains_ide_mcp_server_transport_auth a cc:SecurityBoundary ;
+    rdfs:label "内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权" ;
+    rdfs:comment "插件激活时本地运行名为 ide 的内置 MCP 服务器，对 /mcp 隐藏且无需配置；监听操作系统分配的临时、不可配置端口，传输为未加密 ws://；每次 IDE 启动生成随机鉴权令牌写入 ~/.claude/ide/<port>.lock（设置 CLAUDE_CONFIG_DIR 时改写至其 ide/ 子目录），CLI 以 X-Claude-Code-Ide-Authorization 请求头呈现；loopback 下本地攻击者可同时读取流量与锁文件，TLS 在该场景不额外提供防护。" ;
+    cc:attribute_area "jetbrains-ide" ;
+    cc:attribute_concept "内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "builtin ide MCP server transport, ephemeral port, lock-file token" ;
+    cc:rel_integrates_with cc:doc_jetbrains_ide_mcp_visible_tool_rpc_filter,
+        cc:surface_jetbrains_plugin ;
+    cc:source "https://code.claude.com/docs/en/jetbrains" .
+
+cc:doc_jetbrains_ide_mcp_visible_tool_rpc_filter a cc:Tool ;
+    rdfs:label "IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤" ;
+    rdfs:comment "服务器托管多个工具，但模型只可见只读的 mcp__ide__getDiagnostics（返回指定文件或活动编辑器的单文件 IDE 检查诊断）；打开 diff、读取选择等其余内部 RPC 仅供 CLI 自身 UI 使用，在进入模型工具列表前被过滤；JetBrains 插件不向模型暴露代码执行工具。" ;
+    cc:attribute_area "jetbrains-ide" ;
+    cc:attribute_concept "IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "only getDiagnostics visible; internal RPC filtered; no code-exec tool" ;
+    cc:rel_integrates_with cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
+        cc:surface_jetbrains_plugin ;
+    cc:source "https://code.claude.com/docs/en/jetbrains" .
+
 cc:doc_large_codebase_launch_directory_access_and_memory_scope a cc:PermissionBoundary ;
     rdfs:label "Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings" ;
     rdfs:comment "Official large-codebase documentation: launching claude from the repository root exposes every file and loads only the root CLAUDE.md at startup, while a subdirectory launch grants that subtree and loads its CLAUDE.md plus ancestors. Project settings in .claude/settings.json are not inherited from parent directories the way CLAUDE.md files are. The entry records directory-scoped access and memory-loading boundaries." ;
@@ -39635,6 +39690,18 @@ cc:otel_tool_output_span a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_otel_prompt_text .
+
+cc:perm_accept_edits a cc:PermissionMode ;
+    rdfs:label "acceptEdits 自动接受编辑模式" ;
+    rdfs:comment "acceptEdits 模式自动接受文件编辑，以及 mkdir、touch、mv、cp 等常见文件系统命令；适用路径限于工作目录和 additionalDirectories。" ;
+    cc:attribute_covered_commands "['mkdir', 'touch', 'mv', 'cp']" ;
+    cc:attribute_mode "acceptEdits" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:perm_manual ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_add_dir_file_access_not_config_root a cc:PermissionBoundary ;
     rdfs:label "附加目录只授予文件访问，不成为完整配置根" ;
@@ -44765,16 +44832,6 @@ cc:skill_mcp_server_publish a cc:Skill ;
     cc:rel_integrates_with cc:plugin_subagent ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:surface_jetbrains_plugin a cc:Surface ;
-    rdfs:label "JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）" ;
-    rdfs:comment "JetBrains 系列 IDE 插件提供交互式 diff 查看和选择上下文共享；CLI 作为独立运行前提。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T04:37:35.463187+00:00" ;
-    cc:attribute_topic "ide-surface" ;
-    cc:licenseStatus "official-document-feature-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_cli ;
-    cc:source "https://code.claude.com/docs/en/overview" .
-
 cc:tool_list_skills a cc:Tool ;
     rdfs:label "ListSkills 技能列表工具" ;
     rdfs:comment "列出账号启用的技能；可用会话与 ListPlugins 相同" ;
@@ -45751,6 +45808,16 @@ cc:session_transcript_storage a cc:MemoryFile ;
     cc:rel_depends_on cc:mem_claude_md ;
     cc:rel_exposes cc:env_transcript_local_gc ;
     cc:rel_integrates_with cc:settings_precedence .
+
+cc:surface_jetbrains_plugin a cc:Surface ;
+    rdfs:label "JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）" ;
+    rdfs:comment "JetBrains 系列 IDE 插件提供交互式 diff 查看和选择上下文共享；CLI 作为独立运行前提。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:37:35.463187+00:00" ;
+    cc:attribute_topic "ide-surface" ;
+    cc:licenseStatus "official-document-feature-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/overview" .
 
 cc:tool_send_message a cc:Tool ;
     rdfs:label "SendMessage 跨代理/会话消息" ;
@@ -47360,6 +47427,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_directory_session_concurrent_crash_file,
         cc:doc_gateway_aws_deployment_architecture,
         cc:doc_gateway_gcp_deployment_architecture,
+        cc:doc_jetbrains_remote_dev_plugin_host_install,
         cc:doc_managed_settings_audit_event_fields,
         cc:doc_marketplace_host_private_access_company_rollout_size_limits,
         cc:doc_marketplace_host_source_git_url_json_directory,
@@ -48683,6 +48751,8 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_headless_permission_prompts_none_unattended,
         cc:doc_headless_stdin_10mb_cap,
         cc:doc_hook_matcher_array_case_sensitive_boundary,
+        cc:doc_jetbrains_acceptedits_config_file_execution_risk,
+        cc:doc_jetbrains_plugin_external_cli_boundary,
         cc:doc_large_codebase_additional_directories_cross_package_access,
         cc:doc_large_codebase_launch_directory_access_and_memory_scope,
         cc:doc_large_codebase_reduce_reads,
@@ -48959,6 +49029,7 @@ cc:Tool a owl:Class ;
         cc:doc_feedback_draft_queue_capacity_retention_transcript,
         cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
         cc:doc_jetbrains_file_reference_keyboard_shortcut,
+        cc:doc_jetbrains_ide_mcp_visible_tool_rpc_filter,
         cc:doc_mcp_get_server_details_command,
         cc:doc_mcp_list_configured_servers_command,
         cc:doc_plugin_init_scaffold_command,
@@ -49314,6 +49385,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_hook_command_runs_full_user_permissions_disclaimer,
         cc:doc_hook_disable_all_hooks_managed_hierarchy,
+        cc:doc_jetbrains_ide_mcp_server_transport_auth,
+        cc:doc_jetbrains_ide_server_network_interface_bind,
         cc:doc_large_codebase_settings_not_inherited_from_parent,
         cc:doc_legal_authentication_oauth_api_key_purpose,
         cc:doc_legal_credential_oauth_subscription_vs_api_key_developer_boundary,

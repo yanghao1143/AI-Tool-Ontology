@@ -4825,6 +4825,12 @@
 | doc_project_sandbox_pause_resume_fresh_clone | Session | Project cloud thread sandbox: pauses between turns; on resume failure it continues from a fresh clone and uncommitted changes may be lost | official-doc-derived | 官方 Projects 文档：云线程沙箱在回合之间暂停、线程继续时恢复；若沙箱无法恢复，线程从全新克隆继续，未提交改动可能丢失；长任务应及时提交并推送进行中的工作。该边界仅限云线程本地文件状态；数据库、外部 API 与部署等远程动作不在文件检查点覆盖范围内，仍由权限模式与权限规则约束。 |
 | doc_project_usage_limit_auto_continue_setting | 核心能力 | Project usage-limit auto-continue: thread or conversation resumes on quota reset by default; the project-wide General setting can disable it | official-doc-derived | 官方 Projects 文档：线程或项目对话触及五小时或周额度上限后等待，默认在额度重置后自动继续；Project settings > General 中的 Continue threads automatically when usage limits reset 可按整个项目关闭；关闭后需要在重置完成后向线程或对话发送消息才会继续。 |
 | doc_project_coordinator_model_separate | 模型与托管服务 | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | official-doc-derived | 官方 Projects 文档：Threads 设置决定新线程使用的模型与 effort；Coordinator 设置决定项目对话（统筹各线程的 Claude）所用模型。单个任务可在提示中要求使用其他模型，运行中的线程可通过其模型选择器切换；模型选择不授予仓库、网络或文件系统之外的额外权限。 |
+| doc_jetbrains_plugin_external_cli_boundary | PermissionBoundary | JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | official-doc-derived | JetBrains 插件在 IDE 集成终端内运行 claude 命令并连接，不自带 CLI 副本；须先单独安装 Claude Code CLI，插件在 claude 不在 PATH 时给出 Cannot launch Claude Code 通知；可在插件 Claude command 设置填写完整路径或 npx 启动命令。 |
+| doc_jetbrains_ide_mcp_server_transport_auth | 安全与许可边界 | 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | official-doc-derived | 插件激活时本地运行名为 ide 的内置 MCP 服务器，对 /mcp 隐藏且无需配置；监听操作系统分配的临时、不可配置端口，传输为未加密 ws://；每次 IDE 启动生成随机鉴权令牌写入 ~/.claude/ide/<port>.lock（设置 CLAUDE_CONFIG_DIR 时改写至其 ide/ 子目录），CLI 以 X-Claude-Code-Ide-Authorization 请求头呈现；loopback 下本地攻击者可同时读取流量与锁文件，TLS 在该场景不额外提供防护。 |
+| doc_jetbrains_ide_mcp_visible_tool_rpc_filter | Tool | IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | official-doc-derived | 服务器托管多个工具，但模型只可见只读的 mcp__ide__getDiagnostics（返回指定文件或活动编辑器的单文件 IDE 检查诊断）；打开 diff、读取选择等其余内部 RPC 仅供 CLI 自身 UI 使用，在进入模型工具列表前被过滤；JetBrains 插件不向模型暴露代码执行工具。 |
+| doc_jetbrains_ide_server_network_interface_bind | 安全与许可边界 | IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | official-doc-derived | 服务器绑定网卡由插件 Networking（Advanced）的 Accept connections from all network interfaces 控制；关闭时仅监听 127.0.0.1，其他主机不可达；开启后端口可被局域网访问，连接仍需锁文件令牌，但因传输为明文 ws://，会话流量与令牌在网络上明文传输；仅在 loopback 不通（如 WSL2 NAT 或远程 IDE）时开启，WSL2 优先使用 mirrored networking 以保持 loopback。 |
+| doc_jetbrains_remote_dev_plugin_host_install | IntegrationArtifact | JetBrains Remote Development：插件须安装在远程主机而非本地客户端 | official-doc-derived | 使用 JetBrains Remote Development 时，插件须通过远程主机的 Settings → Plugin (Host) 安装，不能安装在本地客户端机器上。 |
+| doc_jetbrains_acceptedits_config_file_execution_risk | PermissionBoundary | acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | official-doc-derived | 在 JetBrains IDE 中以 acceptEdits 权限模式运行时，Claude 可能修改可被 IDE 自动执行的配置文件；acceptEdits 与 auto 模式都会在工作目录内不经询问批准编辑（protected paths 除外），可能放大绕过 Bash 权限提示的风险；官方建议编辑使用 Manual 模式、仅配合可信提示并留意可修改文件范围。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14407,6 +14413,17 @@
 | Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads | 集成 | Project usage-limit auto-continue: thread or conversation resumes on quota reset by default; the project-wide General setting can disable it | official-public-docs |
 | Project model and context management: model choice delegated with context budget handling | 集成 | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | official-public-docs |
 | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | 依赖 | Claude Model / Managed Model Channel | official-public-docs |
+| JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | 集成 | surface_jetbrains_plugin | plugin runs external claude CLI; no bundled copy |
+| JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | 集成 | claude_code_cli | plugin runs external claude CLI; no bundled copy |
+| 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | 集成 | surface_jetbrains_plugin | builtin ide MCP server transport, ephemeral port, lock-file token |
+| 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | 集成 | doc_jetbrains_ide_mcp_visible_tool_rpc_filter | builtin ide MCP server transport, ephemeral port, lock-file token |
+| IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | 集成 | surface_jetbrains_plugin | only getDiagnostics visible; internal RPC filtered; no code-exec tool |
+| IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | 集成 | doc_jetbrains_diagnostic_sharing_get_diagnostics | only getDiagnostics visible; internal RPC filtered; no code-exec tool |
+| IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | 集成 | surface_jetbrains_plugin | bind interface loopback vs all-interfaces; cleartext LAN caveat |
+| IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | 受边界约束 | doc_jetbrains_ide_mcp_server_transport_auth | bind interface loopback vs all-interfaces; cleartext LAN caveat |
+| JetBrains Remote Development：插件须安装在远程主机而非本地客户端 | 集成 | surface_jetbrains_plugin | remote dev plugin installed on remote host, not local client |
+| acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 受边界约束 | perm_accept_edits | acceptEdits config-file auto-execution risk; prefer Manual mode |
+| acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 集成 | surface_jetbrains_plugin | acceptEdits config-file auto-execution risk; prefer Manual mode |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

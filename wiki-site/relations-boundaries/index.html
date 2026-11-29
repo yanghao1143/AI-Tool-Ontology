@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>4804</strong> 个实例、<strong>9577</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>4810</strong> 个实例、<strong>9588</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -17159,6 +17159,18 @@
 <td>official-doc-derived</td>
 <td>官方 Projects 文档：项目归属单一用户，beta 期没有组织级管控，不能与他人共享；线程只能属于创建它的那个项目，不能在项目间移动或复制，也不能迁出成为独立会话；两个项目不能合并。本机自行启动的会话不能直接加入项目，只能把其工作带入项目；项目触达本机的方式是经 Remote Control 在本机运行线程。</td>
 </tr>
+<tr>
+<td>doc_jetbrains_ide_mcp_server_transport_auth</td>
+<td>内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权</td>
+<td>official-doc-derived</td>
+<td>插件激活时本地运行名为 ide 的内置 MCP 服务器，对 /mcp 隐藏且无需配置；监听操作系统分配的临时、不可配置端口，传输为未加密 ws://；每次 IDE 启动生成随机鉴权令牌写入 ~/.claude/ide/<port>.lock（设置 CLAUDE_CONFIG_DIR 时改写至其 ide/ 子目录），CLI 以 X-Claude-Code-Ide-Authorization 请求头呈现；loopback 下本地攻击者可同时读取流量与锁文件，TLS 在该场景不额外提供防护。</td>
+</tr>
+<tr>
+<td>doc_jetbrains_ide_server_network_interface_bind</td>
+<td>IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网</td>
+<td>official-doc-derived</td>
+<td>服务器绑定网卡由插件 Networking（Advanced）的 Accept connections from all network interfaces 控制；关闭时仅监听 127.0.0.1，其他主机不可达；开启后端口可被局域网访问，连接仍需锁文件令牌，但因传输为明文 ws://，会话流量与令牌在网络上明文传输；仅在 loopback 不通（如 WSL2 NAT 或远程 IDE）时开启，WSL2 优先使用 mirrored networking 以保持 loopback。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -27171,6 +27183,12 @@
 <td>How Claude works on your screen：屏幕查看与操作工作流程</td>
 <td>official-public-documentation-entry</td>
 <td>官方 computer-use 文档：Claude 通过屏幕画面与界面元素定位并执行打开应用、点击、输入等操作；单会话约束、应用隐藏、截图降分辨率等边界由既有对应条目分别记录。</td>
+</tr>
+<tr>
+<td>doc_jetbrains_ide_mcp_visible_tool_rpc_filter</td>
+<td>IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤</td>
+<td>official-doc-derived</td>
+<td>服务器托管多个工具，但模型只可见只读的 mcp__ide__getDiagnostics（返回指定文件或活动编辑器的单文件 IDE 检查诊断）；打开 diff、读取选择等其余内部 RPC 仅供 CLI 自身 UI 使用，在进入模型工具列表前被过滤；JetBrains 插件不向模型暴露代码执行工具。</td>
 </tr>
 </tbody>
 </table>
@@ -84646,6 +84664,72 @@
 <td>依赖</td>
 <td>Claude Model / Managed Model Channel</td>
 <td>official-public-docs</td>
+</tr>
+<tr>
+<td>JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置</td>
+<td>集成</td>
+<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>plugin runs external claude CLI; no bundled copy</td>
+</tr>
+<tr>
+<td>JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>plugin runs external claude CLI; no bundled copy</td>
+</tr>
+<tr>
+<td>内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权</td>
+<td>集成</td>
+<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>builtin ide MCP server transport, ephemeral port, lock-file token</td>
+</tr>
+<tr>
+<td>内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权</td>
+<td>集成</td>
+<td>IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤</td>
+<td>builtin ide MCP server transport, ephemeral port, lock-file token</td>
+</tr>
+<tr>
+<td>IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤</td>
+<td>集成</td>
+<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>only getDiagnostics visible; internal RPC filtered; no code-exec tool</td>
+</tr>
+<tr>
+<td>IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤</td>
+<td>集成</td>
+<td>JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断</td>
+<td>only getDiagnostics visible; internal RPC filtered; no code-exec tool</td>
+</tr>
+<tr>
+<td>IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网</td>
+<td>集成</td>
+<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>bind interface loopback vs all-interfaces; cleartext LAN caveat</td>
+</tr>
+<tr>
+<td>IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网</td>
+<td>受边界约束</td>
+<td>内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权</td>
+<td>bind interface loopback vs all-interfaces; cleartext LAN caveat</td>
+</tr>
+<tr>
+<td>JetBrains Remote Development：插件须安装在远程主机而非本地客户端</td>
+<td>集成</td>
+<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>remote dev plugin installed on remote host, not local client</td>
+</tr>
+<tr>
+<td>acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界</td>
+<td>受边界约束</td>
+<td>acceptEdits 自动接受编辑模式</td>
+<td>acceptEdits config-file auto-execution risk; prefer Manual mode</td>
+</tr>
+<tr>
+<td>acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界</td>
+<td>集成</td>
+<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>acceptEdits config-file auto-execution risk; prefer Manual mode</td>
 </tr>
 </tbody>
 </table>
