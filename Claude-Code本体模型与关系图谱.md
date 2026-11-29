@@ -4984,6 +4984,10 @@
 | doc_cloud_session_delete_permanent_data_boundary | 安全与许可边界 | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | official-public-documentation | Deleting a session permanently removes the session and its data and cannot be undone. The action is available from the sidebar, session menu, or Archived tab after archiving. The boundary distinguishes permanent deletion from archiving; it does not describe recovery, backups, or retained audit copies. |
 | doc_queued_message_take_back_before_read | Session | Queued message recall before read: ✕ returns text to composer; once read it stays | official-public-documentation | A message sent while Claude is working queues until Claude reads it. Clicking ✕ recalls the queued message and returns its text to the message box for editing or resending. If Claude has already read the message, it remains in the conversation. |
 | doc_cli_cloud_session_handoff_one_way_boundary | 安全与许可边界 | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | official-public-documentation | From the CLI, session handoff is one-way: --teleport pulls a cloud session into the terminal, while an existing terminal session cannot be pushed to the cloud. The --cloud flag with a task description creates a new cloud session for the current repository. The boundary does not model model access, approval rules, or runner isolation. |
+| repo_qwen3_github | 仓库/分发制品 | QwenLM/Qwen3 Official GitHub Repository | open-weight-apache-2.0 | QwenLM/Qwen3 是 Qwen3 开源权重语言模型系列的官方 GitHub 仓库，承载 dense 与 MoE 模型的发布材料、示例、文档与讨论；与本体中 Qwen3 开放权重模型锚点关联，云端托管调用走 Model Studio / DashScope，分开建模。 |
+| repo_qwen_image_github | 仓库/分发制品 | QwenLM/Qwen-Image Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen-Image 是 Qwen 开放权重图像模型的官方 GitHub 仓库，覆盖 Qwen-Image 文生图与 Qwen-Image-Edit 图像编辑变体；20B MMDiT 图像基础模型强调复杂文字渲染与精确编辑。仓库与本体中百炼托管 Qwen 图像模型家族条目关联，本地开放权重与云端托管 API 分开记录。 |
+| model_qwen38_open_weights | 模型与托管服务 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) | open-weight-apache-2.0 | QwenLM/Qwen3.8 仓库聚合 Qwen3.5、Qwen3.6 与最新 Qwen3.8 开放模型系列；Qwen3.8 是首个面向开放发布的 Qwen-Max 级别模型，覆盖编程、专业工作、研究与长程智能体任务。支持通过 reasoning_effort 调节推理深度，并通过 preserve_thinking 保留历史消息中的推理上下文；权重经 Hugging Face 与 ModelScope 分发。 |
+| repo_qwen38_github | 仓库/分发制品 | QwenLM/Qwen3.8 Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen3.8 是 Qwen3.5、Qwen3.6、Qwen3.8 开放模型系列的官方 GitHub 仓库，发布系列说明、Issues 与 Discussions 协作入口；仓库与本体中对应开放权重模型锚点关联。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14946,6 +14950,13 @@
 | Queued message recall before read: ✕ returns text to composer; once read it stays | 集成 | Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue | 队列消息撤回挂载到既有队列消息行为锚点 |
 | class:SecurityBoundary | instance_of | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | 归类边：CLI 云会话移交方向边界 |
 | --cloud 云会话派发标志 | 受边界约束 | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | --cloud 派发标志受 CLI 单向移交方向边界约束 |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3 Official GitHub Repository |  |
+| QwenLM/Qwen3 Official GitHub Repository | 集成 | Qwen3 Open-Weight Model Series |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen-Image Official GitHub Repository |  |
+| QwenLM/Qwen-Image Official GitHub Repository | 集成 | Qwen Image Generation Family on Model Studio |  |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3.8 Official GitHub Repository |  |
+| QwenLM/Qwen3.8 Official GitHub Repository | 集成 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

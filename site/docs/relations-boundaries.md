@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4963** 个实例、**9957** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4967** 个实例、**9964** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2947,6 +2947,7 @@
 | model_gemini_36_flash | Gemini 3.6 Flash model family | proprietary-cloud-model-service | Gemini 3.6 Flash 上一代稳定 Flash 模型，在速度与多模态能力之间取得平衡，覆盖通用代理与日常任务；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。 |
 | model_qwq32b_open_weights | QwQ-32B Open-Weight Reasoning Model (Qwen) | open-weight-apache-2.0-verify-per-model-card | QwQ-32B 是 Qwen 系列的中型开放权重推理模型，基于 Qwen2.5 架构，在困难任务上通过思考与推理提升表现；模型卡记录约 32.5B 参数、131,072 token 上下文。开放权重条目与百炼托管调用服务分开建模。 |
 | model_qwen_image_family | Qwen Image Generation Family on Model Studio | proprietary-cloud-model-service | 阿里云百炼 Model Studio 托管的 Qwen 图像生成与编辑模型家族，官方模型列表覆盖 qwen-image-3.0-pro 等图像生成条目；文本或参考图像生成图像，并支持编辑与高分辨率输出。 |
+| model_qwen38_open_weights | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) | open-weight-apache-2.0 | QwenLM/Qwen3.8 仓库聚合 Qwen3.5、Qwen3.6 与最新 Qwen3.8 开放模型系列；Qwen3.8 是首个面向开放发布的 Qwen-Max 级别模型，覆盖编程、专业工作、研究与长程智能体任务。支持通过 reasoning_effort 调节推理深度，并通过 preserve_thinking 保留历史消息中的推理上下文；权重经 Hugging Face 与 ModelScope 分发。 |
 
 ## 仓库/分发制品
 
@@ -3020,6 +3021,9 @@
 | repo_qwen3_tts_github | QwenLM/Qwen3-TTS Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-TTS 是 Qwen3 开源语音合成（TTS）模型系列的官方 GitHub 仓库，覆盖语音克隆、语音设计、流式语音生成与自然语言语音控制；与本体中 Qwen-Audio 语音模型家族条目关联，托管语音调用走 Model Studio / DashScope。 |
 | repo_qwen3_vl_embedding_github | QwenLM/Qwen3-VL-Embedding Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-VL-Embedding 是 Qwen3 视觉向量嵌入与对应重排模型系列的官方 GitHub 仓库；与本体中 Qwen Embedding & Rerank 家族条目关联，托管嵌入与检索服务走 Model Studio / DashScope。 |
 | repo_qwen_code_action_github | QwenLM/qwen-code-action Official GitHub Repository | apache-2.0-verify-repository-license | QwenLM/qwen-code-action 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流与凭证最佳实践；用于追溯 ci_qwen_code_action 的公开实现来源。 |
+| repo_qwen3_github | QwenLM/Qwen3 Official GitHub Repository | open-weight-apache-2.0 | QwenLM/Qwen3 是 Qwen3 开源权重语言模型系列的官方 GitHub 仓库，承载 dense 与 MoE 模型的发布材料、示例、文档与讨论；与本体中 Qwen3 开放权重模型锚点关联，云端托管调用走 Model Studio / DashScope，分开建模。 |
+| repo_qwen_image_github | QwenLM/Qwen-Image Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen-Image 是 Qwen 开放权重图像模型的官方 GitHub 仓库，覆盖 Qwen-Image 文生图与 Qwen-Image-Edit 图像编辑变体；20B MMDiT 图像基础模型强调复杂文字渲染与精确编辑。仓库与本体中百炼托管 Qwen 图像模型家族条目关联，本地开放权重与云端托管 API 分开记录。 |
+| repo_qwen38_github | QwenLM/Qwen3.8 Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen3.8 是 Qwen3.5、Qwen3.6、Qwen3.8 开放模型系列的官方 GitHub 仓库，发布系列说明、Issues 与 Discussions 协作入口；仓库与本体中对应开放权重模型锚点关联。 |
 
 ## Channel
 
@@ -14505,6 +14509,13 @@
 | Queued message recall before read: ✕ returns text to composer; once read it stays | 集成 | Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue | 队列消息撤回挂载到既有队列消息行为锚点 |
 | class:SecurityBoundary | 归类为 | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | 归类边：CLI 云会话移交方向边界 |
 | --cloud 云会话派发标志 | 受边界约束 | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | --cloud 派发标志受 CLI 单向移交方向边界约束 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3 Official GitHub Repository |  |
+| QwenLM/Qwen3 Official GitHub Repository | 集成 | Qwen3 Open-Weight Model Series |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-Image Official GitHub Repository |  |
+| QwenLM/Qwen-Image Official GitHub Repository | 集成 | Qwen Image Generation Family on Model Studio |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3.8 Official GitHub Repository |  |
+| QwenLM/Qwen3.8 Official GitHub Repository | 集成 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
 
 ## 边界规则
 
