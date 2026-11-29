@@ -3412,6 +3412,13 @@
 | improvement_marketplace_add_same_name_replace_undo | 核心能力 | marketplace add 同名不同来源替换时说明如何撤销 | capability-derived | claude plugin marketplace add 在同名市场来自不同来源被替换时，说明替换情况以及如何撤销。 |
 | improvement_startup_refusal_force_login_named_credential | 核心能力 | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 | capability-derived | 托管设置要求登录方式或组织 UUID，同时配置了 API key、token 或 apiKeyHelper 时，启动拒绝说明所用凭证、设置位置与移除方式。 |
 | improvement_artifact_page_design_plan_in_page_title | 核心能力 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 | capability-derived | Artifact 页面改进：Claude 把设计计划写入页面而非回复，并使用已给对象的名称作为页面标题。 |
+| model_qwen3_open_weights | 模型与托管服务 | Qwen3 Open-Weight Model Series | open-weight-apache-2.0 | Qwen3 开源权重系列含 6 个 dense 模型（0.6B/1.7B/4B/8B/14B/32B）与 2 个 MoE 模型（30B-A3B、235B-A22B），混合思考/非思考模式，支持工具调用、MCP 与编码/智能体任务；与 DashScope 托管 API 服务分开建模。 |
+| model_qwen_vl_family | 模型与托管服务 | Qwen-VL Multimodal Model Family | mixed-open-or-commercial-model-service-verify-source | Qwen-VL 家族处理图像、视频等多模态输入；Model Studio 多模态对话端点（multimodal-generation/generation）提供 qwen3-vl-plus 等托管模型调用，开源版本权重在官方模型平台分发。 |
+| agent_sdk_qwen_agent | 代理 SDK | Qwen-Agent Framework | open-source-agent-framework-verify-repository | Qwen-Agent 封装工具调用模板与解析器，提供 Assistant 代理、内置工具、代码解释器、RAG 与 MCP 服务器配置；可对接 DashScope 端点或 OpenAI 兼容本地/自托管端点。 |
+| client_sdk_dashscope_python | 模型 Client SDK | DashScope Python SDK (`dashscope`) | official-client-sdk-verify-package | 官方 Python 客户端库，配置 API Key、workspace 与 region 后调用文本生成与多模态对话接口；支持 DashScope 专有端点与 OpenAI 兼容接入方式。 |
+| client_sdk_dashscope_java | 模型 Client SDK | DashScope Java SDK (`com.alibaba.dashscope`) | official-client-sdk-verify-package | 官方 Java 客户端库，提供 Generation 与 MultiModalConversation 等类调用文本与多模态模型；可通过 Protocol.HTTP 或 Constants.baseHttpApiUrl 配置地域端点。 |
+| surface_qwen_chat_web | Surface | Qwen Chat Web App (chat.qwen.ai) | organization-public-consumer-surface | Qwen 官方对话产品入口（chat.qwen.ai），提供 Qwen 模型的交互式聊天体验；与开发者 API、Model Studio 托管服务及开源权重自托管部署分开建模。 |
+| repo_qwen_github | 仓库/分发制品 | QwenLM/Qwen3 GitHub Repository | open-source-repository-verify-license-per-model-card | Qwen 官方 GitHub 组织下的 Qwen3 模型与相关开源项目仓库，承载开源权重发布、示例与工具链；API 托管调用走 Model Studio/DashScope，二者边界分开。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9133,6 +9140,21 @@
 | Managed settings non-editable deployment source boundary | 集成 | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 | 强制登录凭证冲突提示 |
 | Capability | instance_of | Artifact 页面把设计计划写入页面并复用已有命名作为标题 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Artifact 制品发布工具 | 暴露能力 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 | Artifact 页面内容改进 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen3 Open-Weight Model Series | 阿里云/Qwen 官方发布 Qwen3 开源权重系列。 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen-VL Multimodal Model Family | 阿里云 Model Studio 提供 Qwen-VL 多模态模型调用。 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen-Agent Framework | Qwen 官方提供 Qwen-Agent 代理开发框架。 |
+| Alibaba Cloud Model Studio · Qwen | offers | DashScope Python SDK (`dashscope`) | 阿里云提供 DashScope 官方 Python SDK。 |
+| Alibaba Cloud Model Studio · Qwen | offers | DashScope Java SDK (`com.alibaba.dashscope`) | 阿里云提供 DashScope 官方 Java SDK。 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen Chat Web App (chat.qwen.ai) | Qwen 官方对话入口 chat.qwen.ai。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3 Open-Weight Model Series | Model Studio 托管服务可调用 Qwen3 系列；开源权重与托管 API 为不同部署形态。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-VL Multimodal Model Family | 托管模型服务包含 Qwen-VL 多模态模型家族。 |
+| Qwen-Agent Framework | 依赖 | Qwen Model Service on DashScope / Model Studio | Qwen-Agent 通过 DashScope 或兼容端点调用 Qwen 模型服务。 |
+| Qwen-Agent Framework | 经由协议连通 | Model Context Protocol (MCP) | Qwen-Agent 支持以 MCP 配置文件接入外部 MCP 服务器工具。 |
+| DashScope Python SDK (`dashscope`) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | Python SDK 经 DashScope 端点调用 Qwen 模型服务。 |
+| DashScope Java SDK (`com.alibaba.dashscope`) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | Java SDK 经 DashScope 端点调用 Qwen 模型服务。 |
+| DashScope Python SDK (`dashscope`) | 集成 | DashScope Java SDK (`com.alibaba.dashscope`) | Python 与 Java 为同一 DashScope 服务的不同语言官方客户端实现。 |
+| QwenLM/Qwen3 GitHub Repository | 集成 | Qwen3 Open-Weight Model Series | GitHub 仓库承载 Qwen3 开源权重与相关开源制品。 |
+| Qwen Chat Web App (chat.qwen.ai) | 集成 | Qwen Model Service on DashScope / Model Studio | Qwen Chat 对话入口由 Qwen 模型服务提供后端能力。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

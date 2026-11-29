@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3391** 个实例、**5716** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3398** 个实例、**5731** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -240,6 +240,7 @@
 | doc_todo_tracker_class | TaskTracker 类：按任务 ID 维护待办映射并重渲染进度摘要 | official-doc-derived | 官方 todo-tracking 参考：应用监视流出的 TaskCreate 与 TaskUpdate tool_use 块，在示例 TaskTracker 类中按任务 ID 维护任务映射与待处理创建映射，每次变更重渲染进度摘要；摘要统计已完成与进行中任务，活动项显示 activeForm 而非 subject。该形状用于应用维护进度展示而非逐条记录事件；本条记录公开示例类结构边界，不收录内部实现算法细节。 |
 | doc_todo_create_output | TaskCreateOutput：TaskCreate 结构化输出类型（TypeScript；Python 为同形 dict） | official-doc-derived | 官方 todo-tracking 参考：分配的任务 ID 不在 TaskCreate 输入中；Claude Code 把每个工具的结构化输出放在携带 tool_result 块的用户消息 tool_use_result 字段。TaskCreate 的该对象在 TypeScript 工具输出类型下记为 TaskCreateOutput，Python 侧为同形状的普通 dict；跟踪器按 tool_use_id 配对 tool_result 块与 tool_use 调用，再从配对消息的 tool_use_result 读取 task.id。 |
 | agent_google_adk | Google Agent Development Kit (ADK) | open-source-agent-framework-verify-repository-license | Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。 |
+| agent_sdk_qwen_agent | Qwen-Agent Framework | open-source-agent-framework-verify-repository | Qwen-Agent 封装工具调用模板与解析器，提供 Assistant 代理、内置工具、代码解释器、RAG 与 MCP 服务器配置；可对接 DashScope 端点或 OpenAI 兼容本地/自托管端点。 |
 
 ## 模型 Client SDK
 
@@ -253,6 +254,8 @@
 | sdk_genai_csharp | Google GenAI SDK · C# (`Google.GenAI`) | official-package-verify-repository-license | .NET/C# 官方生产库 `Google.GenAI`，仓库 googleapis/dotnet-genai，`dotnet add package Google.GenAI`；GA 阶段推荐 .NET 接入库。 |
 | sdk_openai_python | OpenAI Python API library (`openai`) | apache-2.0-verify-package-metadata | 官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。 |
 | sdk_openai_typescript | OpenAI TypeScript / JavaScript API library (`openai`) | apache-2.0-verify-package-metadata | 官方 Node/TypeScript 与 JavaScript 库 `npm install openai`，从 OpenAPI 规范生成；支持 Node LTS、Deno、Bun、Cloudflare Workers 与 Edge Runtime；浏览器默认禁用以避免暴露 API 凭证。 |
+| client_sdk_dashscope_python | DashScope Python SDK (`dashscope`) | official-client-sdk-verify-package | 官方 Python 客户端库，配置 API Key、workspace 与 region 后调用文本生成与多模态对话接口；支持 DashScope 专有端点与 OpenAI 兼容接入方式。 |
+| client_sdk_dashscope_java | DashScope Java SDK (`com.alibaba.dashscope`) | official-client-sdk-verify-package | 官方 Java 客户端库，提供 Generation 与 MultiModalConversation 等类调用文本与多模态模型；可通过 Protocol.HTTP 或 Constants.baseHttpApiUrl 配置地域端点。 |
 
 ## 协议/标准
 
@@ -2008,6 +2011,8 @@
 | entry_2_1_332_foundry_default_sonnet_5_5_model | Microsoft Foundry default model changed to Sonnet 5.5: deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL | official-public-docs-derived | 2.1.332 changelog: the default model on Microsoft Foundry changed to Sonnet 5.5; deploy claude-sonnet-5-5, or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model. |
 | entry_2_1_332_gateway_builtin_model_list_sonnet_55_second | Gateway built-in model list: Sonnet 5.5 replaces Sonnet 4.5 as second model; Desktop starts on it where policy allows no Opus 4.6 | official-public-docs-derived | 2.1.332 changelog: the Claude apps gateway built-in model list updates Sonnet 5.5 to replace Sonnet 4.5 as its second model, and Claude Desktop starts on it where a policy allows no Opus 4.6. |
 | model_openai_realtime_models | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | proprietary-cloud-model-service | Realtime 语音模型在单一模型内处理与生成音频，支持自然对话、中断检测、上下文管理与工具调用委派；GPT-Live-1 支持全双工对话、语调节奏风格控制与长会话可靠性，可把深层推理与工具调用委派给后端文本模型。 |
+| model_qwen3_open_weights | Qwen3 Open-Weight Model Series | open-weight-apache-2.0 | Qwen3 开源权重系列含 6 个 dense 模型（0.6B/1.7B/4B/8B/14B/32B）与 2 个 MoE 模型（30B-A3B、235B-A22B），混合思考/非思考模式，支持工具调用、MCP 与编码/智能体任务；与 DashScope 托管 API 服务分开建模。 |
+| model_qwen_vl_family | Qwen-VL Multimodal Model Family | mixed-open-or-commercial-model-service-verify-source | Qwen-VL 家族处理图像、视频等多模态输入；Model Studio 多模态对话端点（multimodal-generation/generation）提供 qwen3-vl-plus 等托管模型调用，开源版本权重在官方模型平台分发。 |
 
 ## 仓库/分发制品
 
@@ -2035,6 +2040,7 @@
 | doc_sdk_migration_python_package_name | Claude Agent SDK Python 包 claude-agent-sdk（旧 claude-code-sdk） | mixed-source-verify-license | 官方迁移指南：Python 项目从 claude-code-sdk 迁移到 claude-agent-sdk；卸载旧包、安装新包，将 claude_code_sdk 导入替换为 claude_agent_sdk，并更新 requirements.txt 或 pyproject.toml。 |
 | doc_sdk_examples_minimal_demo_repository | Agent SDK example entrypoints: Hello World minimal TypeScript project, claude-agent-sdk-demos applications and Claude Cookbook Python recipes | official-public-docs-derived | Official SDK examples documentation routes complete runnable projects and guided recipes: the quickstart builds a first working TypeScript or Python bug-fixing agent; Hello World is a minimal TypeScript project to clone when starting from repo code; claude-agent-sdk-demos holds local-development demos from an email client to a multi-agent research system; and the Claude Cookbook Agent SDK series provides Python notebooks progressing from a one-liner research agent to multi-agent systems. This entry records only the public documentation-listed example entrypoints and their purpose, not inferred repository license or implementation detail. |
 | doc_mcp_mcp_json_direct_edit | .mcp.json direct edit: project MCP server configuration file format | official-public-docs-derived | The official quickstart allows editing .mcp.json directly to record project MCP servers; file location, schema and team sharing are subject to documented project configuration rules. |
+| repo_qwen_github | QwenLM/Qwen3 GitHub Repository | open-source-repository-verify-license-per-model-card | Qwen 官方 GitHub 组织下的 Qwen3 模型与相关开源项目仓库，承载开源权重发布、示例与工具链；API 托管调用走 Model Studio/DashScope，二者边界分开。 |
 
 ## Channel
 
@@ -2863,6 +2869,7 @@
 | doc_statusline_available_json_fields | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | official-public-docs-derived | 状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。 |
 | surface_google_ai_studio | Google AI Studio (ai.dev) | organization-public-web-console-entry | Google AI Studio 是面向开发者的 Web 试用与构建界面，可测试 Gemini 模型、比较提示与模型、导出代码，并在 Build 面板搭建 Web 应用；与 Agent Platform Studio 分属开发者与企业通道。 |
 | surface_gemini_code_assist | Gemini Code Assist agent mode (VS Code) | organization-ide-integration-entry | VS Code 中的 Gemini Code Assist agent mode 由 Gemini CLI 提供支持，仅开放部分 CLI 功能：MCP 服务器、`/memory` `/stats` `/tools` `/mcp` 命令、Yolo 模式、grep/终端/文件读写等内置工具、Web 搜索与 Web 提取。 |
+| surface_qwen_chat_web | Qwen Chat Web App (chat.qwen.ai) | organization-public-consumer-surface | Qwen 官方对话产品入口（chat.qwen.ai），提供 Qwen 模型的交互式聊天体验；与开发者 API、Model Studio 托管服务及开源权重自托管部署分开建模。 |
 
 ## Tool
 
@@ -8818,6 +8825,21 @@
 | Managed settings non-editable deployment source boundary | 集成 | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 | 强制登录凭证冲突提示 |
 | Capability | 归类为 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | Artifact 制品发布工具 | 暴露能力 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 | Artifact 页面内容改进 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3 Open-Weight Model Series | 阿里云/Qwen 官方发布 Qwen3 开源权重系列。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-VL Multimodal Model Family | 阿里云 Model Studio 提供 Qwen-VL 多模态模型调用。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Agent Framework | Qwen 官方提供 Qwen-Agent 代理开发框架。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | DashScope Python SDK (`dashscope`) | 阿里云提供 DashScope 官方 Python SDK。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | DashScope Java SDK (`com.alibaba.dashscope`) | 阿里云提供 DashScope 官方 Java SDK。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen Chat Web App (chat.qwen.ai) | Qwen 官方对话入口 chat.qwen.ai。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3 Open-Weight Model Series | Model Studio 托管服务可调用 Qwen3 系列；开源权重与托管 API 为不同部署形态。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-VL Multimodal Model Family | 托管模型服务包含 Qwen-VL 多模态模型家族。 |
+| Qwen-Agent Framework | 依赖 | Qwen Model Service on DashScope / Model Studio | Qwen-Agent 通过 DashScope 或兼容端点调用 Qwen 模型服务。 |
+| Qwen-Agent Framework | 经由协议连通 | Model Context Protocol (MCP) | Qwen-Agent 支持以 MCP 配置文件接入外部 MCP 服务器工具。 |
+| DashScope Python SDK (`dashscope`) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | Python SDK 经 DashScope 端点调用 Qwen 模型服务。 |
+| DashScope Java SDK (`com.alibaba.dashscope`) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | Java SDK 经 DashScope 端点调用 Qwen 模型服务。 |
+| DashScope Python SDK (`dashscope`) | 集成 | DashScope Java SDK (`com.alibaba.dashscope`) | Python 与 Java 为同一 DashScope 服务的不同语言官方客户端实现。 |
+| QwenLM/Qwen3 GitHub Repository | 集成 | Qwen3 Open-Weight Model Series | GitHub 仓库承载 Qwen3 开源权重与相关开源制品。 |
+| Qwen Chat Web App (chat.qwen.ai) | 集成 | Qwen Model Service on DashScope / Model Studio | Qwen Chat 对话入口由 Qwen 模型服务提供后端能力。 |
 
 ## 边界规则
 

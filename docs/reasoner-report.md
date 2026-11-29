@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3391 |
-| 原始关系 | 5716 |
+| 实例 | 3398 |
+| 原始关系 | 5731 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 6269 |
+| 警告 | 6289 |
 | 重复关系 | 0 |
-| 规则推导关系 | 439 |
+| 规则推导关系 | 445 |
 
 ## 类层级闭包
 
@@ -277,6 +277,8 @@
 | Cohere | offers | Cohere Model Service | vendor-offers-model-service |
 | Amazon Web Services · Bedrock / Nova | offers | Amazon Bedrock / Nova Model Service | vendor-offers-model-service |
 | OpenAI | offers | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | vendor-offers-model-service |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen3 Open-Weight Model Series | vendor-offers-model-service |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen-VL Multimodal Model Family | vendor-offers-model-service |
 | OpenAI GPT / Codex Model Service | communicates_with | OpenAI Codex Agent Surfaces | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
@@ -309,5 +311,3 @@
 | CLI 子进程调用模式（-p / JSON 输出） | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
 | CLI 子进程调用模式（-p / JSON 输出） | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | MCP 断线通知与自动重连放弃提示 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| MCP 断线通知与自动重连放弃提示 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| MCP 断线通知与自动重连放弃提示 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
