@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4913** 个实例、**9838** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4915** 个实例、**9844** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -399,6 +399,7 @@
 | entry_2_1_332_remote_control_session_id_restart | Remote Control 进程重启后本地 MCP 服务器不再看到新会话 ID | official-document-derived-entry | Remote Control 会话进程重启后，本地 MCP 服务器不再被分配新的会话 ID。 |
 | entry_2_1_332_mcp_reconnect_disable_all_builtin_off | /mcp reconnect all 与 disable all 不再计入账号未启用的内置服务器 | official-document-derived-entry | 两条命令统计服务器时不再包含账号未开启的内置服务器。 |
 | proto_openai_realtime_transport | Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界） | proprietary-cloud-api-surface | Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。 |
+| doc_mcp_root_schema_combinator_flatten | MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 | official-public-docs-derived | 官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。 |
 
 ## 协议 SDK 实现
 
@@ -2419,6 +2420,7 @@
 | env_mcp_oauth_callback_port | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | official-doc-derived | 官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。 |
 | cap_chrome_native_host_computer_name_labeling | Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 | official-changelog-derived-entry | Changelog 2.1.332：Claude in Chrome 的原生消息宿主上报计算机名称；已连接浏览器按计算机标注，而不是通用的 Browser 1 / Browser 2。该条目只记录浏览器识别标签行为，不涉及站点权限、认证或设备凭据。 |
 | cap_background_shell_command_time_limit | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | official-changelog-derived-entry | Changelog：后台 Bash 与 PowerShell 命令按 run_in_background 配置的 timeout 停止；默认 30 分钟，最大 2 小时；命令被停止时 Claude 会收到通知。该生命周期时限区别于内存压力回收机制，也不同于 MCP serve 的 backgroundOutputPath 输出路径。 |
+| doc_mcp_declared_elicitation_form_url_modes | MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | official-public-docs-derived | 官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。 |
 
 ## 安全与许可边界
 
@@ -14339,6 +14341,12 @@
 | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | Bash Shell 命令执行工具 | 后台 Bash 命令时限与停止通知 |
 | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | PowerShell 原生命令工具 | 后台 PowerShell 命令时限与停止通知 |
 | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | Background session 后台会话 | 后台会话生命周期衔接 |
+| class:Protocol | 归类为 | MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 |  |
+| class:Capability | 归类为 | MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 |  |
+| MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 | 集成 | Model Context Protocol (MCP) | MCP 协议接入面内的 schema 组合子规则 |
+| MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 | 集成 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | 同属工具 input_schema 校验家族；无效根组合子压平后与无效 schema 排除规则区分 |
+| MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | 集成 | Model Context Protocol (MCP) | 客户端 MCP 连接能力声明 |
+| MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | 集成 | MCP bareElicitationCapability 配置项（URL 提示兼容） | 裸 elicitation 声明与 form/url 模式声明的兼容对照 |
 
 ## 边界规则
 

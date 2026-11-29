@@ -5229,6 +5229,18 @@ cc:doc_mcp_config_scope_name_conflict_warning a cc:Capability ;
     cc:rel_integrates_with cc:doc_mcp_project_server_trust_approvals ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
+cc:doc_mcp_declared_elicitation_form_url_modes a cc:Capability ;
+    rdfs:label "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式" ;
+    rdfs:comment "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。" ;
+    cc:attribute_concept "MCP declared elicitation form and url client capability modes" ;
+    cc:attribute_source_page "mcp" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "客户端 MCP 连接能力声明",
+        "裸 elicitation 声明与 form/url 模式声明的兼容对照" ;
+    cc:rel_integrates_with cc:mcp_bare_elicitation_capability,
+        cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
 cc:doc_mcp_get_server_details_command a cc:Tool ;
     rdfs:label "claude mcp get: details for one configured MCP server" ;
     rdfs:comment "The get command returns details for a named server. Detail output redacts credential-like text and omits the expanded server URL when it can carry secrets." ;
@@ -5350,6 +5362,18 @@ cc:doc_mcp_reserved_builtin_server_name_warning a cc:Capability ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mcp_connection_status ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_root_schema_combinator_flatten a cc:Protocol ;
+    rdfs:label "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明" ;
+    rdfs:comment "官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。" ;
+    cc:attribute_concept "MCP root-level JSON Schema combinator flattening boundary" ;
+    cc:attribute_source_page "mcp" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "MCP 协议接入面内的 schema 组合子规则",
+        "同属工具 input_schema 校验家族；无效根组合子压平后与无效 schema 排除规则区分" ;
+    cc:rel_integrates_with cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
+        cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:doc_mcp_serve_background_output_path a cc:Capability ;
@@ -29014,13 +29038,6 @@ cc:mcp_app_ui_resource a cc:Protocol ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_list_mcp_resources .
 
-cc:mcp_bare_elicitation_capability a cc:Capability ;
-    rdfs:label "MCP bareElicitationCapability 配置项（URL 提示兼容）" ;
-    rdfs:comment "2025-11-25 协议 MCP 服务器 URL 提示（如登录）；升级后服务器无法连接时，在其 MCP 配置条目加 bareElicitationCapability: true" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mcp_protocol .
-
 cc:mcp_cmd_remove a cc:Tool ;
     rdfs:label "claude mcp remove 服务器移除命令" ;
     rdfs:comment "实验结束后按名称从配置移除 MCP 服务器；与 add 命令对应" ;
@@ -35043,17 +35060,6 @@ cc:doc_error_image_size_dimension_limits a cc:Tool ;
     cc:rel_constrained_by cc:doc_error_image_resize_failure_decode_boundary ;
     cc:source "https://code.claude.com/docs/en/errors.md" .
 
-cc:doc_error_mcp_tool_invalid_input_schema_exclusion a cc:Protocol ;
-    rdfs:label "MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除" ;
-    rdfs:comment "官方错误参考：请求中工具声明的 input_schema 未通过 API JSON Schema 校验时会拒绝整个请求；有效模式为 JSON Schema draft 2020-12，顶层属性名须匹配 ^[a-zA-Z0-9_.-]{1,64}$。Claude Code 加载服务器工具时会排除这类无效 schema 工具；仍触发时可检查功能标志到达状态、$schema 方言，或禁用对应 MCP 服务器并修复工具 schema。" ;
-    cc:attribute_boundary "记录公开 schema 标准、命名模式与排除行为；不收录 MCP 服务器内部实现、私有工具定义或未发布协议扩展。" ;
-    cc:attribute_concept "MCP tool input schema validation exclusion" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log ;
-    cc:source "https://code.claude.com/docs/en/errors.md",
-        "https://code.claude.com/docs/en/mcp.md" .
-
 cc:doc_error_pdf_attachment_pages_size_password_render_dependency a cc:Tool ;
     rdfs:label "PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖" ;
     rdfs:comment "官方错误参考：PDF 附件可能因超过 100 页或 20MB、密码保护或文件无效而无法处理；页面范围读取需要 pdftoppm，缺少时提示安装 poppler-utils。恢复方式为用 Read 读取页面范围、用 pdftotext 等工具提取文本后按路径引用，或移除密码/从源应用重新导出有效 PDF。" ;
@@ -39807,6 +39813,13 @@ cc:mcp_always_load_false a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
 
+cc:mcp_bare_elicitation_capability a cc:Capability ;
+    rdfs:label "MCP bareElicitationCapability 配置项（URL 提示兼容）" ;
+    rdfs:comment "2025-11-25 协议 MCP 服务器 URL 提示（如登录）；升级后服务器无法连接时，在其 MCP 配置条目加 bareElicitationCapability: true" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mcp_protocol .
+
 cc:mcp_env_discovery_cache_ttl_s a cc:Capability ;
     rdfs:label "MCP_DISCOVERY_CACHE_TTL_S 环境变量" ;
     rdfs:comment "环境变量：未刷新即复用发现缓存条目的秒数（默认 900）；启动时条目超龄仍可复用但后台刷新；超过 MCP_DISCOVERY_CACHE_MAX_STALE_S 后丢弃。" ;
@@ -42622,6 +42635,17 @@ cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:doc_error_mcp_tool_invalid_input_schema_exclusion a cc:Protocol ;
+    rdfs:label "MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除" ;
+    rdfs:comment "官方错误参考：请求中工具声明的 input_schema 未通过 API JSON Schema 校验时会拒绝整个请求；有效模式为 JSON Schema draft 2020-12，顶层属性名须匹配 ^[a-zA-Z0-9_.-]{1,64}$。Claude Code 加载服务器工具时会排除这类无效 schema 工具；仍触发时可检查功能标志到达状态、$schema 方言，或禁用对应 MCP 服务器并修复工具 schema。" ;
+    cc:attribute_boundary "记录公开 schema 标准、命名模式与排除行为；不收录 MCP 服务器内部实现、私有工具定义或未发布协议扩展。" ;
+    cc:attribute_concept "MCP tool input schema validation exclusion" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log ;
+    cc:source "https://code.claude.com/docs/en/errors.md",
+        "https://code.claude.com/docs/en/mcp.md" .
 
 cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log a cc:Protocol ;
     rdfs:label "MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用" ;
@@ -48608,6 +48632,7 @@ cc:Protocol a owl:Class ;
         cc:doc_mcp_project_dir_server_environment,
         cc:doc_mcp_remote_http_server,
         cc:doc_mcp_remote_sse_server,
+        cc:doc_mcp_root_schema_combinator_flatten,
         cc:doc_mcp_roots_list_changed_notification,
         cc:doc_mcp_server_scope_all_projects,
         cc:doc_mcp_task_author_capability_negotiation,
@@ -49236,31 +49261,6 @@ cc:Plugin a owl:Class ;
         cc:setting_plugin_suggestion_marketplaces,
         cc:setting_plugin_trust_message .
 
-cc:mcp_protocol a cc:Protocol ;
-    rdfs:label "Model Context Protocol (MCP)" ;
-    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
-    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
-    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
-    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
-    cc:licenseStatus "open-standard-license-transition" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
-        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
-    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
-    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
-        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
-        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
-        cc:doc_env_mcp_local_connection_batch_size,
-        cc:doc_env_mcp_remote_connection_batch_size,
-        cc:env_mcp_allowlist_environment,
-        cc:env_mcp_auto_background_ms,
-        cc:env_mcp_disable_task_background,
-        cc:env_mcp_tool_idle_timeout ;
-    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
-        "https://pypi.org/project/mcp/1.7.0/" .
-
 cc:ModelService a owl:Class ;
     rdfs:label "模型与托管服务" ;
     cc:rel_instance_of cc:agent_antigravity_managed,
@@ -49406,6 +49406,31 @@ cc:ModelService a owl:Class ;
         cc:provider_mantle,
         cc:provider_opus55,
         cc:review_third_party_provider_requires_claude_org .
+
+cc:mcp_protocol a cc:Protocol ;
+    rdfs:label "Model Context Protocol (MCP)" ;
+    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
+    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
+    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
+    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
+    cc:licenseStatus "open-standard-license-transition" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
+        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
+    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
+    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
+        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
+        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
+        cc:doc_env_mcp_local_connection_batch_size,
+        cc:doc_env_mcp_remote_connection_batch_size,
+        cc:env_mcp_allowlist_environment,
+        cc:env_mcp_auto_background_ms,
+        cc:env_mcp_disable_task_background,
+        cc:env_mcp_tool_idle_timeout ;
+    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
+        "https://pypi.org/project/mcp/1.7.0/" .
 
 cc:boundary_permission_sandbox a cc:SecurityBoundary ;
     rdfs:label "权限与沙箱边界" ;
@@ -51689,6 +51714,7 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_automatic_reconnection_backoff,
         cc:doc_mcp_config_hidden_whitespace_warning,
         cc:doc_mcp_config_scope_name_conflict_warning,
+        cc:doc_mcp_declared_elicitation_form_url_modes,
         cc:doc_mcp_missing_env_var_warning,
         cc:doc_mcp_oauth_metadata_override,
         cc:doc_mcp_oauth_preconfigured_client,

@@ -68148,6 +68148,34 @@
         "max_timeout_hours": 2,
         "scope": "background shell lifecycle"
       }
+    },
+    {
+      "id": "doc_mcp_root_schema_combinator_flatten",
+      "class": "Protocol",
+      "label": "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "source_page": "mcp",
+        "concept": "MCP root-level JSON Schema combinator flattening boundary"
+      }
+    },
+    {
+      "id": "doc_mcp_declared_elicitation_form_url_modes",
+      "class": "Capability",
+      "label": "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "source_page": "mcp",
+        "concept": "MCP declared elicitation form and url client capability modes"
+      }
     }
   ],
   "relations": [
@@ -156704,6 +156732,60 @@
       "target_id": "bg_session",
       "target_label": "Background session 后台会话",
       "channel_or_note": "后台会话生命周期衔接"
+    },
+    {
+      "source_id": "class:Protocol",
+      "source_label": "class:Protocol",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mcp_root_schema_combinator_flatten",
+      "target_label": "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mcp_declared_elicitation_form_url_modes",
+      "target_label": "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_mcp_root_schema_combinator_flatten",
+      "source_label": "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "MCP 协议接入面内的 schema 组合子规则"
+    },
+    {
+      "source_id": "doc_mcp_root_schema_combinator_flatten",
+      "source_label": "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_error_mcp_tool_invalid_input_schema_exclusion",
+      "target_label": "MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除",
+      "channel_or_note": "同属工具 input_schema 校验家族；无效根组合子压平后与无效 schema 排除规则区分"
+    },
+    {
+      "source_id": "doc_mcp_declared_elicitation_form_url_modes",
+      "source_label": "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "客户端 MCP 连接能力声明"
+    },
+    {
+      "source_id": "doc_mcp_declared_elicitation_form_url_modes",
+      "source_label": "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_bare_elicitation_capability",
+      "target_label": "MCP bareElicitationCapability 配置项（URL 提示兼容）",
+      "channel_or_note": "裸 elicitation 声明与 form/url 模式声明的兼容对照"
     }
   ],
   "boundaries": [

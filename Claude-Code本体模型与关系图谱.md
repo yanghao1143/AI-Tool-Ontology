@@ -4932,6 +4932,10 @@
 | env_mcp_client_secret | 核心能力 | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | official-doc-derived | 官方 env-vars 文档：为需要预配置凭证的 MCP 服务器提供 OAuth client secret；配合 --client-secret 可避免添加服务器时的交互式密钥提示。该变量仅承载接入凭证配置，不等同于服务器授权认证结果。 |
 | env_mcp_discovery_cache_strikes | 核心能力 | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | official-doc-derived | 官方 env-vars 文档：启动时若发现缓存条目老于 MCP_DISCOVERY_CACHE_TTL_S，Claude Code 在后台刷新；该变量设定连续刷新失败多少次后丢弃缓存条目，并在下一次启动直连服务器，默认 1。网络偶发断线时可调高，避免一次刷新失败即丢弃条目；要求 Claude Code v2.1.238 或更高版本。 |
 | env_mcp_oauth_callback_port | 核心能力 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | official-doc-derived | 官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。 |
+| cap_chrome_native_host_computer_name_labeling | 核心能力 | Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 | official-changelog-derived-entry | Changelog 2.1.332：Claude in Chrome 的原生消息宿主上报计算机名称；已连接浏览器按计算机标注，而不是通用的 Browser 1 / Browser 2。该条目只记录浏览器识别标签行为，不涉及站点权限、认证或设备凭据。 |
+| cap_background_shell_command_time_limit | 核心能力 | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | official-changelog-derived-entry | Changelog：后台 Bash 与 PowerShell 命令按 run_in_background 配置的 timeout 停止；默认 30 分钟，最大 2 小时；命令被停止时 Claude 会收到通知。该生命周期时限区别于内存压力回收机制，也不同于 MCP serve 的 backgroundOutputPath 输出路径。 |
+| doc_mcp_root_schema_combinator_flatten | 协议/标准 | MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 | official-public-docs-derived | 官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。 |
+| doc_mcp_declared_elicitation_form_url_modes | 核心能力 | MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | official-public-docs-derived | 官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14769,6 +14773,18 @@
 | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 依赖 | MCP_DISCOVERY_CACHE_TTL_S 环境变量 | 失败阈值与缓存 TTL 刷新规则配套 |
 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | Model Context Protocol (MCP) | MCP OAuth 本地回调连接配置 |
 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 预配置凭证服务器回调端口配置通道 |
+| Capability | instance_of | Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 |  |
+| Capability | instance_of | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude |  |
+| Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 | 集成 | Claude in Chrome 浏览器集成 | Chrome 集成浏览器识别标签能力 |
+| 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | Bash Shell 命令执行工具 | 后台 Bash 命令时限与停止通知 |
+| 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | PowerShell 原生命令工具 | 后台 PowerShell 命令时限与停止通知 |
+| 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | Background session 后台会话 | 后台会话生命周期衔接 |
+| class:Protocol | instance_of | MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 |  |
+| class:Capability | instance_of | MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 |  |
+| MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 | 集成 | Model Context Protocol (MCP) | MCP 协议接入面内的 schema 组合子规则 |
+| MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 | 集成 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 | 同属工具 input_schema 校验家族；无效根组合子压平后与无效 schema 排除规则区分 |
+| MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | 集成 | Model Context Protocol (MCP) | 客户端 MCP 连接能力声明 |
+| MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | 集成 | MCP bareElicitationCapability 配置项（URL 提示兼容） | 裸 elicitation 声明与 form/url 模式声明的兼容对照 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

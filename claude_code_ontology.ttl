@@ -24597,6 +24597,26 @@
     rdfs:comment "官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。" ;
     :licenseStatus "official-doc-derived" .
 
+:cap_chrome_native_host_computer_name_labeling a :Capability ;
+    rdfs:label "Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注" ;
+    rdfs:comment "Changelog 2.1.332：Claude in Chrome 的原生消息宿主上报计算机名称；已连接浏览器按计算机标注，而不是通用的 Browser 1 / Browser 2。该条目只记录浏览器识别标签行为，不涉及站点权限、认证或设备凭据。" ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:cap_background_shell_command_time_limit a :Capability ;
+    rdfs:label "后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude" ;
+    rdfs:comment "Changelog：后台 Bash 与 PowerShell 命令按 run_in_background 配置的 timeout 停止；默认 30 分钟，最大 2 小时；命令被停止时 Claude 会收到通知。该生命周期时限区别于内存压力回收机制，也不同于 MCP serve 的 backgroundOutputPath 输出路径。" ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:doc_mcp_root_schema_combinator_flatten a :Protocol ;
+    rdfs:label "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明" ;
+    rdfs:comment "官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mcp_declared_elicitation_form_url_modes a :Capability ;
+    rdfs:label "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式" ;
+    rdfs:comment "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -54092,3 +54112,39 @@
 
 :env_mcp_oauth_callback_port :integrates_with :doc_mcp_oauth_preconfigured_client ;
     :relationNote "预配置凭证服务器回调端口配置通道" .
+
+:class:Capability :instance_of :cap_chrome_native_host_computer_name_labeling ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_background_shell_command_time_limit ;
+    :relationNote "" .
+
+:cap_chrome_native_host_computer_name_labeling :integrates_with :chrome_integration ;
+    :relationNote "Chrome 集成浏览器识别标签能力" .
+
+:cap_background_shell_command_time_limit :integrates_with :tool_bash ;
+    :relationNote "后台 Bash 命令时限与停止通知" .
+
+:cap_background_shell_command_time_limit :integrates_with :tool_powershell ;
+    :relationNote "后台 PowerShell 命令时限与停止通知" .
+
+:cap_background_shell_command_time_limit :integrates_with :bg_session ;
+    :relationNote "后台会话生命周期衔接" .
+
+:class:Protocol :instance_of :doc_mcp_root_schema_combinator_flatten ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mcp_declared_elicitation_form_url_modes ;
+    :relationNote "" .
+
+:doc_mcp_root_schema_combinator_flatten :integrates_with :mcp_protocol ;
+    :relationNote "MCP 协议接入面内的 schema 组合子规则" .
+
+:doc_mcp_root_schema_combinator_flatten :integrates_with :doc_error_mcp_tool_invalid_input_schema_exclusion ;
+    :relationNote "同属工具 input_schema 校验家族；无效根组合子压平后与无效 schema 排除规则区分" .
+
+:doc_mcp_declared_elicitation_form_url_modes :integrates_with :mcp_protocol ;
+    :relationNote "客户端 MCP 连接能力声明" .
+
+:doc_mcp_declared_elicitation_form_url_modes :integrates_with :mcp_bare_elicitation_capability ;
+    :relationNote "裸 elicitation 声明与 form/url 模式声明的兼容对照" .
