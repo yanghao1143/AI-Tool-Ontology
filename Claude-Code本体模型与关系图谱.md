@@ -5172,6 +5172,11 @@
 | env_node_extra_ca_certs | 核心能力 | NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量 | official-public-documentation-entry | 官方企业网络配置：NODE_EXTRA_CA_CERTS 指向自定义 CA 证书 PEM 文件，用于补充 TLS 信任链；它与 CLAUDE_CODE_CERT_STORE 分工不同，后者只选择系统证书库或内置 CA 的信任来源。边界：不绕过证书校验，不收录证书内部结构、私钥或签名材料。 |
 | doc_network_proxy_exclusion_socks_basicauth_boundary | 安全与许可边界 | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 | official-public-documentation-entry | 官方网络配置：NO_PROXY 以空格或逗号分隔主机条目，`*` 表示所有请求绕过代理；Claude Code 不支持 SOCKS 代理。代理要求基本认证时可把用户名和密码放入代理 URL，但官方警告不要在脚本中硬编码密码，应改用环境变量或安全凭证存储。边界：只记录配置口径与凭证保护要求，不提供密码、密钥或绕过认证的步骤。 |
 | doc_network_required_outbound_hosts_policy | 安全与许可边界 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | official-public-documentation-entry | 官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、*.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、*-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。 |
+| doc_stream_first_byte_deadline_mechanism | 核心能力 | 首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围 | official-doc-derived | 官方网络配置文档：first-byte deadline 在请求发出后未收到任何响应头时中止请求；覆盖直连 Anthropic API 与 Claude Platform on AWS（含经 HTTPS 代理），当 ANTHROPIC_BASE_URL 或 ANTHROPIC_AWS_BASE_URL 将路由交给网关时不运行；Bedrock 需显式开关，Google Cloud Agent Platform 与 Microsoft Foundry 不运行。该定时器触发时响应尚未开始，不保留部分输出。条目只记录公开覆盖矩阵与边界，不收录内部重试调度算法。 |
+| doc_stream_event_level_watchdog | 核心能力 | 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | official-doc-derived | 官方网络配置文档：event-level watchdog 在响应事件无法解析时中止流；适用于每一个提供商。非 Bedrock 通道上，到达字节（含 keep-alive ping）会在有限窗口内重置该看门狗：字节约每 10 秒到达时约 5 分钟，网关 15 秒 ping 下约 7.5 分钟；Bedrock 上到达字节不会重置事件级看门狗。条目只记录公开重置规则与适用范围，不收录流解析内部实现。 |
+| doc_stream_byte_level_watchdog | 核心能力 | 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | official-doc-derived | 官方网络配置文档：byte-level watchdog 在线路上无任何字节到达（包括 SSE keep-alive ping）时中止流；覆盖直连 Anthropic API、Claude Platform on AWS 与网关连接（含自定义 ANTHROPIC_BASE_URL），Bedrock 需显式开关；Google Cloud Agent Platform 与 Microsoft Foundry 不运行。在 Bedrock 上字节级看门狗替换体空闲超时，而非与之并行运行。条目只记录公开覆盖与替换关系，不收录底层连接状态机细节。 |
+| doc_stream_body_idle_timeout | 核心能力 | 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | official-doc-derived | 官方网络配置文档：body idle timeout 在无字节到达（含等待响应头期间）时触发；适用于直连 API、Platform 与 Bedrock 显式开关之外的提供商通道，除非 API_FORCE_IDLE_TIMEOUT 改变其行为。体空闲超时与各看门狗独立运行：要延长流停顿窗口，必须分别调高或关闭看门狗阈值，不能只调整其中一处。条目只记录公开超时归属与独立性边界。 |
+| doc_fast_mode_availability_check_direct_egress | 核心能力 | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | official-doc-derived | 官方网络配置文档：当会话经由 ANTHROPIC_BASE_URL 设置的 LLM 网关访问时，fast mode 可用性检查仍发往 api.anthropic.com，并走已配置的任意 HTTP 代理，不发往网关。组织代理/防火墙清单需为此保留该主机可达；条目只记录公开路由边界，不收录检查请求内部鉴权或灰度判定字段。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15627,6 +15632,24 @@
 | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | 代理排除清单附着到既有代理环境变量条目 |
 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | 受边界约束 | 网络与外部服务边界 | 出站主机放行策略受网络与外部服务边界约束 |
 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | 必需主机清单与既有代理变量配置关联 |
+| class:Capability | instance_of | 首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围 | official network-config documentation |
+| 首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围 | 集成 | CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时 | official network-config documentation |
+| 首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| class:Capability | instance_of | 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | official network-config documentation |
+| 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | 集成 | CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试） | official network-config documentation |
+| 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | 集成 | CLAUDE_STREAM_IDLE_TIMEOUT_MS 环境变量 | official network-config documentation |
+| 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| class:Capability | instance_of | 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | official network-config documentation |
+| 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | 集成 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | official network-config documentation |
+| 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | 集成 | `CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒） | official network-config documentation |
+| 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| class:Capability | instance_of | 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | official network-config documentation |
+| 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | 集成 | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 | official network-config documentation |
+| 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| class:Capability | instance_of | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | official network-config documentation |
+| Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 集成 | Remote 会话 Fast mode（host 设置或 /fast） | official network-config documentation |
+| Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 集成 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | official network-config documentation |
+| Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

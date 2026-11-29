@@ -4337,6 +4337,20 @@ cc:doc_extension_skill_overrides_description_context a cc:Capability ;
     cc:rel_integrates_with cc:skill_model_override ;
     cc:source "https://code.claude.com/docs/en/features-overview" .
 
+cc:doc_fast_mode_availability_check_direct_egress a cc:Capability ;
+    rdfs:label "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关" ;
+    rdfs:comment "官方网络配置文档：当会话经由 ANTHROPIC_BASE_URL 设置的 LLM 网关访问时，fast mode 可用性检查仍发往 api.anthropic.com，并走已配置的任意 HTTP 代理，不发往网关。组织代理/防火墙清单需为此保留该主机可达；条目只记录公开路由边界，不收录检查请求内部鉴权或灰度判定字段。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T22:37:16Z" ;
+    cc:attribute_source_section "network-config cloud provider and LLM gateway routing" ;
+    cc:attribute_topic "fast mode availability check direct egress bypasses gateway" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official network-config documentation" ;
+    cc:note_integrates_with "official network-config documentation" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:doc_network_required_outbound_hosts_policy,
+        cc:feat_fast_mode_remote ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
+
 cc:doc_feature_availability_provider_subscription a cc:Capability ;
     rdfs:label "Feature availability by authentication provider and subscription tier" ;
     rdfs:comment "Authentication and provider determine which features Claude Code can reach. Core CLI/Agent SDK, VS Code and JetBrains extensions, subagents, hooks, commands, skills, CLAUDE.md memory, plugins, MCP servers, checkpoints, sandboxing, workflows, OpenTelemetry metrics and managed settings are available across providers; claude.ai-sourced MCP connectors, tool search, subagent backend choice, some commands and voice depend on provider or model. Cloud sessions, mobile, Desktop, cloud scheduled tasks, Ultrareview, Code Review, PR Steward, Approvals, Remote Control, Chrome extension, Computer use, artifacts and voice dictation require a claude.ai subscription or a specific plan. This matrix records availability only, not a provider capability ranking." ;
@@ -6540,18 +6554,6 @@ cc:doc_network_proxy_exclusion_socks_basicauth_boundary a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_constrained_by "代理排除、传输协议与凭证保护受网络边界约束" ;
     cc:note_integrates_with "代理排除清单附着到既有代理环境变量条目" ;
-    cc:rel_constrained_by cc:boundary_network ;
-    cc:rel_integrates_with cc:doc_network_https_proxy_variable ;
-    cc:source "https://code.claude.com/docs/en/network-config" .
-
-cc:doc_network_required_outbound_hosts_policy a cc:SecurityBoundary ;
-    rdfs:label "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN" ;
-    rdfs:comment "官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、*.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、*-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。" ;
-    cc:attribute_area "network allowlist" ;
-    cc:attribute_surface "enterprise proxy and firewall" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "出站主机放行策略受网络与外部服务边界约束" ;
-    cc:note_integrates_with "必需主机清单与既有代理变量配置关联" ;
     cc:rel_constrained_by cc:boundary_network ;
     cc:rel_integrates_with cc:doc_network_https_proxy_variable ;
     cc:source "https://code.claude.com/docs/en/network-config" .
@@ -10340,6 +10342,33 @@ cc:doc_steward_spend_cap_and_monthly_limit_pause a cc:CodingAgent ;
     cc:rel_integrates_with cc:doc_steward_repository_start_option_modes ;
     cc:source "https://code.claude.com/docs/en/pr-steward-setup.md" .
 
+cc:doc_stream_body_idle_timeout a cc:Capability ;
+    rdfs:label "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立" ;
+    rdfs:comment "官方网络配置文档：body idle timeout 在无字节到达（含等待响应头期间）时触发；适用于直连 API、Platform 与 Bedrock 显式开关之外的提供商通道，除非 API_FORCE_IDLE_TIMEOUT 改变其行为。体空闲超时与各看门狗独立运行：要延长流停顿窗口，必须分别调高或关闭看门狗阈值，不能只调整其中一处。条目只记录公开超时归属与独立性边界。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T22:37:16Z" ;
+    cc:attribute_source_section "network-config streaming idle watchdogs" ;
+    cc:attribute_topic "body idle timeout provider scope and independence from watchdogs" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official network-config documentation" ;
+    cc:note_integrates_with "official network-config documentation" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:env_api_force_idle_timeout ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
+
+cc:doc_stream_byte_level_watchdog a cc:Capability ;
+    rdfs:label "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时" ;
+    rdfs:comment "官方网络配置文档：byte-level watchdog 在线路上无任何字节到达（包括 SSE keep-alive ping）时中止流；覆盖直连 Anthropic API、Claude Platform on AWS 与网关连接（含自定义 ANTHROPIC_BASE_URL），Bedrock 需显式开关；Google Cloud Agent Platform 与 Microsoft Foundry 不运行。在 Bedrock 上字节级看门狗替换体空闲超时，而非与之并行运行。条目只记录公开覆盖与替换关系，不收录底层连接状态机细节。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T22:37:16Z" ;
+    cc:attribute_source_section "network-config streaming idle watchdogs" ;
+    cc:attribute_topic "byte-level watchdog coverage and Bedrock body-timeout replacement" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official network-config documentation" ;
+    cc:note_integrates_with "official network-config documentation" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:env_byte_stream_idle_timeout_ms,
+        cc:env_enable_byte_watchdog ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
+
 cc:doc_stream_cut_missing_delta_and_stop_boundary a cc:SecurityBoundary ;
     rdfs:label "Cut-off streaming response may omit final deltas and content-block stop before message stop" ;
     rdfs:comment "连接截断的流式响应可能缺少增量与结束标记；读取流式 UI 不能假定 message_stop 前所有内容块停止和消息增量都完整到达，需把截断作为协议边界处理。" ;
@@ -10356,6 +10385,33 @@ cc:doc_stream_cutoff_message_stop_before_turn_end a cc:AgentSDK ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output.md" .
+
+cc:doc_stream_event_level_watchdog a cc:Capability ;
+    rdfs:label "事件级看门狗：无可解析响应事件即中止，所有提供商适用" ;
+    rdfs:comment "官方网络配置文档：event-level watchdog 在响应事件无法解析时中止流；适用于每一个提供商。非 Bedrock 通道上，到达字节（含 keep-alive ping）会在有限窗口内重置该看门狗：字节约每 10 秒到达时约 5 分钟，网关 15 秒 ping 下约 7.5 分钟；Bedrock 上到达字节不会重置事件级看门狗。条目只记录公开重置规则与适用范围，不收录流解析内部实现。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T22:37:16Z" ;
+    cc:attribute_source_section "network-config streaming idle watchdogs" ;
+    cc:attribute_topic "event-level watchdog provider coverage and byte reset rule" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official network-config documentation" ;
+    cc:note_integrates_with "official network-config documentation" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:env_enable_stream_watchdog,
+        cc:env_stream_idle_timeout_ms ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
+
+cc:doc_stream_first_byte_deadline_mechanism a cc:Capability ;
+    rdfs:label "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围" ;
+    rdfs:comment "官方网络配置文档：first-byte deadline 在请求发出后未收到任何响应头时中止请求；覆盖直连 Anthropic API 与 Claude Platform on AWS（含经 HTTPS 代理），当 ANTHROPIC_BASE_URL 或 ANTHROPIC_AWS_BASE_URL 将路由交给网关时不运行；Bedrock 需显式开关，Google Cloud Agent Platform 与 Microsoft Foundry 不运行。该定时器触发时响应尚未开始，不保留部分输出。条目只记录公开覆盖矩阵与边界，不收录内部重试调度算法。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T22:37:16Z" ;
+    cc:attribute_source_section "network-config streaming idle watchdogs" ;
+    cc:attribute_topic "first-byte deadline watchdog provider coverage scope" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official network-config documentation" ;
+    cc:note_integrates_with "official network-config documentation" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:env_stream_first_byte_timeout_ms ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
 
 cc:doc_stream_message_flow_assistantmessage_per_block a cc:AgentSDK ;
     rdfs:label "每个非空内容块完成时发出 AssistantMessage；文本块与工具调用可分别产生独立消息" ;
@@ -21542,16 +21598,6 @@ cc:env_anthropic_small_fast_model_aws_region a cc:ModelService ;
     cc:rel_integrates_with cc:env_anthropic_small_fast_model ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
-cc:env_api_force_idle_timeout a cc:SecurityBoundary ;
-    rdfs:label "API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖" ;
-    rdfs:comment "Override the five-minute body idle timeout that aborts a streaming model response when no bytes arrive; 0 disables it, 1 keeps it active for every provider, unset leaves the default provider-specific behavior." ;
-    cc:attribute_boundary "Gateway or local model pauses can require disabling the idle body timeout." ;
-    cc:attribute_variable "API_FORCE_IDLE_TIMEOUT" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:source "https://code.claude.com/docs/en/env-vars" .
-
 cc:env_api_key_helper_ttl_ms a cc:Capability ;
     rdfs:label "CLAUDE_CODE_API_KEY_HELPER_TTL_MS" ;
     rdfs:comment "官方环境变量：Interval in milliseconds at which credentials should be refreshed (when using apiKeyHelper ) CLAUDE_CODE_ARTIFACT_AUTO_OPEN Set to 0 to stop Claude Code from opening the browser automatically when a n" ;
@@ -21758,14 +21804,6 @@ cc:env_bs_as_ctrl_backspace a cc:Capability ;
     cc:note_integrates_with "terminal rendering toggle" ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
-
-cc:env_byte_stream_idle_timeout_ms a cc:Capability ;
-    rdfs:label "`CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒）" ;
-    rdfs:comment "官方环境变量：字节级流式空闲看门狗的超时毫秒数；设置后优先于 CLAUDE_STREAM_IDLE_TIMEOUT_MS 作用于该字节级看门狗，事件级看门狗不受影响。用于检测长静默流冻结，不约束工具执行超时。" ;
-    cc:licenseStatus "official-doc" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:env_enable_stream_watchdog ;
-    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_ccr_force_bundle a cc:Capability ;
     rdfs:label "CCR_FORCE_BUNDLE：claude --cloud 强制打包上传本地仓库" ;
@@ -22585,14 +22623,6 @@ cc:env_enable_beta_tracing_detailed a cc:Capability ;
     cc:note_integrates_with "settings-reference 官方文档" ;
     cc:rel_integrates_with cc:feat_otel_resource_attributes ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
-
-cc:env_enable_byte_watchdog a cc:Capability ;
-    rdfs:label "`CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体）" ;
-    rdfs:comment "官方环境变量：启用字节级流式看门狗；Amazon Bedrock 场景另需 CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK=1。事件级流看门狗独立运行，即使此处置 0 仍会中止长时间静默暂停。条目只记录公开开关与适用范围。" ;
-    cc:licenseStatus "official-doc" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:env_enable_stream_watchdog ;
-    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_enable_cfc a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENABLE_CFC" ;
@@ -23659,21 +23689,6 @@ cc:env_startup_failure_results a cc:Capability ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
-cc:env_stream_first_byte_timeout_ms a cc:Capability ;
-    rdfs:label "CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时" ;
-    rdfs:comment "官方 changelog：流式响应首字节到达超时阈值；修复该变量在 Claude apps 网关会话中被忽略的问题。边界：与空闲超时分别约束首包与后续事件。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:env_stream_idle_timeout_ms a cc:Capability ;
-    rdfs:label "CLAUDE_STREAM_IDLE_TIMEOUT_MS 环境变量" ;
-    rdfs:comment "环境变量：事件级与字节级流式空闲看门狗关闭停滞连接前的空闲超时（毫秒）；显式设置下限 300000（5 分钟），更低值被静默钳制，以吸收扩展思考停顿与代理缓冲。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "env-vars documentation" ;
-    cc:rel_integrates_with cc:session_compact .
-
 cc:env_strict_inline_shell_rm_prompt a cc:Capability ;
     rdfs:label "CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT" ;
     rdfs:comment "官方环境变量：Set to 1 to flag more of the -c scripts that Claude Code can’t check, including ones that name neither rm nor rmdir . Set it in the environment that launches Claude Code, not a settings env block. H" ;
@@ -24312,13 +24327,6 @@ cc:feat_disable_response_compression_setting a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cap_mcp_tools ;
     cc:source "https://code.claude.com/docs/en/changelog?version=2.1.332" .
-
-cc:feat_fast_mode_remote a cc:Capability ;
-    rdfs:label "Remote 会话 Fast mode（host 设置或 /fast）" ;
-    rdfs:comment "云端与自托管 runner 的远程会话支持快速模式；主机 fast-mode 设置或会话内 /fast 在组织允许时生效；关闭与组织禁用状态有独立反馈路径" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:chan_remote_control .
 
 cc:feat_feedback_draft_not_now a cc:Capability ;
     rdfs:label "终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行" ;
@@ -37324,6 +37332,18 @@ cc:doc_network_proxy_authorization_source a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:boundary_network ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
 
+cc:doc_network_required_outbound_hosts_policy a cc:SecurityBoundary ;
+    rdfs:label "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN" ;
+    rdfs:comment "官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、*.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、*-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。" ;
+    cc:attribute_area "network allowlist" ;
+    cc:attribute_surface "enterprise proxy and firewall" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "出站主机放行策略受网络与外部服务边界约束" ;
+    cc:note_integrates_with "必需主机清单与既有代理变量配置关联" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:doc_network_https_proxy_variable ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
+
 cc:doc_non_utf8_edit_write_encoding_guard a cc:SecurityBoundary ;
     rdfs:label "Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard" ;
     rdfs:comment "Edit/NotebookEdit 拒绝非 UTF-8 文件（UTF-16 BOM 除外）；Write 可替换文件但新内容不得含 U+FFFD；保留原编码需走 Shell 命令。" ;
@@ -40297,6 +40317,16 @@ cc:env_anthropic_small_fast_model a cc:ModelService ;
     cc:rel_integrates_with cc:doc_goal_haiku_model_global_background_use ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_api_force_idle_timeout a cc:SecurityBoundary ;
+    rdfs:label "API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖" ;
+    rdfs:comment "Override the five-minute body idle timeout that aborts a streaming model response when no bytes arrive; 0 disables it, 1 keeps it active for every provider, unset leaves the default provider-specific behavior." ;
+    cc:attribute_boundary "Gateway or local model pauses can require disabling the idle body timeout." ;
+    cc:attribute_variable "API_FORCE_IDLE_TIMEOUT" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_auto_background_tasks a cc:Capability ;
     rdfs:label "CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关" ;
     rdfs:comment "非交互模式下 MCP 服务器调用等待结果时默认转入后台，避免一次性运行在结果到达前结束；置 1 为相关后台任务行为开关。等待开放中的 elicitation 对话框期间调用不被后台化。" ;
@@ -40310,6 +40340,14 @@ cc:env_bash_maintain_project_working_dir a cc:Capability ;
     cc:attribute_concept "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/tools-reference.md" .
+
+cc:env_byte_stream_idle_timeout_ms a cc:Capability ;
+    rdfs:label "`CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒）" ;
+    rdfs:comment "官方环境变量：字节级流式空闲看门狗的超时毫秒数；设置后优先于 CLAUDE_STREAM_IDLE_TIMEOUT_MS 作用于该字节级看门狗，事件级看门狗不受影响。用于检测长静默流冻结，不约束工具执行超时。" ;
+    cc:licenseStatus "official-doc" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_enable_stream_watchdog ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_cert_store_trust a cc:SecurityBoundary ;
     rdfs:label "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）" ;
@@ -40421,6 +40459,14 @@ cc:env_disable_updates a cc:Capability ;
     cc:note_integrates_with "官方 env-vars 文档；命令与反馈可见性开关分组；更新策略上比 DISABLE_AUTOUPDATER 更严格" ;
     cc:rel_integrates_with cc:env_disable_feedback_command ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_enable_byte_watchdog a cc:Capability ;
+    rdfs:label "`CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体）" ;
+    rdfs:comment "官方环境变量：启用字节级流式看门狗；Amazon Bedrock 场景另需 CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK=1。事件级流看门狗独立运行，即使此处置 0 仍会中止长时间静默暂停。条目只记录公开开关与适用范围。" ;
+    cc:licenseStatus "official-doc" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_enable_stream_watchdog ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_enable_todo_tools a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量" ;
@@ -40559,6 +40605,21 @@ cc:env_stop_hook_block_cap a cc:HookEvent ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/hooks.md" .
 
+cc:env_stream_first_byte_timeout_ms a cc:Capability ;
+    rdfs:label "CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时" ;
+    rdfs:comment "官方 changelog：流式响应首字节到达超时阈值；修复该变量在 Claude apps 网关会话中被忽略的问题。边界：与空闲超时分别约束首包与后续事件。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_stream_idle_timeout_ms a cc:Capability ;
+    rdfs:label "CLAUDE_STREAM_IDLE_TIMEOUT_MS 环境变量" ;
+    rdfs:comment "环境变量：事件级与字节级流式空闲看门狗关闭停滞连接前的空闲超时（毫秒）；显式设置下限 300000（5 分钟），更低值被静默钳制，以吸收扩展思考停顿与代理缓冲。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "env-vars documentation" ;
+    cc:rel_integrates_with cc:session_compact .
+
 cc:env_subagent_max_spawn_depth a cc:Capability ;
     rdfs:label "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: nested subagent layer limit below the main conversation" ;
     rdfs:comment "Official env-vars and subagent documentation: this count limits subagent layers allowed below the main conversation; the default is 3, so a third-layer subagent cannot spawn further. Set 1 to turn nesting off. Only a positive whole number is accepted; other input is ignored and the limit can be adjusted but not removed. Requires Claude Code v2.1.217 or later." ;
@@ -40655,6 +40716,13 @@ cc:feat_easel_builtin_mod a cc:Plugin ;
     cc:attribute_topic "easel-builtin-mod" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_fast_mode_remote a cc:Capability ;
+    rdfs:label "Remote 会话 Fast mode（host 设置或 /fast）" ;
+    rdfs:comment "云端与自托管 runner 的远程会话支持快速模式；主机 fast-mode 设置或会话内 /fast 在组织允许时生效；关闭与组织禁用状态有独立反馈路径" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:chan_remote_control .
 
 cc:feat_gateway_headers a cc:Capability ;
     rdfs:label "LLM 网关提示头（类/类型/时长/压缩标记）" ;
@@ -45725,14 +45793,6 @@ cc:env_disable_notification_presence_check a cc:Capability ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
-cc:env_enable_stream_watchdog a cc:Capability ;
-    rdfs:label "CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试）" ;
-    rdfs:comment "官方 changelog：响应流在 5 分钟内未产生任何事件时中止并重试；置 0 关闭。用于检测流冻结/挂起，避免请求无限等待。边界：只覆盖流式响应事件空闲判定，不约束工具执行超时。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:env_foundry_credential_endpoint a cc:Capability ;
     rdfs:label "Microsoft Foundry 认证与端点环境变量" ;
     rdfs:comment "ANTHROPIC_FOUNDRY_API_KEY、FOUNDRY_AUTH_TOKEN、FOUNDRY_BASE_URL 或 FOUNDRY_RESOURCE 配置 Foundry 认证和资源；Bearer token 优先于 API key 与 Azure 默认凭证链。" ;
@@ -47423,6 +47483,14 @@ cc:entry_2_1_332_stats_large_damaged_transcript_input_lag_freeze a cc:Session ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:session_transcript ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_enable_stream_watchdog a cc:Capability ;
+    rdfs:label "CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试）" ;
+    rdfs:comment "官方 changelog：响应流在 5 分钟内未产生任何事件时中止并重试；置 0 关闭。用于检测流冻结/挂起，避免请求无限等待。边界：只覆盖流式响应事件空闲判定，不约束工具执行超时。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:feat_otel_assistant_response_event a cc:Capability ;
@@ -51068,15 +51136,6 @@ cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
 
-cc:boundary_network a cc:SecurityBoundary ;
-    rdfs:label "网络与外部服务边界" ;
-    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
-    cc:licenseStatus "boundary-or-capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
-    cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
-
 cc:model_gemini_series a cc:ModelService ;
     rdfs:label "Google Gemini Model Service" ;
     rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
@@ -51098,6 +51157,15 @@ cc:skill_workflow a cc:Skill ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
+
+cc:boundary_network a cc:SecurityBoundary ;
+    rdfs:label "网络与外部服务边界" ;
+    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
+    cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
 
 cc:tool_bash a cc:Tool ;
     rdfs:label "Bash Shell 命令执行工具" ;
@@ -54856,6 +54924,7 @@ cc:Capability a owl:Class ;
         cc:doc_execution_environment_local_cloud_remote,
         cc:doc_extension_skill_overrides_description_context,
         cc:doc_extension_source_precedence_and_hook_merge,
+        cc:doc_fast_mode_availability_check_direct_egress,
         cc:doc_fast_mode_speed_configuration_same_model,
         cc:doc_feature_availability_provider_subscription,
         cc:doc_feature_context_cost_tradeoff,
@@ -55057,6 +55126,10 @@ cc:Capability a owl:Class ;
         cc:doc_setup_uninstall_and_config_removal_paths,
         cc:doc_ship_skilloverrides_managed_disable_keys,
         cc:doc_statusline_session_scoped_cache_for_slow_git,
+        cc:doc_stream_body_idle_timeout,
+        cc:doc_stream_byte_level_watchdog,
+        cc:doc_stream_event_level_watchdog,
+        cc:doc_stream_first_byte_deadline_mechanism,
         cc:doc_subagent_api_error_partial_output,
         cc:doc_subagent_code_reviewer_example,
         cc:doc_subagent_concurrent_limit,

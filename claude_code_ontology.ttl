@@ -25797,6 +25797,31 @@
     rdfs:comment "官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、*.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、*-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。" ;
     :licenseStatus "official-public-documentation-entry" .
 
+:doc_stream_first_byte_deadline_mechanism a :Capability ;
+    rdfs:label "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围" ;
+    rdfs:comment "官方网络配置文档：first-byte deadline 在请求发出后未收到任何响应头时中止请求；覆盖直连 Anthropic API 与 Claude Platform on AWS（含经 HTTPS 代理），当 ANTHROPIC_BASE_URL 或 ANTHROPIC_AWS_BASE_URL 将路由交给网关时不运行；Bedrock 需显式开关，Google Cloud Agent Platform 与 Microsoft Foundry 不运行。该定时器触发时响应尚未开始，不保留部分输出。条目只记录公开覆盖矩阵与边界，不收录内部重试调度算法。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_stream_event_level_watchdog a :Capability ;
+    rdfs:label "事件级看门狗：无可解析响应事件即中止，所有提供商适用" ;
+    rdfs:comment "官方网络配置文档：event-level watchdog 在响应事件无法解析时中止流；适用于每一个提供商。非 Bedrock 通道上，到达字节（含 keep-alive ping）会在有限窗口内重置该看门狗：字节约每 10 秒到达时约 5 分钟，网关 15 秒 ping 下约 7.5 分钟；Bedrock 上到达字节不会重置事件级看门狗。条目只记录公开重置规则与适用范围，不收录流解析内部实现。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_stream_byte_level_watchdog a :Capability ;
+    rdfs:label "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时" ;
+    rdfs:comment "官方网络配置文档：byte-level watchdog 在线路上无任何字节到达（包括 SSE keep-alive ping）时中止流；覆盖直连 Anthropic API、Claude Platform on AWS 与网关连接（含自定义 ANTHROPIC_BASE_URL），Bedrock 需显式开关；Google Cloud Agent Platform 与 Microsoft Foundry 不运行。在 Bedrock 上字节级看门狗替换体空闲超时，而非与之并行运行。条目只记录公开覆盖与替换关系，不收录底层连接状态机细节。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_stream_body_idle_timeout a :Capability ;
+    rdfs:label "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立" ;
+    rdfs:comment "官方网络配置文档：body idle timeout 在无字节到达（含等待响应头期间）时触发；适用于直连 API、Platform 与 Bedrock 显式开关之外的提供商通道，除非 API_FORCE_IDLE_TIMEOUT 改变其行为。体空闲超时与各看门狗独立运行：要延长流停顿窗口，必须分别调高或关闭看门狗阈值，不能只调整其中一处。条目只记录公开超时归属与独立性边界。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_fast_mode_availability_check_direct_egress a :Capability ;
+    rdfs:label "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关" ;
+    rdfs:comment "官方网络配置文档：当会话经由 ANTHROPIC_BASE_URL 设置的 LLM 网关访问时，fast mode 可用性检查仍发往 api.anthropic.com，并走已配置的任意 HTTP 代理，不发往网关。组织代理/防火墙清单需为此保留该主机可达；条目只记录公开路由边界，不收录检查请求内部鉴权或灰度判定字段。" ;
+    :licenseStatus "official-doc-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -57146,3 +57171,57 @@
 
 :doc_network_required_outbound_hosts_policy :integrates_with :doc_network_https_proxy_variable ;
     :relationNote "必需主机清单与既有代理变量配置关联" .
+
+:class:Capability :instance_of :doc_stream_first_byte_deadline_mechanism ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_first_byte_deadline_mechanism :integrates_with :env_stream_first_byte_timeout_ms ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_first_byte_deadline_mechanism :constrained_by :boundary_network ;
+    :relationNote "official network-config documentation" .
+
+:class:Capability :instance_of :doc_stream_event_level_watchdog ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_event_level_watchdog :integrates_with :env_enable_stream_watchdog ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_event_level_watchdog :integrates_with :env_stream_idle_timeout_ms ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_event_level_watchdog :constrained_by :boundary_network ;
+    :relationNote "official network-config documentation" .
+
+:class:Capability :instance_of :doc_stream_byte_level_watchdog ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_byte_level_watchdog :integrates_with :env_enable_byte_watchdog ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_byte_level_watchdog :integrates_with :env_byte_stream_idle_timeout_ms ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_byte_level_watchdog :constrained_by :boundary_network ;
+    :relationNote "official network-config documentation" .
+
+:class:Capability :instance_of :doc_stream_body_idle_timeout ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_body_idle_timeout :integrates_with :env_api_force_idle_timeout ;
+    :relationNote "official network-config documentation" .
+
+:doc_stream_body_idle_timeout :constrained_by :boundary_network ;
+    :relationNote "official network-config documentation" .
+
+:class:Capability :instance_of :doc_fast_mode_availability_check_direct_egress ;
+    :relationNote "official network-config documentation" .
+
+:doc_fast_mode_availability_check_direct_egress :integrates_with :feat_fast_mode_remote ;
+    :relationNote "official network-config documentation" .
+
+:doc_fast_mode_availability_check_direct_egress :integrates_with :doc_network_required_outbound_hosts_policy ;
+    :relationNote "official network-config documentation" .
+
+:doc_fast_mode_availability_check_direct_egress :constrained_by :boundary_network ;
+    :relationNote "official network-config documentation" .

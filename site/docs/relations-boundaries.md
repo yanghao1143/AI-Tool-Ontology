@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5151** 个实例、**10450** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5156** 个实例、**10468** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2528,6 +2528,11 @@
 | doc_sdk_otel_enhanced_trace_beta_gate | `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER` | official-public-docs-derived | 官方 Agent SDK Observability 文档：traces 处于 beta；`OTEL_TRACES_EXPORTER` 选择 trace 导出器，`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。 |
 | doc_usage_metric_alerting_segmentation | Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume | official-public-docs-derived | 官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。 |
 | env_node_extra_ca_certs | NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量 | official-public-documentation-entry | 官方企业网络配置：NODE_EXTRA_CA_CERTS 指向自定义 CA 证书 PEM 文件，用于补充 TLS 信任链；它与 CLAUDE_CODE_CERT_STORE 分工不同，后者只选择系统证书库或内置 CA 的信任来源。边界：不绕过证书校验，不收录证书内部结构、私钥或签名材料。 |
+| doc_stream_first_byte_deadline_mechanism | 首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围 | official-doc-derived | 官方网络配置文档：first-byte deadline 在请求发出后未收到任何响应头时中止请求；覆盖直连 Anthropic API 与 Claude Platform on AWS（含经 HTTPS 代理），当 ANTHROPIC_BASE_URL 或 ANTHROPIC_AWS_BASE_URL 将路由交给网关时不运行；Bedrock 需显式开关，Google Cloud Agent Platform 与 Microsoft Foundry 不运行。该定时器触发时响应尚未开始，不保留部分输出。条目只记录公开覆盖矩阵与边界，不收录内部重试调度算法。 |
+| doc_stream_event_level_watchdog | 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | official-doc-derived | 官方网络配置文档：event-level watchdog 在响应事件无法解析时中止流；适用于每一个提供商。非 Bedrock 通道上，到达字节（含 keep-alive ping）会在有限窗口内重置该看门狗：字节约每 10 秒到达时约 5 分钟，网关 15 秒 ping 下约 7.5 分钟；Bedrock 上到达字节不会重置事件级看门狗。条目只记录公开重置规则与适用范围，不收录流解析内部实现。 |
+| doc_stream_byte_level_watchdog | 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | official-doc-derived | 官方网络配置文档：byte-level watchdog 在线路上无任何字节到达（包括 SSE keep-alive ping）时中止流；覆盖直连 Anthropic API、Claude Platform on AWS 与网关连接（含自定义 ANTHROPIC_BASE_URL），Bedrock 需显式开关；Google Cloud Agent Platform 与 Microsoft Foundry 不运行。在 Bedrock 上字节级看门狗替换体空闲超时，而非与之并行运行。条目只记录公开覆盖与替换关系，不收录底层连接状态机细节。 |
+| doc_stream_body_idle_timeout | 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | official-doc-derived | 官方网络配置文档：body idle timeout 在无字节到达（含等待响应头期间）时触发；适用于直连 API、Platform 与 Bedrock 显式开关之外的提供商通道，除非 API_FORCE_IDLE_TIMEOUT 改变其行为。体空闲超时与各看门狗独立运行：要延长流停顿窗口，必须分别调高或关闭看门狗阈值，不能只调整其中一处。条目只记录公开超时归属与独立性边界。 |
+| doc_fast_mode_availability_check_direct_egress | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | official-doc-derived | 官方网络配置文档：当会话经由 ANTHROPIC_BASE_URL 设置的 LLM 网关访问时，fast mode 可用性检查仍发往 api.anthropic.com，并走已配置的任意 HTTP 代理，不发往网关。组织代理/防火墙清单需为此保留该主机可达；条目只记录公开路由边界，不收录检查请求内部鉴权或灰度判定字段。 |
 
 ## 安全与许可边界
 
@@ -15153,6 +15158,24 @@
 | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | 代理排除清单附着到既有代理环境变量条目 |
 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | 受边界约束 | 网络与外部服务边界 | 出站主机放行策略受网络与外部服务边界约束 |
 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | 必需主机清单与既有代理变量配置关联 |
+| class:Capability | 归类为 | 首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围 | official network-config documentation |
+| 首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围 | 集成 | CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时 | official network-config documentation |
+| 首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| class:Capability | 归类为 | 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | official network-config documentation |
+| 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | 集成 | CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试） | official network-config documentation |
+| 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | 集成 | CLAUDE_STREAM_IDLE_TIMEOUT_MS 环境变量 | official network-config documentation |
+| 事件级看门狗：无可解析响应事件即中止，所有提供商适用 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| class:Capability | 归类为 | 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | official network-config documentation |
+| 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | 集成 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | official network-config documentation |
+| 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | 集成 | `CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒） | official network-config documentation |
+| 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| class:Capability | 归类为 | 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | official network-config documentation |
+| 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | 集成 | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 | official network-config documentation |
+| 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| class:Capability | 归类为 | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | official network-config documentation |
+| Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 集成 | Remote 会话 Fast mode（host 设置或 /fast） | official network-config documentation |
+| Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 集成 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | official network-config documentation |
+| Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
 
 ## 边界规则
 

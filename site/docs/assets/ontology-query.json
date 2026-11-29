@@ -72138,6 +72138,81 @@
         "area": "network allowlist",
         "surface": "enterprise proxy and firewall"
       }
+    },
+    {
+      "id": "doc_stream_first_byte_deadline_mechanism",
+      "class": "Capability",
+      "label": "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围",
+      "license_status": "official-doc-derived",
+      "summary": "官方网络配置文档：first-byte deadline 在请求发出后未收到任何响应头时中止请求；覆盖直连 Anthropic API 与 Claude Platform on AWS（含经 HTTPS 代理），当 ANTHROPIC_BASE_URL 或 ANTHROPIC_AWS_BASE_URL 将路由交给网关时不运行；Bedrock 需显式开关，Google Cloud Agent Platform 与 Microsoft Foundry 不运行。该定时器触发时响应尚未开始，不保留部分输出。条目只记录公开覆盖矩阵与边界，不收录内部重试调度算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/network-config"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T22:37:16Z",
+        "source_section": "network-config streaming idle watchdogs",
+        "topic": "first-byte deadline watchdog provider coverage scope"
+      }
+    },
+    {
+      "id": "doc_stream_event_level_watchdog",
+      "class": "Capability",
+      "label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "license_status": "official-doc-derived",
+      "summary": "官方网络配置文档：event-level watchdog 在响应事件无法解析时中止流；适用于每一个提供商。非 Bedrock 通道上，到达字节（含 keep-alive ping）会在有限窗口内重置该看门狗：字节约每 10 秒到达时约 5 分钟，网关 15 秒 ping 下约 7.5 分钟；Bedrock 上到达字节不会重置事件级看门狗。条目只记录公开重置规则与适用范围，不收录流解析内部实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/network-config"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T22:37:16Z",
+        "source_section": "network-config streaming idle watchdogs",
+        "topic": "event-level watchdog provider coverage and byte reset rule"
+      }
+    },
+    {
+      "id": "doc_stream_byte_level_watchdog",
+      "class": "Capability",
+      "label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "license_status": "official-doc-derived",
+      "summary": "官方网络配置文档：byte-level watchdog 在线路上无任何字节到达（包括 SSE keep-alive ping）时中止流；覆盖直连 Anthropic API、Claude Platform on AWS 与网关连接（含自定义 ANTHROPIC_BASE_URL），Bedrock 需显式开关；Google Cloud Agent Platform 与 Microsoft Foundry 不运行。在 Bedrock 上字节级看门狗替换体空闲超时，而非与之并行运行。条目只记录公开覆盖与替换关系，不收录底层连接状态机细节。",
+      "sources": [
+        "https://code.claude.com/docs/en/network-config"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T22:37:16Z",
+        "source_section": "network-config streaming idle watchdogs",
+        "topic": "byte-level watchdog coverage and Bedrock body-timeout replacement"
+      }
+    },
+    {
+      "id": "doc_stream_body_idle_timeout",
+      "class": "Capability",
+      "label": "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立",
+      "license_status": "official-doc-derived",
+      "summary": "官方网络配置文档：body idle timeout 在无字节到达（含等待响应头期间）时触发；适用于直连 API、Platform 与 Bedrock 显式开关之外的提供商通道，除非 API_FORCE_IDLE_TIMEOUT 改变其行为。体空闲超时与各看门狗独立运行：要延长流停顿窗口，必须分别调高或关闭看门狗阈值，不能只调整其中一处。条目只记录公开超时归属与独立性边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/network-config"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T22:37:16Z",
+        "source_section": "network-config streaming idle watchdogs",
+        "topic": "body idle timeout provider scope and independence from watchdogs"
+      }
+    },
+    {
+      "id": "doc_fast_mode_availability_check_direct_egress",
+      "class": "Capability",
+      "label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "license_status": "official-doc-derived",
+      "summary": "官方网络配置文档：当会话经由 ANTHROPIC_BASE_URL 设置的 LLM 网关访问时，fast mode 可用性检查仍发往 api.anthropic.com，并走已配置的任意 HTTP 代理，不发往网关。组织代理/防火墙清单需为此保留该主机可达；条目只记录公开路由边界，不收录检查请求内部鉴权或灰度判定字段。",
+      "sources": [
+        "https://code.claude.com/docs/en/network-config"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T22:37:16Z",
+        "source_section": "network-config cloud provider and LLM gateway routing",
+        "topic": "fast mode availability check direct egress bypasses gateway"
+      }
     }
   ],
   "relations": [
@@ -166202,6 +166277,168 @@
       "target_id": "doc_network_https_proxy_variable",
       "target_label": "HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序",
       "channel_or_note": "必需主机清单与既有代理变量配置关联"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_stream_first_byte_deadline_mechanism",
+      "target_label": "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_first_byte_deadline_mechanism",
+      "source_label": "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_stream_first_byte_timeout_ms",
+      "target_label": "CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_first_byte_deadline_mechanism",
+      "source_label": "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_stream_event_level_watchdog",
+      "target_label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_event_level_watchdog",
+      "source_label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_enable_stream_watchdog",
+      "target_label": "CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试）",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_event_level_watchdog",
+      "source_label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_stream_idle_timeout_ms",
+      "target_label": "CLAUDE_STREAM_IDLE_TIMEOUT_MS 环境变量",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_event_level_watchdog",
+      "source_label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_stream_byte_level_watchdog",
+      "target_label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_byte_level_watchdog",
+      "source_label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_enable_byte_watchdog",
+      "target_label": "`CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体）",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_byte_level_watchdog",
+      "source_label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_byte_stream_idle_timeout_ms",
+      "target_label": "`CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒）",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_byte_level_watchdog",
+      "source_label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_stream_body_idle_timeout",
+      "target_label": "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_body_idle_timeout",
+      "source_label": "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_api_force_idle_timeout",
+      "target_label": "API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_body_idle_timeout",
+      "source_label": "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_fast_mode_availability_check_direct_egress",
+      "target_label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_fast_mode_availability_check_direct_egress",
+      "source_label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_fast_mode_remote",
+      "target_label": "Remote 会话 Fast mode（host 设置或 /fast）",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_fast_mode_availability_check_direct_egress",
+      "source_label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_required_outbound_hosts_policy",
+      "target_label": "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_fast_mode_availability_check_direct_egress",
+      "source_label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
     }
   ],
   "instance_relations": [
@@ -260266,6 +260503,168 @@
       "target_id": "doc_network_https_proxy_variable",
       "target_label": "HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序",
       "channel_or_note": "必需主机清单与既有代理变量配置关联"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_stream_first_byte_deadline_mechanism",
+      "target_label": "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_first_byte_deadline_mechanism",
+      "source_label": "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_stream_first_byte_timeout_ms",
+      "target_label": "CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_first_byte_deadline_mechanism",
+      "source_label": "首字节截止定时器：无响应头到达即中止，按提供商通道限定覆盖范围",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_stream_event_level_watchdog",
+      "target_label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_event_level_watchdog",
+      "source_label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_enable_stream_watchdog",
+      "target_label": "CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试）",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_event_level_watchdog",
+      "source_label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_stream_idle_timeout_ms",
+      "target_label": "CLAUDE_STREAM_IDLE_TIMEOUT_MS 环境变量",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_event_level_watchdog",
+      "source_label": "事件级看门狗：无可解析响应事件即中止，所有提供商适用",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_stream_byte_level_watchdog",
+      "target_label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_byte_level_watchdog",
+      "source_label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_enable_byte_watchdog",
+      "target_label": "`CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体）",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_byte_level_watchdog",
+      "source_label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_byte_stream_idle_timeout_ms",
+      "target_label": "`CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒）",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_byte_level_watchdog",
+      "source_label": "字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_stream_body_idle_timeout",
+      "target_label": "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_body_idle_timeout",
+      "source_label": "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_api_force_idle_timeout",
+      "target_label": "API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_stream_body_idle_timeout",
+      "source_label": "响应体空闲超时：计入等待响应头，与看门狗阈值相互独立",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_fast_mode_availability_check_direct_egress",
+      "target_label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_fast_mode_availability_check_direct_egress",
+      "source_label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_fast_mode_remote",
+      "target_label": "Remote 会话 Fast mode（host 设置或 /fast）",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_fast_mode_availability_check_direct_egress",
+      "source_label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_required_outbound_hosts_policy",
+      "target_label": "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN",
+      "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "doc_fast_mode_availability_check_direct_egress",
+      "source_label": "Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "official network-config documentation"
     }
   ],
   "derived_relations": [
@@ -266933,17 +267332,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5151,
-    "relations": 10450,
+    "instances": 5156,
+    "relations": 10468,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9911,
+    "warnings": 9932,
     "duplicate_relations": 0,
     "derived_relations": 549,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9911
+  "reasoner_warning_count": 9932
 }
