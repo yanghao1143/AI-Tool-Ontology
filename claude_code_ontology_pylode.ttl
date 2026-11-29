@@ -6125,6 +6125,19 @@ cc:doc_permission_bare_webfetch_deny_tool_removal a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:perm_webfetch_rule_sandbox_domain_split ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_permission_dialog_rule_management a cc:PermissionBoundary ;
+    rdfs:label "/permissions 权限规则对话框：查看规则及其 settings 来源并即时生效" ;
+    rdfs:comment "官方权限文档：/permissions 对话框列出全部权限规则与每条规则所在的 settings.json 文件；规则在当前回合下一次工具调用时即应用。Allow/Ask/Deny 三类规则分别免审批、每次确认或阻止调用。" ;
+    cc:attribute_area "permissions-dialog" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "对话框承载 Allow 规则查看",
+        "对话框承载 Ask 规则查看",
+        "对话框承载 Deny 规则查看" ;
+    cc:rel_integrates_with cc:perm_rule_allow,
+        cc:perm_rule_ask,
+        cc:perm_rule_deny ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
 cc:doc_permission_enforcement_not_model a cc:PermissionBoundary ;
     rdfs:label "权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽" ;
     rdfs:comment "官方权限系统说明：allow/deny 由 Claude Code 强制；提示词或 CLAUDE.md 只能改变模型尝试的动作，不能授予或撤销访问。边界：记录执行主体与规则来源，不收录内部权限判定算法。" ;
@@ -6188,6 +6201,21 @@ cc:doc_permission_prompt_comment_field a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_approval_save_scope ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_permission_rule_precedence_order a cc:PermissionBoundary ;
+    rdfs:label "权限规则求值顺序：deny → ask → allow，先匹配先定结果" ;
+    rdfs:comment "规则按 deny、再 ask、后 allow 的顺序求值，首个匹配决定结果；规则具体程度不改变该顺序。宽泛 deny 可阻断同时命中窄 allow 的调用，allow 无法从 deny 切出例外；ask 与 allow 同命中时仍提示。" ;
+    cc:attribute_area "permission-rule-precedence" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "顺序末位为 Allow",
+        "顺序次位为 Ask",
+        "顺序首位为 Deny" ;
+    cc:note_depends_on "通配符匹配在规则求值之前完成" ;
+    cc:rel_constrained_by cc:perm_rule_allow,
+        cc:perm_rule_ask,
+        cc:perm_rule_deny ;
+    cc:rel_depends_on cc:perm_wildcard_pattern ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:doc_permission_rule_tool_name_wildcard a cc:PermissionBoundary ;
@@ -10217,6 +10245,17 @@ cc:doc_workflow_usage_limit_pause_scope a cc:Session ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/workflows.md" .
+
+cc:doc_workspace_trust_key_scoping a cc:SecurityBoundary ;
+    rdfs:label "工作区信任键定位：仓库根 / 启动目录 / 家目录会话级" ;
+    rdfs:comment "信任按位置键存：仓库内以 git 仓库根为键（worktree 用主检出根，嵌套子模块仓库除外）；仓库外以启动目录及其子目录为键；在家目录启动时信任仅保留当前会话、不落盘。项目 allow 规则与 additionalDirectories 须在信任对话框接受后才生效，deny/ask 规则不受影响。" ;
+    cc:attribute_area "workspace-trust-scoping" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "附加目录信任须经对话框接受" ;
+    cc:note_integrates_with "与项目信任词条同属工作区信任边界" ;
+    cc:rel_constrained_by cc:perm_additional_dirs ;
+    cc:rel_integrates_with cc:glossary_project_trust ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:doc_worktree_agent_git_lock_lifecycle a cc:SecurityBoundary ;
     rdfs:label "Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks" ;
@@ -26873,15 +26912,6 @@ cc:glossary_mcp_tool_search a cc:Capability ;
     cc:rel_integrates_with cc:doc_sdk_tool_search_deferral_optimization_limit ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
-cc:glossary_project_trust a cc:SecurityBoundary ;
-    rdfs:label "Project trust: directory approval before repository configuration loads" ;
-    rdfs:comment "Official glossary: a directory is accepted before Claude Code loads its configuration; acceptance is saved per project directory except the home directory, where trust lasts only the current session. Untrusted project allow rules and marketplaces are withheld." ;
-    cc:attribute_area "glossary-project-trust" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_perm_workspace_trust_home_session_only_no_disk ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
-
 cc:glossary_prompt_injection a cc:SecurityBoundary ;
     rdfs:label "Prompt injection: hostile instructions embedded in files, web pages or tool results" ;
     rdfs:comment "Official glossary: injected instructions attempt to redirect Claude toward actions not requested by the user. Defenses documented publicly include the permission system, command-injection detection, trust verification and, in auto mode, a server-side probe/classifier over tool results." ;
@@ -37311,6 +37341,15 @@ cc:glossary_agentic_harness a cc:Capability ;
     cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
+cc:glossary_project_trust a cc:SecurityBoundary ;
+    rdfs:label "Project trust: directory approval before repository configuration loads" ;
+    rdfs:comment "Official glossary: a directory is accepted before Claude Code loads its configuration; acceptance is saved per project directory except the home directory, where trust lasts only the current session. Untrusted project allow rules and marketplaces are withheld." ;
+    cc:attribute_area "glossary-project-trust" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_perm_workspace_trust_home_session_only_no_disk ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
+
 cc:glossary_settings_layers a cc:Capability ;
     rdfs:label "Settings layers: managed policy, --settings, local, shared project and user precedence" ;
     rdfs:comment "Official glossary: configuration is read as a hierarchy; most lists such as permissions.allow merge across files rather than overriding wholesale. This entry records the public layer order and merge boundary, not a hidden settings parser." ;
@@ -38299,13 +38338,6 @@ cc:perm_webfetch_rule_sandbox_domain_split a cc:Tool ;
     cc:rel_constrained_by cc:perm_rule_deny ;
     cc:rel_integrates_with cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/permissions" .
-
-cc:perm_wildcard_pattern a cc:Capability ;
-    rdfs:label "权限规则通配符模式（* 与 :* 后缀）" ;
-    rdfs:comment "* 匹配任意字符序列；尾随带空格的 * 也匹配裸命令；:* 后缀等价尾随通配；空格位置影响匹配；规则由 Claude Code 强制执行，模型提示或 CLAUDE.md 不改变授权" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:perm_param_match .
 
 cc:plugin_cost_usage_measurement a cc:Capability ;
     rdfs:label "Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates" ;
@@ -41049,13 +41081,6 @@ cc:model_qwen_vl_family a cc:ModelService ;
     cc:source "https://help.aliyun.com/en/model-studio/list-models",
         "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope" .
 
-cc:perm_additional_dirs a cc:Capability ;
-    rdfs:label "附加工作目录权限范围" ;
-    rdfs:comment "只读工具在工作目录与附加目录范围内免提示；additionalDirectories 规则需在文件夹受信任后生效" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:boundary_permission_sandbox .
-
 cc:perm_approval_save_scope a cc:PermissionMode ;
     rdfs:label "永久审批规则落盘位置与有效期" ;
     rdfs:comment "Bash 命令与 WebFetch 域名等永久审批写入仓库根 .claude/settings.local.json，worktree 解析到主检出；文件修改审批只持续到会话结束，不落盘" ;
@@ -41108,6 +41133,13 @@ cc:perm_symlink_path_matching a cc:PermissionMode ;
     cc:rel_integrates_with cc:tool_file_edit,
         cc:tool_file_read ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:perm_wildcard_pattern a cc:Capability ;
+    rdfs:label "权限规则通配符模式（* 与 :* 后缀）" ;
+    rdfs:comment "* 匹配任意字符序列；尾随带空格的 * 也匹配裸命令；:* 后缀等价尾随通配；空格位置影响匹配；规则由 Claude Code 强制执行，模型提示或 CLAUDE.md 不改变授权" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:perm_param_match .
 
 cc:plugin_install_scope a cc:Capability ;
     rdfs:label "插件安装作用域：用户 / 项目 / 本地" ;
@@ -42219,6 +42251,13 @@ cc:otel_hook_exec_size a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_otel_repo_attributes .
 
+cc:perm_additional_dirs a cc:Capability ;
+    rdfs:label "附加工作目录权限范围" ;
+    rdfs:comment "只读工具在工作目录与附加目录范围内免提示；additionalDirectories 规则需在文件夹受信任后生效" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:boundary_permission_sandbox .
+
 cc:perm_bypass a cc:PermissionMode ;
     rdfs:label "绕过权限 BypassPermissions" ;
     rdfs:comment "跳过权限审批；由启动标志或 permissions.defaultMode 配置；恢复路径受规则约束" ;
@@ -42942,14 +42981,6 @@ cc:perm_mcp_rule_pattern a cc:PermissionMode ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
 
-cc:perm_rule_ask a cc:PermissionMode ;
-    rdfs:label "Ask 权限规则（每次确认）" ;
-    rdfs:comment "命中规则时每次调用都提示确认；与 allow 同优先级时，命中 ask 仍会提示，更具体的 allow 不能覆盖" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_mcp_connector_requires_user_interaction .
-
 cc:perm_rule_eval_order a cc:Capability ;
     rdfs:label "权限规则求值顺序：deny → ask → allow" ;
     rdfs:comment "规则按固定顺序求值，首个匹配决定结果；规则特异性不改变顺序；宽 deny 可拦截同时匹配窄 allow 的调用" ;
@@ -43428,12 +43459,13 @@ cc:perm_param_match a cc:Capability ;
     cc:rel_integrates_with cc:perm_rule_ask,
         cc:perm_rule_deny .
 
-cc:perm_rule_allow a cc:PermissionMode ;
-    rdfs:label "Allow 权限规则（免手动审批）" ;
-    rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
+cc:perm_rule_ask a cc:PermissionMode ;
+    rdfs:label "Ask 权限规则（每次确认）" ;
+    rdfs:comment "命中规则时每次调用都提示确认；与 allow 同优先级时，命中 ask 仍会提示，更具体的 allow 不能覆盖" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_mcp_connector_requires_user_interaction .
 
 cc:sa_fork_mode a cc:Capability ;
     rdfs:label "Fork 模式与子代理等待开关" ;
@@ -43712,6 +43744,13 @@ cc:doc_sdk_structured_output_schema_runtime a cc:AgentSDK ;
     cc:attribute_topic "Structured output schema and validation boundary" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
+cc:perm_rule_allow a cc:PermissionMode ;
+    rdfs:label "Allow 权限规则（免手动审批）" ;
+    rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:provider_mantle a cc:ModelService ;
     rdfs:label "Mantle 上游提供商（Amazon Bedrock Mantle 端点）" ;
@@ -44127,13 +44166,6 @@ cc:doc_worktree_parallel_isolated_sessions a cc:Session ;
     cc:rel_integrates_with cc:session_branch ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
 
-cc:perm_rule_deny a cc:PermissionMode ;
-    rdfs:label "Deny 权限规则（阻止调用）" ;
-    rdfs:comment "命中规则阻止工具调用；裸工具名会把工具从模型上下文中移除，作用域规则保留工具但拦截匹配调用；EndConversation 不可被 deny 移除" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:proto_openai_responses a cc:APISurface ;
     rdfs:label "OpenAI Responses Compatible Format" ;
     rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
@@ -44327,6 +44359,13 @@ cc:doc_vscode_extension_page a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/vs-code.md" .
+
+cc:perm_rule_deny a cc:PermissionMode ;
+    rdfs:label "Deny 权限规则（阻止调用）" ;
+    rdfs:comment "命中规则阻止工具调用；裸工具名会把工具从模型上下文中移除，作用域规则保留工具但拦截匹配调用；EndConversation 不可被 deny 移除" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:set_model_settings a cc:Capability ;
     rdfs:label "modelSettings 分模型设置（与 effortLevel 联合解析）" ;
@@ -46863,12 +46902,14 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_perm_shell_redirection_target_check,
         cc:doc_perm_write_glob_grep_path_rules_map_to_edit_read,
         cc:doc_permission_bare_webfetch_deny_tool_removal,
+        cc:doc_permission_dialog_rule_management,
         cc:doc_permission_enforcement_not_model,
         cc:doc_permission_mod_approval_managed_policy_lock,
         cc:doc_permission_mod_approval_managed_setup_boundary,
         cc:doc_permission_persistent_allow_local_settings,
         cc:doc_permission_prompt_comment_field,
         cc:doc_permission_rule_input_parameter_match,
+        cc:doc_permission_rule_precedence_order,
         cc:doc_permission_rule_tool_name_wildcard,
         cc:doc_plugin_dependency_cross_marketplace_allowlist_boundary,
         cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
@@ -47540,6 +47581,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_webfetch_preflight_hostname_only_cache_provider_independent_boundary,
         cc:doc_workflow_deterministic_timestamps_randomness_boundary,
         cc:doc_workflow_save_symlink_guard,
+        cc:doc_workspace_trust_key_scoping,
         cc:doc_worktree_agent_git_lock_lifecycle,
         cc:doc_worktree_partial_clone_object_fetch_boundary,
         cc:doc_zdr_backend_disabled_feature_list_boundary,

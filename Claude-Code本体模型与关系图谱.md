@@ -4642,6 +4642,9 @@
 | repo_dashscope_sdk_nodejs_github | 仓库/分发制品 | dashscope/dashscope-sdk-nodejs Official GitHub Repository | official-client-sdk-verify-repository-license | DashScope Node.js 官方客户端（npm 包 dashscope-sdk-official）的上游 GitHub 仓库，覆盖单/多轮文本、流式对话、OpenAI 兼容 Chat Completions、图像视频异步任务、多模态对话、Embedding、语音与 Omni Realtime 等接口。 |
 | repo_agentscope_github | 仓库/分发制品 | agentscope-ai/agentscope Official GitHub Repository | open-source-agent-framework-verify-repository | AgentScope 多代理框架与 Runtime 的官方 GitHub 仓库，承载 ReAct 代理、工具管理、上下文压缩与记忆、事件总线、权限与人在回路、中间件、代理服务（多租户多会话）、团队编排与持久化等源码。 |
 | api_model_studio_managed_agents | APISurface | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) | platform-api-documentation-service-terms-separate | Model Studio 托管代理 API：通过 DashScope SDK 的 agentstudio Client 创建 Agent、Environment、Session，打开事件流订阅并提交任务；支持会话级 Agent 配置覆盖与会话级 MCP 请求头，Python 与 Java SDK 均提供示例。 |
+| doc_permission_dialog_rule_management | PermissionBoundary | /permissions 权限规则对话框：查看规则及其 settings 来源并即时生效 | official-doc-derived | 官方权限文档：/permissions 对话框列出全部权限规则与每条规则所在的 settings.json 文件；规则在当前回合下一次工具调用时即应用。Allow/Ask/Deny 三类规则分别免审批、每次确认或阻止调用。 |
+| doc_permission_rule_precedence_order | PermissionBoundary | 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | official-doc-derived | 规则按 deny、再 ask、后 allow 的顺序求值，首个匹配决定结果；规则具体程度不改变该顺序。宽泛 deny 可阻断同时命中窄 allow 的调用，allow 无法从 deny 切出例外；ask 与 allow 同命中时仍提示。 |
+| doc_workspace_trust_key_scoping | 安全与许可边界 | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | official-doc-derived | 信任按位置键存：仓库内以 git 仓库根为键（worktree 用主检出根，嵌套子模块仓库除外）；仓库外以启动目录及其子目录为键；在家目录启动时信任仅保留当前会话、不落盘。项目 allow 规则与 additionalDirectories 须在信任对话框接受后才生效，deny/ask 规则不受影响。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13999,6 +14002,15 @@
 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope Official GitHub Repository |  |
 | Alibaba Cloud Model Studio · Qwen | offers | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) |  |
 | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) | 集成 | DashScope Python SDK (`dashscope`) |  |
+| /permissions 权限规则对话框：查看规则及其 settings 来源并即时生效 | 集成 | Allow 权限规则（免手动审批） | 对话框承载 Allow 规则查看 |
+| /permissions 权限规则对话框：查看规则及其 settings 来源并即时生效 | 集成 | Ask 权限规则（每次确认） | 对话框承载 Ask 规则查看 |
+| /permissions 权限规则对话框：查看规则及其 settings 来源并即时生效 | 集成 | Deny 权限规则（阻止调用） | 对话框承载 Deny 规则查看 |
+| 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 受边界约束 | Deny 权限规则（阻止调用） | 顺序首位为 Deny |
+| 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 受边界约束 | Ask 权限规则（每次确认） | 顺序次位为 Ask |
+| 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 受边界约束 | Allow 权限规则（免手动审批） | 顺序末位为 Allow |
+| 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 依赖 | 权限规则通配符模式（* 与 :* 后缀） | 通配符匹配在规则求值之前完成 |
+| 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | 受边界约束 | 附加工作目录权限范围 | 附加目录信任须经对话框接受 |
+| 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | 集成 | Project trust: directory approval before repository configuration loads | 与项目信任词条同属工作区信任边界 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

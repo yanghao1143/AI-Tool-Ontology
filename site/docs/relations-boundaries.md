@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4621** 个实例、**9352** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4624** 个实例、**9361** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2590,6 +2590,7 @@
 | env_gateway_proxy_is_egress_boundary | CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界 | configuration-documentation | 官方 changelog：置 1 用于仅以前向代理为出口的 Claude apps 网关；所有出站请求经代理转交。边界：声明网络出口边界，不等同于鉴权或访问控制策略。 |
 | doc_action_troubleshooting_auth_errors | Action 认证错误排查与密钥配置边界 | unlicensed-documentation | 官方排障项：认证错误时核对 anthropic_api_key 或 claude_code_oauth_token 已存入仓库 secrets；密钥不得提交进仓库代码。记录凭证配置与排查边界，不收录密钥值或绕过步骤。 |
 | doc_action_best_practice_credentials | Action 凭证保护最佳实践：禁止提交 API 密钥 | unlicensed-documentation | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
+| doc_workspace_trust_key_scoping | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | official-doc-derived | 信任按位置键存：仓库内以 git 仓库根为键（worktree 用主检出根，嵌套子模块仓库除外）；仓库外以启动目录及其子目录为键；在家目录启动时信任仅保留当前会话、不落盘。项目 allow 规则与 additionalDirectories 须在信任对话框接受后才生效，deny/ask 规则不受影响。 |
 
 ## 模型与托管服务
 
@@ -13600,6 +13601,15 @@
 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope Official GitHub Repository |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) |  |
 | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) | 集成 | DashScope Python SDK (`dashscope`) |  |
+| /permissions 权限规则对话框：查看规则及其 settings 来源并即时生效 | 集成 | Allow 权限规则（免手动审批） | 对话框承载 Allow 规则查看 |
+| /permissions 权限规则对话框：查看规则及其 settings 来源并即时生效 | 集成 | Ask 权限规则（每次确认） | 对话框承载 Ask 规则查看 |
+| /permissions 权限规则对话框：查看规则及其 settings 来源并即时生效 | 集成 | Deny 权限规则（阻止调用） | 对话框承载 Deny 规则查看 |
+| 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 受边界约束 | Deny 权限规则（阻止调用） | 顺序首位为 Deny |
+| 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 受边界约束 | Ask 权限规则（每次确认） | 顺序次位为 Ask |
+| 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 受边界约束 | Allow 权限规则（免手动审批） | 顺序末位为 Allow |
+| 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 依赖 | 权限规则通配符模式（* 与 :* 后缀） | 通配符匹配在规则求值之前完成 |
+| 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | 受边界约束 | 附加工作目录权限范围 | 附加目录信任须经对话框接受 |
+| 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | 集成 | Project trust: directory approval before repository configuration loads | 与项目信任词条同属工作区信任边界 |
 
 ## 边界规则
 

@@ -64031,6 +64031,45 @@
         "module": "agentstudio",
         "region": "international"
       }
+    },
+    {
+      "id": "doc_permission_dialog_rule_management",
+      "class": "PermissionBoundary",
+      "label": "/permissions 权限规则对话框：查看规则及其 settings 来源并即时生效",
+      "license_status": "official-doc-derived",
+      "summary": "官方权限文档：/permissions 对话框列出全部权限规则与每条规则所在的 settings.json 文件；规则在当前回合下一次工具调用时即应用。Allow/Ask/Deny 三类规则分别免审批、每次确认或阻止调用。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "area": "permissions-dialog"
+      }
+    },
+    {
+      "id": "doc_permission_rule_precedence_order",
+      "class": "PermissionBoundary",
+      "label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "license_status": "official-doc-derived",
+      "summary": "规则按 deny、再 ask、后 allow 的顺序求值，首个匹配决定结果；规则具体程度不改变该顺序。宽泛 deny 可阻断同时命中窄 allow 的调用，allow 无法从 deny 切出例外；ask 与 allow 同命中时仍提示。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "area": "permission-rule-precedence"
+      }
+    },
+    {
+      "id": "doc_workspace_trust_key_scoping",
+      "class": "SecurityBoundary",
+      "label": "工作区信任键定位：仓库根 / 启动目录 / 家目录会话级",
+      "license_status": "official-doc-derived",
+      "summary": "信任按位置键存：仓库内以 git 仓库根为键（worktree 用主检出根，嵌套子模块仓库除外）；仓库外以启动目录及其子目录为键；在家目录启动时信任仅保留当前会话、不落盘。项目 allow 规则与 additionalDirectories 须在信任对话框接受后才生效，deny/ask 规则不受影响。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "area": "workspace-trust-scoping"
+      }
     }
   ],
   "relations": [
@@ -148204,6 +148243,87 @@
       "target_id": "client_sdk_dashscope_python",
       "target_label": "DashScope Python SDK (`dashscope`)",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_permission_dialog_rule_management",
+      "source_label": "/permissions 权限规则对话框：查看规则及其 settings 来源并即时生效",
+      "relation": "integrates_with",
+      "relation_label": "",
+      "target_id": "perm_rule_allow",
+      "target_label": "Allow 权限规则（免手动审批）",
+      "channel_or_note": "对话框承载 Allow 规则查看"
+    },
+    {
+      "source_id": "doc_permission_dialog_rule_management",
+      "source_label": "/permissions 权限规则对话框：查看规则及其 settings 来源并即时生效",
+      "relation": "integrates_with",
+      "relation_label": "",
+      "target_id": "perm_rule_ask",
+      "target_label": "Ask 权限规则（每次确认）",
+      "channel_or_note": "对话框承载 Ask 规则查看"
+    },
+    {
+      "source_id": "doc_permission_dialog_rule_management",
+      "source_label": "/permissions 权限规则对话框：查看规则及其 settings 来源并即时生效",
+      "relation": "integrates_with",
+      "relation_label": "",
+      "target_id": "perm_rule_deny",
+      "target_label": "Deny 权限规则（阻止调用）",
+      "channel_or_note": "对话框承载 Deny 规则查看"
+    },
+    {
+      "source_id": "doc_permission_rule_precedence_order",
+      "source_label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "relation": "constrained_by",
+      "relation_label": "",
+      "target_id": "perm_rule_deny",
+      "target_label": "Deny 权限规则（阻止调用）",
+      "channel_or_note": "顺序首位为 Deny"
+    },
+    {
+      "source_id": "doc_permission_rule_precedence_order",
+      "source_label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "relation": "constrained_by",
+      "relation_label": "",
+      "target_id": "perm_rule_ask",
+      "target_label": "Ask 权限规则（每次确认）",
+      "channel_or_note": "顺序次位为 Ask"
+    },
+    {
+      "source_id": "doc_permission_rule_precedence_order",
+      "source_label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "relation": "constrained_by",
+      "relation_label": "",
+      "target_id": "perm_rule_allow",
+      "target_label": "Allow 权限规则（免手动审批）",
+      "channel_or_note": "顺序末位为 Allow"
+    },
+    {
+      "source_id": "doc_permission_rule_precedence_order",
+      "source_label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "relation": "depends_on",
+      "relation_label": "",
+      "target_id": "perm_wildcard_pattern",
+      "target_label": "权限规则通配符模式（* 与 :* 后缀）",
+      "channel_or_note": "通配符匹配在规则求值之前完成"
+    },
+    {
+      "source_id": "doc_workspace_trust_key_scoping",
+      "source_label": "工作区信任键定位：仓库根 / 启动目录 / 家目录会话级",
+      "relation": "constrained_by",
+      "relation_label": "",
+      "target_id": "perm_additional_dirs",
+      "target_label": "附加工作目录权限范围",
+      "channel_or_note": "附加目录信任须经对话框接受"
+    },
+    {
+      "source_id": "doc_workspace_trust_key_scoping",
+      "source_label": "工作区信任键定位：仓库根 / 启动目录 / 家目录会话级",
+      "relation": "integrates_with",
+      "relation_label": "",
+      "target_id": "glossary_project_trust",
+      "target_label": "Project trust: directory approval before repository configuration loads",
+      "channel_or_note": "与项目信任词条同属工作区信任边界"
     }
   ],
   "instance_relations": [
@@ -232377,6 +232497,87 @@
       "target_id": "client_sdk_dashscope_python",
       "target_label": "DashScope Python SDK (`dashscope`)",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_permission_dialog_rule_management",
+      "source_label": "/permissions 权限规则对话框：查看规则及其 settings 来源并即时生效",
+      "relation": "integrates_with",
+      "relation_label": "",
+      "target_id": "perm_rule_allow",
+      "target_label": "Allow 权限规则（免手动审批）",
+      "channel_or_note": "对话框承载 Allow 规则查看"
+    },
+    {
+      "source_id": "doc_permission_dialog_rule_management",
+      "source_label": "/permissions 权限规则对话框：查看规则及其 settings 来源并即时生效",
+      "relation": "integrates_with",
+      "relation_label": "",
+      "target_id": "perm_rule_ask",
+      "target_label": "Ask 权限规则（每次确认）",
+      "channel_or_note": "对话框承载 Ask 规则查看"
+    },
+    {
+      "source_id": "doc_permission_dialog_rule_management",
+      "source_label": "/permissions 权限规则对话框：查看规则及其 settings 来源并即时生效",
+      "relation": "integrates_with",
+      "relation_label": "",
+      "target_id": "perm_rule_deny",
+      "target_label": "Deny 权限规则（阻止调用）",
+      "channel_or_note": "对话框承载 Deny 规则查看"
+    },
+    {
+      "source_id": "doc_permission_rule_precedence_order",
+      "source_label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "relation": "constrained_by",
+      "relation_label": "",
+      "target_id": "perm_rule_deny",
+      "target_label": "Deny 权限规则（阻止调用）",
+      "channel_or_note": "顺序首位为 Deny"
+    },
+    {
+      "source_id": "doc_permission_rule_precedence_order",
+      "source_label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "relation": "constrained_by",
+      "relation_label": "",
+      "target_id": "perm_rule_ask",
+      "target_label": "Ask 权限规则（每次确认）",
+      "channel_or_note": "顺序次位为 Ask"
+    },
+    {
+      "source_id": "doc_permission_rule_precedence_order",
+      "source_label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "relation": "constrained_by",
+      "relation_label": "",
+      "target_id": "perm_rule_allow",
+      "target_label": "Allow 权限规则（免手动审批）",
+      "channel_or_note": "顺序末位为 Allow"
+    },
+    {
+      "source_id": "doc_permission_rule_precedence_order",
+      "source_label": "权限规则求值顺序：deny → ask → allow，先匹配先定结果",
+      "relation": "depends_on",
+      "relation_label": "",
+      "target_id": "perm_wildcard_pattern",
+      "target_label": "权限规则通配符模式（* 与 :* 后缀）",
+      "channel_or_note": "通配符匹配在规则求值之前完成"
+    },
+    {
+      "source_id": "doc_workspace_trust_key_scoping",
+      "source_label": "工作区信任键定位：仓库根 / 启动目录 / 家目录会话级",
+      "relation": "constrained_by",
+      "relation_label": "",
+      "target_id": "perm_additional_dirs",
+      "target_label": "附加工作目录权限范围",
+      "channel_or_note": "附加目录信任须经对话框接受"
+    },
+    {
+      "source_id": "doc_workspace_trust_key_scoping",
+      "source_label": "工作区信任键定位：仓库根 / 启动目录 / 家目录会话级",
+      "relation": "integrates_with",
+      "relation_label": "",
+      "target_id": "glossary_project_trust",
+      "target_label": "Project trust: directory approval before repository configuration loads",
+      "channel_or_note": "与项目信任词条同属工作区信任边界"
     }
   ],
   "derived_relations": [
@@ -238588,17 +238789,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4621,
-    "relations": 9352,
+    "instances": 4624,
+    "relations": 9361,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 8592,
+    "warnings": 8607,
     "duplicate_relations": 0,
     "derived_relations": 511,
     "class_ancestor_edges": 31
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 8592
+  "reasoner_warning_count": 8607
 }
