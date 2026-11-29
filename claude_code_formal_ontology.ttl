@@ -6823,17 +6823,6 @@ cc:doc_plugin_analytics_api_endpoint_read_scope a cc:IntegrationArtifact ;
         cc:doc_otel_skill_activated_event ;
     cc:source "https://code.claude.com/docs/en/measure.md" .
 
-cc:doc_plugin_bin_directory_path_sandbox_boundary a cc:Plugin ;
-    rdfs:label "Plugin bin/ directory added to the Bash tool shell PATH; PowerShell tool receives it outside the sandbox only, not inside; plugin hooks, monitors, MCP/LSP servers and mod processes run outside the sandbox" ;
-    rdfs:comment "Official plugin security reference: Claude Code adds each enabled plugin's bin/ directory to the PATH of the Bash tool's shell, so Claude's Bash commands can run any executable there. A command run with the PowerShell tool gets those directories on PATH when it runs outside the sandbox, and not when it runs inside it. Permission rules and the sandbox cover the tool calls Claude makes, not the code a plugin runs by itself: hooks, monitors, MCP servers, LSP servers and mod processes run outside the sandbox with full user permissions; a call to one of the plugin's MCP tools and a Bash command running a bin/ executable are themselves tool calls, so permission rules apply. The entry records this documented PATH visibility and sandbox division." ;
-    cc:attribute_concept "plugin-bin-path-sandbox" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "plugins/security" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_bundle ;
-    cc:source "https://code.claude.com/docs/en/plugins/security.md" .
-
 cc:doc_plugin_component_default_folder_manifest_key_label a cc:PluginSkill ;
     rdfs:label "Plugin component default folder, optional manifest key and visible name" ;
     rdfs:comment "官方插件组件文档：每个组件有默认目录；.claude-plugin/plugin.json 的可选清单键可替换或补充该目录；组件还有用户可见名称。新增组件后需在运行会话执行 /reload-plugins 或开新会话加载；`claude plugin validate .` 可在加载前检查文件。" ;
@@ -24979,6 +24968,18 @@ cc:fix_bash_permission_variable_prefix_sandbox a cc:PermissionMode ;
     cc:rel_integrates_with cc:tool_bash ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_bash_profile_reload_only_when_plugin_bin_changed a cc:Tool ;
+    rdfs:label "插件重载后仅在 bin/ 目录变化时重新加载 Bash shell profile" ;
+    rdfs:comment "Official changelog: the Bash tool no longer re-sources the shell profile after every plugin reload; it re-sources only when the plugins' bin/ directories changed, avoiding a multi-second stall on the next command." ;
+    cc:attribute_origin "official-public-changelog" ;
+    cc:attribute_recorded_at "2026-11-29T20:07:11Z" ;
+    cc:attribute_round "phase05-round167" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "official changelog; phase05 round167" ;
+    cc:rel_integrates_with cc:doc_plugin_bin_directory_path_sandbox_boundary,
+        cc:tool_bash ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_bash_rule_bare_variable_assignment_before_command a cc:PermissionMode ;
     rdfs:label "命令前裸变量赋值跳过 Bash 规则修复" ;
     rdfs:comment "沙箱自动允许下，命令前裸变量赋值不再导致 Bash deny/ask 规则被跳过；赋值前缀不改变命令主体判定。" ;
@@ -25402,6 +25403,17 @@ cc:fix_explore_subagent_inherit_unrecognized_proxy_model a cc:CodingAgent ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:tool_agent_message ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_explore_subagent_inherits_unrecognized_session_model a cc:Capability ;
+    rdfs:label "Explore 子代理继承会话中未被识别的模型 ID，不再切换到 Opus" ;
+    rdfs:comment "Official changelog: when the session runs a model ID Claude Code does not recognize, such as a custom model behind a proxy, the Explore subagent now inherits that model instead of switching to Opus on the Claude API." ;
+    cc:attribute_origin "official-public-changelog" ;
+    cc:attribute_recorded_at "2026-11-29T20:07:11Z" ;
+    cc:attribute_round "phase05-round167" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "official changelog; phase05 round167" ;
+    cc:rel_integrates_with cc:sa_explore ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_explore_subagent_model_inheritance a cc:Capability ;
@@ -27272,6 +27284,17 @@ cc:fix_plugin_validate_missing_asset_paths a cc:Capability ;
         cc:plugin_manifest ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_plugin_zip_stale_extraction_overlapping_reload a cc:Plugin ;
+    rdfs:label ".zip 插件在多次重叠重载后不再从陈旧解压目录提供" ;
+    rdfs:comment "Official changelog: a plugin loaded from a `.zip` no longer serves a stale extraction after several overlapping reloads. The entry records the reload packaging boundary only; internal archive extraction source code is excluded." ;
+    cc:attribute_origin "official-public-changelog" ;
+    cc:attribute_recorded_at "2026-11-29T20:07:11Z" ;
+    cc:attribute_round "phase05-round167" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "official changelog; phase05 round167" ;
+    cc:rel_integrates_with cc:flag_plugin_url ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_plugins_claude_ai_missing_transient_server_error a cc:Capability ;
     rdfs:label "claude.ai 插件瞬时服务器错误后丢失修复" ;
     rdfs:comment "claude.ai 启用插件在瞬时服务器错误后不再从 Claude Code 会话中丢失；插件状态以同步结果为准恢复。" ;
@@ -28694,13 +28717,6 @@ cc:flag_permission_prompts a cc:Tool ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:flag_plugin_url a cc:Tool ;
-    rdfs:label "--plugin-url URL 插件归档加载" ;
-    rdfs:comment "本次会话从 URL 拉取插件 .zip；可重复标志或单值内空格分隔多个 URL" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_bundle .
-
 cc:gateway_prompt_id_header a cc:Capability ;
     rdfs:label "x-claude-code-prompt-id 网关提示头（按用户提示分组请求）" ;
     rdfs:comment "2.1.283 新增网关提示头，供 LLM 网关将服务同一用户提示的请求分组；随 CLAUDE_CODE_GATEWAY_HINT_HEADERS=1 opt-in" ;
@@ -29106,6 +29122,17 @@ cc:improve_large_mcp_tool_results_memory_session_files a cc:Capability ;
     cc:rel_integrates_with cc:tool_monitor ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:improve_marketplace_add_same_name_replacement_undo_notice a cc:Plugin ;
+    rdfs:label "marketplace add 同名替换时提示来源不同与撤销方式" ;
+    rdfs:comment "Official changelog: `claude plugin marketplace add` now reports when it replaces a marketplace already added under the same name from a different source, and explains how to undo the replacement." ;
+    cc:attribute_origin "official-public-changelog" ;
+    cc:attribute_recorded_at "2026-11-29T20:07:11Z" ;
+    cc:attribute_round "phase05-round167" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "official changelog; phase05 round167" ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:improve_mcp_serve_progress_update_every_30_seconds a cc:Capability ;
     rdfs:label "claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令" ;
     rdfs:comment "claude mcp serve 下正在运行的工具调用改进后每 30 秒发送一次进度更新；客户端可见命令仍在运行，空闲超时不会中止长时间无输出的命令。" ;
@@ -29135,6 +29162,17 @@ cc:improve_monitor_event_rows_printed_output_not_description a cc:Tool ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_monitor ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:improve_monitor_final_output_exit_one_notification a cc:Capability ;
+    rdfs:label "Monitor 脚本最终输出与退出码合并为一条通知" ;
+    rdfs:comment "Official changelog: Monitor tool notifications now deliver a script's final output and its exit as one notification instead of two, saving a model turn." ;
+    cc:attribute_origin "official-public-changelog" ;
+    cc:attribute_recorded_at "2026-11-29T20:07:11Z" ;
+    cc:attribute_round "phase05-round167" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_exposes "official changelog; phase05 round167" ;
+    cc:rel_exposes cc:tool_monitor ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:improve_plugin_dependency_install_retry a cc:Plugin ;
@@ -36616,6 +36654,17 @@ cc:doc_platforms_integrations_overview a cc:Surface ;
         cc:surface_web ;
     cc:source "https://code.claude.com/docs/en/platforms.md" .
 
+cc:doc_plugin_bin_directory_path_sandbox_boundary a cc:Plugin ;
+    rdfs:label "Plugin bin/ directory added to the Bash tool shell PATH; PowerShell tool receives it outside the sandbox only, not inside; plugin hooks, monitors, MCP/LSP servers and mod processes run outside the sandbox" ;
+    rdfs:comment "Official plugin security reference: Claude Code adds each enabled plugin's bin/ directory to the PATH of the Bash tool's shell, so Claude's Bash commands can run any executable there. A command run with the PowerShell tool gets those directories on PATH when it runs outside the sandbox, and not when it runs inside it. Permission rules and the sandbox cover the tool calls Claude makes, not the code a plugin runs by itself: hooks, monitors, MCP servers, LSP servers and mod processes run outside the sandbox with full user permissions; a call to one of the plugin's MCP tools and a Bash command running a bin/ executable are themselves tool calls, so permission rules apply. The entry records this documented PATH visibility and sandbox division." ;
+    cc:attribute_concept "plugin-bin-path-sandbox" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/security" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_bundle ;
+    cc:source "https://code.claude.com/docs/en/plugins/security.md" .
+
 cc:doc_plugin_eval_case_directory_prompt_grader_layout a cc:Plugin ;
     rdfs:label "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/" ;
     rdfs:comment "Each eval case is a subdirectory of the plugin's evals directory. It contains a prompt.md, a case.yaml, or both, and at least one grader as graders/<name>.md or a graders entry in case.yaml; a graderless case fails to load. prompt.md frontmatter sets max_turns, timeout_seconds, model, tags and allowed_tools; the prompt body receives the exact user message and @path mentions are not expanded into attachments." ;
@@ -40321,6 +40370,13 @@ cc:flag_max_turns a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:flag_plugin_url a cc:Tool ;
+    rdfs:label "--plugin-url URL 插件归档加载" ;
+    rdfs:comment "本次会话从 URL 拉取插件 .zip；可重复标志或单值内空格分隔多个 URL" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_bundle .
 
 cc:flag_prompt_suggestions a cc:Tool ;
     rdfs:label "--prompt-suggestions 预测下一条用户提示消息" ;
@@ -47695,13 +47751,6 @@ cc:perm_workspace_trust a cc:PermissionMode ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:sa_explore a cc:Capability ;
-    rdfs:label "Explore 只读探索子代理" ;
-    rdfs:comment "快速只读代理，代码库搜索与分析；Write/Edit 被拒；彻底度 quick/medium/very thorough" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "" ;
-    cc:rel_delegates_to cc:cap_subagents .
-
 cc:sdk_cap_subagents a cc:AgentSDK ;
     rdfs:label "SDK 子代理派生能力" ;
     rdfs:comment "SDK 内可派生专用子代理处理聚焦子任务；子代理定义与作用域规则同 CLI" ;
@@ -47865,6 +47914,13 @@ cc:perm_rule_ask a cc:PermissionMode ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox,
         cc:doc_mcp_connector_requires_user_interaction .
+
+cc:sa_explore a cc:Capability ;
+    rdfs:label "Explore 只读探索子代理" ;
+    rdfs:comment "快速只读代理，代码库搜索与分析；Write/Edit 被拒；彻底度 quick/medium/very thorough" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "" ;
+    cc:rel_delegates_to cc:cap_subagents .
 
 cc:sa_fork_mode a cc:Capability ;
     rdfs:label "Fork 模式与子代理等待开关" ;
@@ -49217,19 +49273,6 @@ cc:team_teammate a cc:Capability ;
         cc:doc_team_research_review_sequencing_workflow,
         cc:team_idle_row_collapse .
 
-cc:tool_monitor a cc:Tool ;
-    rdfs:label "Monitor 后台监控工具" ;
-    rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:change_list_overflow_rows_arrow_n_more_label,
-        cc:change_list_screens_row_detail_column_alignment,
-        cc:fix_nbsp_literal_shown_terminal_reply,
-        cc:improvement_list_scrollbar_arrows_fullscreen,
-        cc:improvement_monitor_event_rows_printed_output_not_description ;
-    cc:rel_integrates_with cc:tool_shell .
-
 cc:CodingAgent a owl:Class ;
     rdfs:label "CodingAgent" ;
     cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
@@ -49338,6 +49381,19 @@ cc:feat_third_party_provider a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
+
+cc:tool_monitor a cc:Tool ;
+    rdfs:label "Monitor 后台监控工具" ;
+    rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:change_list_overflow_rows_arrow_n_more_label,
+        cc:change_list_screens_row_detail_column_alignment,
+        cc:fix_nbsp_literal_shown_terminal_reply,
+        cc:improvement_list_scrollbar_arrows_fullscreen,
+        cc:improvement_monitor_event_rows_printed_output_not_description ;
+    cc:rel_integrates_with cc:tool_shell .
 
 cc:settings_precedence a cc:Capability ;
     rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
@@ -50806,6 +50862,8 @@ cc:Plugin a owl:Class ;
         cc:fix_plugin_uninstall_options_secrets_kept_when_settings_enabled,
         cc:fix_plugin_update_recorded_commit_unknown_snapshot_link,
         cc:fix_plugin_validate_clean_plugin_json,
+        cc:fix_plugin_zip_stale_extraction_overlapping_reload,
+        cc:improve_marketplace_add_same_name_replacement_undo_notice,
         cc:improve_plugin_dependency_install_retry,
         cc:improve_plugin_marketplace_error_clarity,
         cc:plugin_bundle,
@@ -52072,6 +52130,7 @@ cc:Tool a owl:Class ;
         cc:fix_atmentioned_extension_file_read_limit_size_hint,
         cc:fix_background_session_watch_artifacts_republished_elsewhere,
         cc:fix_background_subagent_lsp_tool_unavailable_with_plugin,
+        cc:fix_bash_profile_reload_only_when_plugin_bin_changed,
         cc:fix_design_sync_renamed_uploaded_file_deletion,
         cc:fix_edit_preview_multi_byte_location_mismatch,
         cc:fix_feedback_bug_error_messages_excluded_prefill,
@@ -54354,6 +54413,7 @@ cc:Capability a owl:Class ;
         cc:fix_eval_runner_max_tokens_truncated_separate_count,
         cc:fix_eval_runner_output_symlink_hardlink_guard,
         cc:fix_explore_subagent_inherit_unrecognized_model_id,
+        cc:fix_explore_subagent_inherits_unrecognized_session_model,
         cc:fix_explore_subagent_model_inheritance,
         cc:fix_failed_plugin_component_error_message,
         cc:fix_feedback_zip_transcript_invalid_json_redaction,
@@ -54529,6 +54589,7 @@ cc:Capability a owl:Class ;
         cc:improve_hook_detail_screen_kind_location,
         cc:improve_large_mcp_tool_results_memory_session_files,
         cc:improve_mcp_serve_progress_update_every_30_seconds,
+        cc:improve_monitor_final_output_exit_one_notification,
         cc:improve_plugin_hook_shell_quoting_validation,
         cc:improve_remote_session_large_files_stream_disk,
         cc:improve_settings_schema_parts_only_for_configured_files,

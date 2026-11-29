@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5035** 个实例、**10143** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5040** 个实例、**10154** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2472,6 +2472,8 @@
 | doc_desktop_scheduled_task_detail_management | 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | official-public-docs-derived | 本地任务详情页支持 Run now 立即运行、Active/Paused 暂停恢复、Edit 修改提示/计划/文件夹等设置；History 列出过去运行与跳过原因，Always allowed 面板查看并撤销已保存的工具批准。删除任务会归档其创建的会话，而不是删除会话。 |
 | entry_2_1_288_prompt_draft_recovery_up_arrow | Ctrl+C 清空提示词后的草稿恢复：空提示词按 ↑ 找回草稿（含粘贴文本与图片） | official-public-changelog-entry | Official 2.1.288 changelog: after a prompt is cleared with Ctrl+C, pressing Up on the empty prompt restores the draft, including pasted text and attached images. This covers terminal input draft recovery only; it does not restore sent session turns or filesystem files. |
 | entry_2_1_326_mod_box_text_layout_props | Mod Box/Text 布局属性：Box overflowX=scroll；Text maxLines 与 wrap=clip | official-public-changelog-entry | Official 2.1.326 changelog: a Mod Box accepts overflowX="scroll", and a Mod Text accepts maxLines and wrap="clip" for clipped wrapped text. These are Mod UI layout properties only; no internal renderer implementation, source structure, or model detail is recorded. |
+| fix_explore_subagent_inherits_unrecognized_session_model | Explore 子代理继承会话中未被识别的模型 ID，不再切换到 Opus | official-public-changelog-entry | Official changelog: when the session runs a model ID Claude Code does not recognize, such as a custom model behind a proxy, the Explore subagent now inherits that model instead of switching to Opus on the Claude API. |
+| improve_monitor_final_output_exit_one_notification | Monitor 脚本最终输出与退出码合并为一条通知 | official-public-changelog-entry | Official changelog: Monitor tool notifications now deliver a script's final output and its exit as one notification instead of two, saving a model turn. |
 
 ## 安全与许可边界
 
@@ -3610,6 +3612,8 @@
 | cli_cmd_plugin | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | configuration-documentation | 插件 CLI 父命令；子命令覆盖安装、选项配置、离线校验与市场管理，插件清单与市场边界由既有插件条目承载 |
 | doc_marketplace_deprecated_claude_code_plugins | 已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official` | official-public-docs-derived | 官方文档记录 `anthropics/claude-code` 内的 `claude-code-plugins` 市场已弃用；插件安装应使用 `<plugin>@claude-plugins-official`，不再执行旧的 `/plugin marketplace add anthropics/claude-code` 步骤。既有已安装插件从官方仓库更新；本条目只记录弃用边界与迁移目标，不把旧市场列为当前支持目录。 |
 | feat_plugin_install_accept_command_hash | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | official-public-changelog-entry | 2.1.271 changelog entry: `claude plugin install` and `claude plugin update` accept `--accept-command <sha256>` to approve exactly the command a previous `--json` run displayed, replacing the generic `-y` confirmation. Scope: CLI plugin install/update approval flag; hash matches that recorded command only. |
+| fix_plugin_zip_stale_extraction_overlapping_reload | .zip 插件在多次重叠重载后不再从陈旧解压目录提供 | official-public-changelog-entry | Official changelog: a plugin loaded from a `.zip` no longer serves a stale extraction after several overlapping reloads. The entry records the reload packaging boundary only; internal archive extraction source code is excluded. |
+| improve_marketplace_add_same_name_replacement_undo_notice | marketplace add 同名替换时提示来源不同与撤销方式 | official-public-changelog-entry | Official changelog: `claude plugin marketplace add` now reports when it replaces a marketplace already added under the same name from a different source, and explains how to undo the replacement. |
 
 ## Session
 
@@ -4603,6 +4607,7 @@
 | doc_desktop_session_finish_notification_scope | Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | official-doc-derived | 桌面应用在 Code 会话完成当前任务、且用户当前未查看该会话时发送操作系统通知；属于某个项目的会话改为接收该项目的通知。条目只记录公开通知触发条件与作用范围，不收录设备令牌、推送通道内部投递或会话消息存储实现。 |
 | tool_gemini_cli_tools_api | Gemini CLI Core Tools API definition, registry and execution contract | official-documentation-capability | Gemini CLI Core（packages/core）的 Tools API 定义、注册并执行扩展模型本地环境交互能力的工具。BaseTool 契约包含唯一名称、展示名称、描述、参数 schema、参数校验、执行前描述、确认执行判断与 execute 返回 ToolResult；ToolRegistry 持有内置工具并可通过配置命令动态发现工具，MCP 发现路径与既有 MCP 协议边界分开建模。 |
 | tool_adk_openapi_toolset | ADK OpenAPIToolset REST API generated tools | official-public-docs-derived | OpenAPIToolset generates callable RestApiTool instances directly from an OpenAPI Specification v3.x, so an agent can call external REST web services without manually defining a separate function tool for each endpoint. |
+| fix_bash_profile_reload_only_when_plugin_bin_changed | 插件重载后仅在 bin/ 目录变化时重新加载 Bash shell profile | official-public-changelog-entry | Official changelog: the Bash tool no longer re-sources the shell profile after every plugin reload; it re-sources only when the plugins' bin/ directories changed, avoiding a multi-second stall on the next command. |
 
 ## 关系清单
 
@@ -14751,6 +14756,17 @@
 | Terminal CLI 终端命令行形态 | 集成 | Ctrl+C 清空提示词后的草稿恢复：空提示词按 ↑ 找回草稿（含粘贴文本与图片） | changelog 2.1.288 entry; anchored to existing Terminal CLI surface |
 | class:Capability | 归类为 | Mod Box/Text 布局属性：Box overflowX=scroll；Text maxLines 与 wrap=clip | TBox classification edge |
 | Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes | 集成 | Mod Box/Text 布局属性：Box overflowX=scroll；Text maxLines 与 wrap=clip | changelog 2.1.326 entry; anchored to existing Mod UI elements reference |
+| class:Plugin | 归类为 | .zip 插件在多次重叠重载后不再从陈旧解压目录提供 | official changelog; phase05 round167 |
+| .zip 插件在多次重叠重载后不再从陈旧解压目录提供 | 集成 | --plugin-url URL 插件归档加载 | official changelog; phase05 round167 |
+| class:Capability | 归类为 | Explore 子代理继承会话中未被识别的模型 ID，不再切换到 Opus | official changelog; phase05 round167 |
+| Explore 子代理继承会话中未被识别的模型 ID，不再切换到 Opus | 集成 | Explore 只读探索子代理 | official changelog; phase05 round167 |
+| class:Tool | 归类为 | 插件重载后仅在 bin/ 目录变化时重新加载 Bash shell profile | official changelog; phase05 round167 |
+| 插件重载后仅在 bin/ 目录变化时重新加载 Bash shell profile | 集成 | Bash Shell 命令执行工具 | official changelog; phase05 round167 |
+| 插件重载后仅在 bin/ 目录变化时重新加载 Bash shell profile | 集成 | Plugin bin/ directory added to the Bash tool shell PATH; PowerShell tool receives it outside the sandbox only, not inside; plugin hooks, monitors, MCP/LSP servers and mod processes run outside the sandbox | official changelog; phase05 round167 |
+| class:Capability | 归类为 | Monitor 脚本最终输出与退出码合并为一条通知 | official changelog; phase05 round167 |
+| Monitor 脚本最终输出与退出码合并为一条通知 | 暴露能力 | Monitor 后台监控工具 | official changelog; phase05 round167 |
+| class:Plugin | 归类为 | marketplace add 同名替换时提示来源不同与撤销方式 | official changelog; phase05 round167 |
+| marketplace add 同名替换时提示来源不同与撤销方式 | 集成 | 插件市场 marketplace.json 目录仓库 | official changelog; phase05 round167 |
 
 ## 边界规则
 
