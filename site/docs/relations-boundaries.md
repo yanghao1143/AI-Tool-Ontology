@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5100** 个实例、**10305** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5104** 个实例、**10321** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2516,6 +2516,7 @@
 | doc_mod_test_mock_clock_timer | Mod test mock.clock: controlled clock for timer-driven mod tests | official-doc-derived | Official Mod test documentation: mock.clock(on) returns a mock clock that starts at 0, or at a supplied milliseconds epoch, and advances only when the test advances it; a timer-driven mod test therefore does not wait for real elapsed time. This entry records the public test-kit control surface only, not production timer scheduling or internal clock implementation. |
 | doc_mod_test_expect_matcher_api | Mod test expect matcher: toBe, toEqual, toHaveLength and promise resolves/rejects assertions | official-doc-derived | Official Mod test documentation: test files import expect and test from the claude-code/testing module; expect exposes assertions such as toBe, toEqual and toHaveLength, negation through .not, and promise settlement checks through .resolves or .rejects. The entry records the public assertion API surface and excludes test runner internals. |
 | doc_usage_component_share_attribution | /usage component share attribution: skills, subagents, plugins and MCP servers as share of recent usage | official-doc-derived | Official measure-plugin documentation: on supported plans the /usage breakdown attributes recent usage to skills, subagents, plugins and MCP servers as a share of the total. The entry records this usage-decomposition dimension; it does not record billing amounts, private repository details, or internal attribution scoring. |
+| doc_config_diagnostic_inspection_command_chain | Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status | official-public-documentation-entry | 调试配置加载问题的官方检查链：/context 展示已进入上下文的分类；/memory、/skills、/hooks、/mcp、/permissions 分别检查记忆文件、技能来源、活动 Hook、MCP 服务器状态与生效规则；/doctor 检查安装和设置健康度；/debug [issue] 启用会话调试日志；/status 报告当前生效的设置来源，包括托管策略是否生效。 |
 
 ## 安全与许可边界
 
@@ -2884,6 +2885,7 @@
 | doc_release_manifest_code_signing_boundary | Release manifest SHA256 and platform code-signature integrity boundary | official-doc-derived | Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature. |
 | doc_ghes_network_reachability_boundary | GHES 实例网络可达性与会话克隆边界 | official-public-docs-derived | Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。 |
 | entry_2_1_332_linux_sandbox_bash_start_read_denied_dir | Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 | official-public-changelog-entry | 官方 changelog 2.1.332：Linux 上工作目录被禁止写入且其中包含被禁止读取的目录时，沙箱 Bash 命令无法启动；记录该文件系统启动条件边界，区别于命令执行期的路径拒绝。 |
+| doc_devcontainer_host_secret_skip_permissions_boundary | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | official-public-documentation-entry | Dev Container 只能降低风险，不能消除全部攻击面；使用 --dangerously-skip-permissions 时，恶意项目可能访问容器内可触及的内容，包括 ~/.claude 中的凭证。只应在受信任仓库中使用；不要挂载主机 ~/.ssh 或云凭证，优先使用仓库作用域或短期凭证。 |
 
 ## 模型与托管服务
 
@@ -14974,6 +14976,22 @@
 | Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | 集成 | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist | 版本解析与约束组合挂接既有插件依赖 semver 范围记录 |
 | Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | 集成 | Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune | 解析行为挂接依赖安装、启用、禁用与卸载生命周期记录 |
 | Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | 受边界约束 | Plugin dependency cross-marketplace install requires explicit allowlist or already-enabled match | 跨市场依赖解析受既有 allowlist 边界约束 |
+| Claude Code Dev Container Feature installer: ghcr.io/anthropics/devcontainer-features/claude-code feature | 集成 | Claude Code CLI | 开发容器 Feature 在容器内安装并运行 Claude Code CLI |
+| Claude Code Dev Container Feature installer: ghcr.io/anthropics/devcontainer-features/claude-code feature | 集成 | Development container: persist auth/settings across rebuilds, enforce org policy, restrict network egress, run without prompts | Feature 条目挂接到既有开发容器文档分组 |
+| Claude Code Dev Container Feature installer: ghcr.io/anthropics/devcontainer-features/claude-code feature | 受边界约束 | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | 容器信任与凭证挂载边界同样约束 Feature 安装形态 |
+| Dev Container named-volume and CLAUDE_CONFIG_DIR persistence across rebuilds | 集成 | CLAUDE_CONFIG_DIR 自定义配置目录 | 持久化机制通过 CLAUDE_CONFIG_DIR 定位配置目录 |
+| Dev Container named-volume and CLAUDE_CONFIG_DIR persistence across rebuilds | 集成 | Development container: persist auth/settings across rebuilds, enforce org policy, restrict network egress, run without prompts | 卷持久化条目挂接到既有开发容器文档分组 |
+| Dev Container named-volume and CLAUDE_CONFIG_DIR persistence across rebuilds | 受边界约束 | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | 持久化卷内凭证仍受主机秘密不挂载与仓库信任边界约束 |
+| Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | 集成 | Development container: persist auth/settings across rebuilds, enforce org policy, restrict network egress, run without prompts | 边界属于开发容器部署文档分组 |
+| Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 容器文件系统隔离不能扩展为主机秘密隔离保证 |
+| Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status | 集成 | --safe-mode 全自定义禁用排障模式 | 排障命令链与安全模式对照定位自定义配置来源 |
+| Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status | 集成 | Model Context Protocol (MCP) | 命令链检查 MCP 服务器配置与连接状态 |
+| Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status | 集成 | Hooks 生命周期钩子 | 命令链检查当前会话已加载的 Hook 配置 |
+| Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status | 集成 | 组织托管设置来源与 /status 可见性 | /status 与既有托管设置来源可见性锚点对齐 |
+| class:IntegrationArtifact | 归类为 | Claude Code Dev Container Feature installer: ghcr.io/anthropics/devcontainer-features/claude-code feature |  |
+| class:IntegrationArtifact | 归类为 | Dev Container named-volume and CLAUDE_CONFIG_DIR persistence across rebuilds |  |
+| class:SecurityBoundary | 归类为 | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials |  |
+| class:Capability | 归类为 | Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status |  |
 
 ## 边界规则
 
