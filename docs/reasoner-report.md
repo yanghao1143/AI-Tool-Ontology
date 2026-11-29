@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3300 |
-| 原始关系 | 5564 |
+| 实例 | 3313 |
+| 原始关系 | 5582 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 6121 |
+| 警告 | 6140 |
 | 重复关系 | 0 |
-| 规则推导关系 | 427 |
+| 规则推导关系 | 429 |
 
 ## 类层级闭包
 
@@ -280,6 +280,8 @@
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | communicates_with | Team lead 团队主会话（协调者） | agent-uses-model-backend |
+| Gemini CLI | communicates_with | Google Gemini Model Service | agent-uses-model-backend |
+| Google Gemini Model Service | integrates_with | Gemini Code Assist agent mode (VS Code) | backend-shares-agent-sdk-surface |
 | Claude Code CLI | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | Claude Code CLI | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | Claude Code CLI | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
@@ -309,5 +311,3 @@
 | MCP 断线通知与自动重连放弃提示 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
 | MCP 断线通知与自动重连放弃提示 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | MCP stdio 本地进程传输 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| MCP stdio 本地进程传输 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| MCP stdio 本地进程传输 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |

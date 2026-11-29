@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3300** 个实例、**5564** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3313** 个实例、**5582** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -32,6 +32,9 @@
 | doc_project_create | Project creation: start a new project or continue from an existing session | official-public-docs-derived | Projects can be created from scratch or started from an existing session; creation follows prerequisites, repository access and the official project setup flow. |
 | doc_claude_ship_agent_trio_overview | Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests | official-public-docs-derived | Official Claude Ship page: Ship is a set of agents that help prepare team GitHub pull requests for merge. Code Review flags logic errors, security vulnerabilities and broken edge cases; PR Steward works on review feedback and failing checks and pushes fix commits; Claude Approvals checks the PR against an approval policy the team writes. Together they can take a PR through review, fixes and an approval decision; what merges is determined by settings and GitHub branch rules. Ship is available on Team and Enterprise plans; Code Review is generally available while PR Steward and Claude Approvals are in public beta; the agents are unavailable to organizations with Zero Data Retention enabled, HIPAA configuration applied, or customer-managed encryption keys. PR Steward is designed not to approve or merge pull requests. The local /ship command reviews and fixes one of the user's own PRs. The entry records the documented trio scope, availability and merge-governance boundary. |
 | doc_enterprise_deployment_comparison | 企业部署选项比较矩阵：Teams/Enterprise、Console、Bedrock、AWS Platform、Agent Platform、Foundry | official-public-documentation-entry | 官方第三方集成（企业部署概览）文档：组织可经 Anthropic 直接或云提供商部署 Claude Code；比较表覆盖 Teams/Enterprise、Anthropic Console、Amazon Bedrock、Claude Platform on AWS、Google Cloud Agent Platform（原 Vertex AI）与 Microsoft Foundry，各自标注适用对象与计费方式。该条目记录部署选项比较矩阵的分组边界；各具体部署行与模型服务依赖由既有 Teams/Enterprise/Console/Bedrock/Vertex/Foundry 条目承载，不推断未公开的提供商内部映射。 |
+| product_gemini_app | Gemini App | organization-consumer-product-entry | Gemini App 是面向普通用户的 Gemini 消费者产品形态，在网页与移动端提供对话、图像生成（Nano Banana）等能力；与开发者 API、AI Studio 和企业 Agent Platform 通道区分建模。 |
+| product_notebooklm | NotebookLM | organization-consumer-product-entry | NotebookLM 是 Google 基于个人导入资料做笔记、问答与来源引用的消费者产品；属于 Gemini 品牌消费者侧产品，不等同于开发者模型 API 或编码代理。 |
+| product_antigravity | Google Antigravity (App / CLI / IDE / SDK) | organization-agent-platform-entry-verify-terms | Antigravity 是 Google 的代理开发平台，提供桌面 App、终端 CLI、Agent 原生 IDE 与 Python SDK 四类表面；共享代理底座，支持并行本地子代理、可视化产物、MCP/技能集成与安全默认执行。 |
 
 ## 代理 SDK
 
@@ -233,12 +236,18 @@
 | doc_stream_partial_structured_output_unvalidated_chunks | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 | official-public-document | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 |
 | doc_todo_tracker_class | TaskTracker 类：按任务 ID 维护待办映射并重渲染进度摘要 | official-doc-derived | 官方 todo-tracking 参考：应用监视流出的 TaskCreate 与 TaskUpdate tool_use 块，在示例 TaskTracker 类中按任务 ID 维护任务映射与待处理创建映射，每次变更重渲染进度摘要；摘要统计已完成与进行中任务，活动项显示 activeForm 而非 subject。该形状用于应用维护进度展示而非逐条记录事件；本条记录公开示例类结构边界，不收录内部实现算法细节。 |
 | doc_todo_create_output | TaskCreateOutput：TaskCreate 结构化输出类型（TypeScript；Python 为同形 dict） | official-doc-derived | 官方 todo-tracking 参考：分配的任务 ID 不在 TaskCreate 输入中；Claude Code 把每个工具的结构化输出放在携带 tool_result 块的用户消息 tool_use_result 字段。TaskCreate 的该对象在 TypeScript 工具输出类型下记为 TaskCreateOutput，Python 侧为同形状的普通 dict；跟踪器按 tool_use_id 配对 tool_result 块与 tool_use 调用，再从配对消息的 tool_use_result 读取 task.id。 |
+| agent_google_adk | Google Agent Development Kit (ADK) | open-source-agent-framework-verify-repository-license | Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。 |
 
 ## 模型 Client SDK
 
 | ID | 名称 | 许可证状态 | 摘要 |
 | --- | --- | --- | --- |
 | client_sdk_python_typescript | Anthropic Client SDK (Python / TypeScript) | open-source-verify-license-file | 直接访问 Claude API 的客户端库；工具循环通常由调用方自行实现。 |
+| sdk_genai_python | Google GenAI SDK · Python (`google-genai`) | official-package-verify-repository-license | Python 官方生产库 `google-genai`，仓库 googleapis/python-genai，`pip install google-genai`；自 2025 年 5 月 GA，是访问 Gemini API 的推荐 Python SDK。 |
+| sdk_genai_typescript | Google GenAI SDK · TypeScript (`@google/genai`) | official-package-verify-repository-license | JavaScript/TypeScript 官方生产库 `@google/genai`，仓库 googleapis/js-genai，`npm install @google/genai`；GA 阶段，访问 Gemini API 的推荐 TS/JS SDK。 |
+| sdk_genai_go | Google GenAI SDK · Go (`google.golang.org/genai`) | official-package-verify-repository-license | Go 官方生产库 `google.golang.org/genai`，仓库 googleapis/go-genai，`go get google.golang.org/genai`；GA 阶段，推荐 Go 语言 Gemini API 接入库。 |
+| sdk_genai_java | Google GenAI SDK · Java (`com.google.genai:google-genai`) | official-package-verify-repository-license | Java 官方生产库 `com.google.genai:google-genai`，仓库 googleapis/java-genai；Google 此前未提供旧版 Java 库，直接使用该新库。 |
+| sdk_genai_csharp | Google GenAI SDK · C# (`Google.GenAI`) | official-package-verify-repository-license | .NET/C# 官方生产库 `Google.GenAI`，仓库 googleapis/dotnet-genai，`dotnet add package Google.GenAI`；GA 阶段推荐 .NET 接入库。 |
 
 ## 协议/标准
 
@@ -307,6 +316,7 @@
 | doc_sdk_mcp_tool_matcher_naming | MCP tool matcher naming pattern mcp__<server>__<action> for hook and tool filtering | official-public-docs-derived | Official SDK hooks documentation records that MCP tools use the pattern mcp__<server>__<action>, where <server> is the key used in mcpServers configuration, following the documented tool naming convention. Tool hooks match this tool-name field, while Notification hooks match notification type. The entry records the public matcher naming boundary; server authentication, tool schema and MCP server internals remain separate evidence-backed records. |
 | doc_mcp_server_scope_all_projects | MCP server configured for all projects: cross-project reusable server scope | official-public-docs-derived | MCP quickstart documents the all-projects server scope where a configured server remains available across the user's projects; scope precedence follows the official settings/MCP hierarchy. |
 | doc_mcp_local_server_entry | MCP local stdio server entry: local command-spawned tool server configuration | official-public-docs-derived | MCP quickstart covers adding a local server launched as a stdio command process; local process lifecycle, command path and arguments belong to the server configuration. |
+| protocol_acp | Agent Client Protocol (ACP, JSON-RPC over stdio) | open-protocol-specification-verify-reference | ACP 是开放协议，标准化 AI 编码代理与代码编辑器/IDE 的通信；Gemini CLI 的 ACP 模式以 JSON-RPC 2.0 over stdio 在代理与客户端间传递 initialize、authenticate、newSession、loadSession、prompt、cancel 等方法。 |
 
 ## 协议 SDK 实现
 
@@ -2002,6 +2012,7 @@
 | doc_network_https_proxy_variable | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | configuration-documentation | 官方企业网络配置文档：Claude Code 遵循标准代理环境变量；HTTPS_PROXY（及 HTTP_PROXY、NO_PROXY）在启动前于 shell 或 settings.json 配置。小写变体同样有效，Claude Code 按 https_proxy、HTTPS_PROXY、http_proxy、HTTP_PROXY 的顺序取第一个已设置项。loopback（localhost、::1、127.0.0.0/8）的 WebSocket 连接不经代理；桌面应用托管提供商连接的会话中代理变量只从托管设置与 ~/.claude/settings.json 读取。 |
 | entry_2_1_332_remote_control_fork_background_session | Fork a --remote-control or /remote-control session from the Claude app; fork runs as a background session on your computer | official-document-derived-entry | 支持从 Claude 应用分叉以 claude --remote-control 或 /remote-control 启动的会话；分叉会话作为后台会话在本机运行。 |
 | doc_channel_one_way_two_way_direction | Channel one-way vs two-way direction: one-way forwards alerts/webhooks/monitoring events; two-way chat bridge exposes a reply tool | official-public-docs-derived | 通道方向分单向与双向：单向通道转发告警、Webhook、监控事件供 Claude 行动；双向通道（如聊天桥接）额外暴露回复工具让 Claude 发回消息。是否声明 tools 能力是区分单向/双向的依据，与权限转发等其他能力无关。 |
+| channel_vertex_agent_platform | Vertex AI / Gemini Enterprise Agent Platform | cloud-enterprise-channel-entry | Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。 |
 
 ## HookEvent
 
@@ -2776,6 +2787,8 @@
 | doc_platform_away_modes_overview | Away-from-terminal working modes: Dispatch, Remote Control, Channels, self-hosted environments and scheduled tasks compared by trigger, runtime and setup | official-public-docs-derived | Official platforms documentation: when the user is away from the terminal, work differs by trigger, where Claude runs, and setup: Dispatch sends a task from the mobile app to the Desktop machine; Remote Control drives a running session from claude.ai/code or the mobile app; Channels push external events into a CLI session; self-hosted environments start an organization-internal cloud session; scheduled tasks run on a frequency in CLI, Desktop or the cloud. The entry hangs these existing mode anchors off the platform overview and records the documented comparison boundary only. |
 | doc_chrome_extension_browser_automation | Claude in Chrome extension: browser automation in CLI/VS Code; shares login state; visible live window; login/CAPTCHA pauses for manual handling; tied tab group; browser feature and support/availability restrictions | official-public-docs-derived | Claude in Chrome 扩展把浏览器自动化带入 CLI/VS Code：新标签页共享浏览器登录态，可见 Chrome 窗口实时运行；遇登录页或 CAPTCHA 暂停交人工处理；标签归入与会话绑定的标签组。能力含控制台错误与 DOM 状态读取、设计核验、Web 应用测试、已登录应用交互、数据抽取、任务自动化、文件上传与会话 GIF 录制。支持 Chrome/Edge 及 Brave、Arc、Vivaldi、Opera 等 Chromium 系；WSL 不支持；API key 或 setup-token 认证下 Chrome 集成关闭；Bedrock、Agent Platform、Foundry 等第三方提供商不可用；HIPAA 默认关闭，ZDR 下不可用。 |
 | doc_statusline_available_json_fields | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | official-public-docs-derived | 状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。 |
+| surface_google_ai_studio | Google AI Studio (ai.dev) | organization-public-web-console-entry | Google AI Studio 是面向开发者的 Web 试用与构建界面，可测试 Gemini 模型、比较提示与模型、导出代码，并在 Build 面板搭建 Web 应用；与 Agent Platform Studio 分属开发者与企业通道。 |
+| surface_gemini_code_assist | Gemini Code Assist agent mode (VS Code) | organization-ide-integration-entry | VS Code 中的 Gemini Code Assist agent mode 由 Gemini CLI 提供支持，仅开放部分 CLI 功能：MCP 服务器、`/memory` `/stats` `/tools` `/mcp` 命令、Yolo 模式、grep/终端/文件读写等内置工具、Web 搜索与 Web 提取。 |
 
 ## Tool
 
@@ -8578,6 +8591,24 @@
 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | 集成 | Status line shell script receives JSON session data on stdin and prints displayed output | 状态行 stdin JSON 可用字段集合挂到脚本输入锚点。 |
 | NotebookEdit refuses invalid save when a cell type changes | 集成 | NotebookEdit Jupyter 单元格编辑工具 | NotebookEdit 单元格类型守卫挂到 NotebookEdit 工具锚点。 |
 | @-mentioned text file over read limit reports size and read path | 集成 | Read 文件读取工具 | @提及文本文件读取上限提示挂到 Read 文件读取工具锚点。 |
+| Google AI / Gemini | 提供 | Google Agent Development Kit (ADK) | Google 提供 ADK 代理开发框架。 |
+| Google AI / Gemini | 提供 | Google AI Studio (ai.dev) | Google 提供 AI Studio 开发者 Web 界面。 |
+| Google AI / Gemini | 提供 | Gemini App | Google 提供 Gemini 消费者 App。 |
+| Google AI / Gemini | 提供 | NotebookLM | Google 提供 NotebookLM 消费者笔记产品。 |
+| Google AI / Gemini | 提供 | Google Antigravity (App / CLI / IDE / SDK) | Google 提供 Antigravity 代理开发平台。 |
+| Google AI / Gemini | 提供 | Vertex AI / Gemini Enterprise Agent Platform | Google 提供 Vertex AI / 企业 Agent Platform 云通道。 |
+| Google Gemini Model Service | 作为后端服务 | Gemini CLI | Gemini 模型服务作为 Gemini CLI 的后端模型（按 TBox 域/值域方向建模）。 |
+| Google Agent Development Kit (ADK) | 依赖 | Google Gemini Model Service | ADK 代理可配置 Gemini 模型；框架本身模型无关。 |
+| Google Agent Development Kit (ADK) | 集成 | Vertex AI / Gemini Enterprise Agent Platform | ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。 |
+| Google Agent Development Kit (ADK) | 经由协议连通 | Agent2Agent (A2A) Protocol | ADK 多代理组合与代理间协作可接入 A2A 协议边界。 |
+| Google GenAI SDK · Python (`google-genai`) | 依赖 | Google Gemini Model Service | Python GenAI SDK 调用 Gemini 模型服务。 |
+| Google GenAI SDK · TypeScript (`@google/genai`) | 依赖 | Google Gemini Model Service | TypeScript GenAI SDK 调用 Gemini 模型服务。 |
+| Google GenAI SDK · Go (`google.golang.org/genai`) | 依赖 | Google Gemini Model Service | Go GenAI SDK 调用 Gemini 模型服务。 |
+| Google GenAI SDK · Java (`com.google.genai:google-genai`) | 依赖 | Google Gemini Model Service | Java GenAI SDK 调用 Gemini 模型服务。 |
+| Google GenAI SDK · C# (`Google.GenAI`) | 依赖 | Google Gemini Model Service | C# GenAI SDK 调用 Gemini 模型服务。 |
+| Gemini CLI | 经由协议连通 | Agent Client Protocol (ACP, JSON-RPC over stdio) | Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。 |
+| Gemini CLI | 集成 | Gemini Code Assist agent mode (VS Code) | Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。 |
+| Gemini Code Assist agent mode (VS Code) | 集成 | Gemini CLI | Code Assist agent mode 复用 Gemini CLI 代理能力。 |
 
 ## 边界规则
 
