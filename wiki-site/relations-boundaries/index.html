@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5173</strong> 个实例、<strong>10523</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5177</strong> 个实例、<strong>10533</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16174,6 +16174,24 @@
 <td>official-public-documentation-entry</td>
 <td>Official hosting troubleshooting maps deployed failures to three modes: CLI not found at service start can result from a service-manager PATH different from the shell, skipped optional TypeScript dependencies, or a missing pathToClaudeCodeExecutable; a CLI present in the image can fail to launch on a container architecture/libc mismatch or lost execute permission; a mid-run process exit depends on SDK language and whether the CLI reported an error result first. This entry records public failure modes and pointers only, not internal binary structure.</td>
 </tr>
+<tr>
+<td>doc_plugin_eval_case_fixture_context_block</td>
+<td>Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state</td>
+<td>official-public-docs-derived</td>
+<td>Official plugin-evals documentation: when a case needs more than a prompt, a case.yaml beside prompt.md carries a context block. scaffold_script names a Bash fixture script that runs as the user outside the agent sandbox and only when --scaffold is passed; history_file points to a .jsonl transcript continued as the next user turn; add_dirs lists fixture directories readable during the run. case.yaml also requires schema_version and name. Fixture setup keeps runs repeatable; project configuration written by the scaffold script is not loaded because runs are isolated.</td>
+</tr>
+<tr>
+<td>doc_plugin_eval_mock_expect_error_agent_type_input_assertion</td>
+<td>Eval MCP mock controls: expect guards input, error:true returns a tool error, type:agent answers through the judge model under a four-times-max-turns shared budget</td>
+<td>official-public-docs-derived</td>
+<td>Official plugin-evals documentation: a mock file's expect block guards the call input; a violating call aborts the run with score 0 and records why. error:true returns the body as a tool error instead of a normal answer. type:agent makes the judge model answer as the server from the body instructions. Agent mocks share one per-run budget of four times the case's max_turns; a call past that budget aborts the run with score 0. Mock files may substitute call input fields and referenced fixture file contents.</td>
+</tr>
+<tr>
+<td>doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off</td>
+<td>Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server</td>
+<td>official-public-docs-derived</td>
+<td>Official plugin-evals documentation: --allow-real-servers starts the real process for each server that has no mock, keeping mocked tools answering from their files. --mocks off ignores the mocks/ directory entirely and starts every server the plugin declares. Either way real MCP processes run as the user outside the run sandbox, and their tools need a named --allow-tools grant; mocked MCP tools need no grant. Real-server selection is a test-isolation control, not a production deployment description.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -29025,6 +29043,12 @@
 <td>ADK built-in Code Execution tool</td>
 <td>official-public-docs-derived</td>
 <td>ADK 内置代码执行工具供代理在 Gemini 2 及更高版本模型下运行计算、数据整理或小型脚本；官方文档说明该工具在单个代理实例内存在单工具限制，具体执行器、语言实现与限制以 ADK 官方集成文档为准。</td>
+</tr>
+<tr>
+<td>doc_plugin_eval_mock_mcp_server_substitute_layout</td>
+<td>Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant</td>
+<td>official-public-docs-derived</td>
+<td>Official plugin-evals documentation: a plugin whose skills call MCP tools can be evaluated without the real service. One Markdown mock file per tool sits under evals/mocks/<server>/<tool>.md for the suite, or under a case-local mocks/ directory. Claude Code registers the substitute under the server's own name; a mocked tool answers from the file and is allowed without an --allow-tools grant, while a tool with no mock file is unavailable. The plugin's real MCP servers do not start unless a real-server flag is passed.</td>
 </tr>
 </tbody>
 </table>
@@ -92176,6 +92200,66 @@
 <td>集成</td>
 <td>Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load</td>
 <td>container resource sizing sits alongside token-cost dominance</td>
+</tr>
+<tr>
+<td>Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state</td>
+<td>集成</td>
+<td>Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/</td>
+<td>case.yaml fixture context belongs to the eval case directory layout</td>
+</tr>
+<tr>
+<td>Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state</td>
+<td>集成</td>
+<td>Plugin eval suite: fresh isolated non-interactive session, case prompt and graders</td>
+<td>fixture state seeds the fresh isolated non-interactive eval session</td>
+</tr>
+<tr>
+<td>Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state</td>
+<td>依赖</td>
+<td>claude plugin eval 插件评测套件运行</td>
+<td>fixture context block is a feature of the plugin eval runner</td>
+</tr>
+<tr>
+<td>Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant</td>
+<td>集成</td>
+<td>claude plugin eval 插件评测套件运行</td>
+<td>MCP substitute mocks are part of the plugin eval runner</td>
+</tr>
+<tr>
+<td>Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant</td>
+<td>集成</td>
+<td>Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state</td>
+<td>mock files are case-level fixture resources alongside scaffold and history setup</td>
+</tr>
+<tr>
+<td>Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>the substitute stands in for an MCP server connection</td>
+</tr>
+<tr>
+<td>Eval MCP mock controls: expect guards input, error:true returns a tool error, type:agent answers through the judge model under a four-times-max-turns shared budget</td>
+<td>集成</td>
+<td>Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant</td>
+<td>expect/error/agent-type controls apply to the MCP mock file</td>
+</tr>
+<tr>
+<td>Eval MCP mock controls: expect guards input, error:true returns a tool error, type:agent answers through the judge model under a four-times-max-turns shared budget</td>
+<td>集成</td>
+<td>Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state</td>
+<td>mock assertions share the repeatable case fixture model</td>
+</tr>
+<tr>
+<td>Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server</td>
+<td>集成</td>
+<td>Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant</td>
+<td>real-server flags determine which mocked substitute servers are bypassed</td>
+</tr>
+<tr>
+<td>Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server</td>
+<td>依赖</td>
+<td>claude plugin eval 插件评测套件运行</td>
+<td>real-server flags are command options of the plugin eval runner</td>
 </tr>
 </tbody>
 </table>

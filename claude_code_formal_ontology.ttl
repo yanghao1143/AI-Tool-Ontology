@@ -7098,6 +7098,18 @@ cc:doc_plugin_enable_disable_scope_goal_state a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
 
+cc:doc_plugin_eval_mock_expect_error_agent_type_input_assertion a cc:Capability ;
+    rdfs:label "Eval MCP mock controls: expect guards input, error:true returns a tool error, type:agent answers through the judge model under a four-times-max-turns shared budget" ;
+    rdfs:comment "Official plugin-evals documentation: a mock file's expect block guards the call input; a violating call aborts the run with score 0 and records why. error:true returns the body as a tool error instead of a normal answer. type:agent makes the judge model answer as the server from the body instructions. Agent mocks share one per-run budget of four times the case's max_turns; a call past that budget aborts the run with score 0. Mock files may substitute call input fields and referenced fixture file contents." ;
+    cc:attribute_boundary "mock input assertion, error shape, agent-mock model role and call budget; no unreleased mock runtime internals" ;
+    cc:attribute_topic "plugin-eval-mock-controls" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "expect/error/agent-type controls apply to the MCP mock file",
+        "mock assertions share the repeatable case fixture model" ;
+    cc:rel_integrates_with cc:doc_plugin_eval_case_fixture_context_block,
+        cc:doc_plugin_eval_mock_mcp_server_substitute_layout ;
+    cc:source "https://code.claude.com/docs/en/plugin-evals" .
+
 cc:doc_plugin_eval_no_plugin_baseline_with_without_score a cc:Capability ;
     rdfs:label "Plugin eval no-plugin baseline: WITH, W/OUT arms and contribution Δ" ;
     rdfs:comment "Official plugin eval baseline: the same case repeats with the plugin loaded and without it; WITH and W/OUT scores compare, and positive Δ marks the plugin contribution. Equal scores in both arms mean the plugin was not the cause of passing." ;
@@ -7108,6 +7120,18 @@ cc:doc_plugin_eval_no_plugin_baseline_with_without_score a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_plugin_eval_suite_isolated_noneductive_session ;
     cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
+
+cc:doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off a cc:Capability ;
+    rdfs:label "Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server" ;
+    rdfs:comment "Official plugin-evals documentation: --allow-real-servers starts the real process for each server that has no mock, keeping mocked tools answering from their files. --mocks off ignores the mocks/ directory entirely and starts every server the plugin declares. Either way real MCP processes run as the user outside the run sandbox, and their tools need a named --allow-tools grant; mocked MCP tools need no grant. Real-server selection is a test-isolation control, not a production deployment description." ;
+    cc:attribute_boundary "flag semantics, process execution context and tool-grant requirement; production server credentials stay outside the ontology" ;
+    cc:attribute_topic "plugin-eval-real-mcp-servers" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "real-server flags are command options of the plugin eval runner" ;
+    cc:note_integrates_with "real-server flags determine which mocked substitute servers are bypassed" ;
+    cc:rel_depends_on cc:feat_plugin_eval ;
+    cc:rel_integrates_with cc:doc_plugin_eval_mock_mcp_server_substitute_layout ;
+    cc:source "https://code.claude.com/docs/en/plugin-evals" .
 
 cc:doc_plugin_hook_shell_form_option_env_mapping a cc:Plugin ;
     rdfs:label "Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`）" ;
@@ -37612,14 +37636,6 @@ cc:doc_plugin_dependency_install_disable_uninstall a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_dependency_semver_range ;
     cc:source "https://code.claude.com/docs/en/plugins/install.md" .
 
-cc:doc_plugin_eval_case_directory_prompt_grader_layout a cc:Plugin ;
-    rdfs:label "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/" ;
-    rdfs:comment "Each eval case is a subdirectory of the plugin's evals directory. It contains a prompt.md, a case.yaml, or both, and at least one grader as graders/<name>.md or a graders entry in case.yaml; a graderless case fails to load. prompt.md frontmatter sets max_turns, timeout_seconds, model, tags and allowed_tools; the prompt body receives the exact user message and @path mentions are not expanded into attachments." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "plugin-eval-case-layout" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
-
 cc:doc_plugin_eval_grader_types_cost_and_weights a cc:Plugin ;
     rdfs:label "Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring" ;
     rdfs:comment "Grader frontmatter selects a type, optional weight and optional arm. regex, tool_used, tool_order and file_exists are computed from transcript and files with no model call; llm and baseline call a judge model and add usage cost. No custom-code grader exists. A grader marked with arm both scores in both with and without arms, while with-only graders are excluded from baseline scoring to keep the two arms comparable." ;
@@ -37643,22 +37659,6 @@ cc:doc_plugin_eval_results_report_html_location a cc:IntegrationArtifact ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "plugin-eval-report" ;
     cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
-
-cc:doc_plugin_eval_suite_isolated_noneductive_session a cc:Capability ;
-    rdfs:label "Plugin eval suite: fresh isolated non-interactive session, case prompt and graders" ;
-    rdfs:comment "Official plugin eval documentation: each case runs a fresh isolated non-interactive session with only the plugin loaded, sends the case prompt, applies transcript/file/reply graders after completion or turn/time limits. Eval and judge calls count against usage or API bill; no internal source structure or score algorithm beyond documented grader rules is modeled." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_run_mode "fresh isolated non-interactive session" ;
-    cc:attribute_topic "plugin-evals" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_bundles "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:doc_plugin_eval_case_directory_prompt_grader_layout ;
-    cc:rel_exposes cc:doc_plugin_eval_grader_types_cost_and_weights ;
-    cc:rel_integrates_with cc:doc_plugin_component_supported_component_type_set,
-        cc:doc_plugin_eval_init_interactive_generator ;
     cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
 
 cc:doc_plugin_install_scope_user_project_local a cc:Plugin ;
@@ -45426,6 +45426,58 @@ cc:doc_perm_p_mode_read_plan_approval a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/permission-modes" .
 
+cc:doc_plugin_eval_case_directory_prompt_grader_layout a cc:Plugin ;
+    rdfs:label "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/" ;
+    rdfs:comment "Each eval case is a subdirectory of the plugin's evals directory. It contains a prompt.md, a case.yaml, or both, and at least one grader as graders/<name>.md or a graders entry in case.yaml; a graderless case fails to load. prompt.md frontmatter sets max_turns, timeout_seconds, model, tags and allowed_tools; the prompt body receives the exact user message and @path mentions are not expanded into attachments." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "plugin-eval-case-layout" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
+
+cc:doc_plugin_eval_case_fixture_context_block a cc:Capability ;
+    rdfs:label "Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state" ;
+    rdfs:comment "Official plugin-evals documentation: when a case needs more than a prompt, a case.yaml beside prompt.md carries a context block. scaffold_script names a Bash fixture script that runs as the user outside the agent sandbox and only when --scaffold is passed; history_file points to a .jsonl transcript continued as the next user turn; add_dirs lists fixture directories readable during the run. case.yaml also requires schema_version and name. Fixture setup keeps runs repeatable; project configuration written by the scaffold script is not loaded because runs are isolated." ;
+    cc:attribute_boundary "case-level fixture and conversation seeding; internal plugin source layout remains outside the public ontology" ;
+    cc:attribute_topic "plugin-eval-fixtures" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "fixture context block is a feature of the plugin eval runner" ;
+    cc:note_integrates_with "case.yaml fixture context belongs to the eval case directory layout",
+        "fixture state seeds the fresh isolated non-interactive eval session" ;
+    cc:rel_depends_on cc:feat_plugin_eval ;
+    cc:rel_integrates_with cc:doc_plugin_eval_case_directory_prompt_grader_layout,
+        cc:doc_plugin_eval_suite_isolated_noneductive_session ;
+    cc:source "https://code.claude.com/docs/en/plugin-evals" .
+
+cc:doc_plugin_eval_mock_mcp_server_substitute_layout a cc:Tool ;
+    rdfs:label "Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant" ;
+    rdfs:comment "Official plugin-evals documentation: a plugin whose skills call MCP tools can be evaluated without the real service. One Markdown mock file per tool sits under evals/mocks/<server>/<tool>.md for the suite, or under a case-local mocks/ directory. Claude Code registers the substitute under the server's own name; a mocked tool answers from the file and is allowed without an --allow-tools grant, while a tool with no mock file is unavailable. The plugin's real MCP servers do not start unless a real-server flag is passed." ;
+    cc:attribute_boundary "mock file layout and substitute-server registration; mock bodies are public example responses, not internal server implementation" ;
+    cc:attribute_topic "plugin-eval-mock-mcp" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "the substitute stands in for an MCP server connection" ;
+    cc:note_integrates_with "MCP substitute mocks are part of the plugin eval runner",
+        "mock files are case-level fixture resources alongside scaffold and history setup" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_integrates_with cc:doc_plugin_eval_case_fixture_context_block,
+        cc:feat_plugin_eval ;
+    cc:source "https://code.claude.com/docs/en/plugin-evals" .
+
+cc:doc_plugin_eval_suite_isolated_noneductive_session a cc:Capability ;
+    rdfs:label "Plugin eval suite: fresh isolated non-interactive session, case prompt and graders" ;
+    rdfs:comment "Official plugin eval documentation: each case runs a fresh isolated non-interactive session with only the plugin loaded, sends the case prompt, applies transcript/file/reply graders after completion or turn/time limits. Eval and judge calls count against usage or API bill; no internal source structure or score algorithm beyond documented grader rules is modeled." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_run_mode "fresh isolated non-interactive session" ;
+    cc:attribute_topic "plugin-evals" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_bundles "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:doc_plugin_eval_case_directory_prompt_grader_layout ;
+    cc:rel_exposes cc:doc_plugin_eval_grader_types_cost_and_weights ;
+    cc:rel_integrates_with cc:doc_plugin_component_supported_component_type_set,
+        cc:doc_plugin_eval_init_interactive_generator ;
+    cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
+
 cc:doc_plugin_monitor_background_shell_lifecycle a cc:Plugin ;
     rdfs:label "Plugin monitors: background shell commands Claude Code starts at session start, on plugin reload, or the first named-skill run; lifecycle distinct from hooks and MCP servers" ;
     rdfs:comment "Official plugin security reference: a plugin's monitors run as background shell commands that Claude Code starts on its own when the session starts, when plugins are reloaded, or the first time a named skill runs. Monitors are distinct from command hooks, MCP servers, LSP servers and mod processes listed in the same component inventory. The entry records the documented monitor start triggers and component distinction; it does not model monitor process supervision, restart policy or output channels beyond the public description." ;
@@ -46101,13 +46153,6 @@ cc:feat_permission_refuse_skipped_rule_reason a cc:PermissionMode ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_event_permission_request ;
     cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:feat_plugin_eval a cc:Capability ;
-    rdfs:label "claude plugin eval 插件评测套件运行" ;
-    rdfs:comment "运行插件 eval 测试套件并得到可复现的评分结果，输出 JSON 与 HTML 报告" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_bundle .
 
 cc:feat_plugin_install_json_status_fields a cc:Capability ;
     rdfs:label "claude plugin install --json commandPrinted and commandFailed install-result status fields" ;
@@ -49310,6 +49355,13 @@ cc:feat_otel_prompt_text a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:ctx_session_transcript .
+
+cc:feat_plugin_eval a cc:Capability ;
+    rdfs:label "claude plugin eval 插件评测套件运行" ;
+    rdfs:comment "运行插件 eval 测试套件并得到可复现的评分结果，输出 JSON 与 HTML 报告" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_bundle .
 
 cc:feat_plugin_optional_dependencies a cc:Plugin ;
     rdfs:label "插件清单 optionalDependencies 可选依赖声明" ;
@@ -53776,6 +53828,7 @@ cc:Tool a owl:Class ;
         cc:doc_jetbrains_ide_mcp_visible_tool_rpc_filter,
         cc:doc_mcp_get_server_details_command,
         cc:doc_mcp_list_configured_servers_command,
+        cc:doc_plugin_eval_mock_mcp_server_substitute_layout,
         cc:doc_plugin_init_scaffold_command,
         cc:doc_powershell_tool_enable_environment,
         cc:doc_sdk_custom_tool_annotation_and_access_policy,
@@ -55303,8 +55356,11 @@ cc:Capability a owl:Class ;
         cc:doc_output_style_role_tone_format,
         cc:doc_parallel_agent_five_approach_comparison,
         cc:doc_permission_prompt_comment,
+        cc:doc_plugin_eval_case_fixture_context_block,
         cc:doc_plugin_eval_init_interactive_generator,
+        cc:doc_plugin_eval_mock_expect_error_agent_type_input_assertion,
         cc:doc_plugin_eval_no_plugin_baseline_with_without_score,
+        cc:doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off,
         cc:doc_plugin_eval_suite_isolated_noneductive_session,
         cc:doc_plugin_relevance_topic_session_signals_local_match,
         cc:doc_plugin_unused_recently_threshold_local_machine_signal,
