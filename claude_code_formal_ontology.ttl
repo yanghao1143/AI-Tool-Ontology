@@ -4108,6 +4108,16 @@ cc:doc_desktop_linux_supported_distro_arch_boundary a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:doc_desktop_platform_installers ;
     cc:source "https://code.claude.com/docs/en/desktop-linux" .
 
+cc:doc_desktop_scheduled_task_detail_management a cc:Capability ;
+    rdfs:label "桌面定时任务详情页管理：Run now、启停、历史与允许权限" ;
+    rdfs:comment "本地任务详情页支持 Run now 立即运行、Active/Paused 暂停恢复、Edit 修改提示/计划/文件夹等设置；History 列出过去运行与跳过原因，Always allowed 面板查看并撤销已保存的工具批准。删除任务会归档其创建的会话，而不是删除会话。" ;
+    cc:attribute_boundary_note "管理界面属于本地 Desktop 任务；会话归档边界与云端定时任务、CLI /loop 的管理口径分开建模。" ;
+    cc:attribute_management_actions "['Run now', 'Active/Paused', 'Edit', 'Review history', 'Review allowed permissions', 'Delete']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 Desktop 定时任务文档；本地 Desktop 任务子树" ;
+    cc:rel_integrates_with cc:sched_desktop ;
+    cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
+
 cc:doc_desktop_scheduled_task_missed_catchup_run a cc:Session ;
     rdfs:label "桌面本地定时任务漏跑补跑：七天内仅补最近一次" ;
     rdfs:comment "应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。" ;
@@ -4117,12 +4127,34 @@ cc:doc_desktop_scheduled_task_missed_catchup_run a cc:Session ;
     cc:rel_integrates_with cc:sched_desktop ;
     cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
 
+cc:doc_desktop_scheduled_task_prompt_file a cc:MemoryFile ;
+    rdfs:label "桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md" ;
+    rdfs:comment "本地任务提示存放在 ~/.claude/scheduled-tasks/<task-name>/ 目录（设置 CLAUDE_CONFIG_DIR 时位于其下）；SKILL.md 使用 YAML frontmatter 记录 name 与 description，正文为任务提示，改动在下一次运行生效。调度计划、文件夹与启用状态不在该文件内保存。" ;
+    cc:attribute_boundary_note "文件承载任务提示与元数据；计划、目录和启用状态通过 Desktop Edit 表单或会话中的任务管理能力修改。" ;
+    cc:attribute_file_path "~/.claude/scheduled-tasks/<task-name>/SKILL.md" ;
+    cc:attribute_frontmatter "['name', 'description']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 Desktop 定时任务文档；本地 Desktop 任务子树" ;
+    cc:rel_integrates_with cc:sched_desktop ;
+    cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
+
 cc:doc_desktop_scheduled_task_schedule_presets a cc:Capability ;
     rdfs:label "桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom" ;
     rdfs:comment "本地任务预设包含 Hourly、Daily、Weekdays、Weekly、Manual 与 Custom；Custom 为本地时间 cron 表达式，周日记为 0 而非 7，表单拒绝快于每小时一次的表达式。Manual 不排期，仅通过 Run now 触发；会话中 Claude 可设置未来单次运行或更短间隔。" ;
     cc:attribute_note "调度预设与最小间隔边界；云端任务和会话内 /loop 的调度口径分开建模。" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" ;
+    cc:rel_integrates_with cc:sched_desktop ;
+    cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
+
+cc:doc_desktop_scheduled_task_worktree_isolation a cc:Capability ;
+    rdfs:label "桌面定时任务 Worktree 隔离选项：独立 Git 工作树运行" ;
+    rdfs:comment "本地定时任务默认对工作目录当前状态运行，包括未提交改动；在任务 Edit 表单选择 Worktree 后，每次运行使用独立隔离的 Git 工作树。该选项仅当任务文件夹属于 Git 仓库时可用。" ;
+    cc:attribute_applies_to "Claude Code Desktop local scheduled task" ;
+    cc:attribute_boundary_note "这是本地 Desktop 任务的运行目录隔离选项；不等同于通用 EnterWorktree 工具或云端任务的全新克隆环境。" ;
+    cc:attribute_option "Worktree checkbox in the task Edit form" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 Desktop 定时任务文档；本地 Desktop 任务子树" ;
     cc:rel_integrates_with cc:sched_desktop ;
     cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
 
@@ -47648,15 +47680,6 @@ cc:sa_explore a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
 
-cc:sched_desktop a cc:Capability ;
-    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
-    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:tool_update_scheduled_task ;
-    cc:rel_integrates_with cc:sched_loop .
-
 cc:sdk_cap_subagents a cc:AgentSDK ;
     rdfs:label "SDK 子代理派生能力" ;
     rdfs:comment "SDK 内可派生专用子代理处理聚焦子任务；子代理定义与作用域规则同 CLI" ;
@@ -48143,6 +48166,15 @@ cc:perm_rule_allow a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:sched_desktop a cc:Capability ;
+    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
+    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:tool_update_scheduled_task ;
+    cc:rel_integrates_with cc:sched_loop .
 
 cc:set_model_picker a cc:Capability ;
     rdfs:label "modelPicker 模型选择器列表与替换标志" ;
@@ -49829,6 +49861,7 @@ cc:MemoryFile a owl:Class ;
     rdfs:label "MemoryFile" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
         cc:doc_context_agents_md_loads_in_place_of_claude_md,
+        cc:doc_desktop_scheduled_task_prompt_file,
         cc:doc_feature_claude_md_skill_composition,
         cc:doc_large_codebase_rules_versus_per_directory_claude_md,
         cc:doc_memory_agents_md_hook_import_add_dir_difference,
@@ -53226,7 +53259,9 @@ cc:Capability a owl:Class ;
         cc:doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu,
         cc:doc_deployment_least_privilege_filesystem_network_credentials_capabilities,
         cc:doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export,
+        cc:doc_desktop_scheduled_task_detail_management,
         cc:doc_desktop_scheduled_task_schedule_presets,
+        cc:doc_desktop_scheduled_task_worktree_isolation,
         cc:doc_dynamic_workflow_script_background_subagents,
         cc:doc_env_anthropic_betas_header,
         cc:doc_env_auto_mode_classifier_model,

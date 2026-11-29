@@ -5047,6 +5047,13 @@
 | doc_scheduled_task_cron_expression_reference | 核心能力 | CronCreate 五字段 cron 表达式语法参考 | configuration-documentation | CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。 |
 | doc_ghes_marketplace_hostpattern_allowlist | PermissionBoundary | GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） | official-public-docs-derived | 组织可在 strictKnownMarketplaces 中使用 hostPattern 源类型，按主机正则放行某 GHES 实例上的全部插件市场，无需逐个枚举仓库；配置写入托管 settings 文件或等效 MDM 策略。边界：hostPattern 只限定市场主机来源；各接入面克隆仍按既有本机 git 凭据、组织 GitHub App 或用户个人连接规则执行，本条不记录凭据值、SSH 内部实现或绕过步骤。 |
 | doc_ghes_network_reachability_boundary | 安全与许可边界 | GHES 实例网络可达性与会话克隆边界 | official-public-docs-derived | Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。 |
+| model_qwen3guard | 模型与托管服务 | Qwen3Guard Multilingual Guardrail Model Series (QwenLM / Alibaba Cloud) | open-weight-apache-2.0 | Qwen3Guard 是 Qwen 家族的多语言安全护栏模型系列，基于 Qwen3 微调；包含 Gen（离线安全分类、标注与奖励场景）与 Stream（响应生成过程中的实时流式 token 级检测）两个变体，覆盖 0.6B、4B、8B 规模，用于提示与响应的安全分类。本体仅记录官方公开系列定位、变体与分发边界，不收录未公开训练数据细节、内部判定规则或密钥常量。 |
+| repo_qwen3guard_github | 仓库/分发制品 | QwenLM/Qwen3Guard Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen3Guard 是 Qwen3Guard 多语言护栏模型系列的官方 GitHub 仓库，承载系列发布材料、说明与协作入口；仓库制品与本体中 Qwen3Guard 模型系列锚点关联。 |
+| repo_qwen_code_examples_github | IntegrationArtifact | QwenLM/qwen-code-examples Official GitHub Examples Repository | open-source-examples-repository-verify-license-per-file | QwenLM/qwen-code-examples 是 Qwen Code 官方实践示例与最佳实践集合，提供面向 CLI 使用场景的可追溯示例制品；与本体中 Qwen Code CLI 代理节点关联，不把示例代码声明为 SDK 或独立模型服务。 |
+| repo_qwen_image_21_github | 仓库/分发制品 | QwenLM/Qwen-Image-2.1 Official GitHub Repository | open-source-repository-verify-license-per-model-card | QwenLM/Qwen-Image-2.1 是 Qwen 开放权重图像生成模型 2.1 版本的官方 GitHub 仓库；仓库与本体中 Qwen 图像模型家族条目关联，本地开放权重与云端托管 API 分开记录。 |
+| doc_desktop_scheduled_task_worktree_isolation | 核心能力 | 桌面定时任务 Worktree 隔离选项：独立 Git 工作树运行 | official-public-docs-derived | 本地定时任务默认对工作目录当前状态运行，包括未提交改动；在任务 Edit 表单选择 Worktree 后，每次运行使用独立隔离的 Git 工作树。该选项仅当任务文件夹属于 Git 仓库时可用。 |
+| doc_desktop_scheduled_task_prompt_file | MemoryFile | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | official-public-docs-derived | 本地任务提示存放在 ~/.claude/scheduled-tasks/<task-name>/ 目录（设置 CLAUDE_CONFIG_DIR 时位于其下）；SKILL.md 使用 YAML frontmatter 记录 name 与 description，正文为任务提示，改动在下一次运行生效。调度计划、文件夹与启用状态不在该文件内保存。 |
+| doc_desktop_scheduled_task_detail_management | 核心能力 | 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | official-public-docs-derived | 本地任务详情页支持 Run now 立即运行、Active/Paused 暂停恢复、Edit 修改提示/计划/文件夹等设置；History 列出过去运行与跳过原因，Always allowed 面板查看并撤销已保存的工具批准。删除任务会归档其创建的会话，而不是删除会话。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15178,6 +15185,19 @@
 | GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） | 集成 | strictKnownMarketplaces allowlists marketplace sources for add, install and update | hostPattern 是 strictKnownMarketplaces 托管白名单的 GHES 主机来源形式 |
 | GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） | 受边界约束 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 主机白名单不改变各接入面凭据与连接规则 |
 | GHES 实例网络可达性与会话克隆边界 | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | 网络可达性边界属于 GHES 支持矩阵的部署前提 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen3Guard Multilingual Guardrail Model Series (QwenLM / Alibaba Cloud) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3Guard Official GitHub Repository |  |
+| QwenLM/Qwen3Guard Official GitHub Repository | 集成 | Qwen3Guard Multilingual Guardrail Model Series (QwenLM / Alibaba Cloud) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/qwen-code-examples Official GitHub Examples Repository |  |
+| QwenLM/qwen-code-examples Official GitHub Examples Repository | 集成 | Qwen Code CLI（开源编程代理终端） |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen-Image-2.1 Official GitHub Repository |  |
+| QwenLM/Qwen-Image-2.1 Official GitHub Repository | 集成 | Qwen Image Generation Family on Model Studio |  |
+| Capability | instance_of | 桌面定时任务 Worktree 隔离选项：独立 Git 工作树运行 | TBox 分类边 |
+| 桌面定时任务 Worktree 隔离选项：独立 Git 工作树运行 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 Desktop 定时任务文档；本地 Desktop 任务子树 |
+| MemoryFile | instance_of | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | TBox 分类边 |
+| 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 Desktop 定时任务文档；本地 Desktop 任务子树 |
+| Capability | instance_of | 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | TBox 分类边 |
+| 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 Desktop 定时任务文档；本地 Desktop 任务子树 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

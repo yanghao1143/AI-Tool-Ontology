@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5030** 个实例、**10133** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5033** 个实例、**10139** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2468,6 +2468,8 @@
 | cap_openai_agents_usage_metrics | Agents SDK · Token 用量与成本计量 | open-source-sdk-documented-capability | 每次代理运行自动追踪 Token 用量，可从运行上下文读取，用于监控成本、强制限额或记录分析；记录包含 LLM API 调用次数、输入/输出/总 Token、逐请求用量条目，以及缓存命中与缓存写入 Token 等明细。 |
 | cap_openai_agents_configuration | Agents SDK · SDK 级默认配置 | open-source-sdk-documented-capability | Configuration 集中管理应用启动时通常一次性设置的 SDK 默认项，包括默认 OpenAI 密钥与客户端、默认 OpenAI API 形态、追踪导出默认值与日志行为；这些默认项也作用于沙箱工作流，但沙箱工作区、沙箱客户端与会话复用另行配置，代理或单次运行的专属配置与本层级分开。 |
 | doc_scheduled_task_cron_expression_reference | CronCreate 五字段 cron 表达式语法参考 | configuration-documentation | CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。 |
+| doc_desktop_scheduled_task_worktree_isolation | 桌面定时任务 Worktree 隔离选项：独立 Git 工作树运行 | official-public-docs-derived | 本地定时任务默认对工作目录当前状态运行，包括未提交改动；在任务 Edit 表单选择 Worktree 后，每次运行使用独立隔离的 Git 工作树。该选项仅当任务文件夹属于 Git 仓库时可用。 |
+| doc_desktop_scheduled_task_detail_management | 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | official-public-docs-derived | 本地任务详情页支持 Run now 立即运行、Active/Paused 暂停恢复、Edit 修改提示/计划/文件夹等设置；History 列出过去运行与跳过原因，Always allowed 面板查看并撤销已保存的工具批准。删除任务会归档其创建的会话，而不是删除会话。 |
 
 ## 安全与许可边界
 
@@ -3376,6 +3378,7 @@
 | entry_2_1_325_temp_scratchpad_folder_kept_files_note | 临时草稿文件夹提示：需保留的文件应移出可清空的临时 scratchpad 目录 | official-document-derived-entry | Claude 的指令提示会说明：希望保留的文件应移出临时 scratchpad 文件夹；该目录可被清空，不保证持久留存。 |
 | mem_gemini_memport | Gemini CLI Memport @-import processor for GEMINI.md | official-documentation-memory | Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。 |
 | doc_memory_default_project_directory_worktree_share | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | local-markdown-files | 每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。 |
+| doc_desktop_scheduled_task_prompt_file | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | official-public-docs-derived | 本地任务提示存放在 ~/.claude/scheduled-tasks/<task-name>/ 目录（设置 CLAUDE_CONFIG_DIR 时位于其下）；SKILL.md 使用 YAML frontmatter 记录 name 与 description，正文为任务提示，改动在下一次运行生效。调度计划、文件夹与启用状态不在该文件内保存。 |
 
 ## PermissionMode
 
@@ -14736,6 +14739,12 @@
 | QwenLM/qwen-code-examples Official GitHub Examples Repository | 集成 | Qwen Code CLI（开源编程代理终端） |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-Image-2.1 Official GitHub Repository |  |
 | QwenLM/Qwen-Image-2.1 Official GitHub Repository | 集成 | Qwen Image Generation Family on Model Studio |  |
+| Capability | 归类为 | 桌面定时任务 Worktree 隔离选项：独立 Git 工作树运行 | TBox 分类边 |
+| 桌面定时任务 Worktree 隔离选项：独立 Git 工作树运行 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 Desktop 定时任务文档；本地 Desktop 任务子树 |
+| MemoryFile | 归类为 | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | TBox 分类边 |
+| 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 Desktop 定时任务文档；本地 Desktop 任务子树 |
+| Capability | 归类为 | 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | TBox 分类边 |
+| 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 Desktop 定时任务文档；本地 Desktop 任务子树 |
 
 ## 边界规则
 
