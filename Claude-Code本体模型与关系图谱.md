@@ -4337,6 +4337,17 @@
 | entry_2_1_330_easel_blocked_policy_startup_warning_removed | 核心能力 | 内置图表工具 easel 被企业策略排除时不再每次启动重复警告 | changelog-derived | 官方 changelog 2.1.330：MCP 允许/拒绝清单排除内置图表工具 easel 时，曾在每次启动报 “MCP server blocked by enterprise policy: easel”；修复为不再重复启动警告。边界：策略阻止状态提示行为，不收录策略服务内部。 |
 | entry_2_1_330_stats_activity_local_timezone_not_utc | 核心能力 | /stats 活动计数按本地时区而非 UTC 天统计 | changelog-derived | 官方 changelog 2.1.330：/stats 曾按 UTC 天而非本地时区统计新活动；修复时区统计口径。边界：用量统计时间口径，不收录统计持久化内部结构。 |
 | entry_2_1_330_ultrareview_shell_other_repository_folder | CI/自动化集成 | UltraReview 在 Shell 进入另一仓库后停止并标明两个文件夹 | changelog-derived | 官方 changelog 2.1.330：Shell 进入另一个仓库后，/ultrareview 曾失败或评审错误代码；修复为停止并同时命名两个文件夹。边界：评审工具目录边界行为，不收录评审代理内部实现。 |
+| client_sdk_dashscope_csharp | 模型 Client SDK | DashScope C# SDK (`Bailian.DashScope`, .NET 8 / .NET 10) | official-client-sdk-verify-package | 官方 .NET 客户端库（Bailian.DashScope），面向 net8.0 与 net10.0；提供 QwenRealtimeConversation（实时语音对话与 Omni Realtime）、FunAsrSpeechTranscriber（ASR）、CosyVoiceSpeechSynthesizer / SambertSpeechSynthesizer（TTS）与 QwenLiveTranslator（实时音视频翻译）等客户端。 |
+| client_sdk_dashscope_go_realtime | 模型 Client SDK | DashScope Model Studio Server-side Go SDK（实时多模态 `MultiModalDialog`） | official-client-sdk-verify-source-integration | 服务端 Go SDK 封装实时多模态对话：dashscope.MultiModalDialog 管理交互会话与回调，提供 Start、StartSpeech、SendAudioData 等方法，经 WebSocket 与 Model Studio 实时推理端点通信；面向语音对话与多模态实时交互场景。 |
+| model_qwen3_2507_instruct_thinking | 模型与托管服务 | Qwen3-2507 Instruct / Thinking Open-Weight Model Split | open-weight-model-apache-2.0-verify-model-card | Qwen3-2507 在混合思考模式之外恢复独立的 Instruct-only 与 Thinking-only 两类开放权重模型：Instruct 面向指令跟随、多语言长尾知识与偏好对齐；Thinking 面向逻辑推理、数学、代码与学术基准；二者均支持 256K 上下文、可扩展至 1M，归入 Qwen3 开放权重家族。 |
+| repo_qwen_huggingface | 仓库/分发制品 | Qwen Official Hugging Face Model Hub Organization | official-model-weights-hosting-channel | Qwen 团队在 Hugging Face 的官方组织主页，托管 Qwen3、Qwen3-Coder 及多模态系列开放权重模型；与 ModelScope、Kaggle 并列作为权重分发渠道，正式模型家族与仓库关系在本体中分开建模。 |
+| style_builtin_proactive | 核心能力 | Proactive built-in output style | official-document-derived-entry | Claude starts implementing on task send, makes reasonable routine assumptions, and checks before deleting data or changing a shared/production system; switching style does not change permission mode. |
+| style_builtin_concise | 核心能力 | Concise built-in output style | official-document-derived-entry | Response leads with the result; lead-in, narration and recap are removed; simple answers in one to three sentences; explicit detail requests and safety-critical content stay full length. Requires v2.1.237 or later. |
+| style_builtin_explanatory | 核心能力 | Explanatory built-in output style | official-document-derived-entry | Keeps Default behavior and adds short Insight blocks that explain choices behind the code; each Insight carries two or three points about the codebase or the written code. |
+| style_builtin_learning | 核心能力 | Learning built-in output style | official-document-derived-entry | Reuses Explanatory Insight blocks and leaves small code pieces for the user to write at genuine design decisions such as error handling, data structures, or multi-approach business logic. |
+| selfhost_environment_group | Session | Self-hosted Environment: named runner group routed sessions | official-document-derived-entry | Named group of runners managed in claude.ai admin settings; cloud sessions are routed to the Environment rather than to an individual runner. |
+| selfhost_environment_secret | 安全与许可边界 | Environment secret (environment key) shared runner credential | official-document-derived-entry | Single shared credential runners use to authenticate and register with the Environment; shown once at Environment creation and labeled environment key in the admin UI. Boundary: credential itself is not recorded. |
+| selfhost_environment_pool_alias | Session | Environment pool / pool_id API spelling alias | official-document-derived-entry | In API fields, token claims and metric names the Environment appears as pool with ID pool_id; the reference maps the spelling, including deprecated pool flag names. |
 
 ## 3. 关系表：组件如何连通
 
@@ -13350,6 +13361,20 @@
 | 内置图表工具 easel 被企业策略排除时不再每次启动重复警告 | 受边界约束 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
 | /stats 活动计数按本地时区而非 UTC 天统计 | 暴露能力 | 可复用技能工作流 |  |
 | UltraReview 在 Shell 进入另一仓库后停止并标明两个文件夹 | 集成 | /code-review 独立子代理评审（未见对话历史） |  |
+| Alibaba Cloud Model Studio · Qwen | offers | DashScope C# SDK (`Bailian.DashScope`, .NET 8 / .NET 10) | Alibaba offers the official DashScope C# client SDK |
+| Alibaba Cloud Model Studio · Qwen | offers | DashScope Model Studio Server-side Go SDK（实时多模态 `MultiModalDialog`） | Alibaba offers the official Model Studio realtime Go SDK |
+| DashScope C# SDK (`Bailian.DashScope`, .NET 8 / .NET 10) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | C# SDK calls the DashScope / Model Studio Qwen model service |
+| DashScope Model Studio Server-side Go SDK（实时多模态 `MultiModalDialog`） | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | Go realtime SDK connects to the Qwen model service over WebSocket |
+| Qwen3 Open-Weight Model Series | 集成 | Qwen3-2507 Instruct / Thinking Open-Weight Model Split | 2507 Instruct/Thinking split belongs to the Qwen3 open-weight family |
+| Qwen Official Hugging Face Model Hub Organization | 集成 | Qwen3 Open-Weight Model Series | Hugging Face organization hosts Qwen3 open-weight model cards and weights |
+| Qwen Official Hugging Face Model Hub Organization | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Hugging Face hosts Qwen3-Coder open-weight model cards and weights |
+| Output style: session-wide role, tone and response format | 捆绑 | Proactive built-in output style | 风格条目挂接输出风格总体概念 |
+| Output style: session-wide role, tone and response format | 捆绑 | Concise built-in output style | 风格条目挂接输出风格总体概念 |
+| Output style: session-wide role, tone and response format | 捆绑 | Explanatory built-in output style | 风格条目挂接输出风格总体概念 |
+| Output style: session-wide role, tone and response format | 捆绑 | Learning built-in output style | 风格条目挂接输出风格总体概念 |
+| claude self-hosted-runner 自托管环境注册进程 | 经由协议连通 | Self-hosted Environment: named runner group routed sessions | Runner 注册并轮询所属 Environment 分组 |
+| Self-hosted Environment: named runner group routed sessions | 受边界约束 | Environment secret (environment key) shared runner credential | Environment 分组受共享环境密钥边界约束 |
+| Self-hosted Environment: named runner group routed sessions | 集成 | Environment pool / pool_id API spelling alias | Environment 在 API/指标中以 pool/pool_id 拼写出现 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4320** 个实例、**9015** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4327** 个实例、**9022** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2058,6 +2058,10 @@
 | entry_2_1_330_code_mode_script_read_file_restored_after_esc_compact | Code Mode 不再丢失脚本读过的文件（Esc 与 /compact 后恢复） | changelog-derived | 官方 changelog 2.1.330：Code Mode 在 Esc 与 /compact 后曾不恢复脚本已读取的文件；修复文件读取记录恢复。边界：脚本文件读取上下文恢复行为，不收录上下文压缩内部结构。 |
 | entry_2_1_330_easel_blocked_policy_startup_warning_removed | 内置图表工具 easel 被企业策略排除时不再每次启动重复警告 | changelog-derived | 官方 changelog 2.1.330：MCP 允许/拒绝清单排除内置图表工具 easel 时，曾在每次启动报 “MCP server blocked by enterprise policy: easel”；修复为不再重复启动警告。边界：策略阻止状态提示行为，不收录策略服务内部。 |
 | entry_2_1_330_stats_activity_local_timezone_not_utc | /stats 活动计数按本地时区而非 UTC 天统计 | changelog-derived | 官方 changelog 2.1.330：/stats 曾按 UTC 天而非本地时区统计新活动；修复时区统计口径。边界：用量统计时间口径，不收录统计持久化内部结构。 |
+| style_builtin_proactive | Proactive built-in output style | official-document-derived-entry | Claude starts implementing on task send, makes reasonable routine assumptions, and checks before deleting data or changing a shared/production system; switching style does not change permission mode. |
+| style_builtin_concise | Concise built-in output style | official-document-derived-entry | Response leads with the result; lead-in, narration and recap are removed; simple answers in one to three sentences; explicit detail requests and safety-critical content stay full length. Requires v2.1.237 or later. |
+| style_builtin_explanatory | Explanatory built-in output style | official-document-derived-entry | Keeps Default behavior and adds short Insight blocks that explain choices behind the code; each Insight carries two or three points about the codebase or the written code. |
+| style_builtin_learning | Learning built-in output style | official-document-derived-entry | Reuses Explanatory Insight blocks and leaves small code pieces for the user to write at genuine design decisions such as error handling, data structures, or multi-approach business logic. |
 
 ## 安全与许可边界
 
@@ -2375,6 +2379,7 @@
 | entry_2_1_330_exit_worktree_dialog_other_session_use | ExitWorktree 与退出对话框不再删除其他会话正在使用的工作树 | changelog-derived | 官方 changelog 2.1.330：ExitWorktree 及工作树退出对话框曾删除另一个运行中的 Claude Code 会话正在使用的工作树；修复跨会话占用保护。边界：工作树删除保护，不收录 Git 内部布局。 |
 | entry_2_1_330_settings_concurrent_save_changes_lost | 多个进程同时保存用户设置时改动不再丢失 | changelog-derived | 官方 changelog 2.1.330：多个 Claude Code 进程同时保存用户设置时，设置改动曾丢失；修复并发保存场景。边界：设置文件并发写入行为，不收录配置存储内部结构。 |
 | entry_2_1_330_backup_claude_json_disk_full_displaced_good | 磁盘满时 ~/.claude.json 不完整备份不再挤占良好备份 | changelog-derived | 官方 changelog 2.1.330：磁盘满时不完整的 ~/.claude.json 备份曾被保留并替换良好备份；修复备份保留顺序。边界：配置备份与磁盘容量边界，不收录备份压缩内部结构。 |
+| selfhost_environment_secret | Environment secret (environment key) shared runner credential | official-document-derived-entry | Single shared credential runners use to authenticate and register with the Environment; shown once at Environment creation and labeled environment key in the admin UI. Boundary: credential itself is not recorded. |
 
 ## 模型与托管服务
 
@@ -3386,6 +3391,8 @@
 | entry_2_1_330_compact_long_conversation_freeze_minutes | 超长会话压缩后曾冻结数分钟的问题修复 | changelog-derived | 官方 changelog 2.1.330：压缩超长对话之后 Claude Code 曾冻结数分钟；修复该压缩后停顿。边界：会话压缩性能行为，不收录摘要生成内部实现。 |
 | entry_2_1_330_resume_empty_session_invalid_timestamp | --continue/--resume 在最后消息时间戳缺失或非法时不再打开空会话 | changelog-derived | 官方 changelog 2.1.330：最后保存消息带缺失或非法时间戳时，--continue 与 --resume 曾打开空会话或失败；修复该恢复路径。边界：会话恢复记录校验，不收录 transcript 内部格式。 |
 | entry_2_1_330_fullscreen_plan_arrive_typing_lost | 全屏模式计划到达时正在输入的剩余文本不再丢失 | changelog-derived | 官方 changelog 2.1.330：计划在全屏模式到达时，用户正在输入的其余内容曾丢失；修复输入保留。边界：输入界面状态行为，不收录计划消息内部结构。 |
+| selfhost_environment_group | Self-hosted Environment: named runner group routed sessions | official-document-derived-entry | Named group of runners managed in claude.ai admin settings; cloud sessions are routed to the Environment rather than to an individual runner. |
+| selfhost_environment_pool_alias | Environment pool / pool_id API spelling alias | official-document-derived-entry | In API fields, token claims and metric names the Environment appears as pool with ID pool_id; the reference maps the spelling, including deprecated pool flag names. |
 
 ## Skill
 
@@ -12967,6 +12974,13 @@
 | Qwen3 Open-Weight Model Series | 集成 | Qwen3-2507 Instruct / Thinking Open-Weight Model Split | 2507 Instruct/Thinking split belongs to the Qwen3 open-weight family |
 | Qwen Official Hugging Face Model Hub Organization | 集成 | Qwen3 Open-Weight Model Series | Hugging Face organization hosts Qwen3 open-weight model cards and weights |
 | Qwen Official Hugging Face Model Hub Organization | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Hugging Face hosts Qwen3-Coder open-weight model cards and weights |
+| Output style: session-wide role, tone and response format | 捆绑 | Proactive built-in output style | 风格条目挂接输出风格总体概念 |
+| Output style: session-wide role, tone and response format | 捆绑 | Concise built-in output style | 风格条目挂接输出风格总体概念 |
+| Output style: session-wide role, tone and response format | 捆绑 | Explanatory built-in output style | 风格条目挂接输出风格总体概念 |
+| Output style: session-wide role, tone and response format | 捆绑 | Learning built-in output style | 风格条目挂接输出风格总体概念 |
+| claude self-hosted-runner 自托管环境注册进程 | 经由协议连通 | Self-hosted Environment: named runner group routed sessions | Runner 注册并轮询所属 Environment 分组 |
+| Self-hosted Environment: named runner group routed sessions | 受边界约束 | Environment secret (environment key) shared runner credential | Environment 分组受共享环境密钥边界约束 |
+| Self-hosted Environment: named runner group routed sessions | 集成 | Environment pool / pool_id API spelling alias | Environment 在 API/指标中以 pool/pool_id 拼写出现 |
 
 ## 边界规则
 
