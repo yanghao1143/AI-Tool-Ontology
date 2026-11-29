@@ -3321,6 +3321,32 @@
 | doc_statusline_available_json_fields | Surface | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | official-public-docs-derived | 状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。 |
 | fix_notebook_edit_cell_type_invalid_save | Tool | NotebookEdit refuses invalid save when a cell type changes | official-public-documentation-entry | 2.1.332 修复：NotebookEdit 在编辑导致单元格类型改变时不再保存无效 notebook；把带附件的单元格转成代码单元格的动作被拒绝。 |
 | fix_at_mentioned_text_file_over_read_limit | Tool | @-mentioned text file over read limit reports size and read path | official-public-documentation-entry | 2.1.332 修复：带扩展名的 @提及文本文件即使前 2,000 行已超过读取上限，也不再被静默丢弃；模型会被告知文件大小以及如何读取它。 |
+| agent_google_adk | 代理 SDK | Google Agent Development Kit (ADK) | open-source-agent-framework-verify-repository-license | Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。 |
+| sdk_genai_python | 模型 Client SDK | Google GenAI SDK · Python (`google-genai`) | official-package-verify-repository-license | Python 官方生产库 `google-genai`，仓库 googleapis/python-genai，`pip install google-genai`；自 2025 年 5 月 GA，是访问 Gemini API 的推荐 Python SDK。 |
+| sdk_genai_typescript | 模型 Client SDK | Google GenAI SDK · TypeScript (`@google/genai`) | official-package-verify-repository-license | JavaScript/TypeScript 官方生产库 `@google/genai`，仓库 googleapis/js-genai，`npm install @google/genai`；GA 阶段，访问 Gemini API 的推荐 TS/JS SDK。 |
+| sdk_genai_go | 模型 Client SDK | Google GenAI SDK · Go (`google.golang.org/genai`) | official-package-verify-repository-license | Go 官方生产库 `google.golang.org/genai`，仓库 googleapis/go-genai，`go get google.golang.org/genai`；GA 阶段，推荐 Go 语言 Gemini API 接入库。 |
+| sdk_genai_java | 模型 Client SDK | Google GenAI SDK · Java (`com.google.genai:google-genai`) | official-package-verify-repository-license | Java 官方生产库 `com.google.genai:google-genai`，仓库 googleapis/java-genai；Google 此前未提供旧版 Java 库，直接使用该新库。 |
+| sdk_genai_csharp | 模型 Client SDK | Google GenAI SDK · C# (`Google.GenAI`) | official-package-verify-repository-license | .NET/C# 官方生产库 `Google.GenAI`，仓库 googleapis/dotnet-genai，`dotnet add package Google.GenAI`；GA 阶段推荐 .NET 接入库。 |
+| surface_google_ai_studio | Surface | Google AI Studio (ai.dev) | organization-public-web-console-entry | Google AI Studio 是面向开发者的 Web 试用与构建界面，可测试 Gemini 模型、比较提示与模型、导出代码，并在 Build 面板搭建 Web 应用；与 Agent Platform Studio 分属开发者与企业通道。 |
+| product_gemini_app | 产品/运行形态 | Gemini App | organization-consumer-product-entry | Gemini App 是面向普通用户的 Gemini 消费者产品形态，在网页与移动端提供对话、图像生成（Nano Banana）等能力；与开发者 API、AI Studio 和企业 Agent Platform 通道区分建模。 |
+| product_notebooklm | 产品/运行形态 | NotebookLM | organization-consumer-product-entry | NotebookLM 是 Google 基于个人导入资料做笔记、问答与来源引用的消费者产品；属于 Gemini 品牌消费者侧产品，不等同于开发者模型 API 或编码代理。 |
+| product_antigravity | 产品/运行形态 | Google Antigravity (App / CLI / IDE / SDK) | organization-agent-platform-entry-verify-terms | Antigravity 是 Google 的代理开发平台，提供桌面 App、终端 CLI、Agent 原生 IDE 与 Python SDK 四类表面；共享代理底座，支持并行本地子代理、可视化产物、MCP/技能集成与安全默认执行。 |
+| protocol_acp | 协议/标准 | Agent Client Protocol (ACP, JSON-RPC over stdio) | open-protocol-specification-verify-reference | ACP 是开放协议，标准化 AI 编码代理与代码编辑器/IDE 的通信；Gemini CLI 的 ACP 模式以 JSON-RPC 2.0 over stdio 在代理与客户端间传递 initialize、authenticate、newSession、loadSession、prompt、cancel 等方法。 |
+| surface_gemini_code_assist | Surface | Gemini Code Assist agent mode (VS Code) | organization-ide-integration-entry | VS Code 中的 Gemini Code Assist agent mode 由 Gemini CLI 提供支持，仅开放部分 CLI 功能：MCP 服务器、`/memory` `/stats` `/tools` `/mcp` 命令、Yolo 模式、grep/终端/文件读写等内置工具、Web 搜索与 Web 提取。 |
+| channel_vertex_agent_platform | Channel | Vertex AI / Gemini Enterprise Agent Platform | cloud-enterprise-channel-entry | Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。 |
+| entry_2_1_332_artifact_watch_ten_published | 核心能力 | Artifact 会话可同时监视最多 10 个已发布制品的重发布（原上限 5） | official-public-changelog-entry | 官方 changelog：一个会话可同时监视最多 10 个已发布 Artifact 在别处的重发布，上限由 5 提升到 10。 |
+| entry_2_1_332_gateway_drain_timeout_sigterm | 核心能力 | Claude apps 网关 SIGTERM 前放行在途请求最多 25 秒（CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS） | official-public-changelog-entry | 官方 changelog：网关收到 SIGTERM 时不再切断所有开放流；在退出前让在途请求最多完成 25 秒，时长由 CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS 控制。 |
+| entry_2_1_332_sandbox_excludedcommands_compound_match | PermissionBoundary | sandbox.excludedCommands 通配规则须匹配复合 Bash 命令的每一段，而非整命令豁免 | official-public-changelog-entry | 官方 changelog：修复 excludedCommands 通配符只要复合命令某一段命中就豁免整条命令沙箱的问题；现在每一段都必须匹配才排除。 |
+| entry_2_1_332_headless_resume_saves_cost_totals | Session | headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 | official-public-changelog-entry | 官方 changelog：修复 headless 恢复把成本和用量合计从零开始的问题；headless 会话现在在退出时保存这些合计。 |
+| entry_2_1_332_mcp_oauth_client_registration_consent_fix | 安全与许可边界 | MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 | official-public-changelog-entry | 官方 changelog：修复 MCP OAuth 客户端注册处理——拒绝同意会强制新建、另一重定向 URI 的注册被复用、并发写可能删除有效注册或保留错配注册。 |
+| entry_2_1_332_stop_prompt_hooks_repeat_block_label | HookEvent | Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 | official-public-changelog-entry | 官方 changelog：修复 Stop prompt hooks 在对话每个块上重发完整提示；重复块现在用 500 字符标签命名条件。 |
+| entry_2_1_332_background_tasks_single_model_call | 核心能力 | 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 | official-public-changelog-entry | 官方 changelog：修复 headless 与 SDK 会话每个完成的后台任务都发起一次模型调用；已排队的补全现在由一次调用统一应答。 |
+| entry_2_1_332_remote_control_unavailable_when_telemetry_off | 安全与许可边界 | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 | official-public-changelog-entry | 官方 changelog：修复付费计划在关闭遥测时 Remote Control 仍不可用的问题；本条记录该可用性与遥测开关的关联边界。 |
+| entry_2_1_332_plugin_installed_json_invalid_record_recovery | 核心能力 | installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 | official-public-changelog-entry | 官方 changelog：修复 installed_plugins.json 含无效插件 ID 记录时显示无插件、以及不可读记录被重写丢失的问题；损坏内容先备份到旁侧文件，claude plugin 命令指明记录与恢复方式。 |
+| entry_2_1_332_compaction_spinner_timer_counts_summary_tokens | 核心能力 | 压缩转圈计时从压缩开始启动，并随摘要流式输出统计 token，替代百分比条 | official-public-changelog-entry | 官方 changelog：改进压缩 spinner——计时器在压缩开始时启动，并在摘要流式输出时统计其 token，替代原来的百分比进度条。 |
+| entry_2_1_332_prompt_suggestions_fade_after_20_unused | 核心能力 | 终端提示建议连续 20 次未使用后减少出现频率，再次使用即恢复 | official-public-changelog-entry | 官方 changelog：终端 prompt 建议在连续 20 次未被采用后降低出现频率；采用一次建议即可恢复。 |
+| entry_2_1_332_keybindings_misspelled_modifier_warn | 核心能力 | keybindings.json 拼错修饰键（如 ctl+k）在调试日志告警并提示修正，不再静默接受 | official-public-changelog-entry | 官方 changelog：修复 keybindings.json 静默接受拼错修饰键的问题；现在在调试日志告警并给出修正建议。 |
+| entry_2_1_332_type_ahead_keys_against_stale_state_fix | 核心能力 | 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 | official-public-changelog-entry | 官方 changelog：修复快速连续输入的按键有时对照过期状态处理的问题。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -8890,6 +8916,37 @@
 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | 集成 | Status line shell script receives JSON session data on stdin and prints displayed output | 状态行 stdin JSON 可用字段集合挂到脚本输入锚点。 |
 | NotebookEdit refuses invalid save when a cell type changes | 集成 | NotebookEdit Jupyter 单元格编辑工具 | NotebookEdit 单元格类型守卫挂到 NotebookEdit 工具锚点。 |
 | @-mentioned text file over read limit reports size and read path | 集成 | Read 文件读取工具 | @提及文本文件读取上限提示挂到 Read 文件读取工具锚点。 |
+| Google AI / Gemini | offers | Google Agent Development Kit (ADK) | Google 提供 ADK 代理开发框架。 |
+| Google AI / Gemini | offers | Google AI Studio (ai.dev) | Google 提供 AI Studio 开发者 Web 界面。 |
+| Google AI / Gemini | offers | Gemini App | Google 提供 Gemini 消费者 App。 |
+| Google AI / Gemini | offers | NotebookLM | Google 提供 NotebookLM 消费者笔记产品。 |
+| Google AI / Gemini | offers | Google Antigravity (App / CLI / IDE / SDK) | Google 提供 Antigravity 代理开发平台。 |
+| Google AI / Gemini | offers | Vertex AI / Gemini Enterprise Agent Platform | Google 提供 Vertex AI / 企业 Agent Platform 云通道。 |
+| Google Gemini Model Service | serves_backend_for | Gemini CLI | Gemini 模型服务作为 Gemini CLI 的后端模型（按 TBox 域/值域方向建模）。 |
+| Google Agent Development Kit (ADK) | 依赖 | Google Gemini Model Service | ADK 代理可配置 Gemini 模型；框架本身模型无关。 |
+| Google Agent Development Kit (ADK) | 集成 | Vertex AI / Gemini Enterprise Agent Platform | ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。 |
+| Google Agent Development Kit (ADK) | 经由协议连通 | Agent2Agent (A2A) Protocol | ADK 多代理组合与代理间协作可接入 A2A 协议边界。 |
+| Google GenAI SDK · Python (`google-genai`) | 依赖 | Google Gemini Model Service | Python GenAI SDK 调用 Gemini 模型服务。 |
+| Google GenAI SDK · TypeScript (`@google/genai`) | 依赖 | Google Gemini Model Service | TypeScript GenAI SDK 调用 Gemini 模型服务。 |
+| Google GenAI SDK · Go (`google.golang.org/genai`) | 依赖 | Google Gemini Model Service | Go GenAI SDK 调用 Gemini 模型服务。 |
+| Google GenAI SDK · Java (`com.google.genai:google-genai`) | 依赖 | Google Gemini Model Service | Java GenAI SDK 调用 Gemini 模型服务。 |
+| Google GenAI SDK · C# (`Google.GenAI`) | 依赖 | Google Gemini Model Service | C# GenAI SDK 调用 Gemini 模型服务。 |
+| Gemini CLI | 经由协议连通 | Agent Client Protocol (ACP, JSON-RPC over stdio) | Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。 |
+| Gemini CLI | 集成 | Gemini Code Assist agent mode (VS Code) | Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。 |
+| Gemini Code Assist agent mode (VS Code) | 集成 | Gemini CLI | Code Assist agent mode 复用 Gemini CLI 代理能力。 |
+| Artifact 会话可同时监视最多 10 个已发布制品的重发布（原上限 5） | 集成 | Artifact 制品发布工具 | artifact watch republish limit 10 |
+| Claude apps 网关 SIGTERM 前放行在途请求最多 25 秒（CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS） | 集成 | claude gateway 自托管 Claude apps 网关服务 | gateway graceful drain on SIGTERM |
+| sandbox.excludedCommands 通配规则须匹配复合 Bash 命令的每一段，而非整命令豁免 | 受边界约束 | Shell 执行 Bash / PowerShell / Monitor | sandbox excludedCommands glob per-part match |
+| headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 | 集成 | 会话恢复 Resume/Continue | headless resume cost and usage totals persisted |
+| MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 | 经由协议连通 | Model Context Protocol (MCP) | MCP OAuth client registration consent and concurrent write fix |
+| Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 | 集成 | Skill / Plugin 检索与执行 | Stop prompt hook repeated block label |
+| 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 | 集成 | Workflow 动态工作流工具 | background completions batched into one model call |
+| 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 | 集成 | 会话恢复 Resume/Continue | Remote Control availability tied to telemetry setting |
+| installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 | 集成 | Skill / Plugin 检索与执行 | installed_plugins.json invalid record and recovery |
+| 压缩转圈计时从压缩开始启动，并随摘要流式输出统计 token，替代百分比条 | 集成 | 会话恢复 Resume/Continue | compaction spinner timer and summary token count |
+| 终端提示建议连续 20 次未使用后减少出现频率，再次使用即恢复 | 集成 | Skill / Plugin 检索与执行 | prompt suggestion frequency after unused streak |
+| keybindings.json 拼错修饰键（如 ctl+k）在调试日志告警并提示修正，不再静默接受 | 集成 | Skill / Plugin 检索与执行 | keybindings modifier spelling validation |
+| 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 | 集成 | Skill / Plugin 检索与执行 | type-ahead and key repeat state race fix |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
