@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3313** 个实例、**5582** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3339** 个实例、**5612** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -35,6 +35,9 @@
 | product_gemini_app | Gemini App | organization-consumer-product-entry | Gemini App 是面向普通用户的 Gemini 消费者产品形态，在网页与移动端提供对话、图像生成（Nano Banana）等能力；与开发者 API、AI Studio 和企业 Agent Platform 通道区分建模。 |
 | product_notebooklm | NotebookLM | organization-consumer-product-entry | NotebookLM 是 Google 基于个人导入资料做笔记、问答与来源引用的消费者产品；属于 Gemini 品牌消费者侧产品，不等同于开发者模型 API 或编码代理。 |
 | product_antigravity | Google Antigravity (App / CLI / IDE / SDK) | organization-agent-platform-entry-verify-terms | Antigravity 是 Google 的代理开发平台，提供桌面 App、终端 CLI、Agent 原生 IDE 与 Python SDK 四类表面；共享代理底座，支持并行本地子代理、可视化产物、MCP/技能集成与安全默认执行。 |
+| product_chatgpt_app | ChatGPT 消费级应用（Web / 桌面 / 移动） | organization-public-product-entry | ChatGPT 面向个人用户的对话产品通道，覆盖 Web、桌面与移动端；面向开发者与企业的 API Platform 组织与 ChatGPT 工作区是两套独立 membership 体系。 |
+| product_chatgpt_business | ChatGPT Business（原 Team）团队工作区 | organization-public-product-entry | ChatGPT Business 是面向 2 人以上团队的自助式工作区计划，分 Standard 与 Premium 席位；提供集中计费、成员/角色管理、用量可见性与额度控制，按席位访问 ChatGPT、ChatGPT Work 与 Codex。 |
+| product_chatgpt_enterprise | ChatGPT Enterprise 企业工作区 | proprietary-cloud-product-service | ChatGPT Enterprise 是面向组织的托管计划，含企业级隐私与安全控制、集中成员管理、域验证、SSO、SCIM、用量洞察、更长上下文与数据保留/驻留控制；分标准 ChatGPT 席位与 Codex-only 席位。 |
 
 ## 代理 SDK
 
@@ -248,6 +251,8 @@
 | sdk_genai_go | Google GenAI SDK · Go (`google.golang.org/genai`) | official-package-verify-repository-license | Go 官方生产库 `google.golang.org/genai`，仓库 googleapis/go-genai，`go get google.golang.org/genai`；GA 阶段，推荐 Go 语言 Gemini API 接入库。 |
 | sdk_genai_java | Google GenAI SDK · Java (`com.google.genai:google-genai`) | official-package-verify-repository-license | Java 官方生产库 `com.google.genai:google-genai`，仓库 googleapis/java-genai；Google 此前未提供旧版 Java 库，直接使用该新库。 |
 | sdk_genai_csharp | Google GenAI SDK · C# (`Google.GenAI`) | official-package-verify-repository-license | .NET/C# 官方生产库 `Google.GenAI`，仓库 googleapis/dotnet-genai，`dotnet add package Google.GenAI`；GA 阶段推荐 .NET 接入库。 |
+| sdk_openai_python | OpenAI Python API library (`openai`) | apache-2.0-verify-package-metadata | 官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。 |
+| sdk_openai_typescript | OpenAI TypeScript / JavaScript API library (`openai`) | apache-2.0-verify-package-metadata | 官方 Node/TypeScript 与 JavaScript 库 `npm install openai`，从 OpenAPI 规范生成；支持 Node LTS、Deno、Bun、Cloudflare Workers 与 Edge Runtime；浏览器默认禁用以避免暴露 API 凭证。 |
 
 ## 协议/标准
 
@@ -1595,6 +1600,17 @@
 | entry_2_1_332_vscode_panel_long_session_diagnostics_perf | [VSCode] Faster panel open and long sessions, long-reply streaming, and diagnostics reading in very large workspaces | official-public-docs-derived | 2.1.332 changelog: VS Code improved the time to open the Claude panel and long sessions, performance while long replies stream, and the speed of reading diagnostics in very large workspaces. |
 | doc_channel_server_instructions_context_string | Channel Server instructions context string（MCP Server 构造器 instructions） | official-public-docs-derived | Channel 服务器构造器的 instructions 字符串；Claude Code 在服务器连接时把它作为上下文交付给 Claude，说明预期事件类型、<channel> 标签属性含义、是否需要回复以及回复工具与回填属性。该字段是标准 MCP 选项，不是 channel 专属扩展。 |
 | doc_channel_notification_order_grouped_delivery | Channel notification order: queued events processed in order; busy-turn notifications delivered as a group | official-public-docs-derived | 通道通知进入会话后按顺序排队处理；多条通知在 Claude 忙碌期间到达时，下一回合合并为一组交付、由 Claude 作为一组处理。独立事件流需要并发处理时应使用分开的会话。 |
+| entry_2_1_332_artifact_watch_ten_published | Artifact 会话可同时监视最多 10 个已发布制品的重发布（原上限 5） | official-public-changelog-entry | 官方 changelog：一个会话可同时监视最多 10 个已发布 Artifact 在别处的重发布，上限由 5 提升到 10。 |
+| entry_2_1_332_gateway_drain_timeout_sigterm | Claude apps 网关 SIGTERM 前放行在途请求最多 25 秒（CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS） | official-public-changelog-entry | 官方 changelog：网关收到 SIGTERM 时不再切断所有开放流；在退出前让在途请求最多完成 25 秒，时长由 CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS 控制。 |
+| entry_2_1_332_background_tasks_single_model_call | 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 | official-public-changelog-entry | 官方 changelog：修复 headless 与 SDK 会话每个完成的后台任务都发起一次模型调用；已排队的补全现在由一次调用统一应答。 |
+| entry_2_1_332_plugin_installed_json_invalid_record_recovery | installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 | official-public-changelog-entry | 官方 changelog：修复 installed_plugins.json 含无效插件 ID 记录时显示无插件、以及不可读记录被重写丢失的问题；损坏内容先备份到旁侧文件，claude plugin 命令指明记录与恢复方式。 |
+| entry_2_1_332_compaction_spinner_timer_counts_summary_tokens | 压缩转圈计时从压缩开始启动，并随摘要流式输出统计 token，替代百分比条 | official-public-changelog-entry | 官方 changelog：改进压缩 spinner——计时器在压缩开始时启动，并在摘要流式输出时统计其 token，替代原来的百分比进度条。 |
+| entry_2_1_332_prompt_suggestions_fade_after_20_unused | 终端提示建议连续 20 次未使用后减少出现频率，再次使用即恢复 | official-public-changelog-entry | 官方 changelog：终端 prompt 建议在连续 20 次未被采用后降低出现频率；采用一次建议即可恢复。 |
+| entry_2_1_332_keybindings_misspelled_modifier_warn | keybindings.json 拼错修饰键（如 ctl+k）在调试日志告警并提示修正，不再静默接受 | official-public-changelog-entry | 官方 changelog：修复 keybindings.json 静默接受拼错修饰键的问题；现在在调试日志告警并给出修正建议。 |
+| entry_2_1_332_type_ahead_keys_against_stale_state_fix | 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 | official-public-changelog-entry | 官方 changelog：修复快速连续输入的按键有时对照过期状态处理的问题。 |
+| cap_openai_handoffs | Agents SDK · Handoffs（代理任务委派） | open-source-sdk-documented-capability | Handoffs 让一个代理把对话与历史交给专项代理接管；支持意图分类、参数传递与返回值，是多代理协调的基础模式。 |
+| cap_openai_guardrails | Agents SDK · Guardrails（输入/输出护栏） | open-source-sdk-documented-capability | Guardrails 与代理运行并行校验输入与输出；校验不通过时快速失败，输入护栏检查首条消息链，输出护栏检查最终响应。 |
+| cap_openai_tracing | Agents SDK · Tracing（内置追踪与可观测性） | open-source-sdk-documented-capability | Tracing 为每个代理步骤采集 span，可导出到 OpenAI traces，并接入第三方处理器；运行配置可关闭追踪、设置 workflow name、trace id、group id 与元数据。 |
 
 ## 安全与许可边界
 
@@ -1866,6 +1882,8 @@
 | entry_2_1_332_gateway_431_header_256kib_groups_fix | Claude apps gateway accepts request headers up to 256 KiB; fixes 431 for IdP listing many groups | official-document-derived-entry | 身份提供方列出大量用户组时，登录请求此前被网关以 431 Request Header Fields Too Large 拒绝；现接受最大 256 KiB 的请求头。 |
 | doc_channel_notification_silent_drop_policy | Channel notification silent-drop boundary: no acknowledgement; unloaded or policy-blocked events dropped without server-side error | official-public-docs-derived | 通道通知没有处理回执：mcp.notification() 的 await 在消息写入传输层时即 resolve，不等 Claude 处理。会话未加载该服务器作为通道、或组织策略阻断时，事件被静默丢弃且不向服务器返回错误；需要投递确认时须由服务器自行跟踪事件状态并暴露回复工具上报。 |
 | doc_cloud_environment_network_secret | Cloud network secret: API key/token stored on a cloud environment; agent proxy attaches it to listed-host requests after leaving the session VM; absent on self-hosted; GitHub requests authenticated by the GitHub proxy; values not viewable after save | official-public-docs-derived | 网络密钥是存于云环境的 API key 或 token，Claude 可在该环境任意会话调用对应 API 而看不到密钥；agent 代理在请求离开会话 VM 后为所列主机附加密钥，密钥本身留在 VM 外。仅 Anthropic 托管云环境可用，自托管环境无网络密钥；客户托管加密密钥时无法保存；GitHub 请求由 GitHub 代理认证，Anthropic API、公共包注册表、setup script 请求与遥测导出请求从不附加密钥；保存后不可再查看密钥值。 |
+| entry_2_1_332_mcp_oauth_client_registration_consent_fix | MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 | official-public-changelog-entry | 官方 changelog：修复 MCP OAuth 客户端注册处理——拒绝同意会强制新建、另一重定向 URI 的注册被复用、并发写可能删除有效注册或保留错配注册。 |
+| entry_2_1_332_remote_control_unavailable_when_telemetry_off | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 | official-public-changelog-entry | 官方 changelog：修复付费计划在关闭遥测时 Remote Control 仍不可用的问题；本条记录该可用性与遥测开关的关联边界。 |
 
 ## 模型与托管服务
 
@@ -1937,6 +1955,7 @@
 | entry_2_1_332_foundry_sonnet_opus_alias_mapping_change | Changed `sonnet` alias on Google Cloud Agent Platform and Foundry to Sonnet 5.5; Foundry `opus` alias to Opus 5.5; Bedrock `sonnet` stays Sonnet 4.5 | official-public-docs-derived | 2.1.332 changelog: the sonnet model alias on Google Cloud's Agent Platform and Microsoft Foundry changed to Sonnet 5.5, and the Foundry opus alias to Opus 5.5; sonnet on Amazon Bedrock stays at Sonnet 4.5. |
 | entry_2_1_332_foundry_default_sonnet_5_5_model | Microsoft Foundry default model changed to Sonnet 5.5: deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL | official-public-docs-derived | 2.1.332 changelog: the default model on Microsoft Foundry changed to Sonnet 5.5; deploy claude-sonnet-5-5, or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model. |
 | entry_2_1_332_gateway_builtin_model_list_sonnet_55_second | Gateway built-in model list: Sonnet 5.5 replaces Sonnet 4.5 as second model; Desktop starts on it where policy allows no Opus 4.6 | official-public-docs-derived | 2.1.332 changelog: the Claude apps gateway built-in model list updates Sonnet 5.5 to replace Sonnet 4.5 as its second model, and Claude Desktop starts on it where a policy allows no Opus 4.6. |
+| model_openai_realtime_models | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | proprietary-cloud-model-service | Realtime 语音模型在单一模型内处理与生成音频，支持自然对话、中断检测、上下文管理与工具调用委派；GPT-Live-1 支持全双工对话、语调节奏风格控制与长会话可靠性，可把深层推理与工具调用委派给后端文本模型。 |
 
 ## 仓库/分发制品
 
@@ -2146,6 +2165,7 @@
 | doc_mod_event_turn_start | Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain | official-public-docs-derived | Official Mods reference: turn.start fires when a turn begins. The hook returns next(e) to pass the event to the next handler in the chain. Turn events follow one answer from start to finish, including each request to the model within it. The entry records this documented turn-start event; the turn.step model-request hook and interruption classification remain separate existing entries. |
 | doc_mod_event_turn_complete | Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer | official-public-docs-derived | Official Mods reference: turn.complete fires when a turn ended. The hook returns next(e), or { text } to show a line under the main conversation's answer. The entry records this documented turn-complete event and return contract; interruption cancellation and the turn.step hook model-request stage are separate existing entries. |
 | entry_2_1_332_sessionstart_synced_plugin_cloud_session_fix | SessionStart hooks from synced plugins now run in new cloud sessions | official-document-derived-entry | 修复来自已同步插件的 SessionStart 钩子在新建云会话中不运行的问题。 |
+| entry_2_1_332_stop_prompt_hooks_repeat_block_label | Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 | official-public-changelog-entry | 官方 changelog：修复 Stop prompt hooks 在对话每个块上重发完整提示；重复块现在用 500 字符标签命名条件。 |
 
 ## MemoryFile
 
@@ -2607,6 +2627,8 @@
 | entry_2_1_332_session_save_partial_warning | VS Code / Desktop Code tab: partial session-save warning points to /compact | official-public-changelog-entry | 2.1.332 changelog: when part of a session could not be saved, VS Code and the Desktop Code tab show a warning explaining how to save it with /compact. The entry records the UI notice and its recovery command, not internal save internals. |
 | entry_2_1_332_windows_company_pc_no_output_start_stability | Windows: stability fix for some company PCs where Claude Code could exit with no output shortly after start | official-public-docs-derived | 2.1.332 changelog: improved stability on some Windows company PCs, where Claude Code could exit with no output shortly after start. |
 | doc_cloud_environment_default_and_shared | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets | official-public-docs-derived | Default 环境由 onboarding 创建、无自身配置：Limited 网络访问，无环境变量与 setup script，仅预装工具；多环境时按表面选择，组织默认环境由 Owner 设置填充，项目线程使用项目设置中的环境。Team/Enterprise 共享环境由 Owner 创建并对组织全体成员可用；Admin 不能打开 Cloud environments 管理页。归档影响新会话、不影响运行中会话；运行会话中的密钥保持附着。 |
+| entry_2_1_332_headless_resume_saves_cost_totals | headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 | official-public-changelog-entry | 官方 changelog：修复 headless 恢复把成本和用量合计从零开始的问题；headless 会话现在在退出时保存这些合计。 |
+| cap_openai_sessions | Agents SDK · Sessions（会话持久记忆层） | open-source-sdk-documented-capability | Sessions 是代理循环内维护工作上下文的持久记忆层，跨轮次保存历史与记忆控制；与 RunState、RunResult 配合避免重复追加同一消息。 |
 
 ## Skill
 
@@ -3022,6 +3044,7 @@
 | doc_plugin_init_scaffold_command | `claude plugin init <name>` (alias `new`): scaffold a plugin under ~/.claude/skills/<name>/ with optional component starters | official-public-docs-derived | 插件脚手架命令：在 ~/.claude/skills/<name>/ 创建新插件，`new` 为 `init` 别名；`--with` 可带 skills、agents、hooks、mcp、lsp、output-style、channel 起始文件；`--force` 覆盖已有 .claude-plugin/；命令没有其他位置标志；受托管设置对 skills 目录插件的阻断策略约束。 |
 | fix_notebook_edit_cell_type_invalid_save | NotebookEdit refuses invalid save when a cell type changes | official-public-documentation-entry | 2.1.332 修复：NotebookEdit 在编辑导致单元格类型改变时不再保存无效 notebook；把带附件的单元格转成代码单元格的动作被拒绝。 |
 | fix_at_mentioned_text_file_over_read_limit | @-mentioned text file over read limit reports size and read path | official-public-documentation-entry | 2.1.332 修复：带扩展名的 @提及文本文件即使前 2,000 行已超过读取上限，也不再被静默丢弃；模型会被告知文件大小以及如何读取它。 |
+| cap_openai_function_tools | Agents SDK · Function Tools（函数工具与 Schema 校验） | open-source-sdk-documented-capability | Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。 |
 
 ## 关系清单
 
@@ -8609,6 +8632,36 @@
 | Gemini CLI | 经由协议连通 | Agent Client Protocol (ACP, JSON-RPC over stdio) | Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。 |
 | Gemini CLI | 集成 | Gemini Code Assist agent mode (VS Code) | Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。 |
 | Gemini Code Assist agent mode (VS Code) | 集成 | Gemini CLI | Code Assist agent mode 复用 Gemini CLI 代理能力。 |
+| Artifact 会话可同时监视最多 10 个已发布制品的重发布（原上限 5） | 集成 | Artifact 制品发布工具 | artifact watch republish limit 10 |
+| Claude apps 网关 SIGTERM 前放行在途请求最多 25 秒（CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS） | 集成 | claude gateway 自托管 Claude apps 网关服务 | gateway graceful drain on SIGTERM |
+| sandbox.excludedCommands 通配规则须匹配复合 Bash 命令的每一段，而非整命令豁免 | 受边界约束 | Shell 执行 Bash / PowerShell / Monitor | sandbox excludedCommands glob per-part match |
+| headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 | 集成 | 会话恢复 Resume/Continue | headless resume cost and usage totals persisted |
+| MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 | 经由协议连通 | Model Context Protocol (MCP) | MCP OAuth client registration consent and concurrent write fix |
+| Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 | 集成 | Skill / Plugin 检索与执行 | Stop prompt hook repeated block label |
+| 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 | 集成 | Workflow 动态工作流工具 | background completions batched into one model call |
+| 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 | 集成 | 会话恢复 Resume/Continue | Remote Control availability tied to telemetry setting |
+| installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 | 集成 | Skill / Plugin 检索与执行 | installed_plugins.json invalid record and recovery |
+| 压缩转圈计时从压缩开始启动，并随摘要流式输出统计 token，替代百分比条 | 集成 | 会话恢复 Resume/Continue | compaction spinner timer and summary token count |
+| 终端提示建议连续 20 次未使用后减少出现频率，再次使用即恢复 | 集成 | Skill / Plugin 检索与执行 | prompt suggestion frequency after unused streak |
+| keybindings.json 拼错修饰键（如 ctl+k）在调试日志告警并提示修正，不再静默接受 | 集成 | Skill / Plugin 检索与执行 | keybindings modifier spelling validation |
+| 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 | 集成 | Skill / Plugin 检索与执行 | type-ahead and key repeat state race fix |
+| OpenAI | 提供 | ChatGPT 消费级应用（Web / 桌面 / 移动） | OpenAI 提供 ChatGPT 对话应用通道。 |
+| OpenAI | 提供 | ChatGPT Business（原 Team）团队工作区 | OpenAI 提供 ChatGPT Business 团队工作区。 |
+| OpenAI | 提供 | ChatGPT Enterprise 企业工作区 | OpenAI 提供 ChatGPT Enterprise 企业工作区。 |
+| OpenAI | 提供 | OpenAI Assistants API (v2) | OpenAI 提供 Assistants API 接入面。 |
+| OpenAI | 提供 | OpenAI Realtime API（实时语音 WebSocket/WebRTC） | OpenAI 提供 Realtime API 实时语音接入面。 |
+| OpenAI | 提供 | OpenAI Python API library (`openai`) | OpenAI 提供官方 Python API 库。 |
+| OpenAI | 提供 | OpenAI TypeScript / JavaScript API library (`openai`) | OpenAI 提供官方 TypeScript/JavaScript API 库。 |
+| OpenAI | 提供 | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | OpenAI 提供 Realtime 语音模型服务。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Handoffs（代理任务委派） | Agents SDK 暴露 Handoffs 委派能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Guardrails（输入/输出护栏） | Agents SDK 暴露输入/输出护栏能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Sessions（会话持久记忆层） | Agents SDK 暴露 Sessions 会话记忆层。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Tracing（内置追踪与可观测性） | Agents SDK 暴露内置 Tracing 追踪能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Function Tools（函数工具与 Schema 校验） | Agents SDK 暴露 Function Tools 函数工具能力。 |
+| OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | 作为后端服务 | OpenAI Codex Agent Surfaces | Realtime 语音模型作为语音代理后端；Codex 可被语音层委派调用。 |
+| OpenAI Realtime API（实时语音 WebSocket/WebRTC） | 经由协议连通 | Model Context Protocol (MCP) | Realtime API GA 支持远程 MCP 服务器接入。 |
+| OpenAI Python API library (`openai`) | 依赖 | OpenAI GPT / Codex Model Service | Python 库调用 OpenAI 模型服务。 |
+| OpenAI TypeScript / JavaScript API library (`openai`) | 依赖 | OpenAI GPT / Codex Model Service | TypeScript/JS 库调用 OpenAI 模型服务。 |
 
 ## 边界规则
 

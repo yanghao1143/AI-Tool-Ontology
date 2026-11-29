@@ -3347,6 +3347,19 @@
 | entry_2_1_332_prompt_suggestions_fade_after_20_unused | 核心能力 | 终端提示建议连续 20 次未使用后减少出现频率，再次使用即恢复 | official-public-changelog-entry | 官方 changelog：终端 prompt 建议在连续 20 次未被采用后降低出现频率；采用一次建议即可恢复。 |
 | entry_2_1_332_keybindings_misspelled_modifier_warn | 核心能力 | keybindings.json 拼错修饰键（如 ctl+k）在调试日志告警并提示修正，不再静默接受 | official-public-changelog-entry | 官方 changelog：修复 keybindings.json 静默接受拼错修饰键的问题；现在在调试日志告警并给出修正建议。 |
 | entry_2_1_332_type_ahead_keys_against_stale_state_fix | 核心能力 | 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 | official-public-changelog-entry | 官方 changelog：修复快速连续输入的按键有时对照过期状态处理的问题。 |
+| product_chatgpt_app | 产品/运行形态 | ChatGPT 消费级应用（Web / 桌面 / 移动） | organization-public-product-entry | ChatGPT 面向个人用户的对话产品通道，覆盖 Web、桌面与移动端；面向开发者与企业的 API Platform 组织与 ChatGPT 工作区是两套独立 membership 体系。 |
+| product_chatgpt_business | 产品/运行形态 | ChatGPT Business（原 Team）团队工作区 | organization-public-product-entry | ChatGPT Business 是面向 2 人以上团队的自助式工作区计划，分 Standard 与 Premium 席位；提供集中计费、成员/角色管理、用量可见性与额度控制，按席位访问 ChatGPT、ChatGPT Work 与 Codex。 |
+| product_chatgpt_enterprise | 产品/运行形态 | ChatGPT Enterprise 企业工作区 | proprietary-cloud-product-service | ChatGPT Enterprise 是面向组织的托管计划，含企业级隐私与安全控制、集中成员管理、域验证、SSO、SCIM、用量洞察、更长上下文与数据保留/驻留控制；分标准 ChatGPT 席位与 Codex-only 席位。 |
+| api_openai_assistants | APISurface | OpenAI Assistants API (v2) | proprietary-cloud-api-surface | Assistants API 在应用内构建 AI 助手；官方 Help Center 记录其 v2 特性、限额、价格及向 Responses API 迁移事项。 |
+| api_openai_realtime | APISurface | OpenAI Realtime API（实时语音 WebSocket/WebRTC） | proprietary-cloud-api-surface | Realtime API 通过持久连接直接流式交换音频与文本，支持语音对话、中断处理、函数/工具调用；GA 版本另支持远程 MCP 服务器、图像输入与 SIP 电话接入。 |
+| sdk_openai_python | 模型 Client SDK | OpenAI Python API library (`openai`) | apache-2.0-verify-package-metadata | 官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。 |
+| sdk_openai_typescript | 模型 Client SDK | OpenAI TypeScript / JavaScript API library (`openai`) | apache-2.0-verify-package-metadata | 官方 Node/TypeScript 与 JavaScript 库 `npm install openai`，从 OpenAPI 规范生成；支持 Node LTS、Deno、Bun、Cloudflare Workers 与 Edge Runtime；浏览器默认禁用以避免暴露 API 凭证。 |
+| cap_openai_handoffs | 核心能力 | Agents SDK · Handoffs（代理任务委派） | open-source-sdk-documented-capability | Handoffs 让一个代理把对话与历史交给专项代理接管；支持意图分类、参数传递与返回值，是多代理协调的基础模式。 |
+| cap_openai_guardrails | 核心能力 | Agents SDK · Guardrails（输入/输出护栏） | open-source-sdk-documented-capability | Guardrails 与代理运行并行校验输入与输出；校验不通过时快速失败，输入护栏检查首条消息链，输出护栏检查最终响应。 |
+| cap_openai_sessions | Session | Agents SDK · Sessions（会话持久记忆层） | open-source-sdk-documented-capability | Sessions 是代理循环内维护工作上下文的持久记忆层，跨轮次保存历史与记忆控制；与 RunState、RunResult 配合避免重复追加同一消息。 |
+| cap_openai_tracing | 核心能力 | Agents SDK · Tracing（内置追踪与可观测性） | open-source-sdk-documented-capability | Tracing 为每个代理步骤采集 span，可导出到 OpenAI traces，并接入第三方处理器；运行配置可关闭追踪、设置 workflow name、trace id、group id 与元数据。 |
+| cap_openai_function_tools | Tool | Agents SDK · Function Tools（函数工具与 Schema 校验） | open-source-sdk-documented-capability | Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。 |
+| model_openai_realtime_models | 模型与托管服务 | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | proprietary-cloud-model-service | Realtime 语音模型在单一模型内处理与生成音频，支持自然对话、中断检测、上下文管理与工具调用委派；GPT-Live-1 支持全双工对话、语调节奏风格控制与长会话可靠性，可把深层推理与工具调用委派给后端文本模型。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -8947,6 +8960,23 @@
 | 终端提示建议连续 20 次未使用后减少出现频率，再次使用即恢复 | 集成 | Skill / Plugin 检索与执行 | prompt suggestion frequency after unused streak |
 | keybindings.json 拼错修饰键（如 ctl+k）在调试日志告警并提示修正，不再静默接受 | 集成 | Skill / Plugin 检索与执行 | keybindings modifier spelling validation |
 | 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 | 集成 | Skill / Plugin 检索与执行 | type-ahead and key repeat state race fix |
+| OpenAI | offers | ChatGPT 消费级应用（Web / 桌面 / 移动） | OpenAI 提供 ChatGPT 对话应用通道。 |
+| OpenAI | offers | ChatGPT Business（原 Team）团队工作区 | OpenAI 提供 ChatGPT Business 团队工作区。 |
+| OpenAI | offers | ChatGPT Enterprise 企业工作区 | OpenAI 提供 ChatGPT Enterprise 企业工作区。 |
+| OpenAI | offers | OpenAI Assistants API (v2) | OpenAI 提供 Assistants API 接入面。 |
+| OpenAI | offers | OpenAI Realtime API（实时语音 WebSocket/WebRTC） | OpenAI 提供 Realtime API 实时语音接入面。 |
+| OpenAI | offers | OpenAI Python API library (`openai`) | OpenAI 提供官方 Python API 库。 |
+| OpenAI | offers | OpenAI TypeScript / JavaScript API library (`openai`) | OpenAI 提供官方 TypeScript/JavaScript API 库。 |
+| OpenAI | offers | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | OpenAI 提供 Realtime 语音模型服务。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Handoffs（代理任务委派） | Agents SDK 暴露 Handoffs 委派能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Guardrails（输入/输出护栏） | Agents SDK 暴露输入/输出护栏能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Sessions（会话持久记忆层） | Agents SDK 暴露 Sessions 会话记忆层。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Tracing（内置追踪与可观测性） | Agents SDK 暴露内置 Tracing 追踪能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Function Tools（函数工具与 Schema 校验） | Agents SDK 暴露 Function Tools 函数工具能力。 |
+| OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | serves_backend_for | OpenAI Codex Agent Surfaces | Realtime 语音模型作为语音代理后端；Codex 可被语音层委派调用。 |
+| OpenAI Realtime API（实时语音 WebSocket/WebRTC） | 经由协议连通 | Model Context Protocol (MCP) | Realtime API GA 支持远程 MCP 服务器接入。 |
+| OpenAI Python API library (`openai`) | 依赖 | OpenAI GPT / Codex Model Service | Python 库调用 OpenAI 模型服务。 |
+| OpenAI TypeScript / JavaScript API library (`openai`) | 依赖 | OpenAI GPT / Codex Model Service | TypeScript/JS 库调用 OpenAI 模型服务。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

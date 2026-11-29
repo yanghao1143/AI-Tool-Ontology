@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3326 |
-| 原始关系 | 5595 |
+| 实例 | 3339 |
+| 原始关系 | 5612 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 6165 |
+| 警告 | 6177 |
 | 重复关系 | 0 |
-| 规则推导关系 | 433 |
+| 规则推导关系 | 439 |
 
 ## 类层级闭包
 
@@ -276,12 +276,14 @@
 | xAI · Grok | offers | xAI Grok Model Service | vendor-offers-model-service |
 | Cohere | offers | Cohere Model Service | vendor-offers-model-service |
 | Amazon Web Services · Bedrock / Nova | offers | Amazon Bedrock / Nova Model Service | vendor-offers-model-service |
+| OpenAI | offers | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | vendor-offers-model-service |
 | OpenAI GPT / Codex Model Service | communicates_with | OpenAI Codex Agent Surfaces | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | communicates_with | Team lead 团队主会话（协调者） | agent-uses-model-backend |
 | Gemini CLI | communicates_with | Google Gemini Model Service | agent-uses-model-backend |
 | Google Gemini Model Service | integrates_with | Gemini Code Assist agent mode (VS Code) | backend-shares-agent-sdk-surface |
+| OpenAI Codex Agent Surfaces | communicates_with | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | agent-uses-model-backend |
 | Claude Code CLI | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | Claude Code CLI | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | Claude Code CLI | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
@@ -309,5 +311,3 @@
 | MCP 断线通知与自动重连放弃提示 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | MCP 断线通知与自动重连放弃提示 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | MCP 断线通知与自动重连放弃提示 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
-| MCP 断线通知与自动重连放弃提示 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
-| MCP stdio 本地进程传输 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
