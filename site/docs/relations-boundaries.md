@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4969** 个实例、**9970** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4971** 个实例、**9976** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2799,6 +2799,7 @@
 | entry_2_1_332_account_signin_claudeai_plugins_access_scope | Claude account sign-in also requests access to claude.ai plugins | official-changelog-derived | Official 2.1.332 changelog: signing in with a Claude account now also requests access to claude.ai plugins. Records the account consent/access-scope boundary only; plugin internals, OAuth token storage and credential material are not modeled. |
 | doc_cloud_session_delete_permanent_data_boundary | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | official-public-documentation | Deleting a session permanently removes the session and its data and cannot be undone. The action is available from the sidebar, session menu, or Archived tab after archiving. The boundary distinguishes permanent deletion from archiving; it does not describe recovery, backups, or retained audit copies. |
 | doc_cli_cloud_session_handoff_one_way_boundary | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | official-public-documentation | From the CLI, session handoff is one-way: --teleport pulls a cloud session into the terminal, while an existing terminal session cannot be pushed to the cloud. The --cloud flag with a task description creates a new cloud session for the current repository. The boundary does not model model access, approval rules, or runner isolation. |
+| fix_virtual_drive_inode_zero_custom_agent_command_style_load | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | official-changelog-derived | 官方 2.1.332 changelog 修复：在报告 inode 为 0 的虚拟盘（例如挂载为 Windows 驱动器的加密保险库）上，首个之后的自定义代理、斜杠命令与输出风格原先无法加载；修复后可正常加载。边界：仅记录公开文件系统兼容性与加载修复；不收录挂载驱动、虚拟盘枚举、内部存储或插件打包实现。 |
 
 ## 模型与托管服务
 
@@ -3930,6 +3931,7 @@
 | entry_2_1_332_subagent_background_reply_missing_usage_model_id | Background or sub-agent final streamed reply missing token usage or model ID no longer reports a failed agent with lost result | official-changelog-derived | Official 2.1.332 changelog fix: sub-agents and background agents were reported as failed with the result never delivered when the final streamed reply omitted token usage or carried no model ID. This entry records the result-delivery condition and boundary; it does not model internal message serialization or wire-format internals. |
 | doc_cloud_session_archive_unarchive | Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | official-public-documentation | Archive removes a cloud session from the sidebar session list. Archived sessions appear under the Archived tab at claude.ai/code/sessions; Unarchive returns the session to the sidebar list. This entry models list lifecycle only, not transcript deletion or backup recovery. |
 | doc_queued_message_take_back_before_read | Queued message recall before read: ✕ returns text to composer; once read it stays | official-public-documentation | A message sent while Claude is working queues until Claude reads it. Clicking ✕ recalls the queued message and returns its text to the message box for editing or resending. If Claude has already read the message, it remains in the conversation. |
+| fix_fork_receipt_rapid_repeat_click_background_session | /fork 回执快速重复点击不再延迟会话后台化 | official-changelog-derived | 官方 2.1.332 changelog 修复：当前工具尚未完成期间，一秒内重复点击 /fork 回执原先不会让会话立即后台化；修复后重复点击不再阻塞后台化。边界：属于 CLI 回执交互与后台调度；不改变 fork 的状态继承、权限模式、工作树隔离或会话恢复规则。 |
 
 ## Skill
 
@@ -14523,6 +14525,12 @@
 | class:Plugin | 归类为 | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | Official TBox class membership edge. |
 | Claude Code CLI | 暴露能力 | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | Official changelog: CLI plugin install/update approval flag mounted on Claude Code CLI. |
 | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | 集成 | claude plugin install --json commandPrinted and commandFailed install-result status fields | The accepted hash corresponds to the command printed by the prior plugin install --json run. |
+| class:SecurityBoundary | 归类为 | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 |  |
+| class:Session | 归类为 | /fork 回执快速重复点击不再延迟会话后台化 |  |
+| 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | 子代理定义（prompt/frontmatter 字段集） | changelog 2.1.332: custom agents loaded from virtual drive |
+| 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） | changelog 2.1.332: slash commands loaded from virtual drive |
+| 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | /output-style 输出风格列表与切换 | changelog 2.1.332: output styles loaded from virtual drive |
+| /fork 回执快速重复点击不再延迟会话后台化 | 集成 | 会话分支 Branch / Fork | changelog 2.1.332: fork receipt interaction and background scheduling |
 
 ## 边界规则
 

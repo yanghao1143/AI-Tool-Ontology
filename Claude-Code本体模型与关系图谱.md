@@ -4990,6 +4990,8 @@
 | repo_qwen38_github | 仓库/分发制品 | QwenLM/Qwen3.8 Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen3.8 是 Qwen3.5、Qwen3.6、Qwen3.8 开放模型系列的官方 GitHub 仓库，发布系列说明、Issues 与 Discussions 协作入口；仓库与本体中对应开放权重模型锚点关联。 |
 | doc_prompt_library_collection | IntegrationArtifact | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | official-public-documentation-entry | Official public documentation: the prompt library groups copy-paste prompts by task and role as starting points rather than finished scripts; each prompt exposes its 'why this works' pattern so the user can adapt it. The collection links Common workflows, Best practices and Anthropic team usage. Boundary: this records the public reference collection only; prompt execution, internal recommendation ranking and any hidden scoring are not modeled. |
 | feat_plugin_install_accept_command_hash | Plugin | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | official-public-changelog-entry | 2.1.271 changelog entry: `claude plugin install` and `claude plugin update` accept `--accept-command <sha256>` to approve exactly the command a previous `--json` run displayed, replacing the generic `-y` confirmation. Scope: CLI plugin install/update approval flag; hash matches that recorded command only. |
+| fix_virtual_drive_inode_zero_custom_agent_command_style_load | 安全与许可边界 | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | official-changelog-derived | 官方 2.1.332 changelog 修复：在报告 inode 为 0 的虚拟盘（例如挂载为 Windows 驱动器的加密保险库）上，首个之后的自定义代理、斜杠命令与输出风格原先无法加载；修复后可正常加载。边界：仅记录公开文件系统兼容性与加载修复；不收录挂载驱动、虚拟盘枚举、内部存储或插件打包实现。 |
+| fix_fork_receipt_rapid_repeat_click_background_session | Session | /fork 回执快速重复点击不再延迟会话后台化 | official-changelog-derived | 官方 2.1.332 changelog 修复：当前工具尚未完成期间，一秒内重复点击 /fork 回执原先不会让会话立即后台化；修复后重复点击不再阻塞后台化。边界：属于 CLI 回执交互与后台调度；不改变 fork 的状态继承、权限模式、工作树隔离或会话恢复规则。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14965,6 +14967,12 @@
 | class:Plugin | instance_of | feat_plugin_install_accept_command_hash | Official TBox class membership edge. |
 | Claude Code CLI | 暴露能力 | feat_plugin_install_accept_command_hash | Official changelog: CLI plugin install/update approval flag mounted on Claude Code CLI. |
 | feat_plugin_install_accept_command_hash | 集成 | claude plugin install --json commandPrinted and commandFailed install-result status fields | The accepted hash corresponds to the command printed by the prior plugin install --json run. |
+| class:SecurityBoundary | instance_of | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 |  |
+| class:Session | instance_of | /fork 回执快速重复点击不再延迟会话后台化 |  |
+| 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | 子代理定义（prompt/frontmatter 字段集） | changelog 2.1.332: custom agents loaded from virtual drive |
+| 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） | changelog 2.1.332: slash commands loaded from virtual drive |
+| 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | /output-style 输出风格列表与切换 | changelog 2.1.332: output styles loaded from virtual drive |
+| /fork 回执快速重复点击不再延迟会话后台化 | 集成 | 会话分支 Branch / Fork | changelog 2.1.332: fork receipt interaction and background scheduling |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
