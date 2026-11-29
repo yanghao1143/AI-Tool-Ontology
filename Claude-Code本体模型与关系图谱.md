@@ -4874,6 +4874,15 @@
 | doc_vscode_attach_selection_setting_context | 核心能力 | VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择 | official-doc-derived | VS Code 面板默认把编辑器选中文本作为上下文；Attach Selection 设置可关闭该行为（需 Claude Code v2.1.300 或更高版本）；要移除某一项选择，点击选择行数旁的 X。 |
 | doc_vscode_session_group_rightclick_one_group | Surface | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | official-doc-derived | 在会话列表右键某一会话，可新建分组、移入既有分组或从分组移除；每个会话在同一时间只归属于一个分组。 |
 | doc_vscode_latex_math_panel_rendering | 核心能力 | VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | official-doc-derived | 展示型数学公式为独立成行的 $$ … $$ 或 \[ … \] 块，或 math 语言围栏代码块；内联公式为在同一行内开闭的 $…$ 或 \(…\)；面板不把行内公式误判为块级数学。 |
+| doc_otel_enduser_tenant_resource_attributes | 核心能力 | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | official-public-docs-derived | Official Agent SDK observability docs: inject enduser.id and tenant.id as resource attributes on each query() call so tool calls and MCP activity can be attributed to the application end user; the CLI also attaches identity attributes from the credential used by the request. This entry records the public resource-attribute attribution boundary only; identity resolution, exporter transport and internal telemetry algorithms are not expanded. |
+| doc_sdk_canusetool_dummy_pretooluse_hook_workaround | HookEvent | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | official-public-docs-derived | In the Agent SDK approval callback flow, a no-op PreToolUse hook returning continue_: true is registered so the stream remains open while can_use_tool processes a tool approval request. This is a host-application streaming workaround only; it does not grant tool access, bypass approval, or change the underlying permission decision. |
+| agent_adk_workflow_agents | 代理 SDK | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | open-source-agent-framework-apache-2.0-verify-repository | ADK 工作流代理以 Sequential、Parallel、Loop 组合可预测的流水线；与 LLM 驱动的动态路由 transfer 相区别，属于固定编排模式。 |
+| cap_adk_multi_agent | 核心能力 | ADK Multi-Agent 层级组合与委派 | official-documentation-capability | ADK 支持多个专业化代理按层级组合，构建模块化、可扩展的多代理应用，并完成复杂协调与任务委派。 |
+| tool_adk_prebuilt_search_codeexec | Tool | ADK 预置 Search 与 Code Exec 工具 | official-documentation-capability | ADK 工具生态提供预置搜索与代码执行工具；同时支持自定义函数、第三方库接入，以及将其他代理作为工具调用。 |
+| cap_adk_deployment_targets | 核心能力 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | official-documentation-capability | ADK 代理可容器化后在本地运行，部署到 Vertex AI Agent Engine，或通过 Cloud Run、Docker 接入自定义基础设施。 |
+| tool_gemini_computer_use | Tool | Gemini Computer Use 浏览器/移动/桌面控制工具 | capability-derived | Computer Use 工具用于构建浏览器、移动端与桌面控制代理；模型通过截图观察屏幕并输出鼠标点击、键盘输入等 UI 动作，客户端运行时负责接收并执行这些动作。 |
+| doc_shared_session_link_revocation_unrecoverable_causes | PermissionBoundary | Shared session link: stop-opening causes and unrecoverable revocation cases | official-public-documentation-entry | 官方共享会话文档：共享链接无法打开的原因包括会话已 Private、接收者未登录或不在组织内、缺少私有仓库访问权限、代码为上传或非 GitHub 主机、链接失效或复制了旧链接、组织关闭共享、套餐升级或降级；会话被删除、会话变为不可共享、个人账号迁入组织，或 Anthropic 因滥用/版权审查关闭链接后，链接不可恢复。 |
+| doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export | 核心能力 | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | official-public-documentation-entry | 官方 iOS 模拟器文档：iPhone Duo 模拟器支持 closed、half open、open 三种折叠姿态以及 1–179 度铰链角度；需要 Claude Desktop 4.29+ 与 Xcode 27.1+ iOS 模拟器运行时。布局检查前 Claude 可能提示把 Xcode 自带 agent skills 导出到个人技能文件夹，这些技能随后会在其他项目中加载。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14543,6 +14552,30 @@
 | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 集成 | VS Code / Cursor 扩展 | right-click session grouping; one group per session |
 | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 集成 | VS Code 会话列表在归档或取消归档后，方向键导航不再中断 | right-click session grouping; one group per session |
 | VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | 集成 | VS Code / Cursor 扩展 | display and inline LaTeX math detection in VS Code panel |
+| OTel end-user and tenant resource attributes for per-call tool and MCP attribution | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | Agent SDK observability resource-attribute anchor |
+| OTel end-user and tenant resource attributes for per-call tool and MCP attribution | 集成 | SDK 外接 MCP 工具能力 | Attribution covers tool calls and MCP activity |
+| Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 集成 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow | Approval and clarifying-question flow anchor |
+| Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 集成 | SDK Hooks 生命周期钩子 | SDK Hooks lifecycle capability anchor |
+| Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 受边界约束 | ToolPermissionContext: callback context passed to Python can_use_tool permission handler | Approval callback context remains the permission boundary |
+| Capability | instance_of | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | TBox class classification |
+| HookEvent | instance_of | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | TBox class classification |
+| 归类为 | instance_of | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 依赖 | Google Agent Development Kit (ADK) |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK Runner (agent run orchestration) |  |
+| 归类为 | instance_of | ADK Multi-Agent 层级组合与委派 |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Multi-Agent 层级组合与委派 | ADK 框架暴露多代理层级组合能力。 |
+| 归类为 | instance_of | ADK 预置 Search 与 Code Exec 工具 |  |
+| ADK 预置 Search 与 Code Exec 工具 | 集成 | Google Agent Development Kit (ADK) |  |
+| 归类为 | instance_of | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | ADK 框架暴露部署目标能力。 |
+| ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
+| 归类为 | instance_of | Gemini Computer Use 浏览器/移动/桌面控制工具 |  |
+| Gemini Interactions API | 暴露能力 | Gemini Computer Use 浏览器/移动/桌面控制工具 | Interactions API 暴露 Computer Use 内置工具。 |
+| class:PermissionBoundary | instance_of | Shared session link: stop-opening causes and unrecoverable revocation cases |  |
+| class:Capability | instance_of | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt |  |
+| Shared session link: stop-opening causes and unrecoverable revocation cases | 受边界约束 | Shared session visibility, repository-access option, unshareable uploaded/non-GitHub sessions and stop-sharing rule | 共享链接失效原因受共享可见性与仓库访问边界约束 |
+| iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | 受边界约束 | Desktop iOS Simulator pane runs in local macOS sessions; cloud and SSH sessions cannot reach the Mac simulator | Duo 模拟器能力同样受本地 macOS 会话边界约束 |
+| iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | 集成 | Computer-use workflow: test a simulator flow | Duo 折叠姿态与技能导出纳入模拟器流程测试工作流 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

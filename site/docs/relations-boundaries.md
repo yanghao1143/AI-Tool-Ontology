@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4860** 个实例、**9683** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4862** 个实例、**9688** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2391,6 +2391,7 @@
 | doc_otel_enduser_tenant_resource_attributes | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | official-public-docs-derived | Official Agent SDK observability docs: inject enduser.id and tenant.id as resource attributes on each query() call so tool calls and MCP activity can be attributed to the application end user; the CLI also attaches identity attributes from the credential used by the request. This entry records the public resource-attribute attribution boundary only; identity resolution, exporter transport and internal telemetry algorithms are not expanded. |
 | cap_adk_multi_agent | ADK Multi-Agent 层级组合与委派 | official-documentation-capability | ADK 支持多个专业化代理按层级组合，构建模块化、可扩展的多代理应用，并完成复杂协调与任务委派。 |
 | cap_adk_deployment_targets | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | official-documentation-capability | ADK 代理可容器化后在本地运行，部署到 Vertex AI Agent Engine，或通过 Cloud Run、Docker 接入自定义基础设施。 |
+| doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | official-public-documentation-entry | 官方 iOS 模拟器文档：iPhone Duo 模拟器支持 closed、half open、open 三种折叠姿态以及 1–179 度铰链角度；需要 Claude Desktop 4.29+ 与 Xcode 27.1+ iOS 模拟器运行时。布局检查前 Claude 可能提示把 Xcode 自带 agent skills 导出到个人技能文件夹，这些技能随后会在其他项目中加载。 |
 
 ## 安全与许可边界
 
@@ -14138,6 +14139,11 @@
 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
 | 归类为 | 归类为 | Gemini Computer Use 浏览器/移动/桌面控制工具 |  |
 | Gemini Interactions API | 暴露能力 | Gemini Computer Use 浏览器/移动/桌面控制工具 | Interactions API 暴露 Computer Use 内置工具。 |
+| class:PermissionBoundary | 归类为 | Shared session link: stop-opening causes and unrecoverable revocation cases |  |
+| class:Capability | 归类为 | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt |  |
+| Shared session link: stop-opening causes and unrecoverable revocation cases | 受边界约束 | Shared session visibility, repository-access option, unshareable uploaded/non-GitHub sessions and stop-sharing rule | 共享链接失效原因受共享可见性与仓库访问边界约束 |
+| iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | 受边界约束 | Desktop iOS Simulator pane runs in local macOS sessions; cloud and SSH sessions cannot reach the Mac simulator | Duo 模拟器能力同样受本地 macOS 会话边界约束 |
+| iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | 集成 | Computer-use workflow: test a simulator flow | Duo 折叠姿态与技能导出纳入模拟器流程测试工作流 |
 
 ## 边界规则
 
