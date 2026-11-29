@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3615** 个实例、**6083** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3621** 个实例、**6089** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1771,6 +1771,7 @@
 | entry_2_1_332_pasted_image_link_path_late_swallow_enter | 粘贴的链接与图片文件名相对路径延迟出现并吞掉紧随回车的修复（2.1.332） | official-changelog-documented | 修复粘贴链接与以图片文件名结尾的相对路径延迟出现，并吞掉紧随其后回车的问题。 |
 | entry_2_1_332_desktop_needs_input_status_after_background_report | Desktop session keeps needs-input status after a background task report | official-public-changelog-entry | 2.1.332 fix: a Desktop session no longer loses its "needs input" status after a background task report arrives; the waiting-for-user state survives the background notification. |
 | entry_2_1_332_vscode_mic_tooltip_webfetch_highcontrast_fixes | VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes | official-public-changelog-entry | 2.1.332 VS Code fixes: blocked microphone tooltip no longer cut off; long addresses do not overflow Web Fetch rows; usage bars render correctly in High Contrast; thumbnail UI corrected alongside the listed visual defects. |
+| entry_2_1_331_auto_mode_refusing_stop_loop_fix | 2.1.331 Auto mode no longer refuses a call to stop a /loop | official-changelog-entry | Fixed Auto mode sometimes refusing Claude's call to stop a /loop, which left the next wake-up to fire; Auto mode now permits the stop call. |
 
 ## 安全与许可边界
 
@@ -2048,6 +2049,7 @@
 | entry_2_1_332_self_hosted_runner_oat02_token_prefix | Self-hosted runner OAuth token prefix also accepts `oat02-` alongside `oat01-`; proxy rules and scrubbers must match both | official-public-docs-derived | 2.1.332: CLAUDE_CODE_OAUTH_TOKEN prefix can end in `oat02-` as well as `oat01-`; proxy rules and log scrubbers matching only `oat01-` must be updated, and the whole value masked. |
 | entry_2_1_332_dictation_stop_on_edit_panel_loss | Dictation stops and reports reason on edit, panel cover, or audio/recorder loss | official-document-derived-entry | 当提示被编辑、面板被遮挡、连接中断或独立录音程序丢失时，语音口述停止并说明原因；VS Code 侧同样在麦克风停止送音频或面板隐藏时停止。 |
 | doc_security_trust_center_compliance_reports | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | official-public-docs-derived | 官方安全文档：Claude Code 在 Anthropic 综合安全项目下按安全优先原则构建；SOC 2 Type 2 报告、ISO 27001 证书等合规材料经 Anthropic Trust Center 获取。条目只标注公开材料入口与边界，不替代合规承诺条款。 |
+| entry_2_1_331_windows_fat32_exfat_plugin_write_permission | 2.1.331 FAT32/exFAT drive plugin writes no longer ask permission on every session | official-changelog-entry | Windows: fixed file writes on FAT32 and exFAT drives asking for permission every time in some plugin sessions. |
 
 ## 模型与托管服务
 
@@ -2362,6 +2364,7 @@
 | entry_2_1_332_hook_wildcard_long_command_freeze | 权限规则或 Hook 条件多个通配符匹配长命令时的冻结修复（2.1.332） | official-changelog-documented | 修复含多个通配符的权限规则或 Hook 条件对长命令做检查时的冻结问题。 |
 | entry_2_1_332_hook_unending_output_freeze_memory | Hook 无结束输出导致的冻结与内存失控修复（2.1.332） | official-changelog-documented | 修复 Hook 持续打印无结束输出时多数场景下的冻结与内存失控。 |
 | entry_2_1_332_hook_missing_end_output_freeze_memory | Hook without end output: freeze and runaway memory use fixed | configuration-documentation | 修复多数情况下 Hook 输出缺少结束标记导致的冻结与内存失控；记录 Hook 生命周期稳定性边界，不收录内部进程内存实现。 |
+| entry_2_1_331_forked_skill_hook_reason_not_shown_twice | 2.1.332 PreToolUse hook ask reason no longer duplicated for forked skill | official-changelog-entry | Fixed a PreToolUse hook's reason for asking not showing on terminal Read, Grep, Glob, Edit and Write prompts; the forked-skill reason also no longer appears twice. |
 
 ## MemoryFile
 
@@ -2850,6 +2853,7 @@
 | entry_2_1_332_background_empty_session_transcript_load_failure | 空会话转入后台偶尔报 “Couldn’t load transcript from file” 的修复（2.1.332） | official-changelog-documented | 修复把空会话移到后台时偶尔失败并提示无法从文件加载 transcript 的问题。 |
 | entry_2_1_332_resumed_conversation_missing_last_messages_third_party | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | official-changelog-documented | 修复 Bedrock、Google Cloud Agent Platform、Foundry 等第三方提供方上会话崩溃或被终止后恢复时丢失最后消息的问题。 |
 | entry_2_1_332_empty_session_background_transcript_load_failure | Empty session moved to background no longer fails transcript load | configuration-documentation | 空会话转入后台时不再出现 "Couldn't load transcript from file" 加载失败；记录后台会话 transcript 恢复稳定性边界。 |
+| entry_2_1_331_rewind_restore_failed_no_file_delete | 2.1.331 Rewind does not delete files after a failed restore | official-changelog-entry | Fixed a rewind deleting files after a restore had failed; the checkpoint restore path keeps files intact when restoration does not succeed. |
 
 ## Skill
 
@@ -3307,6 +3311,7 @@
 | entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice | @-mentioned file over first 2,000 lines no longer silently dropped | configuration-documentation | 带扩展名的 @提及文本文件即使前 2,000 行超出读取上限，也不再被静默丢弃；模型会收到文件大小与读取方式提示。 |
 | entry_2_1_332_pasted_image_path_late_enter_swallow | Pasted image path no longer appears late and swallows an Enter keypress | configuration-documentation | 粘贴的链接与以图片文件名结尾的相对路径不再延迟出现并吞掉紧随的 Enter 回车；记录输入路径解析与按键边界。 |
 | entry_2_1_332_websearch_empty_duplicate_domain_list_api_error | WebSearch empty or duplicate allow/block domain list no longer raises API error | configuration-documentation | WebSearch 的允许/屏蔽域名列表为空或含重复项时不再报 API 错误；记录搜索域名过滤配置边界。 |
+| entry_2_1_331_notebook_null_output_or_error_output_read | 2.1.331 Notebook read tolerates null output or error output without traceback | official-changelog-entry | Fixed Claude failing to read a notebook that has a null output or an error output with no traceback. |
 
 ## 关系清单
 
@@ -9395,6 +9400,12 @@
 | 本地 transcript 会话记录 | 集成 | Empty session moved to background no longer fails transcript load | 2.1.332: moving an empty session to background sometimes failed with transcript load error. |
 | WebFetch 网页内容抓取工具 | 集成 | Pasted image path no longer appears late and swallows an Enter keypress | 2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter. |
 | WebSearch 网络搜索工具 | 集成 | WebSearch empty or duplicate allow/block domain list no longer raises API error | 2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated. |
+| 2.1.331 Auto mode no longer refuses a call to stop a /loop | 集成 | 子代理模型权限规则与后续消息边界 | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.331 Interrupted or failed plugin update leaves no partial plugin folder | 集成 | PermissionRequest 钩子 Skill(name:*) 本地设置允许规则保存 | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.331 Notebook read tolerates null output or error output without traceback | 集成 | NotebookEdit refuses invalid save when a cell type changes | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.331 Rewind does not delete files after a failed restore | 集成 | 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.331 FAT32/exFAT drive plugin writes no longer ask permission on every session | 集成 | 部分公司 PC 上 Claude Code 启动后无输出退出的稳定性修复（2.1.332） | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.332 PreToolUse hook ask reason no longer duplicated for forked skill | 集成 | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | 2.1.331/2.1.332 changelog fix wired to existing anchor |
 
 ## 边界规则
 

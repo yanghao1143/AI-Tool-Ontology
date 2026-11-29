@@ -3636,6 +3636,12 @@
 | entry_2_1_332_empty_session_background_transcript_load_failure | Session | Empty session moved to background no longer fails transcript load | configuration-documentation | 空会话转入后台时不再出现 "Couldn't load transcript from file" 加载失败；记录后台会话 transcript 恢复稳定性边界。 |
 | entry_2_1_332_pasted_image_path_late_enter_swallow | Tool | Pasted image path no longer appears late and swallows an Enter keypress | configuration-documentation | 粘贴的链接与以图片文件名结尾的相对路径不再延迟出现并吞掉紧随的 Enter 回车；记录输入路径解析与按键边界。 |
 | entry_2_1_332_websearch_empty_duplicate_domain_list_api_error | Tool | WebSearch empty or duplicate allow/block domain list no longer raises API error | configuration-documentation | WebSearch 的允许/屏蔽域名列表为空或含重复项时不再报 API 错误；记录搜索域名过滤配置边界。 |
+| entry_2_1_331_auto_mode_refusing_stop_loop_fix | 核心能力 | 2.1.331 Auto mode no longer refuses a call to stop a /loop | official-changelog-entry | Fixed Auto mode sometimes refusing Claude's call to stop a /loop, which left the next wake-up to fire; Auto mode now permits the stop call. |
+| entry_2_1_331_partial_plugin_folder_missing_components | PluginSkill | 2.1.331 Interrupted or failed plugin update leaves no partial plugin folder | official-changelog-entry | Fixed an interrupted or failed plugin update leaving a partial plugin folder that later loaded with skills or other components missing. |
+| entry_2_1_331_notebook_null_output_or_error_output_read | Tool | 2.1.331 Notebook read tolerates null output or error output without traceback | official-changelog-entry | Fixed Claude failing to read a notebook that has a null output or an error output with no traceback. |
+| entry_2_1_331_rewind_restore_failed_no_file_delete | Session | 2.1.331 Rewind does not delete files after a failed restore | official-changelog-entry | Fixed a rewind deleting files after a restore had failed; the checkpoint restore path keeps files intact when restoration does not succeed. |
+| entry_2_1_331_windows_fat32_exfat_plugin_write_permission | 安全与许可边界 | 2.1.331 FAT32/exFAT drive plugin writes no longer ask permission on every session | official-changelog-entry | Windows: fixed file writes on FAT32 and exFAT drives asking for permission every time in some plugin sessions. |
+| entry_2_1_331_forked_skill_hook_reason_not_shown_twice | HookEvent | 2.1.332 PreToolUse hook ask reason no longer duplicated for forked skill | official-changelog-entry | Fixed a PreToolUse hook's reason for asking not showing on terminal Read, Grep, Glob, Edit and Write prompts; the forked-skill reason also no longer appears twice. |
 
 ## 3. 关系表：组件如何连通
 
@@ -9724,6 +9730,12 @@
 | 本地 transcript 会话记录 | 集成 | Empty session moved to background no longer fails transcript load | 2.1.332: moving an empty session to background sometimes failed with transcript load error. |
 | WebFetch 网页内容抓取工具 | 集成 | Pasted image path no longer appears late and swallows an Enter keypress | 2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter. |
 | WebSearch 网络搜索工具 | 集成 | WebSearch empty or duplicate allow/block domain list no longer raises API error | 2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated. |
+| 2.1.331 Auto mode no longer refuses a call to stop a /loop | 集成 | 子代理模型权限规则与后续消息边界 | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.331 Interrupted or failed plugin update leaves no partial plugin folder | 集成 | PermissionRequest 钩子 Skill(name:*) 本地设置允许规则保存 | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.331 Notebook read tolerates null output or error output without traceback | 集成 | NotebookEdit refuses invalid save when a cell type changes | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.331 Rewind does not delete files after a failed restore | 集成 | 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.331 FAT32/exFAT drive plugin writes no longer ask permission on every session | 集成 | 部分公司 PC 上 Claude Code 启动后无输出退出的稳定性修复（2.1.332） | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| 2.1.332 PreToolUse hook ask reason no longer duplicated for forked skill | 集成 | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | 2.1.331/2.1.332 changelog fix wired to existing anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
