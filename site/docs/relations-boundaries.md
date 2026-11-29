@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4968** 个实例、**9967** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4969** 个实例、**9970** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3561,6 +3561,7 @@
 | entry_2_1_332_plugin_not_cached_reload_plugins | 插件未缓存错误指向 /reload-plugins 而非 /plugin | official-document-derived-entry | 插件报 not cached 时错误提示指向执行重载的 /reload-plugins 命令，而非 /plugin。 |
 | cli_cmd_plugin | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | configuration-documentation | 插件 CLI 父命令；子命令覆盖安装、选项配置、离线校验与市场管理，插件清单与市场边界由既有插件条目承载 |
 | doc_marketplace_deprecated_claude_code_plugins | 已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official` | official-public-docs-derived | 官方文档记录 `anthropics/claude-code` 内的 `claude-code-plugins` 市场已弃用；插件安装应使用 `<plugin>@claude-plugins-official`，不再执行旧的 `/plugin marketplace add anthropics/claude-code` 步骤。既有已安装插件从官方仓库更新；本条目只记录弃用边界与迁移目标，不把旧市场列为当前支持目录。 |
+| feat_plugin_install_accept_command_hash | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | official-public-changelog-entry | 2.1.271 changelog entry: `claude plugin install` and `claude plugin update` accept `--accept-command <sha256>` to approve exactly the command a previous `--json` run displayed, replacing the generic `-y` confirmation. Scope: CLI plugin install/update approval flag; hash matches that recorded command only. |
 
 ## Session
 
@@ -14519,6 +14520,9 @@
 | class:IntegrationArtifact | 归类为 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | Official TBox class membership edge. |
 | Claude Code CLI | 暴露能力 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | Official prompt-library documentation: public tagged prompt reference collection mounted on the Claude Code CLI. |
 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | 集成 | Prompt library index links common workflows, best practices and Anthropic team usage as public prompt references | Mounts the collection onto the existing prompt-library reference-link record. |
+| class:Plugin | 归类为 | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | Official TBox class membership edge. |
+| Claude Code CLI | 暴露能力 | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | Official changelog: CLI plugin install/update approval flag mounted on Claude Code CLI. |
+| Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | 集成 | claude plugin install --json commandPrinted and commandFailed install-result status fields | The accepted hash corresponds to the command printed by the prior plugin install --json run. |
 
 ## 边界规则
 
