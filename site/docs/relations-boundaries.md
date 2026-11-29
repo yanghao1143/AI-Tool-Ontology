@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3929** 个实例、**6419** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3948** 个实例、**6438** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1914,6 +1914,16 @@
 | env_otel_metrics_include_account_uuid | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关 | configuration-documentation | 官方环境变量：`OTEL_METRICS_INCLUDE_ACCOUNT_UUID` 设为 `false` 时从指标与事件属性中排除账号 UUID（默认包含）。条目只记录公开包含开关，不收录账号标识内部生成规则、私有遥测端点或其他身份字段。 |
 | env_bg_tasks_report_running | `CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_BG_TASKS_REPORT_RUNNING` 设为 `0` 时，非交互会话在每个回合结束向宿主报告空闲状态，即使后台工作仍在运行。条目只记录公开状态上报开关，不收录后台任务调度内部队列或宿主私有通信协议。 |
 | entry_2_1_330_runner_managed_git_plugin_repo_refusal_notice | Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330） | official-changelog-derived-entry | 官方 changelog 2.1.330：自托管 runner 会话中，当 Anthropic 托管 Git 拒绝插件自身仓库时，提示会点名插件并给出处理方式。条目只记录公开拒绝提示可见性，不收录托管 Git 内部鉴权、仓库策略实现或未公开流水线。 |
+| entry_2_1_281_vscode_paste_marker_long_text | VS Code 粘贴文本标记：超过 800 字符或含 2 个以上换行的粘贴内容被标记，便于 Claude 区分粘贴与手工输入 | official-public-document-entry | Pasted text over 800 characters or over 2 line breaks is marked so Claude can tell it from typed input. |
+| entry_2_1_281_vscode_open_in_new_tab_editor_group | VS Code “Open in New Tab” 在当前编辑器组旁打开 Claude，而不是排在最后一个编辑器组之后 | official-public-document-entry | Open in New Tab opens Claude beside the current editor group rather than after the last group. |
+| entry_2_1_281_vscode_python_extension_60s_startup_fallback | VS Code Python 扩展挂起激活时，Claude Code 60 秒后在无 Python 环境下启动，不再永久阻塞 | official-public-document-entry | When the Python extension hangs during activation, Claude Code starts after 60 seconds without the Python environment. |
+| entry_2_1_281_vscode_session_list_arrow_keys_archive | VS Code 会话列表在归档或取消归档后，方向键导航不再中断 | official-public-document-entry | Arrow-key navigation in the session list no longer stops after archiving or unarchiving a session. |
+| entry_2_1_281_vscode_paste_marker_lines_reopen | VS Code 重新打开会话后，粘贴标记行不再残留在用户自己的消息中 | official-public-document-entry | Paste marker lines no longer show in the user’s own messages after reopening a session. |
+| entry_2_1_281_web_admin_routines_capability_remote_sessions | Claude Code on the web：Admin Routines 开关归入 Admin settings → Capabilities → Remote sessions，管理页提供链接 | official-public-document-entry | Admin Routines on/off setting lives under Admin settings → Capabilities → Remote sessions; the admin page links to it. |
+| entry_2_1_281_web_ghes_gh_token_auto_renew_8h | 云会话内 GitHub Enterprise Server 仓库的 gh 与 GitHub API 调用约八小时后失败；令牌现在自动续期 | official-public-document-entry | gh and GitHub API calls inside a cloud session on a GitHub Enterprise Server repository failing after about eight hours; the token now renews automatically. |
+| entry_2_1_281_web_routine_resume_old_prompt_name_fix | 已存在会话的定时 Routine 在计划运行前一刻被编辑时，不再沿用旧提示与旧名称运行 | official-public-document-entry | A routine resuming an existing session no longer runs with its old prompt and name when edited moments before the scheduled run starts. |
+| entry_2_1_281_web_app_saves_files_for_open | Claude App 中查看云会话时，Claude 把留给用户的文件保存到应用可打开的位置 | official-public-document-entry | For cloud sessions viewed in the Claude app, Claude saves files meant for the user where the app can open them. |
+| entry_2_1_281_web_self_hosted_empty_repo_picker_removed | 组织管理员关闭 GitHub 后，自托管环境启动会话不再显示空仓库选择器 | official-public-document-entry | Removed the empty repository picker shown when starting a session on a self-hosted environment in an organization where an admin turned GitHub off. |
 
 ## 安全与许可边界
 
@@ -2199,6 +2209,7 @@
 | entry_2_1_331_windows_registry_non_ascii_managed_settings_start_refuse | Windows registry non-ASCII managed settings startup refusal fix (2.1.331) | proprietary-all-rights-reserved | 注册表托管设置含日文等非 ASCII 字符时，Windows 上 Claude Code 不再拒绝启动。 |
 | entry_2_1_331_sandbox_bash_full_temp_disk_start_failure | Sandboxed Bash command start failure on full temp disk (2.1.331) | proprietary-all-rights-reserved | 沙箱文件规则把命令排除在临时目录之外时，临时磁盘已满的沙箱 Bash 命令不再偶尔无法启动。 |
 | entry_2_1_330_denied_mcp_servers_name_scope_url_scope | deniedMcpServers name entry hides only named claude.ai connector (2.1.330) | proprietary-all-rights-reserved | deniedMcpServers 的名称条目只隐藏同名 claude.ai 连接器，不再屏蔽同 URL 的其他连接器；屏蔽全部需拒绝精确 URL。 |
+| entry_2_1_281_web_file_links_outside_working_dir_disabled | 云会话记录中指向工作目录之外的文件链接不再加载空白文件卡片，改为禁用并说明原因 | official-public-document-entry | File links in a cloud session transcript pointing outside the working directory open a non-loading card; they are now disabled and say why. |
 
 ## 模型与托管服务
 
@@ -2397,6 +2408,11 @@
 | entry_2_1_332_remote_control_waiting_session_status_mislabeled | Remote Control no longer shows a waiting session as running | configuration-documentation | Remote Control 在桌面应用、VS Code 或 Agent SDK 中，等待中的会话不再被显示为运行状态；记录跨设备会话状态展示边界。 |
 | entry_2_1_212_remote_control_ready_push_notification_optin | 未显式启用 Remote Control 的会话不再触发 session ready 推送通知 | official-documentation-entry | 修复 Remote Control 的 session ready 推送通知在未显式启用 Remote Control 的会话上触发的问题。 |
 | entry_2_1_330_connector_same_url_different_name_drop_fix | claude.ai connectors sharing server URL no longer dropped by name (2.1.330) | proprietary-all-rights-reserved | 共享同一服务器 URL 的不同命名 claude.ai 连接器不再被丢弃。 |
+| entry_2_1_281_slack_guest_join_leave_scope_notice | Slack：访客加入或最后一名访客离开时，在频道内给出 Restrict / Channel only guest 设置下响应方式变化的提示 | official-public-document-entry | A short notice in the Slack channel when a guest joining, or the last guest leaving, changes how Claude responds under a Restrict or Channel-only guest setting. |
+| entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix | 此前在加入 Enterprise Grid 前连接的 Slack 工作区中，定时 Routine 静默失败；该问题已修复 | official-public-document-entry | Fixed scheduled routines silently failing to run in Slack workspaces connected to Claude before the workspace joined its Enterprise Grid. |
+| entry_2_1_281_slack_file_scan_outage_retry | Slack 文件扫描短时故障不再要求重新上传文件；现在重试扫描，并在扫描器不可用时告知 | official-public-document-entry | Claude no longer asks to re-upload a Slack file when a brief file-scanning outage, not the file, was the problem; it retries the scan and reports scanner downtime. |
+| entry_2_1_281_slack_bullet_markdown_preserve_leading_char | Slack 回复中以 +、- 或 * 开头的项目符号不再渲染为空 bullet 加嵌套项；字符保留为单一 bullet | official-public-document-entry | A Slack reply bullet whose text starts with +, - or * no longer renders as an empty bullet with a stray nested item; it keeps the character in one bullet. |
+| entry_2_1_281_web_failed_setup_script_notice_names_script | 云环境安装脚本失败的 Slack 通知不再是泛化的“mention me to retry”；现在命名脚本并要求先修复 | official-public-document-entry | The Slack notice for a failed cloud environment setup script names the setup script and says to fix it first, instead of a generic “mention me to retry”. |
 
 ## HookEvent
 
@@ -3321,6 +3337,7 @@
 | entry_2_1_331_hold_to_talk_dictation_busy_loses_words | Hold-to-talk dictation no longer stops early or loses words while Code is busy (2.1.331) | official-documentation-changelog-entry | Fix: hold-to-talk dictation stopped early and lost words when Claude Code was busy; voice input capture timing corrected. |
 | entry_2_1_330_vscode_pin_prompt_setting | claudeCode.pinPrompt setting lets message scroll away instead of staying pinned (2.1.330) | official-documentation-changelog-entry | Added: the claudeCode.pinPrompt setting to let your message scroll away instead of staying pinned in the VS Code prompt area. |
 | entry_2_1_330_vscode_context_usage_threshold_setting | claudeCode.contextUsageThreshold sets when context indicator shows (2.1.330) | official-documentation-changelog-entry | Added: the claudeCode.contextUsageThreshold setting controlling when the context usage indicator appears. |
+| entry_2_1_281_vscode_slash_commands_skill_source_tokens_state | VS Code Slash commands 对话框：展示每个 Skill 的来源、token 估算与开关状态，可点击切换 | official-public-document-entry | VS Code Slash commands dialog lists each skill source, token estimate and on/off state; click toggles state. |
 
 ## Tool
 
@@ -10022,6 +10039,25 @@
 | QwenLM/qwen-code Official GitHub Repository | documented_by | Qwen Code CLI（开源编程代理终端） | qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。 |
 | Approved file-path rule escapes gitignore pattern characters so it matches the literal path | 集成 | Allow 权限规则（免手动审批） | Generated permanent allow rule carries the escaped literal approved path; anchor records the allow-rule surface. |
 | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project | 集成 | .claude/rules/ 模块化规则文件目录 | Named user-level rules files sit inside the existing rules directory; scope and load order follow the directory anchor. |
+| VS Code / Cursor 扩展 | 集成 | VS Code Slash commands 对话框：展示每个 Skill 的来源、token 估算与开关状态，可点击切换 | changelog 2.1.281 entry; anchored to existing surface_vscode |
+| VS Code / Cursor 扩展 | 集成 | VS Code 粘贴文本标记：超过 800 字符或含 2 个以上换行的粘贴内容被标记，便于 Claude 区分粘贴与手工输入 | changelog 2.1.281 entry; anchored to existing surface_vscode |
+| VS Code / Cursor 扩展 | 集成 | VS Code “Open in New Tab” 在当前编辑器组旁打开 Claude，而不是排在最后一个编辑器组之后 | changelog 2.1.281 entry; anchored to existing surface_vscode |
+| VS Code / Cursor 扩展 | 集成 | VS Code Python 扩展挂起激活时，Claude Code 60 秒后在无 Python 环境下启动，不再永久阻塞 | changelog 2.1.281 entry; anchored to existing surface_vscode |
+| VS Code / Cursor 扩展 | 集成 | VS Code 计划审批卡片在可用时首选项为 “Yes, and use auto mode”，与终端一致 | changelog 2.1.281 entry; anchored to existing surface_vscode |
+| VS Code / Cursor 扩展 | 集成 | VS Code 会话列表在归档或取消归档后，方向键导航不再中断 | changelog 2.1.281 entry; anchored to existing surface_vscode |
+| VS Code / Cursor 扩展 | 集成 | VS Code 重新打开会话后，粘贴标记行不再残留在用户自己的消息中 | changelog 2.1.281 entry; anchored to existing surface_vscode |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 集成 | Claude Code on the web：Admin Routines 开关归入 Admin settings → Capabilities → Remote sessions，管理页提供链接 | changelog 2.1.281 entry; anchored to existing glossary_cloud_session |
+| GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | 集成 | 云会话内 GitHub Enterprise Server 仓库的 gh 与 GitHub API 调用约八小时后失败；令牌现在自动续期 | changelog 2.1.281 entry; anchored to existing doc_ghes_feature_support_matrix |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 集成 | 已存在会话的定时 Routine 在计划运行前一刻被编辑时，不再沿用旧提示与旧名称运行 | changelog 2.1.281 entry; anchored to existing glossary_cloud_session |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 受边界约束 | 云会话记录中指向工作目录之外的文件链接不再加载空白文件卡片，改为禁用并说明原因 | changelog 2.1.281 entry; anchored to existing glossary_cloud_session |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 受边界约束 | 自动模式下，过期未应答或被新消息取代的审批提示不再被记为用户拒绝，工具调用可重试 | changelog 2.1.281 entry; anchored to existing glossary_cloud_session |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 集成 | Claude App 中查看云会话时，Claude 把留给用户的文件保存到应用可打开的位置 | changelog 2.1.281 entry; anchored to existing glossary_cloud_session |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 集成 | 组织管理员关闭 GitHub 后，自托管环境启动会话不再显示空仓库选择器 | changelog 2.1.281 entry; anchored to existing glossary_cloud_session |
+| Claude Tag Guests 访客作用域设置（Inherit/Allow/Channel only/Restrict） | 集成 | Slack：访客加入或最后一名访客离开时，在频道内给出 Restrict / Channel only guest 设置下响应方式变化的提示 | changelog 2.1.281 entry; anchored to existing feat_slack_guest_scope |
+| Claude in Slack：频道/线程 @Claude 触发云会话 | 集成 | 此前在加入 Enterprise Grid 前连接的 Slack 工作区中，定时 Routine 静默失败；该问题已修复 | changelog 2.1.281 entry; anchored to existing chan_claude_slack |
+| Claude in Slack：频道/线程 @Claude 触发云会话 | 集成 | Slack 文件扫描短时故障不再要求重新上传文件；现在重试扫描，并在扫描器不可用时告知 | changelog 2.1.281 entry; anchored to existing chan_claude_slack |
+| Claude in Slack：频道/线程 @Claude 触发云会话 | 集成 | Slack 回复中以 +、- 或 * 开头的项目符号不再渲染为空 bullet 加嵌套项；字符保留为单一 bullet | changelog 2.1.281 entry; anchored to existing chan_claude_slack |
+| 云环境 Setup script 与会话缓存边界 | 集成 | 云环境安装脚本失败的 Slack 通知不再是泛化的“mention me to retry”；现在命名脚本并要求先修复 | changelog 2.1.281 entry; anchored to existing doc_cloud_env_setup_script_cache |
 
 ## 边界规则
 
