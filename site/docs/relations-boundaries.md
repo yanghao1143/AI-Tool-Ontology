@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3645** 个实例、**6119** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3650** 个实例、**6127** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2063,6 +2063,7 @@
 | entry_2_1_332_dictation_stop_on_edit_panel_loss | Dictation stops and reports reason on edit, panel cover, or audio/recorder loss | official-document-derived-entry | 当提示被编辑、面板被遮挡、连接中断或独立录音程序丢失时，语音口述停止并说明原因；VS Code 侧同样在麦克风停止送音频或面板隐藏时停止。 |
 | doc_security_trust_center_compliance_reports | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | official-public-docs-derived | 官方安全文档：Claude Code 在 Anthropic 综合安全项目下按安全优先原则构建；SOC 2 Type 2 报告、ISO 27001 证书等合规材料经 Anthropic Trust Center 获取。条目只标注公开材料入口与边界，不替代合规承诺条款。 |
 | entry_2_1_331_windows_fat32_exfat_plugin_write_permission | 2.1.331 FAT32/exFAT drive plugin writes no longer ask permission on every session | official-changelog-entry | Windows: fixed file writes on FAT32 and exFAT drives asking for permission every time in some plugin sessions. |
+| boundary_codex_local_execution_data_policy | Codex CLI 本地执行与外发数据边界 | official-documentation-policy-boundary | Codex CLI 的文件读取、写入与命令执行在本地环境完成；仅提示词、高层上下文与可选 diff 摘要发送给模型。Full Auto 在目录范围内、禁用网络的沙箱中自主执行；Suggest 与 Auto Edit 模式下改动或命令仍需相应审批。 |
 
 ## 模型与托管服务
 
@@ -2162,6 +2163,9 @@
 | model_gemini_25_flash_lite | Gemini 2.5 Flash-Lite model family | proprietary-cloud-model-service | Gemini 2.5 Flash-Lite: fastest and most economical multimodal model in the 2.5 series. |
 | entry_2_1_332_foundry_blocked_alias_uses_newest_allowed_version | Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name | official-public-docs-derived | Official changelog fix: when an admin list blocks the version that a sonnet, opus or haiku alias points to, Foundry sessions previously left the model family; they now use the newest allowed version under a built-in or mapped name. The entry records the hosted-platform alias allow-list resolution boundary, not Foundry IAM internals. |
 | entry_2_1_332_bedrock_mantle_sonnet_alias_resolution_fix | Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | official-public-docs-derived | Official changelog fix: the sonnet alias on Bedrock Mantle resolved to Haiku 4.5; it now means Sonnet 5, and an account without Sonnet 5 returns an error so the model can be enabled first. The entry records the platform alias-to-model family resolution boundary. |
+| model_openai_o3_series | OpenAI o3 Reasoning Model Series | proprietary-cloud-model-service | o3 系列是 OpenAI o 系列长思考推理模型，面向编码、数学、科学与视觉感知的复杂任务；o3-pro 在 o3 基础上延长思考以提升可靠性，可使用网页搜索、文件分析、视觉推理、Python 与记忆等工具。 |
+| model_openai_o4_mini | OpenAI o4-mini Reasoning Model | proprietary-cloud-model-service | o4-mini 是 o 系列中面向高吞吐、低成本的小型推理模型，在数学、编码与视觉任务上优化效率，支持更高使用额度与工具调用。 |
+| model_openai_gpt_oss | OpenAI gpt-oss Open-Weight Reasoning Models | apache-2.0-open-weight-model-with-usage-policy | gpt-oss-120b 与 gpt-oss-20b 是开放权重 MoE 推理模型，兼容 Responses API，支持指令跟随、函数调用、网页搜索/Python 工具、可调节推理强度、完整 CoT 与结构化输出；可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。 |
 
 ## 仓库/分发制品
 
@@ -2190,6 +2194,7 @@
 | doc_sdk_examples_minimal_demo_repository | Agent SDK example entrypoints: Hello World minimal TypeScript project, claude-agent-sdk-demos applications and Claude Cookbook Python recipes | official-public-docs-derived | Official SDK examples documentation routes complete runnable projects and guided recipes: the quickstart builds a first working TypeScript or Python bug-fixing agent; Hello World is a minimal TypeScript project to clone when starting from repo code; claude-agent-sdk-demos holds local-development demos from an email client to a multi-agent research system; and the Claude Cookbook Agent SDK series provides Python notebooks progressing from a one-liner research agent to multi-agent systems. This entry records only the public documentation-listed example entrypoints and their purpose, not inferred repository license or implementation detail. |
 | doc_mcp_mcp_json_direct_edit | .mcp.json direct edit: project MCP server configuration file format | official-public-docs-derived | The official quickstart allows editing .mcp.json directly to record project MCP servers; file location, schema and team sharing are subject to documented project configuration rules. |
 | repo_qwen_github | QwenLM/Qwen3 GitHub Repository | open-source-repository-verify-license-per-model-card | Qwen 官方 GitHub 组织下的 Qwen3 模型与相关开源项目仓库，承载开源权重发布、示例与工具链；API 托管调用走 Model Studio/DashScope，二者边界分开。 |
+| repo_openai_codex | openai/codex 官方代码仓库 | apache-2.0-open-source-cli-repository-verify-license | openai/codex 是 Codex CLI 及其 IDE 扩展、桌面形态的官方开源仓库；CLI 在本地终端读取仓库、规划改动、编辑文件并在沙箱内运行命令，提供会话恢复、图像输入、子代理、网页搜索、云端交接、MCP、代码评审、技能/插件与非交互 exec 模式。 |
 
 ## Channel
 
@@ -9458,6 +9463,14 @@
 | Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | 依赖 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Bedrock Mantle hosted provider |
 | Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | 集成 | Subagent model alias family and unknown-family resolution | shared alias family resolution |
 | Esc for an allowed app popup stops macOS computer use instead of reaching the prompt | 受边界约束 | macOS computer-use 保留 Skill 名称冲突规则 | macOS computer-use security surface |
+| OpenAI | 提供 | OpenAI o3 Reasoning Model Series | OpenAI 提供 o3 系列托管推理模型服务。 |
+| OpenAI | 提供 | OpenAI o4-mini Reasoning Model | OpenAI 提供 o4-mini 托管推理模型服务。 |
+| OpenAI | 提供 | OpenAI gpt-oss Open-Weight Reasoning Models | OpenAI 发布 gpt-oss 开放权重推理模型；不经官方 API 托管。 |
+| OpenAI o3 Reasoning Model Series | 暴露接入面 | OpenAI Responses Compatible Format | o3 系列经 Responses 接口调用模型与工具。 |
+| OpenAI o4-mini Reasoning Model | 暴露接入面 | OpenAI Responses Compatible Format | o4-mini 经 Responses 接口调用模型与工具。 |
+| OpenAI gpt-oss Open-Weight Reasoning Models | 暴露接入面 | OpenAI Responses Compatible Format | gpt-oss 兼容 Responses API 格式。 |
+| OpenAI Codex Agent Surfaces | documented_by | openai/codex 官方代码仓库 | Codex CLI 及配套形态由官方 openai/codex 仓库承载。 |
+| OpenAI Codex Agent Surfaces | 受边界约束 | Codex CLI 本地执行与外发数据边界 | Codex 本地执行、外发内容与沙箱审批受该安全边界约束。 |
 
 ## 边界规则
 

@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3645 |
-| 原始关系 | 6119 |
+| 实例 | 3650 |
+| 原始关系 | 6127 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 6778 |
+| 警告 | 6784 |
 | 重复关系 | 0 |
-| 规则推导关系 | 465 |
+| 规则推导关系 | 468 |
 
 ## 类层级闭包
 
@@ -295,6 +295,9 @@
 | Google AI / Gemini | offers | Gemini 2.5 Pro model family | vendor-offers-model-service |
 | Google AI / Gemini | offers | Gemini 2.5 Flash model family | vendor-offers-model-service |
 | Google AI / Gemini | offers | Gemini 2.5 Flash-Lite model family | vendor-offers-model-service |
+| OpenAI | offers | OpenAI o3 Reasoning Model Series | vendor-offers-model-service |
+| OpenAI | offers | OpenAI o4-mini Reasoning Model | vendor-offers-model-service |
+| OpenAI | offers | OpenAI gpt-oss Open-Weight Reasoning Models | vendor-offers-model-service |
 | OpenAI Codex Agent Surfaces | communicates_with | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | communicates_with | Team lead 团队主会话（协调者） | agent-uses-model-backend |
@@ -308,6 +311,3 @@
 | type: sdk MCP 条目跳过并告警规则 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | HTTP Hook 远端端点处理器（HTTP hooks） | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | HTTP Hook 远端端点处理器（HTTP hooks） | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
-| HTTP Hook 远端端点处理器（HTTP hooks） | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
-| HTTP Hook 远端端点处理器（HTTP hooks） | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
-| SDK 外接 MCP 工具能力 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |

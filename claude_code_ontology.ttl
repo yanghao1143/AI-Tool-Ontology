@@ -18267,6 +18267,31 @@
     rdfs:comment "Official changelog fix: on macOS, Esc did not stop computer use between actions when the Claude Code window or an allowed app was in front; an Esc meant for that app's popup now stops computer use. The entry records the computer-use Esc interruption boundary, not screen-recording internals." ;
     :licenseStatus "official-public-docs-derived" .
 
+:model_openai_o3_series a :ModelService ;
+    rdfs:label "OpenAI o3 Reasoning Model Series" ;
+    rdfs:comment "o3 系列是 OpenAI o 系列长思考推理模型，面向编码、数学、科学与视觉感知的复杂任务；o3-pro 在 o3 基础上延长思考以提升可靠性，可使用网页搜索、文件分析、视觉推理、Python 与记忆等工具。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_openai_o4_mini a :ModelService ;
+    rdfs:label "OpenAI o4-mini Reasoning Model" ;
+    rdfs:comment "o4-mini 是 o 系列中面向高吞吐、低成本的小型推理模型，在数学、编码与视觉任务上优化效率，支持更高使用额度与工具调用。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_openai_gpt_oss a :ModelService ;
+    rdfs:label "OpenAI gpt-oss Open-Weight Reasoning Models" ;
+    rdfs:comment "gpt-oss-120b 与 gpt-oss-20b 是开放权重 MoE 推理模型，兼容 Responses API，支持指令跟随、函数调用、网页搜索/Python 工具、可调节推理强度、完整 CoT 与结构化输出；可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。" ;
+    :licenseStatus "apache-2.0-open-weight-model-with-usage-policy" .
+
+:repo_openai_codex a :RepositoryArtifact ;
+    rdfs:label "openai/codex 官方代码仓库" ;
+    rdfs:comment "openai/codex 是 Codex CLI 及其 IDE 扩展、桌面形态的官方开源仓库；CLI 在本地终端读取仓库、规划改动、编辑文件并在沙箱内运行命令，提供会话恢复、图像输入、子代理、网页搜索、云端交接、MCP、代码评审、技能/插件与非交互 exec 模式。" ;
+    :licenseStatus "apache-2.0-open-source-cli-repository-verify-license" .
+
+:boundary_codex_local_execution_data_policy a :SecurityBoundary ;
+    rdfs:label "Codex CLI 本地执行与外发数据边界" ;
+    rdfs:comment "Codex CLI 的文件读取、写入与命令执行在本地环境完成；仅提示词、高层上下文与可选 diff 摘要发送给模型。Full Auto 在目录范围内、禁用网络的沙箱中自主执行；Suggest 与 Auto Edit 模式下改动或命令仍需相应审批。" ;
+    :licenseStatus "official-documentation-policy-boundary" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -36623,3 +36648,27 @@
 
 :entry_2_1_332_esc_stops_computer_use_macos_app_popup :constrained_by :skill_reserved_computer_use_macos ;
     :relationNote "macOS computer-use security surface" .
+
+:vendor_openai :offers :model_openai_o3_series ;
+    :relationNote "OpenAI 提供 o3 系列托管推理模型服务。" .
+
+:vendor_openai :offers :model_openai_o4_mini ;
+    :relationNote "OpenAI 提供 o4-mini 托管推理模型服务。" .
+
+:vendor_openai :offers :model_openai_gpt_oss ;
+    :relationNote "OpenAI 发布 gpt-oss 开放权重推理模型；不经官方 API 托管。" .
+
+:model_openai_o3_series :exposes_surface :proto_openai_responses ;
+    :relationNote "o3 系列经 Responses 接口调用模型与工具。" .
+
+:model_openai_o4_mini :exposes_surface :proto_openai_responses ;
+    :relationNote "o4-mini 经 Responses 接口调用模型与工具。" .
+
+:model_openai_gpt_oss :exposes_surface :proto_openai_responses ;
+    :relationNote "gpt-oss 兼容 Responses API 格式。" .
+
+:product_openai_codex :documented_by :repo_openai_codex ;
+    :relationNote "Codex CLI 及配套形态由官方 openai/codex 仓库承载。" .
+
+:product_openai_codex :constrained_by :boundary_codex_local_execution_data_policy ;
+    :relationNote "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。" .

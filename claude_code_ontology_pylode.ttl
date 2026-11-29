@@ -23288,13 +23288,19 @@ cc:vendor_openai a cc:Vendor ;
     cc:note_offers "",
         "DALL·E 家族图像生成服务",
         "GPT-5 系列由 OpenAI API 提供",
+        "OpenAI 发布 gpt-oss 开放权重推理模型；不经官方 API 托管。",
+        "OpenAI 提供 o3 系列托管推理模型服务。",
+        "OpenAI 提供 o4-mini 托管推理模型服务。",
         "嵌入模型服务" ;
     cc:rel_offers cc:api_openai_assistants,
         cc:api_openai_realtime,
         cc:model_openai_embedding,
         cc:model_openai_gpt5_series,
         cc:model_openai_gpt_codex,
+        cc:model_openai_gpt_oss,
         cc:model_openai_image_generation,
+        cc:model_openai_o3_series,
+        cc:model_openai_o4_mini,
         cc:model_openai_realtime_models,
         cc:product_chatgpt_app,
         cc:product_chatgpt_business,
@@ -23706,6 +23712,14 @@ cc:api_openai_realtime a cc:APISurface ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "http://www.shturl.cc/55b27f13313ade064c6d33d49e3f8419",
         "http://www.shturl.cc/d7b993a44604b93600eb4793e30cb43e" .
+
+cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
+    rdfs:label "Codex CLI 本地执行与外发数据边界" ;
+    rdfs:comment "Codex CLI 的文件读取、写入与命令执行在本地环境完成；仅提示词、高层上下文与可选 diff 摘要发送给模型。Full Auto 在目录范围内、禁用网络的沙箱中自主执行；Suggest 与 Auto Edit 模式下改动或命令仍需相应审批。" ;
+    cc:attribute_approval_modes "['Suggest', 'Auto Edit', 'Full Auto']" ;
+    cc:attribute_sandbox "directory-scoped, network-disabled" ;
+    cc:licenseStatus "official-documentation-policy-boundary" ;
+    cc:source "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
 
 cc:bp_batch_migrate a cc:Capability ;
     rdfs:label "/batch 大规模机械改动拆分工作流" ;
@@ -29526,6 +29540,19 @@ cc:model_openai_embedding a cc:ModelService ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
 
+cc:model_openai_gpt_oss a cc:ModelService ;
+    rdfs:label "OpenAI gpt-oss Open-Weight Reasoning Models" ;
+    rdfs:comment "gpt-oss-120b 与 gpt-oss-20b 是开放权重 MoE 推理模型，兼容 Responses API，支持指令跟随、函数调用、网页搜索/Python 工具、可调节推理强度、完整 CoT 与结构化输出；可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。" ;
+    cc:attribute_exposed_capabilities "['open-weight MoE', 'Responses API compatibility', 'tool use', 'adjustable reasoning effort', 'full CoT', 'structured outputs']" ;
+    cc:attribute_family "gpt-oss" ;
+    cc:attribute_open_weights "True" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-open-weight-model-with-usage-policy" ;
+    cc:note_exposes_surface "gpt-oss 兼容 Responses API 格式。" ;
+    cc:rel_exposes_surface cc:proto_openai_responses ;
+    cc:source "https://help.openai.com/en/articles/10208805-openai-open-weight-models-gpt-oss",
+        "https://openai.com/index/introducing-gpt-oss/" .
+
 cc:model_openai_image_generation a cc:ModelService ;
     rdfs:label "OpenAI Image Generation Model Service (DALL·E family)" ;
     rdfs:comment "OpenAI 图像生成服务覆盖文生图、原图编辑与图像变体；平台 images 接口接受提示词与可选输入图像，返回 URL 或 base64 JSON。" ;
@@ -29534,6 +29561,30 @@ cc:model_openai_image_generation a cc:ModelService ;
     cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
+
+cc:model_openai_o3_series a cc:ModelService ;
+    rdfs:label "OpenAI o3 Reasoning Model Series" ;
+    rdfs:comment "o3 系列是 OpenAI o 系列长思考推理模型，面向编码、数学、科学与视觉感知的复杂任务；o3-pro 在 o3 基础上延长思考以提升可靠性，可使用网页搜索、文件分析、视觉推理、Python 与记忆等工具。" ;
+    cc:attribute_exposed_capabilities "['long chain-of-thought', 'tool use', 'visual reasoning', 'web search', 'Python code execution']" ;
+    cc:attribute_family "o3" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "o3 系列经 Responses 接口调用模型与工具。" ;
+    cc:rel_exposes_surface cc:proto_openai_responses ;
+    cc:source "https://help.openai.com/zh-hans-cn/articles/9624314-model-release-notes",
+        "https://openai.com/index/introducing-o3-and-o4-mini/" .
+
+cc:model_openai_o4_mini a cc:ModelService ;
+    rdfs:label "OpenAI o4-mini Reasoning Model" ;
+    rdfs:comment "o4-mini 是 o 系列中面向高吞吐、低成本的小型推理模型，在数学、编码与视觉任务上优化效率，支持更高使用额度与工具调用。" ;
+    cc:attribute_exposed_capabilities "['efficient reasoning', 'high throughput', 'tool use']" ;
+    cc:attribute_family "o4-mini" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "o4-mini 经 Responses 接口调用模型与工具。" ;
+    cc:rel_exposes_surface cc:proto_openai_responses ;
+    cc:source "https://help.openai.com/zh-hans-cn/articles/9624314-model-release-notes",
+        "https://openai.com/index/introducing-o3-and-o4-mini/" .
 
 cc:model_openai_realtime_models a cc:ModelService ;
     rdfs:label "OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1）" ;
@@ -29919,6 +29970,16 @@ cc:remove_browser_link_ultrareview a cc:Capability ;
     cc:attribute_changelog_version "2.1.332" ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:repo_openai_codex a cc:RepositoryArtifact ;
+    rdfs:label "openai/codex 官方代码仓库" ;
+    rdfs:comment "openai/codex 是 Codex CLI 及其 IDE 扩展、桌面形态的官方开源仓库；CLI 在本地终端读取仓库、规划改动、编辑文件并在沙箱内运行命令，提供会话恢复、图像输入、子代理、网页搜索、云端交接、MCP、代码评审、技能/插件与非交互 exec 模式。" ;
+    cc:attribute_components "['Codex CLI', 'IDE extension', 'desktop app']" ;
+    cc:attribute_distribution "['npm @openai/codex', 'GitHub source build']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-open-source-cli-repository-verify-license" ;
+    cc:source "https://github.com/openai/codex",
+        "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
 
 cc:review_comment_command_gate a cc:PermissionBoundary ;
     rdfs:label "@claude review comment command starts reviews; access gate applies to caller" ;
@@ -31953,9 +32014,13 @@ cc:product_openai_codex a cc:CodingAgent ;
     cc:attribute_region "international" ;
     cc:licenseStatus "mixed-product-verify-official-terms" ;
     cc:note_connects_via "" ;
+    cc:note_constrained_by "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。" ;
+    cc:note_documented_by "Codex CLI 及配套形态由官方 openai/codex 仓库承载。" ;
     cc:note_exposes_surface "" ;
     cc:note_serves_backend_for "" ;
     cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_codex_local_execution_data_policy ;
+    cc:rel_documented_by cc:repo_openai_codex ;
     cc:rel_exposes_surface cc:proto_openai_responses ;
     cc:rel_serves_backend_for cc:model_openai_gpt_codex ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
@@ -33291,16 +33356,6 @@ cc:plugin_load_layers a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_precedence .
 
-cc:proto_openai_responses a cc:APISurface ;
-    rdfs:label "OpenAI Responses Compatible Format" ;
-    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
-    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
-    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
-    cc:attribute_surface_type "compatible API format" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
-        "https://platform.kimi.ai/docs/api/responses" .
-
 cc:sa_scope a cc:Capability ;
     rdfs:label "子代理作用域：用户/项目/托管/插件/CLI 临时" ;
     rdfs:comment "用户级跨项目复用；项目级 .claude/agents；托管同名优先；插件自动加载；--agents 仅当次会话不落盘" ;
@@ -33916,6 +33971,16 @@ cc:entry_2_1_332_cyber_verification_access_tier a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:proto_openai_responses a cc:APISurface ;
+    rdfs:label "OpenAI Responses Compatible Format" ;
+    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
+    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
+    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
+    cc:attribute_surface_type "compatible API format" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
+        "https://platform.kimi.ai/docs/api/responses" .
 
 cc:sched_cloud a cc:Capability ;
     rdfs:label "云端定时任务 Cloud Scheduled Tasks" ;
@@ -34940,32 +35005,6 @@ cc:PluginSkill a owl:Class ;
         cc:plugin_install_config_mcpb,
         cc:plugin_subagent .
 
-cc:RepositoryArtifact a owl:Class ;
-    rdfs:label "仓库/分发制品" ;
-    cc:rel_instance_of cc:doc_claude_approvals_policy_file,
-        cc:doc_claude_dir_file_reference,
-        cc:doc_directory_project_files_committed_shared_home_files_personal,
-        cc:doc_mcp_mcp_json_direct_edit,
-        cc:doc_sandbox_runtime_package,
-        cc:doc_sdk_examples_minimal_demo_repository,
-        cc:doc_sdk_migration_python_package_name,
-        cc:doc_sdk_migration_typescript_package_name,
-        cc:doc_sdk_session_store_key_value_adapter,
-        cc:doc_sdk_session_store_object_store_adapter,
-        cc:doc_sdk_session_store_reference_example_locations,
-        cc:doc_sdk_session_store_relational_document_adapter,
-        cc:fix_git_subdir_plugin_old_git_cache,
-        cc:fix_npm_updater_native_binary_placeholder_stub,
-        cc:fix_plugin_ssh_git_ssh_command,
-        cc:install_homebrew,
-        cc:install_linux_pkg_manager,
-        cc:install_native_script,
-        cc:install_winget,
-        cc:npm_claude_code,
-        cc:repo_claude_code,
-        cc:repo_qwen_github,
-        cc:team_inbox_file .
-
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
     rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
@@ -34994,6 +35033,33 @@ cc:tool_agent_message a cc:Capability ;
     cc:licenseStatus "built-in-agent-tool" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cap_subagents .
+
+cc:RepositoryArtifact a owl:Class ;
+    rdfs:label "仓库/分发制品" ;
+    cc:rel_instance_of cc:doc_claude_approvals_policy_file,
+        cc:doc_claude_dir_file_reference,
+        cc:doc_directory_project_files_committed_shared_home_files_personal,
+        cc:doc_mcp_mcp_json_direct_edit,
+        cc:doc_sandbox_runtime_package,
+        cc:doc_sdk_examples_minimal_demo_repository,
+        cc:doc_sdk_migration_python_package_name,
+        cc:doc_sdk_migration_typescript_package_name,
+        cc:doc_sdk_session_store_key_value_adapter,
+        cc:doc_sdk_session_store_object_store_adapter,
+        cc:doc_sdk_session_store_reference_example_locations,
+        cc:doc_sdk_session_store_relational_document_adapter,
+        cc:fix_git_subdir_plugin_old_git_cache,
+        cc:fix_npm_updater_native_binary_placeholder_stub,
+        cc:fix_plugin_ssh_git_ssh_command,
+        cc:install_homebrew,
+        cc:install_linux_pkg_manager,
+        cc:install_native_script,
+        cc:install_winget,
+        cc:npm_claude_code,
+        cc:repo_claude_code,
+        cc:repo_openai_codex,
+        cc:repo_qwen_github,
+        cc:team_inbox_file .
 
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
@@ -35916,7 +35982,10 @@ cc:ModelService a owl:Class ;
         cc:model_openai_embedding,
         cc:model_openai_gpt5_series,
         cc:model_openai_gpt_codex,
+        cc:model_openai_gpt_oss,
         cc:model_openai_image_generation,
+        cc:model_openai_o3_series,
+        cc:model_openai_o4_mini,
         cc:model_openai_realtime_models,
         cc:model_qwen3_open_weights,
         cc:model_qwen_audio_family,
@@ -37264,7 +37333,8 @@ cc:Tool a owl:Class ;
 
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
-    cc:rel_instance_of cc:boundary_license,
+    cc:rel_instance_of cc:boundary_codex_local_execution_data_policy,
+        cc:boundary_license,
         cc:boundary_network,
         cc:boundary_permission_sandbox,
         cc:boundary_trademark,
