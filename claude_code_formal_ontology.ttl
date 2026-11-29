@@ -667,16 +667,6 @@ cc:cap_nonstreaming_timeout_retries a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:cap_otel_settings_variables_ignored a cc:Capability ;
-    rdfs:label "项目与本地设置忽略 OpenTelemetry 导出变量" ;
-    rdfs:comment "Project and local settings ignore OTEL export, endpoint and content-capture variables such as telemetry enablement and OTEL_LOG_*." ;
-    cc:attribute_provenance_timestamp "2026-11-28T04:32:46Z" ;
-    cc:attribute_source_section "Claude Code official changelog" ;
-    cc:licenseStatus "official-public-document-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_cli ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:cap_plugin_detail_menu_home_end_click a cc:Capability ;
     rdfs:label "插件详情与远程控制菜单支持 Home/End 与点击" ;
     rdfs:comment "Plugin/marketplace details and the connected remote-control menu support Home/End and row click." ;
@@ -1983,6 +1973,18 @@ cc:comp_gemini_cli_client a cc:Product ;
     cc:rel_integrates_with cc:comp_gemini_cli_core,
         cc:product_gemini_cli ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:context_adk_memory a cc:MemoryContext ;
+    rdfs:label "ADK MemoryService long-term knowledge context" ;
+    rdfs:comment "ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_memory_scope "long-term-knowledge" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_depends_on "Long-term memory complements the ADK session service that tracks per-conversation state." ;
+    cc:note_integrates_with "MemoryService is an ADK framework capability." ;
+    cc:rel_depends_on cc:agent_adk_session_service ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://adk.dev/sessions/memory/" .
 
 cc:disable_web_fetch_env a cc:Tool ;
     rdfs:label "`CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具" ;
@@ -22136,6 +22138,22 @@ cc:env_otel_attribute_value_length_limit a cc:Capability ;
     cc:rel_integrates_with cc:env_otel_content_max_length ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_otel_exporter_prometheus_host_port a cc:Capability ;
+    rdfs:label "`OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量" ;
+    rdfs:comment "Official settings-reference and monitoring documentation: these two variables bind the HTTP host and port used when the metrics exporter selects Prometheus. They are recorded as configuration variables only; Prometheus scrape implementation, network policy and collector deployment remain outside the ontology. The variables belong to the OpenTelemetry exporter destination group covered by the project/local settings precedence boundary." ;
+    cc:attribute_boundary "configuration variable only; credentials, scrape target deployment and backend implementation are outside the ontology" ;
+    cc:attribute_exporter "prometheus" ;
+    cc:attribute_signal "metrics" ;
+    cc:attribute_variables "['OTEL_EXPORTER_PROMETHEUS_HOST', 'OTEL_EXPORTER_PROMETHEUS_PORT']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Exporter destination variables are ignored in project and local settings under the documented settings-precedence boundary." ;
+    cc:note_integrates_with "Prometheus exporter applies to the metrics signal selected by OTEL_METRICS_EXPORTER." ;
+    cc:rel_constrained_by cc:cap_otel_settings_variables_ignored ;
+    cc:rel_integrates_with cc:otel_metrics_exporter_var ;
+    cc:source "https://code.claude.com/docs/en/env-vars",
+        "https://code.claude.com/docs/en/monitoring-usage",
+        "https://code.claude.com/docs/en/settings-reference" .
+
 cc:env_otel_flush_timeout_ms a cc:Capability ;
     rdfs:label "`CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS`：待导出 OTel span 刷写超时（毫秒）" ;
     rdfs:comment "官方环境变量：`CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS` 以毫秒设定刷写待处理 OpenTelemetry span 的超时，默认 5000ms。条目只记录公开超时配置，不收录导出器内部队列、重试实现或私有上报通道。" ;
@@ -28377,6 +28395,16 @@ cc:guide_academy a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_claude_api .
 
+cc:hook_adk_callback a cc:HookEvent ;
+    rdfs:label "ADK agent lifecycle callbacks" ;
+    rdfs:comment "ADK 回调在代理执行的不同阶段触发；BaseAgent 上有代理前后回调，LlmAgent 另提供模型与工具相关回调。回调可校验会话状态、记录运行开始，或在核心逻辑执行前返回跳过内容；不同 SDK 语言的方法名与返回类型以官方 API 文档为准。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_lifecycle "['before-agent', 'after-agent', 'model', 'tool']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "Callbacks are attached to ADK agents." ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://adk.dev/callbacks/types-of-callbacks/" .
+
 cc:hook_cadence_turn a cc:HookEvent ;
     rdfs:label "Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure）" ;
     rdfs:comment "每回合级事件在一次用户或自主回合前后触发" ;
@@ -29474,17 +29502,6 @@ cc:otel_logs_exporter_var a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/observability.md" .
 
-cc:otel_metrics_exporter_var a cc:Capability ;
-    rdfs:label "`OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector" ;
-    rdfs:comment "Official observability documentation: OTEL_METRICS_EXPORTER selects the exporter for token, cost, session, line-of-code and tool-decision counters. Metrics are one of the three independent OTel signals; this entry records exporter selection, not exporter implementation or a hosted backend." ;
-    cc:attribute_documented_exporter_values "otlp; exporter backend implementation remains outside this ontology" ;
-    cc:attribute_signal "metrics" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:doc_otel_signal_exporters ;
-    cc:source "https://code.claude.com/docs/en/env-vars.md",
-        "https://code.claude.com/docs/en/observability.md" .
-
 cc:otel_metrics_include_resource_attributes_var a cc:Capability ;
     rdfs:label "`OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`: resource-attribute labels on metric datapoints" ;
     rdfs:comment "Official environment-vars documentation: since v2.1.161 Claude Code attaches OTEL_RESOURCE_ATTRIBUTES keys to metric datapoint labels; set OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES to false to exclude them. Default inclusion applies to metric labels only." ;
@@ -29724,6 +29741,16 @@ cc:plugin_subagent_ignored_config_fields a cc:Plugin ;
         cc:sa_scope ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:product_adk_cli a cc:Product ;
+    rdfs:label "ADK Agents CLI" ;
+    rdfs:comment "ADK Agents CLI 配合 Antigravity、Claude Code、Codex 等编码代理构建、评估和部署 ADK 代理；安装命令同时安装 agents-cli、ADK Python 包与可用编码代理中的 ADK 技能。云端部署还需 Google Cloud CLI 与 Terraform 等官方前置工具。" ;
+    cc:attribute_companion_agents "['Antigravity', 'Claude Code', 'Codex']" ;
+    cc:attribute_framework "ADK" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "Agents CLI drives ADK agent development and deployment." ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://adk.dev/get-started/agents-cli/" .
+
 cc:prompt_draft_recovery_ctrlc_up a cc:Capability ;
     rdfs:label "Ctrl+C 清空提示词后按 Up 恢复草稿，含粘贴文本与图片" ;
     rdfs:comment "官方 changelog：提示词被 Ctrl+C 清空后，在空提示行按 Up 可恢复草稿；草稿包含此前粘贴的文本与图片。" ;
@@ -29774,6 +29801,20 @@ cc:repo_adk_js a cc:RepositoryArtifact ;
     cc:rel_implements cc:sdk_impl_adk_typescript ;
     cc:source "http://google.github.io/adk-docs/contributing-guide/",
         "https://google.github.io/adk-docs/" .
+
+cc:repo_adk_kotlin a cc:RepositoryArtifact ;
+    rdfs:label "ADK Kotlin source repository" ;
+    rdfs:comment "google/adk-kotlin 是 ADK Kotlin 实现的官方源码仓库，承载 LlmAgent、工具、会话编排等 Kotlin/JVM 代理开发抽象；许可证与构件版本以仓库和官方发布为准。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_language "Kotlin" ;
+    cc:attribute_repository "https://github.com/google/adk-kotlin" ;
+    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
+    cc:note_documented_by "ADK framework documentation anchors the Kotlin repository." ;
+    cc:note_implements "Kotlin repository implements the ADK Kotlin SDK implementation." ;
+    cc:rel_documented_by cc:agent_google_adk ;
+    cc:rel_implements cc:sdk_impl_adk_kotlin ;
+    cc:source "https://adk.dev/get-started/installation/",
+        "https://github.com/google/adk-kotlin" .
 
 cc:repo_adk_python a cc:RepositoryArtifact ;
     rdfs:label "ADK python 源码仓库" ;
@@ -32326,6 +32367,16 @@ cc:skill_added_directory_loads_commands_agents a cc:Skill ;
     cc:rel_integrates_with cc:cli_add_dir ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_adk_agent_skill a cc:Skill ;
+    rdfs:label "ADK Agent Skill packaged instructions, resources and tools" ;
+    rdfs:comment "ADK Agent Skill 是代理可按需加载的自包含功能单元，封装任务所需指令、资源与工具；SkillToolset 可向代理开放一个或多个 Skill，技能可在代码中定义或从文件系统加载。TypeScript 与 Kotlin 中的 Skills 特性为实验性。" ;
+    cc:attribute_experimental_languages "['TypeScript', 'Kotlin']" ;
+    cc:attribute_framework "ADK" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "Agent Skills are loaded by ADK agents through SkillToolset." ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://adk.dev/skills/" .
+
 cc:skill_arg_placeholder a cc:Capability ;
     rdfs:label "技能参数占位符 $ARGUMENTS" ;
     rdfs:comment "调用技能时技能名之后的实参经 $ARGUMENTS 占位符替换进技能指令；人与模型均可传参" ;
@@ -32676,6 +32727,16 @@ cc:tmux_terminal_passthrough_extended_keys_config a cc:Capability ;
     cc:note_integrates_with "tmux 内终端输入、通知与绘图配置" ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/terminal-config.md" .
+
+cc:tool_adk_function_tool a cc:Tool ;
+    rdfs:label "ADK custom function tool" ;
+    rdfs:comment "ADK 自定义函数工具把 Python（或对应语言）函数包装为 FunctionTool；框架读取函数名、docstring、参数、类型提示与默认值生成工具 schema，供 LLM 理解并调用，用于接入专有数据库或定制业务逻辑。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_tool_kind "function_tool" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "Function tools run inside the ADK agent framework." ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://adk.dev/tools-custom/function-tools/" .
 
 cc:tool_adk_prebuilt_search_codeexec a cc:Tool ;
     rdfs:label "ADK 预置 Search 与 Code Exec 工具" ;
@@ -33649,6 +33710,15 @@ cc:agent_type_allowlist a cc:PermissionMode ;
     cc:rel_constrained_by cc:perm_rule_allow ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:api_adk_rest_server a cc:APISurface ;
+    rdfs:label "ADK REST API Server surface" ;
+    rdfs:comment "ADK API Server 在代理部署前通过 REST API 暴露代理，供程序化测试与集成；Web 启动模式同时提供 HTTP 服务，API 路由默认注册在 /api 路径前缀下。Go 等语言可在二进制启动器中内嵌 REST API、Web UI 与其他运行模式。" ;
+    cc:attribute_api_prefix "/api" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_transport "HTTP REST" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://adk.dev/runtime/api-server/" .
+
 cc:api_gemini_openai_compatible a cc:APISurface ;
     rdfs:label "Gemini API OpenAI 兼容接入面" ;
     rdfs:comment "Gemini API 提供 OpenAI 兼容端点 base_url https://generativelanguage.googleapis.com/v1beta/openai/，可用 OpenAI 官方 SDK 调用兼容 Gemini 模型；属托管 API 接入面，兼容不等于同许可证或同服务条款。" ;
@@ -33793,6 +33863,14 @@ cc:approvals_policy_consumes_review_result a cc:CIIntegration ;
     cc:source "https://code.claude.com/docs/en/code-review",
         "https://code.claude.com/docs/en/code-review-pull-requests" .
 
+cc:boundary_adk_guardrails a cc:SecurityBoundary ;
+    rdfs:label "ADK agent safety and guardrail boundary" ;
+    rdfs:comment "ADK/Google Cloud Agent Platform 安全边界覆盖身份与授权、输入输出护栏、工具内防御性上下文约束、回调与插件校验、沙箱化代码执行，以及评估和追踪；本条目只记录官方文档列出的边界类别，不收录内部策略常量、未公开审核规则或密钥。" ;
+    cc:attribute_boundary_classes "['identity-authz', 'input-output-guardrails', 'tool-context', 'callbacks-plugins', 'sandboxed-code-execution', 'evaluation-tracing']" ;
+    cc:attribute_framework "ADK" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://adk.dev/safety/" .
+
 cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     rdfs:label "Codex CLI 本地执行与外发数据边界" ;
     rdfs:comment "Codex CLI 的文件读取、写入与命令执行在本地环境完成；仅提示词、高层上下文与可选 diff 摘要发送给模型。Full Auto 在目录范围内、禁用网络的沙箱中自主执行；Suggest 与 Auto Edit 模式下改动或命令仍需相应审批。" ;
@@ -33852,6 +33930,17 @@ cc:cap_adk_multi_agent a cc:Capability ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/" .
+
+cc:cap_adk_observability a cc:Capability ;
+    rdfs:label "ADK OpenTelemetry metrics, logs and traces observability" ;
+    rdfs:comment "ADK 提供厂商中立的指标采集，实现 OpenTelemetry GenAI 语义约定并以 OTLP 格式导出；指标覆盖代理生命周期、工作流步骤与工具执行，可接入兼容 OTel 的监控后端。日志、追踪与指标在 ADK 文档中分别建模。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_observability_signals "['metrics', 'logs', 'traces']" ;
+    cc:attribute_protocol "OTLP" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://adk.dev/observability/logging/",
+        "https://adk.dev/observability/metrics/",
+        "https://adk.dev/observability/traces/" .
 
 cc:cap_adk_planner a cc:Capability ;
     rdfs:label "ADK Planner 规划器（BuiltInPlanner / PlanReActPlanner）" ;
@@ -33945,6 +34034,16 @@ cc:cap_openai_voice_pipeline a cc:Capability ;
     cc:licenseStatus "apache-2.0-verify-package-metadata" ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/llms.txt" .
+
+cc:cap_otel_settings_variables_ignored a cc:Capability ;
+    rdfs:label "项目与本地设置忽略 OpenTelemetry 导出变量" ;
+    rdfs:comment "Project and local settings ignore OTEL export, endpoint and content-capture variables such as telemetry enablement and OTEL_LOG_*." ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:32:46Z" ;
+    cc:attribute_source_section "Claude Code official changelog" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:capability_qwen3_hybrid_thinking a cc:Capability ;
     rdfs:label "Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model)" ;
@@ -40441,6 +40540,17 @@ cc:otel_log_assistant_response_var a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
 
+cc:otel_metrics_exporter_var a cc:Capability ;
+    rdfs:label "`OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector" ;
+    rdfs:comment "Official observability documentation: OTEL_METRICS_EXPORTER selects the exporter for token, cost, session, line-of-code and tool-decision counters. Metrics are one of the three independent OTel signals; this entry records exporter selection, not exporter implementation or a hosted backend." ;
+    cc:attribute_documented_exporter_values "otlp; exporter backend implementation remains outside this ontology" ;
+    cc:attribute_signal "metrics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:doc_otel_signal_exporters ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md",
+        "https://code.claude.com/docs/en/observability.md" .
+
 cc:otel_tool_output_span a cc:Capability ;
     rdfs:label "tool.output OTel span 事件纳入 MCP/WebFetch/WebSearch 输出" ;
     rdfs:comment "OTEL_LOG_TOOL_CONTENT=1 时，MCP 工具、WebFetch、WebSearch 输出进入 tool.output span 事件；2.1.283 新增" ;
@@ -41137,17 +41247,6 @@ cc:sdk_cap_skills_memory a cc:AgentSDK ;
         cc:doc_sdk_skills_page,
         cc:doc_sdk_system_prompt_page,
         cc:mem_auto_memory .
-
-cc:sdk_impl_adk_kotlin a cc:SDKImplementation ;
-    rdfs:label "ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`)" ;
-    rdfs:comment "ADK Kotlin 实现面向 JVM（Android 另用 google-adk-kotlin-core-android 构件），通过 KSP 注解处理器生成代码，提供 LlmAgent、工具与会话编排等代理开发抽象；官方文档将 Kotlin 列为受支持语言之一。" ;
-    cc:attribute_framework "ADK" ;
-    cc:attribute_language "Kotlin" ;
-    cc:attribute_package "com.google.adk:google-adk-kotlin-core" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
-    cc:source "https://adk.dev/",
-        "https://adk.dev/get-started/installation/" .
 
 cc:sdk_impl_antigravity a cc:SDKImplementation ;
     rdfs:label "Antigravity Python SDK (`google-antigravity`)" ;
@@ -42238,16 +42337,6 @@ cc:agent_adk_runner a cc:AgentSDK ;
     cc:note_integrates_with "Runner drives runs against a session service" ;
     cc:rel_depends_on cc:agent_google_adk ;
     cc:rel_integrates_with cc:agent_adk_session_service ;
-    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
-
-cc:agent_adk_session_service a cc:AgentSDK ;
-    rdfs:label "ADK Session Service (session state)" ;
-    rdfs:comment "ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs." ;
-    cc:attribute_component "session-service" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
-    cc:note_depends_on "Session Service is a component of the Google ADK" ;
-    cc:rel_depends_on cc:agent_google_adk ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
 cc:agent_sdk_openai_runner a cc:Capability ;
@@ -43962,6 +44051,17 @@ cc:sdk_impl_adk_java a cc:SDKImplementation ;
     cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
     cc:source "https://google.github.io/adk-docs/" .
 
+cc:sdk_impl_adk_kotlin a cc:SDKImplementation ;
+    rdfs:label "ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`)" ;
+    rdfs:comment "ADK Kotlin 实现面向 JVM（Android 另用 google-adk-kotlin-core-android 构件），通过 KSP 注解处理器生成代码，提供 LlmAgent、工具与会话编排等代理开发抽象；官方文档将 Kotlin 列为受支持语言之一。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_language "Kotlin" ;
+    cc:attribute_package "com.google.adk:google-adk-kotlin-core" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
+    cc:source "https://adk.dev/",
+        "https://adk.dev/get-started/installation/" .
+
 cc:sdk_impl_adk_python a cc:SDKImplementation ;
     rdfs:label "ADK Python SDK (`google-adk`)" ;
     rdfs:comment "ADK Python 实现通过 `pip install google-adk` 安装，提供 LlmAgent、工具、Runner、会话服务与评估等代理开发抽象；ADK 虽针对 Gemini 与 Google 生态优化，但设计为模型与部署无关。" ;
@@ -44342,6 +44442,16 @@ cc:adoption_champion_role a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/champion-kit" .
+
+cc:agent_adk_session_service a cc:AgentSDK ;
+    rdfs:label "ADK Session Service (session state)" ;
+    rdfs:comment "ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs." ;
+    cc:attribute_component "session-service" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
+    cc:note_depends_on "Session Service is a component of the Google ADK" ;
+    cc:rel_depends_on cc:agent_google_adk ;
+    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
 cc:agent_sdk_qwen_agent a cc:AgentSDK ;
     rdfs:label "Qwen-Agent Framework" ;
@@ -46982,50 +47092,6 @@ cc:team_task_list a cc:Capability ;
         cc:team_teammate,
         cc:tool_task_create .
 
-cc:MemoryContext a owl:Class ;
-    rdfs:label "MemoryContext" ;
-    cc:rel_instance_of cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
-        cc:doc_context_compaction_reread_up_to_five_files_after_summary,
-        cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
-        cc:doc_context_window_compaction_survivors,
-        cc:doc_large_codebase_layered_claude_md,
-        cc:doc_memory_files_context_not_enforced_config,
-        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
-        cc:doc_team_teammate_independent_context_window,
-        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
-        cc:fix_memory_dir_outside_block_reads,
-        cc:skill_content_lifecycle_message_persists_permission_clears .
-
-cc:agent_google_adk a cc:AgentSDK ;
-    rdfs:label "Google Agent Development Kit (ADK)" ;
-    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
-    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
-    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
-    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
-    cc:note_exposes "",
-        "ADK 提供内置代理评估能力。",
-        "ADK 框架暴露多代理层级组合能力。",
-        "ADK 框架暴露部署目标能力。" ;
-    cc:note_implements "ADK 框架由 Go SDK 实现。",
-        "ADK 框架由 Java SDK 实现。",
-        "ADK 框架由 Kotlin SDK 实现。",
-        "ADK 框架由 Python SDK 实现。",
-        "ADK 框架由 TypeScript SDK 实现。" ;
-    cc:note_integrates_with "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
-    cc:rel_connects_via cc:proto_a2a ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_exposes cc:cap_adk_builtin_evaluation,
-        cc:cap_adk_deployment_targets,
-        cc:cap_adk_multi_agent,
-        cc:cap_adk_planner ;
-    cc:rel_implements cc:sdk_impl_adk_go,
-        cc:sdk_impl_adk_java,
-        cc:sdk_impl_adk_kotlin,
-        cc:sdk_impl_adk_python,
-        cc:sdk_impl_adk_typescript ;
-    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
-    cc:source "https://google.github.io/adk-docs/" .
-
 cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
     rdfs:comment "通过代理式搜索理解项目结构、依赖和跨文件关系。" ;
@@ -47129,6 +47195,21 @@ cc:tool_send_message a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_delegates_to cc:subagent_resume ;
     cc:rel_integrates_with cc:tool_agent_message .
+
+cc:MemoryContext a owl:Class ;
+    rdfs:label "MemoryContext" ;
+    cc:rel_instance_of cc:context_adk_memory,
+        cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
+        cc:doc_context_compaction_reread_up_to_five_files_after_summary,
+        cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
+        cc:doc_context_window_compaction_survivors,
+        cc:doc_large_codebase_layered_claude_md,
+        cc:doc_memory_files_context_not_enforced_config,
+        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
+        cc:doc_team_teammate_independent_context_window,
+        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
+        cc:fix_memory_dir_outside_block_reads,
+        cc:skill_content_lifecycle_message_persists_permission_clears .
 
 cc:bp_goal_condition a cc:Capability ;
     rdfs:label "/goal 目标条件检查（独立模型逐轮校验完成条件）" ;
@@ -47617,6 +47698,42 @@ cc:ClientSDK a owl:Class ;
         cc:sdk_openai_ruby,
         cc:sdk_openai_typescript .
 
+cc:agent_google_adk a cc:AgentSDK ;
+    rdfs:label "Google Agent Development Kit (ADK)" ;
+    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
+    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
+    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
+    cc:note_constrained_by "ADK agents operate under the documented safety and guardrail boundary." ;
+    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
+    cc:note_exposes "",
+        "ADK exposes built-in OTel-compatible observability signals.",
+        "ADK 提供内置代理评估能力。",
+        "ADK 框架暴露多代理层级组合能力。",
+        "ADK 框架暴露部署目标能力。" ;
+    cc:note_exposes_surface "ADK framework exposes the REST API server runtime surface." ;
+    cc:note_implements "ADK 框架由 Go SDK 实现。",
+        "ADK 框架由 Java SDK 实现。",
+        "ADK 框架由 Kotlin SDK 实现。",
+        "ADK 框架由 Python SDK 实现。",
+        "ADK 框架由 TypeScript SDK 实现。" ;
+    cc:note_integrates_with "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
+    cc:rel_connects_via cc:proto_a2a ;
+    cc:rel_constrained_by cc:boundary_adk_guardrails ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_exposes cc:cap_adk_builtin_evaluation,
+        cc:cap_adk_deployment_targets,
+        cc:cap_adk_multi_agent,
+        cc:cap_adk_observability,
+        cc:cap_adk_planner ;
+    cc:rel_exposes_surface cc:api_adk_rest_server ;
+    cc:rel_implements cc:sdk_impl_adk_go,
+        cc:sdk_impl_adk_java,
+        cc:sdk_impl_adk_kotlin,
+        cc:sdk_impl_adk_python,
+        cc:sdk_impl_adk_typescript ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://google.github.io/adk-docs/" .
+
 cc:cap_git_workflow a cc:Capability ;
     rdfs:label "Git 分支、提交与 PR 协作" ;
     rdfs:comment "支持分支、提交信息、Issue/PR 协作和流水线集成。" ;
@@ -47911,9 +48028,29 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:cap_mcp_tools a cc:Capability ;
+    rdfs:label "MCP 外部工具与上下文接入" ;
+    rdfs:comment "通过 MCP 连接数据源、工单、聊天工具和自定义内部工具。" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:doc_mcp_automatic_reconnection_backoff,
+        cc:doc_mcp_server_scope_hierarchy_precedence ;
+    cc:rel_integrates_with cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
+        cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log .
+
+cc:tool_task a cc:Tool ;
+    rdfs:label "Task 任务清单工具组" ;
+    rdfs:comment "TaskCreate/Get/List/Update 管理任务列表；TodoWrite 默认禁用，可经环境变量恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
+        cc:tool_agent_message .
+
 cc:APISurface a owl:Class ;
     rdfs:label "APISurface" ;
-    cc:rel_instance_of cc:api_dashscope_native_http,
+    cc:rel_instance_of cc:api_adk_rest_server,
+        cc:api_dashscope_native_http,
         cc:api_gemini_interactions,
         cc:api_gemini_openai_compatible,
         cc:api_model_studio_anthropic_compat,
@@ -47939,25 +48076,6 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
-
-cc:cap_mcp_tools a cc:Capability ;
-    rdfs:label "MCP 外部工具与上下文接入" ;
-    rdfs:comment "通过 MCP 连接数据源、工单、聊天工具和自定义内部工具。" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:doc_mcp_automatic_reconnection_backoff,
-        cc:doc_mcp_server_scope_hierarchy_precedence ;
-    cc:rel_integrates_with cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
-        cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log .
-
-cc:tool_task a cc:Tool ;
-    rdfs:label "Task 任务清单工具组" ;
-    rdfs:comment "TaskCreate/Get/List/Update 管理任务列表；TodoWrite 默认禁用，可经环境变量恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
-        cc:tool_agent_message .
 
 cc:PluginSkill a owl:Class ;
     rdfs:label "PluginSkill" ;
@@ -48365,6 +48483,7 @@ cc:Product a owl:Class ;
         cc:entry_2_1_332_vscode_queued_messages_files_reverse_order_fix,
         cc:entry_markdown_artifact_styled_document_page,
         cc:managed_agents,
+        cc:product_adk_cli,
         cc:product_antigravity,
         cc:product_chatgpt_app,
         cc:product_chatgpt_business,
@@ -48502,6 +48621,7 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_adk_go,
         cc:repo_adk_java,
         cc:repo_adk_js,
+        cc:repo_adk_kotlin,
         cc:repo_adk_python,
         cc:repo_agentscope_github,
         cc:repo_claude_code,
@@ -48958,120 +49078,6 @@ cc:PermissionMode a owl:Class ;
         cc:setting_permissions_disable_bypass_permissions_mode,
         cc:setting_skip_dangerous_mode_permission_prompt .
 
-cc:Skill a owl:Class ;
-    rdfs:label "Skill" ;
-    cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
-        cc:ch_foreground_subagent_task_tracking_tools_fix,
-        cc:cmd_team_onboarding,
-        cc:doc_action_skill_prompt_invocation,
-        cc:doc_bundled_run_verify_recipe_skills,
-        cc:doc_chrome_webapp_test_workflow,
-        cc:doc_command_skill_chain_six_limit,
-        cc:doc_extension_reference_skill_vs_action_skill,
-        cc:doc_feature_skill_mcp_composition,
-        cc:doc_feature_skill_subagent_composition,
-        cc:doc_headless_stdin_pipe_and_script_reviewer,
-        cc:doc_large_codebase_package_scoped_skill_directory,
-        cc:doc_large_codebase_per_directory_skills,
-        cc:doc_pr_steward_repo_skill_instructions,
-        cc:doc_security_attack_surface_analysis,
-        cc:doc_security_scan_effort_low_medium_high,
-        cc:doc_security_threat_model_command,
-        cc:doc_skill_distribution_scopes,
-        cc:doc_skill_reference_vs_action,
-        cc:doc_skill_visual_output_html_pattern,
-        cc:doc_team_competing_hypotheses,
-        cc:doc_team_parallel_domain_review,
-        cc:doc_team_plan_before_implement,
-        cc:doc_team_research_review_sequencing_workflow,
-        cc:doc_voice_dictation_push_to_talk_keybinding_binding,
-        cc:doc_workflow_bundled,
-        cc:doc_workflow_name_scope_project_personal_precedence,
-        cc:doc_workflow_notes_noncode_folder,
-        cc:doc_workflow_pipe_claude_into_scripts,
-        cc:doc_workflow_pr_session_resume_by_pr,
-        cc:doc_workflow_saved_meta_block_and_body,
-        cc:doc_workflow_saved_reuse,
-        cc:entry_2_1_304_claude_api_managed_agents_secure_compare,
-        cc:entry_2_1_307_claude_api_api_version_2026_10_21,
-        cc:entry_2_1_317_builtin_plugin_authoring_skill_share_mod_after_works,
-        cc:entry_2_1_331_mid_session_repository_skills_plugins_claudemd_late_load,
-        cc:entry_2_1_331_vscode_fix_with_claude_code_quick_fix,
-        cc:entry_2_1_332_computer_use_reserved_skill_name_mac,
-        cc:entry_2_1_332_dictation_stop_on_send_or_interrupt,
-        cc:entry_2_1_332_mcp_skills_server_prefix_menu,
-        cc:entry_2_1_332_verify_skill_runs_before_commit,
-        cc:feat_commit_verify_skill_pre_commit,
-        cc:fix_claude_ai_synced_skills_org_off_recoverable_trash,
-        cc:fix_claude_ai_synced_skills_signed_out_cleanup_period_days,
-        cc:fix_project_skills_worktree_untracked_load,
-        cc:glossary_bundled_skills,
-        cc:guide_academy,
-        cc:improve_verify_skill_run_before_commit_except_docs_tests,
-        cc:mcp_skill_supporting_files_resource_delivery,
-        cc:skill_added_directory_loads_commands_agents,
-        cc:skill_arg_indexed,
-        cc:skill_argument_hint,
-        cc:skill_background_flag,
-        cc:skill_clash_prefixed_name,
-        cc:skill_claude_api,
-        cc:skill_command_legacy,
-        cc:skill_command_name_position_in_message,
-        cc:skill_command_name_source_precedence,
-        cc:skill_content_types_reference_convention,
-        cc:skill_context_fork,
-        cc:skill_cowork_cloud_no_local_skills,
-        cc:skill_directory_supporting_files,
-        cc:skill_disallowed_tools,
-        cc:skill_distribution_scopes,
-        cc:skill_effort_override,
-        cc:skill_gemini_custom_command,
-        cc:skill_hooks_reg,
-        cc:skill_injected_dynamic_context_command,
-        cc:skill_invocation_restriction_fields,
-        cc:skill_mcp_server_publish,
-        cc:skill_model_override,
-        cc:skill_reserved_computer_use_macos,
-        cc:skill_run_in_subagent,
-        cc:skill_scope_enterprise_personal_project_plugin_account,
-        cc:skill_stacked_invocation,
-        cc:skill_standard_open_standard,
-        cc:skill_supporting_files_skill_dir_ref,
-        cc:skill_synced_body_cloud_isolated_container,
-        cc:skill_synced_frontmatter_session_wide,
-        cc:skill_user_invocable,
-        cc:skill_when_to_use,
-        cc:skill_workflow,
-        cc:wf_bug_debugging_recipe,
-        cc:wf_bug_fix,
-        cc:wf_capability_self_query_recipe,
-        cc:wf_codebase_exploration_recipe,
-        cc:wf_codebase_overview,
-        cc:wf_delegate_research_subagents,
-        cc:wf_documentation,
-        cc:wf_documentation_recipe,
-        cc:wf_image_context,
-        cc:wf_image_input_recipe,
-        cc:wf_notes_noncode_recipe,
-        cc:wf_parallel_worktree,
-        cc:wf_parallel_worktree_recipe,
-        cc:wf_pipe_claude_scripts,
-        cc:wf_pipe_noninteractive,
-        cc:wf_plan_before_edit,
-        cc:wf_plan_before_editing_recipe,
-        cc:wf_pull_request,
-        cc:wf_pull_request_recipe,
-        cc:wf_recipe_example_questions,
-        cc:wf_recipe_quick_codebase_overview,
-        cc:wf_recipe_reference_files_directories,
-        cc:wf_refactor,
-        cc:wf_refactoring_recipe,
-        cc:wf_research_delegation_recipe,
-        cc:wf_resume_previous_conversation_recipe,
-        cc:wf_script_pipe_batch_recipe,
-        cc:wf_test_generation,
-        cc:wf_test_workflow_recipe .
-
 cc:CIIntegration a owl:Class ;
     rdfs:label "CI/自动化集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
@@ -49186,6 +49192,121 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_github_org_owner_app_install,
         cc:review_setup_owner_role_requirement,
         cc:review_setup_repository_write_access .
+
+cc:Skill a owl:Class ;
+    rdfs:label "Skill" ;
+    cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
+        cc:ch_foreground_subagent_task_tracking_tools_fix,
+        cc:cmd_team_onboarding,
+        cc:doc_action_skill_prompt_invocation,
+        cc:doc_bundled_run_verify_recipe_skills,
+        cc:doc_chrome_webapp_test_workflow,
+        cc:doc_command_skill_chain_six_limit,
+        cc:doc_extension_reference_skill_vs_action_skill,
+        cc:doc_feature_skill_mcp_composition,
+        cc:doc_feature_skill_subagent_composition,
+        cc:doc_headless_stdin_pipe_and_script_reviewer,
+        cc:doc_large_codebase_package_scoped_skill_directory,
+        cc:doc_large_codebase_per_directory_skills,
+        cc:doc_pr_steward_repo_skill_instructions,
+        cc:doc_security_attack_surface_analysis,
+        cc:doc_security_scan_effort_low_medium_high,
+        cc:doc_security_threat_model_command,
+        cc:doc_skill_distribution_scopes,
+        cc:doc_skill_reference_vs_action,
+        cc:doc_skill_visual_output_html_pattern,
+        cc:doc_team_competing_hypotheses,
+        cc:doc_team_parallel_domain_review,
+        cc:doc_team_plan_before_implement,
+        cc:doc_team_research_review_sequencing_workflow,
+        cc:doc_voice_dictation_push_to_talk_keybinding_binding,
+        cc:doc_workflow_bundled,
+        cc:doc_workflow_name_scope_project_personal_precedence,
+        cc:doc_workflow_notes_noncode_folder,
+        cc:doc_workflow_pipe_claude_into_scripts,
+        cc:doc_workflow_pr_session_resume_by_pr,
+        cc:doc_workflow_saved_meta_block_and_body,
+        cc:doc_workflow_saved_reuse,
+        cc:entry_2_1_304_claude_api_managed_agents_secure_compare,
+        cc:entry_2_1_307_claude_api_api_version_2026_10_21,
+        cc:entry_2_1_317_builtin_plugin_authoring_skill_share_mod_after_works,
+        cc:entry_2_1_331_mid_session_repository_skills_plugins_claudemd_late_load,
+        cc:entry_2_1_331_vscode_fix_with_claude_code_quick_fix,
+        cc:entry_2_1_332_computer_use_reserved_skill_name_mac,
+        cc:entry_2_1_332_dictation_stop_on_send_or_interrupt,
+        cc:entry_2_1_332_mcp_skills_server_prefix_menu,
+        cc:entry_2_1_332_verify_skill_runs_before_commit,
+        cc:feat_commit_verify_skill_pre_commit,
+        cc:fix_claude_ai_synced_skills_org_off_recoverable_trash,
+        cc:fix_claude_ai_synced_skills_signed_out_cleanup_period_days,
+        cc:fix_project_skills_worktree_untracked_load,
+        cc:glossary_bundled_skills,
+        cc:guide_academy,
+        cc:improve_verify_skill_run_before_commit_except_docs_tests,
+        cc:mcp_skill_supporting_files_resource_delivery,
+        cc:skill_added_directory_loads_commands_agents,
+        cc:skill_adk_agent_skill,
+        cc:skill_arg_indexed,
+        cc:skill_argument_hint,
+        cc:skill_background_flag,
+        cc:skill_clash_prefixed_name,
+        cc:skill_claude_api,
+        cc:skill_command_legacy,
+        cc:skill_command_name_position_in_message,
+        cc:skill_command_name_source_precedence,
+        cc:skill_content_types_reference_convention,
+        cc:skill_context_fork,
+        cc:skill_cowork_cloud_no_local_skills,
+        cc:skill_directory_supporting_files,
+        cc:skill_disallowed_tools,
+        cc:skill_distribution_scopes,
+        cc:skill_effort_override,
+        cc:skill_gemini_custom_command,
+        cc:skill_hooks_reg,
+        cc:skill_injected_dynamic_context_command,
+        cc:skill_invocation_restriction_fields,
+        cc:skill_mcp_server_publish,
+        cc:skill_model_override,
+        cc:skill_reserved_computer_use_macos,
+        cc:skill_run_in_subagent,
+        cc:skill_scope_enterprise_personal_project_plugin_account,
+        cc:skill_stacked_invocation,
+        cc:skill_standard_open_standard,
+        cc:skill_supporting_files_skill_dir_ref,
+        cc:skill_synced_body_cloud_isolated_container,
+        cc:skill_synced_frontmatter_session_wide,
+        cc:skill_user_invocable,
+        cc:skill_when_to_use,
+        cc:skill_workflow,
+        cc:wf_bug_debugging_recipe,
+        cc:wf_bug_fix,
+        cc:wf_capability_self_query_recipe,
+        cc:wf_codebase_exploration_recipe,
+        cc:wf_codebase_overview,
+        cc:wf_delegate_research_subagents,
+        cc:wf_documentation,
+        cc:wf_documentation_recipe,
+        cc:wf_image_context,
+        cc:wf_image_input_recipe,
+        cc:wf_notes_noncode_recipe,
+        cc:wf_parallel_worktree,
+        cc:wf_parallel_worktree_recipe,
+        cc:wf_pipe_claude_scripts,
+        cc:wf_pipe_noninteractive,
+        cc:wf_plan_before_edit,
+        cc:wf_plan_before_editing_recipe,
+        cc:wf_pull_request,
+        cc:wf_pull_request_recipe,
+        cc:wf_recipe_example_questions,
+        cc:wf_recipe_quick_codebase_overview,
+        cc:wf_recipe_reference_files_directories,
+        cc:wf_refactor,
+        cc:wf_refactoring_recipe,
+        cc:wf_research_delegation_recipe,
+        cc:wf_resume_previous_conversation_recipe,
+        cc:wf_script_pipe_batch_recipe,
+        cc:wf_test_generation,
+        cc:wf_test_workflow_recipe .
 
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;
@@ -49769,6 +49890,7 @@ cc:HookEvent a owl:Class ;
         cc:fix_synced_plugin_sessionstart_hook_cloud,
         cc:fix_tool_hook_nontext_object_api_400,
         cc:fix_unanswered_permission_tool_decision_event,
+        cc:hook_adk_callback,
         cc:hook_cadence_session,
         cc:hook_cadence_toolcall,
         cc:hook_cadence_turn,
@@ -50597,6 +50719,7 @@ cc:Tool a owl:Class ;
         cc:setting_input_needed_push_notification,
         cc:setting_task_output_max_chars_removed,
         cc:skill_injected_command_shell_selection,
+        cc:tool_adk_function_tool,
         cc:tool_adk_prebuilt_search_codeexec,
         cc:tool_agent,
         cc:tool_artifact,
@@ -50687,7 +50810,8 @@ cc:Tool a owl:Class ;
 
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
-    cc:rel_instance_of cc:boundary_codex_local_execution_data_policy,
+    cc:rel_instance_of cc:boundary_adk_guardrails,
+        cc:boundary_codex_local_execution_data_policy,
         cc:boundary_license,
         cc:boundary_network,
         cc:boundary_permission_sandbox,
@@ -51422,6 +51546,7 @@ cc:Capability a owl:Class ;
         cc:cap_adk_builtin_evaluation,
         cc:cap_adk_deployment_targets,
         cc:cap_adk_multi_agent,
+        cc:cap_adk_observability,
         cc:cap_adk_planner,
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,
@@ -52494,6 +52619,7 @@ cc:Capability a owl:Class ;
         cc:env_oauth_scopes,
         cc:env_otel_attribute_value_length_limit,
         cc:env_otel_content_max_length,
+        cc:env_otel_exporter_prometheus_host_port,
         cc:env_otel_flush_timeout_ms,
         cc:env_otel_headers_helper_debounce_ms,
         cc:env_otel_metrics_headers,

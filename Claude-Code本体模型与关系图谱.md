@@ -4939,6 +4939,16 @@
 | env_disable_error_reporting | 核心能力 | DISABLE_ERROR_REPORTING 错误报告退出开关 | official-doc-derived | 环境变量：任意非空值（包括 0 或 false）即退出错误报告；取消设置变量后才能恢复上报。该开关只控制错误报告，不等同于关闭 OpenTelemetry 导出；是否具备上报资格仍受订阅与提供方边界约束。 |
 | doc_legal_acceptable_use_policy_boundary | 安全与许可边界 | Acceptable use（Anthropic Usage Policy）使用政策边界 | official-doc-derived | 官方 legal-and-compliance 文档说明 Claude Code 使用受 Anthropic Usage Policy （Acceptable use）约束；Pro、Max、Ultra 套餐对外标注的用量限额，以普通、个人使用 Claude Code 与 Agent SDK 为前提。本条目只记录政策适用范围与限额前提，不收录政策条文、内部执行机制或未公开审核规则。 |
 | feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 核心能力 | `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | official-public-changelog-entry | 官方 2.1.323 changelog：`claude plugin validate` 对插件 TypeScript hooks 模块执行类型检查；每条发现为警告，`--strict` 模式下使校验失败。同一版本的校验输出纳入 Mod `engine.create` hook 添加、扣留或替换的 `$` 名词。本条只记录公开审计表面，不收录插件内部源码结构、类型检查算法或未公开实现。 |
+| repo_adk_kotlin | 仓库/分发制品 | ADK Kotlin source repository | official-open-source-repository-verify-apache-2-0 | google/adk-kotlin 是 ADK Kotlin 实现的官方源码仓库，承载 LlmAgent、工具、会话编排等 Kotlin/JVM 代理开发抽象；许可证与构件版本以仓库和官方发布为准。 |
+| tool_adk_function_tool | Tool | ADK custom function tool | official-documentation-capability | ADK 自定义函数工具把 Python（或对应语言）函数包装为 FunctionTool；框架读取函数名、docstring、参数、类型提示与默认值生成工具 schema，供 LLM 理解并调用，用于接入专有数据库或定制业务逻辑。 |
+| context_adk_memory | MemoryContext | ADK MemoryService long-term knowledge context | official-documentation-capability | ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。 |
+| hook_adk_callback | HookEvent | ADK agent lifecycle callbacks | official-documentation-capability | ADK 回调在代理执行的不同阶段触发；BaseAgent 上有代理前后回调，LlmAgent 另提供模型与工具相关回调。回调可校验会话状态、记录运行开始，或在核心逻辑执行前返回跳过内容；不同 SDK 语言的方法名与返回类型以官方 API 文档为准。 |
+| skill_adk_agent_skill | Skill | ADK Agent Skill packaged instructions, resources and tools | official-documentation-capability | ADK Agent Skill 是代理可按需加载的自包含功能单元，封装任务所需指令、资源与工具；SkillToolset 可向代理开放一个或多个 Skill，技能可在代码中定义或从文件系统加载。TypeScript 与 Kotlin 中的 Skills 特性为实验性。 |
+| cap_adk_observability | 核心能力 | ADK OpenTelemetry metrics, logs and traces observability | official-documentation-capability | ADK 提供厂商中立的指标采集，实现 OpenTelemetry GenAI 语义约定并以 OTLP 格式导出；指标覆盖代理生命周期、工作流步骤与工具执行，可接入兼容 OTel 的监控后端。日志、追踪与指标在 ADK 文档中分别建模。 |
+| boundary_adk_guardrails | 安全与许可边界 | ADK agent safety and guardrail boundary | official-doc-derived | ADK/Google Cloud Agent Platform 安全边界覆盖身份与授权、输入输出护栏、工具内防御性上下文约束、回调与插件校验、沙箱化代码执行，以及评估和追踪；本条目只记录官方文档列出的边界类别，不收录内部策略常量、未公开审核规则或密钥。 |
+| product_adk_cli | 产品/运行形态 | ADK Agents CLI | official-documentation-capability | ADK Agents CLI 配合 Antigravity、Claude Code、Codex 等编码代理构建、评估和部署 ADK 代理；安装命令同时安装 agents-cli、ADK Python 包与可用编码代理中的 ADK 技能。云端部署还需 Google Cloud CLI 与 Terraform 等官方前置工具。 |
+| api_adk_rest_server | APISurface | ADK REST API Server surface | official-documentation-capability | ADK API Server 在代理部署前通过 REST API 暴露代理，供程序化测试与集成；Web 启动模式同时提供 HTTP 服务，API 路由默认注册在 /api 路径前缀下。Go 等语言可在二进制启动器中内嵌 REST API、Web UI 与其他运行模式。 |
+| env_otel_exporter_prometheus_host_port | 核心能力 | `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | official-public-docs-derived | Official settings-reference and monitoring documentation: these two variables bind the HTTP host and port used when the metrics exporter selects Prometheus. They are recorded as configuration variables only; Prometheus scrape implementation, network policy and collector deployment remain outside the ontology. The variables belong to the OpenTelemetry exporter destination group covered by the project/local settings precedence boundary. |
 
 ## 3. 关系表：组件如何连通
 
@@ -14542,17 +14552,17 @@
 | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | 集成 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm | excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros |
 | Google AI / Gemini | offers | Gemini 3.8 Flash model family | Google 提供该 Gemini Flash 模型服务。 |
 | Gemini 3.8 Flash model family | 依赖 | Google Gemini Model Service | 3.8 Flash 归属 Gemini 模型服务家族。 |
-| 模型服务 | instance_of | Gemini 3.8 Flash model family |  |
+| class:ModelService | instance_of | Gemini 3.8 Flash model family |  |
 | Google AI / Gemini | offers | Gemini 3.6 Flash model family | Google 提供该 Gemini Flash 模型服务。 |
 | Gemini 3.6 Flash model family | 依赖 | Google Gemini Model Service | 3.6 Flash 归属 Gemini 模型服务家族。 |
-| 模型服务 | instance_of | Gemini 3.6 Flash model family |  |
-| 工具 | instance_of | Gemini API Code Execution built-in tool |  |
+| class:ModelService | instance_of | Gemini 3.6 Flash model family |  |
+| class:Tool | instance_of | Gemini API Code Execution built-in tool |  |
 | Gemini Interactions API | 暴露能力 | Gemini API Code Execution built-in tool | Interactions API 暴露该内置工具。 |
-| 工具 | instance_of | Gemini API File Search grounding tool |  |
+| class:Tool | instance_of | Gemini API File Search grounding tool |  |
 | Gemini Interactions API | 暴露能力 | Gemini API File Search grounding tool | Interactions API 暴露该内置工具。 |
-| 工具 | instance_of | Gemini API Grounding with Google Maps tool |  |
+| class:Tool | instance_of | Gemini API Grounding with Google Maps tool |  |
 | Gemini Interactions API | 暴露能力 | Gemini API Grounding with Google Maps tool | Interactions API 暴露该内置工具。 |
-| 工具 | instance_of | Gemini API URL Context tool |  |
+| class:Tool | instance_of | Gemini API URL Context tool |  |
 | Gemini Interactions API | 暴露能力 | Gemini API URL Context tool | Interactions API 暴露该内置工具。 |
 | Chrome 标签组会话结束关闭生命周期（Tab group close lifecycle） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
 | Chrome 扩展安装提示三选项（Install extension / Not now / Don't ask again） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
@@ -14613,19 +14623,19 @@
 | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 集成 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow | Approval and clarifying-question flow anchor |
 | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 集成 | SDK Hooks 生命周期钩子 | SDK Hooks lifecycle capability anchor |
 | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 受边界约束 | ToolPermissionContext: callback context passed to Python can_use_tool permission handler | Approval callback context remains the permission boundary |
-| Capability | instance_of | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | TBox class classification |
-| HookEvent | instance_of | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | TBox class classification |
-| 归类为 | instance_of | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） |  |
+| class:Capability | instance_of | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | TBox class classification |
+| class:HookEvent | instance_of | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | TBox class classification |
+| class:AgentSDK | instance_of | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） |  |
 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 依赖 | Google Agent Development Kit (ADK) |  |
 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK Runner (agent run orchestration) |  |
-| 归类为 | instance_of | ADK Multi-Agent 层级组合与委派 |  |
+| class:Capability | instance_of | ADK Multi-Agent 层级组合与委派 |  |
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK Multi-Agent 层级组合与委派 | ADK 框架暴露多代理层级组合能力。 |
-| 归类为 | instance_of | ADK 预置 Search 与 Code Exec 工具 |  |
+| class:Tool | instance_of | ADK 预置 Search 与 Code Exec 工具 |  |
 | ADK 预置 Search 与 Code Exec 工具 | 集成 | Google Agent Development Kit (ADK) |  |
-| 归类为 | instance_of | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker |  |
+| class:Capability | instance_of | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker |  |
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | ADK 框架暴露部署目标能力。 |
 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
-| 归类为 | instance_of | Gemini Computer Use 浏览器/移动/桌面控制工具 |  |
+| class:Tool | instance_of | Gemini Computer Use 浏览器/移动/桌面控制工具 |  |
 | Gemini Interactions API | 暴露能力 | Gemini Computer Use 浏览器/移动/桌面控制工具 | Interactions API 暴露 Computer Use 内置工具。 |
 | class:PermissionBoundary | instance_of | Shared session link: stop-opening causes and unrecoverable revocation cases |  |
 | class:Capability | instance_of | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt |  |
@@ -14658,14 +14668,14 @@
 | QwenLM/QwQ-32B Official GitHub Repository | 集成 | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
 | Alibaba Cloud Model Studio · Qwen | offers | Qwen Image Generation Family on Model Studio |  |
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen Image Generation Family on Model Studio |  |
-| ModelService | instance_of | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
-| RepositoryArtifact | instance_of | QwenLM/QwQ-32B Official GitHub Repository |  |
-| ModelService | instance_of | Qwen Image Generation Family on Model Studio |  |
-| Capability | instance_of | `/debug [issue]`: session debug logging and log-guided diagnosis |  |
+| class:ModelService | instance_of | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| class:RepositoryArtifact | instance_of | QwenLM/QwQ-32B Official GitHub Repository |  |
+| class:ModelService | instance_of | Qwen Image Generation Family on Model Studio |  |
+| class:Capability | instance_of | `/debug [issue]`: session debug logging and log-guided diagnosis |  |
 | `/debug [issue]`: session debug logging and log-guided diagnosis | 集成 | /context all 确认已加载指令文件 | 诊断命令沿用 /context 的上下文加载检查流程 |
-| Capability | instance_of | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup |  |
+| class:Capability | instance_of | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup |  |
 | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup | 集成 | 组织托管设置来源与 /status 可见性 | 诊断结果对照托管设置来源与生效状态 |
-| Capability | instance_of | Feature availability by authentication provider and subscription tier |  |
+| class:Capability | instance_of | Feature availability by authentication provider and subscription tier |  |
 | Feature availability by authentication provider and subscription tier | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 可用性矩阵与第三方模型提供商接入边界对照 |
 | class:Plugin | instance_of | 已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official` | 弃用市场属插件目录制品 |
 | 已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official` | 集成 | 插件市场 marketplace.json 目录仓库 | 弃用目录归入官方市场目录体系 |
@@ -14767,17 +14777,17 @@
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI Java API library (`openai-java`) |  |
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI Go API library (`openai-go`) |  |
 | Qwen-Agent Framework | 集成 | Qwen-Agent Planning and Memory Framework Capability |  |
-| Capability | instance_of | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 官方 env-vars 文档归类 |
-| Capability | instance_of | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 官方 env-vars 文档归类 |
-| Capability | instance_of | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 官方 env-vars 文档归类 |
+| class:Capability | instance_of | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 官方 env-vars 文档归类 |
+| class:Capability | instance_of | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 官方 env-vars 文档归类 |
+| class:Capability | instance_of | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 官方 env-vars 文档归类 |
 | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 集成 | Model Context Protocol (MCP) | MCP 服务器接入配置项 |
 | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 集成 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 预配置 OAuth 客户端凭证配置通道 |
 | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 集成 | MCP 服务器发现缓存（cached 状态） | 发现缓存刷新失败计数阈值 |
 | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 依赖 | MCP_DISCOVERY_CACHE_TTL_S 环境变量 | 失败阈值与缓存 TTL 刷新规则配套 |
 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | Model Context Protocol (MCP) | MCP OAuth 本地回调连接配置 |
 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 预配置凭证服务器回调端口配置通道 |
-| Capability | instance_of | Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 |  |
-| Capability | instance_of | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude |  |
+| class:Capability | instance_of | Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 |  |
+| class:Capability | instance_of | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude |  |
 | Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 | 集成 | Claude in Chrome 浏览器集成 | Chrome 集成浏览器识别标签能力 |
 | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | Bash Shell 命令执行工具 | 后台 Bash 命令时限与停止通知 |
 | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | PowerShell 原生命令工具 | 后台 PowerShell 命令时限与停止通知 |
@@ -14790,13 +14800,35 @@
 | MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | 集成 | MCP bareElicitationCapability 配置项（URL 提示兼容） | 裸 elicitation 声明与 form/url 模式声明的兼容对照 |
 | class:Capability | instance_of | DISABLE_ERROR_REPORTING 错误报告退出开关 | env-vars 官方文档 |
 | DISABLE_ERROR_REPORTING 错误报告退出开关 | 集成 | Error reporting is enabled only for Pro/Max/Ultra sign-in, v2.1.198+, direct Claude API, and no ZDR or HIPAA agreement | 错误报告资格边界：订阅、版本与提供方条件 |
-| SecurityBoundary | instance_of | Acceptable use（Anthropic Usage Policy）使用政策边界 | TBox class membership; official public documentation. |
+| class:SecurityBoundary | instance_of | Acceptable use（Anthropic Usage Policy）使用政策边界 | TBox class membership; official public documentation. |
 | Claude Code CLI | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | Claude Agent SDK (Python wrapper) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | Claude Agent SDK (TypeScript) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 集成 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` | 校验命令作为插件离线审计宿主表面 |
 | feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 依赖 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 审计检查插件 hooks 模块；不推断其内部实现 |
 | feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 集成 | Mod engine.create event: Mods API construction hook that can add a namespace | 校验输出纳入该 hook 添加、扣留或替换的 `$` 名词 |
+| class:RepositoryArtifact | instance_of | ADK Kotlin source repository | TBox class membership; official public ADK documentation. |
+| class:Tool | instance_of | ADK custom function tool | TBox class membership; official public ADK documentation. |
+| class:MemoryContext | instance_of | ADK MemoryService long-term knowledge context | TBox class membership; official public ADK documentation. |
+| class:HookEvent | instance_of | ADK agent lifecycle callbacks | TBox class membership; official public ADK documentation. |
+| class:Skill | instance_of | ADK Agent Skill packaged instructions, resources and tools | TBox class membership; official public ADK documentation. |
+| class:Capability | instance_of | ADK OpenTelemetry metrics, logs and traces observability | TBox class membership; official public ADK documentation. |
+| class:SecurityBoundary | instance_of | ADK agent safety and guardrail boundary | TBox class membership; official public ADK documentation. |
+| class:Product | instance_of | ADK Agents CLI | TBox class membership; official public ADK documentation. |
+| class:APISurface | instance_of | ADK REST API Server surface | TBox class membership; official public ADK documentation. |
+| ADK Kotlin source repository | 实现 | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | Kotlin repository implements the ADK Kotlin SDK implementation. |
+| ADK Kotlin source repository | documented_by | Google Agent Development Kit (ADK) | ADK framework documentation anchors the Kotlin repository. |
+| ADK custom function tool | 集成 | Google Agent Development Kit (ADK) | Function tools run inside the ADK agent framework. |
+| ADK MemoryService long-term knowledge context | 依赖 | ADK Session Service (session state) | Long-term memory complements the ADK session service that tracks per-conversation state. |
+| ADK MemoryService long-term knowledge context | 集成 | Google Agent Development Kit (ADK) | MemoryService is an ADK framework capability. |
+| ADK agent lifecycle callbacks | 集成 | Google Agent Development Kit (ADK) | Callbacks are attached to ADK agents. |
+| ADK Agent Skill packaged instructions, resources and tools | 集成 | Google Agent Development Kit (ADK) | Agent Skills are loaded by ADK agents through SkillToolset. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK OpenTelemetry metrics, logs and traces observability | ADK exposes built-in OTel-compatible observability signals. |
+| Google Agent Development Kit (ADK) | 受边界约束 | ADK agent safety and guardrail boundary | ADK agents operate under the documented safety and guardrail boundary. |
+| ADK Agents CLI | 集成 | Google Agent Development Kit (ADK) | Agents CLI drives ADK agent development and deployment. |
+| Google Agent Development Kit (ADK) | exposes_surface | ADK REST API Server surface | ADK framework exposes the REST API server runtime surface. |
+| `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | 集成 | `OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector | Prometheus exporter applies to the metrics signal selected by OTEL_METRICS_EXPORTER. |
+| `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | 受边界约束 | 项目与本地设置忽略 OpenTelemetry 导出变量 | Exporter destination variables are ignored in project and local settings under the documented settings-precedence boundary. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
