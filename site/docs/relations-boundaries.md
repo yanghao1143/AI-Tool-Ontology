@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4614** 个实例、**9341** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4617** 个实例、**9344** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -60,6 +60,7 @@
 | entry_2_1_332_remote_control_waiting_dialog_mcp_question | Remote Control 等待对话框/MCP 提问时误报运行中修复 | configuration-documentation | 官方 changelog 2.1.332：Remote Control 会话在等待对话框或 MCP 服务器提问时，原先在桌面应用、VS Code 或 Agent SDK 中显示为运行中；该版本修正状态判定。边界：只修正运行/等待状态展示，不改变遥控会话的权限或上下文隔离。 |
 | doc_sdk_managed_agents_comparison | Agent SDK 选型对照 | official-doc-derived | Agent SDK 选型对照：Agent SDK 为自运营进程内库；CLI 为终端交互界面；Client SDK 直连 Claude API 并自写工具循环或用 beta tool runner；Managed Agents 为 Anthropic 托管代理框架，在云端沙箱或自托管沙箱运行代理循环。 |
 | product_openai_cli | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | mixed-product-verify-official-terms | OpenAI 官方命令行工具，面向 OpenAI REST API：支持发送 API 请求、生成图片并保存到本地、上传与取回文件、批量（Batch）运行请求，以及导出供脚本使用的 API 数据与 JSON 输出。该 CLI 是 API 接入终端，不是编程代理；README 明确说明编码代理场景应使用 Codex CLI。CLI 通过 OpenAI API 运行，模型调用与数据边界以 OpenAI 官方平台条款为准。 |
+| cli_cmd_remote_control | claude remote-control（别名 rc）Remote Control 服务端命令 | configuration-documentation | 启动 Remote Control 服务端，从 claude.ai 或 Claude 应用遥控本机会话；服务端模式不打开本地交互会话 |
 
 ## 代理 SDK
 
@@ -2266,6 +2267,7 @@
 | env_sync_skills_wait_timeout_ms | CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS | official-doc-derived | 官方环境变量：for the list of skills before it runs the first query. Requires claude.ai authentication. Terminal sessions where you sign in with your claude.ai account sync these skills without this variable. In an |
 | env_worker_checkin_schedule | CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE | official-doc-derived | 官方环境变量：instead CLAUDE_CODE_AUTO_COMPACT_WINDOW Set the auto-compact window, which is how full the context gets before compaction, to a token count of 100000 or more. Suffixed values such as 200k require v2.1 |
 | env_you_should_know_debug | CLAUDE_CODE_YOU_SHOULD_KNOW_DEBUG | official-doc-derived | 官方环境变量：Set to 1 to show, above the prompt, a line for each of the last three checks the You should know mod made in this session. Use it to confirm the mod is checking when no notes appear. Requires Claude C |
+| cli_cmd_mcp | claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | configuration-documentation | 配置 Model Context Protocol 服务器；父命令分组各 MCP 管理子命令，具体 OAuth 登录与登出由子命令条目承载 |
 
 ## 安全与许可边界
 
@@ -3307,6 +3309,7 @@
 | env_plugin_data | CLAUDE_PLUGIN_DATA 插件持久状态目录变量（跨更新保留） | configuration-documentation | 官方 changelog：提供 ${CLAUDE_PLUGIN_DATA} 变量存放插件持久状态，插件更新后保留；卸载插件前会提示是否删除。边界：状态目录定位，不涉及插件代码执行授权。 |
 | entry_2_1_332_plugin_cache_temp_folders_pileup | 插件缓存 temp_* 文件夹复制失败时不再堆积 | official-document-derived-entry | 下载插件无法复制到位时，~/.claude/plugins/cache 下的临时文件夹不再持续堆积。 |
 | entry_2_1_332_plugin_not_cached_reload_plugins | 插件未缓存错误指向 /reload-plugins 而非 /plugin | official-document-derived-entry | 插件报 not cached 时错误提示指向执行重载的 /reload-plugins 命令，而非 /plugin。 |
+| cli_cmd_plugin | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | configuration-documentation | 插件 CLI 父命令；子命令覆盖安装、选项配置、离线校验与市场管理，插件清单与市场边界由既有插件条目承载 |
 
 ## Session
 
@@ -13583,6 +13586,9 @@
 | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | documented_by | openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | CLI 产品由其官方源码仓库与命令参考文档说明 |
 | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | 集成 | OpenAI Codex Agent Surfaces | REST API CLI 与 Codex 编程代理 CLI 并存，README 按使用场景区分 |
 | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | 集成 | Terminal CLI 终端命令行形态 | CLI 运行于终端命令行形态 |
+| claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | 经由协议连通 | Model Context Protocol (MCP) | CLI reference https://code.claude.com/docs/en/cli-reference |
+| claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | 集成 | 插件市场 marketplace.json 目录仓库 | CLI reference https://code.claude.com/docs/en/cli-reference |
+| claude remote-control（别名 rc）Remote Control 服务端命令 | 暴露接入面 | Remote Control 跨设备会话遥控 | CLI reference https://code.claude.com/docs/en/cli-reference |
 
 ## 边界规则
 

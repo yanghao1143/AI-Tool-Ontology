@@ -23102,6 +23102,31 @@
     rdfs:comment "官方最佳实践：在仓库根创建 CLAUDE.md 定义代码风格、评审标准、项目专属规则与推荐模式；Claude 创建 PR 和响应请求时遵循这些指引。指向 memory/CLAUDE.md 机制，不重复记忆文件条目本体。" ;
     :licenseStatus "" .
 
+:product_openai_cli a :Product ;
+    rdfs:label "OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI）" ;
+    rdfs:comment "OpenAI 官方命令行工具，面向 OpenAI REST API：支持发送 API 请求、生成图片并保存到本地、上传与取回文件、批量（Batch）运行请求，以及导出供脚本使用的 API 数据与 JSON 输出。该 CLI 是 API 接入终端，不是编程代理；README 明确说明编码代理场景应使用 Codex CLI。CLI 通过 OpenAI API 运行，模型调用与数据边界以 OpenAI 官方平台条款为准。" ;
+    :licenseStatus "mixed-product-verify-official-terms" .
+
+:repo_openai_cli a :RepositoryArtifact ;
+    rdfs:label "openai/openai-cli 官方 CLI 源码仓库（Apache-2.0）" ;
+    rdfs:comment "OpenAI 官方托管的 openai/openai-cli 源码仓库，提供 OpenAI REST API CLI 的发布二进制、安装方式（Homebrew、预编译二进制、Go 安装）、命令参考与开发指南；仓库 LICENSE 为 Apache License 2.0。开源代码许可与 CLI 调用 OpenAI 托管 API 的服务条款分开标注。" ;
+    :licenseStatus "apache-2.0-open-source-cli-repository-verify-license" .
+
+:cli_cmd_mcp a :Capability ;
+    rdfs:label "claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组）" ;
+    rdfs:comment "配置 Model Context Protocol 服务器；父命令分组各 MCP 管理子命令，具体 OAuth 登录与登出由子命令条目承载" ;
+    :licenseStatus "configuration-documentation" .
+
+:cli_cmd_plugin a :Plugin ;
+    rdfs:label "claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组）" ;
+    rdfs:comment "插件 CLI 父命令；子命令覆盖安装、选项配置、离线校验与市场管理，插件清单与市场边界由既有插件条目承载" ;
+    :licenseStatus "configuration-documentation" .
+
+:cli_cmd_remote_control a :Product ;
+    rdfs:label "claude remote-control（别名 rc）Remote Control 服务端命令" ;
+    rdfs:comment "启动 Remote Control 服务端，从 claude.ai 或 Claude 应用遥控本机会话；服务端模式不打开本地交互会话" ;
+    :licenseStatus "configuration-documentation" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -51109,3 +51134,27 @@
 
 :doc_action_best_practice_project_standards_claude_md :depends_on :doc_action_skill_prompt_invocation ;
     :relationNote "" .
+
+:vendor_openai :offers :product_openai_cli ;
+    :relationNote "OpenAI 提供官方 REST API CLI 产品" .
+
+:repo_openai_cli :bundles :product_openai_cli ;
+    :relationNote "CLI 源码仓库承载对应命令行产品" .
+
+:product_openai_cli :documented_by :repo_openai_cli ;
+    :relationNote "CLI 产品由其官方源码仓库与命令参考文档说明" .
+
+:product_openai_cli :integrates_with :product_openai_codex ;
+    :relationNote "REST API CLI 与 Codex 编程代理 CLI 并存，README 按使用场景区分" .
+
+:product_openai_cli :integrates_with :surface_terminal_cli ;
+    :relationNote "CLI 运行于终端命令行形态" .
+
+:cli_cmd_mcp :connects_via :mcp_protocol ;
+    :relationNote "CLI reference https://code.claude.com/docs/en/cli-reference" .
+
+:cli_cmd_plugin :integrates_with :plugin_marketplace ;
+    :relationNote "CLI reference https://code.claude.com/docs/en/cli-reference" .
+
+:cli_cmd_remote_control :exposes_surface :chan_remote_control ;
+    :relationNote "CLI reference https://code.claude.com/docs/en/cli-reference" .

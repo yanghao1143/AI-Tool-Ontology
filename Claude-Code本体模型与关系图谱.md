@@ -4633,6 +4633,11 @@
 | doc_action_beta_migration_direct_prompt_field | CI/自动化集成 | beta 升级：direct_prompt 迁移至 prompt 字段 |  | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
 | doc_action_best_practice_credentials | 安全与许可边界 | Action 凭证保护最佳实践：禁止提交 API 密钥 |  | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
 | doc_action_best_practice_project_standards_claude_md | PluginSkill | Action 项目标准：仓库根 CLAUDE.md 规范 |  | 官方最佳实践：在仓库根创建 CLAUDE.md 定义代码风格、评审标准、项目专属规则与推荐模式；Claude 创建 PR 和响应请求时遵循这些指引。指向 memory/CLAUDE.md 机制，不重复记忆文件条目本体。 |
+| product_openai_cli | 产品/运行形态 | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | mixed-product-verify-official-terms | OpenAI 官方命令行工具，面向 OpenAI REST API：支持发送 API 请求、生成图片并保存到本地、上传与取回文件、批量（Batch）运行请求，以及导出供脚本使用的 API 数据与 JSON 输出。该 CLI 是 API 接入终端，不是编程代理；README 明确说明编码代理场景应使用 Codex CLI。CLI 通过 OpenAI API 运行，模型调用与数据边界以 OpenAI 官方平台条款为准。 |
+| repo_openai_cli | 仓库/分发制品 | openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | apache-2.0-open-source-cli-repository-verify-license | OpenAI 官方托管的 openai/openai-cli 源码仓库，提供 OpenAI REST API CLI 的发布二进制、安装方式（Homebrew、预编译二进制、Go 安装）、命令参考与开发指南；仓库 LICENSE 为 Apache License 2.0。开源代码许可与 CLI 调用 OpenAI 托管 API 的服务条款分开标注。 |
+| cli_cmd_mcp | 核心能力 | claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | configuration-documentation | 配置 Model Context Protocol 服务器；父命令分组各 MCP 管理子命令，具体 OAuth 登录与登出由子命令条目承载 |
+| cli_cmd_plugin | Plugin | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | configuration-documentation | 插件 CLI 父命令；子命令覆盖安装、选项配置、离线校验与市场管理，插件清单与市场边界由既有插件条目承载 |
+| cli_cmd_remote_control | 产品/运行形态 | claude remote-control（别名 rc）Remote Control 服务端命令 | configuration-documentation | 启动 Remote Control 服务端，从 claude.ai 或 Claude 应用遥控本机会话；服务端模式不打开本地交互会话 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13974,6 +13979,14 @@
 | beta 升级：direct_prompt 迁移至 prompt 字段 | 依赖 | GitHub Action beta 到 v1 升级：移除 mode 输入 |  |
 | Action 凭证保护最佳实践：禁止提交 API 密钥 | 受边界约束 | anthropics/claude-code-action |  |
 | Action 项目标准：仓库根 CLAUDE.md 规范 | 依赖 | Action prompt 输入调用仓库或插件 Skill |  |
+| OpenAI | offers | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | OpenAI 提供官方 REST API CLI 产品 |
+| openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | 捆绑 | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | CLI 源码仓库承载对应命令行产品 |
+| OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | documented_by | openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | CLI 产品由其官方源码仓库与命令参考文档说明 |
+| OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | 集成 | OpenAI Codex Agent Surfaces | REST API CLI 与 Codex 编程代理 CLI 并存，README 按使用场景区分 |
+| OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | 集成 | Terminal CLI 终端命令行形态 | CLI 运行于终端命令行形态 |
+| claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | 经由协议连通 | Model Context Protocol (MCP) | CLI reference https://code.claude.com/docs/en/cli-reference |
+| claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | 集成 | 插件市场 marketplace.json 目录仓库 | CLI reference https://code.claude.com/docs/en/cli-reference |
+| claude remote-control（别名 rc）Remote Control 服务端命令 | exposes_surface | Remote Control 跨设备会话遥控 | CLI reference https://code.claude.com/docs/en/cli-reference |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
