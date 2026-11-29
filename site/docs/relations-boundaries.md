@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3641** 个实例、**6113** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3645** 个实例、**6119** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1784,6 +1784,7 @@
 | entry_2_1_332_model_switch_keeps_effort_level | model switches from the Claude mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new model | official-documentation-entry | 2.1.332: model switches from the Claude mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new model. |
 | entry_2_1_332_code_mode_tool_search_long_mcp_description_whole | Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls | official-documentation-entry | 2.1.332: Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls. |
 | entry_2_1_332_idle_compaction_skipped_well_under_weekly_limit | fixed idle compaction being skipped for subscribers still well under their weekly limit | official-documentation-entry | 2.1.332: fixed idle compaction being skipped for subscribers still well under their weekly limit. |
+| entry_2_1_332_at_long_unbroken_string_prompt_freeze | Prompt or piped input holding an @ followed by a very long unbroken string no longer freezes | official-public-docs-derived | Official changelog fix: a prompt or piped input containing an '@' followed by a very long unbroken string, such as minified CSS with an embedded font, could freeze the terminal. The entry records the long-unbroken-token input boundary; internal tokenization internals are not modeled. |
 
 ## 安全与许可边界
 
@@ -2159,6 +2160,8 @@
 | model_gemini_25_pro | Gemini 2.5 Pro model family | proprietary-cloud-model-service | Gemini 2.5 Pro: Google's most advanced 2.5-series model for complex tasks, deep reasoning and coding; access per official model availability policy. |
 | model_gemini_25_flash | Gemini 2.5 Flash model family | proprietary-cloud-model-service | Gemini 2.5 Flash: cost-effective multimodal model for low-latency, high-volume tasks requiring reasoning. |
 | model_gemini_25_flash_lite | Gemini 2.5 Flash-Lite model family | proprietary-cloud-model-service | Gemini 2.5 Flash-Lite: fastest and most economical multimodal model in the 2.5 series. |
+| entry_2_1_332_foundry_blocked_alias_uses_newest_allowed_version | Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name | official-public-docs-derived | Official changelog fix: when an admin list blocks the version that a sonnet, opus or haiku alias points to, Foundry sessions previously left the model family; they now use the newest allowed version under a built-in or mapped name. The entry records the hosted-platform alias allow-list resolution boundary, not Foundry IAM internals. |
+| entry_2_1_332_bedrock_mantle_sonnet_alias_resolution_fix | Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | official-public-docs-derived | Official changelog fix: the sonnet alias on Bedrock Mantle resolved to Haiku 4.5; it now means Sonnet 5, and an account without Sonnet 5 returns an error so the model can be enabled first. The entry records the platform alias-to-model family resolution boundary. |
 
 ## 仓库/分发制品
 
@@ -9449,6 +9452,12 @@
 | ADK Runner (agent run orchestration) | 依赖 | Google Agent Development Kit (ADK) | Runner is a component of the Google ADK |
 | ADK Session Service (session state) | 依赖 | Google Agent Development Kit (ADK) | Session Service is a component of the Google ADK |
 | ADK Runner (agent run orchestration) | 集成 | ADK Session Service (session state) | Runner drives runs against a session service |
+| Prompt or piped input holding an @ followed by a very long unbroken string no longer freezes | 集成 | Local MCP server flooded standard output: terminal freeze and ignored Ctrl+C fixed | long-input/stream freeze regression group; prompt token case |
+| Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name | 依赖 | Retired Foundry platform models excluded from step-down | hosted-platform blocked-version step-down group |
+| Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name | 集成 | Subagent model alias family and unknown-family resolution | alias and family resolution shared rules |
+| Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | 依赖 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Bedrock Mantle hosted provider |
+| Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | 集成 | Subagent model alias family and unknown-family resolution | shared alias family resolution |
+| Esc for an allowed app popup stops macOS computer use instead of reaching the prompt | 受边界约束 | macOS computer-use 保留 Skill 名称冲突规则 | macOS computer-use security surface |
 
 ## 边界规则
 

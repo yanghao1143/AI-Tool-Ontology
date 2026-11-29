@@ -3657,6 +3657,15 @@
 | entry_2_1_332_idle_compaction_skipped_well_under_weekly_limit | 核心能力 | fixed idle compaction being skipped for subscribers still well under their weekly limit | official-documentation-entry | 2.1.332: fixed idle compaction being skipped for subscribers still well under their weekly limit. |
 | entry_2_1_332_empty_session_background_transcript_load_fix | Session | moving an empty session to the background no longer fails with Couldn't load transcript from file | official-documentation-entry | 2.1.332: moving an empty session to the background no longer fails with Couldn't load transcript from file. |
 | entry_2_1_332_vscode_queued_messages_files_reverse_order_fix | 产品/运行形态 | VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened | official-documentation-entry | 2.1.332: VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened. |
+| model_gemini_25_pro | 模型与托管服务 | Gemini 2.5 Pro model family | proprietary-cloud-model-service | Gemini 2.5 Pro: Google's most advanced 2.5-series model for complex tasks, deep reasoning and coding; access per official model availability policy. |
+| model_gemini_25_flash | 模型与托管服务 | Gemini 2.5 Flash model family | proprietary-cloud-model-service | Gemini 2.5 Flash: cost-effective multimodal model for low-latency, high-volume tasks requiring reasoning. |
+| model_gemini_25_flash_lite | 模型与托管服务 | Gemini 2.5 Flash-Lite model family | proprietary-cloud-model-service | Gemini 2.5 Flash-Lite: fastest and most economical multimodal model in the 2.5 series. |
+| agent_adk_runner | 代理 SDK | ADK Runner (agent run orchestration) | open-source-agent-framework-apache-2.0-verify-repository | ADK Runner binds an agent, app name and session service, then emits agent events for a run; the runner drives the agent interaction loop. |
+| agent_adk_session_service | 代理 SDK | ADK Session Service (session state) | open-source-agent-framework-apache-2.0-verify-repository | ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs. |
+| entry_2_1_332_at_long_unbroken_string_prompt_freeze | 核心能力 | Prompt or piped input holding an @ followed by a very long unbroken string no longer freezes | official-public-docs-derived | Official changelog fix: a prompt or piped input containing an '@' followed by a very long unbroken string, such as minified CSS with an embedded font, could freeze the terminal. The entry records the long-unbroken-token input boundary; internal tokenization internals are not modeled. |
+| entry_2_1_332_foundry_blocked_alias_uses_newest_allowed_version | 模型与托管服务 | Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name | official-public-docs-derived | Official changelog fix: when an admin list blocks the version that a sonnet, opus or haiku alias points to, Foundry sessions previously left the model family; they now use the newest allowed version under a built-in or mapped name. The entry records the hosted-platform alias allow-list resolution boundary, not Foundry IAM internals. |
+| entry_2_1_332_bedrock_mantle_sonnet_alias_resolution_fix | 模型与托管服务 | Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | official-public-docs-derived | Official changelog fix: the sonnet alias on Bedrock Mantle resolved to Haiku 4.5; it now means Sonnet 5, and an account without Sonnet 5 returns an error so the model can be enabled first. The entry records the platform alias-to-model family resolution boundary. |
+| entry_2_1_332_esc_stops_computer_use_macos_app_popup | PermissionBoundary | Esc for an allowed app popup stops macOS computer use instead of reaching the prompt | official-public-docs-derived | Official changelog fix: on macOS, Esc did not stop computer use between actions when the Claude Code window or an allowed app was in front; an Esc meant for that app's popup now stops computer use. The entry records the computer-use Esc interruption boundary, not screen-recording internals. |
 
 ## 3. 关系表：组件如何连通
 
@@ -9766,6 +9775,21 @@
 | fixed idle compaction being skipped for subscribers still well under their weekly limit | 集成 | maxEffortLevel 设置限制努力级别上限 | 2.1.332 changelog entry mounted to existing anchor |
 | moving an empty session to the background no longer fails with Couldn't load transcript from file | 集成 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 2.1.332 changelog entry mounted to existing anchor |
 | VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened | 集成 | Remote Control 跨设备会话遥控 | 2.1.332 changelog entry mounted to existing anchor |
+| Gemini 2.5 Pro model family | 依赖 | Google Gemini Model Service | 2.5 Pro belongs to the Gemini model service |
+| Gemini 2.5 Flash model family | 依赖 | Google Gemini Model Service | 2.5 Flash belongs to the Gemini model service |
+| Gemini 2.5 Flash-Lite model family | 依赖 | Google Gemini Model Service | 2.5 Flash-Lite belongs to the Gemini model service |
+| Google AI / Gemini | offers | Gemini 2.5 Pro model family | Google offers the 2.5 Pro model family |
+| Google AI / Gemini | offers | Gemini 2.5 Flash model family | Google offers the 2.5 Flash model family |
+| Google AI / Gemini | offers | Gemini 2.5 Flash-Lite model family | Google offers the 2.5 Flash-Lite model family |
+| ADK Runner (agent run orchestration) | 依赖 | Google Agent Development Kit (ADK) | Runner is a component of the Google ADK |
+| ADK Session Service (session state) | 依赖 | Google Agent Development Kit (ADK) | Session Service is a component of the Google ADK |
+| ADK Runner (agent run orchestration) | 集成 | ADK Session Service (session state) | Runner drives runs against a session service |
+| Prompt or piped input holding an @ followed by a very long unbroken string no longer freezes | 集成 | Local MCP server flooded standard output: terminal freeze and ignored Ctrl+C fixed | long-input/stream freeze regression group; prompt token case |
+| Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name | 依赖 | Retired Foundry platform models excluded from step-down | hosted-platform blocked-version step-down group |
+| Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name | 集成 | Subagent model alias family and unknown-family resolution | alias and family resolution shared rules |
+| Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | 依赖 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Bedrock Mantle hosted provider |
+| Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error | 集成 | Subagent model alias family and unknown-family resolution | shared alias family resolution |
+| Esc for an allowed app popup stops macOS computer use instead of reaching the prompt | 受边界约束 | macOS computer-use 保留 Skill 名称冲突规则 | macOS computer-use security surface |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
