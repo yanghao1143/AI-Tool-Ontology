@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3548** 个实例、**5957** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3554** 个实例、**5972** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -245,6 +245,7 @@
 | doc_todo_create_output | TaskCreateOutput：TaskCreate 结构化输出类型（TypeScript；Python 为同形 dict） | official-doc-derived | 官方 todo-tracking 参考：分配的任务 ID 不在 TaskCreate 输入中；Claude Code 把每个工具的结构化输出放在携带 tool_result 块的用户消息 tool_use_result 字段。TaskCreate 的该对象在 TypeScript 工具输出类型下记为 TaskCreateOutput，Python 侧为同形状的普通 dict；跟踪器按 tool_use_id 配对 tool_result 块与 tool_use 调用，再从配对消息的 tool_use_result 读取 task.id。 |
 | agent_google_adk | Google Agent Development Kit (ADK) | open-source-agent-framework-verify-repository-license | Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。 |
 | agent_sdk_qwen_agent | Qwen-Agent Framework | open-source-agent-framework-verify-repository | Qwen-Agent 封装工具调用模板与解析器，提供 Assistant 代理、内置工具、代码解释器、RAG 与 MCP 服务器配置；可对接 DashScope 端点或 OpenAI 兼容本地/自托管端点。 |
+| agent_sdk_agentscope | AgentScope Multi-Agent Framework & Runtime (Alibaba) | open-source-agent-framework-verify-repository | 阿里巴巴 AgentScope 多代理开发框架与配套 Runtime：ReAct 代理、工具调用、对话状态与记忆、多代理管道编排、RAG、评估与 Studio；Runtime 提供沙箱化工具执行与生产部署，可部署到 Model Studio 应用平台或 ACS 容器集群。 |
 
 ## 模型 Client SDK
 
@@ -260,6 +261,7 @@
 | sdk_openai_typescript | OpenAI TypeScript / JavaScript API library (`openai`) | apache-2.0-verify-package-metadata | 官方 Node/TypeScript 与 JavaScript 库 `npm install openai`，从 OpenAPI 规范生成；支持 Node LTS、Deno、Bun、Cloudflare Workers 与 Edge Runtime；浏览器默认禁用以避免暴露 API 凭证。 |
 | client_sdk_dashscope_python | DashScope Python SDK (`dashscope`) | official-client-sdk-verify-package | 官方 Python 客户端库，配置 API Key、workspace 与 region 后调用文本生成与多模态对话接口；支持 DashScope 专有端点与 OpenAI 兼容接入方式。 |
 | client_sdk_dashscope_java | DashScope Java SDK (`com.alibaba.dashscope`) | official-client-sdk-verify-package | 官方 Java 客户端库，提供 Generation 与 MultiModalConversation 等类调用文本与多模态模型；可通过 Protocol.HTTP 或 Constants.baseHttpApiUrl 配置地域端点。 |
+| client_sdk_dashscope_nodejs | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | official-client-sdk-verify-package | 百炼官方 Node.js SDK 包 dashscope-sdk-nodejs：RealtimeClient 配置实时语音会话、收发 PCM 音频、处理转写与工具调用；SpeechSynthesizer 调用 TTS，处理音频、词时间戳与用量事件。 |
 
 ## 协议/标准
 
@@ -2109,6 +2111,9 @@
 | model_openai_gpt5_series | OpenAI GPT-5 Model Series | proprietary-cloud-model-service | GPT-5 系列在 API 提供 gpt-5、gpt-5-mini、gpt-5-nano 等档位；支持 reasoning_effort 与 verbosity 参数、并行工具调用、内置工具、流式与结构化输出；ChatGPT 内非推理版本以 gpt-5-chat-latest 上架。 |
 | model_openai_embedding | OpenAI Embedding Model Service | proprietary-cloud-model-service | OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。 |
 | model_openai_image_generation | OpenAI Image Generation Model Service (DALL·E family) | proprietary-cloud-model-service | OpenAI 图像生成服务覆盖文生图、原图编辑与图像变体；平台 images 接口接受提示词与可选输入图像，返回 URL 或 base64 JSON。 |
+| model_qwen_embedding_family | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | proprietary-cloud-model-service | 百炼托管的文本/图文向量模型与重排序模型：qwen3.7-text-embedding、qwen3.7-text-embedding-flash、qwen3-vl-embedding、text-embedding-v4、tongyi-embedding-vision-plus 与 qwen3-rerank，用于语义检索、RAG 与检索结果排序。 |
+| model_qwen_audio_family | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | proprietary-cloud-model-service | 百炼托管的语音模型家族：ASR 语音识别（qwen-audio-3.1-asr-flash 系列）、TTS 语音合成（qwen-audio-3.1-tts-plus / flash / next）与语音转语音实时对话（qwen-audio-3.1-realtime-plus / flash、qwen-audio-3.1-live），支持音频转写、合成与端到端实时语音会话。 |
+| model_qwen_omni_family | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | proprietary-cloud-model-service | 融合文本、图像、音频、视频理解与生成的全模态模型：qwen3.8-omni-flash 通过 Chat Completions 或 Responses 处理音视频分析与文本生成；qwen3.8-omni-flash-realtime 用于实时音视频对话；qwen3.5-omni-plus 用于非实时语音输出。 |
 
 ## 仓库/分发制品
 
@@ -3000,6 +3005,7 @@
 | entry_2_1_332_vscode_diff_view_copy_deleted_changed_line_wrong | [VSCode] Fixed the diff view’s “Copy deleted line” and “Copy changed line” copying a different line than they name, and a double-click near the bottom copying unasked | official-public-changelog-entry | diff 视图复制行与所命名行一致；底部附近双击不再复制未请求内容。 |
 | entry_kb_keyboard_over_ssh_kitty_foot_alacritty | SSH 与未识别终端键盘支持：回应 kitty 键盘查询的终端获得 Shift+Enter 与 Ctrl+Shift 快捷键 | capability-derived | 在 SSH 连接和未识别终端中，回应 kitty 键盘能力查询的终端（如 foot、Alacritty 0.16+）获得 Shift+Enter 与 Ctrl+Shift 快捷键支持。 |
 | surface_cloud_shell | Google Cloud Shell surface for Gemini CLI | organization-public-ecosystem-entry | Gemini CLI 可在 Cloud Shell 中无需额外设置直接使用；Cloud Shell 是 CLI 的官方运行通道之一。 |
+| surface_model_studio_console | Alibaba Cloud Model Studio (Bailian) Console | organization-public-cloud-console | 阿里云百炼 Model Studio 控制台产品通道：模型广场选型、Prompt 调试、应用构建与部署，托管 Qwen 及第三方文本、图像、音频、视频模型；与 DashScope API 端点同属一个商业云服务体系。 |
 
 ## Tool
 
@@ -9205,6 +9211,21 @@
 | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | 集成 | PR Steward 不批准、不合并 PR 的权限边界 | Official public documentation entry wired to existing anchor |
 | PermissionBoundary | 归类为 | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | None |
 | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | 受边界约束 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official public documentation entry wired to existing anchor |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 百炼托管向量与重排序模型服务 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 百炼托管语音识别/合成/实时对话模型服务 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 百炼托管全模态模型服务 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Alibaba Cloud Model Studio (Bailian) Console | 百炼控制台产品通道 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | DashScope Node.js 官方 SDK |
+| Alibaba Cloud Model Studio · Qwen | 提供 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | AgentScope 开源多代理框架与 Runtime |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 向量/重排序服务支撑百炼模型应用的检索与 RAG |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 语音模型家族接入百炼模型服务体系 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 全模态模型接入百炼模型服务体系 |
+| Alibaba Cloud Model Studio (Bailian) Console | 集成 | Qwen Model Service on DashScope / Model Studio | 控制台调试与部署对接 DashScope / Model Studio 模型服务 |
+| DashScope Python SDK (`dashscope`) | 集成 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | DashScope 官方多语言客户端 SDK 并列 |
+| DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | Node.js SDK 经 DashScope 端点连接百炼模型服务 |
+| DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | RealtimeClient / SpeechSynthesizer 对接语音模型家族 |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 依赖 | Qwen Model Service on DashScope / Model Studio | AgentScope 适配层可对接 DashScope Qwen 模型服务 |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 集成 | Qwen-Agent Framework | 两个阿里代理框架并列；AgentScope 偏多代理编排与 Runtime，Qwen-Agent 偏 Qwen 模型工具调用 |
 
 ## 边界规则
 

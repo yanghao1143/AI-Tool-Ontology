@@ -3569,6 +3569,12 @@
 | doc_self_hosted_environment_beta_plan_enterprise_scope | PermissionBoundary | 自托管环境公开 Beta 仅限 Team/Enterprise 计划且默认关闭；在组织自有基础设施上执行云会话 | official-public-docs-derived | 官方文档：Self-hosted environments 处于公开 Beta，仅 Team 与 Enterprise 计划可用且默认关闭；环境把 Claude Code 云会话执行在组织自行运营的基础设施上，而 Anthropic 托管云会话默认运行在 Anthropic 基础设施。本地终端/IDE/Desktop 会话仍使用开发者本机。 |
 | doc_security_trust_center_compliance_reports | 安全与许可边界 | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | official-public-docs-derived | 官方安全文档：Claude Code 在 Anthropic 综合安全项目下按安全优先原则构建；SOC 2 Type 2 报告、ISO 27001 证书等合规材料经 Anthropic Trust Center 获取。条目只标注公开材料入口与边界，不替代合规承诺条款。 |
 | doc_claude_tag_plan_firstparty_service_scope_boundary | PermissionBoundary | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | official-public-docs-derived | 官方文档：Claude Tag 在 Team 与 Enterprise 计划、Anthropic 一方服务上提供；个人计划（Free、Pro、Max、Ultra）与第三方部署不可用。组织将 Slack 工作区与 Claude 组织配对后使用；频道内工作按组织用量余额记账并受 Owner 设置的花费限额约束。 |
+| model_qwen_embedding_family | 模型与托管服务 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | proprietary-cloud-model-service | 百炼托管的文本/图文向量模型与重排序模型：qwen3.7-text-embedding、qwen3.7-text-embedding-flash、qwen3-vl-embedding、text-embedding-v4、tongyi-embedding-vision-plus 与 qwen3-rerank，用于语义检索、RAG 与检索结果排序。 |
+| model_qwen_audio_family | 模型与托管服务 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | proprietary-cloud-model-service | 百炼托管的语音模型家族：ASR 语音识别（qwen-audio-3.1-asr-flash 系列）、TTS 语音合成（qwen-audio-3.1-tts-plus / flash / next）与语音转语音实时对话（qwen-audio-3.1-realtime-plus / flash、qwen-audio-3.1-live），支持音频转写、合成与端到端实时语音会话。 |
+| model_qwen_omni_family | 模型与托管服务 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | proprietary-cloud-model-service | 融合文本、图像、音频、视频理解与生成的全模态模型：qwen3.8-omni-flash 通过 Chat Completions 或 Responses 处理音视频分析与文本生成；qwen3.8-omni-flash-realtime 用于实时音视频对话；qwen3.5-omni-plus 用于非实时语音输出。 |
+| surface_model_studio_console | Surface | Alibaba Cloud Model Studio (Bailian) Console | organization-public-cloud-console | 阿里云百炼 Model Studio 控制台产品通道：模型广场选型、Prompt 调试、应用构建与部署，托管 Qwen 及第三方文本、图像、音频、视频模型；与 DashScope API 端点同属一个商业云服务体系。 |
+| client_sdk_dashscope_nodejs | 模型 Client SDK | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | official-client-sdk-verify-package | 百炼官方 Node.js SDK 包 dashscope-sdk-nodejs：RealtimeClient 配置实时语音会话、收发 PCM 音频、处理转写与工具调用；SpeechSynthesizer 调用 TTS，处理音频、词时间戳与用量事件。 |
+| agent_sdk_agentscope | 代理 SDK | AgentScope Multi-Agent Framework & Runtime (Alibaba) | open-source-agent-framework-verify-repository | 阿里巴巴 AgentScope 多代理开发框架与配套 Runtime：ReAct 代理、工具调用、对话状态与记忆、多代理管道编排、RAG、评估与 Studio；Runtime 提供沙箱化工具执行与生产部署，可部署到 Model Studio 应用平台或 ACS 容器集群。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9531,6 +9537,21 @@
 | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | 集成 | PR Steward 不批准、不合并 PR 的权限边界 | Official public documentation entry wired to existing anchor |
 | PermissionBoundary | instance_of | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | None |
 | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | 受边界约束 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official public documentation entry wired to existing anchor |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 百炼托管向量与重排序模型服务 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 百炼托管语音识别/合成/实时对话模型服务 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 百炼托管全模态模型服务 |
+| Alibaba Cloud Model Studio · Qwen | offers | Alibaba Cloud Model Studio (Bailian) Console | 百炼控制台产品通道 |
+| Alibaba Cloud Model Studio · Qwen | offers | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | DashScope Node.js 官方 SDK |
+| Alibaba Cloud Model Studio · Qwen | offers | AgentScope Multi-Agent Framework & Runtime (Alibaba) | AgentScope 开源多代理框架与 Runtime |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 向量/重排序服务支撑百炼模型应用的检索与 RAG |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 语音模型家族接入百炼模型服务体系 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 全模态模型接入百炼模型服务体系 |
+| Alibaba Cloud Model Studio (Bailian) Console | 集成 | Qwen Model Service on DashScope / Model Studio | 控制台调试与部署对接 DashScope / Model Studio 模型服务 |
+| DashScope Python SDK (`dashscope`) | 集成 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | DashScope 官方多语言客户端 SDK 并列 |
+| DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | Node.js SDK 经 DashScope 端点连接百炼模型服务 |
+| DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | RealtimeClient / SpeechSynthesizer 对接语音模型家族 |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 依赖 | Qwen Model Service on DashScope / Model Studio | AgentScope 适配层可对接 DashScope Qwen 模型服务 |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 集成 | Qwen-Agent Framework | 两个阿里代理框架并列；AgentScope 偏多代理编排与 Runtime，Qwen-Agent 偏 Qwen 模型工具调用 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
