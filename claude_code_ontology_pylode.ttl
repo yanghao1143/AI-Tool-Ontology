@@ -4233,14 +4233,39 @@ cc:doc_headless_system_init_event_session_metadata a cc:Capability ;
     cc:rel_exposes cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
 
-cc:doc_hook_common_handler_fields a cc:HookEvent ;
-    rdfs:label "Hook 处理器公共字段（Common fields）" ;
-    rdfs:comment "各类 Hook 处理器共享配置字段，与命令、HTTP、MCP 工具、提示/代理等特定字段分开；公共字段描述事件匹配、处理器位置与执行控制等通用配置。" ;
-    cc:attribute_area "hook-configuration" ;
-    cc:attribute_section "Common fields" ;
+cc:doc_hook_agent_based a cc:HookEvent ;
+    rdfs:label "Agent-based Hook（type: agent）：派生子代理多轮核查后返回 ok 决策" ;
+    rdfs:comment "Agent Hook（type: agent）类似 Prompt Hook，但派生一个可使用 Read、Grep、Glob 等工具的子代理检查文件或测试输出；子代理最多 50 回合后返回结构化 { ok: true/false } 决策，ok:false 按 Prompt Hook 的 continueOnBlock 阻塞处理。Agent Hook 默认超时 60 秒，无 continueOnBlock 字段，不支持 impossible 字段；行为实验性，生产流程优先命令 Hook。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_handler_kind "agent" ;
+    cc:attribute_max_agent_turns "50" ;
+    cc:attribute_origin "official-doc" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
+    cc:note_exposes "Agent Hook 处理器类型挂到处理器类型锚点" ;
+    cc:note_integrates_with "Agent Hook 与 Prompt Hook 共用处理器字段描述" ;
+    cc:rel_exposes cc:hook_handler_types ;
+    cc:rel_integrates_with cc:doc_hook_prompt_agent_handler_fields ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_async_background a cc:Capability ;
+    rdfs:label "async / asyncRewake 后台 Hook：不阻塞主流程，超时不被强制取消" ;
+    rdfs:comment "命令 Hook 的 async 为 true 时后台运行、不阻塞事件流程；asyncRewake 在后台运行并在退出码 2 时唤醒 Claude，其 stderr（stderr 为空时取 stdout）作为系统提醒展示。后台 Hook 不受普通超时取消约束；需要在失败时阻断动作的 Hook 不应使用 async。SessionStart/Setup 的 mcp_tool Hook 在 MCP 客户端上下文就绪前被跳过并记入调试日志。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_fields "['async', 'asyncRewake']" ;
+    cc:attribute_origin "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "后台 async Hook 形态挂到 Hook 处理器类型锚点" ;
     cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_debug_log a cc:Capability ;
+    rdfs:label "Hook 调试日志：--debug / --debug-file 记录运行状态、耗时与匹配细节" ;
+    rdfs:comment "Hook 执行细节写入调试日志；claude --debug 记录到 ~/.claude/debug/<session-id>.txt，--debug-file 指定已知路径，--debug 不向终端打印。命令 Hook 结束后留下事件名、匹配工具、命令、来源插件、运行结果与耗时行；CLAUDE_CODE_DEBUG_LOG_LEVEL=verbose 可查看 matcher 计数与查询匹配等额外日志行。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_origin "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Hook 调试日志挂到 Hook 生命周期锚点" ;
+    cc:rel_integrates_with cc:hook_lifecycle ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_hook_determinism_vs_skill_interpretation a cc:HookEvent ;
@@ -4263,12 +4288,58 @@ cc:doc_hook_disable_all_hooks_managed_hierarchy a cc:SecurityBoundary ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/settings" .
 
-cc:doc_hook_locations_settings_project_plugin_and_skill_scope a cc:HookEvent ;
-    rdfs:label "Hook configuration locations span settings files, plugins and skill/subagent frontmatter" ;
-    rdfs:comment "Hooks 在 JSON 设置文件中定义；插件与技能/子代理 frontmatter 也可按同一格式声明。云端会话不读取本地用户设置；自托管环境运行操作员播种的 Runner 主机钩子及受管设置文件中的钩子。" ;
+cc:doc_hook_exec_shell_form a cc:Capability ;
+    rdfs:label "命令 Hook 的 exec 形式（args 直派）与 shell 形式（命令字符串经 shell 解析）" ;
+    rdfs:comment "命令 Hook 在设置 args 时为 exec 形式：command 解析为 PATH 可执行文件，args 作为参数向量直接派生，不经 shell；路径占位符逐元素原样替换，特殊字符透传。省略 args 时为 shell 形式：命令字符串经 sh -c（macOS/Linux）、Git Bash（Windows）或 PowerShell 运行，shell 负责分词、变量展开与管道、重定向、通配符。引用路径占位符时应设置 args。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_handler_kind "command" ;
+    cc:attribute_origin "official-doc" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_matcher_group ;
+    cc:note_integrates_with "命令 Hook exec/shell 形式挂到 Hook 处理器类型锚点" ;
+    cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_fallback_working_dir a cc:Capability ;
+    rdfs:label "Hook 处理器工作目录回退链（会话目录 → 项目根 → 家目录 → 临时目录）" ;
+    rdfs:comment "Hook 处理器在当前目录运行并继承 Claude Code 环境；若当前目录已不存在（如被另一 shell 删除的 worktree 或临时目录），命令 Hook 按会话启动目录、项目根、家目录、系统临时目录的顺序取第一个仍存在的目录运行；回退目录名写入调试日志警告。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_origin "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Hook 工作目录回退链挂到 Hook 生命周期锚点" ;
+    cc:rel_integrates_with cc:hook_lifecycle ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_once_field a cc:Capability ;
+    rdfs:label "Hook `once` 字段：首次成功运行后自动移除" ;
+    rdfs:comment "Hook 处理器公共字段 once：true 时 Claude Code 在首次成功运行后移除该 Hook；运行失败、退出码 2 阻塞或超时则保留，下一匹配事件再次运行。该字段仅在技能 frontmatter 声明的 Hook 上生效，settings 文件与代理 frontmatter 中被忽略。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_field "once" ;
+    cc:attribute_origin "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "once 公共字段挂到 Hook 处理器公共字段锚点" ;
+    cc:rel_integrates_with cc:doc_hook_common_handler_fields ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_powershell_handler a cc:Capability ;
+    rdfs:label "PowerShell Hook 处理器：shell 字段与 matcher 的 Bash|PowerShell 覆盖规则" ;
+    rdfs:comment "Hook 的 shell 字段接受 bash 或 powershell；Windows 未装 Git Bash 时默认 powershell，Hook 直接派生 PowerShell，不依赖 CLAUDE_CODE_USE_POWERSHELL_TOOL；设置 args 时忽略 shell 字段。matcher Bash|PowerShell 同时覆盖 Bash 与 PowerShell 工具；单个 if 规则只命名一个工具，Bash 与 PowerShell 命令需各自一个处理器。无 Git Bash 时 shell 形式 Hook 可能失败，onFailure 与 shell:powershell 可固定阻断行为。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_origin "official-doc" ;
+    cc:attribute_shell "['bash', 'powershell']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "PowerShell 处理器形态挂到 Hook 处理器类型锚点" ;
+    cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_prompt_based a cc:HookEvent ;
+    rdfs:label "Prompt-based Hook（type: prompt）：单轮模型评估返回 JSON 决策" ;
+    rdfs:comment "Prompt Hook（type: prompt）把 Hook 输入提示发给 Claude 模型做单轮评估，模型以 JSON 返回决策；与 Agent Hook 并列于命令、HTTP、MCP 工具处理器之外。默认超时 30 秒；支持的事件集合与 Agent Hook 相同，PermissionRequest 除外。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_handler_kind "prompt" ;
+    cc:attribute_origin "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "Prompt Hook 处理器类型挂到处理器类型锚点" ;
+    cc:rel_exposes cc:hook_handler_types ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_hook_session_start_persist_env_file a cc:Capability ;
@@ -4280,6 +4351,29 @@ cc:doc_hook_session_start_persist_env_file a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_skill_hook_source_limit a cc:Capability ;
+    rdfs:label "技能 Hook 来源上限：单来源 1,024 个 Hook，matcher 合计 16,384 字符" ;
+    rdfs:comment "v2.1.304 起，每个技能来源（项目技能、个人技能目录、各插件）在单会话内独立计数；同一来源最多注册 1,024 个 Hook，其 matcher 字符合计最多 16,384 字符（同一 matcher 下多个 Hook 按每个 Hook 各计一次）。超限技能不再注册其 Hook；调试日志以 registers none of its hooks 指向超限技能。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_limit_hooks "1024" ;
+    cc:attribute_limit_matcher_chars "16384" ;
+    cc:attribute_origin "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "技能 Hook 来源上限受 Hook 配置位置与来源划分边界约束" ;
+    cc:rel_constrained_by cc:doc_hook_locations_settings_project_plugin_and_skill_scope ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_status_message_field a cc:Capability ;
+    rdfs:label "Hook `statusMessage` 运行时自定义提示文案字段" ;
+    rdfs:comment "Hook 处理器公共字段 statusMessage：Hook 运行期间展示的自定义 spinner 提示消息，替代默认运行文案；属于展示层配置，不影响 Hook 决策结果。" ;
+    cc:attribute_area "hooks" ;
+    cc:attribute_field "statusMessage" ;
+    cc:attribute_origin "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "statusMessage 公共字段挂到 Hook 处理器公共字段锚点" ;
+    cc:rel_integrates_with cc:doc_hook_common_handler_fields ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_hook_updated_input_validation a cc:HookEvent ;
@@ -32107,21 +32201,19 @@ cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
     cc:rel_integrates_with cc:hook_decision_output_format_compat ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:doc_hook_locations_settings_project_plugin_and_skill_scope a cc:HookEvent ;
+    rdfs:label "Hook configuration locations span settings files, plugins and skill/subagent frontmatter" ;
+    rdfs:comment "Hooks 在 JSON 设置文件中定义；插件与技能/子代理 frontmatter 也可按同一格式声明。云端会话不读取本地用户设置；自托管环境运行操作员播种的 Runner 主机钩子及受管设置文件中的钩子。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:hook_matcher_group ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
 cc:doc_hook_matcher_array_case_sensitive_boundary a cc:PermissionBoundary ;
     rdfs:label "Hook matcher must be one string, not an array; tool-name matching is case-sensitive and uses capitalized Bash, Edit, Write or Read" ;
     rdfs:comment "Official debug-your-configuration documentation: a hook matcher must be a single string; an array under PreToolUse, PermissionRequest, or PreSkillShellCommand invalidates that file's other hooks. Matching is case-sensitive, so tool names are capitalized such as Bash, Edit, Write, and Read. On versions before v2.1.191, comma separators in matchers fall through to regex evaluation." ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/debug-your-config.md" .
-
-cc:doc_hook_prompt_agent_handler_fields a cc:HookEvent ;
-    rdfs:label "Prompt / Agent Hook 处理器字段" ;
-    rdfs:comment "提示型与代理型 Hook 的专用字段分组，用于描述提示或子代理处理器如何参与 Hook 事件；其专用字段与命令/HTTP/MCP 工具字段区分。" ;
-    cc:attribute_area "hook-configuration" ;
-    cc:attribute_section "Prompt and agent hook fields" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_handler_types ;
-    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_hook_session_start_reload_skills a cc:Capability ;
     rdfs:label "SessionStart Hook 返回 reloadSkills 后重扫技能目录" ;
@@ -38883,6 +38975,26 @@ cc:doc_headless_subagent_stream_parent_tool_use_id a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
     cc:source "https://code.claude.com/docs/en/headless" .
 
+cc:doc_hook_common_handler_fields a cc:HookEvent ;
+    rdfs:label "Hook 处理器公共字段（Common fields）" ;
+    rdfs:comment "各类 Hook 处理器共享配置字段，与命令、HTTP、MCP 工具、提示/代理等特定字段分开；公共字段描述事件匹配、处理器位置与执行控制等通用配置。" ;
+    cc:attribute_area "hook-configuration" ;
+    cc:attribute_section "Common fields" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_prompt_agent_handler_fields a cc:HookEvent ;
+    rdfs:label "Prompt / Agent Hook 处理器字段" ;
+    rdfs:comment "提示型与代理型 Hook 的专用字段分组，用于描述提示或子代理处理器如何参与 Hook 事件；其专用字段与命令/HTTP/MCP 工具字段区分。" ;
+    cc:attribute_area "hook-configuration" ;
+    cc:attribute_section "Prompt and agent hook fields" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
 cc:doc_http_hook_endpoint a cc:HookEvent ;
     rdfs:label "HTTP Hook 远端端点处理器（HTTP hooks）" ;
     rdfs:comment "Hook 处理器可指向 HTTP 端点；该通道与命令、MCP 工具、提示或子代理处理器并列，由 Hook 生命周期事件触发，请求与响应按 Hook 输入输出格式处理。" ;
@@ -41709,13 +41821,6 @@ cc:feat_plugin_optional_dependencies a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/changelog?version=2.1.332" .
 
-cc:hook_handler_types a cc:Capability ;
-    rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
-    rdfs:comment "命中匹配组后运行的处理器形态；命令经 stdin 收 JSON 输入，HTTP 经 POST 请求体；处理器可检查输入、采取动作并返回决策" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_matcher_group .
-
 cc:hook_session_end a cc:HookEvent ;
     rdfs:label "SessionEnd 会话结束事件" ;
     rdfs:comment "会话结束时触发的每会话级 Hook；可衔接 transcript 归档与结束原因分类；不属于可阻断已发生动作的事件。" ;
@@ -42439,6 +42544,13 @@ cc:doc_otel_signal_exporters a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
+
+cc:hook_handler_types a cc:Capability ;
+    rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
+    rdfs:comment "命中匹配组后运行的处理器形态；命令经 stdin 收 JSON 输入，HTTP 经 POST 请求体；处理器可检查输入、采取动作并返回决策" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:hook_matcher_group .
 
 cc:model_qwen_series a cc:ModelService ;
     rdfs:label "Qwen Model Service on DashScope / Model Studio" ;
@@ -43398,20 +43510,6 @@ cc:ci_code_review_service a cc:CIIntegration ;
         cc:wf_pull_request ;
     cc:source "https://code.claude.com/docs/en/code-review" .
 
-cc:hook_lifecycle a cc:Capability ;
-    rdfs:label "Hooks 生命周期钩子" ;
-    rdfs:comment "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。" ;
-    cc:licenseStatus "configuration-hooks" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "",
-        "2.1.332: freeze and runaway memory use fixed when a hook prints output without end." ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_exposes cc:change_hooks_single_list_grouped_by_event ;
-    cc:rel_integrates_with cc:entry_2_1_332_hook_missing_end_output_freeze_memory,
-        cc:fix_hook_detail_screen_pronoun_label ;
-    cc:source "https://code.claude.com/docs/en/hooks" .
-
 cc:feat_auto_mode_default_start a cc:PermissionMode ;
     rdfs:label "未配置权限模式时终端/VS Code 默认进入 auto mode" ;
     rdfs:comment "交互终端与 VS Code 会话在未配置权限模式时，各计划与提供商下默认以 auto mode 启动；permissions.defaultMode 仍可覆盖该默认。" ;
@@ -43436,6 +43534,20 @@ cc:tool_web_fetch a cc:Tool ;
         cc:entry_2_1_332_pasted_image_link_relative_path_enter,
         cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
         cc:fix_sdk_priority_now_keeps_background_fetch .
+
+cc:hook_lifecycle a cc:Capability ;
+    rdfs:label "Hooks 生命周期钩子" ;
+    rdfs:comment "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。" ;
+    cc:licenseStatus "configuration-hooks" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "",
+        "2.1.332: freeze and runaway memory use fixed when a hook prints output without end." ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_exposes cc:change_hooks_single_list_grouped_by_event ;
+    cc:rel_integrates_with cc:entry_2_1_332_hook_missing_end_output_freeze_memory,
+        cc:fix_hook_detail_screen_pronoun_label ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:ctx_session_transcript a cc:Capability ;
     rdfs:label "会话记录与上下文衔接" ;
@@ -44851,11 +44963,13 @@ cc:HookEvent a owl:Class ;
         cc:doc_agent_hook_timeout_turns_no_continue_on_block,
         cc:doc_agent_view_notification_hook_agent_input_completed,
         cc:doc_feature_hook_mcp_composition,
+        cc:doc_hook_agent_based,
         cc:doc_hook_common_handler_fields,
         cc:doc_hook_determinism_vs_skill_interpretation,
         cc:doc_hook_io_exit_code_contract,
         cc:doc_hook_locations_settings_project_plugin_and_skill_scope,
         cc:doc_hook_prompt_agent_handler_fields,
+        cc:doc_hook_prompt_based,
         cc:doc_hook_timeout_budget,
         cc:doc_hook_updated_input_validation,
         cc:doc_http_hook_endpoint,
@@ -46818,8 +46932,16 @@ cc:Capability a owl:Class ;
         cc:doc_headless_plugin_mcp_load_failure_system_init_detection,
         cc:doc_headless_sigterm_exit_143_turn_state,
         cc:doc_headless_system_init_event_session_metadata,
+        cc:doc_hook_async_background,
+        cc:doc_hook_debug_log,
+        cc:doc_hook_exec_shell_form,
+        cc:doc_hook_fallback_working_dir,
+        cc:doc_hook_once_field,
+        cc:doc_hook_powershell_handler,
         cc:doc_hook_session_start_persist_env_file,
         cc:doc_hook_session_start_reload_skills,
+        cc:doc_hook_skill_hook_source_limit,
+        cc:doc_hook_status_message_field,
         cc:doc_install_login_troubleshooting_diagnostic_checks,
         cc:doc_interrupt_and_queued_steering,
         cc:doc_large_codebase_layered_claude_md_scope_skills_worktrees,

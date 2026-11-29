@@ -4491,6 +4491,16 @@
 | entry_2_1_332_cloud_refused_default_model_available_list | 模型与托管服务 | 云端拒绝默认模型且 availableModels 未强制时会话不再失败 | official-document-derived-entry | 云端拒绝默认模型、且 availableModels 列表未强制约束时，会话不再因列表未命名该模型或同族旧版而失败。 |
 | entry_2_1_332_stats_large_transcript_keys_lag | 核心能力 | 大 transcript 下 /stats 按键延迟与语言服务器 stderr 刷屏修复 | official-document-derived-entry | 读取大型会话 transcript 时按键延迟数秒的问题修复；对话框关闭后以及调试日志开启且语言服务器刷屏 stderr 时同样适用。 |
 | entry_2_1_332_ctrlc_background_agent_unread_report | 核心能力 | 后台代理有未读子代理报告时 Ctrl+C 不再开新回合/双按无法退出 | official-document-derived-entry | 停止的后台代理存在未读子代理报告时，提示处 Ctrl+C 不再开启新回合，双按 Ctrl+C 也能正常退出。 |
+| doc_hook_once_field | 核心能力 | Hook `once` 字段：首次成功运行后自动移除 | official-public-docs-derived | Hook 处理器公共字段 once：true 时 Claude Code 在首次成功运行后移除该 Hook；运行失败、退出码 2 阻塞或超时则保留，下一匹配事件再次运行。该字段仅在技能 frontmatter 声明的 Hook 上生效，settings 文件与代理 frontmatter 中被忽略。 |
+| doc_hook_status_message_field | 核心能力 | Hook `statusMessage` 运行时自定义提示文案字段 | official-public-docs-derived | Hook 处理器公共字段 statusMessage：Hook 运行期间展示的自定义 spinner 提示消息，替代默认运行文案；属于展示层配置，不影响 Hook 决策结果。 |
+| doc_hook_fallback_working_dir | 核心能力 | Hook 处理器工作目录回退链（会话目录 → 项目根 → 家目录 → 临时目录） | official-public-docs-derived | Hook 处理器在当前目录运行并继承 Claude Code 环境；若当前目录已不存在（如被另一 shell 删除的 worktree 或临时目录），命令 Hook 按会话启动目录、项目根、家目录、系统临时目录的顺序取第一个仍存在的目录运行；回退目录名写入调试日志警告。 |
+| doc_hook_skill_hook_source_limit | 核心能力 | 技能 Hook 来源上限：单来源 1,024 个 Hook，matcher 合计 16,384 字符 | official-public-docs-derived | v2.1.304 起，每个技能来源（项目技能、个人技能目录、各插件）在单会话内独立计数；同一来源最多注册 1,024 个 Hook，其 matcher 字符合计最多 16,384 字符（同一 matcher 下多个 Hook 按每个 Hook 各计一次）。超限技能不再注册其 Hook；调试日志以 registers none of its hooks 指向超限技能。 |
+| doc_hook_exec_shell_form | 核心能力 | 命令 Hook 的 exec 形式（args 直派）与 shell 形式（命令字符串经 shell 解析） | official-public-docs-derived | 命令 Hook 在设置 args 时为 exec 形式：command 解析为 PATH 可执行文件，args 作为参数向量直接派生，不经 shell；路径占位符逐元素原样替换，特殊字符透传。省略 args 时为 shell 形式：命令字符串经 sh -c（macOS/Linux）、Git Bash（Windows）或 PowerShell 运行，shell 负责分词、变量展开与管道、重定向、通配符。引用路径占位符时应设置 args。 |
+| doc_hook_async_background | 核心能力 | async / asyncRewake 后台 Hook：不阻塞主流程，超时不被强制取消 | official-public-docs-derived | 命令 Hook 的 async 为 true 时后台运行、不阻塞事件流程；asyncRewake 在后台运行并在退出码 2 时唤醒 Claude，其 stderr（stderr 为空时取 stdout）作为系统提醒展示。后台 Hook 不受普通超时取消约束；需要在失败时阻断动作的 Hook 不应使用 async。SessionStart/Setup 的 mcp_tool Hook 在 MCP 客户端上下文就绪前被跳过并记入调试日志。 |
+| doc_hook_prompt_based | HookEvent | Prompt-based Hook（type: prompt）：单轮模型评估返回 JSON 决策 | official-public-docs-derived | Prompt Hook（type: prompt）把 Hook 输入提示发给 Claude 模型做单轮评估，模型以 JSON 返回决策；与 Agent Hook 并列于命令、HTTP、MCP 工具处理器之外。默认超时 30 秒；支持的事件集合与 Agent Hook 相同，PermissionRequest 除外。 |
+| doc_hook_agent_based | HookEvent | Agent-based Hook（type: agent）：派生子代理多轮核查后返回 ok 决策 | official-public-docs-derived | Agent Hook（type: agent）类似 Prompt Hook，但派生一个可使用 Read、Grep、Glob 等工具的子代理检查文件或测试输出；子代理最多 50 回合后返回结构化 { ok: true/false } 决策，ok:false 按 Prompt Hook 的 continueOnBlock 阻塞处理。Agent Hook 默认超时 60 秒，无 continueOnBlock 字段，不支持 impossible 字段；行为实验性，生产流程优先命令 Hook。 |
+| doc_hook_debug_log | 核心能力 | Hook 调试日志：--debug / --debug-file 记录运行状态、耗时与匹配细节 | official-public-docs-derived | Hook 执行细节写入调试日志；claude --debug 记录到 ~/.claude/debug/<session-id>.txt，--debug-file 指定已知路径，--debug 不向终端打印。命令 Hook 结束后留下事件名、匹配工具、命令、来源插件、运行结果与耗时行；CLAUDE_CODE_DEBUG_LOG_LEVEL=verbose 可查看 matcher 计数与查询匹配等额外日志行。 |
+| doc_hook_powershell_handler | 核心能力 | PowerShell Hook 处理器：shell 字段与 matcher 的 Bash|PowerShell 覆盖规则 | official-public-docs-derived | Hook 的 shell 字段接受 bash 或 powershell；Windows 未装 Git Bash 时默认 powershell，Hook 直接派生 PowerShell，不依赖 CLAUDE_CODE_USE_POWERSHELL_TOOL；设置 args 时忽略 shell 字段。matcher Bash/PowerShell 同时覆盖 Bash 与 PowerShell 工具；单个 if 规则只命名一个工具，Bash 与 PowerShell 命令需各自一个处理器。无 Git Bash 时 shell 形式 Hook 可能失败，onFailure 与 shell:powershell 可固定阻断行为。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13678,6 +13688,17 @@
 | 云端拒绝默认模型且 availableModels 未强制时会话不再失败 | 依赖 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
 | 大 transcript 下 /stats 按键延迟与语言服务器 stderr 刷屏修复 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
 | 后台代理有未读子代理报告时 Ctrl+C 不再开新回合/双按无法退出 | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Hook `once` 字段：首次成功运行后自动移除 | 集成 | Hook 处理器公共字段（Common fields） | once 公共字段挂到 Hook 处理器公共字段锚点 |
+| Hook `statusMessage` 运行时自定义提示文案字段 | 集成 | Hook 处理器公共字段（Common fields） | statusMessage 公共字段挂到 Hook 处理器公共字段锚点 |
+| Hook 处理器工作目录回退链（会话目录 → 项目根 → 家目录 → 临时目录） | 集成 | Hooks 生命周期钩子 | Hook 工作目录回退链挂到 Hook 生命周期锚点 |
+| 技能 Hook 来源上限：单来源 1,024 个 Hook，matcher 合计 16,384 字符 | 受边界约束 | Hook configuration locations span settings files, plugins and skill/subagent frontmatter | 技能 Hook 来源上限受 Hook 配置位置与来源划分边界约束 |
+| 命令 Hook 的 exec 形式（args 直派）与 shell 形式（命令字符串经 shell 解析） | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 命令 Hook exec/shell 形式挂到 Hook 处理器类型锚点 |
+| async / asyncRewake 后台 Hook：不阻塞主流程，超时不被强制取消 | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | 后台 async Hook 形态挂到 Hook 处理器类型锚点 |
+| Prompt-based Hook（type: prompt）：单轮模型评估返回 JSON 决策 | 暴露能力 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | Prompt Hook 处理器类型挂到处理器类型锚点 |
+| Agent-based Hook（type: agent）：派生子代理多轮核查后返回 ok 决策 | 暴露能力 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | Agent Hook 处理器类型挂到处理器类型锚点 |
+| Agent-based Hook（type: agent）：派生子代理多轮核查后返回 ok 决策 | 集成 | Prompt / Agent Hook 处理器字段 | Agent Hook 与 Prompt Hook 共用处理器字段描述 |
+| Hook 调试日志：--debug / --debug-file 记录运行状态、耗时与匹配细节 | 集成 | Hooks 生命周期钩子 | Hook 调试日志挂到 Hook 生命周期锚点 |
+| PowerShell Hook 处理器：shell 字段与 matcher 的 Bash|PowerShell 覆盖规则 | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | PowerShell 处理器形态挂到 Hook 处理器类型锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
