@@ -60819,6 +60819,391 @@
         "package": "google-antigravity",
         "framework": "Antigravity"
       }
+    },
+    {
+      "id": "env_async_agent_stall_timeout_ms",
+      "class": "Capability",
+      "label": "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS 异步代理停滞超时（含 Workflow 外子代理）",
+      "license_status": "configuration-documentation",
+      "summary": "官方文档：设置异步代理停滞判定超时；该超时同样适用于 Workflow 之外的子代理，用于代理长时间无进展时触发停滞处理而非无限挂起。边界：只约束停滞等待，不改变代理权限或上下文隔离。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_max_web_searches_per_session",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 每会话 WebSearch 调用次数上限",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：会话级 WebSearch 工具调用次数上限（默认 200，可用该变量调整），用于阻止失控的搜索循环。边界：只约束搜索调用次数，不限制 WebFetch 抓取。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_web_search_refills_per_hour",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR WebSearch 预算按小时补充速率",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：交互会话 WebSearch 预算随时间补充（默认 100 次/小时）；该变量设置补充速率，置 0 关闭补充。边界：与每会话次数上限配合，不改变搜索结果来源。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_enable_stream_watchdog",
+      "class": "Capability",
+      "label": "CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：响应流在 5 分钟内未产生任何事件时中止并重试；置 0 关闭。用于检测流冻结/挂起，避免请求无限等待。边界：只覆盖流式响应事件空闲判定，不约束工具执行超时。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_stream_first_byte_timeout_ms",
+      "class": "Capability",
+      "label": "CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：流式响应首字节到达超时阈值；修复该变量在 Claude apps 网关会话中被忽略的问题。边界：与空闲超时分别约束首包与后续事件。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_goal_checkin_minutes",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_GOAL_CHECKIN_MINUTES /goal 长时间运行检查间隔（分钟）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：运行超过 30 分钟的目标任务由 Claude 主动检查进度，而非无限等待；置 0 退出该检查。边界：只约束长时间目标任务的检查节奏，不改变退出条件判定。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_disable_auto_memory",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关",
+      "license_status": "configuration-documentation",
+      "summary": "官方 memory 文档：置 1 通过环境变量关闭 Auto Memory 自动记忆。边界：只关闭自动记忆写入，不删除已有记忆文件，也不影响手动读取记忆。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_memory_stores",
+      "class": "Capability",
+      "label": "CLAUDE_MEMORY_STORES 已挂载团队记忆存储清单",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：远程会话中挂载的团队记忆存储（memory stores）配置；修复远程会话无法检索已挂载团队记忆存储的问题。边界：只声明记忆存储挂载，不等同于本地记忆文件。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_tool_memory_limit",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_TOOL_MEMORY_LIMIT Linux Bash 工具命令内存 cgroup 上限",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：可选的 Bash 工具命令内存 cgroup 支持（Linux），使失控的构建进程无法占满内存导致会话停滞。边界：仅适用 Linux 工具命令，不约束模型上下文内存。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_script_caps",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_SCRIPT_CAPS 每会话脚本调用次数上限",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：配合子进程环境隔离，限制每会话脚本调用次数；用于约束脚本类工具的重复派生。边界：只计数脚本调用，不限制普通 Bash 命令。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_max_retries",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_MAX_RETRIES 瞬时错误重试次数上限",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：非容量类瞬时错误的重试次数上限（重试计数提升至 300，并解除原先 15 的上限约束）。边界：只约束瞬时错误重试，不覆盖 429/529 容量看门狗等待。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_resume_interrupted_turn",
+      "class": "Session",
+      "label": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN 恢复时续跑被中断回合开关",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：会话恢复时是否重跑被中断的回合；修复 Hook continue:false 停止的回合被该变量重新执行的问题。边界：只影响恢复路径的回合重跑，不改变正常完成回合。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_resume_interrupted_turn_max_age_ms",
+      "class": "Session",
+      "label": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS 可续跑中断回合的最大年龄（毫秒）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：会话迁移到新 runner 时，超过该年龄的未完成工具调用回合不再续跑。边界：与中断回合开关配合，只约束旧回合恢复时限。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_runner_session_uuid",
+      "class": "Session",
+      "label": "CLAUDE_RUNNER_SESSION_UUID 自托管 Runner 会话 UUID 注入",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：自托管 runner 会话与其检出目录同时设置该会话 UUID；用于 runner 会话标识与关联。边界：标识变量，不携带凭证内容。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_runner_correlation_id",
+      "class": "Session",
+      "label": "CLAUDE_RUNNER_CORRELATION_ID spawn-runner 钩子关联 ID 注入",
+      "license_status": "configuration-documentation",
+      "summary": "官方 CLI 参考：使用 --environment 时，将关联 ID 作为 CLAUDE_RUNNER_CORRELATION_ID 传入 spawn-runner 钩子环境；要求 Claude Code v2.1.328 及以上。边界：仅传递关联标识。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_runner_spawn_reason",
+      "class": "Session",
+      "label": "CLAUDE_RUNNER_SPAWN_REASON Runner 派生原因注入 spawn-runner 钩子",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：编排器 spawn-runner 钩子环境中加入派生原因（例如 runner 类型），说明 Anthropic 为何发送该请求。边界：只记录派生原因，不控制派生决策。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_gateway_log_format",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_GATEWAY_LOG_FORMAT Claude apps 网关日志格式（json）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：网关日志行设为 JSON（含 severity、time、message），供日志采集系统解析。边界：只改变日志输出格式，不改变网关路由或鉴权。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_gateway_proxy_is_egress_boundary",
+      "class": "SecurityBoundary",
+      "label": "CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：置 1 用于仅以前向代理为出口的 Claude apps 网关；所有出站请求经代理转交。边界：声明网络出口边界，不等同于鉴权或访问控制策略。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_plugin_data",
+      "class": "Plugin",
+      "label": "CLAUDE_PLUGIN_DATA 插件持久状态目录变量（跨更新保留）",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：提供 ${CLAUDE_PLUGIN_DATA} 变量存放插件持久状态，插件更新后保留；卸载插件前会提示是否删除。边界：状态目录定位，不涉及插件代码执行授权。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_session_id_substitution",
+      "class": "Session",
+      "label": "CLAUDE_SESSION_ID 技能可用的当前会话 ID 字符串替换",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：为技能提供 ${CLAUDE_SESSION_ID} 字符串替换以访问当前会话 ID。边界：仅会话标识，不暴露会话历史内容。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_max_output_tokens",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_MAX_OUTPUT_TOKENS 网关模型输出 token 上限覆盖",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：在模型输出 token 更少的网关之后，将该变量设为对应输出上限，避免 max_tokens 报错。边界：只覆盖输出上限，不改变上下文窗口输入额度。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_disable_mcp_tasks",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog：置 1 关闭 MCP 任务（在 Bedrock、Vertex、Foundry、LLM 网关等场景下与遥测开关并列）。边界：只关闭 MCP 任务调度，不卸载已配置的 MCP 服务器。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_disable_bg_exit_handoff",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF 关闭后台任务退出移交",
+      "license_status": "configuration-documentation",
+      "summary": "官方 agent-view 文档：置 1 使后台任务随进程一并停止，不再把携带内容移交给后续会话。边界：只改变后台任务退出移交行为，不影响前台会话恢复。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "env_disable_agent_progress_summaries",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES 关闭子代理进度摘要",
+      "license_status": "configuration-documentation",
+      "summary": "官方 changelog（自 2.1.318）：置 1 关闭子代理进度摘要及其请求输出。边界：只抑制进度展示，不改变子代理执行结果回交。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "sdk_openai_go",
+      "class": "ClientSDK",
+      "label": "OpenAI Go API library (`openai-go`)",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "仓库 LICENSE、依赖与 README 声明以官方 GitHub 仓库为准；托管模型服务、API 配额与密钥不在 SDK 开源许可证覆盖范围内。",
+      "summary": "OpenAI 官方 Go API 库（模块 `github.com/openai/openai-go`），提供类型化客户端访问 OpenAI REST API（Responses、Chat Completions、Embeddings、Realtime 等接入面）。",
+      "sources": [
+        "https://github.com/openai/openai-go",
+        "https://pkg.go.dev/github.com/openai/openai-go"
+      ],
+      "attributes": {
+        "package": "github.com/openai/openai-go",
+        "runtime": "Go",
+        "license": "Apache-2.0",
+        "language": "Go"
+      }
+    },
+    {
+      "id": "sdk_openai_java",
+      "class": "ClientSDK",
+      "label": "OpenAI Java API library (`openai-java`)",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "仓库 LICENSE、Maven 构件与依赖声明以官方仓库与 Maven Central 元数据为准；托管模型服务条款另计。",
+      "summary": "OpenAI 官方 Java SDK（Maven 构件 `com.openai:openai-java`），提供类型化请求/响应对象访问 OpenAI REST API，适用于 JVM 后端应用。",
+      "sources": [
+        "https://github.com/openai/openai-java",
+        "https://central.sonatype.com/artifact/com.openai/openai-java"
+      ],
+      "attributes": {
+        "package": "com.openai:openai-java",
+        "runtime": "Java / JVM",
+        "license": "Apache-2.0",
+        "language": "Java"
+      }
+    },
+    {
+      "id": "sdk_openai_dotnet",
+      "class": "ClientSDK",
+      "label": "OpenAI .NET API library (`openai-dotnet`)",
+      "license_status": "mit-verify-repository-license",
+      "permissions": "仓库 LICENSE 与 NuGet 包元数据以官方仓库为准；API 调用条款、模型可用性与凭证不在 SDK 许可证覆盖范围内。",
+      "summary": "OpenAI 官方 .NET（C#）API 库，提供客户端访问 OpenAI REST API（含流式响应），面向 .NET 应用开发。",
+      "sources": [
+        "https://github.com/openai/openai-dotnet"
+      ],
+      "attributes": {
+        "runtime": ".NET / C#",
+        "license": "MIT",
+        "language": "C#"
+      }
+    },
+    {
+      "id": "sdk_openai_ruby",
+      "class": "ClientSDK",
+      "label": "OpenAI Ruby API library (`openai-ruby`)",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "仓库 LICENSE、gem 元数据与 Sorbet 类型声明以官方仓库与 RubyDoc 为准；托管服务条款另计。",
+      "summary": "OpenAI 官方 Ruby 库（gem `openai`，Ruby 3.3.0+），使用标准库 net/http 传输并附带连接池，提供类型化文档串、RBS 与 RBI 类型声明，访问 OpenAI REST API。",
+      "sources": [
+        "https://github.com/openai/openai-ruby",
+        "https://gemdocs.org/gems/openai"
+      ],
+      "attributes": {
+        "package": "openai",
+        "runtime": "Ruby 3.3.0+",
+        "license": "Apache-2.0",
+        "language": "Ruby"
+      }
+    },
+    {
+      "id": "repo_openai_go",
+      "class": "RepositoryArtifact",
+      "label": "openai/openai-go 官方 Go SDK 仓库",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "源码许可证与发布版本以官方仓库 LICENSE 与 Go 模块元数据为准。",
+      "summary": "OpenAI 官方 Go API 库源码仓库，承载 `openai-go` 模块的类型化客户端与 REST 接入面封装。",
+      "sources": [
+        "https://github.com/openai/openai-go"
+      ],
+      "attributes": {
+        "language": "Go",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "repo_openai_java",
+      "class": "RepositoryArtifact",
+      "label": "openai/openai-java 官方 Java SDK 仓库",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "源码许可证与 Maven Central 构件元数据以官方仓库为准。",
+      "summary": "OpenAI 官方 Java SDK 源码仓库，承载 `com.openai:openai-java` 的类型化请求/响应与客户端实现。",
+      "sources": [
+        "https://github.com/openai/openai-java"
+      ],
+      "attributes": {
+        "language": "Java",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "repo_openai_dotnet",
+      "class": "RepositoryArtifact",
+      "label": "openai/openai-dotnet 官方 .NET SDK 仓库",
+      "license_status": "mit-verify-repository-license",
+      "permissions": "源码许可证以官方仓库 LICENSE 为准。",
+      "summary": "OpenAI 官方 .NET SDK 源码仓库，承载 C# 客户端与流式响应封装实现。",
+      "sources": [
+        "https://github.com/openai/openai-dotnet"
+      ],
+      "attributes": {
+        "language": "C#",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "repo_openai_ruby",
+      "class": "RepositoryArtifact",
+      "label": "openai/openai-ruby 官方 Ruby SDK 仓库",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "源码许可证与 gem 发布元数据以官方仓库为准。",
+      "summary": "OpenAI 官方 Ruby SDK 源码仓库，承载 `openai` gem 的客户端、类型声明与连接池实现。",
+      "sources": [
+        "https://github.com/openai/openai-ruby"
+      ],
+      "attributes": {
+        "language": "Ruby",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "repo_openai_openapi",
+      "class": "RepositoryArtifact",
+      "label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "license_status": "mit-verify-repository-license",
+      "permissions": "规范仓库为 OpenAI 团队维护；外部贡献按官方 CONTRIBUTING 流程提交 issue，合并权限受限。规范定义接口契约，不等同于服务端实现许可证。",
+      "summary": "OpenAI 官方 OpenAPI 规范仓库，发布 OpenAI REST API 的机器可读接口契约；SDK 客户端类型模型由该规范生成。",
+      "sources": [
+        "https://github.com/openai/openai-openapi"
+      ],
+      "attributes": {
+        "artifact_kind": "api-specification",
+        "format": "OpenAPI 3.x"
+      }
     }
   ],
   "relations": [
@@ -142456,6 +142841,366 @@
       "target_label": "Vertex AI / Gemini Enterprise Agent Platform",
       "relation_label": "集成",
       "channel_or_note": "SDK 可通过 Vertex AI / Gemini Enterprise 配置接入企业平台。"
+    },
+    {
+      "source_id": "env_async_agent_stall_timeout_ms",
+      "source_label": "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS 异步代理停滞超时（含 Workflow 外子代理）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "sa_general",
+      "target_label": "General-purpose 通用子代理",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_max_web_searches_per_session",
+      "source_label": "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 每会话 WebSearch 调用次数上限",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_web_search",
+      "target_label": "WebSearch 网络搜索工具",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_web_search_refills_per_hour",
+      "source_label": "CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR WebSearch 预算按小时补充速率",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_web_search",
+      "target_label": "WebSearch 网络搜索工具",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_enable_stream_watchdog",
+      "source_label": "CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_retry_watchdog_max_wait_ms",
+      "target_label": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_stream_first_byte_timeout_ms",
+      "source_label": "CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_retry_watchdog_max_wait_ms",
+      "target_label": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_goal_checkin_minutes",
+      "source_label": "CLAUDE_CODE_GOAL_CHECKIN_MINUTES /goal 长时间运行检查间隔（分钟）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_task",
+      "target_label": "Task 任务清单工具组",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_disable_auto_memory",
+      "source_label": "CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "mem_auto_memory",
+      "target_label": "Auto Memory 自动记忆",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_memory_stores",
+      "source_label": "CLAUDE_MEMORY_STORES 已挂载团队记忆存储清单",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "mem_memory_md_index",
+      "target_label": "MEMORY.md 记忆索引文件",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_tool_memory_limit",
+      "source_label": "CLAUDE_CODE_TOOL_MEMORY_LIMIT Linux Bash 工具命令内存 cgroup 上限",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_shell",
+      "target_label": "Shell 执行 Bash / PowerShell / Monitor",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_script_caps",
+      "source_label": "CLAUDE_CODE_SCRIPT_CAPS 每会话脚本调用次数上限",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_shell",
+      "target_label": "Shell 执行 Bash / PowerShell / Monitor",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_max_retries",
+      "source_label": "CLAUDE_CODE_MAX_RETRIES 瞬时错误重试次数上限",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_retry_watchdog_max_wait_ms",
+      "target_label": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_resume_interrupted_turn",
+      "source_label": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN 恢复时续跑被中断回合开关",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_session_persistence",
+      "target_label": "--no-session-persistence 关闭会话落盘",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_resume_interrupted_turn_max_age_ms",
+      "source_label": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS 可续跑中断回合的最大年龄（毫秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_session_persistence",
+      "target_label": "--no-session-persistence 关闭会话落盘",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_runner_session_uuid",
+      "source_label": "CLAUDE_RUNNER_SESSION_UUID 自托管 Runner 会话 UUID 注入",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_runner_correlation_id",
+      "source_label": "CLAUDE_RUNNER_CORRELATION_ID spawn-runner 钩子关联 ID 注入",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_runner_spawn_reason",
+      "source_label": "CLAUDE_RUNNER_SPAWN_REASON Runner 派生原因注入 spawn-runner 钩子",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_gateway_log_format",
+      "source_label": "CLAUDE_CODE_GATEWAY_LOG_FORMAT Claude apps 网关日志格式（json）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_cmd_gateway",
+      "target_label": "claude gateway 自托管 Claude apps 网关服务",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_gateway_proxy_is_egress_boundary",
+      "source_label": "CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "cli_cmd_gateway",
+      "target_label": "claude gateway 自托管 Claude apps 网关服务",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_plugin_data",
+      "source_label": "CLAUDE_PLUGIN_DATA 插件持久状态目录变量（跨更新保留）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_session_id_substitution",
+      "source_label": "CLAUDE_SESSION_ID 技能可用的当前会话 ID 字符串替换",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_session_persistence",
+      "target_label": "--no-session-persistence 关闭会话落盘",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_max_output_tokens",
+      "source_label": "CLAUDE_CODE_MAX_OUTPUT_TOKENS 网关模型输出 token 上限覆盖",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_retry_watchdog_max_wait_ms",
+      "target_label": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_disable_mcp_tasks",
+      "source_label": "CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关",
+      "relation": "connects_via",
+      "relation_label": "经由连接",
+      "target_id": "tool_web",
+      "target_label": "WebFetch / WebSearch",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_disable_bg_exit_handoff",
+      "source_label": "CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF 关闭后台任务退出移交",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_task",
+      "target_label": "Task 任务清单工具组",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_disable_agent_progress_summaries",
+      "source_label": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES 关闭子代理进度摘要",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "sa_general",
+      "target_label": "General-purpose 通用子代理",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "sdk_openai_go",
+      "target_label": "OpenAI Go API library (`openai-go`)",
+      "channel_or_note": "OpenAI 提供官方 Go SDK"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "sdk_openai_java",
+      "target_label": "OpenAI Java API library (`openai-java`)",
+      "channel_or_note": "OpenAI 提供官方 Java SDK"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "sdk_openai_dotnet",
+      "target_label": "OpenAI .NET API library (`openai-dotnet`)",
+      "channel_or_note": "OpenAI 提供官方 .NET SDK"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "sdk_openai_ruby",
+      "target_label": "OpenAI Ruby API library (`openai-ruby`)",
+      "channel_or_note": "OpenAI 提供官方 Ruby SDK"
+    },
+    {
+      "source_id": "sdk_openai_go",
+      "source_label": "OpenAI Go API library (`openai-go`)",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_openai_go",
+      "target_label": "openai/openai-go 官方 Go SDK 仓库",
+      "channel_or_note": "Go SDK 挂接官方源码仓库"
+    },
+    {
+      "source_id": "repo_openai_go",
+      "source_label": "openai/openai-go 官方 Go SDK 仓库",
+      "relation": "implements",
+      "relation_label": "implements",
+      "target_id": "sdk_openai_go",
+      "target_label": "OpenAI Go API library (`openai-go`)",
+      "channel_or_note": "官方仓库实现 Go SDK"
+    },
+    {
+      "source_id": "sdk_openai_java",
+      "source_label": "OpenAI Java API library (`openai-java`)",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_openai_java",
+      "target_label": "openai/openai-java 官方 Java SDK 仓库",
+      "channel_or_note": "Java SDK 挂接官方源码仓库"
+    },
+    {
+      "source_id": "repo_openai_java",
+      "source_label": "openai/openai-java 官方 Java SDK 仓库",
+      "relation": "implements",
+      "relation_label": "implements",
+      "target_id": "sdk_openai_java",
+      "target_label": "OpenAI Java API library (`openai-java`)",
+      "channel_or_note": "官方仓库实现 Java SDK"
+    },
+    {
+      "source_id": "sdk_openai_dotnet",
+      "source_label": "OpenAI .NET API library (`openai-dotnet`)",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_openai_dotnet",
+      "target_label": "openai/openai-dotnet 官方 .NET SDK 仓库",
+      "channel_or_note": ".NET SDK 挂接官方源码仓库"
+    },
+    {
+      "source_id": "repo_openai_dotnet",
+      "source_label": "openai/openai-dotnet 官方 .NET SDK 仓库",
+      "relation": "implements",
+      "relation_label": "implements",
+      "target_id": "sdk_openai_dotnet",
+      "target_label": "OpenAI .NET API library (`openai-dotnet`)",
+      "channel_or_note": "官方仓库实现 .NET SDK"
+    },
+    {
+      "source_id": "sdk_openai_ruby",
+      "source_label": "OpenAI Ruby API library (`openai-ruby`)",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_openai_ruby",
+      "target_label": "openai/openai-ruby 官方 Ruby SDK 仓库",
+      "channel_or_note": "Ruby SDK 挂接官方源码仓库"
+    },
+    {
+      "source_id": "repo_openai_ruby",
+      "source_label": "openai/openai-ruby 官方 Ruby SDK 仓库",
+      "relation": "implements",
+      "relation_label": "implements",
+      "target_id": "sdk_openai_ruby",
+      "target_label": "OpenAI Ruby API library (`openai-ruby`)",
+      "channel_or_note": "官方仓库实现 Ruby SDK"
+    },
+    {
+      "source_id": "sdk_openai_go",
+      "source_label": "OpenAI Go API library (`openai-go`)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "repo_openai_openapi",
+      "target_label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "channel_or_note": "Go SDK 类型模型基于官方 OpenAPI 规范"
+    },
+    {
+      "source_id": "sdk_openai_java",
+      "source_label": "OpenAI Java API library (`openai-java`)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "repo_openai_openapi",
+      "target_label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "channel_or_note": "Java SDK 类型模型基于官方 OpenAPI 规范"
+    },
+    {
+      "source_id": "sdk_openai_dotnet",
+      "source_label": "OpenAI .NET API library (`openai-dotnet`)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "repo_openai_openapi",
+      "target_label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "channel_or_note": ".NET SDK 类型模型基于官方 OpenAPI 规范"
+    },
+    {
+      "source_id": "sdk_openai_ruby",
+      "source_label": "OpenAI Ruby API library (`openai-ruby`)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "repo_openai_openapi",
+      "target_label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "channel_or_note": "Ruby SDK 类型模型基于官方 OpenAPI 规范"
     }
   ],
   "instance_relations": [
@@ -224093,6 +224838,366 @@
       "target_label": "Vertex AI / Gemini Enterprise Agent Platform",
       "relation_label": "集成",
       "channel_or_note": "SDK 可通过 Vertex AI / Gemini Enterprise 配置接入企业平台。"
+    },
+    {
+      "source_id": "env_async_agent_stall_timeout_ms",
+      "source_label": "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS 异步代理停滞超时（含 Workflow 外子代理）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "sa_general",
+      "target_label": "General-purpose 通用子代理",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_max_web_searches_per_session",
+      "source_label": "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 每会话 WebSearch 调用次数上限",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_web_search",
+      "target_label": "WebSearch 网络搜索工具",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_web_search_refills_per_hour",
+      "source_label": "CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR WebSearch 预算按小时补充速率",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_web_search",
+      "target_label": "WebSearch 网络搜索工具",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_enable_stream_watchdog",
+      "source_label": "CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_retry_watchdog_max_wait_ms",
+      "target_label": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_stream_first_byte_timeout_ms",
+      "source_label": "CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_retry_watchdog_max_wait_ms",
+      "target_label": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_goal_checkin_minutes",
+      "source_label": "CLAUDE_CODE_GOAL_CHECKIN_MINUTES /goal 长时间运行检查间隔（分钟）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_task",
+      "target_label": "Task 任务清单工具组",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_disable_auto_memory",
+      "source_label": "CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "mem_auto_memory",
+      "target_label": "Auto Memory 自动记忆",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_memory_stores",
+      "source_label": "CLAUDE_MEMORY_STORES 已挂载团队记忆存储清单",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "mem_memory_md_index",
+      "target_label": "MEMORY.md 记忆索引文件",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_tool_memory_limit",
+      "source_label": "CLAUDE_CODE_TOOL_MEMORY_LIMIT Linux Bash 工具命令内存 cgroup 上限",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_shell",
+      "target_label": "Shell 执行 Bash / PowerShell / Monitor",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_script_caps",
+      "source_label": "CLAUDE_CODE_SCRIPT_CAPS 每会话脚本调用次数上限",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_shell",
+      "target_label": "Shell 执行 Bash / PowerShell / Monitor",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_max_retries",
+      "source_label": "CLAUDE_CODE_MAX_RETRIES 瞬时错误重试次数上限",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_retry_watchdog_max_wait_ms",
+      "target_label": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_resume_interrupted_turn",
+      "source_label": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN 恢复时续跑被中断回合开关",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_session_persistence",
+      "target_label": "--no-session-persistence 关闭会话落盘",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_resume_interrupted_turn_max_age_ms",
+      "source_label": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS 可续跑中断回合的最大年龄（毫秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_session_persistence",
+      "target_label": "--no-session-persistence 关闭会话落盘",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_runner_session_uuid",
+      "source_label": "CLAUDE_RUNNER_SESSION_UUID 自托管 Runner 会话 UUID 注入",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_runner_correlation_id",
+      "source_label": "CLAUDE_RUNNER_CORRELATION_ID spawn-runner 钩子关联 ID 注入",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_runner_spawn_reason",
+      "source_label": "CLAUDE_RUNNER_SPAWN_REASON Runner 派生原因注入 spawn-runner 钩子",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_gateway_log_format",
+      "source_label": "CLAUDE_CODE_GATEWAY_LOG_FORMAT Claude apps 网关日志格式（json）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_cmd_gateway",
+      "target_label": "claude gateway 自托管 Claude apps 网关服务",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_gateway_proxy_is_egress_boundary",
+      "source_label": "CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "cli_cmd_gateway",
+      "target_label": "claude gateway 自托管 Claude apps 网关服务",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_plugin_data",
+      "source_label": "CLAUDE_PLUGIN_DATA 插件持久状态目录变量（跨更新保留）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_session_id_substitution",
+      "source_label": "CLAUDE_SESSION_ID 技能可用的当前会话 ID 字符串替换",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cli_session_persistence",
+      "target_label": "--no-session-persistence 关闭会话落盘",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_max_output_tokens",
+      "source_label": "CLAUDE_CODE_MAX_OUTPUT_TOKENS 网关模型输出 token 上限覆盖",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_retry_watchdog_max_wait_ms",
+      "target_label": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_disable_mcp_tasks",
+      "source_label": "CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关",
+      "relation": "connects_via",
+      "relation_label": "经由连接",
+      "target_id": "tool_web",
+      "target_label": "WebFetch / WebSearch",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_disable_bg_exit_handoff",
+      "source_label": "CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF 关闭后台任务退出移交",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_task",
+      "target_label": "Task 任务清单工具组",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_disable_agent_progress_summaries",
+      "source_label": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES 关闭子代理进度摘要",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "sa_general",
+      "target_label": "General-purpose 通用子代理",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "sdk_openai_go",
+      "target_label": "OpenAI Go API library (`openai-go`)",
+      "channel_or_note": "OpenAI 提供官方 Go SDK"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "sdk_openai_java",
+      "target_label": "OpenAI Java API library (`openai-java`)",
+      "channel_or_note": "OpenAI 提供官方 Java SDK"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "sdk_openai_dotnet",
+      "target_label": "OpenAI .NET API library (`openai-dotnet`)",
+      "channel_or_note": "OpenAI 提供官方 .NET SDK"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "sdk_openai_ruby",
+      "target_label": "OpenAI Ruby API library (`openai-ruby`)",
+      "channel_or_note": "OpenAI 提供官方 Ruby SDK"
+    },
+    {
+      "source_id": "sdk_openai_go",
+      "source_label": "OpenAI Go API library (`openai-go`)",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_openai_go",
+      "target_label": "openai/openai-go 官方 Go SDK 仓库",
+      "channel_or_note": "Go SDK 挂接官方源码仓库"
+    },
+    {
+      "source_id": "repo_openai_go",
+      "source_label": "openai/openai-go 官方 Go SDK 仓库",
+      "relation": "implements",
+      "relation_label": "implements",
+      "target_id": "sdk_openai_go",
+      "target_label": "OpenAI Go API library (`openai-go`)",
+      "channel_or_note": "官方仓库实现 Go SDK"
+    },
+    {
+      "source_id": "sdk_openai_java",
+      "source_label": "OpenAI Java API library (`openai-java`)",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_openai_java",
+      "target_label": "openai/openai-java 官方 Java SDK 仓库",
+      "channel_or_note": "Java SDK 挂接官方源码仓库"
+    },
+    {
+      "source_id": "repo_openai_java",
+      "source_label": "openai/openai-java 官方 Java SDK 仓库",
+      "relation": "implements",
+      "relation_label": "implements",
+      "target_id": "sdk_openai_java",
+      "target_label": "OpenAI Java API library (`openai-java`)",
+      "channel_or_note": "官方仓库实现 Java SDK"
+    },
+    {
+      "source_id": "sdk_openai_dotnet",
+      "source_label": "OpenAI .NET API library (`openai-dotnet`)",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_openai_dotnet",
+      "target_label": "openai/openai-dotnet 官方 .NET SDK 仓库",
+      "channel_or_note": ".NET SDK 挂接官方源码仓库"
+    },
+    {
+      "source_id": "repo_openai_dotnet",
+      "source_label": "openai/openai-dotnet 官方 .NET SDK 仓库",
+      "relation": "implements",
+      "relation_label": "implements",
+      "target_id": "sdk_openai_dotnet",
+      "target_label": "OpenAI .NET API library (`openai-dotnet`)",
+      "channel_or_note": "官方仓库实现 .NET SDK"
+    },
+    {
+      "source_id": "sdk_openai_ruby",
+      "source_label": "OpenAI Ruby API library (`openai-ruby`)",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_openai_ruby",
+      "target_label": "openai/openai-ruby 官方 Ruby SDK 仓库",
+      "channel_or_note": "Ruby SDK 挂接官方源码仓库"
+    },
+    {
+      "source_id": "repo_openai_ruby",
+      "source_label": "openai/openai-ruby 官方 Ruby SDK 仓库",
+      "relation": "implements",
+      "relation_label": "implements",
+      "target_id": "sdk_openai_ruby",
+      "target_label": "OpenAI Ruby API library (`openai-ruby`)",
+      "channel_or_note": "官方仓库实现 Ruby SDK"
+    },
+    {
+      "source_id": "sdk_openai_go",
+      "source_label": "OpenAI Go API library (`openai-go`)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "repo_openai_openapi",
+      "target_label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "channel_or_note": "Go SDK 类型模型基于官方 OpenAPI 规范"
+    },
+    {
+      "source_id": "sdk_openai_java",
+      "source_label": "OpenAI Java API library (`openai-java`)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "repo_openai_openapi",
+      "target_label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "channel_or_note": "Java SDK 类型模型基于官方 OpenAPI 规范"
+    },
+    {
+      "source_id": "sdk_openai_dotnet",
+      "source_label": "OpenAI .NET API library (`openai-dotnet`)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "repo_openai_openapi",
+      "target_label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "channel_or_note": ".NET SDK 类型模型基于官方 OpenAPI 规范"
+    },
+    {
+      "source_id": "sdk_openai_ruby",
+      "source_label": "OpenAI Ruby API library (`openai-ruby`)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "repo_openai_openapi",
+      "target_label": "openai/openai-openapi 官方 OpenAPI 规范仓库",
+      "channel_or_note": "Ruby SDK 类型模型基于官方 OpenAPI 规范"
     }
   ],
   "derived_relations": [
@@ -230256,17 +231361,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4368,
-    "relations": 9070,
+    "instances": 4401,
+    "relations": 9110,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 8113,
+    "warnings": 8181,
     "duplicate_relations": 0,
     "derived_relations": 507,
     "class_ancestor_edges": 31
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 8113
+  "reasoner_warning_count": 8181
 }

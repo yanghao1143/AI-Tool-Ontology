@@ -1782,13 +1782,6 @@ cc:cli_safe_mode a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_agents_md .
 
-cc:cli_session_persistence a cc:Capability ;
-    rdfs:label "--no-session-persistence 关闭会话落盘" ;
-    rdfs:comment "打印模式下禁用会话持久化，会话不存盘不可恢复；等价环境变量 CLAUDE_CODE_SKIP_PROMPT_HISTORY 在任意模式生效" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_transcript_storage .
-
 cc:closed_attestation a cc:SecurityBoundary ;
     rdfs:label "第三方客户端限制与请求校验（社区逆向观察）" ;
     rdfs:comment "社区报道：官方对非官方客户端存在连接限制与完整性校验；本体只登记边界主题，不收录签名算法、常量、绕过方法" ;
@@ -19091,6 +19084,14 @@ cc:env_api_timeout_ms a cc:Capability ;
     cc:rel_integrates_with cc:settings_env_var_pair ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_async_agent_stall_timeout_ms a cc:Capability ;
+    rdfs:label "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS 异步代理停滞超时（含 Workflow 外子代理）" ;
+    rdfs:comment "官方文档：设置异步代理停滞判定超时；该超时同样适用于 Workflow 之外的子代理，用于代理长时间无进展时触发停滞处理而非无限挂起。边界：只约束停滞等待，不改变代理权限或上下文隔离。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:sa_general ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_aws_workspace_endpoint a cc:Capability ;
     rdfs:label "AWS Claude Platform 工作区与端点环境变量" ;
     rdfs:comment "ANTHROPIC_AWS_API_KEY、AWS_BASE_URL、AWS_WORKSPACE_ID 配置 Claude Platform on AWS；工作区 ID 随每个请求发送，AWS API key 优先于 AWS SigV4。" ;
@@ -19252,6 +19253,30 @@ cc:env_debug_log_level a cc:Capability ;
     cc:rel_integrates_with cc:hook_event_permission_request ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_disable_agent_progress_summaries a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES 关闭子代理进度摘要" ;
+    rdfs:comment "官方 changelog（自 2.1.318）：置 1 关闭子代理进度摘要及其请求输出。边界：只抑制进度展示，不改变子代理执行结果回交。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:sa_general ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_disable_auto_memory a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关" ;
+    rdfs:comment "官方 memory 文档：置 1 通过环境变量关闭 Auto Memory 自动记忆。边界：只关闭自动记忆写入，不删除已有记忆文件，也不影响手动读取记忆。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_auto_memory ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_disable_bg_exit_handoff a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF 关闭后台任务退出移交" ;
+    rdfs:comment "官方 agent-view 文档：置 1 使后台任务随进程一并停止，不再把携带内容移交给后续会话。边界：只改变后台任务退出移交行为，不影响前台会话恢复。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_task ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_disable_bundled_skills a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量" ;
     rdfs:comment "Set to 1 to remove bundled skills and workflows entirely; built-in commands such as /init remain typable but hidden from the model. Plugin skills and .claude/skills or .claude/commands sources are unaffected; equivalent to disableBundledSkills." ;
@@ -19274,6 +19299,14 @@ cc:env_disable_explore_plan_agents a cc:Capability ;
     cc:rel_integrates_with cc:sa_explore,
         cc:sa_plan ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:env_disable_mcp_tasks a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关" ;
+    rdfs:comment "官方 changelog：置 1 关闭 MCP 任务（在 Bedrock、Vertex、Foundry、LLM 网关等场景下与遥测开关并列）。边界：只关闭 MCP 任务调度，不卸载已配置的 MCP 服务器。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:tool_web ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_disable_nonstreaming_fallback a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK 关闭非流式兜底" ;
@@ -19326,6 +19359,14 @@ cc:env_enable_gateway_model_discovery a cc:ModelService ;
     cc:rel_integrates_with cc:doc_workflow_agent_model_selection_and_allowlist_substitution ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:env_enable_stream_watchdog a cc:Capability ;
+    rdfs:label "CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试）" ;
+    rdfs:comment "官方 changelog：响应流在 5 分钟内未产生任何事件时中止并重试；置 0 关闭。用于检测流冻结/挂起，避免请求无限等待。边界：只覆盖流式响应事件空闲判定，不约束工具执行超时。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_exit_after_stop_delay a cc:Session ;
     rdfs:label "CLAUDE_CODE_EXIT_AFTER_STOP_DELAY SDK 模式空闲退出延迟" ;
     rdfs:comment "官方 changelog 2.1.329：在指定空闲时长后自动退出 SDK 模式，供自动化工作流与脚本使用。边界：只控制退出时机，不改变后台任务等待规则、会话持久化或工具结果语义。" ;
@@ -19346,6 +19387,22 @@ cc:env_force_hyperlink_terminal_fallback a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_agent_view_pr_status ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_gateway_log_format a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_GATEWAY_LOG_FORMAT Claude apps 网关日志格式（json）" ;
+    rdfs:comment "官方 changelog：网关日志行设为 JSON（含 severity、time、message），供日志采集系统解析。边界：只改变日志输出格式，不改变网关路由或鉴权。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_gateway_proxy_is_egress_boundary a cc:SecurityBoundary ;
+    rdfs:label "CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界" ;
+    rdfs:comment "官方 changelog：置 1 用于仅以前向代理为出口的 Claude apps 网关；所有出站请求经代理转交。边界：声明网络出口边界，不等同于鉴权或访问控制策略。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_git_bash_path a cc:Capability ;
     rdfs:label "CLAUDE_CODE_GIT_BASH_PATH Git Bash 路径环境变量" ;
     rdfs:comment "Windows 上未自动找到 Git Bash 时显式指定 Git Bash 可执行路径；shell 形式且未设 shell 的 Hook 缺 Git Bash 会落到 PowerShell 而失败。" ;
@@ -19353,6 +19410,14 @@ cc:env_git_bash_path a cc:Capability ;
     cc:note_integrates_with "Hook/Bash 在 Windows 的 Git Bash 定位开关" ;
     cc:rel_integrates_with cc:tool_bash ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_goal_checkin_minutes a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_GOAL_CHECKIN_MINUTES /goal 长时间运行检查间隔（分钟）" ;
+    rdfs:comment "官方 changelog：运行超过 30 分钟的目标任务由 Claude 主动检查进度，而非无限等待；置 0 退出该检查。边界：只约束长时间目标任务的检查节奏，不改变退出条件判定。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_task ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_hide_cwd a cc:Surface ;
     rdfs:label "CLAUDE_CODE_HIDE_CWD 启动标识隐藏工作目录" ;
@@ -19377,6 +19442,38 @@ cc:env_idle_compact_min_tokens a cc:Capability ;
     cc:rel_integrates_with cc:ctx_compact_clear ;
     cc:source "https://code.claude.com/docs/en/env-vars",
         "https://code.claude.com/docs/en/settings-reference" .
+
+cc:env_max_output_tokens a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_MAX_OUTPUT_TOKENS 网关模型输出 token 上限覆盖" ;
+    rdfs:comment "官方 changelog：在模型输出 token 更少的网关之后，将该变量设为对应输出上限，避免 max_tokens 报错。边界：只覆盖输出上限，不改变上下文窗口输入额度。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_max_retries a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_MAX_RETRIES 瞬时错误重试次数上限" ;
+    rdfs:comment "官方 changelog：非容量类瞬时错误的重试次数上限（重试计数提升至 300，并解除原先 15 的上限约束）。边界：只约束瞬时错误重试，不覆盖 429/529 容量看门狗等待。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_max_web_searches_per_session a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 每会话 WebSearch 调用次数上限" ;
+    rdfs:comment "官方 changelog：会话级 WebSearch 工具调用次数上限（默认 200，可用该变量调整），用于阻止失控的搜索循环。边界：只约束搜索调用次数，不限制 WebFetch 抓取。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_web_search ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_memory_stores a cc:Capability ;
+    rdfs:label "CLAUDE_MEMORY_STORES 已挂载团队记忆存储清单" ;
+    rdfs:comment "官方 changelog：远程会话中挂载的团队记忆存储（memory stores）配置；修复远程会话无法检索已挂载团队记忆存储的问题。边界：只声明记忆存储挂载，不等同于本地记忆文件。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_memory_md_index ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_model_alias_picker_option a cc:Capability ;
     rdfs:label "模型别名与自定义 /model 选择器环境变量" ;
@@ -19498,6 +19595,14 @@ cc:env_plugin_cache_dir a cc:Capability ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_plugin_data a cc:Plugin ;
+    rdfs:label "CLAUDE_PLUGIN_DATA 插件持久状态目录变量（跨更新保留）" ;
+    rdfs:comment "官方 changelog：提供 ${CLAUDE_PLUGIN_DATA} 变量存放插件持久状态，插件更新后保留；卸载插件前会提示是否删除。边界：状态目录定位，不涉及插件代码执行授权。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_plugin_skill ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_plugin_dir_watch a cc:Capability ;
     rdfs:label "`CLAUDE_CODE_PLUGIN_DIR_WATCH`：Mod 文件变更后是否自动重载开关" ;
     rdfs:comment "官方环境变量：`CLAUDE_CODE_PLUGIN_DIR_WATCH` 控制 Mod 文件变化时是否触发重载；默认情况下 skills 目录中的 Mod 在多提示会话中会重载。条目只记录公开监听开关配置，不收录 Mod 打包内部结构或私有脚本执行规则。" ;
@@ -19567,16 +19672,52 @@ cc:env_resume_hint_command a cc:Session ;
     cc:rel_integrates_with cc:session_compact ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:env_retry_watchdog_max_wait_ms a cc:Capability ;
-    rdfs:label "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限" ;
-    rdfs:comment "官方 changelog 2.1.329：限制无人值守重试模式（CLAUDE_CODE_RETRY_WATCHDOG）为 429 与 529 容量错误等待的最长时间；避免看门狗在容量恢复前无限等待。边界：只约束等待时长，不改变重试次数、限额停止条件或 Fast Mode 回退规则。" ;
-    cc:attribute_area "retry-watchdog" ;
-    cc:attribute_changelog_version "2.1.329" ;
-    cc:attribute_env "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS" ;
-    cc:attribute_origin "official-changelog" ;
+cc:env_resume_interrupted_turn a cc:Session ;
+    rdfs:label "CLAUDE_CODE_RESUME_INTERRUPTED_TURN 恢复时续跑被中断回合开关" ;
+    rdfs:comment "官方 changelog：会话恢复时是否重跑被中断的回合；修复 Hook continue:false 停止的回合被该变量重新执行的问题。边界：只影响恢复路径的回合重跑，不改变正常完成回合。" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "watchdog wait ceiling for 429/529" ;
-    cc:rel_integrates_with cc:doc_error_retry_watchdog_unattended_capacity ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_session_persistence ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_resume_interrupted_turn_max_age_ms a cc:Session ;
+    rdfs:label "CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS 可续跑中断回合的最大年龄（毫秒）" ;
+    rdfs:comment "官方 changelog：会话迁移到新 runner 时，超过该年龄的未完成工具调用回合不再续跑。边界：与中断回合开关配合，只约束旧回合恢复时限。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_session_persistence ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_runner_correlation_id a cc:Session ;
+    rdfs:label "CLAUDE_RUNNER_CORRELATION_ID spawn-runner 钩子关联 ID 注入" ;
+    rdfs:comment "官方 CLI 参考：使用 --environment 时，将关联 ID 作为 CLAUDE_RUNNER_CORRELATION_ID 传入 spawn-runner 钩子环境；要求 Claude Code v2.1.328 及以上。边界：仅传递关联标识。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_runner_session_uuid a cc:Session ;
+    rdfs:label "CLAUDE_RUNNER_SESSION_UUID 自托管 Runner 会话 UUID 注入" ;
+    rdfs:comment "官方 changelog：自托管 runner 会话与其检出目录同时设置该会话 UUID；用于 runner 会话标识与关联。边界：标识变量，不携带凭证内容。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_runner_spawn_reason a cc:Session ;
+    rdfs:label "CLAUDE_RUNNER_SPAWN_REASON Runner 派生原因注入 spawn-runner 钩子" ;
+    rdfs:comment "官方 changelog：编排器 spawn-runner 钩子环境中加入派生原因（例如 runner 类型），说明 Anthropic 为何发送该请求。边界：只记录派生原因，不控制派生决策。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_script_caps a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_SCRIPT_CAPS 每会话脚本调用次数上限" ;
+    rdfs:comment "官方 changelog：配合子进程环境隔离，限制每会话脚本调用次数；用于约束脚本类工具的重复派生。边界：只计数脚本调用，不限制普通 Bash 命令。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_shell ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_send_feedback a cc:Capability ;
@@ -19594,6 +19735,14 @@ cc:env_session_id_subprocess a cc:Session ;
     cc:note_integrates_with "子进程会话身份变量" ;
     cc:rel_integrates_with cc:chan_remote_control ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_session_id_substitution a cc:Session ;
+    rdfs:label "CLAUDE_SESSION_ID 技能可用的当前会话 ID 字符串替换" ;
+    rdfs:comment "官方 changelog：为技能提供 ${CLAUDE_SESSION_ID} 字符串替换以访问当前会话 ID。边界：仅会话标识，不暴露会话历史内容。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_session_persistence ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_sessionend_hooks_timeout_ms a cc:Capability ;
     rdfs:label "CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS SessionEnd Hook 超时预算（毫秒）" ;
@@ -19625,6 +19774,14 @@ cc:env_skip_fast_mode_org_check a cc:ModelService ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "fast-mode rejection no repeat resend" ;
     cc:rel_integrates_with cc:doc_workflow_agent_model_selection_and_allowlist_substitution ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_stream_first_byte_timeout_ms a cc:Capability ;
+    rdfs:label "CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时" ;
+    rdfs:comment "官方 changelog：流式响应首字节到达超时阈值；修复该变量在 Claude apps 网关会话中被忽略的问题。边界：与空闲超时分别约束首包与后续事件。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_subagent_history a cc:Capability ;
@@ -19681,6 +19838,14 @@ cc:env_tmpdir_internal_temp_override a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_tool_memory_limit a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_TOOL_MEMORY_LIMIT Linux Bash 工具命令内存 cgroup 上限" ;
+    rdfs:comment "官方 changelog：可选的 Bash 工具命令内存 cgroup 支持（Linux），使失控的构建进程无法占满内存导致会话停滞。边界：仅适用 Linux 工具命令，不约束模型上下文内存。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_shell ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_use_gateway_regression a cc:ModelService ;
     rdfs:label "CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复" ;
     rdfs:comment "官方 changelog 2.1.329：修复 2.1.265 起影响 LLM 网关与代理部署的回归——该未公开环境变量此前仅在同时设置 ANTHROPIC_BASE_URL 与 ANTHROPIC_AUTH_TOKEN 时生效，修复后恢复既有网关判定。边界：记录网关配置行为回归，不收录内部网关路由实现；变量本身为未公开配置。" ;
@@ -19720,6 +19885,14 @@ cc:env_web_fetch_disable a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_web_fetch .
+
+cc:env_web_search_refills_per_hour a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR WebSearch 预算按小时补充速率" ;
+    rdfs:comment "官方 changelog：交互会话 WebSearch 预算随时间补充（默认 100 次/小时）；该变量设置补充速率，置 0 关闭补充。边界：与每会话次数上限配合，不改变搜索结果来源。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_web_search ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_webfetch_cache_ttl_ms a cc:Capability ;
     rdfs:label "CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS WebFetch 缓存存活毫秒数" ;
@@ -29586,6 +29759,10 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 提供 GPT/Codex 模型推理服务。",
         "OpenAI 提供 o3 系列托管推理模型服务。",
         "OpenAI 提供 o4-mini 托管推理模型服务。",
+        "OpenAI 提供官方 .NET SDK",
+        "OpenAI 提供官方 Go SDK",
+        "OpenAI 提供官方 Java SDK",
+        "OpenAI 提供官方 Ruby SDK",
         "OpenAI 提供平台计费与用量管理接入面",
         "嵌入模型服务" ;
     cc:rel_offers cc:api_openai_assistants,
@@ -29604,7 +29781,11 @@ cc:vendor_openai a cc:Vendor ;
         cc:product_chatgpt_enterprise,
         cc:product_openai_agents_sdk,
         cc:product_openai_codex,
+        cc:sdk_openai_dotnet,
+        cc:sdk_openai_go,
+        cc:sdk_openai_java,
         cc:sdk_openai_python,
+        cc:sdk_openai_ruby,
         cc:sdk_openai_typescript ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
 
@@ -36635,6 +36816,36 @@ cc:repo_openai_cookbook a cc:RepositoryArtifact ;
     cc:source "https://cookbook.openai.com/",
         "https://github.com/openai/openai-cookbook" .
 
+cc:repo_openai_dotnet a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-dotnet 官方 .NET SDK 仓库" ;
+    rdfs:comment "OpenAI 官方 .NET SDK 源码仓库，承载 C# 客户端与流式响应封装实现。" ;
+    cc:attribute_language "C#" ;
+    cc:attribute_license "MIT" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 .NET SDK" ;
+    cc:rel_implements cc:sdk_openai_dotnet ;
+    cc:source "https://github.com/openai/openai-dotnet" .
+
+cc:repo_openai_go a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-go 官方 Go SDK 仓库" ;
+    rdfs:comment "OpenAI 官方 Go API 库源码仓库，承载 `openai-go` 模块的类型化客户端与 REST 接入面封装。" ;
+    cc:attribute_language "Go" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Go SDK" ;
+    cc:rel_implements cc:sdk_openai_go ;
+    cc:source "https://github.com/openai/openai-go" .
+
+cc:repo_openai_java a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-java 官方 Java SDK 仓库" ;
+    rdfs:comment "OpenAI 官方 Java SDK 源码仓库，承载 `com.openai:openai-java` 的类型化请求/响应与客户端实现。" ;
+    cc:attribute_language "Java" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Java SDK" ;
+    cc:rel_implements cc:sdk_openai_java ;
+    cc:source "https://github.com/openai/openai-java" .
+
 cc:repo_openai_node a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-node 官方 Node / TypeScript SDK 仓库" ;
     rdfs:comment "OpenAI 官方 Node.js / TypeScript / JavaScript API 库源码仓库，对应 npm 包 `openai`；支持 Node LTS、Deno、Bun 与 Edge Runtime，覆盖 Responses、Chat Completions、Embeddings、Realtime 等 REST 接入面。仓库许可证为 Apache 2.0。" ;
@@ -36660,6 +36871,16 @@ cc:repo_openai_python a cc:RepositoryArtifact ;
     cc:rel_implements cc:sdk_openai_python ;
     cc:source "https://github.com/openai/openai-python",
         "https://pypi.org/project/openai/" .
+
+cc:repo_openai_ruby a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-ruby 官方 Ruby SDK 仓库" ;
+    rdfs:comment "OpenAI 官方 Ruby SDK 源码仓库，承载 `openai` gem 的客户端、类型声明与连接池实现。" ;
+    cc:attribute_language "Ruby" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Ruby SDK" ;
+    cc:rel_implements cc:sdk_openai_ruby ;
+    cc:source "https://github.com/openai/openai-ruby" .
 
 cc:repo_qwen_code_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
@@ -39105,6 +39326,49 @@ cc:sdk_external_tools_mcp a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
         cc:doc_sdk_custom_tool_annotation_and_access_policy .
 
+cc:sdk_openai_dotnet a cc:ClientSDK ;
+    rdfs:label "OpenAI .NET API library (`openai-dotnet`)" ;
+    rdfs:comment "OpenAI 官方 .NET（C#）API 库，提供客户端访问 OpenAI REST API（含流式响应），面向 .NET 应用开发。" ;
+    cc:attribute_language "C#" ;
+    cc:attribute_license "MIT" ;
+    cc:attribute_runtime ".NET / C#" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:note_depends_on ".NET SDK 类型模型基于官方 OpenAPI 规范" ;
+    cc:note_documented_by ".NET SDK 挂接官方源码仓库" ;
+    cc:rel_depends_on cc:repo_openai_openapi ;
+    cc:rel_documented_by cc:repo_openai_dotnet ;
+    cc:source "https://github.com/openai/openai-dotnet" .
+
+cc:sdk_openai_go a cc:ClientSDK ;
+    rdfs:label "OpenAI Go API library (`openai-go`)" ;
+    rdfs:comment "OpenAI 官方 Go API 库（模块 `github.com/openai/openai-go`），提供类型化客户端访问 OpenAI REST API（Responses、Chat Completions、Embeddings、Realtime 等接入面）。" ;
+    cc:attribute_language "Go" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "github.com/openai/openai-go" ;
+    cc:attribute_runtime "Go" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_depends_on "Go SDK 类型模型基于官方 OpenAPI 规范" ;
+    cc:note_documented_by "Go SDK 挂接官方源码仓库" ;
+    cc:rel_depends_on cc:repo_openai_openapi ;
+    cc:rel_documented_by cc:repo_openai_go ;
+    cc:source "https://github.com/openai/openai-go",
+        "https://pkg.go.dev/github.com/openai/openai-go" .
+
+cc:sdk_openai_java a cc:ClientSDK ;
+    rdfs:label "OpenAI Java API library (`openai-java`)" ;
+    rdfs:comment "OpenAI 官方 Java SDK（Maven 构件 `com.openai:openai-java`），提供类型化请求/响应对象访问 OpenAI REST API，适用于 JVM 后端应用。" ;
+    cc:attribute_language "Java" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "com.openai:openai-java" ;
+    cc:attribute_runtime "Java / JVM" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_depends_on "Java SDK 类型模型基于官方 OpenAPI 规范" ;
+    cc:note_documented_by "Java SDK 挂接官方源码仓库" ;
+    cc:rel_depends_on cc:repo_openai_openapi ;
+    cc:rel_documented_by cc:repo_openai_java ;
+    cc:source "https://central.sonatype.com/artifact/com.openai/openai-java",
+        "https://github.com/openai/openai-java" .
+
 cc:sdk_openai_python a cc:ClientSDK ;
     rdfs:label "OpenAI Python API library (`openai`)" ;
     rdfs:comment "官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。" ;
@@ -39118,6 +39382,21 @@ cc:sdk_openai_python a cc:ClientSDK ;
     cc:rel_documented_by cc:repo_openai_python ;
     cc:source "https://openai.com/zh-Hans-CN/api/",
         "https://pypi.org/project/openai/2.43.0/" .
+
+cc:sdk_openai_ruby a cc:ClientSDK ;
+    rdfs:label "OpenAI Ruby API library (`openai-ruby`)" ;
+    rdfs:comment "OpenAI 官方 Ruby 库（gem `openai`，Ruby 3.3.0+），使用标准库 net/http 传输并附带连接池，提供类型化文档串、RBS 与 RBI 类型声明，访问 OpenAI REST API。" ;
+    cc:attribute_language "Ruby" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_runtime "Ruby 3.3.0+" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_depends_on "Ruby SDK 类型模型基于官方 OpenAPI 规范" ;
+    cc:note_documented_by "Ruby SDK 挂接官方源码仓库" ;
+    cc:rel_depends_on cc:repo_openai_openapi ;
+    cc:rel_documented_by cc:repo_openai_ruby ;
+    cc:source "https://gemdocs.org/gems/openai",
+        "https://github.com/openai/openai-ruby" .
 
 cc:sdk_openai_typescript a cc:ClientSDK ;
     rdfs:label "OpenAI TypeScript / JavaScript API library (`openai`)" ;
@@ -39473,6 +39752,13 @@ cc:cli_cmd_auto_mode_defaults a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_auto_mode_reset .
+
+cc:cli_session_persistence a cc:Capability ;
+    rdfs:label "--no-session-persistence 关闭会话落盘" ;
+    rdfs:comment "打印模式下禁用会话持久化，会话不存盘不可恢复；等价环境变量 CLAUDE_CODE_SKIP_PROMPT_HISTORY 在任意模式生效" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:session_transcript_storage .
 
 cc:cli_tools_allowlist a cc:Capability ;
     rdfs:label "--tools 内置工具允许清单限制" ;
@@ -40214,15 +40500,6 @@ cc:tool_task_output a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_task .
 
-cc:tool_web a cc:Capability ;
-    rdfs:label "WebFetch / WebSearch" ;
-    rdfs:comment "抓取指定 URL 内容；执行网页搜索。" ;
-    cc:licenseStatus "built-in-tool" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:cap_codebase_understanding ;
-    cc:rel_integrates_with cc:entry_2_1_332_web_search_empty_duplicate_domain_list .
-
 cc:tool_write a cc:Tool ;
     rdfs:label "Write 文件创建/覆盖工具" ;
     rdfs:comment "创建或整体覆盖文件；文件修改类操作在手动模式下需审批，授权仅持续到会话结束" ;
@@ -40542,6 +40819,18 @@ cc:entry_2_1_332_auto_mode_missing_mode_managed_platforms a cc:PermissionMode ;
     cc:rel_integrates_with cc:fix_auto_mode_bedrock_mantle_classifier_fallback ;
     cc:source "https://code.claude.com/docs/en/changelog.md" .
 
+cc:env_retry_watchdog_max_wait_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限" ;
+    rdfs:comment "官方 changelog 2.1.329：限制无人值守重试模式（CLAUDE_CODE_RETRY_WATCHDOG）为 429 与 529 容量错误等待的最长时间；避免看门狗在容量恢复前无限等待。边界：只约束等待时长，不改变重试次数、限额停止条件或 Fast Mode 回退规则。" ;
+    cc:attribute_area "retry-watchdog" ;
+    cc:attribute_changelog_version "2.1.329" ;
+    cc:attribute_env "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS" ;
+    cc:attribute_origin "official-changelog" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "watchdog wait ceiling for 429/529" ;
+    cc:rel_integrates_with cc:doc_error_retry_watchdog_unattended_capacity ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:feat_max_effort_level a cc:Capability ;
     rdfs:label "maxEffortLevel 设置限制努力级别上限" ;
     rdfs:comment "顶层或 modelSettings 内分模型设置；对所有提供商（含 Bedrock/Vertex/Foundry）限制 effort level 上限；用户仍可选更低级别" ;
@@ -40651,6 +40940,14 @@ cc:plugin_load_layers a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_precedence .
 
+cc:repo_openai_openapi a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-openapi 官方 OpenAPI 规范仓库" ;
+    rdfs:comment "OpenAI 官方 OpenAPI 规范仓库，发布 OpenAI REST API 的机器可读接口契约；SDK 客户端类型模型由该规范生成。" ;
+    cc:attribute_artifact_kind "api-specification" ;
+    cc:attribute_format "OpenAPI 3.x" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:source "https://github.com/openai/openai-openapi" .
+
 cc:sa_scope a cc:Capability ;
     rdfs:label "子代理作用域：用户/项目/托管/插件/CLI 临时" ;
     rdfs:comment "用户级跨项目复用；项目级 .claude/agents；托管同名优先；插件自动加载；--agents 仅当次会话不落盘" ;
@@ -40739,6 +41036,15 @@ cc:tool_task_list a cc:Tool ;
     cc:licenseStatus "built-in-task-tool" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_task .
+
+cc:tool_web a cc:Capability ;
+    rdfs:label "WebFetch / WebSearch" ;
+    rdfs:comment "抓取指定 URL 内容；执行网页搜索。" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:cap_codebase_understanding ;
+    cc:rel_integrates_with cc:entry_2_1_332_web_search_empty_duplicate_domain_list .
 
 cc:vendor_aws_bedrock a cc:Vendor ;
     rdfs:label "Amazon Web Services · Bedrock / Nova" ;
@@ -40865,15 +41171,6 @@ cc:mem_agents_md a cc:MemoryFile ;
     cc:licenseStatus "capability-derived" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_claude_md .
-
-cc:mem_memory_md_index a cc:MemoryFile ;
-    rdfs:label "MEMORY.md 记忆索引文件" ;
-    rdfs:comment "记忆目录索引，每条记忆一行；会话启动加载前 200 行或 25KB；详细笔记拆进主题文件，索引保持精简" ;
-    cc:licenseStatus "local-markdown-files" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:mem_auto_memory ;
-    cc:rel_integrates_with cc:mem_topic_file .
 
 cc:mem_rules_directory a cc:MemoryFile ;
     rdfs:label ".claude/rules/ 模块化规则文件目录" ;
@@ -41097,6 +41394,15 @@ cc:hook_event_permission_request a cc:HookEvent ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:mem_memory_md_index a cc:MemoryFile ;
+    rdfs:label "MEMORY.md 记忆索引文件" ;
+    rdfs:comment "记忆目录索引，每条记忆一行；会话启动加载前 200 行或 25KB；详细笔记拆进主题文件，索引保持精简" ;
+    cc:licenseStatus "local-markdown-files" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:mem_auto_memory ;
+    cc:rel_integrates_with cc:mem_topic_file .
 
 cc:perm_param_match a cc:Capability ;
     rdfs:label "工具输入参数匹配规则 Tool(param:value)" ;
@@ -41437,17 +41743,6 @@ cc:tool_subagent_handback a cc:Tool ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
 
-cc:tool_web_search a cc:Tool ;
-    rdfs:label "WebSearch 网络搜索工具" ;
-    rdfs:comment "执行网络检索；手动模式需审批；授权可按仓库永久保存" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_depends_on "official-doc" ;
-    cc:note_integrates_with "",
-        "2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated." ;
-    cc:rel_depends_on cc:env_proxy_resolves_hosts ;
-    cc:rel_integrates_with cc:cap_mcp_tools,
-        cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error .
-
 cc:cli_cmd_doctor a cc:Capability ;
     rdfs:label "claude doctor 安装与设置只读诊断" ;
     rdfs:comment "不启动会话即打印安装健康、设置文件校验错误、Remote Control 资格；会话内可修复的检查对应 /doctor" ;
@@ -41635,28 +41930,23 @@ cc:tool_send_message a cc:Tool ;
     cc:rel_delegates_to cc:subagent_resume ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:tool_web_search a cc:Tool ;
+    rdfs:label "WebSearch 网络搜索工具" ;
+    rdfs:comment "执行网络检索；手动模式需审批；授权可按仓库永久保存" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_depends_on "official-doc" ;
+    cc:note_integrates_with "",
+        "2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated." ;
+    cc:rel_depends_on cc:env_proxy_resolves_hosts ;
+    cc:rel_integrates_with cc:cap_mcp_tools,
+        cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error .
+
 cc:bp_goal_condition a cc:Capability ;
     rdfs:label "/goal 目标条件检查（独立模型逐轮校验完成条件）" ;
     rdfs:comment "/goal 设定完成条件，独立模型在每轮后对照会话校验；未满足则继续运行，主要用于后台长任务防止带进度摘要提前结束" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact .
-
-cc:cli_cmd_gateway a cc:Capability ;
-    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
-    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
-        cc:doc_gateway_optional_pricing_rate_multiplier,
-        cc:doc_gateway_required_listen_config,
-        cc:doc_gateway_required_oidc_config,
-        cc:doc_gateway_required_postgres_store,
-        cc:doc_gateway_required_session_config,
-        cc:doc_gateway_required_upstreams_config,
-        cc:doc_gateway_secret_env_file_expansion .
 
 cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
     rdfs:label "Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs" ;
@@ -41721,13 +42011,6 @@ cc:sa_agent_definition a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sa_scope .
 
-cc:sa_general a cc:Capability ;
-    rdfs:label "General-purpose 通用子代理" ;
-    rdfs:comment "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "" ;
-    cc:rel_delegates_to cc:cap_subagents .
-
 cc:session_resume_state a cc:Session ;
     rdfs:label "恢复状态还原：历史/中断工具/模型/后台任务" ;
     rdfs:comment "恢复 transcript 还原消息与工具结果；中断工具不重跑；模型沿用原会话；后台子代理/Bash/workflow 以未完成备注出现" ;
@@ -41759,22 +42042,6 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
-
-cc:ClientSDK a owl:Class ;
-    rdfs:label "模型 Client SDK" ;
-    cc:rel_instance_of cc:client_sdk_dashscope_csharp,
-        cc:client_sdk_dashscope_go_realtime,
-        cc:client_sdk_dashscope_java,
-        cc:client_sdk_dashscope_nodejs,
-        cc:client_sdk_dashscope_python,
-        cc:client_sdk_python_typescript,
-        cc:sdk_genai_csharp,
-        cc:sdk_genai_go,
-        cc:sdk_genai_java,
-        cc:sdk_genai_python,
-        cc:sdk_genai_typescript,
-        cc:sdk_openai_python,
-        cc:sdk_openai_typescript .
 
 cc:chan_channels a cc:Product ;
     rdfs:label "Channels 事件接入通道" ;
@@ -41861,6 +42128,22 @@ cc:cli_cmd_auth_login a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_auth_status,
         cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1 .
 
+cc:cli_cmd_gateway a cc:Capability ;
+    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
+    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion .
+
 cc:plugin_mod_hooks_module a cc:Capability ;
     rdfs:label "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）" ;
     rdfs:comment "Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。" ;
@@ -41915,6 +42198,13 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
         "https://google-gemini.github.io/gemini-cli/docs/" .
 
+cc:sa_general a cc:Capability ;
+    rdfs:label "General-purpose 通用子代理" ;
+    rdfs:comment "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "" ;
+    cc:rel_delegates_to cc:cap_subagents .
+
 cc:session_branch a cc:Session ;
     rdfs:label "会话分支 Branch / Fork" ;
     rdfs:comment "/branch 或 --fork-session 复制对话历史；原会话保持不变，新分支独立会话 ID" ;
@@ -41939,15 +42229,6 @@ cc:tool_notebook_edit a cc:Tool ;
     cc:licenseStatus "built-in-tool" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_file_edit .
-
-cc:tool_shell a cc:Capability ;
-    rdfs:label "Shell 执行 Bash / PowerShell / Monitor" ;
-    rdfs:comment "执行命令；Monitor 后台跟踪命令输出、日志或 WebSocket 事件；PowerShell 按平台可用。" ;
-    cc:licenseStatus "built-in-tool" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:cap_git_workflow ;
-    cc:rel_integrates_with cc:git_for_windows .
 
 cc:boundary_license a cc:SecurityBoundary ;
     rdfs:label "许可证与商用条款边界" ;
@@ -42070,13 +42351,34 @@ cc:tool_read a cc:Tool ;
     cc:rel_integrates_with cc:cap_codebase_understanding,
         cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice .
 
-cc:tool_task a cc:Tool ;
-    rdfs:label "Task 任务清单工具组" ;
-    rdfs:comment "TaskCreate/Get/List/Update 管理任务列表；TodoWrite 默认禁用，可经环境变量恢复" ;
-    cc:licenseStatus "capability-derived" ;
+cc:tool_shell a cc:Capability ;
+    rdfs:label "Shell 执行 Bash / PowerShell / Monitor" ;
+    rdfs:comment "执行命令；Monitor 后台跟踪命令输出、日志或 WebSocket 事件；PowerShell 按平台可用。" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_exposes "" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
-        cc:tool_agent_message .
+    cc:rel_exposes cc:cap_git_workflow ;
+    cc:rel_integrates_with cc:git_for_windows .
+
+cc:ClientSDK a owl:Class ;
+    rdfs:label "模型 Client SDK" ;
+    cc:rel_instance_of cc:client_sdk_dashscope_csharp,
+        cc:client_sdk_dashscope_go_realtime,
+        cc:client_sdk_dashscope_java,
+        cc:client_sdk_dashscope_nodejs,
+        cc:client_sdk_dashscope_python,
+        cc:client_sdk_python_typescript,
+        cc:sdk_genai_csharp,
+        cc:sdk_genai_go,
+        cc:sdk_genai_java,
+        cc:sdk_genai_python,
+        cc:sdk_genai_typescript,
+        cc:sdk_openai_dotnet,
+        cc:sdk_openai_go,
+        cc:sdk_openai_java,
+        cc:sdk_openai_python,
+        cc:sdk_openai_ruby,
+        cc:sdk_openai_typescript .
 
 cc:cap_git_workflow a cc:Capability ;
     rdfs:label "Git 分支、提交与 PR 协作" ;
@@ -42130,19 +42432,6 @@ cc:claude_code_ide_extensions a cc:Product ;
     cc:source "https://code.claude.com",
         "https://code.claude.com/docs/en" .
 
-cc:cli_cmd_self_hosted_runner a cc:Capability ;
-    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
-    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
-    cc:note_constrained_by "" ;
-    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
-    cc:rel_connects_via cc:selfhost_environment_group ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
-        cc:doc_self_hosted_dedicated_test_environment_admin_token .
-
 cc:doc_cache_invalidate_compaction a cc:Capability ;
     rdfs:label "上下文压缩使缓存失效（Compacting the conversation）" ;
     rdfs:comment "对话压缩会重排或替换上下文内容，原有提示前缀缓存不再直接命中。" ;
@@ -42183,6 +42472,14 @@ cc:team_teammate a cc:Capability ;
         cc:doc_team_research_review_sequencing_workflow,
         cc:team_idle_row_collapse .
 
+cc:tool_task a cc:Tool ;
+    rdfs:label "Task 任务清单工具组" ;
+    rdfs:comment "TaskCreate/Get/List/Update 管理任务列表；TodoWrite 默认禁用，可经环境变量恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
+        cc:tool_agent_message .
+
 cc:agent_sdk_typescript a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (TypeScript)" ;
     rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
@@ -42220,16 +42517,6 @@ cc:agent_sdk_typescript a cc:AgentSDK ;
         cc:mcp_typescript_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
-cc:mem_auto_memory a cc:Capability ;
-    rdfs:label "Auto Memory 自动记忆" ;
-    rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
-    cc:licenseStatus "local-markdown-files" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:rel_constrained_by cc:boundary_network ;
-    cc:rel_exposes cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:tool_monitor a cc:Tool ;
     rdfs:label "Monitor 后台监控工具" ;
     rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
@@ -42264,6 +42551,16 @@ cc:claude_code_action a cc:CIIntegration ;
         cc:repo_claude_code ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
+
+cc:mem_auto_memory a cc:Capability ;
+    rdfs:label "Auto Memory 自动记忆" ;
+    rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
+    cc:licenseStatus "local-markdown-files" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_exposes cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:CodingAgent a owl:Class ;
     rdfs:label "CodingAgent" ;
@@ -42312,6 +42609,19 @@ cc:Vendor a owl:Class ;
         cc:vendor_tencent,
         cc:vendor_xai,
         cc:vendor_zhipu .
+
+cc:cli_cmd_self_hosted_runner a cc:Capability ;
+    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
+    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
+    cc:note_constrained_by "" ;
+    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
+    cc:rel_connects_via cc:selfhost_environment_group ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
 cc:settings_precedence a cc:Capability ;
     rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
@@ -42554,43 +42864,6 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:RepositoryArtifact a owl:Class ;
-    rdfs:label "仓库/分发制品" ;
-    cc:rel_instance_of cc:doc_claude_approvals_policy_file,
-        cc:doc_claude_dir_file_reference,
-        cc:doc_directory_project_files_committed_shared_home_files_personal,
-        cc:doc_mcp_mcp_json_direct_edit,
-        cc:doc_sandbox_runtime_package,
-        cc:doc_sdk_examples_minimal_demo_repository,
-        cc:doc_sdk_migration_python_package_name,
-        cc:doc_sdk_migration_typescript_package_name,
-        cc:doc_sdk_session_store_key_value_adapter,
-        cc:doc_sdk_session_store_object_store_adapter,
-        cc:doc_sdk_session_store_reference_example_locations,
-        cc:doc_sdk_session_store_relational_document_adapter,
-        cc:fix_git_subdir_plugin_old_git_cache,
-        cc:fix_npm_updater_native_binary_placeholder_stub,
-        cc:fix_plugin_ssh_git_ssh_command,
-        cc:install_homebrew,
-        cc:install_linux_pkg_manager,
-        cc:install_native_script,
-        cc:install_winget,
-        cc:npm_claude_code,
-        cc:repo_claude_code,
-        cc:repo_gemini_cli_github,
-        cc:repo_openai_agents_js,
-        cc:repo_openai_agents_python,
-        cc:repo_openai_codex,
-        cc:repo_openai_cookbook,
-        cc:repo_openai_node,
-        cc:repo_openai_python,
-        cc:repo_qwen3_coder_github,
-        cc:repo_qwen_agent_github,
-        cc:repo_qwen_code_github,
-        cc:repo_qwen_github,
-        cc:repo_qwen_huggingface,
-        cc:team_inbox_file .
-
 cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     rdfs:label "SessionStore external transcript adapter interface" ;
     rdfs:comment "Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone." ;
@@ -42621,6 +42894,48 @@ cc:skill_workflow a cc:Skill ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
+
+cc:RepositoryArtifact a owl:Class ;
+    rdfs:label "仓库/分发制品" ;
+    cc:rel_instance_of cc:doc_claude_approvals_policy_file,
+        cc:doc_claude_dir_file_reference,
+        cc:doc_directory_project_files_committed_shared_home_files_personal,
+        cc:doc_mcp_mcp_json_direct_edit,
+        cc:doc_sandbox_runtime_package,
+        cc:doc_sdk_examples_minimal_demo_repository,
+        cc:doc_sdk_migration_python_package_name,
+        cc:doc_sdk_migration_typescript_package_name,
+        cc:doc_sdk_session_store_key_value_adapter,
+        cc:doc_sdk_session_store_object_store_adapter,
+        cc:doc_sdk_session_store_reference_example_locations,
+        cc:doc_sdk_session_store_relational_document_adapter,
+        cc:fix_git_subdir_plugin_old_git_cache,
+        cc:fix_npm_updater_native_binary_placeholder_stub,
+        cc:fix_plugin_ssh_git_ssh_command,
+        cc:install_homebrew,
+        cc:install_linux_pkg_manager,
+        cc:install_native_script,
+        cc:install_winget,
+        cc:npm_claude_code,
+        cc:repo_claude_code,
+        cc:repo_gemini_cli_github,
+        cc:repo_openai_agents_js,
+        cc:repo_openai_agents_python,
+        cc:repo_openai_codex,
+        cc:repo_openai_cookbook,
+        cc:repo_openai_dotnet,
+        cc:repo_openai_go,
+        cc:repo_openai_java,
+        cc:repo_openai_node,
+        cc:repo_openai_openapi,
+        cc:repo_openai_python,
+        cc:repo_openai_ruby,
+        cc:repo_qwen3_coder_github,
+        cc:repo_qwen_agent_github,
+        cc:repo_qwen_code_github,
+        cc:repo_qwen_github,
+        cc:repo_qwen_huggingface,
+        cc:team_inbox_file .
 
 cc:tool_workflow a cc:Tool ;
     rdfs:label "Workflow 动态工作流工具" ;
@@ -43544,6 +43859,7 @@ cc:Plugin a owl:Class ;
         cc:entry_2_1_332_plugin_manage_plugins_version_row,
         cc:entry_2_1_332_plugins_settings_cli_flag_not_loading,
         cc:entry_2_1_332_vscode_manage_plugins_installed_version_row,
+        cc:env_plugin_data,
         cc:env_plugin_git_timeout_ms,
         cc:feat_easel_builtin_mod,
         cc:feat_plugin_configure,
@@ -45119,6 +45435,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:entry_gateway_store_postgres_connect_timeout,
         cc:env_api_force_idle_timeout,
         cc:env_cert_store_trust,
+        cc:env_gateway_proxy_is_egress_boundary,
         cc:env_process_wrapper_corporate_launcher,
         cc:env_safe_mode_troubleshooting_scope,
         cc:env_simple_minimal_tools_and_prompt,
@@ -45453,7 +45770,13 @@ cc:Session a owl:Class ;
         cc:env_exit_after_stop_delay,
         cc:env_remote_session_id_cloud,
         cc:env_resume_hint_command,
+        cc:env_resume_interrupted_turn,
+        cc:env_resume_interrupted_turn_max_age_ms,
+        cc:env_runner_correlation_id,
+        cc:env_runner_session_uuid,
+        cc:env_runner_spawn_reason,
         cc:env_session_id_subprocess,
+        cc:env_session_id_substitution,
         cc:feat_agent_reply_queued_delivery,
         cc:feat_prompt_draft_recovery,
         cc:feat_resume_background_session_open_and_accept_prompt,
@@ -46405,6 +46728,7 @@ cc:Capability a owl:Class ;
         cc:env_anthropic_default_model,
         cc:env_anthropic_model,
         cc:env_api_timeout_ms,
+        cc:env_async_agent_stall_timeout_ms,
         cc:env_auto_background_tasks,
         cc:env_aws_workspace_endpoint,
         cc:env_bash_maintain_project_working_dir,
@@ -46420,26 +46744,37 @@ cc:Capability a owl:Class ;
         cc:env_custom_request_headers,
         cc:env_debug_log_level,
         cc:env_disable_advisor_tool,
+        cc:env_disable_agent_progress_summaries,
         cc:env_disable_agent_view_sessions,
         cc:env_disable_artifact_tool,
+        cc:env_disable_auto_memory,
         cc:env_disable_background_tasks,
+        cc:env_disable_bg_exit_handoff,
         cc:env_disable_bundled_skills,
         cc:env_disable_explore_plan_agents,
+        cc:env_disable_mcp_tasks,
         cc:env_disable_nonstreaming_fallback,
         cc:env_disable_session_scoped_cron,
         cc:env_disable_workflows,
         cc:env_drop_unavailable_deferred_tool,
+        cc:env_enable_stream_watchdog,
         cc:env_enable_todo_tools,
         cc:env_foundry_credential_endpoint,
+        cc:env_gateway_log_format,
         cc:env_git_bash_path,
+        cc:env_goal_checkin_minutes,
         cc:env_google_cloud_workspace,
         cc:env_idle_compact_min_tokens,
         cc:env_loop_keepalive,
         cc:env_max_agentic_turns,
+        cc:env_max_output_tokens,
+        cc:env_max_retries,
+        cc:env_max_web_searches_per_session,
         cc:env_mcp_allowlist_environment,
         cc:env_mcp_auto_background_ms,
         cc:env_mcp_disable_task_background,
         cc:env_mcp_tool_idle_timeout,
+        cc:env_memory_stores,
         cc:env_model_alias_picker_option,
         cc:env_nonstreaming_timeout_retries,
         cc:env_otel_content_max_length,
@@ -46460,19 +46795,23 @@ cc:Capability a owl:Class ;
         cc:env_powershell_tool,
         cc:env_proxy_resolves_hosts,
         cc:env_retry_watchdog_max_wait_ms,
+        cc:env_script_caps,
         cc:env_send_feedback,
         cc:env_sessionend_hooks_timeout_ms,
         cc:env_shell_prefix,
+        cc:env_stream_first_byte_timeout_ms,
         cc:env_subagent_history,
         cc:env_subagent_max_spawn_depth,
         cc:env_subagent_model_force,
         cc:env_subagent_per_session_spawn_cap,
         cc:env_subagent_prompt_cache_ttl,
         cc:env_task_list_shared_session_id,
+        cc:env_tool_memory_limit,
         cc:env_transcript_local_gc,
         cc:env_warn_disk_free_gib,
         cc:env_warn_memory_free_gib,
         cc:env_web_fetch_disable,
+        cc:env_web_search_refills_per_hour,
         cc:env_webfetch_cache_ttl_ms,
         cc:env_workflow_prefix_stagger_ms,
         cc:env_workflow_subagent_model,

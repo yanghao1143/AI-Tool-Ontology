@@ -4389,6 +4389,39 @@
 | surface_antigravity_cli | Surface | Antigravity CLI (`agy` TUI terminal client) | official-product-surface-entry | Antigravity CLI 是键盘优先的终端用户界面（TUI）表面，命令为 `agy`；在本地 shell、远程云环境与 SSH 会话中运行同一套代理工作流，支持并行子代理管理、提示词快捷键与自定义键位；提供交互模式与非交互 print/headless 模式。 |
 | surface_antigravity_ide | Surface | Antigravity IDE (standalone AI-powered developer environment) | official-product-surface-entry | Antigravity IDE 是全功能 AI 驱动开发环境，内置紧密集成的编码代理、深度上下文感知，并接入 MCP 与技能；除独立 IDE 外，Antigravity 还提供 VS Code、JetBrains、Android Studio、Visual Studio、Zed、Xcode、Eclipse 等编辑器扩展表面。 |
 | sdk_impl_antigravity | 协议 SDK 实现 | Antigravity Python SDK (`google-antigravity`) | official-package-preview-verify-repository-license | Antigravity SDK 是程序化 Python 框架（`pip install google-antigravity`），在 Antigravity 运行时之上构建自定义代理：提供工具执行、上下文管理、声明式安全策略、生命周期钩子与程序化子代理派生；Agent 以异步上下文管理器管理完整生命周期，可切换 Vertex AI / Gemini Enterprise 连接。 |
+| env_async_agent_stall_timeout_ms | 核心能力 | CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS 异步代理停滞超时（含 Workflow 外子代理） | configuration-documentation | 官方文档：设置异步代理停滞判定超时；该超时同样适用于 Workflow 之外的子代理，用于代理长时间无进展时触发停滞处理而非无限挂起。边界：只约束停滞等待，不改变代理权限或上下文隔离。 |
+| env_max_web_searches_per_session | 核心能力 | CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 每会话 WebSearch 调用次数上限 | configuration-documentation | 官方 changelog：会话级 WebSearch 工具调用次数上限（默认 200，可用该变量调整），用于阻止失控的搜索循环。边界：只约束搜索调用次数，不限制 WebFetch 抓取。 |
+| env_web_search_refills_per_hour | 核心能力 | CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR WebSearch 预算按小时补充速率 | configuration-documentation | 官方 changelog：交互会话 WebSearch 预算随时间补充（默认 100 次/小时）；该变量设置补充速率，置 0 关闭补充。边界：与每会话次数上限配合，不改变搜索结果来源。 |
+| env_enable_stream_watchdog | 核心能力 | CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试） | configuration-documentation | 官方 changelog：响应流在 5 分钟内未产生任何事件时中止并重试；置 0 关闭。用于检测流冻结/挂起，避免请求无限等待。边界：只覆盖流式响应事件空闲判定，不约束工具执行超时。 |
+| env_stream_first_byte_timeout_ms | 核心能力 | CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时 | configuration-documentation | 官方 changelog：流式响应首字节到达超时阈值；修复该变量在 Claude apps 网关会话中被忽略的问题。边界：与空闲超时分别约束首包与后续事件。 |
+| env_goal_checkin_minutes | 核心能力 | CLAUDE_CODE_GOAL_CHECKIN_MINUTES /goal 长时间运行检查间隔（分钟） | configuration-documentation | 官方 changelog：运行超过 30 分钟的目标任务由 Claude 主动检查进度，而非无限等待；置 0 退出该检查。边界：只约束长时间目标任务的检查节奏，不改变退出条件判定。 |
+| env_disable_auto_memory | 核心能力 | CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关 | configuration-documentation | 官方 memory 文档：置 1 通过环境变量关闭 Auto Memory 自动记忆。边界：只关闭自动记忆写入，不删除已有记忆文件，也不影响手动读取记忆。 |
+| env_memory_stores | 核心能力 | CLAUDE_MEMORY_STORES 已挂载团队记忆存储清单 | configuration-documentation | 官方 changelog：远程会话中挂载的团队记忆存储（memory stores）配置；修复远程会话无法检索已挂载团队记忆存储的问题。边界：只声明记忆存储挂载，不等同于本地记忆文件。 |
+| env_tool_memory_limit | 核心能力 | CLAUDE_CODE_TOOL_MEMORY_LIMIT Linux Bash 工具命令内存 cgroup 上限 | configuration-documentation | 官方 changelog：可选的 Bash 工具命令内存 cgroup 支持（Linux），使失控的构建进程无法占满内存导致会话停滞。边界：仅适用 Linux 工具命令，不约束模型上下文内存。 |
+| env_script_caps | 核心能力 | CLAUDE_CODE_SCRIPT_CAPS 每会话脚本调用次数上限 | configuration-documentation | 官方 changelog：配合子进程环境隔离，限制每会话脚本调用次数；用于约束脚本类工具的重复派生。边界：只计数脚本调用，不限制普通 Bash 命令。 |
+| env_max_retries | 核心能力 | CLAUDE_CODE_MAX_RETRIES 瞬时错误重试次数上限 | configuration-documentation | 官方 changelog：非容量类瞬时错误的重试次数上限（重试计数提升至 300，并解除原先 15 的上限约束）。边界：只约束瞬时错误重试，不覆盖 429/529 容量看门狗等待。 |
+| env_resume_interrupted_turn | Session | CLAUDE_CODE_RESUME_INTERRUPTED_TURN 恢复时续跑被中断回合开关 | configuration-documentation | 官方 changelog：会话恢复时是否重跑被中断的回合；修复 Hook continue:false 停止的回合被该变量重新执行的问题。边界：只影响恢复路径的回合重跑，不改变正常完成回合。 |
+| env_resume_interrupted_turn_max_age_ms | Session | CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS 可续跑中断回合的最大年龄（毫秒） | configuration-documentation | 官方 changelog：会话迁移到新 runner 时，超过该年龄的未完成工具调用回合不再续跑。边界：与中断回合开关配合，只约束旧回合恢复时限。 |
+| env_runner_session_uuid | Session | CLAUDE_RUNNER_SESSION_UUID 自托管 Runner 会话 UUID 注入 | configuration-documentation | 官方 changelog：自托管 runner 会话与其检出目录同时设置该会话 UUID；用于 runner 会话标识与关联。边界：标识变量，不携带凭证内容。 |
+| env_runner_correlation_id | Session | CLAUDE_RUNNER_CORRELATION_ID spawn-runner 钩子关联 ID 注入 | configuration-documentation | 官方 CLI 参考：使用 --environment 时，将关联 ID 作为 CLAUDE_RUNNER_CORRELATION_ID 传入 spawn-runner 钩子环境；要求 Claude Code v2.1.328 及以上。边界：仅传递关联标识。 |
+| env_runner_spawn_reason | Session | CLAUDE_RUNNER_SPAWN_REASON Runner 派生原因注入 spawn-runner 钩子 | configuration-documentation | 官方 changelog：编排器 spawn-runner 钩子环境中加入派生原因（例如 runner 类型），说明 Anthropic 为何发送该请求。边界：只记录派生原因，不控制派生决策。 |
+| env_gateway_log_format | 核心能力 | CLAUDE_CODE_GATEWAY_LOG_FORMAT Claude apps 网关日志格式（json） | configuration-documentation | 官方 changelog：网关日志行设为 JSON（含 severity、time、message），供日志采集系统解析。边界：只改变日志输出格式，不改变网关路由或鉴权。 |
+| env_gateway_proxy_is_egress_boundary | 安全与许可边界 | CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界 | configuration-documentation | 官方 changelog：置 1 用于仅以前向代理为出口的 Claude apps 网关；所有出站请求经代理转交。边界：声明网络出口边界，不等同于鉴权或访问控制策略。 |
+| env_plugin_data | Plugin | CLAUDE_PLUGIN_DATA 插件持久状态目录变量（跨更新保留） | configuration-documentation | 官方 changelog：提供 ${CLAUDE_PLUGIN_DATA} 变量存放插件持久状态，插件更新后保留；卸载插件前会提示是否删除。边界：状态目录定位，不涉及插件代码执行授权。 |
+| env_session_id_substitution | Session | CLAUDE_SESSION_ID 技能可用的当前会话 ID 字符串替换 | configuration-documentation | 官方 changelog：为技能提供 ${CLAUDE_SESSION_ID} 字符串替换以访问当前会话 ID。边界：仅会话标识，不暴露会话历史内容。 |
+| env_max_output_tokens | 核心能力 | CLAUDE_CODE_MAX_OUTPUT_TOKENS 网关模型输出 token 上限覆盖 | configuration-documentation | 官方 changelog：在模型输出 token 更少的网关之后，将该变量设为对应输出上限，避免 max_tokens 报错。边界：只覆盖输出上限，不改变上下文窗口输入额度。 |
+| env_disable_mcp_tasks | 核心能力 | CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关 | configuration-documentation | 官方 changelog：置 1 关闭 MCP 任务（在 Bedrock、Vertex、Foundry、LLM 网关等场景下与遥测开关并列）。边界：只关闭 MCP 任务调度，不卸载已配置的 MCP 服务器。 |
+| env_disable_bg_exit_handoff | 核心能力 | CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF 关闭后台任务退出移交 | configuration-documentation | 官方 agent-view 文档：置 1 使后台任务随进程一并停止，不再把携带内容移交给后续会话。边界：只改变后台任务退出移交行为，不影响前台会话恢复。 |
+| env_disable_agent_progress_summaries | 核心能力 | CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES 关闭子代理进度摘要 | configuration-documentation | 官方 changelog（自 2.1.318）：置 1 关闭子代理进度摘要及其请求输出。边界：只抑制进度展示，不改变子代理执行结果回交。 |
+| sdk_openai_go | 模型 Client SDK | OpenAI Go API library (`openai-go`) | apache-2.0-verify-repository-license | OpenAI 官方 Go API 库（模块 `github.com/openai/openai-go`），提供类型化客户端访问 OpenAI REST API（Responses、Chat Completions、Embeddings、Realtime 等接入面）。 |
+| sdk_openai_java | 模型 Client SDK | OpenAI Java API library (`openai-java`) | apache-2.0-verify-repository-license | OpenAI 官方 Java SDK（Maven 构件 `com.openai:openai-java`），提供类型化请求/响应对象访问 OpenAI REST API，适用于 JVM 后端应用。 |
+| sdk_openai_dotnet | 模型 Client SDK | OpenAI .NET API library (`openai-dotnet`) | mit-verify-repository-license | OpenAI 官方 .NET（C#）API 库，提供客户端访问 OpenAI REST API（含流式响应），面向 .NET 应用开发。 |
+| sdk_openai_ruby | 模型 Client SDK | OpenAI Ruby API library (`openai-ruby`) | apache-2.0-verify-repository-license | OpenAI 官方 Ruby 库（gem `openai`，Ruby 3.3.0+），使用标准库 net/http 传输并附带连接池，提供类型化文档串、RBS 与 RBI 类型声明，访问 OpenAI REST API。 |
+| repo_openai_go | 仓库/分发制品 | openai/openai-go 官方 Go SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Go API 库源码仓库，承载 `openai-go` 模块的类型化客户端与 REST 接入面封装。 |
+| repo_openai_java | 仓库/分发制品 | openai/openai-java 官方 Java SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Java SDK 源码仓库，承载 `com.openai:openai-java` 的类型化请求/响应与客户端实现。 |
+| repo_openai_dotnet | 仓库/分发制品 | openai/openai-dotnet 官方 .NET SDK 仓库 | mit-verify-repository-license | OpenAI 官方 .NET SDK 源码仓库，承载 C# 客户端与流式响应封装实现。 |
+| repo_openai_ruby | 仓库/分发制品 | openai/openai-ruby 官方 Ruby SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Ruby SDK 源码仓库，承载 `openai` gem 的客户端、类型声明与连接池实现。 |
+| repo_openai_openapi | 仓库/分发制品 | openai/openai-openapi 官方 OpenAPI 规范仓库 | mit-verify-repository-license | OpenAI 官方 OpenAPI 规范仓库，发布 OpenAI REST API 的机器可读接口契约；SDK 客户端类型模型由该规范生成。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13464,6 +13497,46 @@
 | Antigravity CLI (`agy` TUI terminal client) | 集成 | Antigravity App (desktop command center) | CLI 与桌面 App 共享同一代理底座与运行时。 |
 | Antigravity IDE (standalone AI-powered developer environment) | 集成 | Antigravity App (desktop command center) | IDE 与桌面 App 共享同一代理底座与运行时。 |
 | Antigravity Python SDK (`google-antigravity`) | 集成 | Vertex AI / Gemini Enterprise Agent Platform | SDK 可通过 Vertex AI / Gemini Enterprise 配置接入企业平台。 |
+| CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS 异步代理停滞超时（含 Workflow 外子代理） | 集成 | General-purpose 通用子代理 |  |
+| CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 每会话 WebSearch 调用次数上限 | 集成 | WebSearch 网络搜索工具 |  |
+| CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR WebSearch 预算按小时补充速率 | 集成 | WebSearch 网络搜索工具 |  |
+| CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试） | 集成 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 |  |
+| CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS 流式首字节超时 | 集成 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 |  |
+| CLAUDE_CODE_GOAL_CHECKIN_MINUTES /goal 长时间运行检查间隔（分钟） | 集成 | Task 任务清单工具组 |  |
+| CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关 | 集成 | Auto Memory 自动记忆 |  |
+| CLAUDE_MEMORY_STORES 已挂载团队记忆存储清单 | 集成 | MEMORY.md 记忆索引文件 |  |
+| CLAUDE_CODE_TOOL_MEMORY_LIMIT Linux Bash 工具命令内存 cgroup 上限 | 集成 | Shell 执行 Bash / PowerShell / Monitor |  |
+| CLAUDE_CODE_SCRIPT_CAPS 每会话脚本调用次数上限 | 集成 | Shell 执行 Bash / PowerShell / Monitor |  |
+| CLAUDE_CODE_MAX_RETRIES 瞬时错误重试次数上限 | 集成 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 |  |
+| CLAUDE_CODE_RESUME_INTERRUPTED_TURN 恢复时续跑被中断回合开关 | 集成 | --no-session-persistence 关闭会话落盘 |  |
+| CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS 可续跑中断回合的最大年龄（毫秒） | 集成 | --no-session-persistence 关闭会话落盘 |  |
+| CLAUDE_RUNNER_SESSION_UUID 自托管 Runner 会话 UUID 注入 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| CLAUDE_RUNNER_CORRELATION_ID spawn-runner 钩子关联 ID 注入 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| CLAUDE_RUNNER_SPAWN_REASON Runner 派生原因注入 spawn-runner 钩子 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| CLAUDE_CODE_GATEWAY_LOG_FORMAT Claude apps 网关日志格式（json） | 集成 | claude gateway 自托管 Claude apps 网关服务 |  |
+| CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界 | 受边界约束 | claude gateway 自托管 Claude apps 网关服务 |  |
+| CLAUDE_PLUGIN_DATA 插件持久状态目录变量（跨更新保留） | 集成 | Skill / Plugin 检索与执行 |  |
+| CLAUDE_SESSION_ID 技能可用的当前会话 ID 字符串替换 | 集成 | --no-session-persistence 关闭会话落盘 |  |
+| CLAUDE_CODE_MAX_OUTPUT_TOKENS 网关模型输出 token 上限覆盖 | 集成 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 |  |
+| CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关 | 经由协议连通 | WebFetch / WebSearch |  |
+| CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF 关闭后台任务退出移交 | 集成 | Task 任务清单工具组 |  |
+| CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES 关闭子代理进度摘要 | 集成 | General-purpose 通用子代理 |  |
+| OpenAI | offers | OpenAI Go API library (`openai-go`) | OpenAI 提供官方 Go SDK |
+| OpenAI | offers | OpenAI Java API library (`openai-java`) | OpenAI 提供官方 Java SDK |
+| OpenAI | offers | OpenAI .NET API library (`openai-dotnet`) | OpenAI 提供官方 .NET SDK |
+| OpenAI | offers | OpenAI Ruby API library (`openai-ruby`) | OpenAI 提供官方 Ruby SDK |
+| OpenAI Go API library (`openai-go`) | documented_by | openai/openai-go 官方 Go SDK 仓库 | Go SDK 挂接官方源码仓库 |
+| openai/openai-go 官方 Go SDK 仓库 | 实现 | OpenAI Go API library (`openai-go`) | 官方仓库实现 Go SDK |
+| OpenAI Java API library (`openai-java`) | documented_by | openai/openai-java 官方 Java SDK 仓库 | Java SDK 挂接官方源码仓库 |
+| openai/openai-java 官方 Java SDK 仓库 | 实现 | OpenAI Java API library (`openai-java`) | 官方仓库实现 Java SDK |
+| OpenAI .NET API library (`openai-dotnet`) | documented_by | openai/openai-dotnet 官方 .NET SDK 仓库 | .NET SDK 挂接官方源码仓库 |
+| openai/openai-dotnet 官方 .NET SDK 仓库 | 实现 | OpenAI .NET API library (`openai-dotnet`) | 官方仓库实现 .NET SDK |
+| OpenAI Ruby API library (`openai-ruby`) | documented_by | openai/openai-ruby 官方 Ruby SDK 仓库 | Ruby SDK 挂接官方源码仓库 |
+| openai/openai-ruby 官方 Ruby SDK 仓库 | 实现 | OpenAI Ruby API library (`openai-ruby`) | 官方仓库实现 Ruby SDK |
+| OpenAI Go API library (`openai-go`) | 依赖 | openai/openai-openapi 官方 OpenAPI 规范仓库 | Go SDK 类型模型基于官方 OpenAPI 规范 |
+| OpenAI Java API library (`openai-java`) | 依赖 | openai/openai-openapi 官方 OpenAPI 规范仓库 | Java SDK 类型模型基于官方 OpenAPI 规范 |
+| OpenAI .NET API library (`openai-dotnet`) | 依赖 | openai/openai-openapi 官方 OpenAPI 规范仓库 | .NET SDK 类型模型基于官方 OpenAPI 规范 |
+| OpenAI Ruby API library (`openai-ruby`) | 依赖 | openai/openai-openapi 官方 OpenAPI 规范仓库 | Ruby SDK 类型模型基于官方 OpenAPI 规范 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
