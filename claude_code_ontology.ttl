@@ -24972,6 +24972,21 @@
     rdfs:comment "官方定时任务文档：一次定时触发只会运行 Claude 可自行调用的技能；下列内容以纯文本送达而不执行：内置命令（如 /permissions、/model、/clear）；标记 disable-model-invocation: true 的技能（含内置 /verify）；被 skillOverrides 设置或 Skill 拒绝规则抑制的技能；MCP 提示（如 /mcp__github__list_prs）。该边界只区分定时运行时的送达形态与执行权限，不把提示型技能与框架动作混为同一概念。" ;
     :licenseStatus "official-doc-derived" .
 
+:api_openai_chat_completions a :APISurface ;
+    rdfs:label "OpenAI Chat Completions API（对话补全 REST 接入面）" ;
+    rdfs:comment "Chat Completions 是 `/v1/chat/completions` 的传统对话接入面，以 messages 角色数组组织请求，支持工具调用、流式响应与结构化输出；与 Responses API 分开建模。跨厂商复用该兼容格式不等于服务条款、许可证或官方认证等同。" ;
+    :licenseStatus "proprietary-cloud-api-surface" .
+
+:boundary_openai_api_data_policy a :SecurityBoundary ;
+    rdfs:label "OpenAI API 与商业工作区默认不用于基础模型训练边界" ;
+    rdfs:comment "默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_mod_hooks_worker_crash_unload_boundary a :SecurityBoundary ;
+    rdfs:label "Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则）" ;
+    rdfs:comment "Official Mod troubleshooting documentation: installed Mods share one hooks worker thread. When a crash or non-responsive stop can be traced to a single Mod, Claude Code unloads that Mod only. When the worker stops three times and the stops cannot be attributed to one Mod, every non-built-in Mod (including organization-deployed Mods) is unloaded for the session; built-in Mods keep running. Reload with /reload-plugins or start a new session. This boundary covers worker-lifecycle unloading, not the permissions or policy decisions made by the built-in guard." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -55013,3 +55028,45 @@
 
 :doc_scheduled_fire_prompts_plain_text_non_executed :integrates_with :skill_invocation_restriction_fields ;
     :relationNote "disable-model-invocation 等调用限制与定时触发送达类别相互对应" .
+
+:class:APISurface :instance_of :api_openai_chat_completions ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_api_data_policy ;
+    :relationNote "" .
+
+:vendor_openai :offers :api_openai_chat_completions ;
+    :relationNote "" .
+
+:api_openai_chat_completions :integrates_with :proto_openai_chat_completions ;
+    :relationNote "" .
+
+:api_openai_chat_completions :integrates_with :cap_openai_function_calling ;
+    :relationNote "" .
+
+:api_openai_chat_completions :integrates_with :cap_openai_structured_outputs ;
+    :relationNote "" .
+
+:cap_openai_agents_model_provider :integrates_with :api_openai_chat_completions ;
+    :relationNote "" .
+
+:api_openai_chat_completions :constrained_by :boundary_openai_api_data_policy ;
+    :relationNote "" .
+
+:api_openai_responses :constrained_by :boundary_openai_api_data_policy ;
+    :relationNote "" .
+
+:product_chatgpt_enterprise :constrained_by :boundary_openai_api_data_policy ;
+    :relationNote "" .
+
+:product_chatgpt_business :constrained_by :boundary_openai_api_data_policy ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_mod_hooks_worker_crash_unload_boundary ;
+    :relationNote "hooks worker 崩溃卸载规则归属安全边界类" .
+
+:doc_mod_hooks_worker_crash_unload_boundary :integrates_with :doc_mod_other_mods_plugin_register_event ;
+    :relationNote "卸载规则作用于 plugin.register 加载判定所共享的 Mod hooks worker 生命周期" .
+
+:doc_mod_hooks_worker_crash_unload_boundary :integrates_with :doc_admin_builtin_guard_sec_default ;
+    :relationNote "非内置 Mod 被卸载时内置 guard Mod 继续运行；边界与内置守卫衔接" .

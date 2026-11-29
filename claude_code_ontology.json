@@ -69423,6 +69423,23 @@
         ],
         "separate_use": "Safety classifier training and safety evaluations are distinct from foundation model training."
       }
+    },
+    {
+      "id": "doc_mod_hooks_worker_crash_unload_boundary",
+      "class": "SecurityBoundary",
+      "label": "Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则）",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Mod troubleshooting documentation: installed Mods share one hooks worker thread. When a crash or non-responsive stop can be traced to a single Mod, Claude Code unloads that Mod only. When the worker stops three times and the stops cannot be attributed to one Mod, every non-built-in Mod (including organization-deployed Mods) is unloaded for the session; built-in Mods keep running. Reload with /reload-plugins or start a new session. This boundary covers worker-lifecycle unloading, not the permissions or policy decisions made by the built-in guard.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/troubleshoot.md"
+      ],
+      "attributes": {
+        "worker_scope": "shared hooks worker thread for all installed Mods",
+        "traced_crash": "unload the single Mod traced as the cause",
+        "untraced_crash_threshold": "worker stopped three times without attribution",
+        "untraced_crash_unload": "all non-built-in Mods unloaded; built-in Mods remain loaded",
+        "recovery": "/reload-plugins in the session, or start a new session"
+      }
     }
   ],
   "relations": [
@@ -159662,6 +159679,33 @@
       "target_id": "boundary_openai_api_data_policy",
       "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_hooks_worker_crash_unload_boundary",
+      "target_label": "Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则）",
+      "channel_or_note": "hooks worker 崩溃卸载规则归属安全边界类"
+    },
+    {
+      "source_id": "doc_mod_hooks_worker_crash_unload_boundary",
+      "source_label": "Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_other_mods_plugin_register_event",
+      "target_label": "Mod plugin.register event: intervene before another mod's hooks module loads",
+      "channel_or_note": "卸载规则作用于 plugin.register 加载判定所共享的 Mod hooks worker 生命周期"
+    },
+    {
+      "source_id": "doc_mod_hooks_worker_crash_unload_boundary",
+      "source_label": "Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_admin_builtin_guard_sec_default",
+      "target_label": "Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed",
+      "channel_or_note": "非内置 Mod 被卸载时内置 guard Mod 继续运行；边界与内置守卫衔接"
     }
   ],
   "boundaries": [

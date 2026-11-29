@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4988** 个实例、**10025** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4989** 个实例、**10028** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2811,6 +2811,7 @@
 | doc_legal_commercial_agreement_baseline_boundary | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | official-public-docs-derived | 官方 legal-and-compliance 文档：直接使用 Claude API（1P），或经 Amazon Bedrock、Google Cloud Agent Platform（3P）访问时，既有商业协议均适用于 Claude Code 使用；除双方另有约定外，不另设默认商业条款。Claude Code 无论通过何种平台访问，仍受 Anthropic 标准条款约束。本条目只记录协议适用基线与接入通道，不收录费率、订阅承诺或合同条文。 |
 | doc_legal_claude_code_name_logo_trademark_boundary | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | official-public-docs-derived | 官方 legal-and-compliance 文档：集成商可以准确地用纯文本说明自己的产品预装或运行 Claude Code；不得将 Claude Code 或 Anthropic 的名称、标志用于自有产品、功能或公司名称，不得用于自有 logo，也不得以暗示 Anthropic 开发、背书或与产品合作的方式使用。其他名称或标志使用须遵循 Anthropic Trademark Guidelines 并取得书面许可。本条目只记录公开品牌使用边界，不收录商标执法内部规则。 |
 | boundary_openai_api_data_policy | OpenAI API 与商业工作区默认不用于基础模型训练边界 | official-doc-derived | 默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。 |
+| doc_mod_hooks_worker_crash_unload_boundary | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | official-public-docs-derived | Official Mod troubleshooting documentation: installed Mods share one hooks worker thread. When a crash or non-responsive stop can be traced to a single Mod, Claude Code unloads that Mod only. When the worker stops three times and the stops cannot be attributed to one Mod, every non-built-in Mod (including organization-deployed Mods) is unloaded for the session; built-in Mods keep running. Reload with /reload-plugins or start a new session. This boundary covers worker-lifecycle unloading, not the permissions or policy decisions made by the built-in guard. |
 
 ## 模型与托管服务
 
@@ -14594,6 +14595,9 @@
 | OpenAI Responses API（响应与代理工具调用接入面） | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
 | ChatGPT Enterprise 企业工作区 | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
 | ChatGPT Business（原 Team）团队工作区 | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| class:SecurityBoundary | 归类为 | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | hooks worker 崩溃卸载规则归属安全边界类 |
+| Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | 集成 | Mod plugin.register event: intervene before another mod's hooks module loads | 卸载规则作用于 plugin.register 加载判定所共享的 Mod hooks worker 生命周期 |
+| Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | 集成 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed | 非内置 Mod 被卸载时内置 guard Mod 继续运行；边界与内置守卫衔接 |
 
 ## 边界规则
 

@@ -5007,6 +5007,9 @@
 | doc_scheduled_loop_detach_keeps_running | 核心能力 | 后台附着会话分离而不自停循环（detach without stopping a self-paced loop） | official-doc-derived | 官方定时任务文档：附着到后台会话且 Claude 空闲时，在空提示框按两次 Ctrl+C 分离会话；自节奏循环仍在等待下一次迭代并按计划触发。若希望停止循环，应在分离前按 Esc。固定间隔循环不随 Ctrl+C/Esc 停止，需显式取消。条目只记录公开的分离与停止边界，不收录后台进程调度、唤醒队列内部实现或凭证流程。 |
 | doc_scheduled_loop_cron_interval_conversion | 核心能力 | 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | official-doc-derived | 官方定时任务文档：提供间隔时，/loop 将提示词间隔转换为 cron 表达式、安排作业并确认节拍与作业 ID。支持单位 s、m、h、d；秒按 cron 一分钟粒度向上取整；无法对齐到干净 cron 步进的间隔（如 7m、90m）取整到最近的可用步进，Claude 会说明所选结果。条目只记录公开时间表达式转换规则，不收录调度器内部队列或后台作业持久化实现。 |
 | doc_scheduled_fire_prompts_plain_text_non_executed | PermissionBoundary | 定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text） | official-doc-derived | 官方定时任务文档：一次定时触发只会运行 Claude 可自行调用的技能；下列内容以纯文本送达而不执行：内置命令（如 /permissions、/model、/clear）；标记 disable-model-invocation: true 的技能（含内置 /verify）；被 skillOverrides 设置或 Skill 拒绝规则抑制的技能；MCP 提示（如 /mcp__github__list_prs）。该边界只区分定时运行时的送达形态与执行权限，不把提示型技能与框架动作混为同一概念。 |
+| api_openai_chat_completions | APISurface | OpenAI Chat Completions API（对话补全 REST 接入面） | proprietary-cloud-api-surface | Chat Completions 是 `/v1/chat/completions` 的传统对话接入面，以 messages 角色数组组织请求，支持工具调用、流式响应与结构化输出；与 Responses API 分开建模。跨厂商复用该兼容格式不等于服务条款、许可证或官方认证等同。 |
+| boundary_openai_api_data_policy | 安全与许可边界 | OpenAI API 与商业工作区默认不用于基础模型训练边界 | official-doc-derived | 默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。 |
+| doc_mod_hooks_worker_crash_unload_boundary | 安全与许可边界 | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | official-public-docs-derived | Official Mod troubleshooting documentation: installed Mods share one hooks worker thread. When a crash or non-responsive stop can be traced to a single Mod, Claude Code unloads that Mod only. When the worker stops three times and the stops cannot be attributed to one Mod, every non-built-in Mod (including organization-deployed Mods) is unloaded for the session; built-in Mods keep running. Reload with /reload-plugins or start a new session. This boundary covers worker-lifecycle unloading, not the permissions or policy decisions made by the built-in guard. |
 
 ## 3. 关系表：组件如何连通
 
@@ -15026,6 +15029,20 @@
 | 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | 集成 | ScheduleWakeup 自节奏循环唤醒工具 | 转换后的节拍与 ScheduleWakeup 自节奏唤醒衔接 |
 | 定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text） | 受边界约束 | CLI 会话内 /loop 轮询 | 纯文本送达边界受会话内 /loop 定时触发规则约束 |
 | 定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text） | 集成 | 技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性 | disable-model-invocation 等调用限制与定时触发送达类别相互对应 |
+| class:APISurface | instance_of | OpenAI Chat Completions API（对话补全 REST 接入面） |  |
+| class:SecurityBoundary | instance_of | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| OpenAI | offers | OpenAI Chat Completions API（对话补全 REST 接入面） |  |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 集成 | OpenAI Chat Completions Compatible Format |  |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 集成 | OpenAI Function Calling（Tool Calling 工具调用能力） |  |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） |  |
+| Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 集成 | OpenAI Chat Completions API（对话补全 REST 接入面） |  |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| OpenAI Responses API（响应与代理工具调用接入面） | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| ChatGPT Enterprise 企业工作区 | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| ChatGPT Business（原 Team）团队工作区 | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| class:SecurityBoundary | instance_of | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | hooks worker 崩溃卸载规则归属安全边界类 |
+| Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | 集成 | Mod plugin.register event: intervene before another mod's hooks module loads | 卸载规则作用于 plugin.register 加载判定所共享的 Mod hooks worker 生命周期 |
+| Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | 集成 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed | 非内置 Mod 被卸载时内置 guard Mod 继续运行；边界与内置守卫衔接 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
