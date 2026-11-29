@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4917** 个实例、**9850** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4918** 个实例、**9853** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2422,6 +2422,7 @@
 | cap_background_shell_command_time_limit | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | official-changelog-derived-entry | Changelog：后台 Bash 与 PowerShell 命令按 run_in_background 配置的 timeout 停止；默认 30 分钟，最大 2 小时；命令被停止时 Claude 会收到通知。该生命周期时限区别于内存压力回收机制，也不同于 MCP serve 的 backgroundOutputPath 输出路径。 |
 | doc_mcp_declared_elicitation_form_url_modes | MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | official-public-docs-derived | 官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。 |
 | env_disable_error_reporting | DISABLE_ERROR_REPORTING 错误报告退出开关 | official-doc-derived | 环境变量：任意非空值（包括 0 或 false）即退出错误报告；取消设置变量后才能恢复上报。该开关只控制错误报告，不等同于关闭 OpenTelemetry 导出；是否具备上报资格仍受订阅与提供方边界约束。 |
+| feat_plugin_validate_ts_hook_check_and_engine_create_nouns | `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | official-public-changelog-entry | 官方 2.1.323 changelog：`claude plugin validate` 对插件 TypeScript hooks 模块执行类型检查；每条发现为警告，`--strict` 模式下使校验失败。同一版本的校验输出纳入 Mod `engine.create` hook 添加、扣留或替换的 `$` 名词。本条只记录公开审计表面，不收录插件内部源码结构、类型检查算法或未公开实现。 |
 
 ## 安全与许可边界
 
@@ -14355,6 +14356,9 @@
 | Claude Code CLI | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | Claude Agent SDK (Python wrapper) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | Claude Agent SDK (TypeScript) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
+| `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | 集成 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` | 校验命令作为插件离线审计宿主表面 |
+| `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | 依赖 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 审计检查插件 hooks 模块；不推断其内部实现 |
+| `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | 集成 | Mod engine.create event: Mods API construction hook that can add a namespace | 校验输出纳入该 hook 添加、扣留或替换的 `$` 名词 |
 
 ## 边界规则
 

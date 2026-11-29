@@ -3406,18 +3406,6 @@ cc:doc_cli_doctor_vs_session_checkup a cc:Capability ;
     cc:rel_integrates_with cc:doc_settings_managed_source_status ;
     cc:source "https://code.claude.com/docs/en/debug-your-config" .
 
-cc:doc_cli_plugin_validate a cc:Tool ;
-    rdfs:label "`claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin`" ;
-    rdfs:comment "Official admin documentation: claude plugin validate runs on a plugin directory without executing it. Output hooks: lines list the events the Mod receives; calls: lines list the mods API methods its code calls. A `default matcher key: plugin` note means the preceding hook skips other Mods' controls and drawings. Claude Code refuses to load a Mod that uses the mods API in a way this command cannot read. v2.1.323 or later wraps long manifests onto continuation lines." ;
-    cc:attribute_command "claude plugin validate" ;
-    cc:attribute_default_matcher_key "plugin" ;
-    cc:attribute_offline "True" ;
-    cc:attribute_output_lines "['hooks:', 'calls:']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:doc_mod_other_mods_plugin_register_event ;
-    cc:source "https://code.claude.com/docs/en/admin.md" .
-
 cc:doc_cli_system_prompt_customization_flags a cc:Capability ;
     rdfs:label "CLI system-prompt flags: replace, file replace, append, append-file and prompt snapshot control" ;
     rdfs:comment "Official CLI reference provides five system-prompt flags for interactive and non-interactive modes: --system-prompt replaces the entire default prompt; --system-prompt-file replaces it with file contents; --append-system-prompt appends to the default prompt; --append-system-prompt-file appends file contents; --system-prompt-snapshot controls whether a conversation keeps the text it started with. The entry records these public flags and their prompt-scope boundary, not prompt composition internals." ;
@@ -5747,17 +5735,6 @@ cc:doc_mod_dialog_hold_toasts a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
-
-cc:doc_mod_engine_create_namespace_event a cc:HookEvent ;
-    rdfs:label "Mod engine.create event: Mods API construction hook that can add a namespace" ;
-    rdfs:comment "Official Mods reference: engine.create fires while the Mods API is being built for this mod. A hook can return a changed Mods API to add a namespace; a mod in the prepend or append tier can also withhold one. When another mod's hook calls a method on a namespace added in engine.create, that method's $ calls run in the calling hook's context until every hook on the event returns. The entry records the documented construction hook and context boundary." ;
-    cc:attribute_concept "mod-api-construction-event" ;
-    cc:attribute_event_name "engine.create" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_mod_reference_files_hook_function_events_elements ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
 cc:doc_mod_event_agent_offer a cc:HookEvent ;
     rdfs:label "Mod agent.offer event: a subagent type is offered to Claude; withhold it with isOffered false" ;
@@ -23756,6 +23733,23 @@ cc:feat_plugin_test_stale_mod_setting a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:feat_plugin_validate_ts_hook_check_and_engine_create_nouns a cc:Capability ;
+    rdfs:label "`claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计" ;
+    rdfs:comment "官方 2.1.323 changelog：`claude plugin validate` 对插件 TypeScript hooks 模块执行类型检查；每条发现为警告，`--strict` 模式下使校验失败。同一版本的校验输出纳入 Mod `engine.create` hook 添加、扣留或替换的 `$` 名词。本条只记录公开审计表面，不收录插件内部源码结构、类型检查算法或未公开实现。" ;
+    cc:attribute_changelog_version "2.1.323" ;
+    cc:attribute_command "claude plugin validate" ;
+    cc:attribute_inspected_surfaces "['TypeScript hooks module', 'engine.create hook $ nouns added, withheld or replaced']" ;
+    cc:attribute_strict_flag "--strict" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "审计检查插件 hooks 模块；不推断其内部实现" ;
+    cc:note_integrates_with "校验命令作为插件离线审计宿主表面",
+        "校验输出纳入该 hook 添加、扣留或替换的 `$` 名词" ;
+    cc:rel_depends_on cc:plugin_mod_hooks_module ;
+    cc:rel_integrates_with cc:doc_cli_plugin_validate,
+        cc:doc_mod_engine_create_namespace_event ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md" .
+
 cc:feat_prompt_draft_recovery a cc:Session ;
     rdfs:label "Ctrl+C 清空提示后草稿恢复（Up 键）" ;
     rdfs:comment "2.1.288：被 Ctrl+C 清空的提示，在空提示行按 Up 可恢复草稿，含粘贴文本与图片" ;
@@ -34776,6 +34770,18 @@ cc:doc_cli_command_surface_reference a cc:Product ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
+cc:doc_cli_plugin_validate a cc:Tool ;
+    rdfs:label "`claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin`" ;
+    rdfs:comment "Official admin documentation: claude plugin validate runs on a plugin directory without executing it. Output hooks: lines list the events the Mod receives; calls: lines list the mods API methods its code calls. A `default matcher key: plugin` note means the preceding hook skips other Mods' controls and drawings. Claude Code refuses to load a Mod that uses the mods API in a way this command cannot read. v2.1.323 or later wraps long manifests onto continuation lines." ;
+    cc:attribute_command "claude plugin validate" ;
+    cc:attribute_default_matcher_key "plugin" ;
+    cc:attribute_offline "True" ;
+    cc:attribute_output_lines "['hooks:', 'calls:']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:doc_mod_other_mods_plugin_register_event ;
+    cc:source "https://code.claude.com/docs/en/admin.md" .
+
 cc:doc_cloud_session_per_task_session_and_branch a cc:Session ;
     rdfs:label "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up" ;
     rdfs:comment "Official cloud quickstart: after repository preparation and configured setup script, a cloud task gets its own session and its own branch, so tasks do not block each other. At a stopping point Claude pushes the branch to GitHub; the human reviews the diff, leaves inline comments, opens a PR, or sends another message to continue." ;
@@ -35624,6 +35630,17 @@ cc:doc_mod_create_self_contained_component a cc:Plugin ;
     cc:note_bundles "" ;
     cc:rel_bundles cc:feat_easel_builtin_mod ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/create.md" .
+
+cc:doc_mod_engine_create_namespace_event a cc:HookEvent ;
+    rdfs:label "Mod engine.create event: Mods API construction hook that can add a namespace" ;
+    rdfs:comment "Official Mods reference: engine.create fires while the Mods API is being built for this mod. A hook can return a changed Mods API to add a namespace; a mod in the prepend or append tier can also withhold one. When another mod's hook calls a method on a namespace added in engine.create, that method's $ calls run in the calling hook's context until every hook on the event returns. The entry records the documented construction hook and context boundary." ;
+    cc:attribute_concept "mod-api-construction-event" ;
+    cc:attribute_event_name "engine.create" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_mod_reference_files_hook_function_events_elements ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
 cc:doc_mod_events_hook_next_retry_answer a cc:HookEvent ;
     rdfs:label "Mod event hook can change arguments, retry through next(e), or answer a tool call without next" ;
@@ -47341,17 +47358,6 @@ cc:feat_gateway_store_timeout a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
-cc:plugin_mod_hooks_module a cc:Capability ;
-    rdfs:label "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）" ;
-    rdfs:comment "Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。" ;
-    cc:attribute_area "plugin-mod" ;
-    cc:attribute_implementation "javascript-hooks-module" ;
-    cc:licenseStatus "public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:feat_you_should_know,
-        cc:plugin_bundle ;
-    cc:source "https://code.claude.com/docs/en/plugins" .
-
 cc:product_gemini_cli a cc:CodingAgent ;
     rdfs:label "Gemini CLI" ;
     rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
@@ -47454,6 +47460,17 @@ cc:perm_rule_deny a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:plugin_mod_hooks_module a cc:Capability ;
+    rdfs:label "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）" ;
+    rdfs:comment "Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。" ;
+    cc:attribute_area "plugin-mod" ;
+    cc:attribute_implementation "javascript-hooks-module" ;
+    cc:licenseStatus "public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_you_should_know,
+        cc:plugin_bundle ;
+    cc:source "https://code.claude.com/docs/en/plugins" .
 
 cc:set_model_settings a cc:Capability ;
     rdfs:label "modelSettings 分模型设置（与 effortLevel 联合解析）" ;
@@ -52649,6 +52666,7 @@ cc:Capability a owl:Class ;
         cc:feat_plugin_json_flags,
         cc:feat_plugin_live_reload,
         cc:feat_plugin_options_form,
+        cc:feat_plugin_validate_ts_hook_check_and_engine_create_nouns,
         cc:feat_rate_limit_options,
         cc:feat_redacted_thinking_retry,
         cc:feat_remote_control_credential_renewal,

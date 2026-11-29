@@ -4938,6 +4938,7 @@
 | doc_mcp_declared_elicitation_form_url_modes | 核心能力 | MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | official-public-docs-derived | 官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。 |
 | env_disable_error_reporting | 核心能力 | DISABLE_ERROR_REPORTING 错误报告退出开关 | official-doc-derived | 环境变量：任意非空值（包括 0 或 false）即退出错误报告；取消设置变量后才能恢复上报。该开关只控制错误报告，不等同于关闭 OpenTelemetry 导出；是否具备上报资格仍受订阅与提供方边界约束。 |
 | doc_legal_acceptable_use_policy_boundary | 安全与许可边界 | Acceptable use（Anthropic Usage Policy）使用政策边界 | official-doc-derived | 官方 legal-and-compliance 文档说明 Claude Code 使用受 Anthropic Usage Policy （Acceptable use）约束；Pro、Max、Ultra 套餐对外标注的用量限额，以普通、个人使用 Claude Code 与 Agent SDK 为前提。本条目只记录政策适用范围与限额前提，不收录政策条文、内部执行机制或未公开审核规则。 |
+| feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 核心能力 | `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | official-public-changelog-entry | 官方 2.1.323 changelog：`claude plugin validate` 对插件 TypeScript hooks 模块执行类型检查；每条发现为警告，`--strict` 模式下使校验失败。同一版本的校验输出纳入 Mod `engine.create` hook 添加、扣留或替换的 `$` 名词。本条只记录公开审计表面，不收录插件内部源码结构、类型检查算法或未公开实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14793,6 +14794,9 @@
 | Claude Code CLI | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | Claude Agent SDK (Python wrapper) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | Claude Agent SDK (TypeScript) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
+| feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 集成 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` | 校验命令作为插件离线审计宿主表面 |
+| feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 依赖 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 审计检查插件 hooks 模块；不推断其内部实现 |
+| feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 集成 | Mod engine.create event: Mods API construction hook that can add a namespace | 校验输出纳入该 hook 添加、扣留或替换的 `$` 名词 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
