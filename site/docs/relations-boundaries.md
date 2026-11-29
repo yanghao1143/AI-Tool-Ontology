@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4316** 个实例、**9008** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4320** 个实例、**9015** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -283,6 +283,8 @@
 | client_sdk_dashscope_python | DashScope Python SDK (`dashscope`) | official-client-sdk-verify-package | 官方 Python 客户端库，配置 API Key、workspace 与 region 后调用文本生成与多模态对话接口；支持 DashScope 专有端点与 OpenAI 兼容接入方式。 |
 | client_sdk_dashscope_java | DashScope Java SDK (`com.alibaba.dashscope`) | official-client-sdk-verify-package | 官方 Java 客户端库，提供 Generation 与 MultiModalConversation 等类调用文本与多模态模型；可通过 Protocol.HTTP 或 Constants.baseHttpApiUrl 配置地域端点。 |
 | client_sdk_dashscope_nodejs | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | official-client-sdk-verify-package | 百炼官方 Node.js SDK 包 dashscope-sdk-nodejs：RealtimeClient 配置实时语音会话、收发 PCM 音频、处理转写与工具调用；SpeechSynthesizer 调用 TTS，处理音频、词时间戳与用量事件。 |
+| client_sdk_dashscope_csharp | DashScope C# SDK (`Bailian.DashScope`, .NET 8 / .NET 10) | official-client-sdk-verify-package | 官方 .NET 客户端库（Bailian.DashScope），面向 net8.0 与 net10.0；提供 QwenRealtimeConversation（实时语音对话与 Omni Realtime）、FunAsrSpeechTranscriber（ASR）、CosyVoiceSpeechSynthesizer / SambertSpeechSynthesizer（TTS）与 QwenLiveTranslator（实时音视频翻译）等客户端。 |
+| client_sdk_dashscope_go_realtime | DashScope Model Studio Server-side Go SDK（实时多模态 `MultiModalDialog`） | official-client-sdk-verify-source-integration | 服务端 Go SDK 封装实时多模态对话：dashscope.MultiModalDialog 管理交互会话与回调，提供 Start、StartSpeech、SendAudioData 等方法，经 WebSocket 与 Model Studio 实时推理端点通信；面向语音对话与多模态实时交互场景。 |
 
 ## 协议/标准
 
@@ -2494,6 +2496,7 @@
 | entry_2_1_330_system_prompt_earlier_model_instructions_after_switch_context | System prompt keeps the earlier model's instructions when the model changes after /context but before the first message | changelog-derived | 官方 changelog 2.1.330：模型在 /context 之后、首条消息之前切换时，系统提示保留前一模型指令。条目记录模型切换与系统提示衔接边界，不记录提示词内部内容。 |
 | entry_2_1_330_bedrock_mantle_pinned_opus_model_respected | Bedrock Mantle 未选模型启动时尊重固定 Opus 模型并不再调用不可用默认模型 | changelog-derived | 官方 changelog 2.1.330：Amazon Bedrock (Mantle) 启动时未选择模型的会话曾忽略固定的 Opus 模型，并在宣布回退后仍调用不可用默认模型；修复模型选择路径。边界：模型选择与回退行为，不收录模型网关内部。 |
 | entry_2_1_330_model_change_system_prompt_earlier_instructions | 模型切换后系统提示不再保留上一模型指令 | changelog-derived | 官方 changelog 2.1.330：模型在 /context 之后、首条消息之前被切换时，系统提示曾保留更早模型的指令；修复模型切换后的提示衔接。边界：系统提示与模型选择行为，不收录模型请求内部结构。 |
+| model_qwen3_2507_instruct_thinking | Qwen3-2507 Instruct / Thinking Open-Weight Model Split | open-weight-model-apache-2.0-verify-model-card | Qwen3-2507 在混合思考模式之外恢复独立的 Instruct-only 与 Thinking-only 两类开放权重模型：Instruct 面向指令跟随、多语言长尾知识与偏好对齐；Thinking 面向逻辑推理、数学、代码与学术基准；二者均支持 256K 上下文、可扩展至 1M，归入 Qwen3 开放权重家族。 |
 
 ## 仓库/分发制品
 
@@ -2532,6 +2535,7 @@
 | repo_openai_python | openai/openai-python 官方 Python SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Python API 库源码仓库，对应 PyPI 包 `openai`；提供同步与异步客户端、类型化请求/响应模型，访问 OpenAI REST API（Responses、Chat Completions、Embeddings、Realtime 等接入面）。仓库许可证为 Apache 2.0。 |
 | repo_openai_node | openai/openai-node 官方 Node / TypeScript SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Node.js / TypeScript / JavaScript API 库源码仓库，对应 npm 包 `openai`；支持 Node LTS、Deno、Bun 与 Edge Runtime，覆盖 Responses、Chat Completions、Embeddings、Realtime 等 REST 接入面。仓库许可证为 Apache 2.0。 |
 | repo_openai_cookbook | openai/openai-cookbook 官方示例代码与指南仓库 | open-source-example-guides-repository-verify-license | OpenAI 官方 Cookbook 仓库，维护配合 OpenAI API 使用的示例代码与任务指南，覆盖 Responses API、函数/工具调用、Embeddings 检索、Realtime 语音、Agents SDK、Web Search 与 File Search 等主题；在线版本发布于 cookbook.openai.com。 |
+| repo_qwen_huggingface | Qwen Official Hugging Face Model Hub Organization | official-model-weights-hosting-channel | Qwen 团队在 Hugging Face 的官方组织主页，托管 Qwen3、Qwen3-Coder 及多模态系列开放权重模型；与 ModelScope、Kaggle 并列作为权重分发渠道，正式模型家族与仓库关系在本体中分开建模。 |
 
 ## Channel
 
@@ -12956,6 +12960,13 @@
 | 内置图表工具 easel 被企业策略排除时不再每次启动重复警告 | 受边界约束 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
 | /stats 活动计数按本地时区而非 UTC 天统计 | 暴露能力 | 可复用技能工作流 |  |
 | UltraReview 在 Shell 进入另一仓库后停止并标明两个文件夹 | 集成 | /code-review 独立子代理评审（未见对话历史） |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | DashScope C# SDK (`Bailian.DashScope`, .NET 8 / .NET 10) | Alibaba offers the official DashScope C# client SDK |
+| Alibaba Cloud Model Studio · Qwen | 提供 | DashScope Model Studio Server-side Go SDK（实时多模态 `MultiModalDialog`） | Alibaba offers the official Model Studio realtime Go SDK |
+| DashScope C# SDK (`Bailian.DashScope`, .NET 8 / .NET 10) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | C# SDK calls the DashScope / Model Studio Qwen model service |
+| DashScope Model Studio Server-side Go SDK（实时多模态 `MultiModalDialog`） | 经由协议连通 | Qwen Model Service on DashScope / Model Studio | Go realtime SDK connects to the Qwen model service over WebSocket |
+| Qwen3 Open-Weight Model Series | 集成 | Qwen3-2507 Instruct / Thinking Open-Weight Model Split | 2507 Instruct/Thinking split belongs to the Qwen3 open-weight family |
+| Qwen Official Hugging Face Model Hub Organization | 集成 | Qwen3 Open-Weight Model Series | Hugging Face organization hosts Qwen3 open-weight model cards and weights |
+| Qwen Official Hugging Face Model Hub Organization | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Hugging Face hosts Qwen3-Coder open-weight model cards and weights |
 
 ## 边界规则
 
