@@ -5842,6 +5842,14 @@ cc:doc_notebook_replace_cell_output_cleared a cc:Capability ;
     cc:rel_integrates_with cc:tool_notebook_edit ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_notebookedit_cell_outputs_cleared a cc:PermissionBoundary ;
+    rdfs:label "NotebookEdit 替换单元格会清空执行计数与已保存输出" ;
+    rdfs:comment "官方 tools-reference：NotebookEdit 替换代码单元格时，该单元格的执行计数与文件内已保存输出被清除；要恢复输出需重新运行该单元格及其依赖其函数、变量的后续单元格。" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "单元格输出保留边界" ;
+    cc:rel_constrained_by cc:tool_notebook_edit ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_orchestrator_expected_spawn_lease_and_prewarm a cc:Capability ;
     rdfs:label "Orchestrator expected-spawn-seconds lease and --min-idle pre-warm runner slots" ;
     rdfs:comment "Expected spawn seconds is the p99 time from spawn request to runner registration, including platform capacity wait; the server-side lease range is 10 to 3600 seconds, and all replicas share the value. --min-idle keeps a configured number of idle slots free by proactively spawning standby runners; 0 disables pre-warming and pairs with idle runner exit." ;
@@ -6413,6 +6421,14 @@ cc:doc_powershell_bash_deny_rule_link a cc:PermissionMode ;
         cc:tool_power_shell ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_powershell_bash_deny_shared_off a cc:PermissionBoundary ;
+    rdfs:label "Windows Git Bash 下拒绝 Bash 规则会同时关闭 PowerShell 工具" ;
+    rdfs:comment "官方 tools-reference：Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；适用于 Bash(git push *) 等范围规则、裸 Bash 规则，以及来自设置文件或 --disallowedTools 的规则。Bash 规则本身不约束独立的 PowerShell 工具。" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "权限规则联动关闭边界" ;
+    cc:rel_constrained_by cc:tool_power_shell ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_powershell_profile_and_windows_sandbox_limit a cc:PermissionBoundary ;
     rdfs:label "PowerShell 预览限制：不加载 PowerShell profile；Windows 平台不支持沙箱" ;
     rdfs:comment "官方 tools-reference：PowerShell 工具预览限制；profile 不加载，Windows 沙箱不受支持。" ;
@@ -6427,6 +6443,14 @@ cc:doc_powershell_shell_selection_scope a cc:Capability ;
     cc:licenseStatus "official-public-doc" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_powershell ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_powershell_shell_selection_settings_hooks_skills a cc:Capability ;
+    rdfs:label "PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置" ;
+    rdfs:comment "官方 tools-reference：三处配置决定 PowerShell 的使用：settings.json 的 defaultShell: powershell 路由交互式 ! 命令（需先启用 PowerShell 工具）；单个命令 Hook 的 shell: powershell 直接派生 PowerShell；技能内对应 shell 选择随技能配置生效。" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Shell 选择配置位置" ;
+    cc:rel_integrates_with cc:tool_power_shell ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_powershell_tool_enable_environment a cc:Tool ;
@@ -9802,6 +9826,22 @@ cc:doc_tool_send_feedback_draft_conditions a cc:Tool ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_send_feedback ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_tool_websearch_session_call_limit a cc:PermissionBoundary ;
+    rdfs:label "WebSearch 会话级调用上限：主会话与子代理共享 200 次配额" ;
+    rdfs:comment "官方 tools-reference：交互式终端会话 WebSearch 调用上限 200 次；主对话与并行研究扇出中的子代理搜索计入同一限额。达到上限时搜索在对话中表现为空操作，Claude 收到提示继续基于已有信息推进。" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "会话级共享配额边界" ;
+    cc:rel_integrates_with cc:tool_web_search ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_tool_websocket_watch_source a cc:Tool ;
+    rdfs:label "WebSocket 直连事件源：替代轮询脚本的监控接入方式" ;
+    rdfs:comment "官方 tools-reference：服务端已通过 WebSocket 推送事件时，Claude 可直连该源而不必编写轮询脚本。文本消息逐条成为事件（跨行也计一条）；二进制消息不透传，Claude 收到占位内容。" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "WebSocket watch 事件源边界" ;
+    cc:rel_integrates_with cc:tool_monitor ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_tool_write_read_before_write_model_split a cc:Tool ;
@@ -42536,13 +42576,6 @@ cc:tool_mcp_wait a cc:Tool ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:tool_mcp_resources .
 
-cc:tool_power_shell a cc:Tool ;
-    rdfs:label "PowerShell 原生命令执行工具" ;
-    rdfs:comment "按平台原生执行 PowerShell 命令；可用性受操作系统限制" ;
-    cc:licenseStatus "built-in-tool" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_bash .
-
 cc:tool_report_findings a cc:Tool ;
     rdfs:label "ReportFindings 代码审查结论工具" ;
     rdfs:comment "以结构化列表报告审查发现，每条含文件、摘要与失败场景，可带 category 标签" ;
@@ -43296,6 +43329,13 @@ cc:tool_list_agents a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:tool_power_shell a cc:Tool ;
+    rdfs:label "PowerShell 原生命令执行工具" ;
+    rdfs:comment "按平台原生执行 PowerShell 命令；可用性受操作系统限制" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_bash .
+
 cc:tool_powershell a cc:Tool ;
     rdfs:label "PowerShell 原生命令工具" ;
     rdfs:comment "Windows 原生执行 PowerShell 命令；无 Git Bash 时自动启用；有 Git Bash 时按账号/变量开关；PreToolUse 经 tool_input.command 接收命令串，Hook 匹配须用 Bash|PowerShell 复合名" ;
@@ -44006,17 +44046,6 @@ cc:tool_send_message a cc:Tool ;
     cc:rel_delegates_to cc:subagent_resume ;
     cc:rel_integrates_with cc:tool_agent_message .
 
-cc:tool_web_search a cc:Tool ;
-    rdfs:label "WebSearch 网络搜索工具" ;
-    rdfs:comment "执行网络检索；手动模式需审批；授权可按仓库永久保存" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_depends_on "official-doc" ;
-    cc:note_integrates_with "",
-        "2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated." ;
-    cc:rel_depends_on cc:env_proxy_resolves_hosts ;
-    cc:rel_integrates_with cc:cap_mcp_tools,
-        cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error .
-
 cc:bp_goal_condition a cc:Capability ;
     rdfs:label "/goal 目标条件检查（独立模型逐轮校验完成条件）" ;
     rdfs:comment "/goal 设定完成条件，独立模型在每轮后对照会话校验；未满足则继续运行，主要用于后台长任务防止带进度摘要提前结束" ;
@@ -44101,6 +44130,17 @@ cc:tool_enter_worktree a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_depends_on cc:cap_git_workflow ;
     cc:rel_integrates_with cc:tool_plan_worktree .
+
+cc:tool_web_search a cc:Tool ;
+    rdfs:label "WebSearch 网络搜索工具" ;
+    rdfs:comment "执行网络检索；手动模式需审批；授权可按仓库永久保存" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_depends_on "official-doc" ;
+    cc:note_integrates_with "",
+        "2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated." ;
+    cc:rel_depends_on cc:env_proxy_resolves_hosts ;
+    cc:rel_integrates_with cc:cap_mcp_tools,
+        cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error .
 
 cc:SDKImplementation a owl:Class ;
     rdfs:label "协议 SDK 实现" ;
@@ -44326,13 +44366,6 @@ cc:tool_file_edit a cc:Capability ;
     cc:rel_exposes cc:cap_multi_file_editing ;
     cc:rel_integrates_with cc:entry_2_1_332_vscode_extension_links_folders_line_column .
 
-cc:tool_notebook_edit a cc:Tool ;
-    rdfs:label "NotebookEdit Jupyter 单元格编辑工具" ;
-    rdfs:comment "修改 Jupyter Notebook 单元格内容" ;
-    cc:licenseStatus "built-in-tool" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_file_edit .
-
 cc:boundary_license a cc:SecurityBoundary ;
     rdfs:label "许可证与商用条款边界" ;
     rdfs:comment "区分 CLI 专有、SDK 包装层开源、模型服务专有；商用前核对 Commercial/Consumer Terms。" ;
@@ -44380,6 +44413,13 @@ cc:settings_user a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:mem_claude_md .
+
+cc:tool_notebook_edit a cc:Tool ;
+    rdfs:label "NotebookEdit Jupyter 单元格编辑工具" ;
+    rdfs:comment "修改 Jupyter Notebook 单元格内容" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_file_edit .
 
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
@@ -44633,6 +44673,16 @@ cc:agent_sdk_typescript a cc:AgentSDK ;
         cc:mcp_typescript_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
+cc:mem_auto_memory a cc:Capability ;
+    rdfs:label "Auto Memory 自动记忆" ;
+    rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
+    cc:licenseStatus "local-markdown-files" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_exposes cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:tool_monitor a cc:Tool ;
     rdfs:label "Monitor 后台监控工具" ;
     rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
@@ -44645,16 +44695,6 @@ cc:tool_monitor a cc:Tool ;
         cc:improvement_list_scrollbar_arrows_fullscreen,
         cc:improvement_monitor_event_rows_printed_output_not_description ;
     cc:rel_integrates_with cc:tool_shell .
-
-cc:mem_auto_memory a cc:Capability ;
-    rdfs:label "Auto Memory 自动记忆" ;
-    rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
-    cc:licenseStatus "local-markdown-files" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:rel_constrained_by cc:boundary_network ;
-    cc:rel_exposes cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:CodingAgent a owl:Class ;
     rdfs:label "CodingAgent" ;
@@ -46890,6 +46930,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_model_restricted_selection_default_model_enforcement,
         cc:doc_network_settings_reach_background_agents_through_settings_not_shell,
         cc:doc_non_utf8_file_edit_refusal,
+        cc:doc_notebookedit_cell_outputs_cleared,
         cc:doc_perforce_readonly_file_guard,
         cc:doc_perm_approved_path_gitignore_escape,
         cc:doc_perm_bash_exec_wrapper_find_actions,
@@ -46913,6 +46954,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_permission_rule_tool_name_wildcard,
         cc:doc_plugin_dependency_cross_marketplace_allowlist_boundary,
         cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
+        cc:doc_powershell_bash_deny_shared_off,
         cc:doc_powershell_profile_and_windows_sandbox_limit,
         cc:doc_project_github_access,
         cc:doc_project_mcp_config_root_mcp_servers_key_boundary,
@@ -46973,6 +47015,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_team_split_pane_tool_rule_boundary,
         cc:doc_team_teammate_permission_scope_boundary,
         cc:doc_tool_enter_worktree_external_path_approval,
+        cc:doc_tool_websearch_session_call_limit,
         cc:doc_ultrareview_workspace_trust_flag,
         cc:doc_web_fetch_subagent_deny_rule_managed_only,
         cc:doc_webfetch_organization_policy_reload_boundary,
@@ -47164,6 +47207,7 @@ cc:Tool a owl:Class ;
         cc:doc_tool_notebook_replace_cell_clears_outputs,
         cc:doc_tool_read_image_and_notebook_size_limits,
         cc:doc_tool_send_feedback_draft_conditions,
+        cc:doc_tool_websocket_watch_source,
         cc:doc_tool_write_read_before_write_model_split,
         cc:doc_tracking_monitor_taskcreate_taskupdate_stream_blocks,
         cc:doc_tracking_task_tools_model_default_availability,
@@ -48498,6 +48542,7 @@ cc:Capability a owl:Class ;
         cc:doc_plugin_unused_recently_threshold_local_machine_signal,
         cc:doc_plugin_unused_recently_usage_signal_boundary,
         cc:doc_powershell_shell_selection_scope,
+        cc:doc_powershell_shell_selection_settings_hooks_skills,
         cc:doc_project_batch_workflow,
         cc:doc_prompt_cache_layer_ordering,
         cc:doc_routine_prompt_repo_connector_saved_configuration,

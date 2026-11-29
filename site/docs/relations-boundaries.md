@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4624** 个实例、**9361** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4629** 个实例、**9366** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2268,6 +2268,7 @@
 | env_worker_checkin_schedule | CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE | official-doc-derived | 官方环境变量：instead CLAUDE_CODE_AUTO_COMPACT_WINDOW Set the auto-compact window, which is how full the context gets before compaction, to a token count of 100000 or more. Suffixed values such as 200k require v2.1 |
 | env_you_should_know_debug | CLAUDE_CODE_YOU_SHOULD_KNOW_DEBUG | official-doc-derived | 官方环境变量：Set to 1 to show, above the prompt, a line for each of the last three checks the You should know mod made in this session. Use it to confirm the mod is checking when no notes appear. Requires Claude C |
 | cli_cmd_mcp | claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | configuration-documentation | 配置 Model Context Protocol 服务器；父命令分组各 MCP 管理子命令，具体 OAuth 登录与登出由子命令条目承载 |
+| doc_powershell_shell_selection_settings_hooks_skills | PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置 | official-doc-derived | 官方 tools-reference：三处配置决定 PowerShell 的使用：settings.json 的 defaultShell: powershell 路由交互式 ! 命令（需先启用 PowerShell 工具）；单个命令 Hook 的 shell: powershell 直接派生 PowerShell；技能内对应 shell 选择随技能配置生效。 |
 
 ## 安全与许可边界
 
@@ -4244,6 +4245,7 @@
 | entry_2_1_332_notebook_edit_cell_type_invalid_refused | NotebookEdit 改变单元格类型时拒绝保存无效笔记本 | official-document-derived-entry | 编辑把带附件的单元格转为代码时，NotebookEdit 拒绝操作，不再保存无效笔记本。 |
 | entry_2_1_332_esc_bash_file_diff_large_git_repo | 大型慢 git 仓库中等待文件 diff 的 Bash 命令可被 Esc 停止 | official-document-derived-entry | Bash 命令在大型或缓慢 git 仓库等待文件 diff 并阻塞下一条消息时，Esc 不再无法停止它。 |
 | entry_2_1_332_grep_o_empty_match_nonutf8 | Grep -o 空匹配、多行与非 UTF-8 文件行号问题修复 | official-document-derived-entry | 修复 Grep -o 在文件无末尾换行时漏掉空匹配、多行模式加空行、非 UTF-8 文件行号错乱，以及 -A/-B 在 -C 为 0 时被忽略。 |
+| doc_tool_websocket_watch_source | WebSocket 直连事件源：替代轮询脚本的监控接入方式 | official-doc-derived | 官方 tools-reference：服务端已通过 WebSocket 推送事件时，Claude 可直连该源而不必编写轮询脚本。文本消息逐条成为事件（跨行也计一条）；二进制消息不透传，Claude 收到占位内容。 |
 
 ## 关系清单
 
@@ -13610,6 +13612,11 @@
 | 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 依赖 | 权限规则通配符模式（* 与 :* 后缀） | 通配符匹配在规则求值之前完成 |
 | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | 受边界约束 | 附加工作目录权限范围 | 附加目录信任须经对话框接受 |
 | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | 集成 | Project trust: directory approval before repository configuration loads | 与项目信任词条同属工作区信任边界 |
+| WebSearch 会话级调用上限：主会话与子代理共享 200 次配额 | 集成 | WebSearch 网络搜索工具 | 会话级共享配额边界 |
+| WebSocket 直连事件源：替代轮询脚本的监控接入方式 | 集成 | Monitor 后台监控工具 | WebSocket watch 事件源边界 |
+| NotebookEdit 替换单元格会清空执行计数与已保存输出 | 受边界约束 | NotebookEdit Jupyter 单元格编辑工具 | 单元格输出保留边界 |
+| Windows Git Bash 下拒绝 Bash 规则会同时关闭 PowerShell 工具 | 受边界约束 | PowerShell 原生命令执行工具 | 权限规则联动关闭边界 |
+| PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置 | 集成 | PowerShell 原生命令执行工具 | Shell 选择配置位置 |
 
 ## 边界规则
 
