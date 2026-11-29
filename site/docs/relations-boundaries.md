@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4850** 个实例、**9660** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4853** 个实例、**9664** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2385,6 +2385,8 @@
 | doc_settings_precedence_single_value_highest_lists_merge | 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | official-public-docs-derived | 官方设置文档区分两类键在优先级栈中的合并行为：单值键（例如 model）取优先级最高层级的取值；列表键（例如 permissions.allow）跨各设置文件合并而非相互覆盖。层级自高向低包含托管设置、--settings 命令行参数、.claude/settings.local.json、.claude/settings.json 与 ~/.claude/settings.json；多数编辑对运行中会话生效。边界上 CLAUDE.md 属于模型解读的项目指引，settings.json 中的权限规则与 hook 由宿主强制执行。 |
 | doc_code_mode_subagent_repl_tool_requirement | Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式 | official-public-docs-derived | 子代理声明 tools 列表时须包含 REPL（例如 Read, Bash, REPL），该子代理才会使用 Code Mode；缺少 REPL 时不进入代码模式执行路径。 |
 | doc_desktop_scheduled_task_schedule_presets | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | official-public-docs-derived | 本地任务预设包含 Hourly、Daily、Weekdays、Weekly、Manual 与 Custom；Custom 为本地时间 cron 表达式，周日记为 0 而非 7，表单拒绝快于每小时一次的表达式。Manual 不排期，仅通过 Run now 触发；会话中 Claude 可设置未来单次运行或更短间隔。 |
+| doc_vscode_attach_selection_setting_context | VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择 | official-doc-derived | VS Code 面板默认把编辑器选中文本作为上下文；Attach Selection 设置可关闭该行为（需 Claude Code v2.1.300 或更高版本）；要移除某一项选择，点击选择行数旁的 X。 |
+| doc_vscode_latex_math_panel_rendering | VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | official-doc-derived | 展示型数学公式为独立成行的 $$ … $$ 或 \[ … \] 块，或 math 语言围栏代码块；内联公式为在同一行内开闭的 $…$ 或 \(…\)；面板不把行内公式误判为块级数学。 |
 
 ## 安全与许可边界
 
@@ -4115,6 +4117,7 @@
 | surface_antigravity_ide | Antigravity IDE (standalone AI-powered developer environment) | official-product-surface-entry | Antigravity IDE 是全功能 AI 驱动开发环境，内置紧密集成的编码代理、深度上下文感知，并接入 MCP 与技能；除独立 IDE 外，Antigravity 还提供 VS Code、JetBrains、Android Studio、Visual Studio、Zed、Xcode、Eclipse 等编辑器扩展表面。 |
 | doc_computer_use_desktop_app_difference | Differences from the Desktop app：computer-use 与桌面应用形态差异 | official-public-documentation-entry | 官方 computer-use 文档：区分 CLI 内 computer-use 能力与 Claude Code Desktop 应用；两者在运行形态、界面入口和可用功能上不同，具体差异以官方文档为准，不推断等价关系。 |
 | doc_deep_link_vscode_editor_tab_handler | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window | official-doc-derived | 官方深链文档：VS Code 扩展自行注册 `vscode://anthropic.claude-code/open` 自定义 URL 处理程序；点击链接打开 Claude Code 编辑器标签页，而不是终端窗口。它与终端形态的 `claude-cli://` 方案并存，是不同的接入表面；具体参数以 VS Code 标签页启动文档为准。 |
+| doc_vscode_session_group_rightclick_one_group | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | official-doc-derived | 在会话列表右键某一会话，可新建分组、移入既有分组或从分组移除；每个会话在同一时间只归属于一个分组。 |
 
 ## Tool
 
@@ -14105,6 +14108,10 @@
 | 桌面定时任务独立权限模式与会话允许规则边界 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
 | class:Capability | 归类为 | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom |  |
 | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
+| VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择 | 集成 | VS Code / Cursor 扩展 | selection context inclusion toggle and per-selection removal |
+| VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 集成 | VS Code / Cursor 扩展 | right-click session grouping; one group per session |
+| VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 集成 | VS Code 会话列表在归档或取消归档后，方向键导航不再中断 | right-click session grouping; one group per session |
+| VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | 集成 | VS Code / Cursor 扩展 | display and inline LaTeX math detection in VS Code panel |
 
 ## 边界规则
 

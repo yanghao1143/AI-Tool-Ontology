@@ -4871,6 +4871,9 @@
 | doc_desktop_scheduled_task_missed_catchup_run | Session | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | official-public-docs-derived | 应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。 |
 | perm_desktop_scheduled_task_permission_mode | PermissionBoundary | 桌面定时任务独立权限模式与会话允许规则边界 | official-public-docs-derived | 每个本地定时任务有自己的权限模式；~/.claude/settings.json 中的允许规则同样作用于任务会话。任务卡在权限提示时需在对应运行会话中处理；标记 requiresUserInteraction 的 MCP 工具每次调用都提示，不提供始终允许，因此这类运行会反复停滞。 |
 | doc_desktop_scheduled_task_schedule_presets | 核心能力 | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | official-public-docs-derived | 本地任务预设包含 Hourly、Daily、Weekdays、Weekly、Manual 与 Custom；Custom 为本地时间 cron 表达式，周日记为 0 而非 7，表单拒绝快于每小时一次的表达式。Manual 不排期，仅通过 Run now 触发；会话中 Claude 可设置未来单次运行或更短间隔。 |
+| doc_vscode_attach_selection_setting_context | 核心能力 | VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择 | official-doc-derived | VS Code 面板默认把编辑器选中文本作为上下文；Attach Selection 设置可关闭该行为（需 Claude Code v2.1.300 或更高版本）；要移除某一项选择，点击选择行数旁的 X。 |
+| doc_vscode_session_group_rightclick_one_group | Surface | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | official-doc-derived | 在会话列表右键某一会话，可新建分组、移入既有分组或从分组移除；每个会话在同一时间只归属于一个分组。 |
+| doc_vscode_latex_math_panel_rendering | 核心能力 | VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | official-doc-derived | 展示型数学公式为独立成行的 $$ … $$ 或 \[ … \] 块，或 math 语言围栏代码块；内联公式为在同一行内开闭的 $…$ 或 \(…\)；面板不把行内公式误判为块级数学。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14536,6 +14539,10 @@
 | 桌面定时任务独立权限模式与会话允许规则边界 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
 | class:Capability | instance_of | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom |  |
 | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
+| VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择 | 集成 | VS Code / Cursor 扩展 | selection context inclusion toggle and per-selection removal |
+| VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 集成 | VS Code / Cursor 扩展 | right-click session grouping; one group per session |
+| VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 集成 | VS Code 会话列表在归档或取消归档后，方向键导航不再中断 | right-click session grouping; one group per session |
+| VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | 集成 | VS Code / Cursor 扩展 | display and inline LaTeX math detection in VS Code panel |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
