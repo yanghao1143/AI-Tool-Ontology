@@ -64395,6 +64395,36 @@
         "area": "skills-doc",
         "note": "skill supporting files referenced via skill directory"
       }
+    },
+    {
+      "id": "doc_perm_symlink_requested_and_resolved_paths_rule",
+      "class": "PermissionBoundary",
+      "label": "符号链接权限规则：请求路径与解析后路径同时纳入检查；allow 需两条路径匹配，deny 任一匹配即命中",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "仅记录官方公开文档描述的功能形态；具体工具授权、模型可用性与组织策略以官方文档与运行环境为准。",
+      "summary": "官方 permissions 文档 Symlinks 小节：Claude 请求的文件路径经过符号链接时，权限检查同时覆盖请求路径与解析后路径；适用于 macOS、Linux、Windows 符号链接及 Windows 目录 junction。Allow 规则仅当请求路径与解析后文件都匹配时生效（允许目录内指向目录外的符号链接不匹配规则）；Deny 规则在请求路径或解析后路径任一匹配时生效（指向被拒绝文件的符号链接本身被拒绝）。macOS/Linux 上经符号链接目录书写的 deny/ask 规则，在真实位置同样适用。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "area": "permissions-doc",
+        "note": "symlink permission rule: requested and resolved paths; allow both-match, deny either-match"
+      }
+    },
+    {
+      "id": "doc_hook_command_runs_full_user_permissions_disclaimer",
+      "class": "SecurityBoundary",
+      "label": "Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "仅记录官方公开文档描述的功能形态；具体工具授权、模型可用性与组织策略以官方文档与运行环境为准。",
+      "summary": "官方 hooks 文档安全提示：command 钩子以当前用户完整权限执行 shell 命令，能够修改、删除或访问用户账号可访问的任何文件；在把钩子命令加入配置之前必须审查并测试。该条目记录官方公开的执行权限边界与免责要求，不等同于钩子被沙箱隔离；钩子是否阻断工具调用另由退出码、onFailure 与事件类型决定。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "area": "hooks-doc",
+        "note": "command hook full-user-permissions disclaimer; review and test before adding"
+      }
     }
   ],
   "relations": [
@@ -148856,6 +148886,24 @@
       "target_id": "skill_directory_supporting_files",
       "target_label": "Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR}",
       "channel_or_note": "skill supporting files referenced via skill directory"
+    },
+    {
+      "source_id": "doc_perm_symlink_requested_and_resolved_paths_rule",
+      "source_label": "符号链接权限规则：请求路径与解析后路径同时纳入检查；allow 需两条路径匹配，deny 任一匹配即命中",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_file_tool_asterisk_working_directory_scope",
+      "target_label": "文件工具 (*) 允许规则仅预批准工作目录内路径的边界",
+      "channel_or_note": "symlink permission rule: requested and resolved paths; allow both-match, deny either-match"
+    },
+    {
+      "source_id": "doc_hook_command_runs_full_user_permissions_disclaimer",
+      "source_label": "Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "hook_lifecycle",
+      "target_label": "Hooks 生命周期钩子",
+      "channel_or_note": "command hook full-user-permissions disclaimer; review and test before adding"
     }
   ],
   "instance_relations": [
@@ -233317,6 +233365,24 @@
       "target_id": "skill_directory_supporting_files",
       "target_label": "Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR}",
       "channel_or_note": "skill supporting files referenced via skill directory"
+    },
+    {
+      "source_id": "doc_perm_symlink_requested_and_resolved_paths_rule",
+      "source_label": "符号链接权限规则：请求路径与解析后路径同时纳入检查；allow 需两条路径匹配，deny 任一匹配即命中",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_file_tool_asterisk_working_directory_scope",
+      "target_label": "文件工具 (*) 允许规则仅预批准工作目录内路径的边界",
+      "channel_or_note": "symlink permission rule: requested and resolved paths; allow both-match, deny either-match"
+    },
+    {
+      "source_id": "doc_hook_command_runs_full_user_permissions_disclaimer",
+      "source_label": "Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "hook_lifecycle",
+      "target_label": "Hooks 生命周期钩子",
+      "channel_or_note": "command hook full-user-permissions disclaimer; review and test before adding"
     }
   ],
   "derived_relations": [
@@ -239528,17 +239594,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4647,
-    "relations": 9384,
+    "instances": 4649,
+    "relations": 9386,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 8653,
+    "warnings": 8656,
     "duplicate_relations": 0,
     "derived_relations": 511,
     "class_ancestor_edges": 31
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 8653
+  "reasoner_warning_count": 8656
 }

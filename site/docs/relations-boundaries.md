@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4647** 个实例、**9384** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4649** 个实例、**9386** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2594,6 +2594,7 @@
 | doc_action_troubleshooting_auth_errors | Action 认证错误排查与密钥配置边界 | unlicensed-documentation | 官方排障项：认证错误时核对 anthropic_api_key 或 claude_code_oauth_token 已存入仓库 secrets；密钥不得提交进仓库代码。记录凭证配置与排查边界，不收录密钥值或绕过步骤。 |
 | doc_action_best_practice_credentials | Action 凭证保护最佳实践：禁止提交 API 密钥 | unlicensed-documentation | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
 | doc_workspace_trust_key_scoping | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | official-doc-derived | 信任按位置键存：仓库内以 git 仓库根为键（worktree 用主检出根，嵌套子模块仓库除外）；仓库外以启动目录及其子目录为键；在家目录启动时信任仅保留当前会话、不落盘。项目 allow 规则与 additionalDirectories 须在信任对话框接受后才生效，deny/ask 规则不受影响。 |
+| doc_hook_command_runs_full_user_permissions_disclaimer | Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试 | official-public-documentation-entry | 官方 hooks 文档安全提示：command 钩子以当前用户完整权限执行 shell 命令，能够修改、删除或访问用户账号可访问的任何文件；在把钩子命令加入配置之前必须审查并测试。该条目记录官方公开的执行权限边界与免责要求，不等同于钩子被沙箱隔离；钩子是否阻断工具调用另由退出码、onFailure 与事件类型决定。 |
 
 ## 模型与托管服务
 
@@ -13651,6 +13652,8 @@
 | 技能内容类型：参考内容（知识/规范/模式/风格/领域知识）内联运行；其余为流程性指令 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | skill content types reference vs procedural |
 | 技能名称在消息中的位置决定调用：置于开头直接运行；普通文本之后仅授权运行而不触发 | 集成 | Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name | skill name position in message controls invocation |
 | 技能支撑文件与脚本经技能目录 ${CLAUDE_SKILL_DIR} 引用（既有锚点，补充目录内文件引用边界） | 集成 | Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR} | skill supporting files referenced via skill directory |
+| 符号链接权限规则：请求路径与解析后路径同时纳入检查；allow 需两条路径匹配，deny 任一匹配即命中 | 受边界约束 | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | symlink permission rule: requested and resolved paths; allow both-match, deny either-match |
+| Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试 | 受边界约束 | Hooks 生命周期钩子 | command hook full-user-permissions disclaimer; review and test before adding |
 
 ## 边界规则
 
