@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3339** 个实例、**5612** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3391** 个实例、**5716** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1611,6 +1611,58 @@
 | cap_openai_handoffs | Agents SDK · Handoffs（代理任务委派） | open-source-sdk-documented-capability | Handoffs 让一个代理把对话与历史交给专项代理接管；支持意图分类、参数传递与返回值，是多代理协调的基础模式。 |
 | cap_openai_guardrails | Agents SDK · Guardrails（输入/输出护栏） | open-source-sdk-documented-capability | Guardrails 与代理运行并行校验输入与输出；校验不通过时快速失败，输入护栏检查首条消息链，输出护栏检查最终响应。 |
 | cap_openai_tracing | Agents SDK · Tracing（内置追踪与可观测性） | open-source-sdk-documented-capability | Tracing 为每个代理步骤采集 span，可导出到 OpenAI traces，并接入第三方处理器；运行配置可关闭追踪、设置 workflow name、trace id、group id 与元数据。 |
+| fix_remote_control_mac_idle_sleep_mid_turn | Remote Control macOS 空闲睡眠中断回合修复 | capability-derived | macOS 上以 claude remote-control 或 /remote-control 启动的会话，在 Mac 进入空闲睡眠时不再中途停止回合。 |
+| fix_windows_piped_raw_mode_hang | Windows 管道/重定向输入 Raw mode 不支持退出修复 | capability-derived | 交互式 claude 在输入被管道或重定向时不再挂起或崩溃报 Raw mode unsupported；改为说明原因并退出，管道输入使用 -p。 |
+| fix_sdk_priority_now_keeps_background_fetch | SDK 高优先级消息不打断后台 WebFetch/WebSearch | capability-derived | SDK 会话中以 now 优先级发送的消息不再取消运行中的 WebFetch 或 WebSearch；检索继续在后台加载。 |
+| fix_remote_upload_retry_timeout_network_5xx | 云/遥控文件上传超时、网络错误与 502/503/504 单次重试 | capability-derived | 云端会话与 Remote Control 发送文件时，超时、网络错误或 502/503/504 失败后重试一次；临时原因不可达时提示稍后再请求。 |
+| fix_remote_large_file_stream_disk_size_limit_named | 远端大文件磁盘流式发送与超限拒绝并标注上限 | capability-derived | 远端会话大文件改为从磁盘流式读取而非整段入内存；超过大小上限的文件被拒绝，并指明服务端限额。 |
+| improvement_subagent_send_now_background_command | 子代理视图发送即时消息时运行命令转入后台 | capability-derived | 子代理视图中 ctrl+enter 发送即时消息时，子代理正在运行的命令转入后台，使消息可被立即读取。 |
+| improvement_external_editor_opens_cursor_line | 外部编辑器 Ctrl+G 打开到光标所在行 | capability-derived | 外部编辑器（Ctrl+G）支持行号的编辑器现在打开在提示框光标所在行。 |
+| improvement_output_style_picker_current_style | 输出样式选择器打开当前样式且数字键不再选样式 | capability-derived | 输出样式选择器默认打开当前样式，描述显示在名称下一行；数字键不再用于挑选样式。 |
+| improvement_list_scrollbar_arrows_fullscreen | 全屏列表滚动条稳定并带上下箭头可点击滚动 | capability-derived | 多数全屏列表的滚动条不再随 N more 行增减而位移，并提供可点击或长按的 ↑/↓ 箭头滚动。 |
+| fix_hook_detail_screen_pronoun_label | Hooks 详情屏收尾文案改为 this hook | capability-derived | /hooks 详情屏收尾行把代词 it 改为 this hook，避免指代不清。 |
+| improvement_fallback_notice_compact_1m_to_200k | 模型回退提示与自动压缩报错标注 1M→200K 窗口收缩 | capability-derived | 模型回退通知与自动压缩抖动错误说明回退何时把上下文窗口从 1M 降到 200K tokens。 |
+| improvement_sdk_p_resend_mcp_enable_already_connected | SDK/-p 重复发送已连接 MCP 启用请求响应更快 | capability-derived | 主机对已连接 MCP 服务器重复发送 enable 时，SDK 与 -p 会话不再重复握手，响应更顺畅。 |
+| improvement_slash_command_word_prefix_suggestion_many_skills | 大量技能/插件命令下斜杠命令按词前缀匹配建议 | capability-derived | 安装大量技能或插件命令时，斜杠命令建议响应更快；命令描述按词前缀匹配。 |
+| change_plugin_install_refuse_npm_git_folder_source | 插件安装拒绝 npm 来源中的 git 仓库或目录 | capability-derived | 插件安装拒绝作为 npm 来源的 git 仓库或文件夹；插件依赖仅从 registry 包安装。 |
+| change_list_screens_row_detail_column_alignment | 列表屏各行详情在名称后对齐为同一列 | capability-derived | /artifacts、/mcp、/skills、/hooks 等列表屏各行详情统一在名称后同一列对齐。 |
+| change_list_overflow_rows_arrow_n_more_label | 列表溢出行改为 ↑ N more / ↓ N more 标签 | capability-derived | 列表溢出行文案由 N more above/below 改为 ↑ N more 与 ↓ N more。 |
+| change_hooks_single_list_grouped_by_event | /hooks 打开按事件分组的单一钩子列表 | capability-derived | /hooks 打开一个按事件分组的已配置钩子列表；查看一个钩子只需一次 Enter。 |
+| change_theme_picker_scrolling_list_number_keys | 主题选择器改为终端内滚动列表且数字键不选主题 | capability-derived | 主题选择器改为适配终端的滚动列表，不再把预览挤出屏幕；数字键不再挑选主题。 |
+| change_exit_remove_worktree_after_servers_shells | /exit 清理 worktree 在停止服务器与 Shell 之后执行 | capability-derived | /exit 的 Remove worktree 在 Claude Code 先停止其在该 worktree 启动的服务器和 Shell 后再执行，修复 Windows 上目录无法删除。 |
+| change_claude_api_skill_managed_agents_limited_network | claude-api 技能托管代理示例使用受限网络环境 | capability-derived | claude-api 技能的 Managed Agents 示例创建带有限网络的环境。 |
+| remove_browser_link_ultrareview | /ultrareview 与 claude ultrareview 输出移除浏览器链接 | capability-derived | /ultrareview 与 claude ultrareview 输出中的浏览器链接被移除。 |
+| fix_windows_bg_agents_trust_case_insensitive | Windows 后台代理信任记录大小写不匹配被拒修复 | capability-derived | Windows 上 claude --bg 与 agents 视图不再因信任记录字母大小写不同而拒绝 claude 已信任的文件夹。 |
+| fix_p_fork_subagent_agent_call_foreground | -p 配合 fork 子代理时 Agent 调用在前台运行 | capability-derived | claude -p 且 CLAUDE_CODE_FORK_SUBAGENT=1 时，子代理自身的 Agent 调用在前台运行，子代理可拿到子级结果。 |
+| fix_plugin_marketplace_ssh_git_ssh_command | 插件/市场 SSH 安装更新尊重 GIT_SSH 与 core.sshCommand | capability-derived | 经 SSH 的插件与市场安装、更新不再忽略 GIT_SSH 或 git config core.sshCommand 指定的 ssh 程序。 |
+| fix_managed_settings_unreadable_warn_without_policy | 托管设置文件不可读时告警并在无策略下启动 | capability-derived | 操作系统拒绝读取托管设置文件时，Claude Code 告警并在不带该文件策略的情况下启动；其他读错误与解析失败仍会阻止会话。 |
+| fix_compacted_cloud_session_artifact_update_refused | 压缩后云会话拒绝已读/已发布制品的后续更新修复 | capability-derived | 会话压缩后重启的云会话，不再拒绝对其已读取或已发布 Artifact 的下一次更新。 |
+| fix_plugin_enable_disable_case_settings_entry | 插件 enable/disable 全 id 改动正确作用于自身设置项 | capability-derived | claude plugin disable/enable 使用完整 name@marketplace id 时，不再改动另一大小写变体的设置项，而是作用于已安装插件自身。 |
+| fix_url_password_redaction_at_sign | 脱敏日志与转录不再泄露 URL 密码中的 @ | capability-derived | 脱敏日志与转录不再显示含 @ 的 URL 密码片段；@ 写作 %40 时也不泄露整段。 |
+| fix_ssh_passphrase_new_host_worktree_teleport_fail_fast | worktree 与 /teleport 抓取的 SSH 口令/新主机提示快速失败 | capability-derived | worktree 与 /teleport 抓取中的 SSH 口令与新主机提示不再抢占终端；改为快速失败。 |
+| fix_mid_session_mcp_toggle_disabled_tools_sdk_p | SDK/-p 会话中途关闭 MCP 服务器后其工具不再可用 | capability-derived | SDK 与 -p 会话中会话中途关闭的 MCP 服务器，其工具不再残留可用。 |
+| fix_p_permission_prompt_tool_background_subagent | -p 后台子代理权限请求进入提示工具而非自动拒绝 | capability-derived | claude -p --permission-prompt-tool 下，后台子代理的权限请求进入提示工具，不再被自动拒绝。 |
+| fix_cloud_remote_env_only_newest_20_environments | 云会话 /remote-env 只读取账户最新 20 个环境修复 | capability-derived | 云会话创建与 /remote-env 此前只读取账户最新 20 个环境；该计数限制问题在新版本中修正。 |
+| fix_remote_control_message_read_on_start_queued_resume | Remote Control 消息到达即标已读与退出排队消息丢失修复 | capability-derived | Remote Control 不再在消息刚到达时即标记已读，而是在 Claude 开始处理时标记；退出终端时仍排队的消息在下一次恢复时送达。 |
+| fix_plugin_install_id_dot_dash_at_case_collision_refused | 插件 id 仅以 . - @ 或大小写不同碰撞时拒绝安装 | capability-derived | 安装插件与已安装插件 id 仅在 .、-、@ 或（macOS/Windows）大小写上不同导致碰撞时，安装被拒绝。 |
+| fix_local_settings_allow_rules_outside_git_trace2 | .claude/settings.local.json allow 规则在 git 仓库外不再被搁置 | capability-derived | 配置了 git trace2 输出时，仓库之外的 .claude/settings.local.json allow 规则不再被搁置。 |
+| fix_eval_runner_output_symlink_hardlink_guard | 评测运行脚手架与报告生成不穿过输出文件软/硬链接 | capability-derived | /claude-api 评测运行脚手架与报告构建器不再通过 planted 在输出文件上的符号链接或硬链接写入。 |
+| fix_eval_runner_max_tokens_truncated_separate_count | 评测平均分单独标记 max_tokens 截断响应 | capability-derived | /claude-api 评测运行脚手架把因 max_tokens 被截断的响应单独标记为截断并分别计数，不计入正常分数平均。 |
+| fix_nbsp_literal_shown_terminal_reply | 回复中的 &nbsp; 不再在终端显示为字面文本 | capability-derived | 回复用 &nbsp; 缩进文本（如 Markdown 表行标签）时，终端不再显示字面 &nbsp;。 |
+| fix_long_session_freeze_outside_fullscreen | 非全屏长会话中途短暂冻结在 /clear 或 /compact 后复现修复 | capability-derived | 修复非全屏模式下长会话中途（最多约一秒）的短暂冻结；该冻结在 /clear 或 /compact 后会复现。 |
+| fix_approved_edit_device_dev_null_symlink_ide_diff | 目标为设备的已批准 Edit 经 IDE diff 不再被丢弃 | capability-derived | Edit 目标是设备（如软链到 /dev/null 的文件）且批准来自 IDE diff 视图或改动编辑时，已批准编辑不再被丢弃。 |
+| fix_streaming_failure_retry_shares_budget_not_fresh | 流式持续失败的重试与非流式回退共享请求重试预算 | capability-derived | API 请求流式持续失败时不再最多重试 21 次；非流式回退共享本次请求的重试预算，不另得一套重试。 |
+| improvement_marketplace_git_address_refusal_plain_error | 市场 git 地址拒绝原因以直白错误说明而非企业策略引用 | capability-derived | 插件市场错误对 git 地址被拒绝给出直白原因，不再引用企业策略。 |
+| fix_upgrade_suggestion_highest_max_plan_usage_credits | 最高 Max 计划不再被建议 /upgrade，指向 /usage-credits | capability-derived | 用量限制警告不再向已在最高 Max 计划的用户建议 /upgrade；警告与 /upgrade 本身在可用时指向 /usage-credits。 |
+| fix_explore_subagent_inherit_unrecognized_model_id | Explore 子代理继承会话中无法识别的模型 ID | capability-derived | 会话运行 Claude Code 不认识的模型 ID（如代理后的自定义模型）时，Explore 子代理不再切到 Claude API 上的 Opus，而是继承该模型。 |
+| fix_loop_self_paced_status_updates_visible_text | 自节奏 /loop 状态更新与停止结果作为可见文本输出 | capability-derived | 自节奏模式 /loop 状态更新此前常只写在推理中而不显示；现在每次更新及循环停止结果都写成可见文本。 |
+| fix_ultrareview_worktree_upload_claude_desktop_worktree | 桌面应用创建的 git worktree 启动的 UltraReview 上传工作树修复 | capability-derived | 从 macOS 或 Linux 上 Claude 桌面应用创建的 git worktree 启动的 /ultrareview 不再无法上传工作树。 |
+| improvement_usage_limit_wait_countdown_single_block | 用量限制等待状态与倒计时在提示下合并为一个区块 | capability-derived | 用量限制等待的状态、倒计时与用量额度选项在提示下合并为一个区块；限制消息不再重复倒计时。 |
+| improvement_chrome_tool_prefix_not_found_names_tool | Chrome 工具缺前缀的未找到错误指明应调用的工具名 | capability-derived | Claude in Chrome 工具在缺少前缀被调用时，No such tool available 错误现在指明应调用的工具。 |
+| improvement_monitor_event_rows_printed_output_not_description | Monitor 事件行展示事件打印内容而非重复描述 | capability-derived | Monitor 事件行显示每个事件实际打印的内容；未变化的 Waiting for N 行不再在每个事件后重复。 |
+| improvement_marketplace_add_same_name_replace_undo | marketplace add 同名不同来源替换时说明如何撤销 | capability-derived | claude plugin marketplace add 在同名市场来自不同来源被替换时，说明替换情况以及如何撤销。 |
+| improvement_startup_refusal_force_login_named_credential | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 | capability-derived | 托管设置要求登录方式或组织 UUID，同时配置了 API key、token 或 apiKeyHelper 时，启动拒绝说明所用凭证、设置位置与移除方式。 |
+| improvement_artifact_page_design_plan_in_page_title | Artifact 页面把设计计划写入页面并复用已有命名作为标题 | capability-derived | Artifact 页面改进：Claude 把设计计划写入页面而非回复，并使用已给对象的名称作为页面标题。 |
 
 ## 安全与许可边界
 
@@ -8662,6 +8714,110 @@
 | OpenAI Realtime API（实时语音 WebSocket/WebRTC） | 经由协议连通 | Model Context Protocol (MCP) | Realtime API GA 支持远程 MCP 服务器接入。 |
 | OpenAI Python API library (`openai`) | 依赖 | OpenAI GPT / Codex Model Service | Python 库调用 OpenAI 模型服务。 |
 | OpenAI TypeScript / JavaScript API library (`openai`) | 依赖 | OpenAI GPT / Codex Model Service | TypeScript/JS 库调用 OpenAI 模型服务。 |
+| Capability | 归类为 | Remote Control macOS 空闲睡眠中断回合修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Remote Control 跨设备会话遥控 | 集成 | Remote Control macOS 空闲睡眠中断回合修复 | Remote Control 会话稳定性修复 |
+| Capability | 归类为 | Windows 管道/重定向输入 Raw mode 不支持退出修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Bash Shell 命令执行工具 | 依赖 | Windows 管道/重定向输入 Raw mode 不支持退出修复 | Windows 终端输入模式边界 |
+| Capability | 归类为 | SDK 高优先级消息不打断后台 WebFetch/WebSearch | 类到实例的层级归类关系，供按类查询其全部实例 |
+| WebFetch 网页内容抓取工具 | 集成 | SDK 高优先级消息不打断后台 WebFetch/WebSearch | SDK 消息优先级与后台任务边界 |
+| Capability | 归类为 | 云/遥控文件上传超时、网络错误与 502/503/504 单次重试 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SendUserFile 文件送达工具 | 集成 | 云/遥控文件上传超时、网络错误与 502/503/504 单次重试 | 文件送达重试策略 |
+| Capability | 归类为 | 远端大文件磁盘流式发送与超限拒绝并标注上限 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SendUserFile 文件送达工具 | 集成 | 远端大文件磁盘流式发送与超限拒绝并标注上限 | 大文件内存与限额边界 |
+| Capability | 归类为 | 子代理视图发送即时消息时运行命令转入后台 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent 子代理派生工具 | 集成 | 子代理视图发送即时消息时运行命令转入后台 | 子代理视图发送行为改进 |
+| Capability | 归类为 | 外部编辑器 Ctrl+G 打开到光标所在行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| externalEditorContext: previous response as commented context in the Ctrl+G external editor buffer | 集成 | 外部编辑器 Ctrl+G 打开到光标所在行 | 外部编辑器行定位改进 |
+| Capability | 归类为 | 输出样式选择器打开当前样式且数字键不再选样式 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Output style: session-wide role, tone and response format | 集成 | 输出样式选择器打开当前样式且数字键不再选样式 | 输出样式选择器交互改进 |
+| Capability | 归类为 | 全屏列表滚动条稳定并带上下箭头可点击滚动 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Monitor 后台监控工具 | 暴露能力 | 全屏列表滚动条稳定并带上下箭头可点击滚动 | 列表界面滚动条改进 |
+| Capability | 归类为 | Hooks 详情屏收尾文案改为 this hook | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Hooks 生命周期钩子 | 集成 | Hooks 详情屏收尾文案改为 this hook | Hooks 界面文案修复 |
+| Capability | 归类为 | 模型回退提示与自动压缩报错标注 1M→200K 窗口收缩 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| fallbackModel 有序回退模型链 | 集成 | 模型回退提示与自动压缩报错标注 1M→200K 窗口收缩 | 回退模型上下文窗口边界 |
+| Capability | 归类为 | SDK/-p 重复发送已连接 MCP 启用请求响应更快 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Agent SDK (TypeScript) | 集成 | SDK/-p 重复发送已连接 MCP 启用请求响应更快 | SDK MCP 重复启用请求处理 |
+| Capability | 归类为 | 大量技能/插件命令下斜杠命令按词前缀匹配建议 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ListPlugins 插件列表工具 | 集成 | 大量技能/插件命令下斜杠命令按词前缀匹配建议 | 命令建议匹配改进 |
+| Capability | 归类为 | 插件安装拒绝 npm 来源中的 git 仓库或目录 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 插件市场 marketplace.json 目录仓库 | 受边界约束 | 插件安装拒绝 npm 来源中的 git 仓库或目录 | 插件安装来源边界 |
+| Capability | 归类为 | 列表屏各行详情在名称后对齐为同一列 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Monitor 后台监控工具 | 暴露能力 | 列表屏各行详情在名称后对齐为同一列 | 列表布局对齐改进 |
+| Capability | 归类为 | 列表溢出行改为 ↑ N more / ↓ N more 标签 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Monitor 后台监控工具 | 暴露能力 | 列表溢出行改为 ↑ N more / ↓ N more 标签 | 列表溢出标签改进 |
+| Capability | 归类为 | /hooks 打开按事件分组的单一钩子列表 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Hooks 生命周期钩子 | 暴露能力 | /hooks 打开按事件分组的单一钩子列表 | Hooks 列表导航改进 |
+| Capability | 归类为 | 主题选择器改为终端内滚动列表且数字键不选主题 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| theme 界面颜色主题键 | 暴露能力 | 主题选择器改为终端内滚动列表且数字键不选主题 | 主题选择器交互改进 |
+| Capability | 归类为 | /exit 清理 worktree 在停止服务器与 Shell 之后执行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ExitWorktree 退出 Worktree 工具 | 集成 | /exit 清理 worktree 在停止服务器与 Shell 之后执行 | 退出时 worktree 清理顺序 |
+| Capability | 归类为 | claude-api 技能托管代理示例使用受限网络环境 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 集成 | claude-api 技能托管代理示例使用受限网络环境 | 托管代理示例网络边界 |
+| Capability | 归类为 | /ultrareview 与 claude ultrareview 输出移除浏览器链接 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| claude ultrareview 非交互代码审查 | 暴露能力 | /ultrareview 与 claude ultrareview 输出移除浏览器链接 | UltraReview 输出边界 |
+| Capability | 归类为 | Windows 后台代理信任记录大小写不匹配被拒修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Remote Control Trusted Devices 受信设备登记边界 | 集成 | Windows 后台代理信任记录大小写不匹配被拒修复 | 信任记录大小写边界 |
+| Capability | 归类为 | -p 配合 fork 子代理时 Agent 调用在前台运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent 子代理派生工具 | 集成 | -p 配合 fork 子代理时 Agent 调用在前台运行 | fork 子代理前台调用修复 |
+| Capability | 归类为 | 插件/市场 SSH 安装更新尊重 GIT_SSH 与 core.sshCommand | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 插件市场 marketplace.json 目录仓库 | 集成 | 插件/市场 SSH 安装更新尊重 GIT_SSH 与 core.sshCommand | SSH 安装凭证命令边界 |
+| Capability | 归类为 | 托管设置文件不可读时告警并在无策略下启动 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Managed settings non-editable deployment source boundary | 受边界约束 | 托管设置文件不可读时告警并在无策略下启动 | 托管设置读取容错边界 |
+| Capability | 归类为 | 压缩后云会话拒绝已读/已发布制品的后续更新修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Artifact 制品发布工具 | 集成 | 压缩后云会话拒绝已读/已发布制品的后续更新修复 | 压缩会话制品更新修复 |
+| Capability | 归类为 | 插件 enable/disable 全 id 改动正确作用于自身设置项 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ListPlugins 插件列表工具 | 集成 | 插件 enable/disable 全 id 改动正确作用于自身设置项 | 插件启用禁用设置项修复 |
+| Capability | 归类为 | 脱敏日志与转录不再泄露 URL 密码中的 @ | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points | 受边界约束 | 脱敏日志与转录不再泄露 URL 密码中的 @ | 日志凭证脱敏边界 |
+| Capability | 归类为 | worktree 与 /teleport 抓取的 SSH 口令/新主机提示快速失败 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ExitWorktree 退出 Worktree 工具 | 集成 | worktree 与 /teleport 抓取的 SSH 口令/新主机提示快速失败 | SSH 交互提示边界 |
+| Capability | 归类为 | SDK/-p 会话中途关闭 MCP 服务器后其工具不再可用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Agent SDK (TypeScript) | 集成 | SDK/-p 会话中途关闭 MCP 服务器后其工具不再可用 | MCP 中途开关工具清理 |
+| Capability | 归类为 | -p 后台子代理权限请求进入提示工具而非自动拒绝 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent 子代理派生工具 | 经由协议连通 | -p 后台子代理权限请求进入提示工具而非自动拒绝 | 权限提示工具路由边界 |
+| Capability | 归类为 | 云会话 /remote-env 只读取账户最新 20 个环境修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Cloud session remote-env account environment count limit | 集成 | 云会话 /remote-env 只读取账户最新 20 个环境修复 | 远程环境读取数量边界 |
+| Capability | 归类为 | Remote Control 消息到达即标已读与退出排队消息丢失修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Remote Control 跨设备会话遥控 | 集成 | Remote Control 消息到达即标已读与退出排队消息丢失修复 | 消息已读与排队恢复边界 |
+| Capability | 归类为 | 插件 id 仅以 . - @ 或大小写不同碰撞时拒绝安装 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 插件市场 marketplace.json 目录仓库 | 受边界约束 | 插件 id 仅以 . - @ 或大小写不同碰撞时拒绝安装 | 插件 id 碰撞边界 |
+| Capability | 归类为 | .claude/settings.local.json allow 规则在 git 仓库外不再被搁置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| --settings session override sits below managed settings | 集成 | .claude/settings.local.json allow 规则在 git 仓库外不再被搁置 | 本地设置规则作用域边界 |
+| Capability | 归类为 | 评测运行脚手架与报告生成不穿过输出文件软/硬链接 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 受边界约束 | 评测运行脚手架与报告生成不穿过输出文件软/硬链接 | 评测产物路径安全边界 |
+| Capability | 归类为 | 评测平均分单独标记 max_tokens 截断响应 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 集成 | 评测平均分单独标记 max_tokens 截断响应 | 评测截断计数边界 |
+| Capability | 归类为 | 回复中的 &nbsp; 不再在终端显示为字面文本 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Monitor 后台监控工具 | 暴露能力 | 回复中的 &nbsp; 不再在终端显示为字面文本 | 终端渲染修复 |
+| Capability | 归类为 | 非全屏长会话中途短暂冻结在 /clear 或 /compact 后复现修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Workflow 动态工作流工具 | 集成 | 非全屏长会话中途短暂冻结在 /clear 或 /compact 后复现修复 | 长会话界面稳定性 |
+| Capability | 归类为 | 目标为设备的已批准 Edit 经 IDE diff 不再被丢弃 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Edit 定向编辑工具 | 集成 | 目标为设备的已批准 Edit 经 IDE diff 不再被丢弃 | 设备符号链接编辑审批边界 |
+| Capability | 归类为 | 流式持续失败的重试与非流式回退共享请求重试预算 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Claude Model / Managed Model Channel | 受边界约束 | 流式持续失败的重试与非流式回退共享请求重试预算 | 模型调用重试预算边界 |
+| Capability | 归类为 | 市场 git 地址拒绝原因以直白错误说明而非企业策略引用 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 插件市场 marketplace.json 目录仓库 | 集成 | 市场 git 地址拒绝原因以直白错误说明而非企业策略引用 | 市场拒绝提示改进 |
+| Capability | 归类为 | 最高 Max 计划不再被建议 /upgrade，指向 /usage-credits | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 组织关闭用量额度请求时 /usage-credits 提示适配 | 集成 | 最高 Max 计划不再被建议 /upgrade，指向 /usage-credits | 升级建议与用量额度边界 |
+| Capability | 归类为 | Explore 子代理继承会话中无法识别的模型 ID | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent 子代理派生工具 | 集成 | Explore 子代理继承会话中无法识别的模型 ID | 子代理模型继承边界 |
+| Capability | 归类为 | 自节奏 /loop 状态更新与停止结果作为可见文本输出 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| CLI 会话内 /loop 轮询 | 集成 | 自节奏 /loop 状态更新与停止结果作为可见文本输出 | 循环状态可见性修复 |
+| Capability | 归类为 | 桌面应用创建的 git worktree 启动的 UltraReview 上传工作树修复 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| UltraReview --trust-workspace one-run folder trust boundary | 集成 | 桌面应用创建的 git worktree 启动的 UltraReview 上传工作树修复 | UltraReview worktree 上传修复 |
+| Capability | 归类为 | 用量限制等待状态与倒计时在提示下合并为一个区块 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 组织关闭用量额度请求时 /usage-credits 提示适配 | 暴露能力 | 用量限制等待状态与倒计时在提示下合并为一个区块 | 用量限制界面改进 |
+| Capability | 归类为 | Chrome 工具缺前缀的未找到错误指明应调用的工具名 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| --no-chrome 禁用 Chrome 浏览器集成 | 集成 | Chrome 工具缺前缀的未找到错误指明应调用的工具名 | Chrome 工具名提示改进 |
+| Capability | 归类为 | Monitor 事件行展示事件打印内容而非重复描述 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Monitor 后台监控工具 | 暴露能力 | Monitor 事件行展示事件打印内容而非重复描述 | Monitor 事件行展示改进 |
+| Capability | 归类为 | marketplace add 同名不同来源替换时说明如何撤销 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 插件市场 marketplace.json 目录仓库 | 集成 | marketplace add 同名不同来源替换时说明如何撤销 | 市场添加冲突提示改进 |
+| Capability | 归类为 | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Managed settings non-editable deployment source boundary | 集成 | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 | 强制登录凭证冲突提示 |
+| Capability | 归类为 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Artifact 制品发布工具 | 暴露能力 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 | Artifact 页面内容改进 |
 
 ## 边界规则
 
