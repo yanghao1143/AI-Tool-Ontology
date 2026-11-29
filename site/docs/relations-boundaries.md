@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4847** 个实例、**9654** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4850** 个实例、**9660** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2384,6 +2384,7 @@
 | cap_openai_structured_outputs | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | official-hosted-api-tool | Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。 |
 | doc_settings_precedence_single_value_highest_lists_merge | 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | official-public-docs-derived | 官方设置文档区分两类键在优先级栈中的合并行为：单值键（例如 model）取优先级最高层级的取值；列表键（例如 permissions.allow）跨各设置文件合并而非相互覆盖。层级自高向低包含托管设置、--settings 命令行参数、.claude/settings.local.json、.claude/settings.json 与 ~/.claude/settings.json；多数编辑对运行中会话生效。边界上 CLAUDE.md 属于模型解读的项目指引，settings.json 中的权限规则与 hook 由宿主强制执行。 |
 | doc_code_mode_subagent_repl_tool_requirement | Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式 | official-public-docs-derived | 子代理声明 tools 列表时须包含 REPL（例如 Read, Bash, REPL），该子代理才会使用 Code Mode；缺少 REPL 时不进入代码模式执行路径。 |
+| doc_desktop_scheduled_task_schedule_presets | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | official-public-docs-derived | 本地任务预设包含 Hourly、Daily、Weekdays、Weekly、Manual 与 Custom；Custom 为本地时间 cron 表达式，周日记为 0 而非 7，表单拒绝快于每小时一次的表达式。Manual 不排期，仅通过 Run now 触发；会话中 Claude 可设置未来单次运行或更短间隔。 |
 
 ## 安全与许可边界
 
@@ -3833,6 +3834,7 @@
 | doc_checkpoint_rewind_and_summarize | Rewind and summarize：回溯消息并生成摘要 | official-public-documentation-entry | 官方 Checkpointing 文档：回溯（rewind）可回到早前消息并对上下文生成摘要；回溯后若在下一条提示前退出，已回溯消息可能再次返回，该返回边界由既有条目记录。 |
 | doc_project_sandbox_pause_resume_fresh_clone | Project cloud thread sandbox: pauses between turns; on resume failure it continues from a fresh clone and uncommitted changes may be lost | official-doc-derived | 官方 Projects 文档：云线程沙箱在回合之间暂停、线程继续时恢复；若沙箱无法恢复，线程从全新克隆继续，未提交改动可能丢失；长任务应及时提交并推送进行中的工作。该边界仅限云线程本地文件状态；数据库、外部 API 与部署等远程动作不在文件检查点覆盖范围内，仍由权限模式与权限规则约束。 |
 | doc_worktree_subagent_background_cleanup_sweep | 子代理与后台会话 worktree 周期性清扫清理规则 | official-public-docs-derived | 代理为子代理和后台会话创建的 worktree 由周期性 sweep 移除；保留时长遵循 cleanupPeriodDays 设置与仓库目录自动清理规则，未完成变更、未跟踪文件或新提交的 worktree 在退出交互会话时仍先检查工作内容。 |
+| doc_desktop_scheduled_task_missed_catchup_run | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | official-public-docs-derived | 应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。 |
 
 ## Skill
 
@@ -14097,6 +14099,12 @@
 | Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 子代理 Code Mode 能力配合关系 |
 | Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式 | 集成 | REPL JavaScript 执行工具 | REPL 工具是子代理进入 Code Mode 的必需组件 |
 | 子代理与后台会话 worktree 周期性清扫清理规则 | 集成 | Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout | 隔离子代理 worktree 与后台会话 worktree 的清理复用同一隔离分组 |
+| class:Session | 归类为 | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 |  |
+| 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
+| class:PermissionBoundary | 归类为 | 桌面定时任务独立权限模式与会话允许规则边界 |  |
+| 桌面定时任务独立权限模式与会话允许规则边界 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
+| class:Capability | 归类为 | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom |  |
+| 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
 
 ## 边界规则
 

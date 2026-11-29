@@ -24262,6 +24262,36 @@
     rdfs:comment "官方设置文档区分两类键在优先级栈中的合并行为：单值键（例如 model）取优先级最高层级的取值；列表键（例如 permissions.allow）跨各设置文件合并而非相互覆盖。层级自高向低包含托管设置、--settings 命令行参数、.claude/settings.local.json、.claude/settings.json 与 ~/.claude/settings.json；多数编辑对运行中会话生效。边界上 CLAUDE.md 属于模型解读的项目指引，settings.json 中的权限规则与 hook 由宿主强制执行。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:perm_code_mode_managed_org_disable a :PermissionBoundary ;
+    rdfs:label "Code Mode 组织级禁用：托管设置 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0" ;
+    rdfs:comment "组织可在托管设置或 MDM 下发的配置中写入 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0，使组织内用户无法使用 Code Mode；该边界区别于个人 shell 或用户设置中的临时开关。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_code_mode_subagent_repl_tool_requirement a :Capability ;
+    rdfs:label "Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式" ;
+    rdfs:comment "子代理声明 tools 列表时须包含 REPL（例如 Read, Bash, REPL），该子代理才会使用 Code Mode；缺少 REPL 时不进入代码模式执行路径。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_worktree_subagent_background_cleanup_sweep a :Session ;
+    rdfs:label "子代理与后台会话 worktree 周期性清扫清理规则" ;
+    rdfs:comment "代理为子代理和后台会话创建的 worktree 由周期性 sweep 移除；保留时长遵循 cleanupPeriodDays 设置与仓库目录自动清理规则，未完成变更、未跟踪文件或新提交的 worktree 在退出交互会话时仍先检查工作内容。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_desktop_scheduled_task_missed_catchup_run a :Session ;
+    rdfs:label "桌面本地定时任务漏跑补跑：七天内仅补最近一次" ;
+    rdfs:comment "应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:perm_desktop_scheduled_task_permission_mode a :PermissionBoundary ;
+    rdfs:label "桌面定时任务独立权限模式与会话允许规则边界" ;
+    rdfs:comment "每个本地定时任务有自己的权限模式；~/.claude/settings.json 中的允许规则同样作用于任务会话。任务卡在权限提示时需在对应运行会话中处理；标记 requiresUserInteraction 的 MCP 工具每次调用都提示，不提供始终允许，因此这类运行会反复停滞。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_desktop_scheduled_task_schedule_presets a :Capability ;
+    rdfs:label "桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom" ;
+    rdfs:comment "本地任务预设包含 Hourly、Daily、Weekdays、Weekly、Manual 与 Custom；Custom 为本地时间 cron 表达式，周日记为 0 而非 7，表单拒绝快于每小时一次的表达式。Manual 不排期，仅通过 Run now 触发；会话中 Claude 可设置未来单次运行或更短间隔。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -53211,3 +53241,33 @@
 
 :doc_settings_precedence_single_value_highest_lists_merge :integrates_with :settings_precedence ;
     :relationNote "official docs: precedence merge rules anchored to settings precedence grouping" .
+
+:perm_code_mode_managed_org_disable :constrained_by :cap_code_mode ;
+    :relationNote "组织托管策略约束 Code Mode 可用范围" .
+
+:doc_code_mode_subagent_repl_tool_requirement :integrates_with :cap_code_mode ;
+    :relationNote "子代理 Code Mode 能力配合关系" .
+
+:doc_code_mode_subagent_repl_tool_requirement :integrates_with :tool_repl ;
+    :relationNote "REPL 工具是子代理进入 Code Mode 的必需组件" .
+
+:doc_worktree_subagent_background_cleanup_sweep :integrates_with :doc_worktree_isolated_subagent_per_agent_checkout ;
+    :relationNote "隔离子代理 worktree 与后台会话 worktree 的清理复用同一隔离分组" .
+
+:class:Session :instance_of :doc_desktop_scheduled_task_missed_catchup_run ;
+    :relationNote "" .
+
+:doc_desktop_scheduled_task_missed_catchup_run :integrates_with :sched_desktop ;
+    :relationNote "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" .
+
+:class:PermissionBoundary :instance_of :perm_desktop_scheduled_task_permission_mode ;
+    :relationNote "" .
+
+:perm_desktop_scheduled_task_permission_mode :integrates_with :sched_desktop ;
+    :relationNote "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" .
+
+:class:Capability :instance_of :doc_desktop_scheduled_task_schedule_presets ;
+    :relationNote "" .
+
+:doc_desktop_scheduled_task_schedule_presets :integrates_with :sched_desktop ;
+    :relationNote "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" .

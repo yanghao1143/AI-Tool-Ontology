@@ -4865,6 +4865,12 @@
 | doc_ghes_admin_owner_app_manifest_guided_or_manual_setup | CI/自动化集成 | GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | official-public-docs-derived | 官方 GHES 接入流程：连接实例须为 Claude 组织 Owner 或 Primary Owner，并具备在 GHES 上创建 GitHub App 的权限。引导式安装从 Organization settings > Git providers 发起，填写至多 20 字符显示名与 GHES 主机名（可选私钥 CA 证书），浏览器跳转 GHES 按预填 manifest 一键创建 GitHub App，凭据自动保存；随后在 GHES App 页面把 App 安装到所需仓库或组织。网络阻断跳转流时改用手动安装：在 GHES 自建 GitHub App（沿用同一套权限与订阅事件），表单录入显示名、主机名与端口、App ID、client ID、client secret、webhook secret、私钥及可选 CA 证书与只读副本主机名；保存后 Claude 生成 webhook URL，复制回填到 GHES App 的 webhook 设置并使用同一 webhook secret。 |
 | doc_ghes_marketplace_credential_surface_boundary | 安全与许可边界 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | official-public-docs-derived | GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。 |
 | doc_settings_precedence_single_value_highest_lists_merge | 核心能力 | 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | official-public-docs-derived | 官方设置文档区分两类键在优先级栈中的合并行为：单值键（例如 model）取优先级最高层级的取值；列表键（例如 permissions.allow）跨各设置文件合并而非相互覆盖。层级自高向低包含托管设置、--settings 命令行参数、.claude/settings.local.json、.claude/settings.json 与 ~/.claude/settings.json；多数编辑对运行中会话生效。边界上 CLAUDE.md 属于模型解读的项目指引，settings.json 中的权限规则与 hook 由宿主强制执行。 |
+| perm_code_mode_managed_org_disable | PermissionBoundary | Code Mode 组织级禁用：托管设置 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0 | official-public-docs-derived | 组织可在托管设置或 MDM 下发的配置中写入 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0，使组织内用户无法使用 Code Mode；该边界区别于个人 shell 或用户设置中的临时开关。 |
+| doc_code_mode_subagent_repl_tool_requirement | 核心能力 | Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式 | official-public-docs-derived | 子代理声明 tools 列表时须包含 REPL（例如 Read, Bash, REPL），该子代理才会使用 Code Mode；缺少 REPL 时不进入代码模式执行路径。 |
+| doc_worktree_subagent_background_cleanup_sweep | Session | 子代理与后台会话 worktree 周期性清扫清理规则 | official-public-docs-derived | 代理为子代理和后台会话创建的 worktree 由周期性 sweep 移除；保留时长遵循 cleanupPeriodDays 设置与仓库目录自动清理规则，未完成变更、未跟踪文件或新提交的 worktree 在退出交互会话时仍先检查工作内容。 |
+| doc_desktop_scheduled_task_missed_catchup_run | Session | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | official-public-docs-derived | 应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。 |
+| perm_desktop_scheduled_task_permission_mode | PermissionBoundary | 桌面定时任务独立权限模式与会话允许规则边界 | official-public-docs-derived | 每个本地定时任务有自己的权限模式；~/.claude/settings.json 中的允许规则同样作用于任务会话。任务卡在权限提示时需在对应运行会话中处理；标记 requiresUserInteraction 的 MCP 工具每次调用都提示，不提供始终允许，因此这类运行会反复停滞。 |
+| doc_desktop_scheduled_task_schedule_presets | 核心能力 | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | official-public-docs-derived | 本地任务预设包含 Hourly、Daily、Weekdays、Weekly、Manual 与 Custom；Custom 为本地时间 cron 表达式，周日记为 0 而非 7，表单拒绝快于每小时一次的表达式。Manual 不排期，仅通过 Run now 触发；会话中 Claude 可设置未来单次运行或更短间隔。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14520,6 +14526,16 @@
 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | official docs: GHES marketplace boundary anchored to GHES feature support matrix |
 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 集成 | Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory | official docs: marketplace host source classification alongside GHES credential boundary |
 | 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | official docs: precedence merge rules anchored to settings precedence grouping |
+| perm_code_mode_managed_org_disable | 受边界约束 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 组织托管策略约束 Code Mode 可用范围 |
+| doc_code_mode_subagent_repl_tool_requirement | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 子代理 Code Mode 能力配合关系 |
+| doc_code_mode_subagent_repl_tool_requirement | 集成 | REPL JavaScript 执行工具 | REPL 工具是子代理进入 Code Mode 的必需组件 |
+| doc_worktree_subagent_background_cleanup_sweep | 集成 | Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout | 隔离子代理 worktree 与后台会话 worktree 的清理复用同一隔离分组 |
+| class:Session | instance_of | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 |  |
+| 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
+| class:PermissionBoundary | instance_of | 桌面定时任务独立权限模式与会话允许规则边界 |  |
+| 桌面定时任务独立权限模式与会话允许规则边界 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
+| class:Capability | instance_of | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom |  |
+| 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

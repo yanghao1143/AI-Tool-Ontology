@@ -8,9 +8,6 @@ cc: a owl:Ontology ;
     rdfs:comment "AI 工具与代理生态本体：受控 TBox 类/属性/公理 + ABox 实例/关系/边界" ;
     owl:versionInfo "1.0.0" .
 
-cc:AgentAction a owl:Class ;
-    rdfs:label "代理框架动作" .
-
 cc:B01 a cc:SecurityBoundary ;
     rdfs:label "CLI 源码与二进制边界" ;
     rdfs:comment "公开仓库可读、可提 Issue；不能假定获得 Fork、修改、再分发权利。" ;
@@ -82,21 +79,6 @@ cc:B09 a cc:SecurityBoundary ;
     cc:boundaryRight "未公开内部实现、私有提示词、权重细节、训练数据、闭源架构、未发布路线图和未经官方文档证实的性能排名" ;
     cc:boundaryRisk "把协议兼容、模型选择或厂商目录位置误写成官方认证、性能背书、开源授权或排名推荐；混入私有实现和未公开路线图。" ;
     cc:boundaryRule "每条生态实例必须保留官方公开文档来源；摘要只陈述文档可支持的产品形态、接入面、协议兼容和公开能力；兼容协议不得被解释为服务条款或许可证等价。" .
-
-cc:CapabilityRoot a owl:Class ;
-    rdfs:label "能力与上下文" .
-
-cc:DeliveryProduct a owl:Class ;
-    rdfs:label "交付产品形态" .
-
-cc:InteractionProtocol a owl:Class ;
-    rdfs:label "交互协议与通道" .
-
-cc:SoftwareArtifact a owl:Class ;
-    rdfs:label "软件与制品" .
-
-cc:TrustBoundary a owl:Class ;
-    rdfs:label "信任与权限边界" .
 
 cc:add_remote_control_fork_background_session_from_app a cc:Channel ;
     rdfs:label "从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行" ;
@@ -4052,6 +4034,24 @@ cc:doc_desktop_linux_supported_distro_arch_boundary a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:surface_desktop ;
     cc:rel_integrates_with cc:doc_desktop_platform_installers ;
     cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
+cc:doc_desktop_scheduled_task_missed_catchup_run a cc:Session ;
+    rdfs:label "桌面本地定时任务漏跑补跑：七天内仅补最近一次" ;
+    rdfs:comment "应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。" ;
+    cc:attribute_note "补跑语义属于本地 Desktop 任务；云端任务的触发与重试口径见 cloud scheduled tasks。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" ;
+    cc:rel_integrates_with cc:sched_desktop ;
+    cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
+
+cc:doc_desktop_scheduled_task_schedule_presets a cc:Capability ;
+    rdfs:label "桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom" ;
+    rdfs:comment "本地任务预设包含 Hourly、Daily、Weekdays、Weekly、Manual 与 Custom；Custom 为本地时间 cron 表达式，周日记为 0 而非 7，表单拒绝快于每小时一次的表达式。Manual 不排期，仅通过 Run now 触发；会话中 Claude 可设置未来单次运行或更短间隔。" ;
+    cc:attribute_note "调度预设与最小间隔边界；云端任务和会话内 /loop 的调度口径分开建模。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" ;
+    cc:rel_integrates_with cc:sched_desktop ;
+    cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
 
 cc:doc_desktop_wsl_available_features a cc:PermissionBoundary ;
     rdfs:label "What works in a WSL session：WSL 会话内可用功能范围" ;
@@ -29231,6 +29231,15 @@ cc:perm_code_mode_managed_org_disable a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:cap_code_mode ;
     cc:source "https://code.claude.com/docs/en/code-mode" .
 
+cc:perm_desktop_scheduled_task_permission_mode a cc:PermissionBoundary ;
+    rdfs:label "桌面定时任务独立权限模式与会话允许规则边界" ;
+    rdfs:comment "每个本地定时任务有自己的权限模式；~/.claude/settings.json 中的允许规则同样作用于任务会话。任务卡在权限提示时需在对应运行会话中处理；标记 requiresUserInteraction 的 MCP 工具每次调用都提示，不提供始终允许，因此这类运行会反复停滞。" ;
+    cc:attribute_note "权限模式与任务会话边界；不等同于云端定时任务的 Auto Mode 默认口径。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" ;
+    cc:rel_integrates_with cc:sched_desktop ;
+    cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
+
 cc:perm_end_conversation_exempt a cc:PermissionMode ;
     rdfs:label "EndConversation 工具豁免裸名移除" ;
     rdfs:comment "除 EndConversation 外裸工具名 Deny 会把工具从上下文整体移除；Deny 规则不能移除 EndConversation，Ask 规则也不会对它提示" ;
@@ -43294,15 +43303,6 @@ cc:repo_dashscope_sdk_python_github a cc:RepositoryArtifact ;
     cc:source "https://github.com/dashscope/dashscope-sdk-python",
         "https://pypi.org/project/dashscope/" .
 
-cc:sched_desktop a cc:Capability ;
-    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
-    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:tool_update_scheduled_task ;
-    cc:rel_integrates_with cc:sched_loop .
-
 cc:sdk_cap_hooks a cc:AgentSDK ;
     rdfs:label "SDK Hooks 生命周期钩子" ;
     rdfs:comment "应用可在代理生命周期关键节点挂载自定义代码；SDK 内 Hooks 配置与 CLI 同源" ;
@@ -45452,6 +45452,15 @@ cc:sa_explore a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
 
+cc:sched_desktop a cc:Capability ;
+    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
+    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:tool_update_scheduled_task ;
+    cc:rel_integrates_with cc:sched_loop .
+
 cc:sdk_cap_subagents a cc:AgentSDK ;
     rdfs:label "SDK 子代理派生能力" ;
     rdfs:comment "SDK 内可派生专用子代理处理聚焦子任务；子代理定义与作用域规则同 CLI" ;
@@ -46154,7 +46163,7 @@ cc:tool_grep a cc:Tool ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
 
 cc:MemoryContext a owl:Class ;
-    rdfs:label "记忆上下文" ;
+    rdfs:label "MemoryContext" ;
     cc:rel_instance_of cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
         cc:doc_context_compaction_reread_up_to_five_files_after_summary,
         cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
@@ -46735,7 +46744,7 @@ cc:tool_read a cc:Tool ;
         cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice .
 
 cc:ClientSDK a owl:Class ;
-    rdfs:label "客户端 SDK" ;
+    rdfs:label "模型 Client SDK" ;
     cc:rel_instance_of cc:client_sdk_dashscope_csharp,
         cc:client_sdk_dashscope_go_realtime,
         cc:client_sdk_dashscope_java,
@@ -46925,7 +46934,7 @@ cc:tool_monitor a cc:Tool ;
     cc:rel_integrates_with cc:tool_shell .
 
 cc:CodingAgent a owl:Class ;
-    rdfs:label "编程代理" ;
+    rdfs:label "CodingAgent" ;
     cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
         cc:doc_context_window_subagent_isolates_large_reads,
         cc:doc_pr_steward_agent,
@@ -46949,7 +46958,7 @@ cc:CodingAgent a owl:Class ;
         cc:product_qwen_code_cli .
 
 cc:Vendor a owl:Class ;
-    rdfs:label "提供方" ;
+    rdfs:label "Vendor" ;
     cc:rel_instance_of cc:vendor_alibaba,
         cc:vendor_amazon_q,
         cc:vendor_anthropic,
@@ -47002,7 +47011,7 @@ cc:hook_session_start a cc:HookEvent ;
     cc:rel_integrates_with cc:session_transcript .
 
 cc:APISurface a owl:Class ;
-    rdfs:label "接入面" ;
+    rdfs:label "APISurface" ;
     cc:rel_instance_of cc:api_dashscope_native_http,
         cc:api_gemini_interactions,
         cc:api_gemini_openai_compatible,
@@ -47067,7 +47076,7 @@ cc:mem_claude_md a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:PluginSkill a owl:Class ;
-    rdfs:label "插件技能" ;
+    rdfs:label "PluginSkill" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
         cc:cmd_plugin_authoring,
         cc:doc_action_best_practice_project_standards_claude_md,
@@ -47386,7 +47395,7 @@ cc:env_nonstreaming_timeout_retries a cc:Capability ;
     cc:rel_integrates_with cc:session_compact .
 
 cc:Channel a owl:Class ;
-    rdfs:label "通信通道" ;
+    rdfs:label "Channel" ;
     cc:rel_instance_of cc:add_remote_control_fork_background_session_from_app,
         cc:cap_slack_searchable_channels_admin_scope,
         cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
@@ -47446,7 +47455,7 @@ cc:Channel a owl:Class ;
         cc:tool_monitor_ws_subprotocols .
 
 cc:Product a owl:Class ;
-    rdfs:label "产品形态" ;
+    rdfs:label "产品/运行形态" ;
     cc:rel_instance_of cc:chan_channels,
         cc:chan_dispatch,
         cc:chan_remote_control,
@@ -47537,7 +47546,7 @@ cc:chan_remote_control a cc:Product ;
         cc:fix_remote_control_message_read_on_start_queued_resume .
 
 cc:MemoryFile a owl:Class ;
-    rdfs:label "记忆文件" ;
+    rdfs:label "MemoryFile" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
         cc:doc_context_agents_md_loads_in_place_of_claude_md,
         cc:doc_feature_claude_md_skill_composition,
@@ -47600,7 +47609,7 @@ cc:MemoryFile a owl:Class ;
         cc:settings_state_dotclaude .
 
 cc:RepositoryArtifact a owl:Class ;
-    rdfs:label "仓库与分发制品" ;
+    rdfs:label "仓库/分发制品" ;
     cc:rel_instance_of cc:doc_action_examples_directory,
         cc:doc_claude_approvals_policy_file,
         cc:doc_claude_dir_file_reference,
@@ -47770,7 +47779,7 @@ cc:session_resume a cc:Session ;
         cc:session_script_json .
 
 cc:Protocol a owl:Class ;
-    rdfs:label "协议规范" ;
+    rdfs:label "协议/标准" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
         cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
         cc:change_gateway_prompt_id_header,
@@ -47868,7 +47877,7 @@ cc:model_service_claude a cc:ModelService ;
     cc:source "https://www.anthropic.com/claude-code" .
 
 cc:IntegrationArtifact a owl:Class ;
-    rdfs:label "集成制品" ;
+    rdfs:label "IntegrationArtifact" ;
     cc:rel_instance_of cc:adoption_communications_drip_campaign,
         cc:adoption_communications_faq_responses,
         cc:adoption_communications_prompt_templates,
@@ -47972,7 +47981,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:team_config_file .
 
 cc:PermissionMode a owl:Class ;
-    rdfs:label "权限模式" ;
+    rdfs:label "PermissionMode" ;
     cc:rel_instance_of cc:agent_team_experimental_flag,
         cc:agent_type_allowlist,
         cc:allowed_providers_managed_setting,
@@ -48077,7 +48086,7 @@ cc:PermissionMode a owl:Class ;
         cc:setting_skip_dangerous_mode_permission_prompt .
 
 cc:CIIntegration a owl:Class ;
-    rdfs:label "流水线集成" ;
+    rdfs:label "CI/自动化集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
         cc:approvals_policy_consumes_review_result,
         cc:ci_action_params,
@@ -48188,7 +48197,7 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_repository_write_access .
 
 cc:Skill a owl:Class ;
-    rdfs:label "技能" ;
+    rdfs:label "Skill" ;
     cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
         cc:ch_foreground_subagent_task_tracking_tools_fix,
         cc:cmd_team_onboarding,
@@ -48299,7 +48308,7 @@ cc:Skill a owl:Class ;
         cc:wf_test_workflow_recipe .
 
 cc:Plugin a owl:Class ;
-    rdfs:label "插件" ;
+    rdfs:label "Plugin" ;
     cc:rel_instance_of cc:ch_plugin_marketplace_error_plain_words_and_dependency_listing,
         cc:change_plugin_install_npm_git_folder_refuse_registry_deps,
         cc:cli_cmd_plugin,
@@ -48442,7 +48451,7 @@ cc:mcp_protocol a cc:Protocol ;
         "https://pypi.org/project/mcp/1.7.0/" .
 
 cc:ModelService a owl:Class ;
-    rdfs:label "模型服务" ;
+    rdfs:label "模型与托管服务" ;
     cc:rel_instance_of cc:agent_antigravity_managed,
         cc:agent_gemini_deep_research,
         cc:change_api_request_retry_budget_per_model_call,
@@ -48594,7 +48603,7 @@ cc:boundary_permission_sandbox a cc:SecurityBoundary ;
         cc:doc_troubleshooting_sandbox_clipboard_command_boundary .
 
 cc:Surface a owl:Class ;
-    rdfs:label "交互形态" ;
+    rdfs:label "Surface" ;
     cc:rel_instance_of cc:chrome_integration,
         cc:claude_desktop_open_flag,
         cc:cli_flag_ax_screen_reader,
@@ -48759,7 +48768,7 @@ cc:Surface a owl:Class ;
         cc:surface_web .
 
 cc:HookEvent a owl:Class ;
-    rdfs:label "钩子事件" ;
+    rdfs:label "HookEvent" ;
     cc:rel_instance_of cc:builtin_web_fetch_subagent_hook_scope,
         cc:change_hooks_menu_grouped_by_event_single_list,
         cc:cli_flag_include_hook_events,
@@ -49152,7 +49161,7 @@ cc:AgentSDK a owl:Class ;
         cc:sdk_todos_track .
 
 cc:PermissionBoundary a owl:Class ;
-    rdfs:label "权限边界" ;
+    rdfs:label "PermissionBoundary" ;
     cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
         cc:cap_skills_namespace_rule_scope,
         cc:cli_flag_permission_prompt_tool,
@@ -49412,6 +49421,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:otel_log_user_prompts_var,
         cc:perm_add_dir_file_access_not_config_root,
         cc:perm_code_mode_managed_org_disable,
+        cc:perm_desktop_scheduled_task_permission_mode,
         cc:perm_file_tool_asterisk_working_directory_scope,
         cc:perm_gemini_trusted_folders,
         cc:perm_rule_canonical_tool_name,
@@ -49458,7 +49468,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:team_mailbox_delivery_write_success .
 
 cc:Tool a owl:Class ;
-    rdfs:label "工具" ;
+    rdfs:label "Tool" ;
     cc:rel_instance_of cc:bp_btw_command,
         cc:bp_context_all,
         cc:bp_init_command,
@@ -50120,7 +50130,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:workspace_trust_scope .
 
 cc:Session a owl:Class ;
-    rdfs:label "会话" ;
+    rdfs:label "Session" ;
     cc:rel_instance_of cc:bg_session,
         cc:cap_openai_sessions,
         cc:change_self_hosted_runner_session_state_removal,
@@ -50169,6 +50179,7 @@ cc:Session a owl:Class ;
         cc:doc_context_window_timeline_simulation,
         cc:doc_cross_session_idle_notice,
         cc:doc_cross_session_noninteractive_inbound_socket_and_expiry,
+        cc:doc_desktop_scheduled_task_missed_catchup_run,
         cc:doc_error_waiting_banner_local_20_seconds,
         cc:doc_fork_inherits_parent_conversation,
         cc:doc_fork_panel_observe_and_steer,
@@ -50479,7 +50490,7 @@ cc:Session a owl:Class ;
         cc:subagent_resume .
 
 cc:Capability a owl:Class ;
-    rdfs:label "能力项" ;
+    rdfs:label "核心能力" ;
     cc:rel_instance_of cc:action_automation,
         cc:action_interactive,
         cc:adoption_champion_grow_circle_habits,
@@ -50767,6 +50778,7 @@ cc:Capability a owl:Class ;
         cc:doc_delegate_context_direction_not_dictated_steps,
         cc:doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu,
         cc:doc_deployment_least_privilege_filesystem_network_credentials_capabilities,
+        cc:doc_desktop_scheduled_task_schedule_presets,
         cc:doc_dynamic_workflow_script_background_subagents,
         cc:doc_env_anthropic_betas_header,
         cc:doc_env_auto_mode_classifier_model,
