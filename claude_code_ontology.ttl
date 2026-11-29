@@ -25702,6 +25702,46 @@
     rdfs:comment "官方 SDK user-input 文档 Limitations：AskUserQuestion 当前不可用于经 Agent 工具生成的子代理；每次调用支持 1–4 个问题，每个问题带 2–4 个选项。本条记录公开可用性与数量约束；多选、选项预览、自由文本答案的存储和渲染不在本条展开。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_otel_hook_registered_event a :HookEvent ;
+    rdfs:label "claude_code.hook_registered: session-start inventory emitted once per configured hook" ;
+    rdfs:comment "官方 monitoring-usage 文档：会话启动时为每个已配置 Hook 记录一次，用于盘点车队中活跃 Hook；与每次执行的 hook_execution_start、hook_execution_complete 事件互补。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_hook_execution_start_event a :HookEvent ;
+    rdfs:label "claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event" ;
+    rdfs:comment "官方 monitoring-usage 文档：一个或多个 Hook 针对某 Hook 事件开始执行时记录；与 hook_execution_complete 成对，描述 Hook 执行起点。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_api_refusal_event a :IntegrationArtifact ;
+    rdfs:label "claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event" ;
+    rdfs:comment "官方 monitoring-usage 文档：API 请求返回 stop_reason: refusal 时记录；拒绝出现在成功响应流而非 HTTP 错误，因此不触发 api_error；可按 api_request/api_error 同组属性统计拒绝频率。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_api_retries_exhausted_event a :IntegrationArtifact ;
+    rdfs:label "claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error" ;
+    rdfs:comment "官方 monitoring-usage 文档：API 请求多次尝试后最终失败时只记录一次，并与最终 api_error 事件同时发出；中间重试尝试不单独形成事件。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_subagent_completed_event a :IntegrationArtifact ;
+    rdfs:label "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type" ;
+    rdfs:comment "官方 monitoring-usage 文档：子代理完成并把结果返回发起会话时记录；可按 agent_type 汇总工具使用与运行时长；token/成本汇总需使用 token/cost 计数器并过滤 query_source=subagent。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_internal_error_event a :IntegrationArtifact ;
+    rdfs:label "claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded" ;
+    rdfs:comment "官方 monitoring-usage 文档：捕获未预期内部错误时记录；仅保存错误类名与 errno 风格代码，错误消息与堆栈不进入事件；Bedrock、Google Cloud Agent Platform 与 Microsoft Foundry 不发出该事件。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_otel_permission_mode_changed_event a :IntegrationArtifact ;
+    rdfs:label "claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision" ;
+    rdfs:comment "官方 monitoring-usage 文档：权限模式切换时记录，包括 Shift+Tab 循环、退出计划模式与自动模式门禁；工具调用可通过 tool_decision 事件上的 permission_mode 分组。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_usage_metric_alerting_segmentation a :Capability ;
+    rdfs:label "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume" ;
+    rdfs:comment "官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -56928,3 +56968,57 @@
 
 :doc_sdk_ask_user_subagent_and_count_limit_boundary :depends_on :tool_ask_user_question ;
     :relationNote "Availability and count limits apply to the AskUserQuestion tool flow." .
+
+:class:HookEvent :instance_of :doc_otel_hook_registered_event ;
+    :relationNote "" .
+
+:doc_otel_hook_registered_event :integrates_with :otel_assistant_response_event ;
+    :relationNote "official monitoring-usage documentation" .
+
+:class:HookEvent :instance_of :doc_otel_hook_execution_start_event ;
+    :relationNote "" .
+
+:doc_otel_hook_execution_start_event :integrates_with :otel_assistant_response_event ;
+    :relationNote "official monitoring-usage documentation" .
+
+:class:IntegrationArtifact :instance_of :doc_otel_api_refusal_event ;
+    :relationNote "" .
+
+:doc_otel_api_refusal_event :integrates_with :otel_assistant_response_event ;
+    :relationNote "official monitoring-usage documentation" .
+
+:class:IntegrationArtifact :instance_of :doc_otel_api_retries_exhausted_event ;
+    :relationNote "" .
+
+:doc_otel_api_retries_exhausted_event :integrates_with :otel_assistant_response_event ;
+    :relationNote "official monitoring-usage documentation" .
+
+:class:IntegrationArtifact :instance_of :doc_otel_subagent_completed_event ;
+    :relationNote "" .
+
+:doc_otel_subagent_completed_event :integrates_with :otel_assistant_response_event ;
+    :relationNote "official monitoring-usage documentation" .
+
+:doc_otel_subagent_completed_event :integrates_with :cap_subagents ;
+    :relationNote "official monitoring-usage documentation" .
+
+:class:IntegrationArtifact :instance_of :doc_otel_internal_error_event ;
+    :relationNote "" .
+
+:doc_otel_internal_error_event :integrates_with :otel_assistant_response_event ;
+    :relationNote "official monitoring-usage documentation" .
+
+:class:IntegrationArtifact :instance_of :doc_otel_permission_mode_changed_event ;
+    :relationNote "" .
+
+:doc_otel_permission_mode_changed_event :integrates_with :otel_assistant_response_event ;
+    :relationNote "official monitoring-usage documentation" .
+
+:class:Capability :instance_of :doc_usage_metric_alerting_segmentation ;
+    :relationNote "" .
+
+:doc_usage_metric_alerting_segmentation :integrates_with :doc_analytics_team_enterprise_dashboard ;
+    :relationNote "official monitoring-usage documentation" .
+
+:doc_usage_metric_alerting_segmentation :constrained_by :doc_data_metrics_exclude_code_prompts_paths ;
+    :relationNote "official monitoring-usage documentation" .

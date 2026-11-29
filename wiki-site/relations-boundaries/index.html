@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5132</strong> 个实例、<strong>10409</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5140</strong> 个实例、<strong>10427</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16078,6 +16078,12 @@
 <td>official-public-docs-derived</td>
 <td>官方 Agent SDK Observability 文档：traces 处于 beta；<code>OTEL_TRACES_EXPORTER</code> 选择 trace 导出器，<code>CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1</code> 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。</td>
 </tr>
+<tr>
+<td>doc_usage_metric_alerting_segmentation</td>
+<td>Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume</td>
+<td>official-public-docs-derived</td>
+<td>官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -21110,6 +21116,18 @@
 <td>Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events）</td>
 <td>official-doc-derived</td>
 <td>官方 Mod 组织管理文档：sec-default@builtin guard 加载时，用户安装 Mod 注册在 prompt.compose、prompt.section、prompt.context、prompt.attachment、skill.prompt、attribution.text、session.compact、settings.read 以及 session.append（door=attachment/hook-context/compaction）行上的钩子不会运行；v2.1.299 及以后 /plugin 的 Errors 标签页逐条列出这些被跳过的钩子。只有计入组织自有的 Mod 才能运行这些钩子；把 guard 从 prependPlugins 移除会恢复这些钩子，同时失去全部 guard 防护。classic.<Event> 设置钩子事件已单独建模；本条只归集其余被过滤事件与边界，不建模内部会话行存储或队列实现。</td>
+</tr>
+<tr>
+<td>doc_otel_hook_registered_event</td>
+<td>claude_code.hook_registered: session-start inventory emitted once per configured hook</td>
+<td>official-public-docs-derived</td>
+<td>官方 monitoring-usage 文档：会话启动时为每个已配置 Hook 记录一次，用于盘点车队中活跃 Hook；与每次执行的 hook_execution_start、hook_execution_complete 事件互补。</td>
+</tr>
+<tr>
+<td>doc_otel_hook_execution_start_event</td>
+<td>claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event</td>
+<td>official-public-docs-derived</td>
+<td>官方 monitoring-usage 文档：一个或多个 Hook 针对某 Hook 事件开始执行时记录；与 hook_execution_complete 成对，描述 Hook 执行起点。</td>
 </tr>
 </tbody>
 </table>
@@ -91294,6 +91312,114 @@
 <td>依赖</td>
 <td>AskUserQuestion 多选澄清提问工具</td>
 <td>Availability and count limits apply to the AskUserQuestion tool flow.</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>claude_code.hook_registered: session-start inventory emitted once per configured hook</td>
+<td></td>
+</tr>
+<tr>
+<td>claude_code.hook_registered: session-start inventory emitted once per configured hook</td>
+<td>集成</td>
+<td>OpenTelemetry <code>assistant_response</code> 事件：SendUserMessage / Cowork 消息工具文本</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event</td>
+<td></td>
+</tr>
+<tr>
+<td>claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event</td>
+<td>集成</td>
+<td>OpenTelemetry <code>assistant_response</code> 事件：SendUserMessage / Cowork 消息工具文本</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>class:IntegrationArtifact</td>
+<td>归类为</td>
+<td>claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event</td>
+<td></td>
+</tr>
+<tr>
+<td>claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event</td>
+<td>集成</td>
+<td>OpenTelemetry <code>assistant_response</code> 事件：SendUserMessage / Cowork 消息工具文本</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>class:IntegrationArtifact</td>
+<td>归类为</td>
+<td>claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error</td>
+<td></td>
+</tr>
+<tr>
+<td>claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error</td>
+<td>集成</td>
+<td>OpenTelemetry <code>assistant_response</code> 事件：SendUserMessage / Cowork 消息工具文本</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>class:IntegrationArtifact</td>
+<td>归类为</td>
+<td>claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type</td>
+<td></td>
+</tr>
+<tr>
+<td>claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type</td>
+<td>集成</td>
+<td>OpenTelemetry <code>assistant_response</code> 事件：SendUserMessage / Cowork 消息工具文本</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type</td>
+<td>集成</td>
+<td>子代理编排</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>class:IntegrationArtifact</td>
+<td>归类为</td>
+<td>claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded</td>
+<td></td>
+</tr>
+<tr>
+<td>claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded</td>
+<td>集成</td>
+<td>OpenTelemetry <code>assistant_response</code> 事件：SendUserMessage / Cowork 消息工具文本</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>class:IntegrationArtifact</td>
+<td>归类为</td>
+<td>claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision</td>
+<td></td>
+</tr>
+<tr>
+<td>claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision</td>
+<td>集成</td>
+<td>OpenTelemetry <code>assistant_response</code> 事件：SendUserMessage / Cowork 消息工具文本</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume</td>
+<td></td>
+</tr>
+<tr>
+<td>Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume</td>
+<td>集成</td>
+<td>Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export</td>
+<td>official monitoring-usage documentation</td>
+</tr>
+<tr>
+<td>Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume</td>
+<td>受边界约束</td>
+<td>Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded</td>
+<td>official monitoring-usage documentation</td>
 </tr>
 </tbody>
 </table>

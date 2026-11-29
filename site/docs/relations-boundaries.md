@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5132** 个实例、**10409** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5140** 个实例、**10427** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2526,6 +2526,7 @@
 | doc_cloud_diff_raw_git_blob_textconv_boundary | Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply | official-public-docs-derived | Official cloud documentation: the Changes/diff view compares session changes with the base branch or another selected branch. Diffs come from raw git blob content, so repository diff drivers and textconv filters are not applied. A missing file may omit formatter or command changes before or after push; asking Claude to commit and push restores the missing change to the list. |
 | doc_headless_stream_output_drain_cap | Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | official-public-docs-derived | stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。 |
 | doc_sdk_otel_enhanced_trace_beta_gate | `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER` | official-public-docs-derived | 官方 Agent SDK Observability 文档：traces 处于 beta；`OTEL_TRACES_EXPORTER` 选择 trace 导出器，`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。 |
+| doc_usage_metric_alerting_segmentation | Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume | official-public-docs-derived | 官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。 |
 
 ## 安全与许可边界
 
@@ -3379,6 +3380,8 @@
 | doc_hook_post_tool_use_classifier_context | classifierContext：PostToolUse 自动模式分类器结果注解 | official-doc-derived | 官方 Hooks 文档：PostToolUse 的 hookSpecificOutput.classifierContext 向 Auto 模式分类器补充工具结果上下文说明。该字段只是结果注解与补充证据，本身不授予审批、不替代权限决策，也不改变 Hook 的 allow/deny/ask/defer 优先级。 |
 | doc_hook_defer_tool_call_later_semantics | Defer a tool call for later：延迟工具调用决策语义 | official-doc-derived | 官方 Hooks 文档：defer 决策把工具调用推迟到后续处理。交互式会话中该结果仅记录警告并被忽略；多个工具调用同时运行时，defer 同样带警告被忽略，工具回到普通权限流程继续执行。条目只记录公开决策行为与降级边界，不收录排队调度内部实现。 |
 | doc_mod_guard_filtered_prompt_skill_session_hooks | Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | official-doc-derived | 官方 Mod 组织管理文档：sec-default@builtin guard 加载时，用户安装 Mod 注册在 prompt.compose、prompt.section、prompt.context、prompt.attachment、skill.prompt、attribution.text、session.compact、settings.read 以及 session.append（door=attachment/hook-context/compaction）行上的钩子不会运行；v2.1.299 及以后 /plugin 的 Errors 标签页逐条列出这些被跳过的钩子。只有计入组织自有的 Mod 才能运行这些钩子；把 guard 从 prependPlugins 移除会恢复这些钩子，同时失去全部 guard 防护。classic.<Event> 设置钩子事件已单独建模；本条只归集其余被过滤事件与边界，不建模内部会话行存储或队列实现。 |
+| doc_otel_hook_registered_event | claude_code.hook_registered: session-start inventory emitted once per configured hook | official-public-docs-derived | 官方 monitoring-usage 文档：会话启动时为每个已配置 Hook 记录一次，用于盘点车队中活跃 Hook；与每次执行的 hook_execution_start、hook_execution_complete 事件互补。 |
+| doc_otel_hook_execution_start_event | claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event | official-public-docs-derived | 官方 monitoring-usage 文档：一个或多个 Hook 针对某 Hook 事件开始执行时记录；与 hook_execution_complete 成对，描述 Hook 执行起点。 |
 
 ## MemoryFile
 
@@ -15099,6 +15102,24 @@
 | class:PermissionBoundary | 归类为 | AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options | class instance relation |
 | AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options | 集成 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow | Official SDK approval and clarifying-question documentation anchor. |
 | AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options | 依赖 | AskUserQuestion 多选澄清提问工具 | Availability and count limits apply to the AskUserQuestion tool flow. |
+| class:HookEvent | 归类为 | claude_code.hook_registered: session-start inventory emitted once per configured hook |  |
+| claude_code.hook_registered: session-start inventory emitted once per configured hook | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | official monitoring-usage documentation |
+| class:HookEvent | 归类为 | claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event |  |
+| claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | official monitoring-usage documentation |
+| class:IntegrationArtifact | 归类为 | claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event |  |
+| claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | official monitoring-usage documentation |
+| class:IntegrationArtifact | 归类为 | claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error |  |
+| claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | official monitoring-usage documentation |
+| class:IntegrationArtifact | 归类为 | claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type |  |
+| claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | official monitoring-usage documentation |
+| claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type | 集成 | 子代理编排 | official monitoring-usage documentation |
+| class:IntegrationArtifact | 归类为 | claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded |  |
+| claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | official monitoring-usage documentation |
+| class:IntegrationArtifact | 归类为 | claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision |  |
+| claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision | 集成 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | official monitoring-usage documentation |
+| class:Capability | 归类为 | Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume |  |
+| Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume | 集成 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export | official monitoring-usage documentation |
+| Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume | 受边界约束 | Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded | official monitoring-usage documentation |
 
 ## 边界规则
 

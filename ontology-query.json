@@ -71896,6 +71896,86 @@
         "option_count_range": "2–4",
         "subagent_available": false
       }
+    },
+    {
+      "id": "doc_otel_hook_registered_event",
+      "class": "HookEvent",
+      "label": "claude_code.hook_registered: session-start inventory emitted once per configured hook",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 monitoring-usage 文档：会话启动时为每个已配置 Hook 记录一次，用于盘点车队中活跃 Hook；与每次执行的 hook_execution_start、hook_execution_complete 事件互补。",
+      "sources": [
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ]
+    },
+    {
+      "id": "doc_otel_hook_execution_start_event",
+      "class": "HookEvent",
+      "label": "claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 monitoring-usage 文档：一个或多个 Hook 针对某 Hook 事件开始执行时记录；与 hook_execution_complete 成对，描述 Hook 执行起点。",
+      "sources": [
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ]
+    },
+    {
+      "id": "doc_otel_api_refusal_event",
+      "class": "IntegrationArtifact",
+      "label": "claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 monitoring-usage 文档：API 请求返回 stop_reason: refusal 时记录；拒绝出现在成功响应流而非 HTTP 错误，因此不触发 api_error；可按 api_request/api_error 同组属性统计拒绝频率。",
+      "sources": [
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ]
+    },
+    {
+      "id": "doc_otel_api_retries_exhausted_event",
+      "class": "IntegrationArtifact",
+      "label": "claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 monitoring-usage 文档：API 请求多次尝试后最终失败时只记录一次，并与最终 api_error 事件同时发出；中间重试尝试不单独形成事件。",
+      "sources": [
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ]
+    },
+    {
+      "id": "doc_otel_subagent_completed_event",
+      "class": "IntegrationArtifact",
+      "label": "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 monitoring-usage 文档：子代理完成并把结果返回发起会话时记录；可按 agent_type 汇总工具使用与运行时长；token/成本汇总需使用 token/cost 计数器并过滤 query_source=subagent。",
+      "sources": [
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ]
+    },
+    {
+      "id": "doc_otel_internal_error_event",
+      "class": "IntegrationArtifact",
+      "label": "claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 monitoring-usage 文档：捕获未预期内部错误时记录；仅保存错误类名与 errno 风格代码，错误消息与堆栈不进入事件；Bedrock、Google Cloud Agent Platform 与 Microsoft Foundry 不发出该事件。",
+      "sources": [
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ]
+    },
+    {
+      "id": "doc_otel_permission_mode_changed_event",
+      "class": "IntegrationArtifact",
+      "label": "claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 monitoring-usage 文档：权限模式切换时记录，包括 Shift+Tab 循环、退出计划模式与自动模式门禁；工具调用可通过 tool_decision 事件上的 permission_mode 分组。",
+      "sources": [
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ]
+    },
+    {
+      "id": "doc_usage_metric_alerting_segmentation",
+      "class": "Capability",
+      "label": "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。",
+      "sources": [
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ]
     }
   ],
   "relations": [
@@ -165591,6 +165671,168 @@
       "target_id": "tool_ask_user_question",
       "target_label": "AskUserQuestion 多选澄清提问工具",
       "channel_or_note": "Availability and count limits apply to the AskUserQuestion tool flow."
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "class:HookEvent",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_hook_registered_event",
+      "target_label": "claude_code.hook_registered: session-start inventory emitted once per configured hook",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_hook_registered_event",
+      "source_label": "claude_code.hook_registered: session-start inventory emitted once per configured hook",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "class:HookEvent",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_hook_execution_start_event",
+      "target_label": "claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_hook_execution_start_event",
+      "source_label": "claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_api_refusal_event",
+      "target_label": "claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_api_refusal_event",
+      "source_label": "claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_api_retries_exhausted_event",
+      "target_label": "claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_api_retries_exhausted_event",
+      "source_label": "claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_subagent_completed_event",
+      "target_label": "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_subagent_completed_event",
+      "source_label": "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "doc_otel_subagent_completed_event",
+      "source_label": "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_internal_error_event",
+      "target_label": "claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_internal_error_event",
+      "source_label": "claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_permission_mode_changed_event",
+      "target_label": "claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_permission_mode_changed_event",
+      "source_label": "claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_usage_metric_alerting_segmentation",
+      "target_label": "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_usage_metric_alerting_segmentation",
+      "source_label": "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_analytics_team_enterprise_dashboard",
+      "target_label": "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "doc_usage_metric_alerting_segmentation",
+      "source_label": "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_data_metrics_exclude_code_prompts_paths",
+      "target_label": "Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded",
+      "channel_or_note": "official monitoring-usage documentation"
     }
   ],
   "instance_relations": [
@@ -259286,6 +259528,168 @@
       "target_id": "tool_ask_user_question",
       "target_label": "AskUserQuestion 多选澄清提问工具",
       "channel_or_note": "Availability and count limits apply to the AskUserQuestion tool flow."
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "class:HookEvent",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_hook_registered_event",
+      "target_label": "claude_code.hook_registered: session-start inventory emitted once per configured hook",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_hook_registered_event",
+      "source_label": "claude_code.hook_registered: session-start inventory emitted once per configured hook",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "class:HookEvent",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_hook_execution_start_event",
+      "target_label": "claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_hook_execution_start_event",
+      "source_label": "claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_api_refusal_event",
+      "target_label": "claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_api_refusal_event",
+      "source_label": "claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_api_retries_exhausted_event",
+      "target_label": "claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_api_retries_exhausted_event",
+      "source_label": "claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_subagent_completed_event",
+      "target_label": "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_subagent_completed_event",
+      "source_label": "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "doc_otel_subagent_completed_event",
+      "source_label": "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_internal_error_event",
+      "target_label": "claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_internal_error_event",
+      "source_label": "claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_otel_permission_mode_changed_event",
+      "target_label": "claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_otel_permission_mode_changed_event",
+      "source_label": "claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_assistant_response_event",
+      "target_label": "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_usage_metric_alerting_segmentation",
+      "target_label": "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_usage_metric_alerting_segmentation",
+      "source_label": "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_analytics_team_enterprise_dashboard",
+      "target_label": "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export",
+      "channel_or_note": "official monitoring-usage documentation"
+    },
+    {
+      "source_id": "doc_usage_metric_alerting_segmentation",
+      "source_label": "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_data_metrics_exclude_code_prompts_paths",
+      "target_label": "Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded",
+      "channel_or_note": "official monitoring-usage documentation"
     }
   ],
   "derived_relations": [
@@ -265953,17 +266357,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5132,
-    "relations": 10409,
+    "instances": 5140,
+    "relations": 10427,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9877,
+    "warnings": 9889,
     "duplicate_relations": 0,
     "derived_relations": 549,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9877
+  "reasoner_warning_count": 9889
 }

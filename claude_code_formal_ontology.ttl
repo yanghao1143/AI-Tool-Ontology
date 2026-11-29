@@ -6626,6 +6626,22 @@ cc:doc_otel_agent_trace_reading_span_model a cc:IntegrationArtifact ;
     cc:rel_exposes cc:doc_otel_enhanced_agent_loop_trace_spans ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
 
+cc:doc_otel_api_refusal_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.api_refusal: stop_reason refusal on a successful response stream, not an api_error event" ;
+    rdfs:comment "官方 monitoring-usage 文档：API 请求返回 stop_reason: refusal 时记录；拒绝出现在成功响应流而非 HTTP 错误，因此不触发 api_error；可按 api_request/api_error 同组属性统计拒绝频率。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official monitoring-usage documentation" ;
+    cc:rel_integrates_with cc:otel_assistant_response_event ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:doc_otel_api_retries_exhausted_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.api_retries_exhausted: emitted once after a failed multi-attempt API request, alongside the final api_error" ;
+    rdfs:comment "官方 monitoring-usage 文档：API 请求多次尝试后最终失败时只记录一次，并与最终 api_error 事件同时发出；中间重试尝试不单独形成事件。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official monitoring-usage documentation" ;
+    cc:rel_integrates_with cc:otel_assistant_response_event ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
 cc:doc_otel_content_logging_optin_gates_truncation_boundary a cc:SecurityBoundary ;
     rdfs:label "OTel content logging gates: prompts, assistant responses, tool details, tool content and raw API bodies are opt-in with truncation limits" ;
     rdfs:comment "官方监控文档：用户提示、助手回复、工具参数与输入、工具内容、完整 Messages API 请求响应体分别有独立默认关闭的日志开关。启用原始 API body 意味着接受前述内容门会暴露的全部信息；内容受配置最大长度截断，默认 60 KB；SDK 属性长度限制更小时按更短限制截断。" ;
@@ -6657,6 +6673,47 @@ cc:doc_otel_exporter_diagnostics_stderr a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_otel_flush_short_lived ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
+
+cc:doc_otel_hook_execution_start_event a cc:HookEvent ;
+    rdfs:label "claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event" ;
+    rdfs:comment "官方 monitoring-usage 文档：一个或多个 Hook 针对某 Hook 事件开始执行时记录；与 hook_execution_complete 成对，描述 Hook 执行起点。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official monitoring-usage documentation" ;
+    cc:rel_integrates_with cc:otel_assistant_response_event ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:doc_otel_hook_registered_event a cc:HookEvent ;
+    rdfs:label "claude_code.hook_registered: session-start inventory emitted once per configured hook" ;
+    rdfs:comment "官方 monitoring-usage 文档：会话启动时为每个已配置 Hook 记录一次，用于盘点车队中活跃 Hook；与每次执行的 hook_execution_start、hook_execution_complete 事件互补。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official monitoring-usage documentation" ;
+    cc:rel_integrates_with cc:otel_assistant_response_event ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:doc_otel_internal_error_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.internal_error: unexpected internal error records only error class and errno-style code; message and stack trace are excluded" ;
+    rdfs:comment "官方 monitoring-usage 文档：捕获未预期内部错误时记录；仅保存错误类名与 errno 风格代码，错误消息与堆栈不进入事件；Bedrock、Google Cloud Agent Platform 与 Microsoft Foundry 不发出该事件。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official monitoring-usage documentation" ;
+    cc:rel_integrates_with cc:otel_assistant_response_event ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:doc_otel_permission_mode_changed_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.permission_mode_changed: emitted on permission-mode change; correlate calls through permission_mode on tool_decision" ;
+    rdfs:comment "官方 monitoring-usage 文档：权限模式切换时记录，包括 Shift+Tab 循环、退出计划模式与自动模式门禁；工具调用可通过 tool_decision 事件上的 permission_mode 分组。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official monitoring-usage documentation" ;
+    cc:rel_integrates_with cc:otel_assistant_response_event ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:doc_otel_subagent_completed_event a cc:IntegrationArtifact ;
+    rdfs:label "claude_code.subagent_completed: subagent returns its result; roll up tool use and runtime by agent_type" ;
+    rdfs:comment "官方 monitoring-usage 文档：子代理完成并把结果返回发起会话时记录；可按 agent_type 汇总工具使用与运行时长；token/成本汇总需使用 token/cost 计数器并过滤 query_source=subagent。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official monitoring-usage documentation" ;
+    cc:rel_integrates_with cc:cap_subagents,
+        cc:otel_assistant_response_event ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
 
 cc:doc_otel_telemetry_enable_and_exporter_selection a cc:Capability ;
     rdfs:label "Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected" ;
@@ -11258,6 +11315,16 @@ cc:doc_usage_component_share_attribution a cc:Capability ;
     cc:rel_integrates_with cc:doc_costs_usage_command_organization_management,
         cc:plugin_cost_usage_measurement ;
     cc:source "https://code.claude.com/docs/en/plugins/measure.md" .
+
+cc:doc_usage_metric_alerting_segmentation a cc:Capability ;
+    rdfs:label "Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume" ;
+    rdfs:comment "官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "official monitoring-usage documentation" ;
+    cc:note_integrates_with "official monitoring-usage documentation" ;
+    cc:rel_constrained_by cc:doc_data_metrics_exclude_code_prompts_paths ;
+    cc:rel_integrates_with cc:doc_analytics_team_enterprise_dashboard ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
 
 cc:doc_voice_dictation_audio_server_transcription_boundary a cc:SecurityBoundary ;
     rdfs:label "Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally" ;
@@ -42105,21 +42172,6 @@ cc:mods_api_command_tool_registration a cc:Capability ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
 
-cc:otel_assistant_response_event a cc:IntegrationArtifact ;
-    rdfs:label "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本" ;
-    rdfs:comment "响应日志开启时，记录 Claude 通过 SendUserMessage 或 Cowork 消息工具发出文本的 assistant_response 事件。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T04:37:35.463187+00:00" ;
-    cc:attribute_release "2.1.332" ;
-    cc:attribute_topic "observability" ;
-    cc:licenseStatus "official-document-feature-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:agent_sdk_python,
-        cc:doc_otel_hook_plugin_metrics_event,
-        cc:doc_otel_plugin_installed_event,
-        cc:doc_otel_plugin_loaded_event,
-        cc:doc_otel_skill_activated_event ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:otel_desktop_service_name a cc:IntegrationArtifact ;
     rdfs:label "桌面 Code 标签页默认 OTel `service.name`：`claude-code-desktop`" ;
     rdfs:comment "桌面 Code 标签页会话默认 OpenTelemetry service.name 为 `claude-code-desktop`；旧过滤器需更新，或用环境变量保留旧名。" ;
@@ -44662,12 +44714,6 @@ cc:doc_context_window_compaction_survivors a cc:MemoryContext ;
     cc:rel_integrates_with cc:mem_compaction_reinject ;
     cc:source "https://code.claude.com/docs/en/context-window.md" .
 
-cc:doc_data_metrics_exclude_code_prompts_paths a cc:SecurityBoundary ;
-    rdfs:label "Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded" ;
-    rdfs:comment "Official data-usage documentation: usage metrics are operational reliability and usage-pattern signals sent over TLS. Metrics do not include source code, user prompts, or file paths; this boundary separates aggregate metrics from feedback transcripts and error reports." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/data-usage.md" .
-
 cc:doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu a cc:Capability ;
     rdfs:label "Hardened container controls: dropped capabilities, no-new-privileges, seccomp, read-only root, tmpfs, network, memory, CPU and PID limits" ;
     rdfs:comment "官方 secure-deployment 文档：Linux 命名空间提供容器隔离，容器内有独立文件系统、进程树与网络视图但共享宿主内核；加固示例包括 --cap-drop ALL、no-new-privileges、seccomp 配置、只读根文件系统、临时文件系统、关闭网络、内存/CPU/PID 限制与非特权用户。条目记录公开 Docker 加固选项类别。" ;
@@ -46890,6 +46936,12 @@ cc:doc_data_host_managed_provider_metrics_default_boundary a cc:SecurityBoundary
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/data-usage.md" .
 
+cc:doc_data_metrics_exclude_code_prompts_paths a cc:SecurityBoundary ;
+    rdfs:label "Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded" ;
+    rdfs:comment "Official data-usage documentation: usage metrics are operational reliability and usage-pattern signals sent over TLS. Metrics do not include source code, user prompts, or file paths; this boundary separates aggregate metrics from feedback transcripts and error reports." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/data-usage.md" .
+
 cc:doc_deployment_claude_for_teams a cc:Product ;
     rdfs:label "Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings" ;
     rdfs:comment "Official deployment option: Claude for Teams is self-service and targets smaller teams that start quickly. Members share one subscription for Claude Code and Claude on the web, centralized billing and no infrastructure setup; the option includes collaboration features, admin tools, SSO, billing management and server-managed settings for organization-wide Claude Code configuration. This records the public product deployment boundary; it does not expose internal account provisioning, billing internals or SSO implementation." ;
@@ -48056,16 +48108,6 @@ cc:cli_system_prompt_flags a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:ctx_session_transcript .
 
-cc:doc_analytics_team_enterprise_dashboard a cc:Capability ;
-    rdfs:label "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export" ;
-    rdfs:comment "The claude.ai/analytics/claude-code dashboard for Team and Enterprise is viewed by admins and owners. It includes usage metrics, contribution metrics with GitHub integration, a usage leaderboard, and CSV data export for custom reporting." ;
-    cc:attribute_audience "Team and Enterprise" ;
-    cc:attribute_topic "usage-analytics" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_analytics_attribution_excluded_generated_files ;
-    cc:source "https://code.claude.com/docs/en/analytics.md" .
-
 cc:doc_artifact_private_interactive_web_page a cc:Tool ;
     rdfs:label "Artifact published as a private interactive web page rather than terminal text" ;
     rdfs:comment "Overview documentation: an artifact publishes session output as a private, interactive web page for output the user wants to see or share visually instead of terminal text. Privacy and sharing remain governed by product permissions." ;
@@ -48744,6 +48786,16 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
+cc:doc_analytics_team_enterprise_dashboard a cc:Capability ;
+    rdfs:label "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export" ;
+    rdfs:comment "The claude.ai/analytics/claude-code dashboard for Team and Enterprise is viewed by admins and owners. It includes usage metrics, contribution metrics with GitHub integration, a usage leaderboard, and CSV data export for custom reporting." ;
+    cc:attribute_audience "Team and Enterprise" ;
+    cc:attribute_topic "usage-analytics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_analytics_attribution_excluded_generated_files ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
+
 cc:doc_project_thread_instruction_context_overview_status a cc:Session ;
     rdfs:label "Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads" ;
     rdfs:comment "Projects 文档：bug 报告、堆栈或任务列表进入同一项目并各自形成线程；项目指令作为常驻上下文到达新线程；概览面板显示完成、待审 PR 与等待中的线程。" ;
@@ -49381,6 +49433,21 @@ cc:model_qwen_audio_family a cc:ModelService ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-audio-tts-nodejs-sdk",
         "https://help.aliyun.com/zh/model-studio/models",
         "https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-nodejs-sdk" .
+
+cc:otel_assistant_response_event a cc:IntegrationArtifact ;
+    rdfs:label "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本" ;
+    rdfs:comment "响应日志开启时，记录 Claude 通过 SendUserMessage 或 Cowork 消息工具发出文本的 assistant_response 事件。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:37:35.463187+00:00" ;
+    cc:attribute_release "2.1.332" ;
+    cc:attribute_topic "observability" ;
+    cc:licenseStatus "official-document-feature-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:agent_sdk_python,
+        cc:doc_otel_hook_plugin_metrics_event,
+        cc:doc_otel_plugin_installed_event,
+        cc:doc_otel_plugin_loaded_event,
+        cc:doc_otel_skill_activated_event ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:sched_desktop a cc:Capability ;
     rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
@@ -51669,11 +51736,16 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_mcp_task_server_side_long_job,
         cc:doc_mod_reference_files_hook_function_events_elements,
         cc:doc_otel_agent_trace_reading_span_model,
+        cc:doc_otel_api_refusal_event,
+        cc:doc_otel_api_retries_exhausted_event,
         cc:doc_otel_enhanced_agent_loop_trace_spans,
         cc:doc_otel_hook_plugin_metrics_event,
+        cc:doc_otel_internal_error_event,
+        cc:doc_otel_permission_mode_changed_event,
         cc:doc_otel_plugin_installed_event,
         cc:doc_otel_plugin_loaded_event,
         cc:doc_otel_skill_activated_event,
+        cc:doc_otel_subagent_completed_event,
         cc:doc_plugin_analytics_api_endpoint_read_scope,
         cc:doc_plugin_eval_results_report_html_location,
         cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
@@ -52508,6 +52580,8 @@ cc:HookEvent a owl:Class ;
         cc:doc_mod_tool_offer_event,
         cc:doc_mod_tool_run_event,
         cc:doc_orchestrator_spawn_hook_concurrency_timeout,
+        cc:doc_otel_hook_execution_start_event,
+        cc:doc_otel_hook_registered_event,
         cc:doc_sdk_canusetool_dummy_pretooluse_hook_workaround,
         cc:doc_sdk_hook_decision_priority,
         cc:doc_sdk_hook_event_input_shared_fields,
@@ -54902,6 +54976,7 @@ cc:Capability a owl:Class ;
         cc:doc_ultrareview_diff_size_limit,
         cc:doc_ultrareview_plain_language_request_note,
         cc:doc_usage_component_share_attribution,
+        cc:doc_usage_metric_alerting_segmentation,
         cc:doc_voice_dictation_language_setting_fallback_english,
         cc:doc_voice_tap_mode_submit_threshold_and_recording_resume,
         cc:doc_vscode_attach_selection_setting_context,
