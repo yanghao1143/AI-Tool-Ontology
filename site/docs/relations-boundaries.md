@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4916** 个实例、**9846** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4917** 个实例、**9850** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2769,6 +2769,7 @@
 | doc_troubleshooting_ssh_osc52_clipboard_delivery_boundary | SSH 远程剪贴板 OSC 52 投递边界：终端决定接收，/copy 不确认送达 | official-doc-derived | SSH 远程会话无法在本机运行剪贴板工具；非 tmux 的全屏选择或 /copy 改为通过 OSC 52 转义序列发送，终端是否接收取决于配置：iTerm2 需开启剪贴板访问，macOS Terminal.app 不支持；/copy 消息与字符通知都不证明文本已到达本地剪贴板。 |
 | doc_action_default_github_token_commit_trigger_boundary | Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required | official-public-docs-derived | GitHub does not start workflows for commits authored with the default GITHUB_TOKEN. If the Action passes github_token: ${{ secrets.GITHUB_TOKEN }}, pushes or commits produced by Claude may not trigger the expected CI workflow. Boundary: this is a workflow delivery and trigger-token configuration constraint; it does not alter repository write permissions, tool execution approval, or model access. |
 | doc_action_uninstall_workflow_secret_app_removal_sequence | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App | official-public-docs-derived | To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded. |
+| doc_legal_acceptable_use_policy_boundary | Acceptable use（Anthropic Usage Policy）使用政策边界 | official-doc-derived | 官方 legal-and-compliance 文档说明 Claude Code 使用受 Anthropic Usage Policy （Acceptable use）约束；Pro、Max、Ultra 套餐对外标注的用量限额，以普通、个人使用 Claude Code 与 Agent SDK 为前提。本条目只记录政策适用范围与限额前提，不收录政策条文、内部执行机制或未公开审核规则。 |
 
 ## 模型与托管服务
 
@@ -14350,6 +14351,10 @@
 | MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式 | 集成 | MCP bareElicitationCapability 配置项（URL 提示兼容） | 裸 elicitation 声明与 form/url 模式声明的兼容对照 |
 | class:Capability | 归类为 | DISABLE_ERROR_REPORTING 错误报告退出开关 | env-vars 官方文档 |
 | DISABLE_ERROR_REPORTING 错误报告退出开关 | 集成 | Error reporting is enabled only for Pro/Max/Ultra sign-in, v2.1.198+, direct Claude API, and no ZDR or HIPAA agreement | 错误报告资格边界：订阅、版本与提供方条件 |
+| SecurityBoundary | 归类为 | Acceptable use（Anthropic Usage Policy）使用政策边界 | TBox class membership; official public documentation. |
+| Claude Code CLI | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
+| Claude Agent SDK (Python wrapper) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
+| Claude Agent SDK (TypeScript) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 
 ## 边界规则
 
