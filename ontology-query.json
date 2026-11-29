@@ -70534,6 +70534,83 @@
         "topic": "Assistant message user_message_uuid/user_message_uuids correlation and resume_reason on restart-continued turns",
         "provenance_source": "official-doc"
       }
+    },
+    {
+      "id": "cap_adk_managed_agents",
+      "class": "Capability",
+      "label": "ADK Managed Agents hosted first-party agent runtime",
+      "license_status": "official-documentation-capability",
+      "summary": "ADK ManagedAgent connects to Google-hosted first-party agents served through the Managed Agents API, available through the Gemini API and Agent Platform. ManagedAgent follows the same BaseAgent contract as other ADK agents and can run standalone or inside an ADK flow; reasoning, tools and the execution environment are operated by Google rather than the developer's own ADK process.",
+      "sources": [
+        "https://google.github.io/adk-docs/agents/managed-agents/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "runtime": "Managed Agents API",
+        "contract": "BaseAgent"
+      }
+    },
+    {
+      "id": "cap_adk_deferred_scheduling",
+      "class": "Capability",
+      "label": "ADK Gemini model deferred scheduling for batch workloads",
+      "license_status": "official-documentation-capability",
+      "summary": "Deferred scheduling queues non-interactive Gemini model calls such as summarization, bulk evaluation or document-processing pipelines for off-peak capacity. The RunConfig service_tier setting belongs to the run configuration rather than the model or agent; deferred scheduling requires a Gemini model configured through the Google Cloud Gemini Interactions API with use_interactions_api=True and ServiceTier.DEFERRED.",
+      "sources": [
+        "https://google.github.io/adk-docs/agents/models/google-gemini/deferred-schedule/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "workload": "batch",
+        "configuration": "RunConfig.service_tier"
+      }
+    },
+    {
+      "id": "cap_adk_cancel_runs",
+      "class": "Capability",
+      "label": "ADK graceful agent run cancellation via AbortController / AbortSignal",
+      "license_status": "official-documentation-capability",
+      "summary": "ADK cancellation is non-destructive: events already committed to the session remain persisted. A controlled AbortSignal passed to runner.runAsync() propagates cancellation through agent execution, LLM generation, tool execution and plugin callbacks; components check abortSignal.aborted at critical lifecycle points and terminate early when cancellation is detected.",
+      "sources": [
+        "https://google.github.io/adk-docs/runtime/cancel/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "signal": "AbortSignal",
+        "controller": "AbortController"
+      }
+    },
+    {
+      "id": "cap_adk_artifacts",
+      "class": "Capability",
+      "label": "ADK Artifacts named versioned session- and user-scoped binary data",
+      "license_status": "official-documentation-capability",
+      "summary": "ADK Artifacts manage named, versioned binary data associated with one interaction session or persisted for a user across sessions. An artifact is binary data identified by a filename string within a session or user scope; saving the same filename again creates a new version. Primitive method names vary by SDK language, so language-specific API documentation governs exact calls.",
+      "sources": [
+        "https://google.github.io/adk-docs/artifacts/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "scope": [
+          "session",
+          "user"
+        ],
+        "versioning": "filename-scoped new version per save"
+      }
+    },
+    {
+      "id": "plugin_adk_plugins",
+      "class": "Plugin",
+      "label": "ADK Plugin workflow-lifecycle callback module",
+      "license_status": "official-documentation-extension",
+      "summary": "An ADK Plugin is a custom code module executed at stages of an agent workflow lifecycle through callback hooks. Plugins package cross-cutting workflow functionality; ADK guidance recommends plugins over standalone callbacks for modular safety guardrails and policies.",
+      "sources": [
+        "https://google.github.io/adk-docs/plugins/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "extension_kind": "workflow-lifecycle-plugin"
+      }
     }
   ],
   "relations": [
@@ -162231,6 +162308,96 @@
       "target_id": "sdk_cap_sessions",
       "target_label": "SDK 会话持久与恢复能力",
       "channel_or_note": "Resume-reason fields support restart-continued session continuity"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_managed_agents",
+      "target_label": "ADK Managed Agents hosted first-party agent runtime",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_managed_agents",
+      "target_label": "ADK Managed Agents hosted first-party agent runtime",
+      "channel_or_note": "ADK exposes the documented Managed Agents runtime capability."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_deferred_scheduling",
+      "target_label": "ADK Gemini model deferred scheduling for batch workloads",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_deferred_scheduling",
+      "target_label": "ADK Gemini model deferred scheduling for batch workloads",
+      "channel_or_note": "ADK exposes deferred scheduling for Gemini batch workloads."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_cancel_runs",
+      "target_label": "ADK graceful agent run cancellation via AbortController / AbortSignal",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_cancel_runs",
+      "target_label": "ADK graceful agent run cancellation via AbortController / AbortSignal",
+      "channel_or_note": "ADK exposes graceful run cancellation and abort-signal propagation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_artifacts",
+      "target_label": "ADK Artifacts named versioned session- and user-scoped binary data",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_artifacts",
+      "target_label": "ADK Artifacts named versioned session- and user-scoped binary data",
+      "channel_or_note": "ADK exposes session- and user-scoped versioned artifact storage."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "plugin_adk_plugins",
+      "target_label": "ADK Plugin workflow-lifecycle callback module",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_adk_plugins",
+      "target_label": "ADK Plugin workflow-lifecycle callback module",
+      "channel_or_note": "ADK loads workflow-lifecycle plugins through callback hooks."
     }
   ],
   "instance_relations": [
@@ -253928,6 +254095,96 @@
       "target_id": "sdk_cap_sessions",
       "target_label": "SDK 会话持久与恢复能力",
       "channel_or_note": "Resume-reason fields support restart-continued session continuity"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_managed_agents",
+      "target_label": "ADK Managed Agents hosted first-party agent runtime",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_managed_agents",
+      "target_label": "ADK Managed Agents hosted first-party agent runtime",
+      "channel_or_note": "ADK exposes the documented Managed Agents runtime capability."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_deferred_scheduling",
+      "target_label": "ADK Gemini model deferred scheduling for batch workloads",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_deferred_scheduling",
+      "target_label": "ADK Gemini model deferred scheduling for batch workloads",
+      "channel_or_note": "ADK exposes deferred scheduling for Gemini batch workloads."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_cancel_runs",
+      "target_label": "ADK graceful agent run cancellation via AbortController / AbortSignal",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_cancel_runs",
+      "target_label": "ADK graceful agent run cancellation via AbortController / AbortSignal",
+      "channel_or_note": "ADK exposes graceful run cancellation and abort-signal propagation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_artifacts",
+      "target_label": "ADK Artifacts named versioned session- and user-scoped binary data",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_artifacts",
+      "target_label": "ADK Artifacts named versioned session- and user-scoped binary data",
+      "channel_or_note": "ADK exposes session- and user-scoped versioned artifact storage."
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "Plugin",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "plugin_adk_plugins",
+      "target_label": "ADK Plugin workflow-lifecycle callback module",
+      "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_adk_plugins",
+      "target_label": "ADK Plugin workflow-lifecycle callback module",
+      "channel_or_note": "ADK loads workflow-lifecycle plugins through callback hooks."
     }
   ],
   "derived_relations": [
@@ -260403,17 +260660,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5052,
-    "relations": 10187,
+    "instances": 5057,
+    "relations": 10197,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9637,
+    "warnings": 9643,
     "duplicate_relations": 0,
     "derived_relations": 533,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9637
+  "reasoner_warning_count": 9643
 }

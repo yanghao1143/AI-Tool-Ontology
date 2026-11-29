@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5052** 个实例、**10187** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5057** 个实例、**10197** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2483,6 +2483,10 @@
 | entry_2_1_326_mod_box_text_layout_props | Mod Box/Text 布局属性：Box overflowX=scroll；Text maxLines 与 wrap=clip | official-public-changelog-entry | Official 2.1.326 changelog: a Mod Box accepts overflowX="scroll", and a Mod Text accepts maxLines and wrap="clip" for clipped wrapped text. These are Mod UI layout properties only; no internal renderer implementation, source structure, or model detail is recorded. |
 | fix_explore_subagent_inherits_unrecognized_session_model | Explore 子代理继承会话中未被识别的模型 ID，不再切换到 Opus | official-public-changelog-entry | Official changelog: when the session runs a model ID Claude Code does not recognize, such as a custom model behind a proxy, the Explore subagent now inherits that model instead of switching to Opus on the Claude API. |
 | improve_monitor_final_output_exit_one_notification | Monitor 脚本最终输出与退出码合并为一条通知 | official-public-changelog-entry | Official changelog: Monitor tool notifications now deliver a script's final output and its exit as one notification instead of two, saving a model turn. |
+| cap_adk_managed_agents | ADK Managed Agents hosted first-party agent runtime | official-documentation-capability | ADK ManagedAgent connects to Google-hosted first-party agents served through the Managed Agents API, available through the Gemini API and Agent Platform. ManagedAgent follows the same BaseAgent contract as other ADK agents and can run standalone or inside an ADK flow; reasoning, tools and the execution environment are operated by Google rather than the developer's own ADK process. |
+| cap_adk_deferred_scheduling | ADK Gemini model deferred scheduling for batch workloads | official-documentation-capability | Deferred scheduling queues non-interactive Gemini model calls such as summarization, bulk evaluation or document-processing pipelines for off-peak capacity. The RunConfig service_tier setting belongs to the run configuration rather than the model or agent; deferred scheduling requires a Gemini model configured through the Google Cloud Gemini Interactions API with use_interactions_api=True and ServiceTier.DEFERRED. |
+| cap_adk_cancel_runs | ADK graceful agent run cancellation via AbortController / AbortSignal | official-documentation-capability | ADK cancellation is non-destructive: events already committed to the session remain persisted. A controlled AbortSignal passed to runner.runAsync() propagates cancellation through agent execution, LLM generation, tool execution and plugin callbacks; components check abortSignal.aborted at critical lifecycle points and terminate early when cancellation is detected. |
+| cap_adk_artifacts | ADK Artifacts named versioned session- and user-scoped binary data | official-documentation-capability | ADK Artifacts manage named, versioned binary data associated with one interaction session or persisted for a user across sessions. An artifact is binary data identified by a filename string within a session or user scope; saving the same filename again creates a new version. Primitive method names vary by SDK language, so language-specific API documentation governs exact calls. |
 
 ## 安全与许可边界
 
@@ -3623,6 +3627,7 @@
 | feat_plugin_install_accept_command_hash | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | official-public-changelog-entry | 2.1.271 changelog entry: `claude plugin install` and `claude plugin update` accept `--accept-command <sha256>` to approve exactly the command a previous `--json` run displayed, replacing the generic `-y` confirmation. Scope: CLI plugin install/update approval flag; hash matches that recorded command only. |
 | fix_plugin_zip_stale_extraction_overlapping_reload | .zip 插件在多次重叠重载后不再从陈旧解压目录提供 | official-public-changelog-entry | Official changelog: a plugin loaded from a `.zip` no longer serves a stale extraction after several overlapping reloads. The entry records the reload packaging boundary only; internal archive extraction source code is excluded. |
 | improve_marketplace_add_same_name_replacement_undo_notice | marketplace add 同名替换时提示来源不同与撤销方式 | official-public-changelog-entry | Official changelog: `claude plugin marketplace add` now reports when it replaces a marketplace already added under the same name from a different source, and explains how to undo the replacement. |
+| plugin_adk_plugins | ADK Plugin workflow-lifecycle callback module | official-documentation-extension | An ADK Plugin is a custom code module executed at stages of an agent workflow lifecycle through callback hooks. Plugins package cross-cutting workflow functionality; ADK guidance recommends plugins over standalone callbacks for modular safety guardrails and policies. |
 
 ## Session
 
@@ -14812,6 +14817,16 @@
 | class:AgentSDK | 归类为 | Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields | TBox classification edge |
 | Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields | 集成 | SDK agent loop message types（System/Assistant/User/Stream/Result） | Correlation fields are part of the SDK assistant message contract |
 | Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields | 集成 | SDK 会话持久与恢复能力 | Resume-reason fields support restart-continued session continuity |
+| Capability | 归类为 | ADK Managed Agents hosted first-party agent runtime | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Managed Agents hosted first-party agent runtime | ADK exposes the documented Managed Agents runtime capability. |
+| Capability | 归类为 | ADK Gemini model deferred scheduling for batch workloads | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Gemini model deferred scheduling for batch workloads | ADK exposes deferred scheduling for Gemini batch workloads. |
+| Capability | 归类为 | ADK graceful agent run cancellation via AbortController / AbortSignal | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK graceful agent run cancellation via AbortController / AbortSignal | ADK exposes graceful run cancellation and abort-signal propagation. |
+| Capability | 归类为 | ADK Artifacts named versioned session- and user-scoped binary data | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Artifacts named versioned session- and user-scoped binary data | ADK exposes session- and user-scoped versioned artifact storage. |
+| Plugin | 归类为 | ADK Plugin workflow-lifecycle callback module | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 集成 | ADK Plugin workflow-lifecycle callback module | ADK loads workflow-lifecycle plugins through callback hooks. |
 
 ## 边界规则
 
