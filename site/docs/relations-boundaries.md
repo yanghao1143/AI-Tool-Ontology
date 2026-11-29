@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3621** 个实例、**6089** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3641** 个实例、**6113** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -42,6 +42,9 @@
 | comp_gemini_cli_client | Gemini CLI client application (packages/cli) | open-source-agent-project-apache-2.0-verify-repository | Gemini CLI 客户端应用，位于 packages/cli；在终端 REPL 与 ACP 模式下向本地核心服务 packages/core 发起请求。 |
 | comp_gemini_cli_core | Gemini CLI local core service (packages/core) | open-source-agent-project-apache-2.0-verify-repository | Gemini CLI 本地核心服务，位于 packages/core；管理对 Gemini API 与模型的请求，并集中管理文件、Shell、Web Fetch、搜索、Memory 等内置工具。 |
 | product_openai_sandbox_agents | OpenAI Agents SDK · Sandbox Agents | apache-2.0-verify-package-metadata | Sandbox Agents 在真实隔离工作区中运行专项代理；支持清单定义的文件、沙箱客户端选择与可恢复的沙箱会话，区别于在宿主进程内运行的普通 Agent。 |
+| entry_2_1_332_remote_control_session_waits_not_running_dialog_mcp | Remote Control no longer shows a desktop app, VS Code or Agent SDK session as running while it waits on a dialog or an MCP server's question | official-documentation-entry | 2.1.332: Remote Control no longer shows a desktop app, VS Code or Agent SDK session as running while it waits on a dialog or an MCP server's question. |
+| entry_2_1_332_remote_control_quota_reset_no_false_limit_to_clients | a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset | official-documentation-entry | 2.1.332: a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset. |
+| entry_2_1_332_vscode_queued_messages_files_reverse_order_fix | VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened | official-documentation-entry | 2.1.332: VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened. |
 
 ## 代理 SDK
 
@@ -246,6 +249,8 @@
 | agent_google_adk | Google Agent Development Kit (ADK) | open-source-agent-framework-verify-repository-license | Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。 |
 | agent_sdk_qwen_agent | Qwen-Agent Framework | open-source-agent-framework-verify-repository | Qwen-Agent 封装工具调用模板与解析器，提供 Assistant 代理、内置工具、代码解释器、RAG 与 MCP 服务器配置；可对接 DashScope 端点或 OpenAI 兼容本地/自托管端点。 |
 | agent_sdk_agentscope | AgentScope Multi-Agent Framework & Runtime (Alibaba) | open-source-agent-framework-verify-repository | 阿里巴巴 AgentScope 多代理开发框架与配套 Runtime：ReAct 代理、工具调用、对话状态与记忆、多代理管道编排、RAG、评估与 Studio；Runtime 提供沙箱化工具执行与生产部署，可部署到 Model Studio 应用平台或 ACS 容器集群。 |
+| agent_adk_runner | ADK Runner (agent run orchestration) | open-source-agent-framework-apache-2.0-verify-repository | ADK Runner binds an agent, app name and session service, then emits agent events for a run; the runner drives the agent interaction loop. |
+| agent_adk_session_service | ADK Session Service (session state) | open-source-agent-framework-apache-2.0-verify-repository | ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs. |
 
 ## 模型 Client SDK
 
@@ -1772,6 +1777,13 @@
 | entry_2_1_332_desktop_needs_input_status_after_background_report | Desktop session keeps needs-input status after a background task report | official-public-changelog-entry | 2.1.332 fix: a Desktop session no longer loses its "needs input" status after a background task report arrives; the waiting-for-user state survives the background notification. |
 | entry_2_1_332_vscode_mic_tooltip_webfetch_highcontrast_fixes | VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes | official-public-changelog-entry | 2.1.332 VS Code fixes: blocked microphone tooltip no longer cut off; long addresses do not overflow Web Fetch rows; usage bars render correctly in High Contrast; thumbnail UI corrected alongside the listed visual defects. |
 | entry_2_1_331_auto_mode_refusing_stop_loop_fix | 2.1.331 Auto mode no longer refuses a call to stop a /loop | official-changelog-entry | Fixed Auto mode sometimes refusing Claude's call to stop a /loop, which left the next wake-up to fire; Auto mode now permits the stop call. |
+| entry_2_1_332_macos_computer_use_newer_safety_rules | computer use on macOS follows newer safety rules; some actions are refused and typing can be slower | official-documentation-entry | 2.1.332: computer use on macOS follows newer safety rules; some actions are refused and typing can be slower. |
+| entry_2_1_332_voice_dictation_idle_timeout_extended_vscode | VS Code voice dictation stops by itself after 60 seconds without recognized speech or 10 minutes, up from 15 seconds and 2 minutes, so the microphone can stay on longer | official-documentation-entry | 2.1.332: VS Code voice dictation stops by itself after 60 seconds without recognized speech or 10 minutes, up from 15 seconds and 2 minutes, so the microphone can stay on longer. |
+| entry_2_1_332_voice_dictation_stop_when_panel_hidden_mic_lost | VS Code voice dictation stops, and reports why, when the microphone stops sending audio or the panel stays hidden | official-documentation-entry | 2.1.332: VS Code voice dictation stops, and reports why, when the microphone stops sending audio or the panel stays hidden. |
+| entry_2_1_332_schedule_permission_loop_cloud_task_rename | /schedule, permission prompts and /loop cloud offer say cloud scheduled task instead of routine or cloud schedule; /routines still works | official-documentation-entry | 2.1.332: /schedule, permission prompts and /loop cloud offer say cloud scheduled task instead of routine or cloud schedule; /routines still works. |
+| entry_2_1_332_model_switch_keeps_effort_level | model switches from the Claude mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new model | official-documentation-entry | 2.1.332: model switches from the Claude mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new model. |
+| entry_2_1_332_code_mode_tool_search_long_mcp_description_whole | Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls | official-documentation-entry | 2.1.332: Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls. |
+| entry_2_1_332_idle_compaction_skipped_well_under_weekly_limit | fixed idle compaction being skipped for subscribers still well under their weekly limit | official-documentation-entry | 2.1.332: fixed idle compaction being skipped for subscribers still well under their weekly limit. |
 
 ## 安全与许可边界
 
@@ -2143,6 +2155,10 @@
 | model_qwen_audio_family | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | proprietary-cloud-model-service | 百炼托管的语音模型家族：ASR 语音识别（qwen-audio-3.1-asr-flash 系列）、TTS 语音合成（qwen-audio-3.1-tts-plus / flash / next）与语音转语音实时对话（qwen-audio-3.1-realtime-plus / flash、qwen-audio-3.1-live），支持音频转写、合成与端到端实时语音会话。 |
 | model_qwen_omni_family | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | proprietary-cloud-model-service | 融合文本、图像、音频、视频理解与生成的全模态模型：qwen3.8-omni-flash 通过 Chat Completions 或 Responses 处理音视频分析与文本生成；qwen3.8-omni-flash-realtime 用于实时音视频对话；qwen3.5-omni-plus 用于非实时语音输出。 |
 | entry_2_1_332_foundry_default_model_sonnet_55 | Microsoft Foundry 默认模型改为 Sonnet 5.5（2.1.332） | official-changelog-documented | Foundry 默认模型切换为 Sonnet 5.5；可部署 claude-sonnet-5-5，或用 ANTHROPIC_DEFAULT_SONNET_MODEL 指定已部署模型。 |
+| entry_2_1_332_aws_credential_export_timeout_10m | awsCredentialExport times out after 10 minutes instead of waiting forever | official-documentation-entry | 2.1.332: awsCredentialExport times out after 10 minutes instead of waiting forever. |
+| model_gemini_25_pro | Gemini 2.5 Pro model family | proprietary-cloud-model-service | Gemini 2.5 Pro: Google's most advanced 2.5-series model for complex tasks, deep reasoning and coding; access per official model availability policy. |
+| model_gemini_25_flash | Gemini 2.5 Flash model family | proprietary-cloud-model-service | Gemini 2.5 Flash: cost-effective multimodal model for low-latency, high-volume tasks requiring reasoning. |
+| model_gemini_25_flash_lite | Gemini 2.5 Flash-Lite model family | proprietary-cloud-model-service | Gemini 2.5 Flash-Lite: fastest and most economical multimodal model in the 2.5 series. |
 
 ## 仓库/分发制品
 
@@ -2527,6 +2543,7 @@
 | entry_2_1_332_changed_terminal_and_vs_code_sessions_moved_to_sonnet_5_or_5_5_on_bedr | Changed terminal and VS Code sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Agent Platform and Foundry to start in auto mode if no mode is set; set disableAutoMode to \"disable\" to stop it | official-public-changelog-entry | Changed terminal and VS Code sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Agent Platform and Foundry to start in auto mode if no mode is set; set disableAutoMode to \"disable\" to stop it |
 | entry_2_1_332_changed_model_default_and_a_default_pick_to_move_to_an_older_model_whe | Changed --model default and a Default pick to move to an older model when that model isn’t available, instead of stopping with an error; in auto mode, only to a model auto mode accepts | official-public-changelog-entry | Changed --model default and a Default pick to move to an older model when that model isn’t available, instead of stopping with an error; in auto mode, only to a model auto mode accepts |
 | entry_2_1_332_changed_claude_desktop_s_code_tab_on_anthropic_s_api_to_ignore_a_claud | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore a CLAUDE_CODE_AUTO_COMPACT_WINDOW under 200K in your own settings beside a gateway address; use /autocompact instead | official-public-changelog-entry | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore a CLAUDE_CODE_AUTO_COMPACT_WINDOW under 200K in your own settings beside a gateway address; use /autocompact instead |
+| entry_2_1_332_permission_rule_skipped_at_start_refused_with_reason | /permissions refuses a rule that would be skipped at the next start, such as rm -rf with no tool name, and shows the reason | official-documentation-entry | 2.1.332: /permissions refuses a rule that would be skipped at the next start, such as rm -rf with no tool name, and shows the reason. |
 
 ## Plugin
 
@@ -2854,6 +2871,8 @@
 | entry_2_1_332_resumed_conversation_missing_last_messages_third_party | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | official-changelog-documented | 修复 Bedrock、Google Cloud Agent Platform、Foundry 等第三方提供方上会话崩溃或被终止后恢复时丢失最后消息的问题。 |
 | entry_2_1_332_empty_session_background_transcript_load_failure | Empty session moved to background no longer fails transcript load | configuration-documentation | 空会话转入后台时不再出现 "Couldn't load transcript from file" 加载失败；记录后台会话 transcript 恢复稳定性边界。 |
 | entry_2_1_331_rewind_restore_failed_no_file_delete | 2.1.331 Rewind does not delete files after a failed restore | official-changelog-entry | Fixed a rewind deleting files after a restore had failed; the checkpoint restore path keeps files intact when restoration does not succeed. |
+| entry_2_1_332_resumed_session_earlier_messages_loaded_notice | VS Code and Desktop Code tab show a notice when a resumed session's earlier messages were not loaded, matching the terminal notice | official-documentation-entry | 2.1.332: VS Code and Desktop Code tab show a notice when a resumed session's earlier messages were not loaded, matching the terminal notice. |
+| entry_2_1_332_empty_session_background_transcript_load_fix | moving an empty session to the background no longer fails with Couldn't load transcript from file | official-documentation-entry | 2.1.332: moving an empty session to the background no longer fails with Couldn't load transcript from file. |
 
 ## Skill
 
@@ -9406,6 +9425,30 @@
 | 2.1.331 Rewind does not delete files after a failed restore | 集成 | 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） | 2.1.331/2.1.332 changelog fix wired to existing anchor |
 | 2.1.331 FAT32/exFAT drive plugin writes no longer ask permission on every session | 集成 | 部分公司 PC 上 Claude Code 启动后无输出退出的稳定性修复（2.1.332） | 2.1.331/2.1.332 changelog fix wired to existing anchor |
 | 2.1.332 PreToolUse hook ask reason no longer duplicated for forked skill | 集成 | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 | 2.1.331/2.1.332 changelog fix wired to existing anchor |
+| VS Code and Desktop Code tab show a notice when a resumed session's earlier messages were not loaded, matching the terminal notice | 集成 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 2.1.332 changelog entry mounted to existing anchor |
+| computer use on macOS follows newer safety rules; some actions are refused and typing can be slower | 集成 | computer use 安装：屏幕录制权限提示可重启 Claude Code 并恢复对话 | 2.1.332 changelog entry mounted to existing anchor |
+| VS Code voice dictation stops by itself after 60 seconds without recognized speech or 10 minutes, up from 15 seconds and 2 minutes, so the microphone can stay on longer | 集成 | 语音口述输入 Tap-mode Voice Dictation | 2.1.332 changelog entry mounted to existing anchor |
+| VS Code voice dictation stops, and reports why, when the microphone stops sending audio or the panel stays hidden | 集成 | 语音口述输入 Tap-mode Voice Dictation | 2.1.332 changelog entry mounted to existing anchor |
+| /schedule, permission prompts and /loop cloud offer say cloud scheduled task instead of routine or cloud schedule; /routines still works | 集成 | 云端定时任务 Cloud Scheduled Tasks | 2.1.332 changelog entry mounted to existing anchor |
+| model switches from the Claude mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new model | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | 2.1.332 changelog entry mounted to existing anchor |
+| awsCredentialExport times out after 10 minutes instead of waiting forever | 集成 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 2.1.332 changelog entry mounted to existing anchor |
+| Windows stability fix on some company PCs where Claude Code could exit with no output shortly after start | 集成 | Computer use Screen Recording permission prompt restart and chat resume | 2.1.332 changelog entry mounted to existing anchor |
+| /permissions refuses a rule that would be skipped at the next start, such as rm -rf with no tool name, and shows the reason | 集成 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | 2.1.332 changelog entry mounted to existing anchor |
+| Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 2.1.332 changelog entry mounted to existing anchor |
+| Remote Control no longer shows a desktop app, VS Code or Agent SDK session as running while it waits on a dialog or an MCP server's question | 集成 | Remote Control 跨设备会话遥控 | 2.1.332 changelog entry mounted to existing anchor |
+| a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset | 集成 | Remote Control 跨设备会话遥控 | 2.1.332 changelog entry mounted to existing anchor |
+| fixed idle compaction being skipped for subscribers still well under their weekly limit | 集成 | maxEffortLevel 设置限制努力级别上限 | 2.1.332 changelog entry mounted to existing anchor |
+| moving an empty session to the background no longer fails with Couldn't load transcript from file | 集成 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 2.1.332 changelog entry mounted to existing anchor |
+| VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened | 集成 | Remote Control 跨设备会话遥控 | 2.1.332 changelog entry mounted to existing anchor |
+| Gemini 2.5 Pro model family | 依赖 | Google Gemini Model Service | 2.5 Pro belongs to the Gemini model service |
+| Gemini 2.5 Flash model family | 依赖 | Google Gemini Model Service | 2.5 Flash belongs to the Gemini model service |
+| Gemini 2.5 Flash-Lite model family | 依赖 | Google Gemini Model Service | 2.5 Flash-Lite belongs to the Gemini model service |
+| Google AI / Gemini | 提供 | Gemini 2.5 Pro model family | Google offers the 2.5 Pro model family |
+| Google AI / Gemini | 提供 | Gemini 2.5 Flash model family | Google offers the 2.5 Flash model family |
+| Google AI / Gemini | 提供 | Gemini 2.5 Flash-Lite model family | Google offers the 2.5 Flash-Lite model family |
+| ADK Runner (agent run orchestration) | 依赖 | Google Agent Development Kit (ADK) | Runner is a component of the Google ADK |
+| ADK Session Service (session state) | 依赖 | Google Agent Development Kit (ADK) | Session Service is a component of the Google ADK |
+| ADK Runner (agent run orchestration) | 集成 | ADK Session Service (session state) | Runner drives runs against a session service |
 
 ## 边界规则
 
