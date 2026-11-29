@@ -71643,6 +71643,107 @@
           "Capabilities"
         ]
       }
+    },
+    {
+      "id": "doc_cloud_plugin_suggestion_account_scope",
+      "class": "Capability",
+      "label": "Cloud plugin suggestion Add: account-scoped install persists after the session",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official claude-code-on-web: a conversation suggestion card offers plugins with an Add button. Adding the plugin turns it on for the claude.ai account and remains on after the session; Manage opens the plugin's claude.ai page where it can be removed. This entry records account install scope only, not plugin internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-code-on-the-web.md"
+      ],
+      "attributes": {
+        "area": "cloud-plugin-suggestion",
+        "install_scope": "claude.ai account",
+        "official_section": "Plugin suggestions in the conversation"
+      }
+    },
+    {
+      "id": "perm_cloud_plugin_suggestion_deny_tools",
+      "class": "PermissionBoundary",
+      "label": "Deny SearchPlugins and SuggestPluginInstall to turn off cloud plugin suggestions",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official cloud documentation: suggestions can be disabled by denying SearchPlugins and SuggestPluginInstall in permission rules. In a single-repository session outside a project, rules belong in .claude/settings.json; when allowManagedPermissionRulesOnly applies, repository rules are ignored and rules must come from managed settings.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-code-on-the-web.md"
+      ],
+      "attributes": {
+        "area": "cloud-plugin-suggestion-permission",
+        "denied_tools": [
+          "SearchPlugins",
+          "SuggestPluginInstall"
+        ],
+        "official_section": "Turn off plugin suggestions"
+      }
+    },
+    {
+      "id": "doc_cloud_diff_raw_git_blob_textconv_boundary",
+      "class": "Capability",
+      "label": "Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official cloud documentation: the Changes/diff view compares session changes with the base branch or another selected branch. Diffs come from raw git blob content, so repository diff drivers and textconv filters are not applied. A missing file may omit formatter or command changes before or after push; asking Claude to commit and push restores the missing change to the list.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-code-on-the-web.md"
+      ],
+      "attributes": {
+        "area": "cloud-diff-view",
+        "diff_source": "raw git blob content",
+        "official_section": "Review changes"
+      }
+    },
+    {
+      "id": "sec_cloud_self_hosted_isolation_responsibility_split",
+      "class": "SecurityBoundary",
+      "label": "Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official cloud documentation: a cloud session runs shell commands and file edits in an isolated Anthropic-managed VM by default. Sessions routed to an organization self-hosted environment run on that own infrastructure, where isolation is the deployment's responsibility. Network egress, credentials and network secrets have separate documented boundaries; this entry records only the responsibility split.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-code-on-the-web.md"
+      ],
+      "attributes": {
+        "area": "cloud-isolation-boundary",
+        "official_section": "Security and isolation"
+      }
+    },
+    {
+      "id": "doc_cloud_cli_followup_queue_no_reply",
+      "class": "Channel",
+      "label": "CLI cloud follow-up queues a message and exits without waiting for the reply",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-code-on-the-web.md"
+      ],
+      "attributes": {
+        "area": "cloud-cli-follow-up",
+        "behavior": "queued message; CLI exits without waiting for reply",
+        "official_section": "Send follow-ups from the CLI"
+      }
+    },
+    {
+      "id": "doc_cloud_expired_vm_restoration_boundary",
+      "class": "Session",
+      "label": "Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official cloud documentation: after inactivity the VM is reclaimed; reopening provisions a fresh VM. Conversation history and tracking of MCP tasks still running on a connector are restored. Other stopped background work is not restored: shell commands, resumable subagents, session-scoped scheduled tasks and a /loop waiting for its next iteration must be rerun or rescheduled.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-code-on-the-web.md"
+      ],
+      "attributes": {
+        "area": "cloud-vm-expiry",
+        "restored": [
+          "conversation history",
+          "MCP task tracking"
+        ],
+        "not_restored": [
+          "shell commands",
+          "subagents",
+          "session-scoped scheduled tasks",
+          "/loop"
+        ],
+        "official_section": "Environment expired"
+      }
     }
   ],
   "relations": [
@@ -164960,6 +165061,132 @@
       "target_id": "boundary_permission_sandbox",
       "target_label": "权限与沙箱边界",
       "channel_or_note": "沙箱工作区能力受权限与沙箱边界约束。"
+    },
+    {
+      "source_id": "doc_cloud_plugin_suggestion_account_scope",
+      "source_label": "Cloud plugin suggestion Add: account-scoped install persists after the session",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "glossary_cloud_session",
+      "target_label": "Cloud session: session kept running on cloud infrastructure after the laptop closes",
+      "channel_or_note": "Official cloud-on-web suggestion card mounted to the cloud session anchor."
+    },
+    {
+      "source_id": "doc_cloud_plugin_suggestion_account_scope",
+      "source_label": "Cloud plugin suggestion Add: account-scoped install persists after the session",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_install_scope",
+      "target_label": "插件安装作用域：用户 / 项目 / 本地",
+      "channel_or_note": "Account-scoped install scope linked to the existing plugin scope anchor."
+    },
+    {
+      "source_id": "glossary_cloud_session",
+      "source_label": "Cloud session: session kept running on cloud infrastructure after the laptop closes",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_cloud_plugin_suggestion_deny_tools",
+      "target_label": "Deny SearchPlugins and SuggestPluginInstall to turn off cloud plugin suggestions",
+      "channel_or_note": "Cloud plugin suggestion visibility is constrained by the documented deny-tool permission boundary."
+    },
+    {
+      "source_id": "doc_cloud_diff_raw_git_blob_textconv_boundary",
+      "source_label": "Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_cloud_session_per_task_session_and_branch",
+      "target_label": "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up",
+      "channel_or_note": "Cloud diff comparison mounted to the existing per-task session and branch anchor."
+    },
+    {
+      "source_id": "glossary_cloud_session",
+      "source_label": "Cloud session: session kept running on cloud infrastructure after the laptop closes",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "sec_cloud_self_hosted_isolation_responsibility_split",
+      "target_label": "Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment",
+      "channel_or_note": "Cloud session isolation responsibility split constrains the cloud session anchor."
+    },
+    {
+      "source_id": "doc_cloud_cli_followup_queue_no_reply",
+      "source_label": "CLI cloud follow-up queues a message and exits without waiting for the reply",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_flag_cloud_session",
+      "target_label": "--cloud 云会话派发标志",
+      "channel_or_note": "CLI follow-up channel mounted to the existing --cloud flag anchor."
+    },
+    {
+      "source_id": "doc_cloud_cli_followup_queue_no_reply",
+      "source_label": "CLI cloud follow-up queues a message and exits without waiting for the reply",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "glossary_cloud_session",
+      "target_label": "Cloud session: session kept running on cloud infrastructure after the laptop closes",
+      "channel_or_note": "Follow-up queue behavior belongs to the cloud session model."
+    },
+    {
+      "source_id": "doc_cloud_expired_vm_restoration_boundary",
+      "source_label": "Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "glossary_cloud_session",
+      "target_label": "Cloud session: session kept running on cloud infrastructure after the laptop closes",
+      "channel_or_note": "Expired-VM restoration boundary mounted to the cloud session anchor."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_cloud_plugin_suggestion_account_scope",
+      "target_label": "Cloud plugin suggestion Add: account-scoped install persists after the session",
+      "channel_or_note": "Phase 35 round 180 verified official documentation instance."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "perm_cloud_plugin_suggestion_deny_tools",
+      "target_label": "Deny SearchPlugins and SuggestPluginInstall to turn off cloud plugin suggestions",
+      "channel_or_note": "Phase 35 round 180 verified official documentation instance."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_cloud_diff_raw_git_blob_textconv_boundary",
+      "target_label": "Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply",
+      "channel_or_note": "Phase 35 round 180 verified official documentation instance."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "sec_cloud_self_hosted_isolation_responsibility_split",
+      "target_label": "Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment",
+      "channel_or_note": "Phase 35 round 180 verified official documentation instance."
+    },
+    {
+      "source_id": "class:Channel",
+      "source_label": "class:Channel",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_cloud_cli_followup_queue_no_reply",
+      "target_label": "CLI cloud follow-up queues a message and exits without waiting for the reply",
+      "channel_or_note": "Phase 35 round 180 verified official documentation instance."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_cloud_expired_vm_restoration_boundary",
+      "target_label": "Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over",
+      "channel_or_note": "Phase 35 round 180 verified official documentation instance."
     }
   ],
   "boundaries": [

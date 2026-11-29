@@ -25627,6 +25627,36 @@
     rdfs:comment "SandboxAgent 在普通代理之上附带 default_manifest、base_instructions、capabilities 与 run_as；沙箱概念模型包含 Manifest、Permissions、SnapshotSpec、Workspace entries 以及 Filesystem、Shell、Memory、Skills、Compaction 等受限能力，配合 Unix 本地与 Docker 沙箱客户端隔离工作区运行。" ;
     :licenseStatus "open-source-sdk-documented-capability" .
 
+:doc_cloud_plugin_suggestion_account_scope a :Capability ;
+    rdfs:label "Cloud plugin suggestion Add: account-scoped install persists after the session" ;
+    rdfs:comment "Official claude-code-on-web: a conversation suggestion card offers plugins with an Add button. Adding the plugin turns it on for the claude.ai account and remains on after the session; Manage opens the plugin's claude.ai page where it can be removed. This entry records account install scope only, not plugin internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:perm_cloud_plugin_suggestion_deny_tools a :PermissionBoundary ;
+    rdfs:label "Deny SearchPlugins and SuggestPluginInstall to turn off cloud plugin suggestions" ;
+    rdfs:comment "Official cloud documentation: suggestions can be disabled by denying SearchPlugins and SuggestPluginInstall in permission rules. In a single-repository session outside a project, rules belong in .claude/settings.json; when allowManagedPermissionRulesOnly applies, repository rules are ignored and rules must come from managed settings." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cloud_diff_raw_git_blob_textconv_boundary a :Capability ;
+    rdfs:label "Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply" ;
+    rdfs:comment "Official cloud documentation: the Changes/diff view compares session changes with the base branch or another selected branch. Diffs come from raw git blob content, so repository diff drivers and textconv filters are not applied. A missing file may omit formatter or command changes before or after push; asking Claude to commit and push restores the missing change to the list." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:sec_cloud_self_hosted_isolation_responsibility_split a :SecurityBoundary ;
+    rdfs:label "Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment" ;
+    rdfs:comment "Official cloud documentation: a cloud session runs shell commands and file edits in an isolated Anthropic-managed VM by default. Sessions routed to an organization self-hosted environment run on that own infrastructure, where isolation is the deployment's responsibility. Network egress, credentials and network secrets have separate documented boundaries; this entry records only the responsibility split." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cloud_cli_followup_queue_no_reply a :Channel ;
+    rdfs:label "CLI cloud follow-up queues a message and exits without waiting for the reply" ;
+    rdfs:comment "Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cloud_expired_vm_restoration_boundary a :Session ;
+    rdfs:label "Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over" ;
+    rdfs:comment "Official cloud documentation: after inactivity the VM is reclaimed; reopening provisions a fresh VM. Conversation history and tracking of MCP tasks still running on a connector are restored. Other stopped background work is not restored: shell commands, resumable subagents, session-scoped scheduled tasks and a /loop waiting for its next iteration must be rerun or rescheduled." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -56727,3 +56757,45 @@
 
 :cap_openai_sandbox_workspace_manifest :constrained_by :boundary_permission_sandbox ;
     :relationNote "沙箱工作区能力受权限与沙箱边界约束。" .
+
+:doc_cloud_plugin_suggestion_account_scope :integrates_with :glossary_cloud_session ;
+    :relationNote "Official cloud-on-web suggestion card mounted to the cloud session anchor." .
+
+:doc_cloud_plugin_suggestion_account_scope :integrates_with :plugin_install_scope ;
+    :relationNote "Account-scoped install scope linked to the existing plugin scope anchor." .
+
+:glossary_cloud_session :constrained_by :perm_cloud_plugin_suggestion_deny_tools ;
+    :relationNote "Cloud plugin suggestion visibility is constrained by the documented deny-tool permission boundary." .
+
+:doc_cloud_diff_raw_git_blob_textconv_boundary :integrates_with :doc_cloud_session_per_task_session_and_branch ;
+    :relationNote "Cloud diff comparison mounted to the existing per-task session and branch anchor." .
+
+:glossary_cloud_session :constrained_by :sec_cloud_self_hosted_isolation_responsibility_split ;
+    :relationNote "Cloud session isolation responsibility split constrains the cloud session anchor." .
+
+:doc_cloud_cli_followup_queue_no_reply :integrates_with :cli_flag_cloud_session ;
+    :relationNote "CLI follow-up channel mounted to the existing --cloud flag anchor." .
+
+:doc_cloud_cli_followup_queue_no_reply :integrates_with :glossary_cloud_session ;
+    :relationNote "Follow-up queue behavior belongs to the cloud session model." .
+
+:doc_cloud_expired_vm_restoration_boundary :integrates_with :glossary_cloud_session ;
+    :relationNote "Expired-VM restoration boundary mounted to the cloud session anchor." .
+
+:class:Capability :instance_of :doc_cloud_plugin_suggestion_account_scope ;
+    :relationNote "Phase 35 round 180 verified official documentation instance." .
+
+:class:PermissionBoundary :instance_of :perm_cloud_plugin_suggestion_deny_tools ;
+    :relationNote "Phase 35 round 180 verified official documentation instance." .
+
+:class:Capability :instance_of :doc_cloud_diff_raw_git_blob_textconv_boundary ;
+    :relationNote "Phase 35 round 180 verified official documentation instance." .
+
+:class:SecurityBoundary :instance_of :sec_cloud_self_hosted_isolation_responsibility_split ;
+    :relationNote "Phase 35 round 180 verified official documentation instance." .
+
+:class:Channel :instance_of :doc_cloud_cli_followup_queue_no_reply ;
+    :relationNote "Phase 35 round 180 verified official documentation instance." .
+
+:class:Session :instance_of :doc_cloud_expired_vm_restoration_boundary ;
+    :relationNote "Phase 35 round 180 verified official documentation instance." .

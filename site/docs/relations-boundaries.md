@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5117** 个实例、**10367** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5123** 个实例、**10381** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2521,6 +2521,8 @@
 | cap_openai_tool_use_behavior | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | open-source-sdk-documented-capability | tool_use_behavior 控制工具调用结果如何回到代理循环：默认 run_llm_again 由模型再次处理工具结果，stop_on_first_tool 采用首个工具输出作为最终响应，StopAtTools 在指定工具被调用时停止，自定义 ToolsToFinalOutputFunction 可决定结束运行或继续交给模型；框架在工具调用后自动重置 tool_choice 以避免循环。 |
 | cap_openai_prompt_templates | Agents SDK · Prompt Templates（平台提示词模板与动态提示） | open-source-sdk-documented-capability | OpenAI 模型经由 Responses API 接入时，Agent 的 prompt 字段可引用平台提示词模板（模板 id、version 与 variables），也可通过运行时函数依据上下文动态返回模板配置；静态模板对象与动态生成函数两条路径并列。 |
 | cap_openai_sandbox_workspace_manifest | Sandbox Agent · 工作区清单、权限与隔离能力 | open-source-sdk-documented-capability | SandboxAgent 在普通代理之上附带 default_manifest、base_instructions、capabilities 与 run_as；沙箱概念模型包含 Manifest、Permissions、SnapshotSpec、Workspace entries 以及 Filesystem、Shell、Memory、Skills、Compaction 等受限能力，配合 Unix 本地与 Docker 沙箱客户端隔离工作区运行。 |
+| doc_cloud_plugin_suggestion_account_scope | Cloud plugin suggestion Add: account-scoped install persists after the session | official-public-docs-derived | Official claude-code-on-web: a conversation suggestion card offers plugins with an Add button. Adding the plugin turns it on for the claude.ai account and remains on after the session; Manage opens the plugin's claude.ai page where it can be removed. This entry records account install scope only, not plugin internals. |
+| doc_cloud_diff_raw_git_blob_textconv_boundary | Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply | official-public-docs-derived | Official cloud documentation: the Changes/diff view compares session changes with the base branch or another selected branch. Diffs come from raw git blob content, so repository diff drivers and textconv filters are not applied. A missing file may omit formatter or command changes before or after push; asking Claude to commit and push restores the missing change to the list. |
 
 ## 安全与许可边界
 
@@ -2891,6 +2893,7 @@
 | entry_2_1_332_linux_sandbox_bash_start_read_denied_dir | Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 | official-public-changelog-entry | 官方 changelog 2.1.332：Linux 上工作目录被禁止写入且其中包含被禁止读取的目录时，沙箱 Bash 命令无法启动；记录该文件系统启动条件边界，区别于命令执行期的路径拒绝。 |
 | doc_devcontainer_host_secret_skip_permissions_boundary | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | official-public-documentation-entry | Dev Container 只能降低风险，不能消除全部攻击面；使用 --dangerously-skip-permissions 时，恶意项目可能访问容器内可触及的内容，包括 ~/.claude 中的凭证。只应在受信任仓库中使用；不要挂载主机 ~/.ssh 或云凭证，优先使用仓库作用域或短期凭证。 |
 | doc_mod_network_policy_fetch_and_process_gap | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | official-doc-derived | 官方 Mod 组织管理文档：既有网络策略并不覆盖每条 Mod 通道：组织 WebFetch 策略、WebFetch deny 规则或 CLAUDE_CODE_DISABLE_WEB_FETCH 不会阻止 Mod 的 $.http.fetch；CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 只停止内置 Mod 以及携带会话 Anthropic 凭证的 $.http.fetch 请求，不阻止用户安装 Mod 的其他请求；经 $.process.run 启动的程序以用户自身访问权限联网。要关闭这些通道，应阻止用户 Mod 加载，或在组织策略 Mod 中处理 $.http.fetch。条目仅记录公开策略覆盖边界，不建模沙箱隔离、凭证格式或进程网络栈细节。 |
+| sec_cloud_self_hosted_isolation_responsibility_split | Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment | official-public-docs-derived | Official cloud documentation: a cloud session runs shell commands and file edits in an isolated Anthropic-managed VM by default. Sessions routed to an organization self-hosted environment run on that own infrastructure, where isolation is the deployment's responsibility. Network egress, credentials and network secrets have separate documented boundaries; this entry records only the responsibility split. |
 
 ## 模型与托管服务
 
@@ -3187,6 +3190,7 @@
 | entry_2_1_305_remote_control_spawn_mode_saved_per_folder | Remote Control spawn-mode messages: pressing w reports the mode is saved for the folder; a later remote-control start notes where the saved mode came from | official-public-docs-derived | Official changelog improvement: Remote Control spawn-mode messages clarify that pressing w saves the mode for the folder; a later claude remote-control start using the saved mode says where it came from. Records the per-folder saved spawn-mode boundary; Remote Control session routing follows official documentation. |
 | entry_2_1_302_claude_tag_admin_four_tabs_bundles_connectors_skills_channels | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | official-public-docs-derived | Official changelog change: Claude Tag administrative settings group Claude's access into four tabs: Bundles, Connectors, Skills and plugins, and Channels. Records the Claude Tag administration navigation boundary; channel and bundle permissions remain official enterprise documentation scope. |
 | entry_2_1_330_remote_control_mobile_diff_pr_status_hidden | Remote Control 移动端不再隐藏 Diff 与 PR 按钮或把停止会话显示为运行中 | changelog-derived | 官方 changelog 2.1.330：会话进行中开启 Remote Control 后，移动应用曾隐藏 Diff 与拉取请求按钮，或把已停止会话显示为工作中；修复状态与按钮呈现。边界：遥控会话界面状态行为，不收录同步内部结构。 |
+| doc_cloud_cli_followup_queue_no_reply | CLI cloud follow-up queues a message and exits without waiting for the reply | official-public-docs-derived | Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument. |
 
 ## HookEvent
 
@@ -4046,6 +4050,7 @@
 | session_adk_rewind | ADK session Rewind prior request state restoration | official-public-docs-derived | ADK Session Rewind reverts a session to a previous request state, undoing a specified request and the requests after it to correct mistakes, explore alternatives or restart from a known good point. Rewind restores only ADK-managed session-level resources; app-level or user-level global resources are outside this restore scope. |
 | session_adk_state_scratchpad | ADK session.state per-conversation mutable scratchpad | official-public-docs-derived | session.state is the dedicated mutable key-value scratchpad for one agent conversation, holding information the agent must recall or track for the current exchange. The full history remains in session.events; whether state survives an application restart depends on the selected Session Service implementation. |
 | session_openai_realtime_runtime_session | Realtime Agent · RealtimeSession（实时会话运行对象） | open-source-sdk-documented-capability | RealtimeSession 是 RealtimeRunner 创建的长期实时会话对象：发送文本或音频输入、迭代会话事件、维护本地历史、在后台执行工具并同步护栏状态与当前代理；RealtimeAgent、RealtimeRunner 与 RealtimeModel 传输抽象围绕该会话生命周期协作。 |
+| doc_cloud_expired_vm_restoration_boundary | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | official-public-docs-derived | Official cloud documentation: after inactivity the VM is reclaimed; reopening provisions a fresh VM. Conversation history and tracking of MCP tasks still running on a connector are restored. Other stopped background work is not restored: shell commands, resumable subagents, session-scoped scheduled tasks and a /loop waiting for its next iteration must be rerun or rescheduled. |
 
 ## Skill
 
@@ -15048,6 +15053,20 @@
 | Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | 集成 | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | 其他后端与 SQLAlchemy 会话后端并列作为会话存储实现。 |
 | Sandbox Agent · 工作区清单、权限与隔离能力 | 集成 | OpenAI Agents SDK · Sandbox Agents | 清单与隔离能力由 Sandbox Agents 产品形态承载。 |
 | Sandbox Agent · 工作区清单、权限与隔离能力 | 受边界约束 | 权限与沙箱边界 | 沙箱工作区能力受权限与沙箱边界约束。 |
+| Cloud plugin suggestion Add: account-scoped install persists after the session | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | Official cloud-on-web suggestion card mounted to the cloud session anchor. |
+| Cloud plugin suggestion Add: account-scoped install persists after the session | 集成 | 插件安装作用域：用户 / 项目 / 本地 | Account-scoped install scope linked to the existing plugin scope anchor. |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 受边界约束 | Deny SearchPlugins and SuggestPluginInstall to turn off cloud plugin suggestions | Cloud plugin suggestion visibility is constrained by the documented deny-tool permission boundary. |
+| Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply | 集成 | Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up | Cloud diff comparison mounted to the existing per-task session and branch anchor. |
+| Cloud session: session kept running on cloud infrastructure after the laptop closes | 受边界约束 | Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment | Cloud session isolation responsibility split constrains the cloud session anchor. |
+| CLI cloud follow-up queues a message and exits without waiting for the reply | 集成 | --cloud 云会话派发标志 | CLI follow-up channel mounted to the existing --cloud flag anchor. |
+| CLI cloud follow-up queues a message and exits without waiting for the reply | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | Follow-up queue behavior belongs to the cloud session model. |
+| Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | Expired-VM restoration boundary mounted to the cloud session anchor. |
+| class:Capability | 归类为 | Cloud plugin suggestion Add: account-scoped install persists after the session | Phase 35 round 180 verified official documentation instance. |
+| class:PermissionBoundary | 归类为 | Deny SearchPlugins and SuggestPluginInstall to turn off cloud plugin suggestions | Phase 35 round 180 verified official documentation instance. |
+| class:Capability | 归类为 | Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply | Phase 35 round 180 verified official documentation instance. |
+| class:SecurityBoundary | 归类为 | Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment | Phase 35 round 180 verified official documentation instance. |
+| class:Channel | 归类为 | CLI cloud follow-up queues a message and exits without waiting for the reply | Phase 35 round 180 verified official documentation instance. |
+| class:Session | 归类为 | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | Phase 35 round 180 verified official documentation instance. |
 
 ## 边界规则
 

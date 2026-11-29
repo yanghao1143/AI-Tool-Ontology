@@ -3408,6 +3408,30 @@ cc:doc_cli_system_prompt_customization_flags a cc:Capability ;
     cc:rel_integrates_with cc:doc_cli_command_surface_reference ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
+cc:doc_cloud_cli_followup_queue_no_reply a cc:Channel ;
+    rdfs:label "CLI cloud follow-up queues a message and exits without waiting for the reply" ;
+    rdfs:comment "Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument." ;
+    cc:attribute_area "cloud-cli-follow-up" ;
+    cc:attribute_behavior "queued message; CLI exits without waiting for reply" ;
+    cc:attribute_official_section "Send follow-ups from the CLI" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "CLI follow-up channel mounted to the existing --cloud flag anchor.",
+        "Follow-up queue behavior belongs to the cloud session model." ;
+    cc:rel_integrates_with cc:cli_flag_cloud_session,
+        cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
+cc:doc_cloud_diff_raw_git_blob_textconv_boundary a cc:Capability ;
+    rdfs:label "Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply" ;
+    rdfs:comment "Official cloud documentation: the Changes/diff view compares session changes with the base branch or another selected branch. Diffs come from raw git blob content, so repository diff drivers and textconv filters are not applied. A missing file may omit formatter or command changes before or after push; asking Claude to commit and push restores the missing change to the list." ;
+    cc:attribute_area "cloud-diff-view" ;
+    cc:attribute_diff_source "raw git blob content" ;
+    cc:attribute_official_section "Review changes" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Cloud diff comparison mounted to the existing per-task session and branch anchor." ;
+    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
 cc:doc_cloud_env_setup_script_cache a cc:IntegrationArtifact ;
     rdfs:label "云环境 Setup script 与会话缓存边界" ;
     rdfs:comment "官方云环境文档：setup script 在环境初始化时安装依赖并受环境缓存影响；脚本要求、缓存命中与 SessionStart Hook 安装依赖的用法分开记录。" ;
@@ -3441,6 +3465,31 @@ cc:doc_cloud_environment_network_secret a cc:SecurityBoundary ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_cloud_github_proxy_credential_vm_boundary ;
     cc:source "https://code.claude.com/docs/en/cloud-environments" .
+
+cc:doc_cloud_expired_vm_restoration_boundary a cc:Session ;
+    rdfs:label "Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over" ;
+    rdfs:comment "Official cloud documentation: after inactivity the VM is reclaimed; reopening provisions a fresh VM. Conversation history and tracking of MCP tasks still running on a connector are restored. Other stopped background work is not restored: shell commands, resumable subagents, session-scoped scheduled tasks and a /loop waiting for its next iteration must be rerun or rescheduled." ;
+    cc:attribute_area "cloud-vm-expiry" ;
+    cc:attribute_not_restored "['shell commands', 'subagents', 'session-scoped scheduled tasks', '/loop']" ;
+    cc:attribute_official_section "Environment expired" ;
+    cc:attribute_restored "['conversation history', 'MCP task tracking']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Expired-VM restoration boundary mounted to the cloud session anchor." ;
+    cc:rel_integrates_with cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
+cc:doc_cloud_plugin_suggestion_account_scope a cc:Capability ;
+    rdfs:label "Cloud plugin suggestion Add: account-scoped install persists after the session" ;
+    rdfs:comment "Official claude-code-on-web: a conversation suggestion card offers plugins with an Add button. Adding the plugin turns it on for the claude.ai account and remains on after the session; Manage opens the plugin's claude.ai page where it can be removed. This entry records account install scope only, not plugin internals." ;
+    cc:attribute_area "cloud-plugin-suggestion" ;
+    cc:attribute_install_scope "claude.ai account" ;
+    cc:attribute_official_section "Plugin suggestions in the conversation" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Account-scoped install scope linked to the existing plugin scope anchor.",
+        "Official cloud-on-web suggestion card mounted to the cloud session anchor." ;
+    cc:rel_integrates_with cc:glossary_cloud_session,
+        cc:plugin_install_scope ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
 
 cc:doc_cloud_provider_default_model_pin_env_vars a cc:ModelService ;
     rdfs:label "云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖" ;
@@ -35433,17 +35482,6 @@ cc:cli_cmd_respawn a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_attach,
         cc:doc_agent_view_respawn_restart_saved_conversation .
 
-cc:cli_flag_cloud_session a cc:Session ;
-    rdfs:label "--cloud 云会话派发标志" ;
-    rdfs:comment "按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。" ;
-    cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_constrained_by "--cloud 派发标志受 CLI 单向移交方向边界约束" ;
-    cc:note_exposes "" ;
-    cc:rel_constrained_by cc:doc_cli_cloud_session_handoff_one_way_boundary ;
-    cc:rel_exposes cc:glossary_cloud_session ;
-    cc:source "https://code.claude.com/docs/en/cli-reference/" .
-
 cc:cli_safe_mode a cc:Capability ;
     rdfs:label "--safe-mode 全自定义禁用排障模式" ;
     rdfs:comment "禁用 CLAUDE.md、技能、插件、钩子、MCP、自定义命令/代理、输出样式、工作流、主题、键位、状态栏、LSP、auto memory；认证、模型选择、内置工具与权限正常；与 --bare 区别：托管策略钩子/状态栏等仍按策略生效" ;
@@ -36090,15 +36128,6 @@ cc:doc_cloud_session_delete_permanent_data_boundary a cc:SecurityBoundary ;
     cc:attribute_topic "cloud session permanent deletion boundary" ;
     cc:licenseStatus "official-public-documentation" ;
     cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
-
-cc:doc_cloud_session_per_task_session_and_branch a cc:Session ;
-    rdfs:label "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up" ;
-    rdfs:comment "Official cloud quickstart: after repository preparation and configured setup script, a cloud task gets its own session and its own branch, so tasks do not block each other. At a stopping point Claude pushes the branch to GitHub; the human reviews the diff, leaves inline comments, opens a PR, or sends another message to continue." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "云任务会话受永久删除与确认边界约束" ;
-    cc:rel_constrained_by cc:doc_cloud_session_delete_permanent_data_boundary ;
-    cc:source "https://code.claude.com/docs/en/cloud-environments",
-        "https://code.claude.com/docs/en/web-quickstart" .
 
 cc:doc_cloud_setup_script_network_access_level_boundary a cc:SecurityBoundary ;
     rdfs:label "Cloud environment network access level governs session internet access; configured setup script installs dependencies at session preparation" ;
@@ -42075,6 +42104,15 @@ cc:perm_adk_tool_confirmation a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://google.github.io/adk-docs/tools-custom/confirmation/" .
 
+cc:perm_cloud_plugin_suggestion_deny_tools a cc:PermissionBoundary ;
+    rdfs:label "Deny SearchPlugins and SuggestPluginInstall to turn off cloud plugin suggestions" ;
+    rdfs:comment "Official cloud documentation: suggestions can be disabled by denying SearchPlugins and SuggestPluginInstall in permission rules. In a single-repository session outside a project, rules belong in .claude/settings.json; when allowManagedPermissionRulesOnly applies, repository rules are ignored and rules must come from managed settings." ;
+    cc:attribute_area "cloud-plugin-suggestion-permission" ;
+    cc:attribute_denied_tools "['SearchPlugins', 'SuggestPluginInstall']" ;
+    cc:attribute_official_section "Turn off plugin suggestions" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
 cc:perm_compound_command a cc:PermissionMode ;
     rdfs:label "复合命令子命令权限拆分规则" ;
     rdfs:comment "复合命令按 shell 操作符拆分为子命令；整条命令免提示要求每个子命令都被允许。审批复合命令时会为需要批准的子命令分别保存规则，单次最多保存 5 条。" ;
@@ -43021,6 +43059,14 @@ cc:sdk_quickstart_runtime_prerequisites a cc:AgentSDK ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:agent_sdk_python ;
     cc:source "https://code.claude.com/docs/en/quickstart.md" .
+
+cc:sec_cloud_self_hosted_isolation_responsibility_split a cc:SecurityBoundary ;
+    rdfs:label "Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment" ;
+    rdfs:comment "Official cloud documentation: a cloud session runs shell commands and file edits in an isolated Anthropic-managed VM by default. Sessions routed to an organization self-hosted environment run on that own infrastructure, where isolation is the deployment's responsibility. Network egress, credentials and network secrets have separate documented boundaries; this entry records only the responsibility split." ;
+    cc:attribute_area "cloud-isolation-boundary" ;
+    cc:attribute_official_section "Security and isolation" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
 
 cc:selfhost_environment_group a cc:Session ;
     rdfs:label "Self-hosted Environment: named runner group routed sessions" ;
@@ -44308,6 +44354,17 @@ cc:cli_cmd_auth_logout a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_auth_status .
 
+cc:cli_flag_cloud_session a cc:Session ;
+    rdfs:label "--cloud 云会话派发标志" ;
+    rdfs:comment "按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。" ;
+    cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "--cloud 派发标志受 CLI 单向移交方向边界约束" ;
+    cc:note_exposes "" ;
+    cc:rel_constrained_by cc:doc_cli_cloud_session_handoff_one_way_boundary ;
+    cc:rel_exposes cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/cli-reference/" .
+
 cc:cli_teammate_mode a cc:Capability ;
     rdfs:label "--teammate-mode 队友显示模式（in-process/auto/tmux/iterm2）" ;
     rdfs:comment "指定 agent team 队友展示方式：in-process 默认、auto、tmux、iterm2；覆盖 teammateMode 设置" ;
@@ -44473,6 +44530,15 @@ cc:doc_cloud_github_proxy_credential_vm_boundary a cc:SecurityBoundary ;
     cc:attribute_topic "cloud-session-github" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
+cc:doc_cloud_session_per_task_session_and_branch a cc:Session ;
+    rdfs:label "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up" ;
+    rdfs:comment "Official cloud quickstart: after repository preparation and configured setup script, a cloud task gets its own session and its own branch, so tasks do not block each other. At a stopping point Claude pushes the branch to GitHub; the human reviews the diff, leaves inline comments, opens a PR, or sends another message to continue." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "云任务会话受永久删除与确认边界约束" ;
+    cc:rel_constrained_by cc:doc_cloud_session_delete_permanent_data_boundary ;
+    cc:source "https://code.claude.com/docs/en/cloud-environments",
+        "https://code.claude.com/docs/en/web-quickstart" .
 
 cc:doc_context_window_compaction_survivors a cc:MemoryContext ;
     rdfs:label "Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot" ;
@@ -45975,13 +46041,6 @@ cc:plugin_dependency_semver_range a cc:Plugin ;
     cc:rel_integrates_with cc:feat_plugin_optional_dependencies ;
     cc:source "https://code.claude.com/docs/en/plugins/dependencies.md" .
 
-cc:plugin_install_scope a cc:Capability ;
-    rdfs:label "插件安装作用域：用户 / 项目 / 本地" ;
-    rdfs:comment "用户级本机全部项目启用；项目级经提交的 .claude/settings.json 对仓库协作者启用，各自本机安装；本地级仅当前仓库对当前用户启用；云会话不加载本地设置中的插件" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_project_local .
-
 cc:plugin_publish_distribution a cc:Plugin ;
     rdfs:label "Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update" ;
     rdfs:comment "Official publish documentation: a plugin reaches users through a marketplace catalog, a sent folder, or a .zip; the plugin name and version are permanent release boundaries. Auto-update is a per-marketplace user-side background setting. This entry records public distribution routes only, not marketplace ranking, license, or compatibility claims." ;
@@ -47290,6 +47349,13 @@ cc:plugin_install_registry_only a cc:Plugin ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_install_scope .
+
+cc:plugin_install_scope a cc:Capability ;
+    rdfs:label "插件安装作用域：用户 / 项目 / 本地" ;
+    rdfs:comment "用户级本机全部项目启用；项目级经提交的 .claude/settings.json 对仓库协作者启用，各自本机安装；本地级仅当前仓库对当前用户启用；云会话不加载本地设置中的插件" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:settings_project_local .
 
 cc:plugin_subagent a cc:PluginSkill ;
     rdfs:label "Plugin subagent 插件子代理" ;
@@ -49165,29 +49231,6 @@ cc:doc_sdk_structured_output_schema_runtime a cc:AgentSDK ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
 
-cc:glossary_cloud_session a cc:Session ;
-    rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
-    rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
-    cc:attribute_area "glossary-cloud-session" ;
-    cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "",
-        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
-    cc:note_integrates_with "",
-        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
-    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary,
-        cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection,
-        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled ;
-    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
-        cc:doc_cloud_team_enterprise_quick_setup_toggle,
-        cc:doc_cloud_web_setup_local_gh_token_transfer,
-        cc:doc_mcp_task_cloud_session_availability,
-        cc:entry_2_1_281_web_admin_routines_capability_remote_sessions,
-        cc:entry_2_1_281_web_app_saves_files_for_open,
-        cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
-        cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
-
 cc:model_qwen3_open_weights a cc:ModelService ;
     rdfs:label "Qwen3 Open-Weight Model Series" ;
     rdfs:comment "Qwen3 开源权重系列含 6 个 dense 模型（0.6B/1.7B/4B/8B/14B/32B）与 2 个 MoE 模型（30B-A3B、235B-A22B），混合思考/非思考模式，支持工具调用、MCP 与编码/智能体任务；与 DashScope 托管 API 服务分开建模。" ;
@@ -49613,6 +49656,33 @@ cc:doc_sdk_todo_lifecycle_and_progress_watch a cc:Tool ;
     cc:attribute_topic "Todo lifecycle and progress observation" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md" .
+
+cc:glossary_cloud_session a cc:Session ;
+    rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
+    rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
+    cc:attribute_area "glossary-cloud-session" ;
+    cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "",
+        "Cloud plugin suggestion visibility is constrained by the documented deny-tool permission boundary.",
+        "Cloud session isolation responsibility split constrains the cloud session anchor.",
+        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
+    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary,
+        cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection,
+        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled,
+        cc:perm_cloud_plugin_suggestion_deny_tools,
+        cc:sec_cloud_self_hosted_isolation_responsibility_split ;
+    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
+        cc:doc_cloud_team_enterprise_quick_setup_toggle,
+        cc:doc_cloud_web_setup_local_gh_token_transfer,
+        cc:doc_mcp_task_cloud_session_availability,
+        cc:entry_2_1_281_web_admin_routines_capability_remote_sessions,
+        cc:entry_2_1_281_web_app_saves_files_for_open,
+        cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
+        cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:mcp_managed_config a cc:Capability ;
     rdfs:label "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单" ;
@@ -50846,6 +50916,7 @@ cc:Channel a owl:Class ;
         cc:cmd_install_slack_app,
         cc:doc_channel_one_way_two_way_direction,
         cc:doc_channel_supported_channels,
+        cc:doc_cloud_cli_followup_queue_no_reply,
         cc:doc_cross_session_cloud_machine_one_way_reply_boundary,
         cc:doc_cross_session_machine_transport,
         cc:doc_deployment_container_proxy_socket_network_none_allowlist,
@@ -52970,6 +53041,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:otel_log_user_prompts_var,
         cc:perm_add_dir_file_access_not_config_root,
         cc:perm_adk_tool_confirmation,
+        cc:perm_cloud_plugin_suggestion_deny_tools,
         cc:perm_code_mode_managed_org_disable,
         cc:perm_desktop_scheduled_task_permission_mode,
         cc:perm_file_tool_asterisk_working_directory_scope,
@@ -53395,6 +53467,7 @@ cc:Session a owl:Class ;
         cc:doc_checkpoint_rewound_messages_return_boundary,
         cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
         cc:doc_cloud_environment_default_and_shared,
+        cc:doc_cloud_expired_vm_restoration_boundary,
         cc:doc_cloud_session_archive_unarchive,
         cc:doc_cloud_session_per_task_session_and_branch,
         cc:doc_cloud_team_enterprise_quick_setup_toggle,
@@ -54048,6 +54121,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:sdk_claude_branding_allowed_terms,
         cc:sdk_third_party_claude_login_terms_boundary,
         cc:sdk_third_party_login_terms_boundary,
+        cc:sec_cloud_self_hosted_isolation_responsibility_split,
         cc:selfhost_environment_secret,
         cc:setting_deep_link_registration_disabled,
         cc:setting_desktop_remote_preview_scripts_disabled,
@@ -54410,6 +54484,8 @@ cc:Capability a owl:Class ;
         cc:doc_claude_access_git_state,
         cc:doc_cli_doctor_vs_session_checkup,
         cc:doc_cli_system_prompt_customization_flags,
+        cc:doc_cloud_diff_raw_git_blob_textconv_boundary,
+        cc:doc_cloud_plugin_suggestion_account_scope,
         cc:doc_cloud_thread_repo_permission_hooks_env_absent,
         cc:doc_code_mode_experimental_javascript_tool_calls_one_step,
         cc:doc_code_mode_subagent_repl_tool_requirement,
