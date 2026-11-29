@@ -4529,15 +4529,15 @@
 | env_bash_max_output_length | 核心能力 | BASH_MAX_OUTPUT_LENGTH Bash 输出上限 | configuration-documentation | 环境变量：限制 Bash 命令输出长度。 |
 | env_enable_beta_tracing_detailed | 核心能力 | ENABLE_BETA_TRACING_DETAILED 详细 beta 追踪开关 | configuration-documentation | OpenTelemetry 导出相关变量：开启详细 beta 追踪；与追踪端点配置并列。 |
 | env_beta_tracing_endpoint | 核心能力 | BETA_TRACING_ENDPOINT beta 追踪端点 | configuration-documentation | OpenTelemetry 导出相关变量：设置 beta 追踪上报端点。 |
-| doc_sdk_subagent_inherit_context | 代理 SDK | SDK 子代理继承上下文 |  | SDK 子代理继承上下文：非 fork 子代理开启独立空白上下文窗口；父到子只传 Agent 工具 prompt 字符串，所需文件路径、错误信息与决策须直接写进 prompt；继承主会话扩展权限等设置。 |
-| doc_sdk_subagent_sendmessage_named_list | 代理 SDK | SDK 子代理 SendMessage 初始化命名代理清单 |  | SDK 子代理 SendMessage 初始化命名代理清单：带 SendMessage 工具的子代理首轮自动收到会话内其他命名代理列表，供确定可发消息的名称；fork 子代理继承父对话而不获此清单。 |
-| doc_sdk_subagent_auto_invocation | 代理 SDK | SDK 子代理自动调用 |  | SDK 子代理自动调用：Claude 依据任务与各子代理 description 自主匹配并派生；描述需清晰具体，使任务能匹配到正确子代理。 |
-| doc_sdk_subagent_explicit_invocation | 代理 SDK | SDK 子代理显式调用 |  | SDK 子代理显式调用：在 prompt 中点名指定子代理（如 “Use the code-reviewer agent to check the authentication module”），要求使用该代理完成子任务。 |
-| doc_sdk_subagent_forked_sdk | 代理 SDK | SDK fork 子代理 |  | SDK fork 子代理：复制当前对话而非全新起步；v2.1.302 起可在应用内调用 Agent 工具并传 subagent_type: "fork" 启动；可用 Agent(fork) deny 规则禁止派生 fork。 |
-| doc_sdk_subagent_resume_from_code | 代理 SDK | SDK 子代理代码侧恢复 |  | SDK 子代理代码侧恢复：子代理完成后 Agent 结果文本含 agentId: <id>；先在首轮消息捕获 session_id，再在第二次 query 选项传 resume: sessionId 并在 prompt 带代理 ID；内置 Explore/Plan 代理可能省略 ID，需用自定义或 general-purpose 代理以便恢复。 |
-| doc_sdk_subagent_depth_concurrency_spend | 代理 SDK | SDK 子代理深度/并发/花费上限 |  | SDK 子代理深度/并发/花费上限：每个子代理独立发 API 请求并计入 query total_cost_usd，且可再派生下级子代理形成代理树；可用深度、并发与花费三类边界约束增长（对应 SDK v0.3.219 / Python v0.2.127 起、捆绑 Claude Code v2.1.219+）。 |
-| doc_sdk_subagent_detect_invoke | 代理 SDK | SDK 子代理调用检测 |  | SDK 子代理调用检测：子代理经 Agent 工具调用；检测 tool_use 块 name 为 "Agent"；子代理上下文消息带 parent_tool_use_id；TypeScript 消息携带 agent_id（子代理 task_id，恢复后保持不变，需 TS SDK v0.3.292+）；工具在 system:init 列表显示为 Task。 |
-| doc_sdk_managed_agents_comparison | 产品/运行形态 | Agent SDK 选型对照 |  | Agent SDK 选型对照：Agent SDK 为自运营进程内库；CLI 为终端交互界面；Client SDK 直连 Claude API 并自写工具循环或用 beta tool runner；Managed Agents 为 Anthropic 托管代理框架，在云端沙箱或自托管沙箱运行代理循环。 |
+| doc_sdk_subagent_inherit_context | 代理 SDK | SDK 子代理继承上下文 | official-doc-derived | SDK 子代理继承上下文：非 fork 子代理开启独立空白上下文窗口；父到子只传 Agent 工具 prompt 字符串，所需文件路径、错误信息与决策须直接写进 prompt；继承主会话扩展权限等设置。 |
+| doc_sdk_subagent_sendmessage_named_list | 代理 SDK | SDK 子代理 SendMessage 初始化命名代理清单 | official-doc-derived | SDK 子代理 SendMessage 初始化命名代理清单：带 SendMessage 工具的子代理首轮自动收到会话内其他命名代理列表，供确定可发消息的名称；fork 子代理继承父对话而不获此清单。 |
+| doc_sdk_subagent_auto_invocation | 代理 SDK | SDK 子代理自动调用 | official-doc-derived | SDK 子代理自动调用：Claude 依据任务与各子代理 description 自主匹配并派生；描述需清晰具体，使任务能匹配到正确子代理。 |
+| doc_sdk_subagent_explicit_invocation | 代理 SDK | SDK 子代理显式调用 | official-doc-derived | SDK 子代理显式调用：在 prompt 中点名指定子代理（如 “Use the code-reviewer agent to check the authentication module”），要求使用该代理完成子任务。 |
+| doc_sdk_subagent_forked_sdk | 代理 SDK | SDK fork 子代理 | official-doc-derived | SDK fork 子代理：复制当前对话而非全新起步；v2.1.302 起可在应用内调用 Agent 工具并传 subagent_type: "fork" 启动；可用 Agent(fork) deny 规则禁止派生 fork。 |
+| doc_sdk_subagent_resume_from_code | 代理 SDK | SDK 子代理代码侧恢复 | official-doc-derived | SDK 子代理代码侧恢复：子代理完成后 Agent 结果文本含 agentId: <id>；先在首轮消息捕获 session_id，再在第二次 query 选项传 resume: sessionId 并在 prompt 带代理 ID；内置 Explore/Plan 代理可能省略 ID，需用自定义或 general-purpose 代理以便恢复。 |
+| doc_sdk_subagent_depth_concurrency_spend | 代理 SDK | SDK 子代理深度/并发/花费上限 | official-doc-derived | SDK 子代理深度/并发/花费上限：每个子代理独立发 API 请求并计入 query total_cost_usd，且可再派生下级子代理形成代理树；可用深度、并发与花费三类边界约束增长（对应 SDK v0.3.219 / Python v0.2.127 起、捆绑 Claude Code v2.1.219+）。 |
+| doc_sdk_subagent_detect_invoke | 代理 SDK | SDK 子代理调用检测 | official-doc-derived | SDK 子代理调用检测：子代理经 Agent 工具调用；检测 tool_use 块 name 为 "Agent"；子代理上下文消息带 parent_tool_use_id；TypeScript 消息携带 agent_id（子代理 task_id，恢复后保持不变，需 TS SDK v0.3.292+）；工具在 system:init 列表显示为 Task。 |
+| doc_sdk_managed_agents_comparison | 产品/运行形态 | Agent SDK 选型对照 | official-doc-derived | Agent SDK 选型对照：Agent SDK 为自运营进程内库；CLI 为终端交互界面；Client SDK 直连 Claude API 并自写工具循环或用 beta tool runner；Managed Agents 为 Anthropic 托管代理框架，在云端沙箱或自托管沙箱运行代理循环。 |
 | env_always_enable_effort | 核心能力 | CLAUDE_CODE_ALWAYS_ENABLE_EFFORT | official-doc-derived | 官方环境变量：Set to 1 to send the effort parameter with every request, even when Claude Code does not recognize the model ID as effort-capable. Use this when routing through an LLM gateway or third-party provider  |
 | env_api_key_helper_ttl_ms | 核心能力 | CLAUDE_CODE_API_KEY_HELPER_TTL_MS | official-doc-derived | 官方环境变量：Interval in milliseconds at which credentials should be refreshed (when using apiKeyHelper ) CLAUDE_CODE_ARTIFACT_AUTO_OPEN Set to 0 to stop Claude Code from opening the browser automatically when a n |
 | env_artifact_auto_open | 核心能力 | CLAUDE_CODE_ARTIFACT_AUTO_OPEN | official-doc-derived | 官方环境变量：Set to 0 to stop Claude Code from opening the browser automatically when a new artifact is published CLAUDE_CODE_ARTIFACT_COMMENTS Set to 0 to stop the Artifact tool from reading and replying to comme |
@@ -4615,6 +4615,24 @@
 | env_sync_skills_wait_timeout_ms | 核心能力 | CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS | official-doc-derived | 官方环境变量：for the list of skills before it runs the first query. Requires claude.ai authentication. Terminal sessions where you sign in with your claude.ai account sync these skills without this variable. In an |
 | env_worker_checkin_schedule | 核心能力 | CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE | official-doc-derived | 官方环境变量：instead CLAUDE_CODE_AUTO_COMPACT_WINDOW Set the auto-compact window, which is how full the context gets before compaction, to a token count of 100000 or more. Suffixed values such as 200k require v2.1 |
 | env_you_should_know_debug | 核心能力 | CLAUDE_CODE_YOU_SHOULD_KNOW_DEBUG | official-doc-derived | 官方环境变量：Set to 1 to show, above the prompt, a line for each of the last three checks the You should know mod made in this session. Use it to confirm the mod is checking when no notes appear. Requires Claude C |
+| sdk_impl_genai_python | 协议 SDK 实现 | Google GenAI Python SDK (`google-genai`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 Python Google GenAI SDK，`pip install google-genai`，`from google import genai`；Client 同时支持 Gemini Developer API 与 Gemini Enterprise Agent Platform（原 Vertex AI），提供 generateContent、chat、files、caches、Live、Interactions 与函数调用等模块；2025 年 5 月起 GA，为访问 Gemini API 的推荐库。 |
+| sdk_impl_genai_typescript | 协议 SDK 实现 | Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 TS/JS Google GenAI SDK，`npm install @google/genai`，通过 `GoogleGenAI` 类访问 models、caches、chats、files、live 与 interactions 子模块；支持 Gemini Developer API 与 Gemini Enterprise Agent Platform，含函数调用、状态化聊天与 MCP 实验性支持。 |
+| sdk_impl_genai_go | 协议 SDK 实现 | Google GenAI Go SDK (`google.golang.org/genai`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 Go Google GenAI SDK，`go get google.golang.org/genai`；提供 Client 与 interactions、models 等调用抽象，同时对接 Gemini Developer API 与 Gemini Enterprise Agent Platform，支持流式生成、函数调用与结构化输出。 |
+| sdk_impl_genai_java | 协议 SDK 实现 | Google GenAI Java SDK (`com.google.genai:google-genai`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 Java Google GenAI SDK，Maven 构件 `com.google.genai:google-genai`；`com.google.genai.Client` 支持 Gemini Developer API 与 Vertex / Enterprise Agent Platform，提供 interactions、models 与结构化请求构建器；Google 此前未提供旧版 Java 库，无需迁移。 |
+| sdk_impl_genai_csharp | 协议 SDK 实现 | Google GenAI .NET / C# SDK (`Google.GenAI`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 .NET C# Google GenAI SDK，`dotnet add package Google.GenAI`；面向 net8.0 与 netstandard2.0，提供生成内容、图像、视频、嵌入、缓存与批处理，并实现 Microsoft.Extensions.AI 的 IChatClient 抽象；对接 Gemini Developer API 与 Enterprise Agent Platform。 |
+| repo_genai_python | 仓库/分发制品 | googleapis/python-genai (Google GenAI Python SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Python GenAI SDK 官方源码仓库，托管 Client、types、chat、files、caches、live 与 interactions 等模块实现及示例；对应 PyPI 包 google-genai。 |
+| repo_genai_js | 仓库/分发制品 | googleapis/js-genai (Google GenAI TypeScript/JavaScript SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 TS/JS GenAI SDK 官方源码仓库，托管 GoogleGenAI 类、models/chats/files/live 等子模块与函数调用、MCP 实验性支持；对应 npm 包 @google/genai。 |
+| repo_genai_go | 仓库/分发制品 | googleapis/go-genai (Google GenAI Go SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Go GenAI SDK 官方源码仓库；对应 go.dev 模块 google.golang.org/genai，提供 Client 与 interactions/models 等调用实现。 |
+| repo_genai_java | 仓库/分发制品 | googleapis/java-genai (Google GenAI Java SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Java GenAI SDK 官方源码仓库；对应 Maven 构件 com.google.genai:google-genai，含 Client、请求构建器与示例代码。 |
+| repo_genai_dotnet | 仓库/分发制品 | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 .NET GenAI SDK 官方源码仓库；对应 NuGet 包 Google.GenAI，含 IChatClient 适配与生成内容、媒体、嵌入、缓存、批处理实现。 |
+| doc_action_trigger_runner_permission | CI/自动化集成 | Action 可触发运行的主体与仓库写权限边界 |  | GitHub Action 由交互模式触发短语或自动化 prompt 驱动；评论/Issue 触发者须对仓库具备写权限；仅仓库已安装 GitHub App、workflow 已启用且密钥已配置时才会响应。对应文档“Who can trigger runs”小节。 |
+| doc_action_troubleshooting_not_responding | CI/自动化集成 | Action 不响应 @claude 命令排查清单 |  | 官方排障项：确认 GitHub App 已安装到仓库、workflow 已启用、API key 或 OAuth token 已写入仓库 secrets、评论中 @claude 为完整单词（非 /claude 或 @claude-bot）、评论用户具备写权限。属排障知识条目，不收录内部错误码。 |
+| doc_action_troubleshooting_ci_not_running | CI/自动化集成 | Claude 提交未触发 CI 排查边界 |  | 官方排障方向：Claude 自身产生的提交未触发 workflow 时，检查触发事件对机器人/应用提交的过滤规则与 workflow 配置；仅记录文档公开的排查主题，不推断未公开的内部调度机制。 |
+| doc_action_troubleshooting_auth_errors | 安全与许可边界 | Action 认证错误排查与密钥配置边界 |  | 官方排障项：认证错误时核对 anthropic_api_key 或 claude_code_oauth_token 已存入仓库 secrets；密钥不得提交进仓库代码。记录凭证配置与排查边界，不收录密钥值或绕过步骤。 |
+| doc_action_examples_directory | 仓库/分发制品 | Action 官方 examples 工作流目录 |  | anthropics/claude-code-action 仓库 examples 目录提供开箱即用的场景化 workflow；示例默认 API key 认证，订阅认证需将 anthropic_api_key 行替换为 claude_code_oauth_token 对应 secret。 |
+| doc_action_beta_migration_direct_prompt_field | CI/自动化集成 | beta 升级：direct_prompt 迁移至 prompt 字段 |  | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
+| doc_action_best_practice_credentials | 安全与许可边界 | Action 凭证保护最佳实践：禁止提交 API 密钥 |  | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
+| doc_action_best_practice_project_standards_claude_md | PluginSkill | Action 项目标准：仓库根 CLAUDE.md 规范 |  | 官方最佳实践：在仓库根创建 CLAUDE.md 定义代码风格、评审标准、项目专属规则与推荐模式；Claude 创建 PR 和响应请求时遵循这些指引。指向 memory/CLAUDE.md 机制，不重复记忆文件条目本体。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13927,6 +13945,35 @@
 | CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS | 集成 | CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限 | env-vars documentation |
 | CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE | 集成 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 | env-vars documentation |
 | CLAUDE_CODE_YOU_SHOULD_KNOW_DEBUG | 集成 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 | env-vars documentation |
+| Google AI / Gemini | offers | Google GenAI Python SDK (`google-genai`) | Google 提供 GenAI Python SDK。 |
+| Google AI / Gemini | offers | Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | Google 提供 GenAI TypeScript/JavaScript SDK。 |
+| Google AI / Gemini | offers | Google GenAI Go SDK (`google.golang.org/genai`) | Google 提供 GenAI Go SDK。 |
+| Google AI / Gemini | offers | Google GenAI Java SDK (`com.google.genai:google-genai`) | Google 提供 GenAI Java SDK。 |
+| Google AI / Gemini | offers | Google GenAI .NET / C# SDK (`Google.GenAI`) | Google 提供 GenAI .NET/C# SDK。 |
+| Google GenAI Python SDK (`google-genai`) | 集成 | Google Gemini Model Service | Python SDK 对接 Gemini 模型服务。 |
+| Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | 集成 | Google Gemini Model Service | TS/JS SDK 对接 Gemini 模型服务。 |
+| Google GenAI Go SDK (`google.golang.org/genai`) | 集成 | Google Gemini Model Service | Go SDK 对接 Gemini 模型服务。 |
+| Google GenAI Java SDK (`com.google.genai:google-genai`) | 集成 | Google Gemini Model Service | Java SDK 对接 Gemini 模型服务。 |
+| Google GenAI .NET / C# SDK (`Google.GenAI`) | 集成 | Google Gemini Model Service | .NET SDK 对接 Gemini 模型服务。 |
+| Google GenAI Python SDK (`google-genai`) | exposes_surface | Gemini Interactions API | Python SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | exposes_surface | Gemini Interactions API | TS/JS SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI Go SDK (`google.golang.org/genai`) | exposes_surface | Gemini Interactions API | Go SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI Java SDK (`com.google.genai:google-genai`) | exposes_surface | Gemini Interactions API | Java SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI .NET / C# SDK (`Google.GenAI`) | exposes_surface | Gemini Interactions API | .NET SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI Python SDK (`google-genai`) | 捆绑 | googleapis/python-genai (Google GenAI Python SDK source repository) | Python SDK 附带官方源码仓库。 |
+| Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | 捆绑 | googleapis/js-genai (Google GenAI TypeScript/JavaScript SDK source repository) | TS/JS SDK 附带官方源码仓库。 |
+| Google GenAI Go SDK (`google.golang.org/genai`) | 捆绑 | googleapis/go-genai (Google GenAI Go SDK source repository) | Go SDK 附带官方源码仓库。 |
+| Google GenAI Java SDK (`com.google.genai:google-genai`) | 捆绑 | googleapis/java-genai (Google GenAI Java SDK source repository) | Java SDK 附带官方源码仓库。 |
+| Google GenAI .NET / C# SDK (`Google.GenAI`) | 捆绑 | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | .NET SDK 附带官方源码仓库。 |
+| Action 可触发运行的主体与仓库写权限边界 | 集成 | anthropics/claude-code-action |  |
+| Action 可触发运行的主体与仓库写权限边界 | 受边界约束 | GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） |  |
+| Action 不响应 @claude 命令排查清单 | 集成 | anthropics/claude-code-action |  |
+| Claude 提交未触发 CI 排查边界 | 集成 | anthropics/claude-code-action |  |
+| Action 认证错误排查与密钥配置边界 | 受边界约束 | anthropics/claude-code-action |  |
+| Action 官方 examples 工作流目录 | 捆绑 | anthropics/claude-code-action |  |
+| beta 升级：direct_prompt 迁移至 prompt 字段 | 依赖 | GitHub Action beta 到 v1 升级：移除 mode 输入 |  |
+| Action 凭证保护最佳实践：禁止提交 API 密钥 | 受边界约束 | anthropics/claude-code-action |  |
+| Action 项目标准：仓库根 CLAUDE.md 规范 | 依赖 | Action prompt 输入调用仓库或插件 Skill |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

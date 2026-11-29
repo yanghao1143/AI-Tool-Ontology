@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4604** 个实例、**9327** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4612** 个实例、**9336** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -515,6 +515,10 @@
 | entry_2_1_332_runner_configure_git_hung_version | 自托管 Runner --configure-git 不再把挂起的 git --version 误判为 PATH 缺失 | official-document-derived-entry | Runner 初始化 git 配置时，git --version 命令挂起不再被报告为 git 不在 PATH。 |
 | entry_2_1_332_install_github_app_workflow_esc | /install-github-app 返回 Esc 后不再重复勾选工作流 | official-document-derived-entry | Esc 返回后安装 GitHub App 流程不再重复勾选同一工作流。 |
 | entry_2_1_332_runner_git_config_includeif_clone | Runner 首次克隆不再受 git includeIf gitdir/onbranch 配置影响 | official-document-derived-entry | 机器 git 配置含 includeIf gitdir: 或 git 2.44–2.46 onbranch: 段时，自托管 Runner 在 Anthropic 托管 git 下首次克隆不再失败。 |
+| doc_action_trigger_runner_permission | Action 可触发运行的主体与仓库写权限边界 | unlicensed-documentation | GitHub Action 由交互模式触发短语或自动化 prompt 驱动；评论/Issue 触发者须对仓库具备写权限；仅仓库已安装 GitHub App、workflow 已启用且密钥已配置时才会响应。对应文档“Who can trigger runs”小节。 |
+| doc_action_troubleshooting_not_responding | Action 不响应 @claude 命令排查清单 | unlicensed-documentation | 官方排障项：确认 GitHub App 已安装到仓库、workflow 已启用、API key 或 OAuth token 已写入仓库 secrets、评论中 @claude 为完整单词（非 /claude 或 @claude-bot）、评论用户具备写权限。属排障知识条目，不收录内部错误码。 |
+| doc_action_troubleshooting_ci_not_running | Claude 提交未触发 CI 排查边界 | unlicensed-documentation | 官方排障方向：Claude 自身产生的提交未触发 workflow 时，检查触发事件对机器人/应用提交的过滤规则与 workflow 配置；仅记录文档公开的排查主题，不推断未公开的内部调度机制。 |
+| doc_action_beta_migration_direct_prompt_field | beta 升级：direct_prompt 迁移至 prompt 字段 | unlicensed-documentation | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
 
 ## 核心能力
 
@@ -2581,6 +2585,8 @@
 | selfhost_environment_secret | Environment secret (environment key) shared runner credential | official-document-derived-entry | Single shared credential runners use to authenticate and register with the Environment; shown once at Environment creation and labeled environment key in the admin UI. Boundary: credential itself is not recorded. |
 | env_cert_store_trust | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | configuration-documentation | 官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。 |
 | env_gateway_proxy_is_egress_boundary | CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界 | configuration-documentation | 官方 changelog：置 1 用于仅以前向代理为出口的 Claude apps 网关；所有出站请求经代理转交。边界：声明网络出口边界，不等同于鉴权或访问控制策略。 |
+| doc_action_troubleshooting_auth_errors | Action 认证错误排查与密钥配置边界 | unlicensed-documentation | 官方排障项：认证错误时核对 anthropic_api_key 或 claude_code_oauth_token 已存入仓库 secrets；密钥不得提交进仓库代码。记录凭证配置与排查边界，不收录密钥值或绕过步骤。 |
+| doc_action_best_practice_credentials | Action 凭证保护最佳实践：禁止提交 API 密钥 | unlicensed-documentation | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
 
 ## 模型与托管服务
 
@@ -2766,6 +2772,7 @@
 | repo_genai_go | googleapis/go-genai (Google GenAI Go SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Go GenAI SDK 官方源码仓库；对应 go.dev 模块 google.golang.org/genai，提供 Client 与 interactions/models 等调用实现。 |
 | repo_genai_java | googleapis/java-genai (Google GenAI Java SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Java GenAI SDK 官方源码仓库；对应 Maven 构件 com.google.genai:google-genai，含 Client、请求构建器与示例代码。 |
 | repo_genai_dotnet | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 .NET GenAI SDK 官方源码仓库；对应 NuGet 包 Google.GenAI，含 IChatClient 适配与生成内容、媒体、嵌入、缓存、批处理实现。 |
+| doc_action_examples_directory | Action 官方 examples 工作流目录 | unlicensed-documentation | anthropics/claude-code-action 仓库 examples 目录提供开箱即用的场景化 workflow；示例默认 API key 认证，订阅认证需将 anthropic_api_key 行替换为 claude_code_oauth_token 对应 secret。 |
 
 ## Channel
 
@@ -13560,6 +13567,15 @@
 | Google GenAI Go SDK (`google.golang.org/genai`) | 捆绑 | googleapis/go-genai (Google GenAI Go SDK source repository) | Go SDK 附带官方源码仓库。 |
 | Google GenAI Java SDK (`com.google.genai:google-genai`) | 捆绑 | googleapis/java-genai (Google GenAI Java SDK source repository) | Java SDK 附带官方源码仓库。 |
 | Google GenAI .NET / C# SDK (`Google.GenAI`) | 捆绑 | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | .NET SDK 附带官方源码仓库。 |
+| Action 可触发运行的主体与仓库写权限边界 | 集成 | anthropics/claude-code-action |  |
+| Action 可触发运行的主体与仓库写权限边界 | 受边界约束 | GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） |  |
+| Action 不响应 @claude 命令排查清单 | 集成 | anthropics/claude-code-action |  |
+| Claude 提交未触发 CI 排查边界 | 集成 | anthropics/claude-code-action |  |
+| Action 认证错误排查与密钥配置边界 | 受边界约束 | anthropics/claude-code-action |  |
+| Action 官方 examples 工作流目录 | 捆绑 | anthropics/claude-code-action |  |
+| beta 升级：direct_prompt 迁移至 prompt 字段 | 依赖 | GitHub Action beta 到 v1 升级：移除 mode 输入 |  |
+| Action 凭证保护最佳实践：禁止提交 API 密钥 | 受边界约束 | anthropics/claude-code-action |  |
+| Action 项目标准：仓库根 CLAUDE.md 规范 | 依赖 | Action prompt 输入调用仓库或插件 Skill |  |
 
 ## 边界规则
 

@@ -48,7 +48,7 @@ for item in data["instances"]:
     g.add((subj, RDF.type, CC[item["class"]]))
     g.add((subj, RDFS.label, Literal(item["label"])))
     g.add((subj, RDFS.comment, Literal(item["summary"])))
-    g.add((subj, CC.licenseStatus, Literal(item["license_status"])))
+    g.add((subj, CC.licenseStatus, Literal(item.get("license_status", "unlicensed-documentation"))))
     for source in item.get("sources", []):
         g.add((subj, CC.source, Literal(source)))
     for key, value in item.get("attributes", {}).items():

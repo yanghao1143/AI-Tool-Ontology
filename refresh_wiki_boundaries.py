@@ -54,7 +54,7 @@ for class_id, title in SECTIONS:
     lines.extend([f"## {title}", "", "| ID | 名称 | 许可证状态 | 摘要 |", "| --- | --- | --- | --- |"])
     for item in items:
         lines.append(
-            f"| {esc(item['id'])} | {esc(item['label'])} | {esc(item['license_status'])} | {esc(item['summary'])} |"
+            f"| {esc(item['id'])} | {esc(item['label'])} | {esc(item.get('license_status', 'unlicensed-documentation'))} | {esc(item['summary'])} |"
         )
     lines.append("")
 
