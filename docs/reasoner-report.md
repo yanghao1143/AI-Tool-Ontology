@@ -9,10 +9,10 @@
 | 实例 | 4844 |
 | 原始关系 | 9650 |
 | 边界规则 | 9 |
-| TBox 类 | 26 |
+| TBox 类 | 32 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 9069 |
+| 警告 | 9096 |
 | 重复关系 | 0 |
 | 规则推导关系 | 521 |
 
@@ -20,32 +20,38 @@
 
 | 类 | 祖先类 |
 | --- | --- |
-| APISurface | Product |
-| AgentSDK | IntegrationArtifact, RepositoryArtifact |
-| CIIntegration | IntegrationArtifact, RepositoryArtifact |
-| Capability | — |
-| Channel | Protocol |
-| ClientSDK | IntegrationArtifact, RepositoryArtifact |
-| CodingAgent | Product |
-| HookEvent | PluginSkill, RepositoryArtifact |
-| IntegrationArtifact | RepositoryArtifact |
-| MemoryContext | Capability |
-| MemoryFile | Capability, MemoryContext |
-| ModelService | Capability |
-| PermissionBoundary | SecurityBoundary |
-| PermissionMode | PermissionBoundary, SecurityBoundary |
-| Plugin | PluginSkill, RepositoryArtifact |
-| PluginSkill | RepositoryArtifact |
-| Product | — |
-| Protocol | — |
-| RepositoryArtifact | — |
-| SDKImplementation | IntegrationArtifact, RepositoryArtifact |
-| SecurityBoundary | — |
-| Session | Capability, MemoryContext |
-| Skill | PluginSkill, RepositoryArtifact |
-| Surface | Product |
-| Tool | Capability |
-| Vendor | RepositoryArtifact |
+| APISurface | DeliveryProduct, Product |
+| AgentAction | PluginSkill, SoftwareArtifact |
+| AgentSDK | IntegrationArtifact, SoftwareArtifact |
+| CIIntegration | IntegrationArtifact, SoftwareArtifact |
+| Capability | CapabilityRoot |
+| CapabilityRoot | — |
+| Channel | InteractionProtocol, Protocol |
+| ClientSDK | IntegrationArtifact, SoftwareArtifact |
+| CodingAgent | DeliveryProduct, Product |
+| DeliveryProduct | — |
+| HookEvent | PluginSkill, SoftwareArtifact |
+| IntegrationArtifact | SoftwareArtifact |
+| InteractionProtocol | — |
+| MemoryContext | Capability, CapabilityRoot |
+| MemoryFile | Capability, CapabilityRoot, MemoryContext |
+| ModelService | Capability, CapabilityRoot |
+| PermissionBoundary | SecurityBoundary, TrustBoundary |
+| PermissionMode | PermissionBoundary, SecurityBoundary, TrustBoundary |
+| Plugin | PluginSkill, SoftwareArtifact |
+| PluginSkill | SoftwareArtifact |
+| Product | DeliveryProduct |
+| Protocol | InteractionProtocol |
+| RepositoryArtifact | SoftwareArtifact |
+| SDKImplementation | IntegrationArtifact, SoftwareArtifact |
+| SecurityBoundary | TrustBoundary |
+| Session | Capability, CapabilityRoot, MemoryContext |
+| Skill | PluginSkill, SoftwareArtifact |
+| SoftwareArtifact | — |
+| Surface | DeliveryProduct, Product |
+| Tool | Capability, CapabilityRoot |
+| TrustBoundary | — |
+| Vendor | — |
 
 ## 错误
 
