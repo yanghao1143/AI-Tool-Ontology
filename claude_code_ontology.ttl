@@ -17537,6 +17537,51 @@
     rdfs:comment "压缩摘要在重载、恢复或 Fork 压缩会话后不再在 Rewind 与提示历史中显示为用户自身提示。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:entry_workflow_max_concurrent_agents_env a :Capability ;
+    rdfs:label "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS 工作流并发代理上限环境变量（1–256）" ;
+    rdfs:comment "Workflow 工具可通过 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS（取值 1–256）提高单次运行的并发代理上限，用于推理受限的扇出场景。" ;
+    :licenseStatus "capability-derived" .
+
+:entry_mcp_serve_tool_call_progress_30s a :Capability ;
+    rdfs:label "claude mcp serve 工具调用每 30 秒发送进度更新，避免空闲超时中止静默长命令" ;
+    rdfs:comment "claude mcp serve 运行中的工具调用每 30 秒发送一次进度更新，使客户端知道调用仍在运行，避免空闲超时终止不打印输出的长时间命令。" ;
+    :licenseStatus "capability-derived" .
+
+:entry_artifact_watch_limit_10_up_from_5 a :PermissionBoundary ;
+    rdfs:label "本地会话同时监视发布 Artifact 的上限由 5 提升到 10" ;
+    rdfs:comment "本地会话可同时监视 10 个已发布 Artifact 的外部重新发布，此前上限为 5；超出上限的发布版本不触发新回合。" ;
+    :licenseStatus "capability-derived" .
+
+:entry_kb_keyboard_over_ssh_kitty_foot_alacritty a :Surface ;
+    rdfs:label "SSH 与未识别终端键盘支持：回应 kitty 键盘查询的终端获得 Shift+Enter 与 Ctrl+Shift 快捷键" ;
+    rdfs:comment "在 SSH 连接和未识别终端中，回应 kitty 键盘能力查询的终端（如 foot、Alacritty 0.16+）获得 Shift+Enter 与 Ctrl+Shift 快捷键支持。" ;
+    :licenseStatus "capability-derived" .
+
+:entry_markdown_artifact_styled_document_page a :Product ;
+    rdfs:label "Markdown 发布为 Artifact 时渲染为样式文档页（标题页眉、文档排版、代码高亮）" ;
+    rdfs:comment "Markdown 文件作为 Artifact 发布后渲染为带标题页眉、文档排版和语法高亮代码块的样式文档页面，而非原始纯文本。" ;
+    :licenseStatus "capability-derived" .
+
+:entry_autofix_pr_gh_view_native_error a :Capability ;
+    rdfs:label "/autofix-pr：gh pr view 失败时显示 gh 原生错误（登录、SAML、限流）而非通用退出码" ;
+    rdfs:comment "/autofix-pr 在 gh pr view 失败时透传 gh 自身错误信息（未登录、SAML、速率限制等），不再只显示通用退出码行。" ;
+    :licenseStatus "capability-derived" .
+
+:entry_autofix_pr_webhook_missing_linked_account a :Capability ;
+    rdfs:label "/autofix-pr：说明 GitHub webhook 无法为 PR 设置投递的原因（如未关联 GitHub 账号）" ;
+    rdfs:comment "/autofix-pr 明确说明 GitHub webhook 投递无法为该 PR 设置的原因，例如当前未关联 GitHub 账号，替代此前的通用警告。" ;
+    :licenseStatus "capability-derived" .
+
+:entry_settings_watcher_macos_polling_fallback a :Capability ;
+    rdfs:label "macOS 系统文件事件服务饱和时，会话外设置文件变更监听回退为轮询" ;
+    rdfs:comment "macOS 上系统文件事件服务饱和导致监听遗漏时，设置文件变更监听器回退到轮询，确保会话外修改的设置仍能被察觉。" ;
+    :licenseStatus "capability-derived" .
+
+:entry_mcp_tight_loop_list_changed_high_cpu a :Capability ;
+    rdfs:label "MCP 服务器紧凑循环发送 list_changed 通知导致的持续高 CPU 与重复工具列表请求修复" ;
+    rdfs:comment "修复 MCP 服务器在紧凑循环中发送 list_changed 通知时，造成的持续高 CPU 占用和反复发起工具列表请求问题。" ;
+    :licenseStatus "capability-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -35167,3 +35212,30 @@
 
 :entry_2_1_332_vscode_compaction_summary_own_prompt_history :integrates_with :mem_auto_memory ;
     :relationNote "official-changelog" .
+
+:entry_workflow_max_concurrent_agents_env :integrates_with :tool_workflow ;
+    :relationNote "并发上限配置挂载到 Workflow 工具" .
+
+:entry_mcp_serve_tool_call_progress_30s :integrates_with :tool_mcp_resources ;
+    :relationNote "MCP serve 进度更新挂载到 MCP 资源与工具调用锚点" .
+
+:entry_artifact_watch_limit_10_up_from_5 :constrained_by :tool_artifact ;
+    :relationNote "Artifact 监视上限边界挂载到 Artifact 工具" .
+
+:entry_kb_keyboard_over_ssh_kitty_foot_alacritty :exposes_surface :surface_terminal ;
+    :relationNote "键盘快捷键能力通过终端界面暴露" .
+
+:entry_markdown_artifact_styled_document_page :integrates_with :tool_artifact ;
+    :relationNote "Markdown 文档页渲染挂载到 Artifact 工具" .
+
+:entry_autofix_pr_gh_view_native_error :depends_on :cap_git_workflow ;
+    :relationNote "/autofix-pr 错误展示依赖 Git/PR 协作能力" .
+
+:entry_autofix_pr_webhook_missing_linked_account :depends_on :cap_git_workflow ;
+    :relationNote "/autofix-pr webhook 原因说明依赖 Git/PR 协作能力" .
+
+:entry_settings_watcher_macos_polling_fallback :integrates_with :setting_cross_session_inbound ;
+    :relationNote "设置监听回退挂载到既有设置锚点" .
+
+:entry_mcp_tight_loop_list_changed_high_cpu :integrates_with :tool_mcp_resources ;
+    :relationNote "list_changed 紧凑循环修复挂载到 MCP 资源与工具调用锚点" .

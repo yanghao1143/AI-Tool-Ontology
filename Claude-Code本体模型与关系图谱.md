@@ -3520,6 +3520,15 @@
 | entry_2_1_332_vscode_session_rename_silent_revert_screen_reader | Surface | [VSCode] Fixed a session rename that cannot be saved reverting silently, and screen readers not hearing a session’s status, which session is open or which groups are collapsed | official-public-changelog-entry | 无法保存的会话重命名不再静默回退；屏幕阅读器可朗读会话状态、当前打开会话与折叠分组。 |
 | entry_2_1_332_vscode_diff_view_copy_deleted_changed_line_wrong | Surface | [VSCode] Fixed the diff view’s “Copy deleted line” and “Copy changed line” copying a different line than they name, and a double-click near the bottom copying unasked | official-public-changelog-entry | diff 视图复制行与所命名行一致；底部附近双击不再复制未请求内容。 |
 | entry_2_1_332_vscode_compaction_summary_own_prompt_history | MemoryFile | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation | official-public-changelog-entry | 压缩摘要在重载、恢复或 Fork 压缩会话后不再在 Rewind 与提示历史中显示为用户自身提示。 |
+| entry_workflow_max_concurrent_agents_env | 核心能力 | CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS 工作流并发代理上限环境变量（1–256） | capability-derived | Workflow 工具可通过 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS（取值 1–256）提高单次运行的并发代理上限，用于推理受限的扇出场景。 |
+| entry_mcp_serve_tool_call_progress_30s | 核心能力 | claude mcp serve 工具调用每 30 秒发送进度更新，避免空闲超时中止静默长命令 | capability-derived | claude mcp serve 运行中的工具调用每 30 秒发送一次进度更新，使客户端知道调用仍在运行，避免空闲超时终止不打印输出的长时间命令。 |
+| entry_artifact_watch_limit_10_up_from_5 | PermissionBoundary | 本地会话同时监视发布 Artifact 的上限由 5 提升到 10 | capability-derived | 本地会话可同时监视 10 个已发布 Artifact 的外部重新发布，此前上限为 5；超出上限的发布版本不触发新回合。 |
+| entry_kb_keyboard_over_ssh_kitty_foot_alacritty | Surface | SSH 与未识别终端键盘支持：回应 kitty 键盘查询的终端获得 Shift+Enter 与 Ctrl+Shift 快捷键 | capability-derived | 在 SSH 连接和未识别终端中，回应 kitty 键盘能力查询的终端（如 foot、Alacritty 0.16+）获得 Shift+Enter 与 Ctrl+Shift 快捷键支持。 |
+| entry_markdown_artifact_styled_document_page | 产品/运行形态 | Markdown 发布为 Artifact 时渲染为样式文档页（标题页眉、文档排版、代码高亮） | capability-derived | Markdown 文件作为 Artifact 发布后渲染为带标题页眉、文档排版和语法高亮代码块的样式文档页面，而非原始纯文本。 |
+| entry_autofix_pr_gh_view_native_error | 核心能力 | /autofix-pr：gh pr view 失败时显示 gh 原生错误（登录、SAML、限流）而非通用退出码 | capability-derived | /autofix-pr 在 gh pr view 失败时透传 gh 自身错误信息（未登录、SAML、速率限制等），不再只显示通用退出码行。 |
+| entry_autofix_pr_webhook_missing_linked_account | 核心能力 | /autofix-pr：说明 GitHub webhook 无法为 PR 设置投递的原因（如未关联 GitHub 账号） | capability-derived | /autofix-pr 明确说明 GitHub webhook 投递无法为该 PR 设置的原因，例如当前未关联 GitHub 账号，替代此前的通用警告。 |
+| entry_settings_watcher_macos_polling_fallback | 核心能力 | macOS 系统文件事件服务饱和时，会话外设置文件变更监听回退为轮询 | capability-derived | macOS 上系统文件事件服务饱和导致监听遗漏时，设置文件变更监听器回退到轮询，确保会话外修改的设置仍能被察觉。 |
+| entry_mcp_tight_loop_list_changed_high_cpu | 核心能力 | MCP 服务器紧凑循环发送 list_changed 通知导致的持续高 CPU 与重复工具列表请求修复 | capability-derived | 修复 MCP 服务器在紧凑循环中发送 list_changed 通知时，造成的持续高 CPU 占用和反复发起工具列表请求问题。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9402,6 +9411,15 @@
 | [VSCode] Fixed a session rename that cannot be saved reverting silently, and screen readers not hearing a session’s status, which session is open or which groups are collapsed | 集成 | VS Code / Cursor 扩展 | official-changelog |
 | [VSCode] Fixed the diff view’s “Copy deleted line” and “Copy changed line” copying a different line than they name, and a double-click near the bottom copying unasked | 集成 | VS Code / Cursor 扩展 | official-changelog |
 | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation | 集成 | Auto Memory 自动记忆 | official-changelog |
+| CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS 工作流并发代理上限环境变量（1–256） | 集成 | Workflow 动态工作流工具 | 并发上限配置挂载到 Workflow 工具 |
+| claude mcp serve 工具调用每 30 秒发送进度更新，避免空闲超时中止静默长命令 | 集成 | MCP 资源与工具调用 | MCP serve 进度更新挂载到 MCP 资源与工具调用锚点 |
+| 本地会话同时监视发布 Artifact 的上限由 5 提升到 10 | 受边界约束 | Artifact 制品发布工具 | Artifact 监视上限边界挂载到 Artifact 工具 |
+| SSH 与未识别终端键盘支持：回应 kitty 键盘查询的终端获得 Shift+Enter 与 Ctrl+Shift 快捷键 | exposes_surface | 终端 CLI 形态 | 键盘快捷键能力通过终端界面暴露 |
+| Markdown 发布为 Artifact 时渲染为样式文档页（标题页眉、文档排版、代码高亮） | 集成 | Artifact 制品发布工具 | Markdown 文档页渲染挂载到 Artifact 工具 |
+| /autofix-pr：gh pr view 失败时显示 gh 原生错误（登录、SAML、限流）而非通用退出码 | 依赖 | Git 分支、提交与 PR 协作 | /autofix-pr 错误展示依赖 Git/PR 协作能力 |
+| /autofix-pr：说明 GitHub webhook 无法为 PR 设置投递的原因（如未关联 GitHub 账号） | 依赖 | Git 分支、提交与 PR 协作 | /autofix-pr webhook 原因说明依赖 Git/PR 协作能力 |
+| macOS 系统文件事件服务饱和时，会话外设置文件变更监听回退为轮询 | 集成 | crossSessionInbound 跨会话入站接收档位 | 设置监听回退挂载到既有设置锚点 |
+| MCP 服务器紧凑循环发送 list_changed 通知导致的持续高 CPU 与重复工具列表请求修复 | 集成 | MCP 资源与工具调用 | list_changed 紧凑循环修复挂载到 MCP 资源与工具调用锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
