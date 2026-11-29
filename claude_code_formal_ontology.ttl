@@ -1804,6 +1804,17 @@ cc:closed_attestation a cc:SecurityBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_network .
 
+cc:cmd_debug_session_logging a cc:Capability ;
+    rdfs:label "`/debug [issue]`: session debug logging and log-guided diagnosis" ;
+    rdfs:comment "In-session `/debug [issue]` enables debug logging for the current session and prompts Claude to diagnose using the log output and settings paths. It complements `/context`, `/status`, `/mcp` and doctor-style setup checks; it is a diagnostic command and does not grant tool permission or bypass approval." ;
+    cc:attribute_channel "session command" ;
+    cc:attribute_command "/debug [issue]" ;
+    cc:attribute_diagnostic_scope "session debug log and settings paths" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "诊断命令沿用 /context 的上下文加载检查流程" ;
+    cc:rel_integrates_with cc:bp_context_all ;
+    cc:source "https://code.claude.com/docs/en/debug-your-config" .
+
 cc:cmd_doctor_prompt_audit a cc:Capability ;
     rdfs:label "/doctor prompt-audit（别名 /checkup prompt-audit）提示词审计" ;
     rdfs:comment "审计 CLAUDE.md 文件、技能、代理与命令中为旧模型编写的提示模式；2.1.283 新增" ;
@@ -3338,6 +3349,17 @@ cc:doc_claude_tag_plan_firstparty_service_scope_boundary a cc:PermissionBoundary
     cc:rel_constrained_by cc:chan_claude_slack ;
     cc:source "https://code.claude.com/docs/en/claude-tag" .
 
+cc:doc_cli_doctor_vs_session_checkup a cc:Capability ;
+    rdfs:label "`claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup" ;
+    rdfs:comment "`claude doctor` runs from the terminal and prints read-only installation and settings diagnostics without starting a session; the in-session `/doctor` command runs the fuller checkup, proposes fixes and asks before applying them. Checkup inputs cover invalid settings files, unused extensions, duplicate subagent names in the same directory and checked-in CLAUDE.md content derivable from the codebase." ;
+    cc:attribute_cli_command "claude doctor" ;
+    cc:attribute_mode "read-only terminal diagnostics versus in-session fix-proposing checkup" ;
+    cc:attribute_session_command "/doctor" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "诊断结果对照托管设置来源与生效状态" ;
+    cc:rel_integrates_with cc:doc_settings_managed_source_status ;
+    cc:source "https://code.claude.com/docs/en/debug-your-config" .
+
 cc:doc_cli_plugin_validate a cc:Tool ;
     rdfs:label "`claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin`" ;
     rdfs:comment "Official admin documentation: claude plugin validate runs on a plugin directory without executing it. Output hooks: lines list the events the Mod receives; calls: lines list the mods API methods its code calls. A `default matcher key: plugin` note means the preceding hook skips other Mods' controls and drawings. Claude Code refuses to load a Mod that uses the mods API in a way this command cannot read. v2.1.323 or later wraps long manifests onto continuation lines." ;
@@ -4163,6 +4185,16 @@ cc:doc_extension_skill_overrides_description_context a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_model_override ;
     cc:source "https://code.claude.com/docs/en/features-overview" .
+
+cc:doc_feature_availability_provider_subscription a cc:Capability ;
+    rdfs:label "Feature availability by authentication provider and subscription tier" ;
+    rdfs:comment "Authentication and provider determine which features Claude Code can reach. Core CLI/Agent SDK, VS Code and JetBrains extensions, subagents, hooks, commands, skills, CLAUDE.md memory, plugins, MCP servers, checkpoints, sandboxing, workflows, OpenTelemetry metrics and managed settings are available across providers; claude.ai-sourced MCP connectors, tool search, subagent backend choice, some commands and voice depend on provider or model. Cloud sessions, mobile, Desktop, cloud scheduled tasks, Ultrareview, Code Review, PR Steward, Approvals, Remote Control, Chrome extension, Computer use, artifacts and voice dictation require a claude.ai subscription or a specific plan. This matrix records availability only, not a provider capability ranking." ;
+    cc:attribute_matrix_dimensions "['authentication provider', 'subscription plan', 'model support']" ;
+    cc:attribute_ranking_policy "availability facts only; no subjective provider ranking" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "可用性矩阵与第三方模型提供商接入边界对照" ;
+    cc:rel_integrates_with cc:feat_third_party_provider ;
+    cc:source "https://code.claude.com/docs/en/feature-availability" .
 
 cc:doc_feature_claude_md_skill_composition a cc:MemoryFile ;
     rdfs:label "CLAUDE.md + Skills composition: always-on rules versus on-demand reference material" ;
@@ -9107,16 +9139,6 @@ cc:doc_settings_managed_precedence_exception a cc:PermissionBoundary ;
     rdfs:comment "对限制会话能力的少数安全敏感键，Claude Code 会 honoring 更低作用域的限制性值，覆盖托管来源的对应值；例外按键名和来源范围判定，不放宽普通托管配置优先级。" ;
     cc:attribute_document_phase "20-minute cron increment" ;
     cc:attribute_source_channel "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:settings_managed ;
-    cc:source "https://code.claude.com/docs/en/settings" .
-
-cc:doc_settings_managed_source_status a cc:PermissionBoundary ;
-    rdfs:label "组织托管设置来源与 /status 可见性" ;
-    rdfs:comment "组织托管设置由服务端配置、MDM/OS 策略或 managed-settings.json、嵌入宿主 managedSettings 等下发；个人文件不能覆盖托管项；/status 的 Setting sources 行展示适用的托管来源。" ;
-    cc:attribute_area "settings-managed" ;
-    cc:attribute_doc_concept "managed-source-status" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:settings_managed ;
@@ -33614,13 +33636,6 @@ cc:bp_batch_migrate a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:wf_parallel_worktree .
 
-cc:bp_context_all a cc:Tool ;
-    rdfs:label "/context all 确认已加载指令文件" ;
-    rdfs:comment "会话内 /context all 用于核对 CLAUDE.md 等指令文件是否已被模型加载" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_compaction_reinject .
-
 cc:bp_turn_budget a cc:Capability ;
     rdfs:label "回合数与花费上限（--max-turns / --max-budget-usd / spend limit）" ;
     rdfs:comment "非交互运行可设置回合上限与美元预算上限，配合托管花费限额；作为无人值守任务的停止边界" ;
@@ -37014,6 +37029,16 @@ cc:doc_settings_local_file_git_root_location a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:settings_project_local ;
+    cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:doc_settings_managed_source_status a cc:PermissionBoundary ;
+    rdfs:label "组织托管设置来源与 /status 可见性" ;
+    rdfs:comment "组织托管设置由服务端配置、MDM/OS 策略或 managed-settings.json、嵌入宿主 managedSettings 等下发；个人文件不能覆盖托管项；/status 的 Setting sources 行展示适用的托管来源。" ;
+    cc:attribute_area "settings-managed" ;
+    cc:attribute_doc_concept "managed-source-status" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:doc_share_session_recipient_content_credential_redaction_boundary a cc:SecurityBoundary ;
@@ -41974,6 +41999,13 @@ cc:boundary_trademark a cc:SecurityBoundary ;
     rdfs:label "商标与品牌边界" ;
     rdfs:comment "自有产品不得命名为 Claude Code；使用官方允许的 Powered by Claude 表述。" ;
     cc:licenseStatus "boundary-or-capability-derived" .
+
+cc:bp_context_all a cc:Tool ;
+    rdfs:label "/context all 确认已加载指令文件" ;
+    rdfs:comment "会话内 /context all 用于核对 CLAUDE.md 等指令文件是否已被模型加载" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_compaction_reinject .
 
 cc:cap_openai_vector_stores a cc:Capability ;
     rdfs:label "OpenAI Vector Stores（托管向量知识库与文件分块检索能力）" ;
@@ -50987,6 +51019,7 @@ cc:Capability a owl:Class ;
         cc:cli_teammate_mode,
         cc:cli_tools_allowlist,
         cc:cloud_settings_scope,
+        cc:cmd_debug_session_logging,
         cc:cmd_doctor_prompt_audit,
         cc:cmd_list_agents_peers,
         cc:cmd_reload_skills,
@@ -51069,6 +51102,7 @@ cc:Capability a owl:Class ;
         cc:doc_chrome_prerequisites,
         cc:doc_chrome_tab_group_close_lifecycle,
         cc:doc_claude_access_git_state,
+        cc:doc_cli_doctor_vs_session_checkup,
         cc:doc_cli_system_prompt_customization_flags,
         cc:doc_cloud_thread_repo_permission_hooks_env_absent,
         cc:doc_code_mode_experimental_javascript_tool_calls_one_step,
@@ -51103,6 +51137,7 @@ cc:Capability a owl:Class ;
         cc:doc_extension_skill_overrides_description_context,
         cc:doc_extension_source_precedence_and_hook_merge,
         cc:doc_fast_mode_speed_configuration_same_model,
+        cc:doc_feature_availability_provider_subscription,
         cc:doc_feature_context_cost_tradeoff,
         cc:doc_feature_setup_overtime_additive_context_layering,
         cc:doc_fork_vs_subagent_cache_and_isolation,

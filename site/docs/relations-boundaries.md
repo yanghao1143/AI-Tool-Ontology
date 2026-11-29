@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4873** 个实例、**9717** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4876** 个实例、**9723** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2394,6 +2394,9 @@
 | doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | official-public-documentation-entry | 官方 iOS 模拟器文档：iPhone Duo 模拟器支持 closed、half open、open 三种折叠姿态以及 1–179 度铰链角度；需要 Claude Desktop 4.29+ 与 Xcode 27.1+ iOS 模拟器运行时。布局检查前 Claude 可能提示把 Xcode 自带 agent skills 导出到个人技能文件夹，这些技能随后会在其他项目中加载。 |
 | tmux_terminal_passthrough_extended_keys_config | tmux allow-passthrough、focus-events 与 extended-keys 终端配置 | official-doc-derived | 官方 terminal-config 文档：Claude Code 运行在 tmux 内时，Shift+Enter 默认提交而非插入换行，桌面通知也无法到达外层终端。~/.tmux.conf 设置 allow-passthrough on、focus-events on、extended-keys on 以及 terminal-features xterm*:extkeys；需 detach/reattach 并重启 Claude Code 生效。allow-passthrough 还支持可见面板向 Ghostty、Kitty 或 iTerm2 转发通知；Mod Image 绘制额外需要 focus-events 及文档列出的 tmux 条件。 |
 | doc_custom_theme_json_file | ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | official-doc-derived | 官方 terminal-config 文档：/theme 的 New custom theme 交互式创建主题；文件名去掉 .json 即为主题 slug，主题偏好存储为 custom:<slug>。可选字段 name 为显示标签，base 为内置预设（dark、light、dark-daltonized、light-daltonized、dark-ansi、light-ansi），overrides 将颜色令牌名映射到颜色值；未列出的令牌回落到基础预设。颜色值接受 #rrggbb、#rgb、rgb(r,g,b)、ansi256(n) 或 ansi:<标准 ANSI 颜色名>；未知令牌与无效颜色值被忽略。Claude Code 不控制终端应用自身的配色方案。 |
+| cmd_debug_session_logging | `/debug [issue]`: session debug logging and log-guided diagnosis | official-doc-derived | In-session `/debug [issue]` enables debug logging for the current session and prompts Claude to diagnose using the log output and settings paths. It complements `/context`, `/status`, `/mcp` and doctor-style setup checks; it is a diagnostic command and does not grant tool permission or bypass approval. |
+| doc_cli_doctor_vs_session_checkup | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup | official-doc-derived | `claude doctor` runs from the terminal and prints read-only installation and settings diagnostics without starting a session; the in-session `/doctor` command runs the fuller checkup, proposes fixes and asks before applying them. Checkup inputs cover invalid settings files, unused extensions, duplicate subagent names in the same directory and checked-in CLAUDE.md content derivable from the codebase. |
+| doc_feature_availability_provider_subscription | Feature availability by authentication provider and subscription tier | official-doc-derived | Authentication and provider determine which features Claude Code can reach. Core CLI/Agent SDK, VS Code and JetBrains extensions, subagents, hooks, commands, skills, CLAUDE.md memory, plugins, MCP servers, checkpoints, sandboxing, workflows, OpenTelemetry metrics and managed settings are available across providers; claude.ai-sourced MCP connectors, tool search, subagent backend choice, some commands and voice depend on provider or model. Cloud sessions, mobile, Desktop, cloud scheduled tasks, Ultrareview, Code Review, PR Steward, Approvals, Remote Control, Chrome extension, Computer use, artifacts and voice dictation require a claude.ai subscription or a specific plan. This matrix records availability only, not a provider capability ranking. |
 
 ## 安全与许可边界
 
@@ -14182,6 +14185,12 @@
 | ModelService | 归类为 | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
 | RepositoryArtifact | 归类为 | QwenLM/QwQ-32B Official GitHub Repository |  |
 | ModelService | 归类为 | Qwen Image Generation Family on Model Studio |  |
+| Capability | 归类为 | `/debug [issue]`: session debug logging and log-guided diagnosis |  |
+| `/debug [issue]`: session debug logging and log-guided diagnosis | 集成 | /context all 确认已加载指令文件 | 诊断命令沿用 /context 的上下文加载检查流程 |
+| Capability | 归类为 | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup |  |
+| `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup | 集成 | 组织托管设置来源与 /status 可见性 | 诊断结果对照托管设置来源与生效状态 |
+| Capability | 归类为 | Feature availability by authentication provider and subscription tier |  |
+| Feature availability by authentication provider and subscription tier | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 可用性矩阵与第三方模型提供商接入边界对照 |
 
 ## 边界规则
 

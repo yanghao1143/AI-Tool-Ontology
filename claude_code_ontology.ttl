@@ -24407,6 +24407,21 @@
     rdfs:comment "阿里云百炼 Model Studio 托管的 Qwen 图像生成与编辑模型家族，官方模型列表覆盖 qwen-image-3.0-pro 等图像生成条目；文本或参考图像生成图像，并支持编辑与高分辨率输出。" ;
     :licenseStatus "proprietary-cloud-model-service" .
 
+:cmd_debug_session_logging a :Capability ;
+    rdfs:label "`/debug [issue]`: session debug logging and log-guided diagnosis" ;
+    rdfs:comment "In-session `/debug [issue]` enables debug logging for the current session and prompts Claude to diagnose using the log output and settings paths. It complements `/context`, `/status`, `/mcp` and doctor-style setup checks; it is a diagnostic command and does not grant tool permission or bypass approval." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_cli_doctor_vs_session_checkup a :Capability ;
+    rdfs:label "`claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup" ;
+    rdfs:comment "`claude doctor` runs from the terminal and prints read-only installation and settings diagnostics without starting a session; the in-session `/doctor` command runs the fuller checkup, proposes fixes and asks before applying them. Checkup inputs cover invalid settings files, unused extensions, duplicate subagent names in the same directory and checked-in CLAUDE.md content derivable from the codebase." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_feature_availability_provider_subscription a :Capability ;
+    rdfs:label "Feature availability by authentication provider and subscription tier" ;
+    rdfs:comment "Authentication and provider determine which features Claude Code can reach. Core CLI/Agent SDK, VS Code and JetBrains extensions, subagents, hooks, commands, skills, CLAUDE.md memory, plugins, MCP servers, checkpoints, sandboxing, workflows, OpenTelemetry metrics and managed settings are available across providers; claude.ai-sourced MCP connectors, tool search, subagent backend choice, some commands and voice depend on provider or model. Cloud sessions, mobile, Desktop, cloud scheduled tasks, Ultrareview, Code Review, PR Steward, Approvals, Remote Control, Chrome extension, Computer use, artifacts and voice dictation require a claude.ai subscription or a specific plan. This matrix records availability only, not a provider capability ranking." ;
+    :licenseStatus "official-doc-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -53557,3 +53572,21 @@
 
 :class:ModelService :instance_of :model_qwen_image_family ;
     :relationNote "" .
+
+:class:Capability :instance_of :cmd_debug_session_logging ;
+    :relationNote "" .
+
+:cmd_debug_session_logging :integrates_with :bp_context_all ;
+    :relationNote "诊断命令沿用 /context 的上下文加载检查流程" .
+
+:class:Capability :instance_of :doc_cli_doctor_vs_session_checkup ;
+    :relationNote "" .
+
+:doc_cli_doctor_vs_session_checkup :integrates_with :doc_settings_managed_source_status ;
+    :relationNote "诊断结果对照托管设置来源与生效状态" .
+
+:class:Capability :instance_of :doc_feature_availability_provider_subscription ;
+    :relationNote "" .
+
+:doc_feature_availability_provider_subscription :integrates_with :feat_third_party_provider ;
+    :relationNote "可用性矩阵与第三方模型提供商接入边界对照" .

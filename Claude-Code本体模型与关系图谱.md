@@ -4894,6 +4894,9 @@
 | model_qwq32b_open_weights | 模型与托管服务 | QwQ-32B Open-Weight Reasoning Model (Qwen) | open-weight-apache-2.0-verify-per-model-card | QwQ-32B 是 Qwen 系列的中型开放权重推理模型，基于 Qwen2.5 架构，在困难任务上通过思考与推理提升表现；模型卡记录约 32.5B 参数、131,072 token 上下文。开放权重条目与百炼托管调用服务分开建模。 |
 | repo_qwq32b_github | 仓库/分发制品 | QwenLM/QwQ-32B Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/QwQ-32B 是 QwQ-32B 推理模型的官方 GitHub 仓库，关联本体中的 QwQ-32B 开放权重模型条目；Hugging Face 为模型权重分发渠道。 |
 | model_qwen_image_family | 模型与托管服务 | Qwen Image Generation Family on Model Studio | proprietary-cloud-model-service | 阿里云百炼 Model Studio 托管的 Qwen 图像生成与编辑模型家族，官方模型列表覆盖 qwen-image-3.0-pro 等图像生成条目；文本或参考图像生成图像，并支持编辑与高分辨率输出。 |
+| cmd_debug_session_logging | 核心能力 | `/debug [issue]`: session debug logging and log-guided diagnosis | official-doc-derived | In-session `/debug [issue]` enables debug logging for the current session and prompts Claude to diagnose using the log output and settings paths. It complements `/context`, `/status`, `/mcp` and doctor-style setup checks; it is a diagnostic command and does not grant tool permission or bypass approval. |
+| doc_cli_doctor_vs_session_checkup | 核心能力 | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup | official-doc-derived | `claude doctor` runs from the terminal and prints read-only installation and settings diagnostics without starting a session; the in-session `/doctor` command runs the fuller checkup, proposes fixes and asks before applying them. Checkup inputs cover invalid settings files, unused extensions, duplicate subagent names in the same directory and checked-in CLAUDE.md content derivable from the codebase. |
+| doc_feature_availability_provider_subscription | 核心能力 | Feature availability by authentication provider and subscription tier | official-doc-derived | Authentication and provider determine which features Claude Code can reach. Core CLI/Agent SDK, VS Code and JetBrains extensions, subagents, hooks, commands, skills, CLAUDE.md memory, plugins, MCP servers, checkpoints, sandboxing, workflows, OpenTelemetry metrics and managed settings are available across providers; claude.ai-sourced MCP connectors, tool search, subagent backend choice, some commands and voice depend on provider or model. Cloud sessions, mobile, Desktop, cloud scheduled tasks, Ultrareview, Code Review, PR Steward, Approvals, Remote Control, Chrome extension, Computer use, artifacts and voice dictation require a claude.ai subscription or a specific plan. This matrix records availability only, not a provider capability ranking. |
 
 ## 3. 关系表：组件如何连通
 
@@ -14616,6 +14619,12 @@
 | ModelService | instance_of | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
 | RepositoryArtifact | instance_of | QwenLM/QwQ-32B Official GitHub Repository |  |
 | ModelService | instance_of | Qwen Image Generation Family on Model Studio |  |
+| Capability | instance_of | `/debug [issue]`: session debug logging and log-guided diagnosis |  |
+| `/debug [issue]`: session debug logging and log-guided diagnosis | 集成 | /context all 确认已加载指令文件 | 诊断命令沿用 /context 的上下文加载检查流程 |
+| Capability | instance_of | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup |  |
+| `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup | 集成 | 组织托管设置来源与 /status 可见性 | 诊断结果对照托管设置来源与生效状态 |
+| Capability | instance_of | Feature availability by authentication provider and subscription tier |  |
+| Feature availability by authentication provider and subscription tier | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 可用性矩阵与第三方模型提供商接入边界对照 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
