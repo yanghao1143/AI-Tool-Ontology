@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4975** 个实例、**9989** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4977** 个实例、**9996** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -541,6 +541,7 @@
 | doc_action_claude_args_cli_option_passthrough | Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools | official-public-docs-derived | The Action forwards the claude_args line to the Claude Code CLI. Common forwarded arguments limit conversation turns (--max-turns), select the model (--model), point to an MCP configuration file (--mcp-config), and list allowed tools (--allowedTools or --allowed-tools). Boundary: argument passthrough does not change repository write permissions or approval policy. |
 | ci_qwen_code_action | QwenLM/qwen-code-action GitHub Action | apache-2.0-verify-repository-license | 官方 GitHub Action 把 Qwen Code 接入仓库开发工作流，支持 Issue 分诊、Pull Request 评审、代码分析与按 @qwencoder 指令委派编码任务；仓库源码许可证与运行时 API 凭证、商业服务条款分开。 |
 | entry_2_1_332_ultrareview_post_direct_pr_comment | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 | official-document-derived-entry | UltraReview --post 在发现结果到达时直接发布拉取请求评论并输出评论链接，不再启动第二个云会话执行发帖；记录命令行为边界，不推断云端任务内部实现。 |
+| doc_gitlab_job_timeout_vs_agent_turn_budget | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | official-doc-derived | GitLab CI/CD 作业中，GitLab 作业级 timeout 关键字限制整个作业的执行时间；CLI --max-turns 限制代理前后往返迭代次数，二者是相互独立的限额。具体命令行参数可能随已安装的 @anthropic-ai/claude-code 版本变化，应在作业内用 claude --help 查看受支持选项。条目只记录公开配置边界，不收录 Runner 调度、内部排队或凭证流程。 |
 
 ## 核心能力
 
@@ -4553,6 +4554,7 @@
 | tool_openai_tool_search | Responses Tool Search（按需检索并加载工具目录） | official-hosted-api-tool | 工具目录较大时，模型发起工具检索请求，匹配工具按需加载；Results 层以 ToolSearchCallItem 记录检索请求、ToolSearchOutputItem 记录加载结果，并与 Function Calling 及 MCP 工具目录衔接。 |
 | tool_adk_function_tool | ADK custom function tool | official-documentation-capability | ADK 自定义函数工具把 Python（或对应语言）函数包装为 FunctionTool；框架读取函数名、docstring、参数、类型提示与默认值生成工具 schema，供 LLM 理解并调用，用于接入专有数据库或定制业务逻辑。 |
 | tool_openai_image_generation | Agents SDK · Image Generation Tool（托管图像生成工具） | official-hosted-api-tool | OpenAI 托管工具之一，模型在代理运行中按提示词调用生成图像；由 OpenAI 服务器侧执行，与 Web Search、File Search、Code Interpreter 等同属 SDK 托管工具目录，底层对接 OpenAI Images API 模型服务。 |
+| doc_desktop_session_finish_notification_scope | Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | official-doc-derived | 桌面应用在 Code 会话完成当前任务、且用户当前未查看该会话时发送操作系统通知；属于某个项目的会话改为接收该项目的通知。条目只记录公开通知触发条件与作用范围，不收录设备令牌、推送通道内部投递或会话消息存储实现。 |
 
 ## 关系清单
 
@@ -14547,6 +14549,13 @@
 | class:PermissionBoundary | 归类为 | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 队友权限启动边界归属权限边界类 |
 | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 集成 | Agent Teams 队友权限作用域边界（teammate permission scope） | 与队友权限作用域边界衔接 |
 | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 集成 | Teammate 独立队友会话 | 权限继承边界作用于队友会话 |
+| class:Tool | 归类为 | Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） |  |
+| Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | 集成 | PushNotification 桌面/手机推送通知工具 | 通知范围挂载到既有 PushNotification 工具 |
+| Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | 集成 | Get started with the Claude desktop app: Code tab sidebar, installers and subscription prerequisite | 通知行为发生在桌面应用界面内 |
+| Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | 集成 | Projects: when a standing project coordinator fits ongoing multi-thread work | 项目归属会话接收项目通知而非单会话通知 |
+| class:CIIntegration | 归类为 | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） |  |
+| GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | 集成 | GitLab CI/CD 流水线集成 | 超时与回合预算作用于 GitLab CI/CD 流水线作业 |
+| GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | 集成 | --max-turns 代理回合数上限 | 作业级时间限额区别于既有 --max-turns 回合数上限 |
 
 ## 边界规则
 

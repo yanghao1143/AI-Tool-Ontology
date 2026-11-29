@@ -4996,6 +4996,8 @@
 | doc_legal_claude_code_name_logo_trademark_boundary | 安全与许可边界 | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | official-public-docs-derived | 官方 legal-and-compliance 文档：集成商可以准确地用纯文本说明自己的产品预装或运行 Claude Code；不得将 Claude Code 或 Anthropic 的名称、标志用于自有产品、功能或公司名称，不得用于自有 logo，也不得以暗示 Anthropic 开发、背书或与产品合作的方式使用。其他名称或标志使用须遵循 Anthropic Trademark Guidelines 并取得书面许可。本条目只记录公开品牌使用边界，不收录商标执法内部规则。 |
 | doc_team_teammate_model_allowlist_substitution | 模型与托管服务 | Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | official-public-document-entry | 官方 Agent Teams 文档：队友候选模型先对照 availableModels 允许清单；家族别名（如 opus）在 Anthropic API 与 AWS Claude Platform 上可替代为清单允许的最新家族版本；提供厂商专属模型 ID 的通道不支持别名替代；被拦截的别名或无许可版本的家族回退到 lead 当前模型；若设置 CLAUDE_CODE_SUBAGENT_MODEL，先按同一规则尝试该模型。 |
 | doc_team_teammate_permission_mode_spawn_boundary | PermissionBoundary | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | official-public-document-entry | 官方 Agent Teams 文档：队友不能在派生时单独指定权限模式；新队友继承 lead 的启动模式（含 --dangerously-skip-permissions 开启的 bypassPermissions）；lead 处于 dontAsk 时队友改为 Manual；lead 为 Manual 或 dontAsk 的分屏队友行为要求 v2.1.317 或更新版本；队友权限提示出现在 lead 会话并由用户在该处批准，无需单独审批队友计划。 |
+| doc_desktop_session_finish_notification_scope | Tool | Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | official-doc-derived | 桌面应用在 Code 会话完成当前任务、且用户当前未查看该会话时发送操作系统通知；属于某个项目的会话改为接收该项目的通知。条目只记录公开通知触发条件与作用范围，不收录设备令牌、推送通道内部投递或会话消息存储实现。 |
+| doc_gitlab_job_timeout_vs_agent_turn_budget | CI/自动化集成 | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | official-doc-derived | GitLab CI/CD 作业中，GitLab 作业级 timeout 关键字限制整个作业的执行时间；CLI --max-turns 限制代理前后往返迭代次数，二者是相互独立的限额。具体命令行参数可能随已安装的 @anthropic-ai/claude-code 版本变化，应在作业内用 claude --help 查看受支持选项。条目只记录公开配置边界，不收录 Runner 调度、内部排队或凭证流程。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14990,6 +14992,13 @@
 | class:PermissionBoundary | instance_of | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 队友权限启动边界归属权限边界类 |
 | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 集成 | Agent Teams 队友权限作用域边界（teammate permission scope） | 与队友权限作用域边界衔接 |
 | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 集成 | Teammate 独立队友会话 | 权限继承边界作用于队友会话 |
+| class:Tool | instance_of | Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） |  |
+| Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | 集成 | PushNotification 桌面/手机推送通知工具 | 通知范围挂载到既有 PushNotification 工具 |
+| Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | 集成 | Get started with the Claude desktop app: Code tab sidebar, installers and subscription prerequisite | 通知行为发生在桌面应用界面内 |
+| Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | 集成 | Projects: when a standing project coordinator fits ongoing multi-thread work | 项目归属会话接收项目通知而非单会话通知 |
+| class:CIIntegration | instance_of | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） |  |
+| GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | 集成 | GitLab CI/CD 流水线集成 | 超时与回合预算作用于 GitLab CI/CD 流水线作业 |
+| GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | 集成 | --max-turns 代理回合数上限 | 作业级时间限额区别于既有 --max-turns 回合数上限 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
