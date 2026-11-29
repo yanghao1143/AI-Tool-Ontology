@@ -32953,6 +32953,8 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 提供 Images API 接入面",
         "OpenAI 提供 Models API 接入面",
         "OpenAI 提供 Moderations API 接入面",
+        "OpenAI 提供 Responses API 接入面",
+        "OpenAI 提供 Vector Stores API 接入面",
         "OpenAI 提供 o1 推理模型服务",
         "OpenAI 提供 o3 系列托管推理模型服务。",
         "OpenAI 提供 o4-mini 托管推理模型服务。",
@@ -32975,6 +32977,8 @@ cc:vendor_openai a cc:Vendor ;
         cc:api_openai_models,
         cc:api_openai_moderations,
         cc:api_openai_realtime,
+        cc:api_openai_responses,
+        cc:api_openai_vector_stores,
         cc:model_openai_audio_transcription,
         cc:model_openai_audio_tts,
         cc:model_openai_embedding,
@@ -33532,6 +33536,40 @@ cc:api_openai_moderations a cc:APISurface ;
         "https://platform.openai.com/docs/api-reference/moderations",
         "https://platform.openai.com/docs/introduction" .
 
+cc:api_openai_responses a cc:APISurface ;
+    rdfs:label "OpenAI Responses API（响应与代理工具调用接入面）" ;
+    rdfs:comment "Responses API 是面向代理、工具调用与服务端响应编排的 REST 接入面：以输入项/输出项组织请求与结果，可通过 conversationId 复用服务端对话资源，或通过 previousResponseId 沿响应链续接；函数工具、内置工具与结构化输出在该接入面下编排。Responses 与 Chat Completions 是分开建模的请求格式；API 格式兼容不等于同服务条款、同许可证或官方认证。" ;
+    cc:attribute_endpoint "/v1/responses" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "Responses API 使用 Responses 请求格式",
+        "Responses API 可挂接服务端 conversationId 对话资源",
+        "Responses API 可沿 previousResponseId 续接响应链",
+        "Responses API 支持 Strict JSON Schema 结构化输出",
+        "Responses API 编排函数工具与 Tool Calling" ;
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:cap_openai_structured_outputs,
+        cc:proto_openai_responses,
+        cc:session_openai_conversation_id,
+        cc:session_openai_previous_response_id ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://openai.github.io/openai-agents-python/",
+        "https://platform.openai.com/docs/api-reference/responses" .
+
+cc:api_openai_vector_stores a cc:APISurface ;
+    rdfs:label "OpenAI Vector Stores API（托管向量知识库接入面）" ;
+    rdfs:comment "Vector Stores API 管理平台托管向量知识库：创建与列出向量库、关联与检索文件，供 File Search 工具在代理运行时取回相关文档片段；文件向量化依赖 Embedding 模型服务。向量库属于平台托管知识层，不等于自建向量数据库，也不暴露底层向量存储实现。" ;
+    cc:attribute_endpoint "/v1/vector_stores" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "Vector Stores API 暴露托管向量知识库能力",
+        "向量库为 File Search 工具提供检索片段来源",
+        "向量库文件向量化依赖 Embedding 模型服务" ;
+    cc:rel_integrates_with cc:cap_openai_vector_stores,
+        cc:model_openai_embedding,
+        cc:tool_openai_file_search ;
+    cc:source "https://platform.openai.com/docs/api-reference/vector-stores",
+        "https://platform.openai.com/docs/api-reference/vector-stores-files",
+        "https://platform.openai.com/docs/guides/agents" .
+
 cc:api_qwen_audio_realtime_websocket a cc:APISurface ;
     rdfs:label "Qwen-Audio Realtime WebSocket API (DashScope / Model Studio)" ;
     rdfs:comment "Qwen-Audio Realtime API 基于 WebSocket 收发 JSON 事件，支持音频输入、文本输入、语音活动检测（server_vad / smart_turn / push-to-talk）与流式音频、文本输出；覆盖 ASR 流式转写、实时语音对话及工具调用事件。" ;
@@ -33678,16 +33716,6 @@ cc:cap_openai_tracing a cc:Capability ;
     cc:attribute_framework "OpenAI Agents SDK" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/tracing/" .
-
-cc:cap_openai_vector_stores a cc:Capability ;
-    rdfs:label "OpenAI Vector Stores（托管向量知识库与文件分块检索能力）" ;
-    rdfs:comment "Vector Stores 是平台托管的向量知识库：上传文件经分块与向量化后存入向量库，File Search 工具在运行时检索相关片段返回上下文；向量库文件管理经 vector-stores-files 等 API 操作。向量库依赖 Embedding 模型服务完成向量化，属平台托管知识层，不等于自建向量数据库。" ;
-    cc:attribute_depends_on_model_service "model_openai_embedding" ;
-    cc:licenseStatus "official-hosted-api-tool" ;
-    cc:note_depends_on "向量库向量化依赖 Embedding 模型服务" ;
-    cc:rel_depends_on cc:model_openai_embedding ;
-    cc:source "https://platform.openai.com/docs/api-reference/vector-stores-files",
-        "https://platform.openai.com/docs/guides/agents" .
 
 cc:cap_openai_voice_pipeline a cc:Capability ;
     rdfs:label "Agents SDK · Voice Pipeline（语音管线）" ;
@@ -40888,24 +40916,6 @@ cc:session_openai_assistants_run a cc:Session ;
     cc:rel_integrates_with cc:session_openai_assistants_thread ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/8550641-assistants-api-v2-faq" .
 
-cc:session_openai_conversation_id a cc:Session ;
-    rdfs:label "Responses API · conversationId（服务端对话资源）" ;
-    rdfs:comment "conversationId 是 OpenAI 托管的服务端对话状态标识，可跨 worker 或服务共享；与 previousResponseId 互斥，适合需要命名对话资源、跨系统复用的场景；客户端管理历史时不应与 session 层重复叠加。" ;
-    cc:attribute_exclusive_with "previousResponseId" ;
-    cc:attribute_state_owner "OpenAI server-side" ;
-    cc:licenseStatus "proprietary-cloud-api-session-primitive" ;
-    cc:source "https://openai.github.io/openai-agents-python/",
-        "https://openai.github.io/openai-agents-python/sessions/" .
-
-cc:session_openai_previous_response_id a cc:Session ;
-    rdfs:label "Responses API · previousResponseId（响应链续接原语）" ;
-    rdfs:comment "previousResponseId 是 Responses API 最简的服务端续接原语：下一回合只传新用户输入与上一响应 ID，无需创建完整对话资源；与 conversationId 互斥。" ;
-    cc:attribute_exclusive_with "conversationId" ;
-    cc:attribute_state_owner "OpenAI server-side" ;
-    cc:licenseStatus "proprietary-cloud-api-session-primitive" ;
-    cc:source "https://openai.github.io/openai-agents-python/",
-        "https://openai.github.io/openai-agents-python/sessions/" .
-
 cc:session_picker_worktree_project_scope a cc:Session ;
     rdfs:label "会话选择器工作树、全项目范围展开与分支过滤快捷键" ;
     rdfs:comment "官方 Sessions 文档：会话选择器默认显示当前工作树（含后台会话）；Ctrl+W 展开到仓库全部工作树，Ctrl+A 展开到本机全部项目，Ctrl+B 按当前 Git 分支过滤。" ;
@@ -41664,19 +41674,6 @@ cc:tool_openai_computer_use a cc:Tool ;
     cc:rel_integrates_with cc:proto_openai_responses ;
     cc:source "https://openai.com/index/new-tools-for-building-agents/" .
 
-cc:tool_openai_file_search a cc:Tool ;
-    rdfs:label "OpenAI File Search Tool（向量库文件检索）" ;
-    rdfs:comment "FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。" ;
-    cc:attribute_hosted_by "OpenAI Responses API / Assistants API" ;
-    cc:attribute_retrieval "vector store RAG" ;
-    cc:licenseStatus "official-hosted-api-tool" ;
-    cc:note_integrates_with "File Search 工具在托管向量知识库上检索文档片段",
-        "File Search 工具经 Responses API 调用。" ;
-    cc:rel_integrates_with cc:cap_openai_vector_stores,
-        cc:proto_openai_responses ;
-    cc:source "https://help.openai.com/en/articles/8550641-assistants-api-v2-faq",
-        "https://openai.github.io/openai-agents-python/tools/" .
-
 cc:tool_openai_web_search a cc:Tool ;
     rdfs:label "OpenAI Web Search Tool（托管网页搜索）" ;
     rdfs:comment "WebSearchTool 是 Responses API / Agents SDK 的托管工具，让代理检索网页；支持过滤器、用户位置、搜索上下文大小、外部网页访问、文本/图像内容类型与图像结果设置。" ;
@@ -41923,15 +41920,15 @@ cc:boundary_trademark a cc:SecurityBoundary ;
     rdfs:comment "自有产品不得命名为 Claude Code；使用官方允许的 Powered by Claude 表述。" ;
     cc:licenseStatus "boundary-or-capability-derived" .
 
-cc:cap_openai_structured_outputs a cc:Capability ;
-    rdfs:label "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）" ;
-    rdfs:comment "Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。" ;
-    cc:attribute_applies_to "['Chat Completions API', 'Responses API']" ;
-    cc:attribute_mode "json_schema strict" ;
+cc:cap_openai_vector_stores a cc:Capability ;
+    rdfs:label "OpenAI Vector Stores（托管向量知识库与文件分块检索能力）" ;
+    rdfs:comment "Vector Stores 是平台托管的向量知识库：上传文件经分块与向量化后存入向量库，File Search 工具在运行时检索相关片段返回上下文；向量库文件管理经 vector-stores-files 等 API 操作。向量库依赖 Embedding 模型服务完成向量化，属平台托管知识层，不等于自建向量数据库。" ;
+    cc:attribute_depends_on_model_service "model_openai_embedding" ;
     cc:licenseStatus "official-hosted-api-tool" ;
-    cc:source "https://github.com/openai/openai-openapi",
-        "https://platform.openai.com/docs/guides/structured-outputs",
-        "https://platform.openai.com/docs/introduction" .
+    cc:note_depends_on "向量库向量化依赖 Embedding 模型服务" ;
+    cc:rel_depends_on cc:model_openai_embedding ;
+    cc:source "https://platform.openai.com/docs/api-reference/vector-stores-files",
+        "https://platform.openai.com/docs/guides/agents" .
 
 cc:capability_qwen_function_calling a cc:Capability ;
     rdfs:label "Qwen Function Calling Tool-Calling Capability" ;
@@ -43225,14 +43222,6 @@ cc:model_openai_audio_tts a cc:ModelService ;
     cc:source "https://openai.com/index/introducing-next-generation-audio-models/",
         "https://platform.openai.com/docs/introduction" .
 
-cc:model_openai_embedding a cc:ModelService ;
-    rdfs:label "OpenAI Embedding Model Service" ;
-    rdfs:comment "OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。" ;
-    cc:attribute_exposed_capabilities "['text embedding', 'vector representation', 'retrieval / RAG']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
-
 cc:model_openai_gpt5_series a cc:ModelService ;
     rdfs:label "OpenAI GPT-5 Model Series" ;
     rdfs:comment "GPT-5 系列在 API 提供 gpt-5、gpt-5-mini、gpt-5-nano 等档位；支持 reasoning_effort 与 verbosity 参数、并行工具调用、内置工具、流式与结构化输出；ChatGPT 内非推理版本以 gpt-5-chat-latest 上架。" ;
@@ -43595,6 +43584,24 @@ cc:session_openai_assistants_thread a cc:Session ;
     cc:licenseStatus "proprietary-cloud-api-session-primitive" ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/8550641-assistants-api-v2-faq" .
 
+cc:session_openai_conversation_id a cc:Session ;
+    rdfs:label "Responses API · conversationId（服务端对话资源）" ;
+    rdfs:comment "conversationId 是 OpenAI 托管的服务端对话状态标识，可跨 worker 或服务共享；与 previousResponseId 互斥，适合需要命名对话资源、跨系统复用的场景；客户端管理历史时不应与 session 层重复叠加。" ;
+    cc:attribute_exclusive_with "previousResponseId" ;
+    cc:attribute_state_owner "OpenAI server-side" ;
+    cc:licenseStatus "proprietary-cloud-api-session-primitive" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/sessions/" .
+
+cc:session_openai_previous_response_id a cc:Session ;
+    rdfs:label "Responses API · previousResponseId（响应链续接原语）" ;
+    rdfs:comment "previousResponseId 是 Responses API 最简的服务端续接原语：下一回合只传新用户输入与上一响应 ID，无需创建完整对话资源；与 conversationId 互斥。" ;
+    cc:attribute_exclusive_with "conversationId" ;
+    cc:attribute_state_owner "OpenAI server-side" ;
+    cc:licenseStatus "proprietary-cloud-api-session-primitive" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/sessions/" .
+
 cc:session_purge a cc:Session ;
     rdfs:label "会话清理：claude purge / claude rm" ;
     rdfs:comment "purge 提前删除项目 transcript 与状态；rm 删后台会话后 transcript 仍留盘，可 --resume 找回" ;
@@ -43754,6 +43761,19 @@ cc:tool_monitor_websocket a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_monitor .
 
+cc:tool_openai_file_search a cc:Tool ;
+    rdfs:label "OpenAI File Search Tool（向量库文件检索）" ;
+    rdfs:comment "FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。" ;
+    cc:attribute_hosted_by "OpenAI Responses API / Assistants API" ;
+    cc:attribute_retrieval "vector store RAG" ;
+    cc:licenseStatus "official-hosted-api-tool" ;
+    cc:note_integrates_with "File Search 工具在托管向量知识库上检索文档片段",
+        "File Search 工具经 Responses API 调用。" ;
+    cc:rel_integrates_with cc:cap_openai_vector_stores,
+        cc:proto_openai_responses ;
+    cc:source "https://help.openai.com/en/articles/8550641-assistants-api-v2-faq",
+        "https://openai.github.io/openai-agents-python/tools/" .
+
 cc:tool_repl a cc:Tool ;
     rdfs:label "REPL JavaScript 执行工具" ;
     rdfs:comment "Code Mode 开启时运行 Claude 编写的 JavaScript；权限检查覆盖其中工具调用" ;
@@ -43871,14 +43891,15 @@ cc:agent_sdk_qwen_agent a cc:AgentSDK ;
     cc:source "https://qwen.readthedocs.io/en/latest/framework/qwen_agent.html",
         "https://qwenlm.github.io/blog/qwen3/" .
 
-cc:cap_openai_function_calling a cc:Capability ;
-    rdfs:label "OpenAI Function Calling（Tool Calling 工具调用能力）" ;
-    rdfs:comment "Function Calling（亦称 Tool Calling）让模型通过 JSON Schema 定义的函数工具连接应用外部系统与数据；标准流程为：携带工具发起请求 → 接收模型工具调用 → 应用侧执行 → 把工具结果回传模型 → 获取最终响应。大型函数清单可配合工具搜索延迟加载冷门工具。" ;
-    cc:attribute_alias "tool calling" ;
-    cc:attribute_flow "request -> tool_call -> application execution -> tool result -> final response" ;
-    cc:attribute_mechanism "JSON Schema function tools" ;
-    cc:licenseStatus "proprietary-cloud-model-capability" ;
-    cc:source "https://platform.openai.com/docs/guides/function-calling" .
+cc:cap_openai_structured_outputs a cc:Capability ;
+    rdfs:label "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）" ;
+    rdfs:comment "Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。" ;
+    cc:attribute_applies_to "['Chat Completions API', 'Responses API']" ;
+    cc:attribute_mode "json_schema strict" ;
+    cc:licenseStatus "official-hosted-api-tool" ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/guides/structured-outputs",
+        "https://platform.openai.com/docs/introduction" .
 
 cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
     rdfs:label "检查点是会话级恢复，不替代 Git 版本控制" ;
@@ -44490,6 +44511,14 @@ cc:mod_event_middleware_observe_rewrite_answer a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_event_matcher_filter ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
+cc:model_openai_embedding a cc:ModelService ;
+    rdfs:label "OpenAI Embedding Model Service" ;
+    rdfs:comment "OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。" ;
+    cc:attribute_exposed_capabilities "['text embedding', 'vector representation', 'retrieval / RAG']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
+
 cc:model_qwen_embedding_family a cc:ModelService ;
     rdfs:label "Qwen Embedding & Rerank Model Family (DashScope / Model Studio)" ;
     rdfs:comment "百炼托管的文本/图文向量模型与重排序模型：qwen3.7-text-embedding、qwen3.7-text-embedding-flash、qwen3-vl-embedding、text-embedding-v4、tongyi-embedding-vision-plus 与 qwen3-rerank，用于语义检索、RAG 与检索结果排序。" ;
@@ -44864,6 +44893,15 @@ cc:workspace_trust_scope a cc:SecurityBoundary ;
     cc:attribute_topic "workspace-trust" ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:cap_openai_function_calling a cc:Capability ;
+    rdfs:label "OpenAI Function Calling（Tool Calling 工具调用能力）" ;
+    rdfs:comment "Function Calling（亦称 Tool Calling）让模型通过 JSON Schema 定义的函数工具连接应用外部系统与数据；标准流程为：携带工具发起请求 → 接收模型工具调用 → 应用侧执行 → 把工具结果回传模型 → 获取最终响应。大型函数清单可配合工具搜索延迟加载冷门工具。" ;
+    cc:attribute_alias "tool calling" ;
+    cc:attribute_flow "request -> tool_call -> application execution -> tool result -> final response" ;
+    cc:attribute_mechanism "JSON Schema function tools" ;
+    cc:licenseStatus "proprietary-cloud-model-capability" ;
+    cc:source "https://platform.openai.com/docs/guides/function-calling" .
 
 cc:cfg_precedence_stack a cc:Capability ;
     rdfs:label "设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户" ;
@@ -46780,20 +46818,6 @@ cc:perm_rule_deny a cc:PermissionMode ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:proto_openai_responses a cc:APISurface ;
-    rdfs:label "OpenAI Responses Compatible Format" ;
-    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
-    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
-    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
-    cc:attribute_surface_type "compatible API format" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:note_integrates_with "Responses API 接入面承载函数/工具调用流程",
-        "Responses API 支持 Strict JSON Schema 结构化输出" ;
-    cc:rel_integrates_with cc:cap_openai_function_calling,
-        cc:cap_openai_structured_outputs ;
-    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
-        "https://platform.kimi.ai/docs/api/responses" .
-
 cc:set_model_settings a cc:Capability ;
     rdfs:label "modelSettings 分模型设置（与 effortLevel 联合解析）" ;
     rdfs:comment "按单个模型解析的设置条目；与 effortLevel 一起确定某模型适用的文件值" ;
@@ -46876,6 +46900,20 @@ cc:mcp_connection_status a cc:Protocol ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
+
+cc:proto_openai_responses a cc:APISurface ;
+    rdfs:label "OpenAI Responses Compatible Format" ;
+    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
+    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
+    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
+    cc:attribute_surface_type "compatible API format" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_integrates_with "Responses API 接入面承载函数/工具调用流程",
+        "Responses API 支持 Strict JSON Schema 结构化输出" ;
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:cap_openai_structured_outputs ;
+    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
+        "https://platform.kimi.ai/docs/api/responses" .
 
 cc:sa_general a cc:Capability ;
     rdfs:label "General-purpose 通用子代理" ;
@@ -47167,33 +47205,6 @@ cc:hook_session_start a cc:HookEvent ;
     cc:rel_exposes cc:entry_2_1_332_session_title ;
     cc:rel_integrates_with cc:session_transcript .
 
-cc:APISurface a owl:Class ;
-    rdfs:label "接入面" ;
-    cc:rel_instance_of cc:api_dashscope_native_http,
-        cc:api_gemini_interactions,
-        cc:api_gemini_openai_compatible,
-        cc:api_model_studio_anthropic_compat,
-        cc:api_model_studio_managed_agents,
-        cc:api_openai_assistants,
-        cc:api_openai_audio,
-        cc:api_openai_batch,
-        cc:api_openai_billing_usage,
-        cc:api_openai_files,
-        cc:api_openai_fine_tuning,
-        cc:api_openai_images,
-        cc:api_openai_models,
-        cc:api_openai_moderations,
-        cc:api_openai_realtime,
-        cc:api_qwen_audio_realtime_websocket,
-        cc:cli_flag_betas,
-        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
-        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
-        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
-        cc:proto_anthropic_messages,
-        cc:proto_openai_chat_completions,
-        cc:proto_openai_responses,
-        cc:surface_qwen_openai_compat_endpoint .
-
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
     rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
@@ -47231,6 +47242,35 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:APISurface a owl:Class ;
+    rdfs:label "接入面" ;
+    cc:rel_instance_of cc:api_dashscope_native_http,
+        cc:api_gemini_interactions,
+        cc:api_gemini_openai_compatible,
+        cc:api_model_studio_anthropic_compat,
+        cc:api_model_studio_managed_agents,
+        cc:api_openai_assistants,
+        cc:api_openai_audio,
+        cc:api_openai_batch,
+        cc:api_openai_billing_usage,
+        cc:api_openai_files,
+        cc:api_openai_fine_tuning,
+        cc:api_openai_images,
+        cc:api_openai_models,
+        cc:api_openai_moderations,
+        cc:api_openai_realtime,
+        cc:api_openai_responses,
+        cc:api_openai_vector_stores,
+        cc:api_qwen_audio_realtime_websocket,
+        cc:cli_flag_betas,
+        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
+        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
+        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
+        cc:proto_anthropic_messages,
+        cc:proto_openai_chat_completions,
+        cc:proto_openai_responses,
+        cc:surface_qwen_openai_compat_endpoint .
 
 cc:PluginSkill a owl:Class ;
     rdfs:label "插件技能" ;

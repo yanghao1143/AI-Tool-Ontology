@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4862** 个实例、**9688** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4864** 个实例、**9698** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -14144,6 +14144,16 @@
 | Shared session link: stop-opening causes and unrecoverable revocation cases | 受边界约束 | Shared session visibility, repository-access option, unshareable uploaded/non-GitHub sessions and stop-sharing rule | 共享链接失效原因受共享可见性与仓库访问边界约束 |
 | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | 受边界约束 | Desktop iOS Simulator pane runs in local macOS sessions; cloud and SSH sessions cannot reach the Mac simulator | Duo 模拟器能力同样受本地 macOS 会话边界约束 |
 | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | 集成 | Computer-use workflow: test a simulator flow | Duo 折叠姿态与技能导出纳入模拟器流程测试工作流 |
+| OpenAI | 提供 | OpenAI Responses API（响应与代理工具调用接入面） | OpenAI 提供 Responses API 接入面 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | Responses API · conversationId（服务端对话资源） | Responses API 可挂接服务端 conversationId 对话资源 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | Responses API · previousResponseId（响应链续接原语） | Responses API 可沿 previousResponseId 续接响应链 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | OpenAI Responses Compatible Format | Responses API 使用 Responses 请求格式 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | OpenAI Function Calling（Tool Calling 工具调用能力） | Responses API 编排函数工具与 Tool Calling |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Responses API 支持 Strict JSON Schema 结构化输出 |
+| OpenAI | 提供 | OpenAI Vector Stores API（托管向量知识库接入面） | OpenAI 提供 Vector Stores API 接入面 |
+| OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | Vector Stores API 暴露托管向量知识库能力 |
+| OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI File Search Tool（向量库文件检索） | 向量库为 File Search 工具提供检索片段来源 |
+| OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI Embedding Model Service | 向量库文件向量化依赖 Embedding 模型服务 |
 
 ## 边界规则
 
