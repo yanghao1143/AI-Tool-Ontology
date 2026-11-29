@@ -8,6 +8,9 @@ cc: a owl:Ontology ;
     rdfs:comment "AI 工具与代理生态本体：受控 TBox 类/属性/公理 + ABox 实例/关系/边界" ;
     owl:versionInfo "1.0.0" .
 
+cc:AgentAction a owl:Class ;
+    rdfs:label "代理框架动作" .
+
 cc:B01 a cc:SecurityBoundary ;
     rdfs:label "CLI 源码与二进制边界" ;
     rdfs:comment "公开仓库可读、可提 Issue；不能假定获得 Fork、修改、再分发权利。" ;
@@ -80,6 +83,21 @@ cc:B09 a cc:SecurityBoundary ;
     cc:boundaryRisk "把协议兼容、模型选择或厂商目录位置误写成官方认证、性能背书、开源授权或排名推荐；混入私有实现和未公开路线图。" ;
     cc:boundaryRule "每条生态实例必须保留官方公开文档来源；摘要只陈述文档可支持的产品形态、接入面、协议兼容和公开能力；兼容协议不得被解释为服务条款或许可证等价。" .
 
+cc:CapabilityRoot a owl:Class ;
+    rdfs:label "能力与上下文" .
+
+cc:DeliveryProduct a owl:Class ;
+    rdfs:label "交付产品形态" .
+
+cc:InteractionProtocol a owl:Class ;
+    rdfs:label "交互协议与通道" .
+
+cc:SoftwareArtifact a owl:Class ;
+    rdfs:label "软件与制品" .
+
+cc:TrustBoundary a owl:Class ;
+    rdfs:label "信任与权限边界" .
+
 cc:add_remote_control_fork_background_session_from_app a cc:Channel ;
     rdfs:label "从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行" ;
     rdfs:comment "新增能力：可从 Claude 应用启动 Remote Control 会话的分叉；分叉会话作为后台会话在用户计算机上运行。" ;
@@ -146,17 +164,18 @@ cc:adoption_communications_prompt_templates a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/communications-kit" .
 
-cc:agent_adk_runner a cc:AgentSDK ;
-    rdfs:label "ADK Runner (agent run orchestration)" ;
-    rdfs:comment "ADK Runner binds an agent, app name and session service, then emits agent events for a run; the runner drives the agent interaction loop." ;
-    cc:attribute_component "runner" ;
+cc:agent_adk_workflow_agents a cc:AgentSDK ;
+    rdfs:label "ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排）" ;
+    rdfs:comment "ADK 工作流代理以 Sequential、Parallel、Loop 组合可预测的流水线；与 LLM 驱动的动态路由 transfer 相区别，属于固定编排模式。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_orchestration "['Sequential', 'Parallel', 'Loop']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
-    cc:note_depends_on "Runner is a component of the Google ADK" ;
-    cc:note_integrates_with "Runner drives runs against a session service" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
     cc:rel_depends_on cc:agent_google_adk ;
-    cc:rel_integrates_with cc:agent_adk_session_service ;
-    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
+    cc:rel_integrates_with cc:agent_adk_runner ;
+    cc:source "https://google.github.io/adk-docs/" .
 
 cc:agent_spawn_teammates a cc:Capability ;
     rdfs:label "`agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态" ;
@@ -32431,6 +32450,16 @@ cc:team_task_list_disk_directory a cc:Capability ;
     cc:rel_integrates_with cc:team_task_list ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:tool_adk_prebuilt_search_codeexec a cc:Tool ;
+    rdfs:label "ADK 预置 Search 与 Code Exec 工具" ;
+    rdfs:comment "ADK 工具生态提供预置搜索与代码执行工具；同时支持自定义函数、第三方库接入，以及将其他代理作为工具调用。" ;
+    cc:attribute_builtin_tools "['Search', 'Code Exec']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://google.github.io/adk-docs/" .
+
 cc:tool_artifact_recent_reopen_ctrl_bracket a cc:Capability ;
     rdfs:label "最近 Artifact 快捷键重开（Ctrl+]）" ;
     rdfs:comment "会话内按 `Ctrl+]` 可重新打开当前会话最近发布的 Artifact；该快捷键只恢复最近制品，不等同于列出全部历史制品。" ;
@@ -33329,6 +33358,18 @@ cc:action_interactive a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_action .
 
+cc:agent_adk_runner a cc:AgentSDK ;
+    rdfs:label "ADK Runner (agent run orchestration)" ;
+    rdfs:comment "ADK Runner binds an agent, app name and session service, then emits agent events for a run; the runner drives the agent interaction loop." ;
+    cc:attribute_component "runner" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
+    cc:note_depends_on "Runner is a component of the Google ADK" ;
+    cc:note_integrates_with "Runner drives runs against a session service" ;
+    cc:rel_depends_on cc:agent_google_adk ;
+    cc:rel_integrates_with cc:agent_adk_session_service ;
+    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
+
 cc:agent_adk_session_service a cc:AgentSDK ;
     rdfs:label "ADK Session Service (session state)" ;
     rdfs:comment "ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs." ;
@@ -33546,6 +33587,24 @@ cc:cap_adk_builtin_evaluation a cc:Capability ;
     rdfs:label "ADK built-in agent evaluation" ;
     rdfs:comment "ADK 内置评估能力，可针对预定义测试用例同时评估代理最终响应质量与逐步执行轨迹；用于在部署前系统化衡量代理表现。" ;
     cc:attribute_evaluates "['final response quality', 'step-by-step execution trajectory']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/" .
+
+cc:cap_adk_deployment_targets a cc:Capability ;
+    rdfs:label "ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker" ;
+    rdfs:comment "ADK 代理可容器化后在本地运行，部署到 Vertex AI Agent Engine，或通过 Cloud Run、Docker 接入自定义基础设施。" ;
+    cc:attribute_region "international" ;
+    cc:attribute_targets "['local', 'Vertex AI Agent Engine', 'Cloud Run', 'Docker']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://google.github.io/adk-docs/" .
+
+cc:cap_adk_multi_agent a cc:Capability ;
+    rdfs:label "ADK Multi-Agent 层级组合与委派" ;
+    rdfs:comment "ADK 支持多个专业化代理按层级组合，构建模块化、可扩展的多代理应用，并完成复杂协调与任务委派。" ;
+    cc:attribute_pattern "multi-agent-hierarchy" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/" .
@@ -41441,6 +41500,16 @@ cc:tool_gemini_code_execution a cc:Tool ;
     cc:source "https://ai.google.dev/gemini-api/docs/code-execution",
         "https://ai.google.dev/gemini-api/docs/gemini-3" .
 
+cc:tool_gemini_computer_use a cc:Tool ;
+    rdfs:label "Gemini Computer Use 浏览器/移动/桌面控制工具" ;
+    rdfs:comment "Computer Use 工具用于构建浏览器、移动端与桌面控制代理；模型通过截图观察屏幕并输出鼠标点击、键盘输入等 UI 动作，客户端运行时负责接收并执行这些动作。" ;
+    cc:attribute_domain "computer-use" ;
+    cc:attribute_region "international" ;
+    cc:attribute_surface "Interactions API" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/computer-use?hl=en",
+        "https://ai.google.dev/gemini-api/docs/computer-use?hl=zh-tw" .
+
 cc:tool_gemini_file_search a cc:Tool ;
     rdfs:label "Gemini API File Search grounding tool" ;
     rdfs:comment "File Search 内置接地工具，在已上传文件上做语义检索并为回复提供依据；属 Gemini 3 支持的内置工具之一，与 Google Search、Maps grounding、Code Execution、URL Context 并列，可与自定义函数调用组合。" ;
@@ -43787,13 +43856,6 @@ cc:cap_openai_function_calling a cc:Capability ;
     cc:licenseStatus "proprietary-cloud-model-capability" ;
     cc:source "https://platform.openai.com/docs/guides/function-calling" .
 
-cc:channel_vertex_agent_platform a cc:Channel ;
-    rdfs:label "Vertex AI / Gemini Enterprise Agent Platform" ;
-    rdfs:comment "Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。" ;
-    cc:licenseStatus "cloud-enterprise-channel-entry" ;
-    cc:source "https://codelabs.developers.google.cn/gemini-for-developers",
-        "https://google.github.io/adk-docs/" .
-
 cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
     rdfs:label "检查点是会话级恢复，不替代 Git 版本控制" ;
     rdfs:comment "检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。" ;
@@ -44793,6 +44855,13 @@ cc:chan_permission_relay a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:channel_vertex_agent_platform a cc:Channel ;
+    rdfs:label "Vertex AI / Gemini Enterprise Agent Platform" ;
+    rdfs:comment "Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。" ;
+    cc:licenseStatus "cloud-enterprise-channel-entry" ;
+    cc:source "https://codelabs.developers.google.cn/gemini-for-developers",
+        "https://google.github.io/adk-docs/" .
+
 cc:cli_add_dir a cc:Capability ;
     rdfs:label "--add-dir 附加工作目录授权" ;
     rdfs:comment "为会话添加可读可编辑的附加目录；校验路径为存在目录；不继承这些目录下多数 .claude/ 配置；持久化用 permissions.additionalDirectories 设置" ;
@@ -45773,30 +45842,6 @@ cc:wf_pull_request a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_git_workflow .
 
-cc:agent_google_adk a cc:AgentSDK ;
-    rdfs:label "Google Agent Development Kit (ADK)" ;
-    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
-    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
-    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
-    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
-    cc:note_exposes "ADK 提供内置代理评估能力。" ;
-    cc:note_implements "ADK 框架由 Go SDK 实现。",
-        "ADK 框架由 Java SDK 实现。",
-        "ADK 框架由 Kotlin SDK 实现。",
-        "ADK 框架由 Python SDK 实现。",
-        "ADK 框架由 TypeScript SDK 实现。" ;
-    cc:note_integrates_with "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
-    cc:rel_connects_via cc:proto_a2a ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_exposes cc:cap_adk_builtin_evaluation ;
-    cc:rel_implements cc:sdk_impl_adk_go,
-        cc:sdk_impl_adk_java,
-        cc:sdk_impl_adk_kotlin,
-        cc:sdk_impl_adk_python,
-        cc:sdk_impl_adk_typescript ;
-    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
-    cc:source "https://google.github.io/adk-docs/" .
-
 cc:api_gemini_interactions a cc:APISurface ;
     rdfs:label "Gemini Interactions API" ;
     rdfs:comment "Gemini Interactions API 面向代理式与多步工具调用工作流，提供有状态多轮交互（previous_interaction_id 链）、类型化执行步骤（thought、function_call/result、model_output）、后台任务（background=true）；store=false 进入无状态模式并停用服务端保留与 previous_interaction_id 链。" ;
@@ -45805,8 +45850,10 @@ cc:api_gemini_interactions a cc:APISurface ;
     cc:attribute_state_modes "['stateful previous_interaction_id chain', 'stateless store=false']" ;
     cc:attribute_step_types "['user_input', 'thought', 'function_call', 'function_result', 'model_output']" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
-    cc:note_exposes "Interactions API 暴露该内置工具。" ;
+    cc:note_exposes "Interactions API 暴露 Computer Use 内置工具。",
+        "Interactions API 暴露该内置工具。" ;
     cc:rel_exposes cc:tool_gemini_code_execution,
+        cc:tool_gemini_computer_use,
         cc:tool_gemini_file_search,
         cc:tool_gemini_maps_grounding,
         cc:tool_gemini_url_context ;
@@ -46075,6 +46122,34 @@ cc:tool_schedule_notify a cc:Capability ;
     rdfs:comment "CronCreate/CronDelete/CronList 管理会话定时任务；PushNotification、SendUserFile、SendFeedback 处理通知、文件交付和反馈草稿。" ;
     cc:licenseStatus "session-cloud-tool" .
 
+cc:agent_google_adk a cc:AgentSDK ;
+    rdfs:label "Google Agent Development Kit (ADK)" ;
+    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
+    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
+    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
+    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
+    cc:note_exposes "ADK 提供内置代理评估能力。",
+        "ADK 框架暴露多代理层级组合能力。",
+        "ADK 框架暴露部署目标能力。" ;
+    cc:note_implements "ADK 框架由 Go SDK 实现。",
+        "ADK 框架由 Java SDK 实现。",
+        "ADK 框架由 Kotlin SDK 实现。",
+        "ADK 框架由 Python SDK 实现。",
+        "ADK 框架由 TypeScript SDK 实现。" ;
+    cc:note_integrates_with "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
+    cc:rel_connects_via cc:proto_a2a ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_exposes cc:cap_adk_builtin_evaluation,
+        cc:cap_adk_deployment_targets,
+        cc:cap_adk_multi_agent ;
+    cc:rel_implements cc:sdk_impl_adk_go,
+        cc:sdk_impl_adk_java,
+        cc:sdk_impl_adk_kotlin,
+        cc:sdk_impl_adk_python,
+        cc:sdk_impl_adk_typescript ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://google.github.io/adk-docs/" .
+
 cc:cli_cmd_doctor a cc:Capability ;
     rdfs:label "claude doctor 安装与设置只读诊断" ;
     rdfs:comment "不启动会话即打印安装健康、设置文件校验错误、Remote Control 资格；会话内可修复的检查对应 /doctor" ;
@@ -46221,7 +46296,7 @@ cc:tool_grep a cc:Tool ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
 
 cc:MemoryContext a owl:Class ;
-    rdfs:label "MemoryContext" ;
+    rdfs:label "记忆上下文" ;
     cc:rel_instance_of cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
         cc:doc_context_compaction_reread_up_to_five_files_after_summary,
         cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
@@ -46802,7 +46877,7 @@ cc:tool_read a cc:Tool ;
         cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice .
 
 cc:ClientSDK a owl:Class ;
-    rdfs:label "模型 Client SDK" ;
+    rdfs:label "客户端 SDK" ;
     cc:rel_instance_of cc:client_sdk_dashscope_csharp,
         cc:client_sdk_dashscope_go_realtime,
         cc:client_sdk_dashscope_java,
@@ -46992,7 +47067,7 @@ cc:tool_monitor a cc:Tool ;
     cc:rel_integrates_with cc:tool_shell .
 
 cc:CodingAgent a owl:Class ;
-    rdfs:label "CodingAgent" ;
+    rdfs:label "编程代理" ;
     cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
         cc:doc_context_window_subagent_isolates_large_reads,
         cc:doc_pr_steward_agent,
@@ -47016,7 +47091,7 @@ cc:CodingAgent a owl:Class ;
         cc:product_qwen_code_cli .
 
 cc:Vendor a owl:Class ;
-    rdfs:label "Vendor" ;
+    rdfs:label "提供方" ;
     cc:rel_instance_of cc:vendor_alibaba,
         cc:vendor_amazon_q,
         cc:vendor_anthropic,
@@ -47069,7 +47144,7 @@ cc:hook_session_start a cc:HookEvent ;
     cc:rel_integrates_with cc:session_transcript .
 
 cc:APISurface a owl:Class ;
-    rdfs:label "APISurface" ;
+    rdfs:label "接入面" ;
     cc:rel_instance_of cc:api_dashscope_native_http,
         cc:api_gemini_interactions,
         cc:api_gemini_openai_compatible,
@@ -47134,7 +47209,7 @@ cc:mem_claude_md a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:PluginSkill a owl:Class ;
-    rdfs:label "PluginSkill" ;
+    rdfs:label "插件技能" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
         cc:cmd_plugin_authoring,
         cc:doc_action_best_practice_project_standards_claude_md,
@@ -47453,7 +47528,7 @@ cc:env_nonstreaming_timeout_retries a cc:Capability ;
     cc:rel_integrates_with cc:session_compact .
 
 cc:Channel a owl:Class ;
-    rdfs:label "Channel" ;
+    rdfs:label "通信通道" ;
     cc:rel_instance_of cc:add_remote_control_fork_background_session_from_app,
         cc:cap_slack_searchable_channels_admin_scope,
         cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
@@ -47513,7 +47588,7 @@ cc:Channel a owl:Class ;
         cc:tool_monitor_ws_subprotocols .
 
 cc:Product a owl:Class ;
-    rdfs:label "产品/运行形态" ;
+    rdfs:label "产品形态" ;
     cc:rel_instance_of cc:chan_channels,
         cc:chan_dispatch,
         cc:chan_remote_control,
@@ -47587,7 +47662,7 @@ cc:chan_remote_control a cc:Product ;
         cc:fix_remote_control_message_read_on_start_queued_resume .
 
 cc:MemoryFile a owl:Class ;
-    rdfs:label "MemoryFile" ;
+    rdfs:label "记忆文件" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
         cc:doc_context_agents_md_loads_in_place_of_claude_md,
         cc:doc_feature_claude_md_skill_composition,
@@ -47667,7 +47742,7 @@ cc:surface_vscode a cc:Surface ;
         cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state .
 
 cc:RepositoryArtifact a owl:Class ;
-    rdfs:label "仓库/分发制品" ;
+    rdfs:label "仓库与分发制品" ;
     cc:rel_instance_of cc:doc_action_examples_directory,
         cc:doc_claude_approvals_policy_file,
         cc:doc_claude_dir_file_reference,
@@ -47837,7 +47912,7 @@ cc:session_resume a cc:Session ;
         cc:session_script_json .
 
 cc:Protocol a owl:Class ;
-    rdfs:label "协议/标准" ;
+    rdfs:label "协议规范" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
         cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
         cc:change_gateway_prompt_id_header,
@@ -47935,7 +48010,7 @@ cc:model_service_claude a cc:ModelService ;
     cc:source "https://www.anthropic.com/claude-code" .
 
 cc:IntegrationArtifact a owl:Class ;
-    rdfs:label "IntegrationArtifact" ;
+    rdfs:label "集成制品" ;
     cc:rel_instance_of cc:adoption_communications_drip_campaign,
         cc:adoption_communications_faq_responses,
         cc:adoption_communications_prompt_templates,
@@ -48039,7 +48114,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:team_config_file .
 
 cc:PermissionMode a owl:Class ;
-    rdfs:label "PermissionMode" ;
+    rdfs:label "权限模式" ;
     cc:rel_instance_of cc:agent_team_experimental_flag,
         cc:agent_type_allowlist,
         cc:allowed_providers_managed_setting,
@@ -48144,7 +48219,7 @@ cc:PermissionMode a owl:Class ;
         cc:setting_skip_dangerous_mode_permission_prompt .
 
 cc:CIIntegration a owl:Class ;
-    rdfs:label "CI/自动化集成" ;
+    rdfs:label "流水线集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
         cc:approvals_policy_consumes_review_result,
         cc:ci_action_params,
@@ -48255,7 +48330,7 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_repository_write_access .
 
 cc:Skill a owl:Class ;
-    rdfs:label "Skill" ;
+    rdfs:label "技能" ;
     cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
         cc:ch_foreground_subagent_task_tracking_tools_fix,
         cc:cmd_team_onboarding,
@@ -48366,7 +48441,7 @@ cc:Skill a owl:Class ;
         cc:wf_test_workflow_recipe .
 
 cc:Plugin a owl:Class ;
-    rdfs:label "Plugin" ;
+    rdfs:label "插件" ;
     cc:rel_instance_of cc:ch_plugin_marketplace_error_plain_words_and_dependency_listing,
         cc:change_plugin_install_npm_git_folder_refuse_registry_deps,
         cc:cli_cmd_plugin,
@@ -48509,7 +48584,7 @@ cc:mcp_protocol a cc:Protocol ;
         "https://pypi.org/project/mcp/1.7.0/" .
 
 cc:ModelService a owl:Class ;
-    rdfs:label "模型与托管服务" ;
+    rdfs:label "模型服务" ;
     cc:rel_instance_of cc:agent_antigravity_managed,
         cc:agent_gemini_deep_research,
         cc:change_api_request_retry_budget_per_model_call,
@@ -48661,7 +48736,7 @@ cc:boundary_permission_sandbox a cc:SecurityBoundary ;
         cc:doc_troubleshooting_sandbox_clipboard_command_boundary .
 
 cc:Surface a owl:Class ;
-    rdfs:label "Surface" ;
+    rdfs:label "交互形态" ;
     cc:rel_instance_of cc:chrome_integration,
         cc:claude_desktop_open_flag,
         cc:cli_flag_ax_screen_reader,
@@ -48827,7 +48902,7 @@ cc:Surface a owl:Class ;
         cc:surface_web .
 
 cc:HookEvent a owl:Class ;
-    rdfs:label "HookEvent" ;
+    rdfs:label "钩子事件" ;
     cc:rel_instance_of cc:builtin_web_fetch_subagent_hook_scope,
         cc:change_hooks_menu_grouped_by_event_single_list,
         cc:cli_flag_include_hook_events,
@@ -49008,6 +49083,7 @@ cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
     cc:rel_instance_of cc:agent_adk_runner,
         cc:agent_adk_session_service,
+        cc:agent_adk_workflow_agents,
         cc:agent_google_adk,
         cc:agent_sdk_agentscope,
         cc:agent_sdk_python,
@@ -49221,7 +49297,7 @@ cc:AgentSDK a owl:Class ;
         cc:sdk_todos_track .
 
 cc:PermissionBoundary a owl:Class ;
-    rdfs:label "PermissionBoundary" ;
+    rdfs:label "权限边界" ;
     cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
         cc:cap_skills_namespace_rule_scope,
         cc:cli_flag_permission_prompt_tool,
@@ -49528,7 +49604,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:team_mailbox_delivery_write_success .
 
 cc:Tool a owl:Class ;
-    rdfs:label "Tool" ;
+    rdfs:label "工具" ;
     cc:rel_instance_of cc:bp_btw_command,
         cc:bp_context_all,
         cc:bp_init_command,
@@ -49765,6 +49841,7 @@ cc:Tool a owl:Class ;
         cc:setting_input_needed_push_notification,
         cc:setting_task_output_max_chars_removed,
         cc:skill_injected_command_shell_selection,
+        cc:tool_adk_prebuilt_search_codeexec,
         cc:tool_agent,
         cc:tool_artifact,
         cc:tool_ask_user,
@@ -49782,6 +49859,7 @@ cc:Tool a owl:Class ;
         cc:tool_exit_worktree,
         cc:tool_exit_worktree_remove,
         cc:tool_gemini_code_execution,
+        cc:tool_gemini_computer_use,
         cc:tool_gemini_file_search,
         cc:tool_gemini_maps_grounding,
         cc:tool_gemini_memory,
@@ -50190,7 +50268,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:workspace_trust_scope .
 
 cc:Session a owl:Class ;
-    rdfs:label "Session" ;
+    rdfs:label "会话" ;
     cc:rel_instance_of cc:bg_session,
         cc:cap_openai_sessions,
         cc:change_self_hosted_runner_session_state_removal,
@@ -50550,7 +50628,7 @@ cc:Session a owl:Class ;
         cc:subagent_resume .
 
 cc:Capability a owl:Class ;
-    rdfs:label "核心能力" ;
+    rdfs:label "能力项" ;
     cc:rel_instance_of cc:action_automation,
         cc:action_interactive,
         cc:adoption_champion_grow_circle_habits,
@@ -50576,6 +50654,8 @@ cc:Capability a owl:Class ;
         cc:bp_unattended_precheck,
         cc:bp_worktree_include,
         cc:cap_adk_builtin_evaluation,
+        cc:cap_adk_deployment_targets,
+        cc:cap_adk_multi_agent,
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,
         cc:cap_agents_json_file_and_empty_prompt,

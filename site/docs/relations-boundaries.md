@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4855** 个实例、**9671** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4860** 个实例、**9683** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -283,6 +283,7 @@
 | doc_sdk_subagent_resume_from_code | SDK 子代理代码侧恢复 | official-doc-derived | SDK 子代理代码侧恢复：子代理完成后 Agent 结果文本含 agentId: <id>；先在首轮消息捕获 session_id，再在第二次 query 选项传 resume: sessionId 并在 prompt 带代理 ID；内置 Explore/Plan 代理可能省略 ID，需用自定义或 general-purpose 代理以便恢复。 |
 | doc_sdk_subagent_depth_concurrency_spend | SDK 子代理深度/并发/花费上限 | official-doc-derived | SDK 子代理深度/并发/花费上限：每个子代理独立发 API 请求并计入 query total_cost_usd，且可再派生下级子代理形成代理树；可用深度、并发与花费三类边界约束增长（对应 SDK v0.3.219 / Python v0.2.127 起、捆绑 Claude Code v2.1.219+）。 |
 | doc_sdk_subagent_detect_invoke | SDK 子代理调用检测 | official-doc-derived | SDK 子代理调用检测：子代理经 Agent 工具调用；检测 tool_use 块 name 为 "Agent"；子代理上下文消息带 parent_tool_use_id；TypeScript 消息携带 agent_id（子代理 task_id，恢复后保持不变，需 TS SDK v0.3.292+）；工具在 system:init 列表显示为 Task。 |
+| agent_adk_workflow_agents | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | open-source-agent-framework-apache-2.0-verify-repository | ADK 工作流代理以 Sequential、Parallel、Loop 组合可预测的流水线；与 LLM 驱动的动态路由 transfer 相区别，属于固定编排模式。 |
 
 ## 模型 Client SDK
 
@@ -2388,6 +2389,8 @@
 | doc_vscode_attach_selection_setting_context | VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择 | official-doc-derived | VS Code 面板默认把编辑器选中文本作为上下文；Attach Selection 设置可关闭该行为（需 Claude Code v2.1.300 或更高版本）；要移除某一项选择，点击选择行数旁的 X。 |
 | doc_vscode_latex_math_panel_rendering | VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | official-doc-derived | 展示型数学公式为独立成行的 $$ … $$ 或 \[ … \] 块，或 math 语言围栏代码块；内联公式为在同一行内开闭的 $…$ 或 \(…\)；面板不把行内公式误判为块级数学。 |
 | doc_otel_enduser_tenant_resource_attributes | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | official-public-docs-derived | Official Agent SDK observability docs: inject enduser.id and tenant.id as resource attributes on each query() call so tool calls and MCP activity can be attributed to the application end user; the CLI also attaches identity attributes from the credential used by the request. This entry records the public resource-attribute attribution boundary only; identity resolution, exporter transport and internal telemetry algorithms are not expanded. |
+| cap_adk_multi_agent | ADK Multi-Agent 层级组合与委派 | official-documentation-capability | ADK 支持多个专业化代理按层级组合，构建模块化、可扩展的多代理应用，并完成复杂协调与任务委派。 |
+| cap_adk_deployment_targets | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | official-documentation-capability | ADK 代理可容器化后在本地运行，部署到 Vertex AI Agent Engine，或通过 Cloud Run、Docker 接入自定义基础设施。 |
 
 ## 安全与许可边界
 
@@ -4445,6 +4448,8 @@
 | tool_gemini_file_search | Gemini API File Search grounding tool | capability-derived | File Search 内置接地工具，在已上传文件上做语义检索并为回复提供依据；属 Gemini 3 支持的内置工具之一，与 Google Search、Maps grounding、Code Execution、URL Context 并列，可与自定义函数调用组合。 |
 | tool_gemini_maps_grounding | Gemini API Grounding with Google Maps tool | capability-derived | Maps grounding 内置工具，为回复提供地图与位置上下文；Gemini 3 模型支持，与 Google Search、File Search、Code Execution、URL Context 并列作为内置接地工具。 |
 | tool_gemini_url_context | Gemini API URL Context tool | capability-derived | URL Context 内置工具，抓取指定 URL 的页面内容并据此为回复接地；可与 Google Search、Code Execution 及函数调用在 Structured Outputs 下组合使用。 |
+| tool_adk_prebuilt_search_codeexec | ADK 预置 Search 与 Code Exec 工具 | official-documentation-capability | ADK 工具生态提供预置搜索与代码执行工具；同时支持自定义函数、第三方库接入，以及将其他代理作为工具调用。 |
+| tool_gemini_computer_use | Gemini Computer Use 浏览器/移动/桌面控制工具 | capability-derived | Computer Use 工具用于构建浏览器、移动端与桌面控制代理；模型通过截图观察屏幕并输出鼠标点击、键盘输入等 UI 动作，客户端运行时负责接收并执行这些动作。 |
 
 ## 关系清单
 
@@ -14121,6 +14126,18 @@
 | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 受边界约束 | ToolPermissionContext: callback context passed to Python can_use_tool permission handler | Approval callback context remains the permission boundary |
 | Capability | 归类为 | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | TBox class classification |
 | HookEvent | 归类为 | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | TBox class classification |
+| 归类为 | 归类为 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 依赖 | Google Agent Development Kit (ADK) |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK Runner (agent run orchestration) |  |
+| 归类为 | 归类为 | ADK Multi-Agent 层级组合与委派 |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Multi-Agent 层级组合与委派 | ADK 框架暴露多代理层级组合能力。 |
+| 归类为 | 归类为 | ADK 预置 Search 与 Code Exec 工具 |  |
+| ADK 预置 Search 与 Code Exec 工具 | 集成 | Google Agent Development Kit (ADK) |  |
+| 归类为 | 归类为 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | ADK 框架暴露部署目标能力。 |
+| ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
+| 归类为 | 归类为 | Gemini Computer Use 浏览器/移动/桌面控制工具 |  |
+| Gemini Interactions API | 暴露能力 | Gemini Computer Use 浏览器/移动/桌面控制工具 | Interactions API 暴露 Computer Use 内置工具。 |
 
 ## 边界规则
 
