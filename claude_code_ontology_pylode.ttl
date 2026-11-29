@@ -2859,6 +2859,36 @@ cc:doc_channel_notification_meta_identifier_key_boundary a cc:PermissionBoundary
     cc:rel_constrained_by cc:chan_notification_payload ;
     cc:source "https://code.claude.com/docs/en/channels-reference" .
 
+cc:doc_channel_notification_order_grouped_delivery a cc:Capability ;
+    rdfs:label "Channel notification order: queued events processed in order; busy-turn notifications delivered as a group" ;
+    rdfs:comment "通道通知进入会话后按顺序排队处理；多条通知在 Claude 忙碌期间到达时，下一回合合并为一组交付、由 Claude 作为一组处理。独立事件流需要并发处理时应使用分开的会话。" ;
+    cc:attribute_concept "notification ordering and grouping" ;
+    cc:attribute_source_page "channels-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "通知排队顺序与忙碌回合成组交付语义挂到 Channels 产品锚点。" ;
+    cc:rel_integrates_with cc:chan_channels ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
+
+cc:doc_channel_notification_silent_drop_policy a cc:SecurityBoundary ;
+    rdfs:label "Channel notification silent-drop boundary: no acknowledgement; unloaded or policy-blocked events dropped without server-side error" ;
+    rdfs:comment "通道通知没有处理回执：mcp.notification() 的 await 在消息写入传输层时即 resolve，不等 Claude 处理。会话未加载该服务器作为通道、或组织策略阻断时，事件被静默丢弃且不向服务器返回错误；需要投递确认时须由服务器自行跟踪事件状态并暴露回复工具上报。" ;
+    cc:attribute_concept "notification acknowledgement and silent drop" ;
+    cc:attribute_source_page "channels-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "通知无回执与静默丢弃边界挂到双向回复工具能力锚点；投递确认须服务器侧自建。" ;
+    cc:rel_constrained_by cc:doc_channel_two_way_reply_tool_capability ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
+
+cc:doc_channel_one_way_two_way_direction a cc:Channel ;
+    rdfs:label "Channel one-way vs two-way direction: one-way forwards alerts/webhooks/monitoring events; two-way chat bridge exposes a reply tool" ;
+    rdfs:comment "通道方向分单向与双向：单向通道转发告警、Webhook、监控事件供 Claude 行动；双向通道（如聊天桥接）额外暴露回复工具让 Claude 发回消息。是否声明 tools 能力是区分单向/双向的依据，与权限转发等其他能力无关。" ;
+    cc:attribute_concept "one-way and two-way channel direction" ;
+    cc:attribute_source_page "channels-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "单向/双向方向类别挂到 Channels 产品锚点；区别于回复工具能力声明。" ;
+    cc:rel_integrates_with cc:chan_channels ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
+
 cc:doc_channel_restrict_plugins a cc:PermissionBoundary ;
     rdfs:label "Restrict channel plugins to the approved channel-plugin allowlist" ;
     rdfs:comment "Channel enterprise controls can restrict which channel plugins may run; unapproved channel plugins remain outside the allowlist and cannot substitute for the approved connector configuration." ;
@@ -2874,6 +2904,16 @@ cc:doc_channel_security_boundary a cc:SecurityBoundary ;
     cc:note_constrained_by "Channel security attaches to the existing sender-identity gate boundary." ;
     cc:rel_constrained_by cc:doc_channel_inbound_sender_identity_gate ;
     cc:source "https://code.claude.com/docs/en/channels" .
+
+cc:doc_channel_server_instructions_context_string a cc:Capability ;
+    rdfs:label "Channel Server instructions context string（MCP Server 构造器 instructions）" ;
+    rdfs:comment "Channel 服务器构造器的 instructions 字符串；Claude Code 在服务器连接时把它作为上下文交付给 Claude，说明预期事件类型、<channel> 标签属性含义、是否需要回复以及回复工具与回填属性。该字段是标准 MCP 选项，不是 channel 专属扩展。" ;
+    cc:attribute_concept "server instructions context string" ;
+    cc:attribute_source_page "channels-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "通道指令上下文字符串挂到 Channels 产品锚点；与通道 MCP 接入能力对齐。" ;
+    cc:rel_integrates_with cc:chan_channels ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
 
 cc:doc_channel_supported_channels a cc:Channel ;
     rdfs:label "Supported inbound channels: external hosts that push events into a running session" ;
@@ -2992,6 +3032,16 @@ cc:doc_chrome_default_enable a cc:Surface ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "默认启用作用于 Web/浏览器形态" ;
     cc:rel_integrates_with cc:surface_web ;
+    cc:source "https://code.claude.com/docs/en/chrome" .
+
+cc:doc_chrome_extension_browser_automation a cc:Surface ;
+    rdfs:label "Claude in Chrome extension: browser automation in CLI/VS Code; shares login state; visible live window; login/CAPTCHA pauses for manual handling; tied tab group; browser feature and support/availability restrictions" ;
+    rdfs:comment "Claude in Chrome 扩展把浏览器自动化带入 CLI/VS Code：新标签页共享浏览器登录态，可见 Chrome 窗口实时运行；遇登录页或 CAPTCHA 暂停交人工处理；标签归入与会话绑定的标签组。能力含控制台错误与 DOM 状态读取、设计核验、Web 应用测试、已登录应用交互、数据抽取、任务自动化、文件上传与会话 GIF 录制。支持 Chrome/Edge 及 Brave、Arc、Vivaldi、Opera 等 Chromium 系；WSL 不支持；API key 或 setup-token 认证下 Chrome 集成关闭；Bedrock、Agent Platform、Foundry 等第三方提供商不可用；HIPAA 默认关闭，ZDR 下不可用。" ;
+    cc:attribute_concept "Claude in Chrome browser automation surface" ;
+    cc:attribute_source_page "chrome" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "扩展浏览器自动化能力、登录态共享与受限支持矩阵挂到 Chrome 集成锚点。" ;
+    cc:rel_integrates_with cc:chrome_integration ;
     cc:source "https://code.claude.com/docs/en/chrome" .
 
 cc:doc_chrome_prerequisites a cc:Capability ;
@@ -3120,6 +3170,26 @@ cc:doc_cloud_env_setup_script_cache a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:feat_cloud_session_first_turn_mcp ;
     cc:source "https://code.claude.com/docs/en/cloud-environments" .
 
+cc:doc_cloud_environment_default_and_shared a cc:Session ;
+    rdfs:label "Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets" ;
+    rdfs:comment "Default 环境由 onboarding 创建、无自身配置：Limited 网络访问，无环境变量与 setup script，仅预装工具；多环境时按表面选择，组织默认环境由 Owner 设置填充，项目线程使用项目设置中的环境。Team/Enterprise 共享环境由 Owner 创建并对组织全体成员可用；Admin 不能打开 Cloud environments 管理页。归档影响新会话、不影响运行中会话；运行会话中的密钥保持附着。" ;
+    cc:attribute_concept "default and shared cloud environments" ;
+    cc:attribute_source_page "cloud-environments" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "默认环境与共享环境配置类型挂到云会话锚点。" ;
+    cc:rel_integrates_with cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/cloud-environments" .
+
+cc:doc_cloud_environment_network_secret a cc:SecurityBoundary ;
+    rdfs:label "Cloud network secret: API key/token stored on a cloud environment; agent proxy attaches it to listed-host requests after leaving the session VM; absent on self-hosted; GitHub requests authenticated by the GitHub proxy; values not viewable after save" ;
+    rdfs:comment "网络密钥是存于云环境的 API key 或 token，Claude 可在该环境任意会话调用对应 API 而看不到密钥；agent 代理在请求离开会话 VM 后为所列主机附加密钥，密钥本身留在 VM 外。仅 Anthropic 托管云环境可用，自托管环境无网络密钥；客户托管加密密钥时无法保存；GitHub 请求由 GitHub 代理认证，Anthropic API、公共包注册表、setup script 请求与遥测导出请求从不附加密钥；保存后不可再查看密钥值。" ;
+    cc:attribute_concept "cloud environment network secret" ;
+    cc:attribute_source_page "cloud-environments" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "网络密钥附加边界与 GitHub 代理凭证边界同属云环境凭证隔离，挂到既有凭证边界锚点。" ;
+    cc:rel_integrates_with cc:doc_cloud_github_proxy_credential_vm_boundary ;
+    cc:source "https://code.claude.com/docs/en/cloud-environments" .
+
 cc:doc_cloud_provider_default_model_pin_env_vars a cc:ModelService ;
     rdfs:label "云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖" ;
     rdfs:comment "官方企业部署文档：Bedrock、Google Agent Platform、Foundry 或 AWS Platform 部署可用 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_HAIKU_MODEL 钉选具体模型版本；不钉选时别名解析到提供商内置默认，可能滞后于最新发布。" ;
@@ -3219,6 +3289,16 @@ cc:doc_computer_use_accessibility_permission a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "辅助功能权限是操作系统授权边界" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/computer-use" .
+
+cc:doc_computer_use_app_category_control_level a cc:PermissionBoundary ;
+    rdfs:label "Computer use control level by app category: browsers and trading platforms view only; terminals and IDEs click only; most other apps full access" ;
+    rdfs:comment "计算机使用按应用类别区分控制级别：浏览器与交易平台仅 view only；终端与 IDE 仅 click only；多数其他应用为 full access。各级别允许 Claude 执行的具体动作见 Desktop 应用权限文档；类别级别与会话级审批提示相互独立。" ;
+    cc:attribute_concept "computer use app category control level" ;
+    cc:attribute_source_page "computer-use" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "应用类别控制级别从属于会话审批边界，挂到计算机使用审批会话锚点。" ;
+    cc:rel_constrained_by cc:doc_computer_use_app_approval_session ;
     cc:source "https://code.claude.com/docs/en/computer-use" .
 
 cc:doc_computer_use_builtin_mcp_server_app_permission_scope a cc:Tool ;
@@ -5957,6 +6037,16 @@ cc:doc_plugin_dependency_install_disable_uninstall a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_dependency_semver_range ;
     cc:source "https://code.claude.com/docs/en/plugins/install.md" .
 
+cc:doc_plugin_enable_disable_scope_goal_state a cc:Plugin ;
+    rdfs:label "`plugin enable` / `plugin disable`: scope auto-detected local→project→user; already in goal state returns already_in_goal_state; dependencies enabled together; disable fails when required by another plugin or org-synced" ;
+    rdfs:comment "插件启用与停用命令：省略 `--scope` 时按 local→project→user 顺序自动探测；高优先级作用域写覆盖、其他作用域失败；已处于目标状态时输出 already_in_goal_state。enable 连带启用声明依赖；disable 在插件被其他启用插件依赖、或组织要求为 synced 插件时失败；`@synced` 形式用于 claude.ai 同步插件。" ;
+    cc:attribute_concept "plugin enable disable scope and goal state" ;
+    cc:attribute_source_page "plugins/cli-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "启用/停用状态作用域探测与同步插件命名规则挂到插件市场锚点。" ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
+
 cc:doc_plugin_eval_no_plugin_baseline_with_without_score a cc:Capability ;
     rdfs:label "Plugin eval no-plugin baseline: WITH, W/OUT arms and contribution Δ" ;
     rdfs:comment "Official plugin eval baseline: the same case repeats with the plugin loaded and without it; WITH and W/OUT scores compare, and positive Δ marks the plugin contribution. Equal scores in both arms mean the plugin was not the cause of passing." ;
@@ -5968,16 +6058,15 @@ cc:doc_plugin_eval_no_plugin_baseline_with_without_score a cc:Capability ;
     cc:rel_integrates_with cc:doc_plugin_eval_suite_isolated_noneductive_session ;
     cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
 
-cc:doc_plugin_install_scope_user_project_local a cc:Plugin ;
-    rdfs:label "Plugin install scopes: user (~/.claude/settings.json), project (.claude/settings.json committed) and local (.claude/settings.local.json); local overrides project overrides user" ;
-    rdfs:comment "Official plugin install reference: User scope enables the plugin for the user across every project on the machine, recorded in enabledPlugins in ~/.claude/settings.json. Project scope enables it for everyone working in the repository, recorded in committed .claude/settings.json; committing the entry turns the plugin on for collaborators but does not download it to their machines, so each collaborator runs the project-scope install once per clone. Local scope enables it for the user in this repository only, in .claude/settings.local.json. Precedence runs local over project over user. A manifest defaultEnabled:false plugin installs but stays off until enabled. The entry records the documented three-scope enablement and download distinction." ;
-    cc:attribute_concept "plugin-install-scope" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "plugins/install" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "User/project/local install scopes extend the existing enabledPlugins settings anchor." ;
-    cc:rel_integrates_with cc:doc_setting_enabled_plugins ;
-    cc:source "https://code.claude.com/docs/en/plugins/install.md" .
+cc:doc_plugin_init_scaffold_command a cc:Tool ;
+    rdfs:label "`claude plugin init <name>` (alias `new`): scaffold a plugin under ~/.claude/skills/<name>/ with optional component starters" ;
+    rdfs:comment "插件脚手架命令：在 ~/.claude/skills/<name>/ 创建新插件，`new` 为 `init` 别名；`--with` 可带 skills、agents、hooks、mcp、lsp、output-style、channel 起始文件；`--force` 覆盖已有 .claude-plugin/；命令没有其他位置标志；受托管设置对 skills 目录插件的阻断策略约束。" ;
+    cc:attribute_concept "plugin init scaffold command" ;
+    cc:attribute_source_page "plugins/cli-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "init 脚手架命令生成插件清单与起始组件文件，挂到插件清单锚点。" ;
+    cc:rel_depends_on cc:plugin_manifest ;
+    cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
 
 cc:doc_plugin_manifest_unrecognized_field_strip_or_reject a cc:IntegrationArtifact ;
     rdfs:label "Plugin manifest unrecognized top-level fields are stripped; nested unrecognized keys are rejected" ;
@@ -6017,6 +6106,17 @@ cc:doc_plugin_relevance_topic_session_signals_local_match a cc:Capability ;
     cc:rel_integrates_with cc:setting_plugin_suggestion_marketplaces ;
     cc:source "https://code.claude.com/docs/en/plugins/relevance.md" .
 
+cc:doc_plugin_restore_set_as_aside_options a cc:Plugin ;
+    rdfs:label "`plugin restore-set-aside <plugin>@<marketplace>` (v2.1.321+): restore or discard options/secrets set aside when an org replaced a same-name marketplace; requires full qualified ID" ;
+    rdfs:comment "恢复或删除组织用同名市场替换插件时被搁置的选项与密钥；`--discard` 删除搁置值；必须传完整 `name@marketplace` ID，裸 name 匹配不到；目标 ID 已有选项值时保留现值、丢弃搁置值。要求 Claude Code v2.1.321 或更高版本。" ;
+    cc:attribute_concept "plugin restore-set-aside command" ;
+    cc:attribute_source_page "plugins/cli-reference" ;
+    cc:attribute_version_added "2.1.321" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "搁置选项/密钥按完整插件@市场标识归属与恢复，挂到插件市场锚点。" ;
+    cc:rel_depends_on cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
+
 cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
     rdfs:label "Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md" ;
     rdfs:comment "插件可包含界面颜色主题与输出风格；两者与用户自有条目出现在同一选择器。清单键可替代目录扫描，插件主题只读，用户在主题选择器中编辑会保存为个人副本。" ;
@@ -6024,6 +6124,16 @@ cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
     cc:note_bundles "Theme/output-style entries are component types under the existing supported-component set." ;
     cc:rel_bundles cc:doc_plugin_component_supported_component_type_set ;
     cc:source "https://code.claude.com/docs/en/components" .
+
+cc:doc_plugin_uninstall_keep_data_boundary a cc:Plugin ;
+    rdfs:label "`claude plugin uninstall` (alias remove/rm): --keep-data preserves persistent data dir; --prune removes unused auto-installed dependencies" ;
+    rdfs:comment "插件卸载命令：从指定作用域移除已安装插件；`--keep-data` 保留持久数据目录 ~/.claude/plugins/data/<id>/，`--prune` 清理无其他插件需要的自动安装依赖。卸载最后一个作用域的插件时会删除选项、密钥与数据目录；存在共用目录、安装记录读不回、settings_still_on 等情形时予以保留；`--json` 结果带 keptData 与 savedKept 字段。" ;
+    cc:attribute_concept "plugin uninstall data retention" ;
+    cc:attribute_source_page "plugins/cli-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "卸载作用域与安装作用域对齐；数据保留规则挂到安装作用域锚点。" ;
+    cc:rel_integrates_with cc:doc_plugin_install_scope_user_project_local ;
+    cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
 
 cc:doc_plugin_unused_recently_threshold_local_machine_signal a cc:Capability ;
     rdfs:label "插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机" ;
@@ -8514,6 +8624,16 @@ cc:doc_slack_retired_replacement_plans a cc:Channel ;
         cc:doc_project_when_to_use,
         cc:doc_web_cloud_session_parallel_repo_clone_non_steered_tasks ;
     cc:source "https://code.claude.com/docs/en/slack.md" .
+
+cc:doc_statusline_available_json_fields a cc:Surface ;
+    rdfs:label "Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval" ;
+    rdfs:comment "状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。" ;
+    cc:attribute_concept "statusline available JSON fields" ;
+    cc:attribute_source_page "statusline" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "状态行 stdin JSON 可用字段集合挂到脚本输入锚点。" ;
+    cc:rel_integrates_with cc:doc_statusline_shell_script_stdin_json ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_statusline_config_fields_padding_refresh_hide_vim a cc:Surface ;
     rdfs:label "StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator" ;
@@ -22253,16 +22373,6 @@ cc:doc_channel_plugin_marketplace_allowlist_boundary a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_channel_inbound_sender_identity_gate ;
     cc:source "https://code.claude.com/docs/en/channels-reference" .
 
-cc:doc_channel_two_way_reply_tool_capability a cc:Tool ;
-    rdfs:label "Channel two-way reply tool: tools capability, handler schema and reply instructions" ;
-    rdfs:comment "官方 Channels reference：双向聊天桥接在 Server 构造器声明空 tools 能力，通过工具处理器注册发送消息的 schema 与逻辑，并用 instructions 告知 Claude 何时、如何以及用哪个通道属性回复；单向告警转发省略该工具能力。" ;
-    cc:attribute_direction "two-way" ;
-    cc:attribute_transport "MCP stdio" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "双向回复工具挂在既有 Channels 锚点下；能力声明、处理器和指令三分法来自官方页面。" ;
-    cc:rel_integrates_with cc:chan_channels ;
-    cc:source "https://code.claude.com/docs/en/channels-reference" .
-
 cc:doc_claude_access_git_state a cc:Capability ;
     rdfs:label "Project, terminal, Git state, instructions, memory and configured extensions access set" ;
     rdfs:comment "在目录中启动后，Claude Code 可访问项目目录及获授权的其他位置、终端命令环境、当前 Git 状态、CLAUDE.md/AGENTS.md、Auto Memory 与已配置扩展；访问仍受权限规则和沙箱约束。" ;
@@ -22287,14 +22397,6 @@ cc:doc_cli_command_surface_reference a cc:Product ;
     cc:note_integrates_with "CLI command reference surface mounts to the existing Claude Code CLI product entry." ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
-
-cc:doc_cloud_github_proxy_credential_vm_boundary a cc:SecurityBoundary ;
-    rdfs:label "Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM" ;
-    rdfs:comment "In Anthropic-hosted environments, GitHub credentials are encrypted on Anthropic servers and never enter a session VM. VM-side GitHub operations go through a GitHub proxy that attaches the credential on the server side." ;
-    cc:attribute_boundary "credential isolation from cloud session VM" ;
-    cc:attribute_topic "cloud-session-github" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
 
 cc:doc_cloud_session_per_task_session_and_branch a cc:Session ;
     rdfs:label "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up" ;
@@ -22325,18 +22427,6 @@ cc:doc_cloud_web_setup_local_gh_token_transfer a cc:Session ;
     cc:attribute_topic "cloud-session-github" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
-
-cc:doc_computer_use_app_approval_session a cc:PermissionBoundary ;
-    rdfs:label "Computer use 按会话审批应用（Approve apps per session）" ;
-    rdfs:comment "启用 computer-use 服务不默认授权全部应用；每个会话可单独审批 Claude 需要控制的应用范围。" ;
-    cc:attribute_area "computer-use" ;
-    cc:attribute_doc_key "app-approval" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "按会话审批应用属于权限沙箱边界" ;
-    cc:note_integrates_with "Computer use 会话审批分组挂载使用前减少上下文占用的能力边界条目。" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:entry_2_1_332_computer_use_reduced_context_until_needed ;
-    cc:source "https://code.claude.com/docs/en/computer-use" .
 
 cc:doc_context_agents_md_loads_in_place_of_claude_md a cc:MemoryFile ;
     rdfs:label "AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载" ;
@@ -23448,6 +23538,17 @@ cc:doc_plugin_eval_suite_isolated_noneductive_session a cc:Capability ;
     cc:rel_integrates_with cc:doc_plugin_component_supported_component_type_set,
         cc:doc_plugin_eval_init_interactive_generator ;
     cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
+
+cc:doc_plugin_install_scope_user_project_local a cc:Plugin ;
+    rdfs:label "Plugin install scopes: user (~/.claude/settings.json), project (.claude/settings.json committed) and local (.claude/settings.local.json); local overrides project overrides user" ;
+    rdfs:comment "Official plugin install reference: User scope enables the plugin for the user across every project on the machine, recorded in enabledPlugins in ~/.claude/settings.json. Project scope enables it for everyone working in the repository, recorded in committed .claude/settings.json; committing the entry turns the plugin on for collaborators but does not download it to their machines, so each collaborator runs the project-scope install once per clone. Local scope enables it for the user in this repository only, in .claude/settings.local.json. Precedence runs local over project over user. A manifest defaultEnabled:false plugin installs but stays off until enabled. The entry records the documented three-scope enablement and download distinction." ;
+    cc:attribute_concept "plugin-install-scope" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/install" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "User/project/local install scopes extend the existing enabledPlugins settings anchor." ;
+    cc:rel_integrates_with cc:doc_setting_enabled_plugins ;
+    cc:source "https://code.claude.com/docs/en/plugins/install.md" .
 
 cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict a cc:IntegrationArtifact ;
     rdfs:label "Plugin loading reference: reach stage, origin, enabled location, on-disk files, versions/updates and name conflicts" ;
@@ -27950,6 +28051,36 @@ cc:doc_background_bash_memory_pressure_reap a cc:Session ;
     cc:rel_integrates_with cc:session_resume ;
     cc:source "https://code.claude.com/docs/en/interactive-mode.md" .
 
+cc:doc_channel_two_way_reply_tool_capability a cc:Tool ;
+    rdfs:label "Channel two-way reply tool: tools capability, handler schema and reply instructions" ;
+    rdfs:comment "官方 Channels reference：双向聊天桥接在 Server 构造器声明空 tools 能力，通过工具处理器注册发送消息的 schema 与逻辑，并用 instructions 告知 Claude 何时、如何以及用哪个通道属性回复；单向告警转发省略该工具能力。" ;
+    cc:attribute_direction "two-way" ;
+    cc:attribute_transport "MCP stdio" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "双向回复工具挂在既有 Channels 锚点下；能力声明、处理器和指令三分法来自官方页面。" ;
+    cc:rel_integrates_with cc:chan_channels ;
+    cc:source "https://code.claude.com/docs/en/channels-reference" .
+
+cc:doc_cloud_github_proxy_credential_vm_boundary a cc:SecurityBoundary ;
+    rdfs:label "Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM" ;
+    rdfs:comment "In Anthropic-hosted environments, GitHub credentials are encrypted on Anthropic servers and never enter a session VM. VM-side GitHub operations go through a GitHub proxy that attaches the credential on the server side." ;
+    cc:attribute_boundary "credential isolation from cloud session VM" ;
+    cc:attribute_topic "cloud-session-github" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
+cc:doc_computer_use_app_approval_session a cc:PermissionBoundary ;
+    rdfs:label "Computer use 按会话审批应用（Approve apps per session）" ;
+    rdfs:comment "启用 computer-use 服务不默认授权全部应用；每个会话可单独审批 Claude 需要控制的应用范围。" ;
+    cc:attribute_area "computer-use" ;
+    cc:attribute_doc_key "app-approval" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "按会话审批应用属于权限沙箱边界" ;
+    cc:note_integrates_with "Computer use 会话审批分组挂载使用前减少上下文占用的能力边界条目。" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:entry_2_1_332_computer_use_reduced_context_until_needed ;
+    cc:source "https://code.claude.com/docs/en/computer-use" .
+
 cc:doc_context_window_automatic_compaction_before_limit a cc:Session ;
     rdfs:label "Automatic compaction runs near the context limit; a full window does not end the session" ;
     rdfs:comment "Official context-window documentation: Claude Code compacts automatically as it approaches the limit, so a full context window does not end the session. The automatic pass follows the same compaction behavior as /compact; users can also run a focused /compact before a long new task, and idle compaction applies separately to conversations left idle." ;
@@ -28385,16 +28516,6 @@ cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
     cc:attribute_setting_key "CLAUDE_CODE_DISABLE_SHIP" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
-
-cc:doc_statusline_shell_script_stdin_json a cc:Surface ;
-    rdfs:label "Status line shell script receives JSON session data on stdin and prints displayed output" ;
-    rdfs:comment "Official statusline documentation: the customizable bottom status bar runs a configured shell script; it receives JSON session data on stdin and displays whatever the script prints for persistent context, cost, git, or other tracked session information. The record covers the public configuration/output boundary, not a stored transcript or internal status renderer." ;
-    cc:attribute_provenance_timestamp "2026-11-28T13:11:38Z" ;
-    cc:attribute_topic "statusline-shell-script-stdin-json" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "Attaches the statusline script/stdin-data concept to the existing built-in statusline setup agent anchor." ;
-    cc:rel_integrates_with cc:statusline_setup_agent ;
-    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_steward_repository_start_option_modes a cc:CodingAgent ;
     rdfs:label "PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off" ;
@@ -29154,16 +29275,6 @@ cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/checkpointing" .
 
-cc:chrome_integration a cc:Surface ;
-    rdfs:label "Claude in Chrome 浏览器集成" ;
-    rdfs:comment "连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。" ;
-    cc:attribute_boundary "network and site-read permission rules" ;
-    cc:attribute_domain "browser debugging" ;
-    cc:licenseStatus "public-product-browser-surface" ;
-    cc:note_integrates_with "Chrome 浏览器集成与桌面/浏览器产品形态衔接。" ;
-    cc:rel_integrates_with cc:surface_desktop ;
-    cc:source "https://code.claude.com/docs/en" .
-
 cc:ci_review_levels a cc:Capability ;
     rdfs:label "Code Review 评审深度等级（Quick / Standard / Deep）" ;
     rdfs:comment "Quick 轻量快速低成本；Standard 为深度、速度与成本的默认平衡；Deep 最彻底、耗时最长且成本最高。组织可选默认等级，单个仓库可覆盖为不同等级。" ;
@@ -29366,6 +29477,16 @@ cc:doc_session_scratchpad_dir a cc:IntegrationArtifact ;
     cc:note_integrates_with "暂存目录与会话运行产物相邻" ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/claude-directory" .
+
+cc:doc_statusline_shell_script_stdin_json a cc:Surface ;
+    rdfs:label "Status line shell script receives JSON session data on stdin and prints displayed output" ;
+    rdfs:comment "Official statusline documentation: the customizable bottom status bar runs a configured shell script; it receives JSON session data on stdin and displays whatever the script prints for persistent context, cost, git, or other tracked session information. The record covers the public configuration/output boundary, not a stored transcript or internal status renderer." ;
+    cc:attribute_provenance_timestamp "2026-11-28T13:11:38Z" ;
+    cc:attribute_topic "statusline-shell-script-stdin-json" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "Attaches the statusline script/stdin-data concept to the existing built-in statusline setup agent anchor." ;
+    cc:rel_integrates_with cc:statusline_setup_agent ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_subagent_available_tools_restriction a cc:PermissionBoundary ;
     rdfs:label "子代理可用工具继承池与 tools/disallowedTools 限制边界" ;
@@ -29761,6 +29882,16 @@ cc:chan_permission_relay a cc:Capability ;
     cc:note_constrained_by "远程审批转发受权限边界约束" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:chrome_integration a cc:Surface ;
+    rdfs:label "Claude in Chrome 浏览器集成" ;
+    rdfs:comment "连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。" ;
+    cc:attribute_boundary "network and site-read permission rules" ;
+    cc:attribute_domain "browser debugging" ;
+    cc:licenseStatus "public-product-browser-surface" ;
+    cc:note_integrates_with "Chrome 浏览器集成与桌面/浏览器产品形态衔接。" ;
+    cc:rel_integrates_with cc:surface_desktop ;
+    cc:source "https://code.claude.com/docs/en" .
+
 cc:cli_cmd_auth_status a cc:Capability ;
     rdfs:label "claude auth status 认证状态 JSON 查询" ;
     rdfs:comment "输出认证状态 JSON；--text 人类可读；已登录退出码 0，否则 1；authMethod 取值 none/claude.ai/oauth_token/api_key/api_key_helper/third_party" ;
@@ -29995,24 +30126,6 @@ cc:flag_plugin_dir a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "本地插件目录加载衔接插件打包体系" ;
     cc:rel_integrates_with cc:plugin_bundle .
-
-cc:glossary_cloud_session a cc:Session ;
-    rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
-    rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
-    cc:attribute_area "glossary-cloud-session" ;
-    cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "Cloud boundary: GitHub credentials remain server-side and outside the session VM." ;
-    cc:note_integrates_with "Cloud onboarding anchor: organization Quick Setup toggle scope.",
-        "Cloud session anchor: /web-setup GitHub CLI token connection.",
-        "Cloud session concept hangs on the existing cloud-session availability anchor; Remote Control distinction is recorded in the summary.",
-        "Per-task session and branch record mounted on the existing cloud-session anchor." ;
-    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary ;
-    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
-        cc:doc_cloud_team_enterprise_quick_setup_toggle,
-        cc:doc_cloud_web_setup_local_gh_token_transfer,
-        cc:doc_mcp_task_cloud_session_availability ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:hook_session_end a cc:HookEvent ;
     rdfs:label "SessionEnd 会话结束事件" ;
@@ -30383,6 +30496,24 @@ cc:feat_plugin_optional_dependencies a cc:Plugin ;
     cc:note_integrates_with "插件清单可选依赖与插件市场安装/卸载体系衔接。" ;
     cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/changelog?version=2.1.332" .
+
+cc:glossary_cloud_session a cc:Session ;
+    rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
+    rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
+    cc:attribute_area "glossary-cloud-session" ;
+    cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "Cloud boundary: GitHub credentials remain server-side and outside the session VM." ;
+    cc:note_integrates_with "Cloud onboarding anchor: organization Quick Setup toggle scope.",
+        "Cloud session anchor: /web-setup GitHub CLI token connection.",
+        "Cloud session concept hangs on the existing cloud-session availability anchor; Remote Control distinction is recorded in the summary.",
+        "Per-task session and branch record mounted on the existing cloud-session anchor." ;
+    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary ;
+    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
+        cc:doc_cloud_team_enterprise_quick_setup_toggle,
+        cc:doc_cloud_web_setup_local_gh_token_transfer,
+        cc:doc_mcp_task_cloud_session_availability ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:hook_handler_types a cc:Capability ;
     rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
@@ -30944,13 +31075,6 @@ cc:bg_session a cc:Session ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:chan_channels a cc:Product ;
-    rdfs:label "Channels 事件接入通道" ;
-    rdfs:comment "Telegram/Discord/iMessage/Webhook 等外部事件推入会话" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_connects_via "外部事件通道经标准接入推入会话；与 MCP 事件接入对齐" ;
-    cc:rel_connects_via cc:mcp_protocol .
-
 cc:doc_headless_bare_mode a cc:Capability ;
     rdfs:label "--bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery" ;
     rdfs:comment "Official headless docs: --bare reduces startup by skipping auto-discovery of hooks, skills, custom commands, subagents, installed plugins, MCP servers, auto memory and CLAUDE.md. It still reads settings files and permission rules; hooks and project MCP servers do not run. In bare mode the CLI never reads OAuth credentials or the system keychain; provider credentials for non-Anthropic providers still apply. It also limits system reminders and background tasks." ;
@@ -30981,15 +31105,6 @@ cc:doc_mcp_project_server_trust_approvals a cc:PermissionBoundary ;
         cc:perm_workspace_trust ;
     cc:rel_integrates_with cc:doc_project_mcp_config_root_mcp_servers_key_boundary ;
     cc:source "https://code.claude.com/docs/en/mcp" .
-
-cc:plugin_manifest a cc:Plugin ;
-    rdfs:label "插件清单 .claude-plugin/plugin.json" ;
-    rdfs:comment "JSON 清单定义插件名称、版本、描述等元数据；插件目录聚合 skills、agents、hooks、hooks module、MCP servers 等组件为一体" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "清单是插件打包目录的元数据载体" ;
-    cc:note_integrates_with "Plugin manifest can point to an alternate eval directory; run outputs and HTML report remain under the suite results location" ;
-    cc:rel_bundles cc:plugin_bundle ;
-    cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
 
 cc:sdk_stream_response a cc:AgentSDK ;
     rdfs:label "SDK 实时流式响应接口" ;
@@ -31040,6 +31155,15 @@ cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
+
+cc:plugin_manifest a cc:Plugin ;
+    rdfs:label "插件清单 .claude-plugin/plugin.json" ;
+    rdfs:comment "JSON 清单定义插件名称、版本、描述等元数据；插件目录聚合 skills、agents、hooks、hooks module、MCP servers 等组件为一体" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "清单是插件打包目录的元数据载体" ;
+    cc:note_integrates_with "Plugin manifest can point to an alternate eval directory; run outputs and HTML report remain under the suite results location" ;
+    cc:rel_bundles cc:plugin_bundle ;
+    cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
 
 cc:sa_agent_definition a cc:Capability ;
     rdfs:label "子代理定义（prompt/frontmatter 字段集）" ;
@@ -31175,6 +31299,13 @@ cc:tool_enter_worktree a cc:Tool ;
     cc:note_integrates_with "进入 worktree 与计划 worktree 工具属同一 git 工作树链路" ;
     cc:rel_depends_on cc:cap_git_workflow ;
     cc:rel_integrates_with cc:tool_plan_worktree .
+
+cc:chan_channels a cc:Product ;
+    rdfs:label "Channels 事件接入通道" ;
+    rdfs:comment "Telegram/Discord/iMessage/Webhook 等外部事件推入会话" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_connects_via "外部事件通道经标准接入推入会话；与 MCP 事件接入对齐" ;
+    cc:rel_connects_via cc:mcp_protocol .
 
 cc:cli_cmd_auth_login a cc:Capability ;
     rdfs:label "claude auth login 登录命令（--email/--sso/--console）" ;
@@ -31800,13 +31931,6 @@ cc:feat_mods a cc:Capability ;
         cc:doc_prompt_library_related_workflows_practices_external_blog,
         cc:plugin_bundle .
 
-cc:plugin_marketplace a cc:Plugin ;
-    rdfs:label "插件市场 marketplace.json 目录仓库" ;
-    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_exposes "市场目录列出可安装插件条目" ;
-    cc:rel_exposes cc:plugin_bundle .
-
 cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
     rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
@@ -31825,6 +31949,13 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:plugin_marketplace a cc:Plugin ;
+    rdfs:label "插件市场 marketplace.json 目录仓库" ;
+    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_exposes "市场目录列出可安装插件条目" ;
+    cc:rel_exposes cc:plugin_bundle .
 
 cc:skill_workflow a cc:Skill ;
     rdfs:label "可复用技能工作流" ;
@@ -31904,6 +32035,7 @@ cc:Channel a owl:Class ;
         cc:chan_telegram,
         cc:chan_teleport,
         cc:cmd_install_slack_app,
+        cc:doc_channel_one_way_two_way_direction,
         cc:doc_channel_supported_channels,
         cc:doc_cross_session_cloud_machine_one_way_reply_boundary,
         cc:doc_cross_session_machine_transport,
@@ -32363,10 +32495,13 @@ cc:Plugin a owl:Class ;
         cc:doc_plugin_bin_directory_path_sandbox_boundary,
         cc:doc_plugin_component_supported_component_type_set,
         cc:doc_plugin_dependency_install_disable_uninstall,
+        cc:doc_plugin_enable_disable_scope_goal_state,
         cc:doc_plugin_eval_case_directory_prompt_grader_layout,
         cc:doc_plugin_eval_grader_types_cost_and_weights,
         cc:doc_plugin_install_scope_user_project_local,
         cc:doc_plugin_monitor_background_shell_lifecycle,
+        cc:doc_plugin_restore_set_as_aside_options,
+        cc:doc_plugin_uninstall_keep_data_boundary,
         cc:doc_plugin_workflow_namespaced_command,
         cc:doc_setting_append_plugins,
         cc:doc_setting_enabled_plugins,
@@ -32615,6 +32750,7 @@ cc:Surface a owl:Class ;
         cc:doc_artifact_artifacts_list_command_keys,
         cc:doc_artifact_owner_gallery_and_session_picker,
         cc:doc_chrome_default_enable,
+        cc:doc_chrome_extension_browser_automation,
         cc:doc_claude_code_interface_list,
         cc:doc_deep_link_open_parameters_prompt_inert_until_enter,
         cc:doc_desktop_app_quickstart,
@@ -32628,6 +32764,7 @@ cc:Surface a owl:Class ;
         cc:doc_platforms_integrations_overview,
         cc:doc_sdk_session_store_delete_session_operation,
         cc:doc_setting_worktree_desktop_location,
+        cc:doc_statusline_available_json_fields,
         cc:doc_statusline_config_fields_padding_refresh_hide_vim,
         cc:doc_statusline_shell_script_stdin_json,
         cc:doc_team_display_mode,
@@ -33196,6 +33333,7 @@ cc:Session a owl:Class ;
         cc:doc_checkpoint_mid_turn_message_no_own_checkpoint,
         cc:doc_checkpoint_rewound_messages_return_boundary,
         cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
+        cc:doc_cloud_environment_default_and_shared,
         cc:doc_cloud_session_per_task_session_and_branch,
         cc:doc_cloud_team_enterprise_quick_setup_toggle,
         cc:doc_cloud_web_quickstart_session,
@@ -33413,6 +33551,7 @@ cc:Tool a owl:Class ;
         cc:doc_jetbrains_file_reference_keyboard_shortcut,
         cc:doc_mcp_get_server_details_command,
         cc:doc_mcp_list_configured_servers_command,
+        cc:doc_plugin_init_scaffold_command,
         cc:doc_powershell_tool_enable_environment,
         cc:doc_sdk_custom_tool_annotation_and_access_policy,
         cc:doc_sdk_custom_tool_audio_block_sdk_difference,
@@ -33641,6 +33780,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_chrome_tools_plan_mode,
         cc:doc_computer_use_accessibility_permission,
         cc:doc_computer_use_app_approval_session,
+        cc:doc_computer_use_app_category_control_level,
         cc:doc_computer_use_single_session,
         cc:doc_cross_message_held_state,
         cc:doc_cross_session_container_wsl_host_unreachable,
@@ -33871,10 +34011,12 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_auth_api_key_helper_timing_boundary,
         cc:doc_auto_mode_trusted_infrastructure_boundary_slots,
         cc:doc_channel_inbound_sender_identity_gate,
+        cc:doc_channel_notification_silent_drop_policy,
         cc:doc_channel_plugin_marketplace_allowlist_boundary,
         cc:doc_channel_security_boundary,
         cc:doc_checkpoint_not_replacement_for_version_control,
         cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
+        cc:doc_cloud_environment_network_secret,
         cc:doc_cloud_github_proxy_credential_vm_boundary,
         cc:doc_cloud_session_settings_application,
         cc:doc_cloud_setup_script_network_access_level_boundary,
@@ -34344,6 +34486,8 @@ cc:Capability a owl:Class ;
         cc:doc_cache_ttl_control_resolution_order,
         cc:doc_cache_ttl_request_lifetime,
         cc:doc_channel_experimental_permission_capability_option,
+        cc:doc_channel_notification_order_grouped_delivery,
+        cc:doc_channel_server_instructions_context_string,
         cc:doc_chrome_prerequisites,
         cc:doc_claude_access_git_state,
         cc:doc_cli_system_prompt_customization_flags,
