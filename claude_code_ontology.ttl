@@ -25937,6 +25937,21 @@
     rdfs:comment "官方 changelog：scheduled 与 Run now 的例行任务可把数据保存到一个可编辑 Artifact 并重新发布该页面，无需再次询问；公开 Artifact、首次发布和删除仍会请求确认。边界：免询问只适用于例行任务上下文中的可编辑复用/重发布，不覆盖公开共享、首次发布或删除动作。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_self_hosted_session_token_decode_token_session_wrapper a :SecurityBoundary ;
+    rdfs:label "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly" ;
+    rdfs:comment "Official self-hosted identity documentation: a wrapper script running inside the session can use the runner binary's self-hosted-runner decode-token subcommand instead of a JWT library. The subcommand reads the token from a positional argument, CLAUDE_CODE_SESSION_ACCESS_TOKEN, or piped stdin, strips the sk-ant-cc- prefix, verifies the signature against the published JWKS, checks expiry, and prints claims as JSON. It performs signature and expiry checks only; it does not check iss, aud, or ccr:role, so those claims must be read from the printed JSON and compared explicitly when the wrapper makes an authorization decision." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_auto_mode_classifier_config_scope_files a :SecurityBoundary ;
+    rdfs:label "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded" ;
+    rdfs:comment "Official auto-mode configuration documentation: the classifier reads autoMode from ~/.claude/settings.json for one developer, organization-wide managed settings for trusted infrastructure distributed to all developers, and inline JSON supplied through the --settings flag or Agent SDK for per-invocation automation. It does not read autoMode from project .claude/settings.json or .claude/settings.local.json, because a checked-in repository or build step could otherwise inject allow rules. Entries from each scope combine; a developer can extend environment, allow, soft_deny and hard_deny but cannot remove entries supplied by managed settings. A developer-added allow entry can override an organization soft_deny entry, so this combination is additive rather than a hard policy boundary." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier a :SecurityBoundary ;
+    rdfs:label "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction" ;
+    rdfs:comment "Official auto-mode configuration documentation: permissions.ask rules such as Bash(git push *) and Bash(gh pr create *) are evaluated before the classifier, so a matching command prompts for a human checkpoint and the classifier cannot auto-approve it. permissions.deny blocks before the classifier is consulted; neither the classifier nor user intent can override it. A one-off boundary stated only in conversation can be blocked by the classifier while reviewed, but it may be lost if context compaction removes the message that stated it; an ask or deny rule should be used when the boundary must persist." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -57565,3 +57580,39 @@
 
 :class:PermissionBoundary :instance_of :entry_2_1_332_routine_editable_artifact_republish_without_ask ;
     :relationNote "TBox class membership edge" .
+
+:doc_self_hosted_session_token_decode_token_session_wrapper :constrained_by :doc_self_hosted_session_token_verification_audience_role_expiry ;
+    :relationNote "wrapper decoder sits under the same prefix, signature, issuer, audience, role and expiry verification checklist" .
+
+:doc_self_hosted_session_token_decode_token_session_wrapper :integrates_with :doc_self_hosted_session_access_token_jwt_identity_boundary ;
+    :relationNote "decode-token operates on the session access token presented as a bearer credential" .
+
+:doc_self_hosted_session_token_decode_token_session_wrapper :integrates_with :doc_self_hosted_session_token_claims_reference ;
+    :relationNote "issuer, audience and role decisions rely on claims printed after the decoder runs" .
+
+:doc_auto_mode_classifier_config_scope_files :constrained_by :cli_cmd_auto_mode_defaults ;
+    :relationNote "config scope applies to the auto-mode classifier defaults and effective configuration" .
+
+:doc_auto_mode_classifier_config_scope_files :integrates_with :settings_user ;
+    :relationNote "personal trusted infrastructure entries come from the developer user settings file" .
+
+:doc_auto_mode_classifier_config_scope_files :integrates_with :settings_managed ;
+    :relationNote "organization-wide trusted infrastructure entries come from managed settings" .
+
+:doc_auto_mode_classifier_config_scope_files :integrates_with :doc_settings_command_line_settings_session_override ;
+    :relationNote "inline JSON from the --settings flag or Agent SDK provides per-invocation overrides" .
+
+:doc_auto_mode_classifier_config_scope_files :constrained_by :doc_auto_mode_trusted_infrastructure_boundary_slots ;
+    :relationNote "scope rules govern where trusted-infrastructure slots may be configured" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier :constrained_by :setting_permissions_ask_rule_list ;
+    :relationNote "ask rules define the human checkpoint evaluated before the classifier" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier :integrates_with :perm_rule_deny ;
+    :relationNote "deny rules block before the classifier and cannot be overridden by classifier intent" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier :integrates_with :doc_sdk_permissions_page ;
+    :relationNote "rule ordering follows the SDK and CLI permissions evaluation flow" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier :constrained_by :doc_auto_mode_trusted_infrastructure_boundary_slots ;
+    :relationNote "checkpoint rules protect the same internal/external trust boundary modeled by autoMode.environment" .

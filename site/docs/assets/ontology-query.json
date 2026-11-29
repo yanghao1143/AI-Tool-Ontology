@@ -72603,6 +72603,48 @@
         "topic": "routine-editable-artifact-republish-approval-boundary",
         "boundary": "No-ask scope applies to editable artifact reuse/republish in a routine run; public sharing, first publish and deletion still require approval."
       }
+    },
+    {
+      "id": "doc_self_hosted_session_token_decode_token_session_wrapper",
+      "class": "SecurityBoundary",
+      "label": "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official self-hosted identity documentation: a wrapper script running inside the session can use the runner binary's self-hosted-runner decode-token subcommand instead of a JWT library. The subcommand reads the token from a positional argument, CLAUDE_CODE_SESSION_ACCESS_TOKEN, or piped stdin, strips the sk-ant-cc- prefix, verifies the signature against the published JWKS, checks expiry, and prints claims as JSON. It performs signature and expiry checks only; it does not check iss, aud, or ccr:role, so those claims must be read from the printed JSON and compared explicitly when the wrapper makes an authorization decision.",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-identity"
+      ],
+      "attributes": {
+        "topic": "self-hosted-session-token-verification",
+        "boundary": "two verification locations: external service verifies cryptographically; in-session wrapper decoder covers signature and expiry only; token proves session/environment issuance, not which runner process presents it"
+      }
+    },
+    {
+      "id": "doc_auto_mode_classifier_config_scope_files",
+      "class": "SecurityBoundary",
+      "label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official auto-mode configuration documentation: the classifier reads autoMode from ~/.claude/settings.json for one developer, organization-wide managed settings for trusted infrastructure distributed to all developers, and inline JSON supplied through the --settings flag or Agent SDK for per-invocation automation. It does not read autoMode from project .claude/settings.json or .claude/settings.local.json, because a checked-in repository or build step could otherwise inject allow rules. Entries from each scope combine; a developer can extend environment, allow, soft_deny and hard_deny but cannot remove entries supplied by managed settings. A developer-added allow entry can override an organization soft_deny entry, so this combination is additive rather than a hard policy boundary.",
+      "sources": [
+        "https://code.claude.com/docs/en/auto-mode-config"
+      ],
+      "attributes": {
+        "topic": "auto-mode-classifier-configuration-scope",
+        "boundary": "configuration scope and combination rules; classifier remains a second gate after the permissions system"
+      }
+    },
+    {
+      "id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "class": "SecurityBoundary",
+      "label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official auto-mode configuration documentation: permissions.ask rules such as Bash(git push *) and Bash(gh pr create *) are evaluated before the classifier, so a matching command prompts for a human checkpoint and the classifier cannot auto-approve it. permissions.deny blocks before the classifier is consulted; neither the classifier nor user intent can override it. A one-off boundary stated only in conversation can be blocked by the classifier while reviewed, but it may be lost if context compaction removes the message that stated it; an ask or deny rule should be used when the boundary must persist.",
+      "sources": [
+        "https://code.claude.com/docs/en/auto-mode-config"
+      ],
+      "attributes": {
+        "topic": "auto-mode-permission-rule-order",
+        "boundary": "ask/deny ordering relative to the classifier and compaction persistence of an informal conversation boundary"
+      }
     }
   ],
   "relations": [
@@ -167504,6 +167546,114 @@
       "target_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
       "target_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
       "channel_or_note": "TBox class membership edge"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_decode_token_session_wrapper",
+      "source_label": "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_self_hosted_session_token_verification_audience_role_expiry",
+      "target_label": "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry",
+      "channel_or_note": "wrapper decoder sits under the same prefix, signature, issuer, audience, role and expiry verification checklist"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_decode_token_session_wrapper",
+      "source_label": "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_self_hosted_session_access_token_jwt_identity_boundary",
+      "target_label": "Self-hosted session JWT identifies session/environment/creator; does not identify presenting process",
+      "channel_or_note": "decode-token operates on the session access token presented as a bearer credential"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_decode_token_session_wrapper",
+      "source_label": "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_self_hosted_session_token_claims_reference",
+      "target_label": "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明",
+      "channel_or_note": "issuer, audience and role decisions rely on claims printed after the decoder runs"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "cli_cmd_auto_mode_defaults",
+      "target_label": "claude auto-mode defaults 内置分类规则导出",
+      "channel_or_note": "config scope applies to the auto-mode classifier defaults and effective configuration"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_user",
+      "target_label": "用户级用户设置文件 ~/.claude/settings.json",
+      "channel_or_note": "personal trusted infrastructure entries come from the developer user settings file"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "channel_or_note": "organization-wide trusted infrastructure entries come from managed settings"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_settings_command_line_settings_session_override",
+      "target_label": "--settings session override sits below managed settings",
+      "channel_or_note": "inline JSON from the --settings flag or Agent SDK provides per-invocation overrides"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_auto_mode_trusted_infrastructure_boundary_slots",
+      "target_label": "autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary",
+      "channel_or_note": "scope rules govern where trusted-infrastructure slots may be configured"
+    },
+    {
+      "source_id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "source_label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "setting_permissions_ask_rule_list",
+      "target_label": "permissions.ask 强制确认的工具规则列表",
+      "channel_or_note": "ask rules define the human checkpoint evaluated before the classifier"
+    },
+    {
+      "source_id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "source_label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "perm_rule_deny",
+      "target_label": "Deny 权限规则（阻止调用）",
+      "channel_or_note": "deny rules block before the classifier and cannot be overridden by classifier intent"
+    },
+    {
+      "source_id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "source_label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_permissions_page",
+      "target_label": "Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary",
+      "channel_or_note": "rule ordering follows the SDK and CLI permissions evaluation flow"
+    },
+    {
+      "source_id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "source_label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_auto_mode_trusted_infrastructure_boundary_slots",
+      "target_label": "autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary",
+      "channel_or_note": "checkpoint rules protect the same internal/external trust boundary modeled by autoMode.environment"
     }
   ],
   "instance_relations": [
@@ -262405,6 +262555,114 @@
       "target_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
       "target_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
       "channel_or_note": "TBox class membership edge"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_decode_token_session_wrapper",
+      "source_label": "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_self_hosted_session_token_verification_audience_role_expiry",
+      "target_label": "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry",
+      "channel_or_note": "wrapper decoder sits under the same prefix, signature, issuer, audience, role and expiry verification checklist"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_decode_token_session_wrapper",
+      "source_label": "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_self_hosted_session_access_token_jwt_identity_boundary",
+      "target_label": "Self-hosted session JWT identifies session/environment/creator; does not identify presenting process",
+      "channel_or_note": "decode-token operates on the session access token presented as a bearer credential"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_decode_token_session_wrapper",
+      "source_label": "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_self_hosted_session_token_claims_reference",
+      "target_label": "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明",
+      "channel_or_note": "issuer, audience and role decisions rely on claims printed after the decoder runs"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "cli_cmd_auto_mode_defaults",
+      "target_label": "claude auto-mode defaults 内置分类规则导出",
+      "channel_or_note": "config scope applies to the auto-mode classifier defaults and effective configuration"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_user",
+      "target_label": "用户级用户设置文件 ~/.claude/settings.json",
+      "channel_or_note": "personal trusted infrastructure entries come from the developer user settings file"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "channel_or_note": "organization-wide trusted infrastructure entries come from managed settings"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_settings_command_line_settings_session_override",
+      "target_label": "--settings session override sits below managed settings",
+      "channel_or_note": "inline JSON from the --settings flag or Agent SDK provides per-invocation overrides"
+    },
+    {
+      "source_id": "doc_auto_mode_classifier_config_scope_files",
+      "source_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_auto_mode_trusted_infrastructure_boundary_slots",
+      "target_label": "autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary",
+      "channel_or_note": "scope rules govern where trusted-infrastructure slots may be configured"
+    },
+    {
+      "source_id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "source_label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "setting_permissions_ask_rule_list",
+      "target_label": "permissions.ask 强制确认的工具规则列表",
+      "channel_or_note": "ask rules define the human checkpoint evaluated before the classifier"
+    },
+    {
+      "source_id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "source_label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "perm_rule_deny",
+      "target_label": "Deny 权限规则（阻止调用）",
+      "channel_or_note": "deny rules block before the classifier and cannot be overridden by classifier intent"
+    },
+    {
+      "source_id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "source_label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_permissions_page",
+      "target_label": "Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary",
+      "channel_or_note": "rule ordering follows the SDK and CLI permissions evaluation flow"
+    },
+    {
+      "source_id": "doc_auto_mode_ask_checkpoint_rule_order_before_classifier",
+      "source_label": "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_auto_mode_trusted_infrastructure_boundary_slots",
+      "target_label": "autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary",
+      "channel_or_note": "checkpoint rules protect the same internal/external trust boundary modeled by autoMode.environment"
     }
   ],
   "derived_relations": [
@@ -269120,17 +269378,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5179,
-    "relations": 10543,
+    "instances": 5182,
+    "relations": 10555,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10031,
+    "warnings": 10051,
     "duplicate_relations": 0,
     "derived_relations": 553,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10031
+  "reasoner_warning_count": 10051
 }

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5179</strong> 个实例、<strong>10543</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5182</strong> 个实例、<strong>10555</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -18460,6 +18460,24 @@
 <td>Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens</td>
 <td>official-public-docs-derived</td>
 <td>The official hosting documentation states token cost usually exceeds container infrastructure cost by an order of magnitude or more. A minimally provisioned container runs roughly $0.05 per hour, while one long agent session can spend dollars in tokens. Per-session token accounting belongs to cost tracking; this entry separates infrastructure sizing from authoritative billing, which remains covered by the client-side estimate boundary.</td>
+</tr>
+<tr>
+<td>doc_self_hosted_session_token_decode_token_session_wrapper</td>
+<td>Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly</td>
+<td>official-public-docs-derived</td>
+<td>Official self-hosted identity documentation: a wrapper script running inside the session can use the runner binary's self-hosted-runner decode-token subcommand instead of a JWT library. The subcommand reads the token from a positional argument, CLAUDE_CODE_SESSION_ACCESS_TOKEN, or piped stdin, strips the sk-ant-cc- prefix, verifies the signature against the published JWKS, checks expiry, and prints claims as JSON. It performs signature and expiry checks only; it does not check iss, aud, or ccr:role, so those claims must be read from the printed JSON and compared explicitly when the wrapper makes an authorization decision.</td>
+</tr>
+<tr>
+<td>doc_auto_mode_classifier_config_scope_files</td>
+<td>Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded</td>
+<td>official-public-docs-derived</td>
+<td>Official auto-mode configuration documentation: the classifier reads autoMode from ~/.claude/settings.json for one developer, organization-wide managed settings for trusted infrastructure distributed to all developers, and inline JSON supplied through the --settings flag or Agent SDK for per-invocation automation. It does not read autoMode from project .claude/settings.json or .claude/settings.local.json, because a checked-in repository or build step could otherwise inject allow rules. Entries from each scope combine; a developer can extend environment, allow, soft_deny and hard_deny but cannot remove entries supplied by managed settings. A developer-added allow entry can override an organization soft_deny entry, so this combination is additive rather than a hard policy boundary.</td>
+</tr>
+<tr>
+<td>doc_auto_mode_ask_checkpoint_rule_order_before_classifier</td>
+<td>Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction</td>
+<td>official-public-docs-derived</td>
+<td>Official auto-mode configuration documentation: permissions.ask rules such as Bash(git push *) and Bash(gh pr create *) are evaluated before the classifier, so a matching command prompts for a human checkpoint and the classifier cannot auto-approve it. permissions.deny blocks before the classifier is consulted; neither the classifier nor user intent can override it. A one-off boundary stated only in conversation can be blocked by the classifier while reviewed, but it may be lost if context compaction removes the message that stated it; an ask or deny rule should be used when the boundary must persist.</td>
 </tr>
 </tbody>
 </table>
@@ -92326,6 +92344,78 @@
 <td>归类为</td>
 <td>定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认</td>
 <td>TBox class membership edge</td>
+</tr>
+<tr>
+<td>Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly</td>
+<td>受边界约束</td>
+<td>Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry</td>
+<td>wrapper decoder sits under the same prefix, signature, issuer, audience, role and expiry verification checklist</td>
+</tr>
+<tr>
+<td>Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly</td>
+<td>集成</td>
+<td>Self-hosted session JWT identifies session/environment/creator; does not identify presenting process</td>
+<td>decode-token operates on the session access token presented as a bearer credential</td>
+</tr>
+<tr>
+<td>Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly</td>
+<td>集成</td>
+<td>自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明</td>
+<td>issuer, audience and role decisions rely on claims printed after the decoder runs</td>
+</tr>
+<tr>
+<td>Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded</td>
+<td>受边界约束</td>
+<td>claude auto-mode defaults 内置分类规则导出</td>
+<td>config scope applies to the auto-mode classifier defaults and effective configuration</td>
+</tr>
+<tr>
+<td>Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded</td>
+<td>集成</td>
+<td>用户级用户设置文件 ~/.claude/settings.json</td>
+<td>personal trusted infrastructure entries come from the developer user settings file</td>
+</tr>
+<tr>
+<td>Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded</td>
+<td>集成</td>
+<td>托管设置 managed-settings.json / MDM / 控制台</td>
+<td>organization-wide trusted infrastructure entries come from managed settings</td>
+</tr>
+<tr>
+<td>Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded</td>
+<td>集成</td>
+<td>--settings session override sits below managed settings</td>
+<td>inline JSON from the --settings flag or Agent SDK provides per-invocation overrides</td>
+</tr>
+<tr>
+<td>Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded</td>
+<td>受边界约束</td>
+<td>autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary</td>
+<td>scope rules govern where trusted-infrastructure slots may be configured</td>
+</tr>
+<tr>
+<td>Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction</td>
+<td>受边界约束</td>
+<td>permissions.ask 强制确认的工具规则列表</td>
+<td>ask rules define the human checkpoint evaluated before the classifier</td>
+</tr>
+<tr>
+<td>Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction</td>
+<td>集成</td>
+<td>Deny 权限规则（阻止调用）</td>
+<td>deny rules block before the classifier and cannot be overridden by classifier intent</td>
+</tr>
+<tr>
+<td>Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction</td>
+<td>集成</td>
+<td>Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary</td>
+<td>rule ordering follows the SDK and CLI permissions evaluation flow</td>
+</tr>
+<tr>
+<td>Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction</td>
+<td>受边界约束</td>
+<td>autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary</td>
+<td>checkpoint rules protect the same internal/external trust boundary modeled by autoMode.environment</td>
 </tr>
 </tbody>
 </table>

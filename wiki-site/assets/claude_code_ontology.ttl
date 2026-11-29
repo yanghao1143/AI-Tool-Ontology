@@ -25907,36 +25907,6 @@
     rdfs:comment "The official hosting documentation states token cost usually exceeds container infrastructure cost by an order of magnitude or more. A minimally provisioned container runs roughly $0.05 per hour, while one long agent session can spend dollars in tokens. Per-session token accounting belongs to cost tracking; this entry separates infrastructure sizing from authoritative billing, which remains covered by the client-side estimate boundary." ;
     :licenseStatus "official-public-docs-derived" .
 
-:doc_plugin_eval_case_fixture_context_block a :Capability ;
-    rdfs:label "Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state" ;
-    rdfs:comment "Official plugin-evals documentation: when a case needs more than a prompt, a case.yaml beside prompt.md carries a context block. scaffold_script names a Bash fixture script that runs as the user outside the agent sandbox and only when --scaffold is passed; history_file points to a .jsonl transcript continued as the next user turn; add_dirs lists fixture directories readable during the run. case.yaml also requires schema_version and name. Fixture setup keeps runs repeatable; project configuration written by the scaffold script is not loaded because runs are isolated." ;
-    :licenseStatus "official-public-docs-derived" .
-
-:doc_plugin_eval_mock_mcp_server_substitute_layout a :Tool ;
-    rdfs:label "Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant" ;
-    rdfs:comment "Official plugin-evals documentation: a plugin whose skills call MCP tools can be evaluated without the real service. One Markdown mock file per tool sits under evals/mocks/<server>/<tool>.md for the suite, or under a case-local mocks/ directory. Claude Code registers the substitute under the server's own name; a mocked tool answers from the file and is allowed without an --allow-tools grant, while a tool with no mock file is unavailable. The plugin's real MCP servers do not start unless a real-server flag is passed." ;
-    :licenseStatus "official-public-docs-derived" .
-
-:doc_plugin_eval_mock_expect_error_agent_type_input_assertion a :Capability ;
-    rdfs:label "Eval MCP mock controls: expect guards input, error:true returns a tool error, type:agent answers through the judge model under a four-times-max-turns shared budget" ;
-    rdfs:comment "Official plugin-evals documentation: a mock file's expect block guards the call input; a violating call aborts the run with score 0 and records why. error:true returns the body as a tool error instead of a normal answer. type:agent makes the judge model answer as the server from the body instructions. Agent mocks share one per-run budget of four times the case's max_turns; a call past that budget aborts the run with score 0. Mock files may substitute call input fields and referenced fixture file contents." ;
-    :licenseStatus "official-public-docs-derived" .
-
-:doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off a :Capability ;
-    rdfs:label "Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server" ;
-    rdfs:comment "Official plugin-evals documentation: --allow-real-servers starts the real process for each server that has no mock, keeping mocked tools answering from their files. --mocks off ignores the mocks/ directory entirely and starts every server the plugin declares. Either way real MCP processes run as the user outside the run sandbox, and their tools need a named --allow-tools grant; mocked MCP tools need no grant. Real-server selection is a test-isolation control, not a production deployment description." ;
-    :licenseStatus "official-public-docs-derived" .
-
-:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted a :Skill ;
-    rdfs:label "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存" ;
-    rdfs:comment "官方 changelog：写入或编辑同步到 claude.ai 的 account-skills 文件夹内文件时，工具结果会说明该改动没有保存到账号，并给出保存到账号的路径。边界：本地文件系统改动不等于账号侧同步持久化；账号技能同步、组织开关与权限规则仍是独立边界。" ;
-    :licenseStatus "official-public-docs-derived" .
-
-:entry_2_1_332_routine_editable_artifact_republish_without_ask a :PermissionBoundary ;
-    rdfs:label "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认" ;
-    rdfs:comment "官方 changelog：scheduled 与 Run now 的例行任务可把数据保存到一个可编辑 Artifact 并重新发布该页面，无需再次询问；公开 Artifact、首次发布和删除仍会请求确认。边界：免询问只适用于例行任务上下文中的可编辑复用/重发布，不覆盖公开共享、首次发布或删除动作。" ;
-    :licenseStatus "official-public-docs-derived" .
-
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -57505,63 +57475,3 @@
 
 :doc_sdk_hosting_token_cost_dominates_container_infrastructure :integrates_with :doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor ;
     :relationNote "container resource sizing sits alongside token-cost dominance" .
-
-:doc_plugin_eval_case_fixture_context_block :integrates_with :doc_plugin_eval_case_directory_prompt_grader_layout ;
-    :relationNote "case.yaml fixture context belongs to the eval case directory layout" .
-
-:doc_plugin_eval_case_fixture_context_block :integrates_with :doc_plugin_eval_suite_isolated_noneductive_session ;
-    :relationNote "fixture state seeds the fresh isolated non-interactive eval session" .
-
-:doc_plugin_eval_case_fixture_context_block :depends_on :feat_plugin_eval ;
-    :relationNote "fixture context block is a feature of the plugin eval runner" .
-
-:doc_plugin_eval_mock_mcp_server_substitute_layout :integrates_with :feat_plugin_eval ;
-    :relationNote "MCP substitute mocks are part of the plugin eval runner" .
-
-:doc_plugin_eval_mock_mcp_server_substitute_layout :integrates_with :doc_plugin_eval_case_fixture_context_block ;
-    :relationNote "mock files are case-level fixture resources alongside scaffold and history setup" .
-
-:doc_plugin_eval_mock_mcp_server_substitute_layout :connects_via :mcp_protocol ;
-    :relationNote "the substitute stands in for an MCP server connection" .
-
-:doc_plugin_eval_mock_expect_error_agent_type_input_assertion :integrates_with :doc_plugin_eval_mock_mcp_server_substitute_layout ;
-    :relationNote "expect/error/agent-type controls apply to the MCP mock file" .
-
-:doc_plugin_eval_mock_expect_error_agent_type_input_assertion :integrates_with :doc_plugin_eval_case_fixture_context_block ;
-    :relationNote "mock assertions share the repeatable case fixture model" .
-
-:doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off :integrates_with :doc_plugin_eval_mock_mcp_server_substitute_layout ;
-    :relationNote "real-server flags determine which mocked substitute servers are bypassed" .
-
-:doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off :depends_on :feat_plugin_eval ;
-    :relationNote "real-server flags are command options of the plugin eval runner" .
-
-:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted :integrates_with :improve_synced_skill_short_name_menu_display ;
-    :relationNote "result note appears alongside claude.ai synced skill presentation" .
-
-:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted :depends_on :tool_edit ;
-    :relationNote "Edit result reports account-sync persistence boundary" .
-
-:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted :depends_on :tool_write ;
-    :relationNote "Write result reports account-sync persistence boundary" .
-
-:entry_2_1_332_routine_editable_artifact_republish_without_ask :depends_on :doc_routine_run_now_manage_list_update_cli ;
-    :relationNote "approval boundary applies to scheduled and Run now routine runs" .
-
-:entry_2_1_332_routine_editable_artifact_republish_without_ask :constrained_by :doc_artifact_viewer_editor_role_and_conflict_republish ;
-    :relationNote "editable republish stays within artifact viewer/editor role and republish conflict rules" .
-
-:entry_2_1_332_routine_editable_artifact_republish_without_ask :integrates_with :tool_artifact ;
-    :relationNote "routine run saves and republishes the artifact page through the Artifact tool" .
-
-:feat_vscode_hooks_dialog :integrates_with :hook_lifecycle ;
-    :relationNote "dialog exposes lifecycle hooks registered across settings sources" .
-
-:feat_vscode_hooks_dialog :depends_on :surface_vscode ;
-    :relationNote "Hooks dialog is a VS Code command-menu surface" .
-
-:class:Skill :instance_of :entry_2_1_332_synced_account_skills_folder_local_write_not_persisted ;
-    :relationNote "TBox class membership edge" .
-
-:class:PermissionBoundary :instance_of :entry_2_1_332_routine_editable_artifact_republish_without_ask ;
-    :relationNote "TBox class membership edge" .
