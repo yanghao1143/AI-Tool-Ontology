@@ -32784,9 +32784,14 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 在 ChatGPT 内提供 Pro 订阅计划",
         "OpenAI 在 ChatGPT 内提供自定义 GPT 产品形态",
         "OpenAI 提供 Agents SDK。",
+        "OpenAI 提供 Audio API 接入面",
+        "OpenAI 提供 Batch API 接入面",
         "OpenAI 提供 Files API 接入面",
         "OpenAI 提供 Fine-tuning API 接入面",
         "OpenAI 提供 GPT/Codex 模型推理服务。",
+        "OpenAI 提供 Images API 接入面",
+        "OpenAI 提供 Models API 接入面",
+        "OpenAI 提供 Moderations API 接入面",
         "OpenAI 提供 o1 推理模型服务",
         "OpenAI 提供 o3 系列托管推理模型服务。",
         "OpenAI 提供 o4-mini 托管推理模型服务。",
@@ -32800,9 +32805,14 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 提供语音转文本模型服务",
         "嵌入模型服务" ;
     cc:rel_offers cc:api_openai_assistants,
+        cc:api_openai_audio,
+        cc:api_openai_batch,
         cc:api_openai_billing_usage,
         cc:api_openai_files,
         cc:api_openai_fine_tuning,
+        cc:api_openai_images,
+        cc:api_openai_models,
+        cc:api_openai_moderations,
         cc:api_openai_realtime,
         cc:model_openai_audio_transcription,
         cc:model_openai_audio_tts,
@@ -33270,6 +33280,32 @@ cc:api_model_studio_managed_agents a cc:APISurface ;
     cc:rel_integrates_with cc:client_sdk_dashscope_python ;
     cc:source "https://help.aliyun.com/en/model-studio/managed-agents-quickstart" .
 
+cc:api_openai_audio a cc:APISurface ;
+    rdfs:label "OpenAI Audio API（语音转写 / 翻译 / 文本转语音接入面）" ;
+    rdfs:comment "Audio API 聚合语音音频接入面：音频转写（transcriptions）输出文本，语音翻译（translations）将音频转为目标语言文本，文本转语音（speech）由 TTS 模型合成语音。音频模型服务与实时语音 Realtime API 分开标注；本接入面承载批处理式音频端点，不等于实时流式 WebSocket 通道。" ;
+    cc:attribute_endpoints "['/v1/audio/transcriptions', '/v1/audio/translations', '/v1/audio/speech']" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "Audio API 语音合成端点调用文本转语音模型服务",
+        "Audio API 转写端点调用语音识别模型服务" ;
+    cc:rel_integrates_with cc:model_openai_audio_transcription,
+        cc:model_openai_audio_tts ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/api-reference/audio",
+        "https://platform.openai.com/docs/introduction" .
+
+cc:api_openai_batch a cc:APISurface ;
+    rdfs:label "OpenAI Batch API（异步批量请求处理接入面）" ;
+    rdfs:comment "Batch API 将大批量请求打包为异步任务提交：请求在后台排队完成，输出经结果文件回收，计费与运行节奏区别于同步流式调用。批量任务复用 Chat Completions 与 Responses 请求格式；不承担实时语音、长连接流式或交互代理会话职责。" ;
+    cc:attribute_endpoint "/v1/batches" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "批量任务复用 Chat Completions 请求格式",
+        "批量任务复用 Responses API 请求格式" ;
+    cc:rel_integrates_with cc:proto_openai_chat_completions,
+        cc:proto_openai_responses ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/api-reference/batch",
+        "https://platform.openai.com/docs/introduction" .
+
 cc:api_openai_billing_usage a cc:APISurface ;
     rdfs:label "OpenAI Platform Billing 与用量管理面（组织计费 / 使用量 / 额度）" ;
     rdfs:comment "OpenAI Platform 面向开发者组织的计费与用量管理接入面：按项目查看粒度用量与成本、配置计费与用量告警、管理组织访问；与 ChatGPT 消费级工作区的套餐成员身份分开管理。官方平台企业级功能还包含 SSO/MFA、RBAC、数据驻留、IP 白名单与 mTLS 等管控项。" ;
@@ -33292,6 +33328,35 @@ cc:api_openai_files a cc:APISurface ;
     cc:rel_integrates_with cc:api_openai_assistants,
         cc:api_openai_fine_tuning ;
     cc:source "https://platform.openai.com/docs/api-reference/files",
+        "https://platform.openai.com/docs/introduction" .
+
+cc:api_openai_images a cc:APISurface ;
+    rdfs:label "OpenAI Images API（图像生成 / 编辑 / 变体接入面）" ;
+    rdfs:comment "Images API 通过 REST 端点暴露图像生成、图像编辑与变体操作：按提示词生成新图像，或基于输入图像与提示词产出编辑结果。图像由平台托管的图像生成模型服务完成；API 服务条款与开源模型权重授权分开标注，本接入面不开放模型权重下载。" ;
+    cc:attribute_endpoints "['/v1/images/generations', '/v1/images/edits', '/v1/images/variations']" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "Images API 由托管图像生成模型服务完成出图" ;
+    cc:rel_integrates_with cc:model_openai_image_generation ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/api-reference/images",
+        "https://platform.openai.com/docs/introduction" .
+
+cc:api_openai_models a cc:APISurface ;
+    rdfs:label "OpenAI Models API（模型列表与元数据检索接入面）" ;
+    rdfs:comment "Models API 列出当前可用模型，并按模型标识检索实例元数据（如归属方、可用权限）。该接入面只暴露目录与权限元数据，不提供模型权重、训练细节或离线下载；模型可用性以平台账户与组织权限为准。" ;
+    cc:attribute_endpoints "['/v1/models', '/v1/models/{model}']" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/api-reference/models",
+        "https://platform.openai.com/docs/introduction" .
+
+cc:api_openai_moderations a cc:APISurface ;
+    rdfs:label "OpenAI Moderations API（内容安全分类接入面）" ;
+    rdfs:comment "Moderations API 接收输入文本（及对应输入结构），返回模型对潜在违规内容的分类与类别标记，供应用在调用生成模型前做内容筛查。分类结果是平台内容策略下的信号，不替代应用自身的访问控制、人工复核或业务合规审查。" ;
+    cc:attribute_endpoint "/v1/moderations" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/api-reference/moderations",
         "https://platform.openai.com/docs/introduction" .
 
 cc:api_qwen_audio_realtime_websocket a cc:APISurface ;
@@ -39609,26 +39674,6 @@ cc:model_mistral a cc:ModelService ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:source "https://docs.mistral.ai/" .
 
-cc:model_openai_audio_transcription a cc:ModelService ;
-    rdfs:label "OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1）" ;
-    rdfs:comment "语音转文本模型族：新一代 gpt-4o-transcribe 与 gpt-4o-mini-transcribe 在词错率、语言识别与口音/噪声鲁棒性上优于原 Whisper；legacy whisper-1 经 transcriptions 与 translations 端点调用，不支持流式转写；持续输入音频流转写由 Realtime 转写模型承担。模型服务与开放分发的 Whisper 开源代码仓库分开标注。" ;
-    cc:attribute_endpoints "['/v1/audio/transcriptions', '/v1/audio/translations']" ;
-    cc:attribute_legacy_model "whisper-1" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_integrates_with "持续音频流转写与 Realtime API 实时语音能力衔接" ;
-    cc:rel_integrates_with cc:api_openai_realtime ;
-    cc:source "https://help.openai.com/articles/7031512-audio-api-faq",
-        "https://openai.com/index/introducing-next-generation-audio-models/" .
-
-cc:model_openai_audio_tts a cc:ModelService ;
-    rdfs:label "OpenAI Text-to-Speech Model（gpt-4o-mini-tts）" ;
-    rdfs:comment "文本转语音模型 gpt-4o-mini-tts，经 speech（/v1/audio/speech）端点合成语音；开发者可通过指令控制说话方式（语气、风格），输出仅限人工预设音色并受平台监控。属托管音频模型服务，与 Realtime API 实时语音模型族区分。" ;
-    cc:attribute_endpoint "/v1/audio/speech" ;
-    cc:attribute_model "gpt-4o-mini-tts" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://openai.com/index/introducing-next-generation-audio-models/",
-        "https://platform.openai.com/docs/introduction" .
-
 cc:model_openai_gpt_oss a cc:ModelService ;
     rdfs:label "OpenAI gpt-oss Open-Weight Reasoning Models" ;
     rdfs:comment "gpt-oss-120b 与 gpt-oss-20b 是开放权重 MoE 推理模型，兼容 Responses API，支持指令跟随、函数调用、网页搜索/Python 工具、可调节推理强度、完整 CoT 与结构化输出；可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。" ;
@@ -39641,15 +39686,6 @@ cc:model_openai_gpt_oss a cc:ModelService ;
     cc:rel_exposes_surface cc:proto_openai_responses ;
     cc:source "https://help.openai.com/en/articles/10208805-openai-open-weight-models-gpt-oss",
         "https://openai.com/index/introducing-gpt-oss/" .
-
-cc:model_openai_image_generation a cc:ModelService ;
-    rdfs:label "OpenAI Image Generation Model Service (DALL·E family)" ;
-    rdfs:comment "OpenAI 图像生成服务覆盖文生图、原图编辑与图像变体；平台 images 接口接受提示词与可选输入图像，返回 URL 或 base64 JSON。" ;
-    cc:attribute_exposed_capabilities "['text-to-image', 'image edit', 'image variation']" ;
-    cc:attribute_family "DALL·E" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
 
 cc:model_openai_o1_series a cc:ModelService ;
     rdfs:label "OpenAI o1 Reasoning Model Series（o1 / o1-pro 推理模型）" ;
@@ -41577,6 +41613,16 @@ cc:boundary_trademark a cc:SecurityBoundary ;
     rdfs:comment "自有产品不得命名为 Claude Code；使用官方允许的 Powered by Claude 表述。" ;
     cc:licenseStatus "boundary-or-capability-derived" .
 
+cc:cap_openai_structured_outputs a cc:Capability ;
+    rdfs:label "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）" ;
+    rdfs:comment "Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。" ;
+    cc:attribute_applies_to "['Chat Completions API', 'Responses API']" ;
+    cc:attribute_mode "json_schema strict" ;
+    cc:licenseStatus "official-hosted-api-tool" ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/guides/structured-outputs",
+        "https://platform.openai.com/docs/introduction" .
+
 cc:capability_qwen_function_calling a cc:Capability ;
     rdfs:label "Qwen Function Calling Tool-Calling Capability" ;
     rdfs:comment "Function Calling 允许 Qwen 模型在首轮调用返回外部工具的函数名与 JSON 入参；应用端执行工具后把结果回传，模型再综合生成回复。流程覆盖 Chat Completions 与 Responses API 两类接入面；Qwen 系列不支持把 tool_choice 强制设为 required。" ;
@@ -42834,6 +42880,26 @@ cc:mem_topic_file a cc:MemoryFile ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_auto_memory .
 
+cc:model_openai_audio_transcription a cc:ModelService ;
+    rdfs:label "OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1）" ;
+    rdfs:comment "语音转文本模型族：新一代 gpt-4o-transcribe 与 gpt-4o-mini-transcribe 在词错率、语言识别与口音/噪声鲁棒性上优于原 Whisper；legacy whisper-1 经 transcriptions 与 translations 端点调用，不支持流式转写；持续输入音频流转写由 Realtime 转写模型承担。模型服务与开放分发的 Whisper 开源代码仓库分开标注。" ;
+    cc:attribute_endpoints "['/v1/audio/transcriptions', '/v1/audio/translations']" ;
+    cc:attribute_legacy_model "whisper-1" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_integrates_with "持续音频流转写与 Realtime API 实时语音能力衔接" ;
+    cc:rel_integrates_with cc:api_openai_realtime ;
+    cc:source "https://help.openai.com/articles/7031512-audio-api-faq",
+        "https://openai.com/index/introducing-next-generation-audio-models/" .
+
+cc:model_openai_audio_tts a cc:ModelService ;
+    rdfs:label "OpenAI Text-to-Speech Model（gpt-4o-mini-tts）" ;
+    rdfs:comment "文本转语音模型 gpt-4o-mini-tts，经 speech（/v1/audio/speech）端点合成语音；开发者可通过指令控制说话方式（语气、风格），输出仅限人工预设音色并受平台监控。属托管音频模型服务，与 Realtime API 实时语音模型族区分。" ;
+    cc:attribute_endpoint "/v1/audio/speech" ;
+    cc:attribute_model "gpt-4o-mini-tts" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:source "https://openai.com/index/introducing-next-generation-audio-models/",
+        "https://platform.openai.com/docs/introduction" .
+
 cc:model_openai_embedding a cc:ModelService ;
     rdfs:label "OpenAI Embedding Model Service" ;
     rdfs:comment "OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。" ;
@@ -42856,6 +42922,15 @@ cc:model_openai_gpt5_series a cc:ModelService ;
         cc:proto_openai_responses ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/9624314-model-release-notes",
         "https://openai.com/index/introducing-gpt-5-for-developers/" .
+
+cc:model_openai_image_generation a cc:ModelService ;
+    rdfs:label "OpenAI Image Generation Model Service (DALL·E family)" ;
+    rdfs:comment "OpenAI 图像生成服务覆盖文生图、原图编辑与图像变体；平台 images 接口接受提示词与可选输入图像，返回 URL 或 base64 JSON。" ;
+    cc:attribute_exposed_capabilities "['text-to-image', 'image edit', 'image variation']" ;
+    cc:attribute_family "DALL·E" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
 
 cc:model_qwen_embedding_family a cc:ModelService ;
     rdfs:label "Qwen Embedding & Rerank Model Family (DashScope / Model Studio)" ;
@@ -45842,17 +45917,6 @@ cc:perm_auto a cc:PermissionMode ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:hook_permission .
 
-cc:proto_openai_chat_completions a cc:APISurface ;
-    rdfs:label "OpenAI Chat Completions Compatible Format" ;
-    rdfs:comment "对话补全兼容格式被多家模型服务用于复用 OpenAI SDK 与 HTTP 客户端；消息角色、内容、工具调用和流式响应是跨厂商建模字段。" ;
-    cc:attribute_common_fields "['model', 'messages', 'role', 'content', 'tools', 'stream', 'usage']" ;
-    cc:attribute_ecosystem_note "各厂商专有扩展参数必须记录在厂商条目，不能抽象为 OpenAI 标准语义。" ;
-    cc:attribute_surface_type "compatible API format" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:source "https://api-docs.deepseek.com/zh-cn/",
-        "https://cloud.tencent.com/document/product/1729/111007",
-        "https://platform.kimi.com/docs/api/overview" .
-
 cc:provider_mantle a cc:ModelService ;
     rdfs:label "Mantle 上游提供商（Amazon Bedrock Mantle 端点）" ;
     rdfs:comment "Claude apps 网关新增的 mantle 上游提供商，对应 Amazon Bedrock 的 Mantle 端点；2.1.283 新增" ;
@@ -45967,6 +46031,19 @@ cc:plugin_manifest a cc:Plugin ;
     cc:note_integrates_with "" ;
     cc:rel_bundles cc:plugin_bundle ;
     cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
+
+cc:proto_openai_chat_completions a cc:APISurface ;
+    rdfs:label "OpenAI Chat Completions Compatible Format" ;
+    rdfs:comment "对话补全兼容格式被多家模型服务用于复用 OpenAI SDK 与 HTTP 客户端；消息角色、内容、工具调用和流式响应是跨厂商建模字段。" ;
+    cc:attribute_common_fields "['model', 'messages', 'role', 'content', 'tools', 'stream', 'usage']" ;
+    cc:attribute_ecosystem_note "各厂商专有扩展参数必须记录在厂商条目，不能抽象为 OpenAI 标准语义。" ;
+    cc:attribute_surface_type "compatible API format" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_integrates_with "Chat Completions 支持 Strict JSON Schema 结构化输出" ;
+    cc:rel_integrates_with cc:cap_openai_structured_outputs ;
+    cc:source "https://api-docs.deepseek.com/zh-cn/",
+        "https://cloud.tencent.com/document/product/1729/111007",
+        "https://platform.kimi.com/docs/api/overview" .
 
 cc:session_transcript_storage a cc:MemoryFile ;
     rdfs:label "Transcript 存储位置与保留配置" ;
@@ -46288,18 +46365,6 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
         "https://google-gemini.github.io/gemini-cli/docs/" .
 
-cc:proto_openai_responses a cc:APISurface ;
-    rdfs:label "OpenAI Responses Compatible Format" ;
-    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
-    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
-    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
-    cc:attribute_surface_type "compatible API format" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:note_integrates_with "Responses API 接入面承载函数/工具调用流程" ;
-    cc:rel_integrates_with cc:cap_openai_function_calling ;
-    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
-        "https://platform.kimi.ai/docs/api/responses" .
-
 cc:session_branch a cc:Session ;
     rdfs:label "会话分支 Branch / Fork" ;
     rdfs:comment "/branch 或 --fork-session 复制对话历史；原会话保持不变，新分支独立会话 ID" ;
@@ -46351,6 +46416,20 @@ cc:perm_rule_deny a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:proto_openai_responses a cc:APISurface ;
+    rdfs:label "OpenAI Responses Compatible Format" ;
+    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
+    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
+    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
+    cc:attribute_surface_type "compatible API format" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_integrates_with "Responses API 接入面承载函数/工具调用流程",
+        "Responses API 支持 Strict JSON Schema 结构化输出" ;
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:cap_openai_structured_outputs ;
+    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
+        "https://platform.kimi.ai/docs/api/responses" .
 
 cc:set_model_settings a cc:Capability ;
     rdfs:label "modelSettings 分模型设置（与 effortLevel 联合解析）" ;
@@ -46581,28 +46660,6 @@ cc:tool_send_feedback a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
-cc:APISurface a owl:Class ;
-    rdfs:label "APISurface" ;
-    cc:rel_instance_of cc:api_dashscope_native_http,
-        cc:api_gemini_interactions,
-        cc:api_gemini_openai_compatible,
-        cc:api_model_studio_anthropic_compat,
-        cc:api_model_studio_managed_agents,
-        cc:api_openai_assistants,
-        cc:api_openai_billing_usage,
-        cc:api_openai_files,
-        cc:api_openai_fine_tuning,
-        cc:api_openai_realtime,
-        cc:api_qwen_audio_realtime_websocket,
-        cc:cli_flag_betas,
-        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
-        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
-        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
-        cc:proto_anthropic_messages,
-        cc:proto_openai_chat_completions,
-        cc:proto_openai_responses,
-        cc:surface_qwen_openai_compat_endpoint .
-
 cc:agent_sdk_typescript a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (TypeScript)" ;
     rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
@@ -46746,6 +46803,33 @@ cc:hook_session_start a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:entry_2_1_332_session_title ;
     cc:rel_integrates_with cc:session_transcript .
+
+cc:APISurface a owl:Class ;
+    rdfs:label "APISurface" ;
+    cc:rel_instance_of cc:api_dashscope_native_http,
+        cc:api_gemini_interactions,
+        cc:api_gemini_openai_compatible,
+        cc:api_model_studio_anthropic_compat,
+        cc:api_model_studio_managed_agents,
+        cc:api_openai_assistants,
+        cc:api_openai_audio,
+        cc:api_openai_batch,
+        cc:api_openai_billing_usage,
+        cc:api_openai_files,
+        cc:api_openai_fine_tuning,
+        cc:api_openai_images,
+        cc:api_openai_models,
+        cc:api_openai_moderations,
+        cc:api_openai_realtime,
+        cc:api_qwen_audio_realtime_websocket,
+        cc:cli_flag_betas,
+        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
+        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
+        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
+        cc:proto_anthropic_messages,
+        cc:proto_openai_chat_completions,
+        cc:proto_openai_responses,
+        cc:surface_qwen_openai_compat_endpoint .
 
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
@@ -50254,6 +50338,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_handoffs,
         cc:cap_openai_human_in_loop,
         cc:cap_openai_realtime_agents,
+        cc:cap_openai_structured_outputs,
         cc:cap_openai_tracing,
         cc:cap_openai_vector_stores,
         cc:cap_openai_voice_pipeline,

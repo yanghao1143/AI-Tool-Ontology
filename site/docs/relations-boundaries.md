@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4826** 个实例、**9616** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4832** 个实例、**9628** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2379,6 +2379,7 @@
 | doc_chrome_tab_group_close_lifecycle | Chrome 标签组会话结束关闭生命周期（Tab group close lifecycle） | official-public-docs-derived | 本地会话中扩展把浏览器任务标签归入与会话绑定的标签组：执行 /clear 会关闭标签组及打开页面，除非仍有跨 clear 存活的任务在运行；/resume、退出会话，或有存活任务时执行 /clear，则仅关闭只剩空新标签页的组，用户仍在阅读的页面保留。 |
 | doc_chrome_install_prompt_choices | Chrome 扩展安装提示三选项（Install extension / Not now / Don't ask again） | official-public-docs-derived | 交互会话未检测到扩展时弹出 “Claude wants to use your browser” 提示，每会话至多一次：Install extension 打开扩展安装页并引导设置，连接后在同会话启用浏览器工具；Not now 不带浏览器工具继续，后续会话可再问；Don't ask again 停止提示，仍可经 /chrome 设置。组织经 deniedMcpServers 阻断 claude-in-chrome，或 managed-mcp.json 未放行 Chrome 时，提示不出现。 |
 | doc_chrome_browser_compatibility | Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | official-public-docs-derived | 集成支持 Google Chrome 与 Microsoft Edge；也能检测扩展并在 Brave、Arc、Vivaldi、Opera 等其他 Chromium 系浏览器中建立连接；官方未列入兼容范围的浏览器不受支持。 |
+| cap_openai_structured_outputs | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | official-hosted-api-tool | Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。 |
 
 ## 安全与许可边界
 
@@ -14046,6 +14047,18 @@
 | Chrome 原生消息宿主配置文件（Native messaging host configuration） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
 | 项目设置内 CFC 开关被忽略边界（Project settings CFC ignored） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
 | Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| OpenAI | 提供 | OpenAI Images API（图像生成 / 编辑 / 变体接入面） | OpenAI 提供 Images API 接入面 |
+| OpenAI | 提供 | OpenAI Audio API（语音转写 / 翻译 / 文本转语音接入面） | OpenAI 提供 Audio API 接入面 |
+| OpenAI | 提供 | OpenAI Moderations API（内容安全分类接入面） | OpenAI 提供 Moderations API 接入面 |
+| OpenAI | 提供 | OpenAI Batch API（异步批量请求处理接入面） | OpenAI 提供 Batch API 接入面 |
+| OpenAI | 提供 | OpenAI Models API（模型列表与元数据检索接入面） | OpenAI 提供 Models API 接入面 |
+| OpenAI Images API（图像生成 / 编辑 / 变体接入面） | 集成 | OpenAI Image Generation Model Service (DALL·E family) | Images API 由托管图像生成模型服务完成出图 |
+| OpenAI Audio API（语音转写 / 翻译 / 文本转语音接入面） | 集成 | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | Audio API 转写端点调用语音识别模型服务 |
+| OpenAI Audio API（语音转写 / 翻译 / 文本转语音接入面） | 集成 | OpenAI Text-to-Speech Model（gpt-4o-mini-tts） | Audio API 语音合成端点调用文本转语音模型服务 |
+| OpenAI Batch API（异步批量请求处理接入面） | 集成 | OpenAI Chat Completions Compatible Format | 批量任务复用 Chat Completions 请求格式 |
+| OpenAI Batch API（异步批量请求处理接入面） | 集成 | OpenAI Responses Compatible Format | 批量任务复用 Responses API 请求格式 |
+| OpenAI Chat Completions Compatible Format | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Chat Completions 支持 Strict JSON Schema 结构化输出 |
+| OpenAI Responses Compatible Format | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Responses API 支持 Strict JSON Schema 结构化输出 |
 
 ## 边界规则
 

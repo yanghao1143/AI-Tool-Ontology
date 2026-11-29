@@ -4847,6 +4847,12 @@
 | doc_chrome_native_messaging_host_config | IntegrationArtifact | Chrome 原生消息宿主配置文件（Native messaging host configuration） | official-public-docs-derived | 首次启用 Chrome 集成时安装原生消息宿主配置文件，浏览器启动时读取；首次未检测到扩展需重启 Chrome 加载配置。连接提示标签页仅首次安装打开，后续切换构建或配置目录重写配置不会重新打开；各浏览器与操作系统路径独立（macOS/Linux 配置目录、Windows 注册表项）。 |
 | doc_chrome_project_settings_cfc_ignored | PermissionBoundary | 项目设置内 CFC 开关被忽略边界（Project settings CFC ignored） | official-public-docs-derived | 项目目录 .claude/settings.json 或 settings.local.json 的 env 中 CLAUDE_CODE_ENABLE_CFC=1 不被应用：检出的仓库不得连接本机浏览器；要启用须在 shell 启动 claude --chrome，或在提示中经 /chrome 设为默认开启；移除该行可消除对应警告。 |
 | doc_chrome_browser_compatibility | 核心能力 | Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | official-public-docs-derived | 集成支持 Google Chrome 与 Microsoft Edge；也能检测扩展并在 Brave、Arc、Vivaldi、Opera 等其他 Chromium 系浏览器中建立连接；官方未列入兼容范围的浏览器不受支持。 |
+| api_openai_images | APISurface | OpenAI Images API（图像生成 / 编辑 / 变体接入面） | proprietary-cloud-api-surface | Images API 通过 REST 端点暴露图像生成、图像编辑与变体操作：按提示词生成新图像，或基于输入图像与提示词产出编辑结果。图像由平台托管的图像生成模型服务完成；API 服务条款与开源模型权重授权分开标注，本接入面不开放模型权重下载。 |
+| api_openai_audio | APISurface | OpenAI Audio API（语音转写 / 翻译 / 文本转语音接入面） | proprietary-cloud-api-surface | Audio API 聚合语音音频接入面：音频转写（transcriptions）输出文本，语音翻译（translations）将音频转为目标语言文本，文本转语音（speech）由 TTS 模型合成语音。音频模型服务与实时语音 Realtime API 分开标注；本接入面承载批处理式音频端点，不等于实时流式 WebSocket 通道。 |
+| api_openai_moderations | APISurface | OpenAI Moderations API（内容安全分类接入面） | proprietary-cloud-api-surface | Moderations API 接收输入文本（及对应输入结构），返回模型对潜在违规内容的分类与类别标记，供应用在调用生成模型前做内容筛查。分类结果是平台内容策略下的信号，不替代应用自身的访问控制、人工复核或业务合规审查。 |
+| api_openai_batch | APISurface | OpenAI Batch API（异步批量请求处理接入面） | proprietary-cloud-api-surface | Batch API 将大批量请求打包为异步任务提交：请求在后台排队完成，输出经结果文件回收，计费与运行节奏区别于同步流式调用。批量任务复用 Chat Completions 与 Responses 请求格式；不承担实时语音、长连接流式或交互代理会话职责。 |
+| api_openai_models | APISurface | OpenAI Models API（模型列表与元数据检索接入面） | proprietary-cloud-api-surface | Models API 列出当前可用模型，并按模型标识检索实例元数据（如归属方、可用权限）。该接入面只暴露目录与权限元数据，不提供模型权重、训练细节或离线下载；模型可用性以平台账户与组织权限为准。 |
+| cap_openai_structured_outputs | 核心能力 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | official-hosted-api-tool | Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14468,6 +14474,18 @@
 | Chrome 原生消息宿主配置文件（Native messaging host configuration） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
 | 项目设置内 CFC 开关被忽略边界（Project settings CFC ignored） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
 | Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| OpenAI | offers | OpenAI Images API（图像生成 / 编辑 / 变体接入面） | OpenAI 提供 Images API 接入面 |
+| OpenAI | offers | OpenAI Audio API（语音转写 / 翻译 / 文本转语音接入面） | OpenAI 提供 Audio API 接入面 |
+| OpenAI | offers | OpenAI Moderations API（内容安全分类接入面） | OpenAI 提供 Moderations API 接入面 |
+| OpenAI | offers | OpenAI Batch API（异步批量请求处理接入面） | OpenAI 提供 Batch API 接入面 |
+| OpenAI | offers | OpenAI Models API（模型列表与元数据检索接入面） | OpenAI 提供 Models API 接入面 |
+| OpenAI Images API（图像生成 / 编辑 / 变体接入面） | 集成 | OpenAI Image Generation Model Service (DALL·E family) | Images API 由托管图像生成模型服务完成出图 |
+| OpenAI Audio API（语音转写 / 翻译 / 文本转语音接入面） | 集成 | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | Audio API 转写端点调用语音识别模型服务 |
+| OpenAI Audio API（语音转写 / 翻译 / 文本转语音接入面） | 集成 | OpenAI Text-to-Speech Model（gpt-4o-mini-tts） | Audio API 语音合成端点调用文本转语音模型服务 |
+| OpenAI Batch API（异步批量请求处理接入面） | 集成 | OpenAI Chat Completions Compatible Format | 批量任务复用 Chat Completions 请求格式 |
+| OpenAI Batch API（异步批量请求处理接入面） | 集成 | OpenAI Responses Compatible Format | 批量任务复用 Responses API 请求格式 |
+| OpenAI Chat Completions Compatible Format | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Chat Completions 支持 Strict JSON Schema 结构化输出 |
+| OpenAI Responses Compatible Format | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Responses API 支持 Strict JSON Schema 结构化输出 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
