@@ -2985,7 +2985,7 @@
 | model_qwen_image_family | Qwen Image Generation Family on Model Studio | proprietary-cloud-model-service | 阿里云百炼 Model Studio 托管的 Qwen 图像生成与编辑模型家族，官方模型列表覆盖 qwen-image-3.0-pro 等图像生成条目；文本或参考图像生成图像，并支持编辑与高分辨率输出。 |
 | model_qwen38_open_weights | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) | open-weight-apache-2.0 | QwenLM/Qwen3.8 仓库聚合 Qwen3.5、Qwen3.6 与最新 Qwen3.8 开放模型系列；Qwen3.8 是首个面向开放发布的 Qwen-Max 级别模型，覆盖编程、专业工作、研究与长程智能体任务。支持通过 reasoning_effort 调节推理深度，并通过 preserve_thinking 保留历史消息中的推理上下文；权重经 Hugging Face 与 ModelScope 分发。 |
 | doc_team_teammate_model_allowlist_substitution | Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | official-public-document-entry | 官方 Agent Teams 文档：队友候选模型先对照 availableModels 允许清单；家族别名（如 opus）在 Anthropic API 与 AWS Claude Platform 上可替代为清单允许的最新家族版本；提供厂商专属模型 ID 的通道不支持别名替代；被拦截的别名或无许可版本的家族回退到 lead 当前模型；若设置 CLAUDE_CODE_SUBAGENT_MODEL，先按同一规则尝试该模型。 |
-| model_qwen3guard | Qwen3Guard Multilingual Guardrail Model Series (QwenLM / Alibaba Cloud) | open-weight-guardrail-model-verify-license-per-model-card | Qwen3Guard 是阿里云 Qwen 团队发布的多语言安全护栏（guardrail）模型系列；本体仅记录官方公开模型系列定位与仓库关联，不收录未公开训练细节、内部判定规则或密钥常量。 |
+| model_qwen3guard | Qwen3Guard Multilingual Guardrail Model Series (QwenLM / Alibaba Cloud) | open-weight-apache-2.0 | Qwen3Guard 是 Qwen 家族的多语言安全护栏模型系列，基于 Qwen3 微调；包含 Gen（离线安全分类、标注与奖励场景）与 Stream（响应生成过程中的实时流式 token 级检测）两个变体，覆盖 0.6B、4B、8B 规模，用于提示与响应的安全分类。本体仅记录官方公开系列定位、变体与分发边界，不收录未公开训练数据细节、内部判定规则或密钥常量。 |
 
 ## 仓库/分发制品
 
@@ -3065,7 +3065,7 @@
 | repo_qwen_audio_github | QwenLM/Qwen-Audio Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen-Audio 是 Qwen-Audio 音频语言模型（语音理解与音频对话）的官方 GitHub 仓库，属于 Qwen-Audio 语音模型家族的早期开源权重发布材料；与本体中 Qwen-Audio 语音模型家族条目关联，云端托管调用走 Model Studio / DashScope，分开建模。 |
 | repo_qwen3_asr_toolkit_github | QwenLM/Qwen3-ASR-Toolkit Official GitHub Repository | open-source-sdk-mit-verify-repository | QwenLM/Qwen3-ASR-Toolkit 是官方 Python 工具包仓库，提供 Qwen3-ASR API 的并行高吞吐调用、健壮长音频转写与多采样率支持；与本体中 Qwen-Audio 语音模型家族及 Qwen3-ASR 开源仓库条目关联。 |
 | repo_qwen_cookbook_github | QwenLM/Qwen-Cookbook Official GitHub Repository | open-source-examples-repository-verify-license-per-file | QwenLM/Qwen-Cookbook 是 Qwen 官方开源示例与指南仓库，汇集代码片段、进阶用法与构建 Qwen 应用的操作 walkthrough；与本体中 Qwen-Agent 框架及 Qwen 模型系列条目关联，作为开发者示例制品记录。 |
-| repo_qwen3guard_github | QwenLM/Qwen3Guard Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3Guard 是 Qwen3Guard 多语言护栏模型系列的官方 GitHub 仓库，承载系列发布材料、说明与协作入口；仓库制品与本体中 Qwen3Guard 模型系列锚点关联。 |
+| repo_qwen3guard_github | QwenLM/Qwen3Guard Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen3Guard 是 Qwen3Guard 多语言护栏模型系列的官方 GitHub 仓库，承载系列发布材料、说明与协作入口；仓库制品与本体中 Qwen3Guard 模型系列锚点关联。 |
 | repo_qwen_image_21_github | QwenLM/Qwen-Image-2.1 Official GitHub Repository | open-source-repository-verify-license-per-model-card | QwenLM/Qwen-Image-2.1 是 Qwen 开放权重图像生成模型 2.1 版本的官方 GitHub 仓库；仓库与本体中 Qwen 图像模型家族条目关联，本地开放权重与云端托管 API 分开记录。 |
 
 ## Channel
