@@ -15132,6 +15132,71 @@
     rdfs:comment "Official SDK hooks documentation defines callbacks fired on agent events such as a tool being called, a tool returning, a subagent starting or stopping, idle state or execution stopping. Hooks are configured in the agent options hooks field; the page covers available events, matchers, callback inputs and outputs, asynchronous output, failure-blocking behavior and examples such as modifying tool input, adding context, blocking a tool, auto-approving specific tools, registering multiple hooks, filtering multi-tool matchers and tracking subagent activity. The entry records the public interception surface only." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_hook_timeout_budget a :HookEvent ;
+    rdfs:label "Agent SDK hook callback timeout: per-event default budgets, SessionEnd 1.5s budget and cancellation boundary" ;
+    rdfs:comment "Official SDK hooks documentation records that each callback runs under a matcher timeout in seconds; unset values use event defaults: 600 seconds for most events, 30 seconds for UserPromptSubmit, PreModelSwitch and PostModelSwitch, 10 seconds for MessageDisplay, and SessionEnd callbacks use the shorter 1.5-second SessionEnd timeout budget. On timeout Claude Code cancels the callback and discards output; event-specific handling blocks or continues as documented. The entry records only the public timeout budget and cancellation boundary, not internal scheduling or callback runtime internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_permission_prompts_none a :PermissionBoundary ;
+    rdfs:label "TypeScript SDK permissionPrompts: none: canUseTool callback skipped while PermissionRequest hook still decides" ;
+    rdfs:comment "Official SDK permissions documentation states that in the TypeScript SDK permissionPrompts: none prevents the canUseTool callback from being called at this evaluation step. A PermissionRequest hook still gets a chance to decide; if it does not decide, Claude Code denies the call. The option requires Claude Code v2.1.259 or later. This entry records the public callback-skip and hook fallback boundary, not hidden policy classification internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_can_use_tool_shadowed_warning a :PermissionBoundary ;
+    rdfs:label "canUseTool shadowed configuration warning: bypassPermissions approval-first order and plain allowedTools entries" ;
+    rdfs:comment "Official SDK permissions documentation records that when a canUseTool callback is supplied in a configuration expected to auto-approve before the callback, the SDK emits a one-time Node.js process warning at query construction, code CLAUDE_SDK_CAN_USE_TOOL_SHADOWED. Triggering configurations are permissionMode bypassPermissions, where tool calls are approved before canUseTool is consulted, and an allowedTools entry that names only a tool; plain allow rules still cannot approve calls the allow rule never approves. The entry records the public warning and evaluation-order boundary." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_hook_event_input_shared_fields a :HookEvent ;
+    rdfs:label "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields" ;
+    rdfs:comment "Official SDK hooks documentation states that all hook inputs share session_id, cwd and hook_event_name. agent_id and agent_type are populated when the hook fires inside a subagent; in TypeScript these fields are on the base hook input and available to every hook type, while in Python they are optional fields on PreToolUse, PostToolUse, PostToolUseFailure and related inputs. The entry records the shared event-input shape and subagent provenance boundary, not transcript storage or hidden session internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_hook_decision_priority a :HookEvent ;
+    rdfs:label "Multiple PreToolUse hook decisions: deny over defer over ask over allow priority" ;
+    rdfs:comment "Official SDK hooks documentation specifies that when multiple PreToolUse hooks return different decisions, deny takes priority over defer, which takes priority over ask, which takes priority over allow. This entry records only the public decision-precedence rule among matching hooks; it does not model hidden classifier decisions, internal message routing or tool policy storage." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_mcp_tool_matcher_naming a :Protocol ;
+    rdfs:label "MCP tool matcher naming pattern mcp__<server>__<action> for hook and tool filtering" ;
+    rdfs:comment "Official SDK hooks documentation records that MCP tools use the pattern mcp__<server>__<action>, where <server> is the key used in mcpServers configuration, following the documented tool naming convention. Tool hooks match this tool-name field, while Notification hooks match notification type. The entry records the public matcher naming boundary; server authentication, tool schema and MCP server internals remain separate evidence-backed records." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_skill_init_system_message a :PluginSkill ;
+    rdfs:label "SDK init system message: stream startup system subtype init exposes skills array and slash_commands" ;
+    rdfs:comment "Official SDK skills documentation states that near the start of the stream the SDK yields a system message with subtype init; the application checks its skills array to confirm skills loaded before Claude starts working. The same startup surface exposes available slash_commands. The entry records the public init system-message boundary for skill and command discovery, not message stream internals or hidden tool registration." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_skill_frontmatter_description_when_to_use a :PluginSkill ;
+    rdfs:label "SDK skill SKILL.md frontmatter: description or when_to_use marks a user-invocable listed skill" ;
+    rdfs:comment "Official SDK skills documentation records that the init skills array includes user-invocable skills defined with a description or when_to_use frontmatter field, alongside bundled skills included with Claude Code. A skill marked user-invocable: false in frontmatter still loads and remains available to Claude, but does not appear in this array. The entry records the public SKILL.md frontmatter listing condition and visibility boundary, not skill prompt composition or model invocation internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_skill_mcp_prompts_as_commands a :PluginSkill ;
+    rdfs:label "SDK MCP prompts exposed as session commands beside skill commands and bundled commands" ;
+    rdfs:comment "Official SDK skills documentation states that sessions configuring MCP servers can also expose MCP prompts as commands. The command surface differs in what backs each entry: built-in commands execute logic in the Claude Code process the SDK runs, bundled skills are prompt artifacts included with Claude Code, and MCP prompts are surfaced through configured MCP servers. Dispatch does not depend on the skills option. The entry records this public command/MCP-prompt boundary, not MCP prompt schema or server internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_examples_minimal_demo_repository a :RepositoryArtifact ;
+    rdfs:label "Agent SDK example entrypoints: Hello World minimal TypeScript project, claude-agent-sdk-demos applications and Claude Cookbook Python recipes" ;
+    rdfs:comment "Official SDK examples documentation routes complete runnable projects and guided recipes: the quickstart builds a first working TypeScript or Python bug-fixing agent; Hello World is a minimal TypeScript project to clone when starting from repo code; claude-agent-sdk-demos holds local-development demos from an email client to a multi-agent research system; and the Claude Cookbook Agent SDK series provides Python notebooks progressing from a one-liner research agent to multi-agent systems. This entry records only the public documentation-listed example entrypoints and their purpose, not inferred repository license or implementation detail." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_quickstart_prerequisites_runtime_account a :AgentSDK ;
+    rdfs:label "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and Anthropic account" ;
+    rdfs:comment "Official SDK quickstart documentation lists prerequisites as Node.js 18.14+ or Python 3.10+ and an Anthropic account. The setup creates a project folder, installs the Agent SDK package for the chosen language, creates a buggy sample file, and runs an agent that finds and fixes bugs. This entry records the public language runtime and account prerequisite boundary; model availability, hosted authentication and network policy remain governed by the selected deployment path." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_websearch_allowed_tool_option a :Tool ;
+    rdfs:label "WebSearch allowed-tool quickstart option: permitted tool list plus acceptEdits permission mode example" ;
+    rdfs:comment "Official SDK quickstart customization documentation shows adding web search capability through allowed_tools / allowedTools listing Read, Edit, Glob and WebSearch, with permission_mode / permissionMode set to acceptEdits. This entry records the public WebSearch tool-option example and its accompanying permission-mode boundary; search domain allow/deny policy, fetched source content and tool result handling are separate evidence-backed records." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_loop_orchestration_stream_retries_context a :AgentSDK ;
+    rdfs:label "Agent SDK loop stream: reasoning, tool call, result and final outcome messages; SDK orchestration, tool execution, context management and retries" ;
+    rdfs:comment "Official SDK quickstart documentation describes each async stream iteration as Claude reasoning, calling a tool, observing a result and deciding the next action; each iteration yields a message for reasoning, a tool call, a tool result or the final outcome. The SDK handles orchestration, tool execution, context management and retries, so the application consumes the stream; the loop ends when the task finishes or hits an error. The entry records this public loop, stream and retry boundary, not internal model reasoning, context storage or retry policy internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -30824,3 +30889,42 @@
 
 :sdk_external_tools_mcp :connects_via :doc_sdk_external_mcp_page ;
     :relationNote "SDK external-tool capability references the SDK-facing MCP configuration, transport, permission, tool-search and authentication boundary." .
+
+:sdk_cap_hooks :integrates_with :doc_hook_timeout_budget ;
+    :relationNote "SDK hook capability mounts the documented callback timeout budgets, SessionEnd budget and cancellation boundary." .
+
+:sdk_cap_hooks :integrates_with :doc_sdk_hook_event_input_shared_fields ;
+    :relationNote "SDK hook capability mounts the shared session, cwd, event-name and subagent provenance input fields." .
+
+:sdk_cap_hooks :integrates_with :doc_sdk_hook_decision_priority ;
+    :relationNote "SDK hook capability mounts the documented deny/defer/ask/allow precedence among matching PreToolUse hooks." .
+
+:sdk_external_tools_mcp :connects_via :doc_sdk_mcp_tool_matcher_naming ;
+    :relationNote "SDK external MCP capability references the public mcp__server__action tool-name pattern used by hook matchers." .
+
+:sdk_cap_permissions :integrates_with :doc_sdk_permission_prompts_none ;
+    :relationNote "SDK permission capability mounts the permissionPrompts none callback-skip and PermissionRequest hook fallback boundary." .
+
+:sdk_cap_permissions :integrates_with :doc_sdk_can_use_tool_shadowed_warning ;
+    :relationNote "SDK permission capability mounts the canUseTool shadowed warning and approval-first evaluation-order boundary." .
+
+:sdk_cap_skills_memory :integrates_with :doc_sdk_skill_init_system_message ;
+    :relationNote "SDK skill capability mounts the startup init system message surface exposing skills and slash commands." .
+
+:sdk_cap_skills_memory :integrates_with :doc_sdk_skill_frontmatter_description_when_to_use ;
+    :relationNote "SDK skill capability mounts the description/when_to_use frontmatter listing and user-invocable visibility boundary." .
+
+:sdk_cap_skills_memory :integrates_with :doc_sdk_skill_mcp_prompts_as_commands ;
+    :relationNote "SDK skill capability links the MCP prompt command surface to the session skill and built-in command documentation." .
+
+:sdk_cap_builtin_tools :integrates_with :doc_sdk_examples_minimal_demo_repository ;
+    :relationNote "SDK built-in tool and quickstart capability references the official minimal demo, demo repository and Cookbook example entrypoints." .
+
+:sdk_cap_builtin_tools :integrates_with :doc_sdk_quickstart_prerequisites_runtime_account ;
+    :relationNote "SDK quickstart capability records the Node.js/Python runtime and Anthropic account prerequisites." .
+
+:sdk_cap_builtin_tools :integrates_with :doc_sdk_websearch_allowed_tool_option ;
+    :relationNote "SDK tool-permission capability records the WebSearch allowed-tool listing example with its acceptEdits permission-mode boundary." .
+
+:sdk_cap_builtin_tools :integrates_with :doc_sdk_loop_orchestration_stream_retries_context ;
+    :relationNote "SDK agent-loop capability mounts the streamed message boundary and documented orchestration, tool execution, context-management and retry responsibilities." .

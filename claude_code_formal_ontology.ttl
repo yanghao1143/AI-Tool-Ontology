@@ -16335,17 +16335,25 @@ cc:sdk_cap_builtin_tools a cc:AgentSDK ;
     rdfs:comment "Agent SDK 向嵌入应用暴露 Read/Write/Edit/Bash/Web 等内置工具；与 CLI 同一套工具集" ;
     cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_integrates_with "Python SDK 暴露内置工具集",
+        "SDK agent-loop capability mounts the streamed message boundary and documented orchestration, tool execution, context-management and retry responsibilities.",
+        "SDK built-in tool and quickstart capability references the official minimal demo, demo repository and Cookbook example entrypoints.",
         "SDK built-in tool capability references SDK demos, recipes and reference implementations.",
         "SDK built-in tool capability references the Agent SDK overview and comparison surface.",
         "SDK built-in tool capability references the autonomous agent loop and tool-execution cycle.",
         "SDK built-in tool capability references the quickstart first-agent workflow.",
+        "SDK quickstart capability records the Node.js/Python runtime and Anthropic account prerequisites.",
+        "SDK tool-permission capability records the WebSearch allowed-tool listing example with its acceptEdits permission-mode boundary.",
         "TS SDK 暴露内置工具集" ;
     cc:rel_integrates_with cc:agent_sdk_python,
         cc:agent_sdk_typescript,
         cc:doc_sdk_agent_loop_page,
+        cc:doc_sdk_examples_minimal_demo_repository,
         cc:doc_sdk_examples_page,
+        cc:doc_sdk_loop_orchestration_stream_retries_context,
         cc:doc_sdk_overview_page,
-        cc:doc_sdk_quickstart_page .
+        cc:doc_sdk_quickstart_page,
+        cc:doc_sdk_quickstart_prerequisites_runtime_account,
+        cc:doc_sdk_websearch_allowed_tool_option .
 
 cc:sdk_cap_plugins a cc:AgentSDK ;
     rdfs:label "SDK 插件打包加载能力" ;
@@ -20660,6 +20668,15 @@ cc:doc_hook_session_start_reload_skills a cc:Capability ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:doc_hook_timeout_budget a cc:HookEvent ;
+    rdfs:label "Agent SDK hook callback timeout: per-event default budgets, SessionEnd 1.5s budget and cancellation boundary" ;
+    rdfs:comment "Official SDK hooks documentation records that each callback runs under a matcher timeout in seconds; unset values use event defaults: 600 seconds for most events, 30 seconds for UserPromptSubmit, PreModelSwitch and PostModelSwitch, 10 seconds for MessageDisplay, and SessionEnd callbacks use the shorter 1.5-second SessionEnd timeout budget. On timeout Claude Code cancels the callback and discards output; event-specific handling blocks or continues as documented. The entry records only the public timeout budget and cancellation boundary, not internal scheduling or callback runtime internals." ;
+    cc:attribute_channel "Agent SDK hooks callback configuration" ;
+    cc:attribute_concept "hook-timeout-budget" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
+
 cc:doc_interrupt_and_queued_steering a cc:Capability ;
     rdfs:label "Interrupt and steer: Esc cancellation versus queued correction" ;
     rdfs:comment "Esc 立即停止运行中的工具调用并等待下一条指令；未停止时直接输入并回车的修正消息进入队列，当前工具调用结束后在同一回合内被读取并调整下一步。" ;
@@ -21343,6 +21360,15 @@ cc:doc_sdk_agent_loop_page a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop.md" .
 
+cc:doc_sdk_can_use_tool_shadowed_warning a cc:PermissionBoundary ;
+    rdfs:label "canUseTool shadowed configuration warning: bypassPermissions approval-first order and plain allowedTools entries" ;
+    rdfs:comment "Official SDK permissions documentation records that when a canUseTool callback is supplied in a configuration expected to auto-approve before the callback, the SDK emits a one-time Node.js process warning at query construction, code CLAUDE_SDK_CAN_USE_TOOL_SHADOWED. Triggering configurations are permissionMode bypassPermissions, where tool calls are approved before canUseTool is consulted, and an allowedTools entry that names only a tool; plain allow rules still cannot approve calls the allow rule never approves. The entry records the public warning and evaluation-order boundary." ;
+    cc:attribute_concept "permission-callback-shadowing" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_warning_code "CLAUDE_SDK_CAN_USE_TOOL_SHADOWED" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/permissions.md" .
+
 cc:doc_sdk_claude_features_page a cc:AgentSDK ;
     rdfs:label "Claude Code features in SDK: setting sources, project instructions, on-demand skills and filesystem/programmatic hooks" ;
     rdfs:comment "Official SDK features page: SDK agents share the Claude Code foundation and receive filesystem-based project instructions, rules, skills and hooks. settingSources/setting_sources controls which filesystem settings load; filesystem hooks and programmatic hooks run side by side. The entry records these public feature-loading boundaries, not hidden configuration storage or hook runtime internals." ;
@@ -21451,6 +21477,14 @@ cc:doc_sdk_data_residency_pricing_multiplier a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
 
+cc:doc_sdk_examples_minimal_demo_repository a cc:RepositoryArtifact ;
+    rdfs:label "Agent SDK example entrypoints: Hello World minimal TypeScript project, claude-agent-sdk-demos applications and Claude Cookbook Python recipes" ;
+    rdfs:comment "Official SDK examples documentation routes complete runnable projects and guided recipes: the quickstart builds a first working TypeScript or Python bug-fixing agent; Hello World is a minimal TypeScript project to clone when starting from repo code; claude-agent-sdk-demos holds local-development demos from an email client to a multi-agent research system; and the Claude Cookbook Agent SDK series provides Python notebooks progressing from a one-liner research agent to multi-agent systems. This entry records only the public documentation-listed example entrypoints and their purpose, not inferred repository license or implementation detail." ;
+    cc:attribute_concept "sdk-example-repository-surface" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/examples.md" .
+
 cc:doc_sdk_examples_page a cc:AgentSDK ;
     rdfs:label "Agent SDK examples: minimal demos, complete applications, cookbook recipes and reference implementations" ;
     rdfs:comment "Official SDK examples page routes developers to runnable demo projects, local-development applications, complete reference implementations and Python cookbook recipes progressing from a simple research agent to multi-agent systems. This entry records the public discovery surface; it does not claim bundled demos are open-source or free to redistribute." ;
@@ -21468,6 +21502,22 @@ cc:doc_sdk_external_mcp_page a cc:Protocol ;
     cc:attribute_page "mcp.md" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/mcp.md" .
+
+cc:doc_sdk_hook_decision_priority a cc:HookEvent ;
+    rdfs:label "Multiple PreToolUse hook decisions: deny over defer over ask over allow priority" ;
+    rdfs:comment "Official SDK hooks documentation specifies that when multiple PreToolUse hooks return different decisions, deny takes priority over defer, which takes priority over ask, which takes priority over allow. This entry records only the public decision-precedence rule among matching hooks; it does not model hidden classifier decisions, internal message routing or tool policy storage." ;
+    cc:attribute_concept "hook-decision-priority" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
+
+cc:doc_sdk_hook_event_input_shared_fields a cc:HookEvent ;
+    rdfs:label "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields" ;
+    rdfs:comment "Official SDK hooks documentation states that all hook inputs share session_id, cwd and hook_event_name. agent_id and agent_type are populated when the hook fires inside a subagent; in TypeScript these fields are on the base hook input and available to every hook type, while in Python they are optional fields on PreToolUse, PostToolUse, PostToolUseFailure and related inputs. The entry records the shared event-input shape and subagent provenance boundary, not transcript storage or hidden session internals." ;
+    cc:attribute_concept "hook-input-contract" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
 
 cc:doc_sdk_hooks_page a cc:HookEvent ;
     rdfs:label "Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples" ;
@@ -21506,6 +21556,14 @@ cc:doc_sdk_loop_message_handler_selection a cc:AgentSDK ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/agent-loop.md" .
 
+cc:doc_sdk_loop_orchestration_stream_retries_context a cc:AgentSDK ;
+    rdfs:label "Agent SDK loop stream: reasoning, tool call, result and final outcome messages; SDK orchestration, tool execution, context management and retries" ;
+    rdfs:comment "Official SDK quickstart documentation describes each async stream iteration as Claude reasoning, calling a tool, observing a result and deciding the next action; each iteration yields a message for reasoning, a tool call, a tool result or the final outcome. The SDK handles orchestration, tool execution, context management and retries, so the application consumes the stream; the loop ends when the task finishes or hits an error. The entry records this public loop, stream and retry boundary, not internal model reasoning, context storage or retry policy internals." ;
+    cc:attribute_concept "agent-loop-stream-orchestration" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/quickstart.md" .
+
 cc:doc_sdk_loop_turn_lifecycle_max_turns_budget a cc:AgentSDK ;
     rdfs:label "Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run" ;
     rdfs:comment "One agent turn is a pass through the loop: Claude emits output, requested tools run, and their results feed back without returning control to the host code. The loop continues until a response contains no tool calls. The turn count includes every tool-call turn plus the final text-only response; max_turns or maxTurns stops before that final turn and yields an error_max_turns result, while max_budget_usd or maxBudgetUsd caps spend. Without a limit, an open-ended prompt can run long." ;
@@ -21513,6 +21571,14 @@ cc:doc_sdk_loop_turn_lifecycle_max_turns_budget a cc:AgentSDK ;
     cc:attribute_topic "agent-loop-turn-budget" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/agent-loop.md" .
+
+cc:doc_sdk_mcp_tool_matcher_naming a cc:Protocol ;
+    rdfs:label "MCP tool matcher naming pattern mcp__<server>__<action> for hook and tool filtering" ;
+    rdfs:comment "Official SDK hooks documentation records that MCP tools use the pattern mcp__<server>__<action>, where <server> is the key used in mcpServers configuration, following the documented tool naming convention. Tool hooks match this tool-name field, while Notification hooks match notification type. The entry records the public matcher naming boundary; server authentication, tool schema and MCP server internals remain separate evidence-backed records." ;
+    cc:attribute_concept "mcp-tool-matcher-pattern" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
 
 cc:doc_sdk_migration_python_options_type_rename a cc:AgentSDK ;
     rdfs:label "Python 迁移：ClaudeCodeOptions 改名为 ClaudeAgentOptions" ;
@@ -21547,6 +21613,15 @@ cc:doc_sdk_per_step_message_usage_dedup a cc:AgentSDK ;
     cc:attribute_topic "agent-sdk-usage" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+
+cc:doc_sdk_permission_prompts_none a cc:PermissionBoundary ;
+    rdfs:label "TypeScript SDK permissionPrompts: none: canUseTool callback skipped while PermissionRequest hook still decides" ;
+    rdfs:comment "Official SDK permissions documentation states that in the TypeScript SDK permissionPrompts: none prevents the canUseTool callback from being called at this evaluation step. A PermissionRequest hook still gets a chance to decide; if it does not decide, Claude Code denies the call. The option requires Claude Code v2.1.259 or later. This entry records the public callback-skip and hook fallback boundary, not hidden policy classification internals." ;
+    cc:attribute_concept "permission-callback-option" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_version_boundary "v2.1.259" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/permissions.md" .
 
 cc:doc_sdk_permissions_page a cc:PermissionBoundary ;
     rdfs:label "Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary" ;
@@ -21856,6 +21931,16 @@ cc:doc_sdk_quickstart_page a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/quickstart.md" .
 
+cc:doc_sdk_quickstart_prerequisites_runtime_account a cc:AgentSDK ;
+    rdfs:label "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and Anthropic account" ;
+    rdfs:comment "Official SDK quickstart documentation lists prerequisites as Node.js 18.14+ or Python 3.10+ and an Anthropic account. The setup creates a project folder, installs the Agent SDK package for the chosen language, creates a buggy sample file, and runs an agent that finds and fixes bugs. This entry records the public language runtime and account prerequisite boundary; model availability, hosted authentication and network policy remain governed by the selected deployment path." ;
+    cc:attribute_concept "quickstart-prerequisites" ;
+    cc:attribute_node_version "18.14+" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_python_version "3.10+" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/quickstart.md" .
+
 cc:doc_sdk_result_message_cumulative_estimate a cc:AgentSDK ;
     rdfs:label "ResultMessage total_cost_usd and cumulative usage cover the query call and restored session spend" ;
     rdfs:comment "The final ResultMessage carries total_cost_usd and cumulative usage. A call that resumes a session also counts the session's earlier spend; the result field is an estimate, not authoritative billing." ;
@@ -21944,6 +22029,30 @@ cc:doc_sdk_single_shot_query_call_mode a cc:AgentSDK ;
     cc:attribute_topic "agent-sdk-session-mode" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
+
+cc:doc_sdk_skill_frontmatter_description_when_to_use a cc:PluginSkill ;
+    rdfs:label "SDK skill SKILL.md frontmatter: description or when_to_use marks a user-invocable listed skill" ;
+    rdfs:comment "Official SDK skills documentation records that the init skills array includes user-invocable skills defined with a description or when_to_use frontmatter field, alongside bundled skills included with Claude Code. A skill marked user-invocable: false in frontmatter still loads and remains available to Claude, but does not appear in this array. The entry records the public SKILL.md frontmatter listing condition and visibility boundary, not skill prompt composition or model invocation internals." ;
+    cc:attribute_concept "skill-frontmatter-listing" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/skills.md" .
+
+cc:doc_sdk_skill_init_system_message a cc:PluginSkill ;
+    rdfs:label "SDK init system message: stream startup system subtype init exposes skills array and slash_commands" ;
+    rdfs:comment "Official SDK skills documentation states that near the start of the stream the SDK yields a system message with subtype init; the application checks its skills array to confirm skills loaded before Claude starts working. The same startup surface exposes available slash_commands. The entry records the public init system-message boundary for skill and command discovery, not message stream internals or hidden tool registration." ;
+    cc:attribute_concept "skill-init-system-message" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/skills.md" .
+
+cc:doc_sdk_skill_mcp_prompts_as_commands a cc:PluginSkill ;
+    rdfs:label "SDK MCP prompts exposed as session commands beside skill commands and bundled commands" ;
+    rdfs:comment "Official SDK skills documentation states that sessions configuring MCP servers can also expose MCP prompts as commands. The command surface differs in what backs each entry: built-in commands execute logic in the Claude Code process the SDK runs, bundled skills are prompt artifacts included with Claude Code, and MCP prompts are surfaced through configured MCP servers. Dispatch does not depend on the skills option. The entry records this public command/MCP-prompt boundary, not MCP prompt schema or server internals." ;
+    cc:attribute_concept "mcp-prompt-command-surface" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/skills.md" .
 
 cc:doc_sdk_skills_page a cc:PluginSkill ;
     rdfs:label "Agent SDK skills: discovery, allowlist, command dispatch, /compact, /clear and tool pre-approval" ;
@@ -22307,6 +22416,15 @@ cc:doc_sdk_user_message_object a cc:AgentSDK ;
     cc:attribute_topic "agent-sdk-message" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
+
+cc:doc_sdk_websearch_allowed_tool_option a cc:Tool ;
+    rdfs:label "WebSearch allowed-tool quickstart option: permitted tool list plus acceptEdits permission mode example" ;
+    rdfs:comment "Official SDK quickstart customization documentation shows adding web search capability through allowed_tools / allowedTools listing Read, Edit, Glob and WebSearch, with permission_mode / permissionMode set to acceptEdits. This entry records the public WebSearch tool-option example and its accompanying permission-mode boundary; search domain allow/deny policy, fetched source content and tool result handling are separate evidence-backed records." ;
+    cc:attribute_concept "sdk-tool-permission-option" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_tool "WebSearch" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/quickstart.md" .
 
 cc:doc_self_hosted_act_delegation_chain_identity a cc:SecurityBoundary ;
     rdfs:label "Self-hosted session token act chain records creator, runner, environment and secret-creator delegation" ;
@@ -24656,9 +24774,15 @@ cc:sdk_cap_skills_memory a cc:AgentSDK ;
     rdfs:comment "Skills、commands、memory 从项目 .claude/ 与用户 ~/.claude/ 自动加载，行为与 CLI 一致" ;
     cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_integrates_with "SDK skill and memory capability links system-prompt preset, CLAUDE.md, style and custom prompt approaches.",
+        "SDK skill capability links the MCP prompt command surface to the session skill and built-in command documentation.",
         "SDK skill capability mounts the SDK skill discovery, allowlist, dispatch and pre-approval documentation surface.",
+        "SDK skill capability mounts the description/when_to_use frontmatter listing and user-invocable visibility boundary.",
+        "SDK skill capability mounts the startup init system message surface exposing skills and slash commands.",
         "SDK 记忆加载衔接 Auto Memory" ;
-    cc:rel_integrates_with cc:doc_sdk_skills_page,
+    cc:rel_integrates_with cc:doc_sdk_skill_frontmatter_description_when_to_use,
+        cc:doc_sdk_skill_init_system_message,
+        cc:doc_sdk_skill_mcp_prompts_as_commands,
+        cc:doc_sdk_skills_page,
         cc:doc_sdk_system_prompt_page,
         cc:mem_auto_memory .
 
@@ -26283,10 +26407,16 @@ cc:sdk_cap_hooks a cc:AgentSDK ;
     rdfs:comment "应用可在代理生命周期关键节点挂载自定义代码；SDK 内 Hooks 配置与 CLI 同源" ;
     cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_integrates_with "SDK hook capability mounts the SDK callback, event, matcher and interception documentation surface.",
+        "SDK hook capability mounts the documented callback timeout budgets, SessionEnd budget and cancellation boundary.",
+        "SDK hook capability mounts the documented deny/defer/ask/allow precedence among matching PreToolUse hooks.",
+        "SDK hook capability mounts the shared session, cwd, event-name and subagent provenance input fields.",
         "SDK hook capability references the filesystem and programmatic feature-loading documentation page.",
         "TS SDK 挂载生命周期 Hooks" ;
     cc:rel_integrates_with cc:agent_sdk_typescript,
+        cc:doc_hook_timeout_budget,
         cc:doc_sdk_claude_features_page,
+        cc:doc_sdk_hook_decision_priority,
+        cc:doc_sdk_hook_event_input_shared_fields,
         cc:doc_sdk_hooks_page .
 
 cc:sdk_comparison_cli_client_managed a cc:Product ;
@@ -26311,11 +26441,13 @@ cc:sdk_external_tools_mcp a cc:AgentSDK ;
     rdfs:label "SDK 外接 MCP 工具能力" ;
     rdfs:comment "应用经 MCP 连接外部工具与数据源；工具搜索可扩展到大量工具场景" ;
     cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_connects_via "SDK external-tool capability references the SDK-facing MCP configuration, transport, permission, tool-search and authentication boundary.",
+    cc:note_connects_via "SDK external MCP capability references the public mcp__server__action tool-name pattern used by hook matchers.",
+        "SDK external-tool capability references the SDK-facing MCP configuration, transport, permission, tool-search and authentication boundary.",
         "SDK 经 MCP 协议连接外部工具" ;
     cc:note_integrates_with "SDK external-tool capability anchors custom tool policy record",
         "既有 SDK 外接 MCP 工具能力挂载工具名前缀开关条目。" ;
     cc:rel_connects_via cc:doc_sdk_external_mcp_page,
+        cc:doc_sdk_mcp_tool_matcher_naming,
         cc:mcp_protocol ;
     cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
         cc:doc_sdk_custom_tool_annotation_and_access_policy .
@@ -27469,9 +27601,13 @@ cc:sdk_cap_permissions a cc:AgentSDK ;
     cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_constrained_by "SDK 权限控制受权限沙箱边界约束" ;
     cc:note_integrates_with "SDK permission capability links approval-request and clarifying-question input handling.",
-        "SDK permission capability mounts the SDK evaluation-flow, rule-list and mode boundary documentation surface." ;
+        "SDK permission capability mounts the SDK evaluation-flow, rule-list and mode boundary documentation surface.",
+        "SDK permission capability mounts the canUseTool shadowed warning and approval-first evaluation-order boundary.",
+        "SDK permission capability mounts the permissionPrompts none callback-skip and PermissionRequest hook fallback boundary." ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:doc_sdk_permissions_page,
+    cc:rel_integrates_with cc:doc_sdk_can_use_tool_shadowed_warning,
+        cc:doc_sdk_permission_prompts_none,
+        cc:doc_sdk_permissions_page,
         cc:doc_sdk_user_input_page .
 
 cc:sdk_cap_sessions a cc:AgentSDK ;
@@ -28682,27 +28818,6 @@ cc:session_picker a cc:Session ;
     cc:rel_integrates_with cc:doc_session_picker_hidden_loop_p_sdk_bg,
         cc:session_resume .
 
-cc:PluginSkill a owl:Class ;
-    rdfs:label "PluginSkill" ;
-    cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
-        cc:cmd_plugin_authoring,
-        cc:doc_plugin_component_default_folder_manifest_key_label,
-        cc:doc_plugin_theme_and_output_style_components,
-        cc:doc_sdk_plugins_page,
-        cc:doc_sdk_skills_page,
-        cc:doc_security_review_plugin_three_review_points,
-        cc:doc_skill_discovery_name_description_on_demand_content,
-        cc:doc_skill_per_directory_scope_skill_md,
-        cc:doc_subagent_preloaded_skill_context_fork,
-        cc:entry_2_1_269_artifact_browser_tab_icon,
-        cc:entry_2_1_289_plugin_hook_root_unquoted_validation,
-        cc:entry_2_1_332_mcp_server_skills_beta,
-        cc:entry_virtual_text_mod_prompt_decoration,
-        cc:fix_skill_deny_rule_plugin_delivery_match,
-        cc:plugin_configure_command,
-        cc:plugin_install_config_mcpb,
-        cc:plugin_subagent .
-
 cc:agent_sdk_typescript a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (TypeScript)" ;
     rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
@@ -28830,12 +28945,44 @@ cc:tool_plugin_skill a cc:Capability ;
     cc:note_integrates_with "插件/技能能力分组挂载插件列举范围边界" ;
     cc:rel_integrates_with cc:entry_2_1_332_listplugins_account_scope_description .
 
+cc:tool_agent_message a cc:Capability ;
+    rdfs:label "Agent / SendMessage / ListAgents" ;
+    rdfs:comment "生成子代理或队友；跨代理/跨会话发消息；列出可通信代理。" ;
+    cc:licenseStatus "built-in-agent-tool" ;
+    cc:note_exposes "子代理/队友拆分任务并回传结果" ;
+    cc:rel_exposes cc:cap_subagents .
+
+cc:PluginSkill a owl:Class ;
+    rdfs:label "PluginSkill" ;
+    cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
+        cc:cmd_plugin_authoring,
+        cc:doc_plugin_component_default_folder_manifest_key_label,
+        cc:doc_plugin_theme_and_output_style_components,
+        cc:doc_sdk_plugins_page,
+        cc:doc_sdk_skill_frontmatter_description_when_to_use,
+        cc:doc_sdk_skill_init_system_message,
+        cc:doc_sdk_skill_mcp_prompts_as_commands,
+        cc:doc_sdk_skills_page,
+        cc:doc_security_review_plugin_three_review_points,
+        cc:doc_skill_discovery_name_description_on_demand_content,
+        cc:doc_skill_per_directory_scope_skill_md,
+        cc:doc_subagent_preloaded_skill_context_fork,
+        cc:entry_2_1_269_artifact_browser_tab_icon,
+        cc:entry_2_1_289_plugin_hook_root_unquoted_validation,
+        cc:entry_2_1_332_mcp_server_skills_beta,
+        cc:entry_virtual_text_mod_prompt_decoration,
+        cc:fix_skill_deny_rule_plugin_delivery_match,
+        cc:plugin_configure_command,
+        cc:plugin_install_config_mcpb,
+        cc:plugin_subagent .
+
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库/分发制品" ;
     cc:rel_instance_of cc:doc_claude_approvals_policy_file,
         cc:doc_claude_dir_file_reference,
         cc:doc_directory_project_files_committed_shared_home_files_personal,
         cc:doc_sandbox_runtime_package,
+        cc:doc_sdk_examples_minimal_demo_repository,
         cc:doc_sdk_migration_python_package_name,
         cc:doc_sdk_migration_typescript_package_name,
         cc:doc_sdk_session_store_key_value_adapter,
@@ -28852,13 +28999,6 @@ cc:RepositoryArtifact a owl:Class ;
         cc:npm_claude_code,
         cc:repo_claude_code,
         cc:team_inbox_file .
-
-cc:tool_agent_message a cc:Capability ;
-    rdfs:label "Agent / SendMessage / ListAgents" ;
-    rdfs:comment "生成子代理或队友；跨代理/跨会话发消息；列出可通信代理。" ;
-    cc:licenseStatus "built-in-agent-tool" ;
-    cc:note_exposes "子代理/队友拆分任务并回传结果" ;
-    cc:rel_exposes cc:cap_subagents .
 
 cc:Vendor a owl:Class ;
     rdfs:label "Vendor" ;
@@ -29195,69 +29335,6 @@ cc:ModelService a owl:Class ;
         cc:provider_opus55,
         cc:review_third_party_provider_requires_claude_org .
 
-cc:Protocol a owl:Class ;
-    rdfs:label "协议/标准" ;
-    cc:rel_instance_of cc:bedrock_gateway_assume_role,
-        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
-        cc:change_gateway_prompt_id_header,
-        cc:change_mcp_alwaysload_false_meta_deferred_independently,
-        cc:cli_flag_channels,
-        cc:cli_flag_mcp_config,
-        cc:cli_flag_no_browser,
-        cc:cli_flag_strict_mcp_config,
-        cc:doc_channel_mcp_sdk_runtime_requirement,
-        cc:doc_env_mcp_local_connection_batch_size,
-        cc:doc_env_mcp_remote_connection_batch_size,
-        cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
-        cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log,
-        cc:doc_gateway_hint_request_class_and_agent_type_headers,
-        cc:doc_gateway_provider_base_url_env_mapping,
-        cc:doc_llm_gateway_connect_credential_base_url_header_mapping,
-        cc:doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary,
-        cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
-        cc:doc_mcp_cached_tool_list_status,
-        cc:doc_mcp_channel_push_message_capability,
-        cc:doc_mcp_client_runtime_v1_v2_selection,
-        cc:doc_mcp_list_changed_notification_reconnect,
-        cc:doc_mcp_project_dir_server_environment,
-        cc:doc_mcp_remote_http_server,
-        cc:doc_mcp_remote_sse_server,
-        cc:doc_mcp_roots_list_changed_notification,
-        cc:doc_mcp_task_author_capability_negotiation,
-        cc:doc_monitor_websocket_message_rules,
-        cc:doc_routine_connected_connectors,
-        cc:doc_sdk_external_mcp_page,
-        cc:doc_sdk_ts_mcp_server_provenance,
-        cc:doc_sdk_ts_mcp_server_tool_policy,
-        cc:doc_subagent_mcpserver_lifecycle_reference,
-        cc:doc_terminal_os7501_session_status_protocol,
-        cc:entry_2_1_329_mcp_remote_server_message_error_row,
-        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count,
-        cc:feat_gateway_idp_connect_by_hostname,
-        cc:feat_gateway_oidc_groups_jsonpath,
-        cc:feat_mcp_protocol_elicit_20260728,
-        cc:fix_mcp_add_config_write_failure_not_reported_success,
-        cc:fix_mcp_auth_reminder_discovery_cache,
-        cc:fix_mcp_dropped_handshake_tools_gap,
-        cc:fix_mcp_list_escape,
-        cc:fix_mcp_sdk_entry_skipped_warning,
-        cc:fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch,
-        cc:gateway_hint_headers,
-        cc:glossary_account_connector,
-        cc:mcp_app_ui_resource,
-        cc:mcp_connection_status,
-        cc:mcp_discovery_cache,
-        cc:mcp_list_changed,
-        cc:mcp_oauth_signin,
-        cc:mcp_protocol,
-        cc:mcp_protocol_generation,
-        cc:mcp_roots_list,
-        cc:mcp_server_scope,
-        cc:mcp_transport_http_sse_ws,
-        cc:mcp_transport_stdio,
-        cc:mcp_type_sdk_host,
-        cc:proto_a2a .
-
 cc:CIIntegration a owl:Class ;
     rdfs:label "CI/自动化集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
@@ -29321,6 +29398,70 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_github_org_owner_app_install,
         cc:review_setup_owner_role_requirement,
         cc:review_setup_repository_write_access .
+
+cc:Protocol a owl:Class ;
+    rdfs:label "协议/标准" ;
+    cc:rel_instance_of cc:bedrock_gateway_assume_role,
+        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
+        cc:change_gateway_prompt_id_header,
+        cc:change_mcp_alwaysload_false_meta_deferred_independently,
+        cc:cli_flag_channels,
+        cc:cli_flag_mcp_config,
+        cc:cli_flag_no_browser,
+        cc:cli_flag_strict_mcp_config,
+        cc:doc_channel_mcp_sdk_runtime_requirement,
+        cc:doc_env_mcp_local_connection_batch_size,
+        cc:doc_env_mcp_remote_connection_batch_size,
+        cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
+        cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log,
+        cc:doc_gateway_hint_request_class_and_agent_type_headers,
+        cc:doc_gateway_provider_base_url_env_mapping,
+        cc:doc_llm_gateway_connect_credential_base_url_header_mapping,
+        cc:doc_llm_gateway_connection_method_request_defaults_and_pass_through_boundary,
+        cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
+        cc:doc_mcp_cached_tool_list_status,
+        cc:doc_mcp_channel_push_message_capability,
+        cc:doc_mcp_client_runtime_v1_v2_selection,
+        cc:doc_mcp_list_changed_notification_reconnect,
+        cc:doc_mcp_project_dir_server_environment,
+        cc:doc_mcp_remote_http_server,
+        cc:doc_mcp_remote_sse_server,
+        cc:doc_mcp_roots_list_changed_notification,
+        cc:doc_mcp_task_author_capability_negotiation,
+        cc:doc_monitor_websocket_message_rules,
+        cc:doc_routine_connected_connectors,
+        cc:doc_sdk_external_mcp_page,
+        cc:doc_sdk_mcp_tool_matcher_naming,
+        cc:doc_sdk_ts_mcp_server_provenance,
+        cc:doc_sdk_ts_mcp_server_tool_policy,
+        cc:doc_subagent_mcpserver_lifecycle_reference,
+        cc:doc_terminal_os7501_session_status_protocol,
+        cc:entry_2_1_329_mcp_remote_server_message_error_row,
+        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count,
+        cc:feat_gateway_idp_connect_by_hostname,
+        cc:feat_gateway_oidc_groups_jsonpath,
+        cc:feat_mcp_protocol_elicit_20260728,
+        cc:fix_mcp_add_config_write_failure_not_reported_success,
+        cc:fix_mcp_auth_reminder_discovery_cache,
+        cc:fix_mcp_dropped_handshake_tools_gap,
+        cc:fix_mcp_list_escape,
+        cc:fix_mcp_sdk_entry_skipped_warning,
+        cc:fix_mid_session_plugin_tools_deferred_definitions_no_toolsearch,
+        cc:gateway_hint_headers,
+        cc:glossary_account_connector,
+        cc:mcp_app_ui_resource,
+        cc:mcp_connection_status,
+        cc:mcp_discovery_cache,
+        cc:mcp_list_changed,
+        cc:mcp_oauth_signin,
+        cc:mcp_protocol,
+        cc:mcp_protocol_generation,
+        cc:mcp_roots_list,
+        cc:mcp_server_scope,
+        cc:mcp_transport_http_sse_ws,
+        cc:mcp_transport_stdio,
+        cc:mcp_type_sdk_host,
+        cc:proto_a2a .
 
 cc:claude_code_cli a cc:Product ;
     rdfs:label "Claude Code CLI" ;
@@ -29879,12 +30020,15 @@ cc:HookEvent a owl:Class ;
         cc:doc_hook_io_exit_code_contract,
         cc:doc_hook_locations_settings_project_plugin_and_skill_scope,
         cc:doc_hook_prompt_agent_handler_fields,
+        cc:doc_hook_timeout_budget,
         cc:doc_hook_updated_input_validation,
         cc:doc_http_hook_endpoint,
         cc:doc_large_codebase_sessionstart_hook_plugin_recommendation,
         cc:doc_mcp_task_elicitation_question_dialog,
         cc:doc_mod_events_hook_next_retry_answer,
         cc:doc_orchestrator_spawn_hook_concurrency_timeout,
+        cc:doc_sdk_hook_decision_priority,
+        cc:doc_sdk_hook_event_input_shared_fields,
         cc:doc_sdk_hooks_page,
         cc:doc_self_hosted_checkout_lifecycle_hook,
         cc:doc_self_hosted_e2e_stop_capture_hook,
@@ -30047,6 +30191,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_hosting_subprocess_one_session_one_cli_process,
         cc:doc_sdk_interrupt_error_during_execution_pending_messages,
         cc:doc_sdk_loop_message_handler_selection,
+        cc:doc_sdk_loop_orchestration_stream_retries_context,
         cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
         cc:doc_sdk_max_turns_limit,
         cc:doc_sdk_migration_python_options_type_rename,
@@ -30090,6 +30235,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_python_tools_preset,
         cc:doc_sdk_query_step_session_usage_scope,
         cc:doc_sdk_quickstart_page,
+        cc:doc_sdk_quickstart_prerequisites_runtime_account,
         cc:doc_sdk_result_message_cumulative_estimate,
         cc:doc_sdk_result_message_limit_subtype,
         cc:doc_sdk_session_key_identity,
@@ -30432,6 +30578,7 @@ cc:Tool a owl:Class ;
         cc:doc_sdk_todo_stream_create_update_watch,
         cc:doc_sdk_todo_tool_use_result_created_task_id,
         cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array,
+        cc:doc_sdk_websearch_allowed_tool_option,
         cc:doc_todo_creation_conditions_for_multistep_work,
         cc:doc_tool_notebook_replace_cell_clears_outputs,
         cc:doc_tool_send_feedback_draft_conditions,
@@ -30690,7 +30837,9 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_scheduled_task_recurring_expiry_boundary,
         cc:doc_screen_reader_mode_limits_boundary,
         cc:doc_screen_reader_project_settings_cannot_enable,
+        cc:doc_sdk_can_use_tool_shadowed_warning,
         cc:doc_sdk_migration_settings_sources_default_current_behavior,
+        cc:doc_sdk_permission_prompts_none,
         cc:doc_sdk_permissions_page,
         cc:doc_sdk_python_permission_result,
         cc:doc_sdk_python_permission_result_allow,

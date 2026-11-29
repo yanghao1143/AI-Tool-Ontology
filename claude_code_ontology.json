@@ -40609,6 +40609,207 @@
         "concept": "documentation-surface",
         "page": "hooks.md"
       }
+    },
+    {
+      "id": "doc_hook_timeout_budget",
+      "class": "HookEvent",
+      "label": "Agent SDK hook callback timeout: per-event default budgets, SessionEnd 1.5s budget and cancellation boundary",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public callback timeout boundary; a cancelled hook does not grant additional filesystem, command or network permission, and timeout output is discarded according to event semantics.",
+      "summary": "Official SDK hooks documentation records that each callback runs under a matcher timeout in seconds; unset values use event defaults: 600 seconds for most events, 30 seconds for UserPromptSubmit, PreModelSwitch and PostModelSwitch, 10 seconds for MessageDisplay, and SessionEnd callbacks use the shorter 1.5-second SessionEnd timeout budget. On timeout Claude Code cancels the callback and discards output; event-specific handling blocks or continues as documented. The entry records only the public timeout budget and cancellation boundary, not internal scheduling or callback runtime internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "hook-timeout-budget",
+        "channel": "Agent SDK hooks callback configuration"
+      }
+    },
+    {
+      "id": "doc_sdk_permission_prompts_none",
+      "class": "PermissionBoundary",
+      "label": "TypeScript SDK permissionPrompts: none: canUseTool callback skipped while PermissionRequest hook still decides",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public permission-call boundary; suppressing the callback does not remove hook decisions or underlying session, directory and command policy.",
+      "summary": "Official SDK permissions documentation states that in the TypeScript SDK permissionPrompts: none prevents the canUseTool callback from being called at this evaluation step. A PermissionRequest hook still gets a chance to decide; if it does not decide, Claude Code denies the call. The option requires Claude Code v2.1.259 or later. This entry records the public callback-skip and hook fallback boundary, not hidden policy classification internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "permission-callback-option",
+        "version_boundary": "v2.1.259"
+      }
+    },
+    {
+      "id": "doc_sdk_can_use_tool_shadowed_warning",
+      "class": "PermissionBoundary",
+      "label": "canUseTool shadowed configuration warning: bypassPermissions approval-first order and plain allowedTools entries",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public warning and evaluation-order boundary; callback placement in a PreToolUse hook checks approved calls, and this entry does not encode permission rules or model classifier internals.",
+      "summary": "Official SDK permissions documentation records that when a canUseTool callback is supplied in a configuration expected to auto-approve before the callback, the SDK emits a one-time Node.js process warning at query construction, code CLAUDE_SDK_CAN_USE_TOOL_SHADOWED. Triggering configurations are permissionMode bypassPermissions, where tool calls are approved before canUseTool is consulted, and an allowedTools entry that names only a tool; plain allow rules still cannot approve calls the allow rule never approves. The entry records the public warning and evaluation-order boundary.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "permission-callback-shadowing",
+        "warning_code": "CLAUDE_SDK_CAN_USE_TOOL_SHADOWED"
+      }
+    },
+    {
+      "id": "doc_sdk_hook_event_input_shared_fields",
+      "class": "HookEvent",
+      "label": "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public hook input observation boundary; hook callbacks receive event details but cannot inspect or alter protected session state beyond documented input/output fields.",
+      "summary": "Official SDK hooks documentation states that all hook inputs share session_id, cwd and hook_event_name. agent_id and agent_type are populated when the hook fires inside a subagent; in TypeScript these fields are on the base hook input and available to every hook type, while in Python they are optional fields on PreToolUse, PostToolUse, PostToolUseFailure and related inputs. The entry records the shared event-input shape and subagent provenance boundary, not transcript storage or hidden session internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "hook-input-contract"
+      }
+    },
+    {
+      "id": "doc_sdk_hook_decision_priority",
+      "class": "HookEvent",
+      "label": "Multiple PreToolUse hook decisions: deny over defer over ask over allow priority",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public multi-hook decision precedence boundary; hook decisions constrain the documented tool call but do not expand session permissions or authentication.",
+      "summary": "Official SDK hooks documentation specifies that when multiple PreToolUse hooks return different decisions, deny takes priority over defer, which takes priority over ask, which takes priority over allow. This entry records only the public decision-precedence rule among matching hooks; it does not model hidden classifier decisions, internal message routing or tool policy storage.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "hook-decision-priority"
+      }
+    },
+    {
+      "id": "doc_sdk_mcp_tool_matcher_naming",
+      "class": "Protocol",
+      "label": "MCP tool matcher naming pattern mcp__<server>__<action> for hook and tool filtering",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public MCP tool-name filtering boundary; matching the tool name does not authorize the MCP server, its resources, prompts or credentials.",
+      "summary": "Official SDK hooks documentation records that MCP tools use the pattern mcp__<server>__<action>, where <server> is the key used in mcpServers configuration, following the documented tool naming convention. Tool hooks match this tool-name field, while Notification hooks match notification type. The entry records the public matcher naming boundary; server authentication, tool schema and MCP server internals remain separate evidence-backed records.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mcp-tool-matcher-pattern"
+      }
+    },
+    {
+      "id": "doc_sdk_skill_init_system_message",
+      "class": "PluginSkill",
+      "label": "SDK init system message: stream startup system subtype init exposes skills array and slash_commands",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public startup-message observation boundary; reading the init payload does not grant invocation rights beyond the configured skill allowlist, MCP prompt commands and session permission policy.",
+      "summary": "Official SDK skills documentation states that near the start of the stream the SDK yields a system message with subtype init; the application checks its skills array to confirm skills loaded before Claude starts working. The same startup surface exposes available slash_commands. The entry records the public init system-message boundary for skill and command discovery, not message stream internals or hidden tool registration.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "skill-init-system-message"
+      }
+    },
+    {
+      "id": "doc_sdk_skill_frontmatter_description_when_to_use",
+      "class": "PluginSkill",
+      "label": "SDK skill SKILL.md frontmatter: description or when_to_use marks a user-invocable listed skill",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public skill authoring and listing boundary; frontmatter fields affect discovery and listing, while actual skill execution remains bounded by session permissions and allowed tools.",
+      "summary": "Official SDK skills documentation records that the init skills array includes user-invocable skills defined with a description or when_to_use frontmatter field, alongside bundled skills included with Claude Code. A skill marked user-invocable: false in frontmatter still loads and remains available to Claude, but does not appear in this array. The entry records the public SKILL.md frontmatter listing condition and visibility boundary, not skill prompt composition or model invocation internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "skill-frontmatter-listing"
+      }
+    },
+    {
+      "id": "doc_sdk_skill_mcp_prompts_as_commands",
+      "class": "PluginSkill",
+      "label": "SDK MCP prompts exposed as session commands beside skill commands and bundled commands",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public command-surface boundary; MCP prompts appearing as commands still require the configured MCP server, tools/prompts permission and session policy, and do not bypass allow rules.",
+      "summary": "Official SDK skills documentation states that sessions configuring MCP servers can also expose MCP prompts as commands. The command surface differs in what backs each entry: built-in commands execute logic in the Claude Code process the SDK runs, bundled skills are prompt artifacts included with Claude Code, and MCP prompts are surfaced through configured MCP servers. Dispatch does not depend on the skills option. The entry records this public command/MCP-prompt boundary, not MCP prompt schema or server internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mcp-prompt-command-surface"
+      }
+    },
+    {
+      "id": "doc_sdk_examples_minimal_demo_repository",
+      "class": "RepositoryArtifact",
+      "label": "Agent SDK example entrypoints: Hello World minimal TypeScript project, claude-agent-sdk-demos applications and Claude Cookbook Python recipes",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public example-discovery boundary; example repository license, dependencies and runtime permissions must be checked separately before reuse; demo code does not confer production security guarantees.",
+      "summary": "Official SDK examples documentation routes complete runnable projects and guided recipes: the quickstart builds a first working TypeScript or Python bug-fixing agent; Hello World is a minimal TypeScript project to clone when starting from repo code; claude-agent-sdk-demos holds local-development demos from an email client to a multi-agent research system; and the Claude Cookbook Agent SDK series provides Python notebooks progressing from a one-liner research agent to multi-agent systems. This entry records only the public documentation-listed example entrypoints and their purpose, not inferred repository license or implementation detail.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/examples.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "sdk-example-repository-surface"
+      }
+    },
+    {
+      "id": "doc_sdk_quickstart_prerequisites_runtime_account",
+      "class": "AgentSDK",
+      "label": "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and Anthropic account",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public runtime prerequisites boundary; installing the SDK and signing in do not relax tool, directory, network or model-service permissions enforced by the host application.",
+      "summary": "Official SDK quickstart documentation lists prerequisites as Node.js 18.14+ or Python 3.10+ and an Anthropic account. The setup creates a project folder, installs the Agent SDK package for the chosen language, creates a buggy sample file, and runs an agent that finds and fixes bugs. This entry records the public language runtime and account prerequisite boundary; model availability, hosted authentication and network policy remain governed by the selected deployment path.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/quickstart.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "quickstart-prerequisites",
+        "node_version": "18.14+",
+        "python_version": "3.10+"
+      }
+    },
+    {
+      "id": "doc_sdk_websearch_allowed_tool_option",
+      "class": "Tool",
+      "label": "WebSearch allowed-tool quickstart option: permitted tool list plus acceptEdits permission mode example",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public tool-permission configuration boundary; listing WebSearch does not grant network data access beyond the tool and session policy, and acceptEdits only permits the documented edit mode.",
+      "summary": "Official SDK quickstart customization documentation shows adding web search capability through allowed_tools / allowedTools listing Read, Edit, Glob and WebSearch, with permission_mode / permissionMode set to acceptEdits. This entry records the public WebSearch tool-option example and its accompanying permission-mode boundary; search domain allow/deny policy, fetched source content and tool result handling are separate evidence-backed records.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/quickstart.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "sdk-tool-permission-option",
+        "tool": "WebSearch"
+      }
+    },
+    {
+      "id": "doc_sdk_loop_orchestration_stream_retries_context",
+      "class": "AgentSDK",
+      "label": "Agent SDK loop stream: reasoning, tool call, result and final outcome messages; SDK orchestration, tool execution, context management and retries",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public agent-loop stream boundary; the SDK consumes yielded messages and performs documented orchestration, tool execution, context management and retries, but does not expand permission, authentication or model-service authorization.",
+      "summary": "Official SDK quickstart documentation describes each async stream iteration as Claude reasoning, calling a tool, observing a result and deciding the next action; each iteration yields a message for reasoning, a tool call, a tool result or the final outcome. The SDK handles orchestration, tool execution, context management and retries, so the application consumes the stream; the loop ends when the task finishes or hits an error. The entry records this public loop, stream and retry boundary, not internal model reasoning, context storage or retry policy internals.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/quickstart.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "agent-loop-stream-orchestration"
+      }
     }
   ],
   "relations": [
@@ -86146,6 +86347,123 @@
       "target_id": "doc_sdk_external_mcp_page",
       "target_label": "Agent SDK MCP connection: server configuration, transport, permission, tool search, authentication and error boundary",
       "channel_or_note": "SDK external-tool capability references the SDK-facing MCP configuration, transport, permission, tool-search and authentication boundary."
+    },
+    {
+      "source_id": "sdk_cap_hooks",
+      "source_label": "SDK Hooks 生命周期钩子",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_hook_timeout_budget",
+      "target_label": "Agent SDK hook callback timeout: per-event default budgets, SessionEnd 1.5s budget and cancellation boundary",
+      "channel_or_note": "SDK hook capability mounts the documented callback timeout budgets, SessionEnd budget and cancellation boundary."
+    },
+    {
+      "source_id": "sdk_cap_hooks",
+      "source_label": "SDK Hooks 生命周期钩子",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_hook_event_input_shared_fields",
+      "target_label": "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields",
+      "channel_or_note": "SDK hook capability mounts the shared session, cwd, event-name and subagent provenance input fields."
+    },
+    {
+      "source_id": "sdk_cap_hooks",
+      "source_label": "SDK Hooks 生命周期钩子",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_hook_decision_priority",
+      "target_label": "Multiple PreToolUse hook decisions: deny over defer over ask over allow priority",
+      "channel_or_note": "SDK hook capability mounts the documented deny/defer/ask/allow precedence among matching PreToolUse hooks."
+    },
+    {
+      "source_id": "sdk_external_tools_mcp",
+      "source_label": "SDK 外接 MCP 工具能力",
+      "relation": "connects_via",
+      "relation_label": "connects via",
+      "target_id": "doc_sdk_mcp_tool_matcher_naming",
+      "target_label": "MCP tool matcher naming pattern mcp__<server>__<action> for hook and tool filtering",
+      "channel_or_note": "SDK external MCP capability references the public mcp__server__action tool-name pattern used by hook matchers."
+    },
+    {
+      "source_id": "sdk_cap_permissions",
+      "source_label": "SDK 权限控制能力",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_permission_prompts_none",
+      "target_label": "TypeScript SDK permissionPrompts: none: canUseTool callback skipped while PermissionRequest hook still decides",
+      "channel_or_note": "SDK permission capability mounts the permissionPrompts none callback-skip and PermissionRequest hook fallback boundary."
+    },
+    {
+      "source_id": "sdk_cap_permissions",
+      "source_label": "SDK 权限控制能力",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_can_use_tool_shadowed_warning",
+      "target_label": "canUseTool shadowed configuration warning: bypassPermissions approval-first order and plain allowedTools entries",
+      "channel_or_note": "SDK permission capability mounts the canUseTool shadowed warning and approval-first evaluation-order boundary."
+    },
+    {
+      "source_id": "sdk_cap_skills_memory",
+      "source_label": "SDK 技能/命令/记忆自动加载",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_skill_init_system_message",
+      "target_label": "SDK init system message: stream startup system subtype init exposes skills array and slash_commands",
+      "channel_or_note": "SDK skill capability mounts the startup init system message surface exposing skills and slash commands."
+    },
+    {
+      "source_id": "sdk_cap_skills_memory",
+      "source_label": "SDK 技能/命令/记忆自动加载",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_skill_frontmatter_description_when_to_use",
+      "target_label": "SDK skill SKILL.md frontmatter: description or when_to_use marks a user-invocable listed skill",
+      "channel_or_note": "SDK skill capability mounts the description/when_to_use frontmatter listing and user-invocable visibility boundary."
+    },
+    {
+      "source_id": "sdk_cap_skills_memory",
+      "source_label": "SDK 技能/命令/记忆自动加载",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_skill_mcp_prompts_as_commands",
+      "target_label": "SDK MCP prompts exposed as session commands beside skill commands and bundled commands",
+      "channel_or_note": "SDK skill capability links the MCP prompt command surface to the session skill and built-in command documentation."
+    },
+    {
+      "source_id": "sdk_cap_builtin_tools",
+      "source_label": "SDK 内置工具能力",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_examples_minimal_demo_repository",
+      "target_label": "Agent SDK example entrypoints: Hello World minimal TypeScript project, claude-agent-sdk-demos applications and Claude Cookbook Python recipes",
+      "channel_or_note": "SDK built-in tool and quickstart capability references the official minimal demo, demo repository and Cookbook example entrypoints."
+    },
+    {
+      "source_id": "sdk_cap_builtin_tools",
+      "source_label": "SDK 内置工具能力",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_quickstart_prerequisites_runtime_account",
+      "target_label": "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and Anthropic account",
+      "channel_or_note": "SDK quickstart capability records the Node.js/Python runtime and Anthropic account prerequisites."
+    },
+    {
+      "source_id": "sdk_cap_builtin_tools",
+      "source_label": "SDK 内置工具能力",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_websearch_allowed_tool_option",
+      "target_label": "WebSearch allowed-tool quickstart option: permitted tool list plus acceptEdits permission mode example",
+      "channel_or_note": "SDK tool-permission capability records the WebSearch allowed-tool listing example with its acceptEdits permission-mode boundary."
+    },
+    {
+      "source_id": "sdk_cap_builtin_tools",
+      "source_label": "SDK 内置工具能力",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_loop_orchestration_stream_retries_context",
+      "target_label": "Agent SDK loop stream: reasoning, tool call, result and final outcome messages; SDK orchestration, tool execution, context management and retries",
+      "channel_or_note": "SDK agent-loop capability mounts the streamed message boundary and documented orchestration, tool execution, context-management and retry responsibilities."
     }
   ],
   "boundaries": [
