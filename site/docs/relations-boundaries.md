@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3801** 个实例、**6282** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3830** 个实例、**6311** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -251,6 +251,7 @@
 | agent_sdk_agentscope | AgentScope Multi-Agent Framework & Runtime (Alibaba) | open-source-agent-framework-verify-repository | 阿里巴巴 AgentScope 多代理开发框架与配套 Runtime：ReAct 代理、工具调用、对话状态与记忆、多代理管道编排、RAG、评估与 Studio；Runtime 提供沙箱化工具执行与生产部署，可部署到 Model Studio 应用平台或 ACS 容器集群。 |
 | agent_adk_runner | ADK Runner (agent run orchestration) | open-source-agent-framework-apache-2.0-verify-repository | ADK Runner binds an agent, app name and session service, then emits agent events for a run; the runner drives the agent interaction loop. |
 | agent_adk_session_service | ADK Session Service (session state) | open-source-agent-framework-apache-2.0-verify-repository | ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs. |
+| entry_2_1_332_code_mode_subagent_stalled_script_over_10min | Code Mode subagent stalled after script over 10 minutes (2.1.332) | proprietary-all-rights-reserved | Code Mode 子代理脚本运行超过 10 分钟时不再报 Agent stalled 并丢失命令。 |
 
 ## 模型 Client SDK
 
@@ -336,6 +337,7 @@
 | doc_mcp_server_scope_all_projects | MCP server configured for all projects: cross-project reusable server scope | official-public-docs-derived | MCP quickstart documents the all-projects server scope where a configured server remains available across the user's projects; scope precedence follows the official settings/MCP hierarchy. |
 | doc_mcp_local_server_entry | MCP local stdio server entry: local command-spawned tool server configuration | official-public-docs-derived | MCP quickstart covers adding a local server launched as a stdio command process; local process lifecycle, command path and arguments belong to the server configuration. |
 | protocol_acp | Agent Client Protocol (ACP, JSON-RPC over stdio) | open-protocol-specification-verify-reference | ACP 是开放协议，标准化 AI 编码代理与代码编辑器/IDE 的通信；Gemini CLI 的 ACP 模式以 JSON-RPC 2.0 over stdio 在代理与客户端间传递 initialize、authenticate、newSession、loadSession、prompt、cancel 等方法。 |
+| entry_2_1_330_mcp_plugin_server_listing_grouped_in_mcp_panel | Plugin MCP servers listed separately from built-in in /mcp (2.1.330) | proprietary-all-rights-reserved | /mcp 不再把插件服务器列为内置：插件服务器归入 Plugin MCPs，--mcp-config 与内置服务器归入 Other MCPs。 |
 
 ## 协议 SDK 实现
 
@@ -430,6 +432,9 @@
 | entry_2_1_332_ultrareview_no_merge_base_review_all_tracked | 无合并基准的仓库 UltraReview 改为评审全部已跟踪文件 | official-documentation-entry | 修复 /ultrareview 在仓库无 merge base 时拒绝运行；现在提供评审全部已跟踪文件的选项。 |
 | doc_approvals_troubleshooting_flow | Claude Approvals 排障流程：检查未出现、线程解决后仍不通过、策略文件被拒与分类器无答案 | official-documentation-entry | Approvals 排障按顺序核对：PR 与策略文件是否生效、检查是否因 GitHub IP 允许列表缺失而未出现；评审线程解决后检查仍不通过；Approvals 通过但 GitHub 仍阻断合并；策略文件被拒的拒绝消息；分类器未给出答案或其定义被拒绝。 |
 | doc_code_review_troubleshooting_flow | Code Review 排障：check-run 标题进度、跳过/超时/预算拒绝、缺失内联 findings 与 REVIEW.md/仓库设置问题 | official-documentation-entry | 排障从 PR 上的 Claude Code Review check run 标题入手：queued/in progress 等待完成；found no issues 表示未发表 findings；skipped — no new changes 与 not repeated — earlier findings still open 表示自动评审未随最新 push 运行，可评论 @claude review 再次触发；failed 或 timed-out 可重新触发；declined 的检查摘要若命名预算或花费限额，按 Review 限额与组织额度路径排查。其余分支：未显示为内联评论的缺失 findings、REVIEW.md 相关问题、仓库未加入 Add a repository 或测试 PR 上无 check run 的设置问题。 |
+| entry_2_1_330_runner_spawn_hook_concurrency_orchestrator | Self-hosted runner spawn-runner hook concurrency per orchestrator (2.1.330) | proprietary-all-rights-reserved | spawn-runner hooks 在前一个仍运行时即可启动，每个编排器上限由 --hook-concurrency 控制（默认 4）；设为 1 恢复串行。 |
+| entry_2_1_330_runner_bash_edit_diff_skip_transcript_setting | Self-hosted runner Bash skips unneeded file diff in transcript (2.1.330) | proprietary-all-rights-reserved | 自托管 runner 的 Bash 命令在无需文件 diff 时跳过该 diff，transcript 可省略；托管设置 bashEditDiffEnabled 可置 true 恢复。 |
+| entry_2_1_330_checkout_hook_exit_108_runner_stop_session_start | Checkout hook exit 108 stops session start without other runners (2.1.330) | proprietary-all-rights-reserved | checkout hook 以状态 108 退出时，自托管 runner 立即停止该会话启动，不再尝试其他 runner。 |
 
 ## 核心能力
 
@@ -2162,6 +2167,10 @@
 | boundary_codex_local_execution_data_policy | Codex CLI 本地执行与外发数据边界 | official-documentation-policy-boundary | Codex CLI 的文件读取、写入与命令执行在本地环境完成；仅提示词、高层上下文与可选 diff 摘要发送给模型。Full Auto 在目录范围内、禁用网络的沙箱中自主执行；Suggest 与 Auto Edit 模式下改动或命令仍需相应审批。 |
 | entry_2_1_331_proposed_diff_non_ascii_encoding_garble | 2.1.331 Proposed diffs no longer show or save garbled non-ASCII text when files.encoding is not UTF-8 | official-changelog-derived-entry | Official changelog 2.1.331: proposed diffs previously showed and saved garbled non-ASCII text when files.encoding was not UTF-8; the fix preserves encoding on display and save. Records encoding boundary; no editor codec internals. |
 | entry_2_1_331_rtl_marks_saved_as_escape_in_approved_edit_write | 2.1.331 Approved edits/writes save right-to-left marks as real characters, not literal U+200F escapes on Hebrew/Arabic/Persian lines | official-changelog-derived-entry | Official changelog 2.1.331: on lines with Hebrew, Arabic or Persian text, approved edits and writes previously saved right-to-left marks as literal ‏ escapes; the fix writes the actual character. Records text encoding boundary; no locale engine internals. |
+| entry_2_1_332_vscode_ntfs_memory_project_output_styles_fork | VS Code NTFS fork, memory save and project output style fix (2.1.332) | proprietary-all-rights-reserved | NTFS 驱动器上 VS Code 1.101/1.102 的会话分叉、记忆打开保存与项目输出样式创建不再失败。 |
+| entry_2_1_331_windows_registry_non_ascii_managed_settings_start_refuse | Windows registry non-ASCII managed settings startup refusal fix (2.1.331) | proprietary-all-rights-reserved | 注册表托管设置含日文等非 ASCII 字符时，Windows 上 Claude Code 不再拒绝启动。 |
+| entry_2_1_331_sandbox_bash_full_temp_disk_start_failure | Sandboxed Bash command start failure on full temp disk (2.1.331) | proprietary-all-rights-reserved | 沙箱文件规则把命令排除在临时目录之外时，临时磁盘已满的沙箱 Bash 命令不再偶尔无法启动。 |
+| entry_2_1_330_denied_mcp_servers_name_scope_url_scope | deniedMcpServers name entry hides only named claude.ai connector (2.1.330) | proprietary-all-rights-reserved | deniedMcpServers 的名称条目只隐藏同名 claude.ai 连接器，不再屏蔽同 URL 的其他连接器；屏蔽全部需拒绝精确 URL。 |
 
 ## 模型与托管服务
 
@@ -2265,6 +2274,7 @@
 | model_openai_o4_mini | OpenAI o4-mini Reasoning Model | proprietary-cloud-model-service | o4-mini 是 o 系列中面向高吞吐、低成本的小型推理模型，在数学、编码与视觉任务上优化效率，支持更高使用额度与工具调用。 |
 | model_openai_gpt_oss | OpenAI gpt-oss Open-Weight Reasoning Models | apache-2.0-open-weight-model-with-usage-policy | gpt-oss-120b 与 gpt-oss-20b 是开放权重 MoE 推理模型，兼容 Responses API，支持指令跟随、函数调用、网页搜索/Python 工具、可调节推理强度、完整 CoT 与结构化输出；可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。 |
 | doc_gcp_anthropic_managed_model_service | Claude Models on Google Cloud（Anthropic managed）：经 Google Cloud 项目访问的托管 Claude API，ADC/服务账号、roles/claude.user、workspace ID 与 Marketplace 计费 | official-documentation-entry | 该服务是 Anthropic 运行、经用户 Google Cloud 项目访问的 Claude API；区别于 Google 管理的 Agent Platform（原 Vertex AI）。前置：账号设置完成的 Google Cloud 项目；运行 Claude Code 的每个 Google 账号或服务账号获 roles/claude.user；项目 ID 与以 wrkspc_ 开头的 workspace ID；账号登录可用 gcloud CLI。 |
+| entry_2_1_330_skill_model_setting_leaves_subagent_fork_compaction_session_model | Model-setting skills keep subagents, forks and compaction on session model (2.1.330) | proprietary-all-rights-reserved | 带 model 设置的技能（context: fork 除外）不再把子代理、分叉、压缩与 /recap 带到技能模型。 |
 
 ## 仓库/分发制品
 
@@ -2348,6 +2358,7 @@
 | entry_2_1_332_remote_control_idle_during_compact | Remote Control 桌面/VS Code 托管会话在 /compact 运行期间不再显示空闲（2.1.332） | official-changelog-documented | 修复桌面应用或 VS Code 托管的 Remote Control 会话在 /compact 运行期间显示为空闲的问题。 |
 | entry_2_1_332_remote_control_waiting_session_status_mislabeled | Remote Control no longer shows a waiting session as running | configuration-documentation | Remote Control 在桌面应用、VS Code 或 Agent SDK 中，等待中的会话不再被显示为运行状态；记录跨设备会话状态展示边界。 |
 | entry_2_1_212_remote_control_ready_push_notification_optin | 未显式启用 Remote Control 的会话不再触发 session ready 推送通知 | official-documentation-entry | 修复 Remote Control 的 session ready 推送通知在未显式启用 Remote Control 的会话上触发的问题。 |
+| entry_2_1_330_connector_same_url_different_name_drop_fix | claude.ai connectors sharing server URL no longer dropped by name (2.1.330) | proprietary-all-rights-reserved | 共享同一服务器 URL 的不同命名 claude.ai 连接器不再被丢弃。 |
 
 ## HookEvent
 
@@ -2493,6 +2504,11 @@
 | entry_2_1_332_hook_exit2_stdout_json_schema_validation | Hook stdout JSON 未过 schema 校验时 exit code 2 按文档阻塞 | official-documentation-entry | 修复 Hook 退出码 2 在其 stdout JSON 未通过 schema 校验时未按文档阻塞回合的问题。 |
 | entry_2_1_212_hook_dir_double_star_condition_single_segment_match | 单段 dir/** 的 hook if 条件只匹配 <cwd>/dir；任意深度用 **/dir/** | official-documentation-entry | 单段 dir/** 的 hook if 条件改为只匹配 <cwd>/dir；需要任意深度匹配应写 **/dir/**。deny/ask 权限规则保持任意深度匹配。 |
 | entry_2_1_212_sessionstart_hook_source_fork_not_resume | 会话作为 fork 启动时 SessionStart hook 报告 source 为 fork 而非 resume | official-documentation-entry | SessionStart hooks 在会话作为 fork 开始时报告来源 "fork"，而不是 "resume"。 |
+| entry_2_1_332_pre_skill_shell_command_hook_event | PreSkillShellCommand hook event (2.1.332) | proprietary-all-rights-reserved | Hook 事件，在技能或命令加载时可拒绝其内联 shell 命令；旧版本 settings 命名该事件会在启动时弹对话框。 |
+| entry_2_1_331_ide_autoconnect_question_yes_first_order | /ide auto-connect and subagent clear/compact/rewind question Yes-first order (2.1.331) | proprietary-all-rights-reserved | 停止自动连接的 /ide 提问以及子代理视图中 /clear、/compact、/rewind 提问的选项顺序调整为 Yes 在前。 |
+| entry_2_1_331_stop_hooks_transcript_last_reply_subagent_stop_wait | Stop and SubagentStop hooks wait for transcript last reply (2.1.331) | proprietary-all-rights-reserved | 读取 transcript 的 Stop hooks 在 Claude Desktop 中不再缺失最后回复；SubagentStop hooks 同样等待该回复。 |
+| entry_2_1_331_permissionrequest_skill_allow_rule_local_settings_save | PermissionRequest hooks preserve Skill(name:*) allow rules outside local settings (2.1.331) | proprietary-all-rights-reserved | PermissionRequest hooks 不再把 Skill(name:*) 允许规则只保存在本地设置之外。 |
+| entry_2_1_330_prompt_hook_model_alias_field_accept | Prompt hooks accept haiku/sonnet model aliases in model field (2.1.330) | proprietary-all-rights-reserved | prompt hooks 的 model 字段接受 haiku、sonnet 等模型别名。 |
 
 ## MemoryFile
 
@@ -2554,6 +2570,7 @@
 | entry_2_1_332_vscode_compaction_summary_own_prompt_history | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation | official-public-changelog-entry | 压缩摘要在重载、恢复或 Fork 压缩会话后不再在 Rewind 与提示历史中显示为用户自身提示。 |
 | mem_gemini_md | GEMINI.md project context file | capability-derived | GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。 |
 | entry_2_1_332_memory_frontmatter_inline_hash_truncation | 记忆文件 frontmatter 值在内联 # 处不再被静默截断 | official-documentation-entry | 修复保存记忆文件时，frontmatter 值在内联 # 字符处被静默截断的问题。 |
+| entry_2_1_330_claudemd_memory_html_comment_link_reference_drop | CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) | proprietary-all-rights-reserved | 含 HTML 注释的 CLAUDE.md 与记忆文件中的链接引用定义不再被丢弃。 |
 
 ## PermissionMode
 
@@ -2749,6 +2766,8 @@
 | entry_2_1_332_plugin_manage_plugins_version_row | Manage plugins rows show installed plugin version | official-document-derived-entry | VS Code 与桌面端 Manage plugins 的列表行新增展示已安装插件的版本号。 |
 | entry_2_1_332_plugin_cache_temp_folders_cleanup | 插件下载失败时 ~/.claude/plugins/cache 临时目录不再堆积 | official-documentation-entry | 修复下载插件无法复制到位时，temp_* 文件夹在插件缓存目录持续堆积的问题。 |
 | entry_2_1_332_plugins_settings_cli_flag_not_loading | --settings CLI 标志启用的插件不再加载失败（v2.1.181 回归） | official-documentation-entry | 修复经 --settings CLI 标志启用的插件未加载的回归问题（自 v2.1.181 起）。 |
+| entry_2_1_331_manage_plugins_startup_blocking_plugin_load | Manage Plugins loads when startup slow or blocked plugin present (2.1.331) | proprietary-all-rights-reserved | Claude Code 启动缓慢或启动失败时，Manage Plugins 仍可加载，便于关闭阻断启动的插件。 |
+| entry_2_1_330_plugin_concurrent_install_missing_installed_list | Concurrent claude plugin commands no longer drop installed plugins (2.1.330) | proprietary-all-rights-reserved | 多个 claude plugin 命令并发运行时，插件不再从已安装列表中缺失。 |
 
 ## Session
 
@@ -3001,6 +3020,10 @@
 | entry_2_1_212_completed_background_session_remove_via_rm_or_view | 后台服务空闲后已完成后台会话可经 claude rm 或代理视图移除 | official-documentation-entry | 修复后台服务进入空闲后，已完成后台会话无法通过 claude rm 或代理视图删除的问题。 |
 | entry_2_1_212_non_git_folder_background_session_delete_view | 非 Git 文件夹派发的后台会话可从代理视图删除 | official-documentation-entry | 修复从非 Git 文件夹派发的后台会话无法在代理视图删除的问题。 |
 | entry_2_1_212_stopped_background_session_unreadable_folder_restore | 会话存储存在不可读文件夹时，重开停止的后台会话不再丢失已保存对话 | official-documentation-entry | 修复会话存储中存在不可读文件夹时，重开已停止后台会话无法恢复已保存对话的问题。 |
+| entry_2_1_332_claude_json_concurrent_save_corruption_report | ~/.claude.json concurrent save corruption false report (2.1.332) | proprietary-all-rights-reserved | 另一会话正在保存 ~/.claude.json 时，当前会话不再误报该配置文件损坏。 |
+| entry_2_1_332_resumed_workflow_code_mode_waiting_background | Paused Code Mode workflow resume waits on background work (2.1.332) | proprietary-all-rights-reserved | Code Mode 中恢复暂停的工作流时，不再在其他后台任务运行期间等待数分钟。 |
+| entry_2_1_330_subagent_progress_summary_short_notes_gateway_session | Gateway terminal subagent progress summaries written from short notes (2.1.330) | proprietary-all-rights-reserved | 登录 Claude apps 网关的终端会话中，子代理进度摘要由简短笔记写成，而非整段对话。 |
+| entry_2_1_330_claude_daemon_logs_git_repo_no_log_file_exit | claude daemon logs exits in git repo without log file (2.1.330) | proprietary-all-rights-reserved | git 仓库内不存在日志文件时，claude daemon logs 不再一直挂起不退出。 |
 
 ## Skill
 
@@ -3216,6 +3239,8 @@
 | entry_2_1_330_vscode_dialog_selection_drag_edge_closes_loses_text | 2.1.330 VS Code dialogs no longer close and lose typed text when a selection is dragged past their edge | official-changelog-derived-entry | Official changelog 2.1.330: dialogs previously closed and lost typed text when a text selection was dragged past their edge; the fix keeps the dialog and its input. Records client UI behavior only. |
 | entry_2_1_330_vscode_notebook_cell_permission_card_trust_layout | 2.1.330 VS Code Edit Notebook Cell long lines, narrow-panel permission rules, question card marks and post-trust menu chat shift fixed | official-changelog-derived-entry | Official changelog 2.1.330: long lines are no longer cut in the Edit Notebook Cell row; permission rules fit a narrow panel; question card marks are easier to see; menus no longer move the chat after a declined trust prompt. Records client UI layout only. |
 | entry_2_1_332_agent_view_settings_menu_blocked_background | agent-view 会话中 /install-github-app 与 /mcp 设置菜单仅在无终端后台会话被拒 | official-documentation-entry | 修复 /install-github-app 与 /mcp 设置菜单在 agent-view 会话被阻塞；现在仅在无终端附着的后台会话拒绝。 |
+| entry_2_1_332_vscode_background_finished_notice_when_idle | VS Code background command/agent/workflow/monitor finish idle notice (2.1.332) | proprietary-all-rights-reserved | Claude 空闲时，后台命令、代理、工作流或 Monitor 结束后聊天页不再缺少完成通知。 |
+| entry_2_1_332_vscode_spinner_verbs_user_managed_settings_ignored | VS Code spinnerVerbs user and managed settings honored (2.1.332) | proprietary-all-rights-reserved | 用户与托管设置中的 spinnerVerbs 不再被 VS Code 忽略。 |
 
 ## Tool
 
@@ -3478,6 +3503,7 @@
 | entry_2_1_330_vscode_whole_line_selection_off_by_one_range_link | 2.1.330 VS Code whole-line selections count one fewer in the selection chip, @-mentions and reported range; file links keep the last range line | official-changelog-derived-entry | Official changelog 2.1.330: whole-line selections previously counted one line too many in the selection chip, @-mentions and what Claude was told; file links also omitted the last line of a range. The fix corrects range endpoints. Records mention parsing only. |
 | entry_2_1_330_vscode_advisor_calls_unsupported_content_type | 2.1.330 VS Code advisor calls no longer show Unsupported content type | official-changelog-derived-entry | Official changelog 2.1.330: advisor calls previously rendered as Unsupported content type; the fix addresses the advisor call display. Records client display boundary; advisor model internals excluded. |
 | entry_2_1_212_powershell_51_utf16le_file_output | Windows PowerShell 5.1 的 > 与 >> 不再写出其他工具无法按 UTF-8 读取的 UTF-16LE 文件 | official-documentation-entry | 修复 PowerShell 工具在 Windows PowerShell 5.1 下用 >、>> 写出 UTF-16LE 文件、其他工具无法按 UTF-8 读取的问题。 |
+| entry_2_1_332_at_mentioned_file_over_2000_lines_notice | @-mentioned file over 2,000 lines size notice (2.1.332) | proprietary-all-rights-reserved | 带扩展名的 @提及文本文件即使前 2,000 行超出读取上限也不再静默丢弃，Claude 会获知文件大小与截断情况。 |
 
 ## 关系清单
 
@@ -9765,6 +9791,35 @@
 | PR Steward 未启动排障：draft/fork/bot/无写权限/禁用标记/并发 watch、Manual 或 Off 设置与排除账号、评论原因分类及 auto-fix 不可用 | 集成 | PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off | PR Steward non-start skip conditions and troubleshooting comments |
 | 安装与登录排障诊断：网络连通性、PATH、冲突安装、目录权限与二进制可执行性；安装脚本返回 HTML 错误类别 | 集成 | claude doctor 安装与设置只读诊断 | Install and login troubleshooting diagnostic checks |
 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | 集成 | /usage 在多历史会话场景的峰值内存与速度改进 | Usage-based cost tracking and organization cost management |
+| PreSkillShellCommand hook event (2.1.332) | 集成 | SessionStart / Setup | Hook 事件体系；与 SessionStart 同类挂载到会话启动/技能加载阶段 |
+| ~/.claude.json concurrent save corruption false report (2.1.332) | 依赖 | 本地 transcript 会话记录 | 会话运行时读取本地配置；并发保存竞争场景 |
+| @-mentioned file over 2,000 lines size notice (2.1.332) | 集成 | Artifact 制品发布工具 | @提及文件读取能力；受文件读取上限约束 |
+| Standalone Claude Design README loaded-files list preserved (2.1.332) | 依赖 | 插件打包单元 | 设计文档/制品清单随插件或制品目录加载 |
+| Paused Code Mode workflow resume waits on background work (2.1.332) | 集成 | 本地 transcript 会话记录 | 工作流会话恢复与后台任务调度 |
+| Code Mode subagent stalled after script over 10 minutes (2.1.332) | 依赖 | Claude Agent SDK (Python wrapper) | Agent SDK / Code Mode 子代理执行边界；脚本长时运行 |
+| VS Code background command/agent/workflow/monitor finish idle notice (2.1.332) | 暴露能力 | VS Code / Cursor 扩展 | VS Code 界面在空闲状态下的后台完成通知表面 |
+| VS Code spinnerVerbs user and managed settings honored (2.1.332) | 集成 | VS Code / Cursor 扩展 | VS Code 设置项与界面加载；托管策略设置通道 |
+| VS Code NTFS fork, memory save and project output style fix (2.1.332) | 受边界约束 | 权限与沙箱边界 | 文件系统边界：NTFS 路径上的记忆、分叉与输出样式写入 |
+| /ide auto-connect and subagent clear/compact/rewind question Yes-first order (2.1.331) | 集成 | SessionStart / Setup | 提示类 Hook 与子代理视图提问流程 |
+| Stop and SubagentStop hooks wait for transcript last reply (2.1.331) | 集成 | SessionStart / Setup | Stop / SubagentStop Hook 读取会话 transcript 的时序 |
+| Agent(model:*) subagent model permission rule follow-up message block (2.1.331) | 受边界约束 | 自动分类模式 Auto | 子代理工具调用权限规则与消息放行边界 |
+| PermissionRequest hooks preserve Skill(name:*) allow rules outside local settings (2.1.331) | 集成 | SessionStart / Setup | PermissionRequest Hook 与技能允许规则持久化 |
+| Windows registry non-ASCII managed settings startup refusal fix (2.1.331) | 受边界约束 | 权限与沙箱边界 | 托管策略设置读取边界；Windows 注册表配置 |
+| Sandboxed Bash command start failure on full temp disk (2.1.331) | 受边界约束 | 权限与沙箱边界 | 沙箱 Bash 文件系统边界与临时磁盘空间 |
+| Empty or BOM settings.json no invalid-JSON model switch error (2.1.331) | 受边界约束 | 自动分类模式 Auto | 本地设置解析与模型切换权限/配置边界 |
+| Manage Plugins loads when startup slow or blocked plugin present (2.1.331) | 暴露能力 | 插件打包单元 | 插件管理界面与插件启停管理能力 |
+| deniedMcpServers name entry hides only named claude.ai connector (2.1.330) | 受边界约束 | 权限与沙箱边界 | MCP 连接器拒绝规则的名称与 URL 范围边界 |
+| Model-setting skills keep subagents, forks and compaction on session model (2.1.330) | 依赖 | Claude Model / Managed Model Channel | 会话模型与技能模型归属；子代理/分叉继承边界 |
+| Self-hosted runner spawn-runner hook concurrency per orchestrator (2.1.330) | 集成 | anthropics/claude-code-action | 自托管 runner Hook 并发编排；CI 集成通道 |
+| Self-hosted runner Bash skips unneeded file diff in transcript (2.1.330) | 集成 | anthropics/claude-code-action | runner transcript 记录与 Bash diff 配置项 |
+| Checkout hook exit 108 stops session start without other runners (2.1.330) | 受边界约束 | anthropics/claude-code-action | checkout Hook 退出码约束 runner 会话调度 |
+| Prompt hooks accept haiku/sonnet model aliases in model field (2.1.330) | 集成 | SessionStart / Setup | Prompt Hook 配置字段与模型别名通道 |
+| Gateway terminal subagent progress summaries written from short notes (2.1.330) | 集成 | 本地 transcript 会话记录 | 网关终端会话子代理进度摘要生成 |
+| claude.ai connectors sharing server URL no longer dropped by name (2.1.330) | 通信 | --teleport 会话迁移（云端/移动端拉回终端） | claude.ai 连接器通道；同 URL 多名称识别 |
+| Concurrent claude plugin commands no longer drop installed plugins (2.1.330) | 依赖 | 插件打包单元 | 插件安装命令并发与已安装清单一致性 |
+| Plugin MCP servers listed separately from built-in in /mcp (2.1.330) | 集成 | Model Context Protocol (MCP) | MCP 服务器分类分组；插件 MCP 与内置 MCP 通道区分 |
+| CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) | 依赖 | CLAUDE.local.md 本地私有指令 | 记忆/CLAUDE.md 文件解析；HTML 注释旁链接引用保留 |
+| claude daemon logs exits in git repo without log file (2.1.330) | 依赖 | 本地 transcript 会话记录 | 后台守护进程日志会话；日志文件缺失时的退出行为 |
 
 ## 边界规则
 
