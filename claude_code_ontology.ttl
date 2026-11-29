@@ -25387,6 +25387,26 @@
     rdfs:comment "Realtime 代理运行内的工具审批流程，并记录中断事件与回放跟踪；与实时会话生命周期、移交和护栏并列管理。" ;
     :licenseStatus "open-source-sdk-documented-capability" .
 
+:doc_statusline_disable_clear_setting_field a :Surface ;
+    rdfs:label "Status line disable: /statusline delete/clear/remove it or remove statusLine from settings.json" ;
+    rdfs:comment "Official statusline documentation: to remove the configured status bar, run /statusline with a delete, clear, or remove-it request; alternatively manually delete the statusLine field from settings.json. Boundary: this records the local removal path only. Managed-settings statusLine values, workspace trust, disableAllHooks and allowManagedHooksOnly remain separate managed-policy boundaries and are not relaxed by deleting a local field." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_statusline_session_scoped_cache_for_slow_git a :Capability ;
+    rdfs:label "Statusline git cache: session_id-scoped temp file and five-second staleness; process-id keys are invalid" ;
+    rdfs:comment "Official statusline documentation: the statusline script runs frequently, and git status or git diff can be slow in large repositories. Cache Git information in a temporary file named with session_id from the stdin JSON: session_id is stable for the lifetime of one session and unique per session. Process-based identifiers such as shell PID, os.getpid() or process.pid change on every invocation and defeat the cache. Refresh only when the cache file is missing or older than five seconds. A slow script blocks the statusline update until it completes; an arriving update cancels the in-flight script. Boundary: this records public authoring guidance, not an internal cache implementation or isolation mechanism." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_output_style_frontmatter_optional_metadata_fields a :Capability ;
+    rdfs:label "Output style YAML frontmatter: name, description, keep-coding-instructions, force-for-plugin; unknown fields ignored and parse failure falls back to filename" ;
+    rdfs:comment "Official output-styles documentation: a style file may carry optional YAML frontmatter between --- markers; field names are lowercase words separated by hyphens. name appears in the /config picker and defaults to the file name; description appears in that picker; keep-coding-instructions set to true keeps the built-in software-engineering instruction section alongside the style, and defaults to false; force-for-plugin is plugin-only and set to true to apply the style automatically whenever the plugin is enabled, overriding the user outputStyle setting; when multiple enabled plugins set it, Claude Code uses the first one loaded. A misspelled field is ignored without an error. If the YAML does not parse, the style still loads under its file name with no fields set; claude --debug shows the parse error." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_screen_reader_review_cursor_follow_toggle a :Capability ;
+    rdfs:label "Screen-reader review cursor: terminal cursor returns to prompt; NVDA+6 toggles following the earlier-output review position" ;
+    rdfs:comment "Official accessibility documentation: while reading earlier output, a screen reader may follow the terminal cursor back to the prompt; Claude Code moves the terminal cursor back to the prompt after writing new text. To keep the reading place, stop the review cursor from following the terminal cursor: in NVDA press NVDA+6, and press it again to resume following. Boundary: this records the assistive-reader interaction behavior only; it does not alter turn markers, transcript ordering, approval flow or transcript content." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -56094,3 +56114,42 @@
 
 :cap_openai_realtime_approvals :integrates_with :cap_openai_realtime_agents ;
     :relationNote "审批与中断跟踪挂接 Realtime Agents 运行。" .
+
+:class:Surface :instance_of :doc_statusline_disable_clear_setting_field ;
+    :relationNote "TBox classification edge" .
+
+:doc_statusline_disable_clear_setting_field :integrates_with :doc_statusline_config_fields_padding_refresh_hide_vim ;
+    :relationNote "Removal operation belongs with the documented statusLine configuration record" .
+
+:doc_statusline_disable_clear_setting_field :integrates_with :doc_statusline_shell_script_stdin_json ;
+    :relationNote "Disabled statusLine no longer feeds the configured shell script session JSON" .
+
+:class:Capability :instance_of :doc_statusline_session_scoped_cache_for_slow_git ;
+    :relationNote "TBox classification edge" .
+
+:doc_statusline_session_scoped_cache_for_slow_git :integrates_with :doc_statusline_available_json_fields ;
+    :relationNote "session_id used for the cache file key comes from the statusline stdin JSON" .
+
+:doc_statusline_session_scoped_cache_for_slow_git :integrates_with :doc_statusline_shell_script_stdin_json ;
+    :relationNote "Cache optimization applies to the local statusline script receiving session JSON" .
+
+:doc_statusline_session_scoped_cache_for_slow_git :constrained_by :doc_statusline_local_script_no_api_tokens ;
+    :relationNote "Local cache optimization remains inside the documented local statusline script boundary" .
+
+:class:Capability :instance_of :doc_output_style_frontmatter_optional_metadata_fields ;
+    :relationNote "TBox classification edge" .
+
+:doc_output_style_frontmatter_optional_metadata_fields :integrates_with :doc_setting_output_style_key ;
+    :relationNote "Frontmatter metadata describes the style selected by the outputStyle setting" .
+
+:doc_output_style_frontmatter_optional_metadata_fields :integrates_with :doc_plugin_theme_and_output_style_components ;
+    :relationNote "force-for-plugin metadata belongs with plugin-shipped output styles" .
+
+:class:Capability :instance_of :doc_screen_reader_review_cursor_follow_toggle ;
+    :relationNote "TBox classification edge" .
+
+:doc_screen_reader_review_cursor_follow_toggle :integrates_with :doc_screen_reader_transcript_announcement_labels ;
+    :relationNote "Review-cursor toggle supports reading the announced transcript in place" .
+
+:doc_screen_reader_review_cursor_follow_toggle :integrates_with :doc_screen_reader_osc133_turn_markers ;
+    :relationNote "Cursor-follow toggle complements documented OSC 133 turn-boundary navigation" .

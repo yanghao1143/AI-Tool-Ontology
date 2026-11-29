@@ -6521,6 +6521,20 @@ cc:doc_output_style_four_builtin_styles_keep_base_instructions a cc:Capability ;
     cc:rel_integrates_with cc:doc_output_style_role_tone_format ;
     cc:source "https://code.claude.com/docs/en/output-styles" .
 
+cc:doc_output_style_frontmatter_optional_metadata_fields a cc:Capability ;
+    rdfs:label "Output style YAML frontmatter: name, description, keep-coding-instructions, force-for-plugin; unknown fields ignored and parse failure falls back to filename" ;
+    rdfs:comment "Official output-styles documentation: a style file may carry optional YAML frontmatter between --- markers; field names are lowercase words separated by hyphens. name appears in the /config picker and defaults to the file name; description appears in that picker; keep-coding-instructions set to true keeps the built-in software-engineering instruction section alongside the style, and defaults to false; force-for-plugin is plugin-only and set to true to apply the style automatically whenever the plugin is enabled, overriding the user outputStyle setting; when multiple enabled plugins set it, Claude Code uses the first one loaded. A misspelled field is ignored without an error. If the YAML does not parse, the style still loads under its file name with no fields set; claude --debug shows the parse error." ;
+    cc:attribute_fields "['name', 'description', 'keep-coding-instructions', 'force-for-plugin']" ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:40:07Z" ;
+    cc:attribute_topic "output style optional frontmatter metadata and YAML fallback behavior" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Frontmatter metadata describes the style selected by the outputStyle setting",
+        "force-for-plugin metadata belongs with plugin-shipped output styles" ;
+    cc:rel_integrates_with cc:doc_plugin_theme_and_output_style_components,
+        cc:doc_setting_output_style_key ;
+    cc:source "https://code.claude.com/docs/en/output-styles" .
+
 cc:doc_parallel_agent_five_approach_comparison a cc:Capability ;
     rdfs:label "Five parallel agent approaches: subagents, agent view, agent teams, Projects, dynamic workflows; compared by coordinator, worker communication and shared-file isolation" ;
     rdfs:comment "Official agents reference: Claude Code has five ways to work on several tasks at once: subagents, agent view, agent teams, dynamic workflows, and Projects. The right approach depends on three documented dimensions: who coordinates the work (Claude delegates inside one conversation; the user hands off independent tasks; Claude plans, assigns and supervises a team; a script holds the plan instead of turn-by-turn judgment), whether workers need to talk to each other (cross-session messaging between user-run sessions; subagents report back to the spawning conversation; agent view sessions report only to the user; teammates in an agent team message each other directly), and whether tasks touch the same files (worktree isolation for separate checkouts; agent teams do not isolate teammates in worktrees, so work must be partitioned). Worktrees, cross-session messaging and the /batch skill are supporting tools rather than separate coordination styles. View commands map to claude agents, /agents, /tasks and /workflows. The entry records this documented comparison boundary only." ;
@@ -7501,16 +7515,6 @@ cc:doc_screen_reader_numbered_prompt_menus a cc:Capability ;
     cc:rel_integrates_with cc:setting_ax_screen_reader ;
     cc:source "https://code.claude.com/docs/en/accessibility" .
 
-cc:doc_screen_reader_osc133_turn_markers a cc:IntegrationArtifact ;
-    rdfs:label "OSC 133 shell-integration turn-boundary markers（回合边界跳转标记）" ;
-    rdfs:comment "Claude Code 在回合边界发出 OSC 133 shell 集成标记，支持终端可借此跳转上一条提示；iTerm2、VS Code 终端、Windows Terminal、Kitty、Ghostty 各有绑定或文档要求，macOS Terminal 不响应，WezTerm 不发出标记。" ;
-    cc:attribute_boundary "turn boundary" ;
-    cc:attribute_marker "OSC 133" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:surface_terminal ;
-    cc:source "https://code.claude.com/docs/en/accessibility" .
-
 cc:doc_screen_reader_project_settings_cannot_enable a cc:PermissionBoundary ;
     rdfs:label "Project settings cannot enable screen reader mode（项目设置不能开启屏幕阅读器模式）" ;
     rdfs:comment "官方文档边界：项目 .claude/settings.json 与 .claude/settings.local.json 中的 axScreenReader 键或 env 下的 CLAUDE_AX_SCREEN_READER 值会被忽略；开启模式只能通过命令行标志、shell 环境变量或用户设置重启会话完成。" ;
@@ -7518,6 +7522,21 @@ cc:doc_screen_reader_project_settings_cannot_enable a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:settings_project_shared ;
+    cc:source "https://code.claude.com/docs/en/accessibility" .
+
+cc:doc_screen_reader_review_cursor_follow_toggle a cc:Capability ;
+    rdfs:label "Screen-reader review cursor: terminal cursor returns to prompt; NVDA+6 toggles following the earlier-output review position" ;
+    rdfs:comment "Official accessibility documentation: while reading earlier output, a screen reader may follow the terminal cursor back to the prompt; Claude Code moves the terminal cursor back to the prompt after writing new text. To keep the reading place, stop the review cursor from following the terminal cursor: in NVDA press NVDA+6, and press it again to resume following. Boundary: this records the assistive-reader interaction behavior only; it does not alter turn markers, transcript ordering, approval flow or transcript content." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:40:07Z" ;
+    cc:attribute_screen_reader "NVDA" ;
+    cc:attribute_toggle "NVDA+6" ;
+    cc:attribute_topic "screen reader review-cursor terminal-cursor follow toggle for earlier-output navigation" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Cursor-follow toggle complements documented OSC 133 turn-boundary navigation",
+        "Review-cursor toggle supports reading the announced transcript in place" ;
+    cc:rel_integrates_with cc:doc_screen_reader_osc133_turn_markers,
+        cc:doc_screen_reader_transcript_announcement_labels ;
     cc:source "https://code.claude.com/docs/en/accessibility" .
 
 cc:doc_screen_reader_source_precedence_confirmation a cc:IntegrationArtifact ;
@@ -7528,15 +7547,6 @@ cc:doc_screen_reader_source_precedence_confirmation a cc:IntegrationArtifact ;
     cc:licenseStatus "official-public-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_env_var_pair ;
-    cc:source "https://code.claude.com/docs/en/accessibility" .
-
-cc:doc_screen_reader_transcript_announcement_labels a cc:Capability ;
-    rdfs:label "Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning）" ;
-    rdfs:comment "屏幕阅读器模式下转录每条消息起始带有可搜索标签：you、claude、thinking、tool、tool error、error、warning、Permission Required、Cost；标签帮助阅读器按章节定位，不记录被批准的工具参数内容。" ;
-    cc:attribute_labels "['you:', 'claude:', 'thinking:', 'tool:', 'tool error:', 'error:', 'warning:', 'Permission Required:', 'Cost:']" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/accessibility" .
 
 cc:doc_sdk_agent_definition_background_invocation_status a cc:AgentSDK ;
@@ -9331,18 +9341,6 @@ cc:doc_setting_otel_headers_helper_command a cc:SecurityBoundary ;
     cc:rel_depends_on cc:otel_exporter_otlp_headers_var ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
-cc:doc_setting_output_style_key a cc:Capability ;
-    rdfs:label "outputStyle setting selects a built-in or custom output style by name" ;
-    rdfs:comment "Official settings-reference: outputStyle names a saved output style that changes Claude's role, tone and response format. An unset value uses the default style; changing the key during a session applies the new style from the next message, and prompt-cache behavior follows the documented output-style change boundary." ;
-    cc:attribute_default "unset" ;
-    cc:attribute_scope "Any file" ;
-    cc:attribute_setting_key "outputStyle" ;
-    cc:attribute_type "string" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_output_style_role_tone_format ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:doc_setting_prepend_plugins a cc:Plugin ;
     rdfs:label "prependPlugins orders managed-plugin mods before every user-installed mod" ;
     rdfs:comment "Official settings-reference: prependPlugins lists managed plugins whose mods run before every mod installed by the user, in the listed order. In managed settings, an id whose plugin does not count as the organization's plugin is skipped; an id present in both prependPlugins and appendPlugins is prepended. Project, local and --settings files are ignored for this key." ;
@@ -9873,34 +9871,33 @@ cc:doc_slack_retired_replacement_plans a cc:Channel ;
         cc:doc_web_cloud_session_parallel_repo_clone_non_steered_tasks ;
     cc:source "https://code.claude.com/docs/en/slack.md" .
 
-cc:doc_statusline_available_json_fields a cc:Surface ;
-    rdfs:label "Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval" ;
-    rdfs:comment "状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。" ;
-    cc:attribute_concept "statusline available JSON fields" ;
-    cc:attribute_source_page "statusline" ;
+cc:doc_statusline_disable_clear_setting_field a cc:Surface ;
+    rdfs:label "Status line disable: /statusline delete/clear/remove it or remove statusLine from settings.json" ;
+    rdfs:comment "Official statusline documentation: to remove the configured status bar, run /statusline with a delete, clear, or remove-it request; alternatively manually delete the statusLine field from settings.json. Boundary: this records the local removal path only. Managed-settings statusLine values, workspace trust, disableAllHooks and allowManagedHooksOnly remain separate managed-policy boundaries and are not relaxed by deleting a local field." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:40:07Z" ;
+    cc:attribute_topic "statusline removal through /statusline command or settings.json statusLine field" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_statusline_shell_script_stdin_json ;
+    cc:note_integrates_with "Disabled statusLine no longer feeds the configured shell script session JSON",
+        "Removal operation belongs with the documented statusLine configuration record" ;
+    cc:rel_integrates_with cc:doc_statusline_config_fields_padding_refresh_hide_vim,
+        cc:doc_statusline_shell_script_stdin_json ;
     cc:source "https://code.claude.com/docs/en/statusline" .
 
-cc:doc_statusline_config_fields_padding_refresh_hide_vim a cc:Surface ;
-    rdfs:label "StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator" ;
-    rdfs:comment "官方 statusline 文档：statusLine 使用 type command 与 command 指向脚本或内联 Shell；padding 控制额外横向字符间距，refreshInterval 以秒为最小 1 的定时刷新补充事件驱动更新，hideVimModeIndicator 在脚本自行渲染 vim.mode 时抑制内置 INSERT 提示。" ;
-    cc:attribute_minimum_refresh_interval_seconds "1" ;
-    cc:attribute_type "command" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_exposes_surface "" ;
-    cc:rel_exposes_surface cc:doc_statusline_shell_script_stdin_json ;
-    cc:source "https://code.claude.com/docs/en/statusline" .
-
-cc:doc_statusline_local_script_no_api_tokens a cc:SecurityBoundary ;
-    rdfs:label "Status line runs locally with JSON on stdin and does not consume API tokens" ;
-    rdfs:comment "官方 statusline 文档：状态行脚本在本地运行，从 stdin 接收会话 JSON 并显示 stdout 输出；该本地展示环节不消耗 API 令牌。脚本在帮助菜单、权限提示等部分 UI 交互期间临时隐藏。" ;
-    cc:attribute_api_tokens_consumed "False" ;
-    cc:attribute_runtime "local" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_statusline_shell_script_stdin_json ;
+cc:doc_statusline_session_scoped_cache_for_slow_git a cc:Capability ;
+    rdfs:label "Statusline git cache: session_id-scoped temp file and five-second staleness; process-id keys are invalid" ;
+    rdfs:comment "Official statusline documentation: the statusline script runs frequently, and git status or git diff can be slow in large repositories. Cache Git information in a temporary file named with session_id from the stdin JSON: session_id is stable for the lifetime of one session and unique per session. Process-based identifiers such as shell PID, os.getpid() or process.pid change on every invocation and defeat the cache. Refresh only when the cache file is missing or older than five seconds. A slow script blocks the statusline update until it completes; an arriving update cancels the in-flight script. Boundary: this records public authoring guidance, not an internal cache implementation or isolation mechanism." ;
+    cc:attribute_cache_ttl_seconds "5" ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:40:07Z" ;
+    cc:attribute_topic "statusline session_id-scoped Git cache, five-second stale threshold, PID key unsuitable" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Local cache optimization remains inside the documented local statusline script boundary" ;
+    cc:note_integrates_with "Cache optimization applies to the local statusline script receiving session JSON",
+        "session_id used for the cache file key comes from the statusline stdin JSON" ;
+    cc:rel_constrained_by cc:doc_statusline_local_script_no_api_tokens ;
+    cc:rel_integrates_with cc:doc_statusline_available_json_fields,
+        cc:doc_statusline_shell_script_stdin_json ;
     cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_steward_excluded_users_author_filter a cc:CodingAgent ;
@@ -36977,14 +36974,6 @@ cc:doc_plugin_relevance_managed_suggestions_enable_policy a cc:SecurityBoundary 
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/relevance.md" .
 
-cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
-    rdfs:label "Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md" ;
-    rdfs:comment "插件可包含界面颜色主题与输出风格；两者与用户自有条目出现在同一选择器。清单键可替代目录扫描，插件主题只读，用户在主题选择器中编辑会保存为个人副本。" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:doc_plugin_component_supported_component_type_set ;
-    cc:source "https://code.claude.com/docs/en/components" .
-
 cc:doc_plugin_unused_recently_usage_signal_boundary a cc:Capability ;
     rdfs:label "Unused-plugin evidence appears in /plugin, /skill-doctor, /doctor and /usage; a standalone installation sends no usage signal back to the plugin author" ;
     rdfs:comment "Official measure-plugin documentation: local user-facing evidence of unused plugins appears in the /plugin panel, /skill-doctor, /doctor, and /usage. Claude Code does not report a standalone installed plugin's usage back to its author; organization-wide fleet usage comes from configured OpenTelemetry events or the Enterprise Analytics API." ;
@@ -37187,6 +37176,25 @@ cc:doc_scheduled_task_recurring_expiry_boundary a cc:PermissionBoundary ;
     cc:attribute_topic "scheduled-tasks" ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/scheduled-tasks.md" .
+
+cc:doc_screen_reader_osc133_turn_markers a cc:IntegrationArtifact ;
+    rdfs:label "OSC 133 shell-integration turn-boundary markers（回合边界跳转标记）" ;
+    rdfs:comment "Claude Code 在回合边界发出 OSC 133 shell 集成标记，支持终端可借此跳转上一条提示；iTerm2、VS Code 终端、Windows Terminal、Kitty、Ghostty 各有绑定或文档要求，macOS Terminal 不响应，WezTerm 不发出标记。" ;
+    cc:attribute_boundary "turn boundary" ;
+    cc:attribute_marker "OSC 133" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:surface_terminal ;
+    cc:source "https://code.claude.com/docs/en/accessibility" .
+
+cc:doc_screen_reader_transcript_announcement_labels a cc:Capability ;
+    rdfs:label "Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning）" ;
+    rdfs:comment "屏幕阅读器模式下转录每条消息起始带有可搜索标签：you、claude、thinking、tool、tool error、error、warning、Permission Required、Cost；标签帮助阅读器按章节定位，不记录被批准的工具参数内容。" ;
+    cc:attribute_labels "['you:', 'claude:', 'thinking:', 'tool:', 'tool error:', 'error:', 'warning:', 'Permission Required:', 'Cost:']" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:surface_terminal ;
+    cc:source "https://code.claude.com/docs/en/accessibility" .
 
 cc:doc_sdk_agent_loop_page a cc:AgentSDK ;
     rdfs:label "Agent SDK agent loop: autonomous cycle, turns, messages, tool execution and session continuity" ;
@@ -38374,6 +38382,18 @@ cc:doc_setting_allowed_mcp_servers a cc:PermissionBoundary ;
         cc:mcp_server_scope ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:doc_setting_output_style_key a cc:Capability ;
+    rdfs:label "outputStyle setting selects a built-in or custom output style by name" ;
+    rdfs:comment "Official settings-reference: outputStyle names a saved output style that changes Claude's role, tone and response format. An unset value uses the default style; changing the key during a session applies the new style from the next message, and prompt-cache behavior follows the documented output-style change boundary." ;
+    cc:attribute_default "unset" ;
+    cc:attribute_scope "Any file" ;
+    cc:attribute_setting_key "outputStyle" ;
+    cc:attribute_type "string" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_output_style_role_tone_format ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:doc_settings_broken_file_error_warning_modes a cc:PermissionBoundary ;
     rdfs:label "损坏设置文件的 Error/Warning/托管配置处理边界" ;
     rdfs:comment "无效 JSON 或被 schema 拒绝的值在交互式会话报告 Settings Error；单条 malformed 规则或未知 Hook 事件记为 Warning 并跳过其余条目；托管设置继续强制其余有效项；配置文件不可解析时 -p 运行退出。" ;
@@ -38474,6 +38494,36 @@ cc:doc_skill_scope_subdir_parent_root_user_enterprise a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_feature_skill_subagent_composition ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md",
         "https://code.claude.com/docs/en/skills.md" .
+
+cc:doc_statusline_available_json_fields a cc:Surface ;
+    rdfs:label "Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval" ;
+    rdfs:comment "状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。" ;
+    cc:attribute_concept "statusline available JSON fields" ;
+    cc:attribute_source_page "statusline" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_statusline_shell_script_stdin_json ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
+
+cc:doc_statusline_config_fields_padding_refresh_hide_vim a cc:Surface ;
+    rdfs:label "StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator" ;
+    rdfs:comment "官方 statusline 文档：statusLine 使用 type command 与 command 指向脚本或内联 Shell；padding 控制额外横向字符间距，refreshInterval 以秒为最小 1 的定时刷新补充事件驱动更新，hideVimModeIndicator 在脚本自行渲染 vim.mode 时抑制内置 INSERT 提示。" ;
+    cc:attribute_minimum_refresh_interval_seconds "1" ;
+    cc:attribute_type "command" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_exposes_surface "" ;
+    cc:rel_exposes_surface cc:doc_statusline_shell_script_stdin_json ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
+
+cc:doc_statusline_local_script_no_api_tokens a cc:SecurityBoundary ;
+    rdfs:label "Status line runs locally with JSON on stdin and does not consume API tokens" ;
+    rdfs:comment "官方 statusline 文档：状态行脚本在本地运行，从 stdin 接收会话 JSON 并显示 stdout 输出；该本地展示环节不消耗 API 令牌。脚本在帮助菜单、权限提示等部分 UI 交互期间临时隐藏。" ;
+    cc:attribute_api_tokens_consumed "False" ;
+    cc:attribute_runtime "local" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_statusline_shell_script_stdin_json ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_subagent_disable_definition a cc:PermissionMode ;
     rdfs:label "Agent(subagent-name) deny 规则禁用指定子代理" ;
@@ -44503,6 +44553,14 @@ cc:doc_plugin_monitor_background_shell_lifecycle a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins/security.md" .
 
+cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
+    rdfs:label "Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md" ;
+    rdfs:comment "插件可包含界面颜色主题与输出风格；两者与用户自有条目出现在同一选择器。清单键可替代目录扫描，插件主题只读，用户在主题选择器中编辑会保存为个人副本。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:doc_plugin_component_supported_component_type_set ;
+    cc:source "https://code.claude.com/docs/en/components" .
+
 cc:doc_project_when_to_use a cc:Product ;
     rdfs:label "Projects: when a standing project coordinator fits ongoing multi-thread work" ;
     rdfs:comment "Projects documentation defines the use case for a persistent project that coordinates ongoing work across threads; standalone sessions, workflows and other tools remain separate when they fit better." ;
@@ -46452,16 +46510,6 @@ cc:doc_session_scratchpad_dir a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/claude-directory" .
 
-cc:doc_statusline_shell_script_stdin_json a cc:Surface ;
-    rdfs:label "Status line shell script receives JSON session data on stdin and prints displayed output" ;
-    rdfs:comment "Official statusline documentation: the customizable bottom status bar runs a configured shell script; it receives JSON session data on stdin and displays whatever the script prints for persistent context, cost, git, or other tracked session information. The record covers the public configuration/output boundary, not a stored transcript or internal status renderer." ;
-    cc:attribute_provenance_timestamp "2026-11-28T13:11:38Z" ;
-    cc:attribute_topic "statusline-shell-script-stdin-json" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:statusline_setup_agent ;
-    cc:source "https://code.claude.com/docs/en/statusline" .
-
 cc:doc_steward_repository_start_option_modes a cc:CodingAgent ;
     rdfs:label "PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off" ;
     rdfs:comment "Official PR Steward setup: the repository Steward setting has four documented options. Manual (@claude steward) starts when a write-access person comments @claude steward or adds the claude-pr-steward-watching label. On starts Steward on eligible pull requests; On (including drafts) also works on drafts; Off stops new starts while Steward may finish PRs already carrying the watching label. The entry records the documented start modes and the manual write-access trigger boundary against the existing Steward agent anchor." ;
@@ -48009,6 +48057,16 @@ cc:doc_ship_enterprise_fork_pr_opening_boundary a cc:CIIntegration ;
     cc:attribute_topic "ship-github-enterprise-fork-boundary" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
+
+cc:doc_statusline_shell_script_stdin_json a cc:Surface ;
+    rdfs:label "Status line shell script receives JSON session data on stdin and prints displayed output" ;
+    rdfs:comment "Official statusline documentation: the customizable bottom status bar runs a configured shell script; it receives JSON session data on stdin and displays whatever the script prints for persistent context, cost, git, or other tracked session information. The record covers the public configuration/output boundary, not a stored transcript or internal status renderer." ;
+    cc:attribute_provenance_timestamp "2026-11-28T13:11:38Z" ;
+    cc:attribute_topic "statusline-shell-script-stdin-json" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:statusline_setup_agent ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_watch_stopped_reason_classification a cc:Session ;
     rdfs:label "PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in" ;
@@ -51473,6 +51531,7 @@ cc:Surface a owl:Class ;
         cc:doc_setting_worktree_desktop_location,
         cc:doc_statusline_available_json_fields,
         cc:doc_statusline_config_fields_padding_refresh_hide_vim,
+        cc:doc_statusline_disable_clear_setting_field,
         cc:doc_statusline_shell_script_stdin_json,
         cc:doc_team_display_mode,
         cc:doc_team_teammate_direct_message_surface,
@@ -53881,6 +53940,7 @@ cc:Capability a owl:Class ;
         cc:doc_otel_signal_exporters,
         cc:doc_otel_telemetry_enable_and_exporter_selection,
         cc:doc_output_style_four_builtin_styles_keep_base_instructions,
+        cc:doc_output_style_frontmatter_optional_metadata_fields,
         cc:doc_output_style_role_tone_format,
         cc:doc_parallel_agent_five_approach_comparison,
         cc:doc_permission_prompt_comment,
@@ -53908,6 +53968,7 @@ cc:Capability a owl:Class ;
         cc:doc_scheduled_task_loop_md_default_prompt,
         cc:doc_screen_reader_mode_flat_text_output,
         cc:doc_screen_reader_numbered_prompt_menus,
+        cc:doc_screen_reader_review_cursor_follow_toggle,
         cc:doc_screen_reader_transcript_announcement_labels,
         cc:doc_sdk_config_cwd_working_directory_resolution,
         cc:doc_sdk_config_setting_sources_files,
@@ -53955,6 +54016,7 @@ cc:Capability a owl:Class ;
         cc:doc_setup_system_requirements,
         cc:doc_setup_uninstall_and_config_removal_paths,
         cc:doc_ship_skilloverrides_managed_disable_keys,
+        cc:doc_statusline_session_scoped_cache_for_slow_git,
         cc:doc_subagent_api_error_partial_output,
         cc:doc_subagent_code_reviewer_example,
         cc:doc_subagent_concurrent_limit,
