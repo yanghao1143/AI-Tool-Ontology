@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3871 |
-| 原始关系 | 6352 |
+| 实例 | 3879 |
+| 原始关系 | 6363 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 7188 |
+| 警告 | 7203 |
 | 重复关系 | 0 |
-| 规则推导关系 | 476 |
+| 规则推导关系 | 478 |
 
 ## 类层级闭包
 
@@ -301,6 +301,8 @@
 | Microsoft Foundry default model moved to Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL (2.1.332) | offers | Claude Model / Managed Model Channel | vendor-offers-model-service |
 | --model default and Default pick step to older unavailable model; auto mode steps only to an available model (2.1.332) | offers | Claude Model / Managed Model Channel | vendor-offers-model-service |
 | Claude apps gateway error names unavailable model ID rejected by Bedrock; gateway log records sent ID (2.1.331) | offers | Claude Model / Managed Model Channel | vendor-offers-model-service |
+| Google AI / Gemini | offers | Gemini 3 Flash model family | vendor-offers-model-service |
+| Google AI / Gemini | offers | Gemini 3.1 Pro model family | vendor-offers-model-service |
 | OpenAI Codex Agent Surfaces | communicates_with | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | communicates_with | Team lead 团队主会话（协调者） | agent-uses-model-backend |
@@ -309,5 +311,3 @@
 | Gemini CLI | communicates_with | Google Gemini Model Service | agent-uses-model-backend |
 | Google Gemini Model Service | integrates_with | Gemini Code Assist agent mode (VS Code) | backend-shares-agent-sdk-surface |
 | Qwen Code CLI（开源编程代理终端） | communicates_with | Qwen Model Service on DashScope / Model Studio | agent-uses-model-backend |
-| type: sdk MCP 条目跳过并告警规则 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| type: sdk MCP 条目跳过并告警规则 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |

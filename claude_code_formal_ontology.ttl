@@ -25351,6 +25351,8 @@ cc:vendor_google a cc:Vendor ;
         "Google offers the 2.5 Flash model family",
         "Google offers the 2.5 Flash-Lite model family",
         "Google offers the 2.5 Pro model family",
+        "Google 提供 Gemini 3 Flash 模型服务。",
+        "Google 提供 Gemini 3.1 Pro 模型服务。",
         "Vendor offers Antigravity managed agent",
         "Vendor offers Deep Research agent model",
         "Vendor offers Live audio models",
@@ -25365,6 +25367,8 @@ cc:vendor_google a cc:Vendor ;
         cc:model_gemini_25_flash,
         cc:model_gemini_25_flash_lite,
         cc:model_gemini_25_pro,
+        cc:model_gemini_31_pro,
+        cc:model_gemini_3_flash,
         cc:model_gemini_embedding,
         cc:model_gemini_live,
         cc:model_gemini_nano_banana,
@@ -25785,11 +25789,6 @@ cc:workflow_max_concurrent_agents_setting a cc:Capability ;
     cc:rel_integrates_with cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:SDKImplementation a owl:Class ;
-    rdfs:label "协议 SDK 实现" ;
-    cc:rel_instance_of cc:mcp_python_sdk,
-        cc:mcp_typescript_sdk .
-
 cc:action_interactive a cc:Capability ;
     rdfs:label "GitHub Action 交互模式" ;
     rdfs:comment "无 prompt 输入时等待触发短语（默认 @claude），在 Issue/PR 评论、评审或新建 Issue 中响应" ;
@@ -25906,6 +25905,14 @@ cc:builtin_web_fetch_subagent_hook_scope a cc:HookEvent ;
         cc:setting_managed_source,
         cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:cap_adk_builtin_evaluation a cc:Capability ;
+    rdfs:label "ADK built-in agent evaluation" ;
+    rdfs:comment "ADK 内置评估能力，可针对预定义测试用例同时评估代理最终响应质量与逐步执行轨迹；用于在部署前系统化衡量代理表现。" ;
+    cc:attribute_evaluates "['final response quality', 'step-by-step execution trajectory']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/" .
 
 cc:cap_openai_agents_streaming a cc:Capability ;
     rdfs:label "Agents SDK · Streaming（流式中间输出）" ;
@@ -31581,6 +31588,26 @@ cc:model_gemini_25_pro a cc:ModelService ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/models?hl=zh-cn" .
 
+cc:model_gemini_31_pro a cc:ModelService ;
+    rdfs:label "Gemini 3.1 Pro model family" ;
+    rdfs:comment "Gemini 3.1 Pro 面向复杂任务、广泛世界知识与跨模态高级推理；属于 Gemini 3 系列 Pro 档位。" ;
+    cc:attribute_family "Gemini 3.1 Pro" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "3.1 Pro 归属于 Gemini 模型服务家族。" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:model_gemini_3_flash a cc:ModelService ;
+    rdfs:label "Gemini 3 Flash model family" ;
+    rdfs:comment "Gemini 3 Flash 是 3 系列 Flash 档位模型，定位以接近 Flash 的成本提供对标更大模型的性能；当前状态与可用性以官方模型页为准。" ;
+    cc:attribute_family "Gemini 3 Flash" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "3 Flash 归属于 Gemini 模型服务家族。" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
 cc:model_gemini_embedding a cc:ModelService ;
     rdfs:label "Gemini Embedding model family" ;
     rdfs:comment "Gemini Embedding 与 Embedding 2 嵌入模型，将文本、图片、视频、音频、PDF 映射到统一嵌入空间，用于语义搜索与 RAG。" ;
@@ -32198,6 +32225,46 @@ cc:sdk_cap_subagents a cc:AgentSDK ;
         cc:doc_sdk_subagent_tool_restrictions,
         cc:doc_sdk_subagents_page .
 
+cc:sdk_impl_adk_go a cc:SDKImplementation ;
+    rdfs:label "ADK Go SDK (`google.golang.org/adk`)" ;
+    rdfs:comment "ADK Go 实现通过 `go get google.golang.org/adk` 引入，提供 llmagent、模型与工具绑定等代理开发抽象；官方文档列出 Go 为受支持语言之一。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_language "Go" ;
+    cc:attribute_package "google.golang.org/adk" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
+    cc:source "https://google.github.io/adk-docs/" .
+
+cc:sdk_impl_adk_java a cc:SDKImplementation ;
+    rdfs:label "ADK Java SDK (`com.google.adk:google-adk`)" ;
+    rdfs:comment "ADK Java 实现以 Maven/Gradle 构件 `com.google.adk:google-adk` 引入，提供 LlmAgent Builder、工具与会话编排等代理开发抽象；官方文档列出 Java 为受支持语言之一。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_language "Java" ;
+    cc:attribute_package "com.google.adk:google-adk" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
+    cc:source "https://google.github.io/adk-docs/" .
+
+cc:sdk_impl_adk_python a cc:SDKImplementation ;
+    rdfs:label "ADK Python SDK (`google-adk`)" ;
+    rdfs:comment "ADK Python 实现通过 `pip install google-adk` 安装，提供 LlmAgent、工具、Runner、会话服务与评估等代理开发抽象；ADK 虽针对 Gemini 与 Google 生态优化，但设计为模型与部署无关。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_package "google-adk" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
+    cc:source "https://google.github.io/adk-docs/" .
+
+cc:sdk_impl_adk_typescript a cc:SDKImplementation ;
+    rdfs:label "ADK TypeScript SDK (`@google/adk`)" ;
+    rdfs:comment "ADK TypeScript 实现通过 `npm install @google/adk` 安装，提供 LlmAgent 与工具、会话编排等代理开发能力，与 Python/Go/Java 实现共享同一套 ADK 抽象。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_language "TypeScript" ;
+    cc:attribute_package "@google/adk" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
+    cc:source "https://google.github.io/adk-docs/" .
+
 cc:sdk_openai_python a cc:ClientSDK ;
     rdfs:label "OpenAI Python API library (`openai`)" ;
     rdfs:comment "官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。" ;
@@ -32740,6 +32807,16 @@ cc:tool_gemini_read_file a cc:Tool ;
     cc:note_integrates_with "Core-managed file read tool" ;
     cc:rel_integrates_with cc:comp_gemini_cli_core ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:tool_gemini_read_many_files a cc:Tool ;
+    rdfs:label "Gemini CLI read_many_files multi-file read tool" ;
+    rdfs:comment "read_many_files 是 Gemini CLI 的专用多文件读取工具，一次性读取多个文件或目录内容；由 packages/core 管理工具定义、schema 与执行结果返回。" ;
+    cc:attribute_cli_component "packages/core" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-documentation-builtin-tool" ;
+    cc:note_integrates_with "工具由本地核心服务 packages/core 管理与执行。" ;
+    cc:rel_integrates_with cc:comp_gemini_cli_core ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/tools/" .
 
 cc:tool_gemini_shell a cc:Tool ;
     rdfs:label "Gemini CLI run_shell_command tool" ;
@@ -34496,9 +34573,19 @@ cc:agent_google_adk a cc:AgentSDK ;
     cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
     cc:note_connects_via "" ;
     cc:note_depends_on "" ;
+    cc:note_exposes "ADK 提供内置代理评估能力。" ;
+    cc:note_implements "ADK 框架由 Go SDK 实现。",
+        "ADK 框架由 Java SDK 实现。",
+        "ADK 框架由 Python SDK 实现。",
+        "ADK 框架由 TypeScript SDK 实现。" ;
     cc:note_integrates_with "" ;
     cc:rel_connects_via cc:proto_a2a ;
     cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_exposes cc:cap_adk_builtin_evaluation ;
+    cc:rel_implements cc:sdk_impl_adk_go,
+        cc:sdk_impl_adk_java,
+        cc:sdk_impl_adk_python,
+        cc:sdk_impl_adk_typescript ;
     cc:rel_integrates_with cc:channel_vertex_agent_platform ;
     cc:source "https://google.github.io/adk-docs/" .
 
@@ -35700,6 +35787,15 @@ cc:vendor_aws_bedrock a cc:Vendor ;
     cc:rel_offers cc:model_aws_bedrock_nova ;
     cc:source "https://docs.aws.amazon.com/bedrock/" .
 
+cc:SDKImplementation a owl:Class ;
+    rdfs:label "协议 SDK 实现" ;
+    cc:rel_instance_of cc:mcp_python_sdk,
+        cc:mcp_typescript_sdk,
+        cc:sdk_impl_adk_go,
+        cc:sdk_impl_adk_java,
+        cc:sdk_impl_adk_python,
+        cc:sdk_impl_adk_typescript .
+
 cc:ci_action_params a cc:CIIntegration ;
     rdfs:label "Action 常用输入参数集" ;
     rdfs:comment "prompt、claude_args、anthropic_api_key、claude_code_oauth_token、github_token、plugin_marketplaces、plugins、settings、trigger_phrase、use_bedrock/use_vertex/use_foundry" ;
@@ -36106,18 +36202,6 @@ cc:cli_cmd_doctor a cc:Capability ;
     cc:rel_integrates_with cc:cfg_precedence_stack,
         cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard .
 
-cc:comp_gemini_cli_core a cc:Product ;
-    rdfs:label "Gemini CLI local core service (packages/core)" ;
-    rdfs:comment "Gemini CLI 本地核心服务，位于 packages/core；管理对 Gemini API 与模型的请求，并集中管理文件、Shell、Web Fetch、搜索、Memory 等内置工具。" ;
-    cc:attribute_component "local server" ;
-    cc:attribute_package "packages/core" ;
-    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
-    cc:note_depends_on "Core service forwards requests to Gemini model service" ;
-    cc:note_integrates_with "Core package belongs to Gemini CLI" ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_integrates_with cc:product_gemini_cli ;
-    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
-
 cc:doc_claude_approvals_check a cc:CIIntegration ;
     rdfs:label "Claude Approvals PR 检查与审批策略评估" ;
     rdfs:comment "Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。" ;
@@ -36297,6 +36381,18 @@ cc:checkpoint_rewind_actions a cc:Session ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_checkpoint .
+
+cc:comp_gemini_cli_core a cc:Product ;
+    rdfs:label "Gemini CLI local core service (packages/core)" ;
+    rdfs:comment "Gemini CLI 本地核心服务，位于 packages/core；管理对 Gemini API 与模型的请求，并集中管理文件、Shell、Web Fetch、搜索、Memory 等内置工具。" ;
+    cc:attribute_component "local server" ;
+    cc:attribute_package "packages/core" ;
+    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
+    cc:note_depends_on "Core service forwards requests to Gemini model service" ;
+    cc:note_integrates_with "Core package belongs to Gemini CLI" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:ctx_compact_clear a cc:Capability ;
     rdfs:label "压缩、清理与上下文窗口管理" ;
@@ -36569,13 +36665,15 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "CLI bundles built-in shell tool",
         "CLI bundles built-in web fetch tool",
         "CLI bundles built-in web search tool",
-        "CLI bundles built-in write file tool" ;
+        "CLI bundles built-in write file tool",
+        "CLI 内置 read_many_files 多文件读取工具。" ;
     cc:note_connects_via "" ;
     cc:note_exposes_surface "CLI runs in Cloud Shell surface" ;
     cc:note_integrates_with "" ;
     cc:note_serves_backend_for "" ;
     cc:rel_bundles cc:tool_gemini_memory,
         cc:tool_gemini_read_file,
+        cc:tool_gemini_read_many_files,
         cc:tool_gemini_shell,
         cc:tool_gemini_web_fetch,
         cc:tool_gemini_web_search,
@@ -37160,19 +37258,6 @@ cc:claude_code_action a cc:CIIntegration ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
 
-cc:model_gemini_series a cc:ModelService ;
-    rdfs:label "Google Gemini Model Service" ;
-    rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
-    cc:attribute_backend_for "['Gemini CLI', 'Gemini Code Assist', 'Gemini API applications']" ;
-    cc:attribute_exposed_capabilities "['multimodal inference', 'function calling', 'long context', 'structured output', 'streaming']" ;
-    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_serves_backend_for "" ;
-    cc:rel_serves_backend_for cc:product_gemini_cli ;
-    cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
-        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
-
 cc:CodingAgent a owl:Class ;
     rdfs:label "CodingAgent" ;
     cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
@@ -37254,6 +37339,19 @@ cc:hook_session_start a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:entry_2_1_332_session_title ;
     cc:rel_integrates_with cc:session_transcript .
+
+cc:model_gemini_series a cc:ModelService ;
+    rdfs:label "Google Gemini Model Service" ;
+    rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
+    cc:attribute_backend_for "['Gemini CLI', 'Gemini Code Assist', 'Gemini API applications']" ;
+    cc:attribute_exposed_capabilities "['multimodal inference', 'function calling', 'long context', 'structured output', 'streaming']" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_serves_backend_for "" ;
+    cc:rel_serves_backend_for cc:product_gemini_cli ;
+    cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
+        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
 
 cc:surface_terminal a cc:Surface ;
     rdfs:label "终端 CLI 形态" ;
@@ -38391,6 +38489,8 @@ cc:ModelService a owl:Class ;
         cc:model_gemini_25_flash,
         cc:model_gemini_25_flash_lite,
         cc:model_gemini_25_pro,
+        cc:model_gemini_31_pro,
+        cc:model_gemini_3_flash,
         cc:model_gemini_embedding,
         cc:model_gemini_live,
         cc:model_gemini_nano_banana,
@@ -39409,6 +39509,7 @@ cc:Tool a owl:Class ;
         cc:tool_exit_worktree_remove,
         cc:tool_gemini_memory,
         cc:tool_gemini_read_file,
+        cc:tool_gemini_read_many_files,
         cc:tool_gemini_shell,
         cc:tool_gemini_web_fetch,
         cc:tool_gemini_web_search,
@@ -40042,6 +40143,7 @@ cc:Capability a owl:Class ;
         cc:bp_ultrathink_turn,
         cc:bp_unattended_precheck,
         cc:bp_worktree_include,
+        cc:cap_adk_builtin_evaluation,
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,
         cc:cap_agents_json_file_and_empty_prompt,

@@ -3892,6 +3892,14 @@
 | entry_2_1_330_remote_control_message_read_arrival_queued_on_resume | Session | Remote Control marks message read when Claude starts on it; queued message lost on terminal quit arrives next resume (2.1.330) | official-public-changelog-entry | Remote Control 在 Claude 开始处理消息时才标记已读；终端退出时仍排队的消息会在下次恢复时送达。 |
 | entry_2_1_330_plugin_install_id_dot_dash_case_cache_folder_refused | Plugin | Plugin install refused when ids differ only in ., -, @ or case; avoids placing into installed plugin cache/data folder (2.1.330) | official-public-changelog-entry | 插件 ID 仅以点、连字符、@ 或大小写区分时，安装被拒绝，避免装入已安装插件的缓存或数据目录。 |
 | entry_2_1_330_exitplanmode_missing_outdated_plan_hook_sdk_callback | HookEvent | Hooks and SDK permission callbacks see missing or outdated plan on ExitPlanMode when plan written in same response (2.1.330) | official-public-changelog-entry | 同一响应内写出计划时，ExitPlanMode 上 hook 与 SDK 权限回调不再看到缺失或陈旧计划。 |
+| sdk_impl_adk_python | 协议 SDK 实现 | ADK Python SDK (`google-adk`) | official-open-source-agent-framework-verify-repository | ADK Python 实现通过 `pip install google-adk` 安装，提供 LlmAgent、工具、Runner、会话服务与评估等代理开发抽象；ADK 虽针对 Gemini 与 Google 生态优化，但设计为模型与部署无关。 |
+| sdk_impl_adk_typescript | 协议 SDK 实现 | ADK TypeScript SDK (`@google/adk`) | official-open-source-agent-framework-verify-repository | ADK TypeScript 实现通过 `npm install @google/adk` 安装，提供 LlmAgent 与工具、会话编排等代理开发能力，与 Python/Go/Java 实现共享同一套 ADK 抽象。 |
+| sdk_impl_adk_go | 协议 SDK 实现 | ADK Go SDK (`google.golang.org/adk`) | official-open-source-agent-framework-verify-repository | ADK Go 实现通过 `go get google.golang.org/adk` 引入，提供 llmagent、模型与工具绑定等代理开发抽象；官方文档列出 Go 为受支持语言之一。 |
+| sdk_impl_adk_java | 协议 SDK 实现 | ADK Java SDK (`com.google.adk:google-adk`) | official-open-source-agent-framework-verify-repository | ADK Java 实现以 Maven/Gradle 构件 `com.google.adk:google-adk` 引入，提供 LlmAgent Builder、工具与会话编排等代理开发抽象；官方文档列出 Java 为受支持语言之一。 |
+| tool_gemini_read_many_files | Tool | Gemini CLI read_many_files multi-file read tool | official-documentation-builtin-tool | read_many_files 是 Gemini CLI 的专用多文件读取工具，一次性读取多个文件或目录内容；由 packages/core 管理工具定义、schema 与执行结果返回。 |
+| cap_adk_builtin_evaluation | 核心能力 | ADK built-in agent evaluation | official-documentation-capability | ADK 内置评估能力，可针对预定义测试用例同时评估代理最终响应质量与逐步执行轨迹；用于在部署前系统化衡量代理表现。 |
+| model_gemini_3_flash | 模型与托管服务 | Gemini 3 Flash model family | proprietary-cloud-model-service | Gemini 3 Flash 是 3 系列 Flash 档位模型，定位以接近 Flash 的成本提供对标更大模型的性能；当前状态与可用性以官方模型页为准。 |
+| model_gemini_31_pro | 模型与托管服务 | Gemini 3.1 Pro model family | proprietary-cloud-model-service | Gemini 3.1 Pro 面向复杂任务、广泛世界知识与跨模态高级推理；属于 Gemini 3 系列 Pro 档位。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -10249,6 +10257,17 @@
 | Remote Control marks message read when Claude starts on it; queued message lost on terminal quit arrives next resume (2.1.330) | 集成 | SendMessage 跨代理/会话消息 | 远程控制消息已读与排队恢复 |
 | Plugin install refused when ids differ only in ., -, @ or case; avoids placing into installed plugin cache/data folder (2.1.330) | 集成 | 插件打包单元 | 插件 ID 规范化冲突拒绝 |
 | Hooks and SDK permission callbacks see missing or outdated plan on ExitPlanMode when plan written in same response (2.1.330) | 集成 | SessionEnd 会话结束事件 | ExitPlanMode 计划可见性回调 |
+| Google Agent Development Kit (ADK) | 实现 | ADK Python SDK (`google-adk`) | ADK 框架由 Python SDK 实现。 |
+| Google Agent Development Kit (ADK) | 实现 | ADK TypeScript SDK (`@google/adk`) | ADK 框架由 TypeScript SDK 实现。 |
+| Google Agent Development Kit (ADK) | 实现 | ADK Go SDK (`google.golang.org/adk`) | ADK 框架由 Go SDK 实现。 |
+| Google Agent Development Kit (ADK) | 实现 | ADK Java SDK (`com.google.adk:google-adk`) | ADK 框架由 Java SDK 实现。 |
+| Gemini CLI | 捆绑 | Gemini CLI read_many_files multi-file read tool | CLI 内置 read_many_files 多文件读取工具。 |
+| Gemini CLI read_many_files multi-file read tool | 集成 | Gemini CLI local core service (packages/core) | 工具由本地核心服务 packages/core 管理与执行。 |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK built-in agent evaluation | ADK 提供内置代理评估能力。 |
+| Gemini 3 Flash model family | 依赖 | Google Gemini Model Service | 3 Flash 归属于 Gemini 模型服务家族。 |
+| Google AI / Gemini | offers | Gemini 3 Flash model family | Google 提供 Gemini 3 Flash 模型服务。 |
+| Gemini 3.1 Pro model family | 依赖 | Google Gemini Model Service | 3.1 Pro 归属于 Gemini 模型服务家族。 |
+| Google AI / Gemini | offers | Gemini 3.1 Pro model family | Google 提供 Gemini 3.1 Pro 模型服务。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
