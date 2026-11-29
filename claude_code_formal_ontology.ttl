@@ -3722,16 +3722,6 @@ cc:doc_context_window_timeline_simulation a cc:Session ;
     cc:rel_integrates_with cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/context-window" .
 
-cc:doc_costs_usage_command_organization_management a cc:Capability ;
-    rdfs:label "成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理" ;
-    rdfs:comment "Claude Code 按 API token 消耗计费；/usage 的 Session 块展示当前会话 token 用量（API 用户相关；Pro/Max/Ultra 订阅者看计划用量条、活动统计与用量分解）。本地美元估算按列表价计算，modelPricing 表生效时采用组织合同费率；Session 总量随 /clear 重置。提示缓存行汇总请求数、缓存服务输入 token 占比、缓存未命中与当前是否 warm。其余覆盖用量额度支出核对、/usage 请求失败处理，以及组织级成本管理与上下文管理、模型选择、扩展思考设置、预处理 hooks 等降本手段。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "https://code.claude.com/docs/en/costs" ;
-    cc:licenseStatus "official-documentation-entry" ;
-    cc:note_integrates_with "Usage-based cost tracking and organization cost management" ;
-    cc:rel_integrates_with cc:improvement_usage_memory_many_sessions ;
-    cc:source "https://code.claude.com/docs/en/costs" .
-
 cc:doc_cross_message_delivered_state a cc:Capability ;
     rdfs:label "跨会话消息 Delivered 已送达状态" ;
     rdfs:comment "Delivered 表示消息已传给接收侧 Claude；送达后按一次提示计入用量，接收方可通过 SendMessage 回复，除非跨机器或限制规则适用。" ;
@@ -6220,6 +6210,30 @@ cc:doc_mod_site_underlay a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
+cc:doc_mod_test_expect_matcher_api a cc:Capability ;
+    rdfs:label "Mod test expect matcher: toBe, toEqual, toHaveLength and promise resolves/rejects assertions" ;
+    rdfs:comment "Official Mod test documentation: test files import expect and test from the claude-code/testing module; expect exposes assertions such as toBe, toEqual and toHaveLength, negation through .not, and promise settlement checks through .resolves or .rejects. The entry records the public assertion API surface and excludes test runner internals." ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:18:26Z" ;
+    cc:attribute_source_section "plugins/mods/test" ;
+    cc:attribute_topic "Mod test expectation matcher API" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "expect 断言匹配器挂接 Mod 测试套件" ;
+    cc:rel_integrates_with cc:mod_test_kit_no_session_network ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
+
+cc:doc_mod_test_mock_clock_timer a cc:Capability ;
+    rdfs:label "Mod test mock.clock: controlled clock for timer-driven mod tests" ;
+    rdfs:comment "Official Mod test documentation: mock.clock(on) returns a mock clock that starts at 0, or at a supplied milliseconds epoch, and advances only when the test advances it; a timer-driven mod test therefore does not wait for real elapsed time. This entry records the public test-kit control surface only, not production timer scheduling or internal clock implementation." ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:18:26Z" ;
+    cc:attribute_source_section "plugins/mods/test" ;
+    cc:attribute_topic "Mod test controlled mock clock for timer tests" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "受控 mock clock 挂接 Mod 无会话、无网络测试套件",
+        "定时测试时钟与存根/策略 Mod 测试记录同属 Mod 测试工具链" ;
+    cc:rel_integrates_with cc:doc_mod_test_stub_fake_session_policy_test,
+        cc:mod_test_kit_no_session_network ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
+
 cc:doc_mod_text_typography_prop a cc:Capability ;
     rdfs:label "Mod Text typography props: size, weight, mono and tabular with renderer support check" ;
     rdfs:comment "Official Mods reference: set size, weight, mono or tabular on a Text to ask the app drawing the tree for a text size, a weight, a monospaced typeface, or equal-width digits. Before relying on a prop, check what the terminal and the VS Code extension do with it; if an app ignores a prop, the tree still draws there with the text as if the prop had been left out. The entry records the public typography property set and renderer-support boundary." ;
@@ -6900,26 +6914,20 @@ cc:doc_plugin_component_default_folder_manifest_key_label a cc:PluginSkill ;
     cc:rel_integrates_with cc:plugin_manifest ;
     cc:source "https://code.claude.com/docs/en/plugins/components.md" .
 
-cc:doc_plugin_dependency_cross_marketplace_allowlist_boundary a cc:PermissionBoundary ;
-    rdfs:label "Plugin dependency cross-marketplace install requires explicit allowlist or already-enabled match" ;
-    rdfs:comment "默认不从依赖声明插件所在市场之外安装依赖；只有用户已在同作用域启用匹配依赖，或 allowCrossMarketplaceDependenciesOn 包含目标市场时才放行，避免静默安装未经评审来源。" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:feat_plugin_optional_dependencies ;
-    cc:source "https://code.claude.com/docs/en/dependencies" .
-
-cc:doc_plugin_dependency_install_disable_uninstall a cc:Plugin ;
-    rdfs:label "Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune" ;
-    rdfs:comment "Official plugin dependency reference: enabling a plugin also enables its dependencies that are installed but disabled; if a declared dependency is not installed, enable fails and instructs the user to install it first. Disabling refuses while another plugin still needs the dependency. On uninstall, auto-installed dependencies remain until claude plugin prune removes them. The entry records the documented install, enable, disable and uninstall dependency transitions against the existing dependency version-range anchor; optionalDependencies semantics are covered by the separate optional-dependencies entry." ;
-    cc:attribute_concept "plugin-dependency-lifecycle" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "plugins/install" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:feat_plugin_optional_dependencies ;
-    cc:rel_integrates_with cc:plugin_dependency_semver_range ;
-    cc:source "https://code.claude.com/docs/en/plugins/install.md" .
+cc:doc_plugin_dependency_version_resolution a cc:Plugin ;
+    rdfs:label "Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match" ;
+    rdfs:comment "Official dependencies documentation: a constrained dependency resolves to the highest git tag satisfying the range; several installed plugins' ranges combine and must overlap; npm, archive and command sources are checked against the installed version while tag-based resolution does not control the fetched source; claude.ai synced plugins match by name and enabled status under the documented conditions. This record attaches to the existing semver-range, lifecycle and cross-marketplace allowlist anchors and excludes source-fetch credentials or internal resolver data." ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:18:26Z" ;
+    cc:attribute_source_section "plugins/dependencies" ;
+    cc:attribute_topic "Plugin dependency version resolution and constraint combination" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "跨市场依赖解析受既有 allowlist 边界约束" ;
+    cc:note_integrates_with "版本解析与约束组合挂接既有插件依赖 semver 范围记录",
+        "解析行为挂接依赖安装、启用、禁用与卸载生命周期记录" ;
+    cc:rel_constrained_by cc:doc_plugin_dependency_cross_marketplace_allowlist_boundary ;
+    cc:rel_integrates_with cc:doc_plugin_dependency_install_disable_uninstall,
+        cc:plugin_dependency_semver_range ;
+    cc:source "https://code.claude.com/docs/en/plugins/dependencies.md" .
 
 cc:doc_plugin_enable_disable_scope_goal_state a cc:Plugin ;
     rdfs:label "`plugin enable` / `plugin disable`: scope auto-detected local→project→user; already in goal state returns already_in_goal_state; dependencies enabled together; disable fails when required by another plugin or org-synced" ;
@@ -11063,6 +11071,19 @@ cc:doc_ultrareview_workspace_trust_flag a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:rel_integrates_with cc:fix_ultrareview_worktree_upload_claude_desktop_worktree ;
     cc:source "https://code.claude.com/docs/en/ultrareview.md" .
+
+cc:doc_usage_component_share_attribution a cc:Capability ;
+    rdfs:label "/usage component share attribution: skills, subagents, plugins and MCP servers as share of recent usage" ;
+    rdfs:comment "Official measure-plugin documentation: on supported plans the /usage breakdown attributes recent usage to skills, subagents, plugins and MCP servers as a share of the total. The entry records this usage-decomposition dimension; it does not record billing amounts, private repository details, or internal attribution scoring." ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:18:26Z" ;
+    cc:attribute_source_section "plugins/measure" ;
+    cc:attribute_topic "Usage share attribution to skills, subagents, plugins and MCP servers" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "插件用量份额与插件成本、用量测量记录相互挂接",
+        "组件用量份额分解挂接 /usage 成本与用量命令记录" ;
+    cc:rel_integrates_with cc:doc_costs_usage_command_organization_management,
+        cc:plugin_cost_usage_measurement ;
+    cc:source "https://code.claude.com/docs/en/plugins/measure.md" .
 
 cc:doc_voice_dictation_audio_server_transcription_boundary a cc:SecurityBoundary ;
     rdfs:label "Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally" ;
@@ -18192,6 +18213,18 @@ cc:entry_2_1_332_git_exclude_stub_recreated_after_remove a cc:Capability ;
     cc:note_integrates_with "git exclude stub" ;
     cc:rel_integrates_with cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_glob_windows_parallel_walk a cc:Capability ;
+    rdfs:label "Glob parallel directory walk on Windows with >=6 CPUs; time-limited search keeps partial results" ;
+    rdfs:comment "Changelog 2.1.332: large local folders on Windows machines with six or more CPUs are walked in parallel; a Glob search stopped at its time limit lists what it found so far. The entry records the documented performance behavior and partial-result boundary; it does not expose internal thread scheduling or directory-walk implementation." ;
+    cc:attribute_platform "Windows" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:18:26Z" ;
+    cc:attribute_topic "Glob parallel walk and time-limit partial results" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-changelog-derived-entry" ;
+    cc:note_integrates_with "Parallel-walk and partial-result behavior挂接 Glob 文件搜索工具" ;
+    cc:rel_integrates_with cc:tool_glob ;
+    cc:source "https://code.claude.com/docs/en/changelog.md" .
 
 cc:entry_2_1_332_google_foundry_model_stepdown_enforced a cc:ModelService ;
     rdfs:label "强制模型列表在 Google Cloud Agent Platform/Foundry 被拒时按族降级" ;
@@ -30117,19 +30150,6 @@ cc:mem_rules_symlink_share a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_rules_directory ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
-cc:mod_test_kit_no_session_network a cc:Capability ;
-    rdfs:label "Mod test kit: fire events and stub answers with no session, sign-in, or network" ;
-    rdfs:comment "Official Mod test documentation: claude plugin test loads the mod, sends events through hooks and checks behavior; tests import claude-code/testing, use *.test.ts files, and the command exits 1 on failure for CI. No live session, login, or network connection is required." ;
-    cc:attribute_area "mod-test-kit" ;
-    cc:attribute_ci_exit_code_on_failure "1" ;
-    cc:attribute_command "claude plugin test" ;
-    cc:attribute_test_module "claude-code/testing" ;
-    cc:attribute_test_suffix ".test.ts" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:feat_plugin_eval ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
-
 cc:model_1m_context_default a cc:ModelService ;
     rdfs:label "默认 1M 上下文窗口与关闭开关" ;
     rdfs:comment "Opus 4.7+ 与 Fable 在 Bedrock、Vertex、Foundry 和 Claude apps 网关默认使用 1M 上下文窗口，不带 [1m] 后缀；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 可保留 200K。" ;
@@ -36073,6 +36093,16 @@ cc:doc_context_window_subagent_isolates_large_reads a cc:CodingAgent ;
     cc:rel_integrates_with cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/context-window" .
 
+cc:doc_costs_usage_command_organization_management a cc:Capability ;
+    rdfs:label "成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理" ;
+    rdfs:comment "Claude Code 按 API token 消耗计费；/usage 的 Session 块展示当前会话 token 用量（API 用户相关；Pro/Max/Ultra 订阅者看计划用量条、活动统计与用量分解）。本地美元估算按列表价计算，modelPricing 表生效时采用组织合同费率；Session 总量随 /clear 重置。提示缓存行汇总请求数、缓存服务输入 token 占比、缓存未命中与当前是否 warm。其余覆盖用量额度支出核对、/usage 请求失败处理，以及组织级成本管理与上下文管理、模型选择、扩展思考设置、预处理 hooks 等降本手段。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/costs" ;
+    cc:licenseStatus "official-documentation-entry" ;
+    cc:note_integrates_with "Usage-based cost tracking and organization cost management" ;
+    cc:rel_integrates_with cc:improvement_usage_memory_many_sessions ;
+    cc:source "https://code.claude.com/docs/en/costs" .
+
 cc:doc_cross_session_machine_transport a cc:Channel ;
     rdfs:label "Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel" ;
     rdfs:comment "Same-machine messages use a per-session Unix socket or Windows named pipe and never Anthropic servers; another-machine sessions relay through Anthropic servers over Remote Control; cloud sessions receive messages directly through Anthropic servers." ;
@@ -36900,14 +36930,6 @@ cc:doc_mod_next_origin_plugin_tier a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
-cc:doc_mod_test_stub_fake_session_policy_test a cc:Capability ;
-    rdfs:label "Mod test kit: stub API calls with on, use a fake $ as Claude Code, and test timer, drawing or policy mods" ;
-    rdfs:comment "Mod 测试文档公开：测试自有 $ 扮演 Claude Code；on 注册存根钩子；可测试定时器、界面绘制与策略 Mod；未返回 value 或 deny 的裸存根值判定为失败。" ;
-    cc:attribute_documentation_status "official public documentation" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/test.md" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
-
 cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log a cc:SecurityBoundary ;
     rdfs:label "Mod troubleshooting: load-stage check, skipped hook, unloaded mod, tool denial and debug log source" ;
     rdfs:comment "Mod 排错文档区分 Mod 未加载、钩子跳过、Mod 卸载、工具调用被拒绝；调试日志来源区分交互式 --plugin-dir 会话、市场安装会话与 claude -p --plugin-dir 的 stderr。" ;
@@ -37111,6 +37133,27 @@ cc:doc_plugin_bin_directory_path_sandbox_boundary a cc:Plugin ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins/security.md" .
+
+cc:doc_plugin_dependency_cross_marketplace_allowlist_boundary a cc:PermissionBoundary ;
+    rdfs:label "Plugin dependency cross-marketplace install requires explicit allowlist or already-enabled match" ;
+    rdfs:comment "默认不从依赖声明插件所在市场之外安装依赖；只有用户已在同作用域启用匹配依赖，或 allowCrossMarketplaceDependenciesOn 包含目标市场时才放行，避免静默安装未经评审来源。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:feat_plugin_optional_dependencies ;
+    cc:source "https://code.claude.com/docs/en/dependencies" .
+
+cc:doc_plugin_dependency_install_disable_uninstall a cc:Plugin ;
+    rdfs:label "Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune" ;
+    rdfs:comment "Official plugin dependency reference: enabling a plugin also enables its dependencies that are installed but disabled; if a declared dependency is not installed, enable fails and instructs the user to install it first. Disabling refuses while another plugin still needs the dependency. On uninstall, auto-installed dependencies remain until claude plugin prune removes them. The entry records the documented install, enable, disable and uninstall dependency transitions against the existing dependency version-range anchor; optionalDependencies semantics are covered by the separate optional-dependencies entry." ;
+    cc:attribute_concept "plugin-dependency-lifecycle" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/install" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:feat_plugin_optional_dependencies ;
+    cc:rel_integrates_with cc:plugin_dependency_semver_range ;
+    cc:source "https://code.claude.com/docs/en/plugins/install.md" .
 
 cc:doc_plugin_eval_case_directory_prompt_grader_layout a cc:Plugin ;
     rdfs:label "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/" ;
@@ -42018,30 +42061,6 @@ cc:plugin_adk_plugins a cc:Plugin ;
     cc:licenseStatus "official-documentation-extension" ;
     cc:source "https://google.github.io/adk-docs/plugins/" .
 
-cc:plugin_cost_usage_measurement a cc:Capability ;
-    rdfs:label "Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates" ;
-    rdfs:comment "Official measure documentation: claude plugin details inventories skills, agents, hooks, MCP servers and LSP servers, then separates always-on names and descriptions from per-invoke body cost. Token counts are estimates; hooks and MCP tool schemas do not receive the same per-component cost row." ;
-    cc:attribute_area "plugin-cost-usage-measurement" ;
-    cc:attribute_command "claude plugin details" ;
-    cc:attribute_cost_split "['always-on', 'on-invoke']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:feat_plugin_eval ;
-    cc:rel_integrates_with cc:doc_plugin_unused_recently_usage_signal_boundary ;
-    cc:source "https://code.claude.com/docs/en/plugins/measure.md" .
-
-cc:plugin_dependency_semver_range a cc:Plugin ;
-    rdfs:label "Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist" ;
-    rdfs:comment "Official dependencies documentation: a bare dependency string follows the version supplied by its marketplace; an object pins name, semver range such as ^2.0 or ~2.1.0, and optional marketplace. Pre-release ranges require an explicit pre-release suffix; cross-marketplace resolution follows an allowlist." ;
-    cc:attribute_area "plugin-dependency-semver-range" ;
-    cc:attribute_manifest_key "dependencies" ;
-    cc:attribute_range_examples "['^2.0', '~2.1.0', '>=1.4', '=2.1.0']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:feat_plugin_optional_dependencies ;
-    cc:source "https://code.claude.com/docs/en/plugins/dependencies.md" .
-
 cc:plugin_tier a cc:SecurityBoundary ;
     rdfs:label "市场分层：官方 / 社区 / 第三方" ;
     rdfs:comment "官方与社区名称仅限 github.com/anthropics/ 仓库来源；其余均为第三方；插件以用户权限运行，安装前需审查信任与安全" ;
@@ -44663,6 +44682,14 @@ cc:doc_mod_interrupt_queue_drop_boundary a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
 
+cc:doc_mod_test_stub_fake_session_policy_test a cc:Capability ;
+    rdfs:label "Mod test kit: stub API calls with on, use a fake $ as Claude Code, and test timer, drawing or policy mods" ;
+    rdfs:comment "Mod 测试文档公开：测试自有 $ 扮演 Claude Code；on 注册存根钩子；可测试定时器、界面绘制与策略 Mod；未返回 value 或 deny 的裸存根值判定为失败。" ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/test.md" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
+
 cc:doc_mod_tool_check_readonly_flag a cc:Capability ;
     rdfs:label "Mod tool.check e.isReadOnly read-only tool-call report" ;
     rdfs:comment "e.isReadOnly 为工具报告的只读标志；Read/Grep/Glob/WebSearch 报告只读，Bash 与 MCP 工具按命令检查或 readOnlyHint 标注。" ;
@@ -45623,6 +45650,19 @@ cc:mem_topic_file a cc:MemoryFile ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_auto_memory .
 
+cc:mod_test_kit_no_session_network a cc:Capability ;
+    rdfs:label "Mod test kit: fire events and stub answers with no session, sign-in, or network" ;
+    rdfs:comment "Official Mod test documentation: claude plugin test loads the mod, sends events through hooks and checks behavior; tests import claude-code/testing, use *.test.ts files, and the command exits 1 on failure for CI. No live session, login, or network connection is required." ;
+    cc:attribute_area "mod-test-kit" ;
+    cc:attribute_ci_exit_code_on_failure "1" ;
+    cc:attribute_command "claude plugin test" ;
+    cc:attribute_test_module "claude-code/testing" ;
+    cc:attribute_test_suffix ".test.ts" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_plugin_eval ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
+
 cc:model_openai_audio_transcription a cc:ModelService ;
     rdfs:label "OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1）" ;
     rdfs:comment "语音转文本模型族：新一代 gpt-4o-transcribe 与 gpt-4o-mini-transcribe 在词错率、语言识别与口音/噪声鲁棒性上优于原 Whisper；legacy whisper-1 经 transcriptions 与 translations 端点调用，不支持流式转写；持续输入音频流转写由 Realtime 转写模型承担。模型服务与开放分发的 Whisper 开源代码仓库分开标注。" ;
@@ -45754,6 +45794,30 @@ cc:perm_wildcard_pattern a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_param_match .
+
+cc:plugin_cost_usage_measurement a cc:Capability ;
+    rdfs:label "Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates" ;
+    rdfs:comment "Official measure documentation: claude plugin details inventories skills, agents, hooks, MCP servers and LSP servers, then separates always-on names and descriptions from per-invoke body cost. Token counts are estimates; hooks and MCP tool schemas do not receive the same per-component cost row." ;
+    cc:attribute_area "plugin-cost-usage-measurement" ;
+    cc:attribute_command "claude plugin details" ;
+    cc:attribute_cost_split "['always-on', 'on-invoke']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:feat_plugin_eval ;
+    cc:rel_integrates_with cc:doc_plugin_unused_recently_usage_signal_boundary ;
+    cc:source "https://code.claude.com/docs/en/plugins/measure.md" .
+
+cc:plugin_dependency_semver_range a cc:Plugin ;
+    rdfs:label "Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist" ;
+    rdfs:comment "Official dependencies documentation: a bare dependency string follows the version supplied by its marketplace; an object pins name, semver range such as ^2.0 or ~2.1.0, and optional marketplace. Pre-release ranges require an explicit pre-release suffix; cross-marketplace resolution follows an allowlist." ;
+    cc:attribute_area "plugin-dependency-semver-range" ;
+    cc:attribute_manifest_key "dependencies" ;
+    cc:attribute_range_examples "['^2.0', '~2.1.0', '>=1.4', '=2.1.0']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_plugin_optional_dependencies ;
+    cc:source "https://code.claude.com/docs/en/plugins/dependencies.md" .
 
 cc:plugin_install_scope a cc:Capability ;
     rdfs:label "插件安装作用域：用户 / 项目 / 本地" ;
@@ -48795,17 +48859,6 @@ cc:tool_cron_remote a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_schedule_notify .
 
-cc:tool_glob a cc:Tool ;
-    rdfs:label "Glob 文件模式匹配工具" ;
-    rdfs:comment "按模式查找文件；macOS/Linux/WSL 默认可能由 Bash 内 find 替代" ;
-    cc:licenseStatus "built-in-tool-optional-default" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:doc_env_file_read_max_output_tokens,
-        cc:doc_env_glob_hidden_dotfiles,
-        cc:doc_env_glob_timeout_seconds ;
-    cc:rel_integrates_with cc:cap_codebase_understanding .
-
 cc:checkpoint_rewind_actions a cc:Session ;
     rdfs:label "/rewind 菜单操作：还原代码/对话/单向/总结" ;
     rdfs:comment "还原代码与对话、仅还原对话、仅还原代码、从此点向前总结、总结到此点、取消；代码还原选项仅在该检查点追踪到文件改动时出现" ;
@@ -48960,6 +49013,17 @@ cc:team_lead a cc:Capability ;
     cc:rel_integrates_with cc:cap_subagents,
         cc:team_config_file ;
     cc:rel_serves_backend_for cc:doc_team_teammate_finish_wait_workflow .
+
+cc:tool_glob a cc:Tool ;
+    rdfs:label "Glob 文件模式匹配工具" ;
+    rdfs:comment "按模式查找文件；macOS/Linux/WSL 默认可能由 Bash 内 find 替代" ;
+    cc:licenseStatus "built-in-tool-optional-default" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:doc_env_file_read_max_output_tokens,
+        cc:doc_env_glob_hidden_dotfiles,
+        cc:doc_env_glob_timeout_seconds ;
+    cc:rel_integrates_with cc:cap_codebase_understanding .
 
 cc:tool_lsp a cc:Tool ;
     rdfs:label "LSP 语言服务器工具" ;
@@ -51486,6 +51550,7 @@ cc:Plugin a owl:Class ;
         cc:doc_plugin_bin_directory_path_sandbox_boundary,
         cc:doc_plugin_component_supported_component_type_set,
         cc:doc_plugin_dependency_install_disable_uninstall,
+        cc:doc_plugin_dependency_version_resolution,
         cc:doc_plugin_enable_disable_scope_goal_state,
         cc:doc_plugin_eval_case_directory_prompt_grader_layout,
         cc:doc_plugin_eval_grader_types_cost_and_weights,
@@ -54207,6 +54272,8 @@ cc:Capability a owl:Class ;
         cc:doc_mod_site_tool_group,
         cc:doc_mod_site_tool_progress,
         cc:doc_mod_site_underlay,
+        cc:doc_mod_test_expect_matcher_api,
+        cc:doc_mod_test_mock_clock_timer,
         cc:doc_mod_test_stub_fake_session_policy_test,
         cc:doc_mod_text_typography_prop,
         cc:doc_mod_theme_backdrop_render,
@@ -54358,6 +54425,7 @@ cc:Capability a owl:Class ;
         cc:doc_ultrareview_custom_base_branch_commit_tag,
         cc:doc_ultrareview_diff_size_limit,
         cc:doc_ultrareview_plain_language_request_note,
+        cc:doc_usage_component_share_attribution,
         cc:doc_voice_dictation_language_setting_fallback_english,
         cc:doc_voice_tap_mode_submit_threshold_and_recording_resume,
         cc:doc_vscode_attach_selection_setting_context,
@@ -54607,6 +54675,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_332_gateway_login_rate_limit_message,
         cc:entry_2_1_332_gateway_mantle_upstream_provider,
         cc:entry_2_1_332_git_exclude_stub_recreated_after_remove,
+        cc:entry_2_1_332_glob_windows_parallel_walk,
         cc:entry_2_1_332_headless_all_mcp_tools_defer_loading_fix,
         cc:entry_2_1_332_headless_claude_p_memory_use,
         cc:entry_2_1_332_headless_cloud_foreground_fork_finished,

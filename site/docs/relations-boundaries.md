@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5095** 个实例、**10296** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5100** 个实例、**10305** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2512,6 +2512,10 @@
 | doc_mcp_desktop_config_import_cli | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | official-doc-derived | 官方 MCP Quickstart：CLI 提供 add-from-claude-desktop 入口，用于把 Claude Desktop 配置中的 MCP 服务器引入 Claude Code。该命令属于 CLI MCP 注册通道，与 claude.ai 账号连接器、项目级 .mcp.json 配置文件分属不同来源；条目不记录桌面配置中的服务器密钥或令牌。 |
 | doc_subagent_model_inherit_field | model: inherit：子代理模型继承字段 | official-doc-derived | 官方子代理文档：子代理 model 字段取 inherit，或省略 model 字段时，跟随主会话模型；嵌套子代理则跟随派生它的子代理模型。该继承字段区别于显式模型别名、完整模型 ID 以及跨提供商家族别名解析；条目只记录公开字段语义与边界。 |
 | doc_setup_custom_launcher_version_retention | 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 | official-doc-derived | macOS/Linux 原生安装器把 `~/.local/bin/claude` 管理为指向 `~/.local/share/claude/versions/` 的符号链接；用户替换为自有脚本后，该脚本在自动更新与 `claude update` 后仍保留。安装器无法判断启动器需要哪个版本，因此磁盘保留全部已安装版本；`claude doctor` 会报告启动器并非原生安装器创建。恢复托管启动器需替换为指向某个已安装版本的符号链接。条目只记录公开启动器生命周期，不记录内部二进制权限或源码实现。 |
+| entry_2_1_332_glob_windows_parallel_walk | Glob parallel directory walk on Windows with >=6 CPUs; time-limited search keeps partial results | official-changelog-derived-entry | Changelog 2.1.332: large local folders on Windows machines with six or more CPUs are walked in parallel; a Glob search stopped at its time limit lists what it found so far. The entry records the documented performance behavior and partial-result boundary; it does not expose internal thread scheduling or directory-walk implementation. |
+| doc_mod_test_mock_clock_timer | Mod test mock.clock: controlled clock for timer-driven mod tests | official-doc-derived | Official Mod test documentation: mock.clock(on) returns a mock clock that starts at 0, or at a supplied milliseconds epoch, and advances only when the test advances it; a timer-driven mod test therefore does not wait for real elapsed time. This entry records the public test-kit control surface only, not production timer scheduling or internal clock implementation. |
+| doc_mod_test_expect_matcher_api | Mod test expect matcher: toBe, toEqual, toHaveLength and promise resolves/rejects assertions | official-doc-derived | Official Mod test documentation: test files import expect and test from the claude-code/testing module; expect exposes assertions such as toBe, toEqual and toHaveLength, negation through .not, and promise settlement checks through .resolves or .rejects. The entry records the public assertion API surface and excludes test runner internals. |
+| doc_usage_component_share_attribution | /usage component share attribution: skills, subagents, plugins and MCP servers as share of recent usage | official-doc-derived | Official measure-plugin documentation: on supported plans the /usage breakdown attributes recent usage to skills, subagents, plugins and MCP servers as a share of the total. The entry records this usage-decomposition dimension; it does not record billing amounts, private repository details, or internal attribution scoring. |
 
 ## 安全与许可边界
 
@@ -3660,6 +3664,7 @@
 | improve_marketplace_add_same_name_replacement_undo_notice | marketplace add 同名替换时提示来源不同与撤销方式 | official-public-changelog-entry | Official changelog: `claude plugin marketplace add` now reports when it replaces a marketplace already added under the same name from a different source, and explains how to undo the replacement. |
 | plugin_adk_plugins | ADK Plugin workflow-lifecycle callback module | official-documentation-extension | An ADK Plugin is a custom code module executed at stages of an agent workflow lifecycle through callback hooks. Plugins package cross-cutting workflow functionality; ADK guidance recommends plugins over standalone callbacks for modular safety guardrails and policies. |
 | entry_2_1_332_installed_plugins_json_managed_policy_rewrite_churn | 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 | official-public-changelog-entry | 官方 changelog 2.1.332：插件策略来自远程托管设置时，installed_plugins.json 几乎每次启动都被重写，使 Claude Desktop 每次打开会话都重载插件；记录该持久化抖动问题与托管策略边界。 |
+| doc_plugin_dependency_version_resolution | Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | official-doc-derived | Official dependencies documentation: a constrained dependency resolves to the highest git tag satisfying the range; several installed plugins' ranges combine and must overlap; npm, archive and command sources are checked against the installed version while tag-based resolution does not control the fetched source; claude.ai synced plugins match by name and enabled status under the documented conditions. This record attaches to the existing semver-range, lifecycle and cross-marketplace allowlist anchors and excludes source-fetch credentials or internal resolver data. |
 
 ## Session
 
@@ -14960,6 +14965,15 @@
 | 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 | 集成 | autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | official setup documentation |
 | autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | 受边界约束 | Managed settings non-editable deployment source boundary | managed settings enforce an organization-wide release channel |
 | class:Capability | 归类为 | 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 |  |
+| Glob parallel directory walk on Windows with >=6 CPUs; time-limited search keeps partial results | 集成 | Glob 文件模式匹配工具 | Parallel-walk and partial-result behavior挂接 Glob 文件搜索工具 |
+| Mod test mock.clock: controlled clock for timer-driven mod tests | 集成 | Mod test kit: fire events and stub answers with no session, sign-in, or network | 受控 mock clock 挂接 Mod 无会话、无网络测试套件 |
+| Mod test mock.clock: controlled clock for timer-driven mod tests | 集成 | Mod test kit: stub API calls with on, use a fake $ as Claude Code, and test timer, drawing or policy mods | 定时测试时钟与存根/策略 Mod 测试记录同属 Mod 测试工具链 |
+| Mod test expect matcher: toBe, toEqual, toHaveLength and promise resolves/rejects assertions | 集成 | Mod test kit: fire events and stub answers with no session, sign-in, or network | expect 断言匹配器挂接 Mod 测试套件 |
+| /usage component share attribution: skills, subagents, plugins and MCP servers as share of recent usage | 集成 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | 组件用量份额分解挂接 /usage 成本与用量命令记录 |
+| /usage component share attribution: skills, subagents, plugins and MCP servers as share of recent usage | 集成 | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates | 插件用量份额与插件成本、用量测量记录相互挂接 |
+| Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | 集成 | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist | 版本解析与约束组合挂接既有插件依赖 semver 范围记录 |
+| Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | 集成 | Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune | 解析行为挂接依赖安装、启用、禁用与卸载生命周期记录 |
+| Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | 受边界约束 | Plugin dependency cross-marketplace install requires explicit allowlist or already-enabled match | 跨市场依赖解析受既有 allowlist 边界约束 |
 
 ## 边界规则
 

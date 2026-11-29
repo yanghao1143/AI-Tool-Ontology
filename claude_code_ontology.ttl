@@ -25517,6 +25517,31 @@
     rdfs:comment "macOS/Linux 原生安装器把 `~/.local/bin/claude` 管理为指向 `~/.local/share/claude/versions/` 的符号链接；用户替换为自有脚本后，该脚本在自动更新与 `claude update` 后仍保留。安装器无法判断启动器需要哪个版本，因此磁盘保留全部已安装版本；`claude doctor` 会报告启动器并非原生安装器创建。恢复托管启动器需替换为指向某个已安装版本的符号链接。条目只记录公开启动器生命周期，不记录内部二进制权限或源码实现。" ;
     :licenseStatus "official-doc-derived" .
 
+:entry_2_1_332_glob_windows_parallel_walk a :Capability ;
+    rdfs:label "Glob parallel directory walk on Windows with >=6 CPUs; time-limited search keeps partial results" ;
+    rdfs:comment "Changelog 2.1.332: large local folders on Windows machines with six or more CPUs are walked in parallel; a Glob search stopped at its time limit lists what it found so far. The entry records the documented performance behavior and partial-result boundary; it does not expose internal thread scheduling or directory-walk implementation." ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:doc_mod_test_mock_clock_timer a :Capability ;
+    rdfs:label "Mod test mock.clock: controlled clock for timer-driven mod tests" ;
+    rdfs:comment "Official Mod test documentation: mock.clock(on) returns a mock clock that starts at 0, or at a supplied milliseconds epoch, and advances only when the test advances it; a timer-driven mod test therefore does not wait for real elapsed time. This entry records the public test-kit control surface only, not production timer scheduling or internal clock implementation." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_mod_test_expect_matcher_api a :Capability ;
+    rdfs:label "Mod test expect matcher: toBe, toEqual, toHaveLength and promise resolves/rejects assertions" ;
+    rdfs:comment "Official Mod test documentation: test files import expect and test from the claude-code/testing module; expect exposes assertions such as toBe, toEqual and toHaveLength, negation through .not, and promise settlement checks through .resolves or .rejects. The entry records the public assertion API surface and excludes test runner internals." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_usage_component_share_attribution a :Capability ;
+    rdfs:label "/usage component share attribution: skills, subagents, plugins and MCP servers as share of recent usage" ;
+    rdfs:comment "Official measure-plugin documentation: on supported plans the /usage breakdown attributes recent usage to skills, subagents, plugins and MCP servers as a share of the total. The entry records this usage-decomposition dimension; it does not record billing amounts, private repository details, or internal attribution scoring." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_plugin_dependency_version_resolution a :Plugin ;
+    rdfs:label "Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match" ;
+    rdfs:comment "Official dependencies documentation: a constrained dependency resolves to the highest git tag satisfying the range; several installed plugins' ranges combine and must overlap; npm, archive and command sources are checked against the installed version while tag-based resolution does not control the fetched source; claude.ai synced plugins match by name and enabled status under the documented conditions. This record attaches to the existing semver-range, lifecycle and cross-marketplace allowlist anchors and excludes source-fetch credentials or internal resolver data." ;
+    :licenseStatus "official-doc-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -56404,3 +56429,30 @@
 
 :class:Capability :instance_of :doc_setup_custom_launcher_version_retention ;
     :relationNote "" .
+
+:entry_2_1_332_glob_windows_parallel_walk :integrates_with :tool_glob ;
+    :relationNote "Parallel-walk and partial-result behavior挂接 Glob 文件搜索工具" .
+
+:doc_mod_test_mock_clock_timer :integrates_with :mod_test_kit_no_session_network ;
+    :relationNote "受控 mock clock 挂接 Mod 无会话、无网络测试套件" .
+
+:doc_mod_test_mock_clock_timer :integrates_with :doc_mod_test_stub_fake_session_policy_test ;
+    :relationNote "定时测试时钟与存根/策略 Mod 测试记录同属 Mod 测试工具链" .
+
+:doc_mod_test_expect_matcher_api :integrates_with :mod_test_kit_no_session_network ;
+    :relationNote "expect 断言匹配器挂接 Mod 测试套件" .
+
+:doc_usage_component_share_attribution :integrates_with :doc_costs_usage_command_organization_management ;
+    :relationNote "组件用量份额分解挂接 /usage 成本与用量命令记录" .
+
+:doc_usage_component_share_attribution :integrates_with :plugin_cost_usage_measurement ;
+    :relationNote "插件用量份额与插件成本、用量测量记录相互挂接" .
+
+:doc_plugin_dependency_version_resolution :integrates_with :plugin_dependency_semver_range ;
+    :relationNote "版本解析与约束组合挂接既有插件依赖 semver 范围记录" .
+
+:doc_plugin_dependency_version_resolution :integrates_with :doc_plugin_dependency_install_disable_uninstall ;
+    :relationNote "解析行为挂接依赖安装、启用、禁用与卸载生命周期记录" .
+
+:doc_plugin_dependency_version_resolution :constrained_by :doc_plugin_dependency_cross_marketplace_allowlist_boundary ;
+    :relationNote "跨市场依赖解析受既有 allowlist 边界约束" .
