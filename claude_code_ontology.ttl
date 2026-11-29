@@ -25052,6 +25052,21 @@
     rdfs:comment "macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:setting_minimum_version_update_pin a :PermissionBoundary ;
+    rdfs:label "minimumVersion update pin: background updates and `claude update` refuse versions below the minimum" ;
+    rdfs:comment "Official advanced-setting update pin. Unlike requiredMinimumVersion/requiredMaximumVersion startup range gates, minimumVersion constrains only update selection: background auto-updates and `claude update` do not install a lower version. In managed settings, an organization minimumVersion cannot be overridden by user or project settings. Set it to the current running version before switching autoUpdatesChannel to stable so a stable release does not downgrade the running installation." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_install_network_storage_executable_lifecycle_boundary a :SecurityBoundary ;
+    rdfs:label "Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends" ;
+    rdfs:comment "A running session reads parts of the Claude Code executable from disk after startup; if the file becomes truncated, deleted or unreadable on shared network storage, the session crashes (Linux reports a Bus error). On NFS or shared home directories, install per machine or retain each version directory until no remote machine can still run it. The native installer normally retains the launcher-pointed version, the current running version, and the two newest others. DISABLE_UPDATES blocks Claude Code's own update paths; DISABLE_AUTOUPDATER alone leaves manual `claude update` and `claude install` available." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_release_manifest_code_signing_boundary a :SecurityBoundary ;
+    rdfs:label "Release manifest SHA256 and platform code-signature integrity boundary" ;
+    rdfs:comment "Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature." ;
+    :licenseStatus "official-doc-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -55258,3 +55273,39 @@
 
 :fix_macos_leftover_credentials_json_stale_login_state :constrained_by :doc_sandbox_mask_credentials ;
     :relationNote "凭证遮蔽与敏感凭证处理边界约束" .
+
+:setting_minimum_version_update_pin :integrates_with :setting_auto_updates_channel ;
+    :relationNote "update pin accompanies release-channel choice" .
+
+:setting_minimum_version_update_pin :integrates_with :setting_required_minimum_version ;
+    :relationNote "distinguishes update-selection pin from startup version gate" .
+
+:setting_minimum_version_update_pin :depends_on :install_native_script ;
+    :relationNote "native installation update selection applies to installer-managed versions" .
+
+:setting_minimum_version_update_pin :constrained_by :settings_managed_non_editable_source ;
+    :relationNote "managed minimumVersion cannot be overridden by user/project settings" .
+
+:doc_install_network_storage_executable_lifecycle_boundary :integrates_with :install_native_script ;
+    :relationNote "native installer version directories participate in shared-storage retention" .
+
+:doc_install_network_storage_executable_lifecycle_boundary :integrates_with :npm_claude_code ;
+    :relationNote "npm-installed native binary has the same shared-storage lifecycle boundary" .
+
+:doc_install_network_storage_executable_lifecycle_boundary :constrained_by :env_disable_updates ;
+    :relationNote "shared storage must block all own update paths, not only background checks" .
+
+:doc_release_manifest_code_signing_boundary :integrates_with :install_native_script ;
+    :relationNote "manifest and signatures verify native-installer release binaries" .
+
+:doc_release_manifest_code_signing_boundary :integrates_with :npm_claude_code ;
+    :relationNote "npm package delivers the same verified native platform binary" .
+
+:class:PermissionBoundary :instance_of :setting_minimum_version_update_pin ;
+    :relationNote "PermissionBoundary 类实例归类边" .
+
+:class:SecurityBoundary :instance_of :doc_install_network_storage_executable_lifecycle_boundary ;
+    :relationNote "SecurityBoundary 类实例归类边" .
+
+:class:SecurityBoundary :instance_of :doc_release_manifest_code_signing_boundary ;
+    :relationNote "SecurityBoundary 类实例归类边" .

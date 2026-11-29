@@ -69684,6 +69684,53 @@
         "stale_file": ".claude/.credentials.json",
         "changelog_version": "2.1.287"
       }
+    },
+    {
+      "id": "setting_minimum_version_update_pin",
+      "class": "PermissionBoundary",
+      "label": "minimumVersion update pin: background updates and `claude update` refuse versions below the minimum",
+      "license_status": "official-doc-derived",
+      "summary": "Official advanced-setting update pin. Unlike requiredMinimumVersion/requiredMaximumVersion startup range gates, minimumVersion constrains only update selection: background auto-updates and `claude update` do not install a lower version. In managed settings, an organization minimumVersion cannot be overridden by user or project settings. Set it to the current running version before switching autoUpdatesChannel to stable so a stable release does not downgrade the running installation.",
+      "sources": [
+        "https://code.claude.com/docs/en/setup"
+      ],
+      "attributes": {
+        "setting_key": "minimumVersion",
+        "check_timing": "update selection only",
+        "scope": "settings.json; managed settings",
+        "related_setting": "autoUpdatesChannel"
+      }
+    },
+    {
+      "id": "doc_install_network_storage_executable_lifecycle_boundary",
+      "class": "SecurityBoundary",
+      "label": "Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends",
+      "license_status": "official-doc-derived",
+      "summary": "A running session reads parts of the Claude Code executable from disk after startup; if the file becomes truncated, deleted or unreadable on shared network storage, the session crashes (Linux reports a Bus error). On NFS or shared home directories, install per machine or retain each version directory until no remote machine can still run it. The native installer normally retains the launcher-pointed version, the current running version, and the two newest others. DISABLE_UPDATES blocks Claude Code's own update paths; DISABLE_AUTOUPDATER alone leaves manual `claude update` and `claude install` available.",
+      "sources": [
+        "https://code.claude.com/docs/en/setup"
+      ],
+      "attributes": {
+        "deployment": "network/shared home storage",
+        "process_boundary": "executable remains readable until session end",
+        "update_policy": "managed installation retained until no shared machine runs it"
+      }
+    },
+    {
+      "id": "doc_release_manifest_code_signing_boundary",
+      "class": "SecurityBoundary",
+      "label": "Release manifest SHA256 and platform code-signature integrity boundary",
+      "license_status": "official-doc-derived",
+      "summary": "Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature.",
+      "sources": [
+        "https://code.claude.com/docs/en/setup"
+      ],
+      "attributes": {
+        "integrity": "SHA256 manifest checksum + GPG manifest signature",
+        "macos": "Anthropic PBC signature and Apple notarization",
+        "windows": "Authenticode signature",
+        "linux": "no individual binary signature; manifest or repository-key verification"
+      }
     }
   ],
   "relations": [
@@ -160319,6 +160366,114 @@
       "target_id": "doc_sandbox_mask_credentials",
       "target_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
       "channel_or_note": "凭证遮蔽与敏感凭证处理边界约束"
+    },
+    {
+      "source_id": "setting_minimum_version_update_pin",
+      "source_label": "minimumVersion update pin: background updates and `claude update` refuse versions below the minimum",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_auto_updates_channel",
+      "target_label": "autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道",
+      "channel_or_note": "update pin accompanies release-channel choice"
+    },
+    {
+      "source_id": "setting_minimum_version_update_pin",
+      "source_label": "minimumVersion update pin: background updates and `claude update` refuse versions below the minimum",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_required_minimum_version",
+      "target_label": "requiredMinimumVersion blocks startup below the organization's oldest allowed version",
+      "channel_or_note": "distinguishes update-selection pin from startup version gate"
+    },
+    {
+      "source_id": "setting_minimum_version_update_pin",
+      "source_label": "minimumVersion update pin: background updates and `claude update` refuse versions below the minimum",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "install_native_script",
+      "target_label": "原生安装脚本（install.sh / install.ps1 / install.cmd）",
+      "channel_or_note": "native installation update selection applies to installer-managed versions"
+    },
+    {
+      "source_id": "setting_minimum_version_update_pin",
+      "source_label": "minimumVersion update pin: background updates and `claude update` refuse versions below the minimum",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_managed_non_editable_source",
+      "target_label": "Managed settings non-editable deployment source boundary",
+      "channel_or_note": "managed minimumVersion cannot be overridden by user/project settings"
+    },
+    {
+      "source_id": "doc_install_network_storage_executable_lifecycle_boundary",
+      "source_label": "Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "install_native_script",
+      "target_label": "原生安装脚本（install.sh / install.ps1 / install.cmd）",
+      "channel_or_note": "native installer version directories participate in shared-storage retention"
+    },
+    {
+      "source_id": "doc_install_network_storage_executable_lifecycle_boundary",
+      "source_label": "Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "npm_claude_code",
+      "target_label": "@anthropic-ai/claude-code npm package",
+      "channel_or_note": "npm-installed native binary has the same shared-storage lifecycle boundary"
+    },
+    {
+      "source_id": "doc_install_network_storage_executable_lifecycle_boundary",
+      "source_label": "Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "env_disable_updates",
+      "target_label": "DISABLE_UPDATES 阻断全部更新开关",
+      "channel_or_note": "shared storage must block all own update paths, not only background checks"
+    },
+    {
+      "source_id": "doc_release_manifest_code_signing_boundary",
+      "source_label": "Release manifest SHA256 and platform code-signature integrity boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "install_native_script",
+      "target_label": "原生安装脚本（install.sh / install.ps1 / install.cmd）",
+      "channel_or_note": "manifest and signatures verify native-installer release binaries"
+    },
+    {
+      "source_id": "doc_release_manifest_code_signing_boundary",
+      "source_label": "Release manifest SHA256 and platform code-signature integrity boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "npm_claude_code",
+      "target_label": "@anthropic-ai/claude-code npm package",
+      "channel_or_note": "npm package delivers the same verified native platform binary"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "权限边界",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "setting_minimum_version_update_pin",
+      "target_label": "minimumVersion update pin: background updates and `claude update` refuse versions below the minimum",
+      "channel_or_note": "PermissionBoundary 类实例归类边"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_install_network_storage_executable_lifecycle_boundary",
+      "target_label": "Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends",
+      "channel_or_note": "SecurityBoundary 类实例归类边"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_release_manifest_code_signing_boundary",
+      "target_label": "Release manifest SHA256 and platform code-signature integrity boundary",
+      "channel_or_note": "SecurityBoundary 类实例归类边"
     }
   ],
   "boundaries": [

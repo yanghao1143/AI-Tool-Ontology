@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5002</strong> 个实例、<strong>10069</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5005</strong> 个实例、<strong>10081</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -17818,6 +17818,18 @@
 <td>macOS 遗留 credentials.json 造成跨窗口登录过期误报修复</td>
 <td>official-public-docs-derived</td>
 <td>macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。</td>
+</tr>
+<tr>
+<td>doc_install_network_storage_executable_lifecycle_boundary</td>
+<td>Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends</td>
+<td>official-doc-derived</td>
+<td>A running session reads parts of the Claude Code executable from disk after startup; if the file becomes truncated, deleted or unreadable on shared network storage, the session crashes (Linux reports a Bus error). On NFS or shared home directories, install per machine or retain each version directory until no remote machine can still run it. The native installer normally retains the launcher-pointed version, the current running version, and the two newest others. DISABLE_UPDATES blocks Claude Code's own update paths; DISABLE_AUTOUPDATER alone leaves manual <code>claude update</code> and <code>claude install</code> available.</td>
+</tr>
+<tr>
+<td>doc_release_manifest_code_signing_boundary</td>
+<td>Release manifest SHA256 and platform code-signature integrity boundary</td>
+<td>official-doc-derived</td>
+<td>Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature.</td>
 </tr>
 </tbody>
 </table>
@@ -88600,6 +88612,78 @@
 <td>受边界约束</td>
 <td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
 <td>凭证遮蔽与敏感凭证处理边界约束</td>
+</tr>
+<tr>
+<td>minimumVersion update pin: background updates and <code>claude update</code> refuse versions below the minimum</td>
+<td>集成</td>
+<td>autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道</td>
+<td>update pin accompanies release-channel choice</td>
+</tr>
+<tr>
+<td>minimumVersion update pin: background updates and <code>claude update</code> refuse versions below the minimum</td>
+<td>集成</td>
+<td>requiredMinimumVersion blocks startup below the organization's oldest allowed version</td>
+<td>distinguishes update-selection pin from startup version gate</td>
+</tr>
+<tr>
+<td>minimumVersion update pin: background updates and <code>claude update</code> refuse versions below the minimum</td>
+<td>依赖</td>
+<td>原生安装脚本（install.sh / install.ps1 / install.cmd）</td>
+<td>native installation update selection applies to installer-managed versions</td>
+</tr>
+<tr>
+<td>minimumVersion update pin: background updates and <code>claude update</code> refuse versions below the minimum</td>
+<td>受边界约束</td>
+<td>Managed settings non-editable deployment source boundary</td>
+<td>managed minimumVersion cannot be overridden by user/project settings</td>
+</tr>
+<tr>
+<td>Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends</td>
+<td>集成</td>
+<td>原生安装脚本（install.sh / install.ps1 / install.cmd）</td>
+<td>native installer version directories participate in shared-storage retention</td>
+</tr>
+<tr>
+<td>Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends</td>
+<td>集成</td>
+<td>@anthropic-ai/claude-code npm package</td>
+<td>npm-installed native binary has the same shared-storage lifecycle boundary</td>
+</tr>
+<tr>
+<td>Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends</td>
+<td>受边界约束</td>
+<td>DISABLE_UPDATES 阻断全部更新开关</td>
+<td>shared storage must block all own update paths, not only background checks</td>
+</tr>
+<tr>
+<td>Release manifest SHA256 and platform code-signature integrity boundary</td>
+<td>集成</td>
+<td>原生安装脚本（install.sh / install.ps1 / install.cmd）</td>
+<td>manifest and signatures verify native-installer release binaries</td>
+</tr>
+<tr>
+<td>Release manifest SHA256 and platform code-signature integrity boundary</td>
+<td>集成</td>
+<td>@anthropic-ai/claude-code npm package</td>
+<td>npm package delivers the same verified native platform binary</td>
+</tr>
+<tr>
+<td>权限边界</td>
+<td>归类为</td>
+<td>minimumVersion update pin: background updates and <code>claude update</code> refuse versions below the minimum</td>
+<td>PermissionBoundary 类实例归类边</td>
+</tr>
+<tr>
+<td>安全与许可边界</td>
+<td>归类为</td>
+<td>Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends</td>
+<td>SecurityBoundary 类实例归类边</td>
+</tr>
+<tr>
+<td>安全与许可边界</td>
+<td>归类为</td>
+<td>Release manifest SHA256 and platform code-signature integrity boundary</td>
+<td>SecurityBoundary 类实例归类边</td>
 </tr>
 </tbody>
 </table>

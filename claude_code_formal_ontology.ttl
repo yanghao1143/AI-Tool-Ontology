@@ -4880,6 +4880,21 @@ cc:doc_install_login_troubleshooting_diagnostic_checks a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_doctor ;
     cc:source "https://code.claude.com/docs/en/troubleshoot-install" .
 
+cc:doc_install_network_storage_executable_lifecycle_boundary a cc:SecurityBoundary ;
+    rdfs:label "Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends" ;
+    rdfs:comment "A running session reads parts of the Claude Code executable from disk after startup; if the file becomes truncated, deleted or unreadable on shared network storage, the session crashes (Linux reports a Bus error). On NFS or shared home directories, install per machine or retain each version directory until no remote machine can still run it. The native installer normally retains the launcher-pointed version, the current running version, and the two newest others. DISABLE_UPDATES blocks Claude Code's own update paths; DISABLE_AUTOUPDATER alone leaves manual `claude update` and `claude install` available." ;
+    cc:attribute_deployment "network/shared home storage" ;
+    cc:attribute_process_boundary "executable remains readable until session end" ;
+    cc:attribute_update_policy "managed installation retained until no shared machine runs it" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "shared storage must block all own update paths, not only background checks" ;
+    cc:note_integrates_with "native installer version directories participate in shared-storage retention",
+        "npm-installed native binary has the same shared-storage lifecycle boundary" ;
+    cc:rel_constrained_by cc:env_disable_updates ;
+    cc:rel_integrates_with cc:install_native_script,
+        cc:npm_claude_code ;
+    cc:source "https://code.claude.com/docs/en/setup" .
+
 cc:doc_jetbrains_acceptedits_config_file_execution_risk a cc:PermissionBoundary ;
     rdfs:label "acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界" ;
     rdfs:comment "在 JetBrains IDE 中以 acceptEdits 权限模式运行时，Claude 可能修改可被 IDE 自动执行的配置文件；acceptEdits 与 auto 模式都会在工作目录内不经询问批准编辑（protected paths 除外），可能放大绕过 Bash 权限提示的风险；官方建议编辑使用 Manual 模式、仅配合可信提示并留意可修改文件范围。" ;
@@ -7179,6 +7194,20 @@ cc:doc_rc_vs_cloud_session_runtime a cc:Session ;
     cc:note_integrates_with "remote control local session versus cloud session runtime" ;
     cc:rel_integrates_with cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
     cc:source "https://code.claude.com/docs/en/remote-control" .
+
+cc:doc_release_manifest_code_signing_boundary a cc:SecurityBoundary ;
+    rdfs:label "Release manifest SHA256 and platform code-signature integrity boundary" ;
+    rdfs:comment "Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature." ;
+    cc:attribute_integrity "SHA256 manifest checksum + GPG manifest signature" ;
+    cc:attribute_linux "no individual binary signature; manifest or repository-key verification" ;
+    cc:attribute_macos "Anthropic PBC signature and Apple notarization" ;
+    cc:attribute_windows "Authenticode signature" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "manifest and signatures verify native-installer release binaries",
+        "npm package delivers the same verified native platform binary" ;
+    cc:rel_integrates_with cc:install_native_script,
+        cc:npm_claude_code ;
+    cc:source "https://code.claude.com/docs/en/setup" .
 
 cc:doc_routine_api_trigger_http_endpoint_bearer_token a cc:CIIntegration ;
     rdfs:label "API trigger 为定时任务提供专用 HTTP 端点；携带 bearer token POST 启动新会话并返回会话标识" ;
@@ -21795,17 +21824,6 @@ cc:env_disable_unknown_model_window_enforcement a cc:Capability ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
-cc:env_disable_updates a cc:Capability ;
-    rdfs:label "DISABLE_UPDATES 阻断全部更新开关" ;
-    rdfs:comment "官方 env-vars：置 1 阻断全部更新，含手动 claude update 与 claude install；比 DISABLE_AUTOUPDATER 更严格；自有渠道分发、用户不应自更新时使用。" ;
-    cc:attribute_area "cli-environment-configuration" ;
-    cc:attribute_concept "DISABLE_UPDATES 阻断全部更新开关" ;
-    cc:attribute_variable "DISABLE_UPDATES" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "官方 env-vars 文档；命令与反馈可见性开关分组；更新策略上比 DISABLE_AUTOUPDATER 更严格" ;
-    cc:rel_integrates_with cc:env_disable_feedback_command ;
-    cc:source "https://code.claude.com/docs/en/env-vars" .
-
 cc:env_disable_upgrade_command a cc:Capability ;
     rdfs:label "DISABLE_UPGRADE_COMMAND 隐藏 /upgrade 命令" ;
     rdfs:comment "官方 env-vars：置 1 隐藏 /upgrade 命令。" ;
@@ -30886,17 +30904,6 @@ cc:setting_auto_scroll_enabled a cc:Capability ;
         cc:settings_user ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
-cc:setting_auto_updates_channel a cc:Capability ;
-    rdfs:label "autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道" ;
-    rdfs:comment "Selects stable or latest release channel for background auto-updates and `claude update`; stable skips recent major-regression releases." ;
-    cc:attribute_boundary_note "Release-channel preference; CLI binary and model service remain proprietary." ;
-    cc:attribute_channel "official settings reference" ;
-    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
-    cc:licenseStatus "public-documentation-setting-no-source-code" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_precedence ;
-    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
-
 cc:setting_autocompact_plan a cc:Capability ;
     rdfs:label "useAutoModeDuringPlan 计划模式 auto 例外键" ;
     rdfs:comment "托管/--settings/用户/本地任一 false 生效，覆盖获胜托管源 true；项目 settings.json 的 false 被忽略" ;
@@ -31654,6 +31661,24 @@ cc:setting_mcp_managed_servers a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/mcp",
         "https://code.claude.com/docs/en/settings-reference" .
 
+cc:setting_minimum_version_update_pin a cc:PermissionBoundary ;
+    rdfs:label "minimumVersion update pin: background updates and `claude update` refuse versions below the minimum" ;
+    rdfs:comment "Official advanced-setting update pin. Unlike requiredMinimumVersion/requiredMaximumVersion startup range gates, minimumVersion constrains only update selection: background auto-updates and `claude update` do not install a lower version. In managed settings, an organization minimumVersion cannot be overridden by user or project settings. Set it to the current running version before switching autoUpdatesChannel to stable so a stable release does not downgrade the running installation." ;
+    cc:attribute_check_timing "update selection only" ;
+    cc:attribute_related_setting "autoUpdatesChannel" ;
+    cc:attribute_scope "settings.json; managed settings" ;
+    cc:attribute_setting_key "minimumVersion" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "managed minimumVersion cannot be overridden by user/project settings" ;
+    cc:note_depends_on "native installation update selection applies to installer-managed versions" ;
+    cc:note_integrates_with "distinguishes update-selection pin from startup version gate",
+        "update pin accompanies release-channel choice" ;
+    cc:rel_constrained_by cc:settings_managed_non_editable_source ;
+    cc:rel_depends_on cc:install_native_script ;
+    cc:rel_integrates_with cc:setting_auto_updates_channel,
+        cc:setting_required_minimum_version ;
+    cc:source "https://code.claude.com/docs/en/setup" .
+
 cc:setting_on_extract_no_match a cc:Capability ;
     rdfs:label "onExtractNoMatch 无匹配提取处理" ;
     rdfs:comment "密钥/令牌提取规则在无匹配时的处理选项；与 JWT 内置模式配合。" ;
@@ -31927,16 +31952,6 @@ cc:setting_repo_key_trust_gate a cc:Capability ;
 cc:setting_required_maximum_version a cc:PermissionBoundary ;
     rdfs:label "requiredMaximumVersion blocks startup above the organization's newest allowed version" ;
     rdfs:comment "Official settings reference: this Managed version string sets the newest Claude Code version an organization allows to start. A newer running version exits at startup and directs the user to an approved installation; claude install <version> may also work. The check runs at startup only, and invalid version values are ignored." ;
-    cc:attribute_check_timing "startup only" ;
-    cc:attribute_scope "Managed" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:settings_managed_non_editable_source ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
-cc:setting_required_minimum_version a cc:PermissionBoundary ;
-    rdfs:label "requiredMinimumVersion blocks startup below the organization's oldest allowed version" ;
-    rdfs:comment "Official settings reference: this Managed version string sets the oldest Claude Code version an organization allows to start. An older running version exits at startup and tells the user to update through the approved organizational method. The check runs at startup only; an already running session continues. Invalid version values are ignored." ;
     cc:attribute_check_timing "startup only" ;
     cc:attribute_scope "Managed" ;
     cc:licenseStatus "official-doc-derived" ;
@@ -39244,6 +39259,17 @@ cc:env_disable_session_scoped_cron a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/scheduled-tasks.md" .
 
+cc:env_disable_updates a cc:Capability ;
+    rdfs:label "DISABLE_UPDATES 阻断全部更新开关" ;
+    rdfs:comment "官方 env-vars：置 1 阻断全部更新，含手动 claude update 与 claude install；比 DISABLE_AUTOUPDATER 更严格；自有渠道分发、用户不应自更新时使用。" ;
+    cc:attribute_area "cli-environment-configuration" ;
+    cc:attribute_concept "DISABLE_UPDATES 阻断全部更新开关" ;
+    cc:attribute_variable "DISABLE_UPDATES" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；命令与反馈可见性开关分组；更新策略上比 DISABLE_AUTOUPDATER 更严格" ;
+    cc:rel_integrates_with cc:env_disable_feedback_command ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_enable_todo_tools a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量" ;
     rdfs:comment "启动前导出可在所有模型与提供商上提供任务跟踪工具；后台/云会话不受此 opt-in 限制；与 CLAUDE_CODE_ENABLE_TASKS（回退 TodoWrite）分工不同" ;
@@ -41050,14 +41076,6 @@ cc:mods_api_command_tool_registration a cc:Capability ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
 
-cc:npm_claude_code a cc:RepositoryArtifact ;
-    rdfs:label "@anthropic-ai/claude-code npm package" ;
-    rdfs:comment "官方 npm 分发包；许可证指向仓库 LICENSE，非 MIT/Apache/GPL。" ;
-    cc:licenseStatus "proprietary-package-license-file" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:claude_code_cli ;
-    cc:source "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
-
 cc:otel_assistant_response_event a cc:IntegrationArtifact ;
     rdfs:label "OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本" ;
     rdfs:comment "响应日志开启时，记录 Claude 通过 SendUserMessage 或 Cowork 消息工具发出文本的 assistant_response 事件。" ;
@@ -42223,6 +42241,17 @@ cc:setting_auto_compact_enabled a cc:Session ;
     cc:rel_integrates_with cc:doc_context_window_automatic_compaction_before_limit ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:setting_auto_updates_channel a cc:Capability ;
+    rdfs:label "autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道" ;
+    rdfs:comment "Selects stable or latest release channel for background auto-updates and `claude update`; stable skips recent major-regression releases." ;
+    cc:attribute_boundary_note "Release-channel preference; CLI binary and model service remain proprietary." ;
+    cc:attribute_channel "official settings reference" ;
+    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
+    cc:licenseStatus "public-documentation-setting-no-source-code" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:settings_precedence ;
+    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
+
 cc:setting_ax_screen_reader a cc:Surface ;
     rdfs:label "axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active" ;
     rdfs:comment "Official settings-reference: axScreenReader renders flat text without decorative borders or animations; screen-reader mode uses the classic renderer, so tui has no effect while active, and attached background sessions still render fullscreen. Scope and available values follow the official reference." ;
@@ -42330,6 +42359,16 @@ cc:setting_remote_control_startup a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_network .
+
+cc:setting_required_minimum_version a cc:PermissionBoundary ;
+    rdfs:label "requiredMinimumVersion blocks startup below the organization's oldest allowed version" ;
+    rdfs:comment "Official settings reference: this Managed version string sets the oldest Claude Code version an organization allows to start. An older running version exits at startup and tells the user to update through the approved organizational method. The check runs at startup only; an already running session continues. Invalid version values are ignored." ;
+    cc:attribute_check_timing "startup only" ;
+    cc:attribute_scope "Managed" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:settings_managed_non_editable_source ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_sandbox_allow_nested_user_namespaces a cc:SecurityBoundary ;
     rdfs:label "sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance" ;
@@ -45981,6 +46020,14 @@ cc:model_qwq32b_open_weights a cc:ModelService ;
     cc:source "https://huggingface.co/Qwen/QwQ-32B",
         "https://qwenlm.github.io/blog/qwq-32b/" .
 
+cc:npm_claude_code a cc:RepositoryArtifact ;
+    rdfs:label "@anthropic-ai/claude-code npm package" ;
+    rdfs:comment "官方 npm 分发包；许可证指向仓库 LICENSE，非 MIT/Apache/GPL。" ;
+    cc:licenseStatus "proprietary-package-license-file" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:claude_code_cli ;
+    cc:source "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
+
 cc:otel_hook_exec_size a cc:Capability ;
     rdfs:label "hook_execution_complete 事件记录 Hook 输出体积与超限落盘数" ;
     rdfs:comment "Hook 执行完成 OTel 事件新增输出大小与超大输出保存到文件的数量；2.1.282 新增" ;
@@ -47281,13 +47328,6 @@ cc:hook_session_end a cc:HookEvent ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
-cc:install_native_script a cc:RepositoryArtifact ;
-    rdfs:label "原生安装脚本（install.sh / install.ps1 / install.cmd）" ;
-    rdfs:comment "官方推荐安装渠道；macOS/Linux/WSL 用 curl 脚本，Windows PowerShell 与 CMD 分别提供脚本；安装完成后 claude --version 校验" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:surface_terminal_cli .
-
 cc:mem_agents_md a cc:MemoryFile ;
     rdfs:label "AGENTS.md 指令文件" ;
     rdfs:comment "供其他编码代理使用的指令文件；无 CLAUDE.md 时由 Claude Code 读取，可与 CLAUDE.md 同时加载" ;
@@ -47683,25 +47723,6 @@ cc:settings_env_var_pair a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_precedence .
 
-cc:settings_managed_non_editable_source a cc:PermissionBoundary ;
-    rdfs:label "Managed settings non-editable deployment source boundary" ;
-    rdfs:comment "托管设置由组织部署，用户不创建或编辑；可来自 managed-settings.json、MDM 策略或服务器托管设置。" ;
-    cc:attribute_ingestion_phase "30-minute cron increment" ;
-    cc:attribute_source_kind "official-doc" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_managed_invalid_payload_salvage_boundary,
-        cc:doc_managed_only_settings_scope,
-        cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
-        cc:doc_managed_settings_owner_access_control,
-        cc:doc_managed_source_per_key_exceptions,
-        cc:fix_managed_settings_unreadable_warn_without_policy,
-        cc:settings_managed ;
-    cc:rel_integrates_with cc:doc_managed_settings_audit_event_fields,
-        cc:improvement_startup_refusal_force_login_named_credential ;
-    cc:source "https://code.claude.com/docs/en/settings" .
-
 cc:tool_cron_remote a cc:Tool ;
     rdfs:label "RemoteTrigger 云端定时任务工具" ;
     rdfs:comment "创建/更新/运行/列出 claude.ai 云端定时任务；受套餐与托管渠道限制" ;
@@ -47803,6 +47824,13 @@ cc:glossary_cloud_session a cc:Session ;
         cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
+cc:install_native_script a cc:RepositoryArtifact ;
+    rdfs:label "原生安装脚本（install.sh / install.ps1 / install.cmd）" ;
+    rdfs:comment "官方推荐安装渠道；macOS/Linux/WSL 用 curl 脚本，Windows PowerShell 与 CMD 分别提供脚本；安装完成后 claude --version 校验" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:surface_terminal_cli .
+
 cc:model_qwen3_open_weights a cc:ModelService ;
     rdfs:label "Qwen3 Open-Weight Model Series" ;
     rdfs:comment "Qwen3 开源权重系列含 6 个 dense 模型（0.6B/1.7B/4B/8B/14B/32B）与 2 个 MoE 模型（30B-A3B、235B-A22B），混合思考/非思考模式，支持工具调用、MCP 与编码/智能体任务；与 DashScope 托管 API 服务分开建模。" ;
@@ -47843,6 +47871,25 @@ cc:set_model_picker a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:model_service_claude .
+
+cc:settings_managed_non_editable_source a cc:PermissionBoundary ;
+    rdfs:label "Managed settings non-editable deployment source boundary" ;
+    rdfs:comment "托管设置由组织部署，用户不创建或编辑；可来自 managed-settings.json、MDM 策略或服务器托管设置。" ;
+    cc:attribute_ingestion_phase "30-minute cron increment" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_managed_invalid_payload_salvage_boundary,
+        cc:doc_managed_only_settings_scope,
+        cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
+        cc:doc_managed_settings_owner_access_control,
+        cc:doc_managed_source_per_key_exceptions,
+        cc:fix_managed_settings_unreadable_warn_without_policy,
+        cc:settings_managed ;
+    cc:rel_integrates_with cc:doc_managed_settings_audit_event_fields,
+        cc:improvement_startup_refusal_force_login_named_credential ;
+    cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:team_lead a cc:Capability ;
     rdfs:label "Team lead 团队主会话（协调者）" ;
@@ -51460,6 +51507,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:setting_mcp_allow_managed_only,
         cc:setting_mcp_denied_servers,
         cc:setting_mcp_enabled_servers_list,
+        cc:setting_minimum_version_update_pin,
         cc:setting_permission_explainer_enabled,
         cc:setting_permissions_additional_directories,
         cc:setting_permissions_allow_rule_list,
@@ -52268,6 +52316,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_hipaa_local_session_data_offboarding_boundary,
         cc:doc_hook_command_runs_full_user_permissions_disclaimer,
         cc:doc_hook_disable_all_hooks_managed_hierarchy,
+        cc:doc_install_network_storage_executable_lifecycle_boundary,
         cc:doc_jetbrains_ide_mcp_server_transport_auth,
         cc:doc_jetbrains_ide_server_network_interface_bind,
         cc:doc_large_codebase_settings_not_inherited_from_parent,
@@ -52314,6 +52363,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_project_single_user_thread_ownership_boundary,
         cc:doc_rc_trusted_devices_manage_enrolled,
         cc:doc_rc_trusted_devices_team_enterprise,
+        cc:doc_release_manifest_code_signing_boundary,
         cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
         cc:doc_remote_trusted_devices,
         cc:doc_routine_personal_account_not_shared_boundary,

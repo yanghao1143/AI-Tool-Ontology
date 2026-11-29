@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5002** 个实例、**10069** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5005** 个实例、**10081** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2819,6 +2819,8 @@
 | boundary_otel_logrecord_attribute_count_limit_drop_order | OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | official-public-docs-derived | Official monitoring documentation: if OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT is set below the number of attributes on a tool_decision event, the OpenTelemetry SDK drops the attributes Claude Code set last. Documented drop order is parent_agent_id, agent_id, request_id, permission_mode, classifier_category, then classifier_verdict, skipping attributes the event does not carry. parent_agent_id, agent_id and request_id require v2.1.310 or later; permission_mode, classifier_category and classifier_verdict use this order on v2.1.302 or later. |
 | doc_pr_steward_session_environment_boundary | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | official-public-docs-derived | 官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。 |
 | fix_macos_leftover_credentials_json_stale_login_state | macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | official-public-docs-derived | macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。 |
+| doc_install_network_storage_executable_lifecycle_boundary | Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | official-doc-derived | A running session reads parts of the Claude Code executable from disk after startup; if the file becomes truncated, deleted or unreadable on shared network storage, the session crashes (Linux reports a Bus error). On NFS or shared home directories, install per machine or retain each version directory until no remote machine can still run it. The native installer normally retains the launcher-pointed version, the current running version, and the two newest others. DISABLE_UPDATES blocks Claude Code's own update paths; DISABLE_AUTOUPDATER alone leaves manual `claude update` and `claude install` available. |
+| doc_release_manifest_code_signing_boundary | Release manifest SHA256 and platform code-signature integrity boundary | official-doc-derived | Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature. |
 
 ## 模型与托管服务
 
@@ -14650,6 +14652,18 @@
 | macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | 集成 | claude auth login 登录命令（--email/--sso/--console） | 登录命令与残留凭证状态判断相连 |
 | macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | 集成 | Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth | 凭证解析顺序边界相连 |
 | macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | 受边界约束 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | 凭证遮蔽与敏感凭证处理边界约束 |
+| minimumVersion update pin: background updates and `claude update` refuse versions below the minimum | 集成 | autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | update pin accompanies release-channel choice |
+| minimumVersion update pin: background updates and `claude update` refuse versions below the minimum | 集成 | requiredMinimumVersion blocks startup below the organization's oldest allowed version | distinguishes update-selection pin from startup version gate |
+| minimumVersion update pin: background updates and `claude update` refuse versions below the minimum | 依赖 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | native installation update selection applies to installer-managed versions |
+| minimumVersion update pin: background updates and `claude update` refuse versions below the minimum | 受边界约束 | Managed settings non-editable deployment source boundary | managed minimumVersion cannot be overridden by user/project settings |
+| Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | 集成 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | native installer version directories participate in shared-storage retention |
+| Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | 集成 | @anthropic-ai/claude-code npm package | npm-installed native binary has the same shared-storage lifecycle boundary |
+| Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | 受边界约束 | DISABLE_UPDATES 阻断全部更新开关 | shared storage must block all own update paths, not only background checks |
+| Release manifest SHA256 and platform code-signature integrity boundary | 集成 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | manifest and signatures verify native-installer release binaries |
+| Release manifest SHA256 and platform code-signature integrity boundary | 集成 | @anthropic-ai/claude-code npm package | npm package delivers the same verified native platform binary |
+| 权限边界 | 归类为 | minimumVersion update pin: background updates and `claude update` refuse versions below the minimum | PermissionBoundary 类实例归类边 |
+| 安全与许可边界 | 归类为 | Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | SecurityBoundary 类实例归类边 |
+| 安全与许可边界 | 归类为 | Release manifest SHA256 and platform code-signature integrity boundary | SecurityBoundary 类实例归类边 |
 
 ## 边界规则
 
