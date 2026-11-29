@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5018** 个实例、**10108** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5023** 个实例、**10118** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2463,6 +2463,10 @@
 | cap_adk_context_caching | ADK Context Caching model-side context reuse | official-public-docs-derived | ADK Context Caching caches reusable long instructions or large datasets on a supporting generative model, including Gemini 2.0 and newer models, so the data need not be resent on every agent request. ContextCacheConfig is experimental and its API or behavior may change. |
 | cap_adk_context_compaction | ADK EventsCompactionConfig automatic context compression | official-public-docs-derived | ADK context compression is governed by EventsCompactionConfig rules. Token-based compaction is checked before a model call in SingleFlow by CompactionRequestProcessor and checked again in the Runner, reducing processing latency as session context grows. |
 | cap_adk_ambient_agents | ADK event-triggered ambient agents | official-public-docs-derived | Ambient ADK agents run in response to an event or newly available data rather than human input. Because they run without human interaction, their outputs must be routed to a notification channel; the /run endpoint can create sessions automatically and connect an external HTTP client. |
+| cap_openai_agents_repl | Agents SDK · REPL 交互终端演示循环 | open-source-sdk-documented-capability | run_demo_loop 提供终端内快速、交互式的代理行为测试：循环读取用户输入并在轮次之间保留对话历史；默认采用流式模式展示代理输出。 |
+| cap_openai_agents_testing | Agents SDK · 与提供方无关的确定性测试工具集 | open-source-sdk-documented-capability | SDK 提供确定性、提供方无关的测试工具，覆盖代理工作流、沙箱会话、Realtime 会话与语音管线；工具在内存中运行，不发起模型、沙箱提供方或 Realtime API 请求，并记录 SDK 自身管理的规范化交互。示例配方在单次运行中关闭追踪，避免测试活动上传到默认追踪处理器。 |
+| cap_openai_agents_usage_metrics | Agents SDK · Token 用量与成本计量 | open-source-sdk-documented-capability | 每次代理运行自动追踪 Token 用量，可从运行上下文读取，用于监控成本、强制限额或记录分析；记录包含 LLM API 调用次数、输入/输出/总 Token、逐请求用量条目，以及缓存命中与缓存写入 Token 等明细。 |
+| cap_openai_agents_configuration | Agents SDK · SDK 级默认配置 | open-source-sdk-documented-capability | Configuration 集中管理应用启动时通常一次性设置的 SDK 默认项，包括默认 OpenAI 密钥与客户端、默认 OpenAI API 形态、追踪导出默认值与日志行为；这些默认项也作用于沙箱工作流，但沙箱工作区、沙箱客户端与会话复用另行配置，代理或单次运行的专属配置与本层级分开。 |
 
 ## 安全与许可边界
 
@@ -14702,6 +14706,16 @@
 | Claude Agent SDK (Python wrapper) | 暴露能力 | SdkPluginConfig：Python Agent SDK 插件加载配置 | 官方 Python Agent SDK 参考文档记录的公开类型 |
 | class:AgentSDK | 归类为 | HookContext：Python Agent SDK 钩子回调上下文 | TBox AgentSDK 归类 |
 | Claude Agent SDK (Python wrapper) | 暴露能力 | HookContext：Python Agent SDK 钩子回调上下文 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| MemoryContext | 归类为 | Agents SDK · Context Management（本地运行上下文与模型可见上下文） |  |
+| Capability | 归类为 | Agents SDK · REPL 交互终端演示循环 |  |
+| Capability | 归类为 | Agents SDK · 与提供方无关的确定性测试工具集 |  |
+| Capability | 归类为 | Agents SDK · Token 用量与成本计量 |  |
+| Capability | 归类为 | Agents SDK · SDK 级默认配置 |  |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Context Management（本地运行上下文与模型可见上下文） | Agents SDK 暴露本地运行上下文与模型可见上下文管理 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · REPL 交互终端演示循环 | Agents SDK 暴露 REPL 交互式演示循环 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 与提供方无关的确定性测试工具集 | Agents SDK 暴露提供方无关的确定性测试工具集 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Token 用量与成本计量 | Agents SDK 暴露 Token 用量与成本计量 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · SDK 级默认配置 | Agents SDK 暴露 SDK 级默认配置 |
 
 ## 边界规则
 
