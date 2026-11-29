@@ -4927,6 +4927,11 @@
 | doc_skill_visual_output_html_pattern | Skill | 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | official-public-documentation-entry | Skills 可捆绑任意语言脚本，生成在浏览器打开的交互式 HTML 输出。官方代码库示例包含可折叠目录树、文件大小与按文件类型着色；侧边栏汇总文件数、目录数、总大小与文件类型数量，条形图按大小展示前八类文件。脚本路径经 ${CLAUDE_SKILL_DIR} 解析；此条目不记录脚本内部算法。 |
 | doc_bundled_run_verify_recipe_skills | Skill | 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | official-public-documentation-entry | /run 启动并驱动应用观察改动；/verify 构建并运行应用确认代码改动有效，不回退到测试或类型检查；/run-skill-generator 记录可用的安装命令、环境变量与启动脚本，并落到 .claude/skills/run-<name>/。缺少现成配方时，/verify 可把可行记录写入仓库根目录或 monorepo 触及包目录下的 .claude/skills/verify/SKILL.md。 |
 | doc_memory_default_project_directory_worktree_share | MemoryFile | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | local-markdown-files | 每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。 |
+| product_model_studio | 产品/运行形态 | Alibaba Cloud Model Studio (Bailian) Managed Platform | proprietary-cloud-product-service | 阿里云百炼 Model Studio 托管平台：提供模型选型、Prompt 调试、应用构建与部署、托管代理以及模型训练/评估等能力；控制台交互由现有 surface_model_studio_console 建模，原生 HTTP、OpenAI 兼容、Anthropic 兼容与托管代理接入面分别作为独立 APISurface 建模。 |
+| capability_qwen_agent_planning_memory | 核心能力 | Qwen-Agent Planning and Memory Framework Capability | open-source-agent-framework-verify-repository | Qwen-Agent 基于 Qwen 的指令跟随、工具使用、规划与记忆能力开发 LLM 应用；本节点只记录框架级规划/记忆能力，与 Function Calling 工具调用能力节点并列，不推断持久记忆存储实现或未公开会话机制。 |
+| env_mcp_client_secret | 核心能力 | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | official-doc-derived | 官方 env-vars 文档：为需要预配置凭证的 MCP 服务器提供 OAuth client secret；配合 --client-secret 可避免添加服务器时的交互式密钥提示。该变量仅承载接入凭证配置，不等同于服务器授权认证结果。 |
+| env_mcp_discovery_cache_strikes | 核心能力 | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | official-doc-derived | 官方 env-vars 文档：启动时若发现缓存条目老于 MCP_DISCOVERY_CACHE_TTL_S，Claude Code 在后台刷新；该变量设定连续刷新失败多少次后丢弃缓存条目，并在下一次启动直连服务器，默认 1。网络偶发断线时可调高，避免一次刷新失败即丢弃条目；要求 Claude Code v2.1.238 或更高版本。 |
+| env_mcp_oauth_callback_port | 核心能力 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | official-doc-derived | 官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14743,6 +14748,27 @@
 | class:MemoryFile | instance_of | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | MemoryFile 类到记忆目录实例的归类边 |
 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 集成 | MEMORY.md 记忆索引文件 | 默认记忆目录由 MEMORY.md 索引文件锚定 |
 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 集成 | autoMemoryDirectory 自定义记忆目录设置 | 默认目录与 autoMemoryDirectory 自定义目录覆盖规则相连 |
+| Alibaba Cloud Model Studio · Qwen | offers | Alibaba Cloud Model Studio (Bailian) Managed Platform |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | exposes_surface | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | exposes_surface | DashScope OpenAI-Compatible Chat Completions Endpoint |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | exposes_surface | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | exposes_surface | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | DashScope Python SDK (`dashscope`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | DashScope Java SDK (`com.alibaba.dashscope`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI Python API library (`openai`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI TypeScript / JavaScript API library (`openai`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI Java API library (`openai-java`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI Go API library (`openai-go`) |  |
+| Qwen-Agent Framework | 集成 | Qwen-Agent Planning and Memory Framework Capability |  |
+| Capability | instance_of | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 官方 env-vars 文档归类 |
+| Capability | instance_of | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 官方 env-vars 文档归类 |
+| Capability | instance_of | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 官方 env-vars 文档归类 |
+| MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 集成 | Model Context Protocol (MCP) | MCP 服务器接入配置项 |
+| MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 集成 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 预配置 OAuth 客户端凭证配置通道 |
+| MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 集成 | MCP 服务器发现缓存（cached 状态） | 发现缓存刷新失败计数阈值 |
+| MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 依赖 | MCP_DISCOVERY_CACHE_TTL_S 环境变量 | 失败阈值与缓存 TTL 刷新规则配套 |
+| MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | Model Context Protocol (MCP) | MCP OAuth 本地回调连接配置 |
+| MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 预配置凭证服务器回调端口配置通道 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -24572,6 +24572,31 @@
     rdfs:comment "每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。" ;
     :licenseStatus "local-markdown-files" .
 
+:product_model_studio a :Product ;
+    rdfs:label "Alibaba Cloud Model Studio (Bailian) Managed Platform" ;
+    rdfs:comment "阿里云百炼 Model Studio 托管平台：提供模型选型、Prompt 调试、应用构建与部署、托管代理以及模型训练/评估等能力；控制台交互由现有 surface_model_studio_console 建模，原生 HTTP、OpenAI 兼容、Anthropic 兼容与托管代理接入面分别作为独立 APISurface 建模。" ;
+    :licenseStatus "proprietary-cloud-product-service" .
+
+:capability_qwen_agent_planning_memory a :Capability ;
+    rdfs:label "Qwen-Agent Planning and Memory Framework Capability" ;
+    rdfs:comment "Qwen-Agent 基于 Qwen 的指令跟随、工具使用、规划与记忆能力开发 LLM 应用；本节点只记录框架级规划/记忆能力，与 Function Calling 工具调用能力节点并列，不推断持久记忆存储实现或未公开会话机制。" ;
+    :licenseStatus "open-source-agent-framework-verify-repository" .
+
+:env_mcp_client_secret a :Capability ;
+    rdfs:label "MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量" ;
+    rdfs:comment "官方 env-vars 文档：为需要预配置凭证的 MCP 服务器提供 OAuth client secret；配合 --client-secret 可避免添加服务器时的交互式密钥提示。该变量仅承载接入凭证配置，不等同于服务器授权认证结果。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_mcp_discovery_cache_strikes a :Capability ;
+    rdfs:label "MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值" ;
+    rdfs:comment "官方 env-vars 文档：启动时若发现缓存条目老于 MCP_DISCOVERY_CACHE_TTL_S，Claude Code 在后台刷新；该变量设定连续刷新失败多少次后丢弃缓存条目，并在下一次启动直连服务器，默认 1。网络偶发断线时可调高，避免一次刷新失败即丢弃条目；要求 Claude Code v2.1.238 或更高版本。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_mcp_oauth_callback_port a :Capability ;
+    rdfs:label "MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量" ;
+    rdfs:comment "官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。" ;
+    :licenseStatus "official-doc-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -54004,3 +54029,66 @@
 
 :doc_memory_default_project_directory_worktree_share :integrates_with :mem_custom_directory ;
     :relationNote "默认目录与 autoMemoryDirectory 自定义目录覆盖规则相连" .
+
+:vendor_alibaba :offers :product_model_studio ;
+    :relationNote "" .
+
+:product_model_studio :exposes_surface :api_dashscope_native_http ;
+    :relationNote "" .
+
+:product_model_studio :exposes_surface :surface_qwen_openai_compat_endpoint ;
+    :relationNote "" .
+
+:product_model_studio :exposes_surface :api_model_studio_anthropic_compat ;
+    :relationNote "" .
+
+:product_model_studio :exposes_surface :api_model_studio_managed_agents ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :client_sdk_dashscope_python ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :client_sdk_dashscope_java ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :sdk_openai_python ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :sdk_openai_typescript ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :sdk_openai_java ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :sdk_openai_go ;
+    :relationNote "" .
+
+:agent_sdk_qwen_agent :integrates_with :capability_qwen_agent_planning_memory ;
+    :relationNote "" .
+
+:class:Capability :instance_of :env_mcp_client_secret ;
+    :relationNote "官方 env-vars 文档归类" .
+
+:class:Capability :instance_of :env_mcp_discovery_cache_strikes ;
+    :relationNote "官方 env-vars 文档归类" .
+
+:class:Capability :instance_of :env_mcp_oauth_callback_port ;
+    :relationNote "官方 env-vars 文档归类" .
+
+:env_mcp_client_secret :integrates_with :mcp_protocol ;
+    :relationNote "MCP 服务器接入配置项" .
+
+:env_mcp_client_secret :integrates_with :doc_mcp_oauth_preconfigured_client ;
+    :relationNote "预配置 OAuth 客户端凭证配置通道" .
+
+:env_mcp_discovery_cache_strikes :integrates_with :mcp_discovery_cache ;
+    :relationNote "发现缓存刷新失败计数阈值" .
+
+:env_mcp_discovery_cache_strikes :depends_on :mcp_env_discovery_cache_ttl_s ;
+    :relationNote "失败阈值与缓存 TTL 刷新规则配套" .
+
+:env_mcp_oauth_callback_port :integrates_with :mcp_protocol ;
+    :relationNote "MCP OAuth 本地回调连接配置" .
+
+:env_mcp_oauth_callback_port :integrates_with :doc_mcp_oauth_preconfigured_client ;
+    :relationNote "预配置凭证服务器回调端口配置通道" .

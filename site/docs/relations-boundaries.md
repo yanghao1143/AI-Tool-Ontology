@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4906** 个实例、**9811** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4911** 个实例、**9832** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -65,6 +65,7 @@
 | doc_rc_start_session | Start a Remote Control session：CLI / 应用发起本地会话的遥控连接 | official-public-documentation-entry | 官方 Remote Control 文档启动小节：在 CLI 或 Claude 应用中发起 Remote Control，把本机运行的本地会话暴露给手机、平板或浏览器连接；会话本体仍运行在本机，连接通道与云会话分开。 |
 | product_chatgpt_pro | ChatGPT Pro（付费订阅计划，独立于 API 计费） | proprietary-subscription-product | ChatGPT Pro 是面向个人的高级付费订阅计划，在 Plus 权益之上提供优先响应、高级语音、图像生成、深度研究、ChatGPT 代理与早期功能访问等；订阅额度受滥用护栏约束。API 使用单独计费、与 ChatGPT 订阅成员身份分开管理；Pro 计划权益与平台 API 服务条款分别标注。 |
 | doc_enterprise_deployment_option_comparison_overview | 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | official-public-docs-derived | 企业部署概览页按模型推理运行位置比较各选项：Claude for Teams/Enterprise 自服务订阅、Anthropic Console PAYG、Amazon Bedrock、Claude Platform on AWS（AWS Marketplace 计费）、Google Cloud Agent Platform、Microsoft Foundry；比较维度含计费方式、可用区域、默认开启的提示缓存、认证方式、成本追踪、是否附带 Web 端以及企业功能。在组织自有机架上运行云会话属于 self-hosted environments，是独立于推理提供方的另一轴线。 |
+| product_model_studio | Alibaba Cloud Model Studio (Bailian) Managed Platform | proprietary-cloud-product-service | 阿里云百炼 Model Studio 托管平台：提供模型选型、Prompt 调试、应用构建与部署、托管代理以及模型训练/评估等能力；控制台交互由现有 surface_model_studio_console 建模，原生 HTTP、OpenAI 兼容、Anthropic 兼容与托管代理接入面分别作为独立 APISurface 建模。 |
 
 ## 代理 SDK
 
@@ -2412,6 +2413,10 @@
 | doc_troubleshooting_integrated_terminal_gpu_renderer_garbling | 编辑器集成终端字符乱码：GPU 渲染器原因，/terminal-setup 关闭 gpuAcceleration | official-doc-derived | VS Code、Cursor 或 Devin Desktop 集成终端出现方框、涂抹或错误字形时，通常由终端 GPU 渲染器引起；在 Claude Code 内运行 /terminal-setup 将 terminal.integrated.gpuAcceleration 设为 off，也可手动设置该编辑器选项。 |
 | doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue | 高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话 | official-doc-derived | 大型代码库可能带来显著资源消耗；排障建议包括定期 /compact、在主要任务之间重启 Claude Code；会话堆内存超过 2.5GB 会出现关键内存用量警告，需重启进程并运行 claude --continue 在新进程恢复对话。 |
 | cap_openai_agents_results | Agents SDK · Results（运行结果、回放项与中断状态） | apache-2.0-verify-package-metadata | Runner.run 与 run_sync 返回 RunResult，run_streamed 返回 RunResultStreaming；二者继承 RunResultBase，暴露 final_output、new_items、last_agent、raw_responses、to_state() 等共享表面，流式结果另提供 stream_events、current_agent、is_complete 与 cancel；new_items 携带代理、工具、移交与审批元数据，interruptions 保存待审批与可恢复快照。 |
+| capability_qwen_agent_planning_memory | Qwen-Agent Planning and Memory Framework Capability | open-source-agent-framework-verify-repository | Qwen-Agent 基于 Qwen 的指令跟随、工具使用、规划与记忆能力开发 LLM 应用；本节点只记录框架级规划/记忆能力，与 Function Calling 工具调用能力节点并列，不推断持久记忆存储实现或未公开会话机制。 |
+| env_mcp_client_secret | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | official-doc-derived | 官方 env-vars 文档：为需要预配置凭证的 MCP 服务器提供 OAuth client secret；配合 --client-secret 可避免添加服务器时的交互式密钥提示。该变量仅承载接入凭证配置，不等同于服务器授权认证结果。 |
+| env_mcp_discovery_cache_strikes | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | official-doc-derived | 官方 env-vars 文档：启动时若发现缓存条目老于 MCP_DISCOVERY_CACHE_TTL_S，Claude Code 在后台刷新；该变量设定连续刷新失败多少次后丢弃缓存条目，并在下一次启动直连服务器，默认 1。网络偶发断线时可调高，避免一次刷新失败即丢弃条目；要求 Claude Code v2.1.238 或更高版本。 |
+| env_mcp_oauth_callback_port | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | official-doc-derived | 官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。 |
 
 ## 安全与许可边界
 
@@ -14305,6 +14310,27 @@
 | class:MemoryFile | 归类为 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | MemoryFile 类到记忆目录实例的归类边 |
 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 集成 | MEMORY.md 记忆索引文件 | 默认记忆目录由 MEMORY.md 索引文件锚定 |
 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 集成 | autoMemoryDirectory 自定义记忆目录设置 | 默认目录与 autoMemoryDirectory 自定义目录覆盖规则相连 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Alibaba Cloud Model Studio (Bailian) Managed Platform |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | DashScope OpenAI-Compatible Chat Completions Endpoint |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | DashScope Python SDK (`dashscope`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | DashScope Java SDK (`com.alibaba.dashscope`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI Python API library (`openai`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI TypeScript / JavaScript API library (`openai`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI Java API library (`openai-java`) |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | OpenAI Go API library (`openai-go`) |  |
+| Qwen-Agent Framework | 集成 | Qwen-Agent Planning and Memory Framework Capability |  |
+| Capability | 归类为 | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 官方 env-vars 文档归类 |
+| Capability | 归类为 | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 官方 env-vars 文档归类 |
+| Capability | 归类为 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 官方 env-vars 文档归类 |
+| MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 集成 | Model Context Protocol (MCP) | MCP 服务器接入配置项 |
+| MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | 集成 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 预配置 OAuth 客户端凭证配置通道 |
+| MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 集成 | MCP 服务器发现缓存（cached 状态） | 发现缓存刷新失败计数阈值 |
+| MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 依赖 | MCP_DISCOVERY_CACHE_TTL_S 环境变量 | 失败阈值与缓存 TTL 刷新规则配套 |
+| MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | Model Context Protocol (MCP) | MCP OAuth 本地回调连接配置 |
+| MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 预配置凭证服务器回调端口配置通道 |
 
 ## 边界规则
 
