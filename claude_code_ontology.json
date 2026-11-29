@@ -66854,6 +66854,62 @@
           "Responses API"
         ]
       }
+    },
+    {
+      "id": "doc_best_practice_instruction_deterministic_enforcement_boundary",
+      "class": "PermissionBoundary",
+      "label": "指令确定性边界：模型解读的自由指令 vs 宿主强制规则（Deterministic vs non-deterministic instructions）",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方最佳实践把指令分为两类：non-deterministic（提示词、CLAUDE.md、skill）由模型解读并自行决定如何执行，不保证逐条遵守；deterministic（hook、deny 权限规则、托管设置）由 Claude Code 宿主每次强制执行，与模型当轮决定无关。对照表覆盖做什么、可触碰范围、完成判定、花费上限与最终裁决；多数偏好与规则宜留给模型结合代码判断，只有必须永远发生或永远禁止的步骤才落到 hook、deny 规则或托管设置。",
+      "sources": [
+        "https://code.claude.com/docs/en/best-practices.md"
+      ],
+      "attributes": {
+        "area": "best-practices",
+        "doc_key": "deterministic-vs-non-deterministic-instructions"
+      }
+    },
+    {
+      "id": "doc_channels_preview_provider_auth_runtime_boundary",
+      "class": "SecurityBoundary",
+      "label": "Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary）",
+      "license_status": "official-public-docs-derived",
+      "summary": "Channels 处于 research preview：须经 claude.ai 登录或 Console API key 的 Anthropic 认证；Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 上不可用；Team 与 Enterprise 组织须管理员在组织层显式启用。每个频道以插件形式安装并自带凭证，预览内置 Telegram、Discord、iMessage，插件运行依赖 Bun。事件仅在会话打开期间到达；双向回复在终端只显示工具调用与发送确认，回复文本出现在对方平台。",
+      "sources": [
+        "https://code.claude.com/docs/en/channels.md"
+      ],
+      "attributes": {
+        "area": "channels",
+        "doc_key": "preview-provider-auth-runtime-boundary"
+      }
+    },
+    {
+      "id": "doc_enterprise_deployment_option_comparison_overview",
+      "class": "Product",
+      "label": "企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry）",
+      "license_status": "official-public-docs-derived",
+      "summary": "企业部署概览页按模型推理运行位置比较各选项：Claude for Teams/Enterprise 自服务订阅、Anthropic Console PAYG、Amazon Bedrock、Claude Platform on AWS（AWS Marketplace 计费）、Google Cloud Agent Platform、Microsoft Foundry；比较维度含计费方式、可用区域、默认开启的提示缓存、认证方式、成本追踪、是否附带 Web 端以及企业功能。在组织自有机架上运行云会话属于 self-hosted environments，是独立于推理提供方的另一轴线。",
+      "sources": [
+        "https://code.claude.com/docs/en/third-party-integrations.md"
+      ],
+      "attributes": {
+        "area": "deployment",
+        "doc_key": "option-comparison-overview"
+      }
+    },
+    {
+      "id": "doc_compaction_large_file_reference_only_and_compact_hook_reinject",
+      "class": "MemoryContext",
+      "label": "压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "长会话压缩后重读至多五个最近修改文件；超过 5,000 tokens 的文件仅以路径参考（Referenced file）形式返回，不回带文件内容。路径前置规则与子目录嵌套 CLAUDE.md 按需重载，压缩阶段随其余历史被摘要带走；匹配 compact 来源的 SessionStart hook 会再次运行，并把输出加入压缩后的上下文。",
+      "sources": [
+        "https://code.claude.com/docs/en/context-window.md"
+      ],
+      "attributes": {
+        "area": "context-window",
+        "doc_key": "large-file-reference-only-compact-hook-reinject"
+      }
     }
   ],
   "relations": [
@@ -153515,6 +153571,69 @@
       "target_id": "cap_openai_structured_outputs",
       "target_label": "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）",
       "channel_or_note": "Responses API 支持 Strict JSON Schema 结构化输出"
+    },
+    {
+      "source_id": "doc_best_practice_instruction_deterministic_enforcement_boundary",
+      "source_label": "指令确定性边界：模型解读的自由指令 vs 宿主强制规则（Deterministic vs non-deterministic instructions）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "cap_skills_hooks_memory",
+      "target_label": "Skills、Hooks、Memory 与插件",
+      "channel_or_note": "official docs: best-practices instruction enforcement grouping"
+    },
+    {
+      "source_id": "doc_best_practice_instruction_deterministic_enforcement_boundary",
+      "source_label": "指令确定性边界：模型解读的自由指令 vs 宿主强制规则（Deterministic vs non-deterministic instructions）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "doc_memory_files_context_not_enforced_config",
+      "target_label": "CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook",
+      "channel_or_note": "official docs: memory/CLAUDE.md are context, not enforced configuration"
+    },
+    {
+      "source_id": "doc_channels_preview_provider_auth_runtime_boundary",
+      "source_label": "Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "chan_channels",
+      "target_label": "Channels 事件接入通道",
+      "channel_or_note": "official docs: channels event surface"
+    },
+    {
+      "source_id": "doc_channels_preview_provider_auth_runtime_boundary",
+      "source_label": "Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "doc_channel_enterprise_enable",
+      "target_label": "Organization-level enablement of channel integrations",
+      "channel_or_note": "official docs: organization-level channel enablement gate"
+    },
+    {
+      "source_id": "doc_enterprise_deployment_option_comparison_overview",
+      "source_label": "企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_deployment_claude_for_teams",
+      "target_label": "Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings",
+      "channel_or_note": "official docs: deployment comparison anchored to Teams option"
+    },
+    {
+      "source_id": "doc_compaction_large_file_reference_only_and_compact_hook_reinject",
+      "source_label": "压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "ctx_compact_clear",
+      "target_label": "压缩、清理与上下文窗口管理",
+      "channel_or_note": "official docs: compaction context grouping"
+    },
+    {
+      "source_id": "doc_compaction_large_file_reference_only_and_compact_hook_reinject",
+      "source_label": "压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "doc_context_compaction_reread_up_to_five_files_after_summary",
+      "target_label": "长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模",
+      "channel_or_note": "official docs: reread-up-to-five-files boundary precedes reference-only behavior"
     }
   ],
   "boundaries": [

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4832** 个实例、**9628** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4836** 个实例、**9635** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -64,6 +64,7 @@
 | product_openai_custom_gpts | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | mixed-product-verify-official-terms | 自定义 GPT 是为特定目的配置的 ChatGPT 版本，组合指令、知识文件、可选工具能力与外部应用/动作；GPT 不使用已保存记忆、自定义指令或历史对话，每轮对话从零开始。官方 Help Center 记录其停用计划：受影响 Enterprise 工作区新建 GPT 已于 2026-10-26 停止（FedRAMP 除外），标准退役日 2026-12-11，FedRAMP 及获批延期工作区为 2027-02-28；工作流计划迁移到 Plugins。 |
 | doc_rc_start_session | Start a Remote Control session：CLI / 应用发起本地会话的遥控连接 | official-public-documentation-entry | 官方 Remote Control 文档启动小节：在 CLI 或 Claude 应用中发起 Remote Control，把本机运行的本地会话暴露给手机、平板或浏览器连接；会话本体仍运行在本机，连接通道与云会话分开。 |
 | product_chatgpt_pro | ChatGPT Pro（付费订阅计划，独立于 API 计费） | proprietary-subscription-product | ChatGPT Pro 是面向个人的高级付费订阅计划，在 Plus 权益之上提供优先响应、高级语音、图像生成、深度研究、ChatGPT 代理与早期功能访问等；订阅额度受滥用护栏约束。API 使用单独计费、与 ChatGPT 订阅成员身份分开管理；Pro 计划权益与平台 API 服务条款分别标注。 |
+| doc_enterprise_deployment_option_comparison_overview | 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | official-public-docs-derived | 企业部署概览页按模型推理运行位置比较各选项：Claude for Teams/Enterprise 自服务订阅、Anthropic Console PAYG、Amazon Bedrock、Claude Platform on AWS（AWS Marketplace 计费）、Google Cloud Agent Platform、Microsoft Foundry；比较维度含计费方式、可用区域、默认开启的提示缓存、认证方式、成本追踪、是否附带 Web 端以及企业功能。在组织自有机架上运行云会话属于 self-hosted environments，是独立于推理提供方的另一轴线。 |
 
 ## 代理 SDK
 
@@ -2719,6 +2720,7 @@
 | doc_desktop_linux_keyring_signin_persistence_boundary | Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录 | official-public-docs-derived | Linux 桌面应用把登录态存入桌面密钥环（GNOME Keyring 或 KDE Wallet），密钥环须处于解锁状态。非 KDE Plasma 且未安装密钥环（--no-install-recommends 或精简镜像）时需安装 gnome-keyring；KDE Plasma 与 GNOME Keyring 同时安装会造成两套密钥环冲突，应移除多余的 GNOME Keyring；密钥环已安装但处于锁定状态时先解锁。不满足条件时登录态不持久保存，每次启动应用都要重新登录。 |
 | doc_desktop_linux_beta_excluded_features_boundary | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | official-public-docs-derived | 官方列出的 Linux beta 尚未提供范围：Computer Use 应用与屏幕控制不可用；语音输入 Dictation 不在 Linux 桌面应用提供，应改用 CLI 语音听写；Quick Entry 全局快捷键在 X11 可用，原生 Wayland 上需要桌面环境的 GlobalShortcuts 门户；Fedora 与 RHEL 不在支持范围内，当前仅支持 Debian 系。未覆盖场景由 CLI 承担：CLI 运行同一 Claude Code 引擎并支持更广泛的 Linux 发行版。 |
 | doc_chrome_file_upload_boundary | Chrome 文件上传边界（大小 / 硬链接 / 凭证文件名） | official-public-docs-derived | 浏览器动作上传本地文件须会话允许读取该文件，拒绝 Read 的权限规则同时阻断上传；单次上传合计不超过 10 MB；拒绝含多个硬链接的文件（常见于 node_modules 等包管理器存储），需复制副本再上传；拒绝名称或目录属于凭证存放位置的文件（.env、.pem、.key、.ssh 等）；该凭证文件名拒绝规则需 Claude Code v2.1.293 或更高版本。 |
+| doc_channels_preview_provider_auth_runtime_boundary | Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | official-public-docs-derived | Channels 处于 research preview：须经 claude.ai 登录或 Console API key 的 Anthropic 认证；Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 上不可用；Team 与 Enterprise 组织须管理员在组织层显式启用。每个频道以插件形式安装并自带凭证，预览内置 Telegram、Discord、iMessage，插件运行依赖 Bun。事件仅在会话打开期间到达；双向回复在终端只显示工具调用与发送确认，回复文本出现在对方平台。 |
 
 ## 模型与托管服务
 
@@ -14059,6 +14061,13 @@
 | OpenAI Batch API（异步批量请求处理接入面） | 集成 | OpenAI Responses Compatible Format | 批量任务复用 Responses API 请求格式 |
 | OpenAI Chat Completions Compatible Format | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Chat Completions 支持 Strict JSON Schema 结构化输出 |
 | OpenAI Responses Compatible Format | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Responses API 支持 Strict JSON Schema 结构化输出 |
+| 指令确定性边界：模型解读的自由指令 vs 宿主强制规则（Deterministic vs non-deterministic instructions） | 集成 | Skills、Hooks、Memory 与插件 | official docs: best-practices instruction enforcement grouping |
+| 指令确定性边界：模型解读的自由指令 vs 宿主强制规则（Deterministic vs non-deterministic instructions） | 受边界约束 | CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook | official docs: memory/CLAUDE.md are context, not enforced configuration |
+| Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | 集成 | Channels 事件接入通道 | official docs: channels event surface |
+| Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | 受边界约束 | Organization-level enablement of channel integrations | official docs: organization-level channel enablement gate |
+| 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | 集成 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings | official docs: deployment comparison anchored to Teams option |
+| 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | 集成 | 压缩、清理与上下文窗口管理 | official docs: compaction context grouping |
+| 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | 依赖 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | official docs: reread-up-to-five-files boundary precedes reference-only behavior |
 
 ## 边界规则
 

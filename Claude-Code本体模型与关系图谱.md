@@ -4853,6 +4853,10 @@
 | api_openai_batch | APISurface | OpenAI Batch API（异步批量请求处理接入面） | proprietary-cloud-api-surface | Batch API 将大批量请求打包为异步任务提交：请求在后台排队完成，输出经结果文件回收，计费与运行节奏区别于同步流式调用。批量任务复用 Chat Completions 与 Responses 请求格式；不承担实时语音、长连接流式或交互代理会话职责。 |
 | api_openai_models | APISurface | OpenAI Models API（模型列表与元数据检索接入面） | proprietary-cloud-api-surface | Models API 列出当前可用模型，并按模型标识检索实例元数据（如归属方、可用权限）。该接入面只暴露目录与权限元数据，不提供模型权重、训练细节或离线下载；模型可用性以平台账户与组织权限为准。 |
 | cap_openai_structured_outputs | 核心能力 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | official-hosted-api-tool | Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。 |
+| doc_best_practice_instruction_deterministic_enforcement_boundary | PermissionBoundary | 指令确定性边界：模型解读的自由指令 vs 宿主强制规则（Deterministic vs non-deterministic instructions） | official-public-docs-derived | 官方最佳实践把指令分为两类：non-deterministic（提示词、CLAUDE.md、skill）由模型解读并自行决定如何执行，不保证逐条遵守；deterministic（hook、deny 权限规则、托管设置）由 Claude Code 宿主每次强制执行，与模型当轮决定无关。对照表覆盖做什么、可触碰范围、完成判定、花费上限与最终裁决；多数偏好与规则宜留给模型结合代码判断，只有必须永远发生或永远禁止的步骤才落到 hook、deny 规则或托管设置。 |
+| doc_channels_preview_provider_auth_runtime_boundary | 安全与许可边界 | Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | official-public-docs-derived | Channels 处于 research preview：须经 claude.ai 登录或 Console API key 的 Anthropic 认证；Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 上不可用；Team 与 Enterprise 组织须管理员在组织层显式启用。每个频道以插件形式安装并自带凭证，预览内置 Telegram、Discord、iMessage，插件运行依赖 Bun。事件仅在会话打开期间到达；双向回复在终端只显示工具调用与发送确认，回复文本出现在对方平台。 |
+| doc_enterprise_deployment_option_comparison_overview | 产品/运行形态 | 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | official-public-docs-derived | 企业部署概览页按模型推理运行位置比较各选项：Claude for Teams/Enterprise 自服务订阅、Anthropic Console PAYG、Amazon Bedrock、Claude Platform on AWS（AWS Marketplace 计费）、Google Cloud Agent Platform、Microsoft Foundry；比较维度含计费方式、可用区域、默认开启的提示缓存、认证方式、成本追踪、是否附带 Web 端以及企业功能。在组织自有机架上运行云会话属于 self-hosted environments，是独立于推理提供方的另一轴线。 |
+| doc_compaction_large_file_reference_only_and_compact_hook_reinject | MemoryContext | 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | official-public-docs-derived | 长会话压缩后重读至多五个最近修改文件；超过 5,000 tokens 的文件仅以路径参考（Referenced file）形式返回，不回带文件内容。路径前置规则与子目录嵌套 CLAUDE.md 按需重载，压缩阶段随其余历史被摘要带走；匹配 compact 来源的 SessionStart hook 会再次运行，并把输出加入压缩后的上下文。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14486,6 +14490,13 @@
 | OpenAI Batch API（异步批量请求处理接入面） | 集成 | OpenAI Responses Compatible Format | 批量任务复用 Responses API 请求格式 |
 | OpenAI Chat Completions Compatible Format | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Chat Completions 支持 Strict JSON Schema 结构化输出 |
 | OpenAI Responses Compatible Format | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Responses API 支持 Strict JSON Schema 结构化输出 |
+| 指令确定性边界：模型解读的自由指令 vs 宿主强制规则（Deterministic vs non-deterministic instructions） | 集成 | Skills、Hooks、Memory 与插件 | official docs: best-practices instruction enforcement grouping |
+| 指令确定性边界：模型解读的自由指令 vs 宿主强制规则（Deterministic vs non-deterministic instructions） | 受边界约束 | CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook | official docs: memory/CLAUDE.md are context, not enforced configuration |
+| Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | 集成 | Channels 事件接入通道 | official docs: channels event surface |
+| Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | 受边界约束 | Organization-level enablement of channel integrations | official docs: organization-level channel enablement gate |
+| 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | 集成 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings | official docs: deployment comparison anchored to Teams option |
+| 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | 集成 | 压缩、清理与上下文窗口管理 | official docs: compaction context grouping |
+| 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | 依赖 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | official docs: reread-up-to-five-files boundary precedes reference-only behavior |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
