@@ -72213,6 +72213,52 @@
         "source_section": "network-config cloud provider and LLM gateway routing",
         "topic": "fast mode availability check direct egress bypasses gateway"
       }
+    },
+    {
+      "id": "env_disable_terminal_title",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "license_status": "official-doc-derived",
+      "summary": "官方 settings-reference 与 env-vars：置 1 后停止基于会话上下文自动更新终端标题；同时跳过后台小/快模型生成会话标题的请求，并关闭发往终端的会话状态报告。该变量作用于终端标题与状态报告行为，不改变会话重命名后的终端标签标题开关。条目只记录公开行为边界，不收录标题生成内部模型调度细节。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T22:48:09Z",
+        "source_section": "settings-reference interface and terminal; env-vars terminal title",
+        "variable": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+        "disabled_effects": [
+          "automatic conversation-context terminal title update",
+          "background small/fast-model session title request",
+          "terminal session status report"
+        ]
+      }
+    },
+    {
+      "id": "boundary_host_identity_vars_ignored_in_config_files",
+      "class": "SecurityBoundary",
+      "label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "license_status": "official-doc-derived",
+      "summary": "官方 settings-reference：宿主环境拥有的 CLAUDE_CODE_REMOTE、CLAUDE_CODE_ACCOUNT_UUID，以及 Claude Code 自行导出的 CLAUDE_CODE_MESSAGING_SOCKET、CLAUDE_CODE_MESSAGING_TOKEN，不能由配置文件覆盖；这些身份变量在每一类设置文件中都被忽略。忽略 socket 变量要求 v2.1.224 或更高版本，忽略 token 变量要求 v2.1.228 或更高版本。条目只记录配置来源排除边界与版本下限，不收录变量内部取值或连接鉴权算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T22:48:09Z",
+        "source_section": "settings-reference variables Claude Code ignores in env",
+        "ignored_variables": [
+          "CLAUDE_CODE_REMOTE",
+          "CLAUDE_CODE_ACCOUNT_UUID",
+          "CLAUDE_CODE_MESSAGING_SOCKET",
+          "CLAUDE_CODE_MESSAGING_TOKEN"
+        ],
+        "version_floor": {
+          "socket_ignore": "2.1.224",
+          "token_ignore": "2.1.228"
+        }
+      }
     }
   ],
   "relations": [
@@ -166439,6 +166485,78 @@
       "target_id": "boundary_network",
       "target_label": "网络与外部服务边界",
       "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "env_disable_terminal_title",
+      "source_label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "env_disable_terminal_title",
+      "source_label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_title_gen",
+      "target_label": "标题生成：后台小模型摘要首条提示",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "env_disable_terminal_title",
+      "source_label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_terminal_os7501_session_status_protocol",
+      "target_label": "OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "boundary_host_identity_vars_ignored_in_config_files",
+      "source_label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_precedence",
+      "target_label": "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "boundary_host_identity_vars_ignored_in_config_files",
+      "source_label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_cross_session_inbox_socket",
+      "target_label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "boundary_host_identity_vars_ignored_in_config_files",
+      "source_label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_cross_session_inbox_token_boundary",
+      "target_label": "Cross-session inbox socket token and per-user socket ownership boundary",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "env_disable_terminal_title",
+      "target_label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "boundary_host_identity_vars_ignored_in_config_files",
+      "target_label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
     }
   ],
   "instance_relations": [
@@ -260665,6 +260783,78 @@
       "target_id": "boundary_network",
       "target_label": "网络与外部服务边界",
       "channel_or_note": "official network-config documentation"
+    },
+    {
+      "source_id": "env_disable_terminal_title",
+      "source_label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "env_disable_terminal_title",
+      "source_label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_title_gen",
+      "target_label": "标题生成：后台小模型摘要首条提示",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "env_disable_terminal_title",
+      "source_label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_terminal_os7501_session_status_protocol",
+      "target_label": "OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "boundary_host_identity_vars_ignored_in_config_files",
+      "source_label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_precedence",
+      "target_label": "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "boundary_host_identity_vars_ignored_in_config_files",
+      "source_label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_cross_session_inbox_socket",
+      "target_label": "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "boundary_host_identity_vars_ignored_in_config_files",
+      "source_label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_cross_session_inbox_token_boundary",
+      "target_label": "Cross-session inbox socket token and per-user socket ownership boundary",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "env_disable_terminal_title",
+      "target_label": "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "boundary_host_identity_vars_ignored_in_config_files",
+      "target_label": "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略",
+      "channel_or_note": "official Claude Code settings-reference and env-vars documentation"
     }
   ],
   "derived_relations": [
@@ -267332,17 +267522,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5156,
-    "relations": 10468,
+    "instances": 5158,
+    "relations": 10476,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9932,
+    "warnings": 9942,
     "duplicate_relations": 0,
     "derived_relations": 549,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9932
+  "reasoner_warning_count": 9942
 }

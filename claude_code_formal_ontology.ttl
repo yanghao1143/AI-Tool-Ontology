@@ -214,6 +214,22 @@ cc:bedrock_gateway_assume_role a cc:Protocol ;
     cc:rel_connects_via cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:boundary_host_identity_vars_ignored_in_config_files a cc:SecurityBoundary ;
+    rdfs:label "宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略" ;
+    rdfs:comment "官方 settings-reference：宿主环境拥有的 CLAUDE_CODE_REMOTE、CLAUDE_CODE_ACCOUNT_UUID，以及 Claude Code 自行导出的 CLAUDE_CODE_MESSAGING_SOCKET、CLAUDE_CODE_MESSAGING_TOKEN，不能由配置文件覆盖；这些身份变量在每一类设置文件中都被忽略。忽略 socket 变量要求 v2.1.224 或更高版本，忽略 token 变量要求 v2.1.228 或更高版本。条目只记录配置来源排除边界与版本下限，不收录变量内部取值或连接鉴权算法。" ;
+    cc:attribute_ignored_variables "['CLAUDE_CODE_REMOTE', 'CLAUDE_CODE_ACCOUNT_UUID', 'CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_CODE_MESSAGING_TOKEN']" ;
+    cc:attribute_provenance_timestamp "2026-11-29T22:48:09Z" ;
+    cc:attribute_source_section "settings-reference variables Claude Code ignores in env" ;
+    cc:attribute_version_floor "{'socket_ignore': '2.1.224', 'token_ignore': '2.1.228'}" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official Claude Code settings-reference and env-vars documentation" ;
+    cc:note_integrates_with "official Claude Code settings-reference and env-vars documentation" ;
+    cc:rel_constrained_by cc:doc_cross_session_inbox_token_boundary ;
+    cc:rel_integrates_with cc:doc_cross_session_inbox_socket,
+        cc:settings_precedence ;
+    cc:source "https://code.claude.com/docs/en/env-vars",
+        "https://code.claude.com/docs/en/settings-reference" .
+
 cc:boundary_otel_logrecord_attribute_count_limit_drop_order a cc:SecurityBoundary ;
     rdfs:label "OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered" ;
     rdfs:comment "Official monitoring documentation: if OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT is set below the number of attributes on a tool_decision event, the OpenTelemetry SDK drops the attributes Claude Code set last. Documented drop order is parent_agent_id, agent_id, request_id, permission_mode, classifier_category, then classifier_verdict, skipping attributes the event does not carry. parent_agent_id, agent_id and request_id require v2.1.310 or later; permission_mode, classifier_category and classifier_verdict use this order on v2.1.302 or later." ;
@@ -3824,17 +3840,6 @@ cc:doc_cross_session_idle_notice a cc:Session ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_communicates_with "" ;
     cc:rel_communicates_with cc:doc_cross_session_inbox_socket ;
-    cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
-
-cc:doc_cross_session_inbox_token_boundary a cc:SecurityBoundary ;
-    rdfs:label "Cross-session inbox socket token and per-user socket ownership boundary" ;
-    rdfs:comment "Each messaging-enabled session exports CLAUDE_CODE_MESSAGING_SOCKET and a per-session CLAUDE_CODE_MESSAGING_TOKEN. macOS/Linux restrict the socket to the OS user; native Windows requires connection authentication with a user-readable key; unsafe directories are rejected in favor of a private per-user directory." ;
-    cc:attribute_ownership "OS-user restricted; Windows connection key authentication" ;
-    cc:attribute_socket_env "CLAUDE_CODE_MESSAGING_SOCKET" ;
-    cc:attribute_token_env "CLAUDE_CODE_MESSAGING_TOKEN" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_cross_session_inbox_socket ;
     cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
 
 cc:doc_cross_session_incoming_message_permissions a cc:PermissionBoundary ;
@@ -22506,6 +22511,21 @@ cc:env_disable_substitution_rm_prompt a cc:Capability ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_disable_terminal_title a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新" ;
+    rdfs:comment "官方 settings-reference 与 env-vars：置 1 后停止基于会话上下文自动更新终端标题；同时跳过后台小/快模型生成会话标题的请求，并关闭发往终端的会话状态报告。该变量作用于终端标题与状态报告行为，不改变会话重命名后的终端标签标题开关。条目只记录公开行为边界，不收录标题生成内部模型调度细节。" ;
+    cc:attribute_disabled_effects "['automatic conversation-context terminal title update', 'background small/fast-model session title request', 'terminal session status report']" ;
+    cc:attribute_provenance_timestamp "2026-11-29T22:48:09Z" ;
+    cc:attribute_source_section "settings-reference interface and terminal; env-vars terminal title" ;
+    cc:attribute_variable "CLAUDE_CODE_DISABLE_TERMINAL_TITLE" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code settings-reference and env-vars documentation" ;
+    cc:rel_integrates_with cc:doc_terminal_os7501_session_status_protocol,
+        cc:session_title_gen,
+        cc:surface_terminal ;
+    cc:source "https://code.claude.com/docs/en/env-vars",
+        "https://code.claude.com/docs/en/settings-reference" .
+
 cc:env_disable_thinking a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_THINKING" ;
     rdfs:comment "官方环境变量：Set to 1 to omit the thinking parameter from the API requests for the main conversation’s turns, subagent turns, and the compaction summary. This is a compatibility option for proxies and gateways tha" ;
@@ -31462,13 +31482,6 @@ cc:session_save_partial_warning_compact a cc:Session ;
     cc:rel_integrates_with cc:session_checkpoint ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:session_title_gen a cc:Session ;
-    rdfs:label "标题生成：后台小模型摘要首条提示" ;
-    rdfs:comment "未命名会话由后台小/快模型生成标题；计划接受后替换为计划标题；目录名+后缀的默认显示名不能作为 resume 句柄" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_naming .
-
 cc:set_env_pairing a cc:Capability ;
     rdfs:label "环境变量与设置键配对覆盖规则（非层级栈）" ;
     rdfs:comment "环境变量不占设置层级；行为同时有 shell 变量与设置键时按配对规则决定：如 ANTHROPIC_MODEL 覆盖任意文件 model，ANTHROPIC_DEFAULT_MODEL 仅在文件未设 model 时生效" ;
@@ -36378,6 +36391,17 @@ cc:doc_costs_usage_command_organization_management a cc:Capability ;
     cc:rel_integrates_with cc:improvement_usage_memory_many_sessions ;
     cc:source "https://code.claude.com/docs/en/costs" .
 
+cc:doc_cross_session_inbox_token_boundary a cc:SecurityBoundary ;
+    rdfs:label "Cross-session inbox socket token and per-user socket ownership boundary" ;
+    rdfs:comment "Each messaging-enabled session exports CLAUDE_CODE_MESSAGING_SOCKET and a per-session CLAUDE_CODE_MESSAGING_TOKEN. macOS/Linux restrict the socket to the OS user; native Windows requires connection authentication with a user-readable key; unsafe directories are rejected in favor of a private per-user directory." ;
+    cc:attribute_ownership "OS-user restricted; Windows connection key authentication" ;
+    cc:attribute_socket_env "CLAUDE_CODE_MESSAGING_SOCKET" ;
+    cc:attribute_token_env "CLAUDE_CODE_MESSAGING_TOKEN" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_cross_session_inbox_socket ;
+    cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
+
 cc:doc_cross_session_machine_transport a cc:Channel ;
     rdfs:label "Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel" ;
     rdfs:comment "Same-machine messages use a per-session Unix socket or Windows named pipe and never Anthropic servers; another-machine sessions relay through Anthropic servers over Remote Control; cloud sessions receive messages directly through Anthropic servers." ;
@@ -39371,15 +39395,6 @@ cc:doc_team_teammate_permission_scope_boundary a cc:PermissionBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_agent_team_permissions_agent_messages ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
-
-cc:doc_terminal_os7501_session_status_protocol a cc:Protocol ;
-    rdfs:label "OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done" ;
-    rdfs:comment "A terminal implementing OSC 7501 can display whether each interactive Claude Code session is working, waiting for the user, or finished. No Claude Code setting enables the protocol. Status reporting requires v2.1.295 or later; inside tmux Claude Code checks tmux support rather than the outer terminal, background sessions do not report terminal status, and CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 disables support detection and status reporting." ;
-    cc:attribute_min_version "2.1.295" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_protocol "OSC 7501" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/terminal-config.md" .
 
 cc:doc_terminal_tmux_passthrough_focus_events a cc:SecurityBoundary ;
     rdfs:label "tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications" ;
@@ -43492,6 +43507,13 @@ cc:session_resume_unrestored_launch_flags a cc:Session ;
         cc:settings_cli_override ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
+cc:session_title_gen a cc:Session ;
+    rdfs:label "标题生成：后台小模型摘要首条提示" ;
+    rdfs:comment "未命名会话由后台小/快模型生成标题；计划接受后替换为计划标题；目录名+后缀的默认显示名不能作为 resume 句柄" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:session_naming .
+
 cc:set_config_global_file a cc:Capability ;
     rdfs:label "~/.claude.json 全局自持状态文件" ;
     rdfs:comment "Claude Code 自行写入的第五个文件，不需用户编辑；存放账户信息、MCP 配置、项目级信任决策等状态与 /config 写入的全局配置键" ;
@@ -45631,6 +45653,15 @@ cc:doc_team_teammate_model_selection a cc:Capability ;
     cc:attribute_topic "per-teammate model selection" ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
+
+cc:doc_terminal_os7501_session_status_protocol a cc:Protocol ;
+    rdfs:label "OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done" ;
+    rdfs:comment "A terminal implementing OSC 7501 can display whether each interactive Claude Code session is working, waiting for the user, or finished. No Claude Code setting enables the protocol. Status reporting requires v2.1.295 or later; inside tmux Claude Code checks tmux support rather than the outer terminal, background sessions do not report terminal status, and CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 disables support detection and status reporting." ;
+    cc:attribute_min_version "2.1.295" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_protocol "OSC 7501" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/terminal-config.md" .
 
 cc:doc_terminal_setup_shiftenter_editor_settings a cc:IntegrationArtifact ;
     rdfs:label "/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings" ;
@@ -48318,16 +48349,6 @@ cc:doc_computer_use_app_approval_session a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:entry_2_1_332_computer_use_reduced_context_until_needed ;
     cc:source "https://code.claude.com/docs/en/computer-use" .
 
-cc:doc_cross_session_inbox_socket a cc:IntegrationArtifact ;
-    rdfs:label "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary" ;
-    rdfs:comment "Official messaging docs: a messaging-enabled session binds an inbox socket on macOS/Linux/WSL2 (Unix domain socket) or native Windows (named pipe). The socket path appears in /status Peer address and is exported as CLAUDE_CODE_MESSAGING_SOCKET; CLAUDE_CODE_MESSAGING_TOKEN authenticates connections where the platform requires it. Sandboxed Bash access to the socket follows sandbox Unix-socket settings." ;
-    cc:attribute_transport "{'macOS_Linux_WSL2': 'Unix domain socket', 'native_Windows': 'named pipe'}" ;
-    cc:attribute_variables "['CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_CODE_MESSAGING_TOKEN']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_cli ;
-    cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
-
 cc:doc_devcontainer_auth_settings_policy_network_egress_permission a cc:IntegrationArtifact ;
     rdfs:label "Development container: persist auth/settings across rebuilds, enforce org policy, restrict network egress, run without prompts" ;
     rdfs:comment "开发容器文档公开 Claude Code 接入要点：跨重建保存认证与设置、执行组织策略、限制网络出口、在无审批提示配置下运行；权限与网络边界须由容器部署约束。" ;
@@ -48977,6 +48998,16 @@ cc:doc_analytics_team_enterprise_dashboard a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_analytics_attribution_excluded_generated_files ;
     cc:source "https://code.claude.com/docs/en/analytics.md" .
+
+cc:doc_cross_session_inbox_socket a cc:IntegrationArtifact ;
+    rdfs:label "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary" ;
+    rdfs:comment "Official messaging docs: a messaging-enabled session binds an inbox socket on macOS/Linux/WSL2 (Unix domain socket) or native Windows (named pipe). The socket path appears in /status Peer address and is exported as CLAUDE_CODE_MESSAGING_SOCKET; CLAUDE_CODE_MESSAGING_TOKEN authenticates connections where the platform requires it. Sandboxed Bash access to the socket follows sandbox Unix-socket settings." ;
+    cc:attribute_transport "{'macOS_Linux_WSL2': 'Unix domain socket', 'native_Windows': 'named pipe'}" ;
+    cc:attribute_variables "['CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_CODE_MESSAGING_TOKEN']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
 
 cc:doc_project_thread_instruction_context_overview_status a cc:Session ;
     rdfs:label "Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads" ;
@@ -50821,13 +50852,6 @@ cc:tool_monitor a cc:Tool ;
         cc:improvement_monitor_event_rows_printed_output_not_description ;
     cc:rel_integrates_with cc:tool_shell .
 
-cc:settings_precedence a cc:Capability ;
-    rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
-    rdfs:comment "同名键取最高层级设置；列表类规则跨层级合并而非整体覆盖；环境变量与设置键按成对规则判定" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:hook_session_start a cc:HookEvent ;
     rdfs:label "SessionStart / Setup" ;
     rdfs:comment "会话开始或恢复时触发；Setup 对应 --init-only/--init/--maintenance 的一次性准备" ;
@@ -50836,6 +50860,13 @@ cc:hook_session_start a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:entry_2_1_332_session_title ;
     cc:rel_integrates_with cc:session_transcript .
+
+cc:settings_precedence a cc:Capability ;
+    rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
+    rdfs:comment "同名键取最高层级设置；列表类规则跨层级合并而非整体覆盖；环境变量与设置键按成对规则判定" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:mem_claude_md a cc:Capability ;
     rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
@@ -54201,6 +54232,7 @@ cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
     cc:rel_instance_of cc:boundary_adk_guardrails,
         cc:boundary_codex_local_execution_data_policy,
+        cc:boundary_host_identity_vars_ignored_in_config_files,
         cc:boundary_license,
         cc:boundary_network,
         cc:boundary_openai_api_data_policy,
@@ -55670,6 +55702,7 @@ cc:Capability a owl:Class ;
         cc:env_disable_session_scoped_cron,
         cc:env_disable_shell_head_start,
         cc:env_disable_substitution_rm_prompt,
+        cc:env_disable_terminal_title,
         cc:env_disable_thinking,
         cc:env_disable_ultrathink,
         cc:env_disable_unknown_model_window_enforcement,

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5156** 个实例、**10468** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5158** 个实例、**10476** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2533,6 +2533,7 @@
 | doc_stream_byte_level_watchdog | 字节级看门狗：线路无字节（含 SSE ping）即中止，Bedrock 上替换体空闲超时 | official-doc-derived | 官方网络配置文档：byte-level watchdog 在线路上无任何字节到达（包括 SSE keep-alive ping）时中止流；覆盖直连 Anthropic API、Claude Platform on AWS 与网关连接（含自定义 ANTHROPIC_BASE_URL），Bedrock 需显式开关；Google Cloud Agent Platform 与 Microsoft Foundry 不运行。在 Bedrock 上字节级看门狗替换体空闲超时，而非与之并行运行。条目只记录公开覆盖与替换关系，不收录底层连接状态机细节。 |
 | doc_stream_body_idle_timeout | 响应体空闲超时：计入等待响应头，与看门狗阈值相互独立 | official-doc-derived | 官方网络配置文档：body idle timeout 在无字节到达（含等待响应头期间）时触发；适用于直连 API、Platform 与 Bedrock 显式开关之外的提供商通道，除非 API_FORCE_IDLE_TIMEOUT 改变其行为。体空闲超时与各看门狗独立运行：要延长流停顿窗口，必须分别调高或关闭看门狗阈值，不能只调整其中一处。条目只记录公开超时归属与独立性边界。 |
 | doc_fast_mode_availability_check_direct_egress | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | official-doc-derived | 官方网络配置文档：当会话经由 ANTHROPIC_BASE_URL 设置的 LLM 网关访问时，fast mode 可用性检查仍发往 api.anthropic.com，并走已配置的任意 HTTP 代理，不发往网关。组织代理/防火墙清单需为此保留该主机可达；条目只记录公开路由边界，不收录检查请求内部鉴权或灰度判定字段。 |
+| env_disable_terminal_title | CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新 | official-doc-derived | 官方 settings-reference 与 env-vars：置 1 后停止基于会话上下文自动更新终端标题；同时跳过后台小/快模型生成会话标题的请求，并关闭发往终端的会话状态报告。该变量作用于终端标题与状态报告行为，不改变会话重命名后的终端标签标题开关。条目只记录公开行为边界，不收录标题生成内部模型调度细节。 |
 
 ## 安全与许可边界
 
@@ -2908,6 +2909,7 @@
 | doc_rc_remote_session_one_per_process_server_mode_boundary | Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话 | official-public-docs-derived | 服务器模式之外，每个 Claude Code 实例同时只支持一个远程会话；服务器模式可在单进程内运行多个并发会话。Remote Control 作为本地进程运行：终端、桌面应用或承载会话的 VS Code 退出，或 claude 进程停止后，会话离线；在远程机器上运行的 claude 应置于 SSH 断开后仍存活的 tmux 或 screen 会话中。 |
 | doc_network_proxy_exclusion_socks_basicauth_boundary | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 | official-public-documentation-entry | 官方网络配置：NO_PROXY 以空格或逗号分隔主机条目，`*` 表示所有请求绕过代理；Claude Code 不支持 SOCKS 代理。代理要求基本认证时可把用户名和密码放入代理 URL，但官方警告不要在脚本中硬编码密码，应改用环境变量或安全凭证存储。边界：只记录配置口径与凭证保护要求，不提供密码、密钥或绕过认证的步骤。 |
 | doc_network_required_outbound_hosts_policy | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | official-public-documentation-entry | 官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、*.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、*-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。 |
+| boundary_host_identity_vars_ignored_in_config_files | 宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略 | official-doc-derived | 官方 settings-reference：宿主环境拥有的 CLAUDE_CODE_REMOTE、CLAUDE_CODE_ACCOUNT_UUID，以及 Claude Code 自行导出的 CLAUDE_CODE_MESSAGING_SOCKET、CLAUDE_CODE_MESSAGING_TOKEN，不能由配置文件覆盖；这些身份变量在每一类设置文件中都被忽略。忽略 socket 变量要求 v2.1.224 或更高版本，忽略 token 变量要求 v2.1.228 或更高版本。条目只记录配置来源排除边界与版本下限，不收录变量内部取值或连接鉴权算法。 |
 
 ## 模型与托管服务
 
@@ -15176,6 +15178,14 @@
 | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 集成 | Remote 会话 Fast mode（host 设置或 /fast） | official network-config documentation |
 | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 集成 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | official network-config documentation |
 | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | 受边界约束 | 网络与外部服务边界 | official network-config documentation |
+| CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新 | 集成 | 终端 CLI 形态 | official Claude Code settings-reference and env-vars documentation |
+| CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新 | 集成 | 标题生成：后台小模型摘要首条提示 | official Claude Code settings-reference and env-vars documentation |
+| CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新 | 集成 | OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done | official Claude Code settings-reference and env-vars documentation |
+| 宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | official Claude Code settings-reference and env-vars documentation |
+| 宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略 | 集成 | Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary | official Claude Code settings-reference and env-vars documentation |
+| 宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略 | 受边界约束 | Cross-session inbox socket token and per-user socket ownership boundary | official Claude Code settings-reference and env-vars documentation |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新 | official Claude Code settings-reference and env-vars documentation |
+| class:SecurityBoundary | 归类为 | 宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略 | official Claude Code settings-reference and env-vars documentation |
 
 ## 边界规则
 

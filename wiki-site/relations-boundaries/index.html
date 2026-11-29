@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5156</strong> 个实例、<strong>10468</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5158</strong> 个实例、<strong>10476</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16120,6 +16120,12 @@
 <td>official-doc-derived</td>
 <td>官方网络配置文档：当会话经由 ANTHROPIC_BASE_URL 设置的 LLM 网关访问时，fast mode 可用性检查仍发往 api.anthropic.com，并走已配置的任意 HTTP 代理，不发往网关。组织代理/防火墙清单需为此保留该主机可达；条目只记录公开路由边界，不收录检查请求内部鉴权或灰度判定字段。</td>
 </tr>
+<tr>
+<td>env_disable_terminal_title</td>
+<td>CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新</td>
+<td>official-doc-derived</td>
+<td>官方 settings-reference 与 env-vars：置 1 后停止基于会话上下文自动更新终端标题；同时跳过后台小/快模型生成会话标题的请求，并关闭发往终端的会话状态报告。该变量作用于终端标题与状态报告行为，不改变会话重命名后的终端标签标题开关。条目只记录公开行为边界，不收录标题生成内部模型调度细节。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -18352,6 +18358,12 @@
 <td>企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN</td>
 <td>official-public-documentation-entry</td>
 <td>官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、<em>.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、</em>-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。</td>
+</tr>
+<tr>
+<td>boundary_host_identity_vars_ignored_in_config_files</td>
+<td>宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略</td>
+<td>official-doc-derived</td>
+<td>官方 settings-reference：宿主环境拥有的 CLAUDE_CODE_REMOTE、CLAUDE_CODE_ACCOUNT_UUID，以及 Claude Code 自行导出的 CLAUDE_CODE_MESSAGING_SOCKET、CLAUDE_CODE_MESSAGING_TOKEN，不能由配置文件覆盖；这些身份变量在每一类设置文件中都被忽略。忽略 socket 变量要求 v2.1.224 或更高版本，忽略 token 变量要求 v2.1.228 或更高版本。条目只记录配置来源排除边界与版本下限，不收录变量内部取值或连接鉴权算法。</td>
 </tr>
 </tbody>
 </table>
@@ -91756,6 +91768,54 @@
 <td>受边界约束</td>
 <td>网络与外部服务边界</td>
 <td>official network-config documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新</td>
+<td>集成</td>
+<td>终端 CLI 形态</td>
+<td>official Claude Code settings-reference and env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新</td>
+<td>集成</td>
+<td>标题生成：后台小模型摘要首条提示</td>
+<td>official Claude Code settings-reference and env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新</td>
+<td>集成</td>
+<td>OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done</td>
+<td>official Claude Code settings-reference and env-vars documentation</td>
+</tr>
+<tr>
+<td>宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略</td>
+<td>集成</td>
+<td>设置优先级栈（托管 &gt; 命令行 &gt; 项目本地 &gt; 共享项目 &gt; 用户）</td>
+<td>official Claude Code settings-reference and env-vars documentation</td>
+</tr>
+<tr>
+<td>宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略</td>
+<td>集成</td>
+<td>Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary</td>
+<td>official Claude Code settings-reference and env-vars documentation</td>
+</tr>
+<tr>
+<td>宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略</td>
+<td>受边界约束</td>
+<td>Cross-session inbox socket token and per-user socket ownership boundary</td>
+<td>official Claude Code settings-reference and env-vars documentation</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新</td>
+<td>official Claude Code settings-reference and env-vars documentation</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略</td>
+<td>official Claude Code settings-reference and env-vars documentation</td>
 </tr>
 </tbody>
 </table>
