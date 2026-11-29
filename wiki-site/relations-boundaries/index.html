@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5046</strong> 个实例、<strong>10166</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5052</strong> 个实例、<strong>10187</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -2800,6 +2800,42 @@
 <td>AgentDefinition.background 与子代理等待状态：默认 async_launched，需要结果时阻塞为 completed</td>
 <td>official-public-docs-derived</td>
 <td>Official Agent SDK subagents documentation: a spawned subagent runs in the background by default; the Agent tool result has status async_launched and the report arrives in a later turn. Claude waits when its next action needs the report: the call blocks and returns status completed. Prompt wording or the definition's background: true flag controls this choice. Boundary: the status describes SDK invocation result flow; approval, sandbox limits and resource quotas remain separate official boundaries.</td>
+</tr>
+<tr>
+<td>doc_sdk_python_list_sessions</td>
+<td>Python Agent SDK list_sessions(): enumerate stored sessions with directory, pagination and worktree filters</td>
+<td>official-public-docs-derived</td>
+<td>Official Python Agent SDK reference: list_sessions() returns past sessions with metadata. The optional directory limits results to one project; limit and offset provide pagination; include_worktrees controls whether sessions from other worktree paths in a git repository are included. The call is synchronous and returns immediately; results are ordered by last_modified descending. Boundary: this read-only metadata method does not grant transcript access beyond the caller's SDK permissions.</td>
+</tr>
+<tr>
+<td>doc_sdk_ts_warmquery_handle</td>
+<td>WarmQuery: prewarmed TypeScript SDK CLI-subprocess handle that accepts a later prompt</td>
+<td>official-public-docs-derived</td>
+<td>Official TypeScript Agent SDK reference: startup() spawns the CLI subprocess and completes the initialize handshake before a prompt is available. It returns a WarmQuery handle; the handle accepts a prompt later and writes it to the already-ready process, so the first query() avoids paying subprocess spawn and initialization cost inline. Boundary: prewarm only changes startup timing; it does not bypass permission approval, sandbox limits, MCP server setup, SessionStart hooks or session context loading. Messages held before the handshake complete are delivered when query() results are iterated.</td>
+</tr>
+<tr>
+<td>doc_sdk_ts_spare_process</td>
+<td>SpareProcess: prewarm spare TypeScript SDK CLI process claimed after its initialize handshake</td>
+<td>official-public-docs-derived</td>
+<td>Official TypeScript Agent SDK reference: prewarm() returns a SpareProcess ready to claim after initialization. A spare waits in a private temporary directory under the Claude Code config directory, or in options.cwd when supplied. Before claim(), it does not move to the future working directory, run SessionStart hooks, start stdio MCP servers, or load CLAUDE.md and git context. Claim cannot change prewarm values such as mcpServers, hooks, canUseTool, settingSources or plugins; a separate spare is kept for each differing option set. resume, continue and forkSession are rejected because a spare has no session yet. Boundary: this records the public spare-process lifecycle and pre-claim boundaries, not internal process scheduling.</td>
+</tr>
+<tr>
+<td>doc_sdk_ts_mcp_toggle_server</td>
+<td>toggleMcpServer(): TypeScript SDK enables or disables an MCP server by name</td>
+<td>official-public-docs-derived</td>
+<td>Official TypeScript Agent SDK reference: toggleMcpServer(serverName, enabled) enables or disables an MCP server by name, using the same name resolution as reconnectMcpServer(). Disabling a server disconnects it and removes its tools. Boundary: the method changes connected MCP server availability; tool approval, sandbox isolation, resource access and server-side data permissions remain separate official boundaries.</td>
+</tr>
+<tr>
+<td>doc_sdk_ts_mcp_permission_mode_override</td>
+<td>setMcpPermissionModeOverride(): stricter per-MCP-server tool permission mode, or null to clear the override</td>
+<td>official-public-docs-derived</td>
+<td>Official TypeScript Agent SDK reference: setMcpPermissionModeOverride(serverName, mode) overrides the permission mode for one MCP server's tools with a stricter mode than the session, or clears the override with null. It is available only in streaming input mode. The documented use case is a session that skips per-action prompts while one server's tools should still be reviewed; the method requires TypeScript Agent SDK v0.3.187 or later. Boundary: this per-server stricter review layer does not replace session permissions, sandbox rules or MCP server-side authorization.</td>
+</tr>
+<tr>
+<td>doc_sdk_assistant_message_user_message_uuid_reason</td>
+<td>Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields</td>
+<td>official-public-docs-derived</td>
+<td>Official TypeScript Agent SDK reference: Claude Code sets user_message_uuid and user_message_uuids on the turn's first assistant message under the documented conditions. When a turn continues one interrupted by a restart, the assistant messages carrying those fields also carry resume_reason. Boundary: these are SDK message-contract correlation fields for message matching and resume continuity; they do not establish approval, model identity, transcript authenticity or content integrity beyond the documented message schema.</td>
 </tr>
 </tbody>
 </table>
@@ -89410,6 +89446,132 @@
 <td>集成</td>
 <td>SDK 子代理派生能力</td>
 <td>Official SDK subagent invocation-status entry anchored to existing SDK subagent capability</td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>Python Agent SDK list_sessions(): enumerate stored sessions with directory, pagination and worktree filters</td>
+<td>TBox classification edge</td>
+</tr>
+<tr>
+<td>Python Agent SDK list_sessions(): enumerate stored sessions with directory, pagination and worktree filters</td>
+<td>集成</td>
+<td>TypeScript Agent SDK listSessions(): enumerate stored SDK sessions</td>
+<td>Parallel Python and TypeScript SDK stored-session enumeration APIs</td>
+</tr>
+<tr>
+<td>Python Agent SDK list_sessions(): enumerate stored sessions with directory, pagination and worktree filters</td>
+<td>集成</td>
+<td>Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity</td>
+<td>Official SDK session lifecycle documentation anchor</td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>WarmQuery: prewarmed TypeScript SDK CLI-subprocess handle that accepts a later prompt</td>
+<td>TBox classification edge</td>
+</tr>
+<tr>
+<td>WarmQuery: prewarmed TypeScript SDK CLI-subprocess handle that accepts a later prompt</td>
+<td>集成</td>
+<td>Agent SDK hosting subprocess: one session maps to one supervised claude CLI process</td>
+<td>WarmQuery operates on the supervised CLI subprocess hosting model</td>
+</tr>
+<tr>
+<td>WarmQuery: prewarmed TypeScript SDK CLI-subprocess handle that accepts a later prompt</td>
+<td>集成</td>
+<td>Single-shot query(): one prompt, one answer, then the call ends</td>
+<td>Prewarmed handle feeds the first single-shot query prompt</td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>SpareProcess: prewarm spare TypeScript SDK CLI process claimed after its initialize handshake</td>
+<td>TBox classification edge</td>
+</tr>
+<tr>
+<td>SpareProcess: prewarm spare TypeScript SDK CLI process claimed after its initialize handshake</td>
+<td>集成</td>
+<td>WarmQuery: prewarmed TypeScript SDK CLI-subprocess handle that accepts a later prompt</td>
+<td>Related startup prewarm mechanisms: claimed spare process versus prompt-ready WarmQuery handle</td>
+</tr>
+<tr>
+<td>SpareProcess: prewarm spare TypeScript SDK CLI process claimed after its initialize handshake</td>
+<td>集成</td>
+<td>Agent SDK hosting subprocess: one session maps to one supervised claude CLI process</td>
+<td>SpareProcess lifecycle sits on the supervised CLI subprocess hosting model</td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>toggleMcpServer(): TypeScript SDK enables or disables an MCP server by name</td>
+<td>TBox classification edge</td>
+</tr>
+<tr>
+<td>toggleMcpServer(): TypeScript SDK enables or disables an MCP server by name</td>
+<td>集成</td>
+<td>McpSetServersResult: TypeScript SDK result returned by setMcpServers</td>
+<td>SDK MCP server control methods anchored to existing setServers result node</td>
+</tr>
+<tr>
+<td>toggleMcpServer(): TypeScript SDK enables or disables an MCP server by name</td>
+<td>集成</td>
+<td>MCP 资源与工具调用</td>
+<td>MCP server toggle affects the tool and resource pool exposed to the session</td>
+</tr>
+<tr>
+<td>toggleMcpServer(): TypeScript SDK enables or disables an MCP server by name</td>
+<td>经由协议连通</td>
+<td>Model Context Protocol (MCP)</td>
+<td>MCP server control operates through the Model Context Protocol connection boundary</td>
+</tr>
+<tr>
+<td>toggleMcpServer(): TypeScript SDK enables or disables an MCP server by name</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>Server availability change does not relax permission or sandbox boundaries</td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>setMcpPermissionModeOverride(): stricter per-MCP-server tool permission mode, or null to clear the override</td>
+<td>TBox classification edge</td>
+</tr>
+<tr>
+<td>setMcpPermissionModeOverride(): stricter per-MCP-server tool permission mode, or null to clear the override</td>
+<td>集成</td>
+<td>toggleMcpServer(): TypeScript SDK enables or disables an MCP server by name</td>
+<td>Per-server permission override belongs with SDK MCP server lifecycle control</td>
+</tr>
+<tr>
+<td>setMcpPermissionModeOverride(): stricter per-MCP-server tool permission mode, or null to clear the override</td>
+<td>集成</td>
+<td>MCP 资源与工具调用</td>
+<td>Override applies to tools supplied by the controlled MCP server</td>
+</tr>
+<tr>
+<td>setMcpPermissionModeOverride(): stricter per-MCP-server tool permission mode, or null to clear the override</td>
+<td>受边界约束</td>
+<td>权限与沙箱边界</td>
+<td>Strict per-server review layer remains subordinate to session permission and sandbox boundaries</td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields</td>
+<td>TBox classification edge</td>
+</tr>
+<tr>
+<td>Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields</td>
+<td>集成</td>
+<td>SDK agent loop message types（System/Assistant/User/Stream/Result）</td>
+<td>Correlation fields are part of the SDK assistant message contract</td>
+</tr>
+<tr>
+<td>Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields</td>
+<td>集成</td>
+<td>SDK 会话持久与恢复能力</td>
+<td>Resume-reason fields support restart-continued session continuity</td>
 </tr>
 </tbody>
 </table>

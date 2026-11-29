@@ -25272,6 +25272,36 @@
     rdfs:comment "Official Agent SDK subagents documentation: a spawned subagent runs in the background by default; the Agent tool result has status async_launched and the report arrives in a later turn. Claude waits when its next action needs the report: the call blocks and returns status completed. Prompt wording or the definition's background: true flag controls this choice. Boundary: the status describes SDK invocation result flow; approval, sandbox limits and resource quotas remain separate official boundaries." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_sdk_python_list_sessions a :AgentSDK ;
+    rdfs:label "Python Agent SDK list_sessions(): enumerate stored sessions with directory, pagination and worktree filters" ;
+    rdfs:comment "Official Python Agent SDK reference: list_sessions() returns past sessions with metadata. The optional directory limits results to one project; limit and offset provide pagination; include_worktrees controls whether sessions from other worktree paths in a git repository are included. The call is synchronous and returns immediately; results are ordered by last_modified descending. Boundary: this read-only metadata method does not grant transcript access beyond the caller's SDK permissions." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_warmquery_handle a :AgentSDK ;
+    rdfs:label "WarmQuery: prewarmed TypeScript SDK CLI-subprocess handle that accepts a later prompt" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: startup() spawns the CLI subprocess and completes the initialize handshake before a prompt is available. It returns a WarmQuery handle; the handle accepts a prompt later and writes it to the already-ready process, so the first query() avoids paying subprocess spawn and initialization cost inline. Boundary: prewarm only changes startup timing; it does not bypass permission approval, sandbox limits, MCP server setup, SessionStart hooks or session context loading. Messages held before the handshake complete are delivered when query() results are iterated." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_spare_process a :AgentSDK ;
+    rdfs:label "SpareProcess: prewarm spare TypeScript SDK CLI process claimed after its initialize handshake" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: prewarm() returns a SpareProcess ready to claim after initialization. A spare waits in a private temporary directory under the Claude Code config directory, or in options.cwd when supplied. Before claim(), it does not move to the future working directory, run SessionStart hooks, start stdio MCP servers, or load CLAUDE.md and git context. Claim cannot change prewarm values such as mcpServers, hooks, canUseTool, settingSources or plugins; a separate spare is kept for each differing option set. resume, continue and forkSession are rejected because a spare has no session yet. Boundary: this records the public spare-process lifecycle and pre-claim boundaries, not internal process scheduling." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_mcp_toggle_server a :AgentSDK ;
+    rdfs:label "toggleMcpServer(): TypeScript SDK enables or disables an MCP server by name" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: toggleMcpServer(serverName, enabled) enables or disables an MCP server by name, using the same name resolution as reconnectMcpServer(). Disabling a server disconnects it and removes its tools. Boundary: the method changes connected MCP server availability; tool approval, sandbox isolation, resource access and server-side data permissions remain separate official boundaries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_mcp_permission_mode_override a :AgentSDK ;
+    rdfs:label "setMcpPermissionModeOverride(): stricter per-MCP-server tool permission mode, or null to clear the override" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: setMcpPermissionModeOverride(serverName, mode) overrides the permission mode for one MCP server's tools with a stricter mode than the session, or clears the override with null. It is available only in streaming input mode. The documented use case is a session that skips per-action prompts while one server's tools should still be reviewed; the method requires TypeScript Agent SDK v0.3.187 or later. Boundary: this per-server stricter review layer does not replace session permissions, sandbox rules or MCP server-side authorization." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_assistant_message_user_message_uuid_reason a :AgentSDK ;
+    rdfs:label "Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: Claude Code sets user_message_uuid and user_message_uuids on the turn's first assistant message under the documented conditions. When a turn continues one interrupted by a restart, the assistant messages carrying those fields also carry resume_reason. Boundary: these are SDK message-contract correlation fields for message matching and resume continuity; they do not establish approval, model identity, transcript authenticity or content integrity beyond the documented message schema." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -55769,3 +55799,66 @@
 
 :doc_sdk_agent_definition_background_invocation_status :integrates_with :sdk_cap_subagents ;
     :relationNote "Official SDK subagent invocation-status entry anchored to existing SDK subagent capability" .
+
+:class:AgentSDK :instance_of :doc_sdk_python_list_sessions ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_python_list_sessions :integrates_with :doc_sdk_ts_list_sessions ;
+    :relationNote "Parallel Python and TypeScript SDK stored-session enumeration APIs" .
+
+:doc_sdk_python_list_sessions :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "Official SDK session lifecycle documentation anchor" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_warmquery_handle ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_warmquery_handle :integrates_with :doc_sdk_hosting_subprocess_one_session_one_cli_process ;
+    :relationNote "WarmQuery operates on the supervised CLI subprocess hosting model" .
+
+:doc_sdk_ts_warmquery_handle :integrates_with :doc_sdk_single_shot_query_call_mode ;
+    :relationNote "Prewarmed handle feeds the first single-shot query prompt" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_spare_process ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_spare_process :integrates_with :doc_sdk_ts_warmquery_handle ;
+    :relationNote "Related startup prewarm mechanisms: claimed spare process versus prompt-ready WarmQuery handle" .
+
+:doc_sdk_ts_spare_process :integrates_with :doc_sdk_hosting_subprocess_one_session_one_cli_process ;
+    :relationNote "SpareProcess lifecycle sits on the supervised CLI subprocess hosting model" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_mcp_toggle_server ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_mcp_toggle_server :integrates_with :doc_sdk_ts_mcp_set_servers_result ;
+    :relationNote "SDK MCP server control methods anchored to existing setServers result node" .
+
+:doc_sdk_ts_mcp_toggle_server :integrates_with :tool_mcp_resources ;
+    :relationNote "MCP server toggle affects the tool and resource pool exposed to the session" .
+
+:doc_sdk_ts_mcp_toggle_server :connects_via :mcp_protocol ;
+    :relationNote "MCP server control operates through the Model Context Protocol connection boundary" .
+
+:doc_sdk_ts_mcp_toggle_server :constrained_by :boundary_permission_sandbox ;
+    :relationNote "Server availability change does not relax permission or sandbox boundaries" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_mcp_permission_mode_override ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_mcp_permission_mode_override :integrates_with :doc_sdk_ts_mcp_toggle_server ;
+    :relationNote "Per-server permission override belongs with SDK MCP server lifecycle control" .
+
+:doc_sdk_ts_mcp_permission_mode_override :integrates_with :tool_mcp_resources ;
+    :relationNote "Override applies to tools supplied by the controlled MCP server" .
+
+:doc_sdk_ts_mcp_permission_mode_override :constrained_by :boundary_permission_sandbox ;
+    :relationNote "Strict per-server review layer remains subordinate to session permission and sandbox boundaries" .
+
+:class:AgentSDK :instance_of :doc_sdk_assistant_message_user_message_uuid_reason ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_assistant_message_user_message_uuid_reason :integrates_with :doc_sdk_agent_loop_message_types ;
+    :relationNote "Correlation fields are part of the SDK assistant message contract" .
+
+:doc_sdk_assistant_message_user_message_uuid_reason :integrates_with :sdk_cap_sessions ;
+    :relationNote "Resume-reason fields support restart-continued session continuity" .
