@@ -69231,6 +69231,115 @@
         "source_section": "gitlab-ci-cd",
         "topic": "job timeout versus max-turns budget"
       }
+    },
+    {
+      "id": "cap_adk_agent_routing",
+      "class": "Capability",
+      "label": "ADK RoutedAgent runtime agent routing",
+      "license_status": "official-documentation-capability",
+      "summary": "ADK RoutedAgent 提供运行时代理路由：路由函数接收可用代理映射与当前上下文，返回本次调用应执行的代理键；支持错误回退等路由策略。它区别于 Sequential/Parallel 等固定流水线工作流代理，也区别于 LLM 自主选择子代理的委派。",
+      "sources": [
+        "https://google.github.io/adk-docs/agents/routing/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "capability_kind": "agent-routing",
+        "implementation": "RoutedAgent"
+      }
+    },
+    {
+      "id": "cap_adk_model_routing",
+      "class": "Capability",
+      "label": "ADK RoutedLlm runtime model routing",
+      "license_status": "official-documentation-capability",
+      "summary": "ADK RoutedLlm 为 LlmAgent 提供运行时模型选择：路由函数接收可用模型映射与当前 LlmRequest，返回本次调用使用的模型键；仅模型随路由变化时使用 RoutedLlm，若还需切换指令、工具或子代理则使用 RoutedAgent。所选模型在产出首个响应前失败时，路由函数按错误上下文再次参与回退选择。",
+      "sources": [
+        "https://google.github.io/adk-docs/agents/models/routing/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "capability_kind": "model-routing",
+        "implementation": "RoutedLlm"
+      }
+    },
+    {
+      "id": "cap_adk_service_registration",
+      "class": "Capability",
+      "label": "ADK custom service registration for sessions, artifacts, memory and A2A stores",
+      "license_status": "official-documentation-capability",
+      "summary": "ADK 服务注册机制允许接入自定义会话、制品、记忆与 Agent2Agent 任务存储后端；简单构造器服务可通过 services.yaml 声明，需要初始化或复杂逻辑的服务可通过 services.py 注册。本条目只记录公开文档描述的注册类别与配置方式，不收录内部存储密钥或实现常量。",
+      "sources": [
+        "https://google.github.io/adk-docs/agents/service-registration/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "capability_kind": "service-registration",
+        "registered_services": [
+          "session",
+          "artifact",
+          "memory",
+          "A2A task store"
+        ],
+        "configuration_files": [
+          "services.yaml",
+          "services.py"
+        ]
+      }
+    },
+    {
+      "id": "cap_adk_a2a_reliability_extension",
+      "class": "Capability",
+      "label": "ADK A2A extension for message and remote-agent reliability",
+      "license_status": "official-documentation-capability",
+      "summary": "ADK 的 A2A 可靠性扩展更新 A2aAgentExecutor 执行实现，用于避免用户消息在任务历史中重复、防止远程代理输出被误分类为思考事件，并保留嵌套子代理树中的远程 ADK 输出；扩展说明代理间 A2A 通道与 MCP 工具连接通道分属不同建模边界。",
+      "sources": [
+        "https://google.github.io/adk-docs/a2a/a2a-extension/"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "protocol": "A2A",
+        "reliability_points": [
+          "message duplication",
+          "output misclassification",
+          "remote sub-agent data loss"
+        ]
+      }
+    },
+    {
+      "id": "tool_gemini_cli_tools_api",
+      "class": "Tool",
+      "label": "Gemini CLI Core Tools API definition, registry and execution contract",
+      "license_status": "official-documentation-capability",
+      "summary": "Gemini CLI Core（packages/core）的 Tools API 定义、注册并执行扩展模型本地环境交互能力的工具。BaseTool 契约包含唯一名称、展示名称、描述、参数 schema、参数校验、执行前描述、确认执行判断与 execute 返回 ToolResult；ToolRegistry 持有内置工具并可通过配置命令动态发现工具，MCP 发现路径与既有 MCP 协议边界分开建模。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/core/tools-api.html"
+      ],
+      "attributes": {
+        "product": "Gemini CLI",
+        "component": "packages/core",
+        "registry": "ToolRegistry",
+        "result_type": "ToolResult"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_authentication_methods",
+      "class": "Capability",
+      "label": "Gemini CLI Google authentication entry methods",
+      "license_status": "official-documentation-capability",
+      "summary": "Gemini CLI 通过 Google 服务完成认证；公开文档列出交互式 Google 登录、Gemini API 密钥、Vertex AI、无头（非交互）模式与 Google Cloud Shell 等认证入口。账号、凭证格式、区域可用性与配额仍以 Google 官方文档和对应云服务条款为准；本条目不记录密钥、令牌或凭证解析内部常量。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/get-started/authentication.html"
+      ],
+      "attributes": {
+        "product": "Gemini CLI",
+        "auth_methods": [
+          "Google interactive login",
+          "Gemini API key",
+          "Vertex AI",
+          "headless non-interactive mode",
+          "Google Cloud Shell"
+        ]
+      }
     }
   ],
   "relations": [
@@ -159209,6 +159318,114 @@
       "target_id": "flag_max_turns",
       "target_label": "--max-turns 代理回合数上限",
       "channel_or_note": "作业级时间限额区别于既有 --max-turns 回合数上限"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_agent_routing",
+      "target_label": "ADK RoutedAgent runtime agent routing",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_model_routing",
+      "target_label": "ADK RoutedLlm runtime model routing",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_service_registration",
+      "target_label": "ADK custom service registration for sessions, artifacts, memory and A2A stores",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_a2a_reliability_extension",
+      "target_label": "ADK A2A extension for message and remote-agent reliability",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_gemini_cli_tools_api",
+      "target_label": "Gemini CLI Core Tools API definition, registry and execution contract",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_authentication_methods",
+      "target_label": "Gemini CLI Google authentication entry methods",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_adk_agent_routing",
+      "target_label": "ADK RoutedAgent runtime agent routing",
+      "channel_or_note": "ADK exposes the documented runtime or framework capability."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_adk_model_routing",
+      "target_label": "ADK RoutedLlm runtime model routing",
+      "channel_or_note": "ADK exposes the documented runtime or framework capability."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_adk_service_registration",
+      "target_label": "ADK custom service registration for sessions, artifacts, memory and A2A stores",
+      "channel_or_note": "ADK exposes the documented runtime or framework capability."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_adk_a2a_reliability_extension",
+      "target_label": "ADK A2A extension for message and remote-agent reliability",
+      "channel_or_note": "ADK exposes the documented runtime or framework capability."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "tool_gemini_cli_tools_api",
+      "target_label": "Gemini CLI Core Tools API definition, registry and execution contract",
+      "channel_or_note": "Gemini CLI Core exposes the Tools API contract for registered tools."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_gemini_cli_authentication_methods",
+      "target_label": "Gemini CLI Google authentication entry methods",
+      "channel_or_note": "Gemini CLI exposes the documented Google authentication entry methods."
     }
   ],
   "instance_relations": [
@@ -249187,6 +249404,114 @@
       "target_id": "flag_max_turns",
       "target_label": "--max-turns 代理回合数上限",
       "channel_or_note": "作业级时间限额区别于既有 --max-turns 回合数上限"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_agent_routing",
+      "target_label": "ADK RoutedAgent runtime agent routing",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_model_routing",
+      "target_label": "ADK RoutedLlm runtime model routing",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_service_registration",
+      "target_label": "ADK custom service registration for sessions, artifacts, memory and A2A stores",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_a2a_reliability_extension",
+      "target_label": "ADK A2A extension for message and remote-agent reliability",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_gemini_cli_tools_api",
+      "target_label": "Gemini CLI Core Tools API definition, registry and execution contract",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_authentication_methods",
+      "target_label": "Gemini CLI Google authentication entry methods",
+      "channel_or_note": "TBox class membership; official public Google documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_adk_agent_routing",
+      "target_label": "ADK RoutedAgent runtime agent routing",
+      "channel_or_note": "ADK exposes the documented runtime or framework capability."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_adk_model_routing",
+      "target_label": "ADK RoutedLlm runtime model routing",
+      "channel_or_note": "ADK exposes the documented runtime or framework capability."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_adk_service_registration",
+      "target_label": "ADK custom service registration for sessions, artifacts, memory and A2A stores",
+      "channel_or_note": "ADK exposes the documented runtime or framework capability."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_adk_a2a_reliability_extension",
+      "target_label": "ADK A2A extension for message and remote-agent reliability",
+      "channel_or_note": "ADK exposes the documented runtime or framework capability."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "tool_gemini_cli_tools_api",
+      "target_label": "Gemini CLI Core Tools API definition, registry and execution contract",
+      "channel_or_note": "Gemini CLI Core exposes the Tools API contract for registered tools."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_gemini_cli_authentication_methods",
+      "target_label": "Gemini CLI Google authentication entry methods",
+      "channel_or_note": "Gemini CLI exposes the documented Google authentication entry methods."
     }
   ],
   "derived_relations": [
@@ -255554,17 +255879,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4977,
-    "relations": 9996,
+    "instances": 4983,
+    "relations": 10008,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9454,
+    "warnings": 9458,
     "duplicate_relations": 0,
     "derived_relations": 524,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9454
+  "reasoner_warning_count": 9458
 }

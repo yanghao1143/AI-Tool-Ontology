@@ -34154,6 +34154,24 @@ cc:builtin_web_fetch_subagent_hook_scope a cc:HookEvent ;
         cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:cap_adk_a2a_reliability_extension a cc:Capability ;
+    rdfs:label "ADK A2A extension for message and remote-agent reliability" ;
+    rdfs:comment "ADK 的 A2A 可靠性扩展更新 A2aAgentExecutor 执行实现，用于避免用户消息在任务历史中重复、防止远程代理输出被误分类为思考事件，并保留嵌套子代理树中的远程 ADK 输出；扩展说明代理间 A2A 通道与 MCP 工具连接通道分属不同建模边界。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_protocol "A2A" ;
+    cc:attribute_reliability_points "['message duplication', 'output misclassification', 'remote sub-agent data loss']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/a2a/a2a-extension/" .
+
+cc:cap_adk_agent_routing a cc:Capability ;
+    rdfs:label "ADK RoutedAgent runtime agent routing" ;
+    rdfs:comment "ADK RoutedAgent 提供运行时代理路由：路由函数接收可用代理映射与当前上下文，返回本次调用应执行的代理键；支持错误回退等路由策略。它区别于 Sequential/Parallel 等固定流水线工作流代理，也区别于 LLM 自主选择子代理的委派。" ;
+    cc:attribute_capability_kind "agent-routing" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_implementation "RoutedAgent" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/agents/routing/" .
+
 cc:cap_adk_builtin_evaluation a cc:Capability ;
     rdfs:label "ADK built-in agent evaluation" ;
     rdfs:comment "ADK 内置评估能力，可针对预定义测试用例同时评估代理最终响应质量与逐步执行轨迹；用于在部署前系统化衡量代理表现。" ;
@@ -34190,6 +34208,15 @@ cc:cap_adk_human_input a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://adk.dev/graphs/human-input/" .
 
+cc:cap_adk_model_routing a cc:Capability ;
+    rdfs:label "ADK RoutedLlm runtime model routing" ;
+    rdfs:comment "ADK RoutedLlm 为 LlmAgent 提供运行时模型选择：路由函数接收可用模型映射与当前 LlmRequest，返回本次调用使用的模型键；仅模型随路由变化时使用 RoutedLlm，若还需切换指令、工具或子代理则使用 RoutedAgent。所选模型在产出首个响应前失败时，路由函数按错误上下文再次参与回退选择。" ;
+    cc:attribute_capability_kind "model-routing" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_implementation "RoutedLlm" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/agents/models/routing/" .
+
 cc:cap_adk_multi_agent a cc:Capability ;
     rdfs:label "ADK Multi-Agent 层级组合与委派" ;
     rdfs:comment "ADK 支持多个专业化代理按层级组合，构建模块化、可扩展的多代理应用，并完成复杂协调与任务委派。" ;
@@ -34225,6 +34252,24 @@ cc:cap_adk_retry_timeout a cc:Capability ;
     cc:attribute_reliability "['retry-policy', 'timeout']" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://adk.dev/graphs/retry/" .
+
+cc:cap_adk_service_registration a cc:Capability ;
+    rdfs:label "ADK custom service registration for sessions, artifacts, memory and A2A stores" ;
+    rdfs:comment "ADK 服务注册机制允许接入自定义会话、制品、记忆与 Agent2Agent 任务存储后端；简单构造器服务可通过 services.yaml 声明，需要初始化或复杂逻辑的服务可通过 services.py 注册。本条目只记录公开文档描述的注册类别与配置方式，不收录内部存储密钥或实现常量。" ;
+    cc:attribute_capability_kind "service-registration" ;
+    cc:attribute_configuration_files "['services.yaml', 'services.py']" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_registered_services "['session', 'artifact', 'memory', 'A2A task store']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/agents/service-registration/" .
+
+cc:cap_gemini_cli_authentication_methods a cc:Capability ;
+    rdfs:label "Gemini CLI Google authentication entry methods" ;
+    rdfs:comment "Gemini CLI 通过 Google 服务完成认证；公开文档列出交互式 Google 登录、Gemini API 密钥、Vertex AI、无头（非交互）模式与 Google Cloud Shell 等认证入口。账号、凭证格式、区域可用性与配额仍以 Google 官方文档和对应云服务条款为准；本条目不记录密钥、令牌或凭证解析内部常量。" ;
+    cc:attribute_auth_methods "['Google interactive login', 'Gemini API key', 'Vertex AI', 'headless non-interactive mode', 'Google Cloud Shell']" ;
+    cc:attribute_product "Gemini CLI" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/get-started/authentication.html" .
 
 cc:cap_gemini_token_caching a cc:Capability ;
     rdfs:label "Gemini CLI token caching optimization" ;
@@ -42455,6 +42500,16 @@ cc:tool_end_conversation a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_lifecycle .
 
+cc:tool_gemini_cli_tools_api a cc:Tool ;
+    rdfs:label "Gemini CLI Core Tools API definition, registry and execution contract" ;
+    rdfs:comment "Gemini CLI Core（packages/core）的 Tools API 定义、注册并执行扩展模型本地环境交互能力的工具。BaseTool 契约包含唯一名称、展示名称、描述、参数 schema、参数校验、执行前描述、确认执行判断与 execute 返回 ToolResult；ToolRegistry 持有内置工具并可通过配置命令动态发现工具，MCP 发现路径与既有 MCP 协议边界分开建模。" ;
+    cc:attribute_component "packages/core" ;
+    cc:attribute_product "Gemini CLI" ;
+    cc:attribute_registry "ToolRegistry" ;
+    cc:attribute_result_type "ToolResult" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/core/tools-api.html" .
+
 cc:tool_gemini_code_execution a cc:Tool ;
     rdfs:label "Gemini API Code Execution built-in tool" ;
     rdfs:comment "Gemini API 服务端 Python 代码执行内置工具：代码环境最长运行 30 秒；出错时模型最多可重新生成代码输出 5 次；图表仅支持 Matplotlib 渲染；预置库清单锁定，不允许自行安装第三方库；CSV/文本输入可经 Files API 上传，输出文件以内嵌图片返回；可与 Google Search grounding 组合使用。" ;
@@ -48058,7 +48113,9 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "CLI 内置 read_many_files 多文件读取工具。" ;
     cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
         "Gemini CLI 支持本地或远程 MCP 服务器。" ;
-    cc:note_exposes "CLI 提供 token 缓存成本优化能力。" ;
+    cc:note_exposes "CLI 提供 token 缓存成本优化能力。",
+        "Gemini CLI Core exposes the Tools API contract for registered tools.",
+        "Gemini CLI exposes the documented Google authentication entry methods." ;
     cc:note_exposes_surface "CLI runs in Cloud Shell surface",
         "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
     cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。" ;
@@ -48073,7 +48130,9 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:tool_gemini_write_file ;
     cc:rel_connects_via cc:mcp_protocol,
         cc:protocol_acp ;
-    cc:rel_exposes cc:cap_gemini_token_caching ;
+    cc:rel_exposes cc:cap_gemini_cli_authentication_methods,
+        cc:cap_gemini_token_caching,
+        cc:tool_gemini_cli_tools_api ;
     cc:rel_exposes_surface cc:surface_cloud_shell,
         cc:surface_gemini_ide_companion ;
     cc:rel_integrates_with cc:surface_gemini_code_assist ;
@@ -48243,6 +48302,7 @@ cc:agent_google_adk a cc:AgentSDK ;
     cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
     cc:note_exposes "",
         "ADK exposes built-in OTel-compatible observability signals.",
+        "ADK exposes the documented runtime or framework capability.",
         "ADK framework exposes this documented workflow capability.",
         "ADK 提供内置代理评估能力。",
         "ADK 框架暴露多代理层级组合能力。",
@@ -48257,14 +48317,18 @@ cc:agent_google_adk a cc:AgentSDK ;
     cc:rel_connects_via cc:proto_a2a ;
     cc:rel_constrained_by cc:boundary_adk_guardrails ;
     cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_exposes cc:cap_adk_builtin_evaluation,
+    cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
+        cc:cap_adk_agent_routing,
+        cc:cap_adk_builtin_evaluation,
         cc:cap_adk_deployment_targets,
         cc:cap_adk_dynamic_workflow,
         cc:cap_adk_human_input,
+        cc:cap_adk_model_routing,
         cc:cap_adk_multi_agent,
         cc:cap_adk_observability,
         cc:cap_adk_planner,
-        cc:cap_adk_retry_timeout ;
+        cc:cap_adk_retry_timeout,
+        cc:cap_adk_service_registration ;
     cc:rel_exposes_surface cc:api_adk_rest_server ;
     cc:rel_implements cc:sdk_impl_adk_go,
         cc:sdk_impl_adk_java,
@@ -51377,6 +51441,7 @@ cc:Tool a owl:Class ;
         cc:tool_exit_plan_mode,
         cc:tool_exit_worktree,
         cc:tool_exit_worktree_remove,
+        cc:tool_gemini_cli_tools_api,
         cc:tool_gemini_code_execution,
         cc:tool_gemini_computer_use,
         cc:tool_gemini_file_search,
@@ -52199,14 +52264,18 @@ cc:Capability a owl:Class ;
         cc:bp_ultrathink_turn,
         cc:bp_unattended_precheck,
         cc:bp_worktree_include,
+        cc:cap_adk_a2a_reliability_extension,
+        cc:cap_adk_agent_routing,
         cc:cap_adk_builtin_evaluation,
         cc:cap_adk_deployment_targets,
         cc:cap_adk_dynamic_workflow,
         cc:cap_adk_human_input,
+        cc:cap_adk_model_routing,
         cc:cap_adk_multi_agent,
         cc:cap_adk_observability,
         cc:cap_adk_planner,
         cc:cap_adk_retry_timeout,
+        cc:cap_adk_service_registration,
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,
         cc:cap_agents_json_file_and_empty_prompt,
@@ -52226,6 +52295,7 @@ cc:Capability a owl:Class ;
         cc:cap_debug_env_variable_ignored_source_naming,
         cc:cap_deep_research_scope_required_fields,
         cc:cap_dialog_list_fullscreen_paging_keys,
+        cc:cap_gemini_cli_authentication_methods,
         cc:cap_gemini_headless,
         cc:cap_gemini_telemetry,
         cc:cap_gemini_token_caching,

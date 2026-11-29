@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4977** 个实例、**9996** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4983** 个实例、**10008** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2444,6 +2444,11 @@
 | entry_2_1_332_artifact_db_update_remove_single_field | Artifact database update can remove a single field instead of rewriting the whole document | official-changelog-derived | Official 2.1.332 changelog improvement: an Artifact database update can now remove a single field instead of rewriting the whole document. This records the public write-capability boundary; internal database schema, storage layout and persistence implementation are excluded. |
 | cap_openai_agents_as_tools | Agents SDK · Agents as Tools（代理作为可调用工具） | open-source-sdk-documented-capability | 除完整 Handoff 外，SDK 可把另一个代理暴露为普通可调用工具，在不接管整段对话与历史的情况下被主代理调用；该模式与 Function Tool 工具目录及多代理编排衔接。 |
 | cap_openai_agents_model_provider | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | open-source-sdk-documented-capability | SDK 内置 OpenAI 模型路径：OpenAIResponsesModel 走 Responses API（默认 HTTP，可切换 WebSocket 传输），OpenAIChatCompletionsModel 走 Chat Completions；模型可按 Agent、RunConfig 或默认提供方选择，并提供接入非 OpenAI 提供方的扩展点。 |
+| cap_adk_agent_routing | ADK RoutedAgent runtime agent routing | official-documentation-capability | ADK RoutedAgent 提供运行时代理路由：路由函数接收可用代理映射与当前上下文，返回本次调用应执行的代理键；支持错误回退等路由策略。它区别于 Sequential/Parallel 等固定流水线工作流代理，也区别于 LLM 自主选择子代理的委派。 |
+| cap_adk_model_routing | ADK RoutedLlm runtime model routing | official-documentation-capability | ADK RoutedLlm 为 LlmAgent 提供运行时模型选择：路由函数接收可用模型映射与当前 LlmRequest，返回本次调用使用的模型键；仅模型随路由变化时使用 RoutedLlm，若还需切换指令、工具或子代理则使用 RoutedAgent。所选模型在产出首个响应前失败时，路由函数按错误上下文再次参与回退选择。 |
+| cap_adk_service_registration | ADK custom service registration for sessions, artifacts, memory and A2A stores | official-documentation-capability | ADK 服务注册机制允许接入自定义会话、制品、记忆与 Agent2Agent 任务存储后端；简单构造器服务可通过 services.yaml 声明，需要初始化或复杂逻辑的服务可通过 services.py 注册。本条目只记录公开文档描述的注册类别与配置方式，不收录内部存储密钥或实现常量。 |
+| cap_adk_a2a_reliability_extension | ADK A2A extension for message and remote-agent reliability | official-documentation-capability | ADK 的 A2A 可靠性扩展更新 A2aAgentExecutor 执行实现，用于避免用户消息在任务历史中重复、防止远程代理输出被误分类为思考事件，并保留嵌套子代理树中的远程 ADK 输出；扩展说明代理间 A2A 通道与 MCP 工具连接通道分属不同建模边界。 |
+| cap_gemini_cli_authentication_methods | Gemini CLI Google authentication entry methods | official-documentation-capability | Gemini CLI 通过 Google 服务完成认证；公开文档列出交互式 Google 登录、Gemini API 密钥、Vertex AI、无头（非交互）模式与 Google Cloud Shell 等认证入口。账号、凭证格式、区域可用性与配额仍以 Google 官方文档和对应云服务条款为准；本条目不记录密钥、令牌或凭证解析内部常量。 |
 
 ## 安全与许可边界
 
@@ -4555,6 +4560,7 @@
 | tool_adk_function_tool | ADK custom function tool | official-documentation-capability | ADK 自定义函数工具把 Python（或对应语言）函数包装为 FunctionTool；框架读取函数名、docstring、参数、类型提示与默认值生成工具 schema，供 LLM 理解并调用，用于接入专有数据库或定制业务逻辑。 |
 | tool_openai_image_generation | Agents SDK · Image Generation Tool（托管图像生成工具） | official-hosted-api-tool | OpenAI 托管工具之一，模型在代理运行中按提示词调用生成图像；由 OpenAI 服务器侧执行，与 Web Search、File Search、Code Interpreter 等同属 SDK 托管工具目录，底层对接 OpenAI Images API 模型服务。 |
 | doc_desktop_session_finish_notification_scope | Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | official-doc-derived | 桌面应用在 Code 会话完成当前任务、且用户当前未查看该会话时发送操作系统通知；属于某个项目的会话改为接收该项目的通知。条目只记录公开通知触发条件与作用范围，不收录设备令牌、推送通道内部投递或会话消息存储实现。 |
+| tool_gemini_cli_tools_api | Gemini CLI Core Tools API definition, registry and execution contract | official-documentation-capability | Gemini CLI Core（packages/core）的 Tools API 定义、注册并执行扩展模型本地环境交互能力的工具。BaseTool 契约包含唯一名称、展示名称、描述、参数 schema、参数校验、执行前描述、确认执行判断与 execute 返回 ToolResult；ToolRegistry 持有内置工具并可通过配置命令动态发现工具，MCP 发现路径与既有 MCP 协议边界分开建模。 |
 
 ## 关系清单
 
@@ -14556,6 +14562,18 @@
 | class:CIIntegration | 归类为 | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） |  |
 | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | 集成 | GitLab CI/CD 流水线集成 | 超时与回合预算作用于 GitLab CI/CD 流水线作业 |
 | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | 集成 | --max-turns 代理回合数上限 | 作业级时间限额区别于既有 --max-turns 回合数上限 |
+| class:Capability | 归类为 | ADK RoutedAgent runtime agent routing | TBox class membership; official public Google documentation. |
+| class:Capability | 归类为 | ADK RoutedLlm runtime model routing | TBox class membership; official public Google documentation. |
+| class:Capability | 归类为 | ADK custom service registration for sessions, artifacts, memory and A2A stores | TBox class membership; official public Google documentation. |
+| class:Capability | 归类为 | ADK A2A extension for message and remote-agent reliability | TBox class membership; official public Google documentation. |
+| class:Tool | 归类为 | Gemini CLI Core Tools API definition, registry and execution contract | TBox class membership; official public Google documentation. |
+| class:Capability | 归类为 | Gemini CLI Google authentication entry methods | TBox class membership; official public Google documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK RoutedAgent runtime agent routing | ADK exposes the documented runtime or framework capability. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK RoutedLlm runtime model routing | ADK exposes the documented runtime or framework capability. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK custom service registration for sessions, artifacts, memory and A2A stores | ADK exposes the documented runtime or framework capability. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK A2A extension for message and remote-agent reliability | ADK exposes the documented runtime or framework capability. |
+| Gemini CLI | 暴露能力 | Gemini CLI Core Tools API definition, registry and execution contract | Gemini CLI Core exposes the Tools API contract for registered tools. |
+| Gemini CLI | 暴露能力 | Gemini CLI Google authentication entry methods | Gemini CLI exposes the documented Google authentication entry methods. |
 
 ## 边界规则
 
