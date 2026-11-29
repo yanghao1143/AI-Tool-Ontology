@@ -5144,6 +5144,7 @@
 | sec_cloud_self_hosted_isolation_responsibility_split | 安全与许可边界 | Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment | official-public-docs-derived | Official cloud documentation: a cloud session runs shell commands and file edits in an isolated Anthropic-managed VM by default. Sessions routed to an organization self-hosted environment run on that own infrastructure, where isolation is the deployment's responsibility. Network egress, credentials and network secrets have separate documented boundaries; this entry records only the responsibility split. |
 | doc_cloud_cli_followup_queue_no_reply | Channel | CLI cloud follow-up queues a message and exits without waiting for the reply | official-public-docs-derived | Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument. |
 | doc_cloud_expired_vm_restoration_boundary | Session | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | official-public-docs-derived | Official cloud documentation: after inactivity the VM is reclaimed; reopening provisions a fresh VM. Conversation history and tracking of MCP tasks still running on a connector are restored. Other stopped background work is not restored: shell commands, resumable subagents, session-scoped scheduled tasks and a /loop waiting for its next iteration must be rerun or rescheduled. |
+| doc_plugin_hook_shell_form_option_env_mapping | Plugin | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） | configuration-documentation | 官方 Hooks 文档：shell-form 插件 Hook 命令引用 `${user_config.*}` 会报错而不做替换；应通过 `$CLAUDE_PLUGIN_OPTION_<KEY>` 读取选项值，例如 `webhook_url` 对应 `$CLAUDE_PLUGIN_OPTION_WEBHOOK_URL`，或把参数放入 `args` 切换为 exec form。边界：只记录选项传递约定与命令形态区分，不收录插件源码、密钥值或 Hook 内部授权判定；v2.1.207 之前旧客户端曾做 `${user_config.*}` 替换。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15530,6 +15531,8 @@
 | class:SecurityBoundary | instance_of | Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment | Phase 35 round 180 verified official documentation instance. |
 | class:Channel | instance_of | CLI cloud follow-up queues a message and exits without waiting for the reply | Phase 35 round 180 verified official documentation instance. |
 | class:Session | instance_of | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | Phase 35 round 180 verified official documentation instance. |
+| class:Plugin | instance_of | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） |  |
+| Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） | 集成 | 插件打包单元 | 官方 Hooks 文档：插件 Hook shell-form 用户配置选项经 CLAUDE_PLUGIN_OPTION_<KEY> 环境变量传入 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

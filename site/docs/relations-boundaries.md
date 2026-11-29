@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5123** 个实例、**10381** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5124** 个实例、**10383** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3677,6 +3677,7 @@
 | plugin_adk_plugins | ADK Plugin workflow-lifecycle callback module | official-documentation-extension | An ADK Plugin is a custom code module executed at stages of an agent workflow lifecycle through callback hooks. Plugins package cross-cutting workflow functionality; ADK guidance recommends plugins over standalone callbacks for modular safety guardrails and policies. |
 | entry_2_1_332_installed_plugins_json_managed_policy_rewrite_churn | 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 | official-public-changelog-entry | 官方 changelog 2.1.332：插件策略来自远程托管设置时，installed_plugins.json 几乎每次启动都被重写，使 Claude Desktop 每次打开会话都重载插件；记录该持久化抖动问题与托管策略边界。 |
 | doc_plugin_dependency_version_resolution | Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | official-doc-derived | Official dependencies documentation: a constrained dependency resolves to the highest git tag satisfying the range; several installed plugins' ranges combine and must overlap; npm, archive and command sources are checked against the installed version while tag-based resolution does not control the fetched source; claude.ai synced plugins match by name and enabled status under the documented conditions. This record attaches to the existing semver-range, lifecycle and cross-marketplace allowlist anchors and excludes source-fetch credentials or internal resolver data. |
+| doc_plugin_hook_shell_form_option_env_mapping | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） | configuration-documentation | 官方 Hooks 文档：shell-form 插件 Hook 命令引用 `${user_config.*}` 会报错而不做替换；应通过 `$CLAUDE_PLUGIN_OPTION_<KEY>` 读取选项值，例如 `webhook_url` 对应 `$CLAUDE_PLUGIN_OPTION_WEBHOOK_URL`，或把参数放入 `args` 切换为 exec form。边界：只记录选项传递约定与命令形态区分，不收录插件源码、密钥值或 Hook 内部授权判定；v2.1.207 之前旧客户端曾做 `${user_config.*}` 替换。 |
 
 ## Session
 
@@ -15067,6 +15068,8 @@
 | class:SecurityBoundary | 归类为 | Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment | Phase 35 round 180 verified official documentation instance. |
 | class:Channel | 归类为 | CLI cloud follow-up queues a message and exits without waiting for the reply | Phase 35 round 180 verified official documentation instance. |
 | class:Session | 归类为 | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | Phase 35 round 180 verified official documentation instance. |
+| class:Plugin | 归类为 | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） |  |
+| Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） | 集成 | 插件打包单元 | 官方 Hooks 文档：插件 Hook shell-form 用户配置选项经 CLAUDE_PLUGIN_OPTION_<KEY> 环境变量传入 |
 
 ## 边界规则
 
