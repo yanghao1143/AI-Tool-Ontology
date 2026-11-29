@@ -3145,6 +3145,16 @@ cc:doc_checkpoint_symlink_hardlink_skipped_on_restore a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:session_checkpoint ;
     cc:source "https://code.claude.com/docs/en/checkpointing" .
 
+cc:doc_chrome_browser_compatibility a cc:Capability ;
+    rdfs:label "Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium）" ;
+    rdfs:comment "集成支持 Google Chrome 与 Microsoft Edge；也能检测扩展并在 Brave、Arc、Vivaldi、Opera 等其他 Chromium 系浏览器中建立连接；官方未列入兼容范围的浏览器不受支持。" ;
+    cc:attribute_area "chrome" ;
+    cc:attribute_doc_key "browser-compatibility" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: chrome" ;
+    cc:rel_integrates_with cc:chrome_integration ;
+    cc:source "https://code.claude.com/docs/en/chrome" .
+
 cc:doc_chrome_default_enable a cc:Surface ;
     rdfs:label "默认启用 Chrome（Enable Chrome by default）" ;
     rdfs:comment "官方启动选项可让后续会话默认启用 Chrome 浏览器集成；一次性启动对话框用于说明站点权限边界。" ;
@@ -3165,6 +3175,36 @@ cc:doc_chrome_extension_browser_automation a cc:Surface ;
     cc:rel_integrates_with cc:chrome_integration ;
     cc:source "https://code.claude.com/docs/en/chrome" .
 
+cc:doc_chrome_file_upload_boundary a cc:SecurityBoundary ;
+    rdfs:label "Chrome 文件上传边界（大小 / 硬链接 / 凭证文件名）" ;
+    rdfs:comment "浏览器动作上传本地文件须会话允许读取该文件，拒绝 Read 的权限规则同时阻断上传；单次上传合计不超过 10 MB；拒绝含多个硬链接的文件（常见于 node_modules 等包管理器存储），需复制副本再上传；拒绝名称或目录属于凭证存放位置的文件（.env、.pem、.key、.ssh 等）；该凭证文件名拒绝规则需 Claude Code v2.1.293 或更高版本。" ;
+    cc:attribute_area "chrome" ;
+    cc:attribute_doc_key "file-upload-boundary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: chrome" ;
+    cc:rel_integrates_with cc:chrome_integration ;
+    cc:source "https://code.claude.com/docs/en/chrome" .
+
+cc:doc_chrome_install_prompt_choices a cc:Capability ;
+    rdfs:label "Chrome 扩展安装提示三选项（Install extension / Not now / Don't ask again）" ;
+    rdfs:comment "交互会话未检测到扩展时弹出 “Claude wants to use your browser” 提示，每会话至多一次：Install extension 打开扩展安装页并引导设置，连接后在同会话启用浏览器工具；Not now 不带浏览器工具继续，后续会话可再问；Don't ask again 停止提示，仍可经 /chrome 设置。组织经 deniedMcpServers 阻断 claude-in-chrome，或 managed-mcp.json 未放行 Chrome 时，提示不出现。" ;
+    cc:attribute_area "chrome" ;
+    cc:attribute_doc_key "install-prompt-choices" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: chrome" ;
+    cc:rel_integrates_with cc:chrome_integration ;
+    cc:source "https://code.claude.com/docs/en/chrome" .
+
+cc:doc_chrome_native_messaging_host_config a cc:IntegrationArtifact ;
+    rdfs:label "Chrome 原生消息宿主配置文件（Native messaging host configuration）" ;
+    rdfs:comment "首次启用 Chrome 集成时安装原生消息宿主配置文件，浏览器启动时读取；首次未检测到扩展需重启 Chrome 加载配置。连接提示标签页仅首次安装打开，后续切换构建或配置目录重写配置不会重新打开；各浏览器与操作系统路径独立（macOS/Linux 配置目录、Windows 注册表项）。" ;
+    cc:attribute_area "chrome" ;
+    cc:attribute_doc_key "native-messaging-host-config" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: chrome" ;
+    cc:rel_integrates_with cc:chrome_integration ;
+    cc:source "https://code.claude.com/docs/en/chrome" .
+
 cc:doc_chrome_prerequisites a cc:Capability ;
     rdfs:label "Chrome 集成前置条件（Prerequisites）" ;
     rdfs:comment "Claude in Chrome 启动浏览器集成前需满足官方列出的账号、组织或扩展安装前提；不满足时浏览器工具不可用。" ;
@@ -3172,6 +3212,16 @@ cc:doc_chrome_prerequisites a cc:Capability ;
     cc:attribute_doc_key "prerequisite" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:chrome_integration ;
+    cc:source "https://code.claude.com/docs/en/chrome" .
+
+cc:doc_chrome_project_settings_cfc_ignored a cc:PermissionBoundary ;
+    rdfs:label "项目设置内 CFC 开关被忽略边界（Project settings CFC ignored）" ;
+    rdfs:comment "项目目录 .claude/settings.json 或 settings.local.json 的 env 中 CLAUDE_CODE_ENABLE_CFC=1 不被应用：检出的仓库不得连接本机浏览器；要启用须在 shell 启动 claude --chrome，或在提示中经 /chrome 设为默认开启；移除该行可消除对应警告。" ;
+    cc:attribute_area "chrome" ;
+    cc:attribute_doc_key "project-settings-cfc-ignored" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: chrome" ;
     cc:rel_integrates_with cc:chrome_integration ;
     cc:source "https://code.claude.com/docs/en/chrome" .
 
@@ -3183,6 +3233,16 @@ cc:doc_chrome_site_permissions a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/chrome" .
+
+cc:doc_chrome_tab_group_close_lifecycle a cc:Capability ;
+    rdfs:label "Chrome 标签组会话结束关闭生命周期（Tab group close lifecycle）" ;
+    rdfs:comment "本地会话中扩展把浏览器任务标签归入与会话绑定的标签组：执行 /clear 会关闭标签组及打开页面，除非仍有跨 clear 存活的任务在运行；/resume、退出会话，或有存活任务时执行 /clear，则仅关闭只剩空新标签页的组，用户仍在阅读的页面保留。" ;
+    cc:attribute_area "chrome" ;
+    cc:attribute_doc_key "tab-group-close-lifecycle" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: chrome" ;
+    cc:rel_integrates_with cc:chrome_integration ;
     cc:source "https://code.claude.com/docs/en/chrome" .
 
 cc:doc_chrome_tools_plan_mode a cc:PermissionBoundary ;
@@ -44412,16 +44472,6 @@ cc:chan_permission_relay a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:chrome_integration a cc:Surface ;
-    rdfs:label "Claude in Chrome 浏览器集成" ;
-    rdfs:comment "连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。" ;
-    cc:attribute_boundary "network and site-read permission rules" ;
-    cc:attribute_domain "browser debugging" ;
-    cc:licenseStatus "public-product-browser-surface" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:surface_desktop ;
-    cc:source "https://code.claude.com/docs/en" .
-
 cc:cli_add_dir a cc:Capability ;
     rdfs:label "--add-dir 附加工作目录授权" ;
     rdfs:comment "为会话添加可读可编辑的附加目录；校验路径为存在目录；不继承这些目录下多数 .claude/ 配置；持久化用 permissions.additionalDirectories 设置" ;
@@ -45860,6 +45910,16 @@ cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
     rdfs:comment "通过代理式搜索理解项目结构、依赖和跨文件关系。" ;
     cc:licenseStatus "capability-derived" .
+
+cc:chrome_integration a cc:Surface ;
+    rdfs:label "Claude in Chrome 浏览器集成" ;
+    rdfs:comment "连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。" ;
+    cc:attribute_boundary "network and site-read permission rules" ;
+    cc:attribute_domain "browser debugging" ;
+    cc:licenseStatus "public-product-browser-surface" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:surface_desktop ;
+    cc:source "https://code.claude.com/docs/en" .
 
 cc:hook_handler_types a cc:Capability ;
     rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
@@ -47528,6 +47588,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:adoption_communications_rollout_checklist,
         cc:doc_admin_github_account_owner_member_connection,
         cc:doc_artifact_compliance_artifact_endpoints,
+        cc:doc_chrome_native_messaging_host_config,
         cc:doc_cloud_env_setup_script_cache,
         cc:doc_cross_session_inbox_socket,
         cc:doc_cursor_magnifier_accessibility_env,
@@ -48837,6 +48898,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_channel_enterprise_enable,
         cc:doc_channel_notification_meta_identifier_key_boundary,
         cc:doc_channel_restrict_plugins,
+        cc:doc_chrome_project_settings_cfc_ignored,
         cc:doc_chrome_site_permissions,
         cc:doc_chrome_tools_plan_mode,
         cc:doc_claude_tag_plan_firstparty_service_scope_boundary,
@@ -49468,6 +49530,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_channel_security_boundary,
         cc:doc_checkpoint_not_replacement_for_version_control,
         cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
+        cc:doc_chrome_file_upload_boundary,
         cc:doc_cloud_environment_network_secret,
         cc:doc_cloud_github_proxy_credential_vm_boundary,
         cc:doc_cloud_session_settings_application,
@@ -50389,7 +50452,10 @@ cc:Capability a owl:Class ;
         cc:doc_channel_notification_order_grouped_delivery,
         cc:doc_channel_server_instructions_context_string,
         cc:doc_checkpoint_common_use_cases,
+        cc:doc_chrome_browser_compatibility,
+        cc:doc_chrome_install_prompt_choices,
         cc:doc_chrome_prerequisites,
+        cc:doc_chrome_tab_group_close_lifecycle,
         cc:doc_claude_access_git_state,
         cc:doc_cli_system_prompt_customization_flags,
         cc:doc_cloud_thread_repo_permission_hooks_env_absent,

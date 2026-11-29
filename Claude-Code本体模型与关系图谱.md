@@ -4841,6 +4841,12 @@
 | tool_gemini_file_search | Tool | Gemini API File Search grounding tool | capability-derived | File Search 内置接地工具，在已上传文件上做语义检索并为回复提供依据；属 Gemini 3 支持的内置工具之一，与 Google Search、Maps grounding、Code Execution、URL Context 并列，可与自定义函数调用组合。 |
 | tool_gemini_maps_grounding | Tool | Gemini API Grounding with Google Maps tool | capability-derived | Maps grounding 内置工具，为回复提供地图与位置上下文；Gemini 3 模型支持，与 Google Search、File Search、Code Execution、URL Context 并列作为内置接地工具。 |
 | tool_gemini_url_context | Tool | Gemini API URL Context tool | capability-derived | URL Context 内置工具，抓取指定 URL 的页面内容并据此为回复接地；可与 Google Search、Code Execution 及函数调用在 Structured Outputs 下组合使用。 |
+| doc_chrome_tab_group_close_lifecycle | 核心能力 | Chrome 标签组会话结束关闭生命周期（Tab group close lifecycle） | official-public-docs-derived | 本地会话中扩展把浏览器任务标签归入与会话绑定的标签组：执行 /clear 会关闭标签组及打开页面，除非仍有跨 clear 存活的任务在运行；/resume、退出会话，或有存活任务时执行 /clear，则仅关闭只剩空新标签页的组，用户仍在阅读的页面保留。 |
+| doc_chrome_install_prompt_choices | 核心能力 | Chrome 扩展安装提示三选项（Install extension / Not now / Don't ask again） | official-public-docs-derived | 交互会话未检测到扩展时弹出 “Claude wants to use your browser” 提示，每会话至多一次：Install extension 打开扩展安装页并引导设置，连接后在同会话启用浏览器工具；Not now 不带浏览器工具继续，后续会话可再问；Don't ask again 停止提示，仍可经 /chrome 设置。组织经 deniedMcpServers 阻断 claude-in-chrome，或 managed-mcp.json 未放行 Chrome 时，提示不出现。 |
+| doc_chrome_file_upload_boundary | 安全与许可边界 | Chrome 文件上传边界（大小 / 硬链接 / 凭证文件名） | official-public-docs-derived | 浏览器动作上传本地文件须会话允许读取该文件，拒绝 Read 的权限规则同时阻断上传；单次上传合计不超过 10 MB；拒绝含多个硬链接的文件（常见于 node_modules 等包管理器存储），需复制副本再上传；拒绝名称或目录属于凭证存放位置的文件（.env、.pem、.key、.ssh 等）；该凭证文件名拒绝规则需 Claude Code v2.1.293 或更高版本。 |
+| doc_chrome_native_messaging_host_config | IntegrationArtifact | Chrome 原生消息宿主配置文件（Native messaging host configuration） | official-public-docs-derived | 首次启用 Chrome 集成时安装原生消息宿主配置文件，浏览器启动时读取；首次未检测到扩展需重启 Chrome 加载配置。连接提示标签页仅首次安装打开，后续切换构建或配置目录重写配置不会重新打开；各浏览器与操作系统路径独立（macOS/Linux 配置目录、Windows 注册表项）。 |
+| doc_chrome_project_settings_cfc_ignored | PermissionBoundary | 项目设置内 CFC 开关被忽略边界（Project settings CFC ignored） | official-public-docs-derived | 项目目录 .claude/settings.json 或 settings.local.json 的 env 中 CLAUDE_CODE_ENABLE_CFC=1 不被应用：检出的仓库不得连接本机浏览器；要启用须在 shell 启动 claude --chrome，或在提示中经 /chrome 设为默认开启；移除该行可消除对应警告。 |
+| doc_chrome_browser_compatibility | 核心能力 | Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | official-public-docs-derived | 集成支持 Google Chrome 与 Microsoft Edge；也能检测扩展并在 Brave、Arc、Vivaldi、Opera 等其他 Chromium 系浏览器中建立连接；官方未列入兼容范围的浏览器不受支持。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14456,6 +14462,12 @@
 | Gemini Interactions API | 暴露能力 | Gemini API Grounding with Google Maps tool | Interactions API 暴露该内置工具。 |
 | 工具 | instance_of | Gemini API URL Context tool |  |
 | Gemini Interactions API | 暴露能力 | Gemini API URL Context tool | Interactions API 暴露该内置工具。 |
+| Chrome 标签组会话结束关闭生命周期（Tab group close lifecycle） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| Chrome 扩展安装提示三选项（Install extension / Not now / Don't ask again） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| Chrome 文件上传边界（大小 / 硬链接 / 凭证文件名） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| Chrome 原生消息宿主配置文件（Native messaging host configuration） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| 项目设置内 CFC 开关被忽略边界（Project settings CFC ignored） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

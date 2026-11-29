@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4820** 个实例、**9610** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4826** 个实例、**9616** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2376,6 +2376,9 @@
 | env_tier_picker_model_description | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：设置四个内置档位固定模型行在选择器中的显示描述；未设置时回退为以 Custom Haiku model 等开头的默认描述。 |
 | env_tier_picker_model_capabilities | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：以逗号分隔列出固定模型支持的能力（例如 effort、thinking）；该清单描述模型档位能力，与 availableModels 白名单、自定义模型选项的描述字段分开标注。 |
 | doc_project_usage_limit_auto_continue_setting | Project usage-limit auto-continue: thread or conversation resumes on quota reset by default; the project-wide General setting can disable it | official-doc-derived | 官方 Projects 文档：线程或项目对话触及五小时或周额度上限后等待，默认在额度重置后自动继续；Project settings > General 中的 Continue threads automatically when usage limits reset 可按整个项目关闭；关闭后需要在重置完成后向线程或对话发送消息才会继续。 |
+| doc_chrome_tab_group_close_lifecycle | Chrome 标签组会话结束关闭生命周期（Tab group close lifecycle） | official-public-docs-derived | 本地会话中扩展把浏览器任务标签归入与会话绑定的标签组：执行 /clear 会关闭标签组及打开页面，除非仍有跨 clear 存活的任务在运行；/resume、退出会话，或有存活任务时执行 /clear，则仅关闭只剩空新标签页的组，用户仍在阅读的页面保留。 |
+| doc_chrome_install_prompt_choices | Chrome 扩展安装提示三选项（Install extension / Not now / Don't ask again） | official-public-docs-derived | 交互会话未检测到扩展时弹出 “Claude wants to use your browser” 提示，每会话至多一次：Install extension 打开扩展安装页并引导设置，连接后在同会话启用浏览器工具；Not now 不带浏览器工具继续，后续会话可再问；Don't ask again 停止提示，仍可经 /chrome 设置。组织经 deniedMcpServers 阻断 claude-in-chrome，或 managed-mcp.json 未放行 Chrome 时，提示不出现。 |
+| doc_chrome_browser_compatibility | Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | official-public-docs-derived | 集成支持 Google Chrome 与 Microsoft Edge；也能检测扩展并在 Brave、Arc、Vivaldi、Opera 等其他 Chromium 系浏览器中建立连接；官方未列入兼容范围的浏览器不受支持。 |
 
 ## 安全与许可边界
 
@@ -2714,6 +2717,7 @@
 | doc_desktop_linux_supported_distro_arch_boundary | Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI | official-public-docs-derived | 官方 Desktop Linux beta 要求 Debian 系发行版：Ubuntu 22.04 或更高，或 Debian 12 或更高；架构为 x86_64 或 arm64。满足要求的其他 Debian 系发行版可能运行但未经官方测试；Fedora、Arch 等非 Debian 发行版不在支持范围，应改用 CLI。Windows WSL2 场景安装 Windows 桌面应用，在发行版内部运行会话。该边界只记录官方支持面与不支持面，不代表发行版许可条款等价。 |
 | doc_desktop_linux_keyring_signin_persistence_boundary | Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录 | official-public-docs-derived | Linux 桌面应用把登录态存入桌面密钥环（GNOME Keyring 或 KDE Wallet），密钥环须处于解锁状态。非 KDE Plasma 且未安装密钥环（--no-install-recommends 或精简镜像）时需安装 gnome-keyring；KDE Plasma 与 GNOME Keyring 同时安装会造成两套密钥环冲突，应移除多余的 GNOME Keyring；密钥环已安装但处于锁定状态时先解锁。不满足条件时登录态不持久保存，每次启动应用都要重新登录。 |
 | doc_desktop_linux_beta_excluded_features_boundary | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | official-public-docs-derived | 官方列出的 Linux beta 尚未提供范围：Computer Use 应用与屏幕控制不可用；语音输入 Dictation 不在 Linux 桌面应用提供，应改用 CLI 语音听写；Quick Entry 全局快捷键在 X11 可用，原生 Wayland 上需要桌面环境的 GlobalShortcuts 门户；Fedora 与 RHEL 不在支持范围内，当前仅支持 Debian 系。未覆盖场景由 CLI 承担：CLI 运行同一 Claude Code 引擎并支持更广泛的 Linux 发行版。 |
+| doc_chrome_file_upload_boundary | Chrome 文件上传边界（大小 / 硬链接 / 凭证文件名） | official-public-docs-derived | 浏览器动作上传本地文件须会话允许读取该文件，拒绝 Read 的权限规则同时阻断上传；单次上传合计不超过 10 MB；拒绝含多个硬链接的文件（常见于 node_modules 等包管理器存储），需复制副本再上传；拒绝名称或目录属于凭证存放位置的文件（.env、.pem、.key、.ssh 等）；该凭证文件名拒绝规则需 Claude Code v2.1.293 或更高版本。 |
 
 ## 模型与托管服务
 
@@ -14036,6 +14040,12 @@
 | Gemini Interactions API | 暴露能力 | Gemini API Grounding with Google Maps tool | Interactions API 暴露该内置工具。 |
 | 工具 | 归类为 | Gemini API URL Context tool |  |
 | Gemini Interactions API | 暴露能力 | Gemini API URL Context tool | Interactions API 暴露该内置工具。 |
+| Chrome 标签组会话结束关闭生命周期（Tab group close lifecycle） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| Chrome 扩展安装提示三选项（Install extension / Not now / Don't ask again） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| Chrome 文件上传边界（大小 / 硬链接 / 凭证文件名） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| Chrome 原生消息宿主配置文件（Native messaging host configuration） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| 项目设置内 CFC 开关被忽略边界（Project settings CFC ignored） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
+| Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | 集成 | Claude in Chrome 浏览器集成 | official docs: chrome |
 
 ## 边界规则
 
