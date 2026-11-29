@@ -25060,6 +25060,22 @@ cc:fix_cloud_large_history_container_wake a cc:Session ;
     cc:rel_integrates_with cc:session_transcript_storage ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_cloud_large_history_transcript_container_stop_wake a cc:Session ;
+    rdfs:label "大历史云会话转录加载期容器停止后无法唤醒修复" ;
+    rdfs:comment "历史记录很大的云会话在 transcript 仍加载时容器被停止，原先之后无法唤醒；修复覆盖该加载阶段容器停止场景。边界：只记录会话生命周期现象与修复范围，不记录内部容器调度或持久化算法。" ;
+    cc:attribute_area "cloud-session-lifecycle" ;
+    cc:attribute_changelog_version "2.1.287" ;
+    cc:attribute_phase "transcript loading" ;
+    cc:attribute_trigger "large transcript history" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "大历史会话唤醒与恢复路径相连" ;
+    cc:note_integrates_with "云会话生命周期概念相连",
+        "云端运行位置边界相连" ;
+    cc:rel_depends_on cc:session_resume ;
+    cc:rel_integrates_with cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
+        cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_cloud_remote_env_only_newest_20 a cc:Capability ;
     rdfs:label "云会话 /remote-env 读取账号环境数量限制修复" ;
     rdfs:comment "修复云会话创建和 /remote-env 只读取账号最新 20 个环境的问题。" ;
@@ -25645,6 +25661,22 @@ cc:fix_hook_summary_internal_callback_count a cc:HookEvent ;
     cc:rel_integrates_with cc:hook_cadence_session ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_hook_tool_nontext_scalar_output_api400 a cc:Capability ;
+    rdfs:label "工具/Hook 标量非文本结果触发 API 400 的会话恢复修复" ;
+    rdfs:comment "工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。" ;
+    cc:attribute_area "tool-hook-output-contract" ;
+    cc:attribute_changelog_version "2.1.287" ;
+    cc:attribute_payload_types "['object', 'number', 'boolean']" ;
+    cc:attribute_session_scope "resumed sessions" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "修复范围覆盖恢复后的会话" ;
+    cc:note_integrates_with "Hook 输出类型契约与工具结果契约相连",
+        "工具结果内容块类型边界相连" ;
+    cc:rel_depends_on cc:session_resume ;
+    cc:rel_integrates_with cc:doc_hook_io_exit_code_contract,
+        cc:doc_sdk_custom_tool_content_block_types ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_hook_unbounded_output_freeze_memory a cc:Capability ;
     rdfs:label "Hook 持续无结束输出导致冻结与内存失控的修复" ;
     rdfs:comment "修复多数情况下 Hook 打印无结束输出时出现的界面冻结与内存失控问题；属于 Hooks 生命周期稳定性修复。" ;
@@ -25817,6 +25849,22 @@ cc:fix_macos_keychain_readable_not_save_signout_repeat a cc:Capability ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:cli_cmd_auth_login ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_macos_leftover_credentials_json_stale_login_state a cc:SecurityBoundary ;
+    rdfs:label "macOS 遗留 credentials.json 造成跨窗口登录过期误报修复" ;
+    rdfs:comment "macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。" ;
+    cc:attribute_area "auth-login-state" ;
+    cc:attribute_changelog_version "2.1.287" ;
+    cc:attribute_platform "macOS" ;
+    cc:attribute_stale_file ".claude/.credentials.json" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "凭证遮蔽与敏感凭证处理边界约束" ;
+    cc:note_integrates_with "凭证解析顺序边界相连",
+        "登录命令与残留凭证状态判断相连" ;
+    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
+    cc:rel_integrates_with cc:cli_cmd_auth_login,
+        cc:doc_auth_credential_resolution_order ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_managed_boolean_lock_key_mistyped_value_applies a cc:PermissionBoundary ;
@@ -35169,17 +35217,6 @@ cc:doc_auth_api_key_helper_timing_boundary a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:doc_auth_credential_resolution_order ;
     cc:source "https://code.claude.com/docs/en/authentication.md" .
 
-cc:doc_auth_credential_resolution_order a cc:Capability ;
-    rdfs:label "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth" ;
-    rdfs:comment "Official authentication reference: when multiple credentials are present, Claude Code resolves them in seven documented steps: cloud provider credentials (Bedrock/Vertex/Foundry flags), ANTHROPIC_AUTH_TOKEN as Authorization Bearer, ANTHROPIC_API_KEY as X-Api-Key, apiKeyHelper script output, CLAUDE_CODE_OAUTH_TOKEN, Anthropic profile and federation credentials, and finally /login subscription OAuth. A logged-in gateway session sits outside this chain and outranks ambient provider credentials. The entry records the documented order only; it does not model token lifetimes, encryption or provider-side RBAC." ;
-    cc:attribute_concept "auth-credential-order" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "authentication" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_auth_api_key_helper_timing_boundary ;
-    cc:source "https://code.claude.com/docs/en/authentication.md" .
-
 cc:doc_bash_cwd_env_persistence a cc:Capability ;
     rdfs:label "Bash cwd carry-over and non-persistent environment variables" ;
     rdfs:comment "前台退出 0 且结束于项目或附加目录时 cwd 可延续；环境变量不跨命令保留；子代理会话不继承工作目录变更。" ;
@@ -35856,18 +35893,6 @@ cc:doc_headless_background_wait_exit a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_headless_bare_mode ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
-
-cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
-    rdfs:label "Hook 输入输出与退出码契约（JSON input/output、Exit code output）" ;
-    rdfs:comment "Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。" ;
-    cc:attribute_area "hook-io" ;
-    cc:attribute_contract "JSON input/output; exit code output" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:hook_exit2_block_matrix ;
-    cc:rel_integrates_with cc:hook_decision_output_format_compat ;
-    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_hook_locations_settings_project_plugin_and_skill_scope a cc:HookEvent ;
     rdfs:label "Hook configuration locations span settings files, plugins and skill/subagent frontmatter" ;
@@ -43393,6 +43418,17 @@ cc:doc_agent_view_state_storage_files a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:cli_cmd_daemon_status ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
+cc:doc_auth_credential_resolution_order a cc:Capability ;
+    rdfs:label "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth" ;
+    rdfs:comment "Official authentication reference: when multiple credentials are present, Claude Code resolves them in seven documented steps: cloud provider credentials (Bedrock/Vertex/Foundry flags), ANTHROPIC_AUTH_TOKEN as Authorization Bearer, ANTHROPIC_API_KEY as X-Api-Key, apiKeyHelper script output, CLAUDE_CODE_OAUTH_TOKEN, Anthropic profile and federation credentials, and finally /login subscription OAuth. A logged-in gateway session sits outside this chain and outranks ambient provider credentials. The entry records the documented order only; it does not model token lifetimes, encryption or provider-side RBAC." ;
+    cc:attribute_concept "auth-credential-order" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "authentication" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_auth_api_key_helper_timing_boundary ;
+    cc:source "https://code.claude.com/docs/en/authentication.md" .
+
 cc:doc_background_bash_memory_pressure_reap a cc:Session ;
     rdfs:label "Background Bash memory-pressure reap: critical pressure stops idle sessions at least 30 minutes idle with no running turn or subagent; CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 disables it" ;
     rdfs:comment "Official interactive-mode reference: on macOS and Linux, Claude Code stops running background tasks when the operating system reports critical memory pressure, provided the session has been idle for at least 30 minutes and no turn or subagent is running. Set CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP to 1 to turn off memory-pressure stops. Background tasks are also terminated automatically when output exceeds 5GB, and a background command started by a foreground subagent ends when that subagent's run ends, whether finished, failed, or interrupted. The entry records the documented reap conditions, disable switch, output cap and subagent-owned command boundary." ;
@@ -43602,6 +43638,18 @@ cc:doc_hook_common_handler_fields a cc:HookEvent ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
+    rdfs:label "Hook 输入输出与退出码契约（JSON input/output、Exit code output）" ;
+    rdfs:comment "Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。" ;
+    cc:attribute_area "hook-io" ;
+    cc:attribute_contract "JSON input/output; exit code output" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:hook_exit2_block_matrix ;
+    cc:rel_integrates_with cc:hook_decision_output_format_compat ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_hook_prompt_agent_handler_fields a cc:HookEvent ;
@@ -46643,16 +46691,6 @@ cc:doc_pr_steward_agent a cc:CodingAgent ;
     cc:rel_integrates_with cc:ci_code_review_service ;
     cc:source "https://code.claude.com/docs/en/pr-steward.md" .
 
-cc:doc_remote_control_local_vs_cloud_session_runtime_boundary a cc:SecurityBoundary ;
-    rdfs:label "Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure" ;
-    rdfs:comment "官方 Remote Control 文档：Remote Control 与云会话共享 claude.ai/code 界面，区别在运行位置：Remote Control 在用户机器上执行，本地 MCP 服务器、工具和项目配置保持可用；云会话在云基础设施执行，默认由 Anthropic 托管。本地机器须保持开机且 claude 进程持续运行。" ;
-    cc:attribute_cloud_session_runtime "cloud infrastructure, Anthropic-managed by default" ;
-    cc:attribute_remote_control_runtime "local machine" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:chan_remote_control ;
-    cc:source "https://code.claude.com/docs/en/remote-control" .
-
 cc:doc_sdk_agent_loop_message_types a cc:AgentSDK ;
     rdfs:label "SDK agent loop message types（System/Assistant/User/Stream/Result）" ;
     rdfs:comment "官方 Agent SDK agent-loop 文档：循环按 SystemMessage、AssistantMessage、UserMessage、StreamEvent 与 ResultMessage 输出；ResultMessage 标记循环结束并携带最终结果、用量、成本与会话标识。" ;
@@ -46663,15 +46701,6 @@ cc:doc_sdk_agent_loop_message_types a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_system_message_subtypes_init_compact_worker_info,
         cc:sdk_cap_sessions ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
-
-cc:doc_sdk_custom_tool_content_block_types a cc:Tool ;
-    rdfs:label "Tool result content array accepts text, image, audio, resource and resource_link blocks" ;
-    rdfs:comment "Agent SDK custom-tools documentation: the required content array may mix result block types text, image, audio, resource and resource_link. TypeScript saves audio to disk and returns a file-path text block; Python drops audio blocks and logs a warning. Resource links expose name, URI and description, with SDK language differences for structured link exposure." ;
-    cc:attribute_block_types "['text', 'image', 'audio', 'resource', 'resource_link']" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
 
 cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
     rdfs:label "Custom tool definition: name, description, input schema and validated handler" ;
@@ -47166,6 +47195,16 @@ cc:doc_project_thread_instruction_context_overview_status a cc:Session ;
     cc:rel_integrates_with cc:doc_project_usage_limit_auto_continue_setting ;
     cc:source "https://code.claude.com/docs/en/claude-projects.md" .
 
+cc:doc_remote_control_local_vs_cloud_session_runtime_boundary a cc:SecurityBoundary ;
+    rdfs:label "Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure" ;
+    rdfs:comment "官方 Remote Control 文档：Remote Control 与云会话共享 claude.ai/code 界面，区别在运行位置：Remote Control 在用户机器上执行，本地 MCP 服务器、工具和项目配置保持可用；云会话在云基础设施执行，默认由 Anthropic 托管。本地机器须保持开机且 claude 进程持续运行。" ;
+    cc:attribute_cloud_session_runtime "cloud infrastructure, Anthropic-managed by default" ;
+    cc:attribute_remote_control_runtime "local machine" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
+
 cc:doc_sandbox_runtime_package a cc:RepositoryArtifact ;
     rdfs:label "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process" ;
     rdfs:comment "Official sandboxing docs: Claude Code builds the built-in sandbox on the open-source @anthropic-ai/sandbox-runtime package; the package can also run on its own to wrap the Claude Code process. Public reference does not establish that Claude Code CLI source or model weights are open." ;
@@ -47175,6 +47214,15 @@ cc:doc_sandbox_runtime_package a cc:RepositoryArtifact ;
     cc:note_bundles "" ;
     cc:rel_bundles cc:doc_sandbox_os_enforcement ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
+
+cc:doc_sdk_custom_tool_content_block_types a cc:Tool ;
+    rdfs:label "Tool result content array accepts text, image, audio, resource and resource_link blocks" ;
+    rdfs:comment "Agent SDK custom-tools documentation: the required content array may mix result block types text, image, audio, resource and resource_link. TypeScript saves audio to disk and returns a file-path text block; Python drops audio blocks and logs a warning. Resource links expose name, URI and description, with SDK language differences for structured link exposure." ;
+    cc:attribute_block_types "['text', 'image', 'audio', 'resource', 'resource_link']" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
 
 cc:doc_ship_enterprise_fork_pr_opening_boundary a cc:CIIntegration ;
     rdfs:label "/ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch" ;
@@ -47561,16 +47609,6 @@ cc:doc_routine_schedule_trigger a cc:CIIntegration ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/routines" .
 
-cc:doc_sandbox_mask_credentials a cc:SecurityBoundary ;
-    rdfs:label "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope" ;
-    rdfs:comment "Official sandboxing docs: mask entries expose a per-session sentinel to the command; the sandbox proxy substitutes the real credential on approved outbound requests. Masking requires TLS termination, an allowed destination/injectHosts, and trusted user/managed/--settings scope; deny takes precedence over mask, and file masking behavior differs on macOS versus Linux/WSL2." ;
-    cc:attribute_settings "['credentials.envVars', 'credentials.files', 'network.tlsTerminate', 'credentials.allowPlaintextInject']" ;
-    cc:attribute_trusted_scopes "['user settings', 'managed settings', '--settings']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_network_isolation ;
-    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
-
 cc:doc_sandbox_os_enforcement a cc:SecurityBoundary ;
     rdfs:label "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives" ;
     rdfs:comment "Official sandboxing docs: enforcement uses operating-system security primitives: macOS Seatbelt; Linux and WSL2 bubblewrap. The same boundary applies to Bash, PowerShell, Monitor commands and child processes; it complements permission rules rather than replacing them." ;
@@ -47601,29 +47639,6 @@ cc:entry_2_1_332_cyber_verification_access_tier a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:glossary_cloud_session a cc:Session ;
-    rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
-    rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
-    cc:attribute_area "glossary-cloud-session" ;
-    cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "",
-        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
-    cc:note_integrates_with "",
-        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
-    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary,
-        cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection,
-        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled ;
-    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
-        cc:doc_cloud_team_enterprise_quick_setup_toggle,
-        cc:doc_cloud_web_setup_local_gh_token_transfer,
-        cc:doc_mcp_task_cloud_session_availability,
-        cc:entry_2_1_281_web_admin_routines_capability_remote_sessions,
-        cc:entry_2_1_281_web_app_saves_files_for_open,
-        cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
-        cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:mem_memory_md_index a cc:MemoryFile ;
     rdfs:label "MEMORY.md 记忆索引文件" ;
@@ -47737,6 +47752,16 @@ cc:doc_claude_approvals_check a cc:CIIntegration ;
         cc:doc_approvals_strictest_verdict_selection ;
     cc:source "https://code.claude.com/docs/en/approvals.md" .
 
+cc:doc_sandbox_mask_credentials a cc:SecurityBoundary ;
+    rdfs:label "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope" ;
+    rdfs:comment "Official sandboxing docs: mask entries expose a per-session sentinel to the command; the sandbox proxy substitutes the real credential on approved outbound requests. Masking requires TLS termination, an allowed destination/injectHosts, and trusted user/managed/--settings scope; deny takes precedence over mask, and file masking behavior differs on macOS versus Linux/WSL2." ;
+    cc:attribute_settings "['credentials.envVars', 'credentials.files', 'network.tlsTerminate', 'credentials.allowPlaintextInject']" ;
+    cc:attribute_trusted_scopes "['user settings', 'managed settings', '--settings']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_sandbox_network_isolation ;
+    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
+
 cc:doc_sdk_otel_trace_link_enduser_and_export_control a cc:Capability ;
     rdfs:label "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control" ;
     rdfs:comment "Official observability reference: Agent SDK telemetry reaches an OTLP backend through CLI spans, metrics, and log events. This entry records trace-to-application linking, end-user attribution, tagging, and export-sensitive-data controls, complementing existing OpenTelemetry CLI events rather than duplicating event fields." ;
@@ -47754,6 +47779,29 @@ cc:doc_sdk_structured_output_schema_runtime a cc:AgentSDK ;
     cc:attribute_topic "Structured output schema and validation boundary" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
+cc:glossary_cloud_session a cc:Session ;
+    rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
+    rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
+    cc:attribute_area "glossary-cloud-session" ;
+    cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "",
+        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
+    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary,
+        cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection,
+        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled ;
+    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
+        cc:doc_cloud_team_enterprise_quick_setup_toggle,
+        cc:doc_cloud_web_setup_local_gh_token_transfer,
+        cc:doc_mcp_task_cloud_session_availability,
+        cc:entry_2_1_281_web_admin_routines_capability_remote_sessions,
+        cc:entry_2_1_281_web_app_saves_files_for_open,
+        cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
+        cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:model_qwen3_open_weights a cc:ModelService ;
     rdfs:label "Qwen3 Open-Weight Model Series" ;
@@ -48292,14 +48340,6 @@ cc:chan_channels a cc:Product ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
 
-cc:cli_cmd_auth_login a cc:Capability ;
-    rdfs:label "claude auth login 登录命令（--email/--sso/--console）" ;
-    rdfs:comment "登录 Anthropic 账户；--email 预填邮箱，--sso 强制 SSO，--console 以 Console API 用量计费而非订阅" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cli_cmd_auth_status,
-        cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1 .
-
 cc:cli_cmd_gateway a cc:Capability ;
     rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
     rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
@@ -48403,6 +48443,14 @@ cc:cap_voice_dictation a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_send_feedback ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:cli_cmd_auth_login a cc:Capability ;
+    rdfs:label "claude auth login 登录命令（--email/--sso/--console）" ;
+    rdfs:comment "登录 Anthropic 账户；--email 预填邮箱，--sso 强制 SSO，--console 以 Console API 用量计费而非订阅" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_cmd_auth_status,
+        cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1 .
 
 cc:doc_otel_signal_exporters a cc:Capability ;
     rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
@@ -52047,6 +52095,7 @@ cc:Session a owl:Class ;
         cc:fix_claude3_pdf_entire_conversation_turn_failure,
         cc:fix_cloud_compaction_restart_history_loss,
         cc:fix_cloud_large_history_container_wake,
+        cc:fix_cloud_large_history_transcript_container_stop_wake,
         cc:fix_cloud_session_persisted_folder_one_day,
         cc:fix_cloud_session_refused_model_reply,
         cc:fix_code_mode_resume_last_reply_after_script_stop,
@@ -52411,6 +52460,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:fix_dynamodb_kinesis_connection_auth,
         cc:fix_external_rules_symlink_approval,
         cc:fix_gateway_missing_available_models_policy,
+        cc:fix_macos_leftover_credentials_json_stale_login_state,
         cc:fix_managed_mcp_toggle_settings_ignored,
         cc:fix_managed_sandbox_nested_invalid_value_fails_closed,
         cc:fix_managed_settings_unreadable_start_warning,
@@ -53884,6 +53934,7 @@ cc:Capability a owl:Class ;
         cc:fix_headless_resume_cost_usage_totals,
         cc:fix_hook_detail_screen_pronoun_label,
         cc:fix_hook_matcher_input_serialization_block,
+        cc:fix_hook_tool_nontext_scalar_output_api400,
         cc:fix_hook_unbounded_output_freeze_memory,
         cc:fix_ide_model_picker_selection_apply,
         cc:fix_installed_mods_upgrade_first_session_load,

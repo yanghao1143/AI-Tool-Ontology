@@ -5020,6 +5020,9 @@
 | doc_sdk_ts_add_plugins_option | 代理 SDK | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | official-doc-derived | The TypeScript Agent SDK reloadPlugins({ addPlugins }) option loads plugin folders absent from the startup plugins option. Each entry is { type: "local", path } with an absolute path; loaded folders and their plugin MCP servers connect in one pass. After a successful load the folder remains part of the session and need not be passed again. If reloadPlugins rejects, none of the folders are added; documented refusals include a malformed or relative path, managed disableSideloadFlags, and sandbox rebuild failure. The Python SDK has no equivalent reloadPlugins method; use the /reload-plugins prompt instead. |
 | doc_cache_gateway_cache_control_marker_boundary | 核心能力 | Gateway cache_control marker propagation boundary | official-public-docs-derived | 官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。 |
 | doc_pr_steward_session_environment_boundary | 安全与许可边界 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | official-public-docs-derived | 官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。 |
+| fix_hook_tool_nontext_scalar_output_api400 | 核心能力 | 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | official-public-docs-derived | 工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。 |
+| fix_cloud_large_history_transcript_container_stop_wake | Session | 大历史云会话转录加载期容器停止后无法唤醒修复 | official-public-docs-derived | 历史记录很大的云会话在 transcript 仍加载时容器被停止，原先之后无法唤醒；修复覆盖该加载阶段容器停止场景。边界：只记录会话生命周期现象与修复范围，不记录内部容器调度或持久化算法。 |
+| fix_macos_leftover_credentials_json_stale_login_state | 安全与许可边界 | macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | official-public-docs-derived | macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15082,6 +15085,18 @@
 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 受边界约束 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | PR Steward agent runs under the hosted session token and permission-prompt isolation boundary. |
 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | 集成 | PR Steward 不批准、不合并 PR 的权限边界 | Session environment isolation sits alongside the no-approval/no-merge Steward boundary. |
 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | 集成 | PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags | Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf. |
+| class:Capability | instance_of | 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | 归类到 Capability |
+| 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | 集成 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | Hook 输出类型契约与工具结果契约相连 |
+| 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | 集成 | Tool result content array accepts text, image, audio, resource and resource_link blocks | 工具结果内容块类型边界相连 |
+| 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | 依赖 | 会话恢复 Resume/Continue | 修复范围覆盖恢复后的会话 |
+| class:Session | instance_of | 大历史云会话转录加载期容器停止后无法唤醒修复 | 归类到 Session |
+| 大历史云会话转录加载期容器停止后无法唤醒修复 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 云会话生命周期概念相连 |
+| 大历史云会话转录加载期容器停止后无法唤醒修复 | 集成 | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure | 云端运行位置边界相连 |
+| 大历史云会话转录加载期容器停止后无法唤醒修复 | 依赖 | 会话恢复 Resume/Continue | 大历史会话唤醒与恢复路径相连 |
+| class:SecurityBoundary | instance_of | macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | 归类到 SecurityBoundary |
+| macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | 集成 | claude auth login 登录命令（--email/--sso/--console） | 登录命令与残留凭证状态判断相连 |
+| macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | 集成 | Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth | 凭证解析顺序边界相连 |
+| macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | 受边界约束 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope | 凭证遮蔽与敏感凭证处理边界约束 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -69632,6 +69632,58 @@
         "comment_and_review_sources": "PR author, repository write-access users and bots; a direct session read may also see comments from other people.",
         "instruction_files": "Read from the default branch."
       }
+    },
+    {
+      "id": "fix_hook_tool_nontext_scalar_output_api400",
+      "class": "Capability",
+      "label": "工具/Hook 标量非文本结果触发 API 400 的会话恢复修复",
+      "license_status": "official-public-docs-derived",
+      "summary": "工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "tool-hook-output-contract",
+        "payload_types": [
+          "object",
+          "number",
+          "boolean"
+        ],
+        "session_scope": "resumed sessions",
+        "changelog_version": "2.1.287"
+      }
+    },
+    {
+      "id": "fix_cloud_large_history_transcript_container_stop_wake",
+      "class": "Session",
+      "label": "大历史云会话转录加载期容器停止后无法唤醒修复",
+      "license_status": "official-public-docs-derived",
+      "summary": "历史记录很大的云会话在 transcript 仍加载时容器被停止，原先之后无法唤醒；修复覆盖该加载阶段容器停止场景。边界：只记录会话生命周期现象与修复范围，不记录内部容器调度或持久化算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "cloud-session-lifecycle",
+        "trigger": "large transcript history",
+        "phase": "transcript loading",
+        "changelog_version": "2.1.287"
+      }
+    },
+    {
+      "id": "fix_macos_leftover_credentials_json_stale_login_state",
+      "class": "SecurityBoundary",
+      "label": "macOS 遗留 credentials.json 造成跨窗口登录过期误报修复",
+      "license_status": "official-public-docs-derived",
+      "summary": "macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "area": "auth-login-state",
+        "platform": "macOS",
+        "stale_file": ".claude/.credentials.json",
+        "changelog_version": "2.1.287"
+      }
     }
   ],
   "relations": [
@@ -160159,6 +160211,114 @@
       "target_id": "doc_pr_steward_refused_github_app_requests",
       "target_label": "PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags",
       "channel_or_note": "Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "fix_hook_tool_nontext_scalar_output_api400",
+      "target_label": "工具/Hook 标量非文本结果触发 API 400 的会话恢复修复",
+      "channel_or_note": "归类到 Capability"
+    },
+    {
+      "source_id": "fix_hook_tool_nontext_scalar_output_api400",
+      "source_label": "工具/Hook 标量非文本结果触发 API 400 的会话恢复修复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_hook_io_exit_code_contract",
+      "target_label": "Hook 输入输出与退出码契约（JSON input/output、Exit code output）",
+      "channel_or_note": "Hook 输出类型契约与工具结果契约相连"
+    },
+    {
+      "source_id": "fix_hook_tool_nontext_scalar_output_api400",
+      "source_label": "工具/Hook 标量非文本结果触发 API 400 的会话恢复修复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_custom_tool_content_block_types",
+      "target_label": "Tool result content array accepts text, image, audio, resource and resource_link blocks",
+      "channel_or_note": "工具结果内容块类型边界相连"
+    },
+    {
+      "source_id": "fix_hook_tool_nontext_scalar_output_api400",
+      "source_label": "工具/Hook 标量非文本结果触发 API 400 的会话恢复修复",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "修复范围覆盖恢复后的会话"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "fix_cloud_large_history_transcript_container_stop_wake",
+      "target_label": "大历史云会话转录加载期容器停止后无法唤醒修复",
+      "channel_or_note": "归类到 Session"
+    },
+    {
+      "source_id": "fix_cloud_large_history_transcript_container_stop_wake",
+      "source_label": "大历史云会话转录加载期容器停止后无法唤醒修复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "glossary_cloud_session",
+      "target_label": "Cloud session: session kept running on cloud infrastructure after the laptop closes",
+      "channel_or_note": "云会话生命周期概念相连"
+    },
+    {
+      "source_id": "fix_cloud_large_history_transcript_container_stop_wake",
+      "source_label": "大历史云会话转录加载期容器停止后无法唤醒修复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_remote_control_local_vs_cloud_session_runtime_boundary",
+      "target_label": "Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure",
+      "channel_or_note": "云端运行位置边界相连"
+    },
+    {
+      "source_id": "fix_cloud_large_history_transcript_container_stop_wake",
+      "source_label": "大历史云会话转录加载期容器停止后无法唤醒修复",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "大历史会话唤醒与恢复路径相连"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "fix_macos_leftover_credentials_json_stale_login_state",
+      "target_label": "macOS 遗留 credentials.json 造成跨窗口登录过期误报修复",
+      "channel_or_note": "归类到 SecurityBoundary"
+    },
+    {
+      "source_id": "fix_macos_leftover_credentials_json_stale_login_state",
+      "source_label": "macOS 遗留 credentials.json 造成跨窗口登录过期误报修复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_auth_login",
+      "target_label": "claude auth login 登录命令（--email/--sso/--console）",
+      "channel_or_note": "登录命令与残留凭证状态判断相连"
+    },
+    {
+      "source_id": "fix_macos_leftover_credentials_json_stale_login_state",
+      "source_label": "macOS 遗留 credentials.json 造成跨窗口登录过期误报修复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_auth_credential_resolution_order",
+      "target_label": "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth",
+      "channel_or_note": "凭证解析顺序边界相连"
+    },
+    {
+      "source_id": "fix_macos_leftover_credentials_json_stale_login_state",
+      "source_label": "macOS 遗留 credentials.json 造成跨窗口登录过期误报修复",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_credentials",
+      "target_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "channel_or_note": "凭证遮蔽与敏感凭证处理边界约束"
     }
   ],
   "boundaries": [

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>4999</strong> 个实例、<strong>10057</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5002</strong> 个实例、<strong>10069</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -15646,6 +15646,12 @@
 <td>official-public-docs-derived</td>
 <td>官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。</td>
 </tr>
+<tr>
+<td>fix_hook_tool_nontext_scalar_output_api400</td>
+<td>工具/Hook 标量非文本结果触发 API 400 的会话恢复修复</td>
+<td>official-public-docs-derived</td>
+<td>工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -17806,6 +17812,12 @@
 <td>PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示</td>
 <td>official-public-docs-derived</td>
 <td>官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。</td>
+</tr>
+<tr>
+<td>fix_macos_leftover_credentials_json_stale_login_state</td>
+<td>macOS 遗留 credentials.json 造成跨窗口登录过期误报修复</td>
+<td>official-public-docs-derived</td>
+<td>macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。</td>
 </tr>
 </tbody>
 </table>
@@ -24486,6 +24498,12 @@
 <td>/fork 回执快速重复点击不再延迟会话后台化</td>
 <td>official-changelog-derived</td>
 <td>官方 2.1.332 changelog 修复：当前工具尚未完成期间，一秒内重复点击 /fork 回执原先不会让会话立即后台化；修复后重复点击不再阻塞后台化。边界：属于 CLI 回执交互与后台调度；不改变 fork 的状态继承、权限模式、工作树隔离或会话恢复规则。</td>
+</tr>
+<tr>
+<td>fix_cloud_large_history_transcript_container_stop_wake</td>
+<td>大历史云会话转录加载期容器停止后无法唤醒修复</td>
+<td>official-public-docs-derived</td>
+<td>历史记录很大的云会话在 transcript 仍加载时容器被停止，原先之后无法唤醒；修复覆盖该加载阶段容器停止场景。边界：只记录会话生命周期现象与修复范围，不记录内部容器调度或持久化算法。</td>
 </tr>
 </tbody>
 </table>
@@ -88510,6 +88528,78 @@
 <td>集成</td>
 <td>PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags</td>
 <td>Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf.</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>工具/Hook 标量非文本结果触发 API 400 的会话恢复修复</td>
+<td>归类到 Capability</td>
+</tr>
+<tr>
+<td>工具/Hook 标量非文本结果触发 API 400 的会话恢复修复</td>
+<td>集成</td>
+<td>Hook 输入输出与退出码契约（JSON input/output、Exit code output）</td>
+<td>Hook 输出类型契约与工具结果契约相连</td>
+</tr>
+<tr>
+<td>工具/Hook 标量非文本结果触发 API 400 的会话恢复修复</td>
+<td>集成</td>
+<td>Tool result content array accepts text, image, audio, resource and resource_link blocks</td>
+<td>工具结果内容块类型边界相连</td>
+</tr>
+<tr>
+<td>工具/Hook 标量非文本结果触发 API 400 的会话恢复修复</td>
+<td>依赖</td>
+<td>会话恢复 Resume/Continue</td>
+<td>修复范围覆盖恢复后的会话</td>
+</tr>
+<tr>
+<td>class:Session</td>
+<td>归类为</td>
+<td>大历史云会话转录加载期容器停止后无法唤醒修复</td>
+<td>归类到 Session</td>
+</tr>
+<tr>
+<td>大历史云会话转录加载期容器停止后无法唤醒修复</td>
+<td>集成</td>
+<td>Cloud session: session kept running on cloud infrastructure after the laptop closes</td>
+<td>云会话生命周期概念相连</td>
+</tr>
+<tr>
+<td>大历史云会话转录加载期容器停止后无法唤醒修复</td>
+<td>集成</td>
+<td>Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure</td>
+<td>云端运行位置边界相连</td>
+</tr>
+<tr>
+<td>大历史云会话转录加载期容器停止后无法唤醒修复</td>
+<td>依赖</td>
+<td>会话恢复 Resume/Continue</td>
+<td>大历史会话唤醒与恢复路径相连</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>macOS 遗留 credentials.json 造成跨窗口登录过期误报修复</td>
+<td>归类到 SecurityBoundary</td>
+</tr>
+<tr>
+<td>macOS 遗留 credentials.json 造成跨窗口登录过期误报修复</td>
+<td>集成</td>
+<td>claude auth login 登录命令（--email/--sso/--console）</td>
+<td>登录命令与残留凭证状态判断相连</td>
+</tr>
+<tr>
+<td>macOS 遗留 credentials.json 造成跨窗口登录过期误报修复</td>
+<td>集成</td>
+<td>Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth</td>
+<td>凭证解析顺序边界相连</td>
+</tr>
+<tr>
+<td>macOS 遗留 credentials.json 造成跨窗口登录过期误报修复</td>
+<td>受边界约束</td>
+<td>Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope</td>
+<td>凭证遮蔽与敏感凭证处理边界约束</td>
 </tr>
 </tbody>
 </table>

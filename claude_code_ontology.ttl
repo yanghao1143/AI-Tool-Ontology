@@ -25037,6 +25037,21 @@
     rdfs:comment "官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:fix_hook_tool_nontext_scalar_output_api400 a :Capability ;
+    rdfs:label "工具/Hook 标量非文本结果触发 API 400 的会话恢复修复" ;
+    rdfs:comment "工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_cloud_large_history_transcript_container_stop_wake a :Session ;
+    rdfs:label "大历史云会话转录加载期容器停止后无法唤醒修复" ;
+    rdfs:comment "历史记录很大的云会话在 transcript 仍加载时容器被停止，原先之后无法唤醒；修复覆盖该加载阶段容器停止场景。边界：只记录会话生命周期现象与修复范围，不记录内部容器调度或持久化算法。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_macos_leftover_credentials_json_stale_login_state a :SecurityBoundary ;
+    rdfs:label "macOS 遗留 credentials.json 造成跨窗口登录过期误报修复" ;
+    rdfs:comment "macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -55207,3 +55222,39 @@
 
 :doc_pr_steward_session_environment_boundary :integrates_with :doc_pr_steward_refused_github_app_requests ;
     :relationNote "Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf." .
+
+:class:Capability :instance_of :fix_hook_tool_nontext_scalar_output_api400 ;
+    :relationNote "归类到 Capability" .
+
+:fix_hook_tool_nontext_scalar_output_api400 :integrates_with :doc_hook_io_exit_code_contract ;
+    :relationNote "Hook 输出类型契约与工具结果契约相连" .
+
+:fix_hook_tool_nontext_scalar_output_api400 :integrates_with :doc_sdk_custom_tool_content_block_types ;
+    :relationNote "工具结果内容块类型边界相连" .
+
+:fix_hook_tool_nontext_scalar_output_api400 :depends_on :session_resume ;
+    :relationNote "修复范围覆盖恢复后的会话" .
+
+:class:Session :instance_of :fix_cloud_large_history_transcript_container_stop_wake ;
+    :relationNote "归类到 Session" .
+
+:fix_cloud_large_history_transcript_container_stop_wake :integrates_with :glossary_cloud_session ;
+    :relationNote "云会话生命周期概念相连" .
+
+:fix_cloud_large_history_transcript_container_stop_wake :integrates_with :doc_remote_control_local_vs_cloud_session_runtime_boundary ;
+    :relationNote "云端运行位置边界相连" .
+
+:fix_cloud_large_history_transcript_container_stop_wake :depends_on :session_resume ;
+    :relationNote "大历史会话唤醒与恢复路径相连" .
+
+:class:SecurityBoundary :instance_of :fix_macos_leftover_credentials_json_stale_login_state ;
+    :relationNote "归类到 SecurityBoundary" .
+
+:fix_macos_leftover_credentials_json_stale_login_state :integrates_with :cli_cmd_auth_login ;
+    :relationNote "登录命令与残留凭证状态判断相连" .
+
+:fix_macos_leftover_credentials_json_stale_login_state :integrates_with :doc_auth_credential_resolution_order ;
+    :relationNote "凭证解析顺序边界相连" .
+
+:fix_macos_leftover_credentials_json_stale_login_state :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "凭证遮蔽与敏感凭证处理边界约束" .
