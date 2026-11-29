@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3914** 个实例、**6402** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3924** 个实例、**6412** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1904,6 +1904,16 @@
 | entry_2_1_330_foreground_subagent_missing_task_tracking_tools | Foreground subagents no longer miss TaskCreate/Get/Update/List and TodoWrite when enabled (2.1.330) | official-public-changelog-entry | 前台子代理在启用任务跟踪工具时不再缺失 TaskCreate/Get/Update/List 与 TodoWrite。 |
 | cap_adk_builtin_evaluation | ADK built-in agent evaluation | official-documentation-capability | ADK 内置评估能力，可针对预定义测试用例同时评估代理最终响应质量与逐步执行轨迹；用于在部署前系统化衡量代理表现。 |
 | agent_sdk_openai_runner | Agents SDK · Runner（代理运行编排器） | open-source-sdk-documented-capability | Runner 从起始 Agent 执行代理循环：调用输入、生成最终输出即终止；遇到交接则切换到新 Agent；否则执行工具调用并回到循环。支持上下文、max_turns、RunHooks、RunConfig、错误处理器、session、conversation_id 与 previous_response_id。 |
+| env_otel_content_max_length | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH`：OTel 内容属性最大长度（含截断标记） | configuration-documentation | 官方环境变量：`CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` 设定承载内容的 OpenTelemetry 属性（模型响应、工具内容、系统提示、原始 API 请求体）的最大长度，长度计入截断标记。条目只记录公开长度上限配置，不收录内部采样、脱敏算法或未公开导出目标。 |
+| env_otel_flush_timeout_ms | `CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS`：待导出 OTel span 刷写超时（毫秒） | configuration-documentation | 官方环境变量：`CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS` 以毫秒设定刷写待处理 OpenTelemetry span 的超时，默认 5000ms。条目只记录公开超时配置，不收录导出器内部队列、重试实现或私有上报通道。 |
+| env_otel_headers_helper_debounce_ms | `CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS`：动态 OTel 请求头刷新防抖间隔（毫秒） | configuration-documentation | 官方环境变量：`CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS` 以毫秒设定动态 OpenTelemetry 请求头刷新的防抖间隔，默认 1740000ms（29 分钟）。条目只记录公开间隔配置，不收录令牌刷新内部流程或私有请求头取值。 |
+| env_otel_shutdown_timeout_ms | `CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS`：退出时 OTel 导出器收尾超时（毫秒） | configuration-documentation | 官方环境变量：`CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS` 以毫秒设定 OpenTelemetry 导出器在进程关闭时完成收尾的超时，默认 2000ms；退出时若指标丢失可上调该值。条目只记录公开超时配置，不收录导出器内部缓冲或上报实现。 |
+| env_plugin_dir_watch | `CLAUDE_CODE_PLUGIN_DIR_WATCH`：Mod 文件变更后是否自动重载开关 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_PLUGIN_DIR_WATCH` 控制 Mod 文件变化时是否触发重载；默认情况下 skills 目录中的 Mod 在多提示会话中会重载。条目只记录公开监听开关配置，不收录 Mod 打包内部结构或私有脚本执行规则。 |
+| env_subagent_history | `CLAUDE_CODE_SUBAGENT_HISTORY`：`/tasks` 重开已结束子代理历史行开关 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_SUBAGENT_HISTORY` 设为 `0` 时移除 `/tasks` 中用于重开已结束子代理的历史行。条目只记录公开展示开关，不收录子代理 transcript 存储内部布局或私有会话状态。 |
+| env_subagent_prompt_cache_ttl | `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`：主对话外请求（子代理等）提示缓存 TTL（`5m`/`1h`） | configuration-documentation | 官方环境变量：`CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` 为子代理等主对话之外的请求选择提示缓存 TTL，只接受 `5m` 或 `1h`。条目只记录公开 TTL 取值配置，不收录缓存命中内部算法、缓存服务拓扑或私有模型路由。 |
+| env_otel_metrics_include_account_uuid | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关 | configuration-documentation | 官方环境变量：`OTEL_METRICS_INCLUDE_ACCOUNT_UUID` 设为 `false` 时从指标与事件属性中排除账号 UUID（默认包含）。条目只记录公开包含开关，不收录账号标识内部生成规则、私有遥测端点或其他身份字段。 |
+| env_bg_tasks_report_running | `CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_BG_TASKS_REPORT_RUNNING` 设为 `0` 时，非交互会话在每个回合结束向宿主报告空闲状态，即使后台工作仍在运行。条目只记录公开状态上报开关，不收录后台任务调度内部队列或宿主私有通信协议。 |
+| entry_2_1_330_runner_managed_git_plugin_repo_refusal_notice | Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330） | official-changelog-derived-entry | 官方 changelog 2.1.330：自托管 runner 会话中，当 Anthropic 托管 Git 拒绝插件自身仓库时，提示会点名插件并给出处理方式。条目只记录公开拒绝提示可见性，不收录托管 Git 内部鉴权、仓库策略实现或未公开流水线。 |
 
 ## 安全与许可边界
 
@@ -9991,6 +10001,16 @@
 | OpenAI File Search Tool（向量库文件检索） | 集成 | OpenAI Responses Compatible Format | File Search 工具经 Responses API 调用。 |
 | OpenAI Code Interpreter Tool（沙箱代码执行） | 集成 | OpenAI Responses Compatible Format | Code Interpreter 工具经 Responses API 调用。 |
 | OpenAI Computer Use Tool（计算机操作代理工具） | 集成 | OpenAI Responses Compatible Format | Computer Use 工具经 Responses API 调用。 |
+| `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH`：OTel 内容属性最大长度（含截断标记） | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | official documentation anchor |
+| `CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS`：待导出 OTel span 刷写超时（毫秒） | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | official documentation anchor |
+| `CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS`：动态 OTel 请求头刷新防抖间隔（毫秒） | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | official documentation anchor |
+| `CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS`：退出时 OTel 导出器收尾超时（毫秒） | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | official documentation anchor |
+| `CLAUDE_CODE_PLUGIN_DIR_WATCH`：Mod 文件变更后是否自动重载开关 | 集成 | Skill / Plugin 检索与执行 | official documentation anchor |
+| `CLAUDE_CODE_SUBAGENT_HISTORY`：`/tasks` 重开已结束子代理历史行开关 | 集成 | 子代理编排 | official documentation anchor |
+| `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`：主对话外请求（子代理等）提示缓存 TTL（`5m`/`1h`） | 集成 | 子代理编排 | official documentation anchor |
+| `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | official documentation anchor |
+| `CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关 | 集成 | CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关 | official documentation anchor |
+| Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330） | 集成 | claude self-hosted-runner 自托管环境注册进程 | official documentation anchor |
 
 ## 边界规则
 
