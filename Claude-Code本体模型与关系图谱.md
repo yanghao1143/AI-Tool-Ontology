@@ -4529,6 +4529,15 @@
 | env_bash_max_output_length | 核心能力 | BASH_MAX_OUTPUT_LENGTH Bash 输出上限 | configuration-documentation | 环境变量：限制 Bash 命令输出长度。 |
 | env_enable_beta_tracing_detailed | 核心能力 | ENABLE_BETA_TRACING_DETAILED 详细 beta 追踪开关 | configuration-documentation | OpenTelemetry 导出相关变量：开启详细 beta 追踪；与追踪端点配置并列。 |
 | env_beta_tracing_endpoint | 核心能力 | BETA_TRACING_ENDPOINT beta 追踪端点 | configuration-documentation | OpenTelemetry 导出相关变量：设置 beta 追踪上报端点。 |
+| doc_sdk_subagent_inherit_context | 代理 SDK | SDK 子代理继承上下文 |  | SDK 子代理继承上下文：非 fork 子代理开启独立空白上下文窗口；父到子只传 Agent 工具 prompt 字符串，所需文件路径、错误信息与决策须直接写进 prompt；继承主会话扩展权限等设置。 |
+| doc_sdk_subagent_sendmessage_named_list | 代理 SDK | SDK 子代理 SendMessage 初始化命名代理清单 |  | SDK 子代理 SendMessage 初始化命名代理清单：带 SendMessage 工具的子代理首轮自动收到会话内其他命名代理列表，供确定可发消息的名称；fork 子代理继承父对话而不获此清单。 |
+| doc_sdk_subagent_auto_invocation | 代理 SDK | SDK 子代理自动调用 |  | SDK 子代理自动调用：Claude 依据任务与各子代理 description 自主匹配并派生；描述需清晰具体，使任务能匹配到正确子代理。 |
+| doc_sdk_subagent_explicit_invocation | 代理 SDK | SDK 子代理显式调用 |  | SDK 子代理显式调用：在 prompt 中点名指定子代理（如 “Use the code-reviewer agent to check the authentication module”），要求使用该代理完成子任务。 |
+| doc_sdk_subagent_forked_sdk | 代理 SDK | SDK fork 子代理 |  | SDK fork 子代理：复制当前对话而非全新起步；v2.1.302 起可在应用内调用 Agent 工具并传 subagent_type: "fork" 启动；可用 Agent(fork) deny 规则禁止派生 fork。 |
+| doc_sdk_subagent_resume_from_code | 代理 SDK | SDK 子代理代码侧恢复 |  | SDK 子代理代码侧恢复：子代理完成后 Agent 结果文本含 agentId: <id>；先在首轮消息捕获 session_id，再在第二次 query 选项传 resume: sessionId 并在 prompt 带代理 ID；内置 Explore/Plan 代理可能省略 ID，需用自定义或 general-purpose 代理以便恢复。 |
+| doc_sdk_subagent_depth_concurrency_spend | 代理 SDK | SDK 子代理深度/并发/花费上限 |  | SDK 子代理深度/并发/花费上限：每个子代理独立发 API 请求并计入 query total_cost_usd，且可再派生下级子代理形成代理树；可用深度、并发与花费三类边界约束增长（对应 SDK v0.3.219 / Python v0.2.127 起、捆绑 Claude Code v2.1.219+）。 |
+| doc_sdk_subagent_detect_invoke | 代理 SDK | SDK 子代理调用检测 |  | SDK 子代理调用检测：子代理经 Agent 工具调用；检测 tool_use 块 name 为 "Agent"；子代理上下文消息带 parent_tool_use_id；TypeScript 消息携带 agent_id（子代理 task_id，恢复后保持不变，需 TS SDK v0.3.292+）；工具在 system:init 列表显示为 Task。 |
+| doc_sdk_managed_agents_comparison | 产品/运行形态 | Agent SDK 选型对照 |  | Agent SDK 选型对照：Agent SDK 为自运营进程内库；CLI 为终端交互界面；Client SDK 直连 Claude API 并自写工具循环或用 beta tool runner；Managed Agents 为 Anthropic 托管代理框架，在云端沙箱或自托管沙箱运行代理循环。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13755,6 +13764,15 @@
 | BASH_MAX_OUTPUT_LENGTH Bash 输出上限 | 集成 | Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox | settings-reference 官方文档 |
 | ENABLE_BETA_TRACING_DETAILED 详细 beta 追踪开关 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | settings-reference 官方文档 |
 | BETA_TRACING_ENDPOINT beta 追踪端点 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | settings-reference 官方文档 |
+| SDK 子代理继承上下文 | 集成 | SDK 子代理派生能力 |  |
+| SDK 子代理 SendMessage 初始化命名代理清单 | 集成 | Agent / SendMessage / ListAgents |  |
+| SDK 子代理自动调用 | 集成 | SDK 子代理派生能力 |  |
+| SDK 子代理显式调用 | 集成 | SDK 子代理派生能力 |  |
+| SDK fork 子代理 | 集成 | Fork 模式与子代理等待开关 |  |
+| SDK 子代理代码侧恢复 | 集成 | Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity |  |
+| SDK 子代理深度/并发/花费上限 | 集成 | SDK 子代理派生能力 |  |
+| SDK 子代理调用检测 | 集成 | Agent / SendMessage / ListAgents |  |
+| Agent SDK 选型对照 | 集成 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
