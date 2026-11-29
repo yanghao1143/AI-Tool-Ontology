@@ -5026,6 +5026,19 @@
 | setting_minimum_version_update_pin | PermissionBoundary | minimumVersion update pin: background updates and `claude update` refuse versions below the minimum | official-doc-derived | Official advanced-setting update pin. Unlike requiredMinimumVersion/requiredMaximumVersion startup range gates, minimumVersion constrains only update selection: background auto-updates and `claude update` do not install a lower version. In managed settings, an organization minimumVersion cannot be overridden by user or project settings. Set it to the current running version before switching autoUpdatesChannel to stable so a stable release does not downgrade the running installation. |
 | doc_install_network_storage_executable_lifecycle_boundary | 安全与许可边界 | Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | official-doc-derived | A running session reads parts of the Claude Code executable from disk after startup; if the file becomes truncated, deleted or unreadable on shared network storage, the session crashes (Linux reports a Bus error). On NFS or shared home directories, install per machine or retain each version directory until no remote machine can still run it. The native installer normally retains the launcher-pointed version, the current running version, and the two newest others. DISABLE_UPDATES blocks Claude Code's own update paths; DISABLE_AUTOUPDATER alone leaves manual `claude update` and `claude install` available. |
 | doc_release_manifest_code_signing_boundary | 安全与许可边界 | Release manifest SHA256 and platform code-signature integrity boundary | official-doc-derived | Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature. |
+| cap_adk_context_caching | 核心能力 | ADK Context Caching model-side context reuse | official-public-docs-derived | ADK Context Caching caches reusable long instructions or large datasets on a supporting generative model, including Gemini 2.0 and newer models, so the data need not be resent on every agent request. ContextCacheConfig is experimental and its API or behavior may change. |
+| cap_adk_context_compaction | 核心能力 | ADK EventsCompactionConfig automatic context compression | official-public-docs-derived | ADK context compression is governed by EventsCompactionConfig rules. Token-based compaction is checked before a model call in SingleFlow by CompactionRequestProcessor and checked again in the Runner, reducing processing latency as session context grows. |
+| cap_adk_ambient_agents | 核心能力 | ADK event-triggered ambient agents | official-public-docs-derived | Ambient ADK agents run in response to an event or newly available data rather than human input. Because they run without human interaction, their outputs must be routed to a notification channel; the /run endpoint can create sessions automatically and connect an external HTTP client. |
+| perm_adk_tool_confirmation | PermissionBoundary | ADK Tool Confirmation human or supervising-system approval gate | official-public-docs-derived | Tool Confirmation obtains a response from a human or supervising system before a workflow proceeds, covering decision-making, verification, security and oversight. The feature is experimental in ADK TypeScript, Go and Kotlin. |
+| tool_adk_openapi_toolset | Tool | ADK OpenAPIToolset REST API generated tools | official-public-docs-derived | OpenAPIToolset generates callable RestApiTool instances directly from an OpenAPI Specification v3.x, so an agent can call external REST web services without manually defining a separate function tool for each endpoint. |
+| integration_adk_mcp_tools | IntegrationArtifact | ADK MCP external data, resource and tool connector | official-public-docs-derived | ADK uses an MCP client to reach external data sources, resources, prompts and tool functions exposed by an MCP Server. MCP follows an open client-server architecture as the connection mechanism between a generative AI model and external systems. |
+| session_adk_rewind | Session | ADK session Rewind prior request state restoration | official-public-docs-derived | ADK Session Rewind reverts a session to a previous request state, undoing a specified request and the requests after it to correct mistakes, explore alternatives or restart from a known good point. Rewind restores only ADK-managed session-level resources; app-level or user-level global resources are outside this restore scope. |
+| session_adk_state_scratchpad | Session | ADK session.state per-conversation mutable scratchpad | official-public-docs-derived | session.state is the dedicated mutable key-value scratchpad for one agent conversation, holding information the agent must recall or track for the current exchange. The full history remains in session.events; whether state survives an application restart depends on the selected Session Service implementation. |
+| doc_sdk_python_cli_not_found_error | 代理 SDK | CLINotFoundError：Python Agent SDK 未找到 Claude Code CLI 异常 | official-doc-derived | 官方 Python Agent SDK 参考：CLINotFoundError 在 Claude Code CLI 未安装或无法找到时抛出；只记录公开异常类型、触发条件与继承关系，不推断内部进程实现。 |
+| doc_sdk_python_cli_connection_error | 代理 SDK | CLIConnectionError：Python Agent SDK 连接 Claude Code 失败异常 | official-doc-derived | 官方 Python Agent SDK 参考：CLIConnectionError 在 SDK 与 Claude Code 的连接失败时抛出；记录公共异常入口与 ClaudeSDKError 继承关系，边界仅限公开 API 类型说明。 |
+| doc_sdk_python_cli_json_decode_error | 代理 SDK | CLIJSONDecodeError：Python Agent SDK JSON 解析或超缓冲消息异常 | official-doc-derived | 官方 Python Agent SDK 参考：CLIJSONDecodeError 在 CLI 输出 JSON 解析失败，或单条 CLI 消息长度超过 max_buffer_size 时抛出；两类触发条件均来自公开参考文档。 |
+| doc_sdk_python_sdk_plugin_config | 代理 SDK | SdkPluginConfig：Python Agent SDK 插件加载配置 | official-doc-derived | 官方 Python Agent SDK 参考：SdkPluginConfig 是用于 SDK 内加载插件的 TypedDict；公开字段为本地类型标记与路径，记录配置契约，不收录插件内部目录结构。 |
+| doc_sdk_python_hook_context | 代理 SDK | HookContext：Python Agent SDK 钩子回调上下文 | official-doc-derived | 官方 Python Agent SDK 参考：HookContext 是传给钩子回调的上下文信息；公开参考列出可选 signal 字段，作为未来中止信号支持，当前不把未公开能力写成已实现事实。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15112,6 +15125,33 @@
 | 权限边界 | instance_of | minimumVersion update pin: background updates and `claude update` refuse versions below the minimum | PermissionBoundary 类实例归类边 |
 | 安全与许可边界 | instance_of | Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | SecurityBoundary 类实例归类边 |
 | 安全与许可边界 | instance_of | Release manifest SHA256 and platform code-signature integrity boundary | SecurityBoundary 类实例归类边 |
+| Capability | instance_of | ADK Context Caching model-side context reuse |  |
+| Capability | instance_of | ADK EventsCompactionConfig automatic context compression |  |
+| Capability | instance_of | ADK event-triggered ambient agents |  |
+| PermissionBoundary | instance_of | ADK Tool Confirmation human or supervising-system approval gate |  |
+| Tool | instance_of | ADK OpenAPIToolset REST API generated tools |  |
+| IntegrationArtifact | instance_of | ADK MCP external data, resource and tool connector |  |
+| Session | instance_of | ADK session Rewind prior request state restoration |  |
+| Session | instance_of | ADK session.state per-conversation mutable scratchpad |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Context Caching model-side context reuse | ADK exposes model-side context caching |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK EventsCompactionConfig automatic context compression | ADK exposes automatic context compression |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK event-triggered ambient agents | ADK exposes event-triggered ambient agents |
+| Google Agent Development Kit (ADK) | 受边界约束 | ADK Tool Confirmation human or supervising-system approval gate | ADK workflow continuation is gated by tool confirmation |
+| Google Agent Development Kit (ADK) | 集成 | ADK OpenAPIToolset REST API generated tools | ADK integrates OpenAPI-generated REST tools |
+| Google Agent Development Kit (ADK) | 集成 | ADK MCP external data, resource and tool connector | ADK integrates MCP external connectors |
+| ADK MCP external data, resource and tool connector | 经由协议连通 | Model Context Protocol (MCP) | ADK MCP connector communicates over MCP |
+| ADK session Rewind prior request state restoration | 依赖 | ADK Session Service (session state) | Session Rewind operates through the ADK Session Service |
+| ADK session.state per-conversation mutable scratchpad | 依赖 | ADK Session Service (session state) | Session state persistence depends on the Session Service |
+| class:AgentSDK | instance_of | CLINotFoundError：Python Agent SDK 未找到 Claude Code CLI 异常 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | CLINotFoundError：Python Agent SDK 未找到 Claude Code CLI 异常 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| class:AgentSDK | instance_of | CLIConnectionError：Python Agent SDK 连接 Claude Code 失败异常 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | CLIConnectionError：Python Agent SDK 连接 Claude Code 失败异常 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| class:AgentSDK | instance_of | CLIJSONDecodeError：Python Agent SDK JSON 解析或超缓冲消息异常 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | CLIJSONDecodeError：Python Agent SDK JSON 解析或超缓冲消息异常 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| class:AgentSDK | instance_of | SdkPluginConfig：Python Agent SDK 插件加载配置 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | SdkPluginConfig：Python Agent SDK 插件加载配置 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| class:AgentSDK | instance_of | HookContext：Python Agent SDK 钩子回调上下文 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | HookContext：Python Agent SDK 钩子回调上下文 | 官方 Python Agent SDK 参考文档记录的公开类型 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

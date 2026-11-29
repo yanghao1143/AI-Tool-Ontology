@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5013** 个实例、**10098** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5018** 个实例、**10108** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -291,6 +291,11 @@
 | doc_sdk_checkpoint_replay_user_messages_option | Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | official-public-docs-derived | 要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={"replay-user-messages": None} 或 TypeScript extraArgs={ "replay-user-messages": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。 |
 | doc_sdk_system_prompt_minimal_default | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions | official-public-docs-derived | Official Agent SDK modifying-system-prompts page: when TypeScript systemPrompt or Python system_prompt is unset, the SDK uses a minimal prompt covering tool calling and omits the claude_code preset’s security and safety instructions; this differs from claude -p, which defaults to the Claude Code system prompt. Entry records only this starting-point boundary, not internal prompt text. |
 | doc_sdk_ts_add_plugins_option | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | official-doc-derived | The TypeScript Agent SDK reloadPlugins({ addPlugins }) option loads plugin folders absent from the startup plugins option. Each entry is { type: "local", path } with an absolute path; loaded folders and their plugin MCP servers connect in one pass. After a successful load the folder remains part of the session and need not be passed again. If reloadPlugins rejects, none of the folders are added; documented refusals include a malformed or relative path, managed disableSideloadFlags, and sandbox rebuild failure. The Python SDK has no equivalent reloadPlugins method; use the /reload-plugins prompt instead. |
+| doc_sdk_python_cli_not_found_error | CLINotFoundError：Python Agent SDK 未找到 Claude Code CLI 异常 | official-doc-derived | 官方 Python Agent SDK 参考：CLINotFoundError 在 Claude Code CLI 未安装或无法找到时抛出；只记录公开异常类型、触发条件与继承关系，不推断内部进程实现。 |
+| doc_sdk_python_cli_connection_error | CLIConnectionError：Python Agent SDK 连接 Claude Code 失败异常 | official-doc-derived | 官方 Python Agent SDK 参考：CLIConnectionError 在 SDK 与 Claude Code 的连接失败时抛出；记录公共异常入口与 ClaudeSDKError 继承关系，边界仅限公开 API 类型说明。 |
+| doc_sdk_python_cli_json_decode_error | CLIJSONDecodeError：Python Agent SDK JSON 解析或超缓冲消息异常 | official-doc-derived | 官方 Python Agent SDK 参考：CLIJSONDecodeError 在 CLI 输出 JSON 解析失败，或单条 CLI 消息长度超过 max_buffer_size 时抛出；两类触发条件均来自公开参考文档。 |
+| doc_sdk_python_sdk_plugin_config | SdkPluginConfig：Python Agent SDK 插件加载配置 | official-doc-derived | 官方 Python Agent SDK 参考：SdkPluginConfig 是用于 SDK 内加载插件的 TypedDict；公开字段为本地类型标记与路径，记录配置契约，不收录插件内部目录结构。 |
+| doc_sdk_python_hook_context | HookContext：Python Agent SDK 钩子回调上下文 | official-doc-derived | 官方 Python Agent SDK 参考：HookContext 是传给钩子回调的上下文信息；公开参考列出可选 signal 字段，作为未来中止信号支持，当前不把未公开能力写成已实现事实。 |
 
 ## 模型 Client SDK
 
@@ -14687,6 +14692,16 @@
 | ADK MCP external data, resource and tool connector | 经由协议连通 | Model Context Protocol (MCP) | ADK MCP connector communicates over MCP |
 | ADK session Rewind prior request state restoration | 依赖 | ADK Session Service (session state) | Session Rewind operates through the ADK Session Service |
 | ADK session.state per-conversation mutable scratchpad | 依赖 | ADK Session Service (session state) | Session state persistence depends on the Session Service |
+| class:AgentSDK | 归类为 | CLINotFoundError：Python Agent SDK 未找到 Claude Code CLI 异常 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | CLINotFoundError：Python Agent SDK 未找到 Claude Code CLI 异常 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| class:AgentSDK | 归类为 | CLIConnectionError：Python Agent SDK 连接 Claude Code 失败异常 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | CLIConnectionError：Python Agent SDK 连接 Claude Code 失败异常 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| class:AgentSDK | 归类为 | CLIJSONDecodeError：Python Agent SDK JSON 解析或超缓冲消息异常 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | CLIJSONDecodeError：Python Agent SDK JSON 解析或超缓冲消息异常 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| class:AgentSDK | 归类为 | SdkPluginConfig：Python Agent SDK 插件加载配置 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | SdkPluginConfig：Python Agent SDK 插件加载配置 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| class:AgentSDK | 归类为 | HookContext：Python Agent SDK 钩子回调上下文 | TBox AgentSDK 归类 |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | HookContext：Python Agent SDK 钩子回调上下文 | 官方 Python Agent SDK 参考文档记录的公开类型 |
 
 ## 边界规则
 
