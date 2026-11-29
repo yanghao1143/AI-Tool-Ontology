@@ -4969,6 +4969,17 @@
 | doc_sdk_checkpoint_replay_user_messages_option | 代理 SDK | Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | official-public-docs-derived | 要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={"replay-user-messages": None} 或 TypeScript extraArgs={ "replay-user-messages": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。 |
 | doc_sdk_checkpoint_tool_result_uuid_not_restore_point | 安全与许可边界 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official-public-docs-derived | 官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。 |
 | doc_sdk_system_prompt_minimal_default | 代理 SDK | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions | official-public-docs-derived | Official Agent SDK modifying-system-prompts page: when TypeScript systemPrompt or Python system_prompt is unset, the SDK uses a minimal prompt covering tool calling and omits the claude_code preset’s security and safety instructions; this differs from claude -p, which defaults to the Claude Code system prompt. Entry records only this starting-point boundary, not internal prompt text. |
+| cap_adk_human_input | 核心能力 | ADK human-in-the-loop input node | official-documentation-capability | ADK 图工作流可加入人类输入（HITL）节点：用于数据录入、决策核验或操作授权；节点暂停执行直到收到用户回复，回复再作为输入传递给下一节点。Python 使用 RequestInput 与提示词，TypeScript 中对应 RequestInput 产出。 |
+| cap_adk_retry_timeout | 核心能力 | ADK node retry policy and timeout | official-documentation-capability | ADK 可为图工作流节点附加重试策略与超时设置：节点失败时按重试策略再次执行，直至成功或达到最大尝试次数，之后失败才向上游传播；未配置重试策略的节点不自动重试。TypeScript、Java、Kotlin 依赖的工作流 API 属实验性，生产使用前需核对官方状态。 |
+| cap_adk_dynamic_workflow | 核心能力 | ADK dynamic programmatic workflow | official-documentation-capability | ADK 动态工作流以编程方式定义流程，作为静态图路径结构的灵活替代：开发语言可直接构建步骤与节点编排，配合节点注解生成运行时包装；适合需要按运行条件动态组织步骤的代理工作流。 |
+| entry_2_1_332_subagent_background_reply_missing_usage_model_id | Session | Background or sub-agent final streamed reply missing token usage or model ID no longer reports a failed agent with lost result | official-changelog-derived | Official 2.1.332 changelog fix: sub-agents and background agents were reported as failed with the result never delivered when the final streamed reply omitted token usage or carried no model ID. This entry records the result-delivery condition and boundary; it does not model internal message serialization or wire-format internals. |
+| entry_2_1_332_vscode_run_command_subagent_background | Surface | VS Code: Run in background moves a running command or sub-agent to the background while work continues | official-changelog-derived | Official 2.1.332 changelog [VSCode] addition: a running command or sub-agent can be moved to the background with Run in background, and work continues there. Records the VS Code interaction surface; internal process isolation details are excluded. |
+| entry_2_1_332_artifact_db_update_remove_single_field | 核心能力 | Artifact database update can remove a single field instead of rewriting the whole document | official-changelog-derived | Official 2.1.332 changelog improvement: an Artifact database update can now remove a single field instead of rewriting the whole document. This records the public write-capability boundary; internal database schema, storage layout and persistence implementation are excluded. |
+| entry_2_1_332_config_cycling_settings_narrow_layout_paging | Surface | /config cycling settings show chevrons and step both ways; narrow terminals stack values under labels; PgUp/PgDn page the list | official-changelog-derived | Official 2.1.332 changelog improvement to /config: cycling settings show ‹ › and step both ways; narrow terminals stack each value under its label; PgUp/PgDn page the list. Records the terminal settings-menu interaction layout only. |
+| entry_2_1_332_account_signin_claudeai_plugins_access_scope | 安全与许可边界 | Claude account sign-in also requests access to claude.ai plugins | official-changelog-derived | Official 2.1.332 changelog: signing in with a Claude account now also requests access to claude.ai plugins. Records the account consent/access-scope boundary only; plugin internals, OAuth token storage and credential material are not modeled. |
+| cap_openai_agents_as_tools | 核心能力 | Agents SDK · Agents as Tools（代理作为可调用工具） | open-source-sdk-documented-capability | 除完整 Handoff 外，SDK 可把另一个代理暴露为普通可调用工具，在不接管整段对话与历史的情况下被主代理调用；该模式与 Function Tool 工具目录及多代理编排衔接。 |
+| cap_openai_agents_model_provider | 核心能力 | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | open-source-sdk-documented-capability | SDK 内置 OpenAI 模型路径：OpenAIResponsesModel 走 Responses API（默认 HTTP，可切换 WebSocket 传输），OpenAIChatCompletionsModel 走 Chat Completions；模型可按 Agent、RunConfig 或默认提供方选择，并提供接入非 OpenAI 提供方的扩展点。 |
+| tool_openai_image_generation | Tool | Agents SDK · Image Generation Tool（托管图像生成工具） | official-hosted-api-tool | OpenAI 托管工具之一，模型在代理运行中按提示词调用生成图像；由 OpenAI 服务器侧执行，与 Web Search、File Search、Code Interpreter 等同属 SDK 托管工具目录，底层对接 OpenAI Images API 模型服务。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14898,6 +14909,31 @@
 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 受边界约束 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official file-checkpointing documentation |
 | class:AgentSDK | instance_of | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions |  |
 | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions | 集成 | Agent SDK system prompts: preset, CLAUDE.md, output style, append, custom prompt and mid-session update | Agent SDK system-prompt starting point mounted on the official system-prompt documentation anchor |
+| ADK human-in-the-loop input node | instance_of | ADK human-in-the-loop input node | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK human-in-the-loop input node | ADK framework exposes this documented workflow capability. |
+| ADK node retry policy and timeout | instance_of | ADK node retry policy and timeout | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK node retry policy and timeout | ADK framework exposes this documented workflow capability. |
+| ADK dynamic programmatic workflow | instance_of | ADK dynamic programmatic workflow | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK dynamic programmatic workflow | ADK framework exposes this documented workflow capability. |
+| class:Session | instance_of | Background or sub-agent final streamed reply missing token usage or model ID no longer reports a failed agent with lost result | Official TBox class membership edge. |
+| Background or sub-agent final streamed reply missing token usage or model ID no longer reports a failed agent with lost result | 集成 | SubagentHandback 子代理结果回交工具 | Official changelog 2.1.332: sub-agent/background-agent result delivery boundary. |
+| class:Surface | instance_of | VS Code: Run in background moves a running command or sub-agent to the background while work continues | Official TBox class membership edge. |
+| VS Code: Run in background moves a running command or sub-agent to the background while work continues | 集成 | VS Code / Cursor 扩展 | Official changelog 2.1.332: VS Code background command/sub-agent action. |
+| class:Capability | instance_of | Artifact database update can remove a single field instead of rewriting the whole document | Official TBox class membership edge. |
+| Artifact database update can remove a single field instead of rewriting the whole document | 集成 | Artifact 制品发布工具 | Official changelog 2.1.332: Artifact database partial-update capability. |
+| class:Surface | instance_of | /config cycling settings show chevrons and step both ways; narrow terminals stack values under labels; PgUp/PgDn page the list | Official TBox class membership edge. |
+| /config cycling settings show chevrons and step both ways; narrow terminals stack values under labels; PgUp/PgDn page the list | 集成 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | Official changelog 2.1.332: /config menu cycling, narrow layout and paging. |
+| class:SecurityBoundary | instance_of | Claude account sign-in also requests access to claude.ai plugins | Official TBox class membership edge. |
+| Claude account sign-in also requests access to claude.ai plugins | 受边界约束 | 插件市场 marketplace.json 目录仓库 | Official changelog 2.1.332: account sign-in plugin access scope boundary. |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Agents as Tools（代理作为可调用工具） |  |
+| Agents SDK · Agents as Tools（代理作为可调用工具） | 集成 | Agents SDK · Handoffs（代理任务委派） |  |
+| Agents SDK · Agents as Tools（代理作为可调用工具） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） |  |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） |  |
+| Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） |  |
+| Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 集成 | OpenAI Chat Completions Compatible Format |  |
+| Agents SDK · Image Generation Tool（托管图像生成工具） | 暴露能力 | OpenAI Agents SDK |  |
+| Agents SDK · Image Generation Tool（托管图像生成工具） | 集成 | OpenAI Responses Compatible Format |  |
+| Agents SDK · Image Generation Tool（托管图像生成工具） | 集成 | OpenAI Images API（图像生成 / 编辑 / 变体接入面） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

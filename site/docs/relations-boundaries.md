@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4951** 个实例、**9930** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4959** 个实例、**9949** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2440,6 +2440,9 @@
 | cap_adk_human_input | ADK human-in-the-loop input node | official-documentation-capability | ADK 图工作流可加入人类输入（HITL）节点：用于数据录入、决策核验或操作授权；节点暂停执行直到收到用户回复，回复再作为输入传递给下一节点。Python 使用 RequestInput 与提示词，TypeScript 中对应 RequestInput 产出。 |
 | cap_adk_retry_timeout | ADK node retry policy and timeout | official-documentation-capability | ADK 可为图工作流节点附加重试策略与超时设置：节点失败时按重试策略再次执行，直至成功或达到最大尝试次数，之后失败才向上游传播；未配置重试策略的节点不自动重试。TypeScript、Java、Kotlin 依赖的工作流 API 属实验性，生产使用前需核对官方状态。 |
 | cap_adk_dynamic_workflow | ADK dynamic programmatic workflow | official-documentation-capability | ADK 动态工作流以编程方式定义流程，作为静态图路径结构的灵活替代：开发语言可直接构建步骤与节点编排，配合节点注解生成运行时包装；适合需要按运行条件动态组织步骤的代理工作流。 |
+| entry_2_1_332_artifact_db_update_remove_single_field | Artifact database update can remove a single field instead of rewriting the whole document | official-changelog-derived | Official 2.1.332 changelog improvement: an Artifact database update can now remove a single field instead of rewriting the whole document. This records the public write-capability boundary; internal database schema, storage layout and persistence implementation are excluded. |
+| cap_openai_agents_as_tools | Agents SDK · Agents as Tools（代理作为可调用工具） | open-source-sdk-documented-capability | 除完整 Handoff 外，SDK 可把另一个代理暴露为普通可调用工具，在不接管整段对话与历史的情况下被主代理调用；该模式与 Function Tool 工具目录及多代理编排衔接。 |
+| cap_openai_agents_model_provider | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | open-source-sdk-documented-capability | SDK 内置 OpenAI 模型路径：OpenAIResponsesModel 走 Responses API（默认 HTTP，可切换 WebSocket 传输），OpenAIChatCompletionsModel 走 Chat Completions；模型可按 Agent、RunConfig 或默认提供方选择，并提供接入非 OpenAI 提供方的扩展点。 |
 
 ## 安全与许可边界
 
@@ -2793,6 +2796,7 @@
 | env_registry_url_credential_strip | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | official-public-docs-derived | Official env-vars scrub table: a package registry URL containing a password keeps the URL but its embedded username and password are removed. Recorded as a credential-stripping boundary only; registry index contents, authentication details, package source policy and package material remain outside the ontology. |
 | entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 | official-document-derived-entry | macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。 |
 | doc_sdk_checkpoint_tool_result_uuid_not_restore_point | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official-public-docs-derived | 官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。 |
+| entry_2_1_332_account_signin_claudeai_plugins_access_scope | Claude account sign-in also requests access to claude.ai plugins | official-changelog-derived | Official 2.1.332 changelog: signing in with a Claude account now also requests access to claude.ai plugins. Records the account consent/access-scope boundary only; plugin internals, OAuth token storage and credential material are not modeled. |
 
 ## 模型与托管服务
 
@@ -3916,6 +3920,7 @@
 | env_claudecode_subprocess_marker | CLAUDECODE Claude 派生子进程标记环境变量 | official-doc-derived | 官方 env-vars 文档：Claude Code 派生的 Bash/PowerShell 工具、tmux 会话、Hook 命令、状态行命令与 stdio MCP 服务器子进程中设置 CLAUDECODE=1；IDE 扩展也会设置该标记。脚本可用它识别运行在 Claude 派生子进程内；要区分直接由工具/Hook 启动的子进程与长生命周期 stdio MCP 服务器，应使用 CLAUDE_CODE_CHILD_SESSION。 |
 | env_claude_code_child_session_nested_detection | CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | official-doc-derived | 官方 env-vars 文档：Bash/PowerShell/Monitor 工具、Hook 命令与状态行命令子进程中设置为 1；stdio MCP 服务器子进程不设置。与 CLAUDECODE 不同，IDE 扩展不设置该变量，因此可区分 Claude Code 直接启动的嵌套会话。嵌套交互式 claude TUI 会被排除在 --resume、--continue、上箭头历史与 claude agents 列表之外；非交互 claude -p 会话仍持久化；CLAUDE_CODE_FORCE_SESSION_PERSISTENCE 可覆盖该排除规则。 |
 | entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | official-public-changelog-entry | Official changelog 2.1.332: the non-interactive first turn still waits up to two seconds for connecting MCP servers named by --allowedTools or an mcp_tool hook, even when CLAUDE_CODE_MCP_STARTUP_WAIT_MS is 0. This is a wait-floor rule for explicitly named/hook-provided servers and differs from the stream-json deferred-by-tool-search case, whose tools arrive on a later turn. |
+| entry_2_1_332_subagent_background_reply_missing_usage_model_id | Background or sub-agent final streamed reply missing token usage or model ID no longer reports a failed agent with lost result | official-changelog-derived | Official 2.1.332 changelog fix: sub-agents and background agents were reported as failed with the result never delivered when the final streamed reply omitted token usage or carried no model ID. This entry records the result-delivery condition and boundary; it does not model internal message serialization or wire-format internals. |
 
 ## Skill
 
@@ -4202,6 +4207,8 @@
 | doc_deep_link_vscode_editor_tab_handler | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window | official-doc-derived | 官方深链文档：VS Code 扩展自行注册 `vscode://anthropic.claude-code/open` 自定义 URL 处理程序；点击链接打开 Claude Code 编辑器标签页，而不是终端窗口。它与终端形态的 `claude-cli://` 方案并存，是不同的接入表面；具体参数以 VS Code 标签页启动文档为准。 |
 | doc_vscode_session_group_rightclick_one_group | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | official-doc-derived | 在会话列表右键某一会话，可新建分组、移入既有分组或从分组移除；每个会话在同一时间只归属于一个分组。 |
 | terminal_option_as_meta_macos | macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键） | official-doc-derived | 官方 terminal-config 文档：macOS 多数终端默认不把 Option 作为修饰键发送，Option+Enter 换行、Option+P 切换模型以及 Alt 编辑快捷键在开启终端的 Option-as-Meta/Option-as-Alt 设置前不生效。Apple Terminal 在 Settings > Profiles > Keyboard 勾选；iTerm2 将左右 Option 键映射为 Esc+；VS Code 添加 terminal.integrated.macOptionIsMeta: true。/terminal-setup 仅在 macOS 26 及更早版本开启该设置，并关闭配置文件提示音；屏幕阅读器模式保持提示音不变。 |
+| entry_2_1_332_vscode_run_command_subagent_background | VS Code: Run in background moves a running command or sub-agent to the background while work continues | official-changelog-derived | Official 2.1.332 changelog [VSCode] addition: a running command or sub-agent can be moved to the background with Run in background, and work continues there. Records the VS Code interaction surface; internal process isolation details are excluded. |
+| entry_2_1_332_config_cycling_settings_narrow_layout_paging | /config cycling settings show chevrons and step both ways; narrow terminals stack values under labels; PgUp/PgDn page the list | official-changelog-derived | Official 2.1.332 changelog improvement to /config: cycling settings show ‹ › and step both ways; narrow terminals stack each value under its label; PgUp/PgDn page the list. Records the terminal settings-menu interaction layout only. |
 
 ## Tool
 
@@ -4531,6 +4538,7 @@
 | tool_gemini_computer_use | Gemini Computer Use 浏览器/移动/桌面控制工具 | capability-derived | Computer Use 工具用于构建浏览器、移动端与桌面控制代理；模型通过截图观察屏幕并输出鼠标点击、键盘输入等 UI 动作，客户端运行时负责接收并执行这些动作。 |
 | tool_openai_tool_search | Responses Tool Search（按需检索并加载工具目录） | official-hosted-api-tool | 工具目录较大时，模型发起工具检索请求，匹配工具按需加载；Results 层以 ToolSearchCallItem 记录检索请求、ToolSearchOutputItem 记录加载结果，并与 Function Calling 及 MCP 工具目录衔接。 |
 | tool_adk_function_tool | ADK custom function tool | official-documentation-capability | ADK 自定义函数工具把 Python（或对应语言）函数包装为 FunctionTool；框架读取函数名、docstring、参数、类型提示与默认值生成工具 schema，供 LLM 理解并调用，用于接入专有数据库或定制业务逻辑。 |
+| tool_openai_image_generation | Agents SDK · Image Generation Tool（托管图像生成工具） | official-hosted-api-tool | OpenAI 托管工具之一，模型在代理运行中按提示词调用生成图像；由 OpenAI 服务器侧执行，与 Web Search、File Search、Code Interpreter 等同属 SDK 托管工具目录，底层对接 OpenAI Images API 模型服务。 |
 
 ## 关系清单
 
@@ -14466,6 +14474,25 @@
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK node retry policy and timeout | ADK framework exposes this documented workflow capability. |
 | ADK dynamic programmatic workflow | 归类为 | ADK dynamic programmatic workflow | TBox class membership; official public ADK documentation. |
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK dynamic programmatic workflow | ADK framework exposes this documented workflow capability. |
+| class:Session | 归类为 | Background or sub-agent final streamed reply missing token usage or model ID no longer reports a failed agent with lost result | Official TBox class membership edge. |
+| Background or sub-agent final streamed reply missing token usage or model ID no longer reports a failed agent with lost result | 集成 | SubagentHandback 子代理结果回交工具 | Official changelog 2.1.332: sub-agent/background-agent result delivery boundary. |
+| class:Surface | 归类为 | VS Code: Run in background moves a running command or sub-agent to the background while work continues | Official TBox class membership edge. |
+| VS Code: Run in background moves a running command or sub-agent to the background while work continues | 集成 | VS Code / Cursor 扩展 | Official changelog 2.1.332: VS Code background command/sub-agent action. |
+| class:Capability | 归类为 | Artifact database update can remove a single field instead of rewriting the whole document | Official TBox class membership edge. |
+| Artifact database update can remove a single field instead of rewriting the whole document | 集成 | Artifact 制品发布工具 | Official changelog 2.1.332: Artifact database partial-update capability. |
+| class:Surface | 归类为 | /config cycling settings show chevrons and step both ways; narrow terminals stack values under labels; PgUp/PgDn page the list | Official TBox class membership edge. |
+| /config cycling settings show chevrons and step both ways; narrow terminals stack values under labels; PgUp/PgDn page the list | 集成 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | Official changelog 2.1.332: /config menu cycling, narrow layout and paging. |
+| class:SecurityBoundary | 归类为 | Claude account sign-in also requests access to claude.ai plugins | Official TBox class membership edge. |
+| Claude account sign-in also requests access to claude.ai plugins | 受边界约束 | 插件市场 marketplace.json 目录仓库 | Official changelog 2.1.332: account sign-in plugin access scope boundary. |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Agents as Tools（代理作为可调用工具） |  |
+| Agents SDK · Agents as Tools（代理作为可调用工具） | 集成 | Agents SDK · Handoffs（代理任务委派） |  |
+| Agents SDK · Agents as Tools（代理作为可调用工具） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） |  |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） |  |
+| Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） |  |
+| Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 集成 | OpenAI Chat Completions Compatible Format |  |
+| Agents SDK · Image Generation Tool（托管图像生成工具） | 暴露能力 | OpenAI Agents SDK |  |
+| Agents SDK · Image Generation Tool（托管图像生成工具） | 集成 | OpenAI Responses Compatible Format |  |
+| Agents SDK · Image Generation Tool（托管图像生成工具） | 集成 | OpenAI Images API（图像生成 / 编辑 / 变体接入面） |  |
 
 ## 边界规则
 
