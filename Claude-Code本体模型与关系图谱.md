@@ -4862,6 +4862,9 @@
 | repo_qwen3_embedding_github | 仓库/分发制品 | QwenLM/Qwen3-Embedding Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Embedding 是 Qwen3 嵌入向量（Embedding）与文本重排（Rerank）模型系列的官方 GitHub 仓库；与本体中 Qwen Embedding & Rerank 家族条目关联，托管嵌入服务走 Model Studio / DashScope。 |
 | repo_qwen3_asr_github | 仓库/分发制品 | QwenLM/Qwen3-ASR Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-ASR 是 Qwen3 开源自动语音识别（ASR）模型系列的官方 GitHub 仓库；与本体中 Qwen-Audio 语音模型家族条目关联。 |
 | repo_qwen25_omni_github | 仓库/分发制品 | QwenLM/Qwen2.5-Omni Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Omni 是 Qwen2.5-Omni 端到端多模态模型的官方 GitHub 仓库，支持文本、音频、图像理解与语音输出；与本体中 Qwen Omni 家族条目关联。 |
+| doc_ghes_admin_owner_app_manifest_guided_or_manual_setup | CI/自动化集成 | GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | official-public-docs-derived | 官方 GHES 接入流程：连接实例须为 Claude 组织 Owner 或 Primary Owner，并具备在 GHES 上创建 GitHub App 的权限。引导式安装从 Organization settings > Git providers 发起，填写至多 20 字符显示名与 GHES 主机名（可选私钥 CA 证书），浏览器跳转 GHES 按预填 manifest 一键创建 GitHub App，凭据自动保存；随后在 GHES App 页面把 App 安装到所需仓库或组织。网络阻断跳转流时改用手动安装：在 GHES 自建 GitHub App（沿用同一套权限与订阅事件），表单录入显示名、主机名与端口、App ID、client ID、client secret、webhook secret、私钥及可选 CA 证书与只读副本主机名；保存后 Claude 生成 webhook URL，复制回填到 GHES App 的 webhook 设置并使用同一 webhook secret。 |
+| doc_ghes_marketplace_credential_surface_boundary | 安全与许可边界 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | official-public-docs-derived | GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。 |
+| doc_settings_precedence_single_value_highest_lists_merge | 核心能力 | 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | official-public-docs-derived | 官方设置文档区分两类键在优先级栈中的合并行为：单值键（例如 model）取优先级最高层级的取值；列表键（例如 permissions.allow）跨各设置文件合并而非相互覆盖。层级自高向低包含托管设置、--settings 命令行参数、.claude/settings.local.json、.claude/settings.json 与 ~/.claude/settings.json；多数编辑对运行中会话生效。边界上 CLAUDE.md 属于模型解读的项目指引，settings.json 中的权限规则与 hook 由宿主强制执行。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14512,6 +14515,11 @@
 | QwenLM/Qwen3-ASR Official GitHub Repository | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
 | Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen2.5-Omni Official GitHub Repository |  |
 | QwenLM/Qwen2.5-Omni Official GitHub Repository | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) |  |
+| GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | official docs: GHES admin setup anchored to GHES feature support matrix |
+| GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | 集成 | GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation | official docs: guided/manual setup reuses the documented GHES App permissions and events |
+| GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | official docs: GHES marketplace boundary anchored to GHES feature support matrix |
+| GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 集成 | Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory | official docs: marketplace host source classification alongside GHES credential boundary |
+| 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | official docs: precedence merge rules anchored to settings precedence grouping |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

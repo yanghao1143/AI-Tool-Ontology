@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4841** 个实例、**9645** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4844** 个实例、**9650** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -525,6 +525,7 @@
 | doc_action_troubleshooting_not_responding | Action 不响应 @claude 命令排查清单 | unlicensed-documentation | 官方排障项：确认 GitHub App 已安装到仓库、workflow 已启用、API key 或 OAuth token 已写入仓库 secrets、评论中 @claude 为完整单词（非 /claude 或 @claude-bot）、评论用户具备写权限。属排障知识条目，不收录内部错误码。 |
 | doc_action_troubleshooting_ci_not_running | Claude 提交未触发 CI 排查边界 | unlicensed-documentation | 官方排障方向：Claude 自身产生的提交未触发 workflow 时，检查触发事件对机器人/应用提交的过滤规则与 workflow 配置；仅记录文档公开的排查主题，不推断未公开的内部调度机制。 |
 | doc_action_beta_migration_direct_prompt_field | beta 升级：direct_prompt 迁移至 prompt 字段 | unlicensed-documentation | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
+| doc_ghes_admin_owner_app_manifest_guided_or_manual_setup | GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | official-public-docs-derived | 官方 GHES 接入流程：连接实例须为 Claude 组织 Owner 或 Primary Owner，并具备在 GHES 上创建 GitHub App 的权限。引导式安装从 Organization settings > Git providers 发起，填写至多 20 字符显示名与 GHES 主机名（可选私钥 CA 证书），浏览器跳转 GHES 按预填 manifest 一键创建 GitHub App，凭据自动保存；随后在 GHES App 页面把 App 安装到所需仓库或组织。网络阻断跳转流时改用手动安装：在 GHES 自建 GitHub App（沿用同一套权限与订阅事件），表单录入显示名、主机名与端口、App ID、client ID、client secret、webhook secret、私钥及可选 CA 证书与只读副本主机名；保存后 Claude 生成 webhook URL，复制回填到 GHES App 的 webhook 设置并使用同一 webhook secret。 |
 
 ## 核心能力
 
@@ -2381,6 +2382,7 @@
 | doc_chrome_install_prompt_choices | Chrome 扩展安装提示三选项（Install extension / Not now / Don't ask again） | official-public-docs-derived | 交互会话未检测到扩展时弹出 “Claude wants to use your browser” 提示，每会话至多一次：Install extension 打开扩展安装页并引导设置，连接后在同会话启用浏览器工具；Not now 不带浏览器工具继续，后续会话可再问；Don't ask again 停止提示，仍可经 /chrome 设置。组织经 deniedMcpServers 阻断 claude-in-chrome，或 managed-mcp.json 未放行 Chrome 时，提示不出现。 |
 | doc_chrome_browser_compatibility | Chrome 集成浏览器兼容范围（Chrome / Edge / 其他 Chromium） | official-public-docs-derived | 集成支持 Google Chrome 与 Microsoft Edge；也能检测扩展并在 Brave、Arc、Vivaldi、Opera 等其他 Chromium 系浏览器中建立连接；官方未列入兼容范围的浏览器不受支持。 |
 | cap_openai_structured_outputs | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | official-hosted-api-tool | Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。 |
+| doc_settings_precedence_single_value_highest_lists_merge | 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | official-public-docs-derived | 官方设置文档区分两类键在优先级栈中的合并行为：单值键（例如 model）取优先级最高层级的取值；列表键（例如 permissions.allow）跨各设置文件合并而非相互覆盖。层级自高向低包含托管设置、--settings 命令行参数、.claude/settings.local.json、.claude/settings.json 与 ~/.claude/settings.json；多数编辑对运行中会话生效。边界上 CLAUDE.md 属于模型解读的项目指引，settings.json 中的权限规则与 hook 由宿主强制执行。 |
 
 ## 安全与许可边界
 
@@ -2721,6 +2723,7 @@
 | doc_desktop_linux_beta_excluded_features_boundary | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | official-public-docs-derived | 官方列出的 Linux beta 尚未提供范围：Computer Use 应用与屏幕控制不可用；语音输入 Dictation 不在 Linux 桌面应用提供，应改用 CLI 语音听写；Quick Entry 全局快捷键在 X11 可用，原生 Wayland 上需要桌面环境的 GlobalShortcuts 门户；Fedora 与 RHEL 不在支持范围内，当前仅支持 Debian 系。未覆盖场景由 CLI 承担：CLI 运行同一 Claude Code 引擎并支持更广泛的 Linux 发行版。 |
 | doc_chrome_file_upload_boundary | Chrome 文件上传边界（大小 / 硬链接 / 凭证文件名） | official-public-docs-derived | 浏览器动作上传本地文件须会话允许读取该文件，拒绝 Read 的权限规则同时阻断上传；单次上传合计不超过 10 MB；拒绝含多个硬链接的文件（常见于 node_modules 等包管理器存储），需复制副本再上传；拒绝名称或目录属于凭证存放位置的文件（.env、.pem、.key、.ssh 等）；该凭证文件名拒绝规则需 Claude Code v2.1.293 或更高版本。 |
 | doc_channels_preview_provider_auth_runtime_boundary | Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | official-public-docs-derived | Channels 处于 research preview：须经 claude.ai 登录或 Console API key 的 Anthropic 认证；Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 上不可用；Team 与 Enterprise 组织须管理员在组织层显式启用。每个频道以插件形式安装并自带凭证，预览内置 Telegram、Discord、iMessage，插件运行依赖 Bun。事件仅在会话打开期间到达；双向回复在终端只显示工具调用与发送确认，回复文本出现在对方平台。 |
+| doc_ghes_marketplace_credential_surface_boundary | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | official-public-docs-derived | GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。 |
 
 ## 模型与托管服务
 
@@ -14083,6 +14086,11 @@
 | QwenLM/Qwen3-ASR Official GitHub Repository | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen2.5-Omni Official GitHub Repository |  |
 | QwenLM/Qwen2.5-Omni Official GitHub Repository | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) |  |
+| GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | official docs: GHES admin setup anchored to GHES feature support matrix |
+| GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | 集成 | GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation | official docs: guided/manual setup reuses the documented GHES App permissions and events |
+| GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | official docs: GHES marketplace boundary anchored to GHES feature support matrix |
+| GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 集成 | Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory | official docs: marketplace host source classification alongside GHES credential boundary |
+| 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | official docs: precedence merge rules anchored to settings precedence grouping |
 
 ## 边界规则
 

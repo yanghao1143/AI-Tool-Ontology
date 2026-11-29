@@ -67000,6 +67000,49 @@
         "license_spdx_metadata": "Apache-2.0",
         "region": "international"
       }
+    },
+    {
+      "id": "doc_ghes_admin_owner_app_manifest_guided_or_manual_setup",
+      "class": "CIIntegration",
+      "label": "GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 GHES 接入流程：连接实例须为 Claude 组织 Owner 或 Primary Owner，并具备在 GHES 上创建 GitHub App 的权限。引导式安装从 Organization settings > Git providers 发起，填写至多 20 字符显示名与 GHES 主机名（可选私钥 CA 证书），浏览器跳转 GHES 按预填 manifest 一键创建 GitHub App，凭据自动保存；随后在 GHES App 页面把 App 安装到所需仓库或组织。网络阻断跳转流时改用手动安装：在 GHES 自建 GitHub App（沿用同一套权限与订阅事件），表单录入显示名、主机名与端口、App ID、client ID、client secret、webhook secret、私钥及可选 CA 证书与只读副本主机名；保存后 Claude 生成 webhook URL，复制回填到 GHES App 的 webhook 设置并使用同一 webhook secret。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-enterprise-server.md"
+      ],
+      "attributes": {
+        "area": "github-enterprise-server",
+        "doc_key": "admin-owner-app-manifest-guided-or-manual-setup"
+      }
+    },
+    {
+      "id": "doc_ghes_marketplace_credential_surface_boundary",
+      "class": "SecurityBoundary",
+      "label": "GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠）",
+      "license_status": "official-public-docs-derived",
+      "summary": "GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-enterprise-server.md"
+      ],
+      "attributes": {
+        "area": "github-enterprise-server",
+        "doc_key": "marketplace-credential-per-surface-boundary"
+      }
+    },
+    {
+      "id": "doc_settings_precedence_single_value_highest_lists_merge",
+      "class": "Capability",
+      "label": "设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow）",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方设置文档区分两类键在优先级栈中的合并行为：单值键（例如 model）取优先级最高层级的取值；列表键（例如 permissions.allow）跨各设置文件合并而非相互覆盖。层级自高向低包含托管设置、--settings 命令行参数、.claude/settings.local.json、.claude/settings.json 与 ~/.claude/settings.json；多数编辑对运行中会话生效。边界上 CLAUDE.md 属于模型解读的项目指引，settings.json 中的权限规则与 hook 由宿主强制执行。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings.md",
+        "https://code.claude.com/docs/en/claude-directory.md"
+      ],
+      "attributes": {
+        "area": "settings",
+        "doc_key": "precedence-single-value-highest-lists-merge"
+      }
     }
   ],
   "relations": [
@@ -153814,6 +153857,51 @@
       "target_id": "model_qwen_omni_family",
       "target_label": "Qwen Omni Multimodal Model Family (Text / Image / Audio / Video)",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_ghes_admin_owner_app_manifest_guided_or_manual_setup",
+      "source_label": "GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_ghes_feature_support_matrix",
+      "target_label": "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported",
+      "channel_or_note": "official docs: GHES admin setup anchored to GHES feature support matrix"
+    },
+    {
+      "source_id": "doc_ghes_admin_owner_app_manifest_guided_or_manual_setup",
+      "source_label": "GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_ghes_github_app_permissions_events",
+      "target_label": "GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation",
+      "channel_or_note": "official docs: guided/manual setup reuses the documented GHES App permissions and events"
+    },
+    {
+      "source_id": "doc_ghes_marketplace_credential_surface_boundary",
+      "source_label": "GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_ghes_feature_support_matrix",
+      "target_label": "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported",
+      "channel_or_note": "official docs: GHES marketplace boundary anchored to GHES feature support matrix"
+    },
+    {
+      "source_id": "doc_ghes_marketplace_credential_surface_boundary",
+      "source_label": "GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_marketplace_host_source_git_url_json_directory",
+      "target_label": "Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory",
+      "channel_or_note": "official docs: marketplace host source classification alongside GHES credential boundary"
+    },
+    {
+      "source_id": "doc_settings_precedence_single_value_highest_lists_merge",
+      "source_label": "设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "settings_precedence",
+      "target_label": "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）",
+      "channel_or_note": "official docs: precedence merge rules anchored to settings precedence grouping"
     }
   ],
   "boundaries": [

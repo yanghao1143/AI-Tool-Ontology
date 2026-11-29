@@ -4291,15 +4291,28 @@ cc:doc_gcp_anthropic_managed_model_service a cc:ModelService ;
     cc:rel_integrates_with cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/claude-models-on-google-cloud-anthropic-managed" .
 
-cc:doc_ghes_github_app_permissions_events a cc:CIIntegration ;
-    rdfs:label "GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation" ;
-    rdfs:comment "Official GHES reference: the guided setup generates a GitHub App manifest; its configured permissions and subscribed webhook events together cover cloud sessions, Code Review, Claude Security and plugin marketplaces, including repository hooks read/write for marketplace webhooks when Sync automatically is on. GitHub applies a manifest only when the app is created: an app created from an earlier manifest keeps its permissions and events until a GitHub owner approves the new permissions on each installation. Missing permissions must be added in the app's settings on the GHES instance. The entry records this documented manifest lifetime and approval boundary." ;
-    cc:attribute_concept "ghes-app-permissions" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "github-enterprise-server" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_ghes_feature_support_matrix ;
+cc:doc_ghes_admin_owner_app_manifest_guided_or_manual_setup a cc:CIIntegration ;
+    rdfs:label "GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程" ;
+    rdfs:comment "官方 GHES 接入流程：连接实例须为 Claude 组织 Owner 或 Primary Owner，并具备在 GHES 上创建 GitHub App 的权限。引导式安装从 Organization settings > Git providers 发起，填写至多 20 字符显示名与 GHES 主机名（可选私钥 CA 证书），浏览器跳转 GHES 按预填 manifest 一键创建 GitHub App，凭据自动保存；随后在 GHES App 页面把 App 安装到所需仓库或组织。网络阻断跳转流时改用手动安装：在 GHES 自建 GitHub App（沿用同一套权限与订阅事件），表单录入显示名、主机名与端口、App ID、client ID、client secret、webhook secret、私钥及可选 CA 证书与只读副本主机名；保存后 Claude 生成 webhook URL，复制回填到 GHES App 的 webhook 设置并使用同一 webhook secret。" ;
+    cc:attribute_area "github-enterprise-server" ;
+    cc:attribute_doc_key "admin-owner-app-manifest-guided-or-manual-setup" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: GHES admin setup anchored to GHES feature support matrix",
+        "official docs: guided/manual setup reuses the documented GHES App permissions and events" ;
+    cc:rel_integrates_with cc:doc_ghes_feature_support_matrix,
+        cc:doc_ghes_github_app_permissions_events ;
+    cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
+
+cc:doc_ghes_marketplace_credential_surface_boundary a cc:SecurityBoundary ;
+    rdfs:label "GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠）" ;
+    rdfs:comment "GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。" ;
+    cc:attribute_area "github-enterprise-server" ;
+    cc:attribute_doc_key "marketplace-credential-per-surface-boundary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: GHES marketplace boundary anchored to GHES feature support matrix",
+        "official docs: marketplace host source classification alongside GHES credential boundary" ;
+    cc:rel_integrates_with cc:doc_ghes_feature_support_matrix,
+        cc:doc_marketplace_host_source_git_url_json_directory ;
     cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
 
 cc:doc_gitlab_agent_platform_workload_identity a cc:CIIntegration ;
@@ -4938,15 +4951,6 @@ cc:doc_marketplace_host_size_timeout_redirect_security_boundary a cc:SecurityBou
     cc:licenseStatus "official-doc-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:plugin_marketplace ;
-    cc:source "https://code.claude.com/docs/en/plugins/host-marketplace.md" .
-
-cc:doc_marketplace_host_source_git_url_json_directory a cc:IntegrationArtifact ;
-    rdfs:label "Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory" ;
-    rdfs:comment "官方市场托管文档：市场可托管为 GitHub 仓库、GitLab/Bitbucket/GitHub Enterprise Server 的 Git URL、HTTPS 托管的 marketplace.json URL，或共享文件系统目录。GitHub 源与私有仓库需要 git 及对应访问；URL 市场需要 HTTPS 访问；目录源只需路径读权限。" ;
-    cc:attribute_sources "['GitHub repository', 'Git host URL', 'hosted marketplace.json', 'shared filesystem directory']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/plugins/host-marketplace.md" .
 
 cc:doc_marketplace_reserved_names_and_spelling_boundary a cc:SecurityBoundary ;
@@ -9071,6 +9075,17 @@ cc:doc_settings_mid_session_reload_boundary a cc:PermissionBoundary ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_settings_broken_file_error_warning_modes ;
     cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:doc_settings_precedence_single_value_highest_lists_merge a cc:Capability ;
+    rdfs:label "设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow）" ;
+    rdfs:comment "官方设置文档区分两类键在优先级栈中的合并行为：单值键（例如 model）取优先级最高层级的取值；列表键（例如 permissions.allow）跨各设置文件合并而非相互覆盖。层级自高向低包含托管设置、--settings 命令行参数、.claude/settings.local.json、.claude/settings.json 与 ~/.claude/settings.json；多数编辑对运行中会话生效。边界上 CLAUDE.md 属于模型解读的项目指引，settings.json 中的权限规则与 hook 由宿主强制执行。" ;
+    cc:attribute_area "settings" ;
+    cc:attribute_doc_key "precedence-single-value-highest-lists-merge" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: precedence merge rules anchored to settings precedence grouping" ;
+    cc:rel_integrates_with cc:settings_precedence ;
+    cc:source "https://code.claude.com/docs/en/claude-directory.md",
+        "https://code.claude.com/docs/en/settings.md" .
 
 cc:doc_settings_scope_files_comparison a cc:Capability ;
     rdfs:label "设置文件作用域比较（机器/队友/云会话/项目）" ;
@@ -34728,17 +34743,15 @@ cc:doc_gateway_upstream_static_headers a cc:Capability ;
     cc:rel_constrained_by cc:doc_gateway_telemetry_forward_to_destination ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
-cc:doc_ghes_feature_support_matrix a cc:CIIntegration ;
-    rdfs:label "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported" ;
-    rdfs:comment "Official GHES reference: supported on GitHub Enterprise Server are cloud sessions, automated Code Review, Claude Security (Enterprise public beta), Teleport sessions between cloud and terminal, plugin marketplaces hosted on the instance, and GitHub Actions (manual workflow setup; /install-github-app is github.com only). Contribution metrics require repositories hosted on github.com and are not supported; the GitHub MCP server does not work with GHES instances, where the gh CLI configured for the GHES host is the documented local alternative. The entry records the documented matrix rows and the MCP substitute boundary." ;
-    cc:attribute_concept "ghes-support-matrix" ;
+cc:doc_ghes_github_app_permissions_events a cc:CIIntegration ;
+    rdfs:label "GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation" ;
+    rdfs:comment "Official GHES reference: the guided setup generates a GitHub App manifest; its configured permissions and subscribed webhook events together cover cloud sessions, Code Review, Claude Security and plugin marketplaces, including repository hooks read/write for marketplace webhooks when Sync automatically is on. GitHub applies a manifest only when the app is created: an app created from an earlier manifest keeps its permissions and events until a GitHub owner approves the new permissions on each installation. Missing permissions must be added in the app's settings on the GHES instance. The entry records this documented manifest lifetime and approval boundary." ;
+    cc:attribute_concept "ghes-app-permissions" ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_page "github-enterprise-server" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "",
-        "changelog 2.1.281 entry; anchored to existing doc_ghes_feature_support_matrix" ;
-    cc:rel_integrates_with cc:claude_code_action,
-        cc:entry_2_1_281_web_ghes_gh_token_auto_renew_8h ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_ghes_feature_support_matrix ;
     cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
 
 cc:doc_gitlab_mr_issue_project_aware_behavior a cc:CIIntegration ;
@@ -35019,6 +35032,15 @@ cc:doc_marketplace_host_private_access_company_rollout_size_limits a cc:Integrat
     cc:attribute_documentation_status "official public documentation" ;
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/host-marketplace.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/plugins/host-marketplace.md" .
+
+cc:doc_marketplace_host_source_git_url_json_directory a cc:IntegrationArtifact ;
+    rdfs:label "Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory" ;
+    rdfs:comment "官方市场托管文档：市场可托管为 GitHub 仓库、GitLab/Bitbucket/GitHub Enterprise Server 的 Git URL、HTTPS 托管的 marketplace.json URL，或共享文件系统目录。GitHub 源与私有仓库需要 git 及对应访问；URL 市场需要 HTTPS 访问；目录源只需路径读权限。" ;
+    cc:attribute_sources "['GitHub repository', 'Git host URL', 'hosted marketplace.json', 'shared filesystem directory']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/plugins/host-marketplace.md" .
 
 cc:doc_mcp_approved_catalog_managed_only a cc:PermissionBoundary ;
@@ -43885,6 +43907,19 @@ cc:doc_gateway_telemetry_forward_to_destination a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md",
         "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
 
+cc:doc_ghes_feature_support_matrix a cc:CIIntegration ;
+    rdfs:label "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported" ;
+    rdfs:comment "Official GHES reference: supported on GitHub Enterprise Server are cloud sessions, automated Code Review, Claude Security (Enterprise public beta), Teleport sessions between cloud and terminal, plugin marketplaces hosted on the instance, and GitHub Actions (manual workflow setup; /install-github-app is github.com only). Contribution metrics require repositories hosted on github.com and are not supported; the GitHub MCP server does not work with GHES instances, where the gh CLI configured for the GHES host is the documented local alternative. The entry records the documented matrix rows and the MCP substitute boundary." ;
+    cc:attribute_concept "ghes-support-matrix" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "github-enterprise-server" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing doc_ghes_feature_support_matrix" ;
+    cc:rel_integrates_with cc:claude_code_action,
+        cc:entry_2_1_281_web_ghes_gh_token_auto_renew_8h ;
+    cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
+
 cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     rdfs:label "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）" ;
     rdfs:comment "Claude GitHub App 为 Action、Code Review 与云端 PR 自动修复共用；权限集统一覆盖这些特性，不能把 Action 所需权限推断为每个特性单独申请。" ;
@@ -48033,6 +48068,7 @@ cc:CIIntegration a owl:Class ;
         cc:doc_approvals_troubleshooting_flow,
         cc:doc_claude_approvals_check,
         cc:doc_code_review_troubleshooting_flow,
+        cc:doc_ghes_admin_owner_app_manifest_guided_or_manual_setup,
         cc:doc_ghes_feature_support_matrix,
         cc:doc_ghes_github_app_permissions_events,
         cc:doc_github_app_shared_permissions,
@@ -49775,6 +49811,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_gateway_no_non_claude_model_route,
         cc:doc_gateway_provider_credential_shared_org,
         cc:doc_gateway_subscription_separate_configuration_boundary,
+        cc:doc_ghes_marketplace_credential_surface_boundary,
         cc:doc_hook_command_runs_full_user_permissions_disclaimer,
         cc:doc_hook_disable_all_hooks_managed_hierarchy,
         cc:doc_jetbrains_ide_mcp_server_transport_auth,
@@ -50875,6 +50912,7 @@ cc:Capability a owl:Class ;
         cc:doc_settings_broken_headless_run_skip,
         cc:doc_settings_list_keys_merge_across_scopes,
         cc:doc_settings_list_keys_merge_not_override,
+        cc:doc_settings_precedence_single_value_highest_lists_merge,
         cc:doc_settings_scope_files_comparison,
         cc:doc_setup_system_requirements,
         cc:doc_setup_uninstall_and_config_removal_paths,
