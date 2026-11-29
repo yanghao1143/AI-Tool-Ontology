@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>3149</strong> 个实例、<strong>5369</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>3159</strong> 个实例、<strong>5379</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -3170,6 +3170,18 @@
 <td>GitHub Action provider inputs use_bedrock / use_vertex / use_foundry; OIDC short-lived credentials, no long-lived cloud secret in the repository</td>
 <td>official-public-documentation-entry</td>
 <td>Official GitHub Actions cloud-provider reference: to route inference through the caller's cloud account, the Action provider input selects use_bedrock: true, use_vertex: true, or use_foundry: true. The workflow authenticates with the GitHub-issued OIDC token, so no long-lived cloud credential is stored in the repository. AWS trusts a GitHub OIDC provider at https://token.actions.githubusercontent.com with audience sts.amazonaws.com; GCP uses a Workload Identity Pool with a GitHub OIDC provider and a repository attribute condition; Azure uses an Entra application with a federated credential for the repository. The workflow needs the id-token: write permission to issue the OIDC token. The entry records the documented input and trust-federation boundary only.</td>
+</tr>
+<tr>
+<td>doc_approvals_classifier_outputs_and_definition_dir</td>
+<td>Custom classifier <code>def.yml</code> <code>outputs</code> answer list under <code>.claude/classifiers/&lt;name&gt;/</code></td>
+<td>official-public-docs-derived</td>
+<td>自定义分类器定义文件 <code>def.yml</code> 位于仓库 <code>.claude/classifiers/&lt;name&gt;/</code>；<code>prompt</code> 给出模型问题，<code>outputs</code> 列出模型可选答案（如 <code>risk</code> 的 <code>[low, medium, high]</code>），另可设 <code>inputs</code>、<code>tools</code>、<code>budget</code>；规则条件以 <code>repo/&lt;name&gt;</code> 引用分类器答案。</td>
+</tr>
+<tr>
+<td>doc_approvals_builtin_code_review_classifier</td>
+<td>Built-in <code>claude/code_review</code> classifier answers <code>pass</code>/<code>fail</code> with <code>.severity</code> level</td>
+<td>official-public-docs-derived</td>
+<td>Approvals 内置分类器 <code>claude/code_review</code> 告知规则 Code Review 是否通过：无未解决 Important finding 为 <code>pass</code>，否则 <code>fail</code>；<code>claude/code_review.severity</code> 给出 <code>none</code>、<code>minimal</code> 或 <code>high</code>。规则条件如 <code>claude/code_review = pass</code>；与内置 <code>claude/diff</code> 分类器并列。</td>
 </tr>
 </tbody>
 </table>
@@ -10006,6 +10018,30 @@
 <td>official-public-docs-derived</td>
 <td>Official Mods API documentation: $.mcp.call invokes a tool on a connected MCP server from inside a Mod. Like $.tool.call it can skip permission rules, permission prompts, a hook's ask and the auto-mode classifier by default under the guard boundary documented in admin.md. Records the documented namespace method and permission-skip boundary only; server connection details stay with existing MCP entries.</td>
 </tr>
+<tr>
+<td>glossary_agentic_coding</td>
+<td>Agentic coding: AI reads files, runs commands and makes changes autonomously</td>
+<td>official-public-docs-derived</td>
+<td>术语表定义：agentic coding 是 AI 可读取文件、执行命令并自主修改代码的工作流，区别于只回复文本、需用户自行应用的聊天助手；Claude Code 因具备可行动工具而是 agentic。</td>
+</tr>
+<tr>
+<td>doc_mod_session_send_action</td>
+<td>Mod <code>$.session.send({ to, text })</code> delivers a message via the SendMessage delivery channel</td>
+<td>official-public-docs-derived</td>
+<td>Mod 可调用 <code>$.session.send({ to, text })</code> 向另一会话（<code>{ sessionId }</code>）、子代理或队友（<code>{ agentId }</code>）或来信回复地址发送纯文本；投递通道与 SendMessage 工具相同。消息入队即 resolve <code>{ isDelivered: true }</code>；未投递时 resolve <code>{ isDelivered: false, reason }</code>。</td>
+</tr>
+<tr>
+<td>doc_mod_ui_status_toast_log_notify_surfaces</td>
+<td>Mod background-job display surfaces: <code>$.ui.status</code>, <code>$.ui.toast</code>, <code>$.ui.log</code>, <code>$.ui.notify</code></td>
+<td>official-public-docs-derived</td>
+<td>后台任务可在不启动回合的情况下展示文本：<code>$.ui.status</code> 提示行常驻提示下方；<code>$.ui.toast</code> 几秒后消失；<code>$.ui.log</code> 写入 transcript 的暗色行且 Claude 不读取；<code>$.ui.notify</code> 按 <code>preferredNotifChannel</code> 设置发出终端通知。<code>isSent: true</code> 仅表示已发出，终端不回报用户是否看到。</td>
+</tr>
+<tr>
+<td>cli_cmd_agents_not_claude_agents</td>
+<td><code>/agents</code> prints subagent file-location notice; separate from the <code>claude agents</code> agent-view CLI</td>
+<td>official-public-docs-derived</td>
+<td><code>/agents</code> 命令打印提示：请 Claude 创建或管理子代理，或直接编辑 <code>.claude/agents/</code>、<code>~/.claude/agents/</code>；v2.1.197 及更早版本曾打开交互式子代理配置界面。名称相似但 <code>/agents</code> 与 <code>claude agents</code>（agent view CLI）相互独立。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -11554,6 +11590,18 @@
 <td>Built-in guard <code>sec-default@builtin</code> (listed as <code>cc-plugin-sec-default</code>): policy Mod loaded ahead of every user Mod; fail-closed</td>
 <td>official-public-docs-derived</td>
 <td>Official Manage-mods admin documentation: Claude Code loads a built-in Mod named sec-default@builtin ahead of every Mod a user installs; users cannot turn it off, and /plugin plus the debug log list it as cc-plugin-sec-default. It loads when the machine has managed settings or a managed-mcp.json file, or the session runs on Team/Enterprise /login credentials; API-key, Bedrock, Vertex and Foundry sessions load it only on a machine with managed settings or managed-mcp.json, and a long-lived CLAUDE_CODE_OAUTH_TOKEN session does not count as that login. The guard fails closed: if it cannot read managed settings it refuses every user Mod at load; if it cannot check deny rules for a call a user Mod approved, it refuses the call. Records the documented load-trigger and fail-closed boundary only; the guard source is public in the mods/sec-default directory of the Claude Code repository.</td>
+</tr>
+<tr>
+<td>doc_mod_refused_call_result_shapes_per_method</td>
+<td>Refused Mod call result shapes: <code>{ drop }</code>, reject, <code>{ deny }</code>, <code>{ isDelivered: false, reason }</code></td>
+<td>official-public-docs-derived</td>
+<td>中断或限额后被拒调用的返回形态按方法区分：<code>$.prompt.submit</code> 返回 <code>{ drop: '&lt;reason&gt;' }</code>；<code>$.command.run</code> reject（消息以 reason 结尾）；<code>$.agent.spawn</code> 返回 <code>{ deny: '&lt;reason&gt;' }</code>；<code>$.session.send</code> 返回 <code>{ isDelivered: false, reason }</code>；后台类工具（Bash run_in_background、Monitor、CronCreate）经 <code>$.tool.call</code> 返回 <code>{ deny: ... }</code>。拒绝原因四类：达到 <code>--max-turns</code>、超过 <code>--max-budget-usd</code>、host 结束输入、会话停止后无新输入。</td>
+</tr>
+<tr>
+<td>doc_mod_interrupt_background_work_fate_table</td>
+<td>Post-interruption background work fate: queued work dropped; cron/monitor/subagent notice wait for next input</td>
+<td>official-public-docs-derived</td>
+<td>用户停止回合后，Mod 已启动的后台工作命运：排队中的 prompt/command 被丢弃；CronCreate 一次性任务到点不起回合、待下次输入后运行；循环任务丢失该次运行但保留调度；monitor 在运行期间抛出的事件被丢弃；已 spawn 子代理的完成通知等待下次输入后到达；前台命令若在超时前被 Stop，按超时停止而非转入后台。</td>
 </tr>
 </tbody>
 </table>
@@ -13371,6 +13419,12 @@
 <td>SPEC.md specification file produced by interview workflow and referenced for review</td>
 <td>configuration-documentation</td>
 <td>Official best-practices workflow: Claude can interview the user until answers form a spec, then write it to SPEC.md. Once SPEC.md exists, a fresh session builds from the written definition of done; a reviewer can compare the rate-limiter diff against SPEC.md, verify requirements and edge-case tests, and report correctness gaps while skipping style. The entry records the documented repository specification file, not an internal memory format.</td>
+</tr>
+<tr>
+<td>glossary_claude_directory</td>
+<td>.claude directory: project-scoped settings, hooks, skills, subagents, rules and auto memory</td>
+<td>official-public-docs-derived</td>
+<td>术语表定义：项目根 <code>.claude/</code> 目录存放 Claude Code 读取的项目级配置——settings、hooks、skills、subagents、rules 与 auto memory；用户级默认配置位于 <code>~/.claude/</code>。</td>
 </tr>
 </tbody>
 </table>
@@ -17955,6 +18009,12 @@
 <td><code>claude plugin validate &lt;dir&gt;</code>: offline audit of a Mod's hooks: and calls: lines; default matcher key <code>plugin</code></td>
 <td>official-public-docs-derived</td>
 <td>Official admin documentation: claude plugin validate runs on a plugin directory without executing it. Output hooks: lines list the events the Mod receives; calls: lines list the mods API methods its code calls. A <code>default matcher key: plugin</code> note means the preceding hook skips other Mods' controls and drawings. Claude Code refuses to load a Mod that uses the mods API in a way this command cannot read. v2.1.323 or later wraps long manifests onto continuation lines.</td>
+</tr>
+<tr>
+<td>cli_cmd_subtask_forked_subagent</td>
+<td><code>/subtask &lt;task&gt;</code> spawns a forked subagent inheriting the full conversation</td>
+<td>official-public-docs-derived</td>
+<td><code>/subtask</code> 启动继承完整对话历史的 fork 子代理（后台运行、结果完成后回到本会话）；与复制整个会话到独立后台会话的 <code>/fork</code> 不同。agent view 关闭时 <code>/subtask</code> 不可用，<code>/fork</code> 改为启动 fork 子代理。</td>
 </tr>
 </tbody>
 </table>
@@ -50182,6 +50242,66 @@
 <td>集成</td>
 <td>Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth</td>
 <td>Helper timing and failure boundary sits inside the documented credential resolution order anchor.</td>
+</tr>
+<tr>
+<td>Agentic coding: AI reads files, runs commands and makes changes autonomously</td>
+<td>依赖</td>
+<td>Agentic harness: tools, context management and execution environment around the model</td>
+<td>Agentic coding definition mounts on the existing agentic harness glossary anchor.</td>
+</tr>
+<tr>
+<td>.claude directory: project-scoped settings, hooks, skills, subagents, rules and auto memory</td>
+<td>集成</td>
+<td>.claude/rules/ 模块化规则文件目录</td>
+<td>The .claude configuration directory contains the existing rules-directory anchor.</td>
+</tr>
+<tr>
+<td>Mod <code>$.session.send({ to, text })</code> delivers a message via the SendMessage delivery channel</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>session.send delivery attaches to the existing Mod session messages/usage API anchor.</td>
+</tr>
+<tr>
+<td>Mod background-job display surfaces: <code>$.ui.status</code>, <code>$.ui.toast</code>, <code>$.ui.log</code>, <code>$.ui.notify</code></td>
+<td>集成</td>
+<td>Mod background job $.prompt.submit starts a new idle session turn</td>
+<td>UI display surfaces belong with the existing Mod background-job anchor.</td>
+</tr>
+<tr>
+<td>Refused Mod call result shapes: <code>{ drop }</code>, reject, <code>{ deny }</code>, <code>{ isDelivered: false, reason }</code></td>
+<td>受边界约束</td>
+<td>Mod post-interruption queued prompt/command drop boundary</td>
+<td>Refusal result shapes are mounted on the existing Mod interruption drop boundary anchor.</td>
+</tr>
+<tr>
+<td>Post-interruption background work fate: queued work dropped; cron/monitor/subagent notice wait for next input</td>
+<td>受边界约束</td>
+<td>Mod post-interruption queued prompt/command drop boundary</td>
+<td>Background-work fate table extends the existing interruption queue-drop boundary anchor.</td>
+</tr>
+<tr>
+<td><code>/subtask &lt;task&gt;</code> spawns a forked subagent inheriting the full conversation</td>
+<td>依赖</td>
+<td>Agent SDK subagents: AgentDefinition, filesystem definitions, invocation, inheritance, restrictions and resume</td>
+<td>The /subtask command mounts on the existing subagents documentation anchor.</td>
+</tr>
+<tr>
+<td><code>/agents</code> prints subagent file-location notice; separate from the <code>claude agents</code> agent-view CLI</td>
+<td>集成</td>
+<td>claude agents 代理视图（后台会话监控与派发）</td>
+<td>The /agents command entry sits alongside the existing claude agents agent-view CLI anchor.</td>
+</tr>
+<tr>
+<td>Custom classifier <code>def.yml</code> <code>outputs</code> answer list under <code>.claude/classifiers/&lt;name&gt;/</code></td>
+<td>依赖</td>
+<td>Approvals classifier: named question, defined outputs, rule condition and per-run usage billing</td>
+<td>Classifier outputs and definition directory attach to the existing custom classifier anchor.</td>
+</tr>
+<tr>
+<td>Built-in <code>claude/code_review</code> classifier answers <code>pass</code>/<code>fail</code> with <code>.severity</code> level</td>
+<td>集成</td>
+<td>Approvals classifier: named question, defined outputs, rule condition and per-run usage billing</td>
+<td>Built-in code-review classifier sits alongside the existing custom classifier anchor.</td>
 </tr>
 </tbody>
 </table>

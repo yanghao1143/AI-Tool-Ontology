@@ -193,23 +193,6 @@ cc:allowed_providers_managed_setting a cc:PermissionMode ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:approvals_custom_classifier a cc:CIIntegration ;
-    rdfs:label "Approvals classifier: named question, defined outputs, rule condition and per-run usage billing" ;
-    rdfs:comment "Official Approvals classifiers documentation: claude/code_review and claude/diff are built in; a custom classifier lives at .claude/classifiers/<name>/def.yml with prompt, model and outputs. Its answer feeds a rule condition; each model-calling run bills to the organization usage credits." ;
-    cc:attribute_area "approvals-classifier" ;
-    cc:attribute_builtin_classifiers "['claude/code_review', 'claude/diff']" ;
-    cc:attribute_custom_path ".claude/classifiers/<name>/def.yml" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_exposes "Approvals classifier model exposes finding/severity as a public classifier input readable by an approval rule condition.",
-        "Built-in claude/diff classifier exposes the same_intent answer used by approval-reuse conditions.",
-        "Custom Approvals classifier registration exposes the repo/change_risk rule-condition name for a change-risk classifier." ;
-    cc:note_integrates_with "Classifier concept hangs on the existing Approvals PR check; rule conditions read the classifier answer." ;
-    cc:rel_exposes cc:doc_approvals_change_risk_custom_classifier,
-        cc:doc_approvals_diff_same_intent_answer,
-        cc:doc_approvals_finding_severity_classifier_input ;
-    cc:rel_integrates_with cc:doc_claude_approvals_check ;
-    cc:source "https://code.claude.com/docs/en/approvals-classifiers.md" .
-
 cc:approvals_policy_consumes_review_result a cc:CIIntegration ;
     rdfs:label "Claude Approvals policy can consume Code Review result" ;
     rdfs:comment "Official Code Review and Approvals documentation: by itself a review neither approves nor blocks the PR; where a repository has a Claude Approvals policy file, the policy can use the review result to decide who must approve and which pull requests receive an automatic review." ;
@@ -1292,6 +1275,15 @@ cc:cli_agents_json_file_definition a cc:Capability ;
         cc:sa_scope ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:cli_cmd_agents_not_claude_agents a cc:Capability ;
+    rdfs:label "`/agents` prints subagent file-location notice; separate from the `claude agents` agent-view CLI" ;
+    rdfs:comment "`/agents` 命令打印提示：请 Claude 创建或管理子代理，或直接编辑 `.claude/agents/`、`~/.claude/agents/`；v2.1.197 及更早版本曾打开交互式子代理配置界面。名称相似但 `/agents` 与 `claude agents`（agent view CLI）相互独立。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The /agents command entry sits alongside the existing claude agents agent-view CLI anchor." ;
+    cc:rel_integrates_with cc:cli_cmd_agents_view ;
+    cc:source "https://code.claude.com/docs/en/agents",
+        "https://code.claude.com/docs/en/commands" .
+
 cc:cli_cmd_auth_logout a cc:Capability ;
     rdfs:label "claude auth logout 登出命令" ;
     rdfs:comment "从当前 Anthropic 账户登出；与 auth status 同属认证命令族" ;
@@ -1361,6 +1353,15 @@ cc:cli_cmd_stop a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "停止与重启同属后台会话生命周期命令族" ;
     cc:rel_integrates_with cc:cli_cmd_respawn .
+
+cc:cli_cmd_subtask_forked_subagent a cc:Tool ;
+    rdfs:label "`/subtask <task>` spawns a forked subagent inheriting the full conversation" ;
+    rdfs:comment "`/subtask` 启动继承完整对话历史的 fork 子代理（后台运行、结果完成后回到本会话）；与复制整个会话到独立后台会话的 `/fork` 不同。agent view 关闭时 `/subtask` 不可用，`/fork` 改为启动 fork 子代理。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "The /subtask command mounts on the existing subagents documentation anchor." ;
+    cc:rel_depends_on cc:doc_sdk_subagents_page ;
+    cc:source "https://code.claude.com/docs/en/agents",
+        "https://code.claude.com/docs/en/commands" .
 
 cc:cli_cmd_update a cc:Capability ;
     rdfs:label "claude update 版本更新命令" ;
@@ -2344,6 +2345,14 @@ cc:doc_agent_view_target_directory a cc:Session ;
     cc:rel_integrates_with cc:doc_agent_view_shell_dispatch ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
+cc:doc_approvals_builtin_code_review_classifier a cc:CIIntegration ;
+    rdfs:label "Built-in `claude/code_review` classifier answers `pass`/`fail` with `.severity` level" ;
+    rdfs:comment "Approvals 内置分类器 `claude/code_review` 告知规则 Code Review 是否通过：无未解决 Important finding 为 `pass`，否则 `fail`；`claude/code_review.severity` 给出 `none`、`minimal` 或 `high`。规则条件如 `claude/code_review = pass`；与内置 `claude/diff` 分类器并列。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Built-in code-review classifier sits alongside the existing custom classifier anchor." ;
+    cc:rel_integrates_with cc:approvals_custom_classifier ;
+    cc:source "https://code.claude.com/docs/en/approvals-classifiers" .
+
 cc:doc_approvals_check_title_status_classes a cc:CIIntegration ;
     rdfs:label "Claude Approvals check title statuses: waiting on human, waiting on Code Review or classifier, rule or policy held, passed or nothing ran" ;
     rdfs:comment "Official Approvals PR reference: the check title groups into four documented classes: Approvals waits for a person (human review or dismissing Claude's review); waits for Code Review, a repo/change-risk rule or a classifier result; a rule or policy file keeps the PR from passing (held by findings, held rule, uncovered file, broken policy file); or Approvals passed and nothing blocked (passed with no Claude approval, uncovered file not blocking, observe mode not evaluated yet). The entry records these title classes and their next-action semantics against the existing Approvals check anchor." ;
@@ -2354,6 +2363,14 @@ cc:doc_approvals_check_title_status_classes a cc:CIIntegration ;
     cc:note_integrates_with "Approvals title status classes extend the existing Claude Approvals check anchor." ;
     cc:rel_integrates_with cc:doc_claude_approvals_check ;
     cc:source "https://code.claude.com/docs/en/approvals-pull-requests.md" .
+
+cc:doc_approvals_classifier_outputs_and_definition_dir a cc:CIIntegration ;
+    rdfs:label "Custom classifier `def.yml` `outputs` answer list under `.claude/classifiers/<name>/`" ;
+    rdfs:comment "自定义分类器定义文件 `def.yml` 位于仓库 `.claude/classifiers/<name>/`；`prompt` 给出模型问题，`outputs` 列出模型可选答案（如 `risk` 的 `[low, medium, high]`），另可设 `inputs`、`tools`、`budget`；规则条件以 `repo/<name>` 引用分类器答案。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Classifier outputs and definition directory attach to the existing custom classifier anchor." ;
+    cc:rel_depends_on cc:approvals_custom_classifier ;
+    cc:source "https://code.claude.com/docs/en/approvals-classifiers" .
 
 cc:doc_approvals_observe_mode_policy_preview_and_billing a cc:CIIntegration ;
     rdfs:label "Approvals observe mode previews policy decisions; reviews and classifier runs are billed" ;
@@ -4688,17 +4705,6 @@ cc:doc_mod_api_process_namespace a cc:Capability ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
-cc:doc_mod_api_session_messages_usage a cc:Capability ;
-    rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
-    rdfs:comment "Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry." ;
-    cc:attribute_messages_shape "{ role, text, toolUses }" ;
-    cc:attribute_methods "['messages', 'usage']" ;
-    cc:attribute_namespace "$.session" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "Session read accessors anchored to existing Mods API session-messages capability entry." ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_mod_api_settings_read a cc:Capability ;
     rdfs:label "Mods API `$.settings.read()`: merged settings, one source, or one key; source user/project/local/flag/policy" ;
     rdfs:comment "Official Mods API documentation: $.settings.read() resolves to all settings merged by precedence as one object whose top-level keys match a settings.json file (such as permissions and hooks). Pass { source } to read one source, { key } to read one key in the merged settings, or both. Source names: user (~/.claude/settings.json), project (.claude/settings.json), local (.claude/settings.local.json), flag (--settings and SDK inline settings), policy (managed settings). The key argument requires Claude Code v2.1.304 or later; key is a top-level key, not a dotted nested path." ;
@@ -4733,16 +4739,6 @@ cc:doc_mod_api_wasm_compile a cc:Capability ;
     cc:note_exposes "WASM compile namespace method anchored to existing Mods API capability entry." ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
-
-cc:doc_mod_background_prompt_submit a cc:Capability ;
-    rdfs:label "Mod background job $.prompt.submit starts a new idle session turn" ;
-    rdfs:comment "后台任务发现需要 Claude 关注的事项时，可用 $.prompt.submit 提交文本；会话空闲后开启新回合；默认发送者句子标明 mod。" ;
-    cc:attribute_api "$.prompt.submit" ;
-    cc:attribute_feature_area "mods" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "后台任务提交 prompt 是 Mod 模块启动新回合的接口" ;
-    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
 
 cc:doc_mod_background_timer_jobs a cc:Capability ;
     rdfs:label "Mod background timer jobs via $.clock.every and $.clock.after" ;
@@ -4812,15 +4808,13 @@ cc:doc_mod_event_plugin_register a cc:HookEvent ;
     cc:rel_integrates_with cc:hook_lifecycle ;
     cc:source "https://code.claude.com/docs/en/admin.md" .
 
-cc:doc_mod_interrupt_queue_drop_boundary a cc:SecurityBoundary ;
-    rdfs:label "Mod post-interruption queued prompt/command drop boundary" ;
-    rdfs:comment "Esc 或 Stop 中断运行回合后，新会话工作在下次用户输入前被拒绝；排队中的 prompt 返回 drop 原因，排队命令被拒绝并报错；例外接口按版本规则处理。" ;
-    cc:attribute_feature_area "mods" ;
-    cc:attribute_interrupt_signals "['Esc', 'Stop']" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_constrained_by "中断后队列丢弃规则受会话权限与任务生命周期边界约束" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
+cc:doc_mod_interrupt_background_work_fate_table a cc:SecurityBoundary ;
+    rdfs:label "Post-interruption background work fate: queued work dropped; cron/monitor/subagent notice wait for next input" ;
+    rdfs:comment "用户停止回合后，Mod 已启动的后台工作命运：排队中的 prompt/command 被丢弃；CronCreate 一次性任务到点不起回合、待下次输入后运行；循环任务丢失该次运行但保留调度；monitor 在运行期间抛出的事件被丢弃；已 spawn 子代理的完成通知等待下次输入后到达；前台命令若在超时前被 Stop，按超时停止而非转入后台。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Background-work fate table extends the existing interruption queue-drop boundary anchor." ;
+    cc:rel_constrained_by cc:doc_mod_interrupt_queue_drop_boundary ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_mod_middleware_chain_order a cc:Capability ;
     rdfs:label "Mod hook middleware chain execution order and outer mod" ;
@@ -4863,6 +4857,22 @@ cc:doc_mod_pane_keyboard_focus_hotkey a cc:Capability ;
     cc:note_integrates_with "Pane 焦点与控件热键属于 Mod 界面交互规则" ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:doc_mod_refused_call_result_shapes_per_method a cc:SecurityBoundary ;
+    rdfs:label "Refused Mod call result shapes: `{ drop }`, reject, `{ deny }`, `{ isDelivered: false, reason }`" ;
+    rdfs:comment "中断或限额后被拒调用的返回形态按方法区分：`$.prompt.submit` 返回 `{ drop: '<reason>' }`；`$.command.run` reject（消息以 reason 结尾）；`$.agent.spawn` 返回 `{ deny: '<reason>' }`；`$.session.send` 返回 `{ isDelivered: false, reason }`；后台类工具（Bash run_in_background、Monitor、CronCreate）经 `$.tool.call` 返回 `{ deny: ... }`。拒绝原因四类：达到 `--max-turns`、超过 `--max-budget-usd`、host 结束输入、会话停止后无新输入。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Refusal result shapes are mounted on the existing Mod interruption drop boundary anchor." ;
+    cc:rel_constrained_by cc:doc_mod_interrupt_queue_drop_boundary ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:doc_mod_session_send_action a cc:Capability ;
+    rdfs:label "Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel" ;
+    rdfs:comment "Mod 可调用 `$.session.send({ to, text })` 向另一会话（`{ sessionId }`）、子代理或队友（`{ agentId }`）或来信回复地址发送纯文本；投递通道与 SendMessage 工具相同。消息入队即 resolve `{ isDelivered: true }`；未投递时 resolve `{ isDelivered: false, reason }`。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "session.send delivery attaches to the existing Mod session messages/usage API anchor." ;
+    cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_mod_settings_hook_classic_event a cc:HookEvent ;
     rdfs:label "Mod settings hook event: classic.<Event> such as classic.Stop" ;
@@ -4990,6 +5000,14 @@ cc:doc_mod_tool_run_event a cc:HookEvent ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_mod_ui_status_toast_log_notify_surfaces a cc:Capability ;
+    rdfs:label "Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify`" ;
+    rdfs:comment "后台任务可在不启动回合的情况下展示文本：`$.ui.status` 提示行常驻提示下方；`$.ui.toast` 几秒后消失；`$.ui.log` 写入 transcript 的暗色行且 Claude 不读取；`$.ui.notify` 按 `preferredNotifChannel` 设置发出终端通知。`isSent: true` 仅表示已发出，终端不回报用户是否看到。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "UI display surfaces belong with the existing Mod background-job anchor." ;
+    cc:rel_integrates_with cc:doc_mod_background_prompt_submit ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_monitor_websocket_host_deny_boundary a cc:SecurityBoundary ;
     rdfs:label "Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界" ;
@@ -15509,14 +15527,13 @@ cc:glossary_account_connector a cc:Protocol ;
     cc:rel_integrates_with cc:setting_disable_connectors ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
-cc:glossary_agentic_harness a cc:Capability ;
-    rdfs:label "Agentic harness: tools, context management and execution environment around the model" ;
-    rdfs:comment "Official glossary: the harness supplies file access, shell execution, permission gating, memory loading and the loop that chains actions. Claude Code is the harness; Claude is the model inside it. This records the public boundary between model and harness, not internal source structure." ;
-    cc:attribute_area "glossary-agentic-harness" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "Harness concept hangs on the SDK agent-loop message-type anchor." ;
-    cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
+cc:glossary_agentic_coding a cc:Capability ;
+    rdfs:label "Agentic coding: AI reads files, runs commands and makes changes autonomously" ;
+    rdfs:comment "术语表定义：agentic coding 是 AI 可读取文件、执行命令并自主修改代码的工作流，区别于只回复文本、需用户自行应用的聊天助手；Claude Code 因具备可行动工具而是 agentic。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Agentic coding definition mounts on the existing agentic harness glossary anchor." ;
+    cc:rel_depends_on cc:glossary_agentic_harness ;
+    cc:source "https://code.claude.com/docs/en/glossary" .
 
 cc:glossary_agentic_loop a cc:Capability ;
     rdfs:label "Agentic loop: gather context, act, verify, repeat until done" ;
@@ -15527,6 +15544,14 @@ cc:glossary_agentic_loop a cc:Capability ;
     cc:note_integrates_with "Agent loop concept hangs on the existing SDK loop anchor." ;
     cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
+
+cc:glossary_claude_directory a cc:MemoryFile ;
+    rdfs:label ".claude directory: project-scoped settings, hooks, skills, subagents, rules and auto memory" ;
+    rdfs:comment "术语表定义：项目根 `.claude/` 目录存放 Claude Code 读取的项目级配置——settings、hooks、skills、subagents、rules 与 auto memory；用户级默认配置位于 `~/.claude/`。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The .claude configuration directory contains the existing rules-directory anchor." ;
+    cc:rel_integrates_with cc:mem_rules_directory ;
+    cc:source "https://code.claude.com/docs/en/glossary" .
 
 cc:glossary_mcp_tool_search a cc:Capability ;
     rdfs:label "MCP Tool Search: defer full MCP tool schemas until a tool is needed" ;
@@ -21964,6 +21989,27 @@ cc:doc_mobile_local_only_terminal_commands_remote_control_limit a cc:Surface ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/mobile.md" .
 
+cc:doc_mod_api_session_messages_usage a cc:Capability ;
+    rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
+    rdfs:comment "Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry." ;
+    cc:attribute_messages_shape "{ role, text, toolUses }" ;
+    cc:attribute_methods "['messages', 'usage']" ;
+    cc:attribute_namespace "$.session" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "Session read accessors anchored to existing Mods API session-messages capability entry." ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
+cc:doc_mod_background_prompt_submit a cc:Capability ;
+    rdfs:label "Mod background job $.prompt.submit starts a new idle session turn" ;
+    rdfs:comment "后台任务发现需要 Claude 关注的事项时，可用 $.prompt.submit 提交文本；会话空闲后开启新回合；默认发送者句子标明 mod。" ;
+    cc:attribute_api "$.prompt.submit" ;
+    cc:attribute_feature_area "mods" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "后台任务提交 prompt 是 Mod 模块启动新回合的接口" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
+
 cc:doc_mod_create_self_contained_component a cc:Plugin ;
     rdfs:label "Create a mod: no Node.js, bundler or build step; session mod folder loads at turn end and reloads on changed turns" ;
     rdfs:comment "官方创建 Mod 文档说明：可由会话生成或手写；Mod 组件无需 Node.js、打包器或构建步骤；会话 mods 目录在回合结束时加载，变更后的回合结束时重载。" ;
@@ -23172,15 +23218,6 @@ cc:doc_sdk_subagent_tool_restrictions a cc:AgentSDK ;
     cc:attribute_concept "tool restrictions" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/subagents" .
-
-cc:doc_sdk_subagents_page a cc:AgentSDK ;
-    rdfs:label "Agent SDK subagents: AgentDefinition, filesystem definitions, invocation, inheritance, restrictions and resume" ;
-    rdfs:comment "Official SDK subagents documentation covers benefits, programmatic AgentDefinition configuration and filesystem-based definitions, whether Claude waits for subagents, what subagents inherit, automatic and explicit invocation, forked subagents, dynamic configuration, invocation detection, resuming subagents, tool restrictions and depth/concurrency/spend caps. The entry records the public subagent boundary; isolated transcript internals are not modeled here." ;
-    cc:attribute_concept "documentation-surface" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "subagents.md" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/subagents.md" .
 
 cc:doc_sdk_system_message_subtypes_init_compact_worker_info a cc:AgentSDK ;
     rdfs:label "SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down" ;
@@ -25026,6 +25063,15 @@ cc:git_for_windows a cc:IntegrationArtifact ;
     cc:licenseStatus "external-dependency-install-status" ;
     cc:source "https://code.claude.com/docs/en" .
 
+cc:glossary_agentic_harness a cc:Capability ;
+    rdfs:label "Agentic harness: tools, context management and execution environment around the model" ;
+    rdfs:comment "Official glossary: the harness supplies file access, shell execution, permission gating, memory loading and the loop that chains actions. Claude Code is the harness; Claude is the model inside it. This records the public boundary between model and harness, not internal source structure." ;
+    cc:attribute_area "glossary-agentic-harness" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "Harness concept hangs on the SDK agent-loop message-type anchor." ;
+    cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
+
 cc:glossary_cloud_session a cc:Session ;
     rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
     rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
@@ -26503,6 +26549,23 @@ cc:adoption_communications_rollout_checklist a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/communications-kit" .
 
+cc:approvals_custom_classifier a cc:CIIntegration ;
+    rdfs:label "Approvals classifier: named question, defined outputs, rule condition and per-run usage billing" ;
+    rdfs:comment "Official Approvals classifiers documentation: claude/code_review and claude/diff are built in; a custom classifier lives at .claude/classifiers/<name>/def.yml with prompt, model and outputs. Its answer feeds a rule condition; each model-calling run bills to the organization usage credits." ;
+    cc:attribute_area "approvals-classifier" ;
+    cc:attribute_builtin_classifiers "['claude/code_review', 'claude/diff']" ;
+    cc:attribute_custom_path ".claude/classifiers/<name>/def.yml" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_exposes "Approvals classifier model exposes finding/severity as a public classifier input readable by an approval rule condition.",
+        "Built-in claude/diff classifier exposes the same_intent answer used by approval-reuse conditions.",
+        "Custom Approvals classifier registration exposes the repo/change_risk rule-condition name for a change-risk classifier." ;
+    cc:note_integrates_with "Classifier concept hangs on the existing Approvals PR check; rule conditions read the classifier answer." ;
+    cc:rel_exposes cc:doc_approvals_change_risk_custom_classifier,
+        cc:doc_approvals_diff_same_intent_answer,
+        cc:doc_approvals_finding_severity_classifier_input ;
+    cc:rel_integrates_with cc:doc_claude_approvals_check ;
+    cc:source "https://code.claude.com/docs/en/approvals-classifiers.md" .
+
 cc:boundary_trademark a cc:SecurityBoundary ;
     rdfs:label "商标与品牌边界" ;
     rdfs:comment "自有产品不得命名为 Claude Code；使用官方允许的 Powered by Claude 表述。" ;
@@ -26829,6 +26892,16 @@ cc:doc_mod_event_matcher_filter a cc:Capability ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
+cc:doc_mod_interrupt_queue_drop_boundary a cc:SecurityBoundary ;
+    rdfs:label "Mod post-interruption queued prompt/command drop boundary" ;
+    rdfs:comment "Esc 或 Stop 中断运行回合后，新会话工作在下次用户输入前被拒绝；排队中的 prompt 返回 drop 原因，排队命令被拒绝并报错；例外接口按版本规则处理。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_interrupt_signals "['Esc', 'Stop']" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_constrained_by "中断后队列丢弃规则受会话权限与任务生命周期边界约束" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
+
 cc:doc_mod_tool_check_readonly_flag a cc:Capability ;
     rdfs:label "Mod tool.check e.isReadOnly read-only tool-call report" ;
     rdfs:comment "e.isReadOnly 为工具报告的只读标志；Read/Grep/Glob/WebSearch 报告只读，Bash 与 MCP 工具按命令检查或 readOnlyHint 标注。" ;
@@ -27033,6 +27106,15 @@ cc:doc_sdk_session_store_mirror_best_effort a cc:SecurityBoundary ;
     cc:note_constrained_by "Mirror reliability and failure boundary hangs on the existing SessionStore anchor." ;
     cc:rel_constrained_by cc:doc_sdk_sessionstore_external_adapter ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
+
+cc:doc_sdk_subagents_page a cc:AgentSDK ;
+    rdfs:label "Agent SDK subagents: AgentDefinition, filesystem definitions, invocation, inheritance, restrictions and resume" ;
+    rdfs:comment "Official SDK subagents documentation covers benefits, programmatic AgentDefinition configuration and filesystem-based definitions, whether Claude waits for subagents, what subagents inherit, automatic and explicit invocation, forked subagents, dynamic configuration, invocation detection, resuming subagents, tool restrictions and depth/concurrency/spend caps. The entry records the public subagent boundary; isolated transcript internals are not modeled here." ;
+    cc:attribute_concept "documentation-surface" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "subagents.md" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/subagents.md" .
 
 cc:doc_self_hosted_checkout_lifecycle_hook a cc:HookEvent ;
     rdfs:label "自托管 Runner checkout 生命周期钩子" ;
@@ -28147,17 +28229,6 @@ cc:mem_review_md a cc:MemoryFile ;
         cc:mem_spec_md ;
     cc:source "https://code.claude.com/docs/en/code-review" .
 
-cc:mem_rules_directory a cc:MemoryFile ;
-    rdfs:label ".claude/rules/ 模块化规则文件目录" ;
-    rdfs:comment "项目指令按主题拆分为 Markdown 规则文件；目录递归发现子目录；无 paths frontmatter 的规则启动时随 CLAUDE.md 同等优先级加载；任务专属指令应改用 Skill 以避免常驻上下文噪声。" ;
-    cc:attribute_area "project-rules" ;
-    cc:attribute_directory ".claude/rules/" ;
-    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "规则目录作为项目指令记忆的模块化组织载体。" ;
-    cc:rel_integrates_with cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:mobile_app_surface a cc:Surface ;
     rdfs:label "Claude mobile app 移动端会话形态" ;
     rdfs:comment "iOS/Android Claude 应用形态，可与 Web、桌面和 CLI 会话衔接；远程控制与任务派发属于跨设备会话通道。" ;
@@ -28723,6 +28794,17 @@ cc:mem_memory_md_index a cc:MemoryFile ;
     cc:rel_depends_on cc:mem_auto_memory ;
     cc:rel_integrates_with cc:mem_topic_file .
 
+cc:mem_rules_directory a cc:MemoryFile ;
+    rdfs:label ".claude/rules/ 模块化规则文件目录" ;
+    rdfs:comment "项目指令按主题拆分为 Markdown 规则文件；目录递归发现子目录；无 paths frontmatter 的规则启动时随 CLAUDE.md 同等优先级加载；任务专属指令应改用 Skill 以避免常驻上下文噪声。" ;
+    cc:attribute_area "project-rules" ;
+    cc:attribute_directory ".claude/rules/" ;
+    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "规则目录作为项目指令记忆的模块化组织载体。" ;
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_subagent_memory a cc:MemoryFile ;
     rdfs:label "子代理独立 Auto Memory 目录" ;
     rdfs:comment "主会话 auto memory 默认不载入子代理；fork 例外继承父对话与 system prompt；子代理自身记忆由 memory 字段开启，独立目录" ;
@@ -28907,13 +28989,6 @@ cc:ci_action_params a cc:CIIntegration ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "Action 参数透传 CLI 参数与 SDK 配置" ;
     cc:rel_integrates_with cc:agent_sdk_typescript .
-
-cc:cli_cmd_agents_view a cc:Capability ;
-    rdfs:label "claude agents 代理视图（后台会话监控与派发）" ;
-    rdfs:comment "打开 agent view 监控并派发并行后台会话；--cwd 过滤目录，--json 输出脚本可读数组，--all 含已完成会话；可传权限模式/模型/effort/agent 默认值" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "代理视图衔接代理名册工具" ;
-    cc:rel_integrates_with cc:tool_list_agents .
 
 cc:cli_cmd_doctor a cc:Capability ;
     rdfs:label "claude doctor 安装与设置只读诊断" ;
@@ -29209,6 +29284,13 @@ cc:ci_gitlab_pipeline a cc:CIIntegration ;
     rdfs:label "GitLab CI/CD 流水线集成" ;
     rdfs:comment "GitLab Pipeline 中委派 CLI 代理完成审查、Issue 分流与定时维护；与 GitHub Action 为并列 CI 通道" ;
     cc:licenseStatus "proprietary-all-rights-reserved" .
+
+cc:cli_cmd_agents_view a cc:Capability ;
+    rdfs:label "claude agents 代理视图（后台会话监控与派发）" ;
+    rdfs:comment "打开 agent view 监控并派发并行后台会话；--cwd 过滤目录，--json 输出脚本可读数组，--all 含已完成会话；可传权限模式/模型/effort/agent 默认值" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "代理视图衔接代理名册工具" ;
+    cc:rel_integrates_with cc:tool_list_agents .
 
 cc:cli_subprocess_mode a cc:Surface ;
     rdfs:label "CLI 子进程调用模式（-p / JSON 输出）" ;
@@ -30503,6 +30585,7 @@ cc:MemoryFile a owl:Class ;
         cc:fix_path_scoped_rules_load_on_edit,
         cc:fix_plan_file_fork_rewind_copy_warning,
         cc:fix_vscode_ntfs_memory_output_style_creation,
+        cc:glossary_claude_directory,
         cc:managed_service_reads_both_instructions_local_claude_md_only,
         cc:mem_additional_dir_claude_md,
         cc:mem_agents_md,
@@ -30751,6 +30834,41 @@ cc:claude_code_cli a cc:Product ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
 
+cc:cap_subagents a cc:Capability ;
+    rdfs:label "子代理编排" ;
+    rdfs:comment "主代理拆分专项子任务，生成子代理并汇总结果。" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "子代理定义文件加载边界",
+        "推理强度回退顺序" ;
+    cc:note_delegates_to "前台子代理阻塞主对话直到任务完成。",
+        "后台子代理在主会话继续工作时并发执行。",
+        "子代理编排能力区分独立后台会话与后台子代理。" ;
+    cc:note_integrates_with "Capability anchor: workflow subagent stalled-connection recovery attaches to subagent capability",
+        "Skill anchor: foreground subagent retained tracking tools attach to subagent capability",
+        "Subagent anchor: explicit versus inherited effort level",
+        "Subagent anchor: nesting depth limit below the main conversation.",
+        "Subagent/session anchor: agentic turn cap and CLI flag precedence.",
+        "托管子代理定义纳入子代理配置来源层级。" ;
+    cc:rel_constrained_by cc:doc_subagent_effort_missing_field_fallback,
+        cc:doc_subagent_frontmatter_skip_rules ;
+    cc:rel_delegates_to cc:bg_session,
+        cc:bg_subagent,
+        cc:fg_subagent ;
+    cc:rel_integrates_with cc:ch_foreground_subagent_task_tracking_tools_fix,
+        cc:ch_workflow_subagent_stalled_connection_restart_fix,
+        cc:doc_model_effort_subagents_teammates_inheritance,
+        cc:env_max_agentic_turns,
+        cc:env_subagent_max_spawn_depth,
+        cc:managed_subagent .
+
+cc:model_service_claude a cc:ModelService ;
+    rdfs:label "Claude Model / Managed Model Channel" ;
+    rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
+    cc:licenseStatus "proprietary-model-weights-not-published" ;
+    cc:note_integrates_with "Model service anchor: adaptive reasoning versus fixed thinking budget boundary" ;
+    cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
+    cc:source "https://www.anthropic.com/claude-code" .
+
 cc:CIIntegration a owl:Class ;
     rdfs:label "CI/自动化集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
@@ -30770,8 +30888,10 @@ cc:CIIntegration a owl:Class ;
         cc:doc_action_cloud_provider_oidc_inputs,
         cc:doc_action_mode_detection_boundary,
         cc:doc_action_organization_rollout_secret_scope,
+        cc:doc_approvals_builtin_code_review_classifier,
         cc:doc_approvals_change_risk_custom_classifier,
         cc:doc_approvals_check_title_status_classes,
+        cc:doc_approvals_classifier_outputs_and_definition_dir,
         cc:doc_approvals_diff_same_intent_answer,
         cc:doc_approvals_earlier_approval_reuse_after_push,
         cc:doc_approvals_finding_severity_classifier_input,
@@ -30819,41 +30939,6 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_github_org_owner_app_install,
         cc:review_setup_owner_role_requirement,
         cc:review_setup_repository_write_access .
-
-cc:cap_subagents a cc:Capability ;
-    rdfs:label "子代理编排" ;
-    rdfs:comment "主代理拆分专项子任务，生成子代理并汇总结果。" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "子代理定义文件加载边界",
-        "推理强度回退顺序" ;
-    cc:note_delegates_to "前台子代理阻塞主对话直到任务完成。",
-        "后台子代理在主会话继续工作时并发执行。",
-        "子代理编排能力区分独立后台会话与后台子代理。" ;
-    cc:note_integrates_with "Capability anchor: workflow subagent stalled-connection recovery attaches to subagent capability",
-        "Skill anchor: foreground subagent retained tracking tools attach to subagent capability",
-        "Subagent anchor: explicit versus inherited effort level",
-        "Subagent anchor: nesting depth limit below the main conversation.",
-        "Subagent/session anchor: agentic turn cap and CLI flag precedence.",
-        "托管子代理定义纳入子代理配置来源层级。" ;
-    cc:rel_constrained_by cc:doc_subagent_effort_missing_field_fallback,
-        cc:doc_subagent_frontmatter_skip_rules ;
-    cc:rel_delegates_to cc:bg_session,
-        cc:bg_subagent,
-        cc:fg_subagent ;
-    cc:rel_integrates_with cc:ch_foreground_subagent_task_tracking_tools_fix,
-        cc:ch_workflow_subagent_stalled_connection_restart_fix,
-        cc:doc_model_effort_subagents_teammates_inheritance,
-        cc:env_max_agentic_turns,
-        cc:env_subagent_max_spawn_depth,
-        cc:managed_subagent .
-
-cc:model_service_claude a cc:ModelService ;
-    rdfs:label "Claude Model / Managed Model Channel" ;
-    rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
-    cc:licenseStatus "proprietary-model-weights-not-published" ;
-    cc:note_integrates_with "Model service anchor: adaptive reasoning versus fixed thinking budget boundary" ;
-    cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
-    cc:source "https://www.anthropic.com/claude-code" .
 
 cc:plugin_bundle a cc:Plugin ;
     rdfs:label "插件打包单元" ;
@@ -31864,6 +31949,7 @@ cc:Tool a owl:Class ;
         cc:built_in_gh_api_cloud_session,
         cc:cap_artifact_watch_idle_deadline_3_5h,
         cc:change_artifact_publish_refuse_network_share_unmapped,
+        cc:cli_cmd_subtask_forked_subagent,
         cc:cli_flag_advisor,
         cc:disable_web_fetch_env,
         cc:doc_agent_view_respawn_restart_saved_conversation,
@@ -32376,7 +32462,9 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_marketplace_untrusted_source_archive_digest,
         cc:doc_mcp_proxy_auth_header_boundary,
         cc:doc_mcp_remove_server_local_oauth_boundary,
+        cc:doc_mod_interrupt_background_work_fate_table,
         cc:doc_mod_interrupt_queue_drop_boundary,
+        cc:doc_mod_refused_call_result_shapes_per_method,
         cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
         cc:doc_monitor_websocket_host_deny_boundary,
         cc:doc_mtls_client_cert_key_reload_on_stale_connection_boundary,
@@ -32669,6 +32757,7 @@ cc:Capability a owl:Class ;
         cc:cli_add_dir,
         cc:cli_advisor,
         cc:cli_agents_json_file_definition,
+        cc:cli_cmd_agents_not_claude_agents,
         cc:cli_cmd_agents_view,
         cc:cli_cmd_attach,
         cc:cli_cmd_auth_login,
@@ -32879,12 +32968,14 @@ cc:Capability a owl:Class ;
         cc:doc_mod_next_signal_abort,
         cc:doc_mod_next_to_tier_skip,
         cc:doc_mod_pane_keyboard_focus_hotkey,
+        cc:doc_mod_session_send_action,
         cc:doc_mod_test_stub_fake_session_policy_test,
         cc:doc_mod_text_typography_prop,
         cc:doc_mod_theme_backdrop_render,
         cc:doc_mod_theme_sound_lifecycle,
         cc:doc_mod_tool_check_readonly_flag,
         cc:doc_mod_ui_layout_text_markdown_code_box_input,
+        cc:doc_mod_ui_status_toast_log_notify_surfaces,
         cc:doc_model_adaptive_reasoning_fixed_thinking_budget,
         cc:doc_model_automatic_content_based_fallback,
         cc:doc_model_effort_subagents_teammates_inheritance,
@@ -33381,6 +33472,7 @@ cc:Capability a owl:Class ;
         cc:gateway_google_otlp_auth,
         cc:gateway_prompt_id_header,
         cc:gateway_readiness_grace,
+        cc:glossary_agentic_coding,
         cc:glossary_agentic_harness,
         cc:glossary_agentic_loop,
         cc:glossary_mcp_tool_search,
