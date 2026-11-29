@@ -4670,6 +4670,11 @@
 | skill_supporting_files_skill_dir_ref | Skill | 技能支撑文件与脚本经技能目录 ${CLAUDE_SKILL_DIR} 引用（既有锚点，补充目录内文件引用边界） | official-public-documentation-entry | 技能可附带脚本与支撑文件；文件通过技能目录变量引用，与技能目录一同打包；本地技能的支撑文件交付方式区别于 MCP 服务器技能的资源交付。 |
 | doc_perm_symlink_requested_and_resolved_paths_rule | PermissionBoundary | 符号链接权限规则：请求路径与解析后路径同时纳入检查；allow 需两条路径匹配，deny 任一匹配即命中 | official-public-documentation-entry | 官方 permissions 文档 Symlinks 小节：Claude 请求的文件路径经过符号链接时，权限检查同时覆盖请求路径与解析后路径；适用于 macOS、Linux、Windows 符号链接及 Windows 目录 junction。Allow 规则仅当请求路径与解析后文件都匹配时生效（允许目录内指向目录外的符号链接不匹配规则）；Deny 规则在请求路径或解析后路径任一匹配时生效（指向被拒绝文件的符号链接本身被拒绝）。macOS/Linux 上经符号链接目录书写的 deny/ask 规则，在真实位置同样适用。 |
 | doc_hook_command_runs_full_user_permissions_disclaimer | 安全与许可边界 | Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试 | official-public-documentation-entry | 官方 hooks 文档安全提示：command 钩子以当前用户完整权限执行 shell 命令，能够修改、删除或访问用户账号可访问的任何文件；在把钩子命令加入配置之前必须审查并测试。该条目记录官方公开的执行权限边界与免责要求，不等同于钩子被沙箱隔离；钩子是否阻断工具调用另由退出码、onFailure 与事件类型决定。 |
+| repo_adk_python | 仓库/分发制品 | ADK python 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-python ADK Python 核心源码仓库（pip google-adk），官方 Apache-2.0；承载 LlmAgent、工具、Runner、会话服务与评估实现。 |
+| repo_adk_js | 仓库/分发制品 | ADK js 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-js ADK TypeScript/JavaScript 核心源码仓库（npm @google/adk），官方 Apache-2.0；承载 LlmAgent 与工具、会话编排实现。 |
+| repo_adk_go | 仓库/分发制品 | ADK go 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-go ADK Go 核心源码仓库（go module google.golang.org/adk），官方 Apache-2.0；承载 llmagent、模型与工具绑定实现。 |
+| repo_adk_java | 仓库/分发制品 | ADK java 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-java ADK Java 核心源码仓库（Maven com.google.adk:google-adk），官方 Apache-2.0；承载 LlmAgent Builder、工具与会话编排；Kotlin JVM 实现复用同一 JVM 构件体系。 |
+| api_gemini_openai_compatible | APISurface | Gemini API OpenAI 兼容接入面 | vendor-hosted-api-public-documentation | Gemini API 提供 OpenAI 兼容端点 base_url https://generativelanguage.googleapis.com/v1beta/openai/，可用 OpenAI 官方 SDK 调用兼容 Gemini 模型；属托管 API 接入面，兼容不等于同许可证或同服务条款。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14061,6 +14066,16 @@
 | 技能支撑文件与脚本经技能目录 ${CLAUDE_SKILL_DIR} 引用（既有锚点，补充目录内文件引用边界） | 集成 | Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR} | skill supporting files referenced via skill directory |
 | 符号链接权限规则：请求路径与解析后路径同时纳入检查；allow 需两条路径匹配，deny 任一匹配即命中 | 受边界约束 | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | symlink permission rule: requested and resolved paths; allow both-match, deny either-match |
 | Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试 | 受边界约束 | Hooks 生命周期钩子 | command hook full-user-permissions disclaimer; review and test before adding |
+| ADK python 源码仓库 | 实现 | ADK Python SDK (`google-adk`) |  |
+| ADK python 源码仓库 | documented_by | Google Agent Development Kit (ADK) |  |
+| ADK js 源码仓库 | 实现 | ADK TypeScript SDK (`@google/adk`) |  |
+| ADK js 源码仓库 | documented_by | Google Agent Development Kit (ADK) |  |
+| ADK go 源码仓库 | 实现 | ADK Go SDK (`google.golang.org/adk`) |  |
+| ADK go 源码仓库 | documented_by | Google Agent Development Kit (ADK) |  |
+| ADK java 源码仓库 | 实现 | ADK Java SDK (`com.google.adk:google-adk`) |  |
+| ADK java 源码仓库 | documented_by | Google Agent Development Kit (ADK) |  |
+| Google AI / Gemini | offers | Gemini API OpenAI 兼容接入面 |  |
+| Gemini API OpenAI 兼容接入面 | 集成 | Google Gemini Model Service |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
