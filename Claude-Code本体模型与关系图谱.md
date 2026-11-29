@@ -3945,6 +3945,9 @@
 | env_otel_metrics_include_account_uuid | 核心能力 | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关 | configuration-documentation | 官方环境变量：`OTEL_METRICS_INCLUDE_ACCOUNT_UUID` 设为 `false` 时从指标与事件属性中排除账号 UUID（默认包含）。条目只记录公开包含开关，不收录账号标识内部生成规则、私有遥测端点或其他身份字段。 |
 | env_bg_tasks_report_running | 核心能力 | `CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关 | configuration-documentation | 官方环境变量：`CLAUDE_CODE_BG_TASKS_REPORT_RUNNING` 设为 `0` 时，非交互会话在每个回合结束向宿主报告空闲状态，即使后台工作仍在运行。条目只记录公开状态上报开关，不收录后台任务调度内部队列或宿主私有通信协议。 |
 | entry_2_1_330_runner_managed_git_plugin_repo_refusal_notice | 核心能力 | Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330） | official-changelog-derived-entry | 官方 changelog 2.1.330：自托管 runner 会话中，当 Anthropic 托管 Git 拒绝插件自身仓库时，提示会点名插件并给出处理方式。条目只记录公开拒绝提示可见性，不收录托管 Git 内部鉴权、仓库策略实现或未公开流水线。 |
+| repo_qwen_code_github | 仓库/分发制品 | QwenLM/qwen-code Official GitHub Repository | open-source-cli-agent-project-repository-verify-license | QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。 |
+| model_qwen3_coder_open_weights | 模型与托管服务 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | open-weight-code-model-series-verify-license-per-model-card | Qwen3-Coder 是 QwenLM 面向编程代理与本地开发发布的代码专用开源权重模型系列；Qwen Code CLI 针对该系列优化解析器与工具支持。模型权重发布、本地推理与云端托管调用边界分开记录，不收录未公开训练细节或内部算法。 |
+| repo_qwen3_coder_github | 仓库/分发制品 | QwenLM/Qwen3-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Coder 承载 Qwen3-Coder 代码模型系列的官方开源仓库，包含模型发布材料、示例与相关工具链；仓库制品不等同于 DashScope 商业 API 服务。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -10362,6 +10365,11 @@
 | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | official documentation anchor |
 | `CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关 | 集成 | CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关 | official documentation anchor |
 | Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330） | 集成 | claude self-hosted-runner 自托管环境注册进程 | official documentation anchor |
+| Qwen Code CLI（开源编程代理终端） | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code CLI 由官方 QwenLM/qwen-code 仓库承载。 |
+| Qwen3-Coder Open-Weight Code Model Series (QwenLM) | 依赖 | Qwen3 Open-Weight Model Series | Qwen3-Coder 代码模型系列归属于 Qwen3 开源权重家族。 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Alibaba/Qwen Team 发布 Qwen3-Coder 开源权重代码模型系列。 |
+| QwenLM/Qwen3-Coder Official GitHub Repository | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Qwen3-Coder 官方仓库对应开源权重代码模型系列。 |
+| QwenLM/qwen-code Official GitHub Repository | documented_by | Qwen Code CLI（开源编程代理终端） | qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -11143,6 +11143,17 @@ cc:entry_2_1_330_runner_bash_edit_diff_skip_transcript_setting a cc:CIIntegratio
     cc:rel_integrates_with cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_330_runner_managed_git_plugin_repo_refusal_notice a cc:Capability ;
+    rdfs:label "Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330）" ;
+    rdfs:comment "官方 changelog 2.1.330：自托管 runner 会话中，当 Anthropic 托管 Git 拒绝插件自身仓库时，提示会点名插件并给出处理方式。条目只记录公开拒绝提示可见性，不收录托管 Git 内部鉴权、仓库策略实现或未公开流水线。" ;
+    cc:attribute_origin "official-changelog" ;
+    cc:attribute_topic "runner managed-git plugin repository refusal notice" ;
+    cc:attribute_version "2.1.330" ;
+    cc:licenseStatus "official-changelog-derived-entry" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog.md" .
+
 cc:entry_2_1_330_runner_order_to_first_session_metric a cc:Capability ;
     rdfs:label "runner /metrics：工单发出到首个会话耗时 order_to_first_session_seconds" ;
     rdfs:comment "自托管 runner /metrics 新增 claude_code_self_hosted_runner_order_to_first_session_seconds。" ;
@@ -16541,6 +16552,15 @@ cc:env_bedrock_region_tier a cc:Capability ;
     cc:rel_integrates_with cc:feat_third_party_provider ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_bg_tasks_report_running a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_BG_TASKS_REPORT_RUNNING` 设为 `0` 时，非交互会话在每个回合结束向宿主报告空闲状态，即使后台工作仍在运行。条目只记录公开状态上报开关，不收录后台任务调度内部队列或宿主私有通信协议。" ;
+    cc:attribute_concept "non-interactive session background task idle status report environment variable" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:env_disable_background_tasks ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_checkpoint_disable_file_checkpointing a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点" ;
     rdfs:comment "Set to 1 to disable file checkpointing; /rewind cannot restore code changes, and the variable overrides the fileCheckpointingEnabled setting." ;
@@ -16606,16 +16626,6 @@ cc:env_custom_request_headers a cc:Capability ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:rel_integrates_with cc:doc_env_anthropic_betas_header ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
-
-cc:env_disable_background_tasks a cc:Capability ;
-    rdfs:label "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关" ;
-    rdfs:comment "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 关闭后台任务：子代理需等待完成，后台命令也不可用，Ctrl+B 不再把任务移到后台。边界：只改变等待与后台调度语义，不改变子代理可用工具或权限范围。" ;
-    cc:attribute_area "background-task-toggle" ;
-    cc:attribute_env "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:sa_fork_mode ;
-    cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:env_disable_bundled_skills a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量" ;
@@ -16691,6 +16701,45 @@ cc:env_model_alias_picker_option a cc:Capability ;
     cc:rel_exposes cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_otel_content_max_length a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH`：OTel 内容属性最大长度（含截断标记）" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` 设定承载内容的 OpenTelemetry 属性（模型响应、工具内容、系统提示、原始 API 请求体）的最大长度，长度计入截断标记。条目只记录公开长度上限配置，不收录内部采样、脱敏算法或未公开导出目标。" ;
+    cc:attribute_boundary "公开长度上限；不收录内部脱敏规则、私有导出端点或模型内容。" ;
+    cc:attribute_concept "OpenTelemetry content-bearing attribute max length environment variable" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:feat_otel_resource_attributes ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_otel_flush_timeout_ms a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS`：待导出 OTel span 刷写超时（毫秒）" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS` 以毫秒设定刷写待处理 OpenTelemetry span 的超时，默认 5000ms。条目只记录公开超时配置，不收录导出器内部队列、重试实现或私有上报通道。" ;
+    cc:attribute_concept "OpenTelemetry span flush timeout environment variable" ;
+    cc:attribute_default_ms "5000" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:feat_otel_resource_attributes ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_otel_headers_helper_debounce_ms a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS`：动态 OTel 请求头刷新防抖间隔（毫秒）" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS` 以毫秒设定动态 OpenTelemetry 请求头刷新的防抖间隔，默认 1740000ms（29 分钟）。条目只记录公开间隔配置，不收录令牌刷新内部流程或私有请求头取值。" ;
+    cc:attribute_concept "OpenTelemetry dynamic headers refresh debounce interval environment variable" ;
+    cc:attribute_default_ms "1740000" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:feat_otel_resource_attributes ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_otel_metrics_include_account_uuid a cc:Capability ;
+    rdfs:label "`OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关" ;
+    rdfs:comment "官方环境变量：`OTEL_METRICS_INCLUDE_ACCOUNT_UUID` 设为 `false` 时从指标与事件属性中排除账号 UUID（默认包含）。条目只记录公开包含开关，不收录账号标识内部生成规则、私有遥测端点或其他身份字段。" ;
+    cc:attribute_concept "OpenTelemetry metrics account UUID inclusion environment variable" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:feat_otel_resource_attributes ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_otel_resource_include_host a cc:Capability ;
     rdfs:label "OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性" ;
     rdfs:comment "Set to 1 to add machine name and ID to OpenTelemetry resource attributes as host.name and host.id; excluded by default. Accepted from shell, user or managed settings; ignored in project and local settings." ;
@@ -16702,6 +16751,16 @@ cc:env_otel_resource_include_host a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars",
         "https://code.claude.com/docs/en/settings-reference" .
 
+cc:env_otel_shutdown_timeout_ms a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS`：退出时 OTel 导出器收尾超时（毫秒）" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS` 以毫秒设定 OpenTelemetry 导出器在进程关闭时完成收尾的超时，默认 2000ms；退出时若指标丢失可上调该值。条目只记录公开超时配置，不收录导出器内部缓冲或上报实现。" ;
+    cc:attribute_concept "OpenTelemetry exporter shutdown timeout environment variable" ;
+    cc:attribute_default_ms "2000" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:feat_otel_resource_attributes ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_plugin_cache_dir a cc:Capability ;
     rdfs:label "CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖" ;
     rdfs:comment "Overrides the parent directory under which marketplaces and the plugin cache live; despite the name it sets the root, not the cache itself. Default root is ~/.claude/plugins." ;
@@ -16711,6 +16770,15 @@ cc:env_plugin_cache_dir a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_plugin_dir_watch a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_PLUGIN_DIR_WATCH`：Mod 文件变更后是否自动重载开关" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_PLUGIN_DIR_WATCH` 控制 Mod 文件变化时是否触发重载；默认情况下 skills 目录中的 Mod 在多提示会话中会重载。条目只记录公开监听开关配置，不收录 Mod 打包内部结构或私有脚本执行规则。" ;
+    cc:attribute_concept "plugin/mod directory file-change watch reload environment variable" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:tool_plugin_skill ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_plugin_dirs_session_load a cc:Capability ;
     rdfs:label "CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载" ;
@@ -16740,6 +16808,15 @@ cc:env_powershell_tool a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_powershell .
 
+cc:env_subagent_history a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_SUBAGENT_HISTORY`：`/tasks` 重开已结束子代理历史行开关" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_SUBAGENT_HISTORY` 设为 `0` 时移除 `/tasks` 中用于重开已结束子代理的历史行。条目只记录公开展示开关，不收录子代理 transcript 存储内部布局或私有会话状态。" ;
+    cc:attribute_concept "subagent history reopen row environment variable" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_subagent_model_force a cc:Capability ;
     rdfs:label "CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型" ;
     rdfs:comment "CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1 与 CLAUDE_CODE_SUBAGENT_MODEL 配合，把同一模型默认施加到子代理、队友与 Workflow 代理；force 开启时子代理定义内 model 字段和调用方传入模型均被忽略。边界：只约束模型选择，不改变工具权限、上下文隔离或模型可用性限制。" ;
@@ -16750,6 +16827,16 @@ cc:env_subagent_model_force a cc:Capability ;
     cc:rel_integrates_with cc:doc_env_subagent_default_model,
         cc:sa_context ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:env_subagent_prompt_cache_ttl a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`：主对话外请求（子代理等）提示缓存 TTL（`5m`/`1h`）" ;
+    rdfs:comment "官方环境变量：`CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` 为子代理等主对话之外的请求选择提示缓存 TTL，只接受 `5m` 或 `1h`。条目只记录公开 TTL 取值配置，不收录缓存命中内部算法、缓存服务拓扑或私有模型路由。" ;
+    cc:attribute_allowed_values "['5m', '1h']" ;
+    cc:attribute_concept "subagent prompt cache TTL environment variable" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "official documentation anchor" ;
+    cc:rel_integrates_with cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_tmpdir_internal_temp_override a cc:SecurityBoundary ;
     rdfs:label "CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界" ;
@@ -22626,6 +22713,19 @@ cc:provider_opus55 a cc:ModelService ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
+cc:repo_qwen3_coder_github a cc:RepositoryArtifact ;
+    rdfs:label "QwenLM/Qwen3-Coder Official GitHub Repository" ;
+    rdfs:comment "QwenLM/Qwen3-Coder 承载 Qwen3-Coder 代码模型系列的官方开源仓库，包含模型发布材料、示例与相关工具链；仓库制品不等同于 DashScope 商业 API 服务。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "Qwen3-Coder" ;
+    cc:licenseStatus "open-source-model-repository-verify-license-per-model-card" ;
+    cc:note_integrates_with "Qwen3-Coder 官方仓库对应开源权重代码模型系列。" ;
+    cc:rel_integrates_with cc:model_qwen3_coder_open_weights ;
+    cc:source "https://github.com/QwenLM/Qwen3-Coder",
+        "https://qwen.ai/blog?id=qwen3-coder-next" .
+
 cc:repo_qwen_agent_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/Qwen-Agent 官方仓库" ;
     rdfs:comment "QwenLM/Qwen-Agent 是 Qwen-Agent 框架的官方开源仓库；框架提供 LLM、Prompt、Assistant、工具等原子与高层组件，封装工具调用模板与解析，内置 RAG、代码解释器、GUI 与 MCP 可选依赖，并可连接 DashScope 或自管 OpenAI 兼容模型服务。" ;
@@ -25472,6 +25572,7 @@ cc:vendor_alibaba a cc:Vendor ;
     cc:note_offers "",
         "AgentScope 开源多代理框架与 Runtime",
         "Alibaba 提供 Qwen Code 开源 CLI 编程代理",
+        "Alibaba/Qwen Team 发布 Qwen3-Coder 开源权重代码模型系列。",
         "DashScope Node.js 官方 SDK",
         "百炼托管全模态模型服务",
         "百炼托管向量与重排序模型服务",
@@ -25482,6 +25583,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:client_sdk_dashscope_java,
         cc:client_sdk_dashscope_nodejs,
         cc:client_sdk_dashscope_python,
+        cc:model_qwen3_coder_open_weights,
         cc:model_qwen3_open_weights,
         cc:model_qwen_audio_family,
         cc:model_qwen_embedding_family,
@@ -30436,6 +30538,16 @@ cc:env_disable_artifact_tool a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/artifacts.md",
         "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_disable_background_tasks a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关" ;
+    rdfs:comment "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 关闭后台任务：子代理需等待完成，后台命令也不可用，Ctrl+B 不再把任务移到后台。边界：只改变等待与后台调度语义，不改变子代理可用工具或权限范围。" ;
+    cc:attribute_area "background-task-toggle" ;
+    cc:attribute_env "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:sa_fork_mode ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
 cc:env_disable_session_scoped_cron a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_CRON: disable session-scoped scheduled tasks and firing CronCreate tasks" ;
     rdfs:comment "Official scheduled-task documentation through env-vars: set this to 1 to disable session-scoped scheduled tasks. The /loop skill and CronCreate become unavailable, and already-scheduled tasks stop firing, including a task already running mid-session." ;
@@ -32471,6 +32583,19 @@ cc:repo_openai_codex a cc:RepositoryArtifact ;
     cc:source "https://github.com/openai/codex",
         "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
 
+cc:repo_qwen_code_github a cc:RepositoryArtifact ;
+    rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
+    rdfs:comment "QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "qwen-code" ;
+    cc:licenseStatus "open-source-cli-agent-project-repository-verify-license" ;
+    cc:note_documented_by "qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。" ;
+    cc:rel_documented_by cc:product_qwen_code_cli ;
+    cc:source "https://github.com/QwenLM/qwen-code",
+        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/" .
+
 cc:review_comment_command_gate a cc:PermissionBoundary ;
     rdfs:label "@claude review comment command starts reviews; access gate applies to caller" ;
     rdfs:comment "Official pull-request review documentation: @claude review starts a single review without push subscription; @claude review always subscribes future pushes, @claude review once repeats the single-review command, and @claude review stop ends subscription. A bot or non-author without write access cannot start the review." ;
@@ -34499,6 +34624,21 @@ cc:model_openai_gpt5_series a cc:ModelService ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/9624314-model-release-notes",
         "https://openai.com/index/introducing-gpt-5-for-developers/" .
 
+cc:model_qwen3_coder_open_weights a cc:ModelService ;
+    rdfs:label "Qwen3-Coder Open-Weight Code Model Series (QwenLM)" ;
+    rdfs:comment "Qwen3-Coder 是 QwenLM 面向编程代理与本地开发发布的代码专用开源权重模型系列；Qwen Code CLI 针对该系列优化解析器与工具支持。模型权重发布、本地推理与云端托管调用边界分开记录，不收录未公开训练细节或内部算法。" ;
+    cc:attribute_boundary "开源权重模型与 DashScope/Model Studio 商业托管服务分开；许可证按各模型卡核实。" ;
+    cc:attribute_distribution "['open-weight model cards', 'official GitHub repository']" ;
+    cc:attribute_family "Qwen3-Coder" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-weight-code-model-series-verify-license-per-model-card" ;
+    cc:note_depends_on "Qwen3-Coder 代码模型系列归属于 Qwen3 开源权重家族。" ;
+    cc:rel_depends_on cc:model_qwen3_open_weights ;
+    cc:source "https://github.com/QwenLM/Qwen3-Coder",
+        "https://help.aliyun.com/zh/model-studio/models",
+        "https://qwen.ai/blog?id=qwen3-coder-next",
+        "https://qwenlm.github.io/blog/qwen3/" .
+
 cc:model_qwen_embedding_family a cc:ModelService ;
     rdfs:label "Qwen Embedding & Rerank Model Family (DashScope / Model Studio)" ;
     rdfs:comment "百炼托管的文本/图文向量模型与重排序模型：qwen3.7-text-embedding、qwen3.7-text-embedding-flash、qwen3-vl-embedding、text-embedding-v4、tongyi-embedding-vision-plus 与 qwen3-rerank，用于语义检索、RAG 与检索结果排序。" ;
@@ -34623,19 +34763,6 @@ cc:product_openai_codex a cc:CodingAgent ;
     cc:rel_exposes_surface cc:proto_openai_responses ;
     cc:rel_serves_backend_for cc:model_openai_gpt_codex ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
-
-cc:product_qwen_code_cli a cc:CodingAgent ;
-    rdfs:label "Qwen Code CLI（开源编程代理终端）" ;
-    rdfs:comment "Qwen Code 是阿里云通义实验室开发的开源终端编程代理，由 Qwen3-Coder 模型驱动；提供 Skills、SubAgents、Plan Mode，覆盖终端、VS Code/Qoder/Zed/JetBrains IDE、GitHub Actions 无头模式以及 Node.js/Java SDK 集成。" ;
-    cc:attribute_compatible_protocols "['Anthropic Messages', 'Google Gemini', 'OpenAI Chat Completions']" ;
-    cc:attribute_product_forms "['Terminal CLI', 'IDE extension', 'Headless CI mode', 'Qwen Code SDK']" ;
-    cc:attribute_region "international" ;
-    cc:attribute_runtime "Node.js 20+" ;
-    cc:licenseStatus "open-source-cli-agent-project-verify-repository" ;
-    cc:note_connects_via "Qwen Code 支持 MCP 工具接入（兼容协议边界另计）" ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:source "https://github.com/QwenLM/qwen-code",
-        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/" .
 
 cc:sched_desktop a cc:Capability ;
     rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
@@ -35399,17 +35526,6 @@ cc:mod_event_middleware_observe_rewrite_answer a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_event_matcher_filter ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
-cc:model_qwen3_open_weights a cc:ModelService ;
-    rdfs:label "Qwen3 Open-Weight Model Series" ;
-    rdfs:comment "Qwen3 开源权重系列含 6 个 dense 模型（0.6B/1.7B/4B/8B/14B/32B）与 2 个 MoE 模型（30B-A3B、235B-A22B），混合思考/非思考模式，支持工具调用、MCP 与编码/智能体任务；与 DashScope 托管 API 服务分开建模。" ;
-    cc:attribute_architecture "['dense', 'mixture-of-experts']" ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_open_weights_status "open-weight-on-hugging-face-modelscope-github" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-weight-apache-2.0" ;
-    cc:source "https://github.com/QwenLM/Qwen3",
-        "https://qwenlm.github.io/blog/qwen3/" .
-
 cc:model_qwen_audio_family a cc:ModelService ;
     rdfs:label "Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech)" ;
     rdfs:comment "百炼托管的语音模型家族：ASR 语音识别（qwen-audio-3.1-asr-flash 系列）、TTS 语音合成（qwen-audio-3.1-tts-plus / flash / next）与语音转语音实时对话（qwen-audio-3.1-realtime-plus / flash、qwen-audio-3.1-live），支持音频转写、合成与端到端实时语音会话。" ;
@@ -35442,6 +35558,21 @@ cc:plugin_subagent a cc:PluginSkill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:product_qwen_code_cli a cc:CodingAgent ;
+    rdfs:label "Qwen Code CLI（开源编程代理终端）" ;
+    rdfs:comment "Qwen Code 是阿里云通义实验室开发的开源终端编程代理，由 Qwen3-Coder 模型驱动；提供 Skills、SubAgents、Plan Mode，覆盖终端、VS Code/Qoder/Zed/JetBrains IDE、GitHub Actions 无头模式以及 Node.js/Java SDK 集成。" ;
+    cc:attribute_compatible_protocols "['Anthropic Messages', 'Google Gemini', 'OpenAI Chat Completions']" ;
+    cc:attribute_product_forms "['Terminal CLI', 'IDE extension', 'Headless CI mode', 'Qwen Code SDK']" ;
+    cc:attribute_region "international" ;
+    cc:attribute_runtime "Node.js 20+" ;
+    cc:licenseStatus "open-source-cli-agent-project-verify-repository" ;
+    cc:note_connects_via "Qwen Code 支持 MCP 工具接入（兼容协议边界另计）" ;
+    cc:note_documented_by "Qwen Code CLI 由官方 QwenLM/qwen-code 仓库承载。" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_documented_by cc:repo_qwen_code_github ;
+    cc:source "https://github.com/QwenLM/qwen-code",
+        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/" .
 
 cc:project_directory_layout a cc:IntegrationArtifact ;
     rdfs:label "Session project directory 会话项目目录布局" ;
@@ -36008,6 +36139,17 @@ cc:model_openai_gpt_codex a cc:ModelService ;
     cc:rel_integrates_with cc:model_openai_gpt5_series ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
 
+cc:model_qwen3_open_weights a cc:ModelService ;
+    rdfs:label "Qwen3 Open-Weight Model Series" ;
+    rdfs:comment "Qwen3 开源权重系列含 6 个 dense 模型（0.6B/1.7B/4B/8B/14B/32B）与 2 个 MoE 模型（30B-A3B、235B-A22B），混合思考/非思考模式，支持工具调用、MCP 与编码/智能体任务；与 DashScope 托管 API 服务分开建模。" ;
+    cc:attribute_architecture "['dense', 'mixture-of-experts']" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_open_weights_status "open-weight-on-hugging-face-modelscope-github" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-weight-apache-2.0" ;
+    cc:source "https://github.com/QwenLM/Qwen3",
+        "https://qwenlm.github.io/blog/qwen3/" .
+
 cc:perm_mcp_rule_pattern a cc:PermissionMode ;
     rdfs:label "MCP 工具规则命名：mcp__server__tool 与通配符" ;
     rdfs:comment "整服务器 mcp__<server>__*；单工具 mcp__<server>__<tool>；特殊字符转下划线；插件服务器用插件作用域形式；服务器名含 __ 或结尾 _ 时用通配符整名" ;
@@ -36460,14 +36602,6 @@ cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_transport_stdio .
-
-cc:feat_otel_resource_attributes a cc:Capability ;
-    rdfs:label "telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）" ;
-    rdfs:comment "Claude apps gateway 配置项，为 Claude Desktop 与 /login 会话的遥测打上固定标签。" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:ctx_session_transcript,
-        cc:doc_gateway_telemetry_forward_to_destination .
 
 cc:perm_manual a cc:PermissionMode ;
     rdfs:label "手动审批模式 Manual" ;
@@ -37088,17 +37222,6 @@ cc:bp_goal_condition a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact .
 
-cc:cli_cmd_self_hosted_runner a cc:Capability ;
-    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
-    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "" ;
-    cc:note_constrained_by "" ;
-    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
-        cc:doc_self_hosted_dedicated_test_environment_admin_token .
-
 cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
     rdfs:label "Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs" ;
     rdfs:comment "Official deployment comparison row: Google Cloud's Agent Platform, formerly Vertex AI, is the GCP-native deployment option. Public authentication uses GCP credentials; cost tracking uses GCP Billing. The recorded enterprise control for this row is Cloud Audit Logs alongside IAM policies. This entry distinguishes the GCP Agent Platform deployment channel from Anthropic-managed Google Cloud model offerings already tracked elsewhere; it does not add unverified audit-log retention or policy details." ;
@@ -37139,6 +37262,14 @@ cc:doc_vscode_extension_page a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/vs-code.md" .
+
+cc:feat_otel_resource_attributes a cc:Capability ;
+    rdfs:label "telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）" ;
+    rdfs:comment "Claude apps gateway 配置项，为 Claude Desktop 与 /login 会话的遥测打上固定标签。" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:ctx_session_transcript,
+        cc:doc_gateway_telemetry_forward_to_destination .
 
 cc:mcp_managed_config a cc:Capability ;
     rdfs:label "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单" ;
@@ -37217,6 +37348,17 @@ cc:cli_cmd_auth_login a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_auth_status,
         cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1 .
+
+cc:cli_cmd_self_hosted_runner a cc:Capability ;
+    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
+    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "" ;
+    cc:note_constrained_by "" ;
+    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
 cc:doc_sandbox_filesystem_isolation a cc:SecurityBoundary ;
     rdfs:label "Sandbox filesystem isolation: write/read paths and per-user temp directory" ;
@@ -37860,7 +38002,9 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_claude_code,
         cc:repo_openai_agents_python,
         cc:repo_openai_codex,
+        cc:repo_qwen3_coder_github,
         cc:repo_qwen_agent_github,
+        cc:repo_qwen_code_github,
         cc:repo_qwen_github,
         cc:team_inbox_file .
 
@@ -38884,6 +39028,7 @@ cc:ModelService a owl:Class ;
         cc:model_openai_o3_series,
         cc:model_openai_o4_mini,
         cc:model_openai_realtime_models,
+        cc:model_qwen3_coder_open_weights,
         cc:model_qwen3_open_weights,
         cc:model_qwen_audio_family,
         cc:model_qwen_embedding_family,
@@ -41052,6 +41197,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_330_notebook_bom_invalid_json_read_edit,
         cc:entry_2_1_330_plugin_install_json_command_printed_failed,
         cc:entry_2_1_330_recurring_loop_task_30_day_runtime_session_lifetime,
+        cc:entry_2_1_330_runner_managed_git_plugin_repo_refusal_notice,
         cc:entry_2_1_330_runner_order_to_first_session_metric,
         cc:entry_2_1_330_runner_order_to_registered_metric,
         cc:entry_2_1_330_runner_plugin_marketplace_repo_notice,
@@ -41291,6 +41437,7 @@ cc:Capability a owl:Class ;
         cc:env_api_timeout_ms,
         cc:env_aws_workspace_endpoint,
         cc:env_bedrock_region_tier,
+        cc:env_bg_tasks_report_running,
         cc:env_checkpoint_disable_file_checkpointing,
         cc:env_claude_code_auto_compact_window,
         cc:env_claude_code_max_context_tokens,
@@ -41317,13 +41464,21 @@ cc:Capability a owl:Class ;
         cc:env_mcp_tool_idle_timeout,
         cc:env_model_alias_picker_option,
         cc:env_nonstreaming_timeout_retries,
+        cc:env_otel_content_max_length,
+        cc:env_otel_flush_timeout_ms,
+        cc:env_otel_headers_helper_debounce_ms,
+        cc:env_otel_metrics_include_account_uuid,
         cc:env_otel_resource_include_host,
+        cc:env_otel_shutdown_timeout_ms,
         cc:env_plugin_cache_dir,
+        cc:env_plugin_dir_watch,
         cc:env_plugin_dirs_session_load,
         cc:env_plugin_seed_dir_container,
         cc:env_powershell_tool,
+        cc:env_subagent_history,
         cc:env_subagent_max_spawn_depth,
         cc:env_subagent_model_force,
+        cc:env_subagent_prompt_cache_ttl,
         cc:env_task_list_shared_session_id,
         cc:env_transcript_local_gc,
         cc:env_warn_disk_free_gib,

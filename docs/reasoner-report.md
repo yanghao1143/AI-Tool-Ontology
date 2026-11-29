@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3924 |
-| 原始关系 | 6412 |
+| 实例 | 3927 |
+| 原始关系 | 6417 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 7286 |
+| 警告 | 7291 |
 | 重复关系 | 0 |
-| 规则推导关系 | 478 |
+| 规则推导关系 | 479 |
 
 ## 类层级闭包
 
@@ -303,6 +303,7 @@
 | Claude apps gateway error names unavailable model ID rejected by Bedrock; gateway log records sent ID (2.1.331) | offers | Claude Model / Managed Model Channel | vendor-offers-model-service |
 | Google AI / Gemini | offers | Gemini 3 Flash model family | vendor-offers-model-service |
 | Google AI / Gemini | offers | Gemini 3.1 Pro model family | vendor-offers-model-service |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | vendor-offers-model-service |
 | OpenAI Codex Agent Surfaces | communicates_with | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | communicates_with | Team lead 团队主会话（协调者） | agent-uses-model-backend |
@@ -310,4 +311,3 @@
 | Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
 | Gemini CLI | communicates_with | Google Gemini Model Service | agent-uses-model-backend |
 | Google Gemini Model Service | integrates_with | Gemini Code Assist agent mode (VS Code) | backend-shares-agent-sdk-surface |
-| Qwen Code CLI（开源编程代理终端） | communicates_with | Qwen Model Service on DashScope / Model Studio | agent-uses-model-backend |

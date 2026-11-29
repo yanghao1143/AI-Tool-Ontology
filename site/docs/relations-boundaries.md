@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3924** 个实例、**6412** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3927** 个实例、**6417** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2309,6 +2309,7 @@
 | entry_2_1_331_gateway_bedrock_rejected_model_id_named_in_error | Claude apps gateway error names unavailable model ID rejected by Bedrock; gateway log records sent ID (2.1.331) | official-public-changelog-entry | 网关在 Bedrock 拒绝模型 ID 时的错误指出不可用模型；网关日志记录所发送 ID。 |
 | model_gemini_3_flash | Gemini 3 Flash model family | proprietary-cloud-model-service | Gemini 3 Flash 是 3 系列 Flash 档位模型，定位以接近 Flash 的成本提供对标更大模型的性能；当前状态与可用性以官方模型页为准。 |
 | model_gemini_31_pro | Gemini 3.1 Pro model family | proprietary-cloud-model-service | Gemini 3.1 Pro 面向复杂任务、广泛世界知识与跨模态高级推理；属于 Gemini 3 系列 Pro 档位。 |
+| model_qwen3_coder_open_weights | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | open-weight-code-model-series-verify-license-per-model-card | Qwen3-Coder 是 QwenLM 面向编程代理与本地开发发布的代码专用开源权重模型系列；Qwen Code CLI 针对该系列优化解析器与工具支持。模型权重发布、本地推理与云端托管调用边界分开记录，不收录未公开训练细节或内部算法。 |
 
 ## 仓库/分发制品
 
@@ -2340,6 +2341,8 @@
 | repo_openai_codex | openai/codex 官方代码仓库 | apache-2.0-open-source-cli-repository-verify-license | openai/codex 是 Codex CLI 及其 IDE 扩展、桌面形态的官方开源仓库；CLI 在本地终端读取仓库、规划改动、编辑文件并在沙箱内运行命令，提供会话恢复、图像输入、子代理、网页搜索、云端交接、MCP、代码评审、技能/插件与非交互 exec 模式。 |
 | repo_qwen_agent_github | QwenLM/Qwen-Agent 官方仓库 | open-source-agent-framework-repository-verify-license | QwenLM/Qwen-Agent 是 Qwen-Agent 框架的官方开源仓库；框架提供 LLM、Prompt、Assistant、工具等原子与高层组件，封装工具调用模板与解析，内置 RAG、代码解释器、GUI 与 MCP 可选依赖，并可连接 DashScope 或自管 OpenAI 兼容模型服务。 |
 | repo_openai_agents_python | openai/openai-agents-python 官方代码仓库 | open-source-sdk-repository-verify-license | openai/openai-agents-python 是 Python Agents SDK 官方仓库，承载 Agent、Runner、工具、护栏、会话、追踪、沙箱与实时代理实现及示例；PyPI 包名 openai-agents。 |
+| repo_qwen_code_github | QwenLM/qwen-code Official GitHub Repository | open-source-cli-agent-project-repository-verify-license | QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。 |
+| repo_qwen3_coder_github | QwenLM/Qwen3-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Coder 承载 Qwen3-Coder 代码模型系列的官方开源仓库，包含模型发布材料、示例与相关工具链；仓库制品不等同于 DashScope 商业 API 服务。 |
 
 ## Channel
 
@@ -10011,6 +10014,11 @@
 | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | official documentation anchor |
 | `CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关 | 集成 | CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关 | official documentation anchor |
 | Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330） | 集成 | claude self-hosted-runner 自托管环境注册进程 | official documentation anchor |
+| Qwen Code CLI（开源编程代理终端） | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code CLI 由官方 QwenLM/qwen-code 仓库承载。 |
+| Qwen3-Coder Open-Weight Code Model Series (QwenLM) | 依赖 | Qwen3 Open-Weight Model Series | Qwen3-Coder 代码模型系列归属于 Qwen3 开源权重家族。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Alibaba/Qwen Team 发布 Qwen3-Coder 开源权重代码模型系列。 |
+| QwenLM/Qwen3-Coder Official GitHub Repository | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Qwen3-Coder 官方仓库对应开源权重代码模型系列。 |
+| QwenLM/qwen-code Official GitHub Repository | documented_by | Qwen Code CLI（开源编程代理终端） | qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。 |
 
 ## 边界规则
 
