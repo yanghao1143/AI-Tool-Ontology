@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>4944</strong> 个实例、<strong>9910</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>4947</strong> 个实例、<strong>9922</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -2728,6 +2728,18 @@
 <td>ADK LlmAgent（LLM 动态路由代理）</td>
 <td>open-source-agent-framework-apache-2.0-verify-repository</td>
 <td>ADK LlmAgent（常简称 Agent）是框架中的推理执行组件：由 LLM 解释指令与上下文，动态决定下一步、使用哪些工具以及是否把控制权转交给其他代理；与按 Sequential/Parallel/Loop 固定路径运行的 Workflow Agents 相对。</td>
+</tr>
+<tr>
+<td>doc_sdk_checkpoint_multiple_restore_points</td>
+<td>Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态</td>
+<td>official-public-docs-derived</td>
+<td>官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。</td>
+</tr>
+<tr>
+<td>doc_sdk_checkpoint_replay_user_messages_option</td>
+<td>Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages</td>
+<td>official-public-docs-derived</td>
+<td>要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={"replay-user-messages": None} 或 TypeScript extraArgs={ "replay-user-messages": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。</td>
 </tr>
 </tbody>
 </table>
@@ -17620,6 +17632,12 @@
 <td>UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明</td>
 <td>official-document-derived-entry</td>
 <td>macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。</td>
+</tr>
+<tr>
+<td>doc_sdk_checkpoint_tool_result_uuid_not_restore_point</td>
+<td>检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点</td>
+<td>official-public-docs-derived</td>
+<td>官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。</td>
 </tr>
 </tbody>
 </table>
@@ -87334,6 +87352,78 @@
 <td>集成</td>
 <td>CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限</td>
 <td>changelog 2.1.332: 2s floor applies to servers named by --allowedTools or an mcp_tool hook</td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态</td>
+<td>暴露能力</td>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态</td>
+<td>暴露能力</td>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态</td>
+<td>集成</td>
+<td>Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态</td>
+<td>集成</td>
+<td>检查点回溯 Checkpointing</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages</td>
+<td>暴露能力</td>
+<td>Claude Agent SDK (Python wrapper)</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages</td>
+<td>暴露能力</td>
+<td>Claude Agent SDK (TypeScript)</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages</td>
+<td>集成</td>
+<td>Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点</td>
+<td>集成</td>
+<td>检查点回溯 Checkpointing</td>
+<td>official file-checkpointing documentation</td>
+</tr>
+<tr>
+<td>Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()</td>
+<td>受边界约束</td>
+<td>检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点</td>
+<td>official file-checkpointing documentation</td>
 </tr>
 </tbody>
 </table>

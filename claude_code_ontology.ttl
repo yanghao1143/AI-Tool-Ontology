@@ -24762,6 +24762,21 @@
     rdfs:comment "Official changelog 2.1.332: the non-interactive first turn still waits up to two seconds for connecting MCP servers named by --allowedTools or an mcp_tool hook, even when CLAUDE_CODE_MCP_STARTUP_WAIT_MS is 0. This is a wait-floor rule for explicitly named/hook-provided servers and differs from the stream-json deferred-by-tool-search case, whose tools arrive on a later turn." ;
     :licenseStatus "official-public-changelog-entry" .
 
+:doc_sdk_checkpoint_multiple_restore_points a :AgentSDK ;
+    rdfs:label "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态" ;
+    rdfs:comment "官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_checkpoint_replay_user_messages_option a :AgentSDK ;
+    rdfs:label "Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages" ;
+    rdfs:comment "要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={\"replay-user-messages\": None} 或 TypeScript extraArgs={ \"replay-user-messages\": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_checkpoint_tool_result_uuid_not_restore_point a :SecurityBoundary ;
+    rdfs:label "检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点" ;
+    rdfs:comment "官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -54491,3 +54506,39 @@
 
 :entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor :integrates_with :feat_mcp_startup_wait_ms ;
     :relationNote "changelog 2.1.332: 2s floor applies to servers named by --allowedTools or an mcp_tool hook" .
+
+:class:AgentSDK :instance_of :doc_sdk_checkpoint_multiple_restore_points ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_checkpoint_multiple_restore_points :exposes :agent_sdk_python ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_checkpoint_multiple_restore_points :exposes :agent_sdk_typescript ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_checkpoint_multiple_restore_points :integrates_with :doc_sdk_file_checkpoint_rewind_method ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_checkpoint_multiple_restore_points :integrates_with :session_checkpoint ;
+    :relationNote "official file-checkpointing documentation" .
+
+:class:AgentSDK :instance_of :doc_sdk_checkpoint_replay_user_messages_option ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_checkpoint_replay_user_messages_option :exposes :agent_sdk_python ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_checkpoint_replay_user_messages_option :exposes :agent_sdk_typescript ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_checkpoint_replay_user_messages_option :integrates_with :doc_sdk_file_checkpoint_rewind_method ;
+    :relationNote "official file-checkpointing documentation" .
+
+:class:SecurityBoundary :instance_of :doc_sdk_checkpoint_tool_result_uuid_not_restore_point ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_checkpoint_tool_result_uuid_not_restore_point :integrates_with :session_checkpoint ;
+    :relationNote "official file-checkpointing documentation" .
+
+:doc_sdk_file_checkpoint_rewind_method :constrained_by :doc_sdk_checkpoint_tool_result_uuid_not_restore_point ;
+    :relationNote "official file-checkpointing documentation" .

@@ -68665,6 +68665,51 @@
         "concept": "noninteractive-first-turn-mcp-wait-floor",
         "version": "2.1.332"
       }
+    },
+    {
+      "id": "doc_sdk_checkpoint_multiple_restore_points",
+      "class": "AgentSDK",
+      "label": "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md"
+      ],
+      "attributes": {
+        "pattern": "multiple restore points",
+        "typescript_method": "rewindFiles()",
+        "python_method": "rewind_files()",
+        "boundary": "文件恢复点不等于对话历史回退。"
+      }
+    },
+    {
+      "id": "doc_sdk_checkpoint_replay_user_messages_option",
+      "class": "AgentSDK",
+      "label": "Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages",
+      "license_status": "official-public-docs-derived",
+      "summary": "要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={\"replay-user-messages\": None} 或 TypeScript extraArgs={ \"replay-user-messages\": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md"
+      ],
+      "attributes": {
+        "python_option": "extra_args={\"replay-user-messages\": None}",
+        "typescript_option": "extraArgs: { \"replay-user-messages\": null }",
+        "boundary": "CLI 既有 --replay-user-messages 标志不等于 SDK 运行时选项建模。"
+      }
+    },
+    {
+      "id": "doc_sdk_checkpoint_tool_result_uuid_not_restore_point",
+      "class": "SecurityBoundary",
+      "label": "检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md"
+      ],
+      "attributes": {
+        "boundary": "tool-result message UUID is not a checkpoint restore point",
+        "restore_point": "first prompt-starting user message UUID"
+      }
     }
   ],
   "relations": [
@@ -157869,6 +157914,114 @@
       "target_id": "feat_mcp_startup_wait_ms",
       "target_label": "CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限",
       "channel_or_note": "changelog 2.1.332: 2s floor applies to servers named by --allowedTools or an mcp_tool hook"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_sdk_checkpoint_multiple_restore_points",
+      "target_label": "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_checkpoint_multiple_restore_points",
+      "source_label": "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_checkpoint_multiple_restore_points",
+      "source_label": "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "agent_sdk_typescript",
+      "target_label": "Claude Agent SDK (TypeScript)",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_checkpoint_multiple_restore_points",
+      "source_label": "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_file_checkpoint_rewind_method",
+      "target_label": "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_checkpoint_multiple_restore_points",
+      "source_label": "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_checkpoint",
+      "target_label": "检查点回溯 Checkpointing",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_sdk_checkpoint_replay_user_messages_option",
+      "target_label": "Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_checkpoint_replay_user_messages_option",
+      "source_label": "Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_checkpoint_replay_user_messages_option",
+      "source_label": "Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "agent_sdk_typescript",
+      "target_label": "Claude Agent SDK (TypeScript)",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_checkpoint_replay_user_messages_option",
+      "source_label": "Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_file_checkpoint_rewind_method",
+      "target_label": "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_sdk_checkpoint_tool_result_uuid_not_restore_point",
+      "target_label": "检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_checkpoint_tool_result_uuid_not_restore_point",
+      "source_label": "检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_checkpoint",
+      "target_label": "检查点回溯 Checkpointing",
+      "channel_or_note": "official file-checkpointing documentation"
+    },
+    {
+      "source_id": "doc_sdk_file_checkpoint_rewind_method",
+      "source_label": "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_checkpoint_tool_result_uuid_not_restore_point",
+      "target_label": "检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点",
+      "channel_or_note": "official file-checkpointing documentation"
     }
   ],
   "boundaries": [

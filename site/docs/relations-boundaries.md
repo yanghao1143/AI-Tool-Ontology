@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4944** 个实例、**9910** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4947** 个实例、**9922** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -287,6 +287,8 @@
 | doc_sdk_subagent_detect_invoke | SDK 子代理调用检测 | official-doc-derived | SDK 子代理调用检测：子代理经 Agent 工具调用；检测 tool_use 块 name 为 "Agent"；子代理上下文消息带 parent_tool_use_id；TypeScript 消息携带 agent_id（子代理 task_id，恢复后保持不变，需 TS SDK v0.3.292+）；工具在 system:init 列表显示为 Task。 |
 | agent_adk_workflow_agents | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | open-source-agent-framework-apache-2.0-verify-repository | ADK 工作流代理以 Sequential、Parallel、Loop 组合可预测的流水线；与 LLM 驱动的动态路由 transfer 相区别，属于固定编排模式。 |
 | agent_adk_llm_agent | ADK LlmAgent（LLM 动态路由代理） | open-source-agent-framework-apache-2.0-verify-repository | ADK LlmAgent（常简称 Agent）是框架中的推理执行组件：由 LLM 解释指令与上下文，动态决定下一步、使用哪些工具以及是否把控制权转交给其他代理；与按 Sequential/Parallel/Loop 固定路径运行的 Workflow Agents 相对。 |
+| doc_sdk_checkpoint_multiple_restore_points | Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | official-public-docs-derived | 官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。 |
+| doc_sdk_checkpoint_replay_user_messages_option | Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | official-public-docs-derived | 要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={"replay-user-messages": None} 或 TypeScript extraArgs={ "replay-user-messages": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。 |
 
 ## 模型 Client SDK
 
@@ -2786,6 +2788,7 @@
 | env_git_config_passthrough | `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | official-public-docs-derived | Official env-vars scrub table: the indexed Git configuration variables are left in place for sandboxed commands regardless of the value they hold. Recorded as a subprocess environment passthrough boundary only; Git configuration contents, repository credentials, and repository access rights remain outside the ontology. |
 | env_registry_url_credential_strip | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | official-public-docs-derived | Official env-vars scrub table: a package registry URL containing a password keeps the URL but its embedded username and password are removed. Recorded as a credential-stripping boundary only; registry index contents, authentication details, package source policy and package material remain outside the ontology. |
 | entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 | official-document-derived-entry | macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。 |
+| doc_sdk_checkpoint_tool_result_uuid_not_restore_point | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official-public-docs-derived | 官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。 |
 
 ## 模型与托管服务
 
@@ -14439,6 +14442,18 @@
 | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 指标导出间隔配置，挂载到既有 OTel 信号分组 |
 | class:Session | 归类为 | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 |  |
 | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | changelog 2.1.332: 2s floor applies to servers named by --allowedTools or an mcp_tool hook |
+| class:AgentSDK | 归类为 | Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | official file-checkpointing documentation |
+| Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | 暴露能力 | Claude Agent SDK (Python wrapper) | official file-checkpointing documentation |
+| Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | 暴露能力 | Claude Agent SDK (TypeScript) | official file-checkpointing documentation |
+| Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | 集成 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | official file-checkpointing documentation |
+| Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | 集成 | 检查点回溯 Checkpointing | official file-checkpointing documentation |
+| class:AgentSDK | 归类为 | Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | official file-checkpointing documentation |
+| Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | 暴露能力 | Claude Agent SDK (Python wrapper) | official file-checkpointing documentation |
+| Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | 暴露能力 | Claude Agent SDK (TypeScript) | official file-checkpointing documentation |
+| Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | 集成 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | official file-checkpointing documentation |
+| class:SecurityBoundary | 归类为 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official file-checkpointing documentation |
+| 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | 集成 | 检查点回溯 Checkpointing | official file-checkpointing documentation |
+| Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 受边界约束 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official file-checkpointing documentation |
 
 ## 边界规则
 

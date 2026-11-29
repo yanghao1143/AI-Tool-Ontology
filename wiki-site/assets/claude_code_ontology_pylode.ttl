@@ -7407,6 +7407,36 @@ cc:doc_sdk_canusetool_dummy_pretooluse_hook_workaround a cc:HookEvent ;
         cc:sdk_cap_hooks ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
 
+cc:doc_sdk_checkpoint_multiple_restore_points a cc:AgentSDK ;
+    rdfs:label "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态" ;
+    rdfs:comment "官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。" ;
+    cc:attribute_boundary "文件恢复点不等于对话历史回退。" ;
+    cc:attribute_pattern "multiple restore points" ;
+    cc:attribute_python_method "rewind_files()" ;
+    cc:attribute_typescript_method "rewindFiles()" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "official file-checkpointing documentation" ;
+    cc:note_integrates_with "official file-checkpointing documentation" ;
+    cc:rel_exposes cc:agent_sdk_python,
+        cc:agent_sdk_typescript ;
+    cc:rel_integrates_with cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
+
+cc:doc_sdk_checkpoint_replay_user_messages_option a cc:AgentSDK ;
+    rdfs:label "Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages" ;
+    rdfs:comment "要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={\"replay-user-messages\": None} 或 TypeScript extraArgs={ \"replay-user-messages\": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。" ;
+    cc:attribute_boundary "CLI 既有 --replay-user-messages 标志不等于 SDK 运行时选项建模。" ;
+    cc:attribute_python_option "extra_args={\"replay-user-messages\": None}" ;
+    cc:attribute_typescript_option "extraArgs: { \"replay-user-messages\": null }" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "official file-checkpointing documentation" ;
+    cc:note_integrates_with "official file-checkpointing documentation" ;
+    cc:rel_exposes cc:agent_sdk_python,
+        cc:agent_sdk_typescript ;
+    cc:rel_integrates_with cc:doc_sdk_file_checkpoint_rewind_method ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
+
 cc:doc_sdk_compact_boundary_message_type a cc:AgentSDK ;
     rdfs:label "SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary" ;
     rdfs:comment "Official streaming-output documentation lists the compact boundary message as a normal non-StreamEvent loop message: TypeScript exposes SDKCompactBoundaryMessage, while Python uses a SystemMessage whose subtype is compact_boundary. It marks where conversation history was compacted, complementing the already-recorded System, Assistant, User, Stream and Result message types." ;
@@ -16148,6 +16178,16 @@ cc:entry_2_1_332_bedrock_subagent_profile_region a cc:ModelService ;
     cc:rel_depends_on cc:sa_general ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day a cc:Capability ;
+    rdfs:label "Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查" ;
+    rdfs:comment "Bedrock 与 Vertex 启动时检查到账号不可用的模型会被记住约一天，避免每次启动重复检查；仅记录缓存行为与时效边界，不收录凭据或内部模型目录。" ;
+    cc:attribute_topic "changelog entry" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "官方 changelog：Bedrock/Vertex 启动模型可用性检查与回退同属提供商模型选择链路" ;
+    cc:rel_integrates_with cc:improve_bedrock_vertex_switch_older_available_model_same_tier ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_332_bug_feedback_native_cursor_fix a cc:Capability ;
     rdfs:label "/bug and /feedback description field shows the cursor when the terminal's native cursor is enabled" ;
     rdfs:comment "Official changelog: the /bug and /feedback description field previously showed no cursor when the terminal's native cursor was enabled; this is fixed. The entry hangs off the existing send-feedback anchor and records the UI fix." ;
@@ -16771,6 +16811,19 @@ cc:entry_2_1_332_declined_permission_tool_call_summary_count a cc:Capability ;
     cc:licenseStatus "official-changelog-documented" ;
     cc:note_integrates_with "declined permission tool-call count" ;
     cc:rel_integrates_with cc:tool_agent_message ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_default_1m_context_window_providers a cc:Capability ;
+    rdfs:label "Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K" ;
+    rdfs:comment "Opus 4.7+ 及 Fable 在 Bedrock、Vertex、Foundry 与 Claude 应用网关默认使用 1M 上下文窗口，不带 [1m] 后缀；设置 CLAUDE_CODE_DISABLE_1M_CONTEXT=1 可保留 200K。仅记录窗口默认值与开关边界，不推断模型服务内部配额。" ;
+    cc:attribute_env_var "CLAUDE_CODE_DISABLE_1M_CONTEXT" ;
+    cc:attribute_topic "changelog entry" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "官方 changelog：Bedrock / Vertex / Foundry 第三方提供商",
+        "官方 changelog：默认 1M 窗口覆盖托管 Claude 模型通道" ;
+    cc:rel_integrates_with cc:feat_third_party_provider,
+        cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_design_system_readme_files_to_load a cc:Capability ;
@@ -18492,6 +18545,17 @@ cc:entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds a cc:Session ;
     cc:rel_constrained_by cc:doc_sdk_session_store_compaction_message_chain ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor a cc:Session ;
+    rdfs:label "非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待" ;
+    rdfs:comment "Official changelog 2.1.332: the non-interactive first turn still waits up to two seconds for connecting MCP servers named by --allowedTools or an mcp_tool hook, even when CLAUDE_CODE_MCP_STARTUP_WAIT_MS is 0. This is a wait-floor rule for explicitly named/hook-provided servers and differs from the stream-json deferred-by-tool-search case, whose tools arrive on a later turn." ;
+    cc:attribute_concept "noninteractive-first-turn-mcp-wait-floor" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog 2.1.332: 2s floor applies to servers named by --allowedTools or an mcp_tool hook" ;
+    cc:rel_integrates_with cc:feat_mcp_startup_wait_ms ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_332_nonstreaming_broken_response_parse a cc:Capability ;
     rdfs:label "非流式兜底重试收到破损响应或被中断不再报 JSON Parse/aborted 原始错误" ;
     rdfs:comment "非流式重试遇到破损响应或请求中断时，不再暴露原始 JSON Parse error 与 operation aborted 错误。" ;
@@ -19816,6 +19880,28 @@ cc:entry_2_1_332_ultrareview_post_direct_comment a cc:CIIntegration ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cli_cmd_ultrareview ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_ultrareview_post_direct_pr_comment a cc:CIIntegration ;
+    rdfs:label "/ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话" ;
+    rdfs:comment "UltraReview --post 在发现结果到达时直接发布拉取请求评论并输出评论链接，不再启动第二个云会话执行发帖；记录命令行为边界，不推断云端任务内部实现。" ;
+    cc:attribute_topic "changelog entry" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_exposes "官方 changelog：--post 直接发布 PR 评论" ;
+    cc:note_integrates_with "官方 changelog：/ultrareview --post 命令行为" ;
+    cc:rel_exposes cc:ci_code_review_service ;
+    cc:rel_integrates_with cc:cli_cmd_ultrareview ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout a cc:SecurityBoundary ;
+    rdfs:label "UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明" ;
+    rdfs:comment "macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。" ;
+    cc:attribute_topic "changelog entry" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "官方 changelog：本地 checkout 上传范围与符号引用拒绝条件" ;
+    cc:rel_integrates_with cc:cli_cmd_ultrareview ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_unavailable_default_model_fallback_older a cc:ModelService ;
@@ -21919,6 +22005,17 @@ cc:env_git_bash_path a cc:Capability ;
     cc:rel_integrates_with cc:tool_bash ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_git_config_passthrough a cc:SecurityBoundary ;
+    rdfs:label "`GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables" ;
+    rdfs:comment "Official env-vars scrub table: the indexed Git configuration variables are left in place for sandboxed commands regardless of the value they hold. Recorded as a subprocess environment passthrough boundary only; Git configuration contents, repository credentials, and repository access rights remain outside the ontology." ;
+    cc:attribute_boundary "configuration-variable passthrough boundary only; credentials, Git config content and repository access are outside the ontology" ;
+    cc:attribute_scrub_behavior "retained in place for sandboxed commands; contents are not inspected by this ontology" ;
+    cc:attribute_variables "['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_<n>', 'GIT_CONFIG_VALUE_<n>']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary" ;
+    cc:rel_integrates_with cc:doc_env_subprocess_scrub ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_glob_hidden a cc:Capability ;
     rdfs:label "CLAUDE_CODE_GLOB_HIDDEN 环境变量" ;
     rdfs:comment "环境变量：设为 false 使 Glob 结果排除点文件；默认包含点文件；不影响 @ 文件自动补全、ls、Grep 或 Read。" ;
@@ -22176,6 +22273,17 @@ cc:env_otel_headers_helper_debounce_ms a cc:Capability ;
     cc:rel_integrates_with cc:feat_otel_resource_attributes ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_otel_metric_export_interval_var a cc:Capability ;
+    rdfs:label "`OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量" ;
+    rdfs:comment "官方监控/可观测性文档列出的标准 OTel SDK 配置变量，控制指标信号导出间隔；从项目与本地设置生效。条目仅记录公开配置口径与边界，不收录导出器实现、采集后端或未公开采样算法。" ;
+    cc:attribute_signal "metrics" ;
+    cc:attribute_standard "OpenTelemetry SDK environment variable" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "OTel 指标导出间隔配置，挂载到既有 OTel 信号分组" ;
+    cc:rel_integrates_with cc:doc_otel_signal_exporters ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md",
+        "https://code.claude.com/docs/en/observability.md" .
+
 cc:env_otel_metrics_headers a cc:Capability ;
     rdfs:label "OTEL_EXPORTER_OTLP_METRICS_HEADERS：metrics 信号专用 OTLP 请求头" ;
     rdfs:comment "官方监控/settings 文档：metrics 信号专用的 OTLP 导出请求头变量；Claude Code 将其与通用 OTEL_EXPORTER_OTLP_HEADERS 按信号合并。仅记录公开配置入口，请求头中的凭证值不在本体中存储。" ;
@@ -22390,6 +22498,17 @@ cc:env_propagate_traceparent a cc:Capability ;
     cc:note_integrates_with "env-vars documentation" ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_registry_url_credential_strip a cc:SecurityBoundary ;
+    rdfs:label "`PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut" ;
+    rdfs:comment "Official env-vars scrub table: a package registry URL containing a password keeps the URL but its embedded username and password are removed. Recorded as a credential-stripping boundary only; registry index contents, authentication details, package source policy and package material remain outside the ontology." ;
+    cc:attribute_boundary "credential-stripping boundary only; registry credentials, index contents and package material are outside the ontology" ;
+    cc:attribute_scrub_behavior "retain registry URL; remove embedded username and password" ;
+    cc:attribute_variables "['PIP_INDEX_URL', 'NPM_CONFIG_REGISTRY']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary" ;
+    cc:rel_integrates_with cc:doc_env_subprocess_scrub ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_remote_control_session_name_prefix a cc:Capability ;
     rdfs:label "`CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀" ;
@@ -36279,6 +36398,16 @@ cc:doc_sdk_can_use_tool_shadowed_warning a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/permissions.md" .
 
+cc:doc_sdk_checkpoint_tool_result_uuid_not_restore_point a cc:SecurityBoundary ;
+    rdfs:label "检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点" ;
+    rdfs:comment "官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。" ;
+    cc:attribute_boundary "tool-result message UUID is not a checkpoint restore point" ;
+    cc:attribute_restore_point "first prompt-starting user message UUID" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official file-checkpointing documentation" ;
+    cc:rel_integrates_with cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
+
 cc:doc_sdk_claude_features_page a cc:AgentSDK ;
     rdfs:label "Claude Code features in SDK: setting sources, project instructions, on-demand skills and filesystem/programmatic hooks" ;
     rdfs:comment "Official SDK features page: SDK agents share the Claude Code foundation and receive filesystem-based project instructions, rules, skills and hooks. settingSources/setting_sources controls which filesystem settings load; filesystem hooks and programmatic hooks run side by side. The entry records these public feature-loading boundaries, not hidden configuration storage or hook runtime internals." ;
@@ -39766,19 +39895,6 @@ cc:hook_worktree_remove a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_exit_worktree .
 
-cc:improve_bedrock_vertex_switch_older_available_model_same_tier a cc:ModelService ;
-    rdfs:label "Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型" ;
-    rdfs:comment "管理员移除默认模型访问权限时，Bedrock 与 Vertex AI 会话原先会失败；改进后切换到同档位仍可用的旧模型，会话标题与摘要随该回退一起回退。" ;
-    cc:attribute_area "model-fallback" ;
-    cc:attribute_fallback "same-tier-available-model" ;
-    cc:attribute_providers "['Bedrock', 'Vertex AI']" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_integrates_with cc:feat_third_party_provider ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:improve_permission_prompt_oldest_first a cc:PermissionMode ;
     rdfs:label "等待中的权限提示按最早优先展示，倒计时提示仍置顶" ;
     rdfs:comment "2.1.289 改进：等待中的权限提示按最早请求优先排列，新提示不再覆盖正在阅读的旧提示；带倒计时的提示仍保持打开在顶部。边界：仅调整提示队列展示顺序，不改变 allow/ask/deny 规则求值或审批结果。" ;
@@ -42826,18 +42942,6 @@ cc:doc_env_settings_file_application a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
-cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
-    rdfs:label "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace" ;
-    rdfs:comment "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments." ;
-    cc:attribute_linux_isolation "isolated PID namespace" ;
-    cc:attribute_removed_examples "['ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY', 'NPM_TOKEN', 'DB_PASSWORD', 'DATABASE_URL with password']" ;
-    cc:attribute_retained_examples "['GITHUB_TOKEN', 'GH_TOKEN', 'HTTP_PROXY', 'HTTPS_PROXY']" ;
-    cc:attribute_variable "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
-    cc:source "https://code.claude.com/docs/en/env-vars.md" .
-
 cc:doc_error_mcp_tool_invalid_input_schema_exclusion a cc:Protocol ;
     rdfs:label "MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除" ;
     rdfs:comment "官方错误参考：请求中工具声明的 input_schema 未通过 API JSON Schema 校验时会拒绝整个请求；有效模式为 JSON Schema draft 2020-12，顶层属性名须匹配 ^[a-zA-Z0-9_.-]{1,64}$。Claude Code 加载服务器工具时会排除这类无效 schema 工具；仍触发时可检查功能标志到达状态、$schema 方言，或禁用对应 MCP 服务器并修复工具 schema。" ;
@@ -43217,17 +43321,6 @@ cc:doc_sdk_external_mcp_page a cc:Protocol ;
     cc:attribute_page "mcp.md" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/mcp.md" .
-
-cc:doc_sdk_file_checkpoint_rewind_method a cc:AgentSDK ;
-    rdfs:label "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()" ;
-    rdfs:comment "With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history." ;
-    cc:attribute_python_method "rewind_files()" ;
-    cc:attribute_restore_point "checkpoint UUID captured from the response stream" ;
-    cc:attribute_typescript_method "rewindFiles()" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_checkpoint ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
 
 cc:doc_sdk_migration_system_prompt_explicit_preset_boundary a cc:SecurityBoundary ;
     rdfs:label "Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求" ;
@@ -43781,6 +43874,19 @@ cc:hook_stop a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:env_stop_hook_block_cap ;
     cc:rel_integrates_with cc:hook_lifecycle .
+
+cc:improve_bedrock_vertex_switch_older_available_model_same_tier a cc:ModelService ;
+    rdfs:label "Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型" ;
+    rdfs:comment "管理员移除默认模型访问权限时，Bedrock 与 Vertex AI 会话原先会失败；改进后切换到同档位仍可用的旧模型，会话标题与摘要随该回退一起回退。" ;
+    cc:attribute_area "model-fallback" ;
+    cc:attribute_fallback "same-tier-available-model" ;
+    cc:attribute_providers "['Bedrock', 'Vertex AI']" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_integrates_with cc:feat_third_party_provider ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:mcp_code_as_server a cc:Capability ;
     rdfs:label "claude mcp serve 将 Claude Code 自身作为 MCP Server" ;
@@ -45114,13 +45220,6 @@ cc:entry_2_1_332_stats_large_damaged_transcript_input_lag_freeze a cc:Session ;
     cc:rel_constrained_by cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:feat_mcp_startup_wait_ms a cc:Capability ;
-    rdfs:label "CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限" ;
-    rdfs:comment "2.1.274 环境变量：限制首个非交互回合等待 MCP 服务器连接的时长；0 表示不等待" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mcp_protocol .
-
 cc:feat_otel_assistant_response_event a cc:Capability ;
     rdfs:label "OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本" ;
     rdfs:comment "开启响应日志后，OTel `assistant_response` 事件记录经 SendUserMessage 或 Cowork 消息工具发出的文本。" ;
@@ -45828,6 +45927,18 @@ cc:doc_cross_session_inbox_socket a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
 
+cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
+    rdfs:label "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace" ;
+    rdfs:comment "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments." ;
+    cc:attribute_linux_isolation "isolated PID namespace" ;
+    cc:attribute_removed_examples "['ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY', 'NPM_TOKEN', 'DB_PASSWORD', 'DATABASE_URL with password']" ;
+    cc:attribute_retained_examples "['GITHUB_TOKEN', 'GH_TOKEN', 'HTTP_PROXY', 'HTTPS_PROXY']" ;
+    cc:attribute_variable "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:doc_error_retry_watchdog_unattended_capacity a cc:Capability ;
     rdfs:label "Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误" ;
     rdfs:comment "官方错误参考：CLAUDE_CODE_RETRY_WATCHDOG 用于 CI 等无人值守会话；设置后可在 CLAUDE_CODE_MAX_RETRIES 之外继续重试 429 与 529 容量错误。看门狗仍会在花费限额、额度耗尽或响应标记 x-should-retry: false 时停止；Fast Mode 的限额处理另见官方 Fast Mode 文档。" ;
@@ -45939,6 +46050,19 @@ cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
+
+cc:doc_sdk_file_checkpoint_rewind_method a cc:AgentSDK ;
+    rdfs:label "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()" ;
+    rdfs:comment "With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history." ;
+    cc:attribute_python_method "rewind_files()" ;
+    cc:attribute_restore_point "checkpoint UUID captured from the response stream" ;
+    cc:attribute_typescript_method "rewindFiles()" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official file-checkpointing documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_sdk_checkpoint_tool_result_uuid_not_restore_point ;
+    cc:rel_integrates_with cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
 
 cc:doc_sdk_permissions_page a cc:PermissionBoundary ;
     rdfs:label "Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary" ;
@@ -46054,6 +46178,13 @@ cc:feat_max_effort_level a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:set_model_settings .
+
+cc:feat_mcp_startup_wait_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限" ;
+    rdfs:comment "2.1.274 环境变量：限制首个非交互回合等待 MCP 服务器连接的时长；0 表示不等待" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mcp_protocol .
 
 cc:flag_plugin_dir a cc:Tool ;
     rdfs:label "--plugin-dir 目录/zip 本地插件加载" ;
@@ -47062,15 +47193,6 @@ cc:cli_cmd_doctor a cc:Capability ;
     cc:rel_integrates_with cc:cfg_precedence_stack,
         cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard .
 
-cc:cli_cmd_ultrareview a cc:Capability ;
-    rdfs:label "claude ultrareview 非交互代码审查" ;
-    rdfs:comment "非交互运行 ultrareview；发现打印到 stdout，成功退出 0 失败 1；--json 原始载荷，--timeout 覆盖默认 45 分钟，--post 把结论发到 PR" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:remove_browser_link_ultrareview ;
-    cc:rel_integrates_with cc:wf_pull_request .
-
 cc:ctx_compact_clear a cc:Capability ;
     rdfs:label "压缩、清理与上下文窗口管理" ;
     rdfs:comment "/compact 将历史替换为摘要；/clear 清空上下文；/context 查看占用；根目录 CLAUDE.md 在压缩后会重新读入。" ;
@@ -47328,6 +47450,15 @@ cc:chrome_integration a cc:Surface ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en" .
 
+cc:cli_cmd_ultrareview a cc:Capability ;
+    rdfs:label "claude ultrareview 非交互代码审查" ;
+    rdfs:comment "非交互运行 ultrareview；发现打印到 stdout，成功退出 0 失败 1；--json 原始载荷，--timeout 覆盖默认 45 分钟，--post 把结论发到 PR" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:remove_browser_link_ultrareview ;
+    cc:rel_integrates_with cc:wf_pull_request .
+
 cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
     rdfs:label "Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs" ;
     rdfs:comment "Official deployment comparison row: Google Cloud's Agent Platform, formerly Vertex AI, is the GCP-native deployment option. Public authentication uses GCP credentials; cost tracking uses GCP Billing. The recorded enterprise control for this row is Cloud Audit Logs alongside IAM policies. This entry distinguishes the GCP Agent Platform deployment channel from Anthropic-managed Google Cloud model offerings already tracked elsewhere; it does not add unverified audit-log retention or policy details." ;
@@ -47348,16 +47479,6 @@ cc:doc_mod_api_model_background_session_messages a cc:Capability ;
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/api.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
-
-cc:doc_otel_signal_exporters a cc:Capability ;
-    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
-    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
-    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
-    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
-    cc:source "https://code.claude.com/docs/en/observability.md" .
 
 cc:doc_sdk_todo_lifecycle_and_progress_watch a cc:Tool ;
     rdfs:label "Todo lifecycle states and structured progress-change observation" ;
@@ -47453,6 +47574,16 @@ cc:chan_claude_slack a cc:Channel ;
         cc:entry_2_1_281_slack_bullet_markdown_preserve_leading_char,
         cc:entry_2_1_281_slack_file_scan_outage_retry,
         cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix .
+
+cc:doc_otel_signal_exporters a cc:Capability ;
+    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
+    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
+    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
+    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
+    cc:source "https://code.claude.com/docs/en/observability.md" .
 
 cc:doc_sandbox_filesystem_isolation a cc:SecurityBoundary ;
     rdfs:label "Sandbox filesystem isolation: write/read paths and per-user temp directory" ;
@@ -47674,63 +47805,6 @@ cc:tool_notebook_edit a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_file_edit .
 
-cc:agent_sdk_python a cc:AgentSDK ;
-    rdfs:label "Claude Agent SDK (Python wrapper)" ;
-    rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
-    cc:attribute_boundary_note "MIT 不覆盖模型服务、CLI 二进制和 Anthropic 商标。" ;
-    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "",
-        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
-    cc:note_depends_on "" ;
-    cc:note_exposes "" ;
-    cc:note_implements "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:claude_code_cli ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_license,
-        cc:doc_legal_acceptable_use_policy_boundary,
-        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
-        cc:doc_sdk_config_options_object_session,
-        cc:doc_sdk_file_checkpoint_rewind_method,
-        cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
-        cc:doc_sdk_migration_python_options_type_rename,
-        cc:doc_sdk_python_assistant_message_error,
-        cc:doc_sdk_python_claude_sdk_error,
-        cc:doc_sdk_python_content_block_union,
-        cc:doc_sdk_python_context_usage_response,
-        cc:doc_sdk_python_conversation_session,
-        cc:doc_sdk_python_mcp_http_server_config,
-        cc:doc_sdk_python_mcp_sdk_server_config,
-        cc:doc_sdk_python_mcp_server_config_union,
-        cc:doc_sdk_python_mcp_server_status_config,
-        cc:doc_sdk_python_mcp_sse_server_config,
-        cc:doc_sdk_python_mcp_status_response,
-        cc:doc_sdk_python_mcp_stdio_server_config,
-        cc:doc_sdk_python_process_error,
-        cc:doc_sdk_python_rate_limit_event,
-        cc:doc_sdk_python_rate_limit_info,
-        cc:doc_sdk_python_result_error,
-        cc:doc_sdk_python_sandbox_network_config,
-        cc:doc_sdk_python_sandbox_settings,
-        cc:doc_sdk_python_task_budget,
-        cc:doc_sdk_python_task_usage,
-        cc:doc_sdk_python_text_block,
-        cc:doc_sdk_python_thinking_block,
-        cc:doc_sdk_python_thinking_config_adaptive,
-        cc:doc_sdk_python_thinking_config_disabled,
-        cc:doc_sdk_python_thinking_config_enabled,
-        cc:doc_sdk_python_tool_result_block,
-        cc:doc_sdk_python_tool_use_block,
-        cc:doc_sdk_sessionstore_external_adapter ;
-    cc:rel_implements cc:claude_code_cli ;
-    cc:rel_integrates_with cc:mcp_python_sdk ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk" .
-
 cc:doc_mcp_oauth_preconfigured_client a cc:Capability ;
     rdfs:label "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)" ;
     rdfs:comment "部分 MCP Server 不支持动态客户端注册，需要预先在服务端注册 OAuth 应用；Claude Code 通过 `oauth.clientId`、`callbackPort` 与 `--client-secret` 配置预注册凭证。" ;
@@ -47873,6 +47947,63 @@ cc:tool_shell a cc:Capability ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows .
 
+cc:agent_sdk_python a cc:AgentSDK ;
+    rdfs:label "Claude Agent SDK (Python wrapper)" ;
+    rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
+    cc:attribute_boundary_note "MIT 不覆盖模型服务、CLI 二进制和 Anthropic 商标。" ;
+    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "",
+        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
+    cc:note_depends_on "" ;
+    cc:note_exposes "" ;
+    cc:note_implements "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:claude_code_cli ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_license,
+        cc:doc_legal_acceptable_use_policy_boundary,
+        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
+        cc:doc_sdk_config_options_object_session,
+        cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
+        cc:doc_sdk_migration_python_options_type_rename,
+        cc:doc_sdk_python_assistant_message_error,
+        cc:doc_sdk_python_claude_sdk_error,
+        cc:doc_sdk_python_content_block_union,
+        cc:doc_sdk_python_context_usage_response,
+        cc:doc_sdk_python_conversation_session,
+        cc:doc_sdk_python_mcp_http_server_config,
+        cc:doc_sdk_python_mcp_sdk_server_config,
+        cc:doc_sdk_python_mcp_server_config_union,
+        cc:doc_sdk_python_mcp_server_status_config,
+        cc:doc_sdk_python_mcp_sse_server_config,
+        cc:doc_sdk_python_mcp_status_response,
+        cc:doc_sdk_python_mcp_stdio_server_config,
+        cc:doc_sdk_python_process_error,
+        cc:doc_sdk_python_rate_limit_event,
+        cc:doc_sdk_python_rate_limit_info,
+        cc:doc_sdk_python_result_error,
+        cc:doc_sdk_python_sandbox_network_config,
+        cc:doc_sdk_python_sandbox_settings,
+        cc:doc_sdk_python_task_budget,
+        cc:doc_sdk_python_task_usage,
+        cc:doc_sdk_python_text_block,
+        cc:doc_sdk_python_thinking_block,
+        cc:doc_sdk_python_thinking_config_adaptive,
+        cc:doc_sdk_python_thinking_config_disabled,
+        cc:doc_sdk_python_thinking_config_enabled,
+        cc:doc_sdk_python_tool_result_block,
+        cc:doc_sdk_python_tool_use_block,
+        cc:doc_sdk_sessionstore_external_adapter ;
+    cc:rel_implements cc:claude_code_cli ;
+    cc:rel_integrates_with cc:mcp_python_sdk ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
+
 cc:claude_code_ide_extensions a cc:Product ;
     rdfs:label "Claude Code IDE / Desktop / Web Surfaces" ;
     rdfs:comment "同一 Claude Code 引擎在 IDE、桌面应用、Web 和移动端呈现的交互界面。" ;
@@ -47939,56 +48070,10 @@ cc:tool_send_feedback a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
-cc:agent_sdk_typescript a cc:AgentSDK ;
-    rdfs:label "Claude Agent SDK (TypeScript)" ;
-    rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
-    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "",
-        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
-    cc:note_depends_on "" ;
-    cc:note_exposes "" ;
-    cc:note_implements "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:claude_code_cli ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_license,
-        cc:doc_legal_acceptable_use_policy_boundary,
-        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
-        cc:doc_sdk_config_options_object_session,
-        cc:doc_sdk_file_checkpoint_rewind_method,
-        cc:doc_sdk_loop_message_handler_selection,
-        cc:doc_sdk_sessionstore_external_adapter,
-        cc:doc_sdk_ts_background_tasks_changed_message,
-        cc:doc_sdk_ts_commands_changed_message,
-        cc:doc_sdk_ts_mcp_set_servers_result,
-        cc:doc_sdk_ts_plugin_install_message,
-        cc:doc_sdk_ts_session_state_changed_message,
-        cc:doc_sdk_ts_task_updated_message,
-        cc:doc_sdk_ts_usage_report,
-        cc:entry_2_1_332_code_mode_resume_last_reply_script_stopped,
-        cc:entry_2_1_332_headless_cloud_foreground_fork_agent_status ;
-    cc:rel_implements cc:claude_code_cli ;
-    cc:rel_integrates_with cc:fix_mid_session_mcp_toggle_disabled_tools_sdk_p,
-        cc:improvement_sdk_p_resend_mcp_enable_already_connected,
-        cc:mcp_typescript_sdk ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk" .
-
 cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
-
-cc:feat_third_party_provider a cc:Capability ;
-    rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
-    rdfs:comment "Terminal CLI、VS Code、JetBrains 支持第三方提供商；模型通道经 ANTHROPIC_BASE_URL 或云厂商网关配置" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:model_service_claude .
 
 cc:mem_auto_memory a cc:Capability ;
     rdfs:label "Auto Memory 自动记忆" ;
@@ -48061,6 +48146,45 @@ cc:Vendor a owl:Class ;
         cc:vendor_xai,
         cc:vendor_zhipu .
 
+cc:agent_sdk_typescript a cc:AgentSDK ;
+    rdfs:label "Claude Agent SDK (TypeScript)" ;
+    rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
+    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "",
+        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
+    cc:note_depends_on "" ;
+    cc:note_exposes "" ;
+    cc:note_implements "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:claude_code_cli ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_license,
+        cc:doc_legal_acceptable_use_policy_boundary,
+        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
+        cc:doc_sdk_config_options_object_session,
+        cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_loop_message_handler_selection,
+        cc:doc_sdk_sessionstore_external_adapter,
+        cc:doc_sdk_ts_background_tasks_changed_message,
+        cc:doc_sdk_ts_commands_changed_message,
+        cc:doc_sdk_ts_mcp_set_servers_result,
+        cc:doc_sdk_ts_plugin_install_message,
+        cc:doc_sdk_ts_session_state_changed_message,
+        cc:doc_sdk_ts_task_updated_message,
+        cc:doc_sdk_ts_usage_report,
+        cc:entry_2_1_332_code_mode_resume_last_reply_script_stopped,
+        cc:entry_2_1_332_headless_cloud_foreground_fork_agent_status ;
+    cc:rel_implements cc:claude_code_cli ;
+    cc:rel_integrates_with cc:fix_mid_session_mcp_toggle_disabled_tools_sdk_p,
+        cc:improvement_sdk_p_resend_mcp_enable_already_connected,
+        cc:mcp_typescript_sdk ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
+
 cc:cli_cmd_self_hosted_runner a cc:Capability ;
     rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
     rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
@@ -48073,6 +48197,13 @@ cc:cli_cmd_self_hosted_runner a cc:Capability ;
     cc:rel_constrained_by cc:boundary_permission_sandbox,
         cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
         cc:doc_self_hosted_dedicated_test_environment_admin_token .
+
+cc:feat_third_party_provider a cc:Capability ;
+    rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
+    rdfs:comment "Terminal CLI、VS Code、JetBrains 支持第三方提供商；模型通道经 ANTHROPIC_BASE_URL 或云厂商网关配置" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:model_service_claude .
 
 cc:settings_precedence a cc:Capability ;
     rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
@@ -48253,6 +48384,16 @@ cc:bg_session a cc:Session ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
+cc:cap_code_mode a cc:Capability ;
+    rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
+    rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:entry_2_1_332_code_mode_inline_shell_after_background_output,
+        cc:entry_2_1_332_code_mode_slow_background_command_notice,
+        cc:entry_2_1_332_code_mode_unanswered_typed_message_esc_turn,
+        cc:tool_repl .
+
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
     rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
@@ -48266,29 +48407,6 @@ cc:ci_code_review_service a cc:CIIntegration ;
     cc:rel_integrates_with cc:claude_code_action,
         cc:wf_pull_request ;
     cc:source "https://code.claude.com/docs/en/code-review" .
-
-cc:session_checkpoint a cc:Session ;
-    rdfs:label "检查点回溯 Checkpointing" ;
-    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
-    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
-        cc:session_transcript ;
-    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
-        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
-
-cc:cap_code_mode a cc:Capability ;
-    rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
-    rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:entry_2_1_332_code_mode_inline_shell_after_background_output,
-        cc:entry_2_1_332_code_mode_slow_background_command_notice,
-        cc:entry_2_1_332_code_mode_unanswered_typed_message_esc_turn,
-        cc:tool_repl .
 
 cc:feat_auto_mode_default_start a cc:PermissionMode ;
     rdfs:label "未配置权限模式时终端/VS Code 默认进入 auto mode" ;
@@ -48307,6 +48425,19 @@ cc:tool_web_fetch a cc:Tool ;
         cc:entry_2_1_332_pasted_image_link_relative_path_enter,
         cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
         cc:fix_sdk_priority_now_keeps_background_fetch .
+
+cc:session_checkpoint a cc:Session ;
+    rdfs:label "检查点回溯 Checkpointing" ;
+    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
+        cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
+        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
 
 cc:hook_lifecycle a cc:Capability ;
     rdfs:label "Hooks 生命周期钩子" ;
@@ -49396,6 +49527,7 @@ cc:CIIntegration a owl:Class ;
         cc:entry_2_1_332_runner_git_config_includeif_clone,
         cc:entry_2_1_332_ultrareview_no_merge_base_review_all_tracked,
         cc:entry_2_1_332_ultrareview_post_direct_comment,
+        cc:entry_2_1_332_ultrareview_post_direct_pr_comment,
         cc:entry_runner_registration_lifecycle_metrics,
         cc:feat_cloud_runner_stop_queued_cancel,
         cc:feat_runner_order_to_first_session_metric,
@@ -50078,6 +50210,8 @@ cc:AgentSDK a owl:Class ;
         cc:doc_otel_per_call_env_options,
         cc:doc_sdk_agent_loop_message_types,
         cc:doc_sdk_agent_loop_page,
+        cc:doc_sdk_checkpoint_multiple_restore_points,
+        cc:doc_sdk_checkpoint_replay_user_messages_option,
         cc:doc_sdk_claude_features_page,
         cc:doc_sdk_compact_boundary_message_type,
         cc:doc_sdk_config_mid_session_setters_runtime_settings,
@@ -51050,6 +51184,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_sandbox_os_enforcement,
         cc:doc_sandbox_protected_paths,
         cc:doc_sandbox_runtime_denied_config_paths_launch_scan_boundary,
+        cc:doc_sdk_checkpoint_tool_result_uuid_not_restore_point,
         cc:doc_sdk_config_env_option_language_merge_boundary,
         cc:doc_sdk_cost_usd_client_estimate_boundary,
         cc:doc_sdk_custom_tool_error_is_error_raw_exception,
@@ -51155,6 +51290,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:entry_2_1_332_retired_model_step_down_warning,
         cc:entry_2_1_332_self_hosted_runner_oat02_token_prefix,
         cc:entry_2_1_332_selfhosted_oauth_prefix_oat02,
+        cc:entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout,
         cc:entry_2_1_332_vscode_ntfs_memory_project_output_styles_fork,
         cc:entry_env_settings_absolute_path_shorthand_boundary,
         cc:entry_gateway_store_postgres_connect_timeout,
@@ -51162,7 +51298,9 @@ cc:SecurityBoundary a owl:Class ;
         cc:env_cert_store_trust,
         cc:env_enable_claudeai_mcp_servers,
         cc:env_gateway_proxy_is_egress_boundary,
+        cc:env_git_config_passthrough,
         cc:env_process_wrapper_corporate_launcher,
+        cc:env_registry_url_credential_strip,
         cc:env_safe_mode_troubleshooting_scope,
         cc:env_simple_minimal_tools_and_prompt,
         cc:env_tmpdir_internal_temp_override,
@@ -51485,6 +51623,7 @@ cc:Session a owl:Class ;
         cc:entry_2_1_332_language_server_stderr_debug_stats_lag,
         cc:entry_2_1_332_long_session_resume_memory_improvement,
         cc:entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds,
+        cc:entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor,
         cc:entry_2_1_332_partial_session_save_compact_warning,
         cc:entry_2_1_332_piped_at_long_unbroken_string_freeze,
         cc:entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery,
@@ -52344,6 +52483,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_332_background_notification_false_idle,
         cc:entry_2_1_332_background_tasks_single_model_call,
         cc:entry_2_1_332_bare_mode_mcp_cli_system_reminders_background_tasks,
+        cc:entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day,
         cc:entry_2_1_332_bg_subagent_lsp_plugin_active,
         cc:entry_2_1_332_bug_feedback_native_cursor_fix,
         cc:entry_2_1_332_changed_claude_desktop_s_code_tab_on_anthropic_s_api_to_ignore_default,
@@ -52383,6 +52523,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_332_ctrlc_background_agent_unread_report,
         cc:entry_2_1_332_ctrlc_background_subagent_report_unread,
         cc:entry_2_1_332_declined_permission_tool_call_summary_count,
+        cc:entry_2_1_332_default_1m_context_window_providers,
         cc:entry_2_1_332_design_system_readme_files_to_load,
         cc:entry_2_1_332_desktop_error_hints_usage_credits,
         cc:entry_2_1_332_desktop_needs_input_status_after_background_report,
@@ -52730,6 +52871,7 @@ cc:Capability a owl:Class ;
         cc:env_otel_exporter_prometheus_host_port,
         cc:env_otel_flush_timeout_ms,
         cc:env_otel_headers_helper_debounce_ms,
+        cc:env_otel_metric_export_interval_var,
         cc:env_otel_metrics_headers,
         cc:env_otel_metrics_include_account_uuid,
         cc:env_otel_metrics_include_entrypoint,

@@ -7407,6 +7407,36 @@ cc:doc_sdk_canusetool_dummy_pretooluse_hook_workaround a cc:HookEvent ;
         cc:sdk_cap_hooks ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
 
+cc:doc_sdk_checkpoint_multiple_restore_points a cc:AgentSDK ;
+    rdfs:label "Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态" ;
+    rdfs:comment "官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。" ;
+    cc:attribute_boundary "文件恢复点不等于对话历史回退。" ;
+    cc:attribute_pattern "multiple restore points" ;
+    cc:attribute_python_method "rewind_files()" ;
+    cc:attribute_typescript_method "rewindFiles()" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "official file-checkpointing documentation" ;
+    cc:note_integrates_with "official file-checkpointing documentation" ;
+    cc:rel_exposes cc:agent_sdk_python,
+        cc:agent_sdk_typescript ;
+    cc:rel_integrates_with cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
+
+cc:doc_sdk_checkpoint_replay_user_messages_option a cc:AgentSDK ;
+    rdfs:label "Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages" ;
+    rdfs:comment "要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={\"replay-user-messages\": None} 或 TypeScript extraArgs={ \"replay-user-messages\": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。" ;
+    cc:attribute_boundary "CLI 既有 --replay-user-messages 标志不等于 SDK 运行时选项建模。" ;
+    cc:attribute_python_option "extra_args={\"replay-user-messages\": None}" ;
+    cc:attribute_typescript_option "extraArgs: { \"replay-user-messages\": null }" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "official file-checkpointing documentation" ;
+    cc:note_integrates_with "official file-checkpointing documentation" ;
+    cc:rel_exposes cc:agent_sdk_python,
+        cc:agent_sdk_typescript ;
+    cc:rel_integrates_with cc:doc_sdk_file_checkpoint_rewind_method ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
+
 cc:doc_sdk_compact_boundary_message_type a cc:AgentSDK ;
     rdfs:label "SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary" ;
     rdfs:comment "Official streaming-output documentation lists the compact boundary message as a normal non-StreamEvent loop message: TypeScript exposes SDKCompactBoundaryMessage, while Python uses a SystemMessage whose subtype is compact_boundary. It marks where conversation history was compacted, complementing the already-recorded System, Assistant, User, Stream and Result message types." ;
@@ -36368,6 +36398,16 @@ cc:doc_sdk_can_use_tool_shadowed_warning a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/permissions.md" .
 
+cc:doc_sdk_checkpoint_tool_result_uuid_not_restore_point a cc:SecurityBoundary ;
+    rdfs:label "检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点" ;
+    rdfs:comment "官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。" ;
+    cc:attribute_boundary "tool-result message UUID is not a checkpoint restore point" ;
+    cc:attribute_restore_point "first prompt-starting user message UUID" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official file-checkpointing documentation" ;
+    cc:rel_integrates_with cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
+
 cc:doc_sdk_claude_features_page a cc:AgentSDK ;
     rdfs:label "Claude Code features in SDK: setting sources, project instructions, on-demand skills and filesystem/programmatic hooks" ;
     rdfs:comment "Official SDK features page: SDK agents share the Claude Code foundation and receive filesystem-based project instructions, rules, skills and hooks. settingSources/setting_sources controls which filesystem settings load; filesystem hooks and programmatic hooks run side by side. The entry records these public feature-loading boundaries, not hidden configuration storage or hook runtime internals." ;
@@ -43282,17 +43322,6 @@ cc:doc_sdk_external_mcp_page a cc:Protocol ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/mcp.md" .
 
-cc:doc_sdk_file_checkpoint_rewind_method a cc:AgentSDK ;
-    rdfs:label "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()" ;
-    rdfs:comment "With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history." ;
-    cc:attribute_python_method "rewind_files()" ;
-    cc:attribute_restore_point "checkpoint UUID captured from the response stream" ;
-    cc:attribute_typescript_method "rewindFiles()" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_checkpoint ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
-
 cc:doc_sdk_migration_system_prompt_explicit_preset_boundary a cc:SecurityBoundary ;
     rdfs:label "Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求" ;
     rdfs:comment "官方迁移指南：SDK 不再默认使用 Claude Code 系统提示；v0.1.0 后默认最小系统提示。要恢复旧行为需在 options 中显式请求 claude_code 预设，或传入自定义系统提示。" ;
@@ -46022,6 +46051,19 @@ cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
 
+cc:doc_sdk_file_checkpoint_rewind_method a cc:AgentSDK ;
+    rdfs:label "Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files()" ;
+    rdfs:comment "With file checkpointing enabled, the SDK captures the checkpoint UUID and session ID from the response stream. To restore tracked files after the stream completes, resume the session with an empty prompt and call TypeScript rewindFiles() or Python rewind_files() with the checkpoint UUID. RewindFilesResult counts skipped non-regular or unsafe paths in skippedLinks; this restores files on disk and does not rewind conversation history." ;
+    cc:attribute_python_method "rewind_files()" ;
+    cc:attribute_restore_point "checkpoint UUID captured from the response stream" ;
+    cc:attribute_typescript_method "rewindFiles()" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official file-checkpointing documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_sdk_checkpoint_tool_result_uuid_not_restore_point ;
+    cc:rel_integrates_with cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md" .
+
 cc:doc_sdk_permissions_page a cc:PermissionBoundary ;
     rdfs:label "Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary" ;
     rdfs:comment "Official SDK permissions documentation describes how Claude requests a tool and how each evaluation step can decide the call, send it to the canUseTool callback, or pass it onward. allowedTools/disallowedTools and allowed_tools/disallowed_tools populate allow and deny rule lists; permission modes provide global control and can be set at query() time or changed dynamically in streaming sessions. The entry records this public permission boundary, not policy storage or hidden classification internals." ;
@@ -47763,63 +47805,6 @@ cc:tool_notebook_edit a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_file_edit .
 
-cc:agent_sdk_python a cc:AgentSDK ;
-    rdfs:label "Claude Agent SDK (Python wrapper)" ;
-    rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
-    cc:attribute_boundary_note "MIT 不覆盖模型服务、CLI 二进制和 Anthropic 商标。" ;
-    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "",
-        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
-    cc:note_depends_on "" ;
-    cc:note_exposes "" ;
-    cc:note_implements "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:claude_code_cli ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_license,
-        cc:doc_legal_acceptable_use_policy_boundary,
-        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
-        cc:doc_sdk_config_options_object_session,
-        cc:doc_sdk_file_checkpoint_rewind_method,
-        cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
-        cc:doc_sdk_migration_python_options_type_rename,
-        cc:doc_sdk_python_assistant_message_error,
-        cc:doc_sdk_python_claude_sdk_error,
-        cc:doc_sdk_python_content_block_union,
-        cc:doc_sdk_python_context_usage_response,
-        cc:doc_sdk_python_conversation_session,
-        cc:doc_sdk_python_mcp_http_server_config,
-        cc:doc_sdk_python_mcp_sdk_server_config,
-        cc:doc_sdk_python_mcp_server_config_union,
-        cc:doc_sdk_python_mcp_server_status_config,
-        cc:doc_sdk_python_mcp_sse_server_config,
-        cc:doc_sdk_python_mcp_status_response,
-        cc:doc_sdk_python_mcp_stdio_server_config,
-        cc:doc_sdk_python_process_error,
-        cc:doc_sdk_python_rate_limit_event,
-        cc:doc_sdk_python_rate_limit_info,
-        cc:doc_sdk_python_result_error,
-        cc:doc_sdk_python_sandbox_network_config,
-        cc:doc_sdk_python_sandbox_settings,
-        cc:doc_sdk_python_task_budget,
-        cc:doc_sdk_python_task_usage,
-        cc:doc_sdk_python_text_block,
-        cc:doc_sdk_python_thinking_block,
-        cc:doc_sdk_python_thinking_config_adaptive,
-        cc:doc_sdk_python_thinking_config_disabled,
-        cc:doc_sdk_python_thinking_config_enabled,
-        cc:doc_sdk_python_tool_result_block,
-        cc:doc_sdk_python_tool_use_block,
-        cc:doc_sdk_sessionstore_external_adapter ;
-    cc:rel_implements cc:claude_code_cli ;
-    cc:rel_integrates_with cc:mcp_python_sdk ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk" .
-
 cc:doc_mcp_oauth_preconfigured_client a cc:Capability ;
     rdfs:label "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)" ;
     rdfs:comment "部分 MCP Server 不支持动态客户端注册，需要预先在服务端注册 OAuth 应用；Claude Code 通过 `oauth.clientId`、`callbackPort` 与 `--client-secret` 配置预注册凭证。" ;
@@ -47962,6 +47947,63 @@ cc:tool_shell a cc:Capability ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows .
 
+cc:agent_sdk_python a cc:AgentSDK ;
+    rdfs:label "Claude Agent SDK (Python wrapper)" ;
+    rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
+    cc:attribute_boundary_note "MIT 不覆盖模型服务、CLI 二进制和 Anthropic 商标。" ;
+    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "",
+        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
+    cc:note_depends_on "" ;
+    cc:note_exposes "" ;
+    cc:note_implements "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:claude_code_cli ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_license,
+        cc:doc_legal_acceptable_use_policy_boundary,
+        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
+        cc:doc_sdk_config_options_object_session,
+        cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
+        cc:doc_sdk_migration_python_options_type_rename,
+        cc:doc_sdk_python_assistant_message_error,
+        cc:doc_sdk_python_claude_sdk_error,
+        cc:doc_sdk_python_content_block_union,
+        cc:doc_sdk_python_context_usage_response,
+        cc:doc_sdk_python_conversation_session,
+        cc:doc_sdk_python_mcp_http_server_config,
+        cc:doc_sdk_python_mcp_sdk_server_config,
+        cc:doc_sdk_python_mcp_server_config_union,
+        cc:doc_sdk_python_mcp_server_status_config,
+        cc:doc_sdk_python_mcp_sse_server_config,
+        cc:doc_sdk_python_mcp_status_response,
+        cc:doc_sdk_python_mcp_stdio_server_config,
+        cc:doc_sdk_python_process_error,
+        cc:doc_sdk_python_rate_limit_event,
+        cc:doc_sdk_python_rate_limit_info,
+        cc:doc_sdk_python_result_error,
+        cc:doc_sdk_python_sandbox_network_config,
+        cc:doc_sdk_python_sandbox_settings,
+        cc:doc_sdk_python_task_budget,
+        cc:doc_sdk_python_task_usage,
+        cc:doc_sdk_python_text_block,
+        cc:doc_sdk_python_thinking_block,
+        cc:doc_sdk_python_thinking_config_adaptive,
+        cc:doc_sdk_python_thinking_config_disabled,
+        cc:doc_sdk_python_thinking_config_enabled,
+        cc:doc_sdk_python_tool_result_block,
+        cc:doc_sdk_python_tool_use_block,
+        cc:doc_sdk_sessionstore_external_adapter ;
+    cc:rel_implements cc:claude_code_cli ;
+    cc:rel_integrates_with cc:mcp_python_sdk ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
+
 cc:claude_code_ide_extensions a cc:Product ;
     rdfs:label "Claude Code IDE / Desktop / Web Surfaces" ;
     rdfs:comment "同一 Claude Code 引擎在 IDE、桌面应用、Web 和移动端呈现的交互界面。" ;
@@ -48027,45 +48069,6 @@ cc:tool_send_feedback a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
-
-cc:agent_sdk_typescript a cc:AgentSDK ;
-    rdfs:label "Claude Agent SDK (TypeScript)" ;
-    rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
-    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "",
-        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
-    cc:note_depends_on "" ;
-    cc:note_exposes "" ;
-    cc:note_implements "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:claude_code_cli ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_license,
-        cc:doc_legal_acceptable_use_policy_boundary,
-        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
-        cc:doc_sdk_config_options_object_session,
-        cc:doc_sdk_file_checkpoint_rewind_method,
-        cc:doc_sdk_loop_message_handler_selection,
-        cc:doc_sdk_sessionstore_external_adapter,
-        cc:doc_sdk_ts_background_tasks_changed_message,
-        cc:doc_sdk_ts_commands_changed_message,
-        cc:doc_sdk_ts_mcp_set_servers_result,
-        cc:doc_sdk_ts_plugin_install_message,
-        cc:doc_sdk_ts_session_state_changed_message,
-        cc:doc_sdk_ts_task_updated_message,
-        cc:doc_sdk_ts_usage_report,
-        cc:entry_2_1_332_code_mode_resume_last_reply_script_stopped,
-        cc:entry_2_1_332_headless_cloud_foreground_fork_agent_status ;
-    cc:rel_implements cc:claude_code_cli ;
-    cc:rel_integrates_with cc:fix_mid_session_mcp_toggle_disabled_tools_sdk_p,
-        cc:improvement_sdk_p_resend_mcp_enable_already_connected,
-        cc:mcp_typescript_sdk ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
@@ -48142,6 +48145,45 @@ cc:Vendor a owl:Class ;
         cc:vendor_tencent,
         cc:vendor_xai,
         cc:vendor_zhipu .
+
+cc:agent_sdk_typescript a cc:AgentSDK ;
+    rdfs:label "Claude Agent SDK (TypeScript)" ;
+    rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
+    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "",
+        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
+    cc:note_depends_on "" ;
+    cc:note_exposes "" ;
+    cc:note_implements "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:claude_code_cli ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_license,
+        cc:doc_legal_acceptable_use_policy_boundary,
+        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
+        cc:doc_sdk_config_options_object_session,
+        cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_loop_message_handler_selection,
+        cc:doc_sdk_sessionstore_external_adapter,
+        cc:doc_sdk_ts_background_tasks_changed_message,
+        cc:doc_sdk_ts_commands_changed_message,
+        cc:doc_sdk_ts_mcp_set_servers_result,
+        cc:doc_sdk_ts_plugin_install_message,
+        cc:doc_sdk_ts_session_state_changed_message,
+        cc:doc_sdk_ts_task_updated_message,
+        cc:doc_sdk_ts_usage_report,
+        cc:entry_2_1_332_code_mode_resume_last_reply_script_stopped,
+        cc:entry_2_1_332_headless_cloud_foreground_fork_agent_status ;
+    cc:rel_implements cc:claude_code_cli ;
+    cc:rel_integrates_with cc:fix_mid_session_mcp_toggle_disabled_tools_sdk_p,
+        cc:improvement_sdk_p_resend_mcp_enable_already_connected,
+        cc:mcp_typescript_sdk ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:cli_cmd_self_hosted_runner a cc:Capability ;
     rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
@@ -48342,19 +48384,6 @@ cc:bg_session a cc:Session ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:session_checkpoint a cc:Session ;
-    rdfs:label "检查点回溯 Checkpointing" ;
-    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
-    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
-        cc:session_transcript ;
-    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
-        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
-
 cc:cap_code_mode a cc:Capability ;
     rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
     rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
@@ -48396,6 +48425,19 @@ cc:tool_web_fetch a cc:Tool ;
         cc:entry_2_1_332_pasted_image_link_relative_path_enter,
         cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
         cc:fix_sdk_priority_now_keeps_background_fetch .
+
+cc:session_checkpoint a cc:Session ;
+    rdfs:label "检查点回溯 Checkpointing" ;
+    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
+        cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
+        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
 
 cc:hook_lifecycle a cc:Capability ;
     rdfs:label "Hooks 生命周期钩子" ;
@@ -50168,6 +50210,8 @@ cc:AgentSDK a owl:Class ;
         cc:doc_otel_per_call_env_options,
         cc:doc_sdk_agent_loop_message_types,
         cc:doc_sdk_agent_loop_page,
+        cc:doc_sdk_checkpoint_multiple_restore_points,
+        cc:doc_sdk_checkpoint_replay_user_messages_option,
         cc:doc_sdk_claude_features_page,
         cc:doc_sdk_compact_boundary_message_type,
         cc:doc_sdk_config_mid_session_setters_runtime_settings,
@@ -51140,6 +51184,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_sandbox_os_enforcement,
         cc:doc_sandbox_protected_paths,
         cc:doc_sandbox_runtime_denied_config_paths_launch_scan_boundary,
+        cc:doc_sdk_checkpoint_tool_result_uuid_not_restore_point,
         cc:doc_sdk_config_env_option_language_merge_boundary,
         cc:doc_sdk_cost_usd_client_estimate_boundary,
         cc:doc_sdk_custom_tool_error_is_error_raw_exception,

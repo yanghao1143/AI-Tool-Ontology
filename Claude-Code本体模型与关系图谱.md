@@ -4965,6 +4965,9 @@
 | entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout | 安全与许可边界 | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 | official-document-derived-entry | macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。 |
 | env_otel_metric_export_interval_var | 核心能力 | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | official-public-docs-derived | 官方监控/可观测性文档列出的标准 OTel SDK 配置变量，控制指标信号导出间隔；从项目与本地设置生效。条目仅记录公开配置口径与边界，不收录导出器实现、采集后端或未公开采样算法。 |
 | entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor | Session | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | official-public-changelog-entry | Official changelog 2.1.332: the non-interactive first turn still waits up to two seconds for connecting MCP servers named by --allowedTools or an mcp_tool hook, even when CLAUDE_CODE_MCP_STARTUP_WAIT_MS is 0. This is a wait-floor rule for explicitly named/hook-provided servers and differs from the stream-json deferred-by-tool-search case, whose tools arrive on a later turn. |
+| doc_sdk_checkpoint_multiple_restore_points | 代理 SDK | Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | official-public-docs-derived | 官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。 |
+| doc_sdk_checkpoint_replay_user_messages_option | 代理 SDK | Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | official-public-docs-derived | 要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={"replay-user-messages": None} 或 TypeScript extraArgs={ "replay-user-messages": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。 |
+| doc_sdk_checkpoint_tool_result_uuid_not_restore_point | 安全与许可边界 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official-public-docs-derived | 官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14880,6 +14883,18 @@
 | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 指标导出间隔配置，挂载到既有 OTel 信号分组 |
 | class:Session | instance_of | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 |  |
 | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | changelog 2.1.332: 2s floor applies to servers named by --allowedTools or an mcp_tool hook |
+| class:AgentSDK | instance_of | Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | official file-checkpointing documentation |
+| Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | 暴露能力 | Claude Agent SDK (Python wrapper) | official file-checkpointing documentation |
+| Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | 暴露能力 | Claude Agent SDK (TypeScript) | official file-checkpointing documentation |
+| Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | 集成 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | official file-checkpointing documentation |
+| Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | 集成 | 检查点回溯 Checkpointing | official file-checkpointing documentation |
+| class:AgentSDK | instance_of | Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | official file-checkpointing documentation |
+| Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | 暴露能力 | Claude Agent SDK (Python wrapper) | official file-checkpointing documentation |
+| Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | 暴露能力 | Claude Agent SDK (TypeScript) | official file-checkpointing documentation |
+| Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | 集成 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | official file-checkpointing documentation |
+| class:SecurityBoundary | instance_of | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official file-checkpointing documentation |
+| 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | 集成 | 检查点回溯 Checkpointing | official file-checkpointing documentation |
+| Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 受边界约束 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official file-checkpointing documentation |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
