@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4250** 个实例、**6750** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4256** 个实例、**6756** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2033,6 +2033,11 @@
 | entry_2_1_327_vscode_explorer_add_to_chat_menu | VS Code Explorer right-click Add to Chat @-mentions selected files and folders | changelog-derived | 官方 changelog 2.1.327：VS Code 资源管理器右键菜单 Claude Code: Add to Chat 将所选文件与文件夹以 @ 提及方式带入聊天。 |
 | entry_2_1_327_exit_worktree_unsaved_work_confirmation | ExitWorktree asks before removing a worktree that may hold unsaved work | changelog-derived | 官方 changelog 2.1.327：ExitWorktree 在移除可能存有未保存工作的 worktree 前询问；don't-ask 模式或无人应答时拒绝，除非 allow 规则、auto 或 bypass 权限模式允许。 |
 | entry_2_1_327_mcp_add_project_scope_missing_mcpservers_key | claude mcp add --scope project stops instead of overwriting .mcp.json without mcpServers key | changelog-derived | 官方 changelog 2.1.327：当 .mcp.json 在顶层列出服务器而缺少 mcpServers 键时，claude mcp add --scope project 停止而不是覆盖文件。 |
+| entry_2_1_330_runner_push_outcome_on_release | self-hosted-runner --push-outcome-on-release 发布时推送会话结果开关 | changelog-derived | 官方 changelog 2.1.329/330：runner 标志 --push-outcome-on-release 控制会话结束发布时推送结果；修复大仓库恢复会话丢失已推送工作，以及该标志误删 git 主机上会话分支的问题。边界：仅描述公开 CLI 标志行为，不收录内部推送实现。 |
+| entry_2_1_330_runner_startup_timeout_min | self-hosted-runner --startup-timeout-min 启动挂起超时分钟数 | changelog-derived | 官方 changelog 2.1.330（另见 2.1.309）：runner 启动阶段挂起超时阈值标志 --startup-timeout-min；修复每次启动都挂起时会话仍显示工作中，以及子代理首条提示仍在运行时被超时停止的问题。 |
+| entry_2_1_330_runner_pkill_ignore_ancestors | runner Linux pkill --ignore-ancestors 进程树隔离边界 | changelog-derived | 官方 changelog 2.1.330：Linux 自托管 runner 会话内 pkill -f 曾以退出码 144 结束自身 shell 或 runner；需要带 --ignore-ancestors 的 pkill，避免命中祖先进程。属进程树隔离边界，不收录内部进程管理结构。 |
+| entry_2_1_330_runner_last_poll_age_seconds_metric | runner last_poll_age_seconds 轮询年龄遥测字段 | changelog-derived | 官方 changelog 2.1.330：runner 遥测字段 last_poll_age_seconds；修复从未成功轮询时误读为 0 的问题。仅记录公开指标字段名与口径，不收录内部上报实现。 |
+| entry_2_1_329_code_review_gh_pr_diff_target | /code-review 按 PR 编号经 gh pr diff 评审目标拉取请求 | changelog-derived | 官方 changelog 2.1.329：/code-review <pr number> 改用 gh pr diff 读取目标 PR，避免误评审检出分支；--fix 或传入 PR URL 时若 gh pr diff 被拒绝或失败则停止且不评审。 |
 
 ## 安全与许可边界
 
@@ -3882,6 +3887,7 @@
 | entry_2_1_330_linux_bash_slow_repo_ignored_folders_no_diff | Bash waits seconds and shows no file diff for the rest of the session in slow repos with large ignored folders | changelog-derived | 官方 changelog 2.1.330：慢仓库中大型被忽略文件夹（如 node_modules）导致 Bash 命令等待数秒且会话后续不生成文件 diff。条目记录 Bash 性能与 diff 生成边界。 |
 | entry_2_1_330_windows_bash_slow_after_gitbash_start_no_custom | Windows Bash stays slower for the session after Git Bash took 10 to 60 seconds to start with no custom files | changelog-derived | 官方 changelog 2.1.330：Git Bash 启动耗时 10–60 秒、无自定义启动文件的机器上，后续 Bash 命令变慢。条目记录 Windows 命令外壳启动性能边界。 |
 | entry_2_1_330_esc_not_end_lsp_tool_call_slow_language_server | Esc does not end an LSP tool call that is waiting for a slow or stuck language server | changelog-derived | 官方 changelog 2.1.330：Esc 未结束等待缓慢或卡住语言服务器的 LSP 工具调用。条目记录 LSP 工具中断交互边界。 |
+| entry_2_1_329_mcp_octet_stream_attachment_bin_fix | MCP/网页 application/octet-stream 附件不再另存为 .bin | changelog-derived | 官方 changelog 2.1.329：MCP 服务器或网站以 application/octet-stream 发送的 PDF、图片、.docx/.xlsx/.pptx 曾被保存为 .bin 导致无法读取；修复后按原类型保留。边界：附件类型识别与读取范围，不收录内部文件解析器结构。 |
 
 ## 关系清单
 
@@ -10637,6 +10643,12 @@
 | claude mcp add --scope project stops instead of overwriting .mcp.json without mcpServers key | 集成 | MCP 外部工具与上下文接入 | 官方 changelog 2.1.327 |
 | permission prompt arrow keys stop at No instead of wrapping around | 受边界约束 | 权限与沙箱边界 | 官方 changelog 2.1.327 |
 | blockReadsOutsideWorkingDirectories asks or denies more Bash commands outside working directories | 受边界约束 | 权限与沙箱边界 | 官方 changelog 2.1.327 |
+| self-hosted-runner --push-outcome-on-release 发布时推送会话结果开关 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| self-hosted-runner --startup-timeout-min 启动挂起超时分钟数 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| runner Linux pkill --ignore-ancestors 进程树隔离边界 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| runner last_poll_age_seconds 轮询年龄遥测字段 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| MCP/网页 application/octet-stream 附件不再另存为 .bin | 集成 | SendUserFile 文件送达工具 |  |
+| /code-review 按 PR 编号经 gh pr diff 评审目标拉取请求 | 集成 | /code-review 独立子代理评审（未见对话历史） |  |
 
 ## 边界规则
 

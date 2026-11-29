@@ -4271,6 +4271,12 @@
 | entry_2_1_327_mcp_add_project_scope_missing_mcpservers_key | 核心能力 | claude mcp add --scope project stops instead of overwriting .mcp.json without mcpServers key | changelog-derived | 官方 changelog 2.1.327：当 .mcp.json 在顶层列出服务器而缺少 mcpServers 键时，claude mcp add --scope project 停止而不是覆盖文件。 |
 | entry_2_1_327_permission_prompt_arrow_no_wrap | 安全与许可边界 | permission prompt arrow keys stop at No instead of wrapping around | changelog-derived | 官方 changelog 2.1.327：多数权限提示的方向键在 No 处停止而不循环；超过最后一个答案的数字移动到 No。 |
 | entry_2_1_327_block_reads_outside_working_dir_bash_scope | 安全与许可边界 | blockReadsOutsideWorkingDirectories asks or denies more Bash commands outside working directories | changelog-derived | 官方 changelog 2.1.327：permissions.blockReadsOutsideWorkingDirectories 在 bypass 与 auto 模式下对更多工作目录外 Bash 命令询问，并在 auto 模式拒绝部分命令；命中 Read/Edit deny 规则路径的命令更多被拒绝。 |
+| entry_2_1_330_runner_push_outcome_on_release | 核心能力 | self-hosted-runner --push-outcome-on-release 发布时推送会话结果开关 | changelog-derived | 官方 changelog 2.1.329/330：runner 标志 --push-outcome-on-release 控制会话结束发布时推送结果；修复大仓库恢复会话丢失已推送工作，以及该标志误删 git 主机上会话分支的问题。边界：仅描述公开 CLI 标志行为，不收录内部推送实现。 |
+| entry_2_1_330_runner_startup_timeout_min | 核心能力 | self-hosted-runner --startup-timeout-min 启动挂起超时分钟数 | changelog-derived | 官方 changelog 2.1.330（另见 2.1.309）：runner 启动阶段挂起超时阈值标志 --startup-timeout-min；修复每次启动都挂起时会话仍显示工作中，以及子代理首条提示仍在运行时被超时停止的问题。 |
+| entry_2_1_330_runner_pkill_ignore_ancestors | 核心能力 | runner Linux pkill --ignore-ancestors 进程树隔离边界 | changelog-derived | 官方 changelog 2.1.330：Linux 自托管 runner 会话内 pkill -f 曾以退出码 144 结束自身 shell 或 runner；需要带 --ignore-ancestors 的 pkill，避免命中祖先进程。属进程树隔离边界，不收录内部进程管理结构。 |
+| entry_2_1_330_runner_last_poll_age_seconds_metric | 核心能力 | runner last_poll_age_seconds 轮询年龄遥测字段 | changelog-derived | 官方 changelog 2.1.330：runner 遥测字段 last_poll_age_seconds；修复从未成功轮询时误读为 0 的问题。仅记录公开指标字段名与口径，不收录内部上报实现。 |
+| entry_2_1_329_mcp_octet_stream_attachment_bin_fix | Tool | MCP/网页 application/octet-stream 附件不再另存为 .bin | changelog-derived | 官方 changelog 2.1.329：MCP 服务器或网站以 application/octet-stream 发送的 PDF、图片、.docx/.xlsx/.pptx 曾被保存为 .bin 导致无法读取；修复后按原类型保留。边界：附件类型识别与读取范围，不收录内部文件解析器结构。 |
+| entry_2_1_329_code_review_gh_pr_diff_target | 核心能力 | /code-review 按 PR 编号经 gh pr diff 评审目标拉取请求 | changelog-derived | 官方 changelog 2.1.329：/code-review <pr number> 改用 gh pr diff 读取目标 PR，避免误评审检出分支；--fix 或传入 PR URL 时若 gh pr diff 被拒绝或失败则停止且不评审。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -11026,6 +11032,12 @@
 | claude mcp add --scope project stops instead of overwriting .mcp.json without mcpServers key | 集成 | MCP 外部工具与上下文接入 | 官方 changelog 2.1.327 |
 | permission prompt arrow keys stop at No instead of wrapping around | 受边界约束 | 权限与沙箱边界 | 官方 changelog 2.1.327 |
 | blockReadsOutsideWorkingDirectories asks or denies more Bash commands outside working directories | 受边界约束 | 权限与沙箱边界 | 官方 changelog 2.1.327 |
+| self-hosted-runner --push-outcome-on-release 发布时推送会话结果开关 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| self-hosted-runner --startup-timeout-min 启动挂起超时分钟数 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| runner Linux pkill --ignore-ancestors 进程树隔离边界 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| runner last_poll_age_seconds 轮询年龄遥测字段 | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
+| MCP/网页 application/octet-stream 附件不再另存为 .bin | 集成 | SendUserFile 文件送达工具 |  |
+| /code-review 按 PR 编号经 gh pr diff 评审目标拉取请求 | 集成 | /code-review 独立子代理评审（未见对话历史） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
