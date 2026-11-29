@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5144** 个实例、**10435** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5148** 个实例、**10442** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2898,6 +2898,8 @@
 | doc_devcontainer_host_secret_skip_permissions_boundary | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | official-public-documentation-entry | Dev Container 只能降低风险，不能消除全部攻击面；使用 --dangerously-skip-permissions 时，恶意项目可能访问容器内可触及的内容，包括 ~/.claude 中的凭证。只应在受信任仓库中使用；不要挂载主机 ~/.ssh 或云凭证，优先使用仓库作用域或短期凭证。 |
 | doc_mod_network_policy_fetch_and_process_gap | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | official-doc-derived | 官方 Mod 组织管理文档：既有网络策略并不覆盖每条 Mod 通道：组织 WebFetch 策略、WebFetch deny 规则或 CLAUDE_CODE_DISABLE_WEB_FETCH 不会阻止 Mod 的 $.http.fetch；CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 只停止内置 Mod 以及携带会话 Anthropic 凭证的 $.http.fetch 请求，不阻止用户安装 Mod 的其他请求；经 $.process.run 启动的程序以用户自身访问权限联网。要关闭这些通道，应阻止用户 Mod 加载，或在组织策略 Mod 中处理 $.http.fetch。条目仅记录公开策略覆盖边界，不建模沙箱隔离、凭证格式或进程网络栈细节。 |
 | sec_cloud_self_hosted_isolation_responsibility_split | Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment | official-public-docs-derived | Official cloud documentation: a cloud session runs shell commands and file edits in an isolated Anthropic-managed VM by default. Sessions routed to an organization self-hosted environment run on that own infrastructure, where isolation is the deployment's responsibility. Network egress, credentials and network secrets have separate documented boundaries; this entry records only the responsibility split. |
+| doc_rc_trusted_device_per_client_credential | Trusted Devices：每个客户端独立登记凭据，登记绑定近期完整登录 | official-public-docs-derived | 官方 Remote Control 文档：成员使用 Remote Control 的每个浏览器、手机或桌面应用为自身登记一份凭据；登记入口只在完成完整登录后不久出现，设备作为真实认证流程的一部分加入受信名单。条目仅记录机制与边界，不收录设备令牌、指纹或登记清单明细。 |
+| doc_rc_remote_session_one_per_process_server_mode_boundary | Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话 | official-public-docs-derived | 服务器模式之外，每个 Claude Code 实例同时只支持一个远程会话；服务器模式可在单进程内运行多个并发会话。Remote Control 作为本地进程运行：终端、桌面应用或承载会话的 VS Code 退出，或 claude 进程停止后，会话离线；在远程机器上运行的 claude 应置于 SSH 断开后仍存活的 tmux 或 screen 会话中。 |
 
 ## 模型与托管服务
 
@@ -4353,6 +4355,8 @@
 | doc_deep_link_external_prompt_warning_line | Deep link external-prompt warning: `Prompt from an external link` line; prompts over 1,000 characters show a count and review advisory | official-doc-derived | Official deep-links doc: a session launched from a deep link shows a warning line below the input box reading `Prompt from an external link`; it stays visible until the prompt is sent or cleared. For prompts over 1,000 characters the warning includes the character count and tells the user to scroll and review the full text before pressing Enter. Permission rules, CLAUDE.md and the selected directory's trust prompts apply the same way as any other session. |
 | doc_deep_link_repo_slug_resolution_clone_worktree_boundary | Deep link `repo` slug resolves only a previously recorded clone or worktree; it leaves the checked-out branch unchanged; a missing match opens the home directory | official-doc-derived | Official deep-links doc: `repo` accepts a GitHub `owner/name` slug and resolves to a local clone or worktree where `claude` was previously run; clones and worktrees are tracked separately. The link does not switch the checked-out branch, and when no matching recorded clone exists the session opens in the home directory instead of a repository path. |
 | doc_deep_link_markdown_scheme_stripping_codeblock_workaround | Renderers strip non-http(s) schemes from Markdown links; keep `claude-cli://` URLs in a code block for copy-paste | official-doc-derived | Official deep-links doc: some Markdown renderers allow only `http` and `https` links and strip other URL schemes; GitHub READMEs, issues, pull requests and wikis render such a link as a plain label without the URL. The documented workaround is to place the deep link in a code block so readers can copy it into the browser address bar. This is a renderer compatibility boundary, not a protocol or permission restriction. |
+| doc_rc_member_enrollment_first_use_flow | Trusted Devices 成员首次使用流程：先完成登录（含 SSO）再确认设备登记 | official-public-docs-derived | 成员在每台设备首次使用时被请求登记；若登录已不新近，先走正常登录流程（含已配置的 SSO），再确认设备登记；日常使用面向已登记设备与已登录会话。该条目只描述成员可见流程，不记录认证令牌或内部凭据结构。 |
+| doc_rc_cross_device_qr_url_join_surface | Remote Control 跨设备接入面：浏览器打开 claude.ai/code 并扫码进入 Claude App | official-public-docs-derived | 在另一设备打开 Claude Code 显示的 URL（claude.ai/code），扫描二维码进入 Claude App；`claude remote-control` 中按空格键切换二维码显示。此接入面区别于 `/mobile`、`/ios`、`/android` 打开应用商店的二维码。 |
 
 ## Tool
 
@@ -15131,6 +15135,13 @@
 | Claude Code CLI | 集成 | Deep link `repo` slug resolves only a previously recorded clone or worktree; it leaves the checked-out branch unchanged; a missing match opens the home directory | Official deep-links.md launch surface / boundary. |
 | class:Surface | 归类为 | Renderers strip non-http(s) schemes from Markdown links; keep `claude-cli://` URLs in a code block for copy-paste |  |
 | Claude Code CLI | 集成 | Renderers strip non-http(s) schemes from Markdown links; keep `claude-cli://` URLs in a code block for copy-paste | Official deep-links.md launch surface / boundary. |
+| Trusted Devices：每个客户端独立登记凭据，登记绑定近期完整登录 | 受边界约束 | Remote Control 跨设备会话遥控 | Remote Control 通道边界约束 |
+| Trusted Devices：每个客户端独立登记凭据，登记绑定近期完整登录 | 集成 | Remote Control Trusted Devices 受信设备登记边界 | 挂到既有 Trusted Devices 分组 |
+| Trusted Devices 成员首次使用流程：先完成登录（含 SSO）再确认设备登记 | 集成 | Trusted Devices：每个客户端独立登记凭据，登记绑定近期完整登录 | 成员流程挂到凭据登记边界 |
+| Trusted Devices 成员首次使用流程：先完成登录（含 SSO）再确认设备登记 | 集成 | Remote Control 跨设备会话遥控 | Remote Control 通道 |
+| Remote Control 跨设备接入面：浏览器打开 claude.ai/code 并扫码进入 Claude App | 集成 | Remote Control 跨设备会话遥控 | Remote Control 跨设备接入面 |
+| Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话 | 受边界约束 | Remote Control 跨设备会话遥控 | Remote Control 通道边界约束 |
+| Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话 | 集成 | Remote Control Trusted Devices 受信设备登记边界 | 挂到既有 Remote Control 安全分组 |
 
 ## 边界规则
 

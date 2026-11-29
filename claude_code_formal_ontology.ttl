@@ -7393,6 +7393,16 @@ cc:doc_rc_connection_status a cc:Capability ;
     cc:rel_integrates_with cc:chan_remote_control ;
     cc:source "https://code.claude.com/docs/en/remote-control" .
 
+cc:doc_rc_cross_device_qr_url_join_surface a cc:Surface ;
+    rdfs:label "Remote Control 跨设备接入面：浏览器打开 claude.ai/code 并扫码进入 Claude App" ;
+    rdfs:comment "在另一设备打开 Claude Code 显示的 URL（claude.ai/code），扫描二维码进入 Claude App；`claude remote-control` 中按空格键切换二维码显示。此接入面区别于 `/mobile`、`/ios`、`/android` 打开应用商店的二维码。" ;
+    cc:attribute_join_url "https://claude.ai/code" ;
+    cc:attribute_toggle_command "spacebar in claude remote-control" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Remote Control 跨设备接入面" ;
+    cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
+
 cc:doc_rc_default_spawn_mode_project a cc:Capability ;
     rdfs:label "Set the default spawn mode for a project：项目级默认派生模式" ;
     rdfs:comment "官方 Remote Control 文档：可为项目设置默认会话派生（spawn）模式；该项目级默认与单会话选择、目录已保存模式及 fork 规则分开记录。" ;
@@ -7421,6 +7431,30 @@ cc:doc_rc_fork_session_from_browser a cc:Session ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "browser fork remote-control session" ;
     cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
+
+cc:doc_rc_member_enrollment_first_use_flow a cc:Surface ;
+    rdfs:label "Trusted Devices 成员首次使用流程：先完成登录（含 SSO）再确认设备登记" ;
+    rdfs:comment "成员在每台设备首次使用时被请求登记；若登录已不新近，先走正常登录流程（含已配置的 SSO），再确认设备登记；日常使用面向已登记设备与已登录会话。该条目只描述成员可见流程，不记录认证令牌或内部凭据结构。" ;
+    cc:attribute_includes "['SSO sign-in']" ;
+    cc:attribute_surface "member-facing trusted-device enrollment flow" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Remote Control 通道",
+        "成员流程挂到凭据登记边界" ;
+    cc:rel_integrates_with cc:chan_remote_control,
+        cc:doc_rc_trusted_device_per_client_credential ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
+
+cc:doc_rc_remote_session_one_per_process_server_mode_boundary a cc:SecurityBoundary ;
+    rdfs:label "Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话" ;
+    rdfs:comment "服务器模式之外，每个 Claude Code 实例同时只支持一个远程会话；服务器模式可在单进程内运行多个并发会话。Remote Control 作为本地进程运行：终端、桌面应用或承载会话的 VS Code 退出，或 claude 进程停止后，会话离线；在远程机器上运行的 claude 应置于 SSH 断开后仍存活的 tmux 或 screen 会话中。" ;
+    cc:attribute_concurrency_mode "server mode vs non-server mode" ;
+    cc:attribute_persistence "local claude process must remain running" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Remote Control 通道边界约束" ;
+    cc:note_integrates_with "挂到既有 Remote Control 安全分组" ;
+    cc:rel_constrained_by cc:chan_remote_control ;
+    cc:rel_integrates_with cc:doc_remote_trusted_devices ;
     cc:source "https://code.claude.com/docs/en/remote-control" .
 
 cc:doc_rc_resume_after_server_stop a cc:Session ;
@@ -36389,6 +36423,32 @@ cc:doc_debug_context_command_context_window_breakdown a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/debug-your-config.md" .
 
+cc:doc_deep_link_cwd_path_rejection_boundary a cc:PermissionBoundary ;
+    rdfs:label "Deep link `cwd` rejects network/UNC paths, `..` segments and invisible/bidirectional control characters" ;
+    rdfs:comment "Official deep-links doc: the `cwd` parameter must be an absolute local working directory. Network and UNC paths are rejected, as are paths containing `..` segments or invisible/bidirectional control characters. The boundary constrains where a locally launched session may start; it does not relax directory trust or file permission rules." ;
+    cc:attribute_rejects_dotdot_segments "True" ;
+    cc:attribute_rejects_invisible_bidi_control_characters "True" ;
+    cc:attribute_rejects_network_and_unc_paths "True" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/deep-links.md" .
+
+cc:doc_deep_link_external_prompt_warning_line a cc:Surface ;
+    rdfs:label "Deep link external-prompt warning: `Prompt from an external link` line; prompts over 1,000 characters show a count and review advisory" ;
+    rdfs:comment "Official deep-links doc: a session launched from a deep link shows a warning line below the input box reading `Prompt from an external link`; it stays visible until the prompt is sent or cleared. For prompts over 1,000 characters the warning includes the character count and tells the user to scroll and review the full text before pressing Enter. Permission rules, CLAUDE.md and the selected directory's trust prompts apply the same way as any other session." ;
+    cc:attribute_prompt_inert_until_enter "True" ;
+    cc:attribute_warning_text "Prompt from an external link" ;
+    cc:attribute_warning_threshold_characters "1000" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/deep-links.md" .
+
+cc:doc_deep_link_markdown_scheme_stripping_codeblock_workaround a cc:Surface ;
+    rdfs:label "Renderers strip non-http(s) schemes from Markdown links; keep `claude-cli://` URLs in a code block for copy-paste" ;
+    rdfs:comment "Official deep-links doc: some Markdown renderers allow only `http` and `https` links and strip other URL schemes; GitHub READMEs, issues, pull requests and wikis render such a link as a plain label without the URL. The documented workaround is to place the deep link in a code block so readers can copy it into the browser address bar. This is a renderer compatibility boundary, not a protocol or permission restriction." ;
+    cc:attribute_stripped_scheme "claude-cli://" ;
+    cc:attribute_workaround "code block preserves the URL for manual paste" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/deep-links.md" .
+
 cc:doc_deep_link_open_parameters_prompt_inert_until_enter a cc:Surface ;
     rdfs:label "claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter" ;
     rdfs:comment "官方深链文档：`claude-cli://open` 可带 q 预填提示（URL 编码、最多 5000 字符）、cwd 绝对路径或 repo 的 GitHub owner/name slug；同时传 cwd 与 repo 时 cwd 优先。链接只选择目录并填充提示，在用户阅读并按 Enter 前不会把任何内容发给模型；不可信页面链接的提示仍保持惰性。" ;
@@ -36398,6 +36458,15 @@ cc:doc_deep_link_open_parameters_prompt_inert_until_enter a cc:Surface ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:setting_deep_link_registration_disabled ;
+    cc:source "https://code.claude.com/docs/en/deep-links.md" .
+
+cc:doc_deep_link_repo_slug_resolution_clone_worktree_boundary a cc:Surface ;
+    rdfs:label "Deep link `repo` slug resolves only a previously recorded clone or worktree; it leaves the checked-out branch unchanged; a missing match opens the home directory" ;
+    rdfs:comment "Official deep-links doc: `repo` accepts a GitHub `owner/name` slug and resolves to a local clone or worktree where `claude` was previously run; clones and worktrees are tracked separately. The link does not switch the checked-out branch, and when no matching recorded clone exists the session opens in the home directory instead of a repository path." ;
+    cc:attribute_does_not_change_checked_out_branch "True" ;
+    cc:attribute_missing_match_falls_back_to_home_directory "True" ;
+    cc:attribute_resolves_recorded_clone_or_worktree "True" ;
+    cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/deep-links.md" .
 
 cc:doc_delegate_context_direction_not_dictated_steps a cc:Capability ;
@@ -37646,6 +37715,18 @@ cc:doc_queue_message_send_now_key_behavior a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_background_bash_memory_pressure_reap ;
     cc:source "https://code.claude.com/docs/en/interactive-mode.md" .
+
+cc:doc_rc_trusted_device_per_client_credential a cc:SecurityBoundary ;
+    rdfs:label "Trusted Devices：每个客户端独立登记凭据，登记绑定近期完整登录" ;
+    rdfs:comment "官方 Remote Control 文档：成员使用 Remote Control 的每个浏览器、手机或桌面应用为自身登记一份凭据；登记入口只在完成完整登录后不久出现，设备作为真实认证流程的一部分加入受信名单。条目仅记录机制与边界，不收录设备令牌、指纹或登记清单明细。" ;
+    cc:attribute_applies_to "['browser', 'phone', 'desktop app']" ;
+    cc:attribute_mechanism "trusted-device enrollment credential" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Remote Control 通道边界约束" ;
+    cc:note_integrates_with "挂到既有 Trusted Devices 分组" ;
+    cc:rel_constrained_by cc:chan_remote_control ;
+    cc:rel_integrates_with cc:doc_remote_trusted_devices ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
 
 cc:doc_routine_api_trigger a cc:CIIntegration ;
     rdfs:label "定时任务 API trigger：外部程序调用触发运行" ;
@@ -45156,18 +45237,6 @@ cc:doc_provider_authentication_switch_env_vars a cc:PermissionMode ;
         cc:doc_deployment_microsoft_foundry_azure ;
     cc:source "https://code.claude.com/docs/en/feature-availability.md" .
 
-cc:doc_remote_trusted_devices a cc:SecurityBoundary ;
-    rdfs:label "Remote Control Trusted Devices 受信设备登记边界" ;
-    rdfs:comment "Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。" ;
-    cc:attribute_applies_to "['Team', 'Enterprise organization']" ;
-    cc:attribute_mechanism "trusted device enrollment" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:chan_remote_control ;
-    cc:rel_integrates_with cc:fix_windows_bg_agents_trust_case_insensitive ;
-    cc:source "https://code.claude.com/docs/en/remote-control" .
-
 cc:doc_sandbox_custom_proxy a cc:IntegrationArtifact ;
     rdfs:label "Sandbox custom localhost proxy ports and corporate upstream proxy configuration" ;
     rdfs:comment "Official sandboxing docs: sandbox traffic can be directed to a proxy on the same machine through httpProxyPort and socksProxyPort settings; for a corporate upstream proxy, HTTPS_PROXY/HTTP_PROXY/NO_PROXY retain Claude Code domain allowlisting before tunneling approved connections onward." ;
@@ -48255,6 +48324,18 @@ cc:doc_pr_steward_agent a cc:CodingAgent ;
     cc:rel_integrates_with cc:ci_code_review_service ;
     cc:source "https://code.claude.com/docs/en/pr-steward.md" .
 
+cc:doc_remote_trusted_devices a cc:SecurityBoundary ;
+    rdfs:label "Remote Control Trusted Devices 受信设备登记边界" ;
+    rdfs:comment "Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。" ;
+    cc:attribute_applies_to "['Team', 'Enterprise organization']" ;
+    cc:attribute_mechanism "trusted device enrollment" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:chan_remote_control ;
+    cc:rel_integrates_with cc:fix_windows_bg_agents_trust_case_insensitive ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
+
 cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
     rdfs:label "Custom tool definition: name, description, input schema and validated handler" ;
     rdfs:comment "Agent SDK custom-tools documentation: a tool helper registers a unique callable name, a description Claude reads when choosing a call, the accepted input schema, and an async handler that receives validated arguments. The handler result separates required content blocks from optional structuredContent and isError metadata." ;
@@ -51210,20 +51291,6 @@ cc:Product a owl:Class ;
         cc:sdk_comparison_cli_client_managed,
         cc:team_split_pane_mode .
 
-cc:chan_remote_control a cc:Product ;
-    rdfs:label "Remote Control 跨设备会话遥控" ;
-    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "",
-        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
-    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
-        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
-        cc:claude_code_cli,
-        cc:entry_2_1_332_remote_control_compaction_idle_status,
-        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
-        cc:fix_remote_control_mac_idle_sleep_mid_turn,
-        cc:fix_remote_control_message_read_on_start_queued_resume .
-
 cc:MemoryFile a owl:Class ;
     rdfs:label "MemoryFile" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
@@ -51305,6 +51372,20 @@ cc:surface_vscode a cc:Surface ;
         cc:entry_2_1_281_vscode_python_extension_60s_startup_fallback,
         cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
         cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state .
+
+cc:chan_remote_control a cc:Product ;
+    rdfs:label "Remote Control 跨设备会话遥控" ;
+    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "",
+        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
+    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
+        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
+        cc:claude_code_cli,
+        cc:entry_2_1_332_remote_control_compaction_idle_status,
+        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
+        cc:fix_remote_control_mac_idle_sleep_mid_turn,
+        cc:fix_remote_control_message_read_on_start_queued_resume .
 
 cc:tool_artifact a cc:Tool ;
     rdfs:label "Artifact 制品发布工具" ;
@@ -51437,6 +51518,7 @@ cc:claude_code_cli a cc:Product ;
     cc:note_bundles "" ;
     cc:note_connects_via "" ;
     cc:note_constrained_by "",
+        "Official deep-links.md launch surface / boundary.",
         "Official legal-and-compliance documentation: CLI usage follows the applicable existing commercial agreement.",
         "Official legal-and-compliance documentation: CLI-related product branding follows the trademark boundary.",
         "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
@@ -51445,13 +51527,15 @@ cc:claude_code_cli a cc:Product ;
         "Official changelog: CLI plugin install/update approval flag mounted on Claude Code CLI.",
         "Official prompt-library documentation: public tagged prompt reference collection mounted on the Claude Code CLI." ;
     cc:note_exposes_surface "" ;
-    cc:note_integrates_with "" ;
+    cc:note_integrates_with "",
+        "Official deep-links.md launch surface / boundary." ;
     cc:rel_bundles cc:repo_claude_code ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_constrained_by cc:boundary_license,
         cc:boundary_permission_sandbox,
         cc:boundary_trademark,
         cc:doc_analytics_zdr_contribution_metrics_boundary,
+        cc:doc_deep_link_cwd_path_rejection_boundary,
         cc:doc_fast_mode_opus_48_deprecation_removal_boundary,
         cc:doc_legal_acceptable_use_policy_boundary,
         cc:doc_legal_claude_code_name_logo_trademark_boundary,
@@ -51483,6 +51567,9 @@ cc:claude_code_cli a cc:Product ;
         cc:doc_analytics_contribution_metrics_github_integration,
         cc:doc_analytics_suggestion_accept_rate_metric,
         cc:doc_analytics_team_enterprise_dashboard,
+        cc:doc_deep_link_external_prompt_warning_line,
+        cc:doc_deep_link_markdown_scheme_stripping_codeblock_workaround,
+        cc:doc_deep_link_repo_slug_resolution_clone_worktree_boundary,
         cc:mcp_python_sdk,
         cc:mcp_typescript_sdk,
         cc:surface_desktop,
@@ -52381,7 +52468,10 @@ cc:Surface a owl:Class ;
         cc:doc_chrome_extension_browser_automation,
         cc:doc_claude_code_interface_list,
         cc:doc_computer_use_desktop_app_difference,
+        cc:doc_deep_link_external_prompt_warning_line,
+        cc:doc_deep_link_markdown_scheme_stripping_codeblock_workaround,
         cc:doc_deep_link_open_parameters_prompt_inert_until_enter,
+        cc:doc_deep_link_repo_slug_resolution_clone_worktree_boundary,
         cc:doc_deep_link_vscode_editor_tab_handler,
         cc:doc_desktop_app_quickstart,
         cc:doc_desktop_code_tab_surface,
@@ -52392,6 +52482,8 @@ cc:Surface a owl:Class ;
         cc:doc_mobile_qr_entry_commands,
         cc:doc_platform_away_modes_overview,
         cc:doc_platforms_integrations_overview,
+        cc:doc_rc_cross_device_qr_url_join_surface,
+        cc:doc_rc_member_enrollment_first_use_flow,
         cc:doc_sdk_session_store_delete_session_operation,
         cc:doc_setting_worktree_desktop_location,
         cc:doc_statusline_available_json_fields,
@@ -53026,6 +53118,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_custom_tool_permission_policy_ask_deny_ts_only,
         cc:doc_data_error_reporting_eligibility_boundary,
         cc:doc_debug_clean_config_dir_setting_sources_isolation,
+        cc:doc_deep_link_cwd_path_rejection_boundary,
         cc:doc_desktop_ios_simulator_device_consent_permission_mode_actions_boundary,
         cc:doc_desktop_ios_simulator_local_session_only_anchor_boundary,
         cc:doc_desktop_wsl_available_features,
@@ -54140,6 +54233,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_project_enforced_thread_daily_cap,
         cc:doc_project_plan_surface_provider_boundary,
         cc:doc_project_single_user_thread_ownership_boundary,
+        cc:doc_rc_remote_session_one_per_process_server_mode_boundary,
+        cc:doc_rc_trusted_device_per_client_credential,
         cc:doc_rc_trusted_devices_manage_enrolled,
         cc:doc_rc_trusted_devices_team_enterprise,
         cc:doc_release_manifest_code_signing_boundary,
