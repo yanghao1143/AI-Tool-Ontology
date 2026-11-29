@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4948** 个实例、**9924** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4951** 个实例、**9930** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2437,6 +2437,9 @@
 | entry_2_1_332_default_1m_context_window_providers | Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K | official-document-derived-entry | Opus 4.7+ 及 Fable 在 Bedrock、Vertex、Foundry 与 Claude 应用网关默认使用 1M 上下文窗口，不带 [1m] 后缀；设置 CLAUDE_CODE_DISABLE_1M_CONTEXT=1 可保留 200K。仅记录窗口默认值与开关边界，不推断模型服务内部配额。 |
 | entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day | Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查 | official-document-derived-entry | Bedrock 与 Vertex 启动时检查到账号不可用的模型会被记住约一天，避免每次启动重复检查；仅记录缓存行为与时效边界，不收录凭据或内部模型目录。 |
 | env_otel_metric_export_interval_var | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | official-public-docs-derived | 官方监控/可观测性文档列出的标准 OTel SDK 配置变量，控制指标信号导出间隔；从项目与本地设置生效。条目仅记录公开配置口径与边界，不收录导出器实现、采集后端或未公开采样算法。 |
+| cap_adk_human_input | ADK human-in-the-loop input node | official-documentation-capability | ADK 图工作流可加入人类输入（HITL）节点：用于数据录入、决策核验或操作授权；节点暂停执行直到收到用户回复，回复再作为输入传递给下一节点。Python 使用 RequestInput 与提示词，TypeScript 中对应 RequestInput 产出。 |
+| cap_adk_retry_timeout | ADK node retry policy and timeout | official-documentation-capability | ADK 可为图工作流节点附加重试策略与超时设置：节点失败时按重试策略再次执行，直至成功或达到最大尝试次数，之后失败才向上游传播；未配置重试策略的节点不自动重试。TypeScript、Java、Kotlin 依赖的工作流 API 属实验性，生产使用前需核对官方状态。 |
+| cap_adk_dynamic_workflow | ADK dynamic programmatic workflow | official-documentation-capability | ADK 动态工作流以编程方式定义流程，作为静态图路径结构的灵活替代：开发语言可直接构建步骤与节点编排，配合节点注解生成运行时包装；适合需要按运行条件动态组织步骤的代理工作流。 |
 
 ## 安全与许可边界
 
@@ -14457,6 +14460,12 @@
 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 受边界约束 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official file-checkpointing documentation |
 | class:AgentSDK | 归类为 | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions |  |
 | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions | 集成 | Agent SDK system prompts: preset, CLAUDE.md, output style, append, custom prompt and mid-session update | Agent SDK system-prompt starting point mounted on the official system-prompt documentation anchor |
+| ADK human-in-the-loop input node | 归类为 | ADK human-in-the-loop input node | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK human-in-the-loop input node | ADK framework exposes this documented workflow capability. |
+| ADK node retry policy and timeout | 归类为 | ADK node retry policy and timeout | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK node retry policy and timeout | ADK framework exposes this documented workflow capability. |
+| ADK dynamic programmatic workflow | 归类为 | ADK dynamic programmatic workflow | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK dynamic programmatic workflow | ADK framework exposes this documented workflow capability. |
 
 ## 边界规则
 
