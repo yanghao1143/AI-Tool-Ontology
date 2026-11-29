@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3554** 个实例、**5972** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3557** 个实例、**5978** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3006,6 +3006,7 @@
 | entry_kb_keyboard_over_ssh_kitty_foot_alacritty | SSH 与未识别终端键盘支持：回应 kitty 键盘查询的终端获得 Shift+Enter 与 Ctrl+Shift 快捷键 | capability-derived | 在 SSH 连接和未识别终端中，回应 kitty 键盘能力查询的终端（如 foot、Alacritty 0.16+）获得 Shift+Enter 与 Ctrl+Shift 快捷键支持。 |
 | surface_cloud_shell | Google Cloud Shell surface for Gemini CLI | organization-public-ecosystem-entry | Gemini CLI 可在 Cloud Shell 中无需额外设置直接使用；Cloud Shell 是 CLI 的官方运行通道之一。 |
 | surface_model_studio_console | Alibaba Cloud Model Studio (Bailian) Console | organization-public-cloud-console | 阿里云百炼 Model Studio 控制台产品通道：模型广场选型、Prompt 调试、应用构建与部署，托管 Qwen 及第三方文本、图像、音频、视频模型；与 DashScope API 端点同属一个商业云服务体系。 |
+| entry_2_1_332_vscode_queued_messages_files_reverse_order | VS Code queued messages and attached files no longer reopen in reverse order | official-document-derived-entry | 对话重新打开时，VS Code 中排队消息与附件此前按相反顺序展示；修复后恢复与会话记录一致的排列顺序。仅描述扩展表面的会话恢复展示行为。 |
 
 ## Tool
 
@@ -3249,6 +3250,8 @@
 | tool_gemini_web_search | Gemini CLI google_web_search tool | capability-derived | Gemini CLI Web Search 内置工具 google_web_search，提供 Google Search grounding。 |
 | tool_gemini_memory | Gemini CLI save_memory tool | capability-derived | Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。 |
 | tool_openai_agents_mcp | Agents SDK · MCP Server Tool Calling | apache-2.0-verify-package-metadata | Agents SDK 内置 MCP 服务器工具集成，与函数工具并列向代理暴露远程 MCP 工具；代理通过标准化工具 API 请求外部数据或动作。 |
+| entry_2_1_332_mcp_task_handle_id_over_128_malformed_reply | MCP malformed task handle fixed when server task ID exceeds 128 characters | official-document-derived-entry | MCP 工具调用此前在服务器任务 ID 长于 128 字符时报 “malformed task handle”；修复后超长任务句柄被干净拒绝，1,024 字符以内的 ID 可正常工作。仅记录官方公开修复行为与句柄长度边界，不含内部协议实现细节。 |
+| entry_2_1_332_web_search_empty_duplicate_allowed_blocked_domains | Web search no longer fails on empty or duplicated allowed/blocked domain list | official-document-derived-entry | 当 Claude 的允许或屏蔽域名列表为空或存在重复项时，网络搜索此前会返回 API 错误；修复后空列表与重复域名可被正常校验处理。记录搜索工具的域名过滤配置边界。 |
 
 ## 关系清单
 
@@ -9226,6 +9229,12 @@
 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | RealtimeClient / SpeechSynthesizer 对接语音模型家族 |
 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | 依赖 | Qwen Model Service on DashScope / Model Studio | AgentScope 适配层可对接 DashScope Qwen 模型服务 |
 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | 集成 | Qwen-Agent Framework | 两个阿里代理框架并列；AgentScope 偏多代理编排与 Runtime，Qwen-Agent 偏 Qwen 模型工具调用 |
+| Tool | 归类为 | MCP malformed task handle fixed when server task ID exceeds 128 characters | TBox class instance declaration |
+| MCP malformed task handle fixed when server task ID exceeds 128 characters | 集成 | Model Context Protocol (MCP) | MCP tool-call handle boundary integrated with MCP protocol surface |
+| Tool | 归类为 | Web search no longer fails on empty or duplicated allowed/blocked domain list | TBox class instance declaration |
+| Web search no longer fails on empty or duplicated allowed/blocked domain list | 受边界约束 | WebSearch 网络搜索工具 | Domain-list validation boundary constrained to WebSearch tool |
+| Surface | 归类为 | VS Code queued messages and attached files no longer reopen in reverse order | TBox class instance declaration |
+| VS Code queued messages and attached files no longer reopen in reverse order | 集成 | VS Code / Cursor 扩展 | Queued-message restore-order fix integrated with VS Code surface |
 
 ## 边界规则
 

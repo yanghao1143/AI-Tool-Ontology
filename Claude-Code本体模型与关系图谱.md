@@ -3575,6 +3575,9 @@
 | surface_model_studio_console | Surface | Alibaba Cloud Model Studio (Bailian) Console | organization-public-cloud-console | 阿里云百炼 Model Studio 控制台产品通道：模型广场选型、Prompt 调试、应用构建与部署，托管 Qwen 及第三方文本、图像、音频、视频模型；与 DashScope API 端点同属一个商业云服务体系。 |
 | client_sdk_dashscope_nodejs | 模型 Client SDK | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | official-client-sdk-verify-package | 百炼官方 Node.js SDK 包 dashscope-sdk-nodejs：RealtimeClient 配置实时语音会话、收发 PCM 音频、处理转写与工具调用；SpeechSynthesizer 调用 TTS，处理音频、词时间戳与用量事件。 |
 | agent_sdk_agentscope | 代理 SDK | AgentScope Multi-Agent Framework & Runtime (Alibaba) | open-source-agent-framework-verify-repository | 阿里巴巴 AgentScope 多代理开发框架与配套 Runtime：ReAct 代理、工具调用、对话状态与记忆、多代理管道编排、RAG、评估与 Studio；Runtime 提供沙箱化工具执行与生产部署，可部署到 Model Studio 应用平台或 ACS 容器集群。 |
+| entry_2_1_332_mcp_task_handle_id_over_128_malformed_reply | Tool | MCP malformed task handle fixed when server task ID exceeds 128 characters | official-document-derived-entry | MCP 工具调用此前在服务器任务 ID 长于 128 字符时报 “malformed task handle”；修复后超长任务句柄被干净拒绝，1,024 字符以内的 ID 可正常工作。仅记录官方公开修复行为与句柄长度边界，不含内部协议实现细节。 |
+| entry_2_1_332_web_search_empty_duplicate_allowed_blocked_domains | Tool | Web search no longer fails on empty or duplicated allowed/blocked domain list | official-document-derived-entry | 当 Claude 的允许或屏蔽域名列表为空或存在重复项时，网络搜索此前会返回 API 错误；修复后空列表与重复域名可被正常校验处理。记录搜索工具的域名过滤配置边界。 |
+| entry_2_1_332_vscode_queued_messages_files_reverse_order | Surface | VS Code queued messages and attached files no longer reopen in reverse order | official-document-derived-entry | 对话重新打开时，VS Code 中排队消息与附件此前按相反顺序展示；修复后恢复与会话记录一致的排列顺序。仅描述扩展表面的会话恢复展示行为。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9552,6 +9555,12 @@
 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | RealtimeClient / SpeechSynthesizer 对接语音模型家族 |
 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | 依赖 | Qwen Model Service on DashScope / Model Studio | AgentScope 适配层可对接 DashScope Qwen 模型服务 |
 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | 集成 | Qwen-Agent Framework | 两个阿里代理框架并列；AgentScope 偏多代理编排与 Runtime，Qwen-Agent 偏 Qwen 模型工具调用 |
+| Tool | instance_of | MCP malformed task handle fixed when server task ID exceeds 128 characters | TBox class instance declaration |
+| MCP malformed task handle fixed when server task ID exceeds 128 characters | 集成 | Model Context Protocol (MCP) | MCP tool-call handle boundary integrated with MCP protocol surface |
+| Tool | instance_of | Web search no longer fails on empty or duplicated allowed/blocked domain list | TBox class instance declaration |
+| Web search no longer fails on empty or duplicated allowed/blocked domain list | 受边界约束 | WebSearch 网络搜索工具 | Domain-list validation boundary constrained to WebSearch tool |
+| Surface | instance_of | VS Code queued messages and attached files no longer reopen in reverse order | TBox class instance declaration |
+| VS Code queued messages and attached files no longer reopen in reverse order | 集成 | VS Code / Cursor 扩展 | Queued-message restore-order fix integrated with VS Code surface |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
