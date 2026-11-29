@@ -4988,6 +4988,7 @@
 | repo_qwen_image_github | 仓库/分发制品 | QwenLM/Qwen-Image Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen-Image 是 Qwen 开放权重图像模型的官方 GitHub 仓库，覆盖 Qwen-Image 文生图与 Qwen-Image-Edit 图像编辑变体；20B MMDiT 图像基础模型强调复杂文字渲染与精确编辑。仓库与本体中百炼托管 Qwen 图像模型家族条目关联，本地开放权重与云端托管 API 分开记录。 |
 | model_qwen38_open_weights | 模型与托管服务 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) | open-weight-apache-2.0 | QwenLM/Qwen3.8 仓库聚合 Qwen3.5、Qwen3.6 与最新 Qwen3.8 开放模型系列；Qwen3.8 是首个面向开放发布的 Qwen-Max 级别模型，覆盖编程、专业工作、研究与长程智能体任务。支持通过 reasoning_effort 调节推理深度，并通过 preserve_thinking 保留历史消息中的推理上下文；权重经 Hugging Face 与 ModelScope 分发。 |
 | repo_qwen38_github | 仓库/分发制品 | QwenLM/Qwen3.8 Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen3.8 是 Qwen3.5、Qwen3.6、Qwen3.8 开放模型系列的官方 GitHub 仓库，发布系列说明、Issues 与 Discussions 协作入口；仓库与本体中对应开放权重模型锚点关联。 |
+| doc_prompt_library_collection | IntegrationArtifact | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | official-public-documentation-entry | Official public documentation: the prompt library groups copy-paste prompts by task and role as starting points rather than finished scripts; each prompt exposes its 'why this works' pattern so the user can adapt it. The collection links Common workflows, Best practices and Anthropic team usage. Boundary: this records the public reference collection only; prompt execution, internal recommendation ranking and any hidden scoring are not modeled. |
 
 ## 3. 关系表：组件如何连通
 
@@ -14957,6 +14958,9 @@
 | Alibaba Cloud Model Studio · Qwen | offers | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
 | Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3.8 Official GitHub Repository |  |
 | QwenLM/Qwen3.8 Official GitHub Repository | 集成 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
+| class:IntegrationArtifact | instance_of | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | Official TBox class membership edge. |
+| Claude Code CLI | 暴露能力 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | Official prompt-library documentation: public tagged prompt reference collection mounted on the Claude Code CLI. |
+| Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | 集成 | Prompt library index links common workflows, best practices and Anthropic team usage as public prompt references | Mounts the collection onto the existing prompt-library reference-link record. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

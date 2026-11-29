@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4967** 个实例、**9964** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4968** 个实例、**9967** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -14516,6 +14516,9 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3.8 Official GitHub Repository |  |
 | QwenLM/Qwen3.8 Official GitHub Repository | 集成 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
+| class:IntegrationArtifact | 归类为 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | Official TBox class membership edge. |
+| Claude Code CLI | 暴露能力 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | Official prompt-library documentation: public tagged prompt reference collection mounted on the Claude Code CLI. |
+| Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | 集成 | Prompt library index links common workflows, best practices and Anthropic team usage as public prompt references | Mounts the collection onto the existing prompt-library reference-link record. |
 
 ## 边界规则
 
