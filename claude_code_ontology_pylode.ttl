@@ -2948,14 +2948,6 @@ cc:doc_cache_recap_retained a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
 
-cc:doc_cache_resume_session_prefix_unchanged_within_ttl a cc:Capability ;
-    rdfs:label "Resumed session reads unchanged prefix from cache while still inside cache lifetime" ;
-    rdfs:comment "恢复会话会重新发送完整对话；前缀未变且仍在缓存生命周期内的部分可命中缓存。默认恢复对话保留启动时系统提示，改动到压缩或新会话才生效。" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
-    cc:source "https://code.claude.com/docs/en/prompt-caching" .
-
 cc:doc_cache_rewind_retained_prefix_checkpoint_restoration_no_effect a cc:Capability ;
     rdfs:label "/rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect" ;
     rdfs:comment "Rewind 把对话截断到更早回合；剩余历史与缓存构建内容一致，系统提示和项目上下文层不变，下一请求可命中旧缓存。文件检查点恢复本身对缓存无独立影响。" ;
@@ -7349,16 +7341,6 @@ cc:doc_project_thread_pr_review a cc:CIIntegration ;
     cc:rel_integrates_with cc:doc_gitlab_mr_issue_project_aware_behavior ;
     cc:source "https://code.claude.com/docs/en/claude-projects" .
 
-cc:doc_prompt_cache_layer_ordering a cc:Capability ;
-    rdfs:label "提示缓存层顺序（How the cache is organized）" ;
-    rdfs:comment "请求按少变内容优先排序：系统提示、核心指令、工具定义等前缀先于会话变化内容，以提升前缀匹配命中率。" ;
-    cc:attribute_area "prompt-caching" ;
-    cc:attribute_doc_key "layer-order" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:model_service_claude ;
-    cc:source "https://code.claude.com/docs/en/prompt-caching" .
-
 cc:doc_prompt_cache_location a cc:ModelService ;
     rdfs:label "提示缓存位置（Where the cache lives）" ;
     rdfs:comment "缓存位置随部署通道而定：API/订阅在 Anthropic 基础设施，Bedrock/Google Cloud 在供应商服务基础设施，网关则位于请求转发处。" ;
@@ -7943,17 +7925,6 @@ cc:doc_sdk_compact_boundary_message_type a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output" .
 
-cc:doc_sdk_container_runtime_language_binary_pinned_to_sdk_version a cc:AgentSDK ;
-    rdfs:label "Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version" ;
-    rdfs:comment "官方 hosting 文档：容器需 SDK 语言运行时：Python SDK 需要 Python 3.10+，TypeScript SDK 需要 Node.js 18.14+。多数安装同时捆绑原生 Claude Code 二进制，派生 CLI 无需另装 Node；捆绑二进制钉在 SDK 包版本，更新 SDK 即更新 CLI。SDK 遵循 semver，补丁持续采纳，minor 升级前查看对应 SDK changelog。" ;
-    cc:attribute_binary_pinned_to "SDK package version" ;
-    cc:attribute_node_runtime "18.14+" ;
-    cc:attribute_python_runtime "3.10+" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:sdk_quickstart_runtime_prerequisites ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
-
 cc:doc_sdk_cost_accumulate_calls_session_totals a cc:AgentSDK ;
     rdfs:label "SDK cost accumulation: independent calls add totals; resumed session restores transcript spend" ;
     rdfs:comment "Official Agent SDK cost-tracking: how totals combine depends on whether calls share a session. Independent calls with no resume or continue option each cover only their own call, so the caller adds the totals. Calls that resume the same session have the session's totals saved to the transcript on normal process exit and restored when a later call resumes or forks; each result already includes earlier session spend, so read the latest result for the session total and summing results double-counts restored spend. The entry records the documented accumulation rule and scope boundary." ;
@@ -7965,16 +7936,6 @@ cc:doc_sdk_cost_accumulate_calls_session_totals a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_query_step_session_usage_scope,
         cc:sdk_cost_usage_track ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
-
-cc:doc_sdk_cost_budget_call_scope a cc:AgentSDK ;
-    rdfs:label "maxBudgetUsd / max_budget_usd 仅统计当前 query 调用" ;
-    rdfs:comment "官方文档：预算上限只计入当前 query 调用自身花费；恢复会话时带回的历史累计花费不计入该上限，/clear 后预算按重置后的新会话计数。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_sdk_cost_budget_call_scope" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:sdk_cost_usage_track ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking" .
 
 cc:doc_sdk_cost_failed_conversation_usage a cc:AgentSDK ;
     rdfs:label "SDK failed-conversation usage: success and error results both carry usage and cost; optional None check" ;
@@ -8111,25 +8072,19 @@ cc:doc_sdk_custom_tool_toolsearch_deferred_schema a cc:Capability ;
     cc:rel_integrates_with cc:tool_tool_search ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools" .
 
-cc:doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy a cc:SecurityBoundary ;
-    rdfs:label "Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy" ;
-    rdfs:comment "Official hosting documentation distinguishes three auth concerns: the subprocess reads ANTHROPIC_API_KEY from its environment or receives model calls through a proxy that injects the key; inbound requests should be authenticated at a gateway in front of the agent container; outbound tool credentials stay outside the agent environment and are added by a proxy after the request leaves the container." ;
-    cc:attribute_boundary_topic "credential separation at hosted Agent SDK runtime" ;
-    cc:attribute_components "['subprocess API key', 'inbound gateway authentication', 'outbound credential-injecting proxy']" ;
+cc:doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit a cc:Capability ;
+    rdfs:label "Agent SDK deployment troubleshooting: CLI not found at service start, CLI present but unable to launch, and Claude Code process exits mid-run" ;
+    rdfs:comment "Official hosting troubleshooting maps deployed failures to three modes: CLI not found at service start can result from a service-manager PATH different from the shell, skipped optional TypeScript dependencies, or a missing pathToClaudeCodeExecutable; a CLI present in the image can fail to launch on a container architecture/libc mismatch or lost execute permission; a mid-run process exit depends on SDK language and whether the CLI reported an error result first. This entry records public failure modes and pointers only, not internal binary structure." ;
+    cc:attribute_boundary "failure-mode catalog; binary internals remain outside the public ontology" ;
+    cc:attribute_topic "agent-sdk-hosting-troubleshooting" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:agent_sdk_python,
-        cc:agent_sdk_typescript ;
+    cc:note_depends_on "failure modes belong to self-hosted Agent SDK deployment" ;
+    cc:note_integrates_with "CLI subprocess lifecycle covers mid-run exits",
+        "runtime and bundled binary version context for launch failures" ;
+    cc:rel_depends_on cc:doc_sdk_hosting_deployment ;
+    cc:rel_integrates_with cc:doc_sdk_container_runtime_language_binary_pinned_to_sdk_version,
+        cc:doc_sdk_hosting_subprocess_one_session_one_cli_process ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
-
-cc:doc_sdk_hosting_deployment a cc:AgentSDK ;
-    rdfs:label "Agent SDK Hosting：宿主应用部署位置" ;
-    rdfs:comment "官方 Agent SDK Deployment 分组下的 Hosting 条目：描述把 SDK 代理应用部署到宿主环境的位置与部署主题；SDK 库许可边界不覆盖模型服务与 Claude Code 二进制。" ;
-    cc:attribute_deployment_section "Hosting the Agent SDK" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:agent_sdk_python ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:doc_sdk_hosting_ephemeral_task_container_session a cc:Session ;
     rdfs:label "Agent SDK ephemeral hosting: one container per task, destroyed on completion; TASK_PROMPT and max-turn error boundary" ;
@@ -8150,6 +8105,32 @@ cc:doc_sdk_hosting_hybrid_sessionstore_required_spin_down a cc:SecurityBoundary 
     cc:licenseStatus "official-doc-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen a cc:SecurityBoundary ;
+    rdfs:label "Hosting network boundary: the host application exposes the HTTP/WebSocket inbound port; the agent subprocess itself does not listen on the network" ;
+    rdfs:comment "Inbound traffic reaches an HTTP or WebSocket port on the container; the application handles client requests and calls the SDK internally. The supervised claude CLI subprocess does not listen on the network. Outbound HTTPS goes to api.anthropic.com or the regional Bedrock / Agent Platform endpoint, and also to MCP servers and external tool endpoints; production egress should route through a proxy that enforces domain allowlists, injects credentials and logs requests." ;
+    cc:attribute_boundary "application-owned inbound listener versus subprocess with no network listener" ;
+    cc:attribute_topic "agent-sdk-hosting-network" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "inbound authentication and outbound proxy controls frame the network boundary" ;
+    cc:note_integrates_with "the supervised subprocess has no inbound network listener" ;
+    cc:rel_constrained_by cc:doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy ;
+    cc:rel_integrates_with cc:doc_sdk_hosting_subprocess_one_session_one_cli_process ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline a cc:SecurityBoundary ;
+    rdfs:label "Agent SDK hosting known limits: no top-level session timeout, long-session memory growth, parallel-subagent fanout rate limits, and no per-subagent wall-clock deadline" ;
+    rdfs:comment "Official hosting documentation records four deployment limits: a session has no top-level timeout, so bound it with maxTurns / max_turns; long sessions grow memory, so cap session length or recycle subprocesses; large parallel-subagent fanouts can hit rate limits, so break work into smaller batches; and there is no per-subagent wall-clock deadline. A subagent must be capped with maxTurns in its AgentDefinition; the stall watchdog fires when output stops and is not a total runtime deadline." ;
+    cc:attribute_boundary "documented deployment limits and their documented control knobs" ;
+    cc:attribute_topic "agent-sdk-hosting-known-limitations" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "deployment-level hosting limits" ;
+    cc:note_integrates_with "memory growth and concurrency sizing share the subprocess model",
+        "one subprocess per session bounds session and subagent lifecycle" ;
+    cc:rel_constrained_by cc:doc_sdk_hosting_deployment ;
+    cc:rel_integrates_with cc:doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash,
+        cc:doc_sdk_hosting_subprocess_one_session_one_cli_process ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
 
 cc:doc_sdk_hosting_local_disk_state_transcripts_memory_files_artifacts a cc:Capability ;
@@ -8179,14 +8160,18 @@ cc:doc_sdk_hosting_multi_agent_container_per_agent_cwd_settings_isolation a cc:C
     cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
 
-cc:doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor a cc:Capability ;
-    rdfs:label "Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load" ;
-    rdfs:comment "Official hosting documentation gives 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a reasonable starting point for a freshly started instance. Memory grows with session length and tool activity, so operators must size for actual session lengths and concurrency rather than the idle baseline; per-host agent capacity is then derived from the measured per-session RAM ceiling." ;
-    cc:attribute_boundary "baseline is a floor; session length and tool activity increase memory use" ;
-    cc:attribute_starting_resources "{'ram': '1 GiB', 'disk': '5 GiB', 'cpu': '1 CPU'}" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash ;
+cc:doc_sdk_hosting_token_cost_dominates_container_infrastructure a cc:SecurityBoundary ;
+    rdfs:label "Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens" ;
+    rdfs:comment "The official hosting documentation states token cost usually exceeds container infrastructure cost by an order of magnitude or more. A minimally provisioned container runs roughly $0.05 per hour, while one long agent session can spend dollars in tokens. Per-session token accounting belongs to cost tracking; this entry separates infrastructure sizing from authoritative billing, which remains covered by the client-side estimate boundary." ;
+    cc:attribute_boundary "infrastructure sizing versus billing authority; client USD fields are estimates" ;
+    cc:attribute_topic "agent-sdk-hosting-cost" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "billing figures remain client-side estimates, not authoritative charges" ;
+    cc:note_integrates_with "container resource sizing sits alongside token-cost dominance",
+        "per-session token and usage accounting" ;
+    cc:rel_constrained_by cc:doc_sdk_cost_usd_client_estimate_boundary ;
+    cc:rel_integrates_with cc:doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor,
+        cc:sdk_cost_usage_track ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
 
 cc:doc_sdk_interrupt_error_during_execution_pending_messages a cc:AgentSDK ;
@@ -8199,6 +8184,22 @@ cc:doc_sdk_interrupt_error_during_execution_pending_messages a cc:AgentSDK ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_streaming_input_session_mode ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode" .
+
+cc:doc_sdk_loop_budget_headroom_response_and_subagent_overshoot a cc:SecurityBoundary ;
+    rdfs:label "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend" ;
+    rdfs:comment "The official agent-loop documentation states max_budget_usd / maxBudgetUsd is compared after model responses arrive because each response's cost comes from API-returned token usage. The response that reaches the cap still completes and counts toward total_cost_usd. Spend can therefore pass the cap by up to that one response's cost, plus spend by subagents still running before they stop; operators should leave headroom rather than assume the cap prevents every overshoot." ;
+    cc:attribute_boundary "budget enforcement timing permits one-response and active-subagent overshoot" ;
+    cc:attribute_topic "agent-sdk-agent-loop-budget" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Python option max_budget_usd",
+        "TypeScript option maxBudgetUsd",
+        "official Agent SDK agent-loop budget documentation" ;
+    cc:note_integrates_with "budget headroom relates to per-query cost and usage tracking" ;
+    cc:rel_constrained_by cc:agent_sdk_python,
+        cc:agent_sdk_typescript,
+        cc:doc_sdk_cost_budget_call_scope ;
+    cc:rel_integrates_with cc:sdk_cost_usage_track ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
 
 cc:doc_sdk_loop_parallel_tools_readonly_stateful_custom_readonly_hint a cc:Capability ;
     rdfs:label "Agent SDK loop parallel tool execution: read-only tools may run concurrently; state-changing tools and custom tools default to sequential unless readOnlyHint marks the custom tool" ;
@@ -8369,14 +8370,6 @@ cc:doc_sdk_python_system_prompt_file a cc:AgentSDK ;
     rdfs:label "SystemPromptFile: file-backed system prompt option type" ;
     rdfs:comment "SystemPromptFile 是 ClaudeAgentOptions.system_prompt 的文件承载系统提示类型，用于从文件提供系统提示；本条只记录公开选项类型，不推断文件加载、缓存或覆盖规则。" ;
     cc:attribute_concept "Python SDK file-backed system prompt option type" ;
-    cc:attribute_language "Python" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
-
-cc:doc_sdk_python_system_prompt_preset a cc:AgentSDK ;
-    rdfs:label "SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type" ;
-    rdfs:comment "SystemPromptPreset 是 ClaudeAgentOptions.system_prompt 的预设系统提示选择类型，用于在 SDK 配置中选择官方预设；本条只记录公开配置类型，不推断预设文本或内部渲染逻辑。" ;
-    cc:attribute_concept "Python SDK system prompt preset option type" ;
     cc:attribute_language "Python" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
@@ -8851,6 +8844,19 @@ cc:doc_sdk_todo_stream_create_update_watch a cc:Tool ;
     cc:rel_depends_on cc:doc_sdk_todo_tool_use_result_created_task_id ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking#monitor-todo-changes" .
+
+cc:doc_sdk_tool_search_core_tools_exempt_threshold_count a cc:Capability ;
+    rdfs:label "工具搜索阈值不计入 Bash、Read、Edit 等前置加载核心内置工具；Mod 延迟或前置加载会改变计数" ;
+    rdfs:comment "官方工具搜索文档：Bash、Read、Edit 等核心内置工具前置加载，不计入可延迟工具定义的阈值计数；插件中的 mod 可以延迟某个工具或改为前置加载，从而改变被计数的定义集合。本条只记录阈值计数边界与工具来源范围，不推断工具发现评分、schema 加载顺序或内部排序。" ;
+    cc:attribute_exempt_core_builtin_tools "['Bash', 'Read', 'Edit']" ;
+    cc:attribute_mod_effect "a mod may defer a tool or load it upfront, changing the counted definitions" ;
+    cc:attribute_provenance_timestamp "2026-11-29T23:12:11Z" ;
+    cc:attribute_source_section "tool-search: configure tool search and deferral threshold counting" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code Agent SDK public documentation" ;
+    cc:rel_integrates_with cc:doc_tool_search_auto_threshold_context_ratio,
+        cc:doc_tool_search_registered_tool_scope_mcp_and_custom ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/tool-search" .
 
 cc:doc_sdk_tool_search_five_result_default a cc:Capability ;
     rdfs:label "Tool search returns up to five most relevant tools per search by default" ;
@@ -11135,17 +11141,6 @@ cc:doc_tool_read_image_and_notebook_size_limits a cc:Tool ;
     cc:rel_integrates_with cc:tool_read ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:doc_tool_search_auto_threshold_context_ratio a cc:Capability ;
-    rdfs:label "Tool search auto threshold: deferred-definition share of context window and auto:N override" ;
-    rdfs:comment "auto loads definitions upfront until deferrable tool definitions reach 10% of the model context window, then activates; auto:N sets a custom percentage such as auto:5 at 5%. Once activated in a conversation, tool search can stay on even if definitions later drop below the threshold." ;
-    cc:attribute_activation_persistence "can remain on after falling below threshold" ;
-    cc:attribute_custom_mode "auto:N" ;
-    cc:attribute_default_auto_threshold_percent "10" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mcp_tool_search_threshold ;
-    cc:source "https://code.claude.com/docs/en/tool-search.md" .
-
 cc:doc_tool_search_catalog_10k_results_five_model_support a cc:Capability ;
     rdfs:label "工具检索上限：目录最多 10,000 工具，每次默认返回 5 个最相关结果；模型支持范围受文档约束" ;
     rdfs:comment "工具检索上限：目录最多 10,000 工具，每次默认返回 5 个最相关结果；模型支持范围受文档约束" ;
@@ -11183,17 +11178,6 @@ cc:doc_tool_search_name_description_query_match a cc:Capability ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:tool_tool_search ;
     cc:source "https://code.claude.com/docs/en/tool-search.md" .
-
-cc:doc_tool_search_registered_tool_scope_mcp_and_custom a cc:Capability ;
-    rdfs:label "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers" ;
-    rdfs:comment "Official tool-search scope: search applies to all registered tools, whether they come from remote MCP servers or custom SDK MCP servers. The auto threshold counts every deferrable tool definition that tool search can withhold. This records the public coverage boundary; tool discovery scoring internals are not inferred." ;
-    cc:attribute_area "tool-search-scope" ;
-    cc:attribute_tool_sources "['remote MCP servers', 'custom SDK MCP servers']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_tool_search_catalog_context_budget,
-        cc:entry_2_1_332_code_mode_tool_search_long_mcp_description ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/tool-search" .
 
 cc:doc_tool_send_feedback_draft_conditions a cc:Tool ;
     rdfs:label "SendFeedback 草稿触发条件与本地未发送边界" ;
@@ -25100,13 +25084,6 @@ cc:feat_subagent_omit_claude_md a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sa_agent_definition .
 
-cc:feat_system_prompt_snapshot a cc:Capability ;
-    rdfs:label "--system-prompt-snapshot off 每请求新鲜渲染提示词" ;
-    rdfs:comment "关闭后每个请求重新渲染系统提示词，不复用会话记录的提示词；用于提示词文本迭代调试" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:internal_prompt_builder .
-
 cc:feat_teammate_expand a cc:Capability ;
     rdfs:label "全屏队友/代理消息点击展开（click-to-expand）" ;
     rdfs:comment "2.1.274 新增：全屏模式下折叠的 teammate 与 agent 消息可点击展开" ;
@@ -35059,6 +35036,19 @@ cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     cc:licenseStatus "official-documentation-policy-boundary" ;
     cc:source "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
 
+cc:boundary_sdk_messages_sampling_params_not_options_fields a cc:SecurityBoundary ;
+    rdfs:label "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露" ;
+    rdfs:comment "官方 Agent SDK 配置文档：Messages API 请求参数 temperature、top_p 与 max_tokens 在 TypeScript 与 Python 的 options 对象上都没有对应字段；SDK 侧应改用 effort level 或支出上限，需要这些采样参数时直接调用 Messages API。本条只记录公开选项缺失边界与替代入口，不推断 SDK 请求组装或参数内部传递。" ;
+    cc:attribute_absent_options "['temperature', 'top_p', 'max_tokens']" ;
+    cc:attribute_documented_alternatives "['effort level', 'spend cap', 'direct Messages API call']" ;
+    cc:attribute_provenance_timestamp "2026-11-29T23:12:11Z" ;
+    cc:attribute_source_section "configuration: limit turns and spend; Messages API sampling parameters" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code Agent SDK public documentation" ;
+    cc:rel_integrates_with cc:agent_sdk_python,
+        cc:agent_sdk_typescript ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/configuration" .
+
 cc:bp_batch_migrate a cc:Capability ;
     rdfs:label "/batch 大规模机械改动拆分工作流" ;
     rdfs:comment "跨多文件的大型机械改动由 /batch 拆为 5–30 个单元并先展示计划；批准后每个单元独立 worktree，分别开 PR 或汇报结果" ;
@@ -36259,6 +36249,14 @@ cc:doc_cache_invalidate_mcp a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
+cc:doc_cache_resume_session_prefix_unchanged_within_ttl a cc:Capability ;
+    rdfs:label "Resumed session reads unchanged prefix from cache while still inside cache lifetime" ;
+    rdfs:comment "恢复会话会重新发送完整对话；前缀未变且仍在缓存生命周期内的部分可命中缓存。默认恢复对话保留启动时系统提示，改动到压缩或新会话才生效。" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
 cc:doc_channel_enterprise_enable a cc:PermissionBoundary ;
@@ -37806,6 +37804,16 @@ cc:doc_project_usage_limit_auto_continue_setting a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-projects" .
 
+cc:doc_prompt_cache_layer_ordering a cc:Capability ;
+    rdfs:label "提示缓存层顺序（How the cache is organized）" ;
+    rdfs:comment "请求按少变内容优先排序：系统提示、核心指令、工具定义等前缀先于会话变化内容，以提升前缀匹配命中率。" ;
+    cc:attribute_area "prompt-caching" ;
+    cc:attribute_doc_key "layer-order" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
 cc:doc_prompt_cache_mid_session_model_switch_invalidation a cc:MemoryContext ;
     rdfs:label "会话中途切换模型使下一次请求以未缓存全量对话重新计算" ;
     rdfs:comment "官方提示缓存文档：每个模型有独立提示缓存；会话中途切换模型后，下一次请求在新模型下按未缓存状态重新计算完整对话。自动模型 fallback 也属于模型切换；本条只记录公开失效边界，不推断缓存前缀构造或服务端存储细节。" ;
@@ -38021,6 +38029,17 @@ cc:doc_sdk_config_setting_sources_files a cc:Capability ;
     cc:rel_constrained_by cc:doc_sdk_migration_settings_sources_default_current_behavior ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/configuration.md" .
 
+cc:doc_sdk_container_runtime_language_binary_pinned_to_sdk_version a cc:AgentSDK ;
+    rdfs:label "Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version" ;
+    rdfs:comment "官方 hosting 文档：容器需 SDK 语言运行时：Python SDK 需要 Python 3.10+，TypeScript SDK 需要 Node.js 18.14+。多数安装同时捆绑原生 Claude Code 二进制，派生 CLI 无需另装 Node；捆绑二进制钉在 SDK 包版本，更新 SDK 即更新 CLI。SDK 遵循 semver，补丁持续采纳，minor 升级前查看对应 SDK changelog。" ;
+    cc:attribute_binary_pinned_to "SDK package version" ;
+    cc:attribute_node_runtime "18.14+" ;
+    cc:attribute_python_runtime "3.10+" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:sdk_quickstart_runtime_prerequisites ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
 cc:doc_sdk_conversation_reset_message a cc:AgentSDK ;
     rdfs:label "SDKConversationResetMessage / ConversationResetMessage detects SDK conversation resets" ;
     rdfs:comment "The TypeScript SDK emits SDKConversationResetMessage and Python emits ConversationResetMessage at each reset. Before Python SDK v0.2.137 the iterator dropped this message, so resets had to be counted from the /clear turns the application sent." ;
@@ -38029,13 +38048,15 @@ cc:doc_sdk_conversation_reset_message a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
 
-cc:doc_sdk_cost_usd_client_estimate_boundary a cc:SecurityBoundary ;
-    rdfs:label "total_cost_usd / costUSD are client-side estimates, not authoritative billing data" ;
-    rdfs:comment "The SDK computes USD cost locally from a build-time price table, or from an active modelPricing table. Pricing changes, an unrecognized model, or billing rules the client cannot model can drift from actual charges; do not bill end users or make financial decisions from these fields." ;
-    cc:attribute_boundary "client-side cost estimate versus authoritative billing" ;
-    cc:attribute_topic "agent-sdk-usage" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
+cc:doc_sdk_cost_budget_call_scope a cc:AgentSDK ;
+    rdfs:label "maxBudgetUsd / max_budget_usd 仅统计当前 query 调用" ;
+    rdfs:comment "官方文档：预算上限只计入当前 query 调用自身花费；恢复会话时带回的历史累计花费不计入该上限，/clear 后预算按重置后的新会话计数。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_sdk_cost_budget_call_scope" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:sdk_cost_usage_track ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking" .
 
 cc:doc_sdk_custom_tool_in_process_server a cc:AgentSDK ;
     rdfs:label "SDK in-process MCP server wraps custom tools inside the host application" ;
@@ -38118,14 +38139,25 @@ cc:doc_sdk_hooks_page a cc:HookEvent ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
 
-cc:doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash a cc:Capability ;
-    rdfs:label "Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash" ;
-    rdfs:comment "Official hosting documentation: each session runs in its own subprocess, so a host's concurrency is bounded by how many subprocesses its RAM can hold; capacity follows (host RAM minus overhead) divided by a per-session RAM ceiling measured from representative peak RSS. For long-running sessions, a pool sits behind a load balancer and each session is pinned to one container with consistent hashing on sessionId until eviction or restart." ;
-    cc:attribute_capacity_formula "agents per host = (host RAM - overhead) / per-session RAM ceiling" ;
-    cc:attribute_routing "consistent sessionId hash pins long-running sessions to a container and subprocess" ;
+cc:doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy a cc:SecurityBoundary ;
+    rdfs:label "Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy" ;
+    rdfs:comment "Official hosting documentation distinguishes three auth concerns: the subprocess reads ANTHROPIC_API_KEY from its environment or receives model calls through a proxy that injects the key; inbound requests should be authenticated at a gateway in front of the agent container; outbound tool credentials stay outside the agent environment and are added by a proxy after the request leaves the container." ;
+    cc:attribute_boundary_topic "credential separation at hosted Agent SDK runtime" ;
+    cc:attribute_components "['subprocess API key', 'inbound gateway authentication', 'outbound credential-injecting proxy']" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:agent_sdk_python,
+        cc:agent_sdk_typescript ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor a cc:Capability ;
+    rdfs:label "Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load" ;
+    rdfs:comment "Official hosting documentation gives 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a reasonable starting point for a freshly started instance. Memory grows with session length and tool activity, so operators must size for actual session lengths and concurrency rather than the idle baseline; per-host agent capacity is then derived from the measured per-session RAM ceiling." ;
+    cc:attribute_boundary "baseline is a floor; session length and tool activity increase memory use" ;
+    cc:attribute_starting_resources "{'ram': '1 GiB', 'disk': '5 GiB', 'cpu': '1 CPU'}" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_hosting_subprocess_one_session_one_cli_process ;
+    cc:rel_integrates_with cc:doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
 
 cc:doc_sdk_loop_message_handler_selection a cc:AgentSDK ;
@@ -38408,6 +38440,14 @@ cc:doc_sdk_python_sdk_plugin_config a cc:AgentSDK ;
     cc:attribute_language "Python" ;
     cc:attribute_sdk "Claude Agent SDK" ;
     cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_system_prompt_preset a cc:AgentSDK ;
+    rdfs:label "SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type" ;
+    rdfs:comment "SystemPromptPreset 是 ClaudeAgentOptions.system_prompt 的预设系统提示选择类型，用于在 SDK 配置中选择官方预设；本条只记录公开配置类型，不推断预设文本或内部渲染逻辑。" ;
+    cc:attribute_concept "Python SDK system prompt preset option type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
 
 cc:doc_sdk_python_task_budget a cc:AgentSDK ;
@@ -39471,6 +39511,17 @@ cc:doc_terminal_tmux_passthrough_focus_events a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/terminal-config.md" .
 
+cc:doc_tool_search_auto_threshold_context_ratio a cc:Capability ;
+    rdfs:label "Tool search auto threshold: deferred-definition share of context window and auto:N override" ;
+    rdfs:comment "auto loads definitions upfront until deferrable tool definitions reach 10% of the model context window, then activates; auto:N sets a custom percentage such as auto:5 at 5%. Once activated in a conversation, tool search can stay on even if definitions later drop below the threshold." ;
+    cc:attribute_activation_persistence "can remain on after falling below threshold" ;
+    cc:attribute_custom_mode "auto:N" ;
+    cc:attribute_default_auto_threshold_percent "10" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mcp_tool_search_threshold ;
+    cc:source "https://code.claude.com/docs/en/tool-search.md" .
+
 cc:doc_tool_search_catalog_context_budget a cc:Capability ;
     rdfs:label "Tool Search 工具目录上下文预算与按需加载" ;
     rdfs:comment "工具搜索面对数百到数千个工具目录；工具定义不全量进入上下文，只在任务需要能力时检索相关工具，以降低上下文占用并改善多工具选择准确率。" ;
@@ -39489,6 +39540,17 @@ cc:doc_tool_search_model_support_and_platform_defaults a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_sdk_tool_search_deferral_optimization_limit ;
     cc:source "https://code.claude.com/docs/en/tool-search.md" .
+
+cc:doc_tool_search_registered_tool_scope_mcp_and_custom a cc:Capability ;
+    rdfs:label "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers" ;
+    rdfs:comment "Official tool-search scope: search applies to all registered tools, whether they come from remote MCP servers or custom SDK MCP servers. The auto threshold counts every deferrable tool definition that tool search can withhold. This records the public coverage boundary; tool discovery scoring internals are not inferred." ;
+    cc:attribute_area "tool-search-scope" ;
+    cc:attribute_tool_sources "['remote MCP servers', 'custom SDK MCP servers']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_tool_search_catalog_context_budget,
+        cc:entry_2_1_332_code_mode_tool_search_long_mcp_description ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/tool-search" .
 
 cc:doc_tool_web_fetch_subagent_model_and_disable a cc:CodingAgent ;
     rdfs:label "内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch" ;
@@ -40919,6 +40981,13 @@ cc:feat_system_prompt_dynamic_boundary_global_cache a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_system_prompt_flags ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_system_prompt_snapshot a cc:Capability ;
+    rdfs:label "--system-prompt-snapshot off 每请求新鲜渲染提示词" ;
+    rdfs:comment "关闭后每个请求重新渲染系统提示词，不复用会话记录的提示词；用于提示词文本迭代调试" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:internal_prompt_builder .
 
 cc:feat_task_tool_availability a cc:Capability ;
     rdfs:label "Task 跟踪工具模型可用性与 TodoWrite 回退开关" ;
@@ -45420,20 +45489,13 @@ cc:doc_sandbox_custom_proxy a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:doc_sandbox_network_isolation ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
-cc:doc_sdk_config_options_object_session a cc:AgentSDK ;
-    rdfs:label "Agent SDK options 对象：会话启动参数组合入口" ;
-    rdfs:comment "官方配置文档：query() 调用接受 Options（TypeScript）或 ClaudeAgentOptions（Python）对象；每个字段可选，未传 options 时使用 SDK 默认配置。配置同时来自设置文件、环境变量与传入的 options 对象。" ;
-    cc:attribute_boundary "本条只记录公开配置入口；不推断 options 合并算法内部实现。" ;
-    cc:attribute_concept "session options object" ;
-    cc:attribute_language_types "['Options', 'ClaudeAgentOptions']" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_sdk_config_env_option_language_merge_boundary ;
-    cc:rel_integrates_with cc:doc_sdk_config_cwd_working_directory_resolution,
-        cc:doc_sdk_config_fallback_model_chain,
-        cc:doc_sdk_config_setting_sources_files ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/configuration.md" .
+cc:doc_sdk_cost_usd_client_estimate_boundary a cc:SecurityBoundary ;
+    rdfs:label "total_cost_usd / costUSD are client-side estimates, not authoritative billing data" ;
+    rdfs:comment "The SDK computes USD cost locally from a build-time price table, or from an active modelPricing table. Pricing changes, an unrecognized model, or billing rules the client cannot model can drift from actual charges; do not bill end users or make financial decisions from these fields." ;
+    cc:attribute_boundary "client-side cost estimate versus authoritative billing" ;
+    cc:attribute_topic "agent-sdk-usage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md" .
 
 cc:doc_sdk_custom_tool_error_is_error_raw_exception a cc:SecurityBoundary ;
     rdfs:label "Custom tool error: caught isError result versus uncaught raw exception continuation" ;
@@ -45453,6 +45515,25 @@ cc:doc_sdk_external_mcp_page a cc:Protocol ;
     cc:attribute_page "mcp.md" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/mcp.md" .
+
+cc:doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash a cc:Capability ;
+    rdfs:label "Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash" ;
+    rdfs:comment "Official hosting documentation: each session runs in its own subprocess, so a host's concurrency is bounded by how many subprocesses its RAM can hold; capacity follows (host RAM minus overhead) divided by a per-session RAM ceiling measured from representative peak RSS. For long-running sessions, a pool sits behind a load balancer and each session is pinned to one container with consistent hashing on sessionId until eviction or restart." ;
+    cc:attribute_capacity_formula "agents per host = (host RAM - overhead) / per-session RAM ceiling" ;
+    cc:attribute_routing "consistent sessionId hash pins long-running sessions to a container and subprocess" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_hosting_subprocess_one_session_one_cli_process ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
+cc:doc_sdk_hosting_deployment a cc:AgentSDK ;
+    rdfs:label "Agent SDK Hosting：宿主应用部署位置" ;
+    rdfs:comment "官方 Agent SDK Deployment 分组下的 Hosting 条目：描述把 SDK 代理应用部署到宿主环境的位置与部署主题；SDK 库许可边界不覆盖模型服务与 Claude Code 二进制。" ;
+    cc:attribute_deployment_section "Hosting the Agent SDK" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:agent_sdk_python ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:doc_sdk_migration_system_prompt_explicit_preset_boundary a cc:SecurityBoundary ;
     rdfs:label "Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求" ;
@@ -45479,6 +45560,39 @@ cc:doc_sdk_programmatic_agent_definition_agents_param a cc:AgentSDK ;
     cc:attribute_definition_path "programmatic agents parameter" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_sdk_prompt_exclude_dynamic_sections_cache_option a cc:AgentSDK ;
+    rdfs:label "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存" ;
+    rdfs:comment "官方系统提示文档：在 claude_code 预设系统提示对象上，TypeScript 的 excludeDynamicSections 与 Python 的 exclude_dynamic_sections 会把按用户变化的动态上下文移入首条用户消息；系统提示只保留静态预设与 append 文本，使相同配置在不同用户、机器和检出目录之间复用提示缓存条目。该选项仅用于预设对象形式；传入自定义提示时 SDK 忽略它。版本下限：TypeScript @anthropic-ai/claude-agent-sdk v0.2.98，Python claude-agent-sdk v0.1.58。条目只记录公开选项与缓存边界，不收录预设文本、记忆路径内部结构或缓存算法。" ;
+    cc:attribute_applies_to "preset system prompt object only" ;
+    cc:attribute_ignored_when "custom prompt is passed instead of the preset" ;
+    cc:attribute_provenance_timestamp "2026-11-29T23:12:11Z" ;
+    cc:attribute_python_option "exclude_dynamic_sections" ;
+    cc:attribute_source_section "modifying-system-prompts: cache the static part of a preset prompt" ;
+    cc:attribute_typescript_option "excludeDynamicSections" ;
+    cc:attribute_version_floor "{'typescript': '0.2.98', 'python': '0.1.58'}" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code Agent SDK public documentation" ;
+    cc:rel_integrates_with cc:doc_prompt_cache_layer_ordering,
+        cc:doc_sdk_config_options_object_session,
+        cc:doc_sdk_python_system_prompt_preset ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts" .
+
+cc:doc_sdk_prompt_snapshot_recorded_prompt_option a cc:AgentSDK ;
+    rdfs:label "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项" ;
+    rdfs:comment "官方系统提示文档：preset 或 custom systemPrompt 对象上的 snapshot 字段控制 Claude Code 是否记录会话首请求提示词并在压缩前复用。snapshot=false 会在每次请求重建提示词，用于迭代提示词措辞；生产环境应保持记录开启，关闭记录会使会话提示缓存无法复用，在 API 强制保留 thinking 的场景下也会丢失早期 thinking。bare mode 默认关闭记录，除非显式设置 snapshot=true。版本下限：TypeScript v0.3.257，Python v0.2.153；记录 append/custom 提示词的默认行为要求 Claude Code v2.1.265，v2.1.268 之前未拉取功能标志的平台每次请求都会重建提示词且 snapshot 不生效。" ;
+    cc:attribute_debug_mode "false rebuilds the recorded system prompt on every request" ;
+    cc:attribute_option "snapshot" ;
+    cc:attribute_production_boundary "keep recording on to preserve prompt-cache reuse and earlier enforced thinking" ;
+    cc:attribute_provenance_timestamp "2026-11-29T23:12:11Z" ;
+    cc:attribute_source_section "modifying-system-prompts: change the prompt of an existing session" ;
+    cc:attribute_version_floor "{'typescript': '0.3.257', 'python': '0.2.153', 'claude_code_recording_default': '2.1.265'}" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code Agent SDK public documentation" ;
+    cc:rel_integrates_with cc:doc_cache_resume_session_prefix_unchanged_within_ttl,
+        cc:doc_sdk_config_options_object_session,
+        cc:feat_system_prompt_snapshot ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts" .
 
 cc:doc_sdk_python_context_usage_response a cc:AgentSDK ;
     rdfs:label "ContextUsageResponse: Python SDK response carrying session context-window usage" ;
@@ -47437,16 +47551,6 @@ cc:doc_sdk_custom_tool_resource_uri_field a cc:Capability ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_resource_block ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools" .
 
-cc:doc_sdk_hosting_subprocess_one_session_one_cli_process a cc:AgentSDK ;
-    rdfs:label "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process" ;
-    rdfs:comment "官方 Agent SDK hosting 文档：调用 query() 时 SDK 派生独立 claude CLI 进程并经 stdio 通信；该子进程拥有 shell、工作目录与本地 JSONL 会话记录。N 个并发会话对应 N 个子进程、各自进程树与转录文件；默认继承应用工作目录，会话可在 options.cwd 指定独立目录。" ;
-    cc:attribute_subprocesses_per_concurrent_session "1" ;
-    cc:attribute_transport "stdio" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:doc_sdk_sessionstore_external_adapter ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
-
 cc:doc_sdk_session_store_dual_write_boundary a cc:Session ;
     rdfs:label "SessionStore local-first dual-write: external store mirrors local transcript" ;
     rdfs:comment "Official session-storage reference: the CLI subprocess writes each transcript batch to local disk first; the SDK then forwards the same batch to the external store append() method. The store is a mirror, not a replacement for local transcript handling during a fresh run." ;
@@ -48525,6 +48629,23 @@ cc:doc_remote_trusted_devices a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:fix_windows_bg_agents_trust_case_insensitive ;
     cc:source "https://code.claude.com/docs/en/remote-control" .
 
+cc:doc_sdk_config_options_object_session a cc:AgentSDK ;
+    rdfs:label "Agent SDK options 对象：会话启动参数组合入口" ;
+    rdfs:comment "官方配置文档：query() 调用接受 Options（TypeScript）或 ClaudeAgentOptions（Python）对象；每个字段可选，未传 options 时使用 SDK 默认配置。配置同时来自设置文件、环境变量与传入的 options 对象。" ;
+    cc:attribute_boundary "本条只记录公开配置入口；不推断 options 合并算法内部实现。" ;
+    cc:attribute_concept "session options object" ;
+    cc:attribute_language_types "['Options', 'ClaudeAgentOptions']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "",
+        "official Claude Code Agent SDK public documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_sdk_messages_sampling_params_not_options_fields,
+        cc:doc_sdk_config_env_option_language_merge_boundary ;
+    cc:rel_integrates_with cc:doc_sdk_config_cwd_working_directory_resolution,
+        cc:doc_sdk_config_fallback_model_chain,
+        cc:doc_sdk_config_setting_sources_files ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/configuration.md" .
+
 cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
     rdfs:label "Custom tool definition: name, description, input schema and validated handler" ;
     rdfs:comment "Agent SDK custom-tools documentation: a tool helper registers a unique callable name, a description Claude reads when choosing a call, the accepted input schema, and an async handler that receives validated arguments. The handler result separates required content blocks from optional structuredContent and isError metadata." ;
@@ -49370,6 +49491,16 @@ cc:doc_mod_reference_files_hook_function_events_elements a cc:IntegrationArtifac
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
+cc:doc_sdk_hosting_subprocess_one_session_one_cli_process a cc:AgentSDK ;
+    rdfs:label "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process" ;
+    rdfs:comment "官方 Agent SDK hosting 文档：调用 query() 时 SDK 派生独立 claude CLI 进程并经 stdio 通信；该子进程拥有 shell、工作目录与本地 JSONL 会话记录。N 个并发会话对应 N 个子进程、各自进程树与转录文件；默认继承应用工作目录，会话可在 options.cwd 指定独立目录。" ;
+    cc:attribute_subprocesses_per_concurrent_session "1" ;
+    cc:attribute_transport "stdio" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:doc_sdk_sessionstore_external_adapter ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hosting" .
+
 cc:doc_sdk_user_input_page a cc:AgentSDK ;
     rdfs:label "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow" ;
     rdfs:comment "Official SDK user-input documentation detects when Claude needs input, handles tool approval requests through the callback flow, and responds to clarifying questions with the documented question format, TypeScript option previews and optional free-text input. The entry records this public approval-and-question boundary; the dummy-stream workaround, internal prompt rendering and host authentication internals are not expanded here." ;
@@ -49592,19 +49723,6 @@ cc:perm_manual a cc:PermissionMode ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:hook_pre_tool_use .
-
-cc:sdk_cost_usage_track a cc:AgentSDK ;
-    rdfs:label "SDK 成本与用量追踪" ;
-    rdfs:comment "SDK 提供 token 用量与成本跟踪接口；对应 Track cost and usage 章节" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_sdk_cost_usd_client_estimate_boundary ;
-    cc:rel_integrates_with cc:doc_sdk_data_residency_pricing_multiplier,
-        cc:doc_sdk_per_step_message_usage_dedup,
-        cc:doc_sdk_query_step_session_usage_scope,
-        cc:doc_sdk_streaming_input_result_message_scope,
-        cc:feat_otel_prompt_text .
 
 cc:session_script_json a cc:Session ;
     rdfs:label "脚本结构化会话接口 -p JSON / stream-json" ;
@@ -49949,6 +50067,19 @@ cc:sched_cloud a cc:Capability ;
     cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
         cc:doc_routine_schedule_trigger,
         cc:env_disable_session_scoped_cron .
+
+cc:sdk_cost_usage_track a cc:AgentSDK ;
+    rdfs:label "SDK 成本与用量追踪" ;
+    rdfs:comment "SDK 提供 token 用量与成本跟踪接口；对应 Track cost and usage 章节" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_sdk_cost_usd_client_estimate_boundary ;
+    cc:rel_integrates_with cc:doc_sdk_data_residency_pricing_multiplier,
+        cc:doc_sdk_per_step_message_usage_dedup,
+        cc:doc_sdk_query_step_session_usage_scope,
+        cc:doc_sdk_streaming_input_result_message_scope,
+        cc:feat_otel_prompt_text .
 
 cc:sdk_stream_response a cc:AgentSDK ;
     rdfs:label "SDK 实时流式响应接口" ;
@@ -50690,69 +50821,6 @@ cc:tool_shell a cc:Capability ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows .
 
-cc:agent_sdk_python a cc:AgentSDK ;
-    rdfs:label "Claude Agent SDK (Python wrapper)" ;
-    rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
-    cc:attribute_boundary_note "MIT 不覆盖模型服务、CLI 二进制和 Anthropic 商标。" ;
-    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "",
-        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
-    cc:note_depends_on "" ;
-    cc:note_exposes "",
-        "官方 Python Agent SDK 参考文档记录的公开类型" ;
-    cc:note_implements "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:claude_code_cli ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_license,
-        cc:doc_legal_acceptable_use_policy_boundary,
-        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
-        cc:doc_sdk_config_options_object_session,
-        cc:doc_sdk_file_checkpoint_rewind_method,
-        cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
-        cc:doc_sdk_migration_python_options_type_rename,
-        cc:doc_sdk_python_assistant_message_error,
-        cc:doc_sdk_python_claude_sdk_error,
-        cc:doc_sdk_python_cli_connection_error,
-        cc:doc_sdk_python_cli_json_decode_error,
-        cc:doc_sdk_python_cli_not_found_error,
-        cc:doc_sdk_python_content_block_union,
-        cc:doc_sdk_python_context_usage_response,
-        cc:doc_sdk_python_conversation_session,
-        cc:doc_sdk_python_hook_context,
-        cc:doc_sdk_python_mcp_http_server_config,
-        cc:doc_sdk_python_mcp_sdk_server_config,
-        cc:doc_sdk_python_mcp_server_config_union,
-        cc:doc_sdk_python_mcp_server_status_config,
-        cc:doc_sdk_python_mcp_sse_server_config,
-        cc:doc_sdk_python_mcp_status_response,
-        cc:doc_sdk_python_mcp_stdio_server_config,
-        cc:doc_sdk_python_process_error,
-        cc:doc_sdk_python_rate_limit_event,
-        cc:doc_sdk_python_rate_limit_info,
-        cc:doc_sdk_python_result_error,
-        cc:doc_sdk_python_sandbox_network_config,
-        cc:doc_sdk_python_sandbox_settings,
-        cc:doc_sdk_python_sdk_plugin_config,
-        cc:doc_sdk_python_task_budget,
-        cc:doc_sdk_python_task_usage,
-        cc:doc_sdk_python_text_block,
-        cc:doc_sdk_python_thinking_block,
-        cc:doc_sdk_python_thinking_config_adaptive,
-        cc:doc_sdk_python_thinking_config_disabled,
-        cc:doc_sdk_python_thinking_config_enabled,
-        cc:doc_sdk_python_tool_result_block,
-        cc:doc_sdk_python_tool_use_block,
-        cc:doc_sdk_sessionstore_external_adapter ;
-    cc:rel_implements cc:claude_code_cli ;
-    cc:rel_integrates_with cc:mcp_python_sdk ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk" .
-
 cc:claude_code_ide_extensions a cc:Product ;
     rdfs:label "Claude Code IDE / Desktop / Web Surfaces" ;
     rdfs:comment "同一 Claude Code 引擎在 IDE、桌面应用、Web 和移动端呈现的交互界面。" ;
@@ -50819,6 +50887,72 @@ cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
+
+cc:agent_sdk_python a cc:AgentSDK ;
+    rdfs:label "Claude Agent SDK (Python wrapper)" ;
+    rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
+    cc:attribute_boundary_note "MIT 不覆盖模型服务、CLI 二进制和 Anthropic 商标。" ;
+    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "",
+        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
+    cc:note_depends_on "" ;
+    cc:note_exposes "",
+        "official Claude Code Agent SDK public documentation",
+        "官方 Python Agent SDK 参考文档记录的公开类型" ;
+    cc:note_implements "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:claude_code_cli ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_license,
+        cc:doc_legal_acceptable_use_policy_boundary,
+        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
+        cc:doc_sdk_config_options_object_session,
+        cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
+        cc:doc_sdk_migration_python_options_type_rename,
+        cc:doc_sdk_prompt_exclude_dynamic_sections_cache_option,
+        cc:doc_sdk_prompt_snapshot_recorded_prompt_option,
+        cc:doc_sdk_python_assistant_message_error,
+        cc:doc_sdk_python_claude_sdk_error,
+        cc:doc_sdk_python_cli_connection_error,
+        cc:doc_sdk_python_cli_json_decode_error,
+        cc:doc_sdk_python_cli_not_found_error,
+        cc:doc_sdk_python_content_block_union,
+        cc:doc_sdk_python_context_usage_response,
+        cc:doc_sdk_python_conversation_session,
+        cc:doc_sdk_python_hook_context,
+        cc:doc_sdk_python_mcp_http_server_config,
+        cc:doc_sdk_python_mcp_sdk_server_config,
+        cc:doc_sdk_python_mcp_server_config_union,
+        cc:doc_sdk_python_mcp_server_status_config,
+        cc:doc_sdk_python_mcp_sse_server_config,
+        cc:doc_sdk_python_mcp_status_response,
+        cc:doc_sdk_python_mcp_stdio_server_config,
+        cc:doc_sdk_python_process_error,
+        cc:doc_sdk_python_rate_limit_event,
+        cc:doc_sdk_python_rate_limit_info,
+        cc:doc_sdk_python_result_error,
+        cc:doc_sdk_python_sandbox_network_config,
+        cc:doc_sdk_python_sandbox_settings,
+        cc:doc_sdk_python_sdk_plugin_config,
+        cc:doc_sdk_python_task_budget,
+        cc:doc_sdk_python_task_usage,
+        cc:doc_sdk_python_text_block,
+        cc:doc_sdk_python_thinking_block,
+        cc:doc_sdk_python_thinking_config_adaptive,
+        cc:doc_sdk_python_thinking_config_disabled,
+        cc:doc_sdk_python_thinking_config_enabled,
+        cc:doc_sdk_python_tool_result_block,
+        cc:doc_sdk_python_tool_use_block,
+        cc:doc_sdk_sessionstore_external_adapter ;
+    cc:rel_implements cc:claude_code_cli ;
+    cc:rel_integrates_with cc:mcp_python_sdk ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:mem_auto_memory a cc:Capability ;
     rdfs:label "Auto Memory 自动记忆" ;
@@ -50971,47 +51105,6 @@ cc:tool_task a cc:Tool ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
         cc:tool_agent_message .
 
-cc:agent_sdk_typescript a cc:AgentSDK ;
-    rdfs:label "Claude Agent SDK (TypeScript)" ;
-    rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
-    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "",
-        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
-    cc:note_depends_on "" ;
-    cc:note_exposes "",
-        "TypeScript Query.reloadPlugins exposes the addPlugins option." ;
-    cc:note_implements "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:claude_code_cli ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_license,
-        cc:doc_legal_acceptable_use_policy_boundary,
-        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
-        cc:doc_sdk_config_options_object_session,
-        cc:doc_sdk_file_checkpoint_rewind_method,
-        cc:doc_sdk_loop_message_handler_selection,
-        cc:doc_sdk_sessionstore_external_adapter,
-        cc:doc_sdk_ts_add_plugins_option,
-        cc:doc_sdk_ts_background_tasks_changed_message,
-        cc:doc_sdk_ts_commands_changed_message,
-        cc:doc_sdk_ts_mcp_set_servers_result,
-        cc:doc_sdk_ts_plugin_install_message,
-        cc:doc_sdk_ts_session_state_changed_message,
-        cc:doc_sdk_ts_task_updated_message,
-        cc:doc_sdk_ts_usage_report,
-        cc:entry_2_1_332_code_mode_resume_last_reply_script_stopped,
-        cc:entry_2_1_332_headless_cloud_foreground_fork_agent_status ;
-    cc:rel_implements cc:claude_code_cli ;
-    cc:rel_integrates_with cc:fix_mid_session_mcp_toggle_disabled_tools_sdk_p,
-        cc:improvement_sdk_p_resend_mcp_enable_already_connected,
-        cc:mcp_typescript_sdk ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk" .
-
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
     rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
@@ -51140,6 +51233,50 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
+
+cc:agent_sdk_typescript a cc:AgentSDK ;
+    rdfs:label "Claude Agent SDK (TypeScript)" ;
+    rdfs:comment "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。" ;
+    cc:attribute_exposed_capabilities "['tools', 'hooks', 'subagents', 'MCP', 'permissions', 'sessions', 'skills', 'commands', 'memory', 'plugins']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "",
+        "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage." ;
+    cc:note_depends_on "" ;
+    cc:note_exposes "",
+        "TypeScript Query.reloadPlugins exposes the addPlugins option.",
+        "official Claude Code Agent SDK public documentation" ;
+    cc:note_implements "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:claude_code_cli ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_license,
+        cc:doc_legal_acceptable_use_policy_boundary,
+        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
+        cc:doc_sdk_config_options_object_session,
+        cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_loop_message_handler_selection,
+        cc:doc_sdk_prompt_exclude_dynamic_sections_cache_option,
+        cc:doc_sdk_prompt_snapshot_recorded_prompt_option,
+        cc:doc_sdk_sessionstore_external_adapter,
+        cc:doc_sdk_ts_add_plugins_option,
+        cc:doc_sdk_ts_background_tasks_changed_message,
+        cc:doc_sdk_ts_commands_changed_message,
+        cc:doc_sdk_ts_mcp_set_servers_result,
+        cc:doc_sdk_ts_plugin_install_message,
+        cc:doc_sdk_ts_session_state_changed_message,
+        cc:doc_sdk_ts_task_updated_message,
+        cc:doc_sdk_ts_usage_report,
+        cc:entry_2_1_332_code_mode_resume_last_reply_script_stopped,
+        cc:entry_2_1_332_headless_cloud_foreground_fork_agent_status ;
+    cc:rel_implements cc:claude_code_cli ;
+    cc:rel_integrates_with cc:fix_mid_session_mcp_toggle_disabled_tools_sdk_p,
+        cc:improvement_sdk_p_resend_mcp_enable_already_connected,
+        cc:mcp_typescript_sdk ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:cap_code_mode a cc:Capability ;
     rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
@@ -53071,6 +53208,8 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_overview_page,
         cc:doc_sdk_per_step_message_usage_dedup,
         cc:doc_sdk_programmatic_agent_definition_agents_param,
+        cc:doc_sdk_prompt_exclude_dynamic_sections_cache_option,
+        cc:doc_sdk_prompt_snapshot_recorded_prompt_option,
         cc:doc_sdk_python_assistant_message_error,
         cc:doc_sdk_python_claude_sdk_client,
         cc:doc_sdk_python_claude_sdk_error,
@@ -54314,6 +54453,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_openai_api_data_policy,
         cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
         cc:boundary_permission_sandbox,
+        cc:boundary_sdk_messages_sampling_params_not_options_fields,
         cc:boundary_trademark,
         cc:chan_inbound_sender_gate,
         cc:checkpoint_limits,
@@ -54466,6 +54606,10 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_sdk_custom_tool_python_binary_resource_drop_boundary,
         cc:doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy,
         cc:doc_sdk_hosting_hybrid_sessionstore_required_spin_down,
+        cc:doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen,
+        cc:doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline,
+        cc:doc_sdk_hosting_token_cost_dominates_container_infrastructure,
+        cc:doc_sdk_loop_budget_headroom_response_and_subagent_overshoot,
         cc:doc_sdk_migration_system_prompt_explicit_preset_boundary,
         cc:doc_sdk_secure_deployment,
         cc:doc_sdk_session_store_adapter_retention_boundary,
@@ -55195,6 +55339,7 @@ cc:Capability a owl:Class ;
         cc:doc_sdk_custom_tool_resource_uri_field,
         cc:doc_sdk_custom_tool_toolsearch_deferred_schema,
         cc:doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash,
+        cc:doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit,
         cc:doc_sdk_hosting_local_disk_state_transcripts_memory_files_artifacts,
         cc:doc_sdk_hosting_multi_agent_container_per_agent_cwd_settings_isolation,
         cc:doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor,
@@ -55204,6 +55349,7 @@ cc:Capability a owl:Class ;
         cc:doc_sdk_session_store_delete_method,
         cc:doc_sdk_session_store_fold_summary_helper,
         cc:doc_sdk_todo_creation_trigger_conditions,
+        cc:doc_sdk_tool_search_core_tools_exempt_threshold_count,
         cc:doc_sdk_tool_search_deferral_optimization_limit,
         cc:doc_sdk_tool_search_five_result_default,
         cc:doc_security_review_commit_push_agentic_context_review,

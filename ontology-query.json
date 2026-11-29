@@ -72361,6 +72361,164 @@
         "channel": "official changelog",
         "boundary_note": "可见提示边界；内部保障策略、评分权重与模型实现不入库。"
       }
+    },
+    {
+      "id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "class": "SecurityBoundary",
+      "label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "license_status": "official-doc-derived",
+      "summary": "官方 Agent SDK 配置文档：Messages API 请求参数 temperature、top_p 与 max_tokens 在 TypeScript 与 Python 的 options 对象上都没有对应字段；SDK 侧应改用 effort level 或支出上限，需要这些采样参数时直接调用 Messages API。本条只记录公开选项缺失边界与替代入口，不推断 SDK 请求组装或参数内部传递。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/configuration"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T23:12:11Z",
+        "source_section": "configuration: limit turns and spend; Messages API sampling parameters",
+        "absent_options": [
+          "temperature",
+          "top_p",
+          "max_tokens"
+        ],
+        "documented_alternatives": [
+          "effort level",
+          "spend cap",
+          "direct Messages API call"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "class": "AgentSDK",
+      "label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "license_status": "official-doc-derived",
+      "summary": "官方系统提示文档：在 claude_code 预设系统提示对象上，TypeScript 的 excludeDynamicSections 与 Python 的 exclude_dynamic_sections 会把按用户变化的动态上下文移入首条用户消息；系统提示只保留静态预设与 append 文本，使相同配置在不同用户、机器和检出目录之间复用提示缓存条目。该选项仅用于预设对象形式；传入自定义提示时 SDK 忽略它。版本下限：TypeScript @anthropic-ai/claude-agent-sdk v0.2.98，Python claude-agent-sdk v0.1.58。条目只记录公开选项与缓存边界，不收录预设文本、记忆路径内部结构或缓存算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T23:12:11Z",
+        "source_section": "modifying-system-prompts: cache the static part of a preset prompt",
+        "typescript_option": "excludeDynamicSections",
+        "python_option": "exclude_dynamic_sections",
+        "applies_to": "preset system prompt object only",
+        "ignored_when": "custom prompt is passed instead of the preset",
+        "version_floor": {
+          "typescript": "0.2.98",
+          "python": "0.1.58"
+        }
+      }
+    },
+    {
+      "id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "class": "AgentSDK",
+      "label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "license_status": "official-doc-derived",
+      "summary": "官方系统提示文档：preset 或 custom systemPrompt 对象上的 snapshot 字段控制 Claude Code 是否记录会话首请求提示词并在压缩前复用。snapshot=false 会在每次请求重建提示词，用于迭代提示词措辞；生产环境应保持记录开启，关闭记录会使会话提示缓存无法复用，在 API 强制保留 thinking 的场景下也会丢失早期 thinking。bare mode 默认关闭记录，除非显式设置 snapshot=true。版本下限：TypeScript v0.3.257，Python v0.2.153；记录 append/custom 提示词的默认行为要求 Claude Code v2.1.265，v2.1.268 之前未拉取功能标志的平台每次请求都会重建提示词且 snapshot 不生效。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T23:12:11Z",
+        "source_section": "modifying-system-prompts: change the prompt of an existing session",
+        "option": "snapshot",
+        "debug_mode": "false rebuilds the recorded system prompt on every request",
+        "production_boundary": "keep recording on to preserve prompt-cache reuse and earlier enforced thinking",
+        "version_floor": {
+          "typescript": "0.3.257",
+          "python": "0.2.153",
+          "claude_code_recording_default": "2.1.265"
+        }
+      }
+    },
+    {
+      "id": "doc_sdk_tool_search_core_tools_exempt_threshold_count",
+      "class": "Capability",
+      "label": "工具搜索阈值不计入 Bash、Read、Edit 等前置加载核心内置工具；Mod 延迟或前置加载会改变计数",
+      "license_status": "official-doc-derived",
+      "summary": "官方工具搜索文档：Bash、Read、Edit 等核心内置工具前置加载，不计入可延迟工具定义的阈值计数；插件中的 mod 可以延迟某个工具或改为前置加载，从而改变被计数的定义集合。本条只记录阈值计数边界与工具来源范围，不推断工具发现评分、schema 加载顺序或内部排序。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/tool-search"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T23:12:11Z",
+        "source_section": "tool-search: configure tool search and deferral threshold counting",
+        "exempt_core_builtin_tools": [
+          "Bash",
+          "Read",
+          "Edit"
+        ],
+        "mod_effect": "a mod may defer a tool or load it upfront, changing the counted definitions"
+      }
+    },
+    {
+      "id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "class": "SecurityBoundary",
+      "label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "license_status": "official-public-docs-derived",
+      "summary": "The official agent-loop documentation states max_budget_usd / maxBudgetUsd is compared after model responses arrive because each response's cost comes from API-returned token usage. The response that reaches the cap still completes and counts toward total_cost_usd. Spend can therefore pass the cap by up to that one response's cost, plus spend by subagents still running before they stop; operators should leave headroom rather than assume the cap prevents every overshoot.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+      ],
+      "attributes": {
+        "topic": "agent-sdk-agent-loop-budget",
+        "boundary": "budget enforcement timing permits one-response and active-subagent overshoot"
+      }
+    },
+    {
+      "id": "doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline",
+      "class": "SecurityBoundary",
+      "label": "Agent SDK hosting known limits: no top-level session timeout, long-session memory growth, parallel-subagent fanout rate limits, and no per-subagent wall-clock deadline",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official hosting documentation records four deployment limits: a session has no top-level timeout, so bound it with maxTurns / max_turns; long sessions grow memory, so cap session length or recycle subprocesses; large parallel-subagent fanouts can hit rate limits, so break work into smaller batches; and there is no per-subagent wall-clock deadline. A subagent must be capped with maxTurns in its AgentDefinition; the stall watchdog fires when output stops and is not a total runtime deadline.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hosting"
+      ],
+      "attributes": {
+        "topic": "agent-sdk-hosting-known-limitations",
+        "boundary": "documented deployment limits and their documented control knobs"
+      }
+    },
+    {
+      "id": "doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit",
+      "class": "Capability",
+      "label": "Agent SDK deployment troubleshooting: CLI not found at service start, CLI present but unable to launch, and Claude Code process exits mid-run",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Official hosting troubleshooting maps deployed failures to three modes: CLI not found at service start can result from a service-manager PATH different from the shell, skipped optional TypeScript dependencies, or a missing pathToClaudeCodeExecutable; a CLI present in the image can fail to launch on a container architecture/libc mismatch or lost execute permission; a mid-run process exit depends on SDK language and whether the CLI reported an error result first. This entry records public failure modes and pointers only, not internal binary structure.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hosting"
+      ],
+      "attributes": {
+        "topic": "agent-sdk-hosting-troubleshooting",
+        "boundary": "failure-mode catalog; binary internals remain outside the public ontology"
+      }
+    },
+    {
+      "id": "doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen",
+      "class": "SecurityBoundary",
+      "label": "Hosting network boundary: the host application exposes the HTTP/WebSocket inbound port; the agent subprocess itself does not listen on the network",
+      "license_status": "official-public-docs-derived",
+      "summary": "Inbound traffic reaches an HTTP or WebSocket port on the container; the application handles client requests and calls the SDK internally. The supervised claude CLI subprocess does not listen on the network. Outbound HTTPS goes to api.anthropic.com or the regional Bedrock / Agent Platform endpoint, and also to MCP servers and external tool endpoints; production egress should route through a proxy that enforces domain allowlists, injects credentials and logs requests.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hosting"
+      ],
+      "attributes": {
+        "topic": "agent-sdk-hosting-network",
+        "boundary": "application-owned inbound listener versus subprocess with no network listener"
+      }
+    },
+    {
+      "id": "doc_sdk_hosting_token_cost_dominates_container_infrastructure",
+      "class": "SecurityBoundary",
+      "label": "Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens",
+      "license_status": "official-public-docs-derived",
+      "summary": "The official hosting documentation states token cost usually exceeds container infrastructure cost by an order of magnitude or more. A minimally provisioned container runs roughly $0.05 per hour, while one long agent session can spend dollars in tokens. Per-session token accounting belongs to cost tracking; this entry separates infrastructure sizing from authoritative billing, which remains covered by the client-side estimate boundary.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hosting"
+      ],
+      "attributes": {
+        "topic": "agent-sdk-hosting-cost",
+        "boundary": "infrastructure sizing versus billing authority; client USD fields are estimates"
+      }
     }
   ],
   "relations": [
@@ -166776,6 +166934,312 @@
       "target_id": "entry_2_1_332_safeguard_flagged_message_notice_explain_edit_retry",
       "target_label": "保障机制标记消息时说明原因并提供编辑与重试",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "target_label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_config_options_object_session",
+      "source_label": "Agent SDK options 对象：会话启动参数组合入口",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "target_label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "source_label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "source_label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_typescript",
+      "target_label": "Claude Agent SDK (TypeScript)",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "target_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "agent_sdk_typescript",
+      "source_label": "Claude Agent SDK (TypeScript)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "target_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "agent_sdk_python",
+      "source_label": "Claude Agent SDK (Python wrapper)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "target_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "source_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_prompt_cache_layer_ordering",
+      "target_label": "提示缓存层顺序（How the cache is organized）",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "source_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_python_system_prompt_preset",
+      "target_label": "SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "source_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_config_options_object_session",
+      "target_label": "Agent SDK options 对象：会话启动参数组合入口",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "target_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "agent_sdk_typescript",
+      "source_label": "Claude Agent SDK (TypeScript)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "target_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "agent_sdk_python",
+      "source_label": "Claude Agent SDK (Python wrapper)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "target_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "source_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_system_prompt_snapshot",
+      "target_label": "--system-prompt-snapshot off 每请求新鲜渲染提示词",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "source_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_cache_resume_session_prefix_unchanged_within_ttl",
+      "target_label": "Resumed session reads unchanged prefix from cache while still inside cache lifetime",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "source_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_config_options_object_session",
+      "target_label": "Agent SDK options 对象：会话启动参数组合入口",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_sdk_tool_search_core_tools_exempt_threshold_count",
+      "target_label": "工具搜索阈值不计入 Bash、Read、Edit 等前置加载核心内置工具；Mod 延迟或前置加载会改变计数",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_tool_search_core_tools_exempt_threshold_count",
+      "source_label": "工具搜索阈值不计入 Bash、Read、Edit 等前置加载核心内置工具；Mod 延迟或前置加载会改变计数",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_tool_search_auto_threshold_context_ratio",
+      "target_label": "Tool search auto threshold: deferred-definition share of context window and auto:N override",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_tool_search_core_tools_exempt_threshold_count",
+      "source_label": "工具搜索阈值不计入 Bash、Read、Edit 等前置加载核心内置工具；Mod 延迟或前置加载会改变计数",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_tool_search_registered_tool_scope_mcp_and_custom",
+      "target_label": "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "source_label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_cost_budget_call_scope",
+      "target_label": "maxBudgetUsd / max_budget_usd 仅统计当前 query 调用",
+      "channel_or_note": "official Agent SDK agent-loop budget documentation"
+    },
+    {
+      "source_id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "source_label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_cost_usage_track",
+      "target_label": "SDK 成本与用量追踪",
+      "channel_or_note": "budget headroom relates to per-query cost and usage tracking"
+    },
+    {
+      "source_id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "source_label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "channel_or_note": "Python option max_budget_usd"
+    },
+    {
+      "source_id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "source_label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "agent_sdk_typescript",
+      "target_label": "Claude Agent SDK (TypeScript)",
+      "channel_or_note": "TypeScript option maxBudgetUsd"
+    },
+    {
+      "source_id": "doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline",
+      "source_label": "Agent SDK hosting known limits: no top-level session timeout, long-session memory growth, parallel-subagent fanout rate limits, and no per-subagent wall-clock deadline",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_hosting_deployment",
+      "target_label": "Agent SDK Hosting：宿主应用部署位置",
+      "channel_or_note": "deployment-level hosting limits"
+    },
+    {
+      "source_id": "doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline",
+      "source_label": "Agent SDK hosting known limits: no top-level session timeout, long-session memory growth, parallel-subagent fanout rate limits, and no per-subagent wall-clock deadline",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash",
+      "target_label": "Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash",
+      "channel_or_note": "memory growth and concurrency sizing share the subprocess model"
+    },
+    {
+      "source_id": "doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline",
+      "source_label": "Agent SDK hosting known limits: no top-level session timeout, long-session memory growth, parallel-subagent fanout rate limits, and no per-subagent wall-clock deadline",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_subprocess_one_session_one_cli_process",
+      "target_label": "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process",
+      "channel_or_note": "one subprocess per session bounds session and subagent lifecycle"
+    },
+    {
+      "source_id": "doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit",
+      "source_label": "Agent SDK deployment troubleshooting: CLI not found at service start, CLI present but unable to launch, and Claude Code process exits mid-run",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_sdk_hosting_deployment",
+      "target_label": "Agent SDK Hosting：宿主应用部署位置",
+      "channel_or_note": "failure modes belong to self-hosted Agent SDK deployment"
+    },
+    {
+      "source_id": "doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit",
+      "source_label": "Agent SDK deployment troubleshooting: CLI not found at service start, CLI present but unable to launch, and Claude Code process exits mid-run",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_container_runtime_language_binary_pinned_to_sdk_version",
+      "target_label": "Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version",
+      "channel_or_note": "runtime and bundled binary version context for launch failures"
+    },
+    {
+      "source_id": "doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit",
+      "source_label": "Agent SDK deployment troubleshooting: CLI not found at service start, CLI present but unable to launch, and Claude Code process exits mid-run",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_subprocess_one_session_one_cli_process",
+      "target_label": "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process",
+      "channel_or_note": "CLI subprocess lifecycle covers mid-run exits"
+    },
+    {
+      "source_id": "doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen",
+      "source_label": "Hosting network boundary: the host application exposes the HTTP/WebSocket inbound port; the agent subprocess itself does not listen on the network",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy",
+      "target_label": "Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy",
+      "channel_or_note": "inbound authentication and outbound proxy controls frame the network boundary"
+    },
+    {
+      "source_id": "doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen",
+      "source_label": "Hosting network boundary: the host application exposes the HTTP/WebSocket inbound port; the agent subprocess itself does not listen on the network",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_subprocess_one_session_one_cli_process",
+      "target_label": "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process",
+      "channel_or_note": "the supervised subprocess has no inbound network listener"
+    },
+    {
+      "source_id": "doc_sdk_hosting_token_cost_dominates_container_infrastructure",
+      "source_label": "Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_cost_usd_client_estimate_boundary",
+      "target_label": "total_cost_usd / costUSD are client-side estimates, not authoritative billing data",
+      "channel_or_note": "billing figures remain client-side estimates, not authoritative charges"
+    },
+    {
+      "source_id": "doc_sdk_hosting_token_cost_dominates_container_infrastructure",
+      "source_label": "Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_cost_usage_track",
+      "target_label": "SDK 成本与用量追踪",
+      "channel_or_note": "per-session token and usage accounting"
+    },
+    {
+      "source_id": "doc_sdk_hosting_token_cost_dominates_container_infrastructure",
+      "source_label": "Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor",
+      "target_label": "Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load",
+      "channel_or_note": "container resource sizing sits alongside token-cost dominance"
     }
   ],
   "instance_relations": [
@@ -261191,6 +261655,312 @@
       "target_id": "entry_2_1_332_safeguard_flagged_message_notice_explain_edit_retry",
       "target_label": "保障机制标记消息时说明原因并提供编辑与重试",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "target_label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_config_options_object_session",
+      "source_label": "Agent SDK options 对象：会话启动参数组合入口",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "target_label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "source_label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "boundary_sdk_messages_sampling_params_not_options_fields",
+      "source_label": "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_typescript",
+      "target_label": "Claude Agent SDK (TypeScript)",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "target_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "agent_sdk_typescript",
+      "source_label": "Claude Agent SDK (TypeScript)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "target_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "agent_sdk_python",
+      "source_label": "Claude Agent SDK (Python wrapper)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "target_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "source_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_prompt_cache_layer_ordering",
+      "target_label": "提示缓存层顺序（How the cache is organized）",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "source_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_python_system_prompt_preset",
+      "target_label": "SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_exclude_dynamic_sections_cache_option",
+      "source_label": "excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_config_options_object_session",
+      "target_label": "Agent SDK options 对象：会话启动参数组合入口",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "target_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "agent_sdk_typescript",
+      "source_label": "Claude Agent SDK (TypeScript)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "target_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "agent_sdk_python",
+      "source_label": "Claude Agent SDK (Python wrapper)",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "target_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "source_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_system_prompt_snapshot",
+      "target_label": "--system-prompt-snapshot off 每请求新鲜渲染提示词",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "source_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_cache_resume_session_prefix_unchanged_within_ttl",
+      "target_label": "Resumed session reads unchanged prefix from cache while still inside cache lifetime",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_prompt_snapshot_recorded_prompt_option",
+      "source_label": "systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_config_options_object_session",
+      "target_label": "Agent SDK options 对象：会话启动参数组合入口",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_sdk_tool_search_core_tools_exempt_threshold_count",
+      "target_label": "工具搜索阈值不计入 Bash、Read、Edit 等前置加载核心内置工具；Mod 延迟或前置加载会改变计数",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_tool_search_core_tools_exempt_threshold_count",
+      "source_label": "工具搜索阈值不计入 Bash、Read、Edit 等前置加载核心内置工具；Mod 延迟或前置加载会改变计数",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_tool_search_auto_threshold_context_ratio",
+      "target_label": "Tool search auto threshold: deferred-definition share of context window and auto:N override",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_tool_search_core_tools_exempt_threshold_count",
+      "source_label": "工具搜索阈值不计入 Bash、Read、Edit 等前置加载核心内置工具；Mod 延迟或前置加载会改变计数",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_tool_search_registered_tool_scope_mcp_and_custom",
+      "target_label": "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers",
+      "channel_or_note": "official Claude Code Agent SDK public documentation"
+    },
+    {
+      "source_id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "source_label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_cost_budget_call_scope",
+      "target_label": "maxBudgetUsd / max_budget_usd 仅统计当前 query 调用",
+      "channel_or_note": "official Agent SDK agent-loop budget documentation"
+    },
+    {
+      "source_id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "source_label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_cost_usage_track",
+      "target_label": "SDK 成本与用量追踪",
+      "channel_or_note": "budget headroom relates to per-query cost and usage tracking"
+    },
+    {
+      "source_id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "source_label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "channel_or_note": "Python option max_budget_usd"
+    },
+    {
+      "source_id": "doc_sdk_loop_budget_headroom_response_and_subagent_overshoot",
+      "source_label": "Agent SDK budget headroom: the cap is checked after a response arrives; that response still completes, and spend can exceed the cap by its cost plus running subagent spend",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "agent_sdk_typescript",
+      "target_label": "Claude Agent SDK (TypeScript)",
+      "channel_or_note": "TypeScript option maxBudgetUsd"
+    },
+    {
+      "source_id": "doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline",
+      "source_label": "Agent SDK hosting known limits: no top-level session timeout, long-session memory growth, parallel-subagent fanout rate limits, and no per-subagent wall-clock deadline",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_hosting_deployment",
+      "target_label": "Agent SDK Hosting：宿主应用部署位置",
+      "channel_or_note": "deployment-level hosting limits"
+    },
+    {
+      "source_id": "doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline",
+      "source_label": "Agent SDK hosting known limits: no top-level session timeout, long-session memory growth, parallel-subagent fanout rate limits, and no per-subagent wall-clock deadline",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash",
+      "target_label": "Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash",
+      "channel_or_note": "memory growth and concurrency sizing share the subprocess model"
+    },
+    {
+      "source_id": "doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline",
+      "source_label": "Agent SDK hosting known limits: no top-level session timeout, long-session memory growth, parallel-subagent fanout rate limits, and no per-subagent wall-clock deadline",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_subprocess_one_session_one_cli_process",
+      "target_label": "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process",
+      "channel_or_note": "one subprocess per session bounds session and subagent lifecycle"
+    },
+    {
+      "source_id": "doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit",
+      "source_label": "Agent SDK deployment troubleshooting: CLI not found at service start, CLI present but unable to launch, and Claude Code process exits mid-run",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "doc_sdk_hosting_deployment",
+      "target_label": "Agent SDK Hosting：宿主应用部署位置",
+      "channel_or_note": "failure modes belong to self-hosted Agent SDK deployment"
+    },
+    {
+      "source_id": "doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit",
+      "source_label": "Agent SDK deployment troubleshooting: CLI not found at service start, CLI present but unable to launch, and Claude Code process exits mid-run",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_container_runtime_language_binary_pinned_to_sdk_version",
+      "target_label": "Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version",
+      "channel_or_note": "runtime and bundled binary version context for launch failures"
+    },
+    {
+      "source_id": "doc_sdk_hosting_deployment_failure_modes_cli_path_launch_exit",
+      "source_label": "Agent SDK deployment troubleshooting: CLI not found at service start, CLI present but unable to launch, and Claude Code process exits mid-run",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_subprocess_one_session_one_cli_process",
+      "target_label": "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process",
+      "channel_or_note": "CLI subprocess lifecycle covers mid-run exits"
+    },
+    {
+      "source_id": "doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen",
+      "source_label": "Hosting network boundary: the host application exposes the HTTP/WebSocket inbound port; the agent subprocess itself does not listen on the network",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy",
+      "target_label": "Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy",
+      "channel_or_note": "inbound authentication and outbound proxy controls frame the network boundary"
+    },
+    {
+      "source_id": "doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen",
+      "source_label": "Hosting network boundary: the host application exposes the HTTP/WebSocket inbound port; the agent subprocess itself does not listen on the network",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_subprocess_one_session_one_cli_process",
+      "target_label": "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process",
+      "channel_or_note": "the supervised subprocess has no inbound network listener"
+    },
+    {
+      "source_id": "doc_sdk_hosting_token_cost_dominates_container_infrastructure",
+      "source_label": "Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sdk_cost_usd_client_estimate_boundary",
+      "target_label": "total_cost_usd / costUSD are client-side estimates, not authoritative billing data",
+      "channel_or_note": "billing figures remain client-side estimates, not authoritative charges"
+    },
+    {
+      "source_id": "doc_sdk_hosting_token_cost_dominates_container_infrastructure",
+      "source_label": "Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_cost_usage_track",
+      "target_label": "SDK 成本与用量追踪",
+      "channel_or_note": "per-session token and usage accounting"
+    },
+    {
+      "source_id": "doc_sdk_hosting_token_cost_dominates_container_infrastructure",
+      "source_label": "Hosting cost boundary: Anthropic token cost typically dominates container infrastructure cost; a minimal container starts around $0.05 per hour while a long session can spend dollars in tokens",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor",
+      "target_label": "Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load",
+      "channel_or_note": "container resource sizing sits alongside token-cost dominance"
     }
   ],
   "derived_relations": [
@@ -267858,17 +268628,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5164,
-    "relations": 10489,
+    "instances": 5173,
+    "relations": 10523,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9955,
+    "warnings": 10000,
     "duplicate_relations": 0,
     "derived_relations": 549,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9955
+  "reasoner_warning_count": 10000
 }
