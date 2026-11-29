@@ -3851,6 +3851,47 @@
 | entry_2_1_330_mcp_plugin_server_listing_grouped_in_mcp_panel | 协议/标准 | Plugin MCP servers listed separately from built-in in /mcp (2.1.330) | proprietary-all-rights-reserved | /mcp 不再把插件服务器列为内置：插件服务器归入 Plugin MCPs，--mcp-config 与内置服务器归入 Other MCPs。 |
 | entry_2_1_330_claudemd_memory_html_comment_link_reference_drop | MemoryFile | CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) | proprietary-all-rights-reserved | 含 HTML 注释的 CLAUDE.md 与记忆文件中的链接引用定义不再被丢弃。 |
 | entry_2_1_330_claude_daemon_logs_git_repo_no_log_file_exit | Session | claude daemon logs exits in git repo without log file (2.1.330) | proprietary-all-rights-reserved | git 仓库内不存在日志文件时，claude daemon logs 不再一直挂起不退出。 |
+| entry_2_1_332_preskill_shell_command_hook_startup_dialog_old_version | HookEvent | PreSkillShellCommand hook on 2.1.331 and older opens start dialog when named in settings (2.1.332) | official-public-changelog-entry | PreSkillShellCommand 可在技能或命令加载时拒绝其内联 shell 命令；在 2.1.331 及更早版本，settings 文件命名该事件会在启动时弹出对话框。 |
+| entry_2_1_332_held_message_always_deliver_prompt | 核心能力 | Always deliver option added to prompt for held messages from other sessions (2.1.332) | official-public-changelog-entry | 来自其他会话被暂存的消息，其提示新增 Always deliver 选项。 |
+| entry_2_1_332_flagged_message_model_footer_until_model_pick | Surface | Footer line persists while flagged message keeps session on a different model until /model pick (2.1.332) | official-public-changelog-entry | 被标记消息使会话处于其他模型时，页脚提示行持续显示，直到用户用 /model 选择模型。 |
+| entry_2_1_332_otel_assistant_response_sendusermessage_cowork | 核心能力 | OpenTelemetry assistant_response event for SendUserMessage/Cowork message tool text when logging on (2.1.332) | official-public-changelog-entry | 响应日志开启时，为 SendUserMessage 或 Cowork 消息工具发出的文本新增 assistant_response OTel 事件。 |
+| entry_2_1_332_vscode_desktop_partial_session_save_compact_warning | Surface | VS Code/Desktop Code tab warns when part of a session could not be saved, with /compact save guidance (2.1.332) | official-public-changelog-entry | 当会话部分内容无法保存时，VS Code 与桌面端 Code 标签页给出警告，并说明可用 /compact 保存。 |
+| entry_2_1_332_vscode_desktop_resumed_session_early_messages_notice | Surface | Resumed session earlier-messages notice added in VS Code/Desktop Code tab (2.1.332) | official-public-changelog-entry | 恢复会话时早期消息未加载的提示，在 VS Code 与桌面端 Code 标签页补齐，与终端既有提示一致。 |
+| entry_2_1_332_vscode_diff_close_unapplied_split_copy_notification | Surface | More proposed-diff close notifications; split copy of answered diff stops diff notifications (2.1.332) | official-public-changelog-entry | 关闭未应用的建议 diff 时在更多场景通知；已答复 diff 的分屏副本不再继续显示 diff 通知。 |
+| entry_2_1_332_vscode_manage_plugins_installed_version_row | Plugin | Installed version shown in Manage plugins rows (2.1.332) | official-public-changelog-entry | Manage plugins 列表行显示插件已安装版本。 |
+| entry_2_1_332_managed_platforms_auto_mode_default_when_no_mode_set | PermissionMode | Bedrock/Mantle/Agent Platform/Foundry sessions start in auto mode if no mode set; disableAutoMode disable stops it (2.1.332) | official-public-changelog-entry | 未设置权限模式时，Bedrock Mantle、Agent Platform 与 Foundry 上的会话默认进入 auto mode；设置 disableAutoMode 为 disable 可关闭。 |
+| entry_2_1_332_foundry_default_sonnet_55_deploy_or_env_model | 模型与托管服务 | Microsoft Foundry default model moved to Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL (2.1.332) | official-public-changelog-entry | Foundry 默认模型改为 Sonnet 5.5；需部署 claude-sonnet-5-5，或用 ANTHROPIC_DEFAULT_SONNET_MODEL 指定已部署模型。 |
+| entry_2_1_332_unavailable_model_default_stepdown_auto_only_available | 模型与托管服务 | --model default and Default pick step to older unavailable model; auto mode steps only to an available model (2.1.332) | official-public-changelog-entry | --model 默认值与 Default 选择在模型不可用时回退到旧模型；auto mode 仅回退到可用模型。 |
+| entry_2_1_331_builtin_gh_api_rest_selfhosted_runner_macos_linux | CI/自动化集成 | Built-in gh api (REST only) for Anthropic-managed git sessions on macOS/Linux without GitHub CLI (2.1.331) | official-public-changelog-entry | macOS 与 Linux 上使用 Anthropic 托管 git 的会话在未安装 GitHub CLI 时，内置仅支持 REST 的 gh api。 |
+| entry_2_1_331_mcp_connector_tool_call_double_protocol_version | 协议/标准 | MCP connector tool call no longer runs twice or fails until restart when server changes MCP protocol version (2.1.331) | official-public-changelog-entry | MCP 服务器变更所支持的 MCP 协议版本时，连接器工具调用不再重复执行，也不再需重启才恢复。 |
+| entry_2_1_331_sessionstart_hook_synced_plugin_cloud_session | HookEvent | SessionStart hooks from synced plugins now run in new cloud sessions (2.1.331) | official-public-changelog-entry | 同步插件携带的 SessionStart hook 在新建云端会话中正常运行。 |
+| entry_2_1_331_hooks_ran_summary_excludes_internal_callbacks | HookEvent | N hooks ran summary and debug matched-hooks count exclude internal callbacks (2.1.331) | official-public-changelog-entry | “N hooks ran” 汇总与调试日志匹配 hook 计数不再计入 Claude Code 内部回调，一个配置 hook 不再显示为两个。 |
+| entry_2_1_331_remote_file_upload_timeout_35s_after_30s | Session | Cloud/Remote Control file upload waiting 35 seconds after finishing just past 30-second timeout (2.1.331) | official-public-changelog-entry | 云端与 Remote Control 会话文件上传在刚超过 30 秒超时完成时，现等待到 35 秒。 |
+| entry_2_1_331_mid_session_repository_skills_plugins_claudemd_late_load | Skill | Repositories added mid-session in cloud/SDK sessions load skills, plugins and CLAUDE.md after directory change (2.1.331) | official-public-changelog-entry | 云端与 SDK 会话中途加入的仓库，在切换目录后加载其技能、插件与 CLAUDE.md，不再滞后。 |
+| entry_2_1_331_oversize_remote_image_scale_down_8000px | Session | PNG/JPEG/WebP over 8000 pixels per side from remote session sent as scaled-down copy (2.1.331) | official-public-changelog-entry | 远端会话中单边超过 8000 像素的 PNG、JPEG、WebP 图片改为发送缩放副本。 |
+| entry_2_1_331_remote_attachments_first_16_of_17_to_20_files | Session | Claude apps messages with 17-20 attached files no longer deliver only first 16 (2.1.331) | official-public-changelog-entry | Claude 应用消息附带 17 到 20 个文件时，不再只送达前 16 个。 |
+| entry_2_1_331_headless_mcp_server_auth_after_refused_call_later_succeeds | 协议/标准 | Headless session MCP server not marked needing auth after one refused call when later calls succeed (2.1.331) | official-public-changelog-entry | 无头会话中 MCP 服务器在一次被拒绝调用后不再被标记需要认证；后续调用成功即可使用。 |
+| entry_2_1_331_remote_control_macos_idle_sleep_session_stop | Session | Remote Control claude remote-control sessions on macOS no longer stop mid-turn at idle sleep (2.1.331) | official-public-changelog-entry | macOS 上 claude remote-control 启动的 Remote Control 会话在机器空闲休眠时不再中途停止。 |
+| entry_2_1_331_windows_piped_input_raw_mode_unsupported_exits_p | Surface | Windows interactive claude with piped/redirected input reports why Raw mode unsupported and exits; use -p (2.1.331) | official-public-changelog-entry | Windows 上输入被管道或重定向时，交互式 claude 不再挂起或崩溃，说明原因并退出；管道输入应使用 -p。 |
+| entry_2_1_331_bedrock_vertex_mantle_custom_headers_auth_repeat | 模型与托管服务 | Bedrock/Vertex/Mantle availability checks under skip auth send same Authorization header as real requests with repeated ANTHROPIC_CUSTOM_HEADERS (2.1.331) | official-public-changelog-entry | 跳过鉴权下的可用性检查在 ANTHROPIC_CUSTOM_HEADERS 重复 Authorization 时，与真实请求发送相同 Authorization 头。 |
+| entry_2_1_331_plugin_marketplace_error_plain_words_refused_reason | Plugin | Plugin marketplace errors state plainly why ignored or refused and what to do (2.1.331) | official-public-changelog-entry | 插件市场错误以直白语言说明被忽略或拒绝的原因及处理方式。 |
+| entry_2_1_331_plugin_dependencies_uninstalled_listing_retry_incomplete_install | Plugin | Plugin listings note uninstalled dependencies; updating retries an unfinished install (2.1.331) | official-public-changelog-entry | 插件列表标注未安装的依赖；更新插件时重试此前未完成的安装。 |
+| entry_2_1_331_gateway_bedrock_rejected_model_id_named_in_error | 模型与托管服务 | Claude apps gateway error names unavailable model ID rejected by Bedrock; gateway log records sent ID (2.1.331) | official-public-changelog-entry | 网关在 Bedrock 拒绝模型 ID 时的错误指出不可用模型；网关日志记录所发送 ID。 |
+| entry_2_1_330_sdk_priority_now_keeps_webfetch_websearch_background | Tool | SDK message with priority now no longer cancels running web fetch or web search; it keeps loading in background (2.1.330) | official-public-changelog-entry | SDK 会话中优先级 now 的消息不再取消正在运行的网页抓取或搜索；它们在后台继续加载。 |
+| entry_2_1_330_remote_file_upload_timeout_network_502_503_504_retry_once | Session | Cloud/Remote Control file upload failing on timeout, network error or 502/503/504 retried once (2.1.330) | official-public-changelog-entry | 云端与 Remote Control 文件上传在超时、网络错误或 502/503/504 时重试一次。 |
+| entry_2_1_330_remote_file_send_temporary_failure_ask_again_minutes | Session | Claude notes a temporarily unsendable file can be asked for again in a few minutes (2.1.330) | official-public-changelog-entry | 文件因可能临时性原因无法发送时，说明可在几分钟后再次请求该文件。 |
+| entry_2_1_330_mcp_permission_prompt_tool_call_dashed_lines_like_edit | 协议/标准 | MCP and other tool permission prompts show tool call between dashed lines matching file edit prompts (2.1.330) | official-public-changelog-entry | MCP 及其他工具权限提示在虚线之间展示工具调用，与文件编辑提示一致。 |
+| entry_2_1_330_headless_mcp_remote_first_connect_transient_retry_no_slowest_wait | 协议/标准 | Headless MCP startup retries a remote server whose first connect fails transiently without waiting for slowest server (2.1.330) | official-public-changelog-entry | 无头模式 MCP 启动时，首次连接瞬时失败的远端服务器被重试，不必等待最慢服务器完成连接。 |
+| entry_2_1_330_remote_large_file_streams_disk_memory_limit_named | Session | Large files sent from remote session stream from disk instead of memory; over-limit file refused with server limit named (2.1.330) | official-public-changelog-entry | 远端会话发送的大文件从磁盘流式读取而非载入内存；超限文件被拒绝并指明服务器限额。 |
+| entry_2_1_330_foreground_subagent_missing_task_tracking_tools | 核心能力 | Foreground subagents no longer miss TaskCreate/Get/Update/List and TodoWrite when enabled (2.1.330) | official-public-changelog-entry | 前台子代理在启用任务跟踪工具时不再缺失 TaskCreate/Get/Update/List 与 TodoWrite。 |
+| entry_2_1_330_compact_clear_rewind_background_transcript_target_dialog | Session | /compact, /clear, /rewind typed in background agent or teammate transcript name target in dialog before acting (2.1.330) | official-public-changelog-entry | 在后台代理或队友 transcript 视图输入 /compact、/clear、/rewind 时，对话框先指明目标再操作，不再作用于主对话。 |
+| entry_2_1_330_background_job_done_while_waiting_approval | Session | Background jobs no longer show done while waiting for approval (2.1.330) | official-public-changelog-entry | 后台任务等待审批期间不再显示为已完成。 |
+| entry_2_1_330_commit_attribution_reminder_not_resent_tool_output_one_turn_fallback | Session | Commit attribution reminder no longer re-sent inside tool output when model fallback lasts one turn (2.1.330) | official-public-changelog-entry | 模型回退仅持续一个回合时，提交署名提醒不再在工具输出内重复发送。 |
+| entry_2_1_330_cloud_session_long_filename_attachment_reaches_session | Session | Files with very long names attached to a cloud session now reach it (2.1.330) | official-public-changelog-entry | 附到云端会话的超长文件名文件可正常送达会话。 |
+| entry_2_1_330_cloud_remote_env_reads_newest_20_environments | Session | Cloud session creation and /remote-env no longer read only newest 20 of account environments (2.1.330) | official-public-changelog-entry | 云端会话创建与 /remote-env 不再只读取账户环境中最新的 20 个。 |
+| entry_2_1_330_remote_control_message_read_arrival_queued_on_resume | Session | Remote Control marks message read when Claude starts on it; queued message lost on terminal quit arrives next resume (2.1.330) | official-public-changelog-entry | Remote Control 在 Claude 开始处理消息时才标记已读；终端退出时仍排队的消息会在下次恢复时送达。 |
+| entry_2_1_330_plugin_install_id_dot_dash_case_cache_folder_refused | Plugin | Plugin install refused when ids differ only in ., -, @ or case; avoids placing into installed plugin cache/data folder (2.1.330) | official-public-changelog-entry | 插件 ID 仅以点、连字符、@ 或大小写区分时，安装被拒绝，避免装入已安装插件的缓存或数据目录。 |
+| entry_2_1_330_exitplanmode_missing_outdated_plan_hook_sdk_callback | HookEvent | Hooks and SDK permission callbacks see missing or outdated plan on ExitPlanMode when plan written in same response (2.1.330) | official-public-changelog-entry | 同一响应内写出计划时，ExitPlanMode 上 hook 与 SDK 权限回调不再看到缺失或陈旧计划。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -10167,6 +10208,47 @@
 | Plugin MCP servers listed separately from built-in in /mcp (2.1.330) | 集成 | Model Context Protocol (MCP) | MCP 服务器分类分组；插件 MCP 与内置 MCP 通道区分 |
 | CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) | 依赖 | CLAUDE.local.md 本地私有指令 | 记忆/CLAUDE.md 文件解析；HTML 注释旁链接引用保留 |
 | claude daemon logs exits in git repo without log file (2.1.330) | 依赖 | 本地 transcript 会话记录 | 后台守护进程日志会话；日志文件缺失时的退出行为 |
+| PreSkillShellCommand hook on 2.1.331 and older opens start dialog when named in settings (2.1.332) | 集成 | PreSkillShellCommand | PreSkillShellCommand 事件版本兼容边界 |
+| Always deliver option added to prompt for held messages from other sessions (2.1.332) | 集成 | SendMessage 跨代理/会话消息 | 跨会话暂存消息投递提示 |
+| Footer line persists while flagged message keeps session on a different model until /model pick (2.1.332) | 集成 | modelPicker 模型选择器列表与替换标志 | 标记消息模型切换页脚提示 |
+| OpenTelemetry assistant_response event for SendUserMessage/Cowork message tool text when logging on (2.1.332) | 集成 | Agent / SendMessage / ListAgents | OTel assistant_response 消息文本事件 |
+| VS Code/Desktop Code tab warns when part of a session could not be saved, with /compact save guidance (2.1.332) | exposes_surface | 上下文压缩 Compact | 会话部分保存失败警告与压缩指引 |
+| Resumed session earlier-messages notice added in VS Code/Desktop Code tab (2.1.332) | exposes_surface | 会话恢复 Resume/Continue | 恢复会话早期消息缺失提示 |
+| More proposed-diff close notifications; split copy of answered diff stops diff notifications (2.1.332) | exposes_surface | Edit 定向编辑工具 | VS Code 建议 diff 关闭通知分屏边界 |
+| Installed version shown in Manage plugins rows (2.1.332) | 集成 | 插件打包单元 | 插件管理已安装版本展示 |
+| Bedrock/Mantle/Agent Platform/Foundry sessions start in auto mode if no mode set; disableAutoMode disable stops it (2.1.332) | 受边界约束 | 自动分类模式 Auto | 托管平台 auto mode 默认与关闭开关 |
+| Microsoft Foundry default model moved to Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL (2.1.332) | offers | Claude Model / Managed Model Channel | Foundry 默认 Sonnet 5.5 部署与环境变量 |
+| --model default and Default pick step to older unavailable model; auto mode steps only to an available model (2.1.332) | offers | Claude Model / Managed Model Channel | 模型不可用回退选择规则 |
+| Built-in gh api (REST only) for Anthropic-managed git sessions on macOS/Linux without GitHub CLI (2.1.331) | 集成 | RemoteTrigger 云端定时任务工具 | 自托管 runner 内置 gh api REST 边界 |
+| MCP connector tool call no longer runs twice or fails until restart when server changes MCP protocol version (2.1.331) | 集成 | Model Context Protocol (MCP) | MCP 协议版本切换连接器调用稳定性 |
+| SessionStart hooks from synced plugins now run in new cloud sessions (2.1.331) | 集成 | SessionStart / Setup | 同步插件 SessionStart hook 云端会话 |
+| N hooks ran summary and debug matched-hooks count exclude internal callbacks (2.1.331) | 集成 | SessionStart / Setup | hook 计数排除内部回调 |
+| Cloud/Remote Control file upload waiting 35 seconds after finishing just past 30-second timeout (2.1.331) | 集成 | Background session 后台会话 | 远端文件上传超时窗口 |
+| Repositories added mid-session in cloud/SDK sessions load skills, plugins and CLAUDE.md after directory change (2.1.331) | 集成 | 可复用技能工作流 | 会话中途加入仓库技能插件延迟加载 |
+| PNG/JPEG/WebP over 8000 pixels per side from remote session sent as scaled-down copy (2.1.331) | 集成 | Artifact 制品发布工具 | 远端超大图片缩放发送边界 |
+| Claude apps messages with 17-20 attached files no longer deliver only first 16 (2.1.331) | 集成 | Agent / SendMessage / ListAgents | 远端附件数量上限投递 |
+| Headless session MCP server not marked needing auth after one refused call when later calls succeed (2.1.331) | 集成 | Model Context Protocol (MCP) | 无头 MCP 认证误标边界 |
+| Remote Control claude remote-control sessions on macOS no longer stop mid-turn at idle sleep (2.1.331) | 集成 | Background session 后台会话 | macOS 空闲休眠远程会话存活 |
+| Windows interactive claude with piped/redirected input reports why Raw mode unsupported and exits; use -p (2.1.331) | exposes_surface | 终端 CLI 形态 | Windows 管道输入 Raw 模式边界 |
+| Bedrock/Vertex/Mantle availability checks under skip auth send same Authorization header as real requests with repeated ANTHROPIC_CUSTOM_HEADERS (2.1.331) | 经由协议连通 | Claude Model / Managed Model Channel | 托管平台自定义鉴权头一致性 |
+| Plugin marketplace errors state plainly why ignored or refused and what to do (2.1.331) | 受边界约束 | 插件市场 marketplace.json 目录仓库 | 插件市场拒绝错误可读性 |
+| Plugin listings note uninstalled dependencies; updating retries an unfinished install (2.1.331) | 集成 | 插件打包单元 | 插件依赖缺失与安装重试 |
+| Claude apps gateway error names unavailable model ID rejected by Bedrock; gateway log records sent ID (2.1.331) | offers | Claude Model / Managed Model Channel | 网关 Bedrock 模型拒绝错误可追溯 |
+| SDK message with priority now no longer cancels running web fetch or web search; it keeps loading in background (2.1.330) | 集成 | WebFetch 网页内容抓取工具 | SDK 高优先级消息与后台 Web 任务 |
+| Cloud/Remote Control file upload failing on timeout, network error or 502/503/504 retried once (2.1.330) | 集成 | Background session 后台会话 | 远端文件上传失败单次重试 |
+| Claude notes a temporarily unsendable file can be asked for again in a few minutes (2.1.330) | 集成 | Artifact 制品发布工具 | 远端文件临时失败提示 |
+| MCP and other tool permission prompts show tool call between dashed lines matching file edit prompts (2.1.330) | 集成 | Model Context Protocol (MCP) | MCP 权限提示排版一致性 |
+| Headless MCP startup retries a remote server whose first connect fails transiently without waiting for slowest server (2.1.330) | 集成 | Model Context Protocol (MCP) | 无头 MCP 瞬时连接失败重试 |
+| Large files sent from remote session stream from disk instead of memory; over-limit file refused with server limit named (2.1.330) | 集成 | Artifact 制品发布工具 | 远端大文件流式发送与限额 |
+| Foreground subagents no longer miss TaskCreate/Get/Update/List and TodoWrite when enabled (2.1.330) | 委派 | 子代理编排 | 前台子代理任务跟踪工具 |
+| /compact, /clear, /rewind typed in background agent or teammate transcript name target in dialog before acting (2.1.330) | 集成 | 上下文压缩 Compact | 后台 transcript 命令目标确认 |
+| Background jobs no longer show done while waiting for approval (2.1.330) | 集成 | Background session 后台会话 | 后台任务审批状态展示 |
+| Commit attribution reminder no longer re-sent inside tool output when model fallback lasts one turn (2.1.330) | 集成 | 本地 transcript 会话记录 | 提交署名提醒回合边界 |
+| Files with very long names attached to a cloud session now reach it (2.1.330) | 集成 | Background session 后台会话 | 云端附件长文件名投递 |
+| Cloud session creation and /remote-env no longer read only newest 20 of account environments (2.1.330) | 集成 | Background session 后台会话 | 云端远程环境列表数量边界 |
+| Remote Control marks message read when Claude starts on it; queued message lost on terminal quit arrives next resume (2.1.330) | 集成 | SendMessage 跨代理/会话消息 | 远程控制消息已读与排队恢复 |
+| Plugin install refused when ids differ only in ., -, @ or case; avoids placing into installed plugin cache/data folder (2.1.330) | 集成 | 插件打包单元 | 插件 ID 规范化冲突拒绝 |
+| Hooks and SDK permission callbacks see missing or outdated plan on ExitPlanMode when plan written in same response (2.1.330) | 集成 | SessionEnd 会话结束事件 | ExitPlanMode 计划可见性回调 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
