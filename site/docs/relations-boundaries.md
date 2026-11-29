@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3927** 个实例、**6417** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3929** 个实例、**6419** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2613,6 +2613,7 @@
 | mem_gemini_md | GEMINI.md project context file | capability-derived | GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。 |
 | entry_2_1_332_memory_frontmatter_inline_hash_truncation | 记忆文件 frontmatter 值在内联 # 处不再被静默截断 | official-documentation-entry | 修复保存记忆文件时，frontmatter 值在内联 # 字符处被静默截断的问题。 |
 | entry_2_1_330_claudemd_memory_html_comment_link_reference_drop | CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) | proprietary-all-rights-reserved | 含 HTML 注释的 CLAUDE.md 与记忆文件中的链接引用定义不再被丢弃。 |
+| doc_rules_user_level_preferences_file | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project | official-public-docs-derived | Official memory documentation: personal rules live in ~/.claude/rules/ and apply to every project on the machine; the tree names preferences.md for personal coding preferences and workflows.md for preferred workflows. User-level rules load before project rules, so a project rule appears later in context; the two sets do not override each other. The entry hangs off the existing rules-directory anchor. |
 
 ## PermissionMode
 
@@ -10019,6 +10020,8 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Alibaba/Qwen Team 发布 Qwen3-Coder 开源权重代码模型系列。 |
 | QwenLM/Qwen3-Coder Official GitHub Repository | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Qwen3-Coder 官方仓库对应开源权重代码模型系列。 |
 | QwenLM/qwen-code Official GitHub Repository | documented_by | Qwen Code CLI（开源编程代理终端） | qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。 |
+| Approved file-path rule escapes gitignore pattern characters so it matches the literal path | 集成 | Allow 权限规则（免手动审批） | Generated permanent allow rule carries the escaped literal approved path; anchor records the allow-rule surface. |
+| User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project | 集成 | .claude/rules/ 模块化规则文件目录 | Named user-level rules files sit inside the existing rules directory; scope and load order follow the directory anchor. |
 
 ## 边界规则
 

@@ -5833,6 +5833,17 @@ cc:doc_perforce_readonly_file_guard a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:tool_file_edit ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_perm_approved_path_gitignore_escape a cc:PermissionBoundary ;
+    rdfs:label "Approved file-path rule escapes gitignore pattern characters so it matches the literal path" ;
+    rdfs:comment "Official permissions documentation: when a path is approved with \"Yes, and don't ask again\", Claude Code escapes gitignore pattern characters such as [, ] and * in that path, so the generated rule matches only the literal approved path. Rules the user writes themselves are not escaped. The entry hangs off the existing allow-rule anchor and records this path-character boundary only; it does not model the internal rule parser." ;
+    cc:attribute_concept "approved-path-gitignore-pattern-escape" ;
+    cc:attribute_doc_section "permission-rule-syntax" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Generated permanent allow rule carries the escaped literal approved path; anchor records the allow-rule surface." ;
+    cc:rel_integrates_with cc:perm_rule_allow ;
+    cc:source "https://code.claude.com/docs/en/permissions.md" .
+
 cc:doc_perm_bash_exec_wrapper_find_actions a cc:PermissionBoundary ;
     rdfs:label "Bash 前缀规则不能自动批准 exec 包装器与 find 写删动作" ;
     rdfs:comment "watch、setsid、ionice、flock 等 exec 包装器，以及 find 的 -exec、-delete、-rm、-fprint、-files0-from 等命令执行/删除/写文件动作，不能被通配前缀规则自动放行；精确命令需写完整精确规则。" ;
@@ -6500,6 +6511,17 @@ cc:doc_rules_paths_frontmatter_file_scope a cc:MemoryFile ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_rules_directory ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_rules_user_level_preferences_file a cc:MemoryFile ;
+    rdfs:label "User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project" ;
+    rdfs:comment "Official memory documentation: personal rules live in ~/.claude/rules/ and apply to every project on the machine; the tree names preferences.md for personal coding preferences and workflows.md for preferred workflows. User-level rules load before project rules, so a project rule appears later in context; the two sets do not override each other. The entry hangs off the existing rules-directory anchor." ;
+    cc:attribute_concept "user-level-rules-preferences-workflows-files" ;
+    cc:attribute_doc_section "individual-preferences" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Named user-level rules files sit inside the existing rules directory; scope and load order follow the directory anchor." ;
+    cc:rel_integrates_with cc:mem_rules_directory ;
+    cc:source "https://code.claude.com/docs/en/memory.md" .
 
 cc:doc_sandbox_approach_scope_docker_effort_comparison a cc:SecurityBoundary ;
     rdfs:label "Sandbox approach comparison: Bash/Monitor child processes, runtime, dev container, custom container, VM and cloud session isolation scope" ;
@@ -36100,17 +36122,6 @@ cc:mem_memory_md_index a cc:MemoryFile ;
     cc:rel_depends_on cc:mem_auto_memory ;
     cc:rel_integrates_with cc:mem_topic_file .
 
-cc:mem_rules_directory a cc:MemoryFile ;
-    rdfs:label ".claude/rules/ 模块化规则文件目录" ;
-    rdfs:comment "项目指令按主题拆分为 Markdown 规则文件；目录递归发现子目录；无 paths frontmatter 的规则启动时随 CLAUDE.md 同等优先级加载；任务专属指令应改用 Skill 以避免常驻上下文噪声。" ;
-    cc:attribute_area "project-rules" ;
-    cc:attribute_directory ".claude/rules/" ;
-    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:mem_subagent_memory a cc:MemoryFile ;
     rdfs:label "子代理独立 Auto Memory 目录" ;
     rdfs:comment "主会话 auto memory 默认不载入子代理；fork 例外继承父对话与 system prompt；子代理自身记忆由 memory 字段开启，独立目录" ;
@@ -36433,12 +36444,16 @@ cc:mem_agents_md a cc:MemoryFile ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_claude_md .
 
-cc:perm_rule_allow a cc:PermissionMode ;
-    rdfs:label "Allow 权限规则（免手动审批）" ;
-    rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+cc:mem_rules_directory a cc:MemoryFile ;
+    rdfs:label ".claude/rules/ 模块化规则文件目录" ;
+    rdfs:comment "项目指令按主题拆分为 Markdown 规则文件；目录递归发现子目录；无 paths frontmatter 的规则启动时随 CLAUDE.md 同等优先级加载；任务专属指令应改用 Skill 以避免常驻上下文噪声。" ;
+    cc:attribute_area "project-rules" ;
+    cc:attribute_directory ".claude/rules/" ;
+    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:perm_workspace_trust a cc:PermissionMode ;
     rdfs:label "工作区信任对话框与 allow 规则生效前提" ;
@@ -36617,6 +36632,13 @@ cc:perm_param_match a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_rule_ask,
         cc:perm_rule_deny .
+
+cc:perm_rule_allow a cc:PermissionMode ;
+    rdfs:label "Allow 权限规则（免手动审批）" ;
+    rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:provider_mantle a cc:ModelService ;
     rdfs:label "Mantle 上游提供商（Amazon Bedrock Mantle 端点）" ;
@@ -38229,6 +38251,7 @@ cc:MemoryFile a owl:Class ;
         cc:doc_memory_project_instructions_file_selector,
         cc:doc_memory_shared_file_cross_tool_migration,
         cc:doc_rules_paths_frontmatter_file_scope,
+        cc:doc_rules_user_level_preferences_file,
         cc:doc_security_review_rule_file_scope_locations_size_cap,
         cc:doc_subagent_memory_scope_field,
         cc:entry_2_1_330_claudemd_memory_html_comment_link_reference_drop,
@@ -39654,6 +39677,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_network_settings_reach_background_agents_through_settings_not_shell,
         cc:doc_non_utf8_file_edit_refusal,
         cc:doc_perforce_readonly_file_guard,
+        cc:doc_perm_approved_path_gitignore_escape,
         cc:doc_perm_bash_exec_wrapper_find_actions,
         cc:doc_perm_bash_wrappers_strip,
         cc:doc_perm_mcp_allow_glob_prefix,

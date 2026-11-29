@@ -3948,6 +3948,8 @@
 | repo_qwen_code_github | 仓库/分发制品 | QwenLM/qwen-code Official GitHub Repository | open-source-cli-agent-project-repository-verify-license | QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。 |
 | model_qwen3_coder_open_weights | 模型与托管服务 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | open-weight-code-model-series-verify-license-per-model-card | Qwen3-Coder 是 QwenLM 面向编程代理与本地开发发布的代码专用开源权重模型系列；Qwen Code CLI 针对该系列优化解析器与工具支持。模型权重发布、本地推理与云端托管调用边界分开记录，不收录未公开训练细节或内部算法。 |
 | repo_qwen3_coder_github | 仓库/分发制品 | QwenLM/Qwen3-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Coder 承载 Qwen3-Coder 代码模型系列的官方开源仓库，包含模型发布材料、示例与相关工具链；仓库制品不等同于 DashScope 商业 API 服务。 |
+| doc_perm_approved_path_gitignore_escape | PermissionBoundary | Approved file-path rule escapes gitignore pattern characters so it matches the literal path | official-public-docs-derived | Official permissions documentation: when a path is approved with "Yes, and don't ask again", Claude Code escapes gitignore pattern characters such as [, ] and * in that path, so the generated rule matches only the literal approved path. Rules the user writes themselves are not escaped. The entry hangs off the existing allow-rule anchor and records this path-character boundary only; it does not model the internal rule parser. |
+| doc_rules_user_level_preferences_file | MemoryFile | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project | official-public-docs-derived | Official memory documentation: personal rules live in ~/.claude/rules/ and apply to every project on the machine; the tree names preferences.md for personal coding preferences and workflows.md for preferred workflows. User-level rules load before project rules, so a project rule appears later in context; the two sets do not override each other. The entry hangs off the existing rules-directory anchor. |
 
 ## 3. 关系表：组件如何连通
 
@@ -10370,6 +10372,8 @@
 | Alibaba Cloud Model Studio · Qwen | offers | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Alibaba/Qwen Team 发布 Qwen3-Coder 开源权重代码模型系列。 |
 | QwenLM/Qwen3-Coder Official GitHub Repository | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | Qwen3-Coder 官方仓库对应开源权重代码模型系列。 |
 | QwenLM/qwen-code Official GitHub Repository | documented_by | Qwen Code CLI（开源编程代理终端） | qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。 |
+| Approved file-path rule escapes gitignore pattern characters so it matches the literal path | 集成 | Allow 权限规则（免手动审批） | Generated permanent allow rule carries the escaped literal approved path; anchor records the allow-rule surface. |
+| User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project | 集成 | .claude/rules/ 模块化规则文件目录 | Named user-level rules files sit inside the existing rules directory; scope and load order follow the directory anchor. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
