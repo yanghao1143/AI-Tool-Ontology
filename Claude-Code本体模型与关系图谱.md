@@ -3751,6 +3751,39 @@
 | entry_2_1_330_vscode_dialog_selection_drag_edge_closes_loses_text | Surface | 2.1.330 VS Code dialogs no longer close and lose typed text when a selection is dragged past their edge | official-changelog-derived-entry | Official changelog 2.1.330: dialogs previously closed and lost typed text when a text selection was dragged past their edge; the fix keeps the dialog and its input. Records client UI behavior only. |
 | entry_2_1_330_vscode_advisor_calls_unsupported_content_type | Tool | 2.1.330 VS Code advisor calls no longer show Unsupported content type | official-changelog-derived-entry | Official changelog 2.1.330: advisor calls previously rendered as Unsupported content type; the fix addresses the advisor call display. Records client display boundary; advisor model internals excluded. |
 | entry_2_1_330_vscode_notebook_cell_permission_card_trust_layout | Surface | 2.1.330 VS Code Edit Notebook Cell long lines, narrow-panel permission rules, question card marks and post-trust menu chat shift fixed | official-changelog-derived-entry | Official changelog 2.1.330: long lines are no longer cut in the Edit Notebook Cell row; permission rules fit a narrow panel; question card marks are easier to see; menus no longer move the chat after a declined trust prompt. Records client UI layout only. |
+| entry_2_1_331_code_mode_provider_platform_terminal | 核心能力 | 2.1.331 Code Mode 终端会话支持 Bedrock、Agent Platform、Foundry 与 AWS Claude Platform | official-documentation-entry | Code Mode 终端会话在 Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 与 AWS 上的 Claude Platform 可用。 |
+| entry_2_1_331_gateway_oidc_groups_jsonpath | 核心能力 | 网关 OIDC groups_jsonpath 从对象列表匹配项读取用户组 | official-documentation-entry | Claude apps 网关新增 oidc.groups_jsonpath，用小范围 JSONPath 从对象列表匹配项读取用户组。 |
+| entry_2_1_331_dictation_idle_notice_15s_2min | 核心能力 | tap-mode 口述 15 秒无词或 2 分钟上限自动停止提示 | official-documentation-entry | tap-mode 语音口述在 15 秒无识别语音或达到 2 分钟上限时自行停止并给出提示。 |
+| entry_2_1_331_disable_response_compression_env | 核心能力 | CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 请求代理后端未压缩响应 | official-documentation-entry | 代理截断压缩响应时，可用该环境变量请求未压缩模型响应；官方标注暂不建议在一般场景使用。 |
+| entry_2_1_331_gateway_idp_connect_by_hostname | 核心能力 | CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME 按主机名转交 IdP 登录 | official-documentation-entry | 网关开启 oidc.use_proxy: true 时，该开关让登录请求按主机名把代理交给 https IdP。 |
+| entry_2_1_331_otel_llm_request_usage_model_fields | 核心能力 | llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段 | official-documentation-entry | claude_code.llm_request span 新增 gen_ai.usage.*、gen_ai.response.model 与 gen_ai.operation.name；usage.input_tokens 计入上下文。 |
+| entry_2_1_331_plugin_optional_dependencies_manifest | 核心能力 | 插件清单 optionalDependencies：依赖插件可独立禁用或卸载 | official-documentation-entry | 插件清单支持 optionalDependencies；作为依赖安装的插件可被单独禁用或卸载。 |
+| entry_2_1_331_push_notification_headless_first_minute | 核心能力 | 无头定时运行首分钟 PushNotification 误报终端活跃修复 | official-documentation-entry | PushNotification 不再告诉无头运行（如定时任务）首分钟终端处于活跃，而按真实后台状态报告。 |
+| entry_2_1_331_install_github_app_esc_rework_ticks_workflow | 核心能力 | /install-github-app 无仓库跳过步骤与 Esc 返回重复勾选工作流修复 | official-documentation-entry | 修复未找到仓库时安装流程跳过仓库步骤，以及 Esc 返回后工作流被重复勾选的问题。 |
+| entry_2_1_331_vscode_add_cell_to_chat | 核心能力 | VS Code 笔记本单元格菜单 Add Cell to Chat 附带输出或错误 | official-documentation-entry | 笔记本单元格菜单新增 Add Cell to Chat，把单元格连同其输出或错误附加到对话。 |
+| entry_2_1_330_enterprise_admin_console_org_signin | PermissionBoundary | Enterprise Admin Console 托管组织登录后应用组织设置 | official-documentation-entry | claude auth login 后，Claude Code 应用 Anthropic Enterprise Admin Console 托管组织的设置。 |
+| entry_2_1_330_easel_builtin_chart_mod | 核心能力 | easel 内置 Mod：按需与 MCP 指标结果绘制图表 | official-documentation-entry | easel 为内置 Mod，在被要求时以及 MCP 指标结果下绘制图表；Pro、Max 及可用的 Team/Enterprise（macOS）提供。 |
+| entry_2_1_330_full_sign_in_link_env | 核心能力 | CLAUDE_CODE_FULL_SIGN_IN_LINK=1 打印完整登录链接 | official-documentation-entry | 短链接报错或脚本读取其值时，该开关打印完整登录链接。 |
+| entry_2_1_330_runner_start_dir_env | 核心能力 | 自托管 runner --start-dir / SELF_HOSTED_RUNNER_START_DIR 指定起始目录 | official-documentation-entry | runner 在仓库指定文件夹开始工作；设置与其他配置仍从默认位置解析。 |
+| entry_2_1_330_runner_plugin_marketplace_repo_notice | 核心能力 | 云端与 runner 会话：插件市场仓库不属于会话允许范围时给出提示 | official-documentation-entry | 插件市场无法拉取、其仓库不在会话允许范围时，云端与自托管 runner 会话给出说明提示。 |
+| entry_2_1_330_plugin_install_json_command_printed_failed | 核心能力 | plugin install --json 结果新增 commandPrinted 与 commandFailed 字段 | official-documentation-entry | 安装命令写入 stderr 时 commandPrinted 为真；commandFailed 记录命令失败状态。 |
+| entry_2_1_330_runner_order_to_registered_metric | 核心能力 | runner /metrics：工单发出到注册耗时 order_to_registered_seconds | official-documentation-entry | 自托管 runner /metrics 新增 claude_code_self_hosted_runner_order_to_registered_seconds。 |
+| entry_2_1_330_runner_order_to_first_session_metric | 核心能力 | runner /metrics：工单发出到首个会话耗时 order_to_first_session_seconds | official-documentation-entry | 自托管 runner /metrics 新增 claude_code_self_hosted_runner_order_to_first_session_seconds。 |
+| entry_2_1_330_compacted_long_conversation_freeze | Session | 超长会话压缩后冻结数分钟修复 | official-documentation-entry | 修复压缩超长对话后 Claude Code 冻结数分钟的问题。 |
+| entry_2_1_330_webfetch_freeze_empty_result_pages | 核心能力 | WebFetch 部分页面冻结数分钟或返回空结果修复 | official-documentation-entry | 修复部分页面 WebFetch 冻结会话数分钟、另一些页面返回空结果的问题。 |
+| entry_2_1_330_exit_worktree_dialog_other_session_worktree | 核心能力 | ExitWorktree 与退出对话框不再删除其他会话正在使用的 worktree | official-documentation-entry | 修复 ExitWorktree 及 worktree 退出对话框删除另一个运行中 Claude Code 会话所用 worktree 的问题。 |
+| entry_2_1_330_concurrent_settings_save_lost_changes | PermissionBoundary | 多进程并发保存用户设置不再丢失变更 | official-documentation-entry | 修复多个 Claude Code 进程同时保存设置时用户设置变更丢失的问题。 |
+| entry_2_1_330_resume_empty_session_missing_timestamp | Session | --continue/--resume 最后消息时间戳缺失或非法时打开空会话修复 | official-documentation-entry | 修复最后保存消息时间戳缺失或非法时，--continue 与 --resume 打开空会话或失败的问题。 |
+| entry_2_1_330_mcp_many_tools_json_schema_session_growth | 核心能力 | MCP 工具输入 schema 过多导致 JSON schema 非法与会话文件膨胀修复 | official-documentation-entry | 修复大量 MCP 工具输入 schema 使回合报 JSON schema 非法、会话文件增长数 MB 的问题。 |
+| entry_2_1_330_mcp_resources_connector_not_attached_at_mention | 核心能力 | @提及未附加 claude.ai 连接器与插件服务器 MCP 资源修复 | official-documentation-entry | 终端提示框 @-提及未附加来自 claude.ai 连接器和插件服务器的 MCP 资源，已修复。 |
+| entry_2_1_330_subagent_declared_mcp_server_shutdown | 核心能力 | 子代理声明的 MCP 服务器在其一结束即被关闭修复 | official-documentation-entry | 修复某个子代理结束后，其声明的 MCP 服务器被关闭，而其他子代理或会话仍在使用的问题。 |
+| entry_2_1_330_chrome_stay_not_connected_brief_drop | 核心能力 | Chrome 短暂断连后保持未连接状态修复 | official-documentation-entry | 修复 Chrome 已打开并登录时，短暂连接问题后 Claude in Chrome 仍显示未连接的问题。 |
+| entry_2_1_330_scheduled_loop_task_30_day_runtime | Session | 循环/定时任务与会话保持运行时最长 30 天生命周期 | official-documentation-entry | 循环定时任务与 /loop 在会话持续运行时最长运行 30 天（原为 7 天），并说明结束时间。 |
+| entry_2_1_330_stats_count_activity_local_timezone | 核心能力 | /stats 按本地时区而非 UTC 统计新活动 | official-documentation-entry | /stats 不再按 UTC 日期统计新活动，改为本地时区。 |
+| entry_2_1_330_grep_line_break_no_multiline_rejected_pattern | 核心能力 | Grep 模式含换行且未开 multiline 时报无匹配改为报告被拒模式 | official-documentation-entry | 修复模式含换行但未启用 multiline 时 Grep 报无匹配；现在报告被拒绝的模式。 |
+| entry_2_1_330_notebook_bom_invalid_json_read_edit | 核心能力 | 带 BOM 的 Jupyter 笔记本被 Read/NotebookEdit 判为非法 JSON 修复 | official-documentation-entry | 修复保存带字节顺序标记的笔记本被 Read 与 NotebookEdit 报告为非法 JSON 的问题。 |
+| entry_2_1_330_monitor_keeps_earlier_conversation_in_memory | Session | 运行中的 Monitor 直到结束前保留早前对话于内存 | official-documentation-entry | 运行中的 Monitor 会把早前对话保留在内存直到结束；该项记录该内存保留行为边界。 |
+| entry_2_1_330_vscode_fork_last_reply | 核心能力 | VS Code /fork 在最后一条回复之后分叉会话 | official-documentation-entry | VS Code 新增 /fork，在最后一条回复之后分叉对话（不再覆盖原会话计划文件时给出警告）。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9967,6 +10000,39 @@
 | 2.1.330 VS Code dialogs no longer close and lose typed text when a selection is dragged past their edge | 集成 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | official changelog 2.1.331/2.1.330 |
 | 2.1.330 VS Code advisor calls no longer show Unsupported content type | 集成 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | official changelog 2.1.331/2.1.330 |
 | 2.1.330 VS Code Edit Notebook Cell long lines, narrow-panel permission rules, question card marks and post-trust menu chat shift fixed | 集成 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | official changelog 2.1.331/2.1.330 |
+| 2.1.331 Code Mode 终端会话支持 Bedrock、Agent Platform、Foundry 与 AWS Claude Platform | 集成 | 计划模式与 Worktree 工具 | Code Mode provider platform terminal support |
+| 网关 OIDC groups_jsonpath 从对象列表匹配项读取用户组 | 集成 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | gateway OIDC groups JSONPath |
+| tap-mode 口述 15 秒无词或 2 分钟上限自动停止提示 | 集成 | VS Code / Cursor 扩展 | dictation idle stop notice |
+| CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 请求代理后端未压缩响应 | 集成 | Bash Shell 命令执行工具 | response compression disable env |
+| CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME 按主机名转交 IdP 登录 | 集成 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | gateway IdP connect by hostname |
+| llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段 | 集成 | Remote Control 跨设备会话遥控 | OTel llm_request usage model fields |
+| 插件清单 optionalDependencies：依赖插件可独立禁用或卸载 | 集成 | Skill / Plugin 检索与执行 | plugin optional dependencies manifest |
+| 无头定时运行首分钟 PushNotification 误报终端活跃修复 | 集成 | 定时、通知与反馈工具 | headless push notification active state |
+| /install-github-app 无仓库跳过步骤与 Esc 返回重复勾选工作流修复 | 集成 | `/install-github-app`: install Claude GitHub App and optional Actions workflow setup | install GitHub App Esc workflow |
+| VS Code 笔记本单元格菜单 Add Cell to Chat 附带输出或错误 | 集成 | VS Code / Cursor 扩展 | notebook Add Cell to Chat |
+| Enterprise Admin Console 托管组织登录后应用组织设置 | 受边界约束 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | enterprise org managed sign-in |
+| easel 内置 Mod：按需与 MCP 指标结果绘制图表 | 集成 | Skill / Plugin 检索与执行 | easel built-in chart mod |
+| CLAUDE_CODE_FULL_SIGN_IN_LINK=1 打印完整登录链接 | 集成 | 终端 CLI 形态 | full sign-in link env |
+| 自托管 runner --start-dir / SELF_HOSTED_RUNNER_START_DIR 指定起始目录 | 集成 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | runner start directory |
+| 云端与 runner 会话：插件市场仓库不属于会话允许范围时给出提示 | 集成 | Skill / Plugin 检索与执行 | runner marketplace repo notice |
+| plugin install --json 结果新增 commandPrinted 与 commandFailed 字段 | 集成 | Skill / Plugin 检索与执行 | plugin install JSON command fields |
+| runner /metrics：工单发出到注册耗时 order_to_registered_seconds | 集成 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | runner order-to-register metric |
+| runner /metrics：工单发出到首个会话耗时 order_to_first_session_seconds | 集成 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | runner order-to-first-session metric |
+| 超长会话压缩后冻结数分钟修复 | 集成 | 上下文压缩 Compact | post-compaction long conversation freeze |
+| WebFetch 部分页面冻结数分钟或返回空结果修复 | 集成 | WebFetch 网页内容抓取工具 | WebFetch freeze empty result |
+| ExitWorktree 与退出对话框不再删除其他会话正在使用的 worktree | 集成 | 计划模式与 Worktree 工具 | worktree shared session deletion |
+| 多进程并发保存用户设置不再丢失变更 | 受边界约束 | 计划模式与 Worktree 工具 | concurrent settings save |
+| --continue/--resume 最后消息时间戳缺失或非法时打开空会话修复 | 集成 | 会话恢复 Resume/Continue | resume missing invalid timestamp |
+| MCP 工具输入 schema 过多导致 JSON schema 非法与会话文件膨胀修复 | 集成 | WebSearch 网络搜索工具 | MCP many tools schema session growth |
+| @提及未附加 claude.ai 连接器与插件服务器 MCP 资源修复 | 集成 | WebSearch 网络搜索工具 | MCP resource @-mention attachment |
+| 子代理声明的 MCP 服务器在其一结束即被关闭修复 | 集成 | Workflow 动态工作流工具 | subagent MCP server shutdown |
+| Chrome 短暂断连后保持未连接状态修复 | 集成 | Web 浏览器形态 | Chrome reconnect not connected |
+| 循环/定时任务与会话保持运行时最长 30 天生命周期 | 集成 | 定时、通知与反馈工具 | recurring task 30-day lifetime |
+| /stats 按本地时区而非 UTC 统计新活动 | 集成 | 终端 CLI 形态 | stats local timezone activity |
+| Grep 模式含换行且未开 multiline 时报无匹配改为报告被拒模式 | 集成 | Grep 文件内容搜索工具 | Grep newline multiline pattern |
+| 带 BOM 的 Jupyter 笔记本被 Read/NotebookEdit 判为非法 JSON 修复 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | notebook BOM invalid JSON |
+| 运行中的 Monitor 直到结束前保留早前对话于内存 | 集成 | Monitor 后台监控工具 | Monitor conversation memory retention |
+| VS Code /fork 在最后一条回复之后分叉会话 | 集成 | VS Code / Cursor 扩展 | VS Code fork after last reply |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
