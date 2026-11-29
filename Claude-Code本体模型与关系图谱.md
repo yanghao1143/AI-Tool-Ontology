@@ -4362,6 +4362,21 @@
 | entry_2_1_332_workflow_sandbox_async_script_hook_hardening | 核心能力 | Workflow tool sandbox hardening for errors thrown by async script hooks | official-changelog-derived | Official 2.1.332 changelog improvement: Workflow tool sandbox hardening covers errors thrown by async script hooks. Records the workflow sandbox/hook error boundary; sandbox runtime internals excluded. |
 | entry_2_1_332_claude_api_hillclimb_eval_rounds | 核心能力 | /claude-api hillclimb no longer spends rounds on prompt rewordings too small for the eval; extra report page builds as one local file | official-changelog-derived | Official 2.1.332 changelog improvement: the /claude-api hillclimb evaluator no longer spends rounds on prompt rewordings too small for the eval to measure; an extra page requested beside report.html builds as one local file loading nothing from the network. Records the eval runner boundary; scoring internals excluded. |
 | entry_2_1_332_safeguard_forked_skill_workflow_narrower_prompt_retry | PermissionBoundary | After safeguards stop a forked skill or workflow agent, Claude retries with a narrower prompt or reports instead of doing the work itself | official-changelog-derived | Official 2.1.332 changelog change: what Claude is told after safeguards stop a forked skill or a workflow agent: retry with a narrower prompt or tell the user, instead of doing the work itself. Records the safeguard stop/retry guidance boundary; classifier internals excluded. |
+| env_subagent_per_session_spawn_cap | 核心能力 | CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION 每会话子代理派生上限 | configuration-documentation | 官方 changelog 2.1.329：每个会话可派生的子代理数量上限，默认 200，可用环境变量覆盖；用于阻止失控的递归派生循环；/clear 重置该预算。边界：只约束派生数量，不改变子代理权限、上下文隔离或模型可用性。 |
+| env_retry_watchdog_max_wait_ms | 核心能力 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 | configuration-documentation | 官方 changelog 2.1.329：限制无人值守重试模式（CLAUDE_CODE_RETRY_WATCHDOG）为 429 与 529 容量错误等待的最长时间；避免看门狗在容量恢复前无限等待。边界：只约束等待时长，不改变重试次数、限额停止条件或 Fast Mode 回退规则。 |
+| env_overloaded_retry_max_delay_ms | 核心能力 | CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS 过载退避最大延迟 | configuration-documentation | 官方 changelog 2.1.329：529 过载请求重试退避的最大延迟毫秒值；该上限由 64000 调整为 300000。边界：仅控制退避等待上界，不改变过载判定、重试次数或错误是否可重试。 |
+| env_overloaded_retry_base_delay_ms | 核心能力 | CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS 过载退避基础延迟 | configuration-documentation | 官方 changelog 2.1.329：设置 529 过载请求重试退避的基础延迟毫秒值，用于拉长退避起始等待。边界：只控制基础延迟，不改变退避倍率、最大延迟或可重试错误集合。 |
+| env_workflow_subagent_model | 核心能力 | CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL 统一 Workflow 代理模型 | configuration-documentation | 官方 changelog 2.1.329：让每个 Workflow 代理运行在同一指定模型上，其他普通子代理保留各自模型。边界：只约束模型指派，不改变工具权限、上下文隔离或 Workflow 并发上限。 |
+| env_resume_hint_command | Session | CLAUDE_CODE_RESUME_HINT_COMMAND 退出提示自定义恢复命令 | configuration-documentation | 官方 changelog 2.1.329：启动 Claude Code 的外部程序可设置该变量，使退出提示命名自身的恢复命令。边界：仅控制退出提示文本，不改变会话恢复机制、历史重放或权限继承。 |
+| env_exit_after_stop_delay | Session | CLAUDE_CODE_EXIT_AFTER_STOP_DELAY SDK 模式空闲退出延迟 | configuration-documentation | 官方 changelog 2.1.329：在指定空闲时长后自动退出 SDK 模式，供自动化工作流与脚本使用。边界：只控制退出时机，不改变后台任务等待规则、会话持久化或工具结果语义。 |
+| env_plugin_git_timeout_ms | Plugin | CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS 插件市场 Git 超时 | configuration-documentation | 官方 changelog 2.1.329：插件市场默认 Git 超时由 30 秒调整为 120 秒，可用该变量配置。边界：只约束市场仓库克隆/拉取超时，不改变插件安装范围、信任规则或市场清单结构。 |
+| env_shell_prefix | 核心能力 | CLAUDE_CODE_SHELL_PREFIX Shell 命令包装前缀 | configuration-documentation | 官方 changelog 2.1.329：用于包装 Claude 自身与用户提供的 Shell 命令；修复 MCP stdio 服务器在参数含空格或 Shell 元字符时收到损坏参数的问题。边界：只控制命令包装，不改变命令权限判定、沙箱隔离或工具结果。 |
+| env_hide_cwd | Surface | CLAUDE_CODE_HIDE_CWD 启动标识隐藏工作目录 | configuration-documentation | 官方 changelog 2.1.329：隐藏启动 logo 中显示的工作目录。边界：仅控制启动界面展示，不改变会话工作目录、文件访问边界或权限规则。 |
+| env_enable_gateway_model_discovery | 模型与托管服务 | CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY 网关模型发现开关 | configuration-documentation | 官方 changelog 2.1.329：/model 选择器的网关 /v1/models 发现为 opt-in；开启后支持网关在发现条目上提供 description，缺描述的条目仍显示 “From gateway”。边界：只控制模型列表发现与展示，不改变模型可用性、认证或提供商策略。 |
+| env_disable_nonstreaming_fallback | 核心能力 | CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK 关闭非流式兜底 | configuration-documentation | 官方 changelog 2.1.329：流式请求失败时禁用非流式兜底请求。边界：只关闭降级通道，不改变流式重试次数、超时上限、工具结果或会话历史。 |
+| env_skip_fast_mode_org_check | 模型与托管服务 | CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK 跳过 Fast Mode 组织检查 | configuration-documentation | 官方 changelog 2.1.329：修复带该变量启动的会话在 API 拒绝 Fast Mode 后每回合重复重发快速请求；拒绝结果保留并展示原因。边界：只记录 Fast Mode 拒绝后的行为，不改变组织策略、模型访问或回退速度。 |
+| env_use_gateway_regression | 模型与托管服务 | CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复 | configuration-documentation | 官方 changelog 2.1.329：修复 2.1.265 起影响 LLM 网关与代理部署的回归——该未公开环境变量此前仅在同时设置 ANTHROPIC_BASE_URL 与 ANTHROPIC_AUTH_TOKEN 时生效，修复后恢复既有网关判定。边界：记录网关配置行为回归，不收录内部网关路由实现；变量本身为未公开配置。 |
+| env_cert_store_trust | 安全与许可边界 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | configuration-documentation | 官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13406,6 +13421,22 @@
 | Workflow tool sandbox hardening for errors thrown by async script hooks | 集成 | Workflow 动态工作流工具 |  |
 | /claude-api hillclimb no longer spends rounds on prompt rewordings too small for the eval; extra report page builds as one local file | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） |  |
 | After safeguards stop a forked skill or workflow agent, Claude retries with a narrower prompt or reports instead of doing the work itself | 受边界约束 | Workflow 动态工作流工具 |  |
+| CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION 每会话子代理派生上限 | 集成 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | per-session spawn cap alongside concurrent limit |
+| CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION 每会话子代理派生上限 | 集成 | 子代理编排 | subagent delegation orchestration |
+| CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 | 集成 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | watchdog wait ceiling for 429/529 |
+| CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS 过载退避最大延迟 | 集成 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | 529 backoff max delay |
+| CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS 过载退避基础延迟 | 集成 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | 529 backoff base delay |
+| CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL 统一 Workflow 代理模型 | 集成 | Workflow agent model selection order and allowlist substitution | unified model for workflow agents |
+| CLAUDE_CODE_RESUME_HINT_COMMAND 退出提示自定义恢复命令 | 集成 | 上下文压缩 Compact | session resume lifecycle hint |
+| CLAUDE_CODE_EXIT_AFTER_STOP_DELAY SDK 模式空闲退出延迟 | 集成 | 上下文压缩 Compact | SDK idle exit lifecycle |
+| CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS 插件市场 Git 超时 | 集成 | 插件市场 marketplace.json 目录仓库 | marketplace git fetch timeout |
+| CLAUDE_CODE_SHELL_PREFIX Shell 命令包装前缀 | 集成 | Shell 执行 Bash / PowerShell / Monitor | shell command wrapping prefix |
+| CLAUDE_CODE_HIDE_CWD 启动标识隐藏工作目录 | 暴露能力 | Shell 执行 Bash / PowerShell / Monitor | presentation-only cwd display toggle |
+| CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY 网关模型发现开关 | 集成 | Workflow agent model selection order and allowlist substitution | gateway model picker discovery |
+| CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK 关闭非流式兜底 | 集成 | 非交互会话与子代理部分响应续跑重试 | disable non-streaming fallback channel |
+| CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK 跳过 Fast Mode 组织检查 | 集成 | Workflow agent model selection order and allowlist substitution | fast-mode rejection no repeat resend |
+| CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复 | 集成 | Workflow agent model selection order and allowlist substitution | gateway configuration regression fix |
+| CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 受边界约束 | 权限与沙箱边界 | TLS certificate trust boundary |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

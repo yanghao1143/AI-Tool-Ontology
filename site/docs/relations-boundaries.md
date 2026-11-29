@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4341** 个实例、**9039** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4356** 个实例、**9055** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2068,6 +2068,13 @@
 | entry_2_1_331_mcp_enable_resend_already_connected | SDK and -p sessions stay responsive when a host re-sends an MCP server enable for an already connected server | official-changelog-derived | Official 2.1.331 changelog improvement: responsiveness of SDK and non-interactive (-p) sessions when the host re-sends an MCP server enable for a server that is already connected. Records the MCP duplicate-enable/reconnect boundary; connection protocol internals excluded. |
 | entry_2_1_332_workflow_sandbox_async_script_hook_hardening | Workflow tool sandbox hardening for errors thrown by async script hooks | official-changelog-derived | Official 2.1.332 changelog improvement: Workflow tool sandbox hardening covers errors thrown by async script hooks. Records the workflow sandbox/hook error boundary; sandbox runtime internals excluded. |
 | entry_2_1_332_claude_api_hillclimb_eval_rounds | /claude-api hillclimb no longer spends rounds on prompt rewordings too small for the eval; extra report page builds as one local file | official-changelog-derived | Official 2.1.332 changelog improvement: the /claude-api hillclimb evaluator no longer spends rounds on prompt rewordings too small for the eval to measure; an extra page requested beside report.html builds as one local file loading nothing from the network. Records the eval runner boundary; scoring internals excluded. |
+| env_subagent_per_session_spawn_cap | CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION 每会话子代理派生上限 | configuration-documentation | 官方 changelog 2.1.329：每个会话可派生的子代理数量上限，默认 200，可用环境变量覆盖；用于阻止失控的递归派生循环；/clear 重置该预算。边界：只约束派生数量，不改变子代理权限、上下文隔离或模型可用性。 |
+| env_retry_watchdog_max_wait_ms | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 | configuration-documentation | 官方 changelog 2.1.329：限制无人值守重试模式（CLAUDE_CODE_RETRY_WATCHDOG）为 429 与 529 容量错误等待的最长时间；避免看门狗在容量恢复前无限等待。边界：只约束等待时长，不改变重试次数、限额停止条件或 Fast Mode 回退规则。 |
+| env_overloaded_retry_max_delay_ms | CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS 过载退避最大延迟 | configuration-documentation | 官方 changelog 2.1.329：529 过载请求重试退避的最大延迟毫秒值；该上限由 64000 调整为 300000。边界：仅控制退避等待上界，不改变过载判定、重试次数或错误是否可重试。 |
+| env_overloaded_retry_base_delay_ms | CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS 过载退避基础延迟 | configuration-documentation | 官方 changelog 2.1.329：设置 529 过载请求重试退避的基础延迟毫秒值，用于拉长退避起始等待。边界：只控制基础延迟，不改变退避倍率、最大延迟或可重试错误集合。 |
+| env_workflow_subagent_model | CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL 统一 Workflow 代理模型 | configuration-documentation | 官方 changelog 2.1.329：让每个 Workflow 代理运行在同一指定模型上，其他普通子代理保留各自模型。边界：只约束模型指派，不改变工具权限、上下文隔离或 Workflow 并发上限。 |
+| env_shell_prefix | CLAUDE_CODE_SHELL_PREFIX Shell 命令包装前缀 | configuration-documentation | 官方 changelog 2.1.329：用于包装 Claude 自身与用户提供的 Shell 命令；修复 MCP stdio 服务器在参数含空格或 Shell 元字符时收到损坏参数的问题。边界：只控制命令包装，不改变命令权限判定、沙箱隔离或工具结果。 |
+| env_disable_nonstreaming_fallback | CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK 关闭非流式兜底 | configuration-documentation | 官方 changelog 2.1.329：流式请求失败时禁用非流式兜底请求。边界：只关闭降级通道，不改变流式重试次数、超时上限、工具结果或会话历史。 |
 
 ## 安全与许可边界
 
@@ -2386,6 +2393,7 @@
 | entry_2_1_330_settings_concurrent_save_changes_lost | 多个进程同时保存用户设置时改动不再丢失 | changelog-derived | 官方 changelog 2.1.330：多个 Claude Code 进程同时保存用户设置时，设置改动曾丢失；修复并发保存场景。边界：设置文件并发写入行为，不收录配置存储内部结构。 |
 | entry_2_1_330_backup_claude_json_disk_full_displaced_good | 磁盘满时 ~/.claude.json 不完整备份不再挤占良好备份 | changelog-derived | 官方 changelog 2.1.330：磁盘满时不完整的 ~/.claude.json 备份曾被保留并替换良好备份；修复备份保留顺序。边界：配置备份与磁盘容量边界，不收录备份压缩内部结构。 |
 | selfhost_environment_secret | Environment secret (environment key) shared runner credential | official-document-derived-entry | Single shared credential runners use to authenticate and register with the Environment; shown once at Environment creation and labeled environment key in the admin UI. Boundary: credential itself is not recorded. |
+| env_cert_store_trust | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | configuration-documentation | 官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。 |
 
 ## 模型与托管服务
 
@@ -2508,6 +2516,9 @@
 | entry_2_1_330_bedrock_mantle_pinned_opus_model_respected | Bedrock Mantle 未选模型启动时尊重固定 Opus 模型并不再调用不可用默认模型 | changelog-derived | 官方 changelog 2.1.330：Amazon Bedrock (Mantle) 启动时未选择模型的会话曾忽略固定的 Opus 模型，并在宣布回退后仍调用不可用默认模型；修复模型选择路径。边界：模型选择与回退行为，不收录模型网关内部。 |
 | entry_2_1_330_model_change_system_prompt_earlier_instructions | 模型切换后系统提示不再保留上一模型指令 | changelog-derived | 官方 changelog 2.1.330：模型在 /context 之后、首条消息之前被切换时，系统提示曾保留更早模型的指令；修复模型切换后的提示衔接。边界：系统提示与模型选择行为，不收录模型请求内部结构。 |
 | model_qwen3_2507_instruct_thinking | Qwen3-2507 Instruct / Thinking Open-Weight Model Split | open-weight-model-apache-2.0-verify-model-card | Qwen3-2507 在混合思考模式之外恢复独立的 Instruct-only 与 Thinking-only 两类开放权重模型：Instruct 面向指令跟随、多语言长尾知识与偏好对齐；Thinking 面向逻辑推理、数学、代码与学术基准；二者均支持 256K 上下文、可扩展至 1M，归入 Qwen3 开放权重家族。 |
+| env_enable_gateway_model_discovery | CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY 网关模型发现开关 | configuration-documentation | 官方 changelog 2.1.329：/model 选择器的网关 /v1/models 发现为 opt-in；开启后支持网关在发现条目上提供 description，缺描述的条目仍显示 “From gateway”。边界：只控制模型列表发现与展示，不改变模型可用性、认证或提供商策略。 |
+| env_skip_fast_mode_org_check | CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK 跳过 Fast Mode 组织检查 | configuration-documentation | 官方 changelog 2.1.329：修复带该变量启动的会话在 API 拒绝 Fast Mode 后每回合重复重发快速请求；拒绝结果保留并展示原因。边界：只记录 Fast Mode 拒绝后的行为，不改变组织策略、模型访问或回退速度。 |
+| env_use_gateway_regression | CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复 | configuration-documentation | 官方 changelog 2.1.329：修复 2.1.265 起影响 LLM 网关与代理部署的回归——该未公开环境变量此前仅在同时设置 ANTHROPIC_BASE_URL 与 ANTHROPIC_AUTH_TOKEN 时生效，修复后恢复既有网关判定。边界：记录网关配置行为回归，不收录内部网关路由实现；变量本身为未公开配置。 |
 
 ## 仓库/分发制品
 
@@ -3067,6 +3078,7 @@
 | plugin_gemini_extension | Gemini CLI extension package (prompts, MCP servers, custom commands) | official-documentation-extension | Gemini CLI 扩展把提示词、MCP 服务器与自定义命令打包到同一目录，由 gemini-extension.json 清单声明；可按用户级或工作区作用域启用，启动时从 ~/.gemini/extensions 加载。 |
 | entry_2_1_331_plugin_install_marketplace_hang_managed_approval | 托管设置需要无法询问的审批时 plugin install / marketplace add 不再挂起 | changelog-derived | 官方 changelog 2.1.331：claude plugin install、marketplace add 等命令在托管设置要求审批而无法弹出询问时曾无输出挂起；修复该挂起。边界：命令与托管设置审批交互，不收录审批服务内部。 |
 | entry_2_1_330_plugin_install_concurrent_list_missing | 并发运行多个 claude plugin 命令时已安装插件列表不再缺失 | changelog-derived | 官方 changelog 2.1.330：多个 claude plugin 命令同时运行时，插件曾从已安装列表中消失；修复并发列表一致性。边界：插件安装列表行为，不收录插件目录内部结构。 |
+| env_plugin_git_timeout_ms | CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS 插件市场 Git 超时 | configuration-documentation | 官方 changelog 2.1.329：插件市场默认 Git 超时由 30 秒调整为 120 秒，可用该变量配置。边界：只约束市场仓库克隆/拉取超时，不改变插件安装范围、信任规则或市场清单结构。 |
 
 ## Session
 
@@ -3399,6 +3411,8 @@
 | entry_2_1_330_fullscreen_plan_arrive_typing_lost | 全屏模式计划到达时正在输入的剩余文本不再丢失 | changelog-derived | 官方 changelog 2.1.330：计划在全屏模式到达时，用户正在输入的其余内容曾丢失；修复输入保留。边界：输入界面状态行为，不收录计划消息内部结构。 |
 | selfhost_environment_group | Self-hosted Environment: named runner group routed sessions | official-document-derived-entry | Named group of runners managed in claude.ai admin settings; cloud sessions are routed to the Environment rather than to an individual runner. |
 | selfhost_environment_pool_alias | Environment pool / pool_id API spelling alias | official-document-derived-entry | In API fields, token claims and metric names the Environment appears as pool with ID pool_id; the reference maps the spelling, including deprecated pool flag names. |
+| env_resume_hint_command | CLAUDE_CODE_RESUME_HINT_COMMAND 退出提示自定义恢复命令 | configuration-documentation | 官方 changelog 2.1.329：启动 Claude Code 的外部程序可设置该变量，使退出提示命名自身的恢复命令。边界：仅控制退出提示文本，不改变会话恢复机制、历史重放或权限继承。 |
+| env_exit_after_stop_delay | CLAUDE_CODE_EXIT_AFTER_STOP_DELAY SDK 模式空闲退出延迟 | configuration-documentation | 官方 changelog 2.1.329：在指定空闲时长后自动退出 SDK 模式，供自动化工作流与脚本使用。边界：只控制退出时机，不改变后台任务等待规则、会话持久化或工具结果语义。 |
 
 ## Skill
 
@@ -3657,6 +3671,7 @@
 | entry_2_1_329_vscode_ime_up_key_composing_text_overwrite | VS Code Up key no longer replaces text an IME is composing in the message box (#101294) | official-changelog-derived | Official 2.1.329 changelog fix: pressing Up no longer places an earlier recalled message over the text an input method editor is currently composing in the message box. Records the public Up-key history/composition boundary; distinct from the 2.1.332 composing-word underline fix. |
 | entry_2_1_329_fullscreen_panel_question_cutoff_short_window_layout | Fullscreen panels and questions no longer cut off; short windows keep /help, history search and tasks-list rows and titles | official-changelog-derived | Official 2.1.329 changelog fix: panels and questions are no longer cut off at the prompt in fullscreen; in short windows the /help menu, history search, and background tasks list keep their rows or titles, and dialog tables no longer wrap improperly. Records a TUI/IDE layout visibility boundary, not a new runtime. |
 | entry_2_1_332_idle_prompt_normal_text_color | Idle prompts with nothing running or queued render in normal text color immediately instead of gray | official-changelog-derived | Official 2.1.332 changelog change: prompts sent while nothing is running or queued show in the normal text color right away instead of gray. Records the terminal prompt display boundary; theme color internals excluded. |
+| env_hide_cwd | CLAUDE_CODE_HIDE_CWD 启动标识隐藏工作目录 | configuration-documentation | 官方 changelog 2.1.329：隐藏启动 logo 中显示的工作目录。边界：仅控制启动界面展示，不改变会话工作目录、文件访问边界或权限规则。 |
 
 ## Tool
 
@@ -13009,6 +13024,22 @@
 | Workflow tool sandbox hardening for errors thrown by async script hooks | 集成 | Workflow 动态工作流工具 |  |
 | /claude-api hillclimb no longer spends rounds on prompt rewordings too small for the eval; extra report page builds as one local file | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） |  |
 | After safeguards stop a forked skill or workflow agent, Claude retries with a narrower prompt or reports instead of doing the work itself | 受边界约束 | Workflow 动态工作流工具 |  |
+| CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION 每会话子代理派生上限 | 集成 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | per-session spawn cap alongside concurrent limit |
+| CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION 每会话子代理派生上限 | 集成 | 子代理编排 | subagent delegation orchestration |
+| CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 | 集成 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | watchdog wait ceiling for 429/529 |
+| CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS 过载退避最大延迟 | 集成 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | 529 backoff max delay |
+| CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS 过载退避基础延迟 | 集成 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 | 529 backoff base delay |
+| CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL 统一 Workflow 代理模型 | 集成 | Workflow agent model selection order and allowlist substitution | unified model for workflow agents |
+| CLAUDE_CODE_RESUME_HINT_COMMAND 退出提示自定义恢复命令 | 集成 | 上下文压缩 Compact | session resume lifecycle hint |
+| CLAUDE_CODE_EXIT_AFTER_STOP_DELAY SDK 模式空闲退出延迟 | 集成 | 上下文压缩 Compact | SDK idle exit lifecycle |
+| CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS 插件市场 Git 超时 | 集成 | 插件市场 marketplace.json 目录仓库 | marketplace git fetch timeout |
+| CLAUDE_CODE_SHELL_PREFIX Shell 命令包装前缀 | 集成 | Shell 执行 Bash / PowerShell / Monitor | shell command wrapping prefix |
+| CLAUDE_CODE_HIDE_CWD 启动标识隐藏工作目录 | 暴露能力 | Shell 执行 Bash / PowerShell / Monitor | presentation-only cwd display toggle |
+| CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY 网关模型发现开关 | 集成 | Workflow agent model selection order and allowlist substitution | gateway model picker discovery |
+| CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK 关闭非流式兜底 | 集成 | 非交互会话与子代理部分响应续跑重试 | disable non-streaming fallback channel |
+| CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK 跳过 Fast Mode 组织检查 | 集成 | Workflow agent model selection order and allowlist substitution | fast-mode rejection no repeat resend |
+| CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复 | 集成 | Workflow agent model selection order and allowlist substitution | gateway configuration regression fix |
+| CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 受边界约束 | 权限与沙箱边界 | TLS certificate trust boundary |
 
 ## 边界规则
 

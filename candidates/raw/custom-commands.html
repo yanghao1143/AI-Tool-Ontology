@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Custom Commands | gemini-cli</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Custom Commands" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="An open-source AI agent that brings the power of Gemini directly into your terminal." />
+<meta property="og:description" content="An open-source AI agent that brings the power of Gemini directly into your terminal." />
+<link rel="canonical" href="https://google-gemini.github.io/gemini-cli/docs/cli/custom-commands.html" />
+<meta property="og:url" content="https://google-gemini.github.io/gemini-cli/docs/cli/custom-commands.html" />
+<meta property="og:site_name" content="gemini-cli" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Custom Commands" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"An open-source AI agent that brings the power of Gemini directly into your terminal.","headline":"Custom Commands","url":"https://google-gemini.github.io/gemini-cli/docs/cli/custom-commands.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/gemini-cli/assets/css/style.css?v=34ba8be82192e9a689f491f78e0d40212f7ad059">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup Google Analytics -->
+
+
+
+<!-- You can set your favicon here -->
+<!-- link rel="shortcut icon" type="image/x-icon" href="/gemini-cli/favicon.ico" -->
+
+<!-- end custom head snippets -->
+
+  </head>
+  <body>
+    <div class="container-lg px-3 my-5 markdown-body">
+      
+      <h1><a href="https://google-gemini.github.io/gemini-cli/">gemini-cli</a></h1>
+      
+
+      <h1 id="custom-commands">Custom Commands</h1>
+
+<p>Custom commands let you save and reuse your favorite or most frequently used prompts as personal shortcuts within Gemini CLI. You can create commands that are specific to a single project or commands that are available globally across all your projects, streamlining your workflow and ensuring consistency.</p>
+
+<h2 id="file-locations-and-precedence">File locations and precedence</h2>
+
+<p>Gemini CLI discovers commands from two locations, loaded in a specific order:</p>
+
+<ol>
+  <li><strong>User Commands (Global):</strong> Located in <code class="language-plaintext highlighter-rouge">~/.gemini/commands/</code>. These commands are available in any project you are working on.</li>
+  <li><strong>Project Commands (Local):</strong> Located in <code class="language-plaintext highlighter-rouge">&lt;your-project-root&gt;/.gemini/commands/</code>. These commands are specific to the current project and can be checked into version control to be shared with your team.</li>
+</ol>
+
+<p>If a command in the project directory has the same name as a command in the user directory, the <strong>project command will always be used.</strong> This allows projects to override global commands with project-specific versions.</p>
+
+<h2 id="naming-and-namespacing">Naming and namespacing</h2>
+
+<p>The name of a command is determined by its file path relative to its <code class="language-plaintext highlighter-rouge">commands</code> directory. Subdirectories are used to create namespaced commands, with the path separator (<code class="language-plaintext highlighter-rouge">/</code> or <code class="language-plaintext highlighter-rouge">\</code>) being converted to a colon (<code class="language-plaintext highlighter-rouge">:</code>).</p>
+
+<ul>
+  <li>A file at <code class="language-plaintext highlighter-rouge">~/.gemini/commands/test.toml</code> becomes the command <code class="language-plaintext highlighter-rouge">/test</code>.</li>
+  <li>A file at <code class="language-plaintext highlighter-rouge">&lt;project&gt;/.gemini/commands/git/commit.toml</code> becomes the namespaced command <code class="language-plaintext highlighter-rouge">/git:commit</code>.</li>
+</ul>
+
+<h2 id="toml-file-format-v1">TOML File Format (v1)</h2>
+
+<p>Your command definition files must be written in the TOML format and use the <code class="language-plaintext highlighter-rouge">.toml</code> file extension.</p>
+
+<h3 id="required-fields">Required fields</h3>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">prompt</code> (String): The prompt that will be sent to the Gemini model when the command is executed. This can be a single-line or multi-line string.</li>
+</ul>
+
+<h3 id="optional-fields">Optional fields</h3>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">description</code> (String): A brief, one-line description of what the command does. This text will be displayed next to your command in the <code class="language-plaintext highlighter-rouge">/help</code> menu. <strong>If you omit this field, a generic description will be generated from the filename.</strong></li>
+</ul>
+
+<h2 id="handling-arguments">Handling arguments</h2>
+
+<p>Custom commands support two powerful methods for handling arguments. The CLI automatically chooses the correct method based on the content of your command's <code class="language-plaintext highlighter-rouge">prompt</code>.</p>
+
+<h3 id="1-context-aware-injection-with-">1. Context-aware injection with ``</h3>
+
+<p>If your <code class="language-plaintext highlighter-rouge">prompt</code> contains the special placeholder ``, the CLI will replace that placeholder with the text the user typed after the command name.</p>
+
+<p>The behavior of this injection depends on where it is used:</p>
+
+<p><strong>A. Raw injection (outside Shell commands)</strong></p>
+
+<p>When used in the main body of the prompt, the arguments are injected exactly as the user typed them.</p>
+
+<p><strong>Example (<code class="language-plaintext highlighter-rouge">git/fix.toml</code>):</strong></p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Invoked via: /git:fix "Button is misaligned"</span>
+
+<span class="py">description</span> <span class="p">=</span> <span class="s">"Generates a fix for a given issue."</span>
+<span class="py">prompt</span> <span class="p">=</span> <span class="s">"Please provide a code fix for the issue described here: ."</span>
+</code></pre></div></div>
+
+<p>The model receives: <code class="language-plaintext highlighter-rouge">Please provide a code fix for the issue described here: "Button is misaligned".</code></p>
+
+<p><strong>B. Using arguments in Shell commands (inside <code class="language-plaintext highlighter-rouge">!{...}</code> blocks)</strong></p>
+
+<p>When you use `` inside a shell injection block (<code class="language-plaintext highlighter-rouge">!{...}</code>), the arguments are automatically <strong>shell-escaped</strong> before replacement. This allows you to safely pass arguments to shell commands, ensuring the resulting command is syntactically correct and secure while preventing command injection vulnerabilities.</p>
+
+<p><strong>Example (<code class="language-plaintext highlighter-rouge">/grep-code.toml</code>):</strong></p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="py">prompt</span> <span class="p">=</span> <span class="s">"""
+Please summarize the findings for the pattern ``.
+
+Search Results:
+!{grep -r  .}
+"""</span>
+</code></pre></div></div>
+
+<p>When you run <code class="language-plaintext highlighter-rouge">/grep-code It\'s complicated</code>:</p>
+
+<ol>
+  <li>The CLI sees `` used both outside and inside <code class="language-plaintext highlighter-rouge">!{...}</code>.</li>
+  <li>Outside: The first `` is replaced raw with <code class="language-plaintext highlighter-rouge">It\'s complicated</code>.</li>
+  <li>Inside: The second `` is replaced with the escaped version (e.g., on Linux: <code class="language-plaintext highlighter-rouge">"It\'s complicated"</code>).</li>
+  <li>The command executed is <code class="language-plaintext highlighter-rouge">grep -r "It\'s complicated" .</code>.</li>
+  <li>The CLI prompts you to confirm this exact, secure command before execution.</li>
+  <li>The final prompt is sent.</li>
+</ol>
+
+<h3 id="2-default-argument-handling">2. Default argument handling</h3>
+
+<p>If your <code class="language-plaintext highlighter-rouge">prompt</code> does <strong>not</strong> contain the special placeholder ``, the CLI uses a default behavior for handling arguments.</p>
+
+<p>If you provide arguments to the command (e.g., <code class="language-plaintext highlighter-rouge">/mycommand arg1</code>), the CLI will append the full command you typed to the end of the prompt, separated by two newlines. This allows the model to see both the original instructions and the specific arguments you just provided.</p>
+
+<p>If you do <strong>not</strong> provide any arguments (e.g., <code class="language-plaintext highlighter-rouge">/mycommand</code>), the prompt is sent to the model exactly as it is, with nothing appended.</p>
+
+<p><strong>Example (<code class="language-plaintext highlighter-rouge">changelog.toml</code>):</strong></p>
+
+<p>This example shows how to create a robust command by defining a role for the model, explaining where to find the user’s input, and specifying the expected format and behavior.</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># In: &lt;project&gt;/.gemini/commands/changelog.toml</span>
+<span class="c"># Invoked via: /changelog 1.2.0 added "Support for default argument parsing."</span>
+
+<span class="py">description</span> <span class="p">=</span> <span class="s">"Adds a new entry to the project</span><span class="err">\</span><span class="s">'s CHANGELOG.md file."</span>
+<span class="py">prompt</span> <span class="p">=</span> <span class="s">"""
+# Task: Update Changelog
+
+You are an expert maintainer of this software project. A user has invoked a command to add a new entry to the changelog.
+
+**The user</span><span class="err">\</span><span class="s">'s raw command is appended below your instructions.**
+
+Your task is to parse the `&lt;version&gt;`, `&lt;change_type&gt;`, and `&lt;message&gt;` from their input and use the `write_file` tool to correctly update the `CHANGELOG.md` file.
+
+## Expected Format
+The command follows this format: `/changelog &lt;version&gt; &lt;type&gt; &lt;message&gt;`
+- `&lt;type&gt;` must be one of: "added", "changed", "fixed", "removed".
+
+## Behavior
+1. Read the `CHANGELOG.md` file.
+2. Find the section for the specified `&lt;version&gt;`.
+3. Add the `&lt;message&gt;` under the correct `&lt;type&gt;` heading.
+4. If the version or type section doesn</span><span class="err">\</span><span class="s">'t exist, create it.
+5. Adhere strictly to the "Keep a Changelog" format.
+"""</span>
+</code></pre></div></div>
+
+<p>When you run <code class="language-plaintext highlighter-rouge">/changelog 1.2.0 added "New feature"</code>, the final text sent to the model will be the original prompt followed by two newlines and the command you typed.</p>
+
+<h3 id="3-executing-shell-commands-with-">3. Executing Shell commands with <code class="language-plaintext highlighter-rouge">!{...}</code></h3>
+
+<p>You can make your commands dynamic by executing shell commands directly within your <code class="language-plaintext highlighter-rouge">prompt</code> and injecting their output. This is ideal for gathering context from your local environment, like reading file content or checking the status of Git.</p>
+
+<p>When a custom command attempts to execute a shell command, Gemini CLI will now prompt you for confirmation before proceeding. This is a security measure to ensure that only intended commands can be run.</p>
+
+<p><strong>How it works:</strong></p>
+
+<ol>
+  <li><strong>Inject commands:</strong> Use the <code class="language-plaintext highlighter-rouge">!{...}</code> syntax.</li>
+  <li><strong>Argument substitution:</strong> If `` is present inside the block, it is automatically shell-escaped (see <a href="#1-context-aware-injection-with-args">Context-Aware Injection</a> above).</li>
+  <li><strong>Robust parsing:</strong> The parser correctly handles complex shell commands that include nested braces, such as JSON payloads. <strong>Note:</strong> The content inside <code class="language-plaintext highlighter-rouge">!{...}</code> must have balanced braces (<code class="language-plaintext highlighter-rouge">{</code> and <code class="language-plaintext highlighter-rouge">}</code>). If you need to execute a command containing unbalanced braces, consider wrapping it in an external script file and calling the script within the <code class="language-plaintext highlighter-rouge">!{...}</code> block.</li>
+  <li><strong>Security check and confirmation:</strong> The CLI performs a security check on the final, resolved command (after arguments are escaped and substituted). A dialog will appear showing the exact command(s) to be executed.</li>
+  <li><strong>Execution and error reporting:</strong> The command is executed. If the command fails, the output injected into the prompt will include the error messages (stderr) followed by a status line, e.g., <code class="language-plaintext highlighter-rouge">[Shell command exited with code 1]</code>. This helps the model understand the context of the failure.</li>
+</ol>
+
+<p><strong>Example (<code class="language-plaintext highlighter-rouge">git/commit.toml</code>):</strong></p>
+
+<p>This command gets the staged git diff and uses it to ask the model to write a commit message.</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># In: &lt;project&gt;/.gemini/commands/git/commit.toml</span>
+<span class="c"># Invoked via: /git:commit</span>
+
+<span class="py">description</span> <span class="p">=</span> <span class="s">"Generates a Git commit message based on staged changes."</span>
+
+<span class="c"># The prompt uses !{...} to execute the command and inject its output.</span>
+<span class="py">prompt</span> <span class="p">=</span> <span class="s">"""
+Please generate a Conventional Commit message based on the following git diff:
+
+```diff
+!{git diff --staged}
+```
+
+"""</span>
+
+</code></pre></div></div>
+
+<p>When you run <code class="language-plaintext highlighter-rouge">/git:commit</code>, the CLI first executes <code class="language-plaintext highlighter-rouge">git diff --staged</code>, then replaces <code class="language-plaintext highlighter-rouge">!{git diff --staged}</code> with the output of that command before sending the final, complete prompt to the model.</p>
+
+<h3 id="4-injecting-file-content-with-">4. Injecting file content with <code class="language-plaintext highlighter-rouge">@{...}</code></h3>
+
+<p>You can directly embed the content of a file or a directory listing into your prompt using the <code class="language-plaintext highlighter-rouge">@{...}</code> syntax. This is useful for creating commands that operate on specific files.</p>
+
+<p><strong>How it works:</strong></p>
+
+<ul>
+  <li><strong>File injection</strong>: <code class="language-plaintext highlighter-rouge">@{path/to/file.txt}</code> is replaced by the content of <code class="language-plaintext highlighter-rouge">file.txt</code>.</li>
+  <li><strong>Multimodal support</strong>: If the path points to a supported image (e.g., PNG, JPEG), PDF, audio, or video file, it will be correctly encoded and injected as multimodal input. Other binary files are handled gracefully and skipped.</li>
+  <li><strong>Directory listing</strong>: <code class="language-plaintext highlighter-rouge">@{path/to/dir}</code> is traversed and each file present within the directory and all subdirectories is inserted into the prompt. This respects <code class="language-plaintext highlighter-rouge">.gitignore</code> and <code class="language-plaintext highlighter-rouge">.geminiignore</code> if enabled.</li>
+  <li><strong>Workspace-aware</strong>: The command searches for the path in the current directory and any other workspace directories. Absolute paths are allowed if they are within the workspace.</li>
+  <li><strong>Processing order</strong>: File content injection with <code class="language-plaintext highlighter-rouge">@{...}</code> is processed <em>before</em> shell commands (<code class="language-plaintext highlighter-rouge">!{...}</code>) and argument substitution (``).</li>
+  <li><strong>Parsing</strong>: The parser requires the content inside <code class="language-plaintext highlighter-rouge">@{...}</code> (the path) to have balanced braces (<code class="language-plaintext highlighter-rouge">{</code> and <code class="language-plaintext highlighter-rouge">}</code>).</li>
+</ul>
+
+<p><strong>Example (<code class="language-plaintext highlighter-rouge">review.toml</code>):</strong></p>
+
+<p>This command injects the content of a <em>fixed</em> best practices file (<code class="language-plaintext highlighter-rouge">docs/best-practices.md</code>) and uses the user's arguments to provide context for the review.</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># In: &lt;project&gt;/.gemini/commands/review.toml</span>
+<span class="c"># Invoked via: /review FileCommandLoader.ts</span>
+
+<span class="py">description</span> <span class="p">=</span> <span class="s">"Reviews the provided context using a best practice guide."</span>
+<span class="py">prompt</span> <span class="p">=</span> <span class="s">"""
+You are an expert code reviewer.
+
+Your task is to review .
+
+Use the following best practices when providing your review:
+
+@{docs/best-practices.md}
+"""</span>
+</code></pre></div></div>
+
+<p>When you run <code class="language-plaintext highlighter-rouge">/review FileCommandLoader.ts</code>, the <code class="language-plaintext highlighter-rouge">@{docs/best-practices.md}</code> placeholder is replaced by the content of that file, and `` is replaced by the text you provided, before the final prompt is sent to the model.</p>
+
+<hr />
+
+<h2 id="example-a-pure-function-refactoring-command">Example: A “Pure Function” refactoring command</h2>
+
+<p>Let’s create a global command that asks the model to refactor a piece of code.</p>
+
+<p><strong>1. Create the file and directories:</strong></p>
+
+<p>First, ensure the user commands directory exists, then create a <code class="language-plaintext highlighter-rouge">refactor</code> subdirectory for organization and the final TOML file.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/.gemini/commands/refactor
+<span class="nb">touch</span> ~/.gemini/commands/refactor/pure.toml
+</code></pre></div></div>
+
+<p><strong>2. Add the content to the file:</strong></p>
+
+<p>Open <code class="language-plaintext highlighter-rouge">~/.gemini/commands/refactor/pure.toml</code> in your editor and add the following content. We are including the optional <code class="language-plaintext highlighter-rouge">description</code> for best practice.</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># In: ~/.gemini/commands/refactor/pure.toml</span>
+<span class="c"># This command will be invoked via: /refactor:pure</span>
+
+<span class="py">description</span> <span class="p">=</span> <span class="s">"Asks the model to refactor the current context into a pure function."</span>
+
+<span class="py">prompt</span> <span class="p">=</span> <span class="s">"""
+Please analyze the code I</span><span class="err">\</span><span class="s">'ve provided in the current context.
+Refactor it into a pure function.
+
+Your response should include:
+1. The refactored, pure function code block.
+2. A brief explanation of the key changes you made and why they contribute to purity.
+"""</span>
+</code></pre></div></div>
+
+<p><strong>3. Run the Command:</strong></p>
+
+<p>That’s it! You can now run your command in the CLI. First, you might add a file to the context, and then invoke your command:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt; @my-messy-function.js
+&gt; /refactor:pure
+</code></pre></div></div>
+
+<p>Gemini CLI will then execute the multi-line prompt defined in your TOML file.</p>
+
+
+      
+      <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
+        This site is open source. <a href="https://github.com/google-gemini/gemini-cli/edit/main/docs/cli/custom-commands.md">Improve this page</a>.
+      </div>
+      
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add();</script>
+  </body>
+</html>
