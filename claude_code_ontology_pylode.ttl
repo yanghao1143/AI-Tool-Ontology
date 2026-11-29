@@ -33561,6 +33561,7 @@ cc:vendor_openai a cc:Vendor ;
         cc:api_openai_audio,
         cc:api_openai_batch,
         cc:api_openai_billing_usage,
+        cc:api_openai_chat_completions,
         cc:api_openai_embeddings,
         cc:api_openai_files,
         cc:api_openai_fine_tuning,
@@ -34329,7 +34330,8 @@ cc:cap_openai_agents_model_provider a cc:Capability ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:api_openai_responses,
+    cc:rel_integrates_with cc:api_openai_chat_completions,
+        cc:api_openai_responses,
         cc:proto_openai_chat_completions ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/models/" .
@@ -41174,6 +41176,8 @@ cc:product_chatgpt_business a cc:Product ;
     cc:attribute_rename_note "ChatGPT Team 于 2025-08-29 更名为 ChatGPT Business；计划本身未变。" ;
     cc:attribute_seats "['Standard', 'Premium']" ;
     cc:licenseStatus "organization-public-product-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
     cc:source "http://www.shturl.cc/d9ebf57964e6f5cfe2d9a9198ce3d402" .
 
 cc:product_chatgpt_enterprise a cc:Product ;
@@ -41182,6 +41186,8 @@ cc:product_chatgpt_enterprise a cc:Product ;
     cc:attribute_seat_types "['standard ChatGPT seat', 'Codex seat']" ;
     cc:attribute_security_controls "['SSO', 'SCIM', 'domain verification', 'role-based access', 'data retention policy', 'data residency']" ;
     cc:licenseStatus "proprietary-cloud-product-service" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
     cc:source "http://www.shturl.cc/9d3b9e80ee1ef1339222935a9ece75e7" .
 
 cc:product_chatgpt_pro a cc:Product ;
@@ -42919,6 +42925,22 @@ cc:api_openai_assistants a cc:APISurface ;
         cc:session_openai_assistants_thread ;
     cc:source "http://www.shturl.cc/ea8e8bbc5fa747c1731d6f69cfef779a" .
 
+cc:api_openai_chat_completions a cc:APISurface ;
+    rdfs:label "OpenAI Chat Completions API（对话补全 REST 接入面）" ;
+    rdfs:comment "Chat Completions 是 `/v1/chat/completions` 的传统对话接入面，以 messages 角色数组组织请求，支持工具调用、流式响应与结构化输出；与 Responses API 分开建模。跨厂商复用该兼容格式不等于服务条款、许可证或官方认证等同。" ;
+    cc:attribute_endpoint "/v1/chat/completions" ;
+    cc:attribute_relation_to_responses "Responses API 为单独接入面；两者请求格式与资源语义不混同。" ;
+    cc:attribute_surface_type "REST conversation completion" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:cap_openai_structured_outputs,
+        cc:proto_openai_chat_completions ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/api-reference/chat/create" .
+
 cc:api_openai_fine_tuning a cc:APISurface ;
     rdfs:label "OpenAI Fine-tuning API（微调任务创建 / 列表 / 检索 / 取消接入面）" ;
     rdfs:comment "Fine-tuning API 经 POST /v1/fine_tuning/jobs 创建微调任务，关联训练文件、基础模型与超参数，并提供任务列表、检索与取消等管理操作；微调产出的模型属托管模型服务，训练数据与微调结果的使用条款以平台官方服务条款为准，与开源权重模型分开标注。" ;
@@ -42954,12 +42976,14 @@ cc:api_openai_responses a cc:APISurface ;
     rdfs:comment "Responses API 是面向代理、工具调用与服务端响应编排的 REST 接入面：以输入项/输出项组织请求与结果，可通过 conversationId 复用服务端对话资源，或通过 previousResponseId 沿响应链续接；函数工具、内置工具与结构化输出在该接入面下编排。Responses 与 Chat Completions 是分开建模的请求格式；API 格式兼容不等于同服务条款、同许可证或官方认证。" ;
     cc:attribute_endpoint "/v1/responses" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_constrained_by "" ;
     cc:note_exposes "" ;
     cc:note_integrates_with "Responses API 使用 Responses 请求格式",
         "Responses API 可挂接服务端 conversationId 对话资源",
         "Responses API 可沿 previousResponseId 续接响应链",
         "Responses API 支持 Strict JSON Schema 结构化输出",
         "Responses API 编排函数工具与 Tool Calling" ;
+    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
     cc:rel_exposes cc:tool_openai_tool_search ;
     cc:rel_integrates_with cc:cap_openai_function_calling,
         cc:cap_openai_structured_outputs,
@@ -45086,16 +45110,6 @@ cc:cap_openai_handoffs a cc:Capability ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/handoffs/" .
 
-cc:cap_openai_structured_outputs a cc:Capability ;
-    rdfs:label "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）" ;
-    rdfs:comment "Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。" ;
-    cc:attribute_applies_to "['Chat Completions API', 'Responses API']" ;
-    cc:attribute_mode "json_schema strict" ;
-    cc:licenseStatus "official-hosted-api-tool" ;
-    cc:source "https://github.com/openai/openai-openapi",
-        "https://platform.openai.com/docs/guides/structured-outputs",
-        "https://platform.openai.com/docs/introduction" .
-
 cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
     rdfs:label "检查点是会话级恢复，不替代 Git 版本控制" ;
     rdfs:comment "检查点只覆盖当前会话可追踪的文件编辑；外部手动改动、并发会话改动和 Bash 单独改动不完整追踪，长期版本历史与协作必须依赖版本控制。" ;
@@ -46291,14 +46305,24 @@ cc:workspace_trust_scope a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:cap_openai_function_calling a cc:Capability ;
-    rdfs:label "OpenAI Function Calling（Tool Calling 工具调用能力）" ;
-    rdfs:comment "Function Calling（亦称 Tool Calling）让模型通过 JSON Schema 定义的函数工具连接应用外部系统与数据；标准流程为：携带工具发起请求 → 接收模型工具调用 → 应用侧执行 → 把工具结果回传模型 → 获取最终响应。大型函数清单可配合工具搜索延迟加载冷门工具。" ;
-    cc:attribute_alias "tool calling" ;
-    cc:attribute_flow "request -> tool_call -> application execution -> tool result -> final response" ;
-    cc:attribute_mechanism "JSON Schema function tools" ;
-    cc:licenseStatus "proprietary-cloud-model-capability" ;
-    cc:source "https://platform.openai.com/docs/guides/function-calling" .
+cc:boundary_openai_api_data_policy a cc:SecurityBoundary ;
+    rdfs:label "OpenAI API 与商业工作区默认不用于基础模型训练边界" ;
+    rdfs:comment "默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。" ;
+    cc:attribute_default_training_scope "['API inputs/outputs', 'ChatGPT Business workspace', 'ChatGPT Enterprise workspace', 'ChatGPT Edu workspace']" ;
+    cc:attribute_separate_use "Safety classifier training and safety evaluations are distinct from foundation model training." ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://help.openai.com/en/articles/10306912-sharing-feedback-evaluation-and-fine-tuning-data-and-api-inputs-and-outputs-with-openai",
+        "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" .
+
+cc:cap_openai_structured_outputs a cc:Capability ;
+    rdfs:label "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）" ;
+    rdfs:comment "Structured Outputs 通过 response_format 的 json_schema（strict 模式）约束解码过程，使模型返回的 JSON 符合所提供的 JSON Schema；Chat Completions 与 Responses API 均可使用。该能力保证输出语法与 Schema 结构一致，不保证内容事实正确，也不免除安全拒绝或业务校验。" ;
+    cc:attribute_applies_to "['Chat Completions API', 'Responses API']" ;
+    cc:attribute_mode "json_schema strict" ;
+    cc:licenseStatus "official-hosted-api-tool" ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://platform.openai.com/docs/guides/structured-outputs",
+        "https://platform.openai.com/docs/introduction" .
 
 cc:cfg_precedence_stack a cc:Capability ;
     rdfs:label "设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户" ;
@@ -46947,6 +46971,15 @@ cc:wf_codebase_overview a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_delegates_to cc:sa_explore ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
+
+cc:cap_openai_function_calling a cc:Capability ;
+    rdfs:label "OpenAI Function Calling（Tool Calling 工具调用能力）" ;
+    rdfs:comment "Function Calling（亦称 Tool Calling）让模型通过 JSON Schema 定义的函数工具连接应用外部系统与数据；标准流程为：携带工具发起请求 → 接收模型工具调用 → 应用侧执行 → 把工具结果回传模型 → 获取最终响应。大型函数清单可配合工具搜索延迟加载冷门工具。" ;
+    cc:attribute_alias "tool calling" ;
+    cc:attribute_flow "request -> tool_call -> application execution -> tool result -> final response" ;
+    cc:attribute_mechanism "JSON Schema function tools" ;
+    cc:licenseStatus "proprietary-cloud-model-capability" ;
+    cc:source "https://platform.openai.com/docs/guides/function-calling" .
 
 cc:doc_agent_view_shell_dispatch a cc:Capability ;
     rdfs:label "从 Shell 派发代理会话（Dispatch from shell）" ;
@@ -47971,19 +48004,6 @@ cc:mod_render_site_interface_layout a cc:Capability ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
 
-cc:proto_openai_chat_completions a cc:APISurface ;
-    rdfs:label "OpenAI Chat Completions Compatible Format" ;
-    rdfs:comment "对话补全兼容格式被多家模型服务用于复用 OpenAI SDK 与 HTTP 客户端；消息角色、内容、工具调用和流式响应是跨厂商建模字段。" ;
-    cc:attribute_common_fields "['model', 'messages', 'role', 'content', 'tools', 'stream', 'usage']" ;
-    cc:attribute_ecosystem_note "各厂商专有扩展参数必须记录在厂商条目，不能抽象为 OpenAI 标准语义。" ;
-    cc:attribute_surface_type "compatible API format" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:note_integrates_with "Chat Completions 支持 Strict JSON Schema 结构化输出" ;
-    cc:rel_integrates_with cc:cap_openai_structured_outputs ;
-    cc:source "https://api-docs.deepseek.com/zh-cn/",
-        "https://cloud.tencent.com/document/product/1729/111007",
-        "https://platform.kimi.com/docs/api/overview" .
-
 cc:session_resume_state a cc:Session ;
     rdfs:label "恢复状态还原：历史/中断工具/模型/后台任务" ;
     rdfs:comment "恢复 transcript 还原消息与工具结果；中断工具不重跑；模型沿用原会话；后台子代理/Bash/workflow 以未完成备注出现" ;
@@ -48077,6 +48097,19 @@ cc:doc_worktree_parallel_isolated_sessions a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_branch ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
+
+cc:proto_openai_chat_completions a cc:APISurface ;
+    rdfs:label "OpenAI Chat Completions Compatible Format" ;
+    rdfs:comment "对话补全兼容格式被多家模型服务用于复用 OpenAI SDK 与 HTTP 客户端；消息角色、内容、工具调用和流式响应是跨厂商建模字段。" ;
+    cc:attribute_common_fields "['model', 'messages', 'role', 'content', 'tools', 'stream', 'usage']" ;
+    cc:attribute_ecosystem_note "各厂商专有扩展参数必须记录在厂商条目，不能抽象为 OpenAI 标准语义。" ;
+    cc:attribute_surface_type "compatible API format" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_integrates_with "Chat Completions 支持 Strict JSON Schema 结构化输出" ;
+    cc:rel_integrates_with cc:cap_openai_structured_outputs ;
+    cc:source "https://api-docs.deepseek.com/zh-cn/",
+        "https://cloud.tencent.com/document/product/1729/111007",
+        "https://platform.kimi.com/docs/api/overview" .
 
 cc:sa_agent_definition a cc:Capability ;
     rdfs:label "子代理定义（prompt/frontmatter 字段集）" ;
@@ -48827,6 +48860,15 @@ cc:tool_agent_message a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cap_subagents .
 
+cc:bg_session a cc:Session ;
+    rdfs:label "Background session 后台会话" ;
+    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
+    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
+    cc:attribute_related_docs "background sessions" ;
+    cc:attribute_surface "terminal/IDE/desktop/web" ;
+    cc:licenseStatus "public-product-runtime-concept" ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
 cc:APISurface a owl:Class ;
     rdfs:label "APISurface" ;
     cc:rel_instance_of cc:api_adk_rest_server,
@@ -48839,6 +48881,7 @@ cc:APISurface a owl:Class ;
         cc:api_openai_audio,
         cc:api_openai_batch,
         cc:api_openai_billing_usage,
+        cc:api_openai_chat_completions,
         cc:api_openai_embeddings,
         cc:api_openai_files,
         cc:api_openai_fine_tuning,
@@ -48857,15 +48900,6 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
-
-cc:bg_session a cc:Session ;
-    rdfs:label "Background session 后台会话" ;
-    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
-    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
-    cc:attribute_related_docs "background sessions" ;
-    cc:attribute_surface "terminal/IDE/desktop/web" ;
-    cc:licenseStatus "public-product-runtime-concept" ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:cap_code_mode a cc:Capability ;
     rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
@@ -51560,6 +51594,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_codex_local_execution_data_policy,
         cc:boundary_license,
         cc:boundary_network,
+        cc:boundary_openai_api_data_policy,
         cc:boundary_permission_sandbox,
         cc:boundary_trademark,
         cc:chan_inbound_sender_gate,

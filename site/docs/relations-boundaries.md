@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4986** 个实例、**10014** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4988** 个实例、**10025** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2810,6 +2810,7 @@
 | fix_virtual_drive_inode_zero_custom_agent_command_style_load | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | official-changelog-derived | 官方 2.1.332 changelog 修复：在报告 inode 为 0 的虚拟盘（例如挂载为 Windows 驱动器的加密保险库）上，首个之后的自定义代理、斜杠命令与输出风格原先无法加载；修复后可正常加载。边界：仅记录公开文件系统兼容性与加载修复；不收录挂载驱动、虚拟盘枚举、内部存储或插件打包实现。 |
 | doc_legal_commercial_agreement_baseline_boundary | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | official-public-docs-derived | 官方 legal-and-compliance 文档：直接使用 Claude API（1P），或经 Amazon Bedrock、Google Cloud Agent Platform（3P）访问时，既有商业协议均适用于 Claude Code 使用；除双方另有约定外，不另设默认商业条款。Claude Code 无论通过何种平台访问，仍受 Anthropic 标准条款约束。本条目只记录协议适用基线与接入通道，不收录费率、订阅承诺或合同条文。 |
 | doc_legal_claude_code_name_logo_trademark_boundary | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | official-public-docs-derived | 官方 legal-and-compliance 文档：集成商可以准确地用纯文本说明自己的产品预装或运行 Claude Code；不得将 Claude Code 或 Anthropic 的名称、标志用于自有产品、功能或公司名称，不得用于自有 logo，也不得以暗示 Anthropic 开发、背书或与产品合作的方式使用。其他名称或标志使用须遵循 Anthropic Trademark Guidelines 并取得书面许可。本条目只记录公开品牌使用边界，不收录商标执法内部规则。 |
+| boundary_openai_api_data_policy | OpenAI API 与商业工作区默认不用于基础模型训练边界 | official-doc-derived | 默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。 |
 
 ## 模型与托管服务
 
@@ -14582,6 +14583,17 @@
 | 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | 集成 | ScheduleWakeup 自节奏循环唤醒工具 | 转换后的节拍与 ScheduleWakeup 自节奏唤醒衔接 |
 | 定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text） | 受边界约束 | CLI 会话内 /loop 轮询 | 纯文本送达边界受会话内 /loop 定时触发规则约束 |
 | 定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text） | 集成 | 技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性 | disable-model-invocation 等调用限制与定时触发送达类别相互对应 |
+| class:APISurface | 归类为 | OpenAI Chat Completions API（对话补全 REST 接入面） |  |
+| class:SecurityBoundary | 归类为 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| OpenAI | 提供 | OpenAI Chat Completions API（对话补全 REST 接入面） |  |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 集成 | OpenAI Chat Completions Compatible Format |  |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 集成 | OpenAI Function Calling（Tool Calling 工具调用能力） |  |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） |  |
+| Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 集成 | OpenAI Chat Completions API（对话补全 REST 接入面） |  |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| OpenAI Responses API（响应与代理工具调用接入面） | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| ChatGPT Enterprise 企业工作区 | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
+| ChatGPT Business（原 Team）团队工作区 | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 |  |
 
 ## 边界规则
 

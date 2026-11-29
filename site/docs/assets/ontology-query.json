@@ -69385,6 +69385,44 @@
         "source_section": "scheduled-tasks",
         "topic": "scheduled fire plain-text non-executed command and skill categories"
       }
+    },
+    {
+      "id": "api_openai_chat_completions",
+      "class": "APISurface",
+      "label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "license_status": "proprietary-cloud-api-surface",
+      "permissions": "端点、认证、消息格式、工具字段、模型参数与配额以 OpenAI Platform 官方文档与控制台为准；本体不记录密钥或组织配置。",
+      "summary": "Chat Completions 是 `/v1/chat/completions` 的传统对话接入面，以 messages 角色数组组织请求，支持工具调用、流式响应与结构化输出；与 Responses API 分开建模。跨厂商复用该兼容格式不等于服务条款、许可证或官方认证等同。",
+      "sources": [
+        "https://platform.openai.com/docs/api-reference/chat/create",
+        "https://github.com/openai/openai-openapi"
+      ],
+      "attributes": {
+        "endpoint": "/v1/chat/completions",
+        "surface_type": "REST conversation completion",
+        "relation_to_responses": "Responses API 为单独接入面；两者请求格式与资源语义不混同。"
+      }
+    },
+    {
+      "id": "boundary_openai_api_data_policy",
+      "class": "SecurityBoundary",
+      "label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "license_status": "official-doc-derived",
+      "permissions": "数据保留、共享开关、反馈收集、安全分类器训练与安全评估的适用范围以 OpenAI 官方帮助中心与企业隐私页面为准；本边界只记录公开政策口径，不记录组织配额、密钥或具体数据。",
+      "summary": "默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。",
+      "sources": [
+        "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+        "https://help.openai.com/en/articles/10306912-sharing-feedback-evaluation-and-fine-tuning-data-and-api-inputs-and-outputs-with-openai"
+      ],
+      "attributes": {
+        "default_training_scope": [
+          "API inputs/outputs",
+          "ChatGPT Business workspace",
+          "ChatGPT Enterprise workspace",
+          "ChatGPT Edu workspace"
+        ],
+        "separate_use": "Safety classifier training and safety evaluations are distinct from foundation model training."
+      }
     }
   ],
   "relations": [
@@ -159525,6 +159563,105 @@
       "target_id": "skill_invocation_restriction_fields",
       "target_label": "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性",
       "channel_or_note": "disable-model-invocation 等调用限制与定时触发送达类别相互对应"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "api_openai_chat_completions",
+      "target_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "api_openai_chat_completions",
+      "target_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_chat_completions",
+      "source_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "proto_openai_chat_completions",
+      "target_label": "OpenAI Chat Completions Compatible Format",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_chat_completions",
+      "source_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_function_calling",
+      "target_label": "OpenAI Function Calling（Tool Calling 工具调用能力）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_chat_completions",
+      "source_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_structured_outputs",
+      "target_label": "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_agents_model_provider",
+      "source_label": "Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_openai_chat_completions",
+      "target_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_chat_completions",
+      "source_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_chatgpt_enterprise",
+      "source_label": "ChatGPT Enterprise 企业工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_chatgpt_business",
+      "source_label": "ChatGPT Business（原 Team）团队工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
     }
   ],
   "instance_relations": [
@@ -249665,6 +249802,105 @@
       "target_id": "skill_invocation_restriction_fields",
       "target_label": "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性",
       "channel_or_note": "disable-model-invocation 等调用限制与定时触发送达类别相互对应"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "api_openai_chat_completions",
+      "target_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "api_openai_chat_completions",
+      "target_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_chat_completions",
+      "source_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "proto_openai_chat_completions",
+      "target_label": "OpenAI Chat Completions Compatible Format",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_chat_completions",
+      "source_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_function_calling",
+      "target_label": "OpenAI Function Calling（Tool Calling 工具调用能力）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_chat_completions",
+      "source_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_structured_outputs",
+      "target_label": "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_agents_model_provider",
+      "source_label": "Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_openai_chat_completions",
+      "target_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_chat_completions",
+      "source_label": "OpenAI Chat Completions API（对话补全 REST 接入面）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_chatgpt_enterprise",
+      "source_label": "ChatGPT Enterprise 企业工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_chatgpt_business",
+      "source_label": "ChatGPT Business（原 Team）团队工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": ""
     }
   ],
   "derived_relations": [
@@ -256032,17 +256268,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4986,
-    "relations": 10014,
+    "instances": 4988,
+    "relations": 10025,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9470,
+    "warnings": 9475,
     "duplicate_relations": 0,
     "derived_relations": 524,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9470
+  "reasoner_warning_count": 9475
 }
