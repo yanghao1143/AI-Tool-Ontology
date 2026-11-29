@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5063** 个实例、**10221** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5069** 个实例、**10236** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2493,6 +2493,11 @@
 | cap_adk_deferred_scheduling | ADK Gemini model deferred scheduling for batch workloads | official-documentation-capability | Deferred scheduling queues non-interactive Gemini model calls such as summarization, bulk evaluation or document-processing pipelines for off-peak capacity. The RunConfig service_tier setting belongs to the run configuration rather than the model or agent; deferred scheduling requires a Gemini model configured through the Google Cloud Gemini Interactions API with use_interactions_api=True and ServiceTier.DEFERRED. |
 | cap_adk_cancel_runs | ADK graceful agent run cancellation via AbortController / AbortSignal | official-documentation-capability | ADK cancellation is non-destructive: events already committed to the session remain persisted. A controlled AbortSignal passed to runner.runAsync() propagates cancellation through agent execution, LLM generation, tool execution and plugin callbacks; components check abortSignal.aborted at critical lifecycle points and terminate early when cancellation is detected. |
 | cap_adk_artifacts | ADK Artifacts named versioned session- and user-scoped binary data | official-documentation-capability | ADK Artifacts manage named, versioned binary data associated with one interaction session or persisted for a user across sessions. An artifact is binary data identified by a filename string within a session or user scope; saving the same filename again creates a new version. Primitive method names vary by SDK language, so language-specific API documentation governs exact calls. |
+| cap_openai_agents_lifecycle_hooks | Agents SDK · Lifecycle Hooks（代理运行生命周期回调） | open-source-sdk-documented-capability | RunHooks / AgentHooks / RunHooksBase 在代理运行各阶段接收回调：on_llm_start、on_llm_end、on_agent_start、on_agent_end、on_handoff、on_tool_start、on_tool_end；开发者子类按需覆盖方法以观测代理循环或接入自定义处理。 |
+| cap_openai_agents_run_execution | Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理） | open-source-sdk-documented-capability | Runner 支持同步、异步与批量方式执行代理运行；运行可被取消，并配套错误处理与恢复路径；执行输出与回放项由 Results 对象承载。 |
+| cap_openai_agents_visualization | Agents SDK · Agent Visualization（运行图生成与展示） | open-source-sdk-documented-capability | 基于追踪数据生成代理运行图，支持在 Notebook 与 Web 应用中展示、自定义图形并保存可视化结果；REPL 提供配套展示实用工具。 |
+| cap_openai_agents_handoff_filters | Agents SDK · Handoff Filters（移交输入上下文过滤器） | open-source-sdk-documented-capability | 扩展层内置通用移交输入过滤器：default_handoff_history_mapper 将会话历史映射为移交输入，nest_handoff_history 嵌套保留移交历史，remove_all_tools 在移交时移除全部工具；供 Handoffs 委派前后裁剪代理上下文。 |
+| cap_openai_realtime_approvals | Realtime Agent · 工具审批、中断与回放跟踪 | open-source-sdk-documented-capability | Realtime 代理运行内的工具审批流程，并记录中断事件与回放跟踪；与实时会话生命周期、移交和护栏并列管理。 |
 
 ## 安全与许可边界
 
@@ -14857,6 +14862,21 @@
 | AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration | 集成 | 子代理上下文隔离：独立对话且仅最终消息返回父代理 | Declared servers attach to the isolated subagent runtime context |
 | AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration | 经由协议连通 | Model Context Protocol (MCP) | Subagent-available servers communicate through MCP |
 | AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration | 受边界约束 | 子代理 mcpServers 内联 MCP 服务器目录信任要求 | Inline or named MCP server specification remains subject to subagent trust boundaries |
+| class:Capability | 归类为 | Agents SDK · Lifecycle Hooks（代理运行生命周期回调） |  |
+| class:Capability | 归类为 | Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理） |  |
+| class:Capability | 归类为 | Agents SDK · Agent Visualization（运行图生成与展示） |  |
+| class:Capability | 归类为 | Agents SDK · Handoff Filters（移交输入上下文过滤器） |  |
+| class:MemoryContext | 归类为 | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） |  |
+| class:Capability | 归类为 | Realtime Agent · 工具审批、中断与回放跟踪 |  |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Lifecycle Hooks（代理运行生命周期回调） | Agents SDK 暴露生命周期回调钩子。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理） | Agents SDK 暴露 Runner 执行编排能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Agent Visualization（运行图生成与展示） | Agents SDK 暴露运行可视化能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Handoff Filters（移交输入上下文过滤器） | Agents SDK 暴露移交上下文过滤器扩展。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | Agents SDK 暴露 SQLAlchemy 持久会话后端。 |
+| OpenAI Agents SDK | 暴露能力 | Realtime Agent · 工具审批、中断与回放跟踪 | Agents SDK 暴露实时代理工具审批与中断跟踪。 |
+| Agents SDK · Handoff Filters（移交输入上下文过滤器） | 集成 | Agents SDK · Handoffs（代理任务委派） | 移交过滤器配合 Handoffs 委派裁剪上下文。 |
+| Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | 集成 | Agents SDK · Sessions（会话持久记忆层） | SQLAlchemy 后端接入 Sessions 持久记忆层。 |
+| Realtime Agent · 工具审批、中断与回放跟踪 | 集成 | Agents SDK · Realtime Agents（实时语音代理） | 审批与中断跟踪挂接 Realtime Agents 运行。 |
 
 ## 边界规则
 

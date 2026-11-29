@@ -25357,6 +25357,36 @@
     rdfs:comment "Official TypeScript Agent SDK reference: AgentMcpServerSpec specifies MCP servers available to a subagent. It may be a string naming a server from the parent mcpServers configuration, or an inline record mapping server names to process-transport configurations: stdio, SSE, HTTP or SDK in-process server config. Boundary: the spec delegates which servers appear to the subagent; tool approval, sandbox isolation, workspace trust and server-side authorization remain separate official boundaries." ;
     :licenseStatus "official-public-docs-derived" .
 
+:cap_openai_agents_lifecycle_hooks a :Capability ;
+    rdfs:label "Agents SDK · Lifecycle Hooks（代理运行生命周期回调）" ;
+    rdfs:comment "RunHooks / AgentHooks / RunHooksBase 在代理运行各阶段接收回调：on_llm_start、on_llm_end、on_agent_start、on_agent_end、on_handoff、on_tool_start、on_tool_end；开发者子类按需覆盖方法以观测代理循环或接入自定义处理。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_agents_run_execution a :Capability ;
+    rdfs:label "Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理）" ;
+    rdfs:comment "Runner 支持同步、异步与批量方式执行代理运行；运行可被取消，并配套错误处理与恢复路径；执行输出与回放项由 Results 对象承载。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_agents_visualization a :Capability ;
+    rdfs:label "Agents SDK · Agent Visualization（运行图生成与展示）" ;
+    rdfs:comment "基于追踪数据生成代理运行图，支持在 Notebook 与 Web 应用中展示、自定义图形并保存可视化结果；REPL 提供配套展示实用工具。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_agents_handoff_filters a :Capability ;
+    rdfs:label "Agents SDK · Handoff Filters（移交输入上下文过滤器）" ;
+    rdfs:comment "扩展层内置通用移交输入过滤器：default_handoff_history_mapper 将会话历史映射为移交输入，nest_handoff_history 嵌套保留移交历史，remove_all_tools 在移交时移除全部工具；供 Handoffs 委派前后裁剪代理上下文。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:memctx_openai_agents_sqlalchemy_session a :MemoryContext ;
+    rdfs:label "Agents SDK · SQLAlchemy Session（关系数据库持久会话后端）" ;
+    rdfs:comment "SQLAlchemy 持久会话后端（SQLAlchemySession）为 Agents SDK Sessions 提供基于关系数据库的历史与记忆存储，与会话恢复、历史检索与合并控制配合使用。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_realtime_approvals a :Capability ;
+    rdfs:label "Realtime Agent · 工具审批、中断与回放跟踪" ;
+    rdfs:comment "Realtime 代理运行内的工具审批流程，并记录中断事件与回放跟踪；与实时会话生命周期、移交和护栏并列管理。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -56019,3 +56049,48 @@
 
 :doc_sdk_ts_agent_mcp_server_spec :constrained_by :doc_subagent_mcp_trust_boundary ;
     :relationNote "Inline or named MCP server specification remains subject to subagent trust boundaries" .
+
+:class:Capability :instance_of :cap_openai_agents_lifecycle_hooks ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_openai_agents_run_execution ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_openai_agents_visualization ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_openai_agents_handoff_filters ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :memctx_openai_agents_sqlalchemy_session ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_openai_realtime_approvals ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_lifecycle_hooks ;
+    :relationNote "Agents SDK 暴露生命周期回调钩子。" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_run_execution ;
+    :relationNote "Agents SDK 暴露 Runner 执行编排能力。" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_visualization ;
+    :relationNote "Agents SDK 暴露运行可视化能力。" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_handoff_filters ;
+    :relationNote "Agents SDK 暴露移交上下文过滤器扩展。" .
+
+:product_openai_agents_sdk :exposes :memctx_openai_agents_sqlalchemy_session ;
+    :relationNote "Agents SDK 暴露 SQLAlchemy 持久会话后端。" .
+
+:product_openai_agents_sdk :exposes :cap_openai_realtime_approvals ;
+    :relationNote "Agents SDK 暴露实时代理工具审批与中断跟踪。" .
+
+:cap_openai_agents_handoff_filters :integrates_with :cap_openai_handoffs ;
+    :relationNote "移交过滤器配合 Handoffs 委派裁剪上下文。" .
+
+:memctx_openai_agents_sqlalchemy_session :integrates_with :cap_openai_sessions ;
+    :relationNote "SQLAlchemy 后端接入 Sessions 持久记忆层。" .
+
+:cap_openai_realtime_approvals :integrates_with :cap_openai_realtime_agents ;
+    :relationNote "审批与中断跟踪挂接 Realtime Agents 运行。" .

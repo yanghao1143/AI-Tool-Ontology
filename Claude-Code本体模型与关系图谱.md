@@ -5084,6 +5084,12 @@
 | doc_sdk_ts_user_message_replay | 代理 SDK | SDKUserMessageReplay: replayed injected user turn with required UUID and isReplay flag | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKUserMessageReplay represents a replayed user message with a required UUID. Its documented fields are session_id, message, parent_tool_use_id, optional isSynthetic, client_composed, tool_use_result and origin, plus the constant isReplay: true. A user turn injected from outside the session whose origin kind is peer or channel reaches the stream as a replay, whether it was delivered during an active turn or started a new turn while the session was idle. Boundary: replay preserves transcript and provenance presentation; it does not imply a fresh direct user approval or override the originating peer/channel permission review. |
 | doc_sdk_ts_mcp_claude_ai_proxy_config | 代理 SDK | McpClaudeAIProxyServerConfig: Claude.ai-proxied MCP server record with proxy type, URL and id | official-public-docs-derived | Official TypeScript Agent SDK reference: McpClaudeAIProxyServerConfig is the MCP server record for a server proxied through Claude.ai. The documented shape has type claudeai-proxy, url and id. Boundary: this is a proxied server reporting/configuration record; it does not authorize local tool calls, bypass the MCP client-to-server trust model, or remove server-side data permissions. |
 | doc_sdk_ts_agent_mcp_server_spec | 代理 SDK | AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration | official-public-docs-derived | Official TypeScript Agent SDK reference: AgentMcpServerSpec specifies MCP servers available to a subagent. It may be a string naming a server from the parent mcpServers configuration, or an inline record mapping server names to process-transport configurations: stdio, SSE, HTTP or SDK in-process server config. Boundary: the spec delegates which servers appear to the subagent; tool approval, sandbox isolation, workspace trust and server-side authorization remain separate official boundaries. |
+| cap_openai_agents_lifecycle_hooks | 核心能力 | Agents SDK · Lifecycle Hooks（代理运行生命周期回调） | open-source-sdk-documented-capability | RunHooks / AgentHooks / RunHooksBase 在代理运行各阶段接收回调：on_llm_start、on_llm_end、on_agent_start、on_agent_end、on_handoff、on_tool_start、on_tool_end；开发者子类按需覆盖方法以观测代理循环或接入自定义处理。 |
+| cap_openai_agents_run_execution | 核心能力 | Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理） | open-source-sdk-documented-capability | Runner 支持同步、异步与批量方式执行代理运行；运行可被取消，并配套错误处理与恢复路径；执行输出与回放项由 Results 对象承载。 |
+| cap_openai_agents_visualization | 核心能力 | Agents SDK · Agent Visualization（运行图生成与展示） | open-source-sdk-documented-capability | 基于追踪数据生成代理运行图，支持在 Notebook 与 Web 应用中展示、自定义图形并保存可视化结果；REPL 提供配套展示实用工具。 |
+| cap_openai_agents_handoff_filters | 核心能力 | Agents SDK · Handoff Filters（移交输入上下文过滤器） | open-source-sdk-documented-capability | 扩展层内置通用移交输入过滤器：default_handoff_history_mapper 将会话历史映射为移交输入，nest_handoff_history 嵌套保留移交历史，remove_all_tools 在移交时移除全部工具；供 Handoffs 委派前后裁剪代理上下文。 |
+| memctx_openai_agents_sqlalchemy_session | MemoryContext | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | open-source-sdk-documented-capability | SQLAlchemy 持久会话后端（SQLAlchemySession）为 Agents SDK Sessions 提供基于关系数据库的历史与记忆存储，与会话恢复、历史检索与合并控制配合使用。 |
+| cap_openai_realtime_approvals | 核心能力 | Realtime Agent · 工具审批、中断与回放跟踪 | open-source-sdk-documented-capability | Realtime 代理运行内的工具审批流程，并记录中断事件与回放跟踪；与实时会话生命周期、移交和护栏并列管理。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15310,6 +15316,21 @@
 | AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration | 集成 | 子代理上下文隔离：独立对话且仅最终消息返回父代理 | Declared servers attach to the isolated subagent runtime context |
 | AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration | 经由协议连通 | Model Context Protocol (MCP) | Subagent-available servers communicate through MCP |
 | AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration | 受边界约束 | 子代理 mcpServers 内联 MCP 服务器目录信任要求 | Inline or named MCP server specification remains subject to subagent trust boundaries |
+| class:Capability | instance_of | Agents SDK · Lifecycle Hooks（代理运行生命周期回调） |  |
+| class:Capability | instance_of | Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理） |  |
+| class:Capability | instance_of | Agents SDK · Agent Visualization（运行图生成与展示） |  |
+| class:Capability | instance_of | Agents SDK · Handoff Filters（移交输入上下文过滤器） |  |
+| class:MemoryContext | instance_of | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） |  |
+| class:Capability | instance_of | Realtime Agent · 工具审批、中断与回放跟踪 |  |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Lifecycle Hooks（代理运行生命周期回调） | Agents SDK 暴露生命周期回调钩子。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理） | Agents SDK 暴露 Runner 执行编排能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Agent Visualization（运行图生成与展示） | Agents SDK 暴露运行可视化能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Handoff Filters（移交输入上下文过滤器） | Agents SDK 暴露移交上下文过滤器扩展。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | Agents SDK 暴露 SQLAlchemy 持久会话后端。 |
+| OpenAI Agents SDK | 暴露能力 | Realtime Agent · 工具审批、中断与回放跟踪 | Agents SDK 暴露实时代理工具审批与中断跟踪。 |
+| Agents SDK · Handoff Filters（移交输入上下文过滤器） | 集成 | Agents SDK · Handoffs（代理任务委派） | 移交过滤器配合 Handoffs 委派裁剪上下文。 |
+| Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | 集成 | Agents SDK · Sessions（会话持久记忆层） | SQLAlchemy 后端接入 Sessions 持久记忆层。 |
+| Realtime Agent · 工具审批、中断与回放跟踪 | 集成 | Agents SDK · Realtime Agents（实时语音代理） | 审批与中断跟踪挂接 Realtime Agents 运行。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
