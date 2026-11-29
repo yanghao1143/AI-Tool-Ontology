@@ -6674,7 +6674,9 @@ cc:doc_project_model_context_management a cc:ModelService ;
     rdfs:comment "Project documentation covers model selection and letting Claude manage context; model choice and context budget do not grant repository, network or filesystem permissions beyond the host policy." ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_exposes "" ;
+    cc:note_integrates_with "official-public-docs" ;
     cc:rel_exposes cc:doc_project_thread_instruction_context_overview_status ;
+    cc:rel_integrates_with cc:doc_project_coordinator_model_separate ;
     cc:source "https://code.claude.com/docs/en/claude-projects" .
 
 cc:doc_project_organization a cc:Session ;
@@ -35174,6 +35176,25 @@ cc:doc_plugin_unused_recently_usage_signal_boundary a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/plugins/measure.md" .
 
+cc:doc_project_coordinator_model_separate a cc:ModelService ;
+    rdfs:label "Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings" ;
+    rdfs:comment "官方 Projects 文档：Threads 设置决定新线程使用的模型与 effort；Coordinator 设置决定项目对话（统筹各线程的 Claude）所用模型。单个任务可在提示中要求使用其他模型，运行中的线程可通过其模型选择器切换；模型选择不授予仓库、网络或文件系统之外的额外权限。" ;
+    cc:attribute_coordinator_setting "model for the project coordinator conversation" ;
+    cc:attribute_override "per-task prompt request; running thread model picker" ;
+    cc:attribute_threads_setting "model and effort for new threads" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_depends_on "official-public-docs" ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/claude-projects" .
+
+cc:doc_project_enforced_thread_daily_cap a cc:SecurityBoundary ;
+    rdfs:label "Projects enforced daily thread cap: 500 new threads per day across projects; a conversational thread-count request is a preference, not a hard cap" ;
+    rdfs:comment "官方 Projects 文档：跨所有项目每天强制上限为 500 个新线程；在对话里要求的并发线程数只是偏好、不是硬上限。运行中的线程、项目对话读取线程报告所耗 token、以及监听 PR 的空闲线程在 CI 失败或收到评审评论被唤醒时，都会继续计入套餐用量；无运行线程、无监听 PR 且无新消息的项目与归档项目空闲时不消耗套餐。" ;
+    cc:attribute_conversation_thread_limit "preference, not enforced" ;
+    cc:attribute_enforced_cap "500 new threads per day across projects" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-projects" .
+
 cc:doc_project_github_access a cc:PermissionBoundary ;
     rdfs:label "Project GitHub access: repository authentication and connected-repo boundary" ;
     rdfs:comment "Project setup requires GitHub/repository access so project threads can read code and open pull requests; connected credentials and repository permissions define the boundary of project work." ;
@@ -35189,11 +35210,51 @@ cc:doc_project_mcp_config_root_mcp_servers_key_boundary a cc:PermissionBoundary 
     cc:source "https://code.claude.com/docs/en/debug-your-config.md",
         "https://code.claude.com/docs/en/mcp.md" .
 
+cc:doc_project_plan_surface_provider_boundary a cc:SecurityBoundary ;
+    rdfs:label "Projects plan, surface and provider boundary: Pro/Max/Ultra beta; claude.ai/code, desktop and mobile; unavailable in CLI, VS Code, JetBrains, Bedrock, Vertex and Foundry" ;
+    rdfs:comment "官方 Projects 文档：公开 beta 面向 Pro、Max、Ultra 计划，尚未提供 Team/Enterprise；可用表面为 claude.ai/code、桌面应用 Code 标签页与移动应用，终端 CLI、VS Code 扩展与 JetBrains 插件不提供；线程通常为云会话，需要本机资源时经 Remote Control 在本机运行，两种情形模型提供方均为 Anthropic；不支持 Amazon Bedrock、Google Cloud Agent Platform（Vertex）与 Microsoft Foundry。" ;
+    cc:attribute_excluded_providers "Amazon Bedrock, Google Agent Platform / Vertex, Microsoft Foundry" ;
+    cc:attribute_plans "Pro, Max, Ultra public beta; Team and Enterprise not yet" ;
+    cc:attribute_surfaces "claude.ai/code, desktop app, Claude mobile app; not terminal CLI, VS Code extension, JetBrains plugin" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-projects" .
+
+cc:doc_project_sandbox_pause_resume_fresh_clone a cc:Session ;
+    rdfs:label "Project cloud thread sandbox: pauses between turns; on resume failure it continues from a fresh clone and uncommitted changes may be lost" ;
+    rdfs:comment "官方 Projects 文档：云线程沙箱在回合之间暂停、线程继续时恢复；若沙箱无法恢复，线程从全新克隆继续，未提交改动可能丢失；长任务应及时提交并推送进行中的工作。该边界仅限云线程本地文件状态；数据库、外部 API 与部署等远程动作不在文件检查点覆盖范围内，仍由权限模式与权限规则约束。" ;
+    cc:attribute_resume_failure "fresh clone; uncommitted changes may be lost" ;
+    cc:attribute_sandbox_lifecycle "pauses between turns; resumes when thread continues" ;
+    cc:attribute_scope "local file state only; remote systems are not checkpointed" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-projects" .
+
+cc:doc_project_single_user_thread_ownership_boundary a cc:SecurityBoundary ;
+    rdfs:label "Projects single-user ownership: project cannot be shared; thread fixed to its origin project; projects cannot merge; local started session cannot be added directly" ;
+    rdfs:comment "官方 Projects 文档：项目归属单一用户，beta 期没有组织级管控，不能与他人共享；线程只能属于创建它的那个项目，不能在项目间移动或复制，也不能迁出成为独立会话；两个项目不能合并。本机自行启动的会话不能直接加入项目，只能把其工作带入项目；项目触达本机的方式是经 Remote Control 在本机运行线程。" ;
+    cc:attribute_merge "projects cannot be merged" ;
+    cc:attribute_ownership "single user; no sharing; no org controls during beta" ;
+    cc:attribute_thread_ownership "fixed to origin project; cannot move, copy or stand alone" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-projects" .
+
+cc:doc_project_usage_limit_auto_continue_setting a cc:Capability ;
+    rdfs:label "Project usage-limit auto-continue: thread or conversation resumes on quota reset by default; the project-wide General setting can disable it" ;
+    rdfs:comment "官方 Projects 文档：线程或项目对话触及五小时或周额度上限后等待，默认在额度重置后自动继续；Project settings > General 中的 Continue threads automatically when usage limits reset 可按整个项目关闭；关闭后需要在重置完成后向线程或对话发送消息才会继续。" ;
+    cc:attribute_default "continue automatically when usage limit resets" ;
+    cc:attribute_scope "whole project; disabled continuation requires a manual message after reset" ;
+    cc:attribute_setting "Project settings > General: Continue threads automatically when usage limits reset" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-projects" .
+
 cc:doc_project_when_to_use a cc:Product ;
     rdfs:label "Projects: when a standing project coordinator fits ongoing multi-thread work" ;
     rdfs:comment "Projects documentation defines the use case for a persistent project that coordinates ongoing work across threads; standalone sessions, workflows and other tools remain separate when they fit better." ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "official-public-docs" ;
     cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_project_enforced_thread_daily_cap,
+        cc:doc_project_plan_surface_provider_boundary,
+        cc:doc_project_single_user_thread_ownership_boundary ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/claude-projects" .
 
@@ -44796,6 +44857,10 @@ cc:doc_project_thread_instruction_context_overview_status a cc:Session ;
     cc:attribute_documentation_status "official public documentation" ;
     cc:attribute_source_page "https://code.claude.com/docs/en/claude-projects.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "official-public-docs" ;
+    cc:note_integrates_with "official-public-docs" ;
+    cc:rel_constrained_by cc:doc_project_sandbox_pause_resume_fresh_clone ;
+    cc:rel_integrates_with cc:doc_project_usage_limit_auto_continue_setting ;
     cc:source "https://code.claude.com/docs/en/claude-projects.md" .
 
 cc:doc_sandbox_runtime_package a cc:RepositoryArtifact ;
@@ -47838,6 +47903,7 @@ cc:ModelService a owl:Class ;
         cc:doc_gcp_anthropic_managed_model_service,
         cc:doc_mantle_custom_model_id_picker_specific_entry_boundary,
         cc:doc_model_opusplan_setting,
+        cc:doc_project_coordinator_model_separate,
         cc:doc_project_model_context_management,
         cc:doc_prompt_cache_location,
         cc:doc_sdk_config_fallback_model_chain,
@@ -49282,6 +49348,9 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_pr_steward_refused_github_app_requests,
         cc:doc_pr_steward_security_boundary,
         cc:doc_process_wrapper_covered_processes_excluded_windows_boundary,
+        cc:doc_project_enforced_thread_daily_cap,
+        cc:doc_project_plan_surface_provider_boundary,
+        cc:doc_project_single_user_thread_ownership_boundary,
         cc:doc_rc_trusted_devices_manage_enrolled,
         cc:doc_rc_trusted_devices_team_enterprise,
         cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
@@ -49569,6 +49638,7 @@ cc:Session a owl:Class ;
         cc:doc_mcp_task_exit_clear_resume_lifetime,
         cc:doc_mcp_task_stop_follow_cancel_boundary,
         cc:doc_project_organization,
+        cc:doc_project_sandbox_pause_resume_fresh_clone,
         cc:doc_project_thread_instruction_context_overview_status,
         cc:doc_queue_message_send_now_key_behavior,
         cc:doc_rc_connected_device_view,
@@ -50284,6 +50354,7 @@ cc:Capability a owl:Class ;
         cc:doc_powershell_shell_selection_scope,
         cc:doc_powershell_shell_selection_settings_hooks_skills,
         cc:doc_project_batch_workflow,
+        cc:doc_project_usage_limit_auto_continue_setting,
         cc:doc_prompt_cache_layer_ordering,
         cc:doc_rc_connection_status,
         cc:doc_rc_default_spawn_mode_project,

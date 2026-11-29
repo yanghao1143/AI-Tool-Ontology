@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4798** 个实例、**9570** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4804** 个实例、**9577** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2375,6 +2375,7 @@
 | env_tier_picker_model_name | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：为 Haiku / Opus / Sonnet / Fable 四个内置档位的固定模型行设置选择器显示名称；未设置时，若 Claude Code 识别到固定模型 ID 则显示模型名，否则显示固定 ID。 |
 | env_tier_picker_model_description | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：设置四个内置档位固定模型行在选择器中的显示描述；未设置时回退为以 Custom Haiku model 等开头的默认描述。 |
 | env_tier_picker_model_capabilities | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：以逗号分隔列出固定模型支持的能力（例如 effort、thinking）；该清单描述模型档位能力，与 availableModels 白名单、自定义模型选项的描述字段分开标注。 |
+| doc_project_usage_limit_auto_continue_setting | Project usage-limit auto-continue: thread or conversation resumes on quota reset by default; the project-wide General setting can disable it | official-doc-derived | 官方 Projects 文档：线程或项目对话触及五小时或周额度上限后等待，默认在额度重置后自动继续；Project settings > General 中的 Continue threads automatically when usage limits reset 可按整个项目关闭；关闭后需要在重置完成后向线程或对话发送消息才会继续。 |
 
 ## 安全与许可边界
 
@@ -2705,6 +2706,9 @@
 | doc_computer_use_stop_any_time | Stop at any time：computer-use 可随时停止 | official-public-documentation-entry | 官方 computer-use 文档：computer-use 会话可在任意时刻停止；停止边界与 Esc 快捷键行为、权限审批边界分开记录。 |
 | doc_computer_use_safety_trust_boundary | Safety and the trust boundary：computer-use 安全与信任边界 | official-public-documentation-entry | 官方 computer-use 文档安全小节：记录 computer-use 在应用控制、可见屏幕与权限审批上的信任边界；安全规则更新、应用分类控制级别与辅助功能/屏幕录制权限由既有条目分别覆盖。 |
 | doc_data_provider_default_telemetry_matrix | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | official-doc-derived | 官方数据使用文档的提供商默认口径：Claude API 默认开启用量指标；错误报告仅在 Pro/Max/Ultra 登录、v2.1.198+、直连 Claude API 且无 ZDR/HIPAA 协议时开启；/feedback 报告默认开启。Google Cloud Agent Platform、Amazon Bedrock、Microsoft Foundry 与 Claude Platform on AWS 默认关闭上述三项，需对应 USE_VERTEX / USE_BEDROCK / USE_FOUNDRY / USE_ANTHROPIC_AWS 开关。会话质量调查与 WebFetch 域名安全检查不受提供商影响，在各提供商下均运行；Claude apps 网关凭证在 Anthropic 侧关闭用量分析、错误报告与调查评分。 |
+| doc_project_enforced_thread_daily_cap | Projects enforced daily thread cap: 500 new threads per day across projects; a conversational thread-count request is a preference, not a hard cap | official-doc-derived | 官方 Projects 文档：跨所有项目每天强制上限为 500 个新线程；在对话里要求的并发线程数只是偏好、不是硬上限。运行中的线程、项目对话读取线程报告所耗 token、以及监听 PR 的空闲线程在 CI 失败或收到评审评论被唤醒时，都会继续计入套餐用量；无运行线程、无监听 PR 且无新消息的项目与归档项目空闲时不消耗套餐。 |
+| doc_project_plan_surface_provider_boundary | Projects plan, surface and provider boundary: Pro/Max/Ultra beta; claude.ai/code, desktop and mobile; unavailable in CLI, VS Code, JetBrains, Bedrock, Vertex and Foundry | official-doc-derived | 官方 Projects 文档：公开 beta 面向 Pro、Max、Ultra 计划，尚未提供 Team/Enterprise；可用表面为 claude.ai/code、桌面应用 Code 标签页与移动应用，终端 CLI、VS Code 扩展与 JetBrains 插件不提供；线程通常为云会话，需要本机资源时经 Remote Control 在本机运行，两种情形模型提供方均为 Anthropic；不支持 Amazon Bedrock、Google Cloud Agent Platform（Vertex）与 Microsoft Foundry。 |
+| doc_project_single_user_thread_ownership_boundary | Projects single-user ownership: project cannot be shared; thread fixed to its origin project; projects cannot merge; local started session cannot be added directly | official-doc-derived | 官方 Projects 文档：项目归属单一用户，beta 期没有组织级管控，不能与他人共享；线程只能属于创建它的那个项目，不能在项目间移动或复制，也不能迁出成为独立会话；两个项目不能合并。本机自行启动的会话不能直接加入项目，只能把其工作带入项目；项目触达本机的方式是经 Remote Control 在本机运行线程。 |
 
 ## 模型与托管服务
 
@@ -2848,6 +2852,7 @@
 | model_gemini_omni_flash | Gemini Omni Flash video generation and editing model | proprietary-cloud-model-service | Gemini Omni Flash 快速视频生成与编辑模型，支持关键帧插值、画面延展并附带原生音频；归属 Gemini API Generative media 模型族，与 Nano Banana 图像模型分开建模。 |
 | model_gemini_deep_research_max | Gemini Deep Research Max research synthesis model | proprietary-cloud-model-service | Gemini Deep Research Max 在自动上下文收集与综合上追求最大覆盖度，跨数百个来源汇总研究材料；是基础 Deep Research 的更高覆盖度档位，与 agent_gemini_deep_research 同属研究代理模型族。 |
 | model_gemini_4_argon | Gemini 4 Argon flagship reasoning model | proprietary-cloud-model-service | Gemini 4 Argon 旗舰推理模型，统一 1M 上下文窗口，支持最长至 1M token 的长解码；属 Gemini 4 代旗舰推理家族，与既有 2.5 / 3.x 系列条目并列。 |
+| doc_project_coordinator_model_separate | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | official-doc-derived | 官方 Projects 文档：Threads 设置决定新线程使用的模型与 effort；Coordinator 设置决定项目对话（统筹各线程的 Claude）所用模型。单个任务可在提示中要求使用其他模型，运行中的线程可通过其模型选择器切换；模型选择不授予仓库、网络或文件系统之外的额外权限。 |
 
 ## 仓库/分发制品
 
@@ -3803,6 +3808,7 @@
 | doc_checkpoint_how_it_works | How checkpoints work：检查点追踪、回溯与摘要的工作机制 | official-public-documentation-entry | 官方 Checkpointing 文档：检查点用于追踪 Claude 的编辑与会话对话，支持回溯和摘要以管理会话状态；具体追踪对象、不还原项与版本控制替代边界由既有限制条目记录。 |
 | doc_checkpoint_automatic_tracking | Automatic tracking：检查点自动追踪 | official-public-documentation-entry | 官方 Checkpointing 文档：会话编辑与对话由检查点机制自动追踪，无需手动触发；自动追踪覆盖范围与不被追踪的外部改动边界分开记录。 |
 | doc_checkpoint_rewind_and_summarize | Rewind and summarize：回溯消息并生成摘要 | official-public-documentation-entry | 官方 Checkpointing 文档：回溯（rewind）可回到早前消息并对上下文生成摘要；回溯后若在下一条提示前退出，已回溯消息可能再次返回，该返回边界由既有条目记录。 |
+| doc_project_sandbox_pause_resume_fresh_clone | Project cloud thread sandbox: pauses between turns; on resume failure it continues from a fresh clone and uncommitted changes may be lost | official-doc-derived | 官方 Projects 文档：云线程沙箱在回合之间暂停、线程继续时恢复；若沙箱无法恢复，线程从全新克隆继续，未提交改动可能丢失；长任务应及时提交并推送进行中的工作。该边界仅限云线程本地文件状态；数据库、外部 API 与部署等远程动作不在文件检查点覆盖范围内，仍由权限模式与权限规则约束。 |
 
 ## Skill
 
@@ -13978,6 +13984,13 @@
 | class:SecurityBoundary | 归类为 | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider |  |
 | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | 集成 | Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded | official-public-docs |
 | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | 受边界约束 | Data retention: Consumer allowed/declined periods, Commercial standard 30 days, ZDR eligibility and local plaintext transcript cleanup | official-public-docs |
+| Projects: when a standing project coordinator fits ongoing multi-thread work | 受边界约束 | Projects enforced daily thread cap: 500 new threads per day across projects; a conversational thread-count request is a preference, not a hard cap | official-public-docs |
+| Projects: when a standing project coordinator fits ongoing multi-thread work | 受边界约束 | Projects plan, surface and provider boundary: Pro/Max/Ultra beta; claude.ai/code, desktop and mobile; unavailable in CLI, VS Code, JetBrains, Bedrock, Vertex and Foundry | official-public-docs |
+| Projects: when a standing project coordinator fits ongoing multi-thread work | 受边界约束 | Projects single-user ownership: project cannot be shared; thread fixed to its origin project; projects cannot merge; local started session cannot be added directly | official-public-docs |
+| Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads | 受边界约束 | Project cloud thread sandbox: pauses between turns; on resume failure it continues from a fresh clone and uncommitted changes may be lost | official-public-docs |
+| Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads | 集成 | Project usage-limit auto-continue: thread or conversation resumes on quota reset by default; the project-wide General setting can disable it | official-public-docs |
+| Project model and context management: model choice delegated with context budget handling | 集成 | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | official-public-docs |
+| Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | 依赖 | Claude Model / Managed Model Channel | official-public-docs |
 
 ## 边界规则
 
