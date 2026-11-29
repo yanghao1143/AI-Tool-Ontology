@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5177** 个实例、**10533** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5179** 个实例、**10543** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4206,6 +4206,7 @@
 | skill_frontmatter_display_text_sanitization | Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号 | official-public-docs-derived | Official Skills documentation: Claude Code sanitizes display text supplied by a synced skill, such as its description. Control characters are removed; in Claude-facing text such as the description, angle brackets are escaped so the text cannot imitate Claude Code's internal formatting. Boundary: this records the public sanitization behavior only, not any internal parser or renderer implementation. |
 | skill_frontmatter_yaml_parse_coercion_rules | Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | official-public-docs-derived | Official Skills documentation: a frontmatter field name must match the documented table exactly; an unrecognized field is ignored without reporting an error. Boolean fields accept yes, no, on, off, 1 and 0 in any letter case, in addition to true and false. If the YAML between the opening and closing markers does not parse, the skill still loads with no fields set. Boundary: public parsing rules only; no internal parser code or algorithm detail is recorded. |
 | skill_frontmatter_inert_spec_fields_metadata_map | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | official-public-docs-derived | Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields. |
+| entry_2_1_332_synced_account_skills_folder_local_write_not_persisted | 同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存 | official-public-docs-derived | 官方 changelog：写入或编辑同步到 claude.ai 的 account-skills 文件夹内文件时，工具结果会说明该改动没有保存到账号，并给出保存到账号的路径。边界：本地文件系统改动不等于账号侧同步持久化；账号技能同步、组织开关与权限规则仍是独立边界。 |
 
 ## Surface
 
@@ -15260,6 +15261,16 @@
 | Eval MCP mock controls: expect guards input, error:true returns a tool error, type:agent answers through the judge model under a four-times-max-turns shared budget | 集成 | Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state | mock assertions share the repeatable case fixture model |
 | Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server | 集成 | Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant | real-server flags determine which mocked substitute servers are bypassed |
 | Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server | 依赖 | claude plugin eval 插件评测套件运行 | real-server flags are command options of the plugin eval runner |
+| 同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存 | 集成 | claude.ai 同步技能在菜单中按短名显示 | result note appears alongside claude.ai synced skill presentation |
+| 同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存 | 依赖 | Edit 定向编辑工具 | Edit result reports account-sync persistence boundary |
+| 同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存 | 依赖 | Write 文件创建/覆盖工具 | Write result reports account-sync persistence boundary |
+| 定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认 | 依赖 | /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 | approval boundary applies to scheduled and Run now routine runs |
+| 定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认 | 受边界约束 | Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge | editable republish stays within artifact viewer/editor role and republish conflict rules |
+| 定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认 | 集成 | Artifact 制品发布工具 | routine run saves and republishes the artifact page through the Artifact tool |
+| VS Code Hooks 对话框（命令菜单查看/增删 Hooks） | 集成 | Hooks 生命周期钩子 | dialog exposes lifecycle hooks registered across settings sources |
+| VS Code Hooks 对话框（命令菜单查看/增删 Hooks） | 依赖 | VS Code / Cursor 扩展 | Hooks dialog is a VS Code command-menu surface |
+| Skill | 归类为 | 同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存 | TBox class membership edge |
+| PermissionBoundary | 归类为 | 定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认 | TBox class membership edge |
 
 ## 边界规则
 

@@ -72575,6 +72575,34 @@
         "topic": "plugin-eval-real-mcp-servers",
         "boundary": "flag semantics, process execution context and tool-grant requirement; production server credentials stay outside the ontology"
       }
+    },
+    {
+      "id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "class": "Skill",
+      "label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 changelog：写入或编辑同步到 claude.ai 的 account-skills 文件夹内文件时，工具结果会说明该改动没有保存到账号，并给出保存到账号的路径。边界：本地文件系统改动不等于账号侧同步持久化；账号技能同步、组织开关与权限规则仍是独立边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "topic": "synced-account-skills-folder-write-edit-result",
+        "boundary": "Local filesystem edit does not imply claude.ai account persistence; account sync scope and permissions remain separate."
+      }
+    },
+    {
+      "id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "class": "PermissionBoundary",
+      "label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 changelog：scheduled 与 Run now 的例行任务可把数据保存到一个可编辑 Artifact 并重新发布该页面，无需再次询问；公开 Artifact、首次发布和删除仍会请求确认。边界：免询问只适用于例行任务上下文中的可编辑复用/重发布，不覆盖公开共享、首次发布或删除动作。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "topic": "routine-editable-artifact-republish-approval-boundary",
+        "boundary": "No-ask scope applies to editable artifact reuse/republish in a routine run; public sharing, first publish and deletion still require approval."
+      }
     }
   ],
   "relations": [
@@ -167386,6 +167414,96 @@
       "target_id": "feat_plugin_eval",
       "target_label": "claude plugin eval 插件评测套件运行",
       "channel_or_note": "real-server flags are command options of the plugin eval runner"
+    },
+    {
+      "source_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "source_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "improve_synced_skill_short_name_menu_display",
+      "target_label": "claude.ai 同步技能在菜单中按短名显示",
+      "channel_or_note": "result note appears alongside claude.ai synced skill presentation"
+    },
+    {
+      "source_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "source_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "tool_edit",
+      "target_label": "Edit 定向编辑工具",
+      "channel_or_note": "Edit result reports account-sync persistence boundary"
+    },
+    {
+      "source_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "source_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "tool_write",
+      "target_label": "Write 文件创建/覆盖工具",
+      "channel_or_note": "Write result reports account-sync persistence boundary"
+    },
+    {
+      "source_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "source_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "doc_routine_run_now_manage_list_update_cli",
+      "target_label": "/schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关",
+      "channel_or_note": "approval boundary applies to scheduled and Run now routine runs"
+    },
+    {
+      "source_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "source_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "doc_artifact_viewer_editor_role_and_conflict_republish",
+      "target_label": "Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge",
+      "channel_or_note": "editable republish stays within artifact viewer/editor role and republish conflict rules"
+    },
+    {
+      "source_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "source_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "channel_or_note": "routine run saves and republishes the artifact page through the Artifact tool"
+    },
+    {
+      "source_id": "feat_vscode_hooks_dialog",
+      "source_label": "VS Code Hooks 对话框（命令菜单查看/增删 Hooks）",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "hook_lifecycle",
+      "target_label": "Hooks 生命周期钩子",
+      "channel_or_note": "dialog exposes lifecycle hooks registered across settings sources"
+    },
+    {
+      "source_id": "feat_vscode_hooks_dialog",
+      "source_label": "VS Code Hooks 对话框（命令菜单查看/增删 Hooks）",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "Hooks dialog is a VS Code command-menu surface"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "target_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "channel_or_note": "TBox class membership edge"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "target_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "channel_or_note": "TBox class membership edge"
     }
   ],
   "instance_relations": [
@@ -262197,6 +262315,96 @@
       "target_id": "feat_plugin_eval",
       "target_label": "claude plugin eval 插件评测套件运行",
       "channel_or_note": "real-server flags are command options of the plugin eval runner"
+    },
+    {
+      "source_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "source_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "improve_synced_skill_short_name_menu_display",
+      "target_label": "claude.ai 同步技能在菜单中按短名显示",
+      "channel_or_note": "result note appears alongside claude.ai synced skill presentation"
+    },
+    {
+      "source_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "source_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "tool_edit",
+      "target_label": "Edit 定向编辑工具",
+      "channel_or_note": "Edit result reports account-sync persistence boundary"
+    },
+    {
+      "source_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "source_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "tool_write",
+      "target_label": "Write 文件创建/覆盖工具",
+      "channel_or_note": "Write result reports account-sync persistence boundary"
+    },
+    {
+      "source_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "source_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "doc_routine_run_now_manage_list_update_cli",
+      "target_label": "/schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关",
+      "channel_or_note": "approval boundary applies to scheduled and Run now routine runs"
+    },
+    {
+      "source_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "source_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "doc_artifact_viewer_editor_role_and_conflict_republish",
+      "target_label": "Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge",
+      "channel_or_note": "editable republish stays within artifact viewer/editor role and republish conflict rules"
+    },
+    {
+      "source_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "source_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "channel_or_note": "routine run saves and republishes the artifact page through the Artifact tool"
+    },
+    {
+      "source_id": "feat_vscode_hooks_dialog",
+      "source_label": "VS Code Hooks 对话框（命令菜单查看/增删 Hooks）",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "hook_lifecycle",
+      "target_label": "Hooks 生命周期钩子",
+      "channel_or_note": "dialog exposes lifecycle hooks registered across settings sources"
+    },
+    {
+      "source_id": "feat_vscode_hooks_dialog",
+      "source_label": "VS Code Hooks 对话框（命令菜单查看/增删 Hooks）",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "Hooks dialog is a VS Code command-menu surface"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "target_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "channel_or_note": "TBox class membership edge"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_routine_editable_artifact_republish_without_ask",
+      "target_label": "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认",
+      "channel_or_note": "TBox class membership edge"
     }
   ],
   "derived_relations": [
@@ -268912,17 +269120,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5177,
-    "relations": 10533,
+    "instances": 5179,
+    "relations": 10543,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10019,
+    "warnings": 10031,
     "duplicate_relations": 0,
     "derived_relations": 553,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10019
+  "reasoner_warning_count": 10031
 }

@@ -7601,15 +7601,6 @@ cc:doc_routine_repo_branch_permission_boundary a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_routine_github_trigger ;
     cc:source "https://code.claude.com/docs/en/routines" .
 
-cc:doc_routine_run_now_manage_list_update_cli a cc:CIIntegration ;
-    rdfs:label "/schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关" ;
-    rdfs:comment "/schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关" ;
-    cc:attribute_channel_or_note "定时任务管理命令依附触发体系" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_routine_schedule_trigger ;
-    cc:source "https://code.claude.com/docs/en/routines.md" .
-
 cc:doc_routine_usage_limits_subscription_consumption a cc:Capability ;
     rdfs:label "定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制" ;
     rdfs:comment "定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制" ;
@@ -20292,6 +20283,20 @@ cc:entry_2_1_332_rewind_point_large_tracked_file_freeze_fix a cc:Session ;
     cc:rel_integrates_with cc:checkpoint_rewind_actions ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_routine_editable_artifact_republish_without_ask a cc:PermissionBoundary ;
+    rdfs:label "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认" ;
+    rdfs:comment "官方 changelog：scheduled 与 Run now 的例行任务可把数据保存到一个可编辑 Artifact 并重新发布该页面，无需再次询问；公开 Artifact、首次发布和删除仍会请求确认。边界：免询问只适用于例行任务上下文中的可编辑复用/重发布，不覆盖公开共享、首次发布或删除动作。" ;
+    cc:attribute_boundary "No-ask scope applies to editable artifact reuse/republish in a routine run; public sharing, first publish and deletion still require approval." ;
+    cc:attribute_topic "routine-editable-artifact-republish-approval-boundary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "editable republish stays within artifact viewer/editor role and republish conflict rules" ;
+    cc:note_depends_on "approval boundary applies to scheduled and Run now routine runs" ;
+    cc:note_integrates_with "routine run saves and republishes the artifact page through the Artifact tool" ;
+    cc:rel_constrained_by cc:doc_artifact_viewer_editor_role_and_conflict_republish ;
+    cc:rel_depends_on cc:doc_routine_run_now_manage_list_update_cli ;
+    cc:rel_integrates_with cc:tool_artifact ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_332_runner_configure_git_hung_git_version_path a cc:CIIntegration ;
     rdfs:label "2.1.332 runner --configure-git no longer reports a hung git --version as missing from PATH" ;
     rdfs:comment "Official changelog 2.1.332: the self-hosted runner's --configure-git option no longer sometimes reports a hung git --version as a git executable that is not on PATH. This records the runner Git startup check boundary; it does not reproduce runner internal implementation details." ;
@@ -20685,6 +20690,20 @@ cc:entry_2_1_332_subagent_final_missing_usage_not_failed a cc:Capability ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:note_integrates_with "final reply metadata delivery" ;
     cc:rel_integrates_with cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted a cc:Skill ;
+    rdfs:label "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存" ;
+    rdfs:comment "官方 changelog：写入或编辑同步到 claude.ai 的 account-skills 文件夹内文件时，工具结果会说明该改动没有保存到账号，并给出保存到账号的路径。边界：本地文件系统改动不等于账号侧同步持久化；账号技能同步、组织开关与权限规则仍是独立边界。" ;
+    cc:attribute_boundary "Local filesystem edit does not imply claude.ai account persistence; account sync scope and permissions remain separate." ;
+    cc:attribute_topic "synced-account-skills-folder-write-edit-result" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Edit result reports account-sync persistence boundary",
+        "Write result reports account-sync persistence boundary" ;
+    cc:note_integrates_with "result note appears alongside claude.ai synced skill presentation" ;
+    cc:rel_depends_on cc:tool_edit,
+        cc:tool_write ;
+    cc:rel_integrates_with cc:improve_synced_skill_short_name_menu_display ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_synced_skills_org_disabled_trash a cc:Capability ;
@@ -25173,8 +25192,12 @@ cc:feat_vscode_hooks_dialog a cc:Surface ;
     rdfs:label "VS Code Hooks 对话框（命令菜单查看/增删 Hooks）" ;
     rdfs:comment "VS Code 命令菜单中的 Hooks 对话框：查看并在用户、项目、本地设置中添加、编辑、移除 Hooks；托管、插件与会话 Hooks 保持只读。" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:surface_vscode ;
+    cc:note_depends_on "Hooks dialog is a VS Code command-menu surface" ;
+    cc:note_integrates_with "",
+        "dialog exposes lifecycle hooks registered across settings sources" ;
+    cc:rel_depends_on cc:surface_vscode ;
+    cc:rel_integrates_with cc:hook_lifecycle,
+        cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/settings" .
 
@@ -30021,16 +30044,6 @@ cc:improve_subagent_auto_mode_end_on_report_handback a cc:CodingAgent ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:tool_agent_message ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:improve_synced_skill_short_name_menu_display a cc:Capability ;
-    rdfs:label "claude.ai 同步技能在菜单中按短名显示" ;
-    rdfs:comment "当没有其他命令占用短名时，/、/skills、/context 与 /plugin 已安装列表原先显示 anthropic-skills:<name> 前缀；改进后按 claude.ai 同步技能的短名展示。" ;
-    cc:attribute_area "skill-menu-display" ;
-    cc:attribute_source "claude.ai" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_list_skills ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:improve_verify_skill_run_before_commit_except_docs_tests a cc:Skill ;
@@ -36191,17 +36204,6 @@ cc:doc_artifact_provider_organization_policy_availability_boundary a cc:Permissi
     cc:rel_constrained_by cc:tool_artifact ;
     cc:source "https://code.claude.com/docs/en/artifacts.md" .
 
-cc:doc_artifact_viewer_editor_role_and_conflict_republish a cc:PermissionBoundary ;
-    rdfs:label "Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge" ;
-    rdfs:comment "Official Artifacts documentation: shared recipients are viewers by default and see published versions without editing. Team and Enterprise shares may promote a person to editor; an editor updates via URL or /artifacts attachment. If Claude holds an older copy when an editor publishes, that stale publish is refused and changes merge onto the newer version." ;
-    cc:attribute_conflict_rule "refuse older-copy publish; merge onto newer version" ;
-    cc:attribute_default_role "viewer" ;
-    cc:attribute_editor_plans "['Team', 'Enterprise']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_artifact_private_interactive_web_page ;
-    cc:source "https://code.claude.com/docs/en/artifacts" .
-
 cc:doc_artifact_viewer_sandbox_origin_allowlist a cc:SecurityBoundary ;
     rdfs:label "Artifact viewer sandboxed *.claudeusercontent.com origin and outbound allowlist boundary" ;
     rdfs:comment "查看器在沙箱化 *.claudeusercontent.com 来源加载制品；组织出站网络限制时需将该域名加入允许清单，字体请求可选访问 fonts.googleapis.com 与 fonts.gstatic.com。" ;
@@ -37883,6 +37885,15 @@ cc:doc_routine_prompt_repo_connector_saved_configuration a cc:Capability ;
     cc:attribute_concept "saved scheduled task configuration" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/routines" .
+
+cc:doc_routine_run_now_manage_list_update_cli a cc:CIIntegration ;
+    rdfs:label "/schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关" ;
+    rdfs:comment "/schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关" ;
+    cc:attribute_channel_or_note "定时任务管理命令依附触发体系" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_routine_schedule_trigger ;
+    cc:source "https://code.claude.com/docs/en/routines.md" .
 
 cc:doc_runtime_error_reference_surface_scope a cc:Capability ;
     rdfs:label "Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog" ;
@@ -41704,6 +41715,16 @@ cc:improve_permission_prompt_oldest_first a cc:PermissionMode ;
     cc:rel_integrates_with cc:perm_rule_ask ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:improve_synced_skill_short_name_menu_display a cc:Capability ;
+    rdfs:label "claude.ai 同步技能在菜单中按短名显示" ;
+    rdfs:comment "当没有其他命令占用短名时，/、/skills、/context 与 /plugin 已安装列表原先显示 anthropic-skills:<name> 前缀；改进后按 claude.ai 同步技能的短名展示。" ;
+    cc:attribute_area "skill-menu-display" ;
+    cc:attribute_source "claude.ai" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_list_skills ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:improve_thinking_spinner_45_seconds_deep_in_thought a cc:Surface ;
     rdfs:label "长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up" ;
     rdfs:comment "长时间思考期间，加载指示器在 45 秒后显示 deep in thought；从输出 token 限制恢复时显示 picking the thought back up。" ;
@@ -44966,6 +44987,17 @@ cc:doc_agent_view_state_storage_files a cc:SecurityBoundary ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_daemon_status ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
+
+cc:doc_artifact_viewer_editor_role_and_conflict_republish a cc:PermissionBoundary ;
+    rdfs:label "Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge" ;
+    rdfs:comment "Official Artifacts documentation: shared recipients are viewers by default and see published versions without editing. Team and Enterprise shares may promote a person to editor; an editor updates via URL or /artifacts attachment. If Claude holds an older copy when an editor publishes, that stale publish is refused and changes merge onto the newer version." ;
+    cc:attribute_conflict_rule "refuse older-copy publish; merge onto newer version" ;
+    cc:attribute_default_role "viewer" ;
+    cc:attribute_editor_plans "['Team', 'Enterprise']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_artifact_private_interactive_web_page ;
+    cc:source "https://code.claude.com/docs/en/artifacts" .
 
 cc:doc_auth_credential_resolution_order a cc:Capability ;
     rdfs:label "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth" ;
@@ -48365,14 +48397,6 @@ cc:tool_bash_output_limits a cc:Capability ;
         cc:tool_bash,
         cc:tool_powershell .
 
-cc:tool_edit a cc:Tool ;
-    rdfs:label "Edit 定向编辑工具" ;
-    rdfs:comment "对已有文件做靶向片段编辑；文件修改类操作需审批，授权不持久化到仓库设置文件" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_multi_file_editing,
-        cc:fix_approved_edit_device_dev_null_symlink_ide_diff .
-
 cc:tool_mcp_wait a cc:Tool ;
     rdfs:label "WaitForMcpServers 等待 MCP 服务" ;
     rdfs:comment "等待后台仍在连接的 MCP Server；ToolSearch 启用时由 ToolSearch 承担等待" ;
@@ -48400,13 +48424,6 @@ cc:tool_task_output a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_task .
-
-cc:tool_write a cc:Tool ;
-    rdfs:label "Write 文件创建/覆盖工具" ;
-    rdfs:comment "创建或整体覆盖文件；文件修改类操作在手动模式下需审批，授权仅持续到会话结束" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_multi_file_editing .
 
 cc:wf_documentation a cc:Skill ;
     rdfs:label "工作流：文档补全与规范核对" ;
@@ -49125,6 +49142,14 @@ cc:tool_ask_user_question a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:tool_edit a cc:Tool ;
+    rdfs:label "Edit 定向编辑工具" ;
+    rdfs:comment "对已有文件做靶向片段编辑；文件修改类操作需审批，授权不持久化到仓库设置文件" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_multi_file_editing,
+        cc:fix_approved_edit_device_dev_null_symlink_ide_diff .
+
 cc:tool_list_skills a cc:Tool ;
     rdfs:label "ListSkills 技能列表工具" ;
     rdfs:comment "列出账号启用的技能；可用会话与 ListPlugins 相同" ;
@@ -49154,6 +49179,13 @@ cc:tool_web a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:cap_codebase_understanding ;
     cc:rel_integrates_with cc:entry_2_1_332_web_search_empty_duplicate_domain_list .
+
+cc:tool_write a cc:Tool ;
+    rdfs:label "Write 文件创建/覆盖工具" ;
+    rdfs:comment "创建或整体覆盖文件；文件修改类操作在手动模式下需审批，授权仅持续到会话结束" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_multi_file_editing .
 
 cc:vendor_aws_bedrock a cc:Vendor ;
     rdfs:label "Amazon Web Services · Bedrock / Nova" ;
@@ -51400,6 +51432,13 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
+cc:surface_desktop a cc:Surface ;
+    rdfs:label "桌面应用" ;
+    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
+
 cc:hook_lifecycle a cc:Capability ;
     rdfs:label "Hooks 生命周期钩子" ;
     rdfs:comment "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。" ;
@@ -51413,13 +51452,6 @@ cc:hook_lifecycle a cc:Capability ;
     cc:rel_integrates_with cc:entry_2_1_332_hook_missing_end_output_freeze_memory,
         cc:fix_hook_detail_screen_pronoun_label ;
     cc:source "https://code.claude.com/docs/en/hooks" .
-
-cc:surface_desktop a cc:Surface ;
-    rdfs:label "桌面应用" ;
-    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
 
 cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     rdfs:label "SessionStore external transcript adapter interface" ;
@@ -51751,6 +51783,20 @@ cc:MemoryFile a owl:Class ;
         cc:setting_pr_status_footer_enabled,
         cc:settings_state_dotclaude .
 
+cc:chan_remote_control a cc:Product ;
+    rdfs:label "Remote Control 跨设备会话遥控" ;
+    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "",
+        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
+    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
+        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
+        cc:claude_code_cli,
+        cc:entry_2_1_332_remote_control_compaction_idle_status,
+        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
+        cc:fix_remote_control_mac_idle_sleep_mid_turn,
+        cc:fix_remote_control_message_read_on_start_queued_resume .
+
 cc:surface_vscode a cc:Surface ;
     rdfs:label "VS Code / Cursor 扩展" ;
     rdfs:comment "编辑器内联 diff、@-mention、计划评审与会话历史" ;
@@ -51767,20 +51813,6 @@ cc:surface_vscode a cc:Surface ;
         cc:entry_2_1_281_vscode_python_extension_60s_startup_fallback,
         cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
         cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state .
-
-cc:chan_remote_control a cc:Product ;
-    rdfs:label "Remote Control 跨设备会话遥控" ;
-    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "",
-        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
-    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
-        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
-        cc:claude_code_cli,
-        cc:entry_2_1_332_remote_control_compaction_idle_status,
-        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
-        cc:fix_remote_control_mac_idle_sleep_mid_turn,
-        cc:fix_remote_control_message_read_on_start_queued_resume .
 
 cc:tool_artifact a cc:Tool ;
     rdfs:label "Artifact 制品发布工具" ;
@@ -52463,6 +52495,7 @@ cc:Skill a owl:Class ;
         cc:entry_2_1_332_computer_use_reserved_skill_name_mac,
         cc:entry_2_1_332_dictation_stop_on_send_or_interrupt,
         cc:entry_2_1_332_mcp_skills_server_prefix_menu,
+        cc:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted,
         cc:entry_2_1_332_verify_skill_runs_before_commit,
         cc:feat_commit_verify_skill_pre_commit,
         cc:fix_claude_ai_synced_skills_org_off_recoverable_trash,
@@ -53701,6 +53734,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_332_permissions_refuse_skipped_rule_with_reason,
         cc:entry_2_1_332_plan_mode_approval_fallback_no_safety_check,
         cc:entry_2_1_332_remote_control_trust_terminal_prompt,
+        cc:entry_2_1_332_routine_editable_artifact_republish_without_ask,
         cc:entry_2_1_332_safeguard_flagged_message_notice_explain_edit_retry,
         cc:entry_2_1_332_safeguard_forked_skill_workflow_narrower_prompt_retry,
         cc:entry_2_1_332_sandbox_excludedcommands_compound_match,
