@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5094** 个实例、**10292** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5095** 个实例、**10296** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2511,6 +2511,7 @@
 | entry_2_1_332_plan_usage_shared_machine_read | 本机编辑器窗口与非交互会话共享最近一分钟用量读取 | official-public-changelog-entry | 官方 changelog 2.1.332：同一台机器上的编辑器窗口与非交互会话共享最近一分钟内完成的一次 plan-usage 读取，避免各自重复调用用量端点；不跨机器共享用量数据。 |
 | doc_mcp_desktop_config_import_cli | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | official-doc-derived | 官方 MCP Quickstart：CLI 提供 add-from-claude-desktop 入口，用于把 Claude Desktop 配置中的 MCP 服务器引入 Claude Code。该命令属于 CLI MCP 注册通道，与 claude.ai 账号连接器、项目级 .mcp.json 配置文件分属不同来源；条目不记录桌面配置中的服务器密钥或令牌。 |
 | doc_subagent_model_inherit_field | model: inherit：子代理模型继承字段 | official-doc-derived | 官方子代理文档：子代理 model 字段取 inherit，或省略 model 字段时，跟随主会话模型；嵌套子代理则跟随派生它的子代理模型。该继承字段区别于显式模型别名、完整模型 ID 以及跨提供商家族别名解析；条目只记录公开字段语义与边界。 |
+| doc_setup_custom_launcher_version_retention | 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 | official-doc-derived | macOS/Linux 原生安装器把 `~/.local/bin/claude` 管理为指向 `~/.local/share/claude/versions/` 的符号链接；用户替换为自有脚本后，该脚本在自动更新与 `claude update` 后仍保留。安装器无法判断启动器需要哪个版本，因此磁盘保留全部已安装版本；`claude doctor` 会报告启动器并非原生安装器创建。恢复托管启动器需替换为指向某个已安装版本的符号链接。条目只记录公开启动器生命周期，不记录内部二进制权限或源码实现。 |
 
 ## 安全与许可边界
 
@@ -14955,6 +14956,10 @@
 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | 集成 | Model Context Protocol (MCP) | 导入后的服务器经 MCP 协议通道接入 Claude Code |
 | model: inherit：子代理模型继承字段 | 集成 | 子代理定义（prompt/frontmatter 字段集） | model: inherit 作为子代理定义的公开字段挂接子代理定义锚点 |
 | model: inherit：子代理模型继承字段 | 集成 | Subagent model alias family and unknown-family resolution | 继承字段与模型别名/家族解析记录相邻，区分继承跟随与显式别名解析 |
+| 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 | 集成 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | official setup documentation |
+| 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 | 集成 | autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | official setup documentation |
+| autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | 受边界约束 | Managed settings non-editable deployment source boundary | managed settings enforce an organization-wide release channel |
+| class:Capability | 归类为 | 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 |  |
 
 ## 边界规则
 

@@ -9756,6 +9756,21 @@ cc:doc_setup_alpine_musl_runtime_dependency a cc:Capability ;
         cc:install_linux_pkg_manager ;
     cc:source "https://code.claude.com/docs/en/setup" .
 
+cc:doc_setup_custom_launcher_version_retention a cc:Capability ;
+    rdfs:label "自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界" ;
+    rdfs:comment "macOS/Linux 原生安装器把 `~/.local/bin/claude` 管理为指向 `~/.local/share/claude/versions/` 的符号链接；用户替换为自有脚本后，该脚本在自动更新与 `claude update` 后仍保留。安装器无法判断启动器需要哪个版本，因此磁盘保留全部已安装版本；`claude doctor` 会报告启动器并非原生安装器创建。恢复托管启动器需替换为指向某个已安装版本的符号链接。条目只记录公开启动器生命周期，不记录内部二进制权限或源码实现。" ;
+    cc:attribute_custom_launcher_behavior "用户自有脚本在自动更新与 claude update 后保留" ;
+    cc:attribute_doctor_warning "claude doctor 报告启动器不是原生安装器创建" ;
+    cc:attribute_managed_launcher "~/.local/bin/claude 指向 ~/.local/share/claude/versions/ 的符号链接" ;
+    cc:attribute_platforms "['macOS', 'Linux']" ;
+    cc:attribute_restore "用指向已安装版本的符号链接替换自定义启动器" ;
+    cc:attribute_version_retention "安装器无法判断启动器目标版本，保留磁盘上全部已安装版本" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official setup documentation" ;
+    cc:rel_integrates_with cc:install_native_script,
+        cc:setting_auto_updates_channel ;
+    cc:source "https://code.claude.com/docs/en/setup" .
+
 cc:doc_setup_uninstall_and_config_removal_paths a cc:Capability ;
     rdfs:label "原生安装、包管理器与 npm 卸载及配置文件移除路径" ;
     rdfs:comment "卸载覆盖原生安装、Homebrew、WinGet、apt/dnf/apk 与 npm 路径；文档另列移除配置文件步骤。条目只记录公开安装卸载渠道，不记录内部文件权限实现。" ;
@@ -43049,17 +43064,6 @@ cc:setting_auto_compact_enabled a cc:Session ;
     cc:rel_integrates_with cc:doc_context_window_automatic_compaction_before_limit ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
-cc:setting_auto_updates_channel a cc:Capability ;
-    rdfs:label "autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道" ;
-    rdfs:comment "Selects stable or latest release channel for background auto-updates and `claude update`; stable skips recent major-regression releases." ;
-    cc:attribute_boundary_note "Release-channel preference; CLI binary and model service remain proprietary." ;
-    cc:attribute_channel "official settings reference" ;
-    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
-    cc:licenseStatus "public-documentation-setting-no-source-code" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_precedence ;
-    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
-
 cc:setting_ax_screen_reader a cc:Surface ;
     rdfs:label "axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active" ;
     rdfs:comment "Official settings-reference: axScreenReader renders flat text without decorative borders or animations; screen-reader mode uses the classic renderer, so tui has no effect while active, and attached background sessions still render fullscreen. Scope and available values follow the official reference." ;
@@ -46018,6 +46022,19 @@ cc:setting_attribution_commit a cc:Capability ;
     cc:rel_integrates_with cc:cap_git_workflow ;
     cc:source "cap_git_workflow" .
 
+cc:setting_auto_updates_channel a cc:Capability ;
+    rdfs:label "autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道" ;
+    rdfs:comment "Selects stable or latest release channel for background auto-updates and `claude update`; stable skips recent major-regression releases." ;
+    cc:attribute_boundary_note "Release-channel preference; CLI binary and model service remain proprietary." ;
+    cc:attribute_channel "official settings reference" ;
+    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
+    cc:licenseStatus "public-documentation-setting-no-source-code" ;
+    cc:note_constrained_by "managed settings enforce an organization-wide release channel" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:settings_managed_non_editable_source ;
+    cc:rel_integrates_with cc:settings_precedence ;
+    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
+
 cc:setting_chrome_mcp_allow a cc:PermissionMode ;
     rdfs:label "allowClaudeInChromeWithManagedMcp 托管 MCP 下允许 Chrome 运行" ;
     rdfs:comment "托管设置：允许 claude --chrome 与独占 managed-mcp.json 并存；Chrome 被阻断时错误信息命名该设置；2.1.282 新增" ;
@@ -48872,13 +48889,6 @@ cc:glossary_cloud_session a cc:Session ;
         cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
-cc:install_native_script a cc:RepositoryArtifact ;
-    rdfs:label "原生安装脚本（install.sh / install.ps1 / install.cmd）" ;
-    rdfs:comment "官方推荐安装渠道；macOS/Linux/WSL 用 curl 脚本，Windows PowerShell 与 CMD 分别提供脚本；安装完成后 claude --version 校验" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:surface_terminal_cli .
-
 cc:model_qwen3_open_weights a cc:ModelService ;
     rdfs:label "Qwen3 Open-Weight Model Series" ;
     rdfs:comment "Qwen3 开源权重系列含 6 个 dense 模型（0.6B/1.7B/4B/8B/14B/32B）与 2 个 MoE 模型（30B-A3B、235B-A22B），混合思考/非思考模式，支持工具调用、MCP 与编码/智能体任务；与 DashScope 托管 API 服务分开建模。" ;
@@ -48933,25 +48943,6 @@ cc:set_model_picker a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:model_service_claude .
-
-cc:settings_managed_non_editable_source a cc:PermissionBoundary ;
-    rdfs:label "Managed settings non-editable deployment source boundary" ;
-    rdfs:comment "托管设置由组织部署，用户不创建或编辑；可来自 managed-settings.json、MDM 策略或服务器托管设置。" ;
-    cc:attribute_ingestion_phase "30-minute cron increment" ;
-    cc:attribute_source_kind "official-doc" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_managed_invalid_payload_salvage_boundary,
-        cc:doc_managed_only_settings_scope,
-        cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
-        cc:doc_managed_settings_owner_access_control,
-        cc:doc_managed_source_per_key_exceptions,
-        cc:fix_managed_settings_unreadable_warn_without_policy,
-        cc:settings_managed ;
-    cc:rel_integrates_with cc:doc_managed_settings_audit_event_fields,
-        cc:improvement_startup_refusal_force_login_named_credential ;
-    cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:team_lead a cc:Capability ;
     rdfs:label "Team lead 团队主会话（协调者）" ;
@@ -49080,6 +49071,13 @@ cc:env_disable_feedback_command a cc:Capability ;
     cc:rel_integrates_with cc:tool_send_feedback ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:install_native_script a cc:RepositoryArtifact ;
+    rdfs:label "原生安装脚本（install.sh / install.ps1 / install.cmd）" ;
+    rdfs:comment "官方推荐安装渠道；macOS/Linux/WSL 用 curl 脚本，Windows PowerShell 与 CMD 分别提供脚本；安装完成后 claude --version 校验" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:surface_terminal_cli .
+
 cc:perm_auto a cc:PermissionMode ;
     rdfs:label "自动分类模式 Auto" ;
     rdfs:comment "分类器替代用户决定多数权限提示；PermissionDenied 可经 retry 标记允许重试" ;
@@ -49128,6 +49126,25 @@ cc:sdk_stream_response a cc:AgentSDK ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:agent_sdk_python,
         cc:agent_sdk_typescript .
+
+cc:settings_managed_non_editable_source a cc:PermissionBoundary ;
+    rdfs:label "Managed settings non-editable deployment source boundary" ;
+    rdfs:comment "托管设置由组织部署，用户不创建或编辑；可来自 managed-settings.json、MDM 策略或服务器托管设置。" ;
+    cc:attribute_ingestion_phase "30-minute cron increment" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_managed_invalid_payload_salvage_boundary,
+        cc:doc_managed_only_settings_scope,
+        cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
+        cc:doc_managed_settings_owner_access_control,
+        cc:doc_managed_source_per_key_exceptions,
+        cc:fix_managed_settings_unreadable_warn_without_policy,
+        cc:settings_managed ;
+    cc:rel_integrates_with cc:doc_managed_settings_audit_event_fields,
+        cc:improvement_startup_refusal_force_login_named_credential ;
+    cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:team_task_list a cc:Capability ;
     rdfs:label "共享任务列表（pending/in-progress/completed/依赖阻塞）" ;
@@ -54288,6 +54305,7 @@ cc:Capability a owl:Class ;
         cc:doc_settings_precedence_single_value_highest_lists_merge,
         cc:doc_settings_scope_files_comparison,
         cc:doc_setup_alpine_musl_runtime_dependency,
+        cc:doc_setup_custom_launcher_version_retention,
         cc:doc_setup_system_requirements,
         cc:doc_setup_uninstall_and_config_removal_paths,
         cc:doc_ship_skilloverrides_managed_disable_keys,

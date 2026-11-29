@@ -5115,6 +5115,7 @@
 | doc_hook_defer_tool_call_later_semantics | HookEvent | Defer a tool call for later：延迟工具调用决策语义 | official-doc-derived | 官方 Hooks 文档：defer 决策把工具调用推迟到后续处理。交互式会话中该结果仅记录警告并被忽略；多个工具调用同时运行时，defer 同样带警告被忽略，工具回到普通权限流程继续执行。条目只记录公开决策行为与降级边界，不收录排队调度内部实现。 |
 | doc_mcp_desktop_config_import_cli | 核心能力 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | official-doc-derived | 官方 MCP Quickstart：CLI 提供 add-from-claude-desktop 入口，用于把 Claude Desktop 配置中的 MCP 服务器引入 Claude Code。该命令属于 CLI MCP 注册通道，与 claude.ai 账号连接器、项目级 .mcp.json 配置文件分属不同来源；条目不记录桌面配置中的服务器密钥或令牌。 |
 | doc_subagent_model_inherit_field | 核心能力 | model: inherit：子代理模型继承字段 | official-doc-derived | 官方子代理文档：子代理 model 字段取 inherit，或省略 model 字段时，跟随主会话模型；嵌套子代理则跟随派生它的子代理模型。该继承字段区别于显式模型别名、完整模型 ID 以及跨提供商家族别名解析；条目只记录公开字段语义与边界。 |
+| doc_setup_custom_launcher_version_retention | 核心能力 | 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 | official-doc-derived | macOS/Linux 原生安装器把 `~/.local/bin/claude` 管理为指向 `~/.local/share/claude/versions/` 的符号链接；用户替换为自有脚本后，该脚本在自动更新与 `claude update` 后仍保留。安装器无法判断启动器需要哪个版本，因此磁盘保留全部已安装版本；`claude doctor` 会报告启动器并非原生安装器创建。恢复托管启动器需替换为指向某个已安装版本的符号链接。条目只记录公开启动器生命周期，不记录内部二进制权限或源码实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15412,6 +15413,10 @@
 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | 集成 | Model Context Protocol (MCP) | 导入后的服务器经 MCP 协议通道接入 Claude Code |
 | model: inherit：子代理模型继承字段 | 集成 | 子代理定义（prompt/frontmatter 字段集） | model: inherit 作为子代理定义的公开字段挂接子代理定义锚点 |
 | model: inherit：子代理模型继承字段 | 集成 | Subagent model alias family and unknown-family resolution | 继承字段与模型别名/家族解析记录相邻，区分继承跟随与显式别名解析 |
+| 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 | 集成 | 原生安装脚本（install.sh / install.ps1 / install.cmd） | official setup documentation |
+| 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 | 集成 | autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | official setup documentation |
+| autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 | 受边界约束 | Managed settings non-editable deployment source boundary | managed settings enforce an organization-wide release channel |
+| class:Capability | instance_of | 自定义启动器：版本脚本保留、全版本留存与 doctor 告警边界 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
