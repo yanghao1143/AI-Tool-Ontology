@@ -16148,6 +16148,16 @@ cc:entry_2_1_332_bedrock_subagent_profile_region a cc:ModelService ;
     cc:rel_depends_on cc:sa_general ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day a cc:Capability ;
+    rdfs:label "Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查" ;
+    rdfs:comment "Bedrock 与 Vertex 启动时检查到账号不可用的模型会被记住约一天，避免每次启动重复检查；仅记录缓存行为与时效边界，不收录凭据或内部模型目录。" ;
+    cc:attribute_topic "changelog entry" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "官方 changelog：Bedrock/Vertex 启动模型可用性检查与回退同属提供商模型选择链路" ;
+    cc:rel_integrates_with cc:improve_bedrock_vertex_switch_older_available_model_same_tier ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_332_bug_feedback_native_cursor_fix a cc:Capability ;
     rdfs:label "/bug and /feedback description field shows the cursor when the terminal's native cursor is enabled" ;
     rdfs:comment "Official changelog: the /bug and /feedback description field previously showed no cursor when the terminal's native cursor was enabled; this is fixed. The entry hangs off the existing send-feedback anchor and records the UI fix." ;
@@ -16771,6 +16781,19 @@ cc:entry_2_1_332_declined_permission_tool_call_summary_count a cc:Capability ;
     cc:licenseStatus "official-changelog-documented" ;
     cc:note_integrates_with "declined permission tool-call count" ;
     cc:rel_integrates_with cc:tool_agent_message ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_default_1m_context_window_providers a cc:Capability ;
+    rdfs:label "Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K" ;
+    rdfs:comment "Opus 4.7+ 及 Fable 在 Bedrock、Vertex、Foundry 与 Claude 应用网关默认使用 1M 上下文窗口，不带 [1m] 后缀；设置 CLAUDE_CODE_DISABLE_1M_CONTEXT=1 可保留 200K。仅记录窗口默认值与开关边界，不推断模型服务内部配额。" ;
+    cc:attribute_env_var "CLAUDE_CODE_DISABLE_1M_CONTEXT" ;
+    cc:attribute_topic "changelog entry" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "官方 changelog：Bedrock / Vertex / Foundry 第三方提供商",
+        "官方 changelog：默认 1M 窗口覆盖托管 Claude 模型通道" ;
+    cc:rel_integrates_with cc:feat_third_party_provider,
+        cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_design_system_readme_files_to_load a cc:Capability ;
@@ -19816,6 +19839,28 @@ cc:entry_2_1_332_ultrareview_post_direct_comment a cc:CIIntegration ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cli_cmd_ultrareview ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_ultrareview_post_direct_pr_comment a cc:CIIntegration ;
+    rdfs:label "/ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话" ;
+    rdfs:comment "UltraReview --post 在发现结果到达时直接发布拉取请求评论并输出评论链接，不再启动第二个云会话执行发帖；记录命令行为边界，不推断云端任务内部实现。" ;
+    cc:attribute_topic "changelog entry" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_exposes "官方 changelog：--post 直接发布 PR 评论" ;
+    cc:note_integrates_with "官方 changelog：/ultrareview --post 命令行为" ;
+    cc:rel_exposes cc:ci_code_review_service ;
+    cc:rel_integrates_with cc:cli_cmd_ultrareview ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout a cc:SecurityBoundary ;
+    rdfs:label "UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明" ;
+    rdfs:comment "macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。" ;
+    cc:attribute_topic "changelog entry" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "官方 changelog：本地 checkout 上传范围与符号引用拒绝条件" ;
+    cc:rel_integrates_with cc:cli_cmd_ultrareview ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_unavailable_default_model_fallback_older a cc:ModelService ;
@@ -39788,19 +39833,6 @@ cc:hook_worktree_remove a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_exit_worktree .
 
-cc:improve_bedrock_vertex_switch_older_available_model_same_tier a cc:ModelService ;
-    rdfs:label "Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型" ;
-    rdfs:comment "管理员移除默认模型访问权限时，Bedrock 与 Vertex AI 会话原先会失败；改进后切换到同档位仍可用的旧模型，会话标题与摘要随该回退一起回退。" ;
-    cc:attribute_area "model-fallback" ;
-    cc:attribute_fallback "same-tier-available-model" ;
-    cc:attribute_providers "['Bedrock', 'Vertex AI']" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_integrates_with cc:feat_third_party_provider ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:improve_permission_prompt_oldest_first a cc:PermissionMode ;
     rdfs:label "等待中的权限提示按最早优先展示，倒计时提示仍置顶" ;
     rdfs:comment "2.1.289 改进：等待中的权限提示按最早请求优先排列，新提示不再覆盖正在阅读的旧提示；带倒计时的提示仍保持打开在顶部。边界：仅调整提示队列展示顺序，不改变 allow/ask/deny 规则求值或审批结果。" ;
@@ -43792,6 +43824,19 @@ cc:hook_stop a cc:HookEvent ;
     cc:rel_exposes cc:env_stop_hook_block_cap ;
     cc:rel_integrates_with cc:hook_lifecycle .
 
+cc:improve_bedrock_vertex_switch_older_available_model_same_tier a cc:ModelService ;
+    rdfs:label "Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型" ;
+    rdfs:comment "管理员移除默认模型访问权限时，Bedrock 与 Vertex AI 会话原先会失败；改进后切换到同档位仍可用的旧模型，会话标题与摘要随该回退一起回退。" ;
+    cc:attribute_area "model-fallback" ;
+    cc:attribute_fallback "same-tier-available-model" ;
+    cc:attribute_providers "['Bedrock', 'Vertex AI']" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_integrates_with cc:feat_third_party_provider ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:mcp_code_as_server a cc:Capability ;
     rdfs:label "claude mcp serve 将 Claude Code 自身作为 MCP Server" ;
     rdfs:comment "claude mcp serve 以 stdio MCP 服务对外暴露，供其他应用（如 Claude Desktop）连接；启动后静默等待客户端连接" ;
@@ -47084,15 +47129,6 @@ cc:cli_cmd_doctor a cc:Capability ;
     cc:rel_integrates_with cc:cfg_precedence_stack,
         cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard .
 
-cc:cli_cmd_ultrareview a cc:Capability ;
-    rdfs:label "claude ultrareview 非交互代码审查" ;
-    rdfs:comment "非交互运行 ultrareview；发现打印到 stdout，成功退出 0 失败 1；--json 原始载荷，--timeout 覆盖默认 45 分钟，--post 把结论发到 PR" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:remove_browser_link_ultrareview ;
-    cc:rel_integrates_with cc:wf_pull_request .
-
 cc:ctx_compact_clear a cc:Capability ;
     rdfs:label "压缩、清理与上下文窗口管理" ;
     rdfs:comment "/compact 将历史替换为摘要；/clear 清空上下文；/context 查看占用；根目录 CLAUDE.md 在压缩后会重新读入。" ;
@@ -47349,6 +47385,15 @@ cc:chrome_integration a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en" .
+
+cc:cli_cmd_ultrareview a cc:Capability ;
+    rdfs:label "claude ultrareview 非交互代码审查" ;
+    rdfs:comment "非交互运行 ultrareview；发现打印到 stdout，成功退出 0 失败 1；--json 原始载荷，--timeout 覆盖默认 45 分钟，--post 把结论发到 PR" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:remove_browser_link_ultrareview ;
+    cc:rel_integrates_with cc:wf_pull_request .
 
 cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
     rdfs:label "Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs" ;
@@ -48005,13 +48050,6 @@ cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
 
-cc:feat_third_party_provider a cc:Capability ;
-    rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
-    rdfs:comment "Terminal CLI、VS Code、JetBrains 支持第三方提供商；模型通道经 ANTHROPIC_BASE_URL 或云厂商网关配置" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:model_service_claude .
-
 cc:mem_auto_memory a cc:Capability ;
     rdfs:label "Auto Memory 自动记忆" ;
     rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
@@ -48095,6 +48133,13 @@ cc:cli_cmd_self_hosted_runner a cc:Capability ;
     cc:rel_constrained_by cc:boundary_permission_sandbox,
         cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
         cc:doc_self_hosted_dedicated_test_environment_admin_token .
+
+cc:feat_third_party_provider a cc:Capability ;
+    rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
+    rdfs:comment "Terminal CLI、VS Code、JetBrains 支持第三方提供商；模型通道经 ANTHROPIC_BASE_URL 或云厂商网关配置" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:model_service_claude .
 
 cc:settings_precedence a cc:Capability ;
     rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
@@ -48275,20 +48320,6 @@ cc:bg_session a cc:Session ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:ci_code_review_service a cc:CIIntegration ;
-    rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
-    rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
-    cc:attribute_access "评审内只读仓库；发布 PR 评论、check run 并解决自身评论线程" ;
-    cc:attribute_host "GitHub（含 GitHub Enterprise Server / Enterprise Cloud data residency）" ;
-    cc:attribute_plans "['Team', 'Enterprise']" ;
-    cc:attribute_runtime "Anthropic 托管环境，非自托管 runner" ;
-    cc:attribute_stages "['Find', 'Verify', 'Rank', 'Post']" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_action,
-        cc:wf_pull_request ;
-    cc:source "https://code.claude.com/docs/en/code-review" .
-
 cc:session_checkpoint a cc:Session ;
     rdfs:label "检查点回溯 Checkpointing" ;
     rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
@@ -48311,6 +48342,20 @@ cc:cap_code_mode a cc:Capability ;
         cc:entry_2_1_332_code_mode_slow_background_command_notice,
         cc:entry_2_1_332_code_mode_unanswered_typed_message_esc_turn,
         cc:tool_repl .
+
+cc:ci_code_review_service a cc:CIIntegration ;
+    rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
+    rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
+    cc:attribute_access "评审内只读仓库；发布 PR 评论、check run 并解决自身评论线程" ;
+    cc:attribute_host "GitHub（含 GitHub Enterprise Server / Enterprise Cloud data residency）" ;
+    cc:attribute_plans "['Team', 'Enterprise']" ;
+    cc:attribute_runtime "Anthropic 托管环境，非自托管 runner" ;
+    cc:attribute_stages "['Find', 'Verify', 'Rank', 'Post']" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_action,
+        cc:wf_pull_request ;
+    cc:source "https://code.claude.com/docs/en/code-review" .
 
 cc:feat_auto_mode_default_start a cc:PermissionMode ;
     rdfs:label "未配置权限模式时终端/VS Code 默认进入 auto mode" ;
@@ -49418,6 +49463,7 @@ cc:CIIntegration a owl:Class ;
         cc:entry_2_1_332_runner_git_config_includeif_clone,
         cc:entry_2_1_332_ultrareview_no_merge_base_review_all_tracked,
         cc:entry_2_1_332_ultrareview_post_direct_comment,
+        cc:entry_2_1_332_ultrareview_post_direct_pr_comment,
         cc:entry_runner_registration_lifecycle_metrics,
         cc:feat_cloud_runner_stop_queued_cancel,
         cc:feat_runner_order_to_first_session_metric,
@@ -51177,6 +51223,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:entry_2_1_332_retired_model_step_down_warning,
         cc:entry_2_1_332_self_hosted_runner_oat02_token_prefix,
         cc:entry_2_1_332_selfhosted_oauth_prefix_oat02,
+        cc:entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout,
         cc:entry_2_1_332_vscode_ntfs_memory_project_output_styles_fork,
         cc:entry_env_settings_absolute_path_shorthand_boundary,
         cc:entry_gateway_store_postgres_connect_timeout,
@@ -52368,6 +52415,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_332_background_notification_false_idle,
         cc:entry_2_1_332_background_tasks_single_model_call,
         cc:entry_2_1_332_bare_mode_mcp_cli_system_reminders_background_tasks,
+        cc:entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day,
         cc:entry_2_1_332_bg_subagent_lsp_plugin_active,
         cc:entry_2_1_332_bug_feedback_native_cursor_fix,
         cc:entry_2_1_332_changed_claude_desktop_s_code_tab_on_anthropic_s_api_to_ignore_default,
@@ -52407,6 +52455,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_332_ctrlc_background_agent_unread_report,
         cc:entry_2_1_332_ctrlc_background_subagent_report_unread,
         cc:entry_2_1_332_declined_permission_tool_call_summary_count,
+        cc:entry_2_1_332_default_1m_context_window_providers,
         cc:entry_2_1_332_design_system_readme_files_to_load,
         cc:entry_2_1_332_desktop_error_hints_usage_credits,
         cc:entry_2_1_332_desktop_needs_input_status_after_background_report,

@@ -4959,6 +4959,10 @@
 | repo_qwen_code_action_github | 仓库/分发制品 | QwenLM/qwen-code-action Official GitHub Repository | apache-2.0-verify-repository-license | QwenLM/qwen-code-action 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流与凭证最佳实践；用于追溯 ci_qwen_code_action 的公开实现来源。 |
 | env_git_config_passthrough | 安全与许可边界 | `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | official-public-docs-derived | Official env-vars scrub table: the indexed Git configuration variables are left in place for sandboxed commands regardless of the value they hold. Recorded as a subprocess environment passthrough boundary only; Git configuration contents, repository credentials, and repository access rights remain outside the ontology. |
 | env_registry_url_credential_strip | 安全与许可边界 | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | official-public-docs-derived | Official env-vars scrub table: a package registry URL containing a password keeps the URL but its embedded username and password are removed. Recorded as a credential-stripping boundary only; registry index contents, authentication details, package source policy and package material remain outside the ontology. |
+| entry_2_1_332_default_1m_context_window_providers | 核心能力 | Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K | official-document-derived-entry | Opus 4.7+ 及 Fable 在 Bedrock、Vertex、Foundry 与 Claude 应用网关默认使用 1M 上下文窗口，不带 [1m] 后缀；设置 CLAUDE_CODE_DISABLE_1M_CONTEXT=1 可保留 200K。仅记录窗口默认值与开关边界，不推断模型服务内部配额。 |
+| entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day | 核心能力 | Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查 | official-document-derived-entry | Bedrock 与 Vertex 启动时检查到账号不可用的模型会被记住约一天，避免每次启动重复检查；仅记录缓存行为与时效边界，不收录凭据或内部模型目录。 |
+| entry_2_1_332_ultrareview_post_direct_pr_comment | CI/自动化集成 | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 | official-document-derived-entry | UltraReview --post 在发现结果到达时直接发布拉取请求评论并输出评论链接，不再启动第二个云会话执行发帖；记录命令行为边界，不推断云端任务内部实现。 |
+| entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout | 安全与许可边界 | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 | official-document-derived-entry | macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14861,6 +14865,16 @@
 | `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | 集成 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary |
 | class:SecurityBoundary | instance_of | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | official env-vars documentation; subprocess environment scrub boundary group |
 | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | 集成 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary |
+| Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K | 集成 | Claude Model / Managed Model Channel | 官方 changelog：默认 1M 窗口覆盖托管 Claude 模型通道 |
+| Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 官方 changelog：Bedrock / Vertex / Foundry 第三方提供商 |
+| Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查 | 集成 | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | 官方 changelog：Bedrock/Vertex 启动模型可用性检查与回退同属提供商模型选择链路 |
+| /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 | 暴露能力 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | 官方 changelog：--post 直接发布 PR 评论 |
+| /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 | 集成 | claude ultrareview 非交互代码审查 | 官方 changelog：/ultrareview --post 命令行为 |
+| UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 | 集成 | claude ultrareview 非交互代码审查 | 官方 changelog：本地 checkout 上传范围与符号引用拒绝条件 |
+| Capability | instance_of | Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K |  |
+| Capability | instance_of | Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查 |  |
+| CIIntegration | instance_of | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 |  |
+| SecurityBoundary | instance_of | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

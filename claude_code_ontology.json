@@ -68577,6 +68577,63 @@
         "scrub_behavior": "retain registry URL; remove embedded username and password",
         "boundary": "credential-stripping boundary only; registry credentials, index contents and package material are outside the ontology"
       }
+    },
+    {
+      "id": "entry_2_1_332_default_1m_context_window_providers",
+      "class": "Capability",
+      "label": "Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K",
+      "license_status": "official-document-derived-entry",
+      "summary": "Opus 4.7+ 及 Fable 在 Bedrock、Vertex、Foundry 与 Claude 应用网关默认使用 1M 上下文窗口，不带 [1m] 后缀；设置 CLAUDE_CODE_DISABLE_1M_CONTEXT=1 可保留 200K。仅记录窗口默认值与开关边界，不推断模型服务内部配额。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "topic": "changelog entry",
+        "env_var": "CLAUDE_CODE_DISABLE_1M_CONTEXT"
+      }
+    },
+    {
+      "id": "entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day",
+      "class": "Capability",
+      "label": "Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查",
+      "license_status": "official-document-derived-entry",
+      "summary": "Bedrock 与 Vertex 启动时检查到账号不可用的模型会被记住约一天，避免每次启动重复检查；仅记录缓存行为与时效边界，不收录凭据或内部模型目录。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "topic": "changelog entry"
+      }
+    },
+    {
+      "id": "entry_2_1_332_ultrareview_post_direct_pr_comment",
+      "class": "CIIntegration",
+      "label": "/ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话",
+      "license_status": "official-document-derived-entry",
+      "summary": "UltraReview --post 在发现结果到达时直接发布拉取请求评论并输出评论链接，不再启动第二个云会话执行发帖；记录命令行为边界，不推断云端任务内部实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "topic": "changelog entry"
+      }
+    },
+    {
+      "id": "entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout",
+      "class": "SecurityBoundary",
+      "label": "UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明",
+      "license_status": "official-document-derived-entry",
+      "summary": "macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "version": "2.1.332",
+        "topic": "changelog entry"
+      }
     }
   ],
   "relations": [
@@ -157664,6 +157721,96 @@
       "target_id": "doc_env_subprocess_scrub",
       "target_label": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace",
       "channel_or_note": "subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary"
+    },
+    {
+      "source_id": "entry_2_1_332_default_1m_context_window_providers",
+      "source_label": "Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "model_service_claude",
+      "target_label": "Claude Model / Managed Model Channel",
+      "channel_or_note": "官方 changelog：默认 1M 窗口覆盖托管 Claude 模型通道"
+    },
+    {
+      "source_id": "entry_2_1_332_default_1m_context_window_providers",
+      "source_label": "Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "feat_third_party_provider",
+      "target_label": "第三方模型提供商接入（Bedrock / Vertex / Foundry）",
+      "channel_or_note": "官方 changelog：Bedrock / Vertex / Foundry 第三方提供商"
+    },
+    {
+      "source_id": "entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day",
+      "source_label": "Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "improve_bedrock_vertex_switch_older_available_model_same_tier",
+      "target_label": "Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型",
+      "channel_or_note": "官方 changelog：Bedrock/Vertex 启动模型可用性检查与回退同属提供商模型选择链路"
+    },
+    {
+      "source_id": "entry_2_1_332_ultrareview_post_direct_pr_comment",
+      "source_label": "/ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "ci_code_review_service",
+      "target_label": "Code Review 托管自动 PR 评审服务（无需维护工作流文件）",
+      "channel_or_note": "官方 changelog：--post 直接发布 PR 评论"
+    },
+    {
+      "source_id": "entry_2_1_332_ultrareview_post_direct_pr_comment",
+      "source_label": "/ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "cli_cmd_ultrareview",
+      "target_label": "claude ultrareview 非交互代码审查",
+      "channel_or_note": "官方 changelog：/ultrareview --post 命令行为"
+    },
+    {
+      "source_id": "entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout",
+      "source_label": "UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "cli_cmd_ultrareview",
+      "target_label": "claude ultrareview 非交互代码审查",
+      "channel_or_note": "官方 changelog：本地 checkout 上传范围与符号引用拒绝条件"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_default_1m_context_window_providers",
+      "target_label": "Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day",
+      "target_label": "Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_ultrareview_post_direct_pr_comment",
+      "target_label": "/ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout",
+      "target_label": "UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明",
+      "channel_or_note": ""
     }
   ],
   "boundaries": [
