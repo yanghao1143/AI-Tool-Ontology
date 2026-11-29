@@ -4429,17 +4429,29 @@ cc:doc_ghes_admin_owner_app_manifest_guided_or_manual_setup a cc:CIIntegration ;
         cc:doc_ghes_github_app_permissions_events ;
     cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
 
-cc:doc_ghes_marketplace_credential_surface_boundary a cc:SecurityBoundary ;
-    rdfs:label "GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠）" ;
-    rdfs:comment "GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。" ;
-    cc:attribute_area "github-enterprise-server" ;
-    cc:attribute_doc_key "marketplace-credential-per-surface-boundary" ;
+cc:doc_ghes_marketplace_hostpattern_allowlist a cc:PermissionBoundary ;
+    rdfs:label "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）" ;
+    rdfs:comment "组织可在 strictKnownMarketplaces 中使用 hostPattern 源类型，按主机正则放行某 GHES 实例上的全部插件市场，无需逐个枚举仓库；配置写入托管 settings 文件或等效 MDM 策略。边界：hostPattern 只限定市场主机来源；各接入面克隆仍按既有本机 git 凭据、组织 GitHub App 或用户个人连接规则执行，本条不记录凭据值、SSH 内部实现或绕过步骤。" ;
+    cc:attribute_area "ghes-plugin-marketplace-managed-allowlist" ;
+    cc:attribute_setting_key "strictKnownMarketplaces" ;
+    cc:attribute_source_type "hostPattern" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "official docs: GHES marketplace boundary anchored to GHES feature support matrix",
-        "official docs: marketplace host source classification alongside GHES credential boundary" ;
-    cc:rel_integrates_with cc:doc_ghes_feature_support_matrix,
-        cc:doc_marketplace_host_source_git_url_json_directory ;
-    cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
+    cc:note_constrained_by "主机白名单不改变各接入面凭据与连接规则" ;
+    cc:note_integrates_with "hostPattern 是 strictKnownMarketplaces 托管白名单的 GHES 主机来源形式" ;
+    cc:rel_constrained_by cc:doc_ghes_marketplace_credential_surface_boundary ;
+    cc:rel_integrates_with cc:doc_setting_strict_known_marketplaces ;
+    cc:source "https://code.claude.com/docs/en/github-enterprise-server" .
+
+cc:doc_ghes_network_reachability_boundary a cc:SecurityBoundary ;
+    rdfs:label "GHES 实例网络可达性与会话克隆边界" ;
+    rdfs:comment "Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。" ;
+    cc:attribute_area "ghes-network-reachability" ;
+    cc:attribute_hosted_session_requirement "GHES reachable from Anthropic infrastructure" ;
+    cc:attribute_self_hosted_clone "internal-network clone unless runner opts into Anthropic git proxy" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "网络可达性边界属于 GHES 支持矩阵的部署前提" ;
+    cc:rel_integrates_with cc:doc_ghes_feature_support_matrix ;
+    cc:source "https://code.claude.com/docs/en/github-enterprise-server" .
 
 cc:doc_gitlab_ci_mention_trigger_context_collection a cc:CIIntegration ;
     rdfs:label "GitLab CI/CD @claude 提及触发与上下文收集" ;
@@ -7390,6 +7402,20 @@ cc:doc_scheduled_loop_detach_keeps_running a cc:Capability ;
     cc:rel_integrates_with cc:sched_loop,
         cc:tool_schedule_wakeup ;
     cc:source "https://code.claude.com/docs/en/scheduled-tasks#detach-without-stopping-a-loop" .
+
+cc:doc_scheduled_task_cron_expression_reference a cc:Capability ;
+    rdfs:label "CronCreate 五字段 cron 表达式语法参考" ;
+    rdfs:comment "CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。" ;
+    cc:attribute_area "session-scoped-scheduled-task-cron-syntax" ;
+    cc:attribute_fields "['minute', 'hour', 'day-of-month', 'month', 'day-of-week']" ;
+    cc:attribute_semantics "vixie-cron day-of-month/day-of-week either-match" ;
+    cc:attribute_unsupported_syntax "['L', 'W', '?', 'MON', 'JAN']" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "五字段 cron 语法由会话内 CronCreate 工具接受",
+        "会话内 /loop 轮询与定时任务共享 cron 调度语法口径" ;
+    cc:rel_integrates_with cc:sched_loop,
+        cc:tool_cron_create ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks" .
 
 cc:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary a cc:Capability ;
     rdfs:label "Scheduled session loops support fixed interval, Claude-chosen interval, maintenance prompt, jitter and one-time reminder" ;
@@ -33120,16 +33146,6 @@ cc:tool_artifact_recent_reopen_ctrl_bracket a cc:Capability ;
     cc:rel_integrates_with cc:tool_artifact ;
     cc:source "https://code.claude.com/docs/en/artifacts" .
 
-cc:tool_cron_create a cc:Tool ;
-    rdfs:label "CronCreate 会话内定时任务创建工具" ;
-    rdfs:comment "在当前会话内调度循环或一次性提示任务；属于会话级定时任务，区别于云端 RemoteTrigger 任务" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_scheduled_task_one_shot_early_reminder_boundary,
-        cc:doc_scheduled_task_recurring_expiry_boundary ;
-    cc:rel_integrates_with cc:tool_cron_remote .
-
 cc:tool_cron_delete a cc:Tool ;
     rdfs:label "CronDelete 会话内定时任务取消工具" ;
     rdfs:comment "按 ID 取消会话内已调度的定时任务" ;
@@ -35942,6 +35958,18 @@ cc:doc_ghes_github_app_permissions_events a cc:CIIntegration ;
     cc:rel_integrates_with cc:doc_ghes_feature_support_matrix ;
     cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
 
+cc:doc_ghes_marketplace_credential_surface_boundary a cc:SecurityBoundary ;
+    rdfs:label "GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠）" ;
+    rdfs:comment "GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。" ;
+    cc:attribute_area "github-enterprise-server" ;
+    cc:attribute_doc_key "marketplace-credential-per-surface-boundary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "official docs: GHES marketplace boundary anchored to GHES feature support matrix",
+        "official docs: marketplace host source classification alongside GHES credential boundary" ;
+    cc:rel_integrates_with cc:doc_ghes_feature_support_matrix,
+        cc:doc_marketplace_host_source_git_url_json_directory ;
+    cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
+
 cc:doc_gitlab_agent_platform_workload_identity a cc:CIIntegration ;
     rdfs:label "GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation" ;
     rdfs:comment "GitLab CI/CD 作业可对接 Google Cloud Agent Platform；该配置示例采用 Workload Identity Federation 身份联邦方式认证。条目只记录公开部署身份边界，不推断内部令牌流程。" ;
@@ -38062,17 +38090,6 @@ cc:doc_setting_allowed_mcp_servers a cc:PermissionBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_mcp_disable_exclusive_empty_server_map,
         cc:mcp_server_scope ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
-cc:doc_setting_strict_known_marketplaces a cc:PermissionBoundary ;
-    rdfs:label "strictKnownMarketplaces allowlists marketplace sources for add, install and update" ;
-    rdfs:comment "Official settings-reference: the managed array restricts which marketplace sources can be added and used. The policy is enforced on marketplace add and on plugin install, update, refresh and auto-update before network or filesystem operations; an empty array locks every source including the official Anthropic marketplace. This entry records the policy gate only, not marketplace registration." ;
-    cc:attribute_scope "Managed" ;
-    cc:attribute_setting_key "strictKnownMarketplaces" ;
-    cc:attribute_type "array of marketplace source objects" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_settings_broken_file_error_warning_modes a cc:PermissionBoundary ;
@@ -42919,6 +42936,16 @@ cc:tool_ask_user a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:tool_cron_create a cc:Tool ;
+    rdfs:label "CronCreate 会话内定时任务创建工具" ;
+    rdfs:comment "在当前会话内调度循环或一次性提示任务；属于会话级定时任务，区别于云端 RemoteTrigger 任务" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_scheduled_task_one_shot_early_reminder_boundary,
+        cc:doc_scheduled_task_recurring_expiry_boundary ;
+    cc:rel_integrates_with cc:tool_cron_remote .
+
 cc:tool_end_conversation a cc:Tool ;
     rdfs:label "EndConversation 结束会话工具" ;
     rdfs:comment "会话持续出现辱骂输入或用户确认结束时终止会话；不触发 PreToolUse/PostToolUse" ;
@@ -44279,6 +44306,17 @@ cc:doc_session_delete_data a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_purge ;
     cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:doc_setting_strict_known_marketplaces a cc:PermissionBoundary ;
+    rdfs:label "strictKnownMarketplaces allowlists marketplace sources for add, install and update" ;
+    rdfs:comment "Official settings-reference: the managed array restricts which marketplace sources can be added and used. The policy is enforced on marketplace add and on plugin install, update, refresh and auto-update before network or filesystem operations; an empty array locks every source including the official Anthropic marketplace. This entry records the policy gate only, not marketplace registration." ;
+    cc:attribute_scope "Managed" ;
+    cc:attribute_setting_key "strictKnownMarketplaces" ;
+    cc:attribute_type "array of marketplace source objects" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
     rdfs:label "CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command" ;
@@ -45706,19 +45744,6 @@ cc:doc_gateway_telemetry_forward_to_destination a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md",
         "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
 
-cc:doc_ghes_feature_support_matrix a cc:CIIntegration ;
-    rdfs:label "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported" ;
-    rdfs:comment "Official GHES reference: supported on GitHub Enterprise Server are cloud sessions, automated Code Review, Claude Security (Enterprise public beta), Teleport sessions between cloud and terminal, plugin marketplaces hosted on the instance, and GitHub Actions (manual workflow setup; /install-github-app is github.com only). Contribution metrics require repositories hosted on github.com and are not supported; the GitHub MCP server does not work with GHES instances, where the gh CLI configured for the GHES host is the documented local alternative. The entry records the documented matrix rows and the MCP substitute boundary." ;
-    cc:attribute_concept "ghes-support-matrix" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "github-enterprise-server" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "",
-        "changelog 2.1.281 entry; anchored to existing doc_ghes_feature_support_matrix" ;
-    cc:rel_integrates_with cc:claude_code_action,
-        cc:entry_2_1_281_web_ghes_gh_token_auto_renew_8h ;
-    cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
-
 cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     rdfs:label "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）" ;
     rdfs:comment "Claude GitHub App 为 Action、Code Review 与云端 PR 自动修复共用；权限集统一覆盖这些特性，不能把 Action 所需权限推断为每个特性单独申请。" ;
@@ -46865,6 +46890,19 @@ cc:doc_feature_context_cost_tradeoff a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_ghes_feature_support_matrix a cc:CIIntegration ;
+    rdfs:label "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported" ;
+    rdfs:comment "Official GHES reference: supported on GitHub Enterprise Server are cloud sessions, automated Code Review, Claude Security (Enterprise public beta), Teleport sessions between cloud and terminal, plugin marketplaces hosted on the instance, and GitHub Actions (manual workflow setup; /install-github-app is github.com only). Contribution metrics require repositories hosted on github.com and are not supported; the GitHub MCP server does not work with GHES instances, where the gh CLI configured for the GHES host is the documented local alternative. The entry records the documented matrix rows and the MCP substitute boundary." ;
+    cc:attribute_concept "ghes-support-matrix" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "github-enterprise-server" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing doc_ghes_feature_support_matrix" ;
+    cc:rel_integrates_with cc:claude_code_action,
+        cc:entry_2_1_281_web_ghes_gh_token_auto_renew_8h ;
+    cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
 
 cc:doc_large_codebase_layered_claude_md a cc:MemoryContext ;
     rdfs:label "Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes" ;
@@ -48307,14 +48345,6 @@ cc:plugin_manifest a cc:Plugin ;
     cc:rel_bundles cc:plugin_bundle ;
     cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
 
-cc:sched_loop a cc:Capability ;
-    rdfs:label "CLI 会话内 /loop 轮询" ;
-    rdfs:comment "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_scheduled_task_loop_md_default_prompt,
-        cc:fix_loop_self_paced_status_updates_visible_text .
-
 cc:session_transcript_storage a cc:MemoryFile ;
     rdfs:label "Transcript 存储位置与保留配置" ;
     rdfs:comment "默认 ~/.claude/projects/<project>/<session-id>.jsonl；存储位置、项目目录名、保留天数与本地 GC 可经环境变量或 settings 配置；条目格式为内部实现，不建议脚本直接解析" ;
@@ -48432,6 +48462,14 @@ cc:mod_render_site_interface_layout a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:sched_loop a cc:Capability ;
+    rdfs:label "CLI 会话内 /loop 轮询" ;
+    rdfs:comment "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_scheduled_task_loop_md_default_prompt,
+        cc:fix_loop_self_paced_status_updates_visible_text .
 
 cc:session_resume_state a cc:Session ;
     rdfs:label "恢复状态还原：历史/中断工具/模型/后台任务" ;
@@ -51485,6 +51523,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_desktop_wsl_start_session,
         cc:doc_desktop_wsl_trust_scope_plugins_limits,
         cc:doc_feedback_survey_rating_only_transcript_optin_retention_boundary,
+        cc:doc_ghes_marketplace_hostpattern_allowlist,
         cc:doc_goal_unrecoverable_error_clears_goal,
         cc:doc_headless_permission_prompts_none_unattended,
         cc:doc_headless_stdin_10mb_cap,
@@ -52523,6 +52562,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_gateway_provider_credential_shared_org,
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_ghes_marketplace_credential_surface_boundary,
+        cc:doc_ghes_network_reachability_boundary,
         cc:doc_hipaa_anthropic_credential_subprocess_boundary,
         cc:doc_hipaa_local_session_data_offboarding_boundary,
         cc:doc_hook_command_runs_full_user_permissions_disclaimer,
@@ -53278,6 +53318,7 @@ cc:Capability a owl:Class ;
         cc:doc_runtime_error_reference_surface_scope,
         cc:doc_scheduled_loop_cron_interval_conversion,
         cc:doc_scheduled_loop_detach_keeps_running,
+        cc:doc_scheduled_task_cron_expression_reference,
         cc:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary,
         cc:doc_scheduled_task_loop_md_default_prompt,
         cc:doc_screen_reader_mode_flat_text_output,

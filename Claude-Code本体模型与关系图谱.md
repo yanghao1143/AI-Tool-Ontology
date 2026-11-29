@@ -5039,6 +5039,14 @@
 | doc_sdk_python_cli_json_decode_error | 代理 SDK | CLIJSONDecodeError：Python Agent SDK JSON 解析或超缓冲消息异常 | official-doc-derived | 官方 Python Agent SDK 参考：CLIJSONDecodeError 在 CLI 输出 JSON 解析失败，或单条 CLI 消息长度超过 max_buffer_size 时抛出；两类触发条件均来自公开参考文档。 |
 | doc_sdk_python_sdk_plugin_config | 代理 SDK | SdkPluginConfig：Python Agent SDK 插件加载配置 | official-doc-derived | 官方 Python Agent SDK 参考：SdkPluginConfig 是用于 SDK 内加载插件的 TypedDict；公开字段为本地类型标记与路径，记录配置契约，不收录插件内部目录结构。 |
 | doc_sdk_python_hook_context | 代理 SDK | HookContext：Python Agent SDK 钩子回调上下文 | official-doc-derived | 官方 Python Agent SDK 参考：HookContext 是传给钩子回调的上下文信息；公开参考列出可选 signal 字段，作为未来中止信号支持，当前不把未公开能力写成已实现事实。 |
+| memctx_openai_agents_context | MemoryContext | Agents SDK · Context Management（本地运行上下文与模型可见上下文） | open-source-sdk-documented-capability | Context Management 区分两类上下文：代理代码在工具函数、移交回调与生命周期钩子中使用的本地运行上下文，以及模型生成响应时可见的上下文；本地代码上下文由 RunContextWrapper 的 context 属性承载。 |
+| cap_openai_agents_repl | 核心能力 | Agents SDK · REPL 交互终端演示循环 | open-source-sdk-documented-capability | run_demo_loop 提供终端内快速、交互式的代理行为测试：循环读取用户输入并在轮次之间保留对话历史；默认采用流式模式展示代理输出。 |
+| cap_openai_agents_testing | 核心能力 | Agents SDK · 与提供方无关的确定性测试工具集 | open-source-sdk-documented-capability | SDK 提供确定性、提供方无关的测试工具，覆盖代理工作流、沙箱会话、Realtime 会话与语音管线；工具在内存中运行，不发起模型、沙箱提供方或 Realtime API 请求，并记录 SDK 自身管理的规范化交互。示例配方在单次运行中关闭追踪，避免测试活动上传到默认追踪处理器。 |
+| cap_openai_agents_usage_metrics | 核心能力 | Agents SDK · Token 用量与成本计量 | open-source-sdk-documented-capability | 每次代理运行自动追踪 Token 用量，可从运行上下文读取，用于监控成本、强制限额或记录分析；记录包含 LLM API 调用次数、输入/输出/总 Token、逐请求用量条目，以及缓存命中与缓存写入 Token 等明细。 |
+| cap_openai_agents_configuration | 核心能力 | Agents SDK · SDK 级默认配置 | open-source-sdk-documented-capability | Configuration 集中管理应用启动时通常一次性设置的 SDK 默认项，包括默认 OpenAI 密钥与客户端、默认 OpenAI API 形态、追踪导出默认值与日志行为；这些默认项也作用于沙箱工作流，但沙箱工作区、沙箱客户端与会话复用另行配置，代理或单次运行的专属配置与本层级分开。 |
+| doc_scheduled_task_cron_expression_reference | 核心能力 | CronCreate 五字段 cron 表达式语法参考 | configuration-documentation | CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。 |
+| doc_ghes_marketplace_hostpattern_allowlist | PermissionBoundary | GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） | official-public-docs-derived | 组织可在 strictKnownMarketplaces 中使用 hostPattern 源类型，按主机正则放行某 GHES 实例上的全部插件市场，无需逐个枚举仓库；配置写入托管 settings 文件或等效 MDM 策略。边界：hostPattern 只限定市场主机来源；各接入面克隆仍按既有本机 git 凭据、组织 GitHub App 或用户个人连接规则执行，本条不记录凭据值、SSH 内部实现或绕过步骤。 |
+| doc_ghes_network_reachability_boundary | 安全与许可边界 | GHES 实例网络可达性与会话克隆边界 | official-public-docs-derived | Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15152,6 +15160,24 @@
 | Claude Agent SDK (Python wrapper) | 暴露能力 | SdkPluginConfig：Python Agent SDK 插件加载配置 | 官方 Python Agent SDK 参考文档记录的公开类型 |
 | class:AgentSDK | instance_of | HookContext：Python Agent SDK 钩子回调上下文 | TBox AgentSDK 归类 |
 | Claude Agent SDK (Python wrapper) | 暴露能力 | HookContext：Python Agent SDK 钩子回调上下文 | 官方 Python Agent SDK 参考文档记录的公开类型 |
+| MemoryContext | instance_of | Agents SDK · Context Management（本地运行上下文与模型可见上下文） |  |
+| Capability | instance_of | Agents SDK · REPL 交互终端演示循环 |  |
+| Capability | instance_of | Agents SDK · 与提供方无关的确定性测试工具集 |  |
+| Capability | instance_of | Agents SDK · Token 用量与成本计量 |  |
+| Capability | instance_of | Agents SDK · SDK 级默认配置 |  |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Context Management（本地运行上下文与模型可见上下文） | Agents SDK 暴露本地运行上下文与模型可见上下文管理 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · REPL 交互终端演示循环 | Agents SDK 暴露 REPL 交互式演示循环 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 与提供方无关的确定性测试工具集 | Agents SDK 暴露提供方无关的确定性测试工具集 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Token 用量与成本计量 | Agents SDK 暴露 Token 用量与成本计量 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · SDK 级默认配置 | Agents SDK 暴露 SDK 级默认配置 |
+| class:Capability | instance_of | CronCreate 五字段 cron 表达式语法参考 |  |
+| class:PermissionBoundary | instance_of | GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） |  |
+| class:SecurityBoundary | instance_of | GHES 实例网络可达性与会话克隆边界 |  |
+| CronCreate 五字段 cron 表达式语法参考 | 集成 | CronCreate 会话内定时任务创建工具 | 五字段 cron 语法由会话内 CronCreate 工具接受 |
+| CronCreate 五字段 cron 表达式语法参考 | 集成 | CLI 会话内 /loop 轮询 | 会话内 /loop 轮询与定时任务共享 cron 调度语法口径 |
+| GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） | 集成 | strictKnownMarketplaces allowlists marketplace sources for add, install and update | hostPattern 是 strictKnownMarketplaces 托管白名单的 GHES 主机来源形式 |
+| GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） | 受边界约束 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 主机白名单不改变各接入面凭据与连接规则 |
+| GHES 实例网络可达性与会话克隆边界 | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | 网络可达性边界属于 GHES 支持矩阵的部署前提 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

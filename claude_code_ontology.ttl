@@ -25157,6 +25157,21 @@
     rdfs:comment "Configuration 集中管理应用启动时通常一次性设置的 SDK 默认项，包括默认 OpenAI 密钥与客户端、默认 OpenAI API 形态、追踪导出默认值与日志行为；这些默认项也作用于沙箱工作流，但沙箱工作区、沙箱客户端与会话复用另行配置，代理或单次运行的专属配置与本层级分开。" ;
     :licenseStatus "open-source-sdk-documented-capability" .
 
+:doc_scheduled_task_cron_expression_reference a :Capability ;
+    rdfs:label "CronCreate 五字段 cron 表达式语法参考" ;
+    rdfs:comment "CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_ghes_marketplace_hostpattern_allowlist a :PermissionBoundary ;
+    rdfs:label "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）" ;
+    rdfs:comment "组织可在 strictKnownMarketplaces 中使用 hostPattern 源类型，按主机正则放行某 GHES 实例上的全部插件市场，无需逐个枚举仓库；配置写入托管 settings 文件或等效 MDM 策略。边界：hostPattern 只限定市场主机来源；各接入面克隆仍按既有本机 git 凭据、组织 GitHub App 或用户个人连接规则执行，本条不记录凭据值、SSH 内部实现或绕过步骤。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ghes_network_reachability_boundary a :SecurityBoundary ;
+    rdfs:label "GHES 实例网络可达性与会话克隆边界" ;
+    rdfs:comment "Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -55510,3 +55525,27 @@
 
 :product_openai_agents_sdk :exposes :cap_openai_agents_configuration ;
     :relationNote "Agents SDK 暴露 SDK 级默认配置" .
+
+:class:Capability :instance_of :doc_scheduled_task_cron_expression_reference ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :doc_ghes_marketplace_hostpattern_allowlist ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_ghes_network_reachability_boundary ;
+    :relationNote "" .
+
+:doc_scheduled_task_cron_expression_reference :integrates_with :tool_cron_create ;
+    :relationNote "五字段 cron 语法由会话内 CronCreate 工具接受" .
+
+:doc_scheduled_task_cron_expression_reference :integrates_with :sched_loop ;
+    :relationNote "会话内 /loop 轮询与定时任务共享 cron 调度语法口径" .
+
+:doc_ghes_marketplace_hostpattern_allowlist :integrates_with :doc_setting_strict_known_marketplaces ;
+    :relationNote "hostPattern 是 strictKnownMarketplaces 托管白名单的 GHES 主机来源形式" .
+
+:doc_ghes_marketplace_hostpattern_allowlist :constrained_by :doc_ghes_marketplace_credential_surface_boundary ;
+    :relationNote "主机白名单不改变各接入面凭据与连接规则" .
+
+:doc_ghes_network_reachability_boundary :integrates_with :doc_ghes_feature_support_matrix ;
+    :relationNote "网络可达性边界属于 GHES 支持矩阵的部署前提" .

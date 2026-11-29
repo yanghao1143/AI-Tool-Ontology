@@ -70031,6 +70031,64 @@
         "belongs_to": "OpenAI Agents SDK",
         "scope": "application-startup-sdk-defaults"
       }
+    },
+    {
+      "id": "doc_scheduled_task_cron_expression_reference",
+      "class": "Capability",
+      "label": "CronCreate 五字段 cron 表达式语法参考",
+      "license_status": "configuration-documentation",
+      "summary": "CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。",
+      "sources": [
+        "https://code.claude.com/docs/en/scheduled-tasks"
+      ],
+      "attributes": {
+        "area": "session-scoped-scheduled-task-cron-syntax",
+        "fields": [
+          "minute",
+          "hour",
+          "day-of-month",
+          "month",
+          "day-of-week"
+        ],
+        "unsupported_syntax": [
+          "L",
+          "W",
+          "?",
+          "MON",
+          "JAN"
+        ],
+        "semantics": "vixie-cron day-of-month/day-of-week either-match"
+      }
+    },
+    {
+      "id": "doc_ghes_marketplace_hostpattern_allowlist",
+      "class": "PermissionBoundary",
+      "label": "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）",
+      "license_status": "official-public-docs-derived",
+      "summary": "组织可在 strictKnownMarketplaces 中使用 hostPattern 源类型，按主机正则放行某 GHES 实例上的全部插件市场，无需逐个枚举仓库；配置写入托管 settings 文件或等效 MDM 策略。边界：hostPattern 只限定市场主机来源；各接入面克隆仍按既有本机 git 凭据、组织 GitHub App 或用户个人连接规则执行，本条不记录凭据值、SSH 内部实现或绕过步骤。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-enterprise-server"
+      ],
+      "attributes": {
+        "area": "ghes-plugin-marketplace-managed-allowlist",
+        "setting_key": "strictKnownMarketplaces",
+        "source_type": "hostPattern"
+      }
+    },
+    {
+      "id": "doc_ghes_network_reachability_boundary",
+      "class": "SecurityBoundary",
+      "label": "GHES 实例网络可达性与会话克隆边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-enterprise-server"
+      ],
+      "attributes": {
+        "area": "ghes-network-reachability",
+        "hosted_session_requirement": "GHES reachable from Anthropic infrastructure",
+        "self_hosted_clone": "internal-network clone unless runner opts into Anthropic git proxy"
+      }
     }
   ],
   "relations": [
@@ -161107,6 +161165,78 @@
       "target_id": "cap_openai_agents_configuration",
       "target_label": "Agents SDK · SDK 级默认配置",
       "channel_or_note": "Agents SDK 暴露 SDK 级默认配置"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_scheduled_task_cron_expression_reference",
+      "target_label": "CronCreate 五字段 cron 表达式语法参考",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ghes_marketplace_hostpattern_allowlist",
+      "target_label": "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ghes_network_reachability_boundary",
+      "target_label": "GHES 实例网络可达性与会话克隆边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_scheduled_task_cron_expression_reference",
+      "source_label": "CronCreate 五字段 cron 表达式语法参考",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_cron_create",
+      "target_label": "CronCreate 会话内定时任务创建工具",
+      "channel_or_note": "五字段 cron 语法由会话内 CronCreate 工具接受"
+    },
+    {
+      "source_id": "doc_scheduled_task_cron_expression_reference",
+      "source_label": "CronCreate 五字段 cron 表达式语法参考",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sched_loop",
+      "target_label": "CLI 会话内 /loop 轮询",
+      "channel_or_note": "会话内 /loop 轮询与定时任务共享 cron 调度语法口径"
+    },
+    {
+      "source_id": "doc_ghes_marketplace_hostpattern_allowlist",
+      "source_label": "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_strict_known_marketplaces",
+      "target_label": "strictKnownMarketplaces allowlists marketplace sources for add, install and update",
+      "channel_or_note": "hostPattern 是 strictKnownMarketplaces 托管白名单的 GHES 主机来源形式"
+    },
+    {
+      "source_id": "doc_ghes_marketplace_hostpattern_allowlist",
+      "source_label": "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_ghes_marketplace_credential_surface_boundary",
+      "target_label": "GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠）",
+      "channel_or_note": "主机白名单不改变各接入面凭据与连接规则"
+    },
+    {
+      "source_id": "doc_ghes_network_reachability_boundary",
+      "source_label": "GHES 实例网络可达性与会话克隆边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_ghes_feature_support_matrix",
+      "target_label": "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported",
+      "channel_or_note": "网络可达性边界属于 GHES 支持矩阵的部署前提"
     }
   ],
   "instance_relations": [
@@ -252183,6 +252313,78 @@
       "target_id": "cap_openai_agents_configuration",
       "target_label": "Agents SDK · SDK 级默认配置",
       "channel_or_note": "Agents SDK 暴露 SDK 级默认配置"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_scheduled_task_cron_expression_reference",
+      "target_label": "CronCreate 五字段 cron 表达式语法参考",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ghes_marketplace_hostpattern_allowlist",
+      "target_label": "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ghes_network_reachability_boundary",
+      "target_label": "GHES 实例网络可达性与会话克隆边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_scheduled_task_cron_expression_reference",
+      "source_label": "CronCreate 五字段 cron 表达式语法参考",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_cron_create",
+      "target_label": "CronCreate 会话内定时任务创建工具",
+      "channel_or_note": "五字段 cron 语法由会话内 CronCreate 工具接受"
+    },
+    {
+      "source_id": "doc_scheduled_task_cron_expression_reference",
+      "source_label": "CronCreate 五字段 cron 表达式语法参考",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sched_loop",
+      "target_label": "CLI 会话内 /loop 轮询",
+      "channel_or_note": "会话内 /loop 轮询与定时任务共享 cron 调度语法口径"
+    },
+    {
+      "source_id": "doc_ghes_marketplace_hostpattern_allowlist",
+      "source_label": "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_strict_known_marketplaces",
+      "target_label": "strictKnownMarketplaces allowlists marketplace sources for add, install and update",
+      "channel_or_note": "hostPattern 是 strictKnownMarketplaces 托管白名单的 GHES 主机来源形式"
+    },
+    {
+      "source_id": "doc_ghes_marketplace_hostpattern_allowlist",
+      "source_label": "GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_ghes_marketplace_credential_surface_boundary",
+      "target_label": "GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠）",
+      "channel_or_note": "主机白名单不改变各接入面凭据与连接规则"
+    },
+    {
+      "source_id": "doc_ghes_network_reachability_boundary",
+      "source_label": "GHES 实例网络可达性与会话克隆边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_ghes_feature_support_matrix",
+      "target_label": "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported",
+      "channel_or_note": "网络可达性边界属于 GHES 支持矩阵的部署前提"
     }
   ],
   "derived_relations": [
@@ -258598,17 +258800,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5023,
-    "relations": 10118,
+    "instances": 5026,
+    "relations": 10126,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9573,
+    "warnings": 9581,
     "duplicate_relations": 0,
     "derived_relations": 528,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9573
+  "reasoner_warning_count": 9581
 }

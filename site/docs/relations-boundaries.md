@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5023** 个实例、**10118** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5026** 个实例、**10126** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2467,6 +2467,7 @@
 | cap_openai_agents_testing | Agents SDK · 与提供方无关的确定性测试工具集 | open-source-sdk-documented-capability | SDK 提供确定性、提供方无关的测试工具，覆盖代理工作流、沙箱会话、Realtime 会话与语音管线；工具在内存中运行，不发起模型、沙箱提供方或 Realtime API 请求，并记录 SDK 自身管理的规范化交互。示例配方在单次运行中关闭追踪，避免测试活动上传到默认追踪处理器。 |
 | cap_openai_agents_usage_metrics | Agents SDK · Token 用量与成本计量 | open-source-sdk-documented-capability | 每次代理运行自动追踪 Token 用量，可从运行上下文读取，用于监控成本、强制限额或记录分析；记录包含 LLM API 调用次数、输入/输出/总 Token、逐请求用量条目，以及缓存命中与缓存写入 Token 等明细。 |
 | cap_openai_agents_configuration | Agents SDK · SDK 级默认配置 | open-source-sdk-documented-capability | Configuration 集中管理应用启动时通常一次性设置的 SDK 默认项，包括默认 OpenAI 密钥与客户端、默认 OpenAI API 形态、追踪导出默认值与日志行为；这些默认项也作用于沙箱工作流，但沙箱工作区、沙箱客户端与会话复用另行配置，代理或单次运行的专属配置与本层级分开。 |
+| doc_scheduled_task_cron_expression_reference | CronCreate 五字段 cron 表达式语法参考 | configuration-documentation | CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。 |
 
 ## 安全与许可边界
 
@@ -2833,6 +2834,7 @@
 | fix_macos_leftover_credentials_json_stale_login_state | macOS 遗留 credentials.json 造成跨窗口登录过期误报修复 | official-public-docs-derived | macOS 会话在另一个窗口 /login 成功后，若存在遗留 ~/.claude/.credentials.json，仍可能显示未登录或登录过期；修复排除该残留文件导致的陈旧登录状态判断。边界：文件路径为公开 changelog 事实；不记录凭证内容、密钥或刷新算法。 |
 | doc_install_network_storage_executable_lifecycle_boundary | Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | official-doc-derived | A running session reads parts of the Claude Code executable from disk after startup; if the file becomes truncated, deleted or unreadable on shared network storage, the session crashes (Linux reports a Bus error). On NFS or shared home directories, install per machine or retain each version directory until no remote machine can still run it. The native installer normally retains the launcher-pointed version, the current running version, and the two newest others. DISABLE_UPDATES blocks Claude Code's own update paths; DISABLE_AUTOUPDATER alone leaves manual `claude update` and `claude install` available. |
 | doc_release_manifest_code_signing_boundary | Release manifest SHA256 and platform code-signature integrity boundary | official-doc-derived | Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature. |
+| doc_ghes_network_reachability_boundary | GHES 实例网络可达性与会话克隆边界 | official-public-docs-derived | Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。 |
 
 ## 模型与托管服务
 
@@ -14716,6 +14718,14 @@
 | OpenAI Agents SDK | 暴露能力 | Agents SDK · 与提供方无关的确定性测试工具集 | Agents SDK 暴露提供方无关的确定性测试工具集 |
 | OpenAI Agents SDK | 暴露能力 | Agents SDK · Token 用量与成本计量 | Agents SDK 暴露 Token 用量与成本计量 |
 | OpenAI Agents SDK | 暴露能力 | Agents SDK · SDK 级默认配置 | Agents SDK 暴露 SDK 级默认配置 |
+| class:Capability | 归类为 | CronCreate 五字段 cron 表达式语法参考 |  |
+| class:PermissionBoundary | 归类为 | GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） |  |
+| class:SecurityBoundary | 归类为 | GHES 实例网络可达性与会话克隆边界 |  |
+| CronCreate 五字段 cron 表达式语法参考 | 集成 | CronCreate 会话内定时任务创建工具 | 五字段 cron 语法由会话内 CronCreate 工具接受 |
+| CronCreate 五字段 cron 表达式语法参考 | 集成 | CLI 会话内 /loop 轮询 | 会话内 /loop 轮询与定时任务共享 cron 调度语法口径 |
+| GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） | 集成 | strictKnownMarketplaces allowlists marketplace sources for add, install and update | hostPattern 是 strictKnownMarketplaces 托管白名单的 GHES 主机来源形式 |
+| GHES 市场 hostPattern 托管白名单（strictKnownMarketplaces） | 受边界约束 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 主机白名单不改变各接入面凭据与连接规则 |
+| GHES 实例网络可达性与会话克隆边界 | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | 网络可达性边界属于 GHES 支持矩阵的部署前提 |
 
 ## 边界规则
 
