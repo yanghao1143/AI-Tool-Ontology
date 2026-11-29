@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4684** 个实例、**9433** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4696** 个实例、**9448** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2293,6 +2293,17 @@
 | env_mcp_max_output_tokens | MAX_MCP_OUTPUT_TOKENS MCP 工具响应输出 token 上限环境变量 | official-doc-derived | 官方 env-vars/MCP 文档：限制 MCP 工具响应最大 token 数（默认 25000）；输出超过 10000 token 时显示警告；声明 anthropic/maxResultSizeChars 的工具按其字符限额取值。只记录输出预算边界，不推断内部截断实现。 |
 | env_slash_command_tool_char_budget | SLASH_COMMAND_TOOL_CHAR_BUDGET 技能元数据字符预算覆盖环境变量 | official-doc-derived | 官方 skills/env-vars 文档：覆盖展示给 Skill 工具的技能元数据字符预算；预算按上下文窗口 1% 动态缩放，回落值 8000 字符；旧名保留向后兼容。 |
 | env_claude_code_disable_alternate_screen | CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器 | official-doc-derived | 官方 env-vars 文档：置 1 关闭全屏渲染并使用经典主屏渲染器，对话留在终端原生回滚缓冲区，便于 Cmd+F 与 tmux 复制；优先级高于 CLAUDE_CODE_NO_FLICKER 与 tui 设置；不适用于 agent view 打开的后台会话。 |
+| doc_powershell_persisted_variables_env_file | PowerShell 命令经 CLAUDE_ENV_FILE 接收 Hook 持久化变量（v2.1.296+） | official-public-docs-derived | 官方 tools-reference PowerShell 小节：前台 PowerShell 命令经 CLAUDE_ENV_FILE 接收 Hook 持久化下来的环境变量；该变量交接要求 Claude Code v2.1.296 或更高版本。条目只记录公开变量交接边界，不推断内部进程环境实现。 |
+| doc_mcp_serve_background_output_path | claude mcp serve 结果中的 backgroundOutputPath 后台命令输出路径 | official-public-docs-derived | 官方 MCP 文档：`claude mcp serve` 返回的 Bash/PowerShell 结果带 backgroundOutputPath 字段，表示命令在后台继续运行；客户端以 run_in_background: true 发起调用，前台命令达到时限后也可转入后台。条目记录结果字段与后台运行边界，不收录服务器内部进程结构。 |
+| env_anthropic_auth_token | ANTHROPIC_AUTH_TOKEN 认证令牌环境变量 | official-doc-derived | 官方 MCP/技能文档：以 bearer token 形式提供的认证凭据；MCP 服务器名称或插件不得被写成把该凭据外发给被命名服务器；配置 Bearer ${ANTHROPIC_AUTH_TOKEN} 时占位符不带凭据，服务器收到空 bearer 通常 401。存在该令牌时技能自动同步被关闭。 |
+| env_anthropic_base_url | ANTHROPIC_BASE_URL 网关接入基址环境变量 | official-doc-derived | 官方子代理/MCP 文档：LLM 网关接入的自定义 base URL；经该网关连接时子代理 Explore 模型按 opus 别名解析到网关可用 Opus；与官方 API 端点、Bedrock/Foundry 等平台入口分开标注。 |
+| env_disable_experimental_betas | CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS 关闭实验性 beta 开关 | official-doc-derived | 官方 MCP 文档：置位后保持工具搜索（tool search）关闭；无法用自行设置 ENABLE_TOOL_SEARCH 覆盖；v2.1.227 及以后组织策略可在该变量下保留工具搜索开启。 |
+| env_skip_prompt_history | CLAUDE_CODE_SKIP_PROMPT_HISTORY 关闭会话持久化开关 | official-doc-derived | 官方 MCP 文档：与 --no-session-persistence 同效，置位后不写图片会话文件，模型只收到内联副本；MCP 图片结果保存到文件需 v2.1.283 及以后。 |
+| env_disable_nonessential_traffic | CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 关闭非必要流量开关 | official-doc-derived | 官方工具/技能文档：关闭非必要后台流量；与 DISABLE_TELEMETRY、第三方平台（Bedrock、Google Agent Platform、Foundry、Claude Platform on AWS）同属 Monitor 工具运行前提；bare 模式或技能同步受其影响。 |
+| env_enable_tasks_legacy | CLAUDE_CODE_ENABLE_TASKS 旧版任务跟踪工具开关 | official-doc-derived | 官方工具参考：旧版会话任务清单工具，默认禁用，由 TaskCreate/TaskGet/TaskList/TaskUpdate 取代；置 0 可在具备任务跟踪工具的会话中重新启用旧工具。 |
+| env_perforce_mode | CLAUDE_CODE_PERFORCE_MODE Perforce 工作区只读文件保护开关 | official-doc-derived | 官方工具参考：置 1 后 Edit、Write、NotebookEdit 不覆盖 Perforce 工作区只读文件，拒绝修改并提示先运行 p4 edit；仅针对只读文件保护，不替代版本控制命令。 |
+| env_disable_feedback_command | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | official-doc-derived | 官方工具参考：与 CLAUDE_CODE_SEND_FEEDBACK=0、关闭非必要流量、关闭 feature-flag 拉取同属反馈工具不可用条件；组织关闭产品反馈或零数据保留场景同样适用。 |
+| env_default_opus_model | ANTHROPIC_DEFAULT_OPUS_MODEL 默认 Opus 模型别名环境变量 | official-doc-derived | 官方子代理文档：仅作用于非 Anthropic API 提供商上的 opus 别名；用于选择该提供商下解析到的 Opus 版本；与官方 API 默认模型、子代理强制模型变量分开标注。 |
 
 ## 安全与许可边界
 
@@ -3703,6 +3714,7 @@
 | entry_2_1_332_idle_compaction_subscriber_weekly_limit | 订阅者仍远低于周限额时不再跳过空闲压缩 | official-document-derived-entry | 订阅者用量仍在周限额以下时，空闲压缩不再被跳过。 |
 | entry_2_1_332_resumed_missing_last_messages_provider | 第三方提供商崩溃/被杀后恢复会话不再丢失最后消息 | official-document-derived-entry | Bedrock、Google Cloud Agent Platform、Foundry 等第三方提供商崩溃或终止后，恢复会话不再丢失最后几条消息。 |
 | entry_2_1_332_empty_session_background_transcript_fail | 空会话转入后台不再报 Couldn't load transcript from file | official-document-derived-entry | 空会话移到后台时不再出现无法从文件加载 transcript 的错误。 |
+| doc_mcp_cloud_session_elicitation_card | 云会话 MCP elicitation 请求在 claude.ai/code 或 Desktop Code tab 卡片应答 | official-public-docs-derived | 官方 MCP 文档：云会话任务等待 MCP 服务器输入请求（取值或登录）时，请求以卡片出现在 claude.ai/code 或桌面应用 Code tab；表单模式填写字段后提交，URL 模式按卡片链接完成应答。条目记录云会话应答界面与事件衔接，不收录服务器认证内部流程。 |
 
 ## Skill
 
@@ -8987,4270 +8999,4270 @@
 | Gemini CLI terminal REPL session | 集成 | Gemini CLI | REPL 会话由 Gemini CLI 客户端与本地核心服务承载。 |
 | Gemini CLI | 暴露接入面 | Gemini CLI IDE companion extension surface | CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。 |
 | Gemini CLI Memport @-import processor for GEMINI.md | 集成 | GEMINI.md project context file | Memport 导入片段挂载到 GEMINI.md 项目上下文文件。 |
-| Product | 归类为 | Claude Code CLI |  |
-| Product | 归类为 | Claude Code IDE / Desktop / Web Surfaces |  |
-| AgentSDK | 归类为 | Claude Agent SDK (Python wrapper) |  |
-| AgentSDK | 归类为 | Claude Agent SDK (TypeScript) |  |
-| ClientSDK | 归类为 | Anthropic Client SDK (Python / TypeScript) |  |
-| Protocol | 归类为 | Model Context Protocol (MCP) |  |
-| SDKImplementation | 归类为 | MCP TypeScript SDK |  |
-| SDKImplementation | 归类为 | MCP Python SDK |  |
-| CIIntegration | 归类为 | anthropics/claude-code-action |  |
-| ModelService | 归类为 | Claude Model / Managed Model Channel |  |
-| Capability | 归类为 | 代码库理解与搜索 |  |
-| Capability | 归类为 | 跨文件修改 |  |
-| Capability | 归类为 | Git 分支、提交与 PR 协作 |  |
-| Capability | 归类为 | 子代理编排 |  |
-| Capability | 归类为 | MCP 外部工具与上下文接入 |  |
-| Capability | 归类为 | Skills、Hooks、Memory 与插件 |  |
-| SecurityBoundary | 归类为 | 许可证与商用条款边界 |  |
-| SecurityBoundary | 归类为 | 权限与沙箱边界 |  |
-| SecurityBoundary | 归类为 | 网络与外部服务边界 |  |
-| SecurityBoundary | 归类为 | 商标与品牌边界 |  |
-| RepositoryArtifact | 归类为 | anthropics/claude-code public repository |  |
-| RepositoryArtifact | 归类为 | @anthropic-ai/claude-code npm package |  |
-| Capability | 归类为 | CLAUDE.md / AGENTS.md 项目指令记忆 |  |
-| Capability | 归类为 | Auto Memory 自动记忆 |  |
-| Capability | 归类为 | 会话记录与上下文衔接 |  |
-| Capability | 归类为 | 压缩、清理与上下文窗口管理 |  |
-| Capability | 归类为 | 文件读取工具 Read |  |
-| Capability | 归类为 | 文件编辑工具 Edit / Write / NotebookEdit |  |
-| Capability | 归类为 | Shell 执行 Bash / PowerShell / Monitor |  |
-| Capability | 归类为 | 文件搜索 Glob / Grep |  |
-| Capability | 归类为 | WebFetch / WebSearch |  |
-| Capability | 归类为 | Agent / SendMessage / ListAgents |  |
-| Capability | 归类为 | MCP 资源与工具调用 |  |
-| Capability | 归类为 | 计划模式与 Worktree 工具 |  |
-| Capability | 归类为 | Skill / Plugin 检索与执行 |  |
-| Capability | 归类为 | 定时、通知与反馈工具 |  |
-| Capability | 归类为 | Hooks 生命周期钩子 |  |
-| Surface | 归类为 | 终端 CLI 形态 |  |
-| Surface | 归类为 | VS Code / Cursor 扩展 |  |
-| Surface | 归类为 | JetBrains IDE 插件 |  |
-| Surface | 归类为 | 桌面应用 |  |
-| Surface | 归类为 | Web 浏览器形态 |  |
-| Session | 归类为 | 本地 transcript 会话记录 |  |
-| Session | 归类为 | 会话恢复 Resume/Continue |  |
-| Session | 归类为 | 会话分支 Branch / Fork |  |
-| Session | 归类为 | 上下文压缩 Compact |  |
-| Session | 归类为 | 上下文清理 Clear |  |
-| PermissionMode | 归类为 | 手动审批模式 Manual |  |
-| PermissionMode | 归类为 | 自动分类模式 Auto |  |
-| PermissionMode | 归类为 | 计划模式 Plan |  |
-| PermissionMode | 归类为 | 绕过权限 BypassPermissions |  |
-| HookEvent | 归类为 | SessionStart / Setup |  |
-| HookEvent | 归类为 | UserPromptSubmit / UserPromptExpansion |  |
-| HookEvent | 归类为 | PreToolUse |  |
-| HookEvent | 归类为 | PostToolUse / PostToolUseFailure / PostToolBatch |  |
-| HookEvent | 归类为 | PermissionRequest / PermissionDenied |  |
-| HookEvent | 归类为 | FileChanged |  |
-| HookEvent | 归类为 | PreSkillShellCommand |  |
-| Skill | 归类为 | 可复用技能工作流 |  |
-| Plugin | 归类为 | 插件打包单元 |  |
-| MemoryFile | 归类为 | AGENTS.md 指令文件 |  |
-| MemoryFile | 归类为 | CLAUDE.local.md 本地私有指令 |  |
-| MemoryFile | 归类为 | Auto Memory 主题文件 |  |
-| Tool | 归类为 | Artifact 制品发布工具 |  |
-| Tool | 归类为 | AskUserQuestion 提问工具 |  |
-| Tool | 归类为 | LSP 语言服务器工具 |  |
-| Tool | 归类为 | Monitor 后台监控工具 |  |
-| Tool | 归类为 | Task 任务清单工具组 |  |
-| Tool | 归类为 | Workflow 动态工作流工具 |  |
-| Tool | 归类为 | RemoteTrigger 云端定时任务工具 |  |
-| Tool | 归类为 | SendMessage 跨代理/会话消息 |  |
-| Tool | 归类为 | ListAgents 代理列表工具 |  |
-| Tool | 归类为 | WaitForMcpServers 等待 MCP 服务 |  |
-| CIIntegration | 归类为 | GitLab CI/CD 流水线集成 |  |
-| Product | 归类为 | Remote Control 跨设备会话遥控 |  |
-| Product | 归类为 | Dispatch 任务派发通道 |  |
-| Product | 归类为 | Channels 事件接入通道 |  |
-| Capability | 归类为 | 云端定时任务 Cloud Scheduled Tasks |  |
-| Capability | 归类为 | 桌面本地定时任务 Desktop Scheduled Tasks |  |
-| Capability | 归类为 | CLI 会话内 /loop 轮询 |  |
-| Capability | 归类为 | GitHub Action 交互模式 |  |
-| Capability | 归类为 | GitHub Action 自动化模式 |  |
-| Tool | 归类为 | EndConversation 结束会话工具 |  |
-| Tool | 归类为 | EnterWorktree 进入 Git Worktree 工具 |  |
-| Tool | 归类为 | ExitWorktree 退出 Worktree 工具 |  |
-| Tool | 归类为 | ListMcpResourcesTool MCP 资源列表工具 |  |
-| Tool | 归类为 | ReadMcpResourceTool MCP 资源读取工具 |  |
-| Tool | 归类为 | REPL JavaScript 执行工具 |  |
-| Tool | 归类为 | ReportFindings 代码审查结论工具 |  |
-| Tool | 归类为 | ScheduleWakeup 自节奏循环唤醒工具 |  |
-| Tool | 归类为 | SearchPlugins 插件目录检索工具 |  |
-| Tool | 归类为 | SearchSkills 技能目录检索工具 |  |
-| Tool | 归类为 | SendFeedback 反馈草稿工具 |  |
-| Tool | 归类为 | SendUserFile 文件送达工具 |  |
-| Tool | 归类为 | ShareOnboardingGuide 入职指南分享工具 |  |
-| Tool | 归类为 | SubagentHandback 子代理结果回交工具 |  |
-| Tool | 归类为 | SuggestPluginInstall 插件建议卡片工具 |  |
-| Tool | 归类为 | SuggestSkills 技能建议卡片工具 |  |
-| Tool | 归类为 | TaskGet 任务详情工具 |  |
-| Tool | 归类为 | TaskOutput 后台任务输出工具 |  |
-| Tool | 归类为 | ToolSearch 延迟工具检索加载工具 |  |
-| Product | 归类为 | Managed Agents 托管代理 |  |
-| Surface | 归类为 | CLI 子进程调用模式（-p / JSON 输出） |  |
-| Tool | 归类为 | Bash Shell 命令执行工具 |  |
-| Tool | 归类为 | PowerShell 原生命令执行工具 |  |
-| Tool | 归类为 | Glob 文件模式匹配工具 |  |
-| Tool | 归类为 | Grep 文件内容搜索工具 |  |
-| Tool | 归类为 | NotebookEdit Jupyter 单元格编辑工具 |  |
-| Tool | 归类为 | ListPlugins 插件列表工具 |  |
-| Tool | 归类为 | ListSkills 技能列表工具 |  |
-| Tool | 归类为 | PushNotification 桌面/手机推送通知工具 |  |
-| Tool | 归类为 | Skill 技能执行工具 |  |
-| Tool | 归类为 | TaskCreate 任务清单创建工具 |  |
-| Tool | 归类为 | TaskList 任务清单列表工具 |  |
-| Tool | 归类为 | TaskStop 后台任务停止工具 |  |
-| Tool | 归类为 | TaskUpdate 任务状态更新工具 |  |
-| Tool | 归类为 | TodoWrite 会话待办清单工具 |  |
-| Tool | 归类为 | propose_skills 技能建议卡片工具 |  |
-| Capability | 归类为 | 用户级用户设置文件 ~/.claude/settings.json |  |
-| Capability | 归类为 | 共享项目设置 .claude/settings.json |  |
-| Capability | 归类为 | 项目本地设置 .claude/settings.local.json |  |
-| Capability | 归类为 | 托管设置 managed-settings.json / MDM / 控制台 |  |
-| Capability | 归类为 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） |  |
-| Session | 归类为 | 会话选择器 Session Picker |  |
-| Session | 归类为 | 会话命名与生成标题 |  |
-| Session | 归类为 | 检查点回溯 Checkpointing |  |
-| Session | 归类为 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） |  |
-| MemoryFile | 归类为 | Transcript 存储位置与保留配置 |  |
-| HookEvent | 归类为 | SessionEnd 会话结束事件 |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | MessageDisplay 消息展示事件 |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | capability-derived |  |
-| HookEvent | 归类为 | PreModelSwitch 模型切换前事件 |  |
-| HookEvent | 归类为 | PostModelSwitch 模型切换后事件 |  |
-| HookEvent | 归类为 | InstructionsLoaded 指令文件加载事件 |  |
-| HookEvent | 归类为 | CwdChanged 工作目录变更事件 |  |
-| HookEvent | 归类为 | DirectoryAdded 工作目录添加事件 |  |
-| HookEvent | 归类为 | WorktreeCreate 工作树创建事件 |  |
-| HookEvent | 归类为 | WorktreeRemove 工作树移除事件 |  |
-| HookEvent | 归类为 | Elicitation MCP 用户输入请求事件 |  |
-| HookEvent | 归类为 | ElicitationResult MCP 输入结果事件 |  |
-| Session | 归类为 | 脚本结构化会话接口 -p JSON / stream-json |  |
-| Session | 归类为 | /export 会话导出 |  |
-| MemoryFile | 归类为 | MEMORY.md 记忆索引文件 |  |
-| MemoryFile | 归类为 | 记忆文件 frontmatter 与 modified 时间戳 |  |
-| MemoryFile | 归类为 | 子代理独立 Auto Memory 目录 |  |
-| Capability | 归类为 | 记忆保留与 transcript 清理扫描 |  |
-| Capability | 归类为 | 压缩后指令重读重注入机制 |  |
-| Capability | 归类为 | 按需记忆回读（文件工具触发） |  |
-| Capability | 归类为 | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 |  |
-| Capability | 归类为 | Explore 只读探索子代理 |  |
-| Capability | 归类为 | Plan 计划研究子代理 |  |
-| Capability | 归类为 | General-purpose 通用子代理 |  |
-| Capability | 归类为 | 子代理定义（prompt/frontmatter 字段集） |  |
-| Capability | 归类为 | 子代理作用域：用户/项目/托管/插件/CLI 临时 |  |
-| Capability | 归类为 | 委派模式：自然语言 / @-mention / 会话级 --agent |  |
-| Capability | 归类为 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 |  |
-| Capability | 归类为 | Fork 模式与子代理等待开关 |  |
-| Session | 归类为 | 恢复状态还原：历史/中断工具/模型/后台任务 |  |
-| Session | 归类为 | 恢复时权限模式还原规则 |  |
-| Session | 归类为 | 标题生成：后台小模型摘要首条提示 |  |
-| Session | 归类为 | 会话清理：claude purge / claude rm |  |
-| Capability | 归类为 | Claude Mods 插件深度行为修改机制 |  |
-| Capability | 归类为 | You should know 内置监督侧代理 |  |
-| Capability | 归类为 | agent.spawn 队友派生与代理状态查询 |  |
-| Capability | 归类为 | LLM 网关提示头（类/类型/时长/压缩标记） |  |
-| Capability | 归类为 | OpenTelemetry user_prompt prompt_text 字段 |  |
-| Capability | 归类为 | MCP 断线通知与自动重连放弃提示 |  |
-| Capability | 归类为 | 按模型保存自动压缩窗口 |  |
-| Capability | 归类为 | 堆叠权限请求计数提示（如 2 of 5） |  |
-| SecurityBoundary | 归类为 | 社区泄露源码事件背景（2026-03 npm source map） |  |
-| Capability | 归类为 | 未公开内部特性（社区传闻，官方文档未列） |  |
-| Capability | 归类为 | 系统提示词分段构建与缓存分界（社区逆向观察） |  |
-| Capability | 归类为 | 两段式自动审批分类器（社区逆向观察） |  |
-| Product | 归类为 | 社区第三方重实现项目（非 Anthropic 官方） |  |
-| SecurityBoundary | 归类为 | 第三方客户端限制与请求校验（社区逆向观察） |  |
-| PermissionMode | 归类为 | Allow 权限规则（免手动审批） |  |
-| PermissionMode | 归类为 | Ask 权限规则（每次确认） |  |
-| PermissionMode | 归类为 | Deny 权限规则（阻止调用） |  |
-| Capability | 归类为 | 权限规则求值顺序：deny → ask → allow |  |
-| Capability | 归类为 | 工具输入参数匹配规则 Tool(param:value) |  |
-| Capability | 归类为 | 权限规则通配符模式（* 与 :* 后缀） |  |
-| Capability | 归类为 | 附加工作目录权限范围 |  |
-| Capability | 归类为 | 命令行 --settings 会话级覆盖 |  |
-| Capability | 归类为 | 环境变量与设置键配对覆盖 |  |
-| Capability | 归类为 | 列表型设置键合并而非覆盖 |  |
-| Capability | 归类为 | 云会话设置可达范围 |  |
-| Skill | 归类为 | 工作流：代码库概览与定位相关代码 |  |
-| Skill | 归类为 | 工作流：错误复现与修复 |  |
-| Skill | 归类为 | 工作流：安全重构 |  |
-| Skill | 归类为 | 工作流：测试补全与用例生成 |  |
-| Skill | 归类为 | 工作流：变更总结与 PR 创建 |  |
-| Skill | 归类为 | 工作流：文档补全与规范核对 |  |
-| Skill | 归类为 | 工作流：图片作为上下文输入 |  |
-| Skill | 归类为 | 工作流：worktree 并行会话隔离 |  |
-| Skill | 归类为 | 工作流：编辑前计划评审 |  |
-| Skill | 归类为 | 工作流：管道输入与非交互批处理 |  |
-| Capability | 归类为 | Team lead 团队主会话（协调者） |  |
-| Capability | 归类为 | Teammate 独立队友会话 |  |
-| Capability | 归类为 | 共享任务列表（pending/in-progress/completed/依赖阻塞） |  |
-| Capability | 归类为 | Agent mailbox 消息邮箱（JSON 收件箱文件） |  |
-| Capability | 归类为 | 任务认领文件锁（防并发竞态） |  |
-| Capability | 归类为 | 队友上下文加载：项目上下文与派生提示，不带主会话历史 |  |
-| Capability | 归类为 | 队友角色复用子代理定义 |  |
-| Session | 归类为 | 检查点快照保留：最近 100 个检查点文件快照 |  |
-| Session | 归类为 | /rewind 菜单操作：还原代码/对话/单向/总结 |  |
-| SecurityBoundary | 归类为 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 |  |
-| Session | 归类为 | 检查点随会话持久化，恢复后仍可 /rewind |  |
-| MemoryFile | 归类为 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） |  |
-| Capability | 归类为 | 托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁） |  |
-| Capability | 归类为 | 多云仓库云会话仅读取 enabledPlugins 与 extraKnownMarketplaces |  |
-| Tool | 归类为 | Read 文件读取工具 |  |
-| Tool | 归类为 | Write 文件创建/覆盖工具 |  |
-| Tool | 归类为 | Edit 定向编辑工具 |  |
-| Tool | 归类为 | WebFetch 网页内容抓取工具 |  |
-| Tool | 归类为 | WebSearch 网络搜索工具 |  |
-| Tool | 归类为 | EnterPlanMode 进入计划模式工具 |  |
-| Tool | 归类为 | ExitPlanMode 提交计划审批并退出计划模式工具 |  |
-| Tool | 归类为 | Agent 子代理派生工具 |  |
-| Tool | 归类为 | CronCreate 会话内定时任务创建工具 |  |
-| Tool | 归类为 | CronDelete 会话内定时任务取消工具 |  |
-| Tool | 归类为 | CronList 会话内定时任务列表工具 |  |
-| Tool | 归类为 | RemoteTrigger 云端定时任务工具 |  |
-| PermissionMode | 归类为 | default 手动权限模式（Manual 别名） |  |
-| Capability | 归类为 | 用户级设置 ~/.claude/settings.json |  |
-| Capability | 归类为 | 共享项目设置 .claude/settings.json |  |
-| Capability | 归类为 | 项目本地设置 .claude/settings.local.json |  |
-| Capability | 归类为 | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 |  |
-| Capability | 归类为 | 列表型设置键合并而非整体覆盖 |  |
-| Capability | 归类为 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） |  |
-| Capability | 归类为 | fallbackModel 有序回退模型链 |  |
-| Capability | 归类为 | modelPicker 模型选择器列表与替换标志 |  |
-| Capability | 归类为 | modelSettings 分模型设置（与 effortLevel 联合解析） |  |
-| Capability | 归类为 | 托管设置优先级例外：限制性键可覆盖托管默认 |  |
-| Capability | 归类为 | 环境变量与设置键配对覆盖规则（非层级栈） |  |
-| Protocol | 归类为 | MCP stdio 本地进程传输 |  |
-| Protocol | 归类为 | MCP HTTP / SSE / WebSocket 远程传输 |  |
-| Capability | 归类为 | claude mcp add / add-json 配置命令 |  |
-| Protocol | 归类为 | MCP roots/list 工作目录边界请求 |  |
-| Capability | 归类为 | stdio Server 断开时的进程信号收尾顺序 |  |
-| Capability | 归类为 | 插件捆绑 MCP 的工具名与作用域命名规则 |  |
-| Capability | 归类为 | claude mcp serve 将 Claude Code 自身作为 MCP Server |  |
-| Capability | 归类为 | --add-dir 附加工作目录授权 |  |
-| Capability | 归类为 | --advisor 服务端 advisor 工具模型指定 |  |
-| PermissionMode | 归类为 | --restricted 受限评测模式 |  |
-| Capability | 归类为 | --safe-mode 全自定义禁用排障模式 |  |
-| Capability | 归类为 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） |  |
-| Capability | 归类为 | --system-prompt / --system-prompt-file / --system-prompt-snapshot |  |
-| Capability | 归类为 | --tools 内置工具允许清单限制 |  |
-| Capability | 归类为 | --no-session-persistence 关闭会话落盘 |  |
-| AgentSDK | 归类为 | SDK 内置工具能力 |  |
-| AgentSDK | 归类为 | SDK Hooks 生命周期钩子 |  |
-| AgentSDK | 归类为 | SDK 子代理派生能力 |  |
-| AgentSDK | 归类为 | SDK 权限控制能力 |  |
-| AgentSDK | 归类为 | SDK 会话持久与恢复能力 |  |
-| AgentSDK | 归类为 | SDK 技能/命令/记忆自动加载 |  |
-| AgentSDK | 归类为 | SDK 插件打包加载能力 |  |
-| AgentSDK | 归类为 | SDK 实时流式响应接口 |  |
-| AgentSDK | 归类为 | SDK 结构化输出接口 |  |
-| AgentSDK | 归类为 | SDK 外接 MCP 工具能力 |  |
-| AgentSDK | 归类为 | SDK 成本与用量追踪 |  |
-| AgentSDK | 归类为 | SDK 待办跟踪能力 |  |
-| CIIntegration | 归类为 | Action 交互模式（@claude 触发短语） |  |
-| CIIntegration | 归类为 | Action 自动化模式（prompt 输入直跑） |  |
-| CIIntegration | 归类为 | 触发者写权限检查 |  |
-| CIIntegration | 归类为 | 触发者人类身份检查（防机器人循环） |  |
-| CIIntegration | 归类为 | Action 常用输入参数集 |  |
-| CIIntegration | 归类为 | 定时计划工作流运行（cron schedule） |  |
-| SecurityBoundary | 归类为 | CI 凭证保密边界（GitHub Secrets） |  |
-| HookEvent | 归类为 | Hook 事件节奏：每会话级（SessionStart / SessionEnd） |  |
-| HookEvent | 归类为 | Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） |  |
-| HookEvent | 归类为 | Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse） |  |
-| HookEvent | 归类为 | UserPromptExpansion 提示词展开事件 |  |
-| HookEvent | 归类为 | PermissionRequest 权限请求事件 |  |
-| HookEvent | 归类为 | PermissionDenied 自动模式拒绝事件 |  |
-| HookEvent | 归类为 | PostToolUseFailure 工具失败事件 |  |
-| HookEvent | 归类为 | PostToolUseFailure 后批量并行工具回调事件 |  |
-| Capability | 归类为 | Hook matcher 匹配组过滤层 |  |
-| Capability | 归类为 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 |  |
-| Capability | 归类为 | Hook 决策优先级 deny > defer > ask > allow |  |
-| Capability | 归类为 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） |  |
-| Capability | 归类为 | 压缩后技能保留预算（每技能前 5000 tokens / 合计 25000） |  |
-| Capability | 归类为 | 技能参数占位符 $ARGUMENTS |  |
-| Skill | 归类为 | 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） |  |
-| Capability | 归类为 | disableBundledSkills 内置技能关闭设置 |  |
-| Capability | 归类为 | 项目级 MCP 配置 .mcp.json（团队共享与审批） |  |
-| Protocol | 归类为 | type: sdk 进程内 Server（仅 SDK 宿主应用可注册） |  |
-| Capability | 归类为 | MCP Server 来源 provenance（plugin/sdk/user/project 等） |  |
-| Capability | 归类为 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 |  |
-| Capability | 归类为 | claude update 版本更新命令 |  |
-| Capability | 归类为 | claude install [version] 原生二进制安装/重装 |  |
-| Capability | 归类为 | claude auth login 登录命令（--email/--sso/--console） |  |
-| Capability | 归类为 | claude auth logout 登出命令 |  |
-| Capability | 归类为 | claude auth status 认证状态 JSON 查询 |  |
-| Capability | 归类为 | claude agents 代理视图（后台会话监控与派发） |  |
-| Capability | 归类为 | claude attach 附加到后台会话 |  |
-| Capability | 归类为 | claude auto-mode defaults 内置分类规则导出 |  |
-| Capability | 归类为 | claude auto-mode reset 分类配置重置 |  |
-| Capability | 归类为 | claude daemon logs 后台监督进程日志跟随 |  |
-| Capability | 归类为 | claude daemon run 前台运行监督进程 |  |
-| Capability | 归类为 | claude daemon status 监督进程状态诊断 |  |
-| Capability | 归类为 | claude daemon stop 停止监督进程 |  |
-| Capability | 归类为 | claude doctor 安装与设置只读诊断 |  |
-| Capability | 归类为 | claude import 跨代理配置导入 |  |
-| Capability | 归类为 | claude logs 后台会话近期输出查询 |  |
-| Capability | 归类为 | claude mcp login MCP Server OAuth 登录 |  |
-| Capability | 归类为 | claude mcp logout 清除 MCP Server OAuth 凭证 |  |
-| Capability | 归类为 | claude respawn 重启后台会话 |  |
-| Capability | 归类为 | claude stop / kill 停止后台会话 |  |
-| Capability | 归类为 | claude self-hosted-runner 自托管环境注册进程 |  |
-| Capability | 归类为 | claude setup-token CI/脚本长生命周期令牌生成 |  |
-| Capability | 归类为 | claude ultrareview 非交互代码审查 |  |
-| Capability | 归类为 | claude gateway 自托管 Claude apps 网关服务 |  |
-| Capability | 归类为 | 定位相关代码（探索式窄化提问流程） |  |
-| Capability | 归类为 | 笔记与非代码目录工作流 |  |
-| Capability | 归类为 | 定时任务四类落点选择（云端/桌面/CI/会话内 loop） |  |
-| Capability | 归类为 | 托管优先级例外：限制性值覆盖托管设置 |  |
-| PermissionMode | 归类为 | 裸工具名 Deny：整工具移出上下文 |  |
-| PermissionMode | 归类为 | 工作区信任对话框与 allow 规则生效前提 |  |
-| SecurityBoundary | 归类为 | 受保护路径（.git / .claude 目录）写入限制 |  |
-| PermissionMode | 归类为 | 阻塞型 Hook 优先于 Allow 规则 |  |
-| PermissionMode | 归类为 | 未匹配已知工具的规则启动告警 |  |
-| Capability | 归类为 | Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS |  |
-| Capability | 归类为 | 代理面板：队友选择/消息/空闲折叠显示 |  |
-| Capability | 归类为 | 任务分派模式：Lead 指派与队友自认领 |  |
-| Capability | 归类为 | Mailbox 条目格式校验与写失败语义 |  |
-| Capability | 归类为 | 团队本地存储布局：config.json 与 tasks 目录 |  |
-| Capability | 归类为 | 会话与 PR 关联及 --from-pr 恢复 |  |
-| Capability | 归类为 | @ 文件/目录/MCP 资源引用语法与限制 |  |
-| Capability | 归类为 | 队友模型选择优先级（派生提示指定优先） |  |
-| Protocol | 归类为 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） |  |
-| Protocol | 归类为 | MCP Server 注册作用域（local/project/user）与配置文件 |  |
-| Protocol | 归类为 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 |  |
-| ModelService | 归类为 | 网关 Bedrock assume_role 跨账号 IAM 角色 |  |
-| ModelService | 归类为 | 网关 Bedrock 上游 guardrail {id,version} 绑定 |  |
-| Capability | 归类为 | settings attribution:false 隐藏提交与 PR 署名 |  |
-| Capability | 归类为 | Remote 会话 Fast mode（host 设置或 /fast） |  |
-| Capability | 归类为 | claude plugin eval 插件评测套件运行 |  |
-| Capability | 归类为 | /output-style 输出风格列表与切换 |  |
-| Capability | 归类为 | Bash 工具结果附带文件改动 diff（bashEditDiffEnabled） |  |
-| Capability | 归类为 | OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY |  |
-| Capability | 归类为 | maxEffortLevel 设置限制努力级别上限 |  |
-| Capability | 归类为 | --system-prompt-snapshot off 每请求新鲜渲染提示词 |  |
-| PermissionMode | 归类为 | 自动模式沙箱命令级 allowed_domains |  |
-| Capability | 归类为 | 子代理 omitClaudeMd 跳过用户/项目/本地 CLAUDE.md |  |
-| Surface | 归类为 | Terminal CLI 终端命令行形态 |  |
-| RepositoryArtifact | 归类为 | 原生安装脚本（install.sh / install.ps1 / install.cmd） |  |
-| RepositoryArtifact | 归类为 | Homebrew 安装渠道（claude-code / claude-code@latest cask） |  |
-| RepositoryArtifact | 归类为 | WinGet 安装渠道（Anthropic.ClaudeCode） |  |
-| Channel | 归类为 | --teleport 会话迁移（云端/移动端拉回终端） |  |
-| Channel | 归类为 | /desktop 终端会话移交桌面应用 |  |
-| Capability | 归类为 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） |  |
-| Channel | 归类为 | Telegram 频道插件 |  |
-| Channel | 归类为 | Discord 频道插件 |  |
-| Channel | 归类为 | iMessage 频道插件 |  |
-| Channel | 归类为 | Fakechat 本地演示频道 |  |
-| Capability | 归类为 | 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） |  |
-| Capability | 归类为 | 频道权限提示远程转发（permission relay） |  |
-| Capability | 归类为 | CLI 管道非交互批处理（-p 输入流串联） |  |
-| Capability | 归类为 | @ 文件引用关闭开关（CLAUDE_CODE_DISABLE_FILE_MENTIONS） |  |
-| Capability | 归类为 | 基于文档的自身能力问答（/powerup 交互课程） |  |
-| Capability | 归类为 | MCP 状态：已连接但工具列表获取失败 |  |
-| Capability | 归类为 | MCP 状态：项目内禁用（disabledMcpServers） |  |
-| Capability | 归类为 | MCP 状态：被企业托管策略阻止 |  |
-| Tool | 归类为 | claude mcp remove 服务器移除命令 |  |
-| Tool | 归类为 | claude mcp reset-project-choices 重置项目审批 |  |
-| Capability | 归类为 | MCP 配置条目字段：HTTP url / stdio command+args |  |
-| Capability | 归类为 | CLAUDE.md 写入范围原则：只记录代码读不到的信息 |  |
-| Capability | 归类为 | 具体提示词写法：文件、症状、验收标准前置 |  |
-| Capability | 归类为 | 推理强度由 effort level 控制，普通措辞不提升档位 |  |
-| Capability | 归类为 | .worktreeinclude 工作tree复制文件清单 |  |
-| Capability | 归类为 | /batch 大规模机械改动拆分工作流 |  |
-| Tool | 归类为 | /init 从代码库生成初始 CLAUDE.md |  |
-| Tool | 归类为 | /btw 不入历史的快速问答 |  |
-| Tool | 归类为 | /context all 确认已加载指令文件 |  |
-| Plugin | 归类为 | 插件清单 .claude-plugin/plugin.json |  |
-| Plugin | 归类为 | 插件市场 marketplace.json 目录仓库 |  |
-| SecurityBoundary | 归类为 | 市场分层：官方 / 社区 / 第三方 |  |
-| Capability | 归类为 | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 |  |
-| Capability | 归类为 | 插件安装作用域：用户 / 项目 / 本地 |  |
-| Capability | 归类为 | 插件上下文占用与用量计费 |  |
-| Capability | 归类为 | 指令确定性分层：模型决策 vs harness 强制 |  |
-| Capability | 归类为 | /goal 目标条件检查（独立模型逐轮校验完成条件） |  |
-| Capability | 归类为 | Stop Hook 强制收尾检查（退出码 2 送回继续） |  |
-| Capability | 归类为 | /code-review 独立子代理评审（未见对话历史） |  |
-| Capability | 归类为 | 无人值守运行五项前置检查 |  |
-| Capability | 归类为 | 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） |  |
-| Capability | 归类为 | ultrathink 单回合深度推理提示词 |  |
-| Capability | 归类为 | 可运行的 pass/fail 自检闭环（测试/构建退出码/lint/截图比对） |  |
-| Channel | 归类为 | Claude in Slack：频道/线程 @Claude 触发云会话 |  |
-| Channel | 归类为 | Channel 权限转发受发送者白名单门禁约束 |  |
-| Channel | 归类为 | Channels 托管开关与允许插件清单（channelsEnabled / allowedChannelPlugins） |  |
-| Channel | 归类为 | 开发频道加载标志 --dangerously-load-development-channels |  |
-| Capability | 归类为 | 频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话 |  |
-| Channel | 归类为 | 频道配对码流程（Telegram/Discord 私信配对后加入白名单） |  |
-| MemoryFile | 归类为 | autoMemoryDirectory 自定义记忆目录设置 |  |
-| MemoryFile | 归类为 | Auto Memory 开关作用域与限制（/memory 切换 / autoMemoryEnabled / 环境变量） |  |
-| MemoryFile | 归类为 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） |  |
-| MemoryFile | 归类为 | CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 |  |
-| Capability | 归类为 | /powerup 交互式功能演示课程 |  |
-| Capability | 归类为 | Monorepo / 大型仓库概览流程 |  |
-| Capability | 归类为 | 错误复现与堆栈追踪工作流 |  |
-| Capability | 归类为 | 小步可测重构工作流 |  |
-| Capability | 归类为 | 边界条件测试补全工作流 |  |
-| Capability | 归类为 | GitLab MR 创建（glab mr create） |  |
-| Capability | 归类为 | 图片上下文三种附加方式 |  |
-| Capability | 归类为 | 文档补全风格指定工作流 |  |
-| Capability | 归类为 | 设置文件 env 块（普通键，走优先级栈） |  |
-| Capability | 归类为 | 环境变量与设置键配对覆盖规则 |  |
-| Capability | 归类为 | 托管优先级例外：disableClaudeAiConnectors |  |
-| Capability | 归类为 | 托管模型锁定 availableModels / deniedModels |  |
-| Capability | 归类为 | 宿主嵌入应用模型配置覆盖（PROVIDER_MANAGED_BY_HOST） |  |
-| Capability | 归类为 | ~/.claude.json 全局自持状态文件 |  |
-| Capability | 归类为 | isolatePeerMachines 跨机器会话隔离提示 |  |
-| Capability | 归类为 | language 响应语言设置键 |  |
-| Capability | 归类为 | theme 界面颜色主题键 |  |
-| Capability | 归类为 | timeFormat 界面时间格式键 |  |
-| Capability | 归类为 | verbose 完整工具输出键 |  |
-| Capability | 归类为 | viewMode 会话视图模式键 |  |
-| Capability | 归类为 | editorMode 输入键绑定模式 |  |
-| Capability | 归类为 | skillOverrides 技能可见性覆盖键 |  |
-| Capability | 归类为 | syncClaudeAiSkills 账号技能同步开关 |  |
-| Capability | 归类为 | allowedChannelPlugins 频道插件白名单键 |  |
-| Capability | 归类为 | blockedMarketplaces 插件市场屏蔽名单 |  |
-| Capability | 归类为 | modelSettings 分模型条目字段（effortLevel/maxEffortLevel/autoCompactWindow） |  |
-| Capability | 归类为 | PR 描述完善与风险提示流程 |  |
-| Capability | 归类为 | 图片拖放/粘贴/路径三种附加方式细节 |  |
-| Capability | 归类为 | @ 引用 token 预算与大小上限 |  |
-| Capability | 归类为 | @ 引用不触发 PreToolUse Hook 的边界 |  |
-| Capability | 归类为 | 计划模式会话内切换（Shift+Tab） |  |
-| Tool | 归类为 | --debug / --debug-file 调试日志开关与日志路径 |  |
-| Tool | 归类为 | --disable-slash-commands 禁用技能与命令 |  |
-| Tool | 归类为 | --environment 自托管云环境会话 ID |  |
-| Tool | 归类为 | --exclude-dynamic-system-prompt-sections 动态提示段外移 |  |
-| Tool | 归类为 | --exec PTY 后台 shell 任务 |  |
-| Tool | 归类为 | --forward-subagent-text 子代理文本与思考块转发 |  |
-| Tool | 归类为 | --json-schema 结构化输出 JSON Schema |  |
-| Tool | 归类为 | --maintenance 启动前维护 Hooks 运行 |  |
-| Tool | 归类为 | --max-budget-usd 花费上限（美元） |  |
-| Tool | 归类为 | --max-turns 代理回合数上限 |  |
-| Tool | 归类为 | --no-chrome 禁用 Chrome 浏览器集成 |  |
-| Tool | 归类为 | --permission-prompts 无人值守审批应答方式 |  |
-| Tool | 归类为 | --plugin-dir 目录/zip 本地插件加载 |  |
-| Tool | 归类为 | --plugin-url URL 插件归档加载 |  |
-| Tool | 归类为 | --prompt-suggestions 预测下一条用户提示消息 |  |
-| Capability | 归类为 | crossSessionInbound 跨会话入站接收档位 |  |
-| Capability | 归类为 | syncClaudeAiPlugins 与 claude.ai 插件同步开关 |  |
-| Capability | 归类为 | enableArtifact / disableArtifact Artifact 工具开关 |  |
-| PermissionMode | 归类为 | permissions.blockReadsOutsideWorkingDirectories 工作区外读阻断 |  |
-| PermissionMode | 归类为 | permissions.blockWritesOutsideWorkingDirectories 工作区外写阻断 |  |
-| PermissionMode | 归类为 | permissions.denyInsteadOfPrompting 拒绝替代提示 |  |
-| Capability | 归类为 | autoMode.classifyAllShell 全部 shell 命令分类开关 |  |
-| Capability | 归类为 | remoteControlAtStartup 启动时遥控连接开关 |  |
-| Capability | 归类为 | useAutoModeDuringPlan 计划模式内自动模式开关 |  |
-| Capability | 归类为 | advisorModel 服务端顾问模型配置 |  |
-| Capability | 归类为 | 云会话设置可达范围规则 |  |
-| Capability | 归类为 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
-| PermissionMode | 归类为 | Code Mode 权限审查：分类器审查代码而非逐个工具调用 |  |
-| Capability | 归类为 | Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝 |  |
-| Capability | 归类为 | CLAUDE_CODE_EXPERIMENTAL_CODE_MODE 环境变量开关 |  |
-| Capability | 归类为 | disableClaudeAiConnectors 托管例外键 |  |
-| Capability | 归类为 | enableArtifact / disableArtifact Artifact 工具开关例外键 |  |
-| Capability | 归类为 | isolatePeerMachines 对等机器隔离例外键 |  |
-| Capability | 归类为 | blockReadsOutsideWorkingDirectories 工作区外读阻断例外键 |  |
-| Capability | 归类为 | denyInsteadOfPrompting 例外键（用户/命令行作用域） |  |
-| Capability | 归类为 | autoMode.classifyAllShell 全 Shell 分类例外键 |  |
-| Capability | 归类为 | remoteControlAtStartup 启动遥控例外键（项目/本地作用域） |  |
-| Capability | 归类为 | crossSessionInbound 跨会话入站严格值例外键 |  |
-| Capability | 归类为 | useAutoModeDuringPlan 计划模式 auto 例外键 |  |
-| Capability | 归类为 | syncClaudeAiSkills 技能同步例外键 |  |
-| Capability | 归类为 | syncClaudeAiPlugins 插件同步例外键 |  |
-| Capability | 归类为 | maxEffortLevel 推理强度上限最低值例外键 |  |
-| Capability | 归类为 | 宿主嵌入应用模型配置覆盖（CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST） |  |
-| Protocol | 归类为 | MCP 服务器发现缓存（cached 状态） |  |
-| Tool | 归类为 | WaitForMcpServers 等待未连接 MCP 服务器工具 |  |
-| Protocol | 归类为 | MCP list_changed 动态工具更新通知 |  |
-| Protocol | 归类为 | MCP Apps UI 资源（ui:// URI / HTML profile） |  |
-| Capability | 归类为 | MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N |  |
-| Protocol | 归类为 | MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION |  |
-| PermissionMode | 归类为 | 各工具类型 Manual 模式审批行为表 |  |
-| PermissionMode | 归类为 | 规则模式匹配深度：锚定与 gitignore 语义 |  |
-| PermissionMode | 归类为 | MCP 工具规则命名：mcp__server__tool 与通配符 |  |
-| PermissionMode | 归类为 | 计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行 |  |
-| PermissionMode | 归类为 | 工作区信任键定范围：仓库根 / 启动目录 / 主检出 |  |
-| PermissionMode | 归类为 | 永久审批规则落盘位置与有效期 |  |
-| PermissionMode | 归类为 | EndConversation 工具豁免裸名移除 |  |
-| PermissionMode | 归类为 | 规则特异性不改变求值顺序：deny > ask > allow |  |
-| Capability | 归类为 | 代码库概览：宽泛提问到窄化组件的探索顺序 |  |
-| Capability | 归类为 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 |  |
-| Capability | 归类为 | 委派研究给子代理：只回传结论以保持主上下文清洁 |  |
-| Tool | 归类为 | SuggestPluginInstall 推荐插件安装卡片 |  |
-| Tool | 归类为 | TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件 |  |
-| Capability | 归类为 | /config 选项落盘位置分流（用户设置 / 项目本地 / 全局状态文件） |  |
-| Capability | 归类为 | /model 选择器 s 键切换不保存为用户默认 |  |
-| HookEvent | 归类为 | UserPromptSubmit 提示词提交事件 |  |
-| PermissionMode | 归类为 | allowedProviders 托管设置：限定可用 API 提供商 |  |
-| Capability | 归类为 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 |  |
-| Capability | 归类为 | 会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复 |  |
-| Capability | 归类为 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） |  |
-| Plugin | 归类为 | claude plugin configure 插件选项查看与 stdin 写入 |  |
-| Plugin | 归类为 | plugin install --config 安装期配置捆绑 MCP 服务器 |  |
-| PermissionMode | 归类为 | desktop 策略块键（blockReadsOutsideWorkingDirectories / disableBypassPermissionsMode） |  |
-| Capability | 归类为 | /insights 自动模式权限提示估算建议 |  |
-| Capability | 归类为 | Artifact 同时可监听发布数量上限（5 → 10） |  |
-| PermissionMode | 归类为 | 未配置权限模式时终端/VS Code 默认进入 auto mode |  |
-| HookEvent | 归类为 | Hook matcher 按事件类型匹配不同字段 |  |
-| HookEvent | 归类为 | matcher 字面匹配与正则路径规则 |  |
-| HookEvent | 归类为 | Hook 处理器 if 字段按权限规则语法过滤工具参数 |  |
-| HookEvent | 归类为 | Exit code 2 阻塞能力矩阵（按事件区分） |  |
-| HookEvent | 归类为 | SessionStart 后台运行与等待语义 |  |
-| Capability | 归类为 | 设置文件严格 JSON 语法与 Settings Error 报告 |  |
-| Capability | 归类为 | 托管来源合并规则（availableModels 等列表不跨托管源合并） |  |
-| Capability | 归类为 | 仓库共享设置文件的作用域键限制 |  |
-| Capability | 归类为 | Cowork 桌面会话策略读取规则 |  |
-| Capability | 归类为 | 云会话线程设置可达范围 |  |
-| Capability | 归类为 | CLAUDE_CONFIG_DIR 自定义配置目录 |  |
-| Capability | 归类为 | 错误修复流程：复现命令与堆栈追踪输入 |  |
-| Capability | 归类为 | 小步可测重构流程与向后兼容要求 |  |
-| Capability | 归类为 | 测试生成匹配项目既有模式与边界用例 |  |
-| Capability | 归类为 | 笔记与非代码目录工作流 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_WEB_FETCH 关闭 WebFetch 工具开关 |  |
-| Capability | 归类为 | claude --desktop 在当前目录或指定会话打开桌面应用 |  |
-| Capability | 归类为 | maxProseWidth 宽终端正文宽度上限 |  |
-| Capability | 归类为 | CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限 |  |
-| PermissionMode | 归类为 | availableModelsMatch 托管模型版本精确匹配规则 |  |
-| Capability | 归类为 | load_test_mode 网关配置块（请求构造签名但不发上游） |  |
-| PermissionMode | 归类为 | allowClaudeInChromeWithManagedMcp 托管 MCP 下允许 Chrome 运行 |  |
-| Capability | 归类为 | store.readiness_grace_seconds 网关就绪宽限时长 |  |
-| Capability | 归类为 | x-claude-code-prompt-id 网关提示头（按用户提示分组请求） |  |
-| Capability | 归类为 | tool.output OTel span 事件纳入 MCP/WebFetch/WebSearch 输出 |  |
-| Capability | 归类为 | hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 |  |
-| Capability | 归类为 | /doctor prompt-audit（别名 /checkup prompt-audit）提示词审计 |  |
-| Capability | 归类为 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 |  |
-| ModelService | 归类为 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） |  |
-| ModelService | 归类为 | Claude Opus 5.5（claude-opus-5-5，默认 Opus 模型） |  |
-| Skill | 归类为 | Claude Academy 免费自学课程（Code 101 / Code in Action） |  |
-| Capability | 归类为 | Troubleshooting 常见问题排障指南 |  |
-| Skill | 归类为 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） |  |
-| Capability | 归类为 | 宿主嵌入 managedSettings 策略选项（SDK 传入） |  |
-| Capability | 归类为 | Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox |  |
-| Capability | 归类为 | 仓库共享设置键的信任门禁（allow/additionalDirectories/marketplace/env） |  |
-| MemoryFile | 归类为 | 全局配置键载体 ~/.claude.json（账号/MCP/项目状态/全局键） |  |
-| Capability | 归类为 | MCP bareElicitationCapability 配置项（URL 提示兼容） |  |
-| Plugin | 归类为 | 插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包 |  |
-| Capability | 归类为 | 插件安装/启停菜单关闭即生效，无需 /reload-plugins |  |
-| Capability | 归类为 | CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS 网关模型发现超时 |  |
-| Capability | 归类为 | 代理视图 n:<text> 名称与任务过滤（Enter 最佳匹配） |  |
-| Capability | 归类为 | 后台命令时限仅无人值守会话（-p/SDK/CI/云）适用 |  |
-| Capability | 归类为 | 中断行提示：ctrl+enter 排队消息后的替代操作提示 |  |
-| Capability | 归类为 | MCP alwaysLoad:false 服务器首回合不阻塞等待 |  |
-| Skill | 归类为 | 技能 frontmatter: when_to_use 触发条件字段 |  |
-| Skill | 归类为 | 技能 frontmatter: argument-hint 自动补全提示 |  |
-| Skill | 归类为 | 技能 frontmatter: user-invocable 菜单可见性 |  |
-| Skill | 归类为 | 技能 frontmatter: disallowed-tools 本回合移除工具 |  |
-| Skill | 归类为 | 技能 frontmatter: model 回合级模型覆盖 |  |
-| Skill | 归类为 | 技能 frontmatter: effort 回合级推理强度覆盖 |  |
-| Skill | 归类为 | 技能 frontmatter: context=fork 子代理上下文运行 |  |
-| Skill | 归类为 | 技能 frontmatter: background 后台等待开关 |  |
-| Skill | 归类为 | 技能 frontmatter: hooks 技能注册钩子 |  |
-| Skill | 归类为 | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 |  |
-| Capability | 归类为 | DISABLE_DOCTOR_COMMAND 关闭 /doctor 命令 |  |
-| Capability | 归类为 | 托管 model 为起始默认而非锁定；锁定键 availableModels/deniedModels |  |
-| Capability | 归类为 | 设置文件 env 块为普通键、走优先级栈 |  |
-| Tool | 归类为 | AskUserQuestion 多选澄清提问工具 |  |
-| HookEvent | 归类为 | SubagentStop 输入字段（agent_id/agent_type/transcript/last message） |  |
-| Capability | 归类为 | 进程内存上限分类排除（CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE） |  |
-| Capability | 归类为 | Glob 对 .gitignore 的忽略开关（CLAUDE_CODE_GLOB_NO_IGNORE） |  |
-| Capability | 归类为 | Task 跟踪工具模型可用性与 TodoWrite 回退开关 |  |
-| Capability | 归类为 | MCP Apps UI 资源（宿主应用渲染页面，不列入资源枚举） |  |
-| Capability | 归类为 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK |  |
-| Capability | 归类为 | 环境变量与设置键配对覆盖规则（非优先级层级） |  |
-| Capability | 归类为 | 云会话设置可达范围（项目线程 / 多仓库 / 用户本地排除） |  |
-| Capability | 归类为 | 列表型设置键跨作用域合并规则 |  |
-| Tool | 归类为 | PowerShell 原生命令工具 |  |
-| Capability | 归类为 | 任务跟踪工具模型可用性与 opt-in 开关 |  |
-| Capability | 归类为 | enforceAvailableModels 默认选择受允许列表约束 |  |
-| Capability | 归类为 | fastMode 快速模式开关设置键 |  |
-| Capability | 归类为 | modelOverrides 模型 ID 到提供商 ID 映射 |  |
-| Capability | 归类为 | CLAUDE_CODE_USE_POWERSHELL_TOOL PowerShell 工具开关 |  |
-| Capability | 归类为 | CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量 |  |
-| Capability | 归类为 | Bash/PowerShell 输出流式落盘与读回限额 |  |
-| Capability | 归类为 | Mods $.ui.selection() 全屏选中文本读取 |  |
-| Capability | 归类为 | 云会话内置 gh api（无 GitHub CLI 镜像） |  |
-| Session | 归类为 | Ctrl+C 清空提示后草稿恢复（Up 键） |  |
-| Capability | 归类为 | 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 |  |
-| Capability | 归类为 | /code-review --max-findings 发现条数上限参数 |  |
-| Capability | 归类为 | 代理视图会话查找与分组跳转快捷键（可重绑定） |  |
-| Capability | 归类为 | self-hosted-runner --drain-marker-file 排空标记文件 |  |
-| Capability | 归类为 | modelPricing / 网关 pricing 倍率（multiplier ≤10） |  |
-| Tool | 归类为 | ExitWorktree 工作树清理与风险拒绝 |  |
-| Capability | 归类为 | ReportFindings 发现条目分类 slug（correctness / test-coverage） |  |
-| Tool | 归类为 | Monitor 后台命令与 WebSocket 事件监听 |  |
-| Capability | 归类为 | SendMessage 可选 summary 一行预览（≤200 字符截断） |  |
-| Capability | 归类为 | SendUserFile display 呈现模式（render / attach / 默认按类型） |  |
-| Capability | 归类为 | WebFetch 超时截止与 CLAUDE_CODE_WEBFETCH_DEADLINE_MS |  |
-| SecurityBoundary | 归类为 | 网关访问控制 allow_cidrs 与公网地址告警 |  |
-| SecurityBoundary | 归类为 | gatewayInternalNetworks 托管设置放行组织公网 IPv4 段 |  |
-| Capability | 归类为 | self-hosted-runner --remove-session-state 会话目录清理 |  |
-| Capability | 归类为 | auth status --json 输出 configDirectory 字段 |  |
-| Capability | 归类为 | 插件命令 --json 输出与 errorDetails/noteDetails 行字段 |  |
-| Capability | 归类为 | 已发布 Artifact 浏览器标签页图标由 Claude 按页面选择 |  |
-| Capability | 归类为 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） |  |
-| Capability | 归类为 | /skills /mcp /plugin 已安装列表全屏滚动条 |  |
-| Capability | 归类为 | MCP OAuth 本地回调端口绑定失败处理 |  |
-| Capability | 归类为 | /compact 与自动压缩对 $ 序列文本的摘要修复 |  |
-| SecurityBoundary | 归类为 | 工作负载身份联邦 profile 共享 jti 复用 401 修复 |  |
-| Capability | 归类为 | 服务端分类器默认自动模式（auto mode server-side classifier） |  |
-| Surface | 归类为 | VS Code Status 状态对话框（/status） |  |
-| Surface | 归类为 | VS Code Sandbox 沙箱对话框（/sandbox） |  |
-| Surface | 归类为 | VS Code Claude in Chrome 对话框（/chrome） |  |
-| Capability | 归类为 | VS Code /plan 计划模式命令 |  |
-| Capability | 归类为 | Slack 线程原生状态指示与停止按钮 |  |
-| Capability | 归类为 | 保留名称插件市场注册守卫 |  |
-| HookEvent | 归类为 | PermissionRequest 钩子排除 agent 类型处理器 |  |
-| Capability | 归类为 | redacted_thinking 块无效时丢弃并重试一次 |  |
-| Capability | 归类为 | 压缩摘要被拒时回退模型重试 |  |
-| Capability | 归类为 | --bare 会话登录凭据保护 |  |
-| HookEvent | 归类为 | PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 |  |
-| Capability | 归类为 | MCP URL 提示等待“完成后继续”确认 |  |
-| Capability | 归类为 | 自托管 runner 生命周期钩子 Git 协议白名单 |  |
-| Capability | 归类为 | Remote Control 过期服务端凭据自动恢复 |  |
-| Capability | 归类为 | Bash 权限提示简短原因 |  |
-| Capability | 归类为 | managed_settings_resolved OTel 事件（托管设置来源与策略状态） |  |
-| Capability | 归类为 | 网关 Postgres 连接超时 store.connect_timeout_seconds |  |
-| Capability | 归类为 | 遥测 enduser.sub IdP 主体标识 |  |
-| Capability | 归类为 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 |  |
-| Session | 归类为 | 损坏 transcript 自愈与 tool_use_id 400 终止循环 |  |
-| Capability | 归类为 | MCP 403 insufficient_scope 错误命名缺失权限 |  |
-| SecurityBoundary | 归类为 | 托管 Hook URL / 环境变量 / 渠道插件不可读时默认拒绝 |  |
-| Protocol | 归类为 | MCP 2026-07-28 协议 URL-mode 引导 |  |
-| Capability | 归类为 | 全屏队友/代理消息点击展开（click-to-expand） |  |
-| MemoryFile | 归类为 | 内存临界占用告警与安全释放步骤 |  |
-| Capability | 归类为 | claudeCode.lockEditorGroups 编辑器组锁定开关 |  |
-| Capability | 归类为 | 云端 Routine 连接缺失时跳过并 72 小时重试 |  |
-| Capability | 归类为 | 云会话 diff 视图“Compare against”分支选择器 |  |
-| Capability | 归类为 | Claude Tag Guests 访客作用域设置（Inherit/Allow/Channel only/Restrict） |  |
-| Capability | 归类为 | Slack 实时进度清单字符上限与重发节流 |  |
-| Capability | 归类为 | 代码审查发现条目措辞规范（受影响方/问题位置/修复前置） |  |
-| Capability | 归类为 | 组织限额跳过审查的检查运行卡片与 PR 评论说明 |  |
-| Capability | 归类为 | 代码审查启动期瞬时失败等待重试 |  |
-| Capability | 归类为 | SDK 会话早退时延迟工具调用与已完成结果保留修复 |  |
-| Capability | 归类为 | 长时工具调用转后台后保留最新 MCP 进度通知 |  |
-| Capability | 归类为 | 无状态远程 MCP Server 瞬时 404 后的可用性恢复 |  |
-| Capability | 归类为 | 模型选择器跟随 ANTHROPIC_DEFAULT_HAIKU_MODEL 固定版本 |  |
-| Capability | 归类为 | 模型回退期间动态工作流各代理模型一致性修复 |  |
-| Capability | 归类为 | --plugin-dir 加载失败条目携带目录路径 |  |
-| HookEvent | 归类为 | idle_prompt 通知钩子在后台代理运行期间不再触发 |  |
-| HookEvent | 归类为 | InstructionsLoaded 钩子补全 agent_id / agent_type 与 effort 字段 |  |
-| Capability | 归类为 | claude mcp serve 下 Agent 工具可用子代理类型修复 |  |
-| Capability | 归类为 | 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server |  |
-| Capability | 归类为 | You should know 备注按决策归属切换人称 |  |
-| Capability | 归类为 | Artifact 数据库写入超限错误提示容量与释放方式 |  |
-| Capability | 归类为 | 自托管 runner 内置 gh api 拒绝命令的等价命令打印与分页跟随 |  |
-| Capability | 归类为 | Remote Control 服务端凭据过期期间会话保持连接 |  |
-| Capability | 归类为 | 后台命令时限仅适用于无人值守会话 |  |
-| Capability | 归类为 | 组织关闭用量额度请求时 /usage-credits 提示适配 |  |
-| Capability | 归类为 | effortSlider 快捷键动作（decrease/increase/toggleUltracode） |  |
-| Capability | 归类为 | /rate-limit-options 用量限制命令入口 |  |
-| Capability | 归类为 | /mcp reconnect all 交互式终端批量重连命令 |  |
-| Capability | 归类为 | 网关花费限额美元字段（used_usd/limit_usd/period） |  |
-| ModelService | 归类为 | Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 |  |
-| PermissionMode | 归类为 | 工作区外读取“本次允许、下次再问”审批选项 |  |
-| Session | 归类为 | fork 子代理保留父会话计划模式 / dontAsk 模式 |  |
-| ModelService | 归类为 | 会话中途切换模型后输出限额与压缩窗口沿用修复 |  |
-| PermissionMode | 归类为 | 内联脚本沙箱自动放行不再因等号重复审批 |  |
-| Capability | 归类为 | Remote Control 附件下载失败重试（最多两次） |  |
-| Capability | 归类为 | 会话中途关闭 MCP 服务器后工具残留修复 |  |
-| Protocol | 归类为 | MCP 列表输出转义字符与换行清理修复 |  |
-| PermissionMode | 归类为 | acceptEdits 自动接受编辑模式 |  |
-| PermissionMode | 归类为 | dontAsk 自动拒绝待审批调用模式 |  |
-| PermissionMode | 归类为 | 复合命令子命令权限拆分规则 |  |
-| PermissionMode | 归类为 | 符号链接请求路径与解析目标匹配规则 |  |
-| Capability | 归类为 | 权限规则、Hook 与 Mod 审批优先级 |  |
-| Tool | 归类为 | Monitor 后台监控任务时限 |  |
-| Capability | 归类为 | Workflow 并发代理上限环境变量 |  |
-| Capability | 归类为 | 大型 MCP 工具结果内存与会话文件处理 |  |
-| Capability | 归类为 | 远程会话文件流式传输与失败重试 |  |
-| Capability | 归类为 | /goal API 错误、断网与限额退避重试 |  |
-| Capability | 归类为 | 网关遥测 Google Cloud OTLP 导出认证 |  |
-| ModelService | 归类为 | 默认 1M 上下文窗口与关闭开关 |  |
-| Session | 归类为 | 非交互会话与子代理部分响应续跑重试 |  |
-| Session | 归类为 | 恢复 2.1.286 及更早会话时早期思考内容丢失修复 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS 结构化输出关闭开关 |  |
-| Tool | 归类为 | LSP 动态能力注册或无响应服务 60 秒超时 |  |
-| Tool | 归类为 | 跨会话消息被持有时未送达提示与 SDK 中途可见 |  |
-| Capability | 归类为 | 插件定义代理按名称派生时保留自定义 prompt、工具与限制配置 |  |
-| RepositoryArtifact | 归类为 | npm 自动更新器原生二进制下载失败占位桩误报成功修复 |  |
-| MemoryFile | 归类为 | Write/Edit 触发路径作用域规则与嵌套 CLAUDE.md 加载 |  |
-| PermissionMode | 归类为 | bash -c / sh -c 包装脚本内危险 rm 权限检查绕过修复 |  |
-| PermissionMode | 归类为 | 复合命令嵌套权限规则与用户安装 Mod 审批在托管机上的保持修复 |  |
-| PermissionMode | 归类为 | Read 拒绝规则覆盖 @提及与 IDE 符号链接选中文件 |  |
-| Capability | 归类为 | 插件代码面板大文件一次性最终宽度布局性能优化 |  |
-| Capability | 归类为 | 本地文件夹市场插件陈旧副本与符号链接 --plugin-dir 热重载修复 |  |
-| Capability | 归类为 | 升级后首个会话已安装 Mod 未加载修复 |  |
-| SecurityBoundary | 归类为 | 用户插件不得改写组织托管 MCP 服务器登录工具描述守卫 |  |
-| Capability | 归类为 | plugin validate 同目录市场清单导致插件被跳过与误报修复 |  |
-| PermissionMode | 归类为 | Bash 环境变量前缀与裸赋值命令的权限规则匹配修复 |  |
-| Session | 归类为 | 新环境或模型切换后首轮输出限额与压缩窗口沿用修复 |  |
-| PermissionMode | 归类为 | 超长会话自动模式分类器容量不足时压缩兜底 |  |
-| ModelService | 归类为 | 自动模式分类器忽略 5.5 模型钉选并回退 Sonnet 5 |  |
-| Surface | 归类为 | VS Code claude.ai 连接器授权后检查连接入口 |  |
-| CIIntegration | 归类为 | 自托管 Runner 启动期间停止取消排队消息 |  |
-| Channel | 归类为 | Slack 主动关注相关公开频道 |  |
-| Plugin | 归类为 | plugin test 远程 Mod 开关陈旧保存设置误报修复 |  |
-| PermissionMode | 归类为 | 自动模式拒绝非 Bash 工具时权限规则指向修复 |  |
-| Capability | 归类为 | Bedrock/Mantle 自动模式旧模型请求后本地分类器切换修复 |  |
-| Session | 归类为 | 云会话服务器拒绝模型后仍用被拒模型回复修复 |  |
-| Session | 归类为 | Cowork 云会话 WebFetch 权限提示超时后等待输入状态修复 |  |
-| Surface | 归类为 | 手机加入跨设备 Cowork 云会话时提示建议缺失修复 |  |
-| Plugin | 归类为 | Mod 旧视图按钮偶发执行其他按钮动作修复 |  |
-| Plugin | 归类为 | 插件面板不可解析 diff 降级为普通代码绘制修复 |  |
-| Tool | 归类为 | 插件 LSP Server 配置占位符未替换修复 |  |
-| HookEvent | 归类为 | 插件 tool.call Hook 影响 worktree 子代理 Bash 与文件搜索修复 |  |
-| RepositoryArtifact | 归类为 | 旧 Git 版本 git-subdir 插件安装与缓存不完整修复 |  |
-| Plugin | 归类为 | --plugin-dir 插件 /plugin 配置选项入口缺失修复 |  |
-| Session | 归类为 | 插件重载禁用时后台会话定时器与读取被结束修复 |  |
-| PermissionMode | 归类为 | 沙箱自动允许下 heredoc 重复审批提示修复 |  |
-| PermissionMode | 归类为 | BASHPID 算术赋值 Bash 权限静默放行修复 |  |
-| Capability | 归类为 | tool.blocked_on_user OTel span 来源与决策 unknown 修复 |  |
-| HookEvent | 归类为 | 未答复权限请求遗漏 tool_decision 事件修复 |  |
-| Capability | 归类为 | 大型或不可解析 MCP 结果导致工具重复调用修复 |  |
-| AgentSDK | 归类为 | Desktop Code 子代理缺失 memory MCP Server 工具修复 |  |
-| PermissionMode | 归类为 | Chrome 已允许站点截图与页面读取重复询问修复 |  |
-| Plugin | 归类为 | 无 SSH Key 机器 GitHub 源插件安装 HTTPS 回退修复 |  |
-| Tool | 归类为 | Artifact 幻灯片与设计遗漏组织设计系统修复 |  |
-| Capability | 归类为 | 大量 Agent(...) 工具条目导致代理启动卡顿修复 |  |
-| Session | 归类为 | 整份 PDF 进入对话后 Claude 3 会话每回合失败修复 |  |
-| Plugin | 归类为 | 插件市场 SSH 与 HTTPS 失败错误同时展示修复 |  |
-| Channel | 归类为 | 跨频道相关 Slack 线程跟随修复 |  |
-| Surface | 归类为 | 短代码块未闭合 script 标签与深层 ${} 替换导致渲染冻结修复 |  |
-| Plugin | 归类为 | 插件界面处理器异步抛错结束监督/后台会话修复 |  |
-| Plugin | 归类为 | 插件面板 localhost、@路径、大写主机与 file: 路径空白渲染修复 |  |
-| Plugin | 归类为 | Mod Client 绘制失败独立隔离并触发 ui.fault |  |
-| Plugin | 归类为 | 无高度 Mod 区域持续增长导致接口错误结束会话修复 |  |
-| Surface | 归类为 | VS Code 新建会话快捷键只作用于当前 Claude 视图修复 |  |
-| Surface | 归类为 | 归档当前会话后聊天窗口误恢复下一会话修复 |  |
-| Channel | 归类为 | Slack 频道配置页保存错误提示区分过长指令与失去访问权限 |  |
-| Channel | 归类为 | 自动创建频道设置不再提供无效移除范围选项修复 |  |
-| Capability | 归类为 | 云会话管理开关被无关安全设置加载失败连带锁定修复 |  |
-| Surface | 归类为 | VS Code auth status 改动导致频繁登出的回退修复 |  |
-| Plugin | 归类为 | 后台任务对话框全屏时插件提示行陈旧副本修复 |  |
-| Plugin | 归类为 | 插件 Box 使用终端未知边框样式导致启动冻结或强退修复 |  |
-| Plugin | 归类为 | 制表符、转义与 C1 控制字符文本覆盖下方行修复 |  |
-| Plugin | 归类为 | Mod 面板或带区右对齐内容与关闭标记重叠修复 |  |
-| Plugin | 归类为 | Mod 带区绘制失败原因提示与相邻卡片避让修复 |  |
-| SecurityBoundary | 归类为 | 已撤销 claude.ai 登录返回 OAuth 令牌撤销而非通用 401 提示 |  |
-| Session | 归类为 | 压缩过程中重启的云会话丢失早期对话修复 |  |
-| Tool | 归类为 | MCP Server 协议版本切换导致工具重复调用或连接失败修复 |  |
-| HookEvent | 归类为 | 同步插件的 SessionStart Hook 在新云会话未运行修复 |  |
-| HookEvent | 归类为 | Hook 摘要与调试日志误计内部回调数量修复 |  |
-| Tool | 归类为 | 云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒 |  |
-| Session | 归类为 | 会话中途添加仓库的技能、插件与 CLAUDE.md 延迟加载修复 |  |
-| Tool | 归类为 | 远端会话超 8000 像素图片发送失败改为缩放副本修复 |  |
-| Tool | 归类为 | 无头会话 MCP Server 单次拒绝调用后误报需认证修复 |  |
-| Surface | 归类为 | Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出 |  |
-| Plugin | 归类为 | 插件市场被忽略或拒绝原因与处理建议的清晰提示改进 |  |
-| Plugin | 归类为 | 插件依赖未安装状态标注与未完成安装重试改进 |  |
-| ModelService | 归类为 | 网关拒绝 Bedrock 模型 ID 时错误信息命名不可用模型修复 |  |
-| AgentSDK | 归类为 | SDK 优先消息不再取消运行中的 WebFetch 或 WebSearch |  |
-| PermissionMode | 归类为 | 等待中的权限提示按最早优先展示，倒计时提示仍置顶 |  |
-| ModelService | 归类为 | 标记消息后的自动模型切换保留当前 effort 级别 |  |
-| Capability | 归类为 | CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS 关闭内置 Explore/Plan 代理 |  |
-| Tool | 归类为 | --append-subagent-system-prompt-file 子代理系统提示文件入口 |  |
-| Capability | 归类为 | 子代理工具池两层过滤与 fork 豁免 |  |
-| PermissionMode | 归类为 | 子代理 permissionMode 随主会话模式继承与覆盖规则 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关 |  |
-| Capability | 归类为 | Agent name 参数与可寻址子代理/队友名称 |  |
-| Plugin | 归类为 | Mod ui.render 行抛错时引擎回退绘制自有行 |  |
-| Plugin | 归类为 | plugin validate 不再误判官方市场插件并列出干净 plugin.json |  |
-| Plugin | 归类为 | 插件失败组件展示携带的失败原因而非空 Error |  |
-| Plugin | 归类为 | Mod Client 区域单次绘制抛错后不再整会话持续失败 |  |
-| Tool | 归类为 | 云端/遥控会话附件超过 16 个时不再只送达首批 |  |
-| Channel | 归类为 | macOS 空闲睡眠期间 Remote Control 会话不再中途停止 |  |
-| SecurityBoundary | 归类为 | 跳过鉴权可用性检查保持自定义 Authorization 头部一致 |  |
-| Session | 归类为 | 代理回复排队送达与运行中斜杠命令延后执行 |  |
-| Session | 归类为 | 恢复崩溃会话时并行工具调用后的回合记录不再丢失 |  |
-| HookEvent | 归类为 | 工具或钩子返回非文本对象不再触发 API 400 |  |
-| Session | 归类为 | 超大历史云会话在 transcript 加载期间容器停止后仍可唤醒 |  |
-| ModelService | 归类为 | 回退模型无法快速运行时采用标准速度并给出一次性提示 |  |
-| Protocol | 归类为 | 发现缓存开启时重新授权后不再重复提示 MCP 需要认证 |  |
-| AgentSDK | 归类为 | 子代理回交消息优先显示代理名称而非原始 task id |  |
-| Tool | 归类为 | Workflow 子代理连接停滞时不再从原始提示重启 |  |
-| Protocol | 归类为 | MCP 旧握手断连后工具列表延迟恢复修复 |  |
-| PermissionMode | 归类为 | --bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒 |  |
-| Session | 归类为 | 恢复会话时活跃目标（goal）及其状态基线还原 |  |
-| Session | 归类为 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 |  |
-| Session | 归类为 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） |  |
-| Session | 归类为 | 会话选择器工作树、全项目范围展开与分支过滤快捷键 |  |
-| Session | 归类为 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 |  |
-| Session | 归类为 | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 |  |
-| Capability | 归类为 | CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 |  |
-| HookEvent | 归类为 | Notification 事件 matcher 通知类型枚举 |  |
-| HookEvent | 归类为 | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） |  |
-| HookEvent | 归类为 | Setup 生命周期事件与 init/maintenance 启动标志匹配 |  |
-| Capability | 归类为 | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 |  |
-| HookEvent | 归类为 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 |  |
-| HookEvent | 归类为 | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 |  |
-| HookEvent | 归类为 | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 |  |
-| Capability | 归类为 | 子代理 autoCompactWindow 前置字段（100k–1M tokens） |  |
-| Capability | 归类为 | 子代理 prompt / initialPrompt 定义输入字段 |  |
-| Capability | 归类为 | 子代理 description 合并超 15k tokens 启动警告 |  |
-| Tool | 归类为 | WebFetch 请求头：Claude-User UA 与 Markdown Accept |  |
-| Tool | 归类为 | WebSearch 单次八次检索与 allowed/blocked 域名范围 |  |
-| Capability | 归类为 | --agents 非交互 JSON 文件路径与空 prompt 定义 |  |
-| Plugin | 归类为 | 插件子代理忽略 hooks / mcpServers / permissionMode |  |
-| Capability | 归类为 | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 |  |
-| Capability | 归类为 | 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 |  |
-| Tool | 归类为 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 |  |
-| Capability | 归类为 | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 |  |
-| Capability | 归类为 | claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行 |  |
-| Plugin | 归类为 | 插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行 |  |
-| Capability | 归类为 | /code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理 |  |
-| Tool | 归类为 | MCP 工具返回图片保存为文件，供 Bash/Read 打开 |  |
-| Capability | 归类为 | 无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接 |  |
-| Capability | 归类为 | stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达 |  |
-| Tool | 归类为 | Monitor 最终输出与退出码合并为一条通知，节省模型回合 |  |
-| Capability | 归类为 | 删除含子模块检出的代理 worktree 前执行安全检查 |  |
-| Capability | 归类为 | 本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知 |  |
-| Skill | 归类为 | 提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外 |  |
-| Capability | 归类为 | 后台 Workflow 状态行展示名称、进度条、宽屏代理数、耗时、token 与大工作流警告 |  |
-| Capability | 归类为 | managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警 |  |
-| Capability | 归类为 | API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算 |  |
-| Capability | 归类为 | 含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 的 --system-prompt：分隔线上方文本全局缓存 |  |
-| RepositoryArtifact | 归类为 | Linux 包管理器安装渠道（apt / dnf / apk 签名仓库） |  |
-| CIIntegration | 归类为 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） |  |
-| Capability | 归类为 | Code Review 评审深度等级（Quick / Standard / Deep） |  |
-| MemoryFile | 归类为 | REVIEW.md 代码评审指导文件 |  |
-| Capability | 归类为 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） |  |
-| SecurityBoundary | 归类为 | __proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃 |  |
-| AgentSDK | 归类为 | `claude mcp serve` Agent 工具子代理注册表修复 |  |
-| Capability | 归类为 | Agents 视图 `n:<text>` 筛选与回车最佳匹配会话 |  |
-| Capability | 归类为 | 屏幕阅读器权限规则选择与播报保留 |  |
-| Capability | 归类为 | `--bare` 会话 `/login` 凭证适用范围提示修复 |  |
-| Capability | 归类为 | 堆叠权限请求的 “2 of 5” 数量提示 |  |
-| Capability | 归类为 | 全屏列表 “N more” 行鼠标跳转与悬停按压状态 |  |
-| Capability | 归类为 | GCP/AWS 刷新凭证过期时避免重复打开登录浏览器 |  |
-| Capability | 归类为 | Explore 子代理继承未知代理模型 ID |  |
-| Capability | 归类为 | 自节奏 /loop 状态更新与停止结果可见输出 |  |
-| Capability | 归类为 | MCP 连接阻塞模式与连接超时环境变量 |  |
-| Vendor | 归类为 | OpenAI |  |
-| Vendor | 归类为 | Anthropic |  |
-| Vendor | 归类为 | Google AI / Gemini |  |
-| Vendor | 归类为 | GitHub Copilot |  |
-| Vendor | 归类为 | Moonshot AI · Kimi |  |
-| Vendor | 归类为 | Alibaba Cloud Model Studio · Qwen |  |
-| Vendor | 归类为 | DeepSeek |  |
-| Vendor | 归类为 | Zhipu AI · GLM |  |
-| Vendor | 归类为 | Tencent Cloud · Hunyuan |  |
-| Vendor | 归类为 | MiniMax |  |
-| Vendor | 归类为 | ByteDance · Doubao / Volcengine Ark |  |
-| ModelService | 归类为 | OpenAI GPT / Codex Model Service |  |
-| ModelService | 归类为 | Google Gemini Model Service |  |
-| ModelService | 归类为 | Kimi Model Service |  |
-| ModelService | 归类为 | Qwen Model Service on DashScope / Model Studio |  |
-| ModelService | 归类为 | DeepSeek Model Service |  |
-| ModelService | 归类为 | GLM Model Service on Zhipu Open Platform |  |
-| ModelService | 归类为 | Tencent Hunyuan Model Service |  |
-| ModelService | 归类为 | MiniMax M-Series Model Service |  |
-| ModelService | 归类为 | Doubao Model Service on Volcengine Ark |  |
-| CodingAgent | 归类为 | OpenAI Codex Agent Surfaces |  |
-| CodingAgent | 归类为 | Gemini CLI |  |
-| CodingAgent | 归类为 | GitHub Copilot CLI |  |
-| APISurface | 归类为 | OpenAI Chat Completions Compatible Format |  |
-| APISurface | 归类为 | OpenAI Responses Compatible Format |  |
-| APISurface | 归类为 | Anthropic Messages Compatible Format |  |
-| Capability | 归类为 | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 |  |
-| Capability | 归类为 | 新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口 |  |
-| Capability | 归类为 | 屏幕阅读器短播报保留到下次按键或上方界面变化 |  |
-| Capability | 归类为 | 屏幕阅读器问题对话框答复后播报 answered 标记 |  |
-| Capability | 归类为 | 全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本 |  |
-| Capability | 归类为 | 云会话管理开关不再被无关安全设置加载或失败状态锁定关闭 |  |
-| Session | 归类为 | Background session 后台会话 |  |
-| Capability | 归类为 | Background subagent 后台子代理 |  |
-| Capability | 归类为 | Foreground subagent 前台子代理 |  |
-| PermissionMode | 归类为 | Fork mode 子代理分叉模式（CLAUDE_CODE_FORK_SUBAGENT） |  |
-| IntegrationArtifact | 归类为 | Fork worktree isolation 分叉会话工作树隔离 |  |
-| Capability | 归类为 | Managed subagent 组织托管子代理定义 |  |
-| PluginSkill | 归类为 | Plugin subagent 插件子代理 |  |
-| PermissionMode | 归类为 | Agent(agent_type) 子代理类型白名单 |  |
-| Capability | 归类为 | Sibling roster 兄弟代理名册 |  |
-| Session | 归类为 | Resumed subagent 可恢复子代理 |  |
-| IntegrationArtifact | 归类为 | Team config 团队配置文件（config.json） |  |
-| IntegrationArtifact | 归类为 | Session project directory 会话项目目录布局 |  |
-| IntegrationArtifact | 归类为 | Git for Windows Bash 工具依赖 |  |
-| Surface | 归类为 | Claude mobile app 移动端会话形态 |  |
-| Surface | 归类为 | Claude in Chrome 浏览器集成 |  |
-| Capability | 归类为 | statusline-setup 内置状态行配置代理 |  |
-| PermissionMode | 归类为 | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 |  |
-| Capability | 归类为 | MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill） |  |
-| Capability | 归类为 | 其他会话挂起消息提示新增 “Always deliver” 送达选项 |  |
-| Capability | 归类为 | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 |  |
-| Capability | 归类为 | 会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存 |  |
-| Capability | 归类为 | 恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页） |  |
-| Capability | 归类为 | 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 |  |
-| Capability | 归类为 | 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 |  |
-| Capability | 归类为 | 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 |  |
-| Capability | 归类为 | 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） |  |
-| Surface | 归类为 | VS Code agent map 子代理地图（N agents 页脚胶囊） |  |
-| PermissionMode | 归类为 | VS Code Permission rules 规则对话框 |  |
-| Capability | 归类为 | 自动模式子代理回报专用 hand-back 调用 |  |
-| Protocol | 归类为 | type: sdk MCP 条目跳过并告警规则 |  |
-| Tool | 归类为 | MCP 连接器协议版本切换重复调用与重连修复 |  |
-| Capability | 归类为 | 远端会话图片发送缩放副本与上传超时修复 |  |
-| Plugin | 归类为 | 插件安装 ID 近似冲突拒绝规则 |  |
-| Plugin | 归类为 | 无版本插件缓存缺失时保留已安装版本规则 |  |
-| Plugin | 归类为 | 插件与市场配置目录迁移后的 cache-miss 修复 |  |
-| SecurityBoundary | 归类为 | 托管设置文件不可读时告警并启动边界 |  |
-| RepositoryArtifact | 归类为 | 插件市场安装更新遵循 GIT_SSH 与 core.sshCommand |  |
-| CIIntegration | 归类为 | 自托管 Runner Git LFS pre-push、hooksPath 与提交签名策略 |  |
-| Session | 归类为 | 大会话恢复保留并行工具调用与 Hook 输出 |  |
-| Session | 归类为 | 云会话持久化项目文件夹一天保留修复 |  |
-| Tool | 归类为 | MCP 工具裸名搜索匹配规则 |  |
-| SecurityBoundary | 归类为 | MCP OAuth 客户端注册并发与同意边界修复 |  |
-| Tool | 归类为 | MCP list_changed 通知紧循环高 CPU 修复 |  |
-| SecurityBoundary | 归类为 | 用户插件改写组织托管 MCP 登录工具描述边界 |  |
-| SecurityBoundary | 归类为 | 托管 allowManagedPermissionRulesOnly 下插件预批准工具边界 |  |
-| HookEvent | 归类为 | Elicitation/ElicitationResult block 决策拒绝规则 |  |
-| PluginSkill | 归类为 | Skill 拒绝规则覆盖插件投递与别名显示名匹配 |  |
-| PermissionMode | 归类为 | Bash 权限规则环境变量前缀与自动沙箱匹配修复 |  |
-| Capability | 归类为 | /rewind 与 /diff 列表快捷键统一规则 |  |
-| Capability | 归类为 | /workflows 运行列表内联终端尺寸规则 |  |
-| Plugin | 归类为 | plugin eval 要求 Git 2.31 或更高版本规则 |  |
-| Capability | 归类为 | 自动武装 Artifact 监听空闲 3.5 小时结束规则 |  |
-| Plugin | 归类为 | 本地文件夹市场插件 stale 副本与符号链接热重载修复 |  |
-| Plugin | 归类为 | 插件面板 localhost、@、大写主机与 file: 链接渲染修复 |  |
-| Plugin | 归类为 | Mod 不支持边框样式启动冻结与故障隔离修复 |  |
-| Plugin | 归类为 | 插件异步处理器与无高度区域导致会话结束修复 |  |
-| MemoryFile | 归类为 | /feedback 导出 transcript 脱敏后 JSON 行有效性修复 |  |
-| IntegrationArtifact | 归类为 | 压缩重启后云会话 Artifact 更新接受修复 |  |
-| Plugin | 归类为 | 插件卸载大小写 ID 碰撞移除其他插件修复 |  |
-| Surface | 归类为 | 云会话首条回复流式延迟修复 |  |
-| Tool | 归类为 | /mcp 工具列表组织阻断工具警告图标 |  |
-| Capability | 归类为 | --system-prompt 文本与文件形式组合规则 |  |
-| Capability | 归类为 | 设置文件忽略或关闭遥测变量启动提示 |  |
-| SecurityBoundary | 归类为 | 应用网关 availableModels 空或遗漏启动模型告警边界 |  |
-| SecurityBoundary | 归类为 | 托管仅插件 MCP 策略下 claude mcp add 拒绝规则 |  |
-| Capability | 归类为 | 前台子代理任务跟踪工具缺失修复 |  |
-| Capability | 归类为 | 恢复子代理与队友重载 MCP 工具定义缓存修复 |  |
-| Session | 归类为 | 云会话与 /remote-env 环境列表最新二十项规则 |  |
-| Capability | 归类为 | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 |  |
-| Capability | 归类为 | Mod `$.ui.selection()`：返回全屏模式最近选中文本；选择位于单条 transcript 行时返回该行 |  |
-| Tool | 归类为 | 云会话内置 `gh api`：镜像无 GitHub CLI 时可用；过滤文件名、jq 与错误中的控制字符不外泄到终端 |  |
-| Capability | 归类为 | Ctrl+C 清空提示词后按 Up 恢复草稿，含粘贴文本与图片 |  |
-| PermissionMode | 归类为 | 工具调用期间 MCP 服务器请求更多 OAuth scope 时触发重新认证提示 |  |
-| Capability | 归类为 | /code-review `--max-findings <n>\|all`：覆盖常规发现条数上限；选择沿用至传入 `--max-findings default` |  |
-| Capability | 归类为 | Agents 视图 Ctrl+F 按名称查找会话，Alt+↑/↓ 跳转分组；查找、跳转与重命名可在 keybindings.json 重绑 |  |
-| PermissionMode | 归类为 | 批准计划时播报新权限模式；Shift+Tab 切换同样播报 |  |
-| PermissionMode | 归类为 | 托管设置 `allowedProviders`：限制机器可用 API 提供方（Anthropic、自定义端点、Bedrock、Mantle、Vertex、Foundry、AWS Claude Platform、Cloud 网关） |  |
-| Tool | 归类为 | `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具 |  |
-| Surface | 归类为 | `claude --desktop`：在当前目录打开 Claude 桌面应用；可配合 `--continue` 或 `--resume <id>` 打开既有会话 |  |
-| PluginSkill | 归类为 | `claude plugin configure <plugin>`：展示插件选项与未设置项；`--values-stdin` 从标准输入保存新值 |  |
-| PluginSkill | 归类为 | `claude plugin install --config <server>.<key>=<value>`：安装时设置捆绑 `.mcpb` MCP 服务器选项，无需进入 `/plugin → Configure` |  |
-| Protocol | 归类为 | Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 |  |
-| HookEvent | 归类为 | 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 |  |
-| Capability | 归类为 | `claude_code.managed_settings_resolved` OTel 事件：托管设置来源与策略辅助状态；`OTEL_LOG_MANAGED_SETTINGS=1` 记录脱敏设置与摘要 |  |
-| Capability | 归类为 | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（1–256）：调高 Workflow 工具单次运行的并发代理上限 |  |
-| Capability | 归类为 | `maxEffortLevel` 设置（顶层或 `modelSettings` 下按模型）：在所有提供方限制 effort 等级；用户仍可选更低等级 |  |
-| PermissionMode | 归类为 | 自动模式沙箱下 Bash/PowerShell/Monitor 按命令配置 `allowed_domains`：仅为该命令评审并开放所需主机 |  |
-| Capability | 归类为 | Monitor 监听始终带截止时间：最长 30 分钟；单提示 `-p` 运行中为 10 分钟；到期通知 Claude 重新武装 |  |
-| Capability | 归类为 | `--host-config-snapshot disk\|memory`：主机配置目录超 64 MiB 时避免静默丢失设置、技能、插件与 MCP 服务器 |  |
-| Protocol | 归类为 | LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 |  |
-| Capability | 归类为 | MCP 会话中断且自动重连放弃后通知用户，并指向 `/mcp` |  |
-| Surface | 归类为 | VS Code Hooks 对话框（命令菜单查看/增删 Hooks） |  |
-| Tool | 归类为 | VS Code 按需诊断工具（读取 Problems 面板错误与警告） |  |
-| Capability | 归类为 | 插件选项表单（Manage plugins 安装配置与后续修改） |  |
-| SecurityBoundary | 归类为 | 外部符号链接规则目录的导入审批边界 |  |
-| Capability | 归类为 | plugin validate 同目录市场清单误判修复 |  |
-| Capability | 归类为 | `.mcp.json` 中 sdk 类型 MCP 条目跳过并告警 |  |
-| Capability | 归类为 | Artifact 大页面慢连接压缩上传 |  |
-| Capability | 归类为 | 会话恢复已读文件缓存匹配 |  |
-| Capability | 归类为 | 内存占用临界警告与安全重启提示 |  |
-| Capability | 归类为 | 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 |  |
-| Capability | 归类为 | 短代码块未闭合 script 标签与深层 ${} 替换终端冻结修复 |  |
-| Capability | 归类为 | Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复 |  |
-| Capability | 归类为 | 插件代码面板大文件单次最终宽度布局优化 |  |
-| Capability | 归类为 | 本地文件夹市场插件陈旧副本与符号链接热重载修复 |  |
-| Capability | 归类为 | 升级后首个会话 Mod 未加载修复 |  |
-| Capability | 归类为 | 后台任务对话框全屏时插件提示行陈旧显示修复 |  |
-| Capability | 归类为 | 插件面板 localhost/@/大写主机/file: 链接绘制修复 |  |
-| SecurityBoundary | 归类为 | 用户插件改写组织托管 MCP 登录工具描述边界修复 |  |
-| Capability | 归类为 | 插件未知边框 Box 导致启动冻结强退修复 |  |
-| Capability | 归类为 | Mod 屏幕处理器异步抛错导致监督/后台会话结束修复 |  |
-| Capability | 归类为 | 无高度插件区域持续增长接口错误修复 |  |
-| PermissionMode | 归类为 | 环境变量前缀展开值命令的 Bash deny/ask 规则缺失修复 |  |
-| PermissionMode | 归类为 | 命令前裸变量赋值跳过 Bash 规则修复 |  |
-| Capability | 归类为 | Mod ui.render 钩子行绘制抛错引擎自绘兜底 |  |
-| Capability | 归类为 | 失败 Mod Client 区域隔离并抛出 ui.fault |  |
-| Capability | 归类为 | Mod 面板带绘制失败卡片避让修复 |  |
-| Capability | 归类为 | 失败插件组件无消息时 Error/空白原因修复 |  |
-| Capability | 归类为 | Mod 面板/带失败提示命名 Mod 且说明未绘制 |  |
-| Capability | 归类为 | 已发布 Artifact 短代码块浏览器标签冻结修复 |  |
-| Capability | 归类为 | MCP 403 权限不足错误命名缺失权限并指向重认证 |  |
-| SecurityBoundary | 归类为 | MCP 错误信息不泄露 Bearer/Basic 凭证值 |  |
-| SecurityBoundary | 归类为 | 百分号编码 Bearer 令牌部分掩码修复 |  |
-| SecurityBoundary | 归类为 | 键名含不可见字符的密钥日志转录泄露修复 |  |
-| SecurityBoundary | 归类为 | URL 密码标点/括号/方括号主机泄露修复 |  |
-| Capability | 归类为 | /feedback zip 转录脱敏后无效 JSON 行修复 |  |
-| Capability | 归类为 | 旧握手丢弃后 MCP 连接器不列工具修复 |  |
-| Capability | 归类为 | 重复 MCP 登录请求替换待处理链接修复 |  |
-| Capability | 归类为 | /usage 连接中 MCP 工具调用记账修复 |  |
-| Capability | 归类为 | claude.ai 插件瞬时服务器错误后丢失修复 |  |
-| Capability | 归类为 | 运行中子代理消息转录重复显示修复 |  |
-| Capability | 归类为 | 子代理 hand-back 原始任务 ID 显示名称修复 |  |
-| SecurityBoundary | 归类为 | Remote Control 策略关闭后会话断开提示修复 |  |
-| Capability | 归类为 | Remote Control 文件未到达通知与下载重试修复 |  |
-| Capability | 归类为 | 退出时到达的 Remote Control 消息留待下次运行排队 |  |
-| Capability | 归类为 | auth status Console API Key 标签识别修复 |  |
-| Capability | 归类为 | /status 不再显示配置文件与 API Key 同时生效 |  |
-| PermissionMode | 归类为 | Fork 子代理继承父会话计划/dontAsk 权限模式 |  |
-| Capability | 归类为 | 会话内切换模型输出上限与压缩窗口保留修复 |  |
-| SecurityBoundary | 归类为 | worktree/teleport SSH 口令新主机提示快速失败 |  |
-| Capability | 归类为 | SDK/-p 会话中途关闭 MCP 服务器工具残留修复 |  |
-| PermissionMode | 归类为 | 后台子代理权限请求走提示工具修复 |  |
-| Capability | 归类为 | MCP 命令输出服务器名称值换行转义序列修复 |  |
-| PermissionMode | 归类为 | 内联脚本含等号不再触发重复沙箱批准 |  |
-| Capability | 归类为 | Remote Control chrome 标志帮助说明与默认值修复 |  |
-| Capability | 归类为 | 自动模式后台子代理冗余回复修复 |  |
-| Capability | 归类为 | 自动模式子代理交还报告后立即结束 |  |
-| Capability | 归类为 | 工具 _meta alwaysLoad false 保持延迟加载 |  |
-| Capability | 归类为 | VS Code 自动保存无响应导致工具停滞跳过修复 |  |
-| Capability | 归类为 | VS Code 代理地图子代理模型标注修复 |  |
-| Capability | 归类为 | Manage plugins 对话框卸载插件错误安装修复 |  |
-| Capability | 归类为 | VS Code 返回重选同登录方式停留在授权码步骤修复 |  |
-| Capability | 归类为 | MCP 提示与资源 list-changed 通知刷新修复 |  |
-| Capability | 归类为 | Streamable HTTP MCP 工具调用遵循服务器超时 |  |
-| Capability | 归类为 | 损坏转录 unexpected tool_use_id 400 自愈修复 |  |
-| Capability | 归类为 | 旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复 |  |
-| Capability | 归类为 | 钩子驱动会话上下文溢出压缩而非结束 |  |
-| Capability | 归类为 | 恢复已压缩会话活动 /goal 丢失修复 |  |
-| Capability | 归类为 | claude agents 自动更新重启保留命令行标志修复 |  |
-| Capability | 归类为 | 语言服务器项目级诊断导致单回合变慢修复 |  |
-| Capability | 归类为 | 托管平台 opus 子代理模型家族识别修复 |  |
-| Capability | 归类为 | 自托管 Runner 401 后令牌刷新重试修复 |  |
-| Capability | 归类为 | 本地文件链接 VS Code file:// URI 修复 |  |
-| Capability | 归类为 | 转录有序列表编号不再重排修复 |  |
-| Capability | 归类为 | AskUserQuestion 预览备注附着选项修复 |  |
-| Capability | 归类为 | AskUserQuestion 预览模式提交备注高亮选项丢失修复 |  |
-| Capability | 归类为 | 恢复后台代理中断工具批次保留修复 |  |
-| Capability | 归类为 | 恢复中断回合时报告遗留后台任务 |  |
-| Capability | 归类为 | 云会话首回合缺少连接中 SDK MCP 工具修复 |  |
-| Capability | 归类为 | SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 |  |
-| Capability | 归类为 | 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 |  |
-| Capability | 归类为 | 无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误 |  |
-| Capability | 归类为 | 遥测关闭时每周 Fable 用量限制在 /usage 与 VS Code 计量器显示 |  |
-| Capability | 归类为 | /model 接受带日期或 -v1:0 后缀的 Sonnet 4.6 / Sonnet 5 ID |  |
-| Capability | 归类为 | DISABLE_PROMPT_CACHING_HAIKU 在 Haiku 为主模型时生效 |  |
-| Capability | 归类为 | plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 |  |
-| Capability | 归类为 | plugin details 展示 plugin.json 声明的 MCP 服务器数量 |  |
-| Capability | 归类为 | marketplace remove 列出随市场卸载的已安装插件 |  |
-| Capability | 归类为 | Windows/WSL 无效或不可读托管策略不阻断用户可写策略应用 |  |
-| Capability | 归类为 | anthropic-skills / claude-ai 命名空间规则只覆盖 claude.ai 同步技能 |  |
-| Capability | 归类为 | /batch 在 WorktreeCreate Hook 提供代理工作树时也可运行 |  |
-| Capability | 归类为 | plugin validate 警告 shell 形式 Hook 未给 ${CLAUDE_PLUGIN_ROOT} 加引号 |  |
-| Capability | 归类为 | claude.ai 同步技能在菜单中按短名显示 |  |
-| Capability | 归类为 | Hook 详情页说明 Hook 类型与修改位置，而非固定指向 settings.json |  |
-| Capability | 归类为 | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 |  |
-| Capability | 归类为 | 升级后首个会话已安装 Mod 正常加载 |  |
-| Vendor | 归类为 | Meta AI · Llama |  |
-| Vendor | 归类为 | Mistral AI |  |
-| Vendor | 归类为 | xAI · Grok |  |
-| Vendor | 归类为 | Cohere |  |
-| Vendor | 归类为 | Amazon Web Services · Bedrock / Nova |  |
-| Vendor | 归类为 | Cursor |  |
-| Vendor | 归类为 | Devin AI |  |
-| Vendor | 归类为 | Continue |  |
-| Vendor | 归类为 | Amazon Q Developer |  |
-| Vendor | 归类为 | Cline |  |
-| ModelService | 归类为 | Meta Llama Model Service |  |
-| ModelService | 归类为 | Mistral AI Model Service |  |
-| ModelService | 归类为 | xAI Grok Model Service |  |
-| ModelService | 归类为 | Cohere Model Service |  |
-| CodingAgent | 归类为 | Cursor Coding Agent and IDE Surface |  |
-| CodingAgent | 归类为 | Cline Coding Agent |  |
-| CodingAgent | 归类为 | Continue Assistant |  |
-| CodingAgent | 归类为 | Devin Autonomous Coding Agent |  |
-| CodingAgent | 归类为 | Amazon Q Developer Agent |  |
-| AgentSDK | 归类为 | OpenAI Agents SDK |  |
-| Protocol | 归类为 | Agent2Agent (A2A) Protocol |  |
-| Capability | 归类为 | You Should Know 内置 Mod：侧代理观察并提示遗漏事项 |  |
-| Capability | 归类为 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES：非流式超时重发上限 |  |
-| Capability | 归类为 | 会话中途切换模型后保留输出上限与自动压缩窗口 |  |
-| Capability | 归类为 | Remote Control 附件下载失败重试 |  |
-| Capability | 归类为 | 会话中途关闭 MCP 服务器后移除其工具 |  |
-| PermissionBoundary | 归类为 | Fork 子代理继承父会话权限模式 |  |
-| Capability | 归类为 | 托管设置限制 MCP 服务器为插件时拒绝手动添加 |  |
-| Capability | 归类为 | 项目与本地设置忽略 OpenTelemetry 导出变量 |  |
-| PermissionBoundary | 归类为 | anthropic-skills / claude-ai 技能规则仅限同步技能 |  |
-| Capability | 归类为 | Worktree 会话加载主仓库项目技能 |  |
-| Capability | 归类为 | 恢复后的子代理不重复渲染 MCP 工具定义 |  |
-| Capability | 归类为 | 已安装插件提示市场新版本与更新命令 |  |
-| Capability | 归类为 | 代理面板行点击后键盘光标跟随选中行 |  |
-| Capability | 归类为 | Esc 在代理面板取消选中行而非中断运行回合 |  |
-| Capability | 归类为 | 全屏对话框列表支持 PgUp/PgDn 翻页 |  |
-| Capability | 归类为 | /heapdump 摘要区分 JS 堆快照与原生内存 |  |
-| Capability | 归类为 | Bash edit-diff 临时快照目录自动清理 |  |
-| Capability | 归类为 | /workflows 列表新运行时指针与停止动作跟随目标 |  |
-| Capability | 归类为 | 无颜色模式下标签对话框保留标签焦点高亮 |  |
-| Capability | 归类为 | /plugin 已安装列表鼠标滚轮作用于列表本身 |  |
-| Capability | 归类为 | 列表悬停高亮在滚动或过滤后清除 |  |
-| Capability | 归类为 | 窄终端长列表行截断为省略号而非换行 |  |
-| Capability | 归类为 | /hooks 与 /mcp 详情窄终端长值不覆盖下一行 |  |
-| Capability | 归类为 | 列表状态选项支持屏幕阅读器数字选择 |  |
-| Capability | 归类为 | Windows Bash 写入 TMPDIR 不再权限拒绝 |  |
-| Capability | 归类为 | Windows 并发会话不互删 claude.exe 备份 |  |
-| Capability | 归类为 | 托管设置与策略获取不对注定失败请求重试 |  |
-| Capability | 归类为 | 启动首帧前不阻塞读取 Git、遥测与模型升级检查 |  |
-| Capability | 归类为 | 长会话恢复文件缓存匹配读取时状态 |  |
-| Capability | 归类为 | 压缩超长会话恢复速度改善 |  |
-| Capability | 归类为 | 超大首提示词单独摘要以恢复超长提示会话 |  |
-| Capability | 归类为 | 新进程恢复会话后自动模式复用提示缓存 |  |
-| Capability | 归类为 | 自动模式拒绝覆盖结果而非仅原命令 |  |
-| Capability | 归类为 | 危险 rm 检查覆盖变量派生目录与反斜杠目标 |  |
-| Capability | 归类为 | macOS 本地开发服务器端口绑定失败指向沙箱网络配置 |  |
-| Capability | 归类为 | --agents 接受 JSON 文件路径并允许空 prompt |  |
-| Capability | 归类为 | /batch 在 WorktreeCreate Hook 提供工作树时运行 |  |
-| Capability | 归类为 | 插件 Hook 未引用 CLAUDE_PLUGIN_ROOT 时校验告警 |  |
-| Capability | 归类为 | /deep-research 长研究简报移除未用必填字段 |  |
-| Capability | 归类为 | 制品页面设计技能要求平实直接文字 |  |
-| Capability | 归类为 | 慢连接下大页面制品压缩上传 |  |
-| Capability | 归类为 | CLAUDE.md 启动通知合并统计指令文件与 @-imports |  |
-| Capability | 归类为 | 调试日志标注被启动环境覆盖忽略的设置 env 变量 |  |
-| Capability | 归类为 | 标签对话框键盘焦点在标签行与内容间转移 |  |
-| Capability | 归类为 | /help 与 /sandbox 标签列表内方向键切换 |  |
-| Capability | 归类为 | 安装/桌面/权限/插件提示使用标准对话框框架 |  |
-| Capability | 归类为 | /workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作 |  |
-| Capability | 归类为 | 插件详情与远程控制菜单支持 Home/End 与点击 |  |
-| Capability | 归类为 | 后台工作流行展示名称、进度、代理数、耗时与 token |  |
-| Capability | 归类为 | /plugin 已安装列表按状态、名称、类型、详情对齐 |  |
-| Capability | 归类为 | /skills 列表名称在前、开关单列、窄终端单行 |  |
-| Skill | 归类为 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 |  |
-| HookEvent | 归类为 | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 |  |
-| Session | 归类为 | 跨会话挂起消息的 “Always deliver” 投递提示 |  |
-| Session | 归类为 | 被标记消息处于不同模型时的页脚模型提示 |  |
-| IntegrationArtifact | 归类为 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 |  |
-| Session | 归类为 | 会话部分内容未保存时的 `/compact` 补救警告 |  |
-| Session | 归类为 | 恢复会话早期消息未加载的提示通知 |  |
-| Plugin | 归类为 | Manage plugins 插件管理行显示已安装版本 |  |
-| Skill | 归类为 | macOS computer-use 保留 Skill 名称冲突规则 |  |
-| IntegrationArtifact | 归类为 | 桌面 Code 标签页默认 OTel `service.name`：`claude-code-desktop` |  |
-| PermissionMode | 归类为 | Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |  |
-| Surface | 归类为 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） |  |
-| Capability | 归类为 | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 |  |
-| Product | 归类为 | Agent Teams 分屏面板模式（tmux / iTerm2） |  |
-| SecurityBoundary | 归类为 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 |  |
-| SecurityBoundary | 归类为 | 检查点还原跳过符号链接与硬链接路径 |  |
-| Session | 归类为 | 回合进行中发送的消息无独立检查点快照 |  |
-| SecurityBoundary | 归类为 | 检查点是会话级恢复，不替代 Git 版本控制 |  |
-| ModelService | 归类为 | Amazon Bedrock / Nova Model Service |  |
-| Capability | 归类为 | 压缩进度条：压缩开始计时并流式统计摘要 token |  |
-| Capability | 归类为 | Artifact 数据库有序分页查询与查看层级（as_level view） |  |
-| Capability | 归类为 | 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 |  |
-| Capability | 归类为 | 无头恢复会话退出时保存成本与用量累计 |  |
-| Skill | 归类为 | --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 |  |
-| Tool | 归类为 | 自动 Artifact 监听空闲 3.5 小时截止与重新挂载 |  |
-| IntegrationArtifact | 归类为 | 自托管 Runner 主机配置快照模式与 64 MiB 上限保护 |  |
-| Capability | 归类为 | 云会话 /remote-env 读取账号环境数量限制修复 |  |
-| Channel | 归类为 | Remote Control 退出时排队消息保留并在下次恢复到达 |  |
-| Channel | 归类为 | Claude Tag 可搜索 Slack 频道管理员设置（组织/工作区/频道级） |  |
-| Channel | 归类为 | 规则附着访问包的 Slack 频道展示连接器与插件 |  |
-| IntegrationArtifact | 归类为 | 访问包仓库搜索覆盖 GitHub App 选定仓库安装 |  |
-| Capability | 归类为 | 新消息打断回复时避免重复发送同一条回复 |  |
-| Capability | 归类为 | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS |  |
-| Capability | 归类为 | Worktree 拒绝符号链接目录或硬链接 Git 布局检出 |  |
-| Capability | 归类为 | IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复 |  |
-| Capability | 归类为 | Agent 工具 name 参数误派生嵌套队友修复 |  |
-| IntegrationArtifact | 归类为 | Artifact 数据库行写入隐藏标记文件隔离 |  |
-| SecurityBoundary | 归类为 | MDM 托管策略缓慢读取重试与超时报告边界 |  |
-| Plugin | 归类为 | 插件清单 optionalDependencies 可选依赖声明 |  |
-| Plugin | 归类为 | 插件更新中断残留目录与技能/组件缺失修复 |  |
-| Plugin | 归类为 | 插件缓存 temp_* 临时目录堆积清理规则 |  |
-| Tool | 归类为 | MCP 任务句柄长 ID（≤1024 字符）支持修复 |  |
-| Tool | 归类为 | 本地/WebSocket MCP 畸形回复挂起超时修复 |  |
-| Capability | 归类为 | Workflow 回交后后台 Shell 与 MCP 服务器清理 |  |
-| PermissionBoundary | 归类为 | 子代理模型权限规则与后续消息边界 |  |
-| PermissionBoundary | 归类为 | PermissionRequest 钩子 Skill(name:*) 本地设置允许规则保存 |  |
-| Session | 归类为 | Code Mode 命令运行中输入消息与 Esc 未答复边界 |  |
-| Capability | 归类为 | 后台慢命令空输出与时限通知 |  |
-| Session | 归类为 | Code Mode 脚本停止后恢复丢失最后回复修复 |  |
-| Channel | 归类为 | Remote Control 压缩期间空闲状态误报修复 |  |
-| Session | 归类为 | 后台任务报告后 needs-input 状态保留修复 |  |
-| Tool | 归类为 | Grep 空匹配、多行与非 UTF-8 文件编号修复 |  |
-| Surface | 归类为 | 全屏 Ctrl+R 历史选择器同时间戳重复行修复 |  |
-| Tool | 归类为 | 工具输入超大列表与 Typed Array 拒绝边界 |  |
-| Tool | 归类为 | 空输出或无 traceback 错误输出 Notebook 读取修复 |  |
-| MemoryFile | 归类为 | Fork/Rewind 计划文件复制失败警告边界 |  |
-| IntegrationArtifact | 归类为 | Artifact 邀请链接识别与接受提示修复 |  |
-| SecurityBoundary | 归类为 | 临时盘满时沙箱 Bash 命令启动失败边界 |  |
-| IntegrationArtifact | 归类为 | Electron 包装器启动 ELECTRON_RUN_AS_NODE 环境变量要求 |  |
-| Protocol | 归类为 | Claude 网关 OIDC groups JSONPath 配置 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 响应压缩开关 |  |
-| Protocol | 归类为 | 网关 OIDC 代理按 IdP 主机名连接开关 |  |
-| IntegrationArtifact | 归类为 | OTel gen_ai 用量、模型与操作命名事件 |  |
-| Tool | 归类为 | 无头运行推送通知首分钟活动状态修复 |  |
-| Capability | 归类为 | Send-Now 快捷键：打断当前回合并发送排队消息 |  |
-| IntegrationArtifact | 归类为 | plugin install --marketplace <source> 先注册市场再安装 |  |
-| SecurityBoundary | 归类为 | AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复 |  |
-| Capability | 归类为 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 |  |
-| SecurityBoundary | 归类为 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 |  |
-| RepositoryArtifact | 归类为 | 队友收件箱 ~/.claude/teams/{team-name}/inboxes/{agent-name}.json |  |
-| Capability | 归类为 | 团队任务依赖：完成任务自动解除下游阻塞 |  |
-| SecurityBoundary | 归类为 | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 |  |
-| SecurityBoundary | 归类为 | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 |  |
-| Capability | 归类为 | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 |  |
-| Capability | 归类为 | auth login 保存失败退出码与诊断 |  |
-| Tool | 归类为 | Read / @提及 / 压缩在无写入命名管道上的 20 秒超时 |  |
-| PermissionMode | 归类为 | /permissions 拒绝启动即跳过的规则并说明原因 |  |
-| Capability | 归类为 | /context 全屏输出精简与单位图例 |  |
-| Capability | 归类为 | /usage 在多历史会话场景的峰值内存与速度改进 |  |
-| Tool | 归类为 | Code Mode 发布 Artifact 前读取制品并更新已有制品 |  |
-| Tool | 归类为 | 工具搜索完整展示适配窗口的长 MCP 工具描述 |  |
-| Tool | 归类为 | Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip |  |
-| Tool | 归类为 | Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回 |  |
-| Session | 归类为 | 代理/网关请求体积限制下长会话与 /compact 恢复改进 |  |
-| HookEvent | 归类为 | PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 |  |
-| SecurityBoundary | 归类为 | awsCredentialExport 10 分钟超时，不再永久等待 |  |
-| Capability | 归类为 | 语音口述输入 Tap-mode Voice Dictation |  |
-| Capability | 归类为 | Gateway telemetry Google Cloud OTLP export destination |  |
-| SecurityBoundary | 归类为 | Gateway identity provider private_key_jwt client certificate authentication boundary |  |
-| PluginSkill | 归类为 | plugin validate unquoted CLAUDE_PLUGIN_ROOT shell-form hook warning |  |
-| Capability | 归类为 | MCP alwaysLoad false defers tool definitions behind tool search |  |
-| AgentSDK | 归类为 | agent.spawn teammate shared agent id across plugin hook events |  |
-| Plugin | 归类为 | plugin marketplace sparse and git-subdir plain http transport install fix |  |
-| Session | 归类为 | Cloud session remote-env account environment count limit |  |
-| CIIntegration | 归类为 | Code Review PR fetch failure single retry and explanatory comment |  |
-| SecurityBoundary | 归类为 | Timed-out unverified Code Review marked incomplete and not charged |  |
-| Tool | 归类为 | heapdump summary JS heap versus native memory classification fix |  |
-| SecurityBoundary | 归类为 | Windows Bash TMPDIR write permission boundary |  |
-| Surface | 归类为 | Claude Desktop sign-in and usage-limit message points to app |  |
-| SecurityBoundary | 归类为 | Non-retryable managed settings and policy startup fetch boundary |  |
-| Surface | 归类为 | Remote Control connected menu Home/End and row click navigation |  |
-| Surface | 归类为 | Mobile single QR code opens matching app store |  |
-| SecurityBoundary | 归类为 | gatewayInternalNetworks managed setting organization public IPv4 login block |  |
-| IntegrationArtifact | 归类为 | Plugin CLI JSON row errorDetails and noteDetails fields |  |
-| PluginSkill | 归类为 | Published artifact browser-tab icon selected by Claude |  |
-| Surface | 归类为 | Cyber Verification Program access tier startup header |  |
-| Capability | 归类为 | VS Code proposed diff close leaves edit unapplied notification |  |
-| Session | 归类为 | VS Code /rewind restore stops self-paced /loop warning |  |
-| Plugin | 归类为 | Manage plugins row shows installed plugin version |  |
-| PermissionBoundary | 归类为 | Computer use Screen Recording permission prompt restart and chat resume |  |
-| ModelService | 归类为 | Foundry and Vertex Sonnet/Opus alias and region model mapping |  |
-| ModelService | 归类为 | Retired Foundry platform models excluded from step-down |  |
-| Session | 归类为 | SDK and claude -p relayed mid-turn message marked isSynthetic |  |
-| Skill | 归类为 | macOS computer-use reserved skill name blocks local command load |  |
-| IntegrationArtifact | 归类为 | Self-hosted runner setup terminal environment key hidden paste input |  |
-| PermissionBoundary | 归类为 | Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address |  |
-| PermissionBoundary | 归类为 | Desktop ignores under-200K local auto-compact-window beside gateway |  |
-| PermissionMode | 归类为 | Plan mode asks approval instead of refusing unjudgeable command |  |
-| PermissionMode | 归类为 | PgUp and Home choose No on destructive questions from agent view |  |
-| Session | 归类为 | Code Mode resume warns earlier script variables are unavailable |  |
-| Session | 归类为 | Code Mode confirms before discarding worktree changes |  |
-| Capability | 归类为 | VS Code panel open, long session stream and large-workspace diagnostics speed |  |
-| Surface | 归类为 | VS Code plain text tab wraps commands and one-line output |  |
-| Capability | 归类为 | VS Code：关闭建议差异导致编辑未应用时补提示；已应答差异的分屏副本不再重复差异通知 |  |
-| Capability | 归类为 | computer use 安装：屏幕录制权限提示可重启 Claude Code 并恢复对话 |  |
-| Capability | 归类为 | 代理/网关截断压缩响应时：回合以普通文案结束，不再暴露原始 ZlibError |  |
-| HookEvent | 归类为 | Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 |  |
-| Capability | 归类为 | 本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复 |  |
-| Capability | 归类为 | 提示词或管道输入中 @ 后超长无分隔字符串（如内嵌字体的压缩 CSS）导致挂起修复 |  |
-| Capability | 归类为 | SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复 |  |
-| Capability | 归类为 | Remote Control：用量限额重置后仍被报为已达上限的状态修复 |  |
-| Capability | 归类为 | Windows 部分公司 PC：启动后无输出退出的稳定性修复 |  |
-| Capability | 归类为 | computer use：在 Claude 使用前尽量少占上下文 |  |
-| Capability | 归类为 | OpenTelemetry tool_input text length recording boundary |  |
-| Capability | 归类为 | Tap-mode voice dictation extended idle timeout |  |
-| Capability | 归类为 | Windows plugin marketplace file-lock retry |  |
-| Tool | 归类为 | NotebookEdit 拒绝把附件单元格改为代码 |  |
-| Session | 归类为 | 空闲压缩保留未达周限额的订阅会话 |  |
-| Tool | 归类为 | @ 提及超长文本文件给出尺寸与读取方式提示 |  |
-| CIIntegration | 归类为 | 自托管 runner 规避 git includeIf 配置导致首次克隆失败 |  |
-| Tool | 归类为 | Grep -o 空匹配、多行与非 UTF-8 行号边界修复 |  |
-| Capability | 归类为 | 键位和弦解绑 meta/alt 别名残留首键等待修复 |  |
-| Capability | 归类为 | 未启用内置 MCP 服务器不再上报连接失败事件 |  |
-| MemoryFile | 归类为 | 并发会话保存 ~/.claude.json 时不再误报损坏 |  |
-| PermissionBoundary | 归类为 | Web 搜索允许/阻止域名列表为空或重复时可运行 |  |
-| CodingAgent | 归类为 | Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 |  |
-| Capability | 归类为 | 模型切换状态页脚提示 |  |
-| Capability | 归类为 | /stats 活动按本地时区日期统计，而非 UTC 日期日界 |  |
-| Tool | 归类为 | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 |  |
-| Capability | 归类为 | macOS 钥匙串可读但不可写时，会话到期停止并说明原因，其他会话保持登录 |  |
-| Capability | 归类为 | CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 从 settings.json |  |
-| Capability | 归类为 | /terminal-setup 不再破坏 VS Code settings 或 keybindi |  |
-| Capability | 归类为 | 云会话或其他电脑未列出时，跨会话消息说明 Remote Control 已关闭 |  |
-| Capability | 归类为 | CLAUDE_STREAM_IDLE_TIMEOUT_MS 在网关、自定义 base URL 和 |  |
-| Tool | 归类为 | Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 |  |
-| Capability | 归类为 | 配置目录不再堆积 .oauth_refresh.lock.owner.tmp.* 残留临时文件 |  |
-| Capability | 归类为 | 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google |  |
-| Tool | 归类为 | 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 |  |
-| HookEvent | 归类为 | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart |  |
-| Capability | 归类为 | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 |  |
-| Capability | 归类为 | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ |  |
-| Session | 归类为 | 恢复会话早期消息未加载提示 |  |
-| Session | 归类为 | 会话部分内容未保存与 /compact 恢复提示 |  |
-| ModelService | 归类为 | 默认模型不可用时回退到旧模型 |  |
-| ModelService | 归类为 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 |  |
-| Tool | 归类为 | AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) |  |
-| Capability | 归类为 | Subagent `mcpServers` frontmatter field |  |
-| MemoryFile | 归类为 | Subagent `memory` persistent scope field (`user` / `project` / `local`) |  |
-| Capability | 归类为 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` |  |
-| Protocol | 归类为 | MCP remote HTTP server installation option |  |
-| Protocol | 归类为 | MCP remote SSE server installation option |  |
-| Skill | 归类为 | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） |  |
-| Skill | 归类为 | Agent team workflow: competing hypotheses investigation（对抗性假设排查） |  |
-| PermissionBoundary | 归类为 | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） |  |
-| Session | 归类为 | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） |  |
-| HookEvent | 归类为 | Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） |  |
-| Session | 归类为 | Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） |  |
-| Session | 归类为 | Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） |  |
-| PermissionBoundary | 归类为 | Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友） |  |
-| CodingAgent | 归类为 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） |  |
-| SecurityBoundary | 归类为 | PR Steward 不批准、不合并 PR 的权限边界 |  |
-| CIIntegration | 归类为 | Claude Approvals PR 检查与审批策略评估 |  |
-| RepositoryArtifact | 归类为 | `.claude/approvals.yml` 审批策略文件 |  |
-| Session | 归类为 | 检查点边界：子代理编辑通常不随会话检查点恢复 |  |
-| Session | 归类为 | 检查点边界：会话外部与并发会话改动不被跟踪 |  |
-| Skill | 归类为 | 工作流：笔记与非代码 Markdown 目录处理 |  |
-| Capability | 归类为 | 能力：查询自身功能与文档限制 |  |
-| Capability | 归类为 | Agent Teams：复用子代理定义作为队友角色 |  |
-| PermissionBoundary | 归类为 | Agent Teams：队友消息不能代为审批权限或绕过同意 |  |
-| Capability | 归类为 | Agent Teams：团队规模受 token 成本与协调开销约束 |  |
-| PermissionMode | 归类为 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 |  |
-| PermissionBoundary | 归类为 | 附加目录只授予文件访问，不成为完整配置根 |  |
-| Skill | 归类为 | Workflow: delegate research to subagents（委派研究任务给子代理） |  |
-| Skill | 归类为 | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） |  |
-| Capability | 归类为 | Agent Teams 与 Subagents 并行模型适用边界比较 |  |
-| PermissionBoundary | 归类为 | Agent Teams 代理间 SendMessage 权限提示与同意边界 |  |
-| Capability | 归类为 | Agent Teams 队友独立上下文窗口与项目上下文通信范围 |  |
-| Capability | 归类为 | Agent Teams token 用量随活跃队友增长与成本权衡边界 |  |
-| Capability | 归类为 | 子代理定义文件作用域与优先级位置配置 |  |
-| PermissionBoundary | 归类为 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 |  |
-| PermissionBoundary | 归类为 | Agent(agent_type) 限制可派生子代理类型的边界 |  |
-| PermissionBoundary | 归类为 | 子代理 mcpServers 内联 MCP 服务器目录信任要求 |  |
-| Capability | 归类为 | 子代理启动时 skills 字段预加载技能内容 |  |
-| PermissionMode | 归类为 | Agent(subagent-name) deny 规则禁用指定子代理 |  |
-| HookEvent | 归类为 | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 |  |
-| Capability | 归类为 | 权限提示单条批准/拒绝答复附加评论字段 |  |
-| PermissionBoundary | 归类为 | 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 |  |
-| PermissionBoundary | 归类为 | 少数安全敏感限制性键可在低作用域覆盖托管设置的例外 |  |
-| Session | 归类为 | 会话 transcript 与相关状态删除命令及保留期清理边界 |  |
-| SecurityBoundary | 归类为 | Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界 |  |
-| PermissionMode | 归类为 | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 |  |
-| MemoryFile | 归类为 | .claude/rules/ 模块化规则文件目录 |  |
-| MemoryFile | 归类为 | paths frontmatter 路径作用域规则 |  |
-| MemoryFile | 归类为 | 规则目录跨项目符号链接共享 |  |
-| MemoryFile | 归类为 | 附加目录 CLAUDE.md 加载开关 |  |
-| Product | 归类为 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 |  |
-| SecurityBoundary | 归类为 | Agent SDK 第三方 claude.ai 登录与商用条款边界 |  |
-| PermissionBoundary | 归类为 | 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 |  |
-| PermissionBoundary | 归类为 | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 |  |
-| Session | 归类为 | 检查点保留最近 100 个快照；旧快照引用解除后清理 |  |
-| Session | 归类为 | 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 |  |
-| Session | 归类为 | 恢复会话时中断的工具调用不自动重跑 |  |
-| SecurityBoundary | 归类为 | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 |  |
-| SecurityBoundary | 归类为 | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 |  |
-| Capability | 归类为 | 子代理继承主会话 Extended thinking 配置 |  |
-| Capability | 归类为 | 子代理 API 错误与部分输出回交 |  |
-| PermissionBoundary | 归类为 | 子代理最终报告指令注入扫描边界 |  |
-| PermissionBoundary | 归类为 | 可派生子代理类型限制（Agent(agent_type) tools 规则） |  |
-| Capability | 归类为 | 嵌套子代理模型默认继承父级 |  |
-| Surface | 归类为 | Agent Teams 显示模式（in-process / split panes） |  |
-| Capability | 归类为 | 团队任务清单：分配、领取与依赖阻塞 |  |
-| Protocol | 归类为 | MCP v2 list_changed 通知流与重连限制 |  |
-| Protocol | 归类为 | MCP claude/channel 推送消息能力 |  |
-| PermissionBoundary | 归类为 | MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT） |  |
-| Session | 归类为 | 长时间 MCP 工具调用自动转入后台任务 |  |
-| IntegrationArtifact | 归类为 | MCP Tasks 扩展：服务器侧长任务 |  |
-| PermissionBoundary | 归类为 | 项目 MCP Server 审批与工作区信任边界 |  |
-| Protocol | 归类为 | MCP 服务器缓存工具列表状态（cached） |  |
-| PermissionMode | 归类为 | Bash 复合命令分隔符与逐条放行规则 |  |
-| PermissionMode | 归类为 | Agent(AgentName) 子代理权限规则 |  |
-| PermissionMode | 归类为 | Cd 目录切换规则边界 |  |
-| Capability | 归类为 | 设置文件作用域比较（机器/队友/云会话/项目） |  |
-| PermissionBoundary | 归类为 | 团队共享设置与个人本地例外覆盖边界 |  |
-| Capability | 归类为 | 无头 -p 运行损坏设置跳过与 stderr 报告 |  |
-| Capability | 归类为 | 同类列表键合并而非整体覆盖 |  |
-| PermissionBoundary | 归类为 | Perforce 工作区只读文件保护模式 |  |
-| PermissionBoundary | 归类为 | 非 UTF-8 文件编辑拒绝边界 |  |
-| SecurityBoundary | 归类为 | LSP 语言服务器插件与二进制安装边界 |  |
-| Protocol | 归类为 | Monitor WebSocket 事件消息规则 |  |
-| PermissionBoundary | 归类为 | 任务跟踪工具在子代理与队友中的继承边界 |  |
-| Capability | 归类为 | NotebookEdit 替换代码单元清除保存输出 |  |
-| Skill | 归类为 | 工作流：PR 关联会话按 PR 恢复 |  |
-| Skill | 归类为 | 工作流：非交互 CLI 管道接入脚本 |  |
-| PermissionBoundary | 归类为 | --restricted 评测托管受限模式 |  |
-| MemoryFile | 归类为 | 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） |  |
-| PermissionBoundary | 归类为 | 项目记忆外部路径导入首次审批对话 |  |
-| Capability | 归类为 | --replay-user-messages 用户输入回执重放开关 |  |
-| PermissionBoundary | 归类为 | Bash 规则匹配前剥离固定命令包装器 |  |
-| PermissionBoundary | 归类为 | Bash 前缀规则不能自动批准 exec 包装器与 find 写删动作 |  |
-| SecurityBoundary | 归类为 | Bash 规则只匹配生成命令文本，不构成程序级安全边界 |  |
-| PermissionMode | 归类为 | 内置只读 Bash 命令免提示集合与例外 |  |
-| PermissionBoundary | 归类为 | Shell 重定向目标按文件规则检查 |  |
-| PermissionMode | 归类为 | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 |  |
-| PermissionBoundary | 归类为 | Read(path) 拒绝规则覆盖粘贴图片与目录清单范围 |  |
-| PermissionBoundary | 归类为 | Write/Glob/Grep 路径规则应映射为 Edit/Read 规则 |  |
-| Session | 归类为 | 会话命名方式与按名称恢复 |  |
-| Session | 归类为 | 按会话 ID 恢复的查找顺序与唯一匹配边界 |  |
-| Session | 归类为 | 其他工作树与无关项目的恢复位置规则 |  |
-| Capability | 归类为 | 脚本读取会话结构化结果、transcript 路径与事件流接口 |  |
-| Session | 归类为 | claude purge 删除本地状态与后台会话 transcript 保留边界 |  |
-| IntegrationArtifact | 归类为 | CLAUDE_CODE_PROJECT_DIR_NAME 自定义项目目录名 |  |
-| PermissionBoundary | 归类为 | settings.local.json 在仓库根/主检出根的写入位置边界 |  |
-| PermissionBoundary | 归类为 | 组织托管设置来源与 /status 可见性 |  |
-| PermissionBoundary | 归类为 | 损坏设置文件的 Error/Warning/托管配置处理边界 |  |
-| Capability | 归类为 | 子代理模型被 availableModels 允许列表阻止时的回退顺序 |  |
-| Session | 归类为 | EndConversation 后会话锁定与非交互退出码边界 |  |
-| PermissionBoundary | 归类为 | EnterWorktree 进入外部路径的审批与目录限制边界 |  |
-| Capability | 归类为 | Glob/Grep 在平台默认工具集中的可用性条件 |  |
-| Capability | 归类为 | Grep 基于 ripgrep 语法与三种输出模式 |  |
-| Session | 归类为 | 后台命令生命周期：父级会话/子代理运行结束规则 |  |
-| Capability | 归类为 | 无人值守会话后台命令时限与超时提升环境变量 |  |
-| Capability | 归类为 | 前台命令超时自动转后台与目录变更不继承规则 |  |
-| SecurityBoundary | 归类为 | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 |  |
-| Capability | 归类为 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) |  |
-| Capability | 归类为 | MCP OAuth authorization server metadata override (`authServerMetadataUrl`) |  |
-| PermissionBoundary | 归类为 | MCP OAuth pinned request scopes (`oauth.scopes`) |  |
-| SecurityBoundary | 归类为 | MCP OAuth behind authenticating proxy: required header and Authorization separation |  |
-| PermissionBoundary | 归类为 | Inline MCP server declared in a subagent definition: trust required |  |
-| PermissionBoundary | 归类为 | Permission rule match by tool input parameter |  |
-| PermissionBoundary | 归类为 | Permission rule tool-name wildcard patterns |  |
-| CIIntegration | 归类为 | GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） |  |
-| Skill | 归类为 | Action prompt 输入调用仓库或插件 Skill |  |
-| Session | 归类为 | Agent Teams 遗留 tmux 会话清理边界 |  |
-| Product | 归类为 | 队友遇错提前停止的恢复与替换边界 |  |
-| Surface | 归类为 | 队友空闲行隐藏与折叠显示规则 |  |
-| Session | 归类为 | 恢复仍在运行的后台会话边界 |  |
-| Session | 归类为 | 交互式会话选择器键盘导航与预览规则 |  |
-| Session | 归类为 | 会话恢复可还原的对话与保存状态边界 |  |
-| Session | 归类为 | 会话选择器默认项目目录与工作树范围 |  |
-| IntegrationArtifact | 归类为 | 团队共享 .claude/settings.json 与本地例外边界 |  |
-| PermissionBoundary | 归类为 | 单次会话启动设置覆盖层级与受限键边界 |  |
-| SecurityBoundary | 归类为 | 云端会话项目线程设置应用边界 |  |
-| Tool | 归类为 | SendFeedback 草稿触发条件与本地未发送边界 |  |
-| Capability | 归类为 | 会话 WebSearch 调用限额与子代理共享计数 |  |
-| Capability | 归类为 | 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 |  |
-| Tool | 归类为 | PowerShell 工具启用变量与平台依赖边界 |  |
-| Session | 归类为 | Git worktree 并行隔离会话工作流 |  |
-| Capability | 归类为 | Team config runtime state file（config.json 成员、session ID、tmux pane ID） |  |
-| Capability | 归类为 | Team task list on-disk directory（~/.claude/tasks/{team-name}/） |  |
-| PermissionBoundary | 归类为 | Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） |  |
-| Capability | 归类为 | Team task dependency automatic downstream unblock |  |
-| Capability | 归类为 | User settings machine-only scope（~/.claude/settings.json） |  |
-| Capability | 归类为 | Shared project settings version-control reachability |  |
-| Capability | 归类为 | Project local settings personal file git exclusion |  |
-| PermissionBoundary | 归类为 | Managed settings non-editable deployment source boundary |  |
-| PermissionBoundary | 归类为 | Subagent inherited built-in and MCP tool pool first filter |  |
-| PermissionBoundary | 归类为 | Background subagent removal of most inherited built-in tools |  |
-| Capability | 归类为 | Agent-team teammate retained task and cron tools |  |
-| Skill | 归类为 | Common workflow: understand new codebase prompt recipe |  |
-| Skill | 归类为 | Common workflow: fix bugs efficiently prompt recipe |  |
-| Skill | 归类为 | Common workflow: refactor code prompt recipe |  |
-| Skill | 归类为 | Common workflow: work with tests prompt recipe |  |
-| Skill | 归类为 | Common workflow: create pull requests prompt recipe |  |
-| Skill | 归类为 | Common workflow: handle documentation prompt recipe |  |
-| Skill | 归类为 | Common workflow: notes and non-code folder prompt recipe |  |
-| Skill | 归类为 | Common workflow: work with images prompt recipe |  |
-| Skill | 归类为 | Common workflow: ask Claude about its capabilities prompt recipe |  |
-| Skill | 归类为 | Common workflow: resume previous conversations prompt recipe |  |
-| Skill | 归类为 | Common workflow: run parallel sessions with worktrees prompt recipe |  |
-| Skill | 归类为 | Common workflow: plan before editing prompt recipe |  |
-| Skill | 归类为 | Common workflow: delegate research to subagents prompt recipe |  |
-| Skill | 归类为 | Common workflow: pipe Claude into scripts prompt recipe |  |
-| Tool | 归类为 | --advisor |  |
-| Capability | 归类为 | --append-system-prompt |  |
-| Capability | 归类为 | --append-system-prompt-file |  |
-| APISurface | 归类为 | --betas |  |
-| Capability | 归类为 | --correlation-id |  |
-| Capability | 归类为 | --include-partial-messages |  |
-| Capability | 归类为 | --replay-user-messages |  |
-| Session | 归类为 | --session-id |  |
-| Capability | 归类为 | --setting-sources |  |
-| Capability | 归类为 | --system-prompt |  |
-| Capability | 归类为 | --system-prompt-file |  |
-| Capability | 归类为 | --system-prompt-snapshot |  |
-| Capability | 归类为 | --ref |  |
-| Capability | 归类为 | --metadata |  |
-| Capability | 归类为 | --input-format |  |
-| Capability | 归类为 | --dry-run |  |
-| Session | 归类为 | --all |  |
-| Session | 归类为 | --cwd |  |
-| Session | 归类为 | --from-pr |  |
-| Capability | 归类为 | --agents |  |
-| Capability | 归类为 | --append-subagent-system-prompt |  |
-| Capability | 归类为 | --append-subagent-system-prompt-file |  |
-| Capability | 归类为 | --autocompact |  |
-| Surface | 归类为 | --ax-screen-reader |  |
-| Protocol | 归类为 | --channels |  |
-| Capability | 归类为 | --exclude-dynamic-system-prompt-sections |  |
-| HookEvent | 归类为 | --include-hook-events |  |
-| Protocol | 归类为 | --no-browser |  |
-| PermissionBoundary | 归类为 | --permission-prompt-tool |  |
-| PermissionBoundary | 归类为 | --permission-prompts |  |
-| Session | 归类为 | --remote-control-session-name-prefix |  |
-| PermissionBoundary | 归类为 | --safe-mode |  |
-| Protocol | 归类为 | --strict-mcp-config |  |
-| Surface | 归类为 | --teammate-mode |  |
-| Capability | 归类为 | --hook-label |  |
-| Session | 归类为 | --keep-workers |  |
-| AgentSDK | 归类为 | SDK agent loop message types（System/Assistant/User/Stream/Result） |  |
-| AgentSDK | 归类为 | SDK max_turns / maxTurns 循环回合上限 |  |
-| AgentSDK | 归类为 | StreamEvent 与 include_partial_messages / includePartialMessages |  |
-| AgentSDK | 归类为 | ResultMessage subtype：成功、限额与任务结束状态 |  |
-| AgentSDK | 归类为 | 成本/用量字段对子代理开销的统计口径 |  |
-| AgentSDK | 归类为 | maxBudgetUsd / max_budget_usd 仅统计当前 query 调用 |  |
-| HookEvent | 归类为 | 自托管 Runner checkout 生命周期钩子 |  |
-| HookEvent | 归类为 | 自托管 Runner post-session 生命周期钩子 |  |
-| Capability | 归类为 | Runner 空闲会话释放与待机退出策略 |  |
-| IntegrationArtifact | 归类为 | Runner /healthz 与 /metrics 健康和指标端点 |  |
-| Capability | 归类为 | 自托管会话首轮等待 MCP Server 就绪配置 |  |
-| SecurityBoundary | 归类为 | 自托管部署默认拒绝出站网络访问 |  |
-| SecurityBoundary | 归类为 | 出站代理授权来源：命令或文件，禁止持久化明文凭证 |  |
-| IntegrationArtifact | 归类为 | 云环境 Setup script 与会话缓存边界 |  |
-| Session | 归类为 | Worktree 会话 transcript 随检出目录迁移 |  |
-| PermissionBoundary | 归类为 | 隔离 Worktree 阻止重定向 Git 命令回主检出 |  |
-| PermissionBoundary | 归类为 | Permission prompt comment note field（审批/拒绝时附带备注） |  |
-| Capability | 归类为 | doctor API connectivity section: reachability, HTTP status or error |  |
-| IntegrationArtifact | 归类为 | llm_request span: gen_ai usage, model, operation; input_tokens include prompt cache tokens |  |
-| HookEvent | 归类为 | PermissionDenied retry:true resends only the originally requested call |  |
-| Session | 归类为 | Long conversation resume peak memory improvement |  |
-| Capability | 归类为 | Startup memory improvement for MCP servers listing many tools |  |
-| HookEvent | 归类为 | Hook unbounded output freeze and runaway memory fix |  |
-| Session | 归类为 | Rewind point freeze after large tracked file rewrite fix |  |
-| Tool | 归类为 | MCP task handle ID supports up to 1024 characters |  |
-| Session | 归类为 | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp |  |
-| Tool | 归类为 | Code Mode tool input list >4096 items and large Typed Array refusal boundary |  |
-| Tool | 归类为 | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix |  |
-| MemoryFile | 归类为 | 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 |  |
-| MemoryFile | 归类为 | claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md |  |
-| MemoryFile | 归类为 | @path 导入语法：递归引用最多四跳 |  |
-| Capability | 归类为 | MCP 资源 @ 提及格式：@server:protocol://resource/path |  |
-| Capability | 归类为 | 单条提示引用多个 MCP 资源 |  |
-| Capability | 归类为 | MCP Prompt 暴露为 /servername:promptname 命令 |  |
-| IntegrationArtifact | 归类为 | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 |  |
-| Tool | 归类为 | NotebookEdit：replace / insert / delete 与 cell_id 定位 |  |
-| Tool | 归类为 | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 |  |
-| Channel | 归类为 | Monitor WebSocket：protocols 子协议握手字段 |  |
-| SecurityBoundary | 归类为 | Monitor WebSocket：二进制帧不透传，仅占位提示 |  |
-| Session | 归类为 | Resume dialog usage-limit estimate |  |
-| Session | 归类为 | Picker hides /loop, -p, Agent SDK and background sessions |  |
-| Capability | 归类为 | Subagent files skipped for invalid frontmatter |  |
-| ModelService | 归类为 | Subagent model alias family and unknown-family resolution |  |
-| Capability | 归类为 | Subagent effort fallback when no effort field or parameter |  |
-| PermissionBoundary | 归类为 | tools allowlist and disallowedTools denylist order |  |
-| Protocol | 归类为 | mcpServers inline lifecycle and string reference sharing |  |
-| Capability | 归类为 | Bash cwd carry-over and non-persistent environment variables |  |
-| Capability | 归类为 | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling |  |
-| Capability | 归类为 | Bash output valid and failure read-back windows |  |
-| SecurityBoundary | 归类为 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard |  |
-| Surface | 归类为 | Agent view 默认打开（Open agent view by default） |  |
-| Capability | 归类为 | Agent view 行摘要（Row summaries） |  |
-| Capability | 归类为 | Agent view PR 状态列（Pull request status） |  |
-| Capability | 归类为 | Agent view 查看与回复（Peek and reply） |  |
-| Session | 归类为 | Agent view 附着到会话（Attach to a session） |  |
-| Capability | 归类为 | Agent view 会话筛选（Filter sessions） |  |
-| Capability | 归类为 | 从 Shell 派发代理会话（Dispatch from shell） |  |
-| Skill | 归类为 | 内置捆绑工作流（Bundled workflows） |  |
-| PermissionBoundary | 归类为 | 工作流计划审批（Approve the plan before it runs） |  |
-| Skill | 归类为 | 保存并复用工作流（Save the workflow for reuse） |  |
-| Plugin | 归类为 | 经插件分发工作流（Distribute a workflow in a plugin） |  |
-| Capability | 归类为 | 工作流输入参数（Pass input to a saved workflow） |  |
-| Capability | 归类为 | 工作流扇出提示缓存（Prompt caching in a fan-out） |  |
-| Capability | 归类为 | Chrome 集成前置条件（Prerequisites） |  |
-| Surface | 归类为 | 默认启用 Chrome（Enable Chrome by default） |  |
-| PermissionBoundary | 归类为 | Chrome 站点权限（Site permissions） |  |
-| PermissionBoundary | 归类为 | 计划模式下的浏览器工具（Browser tools in plan mode） |  |
-| Skill | 归类为 | Chrome Web 应用测试流程（Web app testing workflow） |  |
-| PermissionBoundary | 归类为 | Computer use 按会话审批应用（Approve apps per session） |  |
-| PermissionBoundary | 归类为 | Computer use 单会话约束（One session at a time） |  |
-| SecurityBoundary | 归类为 | 工作期间隐藏应用边界（Apps are hidden while Claude works） |  |
-| Capability | 归类为 | 截图自动降分辨率（Screenshots are downscaled automatically） |  |
-| PermissionBoundary | 归类为 | Computer use 辅助功能权限（Accessibility permission） |  |
-| Capability | 归类为 | 提示缓存层顺序（How the cache is organized） |  |
-| ModelService | 归类为 | 提示缓存位置（Where the cache lives） |  |
-| Capability | 归类为 | 模型切换使缓存失效（Switching models） |  |
-| Capability | 归类为 | 推理强度切换使缓存失效（Changing effort level） |  |
-| Capability | 归类为 | MCP 服务器连接/移除使缓存失效 |  |
-| Capability | 归类为 | 插件启用/停用使缓存失效 |  |
-| Capability | 归类为 | 上下文压缩使缓存失效（Compacting the conversation） |  |
-| Capability | 归类为 | 仓库文件编辑保持缓存（Editing files in your repository） |  |
-| Capability | 归类为 | 缓存 TTL 与请求生命周期（Which TTL each request gets） |  |
-| RepositoryArtifact | 归类为 | .claude 目录文件参考（File reference） |  |
-| IntegrationArtifact | 归类为 | 会话暂存目录（Session scratchpad directory） |  |
-| IntegrationArtifact | 归类为 | 暂存目录平台路径（Scratchpad platform paths） |  |
-| SecurityBoundary | 归类为 | 本地应用数据清理边界（Local application data cleanup） |  |
-| PermissionBoundary | 归类为 | 自动记忆保留清理边界（Auto memory retention sweep） |  |
-| Capability | 归类为 | 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md |  |
-| Capability | 归类为 | 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 |  |
-| Capability | 归类为 | 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 |  |
-| Tool | 归类为 | 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite |  |
-| Session | 归类为 | worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入 |  |
-| Session | 归类为 | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 |  |
-| PermissionBoundary | 归类为 | 等待审批的后台任务不再显示已完成 |  |
-| Surface | 归类为 | 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 |  |
-| Plugin | 归类为 | 插件市场被忽略或拒绝时用普通语言说明原因与处理方式 |  |
-| Skill | 归类为 | 提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外 |  |
-| Tool | 归类为 | 子代理视图发送即时消息时，运行中的子代理命令转入后台 |  |
-| Capability | 归类为 | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 |  |
-| ModelService | 归类为 | 模型调用共享一次重试预算，默认最多发出 14 个请求 |  |
-| PluginSkill | 归类为 | 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 |  |
-| Plugin | 归类为 | 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 |  |
-| HookEvent | 归类为 | /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 |  |
-| AgentSDK | 归类为 | SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 |  |
-| Tool | 归类为 | Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述 |  |
-| Capability | 归类为 | 设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存 |  |
-| Capability | 归类为 | Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外 |  |
-| ModelService | 归类为 | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 |  |
-| Tool | 归类为 | 域名安全检查限流的 WebFetch 错误提示不要循环重试 |  |
-| CodingAgent | 归类为 | 自动模式子代理回交报告后立即结束，不再额外消耗无人接收的回合 |  |
-| AgentSDK | 归类为 | 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 |  |
-| Session | 归类为 | /resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送 |  |
-| Protocol | 归类为 | 工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载 |  |
-| MemoryFile | 归类为 | Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许 |  |
-| ModelService | 归类为 | 托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告 |  |
-| CodingAgent | 归类为 | Explore 子代理在代理背后自定义模型 ID 不识别时继承该会话模型，不切到 Opus |  |
-| PermissionBoundary | 归类为 | 屏幕阅读器权限对话框不把引用命令和路径读作对话框自身文本 |  |
-| Protocol | 归类为 | claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 |  |
-| Session | 归类为 | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 |  |
-| SecurityBoundary | 归类为 | sandbox.excludedCommands 复合 Bash 命令必须每一部分匹配才能整体豁免 |  |
-| Session | 归类为 | Claude 仍在工作时输入的消息不被模型忽略 |  |
-| AgentSDK | 归类为 | SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 |  |
-| Protocol | 归类为 | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 |  |
-| Channel | 归类为 | 从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行 |  |
-| HookEvent | 归类为 | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 |  |
-| Surface | 归类为 | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up |  |
-| Capability | 归类为 | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 |  |
-| Tool | 归类为 | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 |  |
-| SecurityBoundary | 归类为 | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 |  |
-| SecurityBoundary | 归类为 | Zero Data Retention (ZDR) 组织级配置覆盖边界 |  |
-| SecurityBoundary | 归类为 | OAuth 令牌与 API Key 认证用途区分边界 |  |
-| MemoryFile | 归类为 | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 |  |
-| Capability | 归类为 | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 |  |
-| PermissionBoundary | 归类为 | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 |  |
-| Capability | 归类为 | 团队任务领取的文件锁与竞态防护 |  |
-| PermissionBoundary | 归类为 | 权限规则求值顺序先于规则粒度：deny → ask → allow |  |
-| PermissionBoundary | 归类为 | MCP allow 规则工具名 glob 必须带固定服务器前缀 |  |
-| PermissionBoundary | 归类为 | 网络路径读取的独立权限检查与凭证外发边界 |  |
-| Capability | 归类为 | claude -p / headless 运行内存占用改进 |  |
-| Capability | 归类为 | 工具搜索中完整展示可容纳的长 MCP 工具描述 |  |
-| Session | 归类为 | 代理/网关请求体积限制下长会话压缩恢复改进 |  |
-| Capability | 归类为 | SessionStart Hook 返回 reloadSkills 后重扫技能目录 |  |
-| Capability | 归类为 | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 |  |
-| PermissionMode | 归类为 | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 |  |
-| MemoryFile | 归类为 | CLAUDE.md @path 导入支持递归路径与四跳深度 |  |
-| MemoryFile | 归类为 | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 |  |
-| MemoryFile | 归类为 | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 |  |
-| MemoryFile | 归类为 | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 |  |
-| MemoryFile | 归类为 | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 |  |
-| CodingAgent | 归类为 | 队友可复用项目、用户、托管或插件作用域的子代理定义 |  |
-| Capability | 归类为 | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 |  |
-| Tool | 归类为 | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 |  |
-| CodingAgent | 归类为 | 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch |  |
-| Capability | 归类为 | 频道通知载荷：content 事件体与 meta 路由属性 |  |
-| SecurityBoundary | 归类为 | 频道入站发送者白名单门禁（sender allowlist gate） |  |
-| Capability | 归类为 | 频道权限转发请求字段：request_id、tool_name、description、input_preview |  |
-| Capability | 归类为 | claude/channel/permission 权限转发能力声明 |  |
-| Tool | 归类为 | Read 大文件 PARTIAL view 截断提示 |  |
-| Tool | 归类为 | Artifact 发布拒绝未声明连接器工具名 |  |
-| CIIntegration | 归类为 | 自托管 Runner 恢复会话保留任务清单 |  |
-| PermissionBoundary | 归类为 | 队友权限提示邮箱短暂锁定导致重复答复 |  |
-| Capability | 归类为 | 策略助手超时与刷新间隔定时器上限钳制 |  |
-| CIIntegration | 归类为 | Runner 工单到注册与首会话生命周期指标 |  |
-| PermissionBoundary | 归类为 | 托管技能插件锁定下附加目录子代理加载边界 |  |
-| Capability | 归类为 | 键位和弦解绑等待与超时提示 |  |
-| Capability | 归类为 | /workflows 打开运行中工作流代理地图 |  |
-| Capability | 归类为 | claudeCode.escapeStopsClaude Escape 停止开关 |  |
-| Capability | 归类为 | claudeCode.pinPrompt 消息输入框固定开关 |  |
-| Capability | 归类为 | claudeCode.contextUsageThreshold 上下文指标阈值 |  |
-| Capability | 归类为 | 示例子代理：code-reviewer 代码评审代理 |  |
-| Capability | 归类为 | 示例子代理：debugger 调试排错代理 |  |
-| Capability | 归类为 | 示例子代理：data scientist 数据分析代理 |  |
-| Capability | 归类为 | 示例子代理：database query validator 只读 SQL 校验代理 |  |
-| Capability | 归类为 | 动态工作流：逐文件审计同类问题并交叉验证 |  |
-| Capability | 归类为 | 动态工作流：循环修复直到检查通过或无进展 |  |
-| Capability | 归类为 | 动态工作流：隔离副本并行迁移多文件 |  |
-| Capability | 归类为 | 动态工作流：逐文件评审并汇总去重排名 |  |
-| Capability | 归类为 | 动态工作流：跨公开来源并行调研同一主题 |  |
-| Capability | 归类为 | 动态工作流：轮次搜索直到问题清单不再增长 |  |
-| Capability | 归类为 | 工作流代理规模指引（size guideline） |  |
-| Capability | 归类为 | 动态工作流关闭范围：个人 / 托管组织设置 |  |
-| CIIntegration | 归类为 | GitHub Action 自动识别交互模式与自动化模式 |  |
-| CIIntegration | 归类为 | GitHub Action beta 到 v1 升级：移除 mode 输入 |  |
-| CIIntegration | 归类为 | 定时任务 API trigger：外部程序调用触发运行 |  |
-| CIIntegration | 归类为 | 定时任务 GitHub trigger：仓库事件触发运行 |  |
-| PermissionBoundary | 归类为 | 定时任务仓库与分支权限边界 |  |
-| Protocol | 归类为 | 定时任务使用的已连接 claude.ai 连接器 |  |
-| SecurityBoundary | 归类为 | Remote Control Trusted Devices 受信设备登记边界 |  |
-| Surface | 归类为 | Claude Desktop Code tab 会话界面 |  |
-| Product | 归类为 | Claude Desktop 平台安装包：macOS / Windows / Linux beta |  |
-| AgentSDK | 归类为 | Agent SDK Hosting：宿主应用部署位置 |  |
-| SecurityBoundary | 归类为 | Agent SDK Securely deploying AI agents 部署安全边界 |  |
-| Session | 归类为 | 检查点边界：外部与并发会话改动不被跟踪 |  |
-| Capability | 归类为 | UltraReview diff size limit and empty-diff fallback |  |
-| Session | 归类为 | UltraReview background running review tracked by /tasks |  |
-| PermissionBoundary | 归类为 | UltraReview --trust-workspace one-run folder trust boundary |  |
-| Capability | 归类为 | Advisor common main/advisor model pairings |  |
-| Capability | 归类为 | Advisor toggle preserves main-model prompt cache prefix |  |
-| Capability | 归类为 | Mod event matcher filter narrows on() hook event handling |  |
-| PermissionBoundary | 归类为 | Mod tool.call hook pending approval before user decision |  |
-| Capability | 归类为 | Mod tool.check e.isReadOnly read-only tool-call report |  |
-| Capability | 归类为 | Mod hook middleware chain execution order and outer mod |  |
-| Capability | 归类为 | Mod background timer jobs via $.clock.every and $.clock.after |  |
-| Capability | 归类为 | Mod background job $.prompt.submit starts a new idle session turn |  |
-| SecurityBoundary | 归类为 | Mod post-interruption queued prompt/command drop boundary |  |
-| Capability | 归类为 | Mod dialog holdToasts delays notifications while decision pane shows |  |
-| Capability | 归类为 | Mod theme backdrop and Backdrop render site |  |
-| Capability | 归类为 | Mod theme sound layers and session cue lifecycle |  |
-| Capability | 归类为 | Mod pane keyboard focus, autoFocus and control hotkey rules |  |
-| Session | 归类为 | 检查点：仅 Bash 命令改动的文件不被跟踪 |  |
-| Session | 归类为 | 检查点：子代理编辑是否恢复取决于运行模式 |  |
-| Session | 归类为 | 检查点：回合进行中输入的消息没有独立检查点 |  |
-| SecurityBoundary | 归类为 | 检查点恢复：符号链接与硬链接路径跳过 |  |
-| SecurityBoundary | 归类为 | 检查点不是版本控制替代品 |  |
-| Tool | 归类为 | AskUserQuestion 多选选项、Other 行与备注自由文本输入 |  |
-| Tool | 归类为 | Bash 工具每条命令在独立进程中运行 |  |
-| Tool | 归类为 | WebSearch 后端返回标题与 URL，不抓取结果页 |  |
-| Tool | 归类为 | Write 以完整内容创建或覆盖文件，不追加或合并 |  |
-| PermissionBoundary | 归类为 | PowerShell 预览限制：不加载 PowerShell profile；Windows 平台不支持沙箱 |  |
-| Capability | 归类为 | settings `defaultShell`、Hook `shell` 与 Skill frontmatter `shell` 选择 PowerShell 的作用域边界 |  |
-| Capability | 归类为 | 已结束子代理恢复时占用新槽位且不先检查并发上限，可能使运行数量越过限制 |  |
-| Tool | 归类为 | WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置 |  |
-| Capability | 归类为 | 队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置 |  |
-| PermissionBoundary | 归类为 | 组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复 |  |
-| CIIntegration | 归类为 | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation |  |
-| CIIntegration | 归类为 | GitLab MR 创建、Issue 转代码与项目感知行为 |  |
-| Surface | 归类为 | JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 |  |
-| Surface | 归类为 | JetBrains 当前选择或标签页上下文自动共享给 Claude Code |  |
-| Tool | 归类为 | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 |  |
-| Tool | 归类为 | JetBrains 文件引用快捷键插入 @file:line 范围引用 |  |
-| Surface | 归类为 | /mobile、/ios、/android 显示 QR 码并打开对应应用商店 |  |
-| Channel | 归类为 | 移动端 Dispatch 是在应用内发送消息的任务通道 |  |
-| Capability | 归类为 | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 |  |
-| Capability | 归类为 | 原生安装、包管理器与 npm 卸载及配置文件移除路径 |  |
-| Capability | 归类为 | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 |  |
-| Session | 归类为 | Not enough messages to compact：会话轮次过少导致无法压缩 |  |
-| Session | 归类为 | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 |  |
-| CodingAgent | 归类为 | 子代理把大型读取隔离在主会话上下文之外 |  |
-| Tool | 归类为 | Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 |  |
-| Surface | 归类为 | VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 |  |
-| Surface | 归类为 | VS Code Source Control：变更文件右键 Add to Chat |  |
-| Surface | 归类为 | VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts |  |
-| Session | 归类为 | VS Code /fork：在最后一条回复之后分叉会话 |  |
-| Tool | 归类为 | VS Code /workflows：打开运行中工作流的代理地图 |  |
-| Capability | 归类为 | /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 |  |
-| Surface | 归类为 | /tui classic：非全屏渲染器名称；/tui default 仍可用 |  |
-| HookEvent | 归类为 | mcp_tool Hook：onFailure=block 在调用失败时阻断动作 |  |
-| IntegrationArtifact | 归类为 | OTel 导出器无端点：/status 与 claude doctor 提示数据可能丢失 |  |
-| SecurityBoundary | 归类为 | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 |  |
-| Protocol | 归类为 | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 |  |
-| Plugin | 归类为 | /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 |  |
-| Capability | 归类为 | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 |  |
-| Plugin | 归类为 | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 |  |
-| Tool | 归类为 | Artifact 工具支持 .docx 资产上传 |  |
-| Product | 归类为 | claude remote-control --settings：为启动的每个会话应用设置文件 |  |
-| HookEvent | 归类为 | HTTP Hook 远端端点处理器（HTTP hooks） |  |
-| HookEvent | 归类为 | Hook 处理器公共字段（Common fields） |  |
-| HookEvent | 归类为 | Prompt / Agent Hook 处理器字段 |  |
-| HookEvent | 归类为 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） |  |
-| PermissionBoundary | 归类为 | MDM 策略作为托管设置来源 |  |
-| Product | 归类为 | Managed Agents 运行主体与内置能力选型边界 |  |
-| Capability | 归类为 | promptCacheTtl：主对话提示缓存保留时长设置 |  |
-| Capability | 归类为 | subagentPromptCacheTtl：子代理提示缓存保留时长设置 |  |
-| HookEvent | 归类为 | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 |  |
-| SecurityBoundary | 归类为 | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook |  |
-| PermissionBoundary | 归类为 | 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 |  |
-| PermissionBoundary | 归类为 | 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） |  |
-| PermissionBoundary | 归类为 | 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 |  |
-| Session | 归类为 | 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 |  |
-| PermissionBoundary | 归类为 | 少数安全敏感设置在较低层级的更严格值优先于托管值 |  |
-| Surface | 归类为 | Persistent model-mismatch footer on a different-model session |  |
-| Session | 归类为 | Notice that resumed session earlier messages were not loaded |  |
-| Capability | 归类为 | macOS computer-use updated safety rules |  |
-| Capability | 归类为 | Model switch preserves previous model saved effort when new model has none |  |
-| Capability | 归类为 | awsCredentialExport times out after 10 minutes instead of waiting forever |  |
-| Capability | 归类为 | Proxy/gateway compressed-response failure ends turn in plain error instead of ZlibError text |  |
-| Surface | 归类为 | /context shorter fullscreen output and single-unit legend |  |
-| Capability | 归类为 | /usage peak memory and speed improved with many recent sessions |  |
-| PermissionBoundary | 归类为 | /permissions refuses rules that would be skipped at next start, such as bare rm -rf |  |
-| IntegrationArtifact | 归类为 | Code Mode reads artifact files before publishing and updates existing artifact |  |
-| Capability | 归类为 | Proxy/gateway request-size-limit long conversation recovery after 413 |  |
-| Capability | 归类为 | Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit |  |
-| CodingAgent | 归类为 | 内置 Explore / Plan 子代理（read-only 代码探索与计划上下文代理） |  |
-| HookEvent | 归类为 | 子代理生命周期钩子：frontmatter 私有钩子与 settings 会话级钩子 |  |
-| Session | 归类为 | 非 fork 子代理启动上下文：隔离窗口、任务消息与继承资料 |  |
-| Session | 归类为 | 子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow |  |
-| Session | 归类为 | Fork 子代理继承整段父会话上下文、提示、工具与模型 |  |
-| Session | 归类为 | 运行中 fork 面板：行列导航、转录查看、后续消息、停止与关闭 |  |
-| Capability | 归类为 | Fork 与普通子代理差异：完整历史、同源提示工具模型、共享提示缓存与独立工具调用 |  |
-| PermissionMode | 归类为 | Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 |  |
-| Capability | 归类为 | Background subagent may use the LSP tool when an LSP plugin is active |  |
-| Capability | 归类为 | /tasks folds Claude Code self-run background work under one System tasks row |  |
-| Tool | 归类为 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins |  |
-| Capability | 归类为 | Classifier rules and the Artifact tool load lazily on first use rather than at startup |  |
-| AgentSDK | 归类为 | SessionStore external transcript adapter interface |  |
-| AgentSDK | 归类为 | Structured output JSON Schema, Zod and Pydantic schema boundary |  |
-| Tool | 归类为 | Agent SDK custom tool annotations and per-tool approval/access policy |  |
-| Capability | 归类为 | Tool search on-demand deferral, discovery optimization and deployment limits |  |
-| Capability | 归类为 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control |  |
-| Tool | 归类为 | Todo lifecycle states and structured progress-change observation |  |
-| Capability | 归类为 | MCP server added from a remote URL endpoint |  |
-| Capability | 归类为 | MCP server added from an npx, uvx, or binary launch command |  |
-| Capability | 归类为 | MCP server imported from an mcpServers JSON block |  |
-| Tool | 归类为 | claude mcp list: list configured MCP servers |  |
-| Tool | 归类为 | claude mcp get: details for one configured MCP server |  |
-| SecurityBoundary | 归类为 | MCP remove deletes local OAuth tokens and client registration; server-side revocation is separate |  |
-| Capability | 归类为 | MCP configuration warning: hidden leading or trailing whitespace |  |
-| Capability | 归类为 | MCP configuration warning: same server name in more than one scope |  |
-| Capability | 归类为 | MCP reserved built-in server names and rename warning |  |
-| Capability | 归类为 | MCP configuration warning: missing referenced environment variable |  |
-| Protocol | 归类为 | MCP client runtime v1 and v2 selection by SDK generation and protocol revision |  |
-| IntegrationArtifact | 归类为 | MCP Tasks: long job accepted and run by the MCP server |  |
-| Session | 归类为 | Stop following an MCP task and request server cancellation |  |
-| HookEvent | 归类为 | MCP task elicitation question dialog and deferred answer |  |
-| Session | 归类为 | MCP task lifetime across exit, clear, branch, resume, fork, and one-shot runs |  |
-| Capability | 归类为 | Requirements for a plain tool call to become an MCP task |  |
-| Session | 归类为 | MCP Tasks in cloud sessions and supported claude.ai chats |  |
-| Protocol | 归类为 | MCP server author task capability negotiation in _meta clientCapabilities |  |
-| IntegrationArtifact | 归类为 | MCP task result object: taskId, status, timestamps, TTL, poll interval, and statusMessage |  |
-| AgentSDK | 归类为 | SessionKey projectKey, sessionId and optional subpath transcript address |  |
-| AgentSDK | 归类为 | SessionStoreEntry transcript entry passed to append and load |  |
-| AgentSDK | 归类为 | SessionSummaryEntry session metadata with sessionId, mtime and data |  |
-| Session | 归类为 | SessionStore local-first dual-write: external store mirrors local transcript |  |
-| SecurityBoundary | 归类为 | SessionStore mirror append retry, timeout and mirror_error failure boundary |  |
-| Session | 归类为 | getSessionMessages returns post-compaction linked message chain |  |
-| Session | 归类为 | forkSession rewrites sessionId and remaps message UUIDs under a new key |  |
-| Session | 归类为 | Subagent transcripts mirrored under subagents/agent-<id> subpath |  |
-| SecurityBoundary | 归类为 | SessionStore retention is adapter-managed; SDK does not delete external transcripts |  |
-| Capability | 归类为 | Tool search returns up to five most relevant tools per search by default |  |
-| Session | 归类为 | Discovered tools are rediscovered after compaction removes discovery messages |  |
-| AgentSDK | 归类为 | Structured output validation re-prompts and returns error after retry limit |  |
-| ModelService | 归类为 | Default model selection steps to an available older model instead of stopping on error |  |
-| SecurityBoundary | 归类为 | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- |  |
-| PermissionBoundary | 归类为 | Permissions rejects a rule that would be skipped at next startup and shows reason |  |
-| Session | 归类为 | Memory use improved when resuming a long conversation |  |
-| Capability | 归类为 | Agent Teams 队友模型选择（per-teammate model selection） |  |
-| Skill | 归类为 | Agent Teams 队友先计划后实现（plan before implementing） |  |
-| Capability | 归类为 | Agent Teams 任务分派与自认领工作流（assignment and claim） |  |
-| PermissionBoundary | 归类为 | Agent Teams 队友权限作用域边界（teammate permission scope） |  |
-| Skill | 归类为 | Agent Teams 先研究评审再实施的团队序列（research and review first） |  |
-| Session | 归类为 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） |  |
-| Capability | 归类为 | `agent` setting: run the main thread as a named subagent |  |
-| SecurityBoundary | 归类为 | `disableAgentView`: background agents and agent-view availability boundary |  |
-| IntegrationArtifact | 归类为 | `processWrapper`: corporate argv-prefix launcher for background processes |  |
-| Capability | 归类为 | `teammateMode`: in-process, auto, tmux and iTerm2 teammate display values |  |
-| Capability | 归类为 | `worktree.baseRef`: fresh remote default branch or local HEAD branch source |  |
-| IntegrationArtifact | 归类为 | `worktree.symlinkDirectories`: shared large directories symlinked into worktrees |  |
-| IntegrationArtifact | 归类为 | `worktree.sparsePaths`: sparse-checkout directories retained in each worktree |  |
-| SecurityBoundary | 归类为 | `worktree.bgIsolation`: background session worktree or direct working-copy edit mode |  |
-| Surface | 归类为 | `worktree.location`: Desktop SSH remote-machine worktree folder |  |
-| Session | 归类为 | PR/MR number, GitHub URL or GitLab MR URL worktree creation reference |  |
-| Session | 归类为 | Existing worktree name reuse: reopen at old tip or reset to fresh default branch |  |
-| HookEvent | 归类为 | Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic |  |
-| SecurityBoundary | 归类为 | Sandbox filesystem isolation: write/read paths and per-user temp directory |  |
-| SecurityBoundary | 归类为 | Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store |  |
-| SecurityBoundary | 归类为 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries |  |
-| SecurityBoundary | 归类为 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives |  |
-| SecurityBoundary | 归类为 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope |  |
-| IntegrationArtifact | 归类为 | Sandbox custom localhost proxy ports and corporate upstream proxy configuration |  |
-| PermissionBoundary | 归类为 | Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions |  |
-| PermissionBoundary | 归类为 | Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution |  |
-| IntegrationArtifact | 归类为 | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter |  |
-| RepositoryArtifact | 归类为 | @anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process |  |
-| Capability | 归类为 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals |  |
-| AgentSDK | 归类为 | Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration |  |
-| Capability | 归类为 | OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss |  |
-| Capability | 归类为 | OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback |  |
-| IntegrationArtifact | 归类为 | Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary |  |
-| PermissionBoundary | 归类为 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules |  |
-| PermissionBoundary | 归类为 | isolatePeerMachines: explicit approval required before messages leave this machine |  |
-| PermissionBoundary | 归类为 | Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply |  |
-| Session | 归类为 | notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope |  |
-| Capability | 归类为 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery |  |
-| Session | 归类为 | claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups |  |
-| Session | 归类为 | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks |  |
-| Session | 归类为 | Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored |  |
-| SecurityBoundary | 归类为 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace |  |
-| Capability | 归类为 | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions |  |
-| MemoryContext | 归类为 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes |  |
-| PermissionBoundary | 归类为 | Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups |  |
-| Skill | 归类为 | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob |  |
-| Session | 归类为 | Session partial-save warning suggesting /compact in VS Code / Desktop Code tab |  |
-| Capability | 归类为 | VERTEX_REGION_CLAUDE_5_5_SONNET region selection for Vertex Sonnet and background requests |  |
-| SecurityBoundary | 归类为 | Settings env empty string treated as unset; subprocess still inherits empty value |  |
-| Capability | 归类为 | Output style: session-wide role, tone and response format |  |
-| MemoryFile | 归类为 | .claude/rules files with paths frontmatter scoped to matching files |  |
-| Skill | 归类为 | Reference skill versus action skill: knowledge supply versus invocable workflow |  |
-| PluginSkill | 归类为 | Subagent preloads named skills; a skill can run in isolated fork context |  |
-| Capability | 归类为 | Extension name precedence by source scope; hooks merge across registered sources |  |
-| HookEvent | 归类为 | Hook deterministic lifecycle execution versus skill instruction interpretation |  |
-| Capability | 归类为 | Extension context-window cost versus retained signal tradeoff |  |
-| Tool | 归类为 | Artifact published as a private interactive web page rather than terminal text |  |
-| Capability | 归类为 | Dynamic workflow: script-written background run of many subagents returning one result |  |
-| SecurityBoundary | 归类为 | Settings env values copied as written; shell shorthand remains literal, paths need absolute form |  |
-| Capability | 归类为 | /goal evaluator verdicts: not yet met, met, impossible |  |
-| Capability | 归类为 | Goal condition: measurable end state, stated check, constraints and 4,000-character limit |  |
-| Session | 归类为 | Goal status check and clear aliases: stop, off, reset, none, cancel |  |
-| Session | 归类为 | Goal in non-interactive mode: single invocation loop and stream-json visibility |  |
-| PermissionBoundary | 归类为 | Goal cleared by unrecoverable authentication, disk-full, balance, overflow or unavailable-model errors |  |
-| Capability | 归类为 | Goal retry versus pause: transient retry, rate-limit or usage-limit pause |  |
-| Session | 归类为 | Goal background-work deferral and idle check-in intervals |  |
-| Session | 归类为 | Headless background-work wait ceiling and MCP work exclusion |  |
-| PermissionBoundary | 归类为 | Headless piped stdin 10 MB input cap and non-zero failure status |  |
-| Surface | 归类为 | Status line shell script receives JSON session data on stdin and prints displayed output |  |
-| Surface | 归类为 | Keybindings configuration file bindings array maps per-context keystrokes to actions |  |
-| SecurityBoundary | 归类为 | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally |  |
-| Capability | 归类为 | Built-in output styles: four styles besides Default keep base instructions and add their own changes |  |
-| Capability | 归类为 | Code Mode experimental JavaScript runs several tool calls in one step inside the session |  |
-| PermissionMode | 归类为 | 复合命令尾部空操作数不可解析时不拆分匹配 |  |
-| Capability | 归类为 | 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 |  |
-| Capability | 归类为 | 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead |  |
-| Capability | 归类为 | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env |  |
-| SecurityBoundary | 归类为 | 主目录启动的工作区信任仅当前会话有效且不落盘 |  |
-| Capability | 归类为 | Agentic harness: tools, context management and execution environment around the model |  |
-| Capability | 归类为 | Agentic loop: gather context, act, verify, repeat until done |  |
-| Capability | 归类为 | System prompt: pre-request instructions for tools, safety and response format |  |
-| Capability | 归类为 | System reminder: harness-injected conversation context beyond the system prompt |  |
-| SecurityBoundary | 归类为 | Project trust: directory approval before repository configuration loads |  |
-| SecurityBoundary | 归类为 | Prompt injection: hostile instructions embedded in files, web pages or tool results |  |
-| Capability | 归类为 | Verification loop: iterate until a supplied check passes instead of trusting a plausible result |  |
-| Skill | 归类为 | Bundled skills: prompt-based playbooks included with Claude Code |  |
-| Capability | 归类为 | Settings layers: managed policy, --settings, local, shared project and user precedence |  |
-| PermissionMode | 归类为 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern |  |
-| IntegrationArtifact | 归类为 | Worktree isolation: separate git worktree directory and branch for parallel edits |  |
-| Session | 归类为 | Cloud session: session kept running on cloud infrastructure after the laptop closes |  |
-| Protocol | 归类为 | Connector: claude.ai-account MCP server shown beside locally configured servers |  |
-| Capability | 归类为 | MCP Tool Search: defer full MCP tool schemas until a tool is needed |  |
-| SecurityBoundary | 归类为 | Sandboxing: OS-level filesystem and network isolation for the Bash tool |  |
-| Capability | 归类为 | Dictated text past 10,000 characters no longer lost |  |
-| Plugin | 归类为 | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update |  |
-| Capability | 归类为 | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates |  |
-| Plugin | 归类为 | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist |  |
-| Capability | 归类为 | CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt |  |
-| CIIntegration | 归类为 | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing |  |
-| Capability | 归类为 | Mods API: session.start registers user commands and Claude-callable tools with input schema |  |
-| HookEvent | 归类为 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain |  |
-| Capability | 归类为 | Mod test kit: fire events and stub answers with no session, sign-in, or network |  |
-| Capability | 归类为 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render |  |
-| AgentSDK | 归类为 | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install |  |
-| Capability | 归类为 | Workflow runtime isolated script environment and retained script file |  |
-| Skill | 归类为 | Saved workflow `meta` block, JavaScript body and helper functions |  |
-| SecurityBoundary | 归类为 | Workflow deterministic replay: Date.now, Math.random and no-arg Date throw |  |
-| Capability | 归类为 | Workflow script caps: agent count, concurrent agents and list-item length |  |
-| AgentSDK | 归类为 | Workflow agent schema: self-contradiction checked before start; validation retries before failure |  |
-| Session | 归类为 | Workflow usage-limit pause scope versus failing agent |  |
-| Capability | 归类为 | Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result |  |
-| Capability | 归类为 | Workflow large-run advisory warning: agent count and projected token threshold |  |
-| ModelService | 归类为 | Workflow agent model selection order and allowlist substitution |  |
-| SecurityBoundary | 归类为 | Workflow save symlink guard for project and personal locations |  |
-| Skill | 归类为 | Project and personal workflow loading: nearest project directory, project wins on name clash |  |
-| Plugin | 归类为 | Plugin workflow namespaced command: `<plugin-name>:<workflow-name>` |  |
-| Capability | 归类为 | Settings list keys merge across non-managed scopes |  |
-| PermissionBoundary | 归类为 | --settings session override sits below managed settings |  |
-| Skill | 归类为 | Reference skill versus action skill |  |
-| Capability | 归类为 | skillOverrides suppresses skill description context without editing the file |  |
-| PermissionBoundary | 归类为 | Bare WebFetch deny removes the tool; domain deny keeps it |  |
-| PermissionBoundary | 归类为 | Mod approval cannot override managed deny, ask, hook or read blocks |  |
-| Tool | 归类为 | Custom tool definition: name, description, input schema and validated handler |  |
-| AgentSDK | 归类为 | SDK in-process MCP server wraps custom tools inside the host application |  |
-| Capability | 归类为 | Optional schema parameter omitted from required; handler applies fallback default |  |
-| Tool | 归类为 | Tool result content array accepts text, image, audio, resource and resource_link blocks |  |
-| SecurityBoundary | 归类为 | Custom tool error: caught isError result versus uncaught raw exception continuation |  |
-| AgentSDK | 归类为 | SessionStore adapter conformance suite checks append, load and optional method contract |  |
-| AgentSDK | 归类为 | InMemorySessionStore development and testing transcript mirror |  |
-| SecurityBoundary | 归类为 | SessionStore delete: main-key cascade to subkeys and summary; omission is append-only no-op |  |
-| Session | 归类为 | Store resume seeds temporary config directory; copied credentials and settings differ by SDK |  |
-| AgentSDK | 归类为 | Structured output draft-07 schema validation and Zod/Pydantic typed parse |  |
-| Tool | 归类为 | TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id |  |
-| PluginSkill | 归类为 | MCP server skills shown as `server:skill` in the `/` menu (beta) |  |
-| Capability | 归类为 | Flagged message on a different model keeps footer until `/model` selection |  |
-| PermissionMode | 归类为 | Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode |  |
-| ModelService | 归类为 | Unavailable requested model falls back to an older available model; auto mode accepts only accepted models |  |
-| SecurityBoundary | 归类为 | Retired Foundry models stop step-downs above them; pinned retired model warns |  |
-| Channel | 归类为 | SDK and `claude -p` relayed mid-turn messages mark synthetic text with isSynthetic |  |
-| Capability | 归类为 | OTel tool_input records SendUserMessage/Cowork message text length unless response logging is enabled |  |
-| PermissionBoundary | 归类为 | Desktop Code tab ignores non-Claude sidecar model IDs beside a gateway address |  |
-| Tool | 归类为 | Terminal `/feedback` draft opens on Not now; separate rows send report alone or with transcript |  |
-| Capability | 归类为 | Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected |  |
-| Channel | 归类为 | SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess |  |
-| Capability | 归类为 | OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event |  |
-| IntegrationArtifact | 归类为 | Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans |  |
-| PermissionBoundary | 归类为 | Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings |  |
-| PermissionBoundary | 归类为 | additionalDirectories grants sibling package or separate-checkout access outside the working directory |  |
-| Plugin | 归类为 | Centralize stale layered conventions in on-demand skills and centrally owned plugins |  |
-| HookEvent | 归类为 | SessionStart hook maps launch directory to a repository-owned plugin recommendation |  |
-| MemoryContext | 归类为 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot |  |
-| Session | 归类为 | Automatic compaction runs near the context limit; a full window does not end the session |  |
-| Capability | 归类为 | Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH |  |
-| Tool | 归类为 | Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests |  |
-| Tool | 归类为 | Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates |  |
-| Capability | 归类为 | ANTHROPIC_CUSTOM_HEADERS 自定义请求头 |  |
-| SecurityBoundary | 归类为 | Workload Identity Federation 联邦身份环境变量 |  |
-| Capability | 归类为 | Microsoft Foundry 认证与端点环境变量 |  |
-| Capability | 归类为 | AWS Claude Platform 工作区与端点环境变量 |  |
-| Capability | 归类为 | Google Cloud Anthropic Managed 工作区环境变量 |  |
-| Capability | 归类为 | Bedrock 区域前缀与服务等级环境变量 |  |
-| Capability | 归类为 | 模型别名与自定义 /model 选择器环境变量 |  |
-| Capability | 归类为 | ANTHROPIC_PROFILE 认证配置文件 |  |
-| PermissionBoundary | 归类为 | permissions.allow 无需审批的工具规则列表 |  |
-| PermissionBoundary | 归类为 | permissions.ask 强制确认的工具规则列表 |  |
-| PermissionBoundary | 归类为 | permissions.defaultMode 新会话默认权限模式 |  |
-| PermissionBoundary | 归类为 | permissions.additionalDirectories 附加工作目录访问 |  |
-| SecurityBoundary | 归类为 | sandbox.enabled Bash 命令沙箱总开关 |  |
-| SecurityBoundary | 归类为 | sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示 |  |
-| SecurityBoundary | 归类为 | sandbox.allowUnsandboxedCommands 沙箱外重试开关 |  |
-| SecurityBoundary | 归类为 | sandbox.filesystem.allowWrite 沙箱允许写路径 |  |
-| SecurityBoundary | 归类为 | sandbox.filesystem.denyWrite 沙箱禁止写路径 |  |
-| SecurityBoundary | 归类为 | sandbox.filesystem.denyRead 沙箱禁止读路径 |  |
-| SecurityBoundary | 归类为 | sandbox.filesystem.allowRead 受限区域内允许读路径 |  |
-| SecurityBoundary | 归类为 | sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免 |  |
-| SecurityBoundary | 归类为 | sandbox.network.strictAllowlist 网络严格白名单 |  |
-| SecurityBoundary | 归类为 | sandbox.network.allowedDomains 预允许出站域名 |  |
-| SecurityBoundary | 归类为 | sandbox.network.deniedDomains 阻断出站域名 |  |
-| Capability | 归类为 | PR/MR 会话行编号标签（#1234 / !1234） |  |
-| PermissionBoundary | 归类为 | FORCE_HYPERLINK 终端超链接开关与纯文本回退 |  |
-| Capability | 归类为 | 跨会话消息 Delivered 已送达状态 |  |
-| PermissionBoundary | 归类为 | 跨会话消息 Held 暂存未送达状态 |  |
-| IntegrationArtifact | 归类为 | sessions/ 运行会话小文件：并发检测与崩溃残留清理 |  |
-| IntegrationArtifact | 归类为 | seed-admin/ 打包评审与云会话上传临时 Git 目录 |  |
-| Capability | 归类为 | 最近 Artifact 快捷键重开（Ctrl+]） |  |
-| Capability | 归类为 | Tool Search 工具目录上下文预算与按需加载 |  |
-| PermissionBoundary | 归类为 | Workflow 权限规则：通用 Workflow 与具名工作流审批 |  |
-| Capability | 归类为 | Monorepo 子目录 CLAUDE.md 分层指令 |  |
-| AgentSDK | 归类为 | SessionStore 多主机部署、持久化与合规审计理由 |  |
-| Session | 归类为 | Interactive worktree cleanup: changed files, submodule work and new commits kept or removed |  |
-| IntegrationArtifact | 归类为 | Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands |  |
-| IntegrationArtifact | 归类为 | Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree |  |
-| PermissionBoundary | 归类为 | Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree |  |
-| Session | 归类为 | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree |  |
-| Product | 归类为 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings |  |
-| Product | 归类为 | Claude for Enterprise: domain capture, role-based permissions and compliance API access |  |
-| Product | 归类为 | Anthropic Console deployment: individual-developer PAYG option with Console sign-in or API key |  |
-| ModelService | 归类为 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls |  |
-| ModelService | 归类为 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs |  |
-| ModelService | 归类为 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor |  |
-| Capability | 归类为 | `/list-agents` (`/peers`): list messageable subagents, teammates and sessions |  |
-| CIIntegration | 归类为 | `/install-github-app`: install Claude GitHub App and optional Actions workflow setup |  |
-| Channel | 归类为 | `/install-slack-app`: install Claude Slack app through browser OAuth flow |  |
-| Capability | 归类为 | `/reload-skills`: rescan on-disk skill and command directories without restart |  |
-| PluginSkill | 归类为 | `/plugin-authoring`: built-in plugin reference for writing a Mod |  |
-| Capability | 归类为 | `/skill-doctor`: skill context cost and usage-frequency diagnostics |  |
-| Session | 归类为 | `/tasks` (`/bashes`): manage background work and finished subagents in the current session |  |
-| Skill | 归类为 | `/team-onboarding`: generate teammate onboarding guide from recent usage history |  |
-| ModelService | 归类为 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard |  |
-| ModelService | 归类为 | `/setup-vertex`: interactive Google Cloud Agent Platform auth, project, region and model-pin wizard |  |
-| Capability | 归类为 | `OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector |  |
-| Capability | 归类为 | `OTEL_LOGS_EXPORTER`: OpenTelemetry log-event exporter selector |  |
-| Capability | 归类为 | `OTEL_TRACES_EXPORTER`: OpenTelemetry trace-span exporter selector |  |
-| Capability | 归类为 | `OTEL_EXPORTER_OTLP_ENDPOINT`: OTLP collector endpoint for telemetry export |  |
-| Capability | 归类为 | `OTEL_EXPORTER_OTLP_PROTOCOL`: OTLP exporter protocol configuration |  |
-| PermissionBoundary | 归类为 | `OTEL_EXPORTER_OTLP_HEADERS`: OTLP exporter request headers and credential-masking boundary |  |
-| Capability | 归类为 | `OTEL_METRICS_INCLUDE_SESSION_ID`: session ID inclusion in metric and event attributes |  |
-| Capability | 归类为 | `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`: resource-attribute labels on metric datapoints |  |
-| PermissionBoundary | 归类为 | `OTEL_LOG_USER_PROMPTS=1`: opt-in prompt-text telemetry content gate |  |
-| PermissionBoundary | 归类为 | `OTEL_LOG_TOOL_DETAILS=1`: tool arguments, actor names and classifier-category telemetry gate |  |
-| PermissionBoundary | 归类为 | `OTEL_LOG_RAW_API_BODIES`: full Messages API request and response body telemetry gate |  |
-| Capability | 归类为 | alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit |  |
-| Capability | 归类为 | fastModePerSessionOptIn: require each session to opt in to saved fast mode |  |
-| PermissionMode | 归类为 | skipDangerousModePermissionPrompt: suppress confirmation before entering bypassPermissions |  |
-| SecurityBoundary | 归类为 | sandbox.ignoreViolations: suppress expected denied-path violation reports without removing the block |  |
-| SecurityBoundary | 归类为 | sandbox.enableWeakerNestedSandbox: reuse container /proc instead of mounting a fresh one |  |
-| SecurityBoundary | 归类为 | sandbox.enableWeakerNetworkIsolation: macOS trustd access for Go CLI TLS verification behind a MITM proxy |  |
-| SecurityBoundary | 归类为 | sandbox.allowAppleEvents: permit macOS Apple Events from sandboxed commands |  |
-| SecurityBoundary | 归类为 | sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance |  |
-| IntegrationArtifact | 归类为 | sandbox.bwrapPath: managed absolute path to a bubblewrap binary outside PATH |  |
-| IntegrationArtifact | 归类为 | sandbox.socatPath: managed absolute path to the socat proxy binary outside PATH |  |
-| SecurityBoundary | 归类为 | sandbox.credentials.allowPlaintextInject: allow masked-credential injection on plain HTTP |  |
-| SecurityBoundary | 归类为 | sandbox.credentials.awsPairs: group custom-named masked variables into one AWS SigV4 credential |  |
-| SecurityBoundary | 归类为 | sandbox.credentials.sigv4: deny or passthrough policy for non-resignable AWS request forms |  |
-| SecurityBoundary | 归类为 | sandbox.network.allowAllUnixSockets: allow every sandboxed Unix/VM socket connection |  |
-| SecurityBoundary | 归类为 | sandbox.network.allowLocalBinding: macOS sandboxed port listening and localhost connections |  |
-| SecurityBoundary | 归类为 | sandbox.network.allowMachLookup: list permitted macOS XPC/Mach service names |  |
-| SecurityBoundary | 归类为 | sandbox.network.allowManagedDomainsOnly: lock domain allowlist to managed settings |  |
-| IntegrationArtifact | 归类为 | sandbox.network.httpProxyPort: custom local HTTP proxy for sandboxed traffic |  |
-| IntegrationArtifact | 归类为 | sandbox.network.socksProxyPort: custom local SOCKS5 proxy for sandboxed traffic |  |
-| SecurityBoundary | 归类为 | sandbox.network.tlsTerminate: sandbox proxy TLS termination for HTTPS inspection and masked credentials |  |
-| AgentSDK | 归类为 | SessionStore.listSessions optional project-session listing method |  |
-| AgentSDK | 归类为 | SessionStore.listSessionSummaries optional metadata listing method |  |
-| AgentSDK | 归类为 | SessionStore.listSubkeys optional subagent transcript discovery method |  |
-| RepositoryArtifact | 归类为 | SessionStore object-store reference adapter model |  |
-| RepositoryArtifact | 归类为 | SessionStore key-value store reference adapter model |  |
-| RepositoryArtifact | 归类为 | SessionStore relational/document database reference adapter model |  |
-| Tool | 归类为 | Artifact comment threads: activated threads, reply and public-link boundary |  |
-| Tool | 归类为 | Artifact MCP connector calls for viewer live data |  |
-| Tool | 归类为 | Artifact declared file download control and viewer download boundary |  |
-| Channel | 归类为 | Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel |  |
-| SecurityBoundary | 归类为 | Cross-session inbox socket token and per-user socket ownership boundary |  |
-| Plugin | 归类为 | Large-codebase LSP code-intelligence plugin lookup boundary |  |
-| Skill | 归类为 | Per-package .claude/skills directory and SKILL.md scoped skill boundary |  |
-| Capability | 归类为 | Prompt cache kept when an MCP server drops out without deliberate removal |  |
-| Capability | 归类为 | Prompt cache invalidated by enabling or disabling a plugin |  |
-| Capability | 归类为 | Prompt cache invalidated when an entire tool is denied |  |
-| Capability | 归类为 | Prompt cache invalidated by accumulating many images in conversation |  |
-| Capability | 归类为 | Prompt cache invalidated by upgrading Claude Code |  |
-| Capability | 归类为 | Prompt cache retained when changing permission mode |  |
-| Capability | 归类为 | Prompt cache retained when changing output style |  |
-| Capability | 归类为 | Prompt cache retained by running /recap |  |
-| Skill | 归类为 | Skill + MCP composition: MCP connection supplied, skill documents usage patterns |  |
-| Skill | 归类为 | Skill + Subagent composition: reusable skill spawns isolated parallel workers |  |
-| MemoryFile | 归类为 | CLAUDE.md + Skills composition: always-on rules versus on-demand reference material |  |
-| HookEvent | 归类为 | Hook + MCP composition: event trigger invokes external action through MCP |  |
-| Capability | 归类为 | Tool search auto threshold: deferred-definition share of context window and auto:N override |  |
-| PermissionMode | 归类为 | disableAutoMode: stop Bedrock Mantle, Agent Platform and Foundry sessions starting in auto mode |  |
-| HookEvent | 归类为 | Permission rule or hook condition with several wildcards checked against a long command: freeze fixed |  |
-| HookEvent | 归类为 | Hook block or failure with large log: turn/after-compaction log text shortened around 50,000 characters |  |
-| Capability | 归类为 | Local MCP server flooded standard output: terminal freeze and ignored Ctrl+C fixed |  |
-| Session | 归类为 | Prompt or piped input with an @ followed by a very long unbroken string: long-freeze condition fixed |  |
-| Session | 归类为 | Remote Control session waiting on a dialog or MCP question no longer shown as running in Desktop, VS Code or Agent SDK |  |
-| Session | 归类为 | Usage limit reset no longer reported as reached to Remote Control, IDE and SDK clients |  |
-| MemoryFile | 归类为 | CLAUDE.md and rules files sent only once after EnterWorktree or resume under .claude/worktrees |  |
-| Session | 归类为 | Tool calls that never ran after a declined permission prompt are not counted as done in claude.ai summary |  |
-| Tool | 归类为 | Bash edit diff no longer shows an unchanged symlink as edited after reading through it |  |
-| Session | 归类为 | /stats lag and transcript-keyboard freeze fixed for transcripts holding many damaged lines |  |
-| ModelService | 归类为 | Family name in --fallback-model retained when availableModels allows only an older version |  |
-| Session | 归类为 | Cloud session failing when gateway refused default model and non-enforced availableModels named neither it nor an older model |  |
-| ModelService | 归类为 | Enforced older-model list on Agent Platform and Foundry steps down to next listed family model when first is refused |  |
-| ModelService | 归类为 | Bedrock and Vertex startup model upgrade offer no longer names a model omitted by the availableModels list |  |
-| ModelService | 归类为 | Bedrock sub-agents use the model's own profile outside the parent region when account lists no parent-region profile |  |
-| ModelService | 归类为 | Foundry session uses newest allowed version under built-in or mapped name when admin list blocks the version sonnet, opus or haiku points to |  |
-| ModelService | 归类为 | Bedrock Mantle sonnet alias resolves to Sonnet 5, not Haiku 4.5; account without Sonnet 5 gets an explicit enablement error |  |
-| Session | 归类为 | Windows company PC startup exiting with no output stability fix |  |
-| Tool | 归类为 | /install-github-app no longer ticks a workflow again after going back with Esc |  |
-| Capability | 归类为 | Broken or interrupted non-streaming retry no longer surfaces raw JSON Parse error or aborted-operation API text |  |
-| PermissionBoundary | 归类为 | Esc means computer-use stop instead of reaching an allowed app popup when Claude Code or allowed app window is front on macOS |  |
-| SecurityBoundary | 归类为 | Helper command such as an API key helper running past its time limit no longer causes a rare hang |  |
-| HookEvent | 归类为 | PromptHint hook hint omits selected-text hint when fullscreen footer has a right-hand label |  |
-| HookEvent | 归类为 | PreToolUse hook ask reason now shown on terminal Read, Grep, Glob, Edit and Write permission prompts |  |
-| Plugin | 归类为 | temp_* folders no longer pile up in ~/.claude/plugins/cache after a downloaded plugin cannot be copied into place |  |
-| Capability | 归类为 | --effort ignored at interactive session start with --environment when CLAUDE_CODE_EFFORT_LEVEL already sets the same level |  |
-| AgentSDK | 归类为 | SessionStore.append required method: ordered transcript-entry batch write |  |
-| AgentSDK | 归类为 | SessionStore.load required method: read transcript entries back for resume |  |
-| AgentSDK | 归类为 | SessionStore conformance suite skips optional-method tests when an adapter omits them |  |
-| AgentSDK | 归类为 | Structured output outputFormat / output_format option: json_schema type and schema object |  |
-| Tool | 归类为 | StructuredOutput tool call: injected schema-returning tool call and paired tool_result block |  |
-| SecurityBoundary | 归类为 | JSON Schema format keyword accepted as annotation and not enforced by the SDK validator |  |
-| Capability | 归类为 | Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests |  |
-| Tool | 归类为 | Todo activeForm: optional in-progress display label carried by task tracker state |  |
-| AgentSDK | 归类为 | Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type |  |
-| Capability | 归类为 | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers |  |
-| SecurityBoundary | 归类为 | Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results |  |
-| Session | 归类为 | Worktree name reuse: existing named worktree opens instead of a fresh clone |  |
-| CIIntegration | 归类为 | Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit |  |
-| Tool | 归类为 | Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard |  |
-| Capability | 归类为 | Settings env variable removal: running session retains value; unset applies only at next launch |  |
-| RepositoryArtifact | 归类为 | SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories |  |
-| SecurityBoundary | 归类为 | Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing |  |
-| SecurityBoundary | 归类为 | Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates |  |
-| SecurityBoundary | 归类为 | Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer |  |
-| SecurityBoundary | 归类为 | In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process |  |
-| SecurityBoundary | 归类为 | Claude Action OIDC federation requires workflow id-token: write permission |  |
-| CIIntegration | 归类为 | Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow |  |
-| SecurityBoundary | 归类为 | Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity |  |
-| Capability | 归类为 | Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install |  |
-| Session | 归类为 | Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history |  |
-| Session | 归类为 | Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting |  |
-| Session | 归类为 | Rewind after /clear exposes a previous-session resume entry until exit or another session resumes |  |
-| Session | 归类为 | Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus |  |
-| Capability | 归类为 | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode |  |
-| Tool | 归类为 | NotebookEdit refuses changing an attachment-bearing cell to a code cell |  |
-| Tool | 归类为 | Artifact deck/design retains migrated design-system README file load list |  |
-| Capability | 归类为 | VS Code spinnerVerbs loaded from user and managed settings |  |
-| Skill | 归类为 | Command skill chaining: up to six skills in one message |  |
-| Session | 归类为 | Command while Claude responds: queue versus immediate command handling |  |
-| Tool | 归类为 | Artifact republished to the same URL; another session needs URL or /artifacts attachment |  |
-| Surface | 归类为 | Artifact gallery and /artifacts owner-plus-shared session picker |  |
-| PermissionBoundary | 归类为 | Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge |  |
-| PermissionBoundary | 归类为 | CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS=0 disables one-step publish edits |  |
-| Capability | 归类为 | Artifact direct-view anchor link for tabs or sections |  |
-| SecurityBoundary | 归类为 | Enterprise Artifact activity audit via Compliance API Activity Feed |  |
-| SecurityBoundary | 归类为 | Artifact viewer sandboxed claudeusercontent.com origin allowlist boundary |  |
-| AgentSDK | 归类为 | SessionStore method contract: append and load required; four methods optional |  |
-| Session | 归类为 | Fresh-session dual-write durability: local transcript outlives run; store receives mirror copy |  |
-| PermissionBoundary | 归类为 | Custom tool availability versus approval permission: tools, allowedTools and disallowedTools layers |  |
-| PermissionBoundary | 归类为 | TypeScript custom-tool permission_policy: always_ask reaches callback; always_deny blocks tool |  |
-| AgentSDK | 归类为 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership |  |
-| AgentSDK | 归类为 | system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure |  |
-| Tool | 归类为 | Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk |  |
-| PermissionBoundary | 归类为 | Artifact comment auto-reply follows permission mode: auto-reply, waiting approval, or plan-mode pause |  |
-| AgentSDK | 归类为 | TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied |  |
-| SecurityBoundary | 归类为 | Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks |  |
-| Session | 归类为 | Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket |  |
-| Tool | 归类为 | Custom-tool resource block: URI-identified inline text or blob content |  |
-| Tool | 归类为 | Custom-tool structuredContent: optional JSON raw values separate from content array |  |
-| AgentSDK | 归类为 | SessionStore conformance factory must provide fresh empty storage per contract |  |
-| AgentSDK | 归类为 | Structured-output failure subtype and is_error/absent structured_output result checks |  |
-| Tool | 归类为 | TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair |  |
-| Capability | 归类为 | Supervisor process hosts each background session as its own Claude Code process |  |
-| SecurityBoundary | 归类为 | Supervisor roster, daemon log, session state.json, scratch tmp directory and CLAUDE_JOB_DIR storage boundary |  |
-| Capability | 归类为 | Dispatch prompt prefixes select subagent, repository, command, shell job or existing PR row |  |
-| Session | 归类为 | Repository, registered worktree, existing-session and grouped-row target directory selection |  |
-| Session | 归类为 | Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary |  |
-| SecurityBoundary | 归类为 | MCP, settings, setting sources, add-dir, plugin dir, fallback model and session-added directories carried into background |  |
-| PermissionMode | 归类为 | Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags |  |
-| Capability | 归类为 | claude agents --json session array: state, busy/waiting/idle status, waitingFor, pid and sessionId fields |  |
-| Capability | 归类为 | Supervisor reconnect within about one minute after stop, restart after auto-update, and restart stalled or exited session processes |  |
-| Tool | 归类为 | Custom tool structuredContent optional JSON object separate from content array; Python @tool forwards only content and is_error |  |
-| Capability | 归类为 | prompt.change Mod hook fires when prompt text changes without a typed edit |  |
-| Capability | 归类为 | /goal evaluator: session-configured provider, small fast model and tool-free verdict |  |
-| Capability | 归类为 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
-| Capability | 归类为 | Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector |  |
-| IntegrationArtifact | 归类为 | Agent traces expose interaction, request, tool and hook spans for reading an agent run |  |
-| AgentSDK | 归类为 | system/init plugins array and plugin_errors array record loaded plugins versus load failures |  |
-| AgentSDK | 归类为 | system/plugin_install stream event reports started, installed, failed and completed marketplace install states |  |
-| Skill | 归类为 | Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer |  |
-| AgentSDK | 归类为 | system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it |  |
-| PluginSkill | 归类为 | Per-directory skills under .claude/skills scope a package or subsystem and load on demand |  |
-| PluginSkill | 归类为 | Skill discovery reads name and description; only the chosen skill's full content enters context |  |
-| PermissionBoundary | 归类为 | Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels |  |
-| PermissionBoundary | 归类为 | skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice |  |
-| SecurityBoundary | 归类为 | sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only |  |
-| SecurityBoundary | 归类为 | sandbox.credentials.files: deny or mask credential files for sandboxed commands |  |
-| SecurityBoundary | 归类为 | sandbox.credentials.envVars: remove or mask credential environment variables |  |
-| SecurityBoundary | 归类为 | sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands |  |
-| IntegrationArtifact | 归类为 | sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments |  |
-| Capability | 归类为 | bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback |  |
-| Capability | 归类为 | API_TIMEOUT_MS：单次 API 请求响应头等待上限 |  |
-| SecurityBoundary | 归类为 | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点 |  |
-| Capability | 归类为 | CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖 |  |
-| Capability | 归类为 | CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载 |  |
-| Capability | 归类为 | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 |  |
-| SecurityBoundary | 归类为 | CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 |  |
-| SecurityBoundary | 归类为 | CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界 |  |
-| Capability | 归类为 | CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警 |  |
-| Capability | 归类为 | CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警 |  |
-| Capability | 归类为 | CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 |  |
-| Capability | 归类为 | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量 |  |
-| PluginSkill | 归类为 | virtualText：Mod 提示框装饰文本且不进入草稿/提交提示 |  |
-| Capability | 归类为 | feedbackDrafts 设置：关闭 SendFeedback 反馈草稿 |  |
-| Capability | 归类为 | SessionStore.delete optional method: main-key deletion cascades subkeys and summary |  |
-| Surface | 归类为 | deleteSession SDK operation routes to the optional SessionStore.delete adapter method |  |
-| Capability | 归类为 | foldSessionSummary helper derives main-session summary entries from append batches |  |
-| Capability | 归类为 | Custom-tool resource block uri field identifies the referenced resource |  |
-| Capability | 归类为 | Custom-tool resource block text field carries inline plaintext resource content |  |
-| Capability | 归类为 | Custom-tool resource block blob field carries inline binary resource payload |  |
-| Capability | 归类为 | Custom-tool resource block mimeType field declares the inline resource media type |  |
-| Capability | 归类为 | Custom-tool resource_link result block associates a referenced resource with linked content |  |
-| Capability | 归类为 | ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand |  |
-| Capability | 归类为 | outputStyle setting selects a built-in or custom output style by name |  |
-| Capability | 归类为 | showThinkingSummaries exposes full extended-thinking summaries when expanded |  |
-| PermissionMode | 归类为 | switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request |  |
-| Capability | 归类为 | ultracode starts sessions with workflow-first planning when supported |  |
-| PermissionBoundary | 归类为 | allowManagedHooksOnly restricts hook execution to organization-deployed hooks |  |
-| PermissionBoundary | 归类为 | strictKnownMarketplaces allowlists marketplace sources for add, install and update |  |
-| Plugin | 归类为 | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans |  |
-| Plugin | 归类为 | extraKnownMarketplaces pre-registers additional marketplace sources by name |  |
-| Plugin | 归类为 | prependPlugins orders managed-plugin mods before every user-installed mod |  |
-| Plugin | 归类为 | appendPlugins orders managed-plugin mods after every user-installed mod |  |
-| PermissionBoundary | 归类为 | allowedMcpServers allowlists MCP servers regardless of where the server definition appears |  |
-| PermissionBoundary | 归类为 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors |  |
-| PermissionBoundary | 归类为 | disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle |  |
-| Capability | 归类为 | agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters |  |
-| SecurityBoundary | 归类为 | apiKeyHelper runs a shell command to produce rotating model-request credentials |  |
-| SecurityBoundary | 归类为 | otelHeadersHelper generates rotating OpenTelemetry export headers from a command |  |
-| PermissionBoundary | 归类为 | disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run |  |
-| Capability | 归类为 | `plansDirectory`: plan-mode plan files directory, relative to project root |  |
-| IntegrationArtifact | 归类为 | `prUrlTemplate`: internal review-tool URL template for rendered PR links |  |
-| Capability | 归类为 | `workflowSizeGuideline`: advisory agent-count guideline for generated dynamic workflows |  |
-| Capability | 归类为 | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing |  |
-| Capability | 归类为 | `skillListingMaxDescChars`: character cap on each listed skill description |  |
-| PermissionBoundary | 归类为 | `disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands |  |
-| SecurityBoundary | 归类为 | `strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources |  |
-| Plugin | 归类为 | `pluginTrustMessage`: organization text appended to the pre-install plugin trust warning |  |
-| Plugin | 归类为 | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID |  |
-| Capability | 归类为 | `includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate |  |
-| PermissionBoundary | 归类为 | policyHelper: startup executable derives managed session policy |  |
-| SecurityBoundary | 归类为 | httpHookAllowedEnvVars lists environment variables an HTTP hook may expose |  |
-| SecurityBoundary | 归类为 | allowedHttpHookUrls restricts HTTP hook target URL patterns |  |
-| PermissionBoundary | 归类为 | allowManagedMcpServersOnly locks the MCP allowlist to managed settings |  |
-| PermissionBoundary | 归类为 | deniedMcpServers blocks matching MCP servers from any defined source |  |
-| Capability | 归类为 | managedMcpServers distributes remote MCP servers from managed settings |  |
-| PermissionBoundary | 归类为 | enableAllProjectMcpServers approves every project .mcp.json server without prompting |  |
-| PermissionBoundary | 归类为 | enabledMcpjsonServers approves named project .mcp.json servers on connection |  |
-| PermissionBoundary | 归类为 | disabledMcpjsonServers rejects named project .mcp.json servers before approval |  |
-| PermissionBoundary | 归类为 | allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json |  |
-| Capability | 归类为 | workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword |  |
-| Plugin | 归类为 | pluginSuggestionMarketplaces names sources for contextual plugin install suggestions |  |
-| Surface | 归类为 | autoConnectIde connects to a running IDE from an external terminal |  |
-| Surface | 归类为 | autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal |  |
-| PermissionBoundary | 归类为 | requiredMinimumVersion blocks startup below the organization's oldest allowed version |  |
-| PermissionBoundary | 归类为 | requiredMaximumVersion blocks startup above the organization's newest allowed version |  |
-| SecurityBoundary | 归类为 | skipWebFetchPreflight skips the per-hostname WebFetch domain safety check |  |
-| Capability | 归类为 | feedbackSurveyRate controls session quality survey appearance probability |  |
-| Session | 归类为 | desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits |  |
-| PermissionBoundary | 归类为 | sshHostAllowlist restricts Desktop SSH session host patterns |  |
-| IntegrationArtifact | 归类为 | sshConfigs distributes shared Desktop SSH connections to a team |  |
-| Session | 归类为 | awaySummaryEnabled shows a one-line session recap after returning from away |  |
-| Tool | 归类为 | inputNeededNotifEnabled pushes a phone notification when input is waiting |  |
-| SecurityBoundary | 归类为 | disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler |  |
-| PermissionBoundary | 归类为 | disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments |  |
-| PermissionBoundary | 归类为 | disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane |  |
-| PermissionBoundary | 归类为 | browserExternalPageTools stops Claude tools from acting on external desktop Browser pages |  |
-| PermissionBoundary | 归类为 | disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane |  |
-| SecurityBoundary | 归类为 | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running |  |
-| Session | 归类为 | --name / -n 会话显示名 |  |
-| Session | 归类为 | --cloud 云会话派发标志 |  |
-| Protocol | 归类为 | --mcp-config MCP 配置输入标志 |  |
-| Session | 归类为 | --tmux 工作树 tmux 会话标志 |  |
-| CIIntegration | 归类为 | --no-post UltraReview 不回写 PR 标志 |  |
-| MemoryFile | 归类为 | CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载 |  |
-| MemoryFile | 归类为 | CLAUDE_CODE_NEW_INIT /init 交互式初始化流程 |  |
-| HookEvent | 归类为 | Hook 退出码、stdout 与 stderr 决策通道 |  |
-| HookEvent | 归类为 | hookSpecificOutput.worktreePath 钩子返回工作树路径 |  |
-| HookEvent | 归类为 | hookSpecificOutput.additionalContext 非错误对话上下文 |  |
-| Session | 归类为 | SessionStore resume writes transcript to a temporary config directory |  |
-| AgentSDK | 归类为 | SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent |  |
-| SecurityBoundary | 归类为 | SessionStore external retention is adapter- or backend-managed, not SDK-deleted |  |
-| Tool | 归类为 | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning |  |
-| SecurityBoundary | 归类为 | Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning |  |
-| SecurityBoundary | 归类为 | Worktree creation in a partial clone requires the starting commit objects to be available |  |
-| PermissionBoundary | 归类为 | Claude Code refuses a directory whose Git identity resolves back to the main checkout |  |
-| Session | 归类为 | Worktree binding clearance is recorded in the session transcript |  |
-| Capability | 归类为 | autoScrollEnabled 全屏渲染跟随新输出到底部 |  |
-| Capability | 归类为 | autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 |  |
-| Capability | 归类为 | awsAuthRefresh 自定义命令刷新 Amazon Bedrock 过期凭证 |  |
-| Capability | 归类为 | companyAnnouncements 启动时展示组织公告数组 |  |
-| MemoryFile | 归类为 | copyOnSelect 关闭鼠标选择文本自动复制 |  |
-| Capability | 归类为 | diffTool 选择 IDE diff 查看器或终端展示变更 |  |
-| Capability | 归类为 | emojiCompletionEnabled 输入框短码表情建议与替换开关 |  |
-| Capability | 归类为 | footerLinksRegexes 输出 ID 匹配正则生成可点击页脚链接 |  |
-| PermissionBoundary | 归类为 | forceLoginGatewayUrl 登录屏幕连接的云网关 URL |  |
-| PermissionBoundary | 归类为 | forceLoginMethod 限制 claude.ai、Console 或网关登录类型 |  |
-| PermissionBoundary | 归类为 | forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID |  |
-| Capability | 归类为 | gcpAuthRefresh 自定义命令刷新 Google Cloud 应用默认凭证 |  |
-| Capability | 归类为 | parentSettingsBehavior 嵌入宿主与托管设置的合并或覆盖策略 |  |
-| Channel | 归类为 | preferredNotifChannel 任务完成或权限等待的通知渠道选择 |  |
-| Capability | 归类为 | prefersReducedMotion 减少或关闭界面动画 |  |
-| MemoryFile | 归类为 | prStatusFooterEnabled 关闭页脚 PR 评审状态徽章与检查请求 |  |
-| Session | 归类为 | remote.defaultEnvironmentId CLI 云会话默认云环境 ID |  |
-| Capability | 归类为 | respectGitignore @ 文件选择器排除 gitignore 匹配文件 |  |
-| Capability | 归类为 | showClearContextOnPlanAccept 计划批准菜单显示清除上下文选项 |  |
-| Capability | 归类为 | showTurnDuration 回合结束时长消息显示开关 |  |
-| Capability | 归类为 | spellcheck 输入框已安装拼写检查器下划线标记错词 |  |
-| Capability | 归类为 | spinnerTipsEnabled 工作时旋转功能提示开关 |  |
-| Capability | 归类为 | spinnerTipsOverride 追加或替换自定义 spinner 提示 |  |
-| IntegrationArtifact | 归类为 | sshHostCommands 命令来源主机的 Desktop SSH 连接清单 |  |
-| Capability | 归类为 | syntaxHighlightingDisabled 关闭 diff、代码块与文件预览语法着色 |  |
-| Capability | 归类为 | terminalProgressBarEnabled 终端标签或任务栏忙碌进度指示开关 |  |
-| Capability | 归类为 | timeZone 界面时间显示时区覆盖 |  |
-| Capability | 归类为 | voiceEnabled 旧版布尔语音口述开关 |  |
-| Capability | 归类为 | wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关 |  |
-| PermissionBoundary | 归类为 | wslInheritsWindowsSettings WSL 读取 Windows 策略链托管设置 |  |
-| Session | 归类为 | Agent-view /fork copies the conversation; the original and copy stay independent |  |
-| PermissionBoundary | 归类为 | Unforkable launch-flag sessions: replaced prompt or --tools allowlist prevents a partial copy |  |
-| Capability | 归类为 | Agent-view row icon shape: running process, exited restorable process, sleeping /loop session |  |
-| HookEvent | 归类为 | Agent-view Notification hook: agent_needs_input and agent_completed background-session types |  |
-| PermissionBoundary | 归类为 | Cross-session unreachable hosts: container versus host, and WSL 2 versus native Windows |  |
-| Channel | 归类为 | Cross-machine and cloud messages are one-way; cloud session replies cannot use SendMessage |  |
-| AgentSDK | 归类为 | SessionSummaryEntry data is opaque SDK-owned state; mtime must share the listSessions clock source |  |
-| SecurityBoundary | 归类为 | Monorepo project settings do not inherit from parent directories unlike CLAUDE.md loading |  |
-| MemoryFile | 归类为 | Per-directory rules files versus layered CLAUDE.md: path-scoped rules complement directory conventions |  |
-| Tool | 归类为 | Artifact static page has no backend and cannot perform viewer authentication itself |  |
-| SecurityBoundary | 归类为 | Artifact source file type, source location and 16 MiB rendered-size publish constraints |  |
-| PermissionBoundary | 归类为 | Artifact availability: plan, claude.ai authentication, Anthropic provider, organization policy and supported surface |  |
-| Capability | 归类为 | enableWorkflows: per-user dynamic workflow on/off setting versus managed disableWorkflows scope |  |
-| PermissionBoundary | 归类为 | disableWorkflows: organization-reachable managed off switch for dynamic workflows and bundled commands |  |
-| Capability | 归类为 | preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection |  |
-| PermissionBoundary | 归类为 | forceRemoteSettingsRefresh: fail-closed startup block until server-managed settings are fetched |  |
-| PermissionBoundary | 归类为 | managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources |  |
-| PermissionBoundary | 归类为 | policyHelper.timeoutMs: policy helper wait in milliseconds before failed-run startup refusal |  |
-| PermissionBoundary | 归类为 | policyHelper.refreshIntervalMs: background interval rerun replacing managed policy on successful refresh |  |
-| Capability | 归类为 | copyFullResponse: /copy skips the picker and copies the full response every time |  |
-| Surface | 归类为 | defaultToAgentsView: open agent view for bare claude unless agent view is disabled |  |
-| Capability | 归类为 | externalEditorContext: previous response as commented context in the Ctrl+G external editor buffer |  |
-| Capability | 归类为 | leftArrowOpensAgents: empty-prompt arrow shortcut backgrounds the session and opens agent view |  |
-| Session | 归类为 | autoCompactEnabled: automatic near-limit conversation compaction on/off setting |  |
-| Session | 归类为 | fileCheckpointingEnabled: pre-edit file snapshots enabling /rewind restore |  |
-| Session | 归类为 | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message |  |
-| Tool | 归类为 | Removed taskOutputMaxChars: legacy TaskOutput inline output character limit replaced by Read output file |  |
-| Capability | 归类为 | Prompt cache invalidated by fast-mode speed toggle; standard and fast caches do not share prefix |  |
-| Capability | 归类为 | Prompt cache invalidation boundary for mid-session MCP server connect, disconnect, reconnect or intentional tool removal |  |
-| Capability | 归类为 | Editing project-root or user CLAUDE.md mid-session keeps the cached prefix |  |
-| Capability | 归类为 | Invoking skills or commands injects a user message and retains the earlier cached prefix |  |
-| Capability | 归类为 | Prompt-cache TTL bucket controls resolved by force flag, environment variable, setting and subagent frontmatter order |  |
-| Surface | 归类为 | axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active |  |
-| Capability | 归类为 | fileSuggestion: custom command supplies @ path autocomplete instead of built-in traversal |  |
-| Capability | 归类为 | attribution.commit: commit attribution text or empty-string hiding boundary |  |
-| Capability | 归类为 | attribution.pr: pull-request description attribution text or empty-string hiding boundary |  |
-| PermissionBoundary | 归类为 | attribution.sessionUrl: claude.ai session trailer/link on cloud or Remote Control commits and PRs |  |
-| Plugin | 归类为 | disableCommandPluginSources: block marketplace-declared command plugin installation source |  |
-| Capability | 归类为 | keybindingFlavor 已废弃按键风味兼容键 |  |
-| Capability | 归类为 | promptSuggestionEnabled 输入框灰色提示预测开关 |  |
-| Capability | 归类为 | respondToBashCommands Shell 命令输出是否触发回复 |  |
-| Capability | 归类为 | terminalTitleFromRename 会话重命名后的终端标签标题开关 |  |
-| Capability | 归类为 | vimInsertModeRemaps Vim 插入模式两键序列映射 |  |
-| Capability | 归类为 | includeCoAuthoredBy 旧版 Git/PR 署名兼容键 |  |
-| PermissionBoundary | 归类为 | permissionExplainerEnabled 已移除权限提示解释开关 |  |
-| Capability | 归类为 | teammateDefaultModel 已移除队友默认模型键 |  |
-| Surface | 归类为 | claudeInChromeDefaultEnabled 默认启用 Chrome 集成开关 |  |
-| Session | 归类为 | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 |  |
-| Capability | 归类为 | Execution environments: Local, Cloud and Remote Control |  |
-| Surface | 归类为 | Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD |  |
-| Session | 归类为 | Session independence: each new session starts a fresh context window |  |
-| Capability | 归类为 | Project, terminal, Git state, instructions, memory and configured extensions access set |  |
-| Capability | 归类为 | Interrupt and steer: Esc cancellation versus queued correction |  |
-| Capability | 归类为 | Delegation guidance: provide context and direction, do not dictate file-by-file steps |  |
-| SecurityBoundary | 归类为 | Artifact CSP: Google Fonts and five public script CDN hosts; other external images, scripts, stylesheets and fonts blocked |  |
-| IntegrationArtifact | 归类为 | Compliance API artifact endpoints: list, version-content retrieve and delete |  |
-| SecurityBoundary | 归类为 | Artifact viewer sandboxed *.claudeusercontent.com origin and outbound allowlist boundary |  |
-| SecurityBoundary | 归类为 | Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads |  |
-| Protocol | 归类为 | Changelog fix: MCP connector server protocol-version change reconnects without duplicate or failed calls |  |
-| Channel | 归类为 | Changelog fix: cloud and Remote Control file upload waits 35 seconds after prior 30-second timeout |  |
-| Capability | 归类为 | Changelog fix: remote session sends scaled-down copy of PNG, JPEG or WebP over 8,000 pixels per side |  |
-| Capability | 归类为 | Changelog fix: headless session no longer reports MCP server needing authentication after one refused successful later call |  |
-| Plugin | 归类为 | Changelog improvement: plain-word marketplace ignore/refusal reason, missing-dependency listing and unfinished install retry |  |
-| Capability | 归类为 | Changelog improvement: headless MCP startup retries transient remote connect failure without waiting for slowest server |  |
-| Skill | 归类为 | Changelog fix: foreground subagent keeps enabled TaskCreate/Get/Update/List and TodoWrite tracking tools |  |
-| Capability | 归类为 | Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection |  |
-| Capability | 归类为 | loop.md customizes the bare /loop default maintenance prompt |  |
-| PermissionBoundary | 归类为 | One-shot scheduled reminder may run up to 90 seconds before the :00 or :30 slot |  |
-| PermissionBoundary | 归类为 | Recurring scheduled task expires after 30 days and performs one final firing before deleting itself |  |
-| Capability | 归类为 | availableModels allowlist coverage differs by delivery mechanism across CLI, IDE, desktop, web, mobile, cloud and SDK surfaces |  |
-| PermissionBoundary | 归类为 | enforceAvailableModels extends the availableModels allowlist to the Default model option |  |
-| Capability | 归类为 | Automatic content-based fallback for classifier-flagged requests |  |
-| Capability | 归类为 | Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level |  |
-| Capability | 归类为 | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode |  |
-| Tool | 归类为 | Channel two-way reply tool: tools capability, handler schema and reply instructions |  |
-| PermissionBoundary | 归类为 | Channel notification meta keys must be identifier-safe; non-identifier keys are dropped |  |
-| SecurityBoundary | 归类为 | Channel inbound message gating checks sender identity, not chat or room identity |  |
-| Capability | 归类为 | Advisor model source precedence: --advisor flag, advisorModel setting, /advisor command |  |
-| Capability | 归类为 | Advisor session transcript states: Reviewed guidance, Declined, or Unavailable error |  |
-| Surface | 归类为 | StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator |  |
-| SecurityBoundary | 归类为 | Status line runs locally with JSON on stdin and does not consume API tokens |  |
-| Session | 归类为 | Goal: one active condition per session; a new /goal condition replaces the previous one |  |
-| Tool | 归类为 | computer-use built-in MCP server enabled per project; app approvals last for the current session |  |
-| SecurityBoundary | 归类为 | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure |  |
-| Skill | 归类为 | Voice dictation voice:pushToTalk Chat binding defaults to Space and can be rebound |  |
-| Capability | 归类为 | Dictation follows response language setting; unsupported or empty setting falls back to English |  |
-| Tool | 归类为 | Custom SDK tool pre-approval uses fully qualified mcp__server__tool name |  |
-| AgentSDK | 归类为 | StreamEvent message_start: start of a new SDK message |  |
-| AgentSDK | 归类为 | StreamEvent content_block_start: start of a text or tool-use content block |  |
-| AgentSDK | 归类为 | StreamEvent content_block_delta: incremental content-block update |  |
-| AgentSDK | 归类为 | StreamEvent content_block_stop: end of a content block |  |
-| AgentSDK | 归类为 | StreamEvent message_delta: message-level stop reason and usage update |  |
-| AgentSDK | 归类为 | StreamEvent message_stop: end of the message |  |
-| AgentSDK | 归类为 | StreamEvent content_block_delta input_json_delta: streaming tool-input JSON chunks |  |
-| SecurityBoundary | 归类为 | Cut-off SDK stream may omit content_block_stop and message_delta before message_stop |  |
-| SecurityBoundary | 归类为 | StreamEvent token deltas exclude subagents; complete messages retain parent_tool_use_id |  |
-| AgentSDK | 归类为 | Single-shot query(): one prompt, one answer, then the call ends |  |
-| AgentSDK | 归类为 | Streaming input keeps an Agent SDK session open for multiple follow-up messages |  |
-| AgentSDK | 归类为 | SDKUserMessage: TypeScript async-generator message object passed to query() |  |
-| AgentSDK | 归类为 | ClaudeSDKClient: Python Agent SDK client passed to client.query() |  |
-| AgentSDK | 归类为 | SDKConversationResetMessage / ConversationResetMessage detects SDK conversation resets |  |
-| AgentSDK | 归类为 | ResultMessage total_cost_usd and cumulative usage cover the query call and restored session spend |  |
-| AgentSDK | 归类为 | Deduplicate same-ID assistant messages before counting per-step token usage |  |
-| AgentSDK | 归类为 | Usage scope separates query() call, step request/response cycle and resumed session |  |
-| AgentSDK | 归类为 | Streaming-input result usage covers that turn; cost fields carry the running call and restored session total |  |
-| SecurityBoundary | 归类为 | total_cost_usd / costUSD are client-side estimates, not authoritative billing data |  |
-| AgentSDK | 归类为 | Data residency pricing multiplies eligible listed-token price by 1.1; per-request fees are excluded |  |
-| Session | 归类为 | /web-setup sends the local gh CLI token to the Claude account for cloud GitHub access |  |
-| SecurityBoundary | 归类为 | Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM |  |
-| Session | 归类为 | Team/Enterprise Quick Setup org toggle hides /web-setup, GitHub App prompt and environment form steps |  |
-| Capability | 归类为 | Gateway required listen block: bind address, public origin and optional TLS |  |
-| Capability | 归类为 | Gateway required OIDC block: issuer, OAuth client and optional email/group restrictions |  |
-| Capability | 归类为 | Gateway required session block mints bearer tokens with secret and lifetime |  |
-| Capability | 归类为 | Gateway required PostgreSQL store holds device grants and rate-limit counters |  |
-| Capability | 归类为 | Gateway required upstreams block selects the inference destination |  |
-| Capability | 归类为 | Gateway gateway.yaml secrets use ${VAR} environment expansion or ${file:/path} contents |  |
-| Capability | 归类为 | Gateway optional managed section applies settings policies by IdP group |  |
-| Capability | 归类为 | Gateway optional pricing section sets contracted rates and spend-meter multiplier |  |
-| Capability | 归类为 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export |  |
-| Capability | 归类为 | Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization |  |
-| Capability | 归类为 | Suggestion accept rate counts accepted Edit, Write and NotebookEdit tool usage |  |
-| SecurityBoundary | 归类为 | Zero Data Retention organizations see usage metrics only; contribution metrics are unavailable |  |
-| Capability | 归类为 | API Console dashboard: UsageView access, usage and spend; GitHub contribution metrics absent |  |
-| PermissionMode | 归类为 | permissions.disableBypassPermissionsMode: prevent entering bypassPermissions |  |
-| Capability | 归类为 | autoContinueAtUsageLimit: continue the open session after a usage-limit reset |  |
-| SecurityBoundary | 归类为 | strictPluginOnlyCustomization.skills: lock the skills customization surface |  |
-| SecurityBoundary | 归类为 | strictPluginOnlyCustomization.agents: lock the agents customization surface |  |
-| SecurityBoundary | 归类为 | strictPluginOnlyCustomization.hooks: lock the hooks customization surface |  |
-| SecurityBoundary | 归类为 | strictPluginOnlyCustomization.mcp: lock the MCP customization surface |  |
-| PermissionBoundary | 归类为 | enforceAnthropicSignIn: require claude.ai or Enterprise Admin Console sign-in |  |
-| PermissionBoundary | 归类为 | policyHelper.path: normalized absolute path of the helper executable |  |
-| Session | 归类为 | 2.1.332 compaction summary: after three cut-off replies, the retry asks for a shorter summary |  |
-| Session | 归类为 | 2.1.332 /stats input lag: language server stderr flood under debug logging no longer delays keys |  |
-| HookEvent | 归类为 | 2.1.332 Ctrl+C exit: stopped background agent with an unread subagent report |  |
-| Session | 归类为 | 2.1.332 local MCP servers keep the session ID after a Remote Control process restart |  |
-| Session | 归类为 | 2.1.332 idle compaction no longer skipped for subscribers still under the weekly limit |  |
-| Capability | 归类为 | 2.1.332 plugin not-cached error points to /reload-plugins instead of /plugin |  |
-| Session | 归类为 | 2.1.332 resumed conversation keeps its last messages after crash or kill on third-party providers |  |
-| CIIntegration | 归类为 | 2.1.332 runner --configure-git no longer reports a hung git --version as missing from PATH |  |
-| Tool | 归类为 | 2.1.332 Code Mode no longer waits minutes on a command that had already stopped |  |
-| Capability | 归类为 | Advisor consultation timing is model-driven; prompt can request a consultation |  |
-| PermissionBoundary | 归类为 | Advisor tokens are billed at advisor-model rates; API and subscription boundaries differ |  |
-| SecurityBoundary | 归类为 | Advisor availability depends on supported provider, gateway forwarding and supported main model |  |
-| Protocol | 归类为 | Channel server requires MCP SDK and a Node.js-compatible runtime over stdio |  |
-| Capability | 归类为 | Channel permission relay is an optional experimental claude/channel/permission capability |  |
-| SecurityBoundary | 归类为 | Channel plugins shareable via marketplace remain outside the approved channel allowlist |  |
-| Surface | 归类为 | /artifacts lists owned and shared artifacts; Enter, o, c and d control open, copy and delete |  |
-| PermissionBoundary | 归类为 | Artifact publisher identity is visible to signed-in organization viewers; public unknown viewers see an unverified label |  |
-| PermissionBoundary | 归类为 | Reading a shared artifact page can require approval in cloud, public-org or bypass-permission cases |  |
-| Capability | 归类为 | Artifact design system precedes built-in choices; prompt precedes both; only Google Fonts loads externally |  |
-| PermissionBoundary | 归类为 | Account artifact templates work in Claude Code; Team and Enterprise templates may be disabled by policy |  |
-| Capability | 归类为 | Agent-view row summary: Haiku-class model, fresh output updates at most every 15 seconds |  |
-| Surface | 归类为 | Agent-view grouping separates Ready for review; Ctrl+S, Ctrl+T, Ctrl+R, Shift arrows and Enter organize rows |  |
-| Tool | 归类为 | Background session short ID supports agents --cwd/--json, attach, logs and stop from shell |  |
-| PermissionBoundary | 归类为 | Agent-view settings, source, add-dir and plugin-dir flags apply to the view and dispatched sessions |  |
-| SecurityBoundary | 归类为 | Agent-view preview limits: subscription quota is shared; local sessions stop on shutdown; created worktrees delete with the session |  |
-| Capability | 归类为 | 2.1.332 disabled built-in MCP server no failed mcp_server_connection event at startup |  |
-| HookEvent | 归类为 | 2.1.332 turn.step interruption reports Interrupted instead of user-cancel error |  |
-| Tool | 归类为 | 2.1.332 paused workflow resume in Code Mode does not wait on other background work |  |
-| MemoryFile | 归类为 | 2.1.332 VS Code NTFS creation of memories and project output styles fixed on Windows |  |
-| Plugin | 归类为 | 2.1.332 Mod right-to-left text punctuation and panel width layout fix |  |
-| Capability | 归类为 | 2.1.332 VS Code failed sign-in returns to sign-in screen with visible error notice |  |
-| Capability | 归类为 | 2.1.332 VS Code most extensionless file, folder and line-column links now act |  |
-| PluginSkill | 归类为 | Plugin component default folder, optional manifest key and visible name |  |
-| Plugin | 归类为 | Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors |  |
-| Capability | 归类为 | Plugin relevance topic and local session signals: cwd, CLI, hosts, filesRead, manifestDeps |  |
-| SecurityBoundary | 归类为 | Plugin suggestions remain hidden until managed settings allowlist the registered marketplace source |  |
-| IntegrationArtifact | 归类为 | Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory |  |
-| SecurityBoundary | 归类为 | Hosted marketplace download limits: marketplace.json size/time, archive size/time, HTTPS redirect host restrictions |  |
-| Surface | 归类为 | claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter |  |
-| SecurityBoundary | 归类为 | Deep link OS handler registers after interactive session or trusted agent-view launch; user-level platform locations and terminal selection |  |
-| SecurityBoundary | 归类为 | Shared session recipients see messages, tool results, credentials, repository, connector and web content; view is not realtime |  |
-| PermissionBoundary | 归类为 | Shared session visibility, repository-access option, unshareable uploaded/non-GitHub sessions and stop-sharing rule |  |
-| SecurityBoundary | 归类为 | Sandbox approach comparison: Bash/Monitor child processes, runtime, dev container, custom container, VM and cloud session isolation scope |  |
-| SecurityBoundary | 归类为 | Sandbox runtime denies configuration paths; denyWrite precedes allowWrite; Linux/WSL2 launch-time deny list does not cover later-created nested copies |  |
-| SecurityBoundary | 归类为 | Process wrapper covers background service, agent-view, respawns, Remote Control and teammate panes; excluded processes and Windows unwrapped boundary |  |
-| IntegrationArtifact | 归类为 | Corporate launcher contract: exec "$@", preserve argv and inherited environment, unchanged working directory, absolute helper paths, no stdin read |  |
-| SecurityBoundary | 归类为 | Model training policy: Consumer plan opt-in choice; Commercial code/prompts not trained unless explicit partner opt-in |  |
-| SecurityBoundary | 归类为 | Data retention: Consumer allowed/declined periods, Commercial standard 30 days, ZDR eligibility and local plaintext transcript cleanup |  |
-| PermissionBoundary | 归类为 | Session quality survey stores rating only; transcript upload requires explicit Yes and retained up to six months |  |
-| SecurityBoundary | 归类为 | WebFetch preflight sends hostname only, caches passing host five minutes; check runs independent of model provider and nonessential traffic |  |
-| Capability | 归类为 | OpenTelemetry per-signal endpoint, protocol and headers override for metrics, logs and traces |  |
-| SecurityBoundary | 归类为 | OTel content logging gates: prompts, assistant responses, tool details, tool content and raw API bodies are opt-in with truncation limits |  |
-| Capability | 归类为 | OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity |  |
-| Capability | 归类为 | Important severity: bug that should be fixed before merge |  |
-| Capability | 归类为 | Nit severity: minor issue worth fixing but non-blocking |  |
-| Capability | 归类为 | Pre-existing severity: bug already in codebase and not introduced by this PR |  |
-| Capability | 归类为 | Claude Code Review check run ends neutral or skipped; never failure |  |
-| Capability | 归类为 | Review body counts omitted findings in HTML comment count sentences |  |
-| PermissionBoundary | 归类为 | @claude review comment command starts reviews; access gate applies to caller |  |
-| Capability | 归类为 | Automatic reviews skip draft PRs and fork pull requests |  |
-| CIIntegration | 归类为 | Claude Approvals policy can consume Code Review result |  |
-| CIIntegration | 归类为 | Action trigger_phrase separates @claude review from interactive Action trigger |  |
-| MemoryFile | 归类为 | REVIEW.md @ line includes a root-side file in place of that line |  |
-| MemoryFile | 归类为 | REVIEW.md non-skill include paths from subdirectories are excluded |  |
-| MemoryFile | 归类为 | SKILL.md included in REVIEW.md requires copied guidance, not direct skill runtime execution |  |
-| MemoryFile | 归类为 | REVIEW.md and included files read from base or default branch, never PR changes |  |
-| CIIntegration | 归类为 | Code Review admin setup requires Claude organization Owner role |  |
-| CIIntegration | 归类为 | GitHub organization Owner installs and links the Claude GitHub App |  |
-| CIIntegration | 归类为 | Adding a repository requires write access from connected GitHub account |  |
-| CIIntegration | 归类为 | Review runs once after PR creation on open, reopen, or ready-for-review |  |
-| CIIntegration | 归类为 | Review runs after every push to the pull request branch |  |
-| CIIntegration | 归类为 | Manual review-run mode starts only from @claude review command |  |
-| Capability | 归类为 | Show tips toggle posts short no-review explanation comments when enabled |  |
-| CIIntegration | 归类为 | Whole GitHub organization coverage requires owner, github.com, and spend limit |  |
-| PermissionBoundary | 归类为 | Code Review billed to organization through usage credits, not the PR developer |  |
-| PermissionBoundary | 归类为 | Review skips when Code Review limit, organization limit, credits balance, or one-review cost remains insufficient |  |
-| Capability | 归类为 | Code Review analytics sections: PRs, cost, feedback, findings, repository breakdown |  |
-| PermissionBoundary | 归类为 | Local --fix applies findings to working tree through permission mode |  |
-| CIIntegration | 归类为 | Local --comment posts findings to GitHub PR inline comments or GitLab MR note |  |
-| Capability | 归类为 | Local review target accepts PR number, branch, path, or Git revision range |  |
-| Capability | 归类为 | Review findings reported in terminal/-p text or host-app ReportFindings list |  |
-| Capability | 归类为 | Non-interactive effort level does not update remembered local review level |  |
-| Capability | 归类为 | Session-scoped scheduled /code-review never launches cloud UltraReview |  |
-| Skill | 归类为 | Bundled /code-review instructions are built in; no on-disk SKILL.md to edit |  |
-| MemoryFile | 归类为 | Managed review reads REVIEW.md and CLAUDE.md; local review follows CLAUDE.md only and not REVIEW.md |  |
-| Product | 归类为 | Code Review availability requires Team or Enterprise plan |  |
-| SecurityBoundary | 归类为 | Code Review unavailable with ZDR, HIPAA configuration, or outside BAA coverage |  |
-| SecurityBoundary | 归类为 | Code Review not yet available for organizations using customer-managed encryption keys |  |
-| ModelService | 归类为 | Bedrock, Agent Platform, or Foundry use still requires a Claude organization on an eligible plan |  |
-| CIIntegration | 归类为 | 2.1.323 Code Review admin settings Download CSV exports review costs by repository and period |  |
-| Capability | 归类为 | 2.1.318 Code Review analytics retries once after server or network failure and shows Try again banner |  |
-| Capability | 归类为 | 2.1.316 Analytics findings-by-severity card totals findings, daily stacked chart, and per-severity counts |  |
-| CIIntegration | 归类为 | 2.1.312 Late GitHub push event reviews the pull request current commit instead of stale commit |  |
-| CIIntegration | 归类为 | 2.1.311 Check run states no further automatic review after automatic retry still cannot analyze change |  |
-| CIIntegration | 归类为 | 2.1.311 Review session start transient server fault retried once automatically and check run notes it |  |
-| CIIntegration | 归类为 | 2.1.319 Unlinking GitHub organization turns off its All repositories Code Review setting |  |
-| Capability | 归类为 | CLAUDE_CODE_MCP_ALLOWLIST_ENV: restrict stdio MCP server startup environment |  |
-| Capability | 归类为 | CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS: threshold before a slow MCP tool call backgrounds |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND: keep an interactive session waiting for an MCP task |  |
-| Capability | 归类为 | CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT: idle-no-progress abort window for MCP tool calls |  |
-| Protocol | 归类为 | CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment |  |
-| Protocol | 归类为 | notifications/roots/list_changed: MCP roots working-directory change notification |  |
-| Capability | 归类为 | CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: nested subagent layer limit below the main conversation |  |
-| Capability | 归类为 | CLAUDE_CODE_MAX_TURNS: cap agentic turns when no explicit turn limit is passed |  |
-| Capability | 归类为 | CLAUDE_CODE_TASK_LIST_ID: shared task-list identifier across separate Claude Code instances |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_CRON: disable session-scoped scheduled tasks and firing CronCreate tasks |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_ARTIFACT: environment-level switch that turns off the Artifact tool |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_ADVISOR_TOOL: environment switch disabling the advisor tool |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_AGENT_VIEW: environment switch for background agents and agent view |  |
-| SecurityBoundary | 归类为 | CLAUDE_CODE_SAFE_MODE: troubleshooting mode that skips non-managed customization surfaces |  |
-| SecurityBoundary | 归类为 | CLAUDE_CODE_SIMPLE: minimal system prompt with Bash, file read, and file edit tools |  |
-| Capability | 归类为 | Plugin eval suite: fresh isolated non-interactive session, case prompt and graders |  |
-| Capability | 归类为 | Plugin eval no-plugin baseline: WITH, W/OUT arms and contribution Δ |  |
-| SecurityBoundary | 归类为 | Self-hosted session JWT identifies session/environment/creator; does not identify presenting process |  |
-| SecurityBoundary | 归类为 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry |  |
-| SecurityBoundary | 归类为 | mTLS certificate/key reload happens on qualifying connection failure or settings apply, not by file watching |  |
-| PermissionBoundary | 归类为 | Background agent network variables must live in settings env; shared supervisor shell alone is not reliable |  |
-| PermissionBoundary | 归类为 | Desktop iOS Simulator pane runs in local macOS sessions; cloud and SSH sessions cannot reach the Mac simulator |  |
-| PermissionBoundary | 归类为 | Simulator device consent covers control and screenshots; URL open, build, install and launch still follow permission mode |  |
-| PermissionBoundary | 归类为 | Shared session visibility and repository access differ by Team/Enterprise versus Max/Ultra/Pro plan |  |
-| SecurityBoundary | 归类为 | Uploaded or non-GitHub-code sessions cannot be shared; share links may stop after policy, access or plan changes |  |
-| Capability | 归类为 | Scheduled session loops support fixed interval, Claude-chosen interval, maintenance prompt, jitter and one-time reminder |  |
-| Protocol | 归类为 | LLM gateway compatibility: connection method shapes defaults, headers, feature pass-through and model discovery |  |
-| Protocol | 归类为 | Gateway connection sets credential variable and base URL; credential maps to a request header with existing-login conflict handling |  |
-| AgentSDK | 归类为 | Agent SDK hosting subprocess: one session maps to one supervised claude CLI process |  |
-| Session | 归类为 | Agent SDK ephemeral hosting: one container per task, destroyed on completion; TASK_PROMPT and max-turn error boundary |  |
-| Session | 归类为 | Agent SDK long-running hosting: persistent container, active session bound to long-lived query and subprocess |  |
-| SecurityBoundary | 归类为 | Agent SDK hybrid hosting requires SessionStore; idle container spin-down without store loses transcript |  |
-| Capability | 归类为 | Agent SDK multi-agent container: separate per-agent working directory and isolated settings loading |  |
-| SecurityBoundary | 归类为 | Secure deployment security boundary: sensitive credentials sit outside the agent trust boundary; proxy injects them |  |
-| Capability | 归类为 | Secure deployment least privilege: restrict filesystem, network, credentials and dropped Linux capabilities to task needs |  |
-| SecurityBoundary | 归类为 | Secure deployment defense in depth: combine container isolation, network, filesystem controls and proxy request validation |  |
-| SecurityBoundary | 归类为 | Sandbox runtime shares host kernel with processes; kernel-level isolation requires gVisor or a separate VM |  |
-| Capability | 归类为 | Hardened container controls: dropped capabilities, no-new-privileges, seccomp, read-only root, tmpfs, network, memory, CPU and PID limits |  |
-| SecurityBoundary | 归类为 | gVisor intercepts syscalls in userspace to reduce host-kernel attack surface; VMs remain another isolation tier |  |
-| SecurityBoundary | 归类为 | Shared-container tenant isolation: setting sources, auto memory, per-tenant config directory, cwd and egress rules |  |
-| Capability | 归类为 | SDK local disk state: transcripts, CLAUDE.md memory files and working-directory artifacts do not survive container restart or move |  |
-| AgentSDK | 归类为 | Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version |  |
-| Capability | 归类为 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） |  |
-| IntegrationArtifact | 归类为 | Screen reader mode source precedence: flag, env, user setting（模式来源优先级与启动确认行） |  |
-| PermissionBoundary | 归类为 | Project settings cannot enable screen reader mode（项目设置不能开启屏幕阅读器模式） |  |
-| Capability | 归类为 | Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning） |  |
-| IntegrationArtifact | 归类为 | OSC 133 shell-integration turn-boundary markers（回合边界跳转标记） |  |
-| Capability | 归类为 | Screen reader numbered menus and prompt selection（编号菜单与数字选择提示） |  |
-| Channel | 归类为 | Screen reader terminal bell attention events（回复完成、提示等待、长工具结束铃声） |  |
-| PermissionBoundary | 归类为 | Screen reader mode documented limitations（屏幕阅读器模式公开限制边界） |  |
-| Capability | 归类为 | theme dark-daltonized / light-daltonized colorblind-friendly values（色盲友好主题值） |  |
-| IntegrationArtifact | 归类为 | CLAUDE_CODE_ACCESSIBILITY visible cursor for screen magnifiers（放大镜可见光标环境变量） |  |
-| IntegrationArtifact | 归类为 | CLAUDE_AX_STARTUP_QUIET_MS startup quiet delay（屏幕阅读器启动静默等待毫秒数） |  |
-| IntegrationArtifact | 归类为 | CLAUDE_AX_PREPARK_MS cursor prepark hold delay（屏幕阅读器光标预停靠停留毫秒数） |  |
-| PermissionMode | 归类为 | deniedModels managed setting: block listed models even when availableModels permits them |  |
-| Capability | 归类为 | dialogExpiry: forwarded Remote Control, SDK-host and held cross-session dialog deadline |  |
-| Capability | 归类为 | defaultShell: choose Bash or PowerShell for !-prefixed inline shell commands |  |
-| Capability | 归类为 | Cloud and self-hosted runner MCP server name widgets is reserved; close spellings do not load |  |
-| Protocol | 归类为 | x-claude-code-prompt-id gateway hint header groups requests serving one user prompt |  |
-| Capability | 归类为 | MCP URL elicitation on 2025-11-25 protocol: bareElicitationCapability compatibility flag for older servers |  |
-| Session | 归类为 | self-hosted-runner --remove-session-state deletes per-session _sessions directories after session ends |  |
-| SecurityBoundary | 归类为 | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout |  |
-| CIIntegration | 归类为 | Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled |  |
-| PermissionBoundary | 归类为 | Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply |  |
-| CIIntegration | 归类为 | Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers |  |
-| SecurityBoundary | 归类为 | Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS |  |
-| CIIntegration | 归类为 | Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds |  |
-| PermissionBoundary | 归类为 | Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count |  |
-| Skill | 归类为 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection |  |
-| Skill | 归类为 | Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR} |  |
-| Skill | 归类为 | MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill |  |
-| Skill | 归类为 | Stacked skill invocation: terminal stacks several skills; headless/SDK loads the first skill and passes the rest as arguments |  |
-| Skill | 归类为 | Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name |  |
-| PermissionMode | 归类为 | Permission mode startup selection order: CLI flag, settings defaultMode, built-in default |  |
-| PermissionMode | 归类为 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved |  |
-| PermissionMode | 归类为 | dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied |  |
-| PermissionBoundary | 归类为 | Organization ask-rule connector tool remains a manual prompt boundary in every mode |  |
-| PermissionBoundary | 归类为 | MCP tool marked requiresUserInteraction requires approval rather than silent execution |  |
-| PermissionBoundary | 归类为 | Approved-catalog MCP pattern: allowedMcpServers plus allowManagedMcpServersOnly blocks unlisted servers |  |
-| PermissionBoundary | 归类为 | Disable-MCP pattern: an empty managed-mcp.json server map loads no user-configured servers |  |
-| Capability | 归类为 | Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities |  |
-| SecurityBoundary | 归类为 | Opus 4.8 fast-mode deprecation: support ended 2026-10-30 and API removal scheduled 2026-11-30 |  |
-| Surface | 归类为 | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support |  |
-| SecurityBoundary | 归类为 | Screen-reader sessions stay on the classic renderer; fullscreen remains allowed in attached background sessions |  |
-| PermissionBoundary | 归类为 | WSL 2 session: CLI process, tools and git execute inside the chosen distribution with Linux paths |  |
-| PermissionBoundary | 归类为 | WSL trust is per distribution and folder; plugins, terminal and connectors may be unavailable or limited |  |
-| IntegrationArtifact | 归类为 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm |  |
-| Capability | 归类为 | Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog |  |
-| Capability | 归类为 | Prompt cache scope: one machine and working directory prefix |  |
-| Capability | 归类为 | Parallel sessions in the same directory may read one another’s cache prefix |  |
-| Capability | 归类为 | Sequential session cache prefix depends on matching startup Git status snapshot |  |
-| Capability | 归类为 | Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts |  |
-| Capability | 归类为 | /usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause |  |
-| Capability | 归类为 | /rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect |  |
-| Capability | 归类为 | Resumed session reads unchanged prefix from cache while still inside cache lifetime |  |
-| Capability | 归类为 | Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix |  |
-| Capability | 归类为 | Disable prompt caching by model alias environment variables |  |
-| AgentSDK | 归类为 | Python SessionStore: store-backed functions expose startup() with no Python equivalent |  |
-| Capability | 归类为 | PR attribution process: diff added lines, session matching, multi-strategy output match and normalized comparison |  |
-| Capability | 归类为 | Attribution time window: sessions from 21 days before through 2 days after PR merge date are matched |  |
-| SecurityBoundary | 归类为 | Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded |  |
-| PermissionBoundary | 归类为 | `OTEL_LOG_ASSISTANT_RESPONSES=1`: assistant-response telemetry text gate; unset falls back to OTEL_LOG_USER_PROMPTS |  |
-| AgentSDK | 归类为 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() |  |
-| SecurityBoundary | 归类为 | Development Partner Program: explicit org-admin opt-in; first-party API only, Bedrock and Agent Platform excluded |  |
-| SecurityBoundary | 归类为 | /feedback, /bug and /share shared transcript reports are retained five years; drafted report follows the same path only after the user sends it |  |
-| SecurityBoundary | 归类为 | Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded |  |
-| PermissionBoundary | 归类为 | Error reporting is enabled only for Pro/Max/Ultra sign-in, v2.1.198+, direct Claude API, and no ZDR or HIPAA agreement |  |
-| SecurityBoundary | 归类为 | Bedrock, Agent Platform, Foundry and signed-in gateway feedback writes a local archive; known API key and token patterns are redacted before archiving |  |
-| SecurityBoundary | 归类为 | Provider-managed host makes third-party-provider metrics default-on with DISABLE_TELEMETRY opt-out; error reports and /feedback remain off |  |
-| SecurityBoundary | 归类为 | Hosted or preinstalled Claude Code must run the unmodified Anthropic binary; each end user authenticates with their own credential and usage is not resold or intermediated |  |
-| PermissionBoundary | 归类为 | Third-party products should authenticate with API keys; developers may not offer claude.ai login, resell subscription credentials, or collect claude.ai session tokens |  |
-| SecurityBoundary | 归类为 | Anthropic security vulnerabilities are reported through the official HackerOne program; this records the reporting channel, not internal vulnerability details |  |
-| Capability | 归类为 | /context lists system prompt, tools, MCP tools, subagents and sources, memory, skills and messages occupying the current context window |  |
-| PermissionBoundary | 归类为 | Clean-configuration test uses a fresh CLAUDE_CONFIG_DIR and --setting-sources user; managed settings and signed-in connectors still apply |  |
-| PermissionBoundary | 归类为 | Hook matcher must be one string, not an array; tool-name matching is case-sensitive and uses capitalized Bash, Edit, Write or Read |  |
-| PermissionBoundary | 归类为 | Project MCP servers live in root .mcp.json under mcpServers; settings.json has no mcpServers key, and project servers require one-time approval |  |
-| IntegrationArtifact | 归类为 | claude_code.plugin_installed: one plugin-install event per CLI or UI install, with official-marketplace flag, trigger and attribution |  |
-| IntegrationArtifact | 归类为 | claude_code.plugin_loaded: session-start enabled-plugin inventory with scope, enablement source, hook/MCP flags, path counts, id hash and safe-mode inventory |  |
-| IntegrationArtifact | 归类为 | claude_code.skill_activated: invocation trigger, source and kind; owning plugin and marketplace appear under official-marketplace or OTEL_LOG_TOOL_DETAILS conditions |  |
-| IntegrationArtifact | 归类为 | claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it |  |
-| Capability | 归类为 | Unused-plugin evidence appears in /plugin, /skill-doctor, /doctor and /usage; a standalone installation sends no usage signal back to the plugin author |  |
-| Capability | 归类为 | Champion role: share discoveries, answer colleague questions, grow recurring adoption habits |  |
-| Capability | 归类为 | Champion weekly time budget: short public sharing, Q&A and optional pairing remain a multiplier on existing work |  |
-| Capability | 归类为 | Champion share reusable techniques from the team's own codebase rather than completed outcome reports |  |
-| Capability | 归类为 | Grow the adoption circle through lightweight recurring habits such as a dedicated channel or weekly thread |  |
-| IntegrationArtifact | 归类为 | Communications rollout pre-send checklist: channel, install test, data-handling link, first task, owner and sponsor |  |
-| IntegrationArtifact | 归类为 | Tips-and-tricks drip campaign: spaced standalone messages drive feature activation after launch |  |
-| IntegrationArtifact | 归类为 | Communications FAQ one-line responses cover editor support, install setup, data handling, repository access, agent-versus-autocomplete and first task |  |
-| IntegrationArtifact | 归类为 | Adoption starter prompt templates for bug fix, code walkthrough, safe refactor and tests |  |
-| Skill | 归类为 | PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior |  |
-| SecurityBoundary | 归类为 | PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags |  |
-| IntegrationArtifact | 归类为 | Self-hosted Runner and Orchestrator Prometheus Operator PodMonitor example |  |
-| CIIntegration | 归类为 | Self-hosted runner lost-runner and waiting-session Prometheus alert rules |  |
-| HookEvent | 归类为 | Self-hosted E2E test Stop hook captures final assistant reply for the local test driver |  |
-| Channel | 归类为 | Remote self-hosted test runner forwards captured replies to driver endpoint through POST |  |
-| SecurityBoundary | 归类为 | CI self-hosted session calls use claude.ai OAuth; API keys are rejected and refresh grant expires after 30 days |  |
-| SecurityBoundary | 归类为 | Dedicated CI test environment creation uses fresh Owner-scoped admin token and masked pool secret |  |
-| Session | 归类为 | PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in |  |
-| SecurityBoundary | 归类为 | Watch stops when Git settings, local permission settings or a relied-on runner file changes |  |
-| CIIntegration | 归类为 | /ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch |  |
-| PermissionMode | 归类为 | CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command |  |
-| Product | 归类为 | UltraReview premium usage-credit billing: three one-time free Pro/Max/Ultra runs, then size-dependent credits |  |
-| PermissionBoundary | 归类为 | Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide |  |
-| PermissionBoundary | 归类为 | Managed-only settings keys are read only from managed settings and do not apply in user or project files |  |
-| PermissionBoundary | 归类为 | Per-key managed-source exceptions: lock keys, env merging, telemetry unit, credential-paired routing and sign-in keys |  |
-| SecurityBoundary | 归类为 | Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed |  |
-| SecurityBoundary | 归类为 | Invalid delivered managed settings: valid keys survive validation; empty failed payload leaves cache unchanged and stripped entries skip approval |  |
-| IntegrationArtifact | 归类为 | Server-managed settings audit events expose action type, actor account/device and previous-to-new value references |  |
-| Capability | 归类为 | Mod overview: UI panes/bands, interface restyling, tool-call and request interception |  |
-| Plugin | 归类为 | Create a mod: no Node.js, bundler or build step; session mod folder loads at turn end and reloads on changed turns |  |
-| HookEvent | 归类为 | Mod event hook can change arguments, retry through next(e), or answer a tool call without next |  |
-| Capability | 归类为 | Mods API: call model, background work, cross-session messages, file/process/network reach |  |
-| IntegrationArtifact | 归类为 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements |  |
-| Capability | 归类为 | Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes |  |
-| Capability | 归类为 | Mod test kit: stub API calls with on, use a fake $ as Claude Code, and test timer, drawing or policy mods |  |
-| SecurityBoundary | 归类为 | Mod troubleshooting: load-stage check, skipped hook, unloaded mod, tool denial and debug log source |  |
-| Plugin | 归类为 | Marketplace entry fields: name identifier, source location, description and plugin entry rules |  |
-| IntegrationArtifact | 归类为 | Hosted marketplace: private access grant, company rollout, release channels, entry/file/total size limits |  |
-| SecurityBoundary | 归类为 | Plugin relevance suggestions: marketplace operator entry fields, admin managed-setting enable policy and user preview |  |
-| PermissionBoundary | 归类为 | Organization plugin management: pre-install/require plugins, seed containers and CI, restrict installs, update policy and audit |  |
-| IntegrationArtifact | 归类为 | Plugin loading reference: reach stage, origin, enabled location, on-disk files, versions/updates and name conflicts |  |
-| IntegrationArtifact | 归类为 | Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT |  |
-| SecurityBoundary | 归类为 | Gateway vs claude.ai subscription: gateway credentials, subscription limits and configuration separation |  |
-| SecurityBoundary | 归类为 | Other LLM gateway: provider key stays server-side; developers hold gateway credentials; usage attribution and cost controls centralized |  |
-| CIIntegration | 归类为 | LLM gateway rollout: deployed HTTPS distribution address, provider forwarding credential, maintenance and organization rollout steps |  |
-| Protocol | 归类为 | LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through |  |
-| IntegrationArtifact | 归类为 | Development container: persist auth/settings across rebuilds, enforce org policy, restrict network egress, run without prompts |  |
-| Capability | 归类为 | Monorepo/large codebase setup: root and per-directory CLAUDE.md layering, reduce context, scope worktrees/file access and add directory skills |  |
-| IntegrationArtifact | 归类为 | Prompt library index links common workflows, best practices and Anthropic team usage as public prompt references |  |
-| Session | 归类为 | Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads |  |
-| SecurityBoundary | 归类为 | Shared cloud/Remote Control session: recipients see prompts, attachments, replies, thinking, code/commands; credentials appearing in content are a documented boundary risk |  |
-| Surface | 归类为 | Mobile app limitations: photos and attached files pass through; terminal-only local commands such as /plugin and /resume follow Remote Control limits |  |
-| Product | 归类为 | Cloud web sessions: independent parallel sessions/branches, fresh clone per session for local-absent repos, suitable for well-defined low-steering tasks |  |
-| IntegrationArtifact | 归类为 | /terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings |  |
-| Protocol | 归类为 | OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done |  |
-| SecurityBoundary | 归类为 | tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications |  |
-| AgentSDK | 归类为 | Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run |  |
-| AgentSDK | 归类为 | Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages |  |
-| Plugin | 归类为 | Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/ |  |
-| Plugin | 归类为 | Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring |  |
-| IntegrationArtifact | 归类为 | Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution |  |
-| SecurityBoundary | 归类为 | Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy |  |
-| Capability | 归类为 | Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash |  |
-| Capability | 归类为 | Agent SDK loop parallel tool execution: read-only tools may run concurrently; state-changing tools and custom tools default to sequential unless readOnlyHint marks the custom tool |  |
-| Capability | 归类为 | Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load |  |
-| AgentSDK | 归类为 | StreamEvent tool-use input lifecycle: content_block_start begins the tool, input_json_delta chunks accumulate partial JSON, content_block_stop marks completion |  |
-| Tool | 归类为 | AskUserQuestion clarification flow: canUseTool callback receives the tool request; when restricting the tool list, AskUserQuestion must be included |  |
-| Capability | 归类为 | UltraReview custom base: branch, commit ID or tag |  |
-| CIIntegration | 归类为 | UltraReview GitHub PR mode: PR number, #number, PR label or URL |  |
-| Capability | 归类为 | UltraReview plain-word request retained as review note |  |
-| SecurityBoundary | 归类为 | UltraReview diff limits: size, empty diff, first commit and no-merge-base fallback |  |
-| Session | 归类为 | UltraReview background review task tracked through /tasks |  |
-| CIIntegration | 归类为 | claude ultrareview non-interactive subcommand for scripts and CI |  |
-| MemoryContext | 归类为 | Agent Teams teammate independent context window and inherited project context |  |
-| ModelService | 归类为 | Agent Teams teammate token usage scales with active teammates; in-process cache TTL boundary |  |
-| CIIntegration | 归类为 | Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions |  |
-| PermissionBoundary | 归类为 | Approvals policy-file merge access turns policy on; Organization Owner can turn it off |  |
-| CIIntegration | 归类为 | Approvals observe mode previews policy decisions; reviews and classifier runs are billed |  |
-| Capability | 归类为 | /auto-mode-setup drafts autoMode.environment entries from project and recent sessions |  |
-| SecurityBoundary | 归类为 | autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary |  |
-| PermissionBoundary | 归类为 | Plugin dependency cross-marketplace install requires explicit allowlist or already-enabled match |  |
-| IntegrationArtifact | 归类为 | Plugin manifest unrecognized top-level fields are stripped; nested unrecognized keys are rejected |  |
-| SecurityBoundary | 归类为 | Reserved marketplace names, placeholder source names and claudeai- prefix guard impersonation |  |
-| Session | 归类为 | Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout |  |
-| PluginSkill | 归类为 | Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md |  |
-| SecurityBoundary | 归类为 | Self-hosted session token act chain records creator, runner, environment and secret-creator delegation |  |
-| PermissionBoundary | 归类为 | Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail |  |
-| CIIntegration | 归类为 | Self-hosted E2E capture hook on test runner writes final assistant reply for driver |  |
-| SecurityBoundary | 归类为 | Cut-off streaming response may omit final deltas and content-block stop before message stop |  |
-| Protocol | 归类为 | Gateway hint headers carry request class, subagent type, compaction and cache-drop facts |  |
-| PermissionBoundary | 归类为 | Server-managed group configurations rank highest match; catch-all covers unmatched members |  |
-| HookEvent | 归类为 | Hook configuration locations span settings files, plugins and skill/subagent frontmatter |  |
-| SecurityBoundary | 归类为 | Self-hosted runner --confine-repo-settings guard: warn, enforce, off modes |  |
-| HookEvent | 归类为 | On-demand runner orchestrator spawn-runner hook concurrency and process timeout |  |
-| Capability | 归类为 | Orchestrator --hook-label passes session metadata to spawn-runner hook as allowed labels |  |
-| Capability | 归类为 | Orchestrator expected-spawn-seconds lease and --min-idle pre-warm runner slots |  |
-| Channel | 归类为 | Self-hosted SCM connector: standing orchestrator-to-control-plane WebSocket for internal GHE routing |  |
-| PluginSkill | 归类为 | Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points |  |
-| Capability | 归类为 | Per-edit security pattern check is deterministic string match with no model call and no usage cost |  |
-| Capability | 归类为 | End-of-turn security review sends working-tree diff to separate background model reviewer |  |
-| Capability | 归类为 | Commit/push agentic review reads surrounding callers, sanitizers and related files |  |
-| SecurityBoundary | 归类为 | Security reviewer uses fresh independent context; no layer blocks writes or commits |  |
-| MemoryFile | 归类为 | Security guidance and pattern files load from user/project/local scopes; concatenated guidance capped at 8 KB |  |
-| ModelService | 归类为 | availableModels anthropic. entries become Mantle custom picker options; specific ID disables family wildcard |  |
-| Capability | 归类为 | Tap-mode voice dictation submits at three-plus words; stopped recording resumes unsent until edited |  |
-| SecurityBoundary | 归类为 | Esc/Ctrl+C cancels dictation: microphone stops, transcript discarded, prior prompt restored |  |
-| Capability | 归类为 | Extension setup grows over time; CLAUDE.md loads additively, while skills, subagents and MCP resolve same-name conflicts by source priority |  |
-| Session | 归类为 | Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up |  |
-| SecurityBoundary | 归类为 | Cloud environment network access level governs session internet access; configured setup script installs dependencies at session preparation |  |
-| RepositoryArtifact | 归类为 | Project .claude files are committed to Git and shared; ~/.claude home-directory files remain personal configuration across projects |  |
-| Session | 归类为 | Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session |  |
-| AgentSDK | 归类为 | Agent SDK agents 参数与 AgentDefinition 程序化子代理定义 |  |
-| AgentSDK | 归类为 | 子代理上下文隔离：独立对话且仅最终消息返回父代理 |  |
-| AgentSDK | 归类为 | 子代理并行执行：独立子任务并发运行 |  |
-| AgentSDK | 归类为 | 子代理工具限制：只读评审子代理限定可用工具 |  |
-| Capability | 归类为 | claude plugin eval init：交互式生成评测用例与评分器 |  |
-| CIIntegration | 归类为 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron |  |
-| Capability | 归类为 | 云端定时任务保存配置：提示、仓库与连接器 |  |
-| SecurityBoundary | 归类为 | 定时任务归属个人 claude.ai 账号，不与队友共享 |  |
-| AgentSDK | 归类为 | SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary |  |
-| AgentSDK | 归类为 | TypeScript streaming input queue: pushMessage() adds messages, closeInput() closes the chat, userMessages() reads the queue as an SDKUserMessage generator |  |
-| AgentSDK | 归类为 | SDK follow-up message priority field controls when a message pushed during a response shares that response |  |
-| AgentSDK | 归类为 | interrupt() ends the active response with error_during_execution; unread messages still reach Claude after that result |  |
-| SecurityBoundary | 归类为 | SessionStore append must deduplicate by entry.uuid; entries without a uuid are retained because retries can redeliver a batch |  |
-| SecurityBoundary | 归类为 | SessionStore never deletes entries itself; retention expiry, lifecycle cleanup and compliance policy are the adapter's responsibility |  |
-| SecurityBoundary | 归类为 | SessionStore mirror conflicts with persistSession: false and file checkpointing; the SDK throws at startup if combined |  |
-| SecurityBoundary | 归类为 | VM isolation tier: Firecracker/QEMU VMs provide excellent isolation with high overhead and medium-to-high operational complexity |  |
-| SecurityBoundary | 归类为 | Hardened container mounts code read-only; sensitive host directories such as ~/.ssh, ~/.aws and ~/.config must not be mounted |  |
-| Channel | 归类为 | With --network none, a host-side proxy socket carries outbound traffic; proxy allowlists, injected credentials and traffic logging are deployment controls |  |
-| SecurityBoundary | 归类为 | OAuth tokens are for subscription purchasers; developers building products use API-key authentication, with separate third-party provider credential management |  |
-| ModelService | 归类为 | Microsoft Foundry default model is Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model |  |
-| Capability | 归类为 | claude -p and SDK-hosted sessions reduce memory use at the start of a conversation |  |
-| Session | 归类为 | Read, @-mentions and compaction fail after 20 seconds on a named pipe with no writer, such as a locked secrets-manager .env mount |  |
-| AgentSDK | 归类为 | Agent SDK options 对象：会话启动参数组合入口 |  |
-| Capability | 归类为 | settingSources / setting_sources：用户、项目与本地设置文件加载来源 |  |
-| ModelService | 归类为 | fallbackModel / fallback_model：主模型过载或不可用时的备份模型链 |  |
-| SecurityBoundary | 归类为 | SDK env 选项：TypeScript 替换子进程环境，Python 在继承环境上合并覆盖 |  |
-| Capability | 归类为 | cwd：会话工作目录决定项目设置、技能发现与会话存储归属 |  |
-| AgentSDK | 归类为 | 流式会话中途配置：setModel、setPermissionMode 与运行期设置更新方法 |  |
-| RepositoryArtifact | 归类为 | Claude Agent SDK TypeScript/JS 包 @anthropic-ai/claude-agent-sdk（旧 @anthropic-ai/claude-code） |  |
-| RepositoryArtifact | 归类为 | Claude Agent SDK Python 包 claude-agent-sdk（旧 claude-code-sdk） |  |
-| AgentSDK | 归类为 | Python 迁移：ClaudeCodeOptions 改名为 ClaudeAgentOptions |  |
-| SecurityBoundary | 归类为 | Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求 |  |
-| PermissionBoundary | 归类为 | 迁移指南：省略 settingSources 当前加载用户、项目与本地文件系统设置 |  |
-| MemoryContext | 归类为 | 会话中途切换模型使下一次请求以未缓存全量对话重新计算 |  |
-| Capability | 归类为 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 |  |
-| Capability | 归类为 | 重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示 |  |
-| Session | 归类为 | Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 |  |
-| Channel | 归类为 | 网关等待横幅：ANTHROPIC_BASE_URL、Claude apps gateway 与 AWS base URL 连接 45 秒阈值 |  |
-| Capability | 归类为 | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 |  |
-| Tool | 归类为 | 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px |  |
-| SecurityBoundary | 归类为 | 图片缩放失败边界：处理不可用、文件头尺寸不可读、CMYK/动画 WebP/损坏像素解码失败 |  |
-| Tool | 归类为 | PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖 |  |
-| SecurityBoundary | 归类为 | Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界 |  |
-| Protocol | 归类为 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 |  |
-| Protocol | 归类为 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 |  |
-| SecurityBoundary | 归类为 | ZDR 不覆盖第三方工具、MCP 服务器与外部集成处理的数据 |  |
-| SecurityBoundary | 归类为 | ZDR 后端禁用云会话、Claude Tag、Artifacts、Remote Control 等需存储提示或完成内容的特性 |  |
-| Capability | 归类为 | 插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机 |  |
-| IntegrationArtifact | 归类为 | Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围 |  |
-| PermissionMode | 归类为 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 |  |
-| Protocol | 归类为 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 |  |
-| ModelService | 归类为 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 |  |
-| AgentSDK | 归类为 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down |  |
-| Capability | 归类为 | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 |  |
-| Session | 归类为 | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive |  |
-| Tool | 归类为 | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 |  |
-| Capability | 归类为 | 上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头 |  |
-| Capability | 归类为 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 |  |
-| Capability | 归类为 | `ANTHROPIC_BETAS`：追加 anthropic-beta 请求头值的 API beta 开关 |  |
-| AgentSDK | 归类为 | `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS`：非交互模式下关闭内置子代理类型 |  |
-| AgentSDK | 归类为 | `CLAUDE_AGENT_SDK_MCP_NO_PREFIX`：SDK 创建 MCP 服务器工具名去掉 `mcp__<server>__` 前缀 |  |
-| Capability | 归类为 | `CLAUDE_CODE_AUTO_MODE_MODEL`：自动模式分类器请求使用的模型 ID |  |
-| Capability | 归类为 | `CLAUDE_CODE_AUTOMOUNT_ROOTS`：跳过上层目录查找的自动挂载根路径清单 |  |
-| Tool | 归类为 | `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`：文件读取默认 token 上限覆盖 |  |
-| Tool | 归类为 | `CLAUDE_CODE_GLOB_HIDDEN`：Glob 结果是否纳入点文件 |  |
-| Tool | 归类为 | `CLAUDE_CODE_GLOB_TIMEOUT_SECONDS`：Glob 与 Grep 搜索超时秒数 |  |
-| Protocol | 归类为 | `MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的远程 MCP 服务器数量上限 |  |
-| Protocol | 归类为 | `MCP_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的本地 stdio MCP 服务器数量上限 |  |
-| Capability | 归类为 | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 |  |
-| Capability | 归类为 | `CLAUDE_CODE_SUBAGENT_EFFORT`：子代理与工作流代理默认推理强度级别 |  |
-| Tool | 归类为 | @提及扩展名文件超读取行数时给出大小与读取方式提示 |  |
-| Session | 归类为 | 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 |  |
-| MemoryFile | 归类为 | 另一会话保存期间 ~/.claude.json 不再被误报损坏 |  |
-| Session | 归类为 | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 |  |
-| Surface | 归类为 | VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 |  |
-| Surface | 归类为 | VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 |  |
-| Surface | 归类为 | VS Code empty locked editor pane no longer stays beside next file after last Claude tab closes |  |
-| Surface | 归类为 | VS Code answered diff split copy no longer repeats proposed-diff notifications |  |
-| Surface | 归类为 | VS Code queued messages and attached files preserve order after conversation reopen |  |
-| Surface | 归类为 | VS Code screen reader announces session status, open session and collapsed groups |  |
-| Surface | 归类为 | VS Code hidden panel notice names the waiting session; RTL question order and truncated-question error notice fixed |  |
-| Surface | 归类为 | VS Code redacted thinking no longer renders as Unsupported content type |  |
-| Surface | 归类为 | VS Code message box underlines the IME composing word |  |
-| Surface | 归类为 | VS Code held Up key preserves unsent message; Down restores recalled prompt |  |
-| Surface | 归类为 | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls |  |
-| Surface | 归类为 | VS Code links to extensionless files, folders, and line/column locations work |  |
-| ModelService | 归类为 | VS Code /model Tab completion does not switch model; picker closes without active run |  |
-| SecurityBoundary | 归类为 | `claude auth login` exits 1 when a claude.ai login cannot be saved |  |
-| MemoryContext | 归类为 | One additional compaction attempt continues a turn after repeated auto-compaction failures |  |
-| ModelService | 归类为 | `opus` steps down to an answering older model behind a gateway that refuses a model in its own words |  |
-| AgentSDK | 归类为 | Headless and cloud sessions no longer report a foreground fork Agent call as finished when the fork starts |  |
-| Capability | 归类为 | Code Mode message typed during a command and left unanswered by Esc starts a new turn |  |
-| AgentSDK | 归类为 | Code Mode Agent SDK and `claude -p` sessions keep Claude's last reply on resume after stopping while a script ran |  |
-| Surface | 归类为 | VS Code Web Fetch no longer shows a success dot and Fetched from for an error or an unfollowed redirect |  |
-| Capability | 归类为 | Code Mode tells Claude when a slow command moves to the background, its script output is empty, or a background time limit applies |  |
-| Capability | 归类为 | Typed slash-command inline shell commands run in Code Mode after background script output arrives |  |
-| Session | 归类为 | Remote Control sessions hosted by desktop app or VS Code no longer show idle while `/compact` runs |  |
-| Session | 归类为 | Claude Desktop session keeps its needs-input status after a background task report |  |
-| Surface | 归类为 | Unbinding a chord in `keybindings.json` no longer leaves its first key waiting for a second when meta and alt are swapped |  |
-| Session | 归类为 | Moving an empty session to the background no longer fails with transcript load error |  |
-| Tool | 归类为 | Esc stops a Bash command waiting on its file diff in large or slow Git repositories |  |
-| Tool | 归类为 | Pasted links and relative paths ending in an image filename appear promptly and do not swallow the following Enter |  |
-| Protocol | 归类为 | `/mcp reconnect all` and `/mcp disable all` do not count an account-disabled built-in server |  |
-| Tool | 归类为 | Web search succeeds when the allowed or blocked domain list is empty or has duplicates |  |
-| Capability | 归类为 | Computer use takes less context until Claude uses it |  |
-| Tool | 归类为 | Code Mode tool search shows long MCP tool descriptions whole where they fit |  |
-| ModelService | 归类为 | Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy |  |
-| ModelService | 归类为 | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 |  |
-| Capability | 归类为 | 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS |  |
-| Tool | 归类为 | 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls |  |
-| Tool | 归类为 | 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity |  |
-| Capability | 归类为 | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback |  |
-| AgentSDK | 归类为 | SdkMcpTool[Any]: Python @tool decorator return type for typed custom MCP tools |  |
-| AgentSDK | 归类为 | SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type |  |
-| AgentSDK | 归类为 | SystemPromptCustom: explicit custom system prompt option type |  |
-| AgentSDK | 归类为 | SystemPromptFile: file-backed system prompt option type |  |
-| AgentSDK | 归类为 | ToolsPreset: preset built-in tool configuration TypedDict for ClaudeAgentOptions.tools |  |
-| PermissionBoundary | 归类为 | ToolPermissionContext: callback context passed to Python can_use_tool permission handler |  |
-| PermissionBoundary | 归类为 | PermissionResult: union result returned by Python tool permission callback |  |
-| PermissionBoundary | 归类为 | PermissionResultAllow: allow callback result with optional updated tool input |  |
-| PermissionBoundary | 归类为 | PermissionResultDeny: deny callback result with message and optional interrupt flag |  |
-| PermissionBoundary | 归类为 | PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration |  |
-| PermissionBoundary | 归类为 | PermissionRuleValue: tool-name rule content carried by a permission update |  |
-| AgentSDK | 归类为 | unstable_v2_createSession(): TypeScript V2 session API creates a multi-turn SDKSession |  |
-| AgentSDK | 归类为 | unstable_v2_resumeSession(): TypeScript V2 resumes an existing session by ID |  |
-| AgentSDK | 归类为 | unstable_v2_prompt(): TypeScript V2 one-shot convenience query function |  |
-| AgentSDK | 归类为 | SDKSession V2 interface: sessionId, send(), stream() and close() lifecycle methods |  |
-| AgentSDK | 归类为 | ContentBlock: union type of all SDK response content blocks |  |
-| AgentSDK | 归类为 | TextBlock: plain-text response content block |  |
-| AgentSDK | 归类为 | ThinkingBlock: reasoning/thinking response content block |  |
-| AgentSDK | 归类为 | ToolUseBlock: tool-call request content block |  |
-| AgentSDK | 归类为 | ToolResultBlock: tool execution result content block |  |
-| AgentSDK | 归类为 | McpServerConfig: union of stdio, SSE, HTTP and in-process SDK MCP server configurations |  |
-| AgentSDK | 归类为 | McpStdioServerConfig: stdio MCP server command, args and environment configuration |  |
-| AgentSDK | 归类为 | McpSSEServerConfig: SSE MCP server URL and headers configuration |  |
-| AgentSDK | 归类为 | McpHttpServerConfig: HTTP MCP server URL and headers configuration |  |
-| AgentSDK | 归类为 | McpSdkServerConfig: in-process SDK MCP server name and hosted instance configuration |  |
-| AgentSDK | 归类为 | SandboxSettings: programmatic command sandbox behavior configuration |  |
-| AgentSDK | 归类为 | SandboxNetworkConfig: network-specific sandbox configuration |  |
-| AgentSDK | 归类为 | TaskBudget: API-side token budget used with the SDK task_budget option |  |
-| AgentSDK | 归类为 | TaskUsage: token, tool-call and timing data for a background task |  |
-| AgentSDK | 归类为 | RateLimitEvent: emitted when rate-limit status changes in the SDK message stream |  |
-| AgentSDK | 归类为 | RateLimitInfo: current rate-limit state carried by RateLimitEvent |  |
-| AgentSDK | 归类为 | ProcessError: raised when the Claude Code process fails |  |
-| AgentSDK | 归类为 | ClaudeSDKError: base exception class for all Python Agent SDK errors |  |
-| AgentSDK | 归类为 | ResultError: raised when a query ends with an error result message |  |
-| AgentSDK | 归类为 | AssistantMessageError: optional error carried by an AssistantMessage response |  |
-| Capability | 归类为 | Self-hosted runner --start-dir / SELF_HOSTED_RUNNER_START_DIR repository starting directory |  |
-| Capability | 归类为 | claude plugin install --json commandPrinted and commandFailed install-result status fields |  |
-| CIIntegration | 归类为 | claude_code_self_hosted_runner_order_to_registered_seconds: runner order to registration accepted |  |
-| CIIntegration | 归类为 | claude_code_self_hosted_runner_order_to_first_session_seconds: runner order to first session handed over |  |
-| Capability | 归类为 | CLAUDE_CODE_FULL_SIGN_IN_LINK=1: print the full sign-in link when the short link errors or a script reads values |  |
-| Plugin | 归类为 | Easel: built-in Mod that draws charts on request and under MCP metrics results |  |
-| HookEvent | 归类为 | SessionStart hookSpecificOutput.sessionTitle: set session title at startup and resume |  |
-| Capability | 归类为 | CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth |  |
-| HookEvent | 归类为 | CLAUDE_CODE_STOP_HOOK_BLOCK_CAP: consecutive Stop or SubagentStop hook block cap |  |
-| Capability | 归类为 | CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS: same-prefix sibling workflow agent stagger bound |  |
-| Capability | 归类为 | CLAUDE_CODE_LOOP_KEEPALIVE=1: one extra self-paced /loop iteration after an unscheduled turn |  |
-| MemoryFile | 归类为 | SPEC.md specification file produced by interview workflow and referenced for review |  |
-| PermissionBoundary | 归类为 | Approvals rule/files_added: added files counted among this rule's path matches |  |
-| PermissionBoundary | 归类为 | Approvals rule/files_changed: changed files counted among this rule's path matches |  |
-| PermissionBoundary | 归类为 | Approvals rule/files_removed: removed files counted among this rule's path matches |  |
-| CIIntegration | 归类为 | Approvals finding/severity classifier input: review finding severity read by an approval rule if |  |
-| CIIntegration | 归类为 | Approvals repo/change_risk: custom change-risk classifier name used in a rule condition |  |
-| CIIntegration | 归类为 | claude/diff same_intent answer: unchanged-intent change category for approval reuse |  |
-| Tool | 归类为 | update_scheduled_task MCP tool: scheduled task updates its own schedule or prompt |  |
-| Capability | 归类为 | MCP server definition scope hierarchy and precedence |  |
-| Capability | 归类为 | MCP automatic reconnection and retry backoff |  |
-| Capability | 归类为 | Terminal Markdown table row display cap |  |
-| Session | 归类为 | Auto-compaction thrashing stop and recovery path |  |
-| SecurityBoundary | 归类为 | Sandboxed Bash clipboard command boundary |  |
-| AgentSDK | 归类为 | ThinkingConfigAdaptive: Python SDK adaptive-thinking configuration TypedDict |  |
-| AgentSDK | 归类为 | ThinkingConfigEnabled: Python SDK enabled-thinking token-budget configuration TypedDict |  |
-| AgentSDK | 归类为 | ThinkingConfigDisabled: Python SDK disabled-thinking configuration TypedDict |  |
-| AgentSDK | 归类为 | ConversationSession: Python SDK single-conversation session wrapper over ClaudeSDKClient |  |
-| AgentSDK | 归类为 | ContextUsageResponse: Python SDK response carrying session context-window usage |  |
-| AgentSDK | 归类为 | McpStatusResponse: Python SDK response returned by get_mcp_status |  |
-| AgentSDK | 归类为 | McpServerStatusConfig: reported MCP server configuration union across transports and proxy variant |  |
-| AgentSDK | 归类为 | TaskStartedMessage: Python SDK background-task start stream message |  |
-| AgentSDK | 归类为 | TaskProgressMessage: Python SDK periodic background-task progress stream message |  |
-| AgentSDK | 归类为 | SDKTaskUpdatedMessage: TypeScript SDK background-task update stream message |  |
-| AgentSDK | 归类为 | SDKBackgroundTasksChangedMessage: TypeScript SDK background-task collection change message |  |
-| AgentSDK | 归类为 | SDKPluginInstallMessage: TypeScript SDK plugin-install lifecycle stream message |  |
-| AgentSDK | 归类为 | SDKCommandsChangedMessage: TypeScript SDK mid-session command-list change message |  |
-| AgentSDK | 归类为 | SDKSessionStateChangedMessage: TypeScript SDK session-state transition message |  |
-| AgentSDK | 归类为 | SDKRateLimitEvent: TypeScript SDK rate-limit status change stream event |  |
-| AgentSDK | 归类为 | SDKUsageReport: TypeScript SDK usage report attached to an assistant message |  |
-| PermissionBoundary | 归类为 | SDKPermissionDenial: TypeScript SDK permission-denial record attached to a result |  |
-| Protocol | 归类为 | McpServerProvenance: MCP serving server name and configuration-source provenance for an mcp__ tool |  |
-| Protocol | 归类为 | McpServerToolPolicy: approval-or-deny policy entry for one in-process SDK MCP server tool |  |
-| AgentSDK | 归类为 | McpSetServersResult: TypeScript SDK result returned by setMcpServers |  |
-| PermissionBoundary | 归类为 | PermissionUpdateDestination: TypeScript SDK destination where a permission update is written |  |
-| PermissionBoundary | 归类为 | ConfigScope: local, user or project configuration scope string union |  |
-| AgentSDK | 归类为 | Agent SDK overview: product comparison surface and SDK capability inventory |  |
-| AgentSDK | 归类为 | Agent SDK quickstart: prerequisites, setup and first bug-fixing agent workflow |  |
-| AgentSDK | 归类为 | Agent SDK troubleshooting: CLI startup, process exit, stream and structured-output failure reference |  |
-| AgentSDK | 归类为 | Agent SDK examples: minimal demos, complete applications, cookbook recipes and reference implementations |  |
-| AgentSDK | 归类为 | Agent SDK agent loop: autonomous cycle, turns, messages, tool execution and session continuity |  |
-| AgentSDK | 归类为 | Claude Code features in SDK: setting sources, project instructions, on-demand skills and filesystem/programmatic hooks |  |
-| AgentSDK | 归类为 | Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity |  |
-| AgentSDK | 归类为 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow |  |
-| Protocol | 归类为 | Agent SDK MCP connection: server configuration, transport, permission, tool search, authentication and error boundary |  |
-| AgentSDK | 归类为 | Agent SDK subagents: AgentDefinition, filesystem definitions, invocation, inheritance, restrictions and resume |  |
-| AgentSDK | 归类为 | Agent SDK system prompts: preset, CLAUDE.md, output style, append, custom prompt and mid-session update |  |
-| PluginSkill | 归类为 | Agent SDK skills: discovery, allowlist, command dispatch, /compact, /clear and tool pre-approval |  |
-| PluginSkill | 归类为 | Agent SDK plugins: loading, path specifications, running-session reload, added plugins and installation verification |  |
-| PermissionBoundary | 归类为 | Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary |  |
-| HookEvent | 归类为 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples |  |
-| HookEvent | 归类为 | Agent SDK hook callback timeout: per-event default budgets, SessionEnd 1.5s budget and cancellation boundary |  |
-| PermissionBoundary | 归类为 | TypeScript SDK permissionPrompts: none: canUseTool callback skipped while PermissionRequest hook still decides |  |
-| PermissionBoundary | 归类为 | canUseTool shadowed configuration warning: bypassPermissions approval-first order and plain allowedTools entries |  |
-| HookEvent | 归类为 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields |  |
-| HookEvent | 归类为 | Multiple PreToolUse hook decisions: deny over defer over ask over allow priority |  |
-| Protocol | 归类为 | MCP tool matcher naming pattern mcp__<server>__<action> for hook and tool filtering |  |
-| PluginSkill | 归类为 | SDK init system message: stream startup system subtype init exposes skills array and slash_commands |  |
-| PluginSkill | 归类为 | SDK skill SKILL.md frontmatter: description or when_to_use marks a user-invocable listed skill |  |
-| PluginSkill | 归类为 | SDK MCP prompts exposed as session commands beside skill commands and bundled commands |  |
-| RepositoryArtifact | 归类为 | Agent SDK example entrypoints: Hello World minimal TypeScript project, claude-agent-sdk-demos applications and Claude Cookbook Python recipes |  |
-| AgentSDK | 归类为 | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and Anthropic account |  |
-| Tool | 归类为 | WebSearch allowed-tool quickstart option: permitted tool list plus acceptEdits permission mode example |  |
-| AgentSDK | 归类为 | Agent SDK loop stream: reasoning, tool call, result and final outcome messages; SDK orchestration, tool execution, context management and retries |  |
-| Session | 归类为 | Agent Teams enablement: experimental flag, ordinary delegation and teammate-launch boundary |  |
-| Surface | 归类为 | Agent Teams direct teammate messaging: independent session, panel selection and pane interaction |  |
-| PermissionBoundary | 归类为 | Settings reload: direct file edits apply to the running session; managed settings arrive outside ConfigChange hook |  |
-| Session | 归类为 | Session transcript storage: JSONL project path, long-name truncation hash and version-internal entry format |  |
-| Product | 归类为 | Claude Code CLI command surface: interactive prompt, headless query, pipe, continue, resume and update commands |  |
-| Capability | 归类为 | CLI system-prompt flags: replace, file replace, append, append-file and prompt snapshot control |  |
-| Tool | 归类为 | Bash tool: each command runs in a separate process; persistence follows documented cwd and environment rules |  |
-| Tool | 归类为 | Monitor tool watch deadline: five-minute default, thirty-minute maximum and per-watch stop boundary |  |
-| Tool | 归类为 | LSP tool activation: language-server code intelligence; inactive until a code-intelligence plugin and inactive in cloud sessions |  |
-| PermissionMode | 归类为 | Agent(AgentName) permission rule: named Explore, Plan or custom subagent control via deny rules or disallowedTools |  |
-| Channel | 归类为 | Scheduled Claude workflows: cloud routine, desktop local task and GitHub Actions CI option boundary |  |
-| Channel | 归类为 | Pipe Claude into scripts: non-interactive CLI input for CI, pre-commit hooks and batch processing |  |
-| AgentSDK | 归类为 | Python Agent SDK get_session_messages(): read messages for a stored session |  |
-| AgentSDK | 归类为 | Python Agent SDK get_session_info(): read metadata for a stored session |  |
-| AgentSDK | 归类为 | Python Agent SDK rename_session(): change a stored session's display name |  |
-| AgentSDK | 归类为 | Python Agent SDK tag_session(): attach tags to a stored session |  |
-| AgentSDK | 归类为 | Python Agent SDK fork_session(): create an independent copy from a stored session |  |
-| AgentSDK | 归类为 | TypeScript Agent SDK listSessions(): enumerate stored SDK sessions |  |
-| AgentSDK | 归类为 | TypeScript Agent SDK getSessionMessages(): read messages for a stored session |  |
-| AgentSDK | 归类为 | TypeScript Agent SDK getSessionInfo(): read metadata for a stored session |  |
-| AgentSDK | 归类为 | TypeScript Agent SDK renameSession(): change a stored session's display name |  |
-| AgentSDK | 归类为 | TypeScript Agent SDK tagSession(): attach tags to a stored session |  |
-| AgentSDK | 归类为 | TypeScript Agent SDK forkSession(): create an independent copy from a stored session |  |
-| AgentSDK | 归类为 | TypeScript Agent SDK resolveSettings(): resolve SDK settings from configured sources |  |
-| AgentSDK | 归类为 | TypeScript Agent SDK matchDeniedModels(): match requested models against denied-model configuration |  |
-| AgentSDK | 归类为 | TypeScript SDK SDKControlInitializeResponse: control-channel initialization result |  |
-| AgentSDK | 归类为 | TypeScript SDK SDKControlInterruptResponse: control-channel interrupt result |  |
-| AgentSDK | 归类为 | TypeScript SDK SDKControlGetContextUsageResponse: context-usage control response |  |
-| AgentSDK | 归类为 | TypeScript SDK SDKControlReadFileResponse: control-channel file read result |  |
-| AgentSDK | 归类为 | TypeScript SDK SDKControlReloadPluginsResponse: plugin reload control result |  |
-| AgentSDK | 归类为 | TypeScript SDK SDKControlReloadSkillsResponse: skill reload control result |  |
-| AgentSDK | 归类为 | TypeScript SDK SDKControlReloadOutputStylesResponse: output-style reload control result |  |
-| AgentSDK | 归类为 | TypeScript SDK SDKControlMcpReadResourceResponse: MCP resource read control result |  |
-| Protocol | 归类为 | MCP server configured for all projects: cross-project reusable server scope |  |
-| PermissionBoundary | 归类为 | Shared team MCP server configuration: project .mcp.json and approval boundary |  |
-| Protocol | 归类为 | MCP local stdio server entry: local command-spawned tool server configuration |  |
-| PermissionBoundary | 归类为 | MCP server requiring sign-in: authentication-connected external server boundary |  |
-| RepositoryArtifact | 归类为 | .mcp.json direct edit: project MCP server configuration file format |  |
-| Channel | 归类为 | MCP server connection from other Claude Code surfaces |  |
-| Surface | 归类为 | Agent view keyboard shortcuts for grouping, selection and session actions |  |
-| Product | 归类为 | Projects: when a standing project coordinator fits ongoing multi-thread work |  |
-| Session | 归类为 | Project organization: standing instructions, thread-level tasks and reviewable work |  |
-| Product | 归类为 | Project creation: start a new project or continue from an existing session |  |
-| PermissionBoundary | 归类为 | Project GitHub access: repository authentication and connected-repo boundary |  |
-| Capability | 归类为 | Project batch workflow: send work to threads and read returned results |  |
-| CIIntegration | 归类为 | Project thread pull-request review: review a thread's proposed change |  |
-| ModelService | 归类为 | Project model and context management: model choice delegated with context budget handling |  |
-| Channel | 归类为 | Supported inbound channels: external hosts that push events into a running session |  |
-| SecurityBoundary | 归类为 | Channel security: sender identity gating, connector permissions and message boundary |  |
-| PermissionBoundary | 归类为 | Organization-level enablement of channel integrations |  |
-| PermissionBoundary | 归类为 | Restrict channel plugins to the approved channel-plugin allowlist |  |
-| HookEvent | 归类为 | Mod tool.judge event: Auto Mode classifier decision hook before a call is judged |  |
-| HookEvent | 归类为 | Mod tool.run event: hook after an allowed call passes approval and before it executes |  |
-| HookEvent | 归类为 | Mod tool.describe event: tool-description hook, deferred tool-search loading and prompt-cache break flag |  |
-| HookEvent | 归类为 | Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary |  |
-| Capability | 归类为 | Mod next.signal: AbortSignal that aborts when the hook event is abandoned |  |
-| Capability | 归类为 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action |  |
-| Capability | 归类为 | Mod next.to(e, tier): skip to a later Mod tier; restricted to prependPlugins/appendPlugins Mods |  |
-| PermissionBoundary | 归类为 | Mod tool.check e.agentId: subagent or in-process teammate call marker; absent on main conversation |  |
-| PermissionBoundary | 归类为 | Mod tool.check e.ceiling: organization-set ask ceiling for a connector tool in reaching sessions |  |
-| HookEvent | 归类为 | Mod settings hook event: classic.<Event> such as classic.Stop |  |
-| HookEvent | 归类为 | Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open |  |
-| HookEvent | 归类为 | Mod plugin.register event: intervene before another mod's hooks module loads |  |
-| HookEvent | 归类为 | Mod engine.create event: Mods API construction hook that can add a namespace |  |
-| Capability | 归类为 | Mod Box borderStyle: named terminal border styles for a Box element |  |
-| Capability | 归类为 | Mod Box spacing props and step names measured in terminal cells |  |
-| Capability | 归类为 | Mod Text typography props: size, weight, mono and tabular with renderer support check |  |
-| AgentSDK | 归类为 | SDK cost accumulation: independent calls add totals; resumed session restores transcript spend |  |
-| AgentSDK | 归类为 | SDK output tokens: assistant-message placeholder count; real output count read from result message |  |
-| AgentSDK | 归类为 | SDK failed-conversation usage: success and error results both carry usage and cost; optional None check |  |
-| Capability | 归类为 | Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth |  |
-| SecurityBoundary | 归类为 | apiKeyHelper slow-helper 10-second notice and three-attempt failure boundary |  |
-| ModelService | 归类为 | Microsoft Foundry third authentication mode: ANTHROPIC_FOUNDRY_AUTH_TOKEN Bearer token above API key and Azure default credential chain |  |
-| ModelService | 归类为 | Google Cloud Agent Platform IAM role roles/aiplatform.user includes aiplatform.endpoints.predict for invocation and token counting |  |
-| PermissionBoundary | 归类为 | Amazon Bedrock IAM policy: InvokeModel, InvokeModelWithResponseStream, ListInferenceProfiles, GetInferenceProfile and Marketplace subscription actions |  |
-| CIIntegration | 归类为 | Claude Approvals check title statuses: waiting on human, waiting on Code Review or classifier, rule or policy held, passed or nothing ran |  |
-| IntegrationArtifact | 归类为 | Connected GitHub accounts: Owner connection installs the App on an org; Member connection links accounts the member owns where the App is installed |  |
-| CIIntegration | 归类为 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported |  |
-| CIIntegration | 归类为 | GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation |  |
-| CIIntegration | 归类为 | GitHub Action provider inputs use_bedrock / use_vertex / use_foundry; OIDC short-lived credentials, no long-lived cloud secret in the repository |  |
-| Plugin | 归类为 | Plugin install scopes: user (~/.claude/settings.json), project (.claude/settings.json committed) and local (.claude/settings.local.json); local overrides project overrides user |  |
-| Plugin | 归类为 | Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune |  |
-| CodingAgent | 归类为 | PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off |  |
-| CodingAgent | 归类为 | PR Steward Excluded users: GitHub usernames skipped from Steward work under the Steward switch |  |
-| CodingAgent | 归类为 | PR Steward limits: monthly organization or usage-credit limit pauses and resumes on next push or comment; repository spend cap stops the PR and a writer can restart with the full cap |  |
-| Skill | 归类为 | claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting |  |
-| Skill | 归类为 | /claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability |  |
-| Skill | 归类为 | /claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked |  |
-| SecurityBoundary | 归类为 | Security plugin patches are never applied automatically: F<n>.patch in the report patches/ folder; an independent agent reviews; the user asks Claude to apply or applies from the shell |  |
-| Session | 归类为 | Background Bash memory-pressure reap: critical pressure stops idle sessions at least 30 minutes idle with no running turn or subagent; CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 disables it |  |
-| Session | 归类为 | Shell mode with ! prefix: command and output enter context, real-time progress, Ctrl+B background, no Claude approval; outside strict sandbox the command runs outside the sandbox |  |
-| Session | 归类为 | Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue |  |
-| Plugin | 归类为 | Example settings files: developer ~/.claude/settings.json, team committed .claude/settings.json, organization managed-settings.json; plausible examples, not a recommended baseline; settings files accept no comments |  |
-| Capability | 归类为 | Five parallel agent approaches: subagents, agent view, agent teams, Projects, dynamic workflows; compared by coordinator, worker communication and shared-file isolation |  |
-| SecurityBoundary | 归类为 | Plugin marketplace trust: untrusted source outside github.com/anthropics/ stops loading; archive source sha256 digest mismatch refuses install; digest pin separate from catalog commit SHA |  |
-| Plugin | 归类为 | Plugin bin/ directory added to the Bash tool shell PATH; PowerShell tool receives it outside the sandbox only, not inside; plugin hooks, monitors, MCP/LSP servers and mod processes run outside the sandbox |  |
-| Plugin | 归类为 | Plugin monitors: background shell commands Claude Code starts at session start, on plugin reload, or the first named-skill run; lifecycle distinct from hooks and MCP servers |  |
-| HookEvent | 归类为 | Agent-based hook: 60-second default timeout, up to 50 tool-use turns; ok/reason format; no impossible field and no continueOnBlock; on ok:false PreToolUse/PostToolUse continue like continueOnBlock |  |
-| Plugin | 归类为 | 2.1.330 managed extraKnownMarketplaces auto-update by default on or after November 30, 2026; opt out with autoUpdate: false on the entry |  |
-| Capability | 归类为 | 2.1.330 unrecognized sonnet/haiku names use the shorter system prompt; CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 gives every model the full prompt |  |
-| Capability | 归类为 | 2.1.330 subagent model fallback carries over: no-model agents and their forks run on the fallback; nested agents use its Bedrock region |  |
-| SecurityBoundary | 归类为 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed |  |
-| PermissionBoundary | 归类为 | `allowManagedModsOnly` guard option: refuse users' own Mods; only organization Mods and built-in Mods run their hooks |  |
-| PermissionBoundary | 归类为 | `allowModsToOverrideDenyRules` guard option: permit a user Mod's approval to pass a deny rule in the default guarded outcomes |  |
-| HookEvent | 归类为 | `plugin.register` Mod event: fired as each other Mod is about to load; carries e.tier, e.uses.calls and e.provides.modules |  |
-| Tool | 归类为 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` |  |
-| Capability | 归类为 | Mods API `$.command.register`: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws |  |
-| Capability | 归类为 | Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt |  |
-| Capability | 归类为 | Mods API `$.wasm.compile`: load a file up to 64 MiB as a WebAssembly module; v2.1.326 or later |  |
-| Capability | 归类为 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive |  |
-| Capability | 归类为 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone |  |
-| Capability | 归类为 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop |  |
-| Capability | 归类为 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions |  |
-| Capability | 归类为 | Mods API `$.env.get` and `$.env.set`: read and write environment variables; name written as a string literal |  |
-| Capability | 归类为 | Mods API `$.settings.read()`: merged settings, one source, or one key; source user/project/local/flag/policy |  |
-| Capability | 归类为 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits |  |
-| Capability | 归类为 | Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook |  |
-| Surface | 归类为 | 2.1.332 VS Code: second Logout in same window no longer reports success while first run still active; failure adds Show logs button |  |
-| Capability | 归类为 | Agentic coding: AI reads files, runs commands and makes changes autonomously |  |
-| MemoryFile | 归类为 | .claude directory: project-scoped settings, hooks, skills, subagents, rules and auto memory |  |
-| Capability | 归类为 | Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel |  |
-| Capability | 归类为 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` |  |
-| SecurityBoundary | 归类为 | Refused Mod call result shapes: `{ drop }`, reject, `{ deny }`, `{ isDelivered: false, reason }` |  |
-| SecurityBoundary | 归类为 | Post-interruption background work fate: queued work dropped; cron/monitor/subagent notice wait for next input |  |
-| Tool | 归类为 | `/subtask <task>` spawns a forked subagent inheriting the full conversation |  |
-| Capability | 归类为 | `/agents` prints subagent file-location notice; separate from the `claude agents` agent-view CLI |  |
-| CIIntegration | 归类为 | Custom classifier `def.yml` `outputs` answer list under `.claude/classifiers/<name>/` |  |
-| CIIntegration | 归类为 | Built-in `claude/code_review` classifier answers `pass`/`fail` with `.severity` level |  |
-| HookEvent | 归类为 | Mod command.run event: a registered user command is about to run; matcher narrows by command name |  |
-| HookEvent | 归类为 | Mod command.describe event: per-command description, argumentHint and hidden flag for the command list |  |
-| HookEvent | 归类为 | Mod config.set event: a /config row is about to change; next with changed value or deny reason |  |
-| HookEvent | 归类为 | Mod config.describe event: per-/config-row label, description and hidden flag |  |
-| HookEvent | 归类为 | Mod settings.read hook: merged-settings or per-source read; e.layers and e.source markers; v2.1.304 gate |  |
-| HookEvent | 归类为 | Mod agent.offer event: a subagent type is offered to Claude; withhold it with isOffered false |  |
-| HookEvent | 归类为 | Mod telemetry.log event: a telemetry record about to be logged; collector filter and deny reason contract |  |
-| HookEvent | 归类为 | Mod telemetry.mark event: one feature-use mark about to be recorded; same collector filter and deny contract |  |
-| HookEvent | 归类为 | Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain |  |
-| HookEvent | 归类为 | Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer |  |
-| Capability | 归类为 | Mod render site AbovePromptList: stacked AbovePrompt rows, one { plugin, tree } entry per mod |  |
-| Capability | 归类为 | Mod render site BesidePrompt: cell to the right of the prompt; maxColumns, floatRows, floatColumns, isWorking, view |  |
-| Capability | 归类为 | Mod render site Underlay: blank-area layer; columns, rows, isWorking, view; requestId site:underlay |  |
-| Capability | 归类为 | Mod render site BesidePromptList and UnderlayList: ordering of BesidePrompt cells and Underlay layers; plugins prop |  |
-| Capability | 归类为 | Mod render site ToolGroup: tool name, input and result row grouped with ToolUse and ToolResult; tool call id |  |
-| Capability | 归类为 | Mod render site CommandOutput: command and text row; drawn row id as requestId; Terminal and Desktop |  |
-| Capability | 归类为 | Mod render site ToolProgress: kind prop; tool call id as requestId; Terminal only |  |
-| Capability | 归类为 | Mod render site InfoNotice: text and command props; notice text prefixed notice:; Terminal |  |
-| Capability | 归类为 | Mod render site SessionMode: modes prop; one instance; Terminal and Desktop |  |
-| Capability | 归类为 | Mod render site AgentRow: agent.list fields plus rowIds, columns, body, isHidden; agent id; Terminal and VS Code Focus view |  |
-| Surface | 归类为 | Platforms and integrations: CLI, Desktop, VS Code, JetBrains, Web, Mobile and integration surface comparison page |  |
-| Channel | 归类为 | Claude Code in Slack retired: replacement entry points by Team/Enterprise and Pro/Max/Ultra plans |  |
-| Surface | 归类为 | Get started with the Claude desktop app: Code tab sidebar, installers and subscription prerequisite |  |
-| Surface | 归类为 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations |  |
-| Capability | 归类为 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute |  |
-| Plugin | 归类为 | Code intelligence plugins: LSP language-server plugin for live diagnostics and symbol navigation; cloud-session non-start boundary |  |
-| PluginSkill | 归类为 | Interface gallery for Mods: element sample code and terminal screenshots; /gallery pane sample mod scaffold |  |
-| Product | 归类为 | Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests |  |
-| SecurityBoundary | 归类为 | Gateway developer credential: per-developer gateway-issued credential for authentication and usage attribution |  |
-| SecurityBoundary | 归类为 | Gateway provider credential: one organization-held provider credential shared by all forwarded traffic |  |
-| SecurityBoundary | 归类为 | Other-gateway boundary: Anthropic does not support routing Claude Code to non-Claude models through any gateway |  |
-| Surface | 归类为 | Away-from-terminal working modes: Dispatch, Remote Control, Channels, self-hosted environments and scheduled tasks compared by trigger, runtime and setup |  |
-| CIIntegration | 归类为 | /ship and /steward prerequisites: GitHub CLI 2.63+ signed in and git 2.38+ for watch start and branch merges |  |
-| PermissionBoundary | 归类为 | /ship secret filename scan: uncommitted files named like secrets such as .env are not committed on non-public repositories; a Read deny rule does not exclude the file |  |
-| Session | 归类为 | Watch on GitLab, Bitbucket or Azure DevOps: branch watch lasts up to seven days and runs without the GitHub CLI |  |
-| Tool | 归类为 | /steward +botname argument: read an additional bot's review comments on GitHub watches |  |
-| PermissionBoundary | 归类为 | Watch blocks mutating gh/git commands: merge, approve, auto-merge enable and force-push are blocked; non-watch tools such as connectors, WebFetch and WebSearch refused |  |
-| Session | 归类为 | Watch end cases: another branch checkout or changed git settings in the checkout; session end, another watch, /loop, /clear, /resume, /branch, or plan mode at the next check |  |
-| Capability | 归类为 | Disable /ship and /steward via managed skillOverrides: ship-local and steward set to off; separate from CLAUDE_CODE_DISABLE_SHIP |  |
-| SecurityBoundary | 归类为 | /ship commit/push and watch git writes run outside the sandbox; watch pushes form git -c core.hooksPath=/dev/null push |  |
-| CIIntegration | 归类为 | /ship commit and push branch cases: default branch commits move to a new branch; public repositories do not commit uncommitted changes; open own PR may receive unpushed commits |  |
-| SecurityBoundary | 归类为 | Watch host API reads: git-supplied sign-in sent to GitLab, Bitbucket or Azure DevOps API in GET requests; read-only before the first read; SSH remote or denied-domain setting prevents it |  |
-| PermissionBoundary | 归类为 | Watch refuses uncommitted-work mutating commands: git stash, reset, checkout, add -A and commit -a are blocked when Claude acts without a user message |  |
-| Tool | 归类为 | Read image 128 MB refusal and Jupyter notebook 256 KB / 100 MB limits |  |
-| Tool | 归类为 | Edit old_string exact match and uniqueness rule: context expansion or replace_all |  |
-| PermissionBoundary | 归类为 | AskUserQuestion timer never starts in background, screen-reader or Remote Control; permission prompts never auto-resolve |  |
-| PermissionBoundary | 归类为 | Deny rule Agent(web-fetch) turns off the built-in web-fetch subagent; ignored under allowManagedPermissionRulesOnly |  |
-| Tool | 归类为 | WebFetch page read limits: web-fetch subagent about 48,000 characters; direct WebFetch first 100,000 |  |
-| Tool | 归类为 | SendFeedback draft queue: 10 drafts across sessions, 30-day expiry; transcript carried only when Send transcript stays yes |  |
-| Session | 归类为 | Cross-host resume: move the session JSONL file, or capture results as application state for a fresh session |  |
-| AgentSDK | 归类为 | TypeScript SDK continue: true resumes the most recent session in the directory on each query() |  |
-| Tool | 归类为 | Glob results sorted by modification time, capped at 100 files; null byte in pattern or path returns an error |  |
-| Tool | 归类为 | Grep count mode total covers every match even when head_limit or offset truncates listed per-file entries |  |
-| MemoryContext | 归类为 | CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook |  |
-| Tool | 归类为 | Write read-before-write split: older models always require the read; notebooks and PARTIAL-view files require it on every model |  |
-| Capability | 归类为 | Tool search 默认开启；工具定义在被检索前从上下文撤回，仅按需加载 |  |
-| Capability | 归类为 | 工具检索按工具名称与描述匹配查询；命名清晰的工具可覆盖更宽请求范围 |  |
-| Capability | 归类为 | 工具检索上限：目录最多 10,000 工具，每次默认返回 5 个最相关结果；模型支持范围受文档约束 |  |
-| AgentSDK | 归类为 | outputFormat（TS）/ output_format（Python）选项：type 取 json_schema，schema 传入目标结构定义 |  |
-| AgentSDK | 归类为 | 设置输出格式后，消息流携带未自定义的 StructuredOutput 工具调用，承载待校验结构化结果 |  |
-| AgentSDK | 归类为 | Agent 无法产出符合 schema 的有效 JSON 时进入重试；超过重试上限后返回结构化输出错误 |  |
-| Tool | 归类为 | Task/Todo 跟踪工具默认仅在文档列明的模型上可用；其他模型回退到 TodoWrite 开关 |  |
-| Tool | 归类为 | 监听助手流中的 TaskCreate 与 TaskUpdate tool_use 块，按任务 ID 维护进度映射并实时展示 |  |
-| AgentSDK | 归类为 | include_partial_messages（Python）/ includePartialMessages（TypeScript）置 true 后 SDK 逐块产出部分消息 |  |
-| AgentSDK | 归类为 | 每个非空内容块完成时发出 AssistantMessage；文本块与工具调用可分别产生独立消息 |  |
-| AgentSDK | 归类为 | 流在消息中途被截断时，回合结束前仍收到 message_stop；中断回合、取消或网络断开均可导致截断 |  |
-| AgentSDK | 归类为 | 工具调用增量流式呈现：可跟踪工具启动、输入生成过程与完成时刻 |  |
-| AgentSDK | 归类为 | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 |  |
-| Capability | 归类为 | -p / --print 标志以非交互方式运行 claude；并非所有 CLI 选项都适用于无头运行 |  |
-| Capability | 归类为 | 回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出 |  |
-| Capability | 归类为 | 非交互运行结束时不等待后台 MCP 任务；服务器端 MCP 任务与客户端后台工作的退出等待规则分开 |  |
-| Capability | 归类为 | SIGTERM 停止 claude -p 时退出码 143；回合中断后留下的会话状态按无头运行规则处理 |  |
-| Capability | 归类为 | 会话运行中工作目录被删除时会话继续运行；目录缺失时新回合启动受文档约束 |  |
-| Capability | 归类为 | system/init 事件报告模型、工具、MCP 服务器与已加载插件等会话元数据；除非启动被延迟，否则为流中首个事件 |  |
-| Capability | 归类为 | 利用 system/init 事件中的插件字段捕获未加载成功的插件；--plugin-dir 目录或归档加载失败时插件条目缺失 |  |
-| Capability | 归类为 | --allowedTools 列出无需提示即可使用的工具；Read、Edit 列入后可在对应范围内免审批读写文件 |  |
-| PermissionBoundary | 归类为 | --permission-prompts none 用于无人应答审批的定时任务等场景；无人值守运行关闭权限提示的边界 |  |
-| CIIntegration | 归类为 | API trigger 为定时任务提供专用 HTTP 端点；携带 bearer token POST 启动新会话并返回会话标识 |  |
-| CIIntegration | 归类为 | GitHub trigger 在连接仓库的匹配事件发生时启动新会话；事件之间不复用既有会话 |  |
-| CIIntegration | 归类为 | 一次性 schedule 在指定未来时间戳运行单次；区别于周期重复的定时触发 |  |
-| CIIntegration | 归类为 | 会话内运行 /schedule 对话式创建定时任务，也可直接传入描述创建周期任务；CLI 与 Web、Desktop 写入同一配置 |  |
-| CIIntegration | 归类为 | /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 |  |
-| Capability | 归类为 | 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 |  |
-| MemoryContext | 归类为 | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 |  |
-| MemoryContext | 归类为 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 |  |
-| Capability | 归类为 | ANTHROPIC_MODEL：本次启动会话的模型别名或完整模型名 |  |
-| Capability | 归类为 | ANTHROPIC_DEFAULT_MODEL：新会话默认起始模型（v2.1.236+） |  |
-| ModelService | 归类为 | opusplan 模型别名：计划模式用 Opus，执行阶段切 Sonnet |  |
-| Capability | 归类为 | CLAUDE_CODE_MAX_CONTEXT_TOKENS：覆盖当前模型假定的上下文窗口大小 |  |
-| Capability | 归类为 | CLAUDE_CODE_AUTO_COMPACT_WINDOW：自动压缩触发窗口（≥100000 tokens） |  |
-| AgentSDK | 归类为 | TaskTracker 类：按任务 ID 维护待办映射并重渲染进度摘要 |  |
-| AgentSDK | 归类为 | TaskCreateOutput：TaskCreate 结构化输出类型（TypeScript；Python 为同形 dict） |  |
-| CIIntegration | 归类为 | 定时任务 GitHub 触发器：Pull request 事件类别与 PR 过滤字段 |  |
-| Channel | 归类为 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 |  |
-| Session | 归类为 | 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 |  |
-| Product | 归类为 | 企业部署选项比较矩阵：Teams/Enterprise、Console、Bedrock、AWS Platform、Agent Platform、Foundry |  |
-| Session | 归类为 | VS Code / Desktop Code tab: partial session-save warning points to /compact |  |
-| Tool | 归类为 | Self-hosted runner built-in gh api (REST only) for Anthropic-managed git on macOS/Linux without GitHub CLI |  |
-| Capability | 归类为 | MCP connector duplicate-call or failure fixed when server switches protocol version |  |
-| HookEvent | 归类为 | SessionStart hooks from synced plugins now run in new cloud sessions |  |
-| Capability | 归类为 | Remote session images over 8,000 pixels on a side sent as scaled-down copy |  |
-| Capability | 归类为 | Claude apps 17-20 attached files no longer deliver only the first 16 |  |
-| Capability | 归类为 | Plugin marketplace errors explain plainly why marketplace was ignored or refused |  |
-| Capability | 归类为 | Headless MCP startup retries transient first-connect remote server without waiting on slowest server |  |
-| Tool | 归类为 | Workflow subagents no longer restart from original prompt when connection stalls mid-response |  |
-| PermissionMode | 归类为 | /compact /clear /rewind over a background agent transcript names the target and asks first |  |
-| Skill | 归类为 | verify project or user skill runs right before commit except docs-only and tests-only commits |  |
-| Capability | 归类为 | Failed API requests: one limit covers a whole model call; default retry sends at most 14 requests |  |
-| Capability | 归类为 | --bare connects only command-line MCP servers, sends no system reminders, starts no background tasks |  |
-| Capability | 归类为 | Repositories added mid cloud/SDK session load skills, plugins and CLAUDE.md without late directory change |  |
-| Channel | 归类为 | Fork a --remote-control or /remote-control session from the Claude app; fork runs as a background session on your computer |  |
-| SecurityBoundary | 归类为 | Claude apps gateway accepts request headers up to 256 KiB; fixes 431 for IdP listing many groups |  |
-| IntegrationArtifact | 归类为 | OpenTelemetry `assistant_response` event for text sent via SendUserMessage or Cowork message tool |  |
-| ModelService | 归类为 | Changed `sonnet` alias on Google Cloud Agent Platform and Foundry to Sonnet 5.5; Foundry `opus` alias to Opus 5.5; Bedrock `sonnet` stays Sonnet 4.5 |  |
-| ModelService | 归类为 | Microsoft Foundry default model changed to Sonnet 5.5: deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL |  |
-| Capability | 归类为 | `--model default` and Default pick move to an older model when unavailable; in auto mode only to a model auto mode accepts |  |
-| ModelService | 归类为 | Gateway built-in model list: Sonnet 5.5 replaces Sonnet 4.5 as second model; Desktop starts on it where policy allows no Opus 4.6 |  |
-| PermissionBoundary | 归类为 | `computer-use` reserved skill name on Macs with computer use on: own skill/command of that name stops loading; startup notice says to rename it |  |
-| IntegrationArtifact | 归类为 | Default OpenTelemetry service.name for desktop Code tab sessions changed to claude-code-desktop; update filters or set OTEL_SERVICE_NAME |  |
-| Tool | 归类为 | Terminal /feedback drafts open on Not now; separate rows send report alone or with transcript |  |
-| Capability | 归类为 | /schedule, permission prompts and /loop cloud offer say "cloud scheduled task" instead of routine or cloud schedule; /routines still works |  |
-| Capability | 归类为 | Model switches from mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new one |  |
-| Session | 归类为 | Windows: stability fix for some company PCs where Claude Code could exit with no output shortly after start |  |
-| PermissionBoundary | 归类为 | /permissions refuses a rule that would be skipped at next start, such as rm -rf with no tool name, and shows the reason |  |
-| Capability | 归类为 | Linux: Ctrl+V message names the package to install (wl-clipboard or xclip) when images can't be read from the clipboard |  |
-| Capability | 归类为 | Improved memory use at startup with MCP servers that list many tools |  |
-| Capability | 归类为 | [VSCode] Faster panel open and long sessions, long-reply streaming, and diagnostics reading in very large workspaces |  |
-| Capability | 归类为 | Channel Server instructions context string（MCP Server 构造器 instructions） |  |
-| Capability | 归类为 | Channel notification order: queued events processed in order; busy-turn notifications delivered as a group |  |
-| SecurityBoundary | 归类为 | Channel notification silent-drop boundary: no acknowledgement; unloaded or policy-blocked events dropped without server-side error |  |
-| Channel | 归类为 | Channel one-way vs two-way direction: one-way forwards alerts/webhooks/monitoring events; two-way chat bridge exposes a reply tool |  |
-| Tool | 归类为 | `claude plugin init <name>` (alias `new`): scaffold a plugin under ~/.claude/skills/<name>/ with optional component starters |  |
-| Plugin | 归类为 | `claude plugin uninstall` (alias remove/rm): --keep-data preserves persistent data dir; --prune removes unused auto-installed dependencies |  |
-| Plugin | 归类为 | `plugin enable` / `plugin disable`: scope auto-detected local→project→user; already in goal state returns already_in_goal_state; dependencies enabled together; disable fails when required by another plugin or org-synced |  |
-| Plugin | 归类为 | `plugin restore-set-aside <plugin>@<marketplace>` (v2.1.321+): restore or discard options/secrets set aside when an org replaced a same-name marketplace; requires full qualified ID |  |
-| Surface | 归类为 | Claude in Chrome extension: browser automation in CLI/VS Code; shares login state; visible live window; login/CAPTCHA pauses for manual handling; tied tab group; browser feature and support/availability restrictions |  |
-| PermissionBoundary | 归类为 | Computer use control level by app category: browsers and trading platforms view only; terminals and IDEs click only; most other apps full access |  |
-| SecurityBoundary | 归类为 | Cloud network secret: API key/token stored on a cloud environment; agent proxy attaches it to listed-host requests after leaving the session VM; absent on self-hosted; GitHub requests authenticated by the GitHub proxy; values not viewable after save |  |
-| Session | 归类为 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets |  |
-| Surface | 归类为 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval |  |
-| Tool | 归类为 | NotebookEdit refuses invalid save when a cell type changes |  |
-| Tool | 归类为 | @-mentioned text file over read limit reports size and read path |  |
-| AgentSDK | 归类为 | Google Agent Development Kit (ADK) |  |
-| ClientSDK | 归类为 | Google GenAI SDK · Python (`google-genai`) |  |
-| ClientSDK | 归类为 | Google GenAI SDK · TypeScript (`@google/genai`) |  |
-| ClientSDK | 归类为 | Google GenAI SDK · Go (`google.golang.org/genai`) |  |
-| ClientSDK | 归类为 | Google GenAI SDK · Java (`com.google.genai:google-genai`) |  |
-| ClientSDK | 归类为 | Google GenAI SDK · C# (`Google.GenAI`) |  |
-| Surface | 归类为 | Google AI Studio (ai.dev) |  |
-| Product | 归类为 | Gemini App |  |
-| Product | 归类为 | NotebookLM |  |
-| Product | 归类为 | Google Antigravity (App / CLI / IDE / SDK) |  |
-| Protocol | 归类为 | Agent Client Protocol (ACP, JSON-RPC over stdio) |  |
-| Surface | 归类为 | Gemini Code Assist agent mode (VS Code) |  |
-| Channel | 归类为 | Vertex AI / Gemini Enterprise Agent Platform |  |
-| Capability | 归类为 | Artifact 会话可同时监视最多 10 个已发布制品的重发布（原上限 5） |  |
-| Capability | 归类为 | Claude apps 网关 SIGTERM 前放行在途请求最多 25 秒（CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS） |  |
-| PermissionBoundary | 归类为 | sandbox.excludedCommands 通配规则须匹配复合 Bash 命令的每一段，而非整命令豁免 |  |
-| Session | 归类为 | headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 |  |
-| SecurityBoundary | 归类为 | MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 |  |
-| HookEvent | 归类为 | Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 |  |
-| Capability | 归类为 | 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 |  |
-| SecurityBoundary | 归类为 | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 |  |
-| Capability | 归类为 | installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 |  |
-| Capability | 归类为 | 压缩转圈计时从压缩开始启动，并随摘要流式输出统计 token，替代百分比条 |  |
-| Capability | 归类为 | 终端提示建议连续 20 次未使用后减少出现频率，再次使用即恢复 |  |
-| Capability | 归类为 | keybindings.json 拼错修饰键（如 ctl+k）在调试日志告警并提示修正，不再静默接受 |  |
-| Capability | 归类为 | 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 |  |
-| Product | 归类为 | ChatGPT 消费级应用（Web / 桌面 / 移动） |  |
-| Product | 归类为 | ChatGPT Business（原 Team）团队工作区 |  |
-| Product | 归类为 | ChatGPT Enterprise 企业工作区 |  |
-| APISurface | 归类为 | OpenAI Assistants API (v2) |  |
-| APISurface | 归类为 | OpenAI Realtime API（实时语音 WebSocket/WebRTC） |  |
-| ClientSDK | 归类为 | OpenAI Python API library (`openai`) |  |
-| ClientSDK | 归类为 | OpenAI TypeScript / JavaScript API library (`openai`) |  |
-| Capability | 归类为 | Agents SDK · Handoffs（代理任务委派） |  |
-| Capability | 归类为 | Agents SDK · Guardrails（输入/输出护栏） |  |
-| Session | 归类为 | Agents SDK · Sessions（会话持久记忆层） |  |
-| Capability | 归类为 | Agents SDK · Tracing（内置追踪与可观测性） |  |
-| Tool | 归类为 | Agents SDK · Function Tools（函数工具与 Schema 校验） |  |
-| ModelService | 归类为 | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） |  |
-| Capability | 归类为 | Remote Control macOS 空闲睡眠中断回合修复 |  |
-| Capability | 归类为 | Windows 管道/重定向输入 Raw mode 不支持退出修复 |  |
-| Capability | 归类为 | SDK 高优先级消息不打断后台 WebFetch/WebSearch |  |
-| Capability | 归类为 | 云/遥控文件上传超时、网络错误与 502/503/504 单次重试 |  |
-| Capability | 归类为 | 远端大文件磁盘流式发送与超限拒绝并标注上限 |  |
-| Capability | 归类为 | 子代理视图发送即时消息时运行命令转入后台 |  |
-| Capability | 归类为 | 外部编辑器 Ctrl+G 打开到光标所在行 |  |
-| Capability | 归类为 | 输出样式选择器打开当前样式且数字键不再选样式 |  |
-| Capability | 归类为 | 全屏列表滚动条稳定并带上下箭头可点击滚动 |  |
-| Capability | 归类为 | Hooks 详情屏收尾文案改为 this hook |  |
-| Capability | 归类为 | 模型回退提示与自动压缩报错标注 1M→200K 窗口收缩 |  |
-| Capability | 归类为 | SDK/-p 重复发送已连接 MCP 启用请求响应更快 |  |
-| Capability | 归类为 | 大量技能/插件命令下斜杠命令按词前缀匹配建议 |  |
-| Capability | 归类为 | 插件安装拒绝 npm 来源中的 git 仓库或目录 |  |
-| Capability | 归类为 | 列表屏各行详情在名称后对齐为同一列 |  |
-| Capability | 归类为 | 列表溢出行改为 ↑ N more / ↓ N more 标签 |  |
-| Capability | 归类为 | /hooks 打开按事件分组的单一钩子列表 |  |
-| Capability | 归类为 | 主题选择器改为终端内滚动列表且数字键不选主题 |  |
-| Capability | 归类为 | /exit 清理 worktree 在停止服务器与 Shell 之后执行 |  |
-| Capability | 归类为 | claude-api 技能托管代理示例使用受限网络环境 |  |
-| Capability | 归类为 | /ultrareview 与 claude ultrareview 输出移除浏览器链接 |  |
-| Capability | 归类为 | Windows 后台代理信任记录大小写不匹配被拒修复 |  |
-| Capability | 归类为 | -p 配合 fork 子代理时 Agent 调用在前台运行 |  |
-| Capability | 归类为 | 插件/市场 SSH 安装更新尊重 GIT_SSH 与 core.sshCommand |  |
-| Capability | 归类为 | 托管设置文件不可读时告警并在无策略下启动 |  |
-| Capability | 归类为 | 压缩后云会话拒绝已读/已发布制品的后续更新修复 |  |
-| Capability | 归类为 | 插件 enable/disable 全 id 改动正确作用于自身设置项 |  |
-| Capability | 归类为 | 脱敏日志与转录不再泄露 URL 密码中的 @ |  |
-| Capability | 归类为 | worktree 与 /teleport 抓取的 SSH 口令/新主机提示快速失败 |  |
-| Capability | 归类为 | SDK/-p 会话中途关闭 MCP 服务器后其工具不再可用 |  |
-| Capability | 归类为 | -p 后台子代理权限请求进入提示工具而非自动拒绝 |  |
-| Capability | 归类为 | 云会话 /remote-env 只读取账户最新 20 个环境修复 |  |
-| Capability | 归类为 | Remote Control 消息到达即标已读与退出排队消息丢失修复 |  |
-| Capability | 归类为 | 插件 id 仅以 . - @ 或大小写不同碰撞时拒绝安装 |  |
-| Capability | 归类为 | .claude/settings.local.json allow 规则在 git 仓库外不再被搁置 |  |
-| Capability | 归类为 | 评测运行脚手架与报告生成不穿过输出文件软/硬链接 |  |
-| Capability | 归类为 | 评测平均分单独标记 max_tokens 截断响应 |  |
-| Capability | 归类为 | 回复中的 &nbsp; 不再在终端显示为字面文本 |  |
-| Capability | 归类为 | 非全屏长会话中途短暂冻结在 /clear 或 /compact 后复现修复 |  |
-| Capability | 归类为 | 目标为设备的已批准 Edit 经 IDE diff 不再被丢弃 |  |
-| Capability | 归类为 | 流式持续失败的重试与非流式回退共享请求重试预算 |  |
-| Capability | 归类为 | 市场 git 地址拒绝原因以直白错误说明而非企业策略引用 |  |
-| Capability | 归类为 | 最高 Max 计划不再被建议 /upgrade，指向 /usage-credits |  |
-| Capability | 归类为 | Explore 子代理继承会话中无法识别的模型 ID |  |
-| Capability | 归类为 | 自节奏 /loop 状态更新与停止结果作为可见文本输出 |  |
-| Capability | 归类为 | 桌面应用创建的 git worktree 启动的 UltraReview 上传工作树修复 |  |
-| Capability | 归类为 | 用量限制等待状态与倒计时在提示下合并为一个区块 |  |
-| Capability | 归类为 | Chrome 工具缺前缀的未找到错误指明应调用的工具名 |  |
-| Capability | 归类为 | Monitor 事件行展示事件打印内容而非重复描述 |  |
-| Capability | 归类为 | marketplace add 同名不同来源替换时说明如何撤销 |  |
-| Capability | 归类为 | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 |  |
-| Capability | 归类为 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 |  |
-| ModelService | 归类为 | Qwen3 Open-Weight Model Series |  |
-| ModelService | 归类为 | Qwen-VL Multimodal Model Family |  |
-| AgentSDK | 归类为 | Qwen-Agent Framework |  |
-| ClientSDK | 归类为 | DashScope Python SDK (`dashscope`) |  |
-| ClientSDK | 归类为 | DashScope Java SDK (`com.alibaba.dashscope`) |  |
-| Surface | 归类为 | Qwen Chat Web App (chat.qwen.ai) |  |
-| RepositoryArtifact | 归类为 | QwenLM/Qwen3 GitHub Repository |  |
-| Capability | 归类为 | Claude apps gateway: mantle upstream provider added for the Amazon Bedrock Mantle endpoint |  |
-| Capability | 归类为 | OpenTelemetry: MCP tool, WebFetch and WebSearch outputs attach to the tool.output span event when OTEL_LOG_TOOL_CONTENT=1 |  |
-| Capability | 归类为 | stream-json system/init plugin_errors: a path field names the directory that failed to load for --plugin-dir load failures |  |
-| Surface | 归类为 | /artifacts filter tabs sit beside the title with one-word labels All, Mine, Shared, reusing the /config and /plugin tab bar |  |
-| PermissionBoundary | 归类为 | Artifact publish refuses network-share paths (\\host\share or /net automount) unless on a mapped network drive added with --add-dir |  |
-| Capability | 归类为 | --agents accepts a path to a JSON file (with -p) alongside inline JSON, and allows an empty prompt |  |
-| Capability | 归类为 | Large CLAUDE.md startup notice counts instruction files together, so many mid-sized files and @-imports are caught |  |
-| SecurityBoundary | 归类为 | Auto-memory loading neutralizes invisible characters and tags imitating Claude Code markup in MEMORY.md and recalled notes before they reach the model |  |
-| PermissionBoundary | 归类为 | claude remote-control asks for workspace trust on the terminal in an untrusted folder instead of exiting |  |
-| Capability | 归类为 | Artifact pages: Claude writes its design plan into the page instead of the reply, and reuses the existing item name as the page title |  |
-| Capability | 归类为 | Artifact tool asks for the right chat/project link, artifact link or content when given a claude.ai chat or project link, an artifact from a chat, or an artifact id |  |
-| PermissionBoundary | 归类为 | /fast on in a non-interactive session reports the organization disabled it under a managed fast-mode policy instead of turning it off after showing on |  |
-| Capability | 归类为 | Claude Desktop session error hints suggest slash commands such as /usage-credits instead of CLI flags unavailable there |  |
-| PermissionBoundary | 归类为 | Artifact tool no longer asks to approve an update it would refuse because the session had not read the latest version |  |
-| HookEvent | 归类为 | Stop prompt hooks no longer resend their whole prompt on every conversation block; repeat blocks name the condition with a 500-character label |  |
-| PermissionBoundary | 归类为 | Bash permission checks cover commands that loop over or assign certain special shell variables; these commands now ask for permission |  |
-| Capability | 归类为 | Background commands under mild memory pressure are no longer stopped after 30 idle minutes; they stop only at critically low memory, with the reason in the debug log |  |
-| Session | 归类为 | stream-json startup: the first turn no longer waits up to 2s for MCP servers deferred by tool search; their tools arrive on a later turn |  |
-| Capability | 归类为 | Artifact publishing stops a publish built on an older version before it is sent; the newer page is to be merged |  |
-| Capability | 归类为 | Long-session responsiveness: hook progress and sub-agent activity no longer re-process the whole conversation on every update |  |
-| Capability | 归类为 | Startup skips a redundant validation of built-in model data on every launch |  |
-| Surface | 归类为 | Interface no longer draws twice after returning from an external editor (Ctrl+G) outside fullscreen mode |  |
-| Surface | 归类为 | The /diff panel opens fully rendered in one step instead of first showing a loading state |  |
-| Capability | 归类为 | Prompt suggestion filtering keeps mixed-script and single-word Japanese, Chinese and Korean text; meta or evaluative text is dropped as for English |  |
-| Capability | 归类为 | Skill tool Unknown-skill error names the plugin skill's full name when a bare name matches exactly one plugin skill |  |
-| CIIntegration | 归类为 | /ultrareview --post posts the PR comment directly when findings arrive and prints the comment link, instead of starting a second cloud session to post it |  |
-| Capability | 归类为 | /bug and /feedback description field shows the cursor when the terminal's native cursor is enabled |  |
-| Capability | 归类为 | First-party sessions with telemetry disabled: an alwaysLoad MCP server that connects mid-conversation is usable next turn without a tool-search round trip |  |
-| Capability | 归类为 | Prompt caching for a --system-prompt containing a __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ line: text above it caches globally, as the SDK array form already does |  |
-| PermissionBoundary | 归类为 | Startup refusal names the configured credential, where it is set, and how to remove it when managed settings require sign-in alongside an API key, token or apiKeyHelper |  |
-| Skill | 归类为 | MCP server skills appear as `server:skill` in the `/` menu; other skills keep their names |  |
-| Capability | 归类为 | "Always deliver" prompt for held messages arriving from other sessions |  |
-| Surface | 归类为 | Footer line persists while a flagged message keeps the session on a different model until `/model` picks one |  |
-| SecurityBoundary | 归类为 | Self-hosted runner OAuth token prefix also accepts `oat02-` alongside `oat01-`; proxy rules and scrubbers must match both |  |
-| PermissionMode | 归类为 | Plan mode on desktop Code tab and VS Code asks for approval instead of refusing when no auto-mode safety check can judge a command |  |
-| Capability | 归类为 | `claude plugin marketplace add` on Windows waits and retries when another program (e.g. antivirus) briefly holds downloaded files |  |
-| Capability | 归类为 | Computer use consumes less context until Claude actually uses it |  |
-| Capability | 归类为 | `/context` output shortened in fullscreen; legend names its unit once to avoid scrolling off a short window |  |
-| Capability | 归类为 | `/usage` peak memory and speed improved on machines with many recent sessions |  |
-| PermissionBoundary | 归类为 | `/permissions` refuses a rule that would be skipped at next start (e.g. `rm -rf` with no tool name) and shows the reason |  |
-| Capability | 归类为 | Code Mode resume tells Claude up front that earlier script variables are gone |  |
-| Capability | 归类为 | Code Mode confirms before discarding worktree changes, reads artifact files before publishing, and updates an existing artifact instead of creating a second one |  |
-| Capability | 归类为 | Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could lead to wrong calls |  |
-| Capability | 归类为 | Linux Ctrl+V message names the package to install (`wl-clipboard` or `xclip`) when images cannot be read from the clipboard |  |
-| Capability | 归类为 | Long conversations behind a proxy/gateway with a request size limit no longer fail every message and `/compact` with 413 |  |
-| Capability | 归类为 | Glob speed improved on Windows folders with 6+ CPUs: folders walked in parallel; a time-limited search lists what it found |  |
-| Capability | 归类为 | Memory use improved when resuming a long conversation |  |
-| Capability | 归类为 | Startup memory reduced with MCP servers that list many tools |  |
-| Capability | 归类为 | Memory use improved at conversation start for `claude -p` and SDK-hosted sessions |  |
-| Capability | 归类为 | VS Code Claude panel open time, long-reply streaming, and large-workspace diagnostic reading speed improved |  |
-| Capability | 归类为 | Commands and one-line output opened in a plain text tab now wrap |  |
-| HookEvent | 归类为 | Added a PreSkillShellCommand hook event that can refuse a skill or command’s inline shell commands as it loads; on 2.1.331 and older, a settings file naming it opens a dialog at start |  |
-| Surface | 归类为 | Added a footer line that stays while a flagged message has your session on a different model, until you pick one with /model |  |
-| HookEvent | 归类为 | Added an OpenTelemetry assistant_response event for text Claude sends through SendUserMessage or Cowork’s message tool, when response logging is on |  |
-| Capability | 归类为 | Added a warning in VS Code and Desktop’s Code tab when part of a session couldn’t be saved, saying how to save it with /compact |  |
-| Capability | 归类为 | [VSCode] Added a warning when restoring a conversation with /rewind in the side bar stops a self-paced /loop |  |
-| PermissionMode | 归类为 | Changed terminal and VS Code sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Agent Platform and Foundry to start in auto mode if no mode is set; set disableAutoMode to \"disable\" to stop it |  |
-| ModelService | 归类为 | Changed sonnet and background requests on Google Cloud’s Agent Platform to read VERTEX_REGION_CLAUDE_5_5_SONNET; with only the 4_5 variable set they go to CLOUD_ML_REGION or us-east5 |  |
-| PermissionMode | 归类为 | Changed --model default and a Default pick to move to an older model when that model isn’t available, instead of stopping with an error; in auto mode, only to a model auto mode accepts |  |
-| Capability | 归类为 | Changed SDK and claude -p mid-turn messages to count as the user’s where feature flags aren’t fetched, as on clouds or with telemetry off, from Opus 4.8 on; mark relayed text isSynthetic: true |  |
-| HookEvent | 归类为 | Changed OpenTelemetry tool_input to show only the length of text sent through SendUserMessage or Cowork’s message tool, unless response logging is on (OTEL_LOG_ASSISTANT_RESPONSES=1) |  |
-| Capability | 归类为 | Self-hosted runner: Changed CLAUDE_CODE_OAUTH_TOKEN: its prefix can now end in oat02- as well as oat01-. Update proxy rules and log scrubbers that match oat01-, and mask the whole value |  |
-| Capability | 归类为 | Changed claude self-hosted-runner setup with no arguments on macOS and Linux to ask for the environment key in the terminal before Claude starts, and to hide it as you paste |  |
-| Capability | 归类为 | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore default, side-request, alias and subagent model ids not starting with claude in your own settings beside a gateway address |  |
-| PermissionMode | 归类为 | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore a CLAUDE_CODE_AUTO_COMPACT_WINDOW under 200K in your own settings beside a gateway address; use /autocompact instead |  |
-| Capability | 归类为 | Changed PgUp and Home to go to No on destructive questions, such as /clear from an agent’s view |  |
-| Capability | 归类为 | Changed the hint a mod’s PromptHint hook receives to leave out the hint for selected text when the fullscreen footer has a label on its right |  |
-| Plugin | 归类为 | Improved claude plugin marketplace add on Windows to wait and try again in some cases when another program, such as a virus scanner, briefly holds the downloaded files |  |
-| Capability | 归类为 | Improved /context: shorter output in fullscreen, so the total is less likely to scroll off in a short window, and the legend names its unit once |  |
-| Capability | 归类为 | Fixed claude auth login reporting Login successful. when a claude.ai login could not be saved: it now exits 1 and says what to check, such as a leftover lock file or a full disk |  |
-| Capability | 归类为 | Fixed Read, @-mentions and compaction hanging on a named pipe that nothing writes to, such as a .env mounted by a locked secrets manager; the read now fails after 20 seconds |  |
-| Capability | 归类为 | Fixed a freeze and context overflow when a hook blocks or fails during a turn, or after /compact, with a very large log; text over about 50,000 characters is now shortened |  |
-| Session | 归类为 | Fixed CLAUDE.md and rules files being sent to the model a second time, in most cases, after a session moves into a worktree under .claude/worktrees with EnterWorktree or is resumed there |  |
-| Session | 归类为 | Fixed resuming a session and /stats freezing for seconds when a transcript holds many damaged lines |  |
-| Capability | 归类为 | Fixed a family name such as sonnet in --fallback-model being dropped when availableModels allows only an older version of it |  |
-| Session | 归类为 | Fixed keys lagging for seconds while /stats reads large session transcripts, also after the dialog is closed, and with debug logging on while a language server floods its stderr |  |
-| Capability | 归类为 | Fixed a session failing when the cloud refused its default model and an availableModels list that isn’t enforced named neither it nor an older model of that family |  |
-| ModelService | 归类为 | Fixed opus failing on Bedrock, Google Cloud’s Agent Platform and Foundry behind a gateway that refuses a model in its own words: it now steps down to an older model that answers |  |
-| ModelService | 归类为 | Fixed the start-up model upgrade offer on Bedrock and Google Cloud’s Agent Platform naming a model that your availableModels list leaves out |  |
-| ModelService | 归类为 | Fixed Foundry sessions leaving a model family when an admin’s list blocks the version sonnet, opus or haiku points to: they now use its newest allowed version under a built-in or mapped name |  |
-| ModelService | 归类为 | Fixed the sonnet alias on Bedrock Mantle resolving to Haiku 4.5: it now means Sonnet 5, not Sonnet 5.5, and an account without Sonnet 5 gets an error, so enable it first |  |
-| Plugin | 归类为 | Fixed temp_* folders piling up in ~/.claude/plugins/cache when a downloaded plugin couldn’t be copied into place |  |
-| Capability | 归类为 | Fixed --effort being ignored when starting an interactive session with --environment while CLAUDE_CODE_EFFORT_LEVEL is set to the same level |  |
-| Plugin | 归类为 | Fixed the plugin “not cached” error pointing to /plugin instead of /reload-plugins, the command that reloads plugins |  |
-| Capability | 归类为 | Fixed self-hosted runner sessions failing their first clone under Anthropic-managed git when the machine’s git config has an includeIf \"gitdir:\" or (git 2.44 to 2.46) \"onbranch:\" section |  |
-| Capability | 归类为 | Self-hosted runner: Fixed --configure-git sometimes reporting a hung git --version as a git that isn’t on PATH |  |
-| Capability | 归类为 | Fixed Code Mode not telling Claude when a slow command moved to the background and left its script with empty output, or of the time limit on background commands in claude -p and the Agent SDK |  |
-| Capability | 归类为 | Fixed Code Mode sessions in the Agent SDK and claude -p sometimes losing Claude’s last reply on resume after being stopped while a script was running |  |
-| Capability | 归类为 | Fixed unbinding a chord in keybindings.json still leaving its first key waiting for a second when it was spelled meta and bound as alt, or the reverse |  |
-| Tool | 归类为 | Fixed OpenTelemetry reporting a failed mcp_server_connection event at each start for a built-in server that isn’t turned on for the account |  |
-| Tool | 归类为 | Fixed /mcp reconnect all and /mcp disable all counting a built-in server that isn’t turned on for the account |  |
-| Capability | 归类为 | Fixed interrupting a turn while a mod’s turn.step hook was waiting showing “user-cancel” as an error instead of “Interrupted” |  |
-| Capability | 归类为 | Fixed ~/.claude.json being reported as corrupted when another session was in the middle of saving it |  |
-| Surface | 归类为 | [VSCode] Fixed the model picker’s arrow keys starting from the wrong row right after it opens, and screen readers not announcing its highlighted model when opened with /model or the command menu |  |
-| Surface | 归类为 | [VSCode] Fixed spinnerVerbs from Claude Code user and managed settings being ignored |  |
-| Surface | 归类为 | [VSCode] Fixed /model completed with Tab sometimes switching the model, and closing the model picker right away when nothing is running |  |
-| Surface | 归类为 | Fixed replies that start with phrases like “You’ve used” or “You’ve hit your” showing as a red usage limit error |  |
-| Surface | 归类为 | [VSCode] Fixed a question that ended in an error showing “Something went wrong” when its stored result had no text |  |
-| Surface | 归类为 | [VSCode] Fixed a session rename that cannot be saved reverting silently, and screen readers not hearing a session’s status, which session is open or which groups are collapsed |  |
-| Surface | 归类为 | [VSCode] Fixed the diff view’s “Copy deleted line” and “Copy changed line” copying a different line than they name, and a double-click near the bottom copying unasked |  |
-| MemoryFile | 归类为 | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation |  |
-| Capability | 归类为 | CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS 工作流并发代理上限环境变量（1–256） |  |
-| Capability | 归类为 | claude mcp serve 工具调用每 30 秒发送进度更新，避免空闲超时中止静默长命令 |  |
-| PermissionBoundary | 归类为 | 本地会话同时监视发布 Artifact 的上限由 5 提升到 10 |  |
-| Surface | 归类为 | SSH 与未识别终端键盘支持：回应 kitty 键盘查询的终端获得 Shift+Enter 与 Ctrl+Shift 快捷键 |  |
-| Product | 归类为 | Markdown 发布为 Artifact 时渲染为样式文档页（标题页眉、文档排版、代码高亮） |  |
-| Capability | 归类为 | /autofix-pr：gh pr view 失败时显示 gh 原生错误（登录、SAML、限流）而非通用退出码 |  |
-| Capability | 归类为 | /autofix-pr：说明 GitHub webhook 无法为 PR 设置投递的原因（如未关联 GitHub 账号） |  |
-| Capability | 归类为 | macOS 系统文件事件服务饱和时，会话外设置文件变更监听回退为轮询 |  |
-| Capability | 归类为 | MCP 服务器紧凑循环发送 list_changed 通知导致的持续高 CPU 与重复工具列表请求修复 |  |
-| Capability | 归类为 | 重复自动压缩失败后上下文极限再压缩可续跑，避免 Prompt is too long 中断 |  |
-| Capability | 归类为 | Hook 持续无结束输出导致冻结与内存失控的修复 |  |
-| Capability | 归类为 | SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 |  |
-| Capability | 归类为 | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 |  |
-| Product | 归类为 | Gemini CLI client application (packages/cli) |  |
-| Product | 归类为 | Gemini CLI local core service (packages/core) |  |
-| Tool | 归类为 | Gemini CLI read_file tool |  |
-| Tool | 归类为 | Gemini CLI write_file tool |  |
-| Tool | 归类为 | Gemini CLI run_shell_command tool |  |
-| Tool | 归类为 | Gemini CLI web_fetch tool |  |
-| Tool | 归类为 | Gemini CLI google_web_search tool |  |
-| Tool | 归类为 | Gemini CLI save_memory tool |  |
-| MemoryFile | 归类为 | GEMINI.md project context file |  |
-| Session | 归类为 | Gemini CLI checkpointing (session save/resume) |  |
-| PermissionBoundary | 归类为 | Gemini CLI Trusted Folders policy |  |
-| Capability | 归类为 | Gemini CLI headless / scripting mode |  |
-| Capability | 归类为 | Gemini CLI telemetry |  |
-| ModelService | 归类为 | Nano Banana image generation/editing family |  |
-| ModelService | 归类为 | Gemini Embedding model family |  |
-| ModelService | 归类为 | Gemini Robotics ER embodied reasoning model |  |
-| ModelService | 归类为 | Gemini Deep Research agentic model |  |
-| ModelService | 归类为 | Antigravity managed agent model |  |
-| ModelService | 归类为 | Gemini Live API audio model family |  |
-| ModelService | 归类为 | Gemini TTS text-to-speech model family |  |
-| Surface | 归类为 | Google Cloud Shell surface for Gemini CLI |  |
-| ModelService | 归类为 | OpenAI GPT-5 Model Series |  |
-| ModelService | 归类为 | OpenAI Embedding Model Service |  |
-| ModelService | 归类为 | OpenAI Image Generation Model Service (DALL·E family) |  |
-| Product | 归类为 | OpenAI Agents SDK · Sandbox Agents |  |
-| Capability | 归类为 | Agents SDK · Realtime Agents（实时语音代理） |  |
-| Capability | 归类为 | Agents SDK · Voice Pipeline（语音管线） |  |
-| Capability | 归类为 | Agents SDK · Human in the Loop（人工介入） |  |
-| Tool | 归类为 | Agents SDK · MCP Server Tool Calling |  |
-| Capability | 归类为 | Agents SDK · Streaming（流式中间输出） |  |
-| Plugin | 归类为 | Manage plugins rows show installed plugin version |  |
-| Capability | 归类为 | Tap-mode dictation stops when prompt is sent |  |
-| SecurityBoundary | 归类为 | Dictation stops and reports reason on edit, panel cover, or audio/recorder loss |  |
-| PermissionBoundary | 归类为 | 自托管环境公开 Beta 仅限 Team/Enterprise 计划且默认关闭；在组织自有基础设施上执行云会话 |  |
-| SecurityBoundary | 归类为 | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 |  |
-| PermissionBoundary | 归类为 | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 |  |
-| ModelService | 归类为 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) |  |
-| ModelService | 归类为 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
-| ModelService | 归类为 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) |  |
-| Surface | 归类为 | Alibaba Cloud Model Studio (Bailian) Console |  |
-| ClientSDK | 归类为 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) |  |
-| AgentSDK | 归类为 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
-| Tool | 归类为 | MCP malformed task handle fixed when server task ID exceeds 128 characters |  |
-| Tool | 归类为 | Web search no longer fails on empty or duplicated allowed/blocked domain list |  |
-| Surface | 归类为 | VS Code queued messages and attached files no longer reopen in reverse order |  |
-| Capability | 归类为 | 跨会话 held message 增加 Always deliver 提示（2.1.332） |  |
-| Session | 归类为 | 恢复会话早期消息未加载时 VS Code/Desktop Code tab 提示（2.1.332） |  |
-| ModelService | 归类为 | Microsoft Foundry 默认模型改为 Sonnet 5.5（2.1.332） |  |
-| PermissionBoundary | 归类为 | Foundry 退役模型（Sonnet 4/Opus 4/4.1）降级止步与钉选告警（2.1.332） |  |
-| Capability | 归类为 | 桌面 Code tab 会话默认 OTel service.name 改为 claude-code-desktop（2.1.332） |  |
-| PermissionBoundary | 归类为 | 计划模式无自动模式安全判定时改为请求审批而非拒绝（2.1.332） |  |
-| Tool | 归类为 | /feedback 草稿终端打开为 Not now，报告与 transcript 分行发送（2.1.332） |  |
-| Capability | 归类为 | tap-mode 语音口述空闲超时放宽至 60 秒无词 / 10 分钟（2.1.332） |  |
-| Capability | 归类为 | 口述在发送提示、编辑、面板遮挡或连接中断时停止并说明原因（2.1.332） |  |
-| Capability | 归类为 | /schedule、权限提示与 /loop 云端offer 改称 cloud scheduled task（2.1.332） |  |
-| Capability | 归类为 | 手机应用或 claude.ai 切换模型时保留上一模型已存 effort 级别（2.1.332） |  |
-| Capability | 归类为 | awsCredentialExport 改为 10 分钟超时，不再无限等待（2.1.332） |  |
-| Capability | 归类为 | 部分公司 PC 上 Claude Code 启动后无输出退出的稳定性修复（2.1.332） |  |
-| Session | 归类为 | 压缩摘要超输出上限时三次截断后最后一次请求更短摘要（2.1.332） |  |
-| HookEvent | 归类为 | 权限规则或 Hook 条件多个通配符匹配长命令时的冻结修复（2.1.332） |  |
-| HookEvent | 归类为 | Hook 无结束输出导致的冻结与内存失控修复（2.1.332） |  |
-| Capability | 归类为 | 本地 MCP 服务器标准输出泛滥时终端冻结与忽略 Ctrl+C 修复（2.1.332） |  |
-| Capability | 归类为 | 提示或管道输入中 @ 后超长无断字符串导致的冻结修复（2.1.332） |  |
-| Session | 归类为 | 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） |  |
-| Channel | 归类为 | Remote Control 会话等待对话框或 MCP 队列时不再误报运行中（2.1.332） |  |
-| Capability | 归类为 | 用量限额重置后 Remote Control、IDE 与 SDK 客户端不再误报已达上限（2.1.332） |  |
-| Capability | 归类为 | 权限提示被拒绝后未运行的工具调用不再计入 claude.ai 摘要完成数（2.1.332） |  |
-| Tool | 归类为 | Linux Bash 经符号链接读取文件后 diff 不再把未改动链接显示为已编辑（2.1.332） |  |
-| Capability | 归类为 | 停止的后台代理有未读子代理报告时 Ctrl+C 新开回合、双击不退出修复（2.1.332） |  |
-| Capability | 归类为 | /install-github-app 按 Esc 返回后不再重复勾选工作流（2.1.332） |  |
-| Capability | 归类为 | 超过 10,000 字符的口述文本不再丢失（2.1.332） |  |
-| Capability | 归类为 | 非流式重试收到破损响应或被中断时不再报原始 JSON Parse / aborted 错误（2.1.332） |  |
-| Capability | 归类为 | macOS 允许应用或窗口在前时 Esc 不再中断 computer use 动作（2.1.332） |  |
-| Capability | 归类为 | 全屏选中文本时页脚右侧标签换行错位导致复制错行修复（2.1.332） |  |
-| Session | 归类为 | headless 与云会话不再把前台分叉的 Agent 调用在分叉开始瞬间记为完成（2.1.332） |  |
-| Capability | 归类为 | Remote Control 会话进程重启后本地 MCP 服务器不再看到新会话 ID（2.1.332） |  |
-| Session | 归类为 | 订阅者仍远低于周限额时不再跳过空闲压缩（2.1.332） |  |
-| Tool | 归类为 | NotebookEdit 单元格类型变更导致无效笔记本时拒绝保存（2.1.332） |  |
-| Tool | 归类为 | 任务 ID 复用、删除任务重现与 TaskGet 列出已完成任务的修复（2.1.332） |  |
-| Capability | 归类为 | 全屏 Ctrl+R 历史选择器同时间戳提示的陈旧重复行修复（2.1.332） |  |
-| Capability | 归类为 | Code Mode 工具输入含超 4,096 项列表或超大 typed array 时跳过并冻结修复（2.1.332） |  |
-| Session | 归类为 | Code Mode 命令期间输入消息并在回复前按 Esc，消息不再遗留未答（2.1.332） |  |
-| Capability | 归类为 | Code Mode 有时在已停止命令上等待数分钟的修复（2.1.332） |  |
-| Capability | 归类为 | 后台脚本输出到达后 Code Mode 斜杠命令内联 Shell 命令不再不执行（2.1.332） |  |
-| Channel | 归类为 | Remote Control 桌面/VS Code 托管会话在 /compact 运行期间不再显示空闲（2.1.332） |  |
-| Session | 归类为 | 桌面应用后台任务报告后会话有时丢失 needs-input 状态修复（2.1.332） |  |
-| Tool | 归类为 | Grep -o 末尾无换行空匹配、多行空行与非 Unix 行号错误修复（2.1.332） |  |
-| Session | 归类为 | 空会话转入后台偶尔报 “Couldn’t load transcript from file” 的修复（2.1.332） |  |
-| Tool | 归类为 | 大型或慢速 git 仓库中 Bash 等待文件 diff 时 Esc 不再阻塞下一条消息（2.1.332） |  |
-| Capability | 归类为 | 粘贴的链接与图片文件名相对路径延迟出现并吞掉紧随回车的修复（2.1.332） |  |
-| Session | 归类为 | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） |  |
-| IntegrationArtifact | 归类为 | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） |  |
-| Capability | 归类为 | Desktop session keeps needs-input status after a background task report |  |
-| Capability | 归类为 | VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes |  |
-| Skill | 归类为 | Tap-mode dictation stops on send, edit, panel cover, or recorder loss |  |
-| HookEvent | 归类为 | Hook without end output: freeze and runaway memory use fixed |  |
-| Tool | 归类为 | SSE MCP servers hang or refuse tool calls after stream cut and reconnect |  |
-| Channel | 归类为 | Remote Control no longer shows a waiting session as running |  |
-| Surface | 归类为 | Fullscreen footer right-hand label wrap no longer moves copied text under another row |  |
-| Tool | 归类为 | @-mentioned file over first 2,000 lines no longer silently dropped |  |
-| Session | 归类为 | Empty session moved to background no longer fails transcript load |  |
-| Tool | 归类为 | Pasted image path no longer appears late and swallows an Enter keypress |  |
-| Tool | 归类为 | WebSearch empty or duplicate allow/block domain list no longer raises API error |  |
-| Capability | 归类为 | 2.1.331 Auto mode no longer refuses a call to stop a /loop |  |
-| PluginSkill | 归类为 | 2.1.331 Interrupted or failed plugin update leaves no partial plugin folder |  |
-| Tool | 归类为 | 2.1.331 Notebook read tolerates null output or error output without traceback |  |
-| Session | 归类为 | 2.1.331 Rewind does not delete files after a failed restore |  |
-| SecurityBoundary | 归类为 | 2.1.331 FAT32/exFAT drive plugin writes no longer ask permission on every session |  |
-| HookEvent | 归类为 | 2.1.332 PreToolUse hook ask reason no longer duplicated for forked skill |  |
-| Session | 归类为 | VS Code and Desktop Code tab show a notice when a resumed session's earlier messages were not loaded, matching the terminal notice |  |
-| Capability | 归类为 | computer use on macOS follows newer safety rules; some actions are refused and typing can be slower |  |
-| Capability | 归类为 | VS Code voice dictation stops by itself after 60 seconds without recognized speech or 10 minutes, up from 15 seconds and 2 minutes, so the microphone can stay on longer |  |
-| Capability | 归类为 | VS Code voice dictation stops, and reports why, when the microphone stops sending audio or the panel stays hidden |  |
-| Capability | 归类为 | /schedule, permission prompts and /loop cloud offer say cloud scheduled task instead of routine or cloud schedule; /routines still works |  |
-| Capability | 归类为 | model switches from the Claude mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new model |  |
-| ModelService | 归类为 | awsCredentialExport times out after 10 minutes instead of waiting forever |  |
-| PermissionBoundary | 归类为 | Windows stability fix on some company PCs where Claude Code could exit with no output shortly after start |  |
-| PermissionMode | 归类为 | /permissions refuses a rule that would be skipped at the next start, such as rm -rf with no tool name, and shows the reason |  |
-| Capability | 归类为 | Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls |  |
-| Product | 归类为 | Remote Control no longer shows a desktop app, VS Code or Agent SDK session as running while it waits on a dialog or an MCP server's question |  |
-| Product | 归类为 | a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset |  |
-| Capability | 归类为 | fixed idle compaction being skipped for subscribers still well under their weekly limit |  |
-| Session | 归类为 | moving an empty session to the background no longer fails with Couldn't load transcript from file |  |
-| Product | 归类为 | VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened |  |
-| ModelService | 归类为 | Gemini 2.5 Pro model family |  |
-| ModelService | 归类为 | Gemini 2.5 Flash model family |  |
-| ModelService | 归类为 | Gemini 2.5 Flash-Lite model family |  |
-| AgentSDK | 归类为 | ADK Runner (agent run orchestration) |  |
-| AgentSDK | 归类为 | ADK Session Service (session state) |  |
-| Capability | 归类为 | Prompt or piped input holding an @ followed by a very long unbroken string no longer freezes |  |
-| ModelService | 归类为 | Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name |  |
-| ModelService | 归类为 | Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error |  |
-| PermissionBoundary | 归类为 | Esc for an allowed app popup stops macOS computer use instead of reaching the prompt |  |
-| ModelService | 归类为 | OpenAI o3 Reasoning Model Series |  |
-| ModelService | 归类为 | OpenAI o4-mini Reasoning Model |  |
-| ModelService | 归类为 | OpenAI gpt-oss Open-Weight Reasoning Models |  |
-| RepositoryArtifact | 归类为 | openai/codex 官方代码仓库 |  |
-| SecurityBoundary | 归类为 | Codex CLI 本地执行与外发数据边界 |  |
-| Capability | 归类为 | 云端会话与 /remote-env 只读取账号最新 20 个环境的修复 |  |
-| Capability | 归类为 | 插件安装按 . - @ 与大小写归一化识别 ID 冲突并拒绝安装 |  |
-| Capability | 归类为 | Explore 子代理在代理不识别模型 ID 时继承当前会话模型 |  |
-| Capability | 归类为 | marketplace add 同名不同源替换提示与撤销说明 |  |
-| Capability | 归类为 | 恢复含无完整 Hook 列表的 Stop hook 摘要 transcript 的崩溃修复 |  |
-| Capability | 归类为 | /desktop 打开 Claude Desktop 失败时给出原因与后续操作 |  |
-| Capability | 归类为 | 网关登录登出同时结束宣告令牌可撤销的网关会话 |  |
-| Capability | 归类为 | 账号环境列表云端可见范围边界：环境选择以账号已同步环境为准 |  |
-| Capability | 归类为 | 组织关闭 Skills 后已同步 claude.ai 技能移入可恢复回收站 |  |
-| Capability | 归类为 | /login /upgrade /extra-usage 不再丢弃会话早先 thinking 内容 |  |
-| Capability | 归类为 | 仓库 .git 目录移走后长会话不再重建占位 .git/info/exclude |  |
-| Capability | 归类为 | Shell 模式下开头输入的 ! 不再被吞掉 |  |
-| Capability | 归类为 | macOS 拖拽截图经第二路径读取的符号链接解析误判修复 |  |
-| Capability | 归类为 | 仓库设置指定的内存目录位于工作目录外时不加载、不召回、不索引 |  |
-| Capability | 归类为 | 最终流回复缺少 token 用量或模型 ID 时子代理结果仍正常交付 |  |
-| Capability | 归类为 | 上下文计量与自动压缩不再把 advisor 工具回合按两倍上下文计 |  |
-| Capability | 归类为 | scheduled_tasks.json 复制到其他目录后计划任务不再在错误会话运行 |  |
-| Capability | 归类为 | /install-github-app 的 SSO SAML 阻断不再误报为管理员权限不足 |  |
-| Capability | 归类为 | 读取/发布 Artifact 后不再误建议 frontend-design 插件 |  |
-| Capability | 归类为 | 制品数据库更新可删除单个字段而不必重写整条文档 |  |
-| Capability | 归类为 | 连接在到达 claude.ai 后断开的制品发布安全重发，不产生重复版本 |  |
-| Capability | 归类为 | /autofix-pr 说明 GitHub webhook 无法建立的具体原因 |  |
-| Capability | 归类为 | OTEL_LOG_RAW_API_BODIES 文件以 index.jsonl 与 request_body_id/message.id 关联 |  |
-| Capability | 归类为 | 网关登录限流错误说明触发的限制与需调整的设置 |  |
-| Capability | 归类为 | Claude 账号登录同时请求 claude.ai 插件访问授权 |  |
-| Capability | 归类为 | Linux 沙箱命令未启动后残留 .git/config.lock 不再阻断后续 git 操作 |  |
-| Capability | 归类为 | macOS 文件事件饱和时设置文件外部变更回退轮询检测 |  |
-| Capability | 归类为 | 恢复的 -p 会话工具全部来自 MCP 时不再报 defer_loading 错误 |  |
-| Capability | 归类为 | 大 diff 与长 transcript 终端渲染更快、卡顿帧更少 |  |
-| Capability | 归类为 | Hook 运行时 spinner 显示耗时，Esc 可取消等待 SessionStart 钩子的提示 |  |
-| Capability | 归类为 | 动态工作流遇到用量限制暂停，额度恢复后自动继续受影响代理 |  |
-| Capability | 归类为 | 网络抖动导致 Remote Control 初始化失败时少留空 claude.ai 会话 |  |
-| Capability | 归类为 | worktree 隔离子代理首次读文件不再二次加载项目 CLAUDE.md 及其导入 |  |
-| Capability | 归类为 | 后台任务等待审批时不再被显示为已完成 |  |
-| Capability | 归类为 | 全屏下点击折叠行词间空白只选中行、不展开 |  |
-| Capability | 归类为 | 超长文件名附件不再无法送达云端会话 |  |
-| Capability | 归类为 | 发送快捷键把技能自身 shell 命令转入后台而非结束命令 |  |
-| Capability | 归类为 | 域名安全检查被限流时 WebFetch 错误提示模型不要循环重试 |  |
-| Capability | 归类为 | 插件安装拒绝 git 仓库或文件夹作为 npm 来源，依赖仅取自 registry 包 |  |
-| Capability | 归类为 | claude-api 技能的 Managed Agents 示例创建限制网络的环境 |  |
-| Capability | 归类为 | 制品读取结果说明页面可访问者与所有者 Share 菜单能力 |  |
-| Capability | 归类为 | 已有编辑权限的共享制品就地更新，不再另发副本 |  |
-| Capability | 归类为 | 后台代理等待自身后台任务时不再误报无活跃后台工作 |  |
-| Capability | 归类为 | /schedule 保存例程提示时保留消息角色 |  |
-| Capability | 归类为 | 非交互会话 fast mode 受组织托管策略关闭时明确提示 |  |
-| Capability | 归类为 | Cowork / claude.ai 云端会话读取队友制品不再误判为网络关闭 |  |
-| Capability | 归类为 | 无独立 git 仓库的插件/市场目录不再取外层仓库版本 |  |
-| Capability | 归类为 | 替非当前用户撰写的文档/消息面向目标受众并在回复顶部标明 |  |
-| Capability | 归类为 | Qwen Function Calling Tool-Calling Capability |  |
-| RepositoryArtifact | 归类为 | QwenLM/Qwen-Agent 官方仓库 |  |
-| CodingAgent | 归类为 | Qwen Code CLI（开源编程代理终端） |  |
-| APISurface | 归类为 | DashScope OpenAI-Compatible Chat Completions Endpoint |  |
-| Surface | 归类为 | 2.1.331 Short-terminal folder trust prompt: fewer rows and launch prompt keeps path visible |  |
-| Surface | 归类为 | 2.1.331 VS Code long-chat responsiveness: typing, large writes, permission prompts and send freeze reduced |  |
-| Surface | 归类为 | 2.1.331 VS Code chat start, history open and restart recovery faster on slow or antivirus-scanned disks |  |
-| Surface | 归类为 | 2.1.331 VS Code reopened-conversation diffs appear faster; non-working diff menu entries removed |  |
-| Surface | 归类为 | 2.1.331 VS Code /bug fullscreen keeps Yes and No answers visible behind a long report in short windows |  |
-| PermissionBoundary | 归类为 | 2.1.331 Team pooled group budget: Ask-your-admin limit request no longer raises own limit or falsely reports sent |  |
-| Surface | 归类为 | 2.1.331 VS Code fixes: raw selected-code tags, Manual mode flash, slash menu highlight, sign-in image, Accept/Reject blink |  |
-| Capability | 归类为 | 2.1.331 Voice dictation reports connection lost or unable to connect instead of no-speech-recognized |  |
-| Surface | 归类为 | 2.1.331 VS Code layout fixes: wide tables/long paths, error close button, Add MCP form, plugin pictures theme |  |
-| Session | 归类为 | 2.1.331 VS Code Rewind dialog: later prompts and message box no longer cover it; focus does not jump Never mind to Rewind |  |
-| Tool | 归类为 | 2.1.331 @ menu shows search-pending state; large-workspace partial search reports it instead of No files found |  |
-| Session | 归类为 | 2.1.331 VS Code message queued behind a queued /clear is no longer lost |  |
-| Surface | 归类为 | 2.1.331 VS Code shortcuts Ctrl+1/Alt+1/Ctrl+Space no longer answer an open dialog and trigger Rewind restore or branch switch |  |
-| Tool | 归类为 | 2.1.331 VS Code selected lines no longer stay attached to the next message after the file tab closes |  |
-| Tool | 归类为 | 2.1.331 VS Code Alt+K @app.ts#5-10 line range sends selected lines, not whole file or first 2,000 lines |  |
-| Surface | 归类为 | 2.1.331 VS Code quick double click no longer presses a late-appearing button/row or starts a second compaction |  |
-| SecurityBoundary | 归类为 | 2.1.331 Proposed diffs no longer show or save garbled non-ASCII text when files.encoding is not UTF-8 |  |
-| SecurityBoundary | 归类为 | 2.1.331 Approved edits/writes save right-to-left marks as real characters, not literal U+200F escapes on Hebrew/Arabic/Persian lines |  |
-| Capability | 归类为 | 2.1.330 Recurring scheduled tasks and /loop run up to 30 days instead of 7 while their session keeps running; pre-release tasks keep 7-day end |  |
-| Session | 归类为 | 2.1.330 Rewind no longer restores an older file version when queued prompts or stacked skills run together after a file-changing turn |  |
-| Capability | 归类为 | 2.1.330 /stats counts new activity in the local time zone instead of UTC days |  |
-| CIIntegration | 归类为 | 2.1.330 Self-hosted runner: tool calls behind a permission prompt no longer vanish with no result when a new runner takes over, telemetry off |  |
-| CIIntegration | 归类为 | 2.1.330 Self-hosted runner: a 403 such as an IP allowlist is logged with the server reason first, not as a bad secret or token |  |
-| Surface | 归类为 | 2.1.330 VS Code holding Enter on /rewind or double-click Remove/Delete no longer removes a memory, MCP server or plugin marketplace without confirmation |  |
-| Tool | 归类为 | 2.1.330 VS Code whole-line selections count one fewer in the selection chip, @-mentions and reported range; file links keep the last range line |  |
-| Surface | 归类为 | 2.1.330 VS Code dialogs no longer close and lose typed text when a selection is dragged past their edge |  |
-| Tool | 归类为 | 2.1.330 VS Code advisor calls no longer show Unsupported content type |  |
-| Surface | 归类为 | 2.1.330 VS Code Edit Notebook Cell long lines, narrow-panel permission rules, question card marks and post-trust menu chat shift fixed |  |
-| Capability | 归类为 | 2.1.331 Code Mode 终端会话支持 Bedrock、Agent Platform、Foundry 与 AWS Claude Platform |  |
-| Capability | 归类为 | 网关 OIDC groups_jsonpath 从对象列表匹配项读取用户组 |  |
-| Capability | 归类为 | tap-mode 口述 15 秒无词或 2 分钟上限自动停止提示 |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 请求代理后端未压缩响应 |  |
-| Capability | 归类为 | CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME 按主机名转交 IdP 登录 |  |
-| Capability | 归类为 | llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段 |  |
-| Capability | 归类为 | 插件清单 optionalDependencies：依赖插件可独立禁用或卸载 |  |
-| Capability | 归类为 | 无头定时运行首分钟 PushNotification 误报终端活跃修复 |  |
-| Capability | 归类为 | /install-github-app 无仓库跳过步骤与 Esc 返回重复勾选工作流修复 |  |
-| Capability | 归类为 | VS Code 笔记本单元格菜单 Add Cell to Chat 附带输出或错误 |  |
-| PermissionBoundary | 归类为 | Enterprise Admin Console 托管组织登录后应用组织设置 |  |
-| Capability | 归类为 | easel 内置 Mod：按需与 MCP 指标结果绘制图表 |  |
-| Capability | 归类为 | CLAUDE_CODE_FULL_SIGN_IN_LINK=1 打印完整登录链接 |  |
-| Capability | 归类为 | 自托管 runner --start-dir / SELF_HOSTED_RUNNER_START_DIR 指定起始目录 |  |
-| Capability | 归类为 | 云端与 runner 会话：插件市场仓库不属于会话允许范围时给出提示 |  |
-| Capability | 归类为 | plugin install --json 结果新增 commandPrinted 与 commandFailed 字段 |  |
-| Capability | 归类为 | runner /metrics：工单发出到注册耗时 order_to_registered_seconds |  |
-| Capability | 归类为 | runner /metrics：工单发出到首个会话耗时 order_to_first_session_seconds |  |
-| Session | 归类为 | 超长会话压缩后冻结数分钟修复 |  |
-| Capability | 归类为 | WebFetch 部分页面冻结数分钟或返回空结果修复 |  |
-| Capability | 归类为 | ExitWorktree 与退出对话框不再删除其他会话正在使用的 worktree |  |
-| PermissionBoundary | 归类为 | 多进程并发保存用户设置不再丢失变更 |  |
-| Session | 归类为 | --continue/--resume 最后消息时间戳缺失或非法时打开空会话修复 |  |
-| Capability | 归类为 | MCP 工具输入 schema 过多导致 JSON schema 非法与会话文件膨胀修复 |  |
-| Capability | 归类为 | @提及未附加 claude.ai 连接器与插件服务器 MCP 资源修复 |  |
-| Capability | 归类为 | 子代理声明的 MCP 服务器在其一结束即被关闭修复 |  |
-| Capability | 归类为 | Chrome 短暂断连后保持未连接状态修复 |  |
-| Session | 归类为 | 循环/定时任务与会话保持运行时最长 30 天生命周期 |  |
-| Capability | 归类为 | /stats 按本地时区而非 UTC 统计新活动 |  |
-| Capability | 归类为 | Grep 模式含换行且未开 multiline 时报无匹配改为报告被拒模式 |  |
-| Capability | 归类为 | 带 BOM 的 Jupyter 笔记本被 Read/NotebookEdit 判为非法 JSON 修复 |  |
-| Session | 归类为 | 运行中的 Monitor 直到结束前保留早前对话于内存 |  |
-| Capability | 归类为 | VS Code /fork 在最后一条回复之后分叉会话 |  |
-| Capability | 归类为 | 口述文本超过 10,000 字符不再丢失 |  |
-| Plugin | 归类为 | 插件下载失败时 ~/.claude/plugins/cache 临时目录不再堆积 |  |
-| Session | 归类为 | Code Mode 慢命令转后台且脚本空输出、后台命令时限可见性 |  |
-| Capability | 归类为 | 停止含未读子代理报告的后台代理时 Ctrl+C 不再误开新回合 |  |
-| Capability | 归类为 | MCP 提示词/资源刷新的瞬时错误不再清空服务器斜杠命令与资源 |  |
-| Capability | 归类为 | 回合异步上下文外发出的 OTel 日志事件补回交互 span 追踪上下文 |  |
-| MemoryFile | 归类为 | 记忆文件 frontmatter 值在内联 # 处不再被静默截断 |  |
-| Capability | 归类为 | 多条累计 message_delta 帧的会话成本与 token 遥测不再重复计数 |  |
-| Capability | 归类为 | advisor 思考期间不再误报 check your network 网络警告 |  |
-| HookEvent | 归类为 | Hook stdout JSON 未过 schema 校验时 exit code 2 按文档阻塞 |  |
-| CIIntegration | 归类为 | 无合并基准的仓库 UltraReview 改为评审全部已跟踪文件 |  |
-| Capability | 归类为 | shell-config 路径为目录时 claude update / doctor 与 /status 诊断不再静默挂起 |  |
-| Capability | 归类为 | 长会话 OAuth 令牌轮换后功能标志不再陈旧 |  |
-| Plugin | 归类为 | --settings CLI 标志启用的插件不再加载失败（v2.1.181 回归） |  |
-| Surface | 归类为 | agent-view 会话中 /install-github-app 与 /mcp 设置菜单仅在无终端后台会话被拒 |  |
-| Tool | 归类为 | Windows PowerShell 5.1 的 > 与 >> 不再写出其他工具无法按 UTF-8 读取的 UTF-16LE 文件 |  |
-| Session | 归类为 | 后台守护进程关闭时不再删除继任者的控制套接字 |  |
-| Session | 归类为 | ← 或 /background 停放且空闲的后台会话不再无限期保留守护进程与工作进程 |  |
-| Session | 归类为 | 后台服务空闲后已完成后台会话可经 claude rm 或代理视图移除 |  |
-| Session | 归类为 | 非 Git 文件夹派发的后台会话可从代理视图删除 |  |
-| Session | 归类为 | 会话存储存在不可读文件夹时，重开停止的后台会话不再丢失已保存对话 |  |
-| Channel | 归类为 | 未显式启用 Remote Control 的会话不再触发 session ready 推送通知 |  |
-| PermissionBoundary | 归类为 | claude rc 在主目录的工作区信任错误说明信任从不保存并建议项目目录运行 |  |
-| HookEvent | 归类为 | 单段 dir/** 的 hook if 条件只匹配 <cwd>/dir；任意深度用 **/dir/** |  |
-| PermissionBoundary | 归类为 | 使用 -m/--magic-file 或 -f/--files-from 的 file 命令需权限而非自动按只读放行 |  |
-| Capability | 归类为 | 陈旧连接错误后关闭保活连接池，重试打开全新套接字 |  |
-| HookEvent | 归类为 | 会话作为 fork 启动时 SessionStart hook 报告 source 为 fork 而非 resume |  |
-| PermissionBoundary | 归类为 | Approvals 策略与 GitHub 分支规则交互：required reviews、CODEOWNERS、merge queue 与放宽策略的权限 |  |
-| CIIntegration | 归类为 | Claude Approvals 排障流程：检查未出现、线程解决后仍不通过、策略文件被拒与分类器无答案 |  |
-| IntegrationArtifact | 归类为 | Claude apps 网关 AWS 参考架构：内部 ALB、ECS Fargate/EKS、ECR、私有子网 RDS PostgreSQL、Secrets Manager 与 Bedrock IAM 角色 |  |
-| IntegrationArtifact | 归类为 | Claude apps 网关 Google Cloud 参考架构：Cloud Run（linux/amd64）、Artifact Registry、Cloud SQL PostgreSQL、服务账号 IAM 与 Private Services Access |  |
-| Capability | 归类为 | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 |  |
-| PermissionBoundary | 归类为 | Auto mode 服务端分类器资格：网关透传 beta 头与 safeguards、保留 safeguard_results；不可用时关闭服务端分类器请求 |  |
-| ModelService | 归类为 | Claude Models on Google Cloud（Anthropic managed）：经 Google Cloud 项目访问的托管 Claude API，ADC/服务账号、roles/claude.user、workspace ID 与 Marketplace 计费 |  |
-| CIIntegration | 归类为 | Code Review 排障：check-run 标题进度、跳过/超时/预算拒绝、缺失内联 findings 与 REVIEW.md/仓库设置问题 |  |
-| CodingAgent | 归类为 | PR Steward 未启动排障：draft/fork/bot/无写权限/禁用标记/并发 watch、Manual 或 Off 设置与排除账号、评论原因分类及 auto-fix 不可用 |  |
-| Capability | 归类为 | 安装与登录排障诊断：网络连通性、PATH、冲突安装、目录权限与二进制可执行性；安装脚本返回 HTML 错误类别 |  |
-| Capability | 归类为 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 |  |
-| HookEvent | 归类为 | PreSkillShellCommand hook event (2.1.332) |  |
-| Session | 归类为 | ~/.claude.json concurrent save corruption false report (2.1.332) |  |
-| Tool | 归类为 | @-mentioned file over 2,000 lines size notice (2.1.332) |  |
-| IntegrationArtifact | 归类为 | Standalone Claude Design README loaded-files list preserved (2.1.332) |  |
-| Session | 归类为 | Paused Code Mode workflow resume waits on background work (2.1.332) |  |
-| AgentSDK | 归类为 | Code Mode subagent stalled after script over 10 minutes (2.1.332) |  |
-| Surface | 归类为 | VS Code background command/agent/workflow/monitor finish idle notice (2.1.332) |  |
-| Surface | 归类为 | VS Code spinnerVerbs user and managed settings honored (2.1.332) |  |
-| SecurityBoundary | 归类为 | VS Code NTFS fork, memory save and project output style fix (2.1.332) |  |
-| HookEvent | 归类为 | /ide auto-connect and subagent clear/compact/rewind question Yes-first order (2.1.331) |  |
-| HookEvent | 归类为 | Stop and SubagentStop hooks wait for transcript last reply (2.1.331) |  |
-| PermissionBoundary | 归类为 | Agent(model:*) subagent model permission rule follow-up message block (2.1.331) |  |
-| HookEvent | 归类为 | PermissionRequest hooks preserve Skill(name:*) allow rules outside local settings (2.1.331) |  |
-| SecurityBoundary | 归类为 | Windows registry non-ASCII managed settings startup refusal fix (2.1.331) |  |
-| SecurityBoundary | 归类为 | Sandboxed Bash command start failure on full temp disk (2.1.331) |  |
-| PermissionBoundary | 归类为 | Empty or BOM settings.json no invalid-JSON model switch error (2.1.331) |  |
-| Plugin | 归类为 | Manage Plugins loads when startup slow or blocked plugin present (2.1.331) |  |
-| SecurityBoundary | 归类为 | deniedMcpServers name entry hides only named claude.ai connector (2.1.330) |  |
-| ModelService | 归类为 | Model-setting skills keep subagents, forks and compaction on session model (2.1.330) |  |
-| CIIntegration | 归类为 | Self-hosted runner spawn-runner hook concurrency per orchestrator (2.1.330) |  |
-| CIIntegration | 归类为 | Self-hosted runner Bash skips unneeded file diff in transcript (2.1.330) |  |
-| CIIntegration | 归类为 | Checkout hook exit 108 stops session start without other runners (2.1.330) |  |
-| HookEvent | 归类为 | Prompt hooks accept haiku/sonnet model aliases in model field (2.1.330) |  |
-| Session | 归类为 | Gateway terminal subagent progress summaries written from short notes (2.1.330) |  |
-| Channel | 归类为 | claude.ai connectors sharing server URL no longer dropped by name (2.1.330) |  |
-| Plugin | 归类为 | Concurrent claude plugin commands no longer drop installed plugins (2.1.330) |  |
-| Protocol | 归类为 | Plugin MCP servers listed separately from built-in in /mcp (2.1.330) |  |
-| MemoryFile | 归类为 | CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) |  |
-| Session | 归类为 | claude daemon logs exits in git repo without log file (2.1.330) |  |
-| HookEvent | 归类为 | PreSkillShellCommand hook on 2.1.331 and older opens start dialog when named in settings (2.1.332) |  |
-| Capability | 归类为 | Always deliver option added to prompt for held messages from other sessions (2.1.332) |  |
-| Surface | 归类为 | Footer line persists while flagged message keeps session on a different model until /model pick (2.1.332) |  |
-| Capability | 归类为 | OpenTelemetry assistant_response event for SendUserMessage/Cowork message tool text when logging on (2.1.332) |  |
-| Surface | 归类为 | VS Code/Desktop Code tab warns when part of a session could not be saved, with /compact save guidance (2.1.332) |  |
-| Surface | 归类为 | Resumed session earlier-messages notice added in VS Code/Desktop Code tab (2.1.332) |  |
-| Surface | 归类为 | More proposed-diff close notifications; split copy of answered diff stops diff notifications (2.1.332) |  |
-| Plugin | 归类为 | Installed version shown in Manage plugins rows (2.1.332) |  |
-| PermissionMode | 归类为 | Bedrock/Mantle/Agent Platform/Foundry sessions start in auto mode if no mode set; disableAutoMode disable stops it (2.1.332) |  |
-| ModelService | 归类为 | Microsoft Foundry default model moved to Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL (2.1.332) |  |
-| ModelService | 归类为 | --model default and Default pick step to older unavailable model; auto mode steps only to an available model (2.1.332) |  |
-| CIIntegration | 归类为 | Built-in gh api (REST only) for Anthropic-managed git sessions on macOS/Linux without GitHub CLI (2.1.331) |  |
-| Protocol | 归类为 | MCP connector tool call no longer runs twice or fails until restart when server changes MCP protocol version (2.1.331) |  |
-| HookEvent | 归类为 | SessionStart hooks from synced plugins now run in new cloud sessions (2.1.331) |  |
-| HookEvent | 归类为 | N hooks ran summary and debug matched-hooks count exclude internal callbacks (2.1.331) |  |
-| Session | 归类为 | Cloud/Remote Control file upload waiting 35 seconds after finishing just past 30-second timeout (2.1.331) |  |
-| Skill | 归类为 | Repositories added mid-session in cloud/SDK sessions load skills, plugins and CLAUDE.md after directory change (2.1.331) |  |
-| Session | 归类为 | PNG/JPEG/WebP over 8000 pixels per side from remote session sent as scaled-down copy (2.1.331) |  |
-| Session | 归类为 | Claude apps messages with 17-20 attached files no longer deliver only first 16 (2.1.331) |  |
-| Protocol | 归类为 | Headless session MCP server not marked needing auth after one refused call when later calls succeed (2.1.331) |  |
-| Session | 归类为 | Remote Control claude remote-control sessions on macOS no longer stop mid-turn at idle sleep (2.1.331) |  |
-| Surface | 归类为 | Windows interactive claude with piped/redirected input reports why Raw mode unsupported and exits; use -p (2.1.331) |  |
-| ModelService | 归类为 | Bedrock/Vertex/Mantle availability checks under skip auth send same Authorization header as real requests with repeated ANTHROPIC_CUSTOM_HEADERS (2.1.331) |  |
-| Plugin | 归类为 | Plugin marketplace errors state plainly why ignored or refused and what to do (2.1.331) |  |
-| Plugin | 归类为 | Plugin listings note uninstalled dependencies; updating retries an unfinished install (2.1.331) |  |
-| ModelService | 归类为 | Claude apps gateway error names unavailable model ID rejected by Bedrock; gateway log records sent ID (2.1.331) |  |
-| Tool | 归类为 | SDK message with priority now no longer cancels running web fetch or web search; it keeps loading in background (2.1.330) |  |
-| Session | 归类为 | Cloud/Remote Control file upload failing on timeout, network error or 502/503/504 retried once (2.1.330) |  |
-| Session | 归类为 | Claude notes a temporarily unsendable file can be asked for again in a few minutes (2.1.330) |  |
-| Protocol | 归类为 | MCP and other tool permission prompts show tool call between dashed lines matching file edit prompts (2.1.330) |  |
-| Protocol | 归类为 | Headless MCP startup retries a remote server whose first connect fails transiently without waiting for slowest server (2.1.330) |  |
-| Session | 归类为 | Large files sent from remote session stream from disk instead of memory; over-limit file refused with server limit named (2.1.330) |  |
-| Capability | 归类为 | Foreground subagents no longer miss TaskCreate/Get/Update/List and TodoWrite when enabled (2.1.330) |  |
-| Session | 归类为 | /compact, /clear, /rewind typed in background agent or teammate transcript name target in dialog before acting (2.1.330) |  |
-| Session | 归类为 | Background jobs no longer show done while waiting for approval (2.1.330) |  |
-| Session | 归类为 | Commit attribution reminder no longer re-sent inside tool output when model fallback lasts one turn (2.1.330) |  |
-| Session | 归类为 | Files with very long names attached to a cloud session now reach it (2.1.330) |  |
-| Session | 归类为 | Cloud session creation and /remote-env no longer read only newest 20 of account environments (2.1.330) |  |
-| Session | 归类为 | Remote Control marks message read when Claude starts on it; queued message lost on terminal quit arrives next resume (2.1.330) |  |
-| Plugin | 归类为 | Plugin install refused when ids differ only in ., -, @ or case; avoids placing into installed plugin cache/data folder (2.1.330) |  |
-| HookEvent | 归类为 | Hooks and SDK permission callbacks see missing or outdated plan on ExitPlanMode when plan written in same response (2.1.330) |  |
-| SDKImplementation | 归类为 | ADK Python SDK (`google-adk`) |  |
-| SDKImplementation | 归类为 | ADK TypeScript SDK (`@google/adk`) |  |
-| SDKImplementation | 归类为 | ADK Go SDK (`google.golang.org/adk`) |  |
-| SDKImplementation | 归类为 | ADK Java SDK (`com.google.adk:google-adk`) |  |
-| Tool | 归类为 | Gemini CLI read_many_files multi-file read tool |  |
-| Capability | 归类为 | ADK built-in agent evaluation |  |
-| ModelService | 归类为 | Gemini 3 Flash model family |  |
-| ModelService | 归类为 | Gemini 3.1 Pro model family |  |
-| Session | 归类为 | Repeated auto-compaction failure no longer ends turn on Prompt-is-too-long (2.1.332) |  |
-| Protocol | 归类为 | SSE MCP servers recover after event stream cut; no manual reconnect hang (2.1.332) |  |
-| Surface | 归类为 | Fullscreen footer right-hand label no longer wraps and shifts selected text (2.1.332) |  |
-| Tool | 归类为 | @-mentioned file over 2,000 lines reports size and read guidance instead of being dropped (2.1.332) |  |
-| Tool | 归类为 | Grep -o empty-match, multiline empty line and non-UTF-8 line-number fixes (2.1.332) |  |
-| Surface | 归类为 | Pasted image-name links/relative paths no longer appear late and swallow Enter (2.1.332) |  |
-| Session | 归类为 | VS Code /rewind no longer stuck on Checking code changes when process hung at start (2.1.332) |  |
-| Surface | 归类为 | VS Code warns before sending very large selection/attachment; names oversized part (2.1.331) |  |
-| Tool | 归类为 | VS Code 'Add Cell to Chat' attaches notebook cell with outputs or error (2.1.331) |  |
-| Skill | 归类为 | VS Code 'Fix with Claude Code' quick fix for errors, warnings and failed tests (2.1.331) |  |
-| PermissionBoundary | 归类为 | Permission cards show only Yes/No under allowManagedPermissionRulesOnly (2.1.331) |  |
-| Surface | 归类为 | @ file menu lists open editor-tab files first, most recently used on top (2.1.331) |  |
-| Protocol | 归类为 | MCP tool calls no longer hang up to 30 minutes on malformed local/WebSocket replies (2.1.331) |  |
-| Surface | 归类为 | Hold-to-talk dictation no longer stops early or loses words while Code is busy (2.1.331) |  |
-| Protocol | 归类为 | Custom API endpoint tool call without name fails cleanly; session continues (2.1.331) |  |
-| Tool | 归类为 | @file#10-12 line-range mention attaches selected lines, not the whole file (2.1.331) |  |
-| Session | 归类为 | Forked conversation no longer overwrites original plan file; uncopyable plan warns (2.1.331) |  |
-| Tool | 归类为 | VS Code /workflows opens the agent map of running workflows (2.1.330) |  |
-| PermissionBoundary | 归类为 | claudeCode.escapeStopsClaude setting disables Escape stopping Claude (2.1.330) |  |
-| Surface | 归类为 | claudeCode.pinPrompt setting lets message scroll away instead of staying pinned (2.1.330) |  |
-| Surface | 归类为 | claudeCode.contextUsageThreshold sets when context indicator shows (2.1.330) |  |
-| PermissionBoundary | 归类为 | deniedMcpServers name entry hides only the named connector; URL denies all at URL (2.1.330) |  |
-| IntegrationArtifact | 归类为 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) |  |
-| Product | 归类为 | UltraReview Team/Enterprise cost confirmation shows remaining monthly spend limit (2.1.330) |  |
-| Tool | 归类为 | BOM-saved Jupyter notebooks no longer flagged invalid JSON by Read and NotebookEdit (2.1.330) |  |
-| Tool | 归类为 | Read page range no longer shows both halves of a scanned two-page spread on each page (2.1.330) |  |
-| Tool | 归类为 | Mermaid diagrams in HTML artifacts keep line breaks and class stereotypes (2.1.330) |  |
-| Capability | 归类为 | Agents SDK · Runner（代理运行编排器） |  |
-| Tool | 归类为 | OpenAI Web Search Tool（托管网页搜索） |  |
-| Tool | 归类为 | OpenAI File Search Tool（向量库文件检索） |  |
-| Tool | 归类为 | OpenAI Code Interpreter Tool（沙箱代码执行） |  |
-| Tool | 归类为 | OpenAI Computer Use Tool（计算机操作代理工具） |  |
-| Session | 归类为 | Responses API · conversationId（服务端对话资源） |  |
-| Session | 归类为 | Responses API · previousResponseId（响应链续接原语） |  |
-| RepositoryArtifact | 归类为 | openai/openai-agents-python 官方代码仓库 |  |
-| Capability | 归类为 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH`：OTel 内容属性最大长度（含截断标记） |  |
-| Capability | 归类为 | `CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS`：待导出 OTel span 刷写超时（毫秒） |  |
-| Capability | 归类为 | `CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS`：动态 OTel 请求头刷新防抖间隔（毫秒） |  |
-| Capability | 归类为 | `CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS`：退出时 OTel 导出器收尾超时（毫秒） |  |
-| Capability | 归类为 | `CLAUDE_CODE_PLUGIN_DIR_WATCH`：Mod 文件变更后是否自动重载开关 |  |
-| Capability | 归类为 | `CLAUDE_CODE_SUBAGENT_HISTORY`：`/tasks` 重开已结束子代理历史行开关 |  |
-| Capability | 归类为 | `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`：主对话外请求（子代理等）提示缓存 TTL（`5m`/`1h`） |  |
-| Capability | 归类为 | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关 |  |
-| Capability | 归类为 | `CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关 |  |
-| Capability | 归类为 | Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330） |  |
-| RepositoryArtifact | 归类为 | QwenLM/qwen-code Official GitHub Repository |  |
-| ModelService | 归类为 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) |  |
-| RepositoryArtifact | 归类为 | QwenLM/Qwen3-Coder Official GitHub Repository |  |
-| PermissionBoundary | 归类为 | Approved file-path rule escapes gitignore pattern characters so it matches the literal path |  |
-| MemoryFile | 归类为 | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project |  |
-| Surface | 归类为 | VS Code Slash commands 对话框：展示每个 Skill 的来源、token 估算与开关状态，可点击切换 |  |
-| Capability | 归类为 | VS Code 粘贴文本标记：超过 800 字符或含 2 个以上换行的粘贴内容被标记，便于 Claude 区分粘贴与手工输入 |  |
-| Capability | 归类为 | VS Code “Open in New Tab” 在当前编辑器组旁打开 Claude，而不是排在最后一个编辑器组之后 |  |
-| Capability | 归类为 | VS Code Python 扩展挂起激活时，Claude Code 60 秒后在无 Python 环境下启动，不再永久阻塞 |  |
-| PermissionBoundary | 归类为 | VS Code 计划审批卡片在可用时首选项为 “Yes, and use auto mode”，与终端一致 |  |
-| Capability | 归类为 | VS Code 会话列表在归档或取消归档后，方向键导航不再中断 |  |
-| Capability | 归类为 | VS Code 重新打开会话后，粘贴标记行不再残留在用户自己的消息中 |  |
-| Capability | 归类为 | Claude Code on the web：Admin Routines 开关归入 Admin settings → Capabilities → Remote sessions，管理页提供链接 |  |
-| Capability | 归类为 | 云会话内 GitHub Enterprise Server 仓库的 gh 与 GitHub API 调用约八小时后失败；令牌现在自动续期 |  |
-| Capability | 归类为 | 已存在会话的定时 Routine 在计划运行前一刻被编辑时，不再沿用旧提示与旧名称运行 |  |
-| SecurityBoundary | 归类为 | 云会话记录中指向工作目录之外的文件链接不再加载空白文件卡片，改为禁用并说明原因 |  |
-| PermissionBoundary | 归类为 | 自动模式下，过期未应答或被新消息取代的审批提示不再被记为用户拒绝，工具调用可重试 |  |
-| Capability | 归类为 | Claude App 中查看云会话时，Claude 把留给用户的文件保存到应用可打开的位置 |  |
-| Capability | 归类为 | 组织管理员关闭 GitHub 后，自托管环境启动会话不再显示空仓库选择器 |  |
-| Channel | 归类为 | Slack：访客加入或最后一名访客离开时，在频道内给出 Restrict / Channel only guest 设置下响应方式变化的提示 |  |
-| Channel | 归类为 | 此前在加入 Enterprise Grid 前连接的 Slack 工作区中，定时 Routine 静默失败；该问题已修复 |  |
-| Channel | 归类为 | Slack 文件扫描短时故障不再要求重新上传文件；现在重试扫描，并在扫描器不可用时告知 |  |
-| Channel | 归类为 | Slack 回复中以 +、- 或 * 开头的项目符号不再渲染为空 bullet 加嵌套项；字符保留为单一 bullet |  |
-| Channel | 归类为 | 云环境安装脚本失败的 Slack 通知不再是泛化的“mention me to retry”；现在命名脚本并要求先修复 |  |
-| Capability | 归类为 | /tasks 视图纳入定时任务、/loop 唤醒、会话目标与会话分叉 |  |
-| Capability | 归类为 | /mcp 服务器页 “Server message” 行展示远程 HTTP MCP 的 JSON-RPC 拒绝错误 |  |
-| Capability | 归类为 | /status “Marketplace auto-update” 行列出无自动更新的托管市场及原因 |  |
-| Capability | 归类为 | Code Mode 允许在 OTel 事件与指标开启时启用；代码每次工具调用发送事件，tracing 仍关闭 |  |
-| HookEvent | 归类为 | 托管设置中 Hooks 加载失败时，对话与 Claude Desktop 等非交互宿主给出警告 |  |
-| Capability | 归类为 | 自托管 runner：同一 owner/name 的第二主机名克隆归入 _repos/clones/<host>/ 目录 |  |
-| Capability | 归类为 | /tasks 头部与页脚后台计数合并为一个数字，覆盖 Shell、Monitor、MCP 调用、代理、工作流与定时任务 |  |
-| HookEvent | 归类为 | Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell |  |
-| Capability | 归类为 | CLAUDE_CODE_DEBUG_LOG_LEVEL 调试日志级别环境变量 |  |
-| Capability | 归类为 | CLAUDE_CODE_DROP_UNAVAILABLE_DEFERRED_TOOL 丢弃不可用延迟工具调用 |  |
-| Capability | 归类为 | CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS SessionEnd Hook 超时预算（毫秒） |  |
-| Capability | 归类为 | CLAUDE_CODE_GIT_BASH_PATH Git Bash 路径环境变量 |  |
-| PermissionBoundary | 归类为 | CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS 关闭 permission_prompt 通知 Hook |  |
-| Capability | 归类为 | CLAUDE_CODE_REMOTE 远程 Web 环境标记变量 |  |
-| Session | 归类为 | CLAUDE_CODE_BRIDGE_SESSION_ID Remote Control 桥接会话 ID |  |
-| Capability | 归类为 | OTEL_METRICS_INCLUDE_ENTRYPOINT 指标事件纳入会话入口点 |  |
-| Capability | 归类为 | OTEL_METRICS_INCLUDE_VERSION 指标事件纳入 Claude Code 版本 |  |
-| Session | 归类为 | CLAUDE_CODE_SESSION_ID 子进程会话 ID |  |
-| Session | 归类为 | CLAUDE_CODE_REMOTE_SESSION_ID 云端会话远程会话 ID |  |
-| Capability | 归类为 | CLAUDE_PID Claude Code 自身进程号（子进程可见） |  |
-| Capability | 归类为 | CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS WebFetch 缓存存活毫秒数 |  |
-| Capability | 归类为 | CLAUDE_CODE_SEND_FEEDBACK 关闭 Claude 草拟反馈开关 |  |
-| Capability | 归类为 | --allowed-tools（--allowedTools）免提示工具清单 |  |
-| Capability | 归类为 | --disallowed-tools（--disallowedTools）拒绝工具清单 |  |
-| Session | 归类为 | Resume crash fix: malformed system message or memory-saved notice without file list no longer crashes session resume |  |
-| Session | 归类为 | Damaged cached message list is rebuilt instead of exiting with unrecoverable interface error |  |
-| Session | 归类为 | Resume crash fixed: saved transcript stop hook summary lacks a well-formed hook list |  |
-| Session | 归类为 | Headless resume (`claude -p --resume`, SDK, VS Code reload) saves cost and usage totals at exit instead of restarting at zero |  |
-| Session | 归类为 | Resumed sessions no longer resend earlier turns in changed form after resume |  |
-| Session | 归类为 | Session resumed after a restart during a pending permission prompt keeps the same history instead of sending a divergent one |  |
-| Session | 归类为 | Resume after a tool-call ending turn: Claude sees the call and outcome is unknown; manual resume adds no hidden Continue message |  |
-| Session | 归类为 | Sessions whose earlier advisor result the API can no longer read repair their history once instead of failing every turn and losing reasoning repeatedly |  |
-| Session | 归类为 | Resuming a very large session no longer restores only its last few messages |  |
-| Session | 归类为 | Resume with unfinished background agents, shells or workflows starts no model turn on its own before input |  |
-| Session | 归类为 | Messages to a finishing headless/SDK subagent are no longer silently lost |  |
-| Session | 归类为 | A finished subagent report is retained after the launching conversation compacts before the report is read |  |
-| Tool | 归类为 | Background subagents can use the LSP tool when an LSP plugin is active |  |
-| Session | 归类为 | Background shell tasks no longer report benign non-zero exits (e.g. grep no matches) as failures |  |
-| Session | 归类为 | A sub-agent progress summary is no longer replaced by a runaway multi-paragraph reply |  |
-| Session | 归类为 | A still-running background command (watch task, dev server) is not started a second copy after compaction |  |
-| SecurityBoundary | 归类为 | Background sessions (`claude --bg`, `claude agents`) run git, hooks and plugins despite an environment variable containing a NUL character |  |
-| Session | 归类为 | Ctrl+C exits in two presses while background subagents run, instead of needing three or four |  |
-| Session | 归类为 | Background agent notifications no longer claim the agent has no live background work while it still waits on its own background task and would resume |  |
-| Protocol | 归类为 | The same MCP server is not connected twice when a plugin/connector and a configured server spell the URL differently in host case, default port or trailing slash |  |
-| Protocol | 归类为 | An MCP server re-added under the same name after `claude mcp remove` reconnects instead of still showing as needing authentication |  |
-| Protocol | 归类为 | Tool search returns a match when Claude selects an MCP tool by its bare name instead of the full `mcp__server__tool` name |  |
-| Protocol | 归类为 | A tight loop of `list_changed` notifications no longer causes sustained high CPU and repeated tool-list requests |  |
-| Capability | 归类为 | Tool input validation errors list every invalid parameter instead of naming only an unknown, missing or mistyped one |  |
-| Tool | 归类为 | Artifact publishes with a version label longer than 60 characters: the label is shortened instead of failing |  |
-| Tool | 归类为 | Rate-limited artifact publishes tell Claude nothing was was published and when to send the same publish again, instead of telling it to stop retrying |  |
-| SecurityBoundary | 归类为 | The Artifact tool no longer disappears when the organization policy cannot be loaded behind a web proxy; Claude is told what blocks it |  |
-| PermissionBoundary | 归类为 | Auto mode no longer stops for approval when the Artifact tool uploads a file attached to the chat in a cloud or Remote Control session |  |
-| Tool | 归类为 | Artifacts attached with `/artifacts` no longer disappear from the session after `--resume` |  |
-| Tool | 归类为 | Background sessions (`claude --bg`, `claude agents`) watch artifacts they publish for republishes made elsewhere |  |
-| Plugin | 归类为 | `installed_plugins.json` holding a record under an invalid plugin id loads again instead of showing no plugins |  |
-| Plugin | 归类为 | Plugins that declare no version are restored to the installed record, not silently refreshed to the source's newest commit when cached files are missing |  |
-| Plugin | 归类为 | `claude plugin update` no longer clears a recorded commit and moves a plugin to version `unknown` when the official marketplace snapshot file is a link or too large |  |
-| Plugin | 归类为 | Plugin uninstall keeps saved options and secrets when the installed list could not be read after removal; it stops and names the file if the settings file still enables the plugin |  |
-| Plugin | 归类为 | A plugin or marketplace directory with no git repository of its own no longer takes its version from an enclosing git repository such as a git-managed `~/.claude` |  |
-| Plugin | 归类为 | `known_marketplaces.json` does not record a marketplace as refreshed when the remote was unreachable and `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE` kept the existing clone |  |
-| Surface | 归类为 | The `/plugin` Errors tab shows a confirmation after its last error is resolved |  |
-| Plugin | 归类为 | Pressing Enter again while a plugin uninstall or update runs does not start a second uninstall or update of the same plugin |  |
-| Plugin | 归类为 | A held `y` does not add a marketplace the instant the `Add marketplace?` question appears, before it can be read |  |
-| Skill | 归类为 | Skills synced from claude.ai move to recoverable trash when the organization turns Skills off; they stay available after the setting change before removal |  |
-| Skill | 归类为 | Skills synced from claude.ai do not stay on disk indefinitely after sign-out; copies not refreshed within `cleanupPeriodDays` move to recoverable trash at next launch |  |
-| PermissionBoundary | 归类为 | Bash permission rules with a mid-pattern `:*` work from every settings source instead of being skipped in settings files while `--allowedTools` honors them |  |
-| SecurityBoundary | 归类为 | Managed `sandbox` settings no longer ignore an entire block when one nested value is invalid; the invalid value fails closed and the rest applies |  |
-| PermissionBoundary | 归类为 | Managed boolean lock keys such as `disableClaudeAiConnectors` or `allowManagedPermissionRulesOnly` apply even when their value is mistyped; startup names the key |  |
-| PermissionBoundary | 归类为 | Managed `permissions`, `autoMode`, `worktree` and `attribution` settings still apply the rest of the block when one nested value is invalid |  |
-| PermissionBoundary | 归类为 | A permission rule containing a NUL byte expands into a wildcard match no longer; such a rule matches nothing |  |
-| PermissionBoundary | 归类为 | Worktree-isolated sessions refuse Bash commands with certain nested shell expansions instead of accepting them |  |
-| SecurityBoundary | 归类为 | Claude's edits to its own auto-memory notes are no longer blocked as sensitive-file writes when Claude Code starts in a git repository subdirectory |  |
-| SecurityBoundary | 归类为 | Artifact database writes distinguish a viewer's private `data/users/` subtree; an added `view` level exists on `as_level` |  |
-| Capability | 归类为 | Claude apps gateway warns at startup when a managed policy's `availableModels` is empty, or leaves out the startup model without setting `model` or `enforceAvailableModels` |  |
-| Capability | 归类为 | Gateway sign-in rate-limit errors: `/login` explains the refusal and the gateway log names the limit hit and the setting to change |  |
-| IntegrationArtifact | 归类为 | Gateway boot retries the first Postgres connection up to three times before exiting, so a database reachable a few seconds late does not fail boot |  |
-| IntegrationArtifact | 归类为 | An unhandled gateway rejection no longer occurs when Postgres drops a connection during a spend check |  |
-| IntegrationArtifact | 归类为 | The gateway lets in-flight requests finish for up to 25 seconds on SIGTERM (`CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS`) before exiting |  |
-| SecurityBoundary | 归类为 | 401/403 errors on Bedrock, Vertex, Foundry and gateway 403s name the credential to refresh or point to the gateway administrator instead of telling the user to run `/login` |  |
-| Capability | 归类为 | `/logout` for Claude apps gateway sign-ins also ends the session on gateways that advertise token revocation |  |
-| IntegrationArtifact | 归类为 | Self-hosted runner host config over 64 MiB no longer silently loses all host config; `--host-config-snapshot disk\|memory` selects the snapshot mode |  |
-| SecurityBoundary | 归类为 | Self-hosted runner sessions do not fail authentication after a long overload during which the access token was rotated |  |
-| HookEvent | 归类为 | PermissionRequest hooks fire in `--print` mode instead of being skipped |  |
-| Capability | 归类为 | Policy-helper warnings print on headless (`-p`) runs instead of being suppressed |  |
-| Tool | 归类为 | WebFetch error for localhost and other dotless hostnames explains why the URL is refused and suggests curl |  |
-| PermissionBoundary | 归类为 | `sandbox.excludedCommands` exempts every part of a compound Bash command only when every part matches; a single matching part no longer exempts the whole command |  |
-| Tool | 归类为 | The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files |  |
-| SecurityBoundary | 归类为 | The PowerShell tool blocks `cmd /c rd`, `rmdir`, `del` or `erase` that would delete drive roots or the home folder, which Remove-Item refuses |  |
-| Capability | 归类为 | `claude mcp add`, `add-json` and `remove` no longer report success when the user or local config file could not be written, e.g. inside a sandbox |  |
-| APISurface | 归类为 | Gemini Interactions API |  |
-| ModelService | 归类为 | Gemini 3.5 Flash model family |  |
-| ModelService | 归类为 | Gemini 3.5 Flash-Lite model family |  |
-| RepositoryArtifact | 归类为 | openai/openai-agents-js 官方代码仓库 |  |
-| Session | 归类为 | Assistants API · Thread（助手与用户的对话线程） |  |
-| Session | 归类为 | Assistants API · Run（线程上的助手执行任务） |  |
-| Product | 归类为 | OpenAI Codex Cloud（云端隔离沙箱代理任务） |  |
-| ModelService | 归类为 | Vertex fast mode：global/us/eu 区域快速模式，被 Vertex 拒绝时回退标准速度 |  |
-| Capability | 归类为 | Jupyter notebook 单元格重跑提示：VS Code 等集成终端在读取/编辑 notebook 后一次性提示 |  |
-| Capability | 归类为 | 终端提示建议：Tab 接受下一条建议；promptSuggestionEnabled=false 关闭 |  |
-| APISurface | 归类为 | MCP 面板登录重定向 URL 粘贴字段（SSH/WSL/容器窗口） |  |
-| PermissionMode | 归类为 | 沙箱 Bash 默认走常规权限流程；sandbox.autoAllowBashIfSandboxed=true 免提示 |  |
-| PermissionBoundary | 归类为 | 定时任务与 /loop 运行声明 allowed-tools 或 hooks 的技能前先询问；Skill(name) 加入 allow 可无人值守 |  |
-| SecurityBoundary | 归类为 | 沙箱拒绝向附加目录的 .claude 设置/技能/代理/命令/Hook 写入（与启动目录一致） |  |
-| SecurityBoundary | 归类为 | 隔离工作树会话/代理拒绝 git bisect run、git maintenance register\|start 与 scalar 初始化命令 |  |
-| Plugin | 归类为 | 插件 MCP 包（.mcpb/.dxt）解包到插件目录而非 .mcpb-cache，支持只读插件文件夹加载 |  |
-| Plugin | 归类为 | 托管设置声明的远程市场插件经 prependPlugins/appendPlugins 计入组织；pluginDigests 弃用忽略 |  |
-| Plugin | 归类为 | 插件加载跳过并由 claude plugin validate 报告插件文件夹内部分不安全路径与链接 |  |
-| PluginSkill | 归类为 | 嵌套技能加载：--plugin-dir 插件的 .claude/skills 不从其上层启动的会话加载，须在插件目录启动 |  |
-| SecurityBoundary | 归类为 | EnterWorktree 拒绝经项目内符号链接的 WorktreeCreate Hook 路径；Hook 需输出真实路径 |  |
-| Session | 归类为 | tmux/iTerm2 队友与代理视图新建会话从会话文件夹启动，而非上次 cd 目录 |  |
-| Session | 归类为 | 后台 MCP 任务问题按 Esc“稍后回答”：不发送服务器，问题留在 /tasks |  |
-| Capability | 归类为 | CLAUDE_CODE_MAX_CONTEXT_TOKENS 同时约束 claude- 开头未识别模型 ID（如网关 claude-sonnet-latest）的上下文窗口 |  |
-| Capability | 归类为 | /cost、$.session.usage()、--max-budget-usd 与成本/令牌指标计入 Mod 的 $.model.complete 与 $.model.classify 调用 |  |
-| SecurityBoundary | 归类为 | 沙箱自启动程序（如网络桥）运行时不带登录令牌与 API 密钥环境变量 |  |
-| SecurityBoundary | 归类为 | ripgrep、本地 git 命令与沙箱运行时辅助程序运行时不带 mTLS 客户端密钥口令 |  |
-| Session | 归类为 | /resume 与 /teleport 在已连会话带分享链接时先断开；无法核对时同样先断开，再用 /remote-control 重连 |  |
-| PermissionBoundary | 归类为 | Web、云定时任务与 Cowork 云会话在 sandbox.failIfUnavailable 下仍可启动：托管容器无命令沙箱 |  |
-| SecurityBoundary | 归类为 | 云/自托管会话连接上的设置、权限规则、Hook 或状态请求减少返回或被拒绝；会话内适用规则不变 |  |
-| Session | 归类为 | claude -p 无缓存账户数据时先等待该数据再发首个请求，干净环境首跑可晚几秒启动 |  |
-| MemoryFile | 归类为 | 临时草稿文件夹提示：需保留的文件应移出可清空的临时 scratchpad 目录 |  |
-| Plugin | 归类为 | 市场引用接受分支/标签上任意提交的完整 ID 钉选；旧版本客户端无法克隆此类钉选则停止加载 |  |
-| IntegrationArtifact | 归类为 | 仅设 ALL_PROXY 时插件市场与下载经 CONNECT 隧道；拒绝 CONNECT 的代理会使它们失败 |  |
-| PermissionBoundary | 归类为 | 容器内挂载的 worktree/子模块上，.claude/settings.local.json 允许规则仅在文件夹受信后生效 |  |
-| SecurityBoundary | 归类为 | 自托管 Runner 拒绝会话文件夹或仓库路径为符号链接的会话（checkout Hook 的 checkout 除外） |  |
-| SecurityBoundary | 归类为 | 账户邮箱检查拒绝把自身邮箱作为脚本命令、文件写入、Web Fetch 与 MCP 调用中的客户端身份 |  |
-| Session | 归类为 | MCP 任务等待用户答复时告知 Claude，并可指向 /tasks 列表 |  |
-| Capability | 归类为 | claude remote-control 自行停止退出码 4（单会话仍 0）；无法注册退出 69，供服务管理器重启 |  |
-| ModelService | 归类为 | Vertex fast mode：global、us、eu 区域快速模式，Vertex 拒绝时回退标准速度 |  |
-| Capability | 归类为 | /schedule 对新增云定时任务附带未请求连接器给出警告，并附移除方法 |  |
-| SecurityBoundary | 归类为 | Web 或 Shell 工具调用向网络发送账户邮箱前先询问的检查 |  |
-| HookEvent | 归类为 | Agent SDK Hook 回调 onFailure: "block"：回调失败时阻断动作，而非放行运行 |  |
-| Capability | 归类为 | Claude Desktop Code 标签：组织远程托管设置未加载/加载完成各有一条提示 |  |
-| PermissionBoundary | 归类为 | 自动模式对子代理工具调用检查无答复时在主视图给出提示（此前主视图无内容） |  |
-| Capability | 归类为 | OTel 指标、事件与 span 增加 anthropic.plan、anthropic.seat_type、anthropic.provider、anthropic.custom_base_url 属性 |  |
-| APISurface | 归类为 | 网关管理员成本报告 API：GET /v1/organizations/analytics/cost，按日期区间、开发者、日期或 IdP 组读取历史花费 |  |
-| SecurityBoundary | 归类为 | 网关每日记录各开发者 IdP 组（admin: 权限集），按 admin.identity_retention_days 保留，供成本报告分组 |  |
-| Session | 归类为 | CLAUDE_CODE_DISABLE_NESTED_SESSION_ID：Runner 上置 1 后 claude -p 复用外层会话 ID 与记录（旧版行为） |  |
-| IntegrationArtifact | 归类为 | 云会话链接卡片：MCP 服务器请求访问的链接可打开或拒绝，不再被忽略 |  |
-| Capability | 归类为 | 退出时可跳过插件监控的“后台任务运行中”提示 |  |
-| Skill | 归类为 | 内置插件编写技能在自制 Mod 可用后一次性提供，帮助分享该 Mod |  |
-| IntegrationArtifact | 归类为 | Slack 新粘贴制品链接显示带 Open 按钮的简洁卡片，在 Claude 中打开制品，而非侧边面板 |  |
-| SecurityBoundary | 归类为 | Microsoft Foundry Azure 凭证无法加载时提示检查/刷新，错误归类为 cloud_credential_error |  |
-| Capability | 归类为 | /design-sync 预先说明设计系统已迁移到 Claude，并在构建前停止，而非上传时才失败 |  |
-| Capability | 归类为 | 必需 Claude apps 网关不可达的启动错误指向网络而非登录，并说明网关 TLS 证书无法验证的情形 |  |
-| Session | 归类为 | 退出时“Resume this session with”提示在 --resume 前列出启动标志（如 --chrome --debug）以便重复 |  |
-| IntegrationArtifact | 归类为 | Runner 遇到非 501/529 的 5xx 后下次轮询新建连接，而非复用失败连接；会话与 Runner 各自适用 |  |
-| Capability | 归类为 | 应用未设分支名时：长名保留 “(fork)” 后缀；claude remote-control 中 “Name (fork)” 的分支为 “Name (fork 2)” |  |
-| Capability | 归类为 | Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model) |  |
-| APISurface | 归类为 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
-| HookEvent | 归类为 | asyncRewake hook with missing script reported once instead of repeated wake notifications |  |
-| Tool | 归类为 | Tool heartbeats reach SDK hosts while the model response stream stalls with no incoming data |  |
-| SecurityBoundary | 归类为 | Bedrock Guardrails block arriving mid-response no longer ends the turn with an API error when the reply began with thinking |  |
-| PermissionBoundary | 归类为 | Dangerous rm keeps its always-ask safeguard when the command also redirects output to a ~ or wildcard path |  |
-| Capability | 归类为 | Commit attribution reminder is no longer delivered inside a tool result after a compaction |  |
-| Capability | 归类为 | Artifact results suggest publishing in the same step as writing or editing the page |  |
-| Capability | 归类为 | BMP, HEIC, HEIF, AVIF and TIFF pictures show a preview where Claude Code can convert them |  |
-| SecurityBoundary | 归类为 | MCP OAuth mishandling fixed: denied consent no longer forces a new registration; redirect-URI reuse and concurrent write no longer delete a valid registration or keep a mismatched one |  |
-| Capability | 归类为 | Prompt cache is no longer partially invalidated on the turn after a response cut off at the output-token limit and automatically resumed |  |
-| Capability | 归类为 | Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse |  |
-| Surface | 归类为 | Terminal key regressions fixed: kitty F1/F2/F4, st Delete, rxvt Alt-arrows, WezTerm Shift-punctuation |  |
-| Surface | 归类为 | Terminal replies to capability queries no longer appear as stray text at startup |  |
-| Surface | 归类为 | Top or bottom transcript rows no longer go blank in fullscreen after resizing the terminal |  |
-| PermissionBoundary | 归类为 | Deny or ask permission rule starting with ! applies only within its own settings source; a bare ! negation is ignored |  |
-| PermissionBoundary | 归类为 | Attribution reminder no longer overrides a CLAUDE.md or memory rule against commit and pull-request attribution; managed-setting lines still apply |  |
-| Capability | 归类为 | Prompt suggestions are no longer dropped for Japanese, Chinese, Thai and other languages written without spaces between words |  |
-| Session | 归类为 | An interrupted failed turn older than the max-age limit is not rerun on resume |  |
-| Tool | 归类为 | /feedback and /bug prefilled GitHub issue excludes recent error messages; the confirmation screen lists them as part of the report |  |
-| MemoryContext | 归类为 | A memory directory chosen by repository settings outside the working directory is not loaded, recalled, indexed or used by memory extraction |  |
-| Session | 归类为 | Saved scheduled tasks no longer run in the wrong session after scheduled_tasks.json is copied into another folder such as a new worktree |  |
-| HookEvent | 归类为 | mcp_tool hooks on blocking events wait for the MCP server to connect, up to the MCP connect timeout |  |
-| Session | 归类为 | Conversations no longer fail every turn with a role 'system' must precede an 'assistant' message API error |  |
-| Capability | 归类为 | /status shows the apiKeyHelper failure that its own error banner told you to check |  |
-| SecurityBoundary | 归类为 | allowManagedMcpServersOnly, deniedMcpServers and disableClaudeAiConnectors set via MDM or managed-settings.json are no longer ignored when server-managed settings are also present |  |
-| PermissionBoundary | 归类为 | Bash commands the permission checker cannot fully analyzed no longer skip the prompt under blockReadsOutsideWorkingDirectories; a subshell hiding a dangerous rm in bypass mode is fixed |  |
-| PermissionBoundary | 归类为 | macOS Read no longer refuses a dragged-in screenshot, or any file reported under a second path, with symlink resolution changed after permission was checked |  |
-| Session | 归类为 | /tui no longer refuses to restart because an agent-team teammate finished its work and is no longer shown in the agents panel |  |
-| PermissionBoundary | 归类为 | permissions.blockWritesOutsideWorkingDirectories: Write/Edit/NotebookEdit refuse paths outside working directories in every permission mode |  |
-| ModelService | 归类为 | Claude apps gateway upstream optional IdP groups list: only listed developers are routed to that upstream, including on failover |  |
-| ModelService | 归类为 | Gateway Bedrock upstream guardrail_trace logs which guardrail filter fired, without the matched text |  |
-| Session | 归类为 | Idle compaction in VS Code and Claude Desktop Code tab: a 200K+ token idle conversation is summarized and the summary reused on the next message after cache expiry |  |
-| Session | 归类为 | Cloud sessions Scheduled tasks page: Include completed button shows finished one-off tasks when they are the only hidden rows |  |
-| Session | 归类为 | Long headless/SDK turns with many subagents: parent session no longer retains each subagent's tool results until the turn ends |  |
-| Session | 归类为 | --resume speed and memory use improved on damaged transcript files |  |
-| CIIntegration | 归类为 | /ultrareview checks workspace trust before running git, matching the claude ultrareview CLI behavior |  |
-| Capability | 归类为 | FORCE_HYPERLINK=false (also no/off) turns terminal hyperlinks off instead of on |  |
-| Tool | 归类为 | Monitor tool and plugin monitors run on Bedrock, Vertex and Foundry, and with telemetry/nonessential traffic disabled; long foreground sleeps blocked there too |  |
-| PermissionBoundary | 归类为 | Cloud sessions and Remote Control permissions added to Enterprise custom roles; Owners control per-role access |  |
-| Protocol | 归类为 | MCP tool call timing out in a non-interactive session with unanswered elicitation now tells Claude no answer came and not to repeat the call |  |
-| Session | 归类为 | Non-interactive sessions (-p, Agent SDK) use less memory during compaction when the transcript file is very large |  |
-| SecurityBoundary | 归类为 | Linux /sandbox warning names Ubuntu AppArmor restriction on user namespaces and how to lift it when it blocks bubblewrap |  |
-| CIIntegration | 归类为 | ultrareview requires workspace trust: terminal prompts or refuses; scripts pass --trust-workspace; CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK=1 opts out |  |
-| PermissionBoundary | 归类为 | Dangerous rm/rmdir prompt in bypass permissions mode on Desktop and VS Code denies the command at once with a rewrite hint so unattended sessions continue |  |
-| IntegrationArtifact | 归类为 | Worktree creation and reuse no longer fetch git objects on demand, in ordinary clones and partial clones with a Bash sandbox configured |  |
-| HookEvent | 归类为 | Hook module nested too deep to load now reports the file name instead of a bare stack-overflow message |  |
-| Product | 归类为 | Self-hosted runner: sessions moved to a new runner expose the interrupted tool call marked outcome unknown |  |
-| Protocol | 归类为 | Fixed sandboxed commands and auto-accepted edits modifying the MCP config file passed with --mcp-config |  |
-| Skill | 归类为 | /claude-api api-version moves generated Claude API code to API version 2026-10-21 |  |
-| Capability | 归类为 | claude_code.safety_event OpenTelemetry event emitted for each tool call stopped, prompted or sent back by a permission rule, auto mode, safety check, hook or sandbox |  |
-| CIIntegration | 归类为 | Code Review @claude review stop (also off and pause) ends an always-on review subscription on a pull request without starting a new review |  |
-| Tool | 归类为 | WebSearch budget exhausted notice also instructs Claude not to query search engines through a browser or computer use |  |
-| Product | 归类为 | Self-hosted runner: checkout hooks stop after 30 minutes by default and fail session setup; raise --checkout-hook-timeout-min or set it to 0 for longer |  |
-| Capability | 归类为 | Recovery from unparseable tool calls: Claude Code retries the call up to twice before ending the turn with an error |  |
-| Capability | 归类为 | CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS lets unattended retry mode notice a usage limit lifted before its reset |  |
-| HookEvent | 归类为 | VS Code startup-hooks spinner status with screen-reader announcement shown while SessionStart or Setup hooks run |  |
-| CIIntegration | 归类为 | Code Review re-reviews no longer open with LGTM while earlier blocking findings are still open |  |
-| Protocol | 归类为 | MCP consent dialogs improved so an Enter meant for the prompt is less likely to be taken as Accept |  |
-| Channel | 归类为 | Remote Control spawn-mode messages: pressing w reports the mode is saved for the folder; a later remote-control start notes where the saved mode came from |  |
-| HookEvent | 归类为 | Mod tool.check answer decider: "person" allows only the permission dialog or a host callback to approve; the ask is refused with the mod's reason when nobody can be asked |  |
-| HookEvent | 归类为 | Mod tool.check event exposes e.isReadOnly, set when the tool call is read-only |  |
-| Capability | 归类为 | /auto-mode-setup guided setup reads the project and recent sessions to teach auto mode about the environment; also available on Bedrock, Vertex, Foundry, gateway and telemetry-disabled sessions |  |
-| Skill | 归类为 | /claude-api managed-agents-secure compares a Managed Agents agent's settings with Anthropic's published security guide without changing anything |  |
-| Session | 归类为 | Compaction summary in the transcript view (Ctrl+O) adds the names of tools called earlier |  |
-| CIIntegration | 归类为 | Code Review review levels: Owners choose Quick, Standard (default) or Deep for the organization, and can set a level per repository |  |
-| HookEvent | 归类为 | Mod settings.read hooks receive each settings layer and rewrite the merged settings, so a managed mod can make an organization setting a ceiling, including cleanupPeriodDays |  |
-| Capability | 归类为 | CLAUDE_CODE_AUTO_MODE_MODEL chooses the model for the client-side auto mode classifier; it does not change the server-side auto mode model |  |
-| Session | 归类为 | /config Idle compaction row toggles idle compaction on or off; post-compaction notices explain how to turn it off |  |
-| PermissionMode | 归类为 | claude -p and Agent SDK sessions with no permission mode start in default mode on third-party providers, with telemetry off or on a fresh install; --permission-mode auto keeps auto |  |
-| Session | 归类为 | Fork subagents (subagent_type: fork) on by default in claude -p, Agent SDK, desktop app and VS Code; CLAUDE_CODE_FORK_SUBAGENT=0 turns them off; claude mcp serve never offers them |  |
-| HookEvent | 归类为 | Prompt and agent hooks run at most 12 of one event concurrently; the rest wait their turn |  |
-| Channel | 归类为 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels |  |
-| Capability | 归类为 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS ends an unattended retry request at a usage limit that resets too far away instead of waiting |  |
-| Capability | 归类为 | OpenTelemetry tool_decision events add classifier_verdict and permission_mode so auto mode classifier decisions can be distinguished from permission rules |  |
-| HookEvent | 归类为 | Mod Input rows add a multiline terminal text field: Enter submits; Shift+Enter or a backslash before Enter starts a new line |  |
-| ModelService | 归类为 | Switching to a smaller-context model: a conversation too long for the new model is summarized by the previous model first |  |
-| Session | 归类为 | Long-running subagent rendering: its progress trail updates incrementally instead of being reprocessed in full on every render |  |
-| Capability | 归类为 | Declined-but-not-run tool calls were counted as done in the claude.ai chat summary |  |
-| Product | 归类为 | Remote Control session shows idle while /compact runs in Desktop, VS Code or Agent SDK |  |
-| Tool | 归类为 | Web search API errors when allowed or blocked domain lists are empty or contain duplicates |  |
-| Surface | 归类为 | Background command, agent, workflow or monitor finishing while Claude is idle shows no chat notice |  |
-| Surface | 归类为 | Menu opened above banners shifts the chat; long-session tool-call count collapses to listed count |  |
-| Product | 归类为 | Windows checks registry managed settings before upgrade; HKLM policy outranks managed-settings.json |  |
-| Surface | 归类为 | Proposed diff saves only after click or typed focus on the right side; refused save notifies |  |
-| Surface | 归类为 | Claude tab ignores Enter and shows a notice when its Find box has lost keyboard focus |  |
-| Surface | 归类为 | Screen reader mode typing speed improves, most of all in long sessions |  |
-| Tool | 归类为 | First Bash command start-up speed improves on Windows machines with no custom shell start-up files |  |
-| Plugin | 归类为 | Plugin auto-update notice names newly installed dependency plugins separately from updated plugins |  |
-| Capability | 归类为 | Console sign-in link shown by /login and claude auth login --console is much shorter |  |
-| Tool | 归类为 | Artifact list marks web pages so Claude is less likely to open one with the Claude Docs connector |  |
-| CIIntegration | 归类为 | install-github-app skips the repository step after setup warnings; Esc does not go back from workflow list and sign-in |  |
-| Capability | 归类为 | Narrow-window one-line tool result ellipsis, Auto mode Markdown stars, and forked-skill duplicated hook reason fixed |  |
-| Surface | 归类为 | /diff hides key hints and misses git add -N files in 24 to 26-row windows with no commits |  |
-| Surface | 归类为 | First-run theme list shows too few themes in short windows; tall screens such as /usage garble there |  |
-| Session | 归类为 | /compact and auto-compact sometimes lose part of the conversation summary when it quotes certain XML tags |  |
-| Capability | 归类为 | Permission rule on the Agent tool drops its queued message to a subagent that had already ended |  |
-| Product | 归类为 | Remote Control message sometimes shows above the reply that was finishing when it was sent |  |
-| Session | 归类为 | Cloud sessions retry once when a reply went silent while Claude was still thinking; long-reply timeouts elsewhere |  |
-| Capability | 归类为 | Code Mode resumed with --resume or --continue in another permission mode loses thinking and prompt cache |  |
-| Surface | 归类为 | Windows /desktop downloads the older Claude Desktop installer; update still asked when an older install folder remains |  |
-| Plugin | 归类为 | plugin install and marketplace add hang with no output when managed settings need an approval that cannot be asked |  |
-| Capability | 归类为 | Code Mode loses the middle of a long script output; Claude now gets a path to the uncut text |  |
-| Session | 归类为 | Possible Windows crash fixed when the machine is almost out of memory |  |
-| Session | 归类为 | CLI freezes on some replies; quoted text sometimes goes missing or shows twice |  |
-| Product | 归类为 | Windows Remote Control clients show no steps for a new subagent |  |
-| Session | 归类为 | First prompt after a two-minute sleep waits three minutes on a dead connection on Linux and WSL |  |
-| Tool | 归类为 | Bash waits seconds and shows no file diff for the rest of the session in slow repos with large ignored folders |  |
-| Tool | 归类为 | Windows Bash stays slower for the session after Git Bash took 10 to 60 seconds to start with no custom files |  |
-| HookEvent | 归类为 | Text and images added when approving a permission prompt are dropped when the approved command or tool then fails |  |
-| Surface | 归类为 | Rest of typed text is lost when a plan arrives in fullscreen mode |  |
-| Capability | 归类为 | Task dependencies and metadata are lost when several task updates run at the same time |  |
-| Session | 归类为 | Incomplete backups of ~/.claude.json are kept and displace good ones when the disk is full |  |
-| Capability | 归类为 | Code Mode ignores an MCP tool's request to end the turn from a script in auto and bypass permissions modes |  |
-| Capability | 归类为 | Code Mode auto mode drops earlier thinking and rewrites the prompt cache when a mod adds a note after a skill loads |  |
-| Capability | 归类为 | Code Mode does not restore a file a script had read after Esc and /compact |  |
-| Capability | 归类为 | /context undercounts system tools in Code Mode before Claude's first reply |  |
-| Session | 归类为 | Claude still waits for a background agent that was stopped just as it finished, in app or SDK sessions |  |
-| Session | 归类为 | Background sessions sometimes wake in their previous permission mode after approving a plan |  |
-| Product | 归类为 | Note about background agents ended by a Stop from phone or web shows in the terminal as if typed by you |  |
-| Product | 归类为 | Mobile apps hide Diff and pull request buttons, or show a stopped session as working, after turning Remote Control on mid-conversation |  |
-| HookEvent | 归类为 | Environment variables written by a SessionStart hook are lost with claude -p --continue |  |
-| Capability | 归类为 | claude -p exits 0 with no message when its output goes to a file on a full disk; it now prints an error and exits 1 |  |
-| ModelService | 归类为 | System prompt keeps the earlier model's instructions when the model changes after /context but before the first message |  |
-| Tool | 归类为 | Esc does not end an LSP tool call that is waiting for a slow or stuck language server |  |
-| Surface | 归类为 | VS Code diff tabs: approval-waiting subagent tabs keep order; later edit no longer cancels an earlier one |  |
-| Surface | 归类为 | VS Code: @-mention helper process no longer lingers per tab when no browser is connected |  |
-| Capability | 归类为 | trust dialog showing where a folder's hooks are declared |  |
-| Capability | 归类为 | non-interactive host warning when managed-settings hooks fail to load |  |
-| Capability | 归类为 | /tasks lists scheduled tasks, /loop wakeups, goals and conversation forks |  |
-| Capability | 归类为 | /mcp server page Server message row showing remote HTTP MCP JSON-RPC error |  |
-| Capability | 归类为 | /status Marketplace auto-update row naming managed marketplaces without auto-update |  |
-| Capability | 归类为 | Code Mode can run while OpenTelemetry events and metrics are enabled |  |
-| Capability | 归类为 | VS Code line after declining trust prompt with Review trust to reopen it |  |
-| Capability | 归类为 | /code-review with no target reviews whole branch against default branch |  |
-| Capability | 归类为 | auto mode runs git status less often to reduce wait in large repositories |  |
-| Capability | 归类为 | Exit and stop tasks ends session scheduled tasks so they do not rerun on resume |  |
-| SecurityBoundary | 归类为 | gateway startup notice that access_control.allow_cidrs empty must not be publicly exposed |  |
-| Capability | 归类为 | auto mode for Opus 4.6 and Sonnet 4.6 on Bedrock, Agent Platform, Foundry and gateway |  |
-| HookEvent | 归类为 | mcp_tool hook supports onFailure: block so a failing hook blocks the action |  |
-| Capability | 归类为 | /status and claude doctor warn when OpenTelemetry exporter has no endpoint |  |
-| Capability | 归类为 | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME stops deferred tool call resume in -p sessions |  |
-| CIIntegration | 归类为 | self-hosted runner --repository-folder names session repository folder at capacity 1 |  |
-| CIIntegration | 归类为 | self-hosted runner orchestrator --hook-label passes session labels to spawn-runner hook |  |
-| CIIntegration | 归类为 | claude --environment --metadata key=value labels a session for spawn-runner hook |  |
-| Capability | 归类为 | claude mcp add-json <name> - reads server JSON from stdin to keep tokens off CLI |  |
-| Capability | 归类为 | /status lists broken agent, skill, command, style files, keybinding errors, unavailable sandbox and unmatched hook matchers |  |
-| Capability | 归类为 | /config notes when other settings override a row |  |
-| SecurityBoundary | 归类为 | gateway hint header x-claude-code-managed-settings-checksum when managed settings enable hint headers |  |
-| Capability | 归类为 | attributionProject setting names session billing group for gateways with admin.billing_group_tag |  |
-| Capability | 归类为 | VS Code Explorer right-click Add to Chat @-mentions selected files and folders |  |
-| Capability | 归类为 | ExitWorktree asks before removing a worktree that may hold unsaved work |  |
-| Capability | 归类为 | claude mcp add --scope project stops instead of overwriting .mcp.json without mcpServers key |  |
-| SecurityBoundary | 归类为 | permission prompt arrow keys stop at No instead of wrapping around |  |
-| SecurityBoundary | 归类为 | blockReadsOutsideWorkingDirectories asks or denies more Bash commands outside working directories |  |
-| Capability | 归类为 | self-hosted-runner --push-outcome-on-release 发布时推送会话结果开关 |  |
-| Capability | 归类为 | self-hosted-runner --startup-timeout-min 启动挂起超时分钟数 |  |
-| Capability | 归类为 | runner Linux pkill --ignore-ancestors 进程树隔离边界 |  |
-| Capability | 归类为 | runner last_poll_age_seconds 轮询年龄遥测字段 |  |
-| Tool | 归类为 | MCP/网页 application/octet-stream 附件不再另存为 .bin |  |
-| Capability | 归类为 | /code-review 按 PR 编号经 gh pr diff 评审目标拉取请求 |  |
-| RepositoryArtifact | 归类为 | google-gemini/gemini-cli official GitHub repository |  |
-| Plugin | 归类为 | Gemini CLI extension package (prompts, MCP servers, custom commands) |  |
-| Skill | 归类为 | Gemini CLI custom command (reusable prompt shortcut, project or user scope) |  |
-| Capability | 归类为 | Gemini CLI token caching optimization |  |
-| Session | 归类为 | Gemini CLI terminal REPL session |  |
-| Surface | 归类为 | Gemini CLI IDE companion extension surface |  |
-| MemoryFile | 归类为 | Gemini CLI Memport @-import processor for GEMINI.md |  |
-| Surface | 归类为 | VS Code proposed diff close leaves edit unapplied notification |  |
+| class:Product | 归类为 | Claude Code CLI |  |
+| class:Product | 归类为 | Claude Code IDE / Desktop / Web Surfaces |  |
+| class:AgentSDK | 归类为 | Claude Agent SDK (Python wrapper) |  |
+| class:AgentSDK | 归类为 | Claude Agent SDK (TypeScript) |  |
+| class:ClientSDK | 归类为 | Anthropic Client SDK (Python / TypeScript) |  |
+| class:Protocol | 归类为 | Model Context Protocol (MCP) |  |
+| class:SDKImplementation | 归类为 | MCP TypeScript SDK |  |
+| class:SDKImplementation | 归类为 | MCP Python SDK |  |
+| class:CIIntegration | 归类为 | anthropics/claude-code-action |  |
+| class:ModelService | 归类为 | Claude Model / Managed Model Channel |  |
+| class:Capability | 归类为 | 代码库理解与搜索 |  |
+| class:Capability | 归类为 | 跨文件修改 |  |
+| class:Capability | 归类为 | Git 分支、提交与 PR 协作 |  |
+| class:Capability | 归类为 | 子代理编排 |  |
+| class:Capability | 归类为 | MCP 外部工具与上下文接入 |  |
+| class:Capability | 归类为 | Skills、Hooks、Memory 与插件 |  |
+| class:SecurityBoundary | 归类为 | 许可证与商用条款边界 |  |
+| class:SecurityBoundary | 归类为 | 权限与沙箱边界 |  |
+| class:SecurityBoundary | 归类为 | 网络与外部服务边界 |  |
+| class:SecurityBoundary | 归类为 | 商标与品牌边界 |  |
+| class:RepositoryArtifact | 归类为 | anthropics/claude-code public repository |  |
+| class:RepositoryArtifact | 归类为 | @anthropic-ai/claude-code npm package |  |
+| class:Capability | 归类为 | CLAUDE.md / AGENTS.md 项目指令记忆 |  |
+| class:Capability | 归类为 | Auto Memory 自动记忆 |  |
+| class:Capability | 归类为 | 会话记录与上下文衔接 |  |
+| class:Capability | 归类为 | 压缩、清理与上下文窗口管理 |  |
+| class:Capability | 归类为 | 文件读取工具 Read |  |
+| class:Capability | 归类为 | 文件编辑工具 Edit / Write / NotebookEdit |  |
+| class:Capability | 归类为 | Shell 执行 Bash / PowerShell / Monitor |  |
+| class:Capability | 归类为 | 文件搜索 Glob / Grep |  |
+| class:Capability | 归类为 | WebFetch / WebSearch |  |
+| class:Capability | 归类为 | Agent / SendMessage / ListAgents |  |
+| class:Capability | 归类为 | MCP 资源与工具调用 |  |
+| class:Capability | 归类为 | 计划模式与 Worktree 工具 |  |
+| class:Capability | 归类为 | Skill / Plugin 检索与执行 |  |
+| class:Capability | 归类为 | 定时、通知与反馈工具 |  |
+| class:Capability | 归类为 | Hooks 生命周期钩子 |  |
+| class:Surface | 归类为 | 终端 CLI 形态 |  |
+| class:Surface | 归类为 | VS Code / Cursor 扩展 |  |
+| class:Surface | 归类为 | JetBrains IDE 插件 |  |
+| class:Surface | 归类为 | 桌面应用 |  |
+| class:Surface | 归类为 | Web 浏览器形态 |  |
+| class:Session | 归类为 | 本地 transcript 会话记录 |  |
+| class:Session | 归类为 | 会话恢复 Resume/Continue |  |
+| class:Session | 归类为 | 会话分支 Branch / Fork |  |
+| class:Session | 归类为 | 上下文压缩 Compact |  |
+| class:Session | 归类为 | 上下文清理 Clear |  |
+| class:PermissionMode | 归类为 | 手动审批模式 Manual |  |
+| class:PermissionMode | 归类为 | 自动分类模式 Auto |  |
+| class:PermissionMode | 归类为 | 计划模式 Plan |  |
+| class:PermissionMode | 归类为 | 绕过权限 BypassPermissions |  |
+| class:HookEvent | 归类为 | SessionStart / Setup |  |
+| class:HookEvent | 归类为 | UserPromptSubmit / UserPromptExpansion |  |
+| class:HookEvent | 归类为 | PreToolUse |  |
+| class:HookEvent | 归类为 | PostToolUse / PostToolUseFailure / PostToolBatch |  |
+| class:HookEvent | 归类为 | PermissionRequest / PermissionDenied |  |
+| class:HookEvent | 归类为 | FileChanged |  |
+| class:HookEvent | 归类为 | PreSkillShellCommand |  |
+| class:Skill | 归类为 | 可复用技能工作流 |  |
+| class:Plugin | 归类为 | 插件打包单元 |  |
+| class:MemoryFile | 归类为 | AGENTS.md 指令文件 |  |
+| class:MemoryFile | 归类为 | CLAUDE.local.md 本地私有指令 |  |
+| class:MemoryFile | 归类为 | Auto Memory 主题文件 |  |
+| class:Tool | 归类为 | Artifact 制品发布工具 |  |
+| class:Tool | 归类为 | AskUserQuestion 提问工具 |  |
+| class:Tool | 归类为 | LSP 语言服务器工具 |  |
+| class:Tool | 归类为 | Monitor 后台监控工具 |  |
+| class:Tool | 归类为 | Task 任务清单工具组 |  |
+| class:Tool | 归类为 | Workflow 动态工作流工具 |  |
+| class:Tool | 归类为 | RemoteTrigger 云端定时任务工具 |  |
+| class:Tool | 归类为 | SendMessage 跨代理/会话消息 |  |
+| class:Tool | 归类为 | ListAgents 代理列表工具 |  |
+| class:Tool | 归类为 | WaitForMcpServers 等待 MCP 服务 |  |
+| class:CIIntegration | 归类为 | GitLab CI/CD 流水线集成 |  |
+| class:Product | 归类为 | Remote Control 跨设备会话遥控 |  |
+| class:Product | 归类为 | Dispatch 任务派发通道 |  |
+| class:Product | 归类为 | Channels 事件接入通道 |  |
+| class:Capability | 归类为 | 云端定时任务 Cloud Scheduled Tasks |  |
+| class:Capability | 归类为 | 桌面本地定时任务 Desktop Scheduled Tasks |  |
+| class:Capability | 归类为 | CLI 会话内 /loop 轮询 |  |
+| class:Capability | 归类为 | GitHub Action 交互模式 |  |
+| class:Capability | 归类为 | GitHub Action 自动化模式 |  |
+| class:Tool | 归类为 | EndConversation 结束会话工具 |  |
+| class:Tool | 归类为 | EnterWorktree 进入 Git Worktree 工具 |  |
+| class:Tool | 归类为 | ExitWorktree 退出 Worktree 工具 |  |
+| class:Tool | 归类为 | ListMcpResourcesTool MCP 资源列表工具 |  |
+| class:Tool | 归类为 | ReadMcpResourceTool MCP 资源读取工具 |  |
+| class:Tool | 归类为 | REPL JavaScript 执行工具 |  |
+| class:Tool | 归类为 | ReportFindings 代码审查结论工具 |  |
+| class:Tool | 归类为 | ScheduleWakeup 自节奏循环唤醒工具 |  |
+| class:Tool | 归类为 | SearchPlugins 插件目录检索工具 |  |
+| class:Tool | 归类为 | SearchSkills 技能目录检索工具 |  |
+| class:Tool | 归类为 | SendFeedback 反馈草稿工具 |  |
+| class:Tool | 归类为 | SendUserFile 文件送达工具 |  |
+| class:Tool | 归类为 | ShareOnboardingGuide 入职指南分享工具 |  |
+| class:Tool | 归类为 | SubagentHandback 子代理结果回交工具 |  |
+| class:Tool | 归类为 | SuggestPluginInstall 插件建议卡片工具 |  |
+| class:Tool | 归类为 | SuggestSkills 技能建议卡片工具 |  |
+| class:Tool | 归类为 | TaskGet 任务详情工具 |  |
+| class:Tool | 归类为 | TaskOutput 后台任务输出工具 |  |
+| class:Tool | 归类为 | ToolSearch 延迟工具检索加载工具 |  |
+| class:Product | 归类为 | Managed Agents 托管代理 |  |
+| class:Surface | 归类为 | CLI 子进程调用模式（-p / JSON 输出） |  |
+| class:Tool | 归类为 | Bash Shell 命令执行工具 |  |
+| class:Tool | 归类为 | PowerShell 原生命令执行工具 |  |
+| class:Tool | 归类为 | Glob 文件模式匹配工具 |  |
+| class:Tool | 归类为 | Grep 文件内容搜索工具 |  |
+| class:Tool | 归类为 | NotebookEdit Jupyter 单元格编辑工具 |  |
+| class:Tool | 归类为 | ListPlugins 插件列表工具 |  |
+| class:Tool | 归类为 | ListSkills 技能列表工具 |  |
+| class:Tool | 归类为 | PushNotification 桌面/手机推送通知工具 |  |
+| class:Tool | 归类为 | Skill 技能执行工具 |  |
+| class:Tool | 归类为 | TaskCreate 任务清单创建工具 |  |
+| class:Tool | 归类为 | TaskList 任务清单列表工具 |  |
+| class:Tool | 归类为 | TaskStop 后台任务停止工具 |  |
+| class:Tool | 归类为 | TaskUpdate 任务状态更新工具 |  |
+| class:Tool | 归类为 | TodoWrite 会话待办清单工具 |  |
+| class:Tool | 归类为 | propose_skills 技能建议卡片工具 |  |
+| class:Capability | 归类为 | 用户级用户设置文件 ~/.claude/settings.json |  |
+| class:Capability | 归类为 | 共享项目设置 .claude/settings.json |  |
+| class:Capability | 归类为 | 项目本地设置 .claude/settings.local.json |  |
+| class:Capability | 归类为 | 托管设置 managed-settings.json / MDM / 控制台 |  |
+| class:Capability | 归类为 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） |  |
+| class:Session | 归类为 | 会话选择器 Session Picker |  |
+| class:Session | 归类为 | 会话命名与生成标题 |  |
+| class:Session | 归类为 | 检查点回溯 Checkpointing |  |
+| class:Session | 归类为 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） |  |
+| class:MemoryFile | 归类为 | Transcript 存储位置与保留配置 |  |
+| class:HookEvent | 归类为 | SessionEnd 会话结束事件 |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | MessageDisplay 消息展示事件 |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | PreModelSwitch 模型切换前事件 |  |
+| class:HookEvent | 归类为 | PostModelSwitch 模型切换后事件 |  |
+| class:HookEvent | 归类为 | InstructionsLoaded 指令文件加载事件 |  |
+| class:HookEvent | 归类为 | CwdChanged 工作目录变更事件 |  |
+| class:HookEvent | 归类为 | DirectoryAdded 工作目录添加事件 |  |
+| class:HookEvent | 归类为 | WorktreeCreate 工作树创建事件 |  |
+| class:HookEvent | 归类为 | WorktreeRemove 工作树移除事件 |  |
+| class:HookEvent | 归类为 | Elicitation MCP 用户输入请求事件 |  |
+| class:HookEvent | 归类为 | ElicitationResult MCP 输入结果事件 |  |
+| class:Session | 归类为 | 脚本结构化会话接口 -p JSON / stream-json |  |
+| class:Session | 归类为 | /export 会话导出 |  |
+| class:MemoryFile | 归类为 | MEMORY.md 记忆索引文件 |  |
+| class:MemoryFile | 归类为 | 记忆文件 frontmatter 与 modified 时间戳 |  |
+| class:MemoryFile | 归类为 | 子代理独立 Auto Memory 目录 |  |
+| class:Capability | 归类为 | 记忆保留与 transcript 清理扫描 |  |
+| class:Capability | 归类为 | 压缩后指令重读重注入机制 |  |
+| class:Capability | 归类为 | 按需记忆回读（文件工具触发） |  |
+| class:Capability | 归类为 | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 |  |
+| class:Capability | 归类为 | Explore 只读探索子代理 |  |
+| class:Capability | 归类为 | Plan 计划研究子代理 |  |
+| class:Capability | 归类为 | General-purpose 通用子代理 |  |
+| class:Capability | 归类为 | 子代理定义（prompt/frontmatter 字段集） |  |
+| class:Capability | 归类为 | 子代理作用域：用户/项目/托管/插件/CLI 临时 |  |
+| class:Capability | 归类为 | 委派模式：自然语言 / @-mention / 会话级 --agent |  |
+| class:Capability | 归类为 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 |  |
+| class:Capability | 归类为 | Fork 模式与子代理等待开关 |  |
+| class:Session | 归类为 | 恢复状态还原：历史/中断工具/模型/后台任务 |  |
+| class:Session | 归类为 | 恢复时权限模式还原规则 |  |
+| class:Session | 归类为 | 标题生成：后台小模型摘要首条提示 |  |
+| class:Session | 归类为 | 会话清理：claude purge / claude rm |  |
+| class:Capability | 归类为 | Claude Mods 插件深度行为修改机制 |  |
+| class:Capability | 归类为 | You should know 内置监督侧代理 |  |
+| class:Capability | 归类为 | agent.spawn 队友派生与代理状态查询 |  |
+| class:Capability | 归类为 | LLM 网关提示头（类/类型/时长/压缩标记） |  |
+| class:Capability | 归类为 | OpenTelemetry user_prompt prompt_text 字段 |  |
+| class:Capability | 归类为 | MCP 断线通知与自动重连放弃提示 |  |
+| class:Capability | 归类为 | 按模型保存自动压缩窗口 |  |
+| class:Capability | 归类为 | 堆叠权限请求计数提示（如 2 of 5） |  |
+| class:SecurityBoundary | 归类为 | 社区泄露源码事件背景（2026-03 npm source map） |  |
+| class:Capability | 归类为 | 未公开内部特性（社区传闻，官方文档未列） |  |
+| class:Capability | 归类为 | 系统提示词分段构建与缓存分界（社区逆向观察） |  |
+| class:Capability | 归类为 | 两段式自动审批分类器（社区逆向观察） |  |
+| class:Product | 归类为 | 社区第三方重实现项目（非 Anthropic 官方） |  |
+| class:SecurityBoundary | 归类为 | 第三方客户端限制与请求校验（社区逆向观察） |  |
+| class:PermissionMode | 归类为 | Allow 权限规则（免手动审批） |  |
+| class:PermissionMode | 归类为 | Ask 权限规则（每次确认） |  |
+| class:PermissionMode | 归类为 | Deny 权限规则（阻止调用） |  |
+| class:Capability | 归类为 | 权限规则求值顺序：deny → ask → allow |  |
+| class:Capability | 归类为 | 工具输入参数匹配规则 Tool(param:value) |  |
+| class:Capability | 归类为 | 权限规则通配符模式（* 与 :* 后缀） |  |
+| class:Capability | 归类为 | 附加工作目录权限范围 |  |
+| class:Capability | 归类为 | 命令行 --settings 会话级覆盖 |  |
+| class:Capability | 归类为 | 环境变量与设置键配对覆盖 |  |
+| class:Capability | 归类为 | 列表型设置键合并而非覆盖 |  |
+| class:Capability | 归类为 | 云会话设置可达范围 |  |
+| class:Skill | 归类为 | 工作流：代码库概览与定位相关代码 |  |
+| class:Skill | 归类为 | 工作流：错误复现与修复 |  |
+| class:Skill | 归类为 | 工作流：安全重构 |  |
+| class:Skill | 归类为 | 工作流：测试补全与用例生成 |  |
+| class:Skill | 归类为 | 工作流：变更总结与 PR 创建 |  |
+| class:Skill | 归类为 | 工作流：文档补全与规范核对 |  |
+| class:Skill | 归类为 | 工作流：图片作为上下文输入 |  |
+| class:Skill | 归类为 | 工作流：worktree 并行会话隔离 |  |
+| class:Skill | 归类为 | 工作流：编辑前计划评审 |  |
+| class:Skill | 归类为 | 工作流：管道输入与非交互批处理 |  |
+| class:Capability | 归类为 | Team lead 团队主会话（协调者） |  |
+| class:Capability | 归类为 | Teammate 独立队友会话 |  |
+| class:Capability | 归类为 | 共享任务列表（pending/in-progress/completed/依赖阻塞） |  |
+| class:Capability | 归类为 | Agent mailbox 消息邮箱（JSON 收件箱文件） |  |
+| class:Capability | 归类为 | 任务认领文件锁（防并发竞态） |  |
+| class:Capability | 归类为 | 队友上下文加载：项目上下文与派生提示，不带主会话历史 |  |
+| class:Capability | 归类为 | 队友角色复用子代理定义 |  |
+| class:Session | 归类为 | 检查点快照保留：最近 100 个检查点文件快照 |  |
+| class:Session | 归类为 | /rewind 菜单操作：还原代码/对话/单向/总结 |  |
+| class:SecurityBoundary | 归类为 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 |  |
+| class:Session | 归类为 | 检查点随会话持久化，恢复后仍可 /rewind |  |
+| class:MemoryFile | 归类为 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） |  |
+| class:Capability | 归类为 | 托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁） |  |
+| class:Capability | 归类为 | 多云仓库云会话仅读取 enabledPlugins 与 extraKnownMarketplaces |  |
+| class:Tool | 归类为 | Read 文件读取工具 |  |
+| class:Tool | 归类为 | Write 文件创建/覆盖工具 |  |
+| class:Tool | 归类为 | Edit 定向编辑工具 |  |
+| class:Tool | 归类为 | WebFetch 网页内容抓取工具 |  |
+| class:Tool | 归类为 | WebSearch 网络搜索工具 |  |
+| class:Tool | 归类为 | EnterPlanMode 进入计划模式工具 |  |
+| class:Tool | 归类为 | ExitPlanMode 提交计划审批并退出计划模式工具 |  |
+| class:Tool | 归类为 | Agent 子代理派生工具 |  |
+| class:Tool | 归类为 | CronCreate 会话内定时任务创建工具 |  |
+| class:Tool | 归类为 | CronDelete 会话内定时任务取消工具 |  |
+| class:Tool | 归类为 | CronList 会话内定时任务列表工具 |  |
+| class:Tool | 归类为 | RemoteTrigger 云端定时任务工具 |  |
+| class:PermissionMode | 归类为 | default 手动权限模式（Manual 别名） |  |
+| class:Capability | 归类为 | 用户级设置 ~/.claude/settings.json |  |
+| class:Capability | 归类为 | 共享项目设置 .claude/settings.json |  |
+| class:Capability | 归类为 | 项目本地设置 .claude/settings.local.json |  |
+| class:Capability | 归类为 | 设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户 |  |
+| class:Capability | 归类为 | 列表型设置键合并而非整体覆盖 |  |
+| class:Capability | 归类为 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） |  |
+| class:Capability | 归类为 | fallbackModel 有序回退模型链 |  |
+| class:Capability | 归类为 | modelPicker 模型选择器列表与替换标志 |  |
+| class:Capability | 归类为 | modelSettings 分模型设置（与 effortLevel 联合解析） |  |
+| class:Capability | 归类为 | 托管设置优先级例外：限制性键可覆盖托管默认 |  |
+| class:Capability | 归类为 | 环境变量与设置键配对覆盖规则（非层级栈） |  |
+| class:Protocol | 归类为 | MCP stdio 本地进程传输 |  |
+| class:Protocol | 归类为 | MCP HTTP / SSE / WebSocket 远程传输 |  |
+| class:Capability | 归类为 | claude mcp add / add-json 配置命令 |  |
+| class:Protocol | 归类为 | MCP roots/list 工作目录边界请求 |  |
+| class:Capability | 归类为 | stdio Server 断开时的进程信号收尾顺序 |  |
+| class:Capability | 归类为 | 插件捆绑 MCP 的工具名与作用域命名规则 |  |
+| class:Capability | 归类为 | claude mcp serve 将 Claude Code 自身作为 MCP Server |  |
+| class:Capability | 归类为 | --add-dir 附加工作目录授权 |  |
+| class:Capability | 归类为 | --advisor 服务端 advisor 工具模型指定 |  |
+| class:PermissionMode | 归类为 | --restricted 受限评测模式 |  |
+| class:Capability | 归类为 | --safe-mode 全自定义禁用排障模式 |  |
+| class:Capability | 归类为 | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） |  |
+| class:Capability | 归类为 | --system-prompt / --system-prompt-file / --system-prompt-snapshot |  |
+| class:Capability | 归类为 | --tools 内置工具允许清单限制 |  |
+| class:Capability | 归类为 | --no-session-persistence 关闭会话落盘 |  |
+| class:AgentSDK | 归类为 | SDK 内置工具能力 |  |
+| class:AgentSDK | 归类为 | SDK Hooks 生命周期钩子 |  |
+| class:AgentSDK | 归类为 | SDK 子代理派生能力 |  |
+| class:AgentSDK | 归类为 | SDK 权限控制能力 |  |
+| class:AgentSDK | 归类为 | SDK 会话持久与恢复能力 |  |
+| class:AgentSDK | 归类为 | SDK 技能/命令/记忆自动加载 |  |
+| class:AgentSDK | 归类为 | SDK 插件打包加载能力 |  |
+| class:AgentSDK | 归类为 | SDK 实时流式响应接口 |  |
+| class:AgentSDK | 归类为 | SDK 结构化输出接口 |  |
+| class:AgentSDK | 归类为 | SDK 外接 MCP 工具能力 |  |
+| class:AgentSDK | 归类为 | SDK 成本与用量追踪 |  |
+| class:AgentSDK | 归类为 | SDK 待办跟踪能力 |  |
+| class:CIIntegration | 归类为 | Action 交互模式（@claude 触发短语） |  |
+| class:CIIntegration | 归类为 | Action 自动化模式（prompt 输入直跑） |  |
+| class:CIIntegration | 归类为 | 触发者写权限检查 |  |
+| class:CIIntegration | 归类为 | 触发者人类身份检查（防机器人循环） |  |
+| class:CIIntegration | 归类为 | Action 常用输入参数集 |  |
+| class:CIIntegration | 归类为 | 定时计划工作流运行（cron schedule） |  |
+| class:SecurityBoundary | 归类为 | CI 凭证保密边界（GitHub Secrets） |  |
+| class:HookEvent | 归类为 | Hook 事件节奏：每会话级（SessionStart / SessionEnd） |  |
+| class:HookEvent | 归类为 | Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） |  |
+| class:HookEvent | 归类为 | Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse） |  |
+| class:HookEvent | 归类为 | UserPromptExpansion 提示词展开事件 |  |
+| class:HookEvent | 归类为 | PermissionRequest 权限请求事件 |  |
+| class:HookEvent | 归类为 | PermissionDenied 自动模式拒绝事件 |  |
+| class:HookEvent | 归类为 | PostToolUseFailure 工具失败事件 |  |
+| class:HookEvent | 归类为 | PostToolUseFailure 后批量并行工具回调事件 |  |
+| class:Capability | 归类为 | Hook matcher 匹配组过滤层 |  |
+| class:Capability | 归类为 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 |  |
+| class:Capability | 归类为 | Hook 决策优先级 deny > defer > ask > allow |  |
+| class:Capability | 归类为 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） |  |
+| class:Capability | 归类为 | 压缩后技能保留预算（每技能前 5000 tokens / 合计 25000） |  |
+| class:Capability | 归类为 | 技能参数占位符 $ARGUMENTS |  |
+| class:Skill | 归类为 | 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） |  |
+| class:Capability | 归类为 | disableBundledSkills 内置技能关闭设置 |  |
+| class:Capability | 归类为 | 项目级 MCP 配置 .mcp.json（团队共享与审批） |  |
+| class:Protocol | 归类为 | type: sdk 进程内 Server（仅 SDK 宿主应用可注册） |  |
+| class:Capability | 归类为 | MCP Server 来源 provenance（plugin/sdk/user/project 等） |  |
+| class:Capability | 归类为 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 |  |
+| class:Capability | 归类为 | claude update 版本更新命令 |  |
+| class:Capability | 归类为 | claude install [version] 原生二进制安装/重装 |  |
+| class:Capability | 归类为 | claude auth login 登录命令（--email/--sso/--console） |  |
+| class:Capability | 归类为 | claude auth logout 登出命令 |  |
+| class:Capability | 归类为 | claude auth status 认证状态 JSON 查询 |  |
+| class:Capability | 归类为 | claude agents 代理视图（后台会话监控与派发） |  |
+| class:Capability | 归类为 | claude attach 附加到后台会话 |  |
+| class:Capability | 归类为 | claude auto-mode defaults 内置分类规则导出 |  |
+| class:Capability | 归类为 | claude auto-mode reset 分类配置重置 |  |
+| class:Capability | 归类为 | claude daemon logs 后台监督进程日志跟随 |  |
+| class:Capability | 归类为 | claude daemon run 前台运行监督进程 |  |
+| class:Capability | 归类为 | claude daemon status 监督进程状态诊断 |  |
+| class:Capability | 归类为 | claude daemon stop 停止监督进程 |  |
+| class:Capability | 归类为 | claude doctor 安装与设置只读诊断 |  |
+| class:Capability | 归类为 | claude import 跨代理配置导入 |  |
+| class:Capability | 归类为 | claude logs 后台会话近期输出查询 |  |
+| class:Capability | 归类为 | claude mcp login MCP Server OAuth 登录 |  |
+| class:Capability | 归类为 | claude mcp logout 清除 MCP Server OAuth 凭证 |  |
+| class:Capability | 归类为 | claude respawn 重启后台会话 |  |
+| class:Capability | 归类为 | claude stop / kill 停止后台会话 |  |
+| class:Capability | 归类为 | claude self-hosted-runner 自托管环境注册进程 |  |
+| class:Capability | 归类为 | claude setup-token CI/脚本长生命周期令牌生成 |  |
+| class:Capability | 归类为 | claude ultrareview 非交互代码审查 |  |
+| class:Capability | 归类为 | claude gateway 自托管 Claude apps 网关服务 |  |
+| class:Capability | 归类为 | 定位相关代码（探索式窄化提问流程） |  |
+| class:Capability | 归类为 | 笔记与非代码目录工作流 |  |
+| class:Capability | 归类为 | 定时任务四类落点选择（云端/桌面/CI/会话内 loop） |  |
+| class:Capability | 归类为 | 托管优先级例外：限制性值覆盖托管设置 |  |
+| class:PermissionMode | 归类为 | 裸工具名 Deny：整工具移出上下文 |  |
+| class:PermissionMode | 归类为 | 工作区信任对话框与 allow 规则生效前提 |  |
+| class:SecurityBoundary | 归类为 | 受保护路径（.git / .claude 目录）写入限制 |  |
+| class:PermissionMode | 归类为 | 阻塞型 Hook 优先于 Allow 规则 |  |
+| class:PermissionMode | 归类为 | 未匹配已知工具的规则启动告警 |  |
+| class:Capability | 归类为 | Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS |  |
+| class:Capability | 归类为 | 代理面板：队友选择/消息/空闲折叠显示 |  |
+| class:Capability | 归类为 | 任务分派模式：Lead 指派与队友自认领 |  |
+| class:Capability | 归类为 | Mailbox 条目格式校验与写失败语义 |  |
+| class:Capability | 归类为 | 团队本地存储布局：config.json 与 tasks 目录 |  |
+| class:Capability | 归类为 | 会话与 PR 关联及 --from-pr 恢复 |  |
+| class:Capability | 归类为 | @ 文件/目录/MCP 资源引用语法与限制 |  |
+| class:Capability | 归类为 | 队友模型选择优先级（派生提示指定优先） |  |
+| class:Protocol | 归类为 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） |  |
+| class:Protocol | 归类为 | MCP Server 注册作用域（local/project/user）与配置文件 |  |
+| class:Protocol | 归类为 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 |  |
+| class:ModelService | 归类为 | 网关 Bedrock assume_role 跨账号 IAM 角色 |  |
+| class:ModelService | 归类为 | 网关 Bedrock 上游 guardrail {id,version} 绑定 |  |
+| class:Capability | 归类为 | settings attribution:false 隐藏提交与 PR 署名 |  |
+| class:Capability | 归类为 | Remote 会话 Fast mode（host 设置或 /fast） |  |
+| class:Capability | 归类为 | claude plugin eval 插件评测套件运行 |  |
+| class:Capability | 归类为 | /output-style 输出风格列表与切换 |  |
+| class:Capability | 归类为 | Bash 工具结果附带文件改动 diff（bashEditDiffEnabled） |  |
+| class:Capability | 归类为 | OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY |  |
+| class:Capability | 归类为 | maxEffortLevel 设置限制努力级别上限 |  |
+| class:Capability | 归类为 | --system-prompt-snapshot off 每请求新鲜渲染提示词 |  |
+| class:PermissionMode | 归类为 | 自动模式沙箱命令级 allowed_domains |  |
+| class:Capability | 归类为 | 子代理 omitClaudeMd 跳过用户/项目/本地 CLAUDE.md |  |
+| class:Surface | 归类为 | Terminal CLI 终端命令行形态 |  |
+| class:RepositoryArtifact | 归类为 | 原生安装脚本（install.sh / install.ps1 / install.cmd） |  |
+| class:RepositoryArtifact | 归类为 | Homebrew 安装渠道（claude-code / claude-code@latest cask） |  |
+| class:RepositoryArtifact | 归类为 | WinGet 安装渠道（Anthropic.ClaudeCode） |  |
+| class:Channel | 归类为 | --teleport 会话迁移（云端/移动端拉回终端） |  |
+| class:Channel | 归类为 | /desktop 终端会话移交桌面应用 |  |
+| class:Capability | 归类为 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） |  |
+| class:Channel | 归类为 | Telegram 频道插件 |  |
+| class:Channel | 归类为 | Discord 频道插件 |  |
+| class:Channel | 归类为 | iMessage 频道插件 |  |
+| class:Channel | 归类为 | Fakechat 本地演示频道 |  |
+| class:Capability | 归类为 | 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） |  |
+| class:Capability | 归类为 | 频道权限提示远程转发（permission relay） |  |
+| class:Capability | 归类为 | CLI 管道非交互批处理（-p 输入流串联） |  |
+| class:Capability | 归类为 | @ 文件引用关闭开关（CLAUDE_CODE_DISABLE_FILE_MENTIONS） |  |
+| class:Capability | 归类为 | 基于文档的自身能力问答（/powerup 交互课程） |  |
+| class:Capability | 归类为 | MCP 状态：已连接但工具列表获取失败 |  |
+| class:Capability | 归类为 | MCP 状态：项目内禁用（disabledMcpServers） |  |
+| class:Capability | 归类为 | MCP 状态：被企业托管策略阻止 |  |
+| class:Tool | 归类为 | claude mcp remove 服务器移除命令 |  |
+| class:Tool | 归类为 | claude mcp reset-project-choices 重置项目审批 |  |
+| class:Capability | 归类为 | MCP 配置条目字段：HTTP url / stdio command+args |  |
+| class:Capability | 归类为 | CLAUDE.md 写入范围原则：只记录代码读不到的信息 |  |
+| class:Capability | 归类为 | 具体提示词写法：文件、症状、验收标准前置 |  |
+| class:Capability | 归类为 | 推理强度由 effort level 控制，普通措辞不提升档位 |  |
+| class:Capability | 归类为 | .worktreeinclude 工作tree复制文件清单 |  |
+| class:Capability | 归类为 | /batch 大规模机械改动拆分工作流 |  |
+| class:Tool | 归类为 | /init 从代码库生成初始 CLAUDE.md |  |
+| class:Tool | 归类为 | /btw 不入历史的快速问答 |  |
+| class:Tool | 归类为 | /context all 确认已加载指令文件 |  |
+| class:Plugin | 归类为 | 插件清单 .claude-plugin/plugin.json |  |
+| class:Plugin | 归类为 | 插件市场 marketplace.json 目录仓库 |  |
+| class:SecurityBoundary | 归类为 | 市场分层：官方 / 社区 / 第三方 |  |
+| class:Capability | 归类为 | 插件加载三层：设置清单 / 磁盘缓存 / 会话加载 |  |
+| class:Capability | 归类为 | 插件安装作用域：用户 / 项目 / 本地 |  |
+| class:Capability | 归类为 | 插件上下文占用与用量计费 |  |
+| class:Capability | 归类为 | 指令确定性分层：模型决策 vs harness 强制 |  |
+| class:Capability | 归类为 | /goal 目标条件检查（独立模型逐轮校验完成条件） |  |
+| class:Capability | 归类为 | Stop Hook 强制收尾检查（退出码 2 送回继续） |  |
+| class:Capability | 归类为 | /code-review 独立子代理评审（未见对话历史） |  |
+| class:Capability | 归类为 | 无人值守运行五项前置检查 |  |
+| class:Capability | 归类为 | 回合数与花费上限（--max-turns / --max-budget-usd / spend limit） |  |
+| class:Capability | 归类为 | ultrathink 单回合深度推理提示词 |  |
+| class:Capability | 归类为 | 可运行的 pass/fail 自检闭环（测试/构建退出码/lint/截图比对） |  |
+| class:Channel | 归类为 | Claude in Slack：频道/线程 @Claude 触发云会话 |  |
+| class:Channel | 归类为 | Channel 权限转发受发送者白名单门禁约束 |  |
+| class:Channel | 归类为 | Channels 托管开关与允许插件清单（channelsEnabled / allowedChannelPlugins） |  |
+| class:Channel | 归类为 | 开发频道加载标志 --dangerously-load-development-channels |  |
+| class:Capability | 归类为 | 频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话 |  |
+| class:Channel | 归类为 | 频道配对码流程（Telegram/Discord 私信配对后加入白名单） |  |
+| class:MemoryFile | 归类为 | autoMemoryDirectory 自定义记忆目录设置 |  |
+| class:MemoryFile | 归类为 | Auto Memory 开关作用域与限制（/memory 切换 / autoMemoryEnabled / 环境变量） |  |
+| class:MemoryFile | 归类为 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） |  |
+| class:MemoryFile | 归类为 | CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束 |  |
+| class:Capability | 归类为 | /powerup 交互式功能演示课程 |  |
+| class:Capability | 归类为 | Monorepo / 大型仓库概览流程 |  |
+| class:Capability | 归类为 | 错误复现与堆栈追踪工作流 |  |
+| class:Capability | 归类为 | 小步可测重构工作流 |  |
+| class:Capability | 归类为 | 边界条件测试补全工作流 |  |
+| class:Capability | 归类为 | GitLab MR 创建（glab mr create） |  |
+| class:Capability | 归类为 | 图片上下文三种附加方式 |  |
+| class:Capability | 归类为 | 文档补全风格指定工作流 |  |
+| class:Capability | 归类为 | 设置文件 env 块（普通键，走优先级栈） |  |
+| class:Capability | 归类为 | 环境变量与设置键配对覆盖规则 |  |
+| class:Capability | 归类为 | 托管优先级例外：disableClaudeAiConnectors |  |
+| class:Capability | 归类为 | 托管模型锁定 availableModels / deniedModels |  |
+| class:Capability | 归类为 | 宿主嵌入应用模型配置覆盖（PROVIDER_MANAGED_BY_HOST） |  |
+| class:Capability | 归类为 | ~/.claude.json 全局自持状态文件 |  |
+| class:Capability | 归类为 | isolatePeerMachines 跨机器会话隔离提示 |  |
+| class:Capability | 归类为 | language 响应语言设置键 |  |
+| class:Capability | 归类为 | theme 界面颜色主题键 |  |
+| class:Capability | 归类为 | timeFormat 界面时间格式键 |  |
+| class:Capability | 归类为 | verbose 完整工具输出键 |  |
+| class:Capability | 归类为 | viewMode 会话视图模式键 |  |
+| class:Capability | 归类为 | editorMode 输入键绑定模式 |  |
+| class:Capability | 归类为 | skillOverrides 技能可见性覆盖键 |  |
+| class:Capability | 归类为 | syncClaudeAiSkills 账号技能同步开关 |  |
+| class:Capability | 归类为 | allowedChannelPlugins 频道插件白名单键 |  |
+| class:Capability | 归类为 | blockedMarketplaces 插件市场屏蔽名单 |  |
+| class:Capability | 归类为 | modelSettings 分模型条目字段（effortLevel/maxEffortLevel/autoCompactWindow） |  |
+| class:Capability | 归类为 | PR 描述完善与风险提示流程 |  |
+| class:Capability | 归类为 | 图片拖放/粘贴/路径三种附加方式细节 |  |
+| class:Capability | 归类为 | @ 引用 token 预算与大小上限 |  |
+| class:Capability | 归类为 | @ 引用不触发 PreToolUse Hook 的边界 |  |
+| class:Capability | 归类为 | 计划模式会话内切换（Shift+Tab） |  |
+| class:Tool | 归类为 | --debug / --debug-file 调试日志开关与日志路径 |  |
+| class:Tool | 归类为 | --disable-slash-commands 禁用技能与命令 |  |
+| class:Tool | 归类为 | --environment 自托管云环境会话 ID |  |
+| class:Tool | 归类为 | --exclude-dynamic-system-prompt-sections 动态提示段外移 |  |
+| class:Tool | 归类为 | --exec PTY 后台 shell 任务 |  |
+| class:Tool | 归类为 | --forward-subagent-text 子代理文本与思考块转发 |  |
+| class:Tool | 归类为 | --json-schema 结构化输出 JSON Schema |  |
+| class:Tool | 归类为 | --maintenance 启动前维护 Hooks 运行 |  |
+| class:Tool | 归类为 | --max-budget-usd 花费上限（美元） |  |
+| class:Tool | 归类为 | --max-turns 代理回合数上限 |  |
+| class:Tool | 归类为 | --no-chrome 禁用 Chrome 浏览器集成 |  |
+| class:Tool | 归类为 | --permission-prompts 无人值守审批应答方式 |  |
+| class:Tool | 归类为 | --plugin-dir 目录/zip 本地插件加载 |  |
+| class:Tool | 归类为 | --plugin-url URL 插件归档加载 |  |
+| class:Tool | 归类为 | --prompt-suggestions 预测下一条用户提示消息 |  |
+| class:Capability | 归类为 | crossSessionInbound 跨会话入站接收档位 |  |
+| class:Capability | 归类为 | syncClaudeAiPlugins 与 claude.ai 插件同步开关 |  |
+| class:Capability | 归类为 | enableArtifact / disableArtifact Artifact 工具开关 |  |
+| class:PermissionMode | 归类为 | permissions.blockReadsOutsideWorkingDirectories 工作区外读阻断 |  |
+| class:PermissionMode | 归类为 | permissions.blockWritesOutsideWorkingDirectories 工作区外写阻断 |  |
+| class:PermissionMode | 归类为 | permissions.denyInsteadOfPrompting 拒绝替代提示 |  |
+| class:Capability | 归类为 | autoMode.classifyAllShell 全部 shell 命令分类开关 |  |
+| class:Capability | 归类为 | remoteControlAtStartup 启动时遥控连接开关 |  |
+| class:Capability | 归类为 | useAutoModeDuringPlan 计划模式内自动模式开关 |  |
+| class:Capability | 归类为 | advisorModel 服务端顾问模型配置 |  |
+| class:Capability | 归类为 | 云会话设置可达范围规则 |  |
+| class:Capability | 归类为 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| class:PermissionMode | 归类为 | Code Mode 权限审查：分类器审查代码而非逐个工具调用 |  |
+| class:Capability | 归类为 | Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_EXPERIMENTAL_CODE_MODE 环境变量开关 |  |
+| class:Capability | 归类为 | disableClaudeAiConnectors 托管例外键 |  |
+| class:Capability | 归类为 | enableArtifact / disableArtifact Artifact 工具开关例外键 |  |
+| class:Capability | 归类为 | isolatePeerMachines 对等机器隔离例外键 |  |
+| class:Capability | 归类为 | blockReadsOutsideWorkingDirectories 工作区外读阻断例外键 |  |
+| class:Capability | 归类为 | denyInsteadOfPrompting 例外键（用户/命令行作用域） |  |
+| class:Capability | 归类为 | autoMode.classifyAllShell 全 Shell 分类例外键 |  |
+| class:Capability | 归类为 | remoteControlAtStartup 启动遥控例外键（项目/本地作用域） |  |
+| class:Capability | 归类为 | crossSessionInbound 跨会话入站严格值例外键 |  |
+| class:Capability | 归类为 | useAutoModeDuringPlan 计划模式 auto 例外键 |  |
+| class:Capability | 归类为 | syncClaudeAiSkills 技能同步例外键 |  |
+| class:Capability | 归类为 | syncClaudeAiPlugins 插件同步例外键 |  |
+| class:Capability | 归类为 | maxEffortLevel 推理强度上限最低值例外键 |  |
+| class:Capability | 归类为 | 宿主嵌入应用模型配置覆盖（CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST） |  |
+| class:Protocol | 归类为 | MCP 服务器发现缓存（cached 状态） |  |
+| class:Tool | 归类为 | WaitForMcpServers 等待未连接 MCP 服务器工具 |  |
+| class:Protocol | 归类为 | MCP list_changed 动态工具更新通知 |  |
+| class:Protocol | 归类为 | MCP Apps UI 资源（ui:// URI / HTML profile） |  |
+| class:Capability | 归类为 | MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N |  |
+| class:Protocol | 归类为 | MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION |  |
+| class:PermissionMode | 归类为 | 各工具类型 Manual 模式审批行为表 |  |
+| class:PermissionMode | 归类为 | 规则模式匹配深度：锚定与 gitignore 语义 |  |
+| class:PermissionMode | 归类为 | MCP 工具规则命名：mcp__server__tool 与通配符 |  |
+| class:PermissionMode | 归类为 | 计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行 |  |
+| class:PermissionMode | 归类为 | 工作区信任键定范围：仓库根 / 启动目录 / 主检出 |  |
+| class:PermissionMode | 归类为 | 永久审批规则落盘位置与有效期 |  |
+| class:PermissionMode | 归类为 | EndConversation 工具豁免裸名移除 |  |
+| class:PermissionMode | 归类为 | 规则特异性不改变求值顺序：deny > ask > allow |  |
+| class:Capability | 归类为 | 代码库概览：宽泛提问到窄化组件的探索顺序 |  |
+| class:Capability | 归类为 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 |  |
+| class:Capability | 归类为 | 委派研究给子代理：只回传结论以保持主上下文清洁 |  |
+| class:Tool | 归类为 | SuggestPluginInstall 推荐插件安装卡片 |  |
+| class:Tool | 归类为 | TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件 |  |
+| class:Capability | 归类为 | /config 选项落盘位置分流（用户设置 / 项目本地 / 全局状态文件） |  |
+| class:Capability | 归类为 | /model 选择器 s 键切换不保存为用户默认 |  |
+| class:HookEvent | 归类为 | UserPromptSubmit 提示词提交事件 |  |
+| class:PermissionMode | 归类为 | allowedProviders 托管设置：限定可用 API 提供商 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 |  |
+| class:Capability | 归类为 | 会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复 |  |
+| class:Capability | 归类为 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） |  |
+| class:Plugin | 归类为 | claude plugin configure 插件选项查看与 stdin 写入 |  |
+| class:Plugin | 归类为 | plugin install --config 安装期配置捆绑 MCP 服务器 |  |
+| class:PermissionMode | 归类为 | desktop 策略块键（blockReadsOutsideWorkingDirectories / disableBypassPermissionsMode） |  |
+| class:Capability | 归类为 | /insights 自动模式权限提示估算建议 |  |
+| class:Capability | 归类为 | Artifact 同时可监听发布数量上限（5 → 10） |  |
+| class:PermissionMode | 归类为 | 未配置权限模式时终端/VS Code 默认进入 auto mode |  |
+| class:HookEvent | 归类为 | Hook matcher 按事件类型匹配不同字段 |  |
+| class:HookEvent | 归类为 | matcher 字面匹配与正则路径规则 |  |
+| class:HookEvent | 归类为 | Hook 处理器 if 字段按权限规则语法过滤工具参数 |  |
+| class:HookEvent | 归类为 | Exit code 2 阻塞能力矩阵（按事件区分） |  |
+| class:HookEvent | 归类为 | SessionStart 后台运行与等待语义 |  |
+| class:Capability | 归类为 | 设置文件严格 JSON 语法与 Settings Error 报告 |  |
+| class:Capability | 归类为 | 托管来源合并规则（availableModels 等列表不跨托管源合并） |  |
+| class:Capability | 归类为 | 仓库共享设置文件的作用域键限制 |  |
+| class:Capability | 归类为 | Cowork 桌面会话策略读取规则 |  |
+| class:Capability | 归类为 | 云会话线程设置可达范围 |  |
+| class:Capability | 归类为 | CLAUDE_CONFIG_DIR 自定义配置目录 |  |
+| class:Capability | 归类为 | 错误修复流程：复现命令与堆栈追踪输入 |  |
+| class:Capability | 归类为 | 小步可测重构流程与向后兼容要求 |  |
+| class:Capability | 归类为 | 测试生成匹配项目既有模式与边界用例 |  |
+| class:Capability | 归类为 | 笔记与非代码目录工作流 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_WEB_FETCH 关闭 WebFetch 工具开关 |  |
+| class:Capability | 归类为 | claude --desktop 在当前目录或指定会话打开桌面应用 |  |
+| class:Capability | 归类为 | maxProseWidth 宽终端正文宽度上限 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限 |  |
+| class:PermissionMode | 归类为 | availableModelsMatch 托管模型版本精确匹配规则 |  |
+| class:Capability | 归类为 | load_test_mode 网关配置块（请求构造签名但不发上游） |  |
+| class:PermissionMode | 归类为 | allowClaudeInChromeWithManagedMcp 托管 MCP 下允许 Chrome 运行 |  |
+| class:Capability | 归类为 | store.readiness_grace_seconds 网关就绪宽限时长 |  |
+| class:Capability | 归类为 | x-claude-code-prompt-id 网关提示头（按用户提示分组请求） |  |
+| class:Capability | 归类为 | tool.output OTel span 事件纳入 MCP/WebFetch/WebSearch 输出 |  |
+| class:Capability | 归类为 | hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 |  |
+| class:Capability | 归类为 | /doctor prompt-audit（别名 /checkup prompt-audit）提示词审计 |  |
+| class:Capability | 归类为 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 |  |
+| class:ModelService | 归类为 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） |  |
+| class:ModelService | 归类为 | Claude Opus 5.5（claude-opus-5-5，默认 Opus 模型） |  |
+| class:Skill | 归类为 | Claude Academy 免费自学课程（Code 101 / Code in Action） |  |
+| class:Capability | 归类为 | Troubleshooting 常见问题排障指南 |  |
+| class:Skill | 归类为 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） |  |
+| class:Capability | 归类为 | 宿主嵌入 managedSettings 策略选项（SDK 传入） |  |
+| class:Capability | 归类为 | Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox |  |
+| class:Capability | 归类为 | 仓库共享设置键的信任门禁（allow/additionalDirectories/marketplace/env） |  |
+| class:MemoryFile | 归类为 | 全局配置键载体 ~/.claude.json（账号/MCP/项目状态/全局键） |  |
+| class:Capability | 归类为 | MCP bareElicitationCapability 配置项（URL 提示兼容） |  |
+| class:Plugin | 归类为 | 插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包 |  |
+| class:Capability | 归类为 | 插件安装/启停菜单关闭即生效，无需 /reload-plugins |  |
+| class:Capability | 归类为 | CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS 网关模型发现超时 |  |
+| class:Capability | 归类为 | 代理视图 n:<text> 名称与任务过滤（Enter 最佳匹配） |  |
+| class:Capability | 归类为 | 后台命令时限仅无人值守会话（-p/SDK/CI/云）适用 |  |
+| class:Capability | 归类为 | 中断行提示：ctrl+enter 排队消息后的替代操作提示 |  |
+| class:Capability | 归类为 | MCP alwaysLoad:false 服务器首回合不阻塞等待 |  |
+| class:Skill | 归类为 | 技能 frontmatter: when_to_use 触发条件字段 |  |
+| class:Skill | 归类为 | 技能 frontmatter: argument-hint 自动补全提示 |  |
+| class:Skill | 归类为 | 技能 frontmatter: user-invocable 菜单可见性 |  |
+| class:Skill | 归类为 | 技能 frontmatter: disallowed-tools 本回合移除工具 |  |
+| class:Skill | 归类为 | 技能 frontmatter: model 回合级模型覆盖 |  |
+| class:Skill | 归类为 | 技能 frontmatter: effort 回合级推理强度覆盖 |  |
+| class:Skill | 归类为 | 技能 frontmatter: context=fork 子代理上下文运行 |  |
+| class:Skill | 归类为 | 技能 frontmatter: background 后台等待开关 |  |
+| class:Skill | 归类为 | 技能 frontmatter: hooks 技能注册钩子 |  |
+| class:Skill | 归类为 | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 |  |
+| class:Capability | 归类为 | DISABLE_DOCTOR_COMMAND 关闭 /doctor 命令 |  |
+| class:Capability | 归类为 | 托管 model 为起始默认而非锁定；锁定键 availableModels/deniedModels |  |
+| class:Capability | 归类为 | 设置文件 env 块为普通键、走优先级栈 |  |
+| class:Tool | 归类为 | AskUserQuestion 多选澄清提问工具 |  |
+| class:HookEvent | 归类为 | SubagentStop 输入字段（agent_id/agent_type/transcript/last message） |  |
+| class:Capability | 归类为 | 进程内存上限分类排除（CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE） |  |
+| class:Capability | 归类为 | Glob 对 .gitignore 的忽略开关（CLAUDE_CODE_GLOB_NO_IGNORE） |  |
+| class:Capability | 归类为 | Task 跟踪工具模型可用性与 TodoWrite 回退开关 |  |
+| class:Capability | 归类为 | MCP Apps UI 资源（宿主应用渲染页面，不列入资源枚举） |  |
+| class:Capability | 归类为 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK |  |
+| class:Capability | 归类为 | 环境变量与设置键配对覆盖规则（非优先级层级） |  |
+| class:Capability | 归类为 | 云会话设置可达范围（项目线程 / 多仓库 / 用户本地排除） |  |
+| class:Capability | 归类为 | 列表型设置键跨作用域合并规则 |  |
+| class:Tool | 归类为 | PowerShell 原生命令工具 |  |
+| class:Capability | 归类为 | 任务跟踪工具模型可用性与 opt-in 开关 |  |
+| class:Capability | 归类为 | enforceAvailableModels 默认选择受允许列表约束 |  |
+| class:Capability | 归类为 | fastMode 快速模式开关设置键 |  |
+| class:Capability | 归类为 | modelOverrides 模型 ID 到提供商 ID 映射 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_USE_POWERSHELL_TOOL PowerShell 工具开关 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量 |  |
+| class:Capability | 归类为 | Bash/PowerShell 输出流式落盘与读回限额 |  |
+| class:Capability | 归类为 | Mods $.ui.selection() 全屏选中文本读取 |  |
+| class:Capability | 归类为 | 云会话内置 gh api（无 GitHub CLI 镜像） |  |
+| class:Session | 归类为 | Ctrl+C 清空提示后草稿恢复（Up 键） |  |
+| class:Capability | 归类为 | 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 |  |
+| class:Capability | 归类为 | /code-review --max-findings 发现条数上限参数 |  |
+| class:Capability | 归类为 | 代理视图会话查找与分组跳转快捷键（可重绑定） |  |
+| class:Capability | 归类为 | self-hosted-runner --drain-marker-file 排空标记文件 |  |
+| class:Capability | 归类为 | modelPricing / 网关 pricing 倍率（multiplier ≤10） |  |
+| class:Tool | 归类为 | ExitWorktree 工作树清理与风险拒绝 |  |
+| class:Capability | 归类为 | ReportFindings 发现条目分类 slug（correctness / test-coverage） |  |
+| class:Tool | 归类为 | Monitor 后台命令与 WebSocket 事件监听 |  |
+| class:Capability | 归类为 | SendMessage 可选 summary 一行预览（≤200 字符截断） |  |
+| class:Capability | 归类为 | SendUserFile display 呈现模式（render / attach / 默认按类型） |  |
+| class:Capability | 归类为 | WebFetch 超时截止与 CLAUDE_CODE_WEBFETCH_DEADLINE_MS |  |
+| class:SecurityBoundary | 归类为 | 网关访问控制 allow_cidrs 与公网地址告警 |  |
+| class:SecurityBoundary | 归类为 | gatewayInternalNetworks 托管设置放行组织公网 IPv4 段 |  |
+| class:Capability | 归类为 | self-hosted-runner --remove-session-state 会话目录清理 |  |
+| class:Capability | 归类为 | auth status --json 输出 configDirectory 字段 |  |
+| class:Capability | 归类为 | 插件命令 --json 输出与 errorDetails/noteDetails 行字段 |  |
+| class:Capability | 归类为 | 已发布 Artifact 浏览器标签页图标由 Claude 按页面选择 |  |
+| class:Capability | 归类为 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） |  |
+| class:Capability | 归类为 | /skills /mcp /plugin 已安装列表全屏滚动条 |  |
+| class:Capability | 归类为 | MCP OAuth 本地回调端口绑定失败处理 |  |
+| class:Capability | 归类为 | /compact 与自动压缩对 $ 序列文本的摘要修复 |  |
+| class:SecurityBoundary | 归类为 | 工作负载身份联邦 profile 共享 jti 复用 401 修复 |  |
+| class:Capability | 归类为 | 服务端分类器默认自动模式（auto mode server-side classifier） |  |
+| class:Surface | 归类为 | VS Code Status 状态对话框（/status） |  |
+| class:Surface | 归类为 | VS Code Sandbox 沙箱对话框（/sandbox） |  |
+| class:Surface | 归类为 | VS Code Claude in Chrome 对话框（/chrome） |  |
+| class:Capability | 归类为 | VS Code /plan 计划模式命令 |  |
+| class:Capability | 归类为 | Slack 线程原生状态指示与停止按钮 |  |
+| class:Capability | 归类为 | 保留名称插件市场注册守卫 |  |
+| class:HookEvent | 归类为 | PermissionRequest 钩子排除 agent 类型处理器 |  |
+| class:Capability | 归类为 | redacted_thinking 块无效时丢弃并重试一次 |  |
+| class:Capability | 归类为 | 压缩摘要被拒时回退模型重试 |  |
+| class:Capability | 归类为 | --bare 会话登录凭据保护 |  |
+| class:HookEvent | 归类为 | PreToolUse/PermissionRequest 钩子输入序列化失败时阻塞调用 |  |
+| class:Capability | 归类为 | MCP URL 提示等待“完成后继续”确认 |  |
+| class:Capability | 归类为 | 自托管 runner 生命周期钩子 Git 协议白名单 |  |
+| class:Capability | 归类为 | Remote Control 过期服务端凭据自动恢复 |  |
+| class:Capability | 归类为 | Bash 权限提示简短原因 |  |
+| class:Capability | 归类为 | managed_settings_resolved OTel 事件（托管设置来源与策略状态） |  |
+| class:Capability | 归类为 | 网关 Postgres 连接超时 store.connect_timeout_seconds |  |
+| class:Capability | 归类为 | 遥测 enduser.sub IdP 主体标识 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 |  |
+| class:Session | 归类为 | 损坏 transcript 自愈与 tool_use_id 400 终止循环 |  |
+| class:Capability | 归类为 | MCP 403 insufficient_scope 错误命名缺失权限 |  |
+| class:SecurityBoundary | 归类为 | 托管 Hook URL / 环境变量 / 渠道插件不可读时默认拒绝 |  |
+| class:Protocol | 归类为 | MCP 2026-07-28 协议 URL-mode 引导 |  |
+| class:Capability | 归类为 | 全屏队友/代理消息点击展开（click-to-expand） |  |
+| class:MemoryFile | 归类为 | 内存临界占用告警与安全释放步骤 |  |
+| class:Capability | 归类为 | claudeCode.lockEditorGroups 编辑器组锁定开关 |  |
+| class:Capability | 归类为 | 云端 Routine 连接缺失时跳过并 72 小时重试 |  |
+| class:Capability | 归类为 | 云会话 diff 视图“Compare against”分支选择器 |  |
+| class:Capability | 归类为 | Claude Tag Guests 访客作用域设置（Inherit/Allow/Channel only/Restrict） |  |
+| class:Capability | 归类为 | Slack 实时进度清单字符上限与重发节流 |  |
+| class:Capability | 归类为 | 代码审查发现条目措辞规范（受影响方/问题位置/修复前置） |  |
+| class:Capability | 归类为 | 组织限额跳过审查的检查运行卡片与 PR 评论说明 |  |
+| class:Capability | 归类为 | 代码审查启动期瞬时失败等待重试 |  |
+| class:Capability | 归类为 | SDK 会话早退时延迟工具调用与已完成结果保留修复 |  |
+| class:Capability | 归类为 | 长时工具调用转后台后保留最新 MCP 进度通知 |  |
+| class:Capability | 归类为 | 无状态远程 MCP Server 瞬时 404 后的可用性恢复 |  |
+| class:Capability | 归类为 | 模型选择器跟随 ANTHROPIC_DEFAULT_HAIKU_MODEL 固定版本 |  |
+| class:Capability | 归类为 | 模型回退期间动态工作流各代理模型一致性修复 |  |
+| class:Capability | 归类为 | --plugin-dir 加载失败条目携带目录路径 |  |
+| class:HookEvent | 归类为 | idle_prompt 通知钩子在后台代理运行期间不再触发 |  |
+| class:HookEvent | 归类为 | InstructionsLoaded 钩子补全 agent_id / agent_type 与 effort 字段 |  |
+| class:Capability | 归类为 | claude mcp serve 下 Agent 工具可用子代理类型修复 |  |
+| class:Capability | 归类为 | 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server |  |
+| class:Capability | 归类为 | You should know 备注按决策归属切换人称 |  |
+| class:Capability | 归类为 | Artifact 数据库写入超限错误提示容量与释放方式 |  |
+| class:Capability | 归类为 | 自托管 runner 内置 gh api 拒绝命令的等价命令打印与分页跟随 |  |
+| class:Capability | 归类为 | Remote Control 服务端凭据过期期间会话保持连接 |  |
+| class:Capability | 归类为 | 后台命令时限仅适用于无人值守会话 |  |
+| class:Capability | 归类为 | 组织关闭用量额度请求时 /usage-credits 提示适配 |  |
+| class:Capability | 归类为 | effortSlider 快捷键动作（decrease/increase/toggleUltracode） |  |
+| class:Capability | 归类为 | /rate-limit-options 用量限制命令入口 |  |
+| class:Capability | 归类为 | /mcp reconnect all 交互式终端批量重连命令 |  |
+| class:Capability | 归类为 | 网关花费限额美元字段（used_usd/limit_usd/period） |  |
+| class:ModelService | 归类为 | Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目 |  |
+| class:PermissionMode | 归类为 | 工作区外读取“本次允许、下次再问”审批选项 |  |
+| class:Session | 归类为 | fork 子代理保留父会话计划模式 / dontAsk 模式 |  |
+| class:ModelService | 归类为 | 会话中途切换模型后输出限额与压缩窗口沿用修复 |  |
+| class:PermissionMode | 归类为 | 内联脚本沙箱自动放行不再因等号重复审批 |  |
+| class:Capability | 归类为 | Remote Control 附件下载失败重试（最多两次） |  |
+| class:Capability | 归类为 | 会话中途关闭 MCP 服务器后工具残留修复 |  |
+| class:Protocol | 归类为 | MCP 列表输出转义字符与换行清理修复 |  |
+| class:PermissionMode | 归类为 | acceptEdits 自动接受编辑模式 |  |
+| class:PermissionMode | 归类为 | dontAsk 自动拒绝待审批调用模式 |  |
+| class:PermissionMode | 归类为 | 复合命令子命令权限拆分规则 |  |
+| class:PermissionMode | 归类为 | 符号链接请求路径与解析目标匹配规则 |  |
+| class:Capability | 归类为 | 权限规则、Hook 与 Mod 审批优先级 |  |
+| class:Tool | 归类为 | Monitor 后台监控任务时限 |  |
+| class:Capability | 归类为 | Workflow 并发代理上限环境变量 |  |
+| class:Capability | 归类为 | 大型 MCP 工具结果内存与会话文件处理 |  |
+| class:Capability | 归类为 | 远程会话文件流式传输与失败重试 |  |
+| class:Capability | 归类为 | /goal API 错误、断网与限额退避重试 |  |
+| class:Capability | 归类为 | 网关遥测 Google Cloud OTLP 导出认证 |  |
+| class:ModelService | 归类为 | 默认 1M 上下文窗口与关闭开关 |  |
+| class:Session | 归类为 | 非交互会话与子代理部分响应续跑重试 |  |
+| class:Session | 归类为 | 恢复 2.1.286 及更早会话时早期思考内容丢失修复 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS 结构化输出关闭开关 |  |
+| class:Tool | 归类为 | LSP 动态能力注册或无响应服务 60 秒超时 |  |
+| class:Tool | 归类为 | 跨会话消息被持有时未送达提示与 SDK 中途可见 |  |
+| class:Capability | 归类为 | 插件定义代理按名称派生时保留自定义 prompt、工具与限制配置 |  |
+| class:RepositoryArtifact | 归类为 | npm 自动更新器原生二进制下载失败占位桩误报成功修复 |  |
+| class:MemoryFile | 归类为 | Write/Edit 触发路径作用域规则与嵌套 CLAUDE.md 加载 |  |
+| class:PermissionMode | 归类为 | bash -c / sh -c 包装脚本内危险 rm 权限检查绕过修复 |  |
+| class:PermissionMode | 归类为 | 复合命令嵌套权限规则与用户安装 Mod 审批在托管机上的保持修复 |  |
+| class:PermissionMode | 归类为 | Read 拒绝规则覆盖 @提及与 IDE 符号链接选中文件 |  |
+| class:Capability | 归类为 | 插件代码面板大文件一次性最终宽度布局性能优化 |  |
+| class:Capability | 归类为 | 本地文件夹市场插件陈旧副本与符号链接 --plugin-dir 热重载修复 |  |
+| class:Capability | 归类为 | 升级后首个会话已安装 Mod 未加载修复 |  |
+| class:SecurityBoundary | 归类为 | 用户插件不得改写组织托管 MCP 服务器登录工具描述守卫 |  |
+| class:Capability | 归类为 | plugin validate 同目录市场清单导致插件被跳过与误报修复 |  |
+| class:PermissionMode | 归类为 | Bash 环境变量前缀与裸赋值命令的权限规则匹配修复 |  |
+| class:Session | 归类为 | 新环境或模型切换后首轮输出限额与压缩窗口沿用修复 |  |
+| class:PermissionMode | 归类为 | 超长会话自动模式分类器容量不足时压缩兜底 |  |
+| class:ModelService | 归类为 | 自动模式分类器忽略 5.5 模型钉选并回退 Sonnet 5 |  |
+| class:Surface | 归类为 | VS Code claude.ai 连接器授权后检查连接入口 |  |
+| class:CIIntegration | 归类为 | 自托管 Runner 启动期间停止取消排队消息 |  |
+| class:Channel | 归类为 | Slack 主动关注相关公开频道 |  |
+| class:Plugin | 归类为 | plugin test 远程 Mod 开关陈旧保存设置误报修复 |  |
+| class:PermissionMode | 归类为 | 自动模式拒绝非 Bash 工具时权限规则指向修复 |  |
+| class:Capability | 归类为 | Bedrock/Mantle 自动模式旧模型请求后本地分类器切换修复 |  |
+| class:Session | 归类为 | 云会话服务器拒绝模型后仍用被拒模型回复修复 |  |
+| class:Session | 归类为 | Cowork 云会话 WebFetch 权限提示超时后等待输入状态修复 |  |
+| class:Surface | 归类为 | 手机加入跨设备 Cowork 云会话时提示建议缺失修复 |  |
+| class:Plugin | 归类为 | Mod 旧视图按钮偶发执行其他按钮动作修复 |  |
+| class:Plugin | 归类为 | 插件面板不可解析 diff 降级为普通代码绘制修复 |  |
+| class:Tool | 归类为 | 插件 LSP Server 配置占位符未替换修复 |  |
+| class:HookEvent | 归类为 | 插件 tool.call Hook 影响 worktree 子代理 Bash 与文件搜索修复 |  |
+| class:RepositoryArtifact | 归类为 | 旧 Git 版本 git-subdir 插件安装与缓存不完整修复 |  |
+| class:Plugin | 归类为 | --plugin-dir 插件 /plugin 配置选项入口缺失修复 |  |
+| class:Session | 归类为 | 插件重载禁用时后台会话定时器与读取被结束修复 |  |
+| class:PermissionMode | 归类为 | 沙箱自动允许下 heredoc 重复审批提示修复 |  |
+| class:PermissionMode | 归类为 | BASHPID 算术赋值 Bash 权限静默放行修复 |  |
+| class:Capability | 归类为 | tool.blocked_on_user OTel span 来源与决策 unknown 修复 |  |
+| class:HookEvent | 归类为 | 未答复权限请求遗漏 tool_decision 事件修复 |  |
+| class:Capability | 归类为 | 大型或不可解析 MCP 结果导致工具重复调用修复 |  |
+| class:AgentSDK | 归类为 | Desktop Code 子代理缺失 memory MCP Server 工具修复 |  |
+| class:PermissionMode | 归类为 | Chrome 已允许站点截图与页面读取重复询问修复 |  |
+| class:Plugin | 归类为 | 无 SSH Key 机器 GitHub 源插件安装 HTTPS 回退修复 |  |
+| class:Tool | 归类为 | Artifact 幻灯片与设计遗漏组织设计系统修复 |  |
+| class:Capability | 归类为 | 大量 Agent(...) 工具条目导致代理启动卡顿修复 |  |
+| class:Session | 归类为 | 整份 PDF 进入对话后 Claude 3 会话每回合失败修复 |  |
+| class:Plugin | 归类为 | 插件市场 SSH 与 HTTPS 失败错误同时展示修复 |  |
+| class:Channel | 归类为 | 跨频道相关 Slack 线程跟随修复 |  |
+| class:Surface | 归类为 | 短代码块未闭合 script 标签与深层 ${} 替换导致渲染冻结修复 |  |
+| class:Plugin | 归类为 | 插件界面处理器异步抛错结束监督/后台会话修复 |  |
+| class:Plugin | 归类为 | 插件面板 localhost、@路径、大写主机与 file: 路径空白渲染修复 |  |
+| class:Plugin | 归类为 | Mod Client 绘制失败独立隔离并触发 ui.fault |  |
+| class:Plugin | 归类为 | 无高度 Mod 区域持续增长导致接口错误结束会话修复 |  |
+| class:Surface | 归类为 | VS Code 新建会话快捷键只作用于当前 Claude 视图修复 |  |
+| class:Surface | 归类为 | 归档当前会话后聊天窗口误恢复下一会话修复 |  |
+| class:Channel | 归类为 | Slack 频道配置页保存错误提示区分过长指令与失去访问权限 |  |
+| class:Channel | 归类为 | 自动创建频道设置不再提供无效移除范围选项修复 |  |
+| class:Capability | 归类为 | 云会话管理开关被无关安全设置加载失败连带锁定修复 |  |
+| class:Surface | 归类为 | VS Code auth status 改动导致频繁登出的回退修复 |  |
+| class:Plugin | 归类为 | 后台任务对话框全屏时插件提示行陈旧副本修复 |  |
+| class:Plugin | 归类为 | 插件 Box 使用终端未知边框样式导致启动冻结或强退修复 |  |
+| class:Plugin | 归类为 | 制表符、转义与 C1 控制字符文本覆盖下方行修复 |  |
+| class:Plugin | 归类为 | Mod 面板或带区右对齐内容与关闭标记重叠修复 |  |
+| class:Plugin | 归类为 | Mod 带区绘制失败原因提示与相邻卡片避让修复 |  |
+| class:SecurityBoundary | 归类为 | 已撤销 claude.ai 登录返回 OAuth 令牌撤销而非通用 401 提示 |  |
+| class:Session | 归类为 | 压缩过程中重启的云会话丢失早期对话修复 |  |
+| class:Tool | 归类为 | MCP Server 协议版本切换导致工具重复调用或连接失败修复 |  |
+| class:HookEvent | 归类为 | 同步插件的 SessionStart Hook 在新云会话未运行修复 |  |
+| class:HookEvent | 归类为 | Hook 摘要与调试日志误计内部回调数量修复 |  |
+| class:Tool | 归类为 | 云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒 |  |
+| class:Session | 归类为 | 会话中途添加仓库的技能、插件与 CLAUDE.md 延迟加载修复 |  |
+| class:Tool | 归类为 | 远端会话超 8000 像素图片发送失败改为缩放副本修复 |  |
+| class:Tool | 归类为 | 无头会话 MCP Server 单次拒绝调用后误报需认证修复 |  |
+| class:Surface | 归类为 | Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出 |  |
+| class:Plugin | 归类为 | 插件市场被忽略或拒绝原因与处理建议的清晰提示改进 |  |
+| class:Plugin | 归类为 | 插件依赖未安装状态标注与未完成安装重试改进 |  |
+| class:ModelService | 归类为 | 网关拒绝 Bedrock 模型 ID 时错误信息命名不可用模型修复 |  |
+| class:AgentSDK | 归类为 | SDK 优先消息不再取消运行中的 WebFetch 或 WebSearch |  |
+| class:PermissionMode | 归类为 | 等待中的权限提示按最早优先展示，倒计时提示仍置顶 |  |
+| class:ModelService | 归类为 | 标记消息后的自动模型切换保留当前 effort 级别 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS 关闭内置 Explore/Plan 代理 |  |
+| class:Tool | 归类为 | --append-subagent-system-prompt-file 子代理系统提示文件入口 |  |
+| class:Capability | 归类为 | 子代理工具池两层过滤与 fork 豁免 |  |
+| class:PermissionMode | 归类为 | 子代理 permissionMode 随主会话模式继承与覆盖规则 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关 |  |
+| class:Capability | 归类为 | Agent name 参数与可寻址子代理/队友名称 |  |
+| class:Plugin | 归类为 | Mod ui.render 行抛错时引擎回退绘制自有行 |  |
+| class:Plugin | 归类为 | plugin validate 不再误判官方市场插件并列出干净 plugin.json |  |
+| class:Plugin | 归类为 | 插件失败组件展示携带的失败原因而非空 Error |  |
+| class:Plugin | 归类为 | Mod Client 区域单次绘制抛错后不再整会话持续失败 |  |
+| class:Tool | 归类为 | 云端/遥控会话附件超过 16 个时不再只送达首批 |  |
+| class:Channel | 归类为 | macOS 空闲睡眠期间 Remote Control 会话不再中途停止 |  |
+| class:SecurityBoundary | 归类为 | 跳过鉴权可用性检查保持自定义 Authorization 头部一致 |  |
+| class:Session | 归类为 | 代理回复排队送达与运行中斜杠命令延后执行 |  |
+| class:Session | 归类为 | 恢复崩溃会话时并行工具调用后的回合记录不再丢失 |  |
+| class:HookEvent | 归类为 | 工具或钩子返回非文本对象不再触发 API 400 |  |
+| class:Session | 归类为 | 超大历史云会话在 transcript 加载期间容器停止后仍可唤醒 |  |
+| class:ModelService | 归类为 | 回退模型无法快速运行时采用标准速度并给出一次性提示 |  |
+| class:Protocol | 归类为 | 发现缓存开启时重新授权后不再重复提示 MCP 需要认证 |  |
+| class:AgentSDK | 归类为 | 子代理回交消息优先显示代理名称而非原始 task id |  |
+| class:Tool | 归类为 | Workflow 子代理连接停滞时不再从原始提示重启 |  |
+| class:Protocol | 归类为 | MCP 旧握手断连后工具列表延迟恢复修复 |  |
+| class:PermissionMode | 归类为 | --bare 最小会话语义：仅命令行 MCP、无后台任务与系统提醒 |  |
+| class:Session | 归类为 | 恢复会话时活跃目标（goal）及其状态基线还原 |  |
+| class:Session | 归类为 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 |  |
+| class:Session | 归类为 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） |  |
+| class:Session | 归类为 | 会话选择器工作树、全项目范围展开与分支过滤快捷键 |  |
+| class:Session | 归类为 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 |  |
+| class:Session | 归类为 | 同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_PROJECT_DIR_NAME 配置目录内项目会话与记忆分目录名 |  |
+| class:HookEvent | 归类为 | Notification 事件 matcher 通知类型枚举 |  |
+| class:HookEvent | 归类为 | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） |  |
+| class:HookEvent | 归类为 | Setup 生命周期事件与 init/maintenance 启动标志匹配 |  |
+| class:Capability | 归类为 | Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化 |  |
+| class:HookEvent | 归类为 | PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容 |  |
+| class:HookEvent | 归类为 | SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 |  |
+| class:HookEvent | 归类为 | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 |  |
+| class:Capability | 归类为 | 子代理 autoCompactWindow 前置字段（100k–1M tokens） |  |
+| class:Capability | 归类为 | 子代理 prompt / initialPrompt 定义输入字段 |  |
+| class:Capability | 归类为 | 子代理 description 合并超 15k tokens 启动警告 |  |
+| class:Tool | 归类为 | WebFetch 请求头：Claude-User UA 与 Markdown Accept |  |
+| class:Tool | 归类为 | WebSearch 单次八次检索与 allowed/blocked 域名范围 |  |
+| class:Capability | 归类为 | --agents 非交互 JSON 文件路径与空 prompt 定义 |  |
+| class:Plugin | 归类为 | 插件子代理忽略 hooks / mcpServers / permissionMode |  |
+| class:Capability | 归类为 | 网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点 |  |
+| class:Capability | 归类为 | 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 |  |
+| class:Tool | 归类为 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 |  |
+| class:Capability | 归类为 | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 |  |
+| class:Capability | 归类为 | claude agents 回复排队到达；回合运行中除 /stop 外斜杠命令延迟到回合结束执行 |  |
+| class:Plugin | 归类为 | 插件 npm 源安装：npm pack --ignore-scripts 抓取并校验完整性，安装脚本不执行 |  |
+| class:Capability | 归类为 | /code-review 为无定制调参模型使用精简内联评审提示，不再派生多个评审子代理 |  |
+| class:Tool | 归类为 | MCP 工具返回图片保存为文件，供 Bash/Read 打开 |  |
+| class:Capability | 归类为 | 无头模式 MCP 远程服务器瞬时首连失败可重试，不必等待最慢服务器完成连接 |  |
+| class:Capability | 归类为 | stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达 |  |
+| class:Tool | 归类为 | Monitor 最终输出与退出码合并为一条通知，节省模型回合 |  |
+| class:Capability | 归类为 | 删除含子模块检出的代理 worktree 前执行安全检查 |  |
+| class:Capability | 归类为 | 本地会话监听 Artifact 外部重发布不再自动开启新回合，改由后续 Artifact 工具结果获知 |  |
+| class:Skill | 归类为 | 提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外 |  |
+| class:Capability | 归类为 | 后台 Workflow 状态行展示名称、进度条、宽屏代理数、耗时、token 与大工作流警告 |  |
+| class:Capability | 归类为 | managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警 |  |
+| class:Capability | 归类为 | API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算 |  |
+| class:Capability | 归类为 | 含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 的 --system-prompt：分隔线上方文本全局缓存 |  |
+| class:RepositoryArtifact | 归类为 | Linux 包管理器安装渠道（apt / dnf / apk 签名仓库） |  |
+| class:CIIntegration | 归类为 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） |  |
+| class:Capability | 归类为 | Code Review 评审深度等级（Quick / Standard / Deep） |  |
+| class:MemoryFile | 归类为 | REVIEW.md 代码评审指导文件 |  |
+| class:Capability | 归类为 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） |  |
+| class:SecurityBoundary | 归类为 | __proto__ 命名 MCP 工具：组织级每工具权限上限不再被静默丢弃 |  |
+| class:AgentSDK | 归类为 | `claude mcp serve` Agent 工具子代理注册表修复 |  |
+| class:Capability | 归类为 | Agents 视图 `n:<text>` 筛选与回车最佳匹配会话 |  |
+| class:Capability | 归类为 | 屏幕阅读器权限规则选择与播报保留 |  |
+| class:Capability | 归类为 | `--bare` 会话 `/login` 凭证适用范围提示修复 |  |
+| class:Capability | 归类为 | 堆叠权限请求的 “2 of 5” 数量提示 |  |
+| class:Capability | 归类为 | 全屏列表 “N more” 行鼠标跳转与悬停按压状态 |  |
+| class:Capability | 归类为 | GCP/AWS 刷新凭证过期时避免重复打开登录浏览器 |  |
+| class:Capability | 归类为 | Explore 子代理继承未知代理模型 ID |  |
+| class:Capability | 归类为 | 自节奏 /loop 状态更新与停止结果可见输出 |  |
+| class:Capability | 归类为 | MCP 连接阻塞模式与连接超时环境变量 |  |
+| class:Vendor | 归类为 | OpenAI |  |
+| class:Vendor | 归类为 | Anthropic |  |
+| class:Vendor | 归类为 | Google AI / Gemini |  |
+| class:Vendor | 归类为 | GitHub Copilot |  |
+| class:Vendor | 归类为 | Moonshot AI · Kimi |  |
+| class:Vendor | 归类为 | Alibaba Cloud Model Studio · Qwen |  |
+| class:Vendor | 归类为 | DeepSeek |  |
+| class:Vendor | 归类为 | Zhipu AI · GLM |  |
+| class:Vendor | 归类为 | Tencent Cloud · Hunyuan |  |
+| class:Vendor | 归类为 | MiniMax |  |
+| class:Vendor | 归类为 | ByteDance · Doubao / Volcengine Ark |  |
+| class:ModelService | 归类为 | OpenAI GPT / Codex Model Service |  |
+| class:ModelService | 归类为 | Google Gemini Model Service |  |
+| class:ModelService | 归类为 | Kimi Model Service |  |
+| class:ModelService | 归类为 | Qwen Model Service on DashScope / Model Studio |  |
+| class:ModelService | 归类为 | DeepSeek Model Service |  |
+| class:ModelService | 归类为 | GLM Model Service on Zhipu Open Platform |  |
+| class:ModelService | 归类为 | Tencent Hunyuan Model Service |  |
+| class:ModelService | 归类为 | MiniMax M-Series Model Service |  |
+| class:ModelService | 归类为 | Doubao Model Service on Volcengine Ark |  |
+| class:CodingAgent | 归类为 | OpenAI Codex Agent Surfaces |  |
+| class:CodingAgent | 归类为 | Gemini CLI |  |
+| class:CodingAgent | 归类为 | GitHub Copilot CLI |  |
+| class:APISurface | 归类为 | OpenAI Chat Completions Compatible Format |  |
+| class:APISurface | 归类为 | OpenAI Responses Compatible Format |  |
+| class:APISurface | 归类为 | Anthropic Messages Compatible Format |  |
+| class:Capability | 归类为 | PreToolUse / PermissionRequest 钩子匹配失败或工具输入无法序列化时阻断调用 |  |
+| class:Capability | 归类为 | 新环境或模型切换后首个请求使用服务端输出上限与自动压缩窗口 |  |
+| class:Capability | 归类为 | 屏幕阅读器短播报保留到下次按键或上方界面变化 |  |
+| class:Capability | 归类为 | 屏幕阅读器问题对话框答复后播报 answered 标记 |  |
+| class:Capability | 归类为 | 全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本 |  |
+| class:Capability | 归类为 | 云会话管理开关不再被无关安全设置加载或失败状态锁定关闭 |  |
+| class:Session | 归类为 | Background session 后台会话 |  |
+| class:Capability | 归类为 | Background subagent 后台子代理 |  |
+| class:Capability | 归类为 | Foreground subagent 前台子代理 |  |
+| class:PermissionMode | 归类为 | Fork mode 子代理分叉模式（CLAUDE_CODE_FORK_SUBAGENT） |  |
+| class:IntegrationArtifact | 归类为 | Fork worktree isolation 分叉会话工作树隔离 |  |
+| class:Capability | 归类为 | Managed subagent 组织托管子代理定义 |  |
+| class:PluginSkill | 归类为 | Plugin subagent 插件子代理 |  |
+| class:PermissionMode | 归类为 | Agent(agent_type) 子代理类型白名单 |  |
+| class:Capability | 归类为 | Sibling roster 兄弟代理名册 |  |
+| class:Session | 归类为 | Resumed subagent 可恢复子代理 |  |
+| class:IntegrationArtifact | 归类为 | Team config 团队配置文件（config.json） |  |
+| class:IntegrationArtifact | 归类为 | Session project directory 会话项目目录布局 |  |
+| class:IntegrationArtifact | 归类为 | Git for Windows Bash 工具依赖 |  |
+| class:Surface | 归类为 | Claude mobile app 移动端会话形态 |  |
+| class:Surface | 归类为 | Claude in Chrome 浏览器集成 |  |
+| class:Capability | 归类为 | statusline-setup 内置状态行配置代理 |  |
+| class:PermissionMode | 归类为 | 工具名通配规则：全工具名匹配；`*` 匹配全部工具，`mcp__*` 匹配全部 MCP 工具 |  |
+| class:Capability | 归类为 | MCP 服务器提供的技能（beta，/ 菜单显示为 server:skill） |  |
+| class:Capability | 归类为 | 其他会话挂起消息提示新增 “Always deliver” 送达选项 |  |
+| class:Capability | 归类为 | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 |  |
+| class:Capability | 归类为 | 会话部分内容未能保存时 VS Code / Desktop Code 标签页警告，提示用 /compact 保存 |  |
+| class:Capability | 归类为 | 恢复会话时早期消息未加载的提示（VS Code / Desktop Code 标签页） |  |
+| class:Capability | 归类为 | 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 |  |
+| class:Capability | 归类为 | 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 |  |
+| class:Capability | 归类为 | 终端 /feedback 草稿默认打开 Not now，上方单独列出仅发送报告或附带 transcript 的行 |  |
+| class:Capability | 归类为 | 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） |  |
+| class:Surface | 归类为 | VS Code agent map 子代理地图（N agents 页脚胶囊） |  |
+| class:PermissionMode | 归类为 | VS Code Permission rules 规则对话框 |  |
+| class:Capability | 归类为 | 自动模式子代理回报专用 hand-back 调用 |  |
+| class:Protocol | 归类为 | type: sdk MCP 条目跳过并告警规则 |  |
+| class:Tool | 归类为 | MCP 连接器协议版本切换重复调用与重连修复 |  |
+| class:Capability | 归类为 | 远端会话图片发送缩放副本与上传超时修复 |  |
+| class:Plugin | 归类为 | 插件安装 ID 近似冲突拒绝规则 |  |
+| class:Plugin | 归类为 | 无版本插件缓存缺失时保留已安装版本规则 |  |
+| class:Plugin | 归类为 | 插件与市场配置目录迁移后的 cache-miss 修复 |  |
+| class:SecurityBoundary | 归类为 | 托管设置文件不可读时告警并启动边界 |  |
+| class:RepositoryArtifact | 归类为 | 插件市场安装更新遵循 GIT_SSH 与 core.sshCommand |  |
+| class:CIIntegration | 归类为 | 自托管 Runner Git LFS pre-push、hooksPath 与提交签名策略 |  |
+| class:Session | 归类为 | 大会话恢复保留并行工具调用与 Hook 输出 |  |
+| class:Session | 归类为 | 云会话持久化项目文件夹一天保留修复 |  |
+| class:Tool | 归类为 | MCP 工具裸名搜索匹配规则 |  |
+| class:SecurityBoundary | 归类为 | MCP OAuth 客户端注册并发与同意边界修复 |  |
+| class:Tool | 归类为 | MCP list_changed 通知紧循环高 CPU 修复 |  |
+| class:SecurityBoundary | 归类为 | 用户插件改写组织托管 MCP 登录工具描述边界 |  |
+| class:SecurityBoundary | 归类为 | 托管 allowManagedPermissionRulesOnly 下插件预批准工具边界 |  |
+| class:HookEvent | 归类为 | Elicitation/ElicitationResult block 决策拒绝规则 |  |
+| class:PluginSkill | 归类为 | Skill 拒绝规则覆盖插件投递与别名显示名匹配 |  |
+| class:PermissionMode | 归类为 | Bash 权限规则环境变量前缀与自动沙箱匹配修复 |  |
+| class:Capability | 归类为 | /rewind 与 /diff 列表快捷键统一规则 |  |
+| class:Capability | 归类为 | /workflows 运行列表内联终端尺寸规则 |  |
+| class:Plugin | 归类为 | plugin eval 要求 Git 2.31 或更高版本规则 |  |
+| class:Capability | 归类为 | 自动武装 Artifact 监听空闲 3.5 小时结束规则 |  |
+| class:Plugin | 归类为 | 本地文件夹市场插件 stale 副本与符号链接热重载修复 |  |
+| class:Plugin | 归类为 | 插件面板 localhost、@、大写主机与 file: 链接渲染修复 |  |
+| class:Plugin | 归类为 | Mod 不支持边框样式启动冻结与故障隔离修复 |  |
+| class:Plugin | 归类为 | 插件异步处理器与无高度区域导致会话结束修复 |  |
+| class:MemoryFile | 归类为 | /feedback 导出 transcript 脱敏后 JSON 行有效性修复 |  |
+| class:IntegrationArtifact | 归类为 | 压缩重启后云会话 Artifact 更新接受修复 |  |
+| class:Plugin | 归类为 | 插件卸载大小写 ID 碰撞移除其他插件修复 |  |
+| class:Surface | 归类为 | 云会话首条回复流式延迟修复 |  |
+| class:Tool | 归类为 | /mcp 工具列表组织阻断工具警告图标 |  |
+| class:Capability | 归类为 | --system-prompt 文本与文件形式组合规则 |  |
+| class:Capability | 归类为 | 设置文件忽略或关闭遥测变量启动提示 |  |
+| class:SecurityBoundary | 归类为 | 应用网关 availableModels 空或遗漏启动模型告警边界 |  |
+| class:SecurityBoundary | 归类为 | 托管仅插件 MCP 策略下 claude mcp add 拒绝规则 |  |
+| class:Capability | 归类为 | 前台子代理任务跟踪工具缺失修复 |  |
+| class:Capability | 归类为 | 恢复子代理与队友重载 MCP 工具定义缓存修复 |  |
+| class:Session | 归类为 | 云会话与 /remote-env 环境列表最新二十项规则 |  |
+| class:Capability | 归类为 | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 |  |
+| class:Capability | 归类为 | Mod `$.ui.selection()`：返回全屏模式最近选中文本；选择位于单条 transcript 行时返回该行 |  |
+| class:Tool | 归类为 | 云会话内置 `gh api`：镜像无 GitHub CLI 时可用；过滤文件名、jq 与错误中的控制字符不外泄到终端 |  |
+| class:Capability | 归类为 | Ctrl+C 清空提示词后按 Up 恢复草稿，含粘贴文本与图片 |  |
+| class:PermissionMode | 归类为 | 工具调用期间 MCP 服务器请求更多 OAuth scope 时触发重新认证提示 |  |
+| class:Capability | 归类为 | /code-review `--max-findings <n>\|all`：覆盖常规发现条数上限；选择沿用至传入 `--max-findings default` |  |
+| class:Capability | 归类为 | Agents 视图 Ctrl+F 按名称查找会话，Alt+↑/↓ 跳转分组；查找、跳转与重命名可在 keybindings.json 重绑 |  |
+| class:PermissionMode | 归类为 | 批准计划时播报新权限模式；Shift+Tab 切换同样播报 |  |
+| class:PermissionMode | 归类为 | 托管设置 `allowedProviders`：限制机器可用 API 提供方（Anthropic、自定义端点、Bedrock、Mantle、Vertex、Foundry、AWS Claude Platform、Cloud 网关） |  |
+| class:Tool | 归类为 | `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具 |  |
+| class:Surface | 归类为 | `claude --desktop`：在当前目录打开 Claude 桌面应用；可配合 `--continue` 或 `--resume <id>` 打开既有会话 |  |
+| class:PluginSkill | 归类为 | `claude plugin configure <plugin>`：展示插件选项与未设置项；`--values-stdin` 从标准输入保存新值 |  |
+| class:PluginSkill | 归类为 | `claude plugin install --config <server>.<key>=<value>`：安装时设置捆绑 `.mcpb` MCP 服务器选项，无需进入 `/plugin → Configure` |  |
+| class:Protocol | 归类为 | Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话 |  |
+| class:HookEvent | 归类为 | 阻塞事件上的 `mcp_tool` 钩子等待 MCP 服务器连接，最长到 MCP 连接超时 |  |
+| class:Capability | 归类为 | `claude_code.managed_settings_resolved` OTel 事件：托管设置来源与策略辅助状态；`OTEL_LOG_MANAGED_SETTINGS=1` 记录脱敏设置与摘要 |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（1–256）：调高 Workflow 工具单次运行的并发代理上限 |  |
+| class:Capability | 归类为 | `maxEffortLevel` 设置（顶层或 `modelSettings` 下按模型）：在所有提供方限制 effort 等级；用户仍可选更低等级 |  |
+| class:PermissionMode | 归类为 | 自动模式沙箱下 Bash/PowerShell/Monitor 按命令配置 `allowed_domains`：仅为该命令评审并开放所需主机 |  |
+| class:Capability | 归类为 | Monitor 监听始终带截止时间：最长 30 分钟；单提示 `-p` 运行中为 10 分钟；到期通知 Claude 重新武装 |  |
+| class:Capability | 归类为 | `--host-config-snapshot disk\|memory`：主机配置目录超 64 MiB 时避免静默丢失设置、技能、插件与 MCP 服务器 |  |
+| class:Protocol | 归类为 | LLM 网关提示头：`x-claude-code-request-class`、`agent-type`、`prev-tool-durations`、`compaction`、`context-compacted`；`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 开启 |  |
+| class:Capability | 归类为 | MCP 会话中断且自动重连放弃后通知用户，并指向 `/mcp` |  |
+| class:Surface | 归类为 | VS Code Hooks 对话框（命令菜单查看/增删 Hooks） |  |
+| class:Tool | 归类为 | VS Code 按需诊断工具（读取 Problems 面板错误与警告） |  |
+| class:Capability | 归类为 | 插件选项表单（Manage plugins 安装配置与后续修改） |  |
+| class:SecurityBoundary | 归类为 | 外部符号链接规则目录的导入审批边界 |  |
+| class:Capability | 归类为 | plugin validate 同目录市场清单误判修复 |  |
+| class:Capability | 归类为 | `.mcp.json` 中 sdk 类型 MCP 条目跳过并告警 |  |
+| class:Capability | 归类为 | Artifact 大页面慢连接压缩上传 |  |
+| class:Capability | 归类为 | 会话恢复已读文件缓存匹配 |  |
+| class:Capability | 归类为 | 内存占用临界警告与安全重启提示 |  |
+| class:Capability | 归类为 | 复合 Shell 命令嵌套片段 deny/ask 规则与托管机器 Mod 审批修复 |  |
+| class:Capability | 归类为 | 短代码块未闭合 script 标签与深层 ${} 替换终端冻结修复 |  |
+| class:Capability | 归类为 | Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复 |  |
+| class:Capability | 归类为 | 插件代码面板大文件单次最终宽度布局优化 |  |
+| class:Capability | 归类为 | 本地文件夹市场插件陈旧副本与符号链接热重载修复 |  |
+| class:Capability | 归类为 | 升级后首个会话 Mod 未加载修复 |  |
+| class:Capability | 归类为 | 后台任务对话框全屏时插件提示行陈旧显示修复 |  |
+| class:Capability | 归类为 | 插件面板 localhost/@/大写主机/file: 链接绘制修复 |  |
+| class:SecurityBoundary | 归类为 | 用户插件改写组织托管 MCP 登录工具描述边界修复 |  |
+| class:Capability | 归类为 | 插件未知边框 Box 导致启动冻结强退修复 |  |
+| class:Capability | 归类为 | Mod 屏幕处理器异步抛错导致监督/后台会话结束修复 |  |
+| class:Capability | 归类为 | 无高度插件区域持续增长接口错误修复 |  |
+| class:PermissionMode | 归类为 | 环境变量前缀展开值命令的 Bash deny/ask 规则缺失修复 |  |
+| class:PermissionMode | 归类为 | 命令前裸变量赋值跳过 Bash 规则修复 |  |
+| class:Capability | 归类为 | Mod ui.render 钩子行绘制抛错引擎自绘兜底 |  |
+| class:Capability | 归类为 | 失败 Mod Client 区域隔离并抛出 ui.fault |  |
+| class:Capability | 归类为 | Mod 面板带绘制失败卡片避让修复 |  |
+| class:Capability | 归类为 | 失败插件组件无消息时 Error/空白原因修复 |  |
+| class:Capability | 归类为 | Mod 面板/带失败提示命名 Mod 且说明未绘制 |  |
+| class:Capability | 归类为 | 已发布 Artifact 短代码块浏览器标签冻结修复 |  |
+| class:Capability | 归类为 | MCP 403 权限不足错误命名缺失权限并指向重认证 |  |
+| class:SecurityBoundary | 归类为 | MCP 错误信息不泄露 Bearer/Basic 凭证值 |  |
+| class:SecurityBoundary | 归类为 | 百分号编码 Bearer 令牌部分掩码修复 |  |
+| class:SecurityBoundary | 归类为 | 键名含不可见字符的密钥日志转录泄露修复 |  |
+| class:SecurityBoundary | 归类为 | URL 密码标点/括号/方括号主机泄露修复 |  |
+| class:Capability | 归类为 | /feedback zip 转录脱敏后无效 JSON 行修复 |  |
+| class:Capability | 归类为 | 旧握手丢弃后 MCP 连接器不列工具修复 |  |
+| class:Capability | 归类为 | 重复 MCP 登录请求替换待处理链接修复 |  |
+| class:Capability | 归类为 | /usage 连接中 MCP 工具调用记账修复 |  |
+| class:Capability | 归类为 | claude.ai 插件瞬时服务器错误后丢失修复 |  |
+| class:Capability | 归类为 | 运行中子代理消息转录重复显示修复 |  |
+| class:Capability | 归类为 | 子代理 hand-back 原始任务 ID 显示名称修复 |  |
+| class:SecurityBoundary | 归类为 | Remote Control 策略关闭后会话断开提示修复 |  |
+| class:Capability | 归类为 | Remote Control 文件未到达通知与下载重试修复 |  |
+| class:Capability | 归类为 | 退出时到达的 Remote Control 消息留待下次运行排队 |  |
+| class:Capability | 归类为 | auth status Console API Key 标签识别修复 |  |
+| class:Capability | 归类为 | /status 不再显示配置文件与 API Key 同时生效 |  |
+| class:PermissionMode | 归类为 | Fork 子代理继承父会话计划/dontAsk 权限模式 |  |
+| class:Capability | 归类为 | 会话内切换模型输出上限与压缩窗口保留修复 |  |
+| class:SecurityBoundary | 归类为 | worktree/teleport SSH 口令新主机提示快速失败 |  |
+| class:Capability | 归类为 | SDK/-p 会话中途关闭 MCP 服务器工具残留修复 |  |
+| class:PermissionMode | 归类为 | 后台子代理权限请求走提示工具修复 |  |
+| class:Capability | 归类为 | MCP 命令输出服务器名称值换行转义序列修复 |  |
+| class:PermissionMode | 归类为 | 内联脚本含等号不再触发重复沙箱批准 |  |
+| class:Capability | 归类为 | Remote Control chrome 标志帮助说明与默认值修复 |  |
+| class:Capability | 归类为 | 自动模式后台子代理冗余回复修复 |  |
+| class:Capability | 归类为 | 自动模式子代理交还报告后立即结束 |  |
+| class:Capability | 归类为 | 工具 _meta alwaysLoad false 保持延迟加载 |  |
+| class:Capability | 归类为 | VS Code 自动保存无响应导致工具停滞跳过修复 |  |
+| class:Capability | 归类为 | VS Code 代理地图子代理模型标注修复 |  |
+| class:Capability | 归类为 | Manage plugins 对话框卸载插件错误安装修复 |  |
+| class:Capability | 归类为 | VS Code 返回重选同登录方式停留在授权码步骤修复 |  |
+| class:Capability | 归类为 | MCP 提示与资源 list-changed 通知刷新修复 |  |
+| class:Capability | 归类为 | Streamable HTTP MCP 工具调用遵循服务器超时 |  |
+| class:Capability | 归类为 | 损坏转录 unexpected tool_use_id 400 自愈修复 |  |
+| class:Capability | 归类为 | 旧版 HTTP+SSE MCP 服务器首请求 4xx 连接修复 |  |
+| class:Capability | 归类为 | 钩子驱动会话上下文溢出压缩而非结束 |  |
+| class:Capability | 归类为 | 恢复已压缩会话活动 /goal 丢失修复 |  |
+| class:Capability | 归类为 | claude agents 自动更新重启保留命令行标志修复 |  |
+| class:Capability | 归类为 | 语言服务器项目级诊断导致单回合变慢修复 |  |
+| class:Capability | 归类为 | 托管平台 opus 子代理模型家族识别修复 |  |
+| class:Capability | 归类为 | 自托管 Runner 401 后令牌刷新重试修复 |  |
+| class:Capability | 归类为 | 本地文件链接 VS Code file:// URI 修复 |  |
+| class:Capability | 归类为 | 转录有序列表编号不再重排修复 |  |
+| class:Capability | 归类为 | AskUserQuestion 预览备注附着选项修复 |  |
+| class:Capability | 归类为 | AskUserQuestion 预览模式提交备注高亮选项丢失修复 |  |
+| class:Capability | 归类为 | 恢复后台代理中断工具批次保留修复 |  |
+| class:Capability | 归类为 | 恢复中断回合时报告遗留后台任务 |  |
+| class:Capability | 归类为 | 云会话首回合缺少连接中 SDK MCP 工具修复 |  |
+| class:Capability | 归类为 | SDK 会话早退回合保留延迟工具调用、完成工具结果与重启后审批提示 |  |
+| class:Capability | 归类为 | 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 |  |
+| class:Capability | 归类为 | 无有效 URL 的 MCP 服务器登录不再给出不透明 SDK 错误 |  |
+| class:Capability | 归类为 | 遥测关闭时每周 Fable 用量限制在 /usage 与 VS Code 计量器显示 |  |
+| class:Capability | 归类为 | /model 接受带日期或 -v1:0 后缀的 Sonnet 4.6 / Sonnet 5 ID |  |
+| class:Capability | 归类为 | DISABLE_PROMPT_CACHING_HAIKU 在 Haiku 为主模型时生效 |  |
+| class:Capability | 归类为 | plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 |  |
+| class:Capability | 归类为 | plugin details 展示 plugin.json 声明的 MCP 服务器数量 |  |
+| class:Capability | 归类为 | marketplace remove 列出随市场卸载的已安装插件 |  |
+| class:Capability | 归类为 | Windows/WSL 无效或不可读托管策略不阻断用户可写策略应用 |  |
+| class:Capability | 归类为 | anthropic-skills / claude-ai 命名空间规则只覆盖 claude.ai 同步技能 |  |
+| class:Capability | 归类为 | /batch 在 WorktreeCreate Hook 提供代理工作树时也可运行 |  |
+| class:Capability | 归类为 | plugin validate 警告 shell 形式 Hook 未给 ${CLAUDE_PLUGIN_ROOT} 加引号 |  |
+| class:Capability | 归类为 | claude.ai 同步技能在菜单中按短名显示 |  |
+| class:Capability | 归类为 | Hook 详情页说明 Hook 类型与修改位置，而非固定指向 settings.json |  |
+| class:Capability | 归类为 | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 |  |
+| class:Capability | 归类为 | 升级后首个会话已安装 Mod 正常加载 |  |
+| class:Vendor | 归类为 | Meta AI · Llama |  |
+| class:Vendor | 归类为 | Mistral AI |  |
+| class:Vendor | 归类为 | xAI · Grok |  |
+| class:Vendor | 归类为 | Cohere |  |
+| class:Vendor | 归类为 | Amazon Web Services · Bedrock / Nova |  |
+| class:Vendor | 归类为 | Cursor |  |
+| class:Vendor | 归类为 | Devin AI |  |
+| class:Vendor | 归类为 | Continue |  |
+| class:Vendor | 归类为 | Amazon Q Developer |  |
+| class:Vendor | 归类为 | Cline |  |
+| class:ModelService | 归类为 | Meta Llama Model Service |  |
+| class:ModelService | 归类为 | Mistral AI Model Service |  |
+| class:ModelService | 归类为 | xAI Grok Model Service |  |
+| class:ModelService | 归类为 | Cohere Model Service |  |
+| class:CodingAgent | 归类为 | Cursor Coding Agent and IDE Surface |  |
+| class:CodingAgent | 归类为 | Cline Coding Agent |  |
+| class:CodingAgent | 归类为 | Continue Assistant |  |
+| class:CodingAgent | 归类为 | Devin Autonomous Coding Agent |  |
+| class:CodingAgent | 归类为 | Amazon Q Developer Agent |  |
+| class:AgentSDK | 归类为 | OpenAI Agents SDK |  |
+| class:Protocol | 归类为 | Agent2Agent (A2A) Protocol |  |
+| class:Capability | 归类为 | You Should Know 内置 Mod：侧代理观察并提示遗漏事项 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES：非流式超时重发上限 |  |
+| class:Capability | 归类为 | 会话中途切换模型后保留输出上限与自动压缩窗口 |  |
+| class:Capability | 归类为 | Remote Control 附件下载失败重试 |  |
+| class:Capability | 归类为 | 会话中途关闭 MCP 服务器后移除其工具 |  |
+| class:PermissionBoundary | 归类为 | Fork 子代理继承父会话权限模式 |  |
+| class:Capability | 归类为 | 托管设置限制 MCP 服务器为插件时拒绝手动添加 |  |
+| class:Capability | 归类为 | 项目与本地设置忽略 OpenTelemetry 导出变量 |  |
+| class:PermissionBoundary | 归类为 | anthropic-skills / claude-ai 技能规则仅限同步技能 |  |
+| class:Capability | 归类为 | Worktree 会话加载主仓库项目技能 |  |
+| class:Capability | 归类为 | 恢复后的子代理不重复渲染 MCP 工具定义 |  |
+| class:Capability | 归类为 | 已安装插件提示市场新版本与更新命令 |  |
+| class:Capability | 归类为 | 代理面板行点击后键盘光标跟随选中行 |  |
+| class:Capability | 归类为 | Esc 在代理面板取消选中行而非中断运行回合 |  |
+| class:Capability | 归类为 | 全屏对话框列表支持 PgUp/PgDn 翻页 |  |
+| class:Capability | 归类为 | /heapdump 摘要区分 JS 堆快照与原生内存 |  |
+| class:Capability | 归类为 | Bash edit-diff 临时快照目录自动清理 |  |
+| class:Capability | 归类为 | /workflows 列表新运行时指针与停止动作跟随目标 |  |
+| class:Capability | 归类为 | 无颜色模式下标签对话框保留标签焦点高亮 |  |
+| class:Capability | 归类为 | /plugin 已安装列表鼠标滚轮作用于列表本身 |  |
+| class:Capability | 归类为 | 列表悬停高亮在滚动或过滤后清除 |  |
+| class:Capability | 归类为 | 窄终端长列表行截断为省略号而非换行 |  |
+| class:Capability | 归类为 | /hooks 与 /mcp 详情窄终端长值不覆盖下一行 |  |
+| class:Capability | 归类为 | 列表状态选项支持屏幕阅读器数字选择 |  |
+| class:Capability | 归类为 | Windows Bash 写入 TMPDIR 不再权限拒绝 |  |
+| class:Capability | 归类为 | Windows 并发会话不互删 claude.exe 备份 |  |
+| class:Capability | 归类为 | 托管设置与策略获取不对注定失败请求重试 |  |
+| class:Capability | 归类为 | 启动首帧前不阻塞读取 Git、遥测与模型升级检查 |  |
+| class:Capability | 归类为 | 长会话恢复文件缓存匹配读取时状态 |  |
+| class:Capability | 归类为 | 压缩超长会话恢复速度改善 |  |
+| class:Capability | 归类为 | 超大首提示词单独摘要以恢复超长提示会话 |  |
+| class:Capability | 归类为 | 新进程恢复会话后自动模式复用提示缓存 |  |
+| class:Capability | 归类为 | 自动模式拒绝覆盖结果而非仅原命令 |  |
+| class:Capability | 归类为 | 危险 rm 检查覆盖变量派生目录与反斜杠目标 |  |
+| class:Capability | 归类为 | macOS 本地开发服务器端口绑定失败指向沙箱网络配置 |  |
+| class:Capability | 归类为 | --agents 接受 JSON 文件路径并允许空 prompt |  |
+| class:Capability | 归类为 | /batch 在 WorktreeCreate Hook 提供工作树时运行 |  |
+| class:Capability | 归类为 | 插件 Hook 未引用 CLAUDE_PLUGIN_ROOT 时校验告警 |  |
+| class:Capability | 归类为 | /deep-research 长研究简报移除未用必填字段 |  |
+| class:Capability | 归类为 | 制品页面设计技能要求平实直接文字 |  |
+| class:Capability | 归类为 | 慢连接下大页面制品压缩上传 |  |
+| class:Capability | 归类为 | CLAUDE.md 启动通知合并统计指令文件与 @-imports |  |
+| class:Capability | 归类为 | 调试日志标注被启动环境覆盖忽略的设置 env 变量 |  |
+| class:Capability | 归类为 | 标签对话框键盘焦点在标签行与内容间转移 |  |
+| class:Capability | 归类为 | /help 与 /sandbox 标签列表内方向键切换 |  |
+| class:Capability | 归类为 | 安装/桌面/权限/插件提示使用标准对话框框架 |  |
+| class:Capability | 归类为 | /workflows 与 /mcp 列表支持翻页、j/k、鼠标与停止动作 |  |
+| class:Capability | 归类为 | 插件详情与远程控制菜单支持 Home/End 与点击 |  |
+| class:Capability | 归类为 | 后台工作流行展示名称、进度、代理数、耗时与 token |  |
+| class:Capability | 归类为 | /plugin 已安装列表按状态、名称、类型、详情对齐 |  |
+| class:Capability | 归类为 | /skills 列表名称在前、开关单列、窄终端单行 |  |
+| class:Skill | 归类为 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 |  |
+| class:HookEvent | 归类为 | PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件 |  |
+| class:Session | 归类为 | 跨会话挂起消息的 “Always deliver” 投递提示 |  |
+| class:Session | 归类为 | 被标记消息处于不同模型时的页脚模型提示 |  |
+| class:IntegrationArtifact | 归类为 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 |  |
+| class:Session | 归类为 | 会话部分内容未保存时的 `/compact` 补救警告 |  |
+| class:Session | 归类为 | 恢复会话早期消息未加载的提示通知 |  |
+| class:Plugin | 归类为 | Manage plugins 插件管理行显示已安装版本 |  |
+| class:Skill | 归类为 | macOS computer-use 保留 Skill 名称冲突规则 |  |
+| class:IntegrationArtifact | 归类为 | 桌面 Code 标签页默认 OTel `service.name`：`claude-code-desktop` |  |
+| class:PermissionMode | 归类为 | Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |  |
+| class:Surface | 归类为 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） |  |
+| class:Capability | 归类为 | 空闲队友行折叠：超过三个空闲代理合并为 N idle agents 行 |  |
+| class:Product | 归类为 | Agent Teams 分屏面板模式（tmux / iTerm2） |  |
+| class:SecurityBoundary | 归类为 | 团队层级边界：仅主会话可派生队友，禁止嵌套团队 |  |
+| class:SecurityBoundary | 归类为 | 检查点还原跳过符号链接与硬链接路径 |  |
+| class:Session | 归类为 | 回合进行中发送的消息无独立检查点快照 |  |
+| class:SecurityBoundary | 归类为 | 检查点是会话级恢复，不替代 Git 版本控制 |  |
+| class:ModelService | 归类为 | Amazon Bedrock / Nova Model Service |  |
+| class:Capability | 归类为 | 压缩进度条：压缩开始计时并流式统计摘要 token |  |
+| class:Capability | 归类为 | Artifact 数据库有序分页查询与查看层级（as_level view） |  |
+| class:Capability | 归类为 | 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 |  |
+| class:Capability | 归类为 | 无头恢复会话退出时保存成本与用量累计 |  |
+| class:Skill | 归类为 | --worktree 会话加载主仓库未跟踪 .claude/skills 项目技能 |  |
+| class:Tool | 归类为 | 自动 Artifact 监听空闲 3.5 小时截止与重新挂载 |  |
+| class:IntegrationArtifact | 归类为 | 自托管 Runner 主机配置快照模式与 64 MiB 上限保护 |  |
+| class:Capability | 归类为 | 云会话 /remote-env 读取账号环境数量限制修复 |  |
+| class:Channel | 归类为 | Remote Control 退出时排队消息保留并在下次恢复到达 |  |
+| class:Channel | 归类为 | Claude Tag 可搜索 Slack 频道管理员设置（组织/工作区/频道级） |  |
+| class:Channel | 归类为 | 规则附着访问包的 Slack 频道展示连接器与插件 |  |
+| class:IntegrationArtifact | 归类为 | 访问包仓库搜索覆盖 GitHub App 选定仓库安装 |  |
+| class:Capability | 归类为 | 新消息打断回复时避免重复发送同一条回复 |  |
+| class:Capability | 归类为 | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS |  |
+| class:Capability | 归类为 | Worktree 拒绝符号链接目录或硬链接 Git 布局检出 |  |
+| class:Capability | 归类为 | IDE 模型选择器或启动后 applyFlagSettings 模型选择生效修复 |  |
+| class:Capability | 归类为 | Agent 工具 name 参数误派生嵌套队友修复 |  |
+| class:IntegrationArtifact | 归类为 | Artifact 数据库行写入隐藏标记文件隔离 |  |
+| class:SecurityBoundary | 归类为 | MDM 托管策略缓慢读取重试与超时报告边界 |  |
+| class:Plugin | 归类为 | 插件清单 optionalDependencies 可选依赖声明 |  |
+| class:Plugin | 归类为 | 插件更新中断残留目录与技能/组件缺失修复 |  |
+| class:Plugin | 归类为 | 插件缓存 temp_* 临时目录堆积清理规则 |  |
+| class:Tool | 归类为 | MCP 任务句柄长 ID（≤1024 字符）支持修复 |  |
+| class:Tool | 归类为 | 本地/WebSocket MCP 畸形回复挂起超时修复 |  |
+| class:Capability | 归类为 | Workflow 回交后后台 Shell 与 MCP 服务器清理 |  |
+| class:PermissionBoundary | 归类为 | 子代理模型权限规则与后续消息边界 |  |
+| class:PermissionBoundary | 归类为 | PermissionRequest 钩子 Skill(name:*) 本地设置允许规则保存 |  |
+| class:Session | 归类为 | Code Mode 命令运行中输入消息与 Esc 未答复边界 |  |
+| class:Capability | 归类为 | 后台慢命令空输出与时限通知 |  |
+| class:Session | 归类为 | Code Mode 脚本停止后恢复丢失最后回复修复 |  |
+| class:Channel | 归类为 | Remote Control 压缩期间空闲状态误报修复 |  |
+| class:Session | 归类为 | 后台任务报告后 needs-input 状态保留修复 |  |
+| class:Tool | 归类为 | Grep 空匹配、多行与非 UTF-8 文件编号修复 |  |
+| class:Surface | 归类为 | 全屏 Ctrl+R 历史选择器同时间戳重复行修复 |  |
+| class:Tool | 归类为 | 工具输入超大列表与 Typed Array 拒绝边界 |  |
+| class:Tool | 归类为 | 空输出或无 traceback 错误输出 Notebook 读取修复 |  |
+| class:MemoryFile | 归类为 | Fork/Rewind 计划文件复制失败警告边界 |  |
+| class:IntegrationArtifact | 归类为 | Artifact 邀请链接识别与接受提示修复 |  |
+| class:SecurityBoundary | 归类为 | 临时盘满时沙箱 Bash 命令启动失败边界 |  |
+| class:IntegrationArtifact | 归类为 | Electron 包装器启动 ELECTRON_RUN_AS_NODE 环境变量要求 |  |
+| class:Protocol | 归类为 | Claude 网关 OIDC groups JSONPath 配置 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 响应压缩开关 |  |
+| class:Protocol | 归类为 | 网关 OIDC 代理按 IdP 主机名连接开关 |  |
+| class:IntegrationArtifact | 归类为 | OTel gen_ai 用量、模型与操作命名事件 |  |
+| class:Tool | 归类为 | 无头运行推送通知首分钟活动状态修复 |  |
+| class:Capability | 归类为 | Send-Now 快捷键：打断当前回合并发送排队消息 |  |
+| class:IntegrationArtifact | 归类为 | plugin install --marketplace <source> 先注册市场再安装 |  |
+| class:SecurityBoundary | 归类为 | AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复 |  |
+| class:Capability | 归类为 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 |  |
+| class:SecurityBoundary | 归类为 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 |  |
+| class:RepositoryArtifact | 归类为 | 队友收件箱 ~/.claude/teams/{team-name}/inboxes/{agent-name}.json |  |
+| class:Capability | 归类为 | 团队任务依赖：完成任务自动解除下游阻塞 |  |
+| class:SecurityBoundary | 归类为 | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 |  |
+| class:SecurityBoundary | 归类为 | 单会话单团队边界：不可嵌套团队、不可转移 Lead、进程内队友不随会话恢复 |  |
+| class:Capability | 归类为 | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 |  |
+| class:Capability | 归类为 | auth login 保存失败退出码与诊断 |  |
+| class:Tool | 归类为 | Read / @提及 / 压缩在无写入命名管道上的 20 秒超时 |  |
+| class:PermissionMode | 归类为 | /permissions 拒绝启动即跳过的规则并说明原因 |  |
+| class:Capability | 归类为 | /context 全屏输出精简与单位图例 |  |
+| class:Capability | 归类为 | /usage 在多历史会话场景的峰值内存与速度改进 |  |
+| class:Tool | 归类为 | Code Mode 发布 Artifact 前读取制品并更新已有制品 |  |
+| class:Tool | 归类为 | 工具搜索完整展示适配窗口的长 MCP 工具描述 |  |
+| class:Tool | 归类为 | Linux 剪贴板图片读取失败提示安装 wl-clipboard 或 xclip |  |
+| class:Tool | 归类为 | Windows 多核本地目录 Glob 并行遍历与限时已发现结果返回 |  |
+| class:Session | 归类为 | 代理/网关请求体积限制下长会话与 /compact 恢复改进 |  |
+| class:HookEvent | 归类为 | PromptHint hook 全屏页脚右侧标签存在时省略选中文本提示 |  |
+| class:SecurityBoundary | 归类为 | awsCredentialExport 10 分钟超时，不再永久等待 |  |
+| class:Capability | 归类为 | 语音口述输入 Tap-mode Voice Dictation |  |
+| class:Capability | 归类为 | Gateway telemetry Google Cloud OTLP export destination |  |
+| class:SecurityBoundary | 归类为 | Gateway identity provider private_key_jwt client certificate authentication boundary |  |
+| class:PluginSkill | 归类为 | plugin validate unquoted CLAUDE_PLUGIN_ROOT shell-form hook warning |  |
+| class:Capability | 归类为 | MCP alwaysLoad false defers tool definitions behind tool search |  |
+| class:AgentSDK | 归类为 | agent.spawn teammate shared agent id across plugin hook events |  |
+| class:Plugin | 归类为 | plugin marketplace sparse and git-subdir plain http transport install fix |  |
+| class:Session | 归类为 | Cloud session remote-env account environment count limit |  |
+| class:CIIntegration | 归类为 | Code Review PR fetch failure single retry and explanatory comment |  |
+| class:SecurityBoundary | 归类为 | Timed-out unverified Code Review marked incomplete and not charged |  |
+| class:Tool | 归类为 | heapdump summary JS heap versus native memory classification fix |  |
+| class:SecurityBoundary | 归类为 | Windows Bash TMPDIR write permission boundary |  |
+| class:Surface | 归类为 | Claude Desktop sign-in and usage-limit message points to app |  |
+| class:SecurityBoundary | 归类为 | Non-retryable managed settings and policy startup fetch boundary |  |
+| class:Surface | 归类为 | Remote Control connected menu Home/End and row click navigation |  |
+| class:Surface | 归类为 | Mobile single QR code opens matching app store |  |
+| class:SecurityBoundary | 归类为 | gatewayInternalNetworks managed setting organization public IPv4 login block |  |
+| class:IntegrationArtifact | 归类为 | Plugin CLI JSON row errorDetails and noteDetails fields |  |
+| class:PluginSkill | 归类为 | Published artifact browser-tab icon selected by Claude |  |
+| class:Surface | 归类为 | Cyber Verification Program access tier startup header |  |
+| class:Capability | 归类为 | VS Code proposed diff close leaves edit unapplied notification |  |
+| class:Session | 归类为 | VS Code /rewind restore stops self-paced /loop warning |  |
+| class:Plugin | 归类为 | Manage plugins row shows installed plugin version |  |
+| class:PermissionBoundary | 归类为 | Computer use Screen Recording permission prompt restart and chat resume |  |
+| class:ModelService | 归类为 | Foundry and Vertex Sonnet/Opus alias and region model mapping |  |
+| class:ModelService | 归类为 | Retired Foundry platform models excluded from step-down |  |
+| class:Session | 归类为 | SDK and claude -p relayed mid-turn message marked isSynthetic |  |
+| class:Skill | 归类为 | macOS computer-use reserved skill name blocks local command load |  |
+| class:IntegrationArtifact | 归类为 | Self-hosted runner setup terminal environment key hidden paste input |  |
+| class:PermissionBoundary | 归类为 | Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address |  |
+| class:PermissionBoundary | 归类为 | Desktop ignores under-200K local auto-compact-window beside gateway |  |
+| class:PermissionMode | 归类为 | Plan mode asks approval instead of refusing unjudgeable command |  |
+| class:PermissionMode | 归类为 | PgUp and Home choose No on destructive questions from agent view |  |
+| class:Session | 归类为 | Code Mode resume warns earlier script variables are unavailable |  |
+| class:Session | 归类为 | Code Mode confirms before discarding worktree changes |  |
+| class:Capability | 归类为 | VS Code panel open, long session stream and large-workspace diagnostics speed |  |
+| class:Surface | 归类为 | VS Code plain text tab wraps commands and one-line output |  |
+| class:Capability | 归类为 | VS Code：关闭建议差异导致编辑未应用时补提示；已应答差异的分屏副本不再重复差异通知 |  |
+| class:Capability | 归类为 | computer use 安装：屏幕录制权限提示可重启 Claude Code 并恢复对话 |  |
+| class:Capability | 归类为 | 代理/网关截断压缩响应时：回合以普通文案结束，不再暴露原始 ZlibError |  |
+| class:HookEvent | 归类为 | Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 |  |
+| class:Capability | 归类为 | 本地 stdio MCP 服务器泛滥标准输出导致终端冻结：Ctrl+C 可忽略响应的冻结修复 |  |
+| class:Capability | 归类为 | 提示词或管道输入中 @ 后超长无分隔字符串（如内嵌字体的压缩 CSS）导致挂起修复 |  |
+| class:Capability | 归类为 | SSE MCP 服务器事件流断开后重连端点异常：未手动重连前工具调用挂起或拒绝修复 |  |
+| class:Capability | 归类为 | Remote Control：用量限额重置后仍被报为已达上限的状态修复 |  |
+| class:Capability | 归类为 | Windows 部分公司 PC：启动后无输出退出的稳定性修复 |  |
+| class:Capability | 归类为 | computer use：在 Claude 使用前尽量少占上下文 |  |
+| class:Capability | 归类为 | OpenTelemetry tool_input text length recording boundary |  |
+| class:Capability | 归类为 | Tap-mode voice dictation extended idle timeout |  |
+| class:Capability | 归类为 | Windows plugin marketplace file-lock retry |  |
+| class:Tool | 归类为 | NotebookEdit 拒绝把附件单元格改为代码 |  |
+| class:Session | 归类为 | 空闲压缩保留未达周限额的订阅会话 |  |
+| class:Tool | 归类为 | @ 提及超长文本文件给出尺寸与读取方式提示 |  |
+| class:CIIntegration | 归类为 | 自托管 runner 规避 git includeIf 配置导致首次克隆失败 |  |
+| class:Tool | 归类为 | Grep -o 空匹配、多行与非 UTF-8 行号边界修复 |  |
+| class:Capability | 归类为 | 键位和弦解绑 meta/alt 别名残留首键等待修复 |  |
+| class:Capability | 归类为 | 未启用内置 MCP 服务器不再上报连接失败事件 |  |
+| class:MemoryFile | 归类为 | 并发会话保存 ~/.claude.json 时不再误报损坏 |  |
+| class:PermissionBoundary | 归类为 | Web 搜索允许/阻止域名列表为空或重复时可运行 |  |
+| class:CodingAgent | 归类为 | Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 |  |
+| class:Capability | 归类为 | 模型切换状态页脚提示 |  |
+| class:Capability | 归类为 | /stats 活动按本地时区日期统计，而非 UTC 日期日界 |  |
+| class:Tool | 归类为 | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 |  |
+| class:Capability | 归类为 | macOS 钥匙串可读但不可写时，会话到期停止并说明原因，其他会话保持登录 |  |
+| class:Capability | 归类为 | CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 从 settings.json |  |
+| class:Capability | 归类为 | /terminal-setup 不再破坏 VS Code settings 或 keybindi |  |
+| class:Capability | 归类为 | 云会话或其他电脑未列出时，跨会话消息说明 Remote Control 已关闭 |  |
+| class:Capability | 归类为 | CLAUDE_STREAM_IDLE_TIMEOUT_MS 在网关、自定义 base URL 和 |  |
+| class:Tool | 归类为 | Artifact 列表分页请求失败后重试；仍无法加载完整列表时给出警告，不再误报空列表 |  |
+| class:Capability | 归类为 | 配置目录不再堆积 .oauth_refresh.lock.owner.tmp.* 残留临时文件 |  |
+| class:Capability | 归类为 | 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google |  |
+| class:Tool | 归类为 | 插件重载移除正在连接的 MCP 服务器后，/mcp 不再继续列出该服务器 |  |
+| class:HookEvent | 归类为 | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart |  |
+| class:Capability | 归类为 | 另一进程重写转录文件期间裁剪本地转录 GC，不再丢失已保存消息 |  |
+| class:Capability | 归类为 | claude attach 与 claude agents 会话中，移到后台按键生效；Ctrl+ |  |
+| class:Session | 归类为 | 恢复会话早期消息未加载提示 |  |
+| class:Session | 归类为 | 会话部分内容未保存与 /compact 恢复提示 |  |
+| class:ModelService | 归类为 | 默认模型不可用时回退到旧模型 |  |
+| class:ModelService | 归类为 | 网关内置模型列表 Sonnet 5.5 替换 Sonnet 4.5 |  |
+| class:Tool | 归类为 | AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`) |  |
+| class:Capability | 归类为 | Subagent `mcpServers` frontmatter field |  |
+| class:MemoryFile | 归类为 | Subagent `memory` persistent scope field (`user` / `project` / `local`) |  |
+| class:Capability | 归类为 | Concurrent subagent limit and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` |  |
+| class:Protocol | 归类为 | MCP remote HTTP server installation option |  |
+| class:Protocol | 归类为 | MCP remote SSE server installation option |  |
+| class:Skill | 归类为 | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） |  |
+| class:Skill | 归类为 | Agent team workflow: competing hypotheses investigation（对抗性假设排查） |  |
+| class:PermissionBoundary | 归类为 | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） |  |
+| class:Session | 归类为 | Agent Teams in-process teammate resumption limitation（进程内队友不可随 /resume 或 /rewind 恢复） |  |
+| class:HookEvent | 归类为 | Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） |  |
+| class:Session | 归类为 | Teammate graceful shutdown flow（命名请求、批准退出或拒绝说明） |  |
+| class:Session | 归类为 | Agent Teams task-status lag limitation（任务完成状态滞后阻塞下游） |  |
+| class:PermissionBoundary | 归类为 | Split-pane teammate tool-rule boundary（--allowedTools 不传至分屏队友） |  |
+| class:CodingAgent | 归类为 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） |  |
+| class:SecurityBoundary | 归类为 | PR Steward 不批准、不合并 PR 的权限边界 |  |
+| class:CIIntegration | 归类为 | Claude Approvals PR 检查与审批策略评估 |  |
+| class:RepositoryArtifact | 归类为 | `.claude/approvals.yml` 审批策略文件 |  |
+| class:Session | 归类为 | 检查点边界：子代理编辑通常不随会话检查点恢复 |  |
+| class:Session | 归类为 | 检查点边界：会话外部与并发会话改动不被跟踪 |  |
+| class:Skill | 归类为 | 工作流：笔记与非代码 Markdown 目录处理 |  |
+| class:Capability | 归类为 | 能力：查询自身功能与文档限制 |  |
+| class:Capability | 归类为 | Agent Teams：复用子代理定义作为队友角色 |  |
+| class:PermissionBoundary | 归类为 | Agent Teams：队友消息不能代为审批权限或绕过同意 |  |
+| class:Capability | 归类为 | Agent Teams：团队规模受 token 成本与协调开销约束 |  |
+| class:PermissionMode | 归类为 | 权限规则优先：PreToolUse Hook 不能绕过 deny/ask 规则 |  |
+| class:PermissionBoundary | 归类为 | 附加目录只授予文件访问，不成为完整配置根 |  |
+| class:Skill | 归类为 | Workflow: delegate research to subagents（委派研究任务给子代理） |  |
+| class:Skill | 归类为 | Workflow: pipe Claude into scripts（把 Claude 管道接入脚本） |  |
+| class:Capability | 归类为 | Agent Teams 与 Subagents 并行模型适用边界比较 |  |
+| class:PermissionBoundary | 归类为 | Agent Teams 代理间 SendMessage 权限提示与同意边界 |  |
+| class:Capability | 归类为 | Agent Teams 队友独立上下文窗口与项目上下文通信范围 |  |
+| class:Capability | 归类为 | Agent Teams token 用量随活跃队友增长与成本权衡边界 |  |
+| class:Capability | 归类为 | 子代理定义文件作用域与优先级位置配置 |  |
+| class:PermissionBoundary | 归类为 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 |  |
+| class:PermissionBoundary | 归类为 | Agent(agent_type) 限制可派生子代理类型的边界 |  |
+| class:PermissionBoundary | 归类为 | 子代理 mcpServers 内联 MCP 服务器目录信任要求 |  |
+| class:Capability | 归类为 | 子代理启动时 skills 字段预加载技能内容 |  |
+| class:PermissionMode | 归类为 | Agent(subagent-name) deny 规则禁用指定子代理 |  |
+| class:HookEvent | 归类为 | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 |  |
+| class:Capability | 归类为 | 权限提示单条批准/拒绝答复附加评论字段 |  |
+| class:PermissionBoundary | 归类为 | 团队共享项目设置覆盖个人用户设置，本地项目设置可回退边界 |  |
+| class:PermissionBoundary | 归类为 | 少数安全敏感限制性键可在低作用域覆盖托管设置的例外 |  |
+| class:Session | 归类为 | 会话 transcript 与相关状态删除命令及保留期清理边界 |  |
+| class:SecurityBoundary | 归类为 | Monitor WebSocket 私有/链路本地/云元数据地址与被拒主机访问边界 |  |
+| class:PermissionMode | 归类为 | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 |  |
+| class:MemoryFile | 归类为 | .claude/rules/ 模块化规则文件目录 |  |
+| class:MemoryFile | 归类为 | paths frontmatter 路径作用域规则 |  |
+| class:MemoryFile | 归类为 | 规则目录跨项目符号链接共享 |  |
+| class:MemoryFile | 归类为 | 附加目录 CLAUDE.md 加载开关 |  |
+| class:Product | 归类为 | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 |  |
+| class:SecurityBoundary | 归类为 | Agent SDK 第三方 claude.ai 登录与商用条款边界 |  |
+| class:PermissionBoundary | 归类为 | 权限规则与 Hook 匹配使用工具规范名，不使用转录展示标签 |  |
+| class:PermissionBoundary | 归类为 | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 |  |
+| class:Session | 归类为 | 检查点保留最近 100 个快照；旧快照引用解除后清理 |  |
+| class:Session | 归类为 | 会话快照默认约 30 天清理；cleanupPeriodDays 可调保留期 |  |
+| class:Session | 归类为 | 恢复会话时中断的工具调用不自动重跑 |  |
+| class:SecurityBoundary | 归类为 | Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款 |  |
+| class:SecurityBoundary | 归类为 | Agent SDK 集成方 Claude 品牌用语允许范围与禁用 Claude Code 标识 |  |
+| class:Capability | 归类为 | 子代理继承主会话 Extended thinking 配置 |  |
+| class:Capability | 归类为 | 子代理 API 错误与部分输出回交 |  |
+| class:PermissionBoundary | 归类为 | 子代理最终报告指令注入扫描边界 |  |
+| class:PermissionBoundary | 归类为 | 可派生子代理类型限制（Agent(agent_type) tools 规则） |  |
+| class:Capability | 归类为 | 嵌套子代理模型默认继承父级 |  |
+| class:Surface | 归类为 | Agent Teams 显示模式（in-process / split panes） |  |
+| class:Capability | 归类为 | 团队任务清单：分配、领取与依赖阻塞 |  |
+| class:Protocol | 归类为 | MCP v2 list_changed 通知流与重连限制 |  |
+| class:Protocol | 归类为 | MCP claude/channel 推送消息能力 |  |
+| class:PermissionBoundary | 归类为 | MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT） |  |
+| class:Session | 归类为 | 长时间 MCP 工具调用自动转入后台任务 |  |
+| class:IntegrationArtifact | 归类为 | MCP Tasks 扩展：服务器侧长任务 |  |
+| class:PermissionBoundary | 归类为 | 项目 MCP Server 审批与工作区信任边界 |  |
+| class:Protocol | 归类为 | MCP 服务器缓存工具列表状态（cached） |  |
+| class:PermissionMode | 归类为 | Bash 复合命令分隔符与逐条放行规则 |  |
+| class:PermissionMode | 归类为 | Agent(AgentName) 子代理权限规则 |  |
+| class:PermissionMode | 归类为 | Cd 目录切换规则边界 |  |
+| class:Capability | 归类为 | 设置文件作用域比较（机器/队友/云会话/项目） |  |
+| class:PermissionBoundary | 归类为 | 团队共享设置与个人本地例外覆盖边界 |  |
+| class:Capability | 归类为 | 无头 -p 运行损坏设置跳过与 stderr 报告 |  |
+| class:Capability | 归类为 | 同类列表键合并而非整体覆盖 |  |
+| class:PermissionBoundary | 归类为 | Perforce 工作区只读文件保护模式 |  |
+| class:PermissionBoundary | 归类为 | 非 UTF-8 文件编辑拒绝边界 |  |
+| class:SecurityBoundary | 归类为 | LSP 语言服务器插件与二进制安装边界 |  |
+| class:Protocol | 归类为 | Monitor WebSocket 事件消息规则 |  |
+| class:PermissionBoundary | 归类为 | 任务跟踪工具在子代理与队友中的继承边界 |  |
+| class:Capability | 归类为 | NotebookEdit 替换代码单元清除保存输出 |  |
+| class:Skill | 归类为 | 工作流：PR 关联会话按 PR 恢复 |  |
+| class:Skill | 归类为 | 工作流：非交互 CLI 管道接入脚本 |  |
+| class:PermissionBoundary | 归类为 | --restricted 评测托管受限模式 |  |
+| class:MemoryFile | 归类为 | 托管策略 CLAUDE.md（macOS/Linux/Windows 系统路径） |  |
+| class:PermissionBoundary | 归类为 | 项目记忆外部路径导入首次审批对话 |  |
+| class:Capability | 归类为 | --replay-user-messages 用户输入回执重放开关 |  |
+| class:PermissionBoundary | 归类为 | Bash 规则匹配前剥离固定命令包装器 |  |
+| class:PermissionBoundary | 归类为 | Bash 前缀规则不能自动批准 exec 包装器与 find 写删动作 |  |
+| class:SecurityBoundary | 归类为 | Bash 规则只匹配生成命令文本，不构成程序级安全边界 |  |
+| class:PermissionMode | 归类为 | 内置只读 Bash 命令免提示集合与例外 |  |
+| class:PermissionBoundary | 归类为 | Shell 重定向目标按文件规则检查 |  |
+| class:PermissionMode | 归类为 | PowerShell 规则别名规范化、AST 解析与复合命令逐子命令检查 |  |
+| class:PermissionBoundary | 归类为 | Read(path) 拒绝规则覆盖粘贴图片与目录清单范围 |  |
+| class:PermissionBoundary | 归类为 | Write/Glob/Grep 路径规则应映射为 Edit/Read 规则 |  |
+| class:Session | 归类为 | 会话命名方式与按名称恢复 |  |
+| class:Session | 归类为 | 按会话 ID 恢复的查找顺序与唯一匹配边界 |  |
+| class:Session | 归类为 | 其他工作树与无关项目的恢复位置规则 |  |
+| class:Capability | 归类为 | 脚本读取会话结构化结果、transcript 路径与事件流接口 |  |
+| class:Session | 归类为 | claude purge 删除本地状态与后台会话 transcript 保留边界 |  |
+| class:IntegrationArtifact | 归类为 | CLAUDE_CODE_PROJECT_DIR_NAME 自定义项目目录名 |  |
+| class:PermissionBoundary | 归类为 | settings.local.json 在仓库根/主检出根的写入位置边界 |  |
+| class:PermissionBoundary | 归类为 | 组织托管设置来源与 /status 可见性 |  |
+| class:PermissionBoundary | 归类为 | 损坏设置文件的 Error/Warning/托管配置处理边界 |  |
+| class:Capability | 归类为 | 子代理模型被 availableModels 允许列表阻止时的回退顺序 |  |
+| class:Session | 归类为 | EndConversation 后会话锁定与非交互退出码边界 |  |
+| class:PermissionBoundary | 归类为 | EnterWorktree 进入外部路径的审批与目录限制边界 |  |
+| class:Capability | 归类为 | Glob/Grep 在平台默认工具集中的可用性条件 |  |
+| class:Capability | 归类为 | Grep 基于 ripgrep 语法与三种输出模式 |  |
+| class:Session | 归类为 | 后台命令生命周期：父级会话/子代理运行结束规则 |  |
+| class:Capability | 归类为 | 无人值守会话后台命令时限与超时提升环境变量 |  |
+| class:Capability | 归类为 | 前台命令超时自动转后台与目录变更不继承规则 |  |
+| class:SecurityBoundary | 归类为 | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 |  |
+| class:Capability | 归类为 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) |  |
+| class:Capability | 归类为 | MCP OAuth authorization server metadata override (`authServerMetadataUrl`) |  |
+| class:PermissionBoundary | 归类为 | MCP OAuth pinned request scopes (`oauth.scopes`) |  |
+| class:SecurityBoundary | 归类为 | MCP OAuth behind authenticating proxy: required header and Authorization separation |  |
+| class:PermissionBoundary | 归类为 | Inline MCP server declared in a subagent definition: trust required |  |
+| class:PermissionBoundary | 归类为 | Permission rule match by tool input parameter |  |
+| class:PermissionBoundary | 归类为 | Permission rule tool-name wildcard patterns |  |
+| class:CIIntegration | 归类为 | GitHub App 共享权限集（Action / Code Review / 云端自动修复共用） |  |
+| class:Skill | 归类为 | Action prompt 输入调用仓库或插件 Skill |  |
+| class:Session | 归类为 | Agent Teams 遗留 tmux 会话清理边界 |  |
+| class:Product | 归类为 | 队友遇错提前停止的恢复与替换边界 |  |
+| class:Surface | 归类为 | 队友空闲行隐藏与折叠显示规则 |  |
+| class:Session | 归类为 | 恢复仍在运行的后台会话边界 |  |
+| class:Session | 归类为 | 交互式会话选择器键盘导航与预览规则 |  |
+| class:Session | 归类为 | 会话恢复可还原的对话与保存状态边界 |  |
+| class:Session | 归类为 | 会话选择器默认项目目录与工作树范围 |  |
+| class:IntegrationArtifact | 归类为 | 团队共享 .claude/settings.json 与本地例外边界 |  |
+| class:PermissionBoundary | 归类为 | 单次会话启动设置覆盖层级与受限键边界 |  |
+| class:SecurityBoundary | 归类为 | 云端会话项目线程设置应用边界 |  |
+| class:Tool | 归类为 | SendFeedback 草稿触发条件与本地未发送边界 |  |
+| class:Capability | 归类为 | 会话 WebSearch 调用限额与子代理共享计数 |  |
+| class:Capability | 归类为 | 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 |  |
+| class:Tool | 归类为 | PowerShell 工具启用变量与平台依赖边界 |  |
+| class:Session | 归类为 | Git worktree 并行隔离会话工作流 |  |
+| class:Capability | 归类为 | Team config runtime state file（config.json 成员、session ID、tmux pane ID） |  |
+| class:Capability | 归类为 | Team task list on-disk directory（~/.claude/tasks/{team-name}/） |  |
+| class:PermissionBoundary | 归类为 | Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） |  |
+| class:Capability | 归类为 | Team task dependency automatic downstream unblock |  |
+| class:Capability | 归类为 | User settings machine-only scope（~/.claude/settings.json） |  |
+| class:Capability | 归类为 | Shared project settings version-control reachability |  |
+| class:Capability | 归类为 | Project local settings personal file git exclusion |  |
+| class:PermissionBoundary | 归类为 | Managed settings non-editable deployment source boundary |  |
+| class:PermissionBoundary | 归类为 | Subagent inherited built-in and MCP tool pool first filter |  |
+| class:PermissionBoundary | 归类为 | Background subagent removal of most inherited built-in tools |  |
+| class:Capability | 归类为 | Agent-team teammate retained task and cron tools |  |
+| class:Skill | 归类为 | Common workflow: understand new codebase prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: fix bugs efficiently prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: refactor code prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: work with tests prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: create pull requests prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: handle documentation prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: notes and non-code folder prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: work with images prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: ask Claude about its capabilities prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: resume previous conversations prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: run parallel sessions with worktrees prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: plan before editing prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: delegate research to subagents prompt recipe |  |
+| class:Skill | 归类为 | Common workflow: pipe Claude into scripts prompt recipe |  |
+| class:Tool | 归类为 | --advisor |  |
+| class:Capability | 归类为 | --append-system-prompt |  |
+| class:Capability | 归类为 | --append-system-prompt-file |  |
+| class:APISurface | 归类为 | --betas |  |
+| class:Capability | 归类为 | --correlation-id |  |
+| class:Capability | 归类为 | --include-partial-messages |  |
+| class:Capability | 归类为 | --replay-user-messages |  |
+| class:Session | 归类为 | --session-id |  |
+| class:Capability | 归类为 | --setting-sources |  |
+| class:Capability | 归类为 | --system-prompt |  |
+| class:Capability | 归类为 | --system-prompt-file |  |
+| class:Capability | 归类为 | --system-prompt-snapshot |  |
+| class:Capability | 归类为 | --ref |  |
+| class:Capability | 归类为 | --metadata |  |
+| class:Capability | 归类为 | --input-format |  |
+| class:Capability | 归类为 | --dry-run |  |
+| class:Session | 归类为 | --all |  |
+| class:Session | 归类为 | --cwd |  |
+| class:Session | 归类为 | --from-pr |  |
+| class:Capability | 归类为 | --agents |  |
+| class:Capability | 归类为 | --append-subagent-system-prompt |  |
+| class:Capability | 归类为 | --append-subagent-system-prompt-file |  |
+| class:Capability | 归类为 | --autocompact |  |
+| class:Surface | 归类为 | --ax-screen-reader |  |
+| class:Protocol | 归类为 | --channels |  |
+| class:Capability | 归类为 | --exclude-dynamic-system-prompt-sections |  |
+| class:HookEvent | 归类为 | --include-hook-events |  |
+| class:Protocol | 归类为 | --no-browser |  |
+| class:PermissionBoundary | 归类为 | --permission-prompt-tool |  |
+| class:PermissionBoundary | 归类为 | --permission-prompts |  |
+| class:Session | 归类为 | --remote-control-session-name-prefix |  |
+| class:PermissionBoundary | 归类为 | --safe-mode |  |
+| class:Protocol | 归类为 | --strict-mcp-config |  |
+| class:Surface | 归类为 | --teammate-mode |  |
+| class:Capability | 归类为 | --hook-label |  |
+| class:Session | 归类为 | --keep-workers |  |
+| class:AgentSDK | 归类为 | SDK agent loop message types（System/Assistant/User/Stream/Result） |  |
+| class:AgentSDK | 归类为 | SDK max_turns / maxTurns 循环回合上限 |  |
+| class:AgentSDK | 归类为 | StreamEvent 与 include_partial_messages / includePartialMessages |  |
+| class:AgentSDK | 归类为 | ResultMessage subtype：成功、限额与任务结束状态 |  |
+| class:AgentSDK | 归类为 | 成本/用量字段对子代理开销的统计口径 |  |
+| class:AgentSDK | 归类为 | maxBudgetUsd / max_budget_usd 仅统计当前 query 调用 |  |
+| class:HookEvent | 归类为 | 自托管 Runner checkout 生命周期钩子 |  |
+| class:HookEvent | 归类为 | 自托管 Runner post-session 生命周期钩子 |  |
+| class:Capability | 归类为 | Runner 空闲会话释放与待机退出策略 |  |
+| class:IntegrationArtifact | 归类为 | Runner /healthz 与 /metrics 健康和指标端点 |  |
+| class:Capability | 归类为 | 自托管会话首轮等待 MCP Server 就绪配置 |  |
+| class:SecurityBoundary | 归类为 | 自托管部署默认拒绝出站网络访问 |  |
+| class:SecurityBoundary | 归类为 | 出站代理授权来源：命令或文件，禁止持久化明文凭证 |  |
+| class:IntegrationArtifact | 归类为 | 云环境 Setup script 与会话缓存边界 |  |
+| class:Session | 归类为 | Worktree 会话 transcript 随检出目录迁移 |  |
+| class:PermissionBoundary | 归类为 | 隔离 Worktree 阻止重定向 Git 命令回主检出 |  |
+| class:PermissionBoundary | 归类为 | Permission prompt comment note field（审批/拒绝时附带备注） |  |
+| class:Capability | 归类为 | doctor API connectivity section: reachability, HTTP status or error |  |
+| class:IntegrationArtifact | 归类为 | llm_request span: gen_ai usage, model, operation; input_tokens include prompt cache tokens |  |
+| class:HookEvent | 归类为 | PermissionDenied retry:true resends only the originally requested call |  |
+| class:Session | 归类为 | Long conversation resume peak memory improvement |  |
+| class:Capability | 归类为 | Startup memory improvement for MCP servers listing many tools |  |
+| class:HookEvent | 归类为 | Hook unbounded output freeze and runaway memory fix |  |
+| class:Session | 归类为 | Rewind point freeze after large tracked file rewrite fix |  |
+| class:Tool | 归类为 | MCP task handle ID supports up to 1024 characters |  |
+| class:Session | 归类为 | Fullscreen Ctrl+R history picker stale repeated rows on shared timestamp |  |
+| class:Tool | 归类为 | Code Mode tool input list >4096 items and large Typed Array refusal boundary |  |
+| class:Tool | 归类为 | Grep -o empty match, multiline empty line, non-UTF-8 numbering and -A/-B with zero -C fix |  |
+| class:MemoryFile | 归类为 | 托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键 |  |
+| class:MemoryFile | 归类为 | claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md |  |
+| class:MemoryFile | 归类为 | @path 导入语法：递归引用最多四跳 |  |
+| class:Capability | 归类为 | MCP 资源 @ 提及格式：@server:protocol://resource/path |  |
+| class:Capability | 归类为 | 单条提示引用多个 MCP 资源 |  |
+| class:Capability | 归类为 | MCP Prompt 暴露为 /servername:promptname 命令 |  |
+| class:IntegrationArtifact | 归类为 | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 |  |
+| class:Tool | 归类为 | NotebookEdit：replace / insert / delete 与 cell_id 定位 |  |
+| class:Tool | 归类为 | LSP 代码智能：定义、引用、类型、符号、实现与调用层级 |  |
+| class:Channel | 归类为 | Monitor WebSocket：protocols 子协议握手字段 |  |
+| class:SecurityBoundary | 归类为 | Monitor WebSocket：二进制帧不透传，仅占位提示 |  |
+| class:Session | 归类为 | Resume dialog usage-limit estimate |  |
+| class:Session | 归类为 | Picker hides /loop, -p, Agent SDK and background sessions |  |
+| class:Capability | 归类为 | Subagent files skipped for invalid frontmatter |  |
+| class:ModelService | 归类为 | Subagent model alias family and unknown-family resolution |  |
+| class:Capability | 归类为 | Subagent effort fallback when no effort field or parameter |  |
+| class:PermissionBoundary | 归类为 | tools allowlist and disallowedTools denylist order |  |
+| class:Protocol | 归类为 | mcpServers inline lifecycle and string reference sharing |  |
+| class:Capability | 归类为 | Bash cwd carry-over and non-persistent environment variables |  |
+| class:Capability | 归类为 | BASH_DEFAULT_TIMEOUT_MS and BASH_MAX_TIMEOUT_MS foreground ceiling |  |
+| class:Capability | 归类为 | Bash output valid and failure read-back windows |  |
+| class:SecurityBoundary | 归类为 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard |  |
+| class:Surface | 归类为 | Agent view 默认打开（Open agent view by default） |  |
+| class:Capability | 归类为 | Agent view 行摘要（Row summaries） |  |
+| class:Capability | 归类为 | Agent view PR 状态列（Pull request status） |  |
+| class:Capability | 归类为 | Agent view 查看与回复（Peek and reply） |  |
+| class:Session | 归类为 | Agent view 附着到会话（Attach to a session） |  |
+| class:Capability | 归类为 | Agent view 会话筛选（Filter sessions） |  |
+| class:Capability | 归类为 | 从 Shell 派发代理会话（Dispatch from shell） |  |
+| class:Skill | 归类为 | 内置捆绑工作流（Bundled workflows） |  |
+| class:PermissionBoundary | 归类为 | 工作流计划审批（Approve the plan before it runs） |  |
+| class:Skill | 归类为 | 保存并复用工作流（Save the workflow for reuse） |  |
+| class:Plugin | 归类为 | 经插件分发工作流（Distribute a workflow in a plugin） |  |
+| class:Capability | 归类为 | 工作流输入参数（Pass input to a saved workflow） |  |
+| class:Capability | 归类为 | 工作流扇出提示缓存（Prompt caching in a fan-out） |  |
+| class:Capability | 归类为 | Chrome 集成前置条件（Prerequisites） |  |
+| class:Surface | 归类为 | 默认启用 Chrome（Enable Chrome by default） |  |
+| class:PermissionBoundary | 归类为 | Chrome 站点权限（Site permissions） |  |
+| class:PermissionBoundary | 归类为 | 计划模式下的浏览器工具（Browser tools in plan mode） |  |
+| class:Skill | 归类为 | Chrome Web 应用测试流程（Web app testing workflow） |  |
+| class:PermissionBoundary | 归类为 | Computer use 按会话审批应用（Approve apps per session） |  |
+| class:PermissionBoundary | 归类为 | Computer use 单会话约束（One session at a time） |  |
+| class:SecurityBoundary | 归类为 | 工作期间隐藏应用边界（Apps are hidden while Claude works） |  |
+| class:Capability | 归类为 | 截图自动降分辨率（Screenshots are downscaled automatically） |  |
+| class:PermissionBoundary | 归类为 | Computer use 辅助功能权限（Accessibility permission） |  |
+| class:Capability | 归类为 | 提示缓存层顺序（How the cache is organized） |  |
+| class:ModelService | 归类为 | 提示缓存位置（Where the cache lives） |  |
+| class:Capability | 归类为 | 模型切换使缓存失效（Switching models） |  |
+| class:Capability | 归类为 | 推理强度切换使缓存失效（Changing effort level） |  |
+| class:Capability | 归类为 | MCP 服务器连接/移除使缓存失效 |  |
+| class:Capability | 归类为 | 插件启用/停用使缓存失效 |  |
+| class:Capability | 归类为 | 上下文压缩使缓存失效（Compacting the conversation） |  |
+| class:Capability | 归类为 | 仓库文件编辑保持缓存（Editing files in your repository） |  |
+| class:Capability | 归类为 | 缓存 TTL 与请求生命周期（Which TTL each request gets） |  |
+| class:RepositoryArtifact | 归类为 | .claude 目录文件参考（File reference） |  |
+| class:IntegrationArtifact | 归类为 | 会话暂存目录（Session scratchpad directory） |  |
+| class:IntegrationArtifact | 归类为 | 暂存目录平台路径（Scratchpad platform paths） |  |
+| class:SecurityBoundary | 归类为 | 本地应用数据清理边界（Local application data cleanup） |  |
+| class:PermissionBoundary | 归类为 | 自动记忆保留清理边界（Auto memory retention sweep） |  |
+| class:Capability | 归类为 | 会话中途加入仓库后加载 Skills、插件与迟到的 CLAUDE.md |  |
+| class:Capability | 归类为 | 远程会话大文件从磁盘流式发送，超限文件按服务端上限拒绝 |  |
+| class:Capability | 归类为 | 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 |  |
+| class:Tool | 归类为 | 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite |  |
+| class:Session | 归类为 | worktree 隔离子代理首次读文件时不重复加载项目 CLAUDE.md 及其导入 |  |
+| class:Session | 归类为 | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 |  |
+| class:PermissionBoundary | 归类为 | 等待审批的后台任务不再显示已完成 |  |
+| class:Surface | 归类为 | 全屏模式点击折叠行文字间隙只选中行，不展开完整内容 |  |
+| class:Plugin | 归类为 | 插件市场被忽略或拒绝时用普通语言说明原因与处理方式 |  |
+| class:Skill | 归类为 | 提交前运行名为 verify 的用户或项目技能；纯文档与纯测试提交除外 |  |
+| class:Tool | 归类为 | 子代理视图发送即时消息时，运行中的子代理命令转入后台 |  |
+| class:Capability | 归类为 | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 |  |
+| class:ModelService | 归类为 | 模型调用共享一次重试预算，默认最多发出 14 个请求 |  |
+| class:PluginSkill | 归类为 | 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 |  |
+| class:Plugin | 归类为 | 插件安装拒绝 npm 源中的 Git 仓库或文件夹，依赖仅取注册表包 |  |
+| class:HookEvent | 归类为 | /hooks 打开按事件分组的单一 Hook 列表，查看只需一次回车 |  |
+| class:AgentSDK | 归类为 | SDK 优先级 now 消息不取消后台 WebFetch 或 WebSearch，任务保持后台加载 |  |
+| class:Tool | 归类为 | Monitor 事件行展示事件打印内容，不重复等待未完成事件的固定描述 |  |
+| class:Capability | 归类为 | 设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存 |  |
+| class:Capability | 归类为 | Git trace2 输出配置下 settings.local.json allow 规则不再被留在仓库外 |  |
+| class:ModelService | 归类为 | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 |  |
+| class:Tool | 归类为 | 域名安全检查限流的 WebFetch 错误提示不要循环重试 |  |
+| class:CodingAgent | 归类为 | 自动模式子代理回交报告后立即结束，不再额外消耗无人接收的回合 |  |
+| class:AgentSDK | 归类为 | 非流式回退请求期间部分消息开启时，每 30 秒发送 ping 流事件保活 |  |
+| class:Session | 归类为 | /resume 或 --resume 可打开运行中后台会话，并把提示作为下一回合发送 |  |
+| class:Protocol | 归类为 | 工具自身 _meta anthropic/alwaysLoad=false 时，即使服务器 alwaysLoad 开启也保持延迟加载 |  |
+| class:MemoryFile | 归类为 | Auto-memory 不能从后台会话或 Claude Code 自有工具启动的会话开启；关闭仍允许 |  |
+| class:ModelService | 归类为 | 托管策略 availableModels 为空或漏掉启动模型且未设置 model/enforce 时给出网关启动警告 |  |
+| class:CodingAgent | 归类为 | Explore 子代理在代理背后自定义模型 ID 不识别时继承该会话模型，不切到 Opus |  |
+| class:PermissionBoundary | 归类为 | 屏幕阅读器权限对话框不把引用命令和路径读作对话框自身文本 |  |
+| class:Protocol | 归类为 | claude mcp add/add-json/remove 在本地配置文件无法写入时不再报成功 |  |
+| class:Session | 归类为 | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 |  |
+| class:SecurityBoundary | 归类为 | sandbox.excludedCommands 复合 Bash 命令必须每一部分匹配才能整体豁免 |  |
+| class:Session | 归类为 | Claude 仍在工作时输入的消息不被模型忽略 |  |
+| class:AgentSDK | 归类为 | SDK 与无头 -p 会话首轮不再等待逐目录 CLAUDE.md 查找 |  |
+| class:Protocol | 归类为 | 无 ToolSearch 会话中新增的中途 MCP/插件工具以延迟定义交付，保护提示缓存 |  |
+| class:Channel | 归类为 | 从 Claude 应用分叉 claude --remote-control 或 /remote-control 会话，分叉以后台会话在本机运行 |  |
+| class:HookEvent | 归类为 | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd Hook 运行时 Spinner 显示耗时，Esc 可取消等待 SessionStart Hook 的提示 |  |
+| class:Surface | 归类为 | 长思考 45 秒后 Spinner 显示 deep in thought；恢复输出 token 限制时显示 picking the thought back up |  |
+| class:Capability | 归类为 | claude mcp serve 运行中的工具调用每 30 秒发送进度更新，避免空闲超时中止长命令 |  |
+| class:Tool | 归类为 | Artifact 发布拒绝网络共享路径；仅 --add-dir 映射的网络盘除外 |  |
+| class:SecurityBoundary | 归类为 | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 |  |
+| class:SecurityBoundary | 归类为 | Zero Data Retention (ZDR) 组织级配置覆盖边界 |  |
+| class:SecurityBoundary | 归类为 | OAuth 令牌与 API Key 认证用途区分边界 |  |
+| class:MemoryFile | 归类为 | AGENTS.md 可在项目指令上下文中等位替代 CLAUDE.md 加载 |  |
+| class:Capability | 归类为 | 子代理仅回传最终摘要与少量元数据，主体读取留在子代理上下文 |  |
+| class:PermissionBoundary | 归类为 | /fewer-permission-prompts 将近期只读 Bash 与 MCP 调用写入本地设置允许列表 |  |
+| class:Capability | 归类为 | 团队任务领取的文件锁与竞态防护 |  |
+| class:PermissionBoundary | 归类为 | 权限规则求值顺序先于规则粒度：deny → ask → allow |  |
+| class:PermissionBoundary | 归类为 | MCP allow 规则工具名 glob 必须带固定服务器前缀 |  |
+| class:PermissionBoundary | 归类为 | 网络路径读取的独立权限检查与凭证外发边界 |  |
+| class:Capability | 归类为 | claude -p / headless 运行内存占用改进 |  |
+| class:Capability | 归类为 | 工具搜索中完整展示可容纳的长 MCP 工具描述 |  |
+| class:Session | 归类为 | 代理/网关请求体积限制下长会话压缩恢复改进 |  |
+| class:Capability | 归类为 | SessionStart Hook 返回 reloadSkills 后重扫技能目录 |  |
+| class:Capability | 归类为 | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 |  |
+| class:PermissionMode | 归类为 | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 |  |
+| class:MemoryFile | 归类为 | CLAUDE.md @path 导入支持递归路径与四跳深度 |  |
+| class:MemoryFile | 归类为 | Project instructions 配置选择 CLAUDE.md、AGENTS.md 或二者共同加载 |  |
+| class:MemoryFile | 归类为 | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 |  |
+| class:MemoryFile | 归类为 | 跨编码工具共享 AGENTS.md 与 /init、/import 指令迁移边界 |  |
+| class:MemoryFile | 归类为 | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 |  |
+| class:CodingAgent | 归类为 | 队友可复用项目、用户、托管或插件作用域的子代理定义 |  |
+| class:Capability | 归类为 | 团队任务粒度：自包含交付单元、每名队友约五到六个任务 |  |
+| class:Tool | 归类为 | NotebookEdit 替换代码单元格会清除执行计数与已保存输出 |  |
+| class:CodingAgent | 归类为 | 内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch |  |
+| class:Capability | 归类为 | 频道通知载荷：content 事件体与 meta 路由属性 |  |
+| class:SecurityBoundary | 归类为 | 频道入站发送者白名单门禁（sender allowlist gate） |  |
+| class:Capability | 归类为 | 频道权限转发请求字段：request_id、tool_name、description、input_preview |  |
+| class:Capability | 归类为 | claude/channel/permission 权限转发能力声明 |  |
+| class:Tool | 归类为 | Read 大文件 PARTIAL view 截断提示 |  |
+| class:Tool | 归类为 | Artifact 发布拒绝未声明连接器工具名 |  |
+| class:CIIntegration | 归类为 | 自托管 Runner 恢复会话保留任务清单 |  |
+| class:PermissionBoundary | 归类为 | 队友权限提示邮箱短暂锁定导致重复答复 |  |
+| class:Capability | 归类为 | 策略助手超时与刷新间隔定时器上限钳制 |  |
+| class:CIIntegration | 归类为 | Runner 工单到注册与首会话生命周期指标 |  |
+| class:PermissionBoundary | 归类为 | 托管技能插件锁定下附加目录子代理加载边界 |  |
+| class:Capability | 归类为 | 键位和弦解绑等待与超时提示 |  |
+| class:Capability | 归类为 | /workflows 打开运行中工作流代理地图 |  |
+| class:Capability | 归类为 | claudeCode.escapeStopsClaude Escape 停止开关 |  |
+| class:Capability | 归类为 | claudeCode.pinPrompt 消息输入框固定开关 |  |
+| class:Capability | 归类为 | claudeCode.contextUsageThreshold 上下文指标阈值 |  |
+| class:Capability | 归类为 | 示例子代理：code-reviewer 代码评审代理 |  |
+| class:Capability | 归类为 | 示例子代理：debugger 调试排错代理 |  |
+| class:Capability | 归类为 | 示例子代理：data scientist 数据分析代理 |  |
+| class:Capability | 归类为 | 示例子代理：database query validator 只读 SQL 校验代理 |  |
+| class:Capability | 归类为 | 动态工作流：逐文件审计同类问题并交叉验证 |  |
+| class:Capability | 归类为 | 动态工作流：循环修复直到检查通过或无进展 |  |
+| class:Capability | 归类为 | 动态工作流：隔离副本并行迁移多文件 |  |
+| class:Capability | 归类为 | 动态工作流：逐文件评审并汇总去重排名 |  |
+| class:Capability | 归类为 | 动态工作流：跨公开来源并行调研同一主题 |  |
+| class:Capability | 归类为 | 动态工作流：轮次搜索直到问题清单不再增长 |  |
+| class:Capability | 归类为 | 工作流代理规模指引（size guideline） |  |
+| class:Capability | 归类为 | 动态工作流关闭范围：个人 / 托管组织设置 |  |
+| class:CIIntegration | 归类为 | GitHub Action 自动识别交互模式与自动化模式 |  |
+| class:CIIntegration | 归类为 | GitHub Action beta 到 v1 升级：移除 mode 输入 |  |
+| class:CIIntegration | 归类为 | 定时任务 API trigger：外部程序调用触发运行 |  |
+| class:CIIntegration | 归类为 | 定时任务 GitHub trigger：仓库事件触发运行 |  |
+| class:PermissionBoundary | 归类为 | 定时任务仓库与分支权限边界 |  |
+| class:Protocol | 归类为 | 定时任务使用的已连接 claude.ai 连接器 |  |
+| class:SecurityBoundary | 归类为 | Remote Control Trusted Devices 受信设备登记边界 |  |
+| class:Surface | 归类为 | Claude Desktop Code tab 会话界面 |  |
+| class:Product | 归类为 | Claude Desktop 平台安装包：macOS / Windows / Linux beta |  |
+| class:AgentSDK | 归类为 | Agent SDK Hosting：宿主应用部署位置 |  |
+| class:SecurityBoundary | 归类为 | Agent SDK Securely deploying AI agents 部署安全边界 |  |
+| class:Session | 归类为 | 检查点边界：外部与并发会话改动不被跟踪 |  |
+| class:Capability | 归类为 | UltraReview diff size limit and empty-diff fallback |  |
+| class:Session | 归类为 | UltraReview background running review tracked by /tasks |  |
+| class:PermissionBoundary | 归类为 | UltraReview --trust-workspace one-run folder trust boundary |  |
+| class:Capability | 归类为 | Advisor common main/advisor model pairings |  |
+| class:Capability | 归类为 | Advisor toggle preserves main-model prompt cache prefix |  |
+| class:Capability | 归类为 | Mod event matcher filter narrows on() hook event handling |  |
+| class:PermissionBoundary | 归类为 | Mod tool.call hook pending approval before user decision |  |
+| class:Capability | 归类为 | Mod tool.check e.isReadOnly read-only tool-call report |  |
+| class:Capability | 归类为 | Mod hook middleware chain execution order and outer mod |  |
+| class:Capability | 归类为 | Mod background timer jobs via $.clock.every and $.clock.after |  |
+| class:Capability | 归类为 | Mod background job $.prompt.submit starts a new idle session turn |  |
+| class:SecurityBoundary | 归类为 | Mod post-interruption queued prompt/command drop boundary |  |
+| class:Capability | 归类为 | Mod dialog holdToasts delays notifications while decision pane shows |  |
+| class:Capability | 归类为 | Mod theme backdrop and Backdrop render site |  |
+| class:Capability | 归类为 | Mod theme sound layers and session cue lifecycle |  |
+| class:Capability | 归类为 | Mod pane keyboard focus, autoFocus and control hotkey rules |  |
+| class:Session | 归类为 | 检查点：仅 Bash 命令改动的文件不被跟踪 |  |
+| class:Session | 归类为 | 检查点：子代理编辑是否恢复取决于运行模式 |  |
+| class:Session | 归类为 | 检查点：回合进行中输入的消息没有独立检查点 |  |
+| class:SecurityBoundary | 归类为 | 检查点恢复：符号链接与硬链接路径跳过 |  |
+| class:SecurityBoundary | 归类为 | 检查点不是版本控制替代品 |  |
+| class:Tool | 归类为 | AskUserQuestion 多选选项、Other 行与备注自由文本输入 |  |
+| class:Tool | 归类为 | Bash 工具每条命令在独立进程中运行 |  |
+| class:Tool | 归类为 | WebSearch 后端返回标题与 URL，不抓取结果页 |  |
+| class:Tool | 归类为 | Write 以完整内容创建或覆盖文件，不追加或合并 |  |
+| class:PermissionBoundary | 归类为 | PowerShell 预览限制：不加载 PowerShell profile；Windows 平台不支持沙箱 |  |
+| class:Capability | 归类为 | settings `defaultShell`、Hook `shell` 与 Skill frontmatter `shell` 选择 PowerShell 的作用域边界 |  |
+| class:Capability | 归类为 | 已结束子代理恢复时占用新槽位且不先检查并发上限，可能使运行数量越过限制 |  |
+| class:Tool | 归类为 | WebSearch 每会话次数上限可由环境变量调高但不能关闭；交互式会话按速率补充，补充速率可配置 |  |
+| class:Capability | 归类为 | 队友任务跟踪工具默认跟随模型；shell 导出的 todo 开关不会自动传入队友，需通过会话 settings env 显式配置 |  |
+| class:PermissionBoundary | 归类为 | 组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复 |  |
+| class:CIIntegration | 归类为 | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation |  |
+| class:CIIntegration | 归类为 | GitLab MR 创建、Issue 转代码与项目感知行为 |  |
+| class:Surface | 归类为 | JetBrains IDE diff viewer 代码变更查看与 Diff 工具设置 |  |
+| class:Surface | 归类为 | JetBrains 当前选择或标签页上下文自动共享给 Claude Code |  |
+| class:Tool | 归类为 | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 |  |
+| class:Tool | 归类为 | JetBrains 文件引用快捷键插入 @file:line 范围引用 |  |
+| class:Surface | 归类为 | /mobile、/ios、/android 显示 QR 码并打开对应应用商店 |  |
+| class:Channel | 归类为 | 移动端 Dispatch 是在应用内发送消息的任务通道 |  |
+| class:Capability | 归类为 | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 |  |
+| class:Capability | 归类为 | 原生安装、包管理器与 npm 卸载及配置文件移除路径 |  |
+| class:Capability | 归类为 | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 |  |
+| class:Session | 归类为 | Not enough messages to compact：会话轮次过少导致无法压缩 |  |
+| class:Session | 归类为 | Context window 交互时间线模拟：自动加载内容、读取成本与规则/钩子触发 |  |
+| class:CodingAgent | 归类为 | 子代理把大型读取隔离在主会话上下文之外 |  |
+| class:Tool | 归类为 | Notebook 单元格菜单：Add Cell to Chat 附带输出或错误 |  |
+| class:Surface | 归类为 | VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 |  |
+| class:Surface | 归类为 | VS Code Source Control：变更文件右键 Add to Chat |  |
+| class:Surface | 归类为 | VS Code 合并冲突：编辑器标题与 Merge Changes 组的 Resolve Merge Conflicts |  |
+| class:Session | 归类为 | VS Code /fork：在最后一条回复之后分叉会话 |  |
+| class:Tool | 归类为 | VS Code /workflows：打开运行中工作流的代理地图 |  |
+| class:Capability | 归类为 | /status：损坏代理、技能、命令、输出样式文件与按键/沙箱/规则/钩子匹配清单 |  |
+| class:Surface | 归类为 | /tui classic：非全屏渲染器名称；/tui default 仍可用 |  |
+| class:HookEvent | 归类为 | mcp_tool Hook：onFailure=block 在调用失败时阻断动作 |  |
+| class:IntegrationArtifact | 归类为 | OTel 导出器无端点：/status 与 claude doctor 提示数据可能丢失 |  |
+| class:SecurityBoundary | 归类为 | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME：阻止宿主恢复 Hook 延迟的工具调用 |  |
+| class:Protocol | 归类为 | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 |  |
+| class:Plugin | 归类为 | /status：Marketplace auto-update 行列出托管市场及其不自动更新原因 |  |
+| class:Capability | 归类为 | 会话中途新增 managed-mcp.json：MCP 服务器停止加载并说明原因 |  |
+| class:Plugin | 归类为 | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 |  |
+| class:Tool | 归类为 | Artifact 工具支持 .docx 资产上传 |  |
+| class:Product | 归类为 | claude remote-control --settings：为启动的每个会话应用设置文件 |  |
+| class:HookEvent | 归类为 | HTTP Hook 远端端点处理器（HTTP hooks） |  |
+| class:HookEvent | 归类为 | Hook 处理器公共字段（Common fields） |  |
+| class:HookEvent | 归类为 | Prompt / Agent Hook 处理器字段 |  |
+| class:HookEvent | 归类为 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） |  |
+| class:PermissionBoundary | 归类为 | MDM 策略作为托管设置来源 |  |
+| class:Product | 归类为 | Managed Agents 运行主体与内置能力选型边界 |  |
+| class:Capability | 归类为 | promptCacheTtl：主对话提示缓存保留时长设置 |  |
+| class:Capability | 归类为 | subagentPromptCacheTtl：子代理提示缓存保留时长设置 |  |
+| class:HookEvent | 归类为 | Hook updatedInput 输入校验：未知键丢弃、工具拒绝时阻断调用 |  |
+| class:SecurityBoundary | 归类为 | disableAllHooks 与托管 Hook 层级：用户设置不能关闭组织托管 Hook |  |
+| class:PermissionBoundary | 归类为 | 权限规则由 Claude Code 执行，不由模型提示或 CLAUDE.md 放宽 |  |
+| class:PermissionBoundary | 归类为 | 持久审批 Allow 规则写入仓库根 settings.local.json（经 worktree 解析） |  |
+| class:PermissionBoundary | 归类为 | 托管/企业登录下 Mod 审批不能解除 deny、ask、Hook 或只读目录阻断 |  |
+| class:Session | 归类为 | 恢复会话保留 --agent/agent 设置的代理工具限制与模型；定义按原目录与恢复目录查找 |  |
+| class:PermissionBoundary | 归类为 | 少数安全敏感设置在较低层级的更严格值优先于托管值 |  |
+| class:Surface | 归类为 | Persistent model-mismatch footer on a different-model session |  |
+| class:Session | 归类为 | Notice that resumed session earlier messages were not loaded |  |
+| class:Capability | 归类为 | macOS computer-use updated safety rules |  |
+| class:Capability | 归类为 | Model switch preserves previous model saved effort when new model has none |  |
+| class:Capability | 归类为 | awsCredentialExport times out after 10 minutes instead of waiting forever |  |
+| class:Capability | 归类为 | Proxy/gateway compressed-response failure ends turn in plain error instead of ZlibError text |  |
+| class:Surface | 归类为 | /context shorter fullscreen output and single-unit legend |  |
+| class:Capability | 归类为 | /usage peak memory and speed improved with many recent sessions |  |
+| class:PermissionBoundary | 归类为 | /permissions refuses rules that would be skipped at next start, such as bare rm -rf |  |
+| class:IntegrationArtifact | 归类为 | Code Mode reads artifact files before publishing and updates existing artifact |  |
+| class:Capability | 归类为 | Proxy/gateway request-size-limit long conversation recovery after 413 |  |
+| class:Capability | 归类为 | Glob walks folders in parallel on Windows machines with 6+ CPUs and lists partial results on time limit |  |
+| class:CodingAgent | 归类为 | 内置 Explore / Plan 子代理（read-only 代码探索与计划上下文代理） |  |
+| class:HookEvent | 归类为 | 子代理生命周期钩子：frontmatter 私有钩子与 settings 会话级钩子 |  |
+| class:Session | 归类为 | 非 fork 子代理启动上下文：隔离窗口、任务消息与继承资料 |  |
+| class:Session | 归类为 | 子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow |  |
+| class:Session | 归类为 | Fork 子代理继承整段父会话上下文、提示、工具与模型 |  |
+| class:Session | 归类为 | 运行中 fork 面板：行列导航、转录查看、后续消息、停止与关闭 |  |
+| class:Capability | 归类为 | Fork 与普通子代理差异：完整历史、同源提示工具模型、共享提示缓存与独立工具调用 |  |
+| class:PermissionMode | 归类为 | Fork 模式关闭边界：Agent(fork) deny 规则与 CLAUDE_CODE_FORK_SUBAGENT=0 |  |
+| class:Capability | 归类为 | Background subagent may use the LSP tool when an LSP plugin is active |  |
+| class:Capability | 归类为 | /tasks folds Claude Code self-run background work under one System tasks row |  |
+| class:Tool | 归类为 | ListPlugins description distinguishes claude.ai account-enabled plugins from locally installed /plugin plugins |  |
+| class:Capability | 归类为 | Classifier rules and the Artifact tool load lazily on first use rather than at startup |  |
+| class:AgentSDK | 归类为 | SessionStore external transcript adapter interface |  |
+| class:AgentSDK | 归类为 | Structured output JSON Schema, Zod and Pydantic schema boundary |  |
+| class:Tool | 归类为 | Agent SDK custom tool annotations and per-tool approval/access policy |  |
+| class:Capability | 归类为 | Tool search on-demand deferral, discovery optimization and deployment limits |  |
+| class:Capability | 归类为 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control |  |
+| class:Tool | 归类为 | Todo lifecycle states and structured progress-change observation |  |
+| class:Capability | 归类为 | MCP server added from a remote URL endpoint |  |
+| class:Capability | 归类为 | MCP server added from an npx, uvx, or binary launch command |  |
+| class:Capability | 归类为 | MCP server imported from an mcpServers JSON block |  |
+| class:Tool | 归类为 | claude mcp list: list configured MCP servers |  |
+| class:Tool | 归类为 | claude mcp get: details for one configured MCP server |  |
+| class:SecurityBoundary | 归类为 | MCP remove deletes local OAuth tokens and client registration; server-side revocation is separate |  |
+| class:Capability | 归类为 | MCP configuration warning: hidden leading or trailing whitespace |  |
+| class:Capability | 归类为 | MCP configuration warning: same server name in more than one scope |  |
+| class:Capability | 归类为 | MCP reserved built-in server names and rename warning |  |
+| class:Capability | 归类为 | MCP configuration warning: missing referenced environment variable |  |
+| class:Protocol | 归类为 | MCP client runtime v1 and v2 selection by SDK generation and protocol revision |  |
+| class:IntegrationArtifact | 归类为 | MCP Tasks: long job accepted and run by the MCP server |  |
+| class:Session | 归类为 | Stop following an MCP task and request server cancellation |  |
+| class:HookEvent | 归类为 | MCP task elicitation question dialog and deferred answer |  |
+| class:Session | 归类为 | MCP task lifetime across exit, clear, branch, resume, fork, and one-shot runs |  |
+| class:Capability | 归类为 | Requirements for a plain tool call to become an MCP task |  |
+| class:Session | 归类为 | MCP Tasks in cloud sessions and supported claude.ai chats |  |
+| class:Protocol | 归类为 | MCP server author task capability negotiation in _meta clientCapabilities |  |
+| class:IntegrationArtifact | 归类为 | MCP task result object: taskId, status, timestamps, TTL, poll interval, and statusMessage |  |
+| class:AgentSDK | 归类为 | SessionKey projectKey, sessionId and optional subpath transcript address |  |
+| class:AgentSDK | 归类为 | SessionStoreEntry transcript entry passed to append and load |  |
+| class:AgentSDK | 归类为 | SessionSummaryEntry session metadata with sessionId, mtime and data |  |
+| class:Session | 归类为 | SessionStore local-first dual-write: external store mirrors local transcript |  |
+| class:SecurityBoundary | 归类为 | SessionStore mirror append retry, timeout and mirror_error failure boundary |  |
+| class:Session | 归类为 | getSessionMessages returns post-compaction linked message chain |  |
+| class:Session | 归类为 | forkSession rewrites sessionId and remaps message UUIDs under a new key |  |
+| class:Session | 归类为 | Subagent transcripts mirrored under subagents/agent-<id> subpath |  |
+| class:SecurityBoundary | 归类为 | SessionStore retention is adapter-managed; SDK does not delete external transcripts |  |
+| class:Capability | 归类为 | Tool search returns up to five most relevant tools per search by default |  |
+| class:Session | 归类为 | Discovered tools are rediscovered after compaction removes discovery messages |  |
+| class:AgentSDK | 归类为 | Structured output validation re-prompts and returns error after retry limit |  |
+| class:ModelService | 归类为 | Default model selection steps to an available older model instead of stopping on error |  |
+| class:SecurityBoundary | 归类为 | Self-hosted runner OAuth token accepts oat02- prefix alongside oat01- |  |
+| class:PermissionBoundary | 归类为 | Permissions rejects a rule that would be skipped at next startup and shows reason |  |
+| class:Session | 归类为 | Memory use improved when resuming a long conversation |  |
+| class:Capability | 归类为 | Agent Teams 队友模型选择（per-teammate model selection） |  |
+| class:Skill | 归类为 | Agent Teams 队友先计划后实现（plan before implementing） |  |
+| class:Capability | 归类为 | Agent Teams 任务分派与自认领工作流（assignment and claim） |  |
+| class:PermissionBoundary | 归类为 | Agent Teams 队友权限作用域边界（teammate permission scope） |  |
+| class:Skill | 归类为 | Agent Teams 先研究评审再实施的团队序列（research and review first） |  |
+| class:Session | 归类为 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） |  |
+| class:Capability | 归类为 | `agent` setting: run the main thread as a named subagent |  |
+| class:SecurityBoundary | 归类为 | `disableAgentView`: background agents and agent-view availability boundary |  |
+| class:IntegrationArtifact | 归类为 | `processWrapper`: corporate argv-prefix launcher for background processes |  |
+| class:Capability | 归类为 | `teammateMode`: in-process, auto, tmux and iTerm2 teammate display values |  |
+| class:Capability | 归类为 | `worktree.baseRef`: fresh remote default branch or local HEAD branch source |  |
+| class:IntegrationArtifact | 归类为 | `worktree.symlinkDirectories`: shared large directories symlinked into worktrees |  |
+| class:IntegrationArtifact | 归类为 | `worktree.sparsePaths`: sparse-checkout directories retained in each worktree |  |
+| class:SecurityBoundary | 归类为 | `worktree.bgIsolation`: background session worktree or direct working-copy edit mode |  |
+| class:Surface | 归类为 | `worktree.location`: Desktop SSH remote-machine worktree folder |  |
+| class:Session | 归类为 | PR/MR number, GitHub URL or GitLab MR URL worktree creation reference |  |
+| class:Session | 归类为 | Existing worktree name reuse: reopen at old tip or reset to fresh default branch |  |
+| class:HookEvent | 归类为 | Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic |  |
+| class:SecurityBoundary | 归类为 | Sandbox filesystem isolation: write/read paths and per-user temp directory |  |
+| class:SecurityBoundary | 归类为 | Sandbox protected paths: settings, hooks, MCP config, Git metadata and credential store |  |
+| class:SecurityBoundary | 归类为 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries |  |
+| class:SecurityBoundary | 归类为 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives |  |
+| class:SecurityBoundary | 归类为 | Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope |  |
+| class:IntegrationArtifact | 归类为 | Sandbox custom localhost proxy ports and corporate upstream proxy configuration |  |
+| class:PermissionBoundary | 归类为 | Sandbox excludedCommands: trusted matching commands run outside filesystem and network restrictions |  |
+| class:PermissionBoundary | 归类为 | Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution |  |
+| class:IntegrationArtifact | 归类为 | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter |  |
+| class:RepositoryArtifact | 归类为 | @anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process |  |
+| class:Capability | 归类为 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals |  |
+| class:AgentSDK | 归类为 | Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration |  |
+| class:Capability | 归类为 | OTel short-lived call flush: batched export intervals, bounded exit flush and killed-process loss |  |
+| class:Capability | 归类为 | OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback |  |
+| class:IntegrationArtifact | 归类为 | Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary |  |
+| class:PermissionBoundary | 归类为 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules |  |
+| class:PermissionBoundary | 归类为 | isolatePeerMachines: explicit approval required before messages leave this machine |  |
+| class:PermissionBoundary | 归类为 | Incoming cross-session message limits: no consent, no config change, plain-text commands, receiving-side prompts still apply |  |
+| class:Session | 归类为 | notify_when_idle subscription: one idle/exit notice, 12-hour expiry and local-main-session-only scope |  |
+| class:Capability | 归类为 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery |  |
+| class:Session | 归类为 | claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups |  |
+| class:Session | 归类为 | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks |  |
+| class:Session | 归类为 | Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored |  |
+| class:SecurityBoundary | 归类为 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace |  |
+| class:Capability | 归类为 | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions |  |
+| class:MemoryContext | 归类为 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes |  |
+| class:PermissionBoundary | 归类为 | Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups |  |
+| class:Skill | 归类为 | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob |  |
+| class:Session | 归类为 | Session partial-save warning suggesting /compact in VS Code / Desktop Code tab |  |
+| class:Capability | 归类为 | VERTEX_REGION_CLAUDE_5_5_SONNET region selection for Vertex Sonnet and background requests |  |
+| class:SecurityBoundary | 归类为 | Settings env empty string treated as unset; subprocess still inherits empty value |  |
+| class:Capability | 归类为 | Output style: session-wide role, tone and response format |  |
+| class:MemoryFile | 归类为 | .claude/rules files with paths frontmatter scoped to matching files |  |
+| class:Skill | 归类为 | Reference skill versus action skill: knowledge supply versus invocable workflow |  |
+| class:PluginSkill | 归类为 | Subagent preloads named skills; a skill can run in isolated fork context |  |
+| class:Capability | 归类为 | Extension name precedence by source scope; hooks merge across registered sources |  |
+| class:HookEvent | 归类为 | Hook deterministic lifecycle execution versus skill instruction interpretation |  |
+| class:Capability | 归类为 | Extension context-window cost versus retained signal tradeoff |  |
+| class:Tool | 归类为 | Artifact published as a private interactive web page rather than terminal text |  |
+| class:Capability | 归类为 | Dynamic workflow: script-written background run of many subagents returning one result |  |
+| class:SecurityBoundary | 归类为 | Settings env values copied as written; shell shorthand remains literal, paths need absolute form |  |
+| class:Capability | 归类为 | /goal evaluator verdicts: not yet met, met, impossible |  |
+| class:Capability | 归类为 | Goal condition: measurable end state, stated check, constraints and 4,000-character limit |  |
+| class:Session | 归类为 | Goal status check and clear aliases: stop, off, reset, none, cancel |  |
+| class:Session | 归类为 | Goal in non-interactive mode: single invocation loop and stream-json visibility |  |
+| class:PermissionBoundary | 归类为 | Goal cleared by unrecoverable authentication, disk-full, balance, overflow or unavailable-model errors |  |
+| class:Capability | 归类为 | Goal retry versus pause: transient retry, rate-limit or usage-limit pause |  |
+| class:Session | 归类为 | Goal background-work deferral and idle check-in intervals |  |
+| class:Session | 归类为 | Headless background-work wait ceiling and MCP work exclusion |  |
+| class:PermissionBoundary | 归类为 | Headless piped stdin 10 MB input cap and non-zero failure status |  |
+| class:Surface | 归类为 | Status line shell script receives JSON session data on stdin and prints displayed output |  |
+| class:Surface | 归类为 | Keybindings configuration file bindings array maps per-context keystrokes to actions |  |
+| class:SecurityBoundary | 归类为 | Voice dictation audio streams to Anthropic servers for transcription; audio is not processed locally |  |
+| class:Capability | 归类为 | Built-in output styles: four styles besides Default keep base instructions and add their own changes |  |
+| class:Capability | 归类为 | Code Mode experimental JavaScript runs several tool calls in one step inside the session |  |
+| class:PermissionMode | 归类为 | 复合命令尾部空操作数不可解析时不拆分匹配 |  |
+| class:Capability | 归类为 | 队友定义 skills 字段不应用于队友；技能从项目与用户设置加载 |  |
+| class:Capability | 归类为 | 团队 config members 记录成员名称、agent ID；Lead 类型固定 team-lead |  |
+| class:Capability | 归类为 | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env |  |
+| class:SecurityBoundary | 归类为 | 主目录启动的工作区信任仅当前会话有效且不落盘 |  |
+| class:Capability | 归类为 | Agentic harness: tools, context management and execution environment around the model |  |
+| class:Capability | 归类为 | Agentic loop: gather context, act, verify, repeat until done |  |
+| class:Capability | 归类为 | System prompt: pre-request instructions for tools, safety and response format |  |
+| class:Capability | 归类为 | System reminder: harness-injected conversation context beyond the system prompt |  |
+| class:SecurityBoundary | 归类为 | Project trust: directory approval before repository configuration loads |  |
+| class:SecurityBoundary | 归类为 | Prompt injection: hostile instructions embedded in files, web pages or tool results |  |
+| class:Capability | 归类为 | Verification loop: iterate until a supplied check passes instead of trusting a plausible result |  |
+| class:Skill | 归类为 | Bundled skills: prompt-based playbooks included with Claude Code |  |
+| class:Capability | 归类为 | Settings layers: managed policy, --settings, local, shared project and user precedence |  |
+| class:PermissionMode | 归类为 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern |  |
+| class:IntegrationArtifact | 归类为 | Worktree isolation: separate git worktree directory and branch for parallel edits |  |
+| class:Session | 归类为 | Cloud session: session kept running on cloud infrastructure after the laptop closes |  |
+| class:Protocol | 归类为 | Connector: claude.ai-account MCP server shown beside locally configured servers |  |
+| class:Capability | 归类为 | MCP Tool Search: defer full MCP tool schemas until a tool is needed |  |
+| class:SecurityBoundary | 归类为 | Sandboxing: OS-level filesystem and network isolation for the Bash tool |  |
+| class:Capability | 归类为 | Dictated text past 10,000 characters no longer lost |  |
+| class:Plugin | 归类为 | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update |  |
+| class:Capability | 归类为 | Plugin cost and usage measurement: plugin details reports always-on and on-invoke token estimates |  |
+| class:Plugin | 归类为 | Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist |  |
+| class:Capability | 归类为 | CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt |  |
+| class:CIIntegration | 归类为 | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing |  |
+| class:Capability | 归类为 | Mods API: session.start registers user commands and Claude-callable tools with input schema |  |
+| class:HookEvent | 归类为 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain |  |
+| class:Capability | 归类为 | Mod test kit: fire events and stub answers with no session, sign-in, or network |  |
+| class:Capability | 归类为 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render |  |
+| class:AgentSDK | 归类为 | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install |  |
+| class:Capability | 归类为 | Workflow runtime isolated script environment and retained script file |  |
+| class:Skill | 归类为 | Saved workflow `meta` block, JavaScript body and helper functions |  |
+| class:SecurityBoundary | 归类为 | Workflow deterministic replay: Date.now, Math.random and no-arg Date throw |  |
+| class:Capability | 归类为 | Workflow script caps: agent count, concurrent agents and list-item length |  |
+| class:AgentSDK | 归类为 | Workflow agent schema: self-contradiction checked before start; validation retries before failure |  |
+| class:Session | 归类为 | Workflow usage-limit pause scope versus failing agent |  |
+| class:Capability | 归类为 | Workflow stalled-agent restart: six attempts, transcript gap and null pipeline result |  |
+| class:Capability | 归类为 | Workflow large-run advisory warning: agent count and projected token threshold |  |
+| class:ModelService | 归类为 | Workflow agent model selection order and allowlist substitution |  |
+| class:SecurityBoundary | 归类为 | Workflow save symlink guard for project and personal locations |  |
+| class:Skill | 归类为 | Project and personal workflow loading: nearest project directory, project wins on name clash |  |
+| class:Plugin | 归类为 | Plugin workflow namespaced command: `<plugin-name>:<workflow-name>` |  |
+| class:Capability | 归类为 | Settings list keys merge across non-managed scopes |  |
+| class:PermissionBoundary | 归类为 | --settings session override sits below managed settings |  |
+| class:Skill | 归类为 | Reference skill versus action skill |  |
+| class:Capability | 归类为 | skillOverrides suppresses skill description context without editing the file |  |
+| class:PermissionBoundary | 归类为 | Bare WebFetch deny removes the tool; domain deny keeps it |  |
+| class:PermissionBoundary | 归类为 | Mod approval cannot override managed deny, ask, hook or read blocks |  |
+| class:Tool | 归类为 | Custom tool definition: name, description, input schema and validated handler |  |
+| class:AgentSDK | 归类为 | SDK in-process MCP server wraps custom tools inside the host application |  |
+| class:Capability | 归类为 | Optional schema parameter omitted from required; handler applies fallback default |  |
+| class:Tool | 归类为 | Tool result content array accepts text, image, audio, resource and resource_link blocks |  |
+| class:SecurityBoundary | 归类为 | Custom tool error: caught isError result versus uncaught raw exception continuation |  |
+| class:AgentSDK | 归类为 | SessionStore adapter conformance suite checks append, load and optional method contract |  |
+| class:AgentSDK | 归类为 | InMemorySessionStore development and testing transcript mirror |  |
+| class:SecurityBoundary | 归类为 | SessionStore delete: main-key cascade to subkeys and summary; omission is append-only no-op |  |
+| class:Session | 归类为 | Store resume seeds temporary config directory; copied credentials and settings differ by SDK |  |
+| class:AgentSDK | 归类为 | Structured output draft-07 schema validation and Zod/Pydantic typed parse |  |
+| class:Tool | 归类为 | TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id |  |
+| class:PluginSkill | 归类为 | MCP server skills shown as `server:skill` in the `/` menu (beta) |  |
+| class:Capability | 归类为 | Flagged message on a different model keeps footer until `/model` selection |  |
+| class:PermissionMode | 归类为 | Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode |  |
+| class:ModelService | 归类为 | Unavailable requested model falls back to an older available model; auto mode accepts only accepted models |  |
+| class:SecurityBoundary | 归类为 | Retired Foundry models stop step-downs above them; pinned retired model warns |  |
+| class:Channel | 归类为 | SDK and `claude -p` relayed mid-turn messages mark synthetic text with isSynthetic |  |
+| class:Capability | 归类为 | OTel tool_input records SendUserMessage/Cowork message text length unless response logging is enabled |  |
+| class:PermissionBoundary | 归类为 | Desktop Code tab ignores non-Claude sidecar model IDs beside a gateway address |  |
+| class:Tool | 归类为 | Terminal `/feedback` draft opens on Not now; separate rows send report alone or with transcript |  |
+| class:Capability | 归类为 | Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected |  |
+| class:Channel | 归类为 | SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess |  |
+| class:Capability | 归类为 | OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event |  |
+| class:IntegrationArtifact | 归类为 | Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans |  |
+| class:PermissionBoundary | 归类为 | Launch directory determines granted file access, startup CLAUDE.md scope and applicable project settings |  |
+| class:PermissionBoundary | 归类为 | additionalDirectories grants sibling package or separate-checkout access outside the working directory |  |
+| class:Plugin | 归类为 | Centralize stale layered conventions in on-demand skills and centrally owned plugins |  |
+| class:HookEvent | 归类为 | SessionStart hook maps launch directory to a repository-owned plugin recommendation |  |
+| class:MemoryContext | 归类为 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot |  |
+| class:Session | 归类为 | Automatic compaction runs near the context limit; a full window does not end the session |  |
+| class:Capability | 归类为 | Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH |  |
+| class:Tool | 归类为 | Task-tracking todos are created for multi-step tasks, listed work, longer operations and explicit todo requests |  |
+| class:Tool | 归类为 | Task ID reuse, deleted-task revival and completed-task blocker listing fixed after concurrent task updates |  |
+| class:Capability | 归类为 | ANTHROPIC_CUSTOM_HEADERS 自定义请求头 |  |
+| class:SecurityBoundary | 归类为 | Workload Identity Federation 联邦身份环境变量 |  |
+| class:Capability | 归类为 | Microsoft Foundry 认证与端点环境变量 |  |
+| class:Capability | 归类为 | AWS Claude Platform 工作区与端点环境变量 |  |
+| class:Capability | 归类为 | Google Cloud Anthropic Managed 工作区环境变量 |  |
+| class:Capability | 归类为 | Bedrock 区域前缀与服务等级环境变量 |  |
+| class:Capability | 归类为 | 模型别名与自定义 /model 选择器环境变量 |  |
+| class:Capability | 归类为 | ANTHROPIC_PROFILE 认证配置文件 |  |
+| class:PermissionBoundary | 归类为 | permissions.allow 无需审批的工具规则列表 |  |
+| class:PermissionBoundary | 归类为 | permissions.ask 强制确认的工具规则列表 |  |
+| class:PermissionBoundary | 归类为 | permissions.defaultMode 新会话默认权限模式 |  |
+| class:PermissionBoundary | 归类为 | permissions.additionalDirectories 附加工作目录访问 |  |
+| class:SecurityBoundary | 归类为 | sandbox.enabled Bash 命令沙箱总开关 |  |
+| class:SecurityBoundary | 归类为 | sandbox.autoAllowBashIfSandboxed 沙箱内 Bash 免提示 |  |
+| class:SecurityBoundary | 归类为 | sandbox.allowUnsandboxedCommands 沙箱外重试开关 |  |
+| class:SecurityBoundary | 归类为 | sandbox.filesystem.allowWrite 沙箱允许写路径 |  |
+| class:SecurityBoundary | 归类为 | sandbox.filesystem.denyWrite 沙箱禁止写路径 |  |
+| class:SecurityBoundary | 归类为 | sandbox.filesystem.denyRead 沙箱禁止读路径 |  |
+| class:SecurityBoundary | 归类为 | sandbox.filesystem.allowRead 受限区域内允许读路径 |  |
+| class:SecurityBoundary | 归类为 | sandbox.filesystem.disabled 仅保留网络隔离的文件系统豁免 |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.strictAllowlist 网络严格白名单 |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.allowedDomains 预允许出站域名 |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.deniedDomains 阻断出站域名 |  |
+| class:Capability | 归类为 | PR/MR 会话行编号标签（#1234 / !1234） |  |
+| class:PermissionBoundary | 归类为 | FORCE_HYPERLINK 终端超链接开关与纯文本回退 |  |
+| class:Capability | 归类为 | 跨会话消息 Delivered 已送达状态 |  |
+| class:PermissionBoundary | 归类为 | 跨会话消息 Held 暂存未送达状态 |  |
+| class:IntegrationArtifact | 归类为 | sessions/ 运行会话小文件：并发检测与崩溃残留清理 |  |
+| class:IntegrationArtifact | 归类为 | seed-admin/ 打包评审与云会话上传临时 Git 目录 |  |
+| class:Capability | 归类为 | 最近 Artifact 快捷键重开（Ctrl+]） |  |
+| class:Capability | 归类为 | Tool Search 工具目录上下文预算与按需加载 |  |
+| class:PermissionBoundary | 归类为 | Workflow 权限规则：通用 Workflow 与具名工作流审批 |  |
+| class:Capability | 归类为 | Monorepo 子目录 CLAUDE.md 分层指令 |  |
+| class:AgentSDK | 归类为 | SessionStore 多主机部署、持久化与合规审计理由 |  |
+| class:Session | 归类为 | Interactive worktree cleanup: changed files, submodule work and new commits kept or removed |  |
+| class:IntegrationArtifact | 归类为 | Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands |  |
+| class:IntegrationArtifact | 归类为 | Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree |  |
+| class:PermissionBoundary | 归类为 | Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree |  |
+| class:Session | 归类为 | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree |  |
+| class:Product | 归类为 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings |  |
+| class:Product | 归类为 | Claude for Enterprise: domain capture, role-based permissions and compliance API access |  |
+| class:Product | 归类为 | Anthropic Console deployment: individual-developer PAYG option with Console sign-in or API key |  |
+| class:ModelService | 归类为 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls |  |
+| class:ModelService | 归类为 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs |  |
+| class:ModelService | 归类为 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor |  |
+| class:Capability | 归类为 | `/list-agents` (`/peers`): list messageable subagents, teammates and sessions |  |
+| class:CIIntegration | 归类为 | `/install-github-app`: install Claude GitHub App and optional Actions workflow setup |  |
+| class:Channel | 归类为 | `/install-slack-app`: install Claude Slack app through browser OAuth flow |  |
+| class:Capability | 归类为 | `/reload-skills`: rescan on-disk skill and command directories without restart |  |
+| class:PluginSkill | 归类为 | `/plugin-authoring`: built-in plugin reference for writing a Mod |  |
+| class:Capability | 归类为 | `/skill-doctor`: skill context cost and usage-frequency diagnostics |  |
+| class:Session | 归类为 | `/tasks` (`/bashes`): manage background work and finished subagents in the current session |  |
+| class:Skill | 归类为 | `/team-onboarding`: generate teammate onboarding guide from recent usage history |  |
+| class:ModelService | 归类为 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard |  |
+| class:ModelService | 归类为 | `/setup-vertex`: interactive Google Cloud Agent Platform auth, project, region and model-pin wizard |  |
+| class:Capability | 归类为 | `OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector |  |
+| class:Capability | 归类为 | `OTEL_LOGS_EXPORTER`: OpenTelemetry log-event exporter selector |  |
+| class:Capability | 归类为 | `OTEL_TRACES_EXPORTER`: OpenTelemetry trace-span exporter selector |  |
+| class:Capability | 归类为 | `OTEL_EXPORTER_OTLP_ENDPOINT`: OTLP collector endpoint for telemetry export |  |
+| class:Capability | 归类为 | `OTEL_EXPORTER_OTLP_PROTOCOL`: OTLP exporter protocol configuration |  |
+| class:PermissionBoundary | 归类为 | `OTEL_EXPORTER_OTLP_HEADERS`: OTLP exporter request headers and credential-masking boundary |  |
+| class:Capability | 归类为 | `OTEL_METRICS_INCLUDE_SESSION_ID`: session ID inclusion in metric and event attributes |  |
+| class:Capability | 归类为 | `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`: resource-attribute labels on metric datapoints |  |
+| class:PermissionBoundary | 归类为 | `OTEL_LOG_USER_PROMPTS=1`: opt-in prompt-text telemetry content gate |  |
+| class:PermissionBoundary | 归类为 | `OTEL_LOG_TOOL_DETAILS=1`: tool arguments, actor names and classifier-category telemetry gate |  |
+| class:PermissionBoundary | 归类为 | `OTEL_LOG_RAW_API_BODIES`: full Messages API request and response body telemetry gate |  |
+| class:Capability | 归类为 | alwaysThinkingEnabled: per-session extended-thinking on/off setting and model/provider limit |  |
+| class:Capability | 归类为 | fastModePerSessionOptIn: require each session to opt in to saved fast mode |  |
+| class:PermissionMode | 归类为 | skipDangerousModePermissionPrompt: suppress confirmation before entering bypassPermissions |  |
+| class:SecurityBoundary | 归类为 | sandbox.ignoreViolations: suppress expected denied-path violation reports without removing the block |  |
+| class:SecurityBoundary | 归类为 | sandbox.enableWeakerNestedSandbox: reuse container /proc instead of mounting a fresh one |  |
+| class:SecurityBoundary | 归类为 | sandbox.enableWeakerNetworkIsolation: macOS trustd access for Go CLI TLS verification behind a MITM proxy |  |
+| class:SecurityBoundary | 归类为 | sandbox.allowAppleEvents: permit macOS Apple Events from sandboxed commands |  |
+| class:SecurityBoundary | 归类为 | sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance |  |
+| class:IntegrationArtifact | 归类为 | sandbox.bwrapPath: managed absolute path to a bubblewrap binary outside PATH |  |
+| class:IntegrationArtifact | 归类为 | sandbox.socatPath: managed absolute path to the socat proxy binary outside PATH |  |
+| class:SecurityBoundary | 归类为 | sandbox.credentials.allowPlaintextInject: allow masked-credential injection on plain HTTP |  |
+| class:SecurityBoundary | 归类为 | sandbox.credentials.awsPairs: group custom-named masked variables into one AWS SigV4 credential |  |
+| class:SecurityBoundary | 归类为 | sandbox.credentials.sigv4: deny or passthrough policy for non-resignable AWS request forms |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.allowAllUnixSockets: allow every sandboxed Unix/VM socket connection |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.allowLocalBinding: macOS sandboxed port listening and localhost connections |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.allowMachLookup: list permitted macOS XPC/Mach service names |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.allowManagedDomainsOnly: lock domain allowlist to managed settings |  |
+| class:IntegrationArtifact | 归类为 | sandbox.network.httpProxyPort: custom local HTTP proxy for sandboxed traffic |  |
+| class:IntegrationArtifact | 归类为 | sandbox.network.socksProxyPort: custom local SOCKS5 proxy for sandboxed traffic |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.tlsTerminate: sandbox proxy TLS termination for HTTPS inspection and masked credentials |  |
+| class:AgentSDK | 归类为 | SessionStore.listSessions optional project-session listing method |  |
+| class:AgentSDK | 归类为 | SessionStore.listSessionSummaries optional metadata listing method |  |
+| class:AgentSDK | 归类为 | SessionStore.listSubkeys optional subagent transcript discovery method |  |
+| class:RepositoryArtifact | 归类为 | SessionStore object-store reference adapter model |  |
+| class:RepositoryArtifact | 归类为 | SessionStore key-value store reference adapter model |  |
+| class:RepositoryArtifact | 归类为 | SessionStore relational/document database reference adapter model |  |
+| class:Tool | 归类为 | Artifact comment threads: activated threads, reply and public-link boundary |  |
+| class:Tool | 归类为 | Artifact MCP connector calls for viewer live data |  |
+| class:Tool | 归类为 | Artifact declared file download control and viewer download boundary |  |
+| class:Channel | 归类为 | Cross-session machine transport: local socket/pipe, Remote Control relay or cloud server channel |  |
+| class:SecurityBoundary | 归类为 | Cross-session inbox socket token and per-user socket ownership boundary |  |
+| class:Plugin | 归类为 | Large-codebase LSP code-intelligence plugin lookup boundary |  |
+| class:Skill | 归类为 | Per-package .claude/skills directory and SKILL.md scoped skill boundary |  |
+| class:Capability | 归类为 | Prompt cache kept when an MCP server drops out without deliberate removal |  |
+| class:Capability | 归类为 | Prompt cache invalidated by enabling or disabling a plugin |  |
+| class:Capability | 归类为 | Prompt cache invalidated when an entire tool is denied |  |
+| class:Capability | 归类为 | Prompt cache invalidated by accumulating many images in conversation |  |
+| class:Capability | 归类为 | Prompt cache invalidated by upgrading Claude Code |  |
+| class:Capability | 归类为 | Prompt cache retained when changing permission mode |  |
+| class:Capability | 归类为 | Prompt cache retained when changing output style |  |
+| class:Capability | 归类为 | Prompt cache retained by running /recap |  |
+| class:Skill | 归类为 | Skill + MCP composition: MCP connection supplied, skill documents usage patterns |  |
+| class:Skill | 归类为 | Skill + Subagent composition: reusable skill spawns isolated parallel workers |  |
+| class:MemoryFile | 归类为 | CLAUDE.md + Skills composition: always-on rules versus on-demand reference material |  |
+| class:HookEvent | 归类为 | Hook + MCP composition: event trigger invokes external action through MCP |  |
+| class:Capability | 归类为 | Tool search auto threshold: deferred-definition share of context window and auto:N override |  |
+| class:PermissionMode | 归类为 | disableAutoMode: stop Bedrock Mantle, Agent Platform and Foundry sessions starting in auto mode |  |
+| class:HookEvent | 归类为 | Permission rule or hook condition with several wildcards checked against a long command: freeze fixed |  |
+| class:HookEvent | 归类为 | Hook block or failure with large log: turn/after-compaction log text shortened around 50,000 characters |  |
+| class:Capability | 归类为 | Local MCP server flooded standard output: terminal freeze and ignored Ctrl+C fixed |  |
+| class:Session | 归类为 | Prompt or piped input with an @ followed by a very long unbroken string: long-freeze condition fixed |  |
+| class:Session | 归类为 | Remote Control session waiting on a dialog or MCP question no longer shown as running in Desktop, VS Code or Agent SDK |  |
+| class:Session | 归类为 | Usage limit reset no longer reported as reached to Remote Control, IDE and SDK clients |  |
+| class:MemoryFile | 归类为 | CLAUDE.md and rules files sent only once after EnterWorktree or resume under .claude/worktrees |  |
+| class:Session | 归类为 | Tool calls that never ran after a declined permission prompt are not counted as done in claude.ai summary |  |
+| class:Tool | 归类为 | Bash edit diff no longer shows an unchanged symlink as edited after reading through it |  |
+| class:Session | 归类为 | /stats lag and transcript-keyboard freeze fixed for transcripts holding many damaged lines |  |
+| class:ModelService | 归类为 | Family name in --fallback-model retained when availableModels allows only an older version |  |
+| class:Session | 归类为 | Cloud session failing when gateway refused default model and non-enforced availableModels named neither it nor an older model |  |
+| class:ModelService | 归类为 | Enforced older-model list on Agent Platform and Foundry steps down to next listed family model when first is refused |  |
+| class:ModelService | 归类为 | Bedrock and Vertex startup model upgrade offer no longer names a model omitted by the availableModels list |  |
+| class:ModelService | 归类为 | Bedrock sub-agents use the model's own profile outside the parent region when account lists no parent-region profile |  |
+| class:ModelService | 归类为 | Foundry session uses newest allowed version under built-in or mapped name when admin list blocks the version sonnet, opus or haiku points to |  |
+| class:ModelService | 归类为 | Bedrock Mantle sonnet alias resolves to Sonnet 5, not Haiku 4.5; account without Sonnet 5 gets an explicit enablement error |  |
+| class:Session | 归类为 | Windows company PC startup exiting with no output stability fix |  |
+| class:Tool | 归类为 | /install-github-app no longer ticks a workflow again after going back with Esc |  |
+| class:Capability | 归类为 | Broken or interrupted non-streaming retry no longer surfaces raw JSON Parse error or aborted-operation API text |  |
+| class:PermissionBoundary | 归类为 | Esc means computer-use stop instead of reaching an allowed app popup when Claude Code or allowed app window is front on macOS |  |
+| class:SecurityBoundary | 归类为 | Helper command such as an API key helper running past its time limit no longer causes a rare hang |  |
+| class:HookEvent | 归类为 | PromptHint hook hint omits selected-text hint when fullscreen footer has a right-hand label |  |
+| class:HookEvent | 归类为 | PreToolUse hook ask reason now shown on terminal Read, Grep, Glob, Edit and Write permission prompts |  |
+| class:Plugin | 归类为 | temp_* folders no longer pile up in ~/.claude/plugins/cache after a downloaded plugin cannot be copied into place |  |
+| class:Capability | 归类为 | --effort ignored at interactive session start with --environment when CLAUDE_CODE_EFFORT_LEVEL already sets the same level |  |
+| class:AgentSDK | 归类为 | SessionStore.append required method: ordered transcript-entry batch write |  |
+| class:AgentSDK | 归类为 | SessionStore.load required method: read transcript entries back for resume |  |
+| class:AgentSDK | 归类为 | SessionStore conformance suite skips optional-method tests when an adapter omits them |  |
+| class:AgentSDK | 归类为 | Structured output outputFormat / output_format option: json_schema type and schema object |  |
+| class:Tool | 归类为 | StructuredOutput tool call: injected schema-returning tool call and paired tool_result block |  |
+| class:SecurityBoundary | 归类为 | JSON Schema format keyword accepted as annotation and not enforced by the SDK validator |  |
+| class:Capability | 归类为 | Todo creation conditions: multi-step work, provided lists, longer operations and explicit organization requests |  |
+| class:Tool | 归类为 | Todo activeForm: optional in-progress display label carried by task tracker state |  |
+| class:AgentSDK | 归类为 | Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type |  |
+| class:Capability | 归类为 | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers |  |
+| class:SecurityBoundary | 归类为 | Tool search catalog maximum: 10,000 tools; default search returns up to five relevant results |  |
+| class:Session | 归类为 | Worktree name reuse: existing named worktree opens instead of a fresh clone |  |
+| class:CIIntegration | 归类为 | Worktree from PR/MR: issue number, GitHub PR URL or GitLab MR URL selects fetched head commit |  |
+| class:Tool | 归类为 | Custom MCP server tools array: multiple registered tools, per-tool allowlist or server wildcard |  |
+| class:Capability | 归类为 | Settings env variable removal: running session retains value; unset applies only at next launch |  |
+| class:RepositoryArtifact | 归类为 | SessionStore reference adapters live in TypeScript and Python SDK examples/session-stores directories |  |
+| class:SecurityBoundary | 归类为 | Agent Teams one-team-per-session boundary: no extra named teams and no cross-session sharing |  |
+| class:SecurityBoundary | 归类为 | Agent Teams no nested teammates: only the lead manages teammates and teammates cannot spawn teammates |  |
+| class:SecurityBoundary | 归类为 | Agent Teams fixed lead: main session remains lead for its lifetime; no teammate promotion or leadership transfer |  |
+| class:SecurityBoundary | 归类为 | In-process teammate subagents run in foreground: teammate background work cannot outlive the lead process |  |
+| class:SecurityBoundary | 归类为 | Claude Action OIDC federation requires workflow id-token: write permission |  |
+| class:CIIntegration | 归类为 | Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow |  |
+| class:SecurityBoundary | 归类为 | Scheduled Action workflow runs from the default branch; public schedules stop after 60 days without repository activity |  |
+| class:Capability | 归类为 | Action prompt can invoke a repository skill or namespaced plugin skill after checkout and plugin install |  |
+| class:Session | 归类为 | Checkpoint rewind double-Esc rule: empty prompt opens menu; text double-Esc clears and keeps input history |  |
+| class:Session | 归类为 | Rewound messages can return before the next prompt; restore conversation again or send a prompt before exiting |  |
+| class:Session | 归类为 | Rewind after /clear exposes a previous-session resume entry until exit or another session resumes |  |
+| class:Session | 归类为 | Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus |  |
+| class:Capability | 归类为 | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode |  |
+| class:Tool | 归类为 | NotebookEdit refuses changing an attachment-bearing cell to a code cell |  |
+| class:Tool | 归类为 | Artifact deck/design retains migrated design-system README file load list |  |
+| class:Capability | 归类为 | VS Code spinnerVerbs loaded from user and managed settings |  |
+| class:Skill | 归类为 | Command skill chaining: up to six skills in one message |  |
+| class:Session | 归类为 | Command while Claude responds: queue versus immediate command handling |  |
+| class:Tool | 归类为 | Artifact republished to the same URL; another session needs URL or /artifacts attachment |  |
+| class:Surface | 归类为 | Artifact gallery and /artifacts owner-plus-shared session picker |  |
+| class:PermissionBoundary | 归类为 | Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge |  |
+| class:PermissionBoundary | 归类为 | CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS=0 disables one-step publish edits |  |
+| class:Capability | 归类为 | Artifact direct-view anchor link for tabs or sections |  |
+| class:SecurityBoundary | 归类为 | Enterprise Artifact activity audit via Compliance API Activity Feed |  |
+| class:SecurityBoundary | 归类为 | Artifact viewer sandboxed claudeusercontent.com origin allowlist boundary |  |
+| class:AgentSDK | 归类为 | SessionStore method contract: append and load required; four methods optional |  |
+| class:Session | 归类为 | Fresh-session dual-write durability: local transcript outlives run; store receives mirror copy |  |
+| class:PermissionBoundary | 归类为 | Custom tool availability versus approval permission: tools, allowedTools and disallowedTools layers |  |
+| class:PermissionBoundary | 归类为 | TypeScript custom-tool permission_policy: always_ask reaches callback; always_deny blocks tool |  |
+| class:AgentSDK | 归类为 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership |  |
+| class:AgentSDK | 归类为 | system/api_retry retry event exposes attempt, max_retries, delay and reason for a retryable API failure |  |
+| class:Tool | 归类为 | Custom-tool image block: inline base64 bytes, required mimeType, no URL field; non-supported formats save to disk |  |
+| class:PermissionBoundary | 归类为 | Artifact comment auto-reply follows permission mode: auto-reply, waiting approval, or plan-mode pause |  |
+| class:AgentSDK | 归类为 | TypeScript SDK session methods accepting sessionStore route to the external adapter when supplied |  |
+| class:SecurityBoundary | 归类为 | Agent-created git worktree lock protects the first run; sweep releases process-exited locks but never manual locks |  |
+| class:Session | 归类为 | Non-interactive -p session binds an inbox socket; held messages keep the dialogExpiry deadline and bare mode has no socket |  |
+| class:Tool | 归类为 | Custom-tool resource block: URI-identified inline text or blob content |  |
+| class:Tool | 归类为 | Custom-tool structuredContent: optional JSON raw values separate from content array |  |
+| class:AgentSDK | 归类为 | SessionStore conformance factory must provide fresh empty storage per contract |  |
+| class:AgentSDK | 归类为 | Structured-output failure subtype and is_error/absent structured_output result checks |  |
+| class:Tool | 归类为 | TaskCreate/TaskUpdate stream monitoring: raw tool_use blocks and defensive field repair |  |
+| class:Capability | 归类为 | Supervisor process hosts each background session as its own Claude Code process |  |
+| class:SecurityBoundary | 归类为 | Supervisor roster, daemon log, session state.json, scratch tmp directory and CLAUDE_JOB_DIR storage boundary |  |
+| class:Capability | 归类为 | Dispatch prompt prefixes select subagent, repository, command, shell job or existing PR row |  |
+| class:Session | 归类为 | Repository, registered worktree, existing-session and grouped-row target directory selection |  |
+| class:Session | 归类为 | Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary |  |
+| class:SecurityBoundary | 归类为 | MCP, settings, setting sources, add-dir, plugin dir, fallback model and session-added directories carried into background |  |
+| class:PermissionMode | 归类为 | Agent-view dispatch defaults for permission mode, model, effort, agent, restricted and skip-permissions flags |  |
+| class:Capability | 归类为 | claude agents --json session array: state, busy/waiting/idle status, waitingFor, pid and sessionId fields |  |
+| class:Capability | 归类为 | Supervisor reconnect within about one minute after stop, restart after auto-update, and restart stalled or exited session processes |  |
+| class:Tool | 归类为 | Custom tool structuredContent optional JSON object separate from content array; Python @tool forwards only content and is_error |  |
+| class:Capability | 归类为 | prompt.change Mod hook fires when prompt text changes without a typed edit |  |
+| class:Capability | 归类为 | /goal evaluator: session-configured provider, small fast model and tool-free verdict |  |
+| class:Capability | 归类为 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
+| class:Capability | 归类为 | Telemetry service name and resource attributes filter multiple agents or SDK-backed services in one collector |  |
+| class:IntegrationArtifact | 归类为 | Agent traces expose interaction, request, tool and hook spans for reading an agent run |  |
+| class:AgentSDK | 归类为 | system/init plugins array and plugin_errors array record loaded plugins versus load failures |  |
+| class:AgentSDK | 归类为 | system/plugin_install stream event reports started, installed, failed and completed marketplace install states |  |
+| class:Skill | 归类为 | Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer |  |
+| class:AgentSDK | 归类为 | system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it |  |
+| class:PluginSkill | 归类为 | Per-directory skills under .claude/skills scope a package or subsystem and load on demand |  |
+| class:PluginSkill | 归类为 | Skill discovery reads name and description; only the chosen skill's full content enters context |  |
+| class:PermissionBoundary | 归类为 | Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels |  |
+| class:PermissionBoundary | 归类为 | skipAutoPermissionPrompt: skip the one-time auto-mode explanatory notice |  |
+| class:SecurityBoundary | 归类为 | sandbox.filesystem.allowManagedReadPathsOnly: honor managed allowRead entries only |  |
+| class:SecurityBoundary | 归类为 | sandbox.credentials.files: deny or mask credential files for sandboxed commands |  |
+| class:SecurityBoundary | 归类为 | sandbox.credentials.envVars: remove or mask credential environment variables |  |
+| class:SecurityBoundary | 归类为 | sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands |  |
+| class:IntegrationArtifact | 归类为 | sandbox.ripgrep: choose an alternate ripgrep binary and prepended arguments |  |
+| class:Capability | 归类为 | bashOutputMaxChars: inline Bash/PowerShell output character limit before file fallback |  |
+| class:Capability | 归类为 | API_TIMEOUT_MS：单次 API 请求响应头等待上限 |  |
+| class:SecurityBoundary | 归类为 | API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_PLUGIN_CACHE_DIR：插件根目录覆盖 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_PLUGIN_DIRS：会话级插件目录加载 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 |  |
+| class:SecurityBoundary | 归类为 | CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 |  |
+| class:SecurityBoundary | 归类为 | CLAUDE_CODE_TMPDIR：内部临时目录覆盖与沙箱短路径边界 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_WARN_DISK_FREE_GIB：工作目录文件系统剩余空间告警 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_WARN_MEMORY_FREE_GIB：Linux/WSL 可用内存告警 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 |  |
+| class:Capability | 归类为 | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量 |  |
+| class:PluginSkill | 归类为 | virtualText：Mod 提示框装饰文本且不进入草稿/提交提示 |  |
+| class:Capability | 归类为 | feedbackDrafts 设置：关闭 SendFeedback 反馈草稿 |  |
+| class:Capability | 归类为 | SessionStore.delete optional method: main-key deletion cascades subkeys and summary |  |
+| class:Surface | 归类为 | deleteSession SDK operation routes to the optional SessionStore.delete adapter method |  |
+| class:Capability | 归类为 | foldSessionSummary helper derives main-session summary entries from append batches |  |
+| class:Capability | 归类为 | Custom-tool resource block uri field identifies the referenced resource |  |
+| class:Capability | 归类为 | Custom-tool resource block text field carries inline plaintext resource content |  |
+| class:Capability | 归类为 | Custom-tool resource block blob field carries inline binary resource payload |  |
+| class:Capability | 归类为 | Custom-tool resource block mimeType field declares the inline resource media type |  |
+| class:Capability | 归类为 | Custom-tool resource_link result block associates a referenced resource with linked content |  |
+| class:Capability | 归类为 | ToolSearch defers SDK MCP tool full schemas; name list loads before schema on demand |  |
+| class:Capability | 归类为 | outputStyle setting selects a built-in or custom output style by name |  |
+| class:Capability | 归类为 | showThinkingSummaries exposes full extended-thinking summaries when expanded |  |
+| class:PermissionMode | 归类为 | switchModelsOnFlag chooses automatic fallback versus pausing after a flagged request |  |
+| class:Capability | 归类为 | ultracode starts sessions with workflow-first planning when supported |  |
+| class:PermissionBoundary | 归类为 | allowManagedHooksOnly restricts hook execution to organization-deployed hooks |  |
+| class:PermissionBoundary | 归类为 | strictKnownMarketplaces allowlists marketplace sources for add, install and update |  |
+| class:Plugin | 归类为 | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans |  |
+| class:Plugin | 归类为 | extraKnownMarketplaces pre-registers additional marketplace sources by name |  |
+| class:Plugin | 归类为 | prependPlugins orders managed-plugin mods before every user-installed mod |  |
+| class:Plugin | 归类为 | appendPlugins orders managed-plugin mods after every user-installed mod |  |
+| class:PermissionBoundary | 归类为 | allowedMcpServers allowlists MCP servers regardless of where the server definition appears |  |
+| class:PermissionBoundary | 归类为 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors |  |
+| class:PermissionBoundary | 归类为 | disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle |  |
+| class:Capability | 归类为 | agentPushNotifEnabled permits Claude to send phone push notifications when it decides one matters |  |
+| class:SecurityBoundary | 归类为 | apiKeyHelper runs a shell command to produce rotating model-request credentials |  |
+| class:SecurityBoundary | 归类为 | otelHeadersHelper generates rotating OpenTelemetry export headers from a command |  |
+| class:PermissionBoundary | 归类为 | disableSideloadFlags rejects CLI flags that sideload plugins, agents or MCP servers for one run |  |
+| class:Capability | 归类为 | `plansDirectory`: plan-mode plan files directory, relative to project root |  |
+| class:IntegrationArtifact | 归类为 | `prUrlTemplate`: internal review-tool URL template for rendered PR links |  |
+| class:Capability | 归类为 | `workflowSizeGuideline`: advisory agent-count guideline for generated dynamic workflows |  |
+| class:Capability | 归类为 | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing |  |
+| class:Capability | 归类为 | `skillListingMaxDescChars`: character cap on each listed skill description |  |
+| class:PermissionBoundary | 归类为 | `disableSkillShellExecution`: policy blocks inline shell commands in skills and custom commands |  |
+| class:SecurityBoundary | 归类为 | `strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources |  |
+| class:Plugin | 归类为 | `pluginTrustMessage`: organization text appended to the pre-install plugin trust warning |  |
+| class:Plugin | 归类为 | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID |  |
+| class:Capability | 归类为 | `includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate |  |
+| class:PermissionBoundary | 归类为 | policyHelper: startup executable derives managed session policy |  |
+| class:SecurityBoundary | 归类为 | httpHookAllowedEnvVars lists environment variables an HTTP hook may expose |  |
+| class:SecurityBoundary | 归类为 | allowedHttpHookUrls restricts HTTP hook target URL patterns |  |
+| class:PermissionBoundary | 归类为 | allowManagedMcpServersOnly locks the MCP allowlist to managed settings |  |
+| class:PermissionBoundary | 归类为 | deniedMcpServers blocks matching MCP servers from any defined source |  |
+| class:Capability | 归类为 | managedMcpServers distributes remote MCP servers from managed settings |  |
+| class:PermissionBoundary | 归类为 | enableAllProjectMcpServers approves every project .mcp.json server without prompting |  |
+| class:PermissionBoundary | 归类为 | enabledMcpjsonServers approves named project .mcp.json servers on connection |  |
+| class:PermissionBoundary | 归类为 | disabledMcpjsonServers rejects named project .mcp.json servers before approval |  |
+| class:PermissionBoundary | 归类为 | allowAllClaudeAiMcps loads fetched claude.ai connectors beside managed-mcp.json |  |
+| class:Capability | 归类为 | workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword |  |
+| class:Plugin | 归类为 | pluginSuggestionMarketplaces names sources for contextual plugin install suggestions |  |
+| class:Surface | 归类为 | autoConnectIde connects to a running IDE from an external terminal |  |
+| class:Surface | 归类为 | autoInstallIdeExtension lets /ide install the running IDE extension from an external terminal |  |
+| class:PermissionBoundary | 归类为 | requiredMinimumVersion blocks startup below the organization's oldest allowed version |  |
+| class:PermissionBoundary | 归类为 | requiredMaximumVersion blocks startup above the organization's newest allowed version |  |
+| class:SecurityBoundary | 归类为 | skipWebFetchPreflight skips the per-hostname WebFetch domain safety check |  |
+| class:Capability | 归类为 | feedbackSurveyRate controls session quality survey appearance probability |  |
+| class:Session | 归类为 | desktopSessionCleanupPeriodDays ages out Desktop or Cowork transcripts after both retention limits |  |
+| class:PermissionBoundary | 归类为 | sshHostAllowlist restricts Desktop SSH session host patterns |  |
+| class:IntegrationArtifact | 归类为 | sshConfigs distributes shared Desktop SSH connections to a team |  |
+| class:Session | 归类为 | awaySummaryEnabled shows a one-line session recap after returning from away |  |
+| class:Tool | 归类为 | inputNeededNotifEnabled pushes a phone notification when input is waiting |  |
+| class:SecurityBoundary | 归类为 | disableDeepLinkRegistration suppresses the claude-cli:// OS protocol handler |  |
+| class:PermissionBoundary | 归类为 | disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments |  |
+| class:PermissionBoundary | 归类为 | disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane |  |
+| class:PermissionBoundary | 归类为 | browserExternalPageTools stops Claude tools from acting on external desktop Browser pages |  |
+| class:PermissionBoundary | 归类为 | disableMobileSimulatorTools blocks Claude tools for the desktop iOS Simulator pane |  |
+| class:SecurityBoundary | 归类为 | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running |  |
+| class:Session | 归类为 | --name / -n 会话显示名 |  |
+| class:Session | 归类为 | --cloud 云会话派发标志 |  |
+| class:Protocol | 归类为 | --mcp-config MCP 配置输入标志 |  |
+| class:Session | 归类为 | --tmux 工作树 tmux 会话标志 |  |
+| class:CIIntegration | 归类为 | --no-post UltraReview 不回写 PR 标志 |  |
+| class:MemoryFile | 归类为 | CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载 |  |
+| class:MemoryFile | 归类为 | CLAUDE_CODE_NEW_INIT /init 交互式初始化流程 |  |
+| class:HookEvent | 归类为 | Hook 退出码、stdout 与 stderr 决策通道 |  |
+| class:HookEvent | 归类为 | hookSpecificOutput.worktreePath 钩子返回工作树路径 |  |
+| class:HookEvent | 归类为 | hookSpecificOutput.additionalContext 非错误对话上下文 |  |
+| class:Session | 归类为 | SessionStore resume writes transcript to a temporary config directory |  |
+| class:AgentSDK | 归类为 | SessionStore subagent transcript discovery falls back to fixed subpath when listSubkeys is absent |  |
+| class:SecurityBoundary | 归类为 | SessionStore external retention is adapter- or backend-managed, not SDK-deleted |  |
+| class:Tool | 归类为 | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning |  |
+| class:SecurityBoundary | 归类为 | Custom-tool binary resource blob: TypeScript supports blob; Python drops it with a warning |  |
+| class:SecurityBoundary | 归类为 | Worktree creation in a partial clone requires the starting commit objects to be available |  |
+| class:PermissionBoundary | 归类为 | Claude Code refuses a directory whose Git identity resolves back to the main checkout |  |
+| class:Session | 归类为 | Worktree binding clearance is recorded in the session transcript |  |
+| class:Capability | 归类为 | autoScrollEnabled 全屏渲染跟随新输出到底部 |  |
+| class:Capability | 归类为 | autoUpdatesChannel 后台自动更新与 claude update 跟随的发布通道 |  |
+| class:Capability | 归类为 | awsAuthRefresh 自定义命令刷新 Amazon Bedrock 过期凭证 |  |
+| class:Capability | 归类为 | companyAnnouncements 启动时展示组织公告数组 |  |
+| class:MemoryFile | 归类为 | copyOnSelect 关闭鼠标选择文本自动复制 |  |
+| class:Capability | 归类为 | diffTool 选择 IDE diff 查看器或终端展示变更 |  |
+| class:Capability | 归类为 | emojiCompletionEnabled 输入框短码表情建议与替换开关 |  |
+| class:Capability | 归类为 | footerLinksRegexes 输出 ID 匹配正则生成可点击页脚链接 |  |
+| class:PermissionBoundary | 归类为 | forceLoginGatewayUrl 登录屏幕连接的云网关 URL |  |
+| class:PermissionBoundary | 归类为 | forceLoginMethod 限制 claude.ai、Console 或网关登录类型 |  |
+| class:PermissionBoundary | 归类为 | forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID |  |
+| class:Capability | 归类为 | gcpAuthRefresh 自定义命令刷新 Google Cloud 应用默认凭证 |  |
+| class:Capability | 归类为 | parentSettingsBehavior 嵌入宿主与托管设置的合并或覆盖策略 |  |
+| class:Channel | 归类为 | preferredNotifChannel 任务完成或权限等待的通知渠道选择 |  |
+| class:Capability | 归类为 | prefersReducedMotion 减少或关闭界面动画 |  |
+| class:MemoryFile | 归类为 | prStatusFooterEnabled 关闭页脚 PR 评审状态徽章与检查请求 |  |
+| class:Session | 归类为 | remote.defaultEnvironmentId CLI 云会话默认云环境 ID |  |
+| class:Capability | 归类为 | respectGitignore @ 文件选择器排除 gitignore 匹配文件 |  |
+| class:Capability | 归类为 | showClearContextOnPlanAccept 计划批准菜单显示清除上下文选项 |  |
+| class:Capability | 归类为 | showTurnDuration 回合结束时长消息显示开关 |  |
+| class:Capability | 归类为 | spellcheck 输入框已安装拼写检查器下划线标记错词 |  |
+| class:Capability | 归类为 | spinnerTipsEnabled 工作时旋转功能提示开关 |  |
+| class:Capability | 归类为 | spinnerTipsOverride 追加或替换自定义 spinner 提示 |  |
+| class:IntegrationArtifact | 归类为 | sshHostCommands 命令来源主机的 Desktop SSH 连接清单 |  |
+| class:Capability | 归类为 | syntaxHighlightingDisabled 关闭 diff、代码块与文件预览语法着色 |  |
+| class:Capability | 归类为 | terminalProgressBarEnabled 终端标签或任务栏忙碌进度指示开关 |  |
+| class:Capability | 归类为 | timeZone 界面时间显示时区覆盖 |  |
+| class:Capability | 归类为 | voiceEnabled 旧版布尔语音口述开关 |  |
+| class:Capability | 归类为 | wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关 |  |
+| class:PermissionBoundary | 归类为 | wslInheritsWindowsSettings WSL 读取 Windows 策略链托管设置 |  |
+| class:Session | 归类为 | Agent-view /fork copies the conversation; the original and copy stay independent |  |
+| class:PermissionBoundary | 归类为 | Unforkable launch-flag sessions: replaced prompt or --tools allowlist prevents a partial copy |  |
+| class:Capability | 归类为 | Agent-view row icon shape: running process, exited restorable process, sleeping /loop session |  |
+| class:HookEvent | 归类为 | Agent-view Notification hook: agent_needs_input and agent_completed background-session types |  |
+| class:PermissionBoundary | 归类为 | Cross-session unreachable hosts: container versus host, and WSL 2 versus native Windows |  |
+| class:Channel | 归类为 | Cross-machine and cloud messages are one-way; cloud session replies cannot use SendMessage |  |
+| class:AgentSDK | 归类为 | SessionSummaryEntry data is opaque SDK-owned state; mtime must share the listSessions clock source |  |
+| class:SecurityBoundary | 归类为 | Monorepo project settings do not inherit from parent directories unlike CLAUDE.md loading |  |
+| class:MemoryFile | 归类为 | Per-directory rules files versus layered CLAUDE.md: path-scoped rules complement directory conventions |  |
+| class:Tool | 归类为 | Artifact static page has no backend and cannot perform viewer authentication itself |  |
+| class:SecurityBoundary | 归类为 | Artifact source file type, source location and 16 MiB rendered-size publish constraints |  |
+| class:PermissionBoundary | 归类为 | Artifact availability: plan, claude.ai authentication, Anthropic provider, organization policy and supported surface |  |
+| class:Capability | 归类为 | enableWorkflows: per-user dynamic workflow on/off setting versus managed disableWorkflows scope |  |
+| class:PermissionBoundary | 归类为 | disableWorkflows: organization-reachable managed off switch for dynamic workflows and bundled commands |  |
+| class:Capability | 归类为 | preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection |  |
+| class:PermissionBoundary | 归类为 | forceRemoteSettingsRefresh: fail-closed startup block until server-managed settings are fetched |  |
+| class:PermissionBoundary | 归类为 | managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources |  |
+| class:PermissionBoundary | 归类为 | policyHelper.timeoutMs: policy helper wait in milliseconds before failed-run startup refusal |  |
+| class:PermissionBoundary | 归类为 | policyHelper.refreshIntervalMs: background interval rerun replacing managed policy on successful refresh |  |
+| class:Capability | 归类为 | copyFullResponse: /copy skips the picker and copies the full response every time |  |
+| class:Surface | 归类为 | defaultToAgentsView: open agent view for bare claude unless agent view is disabled |  |
+| class:Capability | 归类为 | externalEditorContext: previous response as commented context in the Ctrl+G external editor buffer |  |
+| class:Capability | 归类为 | leftArrowOpensAgents: empty-prompt arrow shortcut backgrounds the session and opens agent view |  |
+| class:Session | 归类为 | autoCompactEnabled: automatic near-limit conversation compaction on/off setting |  |
+| class:Session | 归类为 | fileCheckpointingEnabled: pre-edit file snapshots enabling /rewind restore |  |
+| class:Session | 归类为 | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message |  |
+| class:Tool | 归类为 | Removed taskOutputMaxChars: legacy TaskOutput inline output character limit replaced by Read output file |  |
+| class:Capability | 归类为 | Prompt cache invalidated by fast-mode speed toggle; standard and fast caches do not share prefix |  |
+| class:Capability | 归类为 | Prompt cache invalidation boundary for mid-session MCP server connect, disconnect, reconnect or intentional tool removal |  |
+| class:Capability | 归类为 | Editing project-root or user CLAUDE.md mid-session keeps the cached prefix |  |
+| class:Capability | 归类为 | Invoking skills or commands injects a user message and retains the earlier cached prefix |  |
+| class:Capability | 归类为 | Prompt-cache TTL bucket controls resolved by force flag, environment variable, setting and subagent frontmatter order |  |
+| class:Surface | 归类为 | axScreenReader: screen-reader-friendly flat text renderer; tui setting inactive while active |  |
+| class:Capability | 归类为 | fileSuggestion: custom command supplies @ path autocomplete instead of built-in traversal |  |
+| class:Capability | 归类为 | attribution.commit: commit attribution text or empty-string hiding boundary |  |
+| class:Capability | 归类为 | attribution.pr: pull-request description attribution text or empty-string hiding boundary |  |
+| class:PermissionBoundary | 归类为 | attribution.sessionUrl: claude.ai session trailer/link on cloud or Remote Control commits and PRs |  |
+| class:Plugin | 归类为 | disableCommandPluginSources: block marketplace-declared command plugin installation source |  |
+| class:Capability | 归类为 | keybindingFlavor 已废弃按键风味兼容键 |  |
+| class:Capability | 归类为 | promptSuggestionEnabled 输入框灰色提示预测开关 |  |
+| class:Capability | 归类为 | respondToBashCommands Shell 命令输出是否触发回复 |  |
+| class:Capability | 归类为 | terminalTitleFromRename 会话重命名后的终端标签标题开关 |  |
+| class:Capability | 归类为 | vimInsertModeRemaps Vim 插入模式两键序列映射 |  |
+| class:Capability | 归类为 | includeCoAuthoredBy 旧版 Git/PR 署名兼容键 |  |
+| class:PermissionBoundary | 归类为 | permissionExplainerEnabled 已移除权限提示解释开关 |  |
+| class:Capability | 归类为 | teammateDefaultModel 已移除队友默认模型键 |  |
+| class:Surface | 归类为 | claudeInChromeDefaultEnabled 默认启用 Chrome 集成开关 |  |
+| class:Session | 归类为 | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 |  |
+| class:Capability | 归类为 | Execution environments: Local, Cloud and Remote Control |  |
+| class:Surface | 归类为 | Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD |  |
+| class:Session | 归类为 | Session independence: each new session starts a fresh context window |  |
+| class:Capability | 归类为 | Project, terminal, Git state, instructions, memory and configured extensions access set |  |
+| class:Capability | 归类为 | Interrupt and steer: Esc cancellation versus queued correction |  |
+| class:Capability | 归类为 | Delegation guidance: provide context and direction, do not dictate file-by-file steps |  |
+| class:SecurityBoundary | 归类为 | Artifact CSP: Google Fonts and five public script CDN hosts; other external images, scripts, stylesheets and fonts blocked |  |
+| class:IntegrationArtifact | 归类为 | Compliance API artifact endpoints: list, version-content retrieve and delete |  |
+| class:SecurityBoundary | 归类为 | Artifact viewer sandboxed *.claudeusercontent.com origin and outbound allowlist boundary |  |
+| class:SecurityBoundary | 归类为 | Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads |  |
+| class:Protocol | 归类为 | Changelog fix: MCP connector server protocol-version change reconnects without duplicate or failed calls |  |
+| class:Channel | 归类为 | Changelog fix: cloud and Remote Control file upload waits 35 seconds after prior 30-second timeout |  |
+| class:Capability | 归类为 | Changelog fix: remote session sends scaled-down copy of PNG, JPEG or WebP over 8,000 pixels per side |  |
+| class:Capability | 归类为 | Changelog fix: headless session no longer reports MCP server needing authentication after one refused successful later call |  |
+| class:Plugin | 归类为 | Changelog improvement: plain-word marketplace ignore/refusal reason, missing-dependency listing and unfinished install retry |  |
+| class:Capability | 归类为 | Changelog improvement: headless MCP startup retries transient remote connect failure without waiting for slowest server |  |
+| class:Skill | 归类为 | Changelog fix: foreground subagent keeps enabled TaskCreate/Get/Update/List and TodoWrite tracking tools |  |
+| class:Capability | 归类为 | Changelog fix: Workflow tool subagent restarted from original prompt after a mid-response stalled connection |  |
+| class:Capability | 归类为 | loop.md customizes the bare /loop default maintenance prompt |  |
+| class:PermissionBoundary | 归类为 | One-shot scheduled reminder may run up to 90 seconds before the :00 or :30 slot |  |
+| class:PermissionBoundary | 归类为 | Recurring scheduled task expires after 30 days and performs one final firing before deleting itself |  |
+| class:Capability | 归类为 | availableModels allowlist coverage differs by delivery mechanism across CLI, IDE, desktop, web, mobile, cloud and SDK surfaces |  |
+| class:PermissionBoundary | 归类为 | enforceAvailableModels extends the availableModels allowlist to the Default model option |  |
+| class:Capability | 归类为 | Automatic content-based fallback for classifier-flagged requests |  |
+| class:Capability | 归类为 | Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level |  |
+| class:Capability | 归类为 | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode |  |
+| class:Tool | 归类为 | Channel two-way reply tool: tools capability, handler schema and reply instructions |  |
+| class:PermissionBoundary | 归类为 | Channel notification meta keys must be identifier-safe; non-identifier keys are dropped |  |
+| class:SecurityBoundary | 归类为 | Channel inbound message gating checks sender identity, not chat or room identity |  |
+| class:Capability | 归类为 | Advisor model source precedence: --advisor flag, advisorModel setting, /advisor command |  |
+| class:Capability | 归类为 | Advisor session transcript states: Reviewed guidance, Declined, or Unavailable error |  |
+| class:Surface | 归类为 | StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator |  |
+| class:SecurityBoundary | 归类为 | Status line runs locally with JSON on stdin and does not consume API tokens |  |
+| class:Session | 归类为 | Goal: one active condition per session; a new /goal condition replaces the previous one |  |
+| class:Tool | 归类为 | computer-use built-in MCP server enabled per project; app approvals last for the current session |  |
+| class:SecurityBoundary | 归类为 | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure |  |
+| class:Skill | 归类为 | Voice dictation voice:pushToTalk Chat binding defaults to Space and can be rebound |  |
+| class:Capability | 归类为 | Dictation follows response language setting; unsupported or empty setting falls back to English |  |
+| class:Tool | 归类为 | Custom SDK tool pre-approval uses fully qualified mcp__server__tool name |  |
+| class:AgentSDK | 归类为 | StreamEvent message_start: start of a new SDK message |  |
+| class:AgentSDK | 归类为 | StreamEvent content_block_start: start of a text or tool-use content block |  |
+| class:AgentSDK | 归类为 | StreamEvent content_block_delta: incremental content-block update |  |
+| class:AgentSDK | 归类为 | StreamEvent content_block_stop: end of a content block |  |
+| class:AgentSDK | 归类为 | StreamEvent message_delta: message-level stop reason and usage update |  |
+| class:AgentSDK | 归类为 | StreamEvent message_stop: end of the message |  |
+| class:AgentSDK | 归类为 | StreamEvent content_block_delta input_json_delta: streaming tool-input JSON chunks |  |
+| class:SecurityBoundary | 归类为 | Cut-off SDK stream may omit content_block_stop and message_delta before message_stop |  |
+| class:SecurityBoundary | 归类为 | StreamEvent token deltas exclude subagents; complete messages retain parent_tool_use_id |  |
+| class:AgentSDK | 归类为 | Single-shot query(): one prompt, one answer, then the call ends |  |
+| class:AgentSDK | 归类为 | Streaming input keeps an Agent SDK session open for multiple follow-up messages |  |
+| class:AgentSDK | 归类为 | SDKUserMessage: TypeScript async-generator message object passed to query() |  |
+| class:AgentSDK | 归类为 | ClaudeSDKClient: Python Agent SDK client passed to client.query() |  |
+| class:AgentSDK | 归类为 | SDKConversationResetMessage / ConversationResetMessage detects SDK conversation resets |  |
+| class:AgentSDK | 归类为 | ResultMessage total_cost_usd and cumulative usage cover the query call and restored session spend |  |
+| class:AgentSDK | 归类为 | Deduplicate same-ID assistant messages before counting per-step token usage |  |
+| class:AgentSDK | 归类为 | Usage scope separates query() call, step request/response cycle and resumed session |  |
+| class:AgentSDK | 归类为 | Streaming-input result usage covers that turn; cost fields carry the running call and restored session total |  |
+| class:SecurityBoundary | 归类为 | total_cost_usd / costUSD are client-side estimates, not authoritative billing data |  |
+| class:AgentSDK | 归类为 | Data residency pricing multiplies eligible listed-token price by 1.1; per-request fees are excluded |  |
+| class:Session | 归类为 | /web-setup sends the local gh CLI token to the Claude account for cloud GitHub access |  |
+| class:SecurityBoundary | 归类为 | Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM |  |
+| class:Session | 归类为 | Team/Enterprise Quick Setup org toggle hides /web-setup, GitHub App prompt and environment form steps |  |
+| class:Capability | 归类为 | Gateway required listen block: bind address, public origin and optional TLS |  |
+| class:Capability | 归类为 | Gateway required OIDC block: issuer, OAuth client and optional email/group restrictions |  |
+| class:Capability | 归类为 | Gateway required session block mints bearer tokens with secret and lifetime |  |
+| class:Capability | 归类为 | Gateway required PostgreSQL store holds device grants and rate-limit counters |  |
+| class:Capability | 归类为 | Gateway required upstreams block selects the inference destination |  |
+| class:Capability | 归类为 | Gateway gateway.yaml secrets use ${VAR} environment expansion or ${file:/path} contents |  |
+| class:Capability | 归类为 | Gateway optional managed section applies settings policies by IdP group |  |
+| class:Capability | 归类为 | Gateway optional pricing section sets contracted rates and spend-meter multiplier |  |
+| class:Capability | 归类为 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export |  |
+| class:Capability | 归类为 | Contribution metrics require Owner setup, GitHub App install and GitHub organization authorization |  |
+| class:Capability | 归类为 | Suggestion accept rate counts accepted Edit, Write and NotebookEdit tool usage |  |
+| class:SecurityBoundary | 归类为 | Zero Data Retention organizations see usage metrics only; contribution metrics are unavailable |  |
+| class:Capability | 归类为 | API Console dashboard: UsageView access, usage and spend; GitHub contribution metrics absent |  |
+| class:PermissionMode | 归类为 | permissions.disableBypassPermissionsMode: prevent entering bypassPermissions |  |
+| class:Capability | 归类为 | autoContinueAtUsageLimit: continue the open session after a usage-limit reset |  |
+| class:SecurityBoundary | 归类为 | strictPluginOnlyCustomization.skills: lock the skills customization surface |  |
+| class:SecurityBoundary | 归类为 | strictPluginOnlyCustomization.agents: lock the agents customization surface |  |
+| class:SecurityBoundary | 归类为 | strictPluginOnlyCustomization.hooks: lock the hooks customization surface |  |
+| class:SecurityBoundary | 归类为 | strictPluginOnlyCustomization.mcp: lock the MCP customization surface |  |
+| class:PermissionBoundary | 归类为 | enforceAnthropicSignIn: require claude.ai or Enterprise Admin Console sign-in |  |
+| class:PermissionBoundary | 归类为 | policyHelper.path: normalized absolute path of the helper executable |  |
+| class:Session | 归类为 | 2.1.332 compaction summary: after three cut-off replies, the retry asks for a shorter summary |  |
+| class:Session | 归类为 | 2.1.332 /stats input lag: language server stderr flood under debug logging no longer delays keys |  |
+| class:HookEvent | 归类为 | 2.1.332 Ctrl+C exit: stopped background agent with an unread subagent report |  |
+| class:Session | 归类为 | 2.1.332 local MCP servers keep the session ID after a Remote Control process restart |  |
+| class:Session | 归类为 | 2.1.332 idle compaction no longer skipped for subscribers still under the weekly limit |  |
+| class:Capability | 归类为 | 2.1.332 plugin not-cached error points to /reload-plugins instead of /plugin |  |
+| class:Session | 归类为 | 2.1.332 resumed conversation keeps its last messages after crash or kill on third-party providers |  |
+| class:CIIntegration | 归类为 | 2.1.332 runner --configure-git no longer reports a hung git --version as missing from PATH |  |
+| class:Tool | 归类为 | 2.1.332 Code Mode no longer waits minutes on a command that had already stopped |  |
+| class:Capability | 归类为 | Advisor consultation timing is model-driven; prompt can request a consultation |  |
+| class:PermissionBoundary | 归类为 | Advisor tokens are billed at advisor-model rates; API and subscription boundaries differ |  |
+| class:SecurityBoundary | 归类为 | Advisor availability depends on supported provider, gateway forwarding and supported main model |  |
+| class:Protocol | 归类为 | Channel server requires MCP SDK and a Node.js-compatible runtime over stdio |  |
+| class:Capability | 归类为 | Channel permission relay is an optional experimental claude/channel/permission capability |  |
+| class:SecurityBoundary | 归类为 | Channel plugins shareable via marketplace remain outside the approved channel allowlist |  |
+| class:Surface | 归类为 | /artifacts lists owned and shared artifacts; Enter, o, c and d control open, copy and delete |  |
+| class:PermissionBoundary | 归类为 | Artifact publisher identity is visible to signed-in organization viewers; public unknown viewers see an unverified label |  |
+| class:PermissionBoundary | 归类为 | Reading a shared artifact page can require approval in cloud, public-org or bypass-permission cases |  |
+| class:Capability | 归类为 | Artifact design system precedes built-in choices; prompt precedes both; only Google Fonts loads externally |  |
+| class:PermissionBoundary | 归类为 | Account artifact templates work in Claude Code; Team and Enterprise templates may be disabled by policy |  |
+| class:Capability | 归类为 | Agent-view row summary: Haiku-class model, fresh output updates at most every 15 seconds |  |
+| class:Surface | 归类为 | Agent-view grouping separates Ready for review; Ctrl+S, Ctrl+T, Ctrl+R, Shift arrows and Enter organize rows |  |
+| class:Tool | 归类为 | Background session short ID supports agents --cwd/--json, attach, logs and stop from shell |  |
+| class:PermissionBoundary | 归类为 | Agent-view settings, source, add-dir and plugin-dir flags apply to the view and dispatched sessions |  |
+| class:SecurityBoundary | 归类为 | Agent-view preview limits: subscription quota is shared; local sessions stop on shutdown; created worktrees delete with the session |  |
+| class:Capability | 归类为 | 2.1.332 disabled built-in MCP server no failed mcp_server_connection event at startup |  |
+| class:HookEvent | 归类为 | 2.1.332 turn.step interruption reports Interrupted instead of user-cancel error |  |
+| class:Tool | 归类为 | 2.1.332 paused workflow resume in Code Mode does not wait on other background work |  |
+| class:MemoryFile | 归类为 | 2.1.332 VS Code NTFS creation of memories and project output styles fixed on Windows |  |
+| class:Plugin | 归类为 | 2.1.332 Mod right-to-left text punctuation and panel width layout fix |  |
+| class:Capability | 归类为 | 2.1.332 VS Code failed sign-in returns to sign-in screen with visible error notice |  |
+| class:Capability | 归类为 | 2.1.332 VS Code most extensionless file, folder and line-column links now act |  |
+| class:PluginSkill | 归类为 | Plugin component default folder, optional manifest key and visible name |  |
+| class:Plugin | 归类为 | Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors |  |
+| class:Capability | 归类为 | Plugin relevance topic and local session signals: cwd, CLI, hosts, filesRead, manifestDeps |  |
+| class:SecurityBoundary | 归类为 | Plugin suggestions remain hidden until managed settings allowlist the registered marketplace source |  |
+| class:IntegrationArtifact | 归类为 | Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory |  |
+| class:SecurityBoundary | 归类为 | Hosted marketplace download limits: marketplace.json size/time, archive size/time, HTTPS redirect host restrictions |  |
+| class:Surface | 归类为 | claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter |  |
+| class:SecurityBoundary | 归类为 | Deep link OS handler registers after interactive session or trusted agent-view launch; user-level platform locations and terminal selection |  |
+| class:SecurityBoundary | 归类为 | Shared session recipients see messages, tool results, credentials, repository, connector and web content; view is not realtime |  |
+| class:PermissionBoundary | 归类为 | Shared session visibility, repository-access option, unshareable uploaded/non-GitHub sessions and stop-sharing rule |  |
+| class:SecurityBoundary | 归类为 | Sandbox approach comparison: Bash/Monitor child processes, runtime, dev container, custom container, VM and cloud session isolation scope |  |
+| class:SecurityBoundary | 归类为 | Sandbox runtime denies configuration paths; denyWrite precedes allowWrite; Linux/WSL2 launch-time deny list does not cover later-created nested copies |  |
+| class:SecurityBoundary | 归类为 | Process wrapper covers background service, agent-view, respawns, Remote Control and teammate panes; excluded processes and Windows unwrapped boundary |  |
+| class:IntegrationArtifact | 归类为 | Corporate launcher contract: exec "$@", preserve argv and inherited environment, unchanged working directory, absolute helper paths, no stdin read |  |
+| class:SecurityBoundary | 归类为 | Model training policy: Consumer plan opt-in choice; Commercial code/prompts not trained unless explicit partner opt-in |  |
+| class:SecurityBoundary | 归类为 | Data retention: Consumer allowed/declined periods, Commercial standard 30 days, ZDR eligibility and local plaintext transcript cleanup |  |
+| class:PermissionBoundary | 归类为 | Session quality survey stores rating only; transcript upload requires explicit Yes and retained up to six months |  |
+| class:SecurityBoundary | 归类为 | WebFetch preflight sends hostname only, caches passing host five minutes; check runs independent of model provider and nonessential traffic |  |
+| class:Capability | 归类为 | OpenTelemetry per-signal endpoint, protocol and headers override for metrics, logs and traces |  |
+| class:SecurityBoundary | 归类为 | OTel content logging gates: prompts, assistant responses, tool details, tool content and raw API bodies are opt-in with truncation limits |  |
+| class:Capability | 归类为 | OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity |  |
+| class:Capability | 归类为 | Important severity: bug that should be fixed before merge |  |
+| class:Capability | 归类为 | Nit severity: minor issue worth fixing but non-blocking |  |
+| class:Capability | 归类为 | Pre-existing severity: bug already in codebase and not introduced by this PR |  |
+| class:Capability | 归类为 | Claude Code Review check run ends neutral or skipped; never failure |  |
+| class:Capability | 归类为 | Review body counts omitted findings in HTML comment count sentences |  |
+| class:PermissionBoundary | 归类为 | @claude review comment command starts reviews; access gate applies to caller |  |
+| class:Capability | 归类为 | Automatic reviews skip draft PRs and fork pull requests |  |
+| class:CIIntegration | 归类为 | Claude Approvals policy can consume Code Review result |  |
+| class:CIIntegration | 归类为 | Action trigger_phrase separates @claude review from interactive Action trigger |  |
+| class:MemoryFile | 归类为 | REVIEW.md @ line includes a root-side file in place of that line |  |
+| class:MemoryFile | 归类为 | REVIEW.md non-skill include paths from subdirectories are excluded |  |
+| class:MemoryFile | 归类为 | SKILL.md included in REVIEW.md requires copied guidance, not direct skill runtime execution |  |
+| class:MemoryFile | 归类为 | REVIEW.md and included files read from base or default branch, never PR changes |  |
+| class:CIIntegration | 归类为 | Code Review admin setup requires Claude organization Owner role |  |
+| class:CIIntegration | 归类为 | GitHub organization Owner installs and links the Claude GitHub App |  |
+| class:CIIntegration | 归类为 | Adding a repository requires write access from connected GitHub account |  |
+| class:CIIntegration | 归类为 | Review runs once after PR creation on open, reopen, or ready-for-review |  |
+| class:CIIntegration | 归类为 | Review runs after every push to the pull request branch |  |
+| class:CIIntegration | 归类为 | Manual review-run mode starts only from @claude review command |  |
+| class:Capability | 归类为 | Show tips toggle posts short no-review explanation comments when enabled |  |
+| class:CIIntegration | 归类为 | Whole GitHub organization coverage requires owner, github.com, and spend limit |  |
+| class:PermissionBoundary | 归类为 | Code Review billed to organization through usage credits, not the PR developer |  |
+| class:PermissionBoundary | 归类为 | Review skips when Code Review limit, organization limit, credits balance, or one-review cost remains insufficient |  |
+| class:Capability | 归类为 | Code Review analytics sections: PRs, cost, feedback, findings, repository breakdown |  |
+| class:PermissionBoundary | 归类为 | Local --fix applies findings to working tree through permission mode |  |
+| class:CIIntegration | 归类为 | Local --comment posts findings to GitHub PR inline comments or GitLab MR note |  |
+| class:Capability | 归类为 | Local review target accepts PR number, branch, path, or Git revision range |  |
+| class:Capability | 归类为 | Review findings reported in terminal/-p text or host-app ReportFindings list |  |
+| class:Capability | 归类为 | Non-interactive effort level does not update remembered local review level |  |
+| class:Capability | 归类为 | Session-scoped scheduled /code-review never launches cloud UltraReview |  |
+| class:Skill | 归类为 | Bundled /code-review instructions are built in; no on-disk SKILL.md to edit |  |
+| class:MemoryFile | 归类为 | Managed review reads REVIEW.md and CLAUDE.md; local review follows CLAUDE.md only and not REVIEW.md |  |
+| class:Product | 归类为 | Code Review availability requires Team or Enterprise plan |  |
+| class:SecurityBoundary | 归类为 | Code Review unavailable with ZDR, HIPAA configuration, or outside BAA coverage |  |
+| class:SecurityBoundary | 归类为 | Code Review not yet available for organizations using customer-managed encryption keys |  |
+| class:ModelService | 归类为 | Bedrock, Agent Platform, or Foundry use still requires a Claude organization on an eligible plan |  |
+| class:CIIntegration | 归类为 | 2.1.323 Code Review admin settings Download CSV exports review costs by repository and period |  |
+| class:Capability | 归类为 | 2.1.318 Code Review analytics retries once after server or network failure and shows Try again banner |  |
+| class:Capability | 归类为 | 2.1.316 Analytics findings-by-severity card totals findings, daily stacked chart, and per-severity counts |  |
+| class:CIIntegration | 归类为 | 2.1.312 Late GitHub push event reviews the pull request current commit instead of stale commit |  |
+| class:CIIntegration | 归类为 | 2.1.311 Check run states no further automatic review after automatic retry still cannot analyze change |  |
+| class:CIIntegration | 归类为 | 2.1.311 Review session start transient server fault retried once automatically and check run notes it |  |
+| class:CIIntegration | 归类为 | 2.1.319 Unlinking GitHub organization turns off its All repositories Code Review setting |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MCP_ALLOWLIST_ENV: restrict stdio MCP server startup environment |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS: threshold before a slow MCP tool call backgrounds |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND: keep an interactive session waiting for an MCP task |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT: idle-no-progress abort window for MCP tool calls |  |
+| class:Protocol | 归类为 | CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment |  |
+| class:Protocol | 归类为 | notifications/roots/list_changed: MCP roots working-directory change notification |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: nested subagent layer limit below the main conversation |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MAX_TURNS: cap agentic turns when no explicit turn limit is passed |  |
+| class:Capability | 归类为 | CLAUDE_CODE_TASK_LIST_ID: shared task-list identifier across separate Claude Code instances |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_CRON: disable session-scoped scheduled tasks and firing CronCreate tasks |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_ARTIFACT: environment-level switch that turns off the Artifact tool |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_ADVISOR_TOOL: environment switch disabling the advisor tool |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_AGENT_VIEW: environment switch for background agents and agent view |  |
+| class:SecurityBoundary | 归类为 | CLAUDE_CODE_SAFE_MODE: troubleshooting mode that skips non-managed customization surfaces |  |
+| class:SecurityBoundary | 归类为 | CLAUDE_CODE_SIMPLE: minimal system prompt with Bash, file read, and file edit tools |  |
+| class:Capability | 归类为 | Plugin eval suite: fresh isolated non-interactive session, case prompt and graders |  |
+| class:Capability | 归类为 | Plugin eval no-plugin baseline: WITH, W/OUT arms and contribution Δ |  |
+| class:SecurityBoundary | 归类为 | Self-hosted session JWT identifies session/environment/creator; does not identify presenting process |  |
+| class:SecurityBoundary | 归类为 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry |  |
+| class:SecurityBoundary | 归类为 | mTLS certificate/key reload happens on qualifying connection failure or settings apply, not by file watching |  |
+| class:PermissionBoundary | 归类为 | Background agent network variables must live in settings env; shared supervisor shell alone is not reliable |  |
+| class:PermissionBoundary | 归类为 | Desktop iOS Simulator pane runs in local macOS sessions; cloud and SSH sessions cannot reach the Mac simulator |  |
+| class:PermissionBoundary | 归类为 | Simulator device consent covers control and screenshots; URL open, build, install and launch still follow permission mode |  |
+| class:PermissionBoundary | 归类为 | Shared session visibility and repository access differ by Team/Enterprise versus Max/Ultra/Pro plan |  |
+| class:SecurityBoundary | 归类为 | Uploaded or non-GitHub-code sessions cannot be shared; share links may stop after policy, access or plan changes |  |
+| class:Capability | 归类为 | Scheduled session loops support fixed interval, Claude-chosen interval, maintenance prompt, jitter and one-time reminder |  |
+| class:Protocol | 归类为 | LLM gateway compatibility: connection method shapes defaults, headers, feature pass-through and model discovery |  |
+| class:Protocol | 归类为 | Gateway connection sets credential variable and base URL; credential maps to a request header with existing-login conflict handling |  |
+| class:AgentSDK | 归类为 | Agent SDK hosting subprocess: one session maps to one supervised claude CLI process |  |
+| class:Session | 归类为 | Agent SDK ephemeral hosting: one container per task, destroyed on completion; TASK_PROMPT and max-turn error boundary |  |
+| class:Session | 归类为 | Agent SDK long-running hosting: persistent container, active session bound to long-lived query and subprocess |  |
+| class:SecurityBoundary | 归类为 | Agent SDK hybrid hosting requires SessionStore; idle container spin-down without store loses transcript |  |
+| class:Capability | 归类为 | Agent SDK multi-agent container: separate per-agent working directory and isolated settings loading |  |
+| class:SecurityBoundary | 归类为 | Secure deployment security boundary: sensitive credentials sit outside the agent trust boundary; proxy injects them |  |
+| class:Capability | 归类为 | Secure deployment least privilege: restrict filesystem, network, credentials and dropped Linux capabilities to task needs |  |
+| class:SecurityBoundary | 归类为 | Secure deployment defense in depth: combine container isolation, network, filesystem controls and proxy request validation |  |
+| class:SecurityBoundary | 归类为 | Sandbox runtime shares host kernel with processes; kernel-level isolation requires gVisor or a separate VM |  |
+| class:Capability | 归类为 | Hardened container controls: dropped capabilities, no-new-privileges, seccomp, read-only root, tmpfs, network, memory, CPU and PID limits |  |
+| class:SecurityBoundary | 归类为 | gVisor intercepts syscalls in userspace to reduce host-kernel attack surface; VMs remain another isolation tier |  |
+| class:SecurityBoundary | 归类为 | Shared-container tenant isolation: setting sources, auto memory, per-tenant config directory, cwd and egress rules |  |
+| class:Capability | 归类为 | SDK local disk state: transcripts, CLAUDE.md memory files and working-directory artifacts do not survive container restart or move |  |
+| class:AgentSDK | 归类为 | Container runtime needs Python 3.10+ or Node.js 18.14; bundled native CLI binary is pinned to SDK package version |  |
+| class:Capability | 归类为 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） |  |
+| class:IntegrationArtifact | 归类为 | Screen reader mode source precedence: flag, env, user setting（模式来源优先级与启动确认行） |  |
+| class:PermissionBoundary | 归类为 | Project settings cannot enable screen reader mode（项目设置不能开启屏幕阅读器模式） |  |
+| class:Capability | 归类为 | Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning） |  |
+| class:IntegrationArtifact | 归类为 | OSC 133 shell-integration turn-boundary markers（回合边界跳转标记） |  |
+| class:Capability | 归类为 | Screen reader numbered menus and prompt selection（编号菜单与数字选择提示） |  |
+| class:Channel | 归类为 | Screen reader terminal bell attention events（回复完成、提示等待、长工具结束铃声） |  |
+| class:PermissionBoundary | 归类为 | Screen reader mode documented limitations（屏幕阅读器模式公开限制边界） |  |
+| class:Capability | 归类为 | theme dark-daltonized / light-daltonized colorblind-friendly values（色盲友好主题值） |  |
+| class:IntegrationArtifact | 归类为 | CLAUDE_CODE_ACCESSIBILITY visible cursor for screen magnifiers（放大镜可见光标环境变量） |  |
+| class:IntegrationArtifact | 归类为 | CLAUDE_AX_STARTUP_QUIET_MS startup quiet delay（屏幕阅读器启动静默等待毫秒数） |  |
+| class:IntegrationArtifact | 归类为 | CLAUDE_AX_PREPARK_MS cursor prepark hold delay（屏幕阅读器光标预停靠停留毫秒数） |  |
+| class:PermissionMode | 归类为 | deniedModels managed setting: block listed models even when availableModels permits them |  |
+| class:Capability | 归类为 | dialogExpiry: forwarded Remote Control, SDK-host and held cross-session dialog deadline |  |
+| class:Capability | 归类为 | defaultShell: choose Bash or PowerShell for !-prefixed inline shell commands |  |
+| class:Capability | 归类为 | Cloud and self-hosted runner MCP server name widgets is reserved; close spellings do not load |  |
+| class:Protocol | 归类为 | x-claude-code-prompt-id gateway hint header groups requests serving one user prompt |  |
+| class:Capability | 归类为 | MCP URL elicitation on 2025-11-25 protocol: bareElicitationCapability compatibility flag for older servers |  |
+| class:Session | 归类为 | self-hosted-runner --remove-session-state deletes per-session _sessions directories after session ends |  |
+| class:SecurityBoundary | 归类为 | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout |  |
+| class:CIIntegration | 归类为 | Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled |  |
+| class:PermissionBoundary | 归类为 | Approvals author seat: opener or latest commit author counts; exclude with !pr/authors; fork/contributor limits apply |  |
+| class:CIIntegration | 归类为 | Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers |  |
+| class:SecurityBoundary | 归类为 | Approvals built-in protected files: policy/classifier files, REVIEW.md, Git metadata, CODEOWNERS |  |
+| class:CIIntegration | 归类为 | Approvals policy size/count limits and large-PR limits: 448 KiB file, 512 rules, 2,000 changed files and 250 commits thresholds |  |
+| class:PermissionBoundary | 归类为 | Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count |  |
+| class:Skill | 归类为 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection |  |
+| class:Skill | 归类为 | Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR} |  |
+| class:Skill | 归类为 | MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill |  |
+| class:Skill | 归类为 | Stacked skill invocation: terminal stacks several skills; headless/SDK loads the first skill and passes the rest as arguments |  |
+| class:Skill | 归类为 | Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name |  |
+| class:PermissionMode | 归类为 | Permission mode startup selection order: CLI flag, settings defaultMode, built-in default |  |
+| class:PermissionMode | 归类为 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved |  |
+| class:PermissionMode | 归类为 | dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied |  |
+| class:PermissionBoundary | 归类为 | Organization ask-rule connector tool remains a manual prompt boundary in every mode |  |
+| class:PermissionBoundary | 归类为 | MCP tool marked requiresUserInteraction requires approval rather than silent execution |  |
+| class:PermissionBoundary | 归类为 | Approved-catalog MCP pattern: allowedMcpServers plus allowManagedMcpServersOnly blocks unlisted servers |  |
+| class:PermissionBoundary | 归类为 | Disable-MCP pattern: an empty managed-mcp.json server map loads no user-configured servers |  |
+| class:Capability | 归类为 | Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities |  |
+| class:SecurityBoundary | 归类为 | Opus 4.8 fast-mode deprecation: support ended 2026-10-30 and API removal scheduled 2026-11-30 |  |
+| class:Surface | 归类为 | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support |  |
+| class:SecurityBoundary | 归类为 | Screen-reader sessions stay on the classic renderer; fullscreen remains allowed in attached background sessions |  |
+| class:PermissionBoundary | 归类为 | WSL 2 session: CLI process, tools and git execute inside the chosen distribution with Linux paths |  |
+| class:PermissionBoundary | 归类为 | WSL trust is per distribution and folder; plugins, terminal and connectors may be unavailable or limited |  |
+| class:IntegrationArtifact | 归类为 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm |  |
+| class:Capability | 归类为 | Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog |  |
+| class:Capability | 归类为 | Prompt cache scope: one machine and working directory prefix |  |
+| class:Capability | 归类为 | Parallel sessions in the same directory may read one another’s cache prefix |  |
+| class:Capability | 归类为 | Sequential session cache prefix depends on matching startup Git status snapshot |  |
+| class:Capability | 归类为 | Cache performance: cache_read_input_tokens and cache_creation_input_tokens counts |  |
+| class:Capability | 归类为 | /usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause |  |
+| class:Capability | 归类为 | /rewind retains earlier cache prefix; restoring file checkpoints has no separate cache effect |  |
+| class:Capability | 归类为 | Resumed session reads unchanged prefix from cache while still inside cache lifetime |  |
+| class:Capability | 归类为 | Subagent starts separate system prompt, tool set and cache; fork inherits parent prefix |  |
+| class:Capability | 归类为 | Disable prompt caching by model alias environment variables |  |
+| class:AgentSDK | 归类为 | Python SessionStore: store-backed functions expose startup() with no Python equivalent |  |
+| class:Capability | 归类为 | PR attribution process: diff added lines, session matching, multi-strategy output match and normalized comparison |  |
+| class:Capability | 归类为 | Attribution time window: sessions from 21 days before through 2 days after PR merge date are matched |  |
+| class:SecurityBoundary | 归类为 | Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded |  |
+| class:PermissionBoundary | 归类为 | `OTEL_LOG_ASSISTANT_RESPONSES=1`: assistant-response telemetry text gate; unset falls back to OTEL_LOG_USER_PROMPTS |  |
+| class:AgentSDK | 归类为 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() |  |
+| class:SecurityBoundary | 归类为 | Development Partner Program: explicit org-admin opt-in; first-party API only, Bedrock and Agent Platform excluded |  |
+| class:SecurityBoundary | 归类为 | /feedback, /bug and /share shared transcript reports are retained five years; drafted report follows the same path only after the user sends it |  |
+| class:SecurityBoundary | 归类为 | Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded |  |
+| class:PermissionBoundary | 归类为 | Error reporting is enabled only for Pro/Max/Ultra sign-in, v2.1.198+, direct Claude API, and no ZDR or HIPAA agreement |  |
+| class:SecurityBoundary | 归类为 | Bedrock, Agent Platform, Foundry and signed-in gateway feedback writes a local archive; known API key and token patterns are redacted before archiving |  |
+| class:SecurityBoundary | 归类为 | Provider-managed host makes third-party-provider metrics default-on with DISABLE_TELEMETRY opt-out; error reports and /feedback remain off |  |
+| class:SecurityBoundary | 归类为 | Hosted or preinstalled Claude Code must run the unmodified Anthropic binary; each end user authenticates with their own credential and usage is not resold or intermediated |  |
+| class:PermissionBoundary | 归类为 | Third-party products should authenticate with API keys; developers may not offer claude.ai login, resell subscription credentials, or collect claude.ai session tokens |  |
+| class:SecurityBoundary | 归类为 | Anthropic security vulnerabilities are reported through the official HackerOne program; this records the reporting channel, not internal vulnerability details |  |
+| class:Capability | 归类为 | /context lists system prompt, tools, MCP tools, subagents and sources, memory, skills and messages occupying the current context window |  |
+| class:PermissionBoundary | 归类为 | Clean-configuration test uses a fresh CLAUDE_CONFIG_DIR and --setting-sources user; managed settings and signed-in connectors still apply |  |
+| class:PermissionBoundary | 归类为 | Hook matcher must be one string, not an array; tool-name matching is case-sensitive and uses capitalized Bash, Edit, Write or Read |  |
+| class:PermissionBoundary | 归类为 | Project MCP servers live in root .mcp.json under mcpServers; settings.json has no mcpServers key, and project servers require one-time approval |  |
+| class:IntegrationArtifact | 归类为 | claude_code.plugin_installed: one plugin-install event per CLI or UI install, with official-marketplace flag, trigger and attribution |  |
+| class:IntegrationArtifact | 归类为 | claude_code.plugin_loaded: session-start enabled-plugin inventory with scope, enablement source, hook/MCP flags, path counts, id hash and safe-mode inventory |  |
+| class:IntegrationArtifact | 归类为 | claude_code.skill_activated: invocation trigger, source and kind; owning plugin and marketplace appear under official-marketplace or OTEL_LOG_TOOL_DETAILS conditions |  |
+| class:IntegrationArtifact | 归类为 | claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it |  |
+| class:Capability | 归类为 | Unused-plugin evidence appears in /plugin, /skill-doctor, /doctor and /usage; a standalone installation sends no usage signal back to the plugin author |  |
+| class:Capability | 归类为 | Champion role: share discoveries, answer colleague questions, grow recurring adoption habits |  |
+| class:Capability | 归类为 | Champion weekly time budget: short public sharing, Q&A and optional pairing remain a multiplier on existing work |  |
+| class:Capability | 归类为 | Champion share reusable techniques from the team's own codebase rather than completed outcome reports |  |
+| class:Capability | 归类为 | Grow the adoption circle through lightweight recurring habits such as a dedicated channel or weekly thread |  |
+| class:IntegrationArtifact | 归类为 | Communications rollout pre-send checklist: channel, install test, data-handling link, first task, owner and sponsor |  |
+| class:IntegrationArtifact | 归类为 | Tips-and-tricks drip campaign: spaced standalone messages drive feature activation after launch |  |
+| class:IntegrationArtifact | 归类为 | Communications FAQ one-line responses cover editor support, install setup, data handling, repository access, agent-versus-autocomplete and first task |  |
+| class:IntegrationArtifact | 归类为 | Adoption starter prompt templates for bug fix, code walkthrough, safe refactor and tests |  |
+| class:Skill | 归类为 | PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior |  |
+| class:SecurityBoundary | 归类为 | PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags |  |
+| class:IntegrationArtifact | 归类为 | Self-hosted Runner and Orchestrator Prometheus Operator PodMonitor example |  |
+| class:CIIntegration | 归类为 | Self-hosted runner lost-runner and waiting-session Prometheus alert rules |  |
+| class:HookEvent | 归类为 | Self-hosted E2E test Stop hook captures final assistant reply for the local test driver |  |
+| class:Channel | 归类为 | Remote self-hosted test runner forwards captured replies to driver endpoint through POST |  |
+| class:SecurityBoundary | 归类为 | CI self-hosted session calls use claude.ai OAuth; API keys are rejected and refresh grant expires after 30 days |  |
+| class:SecurityBoundary | 归类为 | Dedicated CI test environment creation uses fresh Owner-scoped admin token and masked pool secret |  |
+| class:Session | 归类为 | PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in |  |
+| class:SecurityBoundary | 归类为 | Watch stops when Git settings, local permission settings or a relied-on runner file changes |  |
+| class:CIIntegration | 归类为 | /ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch |  |
+| class:PermissionMode | 归类为 | CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command |  |
+| class:Product | 归类为 | UltraReview premium usage-credit billing: three one-time free Pro/Max/Ultra runs, then size-dependent credits |  |
+| class:PermissionBoundary | 归类为 | Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide |  |
+| class:PermissionBoundary | 归类为 | Managed-only settings keys are read only from managed settings and do not apply in user or project files |  |
+| class:PermissionBoundary | 归类为 | Per-key managed-source exceptions: lock keys, env merging, telemetry unit, credential-paired routing and sign-in keys |  |
+| class:SecurityBoundary | 归类为 | Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed |  |
+| class:SecurityBoundary | 归类为 | Invalid delivered managed settings: valid keys survive validation; empty failed payload leaves cache unchanged and stripped entries skip approval |  |
+| class:IntegrationArtifact | 归类为 | Server-managed settings audit events expose action type, actor account/device and previous-to-new value references |  |
+| class:Capability | 归类为 | Mod overview: UI panes/bands, interface restyling, tool-call and request interception |  |
+| class:Plugin | 归类为 | Create a mod: no Node.js, bundler or build step; session mod folder loads at turn end and reloads on changed turns |  |
+| class:HookEvent | 归类为 | Mod event hook can change arguments, retry through next(e), or answer a tool call without next |  |
+| class:Capability | 归类为 | Mods API: call model, background work, cross-session messages, file/process/network reach |  |
+| class:IntegrationArtifact | 归类为 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements |  |
+| class:Capability | 归类为 | Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes |  |
+| class:Capability | 归类为 | Mod test kit: stub API calls with on, use a fake $ as Claude Code, and test timer, drawing or policy mods |  |
+| class:SecurityBoundary | 归类为 | Mod troubleshooting: load-stage check, skipped hook, unloaded mod, tool denial and debug log source |  |
+| class:Plugin | 归类为 | Marketplace entry fields: name identifier, source location, description and plugin entry rules |  |
+| class:IntegrationArtifact | 归类为 | Hosted marketplace: private access grant, company rollout, release channels, entry/file/total size limits |  |
+| class:SecurityBoundary | 归类为 | Plugin relevance suggestions: marketplace operator entry fields, admin managed-setting enable policy and user preview |  |
+| class:PermissionBoundary | 归类为 | Organization plugin management: pre-install/require plugins, seed containers and CI, restrict installs, update policy and audit |  |
+| class:IntegrationArtifact | 归类为 | Plugin loading reference: reach stage, origin, enabled location, on-disk files, versions/updates and name conflicts |  |
+| class:IntegrationArtifact | 归类为 | Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT |  |
+| class:SecurityBoundary | 归类为 | Gateway vs claude.ai subscription: gateway credentials, subscription limits and configuration separation |  |
+| class:SecurityBoundary | 归类为 | Other LLM gateway: provider key stays server-side; developers hold gateway credentials; usage attribution and cost controls centralized |  |
+| class:CIIntegration | 归类为 | LLM gateway rollout: deployed HTTPS distribution address, provider forwarding credential, maintenance and organization rollout steps |  |
+| class:Protocol | 归类为 | LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through |  |
+| class:IntegrationArtifact | 归类为 | Development container: persist auth/settings across rebuilds, enforce org policy, restrict network egress, run without prompts |  |
+| class:Capability | 归类为 | Monorepo/large codebase setup: root and per-directory CLAUDE.md layering, reduce context, scope worktrees/file access and add directory skills |  |
+| class:IntegrationArtifact | 归类为 | Prompt library index links common workflows, best practices and Anthropic team usage as public prompt references |  |
+| class:Session | 归类为 | Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads |  |
+| class:SecurityBoundary | 归类为 | Shared cloud/Remote Control session: recipients see prompts, attachments, replies, thinking, code/commands; credentials appearing in content are a documented boundary risk |  |
+| class:Surface | 归类为 | Mobile app limitations: photos and attached files pass through; terminal-only local commands such as /plugin and /resume follow Remote Control limits |  |
+| class:Product | 归类为 | Cloud web sessions: independent parallel sessions/branches, fresh clone per session for local-absent repos, suitable for well-defined low-steering tasks |  |
+| class:IntegrationArtifact | 归类为 | /terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings |  |
+| class:Protocol | 归类为 | OSC 7501 Program Status Protocol reports an interactive session as working, waiting or done |  |
+| class:SecurityBoundary | 归类为 | tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications |  |
+| class:AgentSDK | 归类为 | Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run |  |
+| class:AgentSDK | 归类为 | Agent SDK handler selection: ResultMessage for final result, AssistantMessage for progress, StreamEvent for live partial messages |  |
+| class:Plugin | 归类为 | Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/ |  |
+| class:Plugin | 归类为 | Eval graders: regex, tool_used, tool_order and file_exists are local; llm and baseline call a judge model; weight and arm control scoring |  |
+| class:IntegrationArtifact | 归类为 | Plugin eval run summary and HTML report are written under evals/results; WITH, W/OUT and Δ summarize plugin contribution |  |
+| class:SecurityBoundary | 归类为 | Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy |  |
+| class:Capability | 归类为 | Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash |  |
+| class:Capability | 归类为 | Agent SDK loop parallel tool execution: read-only tools may run concurrently; state-changing tools and custom tools default to sequential unless readOnlyHint marks the custom tool |  |
+| class:Capability | 归类为 | Agent SDK container resources: 1 GiB RAM, 5 GiB disk and 1 CPU per agent as a fresh-instance starting floor; size upward for session length and tool load |  |
+| class:AgentSDK | 归类为 | StreamEvent tool-use input lifecycle: content_block_start begins the tool, input_json_delta chunks accumulate partial JSON, content_block_stop marks completion |  |
+| class:Tool | 归类为 | AskUserQuestion clarification flow: canUseTool callback receives the tool request; when restricting the tool list, AskUserQuestion must be included |  |
+| class:Capability | 归类为 | UltraReview custom base: branch, commit ID or tag |  |
+| class:CIIntegration | 归类为 | UltraReview GitHub PR mode: PR number, #number, PR label or URL |  |
+| class:Capability | 归类为 | UltraReview plain-word request retained as review note |  |
+| class:SecurityBoundary | 归类为 | UltraReview diff limits: size, empty diff, first commit and no-merge-base fallback |  |
+| class:Session | 归类为 | UltraReview background review task tracked through /tasks |  |
+| class:CIIntegration | 归类为 | claude ultrareview non-interactive subcommand for scripts and CI |  |
+| class:MemoryContext | 归类为 | Agent Teams teammate independent context window and inherited project context |  |
+| class:ModelService | 归类为 | Agent Teams teammate token usage scales with active teammates; in-process cache TTL boundary |  |
+| class:CIIntegration | 归类为 | Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions |  |
+| class:PermissionBoundary | 归类为 | Approvals policy-file merge access turns policy on; Organization Owner can turn it off |  |
+| class:CIIntegration | 归类为 | Approvals observe mode previews policy decisions; reviews and classifier runs are billed |  |
+| class:Capability | 归类为 | /auto-mode-setup drafts autoMode.environment entries from project and recent sessions |  |
+| class:SecurityBoundary | 归类为 | autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary |  |
+| class:PermissionBoundary | 归类为 | Plugin dependency cross-marketplace install requires explicit allowlist or already-enabled match |  |
+| class:IntegrationArtifact | 归类为 | Plugin manifest unrecognized top-level fields are stripped; nested unrecognized keys are rejected |  |
+| class:SecurityBoundary | 归类为 | Reserved marketplace names, placeholder source names and claudeai- prefix guard impersonation |  |
+| class:Session | 归类为 | Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout |  |
+| class:PluginSkill | 归类为 | Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md |  |
+| class:SecurityBoundary | 归类为 | Self-hosted session token act chain records creator, runner, environment and secret-creator delegation |  |
+| class:PermissionBoundary | 归类为 | Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail |  |
+| class:CIIntegration | 归类为 | Self-hosted E2E capture hook on test runner writes final assistant reply for driver |  |
+| class:SecurityBoundary | 归类为 | Cut-off streaming response may omit final deltas and content-block stop before message stop |  |
+| class:Protocol | 归类为 | Gateway hint headers carry request class, subagent type, compaction and cache-drop facts |  |
+| class:PermissionBoundary | 归类为 | Server-managed group configurations rank highest match; catch-all covers unmatched members |  |
+| class:HookEvent | 归类为 | Hook configuration locations span settings files, plugins and skill/subagent frontmatter |  |
+| class:SecurityBoundary | 归类为 | Self-hosted runner --confine-repo-settings guard: warn, enforce, off modes |  |
+| class:HookEvent | 归类为 | On-demand runner orchestrator spawn-runner hook concurrency and process timeout |  |
+| class:Capability | 归类为 | Orchestrator --hook-label passes session metadata to spawn-runner hook as allowed labels |  |
+| class:Capability | 归类为 | Orchestrator expected-spawn-seconds lease and --min-idle pre-warm runner slots |  |
+| class:Channel | 归类为 | Self-hosted SCM connector: standing orchestrator-to-control-plane WebSocket for internal GHE routing |  |
+| class:PluginSkill | 归类为 | Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points |  |
+| class:Capability | 归类为 | Per-edit security pattern check is deterministic string match with no model call and no usage cost |  |
+| class:Capability | 归类为 | End-of-turn security review sends working-tree diff to separate background model reviewer |  |
+| class:Capability | 归类为 | Commit/push agentic review reads surrounding callers, sanitizers and related files |  |
+| class:SecurityBoundary | 归类为 | Security reviewer uses fresh independent context; no layer blocks writes or commits |  |
+| class:MemoryFile | 归类为 | Security guidance and pattern files load from user/project/local scopes; concatenated guidance capped at 8 KB |  |
+| class:ModelService | 归类为 | availableModels anthropic. entries become Mantle custom picker options; specific ID disables family wildcard |  |
+| class:Capability | 归类为 | Tap-mode voice dictation submits at three-plus words; stopped recording resumes unsent until edited |  |
+| class:SecurityBoundary | 归类为 | Esc/Ctrl+C cancels dictation: microphone stops, transcript discarded, prior prompt restored |  |
+| class:Capability | 归类为 | Extension setup grows over time; CLAUDE.md loads additively, while skills, subagents and MCP resolve same-name conflicts by source priority |  |
+| class:Session | 归类为 | Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up |  |
+| class:SecurityBoundary | 归类为 | Cloud environment network access level governs session internet access; configured setup script installs dependencies at session preparation |  |
+| class:RepositoryArtifact | 归类为 | Project .claude files are committed to Git and shared; ~/.claude home-directory files remain personal configuration across projects |  |
+| class:Session | 归类为 | Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session |  |
+| class:AgentSDK | 归类为 | Agent SDK agents 参数与 AgentDefinition 程序化子代理定义 |  |
+| class:AgentSDK | 归类为 | 子代理上下文隔离：独立对话且仅最终消息返回父代理 |  |
+| class:AgentSDK | 归类为 | 子代理并行执行：独立子任务并发运行 |  |
+| class:AgentSDK | 归类为 | 子代理工具限制：只读评审子代理限定可用工具 |  |
+| class:Capability | 归类为 | claude plugin eval init：交互式生成评测用例与评分器 |  |
+| class:CIIntegration | 归类为 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron |  |
+| class:Capability | 归类为 | 云端定时任务保存配置：提示、仓库与连接器 |  |
+| class:SecurityBoundary | 归类为 | 定时任务归属个人 claude.ai 账号，不与队友共享 |  |
+| class:AgentSDK | 归类为 | SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary |  |
+| class:AgentSDK | 归类为 | TypeScript streaming input queue: pushMessage() adds messages, closeInput() closes the chat, userMessages() reads the queue as an SDKUserMessage generator |  |
+| class:AgentSDK | 归类为 | SDK follow-up message priority field controls when a message pushed during a response shares that response |  |
+| class:AgentSDK | 归类为 | interrupt() ends the active response with error_during_execution; unread messages still reach Claude after that result |  |
+| class:SecurityBoundary | 归类为 | SessionStore append must deduplicate by entry.uuid; entries without a uuid are retained because retries can redeliver a batch |  |
+| class:SecurityBoundary | 归类为 | SessionStore never deletes entries itself; retention expiry, lifecycle cleanup and compliance policy are the adapter's responsibility |  |
+| class:SecurityBoundary | 归类为 | SessionStore mirror conflicts with persistSession: false and file checkpointing; the SDK throws at startup if combined |  |
+| class:SecurityBoundary | 归类为 | VM isolation tier: Firecracker/QEMU VMs provide excellent isolation with high overhead and medium-to-high operational complexity |  |
+| class:SecurityBoundary | 归类为 | Hardened container mounts code read-only; sensitive host directories such as ~/.ssh, ~/.aws and ~/.config must not be mounted |  |
+| class:Channel | 归类为 | With --network none, a host-side proxy socket carries outbound traffic; proxy allowlists, injected credentials and traffic logging are deployment controls |  |
+| class:SecurityBoundary | 归类为 | OAuth tokens are for subscription purchasers; developers building products use API-key authentication, with separate third-party provider credential management |  |
+| class:ModelService | 归类为 | Microsoft Foundry default model is Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL to a deployed model |  |
+| class:Capability | 归类为 | claude -p and SDK-hosted sessions reduce memory use at the start of a conversation |  |
+| class:Session | 归类为 | Read, @-mentions and compaction fail after 20 seconds on a named pipe with no writer, such as a locked secrets-manager .env mount |  |
+| class:AgentSDK | 归类为 | Agent SDK options 对象：会话启动参数组合入口 |  |
+| class:Capability | 归类为 | settingSources / setting_sources：用户、项目与本地设置文件加载来源 |  |
+| class:ModelService | 归类为 | fallbackModel / fallback_model：主模型过载或不可用时的备份模型链 |  |
+| class:SecurityBoundary | 归类为 | SDK env 选项：TypeScript 替换子进程环境，Python 在继承环境上合并覆盖 |  |
+| class:Capability | 归类为 | cwd：会话工作目录决定项目设置、技能发现与会话存储归属 |  |
+| class:AgentSDK | 归类为 | 流式会话中途配置：setModel、setPermissionMode 与运行期设置更新方法 |  |
+| class:RepositoryArtifact | 归类为 | Claude Agent SDK TypeScript/JS 包 @anthropic-ai/claude-agent-sdk（旧 @anthropic-ai/claude-code） |  |
+| class:RepositoryArtifact | 归类为 | Claude Agent SDK Python 包 claude-agent-sdk（旧 claude-code-sdk） |  |
+| class:AgentSDK | 归类为 | Python 迁移：ClaudeCodeOptions 改名为 ClaudeAgentOptions |  |
+| class:SecurityBoundary | 归类为 | Agent SDK v0.1.0 起默认使用最小系统提示；Claude Code 预设需显式请求 |  |
+| class:PermissionBoundary | 归类为 | 迁移指南：省略 settingSources 当前加载用户、项目与本地文件系统设置 |  |
+| class:MemoryContext | 归类为 | 会话中途切换模型使下一次请求以未缓存全量对话重新计算 |  |
+| class:Capability | 归类为 | Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误 |  |
+| class:Capability | 归类为 | 重试倒计时：Retrying in Ns · attempt x/y 与首条错误原因标签展示 |  |
+| class:Session | 归类为 | Waiting for API response 横幅：20 秒无数据时提示等待，尚未判定请求失败 |  |
+| class:Channel | 归类为 | 网关等待横幅：ANTHROPIC_BASE_URL、Claude apps gateway 与 AWS base URL 连接 45 秒阈值 |  |
+| class:Capability | 归类为 | 请求体 32MB 限制：独立于 token 上下文窗口的消息、图片与附件体积上限 |  |
+| class:Tool | 归类为 | 图片尺寸限制：单图最长边 8000px，多图上下文阈值 3000px |  |
+| class:SecurityBoundary | 归类为 | 图片缩放失败边界：处理不可用、文件头尺寸不可读、CMYK/动画 WebP/损坏像素解码失败 |  |
+| class:Tool | 归类为 | PDF 附件错误：100 页/20MB 上限、密码保护、无效文件与 pdftoppm 渲染依赖 |  |
+| class:SecurityBoundary | 归类为 | Beta-only 字段被拒：网关丢弃 beta 头或转发到不兼容上游 schema 时的 Extra inputs 边界 |  |
+| class:Protocol | 归类为 | MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除 |  |
+| class:Protocol | 归类为 | MCP 全限定工具名 128 字符上限：超长工具不发送给 Claude，其余工具继续可用 |  |
+| class:SecurityBoundary | 归类为 | ZDR 不覆盖第三方工具、MCP 服务器与外部集成处理的数据 |  |
+| class:SecurityBoundary | 归类为 | ZDR 后端禁用云会话、Claude Tag、Artifacts、Remote Control 等需存储提示或完成内容的特性 |  |
+| class:Capability | 归类为 | 插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机 |  |
+| class:IntegrationArtifact | 归类为 | Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围 |  |
+| class:PermissionMode | 归类为 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 |  |
+| class:Protocol | 归类为 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 |  |
+| class:ModelService | 归类为 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 |  |
+| class:AgentSDK | 归类为 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down |  |
+| class:Capability | 归类为 | Advisor 子代理继承已配置 advisor，并按自身模型通过同一配对校验 |  |
+| class:Session | 归类为 | Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive |  |
+| class:Tool | 归类为 | claude respawn：重启运行或停止的后台会话；保留对话，--all 重启全部运行中会话 |  |
+| class:Capability | 归类为 | 上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头 |  |
+| class:Capability | 归类为 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 |  |
+| class:Capability | 归类为 | `ANTHROPIC_BETAS`：追加 anthropic-beta 请求头值的 API beta 开关 |  |
+| class:AgentSDK | 归类为 | `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS`：非交互模式下关闭内置子代理类型 |  |
+| class:AgentSDK | 归类为 | `CLAUDE_AGENT_SDK_MCP_NO_PREFIX`：SDK 创建 MCP 服务器工具名去掉 `mcp__<server>__` 前缀 |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_AUTO_MODE_MODEL`：自动模式分类器请求使用的模型 ID |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_AUTOMOUNT_ROOTS`：跳过上层目录查找的自动挂载根路径清单 |  |
+| class:Tool | 归类为 | `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`：文件读取默认 token 上限覆盖 |  |
+| class:Tool | 归类为 | `CLAUDE_CODE_GLOB_HIDDEN`：Glob 结果是否纳入点文件 |  |
+| class:Tool | 归类为 | `CLAUDE_CODE_GLOB_TIMEOUT_SECONDS`：Glob 与 Grep 搜索超时秒数 |  |
+| class:Protocol | 归类为 | `MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的远程 MCP 服务器数量上限 |  |
+| class:Protocol | 归类为 | `MCP_SERVER_CONNECTION_BATCH_SIZE`：启动时并行连接的本地 stdio MCP 服务器数量上限 |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_SUBAGENT_EFFORT`：子代理与工作流代理默认推理强度级别 |  |
+| class:Tool | 归类为 | @提及扩展名文件超读取行数时给出大小与读取方式提示 |  |
+| class:Session | 归类为 | 以 You've used / You've hit 开头的回复不再显示为红色用量限制错误 |  |
+| class:MemoryFile | 归类为 | 另一会话保存期间 ~/.claude.json 不再被误报损坏 |  |
+| class:Session | 归类为 | VS Code /rewind 不再停留在 Checking code changes 而进程启动挂起 |  |
+| class:Surface | 归类为 | VS Code 麦克风提示、Web Fetch 地址行、高对比用量条与 Thinking 行界面修复 |  |
+| class:Surface | 归类为 | VS Code 横幅菜单打开时聊天位移与长会话工具调用计数显示修复 |  |
+| class:Surface | 归类为 | VS Code empty locked editor pane no longer stays beside next file after last Claude tab closes |  |
+| class:Surface | 归类为 | VS Code answered diff split copy no longer repeats proposed-diff notifications |  |
+| class:Surface | 归类为 | VS Code queued messages and attached files preserve order after conversation reopen |  |
+| class:Surface | 归类为 | VS Code screen reader announces session status, open session and collapsed groups |  |
+| class:Surface | 归类为 | VS Code hidden panel notice names the waiting session; RTL question order and truncated-question error notice fixed |  |
+| class:Surface | 归类为 | VS Code redacted thinking no longer renders as Unsupported content type |  |
+| class:Surface | 归类为 | VS Code message box underlines the IME composing word |  |
+| class:Surface | 归类为 | VS Code held Up key preserves unsent message; Down restores recalled prompt |  |
+| class:Surface | 归类为 | VS Code banner menu no longer shifts chat; long-session tool call count lists shown calls |  |
+| class:Surface | 归类为 | VS Code links to extensionless files, folders, and line/column locations work |  |
+| class:ModelService | 归类为 | VS Code /model Tab completion does not switch model; picker closes without active run |  |
+| class:SecurityBoundary | 归类为 | `claude auth login` exits 1 when a claude.ai login cannot be saved |  |
+| class:MemoryContext | 归类为 | One additional compaction attempt continues a turn after repeated auto-compaction failures |  |
+| class:ModelService | 归类为 | `opus` steps down to an answering older model behind a gateway that refuses a model in its own words |  |
+| class:AgentSDK | 归类为 | Headless and cloud sessions no longer report a foreground fork Agent call as finished when the fork starts |  |
+| class:Capability | 归类为 | Code Mode message typed during a command and left unanswered by Esc starts a new turn |  |
+| class:AgentSDK | 归类为 | Code Mode Agent SDK and `claude -p` sessions keep Claude's last reply on resume after stopping while a script ran |  |
+| class:Surface | 归类为 | VS Code Web Fetch no longer shows a success dot and Fetched from for an error or an unfollowed redirect |  |
+| class:Capability | 归类为 | Code Mode tells Claude when a slow command moves to the background, its script output is empty, or a background time limit applies |  |
+| class:Capability | 归类为 | Typed slash-command inline shell commands run in Code Mode after background script output arrives |  |
+| class:Session | 归类为 | Remote Control sessions hosted by desktop app or VS Code no longer show idle while `/compact` runs |  |
+| class:Session | 归类为 | Claude Desktop session keeps its needs-input status after a background task report |  |
+| class:Surface | 归类为 | Unbinding a chord in `keybindings.json` no longer leaves its first key waiting for a second when meta and alt are swapped |  |
+| class:Session | 归类为 | Moving an empty session to the background no longer fails with transcript load error |  |
+| class:Tool | 归类为 | Esc stops a Bash command waiting on its file diff in large or slow Git repositories |  |
+| class:Tool | 归类为 | Pasted links and relative paths ending in an image filename appear promptly and do not swallow the following Enter |  |
+| class:Protocol | 归类为 | `/mcp reconnect all` and `/mcp disable all` do not count an account-disabled built-in server |  |
+| class:Tool | 归类为 | Web search succeeds when the allowed or blocked domain list is empty or has duplicates |  |
+| class:Capability | 归类为 | Computer use takes less context until Claude uses it |  |
+| class:Tool | 归类为 | Code Mode tool search shows long MCP tool descriptions whole where they fit |  |
+| class:ModelService | 归类为 | Gateway built-in model list updates Sonnet 5.5 as second model; Desktop default follows policy |  |
+| class:ModelService | 归类为 | Foundry and Google Cloud Agent Platform Sonnet/Opus aliases map to Sonnet 5.5 and Opus 5.5; Bedrock Sonnet stays Sonnet 4.5 |  |
+| class:Capability | 归类为 | 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS |  |
+| class:Tool | 归类为 | 2.1.331 MCP local or WebSocket malformed reply no longer hangs tool calls |  |
+| class:Tool | 归类为 | 2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity |  |
+| class:Capability | 归类为 | 2.1.331 Workflow agent cleans background shells and MCP servers after report handback |  |
+| class:AgentSDK | 归类为 | SdkMcpTool[Any]: Python @tool decorator return type for typed custom MCP tools |  |
+| class:AgentSDK | 归类为 | SystemPromptPreset: ClaudeAgentOptions system_prompt preset selection type |  |
+| class:AgentSDK | 归类为 | SystemPromptCustom: explicit custom system prompt option type |  |
+| class:AgentSDK | 归类为 | SystemPromptFile: file-backed system prompt option type |  |
+| class:AgentSDK | 归类为 | ToolsPreset: preset built-in tool configuration TypedDict for ClaudeAgentOptions.tools |  |
+| class:PermissionBoundary | 归类为 | ToolPermissionContext: callback context passed to Python can_use_tool permission handler |  |
+| class:PermissionBoundary | 归类为 | PermissionResult: union result returned by Python tool permission callback |  |
+| class:PermissionBoundary | 归类为 | PermissionResultAllow: allow callback result with optional updated tool input |  |
+| class:PermissionBoundary | 归类为 | PermissionResultDeny: deny callback result with message and optional interrupt flag |  |
+| class:PermissionBoundary | 归类为 | PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration |  |
+| class:PermissionBoundary | 归类为 | PermissionRuleValue: tool-name rule content carried by a permission update |  |
+| class:AgentSDK | 归类为 | unstable_v2_createSession(): TypeScript V2 session API creates a multi-turn SDKSession |  |
+| class:AgentSDK | 归类为 | unstable_v2_resumeSession(): TypeScript V2 resumes an existing session by ID |  |
+| class:AgentSDK | 归类为 | unstable_v2_prompt(): TypeScript V2 one-shot convenience query function |  |
+| class:AgentSDK | 归类为 | SDKSession V2 interface: sessionId, send(), stream() and close() lifecycle methods |  |
+| class:AgentSDK | 归类为 | ContentBlock: union type of all SDK response content blocks |  |
+| class:AgentSDK | 归类为 | TextBlock: plain-text response content block |  |
+| class:AgentSDK | 归类为 | ThinkingBlock: reasoning/thinking response content block |  |
+| class:AgentSDK | 归类为 | ToolUseBlock: tool-call request content block |  |
+| class:AgentSDK | 归类为 | ToolResultBlock: tool execution result content block |  |
+| class:AgentSDK | 归类为 | McpServerConfig: union of stdio, SSE, HTTP and in-process SDK MCP server configurations |  |
+| class:AgentSDK | 归类为 | McpStdioServerConfig: stdio MCP server command, args and environment configuration |  |
+| class:AgentSDK | 归类为 | McpSSEServerConfig: SSE MCP server URL and headers configuration |  |
+| class:AgentSDK | 归类为 | McpHttpServerConfig: HTTP MCP server URL and headers configuration |  |
+| class:AgentSDK | 归类为 | McpSdkServerConfig: in-process SDK MCP server name and hosted instance configuration |  |
+| class:AgentSDK | 归类为 | SandboxSettings: programmatic command sandbox behavior configuration |  |
+| class:AgentSDK | 归类为 | SandboxNetworkConfig: network-specific sandbox configuration |  |
+| class:AgentSDK | 归类为 | TaskBudget: API-side token budget used with the SDK task_budget option |  |
+| class:AgentSDK | 归类为 | TaskUsage: token, tool-call and timing data for a background task |  |
+| class:AgentSDK | 归类为 | RateLimitEvent: emitted when rate-limit status changes in the SDK message stream |  |
+| class:AgentSDK | 归类为 | RateLimitInfo: current rate-limit state carried by RateLimitEvent |  |
+| class:AgentSDK | 归类为 | ProcessError: raised when the Claude Code process fails |  |
+| class:AgentSDK | 归类为 | ClaudeSDKError: base exception class for all Python Agent SDK errors |  |
+| class:AgentSDK | 归类为 | ResultError: raised when a query ends with an error result message |  |
+| class:AgentSDK | 归类为 | AssistantMessageError: optional error carried by an AssistantMessage response |  |
+| class:Capability | 归类为 | Self-hosted runner --start-dir / SELF_HOSTED_RUNNER_START_DIR repository starting directory |  |
+| class:Capability | 归类为 | claude plugin install --json commandPrinted and commandFailed install-result status fields |  |
+| class:CIIntegration | 归类为 | claude_code_self_hosted_runner_order_to_registered_seconds: runner order to registration accepted |  |
+| class:CIIntegration | 归类为 | claude_code_self_hosted_runner_order_to_first_session_seconds: runner order to first session handed over |  |
+| class:Capability | 归类为 | CLAUDE_CODE_FULL_SIGN_IN_LINK=1: print the full sign-in link when the short link errors or a script reads values |  |
+| class:Plugin | 归类为 | Easel: built-in Mod that draws charts on request and under MCP metrics results |  |
+| class:HookEvent | 归类为 | SessionStart hookSpecificOutput.sessionTitle: set session title at startup and resume |  |
+| class:Capability | 归类为 | CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth |  |
+| class:HookEvent | 归类为 | CLAUDE_CODE_STOP_HOOK_BLOCK_CAP: consecutive Stop or SubagentStop hook block cap |  |
+| class:Capability | 归类为 | CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS: same-prefix sibling workflow agent stagger bound |  |
+| class:Capability | 归类为 | CLAUDE_CODE_LOOP_KEEPALIVE=1: one extra self-paced /loop iteration after an unscheduled turn |  |
+| class:MemoryFile | 归类为 | SPEC.md specification file produced by interview workflow and referenced for review |  |
+| class:PermissionBoundary | 归类为 | Approvals rule/files_added: added files counted among this rule's path matches |  |
+| class:PermissionBoundary | 归类为 | Approvals rule/files_changed: changed files counted among this rule's path matches |  |
+| class:PermissionBoundary | 归类为 | Approvals rule/files_removed: removed files counted among this rule's path matches |  |
+| class:CIIntegration | 归类为 | Approvals finding/severity classifier input: review finding severity read by an approval rule if |  |
+| class:CIIntegration | 归类为 | Approvals repo/change_risk: custom change-risk classifier name used in a rule condition |  |
+| class:CIIntegration | 归类为 | claude/diff same_intent answer: unchanged-intent change category for approval reuse |  |
+| class:Tool | 归类为 | update_scheduled_task MCP tool: scheduled task updates its own schedule or prompt |  |
+| class:Capability | 归类为 | MCP server definition scope hierarchy and precedence |  |
+| class:Capability | 归类为 | MCP automatic reconnection and retry backoff |  |
+| class:Capability | 归类为 | Terminal Markdown table row display cap |  |
+| class:Session | 归类为 | Auto-compaction thrashing stop and recovery path |  |
+| class:SecurityBoundary | 归类为 | Sandboxed Bash clipboard command boundary |  |
+| class:AgentSDK | 归类为 | ThinkingConfigAdaptive: Python SDK adaptive-thinking configuration TypedDict |  |
+| class:AgentSDK | 归类为 | ThinkingConfigEnabled: Python SDK enabled-thinking token-budget configuration TypedDict |  |
+| class:AgentSDK | 归类为 | ThinkingConfigDisabled: Python SDK disabled-thinking configuration TypedDict |  |
+| class:AgentSDK | 归类为 | ConversationSession: Python SDK single-conversation session wrapper over ClaudeSDKClient |  |
+| class:AgentSDK | 归类为 | ContextUsageResponse: Python SDK response carrying session context-window usage |  |
+| class:AgentSDK | 归类为 | McpStatusResponse: Python SDK response returned by get_mcp_status |  |
+| class:AgentSDK | 归类为 | McpServerStatusConfig: reported MCP server configuration union across transports and proxy variant |  |
+| class:AgentSDK | 归类为 | TaskStartedMessage: Python SDK background-task start stream message |  |
+| class:AgentSDK | 归类为 | TaskProgressMessage: Python SDK periodic background-task progress stream message |  |
+| class:AgentSDK | 归类为 | SDKTaskUpdatedMessage: TypeScript SDK background-task update stream message |  |
+| class:AgentSDK | 归类为 | SDKBackgroundTasksChangedMessage: TypeScript SDK background-task collection change message |  |
+| class:AgentSDK | 归类为 | SDKPluginInstallMessage: TypeScript SDK plugin-install lifecycle stream message |  |
+| class:AgentSDK | 归类为 | SDKCommandsChangedMessage: TypeScript SDK mid-session command-list change message |  |
+| class:AgentSDK | 归类为 | SDKSessionStateChangedMessage: TypeScript SDK session-state transition message |  |
+| class:AgentSDK | 归类为 | SDKRateLimitEvent: TypeScript SDK rate-limit status change stream event |  |
+| class:AgentSDK | 归类为 | SDKUsageReport: TypeScript SDK usage report attached to an assistant message |  |
+| class:PermissionBoundary | 归类为 | SDKPermissionDenial: TypeScript SDK permission-denial record attached to a result |  |
+| class:Protocol | 归类为 | McpServerProvenance: MCP serving server name and configuration-source provenance for an mcp__ tool |  |
+| class:Protocol | 归类为 | McpServerToolPolicy: approval-or-deny policy entry for one in-process SDK MCP server tool |  |
+| class:AgentSDK | 归类为 | McpSetServersResult: TypeScript SDK result returned by setMcpServers |  |
+| class:PermissionBoundary | 归类为 | PermissionUpdateDestination: TypeScript SDK destination where a permission update is written |  |
+| class:PermissionBoundary | 归类为 | ConfigScope: local, user or project configuration scope string union |  |
+| class:AgentSDK | 归类为 | Agent SDK overview: product comparison surface and SDK capability inventory |  |
+| class:AgentSDK | 归类为 | Agent SDK quickstart: prerequisites, setup and first bug-fixing agent workflow |  |
+| class:AgentSDK | 归类为 | Agent SDK troubleshooting: CLI startup, process exit, stream and structured-output failure reference |  |
+| class:AgentSDK | 归类为 | Agent SDK examples: minimal demos, complete applications, cookbook recipes and reference implementations |  |
+| class:AgentSDK | 归类为 | Agent SDK agent loop: autonomous cycle, turns, messages, tool execution and session continuity |  |
+| class:AgentSDK | 归类为 | Claude Code features in SDK: setting sources, project instructions, on-demand skills and filesystem/programmatic hooks |  |
+| class:AgentSDK | 归类为 | Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity |  |
+| class:AgentSDK | 归类为 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow |  |
+| class:Protocol | 归类为 | Agent SDK MCP connection: server configuration, transport, permission, tool search, authentication and error boundary |  |
+| class:AgentSDK | 归类为 | Agent SDK subagents: AgentDefinition, filesystem definitions, invocation, inheritance, restrictions and resume |  |
+| class:AgentSDK | 归类为 | Agent SDK system prompts: preset, CLAUDE.md, output style, append, custom prompt and mid-session update |  |
+| class:PluginSkill | 归类为 | Agent SDK skills: discovery, allowlist, command dispatch, /compact, /clear and tool pre-approval |  |
+| class:PluginSkill | 归类为 | Agent SDK plugins: loading, path specifications, running-session reload, added plugins and installation verification |  |
+| class:PermissionBoundary | 归类为 | Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary |  |
+| class:HookEvent | 归类为 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples |  |
+| class:HookEvent | 归类为 | Agent SDK hook callback timeout: per-event default budgets, SessionEnd 1.5s budget and cancellation boundary |  |
+| class:PermissionBoundary | 归类为 | TypeScript SDK permissionPrompts: none: canUseTool callback skipped while PermissionRequest hook still decides |  |
+| class:PermissionBoundary | 归类为 | canUseTool shadowed configuration warning: bypassPermissions approval-first order and plain allowedTools entries |  |
+| class:HookEvent | 归类为 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields |  |
+| class:HookEvent | 归类为 | Multiple PreToolUse hook decisions: deny over defer over ask over allow priority |  |
+| class:Protocol | 归类为 | MCP tool matcher naming pattern mcp__<server>__<action> for hook and tool filtering |  |
+| class:PluginSkill | 归类为 | SDK init system message: stream startup system subtype init exposes skills array and slash_commands |  |
+| class:PluginSkill | 归类为 | SDK skill SKILL.md frontmatter: description or when_to_use marks a user-invocable listed skill |  |
+| class:PluginSkill | 归类为 | SDK MCP prompts exposed as session commands beside skill commands and bundled commands |  |
+| class:RepositoryArtifact | 归类为 | Agent SDK example entrypoints: Hello World minimal TypeScript project, claude-agent-sdk-demos applications and Claude Cookbook Python recipes |  |
+| class:AgentSDK | 归类为 | Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and Anthropic account |  |
+| class:Tool | 归类为 | WebSearch allowed-tool quickstart option: permitted tool list plus acceptEdits permission mode example |  |
+| class:AgentSDK | 归类为 | Agent SDK loop stream: reasoning, tool call, result and final outcome messages; SDK orchestration, tool execution, context management and retries |  |
+| class:Session | 归类为 | Agent Teams enablement: experimental flag, ordinary delegation and teammate-launch boundary |  |
+| class:Surface | 归类为 | Agent Teams direct teammate messaging: independent session, panel selection and pane interaction |  |
+| class:PermissionBoundary | 归类为 | Settings reload: direct file edits apply to the running session; managed settings arrive outside ConfigChange hook |  |
+| class:Session | 归类为 | Session transcript storage: JSONL project path, long-name truncation hash and version-internal entry format |  |
+| class:Product | 归类为 | Claude Code CLI command surface: interactive prompt, headless query, pipe, continue, resume and update commands |  |
+| class:Capability | 归类为 | CLI system-prompt flags: replace, file replace, append, append-file and prompt snapshot control |  |
+| class:Tool | 归类为 | Bash tool: each command runs in a separate process; persistence follows documented cwd and environment rules |  |
+| class:Tool | 归类为 | Monitor tool watch deadline: five-minute default, thirty-minute maximum and per-watch stop boundary |  |
+| class:Tool | 归类为 | LSP tool activation: language-server code intelligence; inactive until a code-intelligence plugin and inactive in cloud sessions |  |
+| class:PermissionMode | 归类为 | Agent(AgentName) permission rule: named Explore, Plan or custom subagent control via deny rules or disallowedTools |  |
+| class:Channel | 归类为 | Scheduled Claude workflows: cloud routine, desktop local task and GitHub Actions CI option boundary |  |
+| class:Channel | 归类为 | Pipe Claude into scripts: non-interactive CLI input for CI, pre-commit hooks and batch processing |  |
+| class:AgentSDK | 归类为 | Python Agent SDK get_session_messages(): read messages for a stored session |  |
+| class:AgentSDK | 归类为 | Python Agent SDK get_session_info(): read metadata for a stored session |  |
+| class:AgentSDK | 归类为 | Python Agent SDK rename_session(): change a stored session's display name |  |
+| class:AgentSDK | 归类为 | Python Agent SDK tag_session(): attach tags to a stored session |  |
+| class:AgentSDK | 归类为 | Python Agent SDK fork_session(): create an independent copy from a stored session |  |
+| class:AgentSDK | 归类为 | TypeScript Agent SDK listSessions(): enumerate stored SDK sessions |  |
+| class:AgentSDK | 归类为 | TypeScript Agent SDK getSessionMessages(): read messages for a stored session |  |
+| class:AgentSDK | 归类为 | TypeScript Agent SDK getSessionInfo(): read metadata for a stored session |  |
+| class:AgentSDK | 归类为 | TypeScript Agent SDK renameSession(): change a stored session's display name |  |
+| class:AgentSDK | 归类为 | TypeScript Agent SDK tagSession(): attach tags to a stored session |  |
+| class:AgentSDK | 归类为 | TypeScript Agent SDK forkSession(): create an independent copy from a stored session |  |
+| class:AgentSDK | 归类为 | TypeScript Agent SDK resolveSettings(): resolve SDK settings from configured sources |  |
+| class:AgentSDK | 归类为 | TypeScript Agent SDK matchDeniedModels(): match requested models against denied-model configuration |  |
+| class:AgentSDK | 归类为 | TypeScript SDK SDKControlInitializeResponse: control-channel initialization result |  |
+| class:AgentSDK | 归类为 | TypeScript SDK SDKControlInterruptResponse: control-channel interrupt result |  |
+| class:AgentSDK | 归类为 | TypeScript SDK SDKControlGetContextUsageResponse: context-usage control response |  |
+| class:AgentSDK | 归类为 | TypeScript SDK SDKControlReadFileResponse: control-channel file read result |  |
+| class:AgentSDK | 归类为 | TypeScript SDK SDKControlReloadPluginsResponse: plugin reload control result |  |
+| class:AgentSDK | 归类为 | TypeScript SDK SDKControlReloadSkillsResponse: skill reload control result |  |
+| class:AgentSDK | 归类为 | TypeScript SDK SDKControlReloadOutputStylesResponse: output-style reload control result |  |
+| class:AgentSDK | 归类为 | TypeScript SDK SDKControlMcpReadResourceResponse: MCP resource read control result |  |
+| class:Protocol | 归类为 | MCP server configured for all projects: cross-project reusable server scope |  |
+| class:PermissionBoundary | 归类为 | Shared team MCP server configuration: project .mcp.json and approval boundary |  |
+| class:Protocol | 归类为 | MCP local stdio server entry: local command-spawned tool server configuration |  |
+| class:PermissionBoundary | 归类为 | MCP server requiring sign-in: authentication-connected external server boundary |  |
+| class:RepositoryArtifact | 归类为 | .mcp.json direct edit: project MCP server configuration file format |  |
+| class:Channel | 归类为 | MCP server connection from other Claude Code surfaces |  |
+| class:Surface | 归类为 | Agent view keyboard shortcuts for grouping, selection and session actions |  |
+| class:Product | 归类为 | Projects: when a standing project coordinator fits ongoing multi-thread work |  |
+| class:Session | 归类为 | Project organization: standing instructions, thread-level tasks and reviewable work |  |
+| class:Product | 归类为 | Project creation: start a new project or continue from an existing session |  |
+| class:PermissionBoundary | 归类为 | Project GitHub access: repository authentication and connected-repo boundary |  |
+| class:Capability | 归类为 | Project batch workflow: send work to threads and read returned results |  |
+| class:CIIntegration | 归类为 | Project thread pull-request review: review a thread's proposed change |  |
+| class:ModelService | 归类为 | Project model and context management: model choice delegated with context budget handling |  |
+| class:Channel | 归类为 | Supported inbound channels: external hosts that push events into a running session |  |
+| class:SecurityBoundary | 归类为 | Channel security: sender identity gating, connector permissions and message boundary |  |
+| class:PermissionBoundary | 归类为 | Organization-level enablement of channel integrations |  |
+| class:PermissionBoundary | 归类为 | Restrict channel plugins to the approved channel-plugin allowlist |  |
+| class:HookEvent | 归类为 | Mod tool.judge event: Auto Mode classifier decision hook before a call is judged |  |
+| class:HookEvent | 归类为 | Mod tool.run event: hook after an allowed call passes approval and before it executes |  |
+| class:HookEvent | 归类为 | Mod tool.describe event: tool-description hook, deferred tool-search loading and prompt-cache break flag |  |
+| class:HookEvent | 归类为 | Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary |  |
+| class:Capability | 归类为 | Mod next.signal: AbortSignal that aborts when the hook event is abandoned |  |
+| class:Capability | 归类为 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action |  |
+| class:Capability | 归类为 | Mod next.to(e, tier): skip to a later Mod tier; restricted to prependPlugins/appendPlugins Mods |  |
+| class:PermissionBoundary | 归类为 | Mod tool.check e.agentId: subagent or in-process teammate call marker; absent on main conversation |  |
+| class:PermissionBoundary | 归类为 | Mod tool.check e.ceiling: organization-set ask ceiling for a connector tool in reaching sessions |  |
+| class:HookEvent | 归类为 | Mod settings hook event: classic.<Event> such as classic.Stop |  |
+| class:HookEvent | 归类为 | Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open |  |
+| class:HookEvent | 归类为 | Mod plugin.register event: intervene before another mod's hooks module loads |  |
+| class:HookEvent | 归类为 | Mod engine.create event: Mods API construction hook that can add a namespace |  |
+| class:Capability | 归类为 | Mod Box borderStyle: named terminal border styles for a Box element |  |
+| class:Capability | 归类为 | Mod Box spacing props and step names measured in terminal cells |  |
+| class:Capability | 归类为 | Mod Text typography props: size, weight, mono and tabular with renderer support check |  |
+| class:AgentSDK | 归类为 | SDK cost accumulation: independent calls add totals; resumed session restores transcript spend |  |
+| class:AgentSDK | 归类为 | SDK output tokens: assistant-message placeholder count; real output count read from result message |  |
+| class:AgentSDK | 归类为 | SDK failed-conversation usage: success and error results both carry usage and cost; optional None check |  |
+| class:Capability | 归类为 | Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth |  |
+| class:SecurityBoundary | 归类为 | apiKeyHelper slow-helper 10-second notice and three-attempt failure boundary |  |
+| class:ModelService | 归类为 | Microsoft Foundry third authentication mode: ANTHROPIC_FOUNDRY_AUTH_TOKEN Bearer token above API key and Azure default credential chain |  |
+| class:ModelService | 归类为 | Google Cloud Agent Platform IAM role roles/aiplatform.user includes aiplatform.endpoints.predict for invocation and token counting |  |
+| class:PermissionBoundary | 归类为 | Amazon Bedrock IAM policy: InvokeModel, InvokeModelWithResponseStream, ListInferenceProfiles, GetInferenceProfile and Marketplace subscription actions |  |
+| class:CIIntegration | 归类为 | Claude Approvals check title statuses: waiting on human, waiting on Code Review or classifier, rule or policy held, passed or nothing ran |  |
+| class:IntegrationArtifact | 归类为 | Connected GitHub accounts: Owner connection installs the App on an org; Member connection links accounts the member owns where the App is installed |  |
+| class:CIIntegration | 归类为 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported |  |
+| class:CIIntegration | 归类为 | GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation |  |
+| class:CIIntegration | 归类为 | GitHub Action provider inputs use_bedrock / use_vertex / use_foundry; OIDC short-lived credentials, no long-lived cloud secret in the repository |  |
+| class:Plugin | 归类为 | Plugin install scopes: user (~/.claude/settings.json), project (.claude/settings.json committed) and local (.claude/settings.local.json); local overrides project overrides user |  |
+| class:Plugin | 归类为 | Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune |  |
+| class:CodingAgent | 归类为 | PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off |  |
+| class:CodingAgent | 归类为 | PR Steward Excluded users: GitHub usernames skipped from Steward work under the Steward switch |  |
+| class:CodingAgent | 归类为 | PR Steward limits: monthly organization or usage-credit limit pauses and resumes on next push or comment; repository spend cap stops the PR and a writer can restart with the full cap |  |
+| class:Skill | 归类为 | claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting |  |
+| class:Skill | 归类为 | /claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability |  |
+| class:Skill | 归类为 | /claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked |  |
+| class:SecurityBoundary | 归类为 | Security plugin patches are never applied automatically: F<n>.patch in the report patches/ folder; an independent agent reviews; the user asks Claude to apply or applies from the shell |  |
+| class:Session | 归类为 | Background Bash memory-pressure reap: critical pressure stops idle sessions at least 30 minutes idle with no running turn or subagent; CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 disables it |  |
+| class:Session | 归类为 | Shell mode with ! prefix: command and output enter context, real-time progress, Ctrl+B background, no Claude approval; outside strict sandbox the command runs outside the sandbox |  |
+| class:Session | 归类为 | Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue |  |
+| class:Plugin | 归类为 | Example settings files: developer ~/.claude/settings.json, team committed .claude/settings.json, organization managed-settings.json; plausible examples, not a recommended baseline; settings files accept no comments |  |
+| class:Capability | 归类为 | Five parallel agent approaches: subagents, agent view, agent teams, Projects, dynamic workflows; compared by coordinator, worker communication and shared-file isolation |  |
+| class:SecurityBoundary | 归类为 | Plugin marketplace trust: untrusted source outside github.com/anthropics/ stops loading; archive source sha256 digest mismatch refuses install; digest pin separate from catalog commit SHA |  |
+| class:Plugin | 归类为 | Plugin bin/ directory added to the Bash tool shell PATH; PowerShell tool receives it outside the sandbox only, not inside; plugin hooks, monitors, MCP/LSP servers and mod processes run outside the sandbox |  |
+| class:Plugin | 归类为 | Plugin monitors: background shell commands Claude Code starts at session start, on plugin reload, or the first named-skill run; lifecycle distinct from hooks and MCP servers |  |
+| class:HookEvent | 归类为 | Agent-based hook: 60-second default timeout, up to 50 tool-use turns; ok/reason format; no impossible field and no continueOnBlock; on ok:false PreToolUse/PostToolUse continue like continueOnBlock |  |
+| class:Plugin | 归类为 | 2.1.330 managed extraKnownMarketplaces auto-update by default on or after November 30, 2026; opt out with autoUpdate: false on the entry |  |
+| class:Capability | 归类为 | 2.1.330 unrecognized sonnet/haiku names use the shorter system prompt; CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 gives every model the full prompt |  |
+| class:Capability | 归类为 | 2.1.330 subagent model fallback carries over: no-model agents and their forks run on the fallback; nested agents use its Bedrock region |  |
+| class:SecurityBoundary | 归类为 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed |  |
+| class:PermissionBoundary | 归类为 | `allowManagedModsOnly` guard option: refuse users' own Mods; only organization Mods and built-in Mods run their hooks |  |
+| class:PermissionBoundary | 归类为 | `allowModsToOverrideDenyRules` guard option: permit a user Mod's approval to pass a deny rule in the default guarded outcomes |  |
+| class:HookEvent | 归类为 | `plugin.register` Mod event: fired as each other Mod is about to load; carries e.tier, e.uses.calls and e.provides.modules |  |
+| class:Tool | 归类为 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` |  |
+| class:Capability | 归类为 | Mods API `$.command.register`: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws |  |
+| class:Capability | 归类为 | Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt |  |
+| class:Capability | 归类为 | Mods API `$.wasm.compile`: load a file up to 64 MiB as a WebAssembly module; v2.1.326 or later |  |
+| class:Capability | 归类为 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive |  |
+| class:Capability | 归类为 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone |  |
+| class:Capability | 归类为 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop |  |
+| class:Capability | 归类为 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions |  |
+| class:Capability | 归类为 | Mods API `$.env.get` and `$.env.set`: read and write environment variables; name written as a string literal |  |
+| class:Capability | 归类为 | Mods API `$.settings.read()`: merged settings, one source, or one key; source user/project/local/flag/policy |  |
+| class:Capability | 归类为 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits |  |
+| class:Capability | 归类为 | Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook |  |
+| class:Surface | 归类为 | 2.1.332 VS Code: second Logout in same window no longer reports success while first run still active; failure adds Show logs button |  |
+| class:Capability | 归类为 | Agentic coding: AI reads files, runs commands and makes changes autonomously |  |
+| class:MemoryFile | 归类为 | .claude directory: project-scoped settings, hooks, skills, subagents, rules and auto memory |  |
+| class:Capability | 归类为 | Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel |  |
+| class:Capability | 归类为 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` |  |
+| class:SecurityBoundary | 归类为 | Refused Mod call result shapes: `{ drop }`, reject, `{ deny }`, `{ isDelivered: false, reason }` |  |
+| class:SecurityBoundary | 归类为 | Post-interruption background work fate: queued work dropped; cron/monitor/subagent notice wait for next input |  |
+| class:Tool | 归类为 | `/subtask <task>` spawns a forked subagent inheriting the full conversation |  |
+| class:Capability | 归类为 | `/agents` prints subagent file-location notice; separate from the `claude agents` agent-view CLI |  |
+| class:CIIntegration | 归类为 | Custom classifier `def.yml` `outputs` answer list under `.claude/classifiers/<name>/` |  |
+| class:CIIntegration | 归类为 | Built-in `claude/code_review` classifier answers `pass`/`fail` with `.severity` level |  |
+| class:HookEvent | 归类为 | Mod command.run event: a registered user command is about to run; matcher narrows by command name |  |
+| class:HookEvent | 归类为 | Mod command.describe event: per-command description, argumentHint and hidden flag for the command list |  |
+| class:HookEvent | 归类为 | Mod config.set event: a /config row is about to change; next with changed value or deny reason |  |
+| class:HookEvent | 归类为 | Mod config.describe event: per-/config-row label, description and hidden flag |  |
+| class:HookEvent | 归类为 | Mod settings.read hook: merged-settings or per-source read; e.layers and e.source markers; v2.1.304 gate |  |
+| class:HookEvent | 归类为 | Mod agent.offer event: a subagent type is offered to Claude; withhold it with isOffered false |  |
+| class:HookEvent | 归类为 | Mod telemetry.log event: a telemetry record about to be logged; collector filter and deny reason contract |  |
+| class:HookEvent | 归类为 | Mod telemetry.mark event: one feature-use mark about to be recorded; same collector filter and deny contract |  |
+| class:HookEvent | 归类为 | Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain |  |
+| class:HookEvent | 归类为 | Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer |  |
+| class:Capability | 归类为 | Mod render site AbovePromptList: stacked AbovePrompt rows, one { plugin, tree } entry per mod |  |
+| class:Capability | 归类为 | Mod render site BesidePrompt: cell to the right of the prompt; maxColumns, floatRows, floatColumns, isWorking, view |  |
+| class:Capability | 归类为 | Mod render site Underlay: blank-area layer; columns, rows, isWorking, view; requestId site:underlay |  |
+| class:Capability | 归类为 | Mod render site BesidePromptList and UnderlayList: ordering of BesidePrompt cells and Underlay layers; plugins prop |  |
+| class:Capability | 归类为 | Mod render site ToolGroup: tool name, input and result row grouped with ToolUse and ToolResult; tool call id |  |
+| class:Capability | 归类为 | Mod render site CommandOutput: command and text row; drawn row id as requestId; Terminal and Desktop |  |
+| class:Capability | 归类为 | Mod render site ToolProgress: kind prop; tool call id as requestId; Terminal only |  |
+| class:Capability | 归类为 | Mod render site InfoNotice: text and command props; notice text prefixed notice:; Terminal |  |
+| class:Capability | 归类为 | Mod render site SessionMode: modes prop; one instance; Terminal and Desktop |  |
+| class:Capability | 归类为 | Mod render site AgentRow: agent.list fields plus rowIds, columns, body, isHidden; agent id; Terminal and VS Code Focus view |  |
+| class:Surface | 归类为 | Platforms and integrations: CLI, Desktop, VS Code, JetBrains, Web, Mobile and integration surface comparison page |  |
+| class:Channel | 归类为 | Claude Code in Slack retired: replacement entry points by Team/Enterprise and Pro/Max/Ultra plans |  |
+| class:Surface | 归类为 | Get started with the Claude desktop app: Code tab sidebar, installers and subscription prerequisite |  |
+| class:Surface | 归类为 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations |  |
+| class:Capability | 归类为 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute |  |
+| class:Plugin | 归类为 | Code intelligence plugins: LSP language-server plugin for live diagnostics and symbol navigation; cloud-session non-start boundary |  |
+| class:PluginSkill | 归类为 | Interface gallery for Mods: element sample code and terminal screenshots; /gallery pane sample mod scaffold |  |
+| class:Product | 归类为 | Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests |  |
+| class:SecurityBoundary | 归类为 | Gateway developer credential: per-developer gateway-issued credential for authentication and usage attribution |  |
+| class:SecurityBoundary | 归类为 | Gateway provider credential: one organization-held provider credential shared by all forwarded traffic |  |
+| class:SecurityBoundary | 归类为 | Other-gateway boundary: Anthropic does not support routing Claude Code to non-Claude models through any gateway |  |
+| class:Surface | 归类为 | Away-from-terminal working modes: Dispatch, Remote Control, Channels, self-hosted environments and scheduled tasks compared by trigger, runtime and setup |  |
+| class:CIIntegration | 归类为 | /ship and /steward prerequisites: GitHub CLI 2.63+ signed in and git 2.38+ for watch start and branch merges |  |
+| class:PermissionBoundary | 归类为 | /ship secret filename scan: uncommitted files named like secrets such as .env are not committed on non-public repositories; a Read deny rule does not exclude the file |  |
+| class:Session | 归类为 | Watch on GitLab, Bitbucket or Azure DevOps: branch watch lasts up to seven days and runs without the GitHub CLI |  |
+| class:Tool | 归类为 | /steward +botname argument: read an additional bot's review comments on GitHub watches |  |
+| class:PermissionBoundary | 归类为 | Watch blocks mutating gh/git commands: merge, approve, auto-merge enable and force-push are blocked; non-watch tools such as connectors, WebFetch and WebSearch refused |  |
+| class:Session | 归类为 | Watch end cases: another branch checkout or changed git settings in the checkout; session end, another watch, /loop, /clear, /resume, /branch, or plan mode at the next check |  |
+| class:Capability | 归类为 | Disable /ship and /steward via managed skillOverrides: ship-local and steward set to off; separate from CLAUDE_CODE_DISABLE_SHIP |  |
+| class:SecurityBoundary | 归类为 | /ship commit/push and watch git writes run outside the sandbox; watch pushes form git -c core.hooksPath=/dev/null push |  |
+| class:CIIntegration | 归类为 | /ship commit and push branch cases: default branch commits move to a new branch; public repositories do not commit uncommitted changes; open own PR may receive unpushed commits |  |
+| class:SecurityBoundary | 归类为 | Watch host API reads: git-supplied sign-in sent to GitLab, Bitbucket or Azure DevOps API in GET requests; read-only before the first read; SSH remote or denied-domain setting prevents it |  |
+| class:PermissionBoundary | 归类为 | Watch refuses uncommitted-work mutating commands: git stash, reset, checkout, add -A and commit -a are blocked when Claude acts without a user message |  |
+| class:Tool | 归类为 | Read image 128 MB refusal and Jupyter notebook 256 KB / 100 MB limits |  |
+| class:Tool | 归类为 | Edit old_string exact match and uniqueness rule: context expansion or replace_all |  |
+| class:PermissionBoundary | 归类为 | AskUserQuestion timer never starts in background, screen-reader or Remote Control; permission prompts never auto-resolve |  |
+| class:PermissionBoundary | 归类为 | Deny rule Agent(web-fetch) turns off the built-in web-fetch subagent; ignored under allowManagedPermissionRulesOnly |  |
+| class:Tool | 归类为 | WebFetch page read limits: web-fetch subagent about 48,000 characters; direct WebFetch first 100,000 |  |
+| class:Tool | 归类为 | SendFeedback draft queue: 10 drafts across sessions, 30-day expiry; transcript carried only when Send transcript stays yes |  |
+| class:Session | 归类为 | Cross-host resume: move the session JSONL file, or capture results as application state for a fresh session |  |
+| class:AgentSDK | 归类为 | TypeScript SDK continue: true resumes the most recent session in the directory on each query() |  |
+| class:Tool | 归类为 | Glob results sorted by modification time, capped at 100 files; null byte in pattern or path returns an error |  |
+| class:Tool | 归类为 | Grep count mode total covers every match even when head_limit or offset truncates listed per-file entries |  |
+| class:MemoryContext | 归类为 | CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook |  |
+| class:Tool | 归类为 | Write read-before-write split: older models always require the read; notebooks and PARTIAL-view files require it on every model |  |
+| class:Capability | 归类为 | Tool search 默认开启；工具定义在被检索前从上下文撤回，仅按需加载 |  |
+| class:Capability | 归类为 | 工具检索按工具名称与描述匹配查询；命名清晰的工具可覆盖更宽请求范围 |  |
+| class:Capability | 归类为 | 工具检索上限：目录最多 10,000 工具，每次默认返回 5 个最相关结果；模型支持范围受文档约束 |  |
+| class:AgentSDK | 归类为 | outputFormat（TS）/ output_format（Python）选项：type 取 json_schema，schema 传入目标结构定义 |  |
+| class:AgentSDK | 归类为 | 设置输出格式后，消息流携带未自定义的 StructuredOutput 工具调用，承载待校验结构化结果 |  |
+| class:AgentSDK | 归类为 | Agent 无法产出符合 schema 的有效 JSON 时进入重试；超过重试上限后返回结构化输出错误 |  |
+| class:Tool | 归类为 | Task/Todo 跟踪工具默认仅在文档列明的模型上可用；其他模型回退到 TodoWrite 开关 |  |
+| class:Tool | 归类为 | 监听助手流中的 TaskCreate 与 TaskUpdate tool_use 块，按任务 ID 维护进度映射并实时展示 |  |
+| class:AgentSDK | 归类为 | include_partial_messages（Python）/ includePartialMessages（TypeScript）置 true 后 SDK 逐块产出部分消息 |  |
+| class:AgentSDK | 归类为 | 每个非空内容块完成时发出 AssistantMessage；文本块与工具调用可分别产生独立消息 |  |
+| class:AgentSDK | 归类为 | 流在消息中途被截断时，回合结束前仍收到 message_stop；中断回合、取消或网络断开均可导致截断 |  |
+| class:AgentSDK | 归类为 | 工具调用增量流式呈现：可跟踪工具启动、输入生成过程与完成时刻 |  |
+| class:AgentSDK | 归类为 | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 |  |
+| class:Capability | 归类为 | -p / --print 标志以非交互方式运行 claude；并非所有 CLI 选项都适用于无头运行 |  |
+| class:Capability | 归类为 | 回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出 |  |
+| class:Capability | 归类为 | 非交互运行结束时不等待后台 MCP 任务；服务器端 MCP 任务与客户端后台工作的退出等待规则分开 |  |
+| class:Capability | 归类为 | SIGTERM 停止 claude -p 时退出码 143；回合中断后留下的会话状态按无头运行规则处理 |  |
+| class:Capability | 归类为 | 会话运行中工作目录被删除时会话继续运行；目录缺失时新回合启动受文档约束 |  |
+| class:Capability | 归类为 | system/init 事件报告模型、工具、MCP 服务器与已加载插件等会话元数据；除非启动被延迟，否则为流中首个事件 |  |
+| class:Capability | 归类为 | 利用 system/init 事件中的插件字段捕获未加载成功的插件；--plugin-dir 目录或归档加载失败时插件条目缺失 |  |
+| class:Capability | 归类为 | --allowedTools 列出无需提示即可使用的工具；Read、Edit 列入后可在对应范围内免审批读写文件 |  |
+| class:PermissionBoundary | 归类为 | --permission-prompts none 用于无人应答审批的定时任务等场景；无人值守运行关闭权限提示的边界 |  |
+| class:CIIntegration | 归类为 | API trigger 为定时任务提供专用 HTTP 端点；携带 bearer token POST 启动新会话并返回会话标识 |  |
+| class:CIIntegration | 归类为 | GitHub trigger 在连接仓库的匹配事件发生时启动新会话；事件之间不复用既有会话 |  |
+| class:CIIntegration | 归类为 | 一次性 schedule 在指定未来时间戳运行单次；区别于周期重复的定时触发 |  |
+| class:CIIntegration | 归类为 | 会话内运行 /schedule 对话式创建定时任务，也可直接传入描述创建周期任务；CLI 与 Web、Desktop 写入同一配置 |  |
+| class:CIIntegration | 归类为 | /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 |  |
+| class:Capability | 归类为 | 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 |  |
+| class:MemoryContext | 归类为 | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 |  |
+| class:MemoryContext | 归类为 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 |  |
+| class:Capability | 归类为 | ANTHROPIC_MODEL：本次启动会话的模型别名或完整模型名 |  |
+| class:Capability | 归类为 | ANTHROPIC_DEFAULT_MODEL：新会话默认起始模型（v2.1.236+） |  |
+| class:ModelService | 归类为 | opusplan 模型别名：计划模式用 Opus，执行阶段切 Sonnet |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MAX_CONTEXT_TOKENS：覆盖当前模型假定的上下文窗口大小 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_AUTO_COMPACT_WINDOW：自动压缩触发窗口（≥100000 tokens） |  |
+| class:AgentSDK | 归类为 | TaskTracker 类：按任务 ID 维护待办映射并重渲染进度摘要 |  |
+| class:AgentSDK | 归类为 | TaskCreateOutput：TaskCreate 结构化输出类型（TypeScript；Python 为同形 dict） |  |
+| class:CIIntegration | 归类为 | 定时任务 GitHub 触发器：Pull request 事件类别与 PR 过滤字段 |  |
+| class:Channel | 归类为 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 |  |
+| class:Session | 归类为 | 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 |  |
+| class:Product | 归类为 | 企业部署选项比较矩阵：Teams/Enterprise、Console、Bedrock、AWS Platform、Agent Platform、Foundry |  |
+| class:Session | 归类为 | VS Code / Desktop Code tab: partial session-save warning points to /compact |  |
+| class:Tool | 归类为 | Self-hosted runner built-in gh api (REST only) for Anthropic-managed git on macOS/Linux without GitHub CLI |  |
+| class:Capability | 归类为 | MCP connector duplicate-call or failure fixed when server switches protocol version |  |
+| class:HookEvent | 归类为 | SessionStart hooks from synced plugins now run in new cloud sessions |  |
+| class:Capability | 归类为 | Remote session images over 8,000 pixels on a side sent as scaled-down copy |  |
+| class:Capability | 归类为 | Claude apps 17-20 attached files no longer deliver only the first 16 |  |
+| class:Capability | 归类为 | Plugin marketplace errors explain plainly why marketplace was ignored or refused |  |
+| class:Capability | 归类为 | Headless MCP startup retries transient first-connect remote server without waiting on slowest server |  |
+| class:Tool | 归类为 | Workflow subagents no longer restart from original prompt when connection stalls mid-response |  |
+| class:PermissionMode | 归类为 | /compact /clear /rewind over a background agent transcript names the target and asks first |  |
+| class:Skill | 归类为 | verify project or user skill runs right before commit except docs-only and tests-only commits |  |
+| class:Capability | 归类为 | Failed API requests: one limit covers a whole model call; default retry sends at most 14 requests |  |
+| class:Capability | 归类为 | --bare connects only command-line MCP servers, sends no system reminders, starts no background tasks |  |
+| class:Capability | 归类为 | Repositories added mid cloud/SDK session load skills, plugins and CLAUDE.md without late directory change |  |
+| class:Channel | 归类为 | Fork a --remote-control or /remote-control session from the Claude app; fork runs as a background session on your computer |  |
+| class:SecurityBoundary | 归类为 | Claude apps gateway accepts request headers up to 256 KiB; fixes 431 for IdP listing many groups |  |
+| class:IntegrationArtifact | 归类为 | OpenTelemetry `assistant_response` event for text sent via SendUserMessage or Cowork message tool |  |
+| class:ModelService | 归类为 | Changed `sonnet` alias on Google Cloud Agent Platform and Foundry to Sonnet 5.5; Foundry `opus` alias to Opus 5.5; Bedrock `sonnet` stays Sonnet 4.5 |  |
+| class:ModelService | 归类为 | Microsoft Foundry default model changed to Sonnet 5.5: deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL |  |
+| class:Capability | 归类为 | `--model default` and Default pick move to an older model when unavailable; in auto mode only to a model auto mode accepts |  |
+| class:ModelService | 归类为 | Gateway built-in model list: Sonnet 5.5 replaces Sonnet 4.5 as second model; Desktop starts on it where policy allows no Opus 4.6 |  |
+| class:PermissionBoundary | 归类为 | `computer-use` reserved skill name on Macs with computer use on: own skill/command of that name stops loading; startup notice says to rename it |  |
+| class:IntegrationArtifact | 归类为 | Default OpenTelemetry service.name for desktop Code tab sessions changed to claude-code-desktop; update filters or set OTEL_SERVICE_NAME |  |
+| class:Tool | 归类为 | Terminal /feedback drafts open on Not now; separate rows send report alone or with transcript |  |
+| class:Capability | 归类为 | /schedule, permission prompts and /loop cloud offer say "cloud scheduled task" instead of routine or cloud schedule; /routines still works |  |
+| class:Capability | 归类为 | Model switches from mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new one |  |
+| class:Session | 归类为 | Windows: stability fix for some company PCs where Claude Code could exit with no output shortly after start |  |
+| class:PermissionBoundary | 归类为 | /permissions refuses a rule that would be skipped at next start, such as rm -rf with no tool name, and shows the reason |  |
+| class:Capability | 归类为 | Linux: Ctrl+V message names the package to install (wl-clipboard or xclip) when images can't be read from the clipboard |  |
+| class:Capability | 归类为 | Improved memory use at startup with MCP servers that list many tools |  |
+| class:Capability | 归类为 | [VSCode] Faster panel open and long sessions, long-reply streaming, and diagnostics reading in very large workspaces |  |
+| class:Capability | 归类为 | Channel Server instructions context string（MCP Server 构造器 instructions） |  |
+| class:Capability | 归类为 | Channel notification order: queued events processed in order; busy-turn notifications delivered as a group |  |
+| class:SecurityBoundary | 归类为 | Channel notification silent-drop boundary: no acknowledgement; unloaded or policy-blocked events dropped without server-side error |  |
+| class:Channel | 归类为 | Channel one-way vs two-way direction: one-way forwards alerts/webhooks/monitoring events; two-way chat bridge exposes a reply tool |  |
+| class:Tool | 归类为 | `claude plugin init <name>` (alias `new`): scaffold a plugin under ~/.claude/skills/<name>/ with optional component starters |  |
+| class:Plugin | 归类为 | `claude plugin uninstall` (alias remove/rm): --keep-data preserves persistent data dir; --prune removes unused auto-installed dependencies |  |
+| class:Plugin | 归类为 | `plugin enable` / `plugin disable`: scope auto-detected local→project→user; already in goal state returns already_in_goal_state; dependencies enabled together; disable fails when required by another plugin or org-synced |  |
+| class:Plugin | 归类为 | `plugin restore-set-aside <plugin>@<marketplace>` (v2.1.321+): restore or discard options/secrets set aside when an org replaced a same-name marketplace; requires full qualified ID |  |
+| class:Surface | 归类为 | Claude in Chrome extension: browser automation in CLI/VS Code; shares login state; visible live window; login/CAPTCHA pauses for manual handling; tied tab group; browser feature and support/availability restrictions |  |
+| class:PermissionBoundary | 归类为 | Computer use control level by app category: browsers and trading platforms view only; terminals and IDEs click only; most other apps full access |  |
+| class:SecurityBoundary | 归类为 | Cloud network secret: API key/token stored on a cloud environment; agent proxy attaches it to listed-host requests after leaving the session VM; absent on self-hosted; GitHub requests authenticated by the GitHub proxy; values not viewable after save |  |
+| class:Session | 归类为 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets |  |
+| class:Surface | 归类为 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval |  |
+| class:Tool | 归类为 | NotebookEdit refuses invalid save when a cell type changes |  |
+| class:Tool | 归类为 | @-mentioned text file over read limit reports size and read path |  |
+| class:AgentSDK | 归类为 | Google Agent Development Kit (ADK) |  |
+| class:ClientSDK | 归类为 | Google GenAI SDK · Python (`google-genai`) |  |
+| class:ClientSDK | 归类为 | Google GenAI SDK · TypeScript (`@google/genai`) |  |
+| class:ClientSDK | 归类为 | Google GenAI SDK · Go (`google.golang.org/genai`) |  |
+| class:ClientSDK | 归类为 | Google GenAI SDK · Java (`com.google.genai:google-genai`) |  |
+| class:ClientSDK | 归类为 | Google GenAI SDK · C# (`Google.GenAI`) |  |
+| class:Surface | 归类为 | Google AI Studio (ai.dev) |  |
+| class:Product | 归类为 | Gemini App |  |
+| class:Product | 归类为 | NotebookLM |  |
+| class:Product | 归类为 | Google Antigravity (App / CLI / IDE / SDK) |  |
+| class:Protocol | 归类为 | Agent Client Protocol (ACP, JSON-RPC over stdio) |  |
+| class:Surface | 归类为 | Gemini Code Assist agent mode (VS Code) |  |
+| class:Channel | 归类为 | Vertex AI / Gemini Enterprise Agent Platform |  |
+| class:Capability | 归类为 | Artifact 会话可同时监视最多 10 个已发布制品的重发布（原上限 5） |  |
+| class:Capability | 归类为 | Claude apps 网关 SIGTERM 前放行在途请求最多 25 秒（CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS） |  |
+| class:PermissionBoundary | 归类为 | sandbox.excludedCommands 通配规则须匹配复合 Bash 命令的每一段，而非整命令豁免 |  |
+| class:Session | 归类为 | headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 |  |
+| class:SecurityBoundary | 归类为 | MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 |  |
+| class:HookEvent | 归类为 | Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 |  |
+| class:Capability | 归类为 | 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 |  |
+| class:SecurityBoundary | 归类为 | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 |  |
+| class:Capability | 归类为 | installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 |  |
+| class:Capability | 归类为 | 压缩转圈计时从压缩开始启动，并随摘要流式输出统计 token，替代百分比条 |  |
+| class:Capability | 归类为 | 终端提示建议连续 20 次未使用后减少出现频率，再次使用即恢复 |  |
+| class:Capability | 归类为 | keybindings.json 拼错修饰键（如 ctl+k）在调试日志告警并提示修正，不再静默接受 |  |
+| class:Capability | 归类为 | 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 |  |
+| class:Product | 归类为 | ChatGPT 消费级应用（Web / 桌面 / 移动） |  |
+| class:Product | 归类为 | ChatGPT Business（原 Team）团队工作区 |  |
+| class:Product | 归类为 | ChatGPT Enterprise 企业工作区 |  |
+| class:APISurface | 归类为 | OpenAI Assistants API (v2) |  |
+| class:APISurface | 归类为 | OpenAI Realtime API（实时语音 WebSocket/WebRTC） |  |
+| class:ClientSDK | 归类为 | OpenAI Python API library (`openai`) |  |
+| class:ClientSDK | 归类为 | OpenAI TypeScript / JavaScript API library (`openai`) |  |
+| class:Capability | 归类为 | Agents SDK · Handoffs（代理任务委派） |  |
+| class:Capability | 归类为 | Agents SDK · Guardrails（输入/输出护栏） |  |
+| class:Session | 归类为 | Agents SDK · Sessions（会话持久记忆层） |  |
+| class:Capability | 归类为 | Agents SDK · Tracing（内置追踪与可观测性） |  |
+| class:Tool | 归类为 | Agents SDK · Function Tools（函数工具与 Schema 校验） |  |
+| class:ModelService | 归类为 | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） |  |
+| class:Capability | 归类为 | Remote Control macOS 空闲睡眠中断回合修复 |  |
+| class:Capability | 归类为 | Windows 管道/重定向输入 Raw mode 不支持退出修复 |  |
+| class:Capability | 归类为 | SDK 高优先级消息不打断后台 WebFetch/WebSearch |  |
+| class:Capability | 归类为 | 云/遥控文件上传超时、网络错误与 502/503/504 单次重试 |  |
+| class:Capability | 归类为 | 远端大文件磁盘流式发送与超限拒绝并标注上限 |  |
+| class:Capability | 归类为 | 子代理视图发送即时消息时运行命令转入后台 |  |
+| class:Capability | 归类为 | 外部编辑器 Ctrl+G 打开到光标所在行 |  |
+| class:Capability | 归类为 | 输出样式选择器打开当前样式且数字键不再选样式 |  |
+| class:Capability | 归类为 | 全屏列表滚动条稳定并带上下箭头可点击滚动 |  |
+| class:Capability | 归类为 | Hooks 详情屏收尾文案改为 this hook |  |
+| class:Capability | 归类为 | 模型回退提示与自动压缩报错标注 1M→200K 窗口收缩 |  |
+| class:Capability | 归类为 | SDK/-p 重复发送已连接 MCP 启用请求响应更快 |  |
+| class:Capability | 归类为 | 大量技能/插件命令下斜杠命令按词前缀匹配建议 |  |
+| class:Capability | 归类为 | 插件安装拒绝 npm 来源中的 git 仓库或目录 |  |
+| class:Capability | 归类为 | 列表屏各行详情在名称后对齐为同一列 |  |
+| class:Capability | 归类为 | 列表溢出行改为 ↑ N more / ↓ N more 标签 |  |
+| class:Capability | 归类为 | /hooks 打开按事件分组的单一钩子列表 |  |
+| class:Capability | 归类为 | 主题选择器改为终端内滚动列表且数字键不选主题 |  |
+| class:Capability | 归类为 | /exit 清理 worktree 在停止服务器与 Shell 之后执行 |  |
+| class:Capability | 归类为 | claude-api 技能托管代理示例使用受限网络环境 |  |
+| class:Capability | 归类为 | /ultrareview 与 claude ultrareview 输出移除浏览器链接 |  |
+| class:Capability | 归类为 | Windows 后台代理信任记录大小写不匹配被拒修复 |  |
+| class:Capability | 归类为 | -p 配合 fork 子代理时 Agent 调用在前台运行 |  |
+| class:Capability | 归类为 | 插件/市场 SSH 安装更新尊重 GIT_SSH 与 core.sshCommand |  |
+| class:Capability | 归类为 | 托管设置文件不可读时告警并在无策略下启动 |  |
+| class:Capability | 归类为 | 压缩后云会话拒绝已读/已发布制品的后续更新修复 |  |
+| class:Capability | 归类为 | 插件 enable/disable 全 id 改动正确作用于自身设置项 |  |
+| class:Capability | 归类为 | 脱敏日志与转录不再泄露 URL 密码中的 @ |  |
+| class:Capability | 归类为 | worktree 与 /teleport 抓取的 SSH 口令/新主机提示快速失败 |  |
+| class:Capability | 归类为 | SDK/-p 会话中途关闭 MCP 服务器后其工具不再可用 |  |
+| class:Capability | 归类为 | -p 后台子代理权限请求进入提示工具而非自动拒绝 |  |
+| class:Capability | 归类为 | 云会话 /remote-env 只读取账户最新 20 个环境修复 |  |
+| class:Capability | 归类为 | Remote Control 消息到达即标已读与退出排队消息丢失修复 |  |
+| class:Capability | 归类为 | 插件 id 仅以 . - @ 或大小写不同碰撞时拒绝安装 |  |
+| class:Capability | 归类为 | .claude/settings.local.json allow 规则在 git 仓库外不再被搁置 |  |
+| class:Capability | 归类为 | 评测运行脚手架与报告生成不穿过输出文件软/硬链接 |  |
+| class:Capability | 归类为 | 评测平均分单独标记 max_tokens 截断响应 |  |
+| class:Capability | 归类为 | 回复中的 &nbsp; 不再在终端显示为字面文本 |  |
+| class:Capability | 归类为 | 非全屏长会话中途短暂冻结在 /clear 或 /compact 后复现修复 |  |
+| class:Capability | 归类为 | 目标为设备的已批准 Edit 经 IDE diff 不再被丢弃 |  |
+| class:Capability | 归类为 | 流式持续失败的重试与非流式回退共享请求重试预算 |  |
+| class:Capability | 归类为 | 市场 git 地址拒绝原因以直白错误说明而非企业策略引用 |  |
+| class:Capability | 归类为 | 最高 Max 计划不再被建议 /upgrade，指向 /usage-credits |  |
+| class:Capability | 归类为 | Explore 子代理继承会话中无法识别的模型 ID |  |
+| class:Capability | 归类为 | 自节奏 /loop 状态更新与停止结果作为可见文本输出 |  |
+| class:Capability | 归类为 | 桌面应用创建的 git worktree 启动的 UltraReview 上传工作树修复 |  |
+| class:Capability | 归类为 | 用量限制等待状态与倒计时在提示下合并为一个区块 |  |
+| class:Capability | 归类为 | Chrome 工具缺前缀的未找到错误指明应调用的工具名 |  |
+| class:Capability | 归类为 | Monitor 事件行展示事件打印内容而非重复描述 |  |
+| class:Capability | 归类为 | marketplace add 同名不同来源替换时说明如何撤销 |  |
+| class:Capability | 归类为 | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 |  |
+| class:Capability | 归类为 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 |  |
+| class:ModelService | 归类为 | Qwen3 Open-Weight Model Series |  |
+| class:ModelService | 归类为 | Qwen-VL Multimodal Model Family |  |
+| class:AgentSDK | 归类为 | Qwen-Agent Framework |  |
+| class:ClientSDK | 归类为 | DashScope Python SDK (`dashscope`) |  |
+| class:ClientSDK | 归类为 | DashScope Java SDK (`com.alibaba.dashscope`) |  |
+| class:Surface | 归类为 | Qwen Chat Web App (chat.qwen.ai) |  |
+| class:RepositoryArtifact | 归类为 | QwenLM/Qwen3 GitHub Repository |  |
+| class:Capability | 归类为 | Claude apps gateway: mantle upstream provider added for the Amazon Bedrock Mantle endpoint |  |
+| class:Capability | 归类为 | OpenTelemetry: MCP tool, WebFetch and WebSearch outputs attach to the tool.output span event when OTEL_LOG_TOOL_CONTENT=1 |  |
+| class:Capability | 归类为 | stream-json system/init plugin_errors: a path field names the directory that failed to load for --plugin-dir load failures |  |
+| class:Surface | 归类为 | /artifacts filter tabs sit beside the title with one-word labels All, Mine, Shared, reusing the /config and /plugin tab bar |  |
+| class:PermissionBoundary | 归类为 | Artifact publish refuses network-share paths (\\host\share or /net automount) unless on a mapped network drive added with --add-dir |  |
+| class:Capability | 归类为 | --agents accepts a path to a JSON file (with -p) alongside inline JSON, and allows an empty prompt |  |
+| class:Capability | 归类为 | Large CLAUDE.md startup notice counts instruction files together, so many mid-sized files and @-imports are caught |  |
+| class:SecurityBoundary | 归类为 | Auto-memory loading neutralizes invisible characters and tags imitating Claude Code markup in MEMORY.md and recalled notes before they reach the model |  |
+| class:PermissionBoundary | 归类为 | claude remote-control asks for workspace trust on the terminal in an untrusted folder instead of exiting |  |
+| class:Capability | 归类为 | Artifact pages: Claude writes its design plan into the page instead of the reply, and reuses the existing item name as the page title |  |
+| class:Capability | 归类为 | Artifact tool asks for the right chat/project link, artifact link or content when given a claude.ai chat or project link, an artifact from a chat, or an artifact id |  |
+| class:PermissionBoundary | 归类为 | /fast on in a non-interactive session reports the organization disabled it under a managed fast-mode policy instead of turning it off after showing on |  |
+| class:Capability | 归类为 | Claude Desktop session error hints suggest slash commands such as /usage-credits instead of CLI flags unavailable there |  |
+| class:PermissionBoundary | 归类为 | Artifact tool no longer asks to approve an update it would refuse because the session had not read the latest version |  |
+| class:HookEvent | 归类为 | Stop prompt hooks no longer resend their whole prompt on every conversation block; repeat blocks name the condition with a 500-character label |  |
+| class:PermissionBoundary | 归类为 | Bash permission checks cover commands that loop over or assign certain special shell variables; these commands now ask for permission |  |
+| class:Capability | 归类为 | Background commands under mild memory pressure are no longer stopped after 30 idle minutes; they stop only at critically low memory, with the reason in the debug log |  |
+| class:Session | 归类为 | stream-json startup: the first turn no longer waits up to 2s for MCP servers deferred by tool search; their tools arrive on a later turn |  |
+| class:Capability | 归类为 | Artifact publishing stops a publish built on an older version before it is sent; the newer page is to be merged |  |
+| class:Capability | 归类为 | Long-session responsiveness: hook progress and sub-agent activity no longer re-process the whole conversation on every update |  |
+| class:Capability | 归类为 | Startup skips a redundant validation of built-in model data on every launch |  |
+| class:Surface | 归类为 | Interface no longer draws twice after returning from an external editor (Ctrl+G) outside fullscreen mode |  |
+| class:Surface | 归类为 | The /diff panel opens fully rendered in one step instead of first showing a loading state |  |
+| class:Capability | 归类为 | Prompt suggestion filtering keeps mixed-script and single-word Japanese, Chinese and Korean text; meta or evaluative text is dropped as for English |  |
+| class:Capability | 归类为 | Skill tool Unknown-skill error names the plugin skill's full name when a bare name matches exactly one plugin skill |  |
+| class:CIIntegration | 归类为 | /ultrareview --post posts the PR comment directly when findings arrive and prints the comment link, instead of starting a second cloud session to post it |  |
+| class:Capability | 归类为 | /bug and /feedback description field shows the cursor when the terminal's native cursor is enabled |  |
+| class:Capability | 归类为 | First-party sessions with telemetry disabled: an alwaysLoad MCP server that connects mid-conversation is usable next turn without a tool-search round trip |  |
+| class:Capability | 归类为 | Prompt caching for a --system-prompt containing a __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ line: text above it caches globally, as the SDK array form already does |  |
+| class:PermissionBoundary | 归类为 | Startup refusal names the configured credential, where it is set, and how to remove it when managed settings require sign-in alongside an API key, token or apiKeyHelper |  |
+| class:Skill | 归类为 | MCP server skills appear as `server:skill` in the `/` menu; other skills keep their names |  |
+| class:Capability | 归类为 | "Always deliver" prompt for held messages arriving from other sessions |  |
+| class:Surface | 归类为 | Footer line persists while a flagged message keeps the session on a different model until `/model` picks one |  |
+| class:SecurityBoundary | 归类为 | Self-hosted runner OAuth token prefix also accepts `oat02-` alongside `oat01-`; proxy rules and scrubbers must match both |  |
+| class:PermissionMode | 归类为 | Plan mode on desktop Code tab and VS Code asks for approval instead of refusing when no auto-mode safety check can judge a command |  |
+| class:Capability | 归类为 | `claude plugin marketplace add` on Windows waits and retries when another program (e.g. antivirus) briefly holds downloaded files |  |
+| class:Capability | 归类为 | Computer use consumes less context until Claude actually uses it |  |
+| class:Capability | 归类为 | `/context` output shortened in fullscreen; legend names its unit once to avoid scrolling off a short window |  |
+| class:Capability | 归类为 | `/usage` peak memory and speed improved on machines with many recent sessions |  |
+| class:PermissionBoundary | 归类为 | `/permissions` refuses a rule that would be skipped at next start (e.g. `rm -rf` with no tool name) and shows the reason |  |
+| class:Capability | 归类为 | Code Mode resume tells Claude up front that earlier script variables are gone |  |
+| class:Capability | 归类为 | Code Mode confirms before discarding worktree changes, reads artifact files before publishing, and updates an existing artifact instead of creating a second one |  |
+| class:Capability | 归类为 | Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could lead to wrong calls |  |
+| class:Capability | 归类为 | Linux Ctrl+V message names the package to install (`wl-clipboard` or `xclip`) when images cannot be read from the clipboard |  |
+| class:Capability | 归类为 | Long conversations behind a proxy/gateway with a request size limit no longer fail every message and `/compact` with 413 |  |
+| class:Capability | 归类为 | Glob speed improved on Windows folders with 6+ CPUs: folders walked in parallel; a time-limited search lists what it found |  |
+| class:Capability | 归类为 | Memory use improved when resuming a long conversation |  |
+| class:Capability | 归类为 | Startup memory reduced with MCP servers that list many tools |  |
+| class:Capability | 归类为 | Memory use improved at conversation start for `claude -p` and SDK-hosted sessions |  |
+| class:Capability | 归类为 | VS Code Claude panel open time, long-reply streaming, and large-workspace diagnostic reading speed improved |  |
+| class:Capability | 归类为 | Commands and one-line output opened in a plain text tab now wrap |  |
+| class:HookEvent | 归类为 | Added a PreSkillShellCommand hook event that can refuse a skill or command’s inline shell commands as it loads; on 2.1.331 and older, a settings file naming it opens a dialog at start |  |
+| class:Surface | 归类为 | Added a footer line that stays while a flagged message has your session on a different model, until you pick one with /model |  |
+| class:HookEvent | 归类为 | Added an OpenTelemetry assistant_response event for text Claude sends through SendUserMessage or Cowork’s message tool, when response logging is on |  |
+| class:Capability | 归类为 | Added a warning in VS Code and Desktop’s Code tab when part of a session couldn’t be saved, saying how to save it with /compact |  |
+| class:Capability | 归类为 | [VSCode] Added a warning when restoring a conversation with /rewind in the side bar stops a self-paced /loop |  |
+| class:PermissionMode | 归类为 | Changed terminal and VS Code sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Agent Platform and Foundry to start in auto mode if no mode is set; set disableAutoMode to \"disable\" to stop it |  |
+| class:ModelService | 归类为 | Changed sonnet and background requests on Google Cloud’s Agent Platform to read VERTEX_REGION_CLAUDE_5_5_SONNET; with only the 4_5 variable set they go to CLOUD_ML_REGION or us-east5 |  |
+| class:PermissionMode | 归类为 | Changed --model default and a Default pick to move to an older model when that model isn’t available, instead of stopping with an error; in auto mode, only to a model auto mode accepts |  |
+| class:Capability | 归类为 | Changed SDK and claude -p mid-turn messages to count as the user’s where feature flags aren’t fetched, as on clouds or with telemetry off, from Opus 4.8 on; mark relayed text isSynthetic: true |  |
+| class:HookEvent | 归类为 | Changed OpenTelemetry tool_input to show only the length of text sent through SendUserMessage or Cowork’s message tool, unless response logging is on (OTEL_LOG_ASSISTANT_RESPONSES=1) |  |
+| class:Capability | 归类为 | Self-hosted runner: Changed CLAUDE_CODE_OAUTH_TOKEN: its prefix can now end in oat02- as well as oat01-. Update proxy rules and log scrubbers that match oat01-, and mask the whole value |  |
+| class:Capability | 归类为 | Changed claude self-hosted-runner setup with no arguments on macOS and Linux to ask for the environment key in the terminal before Claude starts, and to hide it as you paste |  |
+| class:Capability | 归类为 | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore default, side-request, alias and subagent model ids not starting with claude in your own settings beside a gateway address |  |
+| class:PermissionMode | 归类为 | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore a CLAUDE_CODE_AUTO_COMPACT_WINDOW under 200K in your own settings beside a gateway address; use /autocompact instead |  |
+| class:Capability | 归类为 | Changed PgUp and Home to go to No on destructive questions, such as /clear from an agent’s view |  |
+| class:Capability | 归类为 | Changed the hint a mod’s PromptHint hook receives to leave out the hint for selected text when the fullscreen footer has a label on its right |  |
+| class:Plugin | 归类为 | Improved claude plugin marketplace add on Windows to wait and try again in some cases when another program, such as a virus scanner, briefly holds the downloaded files |  |
+| class:Capability | 归类为 | Improved /context: shorter output in fullscreen, so the total is less likely to scroll off in a short window, and the legend names its unit once |  |
+| class:Capability | 归类为 | Fixed claude auth login reporting Login successful. when a claude.ai login could not be saved: it now exits 1 and says what to check, such as a leftover lock file or a full disk |  |
+| class:Capability | 归类为 | Fixed Read, @-mentions and compaction hanging on a named pipe that nothing writes to, such as a .env mounted by a locked secrets manager; the read now fails after 20 seconds |  |
+| class:Capability | 归类为 | Fixed a freeze and context overflow when a hook blocks or fails during a turn, or after /compact, with a very large log; text over about 50,000 characters is now shortened |  |
+| class:Session | 归类为 | Fixed CLAUDE.md and rules files being sent to the model a second time, in most cases, after a session moves into a worktree under .claude/worktrees with EnterWorktree or is resumed there |  |
+| class:Session | 归类为 | Fixed resuming a session and /stats freezing for seconds when a transcript holds many damaged lines |  |
+| class:Capability | 归类为 | Fixed a family name such as sonnet in --fallback-model being dropped when availableModels allows only an older version of it |  |
+| class:Session | 归类为 | Fixed keys lagging for seconds while /stats reads large session transcripts, also after the dialog is closed, and with debug logging on while a language server floods its stderr |  |
+| class:Capability | 归类为 | Fixed a session failing when the cloud refused its default model and an availableModels list that isn’t enforced named neither it nor an older model of that family |  |
+| class:ModelService | 归类为 | Fixed opus failing on Bedrock, Google Cloud’s Agent Platform and Foundry behind a gateway that refuses a model in its own words: it now steps down to an older model that answers |  |
+| class:ModelService | 归类为 | Fixed the start-up model upgrade offer on Bedrock and Google Cloud’s Agent Platform naming a model that your availableModels list leaves out |  |
+| class:ModelService | 归类为 | Fixed Foundry sessions leaving a model family when an admin’s list blocks the version sonnet, opus or haiku points to: they now use its newest allowed version under a built-in or mapped name |  |
+| class:ModelService | 归类为 | Fixed the sonnet alias on Bedrock Mantle resolving to Haiku 4.5: it now means Sonnet 5, not Sonnet 5.5, and an account without Sonnet 5 gets an error, so enable it first |  |
+| class:Plugin | 归类为 | Fixed temp_* folders piling up in ~/.claude/plugins/cache when a downloaded plugin couldn’t be copied into place |  |
+| class:Capability | 归类为 | Fixed --effort being ignored when starting an interactive session with --environment while CLAUDE_CODE_EFFORT_LEVEL is set to the same level |  |
+| class:Plugin | 归类为 | Fixed the plugin “not cached” error pointing to /plugin instead of /reload-plugins, the command that reloads plugins |  |
+| class:Capability | 归类为 | Fixed self-hosted runner sessions failing their first clone under Anthropic-managed git when the machine’s git config has an includeIf \"gitdir:\" or (git 2.44 to 2.46) \"onbranch:\" section |  |
+| class:Capability | 归类为 | Self-hosted runner: Fixed --configure-git sometimes reporting a hung git --version as a git that isn’t on PATH |  |
+| class:Capability | 归类为 | Fixed Code Mode not telling Claude when a slow command moved to the background and left its script with empty output, or of the time limit on background commands in claude -p and the Agent SDK |  |
+| class:Capability | 归类为 | Fixed Code Mode sessions in the Agent SDK and claude -p sometimes losing Claude’s last reply on resume after being stopped while a script was running |  |
+| class:Capability | 归类为 | Fixed unbinding a chord in keybindings.json still leaving its first key waiting for a second when it was spelled meta and bound as alt, or the reverse |  |
+| class:Tool | 归类为 | Fixed OpenTelemetry reporting a failed mcp_server_connection event at each start for a built-in server that isn’t turned on for the account |  |
+| class:Tool | 归类为 | Fixed /mcp reconnect all and /mcp disable all counting a built-in server that isn’t turned on for the account |  |
+| class:Capability | 归类为 | Fixed interrupting a turn while a mod’s turn.step hook was waiting showing “user-cancel” as an error instead of “Interrupted” |  |
+| class:Capability | 归类为 | Fixed ~/.claude.json being reported as corrupted when another session was in the middle of saving it |  |
+| class:Surface | 归类为 | [VSCode] Fixed the model picker’s arrow keys starting from the wrong row right after it opens, and screen readers not announcing its highlighted model when opened with /model or the command menu |  |
+| class:Surface | 归类为 | [VSCode] Fixed spinnerVerbs from Claude Code user and managed settings being ignored |  |
+| class:Surface | 归类为 | [VSCode] Fixed /model completed with Tab sometimes switching the model, and closing the model picker right away when nothing is running |  |
+| class:Surface | 归类为 | Fixed replies that start with phrases like “You’ve used” or “You’ve hit your” showing as a red usage limit error |  |
+| class:Surface | 归类为 | [VSCode] Fixed a question that ended in an error showing “Something went wrong” when its stored result had no text |  |
+| class:Surface | 归类为 | [VSCode] Fixed a session rename that cannot be saved reverting silently, and screen readers not hearing a session’s status, which session is open or which groups are collapsed |  |
+| class:Surface | 归类为 | [VSCode] Fixed the diff view’s “Copy deleted line” and “Copy changed line” copying a different line than they name, and a double-click near the bottom copying unasked |  |
+| class:MemoryFile | 归类为 | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation |  |
+| class:Capability | 归类为 | CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS 工作流并发代理上限环境变量（1–256） |  |
+| class:Capability | 归类为 | claude mcp serve 工具调用每 30 秒发送进度更新，避免空闲超时中止静默长命令 |  |
+| class:PermissionBoundary | 归类为 | 本地会话同时监视发布 Artifact 的上限由 5 提升到 10 |  |
+| class:Surface | 归类为 | SSH 与未识别终端键盘支持：回应 kitty 键盘查询的终端获得 Shift+Enter 与 Ctrl+Shift 快捷键 |  |
+| class:Product | 归类为 | Markdown 发布为 Artifact 时渲染为样式文档页（标题页眉、文档排版、代码高亮） |  |
+| class:Capability | 归类为 | /autofix-pr：gh pr view 失败时显示 gh 原生错误（登录、SAML、限流）而非通用退出码 |  |
+| class:Capability | 归类为 | /autofix-pr：说明 GitHub webhook 无法为 PR 设置投递的原因（如未关联 GitHub 账号） |  |
+| class:Capability | 归类为 | macOS 系统文件事件服务饱和时，会话外设置文件变更监听回退为轮询 |  |
+| class:Capability | 归类为 | MCP 服务器紧凑循环发送 list_changed 通知导致的持续高 CPU 与重复工具列表请求修复 |  |
+| class:Capability | 归类为 | 重复自动压缩失败后上下文极限再压缩可续跑，避免 Prompt is too long 中断 |  |
+| class:Capability | 归类为 | Hook 持续无结束输出导致冻结与内存失控的修复 |  |
+| class:Capability | 归类为 | SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 |  |
+| class:Capability | 归类为 | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 |  |
+| class:Product | 归类为 | Gemini CLI client application (packages/cli) |  |
+| class:Product | 归类为 | Gemini CLI local core service (packages/core) |  |
+| class:Tool | 归类为 | Gemini CLI read_file tool |  |
+| class:Tool | 归类为 | Gemini CLI write_file tool |  |
+| class:Tool | 归类为 | Gemini CLI run_shell_command tool |  |
+| class:Tool | 归类为 | Gemini CLI web_fetch tool |  |
+| class:Tool | 归类为 | Gemini CLI google_web_search tool |  |
+| class:Tool | 归类为 | Gemini CLI save_memory tool |  |
+| class:MemoryFile | 归类为 | GEMINI.md project context file |  |
+| class:Session | 归类为 | Gemini CLI checkpointing (session save/resume) |  |
+| class:PermissionBoundary | 归类为 | Gemini CLI Trusted Folders policy |  |
+| class:Capability | 归类为 | Gemini CLI headless / scripting mode |  |
+| class:Capability | 归类为 | Gemini CLI telemetry |  |
+| class:ModelService | 归类为 | Nano Banana image generation/editing family |  |
+| class:ModelService | 归类为 | Gemini Embedding model family |  |
+| class:ModelService | 归类为 | Gemini Robotics ER embodied reasoning model |  |
+| class:ModelService | 归类为 | Gemini Deep Research agentic model |  |
+| class:ModelService | 归类为 | Antigravity managed agent model |  |
+| class:ModelService | 归类为 | Gemini Live API audio model family |  |
+| class:ModelService | 归类为 | Gemini TTS text-to-speech model family |  |
+| class:Surface | 归类为 | Google Cloud Shell surface for Gemini CLI |  |
+| class:ModelService | 归类为 | OpenAI GPT-5 Model Series |  |
+| class:ModelService | 归类为 | OpenAI Embedding Model Service |  |
+| class:ModelService | 归类为 | OpenAI Image Generation Model Service (DALL·E family) |  |
+| class:Product | 归类为 | OpenAI Agents SDK · Sandbox Agents |  |
+| class:Capability | 归类为 | Agents SDK · Realtime Agents（实时语音代理） |  |
+| class:Capability | 归类为 | Agents SDK · Voice Pipeline（语音管线） |  |
+| class:Capability | 归类为 | Agents SDK · Human in the Loop（人工介入） |  |
+| class:Tool | 归类为 | Agents SDK · MCP Server Tool Calling |  |
+| class:Capability | 归类为 | Agents SDK · Streaming（流式中间输出） |  |
+| class:Plugin | 归类为 | Manage plugins rows show installed plugin version |  |
+| class:Capability | 归类为 | Tap-mode dictation stops when prompt is sent |  |
+| class:SecurityBoundary | 归类为 | Dictation stops and reports reason on edit, panel cover, or audio/recorder loss |  |
+| class:PermissionBoundary | 归类为 | 自托管环境公开 Beta 仅限 Team/Enterprise 计划且默认关闭；在组织自有基础设施上执行云会话 |  |
+| class:SecurityBoundary | 归类为 | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 |  |
+| class:PermissionBoundary | 归类为 | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 |  |
+| class:ModelService | 归类为 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) |  |
+| class:ModelService | 归类为 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| class:ModelService | 归类为 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) |  |
+| class:Surface | 归类为 | Alibaba Cloud Model Studio (Bailian) Console |  |
+| class:ClientSDK | 归类为 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) |  |
+| class:AgentSDK | 归类为 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| class:Tool | 归类为 | MCP malformed task handle fixed when server task ID exceeds 128 characters |  |
+| class:Tool | 归类为 | Web search no longer fails on empty or duplicated allowed/blocked domain list |  |
+| class:Surface | 归类为 | VS Code queued messages and attached files no longer reopen in reverse order |  |
+| class:Capability | 归类为 | 跨会话 held message 增加 Always deliver 提示（2.1.332） |  |
+| class:Session | 归类为 | 恢复会话早期消息未加载时 VS Code/Desktop Code tab 提示（2.1.332） |  |
+| class:ModelService | 归类为 | Microsoft Foundry 默认模型改为 Sonnet 5.5（2.1.332） |  |
+| class:PermissionBoundary | 归类为 | Foundry 退役模型（Sonnet 4/Opus 4/4.1）降级止步与钉选告警（2.1.332） |  |
+| class:Capability | 归类为 | 桌面 Code tab 会话默认 OTel service.name 改为 claude-code-desktop（2.1.332） |  |
+| class:PermissionBoundary | 归类为 | 计划模式无自动模式安全判定时改为请求审批而非拒绝（2.1.332） |  |
+| class:Tool | 归类为 | /feedback 草稿终端打开为 Not now，报告与 transcript 分行发送（2.1.332） |  |
+| class:Capability | 归类为 | tap-mode 语音口述空闲超时放宽至 60 秒无词 / 10 分钟（2.1.332） |  |
+| class:Capability | 归类为 | 口述在发送提示、编辑、面板遮挡或连接中断时停止并说明原因（2.1.332） |  |
+| class:Capability | 归类为 | /schedule、权限提示与 /loop 云端offer 改称 cloud scheduled task（2.1.332） |  |
+| class:Capability | 归类为 | 手机应用或 claude.ai 切换模型时保留上一模型已存 effort 级别（2.1.332） |  |
+| class:Capability | 归类为 | awsCredentialExport 改为 10 分钟超时，不再无限等待（2.1.332） |  |
+| class:Capability | 归类为 | 部分公司 PC 上 Claude Code 启动后无输出退出的稳定性修复（2.1.332） |  |
+| class:Session | 归类为 | 压缩摘要超输出上限时三次截断后最后一次请求更短摘要（2.1.332） |  |
+| class:HookEvent | 归类为 | 权限规则或 Hook 条件多个通配符匹配长命令时的冻结修复（2.1.332） |  |
+| class:HookEvent | 归类为 | Hook 无结束输出导致的冻结与内存失控修复（2.1.332） |  |
+| class:Capability | 归类为 | 本地 MCP 服务器标准输出泛滥时终端冻结与忽略 Ctrl+C 修复（2.1.332） |  |
+| class:Capability | 归类为 | 提示或管道输入中 @ 后超长无断字符串导致的冻结修复（2.1.332） |  |
+| class:Session | 归类为 | 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） |  |
+| class:Channel | 归类为 | Remote Control 会话等待对话框或 MCP 队列时不再误报运行中（2.1.332） |  |
+| class:Capability | 归类为 | 用量限额重置后 Remote Control、IDE 与 SDK 客户端不再误报已达上限（2.1.332） |  |
+| class:Capability | 归类为 | 权限提示被拒绝后未运行的工具调用不再计入 claude.ai 摘要完成数（2.1.332） |  |
+| class:Tool | 归类为 | Linux Bash 经符号链接读取文件后 diff 不再把未改动链接显示为已编辑（2.1.332） |  |
+| class:Capability | 归类为 | 停止的后台代理有未读子代理报告时 Ctrl+C 新开回合、双击不退出修复（2.1.332） |  |
+| class:Capability | 归类为 | /install-github-app 按 Esc 返回后不再重复勾选工作流（2.1.332） |  |
+| class:Capability | 归类为 | 超过 10,000 字符的口述文本不再丢失（2.1.332） |  |
+| class:Capability | 归类为 | 非流式重试收到破损响应或被中断时不再报原始 JSON Parse / aborted 错误（2.1.332） |  |
+| class:Capability | 归类为 | macOS 允许应用或窗口在前时 Esc 不再中断 computer use 动作（2.1.332） |  |
+| class:Capability | 归类为 | 全屏选中文本时页脚右侧标签换行错位导致复制错行修复（2.1.332） |  |
+| class:Session | 归类为 | headless 与云会话不再把前台分叉的 Agent 调用在分叉开始瞬间记为完成（2.1.332） |  |
+| class:Capability | 归类为 | Remote Control 会话进程重启后本地 MCP 服务器不再看到新会话 ID（2.1.332） |  |
+| class:Session | 归类为 | 订阅者仍远低于周限额时不再跳过空闲压缩（2.1.332） |  |
+| class:Tool | 归类为 | NotebookEdit 单元格类型变更导致无效笔记本时拒绝保存（2.1.332） |  |
+| class:Tool | 归类为 | 任务 ID 复用、删除任务重现与 TaskGet 列出已完成任务的修复（2.1.332） |  |
+| class:Capability | 归类为 | 全屏 Ctrl+R 历史选择器同时间戳提示的陈旧重复行修复（2.1.332） |  |
+| class:Capability | 归类为 | Code Mode 工具输入含超 4,096 项列表或超大 typed array 时跳过并冻结修复（2.1.332） |  |
+| class:Session | 归类为 | Code Mode 命令期间输入消息并在回复前按 Esc，消息不再遗留未答（2.1.332） |  |
+| class:Capability | 归类为 | Code Mode 有时在已停止命令上等待数分钟的修复（2.1.332） |  |
+| class:Capability | 归类为 | 后台脚本输出到达后 Code Mode 斜杠命令内联 Shell 命令不再不执行（2.1.332） |  |
+| class:Channel | 归类为 | Remote Control 桌面/VS Code 托管会话在 /compact 运行期间不再显示空闲（2.1.332） |  |
+| class:Session | 归类为 | 桌面应用后台任务报告后会话有时丢失 needs-input 状态修复（2.1.332） |  |
+| class:Tool | 归类为 | Grep -o 末尾无换行空匹配、多行空行与非 Unix 行号错误修复（2.1.332） |  |
+| class:Session | 归类为 | 空会话转入后台偶尔报 “Couldn’t load transcript from file” 的修复（2.1.332） |  |
+| class:Tool | 归类为 | 大型或慢速 git 仓库中 Bash 等待文件 diff 时 Esc 不再阻塞下一条消息（2.1.332） |  |
+| class:Capability | 归类为 | 粘贴的链接与图片文件名相对路径延迟出现并吞掉紧随回车的修复（2.1.332） |  |
+| class:Session | 归类为 | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） |  |
+| class:IntegrationArtifact | 归类为 | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） |  |
+| class:Capability | 归类为 | Desktop session keeps needs-input status after a background task report |  |
+| class:Capability | 归类为 | VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes |  |
+| class:Skill | 归类为 | Tap-mode dictation stops on send, edit, panel cover, or recorder loss |  |
+| class:HookEvent | 归类为 | Hook without end output: freeze and runaway memory use fixed |  |
+| class:Tool | 归类为 | SSE MCP servers hang or refuse tool calls after stream cut and reconnect |  |
+| class:Channel | 归类为 | Remote Control no longer shows a waiting session as running |  |
+| class:Surface | 归类为 | Fullscreen footer right-hand label wrap no longer moves copied text under another row |  |
+| class:Tool | 归类为 | @-mentioned file over first 2,000 lines no longer silently dropped |  |
+| class:Session | 归类为 | Empty session moved to background no longer fails transcript load |  |
+| class:Tool | 归类为 | Pasted image path no longer appears late and swallows an Enter keypress |  |
+| class:Tool | 归类为 | WebSearch empty or duplicate allow/block domain list no longer raises API error |  |
+| class:Capability | 归类为 | 2.1.331 Auto mode no longer refuses a call to stop a /loop |  |
+| class:PluginSkill | 归类为 | 2.1.331 Interrupted or failed plugin update leaves no partial plugin folder |  |
+| class:Tool | 归类为 | 2.1.331 Notebook read tolerates null output or error output without traceback |  |
+| class:Session | 归类为 | 2.1.331 Rewind does not delete files after a failed restore |  |
+| class:SecurityBoundary | 归类为 | 2.1.331 FAT32/exFAT drive plugin writes no longer ask permission on every session |  |
+| class:HookEvent | 归类为 | 2.1.332 PreToolUse hook ask reason no longer duplicated for forked skill |  |
+| class:Session | 归类为 | VS Code and Desktop Code tab show a notice when a resumed session's earlier messages were not loaded, matching the terminal notice |  |
+| class:Capability | 归类为 | computer use on macOS follows newer safety rules; some actions are refused and typing can be slower |  |
+| class:Capability | 归类为 | VS Code voice dictation stops by itself after 60 seconds without recognized speech or 10 minutes, up from 15 seconds and 2 minutes, so the microphone can stay on longer |  |
+| class:Capability | 归类为 | VS Code voice dictation stops, and reports why, when the microphone stops sending audio or the panel stays hidden |  |
+| class:Capability | 归类为 | /schedule, permission prompts and /loop cloud offer say cloud scheduled task instead of routine or cloud schedule; /routines still works |  |
+| class:Capability | 归类为 | model switches from the Claude mobile app or claude.ai keep the effort level saved for the previous model when none is saved for the new model |  |
+| class:ModelService | 归类为 | awsCredentialExport times out after 10 minutes instead of waiting forever |  |
+| class:PermissionBoundary | 归类为 | Windows stability fix on some company PCs where Claude Code could exit with no output shortly after start |  |
+| class:PermissionMode | 归类为 | /permissions refuses a rule that would be skipped at the next start, such as rm -rf with no tool name, and shows the reason |  |
+| class:Capability | 归类为 | Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls |  |
+| class:Product | 归类为 | Remote Control no longer shows a desktop app, VS Code or Agent SDK session as running while it waits on a dialog or an MCP server's question |  |
+| class:Product | 归类为 | a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset |  |
+| class:Capability | 归类为 | fixed idle compaction being skipped for subscribers still well under their weekly limit |  |
+| class:Session | 归类为 | moving an empty session to the background no longer fails with Couldn't load transcript from file |  |
+| class:Product | 归类为 | VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened |  |
+| class:ModelService | 归类为 | Gemini 2.5 Pro model family |  |
+| class:ModelService | 归类为 | Gemini 2.5 Flash model family |  |
+| class:ModelService | 归类为 | Gemini 2.5 Flash-Lite model family |  |
+| class:AgentSDK | 归类为 | ADK Runner (agent run orchestration) |  |
+| class:AgentSDK | 归类为 | ADK Session Service (session state) |  |
+| class:Capability | 归类为 | Prompt or piped input holding an @ followed by a very long unbroken string no longer freezes |  |
+| class:ModelService | 归类为 | Foundry sessions blocked from an admin-listed model version fall back to the newest allowed version under a built-in or mapped name |  |
+| class:ModelService | 归类为 | Bedrock Mantle sonnet alias resolves to Sonnet 5 rather than Haiku 4.5; missing Sonnet 5 surfaces an enablement error |  |
+| class:PermissionBoundary | 归类为 | Esc for an allowed app popup stops macOS computer use instead of reaching the prompt |  |
+| class:ModelService | 归类为 | OpenAI o3 Reasoning Model Series |  |
+| class:ModelService | 归类为 | OpenAI o4-mini Reasoning Model |  |
+| class:ModelService | 归类为 | OpenAI gpt-oss Open-Weight Reasoning Models |  |
+| class:RepositoryArtifact | 归类为 | openai/codex 官方代码仓库 |  |
+| class:SecurityBoundary | 归类为 | Codex CLI 本地执行与外发数据边界 |  |
+| class:Capability | 归类为 | 云端会话与 /remote-env 只读取账号最新 20 个环境的修复 |  |
+| class:Capability | 归类为 | 插件安装按 . - @ 与大小写归一化识别 ID 冲突并拒绝安装 |  |
+| class:Capability | 归类为 | Explore 子代理在代理不识别模型 ID 时继承当前会话模型 |  |
+| class:Capability | 归类为 | marketplace add 同名不同源替换提示与撤销说明 |  |
+| class:Capability | 归类为 | 恢复含无完整 Hook 列表的 Stop hook 摘要 transcript 的崩溃修复 |  |
+| class:Capability | 归类为 | /desktop 打开 Claude Desktop 失败时给出原因与后续操作 |  |
+| class:Capability | 归类为 | 网关登录登出同时结束宣告令牌可撤销的网关会话 |  |
+| class:Capability | 归类为 | 账号环境列表云端可见范围边界：环境选择以账号已同步环境为准 |  |
+| class:Capability | 归类为 | 组织关闭 Skills 后已同步 claude.ai 技能移入可恢复回收站 |  |
+| class:Capability | 归类为 | /login /upgrade /extra-usage 不再丢弃会话早先 thinking 内容 |  |
+| class:Capability | 归类为 | 仓库 .git 目录移走后长会话不再重建占位 .git/info/exclude |  |
+| class:Capability | 归类为 | Shell 模式下开头输入的 ! 不再被吞掉 |  |
+| class:Capability | 归类为 | macOS 拖拽截图经第二路径读取的符号链接解析误判修复 |  |
+| class:Capability | 归类为 | 仓库设置指定的内存目录位于工作目录外时不加载、不召回、不索引 |  |
+| class:Capability | 归类为 | 最终流回复缺少 token 用量或模型 ID 时子代理结果仍正常交付 |  |
+| class:Capability | 归类为 | 上下文计量与自动压缩不再把 advisor 工具回合按两倍上下文计 |  |
+| class:Capability | 归类为 | scheduled_tasks.json 复制到其他目录后计划任务不再在错误会话运行 |  |
+| class:Capability | 归类为 | /install-github-app 的 SSO SAML 阻断不再误报为管理员权限不足 |  |
+| class:Capability | 归类为 | 读取/发布 Artifact 后不再误建议 frontend-design 插件 |  |
+| class:Capability | 归类为 | 制品数据库更新可删除单个字段而不必重写整条文档 |  |
+| class:Capability | 归类为 | 连接在到达 claude.ai 后断开的制品发布安全重发，不产生重复版本 |  |
+| class:Capability | 归类为 | /autofix-pr 说明 GitHub webhook 无法建立的具体原因 |  |
+| class:Capability | 归类为 | OTEL_LOG_RAW_API_BODIES 文件以 index.jsonl 与 request_body_id/message.id 关联 |  |
+| class:Capability | 归类为 | 网关登录限流错误说明触发的限制与需调整的设置 |  |
+| class:Capability | 归类为 | Claude 账号登录同时请求 claude.ai 插件访问授权 |  |
+| class:Capability | 归类为 | Linux 沙箱命令未启动后残留 .git/config.lock 不再阻断后续 git 操作 |  |
+| class:Capability | 归类为 | macOS 文件事件饱和时设置文件外部变更回退轮询检测 |  |
+| class:Capability | 归类为 | 恢复的 -p 会话工具全部来自 MCP 时不再报 defer_loading 错误 |  |
+| class:Capability | 归类为 | 大 diff 与长 transcript 终端渲染更快、卡顿帧更少 |  |
+| class:Capability | 归类为 | Hook 运行时 spinner 显示耗时，Esc 可取消等待 SessionStart 钩子的提示 |  |
+| class:Capability | 归类为 | 动态工作流遇到用量限制暂停，额度恢复后自动继续受影响代理 |  |
+| class:Capability | 归类为 | 网络抖动导致 Remote Control 初始化失败时少留空 claude.ai 会话 |  |
+| class:Capability | 归类为 | worktree 隔离子代理首次读文件不再二次加载项目 CLAUDE.md 及其导入 |  |
+| class:Capability | 归类为 | 后台任务等待审批时不再被显示为已完成 |  |
+| class:Capability | 归类为 | 全屏下点击折叠行词间空白只选中行、不展开 |  |
+| class:Capability | 归类为 | 超长文件名附件不再无法送达云端会话 |  |
+| class:Capability | 归类为 | 发送快捷键把技能自身 shell 命令转入后台而非结束命令 |  |
+| class:Capability | 归类为 | 域名安全检查被限流时 WebFetch 错误提示模型不要循环重试 |  |
+| class:Capability | 归类为 | 插件安装拒绝 git 仓库或文件夹作为 npm 来源，依赖仅取自 registry 包 |  |
+| class:Capability | 归类为 | claude-api 技能的 Managed Agents 示例创建限制网络的环境 |  |
+| class:Capability | 归类为 | 制品读取结果说明页面可访问者与所有者 Share 菜单能力 |  |
+| class:Capability | 归类为 | 已有编辑权限的共享制品就地更新，不再另发副本 |  |
+| class:Capability | 归类为 | 后台代理等待自身后台任务时不再误报无活跃后台工作 |  |
+| class:Capability | 归类为 | /schedule 保存例程提示时保留消息角色 |  |
+| class:Capability | 归类为 | 非交互会话 fast mode 受组织托管策略关闭时明确提示 |  |
+| class:Capability | 归类为 | Cowork / claude.ai 云端会话读取队友制品不再误判为网络关闭 |  |
+| class:Capability | 归类为 | 无独立 git 仓库的插件/市场目录不再取外层仓库版本 |  |
+| class:Capability | 归类为 | 替非当前用户撰写的文档/消息面向目标受众并在回复顶部标明 |  |
+| class:Capability | 归类为 | Qwen Function Calling Tool-Calling Capability |  |
+| class:RepositoryArtifact | 归类为 | QwenLM/Qwen-Agent 官方仓库 |  |
+| class:CodingAgent | 归类为 | Qwen Code CLI（开源编程代理终端） |  |
+| class:APISurface | 归类为 | DashScope OpenAI-Compatible Chat Completions Endpoint |  |
+| class:Surface | 归类为 | 2.1.331 Short-terminal folder trust prompt: fewer rows and launch prompt keeps path visible |  |
+| class:Surface | 归类为 | 2.1.331 VS Code long-chat responsiveness: typing, large writes, permission prompts and send freeze reduced |  |
+| class:Surface | 归类为 | 2.1.331 VS Code chat start, history open and restart recovery faster on slow or antivirus-scanned disks |  |
+| class:Surface | 归类为 | 2.1.331 VS Code reopened-conversation diffs appear faster; non-working diff menu entries removed |  |
+| class:Surface | 归类为 | 2.1.331 VS Code /bug fullscreen keeps Yes and No answers visible behind a long report in short windows |  |
+| class:PermissionBoundary | 归类为 | 2.1.331 Team pooled group budget: Ask-your-admin limit request no longer raises own limit or falsely reports sent |  |
+| class:Surface | 归类为 | 2.1.331 VS Code fixes: raw selected-code tags, Manual mode flash, slash menu highlight, sign-in image, Accept/Reject blink |  |
+| class:Capability | 归类为 | 2.1.331 Voice dictation reports connection lost or unable to connect instead of no-speech-recognized |  |
+| class:Surface | 归类为 | 2.1.331 VS Code layout fixes: wide tables/long paths, error close button, Add MCP form, plugin pictures theme |  |
+| class:Session | 归类为 | 2.1.331 VS Code Rewind dialog: later prompts and message box no longer cover it; focus does not jump Never mind to Rewind |  |
+| class:Tool | 归类为 | 2.1.331 @ menu shows search-pending state; large-workspace partial search reports it instead of No files found |  |
+| class:Session | 归类为 | 2.1.331 VS Code message queued behind a queued /clear is no longer lost |  |
+| class:Surface | 归类为 | 2.1.331 VS Code shortcuts Ctrl+1/Alt+1/Ctrl+Space no longer answer an open dialog and trigger Rewind restore or branch switch |  |
+| class:Tool | 归类为 | 2.1.331 VS Code selected lines no longer stay attached to the next message after the file tab closes |  |
+| class:Tool | 归类为 | 2.1.331 VS Code Alt+K @app.ts#5-10 line range sends selected lines, not whole file or first 2,000 lines |  |
+| class:Surface | 归类为 | 2.1.331 VS Code quick double click no longer presses a late-appearing button/row or starts a second compaction |  |
+| class:SecurityBoundary | 归类为 | 2.1.331 Proposed diffs no longer show or save garbled non-ASCII text when files.encoding is not UTF-8 |  |
+| class:SecurityBoundary | 归类为 | 2.1.331 Approved edits/writes save right-to-left marks as real characters, not literal U+200F escapes on Hebrew/Arabic/Persian lines |  |
+| class:Capability | 归类为 | 2.1.330 Recurring scheduled tasks and /loop run up to 30 days instead of 7 while their session keeps running; pre-release tasks keep 7-day end |  |
+| class:Session | 归类为 | 2.1.330 Rewind no longer restores an older file version when queued prompts or stacked skills run together after a file-changing turn |  |
+| class:Capability | 归类为 | 2.1.330 /stats counts new activity in the local time zone instead of UTC days |  |
+| class:CIIntegration | 归类为 | 2.1.330 Self-hosted runner: tool calls behind a permission prompt no longer vanish with no result when a new runner takes over, telemetry off |  |
+| class:CIIntegration | 归类为 | 2.1.330 Self-hosted runner: a 403 such as an IP allowlist is logged with the server reason first, not as a bad secret or token |  |
+| class:Surface | 归类为 | 2.1.330 VS Code holding Enter on /rewind or double-click Remove/Delete no longer removes a memory, MCP server or plugin marketplace without confirmation |  |
+| class:Tool | 归类为 | 2.1.330 VS Code whole-line selections count one fewer in the selection chip, @-mentions and reported range; file links keep the last range line |  |
+| class:Surface | 归类为 | 2.1.330 VS Code dialogs no longer close and lose typed text when a selection is dragged past their edge |  |
+| class:Tool | 归类为 | 2.1.330 VS Code advisor calls no longer show Unsupported content type |  |
+| class:Surface | 归类为 | 2.1.330 VS Code Edit Notebook Cell long lines, narrow-panel permission rules, question card marks and post-trust menu chat shift fixed |  |
+| class:Capability | 归类为 | 2.1.331 Code Mode 终端会话支持 Bedrock、Agent Platform、Foundry 与 AWS Claude Platform |  |
+| class:Capability | 归类为 | 网关 OIDC groups_jsonpath 从对象列表匹配项读取用户组 |  |
+| class:Capability | 归类为 | tap-mode 口述 15 秒无词或 2 分钟上限自动停止提示 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION 请求代理后端未压缩响应 |  |
+| class:Capability | 归类为 | CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME 按主机名转交 IdP 登录 |  |
+| class:Capability | 归类为 | llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段 |  |
+| class:Capability | 归类为 | 插件清单 optionalDependencies：依赖插件可独立禁用或卸载 |  |
+| class:Capability | 归类为 | 无头定时运行首分钟 PushNotification 误报终端活跃修复 |  |
+| class:Capability | 归类为 | /install-github-app 无仓库跳过步骤与 Esc 返回重复勾选工作流修复 |  |
+| class:Capability | 归类为 | VS Code 笔记本单元格菜单 Add Cell to Chat 附带输出或错误 |  |
+| class:PermissionBoundary | 归类为 | Enterprise Admin Console 托管组织登录后应用组织设置 |  |
+| class:Capability | 归类为 | easel 内置 Mod：按需与 MCP 指标结果绘制图表 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_FULL_SIGN_IN_LINK=1 打印完整登录链接 |  |
+| class:Capability | 归类为 | 自托管 runner --start-dir / SELF_HOSTED_RUNNER_START_DIR 指定起始目录 |  |
+| class:Capability | 归类为 | 云端与 runner 会话：插件市场仓库不属于会话允许范围时给出提示 |  |
+| class:Capability | 归类为 | plugin install --json 结果新增 commandPrinted 与 commandFailed 字段 |  |
+| class:Capability | 归类为 | runner /metrics：工单发出到注册耗时 order_to_registered_seconds |  |
+| class:Capability | 归类为 | runner /metrics：工单发出到首个会话耗时 order_to_first_session_seconds |  |
+| class:Session | 归类为 | 超长会话压缩后冻结数分钟修复 |  |
+| class:Capability | 归类为 | WebFetch 部分页面冻结数分钟或返回空结果修复 |  |
+| class:Capability | 归类为 | ExitWorktree 与退出对话框不再删除其他会话正在使用的 worktree |  |
+| class:PermissionBoundary | 归类为 | 多进程并发保存用户设置不再丢失变更 |  |
+| class:Session | 归类为 | --continue/--resume 最后消息时间戳缺失或非法时打开空会话修复 |  |
+| class:Capability | 归类为 | MCP 工具输入 schema 过多导致 JSON schema 非法与会话文件膨胀修复 |  |
+| class:Capability | 归类为 | @提及未附加 claude.ai 连接器与插件服务器 MCP 资源修复 |  |
+| class:Capability | 归类为 | 子代理声明的 MCP 服务器在其一结束即被关闭修复 |  |
+| class:Capability | 归类为 | Chrome 短暂断连后保持未连接状态修复 |  |
+| class:Session | 归类为 | 循环/定时任务与会话保持运行时最长 30 天生命周期 |  |
+| class:Capability | 归类为 | /stats 按本地时区而非 UTC 统计新活动 |  |
+| class:Capability | 归类为 | Grep 模式含换行且未开 multiline 时报无匹配改为报告被拒模式 |  |
+| class:Capability | 归类为 | 带 BOM 的 Jupyter 笔记本被 Read/NotebookEdit 判为非法 JSON 修复 |  |
+| class:Session | 归类为 | 运行中的 Monitor 直到结束前保留早前对话于内存 |  |
+| class:Capability | 归类为 | VS Code /fork 在最后一条回复之后分叉会话 |  |
+| class:Capability | 归类为 | 口述文本超过 10,000 字符不再丢失 |  |
+| class:Plugin | 归类为 | 插件下载失败时 ~/.claude/plugins/cache 临时目录不再堆积 |  |
+| class:Session | 归类为 | Code Mode 慢命令转后台且脚本空输出、后台命令时限可见性 |  |
+| class:Capability | 归类为 | 停止含未读子代理报告的后台代理时 Ctrl+C 不再误开新回合 |  |
+| class:Capability | 归类为 | MCP 提示词/资源刷新的瞬时错误不再清空服务器斜杠命令与资源 |  |
+| class:Capability | 归类为 | 回合异步上下文外发出的 OTel 日志事件补回交互 span 追踪上下文 |  |
+| class:MemoryFile | 归类为 | 记忆文件 frontmatter 值在内联 # 处不再被静默截断 |  |
+| class:Capability | 归类为 | 多条累计 message_delta 帧的会话成本与 token 遥测不再重复计数 |  |
+| class:Capability | 归类为 | advisor 思考期间不再误报 check your network 网络警告 |  |
+| class:HookEvent | 归类为 | Hook stdout JSON 未过 schema 校验时 exit code 2 按文档阻塞 |  |
+| class:CIIntegration | 归类为 | 无合并基准的仓库 UltraReview 改为评审全部已跟踪文件 |  |
+| class:Capability | 归类为 | shell-config 路径为目录时 claude update / doctor 与 /status 诊断不再静默挂起 |  |
+| class:Capability | 归类为 | 长会话 OAuth 令牌轮换后功能标志不再陈旧 |  |
+| class:Plugin | 归类为 | --settings CLI 标志启用的插件不再加载失败（v2.1.181 回归） |  |
+| class:Surface | 归类为 | agent-view 会话中 /install-github-app 与 /mcp 设置菜单仅在无终端后台会话被拒 |  |
+| class:Tool | 归类为 | Windows PowerShell 5.1 的 > 与 >> 不再写出其他工具无法按 UTF-8 读取的 UTF-16LE 文件 |  |
+| class:Session | 归类为 | 后台守护进程关闭时不再删除继任者的控制套接字 |  |
+| class:Session | 归类为 | ← 或 /background 停放且空闲的后台会话不再无限期保留守护进程与工作进程 |  |
+| class:Session | 归类为 | 后台服务空闲后已完成后台会话可经 claude rm 或代理视图移除 |  |
+| class:Session | 归类为 | 非 Git 文件夹派发的后台会话可从代理视图删除 |  |
+| class:Session | 归类为 | 会话存储存在不可读文件夹时，重开停止的后台会话不再丢失已保存对话 |  |
+| class:Channel | 归类为 | 未显式启用 Remote Control 的会话不再触发 session ready 推送通知 |  |
+| class:PermissionBoundary | 归类为 | claude rc 在主目录的工作区信任错误说明信任从不保存并建议项目目录运行 |  |
+| class:HookEvent | 归类为 | 单段 dir/** 的 hook if 条件只匹配 <cwd>/dir；任意深度用 **/dir/** |  |
+| class:PermissionBoundary | 归类为 | 使用 -m/--magic-file 或 -f/--files-from 的 file 命令需权限而非自动按只读放行 |  |
+| class:Capability | 归类为 | 陈旧连接错误后关闭保活连接池，重试打开全新套接字 |  |
+| class:HookEvent | 归类为 | 会话作为 fork 启动时 SessionStart hook 报告 source 为 fork 而非 resume |  |
+| class:PermissionBoundary | 归类为 | Approvals 策略与 GitHub 分支规则交互：required reviews、CODEOWNERS、merge queue 与放宽策略的权限 |  |
+| class:CIIntegration | 归类为 | Claude Approvals 排障流程：检查未出现、线程解决后仍不通过、策略文件被拒与分类器无答案 |  |
+| class:IntegrationArtifact | 归类为 | Claude apps 网关 AWS 参考架构：内部 ALB、ECS Fargate/EKS、ECR、私有子网 RDS PostgreSQL、Secrets Manager 与 Bedrock IAM 角色 |  |
+| class:IntegrationArtifact | 归类为 | Claude apps 网关 Google Cloud 参考架构：Cloud Run（linux/amd64）、Artifact Registry、Cloud SQL PostgreSQL、服务账号 IAM 与 Private Services Access |  |
+| class:Capability | 归类为 | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 |  |
+| class:PermissionBoundary | 归类为 | Auto mode 服务端分类器资格：网关透传 beta 头与 safeguards、保留 safeguard_results；不可用时关闭服务端分类器请求 |  |
+| class:ModelService | 归类为 | Claude Models on Google Cloud（Anthropic managed）：经 Google Cloud 项目访问的托管 Claude API，ADC/服务账号、roles/claude.user、workspace ID 与 Marketplace 计费 |  |
+| class:CIIntegration | 归类为 | Code Review 排障：check-run 标题进度、跳过/超时/预算拒绝、缺失内联 findings 与 REVIEW.md/仓库设置问题 |  |
+| class:CodingAgent | 归类为 | PR Steward 未启动排障：draft/fork/bot/无写权限/禁用标记/并发 watch、Manual 或 Off 设置与排除账号、评论原因分类及 auto-fix 不可用 |  |
+| class:Capability | 归类为 | 安装与登录排障诊断：网络连通性、PATH、冲突安装、目录权限与二进制可执行性；安装脚本返回 HTML 错误类别 |  |
+| class:Capability | 归类为 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 |  |
+| class:HookEvent | 归类为 | PreSkillShellCommand hook event (2.1.332) |  |
+| class:Session | 归类为 | ~/.claude.json concurrent save corruption false report (2.1.332) |  |
+| class:Tool | 归类为 | @-mentioned file over 2,000 lines size notice (2.1.332) |  |
+| class:IntegrationArtifact | 归类为 | Standalone Claude Design README loaded-files list preserved (2.1.332) |  |
+| class:Session | 归类为 | Paused Code Mode workflow resume waits on background work (2.1.332) |  |
+| class:AgentSDK | 归类为 | Code Mode subagent stalled after script over 10 minutes (2.1.332) |  |
+| class:Surface | 归类为 | VS Code background command/agent/workflow/monitor finish idle notice (2.1.332) |  |
+| class:Surface | 归类为 | VS Code spinnerVerbs user and managed settings honored (2.1.332) |  |
+| class:SecurityBoundary | 归类为 | VS Code NTFS fork, memory save and project output style fix (2.1.332) |  |
+| class:HookEvent | 归类为 | /ide auto-connect and subagent clear/compact/rewind question Yes-first order (2.1.331) |  |
+| class:HookEvent | 归类为 | Stop and SubagentStop hooks wait for transcript last reply (2.1.331) |  |
+| class:PermissionBoundary | 归类为 | Agent(model:*) subagent model permission rule follow-up message block (2.1.331) |  |
+| class:HookEvent | 归类为 | PermissionRequest hooks preserve Skill(name:*) allow rules outside local settings (2.1.331) |  |
+| class:SecurityBoundary | 归类为 | Windows registry non-ASCII managed settings startup refusal fix (2.1.331) |  |
+| class:SecurityBoundary | 归类为 | Sandboxed Bash command start failure on full temp disk (2.1.331) |  |
+| class:PermissionBoundary | 归类为 | Empty or BOM settings.json no invalid-JSON model switch error (2.1.331) |  |
+| class:Plugin | 归类为 | Manage Plugins loads when startup slow or blocked plugin present (2.1.331) |  |
+| class:SecurityBoundary | 归类为 | deniedMcpServers name entry hides only named claude.ai connector (2.1.330) |  |
+| class:ModelService | 归类为 | Model-setting skills keep subagents, forks and compaction on session model (2.1.330) |  |
+| class:CIIntegration | 归类为 | Self-hosted runner spawn-runner hook concurrency per orchestrator (2.1.330) |  |
+| class:CIIntegration | 归类为 | Self-hosted runner Bash skips unneeded file diff in transcript (2.1.330) |  |
+| class:CIIntegration | 归类为 | Checkout hook exit 108 stops session start without other runners (2.1.330) |  |
+| class:HookEvent | 归类为 | Prompt hooks accept haiku/sonnet model aliases in model field (2.1.330) |  |
+| class:Session | 归类为 | Gateway terminal subagent progress summaries written from short notes (2.1.330) |  |
+| class:Channel | 归类为 | claude.ai connectors sharing server URL no longer dropped by name (2.1.330) |  |
+| class:Plugin | 归类为 | Concurrent claude plugin commands no longer drop installed plugins (2.1.330) |  |
+| class:Protocol | 归类为 | Plugin MCP servers listed separately from built-in in /mcp (2.1.330) |  |
+| class:MemoryFile | 归类为 | CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) |  |
+| class:Session | 归类为 | claude daemon logs exits in git repo without log file (2.1.330) |  |
+| class:HookEvent | 归类为 | PreSkillShellCommand hook on 2.1.331 and older opens start dialog when named in settings (2.1.332) |  |
+| class:Capability | 归类为 | Always deliver option added to prompt for held messages from other sessions (2.1.332) |  |
+| class:Surface | 归类为 | Footer line persists while flagged message keeps session on a different model until /model pick (2.1.332) |  |
+| class:Capability | 归类为 | OpenTelemetry assistant_response event for SendUserMessage/Cowork message tool text when logging on (2.1.332) |  |
+| class:Surface | 归类为 | VS Code/Desktop Code tab warns when part of a session could not be saved, with /compact save guidance (2.1.332) |  |
+| class:Surface | 归类为 | Resumed session earlier-messages notice added in VS Code/Desktop Code tab (2.1.332) |  |
+| class:Surface | 归类为 | More proposed-diff close notifications; split copy of answered diff stops diff notifications (2.1.332) |  |
+| class:Plugin | 归类为 | Installed version shown in Manage plugins rows (2.1.332) |  |
+| class:PermissionMode | 归类为 | Bedrock/Mantle/Agent Platform/Foundry sessions start in auto mode if no mode set; disableAutoMode disable stops it (2.1.332) |  |
+| class:ModelService | 归类为 | Microsoft Foundry default model moved to Sonnet 5.5; deploy claude-sonnet-5-5 or set ANTHROPIC_DEFAULT_SONNET_MODEL (2.1.332) |  |
+| class:ModelService | 归类为 | --model default and Default pick step to older unavailable model; auto mode steps only to an available model (2.1.332) |  |
+| class:CIIntegration | 归类为 | Built-in gh api (REST only) for Anthropic-managed git sessions on macOS/Linux without GitHub CLI (2.1.331) |  |
+| class:Protocol | 归类为 | MCP connector tool call no longer runs twice or fails until restart when server changes MCP protocol version (2.1.331) |  |
+| class:HookEvent | 归类为 | SessionStart hooks from synced plugins now run in new cloud sessions (2.1.331) |  |
+| class:HookEvent | 归类为 | N hooks ran summary and debug matched-hooks count exclude internal callbacks (2.1.331) |  |
+| class:Session | 归类为 | Cloud/Remote Control file upload waiting 35 seconds after finishing just past 30-second timeout (2.1.331) |  |
+| class:Skill | 归类为 | Repositories added mid-session in cloud/SDK sessions load skills, plugins and CLAUDE.md after directory change (2.1.331) |  |
+| class:Session | 归类为 | PNG/JPEG/WebP over 8000 pixels per side from remote session sent as scaled-down copy (2.1.331) |  |
+| class:Session | 归类为 | Claude apps messages with 17-20 attached files no longer deliver only first 16 (2.1.331) |  |
+| class:Protocol | 归类为 | Headless session MCP server not marked needing auth after one refused call when later calls succeed (2.1.331) |  |
+| class:Session | 归类为 | Remote Control claude remote-control sessions on macOS no longer stop mid-turn at idle sleep (2.1.331) |  |
+| class:Surface | 归类为 | Windows interactive claude with piped/redirected input reports why Raw mode unsupported and exits; use -p (2.1.331) |  |
+| class:ModelService | 归类为 | Bedrock/Vertex/Mantle availability checks under skip auth send same Authorization header as real requests with repeated ANTHROPIC_CUSTOM_HEADERS (2.1.331) |  |
+| class:Plugin | 归类为 | Plugin marketplace errors state plainly why ignored or refused and what to do (2.1.331) |  |
+| class:Plugin | 归类为 | Plugin listings note uninstalled dependencies; updating retries an unfinished install (2.1.331) |  |
+| class:ModelService | 归类为 | Claude apps gateway error names unavailable model ID rejected by Bedrock; gateway log records sent ID (2.1.331) |  |
+| class:Tool | 归类为 | SDK message with priority now no longer cancels running web fetch or web search; it keeps loading in background (2.1.330) |  |
+| class:Session | 归类为 | Cloud/Remote Control file upload failing on timeout, network error or 502/503/504 retried once (2.1.330) |  |
+| class:Session | 归类为 | Claude notes a temporarily unsendable file can be asked for again in a few minutes (2.1.330) |  |
+| class:Protocol | 归类为 | MCP and other tool permission prompts show tool call between dashed lines matching file edit prompts (2.1.330) |  |
+| class:Protocol | 归类为 | Headless MCP startup retries a remote server whose first connect fails transiently without waiting for slowest server (2.1.330) |  |
+| class:Session | 归类为 | Large files sent from remote session stream from disk instead of memory; over-limit file refused with server limit named (2.1.330) |  |
+| class:Capability | 归类为 | Foreground subagents no longer miss TaskCreate/Get/Update/List and TodoWrite when enabled (2.1.330) |  |
+| class:Session | 归类为 | /compact, /clear, /rewind typed in background agent or teammate transcript name target in dialog before acting (2.1.330) |  |
+| class:Session | 归类为 | Background jobs no longer show done while waiting for approval (2.1.330) |  |
+| class:Session | 归类为 | Commit attribution reminder no longer re-sent inside tool output when model fallback lasts one turn (2.1.330) |  |
+| class:Session | 归类为 | Files with very long names attached to a cloud session now reach it (2.1.330) |  |
+| class:Session | 归类为 | Cloud session creation and /remote-env no longer read only newest 20 of account environments (2.1.330) |  |
+| class:Session | 归类为 | Remote Control marks message read when Claude starts on it; queued message lost on terminal quit arrives next resume (2.1.330) |  |
+| class:Plugin | 归类为 | Plugin install refused when ids differ only in ., -, @ or case; avoids placing into installed plugin cache/data folder (2.1.330) |  |
+| class:HookEvent | 归类为 | Hooks and SDK permission callbacks see missing or outdated plan on ExitPlanMode when plan written in same response (2.1.330) |  |
+| class:SDKImplementation | 归类为 | ADK Python SDK (`google-adk`) |  |
+| class:SDKImplementation | 归类为 | ADK TypeScript SDK (`@google/adk`) |  |
+| class:SDKImplementation | 归类为 | ADK Go SDK (`google.golang.org/adk`) |  |
+| class:SDKImplementation | 归类为 | ADK Java SDK (`com.google.adk:google-adk`) |  |
+| class:Tool | 归类为 | Gemini CLI read_many_files multi-file read tool |  |
+| class:Capability | 归类为 | ADK built-in agent evaluation |  |
+| class:ModelService | 归类为 | Gemini 3 Flash model family |  |
+| class:ModelService | 归类为 | Gemini 3.1 Pro model family |  |
+| class:Session | 归类为 | Repeated auto-compaction failure no longer ends turn on Prompt-is-too-long (2.1.332) |  |
+| class:Protocol | 归类为 | SSE MCP servers recover after event stream cut; no manual reconnect hang (2.1.332) |  |
+| class:Surface | 归类为 | Fullscreen footer right-hand label no longer wraps and shifts selected text (2.1.332) |  |
+| class:Tool | 归类为 | @-mentioned file over 2,000 lines reports size and read guidance instead of being dropped (2.1.332) |  |
+| class:Tool | 归类为 | Grep -o empty-match, multiline empty line and non-UTF-8 line-number fixes (2.1.332) |  |
+| class:Surface | 归类为 | Pasted image-name links/relative paths no longer appear late and swallow Enter (2.1.332) |  |
+| class:Session | 归类为 | VS Code /rewind no longer stuck on Checking code changes when process hung at start (2.1.332) |  |
+| class:Surface | 归类为 | VS Code warns before sending very large selection/attachment; names oversized part (2.1.331) |  |
+| class:Tool | 归类为 | VS Code 'Add Cell to Chat' attaches notebook cell with outputs or error (2.1.331) |  |
+| class:Skill | 归类为 | VS Code 'Fix with Claude Code' quick fix for errors, warnings and failed tests (2.1.331) |  |
+| class:PermissionBoundary | 归类为 | Permission cards show only Yes/No under allowManagedPermissionRulesOnly (2.1.331) |  |
+| class:Surface | 归类为 | @ file menu lists open editor-tab files first, most recently used on top (2.1.331) |  |
+| class:Protocol | 归类为 | MCP tool calls no longer hang up to 30 minutes on malformed local/WebSocket replies (2.1.331) |  |
+| class:Surface | 归类为 | Hold-to-talk dictation no longer stops early or loses words while Code is busy (2.1.331) |  |
+| class:Protocol | 归类为 | Custom API endpoint tool call without name fails cleanly; session continues (2.1.331) |  |
+| class:Tool | 归类为 | @file#10-12 line-range mention attaches selected lines, not the whole file (2.1.331) |  |
+| class:Session | 归类为 | Forked conversation no longer overwrites original plan file; uncopyable plan warns (2.1.331) |  |
+| class:Tool | 归类为 | VS Code /workflows opens the agent map of running workflows (2.1.330) |  |
+| class:PermissionBoundary | 归类为 | claudeCode.escapeStopsClaude setting disables Escape stopping Claude (2.1.330) |  |
+| class:Surface | 归类为 | claudeCode.pinPrompt setting lets message scroll away instead of staying pinned (2.1.330) |  |
+| class:Surface | 归类为 | claudeCode.contextUsageThreshold sets when context indicator shows (2.1.330) |  |
+| class:PermissionBoundary | 归类为 | deniedMcpServers name entry hides only the named connector; URL denies all at URL (2.1.330) |  |
+| class:IntegrationArtifact | 归类为 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) |  |
+| class:Product | 归类为 | UltraReview Team/Enterprise cost confirmation shows remaining monthly spend limit (2.1.330) |  |
+| class:Tool | 归类为 | BOM-saved Jupyter notebooks no longer flagged invalid JSON by Read and NotebookEdit (2.1.330) |  |
+| class:Tool | 归类为 | Read page range no longer shows both halves of a scanned two-page spread on each page (2.1.330) |  |
+| class:Tool | 归类为 | Mermaid diagrams in HTML artifacts keep line breaks and class stereotypes (2.1.330) |  |
+| class:Capability | 归类为 | Agents SDK · Runner（代理运行编排器） |  |
+| class:Tool | 归类为 | OpenAI Web Search Tool（托管网页搜索） |  |
+| class:Tool | 归类为 | OpenAI File Search Tool（向量库文件检索） |  |
+| class:Tool | 归类为 | OpenAI Code Interpreter Tool（沙箱代码执行） |  |
+| class:Tool | 归类为 | OpenAI Computer Use Tool（计算机操作代理工具） |  |
+| class:Session | 归类为 | Responses API · conversationId（服务端对话资源） |  |
+| class:Session | 归类为 | Responses API · previousResponseId（响应链续接原语） |  |
+| class:RepositoryArtifact | 归类为 | openai/openai-agents-python 官方代码仓库 |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH`：OTel 内容属性最大长度（含截断标记） |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS`：待导出 OTel span 刷写超时（毫秒） |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS`：动态 OTel 请求头刷新防抖间隔（毫秒） |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS`：退出时 OTel 导出器收尾超时（毫秒） |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_PLUGIN_DIR_WATCH`：Mod 文件变更后是否自动重载开关 |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_SUBAGENT_HISTORY`：`/tasks` 重开已结束子代理历史行开关 |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`：主对话外请求（子代理等）提示缓存 TTL（`5m`/`1h`） |  |
+| class:Capability | 归类为 | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`：指标与事件属性是否包含账号 UUID 开关 |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_BG_TASKS_REPORT_RUNNING`：非交互会话每回合结束向宿主报告空闲状态开关 |  |
+| class:Capability | 归类为 | Runner：Anthropic 托管 Git 拒绝插件自身仓库时提示插件名与处理方式（2.1.330） |  |
+| class:RepositoryArtifact | 归类为 | QwenLM/qwen-code Official GitHub Repository |  |
+| class:ModelService | 归类为 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) |  |
+| class:RepositoryArtifact | 归类为 | QwenLM/Qwen3-Coder Official GitHub Repository |  |
+| class:PermissionBoundary | 归类为 | Approved file-path rule escapes gitignore pattern characters so it matches the literal path |  |
+| class:MemoryFile | 归类为 | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project |  |
+| class:Surface | 归类为 | VS Code Slash commands 对话框：展示每个 Skill 的来源、token 估算与开关状态，可点击切换 |  |
+| class:Capability | 归类为 | VS Code 粘贴文本标记：超过 800 字符或含 2 个以上换行的粘贴内容被标记，便于 Claude 区分粘贴与手工输入 |  |
+| class:Capability | 归类为 | VS Code “Open in New Tab” 在当前编辑器组旁打开 Claude，而不是排在最后一个编辑器组之后 |  |
+| class:Capability | 归类为 | VS Code Python 扩展挂起激活时，Claude Code 60 秒后在无 Python 环境下启动，不再永久阻塞 |  |
+| class:PermissionBoundary | 归类为 | VS Code 计划审批卡片在可用时首选项为 “Yes, and use auto mode”，与终端一致 |  |
+| class:Capability | 归类为 | VS Code 会话列表在归档或取消归档后，方向键导航不再中断 |  |
+| class:Capability | 归类为 | VS Code 重新打开会话后，粘贴标记行不再残留在用户自己的消息中 |  |
+| class:Capability | 归类为 | Claude Code on the web：Admin Routines 开关归入 Admin settings → Capabilities → Remote sessions，管理页提供链接 |  |
+| class:Capability | 归类为 | 云会话内 GitHub Enterprise Server 仓库的 gh 与 GitHub API 调用约八小时后失败；令牌现在自动续期 |  |
+| class:Capability | 归类为 | 已存在会话的定时 Routine 在计划运行前一刻被编辑时，不再沿用旧提示与旧名称运行 |  |
+| class:SecurityBoundary | 归类为 | 云会话记录中指向工作目录之外的文件链接不再加载空白文件卡片，改为禁用并说明原因 |  |
+| class:PermissionBoundary | 归类为 | 自动模式下，过期未应答或被新消息取代的审批提示不再被记为用户拒绝，工具调用可重试 |  |
+| class:Capability | 归类为 | Claude App 中查看云会话时，Claude 把留给用户的文件保存到应用可打开的位置 |  |
+| class:Capability | 归类为 | 组织管理员关闭 GitHub 后，自托管环境启动会话不再显示空仓库选择器 |  |
+| class:Channel | 归类为 | Slack：访客加入或最后一名访客离开时，在频道内给出 Restrict / Channel only guest 设置下响应方式变化的提示 |  |
+| class:Channel | 归类为 | 此前在加入 Enterprise Grid 前连接的 Slack 工作区中，定时 Routine 静默失败；该问题已修复 |  |
+| class:Channel | 归类为 | Slack 文件扫描短时故障不再要求重新上传文件；现在重试扫描，并在扫描器不可用时告知 |  |
+| class:Channel | 归类为 | Slack 回复中以 +、- 或 * 开头的项目符号不再渲染为空 bullet 加嵌套项；字符保留为单一 bullet |  |
+| class:Channel | 归类为 | 云环境安装脚本失败的 Slack 通知不再是泛化的“mention me to retry”；现在命名脚本并要求先修复 |  |
+| class:Capability | 归类为 | /tasks 视图纳入定时任务、/loop 唤醒、会话目标与会话分叉 |  |
+| class:Capability | 归类为 | /mcp 服务器页 “Server message” 行展示远程 HTTP MCP 的 JSON-RPC 拒绝错误 |  |
+| class:Capability | 归类为 | /status “Marketplace auto-update” 行列出无自动更新的托管市场及原因 |  |
+| class:Capability | 归类为 | Code Mode 允许在 OTel 事件与指标开启时启用；代码每次工具调用发送事件，tracing 仍关闭 |  |
+| class:HookEvent | 归类为 | 托管设置中 Hooks 加载失败时，对话与 Claude Desktop 等非交互宿主给出警告 |  |
+| class:Capability | 归类为 | 自托管 runner：同一 owner/name 的第二主机名克隆归入 _repos/clones/<host>/ 目录 |  |
+| class:Capability | 归类为 | /tasks 头部与页脚后台计数合并为一个数字，覆盖 Shell、Monitor、MCP 调用、代理、工作流与定时任务 |  |
+| class:HookEvent | 归类为 | Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DEBUG_LOG_LEVEL 调试日志级别环境变量 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DROP_UNAVAILABLE_DEFERRED_TOOL 丢弃不可用延迟工具调用 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS SessionEnd Hook 超时预算（毫秒） |  |
+| class:Capability | 归类为 | CLAUDE_CODE_GIT_BASH_PATH Git Bash 路径环境变量 |  |
+| class:PermissionBoundary | 归类为 | CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS 关闭 permission_prompt 通知 Hook |  |
+| class:Capability | 归类为 | CLAUDE_CODE_REMOTE 远程 Web 环境标记变量 |  |
+| class:Session | 归类为 | CLAUDE_CODE_BRIDGE_SESSION_ID Remote Control 桥接会话 ID |  |
+| class:Capability | 归类为 | OTEL_METRICS_INCLUDE_ENTRYPOINT 指标事件纳入会话入口点 |  |
+| class:Capability | 归类为 | OTEL_METRICS_INCLUDE_VERSION 指标事件纳入 Claude Code 版本 |  |
+| class:Session | 归类为 | CLAUDE_CODE_SESSION_ID 子进程会话 ID |  |
+| class:Session | 归类为 | CLAUDE_CODE_REMOTE_SESSION_ID 云端会话远程会话 ID |  |
+| class:Capability | 归类为 | CLAUDE_PID Claude Code 自身进程号（子进程可见） |  |
+| class:Capability | 归类为 | CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS WebFetch 缓存存活毫秒数 |  |
+| class:Capability | 归类为 | CLAUDE_CODE_SEND_FEEDBACK 关闭 Claude 草拟反馈开关 |  |
+| class:Capability | 归类为 | --allowed-tools（--allowedTools）免提示工具清单 |  |
+| class:Capability | 归类为 | --disallowed-tools（--disallowedTools）拒绝工具清单 |  |
+| class:Session | 归类为 | Resume crash fix: malformed system message or memory-saved notice without file list no longer crashes session resume |  |
+| class:Session | 归类为 | Damaged cached message list is rebuilt instead of exiting with unrecoverable interface error |  |
+| class:Session | 归类为 | Resume crash fixed: saved transcript stop hook summary lacks a well-formed hook list |  |
+| class:Session | 归类为 | Headless resume (`claude -p --resume`, SDK, VS Code reload) saves cost and usage totals at exit instead of restarting at zero |  |
+| class:Session | 归类为 | Resumed sessions no longer resend earlier turns in changed form after resume |  |
+| class:Session | 归类为 | Session resumed after a restart during a pending permission prompt keeps the same history instead of sending a divergent one |  |
+| class:Session | 归类为 | Resume after a tool-call ending turn: Claude sees the call and outcome is unknown; manual resume adds no hidden Continue message |  |
+| class:Session | 归类为 | Sessions whose earlier advisor result the API can no longer read repair their history once instead of failing every turn and losing reasoning repeatedly |  |
+| class:Session | 归类为 | Resuming a very large session no longer restores only its last few messages |  |
+| class:Session | 归类为 | Resume with unfinished background agents, shells or workflows starts no model turn on its own before input |  |
+| class:Session | 归类为 | Messages to a finishing headless/SDK subagent are no longer silently lost |  |
+| class:Session | 归类为 | A finished subagent report is retained after the launching conversation compacts before the report is read |  |
+| class:Tool | 归类为 | Background subagents can use the LSP tool when an LSP plugin is active |  |
+| class:Session | 归类为 | Background shell tasks no longer report benign non-zero exits (e.g. grep no matches) as failures |  |
+| class:Session | 归类为 | A sub-agent progress summary is no longer replaced by a runaway multi-paragraph reply |  |
+| class:Session | 归类为 | A still-running background command (watch task, dev server) is not started a second copy after compaction |  |
+| class:SecurityBoundary | 归类为 | Background sessions (`claude --bg`, `claude agents`) run git, hooks and plugins despite an environment variable containing a NUL character |  |
+| class:Session | 归类为 | Ctrl+C exits in two presses while background subagents run, instead of needing three or four |  |
+| class:Session | 归类为 | Background agent notifications no longer claim the agent has no live background work while it still waits on its own background task and would resume |  |
+| class:Protocol | 归类为 | The same MCP server is not connected twice when a plugin/connector and a configured server spell the URL differently in host case, default port or trailing slash |  |
+| class:Protocol | 归类为 | An MCP server re-added under the same name after `claude mcp remove` reconnects instead of still showing as needing authentication |  |
+| class:Protocol | 归类为 | Tool search returns a match when Claude selects an MCP tool by its bare name instead of the full `mcp__server__tool` name |  |
+| class:Protocol | 归类为 | A tight loop of `list_changed` notifications no longer causes sustained high CPU and repeated tool-list requests |  |
+| class:Capability | 归类为 | Tool input validation errors list every invalid parameter instead of naming only an unknown, missing or mistyped one |  |
+| class:Tool | 归类为 | Artifact publishes with a version label longer than 60 characters: the label is shortened instead of failing |  |
+| class:Tool | 归类为 | Rate-limited artifact publishes tell Claude nothing was was published and when to send the same publish again, instead of telling it to stop retrying |  |
+| class:SecurityBoundary | 归类为 | The Artifact tool no longer disappears when the organization policy cannot be loaded behind a web proxy; Claude is told what blocks it |  |
+| class:PermissionBoundary | 归类为 | Auto mode no longer stops for approval when the Artifact tool uploads a file attached to the chat in a cloud or Remote Control session |  |
+| class:Tool | 归类为 | Artifacts attached with `/artifacts` no longer disappear from the session after `--resume` |  |
+| class:Tool | 归类为 | Background sessions (`claude --bg`, `claude agents`) watch artifacts they publish for republishes made elsewhere |  |
+| class:Plugin | 归类为 | `installed_plugins.json` holding a record under an invalid plugin id loads again instead of showing no plugins |  |
+| class:Plugin | 归类为 | Plugins that declare no version are restored to the installed record, not silently refreshed to the source's newest commit when cached files are missing |  |
+| class:Plugin | 归类为 | `claude plugin update` no longer clears a recorded commit and moves a plugin to version `unknown` when the official marketplace snapshot file is a link or too large |  |
+| class:Plugin | 归类为 | Plugin uninstall keeps saved options and secrets when the installed list could not be read after removal; it stops and names the file if the settings file still enables the plugin |  |
+| class:Plugin | 归类为 | A plugin or marketplace directory with no git repository of its own no longer takes its version from an enclosing git repository such as a git-managed `~/.claude` |  |
+| class:Plugin | 归类为 | `known_marketplaces.json` does not record a marketplace as refreshed when the remote was unreachable and `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE` kept the existing clone |  |
+| class:Surface | 归类为 | The `/plugin` Errors tab shows a confirmation after its last error is resolved |  |
+| class:Plugin | 归类为 | Pressing Enter again while a plugin uninstall or update runs does not start a second uninstall or update of the same plugin |  |
+| class:Plugin | 归类为 | A held `y` does not add a marketplace the instant the `Add marketplace?` question appears, before it can be read |  |
+| class:Skill | 归类为 | Skills synced from claude.ai move to recoverable trash when the organization turns Skills off; they stay available after the setting change before removal |  |
+| class:Skill | 归类为 | Skills synced from claude.ai do not stay on disk indefinitely after sign-out; copies not refreshed within `cleanupPeriodDays` move to recoverable trash at next launch |  |
+| class:PermissionBoundary | 归类为 | Bash permission rules with a mid-pattern `:*` work from every settings source instead of being skipped in settings files while `--allowedTools` honors them |  |
+| class:SecurityBoundary | 归类为 | Managed `sandbox` settings no longer ignore an entire block when one nested value is invalid; the invalid value fails closed and the rest applies |  |
+| class:PermissionBoundary | 归类为 | Managed boolean lock keys such as `disableClaudeAiConnectors` or `allowManagedPermissionRulesOnly` apply even when their value is mistyped; startup names the key |  |
+| class:PermissionBoundary | 归类为 | Managed `permissions`, `autoMode`, `worktree` and `attribution` settings still apply the rest of the block when one nested value is invalid |  |
+| class:PermissionBoundary | 归类为 | A permission rule containing a NUL byte expands into a wildcard match no longer; such a rule matches nothing |  |
+| class:PermissionBoundary | 归类为 | Worktree-isolated sessions refuse Bash commands with certain nested shell expansions instead of accepting them |  |
+| class:SecurityBoundary | 归类为 | Claude's edits to its own auto-memory notes are no longer blocked as sensitive-file writes when Claude Code starts in a git repository subdirectory |  |
+| class:SecurityBoundary | 归类为 | Artifact database writes distinguish a viewer's private `data/users/` subtree; an added `view` level exists on `as_level` |  |
+| class:Capability | 归类为 | Claude apps gateway warns at startup when a managed policy's `availableModels` is empty, or leaves out the startup model without setting `model` or `enforceAvailableModels` |  |
+| class:Capability | 归类为 | Gateway sign-in rate-limit errors: `/login` explains the refusal and the gateway log names the limit hit and the setting to change |  |
+| class:IntegrationArtifact | 归类为 | Gateway boot retries the first Postgres connection up to three times before exiting, so a database reachable a few seconds late does not fail boot |  |
+| class:IntegrationArtifact | 归类为 | An unhandled gateway rejection no longer occurs when Postgres drops a connection during a spend check |  |
+| class:IntegrationArtifact | 归类为 | The gateway lets in-flight requests finish for up to 25 seconds on SIGTERM (`CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS`) before exiting |  |
+| class:SecurityBoundary | 归类为 | 401/403 errors on Bedrock, Vertex, Foundry and gateway 403s name the credential to refresh or point to the gateway administrator instead of telling the user to run `/login` |  |
+| class:Capability | 归类为 | `/logout` for Claude apps gateway sign-ins also ends the session on gateways that advertise token revocation |  |
+| class:IntegrationArtifact | 归类为 | Self-hosted runner host config over 64 MiB no longer silently loses all host config; `--host-config-snapshot disk\|memory` selects the snapshot mode |  |
+| class:SecurityBoundary | 归类为 | Self-hosted runner sessions do not fail authentication after a long overload during which the access token was rotated |  |
+| class:HookEvent | 归类为 | PermissionRequest hooks fire in `--print` mode instead of being skipped |  |
+| class:Capability | 归类为 | Policy-helper warnings print on headless (`-p`) runs instead of being suppressed |  |
+| class:Tool | 归类为 | WebFetch error for localhost and other dotless hostnames explains why the URL is refused and suggests curl |  |
+| class:PermissionBoundary | 归类为 | `sandbox.excludedCommands` exempts every part of a compound Bash command only when every part matches; a single matching part no longer exempts the whole command |  |
+| class:Tool | 归类为 | The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files |  |
+| class:SecurityBoundary | 归类为 | The PowerShell tool blocks `cmd /c rd`, `rmdir`, `del` or `erase` that would delete drive roots or the home folder, which Remove-Item refuses |  |
+| class:Capability | 归类为 | `claude mcp add`, `add-json` and `remove` no longer report success when the user or local config file could not be written, e.g. inside a sandbox |  |
+| class:APISurface | 归类为 | Gemini Interactions API |  |
+| class:ModelService | 归类为 | Gemini 3.5 Flash model family |  |
+| class:ModelService | 归类为 | Gemini 3.5 Flash-Lite model family |  |
+| class:RepositoryArtifact | 归类为 | openai/openai-agents-js 官方代码仓库 |  |
+| class:Session | 归类为 | Assistants API · Thread（助手与用户的对话线程） |  |
+| class:Session | 归类为 | Assistants API · Run（线程上的助手执行任务） |  |
+| class:Product | 归类为 | OpenAI Codex Cloud（云端隔离沙箱代理任务） |  |
+| class:ModelService | 归类为 | Vertex fast mode：global/us/eu 区域快速模式，被 Vertex 拒绝时回退标准速度 |  |
+| class:Capability | 归类为 | Jupyter notebook 单元格重跑提示：VS Code 等集成终端在读取/编辑 notebook 后一次性提示 |  |
+| class:Capability | 归类为 | 终端提示建议：Tab 接受下一条建议；promptSuggestionEnabled=false 关闭 |  |
+| class:APISurface | 归类为 | MCP 面板登录重定向 URL 粘贴字段（SSH/WSL/容器窗口） |  |
+| class:PermissionMode | 归类为 | 沙箱 Bash 默认走常规权限流程；sandbox.autoAllowBashIfSandboxed=true 免提示 |  |
+| class:PermissionBoundary | 归类为 | 定时任务与 /loop 运行声明 allowed-tools 或 hooks 的技能前先询问；Skill(name) 加入 allow 可无人值守 |  |
+| class:SecurityBoundary | 归类为 | 沙箱拒绝向附加目录的 .claude 设置/技能/代理/命令/Hook 写入（与启动目录一致） |  |
+| class:SecurityBoundary | 归类为 | 隔离工作树会话/代理拒绝 git bisect run、git maintenance register\|start 与 scalar 初始化命令 |  |
+| class:Plugin | 归类为 | 插件 MCP 包（.mcpb/.dxt）解包到插件目录而非 .mcpb-cache，支持只读插件文件夹加载 |  |
+| class:Plugin | 归类为 | 托管设置声明的远程市场插件经 prependPlugins/appendPlugins 计入组织；pluginDigests 弃用忽略 |  |
+| class:Plugin | 归类为 | 插件加载跳过并由 claude plugin validate 报告插件文件夹内部分不安全路径与链接 |  |
+| class:PluginSkill | 归类为 | 嵌套技能加载：--plugin-dir 插件的 .claude/skills 不从其上层启动的会话加载，须在插件目录启动 |  |
+| class:SecurityBoundary | 归类为 | EnterWorktree 拒绝经项目内符号链接的 WorktreeCreate Hook 路径；Hook 需输出真实路径 |  |
+| class:Session | 归类为 | tmux/iTerm2 队友与代理视图新建会话从会话文件夹启动，而非上次 cd 目录 |  |
+| class:Session | 归类为 | 后台 MCP 任务问题按 Esc“稍后回答”：不发送服务器，问题留在 /tasks |  |
+| class:Capability | 归类为 | CLAUDE_CODE_MAX_CONTEXT_TOKENS 同时约束 claude- 开头未识别模型 ID（如网关 claude-sonnet-latest）的上下文窗口 |  |
+| class:Capability | 归类为 | /cost、$.session.usage()、--max-budget-usd 与成本/令牌指标计入 Mod 的 $.model.complete 与 $.model.classify 调用 |  |
+| class:SecurityBoundary | 归类为 | 沙箱自启动程序（如网络桥）运行时不带登录令牌与 API 密钥环境变量 |  |
+| class:SecurityBoundary | 归类为 | ripgrep、本地 git 命令与沙箱运行时辅助程序运行时不带 mTLS 客户端密钥口令 |  |
+| class:Session | 归类为 | /resume 与 /teleport 在已连会话带分享链接时先断开；无法核对时同样先断开，再用 /remote-control 重连 |  |
+| class:PermissionBoundary | 归类为 | Web、云定时任务与 Cowork 云会话在 sandbox.failIfUnavailable 下仍可启动：托管容器无命令沙箱 |  |
+| class:SecurityBoundary | 归类为 | 云/自托管会话连接上的设置、权限规则、Hook 或状态请求减少返回或被拒绝；会话内适用规则不变 |  |
+| class:Session | 归类为 | claude -p 无缓存账户数据时先等待该数据再发首个请求，干净环境首跑可晚几秒启动 |  |
+| class:MemoryFile | 归类为 | 临时草稿文件夹提示：需保留的文件应移出可清空的临时 scratchpad 目录 |  |
+| class:Plugin | 归类为 | 市场引用接受分支/标签上任意提交的完整 ID 钉选；旧版本客户端无法克隆此类钉选则停止加载 |  |
+| class:IntegrationArtifact | 归类为 | 仅设 ALL_PROXY 时插件市场与下载经 CONNECT 隧道；拒绝 CONNECT 的代理会使它们失败 |  |
+| class:PermissionBoundary | 归类为 | 容器内挂载的 worktree/子模块上，.claude/settings.local.json 允许规则仅在文件夹受信后生效 |  |
+| class:SecurityBoundary | 归类为 | 自托管 Runner 拒绝会话文件夹或仓库路径为符号链接的会话（checkout Hook 的 checkout 除外） |  |
+| class:SecurityBoundary | 归类为 | 账户邮箱检查拒绝把自身邮箱作为脚本命令、文件写入、Web Fetch 与 MCP 调用中的客户端身份 |  |
+| class:Session | 归类为 | MCP 任务等待用户答复时告知 Claude，并可指向 /tasks 列表 |  |
+| class:Capability | 归类为 | claude remote-control 自行停止退出码 4（单会话仍 0）；无法注册退出 69，供服务管理器重启 |  |
+| class:ModelService | 归类为 | Vertex fast mode：global、us、eu 区域快速模式，Vertex 拒绝时回退标准速度 |  |
+| class:Capability | 归类为 | /schedule 对新增云定时任务附带未请求连接器给出警告，并附移除方法 |  |
+| class:SecurityBoundary | 归类为 | Web 或 Shell 工具调用向网络发送账户邮箱前先询问的检查 |  |
+| class:HookEvent | 归类为 | Agent SDK Hook 回调 onFailure: "block"：回调失败时阻断动作，而非放行运行 |  |
+| class:Capability | 归类为 | Claude Desktop Code 标签：组织远程托管设置未加载/加载完成各有一条提示 |  |
+| class:PermissionBoundary | 归类为 | 自动模式对子代理工具调用检查无答复时在主视图给出提示（此前主视图无内容） |  |
+| class:Capability | 归类为 | OTel 指标、事件与 span 增加 anthropic.plan、anthropic.seat_type、anthropic.provider、anthropic.custom_base_url 属性 |  |
+| class:APISurface | 归类为 | 网关管理员成本报告 API：GET /v1/organizations/analytics/cost，按日期区间、开发者、日期或 IdP 组读取历史花费 |  |
+| class:SecurityBoundary | 归类为 | 网关每日记录各开发者 IdP 组（admin: 权限集），按 admin.identity_retention_days 保留，供成本报告分组 |  |
+| class:Session | 归类为 | CLAUDE_CODE_DISABLE_NESTED_SESSION_ID：Runner 上置 1 后 claude -p 复用外层会话 ID 与记录（旧版行为） |  |
+| class:IntegrationArtifact | 归类为 | 云会话链接卡片：MCP 服务器请求访问的链接可打开或拒绝，不再被忽略 |  |
+| class:Capability | 归类为 | 退出时可跳过插件监控的“后台任务运行中”提示 |  |
+| class:Skill | 归类为 | 内置插件编写技能在自制 Mod 可用后一次性提供，帮助分享该 Mod |  |
+| class:IntegrationArtifact | 归类为 | Slack 新粘贴制品链接显示带 Open 按钮的简洁卡片，在 Claude 中打开制品，而非侧边面板 |  |
+| class:SecurityBoundary | 归类为 | Microsoft Foundry Azure 凭证无法加载时提示检查/刷新，错误归类为 cloud_credential_error |  |
+| class:Capability | 归类为 | /design-sync 预先说明设计系统已迁移到 Claude，并在构建前停止，而非上传时才失败 |  |
+| class:Capability | 归类为 | 必需 Claude apps 网关不可达的启动错误指向网络而非登录，并说明网关 TLS 证书无法验证的情形 |  |
+| class:Session | 归类为 | 退出时“Resume this session with”提示在 --resume 前列出启动标志（如 --chrome --debug）以便重复 |  |
+| class:IntegrationArtifact | 归类为 | Runner 遇到非 501/529 的 5xx 后下次轮询新建连接，而非复用失败连接；会话与 Runner 各自适用 |  |
+| class:Capability | 归类为 | 应用未设分支名时：长名保留 “(fork)” 后缀；claude remote-control 中 “Name (fork)” 的分支为 “Name (fork 2)” |  |
+| class:Capability | 归类为 | Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model) |  |
+| class:APISurface | 归类为 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
+| class:HookEvent | 归类为 | asyncRewake hook with missing script reported once instead of repeated wake notifications |  |
+| class:Tool | 归类为 | Tool heartbeats reach SDK hosts while the model response stream stalls with no incoming data |  |
+| class:SecurityBoundary | 归类为 | Bedrock Guardrails block arriving mid-response no longer ends the turn with an API error when the reply began with thinking |  |
+| class:PermissionBoundary | 归类为 | Dangerous rm keeps its always-ask safeguard when the command also redirects output to a ~ or wildcard path |  |
+| class:Capability | 归类为 | Commit attribution reminder is no longer delivered inside a tool result after a compaction |  |
+| class:Capability | 归类为 | Artifact results suggest publishing in the same step as writing or editing the page |  |
+| class:Capability | 归类为 | BMP, HEIC, HEIF, AVIF and TIFF pictures show a preview where Claude Code can convert them |  |
+| class:SecurityBoundary | 归类为 | MCP OAuth mishandling fixed: denied consent no longer forces a new registration; redirect-URI reuse and concurrent write no longer delete a valid registration or keep a mismatched one |  |
+| class:Capability | 归类为 | Prompt cache is no longer partially invalidated on the turn after a response cut off at the output-token limit and automatically resumed |  |
+| class:Capability | 归类为 | Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse |  |
+| class:Surface | 归类为 | Terminal key regressions fixed: kitty F1/F2/F4, st Delete, rxvt Alt-arrows, WezTerm Shift-punctuation |  |
+| class:Surface | 归类为 | Terminal replies to capability queries no longer appear as stray text at startup |  |
+| class:Surface | 归类为 | Top or bottom transcript rows no longer go blank in fullscreen after resizing the terminal |  |
+| class:PermissionBoundary | 归类为 | Deny or ask permission rule starting with ! applies only within its own settings source; a bare ! negation is ignored |  |
+| class:PermissionBoundary | 归类为 | Attribution reminder no longer overrides a CLAUDE.md or memory rule against commit and pull-request attribution; managed-setting lines still apply |  |
+| class:Capability | 归类为 | Prompt suggestions are no longer dropped for Japanese, Chinese, Thai and other languages written without spaces between words |  |
+| class:Session | 归类为 | An interrupted failed turn older than the max-age limit is not rerun on resume |  |
+| class:Tool | 归类为 | /feedback and /bug prefilled GitHub issue excludes recent error messages; the confirmation screen lists them as part of the report |  |
+| class:MemoryContext | 归类为 | A memory directory chosen by repository settings outside the working directory is not loaded, recalled, indexed or used by memory extraction |  |
+| class:Session | 归类为 | Saved scheduled tasks no longer run in the wrong session after scheduled_tasks.json is copied into another folder such as a new worktree |  |
+| class:HookEvent | 归类为 | mcp_tool hooks on blocking events wait for the MCP server to connect, up to the MCP connect timeout |  |
+| class:Session | 归类为 | Conversations no longer fail every turn with a role 'system' must precede an 'assistant' message API error |  |
+| class:Capability | 归类为 | /status shows the apiKeyHelper failure that its own error banner told you to check |  |
+| class:SecurityBoundary | 归类为 | allowManagedMcpServersOnly, deniedMcpServers and disableClaudeAiConnectors set via MDM or managed-settings.json are no longer ignored when server-managed settings are also present |  |
+| class:PermissionBoundary | 归类为 | Bash commands the permission checker cannot fully analyzed no longer skip the prompt under blockReadsOutsideWorkingDirectories; a subshell hiding a dangerous rm in bypass mode is fixed |  |
+| class:PermissionBoundary | 归类为 | macOS Read no longer refuses a dragged-in screenshot, or any file reported under a second path, with symlink resolution changed after permission was checked |  |
+| class:Session | 归类为 | /tui no longer refuses to restart because an agent-team teammate finished its work and is no longer shown in the agents panel |  |
+| class:PermissionBoundary | 归类为 | permissions.blockWritesOutsideWorkingDirectories: Write/Edit/NotebookEdit refuse paths outside working directories in every permission mode |  |
+| class:ModelService | 归类为 | Claude apps gateway upstream optional IdP groups list: only listed developers are routed to that upstream, including on failover |  |
+| class:ModelService | 归类为 | Gateway Bedrock upstream guardrail_trace logs which guardrail filter fired, without the matched text |  |
+| class:Session | 归类为 | Idle compaction in VS Code and Claude Desktop Code tab: a 200K+ token idle conversation is summarized and the summary reused on the next message after cache expiry |  |
+| class:Session | 归类为 | Cloud sessions Scheduled tasks page: Include completed button shows finished one-off tasks when they are the only hidden rows |  |
+| class:Session | 归类为 | Long headless/SDK turns with many subagents: parent session no longer retains each subagent's tool results until the turn ends |  |
+| class:Session | 归类为 | --resume speed and memory use improved on damaged transcript files |  |
+| class:CIIntegration | 归类为 | /ultrareview checks workspace trust before running git, matching the claude ultrareview CLI behavior |  |
+| class:Capability | 归类为 | FORCE_HYPERLINK=false (also no/off) turns terminal hyperlinks off instead of on |  |
+| class:Tool | 归类为 | Monitor tool and plugin monitors run on Bedrock, Vertex and Foundry, and with telemetry/nonessential traffic disabled; long foreground sleeps blocked there too |  |
+| class:PermissionBoundary | 归类为 | Cloud sessions and Remote Control permissions added to Enterprise custom roles; Owners control per-role access |  |
+| class:Protocol | 归类为 | MCP tool call timing out in a non-interactive session with unanswered elicitation now tells Claude no answer came and not to repeat the call |  |
+| class:Session | 归类为 | Non-interactive sessions (-p, Agent SDK) use less memory during compaction when the transcript file is very large |  |
+| class:SecurityBoundary | 归类为 | Linux /sandbox warning names Ubuntu AppArmor restriction on user namespaces and how to lift it when it blocks bubblewrap |  |
+| class:CIIntegration | 归类为 | ultrareview requires workspace trust: terminal prompts or refuses; scripts pass --trust-workspace; CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK=1 opts out |  |
+| class:PermissionBoundary | 归类为 | Dangerous rm/rmdir prompt in bypass permissions mode on Desktop and VS Code denies the command at once with a rewrite hint so unattended sessions continue |  |
+| class:IntegrationArtifact | 归类为 | Worktree creation and reuse no longer fetch git objects on demand, in ordinary clones and partial clones with a Bash sandbox configured |  |
+| class:HookEvent | 归类为 | Hook module nested too deep to load now reports the file name instead of a bare stack-overflow message |  |
+| class:Product | 归类为 | Self-hosted runner: sessions moved to a new runner expose the interrupted tool call marked outcome unknown |  |
+| class:Protocol | 归类为 | Fixed sandboxed commands and auto-accepted edits modifying the MCP config file passed with --mcp-config |  |
+| class:Skill | 归类为 | /claude-api api-version moves generated Claude API code to API version 2026-10-21 |  |
+| class:Capability | 归类为 | claude_code.safety_event OpenTelemetry event emitted for each tool call stopped, prompted or sent back by a permission rule, auto mode, safety check, hook or sandbox |  |
+| class:CIIntegration | 归类为 | Code Review @claude review stop (also off and pause) ends an always-on review subscription on a pull request without starting a new review |  |
+| class:Tool | 归类为 | WebSearch budget exhausted notice also instructs Claude not to query search engines through a browser or computer use |  |
+| class:Product | 归类为 | Self-hosted runner: checkout hooks stop after 30 minutes by default and fail session setup; raise --checkout-hook-timeout-min or set it to 0 for longer |  |
+| class:Capability | 归类为 | Recovery from unparseable tool calls: Claude Code retries the call up to twice before ending the turn with an error |  |
+| class:Capability | 归类为 | CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS lets unattended retry mode notice a usage limit lifted before its reset |  |
+| class:HookEvent | 归类为 | VS Code startup-hooks spinner status with screen-reader announcement shown while SessionStart or Setup hooks run |  |
+| class:CIIntegration | 归类为 | Code Review re-reviews no longer open with LGTM while earlier blocking findings are still open |  |
+| class:Protocol | 归类为 | MCP consent dialogs improved so an Enter meant for the prompt is less likely to be taken as Accept |  |
+| class:Channel | 归类为 | Remote Control spawn-mode messages: pressing w reports the mode is saved for the folder; a later remote-control start notes where the saved mode came from |  |
+| class:HookEvent | 归类为 | Mod tool.check answer decider: "person" allows only the permission dialog or a host callback to approve; the ask is refused with the mod's reason when nobody can be asked |  |
+| class:HookEvent | 归类为 | Mod tool.check event exposes e.isReadOnly, set when the tool call is read-only |  |
+| class:Capability | 归类为 | /auto-mode-setup guided setup reads the project and recent sessions to teach auto mode about the environment; also available on Bedrock, Vertex, Foundry, gateway and telemetry-disabled sessions |  |
+| class:Skill | 归类为 | /claude-api managed-agents-secure compares a Managed Agents agent's settings with Anthropic's published security guide without changing anything |  |
+| class:Session | 归类为 | Compaction summary in the transcript view (Ctrl+O) adds the names of tools called earlier |  |
+| class:CIIntegration | 归类为 | Code Review review levels: Owners choose Quick, Standard (default) or Deep for the organization, and can set a level per repository |  |
+| class:HookEvent | 归类为 | Mod settings.read hooks receive each settings layer and rewrite the merged settings, so a managed mod can make an organization setting a ceiling, including cleanupPeriodDays |  |
+| class:Capability | 归类为 | CLAUDE_CODE_AUTO_MODE_MODEL chooses the model for the client-side auto mode classifier; it does not change the server-side auto mode model |  |
+| class:Session | 归类为 | /config Idle compaction row toggles idle compaction on or off; post-compaction notices explain how to turn it off |  |
+| class:PermissionMode | 归类为 | claude -p and Agent SDK sessions with no permission mode start in default mode on third-party providers, with telemetry off or on a fresh install; --permission-mode auto keeps auto |  |
+| class:Session | 归类为 | Fork subagents (subagent_type: fork) on by default in claude -p, Agent SDK, desktop app and VS Code; CLAUDE_CODE_FORK_SUBAGENT=0 turns them off; claude mcp serve never offers them |  |
+| class:HookEvent | 归类为 | Prompt and agent hooks run at most 12 of one event concurrently; the rest wait their turn |  |
+| class:Channel | 归类为 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels |  |
+| class:Capability | 归类为 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS ends an unattended retry request at a usage limit that resets too far away instead of waiting |  |
+| class:Capability | 归类为 | OpenTelemetry tool_decision events add classifier_verdict and permission_mode so auto mode classifier decisions can be distinguished from permission rules |  |
+| class:HookEvent | 归类为 | Mod Input rows add a multiline terminal text field: Enter submits; Shift+Enter or a backslash before Enter starts a new line |  |
+| class:ModelService | 归类为 | Switching to a smaller-context model: a conversation too long for the new model is summarized by the previous model first |  |
+| class:Session | 归类为 | Long-running subagent rendering: its progress trail updates incrementally instead of being reprocessed in full on every render |  |
+| class:Capability | 归类为 | Declined-but-not-run tool calls were counted as done in the claude.ai chat summary |  |
+| class:Product | 归类为 | Remote Control session shows idle while /compact runs in Desktop, VS Code or Agent SDK |  |
+| class:Tool | 归类为 | Web search API errors when allowed or blocked domain lists are empty or contain duplicates |  |
+| class:Surface | 归类为 | Background command, agent, workflow or monitor finishing while Claude is idle shows no chat notice |  |
+| class:Surface | 归类为 | Menu opened above banners shifts the chat; long-session tool-call count collapses to listed count |  |
+| class:Product | 归类为 | Windows checks registry managed settings before upgrade; HKLM policy outranks managed-settings.json |  |
+| class:Surface | 归类为 | Proposed diff saves only after click or typed focus on the right side; refused save notifies |  |
+| class:Surface | 归类为 | Claude tab ignores Enter and shows a notice when its Find box has lost keyboard focus |  |
+| class:Surface | 归类为 | Screen reader mode typing speed improves, most of all in long sessions |  |
+| class:Tool | 归类为 | First Bash command start-up speed improves on Windows machines with no custom shell start-up files |  |
+| class:Plugin | 归类为 | Plugin auto-update notice names newly installed dependency plugins separately from updated plugins |  |
+| class:Capability | 归类为 | Console sign-in link shown by /login and claude auth login --console is much shorter |  |
+| class:Tool | 归类为 | Artifact list marks web pages so Claude is less likely to open one with the Claude Docs connector |  |
+| class:CIIntegration | 归类为 | install-github-app skips the repository step after setup warnings; Esc does not go back from workflow list and sign-in |  |
+| class:Capability | 归类为 | Narrow-window one-line tool result ellipsis, Auto mode Markdown stars, and forked-skill duplicated hook reason fixed |  |
+| class:Surface | 归类为 | /diff hides key hints and misses git add -N files in 24 to 26-row windows with no commits |  |
+| class:Surface | 归类为 | First-run theme list shows too few themes in short windows; tall screens such as /usage garble there |  |
+| class:Session | 归类为 | /compact and auto-compact sometimes lose part of the conversation summary when it quotes certain XML tags |  |
+| class:Capability | 归类为 | Permission rule on the Agent tool drops its queued message to a subagent that had already ended |  |
+| class:Product | 归类为 | Remote Control message sometimes shows above the reply that was finishing when it was sent |  |
+| class:Session | 归类为 | Cloud sessions retry once when a reply went silent while Claude was still thinking; long-reply timeouts elsewhere |  |
+| class:Capability | 归类为 | Code Mode resumed with --resume or --continue in another permission mode loses thinking and prompt cache |  |
+| class:Surface | 归类为 | Windows /desktop downloads the older Claude Desktop installer; update still asked when an older install folder remains |  |
+| class:Plugin | 归类为 | plugin install and marketplace add hang with no output when managed settings need an approval that cannot be asked |  |
+| class:Capability | 归类为 | Code Mode loses the middle of a long script output; Claude now gets a path to the uncut text |  |
+| class:Session | 归类为 | Possible Windows crash fixed when the machine is almost out of memory |  |
+| class:Session | 归类为 | CLI freezes on some replies; quoted text sometimes goes missing or shows twice |  |
+| class:Product | 归类为 | Windows Remote Control clients show no steps for a new subagent |  |
+| class:Session | 归类为 | First prompt after a two-minute sleep waits three minutes on a dead connection on Linux and WSL |  |
+| class:Tool | 归类为 | Bash waits seconds and shows no file diff for the rest of the session in slow repos with large ignored folders |  |
+| class:Tool | 归类为 | Windows Bash stays slower for the session after Git Bash took 10 to 60 seconds to start with no custom files |  |
+| class:HookEvent | 归类为 | Text and images added when approving a permission prompt are dropped when the approved command or tool then fails |  |
+| class:Surface | 归类为 | Rest of typed text is lost when a plan arrives in fullscreen mode |  |
+| class:Capability | 归类为 | Task dependencies and metadata are lost when several task updates run at the same time |  |
+| class:Session | 归类为 | Incomplete backups of ~/.claude.json are kept and displace good ones when the disk is full |  |
+| class:Capability | 归类为 | Code Mode ignores an MCP tool's request to end the turn from a script in auto and bypass permissions modes |  |
+| class:Capability | 归类为 | Code Mode auto mode drops earlier thinking and rewrites the prompt cache when a mod adds a note after a skill loads |  |
+| class:Capability | 归类为 | Code Mode does not restore a file a script had read after Esc and /compact |  |
+| class:Capability | 归类为 | /context undercounts system tools in Code Mode before Claude's first reply |  |
+| class:Session | 归类为 | Claude still waits for a background agent that was stopped just as it finished, in app or SDK sessions |  |
+| class:Session | 归类为 | Background sessions sometimes wake in their previous permission mode after approving a plan |  |
+| class:Product | 归类为 | Note about background agents ended by a Stop from phone or web shows in the terminal as if typed by you |  |
+| class:Product | 归类为 | Mobile apps hide Diff and pull request buttons, or show a stopped session as working, after turning Remote Control on mid-conversation |  |
+| class:HookEvent | 归类为 | Environment variables written by a SessionStart hook are lost with claude -p --continue |  |
+| class:Capability | 归类为 | claude -p exits 0 with no message when its output goes to a file on a full disk; it now prints an error and exits 1 |  |
+| class:ModelService | 归类为 | System prompt keeps the earlier model's instructions when the model changes after /context but before the first message |  |
+| class:Tool | 归类为 | Esc does not end an LSP tool call that is waiting for a slow or stuck language server |  |
+| class:Surface | 归类为 | VS Code diff tabs: approval-waiting subagent tabs keep order; later edit no longer cancels an earlier one |  |
+| class:Surface | 归类为 | VS Code: @-mention helper process no longer lingers per tab when no browser is connected |  |
+| class:Capability | 归类为 | trust dialog showing where a folder's hooks are declared |  |
+| class:Capability | 归类为 | non-interactive host warning when managed-settings hooks fail to load |  |
+| class:Capability | 归类为 | /tasks lists scheduled tasks, /loop wakeups, goals and conversation forks |  |
+| class:Capability | 归类为 | /mcp server page Server message row showing remote HTTP MCP JSON-RPC error |  |
+| class:Capability | 归类为 | /status Marketplace auto-update row naming managed marketplaces without auto-update |  |
+| class:Capability | 归类为 | Code Mode can run while OpenTelemetry events and metrics are enabled |  |
+| class:Capability | 归类为 | VS Code line after declining trust prompt with Review trust to reopen it |  |
+| class:Capability | 归类为 | /code-review with no target reviews whole branch against default branch |  |
+| class:Capability | 归类为 | auto mode runs git status less often to reduce wait in large repositories |  |
+| class:Capability | 归类为 | Exit and stop tasks ends session scheduled tasks so they do not rerun on resume |  |
+| class:SecurityBoundary | 归类为 | gateway startup notice that access_control.allow_cidrs empty must not be publicly exposed |  |
+| class:Capability | 归类为 | auto mode for Opus 4.6 and Sonnet 4.6 on Bedrock, Agent Platform, Foundry and gateway |  |
+| class:HookEvent | 归类为 | mcp_tool hook supports onFailure: block so a failing hook blocks the action |  |
+| class:Capability | 归类为 | /status and claude doctor warn when OpenTelemetry exporter has no endpoint |  |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME stops deferred tool call resume in -p sessions |  |
+| class:CIIntegration | 归类为 | self-hosted runner --repository-folder names session repository folder at capacity 1 |  |
+| class:CIIntegration | 归类为 | self-hosted runner orchestrator --hook-label passes session labels to spawn-runner hook |  |
+| class:CIIntegration | 归类为 | claude --environment --metadata key=value labels a session for spawn-runner hook |  |
+| class:Capability | 归类为 | claude mcp add-json <name> - reads server JSON from stdin to keep tokens off CLI |  |
+| class:Capability | 归类为 | /status lists broken agent, skill, command, style files, keybinding errors, unavailable sandbox and unmatched hook matchers |  |
+| class:Capability | 归类为 | /config notes when other settings override a row |  |
+| class:SecurityBoundary | 归类为 | gateway hint header x-claude-code-managed-settings-checksum when managed settings enable hint headers |  |
+| class:Capability | 归类为 | attributionProject setting names session billing group for gateways with admin.billing_group_tag |  |
+| class:Capability | 归类为 | VS Code Explorer right-click Add to Chat @-mentions selected files and folders |  |
+| class:Capability | 归类为 | ExitWorktree asks before removing a worktree that may hold unsaved work |  |
+| class:Capability | 归类为 | claude mcp add --scope project stops instead of overwriting .mcp.json without mcpServers key |  |
+| class:SecurityBoundary | 归类为 | permission prompt arrow keys stop at No instead of wrapping around |  |
+| class:SecurityBoundary | 归类为 | blockReadsOutsideWorkingDirectories asks or denies more Bash commands outside working directories |  |
+| class:Capability | 归类为 | self-hosted-runner --push-outcome-on-release 发布时推送会话结果开关 |  |
+| class:Capability | 归类为 | self-hosted-runner --startup-timeout-min 启动挂起超时分钟数 |  |
+| class:Capability | 归类为 | runner Linux pkill --ignore-ancestors 进程树隔离边界 |  |
+| class:Capability | 归类为 | runner last_poll_age_seconds 轮询年龄遥测字段 |  |
+| class:Tool | 归类为 | MCP/网页 application/octet-stream 附件不再另存为 .bin |  |
+| class:Capability | 归类为 | /code-review 按 PR 编号经 gh pr diff 评审目标拉取请求 |  |
+| class:RepositoryArtifact | 归类为 | google-gemini/gemini-cli official GitHub repository |  |
+| class:Plugin | 归类为 | Gemini CLI extension package (prompts, MCP servers, custom commands) |  |
+| class:Skill | 归类为 | Gemini CLI custom command (reusable prompt shortcut, project or user scope) |  |
+| class:Capability | 归类为 | Gemini CLI token caching optimization |  |
+| class:Session | 归类为 | Gemini CLI terminal REPL session |  |
+| class:Surface | 归类为 | Gemini CLI IDE companion extension surface |  |
+| class:MemoryFile | 归类为 | Gemini CLI Memport @-import processor for GEMINI.md |  |
+| class:Surface | 归类为 | VS Code proposed diff close leaves edit unapplied notification |  |
 | OpenAI Python API library (`openai`) | documented_by | openai/openai-python 官方 Python SDK 仓库 | Python SDK 实例挂接其官方源码仓库 |
 | openai/openai-python 官方 Python SDK 仓库 | 实现 | OpenAI Python API library (`openai`) | 官方仓库实现 Python `openai` SDK |
 | OpenAI TypeScript / JavaScript API library (`openai`) | documented_by | openai/openai-node 官方 Node / TypeScript SDK 仓库 | TypeScript/JS SDK 实例挂接其官方源码仓库 |
@@ -13735,6 +13747,21 @@
 | Qwen Official ModelScope Organization | 集成 | Qwen-VL Multimodal Model Family |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dashscope-sdk-java Official GitHub Repository |  |
 | DashScope Java SDK (`com.alibaba.dashscope`) | 捆绑 | dashscope/dashscope-sdk-java Official GitHub Repository |  |
+| PowerShell 命令经 CLAUDE_ENV_FILE 接收 Hook 持久化变量（v2.1.296+） | 集成 | PowerShell 原生命令工具 | PowerShell 命令变量交接挂载到 PowerShell 工具锚点 |
+| claude mcp serve 结果中的 backgroundOutputPath 后台命令输出路径 | 集成 | claude mcp serve 将 Claude Code 自身作为 MCP Server | 后台输出路径字段挂载到 claude mcp serve 锚点 |
+| 云会话 MCP elicitation 请求在 claude.ai/code 或 Desktop Code tab 卡片应答 | 集成 | MCP Tasks in cloud sessions and supported claude.ai chats | 云会话 elicitation 卡片挂载到云会话 MCP 任务可用性锚点 |
+| 云会话 MCP elicitation 请求在 claude.ai/code 或 Desktop Code tab 卡片应答 | 经由协议连通 | Elicitation MCP 用户输入请求事件 | 卡片应答衔接 MCP elicitation 请求事件 |
+| ANTHROPIC_AUTH_TOKEN 认证令牌环境变量 | 集成 | CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment |  |
+| ANTHROPIC_AUTH_TOKEN 认证令牌环境变量 | 集成 | Provider-managed host makes third-party-provider metrics default-on with DISABLE_TELEMETRY opt-out; error reports and /feedback remain off |  |
+| ANTHROPIC_BASE_URL 网关接入基址环境变量 | 集成 | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 |  |
+| CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS 关闭实验性 beta 开关 | 集成 | MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N |  |
+| CLAUDE_CODE_SKIP_PROMPT_HISTORY 关闭会话持久化开关 | 集成 | CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment |  |
+| CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 关闭非必要流量开关 | 集成 | Provider-managed host makes third-party-provider metrics default-on with DISABLE_TELEMETRY opt-out; error reports and /feedback remain off |  |
+| CLAUDE_CODE_ENABLE_TASKS 旧版任务跟踪工具开关 | 集成 | 任务跟踪工具模型可用性与 opt-in 开关 |  |
+| CLAUDE_CODE_PERFORCE_MODE Perforce 工作区只读文件保护开关 | 集成 | PowerShell 原生命令工具 |  |
+| DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 集成 | SendFeedback 反馈草稿工具 |  |
+| ANTHROPIC_DEFAULT_OPUS_MODEL 默认 Opus 模型别名环境变量 | 集成 | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 |  |
+| ANTHROPIC_DEFAULT_OPUS_MODEL 默认 Opus 模型别名环境变量 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 |  |
 
 ## 边界规则
 
