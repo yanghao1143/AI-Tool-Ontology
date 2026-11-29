@@ -15197,6 +15197,261 @@
     rdfs:comment "Official SDK quickstart documentation describes each async stream iteration as Claude reasoning, calling a tool, observing a result and deciding the next action; each iteration yields a message for reasoning, a tool call, a tool result or the final outcome. The SDK handles orchestration, tool execution, context management and retries, so the application consumes the stream; the loop ends when the task finishes or hits an error. The entry records this public loop, stream and retry boundary, not internal model reasoning, context storage or retry policy internals." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_team_enabled_delegation_teammate_boundary a :Session ;
+    rdfs:label "Agent Teams enablement: experimental flag, ordinary delegation and teammate-launch boundary" ;
+    rdfs:comment "Official agent-teams documentation: teams are disabled by default and enabled through CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 in the shell or settings.json. While enabled, a subagent named by Claude launches as a teammate; team formation can occur without an explicit team request. Teammate spawning still requires an interactive session, so non-interactive headless runs do not create teammates under this documented boundary." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_team_teammate_direct_message_surface a :Surface ;
+    rdfs:label "Agent Teams direct teammate messaging: independent session, panel selection and pane interaction" ;
+    rdfs:comment "Official agent-teams documentation: each teammate is a full independent Claude Code session. In-process mode uses the agent panel's up/down selection, Enter to view the session and typed input to message it; x stops the selected teammate and Ctrl+T toggles the task list. Split-pane mode opens the teammate's own pane for direct interaction. While viewing an in-process teammate, plain text and skills route to that teammate, while built-in commands route to the lead session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_settings_mid_session_reload_boundary a :PermissionBoundary ;
+    rdfs:label "Settings reload: direct file edits apply to the running session; managed settings arrive outside ConfigChange hook" ;
+    rdfs:comment "Official settings documentation: Claude Code watches settings files and reloads most edits without a restart, including permissions, hooks and credential helpers such as apiKeyHelper. A settings file created mid-session loads when its folder existed at startup; for the project .claude/ folder, the file can load even when the folder is created in the same session. The reload covers user, project, local and managed settings. The ConfigChange hook runs for direct settings-file edits, not for managed settings delivered through MDM or the claude.ai console." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_session_transcript_on_disk_path_layout a :Session ;
+    rdfs:label "Session transcript storage: JSONL project path, long-name truncation hash and version-internal entry format" ;
+    rdfs:comment "Official sessions documentation stores transcripts as JSONL at ~/.claude/projects/<project>/<session-id>.jsonl; non-alphanumeric working-directory characters become hyphens. A converted project name over 200 characters is truncated to 200 characters plus a hash of the full path to stay within filesystem limits. Each line holds a message, tool use or result, a model request record, or metadata. The entry format is internal to Claude Code and can change between releases; scripts should use the documented session/script interface rather than parsing these files directly." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cli_command_surface_reference a :Product ;
+    rdfs:label "Claude Code CLI command surface: interactive prompt, headless query, pipe, continue, resume and update commands" ;
+    rdfs:comment "Official CLI reference documents the command surface: claude starts an interactive session; claude \"query\" starts with an initial prompt; claude -p runs a query through the SDK and exits; piped content can feed claude -p; claude -c continues the most recent conversation in the current directory; claude -r resumes by session ID or name; claude update updates the installed CLI. This entry records the documented command surface only, not internal CLI process wiring." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_cli_system_prompt_customization_flags a :Capability ;
+    rdfs:label "CLI system-prompt flags: replace, file replace, append, append-file and prompt snapshot control" ;
+    rdfs:comment "Official CLI reference provides five system-prompt flags for interactive and non-interactive modes: --system-prompt replaces the entire default prompt; --system-prompt-file replaces it with file contents; --append-system-prompt appends to the default prompt; --append-system-prompt-file appends file contents; --system-prompt-snapshot controls whether a conversation keeps the text it started with. The entry records these public flags and their prompt-scope boundary, not prompt composition internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tool_bash_separate_process_boundary a :Tool ;
+    rdfs:label "Bash tool: each command runs in a separate process; persistence follows documented cwd and environment rules" ;
+    rdfs:comment "Official tools-reference documentation states the Bash tool runs each command in a separate process. Working-directory and environment persistence are handled by the documented Bash persistence rules; this entry records the separate-process execution boundary and leaves command timeout, output limits, background commands and memory limits to their existing tool entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tool_monitor_watch_deadline_boundary a :Tool ;
+    rdfs:label "Monitor tool watch deadline: five-minute default, thirty-minute maximum and per-watch stop boundary" ;
+    rdfs:comment "Official tools-reference documentation: Monitor watches a background source and reacts when it changes without pausing the conversation. Each watch has a deadline: five minutes by default and at most thirty minutes. The tool can tail logs, poll PR or CI status, watch directories, track long-running script output, or connect to a WebSocket feed; WebSocket message rules and binary-frame boundaries are recorded by existing Monitor WebSocket entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tool_lsp_inactive_without_code_intelligence_plugin a :Tool ;
+    rdfs:label "LSP tool activation: language-server code intelligence; inactive until a code-intelligence plugin and inactive in cloud sessions" ;
+    rdfs:comment "Official tools-reference documentation: the LSP tool provides code intelligence from a running language server and reports type errors and warnings after file edits; it can navigate to definitions, references, type information, file symbols, workspace symbols, implementations and call hierarchies. Claude Code keeps the tool inactive until a code-intelligence plugin for the language is installed. In cloud sessions, plugin language servers are not started, so the LSP tool stays inactive there." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_permission_agent_subagent_rule_scope a :PermissionMode ;
+    rdfs:label "Agent(AgentName) permission rule: named Explore, Plan or custom subagent control via deny rules or disallowedTools" ;
+    rdfs:comment "Official permissions documentation: Agent(Explore) matches the Explore subagent, Agent(Plan) matches Plan, and Agent(my-custom-agent) matches a custom subagent by name. Such rules are added to the permissions deny array or supplied through the --disallowedTools CLI flag to disable a specific agent. This entry records the documented agent-name rule scope; MCP tool rules and input-parameter matching remain separate permission entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_scheduled_task_option_selection a :Channel ;
+    rdfs:label "Scheduled Claude workflows: cloud routine, desktop local task and GitHub Actions CI option boundary" ;
+    rdfs:comment "Official common-workflows documentation selects a scheduler by where the task should run: cloud scheduled tasks are Anthropic-managed and can run even when the computer is off, triggered by schedule, API call or GitHub event and configured at claude.ai/code/routines; desktop scheduled tasks run on the user's machine through the desktop app for local files, tools or uncommitted changes; GitHub Actions run in the repository CI pipeline for repo-event-driven work. This entry records option placement and boundary only." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_workflow_pipe_claude_noninteractive_scripting a :Channel ;
+    rdfs:label "Pipe Claude into scripts: non-interactive CLI input for CI, pre-commit hooks and batch processing" ;
+    rdfs:comment "Official common-workflows documentation runs Claude non-interactively for CI, pre-commit hooks or batch processing, exemplified by piping recent git history to claude -p with a summarization prompt. The entry links this public pipe-and-script workflow to the documented non-interactive mode, output formats, permission flags and fan-out patterns; it does not model internal process spawn or headless transcript internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_python_get_session_messages a :AgentSDK ;
+    rdfs:label "Python Agent SDK get_session_messages(): read messages for a stored session" ;
+    rdfs:comment "Python SDK reference function retrieves the message list associated with an existing stored session; callers use it to inspect or replay session history after resume/fork." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_python_get_session_info a :AgentSDK ;
+    rdfs:label "Python Agent SDK get_session_info(): read metadata for a stored session" ;
+    rdfs:comment "Python SDK reference function returns stored session metadata rather than conversation messages; it anchors session identity, status and continuation bookkeeping." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_python_rename_session a :AgentSDK ;
+    rdfs:label "Python Agent SDK rename_session(): change a stored session's display name" ;
+    rdfs:comment "Python SDK reference function updates the human-readable label of a stored session; session identity remains separate from its display name." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_python_tag_session a :AgentSDK ;
+    rdfs:label "Python Agent SDK tag_session(): attach tags to a stored session" ;
+    rdfs:comment "Python SDK reference function records organizer-defined tags on a session; tags are metadata for grouping and retrieval, not permission grants." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_python_fork_session a :AgentSDK ;
+    rdfs:label "Python Agent SDK fork_session(): create an independent copy from a stored session" ;
+    rdfs:comment "Python SDK reference function forks a stored session so the copy continues independently; original and fork remain separate after branching." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_list_sessions a :AgentSDK ;
+    rdfs:label "TypeScript Agent SDK listSessions(): enumerate stored SDK sessions" ;
+    rdfs:comment "TypeScript SDK reference function lists stored sessions available to the SDK host; it supports session selection before message, metadata or fork operations." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_get_session_messages a :AgentSDK ;
+    rdfs:label "TypeScript Agent SDK getSessionMessages(): read messages for a stored session" ;
+    rdfs:comment "TypeScript SDK reference function retrieves conversation messages for an existing stored session; message history belongs to the selected session ID." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_get_session_info a :AgentSDK ;
+    rdfs:label "TypeScript Agent SDK getSessionInfo(): read metadata for a stored session" ;
+    rdfs:comment "TypeScript SDK reference function returns session metadata separate from message content; callers use it to identify and describe a stored session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_rename_session a :AgentSDK ;
+    rdfs:label "TypeScript Agent SDK renameSession(): change a stored session's display name" ;
+    rdfs:comment "TypeScript SDK reference function updates the display label of a stored session; renaming does not change the underlying session identifier." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_tag_session a :AgentSDK ;
+    rdfs:label "TypeScript Agent SDK tagSession(): attach tags to a stored session" ;
+    rdfs:comment "TypeScript SDK reference function stores organizer tags on a session; tags support retrieval and grouping but are not authorization rules." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_fork_session a :AgentSDK ;
+    rdfs:label "TypeScript Agent SDK forkSession(): create an independent copy from a stored session" ;
+    rdfs:comment "TypeScript SDK reference function branches a stored session into an independent copy; subsequent work in the fork does not alter the original session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_resolve_settings a :AgentSDK ;
+    rdfs:label "TypeScript Agent SDK resolveSettings(): resolve SDK settings from configured sources" ;
+    rdfs:comment "TypeScript SDK reference helper resolves applicable settings through the SDK configuration source chain; it is a settings-resolution surface, not a permission mode itself." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_match_denied_models a :AgentSDK ;
+    rdfs:label "TypeScript Agent SDK matchDeniedModels(): match requested models against denied-model configuration" ;
+    rdfs:comment "TypeScript SDK reference helper checks a requested model against configured denied models; model denial remains a configuration/policy boundary enforced by the SDK host." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_control_initialize_response a :AgentSDK ;
+    rdfs:label "TypeScript SDK SDKControlInitializeResponse: control-channel initialization result" ;
+    rdfs:comment "TypeScript SDK reference response type reports the result of a control-channel initialization request; it pairs an SDK control request with its host-readable outcome." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_control_interrupt_response a :AgentSDK ;
+    rdfs:label "TypeScript SDK SDKControlInterruptResponse: control-channel interrupt result" ;
+    rdfs:comment "TypeScript SDK reference response type reports the outcome of interrupting an active SDK response; pending and queued message handling remains governed by session/SDK message rules." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_control_context_usage_response a :AgentSDK ;
+    rdfs:label "TypeScript SDK SDKControlGetContextUsageResponse: context-usage control response" ;
+    rdfs:comment "TypeScript SDK reference response type returns current context usage requested over the control channel; it exposes usage state for UI or monitoring, not a model or permission grant." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_control_read_file_response a :AgentSDK ;
+    rdfs:label "TypeScript SDK SDKControlReadFileResponse: control-channel file read result" ;
+    rdfs:comment "TypeScript SDK reference response type carries a file-read result for a control-channel request; file access remains subject to host permissions and sandbox boundaries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_control_reload_plugins_response a :AgentSDK ;
+    rdfs:label "TypeScript SDK SDKControlReloadPluginsResponse: plugin reload control result" ;
+    rdfs:comment "TypeScript SDK reference response type reports the outcome of reloading plugins through the control channel; reload applies to the running SDK session and follows plugin loading rules." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_control_reload_skills_response a :AgentSDK ;
+    rdfs:label "TypeScript SDK SDKControlReloadSkillsResponse: skill reload control result" ;
+    rdfs:comment "TypeScript SDK reference response type reports the outcome of reloading skills through the control channel; skill discovery and allowlist rules still apply to reloaded entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_control_reload_output_styles_response a :AgentSDK ;
+    rdfs:label "TypeScript SDK SDKControlReloadOutputStylesResponse: output-style reload control result" ;
+    rdfs:comment "TypeScript SDK reference response type reports the outcome of reloading output styles through the control channel; output styles affect presentation rather than agent permissions." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_control_mcp_read_resource_response a :AgentSDK ;
+    rdfs:label "TypeScript SDK SDKControlMcpReadResourceResponse: MCP resource read control result" ;
+    rdfs:comment "TypeScript SDK reference response type returns an MCP resource read result for a control-channel request; resource access follows the connected MCP server and its permission policy." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mcp_server_scope_all_projects a :Protocol ;
+    rdfs:label "MCP server configured for all projects: cross-project reusable server scope" ;
+    rdfs:comment "MCP quickstart documents the all-projects server scope where a configured server remains available across the user's projects; scope precedence follows the official settings/MCP hierarchy." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mcp_server_team_shared a :PermissionBoundary ;
+    rdfs:label "Shared team MCP server configuration: project .mcp.json and approval boundary" ;
+    rdfs:comment "Team-shared MCP servers are recorded in project-level configuration; teammates receive approval/trust handling rather than silently inheriting a local user-specific server." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mcp_local_server_entry a :Protocol ;
+    rdfs:label "MCP local stdio server entry: local command-spawned tool server configuration" ;
+    rdfs:comment "MCP quickstart covers adding a local server launched as a stdio command process; local process lifecycle, command path and arguments belong to the server configuration." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mcp_signin_server_entry a :PermissionBoundary ;
+    rdfs:label "MCP server requiring sign-in: authentication-connected external server boundary" ;
+    rdfs:comment "Some MCP servers require sign-in or OAuth-style authentication before tools/resources are available; the server connection and credentials remain separate from Claude Code permission approvals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mcp_mcp_json_direct_edit a :RepositoryArtifact ;
+    rdfs:label ".mcp.json direct edit: project MCP server configuration file format" ;
+    rdfs:comment "The official quickstart allows editing .mcp.json directly to record project MCP servers; file location, schema and team sharing are subject to documented project configuration rules." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mcp_other_surfaces_connection a :Channel ;
+    rdfs:label "MCP server connection from other Claude Code surfaces" ;
+    rdfs:comment "MCP quickstart notes the same configured server can connect from other Claude Code surfaces; availability across surfaces depends on configuration scope and the host surface's supported MCP runtime." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_agent_view_keyboard_shortcuts a :Surface ;
+    rdfs:label "Agent view keyboard shortcuts for grouping, selection and session actions" ;
+    rdfs:comment "Agent view documentation lists keyboard shortcuts used to organize session rows, select entries and trigger available actions; shortcuts are an interaction surface, not background execution policy." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_project_when_to_use a :Product ;
+    rdfs:label "Projects: when a standing project coordinator fits ongoing multi-thread work" ;
+    rdfs:comment "Projects documentation defines the use case for a persistent project that coordinates ongoing work across threads; standalone sessions, workflows and other tools remain separate when they fit better." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_project_organization a :Session ;
+    rdfs:label "Project organization: standing instructions, thread-level tasks and reviewable work" ;
+    rdfs:comment "A project organizes ongoing work into threads against shared standing instructions; each thread carries its own task or report and produces reviewable changes rather than an unbounded background session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_project_create a :Product ;
+    rdfs:label "Project creation: start a new project or continue from an existing session" ;
+    rdfs:comment "Projects can be created from scratch or started from an existing session; creation follows prerequisites, repository access and the official project setup flow." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_project_github_access a :PermissionBoundary ;
+    rdfs:label "Project GitHub access: repository authentication and connected-repo boundary" ;
+    rdfs:comment "Project setup requires GitHub/repository access so project threads can read code and open pull requests; connected credentials and repository permissions define the boundary of project work." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_project_batch_workflow a :Capability ;
+    rdfs:label "Project batch workflow: send work to threads and read returned results" ;
+    rdfs:comment "Projects support batching work into threads and collecting thread results; the batch workflow separates task dispatch, thread execution, result review and follow-up control." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_project_thread_pr_review a :CIIntegration ;
+    rdfs:label "Project thread pull-request review: review a thread's proposed change" ;
+    rdfs:comment "Each project thread can produce a pull request that the user reviews in its own review flow; thread context, changes and PR feedback remain associated with that thread." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_project_model_context_management a :ModelService ;
+    rdfs:label "Project model and context management: model choice delegated with context budget handling" ;
+    rdfs:comment "Project documentation covers model selection and letting Claude manage context; model choice and context budget do not grant repository, network or filesystem permissions beyond the host policy." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_channel_supported_channels a :Channel ;
+    rdfs:label "Supported inbound channels: external hosts that push events into a running session" ;
+    rdfs:comment "Channels documentation lists the supported inbound channel surface for delivering external events or messages to a running Claude Code session; each channel runs through its own connector and permission handling." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_channel_security_boundary a :SecurityBoundary ;
+    rdfs:label "Channel security: sender identity gating, connector permissions and message boundary" ;
+    rdfs:comment "Inbound channel security checks sender identity and runs channel/plugin permissions; a chat or room identifier alone does not authorize a message, and channel input remains constrained by the session boundary." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_channel_enterprise_enable a :PermissionBoundary ;
+    rdfs:label "Organization-level enablement of channel integrations" ;
+    rdfs:comment "Enterprise controls document enabling channels for an organization; admin-level enablement sits above individual session or channel-plugin configuration." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_channel_restrict_plugins a :PermissionBoundary ;
+    rdfs:label "Restrict channel plugins to the approved channel-plugin allowlist" ;
+    rdfs:comment "Channel enterprise controls can restrict which channel plugins may run; unapproved channel plugins remain outside the allowlist and cannot substitute for the approved connector configuration." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -30928,3 +31183,165 @@
 
 :sdk_cap_builtin_tools :integrates_with :doc_sdk_loop_orchestration_stream_retries_context ;
     :relationNote "SDK agent-loop capability mounts the streamed message boundary and documented orchestration, tool execution, context-management and retry responsibilities." .
+
+:doc_team_enabled_delegation_teammate_boundary :integrates_with :doc_team_teammate_direct_message_surface ;
+    :relationNote "Team enablement boundary mounts the documented direct teammate session and panel/pane interaction surface." .
+
+:doc_team_enabled_delegation_teammate_boundary :constrained_by :doc_team_hooks_quality_gates ;
+    :relationNote "Enabled teammates still complete within the documented idle, task-created and task-completed quality-gate hook boundary." .
+
+:doc_team_teammate_direct_message_surface :exposes :doc_team_task_assign_claim_dependency ;
+    :relationNote "Direct teammate messaging surface references the shared task list, assignment and claim workflow." .
+
+:doc_settings_mid_session_reload_boundary :integrates_with :doc_settings_broken_file_error_warning_modes ;
+    :relationNote "Settings reload behavior links to the existing Error/Warning invalid-entry handling boundary." .
+
+:doc_session_transcript_on_disk_path_layout :depends_on :session_transcript ;
+    :relationNote "Transcript path and format boundary attaches to the existing local JSONL session transcript record." .
+
+:doc_session_transcript_on_disk_path_layout :integrates_with :session_branch ;
+    :relationNote "Stored transcript supports the existing branch/resume continuity path recorded for session branching." .
+
+:doc_cli_command_surface_reference :integrates_with :claude_code_cli ;
+    :relationNote "CLI command reference surface mounts to the existing Claude Code CLI product entry." .
+
+:doc_cli_system_prompt_customization_flags :integrates_with :doc_cli_command_surface_reference ;
+    :relationNote "System-prompt flags belong to the documented CLI command and flag surface." .
+
+:doc_tool_bash_separate_process_boundary :integrates_with :tool_bash ;
+    :relationNote "Bash separate-process execution boundary attaches to the existing Bash tool entry." .
+
+:doc_tool_monitor_watch_deadline_boundary :integrates_with :tool_monitor ;
+    :relationNote "Monitor watch deadline boundary attaches to the existing background monitoring tool." .
+
+:doc_tool_lsp_inactive_without_code_intelligence_plugin :integrates_with :tool_lsp ;
+    :relationNote "LSP activation and cloud-session inactivity boundary attaches to the existing LSP tool entry." .
+
+:doc_permission_agent_subagent_rule_scope :integrates_with :doc_perm_agent_subagent_rule ;
+    :relationNote "Agent-name rule scope links to the existing subagent permission-rule entry; no separate rule syntax is claimed." .
+
+:doc_permission_agent_subagent_rule_scope :constrained_by :perm_param_match ;
+    :relationNote "Agent rules sit alongside the documented top-level input-parameter matching boundary." .
+
+:doc_workflow_scheduled_task_option_selection :integrates_with :doc_workflow_pipe_claude_noninteractive_scripting ;
+    :relationNote "Scheduled and scripted CLI workflows share the non-interactive execution and session policy boundary." .
+
+:doc_workflow_pipe_claude_noninteractive_scripting :integrates_with :claude_code_cli ;
+    :relationNote "Piped non-interactive workflow attaches to the existing CLI command product entry." .
+
+:doc_sdk_python_get_session_messages :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "Python message retrieval mounts on the existing Agent SDK sessions documentation anchor." .
+
+:doc_sdk_python_get_session_info :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "Python session metadata retrieval mounts on the existing sessions anchor." .
+
+:doc_sdk_python_rename_session :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "Python session rename mounts on the existing sessions anchor." .
+
+:doc_sdk_python_tag_session :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "Python session tagging mounts on the existing sessions anchor." .
+
+:doc_sdk_python_fork_session :delegates_to :session_branch ;
+    :relationNote "Python fork operation attaches to the existing session branch/fork concept." .
+
+:doc_sdk_ts_list_sessions :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "TypeScript session enumeration mounts on the existing sessions anchor." .
+
+:doc_sdk_ts_get_session_messages :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "TypeScript message retrieval mounts on the existing sessions anchor." .
+
+:doc_sdk_ts_get_session_info :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "TypeScript session metadata retrieval mounts on the existing sessions anchor." .
+
+:doc_sdk_ts_rename_session :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "TypeScript session rename mounts on the existing sessions anchor." .
+
+:doc_sdk_ts_tag_session :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "TypeScript session tagging mounts on the existing sessions anchor." .
+
+:doc_sdk_ts_fork_session :delegates_to :session_branch ;
+    :relationNote "TypeScript fork operation attaches to the existing session branch/fork concept." .
+
+:doc_sdk_ts_resolve_settings :exposes :doc_sdk_permissions_page ;
+    :relationNote "Settings-resolution helper mounts on the existing SDK permissions/configuration anchor." .
+
+:doc_sdk_ts_match_denied_models :constrained_by :doc_sdk_permissions_page ;
+    :relationNote "Denied-model matching is constrained by the existing SDK permission/policy anchor." .
+
+:doc_sdk_ts_control_initialize_response :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "Control initialization response attaches to the existing SDK session/control anchor." .
+
+:doc_sdk_ts_control_interrupt_response :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "Control interrupt response attaches to the existing SDK session/control anchor." .
+
+:doc_sdk_ts_control_context_usage_response :exposes :doc_sdk_sessions_page ;
+    :relationNote "Context-usage response exposes session usage state through the existing SDK anchor." .
+
+:doc_sdk_ts_control_read_file_response :constrained_by :doc_sdk_permissions_page ;
+    :relationNote "File-read response stays within the existing SDK host permission boundary." .
+
+:doc_sdk_ts_control_reload_plugins_response :integrates_with :doc_sdk_plugins_page ;
+    :relationNote "Plugin reload response mounts on the existing SDK plugins anchor." .
+
+:doc_sdk_ts_control_reload_skills_response :integrates_with :doc_sdk_skills_page ;
+    :relationNote "Skill reload response mounts on the existing SDK skills anchor." .
+
+:doc_sdk_ts_control_reload_output_styles_response :integrates_with :doc_sdk_skills_page ;
+    :relationNote "Output-style reload response attaches to the existing SDK skills/plugin presentation anchor." .
+
+:doc_sdk_ts_control_mcp_read_resource_response :connects_via :doc_sdk_external_mcp_page ;
+    :relationNote "MCP resource read response connects through the existing SDK external MCP anchor." .
+
+:doc_mcp_server_scope_all_projects :integrates_with :doc_mcp_server_scope_hierarchy_precedence ;
+    :relationNote "All-projects scope attaches to the existing MCP scope-precedence capability." .
+
+:doc_mcp_server_team_shared :constrained_by :doc_mcp_project_server_trust_approvals ;
+    :relationNote "Shared team MCP server boundary attaches to existing project trust/approval rules." .
+
+:doc_mcp_local_server_entry :connects_via :mcp_protocol ;
+    :relationNote "Local stdio server entry connects through the MCP protocol anchor." .
+
+:doc_mcp_signin_server_entry :constrained_by :doc_mcp_project_server_trust_approvals ;
+    :relationNote "Sign-in server boundary remains under existing MCP approval/trust constraints." .
+
+:doc_mcp_mcp_json_direct_edit :depends_on :doc_mcp_project_server_trust_approvals ;
+    :relationNote "Direct .mcp.json edit depends on the existing project MCP approval artifact." .
+
+:doc_mcp_other_surfaces_connection :connects_via :mcp_protocol ;
+    :relationNote "Cross-surface MCP connection attaches to the MCP protocol anchor." .
+
+:doc_agent_view_keyboard_shortcuts :exposes :doc_agent_view_row_summary ;
+    :relationNote "Keyboard shortcuts are exposed on the existing agent-view row/session interaction group." .
+
+:doc_project_when_to_use :integrates_with :claude_code_cli ;
+    :relationNote "Project use-case anchor mounts under the existing Claude Code product anchor." .
+
+:doc_project_organization :integrates_with :doc_project_thread_instruction_context_overview_status ;
+    :relationNote "Project thread organization attaches to the existing project thread context entry." .
+
+:doc_project_create :depends_on :doc_project_github_access ;
+    :relationNote "Project creation depends on the verified repository-access boundary." .
+
+:doc_project_github_access :constrained_by :doc_project_thread_instruction_context_overview_status ;
+    :relationNote "Project GitHub access boundary attaches to the existing project thread session entry." .
+
+:doc_project_batch_workflow :delegates_to :doc_project_thread_instruction_context_overview_status ;
+    :relationNote "Batch dispatch and result collection delegate to existing project thread entries." .
+
+:doc_project_thread_pr_review :integrates_with :doc_gitlab_mr_issue_project_aware_behavior ;
+    :relationNote "Project PR review attaches to the existing project-aware review/integration group." .
+
+:doc_project_model_context_management :exposes :doc_project_thread_instruction_context_overview_status ;
+    :relationNote "Model/context management attaches to the existing project thread session anchor." .
+
+:doc_channel_supported_channels :integrates_with :doc_channel_mcp_sdk_runtime_requirement ;
+    :relationNote "Supported channel surface mounts on the existing channel connector protocol anchor." .
+
+:doc_channel_security_boundary :constrained_by :doc_channel_inbound_sender_identity_gate ;
+    :relationNote "Channel security attaches to the existing sender-identity gate boundary." .
+
+:doc_channel_enterprise_enable :constrained_by :set_key_allowed_channel_plugins ;
+    :relationNote "Organization enablement attaches to the existing channel plugin allowlist configuration." .
+
+:doc_channel_restrict_plugins :constrained_by :doc_channel_plugin_marketplace_allowlist_boundary ;
+    :relationNote "Channel plugin restriction attaches to the existing marketplace/allowlist security boundary." .
