@@ -3529,6 +3529,10 @@
 | entry_autofix_pr_webhook_missing_linked_account | 核心能力 | /autofix-pr：说明 GitHub webhook 无法为 PR 设置投递的原因（如未关联 GitHub 账号） | capability-derived | /autofix-pr 明确说明 GitHub webhook 投递无法为该 PR 设置的原因，例如当前未关联 GitHub 账号，替代此前的通用警告。 |
 | entry_settings_watcher_macos_polling_fallback | 核心能力 | macOS 系统文件事件服务饱和时，会话外设置文件变更监听回退为轮询 | capability-derived | macOS 上系统文件事件服务饱和导致监听遗漏时，设置文件变更监听器回退到轮询，确保会话外修改的设置仍能被察觉。 |
 | entry_mcp_tight_loop_list_changed_high_cpu | 核心能力 | MCP 服务器紧凑循环发送 list_changed 通知导致的持续高 CPU 与重复工具列表请求修复 | capability-derived | 修复 MCP 服务器在紧凑循环中发送 list_changed 通知时，造成的持续高 CPU 占用和反复发起工具列表请求问题。 |
+| fix_compaction_repeated_failure_prompt_too_long | 核心能力 | 重复自动压缩失败后上下文极限再压缩可续跑，避免 Prompt is too long 中断 | official-changelog-verified | 修复此前重复自动压缩失败后，回合在上下文极限处直接以 Prompt is too long 结束；现在再执行一次压缩即可让会话继续运行。 |
+| fix_hook_unbounded_output_freeze_memory | 核心能力 | Hook 持续无结束输出导致冻结与内存失控的修复 | official-changelog-verified | 修复多数情况下 Hook 打印无结束输出时出现的界面冻结与内存失控问题；属于 Hooks 生命周期稳定性修复。 |
+| fix_mcp_sse_event_stream_reconnect_hang | 核心能力 | SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 | official-changelog-verified | 修复 SSE 传输的 MCP 服务器在事件流被切断、换到新端点或未恢复时，挂起或拒绝全部工具调用，直到手动重连的问题。 |
+| fix_fullscreen_footer_label_wrap_wrong_line_copy | 核心能力 | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 | official-changelog-verified | 修复全屏模式下选中文本把页脚右侧标签挤到第二行、文本位置移到鼠标下方从而可能复制错误行的界面问题。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9420,6 +9424,14 @@
 | /autofix-pr：说明 GitHub webhook 无法为 PR 设置投递的原因（如未关联 GitHub 账号） | 依赖 | Git 分支、提交与 PR 协作 | /autofix-pr webhook 原因说明依赖 Git/PR 协作能力 |
 | macOS 系统文件事件服务饱和时，会话外设置文件变更监听回退为轮询 | 集成 | crossSessionInbound 跨会话入站接收档位 | 设置监听回退挂载到既有设置锚点 |
 | MCP 服务器紧凑循环发送 list_changed 通知导致的持续高 CPU 与重复工具列表请求修复 | 集成 | MCP 资源与工具调用 | list_changed 紧凑循环修复挂载到 MCP 资源与工具调用锚点 |
+| 重复自动压缩失败后上下文极限再压缩可续跑，避免 Prompt is too long 中断 | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | 2.1.332 changelog fix wired to existing anchor |
+| Hook 持续无结束输出导致冻结与内存失控的修复 | 集成 | Hooks 生命周期钩子 | 2.1.332 changelog fix wired to existing anchor |
+| SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 | 集成 | Model Context Protocol (MCP) | 2.1.332 changelog fix wired to existing anchor |
+| 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 | 集成 | 全屏转录查看器搜索与 /theme 自定义颜色搜索中光标跟随已输入文本 | 2.1.332 changelog fix wired to existing anchor |
+| Capability | instance_of | 重复自动压缩失败后上下文极限再压缩可续跑，避免 Prompt is too long 中断 | None |
+| Capability | instance_of | Hook 持续无结束输出导致冻结与内存失控的修复 | None |
+| Capability | instance_of | SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 | None |
+| Capability | instance_of | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 | None |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
