@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5005** 个实例、**10081** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5013** 个实例、**10098** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2455,6 +2455,9 @@
 | env_otel_metrics_temporality_preference | OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | official-public-docs-derived | Official monitoring documentation: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE sets the metrics temporality preference. The default is delta; set cumulative when the backend expects cumulative temporality. The entry records this public SDK configuration boundary only, not exporter internals, collector deployment, or backend retention. |
 | doc_cache_gateway_cache_control_marker_boundary | Gateway cache_control marker propagation boundary | official-public-docs-derived | 官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。 |
 | fix_hook_tool_nontext_scalar_output_api400 | 工具/Hook 对象与标量非文本结果触发 API 400 的会话恢复修复 | official-public-docs-derived | 工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。 |
+| cap_adk_context_caching | ADK Context Caching model-side context reuse | official-public-docs-derived | ADK Context Caching caches reusable long instructions or large datasets on a supporting generative model, including Gemini 2.0 and newer models, so the data need not be resent on every agent request. ContextCacheConfig is experimental and its API or behavior may change. |
+| cap_adk_context_compaction | ADK EventsCompactionConfig automatic context compression | official-public-docs-derived | ADK context compression is governed by EventsCompactionConfig rules. Token-based compaction is checked before a model call in SingleFlow by CompactionRequestProcessor and checked again in the Runner, reducing processing latency as session context grows. |
+| cap_adk_ambient_agents | ADK event-triggered ambient agents | official-public-docs-derived | Ambient ADK agents run in response to an event or newly available data rather than human input. Because they run without human interaction, their outputs must be routed to a notification channel; the /run endpoint can create sessions automatically and connect an external HTTP client. |
 
 ## 安全与许可边界
 
@@ -3958,6 +3961,8 @@
 | doc_queued_message_take_back_before_read | Queued message recall before read: ✕ returns text to composer; once read it stays | official-public-documentation | A message sent while Claude is working queues until Claude reads it. Clicking ✕ recalls the queued message and returns its text to the message box for editing or resending. If Claude has already read the message, it remains in the conversation. |
 | fix_fork_receipt_rapid_repeat_click_background_session | /fork 回执快速重复点击不再延迟会话后台化 | official-changelog-derived | 官方 2.1.332 changelog 修复：当前工具尚未完成期间，一秒内重复点击 /fork 回执原先不会让会话立即后台化；修复后重复点击不再阻塞后台化。边界：属于 CLI 回执交互与后台调度；不改变 fork 的状态继承、权限模式、工作树隔离或会话恢复规则。 |
 | fix_cloud_large_history_transcript_container_stop_wake | 大历史云会话转录加载期容器停止后无法唤醒修复 | official-public-docs-derived | 历史记录很大的云会话在 transcript 仍加载时容器被停止，原先之后无法唤醒；修复覆盖该加载阶段容器停止场景。边界：只记录会话生命周期现象与修复范围，不记录内部容器调度或持久化算法。 |
+| session_adk_rewind | ADK session Rewind prior request state restoration | official-public-docs-derived | ADK Session Rewind reverts a session to a previous request state, undoing a specified request and the requests after it to correct mistakes, explore alternatives or restart from a known good point. Rewind restores only ADK-managed session-level resources; app-level or user-level global resources are outside this restore scope. |
+| session_adk_state_scratchpad | ADK session.state per-conversation mutable scratchpad | official-public-docs-derived | session.state is the dedicated mutable key-value scratchpad for one agent conversation, holding information the agent must recall or track for the current exchange. The full history remains in session.events; whether state survives an application restart depends on the selected Session Service implementation. |
 
 ## Skill
 
@@ -4578,6 +4583,7 @@
 | tool_openai_image_generation | Agents SDK · Image Generation Tool（托管图像生成工具） | official-hosted-api-tool | OpenAI 托管工具之一，模型在代理运行中按提示词调用生成图像；由 OpenAI 服务器侧执行，与 Web Search、File Search、Code Interpreter 等同属 SDK 托管工具目录，底层对接 OpenAI Images API 模型服务。 |
 | doc_desktop_session_finish_notification_scope | Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | official-doc-derived | 桌面应用在 Code 会话完成当前任务、且用户当前未查看该会话时发送操作系统通知；属于某个项目的会话改为接收该项目的通知。条目只记录公开通知触发条件与作用范围，不收录设备令牌、推送通道内部投递或会话消息存储实现。 |
 | tool_gemini_cli_tools_api | Gemini CLI Core Tools API definition, registry and execution contract | official-documentation-capability | Gemini CLI Core（packages/core）的 Tools API 定义、注册并执行扩展模型本地环境交互能力的工具。BaseTool 契约包含唯一名称、展示名称、描述、参数 schema、参数校验、执行前描述、确认执行判断与 execute 返回 ToolResult；ToolRegistry 持有内置工具并可通过配置命令动态发现工具，MCP 发现路径与既有 MCP 协议边界分开建模。 |
+| tool_adk_openapi_toolset | ADK OpenAPIToolset REST API generated tools | official-public-docs-derived | OpenAPIToolset generates callable RestApiTool instances directly from an OpenAPI Specification v3.x, so an agent can call external REST web services without manually defining a separate function tool for each endpoint. |
 
 ## 关系清单
 
@@ -14664,6 +14670,23 @@
 | 权限边界 | 归类为 | minimumVersion update pin: background updates and `claude update` refuse versions below the minimum | PermissionBoundary 类实例归类边 |
 | 安全与许可边界 | 归类为 | Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | SecurityBoundary 类实例归类边 |
 | 安全与许可边界 | 归类为 | Release manifest SHA256 and platform code-signature integrity boundary | SecurityBoundary 类实例归类边 |
+| Capability | 归类为 | ADK Context Caching model-side context reuse |  |
+| Capability | 归类为 | ADK EventsCompactionConfig automatic context compression |  |
+| Capability | 归类为 | ADK event-triggered ambient agents |  |
+| PermissionBoundary | 归类为 | ADK Tool Confirmation human or supervising-system approval gate |  |
+| Tool | 归类为 | ADK OpenAPIToolset REST API generated tools |  |
+| IntegrationArtifact | 归类为 | ADK MCP external data, resource and tool connector |  |
+| Session | 归类为 | ADK session Rewind prior request state restoration |  |
+| Session | 归类为 | ADK session.state per-conversation mutable scratchpad |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Context Caching model-side context reuse | ADK exposes model-side context caching |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK EventsCompactionConfig automatic context compression | ADK exposes automatic context compression |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK event-triggered ambient agents | ADK exposes event-triggered ambient agents |
+| Google Agent Development Kit (ADK) | 受边界约束 | ADK Tool Confirmation human or supervising-system approval gate | ADK workflow continuation is gated by tool confirmation |
+| Google Agent Development Kit (ADK) | 集成 | ADK OpenAPIToolset REST API generated tools | ADK integrates OpenAPI-generated REST tools |
+| Google Agent Development Kit (ADK) | 集成 | ADK MCP external data, resource and tool connector | ADK integrates MCP external connectors |
+| ADK MCP external data, resource and tool connector | 经由协议连通 | Model Context Protocol (MCP) | ADK MCP connector communicates over MCP |
+| ADK session Rewind prior request state restoration | 依赖 | ADK Session Service (session state) | Session Rewind operates through the ADK Session Service |
+| ADK session.state per-conversation mutable scratchpad | 依赖 | ADK Session Service (session state) | Session state persistence depends on the Session Service |
 
 ## 边界规则
 

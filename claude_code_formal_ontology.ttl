@@ -30610,6 +30610,27 @@ cc:sdk_todos_track a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
         cc:tool_task .
 
+cc:session_adk_rewind a cc:Session ;
+    rdfs:label "ADK session Rewind prior request state restoration" ;
+    rdfs:comment "ADK Session Rewind reverts a session to a previous request state, undoing a specified request and the requests after it to correct mistakes, explore alternatives or restart from a known good point. Rewind restores only ADK-managed session-level resources; app-level or user-level global resources are outside this restore scope." ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_restore_scope "adk-managed-session-level-resources" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Session Rewind operates through the ADK Session Service" ;
+    cc:rel_depends_on cc:agent_adk_session_service ;
+    cc:source "https://google.github.io/adk-docs/sessions/session/rewind/" .
+
+cc:session_adk_state_scratchpad a cc:Session ;
+    rdfs:label "ADK session.state per-conversation mutable scratchpad" ;
+    rdfs:comment "session.state is the dedicated mutable key-value scratchpad for one agent conversation, holding information the agent must recall or track for the current exchange. The full history remains in session.events; whether state survives an application restart depends on the selected Session Service implementation." ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_history_field "session.events" ;
+    cc:attribute_state_field "session.state" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Session state persistence depends on the Session Service" ;
+    cc:rel_depends_on cc:agent_adk_session_service ;
+    cc:source "https://google.github.io/adk-docs/sessions/state/" .
+
 cc:session_concurrent_resume_transcript_fork_guard a cc:Session ;
     rdfs:label "同一会话并发恢复共写 transcript；需 --fork-session 保留两份对话" ;
     rdfs:comment "官方 Sessions 文档：两个终端或两条 claude -p 命令同时恢复同一会话时都会写入同一 transcript；后续恢复可能丢失消息。为保留两份对话，每条命令都应添加 --fork-session。" ;
@@ -34258,6 +34279,15 @@ cc:cap_adk_agent_routing a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/agents/routing/" .
 
+cc:cap_adk_ambient_agents a cc:Capability ;
+    rdfs:label "ADK event-triggered ambient agents" ;
+    rdfs:comment "Ambient ADK agents run in response to an event or newly available data rather than human input. Because they run without human interaction, their outputs must be routed to a notification channel; the /run endpoint can create sessions automatically and connect an external HTTP client." ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_human_interaction "False" ;
+    cc:attribute_trigger "event-or-new-data" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google.github.io/adk-docs/runtime/ambient-agents/" .
+
 cc:cap_adk_builtin_evaluation a cc:Capability ;
     rdfs:label "ADK built-in agent evaluation" ;
     rdfs:comment "ADK 内置评估能力，可针对预定义测试用例同时评估代理最终响应质量与逐步执行轨迹；用于在部署前系统化衡量代理表现。" ;
@@ -34265,6 +34295,23 @@ cc:cap_adk_builtin_evaluation a cc:Capability ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/" .
+
+cc:cap_adk_context_caching a cc:Capability ;
+    rdfs:label "ADK Context Caching model-side context reuse" ;
+    rdfs:comment "ADK Context Caching caches reusable long instructions or large datasets on a supporting generative model, including Gemini 2.0 and newer models, so the data need not be resent on every agent request. ContextCacheConfig is experimental and its API or behavior may change." ;
+    cc:attribute_experimental "True" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_mechanism "model-context-cache" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google.github.io/adk-docs/context/caching/" .
+
+cc:cap_adk_context_compaction a cc:Capability ;
+    rdfs:label "ADK EventsCompactionConfig automatic context compression" ;
+    rdfs:comment "ADK context compression is governed by EventsCompactionConfig rules. Token-based compaction is checked before a model call in SingleFlow by CompactionRequestProcessor and checked again in the Runner, reducing processing latency as session context grows." ;
+    cc:attribute_configuration "EventsCompactionConfig" ;
+    cc:attribute_framework "ADK" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google.github.io/adk-docs/context/compaction/" .
 
 cc:cap_adk_deployment_targets a cc:Capability ;
     rdfs:label "ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker" ;
@@ -40506,6 +40553,17 @@ cc:improvement_usage_memory_many_sessions a cc:Capability ;
     cc:rel_integrates_with cc:fix_usage_mcp_server_tool_call_crediting_connecting ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:integration_adk_mcp_tools a cc:IntegrationArtifact ;
+    rdfs:label "ADK MCP external data, resource and tool connector" ;
+    rdfs:comment "ADK uses an MCP client to reach external data sources, resources, prompts and tool functions exposed by an MCP Server. MCP follows an open client-server architecture as the connection mechanism between a generative AI model and external systems." ;
+    cc:attribute_architecture "client-server" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_protocol "MCP" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "ADK MCP connector communicates over MCP" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://google.github.io/adk-docs/tools-custom/mcp-tools/" .
+
 cc:internal_prompt_builder a cc:Capability ;
     rdfs:label "系统提示词分段构建与缓存分界（社区逆向观察）" ;
     rdfs:comment "社区观察：提示词由分段 builder 运行时组装，静态/动态段间存在缓存分界；内部函数名与 token 数值不入库" ;
@@ -41160,6 +41218,15 @@ cc:perm_add_dir_file_access_not_config_root a cc:PermissionBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:perm_workspace_trust ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:perm_adk_tool_confirmation a cc:PermissionBoundary ;
+    rdfs:label "ADK Tool Confirmation human or supervising-system approval gate" ;
+    rdfs:comment "Tool Confirmation obtains a response from a human or supervising system before a workflow proceeds, covering decision-making, verification, security and oversight. The feature is experimental in ADK TypeScript, Go and Kotlin." ;
+    cc:attribute_experimental_languages "['TypeScript', 'Go', 'Kotlin']" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_gate "before-tool-workflow-continuation" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google.github.io/adk-docs/tools-custom/confirmation/" .
 
 cc:perm_compound_command a cc:PermissionMode ;
     rdfs:label "复合命令子命令权限拆分规则" ;
@@ -42739,6 +42806,15 @@ cc:team_teammate_task_and_cron_tool_retention a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_task_tools_subagent_team_inheritance ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:tool_adk_openapi_toolset a cc:Tool ;
+    rdfs:label "ADK OpenAPIToolset REST API generated tools" ;
+    rdfs:comment "OpenAPIToolset generates callable RestApiTool instances directly from an OpenAPI Specification v3.x, so an agent can call external REST web services without manually defining a separate function tool for each endpoint." ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_generated_tool "RestApiTool" ;
+    cc:attribute_specification "OpenAPI v3.x" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google.github.io/adk-docs/tools-custom/openapi-tools/" .
 
 cc:tool_ask_user a cc:Tool ;
     rdfs:label "AskUserQuestion 提问工具" ;
@@ -45281,16 +45357,6 @@ cc:adoption_champion_role a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/champion-kit" .
 
-cc:agent_adk_session_service a cc:AgentSDK ;
-    rdfs:label "ADK Session Service (session state)" ;
-    rdfs:comment "ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs." ;
-    cc:attribute_component "session-service" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
-    cc:note_depends_on "Session Service is a component of the Google ADK" ;
-    cc:rel_depends_on cc:agent_google_adk ;
-    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
-
 cc:api_dashscope_native_http a cc:APISurface ;
     rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
     rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
@@ -47186,6 +47252,16 @@ cc:wf_codebase_overview a cc:Skill ;
     cc:rel_delegates_to cc:sa_explore ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
 
+cc:agent_adk_session_service a cc:AgentSDK ;
+    rdfs:label "ADK Session Service (session state)" ;
+    rdfs:comment "ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs." ;
+    cc:attribute_component "session-service" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
+    cc:note_depends_on "Session Service is a component of the Google ADK" ;
+    cc:rel_depends_on cc:agent_google_adk ;
+    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
+
 cc:agent_sdk_qwen_agent a cc:AgentSDK ;
     rdfs:label "Qwen-Agent Framework" ;
     rdfs:comment "Qwen-Agent 封装工具调用模板与解析器，提供 Assistant 代理、内置工具、代码解释器、RAG 与 MCP 服务器配置；可对接 DashScope 端点或 OpenAI 兼容本地/自托管端点。" ;
@@ -48632,10 +48708,14 @@ cc:agent_google_adk a cc:AgentSDK ;
     rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
     cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
     cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
-    cc:note_constrained_by "ADK agents operate under the documented safety and guardrail boundary." ;
+    cc:note_constrained_by "ADK agents operate under the documented safety and guardrail boundary.",
+        "ADK workflow continuation is gated by tool confirmation" ;
     cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
     cc:note_exposes "",
+        "ADK exposes automatic context compression",
         "ADK exposes built-in OTel-compatible observability signals.",
+        "ADK exposes event-triggered ambient agents",
+        "ADK exposes model-side context caching",
         "ADK exposes the documented runtime or framework capability.",
         "ADK framework exposes this documented workflow capability.",
         "ADK 提供内置代理评估能力。",
@@ -48647,13 +48727,19 @@ cc:agent_google_adk a cc:AgentSDK ;
         "ADK 框架由 Kotlin SDK 实现。",
         "ADK 框架由 Python SDK 实现。",
         "ADK 框架由 TypeScript SDK 实现。" ;
-    cc:note_integrates_with "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
+    cc:note_integrates_with "ADK integrates MCP external connectors",
+        "ADK integrates OpenAPI-generated REST tools",
+        "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
     cc:rel_connects_via cc:proto_a2a ;
-    cc:rel_constrained_by cc:boundary_adk_guardrails ;
+    cc:rel_constrained_by cc:boundary_adk_guardrails,
+        cc:perm_adk_tool_confirmation ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
         cc:cap_adk_agent_routing,
+        cc:cap_adk_ambient_agents,
         cc:cap_adk_builtin_evaluation,
+        cc:cap_adk_context_caching,
+        cc:cap_adk_context_compaction,
         cc:cap_adk_deployment_targets,
         cc:cap_adk_dynamic_workflow,
         cc:cap_adk_human_input,
@@ -48669,7 +48755,9 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:sdk_impl_adk_kotlin,
         cc:sdk_impl_adk_python,
         cc:sdk_impl_adk_typescript ;
-    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform,
+        cc:integration_adk_mcp_tools,
+        cc:tool_adk_openapi_toolset ;
     cc:source "https://google.github.io/adk-docs/" .
 
 cc:cap_git_workflow a cc:Capability ;
@@ -50095,6 +50183,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:fork_worktree,
         cc:git_for_windows,
         cc:glossary_worktree_isolation,
+        cc:integration_adk_mcp_tools,
         cc:mcp_task_poll_ttl_status_fields,
         cc:otel_assistant_response_event,
         cc:otel_desktop_service_name,
@@ -50463,31 +50552,6 @@ cc:Plugin a owl:Class ;
         cc:setting_plugin_suggestion_marketplaces,
         cc:setting_plugin_trust_message .
 
-cc:mcp_protocol a cc:Protocol ;
-    rdfs:label "Model Context Protocol (MCP)" ;
-    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
-    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
-    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
-    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
-    cc:licenseStatus "open-standard-license-transition" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
-        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
-    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
-    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
-        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
-        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
-        cc:doc_env_mcp_local_connection_batch_size,
-        cc:doc_env_mcp_remote_connection_batch_size,
-        cc:env_mcp_allowlist_environment,
-        cc:env_mcp_auto_background_ms,
-        cc:env_mcp_disable_task_background,
-        cc:env_mcp_tool_idle_timeout ;
-    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
-        "https://pypi.org/project/mcp/1.7.0/" .
-
 cc:ModelService a owl:Class ;
     rdfs:label "模型与托管服务" ;
     cc:rel_instance_of cc:agent_antigravity_managed,
@@ -50635,6 +50699,31 @@ cc:ModelService a owl:Class ;
         cc:provider_mantle,
         cc:provider_opus55,
         cc:review_third_party_provider_requires_claude_org .
+
+cc:mcp_protocol a cc:Protocol ;
+    rdfs:label "Model Context Protocol (MCP)" ;
+    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
+    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
+    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
+    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
+    cc:licenseStatus "open-standard-license-transition" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
+        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
+    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
+    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
+        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
+        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
+        cc:doc_env_mcp_local_connection_batch_size,
+        cc:doc_env_mcp_remote_connection_batch_size,
+        cc:env_mcp_allowlist_environment,
+        cc:env_mcp_auto_background_ms,
+        cc:env_mcp_disable_task_background,
+        cc:env_mcp_tool_idle_timeout ;
+    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
+        "https://pypi.org/project/mcp/1.7.0/" .
 
 cc:boundary_permission_sandbox a cc:SecurityBoundary ;
     rdfs:label "权限与沙箱边界" ;
@@ -51481,6 +51570,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:otel_log_tool_details_var,
         cc:otel_log_user_prompts_var,
         cc:perm_add_dir_file_access_not_config_root,
+        cc:perm_adk_tool_confirmation,
         cc:perm_code_mode_managed_org_disable,
         cc:perm_desktop_scheduled_task_permission_mode,
         cc:perm_file_tool_asterisk_working_directory_scope,
@@ -51769,6 +51859,7 @@ cc:Tool a owl:Class ;
         cc:setting_task_output_max_chars_removed,
         cc:skill_injected_command_shell_selection,
         cc:tool_adk_function_tool,
+        cc:tool_adk_openapi_toolset,
         cc:tool_adk_prebuilt_search_codeexec,
         cc:tool_agent,
         cc:tool_artifact,
@@ -52187,6 +52278,8 @@ cc:Session a owl:Class ;
         cc:improvement_proxy_413_compact_recovery,
         cc:selfhost_environment_group,
         cc:selfhost_environment_pool_alias,
+        cc:session_adk_rewind,
+        cc:session_adk_state_scratchpad,
         cc:session_branch,
         cc:session_branch_state_inheritance,
         cc:session_checkpoint,
@@ -52619,7 +52712,10 @@ cc:Capability a owl:Class ;
         cc:bp_worktree_include,
         cc:cap_adk_a2a_reliability_extension,
         cc:cap_adk_agent_routing,
+        cc:cap_adk_ambient_agents,
         cc:cap_adk_builtin_evaluation,
+        cc:cap_adk_context_caching,
+        cc:cap_adk_context_compaction,
         cc:cap_adk_deployment_targets,
         cc:cap_adk_dynamic_workflow,
         cc:cap_adk_human_input,
