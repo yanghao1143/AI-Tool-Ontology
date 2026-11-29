@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>4508</strong> 个实例、<strong>9221</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>4594</strong> 个实例、<strong>9307</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1371,6 +1371,12 @@
 <td>Remote Control 等待对话框/MCP 提问时误报运行中修复</td>
 <td>configuration-documentation</td>
 <td>官方 changelog 2.1.332：Remote Control 会话在等待对话框或 MCP 服务器提问时，原先在桌面应用、VS Code 或 Agent SDK 中显示为运行中；该版本修正状态判定。边界：只修正运行/等待状态展示，不改变遥控会话的权限或上下文隔离。</td>
+</tr>
+<tr>
+<td>doc_sdk_managed_agents_comparison</td>
+<td>Agent SDK 选型对照</td>
+<td>official-doc-derived</td>
+<td>Agent SDK 选型对照：Agent SDK 为自运营进程内库；CLI 为终端交互界面；Client SDK 直连 Claude API 并自写工具循环或用 beta tool runner；Managed Agents 为 Anthropic 托管代理框架，在云端沙箱或自托管沙箱运行代理循环。</td>
 </tr>
 </tbody>
 </table>
@@ -2614,6 +2620,54 @@
 <td>被停止时刚结束的后台代理不再被等待</td>
 <td>changelog-derived</td>
 <td>官方 changelog 2.1.330：在应用或 SDK 运行的会话中，Claude 曾等待一个在即将结束时被停止的后台代理；修复提前停止判定。边界：后台代理停止与等待行为，不收录代理调度内部结构。</td>
+</tr>
+<tr>
+<td>doc_sdk_subagent_inherit_context</td>
+<td>SDK 子代理继承上下文</td>
+<td>official-doc-derived</td>
+<td>SDK 子代理继承上下文：非 fork 子代理开启独立空白上下文窗口；父到子只传 Agent 工具 prompt 字符串，所需文件路径、错误信息与决策须直接写进 prompt；继承主会话扩展权限等设置。</td>
+</tr>
+<tr>
+<td>doc_sdk_subagent_sendmessage_named_list</td>
+<td>SDK 子代理 SendMessage 初始化命名代理清单</td>
+<td>official-doc-derived</td>
+<td>SDK 子代理 SendMessage 初始化命名代理清单：带 SendMessage 工具的子代理首轮自动收到会话内其他命名代理列表，供确定可发消息的名称；fork 子代理继承父对话而不获此清单。</td>
+</tr>
+<tr>
+<td>doc_sdk_subagent_auto_invocation</td>
+<td>SDK 子代理自动调用</td>
+<td>official-doc-derived</td>
+<td>SDK 子代理自动调用：Claude 依据任务与各子代理 description 自主匹配并派生；描述需清晰具体，使任务能匹配到正确子代理。</td>
+</tr>
+<tr>
+<td>doc_sdk_subagent_explicit_invocation</td>
+<td>SDK 子代理显式调用</td>
+<td>official-doc-derived</td>
+<td>SDK 子代理显式调用：在 prompt 中点名指定子代理（如 “Use the code-reviewer agent to check the authentication module”），要求使用该代理完成子任务。</td>
+</tr>
+<tr>
+<td>doc_sdk_subagent_forked_sdk</td>
+<td>SDK fork 子代理</td>
+<td>official-doc-derived</td>
+<td>SDK fork 子代理：复制当前对话而非全新起步；v2.1.302 起可在应用内调用 Agent 工具并传 subagent_type: "fork" 启动；可用 Agent(fork) deny 规则禁止派生 fork。</td>
+</tr>
+<tr>
+<td>doc_sdk_subagent_resume_from_code</td>
+<td>SDK 子代理代码侧恢复</td>
+<td>official-doc-derived</td>
+<td>SDK 子代理代码侧恢复：子代理完成后 Agent 结果文本含 agentId: <id>；先在首轮消息捕获 session_id，再在第二次 query 选项传 resume: sessionId 并在 prompt 带代理 ID；内置 Explore/Plan 代理可能省略 ID，需用自定义或 general-purpose 代理以便恢复。</td>
+</tr>
+<tr>
+<td>doc_sdk_subagent_depth_concurrency_spend</td>
+<td>SDK 子代理深度/并发/花费上限</td>
+<td>official-doc-derived</td>
+<td>SDK 子代理深度/并发/花费上限：每个子代理独立发 API 请求并计入 query total_cost_usd，且可再派生下级子代理形成代理树；可用深度、并发与花费三类边界约束增长（对应 SDK v0.3.219 / Python v0.2.127 起、捆绑 Claude Code v2.1.219+）。</td>
+</tr>
+<tr>
+<td>doc_sdk_subagent_detect_invoke</td>
+<td>SDK 子代理调用检测</td>
+<td>official-doc-derived</td>
+<td>SDK 子代理调用检测：子代理经 Agent 工具调用；检测 tool_use 块 name 为 "Agent"；子代理上下文消息带 parent_tool_use_id；TypeScript 消息携带 agent_id（子代理 task_id，恢复后保持不变，需 TS SDK v0.3.292+）；工具在 system:init 列表显示为 Task。</td>
 </tr>
 </tbody>
 </table>
@@ -13941,6 +13995,468 @@
 <td>BETA_TRACING_ENDPOINT beta 追踪端点</td>
 <td>configuration-documentation</td>
 <td>OpenTelemetry 导出相关变量：设置 beta 追踪上报端点。</td>
+</tr>
+<tr>
+<td>env_always_enable_effort</td>
+<td>CLAUDE_CODE_ALWAYS_ENABLE_EFFORT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to send the effort parameter with every request, even when Claude Code does not recognize the model ID as effort-capable. Use this when routing through an LLM gateway or third-party provider</td>
+</tr>
+<tr>
+<td>env_api_key_helper_ttl_ms</td>
+<td>CLAUDE_CODE_API_KEY_HELPER_TTL_MS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Interval in milliseconds at which credentials should be refreshed (when using apiKeyHelper ) CLAUDE_CODE_ARTIFACT_AUTO_OPEN Set to 0 to stop Claude Code from opening the browser automatically when a n</td>
+</tr>
+<tr>
+<td>env_artifact_auto_open</td>
+<td>CLAUDE_CODE_ARTIFACT_AUTO_OPEN</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 0 to stop Claude Code from opening the browser automatically when a new artifact is published CLAUDE_CODE_ARTIFACT_COMMENTS Set to 0 to stop the Artifact tool from reading and replying to comme</td>
+</tr>
+<tr>
+<td>env_artifact_comments</td>
+<td>CLAUDE_CODE_ARTIFACT_COMMENTS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 0 to stop the Artifact tool from reading and replying to comments on an artifact . Has no effect when CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC has turned artifacts off . Requires Claude Code v2</td>
+</tr>
+<tr>
+<td>env_artifact_comments_autoreact</td>
+<td>CLAUDE_CODE_ARTIFACT_COMMENTS_AUTOREACT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 0 to stop Claude replying on its own to comments sent to it . Requires Claude Code v2.1.228 or later CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS Set to 0 to stop Claude from applying small changes to an</td>
+</tr>
+<tr>
+<td>env_attribution_header</td>
+<td>CLAUDE_CODE_ATTRIBUTION_HEADER</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 0 to omit the attribution block , which carries the client version and a prompt fingerprint, from the start of the system prompt. Caching on a direct connection to the Anthropic API is unaffect</td>
+</tr>
+<tr>
+<td>env_aws_chain_resolve_timeout_ms</td>
+<td>CLAUDE_CODE_AWS_CHAIN_RESOLVE_TIMEOUT_MS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Time in milliseconds Claude Code waits for the AWS default credential provider chain to produce credentials before the request fails with AWS default-chain credential resolve timed out (default: 6000</td>
+</tr>
+<tr>
+<td>env_bash_edit_diff</td>
+<td>CLAUDE_CODE_BASH_EDIT_DIFF</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 0 to turn off the diff of the files that changed while a Bash command ran , or 1 to record it in every permission mode. Takes precedence over the bashEditDiffEnabled setting. Requires Claude Co</td>
+</tr>
+<tr>
+<td>env_client_cert</td>
+<td>CLAUDE_CODE_CLIENT_CERT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Path to client certificate file for mTLS authentication CLAUDE_CODE_CLIENT_KEY Path to client private key file for mTLS authentication CLAUDE_CODE_CLIENT_KEY_PASSPHRASE Passphrase for encrypted CLAUDE</td>
+</tr>
+<tr>
+<td>env_client_key</td>
+<td>CLAUDE_CODE_CLIENT_KEY</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Path to client private key file for mTLS authentication CLAUDE_CODE_CLIENT_KEY_PASSPHRASE Passphrase for encrypted CLAUDE_CODE_CLIENT_KEY (optional) CLAUDE_CODE_CONFIG_LOCK_WAIT_MS Milliseconds that a</td>
+</tr>
+<tr>
+<td>env_client_key_passphrase</td>
+<td>CLAUDE_CODE_CLIENT_KEY_PASSPHRASE</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Passphrase for encrypted CLAUDE_CODE_CLIENT_KEY (optional) CLAUDE_CODE_CONFIG_LOCK_WAIT_MS Milliseconds that a command adding or removing a user or local scope MCP server, such as claude mcp add , kee</td>
+</tr>
+<tr>
+<td>env_config_lock_wait_ms</td>
+<td>CLAUDE_CODE_CONFIG_LOCK_WAIT_MS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Milliseconds that a command adding or removing a user or local scope MCP server, such as claude mcp add , keeps trying for the lock on ~/.claude.json before it fails . With it unset, the command waits</td>
+</tr>
+<tr>
+<td>env_disable_adaptive_thinking</td>
+<td>CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to disable adaptive reasoning on Opus 4.6 and Sonnet 4.6 and fall back to the fixed thinking budget controlled by MAX_THINKING_TOKENS . Has no effect on Fable models , Sonnet 5 and later, Hai</td>
+</tr>
+<tr>
+<td>env_disable_attachments</td>
+<td>CLAUDE_CODE_DISABLE_ATTACHMENTS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to disable attachment processing. File mentions with @ syntax are sent as plain text instead of being expanded into file content. Ignored in project and local settings CLAUDE_CODE_DISABLE_AUT</td>
+</tr>
+<tr>
+<td>env_disable_auth_refresh_lock</td>
+<td>CLAUDE_CODE_DISABLE_AUTH_REFRESH_LOCK</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to make a Claude Code process run its gcpAuthRefresh or awsAuthRefresh command itself instead of waiting while another process runs it. Requires Claude Code v2.1.286 or later CLAUDE_CODE_DISA</td>
+</tr>
+<tr>
+<td>env_disable_bedrock_content_type_default</td>
+<td>CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_DEFAULT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to stop Claude Code from treating an Amazon Bedrock streaming response with a missing or empty Content-Type header as Amazon Bedrock’s binary event stream. By default, Claude Code as</td>
+</tr>
+<tr>
+<td>env_disable_bedrock_content_type_guard</td>
+<td>CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_GUARD</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to skip the check that an Amazon Bedrock streaming response carries the application/vnd.amazon.eventstream content-type. Without this variable, when a response carries a different cont</td>
+</tr>
+<tr>
+<td>env_disable_bg_stable_path</td>
+<td>CLAUDE_CODE_DISABLE_BG_STABLE_PATH</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：On macOS with the native installer, set to 1 to run each background session’s host process from the installed binary, not ~/.local/share/claude/ClaudeCode.app . macOS may then ask again for permission</td>
+</tr>
+<tr>
+<td>env_disable_cfc_prompt</td>
+<td>CLAUDE_CODE_DISABLE_CFC_PROMPT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：For hosts that embed Claude Code and supply their own browser guidance. Set to 1 to keep the Claude in Chrome browser tools available while omitting the Chrome section of the system prompt and the /cl</td>
+</tr>
+<tr>
+<td>env_disable_claude_mds</td>
+<td>CLAUDE_CODE_DISABLE_CLAUDE_MDS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to prevent loading any CLAUDE.md memory files into context, including user, project, and auto memory files CLAUDE_CODE_DISABLE_CRON Set to 1 to disable session-scoped scheduled tasks . The /l</td>
+</tr>
+<tr>
+<td>env_disable_dangerous_rm_timeout</td>
+<td>CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn off the auto and bypassPermissions time limit and denials on critical-path removals. These removals then go to the classifier in auto mode, and get an untimed prompt in bypassPermiss</td>
+</tr>
+<tr>
+<td>env_disable_feature_flags</td>
+<td>CLAUDE_CODE_DISABLE_FEATURE_FLAGS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn off feature-flag fetching. Requires Claude Code v2.1.319 or later. With this variable set, Remote Control and the other features that need feature-flag fetching are unavailable. Telem</td>
+</tr>
+<tr>
+<td>env_disable_inline_shell_rm_prompt</td>
+<td>CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to stop Claude Code from reading scripts passed to a shell with -c , such as bash -c 'rm -rf ~' , for critical-path removals. Claude Code still checks the shell variable and positional par</td>
+</tr>
+<tr>
+<td>env_disable_legacy_model_remap</td>
+<td>CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to prevent automatic remapping of Opus 4 and Opus 4.1 to the current Opus version on the Anthropic API. The remap doesn’t run on Amazon Bedrock, Google Cloud’s Agent Platform, or Microsoft Fo</td>
+</tr>
+<tr>
+<td>env_disable_model_access_fallback</td>
+<td>CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to stop Claude Code on Amazon Bedrock and Google Cloud’s Agent Platform from switching to an older model when your account loses access to a session’s model mid-session; the refused request</td>
+</tr>
+<tr>
+<td>env_disable_mounted_drive_rm_prompt</td>
+<td>CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn off the mounted drive prompt for paths such as /Volumes/USB . Set it in the environment that launches Claude Code , because Claude Code ignores it in a settings env block . Requir</td>
+</tr>
+<tr>
+<td>env_disable_mtls_reload_on_stale_connection</td>
+<td>CLAUDE_CODE_DISABLE_MTLS_RELOAD_ON_STALE_CONNECTION</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to stop Claude Code from re-reading the mTLS client certificate and key when an API request fails with a connection-level error, such as a connection reset or a TLS handshake erro</td>
+</tr>
+<tr>
+<td>env_disable_notification_presence_check</td>
+<td>CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to send the PushNotification tool’s desktop notification even while you are typing in or focused on the terminal. By default the tool skips both the desktop notification and the mobil</td>
+</tr>
+<tr>
+<td>env_disable_official_marketplace_autoinstall</td>
+<td>CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：. Doesn’t affect gateway model discovery , which has its own opt-in CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK Set to 1 to disable the non-streaming fallback when a streaming request fails</td>
+</tr>
+<tr>
+<td>env_disable_policy_skills</td>
+<td>CLAUDE_CODE_DISABLE_POLICY_SKILLS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to skip loading skills from the system-wide managed skills directory. Useful for container or CI sessions that should not load operator-provisioned skills CLAUDE_CODE_DISABLE_POWERSHELL_CMD_R</td>
+</tr>
+<tr>
+<td>env_disable_powershell_cmd_rm_deny</td>
+<td>CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn off the PowerShell tool check that denies the cmd built-ins rd , rmdir , del , and erase on a system path , such as a drive root or your home directory. Claude Code ignores this va</td>
+</tr>
+<tr>
+<td>env_disable_proxy_scheme_repair</td>
+<td>CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to have Claude Code stop at startup on a plain host:port in HTTPS_PROXY or https_proxy even when it starts with no terminal. Claude Code ignores it in project and local settings. Requires Cla</td>
+</tr>
+<tr>
+<td>env_disable_refusal_fallback</td>
+<td>CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn off the automatic model switch when a safety classifier flags a request , the behavior the switchModelsOnFlag setting controls CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION Set to 1 to req</td>
+</tr>
+<tr>
+<td>env_disable_shell_head_start</td>
+<td>CLAUDE_CODE_DISABLE_SHELL_HEAD_START</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn off the head start that can run your shell startup files while Claude writes the session’s first Bash command, before that command’s permission prompt. Requires Claude Code v2.1.327 o</td>
+</tr>
+<tr>
+<td>env_disable_substitution_rm_prompt</td>
+<td>CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn off the critical-path check for a recursive rm whose target is entirely the output of a command substitution, such as rm -rf "$(pwd)" . The other critical-path checks keep running.</td>
+</tr>
+<tr>
+<td>env_disable_thinking</td>
+<td>CLAUDE_CODE_DISABLE_THINKING</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to omit the thinking parameter from the API requests for the main conversation’s turns, subagent turns, and the compaction summary. This is a compatibility option for proxies and gateways tha</td>
+</tr>
+<tr>
+<td>env_disable_ultrathink</td>
+<td>CLAUDE_CODE_DISABLE_ULTRATHINK</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn the ultrathink keyword off. Requires Claude Code v2.1.316 or later CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT Set to 1 to skip proactive auto-compaction when Claude Code doe</td>
+</tr>
+<tr>
+<td>env_disable_unknown_model_window_enforcement</td>
+<td>CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to skip proactive auto-compaction when Claude Code doesn’t recognize the model ID, such as an LLM gateway alias. Without this variable, Claude Code compacts at the context window</td>
+</tr>
+<tr>
+<td>env_disable_windows_shell_launcher</td>
+<td>CLAUDE_CODE_DISABLE_WINDOWS_SHELL_LAUNCHER</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to start PowerShell tool commands on Windows directly instead of through the cmd.exe launcher. By default, the launcher lets a PowerShell command running in the background carry over to th</td>
+</tr>
+<tr>
+<td>env_emit_session_state_events</td>
+<td>CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to add session_state_changed messages, which carry the session’s state, to the message stream. Requires either the Agent SDK or --print , --output-format stream-json , and --verbose CLAUDE_CO</td>
+</tr>
+<tr>
+<td>env_enable_auto_mode</td>
+<td>CLAUDE_CODE_ENABLE_AUTO_MODE</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Accepted for compatibility with older releases and has no effect. Auto mode is available by default on every provider, including Amazon Bedrock, Google Cloud’s Agent Platform, Microsoft Foundry, and s</td>
+</tr>
+<tr>
+<td>env_enable_background_plugin_refresh</td>
+<td>CLAUDE_CODE_ENABLE_BACKGROUND_PLUGIN_REFRESH</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to refresh plugin state at turn boundaries in non-interactive mode after a background install completes. Off by default because the refresh changes the system prompt mid-session, which i</td>
+</tr>
+<tr>
+<td>env_enable_cfc</td>
+<td>CLAUDE_CODE_ENABLE_CFC</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to start a CLI session with Chrome integration on, or 0 to start with it off. Takes precedence over the claudeInChromeDefaultEnabled setting. The --chrome and --no-chrome flags take precedenc</td>
+</tr>
+<tr>
+<td>env_enable_feedback_survey_for_otel</td>
+<td>CLAUDE_CODE_ENABLE_FEEDBACK_SURVEY_FOR_OTEL</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：opts back in. To set a sample rate instead of disabling outright, use the feedbackSurveyRate setting. See Session quality surveys CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING Set to 1 to disable file ch</td>
+</tr>
+<tr>
+<td>env_enable_fine_grained_tool_streaming</td>
+<td>CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Controls whether tool call inputs stream from the API as Claude generates them. With this off, a large tool input such as a long file write arrives only after Claude finishes generating it, whi</td>
+</tr>
+<tr>
+<td>env_enable_share_bundle</td>
+<td>CLAUDE_CODE_ENABLE_SHARE_BUNDLE</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to make /share save its report and the whole session transcript to a local archive under ~/.claude/feedback-bundles/ instead of sending the report to Anthropic. If your organization’s policy</td>
+</tr>
+<tr>
+<td>env_even_more_dangerously_skip_permissions</td>
+<td>CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to run dangerous rm commands with no prompt in bypassPermissions mode, which removes a safety prompt for destructive deletes. The linked section lists where it has no effect. Set i</td>
+</tr>
+<tr>
+<td>env_extra_body</td>
+<td>CLAUDE_CODE_EXTRA_BODY</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：JSON object to merge into the top level of model request bodies except on some requests outside the conversation, such as /model checks. Useful for passing provider-specific parameters that Claude Cod</td>
+</tr>
+<tr>
+<td>env_force_session_persistence</td>
+<td>CLAUDE_CODE_FORCE_SESSION_PERSISTENCE</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：=1 to override this exclusion. Requires Claude Code v2.1.172 or later CLAUDE_CODE_CLIENT_CERT Path to client certificate file for mTLS authentication CLAUDE_CODE_CLIENT_KEY Path to client private key</td>
+</tr>
+<tr>
+<td>env_gzip_request_bodies</td>
+<td>CLAUDE_CODE_GZIP_REQUEST_BODIES</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 0 to turn off gzip compression of Claude API, telemetry, and artifact publish request bodies sent to api.anthropic.com . By default, Claude Code compresses large request bodies on direct connec</td>
+</tr>
+<tr>
+<td>env_ide_host_override</td>
+<td>CLAUDE_CODE_IDE_HOST_OVERRIDE</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Override the host address used to connect to the IDE extension. By default Claude Code auto-detects the correct address, including WSL-to-Windows routing CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL Set to 1 to</td>
+</tr>
+<tr>
+<td>env_ide_skip_valid_check</td>
+<td>CLAUDE_CODE_IDE_SKIP_VALID_CHECK</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to skip validation of IDE lockfile entries during connection. Use when auto-connect fails to find your IDE despite it running CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS Context size, in tokens, at w</td>
+</tr>
+<tr>
+<td>env_oauth_refresh_token</td>
+<td>CLAUDE_CODE_OAUTH_REFRESH_TOKEN</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：OAuth refresh token for claude.ai authentication. When set, claude auth login exchanges this token directly instead of opening a browser. Requires CLAUDE_CODE_OAUTH_SCOPES . A refresh token works once</td>
+</tr>
+<tr>
+<td>env_oauth_scopes</td>
+<td>CLAUDE_CODE_OAUTH_SCOPES</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：. A refresh token works once, because the exchange replaces it. Ignored in project and local settings CLAUDE_CODE_OAUTH_SCOPES Space-separated OAuth scopes the refresh token was issued with, such as "</td>
+</tr>
+<tr>
+<td>env_package_manager_auto_update</td>
+<td>CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to let Claude Code run your package manager’s upgrade command in the background when a new version is available. Applies to Homebrew and WinGet installations. Other package managers continue</td>
+</tr>
+<tr>
+<td>env_plugin_prefer_https</td>
+<td>CLAUDE_CODE_PLUGIN_PREFER_HTTPS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to clone GitHub owner/repo shorthand sources over HTTPS instead of SSH. Applies to plugin install and update, and to /plugin marketplace add and update . Useful in CI runners, containers, or</td>
+</tr>
+<tr>
+<td>env_propagate_traceparent</td>
+<td>CLAUDE_CODE_PROPAGATE_TRACEPARENT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to propagate W3C trace context when ANTHROPIC_BASE_URL points at a custom proxy. Propagation covers the traceparent header on model and HTTP MCP requests and the TRACEPARENT environment varia</td>
+</tr>
+<tr>
+<td>env_restricted</td>
+<td>CLAUDE_CODE_RESTRICTED</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to start the session in restricted mode, the same as passing --restricted . Claude Code ignores this variable in a settings file’s env block. Requires Claude Code v2.1.248 or later CLAUDE_COD</td>
+</tr>
+<tr>
+<td>env_resume_prompt</td>
+<td>CLAUDE_CODE_RESUME_PROMPT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：continuation message, and the session starts idle so you continue explicitly. Unset or 0 sets no bound, except that some turns resume only within six hours of their last message, such as one that ende</td>
+</tr>
+<tr>
+<td>env_resume_shows_cut_off_calls</td>
+<td>CLAUDE_CODE_RESUME_SHOWS_CUT_OFF_CALLS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to keep interrupted tool calls , marked as cut off, in a turn that CLAUDE_CODE_RESUME_INTERRUPTED_TURN continues. When unset, those calls are dropped before the turn continues. Some calls sta</td>
+</tr>
+<tr>
+<td>env_skip_anthropic_aws_auth</td>
+<td>CLAUDE_CODE_SKIP_ANTHROPIC_AWS_AUTH</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Skip client-side authentication for Claude Platform on AWS , for gateways that sign requests themselves CLAUDE_CODE_SKIP_ANTHROPIC_GOOGLE_CLOUD_AUTH Skip Google Cloud authentication for Claude Models</td>
+</tr>
+<tr>
+<td>env_skip_anthropic_google_cloud_auth</td>
+<td>CLAUDE_CODE_SKIP_ANTHROPIC_GOOGLE_CLOUD_AUTH</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Skip Google Cloud authentication for Claude Models on Google Cloud (Anthropic managed) , for gateways that attach the credentials themselves CLAUDE_CODE_SKIP_AWS_CRED_CACHE Set to 1 to turn off t</td>
+</tr>
+<tr>
+<td>env_skip_aws_cred_cache</td>
+<td>CLAUDE_CODE_SKIP_AWS_CRED_CACHE</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to turn off the in-process cache of credentials resolved from the AWS default credential provider chain, so Claude Code resolves the chain on every API request. With the cache off, an SSO-bac</td>
+</tr>
+<tr>
+<td>env_skip_bedrock_auth</td>
+<td>CLAUDE_CODE_SKIP_BEDROCK_AUTH</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Skip AWS authentication for Amazon Bedrock (for example, when using an LLM gateway) CLAUDE_CODE_SKIP_FAST_MODE_NETWORK_ERRORS Set to 1 to treat a failed fast mode availability check as available, for</td>
+</tr>
+<tr>
+<td>env_skip_fast_mode_network_errors</td>
+<td>CLAUDE_CODE_SKIP_FAST_MODE_NETWORK_ERRORS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to treat a failed fast mode availability check as available, for networks that block the check’s direct request to api.anthropic.com . Claude Code still honors a “disabled by your organizat</td>
+</tr>
+<tr>
+<td>env_skip_foundry_auth</td>
+<td>CLAUDE_CODE_SKIP_FOUNDRY_AUTH</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Skip Azure authentication for Microsoft Foundry, for a proxy or gateway that injects its own Authorization header. Claude Code sends requests without an Azure credential and preserves the Authorizatio</td>
+</tr>
+<tr>
+<td>env_skip_mantle_auth</td>
+<td>CLAUDE_CODE_SKIP_MANTLE_AUTH</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Skip AWS authentication for Amazon Bedrock Mantle (for example, when using an LLM gateway) CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY The startup model checks on Amazon Bedrock and Google Cloud’s Agent Plat</td>
+</tr>
+<tr>
+<td>env_skip_model_access_memory</td>
+<td>CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：The startup model checks on Amazon Bedrock and Google Cloud’s Agent Platform remember on this machine which models they found your account can’t invoke, for up to a day. Set to 1 to turn that memory o</td>
+</tr>
+<tr>
+<td>env_skip_vertex_auth</td>
+<td>CLAUDE_CODE_SKIP_VERTEX_AUTH</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Skip Google authentication for Google Cloud’s Agent Platform (for example, when using an LLM gateway) CLAUDE_CODE_STARTUP_FAILURE_RESULTS Set to 1 to have a session started with --output-format stream</td>
+</tr>
+<tr>
+<td>env_startup_failure_results</td>
+<td>CLAUDE_CODE_STARTUP_FAILURE_RESULTS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to have a session started with --output-format stream-json write a result message naming why Claude Code refused to start for startup failures that otherwise end with stderr alone. Requires C</td>
+</tr>
+<tr>
+<td>env_strict_inline_shell_rm_prompt</td>
+<td>CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to flag more of the -c scripts that Claude Code can’t check, including ones that name neither rm nor rmdir . Set it in the environment that launches Claude Code, not a settings env block. H</td>
+</tr>
+<tr>
+<td>env_sync_plugin_install_timeout_ms</td>
+<td>CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：to bound the wait CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS Timeout in milliseconds for synchronous plugin installation. When exceeded, Claude Code proceeds without plugins and logs an error. No d</td>
+</tr>
+<tr>
+<td>env_sync_skills</td>
+<td>CLAUDE_CODE_SYNC_SKILLS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to make Claude Code download the skills enabled for your claude.ai account. In non-interactive mode with the -p flag, Claude Code also waits up to CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS for</td>
+</tr>
+<tr>
+<td>env_sync_skills_install_timeout_ms</td>
+<td>CLAUDE_CODE_SYNC_SKILLS_INSTALL_TIMEOUT_MS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Timeout in milliseconds for the skills resync that runs mid-session when an app built on the Agent SDK reloads skills (default: 30000). When exceeded, the reload continues with whichever skills hav</td>
+</tr>
+<tr>
+<td>env_sync_skills_wait_timeout_ms</td>
+<td>CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：for the list of skills before it runs the first query. Requires claude.ai authentication. Terminal sessions where you sign in with your claude.ai account sync these skills without this variable. In an</td>
+</tr>
+<tr>
+<td>env_worker_checkin_schedule</td>
+<td>CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：instead CLAUDE_CODE_AUTO_COMPACT_WINDOW Set the auto-compact window, which is how full the context gets before compaction, to a token count of 100000 or more. Suffixed values such as 200k require v2.1</td>
+</tr>
+<tr>
+<td>env_you_should_know_debug</td>
+<td>CLAUDE_CODE_YOU_SHOULD_KNOW_DEBUG</td>
+<td>official-doc-derived</td>
+<td>官方环境变量：Set to 1 to show, above the prompt, a line for each of the last three checks the You should know mod made in this session. Use it to confirm the mod is checking when no notes appear. Requires Claude C</td>
 </tr>
 </tbody>
 </table>
@@ -80848,6 +81364,522 @@
 <td>集成</td>
 <td>telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）</td>
 <td>settings-reference 官方文档</td>
+</tr>
+<tr>
+<td>SDK 子代理继承上下文</td>
+<td>集成</td>
+<td>SDK 子代理派生能力</td>
+<td></td>
+</tr>
+<tr>
+<td>SDK 子代理 SendMessage 初始化命名代理清单</td>
+<td>集成</td>
+<td>Agent / SendMessage / ListAgents</td>
+<td></td>
+</tr>
+<tr>
+<td>SDK 子代理自动调用</td>
+<td>集成</td>
+<td>SDK 子代理派生能力</td>
+<td></td>
+</tr>
+<tr>
+<td>SDK 子代理显式调用</td>
+<td>集成</td>
+<td>SDK 子代理派生能力</td>
+<td></td>
+</tr>
+<tr>
+<td>SDK fork 子代理</td>
+<td>集成</td>
+<td>Fork 模式与子代理等待开关</td>
+<td></td>
+</tr>
+<tr>
+<td>SDK 子代理代码侧恢复</td>
+<td>集成</td>
+<td>Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity</td>
+<td></td>
+</tr>
+<tr>
+<td>SDK 子代理深度/并发/花费上限</td>
+<td>集成</td>
+<td>SDK 子代理派生能力</td>
+<td></td>
+</tr>
+<tr>
+<td>SDK 子代理调用检测</td>
+<td>集成</td>
+<td>Agent / SendMessage / ListAgents</td>
+<td></td>
+</tr>
+<tr>
+<td>Agent SDK 选型对照</td>
+<td>集成</td>
+<td>Agent SDK / CLI / Client SDK / Managed Agents 选型比较</td>
+<td></td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ALWAYS_ENABLE_EFFORT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_API_KEY_HELPER_TTL_MS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ARTIFACT_AUTO_OPEN</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ARTIFACT_COMMENTS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ARTIFACT_COMMENTS_AUTOREACT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ATTRIBUTION_HEADER</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_AWS_CHAIN_RESOLVE_TIMEOUT_MS</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_BASH_EDIT_DIFF</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_CLIENT_CERT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_CLIENT_KEY</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_CLIENT_KEY_PASSPHRASE</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_CONFIG_LOCK_WAIT_MS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_ATTACHMENTS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_AUTH_REFRESH_LOCK</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_DEFAULT</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_GUARD</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_BG_STABLE_PATH</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_CFC_PROMPT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_CLAUDE_MDS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_FEATURE_FLAGS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_MTLS_RELOAD_ON_STALE_CONNECTION</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_POLICY_SKILLS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_SHELL_HEAD_START</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_THINKING</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_ULTRATHINK</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_WINDOWS_SHELL_LAUNCHER</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS</td>
+<td>依赖</td>
+<td>ScheduleWakeup 自节奏循环唤醒工具</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ENABLE_AUTO_MODE</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ENABLE_BACKGROUND_PLUGIN_REFRESH</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ENABLE_CFC</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ENABLE_FEEDBACK_SURVEY_FOR_OTEL</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ENABLE_SHARE_BUNDLE</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_EXTRA_BODY</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_FORCE_SESSION_PERSISTENCE</td>
+<td>依赖</td>
+<td>ScheduleWakeup 自节奏循环唤醒工具</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_GZIP_REQUEST_BODIES</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_IDE_HOST_OVERRIDE</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_IDE_SKIP_VALID_CHECK</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_OAUTH_REFRESH_TOKEN</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_OAUTH_SCOPES</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_PLUGIN_PREFER_HTTPS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_PROPAGATE_TRACEPARENT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_RESTRICTED</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_RESUME_PROMPT</td>
+<td>依赖</td>
+<td>ScheduleWakeup 自节奏循环唤醒工具</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_RESUME_SHOWS_CUT_OFF_CALLS</td>
+<td>依赖</td>
+<td>ScheduleWakeup 自节奏循环唤醒工具</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_ANTHROPIC_AWS_AUTH</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_ANTHROPIC_GOOGLE_CLOUD_AUTH</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_AWS_CRED_CACHE</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_BEDROCK_AUTH</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_FAST_MODE_NETWORK_ERRORS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_FOUNDRY_AUTH</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_MANTLE_AUTH</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SKIP_VERTEX_AUTH</td>
+<td>经由协议连通</td>
+<td>MCP OAuth pre-configured client credentials (<code>clientId</code> / <code>clientSecret</code>)</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_STARTUP_FAILURE_RESULTS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SYNC_SKILLS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SYNC_SKILLS_INSTALL_TIMEOUT_MS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_YOU_SHOULD_KNOW_DEBUG</td>
+<td>集成</td>
+<td>CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限</td>
+<td>env-vars documentation</td>
 </tr>
 </tbody>
 </table>
