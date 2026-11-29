@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5148</strong> 个实例、<strong>10442</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5151</strong> 个实例、<strong>10450</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16084,6 +16084,12 @@
 <td>official-public-docs-derived</td>
 <td>官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。</td>
 </tr>
+<tr>
+<td>env_node_extra_ca_certs</td>
+<td>NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量</td>
+<td>official-public-documentation-entry</td>
+<td>官方企业网络配置：NODE_EXTRA_CA_CERTS 指向自定义 CA 证书 PEM 文件，用于补充 TLS 信任链；它与 CLAUDE_CODE_CERT_STORE 分工不同，后者只选择系统证书库或内置 CA 的信任来源。边界：不绕过证书校验，不收录证书内部结构、私钥或签名材料。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -18304,6 +18310,18 @@
 <td>Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话</td>
 <td>official-public-docs-derived</td>
 <td>服务器模式之外，每个 Claude Code 实例同时只支持一个远程会话；服务器模式可在单进程内运行多个并发会话。Remote Control 作为本地进程运行：终端、桌面应用或承载会话的 VS Code 退出，或 claude 进程停止后，会话离线；在远程机器上运行的 claude 应置于 SSH 断开后仍存活的 tmux 或 screen 会话中。</td>
+</tr>
+<tr>
+<td>doc_network_proxy_exclusion_socks_basicauth_boundary</td>
+<td>代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界</td>
+<td>official-public-documentation-entry</td>
+<td>官方网络配置：NO_PROXY 以空格或逗号分隔主机条目，<code>*</code> 表示所有请求绕过代理；Claude Code 不支持 SOCKS 代理。代理要求基本认证时可把用户名和密码放入代理 URL，但官方警告不要在脚本中硬编码密码，应改用环境变量或安全凭证存储。边界：只记录配置口径与凭证保护要求，不提供密码、密钥或绕过认证的步骤。</td>
+</tr>
+<tr>
+<td>doc_network_required_outbound_hosts_policy</td>
+<td>企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN</td>
+<td>official-public-documentation-entry</td>
+<td>官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、<em>.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、</em>-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。</td>
 </tr>
 </tbody>
 </table>
@@ -91552,6 +91570,54 @@
 <td>集成</td>
 <td>Remote Control Trusted Devices 受信设备登记边界</td>
 <td>挂到既有 Remote Control 安全分组</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量</td>
+<td></td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界</td>
+<td></td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN</td>
+<td></td>
+</tr>
+<tr>
+<td>NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量</td>
+<td>集成</td>
+<td>CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）</td>
+<td>自定义 CA PEM 与证书信任来源配置组合</td>
+</tr>
+<tr>
+<td>代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界</td>
+<td>受边界约束</td>
+<td>网络与外部服务边界</td>
+<td>代理排除、传输协议与凭证保护受网络边界约束</td>
+</tr>
+<tr>
+<td>代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界</td>
+<td>集成</td>
+<td>HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序</td>
+<td>代理排除清单附着到既有代理环境变量条目</td>
+</tr>
+<tr>
+<td>企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN</td>
+<td>受边界约束</td>
+<td>网络与外部服务边界</td>
+<td>出站主机放行策略受网络与外部服务边界约束</td>
+</tr>
+<tr>
+<td>企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN</td>
+<td>集成</td>
+<td>HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序</td>
+<td>必需主机清单与既有代理变量配置关联</td>
 </tr>
 </tbody>
 </table>

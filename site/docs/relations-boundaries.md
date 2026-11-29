@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5148** 个实例、**10442** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5151** 个实例、**10450** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2527,6 +2527,7 @@
 | doc_headless_stream_output_drain_cap | Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | official-public-docs-derived | stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。 |
 | doc_sdk_otel_enhanced_trace_beta_gate | `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER` | official-public-docs-derived | 官方 Agent SDK Observability 文档：traces 处于 beta；`OTEL_TRACES_EXPORTER` 选择 trace 导出器，`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。 |
 | doc_usage_metric_alerting_segmentation | Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume | official-public-docs-derived | 官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。 |
+| env_node_extra_ca_certs | NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量 | official-public-documentation-entry | 官方企业网络配置：NODE_EXTRA_CA_CERTS 指向自定义 CA 证书 PEM 文件，用于补充 TLS 信任链；它与 CLAUDE_CODE_CERT_STORE 分工不同，后者只选择系统证书库或内置 CA 的信任来源。边界：不绕过证书校验，不收录证书内部结构、私钥或签名材料。 |
 
 ## 安全与许可边界
 
@@ -2900,6 +2901,8 @@
 | sec_cloud_self_hosted_isolation_responsibility_split | Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment | official-public-docs-derived | Official cloud documentation: a cloud session runs shell commands and file edits in an isolated Anthropic-managed VM by default. Sessions routed to an organization self-hosted environment run on that own infrastructure, where isolation is the deployment's responsibility. Network egress, credentials and network secrets have separate documented boundaries; this entry records only the responsibility split. |
 | doc_rc_trusted_device_per_client_credential | Trusted Devices：每个客户端独立登记凭据，登记绑定近期完整登录 | official-public-docs-derived | 官方 Remote Control 文档：成员使用 Remote Control 的每个浏览器、手机或桌面应用为自身登记一份凭据；登记入口只在完成完整登录后不久出现，设备作为真实认证流程的一部分加入受信名单。条目仅记录机制与边界，不收录设备令牌、指纹或登记清单明细。 |
 | doc_rc_remote_session_one_per_process_server_mode_boundary | Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话 | official-public-docs-derived | 服务器模式之外，每个 Claude Code 实例同时只支持一个远程会话；服务器模式可在单进程内运行多个并发会话。Remote Control 作为本地进程运行：终端、桌面应用或承载会话的 VS Code 退出，或 claude 进程停止后，会话离线；在远程机器上运行的 claude 应置于 SSH 断开后仍存活的 tmux 或 screen 会话中。 |
+| doc_network_proxy_exclusion_socks_basicauth_boundary | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 | official-public-documentation-entry | 官方网络配置：NO_PROXY 以空格或逗号分隔主机条目，`*` 表示所有请求绕过代理；Claude Code 不支持 SOCKS 代理。代理要求基本认证时可把用户名和密码放入代理 URL，但官方警告不要在脚本中硬编码密码，应改用环境变量或安全凭证存储。边界：只记录配置口径与凭证保护要求，不提供密码、密钥或绕过认证的步骤。 |
+| doc_network_required_outbound_hosts_policy | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | official-public-documentation-entry | 官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、*.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、*-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。 |
 
 ## 模型与托管服务
 
@@ -15142,6 +15145,14 @@
 | Remote Control 跨设备接入面：浏览器打开 claude.ai/code 并扫码进入 Claude App | 集成 | Remote Control 跨设备会话遥控 | Remote Control 跨设备接入面 |
 | Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话 | 受边界约束 | Remote Control 跨设备会话遥控 | Remote Control 通道边界约束 |
 | Remote Control 并发与本地进程存续边界：非服务器模式每进程一个远程会话，服务器模式可并发多会话 | 集成 | Remote Control Trusted Devices 受信设备登记边界 | 挂到既有 Remote Control 安全分组 |
+| class:Capability | 归类为 | NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量 |  |
+| class:SecurityBoundary | 归类为 | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 |  |
+| class:SecurityBoundary | 归类为 | 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN |  |
+| NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量 | 集成 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 自定义 CA PEM 与证书信任来源配置组合 |
+| 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 | 受边界约束 | 网络与外部服务边界 | 代理排除、传输协议与凭证保护受网络边界约束 |
+| 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | 代理排除清单附着到既有代理环境变量条目 |
+| 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | 受边界约束 | 网络与外部服务边界 | 出站主机放行策略受网络与外部服务边界约束 |
+| 企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | 必需主机清单与既有代理变量配置关联 |
 
 ## 边界规则
 

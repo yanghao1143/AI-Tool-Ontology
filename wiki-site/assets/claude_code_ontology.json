@@ -72097,6 +72097,47 @@
         "concurrency_mode": "server mode vs non-server mode",
         "persistence": "local claude process must remain running"
       }
+    },
+    {
+      "id": "env_node_extra_ca_certs",
+      "class": "Capability",
+      "label": "NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量",
+      "license_status": "official-public-documentation-entry",
+      "summary": "官方企业网络配置：NODE_EXTRA_CA_CERTS 指向自定义 CA 证书 PEM 文件，用于补充 TLS 信任链；它与 CLAUDE_CODE_CERT_STORE 分工不同，后者只选择系统证书库或内置 CA 的信任来源。边界：不绕过证书校验，不收录证书内部结构、私钥或签名材料。",
+      "sources": [
+        "https://code.claude.com/docs/en/network-config"
+      ],
+      "attributes": {
+        "environment_variable": "NODE_EXTRA_CA_CERTS",
+        "scope": "custom CA certificate PEM path"
+      }
+    },
+    {
+      "id": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "class": "SecurityBoundary",
+      "label": "代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界",
+      "license_status": "official-public-documentation-entry",
+      "summary": "官方网络配置：NO_PROXY 以空格或逗号分隔主机条目，`*` 表示所有请求绕过代理；Claude Code 不支持 SOCKS 代理。代理要求基本认证时可把用户名和密码放入代理 URL，但官方警告不要在脚本中硬编码密码，应改用环境变量或安全凭证存储。边界：只记录配置口径与凭证保护要求，不提供密码、密钥或绕过认证的步骤。",
+      "sources": [
+        "https://code.claude.com/docs/en/network-config"
+      ],
+      "attributes": {
+        "area": "enterprise proxy configuration"
+      }
+    },
+    {
+      "id": "doc_network_required_outbound_hosts_policy",
+      "class": "SecurityBoundary",
+      "label": "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN",
+      "license_status": "official-public-documentation-entry",
+      "summary": "官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、*.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、*-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。",
+      "sources": [
+        "https://code.claude.com/docs/en/network-config"
+      ],
+      "attributes": {
+        "area": "network allowlist",
+        "surface": "enterprise proxy and firewall"
+      }
     }
   ],
   "relations": [
@@ -166089,6 +166130,78 @@
       "target_id": "doc_remote_trusted_devices",
       "target_label": "Remote Control Trusted Devices 受信设备登记边界",
       "channel_or_note": "挂到既有 Remote Control 安全分组"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_node_extra_ca_certs",
+      "target_label": "NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "target_label": "代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_network_required_outbound_hosts_policy",
+      "target_label": "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_node_extra_ca_certs",
+      "source_label": "NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "env_cert_store_trust",
+      "target_label": "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）",
+      "channel_or_note": "自定义 CA PEM 与证书信任来源配置组合"
+    },
+    {
+      "source_id": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "source_label": "代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "代理排除、传输协议与凭证保护受网络边界约束"
+    },
+    {
+      "source_id": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "source_label": "代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_network_https_proxy_variable",
+      "target_label": "HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序",
+      "channel_or_note": "代理排除清单附着到既有代理环境变量条目"
+    },
+    {
+      "source_id": "doc_network_required_outbound_hosts_policy",
+      "source_label": "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "出站主机放行策略受网络与外部服务边界约束"
+    },
+    {
+      "source_id": "doc_network_required_outbound_hosts_policy",
+      "source_label": "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_network_https_proxy_variable",
+      "target_label": "HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序",
+      "channel_or_note": "必需主机清单与既有代理变量配置关联"
     }
   ],
   "boundaries": [

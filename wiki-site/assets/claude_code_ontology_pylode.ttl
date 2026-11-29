@@ -6533,17 +6533,28 @@ cc:doc_network_egress_default_deny a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:boundary_network ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
 
-cc:doc_network_https_proxy_variable a cc:Channel ;
-    rdfs:label "HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序" ;
-    rdfs:comment "官方企业网络配置文档：Claude Code 遵循标准代理环境变量；HTTPS_PROXY（及 HTTP_PROXY、NO_PROXY）在启动前于 shell 或 settings.json 配置。小写变体同样有效，Claude Code 按 https_proxy、HTTPS_PROXY、http_proxy、HTTP_PROXY 的顺序取第一个已设置项。loopback（localhost、::1、127.0.0.0/8）的 WebSocket 连接不经代理；桌面应用托管提供商连接的会话中代理变量只从托管设置与 ~/.claude/settings.json 读取。" ;
-    cc:attribute_fallback_order "['https_proxy', 'HTTPS_PROXY', 'http_proxy', 'HTTP_PROXY']" ;
-    cc:attribute_loopback_proxy_excluded "True" ;
-    cc:attribute_managed_connection_scope "managed settings and ~/.claude/settings.json only" ;
-    cc:attribute_variable "HTTPS_PROXY" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
+cc:doc_network_proxy_exclusion_socks_basicauth_boundary a cc:SecurityBoundary ;
+    rdfs:label "代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界" ;
+    rdfs:comment "官方网络配置：NO_PROXY 以空格或逗号分隔主机条目，`*` 表示所有请求绕过代理；Claude Code 不支持 SOCKS 代理。代理要求基本认证时可把用户名和密码放入代理 URL，但官方警告不要在脚本中硬编码密码，应改用环境变量或安全凭证存储。边界：只记录配置口径与凭证保护要求，不提供密码、密钥或绕过认证的步骤。" ;
+    cc:attribute_area "enterprise proxy configuration" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "代理排除、传输协议与凭证保护受网络边界约束" ;
+    cc:note_integrates_with "代理排除清单附着到既有代理环境变量条目" ;
     cc:rel_constrained_by cc:boundary_network ;
-    cc:source "https://code.claude.com/docs/en/network-config.md" .
+    cc:rel_integrates_with cc:doc_network_https_proxy_variable ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
+
+cc:doc_network_required_outbound_hosts_policy a cc:SecurityBoundary ;
+    rdfs:label "企业出站主机允许清单：必需 API、认证、插件与桥接主机，及可选 Artifact 字体和前端 CDN" ;
+    rdfs:comment "官方网络访问要求：受限网络应放行 api.anthropic.com、claude.ai、claude.com、platform.claude.com、sso.claude.com、mcp-proxy.anthropic.com、downloads.claude.ai、storage.googleapis.com、registry.npmjs.org、bridge.claudeusercontent.com、*.frame.claudeusercontent.com、GitHub 仓库主机与 raw.githubusercontent.com、*-review.googlesource.com，以及遥测/Datadog、Homebrew 更新与文档查找主机。Artifact 字体 fonts.googleapis.com、fonts.gstatic.com 与 JavaScript 库 CDN（cdnjs、jsDelivr、Tailwind、jQuery、unpkg）为可选；阻断 JS 库依赖没有回退，应快速拒绝而非静默丢弃。浏览器 MCP App 部件需放行 *.claudemcpcontent.com。bridge 主机须与 claude.ai、api.anthropic.com 走同一代理出口，或加入仅归属该组织的专属出口 IP；GitHub Enterprise Cloud 需为 GitHub App 启用 IP 允许列表继承并放行 Anthropic 出站 IP；GHES 主机对外可达性仅适用于 Anthropic 托管会话、托管前预置流程以及选择 Anthropic Git 代理的自托管运行器。" ;
+    cc:attribute_area "network allowlist" ;
+    cc:attribute_surface "enterprise proxy and firewall" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "出站主机放行策略受网络与外部服务边界约束" ;
+    cc:note_integrates_with "必需主机清单与既有代理变量配置关联" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:doc_network_https_proxy_variable ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
 
 cc:doc_network_settings_reach_background_agents_through_settings_not_shell a cc:PermissionBoundary ;
     rdfs:label "Background agent network variables must live in settings env; shared supervisor shell alone is not reliable" ;
@@ -21767,18 +21778,6 @@ cc:env_ccr_force_bundle a cc:Capability ;
     cc:rel_integrates_with cc:cli_flag_cloud_session ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
-cc:env_cert_store_trust a cc:SecurityBoundary ;
-    rdfs:label "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）" ;
-    rdfs:comment "官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。" ;
-    cc:attribute_area "tls-certificate-trust" ;
-    cc:attribute_changelog_version "2.1.329" ;
-    cc:attribute_env "CLAUDE_CODE_CERT_STORE" ;
-    cc:attribute_origin "official-changelog" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "TLS certificate trust boundary" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:env_checkpoint_disable_file_checkpointing a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点" ;
     rdfs:comment "Set to 1 to disable file checkpointing; /rewind cannot restore code changes, and the variable overrides the fileCheckpointingEnabled setting." ;
@@ -23030,6 +23029,16 @@ cc:env_native_cursor a cc:Capability ;
     cc:note_integrates_with "terminal rendering toggle" ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_node_extra_ca_certs a cc:Capability ;
+    rdfs:label "NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量" ;
+    rdfs:comment "官方企业网络配置：NODE_EXTRA_CA_CERTS 指向自定义 CA 证书 PEM 文件，用于补充 TLS 信任链；它与 CLAUDE_CODE_CERT_STORE 分工不同，后者只选择系统证书库或内置 CA 的信任来源。边界：不绕过证书校验，不收录证书内部结构、私钥或签名材料。" ;
+    cc:attribute_environment_variable "NODE_EXTRA_CA_CERTS" ;
+    cc:attribute_scope "custom CA certificate PEM path" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "自定义 CA PEM 与证书信任来源配置组合" ;
+    cc:rel_integrates_with cc:env_cert_store_trust ;
+    cc:source "https://code.claude.com/docs/en/network-config" .
 
 cc:env_nonblocking_stdout a cc:Capability ;
     rdfs:label "CLAUDE_CODE_NONBLOCKING_STDOUT：经第二非阻塞描述符写出终端输出" ;
@@ -40302,6 +40311,18 @@ cc:env_bash_maintain_project_working_dir a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/tools-reference.md" .
 
+cc:env_cert_store_trust a cc:SecurityBoundary ;
+    rdfs:label "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）" ;
+    rdfs:comment "官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。" ;
+    cc:attribute_area "tls-certificate-trust" ;
+    cc:attribute_changelog_version "2.1.329" ;
+    cc:attribute_env "CLAUDE_CODE_CERT_STORE" ;
+    cc:attribute_origin "official-changelog" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "TLS certificate trust boundary" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_claudecode_subprocess_marker a cc:Session ;
     rdfs:label "CLAUDECODE Claude 派生子进程标记环境变量" ;
     rdfs:comment "官方 env-vars 文档：Claude Code 派生的 Bash/PowerShell 工具、tmux 会话、Hook 命令、状态行命令与 stdio MCP 服务器子进程中设置 CLAUDECODE=1；IDE 扩展也会设置该标记。脚本可用它识别运行在 Claude 派生子进程内；要区分直接由工具/Hook 启动的子进程与长生命周期 stdio MCP 服务器，应使用 CLAUDE_CODE_CHILD_SESSION。" ;
@@ -45128,6 +45149,18 @@ cc:doc_mod_tool_check_readonly_flag a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
+
+cc:doc_network_https_proxy_variable a cc:Channel ;
+    rdfs:label "HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序" ;
+    rdfs:comment "官方企业网络配置文档：Claude Code 遵循标准代理环境变量；HTTPS_PROXY（及 HTTP_PROXY、NO_PROXY）在启动前于 shell 或 settings.json 配置。小写变体同样有效，Claude Code 按 https_proxy、HTTPS_PROXY、http_proxy、HTTP_PROXY 的顺序取第一个已设置项。loopback（localhost、::1、127.0.0.0/8）的 WebSocket 连接不经代理；桌面应用托管提供商连接的会话中代理变量只从托管设置与 ~/.claude/settings.json 读取。" ;
+    cc:attribute_fallback_order "['https_proxy', 'HTTPS_PROXY', 'http_proxy', 'HTTP_PROXY']" ;
+    cc:attribute_loopback_proxy_excluded "True" ;
+    cc:attribute_managed_connection_scope "managed settings and ~/.claude/settings.json only" ;
+    cc:attribute_variable "HTTPS_PROXY" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:source "https://code.claude.com/docs/en/network-config.md" .
 
 cc:doc_otel_hook_plugin_metrics_event a cc:IntegrationArtifact ;
     rdfs:label "claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it" ;
@@ -54220,6 +54253,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_mtls_client_cert_key_reload_on_stale_connection_boundary,
         cc:doc_network_egress_default_deny,
         cc:doc_network_proxy_authorization_source,
+        cc:doc_network_proxy_exclusion_socks_basicauth_boundary,
+        cc:doc_network_required_outbound_hosts_policy,
         cc:doc_non_utf8_edit_write_encoding_guard,
         cc:doc_otel_content_logging_optin_gates_truncation_boundary,
         cc:doc_perm_bash_rule_command_text_not_program_boundary,
@@ -55625,6 +55660,7 @@ cc:Capability a owl:Class ;
         cc:env_memory_stores,
         cc:env_model_alias_picker_option,
         cc:env_native_cursor,
+        cc:env_node_extra_ca_certs,
         cc:env_nonblocking_stdout,
         cc:env_nonstreaming_timeout_retries,
         cc:env_oauth_refresh_token,
