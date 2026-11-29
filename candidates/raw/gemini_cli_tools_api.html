@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Gemini CLI Core: Tools API | gemini-cli</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Gemini CLI Core: Tools API" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="An open-source AI agent that brings the power of Gemini directly into your terminal." />
+<meta property="og:description" content="An open-source AI agent that brings the power of Gemini directly into your terminal." />
+<link rel="canonical" href="https://google-gemini.github.io/gemini-cli/docs/core/tools-api.html" />
+<meta property="og:url" content="https://google-gemini.github.io/gemini-cli/docs/core/tools-api.html" />
+<meta property="og:site_name" content="gemini-cli" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Gemini CLI Core: Tools API" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"An open-source AI agent that brings the power of Gemini directly into your terminal.","headline":"Gemini CLI Core: Tools API","url":"https://google-gemini.github.io/gemini-cli/docs/core/tools-api.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/gemini-cli/assets/css/style.css?v=34ba8be82192e9a689f491f78e0d40212f7ad059">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup Google Analytics -->
+
+
+
+<!-- You can set your favicon here -->
+<!-- link rel="shortcut icon" type="image/x-icon" href="/gemini-cli/favicon.ico" -->
+
+<!-- end custom head snippets -->
+
+  </head>
+  <body>
+    <div class="container-lg px-3 my-5 markdown-body">
+      
+      <h1><a href="https://google-gemini.github.io/gemini-cli/">gemini-cli</a></h1>
+      
+
+      <h1 id="gemini-cli-core-tools-api">Gemini CLI Core: Tools API</h1>
+
+<p>The Gemini CLI core (<code class="language-plaintext highlighter-rouge">packages/core</code>) features a robust system for defining, registering, and executing tools. These tools extend the capabilities of the Gemini model, allowing it to interact with the local environment, fetch web content, and perform various actions beyond simple text generation.</p>
+
+<h2 id="core-concepts">Core Concepts</h2>
+
+<ul>
+  <li><strong>Tool (<code class="language-plaintext highlighter-rouge">tools.ts</code>):</strong> An interface and base class (<code class="language-plaintext highlighter-rouge">BaseTool</code>) that defines the contract for all tools. Each tool must have:
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">name</code>: A unique internal name (used in API calls to Gemini).</li>
+      <li><code class="language-plaintext highlighter-rouge">displayName</code>: A user-friendly name.</li>
+      <li><code class="language-plaintext highlighter-rouge">description</code>: A clear explanation of what the tool does, which is provided to the Gemini model.</li>
+      <li><code class="language-plaintext highlighter-rouge">parameterSchema</code>: A JSON schema defining the parameters that the tool accepts. This is crucial for the Gemini model to understand how to call the tool correctly.</li>
+      <li><code class="language-plaintext highlighter-rouge">validateToolParams()</code>: A method to validate incoming parameters.</li>
+      <li><code class="language-plaintext highlighter-rouge">getDescription()</code>: A method to provide a human-readable description of what the tool will do with specific parameters before execution.</li>
+      <li><code class="language-plaintext highlighter-rouge">shouldConfirmExecute()</code>: A method to determine if user confirmation is required before execution (e.g., for potentially destructive operations).</li>
+      <li><code class="language-plaintext highlighter-rouge">execute()</code>: The core method that performs the tool’s action and returns a <code class="language-plaintext highlighter-rouge">ToolResult</code>.</li>
+    </ul>
+  </li>
+  <li><strong><code class="language-plaintext highlighter-rouge">ToolResult</code> (<code class="language-plaintext highlighter-rouge">tools.ts</code>):</strong> An interface defining the structure of a tool’s execution outcome:
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">llmContent</code>: The factual content to be included in the history sent back to the LLM for context. This can be a simple string or a <code class="language-plaintext highlighter-rouge">PartListUnion</code> (an array of <code class="language-plaintext highlighter-rouge">Part</code> objects and strings) for rich content.</li>
+      <li><code class="language-plaintext highlighter-rouge">returnDisplay</code>: A user-friendly string (often Markdown) or a special object (like <code class="language-plaintext highlighter-rouge">FileDiff</code>) for display in the CLI.</li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Returning Rich Content:</strong> Tools are not limited to returning simple text. The <code class="language-plaintext highlighter-rouge">llmContent</code> can be a <code class="language-plaintext highlighter-rouge">PartListUnion</code>, which is an array that can contain a mix of <code class="language-plaintext highlighter-rouge">Part</code> objects (for images, audio, etc.) and <code class="language-plaintext highlighter-rouge">string</code>s. This allows a single tool execution to return multiple pieces of rich content.</p>
+  </li>
+  <li><strong>Tool Registry (<code class="language-plaintext highlighter-rouge">tool-registry.ts</code>):</strong> A class (<code class="language-plaintext highlighter-rouge">ToolRegistry</code>) responsible for:
+    <ul>
+      <li><strong>Registering Tools:</strong> Holding a collection of all available built-in tools (e.g., <code class="language-plaintext highlighter-rouge">ReadFileTool</code>, <code class="language-plaintext highlighter-rouge">ShellTool</code>).</li>
+      <li><strong>Discovering Tools:</strong> It can also discover tools dynamically:
+        <ul>
+          <li><strong>Command-based Discovery:</strong> If <code class="language-plaintext highlighter-rouge">tools.discoveryCommand</code> is configured in settings, this command is executed. It’s expected to output JSON describing custom tools, which are then registered as <code class="language-plaintext highlighter-rouge">DiscoveredTool</code> instances.</li>
+          <li><strong>MCP-based Discovery:</strong> If <code class="language-plaintext highlighter-rouge">mcp.serverCommand</code> is configured, the registry can connect to a Model Context Protocol (MCP) server to list and register tools (<code class="language-plaintext highlighter-rouge">DiscoveredMCPTool</code>).</li>
+        </ul>
+      </li>
+      <li><strong>Providing Schemas:</strong> Exposing the <code class="language-plaintext highlighter-rouge">FunctionDeclaration</code> schemas of all registered tools to the Gemini model, so it knows what tools are available and how to use them.</li>
+      <li><strong>Retrieving Tools:</strong> Allowing the core to get a specific tool by name for execution.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="built-in-tools">Built-in Tools</h2>
+
+<p>The core comes with a suite of pre-defined tools, typically found in <code class="language-plaintext highlighter-rouge">packages/core/src/tools/</code>. These include:</p>
+
+<ul>
+  <li><strong>File System Tools:</strong>
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">LSTool</code> (<code class="language-plaintext highlighter-rouge">ls.ts</code>): Lists directory contents.</li>
+      <li><code class="language-plaintext highlighter-rouge">ReadFileTool</code> (<code class="language-plaintext highlighter-rouge">read-file.ts</code>): Reads the content of a single file. It takes an <code class="language-plaintext highlighter-rouge">absolute_path</code> parameter, which must be an absolute path.</li>
+      <li><code class="language-plaintext highlighter-rouge">WriteFileTool</code> (<code class="language-plaintext highlighter-rouge">write-file.ts</code>): Writes content to a file.</li>
+      <li><code class="language-plaintext highlighter-rouge">GrepTool</code> (<code class="language-plaintext highlighter-rouge">grep.ts</code>): Searches for patterns in files.</li>
+      <li><code class="language-plaintext highlighter-rouge">GlobTool</code> (<code class="language-plaintext highlighter-rouge">glob.ts</code>): Finds files matching glob patterns.</li>
+      <li><code class="language-plaintext highlighter-rouge">EditTool</code> (<code class="language-plaintext highlighter-rouge">edit.ts</code>): Performs in-place modifications to files (often requiring confirmation).</li>
+      <li><code class="language-plaintext highlighter-rouge">ReadManyFilesTool</code> (<code class="language-plaintext highlighter-rouge">read-many-files.ts</code>): Reads and concatenates content from multiple files or glob patterns (used by the <code class="language-plaintext highlighter-rouge">@</code> command in CLI).</li>
+    </ul>
+  </li>
+  <li><strong>Execution Tools:</strong>
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">ShellTool</code> (<code class="language-plaintext highlighter-rouge">shell.ts</code>): Executes arbitrary shell commands (requires careful sandboxing and user confirmation).</li>
+    </ul>
+  </li>
+  <li><strong>Web Tools:</strong>
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">WebFetchTool</code> (<code class="language-plaintext highlighter-rouge">web-fetch.ts</code>): Fetches content from a URL.</li>
+      <li><code class="language-plaintext highlighter-rouge">WebSearchTool</code> (<code class="language-plaintext highlighter-rouge">web-search.ts</code>): Performs a web search.</li>
+    </ul>
+  </li>
+  <li><strong>Memory Tools:</strong>
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">MemoryTool</code> (<code class="language-plaintext highlighter-rouge">memoryTool.ts</code>): Interacts with the AI’s memory.</li>
+    </ul>
+  </li>
+</ul>
+
+<p>Each of these tools extends <code class="language-plaintext highlighter-rouge">BaseTool</code> and implements the required methods for its specific functionality.</p>
+
+<h2 id="tool-execution-flow">Tool Execution Flow</h2>
+
+<ol>
+  <li><strong>Model Request:</strong> The Gemini model, based on the user’s prompt and the provided tool schemas, decides to use a tool and returns a <code class="language-plaintext highlighter-rouge">FunctionCall</code> part in its response, specifying the tool name and arguments.</li>
+  <li><strong>Core Receives Request:</strong> The core parses this <code class="language-plaintext highlighter-rouge">FunctionCall</code>.</li>
+  <li><strong>Tool Retrieval:</strong> It looks up the requested tool in the <code class="language-plaintext highlighter-rouge">ToolRegistry</code>.</li>
+  <li><strong>Parameter Validation:</strong> The tool’s <code class="language-plaintext highlighter-rouge">validateToolParams()</code> method is called.</li>
+  <li><strong>Confirmation (if needed):</strong>
+    <ul>
+      <li>The tool’s <code class="language-plaintext highlighter-rouge">shouldConfirmExecute()</code> method is called.</li>
+      <li>If it returns details for confirmation, the core communicates this back to the CLI, which prompts the user.</li>
+      <li>The user’s decision (e.g., proceed, cancel) is sent back to the core.</li>
+    </ul>
+  </li>
+  <li><strong>Execution:</strong> If validated and confirmed (or if no confirmation is needed), the core calls the tool’s <code class="language-plaintext highlighter-rouge">execute()</code> method with the provided arguments and an <code class="language-plaintext highlighter-rouge">AbortSignal</code> (for potential cancellation).</li>
+  <li><strong>Result Processing:</strong> The <code class="language-plaintext highlighter-rouge">ToolResult</code> from <code class="language-plaintext highlighter-rouge">execute()</code> is received by the core.</li>
+  <li><strong>Response to Model:</strong> The <code class="language-plaintext highlighter-rouge">llmContent</code> from the <code class="language-plaintext highlighter-rouge">ToolResult</code> is packaged as a <code class="language-plaintext highlighter-rouge">FunctionResponse</code> and sent back to the Gemini model so it can continue generating a user-facing response.</li>
+  <li><strong>Display to User:</strong> The <code class="language-plaintext highlighter-rouge">returnDisplay</code> from the <code class="language-plaintext highlighter-rouge">ToolResult</code> is sent to the CLI to show the user what the tool did.</li>
+</ol>
+
+<h2 id="extending-with-custom-tools">Extending with Custom Tools</h2>
+
+<p>While direct programmatic registration of new tools by users isn’t explicitly detailed as a primary workflow in the provided files for typical end-users, the architecture supports extension through:</p>
+
+<ul>
+  <li><strong>Command-based Discovery:</strong> Advanced users or project administrators can define a <code class="language-plaintext highlighter-rouge">tools.discoveryCommand</code> in <code class="language-plaintext highlighter-rouge">settings.json</code>. This command, when run by the Gemini CLI core, should output a JSON array of <code class="language-plaintext highlighter-rouge">FunctionDeclaration</code> objects. The core will then make these available as <code class="language-plaintext highlighter-rouge">DiscoveredTool</code> instances. The corresponding <code class="language-plaintext highlighter-rouge">tools.callCommand</code> would then be responsible for actually executing these custom tools.</li>
+  <li><strong>MCP Server(s):</strong> For more complex scenarios, one or more MCP servers can be set up and configured via the <code class="language-plaintext highlighter-rouge">mcpServers</code> setting in <code class="language-plaintext highlighter-rouge">settings.json</code>. The Gemini CLI core can then discover and use tools exposed by these servers. As mentioned, if you have multiple MCP servers, the tool names will be prefixed with the server name from your configuration (e.g., <code class="language-plaintext highlighter-rouge">serverAlias__actualToolName</code>).</li>
+</ul>
+
+<p>This tool system provides a flexible and powerful way to augment the Gemini model’s capabilities, making the Gemini CLI a versatile assistant for a wide range of tasks.</p>
+
+
+      
+      <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
+        This site is open source. <a href="https://github.com/google-gemini/gemini-cli/edit/main/docs/core/tools-api.md">Improve this page</a>.
+      </div>
+      
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add();</script>
+  </body>
+</html>

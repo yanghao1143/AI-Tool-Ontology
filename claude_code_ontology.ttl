@@ -25742,6 +25742,26 @@
     rdfs:comment "官方 monitoring-usage 文档：常见告警信号为成本突增、异常 token 消耗、特定用户会话量偏高；所有指标可按标准属性分组，model 属性覆盖 token.usage、cost.usage 与 lines_of_code.count；提交按模型拆分只能近似，需在 session.id 上连接 token 或成本指标并过滤 query_source=main，避免辅助与子代理请求分摊提交归属。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_deep_link_external_prompt_warning_line a :Surface ;
+    rdfs:label "Deep link external-prompt warning: `Prompt from an external link` line; prompts over 1,000 characters show a count and review advisory" ;
+    rdfs:comment "Official deep-links doc: a session launched from a deep link shows a warning line below the input box reading `Prompt from an external link`; it stays visible until the prompt is sent or cleared. For prompts over 1,000 characters the warning includes the character count and tells the user to scroll and review the full text before pressing Enter. Permission rules, CLAUDE.md and the selected directory's trust prompts apply the same way as any other session." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_deep_link_cwd_path_rejection_boundary a :PermissionBoundary ;
+    rdfs:label "Deep link `cwd` rejects network/UNC paths, `..` segments and invisible/bidirectional control characters" ;
+    rdfs:comment "Official deep-links doc: the `cwd` parameter must be an absolute local working directory. Network and UNC paths are rejected, as are paths containing `..` segments or invisible/bidirectional control characters. The boundary constrains where a locally launched session may start; it does not relax directory trust or file permission rules." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_deep_link_repo_slug_resolution_clone_worktree_boundary a :Surface ;
+    rdfs:label "Deep link `repo` slug resolves only a previously recorded clone or worktree; it leaves the checked-out branch unchanged; a missing match opens the home directory" ;
+    rdfs:comment "Official deep-links doc: `repo` accepts a GitHub `owner/name` slug and resolves to a local clone or worktree where `claude` was previously run; clones and worktrees are tracked separately. The link does not switch the checked-out branch, and when no matching recorded clone exists the session opens in the home directory instead of a repository path." ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_deep_link_markdown_scheme_stripping_codeblock_workaround a :Surface ;
+    rdfs:label "Renderers strip non-http(s) schemes from Markdown links; keep `claude-cli://` URLs in a code block for copy-paste" ;
+    rdfs:comment "Official deep-links doc: some Markdown renderers allow only `http` and `https` links and strip other URL schemes; GitHub READMEs, issues, pull requests and wikis render such a link as a plain label without the URL. The documented workaround is to place the deep link in a code block so readers can copy it into the browser address bar. This is a renderer compatibility boundary, not a protocol or permission restriction." ;
+    :licenseStatus "official-doc-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -57022,3 +57042,27 @@
 
 :doc_usage_metric_alerting_segmentation :constrained_by :doc_data_metrics_exclude_code_prompts_paths ;
     :relationNote "official monitoring-usage documentation" .
+
+:class:Surface :instance_of :doc_deep_link_external_prompt_warning_line ;
+    :relationNote "" .
+
+:claude_code_cli :integrates_with :doc_deep_link_external_prompt_warning_line ;
+    :relationNote "Official deep-links.md launch surface / boundary." .
+
+:class:PermissionBoundary :instance_of :doc_deep_link_cwd_path_rejection_boundary ;
+    :relationNote "" .
+
+:claude_code_cli :constrained_by :doc_deep_link_cwd_path_rejection_boundary ;
+    :relationNote "Official deep-links.md launch surface / boundary." .
+
+:class:Surface :instance_of :doc_deep_link_repo_slug_resolution_clone_worktree_boundary ;
+    :relationNote "" .
+
+:claude_code_cli :integrates_with :doc_deep_link_repo_slug_resolution_clone_worktree_boundary ;
+    :relationNote "Official deep-links.md launch surface / boundary." .
+
+:class:Surface :instance_of :doc_deep_link_markdown_scheme_stripping_codeblock_workaround ;
+    :relationNote "" .
+
+:claude_code_cli :integrates_with :doc_deep_link_markdown_scheme_stripping_codeblock_workaround ;
+    :relationNote "Official deep-links.md launch surface / boundary." .

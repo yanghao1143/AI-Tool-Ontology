@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5140** 个实例、**10427** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5144** 个实例、**10435** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4350,6 +4350,9 @@
 | entry_2_1_332_vscode_run_command_subagent_background | VS Code: Run in background moves a running command or sub-agent to the background while work continues | official-changelog-derived | Official 2.1.332 changelog [VSCode] addition: a running command or sub-agent can be moved to the background with Run in background, and work continues there. Records the VS Code interaction surface; internal process isolation details are excluded. |
 | entry_2_1_332_config_cycling_settings_narrow_layout_paging | /config cycling settings show chevrons and step both ways; narrow terminals stack values under labels; PgUp/PgDn page the list | official-changelog-derived | Official 2.1.332 changelog improvement to /config: cycling settings show ‹ › and step both ways; narrow terminals stack each value under its label; PgUp/PgDn page the list. Records the terminal settings-menu interaction layout only. |
 | doc_statusline_disable_clear_setting_field | Status line disable: /statusline delete/clear/remove it or remove statusLine from settings.json | official-public-docs-derived | Official statusline documentation: to remove the configured status bar, run /statusline with a delete, clear, or remove-it request; alternatively manually delete the statusLine field from settings.json. Boundary: this records the local removal path only. Managed-settings statusLine values, workspace trust, disableAllHooks and allowManagedHooksOnly remain separate managed-policy boundaries and are not relaxed by deleting a local field. |
+| doc_deep_link_external_prompt_warning_line | Deep link external-prompt warning: `Prompt from an external link` line; prompts over 1,000 characters show a count and review advisory | official-doc-derived | Official deep-links doc: a session launched from a deep link shows a warning line below the input box reading `Prompt from an external link`; it stays visible until the prompt is sent or cleared. For prompts over 1,000 characters the warning includes the character count and tells the user to scroll and review the full text before pressing Enter. Permission rules, CLAUDE.md and the selected directory's trust prompts apply the same way as any other session. |
+| doc_deep_link_repo_slug_resolution_clone_worktree_boundary | Deep link `repo` slug resolves only a previously recorded clone or worktree; it leaves the checked-out branch unchanged; a missing match opens the home directory | official-doc-derived | Official deep-links doc: `repo` accepts a GitHub `owner/name` slug and resolves to a local clone or worktree where `claude` was previously run; clones and worktrees are tracked separately. The link does not switch the checked-out branch, and when no matching recorded clone exists the session opens in the home directory instead of a repository path. |
+| doc_deep_link_markdown_scheme_stripping_codeblock_workaround | Renderers strip non-http(s) schemes from Markdown links; keep `claude-cli://` URLs in a code block for copy-paste | official-doc-derived | Official deep-links doc: some Markdown renderers allow only `http` and `https` links and strip other URL schemes; GitHub READMEs, issues, pull requests and wikis render such a link as a plain label without the URL. The documented workaround is to place the deep link in a code block so readers can copy it into the browser address bar. This is a renderer compatibility boundary, not a protocol or permission restriction. |
 
 ## Tool
 
@@ -15120,6 +15123,14 @@
 | class:Capability | 归类为 | Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume |  |
 | Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume | 集成 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export | official monitoring-usage documentation |
 | Usage metric alert signals and standard-attribute segmentation: cost spike, unusual token consumption, high per-user session volume | 受边界约束 | Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded | official monitoring-usage documentation |
+| class:Surface | 归类为 | Deep link external-prompt warning: `Prompt from an external link` line; prompts over 1,000 characters show a count and review advisory |  |
+| Claude Code CLI | 集成 | Deep link external-prompt warning: `Prompt from an external link` line; prompts over 1,000 characters show a count and review advisory | Official deep-links.md launch surface / boundary. |
+| class:PermissionBoundary | 归类为 | Deep link `cwd` rejects network/UNC paths, `..` segments and invisible/bidirectional control characters |  |
+| Claude Code CLI | 受边界约束 | Deep link `cwd` rejects network/UNC paths, `..` segments and invisible/bidirectional control characters | Official deep-links.md launch surface / boundary. |
+| class:Surface | 归类为 | Deep link `repo` slug resolves only a previously recorded clone or worktree; it leaves the checked-out branch unchanged; a missing match opens the home directory |  |
+| Claude Code CLI | 集成 | Deep link `repo` slug resolves only a previously recorded clone or worktree; it leaves the checked-out branch unchanged; a missing match opens the home directory | Official deep-links.md launch surface / boundary. |
+| class:Surface | 归类为 | Renderers strip non-http(s) schemes from Markdown links; keep `claude-cli://` URLs in a code block for copy-paste |  |
+| Claude Code CLI | 集成 | Renderers strip non-http(s) schemes from Markdown links; keep `claude-cli://` URLs in a code block for copy-paste | Official deep-links.md launch surface / boundary. |
 
 ## 边界规则
 
