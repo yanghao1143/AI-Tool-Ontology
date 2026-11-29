@@ -3893,14 +3893,6 @@ cc:doc_custom_tool_permission_policy_ask_deny_ts_only a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_sdk_custom_tool_in_process_server ;
     cc:source "https://code.claude.com/docs/en/custom-tools" .
 
-cc:doc_data_error_reporting_eligibility_boundary a cc:PermissionBoundary ;
-    rdfs:label "Error reporting is enabled only for Pro/Max/Ultra sign-in, v2.1.198+, direct Claude API, and no ZDR or HIPAA agreement" ;
-    rdfs:comment "Official data-usage documentation: Claude Code's own internal error messages and stack traces are reported over TLS after redaction. Reporting is active only when the session signs in with a Pro, Max or Ultra subscription, runs v2.1.198 or later, connects directly to the Claude API, and the organization has neither a zero-data-retention nor HIPAA agreement." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_data_third_party_provider_feedback_local_archive_boundary ;
-    cc:source "https://code.claude.com/docs/en/data-usage.md" .
-
 cc:doc_data_provider_default_telemetry_matrix a cc:SecurityBoundary ;
     rdfs:label "Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider" ;
     rdfs:comment "官方数据使用文档的提供商默认口径：Claude API 默认开启用量指标；错误报告仅在 Pro/Max/Ultra 登录、v2.1.198+、直连 Claude API 且无 ZDR/HIPAA 协议时开启；/feedback 报告默认开启。Google Cloud Agent Platform、Amazon Bedrock、Microsoft Foundry 与 Claude Platform on AWS 默认关闭上述三项，需对应 USE_VERTEX / USE_BEDROCK / USE_FOUNDRY / USE_ANTHROPIC_AWS 开关。会话质量调查与 WebFetch 域名安全检查不受提供商影响，在各提供商下均运行；Claude apps 网关凭证在 Anthropic 侧关闭用量分析、错误报告与调查评分。" ;
@@ -6584,7 +6576,7 @@ cc:doc_perm_rule_precedence_specificity a cc:PermissionBoundary ;
 
 cc:doc_perm_shell_redirection_target_check a cc:PermissionBoundary ;
     rdfs:label "Shell 重定向目标按文件规则检查" ;
-    rdfs:comment "输出重定向目标套用 Edit allow/deny、保护路径与工作目录规则；输入重定向目标套用 Read 规则；/dev/null、文件描述符、here-doc/here-string 等无文件目标不检查；tee 写入文件同样检查。" ;
+    rdfs:comment "输出重定向目标套用 Edit allow/deny、保护路径与工作目录规则；输入重定向目标套用 Read 规则与工作目录；~ 开头、glob 模式、同命令 cd 后的相对路径需批准；/dev/null、文件描述符、here-doc/here-string 等无文件目标不检查；tee 写入文件同样检查；输入目标检查始于 v2.1.257。" ;
     cc:attribute_area "permission-bash" ;
     cc:attribute_doc_concept "redirection-target-rules" ;
     cc:licenseStatus "official-public-documentation-entry" ;
@@ -21251,6 +21243,16 @@ cc:env_disable_dangerous_rm_timeout a cc:Capability ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_disable_error_reporting a cc:Capability ;
+    rdfs:label "DISABLE_ERROR_REPORTING 错误报告退出开关" ;
+    rdfs:comment "环境变量：任意非空值（包括 0 或 false）即退出错误报告；取消设置变量后才能恢复上报。该开关只控制错误报告，不等同于关闭 OpenTelemetry 导出；是否具备上报资格仍受订阅与提供方边界约束。" ;
+    cc:attribute_area "error-reporting-opt-out" ;
+    cc:attribute_doc_concept "DISABLE_ERROR_REPORTING" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "错误报告资格边界：订阅、版本与提供方条件" ;
+    cc:rel_integrates_with cc:doc_data_error_reporting_eligibility_boundary ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_disable_experimental_betas a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS 关闭实验性 beta 开关" ;
     rdfs:comment "官方 MCP 文档：置位后保持工具搜索（tool search）关闭；无法用自行设置 ENABLE_TOOL_SEARCH 覆盖；v2.1.227 及以后组织策略可在该变量下保留工具搜索开启。" ;
@@ -34855,6 +34857,14 @@ cc:doc_cross_session_machine_transport a cc:Channel ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:doc_cross_session_inbound_controls ;
     cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
+
+cc:doc_data_error_reporting_eligibility_boundary a cc:PermissionBoundary ;
+    rdfs:label "Error reporting is enabled only for Pro/Max/Ultra sign-in, v2.1.198+, direct Claude API, and no ZDR or HIPAA agreement" ;
+    rdfs:comment "Official data-usage documentation: Claude Code's own internal error messages and stack traces are reported over TLS after redaction. Reporting is active only when the session signs in with a Pro, Max or Ultra subscription, runs v2.1.198 or later, connects directly to the Claude API, and the organization has neither a zero-data-retention nor HIPAA agreement." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_data_third_party_provider_feedback_local_archive_boundary ;
+    cc:source "https://code.claude.com/docs/en/data-usage.md" .
 
 cc:doc_data_feedback_bug_share_transcript_five_year_retention a cc:SecurityBoundary ;
     rdfs:label "/feedback, /bug and /share shared transcript reports are retained five years; drafted report follows the same path only after the user sends it" ;
@@ -52344,6 +52354,7 @@ cc:Capability a owl:Class ;
         cc:env_disable_compact,
         cc:env_disable_cost_warnings,
         cc:env_disable_dangerous_rm_timeout,
+        cc:env_disable_error_reporting,
         cc:env_disable_experimental_betas,
         cc:env_disable_explore_plan_agents,
         cc:env_disable_extra_usage_command,

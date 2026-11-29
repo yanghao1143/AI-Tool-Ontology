@@ -7044,7 +7044,7 @@
 
 :doc_perm_shell_redirection_target_check a :PermissionBoundary ;
     rdfs:label "Shell 重定向目标按文件规则检查" ;
-    rdfs:comment "输出重定向目标套用 Edit allow/deny、保护路径与工作目录规则；输入重定向目标套用 Read 规则；/dev/null、文件描述符、here-doc/here-string 等无文件目标不检查；tee 写入文件同样检查。" ;
+    rdfs:comment "输出重定向目标套用 Edit allow/deny、保护路径与工作目录规则；输入重定向目标套用 Read 规则与工作目录；~ 开头、glob 模式、同命令 cd 后的相对路径需批准；/dev/null、文件描述符、here-doc/here-string 等无文件目标不检查；tee 写入文件同样检查；输入目标检查始于 v2.1.257。" ;
     :licenseStatus "official-public-documentation-entry" .
 
 :doc_perm_powershell_alias_ast_compound_rule a :PermissionMode ;
@@ -24515,6 +24515,111 @@
 :doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue a :Capability ;
     rdfs:label "高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话" ;
     rdfs:comment "大型代码库可能带来显著资源消耗；排障建议包括定期 /compact、在主要任务之间重启 Claude Code；会话堆内存超过 2.5GB 会出现关键内存用量警告，需重启进程并运行 claude --continue 在新进程恢复对话。" ;
+    :licenseStatus "official-doc-derived" .
+
+:cap_openai_agents_results a :Capability ;
+    rdfs:label "Agents SDK · Results（运行结果、回放项与中断状态）" ;
+    rdfs:comment "Runner.run 与 run_sync 返回 RunResult，run_streamed 返回 RunResultStreaming；二者继承 RunResultBase，暴露 final_output、new_items、last_agent、raw_responses、to_state() 等共享表面，流式结果另提供 stream_events、current_agent、is_complete 与 cancel；new_items 携带代理、工具、移交与审批元数据，interruptions 保存待审批与可恢复快照。" ;
+    :licenseStatus "apache-2.0-verify-package-metadata" .
+
+:proto_openai_realtime_transport a :Protocol ;
+    rdfs:label "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）" ;
+    rdfs:comment "Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。" ;
+    :licenseStatus "proprietary-cloud-api-surface" .
+
+:tool_openai_tool_search a :Tool ;
+    rdfs:label "Responses Tool Search（按需检索并加载工具目录）" ;
+    rdfs:comment "工具目录较大时，模型发起工具检索请求，匹配工具按需加载；Results 层以 ToolSearchCallItem 记录检索请求、ToolSearchOutputItem 记录加载结果，并与 Function Calling 及 MCP 工具目录衔接。" ;
+    :licenseStatus "official-hosted-api-tool" .
+
+:doc_action_default_github_token_commit_trigger_boundary a :SecurityBoundary ;
+    rdfs:label "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required" ;
+    rdfs:comment "GitHub does not start workflows for commits authored with the default GITHUB_TOKEN. If the Action passes github_token: ${{ secrets.GITHUB_TOKEN }}, pushes or commits produced by Claude may not trigger the expected CI workflow. Boundary: this is a workflow delivery and trigger-token configuration constraint; it does not alter repository write permissions, tool execution approval, or model access." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_action_repo_skill_checkout_order a :PluginSkill ;
+    rdfs:label "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs" ;
+    rdfs:comment "For a skill stored in the repository .claude/skills directory, run actions/checkout before the anthropics/claude-code-action step so the skill files are present when the Action starts. A skill packaged in a plugin is installed through the plugin_marketplaces and plugins inputs and referenced by its namespaced name. Boundary: entry ordering and input wiring only; this does not grant skill execution authority beyond the configured permissions." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_action_claude_args_cli_option_passthrough a :CIIntegration ;
+    rdfs:label "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools" ;
+    rdfs:comment "The Action forwards the claude_args line to the Claude Code CLI. Common forwarded arguments limit conversation turns (--max-turns), select the model (--model), point to an MCP configuration file (--mcp-config), and list allowed tools (--allowedTools or --allowed-tools). Boundary: argument passthrough does not change repository write permissions or approval policy." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_action_uninstall_workflow_secret_app_removal_sequence a :SecurityBoundary ;
+    rdfs:label "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App" ;
+    rdfs:comment "To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_skill_distribution_scopes a :Skill ;
+    rdfs:label "技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署" ;
+    rdfs:comment "官方 Skills 文档按受众区分三种分发范围：项目技能把 .claude/skills/ 提交进版本控制；插件在插件内创建 skills/ 目录；组织级技能通过托管设置部署。边界：该条目只记录分发位置与作用域，不声明许可证或跨组织认证。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_skill_visual_output_html_pattern a :Skill ;
+    rdfs:label "技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图" ;
+    rdfs:comment "Skills 可捆绑任意语言脚本，生成在浏览器打开的交互式 HTML 输出。官方代码库示例包含可折叠目录树、文件大小与按文件类型着色；侧边栏汇总文件数、目录数、总大小与文件类型数量，条形图按大小展示前八类文件。脚本路径经 ${CLAUDE_SKILL_DIR} 解析；此条目不记录脚本内部算法。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_bundled_run_verify_recipe_skills a :Skill ;
+    rdfs:label "内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能" ;
+    rdfs:comment "/run 启动并驱动应用观察改动；/verify 构建并运行应用确认代码改动有效，不回退到测试或类型检查；/run-skill-generator 记录可用的安装命令、环境变量与启动脚本，并落到 .claude/skills/run-<name>/。缺少现成配方时，/verify 可把可行记录写入仓库根目录或 monorepo 触及包目录下的 .claude/skills/verify/SKILL.md。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_memory_default_project_directory_worktree_share a :MemoryFile ;
+    rdfs:label "默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享" ;
+    rdfs:comment "每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。" ;
+    :licenseStatus "local-markdown-files" .
+
+:product_model_studio a :Product ;
+    rdfs:label "Alibaba Cloud Model Studio (Bailian) Managed Platform" ;
+    rdfs:comment "阿里云百炼 Model Studio 托管平台：提供模型选型、Prompt 调试、应用构建与部署、托管代理以及模型训练/评估等能力；控制台交互由现有 surface_model_studio_console 建模，原生 HTTP、OpenAI 兼容、Anthropic 兼容与托管代理接入面分别作为独立 APISurface 建模。" ;
+    :licenseStatus "proprietary-cloud-product-service" .
+
+:capability_qwen_agent_planning_memory a :Capability ;
+    rdfs:label "Qwen-Agent Planning and Memory Framework Capability" ;
+    rdfs:comment "Qwen-Agent 基于 Qwen 的指令跟随、工具使用、规划与记忆能力开发 LLM 应用；本节点只记录框架级规划/记忆能力，与 Function Calling 工具调用能力节点并列，不推断持久记忆存储实现或未公开会话机制。" ;
+    :licenseStatus "open-source-agent-framework-verify-repository" .
+
+:env_mcp_client_secret a :Capability ;
+    rdfs:label "MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量" ;
+    rdfs:comment "官方 env-vars 文档：为需要预配置凭证的 MCP 服务器提供 OAuth client secret；配合 --client-secret 可避免添加服务器时的交互式密钥提示。该变量仅承载接入凭证配置，不等同于服务器授权认证结果。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_mcp_discovery_cache_strikes a :Capability ;
+    rdfs:label "MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值" ;
+    rdfs:comment "官方 env-vars 文档：启动时若发现缓存条目老于 MCP_DISCOVERY_CACHE_TTL_S，Claude Code 在后台刷新；该变量设定连续刷新失败多少次后丢弃缓存条目，并在下一次启动直连服务器，默认 1。网络偶发断线时可调高，避免一次刷新失败即丢弃条目；要求 Claude Code v2.1.238 或更高版本。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_mcp_oauth_callback_port a :Capability ;
+    rdfs:label "MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量" ;
+    rdfs:comment "官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。" ;
+    :licenseStatus "official-doc-derived" .
+
+:cap_chrome_native_host_computer_name_labeling a :Capability ;
+    rdfs:label "Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注" ;
+    rdfs:comment "Changelog 2.1.332：Claude in Chrome 的原生消息宿主上报计算机名称；已连接浏览器按计算机标注，而不是通用的 Browser 1 / Browser 2。该条目只记录浏览器识别标签行为，不涉及站点权限、认证或设备凭据。" ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:cap_background_shell_command_time_limit a :Capability ;
+    rdfs:label "后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude" ;
+    rdfs:comment "Changelog：后台 Bash 与 PowerShell 命令按 run_in_background 配置的 timeout 停止；默认 30 分钟，最大 2 小时；命令被停止时 Claude 会收到通知。该生命周期时限区别于内存压力回收机制，也不同于 MCP serve 的 backgroundOutputPath 输出路径。" ;
+    :licenseStatus "official-changelog-derived-entry" .
+
+:doc_mcp_root_schema_combinator_flatten a :Protocol ;
+    rdfs:label "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明" ;
+    rdfs:comment "官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mcp_declared_elicitation_form_url_modes a :Capability ;
+    rdfs:label "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式" ;
+    rdfs:comment "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:env_disable_error_reporting a :Capability ;
+    rdfs:label "DISABLE_ERROR_REPORTING 错误报告退出开关" ;
+    rdfs:comment "环境变量：任意非空值（包括 0 或 false）即退出错误报告；取消设置变量后才能恢复上报。该开关只控制错误报告，不等同于关闭 OpenTelemetry 导出；是否具备上报资格仍受订阅与提供方边界约束。" ;
     :licenseStatus "official-doc-derived" .
 
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
@@ -53868,3 +53973,189 @@
 
 :class:Capability :instance_of :doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue ;
     :relationNote "resource usage troubleshooting capability" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_results ;
+    :relationNote "" .
+
+:cap_openai_agents_results :integrates_with :agent_sdk_openai_runner ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :connects_via :proto_openai_realtime_transport ;
+    :relationNote "" .
+
+:cap_openai_realtime_agents :integrates_with :proto_openai_realtime_transport ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :exposes :tool_openai_tool_search ;
+    :relationNote "" .
+
+:tool_openai_tool_search :integrates_with :cap_openai_function_tools ;
+    :relationNote "" .
+
+:api_openai_responses :exposes :tool_openai_tool_search ;
+    :relationNote "" .
+
+:doc_action_default_github_token_commit_trigger_boundary :constrained_by :claude_code_action ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_action_default_github_token_commit_trigger_boundary ;
+    :relationNote "" .
+
+:doc_action_repo_skill_checkout_order :integrates_with :doc_action_skill_prompt_invocation ;
+    :relationNote "" .
+
+:class:PluginSkill :instance_of :doc_action_repo_skill_checkout_order ;
+    :relationNote "" .
+
+:doc_action_claude_args_cli_option_passthrough :integrates_with :ci_action_params ;
+    :relationNote "" .
+
+:class:CIIntegration :instance_of :doc_action_claude_args_cli_option_passthrough ;
+    :relationNote "" .
+
+:doc_action_uninstall_workflow_secret_app_removal_sequence :constrained_by :doc_action_organization_rollout_secret_scope ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_action_uninstall_workflow_secret_app_removal_sequence ;
+    :relationNote "" .
+
+:class:Skill :instance_of :doc_skill_distribution_scopes ;
+    :relationNote "Skill 类到技能实例的归类边" .
+
+:doc_skill_distribution_scopes :integrates_with :skill_standard_open_standard ;
+    :relationNote "技能分发范围挂接到 Agent Skills 开放标准条目" .
+
+:doc_skill_distribution_scopes :integrates_with :doc_large_codebase_package_scoped_skill_directory ;
+    :relationNote "项目技能分发目录与包级技能目录边界相连" .
+
+:class:Skill :instance_of :doc_skill_visual_output_html_pattern ;
+    :relationNote "Skill 类到技能实例的归类边" .
+
+:doc_skill_visual_output_html_pattern :integrates_with :skill_standard_open_standard ;
+    :relationNote "HTML 可视化技能模式挂接到 Agent Skills 开放标准条目" .
+
+:doc_skill_visual_output_html_pattern :integrates_with :skill_directory_supporting_files ;
+    :relationNote "脚本与支撑文件经由技能目录变量引用" .
+
+:class:Skill :instance_of :doc_bundled_run_verify_recipe_skills ;
+    :relationNote "Skill 类到技能实例的归类边" .
+
+:doc_bundled_run_verify_recipe_skills :integrates_with :skill_standard_open_standard ;
+    :relationNote "内置运行/验证技能挂接到 Agent Skills 开放标准条目" .
+
+:doc_bundled_run_verify_recipe_skills :integrates_with :doc_large_codebase_package_scoped_skill_directory ;
+    :relationNote "记录下来的配方技能落到项目或包级技能目录" .
+
+:class:MemoryFile :instance_of :doc_memory_default_project_directory_worktree_share ;
+    :relationNote "MemoryFile 类到记忆目录实例的归类边" .
+
+:doc_memory_default_project_directory_worktree_share :integrates_with :mem_memory_md_index ;
+    :relationNote "默认记忆目录由 MEMORY.md 索引文件锚定" .
+
+:doc_memory_default_project_directory_worktree_share :integrates_with :mem_custom_directory ;
+    :relationNote "默认目录与 autoMemoryDirectory 自定义目录覆盖规则相连" .
+
+:vendor_alibaba :offers :product_model_studio ;
+    :relationNote "" .
+
+:product_model_studio :exposes_surface :api_dashscope_native_http ;
+    :relationNote "" .
+
+:product_model_studio :exposes_surface :surface_qwen_openai_compat_endpoint ;
+    :relationNote "" .
+
+:product_model_studio :exposes_surface :api_model_studio_anthropic_compat ;
+    :relationNote "" .
+
+:product_model_studio :exposes_surface :api_model_studio_managed_agents ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :client_sdk_dashscope_python ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :client_sdk_dashscope_java ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :sdk_openai_python ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :sdk_openai_typescript ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :sdk_openai_java ;
+    :relationNote "" .
+
+:product_model_studio :integrates_with :sdk_openai_go ;
+    :relationNote "" .
+
+:agent_sdk_qwen_agent :integrates_with :capability_qwen_agent_planning_memory ;
+    :relationNote "" .
+
+:class:Capability :instance_of :env_mcp_client_secret ;
+    :relationNote "官方 env-vars 文档归类" .
+
+:class:Capability :instance_of :env_mcp_discovery_cache_strikes ;
+    :relationNote "官方 env-vars 文档归类" .
+
+:class:Capability :instance_of :env_mcp_oauth_callback_port ;
+    :relationNote "官方 env-vars 文档归类" .
+
+:env_mcp_client_secret :integrates_with :mcp_protocol ;
+    :relationNote "MCP 服务器接入配置项" .
+
+:env_mcp_client_secret :integrates_with :doc_mcp_oauth_preconfigured_client ;
+    :relationNote "预配置 OAuth 客户端凭证配置通道" .
+
+:env_mcp_discovery_cache_strikes :integrates_with :mcp_discovery_cache ;
+    :relationNote "发现缓存刷新失败计数阈值" .
+
+:env_mcp_discovery_cache_strikes :depends_on :mcp_env_discovery_cache_ttl_s ;
+    :relationNote "失败阈值与缓存 TTL 刷新规则配套" .
+
+:env_mcp_oauth_callback_port :integrates_with :mcp_protocol ;
+    :relationNote "MCP OAuth 本地回调连接配置" .
+
+:env_mcp_oauth_callback_port :integrates_with :doc_mcp_oauth_preconfigured_client ;
+    :relationNote "预配置凭证服务器回调端口配置通道" .
+
+:class:Capability :instance_of :cap_chrome_native_host_computer_name_labeling ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_background_shell_command_time_limit ;
+    :relationNote "" .
+
+:cap_chrome_native_host_computer_name_labeling :integrates_with :chrome_integration ;
+    :relationNote "Chrome 集成浏览器识别标签能力" .
+
+:cap_background_shell_command_time_limit :integrates_with :tool_bash ;
+    :relationNote "后台 Bash 命令时限与停止通知" .
+
+:cap_background_shell_command_time_limit :integrates_with :tool_powershell ;
+    :relationNote "后台 PowerShell 命令时限与停止通知" .
+
+:cap_background_shell_command_time_limit :integrates_with :bg_session ;
+    :relationNote "后台会话生命周期衔接" .
+
+:class:Protocol :instance_of :doc_mcp_root_schema_combinator_flatten ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mcp_declared_elicitation_form_url_modes ;
+    :relationNote "" .
+
+:doc_mcp_root_schema_combinator_flatten :integrates_with :mcp_protocol ;
+    :relationNote "MCP 协议接入面内的 schema 组合子规则" .
+
+:doc_mcp_root_schema_combinator_flatten :integrates_with :doc_error_mcp_tool_invalid_input_schema_exclusion ;
+    :relationNote "同属工具 input_schema 校验家族；无效根组合子压平后与无效 schema 排除规则区分" .
+
+:doc_mcp_declared_elicitation_form_url_modes :integrates_with :mcp_protocol ;
+    :relationNote "客户端 MCP 连接能力声明" .
+
+:doc_mcp_declared_elicitation_form_url_modes :integrates_with :mcp_bare_elicitation_capability ;
+    :relationNote "裸 elicitation 声明与 form/url 模式声明的兼容对照" .
+
+:class:Capability :instance_of :env_disable_error_reporting ;
+    :relationNote "env-vars 官方文档" .
+
+:env_disable_error_reporting :integrates_with :doc_data_error_reporting_eligibility_boundary ;
+    :relationNote "错误报告资格边界：订阅、版本与提供方条件" .

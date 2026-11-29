@@ -7044,7 +7044,7 @@
 
 :doc_perm_shell_redirection_target_check a :PermissionBoundary ;
     rdfs:label "Shell 重定向目标按文件规则检查" ;
-    rdfs:comment "输出重定向目标套用 Edit allow/deny、保护路径与工作目录规则；输入重定向目标套用 Read 规则；/dev/null、文件描述符、here-doc/here-string 等无文件目标不检查；tee 写入文件同样检查。" ;
+    rdfs:comment "输出重定向目标套用 Edit allow/deny、保护路径与工作目录规则；输入重定向目标套用 Read 规则与工作目录；~ 开头、glob 模式、同命令 cd 后的相对路径需批准；/dev/null、文件描述符、here-doc/here-string 等无文件目标不检查；tee 写入文件同样检查；输入目标检查始于 v2.1.257。" ;
     :licenseStatus "official-public-documentation-entry" .
 
 :doc_perm_powershell_alias_ast_compound_rule a :PermissionMode ;
@@ -24616,6 +24616,11 @@
     rdfs:label "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式" ;
     rdfs:comment "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。" ;
     :licenseStatus "official-public-docs-derived" .
+
+:env_disable_error_reporting a :Capability ;
+    rdfs:label "DISABLE_ERROR_REPORTING 错误报告退出开关" ;
+    rdfs:comment "环境变量：任意非空值（包括 0 或 false）即退出错误报告；取消设置变量后才能恢复上报。该开关只控制错误报告，不等同于关闭 OpenTelemetry 导出；是否具备上报资格仍受订阅与提供方边界约束。" ;
+    :licenseStatus "official-doc-derived" .
 
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
@@ -54148,3 +54153,9 @@
 
 :doc_mcp_declared_elicitation_form_url_modes :integrates_with :mcp_bare_elicitation_capability ;
     :relationNote "裸 elicitation 声明与 form/url 模式声明的兼容对照" .
+
+:class:Capability :instance_of :env_disable_error_reporting ;
+    :relationNote "env-vars 官方文档" .
+
+:env_disable_error_reporting :integrates_with :doc_data_error_reporting_eligibility_boundary ;
+    :relationNote "错误报告资格边界：订阅、版本与提供方条件" .
