@@ -25302,6 +25302,61 @@
     rdfs:comment "Official TypeScript Agent SDK reference: Claude Code sets user_message_uuid and user_message_uuids on the turn's first assistant message under the documented conditions. When a turn continues one interrupted by a restart, the assistant messages carrying those fields also carry resume_reason. Boundary: these are SDK message-contract correlation fields for message matching and resume continuity; they do not establish approval, model identity, transcript authenticity or content integrity beyond the documented message schema." ;
     :licenseStatus "official-public-docs-derived" .
 
+:cap_adk_managed_agents a :Capability ;
+    rdfs:label "ADK Managed Agents hosted first-party agent runtime" ;
+    rdfs:comment "ADK ManagedAgent connects to Google-hosted first-party agents served through the Managed Agents API, available through the Gemini API and Agent Platform. ManagedAgent follows the same BaseAgent contract as other ADK agents and can run standalone or inside an ADK flow; reasoning, tools and the execution environment are operated by Google rather than the developer's own ADK process." ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_deferred_scheduling a :Capability ;
+    rdfs:label "ADK Gemini model deferred scheduling for batch workloads" ;
+    rdfs:comment "Deferred scheduling queues non-interactive Gemini model calls such as summarization, bulk evaluation or document-processing pipelines for off-peak capacity. The RunConfig service_tier setting belongs to the run configuration rather than the model or agent; deferred scheduling requires a Gemini model configured through the Google Cloud Gemini Interactions API with use_interactions_api=True and ServiceTier.DEFERRED." ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_cancel_runs a :Capability ;
+    rdfs:label "ADK graceful agent run cancellation via AbortController / AbortSignal" ;
+    rdfs:comment "ADK cancellation is non-destructive: events already committed to the session remain persisted. A controlled AbortSignal passed to runner.runAsync() propagates cancellation through agent execution, LLM generation, tool execution and plugin callbacks; components check abortSignal.aborted at critical lifecycle points and terminate early when cancellation is detected." ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_artifacts a :Capability ;
+    rdfs:label "ADK Artifacts named versioned session- and user-scoped binary data" ;
+    rdfs:comment "ADK Artifacts manage named, versioned binary data associated with one interaction session or persisted for a user across sessions. An artifact is binary data identified by a filename string within a session or user scope; saving the same filename again creates a new version. Primitive method names vary by SDK language, so language-specific API documentation governs exact calls." ;
+    :licenseStatus "official-documentation-capability" .
+
+:plugin_adk_plugins a :Plugin ;
+    rdfs:label "ADK Plugin workflow-lifecycle callback module" ;
+    rdfs:comment "An ADK Plugin is a custom code module executed at stages of an agent workflow lifecycle through callback hooks. Plugins package cross-cutting workflow functionality; ADK guidance recommends plugins over standalone callbacks for modular safety guardrails and policies." ;
+    :licenseStatus "official-documentation-extension" .
+
+:doc_sdk_ts_session_writes_lost_message a :AgentSDK ;
+    rdfs:label "SDKSessionWritesLostMessage: system message reporting transcript or global-config writes lost on ENOSPC/EDQUOT" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: SDKSessionWritesLostMessage is a system message with subtype session_writes_lost when Claude Code could not save changes to ~/.claude.json or part of a session transcript because the disk or disk quota was full. The documented fields are error_code (ENOSPC or EDQUOT), lost (transcript and/or global_config), optional transcript_session_ids, uuid and session_id; global_config identifies ~/.claude.json. Boundary: this is a diagnostic reporting channel; it does not reconstruct missing transcript lines, restore configuration, or grant filesystem write access. Recovery requires freeing space before the next run." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_context_usage_category a :AgentSDK ;
+    rdfs:label "SDKContextUsageCategory: one /context usage-by-category row classified by kind rather than display name" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: SDKContextUsageCategory carries one row of the /context usage-by-category breakdown. Fields are name (display row name such as Messages), tokens (row token count; zero-token rows are allowed) and kind (used, free, buffer or deferred). Rows must be classified by kind, not by the localized display name: used occupies the context window, free is the remaining window, buffer is the compaction reserve, and deferred lists tool schemas held outside the window and excluded from the usage calculation. Boundary: this records public context-usage attribution diagnostics; it does not expose an internal model algorithm or weight." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_message_origin a :AgentSDK ;
+    rdfs:label "SDKMessageOrigin: provenance kind assigned to a user-role message and copied onto its result message" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: SDKMessageOrigin appears as origin on SDKUserMessage; the SDKResultMessage for a turn carries the origin Claude Code assigned to the triggering user message. Documented kinds are human, channel, peer, task-notification, coordinator, auto-continuation and unclassified. A host application may set human and the scheduled-trigger task-notification form; other reserved kinds are left to Claude Code and Anthropic servers. Peer fields identify another in-process teammate or cross-session session; channel identifies an incoming MCP server message. Boundary: origin metadata records provenance for routing and debugging; it does not establish sender approval, identity verification, transcript integrity, or content trust, and session permissions and team/peer message boundaries still apply." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_user_message_replay a :AgentSDK ;
+    rdfs:label "SDKUserMessageReplay: replayed injected user turn with required UUID and isReplay flag" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: SDKUserMessageReplay represents a replayed user message with a required UUID. Its documented fields are session_id, message, parent_tool_use_id, optional isSynthetic, client_composed, tool_use_result and origin, plus the constant isReplay: true. A user turn injected from outside the session whose origin kind is peer or channel reaches the stream as a replay, whether it was delivered during an active turn or started a new turn while the session was idle. Boundary: replay preserves transcript and provenance presentation; it does not imply a fresh direct user approval or override the originating peer/channel permission review." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_mcp_claude_ai_proxy_config a :AgentSDK ;
+    rdfs:label "McpClaudeAIProxyServerConfig: Claude.ai-proxied MCP server record with proxy type, URL and id" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: McpClaudeAIProxyServerConfig is the MCP server record for a server proxied through Claude.ai. The documented shape has type claudeai-proxy, url and id. Boundary: this is a proxied server reporting/configuration record; it does not authorize local tool calls, bypass the MCP client-to-server trust model, or remove server-side data permissions." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ts_agent_mcp_server_spec a :AgentSDK ;
+    rdfs:label "AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: AgentMcpServerSpec specifies MCP servers available to a subagent. It may be a string naming a server from the parent mcpServers configuration, or an inline record mapping server names to process-transport configurations: stdio, SSE, HTTP or SDK in-process server config. Boundary: the spec delegates which servers appear to the subagent; tool approval, sandbox isolation, workspace trust and server-side authorization remain separate official boundaries." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -55862,3 +55917,105 @@
 
 :doc_sdk_assistant_message_user_message_uuid_reason :integrates_with :sdk_cap_sessions ;
     :relationNote "Resume-reason fields support restart-continued session continuity" .
+
+:class:Capability :instance_of :cap_adk_managed_agents ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:agent_google_adk :exposes :cap_adk_managed_agents ;
+    :relationNote "ADK exposes the documented Managed Agents runtime capability." .
+
+:class:Capability :instance_of :cap_adk_deferred_scheduling ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:agent_google_adk :exposes :cap_adk_deferred_scheduling ;
+    :relationNote "ADK exposes deferred scheduling for Gemini batch workloads." .
+
+:class:Capability :instance_of :cap_adk_cancel_runs ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:agent_google_adk :exposes :cap_adk_cancel_runs ;
+    :relationNote "ADK exposes graceful run cancellation and abort-signal propagation." .
+
+:class:Capability :instance_of :cap_adk_artifacts ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:agent_google_adk :exposes :cap_adk_artifacts ;
+    :relationNote "ADK exposes session- and user-scoped versioned artifact storage." .
+
+:class:Plugin :instance_of :plugin_adk_plugins ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:agent_google_adk :integrates_with :plugin_adk_plugins ;
+    :relationNote "ADK loads workflow-lifecycle plugins through callback hooks." .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_session_writes_lost_message ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_session_writes_lost_message :integrates_with :doc_session_plaintext_jsonl_transcript_disk_record ;
+    :relationNote "Lost transcript writes are reported against the on-disk JSONL transcript record" .
+
+:doc_sdk_ts_session_writes_lost_message :integrates_with :doc_troubleshooting_disk_full_error_class ;
+    :relationNote "The message belongs to the official disk-full and quota-exhausted troubleshooting category" .
+
+:doc_sdk_ts_session_writes_lost_message :constrained_by :boundary_permission_sandbox ;
+    :relationNote "Diagnostic write-loss reporting does not relax filesystem permission or sandbox write boundaries" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_context_usage_category ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_context_usage_category :integrates_with :doc_sdk_ts_usage_report ;
+    :relationNote "Category rows feed the TypeScript SDK assistant-message usage report" .
+
+:doc_sdk_ts_context_usage_category :integrates_with :doc_sdk_python_context_usage_response ;
+    :relationNote "Context-usage category attribution parallels the Python SDK context-usage response record" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_message_origin ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_message_origin :integrates_with :doc_sdk_user_message_object ;
+    :relationNote "Origin is carried on the SDK user-role message object" .
+
+:doc_sdk_ts_message_origin :integrates_with :doc_sdk_task_notification_message_stream_type ;
+    :relationNote "task-notification origin distinguishes injected scheduled or background-task follow-up turns" .
+
+:doc_sdk_ts_message_origin :constrained_by :doc_agent_team_permissions_agent_messages ;
+    :relationNote "Peer and coordinator provenance remains subordinate to agent-team message approval boundaries" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_user_message_replay ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_user_message_replay :integrates_with :doc_sdk_user_message_object ;
+    :relationNote "Replay message is a user-role SDK message stream variant" .
+
+:doc_sdk_ts_user_message_replay :integrates_with :doc_sdk_ts_message_origin ;
+    :relationNote "Replayed peer/channel turn preserves the originating message origin" .
+
+:doc_sdk_ts_user_message_replay :integrates_with :sdk_cap_sessions ;
+    :relationNote "Replay presentation supports injected-turn continuity within an SDK session" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_mcp_claude_ai_proxy_config ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_mcp_claude_ai_proxy_config :integrates_with :doc_sdk_python_mcp_server_config_union ;
+    :relationNote "Proxy record sits alongside the documented MCP server configuration union" .
+
+:doc_sdk_ts_mcp_claude_ai_proxy_config :connects_via :mcp_protocol ;
+    :relationNote "Proxied server record participates through the Model Context Protocol connection boundary" .
+
+:doc_sdk_ts_mcp_claude_ai_proxy_config :constrained_by :doc_subagent_mcp_trust_boundary ;
+    :relationNote "Proxy channel does not remove MCP workspace trust and server authorization constraints" .
+
+:class:AgentSDK :instance_of :doc_sdk_ts_agent_mcp_server_spec ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_ts_agent_mcp_server_spec :integrates_with :doc_sdk_programmatic_agent_definition_agents_param ;
+    :relationNote "MCP server spec is part of the programmatic subagent/agent definition contract" .
+
+:doc_sdk_ts_agent_mcp_server_spec :integrates_with :doc_sdk_subagent_context_isolation ;
+    :relationNote "Declared servers attach to the isolated subagent runtime context" .
+
+:doc_sdk_ts_agent_mcp_server_spec :connects_via :mcp_protocol ;
+    :relationNote "Subagent-available servers communicate through MCP" .
+
+:doc_sdk_ts_agent_mcp_server_spec :constrained_by :doc_subagent_mcp_trust_boundary ;
+    :relationNote "Inline or named MCP server specification remains subject to subagent trust boundaries" .

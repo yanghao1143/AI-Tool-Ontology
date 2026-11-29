@@ -8489,18 +8489,6 @@ cc:doc_sdk_system_prompt_minimal_default a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_system_prompt_page ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts" .
 
-cc:doc_sdk_task_notification_message_stream_type a cc:AgentSDK ;
-    rdfs:label "Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type" ;
-    rdfs:comment "Official SDK stream type: task system messages are surfaced as SDKTaskNotificationMessage in TypeScript or TaskNotificationMessage in Python. This entry records the public message-type boundary for task notifications; message routing and internal notification queue implementation are not modeled." ;
-    cc:attribute_area "task-notification-message" ;
-    cc:attribute_python_type "TaskNotificationMessage" ;
-    cc:attribute_typescript_type "SDKTaskNotificationMessage" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_python_task_started_message,
-        cc:tool_task_create ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking" .
-
 cc:doc_sdk_todo_active_form_progress_label a cc:Tool ;
     rdfs:label "Todo activeForm: optional in-progress display label carried by task tracker state" ;
     rdfs:comment "Official tracker state: a tracked task may carry subject, optional activeForm and status. The real-time progress view uses activeForm when a task is in_progress and activeForm exists; otherwise it shows subject. This records the public tracker field and display-selection boundary." ;
@@ -8552,6 +8540,36 @@ cc:doc_sdk_tool_search_rediscovery_after_compaction a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_tool_search_deferral_optimization_limit ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/tool-search.md" .
+
+cc:doc_sdk_ts_agent_mcp_server_spec a cc:AgentSDK ;
+    rdfs:label "AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: AgentMcpServerSpec specifies MCP servers available to a subagent. It may be a string naming a server from the parent mcpServers configuration, or an inline record mapping server names to process-transport configurations: stdio, SSE, HTTP or SDK in-process server config. Boundary: the spec delegates which servers appear to the subagent; tool approval, sandbox isolation, workspace trust and server-side authorization remain separate official boundaries." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:32:28Z" ;
+    cc:attribute_topic "AgentMcpServerSpec string parent mcpServers name or inline stdio SSE HTTP SDK subagent MCP configuration" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "Subagent-available servers communicate through MCP" ;
+    cc:note_constrained_by "Inline or named MCP server specification remains subject to subagent trust boundaries" ;
+    cc:note_integrates_with "Declared servers attach to the isolated subagent runtime context",
+        "MCP server spec is part of the programmatic subagent/agent definition contract" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:doc_subagent_mcp_trust_boundary ;
+    cc:rel_integrates_with cc:doc_sdk_programmatic_agent_definition_agents_param,
+        cc:doc_sdk_subagent_context_isolation ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
+
+cc:doc_sdk_ts_context_usage_category a cc:AgentSDK ;
+    rdfs:label "SDKContextUsageCategory: one /context usage-by-category row classified by kind rather than display name" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: SDKContextUsageCategory carries one row of the /context usage-by-category breakdown. Fields are name (display row name such as Messages), tokens (row token count; zero-token rows are allowed) and kind (used, free, buffer or deferred). Rows must be classified by kind, not by the localized display name: used occupies the context window, free is the remaining window, buffer is the compaction reserve, and deferred lists tool schemas held outside the window and excluded from the usage calculation. Boundary: this records public context-usage attribution diagnostics; it does not expose an internal model algorithm or weight." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:32:28Z" ;
+    cc:attribute_topic "SDKContextUsageCategory name tokens kind used free buffer deferred context usage row" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Category rows feed the TypeScript SDK assistant-message usage report",
+        "Context-usage category attribution parallels the Python SDK context-usage response record" ;
+    cc:rel_integrates_with cc:doc_sdk_python_context_usage_response,
+        cc:doc_sdk_ts_usage_report ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
 
 cc:doc_sdk_ts_control_context_usage_response a cc:AgentSDK ;
     rdfs:label "TypeScript SDK SDKControlGetContextUsageResponse: context-usage control response" ;
@@ -8652,6 +8670,21 @@ cc:doc_sdk_ts_match_denied_models a cc:AgentSDK ;
     cc:rel_constrained_by cc:doc_sdk_permissions_page ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
 
+cc:doc_sdk_ts_mcp_claude_ai_proxy_config a cc:AgentSDK ;
+    rdfs:label "McpClaudeAIProxyServerConfig: Claude.ai-proxied MCP server record with proxy type, URL and id" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: McpClaudeAIProxyServerConfig is the MCP server record for a server proxied through Claude.ai. The documented shape has type claudeai-proxy, url and id. Boundary: this is a proxied server reporting/configuration record; it does not authorize local tool calls, bypass the MCP client-to-server trust model, or remove server-side data permissions." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:32:28Z" ;
+    cc:attribute_topic "McpClaudeAIProxyServerConfig claudeai-proxy url id proxied MCP server record" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "Proxied server record participates through the Model Context Protocol connection boundary" ;
+    cc:note_constrained_by "Proxy channel does not remove MCP workspace trust and server authorization constraints" ;
+    cc:note_integrates_with "Proxy record sits alongside the documented MCP server configuration union" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:doc_subagent_mcp_trust_boundary ;
+    cc:rel_integrates_with cc:doc_sdk_python_mcp_server_config_union ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
+
 cc:doc_sdk_ts_mcp_permission_mode_override a cc:AgentSDK ;
     rdfs:label "setMcpPermissionModeOverride(): stricter per-MCP-server tool permission mode, or null to clear the override" ;
     rdfs:comment "Official TypeScript Agent SDK reference: setMcpPermissionModeOverride(serverName, mode) overrides the permission mode for one MCP server's tools with a stricter mode than the session, or clears the override with null. It is available only in streaming input mode. The documented use case is a session that skips per-action prompts while one server's tools should still be reviewed; the method requires TypeScript Agent SDK v0.3.187 or later. Boundary: this per-server stricter review layer does not replace session permissions, sandbox rules or MCP server-side authorization." ;
@@ -8686,6 +8719,21 @@ cc:doc_sdk_ts_resolve_settings a cc:AgentSDK ;
     cc:rel_exposes cc:doc_sdk_permissions_page ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
 
+cc:doc_sdk_ts_session_writes_lost_message a cc:AgentSDK ;
+    rdfs:label "SDKSessionWritesLostMessage: system message reporting transcript or global-config writes lost on ENOSPC/EDQUOT" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: SDKSessionWritesLostMessage is a system message with subtype session_writes_lost when Claude Code could not save changes to ~/.claude.json or part of a session transcript because the disk or disk quota was full. The documented fields are error_code (ENOSPC or EDQUOT), lost (transcript and/or global_config), optional transcript_session_ids, uuid and session_id; global_config identifies ~/.claude.json. Boundary: this is a diagnostic reporting channel; it does not reconstruct missing transcript lines, restore configuration, or grant filesystem write access. Recovery requires freeing space before the next run." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:32:28Z" ;
+    cc:attribute_topic "SDKSessionWritesLostMessage session_writes_lost ENOSPC/EDQUOT transcript and global_config loss record" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Diagnostic write-loss reporting does not relax filesystem permission or sandbox write boundaries" ;
+    cc:note_integrates_with "Lost transcript writes are reported against the on-disk JSONL transcript record",
+        "The message belongs to the official disk-full and quota-exhausted troubleshooting category" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:doc_session_plaintext_jsonl_transcript_disk_record,
+        cc:doc_troubleshooting_disk_full_error_class ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
+
 cc:doc_sdk_ts_spare_process a cc:AgentSDK ;
     rdfs:label "SpareProcess: prewarm spare TypeScript SDK CLI process claimed after its initialize handshake" ;
     rdfs:comment "Official TypeScript Agent SDK reference: prewarm() returns a SpareProcess ready to claim after initialization. A spare waits in a private temporary directory under the Claude Code config directory, or in options.cwd when supplied. Before claim(), it does not move to the future working directory, run SessionStart hooks, start stdio MCP servers, or load CLAUDE.md and git context. Claim cannot change prewarm values such as mcpServers, hooks, canUseTool, settingSources or plugins; a separate spare is kept for each differing option set. resume, continue and forkSession are rejected because a spare has no session yet. Boundary: this records the public spare-process lifecycle and pre-claim boundaries, not internal process scheduling." ;
@@ -8706,6 +8754,21 @@ cc:doc_sdk_ts_tag_session a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_sessions_page ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
+
+cc:doc_sdk_ts_user_message_replay a cc:AgentSDK ;
+    rdfs:label "SDKUserMessageReplay: replayed injected user turn with required UUID and isReplay flag" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: SDKUserMessageReplay represents a replayed user message with a required UUID. Its documented fields are session_id, message, parent_tool_use_id, optional isSynthetic, client_composed, tool_use_result and origin, plus the constant isReplay: true. A user turn injected from outside the session whose origin kind is peer or channel reaches the stream as a replay, whether it was delivered during an active turn or started a new turn while the session was idle. Boundary: replay preserves transcript and provenance presentation; it does not imply a fresh direct user approval or override the originating peer/channel permission review." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:32:28Z" ;
+    cc:attribute_topic "SDKUserMessageReplay required UUID session_id parent_tool_use_id origin peer channel replay stream message" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Replay message is a user-role SDK message stream variant",
+        "Replay presentation supports injected-turn continuity within an SDK session",
+        "Replayed peer/channel turn preserves the originating message origin" ;
+    cc:rel_integrates_with cc:doc_sdk_ts_message_origin,
+        cc:doc_sdk_user_message_object,
+        cc:sdk_cap_sessions ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
 
 cc:doc_sdk_ts_v2_create_session a cc:AgentSDK ;
@@ -10034,16 +10097,6 @@ cc:doc_subagent_inline_mcp_server_trust a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:doc_subagent_mcp_servers_field ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
-cc:doc_subagent_mcp_trust_boundary a cc:PermissionBoundary ;
-    rdfs:label "子代理 mcpServers 内联 MCP 服务器目录信任要求" ;
-    rdfs:comment "内联 MCP 服务器在子代理启动时连接、最后使用者结束后断开；来自项目 `.claude/agents/` 或 `--add-dir` 代理文件的内联服务器须先信任其所在目录；父目录信任不等于该目录信任。" ;
-    cc:attribute_document_phase "20-minute cron increment" ;
-    cc:attribute_source_channel "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:tool_mcp_resources ;
-    cc:source "https://code.claude.com/docs/en/subagents" .
-
 cc:doc_subagent_model_allowlist_fallback a cc:Capability ;
     rdfs:label "子代理模型被 availableModels 允许列表阻止时的回退顺序" ;
     rdfs:comment "被阻止的非 web-fetch 子代理模型依次回退：家族别名下最新允许版本（支持替换的提供商）、CLAUDE_CODE_SUBAGENT_MODEL、主会话或派生父级模型；交互顶层子代理会提示请求模型与替换结果。" ;
@@ -10725,15 +10778,6 @@ cc:doc_troubleshooting_compact_too_few_messages a cc:Session ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:ctx_compact_clear ;
-    cc:source "https://code.claude.com/docs/en/troubleshooting" .
-
-cc:doc_troubleshooting_disk_full_error_class a cc:Capability ;
-    rdfs:label "磁盘满、配额耗尽、inode 不足与命令未启动错误类别" ;
-    rdfs:comment "排障参考列出 Disk full、Disk quota used up、Nearly out of inodes、命令未启动、磁盘配额已满、ENOSPC 或命令输出丢失等命令执行失败情形；这些是环境资源错误提示，不等同于本体关系错误。" ;
-    cc:attribute_area "disk-error-reference" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:guide_troubleshooting ;
     cc:source "https://code.claude.com/docs/en/troubleshooting" .
 
 cc:doc_troubleshooting_fullscreen_scroll_speed_control a cc:Capability ;
@@ -35180,16 +35224,6 @@ cc:doc_advisor_subagent_inherits_configured_pairing a cc:Capability ;
     cc:licenseStatus "official-public-documentation" ;
     cc:source "https://code.claude.com/docs/en/advisor" .
 
-cc:doc_agent_team_permissions_agent_messages a cc:PermissionBoundary ;
-    rdfs:label "Agent Teams 代理间 SendMessage 权限提示与同意边界" ;
-    rdfs:comment "队友经 SendMessage 收到的消息来自另一个 Claude 会话而非用户；队友不能代为批准权限提示或提供同意，被拒绝动作也不能转给其他队友绕过检查。" ;
-    cc:attribute_document_phase "20-minute cron increment" ;
-    cc:attribute_source_channel "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:team_teammate ;
-    cc:source "https://code.claude.com/docs/en/agent-teams" .
-
 cc:doc_agent_view_background_session_kind_vs_interactive a cc:Session ;
     rdfs:label "Agent-view 后台会话类型：background job attached/unattended，直接 claude 会话为 interactive" ;
     rdfs:comment "官方 agent-view 文档：agent view 列表中的每个会话都按后台会话处理，无论当前是否附着；/status 在该会话中显示 background job · attached 或 background job · unattended。直接运行 claude 启动的会话绑定原终端，除非发送到后台，否则状态为 interactive。" ;
@@ -37383,15 +37417,6 @@ cc:doc_sdk_permission_prompts_none a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/permissions.md" .
 
-cc:doc_sdk_programmatic_agent_definition_agents_param a cc:AgentSDK ;
-    rdfs:label "Agent SDK agents 参数与 AgentDefinition 程序化子代理定义" ;
-    rdfs:comment "官方 Subagents/SDK 文档：程序化路径在 query() 选项的 agents 参数中用 AgentDefinition 声明子代理描述、行为提示、可用工具与模型；文件系统定义为另一路径，同名程序化定义优先。" ;
-    cc:attribute_boundary "只记录公开参数与定义边界，不收录内部派生调度或未发布模型代号。" ;
-    cc:attribute_concept "AgentDefinition" ;
-    cc:attribute_definition_path "programmatic agents parameter" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:source "https://code.claude.com/docs/en/subagents" .
-
 cc:doc_sdk_python_assistant_message_error a cc:AgentSDK ;
     rdfs:label "AssistantMessageError: optional error carried by an AssistantMessage response" ;
     rdfs:comment "AssistantMessageError 是 AssistantMessage 响应携带的可选错误类型；本条只记录公开消息错误字段边界，不记录错误原因归因或模型输出修复内部流程。" ;
@@ -37454,15 +37479,6 @@ cc:doc_sdk_python_content_block_union a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
 
-cc:doc_sdk_python_context_usage_response a cc:AgentSDK ;
-    rdfs:label "ContextUsageResponse: Python SDK response carrying session context-window usage" ;
-    rdfs:comment "Official Python Agent SDK reference: get_context_usage returns a ContextUsageResponse describing the session's context-window usage. This entry records the public response boundary for context-usage reads; internal compaction bookkeeping and cache implementation are not modeled." ;
-    cc:attribute_concept "context-usage" ;
-    cc:attribute_language "Python" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
-
 cc:doc_sdk_python_conversation_session a cc:AgentSDK ;
     rdfs:label "ConversationSession: Python SDK single-conversation session wrapper over ClaudeSDKClient" ;
     rdfs:comment "Official Python Agent SDK reference: ConversationSession maintains one conversation session with Claude. It owns a ClaudeSDKClient and tracks turn_count; start connects the client and preserves conversation context across the wrapper's conversational commands. The entry records the public session-wrapper role, not internal transcript storage." ;
@@ -37500,14 +37516,6 @@ cc:doc_sdk_python_mcp_sdk_server_config a cc:AgentSDK ;
     cc:note_integrates_with "" ;
     cc:rel_connects_via cc:doc_sdk_ts_mcp_server_provenance ;
     cc:rel_integrates_with cc:doc_sdk_ts_mcp_server_tool_policy ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
-
-cc:doc_sdk_python_mcp_server_config_union a cc:AgentSDK ;
-    rdfs:label "McpServerConfig: union of stdio, SSE, HTTP and in-process SDK MCP server configurations" ;
-    rdfs:comment "McpServerConfig 聚合 stdio、SSE、HTTP 与进程内 SDK MCP 服务器配置；本条只记录公开配置联合类型，不记录服务器鉴权、进程生命周期或协议内部实现。" ;
-    cc:attribute_api_reference "Agent SDK public type" ;
-    cc:attribute_language "Python" ;
-    cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
 
 cc:doc_sdk_python_mcp_server_status_config a cc:AgentSDK ;
@@ -37931,14 +37939,6 @@ cc:doc_sdk_structured_output_draft07_typed_parse a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
 
-cc:doc_sdk_subagent_context_isolation a cc:AgentSDK ;
-    rdfs:label "子代理上下文隔离：独立对话且仅最终消息返回父代理" ;
-    rdfs:comment "官方文档：每个子代理运行在自己的对话中；中间工具调用与结果留在子代理内，只有最终消息返回父代理，避免探索文件等中间内容累积到主对话。" ;
-    cc:attribute_boundary "fork 子代理是否继承对话以官方 fork 说明为准；本条目不推断压缩或上下文替换算法。" ;
-    cc:attribute_concept "context isolation" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:source "https://code.claude.com/docs/en/subagents" .
-
 cc:doc_sdk_subagent_parallel_execution a cc:AgentSDK ;
     rdfs:label "子代理并行执行：独立子任务并发运行" ;
     rdfs:comment "官方文档：多个子代理可并发运行，独立子任务的完成时间取决于最慢子代理，而不是顺序执行耗时之和；评审场景可同时运行风格检查、安全扫描与测试覆盖子代理。" ;
@@ -37963,6 +37963,18 @@ cc:doc_sdk_system_message_subtypes_init_compact_worker_info a cc:AgentSDK ;
     cc:attribute_topic "system-message-subtypes" ;
     cc:licenseStatus "official-public-documentation" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/agent-loop" .
+
+cc:doc_sdk_task_notification_message_stream_type a cc:AgentSDK ;
+    rdfs:label "Task notification message: SDKTaskNotificationMessage / TaskNotificationMessage task-system stream type" ;
+    rdfs:comment "Official SDK stream type: task system messages are surfaced as SDKTaskNotificationMessage in TypeScript or TaskNotificationMessage in Python. This entry records the public message-type boundary for task notifications; message routing and internal notification queue implementation are not modeled." ;
+    cc:attribute_area "task-notification-message" ;
+    cc:attribute_python_type "TaskNotificationMessage" ;
+    cc:attribute_typescript_type "SDKTaskNotificationMessage" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_python_task_started_message,
+        cc:tool_task_create ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking" .
 
 cc:doc_sdk_todo_tool_use_result_created_task_id a cc:Tool ;
     rdfs:label "TaskCreate assigned ID arrives in paired tool_use_result; tracker correlates by tool_use_id" ;
@@ -38085,6 +38097,21 @@ cc:doc_sdk_ts_mcp_toggle_server a cc:AgentSDK ;
         cc:tool_mcp_resources ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
 
+cc:doc_sdk_ts_message_origin a cc:AgentSDK ;
+    rdfs:label "SDKMessageOrigin: provenance kind assigned to a user-role message and copied onto its result message" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: SDKMessageOrigin appears as origin on SDKUserMessage; the SDKResultMessage for a turn carries the origin Claude Code assigned to the triggering user message. Documented kinds are human, channel, peer, task-notification, coordinator, auto-continuation and unclassified. A host application may set human and the scheduled-trigger task-notification form; other reserved kinds are left to Claude Code and Anthropic servers. Peer fields identify another in-process teammate or cross-session session; channel identifies an incoming MCP server message. Boundary: origin metadata records provenance for routing and debugging; it does not establish sender approval, identity verification, transcript integrity, or content trust, and session permissions and team/peer message boundaries still apply." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:32:28Z" ;
+    cc:attribute_topic "SDKMessageOrigin human channel peer task-notification coordinator auto-continuation unclassified provenance kinds" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Peer and coordinator provenance remains subordinate to agent-team message approval boundaries" ;
+    cc:note_integrates_with "Origin is carried on the SDK user-role message object",
+        "task-notification origin distinguishes injected scheduled or background-task follow-up turns" ;
+    cc:rel_constrained_by cc:doc_agent_team_permissions_agent_messages ;
+    cc:rel_integrates_with cc:doc_sdk_task_notification_message_stream_type,
+        cc:doc_sdk_user_message_object ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
+
 cc:doc_sdk_ts_permission_denial a cc:PermissionBoundary ;
     rdfs:label "SDKPermissionDenial: TypeScript SDK permission-denial record attached to a result" ;
     rdfs:comment "Official TypeScript Agent SDK reference: SDKResultMessage results expose permission_denials as SDKPermissionDenial records. The entry models the public denial record attached to a result; it preserves the boundary that permission decisions remain controlled by the configured tool, directory and session policy." ;
@@ -38149,16 +38176,6 @@ cc:doc_sdk_ts_task_updated_message a cc:AgentSDK ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-output",
         "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
 
-cc:doc_sdk_ts_usage_report a cc:AgentSDK ;
-    rdfs:label "SDKUsageReport: TypeScript SDK usage report attached to an assistant message" ;
-    rdfs:comment "Official TypeScript Agent SDK reference: an SDKAssistantMessage can carry usage_report as an SDKUsageReport, alongside context_usage and message-level usage. The entry records this public usage-report attachment boundary; billing authority remains outside the SDK result type." ;
-    cc:attribute_concept "usage-report" ;
-    cc:attribute_language "TypeScript" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_type_name "SDKUsageReport" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
-
 cc:doc_sdk_ts_warmquery_handle a cc:AgentSDK ;
     rdfs:label "WarmQuery: prewarmed TypeScript SDK CLI-subprocess handle that accepts a later prompt" ;
     rdfs:comment "Official TypeScript Agent SDK reference: startup() spawns the CLI subprocess and completes the initialize handshake before a prompt is available. It returns a WarmQuery handle; the handle accepts a prompt later and writes it to the already-ready process, so the first query() avoids paying subprocess spawn and initialization cost inline. Boundary: prewarm only changes startup timing; it does not bypass permission approval, sandbox limits, MCP server setup, SessionStart hooks or session context loading. Messages held before the handshake complete are delivered when query() results are iterated." ;
@@ -38182,14 +38199,6 @@ cc:doc_sdk_typescript_stream_input_queue_callbacks a cc:AgentSDK ;
     cc:rel_integrates_with cc:agent_sdk_typescript,
         cc:doc_sdk_streaming_input_session_mode ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode" .
-
-cc:doc_sdk_user_message_object a cc:AgentSDK ;
-    rdfs:label "SDKUserMessage: TypeScript async-generator message object passed to query()" ;
-    rdfs:comment "The TypeScript SDK application yields SDKUserMessage objects from an async generator and passes that generator as query()'s prompt. The message object carries the user role, content, and optional parent_tool_use_id." ;
-    cc:attribute_concept "SDKUserMessage" ;
-    cc:attribute_topic "agent-sdk-message" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
 
 cc:doc_sdk_websearch_allowed_tool_option a cc:Tool ;
     rdfs:label "WebSearch allowed-tool quickstart option: permitted tool list plus acceptEdits permission mode example" ;
@@ -38300,15 +38309,6 @@ cc:doc_session_picker_hidden_loop_p_sdk_bg a cc:Session ;
     cc:attribute_source_section "sessions.md" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/sessions.md" .
-
-cc:doc_session_plaintext_jsonl_transcript_disk_record a cc:Session ;
-    rdfs:label "Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session" ;
-    rdfs:comment "Official how-Code-works and directory documentation: Claude Code saves the conversation locally as it works. Each message, tool use and result passes through the session transcript and is recorded in a plaintext JSONL file on disk; this entry records the public transcript persistence boundary and its role in resume/continue/branch/fork, not internal transcript encoding details beyond that public statement." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:entry_2_1_332_empty_session_background_transcript_load ;
-    cc:source "https://code.claude.com/docs/en/claude-directory",
-        "https://code.claude.com/docs/en/how-claude-code-works" .
 
 cc:doc_session_resume_dialog_usage_estimate a cc:Session ;
     rdfs:label "Resume dialog usage-limit estimate" ;
@@ -38692,6 +38692,15 @@ cc:doc_troubleshooting_autocompact_thrashing_recovery a cc:Session ;
     cc:attribute_origin "official-documentation" ;
     cc:attribute_topic "autocompact-thrashing-recovery" ;
     cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/troubleshooting" .
+
+cc:doc_troubleshooting_disk_full_error_class a cc:Capability ;
+    rdfs:label "磁盘满、配额耗尽、inode 不足与命令未启动错误类别" ;
+    rdfs:comment "排障参考列出 Disk full、Disk quota used up、Nearly out of inodes、命令未启动、磁盘配额已满、ENOSPC 或命令输出丢失等命令执行失败情形；这些是环境资源错误提示，不等同于本体关系错误。" ;
+    cc:attribute_area "disk-error-reference" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:guide_troubleshooting ;
     cc:source "https://code.claude.com/docs/en/troubleshooting" .
 
 cc:doc_troubleshooting_terminal_table_row_display_cap a cc:Capability ;
@@ -43921,6 +43930,16 @@ cc:doc_agent_team_context_communication a cc:Capability ;
     cc:rel_integrates_with cc:team_context_scope ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:doc_agent_team_permissions_agent_messages a cc:PermissionBoundary ;
+    rdfs:label "Agent Teams 代理间 SendMessage 权限提示与同意边界" ;
+    rdfs:comment "队友经 SendMessage 收到的消息来自另一个 Claude 会话而非用户；队友不能代为批准权限提示或提供同意，被拒绝动作也不能转给其他队友绕过检查。" ;
+    cc:attribute_document_phase "20-minute cron increment" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:team_teammate ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
 cc:doc_agent_view_attach_session a cc:Session ;
     rdfs:label "Agent view 附着到会话（Attach to a session）" ;
     rdfs:comment "用户可从代理视图附着到既有会话继续交互；附着关系依托会话 transcript 与恢复状态。" ;
@@ -44527,6 +44546,32 @@ cc:doc_sdk_plugins_page a cc:PluginSkill ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/plugins.md" .
 
+cc:doc_sdk_programmatic_agent_definition_agents_param a cc:AgentSDK ;
+    rdfs:label "Agent SDK agents 参数与 AgentDefinition 程序化子代理定义" ;
+    rdfs:comment "官方 Subagents/SDK 文档：程序化路径在 query() 选项的 agents 参数中用 AgentDefinition 声明子代理描述、行为提示、可用工具与模型；文件系统定义为另一路径，同名程序化定义优先。" ;
+    cc:attribute_boundary "只记录公开参数与定义边界，不收录内部派生调度或未发布模型代号。" ;
+    cc:attribute_concept "AgentDefinition" ;
+    cc:attribute_definition_path "programmatic agents parameter" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_sdk_python_context_usage_response a cc:AgentSDK ;
+    rdfs:label "ContextUsageResponse: Python SDK response carrying session context-window usage" ;
+    rdfs:comment "Official Python Agent SDK reference: get_context_usage returns a ContextUsageResponse describing the session's context-window usage. This entry records the public response boundary for context-usage reads; internal compaction bookkeeping and cache implementation are not modeled." ;
+    cc:attribute_concept "context-usage" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_mcp_server_config_union a cc:AgentSDK ;
+    rdfs:label "McpServerConfig: union of stdio, SSE, HTTP and in-process SDK MCP server configurations" ;
+    rdfs:comment "McpServerConfig 聚合 stdio、SSE、HTTP 与进程内 SDK MCP 服务器配置；本条只记录公开配置联合类型，不记录服务器鉴权、进程生命周期或协议内部实现。" ;
+    cc:attribute_api_reference "Agent SDK public type" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
 cc:doc_sdk_query_step_session_usage_scope a cc:AgentSDK ;
     rdfs:label "Usage scope separates query() call, step request/response cycle and resumed session" ;
     rdfs:comment "A query() call is one invocation; a step is one request/response cycle inside it; a session links query() calls through the resume option. Resumed results report the whole session's spend, not only that call's spend." ;
@@ -44592,6 +44637,14 @@ cc:doc_sdk_single_shot_query_call_mode a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
 
+cc:doc_sdk_subagent_context_isolation a cc:AgentSDK ;
+    rdfs:label "子代理上下文隔离：独立对话且仅最终消息返回父代理" ;
+    rdfs:comment "官方文档：每个子代理运行在自己的对话中；中间工具调用与结果留在子代理内，只有最终消息返回父代理，避免探索文件等中间内容累积到主对话。" ;
+    cc:attribute_boundary "fork 子代理是否继承对话以官方 fork 说明为准；本条目不推断压缩或上下文替换算法。" ;
+    cc:attribute_concept "context isolation" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
 cc:doc_sdk_subagents_page a cc:AgentSDK ;
     rdfs:label "Agent SDK subagents: AgentDefinition, filesystem definitions, invocation, inheritance, restrictions and resume" ;
     rdfs:comment "Official SDK subagents documentation covers benefits, programmatic AgentDefinition configuration and filesystem-based definitions, whether Claude waits for subagents, what subagents inherit, automatic and explicit invocation, forked subagents, dynamic configuration, invocation detection, resuming subagents, tool restrictions and depth/concurrency/spend caps. The entry records the public subagent boundary; isolated transcript internals are not modeled here." ;
@@ -44617,6 +44670,16 @@ cc:doc_sdk_ts_mcp_set_servers_result a cc:AgentSDK ;
     cc:attribute_language "TypeScript" ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_type_name "McpSetServersResult" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
+
+cc:doc_sdk_ts_usage_report a cc:AgentSDK ;
+    rdfs:label "SDKUsageReport: TypeScript SDK usage report attached to an assistant message" ;
+    rdfs:comment "Official TypeScript Agent SDK reference: an SDKAssistantMessage can carry usage_report as an SDKUsageReport, alongside context_usage and message-level usage. The entry records this public usage-report attachment boundary; billing authority remains outside the SDK result type." ;
+    cc:attribute_concept "usage-report" ;
+    cc:attribute_language "TypeScript" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_type_name "SDKUsageReport" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
 
@@ -44647,6 +44710,15 @@ cc:doc_session_delete_data a cc:Session ;
     cc:rel_integrates_with cc:session_purge ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
+cc:doc_session_plaintext_jsonl_transcript_disk_record a cc:Session ;
+    rdfs:label "Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session" ;
+    rdfs:comment "Official how-Code-works and directory documentation: Claude Code saves the conversation locally as it works. Each message, tool use and result passes through the session transcript and is recorded in a plaintext JSONL file on disk; this entry records the public transcript persistence boundary and its role in resume/continue/branch/fork, not internal transcript encoding details beyond that public statement." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:entry_2_1_332_empty_session_background_transcript_load ;
+    cc:source "https://code.claude.com/docs/en/claude-directory",
+        "https://code.claude.com/docs/en/how-claude-code-works" .
+
 cc:doc_setting_strict_known_marketplaces a cc:PermissionBoundary ;
     rdfs:label "strictKnownMarketplaces allowlists marketplace sources for add, install and update" ;
     rdfs:comment "Official settings-reference: the managed array restricts which marketplace sources can be added and used. The policy is enforced on marketplace add and on plugin install, update, refresh and auto-update before network or filesystem operations; an empty array locks every source including the official Anthropic marketplace. This entry records the policy gate only, not marketplace registration." ;
@@ -44666,6 +44738,16 @@ cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
     cc:attribute_setting_key "CLAUDE_CODE_DISABLE_SHIP" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
+
+cc:doc_subagent_mcp_trust_boundary a cc:PermissionBoundary ;
+    rdfs:label "子代理 mcpServers 内联 MCP 服务器目录信任要求" ;
+    rdfs:comment "内联 MCP 服务器在子代理启动时连接、最后使用者结束后断开；来自项目 `.claude/agents/` 或 `--add-dir` 代理文件的内联服务器须先信任其所在目录；父目录信任不等于该目录信任。" ;
+    cc:attribute_document_phase "20-minute cron increment" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:tool_mcp_resources ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:doc_team_task_assign_claim_dependency a cc:Capability ;
     rdfs:label "团队任务清单：分配、领取与依赖阻塞" ;
@@ -46294,6 +46376,14 @@ cc:doc_sdk_structured_output_schema_retry_error a cc:AgentSDK ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
+cc:doc_sdk_user_message_object a cc:AgentSDK ;
+    rdfs:label "SDKUserMessage: TypeScript async-generator message object passed to query()" ;
+    rdfs:comment "The TypeScript SDK application yields SDKUserMessage objects from an async generator and passes that generator as query()'s prompt. The message object carries the user role, content, and optional parent_tool_use_id." ;
+    cc:attribute_concept "SDKUserMessage" ;
+    cc:attribute_topic "agent-sdk-message" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
 
 cc:doc_session_scratchpad_dir a cc:IntegrationArtifact ;
     rdfs:label "会话暂存目录（Session scratchpad directory）" ;
@@ -47927,22 +48017,6 @@ cc:perm_workspace_trust a cc:PermissionMode ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:sdk_cap_sessions a cc:AgentSDK ;
-    rdfs:label "SDK 会话持久与恢复能力" ;
-    rdfs:comment "SDK 会话可跨多次调用保持上下文，支持后续 resume 或 fork；会话存储可外接" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_config_mid_session_setters_runtime_settings,
-        cc:doc_sdk_otel_trace_link_enduser_and_export_control,
-        cc:doc_sdk_python_claude_sdk_client,
-        cc:doc_sdk_sessions_page,
-        cc:doc_sdk_sessionstore_external_adapter,
-        cc:doc_sdk_single_shot_query_call_mode,
-        cc:doc_sdk_streaming_input_session_mode,
-        cc:doc_sdk_troubleshooting_page,
-        cc:doc_sdk_user_message_object,
-        cc:session_resume .
-
 cc:session_clear a cc:Session ;
     rdfs:label "上下文清理 Clear" ;
     rdfs:comment "/clear 开启空上下文；前一会话保存，可 /resume 或回退菜单恢复" ;
@@ -48115,6 +48189,22 @@ cc:sa_fork_mode a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_branch .
+
+cc:sdk_cap_sessions a cc:AgentSDK ;
+    rdfs:label "SDK 会话持久与恢复能力" ;
+    rdfs:comment "SDK 会话可跨多次调用保持上下文，支持后续 resume 或 fork；会话存储可外接" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_config_mid_session_setters_runtime_settings,
+        cc:doc_sdk_otel_trace_link_enduser_and_export_control,
+        cc:doc_sdk_python_claude_sdk_client,
+        cc:doc_sdk_sessions_page,
+        cc:doc_sdk_sessionstore_external_adapter,
+        cc:doc_sdk_single_shot_query_call_mode,
+        cc:doc_sdk_streaming_input_session_mode,
+        cc:doc_sdk_troubleshooting_page,
+        cc:doc_sdk_user_message_object,
+        cc:session_resume .
 
 cc:settings_project_shared a cc:Capability ;
     rdfs:label "共享项目设置 .claude/settings.json" ;
@@ -51779,8 +51869,10 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_task_notification_message_stream_type,
         cc:doc_sdk_troubleshooting_page,
         cc:doc_sdk_ts_add_plugins_option,
+        cc:doc_sdk_ts_agent_mcp_server_spec,
         cc:doc_sdk_ts_background_tasks_changed_message,
         cc:doc_sdk_ts_commands_changed_message,
+        cc:doc_sdk_ts_context_usage_category,
         cc:doc_sdk_ts_control_context_usage_response,
         cc:doc_sdk_ts_control_initialize_response,
         cc:doc_sdk_ts_control_interrupt_response,
@@ -51794,18 +51886,22 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_ts_get_session_messages,
         cc:doc_sdk_ts_list_sessions,
         cc:doc_sdk_ts_match_denied_models,
+        cc:doc_sdk_ts_mcp_claude_ai_proxy_config,
         cc:doc_sdk_ts_mcp_permission_mode_override,
         cc:doc_sdk_ts_mcp_set_servers_result,
         cc:doc_sdk_ts_mcp_toggle_server,
+        cc:doc_sdk_ts_message_origin,
         cc:doc_sdk_ts_plugin_install_message,
         cc:doc_sdk_ts_rate_limit_event,
         cc:doc_sdk_ts_rename_session,
         cc:doc_sdk_ts_resolve_settings,
         cc:doc_sdk_ts_session_state_changed_message,
+        cc:doc_sdk_ts_session_writes_lost_message,
         cc:doc_sdk_ts_spare_process,
         cc:doc_sdk_ts_tag_session,
         cc:doc_sdk_ts_task_updated_message,
         cc:doc_sdk_ts_usage_report,
+        cc:doc_sdk_ts_user_message_replay,
         cc:doc_sdk_ts_v2_create_session,
         cc:doc_sdk_ts_v2_prompt,
         cc:doc_sdk_ts_v2_resume_session,
