@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4040** 个实例、**6536** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4095** 个实例、**6594** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -46,6 +46,7 @@
 | entry_2_1_332_remote_control_quota_reset_no_false_limit_to_clients | a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset | official-documentation-entry | 2.1.332: a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset. |
 | entry_2_1_332_vscode_queued_messages_files_reverse_order_fix | VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened | official-documentation-entry | 2.1.332: VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened. |
 | entry_2_1_330_ultrareview_cost_confirmation_monthly_spend_left | UltraReview Team/Enterprise cost confirmation shows remaining monthly spend limit (2.1.330) | official-documentation-changelog-entry | Improved: /ultrareview cost confirmation on Team and Enterprise plans says how much of the monthly spend limit is left when that is less than a review usually costs. |
+| product_openai_codex_cloud | OpenAI Codex Cloud（云端隔离沙箱代理任务） | proprietary-cloud-agent-surface | Codex Cloud 在后台隔离沙箱中运行代理任务，挂载仓库与环境后生成可供审阅、合并或拉回本地的代码；与本地 Codex CLI、IDE 扩展、GitHub 评审和移动端任务通过同一 ChatGPT 账号保持上下文衔接。 |
 
 ## 代理 SDK
 
@@ -1952,6 +1953,18 @@
 | fix_logout_gateway_sign_in_ends_revocation_session | `/logout` for Claude apps gateway sign-ins also ends the session on gateways that advertise token revocation | official-public-changelog-entry | Logout also ends the session on gateways advertising token revocation, alongside clearing local sign-in. |
 | fix_policy_helper_warnings_headless_runs_printed | Policy-helper warnings print on headless (`-p`) runs instead of being suppressed | official-public-changelog-entry | Policy-helper warnings are surfaced in headless runs rather than omitted from non-interactive output. |
 | fix_mcp_add_remove_config_write_failure_reported_success | `claude mcp add`, `add-json` and `remove` no longer report success when the user or local config file could not be written, e.g. inside a sandbox | official-public-changelog-entry | MCP config mutations report a write failure when the config file cannot be written; sandboxed write failure is not reported as success. |
+| entry_2_1_325_notebook_cell_rerun_spinner_tip | Jupyter notebook 单元格重跑提示：VS Code 等集成终端在读取/编辑 notebook 后一次性提示 | official-document-derived-entry | Claude 读取或编辑 Jupyter notebook 后，VS Code 及同类集成终端出现一次性 spinner 提示，说明可重跑 notebook 单元格；仅提示，不自动执行。 |
+| entry_2_1_325_prompt_suggestion_tab_accept_setting | 终端提示建议：Tab 接受下一条建议；promptSuggestionEnabled=false 关闭 | official-document-derived-entry | 终端展示提示建议时按 Tab 接受建议的下一条提示；settings.json 的 promptSuggestionEnabled: false 可关闭该建议。 |
+| entry_2_1_325_max_context_tokens_unrecognized_claude_model_gateway | CLAUDE_CODE_MAX_CONTEXT_TOKENS 同时约束 claude- 开头未识别模型 ID（如网关 claude-sonnet-latest）的上下文窗口 | official-document-derived-entry | CLAUDE_CODE_MAX_CONTEXT_TOKENS 除已知模型外，也为以 claude- 开头的未识别模型 ID 设置上下文窗口，覆盖网关别名如 claude-sonnet-latest。 |
+| entry_2_1_325_cost_metrics_count_mod_model_complete_classify | /cost、$.session.usage()、--max-budget-usd 与成本/令牌指标计入 Mod 的 $.model.complete 与 $.model.classify 调用 | official-document-derived-entry | 成本与令牌统计覆盖 Mod 的 $.model.complete 和 $.model.classify 调用；/cost、$.session.usage()、--max-budget-usd 及相关成本指标均纳入。 |
+| entry_2_1_325_remote_control_exit_status_4_69_service_manager | claude remote-control 自行停止退出码 4（单会话仍 0）；无法注册退出 69，供服务管理器重启 | official-document-derived-entry | claude remote-control 自行停止时退出码 4，单会话运行仍退出 0；无法注册时退出 69，便于服务管理器据此重启进程。 |
+| entry_2_1_317_schedule_warning_unrequested_cloud_connectors | /schedule 对新增云定时任务附带未请求连接器给出警告，并附移除方法 | official-document-derived-entry | 新建云定时任务附带用户未要求的连接器时，/schedule 给出警告并说明如何移除这些连接器。 |
+| entry_2_1_317_desktop_code_tab_remote_managed_settings_notice | Claude Desktop Code 标签：组织远程托管设置未加载/加载完成各有一条提示 | official-document-derived-entry | Claude Desktop 的 Code 标签在组织远程托管设置本次会话未加载时给出提示，加载完成后再给出另一条通知。 |
+| entry_2_1_317_otel_plan_seat_type_provider_base_url_attributes | OTel 指标、事件与 span 增加 anthropic.plan、anthropic.seat_type、anthropic.provider、anthropic.custom_base_url 属性 | official-document-derived-entry | OpenTelemetry 指标、事件与 span 补充 anthropic.plan、anthropic.seat_type、anthropic.provider 与 anthropic.custom_base_url 属性，用于会话归属与上游区分。 |
+| entry_2_1_317_exit_skip_plugin_monitor_background_work_prompt | 退出时可跳过插件监控的“后台任务运行中”提示 | official-document-derived-entry | 退出流程可跳过针对插件监控的“Background work is running”提示；插件监控后台任务不阻塞退出确认。 |
+| entry_2_1_317_design_sync_system_moved_to_claude_notice_before_build | /design-sync 预先说明设计系统已迁移到 Claude，并在构建前停止，而非上传时才失败 | official-document-derived-entry | /design-sync 在设计系统已迁移到 Claude 时提前说明，并在开始构建前停止，避免流程进行到上传阶段才失败。 |
+| entry_2_1_317_gateway_unreachable_startup_error_network_tls_vs_signin | 必需 Claude apps 网关不可达的启动错误指向网络而非登录，并说明网关 TLS 证书无法验证的情形 | official-document-derived-entry | 必需的 Claude apps 网关无法到达时，启动错误指向网络问题而非登录；并说明网关 TLS 证书无法验证时的情况。 |
+| entry_2_1_317_remote_control_fork_name_numbering_default | 应用未设分支名时：长名保留 “(fork)” 后缀；claude remote-control 中 “Name (fork)” 的分支为 “Name (fork 2)” | official-document-derived-entry | 应用未设置分支名称时，长分支名保留 “(fork)” 结尾；claude remote-control 会话中 “Name (fork)” 的再分支命名为 “Name (fork 2)”。 |
 
 ## 安全与许可边界
 
@@ -2246,6 +2259,17 @@
 | fix_bedrock_vertex_foundry_401_403_names_credential_refresh | 401/403 errors on Bedrock, Vertex, Foundry and gateway 403s name the credential to refresh or point to the gateway administrator instead of telling the user to run `/login` | official-public-changelog-entry | Auth failures name the credential that needs refreshing, or direct to the gateway administrator, rather than a generic `/login` suggestion. |
 | fix_runner_auth_failed_token_rotated_long_overload | Self-hosted runner sessions do not fail authentication after a long overload during which the access token was rotated | official-public-changelog-entry | After a long overload that rotated the access token, runner sessions re-authenticate instead of failing as Authentication failed. |
 | fix_powershell_tool_refuses_drive_root_home_delete | The PowerShell tool blocks `cmd /c rd`, `rmdir`, `del` or `erase` that would delete drive roots or the home folder, which Remove-Item refuses | official-public-changelog-entry | PowerShell commands targeting drive roots or the home folder are blocked, matching Remove-Item's own refusal. |
+| entry_2_1_325_sandbox_refuse_claude_dir_writes_added_dirs | 沙箱拒绝向附加目录的 .claude 设置/技能/代理/命令/Hook 写入（与启动目录一致） | official-document-derived-entry | 沙箱对附加目录中的 .claude 设置、技能、agents、命令与 hooks 写入执行拒绝，规则与启动目录一致；防止只读或受保护配置目录被改写。 |
+| entry_2_1_325_worktree_isolation_refuse_git_maintenance_commands | 隔离工作树会话/代理拒绝 git bisect run、git maintenance register\|start 与 scalar 初始化命令 | official-document-derived-entry | 隔离 worktree 会话或代理被拒绝运行 git bisect run、git maintenance register\|start 及 scalar 初始化命令；提示仍可用的操作，保持工作树隔离边界。 |
+| entry_2_1_325_enterworktree_refuse_symlink_worktree_hook_path | EnterWorktree 拒绝经项目内符号链接的 WorktreeCreate Hook 路径；Hook 需输出真实路径 | official-document-derived-entry | EnterWorktree 拒绝穿过项目内符号链接的 WorktreeCreate Hook 路径；要求 Hook 输出真实路径，避免链接逃逸导致的工作树边界问题。 |
+| entry_2_1_325_sandbox_helper_programs_run_without_tokens_env | 沙箱自启动程序（如网络桥）运行时不带登录令牌与 API 密钥环境变量 | official-document-derived-entry | Claude Code 沙箱为自身用途启动的程序（如网络桥）在运行环境中不携带登录令牌与 API 密钥；隔离敏感凭证环境变量。 |
+| entry_2_1_325_sandbox_helpers_without_mtls_passphrase_env | ripgrep、本地 git 命令与沙箱运行时辅助程序运行时不带 mTLS 客户端密钥口令 | official-document-derived-entry | ripgrep、本地 git 命令及沙箱运行时自身辅助程序运行环境中不含 mTLS 客户端密钥口令，避免口令被子进程读取。 |
+| entry_2_1_325_cloud_session_connection_settings_request_refused | 云/自托管会话连接上的设置、权限规则、Hook 或状态请求减少返回或被拒绝；会话内适用规则不变 | official-document-derived-entry | 经云或自托管会话连接发起的设置、权限规则、hooks 或状态请求，返回内容减少或被拒绝；会话内实际适用的规则不受该传输层限制影响。 |
+| entry_2_1_325_self_hosted_runner_refuse_symlink_session_path | 自托管 Runner 拒绝会话文件夹或仓库路径为符号链接的会话（checkout Hook 的 checkout 除外） | official-document-derived-entry | 自托管 Runner 拒绝会话文件夹或仓库路径为符号链接的会话；checkout Hook 的 checkout 目录为例外；防止链接路径逃逸。 |
+| entry_2_1_325_account_email_refused_as_client_identity_scripts_fetch_mcp | 账户邮箱检查拒绝把自身邮箱作为脚本命令、文件写入、Web Fetch 与 MCP 调用中的客户端身份 | official-document-derived-entry | 账户邮箱检查同时拒绝在命令脚本、文件写入、web fetch 与 MCP 调用中把用户邮箱作为客户端身份外发；限制邮箱作为身份标识泄露。 |
+| entry_2_1_317_web_shell_tool_call_email_send_check | Web 或 Shell 工具调用向网络发送账户邮箱前先询问的检查 | official-document-derived-entry | 在 web 或 shell 工具调用把账户邮箱地址发送到网络之前，有一道先询问的检查；限制邮箱随工具调用外发。 |
+| entry_2_1_317_gateway_developer_idp_group_daily_record_retention | 网关每日记录各开发者 IdP 组（admin: 权限集），按 admin.identity_retention_days 保留，供成本报告分组 | official-document-derived-entry | 带 admin: 权限集的网关每日记录各开发者所属 IdP 组；保留期由 admin.identity_retention_days 控制，成本报告按该组分组。 |
+| entry_2_1_317_foundry_azure_credential_error_cloud_credential_error | Microsoft Foundry Azure 凭证无法加载时提示检查/刷新，错误归类为 cloud_credential_error | official-document-derived-entry | Microsoft Foundry 上 Azure 凭证无法加载时，错误提示检查或刷新凭证，并归类为 cloud_credential_error；属凭证加载失败边界。 |
 
 ## 模型与托管服务
 
@@ -2359,6 +2383,8 @@
 | model_qwen3_coder_open_weights | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | open-weight-code-model-series-verify-license-per-model-card | Qwen3-Coder 是 QwenLM 面向编程代理与本地开发发布的代码专用开源权重模型系列；Qwen Code CLI 针对该系列优化解析器与工具支持。模型权重发布、本地推理与云端托管调用边界分开记录，不收录未公开训练细节或内部算法。 |
 | model_gemini_35_flash | Gemini 3.5 Flash model family | proprietary-cloud-model-service | Gemini 3.5 Flash 模型家族：Google 面向代理功能与多模态工作的高效 Flash 模型；经 Gemini API / Interactions API 调用，属 Gemini 模型服务家族。 |
 | model_gemini_35_flash_lite | Gemini 3.5 Flash-Lite model family | proprietary-cloud-model-service | Gemini 3.5 Flash-Lite 模型家族：3.5 系列中面向高吞吐、低成本任务的轻量 Flash-Lite 模型；经 Gemini API 调用，属 Gemini 模型服务家族。 |
+| entry_2_1_325_vertex_fast_mode_regional_fallback | Vertex fast mode：global/us/eu 区域快速模式，被 Vertex 拒绝时回退标准速度 | official-document-derived-entry | 2.1.322/325 起 Google Cloud Vertex 上提供 fast mode；global、us、eu 区域可用，Vertex 拒绝快速模式时回退标准速度，不强制失败。 |
+| entry_2_1_322_vertex_fast_mode_global_us_eu_fallback | Vertex fast mode：global、us、eu 区域快速模式，Vertex 拒绝时回退标准速度 | official-document-derived-entry | 2.1.322 在 Vertex 上提供 global、us、eu 区域 fast mode；Vertex 拒绝快速模式时回退标准速度。 |
 
 ## 仓库/分发制品
 
@@ -2392,6 +2418,7 @@
 | repo_openai_agents_python | openai/openai-agents-python 官方代码仓库 | open-source-sdk-repository-verify-license | openai/openai-agents-python 是 Python Agents SDK 官方仓库，承载 Agent、Runner、工具、护栏、会话、追踪、沙箱与实时代理实现及示例；PyPI 包名 openai-agents。 |
 | repo_qwen_code_github | QwenLM/qwen-code Official GitHub Repository | open-source-cli-agent-project-repository-verify-license | QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。 |
 | repo_qwen3_coder_github | QwenLM/Qwen3-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Coder 承载 Qwen3-Coder 代码模型系列的官方开源仓库，包含模型发布材料、示例与相关工具链；仓库制品不等同于 DashScope 商业 API 服务。 |
+| repo_openai_agents_js | openai/openai-agents-js 官方代码仓库 | open-source-sdk-repository | OpenAI Agents SDK TypeScript/JavaScript 官方仓库，对应 npm 包 @openai/agents；提供 Agent、Runner、Handoffs、Guardrails、Sessions、Tracing、沙箱代理与实时代理等组件，与 Python Agents SDK 并列。 |
 
 ## Channel
 
@@ -2608,6 +2635,7 @@
 | feat_21329_hooks_managed_settings_load_warning | 托管设置中 Hooks 加载失败时，对话与 Claude Desktop 等非交互宿主给出警告 | official-public-documentation | 2.1.329：当托管设置里的 hooks 加载失败时，对话界面以及 Claude Desktop 等非交互宿主会显示警告。挂到 Hooks 生命周期锚点。 |
 | feat_21329_stop_hooks_monitor_classification | Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell | official-public-documentation | 2.1.329：Stop 与 SubagentStop hooks 在 background_tasks 列表中把 Monitor 脚本标记为 monitor，不再标记为 shell。挂到 Hooks 生命周期与 Monitor 锚点。 |
 | fix_permission_request_hooks_not_firing_print_mode | PermissionRequest hooks fire in `--print` mode instead of being skipped | official-public-changelog-entry | PermissionRequest hooks run in `--print` mode; the permission-prompt lifecycle callback is not omitted there. |
+| entry_2_1_317_sdk_hook_onfailure_block_callback_failure_blocks_action | Agent SDK Hook 回调 onFailure: "block"：回调失败时阻断动作，而非放行运行 | official-document-derived-entry | Agent SDK Hook 回调支持 onFailure: "block"；Hook 回调失败时阻断对应动作，不再让动作在失败未处理时继续运行。 |
 
 ## MemoryFile
 
@@ -2671,6 +2699,7 @@
 | entry_2_1_332_memory_frontmatter_inline_hash_truncation | 记忆文件 frontmatter 值在内联 # 处不再被静默截断 | official-documentation-entry | 修复保存记忆文件时，frontmatter 值在内联 # 字符处被静默截断的问题。 |
 | entry_2_1_330_claudemd_memory_html_comment_link_reference_drop | CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) | proprietary-all-rights-reserved | 含 HTML 注释的 CLAUDE.md 与记忆文件中的链接引用定义不再被丢弃。 |
 | doc_rules_user_level_preferences_file | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project | official-public-docs-derived | Official memory documentation: personal rules live in ~/.claude/rules/ and apply to every project on the machine; the tree names preferences.md for personal coding preferences and workflows.md for preferred workflows. User-level rules load before project rules, so a project rule appears later in context; the two sets do not override each other. The entry hangs off the existing rules-directory anchor. |
+| entry_2_1_325_temp_scratchpad_folder_kept_files_note | 临时草稿文件夹提示：需保留的文件应移出可清空的临时 scratchpad 目录 | official-document-derived-entry | Claude 的指令提示会说明：希望保留的文件应移出临时 scratchpad 文件夹；该目录可被清空，不保证持久留存。 |
 
 ## PermissionMode
 
@@ -2775,6 +2804,7 @@
 | entry_2_1_332_changed_claude_desktop_s_code_tab_on_anthropic_s_api_to_ignore_a_claud | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore a CLAUDE_CODE_AUTO_COMPACT_WINDOW under 200K in your own settings beside a gateway address; use /autocompact instead | official-public-changelog-entry | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore a CLAUDE_CODE_AUTO_COMPACT_WINDOW under 200K in your own settings beside a gateway address; use /autocompact instead |
 | entry_2_1_332_permission_rule_skipped_at_start_refused_with_reason | /permissions refuses a rule that would be skipped at the next start, such as rm -rf with no tool name, and shows the reason | official-documentation-entry | 2.1.332: /permissions refuses a rule that would be skipped at the next start, such as rm -rf with no tool name, and shows the reason. |
 | entry_2_1_332_managed_platforms_auto_mode_default_when_no_mode_set | Bedrock/Mantle/Agent Platform/Foundry sessions start in auto mode if no mode set; disableAutoMode disable stops it (2.1.332) | official-public-changelog-entry | 未设置权限模式时，Bedrock Mantle、Agent Platform 与 Foundry 上的会话默认进入 auto mode；设置 disableAutoMode 为 disable 可关闭。 |
+| entry_2_1_325_sandboxed_bash_default_permission_flow | 沙箱 Bash 默认走常规权限流程；sandbox.autoAllowBashIfSandboxed=true 免提示 | official-document-derived-entry | 沙箱内 Bash 命令默认按常规权限流程询问；设置 sandbox.autoAllowBashIfSandboxed: true 可保持沙箱命令免提示运行；托管设置开启沙箱时同样适用该开关。 |
 
 ## Plugin
 
@@ -2881,6 +2911,10 @@
 | fix_known_marketplace_refresh_failed_kept_clone_setting | `known_marketplaces.json` does not record a marketplace as refreshed when the remote was unreachable and `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE` kept the existing clone | official-public-changelog-entry | A failed marketplace refresh with the keep-existing-clone setting does not mark the marketplace as refreshed in `known_marketplaces.json`. |
 | fix_plugin_second_uninstall_update_enter_while_running | Pressing Enter again while a plugin uninstall or update runs does not start a second uninstall or update of the same plugin | official-public-changelog-entry | A repeat Enter during an in-flight plugin uninstall/update does not queue a second operation for the same plugin. |
 | fix_marketplace_add_held_key_instant_before_source_read | A held `y` does not add a marketplace the instant the `Add marketplace?` question appears, before it can be read | official-public-changelog-entry | A held confirm key cannot approve marketplace add before the source question has been read and rendered. |
+| entry_2_1_325_plugin_mcp_bundle_unpack_location_readonly_folder | 插件 MCP 包（.mcpb/.dxt）解包到插件目录而非 .mcpb-cache，支持只读插件文件夹加载 | official-document-derived-entry | 插件 MCP 捆绑包 .mcpb、.dxt 解包到插件目录下，不再使用插件文件夹内的 .mcpb-cache，使只读插件文件夹可加载；URL 拉取的包仅重复下载一次。 |
+| entry_2_1_325_remote_marketplace_managed_plugins_org_scope | 托管设置声明的远程市场插件经 prependPlugins/appendPlugins 计入组织；pluginDigests 弃用忽略 | official-document-derived-entry | 托管设置在 prependPlugins 或 appendPlugins 中声明、启用并列出的远程市场插件视为组织插件；pluginDigests 已弃用并被忽略。 |
+| entry_2_1_325_plugin_unsafe_path_link_validate_skip | 插件加载跳过并由 claude plugin validate 报告插件文件夹内部分不安全路径与链接 | official-document-derived-entry | 插件加载时跳过部分不安全路径与链接；claude plugin validate 报告这类问题；仅限路径/链接校验，不涉及插件内部源码结构。 |
+| entry_2_1_325_marketplace_ref_full_commit_id_pin_branch_tag | 市场引用接受分支/标签上任意提交的完整 ID 钉选；旧版本客户端无法克隆此类钉选则停止加载 | official-document-derived-entry | marketplace 引用可接受分支或标签上任意提交的完整 ID 作为钉选；该版本之前的客户端无法克隆此类钉选，被这样钉选的市场在旧客户端停止加载。 |
 
 ## Session
 
@@ -3175,6 +3209,15 @@
 | fix_second_copy_background_command_after_compact | A still-running background command (watch task, dev server) is not started a second copy after compaction | official-public-changelog-entry | After compaction, a watch task or dev server still running is not duplicated; only one background copy continues. |
 | fix_ctrl_c_two_presses_exit_with_background_subagents | Ctrl+C exits in two presses while background subagents run, instead of needing three or four | official-public-changelog-entry | Ctrl+C press count to exit while background subagents run is fixed to two presses. |
 | fix_background_agent_notification_false_no_live_work | Background agent notifications no longer claim the agent has no live background work while it still waits on its own background task and would resume | official-public-changelog-entry | A background agent still waiting on its own background task and due to resume is not reported as having no live work in notifications. |
+| session_openai_assistants_thread | Assistants API · Thread（助手与用户的对话线程） | proprietary-cloud-api-session-primitive | Thread 是 Assistants API 中助手与用户之间的对话会话，独立于 Assistant 对象存在；线程保存消息历史，当对话超出模型上下文长度时截断最旧消息。Assistants API v2 已弃用，新项目应迁移到 Responses API。 |
+| session_openai_assistants_run | Assistants API · Run（线程上的助手执行任务） | proprietary-cloud-api-session-primitive | Run 在给定 Thread 上把 Assistant 与模型、指令和工具绑定并执行一次任务；应用通过轮询 Run 状态或订阅流式事件获取完成结果、工具调用与最终消息。Assistants API v2 已弃用，新项目使用 Responses API。 |
+| entry_2_1_325_teammate_session_folder_start_dir | tmux/iTerm2 队友与代理视图新建会话从会话文件夹启动，而非上次 cd 目录 | official-document-derived-entry | tmux 与 iTerm2 中的队友，以及代理视图用 ← 打开的新会话，从所属会话的文件夹启动，而不是 shell 上次 cd 到的目录。 |
+| entry_2_1_325_bg_mcp_task_esc_answer_later_kept_in_tasks | 后台 MCP 任务问题按 Esc“稍后回答”：不发送服务器，问题留在 /tasks | official-document-derived-entry | 后台 MCP 任务的提问按 Esc 选择稍后回答时，不向服务器发送任何内容，问题保留在 /tasks 列表中待后续处理。 |
+| entry_2_1_325_resume_teleport_disconnect_share_link_session | /resume 与 /teleport 在已连会话带分享链接时先断开；无法核对时同样先断开，再用 /remote-control 重连 | official-document-derived-entry | 当已连接会话带有分享链接、或无法核对链接状态时，/resume 与 /teleport 先断开连接；之后运行 /remote-control 重新连接。 |
+| entry_2_1_325_headless_cached_account_data_wait_before_first_request | claude -p 无缓存账户数据时先等待该数据再发首个请求，干净环境首跑可晚几秒启动 | official-document-derived-entry | 无缓存账户数据的 claude -p 在首个请求前等待账户数据就绪；干净环境首次启动因此可能延后几秒，避免首请求缺少凭证上下文。 |
+| entry_2_1_325_mcp_task_waiting_answer_told_to_claude_points_tasks | MCP 任务等待用户答复时告知 Claude，并可指向 /tasks 列表 | official-document-derived-entry | MCP 任务等待用户回答时，Claude 会获知任务在等待，并能引导到 /tasks；改善后台任务与用户输入的衔接。 |
+| entry_2_1_317_disable_nested_session_id_runner_p_in_session_transcript | CLAUDE_CODE_DISABLE_NESTED_SESSION_ID：Runner 上置 1 后 claude -p 复用外层会话 ID 与记录（旧版行为） | official-document-derived-entry | 在自托管 Runner 上将 CLAUDE_CODE_DISABLE_NESTED_SESSION_ID 置 1，使会话内运行的 claude -p 使用该会话的 ID 与 transcript，恢复早期版本行为。 |
+| entry_2_1_317_resume_hint_repeat_launch_flags_before_resume | 退出时“Resume this session with”提示在 --resume 前列出启动标志（如 --chrome --debug）以便重复 | official-document-derived-entry | 退出时的会话恢复提示重复展示启动标志（例如 --chrome --debug），置于 --resume 之前，便于原样复现启动参数。 |
 
 ## Skill
 
@@ -3268,6 +3311,7 @@
 | entry_2_1_331_vscode_fix_with_claude_code_quick_fix | VS Code 'Fix with Claude Code' quick fix for errors, warnings and failed tests (2.1.331) | official-documentation-changelog-entry | Added: 'Fix with Claude Code' as a quick fix for errors and warnings and for failed tests in the test peek and Test Results view; it puts the problem into the chat. |
 | fix_claude_ai_synced_skills_org_off_recoverable_trash | Skills synced from claude.ai move to recoverable trash when the organization turns Skills off; they stay available after the setting change before removal | official-public-changelog-entry | When the organization disables Skills, synced claude.ai skills move to recoverable trash instead of remaining enabled. |
 | fix_claude_ai_synced_skills_signed_out_cleanup_period_days | Skills synced from claude.ai do not stay on disk indefinitely after sign-out; copies not refreshed within `cleanupPeriodDays` move to recoverable trash at next launch | official-public-changelog-entry | After sign-out, synced skill copies older than `cleanupPeriodDays` move to recoverable trash at the next launch instead of persisting indefinitely. |
+| entry_2_1_317_builtin_plugin_authoring_skill_share_mod_after_works | 内置插件编写技能在自制 Mod 可用后一次性提供，帮助分享该 Mod | official-document-derived-entry | 内置插件作者技能在用户构建的 Mod 正常工作后一次性出现，辅助分享该 Mod；仅技能引导，不含内部实现细节。 |
 
 ## Surface
 
@@ -10235,6 +10279,64 @@
 | Google AI / Gemini | 提供 | Gemini 3.5 Flash model family | Google 提供 Gemini 3.5 Flash |
 | Gemini 3.5 Flash-Lite model family | 依赖 | Google Gemini Model Service | 3.5 Flash-Lite 属 Gemini 模型服务家族 |
 | Google AI / Gemini | 提供 | Gemini 3.5 Flash-Lite model family | Google 提供 Gemini 3.5 Flash-Lite |
+| OpenAI Agents SDK | documented_by | openai/openai-agents-js 官方代码仓库 | TypeScript/JavaScript Agents SDK 官方仓库 |
+| openai/openai-agents-js 官方代码仓库 | 实现 | OpenAI Agents SDK | TS/JS 实现 Agents SDK 组件 |
+| OpenAI Assistants API (v2) | 集成 | Assistants API · Thread（助手与用户的对话线程） | Assistants API 会话线程原语 |
+| OpenAI Assistants API (v2) | 集成 | Assistants API · Run（线程上的助手执行任务） | Assistants API 线程执行原语 |
+| Assistants API · Run（线程上的助手执行任务） | 集成 | Assistants API · Thread（助手与用户的对话线程） | Run 在 Thread 上执行 |
+| OpenAI Codex Agent Surfaces | 捆绑 | OpenAI Codex Cloud（云端隔离沙箱代理任务） | Codex 产品族包含云端沙箱任务面 |
+| OpenAI Codex Cloud（云端隔离沙箱代理任务） | 暴露接入面 | OpenAI Responses Compatible Format | 云端 Codex 任务经 Responses API 模型服务 |
+| Vertex fast mode：global/us/eu 区域快速模式，被 Vertex 拒绝时回退标准速度 | 集成 | Google Cloud Agent Platform IAM role roles/aiplatform.user includes aiplatform.endpoints.predict for invocation and token counting | Vertex 区域快速模式与回退边界。 |
+| Jupyter notebook 单元格重跑提示：VS Code 等集成终端在读取/编辑 notebook 后一次性提示 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | notebook 单元格重跑提示挂到 notebook 工具锚点。 |
+| 终端提示建议：Tab 接受下一条建议；promptSuggestionEnabled=false 关闭 | 集成 | --prompt-suggestions 预测下一条用户提示消息 | 提示建议接受按键与开关。 |
+| MCP 面板登录重定向 URL 粘贴字段（SSH/WSL/容器窗口） | 经由协议连通 | Model Context Protocol (MCP) | MCP 面板 OAuth 重定向回传通道。 |
+| 沙箱 Bash 默认走常规权限流程；sandbox.autoAllowBashIfSandboxed=true 免提示 | 受边界约束 | 手动审批模式 Manual | 沙箱 Bash 权限默认流程与免提示开关边界。 |
+| 定时任务与 /loop 运行声明 allowed-tools 或 hooks 的技能前先询问；Skill(name) 加入 allow 可无人值守 | 受边界约束 | 可复用技能工作流 | 计划任务技能权限规则边界。 |
+| 沙箱拒绝向附加目录的 .claude 设置/技能/代理/命令/Hook 写入（与启动目录一致） | 受边界约束 | 权限与沙箱边界 | 附加目录 .claude 配置写入沙箱边界。 |
+| 隔离工作树会话/代理拒绝 git bisect run、git maintenance register\|start 与 scalar 初始化命令 | 受边界约束 | Fork worktree isolation 分叉会话工作树隔离 | 隔离工作树维护命令拒绝边界。 |
+| 插件 MCP 包（.mcpb/.dxt）解包到插件目录而非 .mcpb-cache，支持只读插件文件夹加载 | 集成 | 插件市场 marketplace.json 目录仓库 | 插件 MCP 包解包位置与只读目录加载。 |
+| 托管设置声明的远程市场插件经 prependPlugins/appendPlugins 计入组织；pluginDigests 弃用忽略 | 受边界约束 | 插件市场 marketplace.json 目录仓库 | 组织托管插件市场归属边界。 |
+| 插件加载跳过并由 claude plugin validate 报告插件文件夹内部分不安全路径与链接 | 集成 | 插件市场 marketplace.json 目录仓库 | 插件不安全路径与链接校验。 |
+| 嵌套技能加载：--plugin-dir 插件的 .claude/skills 不从其上层启动的会话加载，须在插件目录启动 | 集成 | 可复用技能工作流 | 嵌套技能加载目录作用域。 |
+| EnterWorktree 拒绝经项目内符号链接的 WorktreeCreate Hook 路径；Hook 需输出真实路径 | 受边界约束 | WorktreeCreate 工作树创建事件 | 工作树 Hook 路径符号链接边界。 |
+| tmux/iTerm2 队友与代理视图新建会话从会话文件夹启动，而非上次 cd 目录 | 集成 | 本地 transcript 会话记录 | 队友会话起始目录语义。 |
+| 后台 MCP 任务问题按 Esc“稍后回答”：不发送服务器，问题留在 /tasks | 经由协议连通 | Model Context Protocol (MCP) | 后台 MCP 任务延后应答通道。 |
+| CLAUDE_CODE_MAX_CONTEXT_TOKENS 同时约束 claude- 开头未识别模型 ID（如网关 claude-sonnet-latest）的上下文窗口 | 集成 | Claude Model / Managed Model Channel | 网关模型别名上下文窗口上限。 |
+| /cost、$.session.usage()、--max-budget-usd 与成本/令牌指标计入 Mod 的 $.model.complete 与 $.model.classify 调用 | 集成 | Claude Model / Managed Model Channel | Mod 模型调用成本计量口径。 |
+| 沙箱自启动程序（如网络桥）运行时不带登录令牌与 API 密钥环境变量 | 受边界约束 | 权限与沙箱边界 | 沙箱辅助进程凭证环境隔离。 |
+| ripgrep、本地 git 命令与沙箱运行时辅助程序运行时不带 mTLS 客户端密钥口令 | 受边界约束 | 权限与沙箱边界 | mTLS 口令子进程隔离边界。 |
+| /resume 与 /teleport 在已连会话带分享链接时先断开；无法核对时同样先断开，再用 /remote-control 重连 | 集成 | 本地 transcript 会话记录 | 会话恢复/跳转断开重连流程。 |
+| Web、云定时任务与 Cowork 云会话在 sandbox.failIfUnavailable 下仍可启动：托管容器无命令沙箱 | 受边界约束 | 权限与沙箱边界 | 托管容器沙箱不可用启动边界。 |
+| 云/自托管会话连接上的设置、权限规则、Hook 或状态请求减少返回或被拒绝；会话内适用规则不变 | 受边界约束 | 本地 transcript 会话记录 | 远程连接配置读取边界。 |
+| claude -p 无缓存账户数据时先等待该数据再发首个请求，干净环境首跑可晚几秒启动 | 集成 | 本地 transcript 会话记录 | 无头会话账户数据就绪等待。 |
+| 临时草稿文件夹提示：需保留的文件应移出可清空的临时 scratchpad 目录 | 集成 | CLAUDE.local.md 本地私有指令 | 临时草稿目录持久化边界。 |
+| 市场引用接受分支/标签上任意提交的完整 ID 钉选；旧版本客户端无法克隆此类钉选则停止加载 | 集成 | 插件市场 marketplace.json 目录仓库 | 市场提交钉选兼容边界。 |
+| 仅设 ALL_PROXY 时插件市场与下载经 CONNECT 隧道；拒绝 CONNECT 的代理会使它们失败 | 经由协议连通 | 插件市场 marketplace.json 目录仓库 | 代理 CONNECT 隧道插件下载边界。 |
+| 容器内挂载的 worktree/子模块上，.claude/settings.local.json 允许规则仅在文件夹受信后生效 | 受边界约束 | 权限与沙箱边界 | 挂载目录本地规则信任边界。 |
+| 自托管 Runner 拒绝会话文件夹或仓库路径为符号链接的会话（checkout Hook 的 checkout 除外） | 受边界约束 | 自托管 Runner checkout 生命周期钩子 | Runner 符号链接路径边界。 |
+| 账户邮箱检查拒绝把自身邮箱作为脚本命令、文件写入、Web Fetch 与 MCP 调用中的客户端身份 | 受边界约束 | WebFetch 网页内容抓取工具 | 账户邮箱外发身份边界。 |
+| MCP 任务等待用户答复时告知 Claude，并可指向 /tasks 列表 | 经由协议连通 | Model Context Protocol (MCP) | MCP 任务等待应答状态衔接。 |
+| claude remote-control 自行停止退出码 4（单会话仍 0）；无法注册退出 69，供服务管理器重启 | 集成 | Remote Control 跨设备会话遥控 | Remote Control 退出码与服务管理语义。 |
+| Vertex fast mode：global、us、eu 区域快速模式，Vertex 拒绝时回退标准速度 | 集成 | Google Cloud Agent Platform IAM role roles/aiplatform.user includes aiplatform.endpoints.predict for invocation and token counting | Vertex 快速模式区域与回退（2.1.322）。 |
+| /schedule 对新增云定时任务附带未请求连接器给出警告，并附移除方法 | 集成 | 可复用技能工作流 | 计划任务连接器附加提示。 |
+| Web 或 Shell 工具调用向网络发送账户邮箱前先询问的检查 | 受边界约束 | WebFetch 网页内容抓取工具 | 工具调用邮箱外发检查边界。 |
+| Agent SDK Hook 回调 onFailure: "block"：回调失败时阻断动作，而非放行运行 | 受边界约束 | PreToolUse | SDK Hook 失败阻断策略。 |
+| Claude Desktop Code 标签：组织远程托管设置未加载/加载完成各有一条提示 | 集成 | /desktop 终端会话移交桌面应用 | 托管设置加载状态通知。 |
+| 自动模式对子代理工具调用检查无答复时在主视图给出提示（此前主视图无内容） | 集成 | 自动分类模式 Auto | 自动模式子代理未答复提示。 |
+| OTel 指标、事件与 span 增加 anthropic.plan、anthropic.seat_type、anthropic.provider、anthropic.custom_base_url 属性 | 集成 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | OTel 会话/上游属性字段。 |
+| 网关管理员成本报告 API：GET /v1/organizations/analytics/cost，按日期区间、开发者、日期或 IdP 组读取历史花费 | 暴露能力 | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | 网关成本分析 Admin API 接入面。 |
+| 网关每日记录各开发者 IdP 组（admin: 权限集），按 admin.identity_retention_days 保留，供成本报告分组 | 受边界约束 | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | IdP 组身份记录保留期边界。 |
+| CLAUDE_CODE_DISABLE_NESTED_SESSION_ID：Runner 上置 1 后 claude -p 复用外层会话 ID 与记录（旧版行为） | 集成 | 本地 transcript 会话记录 | 嵌套会话 ID 环境变量行为。 |
+| 云会话链接卡片：MCP 服务器请求访问的链接可打开或拒绝，不再被忽略 | 经由协议连通 | Model Context Protocol (MCP) | MCP 链接请求云会话卡片通道。 |
+| 退出时可跳过插件监控的“后台任务运行中”提示 | 集成 | 插件市场 marketplace.json 目录仓库 | 插件监控后台工作退出提示。 |
+| 内置插件编写技能在自制 Mod 可用后一次性提供，帮助分享该 Mod | 委派 | 可复用技能工作流 | 内置插件编写技能分享引导。 |
+| Slack 新粘贴制品链接显示带 Open 按钮的简洁卡片，在 Claude 中打开制品，而非侧边面板 | 集成 | Artifact 制品发布工具 | Slack 制品链接卡片交互。 |
+| Microsoft Foundry Azure 凭证无法加载时提示检查/刷新，错误归类为 cloud_credential_error | 受边界约束 | Microsoft Foundry 认证与端点环境变量 | Foundry Azure 凭证错误归类。 |
+| /design-sync 预先说明设计系统已迁移到 Claude，并在构建前停止，而非上传时才失败 | 集成 | 可复用技能工作流 | 设计同步迁移前置提示。 |
+| 必需 Claude apps 网关不可达的启动错误指向网络而非登录，并说明网关 TLS 证书无法验证的情形 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 网关不可达启动错误口径。 |
+| 退出时“Resume this session with”提示在 --resume 前列出启动标志（如 --chrome --debug）以便重复 | 集成 | 会话恢复 Resume/Continue | 恢复提示启动标志顺序。 |
+| Runner 遇到非 501/529 的 5xx 后下次轮询新建连接，而非复用失败连接；会话与 Runner 各自适用 | 集成 | 自托管 Runner checkout 生命周期钩子 | Runner 5xx/心跳断连恢复连接流程。 |
+| 应用未设分支名时：长名保留 “(fork)” 后缀；claude remote-control 中 “Name (fork)” 的分支为 “Name (fork 2)” | 集成 | Remote Control 跨设备会话遥控 | 远程控制分支命名规则。 |
 
 ## 边界规则
 
