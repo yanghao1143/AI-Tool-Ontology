@@ -32956,6 +32956,40 @@ cc:skill_effort_override a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:model_service_claude .
 
+cc:skill_frontmatter_display_text_sanitization a cc:Skill ;
+    rdfs:label "Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号" ;
+    rdfs:comment "Official Skills documentation: Claude Code sanitizes display text supplied by a synced skill, such as its description. Control characters are removed; in Claude-facing text such as the description, angle brackets are escaped so the text cannot imitate Claude Code's internal formatting. Boundary: this records the public sanitization behavior only, not any internal parser or renderer implementation." ;
+    cc:attribute_frontmatter_area "description and other Claude-facing skill display text" ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:13:00Z" ;
+    cc:attribute_topic "Skill frontmatter display text sanitization: control characters removed, angle brackets escaped" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Official Skills doc entry anchored to existing Skill frontmatter field group" ;
+    cc:rel_integrates_with cc:skill_frontmatter_fields ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_frontmatter_inert_spec_fields_metadata_map a cc:Skill ;
+    rdfs:label "Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃" ;
+    rdfs:comment "Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:13:00Z" ;
+    cc:attribute_topic "Inert Agent Skills license/compatibility fields and metadata non-map dropping" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Official Skills doc entry anchored to existing Skill frontmatter field group" ;
+    cc:rel_integrates_with cc:skill_frontmatter_fields ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_frontmatter_yaml_parse_coercion_rules a cc:Skill ;
+    rdfs:label "Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载" ;
+    rdfs:comment "Official Skills documentation: a frontmatter field name must match the documented table exactly; an unrecognized field is ignored without reporting an error. Boolean fields accept yes, no, on, off, 1 and 0 in any letter case, in addition to true and false. If the YAML between the opening and closing markers does not parse, the skill still loads with no fields set. Boundary: public parsing rules only; no internal parser code or algorithm detail is recorded." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:13:00Z" ;
+    cc:attribute_topic "Skill frontmatter unknown-field ignore, boolean coercion and invalid-YAML empty-field loading" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Official Skills doc entry anchored to existing Skill frontmatter field group" ;
+    cc:rel_integrates_with cc:skill_frontmatter_fields ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_hooks_reg a cc:Skill ;
     rdfs:label "技能 frontmatter: hooks 技能注册钩子" ;
     rdfs:comment "技能被调用时注册并在会话剩余期间运行的 Hooks；once 选项与技能 Hooks 限制见 Hooks 文档" ;
@@ -45475,13 +45509,6 @@ cc:skill_directory_supporting_files a cc:Skill ;
     cc:rel_integrates_with cc:skill_frontmatter_fields ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:skill_frontmatter_fields a cc:Capability ;
-    rdfs:label "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）" ;
-    rdfs:comment "SKILL.md 顶部 --- 分隔的 YAML 配置；shell 选 bash/powershell；allowed-tools 当轮预授权；disallowed-tools 当轮移除；agent 指定运行子代理；disable-model-invocation 禁止模型自行调用" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:skill_workflow .
-
 cc:surface_qwen_openai_compat_endpoint a cc:APISurface ;
     rdfs:label "DashScope OpenAI-Compatible Chat Completions Endpoint" ;
     rdfs:comment "百炼提供 OpenAI 兼容的 Chat Completions 接入面，应用可使用 OpenAI 多语言 SDK 指向 DashScope 业务空间地址调用 Qwen 商业模型与开源托管模型；工具调用、流式输出、思考内容与用量字段在该接口形状下返回。" ;
@@ -47784,6 +47811,13 @@ cc:settings_cloud_session_scope a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sched_cloud,
         cc:settings_managed .
+
+cc:skill_frontmatter_fields a cc:Capability ;
+    rdfs:label "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）" ;
+    rdfs:comment "SKILL.md 顶部 --- 分隔的 YAML 配置；shell 选 bash/powershell；allowed-tools 当轮预授权；disallowed-tools 当轮移除；agent 指定运行子代理；disable-model-invocation 禁止模型自行调用" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:skill_workflow .
 
 cc:team_mailbox a cc:Capability ;
     rdfs:label "Agent mailbox 消息邮箱（JSON 收件箱文件）" ;
@@ -50525,121 +50559,6 @@ cc:IntegrationArtifact a owl:Class ;
         cc:setting_ssh_host_commands,
         cc:team_config_file .
 
-cc:Skill a owl:Class ;
-    rdfs:label "Skill" ;
-    cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
-        cc:ch_foreground_subagent_task_tracking_tools_fix,
-        cc:cmd_team_onboarding,
-        cc:doc_action_skill_prompt_invocation,
-        cc:doc_bundled_run_verify_recipe_skills,
-        cc:doc_chrome_webapp_test_workflow,
-        cc:doc_command_skill_chain_six_limit,
-        cc:doc_extension_reference_skill_vs_action_skill,
-        cc:doc_feature_skill_mcp_composition,
-        cc:doc_feature_skill_subagent_composition,
-        cc:doc_headless_stdin_pipe_and_script_reviewer,
-        cc:doc_large_codebase_package_scoped_skill_directory,
-        cc:doc_large_codebase_per_directory_skills,
-        cc:doc_pr_steward_repo_skill_instructions,
-        cc:doc_security_attack_surface_analysis,
-        cc:doc_security_scan_effort_low_medium_high,
-        cc:doc_security_threat_model_command,
-        cc:doc_skill_distribution_scopes,
-        cc:doc_skill_reference_vs_action,
-        cc:doc_skill_visual_output_html_pattern,
-        cc:doc_team_competing_hypotheses,
-        cc:doc_team_parallel_domain_review,
-        cc:doc_team_plan_before_implement,
-        cc:doc_team_research_review_sequencing_workflow,
-        cc:doc_voice_dictation_push_to_talk_keybinding_binding,
-        cc:doc_workflow_bundled,
-        cc:doc_workflow_name_scope_project_personal_precedence,
-        cc:doc_workflow_notes_noncode_folder,
-        cc:doc_workflow_pipe_claude_into_scripts,
-        cc:doc_workflow_pr_session_resume_by_pr,
-        cc:doc_workflow_saved_meta_block_and_body,
-        cc:doc_workflow_saved_reuse,
-        cc:entry_2_1_304_claude_api_managed_agents_secure_compare,
-        cc:entry_2_1_307_claude_api_api_version_2026_10_21,
-        cc:entry_2_1_317_builtin_plugin_authoring_skill_share_mod_after_works,
-        cc:entry_2_1_331_mid_session_repository_skills_plugins_claudemd_late_load,
-        cc:entry_2_1_331_vscode_fix_with_claude_code_quick_fix,
-        cc:entry_2_1_332_computer_use_reserved_skill_name_mac,
-        cc:entry_2_1_332_dictation_stop_on_send_or_interrupt,
-        cc:entry_2_1_332_mcp_skills_server_prefix_menu,
-        cc:entry_2_1_332_verify_skill_runs_before_commit,
-        cc:feat_commit_verify_skill_pre_commit,
-        cc:fix_claude_ai_synced_skills_org_off_recoverable_trash,
-        cc:fix_claude_ai_synced_skills_signed_out_cleanup_period_days,
-        cc:fix_project_skills_worktree_untracked_load,
-        cc:glossary_bundled_skills,
-        cc:guide_academy,
-        cc:improve_verify_skill_run_before_commit_except_docs_tests,
-        cc:mcp_skill_supporting_files_resource_delivery,
-        cc:skill_added_directory_loads_commands_agents,
-        cc:skill_adk_agent_skill,
-        cc:skill_arg_indexed,
-        cc:skill_argument_hint,
-        cc:skill_background_flag,
-        cc:skill_clash_prefixed_name,
-        cc:skill_claude_api,
-        cc:skill_command_legacy,
-        cc:skill_command_name_position_in_message,
-        cc:skill_command_name_source_precedence,
-        cc:skill_content_types_reference_convention,
-        cc:skill_context_fork,
-        cc:skill_cowork_cloud_no_local_skills,
-        cc:skill_directory_supporting_files,
-        cc:skill_disallowed_tools,
-        cc:skill_distribution_scopes,
-        cc:skill_effort_override,
-        cc:skill_gemini_custom_command,
-        cc:skill_hooks_reg,
-        cc:skill_injected_dynamic_context_command,
-        cc:skill_invocation_restriction_fields,
-        cc:skill_mcp_server_publish,
-        cc:skill_model_override,
-        cc:skill_reserved_computer_use_macos,
-        cc:skill_run_in_subagent,
-        cc:skill_scope_enterprise_personal_project_plugin_account,
-        cc:skill_stacked_invocation,
-        cc:skill_standard_open_standard,
-        cc:skill_supporting_files_skill_dir_ref,
-        cc:skill_synced_body_cloud_isolated_container,
-        cc:skill_synced_frontmatter_session_wide,
-        cc:skill_user_invocable,
-        cc:skill_when_to_use,
-        cc:skill_workflow,
-        cc:wf_bug_debugging_recipe,
-        cc:wf_bug_fix,
-        cc:wf_capability_self_query_recipe,
-        cc:wf_codebase_exploration_recipe,
-        cc:wf_codebase_overview,
-        cc:wf_delegate_research_subagents,
-        cc:wf_documentation,
-        cc:wf_documentation_recipe,
-        cc:wf_image_context,
-        cc:wf_image_input_recipe,
-        cc:wf_notes_noncode_recipe,
-        cc:wf_parallel_worktree,
-        cc:wf_parallel_worktree_recipe,
-        cc:wf_pipe_claude_scripts,
-        cc:wf_pipe_noninteractive,
-        cc:wf_plan_before_edit,
-        cc:wf_plan_before_editing_recipe,
-        cc:wf_pull_request,
-        cc:wf_pull_request_recipe,
-        cc:wf_recipe_example_questions,
-        cc:wf_recipe_quick_codebase_overview,
-        cc:wf_recipe_reference_files_directories,
-        cc:wf_refactor,
-        cc:wf_refactoring_recipe,
-        cc:wf_research_delegation_recipe,
-        cc:wf_resume_previous_conversation_recipe,
-        cc:wf_script_pipe_batch_recipe,
-        cc:wf_test_generation,
-        cc:wf_test_workflow_recipe .
-
 cc:CIIntegration a owl:Class ;
     rdfs:label "CI/自动化集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
@@ -50757,6 +50676,124 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_github_org_owner_app_install,
         cc:review_setup_owner_role_requirement,
         cc:review_setup_repository_write_access .
+
+cc:Skill a owl:Class ;
+    rdfs:label "Skill" ;
+    cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
+        cc:ch_foreground_subagent_task_tracking_tools_fix,
+        cc:cmd_team_onboarding,
+        cc:doc_action_skill_prompt_invocation,
+        cc:doc_bundled_run_verify_recipe_skills,
+        cc:doc_chrome_webapp_test_workflow,
+        cc:doc_command_skill_chain_six_limit,
+        cc:doc_extension_reference_skill_vs_action_skill,
+        cc:doc_feature_skill_mcp_composition,
+        cc:doc_feature_skill_subagent_composition,
+        cc:doc_headless_stdin_pipe_and_script_reviewer,
+        cc:doc_large_codebase_package_scoped_skill_directory,
+        cc:doc_large_codebase_per_directory_skills,
+        cc:doc_pr_steward_repo_skill_instructions,
+        cc:doc_security_attack_surface_analysis,
+        cc:doc_security_scan_effort_low_medium_high,
+        cc:doc_security_threat_model_command,
+        cc:doc_skill_distribution_scopes,
+        cc:doc_skill_reference_vs_action,
+        cc:doc_skill_visual_output_html_pattern,
+        cc:doc_team_competing_hypotheses,
+        cc:doc_team_parallel_domain_review,
+        cc:doc_team_plan_before_implement,
+        cc:doc_team_research_review_sequencing_workflow,
+        cc:doc_voice_dictation_push_to_talk_keybinding_binding,
+        cc:doc_workflow_bundled,
+        cc:doc_workflow_name_scope_project_personal_precedence,
+        cc:doc_workflow_notes_noncode_folder,
+        cc:doc_workflow_pipe_claude_into_scripts,
+        cc:doc_workflow_pr_session_resume_by_pr,
+        cc:doc_workflow_saved_meta_block_and_body,
+        cc:doc_workflow_saved_reuse,
+        cc:entry_2_1_304_claude_api_managed_agents_secure_compare,
+        cc:entry_2_1_307_claude_api_api_version_2026_10_21,
+        cc:entry_2_1_317_builtin_plugin_authoring_skill_share_mod_after_works,
+        cc:entry_2_1_331_mid_session_repository_skills_plugins_claudemd_late_load,
+        cc:entry_2_1_331_vscode_fix_with_claude_code_quick_fix,
+        cc:entry_2_1_332_computer_use_reserved_skill_name_mac,
+        cc:entry_2_1_332_dictation_stop_on_send_or_interrupt,
+        cc:entry_2_1_332_mcp_skills_server_prefix_menu,
+        cc:entry_2_1_332_verify_skill_runs_before_commit,
+        cc:feat_commit_verify_skill_pre_commit,
+        cc:fix_claude_ai_synced_skills_org_off_recoverable_trash,
+        cc:fix_claude_ai_synced_skills_signed_out_cleanup_period_days,
+        cc:fix_project_skills_worktree_untracked_load,
+        cc:glossary_bundled_skills,
+        cc:guide_academy,
+        cc:improve_verify_skill_run_before_commit_except_docs_tests,
+        cc:mcp_skill_supporting_files_resource_delivery,
+        cc:skill_added_directory_loads_commands_agents,
+        cc:skill_adk_agent_skill,
+        cc:skill_arg_indexed,
+        cc:skill_argument_hint,
+        cc:skill_background_flag,
+        cc:skill_clash_prefixed_name,
+        cc:skill_claude_api,
+        cc:skill_command_legacy,
+        cc:skill_command_name_position_in_message,
+        cc:skill_command_name_source_precedence,
+        cc:skill_content_types_reference_convention,
+        cc:skill_context_fork,
+        cc:skill_cowork_cloud_no_local_skills,
+        cc:skill_directory_supporting_files,
+        cc:skill_disallowed_tools,
+        cc:skill_distribution_scopes,
+        cc:skill_effort_override,
+        cc:skill_frontmatter_display_text_sanitization,
+        cc:skill_frontmatter_inert_spec_fields_metadata_map,
+        cc:skill_frontmatter_yaml_parse_coercion_rules,
+        cc:skill_gemini_custom_command,
+        cc:skill_hooks_reg,
+        cc:skill_injected_dynamic_context_command,
+        cc:skill_invocation_restriction_fields,
+        cc:skill_mcp_server_publish,
+        cc:skill_model_override,
+        cc:skill_reserved_computer_use_macos,
+        cc:skill_run_in_subagent,
+        cc:skill_scope_enterprise_personal_project_plugin_account,
+        cc:skill_stacked_invocation,
+        cc:skill_standard_open_standard,
+        cc:skill_supporting_files_skill_dir_ref,
+        cc:skill_synced_body_cloud_isolated_container,
+        cc:skill_synced_frontmatter_session_wide,
+        cc:skill_user_invocable,
+        cc:skill_when_to_use,
+        cc:skill_workflow,
+        cc:wf_bug_debugging_recipe,
+        cc:wf_bug_fix,
+        cc:wf_capability_self_query_recipe,
+        cc:wf_codebase_exploration_recipe,
+        cc:wf_codebase_overview,
+        cc:wf_delegate_research_subagents,
+        cc:wf_documentation,
+        cc:wf_documentation_recipe,
+        cc:wf_image_context,
+        cc:wf_image_input_recipe,
+        cc:wf_notes_noncode_recipe,
+        cc:wf_parallel_worktree,
+        cc:wf_parallel_worktree_recipe,
+        cc:wf_pipe_claude_scripts,
+        cc:wf_pipe_noninteractive,
+        cc:wf_plan_before_edit,
+        cc:wf_plan_before_editing_recipe,
+        cc:wf_pull_request,
+        cc:wf_pull_request_recipe,
+        cc:wf_recipe_example_questions,
+        cc:wf_recipe_quick_codebase_overview,
+        cc:wf_recipe_reference_files_directories,
+        cc:wf_refactor,
+        cc:wf_refactoring_recipe,
+        cc:wf_research_delegation_recipe,
+        cc:wf_resume_previous_conversation_recipe,
+        cc:wf_script_pipe_batch_recipe,
+        cc:wf_test_generation,
+        cc:wf_test_workflow_recipe .
 
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5040** 个实例、**10154** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5043** 个实例、**10160** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4103,6 +4103,9 @@
 | doc_skill_visual_output_html_pattern | 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | official-public-documentation-entry | Skills 可捆绑任意语言脚本，生成在浏览器打开的交互式 HTML 输出。官方代码库示例包含可折叠目录树、文件大小与按文件类型着色；侧边栏汇总文件数、目录数、总大小与文件类型数量，条形图按大小展示前八类文件。脚本路径经 ${CLAUDE_SKILL_DIR} 解析；此条目不记录脚本内部算法。 |
 | doc_bundled_run_verify_recipe_skills | 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | official-public-documentation-entry | /run 启动并驱动应用观察改动；/verify 构建并运行应用确认代码改动有效，不回退到测试或类型检查；/run-skill-generator 记录可用的安装命令、环境变量与启动脚本，并落到 .claude/skills/run-<name>/。缺少现成配方时，/verify 可把可行记录写入仓库根目录或 monorepo 触及包目录下的 .claude/skills/verify/SKILL.md。 |
 | skill_adk_agent_skill | ADK Agent Skill packaged instructions, resources and tools | official-documentation-capability | ADK Agent Skill 是代理可按需加载的自包含功能单元，封装任务所需指令、资源与工具；SkillToolset 可向代理开放一个或多个 Skill，技能可在代码中定义或从文件系统加载。TypeScript 与 Kotlin 中的 Skills 特性为实验性。 |
+| skill_frontmatter_display_text_sanitization | Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号 | official-public-docs-derived | Official Skills documentation: Claude Code sanitizes display text supplied by a synced skill, such as its description. Control characters are removed; in Claude-facing text such as the description, angle brackets are escaped so the text cannot imitate Claude Code's internal formatting. Boundary: this records the public sanitization behavior only, not any internal parser or renderer implementation. |
+| skill_frontmatter_yaml_parse_coercion_rules | Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | official-public-docs-derived | Official Skills documentation: a frontmatter field name must match the documented table exactly; an unrecognized field is ignored without reporting an error. Boolean fields accept yes, no, on, off, 1 and 0 in any letter case, in addition to true and false. If the YAML between the opening and closing markers does not parse, the skill still loads with no fields set. Boundary: public parsing rules only; no internal parser code or algorithm detail is recorded. |
+| skill_frontmatter_inert_spec_fields_metadata_map | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | official-public-docs-derived | Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields. |
 
 ## Surface
 
@@ -14767,6 +14770,12 @@
 | Monitor 脚本最终输出与退出码合并为一条通知 | 暴露能力 | Monitor 后台监控工具 | official changelog; phase05 round167 |
 | class:Plugin | 归类为 | marketplace add 同名替换时提示来源不同与撤销方式 | official changelog; phase05 round167 |
 | marketplace add 同名替换时提示来源不同与撤销方式 | 集成 | 插件市场 marketplace.json 目录仓库 | official changelog; phase05 round167 |
+| class:Skill | 归类为 | Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号 | TBox classification edge |
+| Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills doc entry anchored to existing Skill frontmatter field group |
+| class:Skill | 归类为 | Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | TBox classification edge |
+| Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills doc entry anchored to existing Skill frontmatter field group |
+| class:Skill | 归类为 | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | TBox classification edge |
+| Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills doc entry anchored to existing Skill frontmatter field group |
 
 ## 边界规则
 

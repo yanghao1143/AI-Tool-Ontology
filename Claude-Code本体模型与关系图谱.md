@@ -5061,6 +5061,9 @@
 | fix_bash_profile_reload_only_when_plugin_bin_changed | Tool | 插件重载后仅在 bin/ 目录变化时重新加载 Bash shell profile | official-public-changelog-entry | Official changelog: the Bash tool no longer re-sources the shell profile after every plugin reload; it re-sources only when the plugins' bin/ directories changed, avoiding a multi-second stall on the next command. |
 | improve_monitor_final_output_exit_one_notification | 核心能力 | Monitor 脚本最终输出与退出码合并为一条通知 | official-public-changelog-entry | Official changelog: Monitor tool notifications now deliver a script's final output and its exit as one notification instead of two, saving a model turn. |
 | improve_marketplace_add_same_name_replacement_undo_notice | Plugin | marketplace add 同名替换时提示来源不同与撤销方式 | official-public-changelog-entry | Official changelog: `claude plugin marketplace add` now reports when it replaces a marketplace already added under the same name from a different source, and explains how to undo the replacement. |
+| skill_frontmatter_display_text_sanitization | Skill | Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号 | official-public-docs-derived | Official Skills documentation: Claude Code sanitizes display text supplied by a synced skill, such as its description. Control characters are removed; in Claude-facing text such as the description, angle brackets are escaped so the text cannot imitate Claude Code's internal formatting. Boundary: this records the public sanitization behavior only, not any internal parser or renderer implementation. |
+| skill_frontmatter_yaml_parse_coercion_rules | Skill | Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | official-public-docs-derived | Official Skills documentation: a frontmatter field name must match the documented table exactly; an unrecognized field is ignored without reporting an error. Boolean fields accept yes, no, on, off, 1 and 0 in any letter case, in addition to true and false. If the YAML between the opening and closing markers does not parse, the skill still loads with no fields set. Boundary: public parsing rules only; no internal parser code or algorithm detail is recorded. |
+| skill_frontmatter_inert_spec_fields_metadata_map | Skill | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | official-public-docs-derived | Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields. |
 
 ## 3. 关系表：组件如何连通
 
@@ -15220,6 +15223,12 @@
 | Monitor 脚本最终输出与退出码合并为一条通知 | 暴露能力 | Monitor 后台监控工具 | official changelog; phase05 round167 |
 | class:Plugin | instance_of | marketplace add 同名替换时提示来源不同与撤销方式 | official changelog; phase05 round167 |
 | marketplace add 同名替换时提示来源不同与撤销方式 | 集成 | 插件市场 marketplace.json 目录仓库 | official changelog; phase05 round167 |
+| class:Skill | instance_of | Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号 | TBox classification edge |
+| Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills doc entry anchored to existing Skill frontmatter field group |
+| class:Skill | instance_of | Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | TBox classification edge |
+| Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills doc entry anchored to existing Skill frontmatter field group |
+| class:Skill | instance_of | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | TBox classification edge |
+| Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills doc entry anchored to existing Skill frontmatter field group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
