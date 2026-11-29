@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4682** 个实例、**9427** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4684** 个实例、**9433** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2817,6 +2817,8 @@
 | repo_adk_js | ADK js 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-js ADK TypeScript/JavaScript 核心源码仓库（npm @google/adk），官方 Apache-2.0；承载 LlmAgent 与工具、会话编排实现。 |
 | repo_adk_go | ADK go 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-go ADK Go 核心源码仓库（go module google.golang.org/adk），官方 Apache-2.0；承载 llmagent、模型与工具绑定实现。 |
 | repo_adk_java | ADK java 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-java ADK Java 核心源码仓库（Maven com.google.adk:google-adk），官方 Apache-2.0；承载 LlmAgent Builder、工具与会话编排；Kotlin JVM 实现复用同一 JVM 构件体系。 |
+| repo_qwen_modelscope | Qwen Official ModelScope Organization | official-model-weights-hosting-channel | Qwen 团队在 ModelScope 的官方组织主页（modelscope.cn/organization/Qwen），托管 Qwen3、Qwen3-Coder、Qwen-VL 等开放权重模型与量化版本；与 Hugging Face 组织渠道并列，模型家族与分发渠道在本体中分开建模。 |
+| repo_dashscope_sdk_java_github | dashscope/dashscope-sdk-java Official GitHub Repository | open-source-sdk-apache-2.0-verify-repository | DashScope Java 官方客户端（Maven 构件 com.alibaba:dashscope-sdk-java）的上游 GitHub 仓库，承载 Generation、MultiModalConversation、MultiModalDialog 等文本与实时多模态对话 SDK 源码；Java 常规聊天调用亦可用 OpenAI 兼容 SDK，本条目仅建模 DashScope 原生 Java SDK。 |
 
 ## Channel
 
@@ -13727,6 +13729,12 @@
 | CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器 | 集成 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
 | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 | 集成 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
 | ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量 | 集成 | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen Official ModelScope Organization |  |
+| Qwen Official ModelScope Organization | 集成 | Qwen3 Open-Weight Model Series |  |
+| Qwen Official ModelScope Organization | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) |  |
+| Qwen Official ModelScope Organization | 集成 | Qwen-VL Multimodal Model Family |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dashscope-sdk-java Official GitHub Repository |  |
+| DashScope Java SDK (`com.alibaba.dashscope`) | 捆绑 | dashscope/dashscope-sdk-java Official GitHub Repository |  |
 
 ## 边界规则
 
