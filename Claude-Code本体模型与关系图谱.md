@@ -5179,6 +5179,12 @@
 | doc_fast_mode_availability_check_direct_egress | 核心能力 | Fast mode 可用性检查直连 api.anthropic.com，经配置代理而非 LLM 网关 | official-doc-derived | 官方网络配置文档：当会话经由 ANTHROPIC_BASE_URL 设置的 LLM 网关访问时，fast mode 可用性检查仍发往 api.anthropic.com，并走已配置的任意 HTTP 代理，不发往网关。组织代理/防火墙清单需为此保留该主机可达；条目只记录公开路由边界，不收录检查请求内部鉴权或灰度判定字段。 |
 | env_disable_terminal_title | 核心能力 | CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新 | official-doc-derived | 官方 settings-reference 与 env-vars：置 1 后停止基于会话上下文自动更新终端标题；同时跳过后台小/快模型生成会话标题的请求，并关闭发往终端的会话状态报告。该变量作用于终端标题与状态报告行为，不改变会话重命名后的终端标签标题开关。条目只记录公开行为边界，不收录标题生成内部模型调度细节。 |
 | boundary_host_identity_vars_ignored_in_config_files | 安全与许可边界 | 宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略 | official-doc-derived | 官方 settings-reference：宿主环境拥有的 CLAUDE_CODE_REMOTE、CLAUDE_CODE_ACCOUNT_UUID，以及 Claude Code 自行导出的 CLAUDE_CODE_MESSAGING_SOCKET、CLAUDE_CODE_MESSAGING_TOKEN，不能由配置文件覆盖；这些身份变量在每一类设置文件中都被忽略。忽略 socket 变量要求 v2.1.224 或更高版本，忽略 token 变量要求 v2.1.228 或更高版本。条目只记录配置来源排除边界与版本下限，不收录变量内部取值或连接鉴权算法。 |
+| entry_2_1_270_focus_view_spinner_tip | 核心能力 | `/focus` 精简视图 spinner 提示 | official-document-derived-entry | Spinner 轮换提示可建议 `/focus`，提供只显示当前提示、一行工作摘要与响应的精简视图；提示内容受 spinner 提示开关控制。 |
+| entry_2_1_332_artifact_page_read_capabilities_database_rules | 核心能力 | Artifact 页面读取说明制品服务能力与数据库规则 | official-document-derived-entry | Artifact 工具读取页面时，向可发布者说明制品服务对该页面持有的能力与数据库规则；该条目只记录公开提示口径，不收录内部数据库结构。 |
+| entry_2_1_332_cloud_github_error_cause_ip_allowlist_suspended_saml | 核心能力 | 云会话 GitHub 错误显示 IP 白名单、应用停用或 SAML 阻断原因 | official-document-derived-entry | 云会话 GitHub 集成在 IP 允许列表、应用安装被停用或 SAML 单点登录阻断时，错误信息展示具体原因，而非泛化的安装提示。 |
+| entry_2_1_332_mcp_signin_expired_mid_session_reauth_hint | 核心能力 | MCP 服务器登录中途过期提示 `/mcp` 重新认证 | official-document-derived-entry | MCP 服务器登录状态在会话中途过期时，错误提示说明如何重新认证，并指向 `/mcp`；不收录令牌、刷新密钥或内部认证流程。 |
+| entry_2_1_332_committed_symlink_sensitive_write_target_person_approval | PermissionBoundary | 经仓库已提交符号链接写入敏感或工作区外文件须标明落点并等待人工确认 | official-document-derived-entry | Shell 写入若经由仓库已提交符号链接落到敏感文件或工作树之外，系统标明实际落点并等待人工确认；目标行含 `~` 路径时同样适用。 |
+| entry_2_1_332_safeguard_flagged_message_notice_explain_edit_retry | PermissionBoundary | 保障机制标记消息时说明原因并提供编辑与重试 | official-document-derived-entry | 当模型保障机制标记一条消息时，提示说明发生原因，并提供编辑后重试的路径；该边界只记录用户可见提示行为，不收录未公开分类规则、阈值或模型代号细节。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15660,6 +15666,19 @@
 | 宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略 | 受边界约束 | Cross-session inbox socket token and per-user socket ownership boundary | official Claude Code settings-reference and env-vars documentation |
 | class:Capability | instance_of | CLAUDE_CODE_DISABLE_TERMINAL_TITLE 关闭对话上下文驱动的终端标题自动更新 | official Claude Code settings-reference and env-vars documentation |
 | class:SecurityBoundary | instance_of | 宿主拥有或由 Claude Code 导出的身份变量在各类配置文件中被忽略 | official Claude Code settings-reference and env-vars documentation |
+| `/focus` 精简视图 spinner 提示 | 集成 | spinnerTipsEnabled 工作时旋转功能提示开关 | 提示挂接在 spinner 提示开关分组 |
+| `/focus` 精简视图 spinner 提示 | 集成 | viewMode 会话视图模式键 | 提示指向 focus 视图模式分组 |
+| Artifact 页面读取说明制品服务能力与数据库规则 | 集成 | Artifact 制品发布工具 | Artifact 工具页面读取行为 |
+| 云会话 GitHub 错误显示 IP 白名单、应用停用或 SAML 阻断原因 | 集成 | `/install-github-app`: install Claude GitHub App and optional Actions workflow setup | GitHub App 安装与云会话诊断命令分组 |
+| MCP 服务器登录中途过期提示 `/mcp` 重新认证 | 集成 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 | MCP OAuth 登录流程分组 |
+| 经仓库已提交符号链接写入敏感或工作区外文件须标明落点并等待人工确认 | 集成 | 符号链接请求路径与解析目标匹配规则 | 符号链接路径权限规则分组 |
+| 保障机制标记消息时说明原因并提供编辑与重试 | 集成 | Auto mode 服务端分类器资格：网关透传 beta 头与 safeguards、保留 safeguard_results；不可用时关闭服务端分类器请求 | 服务端分类与保障提示分组 |
+| class:Capability | instance_of | `/focus` 精简视图 spinner 提示 |  |
+| class:Capability | instance_of | Artifact 页面读取说明制品服务能力与数据库规则 |  |
+| class:Capability | instance_of | 云会话 GitHub 错误显示 IP 白名单、应用停用或 SAML 阻断原因 |  |
+| class:Capability | instance_of | MCP 服务器登录中途过期提示 `/mcp` 重新认证 |  |
+| class:PermissionBoundary | instance_of | 经仓库已提交符号链接写入敏感或工作区外文件须标明落点并等待人工确认 |  |
+| class:PermissionBoundary | instance_of | 保障机制标记消息时说明原因并提供编辑与重试 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
