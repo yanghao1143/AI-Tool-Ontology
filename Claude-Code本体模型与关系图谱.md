@@ -5098,6 +5098,12 @@
 | plugin_qwen_mm_plugins | PluginSkill | Qwen-MM-Plugins Multimodal Agent Plugin Bundle | apache-2.0-open-source-repository-verify-license | Qwen-MM-Plugins 插件包把多模态文件读取、媒体记忆与编辑、硬件操作和三维空间推理等能力交付给代理 harness；官方架构中每个能力由独立 Skill 加可选 MCP 服务器组成，安装配置位于用户本地配置目录。 |
 | repo_qwen_open_computer_use_github | 仓库/分发制品 | QwenLM/open-computer-use Official GitHub Repository | apache-2.0-open-source-repository-verify-repository-license | QwenLM/open-computer-use 提供代理可用的 Computer Use 与 Browser Use 运行时：原生桌面驱动、CLI 与 MCP、TypeScript 与 Python SDK、常驻 JavaScript MCP 服务器及 Chrome 扩展；通过桌面辅助功能接口控制 macOS、Linux 与 Windows。 |
 | tool_qwen_open_computer_use | Tool | Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | apache-2.0-open-source-repository-verify-repository-license | Open Computer Use 工具封装桌面驱动、浏览器使用运行时、TypeScript/Python SDK、常驻 MCP 服务器与 Chrome 扩展，供 Qwen Code 及其他 AI 代理调用；MCP 服务器作为对外工具接入通道，工具本体可脱离 Qwen Code 独立运行。 |
+| doc_sdk_ts_permission_behavior | 代理 SDK | PermissionBehavior：TypeScript SDK 权限更新行为类型 | official-doc-derived | 官方 TypeScript SDK 参考：PermissionBehavior 是权限更新记录携带的行为分类，与 PermissionUpdate、PermissionUpdateDestination 同属 SDK 权限更新类型族。条目只记录公开类型契约与所属更新通道，不收录内部规则求值算法或未公开实现。 |
+| doc_sdk_ts_api_key_source | 代理 SDK | ApiKeySource：会话请求 API 密钥来源枚举（SDKSystemMessage init 的 apiKeySource） | official-doc-derived | 官方 TypeScript SDK 参考：ApiKeySource 记录当前会话请求所用 API 密钥的来源，作为 init 阶段 SDKSystemMessage 的 apiKeySource 字段上报；公开枚举覆盖环境变量、apiKeyHelper、/login 托管密钥、none 与 user 等来源。条目只标注认证来源类别与边界，不收录密钥值、令牌或轮换实现。 |
+| doc_sdk_ts_agent_info | 代理 SDK | AgentInfo：supportedAgents() 返回的子代理描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：AgentInfo 是 supportedAgents() 返回的可用子代理描述记录，出现在初始化响应的 agents 数组中，用于向宿主暴露代理标识与可用代理信息。条目只记录公开返回记录的用途与挂载位置，不收录子代理内部调度或模型权重。 |
+| doc_sdk_ts_model_info | 代理 SDK | ModelInfo：supportedModels() 返回的模型展示描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：ModelInfo 是 supportedModels() 返回的模型展示描述记录，出现在初始化响应的 models 数组中，用于宿主展示可用模型及其公开标识信息。条目只记录公开描述记录的用途与位置，不收录模型内部算法、训练数据或未发布代号。 |
+| doc_sdk_ts_account_info | 代理 SDK | AccountInfo：accountInfo() 返回的账号描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：AccountInfo 由 accountInfo() 查询返回，并出现在初始化响应的 account 字段中，承载宿主会话可见的公开账号描述信息。条目只记录公开类型记录与挂载位置，不收录订阅权益内部结构、凭证值或会话私有令牌。 |
+| doc_sdk_ts_slash_command | 代理 SDK | SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：SlashCommand 是 supportedCommands() 返回的斜杠命令描述记录，出现在初始化响应的 commands 数组中，用于宿主展示会话可用命令。条目只记录公开命令描述记录的用途与位置，不收录命令脚本内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15362,6 +15368,18 @@
 | Alibaba Cloud Model Studio · Qwen | offers | QwenLM/open-computer-use Official GitHub Repository | Alibaba/Qwen offers the official computer-use runtime source repository |
 | Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | documented_by | QwenLM/open-computer-use Official GitHub Repository | Computer-use runtime components and API documentation live in the official repository |
 | Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | 经由协议连通 | Model Context Protocol (MCP) | The runtime exposes a persistent JavaScript MCP server |
+| PermissionBehavior：TypeScript SDK 权限更新行为类型 | 集成 | Claude Agent SDK (TypeScript) | 权限更新行为类型挂接 TypeScript Agent SDK 参考层 |
+| PermissionBehavior：TypeScript SDK 权限更新行为类型 | 集成 | PermissionUpdateDestination: TypeScript SDK destination where a permission update is written | PermissionBehavior 与权限更新目的地记录同属 SDK 权限更新类型族 |
+| ApiKeySource：会话请求 API 密钥来源枚举（SDKSystemMessage init 的 apiKeySource） | 集成 | Claude Agent SDK (TypeScript) | 密钥来源枚举挂接 TypeScript Agent SDK 参考层 |
+| ApiKeySource：会话请求 API 密钥来源枚举（SDKSystemMessage init 的 apiKeySource） | 受边界约束 | apiKeyHelper runs a shell command to produce rotating model-request credentials | 来源类别边界受 apiKeyHelper 命令凭证配置规则约束；条目不记录密钥值 |
+| AgentInfo：supportedAgents() 返回的子代理描述记录 | 集成 | Claude Agent SDK (TypeScript) | 子代理描述记录挂接 TypeScript Agent SDK 参考层 |
+| AgentInfo：supportedAgents() 返回的子代理描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | AgentInfo 数组随 init 阶段系统消息初始化响应暴露 |
+| ModelInfo：supportedModels() 返回的模型展示描述记录 | 集成 | Claude Agent SDK (TypeScript) | 模型描述记录挂接 TypeScript Agent SDK 参考层 |
+| ModelInfo：supportedModels() 返回的模型展示描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | ModelInfo 数组随 init 阶段系统消息初始化响应暴露 |
+| AccountInfo：accountInfo() 返回的账号描述记录 | 集成 | Claude Agent SDK (TypeScript) | 账号描述记录挂接 TypeScript Agent SDK 参考层 |
+| AccountInfo：accountInfo() 返回的账号描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | AccountInfo 字段随 init 阶段系统消息初始化响应暴露 |
+| SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | 集成 | Claude Agent SDK (TypeScript) | 命令描述记录挂接 TypeScript Agent SDK 参考层 |
+| SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | SlashCommand 数组随 init 阶段系统消息初始化响应暴露 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

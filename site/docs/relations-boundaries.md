@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5077** 个实例、**10259** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5083** 个实例、**10271** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -311,6 +311,12 @@
 | doc_sdk_ts_user_message_replay | SDKUserMessageReplay: replayed injected user turn with required UUID and isReplay flag | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKUserMessageReplay represents a replayed user message with a required UUID. Its documented fields are session_id, message, parent_tool_use_id, optional isSynthetic, client_composed, tool_use_result and origin, plus the constant isReplay: true. A user turn injected from outside the session whose origin kind is peer or channel reaches the stream as a replay, whether it was delivered during an active turn or started a new turn while the session was idle. Boundary: replay preserves transcript and provenance presentation; it does not imply a fresh direct user approval or override the originating peer/channel permission review. |
 | doc_sdk_ts_mcp_claude_ai_proxy_config | McpClaudeAIProxyServerConfig: Claude.ai-proxied MCP server record with proxy type, URL and id | official-public-docs-derived | Official TypeScript Agent SDK reference: McpClaudeAIProxyServerConfig is the MCP server record for a server proxied through Claude.ai. The documented shape has type claudeai-proxy, url and id. Boundary: this is a proxied server reporting/configuration record; it does not authorize local tool calls, bypass the MCP client-to-server trust model, or remove server-side data permissions. |
 | doc_sdk_ts_agent_mcp_server_spec | AgentMcpServerSpec: subagent-available MCP server reference name or inline process-transport server configuration | official-public-docs-derived | Official TypeScript Agent SDK reference: AgentMcpServerSpec specifies MCP servers available to a subagent. It may be a string naming a server from the parent mcpServers configuration, or an inline record mapping server names to process-transport configurations: stdio, SSE, HTTP or SDK in-process server config. Boundary: the spec delegates which servers appear to the subagent; tool approval, sandbox isolation, workspace trust and server-side authorization remain separate official boundaries. |
+| doc_sdk_ts_permission_behavior | PermissionBehavior：TypeScript SDK 权限更新行为类型 | official-doc-derived | 官方 TypeScript SDK 参考：PermissionBehavior 是权限更新记录携带的行为分类，与 PermissionUpdate、PermissionUpdateDestination 同属 SDK 权限更新类型族。条目只记录公开类型契约与所属更新通道，不收录内部规则求值算法或未公开实现。 |
+| doc_sdk_ts_api_key_source | ApiKeySource：会话请求 API 密钥来源枚举（SDKSystemMessage init 的 apiKeySource） | official-doc-derived | 官方 TypeScript SDK 参考：ApiKeySource 记录当前会话请求所用 API 密钥的来源，作为 init 阶段 SDKSystemMessage 的 apiKeySource 字段上报；公开枚举覆盖环境变量、apiKeyHelper、/login 托管密钥、none 与 user 等来源。条目只标注认证来源类别与边界，不收录密钥值、令牌或轮换实现。 |
+| doc_sdk_ts_agent_info | AgentInfo：supportedAgents() 返回的子代理描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：AgentInfo 是 supportedAgents() 返回的可用子代理描述记录，出现在初始化响应的 agents 数组中，用于向宿主暴露代理标识与可用代理信息。条目只记录公开返回记录的用途与挂载位置，不收录子代理内部调度或模型权重。 |
+| doc_sdk_ts_model_info | ModelInfo：supportedModels() 返回的模型展示描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：ModelInfo 是 supportedModels() 返回的模型展示描述记录，出现在初始化响应的 models 数组中，用于宿主展示可用模型及其公开标识信息。条目只记录公开描述记录的用途与位置，不收录模型内部算法、训练数据或未发布代号。 |
+| doc_sdk_ts_account_info | AccountInfo：accountInfo() 返回的账号描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：AccountInfo 由 accountInfo() 查询返回，并出现在初始化响应的 account 字段中，承载宿主会话可见的公开账号描述信息。条目只记录公开类型记录与挂载位置，不收录订阅权益内部结构、凭证值或会话私有令牌。 |
+| doc_sdk_ts_slash_command | SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：SlashCommand 是 supportedCommands() 返回的斜杠命令描述记录，出现在初始化响应的 commands 数组中，用于宿主展示会话可用命令。条目只记录公开命令描述记录的用途与位置，不收录命令脚本内部实现。 |
 
 ## 模型 Client SDK
 
@@ -14907,6 +14913,18 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/open-computer-use Official GitHub Repository | Alibaba/Qwen offers the official computer-use runtime source repository |
 | Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | documented_by | QwenLM/open-computer-use Official GitHub Repository | Computer-use runtime components and API documentation live in the official repository |
 | Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | 经由协议连通 | Model Context Protocol (MCP) | The runtime exposes a persistent JavaScript MCP server |
+| PermissionBehavior：TypeScript SDK 权限更新行为类型 | 集成 | Claude Agent SDK (TypeScript) | 权限更新行为类型挂接 TypeScript Agent SDK 参考层 |
+| PermissionBehavior：TypeScript SDK 权限更新行为类型 | 集成 | PermissionUpdateDestination: TypeScript SDK destination where a permission update is written | PermissionBehavior 与权限更新目的地记录同属 SDK 权限更新类型族 |
+| ApiKeySource：会话请求 API 密钥来源枚举（SDKSystemMessage init 的 apiKeySource） | 集成 | Claude Agent SDK (TypeScript) | 密钥来源枚举挂接 TypeScript Agent SDK 参考层 |
+| ApiKeySource：会话请求 API 密钥来源枚举（SDKSystemMessage init 的 apiKeySource） | 受边界约束 | apiKeyHelper runs a shell command to produce rotating model-request credentials | 来源类别边界受 apiKeyHelper 命令凭证配置规则约束；条目不记录密钥值 |
+| AgentInfo：supportedAgents() 返回的子代理描述记录 | 集成 | Claude Agent SDK (TypeScript) | 子代理描述记录挂接 TypeScript Agent SDK 参考层 |
+| AgentInfo：supportedAgents() 返回的子代理描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | AgentInfo 数组随 init 阶段系统消息初始化响应暴露 |
+| ModelInfo：supportedModels() 返回的模型展示描述记录 | 集成 | Claude Agent SDK (TypeScript) | 模型描述记录挂接 TypeScript Agent SDK 参考层 |
+| ModelInfo：supportedModels() 返回的模型展示描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | ModelInfo 数组随 init 阶段系统消息初始化响应暴露 |
+| AccountInfo：accountInfo() 返回的账号描述记录 | 集成 | Claude Agent SDK (TypeScript) | 账号描述记录挂接 TypeScript Agent SDK 参考层 |
+| AccountInfo：accountInfo() 返回的账号描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | AccountInfo 字段随 init 阶段系统消息初始化响应暴露 |
+| SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | 集成 | Claude Agent SDK (TypeScript) | 命令描述记录挂接 TypeScript Agent SDK 参考层 |
+| SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | SlashCommand 数组随 init 阶段系统消息初始化响应暴露 |
 
 ## 边界规则
 
