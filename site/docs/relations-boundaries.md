@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4676** 个实例、**9421** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4682** 个实例、**9427** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2290,6 +2290,9 @@
 | env_force_strikethrough | CLAUDE_CODE_FORCE_STRIKETHROUGH：强制删除线渲染 | configuration-documentation | 官方 env-vars 文档：置 1 在终端支持但未自动检测到（例如 SSH 未转发 TERM_PROGRAM）时，强制渲染 Claude 回复中 ~~text~~ 的删除线。 |
 | env_force_sync_output | CLAUDE_CODE_FORCE_SYNC_OUTPUT：强制启用 DEC 私有模式 2026 同步输出 | configuration-documentation | 官方 env-vars 文档：置 1 在终端支持但未自动检测到时，强制启用 DEC private mode 2026 synchronized output。 |
 | env_force_terminal_images | CLAUDE_CODE_FORCE_TERMINAL_IMAGES：强制将 mod Image 元素绘为图片 | configuration-documentation | 官方 env-vars 文档：置 1 在终端以 kitty 图形协议 Unicode 占位符绘制图片时，将 mod Image 元素绘为图片。 |
+| env_mcp_max_output_tokens | MAX_MCP_OUTPUT_TOKENS MCP 工具响应输出 token 上限环境变量 | official-doc-derived | 官方 env-vars/MCP 文档：限制 MCP 工具响应最大 token 数（默认 25000）；输出超过 10000 token 时显示警告；声明 anthropic/maxResultSizeChars 的工具按其字符限额取值。只记录输出预算边界，不推断内部截断实现。 |
+| env_slash_command_tool_char_budget | SLASH_COMMAND_TOOL_CHAR_BUDGET 技能元数据字符预算覆盖环境变量 | official-doc-derived | 官方 skills/env-vars 文档：覆盖展示给 Skill 工具的技能元数据字符预算；预算按上下文窗口 1% 动态缩放，回落值 8000 字符；旧名保留向后兼容。 |
+| env_claude_code_disable_alternate_screen | CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器 | official-doc-derived | 官方 env-vars 文档：置 1 关闭全屏渲染并使用经典主屏渲染器，对话留在终端原生回滚缓冲区，便于 Cmd+F 与 tmux 复制；优先级高于 CLAUDE_CODE_NO_FLICKER 与 tui 设置；不适用于 agent view 打开的后台会话。 |
 
 ## 安全与许可边界
 
@@ -2614,6 +2617,7 @@
 | doc_action_best_practice_credentials | Action 凭证保护最佳实践：禁止提交 API 密钥 | unlicensed-documentation | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
 | doc_workspace_trust_key_scoping | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | official-doc-derived | 信任按位置键存：仓库内以 git 仓库根为键（worktree 用主检出根，嵌套子模块仓库除外）；仓库外以启动目录及其子目录为键；在家目录启动时信任仅保留当前会话、不落盘。项目 allow 规则与 additionalDirectories 须在信任对话框接受后才生效，deny/ask 规则不受影响。 |
 | doc_hook_command_runs_full_user_permissions_disclaimer | Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试 | official-public-documentation-entry | 官方 hooks 文档安全提示：command 钩子以当前用户完整权限执行 shell 命令，能够修改、删除或访问用户账号可访问的任何文件；在把钩子命令加入配置之前必须审查并测试。该条目记录官方公开的执行权限边界与免责要求，不等同于钩子被沙箱隔离；钩子是否阻断工具调用另由退出码、onFailure 与事件类型决定。 |
+| env_enable_claudeai_mcp_servers | ENABLE_CLAUDEAI_MCP_SERVERS claude.ai MCP 服务器拉取开关 | official-doc-derived | 官方 MCP/settings 文档：登录用户默认拉取 claude.ai MCP 服务器；置 false 可停止。按项目或组织禁用应使用 disableClaudeAiConnectors 等托管设置；开关与连接器授权边界分开标注。 |
 
 ## 模型与托管服务
 
@@ -2750,6 +2754,8 @@
 | model_openai_o1_series | OpenAI o1 Reasoning Model Series（o1 / o1-pro 推理模型） | proprietary-cloud-model-service | o1 系列是 OpenAI 训练为回答前先思考（reinforcement learning 推理）的模型，面向科学、编码与数学等复杂多步任务；API 侧提供 o1、o1-pro 等档位，支持 function calling、结构化输出、视觉输入与 reasoning_effort 参数；o1-pro 仅在 Responses API 提供。早期 o1-preview / o1-mini 已从 API 退役。模型权重未公开，属托管 API 模型服务。 |
 | model_openai_audio_transcription | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | proprietary-cloud-model-service | 语音转文本模型族：新一代 gpt-4o-transcribe 与 gpt-4o-mini-transcribe 在词错率、语言识别与口音/噪声鲁棒性上优于原 Whisper；legacy whisper-1 经 transcriptions 与 translations 端点调用，不支持流式转写；持续输入音频流转写由 Realtime 转写模型承担。模型服务与开放分发的 Whisper 开源代码仓库分开标注。 |
 | model_openai_audio_tts | OpenAI Text-to-Speech Model（gpt-4o-mini-tts） | proprietary-cloud-model-service | 文本转语音模型 gpt-4o-mini-tts，经 speech（/v1/audio/speech）端点合成语音；开发者可通过指令控制说话方式（语气、风格），输出仅限人工预设音色并受平台监控。属托管音频模型服务，与 Realtime API 实时语音模型族区分。 |
+| env_anthropic_small_fast_model | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 | official-doc-derived | 官方 env-vars 文档：[DEPRECATED] 指定后台任务所用 Haiku 级模型名称；与 ANTHROPIC_DEFAULT_HAIKU_MODEL 体系区分，弃用状态按官方标注，不推断替代内部路由。 |
+| env_anthropic_small_fast_model_aws_region | ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量 | official-doc-derived | 官方 env-vars 文档：在 Amazon Bedrock 或 Bedrock Mantle 上覆盖 Haiku 级模型的 AWS 区域；仅当 ANTHROPIC_DEFAULT_HAIKU_MODEL 或已弃用的 ANTHROPIC_SMALL_FAST_MODEL 同时设置时生效，否则 Bedrock 使用自身区域解析。 |
 
 ## 仓库/分发制品
 
@@ -13715,6 +13721,12 @@
 | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | 集成 | OpenAI Realtime API（实时语音 WebSocket/WebRTC） | 持续音频流转写与 Realtime API 实时语音能力衔接 |
 | OpenAI | 提供 | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | OpenAI 在 ChatGPT 内提供自定义 GPT 产品形态 |
 | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | 集成 | ChatGPT 消费级应用（Web / 桌面 / 移动） | 自定义 GPT 运行于 ChatGPT 消费级应用通道 |
+| MAX_MCP_OUTPUT_TOKENS MCP 工具响应输出 token 上限环境变量 | 集成 | CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT: idle-no-progress abort window for MCP tool calls |  |
+| SLASH_COMMAND_TOOL_CHAR_BUDGET 技能元数据字符预算覆盖环境变量 | 集成 | 可复用技能工作流 |  |
+| ENABLE_CLAUDEAI_MCP_SERVERS claude.ai MCP 服务器拉取开关 | 受边界约束 | CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关 |  |
+| CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器 | 集成 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
+| ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 | 集成 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
+| ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量 | 集成 | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 |  |
 
 ## 边界规则
 

@@ -4104,16 +4104,6 @@ cc:doc_goal_evaluator_small_fast_model_no_tools a cc:Capability ;
     cc:rel_depends_on cc:bp_goal_condition ;
     cc:source "https://code.claude.com/docs/en/goal.md" .
 
-cc:doc_goal_haiku_model_global_background_use a cc:Capability ;
-    rdfs:label "ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks" ;
-    rdfs:comment "Official goal documentation warns that ANTHROPIC_DEFAULT_HAIKU_MODEL is not scoped only to /goal evaluation: Claude Code reads it everywhere the small fast model is used, including the haiku alias resolution, session title generation and other background tasks." ;
-    cc:attribute_area "goal-haiku-model-scope" ;
-    cc:attribute_environment_variable "ANTHROPIC_DEFAULT_HAIKU_MODEL" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:doc_goal_evaluator_verdicts ;
-    cc:source "https://code.claude.com/docs/en/goal.md" .
-
 cc:doc_goal_single_active_per_session_condition_replaces_previous a cc:Session ;
     rdfs:label "Goal: one active condition per session; a new /goal condition replaces the previous one" ;
     rdfs:comment "官方 /goal 文档：每个会话最多一个活跃目标；再次运行 /goal 并给出条件会替换旧目标。设置目标立即以条件为指令启动回合，活跃期间显示运行时长；目标本身不改变权限模式。" ;
@@ -19893,6 +19883,15 @@ cc:env_anthropic_model a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/model-config.md" .
 
+cc:env_anthropic_small_fast_model_aws_region a cc:ModelService ;
+    rdfs:label "ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars 文档：在 Amazon Bedrock 或 Bedrock Mantle 上覆盖 Haiku 级模型的 AWS 区域；仅当 ANTHROPIC_DEFAULT_HAIKU_MODEL 或已弃用的 ANTHROPIC_SMALL_FAST_MODEL 同时设置时生效，否则 Bedrock 使用自身区域解析。" ;
+    cc:attribute_concept "ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_anthropic_small_fast_model ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_api_force_idle_timeout a cc:SecurityBoundary ;
     rdfs:label "API_FORCE_IDLE_TIMEOUT：流式响应空闲体超时覆盖" ;
     rdfs:comment "Override the five-minute body idle timeout that aborts a streaming model response when no bytes arrive; 0 disables it, 1 keeps it active for every provider, unset leaves the default provider-specific behavior." ;
@@ -20111,6 +20110,15 @@ cc:env_claude_code_auto_compact_window a cc:Capability ;
     cc:rel_integrates_with cc:ctx_compact_clear ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/model-config.md" .
+
+cc:env_claude_code_disable_alternate_screen a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器" ;
+    rdfs:comment "官方 env-vars 文档：置 1 关闭全屏渲染并使用经典主屏渲染器，对话留在终端原生回滚缓冲区，便于 Cmd+F 与 tmux 复制；优先级高于 CLAUDE_CODE_NO_FLICKER 与 tui 设置；不适用于 agent view 打开的后台会话。" ;
+    cc:attribute_concept "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_goal_haiku_model_global_background_use ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_claude_code_max_context_tokens a cc:Capability ;
     rdfs:label "CLAUDE_CODE_MAX_CONTEXT_TOKENS：覆盖当前模型假定的上下文窗口大小" ;
@@ -20434,14 +20442,6 @@ cc:env_disable_legacy_model_remap a cc:Capability ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
-cc:env_disable_mcp_tasks a cc:Capability ;
-    rdfs:label "CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关" ;
-    rdfs:comment "官方 changelog：置 1 关闭 MCP 任务（在 Bedrock、Vertex、Foundry、LLM 网关等场景下与遥测开关并列）。边界：只关闭 MCP 任务调度，不卸载已配置的 MCP 服务器。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:tool_web ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:env_disable_model_access_fallback a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK" ;
     rdfs:comment "官方环境变量：Set to 1 to stop Claude Code on Amazon Bedrock and Google Cloud’s Agent Platform from switching to an older model when your account loses access to a session’s model mid-session; the refused request" ;
@@ -20709,6 +20709,15 @@ cc:env_enable_cfc a cc:Capability ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_enable_claudeai_mcp_servers a cc:SecurityBoundary ;
+    rdfs:label "ENABLE_CLAUDEAI_MCP_SERVERS claude.ai MCP 服务器拉取开关" ;
+    rdfs:comment "官方 MCP/settings 文档：登录用户默认拉取 claude.ai MCP 服务器；置 false 可停止。按项目或组织禁用应使用 disableClaudeAiConnectors 等托管设置；开关与连接器授权边界分开标注。" ;
+    cc:attribute_concept "ENABLE_CLAUDEAI_MCP_SERVERS claude.ai MCP 服务器拉取开关" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:env_disable_mcp_tasks ;
+    cc:source "https://code.claude.com/docs/en/mcp.md" .
+
 cc:env_enable_feedback_survey_for_otel a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENABLE_FEEDBACK_SURVEY_FOR_OTEL" ;
     rdfs:comment "官方环境变量：opts back in. To set a sample rate instead of disabling outright, use the feedbackSurveyRate setting. See Session quality surveys CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING Set to 1 to disable file ch" ;
@@ -20964,6 +20973,15 @@ cc:env_max_web_searches_per_session a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_web_search ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_mcp_max_output_tokens a cc:Capability ;
+    rdfs:label "MAX_MCP_OUTPUT_TOKENS MCP 工具响应输出 token 上限环境变量" ;
+    rdfs:comment "官方 env-vars/MCP 文档：限制 MCP 工具响应最大 token 数（默认 25000）；输出超过 10000 token 时显示警告；声明 anthropic/maxResultSizeChars 的工具按其字符限额取值。只记录输出预算边界，不推断内部截断实现。" ;
+    cc:attribute_concept "MAX_MCP_OUTPUT_TOKENS MCP 工具响应输出 token 上限环境变量" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:env_mcp_tool_idle_timeout ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_memory_stores a cc:Capability ;
     rdfs:label "CLAUDE_MEMORY_STORES 已挂载团队记忆存储清单" ;
@@ -21491,6 +21509,15 @@ cc:env_skip_vertex_auth a cc:Capability ;
     cc:note_connects_via "env-vars documentation" ;
     cc:rel_connects_via cc:doc_mcp_oauth_preconfigured_client ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_slash_command_tool_char_budget a cc:Capability ;
+    rdfs:label "SLASH_COMMAND_TOOL_CHAR_BUDGET 技能元数据字符预算覆盖环境变量" ;
+    rdfs:comment "官方 skills/env-vars 文档：覆盖展示给 Skill 工具的技能元数据字符预算；预算按上下文窗口 1% 动态缩放，回落值 8000 字符；旧名保留向后兼容。" ;
+    cc:attribute_concept "SLASH_COMMAND_TOOL_CHAR_BUDGET 技能元数据字符预算覆盖环境变量" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/skills.md" .
 
 cc:env_startup_failure_results a cc:Capability ;
     rdfs:label "CLAUDE_CODE_STARTUP_FAILURE_RESULTS" ;
@@ -36791,6 +36818,15 @@ cc:entry_2_1_332_windows_company_pc_startup_stability a cc:Capability ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:env_anthropic_small_fast_model a cc:ModelService ;
+    rdfs:label "ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量" ;
+    rdfs:comment "官方 env-vars 文档：[DEPRECATED] 指定后台任务所用 Haiku 级模型名称；与 ANTHROPIC_DEFAULT_HAIKU_MODEL 体系区分，弃用状态按官方标注，不推断替代内部路由。" ;
+    cc:attribute_concept "ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_goal_haiku_model_global_background_use ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_auto_background_tasks a cc:Capability ;
     rdfs:label "CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关" ;
     rdfs:comment "非交互模式下 MCP 服务器调用等待结果时默认转入后台，避免一次性运行在结果到达前结束；置 1 为相关后台任务行为开关。等待开放中的 elicitation 对话框期间调用不被后台化。" ;
@@ -36841,6 +36877,14 @@ cc:env_disable_background_tasks a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sa_fork_mode ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:env_disable_mcp_tasks a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关" ;
+    rdfs:comment "官方 changelog：置 1 关闭 MCP 任务（在 Bedrock、Vertex、Foundry、LLM 网关等场景下与遥测开关并列）。边界：只关闭 MCP 任务调度，不卸载已配置的 MCP 服务器。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:tool_web ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_disable_session_scoped_cron a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_CRON: disable session-scoped scheduled tasks and firing CronCreate tasks" ;
@@ -36943,15 +36987,6 @@ cc:env_mcp_server_url a cc:Protocol ;
     cc:attribute_concept "CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/mcp.md" .
-
-cc:env_mcp_tool_idle_timeout a cc:Capability ;
-    rdfs:label "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT: idle-no-progress abort window for MCP tool calls" ;
-    rdfs:comment "Official env-vars documentation: an MCP tool call aborts after this idle timeout if the server sends no response and no progress notification. It overrides per-transport idle defaults; zero disables the check, values below 1000 are raised to one second, and the effective overall MCP_TOOL_TIMEOUT caps it. It does not apply to IDE servers or SDK in-process servers. Requires Claude Code v2.1.187 or later." ;
-    cc:attribute_area "mcp-tool-call-idle-timeout" ;
-    cc:attribute_exclusions "['IDE servers', 'SDK in-process servers']" ;
-    cc:attribute_variable "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_powershell_respect_execution_policy a cc:Capability ;
     rdfs:label "CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关" ;
@@ -40722,6 +40757,16 @@ cc:doc_gateway_subscription_separate_configuration_boundary a cc:SecurityBoundar
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/gateways.md" .
 
+cc:doc_goal_haiku_model_global_background_use a cc:Capability ;
+    rdfs:label "ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks" ;
+    rdfs:comment "Official goal documentation warns that ANTHROPIC_DEFAULT_HAIKU_MODEL is not scoped only to /goal evaluation: Claude Code reads it everywhere the small fast model is used, including the haiku alias resolution, session title generation and other background tasks." ;
+    cc:attribute_area "goal-haiku-model-scope" ;
+    cc:attribute_environment_variable "ANTHROPIC_DEFAULT_HAIKU_MODEL" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:doc_goal_evaluator_verdicts ;
+    cc:source "https://code.claude.com/docs/en/goal.md" .
+
 cc:doc_headless_sigterm_exit a cc:Session ;
     rdfs:label "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks" ;
     rdfs:comment "Official headless docs: SIGTERM stops a claude -p run with exit code 143, leaves the in-progress turn unfinished with no recorded result, terminates still-running Bash process trees, then runs SessionEnd hooks and exits. No new tool call, model request, or non-SessionEnd hook starts during exit. Use SIGINT or the Agent SDK interrupt() to end the turn instead; resume keeps the interrupted turn by default unless CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1 continues it." ;
@@ -41221,6 +41266,15 @@ cc:entry_2_1_332_usage_limit_already_reset_remote_ide_sdk_report a cc:Session ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:chan_remote_control ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_mcp_tool_idle_timeout a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT: idle-no-progress abort window for MCP tool calls" ;
+    rdfs:comment "Official env-vars documentation: an MCP tool call aborts after this idle timeout if the server sends no response and no progress notification. It overrides per-transport idle defaults; zero disables the check, values below 1000 are raised to one second, and the effective overall MCP_TOOL_TIMEOUT caps it. It does not apply to IDE servers or SDK in-process servers. Requires Claude Code v2.1.187 or later." ;
+    cc:attribute_area "mcp-tool-call-idle-timeout" ;
+    cc:attribute_exclusions "['IDE servers', 'SDK in-process servers']" ;
+    cc:attribute_variable "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_process_wrapper_corporate_launcher a cc:SecurityBoundary ;
     rdfs:label "CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀" ;
@@ -46704,6 +46758,8 @@ cc:ModelService a owl:Class ;
         cc:entry_2_1_332_unavailable_model_fallback_selection_rule,
         cc:entry_2_1_332_upgrade_offer_omitted_model_admin_available_list,
         cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard,
+        cc:env_anthropic_small_fast_model,
+        cc:env_anthropic_small_fast_model_aws_region,
         cc:env_enable_gateway_model_discovery,
         cc:env_skip_fast_mode_org_check,
         cc:env_use_gateway_regression,
@@ -48192,6 +48248,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:entry_gateway_store_postgres_connect_timeout,
         cc:env_api_force_idle_timeout,
         cc:env_cert_store_trust,
+        cc:env_enable_claudeai_mcp_servers,
         cc:env_gateway_proxy_is_egress_boundary,
         cc:env_process_wrapper_corporate_launcher,
         cc:env_safe_mode_troubleshooting_scope,
@@ -49550,6 +49607,7 @@ cc:Capability a owl:Class ;
         cc:env_bs_as_ctrl_backspace,
         cc:env_checkpoint_disable_file_checkpointing,
         cc:env_claude_code_auto_compact_window,
+        cc:env_claude_code_disable_alternate_screen,
         cc:env_claude_code_max_context_tokens,
         cc:env_claude_code_remote,
         cc:env_claude_code_shell,
@@ -49645,6 +49703,7 @@ cc:Capability a owl:Class ;
         cc:env_mcp_allowlist_environment,
         cc:env_mcp_auto_background_ms,
         cc:env_mcp_disable_task_background,
+        cc:env_mcp_max_output_tokens,
         cc:env_mcp_tool_idle_timeout,
         cc:env_memory_stores,
         cc:env_model_alias_picker_option,
@@ -49693,6 +49752,7 @@ cc:Capability a owl:Class ;
         cc:env_skip_mantle_auth,
         cc:env_skip_model_access_memory,
         cc:env_skip_vertex_auth,
+        cc:env_slash_command_tool_char_budget,
         cc:env_startup_failure_results,
         cc:env_stream_first_byte_timeout_ms,
         cc:env_strict_inline_shell_rm_prompt,

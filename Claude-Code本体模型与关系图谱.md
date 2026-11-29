@@ -4697,6 +4697,12 @@
 | model_openai_audio_transcription | 模型与托管服务 | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | proprietary-cloud-model-service | 语音转文本模型族：新一代 gpt-4o-transcribe 与 gpt-4o-mini-transcribe 在词错率、语言识别与口音/噪声鲁棒性上优于原 Whisper；legacy whisper-1 经 transcriptions 与 translations 端点调用，不支持流式转写；持续输入音频流转写由 Realtime 转写模型承担。模型服务与开放分发的 Whisper 开源代码仓库分开标注。 |
 | model_openai_audio_tts | 模型与托管服务 | OpenAI Text-to-Speech Model（gpt-4o-mini-tts） | proprietary-cloud-model-service | 文本转语音模型 gpt-4o-mini-tts，经 speech（/v1/audio/speech）端点合成语音；开发者可通过指令控制说话方式（语气、风格），输出仅限人工预设音色并受平台监控。属托管音频模型服务，与 Realtime API 实时语音模型族区分。 |
 | product_openai_custom_gpts | 产品/运行形态 | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | mixed-product-verify-official-terms | 自定义 GPT 是为特定目的配置的 ChatGPT 版本，组合指令、知识文件、可选工具能力与外部应用/动作；GPT 不使用已保存记忆、自定义指令或历史对话，每轮对话从零开始。官方 Help Center 记录其停用计划：受影响 Enterprise 工作区新建 GPT 已于 2026-10-26 停止（FedRAMP 除外），标准退役日 2026-12-11，FedRAMP 及获批延期工作区为 2027-02-28；工作流计划迁移到 Plugins。 |
+| env_mcp_max_output_tokens | 核心能力 | MAX_MCP_OUTPUT_TOKENS MCP 工具响应输出 token 上限环境变量 | official-doc-derived | 官方 env-vars/MCP 文档：限制 MCP 工具响应最大 token 数（默认 25000）；输出超过 10000 token 时显示警告；声明 anthropic/maxResultSizeChars 的工具按其字符限额取值。只记录输出预算边界，不推断内部截断实现。 |
+| env_slash_command_tool_char_budget | 核心能力 | SLASH_COMMAND_TOOL_CHAR_BUDGET 技能元数据字符预算覆盖环境变量 | official-doc-derived | 官方 skills/env-vars 文档：覆盖展示给 Skill 工具的技能元数据字符预算；预算按上下文窗口 1% 动态缩放，回落值 8000 字符；旧名保留向后兼容。 |
+| env_enable_claudeai_mcp_servers | 安全与许可边界 | ENABLE_CLAUDEAI_MCP_SERVERS claude.ai MCP 服务器拉取开关 | official-doc-derived | 官方 MCP/settings 文档：登录用户默认拉取 claude.ai MCP 服务器；置 false 可停止。按项目或组织禁用应使用 disableClaudeAiConnectors 等托管设置；开关与连接器授权边界分开标注。 |
+| env_claude_code_disable_alternate_screen | 核心能力 | CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器 | official-doc-derived | 官方 env-vars 文档：置 1 关闭全屏渲染并使用经典主屏渲染器，对话留在终端原生回滚缓冲区，便于 Cmd+F 与 tmux 复制；优先级高于 CLAUDE_CODE_NO_FLICKER 与 tui 设置；不适用于 agent view 打开的后台会话。 |
+| env_anthropic_small_fast_model | 模型与托管服务 | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 | official-doc-derived | 官方 env-vars 文档：[DEPRECATED] 指定后台任务所用 Haiku 级模型名称；与 ANTHROPIC_DEFAULT_HAIKU_MODEL 体系区分，弃用状态按官方标注，不推断替代内部路由。 |
+| env_anthropic_small_fast_model_aws_region | 模型与托管服务 | ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量 | official-doc-derived | 官方 env-vars 文档：在 Amazon Bedrock 或 Bedrock Mantle 上覆盖 Haiku 级模型的 AWS 区域；仅当 ANTHROPIC_DEFAULT_HAIKU_MODEL 或已弃用的 ANTHROPIC_SMALL_FAST_MODEL 同时设置时生效，否则 Bedrock 使用自身区域解析。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14123,6 +14129,12 @@
 | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | 集成 | OpenAI Realtime API（实时语音 WebSocket/WebRTC） | 持续音频流转写与 Realtime API 实时语音能力衔接 |
 | OpenAI | offers | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | OpenAI 在 ChatGPT 内提供自定义 GPT 产品形态 |
 | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | 集成 | ChatGPT 消费级应用（Web / 桌面 / 移动） | 自定义 GPT 运行于 ChatGPT 消费级应用通道 |
+| MAX_MCP_OUTPUT_TOKENS MCP 工具响应输出 token 上限环境变量 | 集成 | CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT: idle-no-progress abort window for MCP tool calls |  |
+| SLASH_COMMAND_TOOL_CHAR_BUDGET 技能元数据字符预算覆盖环境变量 | 集成 | 可复用技能工作流 |  |
+| ENABLE_CLAUDEAI_MCP_SERVERS claude.ai MCP 服务器拉取开关 | 受边界约束 | CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关 |  |
+| CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器 | 集成 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
+| ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 | 集成 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
+| ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量 | 集成 | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
