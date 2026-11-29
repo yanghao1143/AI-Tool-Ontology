@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3298** 个实例、**5562** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3300** 个实例、**5564** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3007,6 +3007,8 @@
 | entry_2_1_332_workflow_subagents_stalled_restart_original_prompt_fix | Workflow subagents no longer restart from original prompt when connection stalls mid-response | official-document-derived-entry | 修复 Workflow 工具子代理在响应中途连接停滞数分钟时，被从原始提示重新启动的问题。 |
 | entry_2_1_332_feedback_draft_not_now_separate_rows_layout | Terminal /feedback drafts open on Not now; separate rows send report alone or with transcript | official-public-docs-derived | 2.1.332 changelog: /feedback drafts in the terminal open on Not now, above separate rows to send the report alone or with the transcript. |
 | doc_plugin_init_scaffold_command | `claude plugin init <name>` (alias `new`): scaffold a plugin under ~/.claude/skills/<name>/ with optional component starters | official-public-docs-derived | 插件脚手架命令：在 ~/.claude/skills/<name>/ 创建新插件，`new` 为 `init` 别名；`--with` 可带 skills、agents、hooks、mcp、lsp、output-style、channel 起始文件；`--force` 覆盖已有 .claude-plugin/；命令没有其他位置标志；受托管设置对 skills 目录插件的阻断策略约束。 |
+| fix_notebook_edit_cell_type_invalid_save | NotebookEdit refuses invalid save when a cell type changes | official-public-documentation-entry | 2.1.332 修复：NotebookEdit 在编辑导致单元格类型改变时不再保存无效 notebook；把带附件的单元格转成代码单元格的动作被拒绝。 |
+| fix_at_mentioned_text_file_over_read_limit | @-mentioned text file over read limit reports size and read path | official-public-documentation-entry | 2.1.332 修复：带扩展名的 @提及文本文件即使前 2,000 行已超过读取上限，也不再被静默丢弃；模型会被告知文件大小以及如何读取它。 |
 
 ## 关系清单
 
@@ -8574,6 +8576,8 @@
 | Cloud network secret: API key/token stored on a cloud environment; agent proxy attaches it to listed-host requests after leaving the session VM; absent on self-hosted; GitHub requests authenticated by the GitHub proxy; values not viewable after save | 集成 | Cloud GitHub credentials stay encrypted server-side and are not placed in the session VM | 网络密钥附加边界与 GitHub 代理凭证边界同属云环境凭证隔离，挂到既有凭证边界锚点。 |
 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 默认环境与共享环境配置类型挂到云会话锚点。 |
 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | 集成 | Status line shell script receives JSON session data on stdin and prints displayed output | 状态行 stdin JSON 可用字段集合挂到脚本输入锚点。 |
+| NotebookEdit refuses invalid save when a cell type changes | 集成 | NotebookEdit Jupyter 单元格编辑工具 | NotebookEdit 单元格类型守卫挂到 NotebookEdit 工具锚点。 |
+| @-mentioned text file over read limit reports size and read path | 集成 | NotebookEdit Jupyter 单元格编辑工具 | @提及文本文件读取上限提示与文件读取工具能力衔接。 |
 
 ## 边界规则
 
