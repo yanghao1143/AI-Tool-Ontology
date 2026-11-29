@@ -1993,6 +1993,16 @@ cc:doc_action_beta_migration_direct_prompt_field a cc:CIIntegration ;
     cc:rel_depends_on cc:doc_action_beta_to_v1_upgrade ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
+cc:doc_action_claude_args_cli_option_passthrough a cc:CIIntegration ;
+    rdfs:label "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools" ;
+    rdfs:comment "The Action forwards the claude_args line to the Claude Code CLI. Common forwarded arguments limit conversation turns (--max-turns), select the model (--model), point to an MCP configuration file (--mcp-config), and list allowed tools (--allowedTools or --allowed-tools). Boundary: argument passthrough does not change repository write permissions or approval policy." ;
+    cc:attribute_area "github-actions" ;
+    cc:attribute_source_track "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:ci_action_params ;
+    cc:source "https://code.claude.com/docs/en/github-actions" .
+
 cc:doc_action_cloud_provider_oidc_inputs a cc:CIIntegration ;
     rdfs:label "GitHub Action provider inputs use_bedrock / use_vertex / use_foundry; OIDC short-lived credentials, no long-lived cloud secret in the repository" ;
     rdfs:comment "Official GitHub Actions cloud-provider reference: to route inference through the caller's cloud account, the Action provider input selects use_bedrock: true, use_vertex: true, or use_foundry: true. The workflow authenticates with the GitHub-issued OIDC token, so no long-lived cloud credential is stored in the repository. AWS trusts a GitHub OIDC provider at https://token.actions.githubusercontent.com with audience sts.amazonaws.com; GCP uses a Workload Identity Pool with a GitHub OIDC provider and a repository attribute condition; Azure uses an Entra application with a federated credential for the repository. The workflow needs the id-token: write permission to issue the OIDC token. The entry records the documented input and trust-federation boundary only." ;
@@ -2003,6 +2013,16 @@ cc:doc_action_cloud_provider_oidc_inputs a cc:CIIntegration ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:ci_action_params ;
     cc:source "https://code.claude.com/docs/en/github-actions-cloud-providers.md" .
+
+cc:doc_action_default_github_token_commit_trigger_boundary a cc:SecurityBoundary ;
+    rdfs:label "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required" ;
+    rdfs:comment "GitHub does not start workflows for commits authored with the default GITHUB_TOKEN. If the Action passes github_token: ${{ secrets.GITHUB_TOKEN }}, pushes or commits produced by Claude may not trigger the expected CI workflow. Boundary: this is a workflow delivery and trigger-token configuration constraint; it does not alter repository write permissions, tool execution approval, or model access." ;
+    cc:attribute_area "github-actions" ;
+    cc:attribute_source_track "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:claude_code_action ;
+    cc:source "https://code.claude.com/docs/en/github-actions" .
 
 cc:doc_action_examples_directory a cc:RepositoryArtifact ;
     rdfs:label "Action 官方 examples 工作流目录" ;
@@ -2034,14 +2054,14 @@ cc:doc_action_oidc_id_token_write_permission a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
-cc:doc_action_organization_rollout_secret_scope a cc:CIIntegration ;
-    rdfs:label "Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow" ;
-    rdfs:comment "Official organization setup: install the Claude GitHub App once at organization level for all or selected repositories; store the authentication secret as an organization-level Actions secret so each repository does not need its own copy; add the workflow file to each eligible repository or define one reusable workflow that repositories call. A shared repository secret uses a Console API key rather than an OAuth token." ;
+cc:doc_action_repo_skill_checkout_order a cc:PluginSkill ;
+    rdfs:label "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs" ;
+    rdfs:comment "For a skill stored in the repository .claude/skills directory, run actions/checkout before the anthropics/claude-code-action step so the skill files are present when the Action starts. A skill packaged in a plugin is installed through the plugin_marketplaces and plugins inputs and referenced by its namespaced name. Boundary: entry ordering and input wiring only; this does not grant skill execution authority beyond the configured permissions." ;
     cc:attribute_area "github-actions" ;
-    cc:attribute_deployment_scope "organization" ;
+    cc:attribute_source_track "official-doc" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_action ;
+    cc:rel_integrates_with cc:doc_action_skill_prompt_invocation ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
 cc:doc_action_scheduled_workflow_default_branch_activity_boundary a cc:SecurityBoundary ;
@@ -2096,6 +2116,16 @@ cc:doc_action_troubleshooting_not_responding a cc:CIIntegration ;
     cc:licenseStatus "unlicensed-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_action ;
+    cc:source "https://code.claude.com/docs/en/github-actions" .
+
+cc:doc_action_uninstall_workflow_secret_app_removal_sequence a cc:SecurityBoundary ;
+    rdfs:label "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App" ;
+    rdfs:comment "To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded." ;
+    cc:attribute_area "github-actions" ;
+    cc:attribute_source_track "official-doc" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_action_organization_rollout_secret_scope ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
 cc:doc_admin_builtin_guard_sec_default a cc:SecurityBoundary ;
@@ -33502,15 +33532,6 @@ cc:agent_sdk_agentscope a cc:AgentSDK ;
     cc:source "https://agentscope.io/",
         "https://help.aliyun.com/en/cs/user-guide/use-agentscope-to-quickly-build-ai-agent-in-acs-cluster" .
 
-cc:agent_sdk_openai_runner a cc:Capability ;
-    rdfs:label "Agents SDK · Runner（代理运行编排器）" ;
-    rdfs:comment "Runner 从起始 Agent 执行代理循环：调用输入、生成最终输出即终止；遇到交接则切换到新 Agent；否则执行工具调用并回到循环。支持上下文、max_turns、RunHooks、RunConfig、错误处理器、session、conversation_id 与 previous_response_id。" ;
-    cc:attribute_framework "OpenAI Agents SDK" ;
-    cc:attribute_runtime_loop "agent -> final output / handoff / tool call" ;
-    cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/",
-        "https://openai.github.io/openai-agents-python/ref/run/" .
-
 cc:agent_type_allowlist a cc:PermissionMode ;
     rdfs:label "Agent(agent_type) 子代理类型白名单" ;
     rdfs:comment "限制可派生子代理类型的工具配置语法；未列入白名单的类型请求会失败。" ;
@@ -33624,11 +33645,13 @@ cc:api_openai_responses a cc:APISurface ;
     rdfs:comment "Responses API 是面向代理、工具调用与服务端响应编排的 REST 接入面：以输入项/输出项组织请求与结果，可通过 conversationId 复用服务端对话资源，或通过 previousResponseId 沿响应链续接；函数工具、内置工具与结构化输出在该接入面下编排。Responses 与 Chat Completions 是分开建模的请求格式；API 格式兼容不等于同服务条款、同许可证或官方认证。" ;
     cc:attribute_endpoint "/v1/responses" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_exposes "" ;
     cc:note_integrates_with "Responses API 使用 Responses 请求格式",
         "Responses API 可挂接服务端 conversationId 对话资源",
         "Responses API 可沿 previousResponseId 续接响应链",
         "Responses API 支持 Strict JSON Schema 结构化输出",
         "Responses API 编排函数工具与 Tool Calling" ;
+    cc:rel_exposes cc:tool_openai_tool_search ;
     cc:rel_integrates_with cc:cap_openai_function_calling,
         cc:cap_openai_structured_outputs,
         cc:proto_openai_responses,
@@ -33750,6 +33773,19 @@ cc:cap_gemini_token_caching a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/token-caching.html" .
 
+cc:cap_openai_agents_results a cc:Capability ;
+    rdfs:label "Agents SDK · Results（运行结果、回放项与中断状态）" ;
+    rdfs:comment "Runner.run 与 run_sync 返回 RunResult，run_streamed 返回 RunResultStreaming；二者继承 RunResultBase，暴露 final_output、new_items、last_agent、raw_responses、to_state() 等共享表面，流式结果另提供 stream_events、current_agent、is_complete 与 cancel；new_items 携带代理、工具、移交与审批元数据，interruptions 保存待审批与可恢复快照。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:attribute_result_types "['RunResult', 'RunResultStreaming', 'RunResultBase']" ;
+    cc:attribute_surfaces "['final_output', 'new_items', 'last_agent', 'raw_responses', 'to_state', 'interruptions', 'to_input_list']" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:agent_sdk_openai_runner ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/results/" .
+
 cc:cap_openai_agents_streaming a cc:Capability ;
     rdfs:label "Agents SDK · Streaming（流式中间输出）" ;
     rdfs:comment "Streaming 能力向响应式 UI 推送中间工具使用与 LLM 响应；Runner 按同步、异步或批量方式执行并产出流事件。" ;
@@ -33757,13 +33793,6 @@ cc:cap_openai_agents_streaming a cc:Capability ;
     cc:attribute_region "international" ;
     cc:licenseStatus "apache-2.0-verify-package-metadata" ;
     cc:source "https://openai.github.io/openai-agents-python/llms.txt" .
-
-cc:cap_openai_function_tools a cc:Tool ;
-    rdfs:label "Agents SDK · Function Tools（函数工具与 Schema 校验）" ;
-    rdfs:comment "Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。" ;
-    cc:attribute_framework "OpenAI Agents SDK" ;
-    cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/tools/" .
 
 cc:cap_openai_guardrails a cc:Capability ;
     rdfs:label "Agents SDK · Guardrails（输入/输出护栏）" ;
@@ -33793,6 +33822,8 @@ cc:cap_openai_realtime_agents a cc:Capability ;
     cc:attribute_belongs_to "OpenAI Agents SDK" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:proto_openai_realtime_transport ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/realtime/guide/" .
 
@@ -34101,13 +34132,14 @@ cc:doc_action_beta_to_v1_upgrade a cc:CIIntegration ;
         cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
-cc:doc_action_skill_prompt_invocation a cc:Skill ;
-    rdfs:label "Action prompt 输入调用仓库或插件 Skill" ;
-    rdfs:comment "Action 的 prompt 输入既接受纯文本，也接受 Skill 调用；仓库 .claude/skills 技能需在 Action 步骤前运行 actions/checkout，打包插件技能需先安装对应插件市场与插件。" ;
-    cc:attribute_anchor "ci_action_params" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
+cc:doc_action_organization_rollout_secret_scope a cc:CIIntegration ;
+    rdfs:label "Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow" ;
+    rdfs:comment "Official organization setup: install the Claude GitHub App once at organization level for all or selected repositories; store the authentication secret as an organization-level Actions secret so each repository does not need its own copy; add the workflow file to each eligible repository or define one reusable workflow that repositories call. A shared repository secret uses a Console API key rather than an OAuth token." ;
+    cc:attribute_area "github-actions" ;
+    cc:attribute_deployment_scope "organization" ;
+    cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:ci_action_params ;
+    cc:rel_integrates_with cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
 cc:doc_advisor_advisor_model_source_precedence a cc:Capability ;
@@ -42086,6 +42118,15 @@ cc:agent_adk_session_service a cc:AgentSDK ;
     cc:rel_depends_on cc:agent_google_adk ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
+cc:agent_sdk_openai_runner a cc:Capability ;
+    rdfs:label "Agents SDK · Runner（代理运行编排器）" ;
+    rdfs:comment "Runner 从起始 Agent 执行代理循环：调用输入、生成最终输出即终止；遇到交接则切换到新 Agent；否则执行工具调用并回到循环。支持上下文、max_turns、RunHooks、RunConfig、错误处理器、session、conversation_id 与 previous_response_id。" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:attribute_runtime_loop "agent -> final output / handoff / tool call" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/ref/run/" .
+
 cc:api_dashscope_native_http a cc:APISurface ;
     rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
     rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
@@ -42173,6 +42214,13 @@ cc:bp_context_all a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_compaction_reinject .
+
+cc:cap_openai_function_tools a cc:Tool ;
+    rdfs:label "Agents SDK · Function Tools（函数工具与 Schema 校验）" ;
+    rdfs:comment "Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/tools/" .
 
 cc:cap_openai_vector_stores a cc:Capability ;
     rdfs:label "OpenAI Vector Stores（托管向量知识库与文件分块检索能力）" ;
@@ -42320,6 +42368,15 @@ cc:cmd_install_github_app a cc:CIIntegration ;
     cc:rel_depends_on cc:doc_github_app_shared_permissions ;
     cc:rel_integrates_with cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/commands.md" .
+
+cc:doc_action_skill_prompt_invocation a cc:Skill ;
+    rdfs:label "Action prompt 输入调用仓库或插件 Skill" ;
+    rdfs:comment "Action 的 prompt 输入既接受纯文本，也接受 Skill 调用；仓库 .claude/skills 技能需在 Action 步骤前运行 actions/checkout，打包插件技能需先安装对应插件市场与插件。" ;
+    cc:attribute_anchor "ci_action_params" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:ci_action_params ;
+    cc:source "https://code.claude.com/docs/en/github-actions" .
 
 cc:doc_advisor_model_pairing a cc:Capability ;
     rdfs:label "Advisor common main/advisor model pairings" ;
@@ -43646,7 +43703,8 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
-    cc:note_connects_via "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
+    cc:note_connects_via "",
+        "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
     cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
         "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
         "TypeScript/JavaScript Agents SDK 官方仓库" ;
@@ -43665,11 +43723,13 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         "Runner 可挂接 conversationId 服务端对话状态。",
         "SDK 内置 MCP 工具调用集成" ;
     cc:rel_bundles cc:product_openai_sandbox_agents ;
-    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_connects_via cc:mcp_protocol,
+        cc:proto_openai_realtime_transport ;
     cc:rel_documented_by cc:repo_openai_agents_js,
         cc:repo_openai_agents_python,
         cc:repo_openai_cookbook ;
     cc:rel_exposes cc:agent_sdk_openai_runner,
+        cc:cap_openai_agents_results,
         cc:cap_openai_agents_streaming,
         cc:cap_openai_function_calling,
         cc:cap_openai_function_tools,
@@ -43683,6 +43743,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:tool_openai_code_interpreter,
         cc:tool_openai_computer_use,
         cc:tool_openai_file_search,
+        cc:tool_openai_tool_search,
         cc:tool_openai_web_search ;
     cc:rel_integrates_with cc:session_openai_conversation_id,
         cc:session_openai_previous_response_id,
@@ -43706,6 +43767,16 @@ cc:product_openai_cli a cc:Product ;
     cc:source "https://github.com/openai/openai-cli",
         "https://github.com/openai/openai-cli/blob/main/docs/cli-reference.md",
         "https://platform.openai.com/docs/introduction" .
+
+cc:proto_openai_realtime_transport a cc:Protocol ;
+    rdfs:label "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）" ;
+    rdfs:comment "Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。" ;
+    cc:attribute_boundary "Browser WebRTC is outside the Python Agents SDK transport scope." ;
+    cc:attribute_region "international" ;
+    cc:attribute_transport "['server-side WebSocket', 'SIP attach']" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:source "https://openai.github.io/openai-agents-python/realtime/guide/",
+        "https://openai.github.io/openai-agents-python/realtime/transport/" .
 
 cc:repo_agentscope_github a cc:RepositoryArtifact ;
     rdfs:label "agentscope-ai/agentscope Official GitHub Repository" ;
@@ -44078,6 +44149,17 @@ cc:tool_openai_file_search a cc:Tool ;
     cc:rel_integrates_with cc:cap_openai_vector_stores,
         cc:proto_openai_responses ;
     cc:source "https://help.openai.com/en/articles/8550641-assistants-api-v2-faq",
+        "https://openai.github.io/openai-agents-python/tools/" .
+
+cc:tool_openai_tool_search a cc:Tool ;
+    rdfs:label "Responses Tool Search（按需检索并加载工具目录）" ;
+    rdfs:comment "工具目录较大时，模型发起工具检索请求，匹配工具按需加载；Results 层以 ToolSearchCallItem 记录检索请求、ToolSearchOutputItem 记录加载结果，并与 Function Calling 及 MCP 工具目录衔接。" ;
+    cc:attribute_hosted_by "OpenAI Responses API" ;
+    cc:attribute_tool_type "tool search" ;
+    cc:licenseStatus "official-hosted-api-tool" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_openai_function_tools ;
+    cc:source "https://openai.github.io/openai-agents-python/results/",
         "https://openai.github.io/openai-agents-python/tools/" .
 
 cc:tool_repl a cc:Tool ;
@@ -45838,13 +45920,6 @@ cc:wf_codebase_overview a cc:Skill ;
     cc:rel_delegates_to cc:sa_explore ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
 
-cc:ci_action_params a cc:CIIntegration ;
-    rdfs:label "Action 常用输入参数集" ;
-    rdfs:comment "prompt、claude_args、anthropic_api_key、claude_code_oauth_token、github_token、plugin_marketplaces、plugins、settings、trigger_phrase、use_bedrock/use_vertex/use_foundry" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:agent_sdk_typescript .
-
 cc:doc_agent_view_shell_dispatch a cc:Capability ;
     rdfs:label "从 Shell 派发代理会话（Dispatch from shell）" ;
     rdfs:comment "官方支持从 shell 命令派发新的后台代理会话；派发后的会话进入代理视图或后台会话列表管理。" ;
@@ -46098,6 +46173,13 @@ cc:bp_code_review_subagent a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:sa_general .
+
+cc:ci_action_params a cc:CIIntegration ;
+    rdfs:label "Action 常用输入参数集" ;
+    rdfs:comment "prompt、claude_args、anthropic_api_key、claude_code_oauth_token、github_token、plugin_marketplaces、plugins、settings、trigger_phrase、use_bedrock/use_vertex/use_foundry" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:agent_sdk_typescript .
 
 cc:cli_cmd_agents_view a cc:Capability ;
     rdfs:label "claude agents 代理视图（后台会话监控与派发）" ;
@@ -47637,11 +47719,31 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
 
+cc:cap_mcp_tools a cc:Capability ;
+    rdfs:label "MCP 外部工具与上下文接入" ;
+    rdfs:comment "通过 MCP 连接数据源、工单、聊天工具和自定义内部工具。" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:doc_mcp_automatic_reconnection_backoff,
+        cc:doc_mcp_server_scope_hierarchy_precedence ;
+    cc:rel_integrates_with cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
+        cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log .
+
+cc:tool_task a cc:Tool ;
+    rdfs:label "Task 任务清单工具组" ;
+    rdfs:comment "TaskCreate/Get/List/Update 管理任务列表；TodoWrite 默认禁用，可经环境变量恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
+        cc:tool_agent_message .
+
 cc:PluginSkill a owl:Class ;
     rdfs:label "PluginSkill" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
         cc:cmd_plugin_authoring,
         cc:doc_action_best_practice_project_standards_claude_md,
+        cc:doc_action_repo_skill_checkout_order,
         cc:doc_mods_interface_gallery,
         cc:doc_plugin_component_default_folder_manifest_key_label,
         cc:doc_plugin_theme_and_output_style_components,
@@ -47666,16 +47768,14 @@ cc:PluginSkill a owl:Class ;
         cc:plugin_subagent,
         cc:skill_mcp_server_unsupported_local_features .
 
-cc:cap_mcp_tools a cc:Capability ;
-    rdfs:label "MCP 外部工具与上下文接入" ;
-    rdfs:comment "通过 MCP 连接数据源、工单、聊天工具和自定义内部工具。" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:doc_mcp_automatic_reconnection_backoff,
-        cc:doc_mcp_server_scope_hierarchy_precedence ;
-    cc:rel_integrates_with cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
-        cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log .
+cc:bg_session a cc:Session ;
+    rdfs:label "Background session 后台会话" ;
+    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
+    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
+    cc:attribute_related_docs "background sessions" ;
+    cc:attribute_surface "terminal/IDE/desktop/web" ;
+    cc:licenseStatus "public-product-runtime-concept" ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
@@ -47698,23 +47798,6 @@ cc:claude_code_action a cc:CIIntegration ;
         cc:repo_claude_code ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
-
-cc:tool_task a cc:Tool ;
-    rdfs:label "Task 任务清单工具组" ;
-    rdfs:comment "TaskCreate/Get/List/Update 管理任务列表；TodoWrite 默认禁用，可经环境变量恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
-        cc:tool_agent_message .
-
-cc:bg_session a cc:Session ;
-    rdfs:label "Background session 后台会话" ;
-    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
-    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
-    cc:attribute_related_docs "background sessions" ;
-    cc:attribute_surface "terminal/IDE/desktop/web" ;
-    cc:licenseStatus "public-product-runtime-concept" ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:hook_pre_tool_use a cc:HookEvent ;
     rdfs:label "PreToolUse" ;
@@ -48427,6 +48510,7 @@ cc:Protocol a owl:Class ;
         cc:mcp_transport_stdio,
         cc:mcp_type_sdk_host,
         cc:proto_a2a,
+        cc:proto_openai_realtime_transport,
         cc:protocol_acp .
 
 cc:model_service_claude a cc:ModelService ;
@@ -48776,6 +48860,7 @@ cc:CIIntegration a owl:Class ;
         cc:cmd_install_github_app,
         cc:doc_action_beta_migration_direct_prompt_field,
         cc:doc_action_beta_to_v1_upgrade,
+        cc:doc_action_claude_args_cli_option_passthrough,
         cc:doc_action_cloud_provider_oidc_inputs,
         cc:doc_action_mode_detection_boundary,
         cc:doc_action_organization_rollout_secret_scope,
@@ -50330,6 +50415,7 @@ cc:Tool a owl:Class ;
         cc:tool_openai_code_interpreter,
         cc:tool_openai_computer_use,
         cc:tool_openai_file_search,
+        cc:tool_openai_tool_search,
         cc:tool_openai_web_search,
         cc:tool_power_shell,
         cc:tool_powershell,
@@ -50385,9 +50471,11 @@ cc:SecurityBoundary a owl:Class ;
         cc:closed_attestation,
         cc:community_leak_event,
         cc:doc_action_best_practice_credentials,
+        cc:doc_action_default_github_token_commit_trigger_boundary,
         cc:doc_action_oidc_id_token_write_permission,
         cc:doc_action_scheduled_workflow_default_branch_activity_boundary,
         cc:doc_action_troubleshooting_auth_errors,
+        cc:doc_action_uninstall_workflow_secret_app_removal_sequence,
         cc:doc_admin_builtin_guard_sec_default,
         cc:doc_advisor_provider_gateway_main_model_requirements,
         cc:doc_agent_view_launch_flags_carryover,
@@ -51141,6 +51229,7 @@ cc:Capability a owl:Class ;
         cc:cap_multi_file_editing,
         cc:cap_narrow_list_row_ellipsis_wrap,
         cc:cap_nonstreaming_timeout_retries,
+        cc:cap_openai_agents_results,
         cc:cap_openai_agents_streaming,
         cc:cap_openai_function_calling,
         cc:cap_openai_guardrails,

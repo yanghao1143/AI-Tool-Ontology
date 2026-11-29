@@ -67842,6 +67842,132 @@
         "heap_warning_threshold_gb": 2.5,
         "recovery_command": "claude --continue"
       }
+    },
+    {
+      "id": "cap_openai_agents_results",
+      "class": "Capability",
+      "label": "Agents SDK · Results（运行结果、回放项与中断状态）",
+      "license_status": "apache-2.0-verify-package-metadata",
+      "permissions": "RunResult / RunResultStreaming 的输出类型、中断状态与回放字段以 Agents SDK Python 官方文档为准。",
+      "summary": "Runner.run 与 run_sync 返回 RunResult，run_streamed 返回 RunResultStreaming；二者继承 RunResultBase，暴露 final_output、new_items、last_agent、raw_responses、to_state() 等共享表面，流式结果另提供 stream_events、current_agent、is_complete 与 cancel；new_items 携带代理、工具、移交与审批元数据，interruptions 保存待审批与可恢复快照。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/results/",
+        "https://openai.github.io/openai-agents-python/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "result_types": [
+          "RunResult",
+          "RunResultStreaming",
+          "RunResultBase"
+        ],
+        "surfaces": [
+          "final_output",
+          "new_items",
+          "last_agent",
+          "raw_responses",
+          "to_state",
+          "interruptions",
+          "to_input_list"
+        ]
+      }
+    },
+    {
+      "id": "proto_openai_realtime_transport",
+      "class": "Protocol",
+      "label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
+      "license_status": "proprietary-cloud-api-surface",
+      "permissions": "传输拓扑、端点覆盖、呼叫接入与 WebRTC 适用范围以 Realtime API 与 Agents SDK Python 官方文档为准；凭证与配额不记录在本体中。",
+      "summary": "Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/realtime/transport/",
+        "https://openai.github.io/openai-agents-python/realtime/guide/"
+      ],
+      "attributes": {
+        "region": "international",
+        "transport": [
+          "server-side WebSocket",
+          "SIP attach"
+        ],
+        "boundary": "Browser WebRTC is outside the Python Agents SDK transport scope."
+      }
+    },
+    {
+      "id": "tool_openai_tool_search",
+      "class": "Tool",
+      "label": "Responses Tool Search（按需检索并加载工具目录）",
+      "license_status": "official-hosted-api-tool",
+      "permissions": "可检索工具范围、返回数量与模型/平台支持以 Responses API 与 Agents SDK 官方文档为准。",
+      "summary": "工具目录较大时，模型发起工具检索请求，匹配工具按需加载；Results 层以 ToolSearchCallItem 记录检索请求、ToolSearchOutputItem 记录加载结果，并与 Function Calling 及 MCP 工具目录衔接。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/results/",
+        "https://openai.github.io/openai-agents-python/tools/"
+      ],
+      "attributes": {
+        "hosted_by": "OpenAI Responses API",
+        "tool_type": "tool search"
+      }
+    },
+    {
+      "id": "doc_action_default_github_token_commit_trigger_boundary",
+      "class": "SecurityBoundary",
+      "label": "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开文档记录的运行边界；具体授权、触发条件与运行时权限以官方设置和部署环境为准。",
+      "summary": "GitHub does not start workflows for commits authored with the default GITHUB_TOKEN. If the Action passes github_token: ${{ secrets.GITHUB_TOKEN }}, pushes or commits produced by Claude may not trigger the expected CI workflow. Boundary: this is a workflow delivery and trigger-token configuration constraint; it does not alter repository write permissions, tool execution approval, or model access.",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "area": "github-actions",
+        "source_track": "official-doc"
+      }
+    },
+    {
+      "id": "doc_action_repo_skill_checkout_order",
+      "class": "PluginSkill",
+      "label": "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开文档记录的运行边界；具体授权、触发条件与运行时权限以官方设置和部署环境为准。",
+      "summary": "For a skill stored in the repository .claude/skills directory, run actions/checkout before the anthropics/claude-code-action step so the skill files are present when the Action starts. A skill packaged in a plugin is installed through the plugin_marketplaces and plugins inputs and referenced by its namespaced name. Boundary: entry ordering and input wiring only; this does not grant skill execution authority beyond the configured permissions.",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "area": "github-actions",
+        "source_track": "official-doc"
+      }
+    },
+    {
+      "id": "doc_action_claude_args_cli_option_passthrough",
+      "class": "CIIntegration",
+      "label": "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开文档记录的运行边界；具体授权、触发条件与运行时权限以官方设置和部署环境为准。",
+      "summary": "The Action forwards the claude_args line to the Claude Code CLI. Common forwarded arguments limit conversation turns (--max-turns), select the model (--model), point to an MCP configuration file (--mcp-config), and list allowed tools (--allowedTools or --allowed-tools). Boundary: argument passthrough does not change repository write permissions or approval policy.",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "area": "github-actions",
+        "source_track": "official-doc"
+      }
+    },
+    {
+      "id": "doc_action_uninstall_workflow_secret_app_removal_sequence",
+      "class": "SecurityBoundary",
+      "label": "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开文档记录的运行边界；具体授权、触发条件与运行时权限以官方设置和部署环境为准。",
+      "summary": "To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded.",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "area": "github-actions",
+        "source_track": "official-doc"
+      }
     }
   ],
   "relations": [
@@ -155912,6 +156038,141 @@
       "target_id": "doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue",
       "target_label": "高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话",
       "channel_or_note": "resource usage troubleshooting capability"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_results",
+      "target_label": "Agents SDK · Results（运行结果、回放项与中断状态）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_agents_results",
+      "source_label": "Agents SDK · Results（运行结果、回放项与中断状态）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_openai_runner",
+      "target_label": "Agents SDK · Runner（代理运行编排器）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "proto_openai_realtime_transport",
+      "target_label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_realtime_agents",
+      "source_label": "Agents SDK · Realtime Agents（实时语音代理）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "proto_openai_realtime_transport",
+      "target_label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "tool_openai_tool_search",
+      "target_label": "Responses Tool Search（按需检索并加载工具目录）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_openai_tool_search",
+      "source_label": "Responses Tool Search（按需检索并加载工具目录）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_function_tools",
+      "target_label": "Agents SDK · Function Tools（函数工具与 Schema 校验）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "tool_openai_tool_search",
+      "target_label": "Responses Tool Search（按需检索并加载工具目录）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_action_default_github_token_commit_trigger_boundary",
+      "source_label": "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "claude_code_action",
+      "target_label": "anthropics/claude-code-action",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_action_default_github_token_commit_trigger_boundary",
+      "target_label": "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_action_repo_skill_checkout_order",
+      "source_label": "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_action_skill_prompt_invocation",
+      "target_label": "Action prompt 输入调用仓库或插件 Skill",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PluginSkill",
+      "source_label": "class:PluginSkill",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_action_repo_skill_checkout_order",
+      "target_label": "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_action_claude_args_cli_option_passthrough",
+      "source_label": "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ci_action_params",
+      "target_label": "Action 常用输入参数集",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_action_claude_args_cli_option_passthrough",
+      "target_label": "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_action_uninstall_workflow_secret_app_removal_sequence",
+      "source_label": "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_action_organization_rollout_secret_scope",
+      "target_label": "Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_action_uninstall_workflow_secret_app_removal_sequence",
+      "target_label": "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App",
+      "channel_or_note": ""
     }
   ],
   "instance_relations": [
@@ -243982,6 +244243,141 @@
       "target_id": "doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue",
       "target_label": "高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话",
       "channel_or_note": "resource usage troubleshooting capability"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_results",
+      "target_label": "Agents SDK · Results（运行结果、回放项与中断状态）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_agents_results",
+      "source_label": "Agents SDK · Results（运行结果、回放项与中断状态）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_openai_runner",
+      "target_label": "Agents SDK · Runner（代理运行编排器）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "proto_openai_realtime_transport",
+      "target_label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_realtime_agents",
+      "source_label": "Agents SDK · Realtime Agents（实时语音代理）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "proto_openai_realtime_transport",
+      "target_label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "tool_openai_tool_search",
+      "target_label": "Responses Tool Search（按需检索并加载工具目录）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_openai_tool_search",
+      "source_label": "Responses Tool Search（按需检索并加载工具目录）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_function_tools",
+      "target_label": "Agents SDK · Function Tools（函数工具与 Schema 校验）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "tool_openai_tool_search",
+      "target_label": "Responses Tool Search（按需检索并加载工具目录）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_action_default_github_token_commit_trigger_boundary",
+      "source_label": "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "claude_code_action",
+      "target_label": "anthropics/claude-code-action",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_action_default_github_token_commit_trigger_boundary",
+      "target_label": "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_action_repo_skill_checkout_order",
+      "source_label": "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_action_skill_prompt_invocation",
+      "target_label": "Action prompt 输入调用仓库或插件 Skill",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PluginSkill",
+      "source_label": "class:PluginSkill",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_action_repo_skill_checkout_order",
+      "target_label": "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_action_claude_args_cli_option_passthrough",
+      "source_label": "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ci_action_params",
+      "target_label": "Action 常用输入参数集",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_action_claude_args_cli_option_passthrough",
+      "target_label": "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_action_uninstall_workflow_secret_app_removal_sequence",
+      "source_label": "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_action_organization_rollout_secret_scope",
+      "target_label": "Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_action_uninstall_workflow_secret_app_removal_sequence",
+      "target_label": "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App",
+      "channel_or_note": ""
     }
   ],
   "derived_relations": [
@@ -250337,17 +250733,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4895,
-    "relations": 9784,
+    "instances": 4902,
+    "relations": 9799,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9239,
+    "warnings": 9255,
     "duplicate_relations": 0,
     "derived_relations": 523,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9239
+  "reasoner_warning_count": 9255
 }

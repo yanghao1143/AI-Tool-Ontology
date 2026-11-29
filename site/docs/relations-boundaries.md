@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4895** 个实例、**9784** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4902** 个实例、**9799** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -397,6 +397,7 @@
 | entry_2_1_332_mcp_task_handle_id_1024 | MCP 任务句柄 ID 最长支持 1024 字符 | official-document-derived-entry | 服务器任务 ID 超过 128 字符导致 malformed task handle 的问题修复；ID 最长 1024 字符可用。 |
 | entry_2_1_332_remote_control_session_id_restart | Remote Control 进程重启后本地 MCP 服务器不再看到新会话 ID | official-document-derived-entry | Remote Control 会话进程重启后，本地 MCP 服务器不再被分配新的会话 ID。 |
 | entry_2_1_332_mcp_reconnect_disable_all_builtin_off | /mcp reconnect all 与 disable all 不再计入账号未启用的内置服务器 | official-document-derived-entry | 两条命令统计服务器时不再包含账号未开启的内置服务器。 |
+| proto_openai_realtime_transport | Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界） | proprietary-cloud-api-surface | Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。 |
 
 ## 协议 SDK 实现
 
@@ -531,6 +532,7 @@
 | doc_approvals_github_status_check_source_boundary | Approvals GitHub required status-check source: select the Claude app that reported the approval check | official-public-docs-derived | Official Approvals setup documentation: for the default branch and each configured branch, branch protection requires status checks to pass and adds Claude Approvals. The approval check's source is the Claude app that reported it. This entry records the documented status-check source configuration boundary; it does not infer repository review permissions, merge rules, or internal check implementation. |
 | doc_gitlab_ci_mention_trigger_context_collection | GitLab CI/CD @claude 提及触发与上下文收集 | official-doc-derived | GitLab 流水线采用事件驱动编排：监听 Issue、MR 或评审线程中 @claude 提及等所选触发条件；作业随后收集仓库与讨论上下文供代理处理。条目记录公开触发与上下文收集边界，不推断内部消息投递或令牌流程。 |
 | doc_gitlab_ci_provider_deployment_options | GitLab CI/CD 提供商部署选项：Claude API、Bedrock 与 Google Agent Platform | official-doc-derived | GitLab CI/CD 作业提供提供商抽象：可选 Claude API SaaS、Amazon Bedrock IAM 访问（含跨区域选项）或 Google Cloud Agent Platform（Workload Identity Federation）；按数据驻留与采购要求选择。条目只记录公开部署选项，不收录内部凭证交换流程。 |
+| doc_action_claude_args_cli_option_passthrough | Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools | official-public-docs-derived | The Action forwards the claude_args line to the Claude Code CLI. Common forwarded arguments limit conversation turns (--max-turns), select the model (--model), point to an MCP configuration file (--mcp-config), and list allowed tools (--allowedTools or --allowed-tools). Boundary: argument passthrough does not change repository write permissions or approval policy. |
 
 ## 核心能力
 
@@ -2409,6 +2411,7 @@
 | doc_troubleshooting_wsl_crossfs_search_performance_boundary | WSL 跨文件系统搜索性能：盘读惩罚导致匹配偏少，doctor 仍显示 Search OK | official-doc-derived | 在 WSL 跨文件系统工作时，磁盘读取性能惩罚可能使搜索工具返回少于预期的匹配；这种情况下 claude doctor 仍可能把 Search 标记为 OK；可安装平台 ripgrep 并以 USE_BUILTIN_RIPGREP=0 使用系统二进制。 |
 | doc_troubleshooting_integrated_terminal_gpu_renderer_garbling | 编辑器集成终端字符乱码：GPU 渲染器原因，/terminal-setup 关闭 gpuAcceleration | official-doc-derived | VS Code、Cursor 或 Devin Desktop 集成终端出现方框、涂抹或错误字形时，通常由终端 GPU 渲染器引起；在 Claude Code 内运行 /terminal-setup 将 terminal.integrated.gpuAcceleration 设为 off，也可手动设置该编辑器选项。 |
 | doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue | 高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话 | official-doc-derived | 大型代码库可能带来显著资源消耗；排障建议包括定期 /compact、在主要任务之间重启 Claude Code；会话堆内存超过 2.5GB 会出现关键内存用量警告，需重启进程并运行 claude --continue 在新进程恢复对话。 |
+| cap_openai_agents_results | Agents SDK · Results（运行结果、回放项与中断状态） | apache-2.0-verify-package-metadata | Runner.run 与 run_sync 返回 RunResult，run_streamed 返回 RunResultStreaming；二者继承 RunResultBase，暴露 final_output、new_items、last_agent、raw_responses、to_state() 等共享表面，流式结果另提供 stream_events、current_agent、is_complete 与 cancel；new_items 携带代理、工具、移交与审批元数据，interruptions 保存待审批与可恢复快照。 |
 
 ## 安全与许可边界
 
@@ -2754,6 +2757,8 @@
 | doc_hipaa_local_session_data_offboarding_boundary | HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility | official-public-docs-derived | Official HIPAA setup documentation: local-mode Claude Code and Cowork store session data on each developer's computer; securing and deleting that data is the organization's responsibility. Local data spans Claude Code project transcripts and auto memory, Desktop Code tab transcript and data-folder storage, and Cowork local-mode data. The documented purge command removes project transcripts, auto memory, tasks/, debug/, file-history/, history.jsonl and project entries in ~/.claude.json; removing a seat or account deletes nothing on the computer, and /logout does not delete session data, so device-management wiping is the documented offboarding path. This entry records the local data lifecycle boundary only; it does not expand BAA coverage or describe model-service retention. |
 | doc_hipaa_anthropic_credential_subprocess_boundary | HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained | official-public-docs-derived | Official HIPAA setup documentation: when the HIPAA configuration applies, Claude Code removes the credentials it uses to reach Anthropic, such as `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, from the environment of shell commands, hooks, and MCP servers it starts. Cloud-provider and GitHub credentials are not removed, so a command pushing to GitHub or calling another service still works with that developer's access; the Anthropic BAA does not cover data sent to those external services. This entry separates the HIPAA-scoped credential boundary from the general subprocess environment scrub. |
 | doc_troubleshooting_ssh_osc52_clipboard_delivery_boundary | SSH 远程剪贴板 OSC 52 投递边界：终端决定接收，/copy 不确认送达 | official-doc-derived | SSH 远程会话无法在本机运行剪贴板工具；非 tmux 的全屏选择或 /copy 改为通过 OSC 52 转义序列发送，终端是否接收取决于配置：iTerm2 需开启剪贴板访问，macOS Terminal.app 不支持；/copy 消息与字符通知都不证明文本已到达本地剪贴板。 |
+| doc_action_default_github_token_commit_trigger_boundary | Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required | official-public-docs-derived | GitHub does not start workflows for commits authored with the default GITHUB_TOKEN. If the Action passes github_token: ${{ secrets.GITHUB_TOKEN }}, pushes or commits produced by Claude may not trigger the expected CI workflow. Boundary: this is a workflow delivery and trigger-token configuration constraint; it does not alter repository write permissions, tool execution approval, or model access. |
+| doc_action_uninstall_workflow_secret_app_removal_sequence | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App | official-public-docs-derived | To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded. |
 
 ## 模型与托管服务
 
@@ -4479,6 +4484,7 @@
 | tool_gemini_url_context | Gemini API URL Context tool | capability-derived | URL Context 内置工具，抓取指定 URL 的页面内容并据此为回复接地；可与 Google Search、Code Execution 及函数调用在 Structured Outputs 下组合使用。 |
 | tool_adk_prebuilt_search_codeexec | ADK 预置 Search 与 Code Exec 工具 | official-documentation-capability | ADK 工具生态提供预置搜索与代码执行工具；同时支持自定义函数、第三方库接入，以及将其他代理作为工具调用。 |
 | tool_gemini_computer_use | Gemini Computer Use 浏览器/移动/桌面控制工具 | capability-derived | Computer Use 工具用于构建浏览器、移动端与桌面控制代理；模型通过截图观察屏幕并输出鼠标点击、键盘输入等 UI 动作，客户端运行时负责接收并执行这些动作。 |
+| tool_openai_tool_search | Responses Tool Search（按需检索并加载工具目录） | official-hosted-api-tool | 工具目录较大时，模型发起工具检索请求，匹配工具按需加载；Results 层以 ToolSearchCallItem 记录检索请求、ToolSearchOutputItem 记录加载结果，并与 Function Calling 及 MCP 工具目录衔接。 |
 
 ## 关系清单
 
@@ -14268,6 +14274,21 @@
 | class:Capability | 归类为 | WSL 跨文件系统搜索性能：盘读惩罚导致匹配偏少，doctor 仍显示 Search OK | search performance caveat |
 | class:Capability | 归类为 | 编辑器集成终端字符乱码：GPU 渲染器原因，/terminal-setup 关闭 gpuAcceleration | terminal rendering troubleshooting capability |
 | class:Capability | 归类为 | 高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话 | resource usage troubleshooting capability |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Results（运行结果、回放项与中断状态） |  |
+| Agents SDK · Results（运行结果、回放项与中断状态） | 集成 | Agents SDK · Runner（代理运行编排器） |  |
+| OpenAI Agents SDK | 经由协议连通 | Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界） |  |
+| Agents SDK · Realtime Agents（实时语音代理） | 集成 | Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界） |  |
+| OpenAI Agents SDK | 暴露能力 | Responses Tool Search（按需检索并加载工具目录） |  |
+| Responses Tool Search（按需检索并加载工具目录） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） |  |
+| OpenAI Responses API（响应与代理工具调用接入面） | 暴露能力 | Responses Tool Search（按需检索并加载工具目录） |  |
+| Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required | 受边界约束 | anthropics/claude-code-action |  |
+| class:SecurityBoundary | 归类为 | Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required |  |
+| Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs | 集成 | Action prompt 输入调用仓库或插件 Skill |  |
+| class:PluginSkill | 归类为 | Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs |  |
+| Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools | 集成 | Action 常用输入参数集 |  |
+| class:CIIntegration | 归类为 | Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools |  |
+| Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App | 受边界约束 | Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow |  |
+| class:SecurityBoundary | 归类为 | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App |  |
 
 ## 边界规则
 

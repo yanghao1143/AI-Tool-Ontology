@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>4895</strong> 个实例、<strong>9784</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>4902</strong> 个实例、<strong>9799</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -3355,6 +3355,12 @@
 <td>official-document-derived-entry</td>
 <td>两条命令统计服务器时不再包含账号未开启的内置服务器。</td>
 </tr>
+<tr>
+<td>proto_openai_realtime_transport</td>
+<td>Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）</td>
+<td>proprietary-cloud-api-surface</td>
+<td>Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="sdk_1">协议 SDK 实现<a class="headerlink" href="#sdk_1" title="Permanent link">&para;</a></h2>
@@ -4124,6 +4130,12 @@
 <td>GitLab CI/CD 提供商部署选项：Claude API、Bedrock 与 Google Agent Platform</td>
 <td>official-doc-derived</td>
 <td>GitLab CI/CD 作业提供提供商抽象：可选 Claude API SaaS、Amazon Bedrock IAM 访问（含跨区域选项）或 Google Cloud Agent Platform（Workload Identity Federation）；按数据驻留与采购要求选择。条目只记录公开部署选项，不收录内部凭证交换流程。</td>
+</tr>
+<tr>
+<td>doc_action_claude_args_cli_option_passthrough</td>
+<td>Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools</td>
+<td>official-public-docs-derived</td>
+<td>The Action forwards the claude_args line to the Claude Code CLI. Common forwarded arguments limit conversation turns (--max-turns), select the model (--model), point to an MCP configuration file (--mcp-config), and list allowed tools (--allowedTools or --allowed-tools). Boundary: argument passthrough does not change repository write permissions or approval policy.</td>
 </tr>
 </tbody>
 </table>
@@ -15376,6 +15388,12 @@
 <td>official-doc-derived</td>
 <td>大型代码库可能带来显著资源消耗；排障建议包括定期 /compact、在主要任务之间重启 Claude Code；会话堆内存超过 2.5GB 会出现关键内存用量警告，需重启进程并运行 claude --continue 在新进程恢复对话。</td>
 </tr>
+<tr>
+<td>cap_openai_agents_results</td>
+<td>Agents SDK · Results（运行结果、回放项与中断状态）</td>
+<td>apache-2.0-verify-package-metadata</td>
+<td>Runner.run 与 run_sync 返回 RunResult，run_streamed 返回 RunResultStreaming；二者继承 RunResultBase，暴露 final_output、new_items、last_agent、raw_responses、to_state() 等共享表面，流式结果另提供 stream_events、current_agent、is_complete 与 cancel；new_items 携带代理、工具、移交与审批元数据，interruptions 保存待审批与可恢复快照。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -17428,6 +17446,18 @@
 <td>SSH 远程剪贴板 OSC 52 投递边界：终端决定接收，/copy 不确认送达</td>
 <td>official-doc-derived</td>
 <td>SSH 远程会话无法在本机运行剪贴板工具；非 tmux 的全屏选择或 /copy 改为通过 OSC 52 转义序列发送，终端是否接收取决于配置：iTerm2 需开启剪贴板访问，macOS Terminal.app 不支持；/copy 消息与字符通知都不证明文本已到达本地剪贴板。</td>
+</tr>
+<tr>
+<td>doc_action_default_github_token_commit_trigger_boundary</td>
+<td>Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required</td>
+<td>official-public-docs-derived</td>
+<td>GitHub does not start workflows for commits authored with the default GITHUB_TOKEN. If the Action passes github_token: ${{ secrets.GITHUB_TOKEN }}, pushes or commits produced by Claude may not trigger the expected CI workflow. Boundary: this is a workflow delivery and trigger-token configuration constraint; it does not alter repository write permissions, tool execution approval, or model access.</td>
+</tr>
+<tr>
+<td>doc_action_uninstall_workflow_secret_app_removal_sequence</td>
+<td>Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App</td>
+<td>official-public-docs-derived</td>
+<td>To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded.</td>
 </tr>
 </tbody>
 </table>
@@ -27591,6 +27621,12 @@
 <td>Gemini Computer Use 浏览器/移动/桌面控制工具</td>
 <td>capability-derived</td>
 <td>Computer Use 工具用于构建浏览器、移动端与桌面控制代理；模型通过截图观察屏幕并输出鼠标点击、键盘输入等 UI 动作，客户端运行时负责接收并执行这些动作。</td>
+</tr>
+<tr>
+<td>tool_openai_tool_search</td>
+<td>Responses Tool Search（按需检索并加载工具目录）</td>
+<td>official-hosted-api-tool</td>
+<td>工具目录较大时，模型发起工具检索请求，匹配工具按需加载；Results 层以 ToolSearchCallItem 记录检索请求、ToolSearchOutputItem 记录加载结果，并与 Function Calling 及 MCP 工具目录衔接。</td>
 </tr>
 </tbody>
 </table>
@@ -86308,6 +86344,96 @@
 <td>归类为</td>
 <td>高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话</td>
 <td>resource usage troubleshooting capability</td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>暴露能力</td>
+<td>Agents SDK · Results（运行结果、回放项与中断状态）</td>
+<td></td>
+</tr>
+<tr>
+<td>Agents SDK · Results（运行结果、回放项与中断状态）</td>
+<td>集成</td>
+<td>Agents SDK · Runner（代理运行编排器）</td>
+<td></td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>经由协议连通</td>
+<td>Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）</td>
+<td></td>
+</tr>
+<tr>
+<td>Agents SDK · Realtime Agents（实时语音代理）</td>
+<td>集成</td>
+<td>Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）</td>
+<td></td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>暴露能力</td>
+<td>Responses Tool Search（按需检索并加载工具目录）</td>
+<td></td>
+</tr>
+<tr>
+<td>Responses Tool Search（按需检索并加载工具目录）</td>
+<td>集成</td>
+<td>Agents SDK · Function Tools（函数工具与 Schema 校验）</td>
+<td></td>
+</tr>
+<tr>
+<td>OpenAI Responses API（响应与代理工具调用接入面）</td>
+<td>暴露能力</td>
+<td>Responses Tool Search（按需检索并加载工具目录）</td>
+<td></td>
+</tr>
+<tr>
+<td>Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required</td>
+<td>受边界约束</td>
+<td>anthropics/claude-code-action</td>
+<td></td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required</td>
+<td></td>
+</tr>
+<tr>
+<td>Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs</td>
+<td>集成</td>
+<td>Action prompt 输入调用仓库或插件 Skill</td>
+<td></td>
+</tr>
+<tr>
+<td>class:PluginSkill</td>
+<td>归类为</td>
+<td>Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs</td>
+<td></td>
+</tr>
+<tr>
+<td>Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools</td>
+<td>集成</td>
+<td>Action 常用输入参数集</td>
+<td></td>
+</tr>
+<tr>
+<td>class:CIIntegration</td>
+<td>归类为</td>
+<td>Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools</td>
+<td></td>
+</tr>
+<tr>
+<td>Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App</td>
+<td>受边界约束</td>
+<td>Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow</td>
+<td></td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App</td>
+<td></td>
 </tr>
 </tbody>
 </table>
