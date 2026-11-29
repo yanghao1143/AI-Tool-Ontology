@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4649** 个实例、**9386** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4676** 个实例、**9421** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -61,6 +61,7 @@
 | doc_sdk_managed_agents_comparison | Agent SDK 选型对照 | official-doc-derived | Agent SDK 选型对照：Agent SDK 为自运营进程内库；CLI 为终端交互界面；Client SDK 直连 Claude API 并自写工具循环或用 beta tool runner；Managed Agents 为 Anthropic 托管代理框架，在云端沙箱或自托管沙箱运行代理循环。 |
 | product_openai_cli | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | mixed-product-verify-official-terms | OpenAI 官方命令行工具，面向 OpenAI REST API：支持发送 API 请求、生成图片并保存到本地、上传与取回文件、批量（Batch）运行请求，以及导出供脚本使用的 API 数据与 JSON 输出。该 CLI 是 API 接入终端，不是编程代理；README 明确说明编码代理场景应使用 Codex CLI。CLI 通过 OpenAI API 运行，模型调用与数据边界以 OpenAI 官方平台条款为准。 |
 | cli_cmd_remote_control | claude remote-control（别名 rc）Remote Control 服务端命令 | configuration-documentation | 启动 Remote Control 服务端，从 claude.ai 或 Claude 应用遥控本机会话；服务端模式不打开本地交互会话 |
+| product_openai_custom_gpts | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | mixed-product-verify-official-terms | 自定义 GPT 是为特定目的配置的 ChatGPT 版本，组合指令、知识文件、可选工具能力与外部应用/动作；GPT 不使用已保存记忆、自定义指令或历史对话，每轮对话从零开始。官方 Help Center 记录其停用计划：受影响 Enterprise 工作区新建 GPT 已于 2026-10-26 停止（FedRAMP 除外），标准退役日 2026-12-11，FedRAMP 及获批延期工作区为 2027-02-28；工作流计划迁移到 Plugins。 |
 
 ## 代理 SDK
 
@@ -2271,6 +2272,24 @@
 | doc_powershell_shell_selection_settings_hooks_skills | PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置 | official-doc-derived | 官方 tools-reference：三处配置决定 PowerShell 的使用：settings.json 的 defaultShell: powershell 路由交互式 ! 命令（需先启用 PowerShell 工具）；单个命令 Hook 的 shell: powershell 直接派生 PowerShell；技能内对应 shell 选择随技能配置生效。 |
 | skill_visibility_override_settings | skillOverrides 设置在不编辑 SKILL.md 的前提下覆盖技能可见性；/skills 菜单写入该设置 | official-public-documentation-entry | skillOverrides 设置从配置层控制技能可见性，适用于不便修改的共享仓库内技能；/skills 菜单高亮选择后写入该覆盖项。 |
 | skill_unused_cost_report_skill_doctor | 未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭 | official-public-documentation-entry | 技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。 |
+| env_custom_model_option_name | ANTHROPIC_CUSTOM_MODEL_OPTION_NAME：/model 选择器自定义模型条目的显示名称 | configuration-documentation | 官方 env-vars 文档：自定义模型选项在 /model 选择器条目的显示名称；未设置时按 Claude Code 识别到的模型 ID 回退为模型名，否则显示模型 ID。availableModels 白名单仍对该条目生效。 |
+| env_custom_model_option_description | ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION：/model 选择器自定义模型条目的显示描述 | configuration-documentation | 官方 env-vars 文档：自定义模型选项在 /model 选择器条目的显示描述；未设置时描述默认为 `Custom model ( )`。 |
+| env_custom_model_option_capabilities | ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES：自定义模型声明的能力列表 | configuration-documentation | 官方 env-vars 文档：逗号分隔的自定义模型支持能力列表（例如 `effort,thinking`），用于 /model 选择器展示与能力适配；仅记录公开配置入口，不推断模型内部实现。 |
+| env_claude_code_shell | CLAUDE_CODE_SHELL：Bash 工具命令使用的 Shell 二进制路径 | configuration-documentation | 官方 env-vars 文档：设置 Claude Code 运行 Bash 工具命令所用的 Shell；接受 bash 或 zsh 二进制路径（例如 /opt/homebrew/bin/bash），fish 等其他 Shell 不受支持。值不是可用 bash/zsh 路径时被忽略并回退自动检测；自动检测优先 $SHELL（指向 bash/zsh 时），否则在 PATH 与标准安装位置依次查找 zsh、bash。 |
+| env_otel_metrics_headers | OTEL_EXPORTER_OTLP_METRICS_HEADERS：metrics 信号专用 OTLP 请求头 | configuration-documentation | 官方监控/settings 文档：metrics 信号专用的 OTLP 导出请求头变量；Claude Code 将其与通用 OTEL_EXPORTER_OTLP_HEADERS 按信号合并。仅记录公开配置入口，请求头中的凭证值不在本体中存储。 |
+| env_scroll_speed | CLAUDE_CODE_SCROLL_SPEED：全屏鼠标滚轮滚动倍率 | configuration-documentation | 官方 env-vars 文档：鼠标滚轮在全屏渲染中的滚动倍率；接受不超过 20 的任意正数（含小数）。 |
+| env_disable_mouse | CLAUDE_CODE_DISABLE_MOUSE：关闭全屏鼠标跟踪 | configuration-documentation | 官方 env-vars 文档：置 1 关闭全屏渲染中的鼠标跟踪；PgUp/PgDn 键盘滚动仍可用，用于保持终端原生鼠标行为。 |
+| env_disable_mouse_clicks | CLAUDE_CODE_DISABLE_MOUSE_CLICKS：关闭全屏点击、拖拽与悬停处理 | configuration-documentation | 官方 env-vars 文档：置 1 关闭全屏渲染中的点击、拖拽与悬停处理，同时保留鼠标滚轮滚动。 |
+| env_disable_virtual_scroll | CLAUDE_CODE_DISABLE_VIRTUAL_SCROLL：关闭全屏虚拟滚动 | configuration-documentation | 官方 env-vars 文档：置 1 关闭全屏虚拟滚动并渲染 transcript 中的每条消息；全屏滚动卡顿场景下使用。 |
+| env_native_cursor | CLAUDE_CODE_NATIVE_CURSOR：输入光标使用终端原生光标 | configuration-documentation | 官方 env-vars 文档：置 1 在输入 caret 显示终端自身光标而非绘制方块；光标遵循终端的闪烁、形状与焦点设置；置 0 与未设置同义。 |
+| env_nonblocking_stdout | CLAUDE_CODE_NONBLOCKING_STDOUT：经第二非阻塞描述符写出终端输出 | configuration-documentation | 官方 env-vars 文档：置 1 通过第二个非阻塞文件描述符写出终端输出；暂停的 tmux control-mode 面板或停滞 SSH 连接等停止读取的终端不会冻结 Claude Code。 |
+| env_syntax_highlight | CLAUDE_CODE_SYNTAX_HIGHLIGHT：关闭 diff 输出语法着色 | configuration-documentation | 官方 env-vars 文档：置 false 关闭 diff 输出中的语法高亮；颜色干扰终端配色时使用。代码块与文件预览的高亮另由 syntaxHighlightingDisabled 设置键控制。 |
+| env_tmux_truecolor | CLAUDE_CODE_TMUX_TRUECOLOR：tmux 内允许 24 位真彩色输出 | configuration-documentation | 官方 env-vars 文档：置任意非空值（如 1）允许 tmux 内 24 位真彩色；与多数开关变量不同，置 0 或 false 仍允许真彩色，需取消设置变量才恢复默认。 |
+| env_bs_as_ctrl_backspace | CLAUDE_CODE_BS_AS_CTRL_BACKSPACE：0x08 字节读取为普通退格或 Ctrl+退格 | configuration-documentation | 官方 env-vars 文档：置 0 将 0x08（^H）字节读作普通 Backspace，置 1 读作 Ctrl+Backspace；任一取值覆盖平台默认。 |
+| env_alt_screen_full_repaint | CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT：每帧全量重绘全屏界面 | configuration-documentation | 官方 env-vars 文档：置 1 在全屏渲染中每帧重绘整屏而非发送增量更新；全屏出现渲染残影时使用。 |
+| env_force_strikethrough | CLAUDE_CODE_FORCE_STRIKETHROUGH：强制删除线渲染 | configuration-documentation | 官方 env-vars 文档：置 1 在终端支持但未自动检测到（例如 SSH 未转发 TERM_PROGRAM）时，强制渲染 Claude 回复中 ~~text~~ 的删除线。 |
+| env_force_sync_output | CLAUDE_CODE_FORCE_SYNC_OUTPUT：强制启用 DEC 私有模式 2026 同步输出 | configuration-documentation | 官方 env-vars 文档：置 1 在终端支持但未自动检测到时，强制启用 DEC private mode 2026 synchronized output。 |
+| env_force_terminal_images | CLAUDE_CODE_FORCE_TERMINAL_IMAGES：强制将 mod Image 元素绘为图片 | configuration-documentation | 官方 env-vars 文档：置 1 在终端以 kitty 图形协议 Unicode 占位符绘制图片时，将 mod Image 元素绘为图片。 |
 
 ## 安全与许可边界
 
@@ -2728,6 +2747,9 @@
 | entry_2_1_332_fallback_model_family_name_dropped | --fallback-model 族名在 availableModels 仅允许旧版本时不再丢失 | official-document-derived-entry | availableModels 只允许某族旧版本时，--fallback-model 中的 sonnet 等族名不再被丢弃。 |
 | entry_2_1_332_gateway_refused_opus_stepdown | 网关以自身措辞拒绝模型时 opus 在 Bedrock/Google/Foundry 降级到可应答旧版 | official-document-derived-entry | 网关拒绝某模型时，opus 在 Bedrock、Google Cloud Agent Platform 与 Foundry 上降级到可应答的旧版本。 |
 | entry_2_1_332_cloud_refused_default_model_available_list | 云端拒绝默认模型且 availableModels 未强制时会话不再失败 | official-document-derived-entry | 云端拒绝默认模型、且 availableModels 列表未强制约束时，会话不再因列表未命名该模型或同族旧版而失败。 |
+| model_openai_o1_series | OpenAI o1 Reasoning Model Series（o1 / o1-pro 推理模型） | proprietary-cloud-model-service | o1 系列是 OpenAI 训练为回答前先思考（reinforcement learning 推理）的模型，面向科学、编码与数学等复杂多步任务；API 侧提供 o1、o1-pro 等档位，支持 function calling、结构化输出、视觉输入与 reasoning_effort 参数；o1-pro 仅在 Responses API 提供。早期 o1-preview / o1-mini 已从 API 退役。模型权重未公开，属托管 API 模型服务。 |
+| model_openai_audio_transcription | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | proprietary-cloud-model-service | 语音转文本模型族：新一代 gpt-4o-transcribe 与 gpt-4o-mini-transcribe 在词错率、语言识别与口音/噪声鲁棒性上优于原 Whisper；legacy whisper-1 经 transcriptions 与 translations 端点调用，不支持流式转写；持续输入音频流转写由 Realtime 转写模型承担。模型服务与开放分发的 Whisper 开源代码仓库分开标注。 |
+| model_openai_audio_tts | OpenAI Text-to-Speech Model（gpt-4o-mini-tts） | proprietary-cloud-model-service | 文本转语音模型 gpt-4o-mini-tts，经 speech（/v1/audio/speech）端点合成语音；开发者可通过指令控制说话方式（语气、风格），输出仅限人工预设音色并受平台监控。属托管音频模型服务，与 Realtime API 实时语音模型族区分。 |
 
 ## 仓库/分发制品
 
@@ -2785,6 +2807,10 @@
 | repo_dashscope_sdk_python_github | dashscope/dashscope-sdk-python Official GitHub Repository | open-source-sdk-apache-2.0-verify-repository | DashScope Python 官方客户端库 dashscope 的上游 GitHub 仓库，承载文本生成、多模态对话、Embedding、语音与应用调用等 SDK 源码与发布材料；2.0 起提供资源式 dashscope.Client。 |
 | repo_dashscope_sdk_nodejs_github | dashscope/dashscope-sdk-nodejs Official GitHub Repository | official-client-sdk-verify-repository-license | DashScope Node.js 官方客户端（npm 包 dashscope-sdk-official）的上游 GitHub 仓库，覆盖单/多轮文本、流式对话、OpenAI 兼容 Chat Completions、图像视频异步任务、多模态对话、Embedding、语音与 Omni Realtime 等接口。 |
 | repo_agentscope_github | agentscope-ai/agentscope Official GitHub Repository | open-source-agent-framework-verify-repository | AgentScope 多代理框架与 Runtime 的官方 GitHub 仓库，承载 ReAct 代理、工具管理、上下文压缩与记忆、事件总线、权限与人在回路、中间件、代理服务（多租户多会话）、团队编排与持久化等源码。 |
+| repo_adk_python | ADK python 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-python ADK Python 核心源码仓库（pip google-adk），官方 Apache-2.0；承载 LlmAgent、工具、Runner、会话服务与评估实现。 |
+| repo_adk_js | ADK js 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-js ADK TypeScript/JavaScript 核心源码仓库（npm @google/adk），官方 Apache-2.0；承载 LlmAgent 与工具、会话编排实现。 |
+| repo_adk_go | ADK go 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-go ADK Go 核心源码仓库（go module google.golang.org/adk），官方 Apache-2.0；承载 llmagent、模型与工具绑定实现。 |
+| repo_adk_java | ADK java 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-java ADK Java 核心源码仓库（Maven com.google.adk:google-adk），官方 Apache-2.0；承载 LlmAgent Builder、工具与会话编排；Kotlin JVM 实现复用同一 JVM 构件体系。 |
 
 ## Channel
 
@@ -13654,6 +13680,41 @@
 | 技能支撑文件与脚本经技能目录 ${CLAUDE_SKILL_DIR} 引用（既有锚点，补充目录内文件引用边界） | 集成 | Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR} | skill supporting files referenced via skill directory |
 | 符号链接权限规则：请求路径与解析后路径同时纳入检查；allow 需两条路径匹配，deny 任一匹配即命中 | 受边界约束 | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 | symlink permission rule: requested and resolved paths; allow both-match, deny either-match |
 | Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试 | 受边界约束 | Hooks 生命周期钩子 | command hook full-user-permissions disclaimer; review and test before adding |
+| ADK python 源码仓库 | 实现 | ADK Python SDK (`google-adk`) |  |
+| ADK python 源码仓库 | documented_by | Google Agent Development Kit (ADK) |  |
+| ADK js 源码仓库 | 实现 | ADK TypeScript SDK (`@google/adk`) |  |
+| ADK js 源码仓库 | documented_by | Google Agent Development Kit (ADK) |  |
+| ADK go 源码仓库 | 实现 | ADK Go SDK (`google.golang.org/adk`) |  |
+| ADK go 源码仓库 | documented_by | Google Agent Development Kit (ADK) |  |
+| ADK java 源码仓库 | 实现 | ADK Java SDK (`com.google.adk:google-adk`) |  |
+| ADK java 源码仓库 | documented_by | Google Agent Development Kit (ADK) |  |
+| Google AI / Gemini | 提供 | Gemini API OpenAI 兼容接入面 |  |
+| Gemini API OpenAI 兼容接入面 | 集成 | Google Gemini Model Service |  |
+| ANTHROPIC_CUSTOM_MODEL_OPTION_NAME：/model 选择器自定义模型条目的显示名称 | 集成 | Claude Model / Managed Model Channel | custom model option display name |
+| ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION：/model 选择器自定义模型条目的显示描述 | 集成 | Claude Model / Managed Model Channel | custom model option display description |
+| ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES：自定义模型声明的能力列表 | 集成 | Claude Model / Managed Model Channel | custom model option capabilities |
+| CLAUDE_CODE_SHELL：Bash 工具命令使用的 Shell 二进制路径 | 集成 | Shell 执行 Bash / PowerShell / Monitor | shell binary selection for Bash tool commands |
+| OTEL_EXPORTER_OTLP_METRICS_HEADERS：metrics 信号专用 OTLP 请求头 | 依赖 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | per-signal metrics OTLP headers |
+| CLAUDE_CODE_SCROLL_SPEED：全屏鼠标滚轮滚动倍率 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_DISABLE_MOUSE：关闭全屏鼠标跟踪 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_DISABLE_MOUSE_CLICKS：关闭全屏点击、拖拽与悬停处理 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_DISABLE_VIRTUAL_SCROLL：关闭全屏虚拟滚动 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_NATIVE_CURSOR：输入光标使用终端原生光标 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_NONBLOCKING_STDOUT：经第二非阻塞描述符写出终端输出 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_SYNTAX_HIGHLIGHT：关闭 diff 输出语法着色 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_TMUX_TRUECOLOR：tmux 内允许 24 位真彩色输出 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_BS_AS_CTRL_BACKSPACE：0x08 字节读取为普通退格或 Ctrl+退格 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT：每帧全量重绘全屏界面 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_FORCE_STRIKETHROUGH：强制删除线渲染 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_FORCE_SYNC_OUTPUT：强制启用 DEC 私有模式 2026 同步输出 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| CLAUDE_CODE_FORCE_TERMINAL_IMAGES：强制将 mod Image 元素绘为图片 | 集成 | 终端 CLI 形态 | terminal rendering toggle |
+| OpenAI | 提供 | OpenAI o1 Reasoning Model Series（o1 / o1-pro 推理模型） | OpenAI 提供 o1 推理模型服务 |
+| OpenAI o1 Reasoning Model Series（o1 / o1-pro 推理模型） | 暴露接入面 | OpenAI Responses Compatible Format | o1 系列经 Responses API 暴露（o1-pro 仅 Responses） |
+| OpenAI | 提供 | OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | OpenAI 提供语音转文本模型服务 |
+| OpenAI | 提供 | OpenAI Text-to-Speech Model（gpt-4o-mini-tts） | OpenAI 提供文本转语音模型服务 |
+| OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | 集成 | OpenAI Realtime API（实时语音 WebSocket/WebRTC） | 持续音频流转写与 Realtime API 实时语音能力衔接 |
+| OpenAI | 提供 | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | OpenAI 在 ChatGPT 内提供自定义 GPT 产品形态 |
+| ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | 集成 | ChatGPT 消费级应用（Web / 桌面 / 移动） | 自定义 GPT 运行于 ChatGPT 消费级应用通道 |
 
 ## 边界规则
 
