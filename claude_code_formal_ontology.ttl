@@ -2659,6 +2659,18 @@ cc:doc_auto_mode_trusted_infrastructure_boundary_slots a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:cli_cmd_auto_mode_defaults ;
     cc:source "https://code.claude.com/docs/en/auto-mode-config" .
 
+cc:doc_aws_platform_model_alias_pin_deployment a cc:Capability ;
+    rdfs:label "Claude Platform on AWS 团队部署显式钉选模型 ID" ;
+    rdfs:comment "Claude Platform on AWS 的默认 fable、opus、sonnet、haiku 别名解析到内置默认版本，可能滞后最新发布；团队部署应设置 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL 与 ANTHROPIC_DEFAULT_HAIKU_MODEL 为显式模型 ID，避免新版本一次性切换全体成员所用模型。" ;
+    cc:attribute_environment_variables "['ANTHROPIC_DEFAULT_FABLE_MODEL', 'ANTHROPIC_DEFAULT_OPUS_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_HAIKU_MODEL']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "依赖模型别名与选择器环境变量配置" ;
+    cc:note_integrates_with "钉选规则作用于 Claude Platform on AWS 部署" ;
+    cc:rel_depends_on cc:env_model_alias_picker_option ;
+    cc:rel_integrates_with cc:doc_deployment_aws_bedrock_platform ;
+    cc:source "https://code.claude.com/docs/en/claude-platform-on-aws" .
+
 cc:doc_bash_command_runs_in_separate_process a cc:Tool ;
     rdfs:label "Bash 工具每条命令在独立进程中运行" ;
     rdfs:comment "官方 tools-reference：Bash 工具将每条命令放入单独进程运行；命令之间的工作目录、环境变量与持久化范围以官方持久化规则为准，进程隔离不等于共享 shell 会话。" ;
@@ -5002,6 +5014,20 @@ cc:doc_managed_agents_runner_ownership_boundary a cc:Product ;
     cc:rel_integrates_with cc:managed_agents ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
+cc:doc_managed_settings_delivery_mechanism_scope a cc:Capability ;
+    rdfs:label "托管设置投递机制与会话适用范围" ;
+    rdfs:comment "官方托管设置文档列出四种投递机制：claude.ai 控制台或自托管网关下发的服务端托管设置、MDM/操作系统级策略、文件形式的 managed-settings.json、以及 Windows HKCU 注册表项。终端、IDE 扩展、桌面 Code 标签页与 Agent SDK 读取设备侧策略；托管云会话依赖服务端策略；Claude Tag 不接收服务端托管设置；Cowork 在本机读取设备上的 MDM/文件策略。" ;
+    cc:attribute_delivery_mechanisms "['server-managed settings', 'MDM or OS-level policy', 'file-based managed-settings.json', 'Windows HKCU registry']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "服务端托管设置受所有者角色访问控制约束" ;
+    cc:note_integrates_with "MDM 策略是投递机制之一",
+        "多来源组合规则决定各机制策略如何合并" ;
+    cc:rel_constrained_by cc:doc_managed_settings_owner_access_control ;
+    cc:rel_integrates_with cc:doc_mdm_policy_managed_settings_source,
+        cc:setting_managed_sources_behavior ;
+    cc:source "https://code.claude.com/docs/en/managed-settings" .
+
 cc:doc_managed_settings_group_rank_catch_all_boundary a cc:PermissionBoundary ;
     rdfs:label "Server-managed group configurations rank highest match; catch-all covers unmatched members" ;
     rdfs:comment "Enterprise 组配置按成员命中的最高排名组生效；未命中任何组配置的成员使用 catch-all。组配置之间、与组织级配置不合并，每个配置必须自带该组所需全部限制。" ;
@@ -5017,6 +5043,17 @@ cc:doc_mantle_custom_model_id_picker_specific_entry_boundary a cc:ModelService ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:provider_mantle ;
     cc:source "https://code.claude.com/docs/en/model-config" .
+
+cc:doc_marketplace_deprecated_claude_code_plugins a cc:Plugin ;
+    rdfs:label "已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official`" ;
+    rdfs:comment "官方文档记录 `anthropics/claude-code` 内的 `claude-code-plugins` 市场已弃用；插件安装应使用 `<plugin>@claude-plugins-official`，不再执行旧的 `/plugin marketplace add anthropics/claude-code` 步骤。既有已安装插件从官方仓库更新；本条目只记录弃用边界与迁移目标，不把旧市场列为当前支持目录。" ;
+    cc:attribute_deprecated "True" ;
+    cc:attribute_migration_target_marketplace "claude-plugins-official" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "弃用目录归入官方市场目录体系" ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/plugins/anthropic-marketplaces" .
 
 cc:doc_marketplace_host_size_timeout_redirect_security_boundary a cc:SecurityBoundary ;
     rdfs:label "Hosted marketplace download limits: marketplace.json size/time, archive size/time, HTTPS redirect host restrictions" ;
@@ -21843,16 +21880,6 @@ cc:env_memory_stores a cc:Capability ;
     cc:rel_integrates_with cc:mem_memory_md_index ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:env_model_alias_picker_option a cc:Capability ;
-    rdfs:label "模型别名与自定义 /model 选择器环境变量" ;
-    rdfs:comment "ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL 及对应描述、名称、能力变量固定别名模型；CUSTOM_MODEL_OPTION 系列把非标准或网关模型加入 /model 选择器。" ;
-    cc:attribute_configuration_source "shell or settings env block" ;
-    cc:attribute_documentation_page "env-vars.md" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:model_service_claude ;
-    cc:source "https://code.claude.com/docs/en/env-vars" .
-
 cc:env_native_cursor a cc:Capability ;
     rdfs:label "CLAUDE_CODE_NATIVE_CURSOR：输入光标使用终端原生光标" ;
     rdfs:comment "官方 env-vars 文档：置 1 在输入 caret 显示终端自身光标而非绘制方块；光标遵循终端的闪烁、形状与焦点设置；置 0 与未设置同义。" ;
@@ -30974,17 +31001,6 @@ cc:setting_load_test_mode a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_gateway .
 
-cc:setting_managed_sources_behavior a cc:PermissionBoundary ;
-    rdfs:label "managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources" ;
-    rdfs:comment "Official settings reference: managedSourcesBehavior chooses whether Claude Code applies only the highest-priority managed source carrying a policy key, or combines every admin source it delivers. The default first-wins takes the highest-priority source that carries a policy key and ignores the rest; lower sources contribute only keys read from every admin source. With merge, every admin source contributes its keys to one combined policy; choose merge only where every source ranked below the highest one is under administrator control. Requires Claude Code v2.1.242 or later. Windows HKCU registry and parent settings from an embedding host do not take part in the merge." ;
-    cc:attribute_default "first-wins" ;
-    cc:attribute_setting_key "managedSourcesBehavior" ;
-    cc:attribute_values "['first-wins', 'merge']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:settings_managed_non_editable_source ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:setting_mask_claims a cc:Capability ;
     rdfs:label "maskClaims JWT 声明掩码" ;
     rdfs:comment "JWT 掩码配置：对令牌声明进行脱敏处理。" ;
@@ -35313,16 +35329,6 @@ cc:doc_mcp_roots_list_changed_notification a cc:Protocol ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/mcp.md" .
 
-cc:doc_mdm_policy_managed_settings_source a cc:PermissionBoundary ;
-    rdfs:label "MDM 策略作为托管设置来源" ;
-    rdfs:comment "组织托管设置可来自 managed-settings.json、MDM 策略或 claude.ai 控制台服务端托管配置；MDM 策略属于组织部署的托管层，用户不可直接创建或编辑。" ;
-    cc:attribute_area "settings-precedence" ;
-    cc:attribute_managed_sources "['managed-settings.json', 'MDM policy', 'server-managed settings']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:settings_managed ;
-    cc:source "https://code.claude.com/docs/en/settings" .
-
 cc:doc_memory_files_context_not_enforced_config a cc:MemoryContext ;
     rdfs:label "CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook" ;
     rdfs:comment "Official memory documentation: Claude treats CLAUDE.md files and auto memory as context; they are not enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead. The entry records this documented context-versus-enforcement boundary; settings permission rules remain the client-enforced layer separate from memory instructions." ;
@@ -38384,6 +38390,16 @@ cc:env_mcp_server_url a cc:Protocol ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/mcp.md" .
 
+cc:env_model_alias_picker_option a cc:Capability ;
+    rdfs:label "模型别名与自定义 /model 选择器环境变量" ;
+    rdfs:comment "ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL 及对应描述、名称、能力变量固定别名模型；CUSTOM_MODEL_OPTION 系列把非标准或网关模型加入 /model 选择器。" ;
+    cc:attribute_configuration_source "shell or settings env block" ;
+    cc:attribute_documentation_page "env-vars.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_otel_content_max_length a cc:Capability ;
     rdfs:label "`CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH`：OTel 内容属性最大长度（含截断标记）" ;
     rdfs:comment "官方环境变量：`CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` 设定承载内容的 OpenTelemetry 属性（模型响应、工具内容、系统提示、原始 API 请求体）的最大长度，长度计入截断标记。条目只记录公开长度上限配置，不收录内部采样、脱敏算法或未公开导出目标。" ;
@@ -41175,6 +41191,17 @@ cc:setting_idle_compaction a cc:Session ;
     cc:rel_integrates_with cc:doc_context_window_automatic_compaction_before_limit ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:setting_managed_sources_behavior a cc:PermissionBoundary ;
+    rdfs:label "managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources" ;
+    rdfs:comment "Official settings reference: managedSourcesBehavior chooses whether Claude Code applies only the highest-priority managed source carrying a policy key, or combines every admin source it delivers. The default first-wins takes the highest-priority source that carries a policy key and ignores the rest; lower sources contribute only keys read from every admin source. With merge, every admin source contributes its keys to one combined policy; choose merge only where every source ranked below the highest one is under administrator control. Requires Claude Code v2.1.242 or later. Windows HKCU registry and parent settings from an embedding host do not take part in the merge." ;
+    cc:attribute_default "first-wins" ;
+    cc:attribute_setting_key "managedSourcesBehavior" ;
+    cc:attribute_values "['first-wins', 'merge']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:settings_managed_non_editable_source ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:setting_preferred_notification_channel a cc:Channel ;
     rdfs:label "preferredNotifChannel 任务完成或权限等待的通知渠道选择" ;
     rdfs:comment "Chooses how Claude Code notifies when a task completes or a permission prompt waits; Mod notifications use the same setting; appears in `/config` as Local notifications." ;
@@ -42492,6 +42519,16 @@ cc:doc_mcp_task_cloud_session_availability a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_mcp_server_task_extension ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mdm_policy_managed_settings_source a cc:PermissionBoundary ;
+    rdfs:label "MDM 策略作为托管设置来源" ;
+    rdfs:comment "组织托管设置可来自 managed-settings.json、MDM 策略或 claude.ai 控制台服务端托管配置；MDM 策略属于组织部署的托管层，用户不可直接创建或编辑。" ;
+    cc:attribute_area "settings-precedence" ;
+    cc:attribute_managed_sources "['managed-settings.json', 'MDM policy', 'server-managed settings']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:settings_managed ;
+    cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:doc_mod_event_matcher_filter a cc:Capability ;
     rdfs:label "Mod event matcher filter narrows on() hook event handling" ;
@@ -44249,14 +44286,6 @@ cc:doc_legal_zdr_organization_configuration a cc:SecurityBoundary ;
     cc:rel_depends_on cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
 
-cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
-    rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
-    rdfs:comment "Server-managed configuration may be managed by Primary Owner or Owner roles. Access should be restricted to trusted personnel because a settings change can apply to every user in the organization. This records role authorization and deployment blast-radius boundary; it does not describe per-member credentials." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_roles "['Primary Owner', 'Owner']" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
-
 cc:doc_mcp_project_dir_server_environment a cc:Protocol ;
     rdfs:label "CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment" ;
     rdfs:comment "Official MCP documentation: Claude Code sets CLAUDE_PROJECT_DIR in the spawned server's environment to the project root. The directory stays stable when working directories are added or removed mid-session; the variable belongs to the server process environment, not to Claude Code's own environment." ;
@@ -45154,6 +45183,14 @@ cc:doc_large_codebase_layered_claude_md a cc:MemoryContext ;
     cc:rel_integrates_with cc:wf_monorepo_overview ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md" .
 
+cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
+    rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
+    rdfs:comment "Server-managed configuration may be managed by Primary Owner or Owner roles. Access should be restricted to trusted personnel because a settings change can apply to every user in the organization. This records role authorization and deployment blast-radius boundary; it does not describe per-member credentials." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_roles "['Primary Owner', 'Owner']" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
 cc:doc_mod_other_mods_plugin_register_event a cc:HookEvent ;
     rdfs:label "Mod plugin.register event: intervene before another mod's hooks module loads" ;
     rdfs:comment "Official Mods reference: plugin.register fires when a hooks module is about to load, or, on v2.1.326 or later, a plugin without one. e.uses lists the module's events, Mods API calls, environment variables and state, as claude plugin validate prints them; each call is written without the $. prefix, such as fs.read. A hook can return { refuse: reason }; on v2.1.326 or later a refusal keeps out the whole plugin, and next({ ...e, provides: { ...e.provides, modules: [] } }) keeps out only its hooks module. Earlier versions ignore provides and load the module." ;
@@ -45884,19 +45921,6 @@ cc:cli_subprocess_mode a cc:Surface ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_integrates_with cc:claude_code_cli .
 
-cc:doc_deployment_aws_bedrock_platform a cc:ModelService ;
-    rdfs:label "Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls" ;
-    rdfs:comment "Official deployment comparison row: the AWS-native deployment runs on Amazon Bedrock / Claude Platform on AWS and can be billed through AWS. Public authentication uses an API key or AWS credentials; cost tracking uses AWS Cost Explorer. The recorded enterprise controls are IAM policies, CloudTrail, IAM policies and CloudTrail IAM roles. This entry keeps AWS provider management separate from the model-service channel and does not claim AWS-native audit details beyond the documented comparison row." ;
-    cc:attribute_area "enterprise-deployment" ;
-    cc:attribute_authentication "['API key', 'AWS credentials']" ;
-    cc:attribute_cost_tracking "AWS Cost Explorer" ;
-    cc:attribute_deployment_target "Amazon Bedrock / Claude Platform on AWS" ;
-    cc:attribute_enterprise_controls "['IAM policies', 'CloudTrail', 'IAM roles']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:vendor_aws_bedrock ;
-    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
-
 cc:doc_deployment_microsoft_foundry_azure a cc:ModelService ;
     rdfs:label "Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor" ;
     rdfs:comment "Official deployment comparison row: Microsoft Foundry is the Azure-native deployment option. Public authentication uses an API key or Microsoft Entra ID; cost tracking uses Azure Cost Management. Documented enterprise controls are RBAC policies and Azure Monitor. The entry records this Azure deployment boundary against the existing Foundry provider anchor; it does not model Entra group mappings, RBAC role internals or Monitor retention settings that the public comparison does not disclose." ;
@@ -46064,6 +46088,19 @@ cc:doc_claude_approvals_check a cc:CIIntegration ;
     cc:rel_integrates_with cc:ci_code_review_service,
         cc:doc_approvals_strictest_verdict_selection ;
     cc:source "https://code.claude.com/docs/en/approvals.md" .
+
+cc:doc_deployment_aws_bedrock_platform a cc:ModelService ;
+    rdfs:label "Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls" ;
+    rdfs:comment "Official deployment comparison row: the AWS-native deployment runs on Amazon Bedrock / Claude Platform on AWS and can be billed through AWS. Public authentication uses an API key or AWS credentials; cost tracking uses AWS Cost Explorer. The recorded enterprise controls are IAM policies, CloudTrail, IAM policies and CloudTrail IAM roles. This entry keeps AWS provider management separate from the model-service channel and does not claim AWS-native audit details beyond the documented comparison row." ;
+    cc:attribute_area "enterprise-deployment" ;
+    cc:attribute_authentication "['API key', 'AWS credentials']" ;
+    cc:attribute_cost_tracking "AWS Cost Explorer" ;
+    cc:attribute_deployment_target "Amazon Bedrock / Claude Platform on AWS" ;
+    cc:attribute_enterprise_controls "['IAM policies', 'CloudTrail', 'IAM roles']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:vendor_aws_bedrock ;
+    cc:source "https://code.claude.com/docs/en/third-party-integrations" .
 
 cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
     rdfs:label "MCP Tasks 扩展：服务器侧长任务" ;
@@ -48640,6 +48677,7 @@ cc:Plugin a owl:Class ;
         cc:doc_code_intelligence_plugins_page,
         cc:doc_large_codebase_lsp_code_intelligence_plugin,
         cc:doc_large_codebase_on_demand_skills_plugins_central_conventions,
+        cc:doc_marketplace_deprecated_claude_code_plugins,
         cc:doc_marketplace_manifest_entry_name_source_description,
         cc:doc_mod_create_self_contained_component,
         cc:doc_plugin_bin_directory_path_sandbox_boundary,
@@ -51061,6 +51099,7 @@ cc:Capability a owl:Class ;
         cc:doc_artifact_specific_view_anchor_link,
         cc:doc_auth_credential_resolution_order,
         cc:doc_auto_mode_setup_command_drafts_environment,
+        cc:doc_aws_platform_model_alias_pin_deployment,
         cc:doc_bash_cwd_env_persistence,
         cc:doc_bash_foreground_timeout_env,
         cc:doc_bash_output_valid_failure_windows,
@@ -51180,6 +51219,7 @@ cc:Capability a owl:Class ;
         cc:doc_interrupt_and_queued_steering,
         cc:doc_large_codebase_layered_claude_md_scope_skills_worktrees,
         cc:doc_large_codebase_per_subdirectory_claude_md,
+        cc:doc_managed_settings_delivery_mechanism_scope,
         cc:doc_mcp_add_server_from_local_launch_command,
         cc:doc_mcp_add_server_from_mcpservers_json,
         cc:doc_mcp_add_server_from_remote_url,

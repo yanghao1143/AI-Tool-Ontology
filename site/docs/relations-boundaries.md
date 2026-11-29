@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4876** 个实例、**9723** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4879** 个实例、**9732** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2397,6 +2397,8 @@
 | cmd_debug_session_logging | `/debug [issue]`: session debug logging and log-guided diagnosis | official-doc-derived | In-session `/debug [issue]` enables debug logging for the current session and prompts Claude to diagnose using the log output and settings paths. It complements `/context`, `/status`, `/mcp` and doctor-style setup checks; it is a diagnostic command and does not grant tool permission or bypass approval. |
 | doc_cli_doctor_vs_session_checkup | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup | official-doc-derived | `claude doctor` runs from the terminal and prints read-only installation and settings diagnostics without starting a session; the in-session `/doctor` command runs the fuller checkup, proposes fixes and asks before applying them. Checkup inputs cover invalid settings files, unused extensions, duplicate subagent names in the same directory and checked-in CLAUDE.md content derivable from the codebase. |
 | doc_feature_availability_provider_subscription | Feature availability by authentication provider and subscription tier | official-doc-derived | Authentication and provider determine which features Claude Code can reach. Core CLI/Agent SDK, VS Code and JetBrains extensions, subagents, hooks, commands, skills, CLAUDE.md memory, plugins, MCP servers, checkpoints, sandboxing, workflows, OpenTelemetry metrics and managed settings are available across providers; claude.ai-sourced MCP connectors, tool search, subagent backend choice, some commands and voice depend on provider or model. Cloud sessions, mobile, Desktop, cloud scheduled tasks, Ultrareview, Code Review, PR Steward, Approvals, Remote Control, Chrome extension, Computer use, artifacts and voice dictation require a claude.ai subscription or a specific plan. This matrix records availability only, not a provider capability ranking. |
+| doc_managed_settings_delivery_mechanism_scope | 托管设置投递机制与会话适用范围 | official-public-docs-derived | 官方托管设置文档列出四种投递机制：claude.ai 控制台或自托管网关下发的服务端托管设置、MDM/操作系统级策略、文件形式的 managed-settings.json、以及 Windows HKCU 注册表项。终端、IDE 扩展、桌面 Code 标签页与 Agent SDK 读取设备侧策略；托管云会话依赖服务端策略；Claude Tag 不接收服务端托管设置；Cowork 在本机读取设备上的 MDM/文件策略。 |
+| doc_aws_platform_model_alias_pin_deployment | Claude Platform on AWS 团队部署显式钉选模型 ID | official-public-docs-derived | Claude Platform on AWS 的默认 fable、opus、sonnet、haiku 别名解析到内置默认版本，可能滞后最新发布；团队部署应设置 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL 与 ANTHROPIC_DEFAULT_HAIKU_MODEL 为显式模型 ID，避免新版本一次性切换全体成员所用模型。 |
 
 ## 安全与许可边界
 
@@ -3490,6 +3492,7 @@
 | entry_2_1_332_plugin_cache_temp_folders_pileup | 插件缓存 temp_* 文件夹复制失败时不再堆积 | official-document-derived-entry | 下载插件无法复制到位时，~/.claude/plugins/cache 下的临时文件夹不再持续堆积。 |
 | entry_2_1_332_plugin_not_cached_reload_plugins | 插件未缓存错误指向 /reload-plugins 而非 /plugin | official-document-derived-entry | 插件报 not cached 时错误提示指向执行重载的 /reload-plugins 命令，而非 /plugin。 |
 | cli_cmd_plugin | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | configuration-documentation | 插件 CLI 父命令；子命令覆盖安装、选项配置、离线校验与市场管理，插件清单与市场边界由既有插件条目承载 |
+| doc_marketplace_deprecated_claude_code_plugins | 已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official` | official-public-docs-derived | 官方文档记录 `anthropics/claude-code` 内的 `claude-code-plugins` 市场已弃用；插件安装应使用 `<plugin>@claude-plugins-official`，不再执行旧的 `/plugin marketplace add anthropics/claude-code` 步骤。既有已安装插件从官方仓库更新；本条目只记录弃用边界与迁移目标，不把旧市场列为当前支持目录。 |
 
 ## Session
 
@@ -14191,6 +14194,15 @@
 | `claude doctor` read-only terminal diagnostics versus in-session `/doctor` fix-proposing checkup | 集成 | 组织托管设置来源与 /status 可见性 | 诊断结果对照托管设置来源与生效状态 |
 | Capability | 归类为 | Feature availability by authentication provider and subscription tier |  |
 | Feature availability by authentication provider and subscription tier | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 可用性矩阵与第三方模型提供商接入边界对照 |
+| class:Plugin | 归类为 | 已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official` | 弃用市场属插件目录制品 |
+| 已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official` | 集成 | 插件市场 marketplace.json 目录仓库 | 弃用目录归入官方市场目录体系 |
+| class:Capability | 归类为 | 托管设置投递机制与会话适用范围 | 托管设置投递是部署能力 |
+| 托管设置投递机制与会话适用范围 | 集成 | MDM 策略作为托管设置来源 | MDM 策略是投递机制之一 |
+| 托管设置投递机制与会话适用范围 | 集成 | managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources | 多来源组合规则决定各机制策略如何合并 |
+| 托管设置投递机制与会话适用范围 | 受边界约束 | Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide | 服务端托管设置受所有者角色访问控制约束 |
+| class:Capability | 归类为 | Claude Platform on AWS 团队部署显式钉选模型 ID | 模型版本钉选是部署能力 |
+| Claude Platform on AWS 团队部署显式钉选模型 ID | 集成 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 钉选规则作用于 Claude Platform on AWS 部署 |
+| Claude Platform on AWS 团队部署显式钉选模型 ID | 依赖 | 模型别名与自定义 /model 选择器环境变量 | 依赖模型别名与选择器环境变量配置 |
 
 ## 边界规则
 

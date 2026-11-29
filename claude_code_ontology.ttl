@@ -24422,6 +24422,21 @@
     rdfs:comment "Authentication and provider determine which features Claude Code can reach. Core CLI/Agent SDK, VS Code and JetBrains extensions, subagents, hooks, commands, skills, CLAUDE.md memory, plugins, MCP servers, checkpoints, sandboxing, workflows, OpenTelemetry metrics and managed settings are available across providers; claude.ai-sourced MCP connectors, tool search, subagent backend choice, some commands and voice depend on provider or model. Cloud sessions, mobile, Desktop, cloud scheduled tasks, Ultrareview, Code Review, PR Steward, Approvals, Remote Control, Chrome extension, Computer use, artifacts and voice dictation require a claude.ai subscription or a specific plan. This matrix records availability only, not a provider capability ranking." ;
     :licenseStatus "official-doc-derived" .
 
+:doc_marketplace_deprecated_claude_code_plugins a :Plugin ;
+    rdfs:label "已弃用 `claude-code-plugins` 市场：迁移至 `claude-plugins-official`" ;
+    rdfs:comment "官方文档记录 `anthropics/claude-code` 内的 `claude-code-plugins` 市场已弃用；插件安装应使用 `<plugin>@claude-plugins-official`，不再执行旧的 `/plugin marketplace add anthropics/claude-code` 步骤。既有已安装插件从官方仓库更新；本条目只记录弃用边界与迁移目标，不把旧市场列为当前支持目录。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_managed_settings_delivery_mechanism_scope a :Capability ;
+    rdfs:label "托管设置投递机制与会话适用范围" ;
+    rdfs:comment "官方托管设置文档列出四种投递机制：claude.ai 控制台或自托管网关下发的服务端托管设置、MDM/操作系统级策略、文件形式的 managed-settings.json、以及 Windows HKCU 注册表项。终端、IDE 扩展、桌面 Code 标签页与 Agent SDK 读取设备侧策略；托管云会话依赖服务端策略；Claude Tag 不接收服务端托管设置；Cowork 在本机读取设备上的 MDM/文件策略。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_aws_platform_model_alias_pin_deployment a :Capability ;
+    rdfs:label "Claude Platform on AWS 团队部署显式钉选模型 ID" ;
+    rdfs:comment "Claude Platform on AWS 的默认 fable、opus、sonnet、haiku 别名解析到内置默认版本，可能滞后最新发布；团队部署应设置 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL 与 ANTHROPIC_DEFAULT_HAIKU_MODEL 为显式模型 ID，避免新版本一次性切换全体成员所用模型。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -53590,3 +53605,30 @@
 
 :doc_feature_availability_provider_subscription :integrates_with :feat_third_party_provider ;
     :relationNote "可用性矩阵与第三方模型提供商接入边界对照" .
+
+:class:Plugin :instance_of :doc_marketplace_deprecated_claude_code_plugins ;
+    :relationNote "弃用市场属插件目录制品" .
+
+:doc_marketplace_deprecated_claude_code_plugins :integrates_with :plugin_marketplace ;
+    :relationNote "弃用目录归入官方市场目录体系" .
+
+:class:Capability :instance_of :doc_managed_settings_delivery_mechanism_scope ;
+    :relationNote "托管设置投递是部署能力" .
+
+:doc_managed_settings_delivery_mechanism_scope :integrates_with :doc_mdm_policy_managed_settings_source ;
+    :relationNote "MDM 策略是投递机制之一" .
+
+:doc_managed_settings_delivery_mechanism_scope :integrates_with :setting_managed_sources_behavior ;
+    :relationNote "多来源组合规则决定各机制策略如何合并" .
+
+:doc_managed_settings_delivery_mechanism_scope :constrained_by :doc_managed_settings_owner_access_control ;
+    :relationNote "服务端托管设置受所有者角色访问控制约束" .
+
+:class:Capability :instance_of :doc_aws_platform_model_alias_pin_deployment ;
+    :relationNote "模型版本钉选是部署能力" .
+
+:doc_aws_platform_model_alias_pin_deployment :integrates_with :doc_deployment_aws_bedrock_platform ;
+    :relationNote "钉选规则作用于 Claude Platform on AWS 部署" .
+
+:doc_aws_platform_model_alias_pin_deployment :depends_on :env_model_alias_picker_option ;
+    :relationNote "依赖模型别名与选择器环境变量配置" .
