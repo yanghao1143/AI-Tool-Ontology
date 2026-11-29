@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3650** 个实例、**6127** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3698** 个实例、**6175** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1785,6 +1785,54 @@
 | entry_2_1_332_code_mode_tool_search_long_mcp_description_whole | Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls | official-documentation-entry | 2.1.332: Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could otherwise lead to wrong calls. |
 | entry_2_1_332_idle_compaction_skipped_well_under_weekly_limit | fixed idle compaction being skipped for subscribers still well under their weekly limit | official-documentation-entry | 2.1.332: fixed idle compaction being skipped for subscribers still well under their weekly limit. |
 | entry_2_1_332_at_long_unbroken_string_prompt_freeze | Prompt or piped input holding an @ followed by a very long unbroken string no longer freezes | official-public-docs-derived | Official changelog fix: a prompt or piped input containing an '@' followed by a very long unbroken string, such as minified CSS with an embedded font, could freeze the terminal. The entry records the long-unbroken-token input boundary; internal tokenization internals are not modeled. |
+| entry_2_1_332_cloud_env_only_newest_20 | 云端会话与 /remote-env 只读取账号最新 20 个环境的修复 | official-document-derived-entry | 云端会话创建与 /remote-env 此前只读账号环境列表中最新 20 项；修复后不再截断遗漏其他可用环境。 |
+| entry_2_1_332_plugin_case_dot_id_collision_refused | 插件安装按 . - @ 与大小写归一化识别 ID 冲突并拒绝安装 | official-document-derived-entry | 两个插件 ID 仅以句点、连字符、@ 或大小写区分时，安装不再写入彼此缓存/数据目录；ID 冲突被拒绝安装。 |
+| entry_2_1_332_explore_subagent_inherits_unknown_model | Explore 子代理在代理不识别模型 ID 时继承当前会话模型 | official-document-derived-entry | 会话模型 ID 为代理无法识别的自定义代理模型时，Explore 子代理不再切到 API 默认 Opus，而是继承当前模型。 |
+| entry_2_1_332_plugin_marketplace_same_name_replace_notice | marketplace add 同名不同源替换提示与撤销说明 | official-document-derived-entry | 添加插件市场时若同名市场已来自其他来源，命令说明其被替换以及如何撤销，避免静默覆盖。 |
+| entry_2_1_332_resume_hook_summary_malformed_crash | 恢复含无完整 Hook 列表的 Stop hook 摘要 transcript 的崩溃修复 | official-document-derived-entry | 会话保存 transcript 中 Stop hook 摘要缺少规范 hook 列表时，恢复不再报 unrecoverable interface error。 |
+| entry_2_1_332_desktop_open_failure_explanation | /desktop 打开 Claude Desktop 失败时给出原因与后续操作 | official-document-derived-entry | 桌面应用未启动时，错误信息说明失败原因以及下一步可执行操作，而非泛化报错。 |
+| entry_2_1_332_logout_gateway_token_revocation | 网关登录登出同时结束宣告令牌可撤销的网关会话 | official-document-derived-entry | Claude apps 网关登录场景下，/logout 对支持令牌撤销的网关一并结束服务端会话。 |
+| entry_2_1_332_cloud_account_environment_limit_boundary | 账号环境列表云端可见范围边界：环境选择以账号已同步环境为准 | official-document-derived-entry | 云端会话与远程环境向导只能列出账号在平台可见的环境；本地未同步配置不构成可选择远程环境。 |
+| entry_2_1_332_synced_skills_org_disabled_trash | 组织关闭 Skills 后已同步 claude.ai 技能移入可恢复回收站 | official-document-derived-entry | 组织策略关闭 Skills 时，先前从 claude.ai 同步的技能不再保持可用，转入可恢复的回收站。 |
+| entry_2_1_332_login_refresh_thinking_discard | /login /upgrade /extra-usage 不再丢弃会话早先 thinking 内容 | official-document-derived-entry | 这些命令此前会清空对话早期 thinking，导致下次请求全量重写提示缓存；修复后保留 thinking 避免缓存重建。 |
+| entry_2_1_332_git_exclude_stub_recreated_after_remove | 仓库 .git 目录移走后长会话不再重建占位 .git/info/exclude | official-document-derived-entry | 仓库 .git 目录被删除或移动后，运行中的长会话不再反复生成占位 exclude 文件。 |
+| entry_2_1_332_shell_mode_leading_bang_preserved | Shell 模式下开头输入的 ! 不再被吞掉 | official-document-derived-entry | 处于 shell 模式时主提示不再丢弃首字符 !，否定式命令（如 ! grep …）可正常输入。 |
+| entry_2_1_332_macos_symlink_second_path_read_reject | macOS 拖拽截图经第二路径读取的符号链接解析误判修复 | official-document-derived-entry | 系统以第二个路径报告的拖拽截图或文件不再因权限检查后符号链接解析变化而被 Read 拒绝。 |
+| entry_2_1_332_memory_dir_outside_block_not_loaded | 仓库设置指定的内存目录位于工作目录外时不加载、不召回、不索引 | official-document-derived-entry | 在 permissions.blockReadsOutsideWorkingDirectories 下，设置指定的外部内存目录不进入提示、召回、索引或记忆抽取。 |
+| entry_2_1_332_subagent_final_missing_usage_not_failed | 最终流回复缺少 token 用量或模型 ID 时子代理结果仍正常交付 | official-document-derived-entry | 子代理/后台代理最后一条流式回复省略用量或无模型 ID 时，不再被误报失败且结果不丢失。 |
+| entry_2_1_332_advisor_context_meter_double_count | 上下文计量与自动压缩不再把 advisor 工具回合按两倍上下文计 | official-document-derived-entry | advisor 工具回合此前被按约两倍真实上下文统计，导致自动压缩在窗口一半时触发；修复后计量与真实尺寸一致。 |
+| entry_2_1_332_scheduled_task_wrong_session_worktree_copy | scheduled_tasks.json 复制到其他目录后计划任务不再在错误会话运行 | official-document-derived-entry | .claude/scheduled_tasks.json 被复制到新 worktree 等目录时，保存的计划任务不再绑定到错误的原会话执行。 |
+| entry_2_1_332_install_github_app_saml_block_mislabel | /install-github-app 的 SSO SAML 阻断不再误报为管理员权限不足 | official-document-derived-entry | GitHub 应用安装遇 SAML 单点登录阻断时，提示指向 SAML SSO 原因，而非泛称 admin permissions required。 |
+| entry_2_1_332_spinner_false_positive_design_plugin_tip | 读取/发布 Artifact 后不再误建议 frontend-design 插件 | official-document-derived-entry | Artifacts 读取或发布场景不再触发错误指向前端设计插件的加载提示。 |
+| entry_2_1_332_artifact_db_write_single_field_remove | 制品数据库更新可删除单个字段而不必重写整条文档 | official-document-derived-entry | Artifact 数据库写入支持局部字段移除；更新不再要求重写完整文档。 |
+| entry_2_1_332_artifact_publish_reconnect_no_duplicate | 连接在到达 claude.ai 后断开的制品发布安全重发，不产生重复版本 | official-document-derived-entry | 发布请求抵达服务端后网络断开，本次发布被安全重发，不会失败或生成重复制品版本。 |
+| entry_2_1_332_autofix_pr_webhook_setup_reason | /autofix-pr 说明 GitHub webhook 无法建立的具体原因 | official-document-derived-entry | webhook 投递无法为 PR 建立时，命令给出原因（如未关联 GitHub 账号），不再只输出泛化警告。 |
+| entry_2_1_332_otel_raw_body_index_jsonl_link | OTEL_LOG_RAW_API_BODIES 文件以 index.jsonl 与 request_body_id/message.id 关联 | official-document-derived-entry | 原始 API 日志目录新增 index.jsonl，事件属性 request_body_id 与 message.id 把每条响应链接到请求文件和 transcript 消息。 |
+| entry_2_1_332_gateway_login_rate_limit_message | 网关登录限流错误说明触发的限制与需调整的设置 | official-document-derived-entry | Claude apps 网关登录遇限流时，/login 解释拒绝原因，网关日志标明命中的限制项和应调整的设置。 |
+| entry_2_1_332_signin_requests_claudeai_plugins_scope | Claude 账号登录同时请求 claude.ai 插件访问授权 | official-document-derived-entry | 账号登录流程新增对 claude.ai 插件的访问范围请求，与插件连接能力保持一致。 |
+| entry_2_1_332_stale_git_config_lock_sandbox_fail | Linux 沙箱命令未启动后残留 .git/config.lock 不再阻断后续 git 操作 | official-document-derived-entry | 沙箱命令启动失败遗留的陈旧配置锁，此前会让 git checkout -b、push -u、git config 整会话失败；修复后锁不残留。 |
+| entry_2_1_332_settings_watcher_macos_polling_fallback | macOS 文件事件饱和时设置文件外部变更回退轮询检测 | official-document-derived-entry | 系统文件事件服务饱和导致会话外修改设置不被感知时，监听器回退到轮询，确保配置变更被捕获。 |
+| entry_2_1_332_headless_all_mcp_tools_defer_loading_fix | 恢复的 -p 会话工具全部来自 MCP 时不再报 defer_loading 错误 | official-document-derived-entry | headless 恢复会话所有工具由 MCP 服务器提供时，不再触发 At least one tool must have defer_loading=false 报错。 |
+| entry_2_1_332_terminal_diff_transcript_render_perf | 大 diff 与长 transcript 终端渲染更快、卡顿帧更少 | official-document-derived-entry | 终端渲染优化：大型差异和长会话记录渲染提速，减少慢帧。 |
+| entry_2_1_332_hook_spinner_elapsed_time_and_esc | Hook 运行时 spinner 显示耗时，Esc 可取消等待 SessionStart 钩子的提示 | official-document-derived-entry | SessionStart、UserPromptSubmit、PreToolUse、SessionEnd 钩子运行期间 spinner 显示已用时间；等待 SessionStart 钩子的提示可按 Esc 取消。 |
+| entry_2_1_332_workflow_pause_on_usage_limit_resume | 动态工作流遇到用量限制暂停，额度恢复后自动继续受影响代理 | official-document-derived-entry | Workflow 在命中用量上限时暂停而非丢弃受影响代理；限制解除后自动恢复运行。 |
+| entry_2_1_332_remote_control_setup_fewer_empty_sessions | 网络抖动导致 Remote Control 初始化失败时少留空 claude.ai 会话 | official-document-derived-entry | 脆弱网络下远程控制设置失败不再在服务端残留空会话，减少无效会话记录。 |
+| entry_2_1_332_worktree_subagent_claude_md_second_load | worktree 隔离子代理首次读文件不再二次加载项目 CLAUDE.md 及其导入 | official-document-derived-entry | 带 worktree 隔离生成的子代理不再从 worktree 副本二次读取项目 CLAUDE.md 与其导入内容。 |
+| entry_2_1_332_background_approval_done_state | 后台任务等待审批时不再被显示为已完成 | official-document-derived-entry | 后台代理任务仍在等待用户批准时，状态不再标记为 done，避免审批被遗漏。 |
+| entry_2_1_332_collapsed_thought_row_click_no_expand | 全屏下点击折叠行词间空白只选中行、不展开 | official-document-derived-entry | Thought for 4s 等折叠行，点击词间空白处仅高亮该行，不再误触完整展开。 |
+| entry_2_1_332_long_filename_cloud_attachment | 超长文件名附件不再无法送达云端会话 | official-document-derived-entry | 文件名过长的附加文件此前在挂到云端会话时无法送达；修复后可正常附带。 |
+| entry_2_1_332_skill_shell_command_send_now_background | 发送快捷键把技能自身 shell 命令转入后台而非结束命令 | official-document-derived-entry | 技能自带 shell 命令运行时，send-now 快捷键改为将其转入后台，不再终止该命令。 |
+| entry_2_1_332_webfetch_safety_rate_limit_no_retry_loop | 域名安全检查被限流时 WebFetch 错误提示模型不要循环重试 | official-document-derived-entry | WebFetch 遇到域名安全检查限流返回的错误，明确告知代理不要在循环中反复重试该域名。 |
+| entry_2_1_332_plugin_npm_git_folder_source_refused | 插件安装拒绝 git 仓库或文件夹作为 npm 来源，依赖仅取自 registry 包 | official-document-derived-entry | 插件安装拒绝以 git 仓库或本地文件夹作为 npm 来源；插件依赖只从 registry 软件包安装。 |
+| entry_2_1_332_managed_agent_env_limited_network | claude-api 技能的 Managed Agents 示例创建限制网络的环境 | official-document-derived-entry | 托管代理示例环境使用有限网络配置，与托管隔离环境的网络边界要求一致。 |
+| entry_2_1_332_artifact_read_share_menu_permissions | 制品读取结果说明页面可访问者与所有者 Share 菜单能力 | official-document-derived-entry | Artifact 工具发布与读取结果说明谁可打开页面，以及所有者 Share 菜单提供的选项。 |
+| entry_2_1_332_artifact_shared_inplace_edit | 已有编辑权限的共享制品就地更新，不再另发副本 | official-document-derived-entry | 具备共享制品编辑权限时，指导代理在原制品上更新，而非发布一份独立副本。 |
+| entry_2_1_332_background_notification_false_idle | 后台代理等待自身后台任务时不再误报无活跃后台工作 | official-document-derived-entry | 后台代理仍在等待自己的后台任务并将恢复时，通知不再声称没有存活的后台工作。 |
+| entry_2_1_332_schedule_routine_prompt_role_preserved | /schedule 保存例程提示时保留消息角色 | official-document-derived-entry | 当 Claude 按例程列表返回形态编写计划任务时，保存例程提示不再丢失其消息角色。 |
+| entry_2_1_332_fast_mode_managed_policy_disabled_message | 非交互会话 fast mode 受组织托管策略关闭时明确提示 | official-document-derived-entry | 组织托管 fast mode 策略禁用时，/fast on 不再报告开启后又关闭；改为说明已被组织策略关闭。 |
+| entry_2_1_332_teammate_artifact_network_off_read_boundary | Cowork / claude.ai 云端会话读取队友制品不再误判为网络关闭 | official-document-derived-entry | 具备网络访问的云端会话读取队友制品时，不再按网络关闭处理权限判断。 |
+| entry_2_1_332_plugin_dir_version_from_enclosing_git | 无独立 git 仓库的插件/市场目录不再取外层仓库版本 | official-document-derived-entry | 插件或市场目录自身无 git 仓库时，不再从外层（如 git 管理的 ~/.claude）继承版本号。 |
+| entry_2_1_332_written_document_audience_named | 替非当前用户撰写的文档/消息面向目标受众并在回复顶部标明 | official-document-derived-entry | VS Code 中为他人撰写文档或消息时，内容面向该受众，并在回复顶部说明受众对象。 |
 
 ## 安全与许可边界
 
@@ -9471,6 +9519,54 @@
 | OpenAI gpt-oss Open-Weight Reasoning Models | 暴露接入面 | OpenAI Responses Compatible Format | gpt-oss 兼容 Responses API 格式。 |
 | OpenAI Codex Agent Surfaces | documented_by | openai/codex 官方代码仓库 | Codex CLI 及配套形态由官方 openai/codex 仓库承载。 |
 | OpenAI Codex Agent Surfaces | 受边界约束 | Codex CLI 本地执行与外发数据边界 | Codex 本地执行、外发内容与沙箱审批受该安全边界约束。 |
+| 云端会话与 /remote-env 只读取账号最新 20 个环境的修复 | 集成 | 会话记录与上下文衔接 | cloud session environment listing |
+| 插件安装按 . - @ 与大小写归一化识别 ID 冲突并拒绝安装 | 集成 | Skill / Plugin 检索与执行 | plugin install id collision |
+| Explore 子代理在代理不识别模型 ID 时继承当前会话模型 | 集成 | 子代理编排 | subagent model inheritance |
+| marketplace add 同名不同源替换提示与撤销说明 | 集成 | Skill / Plugin 检索与执行 | marketplace name conflict |
+| 恢复含无完整 Hook 列表的 Stop hook 摘要 transcript 的崩溃修复 | 集成 | Hooks 生命周期钩子 | resume transcript hook summary |
+| /desktop 打开 Claude Desktop 失败时给出原因与后续操作 | 集成 | 桌面应用 | desktop launch failure |
+| 网关登录登出同时结束宣告令牌可撤销的网关会话 | 集成 | claude auth logout 登出命令 | gateway sign-out revocation |
+| 账号环境列表云端可见范围边界：环境选择以账号已同步环境为准 | 受边界约束 | 会话记录与上下文衔接 | cloud account environment scope |
+| 组织关闭 Skills 后已同步 claude.ai 技能移入可恢复回收站 | 受边界约束 | Skill / Plugin 检索与执行 | org skill policy |
+| /login /upgrade /extra-usage 不再丢弃会话早先 thinking 内容 | 集成 | claude auth logout 登出命令 | thinking retention on auth commands |
+| 仓库 .git 目录移走后长会话不再重建占位 .git/info/exclude | 集成 | 会话记录与上下文衔接 | git exclude stub |
+| Shell 模式下开头输入的 ! 不再被吞掉 | 集成 | 终端 CLI 形态 | shell mode bang prefix |
+| macOS 拖拽截图经第二路径读取的符号链接解析误判修复 | 集成 | 终端 CLI 形态 | macOS file path symlink |
+| 仓库设置指定的内存目录位于工作目录外时不加载、不召回、不索引 | 受边界约束 | 进程内存上限分类排除（CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE） | external memory directory boundary |
+| 最终流回复缺少 token 用量或模型 ID 时子代理结果仍正常交付 | 集成 | 子代理编排 | final reply metadata delivery |
+| 上下文计量与自动压缩不再把 advisor 工具回合按两倍上下文计 | 集成 | 会话记录与上下文衔接 | context meter advisor turn |
+| scheduled_tasks.json 复制到其他目录后计划任务不再在错误会话运行 | 集成 | ScheduleWakeup 自节奏循环唤醒工具 | scheduled task session binding |
+| /install-github-app 的 SSO SAML 阻断不再误报为管理员权限不足 | 集成 | Skill / Plugin 检索与执行 | github app install SAML |
+| 读取/发布 Artifact 后不再误建议 frontend-design 插件 | 集成 | Artifact 制品发布工具 | spinner plugin tip false positive |
+| 制品数据库更新可删除单个字段而不必重写整条文档 | 集成 | Artifact 制品发布工具 | artifact database partial write |
+| 连接在到达 claude.ai 后断开的制品发布安全重发，不产生重复版本 | 集成 | Artifact 制品发布工具 | artifact publish reconnect |
+| /autofix-pr 说明 GitHub webhook 无法建立的具体原因 | 集成 | Workflow 动态工作流工具 | autofix-pr webhook |
+| OTEL_LOG_RAW_API_BODIES 文件以 index.jsonl 与 request_body_id/message.id 关联 | 集成 | OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY | raw body log indexing |
+| 网关登录限流错误说明触发的限制与需调整的设置 | 集成 | 网关 Bedrock assume_role 跨账号 IAM 角色 | gateway login rate limit |
+| Claude 账号登录同时请求 claude.ai 插件访问授权 | 暴露接入面 | Skill / Plugin 检索与执行 | plugin OAuth scope |
+| Linux 沙箱命令未启动后残留 .git/config.lock 不再阻断后续 git 操作 | 集成 | 会话记录与上下文衔接 | git config lock stale |
+| macOS 文件事件饱和时设置文件外部变更回退轮询检测 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | settings watcher polling fallback |
+| 恢复的 -p 会话工具全部来自 MCP 时不再报 defer_loading 错误 | 集成 | Model Context Protocol (MCP) | headless deferred MCP tools |
+| 大 diff 与长 transcript 终端渲染更快、卡顿帧更少 | 集成 | 终端 CLI 形态 | terminal rendering performance |
+| Hook 运行时 spinner 显示耗时，Esc 可取消等待 SessionStart 钩子的提示 | 集成 | Hooks 生命周期钩子 | hook spinner elapsed and cancel |
+| 动态工作流遇到用量限制暂停，额度恢复后自动继续受影响代理 | 集成 | Workflow 动态工作流工具 | workflow usage-limit pause resume |
+| 网络抖动导致 Remote Control 初始化失败时少留空 claude.ai 会话 | 集成 | Remote Control 跨设备会话遥控 | remote control empty session cleanup |
+| worktree 隔离子代理首次读文件不再二次加载项目 CLAUDE.md 及其导入 | 集成 | 子代理编排 | worktree CLAUDE.md duplicate load |
+| 后台任务等待审批时不再被显示为已完成 | 集成 | 会话记录与上下文衔接 | background approval state |
+| 全屏下点击折叠行词间空白只选中行、不展开 | 集成 | VS Code / Cursor 扩展 | collapsed row click region |
+| 超长文件名附件不再无法送达云端会话 | 集成 | 会话记录与上下文衔接 | cloud attachment long filename |
+| 发送快捷键把技能自身 shell 命令转入后台而非结束命令 | 集成 | Skill / Plugin 检索与执行 | skill shell background shortcut |
+| 域名安全检查被限流时 WebFetch 错误提示模型不要循环重试 | 集成 | Model Context Protocol (MCP) | web fetch rate-limit retry boundary |
+| 插件安装拒绝 git 仓库或文件夹作为 npm 来源，依赖仅取自 registry 包 | 受边界约束 | Skill / Plugin 检索与执行 | plugin install source boundary |
+| claude-api 技能的 Managed Agents 示例创建限制网络的环境 | 受边界约束 | 子代理编排 | managed agent environment network |
+| 制品读取结果说明页面可访问者与所有者 Share 菜单能力 | 集成 | Artifact 制品发布工具 | artifact share permissions description |
+| 已有编辑权限的共享制品就地更新，不再另发副本 | 集成 | Artifact 制品发布工具 | shared artifact in-place edit |
+| 后台代理等待自身后台任务时不再误报无活跃后台工作 | 集成 | 子代理编排 | background notification false idle |
+| /schedule 保存例程提示时保留消息角色 | 集成 | ScheduleWakeup 自节奏循环唤醒工具 | routine prompt message role |
+| 非交互会话 fast mode 受组织托管策略关闭时明确提示 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | managed fast mode policy |
+| Cowork / claude.ai 云端会话读取队友制品不再误判为网络关闭 | 受边界约束 | Artifact 制品发布工具 | teammate artifact network boundary |
+| 无独立 git 仓库的插件/市场目录不再取外层仓库版本 | 集成 | Skill / Plugin 检索与执行 | plugin directory version source |
+| 替非当前用户撰写的文档/消息面向目标受众并在回复顶部标明 | 集成 | VS Code / Cursor 扩展 | document audience naming |
 
 ## 边界规则
 
