@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3214** 个实例、**5447** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3244** 个实例、**5507** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -222,6 +222,14 @@
 | doc_sdk_cost_output_tokens_result_placeholder | SDK output tokens: assistant-message placeholder count; real output count read from result message | official-public-docs-derived | Official Agent SDK cost-tracking: Claude Code builds each assistant message from the usage the API reported when the response began, so the message's output_tokens is only the count reported at message_start, before the response was generated; one API response can produce several assistant messages, each carrying that same placeholder. The API reports the real output count at the end of the response, and Claude Code adds it to the result message; read output tokens from the result's usage, or from modelUsage for a per-model breakdown. The entry records the documented placeholder and result-message boundary. |
 | doc_sdk_cost_failed_conversation_usage | SDK failed-conversation usage: success and error results both carry usage and cost; optional None check | official-public-docs-derived | Official Agent SDK cost-tracking: both success and error result messages include usage and total_cost_usd; in Python both fields are typed as optional, so check that they are not None before reading. If a conversation fails midway, tokens were still consumed up to the point of failure; read cost data from every result message whether its subtype is success or one of the error subtypes. On some error results usage reports less than the call spent, for example error_during_execution after a session crash may zero every cost field, and error_max_budget_usd leaves out the response that crossed the budget. The entry records the documented failure-mode usage boundary. |
 | doc_sdk_typescript_continue_true_session_option | TypeScript SDK continue: true resumes the most recent session in the directory on each query() | official-public-docs-derived | Official Agent SDK sessions documentation: the TypeScript SDK has no session-holding client object like Python's ClaudeSDKClient. Instead, pass continue: true on each subsequent query() call and the SDK picks up the most recent session in the current directory; no ID tracking is required. The entry records this documented TypeScript continue option; Python ClaudeSDKClient session holding and resume by captured session ID are separate existing SDK session entries. |
+| doc_structured_output_output_format_option | outputFormat（TS）/ output_format（Python）选项：type 取 json_schema，schema 传入目标结构定义 | official-public-document | outputFormat（TS）/ output_format（Python）选项：type 取 json_schema，schema 传入目标结构定义 |
+| doc_structured_output_structuredoutput_tool_call | 设置输出格式后，消息流携带未自定义的 StructuredOutput 工具调用，承载待校验结构化结果 | official-public-document | 设置输出格式后，消息流携带未自定义的 StructuredOutput 工具调用，承载待校验结构化结果 |
+| doc_structured_output_invalid_json_retry_error | Agent 无法产出符合 schema 的有效 JSON 时进入重试；超过重试上限后返回结构化输出错误 | official-public-document | Agent 无法产出符合 schema 的有效 JSON 时进入重试；超过重试上限后返回结构化输出错误 |
+| doc_stream_partial_messages_option_enable | include_partial_messages（Python）/ includePartialMessages（TypeScript）置 true 后 SDK 逐块产出部分消息 | official-public-document | include_partial_messages（Python）/ includePartialMessages（TypeScript）置 true 后 SDK 逐块产出部分消息 |
+| doc_stream_message_flow_assistantmessage_per_block | 每个非空内容块完成时发出 AssistantMessage；文本块与工具调用可分别产生独立消息 | official-public-document | 每个非空内容块完成时发出 AssistantMessage；文本块与工具调用可分别产生独立消息 |
+| doc_stream_cutoff_message_stop_before_turn_end | 流在消息中途被截断时，回合结束前仍收到 message_stop；中断回合、取消或网络断开均可导致截断 | official-public-document | 流在消息中途被截断时，回合结束前仍收到 message_stop；中断回合、取消或网络断开均可导致截断 |
+| doc_stream_tool_call_incremental_start_input_complete | 工具调用增量流式呈现：可跟踪工具启动、输入生成过程与完成时刻 | official-public-document | 工具调用增量流式呈现：可跟踪工具启动、输入生成过程与完成时刻 |
+| doc_stream_partial_structured_output_unvalidated_chunks | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 | official-public-document | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 |
 
 ## 模型 Client SDK
 
@@ -378,6 +386,11 @@
 | doc_approvals_builtin_code_review_classifier | Built-in `claude/code_review` classifier answers `pass`/`fail` with `.severity` level | official-public-docs-derived | Approvals 内置分类器 `claude/code_review` 告知规则 Code Review 是否通过：无未解决 Important finding 为 `pass`，否则 `fail`；`claude/code_review.severity` 给出 `none`、`minimal` 或 `high`。规则条件如 `claude/code_review = pass`；与内置 `claude/diff` 分类器并列。 |
 | doc_ship_prereq_gh_cli_git_versions | /ship and /steward prerequisites: GitHub CLI 2.63+ signed in and git 2.38+ for watch start and branch merges | official-public-docs-derived | Official /ship documentation: on a GitHub repository the GitHub CLI 2.63 or later must be signed in with gh auth login; an older version starts no watch. git 2.38 or later is required to merge new commits into the branch; with an older git those merges are left to the user and no watch starts on another host. The entry records the documented prerequisite version gates alongside the existing GitHub Enterprise/fork opening boundary. |
 | doc_ship_default_branch_public_repo_commit_cases | /ship commit and push branch cases: default branch commits move to a new branch; public repositories do not commit uncommitted changes; open own PR may receive unpushed commits | official-public-docs-derived | Official /ship documentation: on a github.com non-fork repository /ship can commit uncommitted changes, push the branch, and open the pull request; on the default branch it commits on a new branch and switches the checkout. In a public repository it does not commit uncommitted changes; on a non-public repository whose commits sit on the default branch with nothing uncommitted, it creates a new branch, pushes and opens the pull request. On the user's already-open PR, it may commit uncommitted changes then push them and unpushed commits onto it, except public repositories or enabled auto-merge. The entry records these documented branch and commit-scope cases. |
+| doc_routine_api_trigger_http_endpoint_bearer_token | API trigger 为定时任务提供专用 HTTP 端点；携带 bearer token POST 启动新会话并返回会话标识 | official-public-document | API trigger 为定时任务提供专用 HTTP 端点；携带 bearer token POST 启动新会话并返回会话标识 |
+| doc_routine_github_trigger_event_per_new_session | GitHub trigger 在连接仓库的匹配事件发生时启动新会话；事件之间不复用既有会话 | official-public-document | GitHub trigger 在连接仓库的匹配事件发生时启动新会话；事件之间不复用既有会话 |
+| doc_routine_oneoff_schedule_single_future_timestamp | 一次性 schedule 在指定未来时间戳运行单次；区别于周期重复的定时触发 | official-public-document | 一次性 schedule 在指定未来时间戳运行单次；区别于周期重复的定时触发 |
+| doc_routine_cli_schedule_command_creation | 会话内运行 /schedule 对话式创建定时任务，也可直接传入描述创建周期任务；CLI 与 Web、Desktop 写入同一配置 | official-public-document | 会话内运行 /schedule 对话式创建定时任务，也可直接传入描述创建周期任务；CLI 与 Web、Desktop 写入同一配置 |
+| doc_routine_run_now_manage_list_update_cli | /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 | official-public-document | /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 |
 
 ## 核心能力
 
@@ -1536,6 +1549,18 @@
 | doc_mod_site_agent_row | Mod render site AgentRow: agent.list fields plus rowIds, columns, body, isHidden; agent id; Terminal and VS Code Focus view | official-public-documentation-entry | Official Mods reference: AgentRow carries the $.agent.list() fields plus rowIds, columns, body and isHidden; e.requestId is the agent id. The site renders on Terminal and the VS Code Focus view, and requires v2.1.326 or later of Claude Code or the extension. The entry records this documented agent-row display site; agent.spawn lifecycle and $.agent.list statuses are separate existing entries. |
 | doc_self_hosted_environments_quickstart | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | official-public-docs-derived | Official self-hosted quickstart: a self-hosted environment runs Claude Code cloud sessions on organization-operated infrastructure, executed by deployed runner processes. The quickstart stands up the smallest working setup: one runner on a single host serving one test session. Host and network prerequisites: Linux or macOS host/container (Windows is not supported as a runner host; use a Linux container), outbound HTTPS to api.anthropic.com, claude.ai, download hosts and the git host; Claude Code v2.1.224 or later (runner serving Claude Tag sessions needs v2.1.229 or later and python3 on PATH); Git 2.24 or newer. The environment key/secret is shown once and expires 365 days after creation; the runner starts with --environment-secret-file and --base-dir (default /workspace), logs Registered: runner_id=<id> then polls for work, and the environment status moves from No runners deployed to Healthy. The guided claude self-hosted-runner setup writes ./runner-setup/CHEAT-SHEET.md; a runner holding a revoked secret fails its next authenticated poll and exits. The entry records documented prerequisites, flags and lifecycle signals only; secrets and control-plane protocol internals are not modeled. |
 | doc_ship_skilloverrides_managed_disable_keys | Disable /ship and /steward via managed skillOverrides: ship-local and steward set to off; separate from CLAUDE_CODE_DISABLE_SHIP | official-public-docs-derived | Official /ship documentation: to turn off both commands, set keys under skillOverrides in managed settings; ship-local is the skill behind /ship. The documented example sets "ship-local": "off" and "steward": "off". CLAUDE_CODE_DISABLE_SHIP is a separate environment-variable route recorded on the existing disable-env entry. The entry records the managed-settings skill-override keys and their documented separation from the env flag. |
+| doc_tool_search_default_on_withheld_definitions | Tool search 默认开启；工具定义在被检索前从上下文撤回，仅按需加载 | official-public-document | Tool search 默认开启；工具定义在被检索前从上下文撤回，仅按需加载 |
+| doc_tool_search_name_description_query_match | 工具检索按工具名称与描述匹配查询；命名清晰的工具可覆盖更宽请求范围 | official-public-document | 工具检索按工具名称与描述匹配查询；命名清晰的工具可覆盖更宽请求范围 |
+| doc_tool_search_catalog_10k_results_five_model_support | 工具检索上限：目录最多 10,000 工具，每次默认返回 5 个最相关结果；模型支持范围受文档约束 | official-public-document | 工具检索上限：目录最多 10,000 工具，每次默认返回 5 个最相关结果；模型支持范围受文档约束 |
+| doc_headless_p_print_noninteractive_basic_usage | -p / --print 标志以非交互方式运行 claude；并非所有 CLI 选项都适用于无头运行 | official-public-document | -p / --print 标志以非交互方式运行 claude；并非所有 CLI 选项都适用于无头运行 |
+| doc_headless_background_work_after_stdin_close | 回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出 | official-public-document | 回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出 |
+| doc_headless_mcp_background_not_waited_on_exit | 非交互运行结束时不等待后台 MCP 任务；服务器端 MCP 任务与客户端后台工作的退出等待规则分开 | official-public-document | 非交互运行结束时不等待后台 MCP 任务；服务器端 MCP 任务与客户端后台工作的退出等待规则分开 |
+| doc_headless_sigterm_exit_143_turn_state | SIGTERM 停止 claude -p 时退出码 143；回合中断后留下的会话状态按无头运行规则处理 | official-public-document | SIGTERM 停止 claude -p 时退出码 143；回合中断后留下的会话状态按无头运行规则处理 |
+| doc_headless_deleted_working_directory_session_continues | 会话运行中工作目录被删除时会话继续运行；目录缺失时新回合启动受文档约束 | official-public-document | 会话运行中工作目录被删除时会话继续运行；目录缺失时新回合启动受文档约束 |
+| doc_headless_system_init_event_session_metadata | system/init 事件报告模型、工具、MCP 服务器与已加载插件等会话元数据；除非启动被延迟，否则为流中首个事件 | official-public-document | system/init 事件报告模型、工具、MCP 服务器与已加载插件等会话元数据；除非启动被延迟，否则为流中首个事件 |
+| doc_headless_plugin_mcp_load_failure_system_init_detection | 利用 system/init 事件中的插件字段捕获未加载成功的插件；--plugin-dir 目录或归档加载失败时插件条目缺失 | official-public-document | 利用 system/init 事件中的插件字段捕获未加载成功的插件；--plugin-dir 目录或归档加载失败时插件条目缺失 |
+| doc_headless_allowedtools_automatic_tool_approval | --allowedTools 列出无需提示即可使用的工具；Read、Edit 列入后可在对应范围内免审批读写文件 | official-public-document | --allowedTools 列出无需提示即可使用的工具；Read、Edit 列入后可在对应范围内免审批读写文件 |
+| doc_routine_usage_limits_subscription_consumption | 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 | official-public-document | 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 |
 
 ## 安全与许可边界
 
@@ -2931,6 +2956,8 @@
 | doc_tool_glob_sort_cap_null_byte_rule | Glob results sorted by modification time, capped at 100 files; null byte in pattern or path returns an error | official-public-docs-derived | Official tools-reference: Glob results are sorted by modification time and capped at 100 files; when the cap is hit, Claude sees a truncation flag in the result and can narrow the pattern. A pattern or path value containing a null byte returns an error asking Claude to remove that byte. The entry records these documented Glob result rules; the .gitignore ignore switch remains on the existing gitignore Glob entry. |
 | doc_tool_grep_count_total_covers_all_matches | Grep count mode total covers every match even when head_limit or offset truncates listed per-file entries | official-public-docs-derived | Official tools-reference: Grep count mode returns the match count per file followed by a total across all matching files. The total covers every match even when the tool's head_limit or offset parameters truncate the listed per-file entries. The entry records this documented count-total truncation coverage; ripgrep syntax and the files_with_matches/content/count mode names remain on the existing Grep modes anchor. |
 | doc_tool_write_read_before_write_model_split | Write read-before-write split: older models always require the read; notebooks and PARTIAL-view files require it on every model | official-public-docs-derived | Official tools-reference: whether Claude must read an existing file before overwriting it depends on the model and the file. Claude Opus 4.6, Claude Haiku 4.5 and older models always require the read, so a Write to an unread existing file fails with an error. Newer models can overwrite a file never read this session when reading it would not need a permission prompt and the Read tool is available. Jupyter notebooks, and files Claude has read only partially with a PARTIAL view notice, require the read on every model; the constraint does not apply to new files, and viewing the file with Bash satisfies the requirement under the same Edit rules. The entry records this documented Write model split; Edit match uniqueness is a separate entry. |
+| doc_tracking_task_tools_model_default_availability | Task/Todo 跟踪工具默认仅在文档列明的模型上可用；其他模型回退到 TodoWrite 开关 | official-public-document | Task/Todo 跟踪工具默认仅在文档列明的模型上可用；其他模型回退到 TodoWrite 开关 |
+| doc_tracking_monitor_taskcreate_taskupdate_stream_blocks | 监听助手流中的 TaskCreate 与 TaskUpdate tool_use 块，按任务 ID 维护进度映射并实时展示 | official-public-document | 监听助手流中的 TaskCreate 与 TaskUpdate tool_use 块，按任务 ID 维护进度映射并实时展示 |
 
 ## 关系清单
 
@@ -8383,6 +8410,66 @@
 | CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook | 经由协议连通 | CLAUDE.md / AGENTS.md 项目指令记忆 | Memory context-not-enforced boundary mounted on the existing CLAUDE.md memory anchor. |
 | CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook | 委派 | PreToolUse | Unconditional action blocking delegated to the documented PreToolUse hook anchor. |
 | Write read-before-write split: older models always require the read; notebooks and PARTIAL-view files require it on every model | 集成 | Write 文件创建/覆盖工具 | Write read-before-write model split mounted on the existing Write tool anchor. |
+| Tool search 默认开启；工具定义在被检索前从上下文撤回，仅按需加载 | 依赖 | ToolSearch 延迟工具检索加载工具 | 工具检索能力依附 ToolSearch 按需加载机制 |
+| Capability | 归类为 | Tool search 默认开启；工具定义在被检索前从上下文撤回，仅按需加载 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 工具检索按工具名称与描述匹配查询；命名清晰的工具可覆盖更宽请求范围 | 依赖 | ToolSearch 延迟工具检索加载工具 | 名称与描述是检索匹配依据 |
+| Capability | 归类为 | 工具检索按工具名称与描述匹配查询；命名清晰的工具可覆盖更宽请求范围 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 工具检索上限：目录最多 10,000 工具，每次默认返回 5 个最相关结果；模型支持范围受文档约束 | 依赖 | ToolSearch 延迟工具检索加载工具 | 目录规模、结果条数与模型支持边界 |
+| Capability | 归类为 | 工具检索上限：目录最多 10,000 工具，每次默认返回 5 个最相关结果；模型支持范围受文档约束 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| outputFormat（TS）/ output_format（Python）选项：type 取 json_schema，schema 传入目标结构定义 | 暴露能力 | Structured output JSON Schema, Zod and Pydantic schema boundary | 结构化输出配置选项挂到 schema 运行时锚点 |
+| AgentSDK | 归类为 | outputFormat（TS）/ output_format（Python）选项：type 取 json_schema，schema 传入目标结构定义 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 设置输出格式后，消息流携带未自定义的 StructuredOutput 工具调用，承载待校验结构化结果 | 暴露能力 | Structured output JSON Schema, Zod and Pydantic schema boundary | StructuredOutput 工具调用由输出格式触发 |
+| AgentSDK | 归类为 | 设置输出格式后，消息流携带未自定义的 StructuredOutput 工具调用，承载待校验结构化结果 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Agent 无法产出符合 schema 的有效 JSON 时进入重试；超过重试上限后返回结构化输出错误 | 集成 | Structured output JSON Schema, Zod and Pydantic schema boundary | 校验失败重试与错误边界依附 schema 运行时 |
+| AgentSDK | 归类为 | Agent 无法产出符合 schema 的有效 JSON 时进入重试；超过重试上限后返回结构化输出错误 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| Task/Todo 跟踪工具默认仅在文档列明的模型上可用；其他模型回退到 TodoWrite 开关 | 集成 | Todo lifecycle states and structured progress-change observation | 模型可用性边界挂到待办生命周期锚点 |
+| Tool | 归类为 | Task/Todo 跟踪工具默认仅在文档列明的模型上可用；其他模型回退到 TodoWrite 开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 监听助手流中的 TaskCreate 与 TaskUpdate tool_use 块，按任务 ID 维护进度映射并实时展示 | 集成 | Todo lifecycle states and structured progress-change observation | 进度观察由任务创建/更新流块驱动 |
+| Tool | 归类为 | 监听助手流中的 TaskCreate 与 TaskUpdate tool_use 块，按任务 ID 维护进度映射并实时展示 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| include_partial_messages（Python）/ includePartialMessages（TypeScript）置 true 后 SDK 逐块产出部分消息 | 暴露能力 | SDK 实时流式响应接口 | 部分消息开关是流式响应的启用条件 |
+| AgentSDK | 归类为 | include_partial_messages（Python）/ includePartialMessages（TypeScript）置 true 后 SDK 逐块产出部分消息 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 每个非空内容块完成时发出 AssistantMessage；文本块与工具调用可分别产生独立消息 | 暴露能力 | SDK 实时流式响应接口 | 消息流按内容块切分 |
+| AgentSDK | 归类为 | 每个非空内容块完成时发出 AssistantMessage；文本块与工具调用可分别产生独立消息 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 流在消息中途被截断时，回合结束前仍收到 message_stop；中断回合、取消或网络断开均可导致截断 | 暴露能力 | SDK 实时流式响应接口 | 截断流的 message_stop 边界依附流式响应 |
+| AgentSDK | 归类为 | 流在消息中途被截断时，回合结束前仍收到 message_stop；中断回合、取消或网络断开均可导致截断 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 工具调用增量流式呈现：可跟踪工具启动、输入生成过程与完成时刻 | 暴露能力 | SDK 实时流式响应接口 | 工具调用流是流式响应的组成部分 |
+| AgentSDK | 归类为 | 工具调用增量流式呈现：可跟踪工具启动、输入生成过程与完成时刻 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 | 集成 | Structured output JSON Schema, Zod and Pydantic schema boundary | 部分消息下结构化输出的未校验分块边界 |
+| AgentSDK | 归类为 | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| -p / --print 标志以非交互方式运行 claude；并非所有 CLI 选项都适用于无头运行 | 依赖 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 无头基础用法依附 bare 模式所在的非交互运行上下文 |
+| Capability | 归类为 | -p / --print 标志以非交互方式运行 claude；并非所有 CLI 选项都适用于无头运行 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出 | 依赖 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 退出后后台工作等待边界 |
+| Capability | 归类为 | 回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 非交互运行结束时不等待后台 MCP 任务；服务器端 MCP 任务与客户端后台工作的退出等待规则分开 | 依赖 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | MCP 后台工作退出边界 |
+| Capability | 归类为 | 非交互运行结束时不等待后台 MCP 任务；服务器端 MCP 任务与客户端后台工作的退出等待规则分开 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| SIGTERM 停止 claude -p 时退出码 143；回合中断后留下的会话状态按无头运行规则处理 | 依赖 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 信号终止退出码与回合状态边界 |
+| Capability | 归类为 | SIGTERM 停止 claude -p 时退出码 143；回合中断后留下的会话状态按无头运行规则处理 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 会话运行中工作目录被删除时会话继续运行；目录缺失时新回合启动受文档约束 | 依赖 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 工作目录删除后的会话存活边界 |
+| Capability | 归类为 | 会话运行中工作目录被删除时会话继续运行；目录缺失时新回合启动受文档约束 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| system/init 事件报告模型、工具、MCP 服务器与已加载插件等会话元数据；除非启动被延迟，否则为流中首个事件 | 暴露能力 | SDK 实时流式响应接口 | init 元数据事件属于无头运行事件流 |
+| Capability | 归类为 | system/init 事件报告模型、工具、MCP 服务器与已加载插件等会话元数据；除非启动被延迟，否则为流中首个事件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 利用 system/init 事件中的插件字段捕获未加载成功的插件；--plugin-dir 目录或归档加载失败时插件条目缺失 | 暴露能力 | SDK 实时流式响应接口 | 插件/MCP 加载失败通过 init 事件检测 |
+| Capability | 归类为 | 利用 system/init 事件中的插件字段捕获未加载成功的插件；--plugin-dir 目录或归档加载失败时插件条目缺失 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| --allowedTools 列出无需提示即可使用的工具；Read、Edit 列入后可在对应范围内免审批读写文件 | 受边界约束 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 无头自动批准工具范围受权限边界约束 |
+| Capability | 归类为 | --allowedTools 列出无需提示即可使用的工具；Read、Edit 列入后可在对应范围内免审批读写文件 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| --permission-prompts none 用于无人应答审批的定时任务等场景；无人值守运行关闭权限提示的边界 | 受边界约束 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery | 无人值守权限提示关闭边界 |
+| PermissionBoundary | 归类为 | --permission-prompts none 用于无人应答审批的定时任务等场景；无人值守运行关闭权限提示的边界 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| API trigger 为定时任务提供专用 HTTP 端点；携带 bearer token POST 启动新会话并返回会话标识 | 暴露能力 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | API 触发端点依附定时任务触发体系 |
+| CIIntegration | 归类为 | API trigger 为定时任务提供专用 HTTP 端点；携带 bearer token POST 启动新会话并返回会话标识 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| GitHub trigger 在连接仓库的匹配事件发生时启动新会话；事件之间不复用既有会话 | 暴露能力 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | GitHub 触发与会话隔离边界 |
+| CIIntegration | 归类为 | GitHub trigger 在连接仓库的匹配事件发生时启动新会话；事件之间不复用既有会话 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 一次性 schedule 在指定未来时间戳运行单次；区别于周期重复的定时触发 | 暴露能力 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | 单次运行计划依附 schedule 触发锚点 |
+| CIIntegration | 归类为 | 一次性 schedule 在指定未来时间戳运行单次；区别于周期重复的定时触发 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 会话内运行 /schedule 对话式创建定时任务，也可直接传入描述创建周期任务；CLI 与 Web、Desktop 写入同一配置 | 暴露能力 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | CLI 创建入口依附定时任务触发体系 |
+| CIIntegration | 归类为 | 会话内运行 /schedule 对话式创建定时任务，也可直接传入描述创建周期任务；CLI 与 Web、Desktop 写入同一配置 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 | 暴露能力 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | 定时任务管理命令依附触发体系 |
+| CIIntegration | 归类为 | /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 | 受边界约束 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron | 用量与额度边界约束定时任务运行 |
+| Capability | 归类为 | 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 | 集成 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | 启动预加载内容挂到上下文窗口锚点 |
+| MemoryContext | 归类为 | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | 集成 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | 压缩后重读文件边界依附压缩保留锚点 |
+| MemoryContext | 归类为 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | 类到实例的层级归类关系，供按类查询其全部实例 |
 
 ## 边界规则
 
