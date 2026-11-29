@@ -488,6 +488,24 @@ cc:cap_fork_subagent_permission_mode_inherited a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:cap_gemini_headless a cc:Capability ;
+    rdfs:label "Gemini CLI headless / scripting mode" ;
+    rdfs:comment "Gemini CLI headless 模式，供脚本化与自动化工作流以非交互方式调用代理。" ;
+    cc:attribute_mode "headless" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Headless scripting mode of CLI" ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:cap_gemini_telemetry a cc:Capability ;
+    rdfs:label "Gemini CLI telemetry" ;
+    rdfs:comment "Gemini CLI 遥测与用量监控；收集范围、开关与本地导出目标以官方 Telemetry 文档为准。" ;
+    cc:attribute_feature "telemetry" ;
+    cc:licenseStatus "organization-public-ecosystem-entry" ;
+    cc:note_integrates_with "CLI telemetry capability" ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
 cc:cap_heapdump_native_js_classification a cc:Capability ;
     rdfs:label "/heapdump 摘要区分 JS 堆快照与原生内存" ;
     rdfs:comment "Heapdump summary no longer reports native memory when memory resides in the JS heap snapshot." ;
@@ -1926,6 +1944,18 @@ cc:community_reimpl a cc:Product ;
     cc:licenseStatus "third-party-open-source" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_license .
+
+cc:comp_gemini_cli_client a cc:Product ;
+    rdfs:label "Gemini CLI client application (packages/cli)" ;
+    rdfs:comment "Gemini CLI 客户端应用，位于 packages/cli；在终端 REPL 与 ACP 模式下向本地核心服务 packages/core 发起请求。" ;
+    cc:attribute_component "client-side application" ;
+    cc:attribute_package "packages/cli" ;
+    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
+    cc:note_integrates_with "CLI client talks to local core service",
+        "Client package belongs to Gemini CLI" ;
+    cc:rel_integrates_with cc:comp_gemini_cli_core,
+        cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:disable_web_fetch_env a cc:Tool ;
     rdfs:label "`CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具" ;
@@ -19001,6 +19031,16 @@ cc:mem_frontmatter_timestamp a cc:MemoryFile ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_topic_file .
 
+cc:mem_gemini_md a cc:MemoryFile ;
+    rdfs:label "GEMINI.md project context file" ;
+    rdfs:comment "GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。" ;
+    cc:attribute_filename "GEMINI.md" ;
+    cc:attribute_kind "project-context-file" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Project context file loaded by Gemini CLI" ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
 cc:mem_local_md a cc:MemoryFile ;
     rdfs:label "CLAUDE.local.md 本地私有指令" ;
     rdfs:comment "不纳入版本控制的项目私有偏好；与 CLAUDE.md 同级加载，建议加入 .gitignore" ;
@@ -19246,6 +19286,15 @@ cc:perm_file_tool_asterisk_working_directory_scope a cc:PermissionBoundary ;
         cc:tool_read,
         cc:tool_write ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:perm_gemini_trusted_folders a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI Trusted Folders policy" ;
+    rdfs:comment "Trusted Folders 按文件夹控制代理执行策略；未受信任目录的工具与 Shell 访问受约束。" ;
+    cc:attribute_boundary "folder-level execution policy" ;
+    cc:licenseStatus "organization-public-ecosystem-entry" ;
+    cc:note_constrained_by "Trusted Folders bound to CLI execution policy" ;
+    cc:rel_constrained_by cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:perm_mode_tool_table a cc:PermissionMode ;
     rdfs:label "各工具类型 Manual 模式审批行为表" ;
@@ -19848,6 +19897,15 @@ cc:session_flagged_model_footer a cc:Session ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:session_checkpoint ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:session_gemini_checkpoint a cc:Session ;
+    rdfs:label "Gemini CLI checkpointing (session save/resume)" ;
+    rdfs:comment "Gemini CLI 检查点机制，保存并可恢复对话会话状态。" ;
+    cc:attribute_feature "checkpointing" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Checkpoint session save/resume in CLI" ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:session_held_message_always_deliver a cc:Session ;
     rdfs:label "跨会话挂起消息的 “Always deliver” 投递提示" ;
@@ -22399,10 +22457,24 @@ cc:vendor_google a cc:Vendor ;
     cc:attribute_product_forms "['Gemini API', 'Google AI Studio', 'Vertex AI', 'Gemini CLI', 'Gemini Code Assist / VS Code', 'GitHub Action / Issue 集成']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
-    cc:rel_offers cc:agent_google_adk,
+    cc:note_offers "",
+        "Vendor offers Antigravity managed agent",
+        "Vendor offers Deep Research agent model",
+        "Vendor offers Live audio models",
+        "Vendor offers TTS models",
+        "Vendor offers embedding models",
+        "Vendor offers image model family",
+        "Vendor offers robotics model" ;
+    cc:rel_offers cc:agent_antigravity_managed,
+        cc:agent_gemini_deep_research,
+        cc:agent_google_adk,
         cc:channel_vertex_agent_platform,
+        cc:model_gemini_embedding,
+        cc:model_gemini_live,
+        cc:model_gemini_nano_banana,
+        cc:model_gemini_robotics,
         cc:model_gemini_series,
+        cc:model_gemini_tts,
         cc:product_antigravity,
         cc:product_gemini_app,
         cc:product_gemini_cli,
@@ -22816,6 +22888,24 @@ cc:action_interactive a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_action .
+
+cc:agent_antigravity_managed a cc:ModelService ;
+    rdfs:label "Antigravity managed agent model" ;
+    rdfs:comment "Antigravity Agent 通用托管代理模型，在安全隔离的 Linux 沙箱内自主规划、推理、运行代码、管理文件并浏览网页。" ;
+    cc:attribute_sandbox "isolated Linux" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Antigravity managed agent under Gemini service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:agent_gemini_deep_research a cc:ModelService ;
+    rdfs:label "Gemini Deep Research agentic model" ;
+    rdfs:comment "Gemini Deep Research 与 Deep Research Max 自主代理模型：规划并执行多步研究，跨数百来源生成带引用的交互式报告。" ;
+    cc:attribute_agent_model "deep-research" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Deep Research agent model under Gemini service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
 
 cc:agent_google_adk a cc:AgentSDK ;
     rdfs:label "Google Agent Development Kit (ADK)" ;
@@ -28356,6 +28446,52 @@ cc:model_doubao_series a cc:ModelService ;
     cc:source "https://ai.volcengine.com/docs/ark-aihub/startup?lang=zh",
         "https://ark.volcengine.com/region:cn-beijing/docs/quick-start" .
 
+cc:model_gemini_embedding a cc:ModelService ;
+    rdfs:label "Gemini Embedding model family" ;
+    rdfs:comment "Gemini Embedding 与 Embedding 2 嵌入模型，将文本、图片、视频、音频、PDF 映射到统一嵌入空间，用于语义搜索与 RAG。" ;
+    cc:attribute_media "embedding" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Embedding models served under Gemini model service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:model_gemini_live a cc:ModelService ;
+    rdfs:label "Gemini Live API audio model family" ;
+    rdfs:comment "Gemini Live API 实时双向语音/对话模型家族（如 2.5 Flash Live、3.8 Live、Live Extended Thinking、3.5 Live Translate），支持低延迟原生音频流式交互。" ;
+    cc:attribute_media "audio/live-streaming" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Live audio models under Gemini service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:model_gemini_nano_banana a cc:ModelService ;
+    rdfs:label "Nano Banana image generation/editing family" ;
+    rdfs:comment "Nano Banana 系列图像生成与编辑模型（Nano Banana、2、2 Lite、2.1、Pro），用于情境化原生图像创作；具体模型可用性与配额以 Gemini API 文档为准。" ;
+    cc:attribute_media "image" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Image family served under Gemini model service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:model_gemini_robotics a cc:ModelService ;
+    rdfs:label "Gemini Robotics ER embodied reasoning model" ;
+    rdfs:comment "Gemini Robotics ER 系列具身推理模型，提供视频理解、空间推理、多步工具调度与多机器人协作；已停用型号不纳入新工程。" ;
+    cc:attribute_domain "robotics" ;
+    cc:attribute_status "ER 2 active; earlier versions deprecated" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Robotics models served under Gemini model service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:model_gemini_tts a cc:ModelService ;
+    rdfs:label "Gemini TTS text-to-speech model family" ;
+    rdfs:comment "Gemini TTS 文本转语音模型家族（如 2.5 Flash/Pro TTS、3.8 Flash / Flash-Lite TTS），提供风格与语速可控的语音合成。" ;
+    cc:attribute_media "text-to-speech" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "TTS models under Gemini service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
 cc:model_glm_series a cc:ModelService ;
     rdfs:label "GLM Model Service on Zhipu Open Platform" ;
     rdfs:comment "GLM 模型系列通过智谱开放平台提供对话补全、思考模式、流式响应、Agent 对话、托管 Agent、工具、Skills、Subagent 和外部工具/MCP 接入能力。" ;
@@ -29180,6 +29316,13 @@ cc:statusline_setup_agent a cc:Capability ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:surface_cloud_shell a cc:Surface ;
+    rdfs:label "Google Cloud Shell surface for Gemini CLI" ;
+    rdfs:comment "Gemini CLI 可在 Cloud Shell 中无需额外设置直接使用；Cloud Shell 是 CLI 的官方运行通道之一。" ;
+    cc:attribute_surface "cloud-shell" ;
+    cc:licenseStatus "organization-public-ecosystem-entry" ;
+    cc:source "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
+
 cc:surface_gemini_code_assist a cc:Surface ;
     rdfs:label "Gemini Code Assist agent mode (VS Code)" ;
     rdfs:comment "VS Code 中的 Gemini Code Assist agent mode 由 Gemini CLI 提供支持，仅开放部分 CLI 功能：MCP 服务器、`/memory` `/stats` `/tools` `/mcp` 命令、Yolo 模式、grep/终端/文件读写等内置工具、Web 搜索与 Web 提取。" ;
@@ -29315,6 +29458,60 @@ cc:tool_exit_worktree a cc:Tool ;
     cc:rel_integrates_with cc:change_exit_remove_worktree_after_servers_shells,
         cc:fix_ssh_passphrase_new_host_worktree_teleport_fail_fast,
         cc:tool_plan_worktree .
+
+cc:tool_gemini_memory a cc:Tool ;
+    rdfs:label "Gemini CLI save_memory tool" ;
+    rdfs:comment "Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。" ;
+    cc:attribute_builtin "save_memory" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Core-managed memory tool" ;
+    cc:rel_integrates_with cc:comp_gemini_cli_core ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:tool_gemini_read_file a cc:Tool ;
+    rdfs:label "Gemini CLI read_file tool" ;
+    rdfs:comment "Gemini CLI 文件系统读取内置工具 read_file，由 packages/core 管理。" ;
+    cc:attribute_builtin "read_file" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Core-managed file read tool" ;
+    cc:rel_integrates_with cc:comp_gemini_cli_core ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:tool_gemini_shell a cc:Tool ;
+    rdfs:label "Gemini CLI run_shell_command tool" ;
+    rdfs:comment "Gemini CLI Shell 执行内置工具 run_shell_command；命令执行受可信文件夹与沙箱策略约束。" ;
+    cc:attribute_builtin "run_shell_command" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Core-managed shell tool" ;
+    cc:rel_integrates_with cc:comp_gemini_cli_core ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:tool_gemini_web_fetch a cc:Tool ;
+    rdfs:label "Gemini CLI web_fetch tool" ;
+    rdfs:comment "Gemini CLI Web Fetch 内置工具 web_fetch，用于抓取网页内容。" ;
+    cc:attribute_builtin "web_fetch" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Core-managed web fetch tool" ;
+    cc:rel_integrates_with cc:comp_gemini_cli_core ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:tool_gemini_web_search a cc:Tool ;
+    rdfs:label "Gemini CLI google_web_search tool" ;
+    rdfs:comment "Gemini CLI Web Search 内置工具 google_web_search，提供 Google Search grounding。" ;
+    cc:attribute_builtin "google_web_search" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Core-managed web search grounding tool" ;
+    cc:rel_integrates_with cc:comp_gemini_cli_core ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:tool_gemini_write_file a cc:Tool ;
+    rdfs:label "Gemini CLI write_file tool" ;
+    rdfs:comment "Gemini CLI 文件系统写入内置工具 write_file，由 packages/core 管理。" ;
+    cc:attribute_builtin "write_file" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Core-managed file write tool" ;
+    cc:rel_integrates_with cc:comp_gemini_cli_core ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:tool_list_plugins a cc:Tool ;
     rdfs:label "ListPlugins 插件列表工具" ;
@@ -31343,26 +31540,6 @@ cc:plugin_subagent a cc:PluginSkill ;
     cc:rel_integrates_with cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
-cc:product_gemini_cli a cc:CodingAgent ;
-    rdfs:label "Gemini CLI" ;
-    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
-    cc:attribute_agent_loop "Reason-and-Act 循环结合内置工具与本地或远程 MCP 服务器，完成缺陷修复、新功能、测试覆盖和本地自动化任务。" ;
-    cc:attribute_extension_surfaces "['MCP servers', 'CLI extensions', 'GEMINI.md context file', 'custom tool restrictions']" ;
-    cc:attribute_product_forms "['Terminal CLI', 'VS Code / Code Assist agent mode subset', 'Cloud Shell', 'GitHub Action', 'Issue/PR assistance']" ;
-    cc:attribute_public_capabilities "['codebase query and edit', 'multimodal app generation', 'debugging', 'shell operations', 'web fetch', 'search grounding', 'MCP extension', 'project context file', 'session checkpoint and resume', 'GitHub workflow integration']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
-    cc:note_serves_backend_for "" ;
-    cc:rel_connects_via cc:mcp_protocol,
-        cc:protocol_acp ;
-    cc:rel_integrates_with cc:surface_gemini_code_assist ;
-    cc:rel_serves_backend_for cc:model_gemini_series ;
-    cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
-        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
-        "https://google-gemini.github.io/gemini-cli/docs/" .
-
 cc:project_directory_layout a cc:IntegrationArtifact ;
     rdfs:label "Session project directory 会话项目目录布局" ;
     rdfs:comment "本地会话 JSONL transcript、memory 目录与项目名之间的存储组织规则；记录目录边界，不包含会话明文内容。" ;
@@ -32536,6 +32713,18 @@ cc:cap_multi_file_editing a cc:Capability ;
     rdfs:comment "按任务在多个文件中协调编辑，并结合测试/构建命令验证。" ;
     cc:licenseStatus "capability-derived" .
 
+cc:comp_gemini_cli_core a cc:Product ;
+    rdfs:label "Gemini CLI local core service (packages/core)" ;
+    rdfs:comment "Gemini CLI 本地核心服务，位于 packages/core；管理对 Gemini API 与模型的请求，并集中管理文件、Shell、Web Fetch、搜索、Memory 等内置工具。" ;
+    cc:attribute_component "local server" ;
+    cc:attribute_package "packages/core" ;
+    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
+    cc:note_depends_on "Core service forwards requests to Gemini model service" ;
+    cc:note_integrates_with "Core package belongs to Gemini CLI" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
 cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
     rdfs:label "MCP Tasks 扩展：服务器侧长任务" ;
     rdfs:comment "报告导出、构建等长作业由 MCP Server 通过 MCP tasks 扩展自行运行；主会话工具调用在服务器接受任务后返回，等待、停止、查询结果或追加提问通过任务机制处理。" ;
@@ -32739,19 +32928,6 @@ cc:doc_sdk_structured_output_schema_runtime a cc:AgentSDK ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
 
-cc:model_gemini_series a cc:ModelService ;
-    rdfs:label "Google Gemini Model Service" ;
-    rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
-    cc:attribute_backend_for "['Gemini CLI', 'Gemini Code Assist', 'Gemini API applications']" ;
-    cc:attribute_exposed_capabilities "['multimodal inference', 'function calling', 'long context', 'structured output', 'streaming']" ;
-    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_serves_backend_for "" ;
-    cc:rel_serves_backend_for cc:product_gemini_cli ;
-    cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
-        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
-
 cc:sa_context a cc:Capability ;
     rdfs:label "子代理上下文：指令层级/Git 快照/预载技能/兄弟名册" ;
     rdfs:comment "启动注入各级 CLAUDE.md、Git 状态快照、skills 预载；名册列 main 与命名代理作为 SendMessage 目标" ;
@@ -32939,6 +33115,40 @@ cc:plugin_manifest a cc:Plugin ;
     cc:note_integrates_with "" ;
     cc:rel_bundles cc:plugin_bundle ;
     cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
+
+cc:product_gemini_cli a cc:CodingAgent ;
+    rdfs:label "Gemini CLI" ;
+    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
+    cc:attribute_agent_loop "Reason-and-Act 循环结合内置工具与本地或远程 MCP 服务器，完成缺陷修复、新功能、测试覆盖和本地自动化任务。" ;
+    cc:attribute_extension_surfaces "['MCP servers', 'CLI extensions', 'GEMINI.md context file', 'custom tool restrictions']" ;
+    cc:attribute_product_forms "['Terminal CLI', 'VS Code / Code Assist agent mode subset', 'Cloud Shell', 'GitHub Action', 'Issue/PR assistance']" ;
+    cc:attribute_public_capabilities "['codebase query and edit', 'multimodal app generation', 'debugging', 'shell operations', 'web fetch', 'search grounding', 'MCP extension', 'project context file', 'session checkpoint and resume', 'GitHub workflow integration']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
+    cc:note_bundles "CLI bundles built-in memory tool",
+        "CLI bundles built-in read file tool",
+        "CLI bundles built-in shell tool",
+        "CLI bundles built-in web fetch tool",
+        "CLI bundles built-in web search tool",
+        "CLI bundles built-in write file tool" ;
+    cc:note_connects_via "" ;
+    cc:note_exposes_surface "CLI runs in Cloud Shell surface" ;
+    cc:note_integrates_with "" ;
+    cc:note_serves_backend_for "" ;
+    cc:rel_bundles cc:tool_gemini_memory,
+        cc:tool_gemini_read_file,
+        cc:tool_gemini_shell,
+        cc:tool_gemini_web_fetch,
+        cc:tool_gemini_web_search,
+        cc:tool_gemini_write_file ;
+    cc:rel_connects_via cc:mcp_protocol,
+        cc:protocol_acp ;
+    cc:rel_exposes_surface cc:surface_cloud_shell ;
+    cc:rel_integrates_with cc:surface_gemini_code_assist ;
+    cc:rel_serves_backend_for cc:model_gemini_series ;
+    cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
+        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:sa_agent_definition a cc:Capability ;
     rdfs:label "子代理定义（prompt/frontmatter 字段集）" ;
@@ -33340,6 +33550,19 @@ cc:mem_auto_memory a cc:Capability ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:model_gemini_series a cc:ModelService ;
+    rdfs:label "Google Gemini Model Service" ;
+    rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
+    cc:attribute_backend_for "['Gemini CLI', 'Gemini Code Assist', 'Gemini API applications']" ;
+    cc:attribute_exposed_capabilities "['multimodal inference', 'function calling', 'long context', 'structured output', 'streaming']" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_serves_backend_for "" ;
+    cc:rel_serves_backend_for cc:product_gemini_cli ;
+    cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
+        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
+
 cc:perm_plan a cc:PermissionMode ;
     rdfs:label "计划模式 Plan" ;
     rdfs:comment "先设计方案再编码；ExitPlanMode 提交计划待批准；恢复时满足条件可回到计划模式" ;
@@ -33718,6 +33941,8 @@ cc:Product a owl:Class ;
         cc:claude_code_cli,
         cc:claude_code_ide_extensions,
         cc:community_reimpl,
+        cc:comp_gemini_cli_client,
+        cc:comp_gemini_cli_core,
         cc:doc_claude_ship_agent_trio_overview,
         cc:doc_cli_command_surface_reference,
         cc:doc_deployment_anthropic_console,
@@ -33882,6 +34107,7 @@ cc:MemoryFile a owl:Class ;
         cc:mem_env_additional_dirs_claude_md,
         cc:mem_env_new_init,
         cc:mem_frontmatter_timestamp,
+        cc:mem_gemini_md,
         cc:mem_local_md,
         cc:mem_managed_claude_md_content_key,
         cc:mem_memory_md_index,
@@ -34068,83 +34294,6 @@ cc:plugin_bundle a cc:Plugin ;
         cc:hook_lifecycle,
         cc:skill_workflow .
 
-cc:ModelService a owl:Class ;
-    rdfs:label "模型与托管服务" ;
-    cc:rel_instance_of cc:change_api_request_retry_budget_per_model_call,
-        cc:cmd_setup_bedrock_wizard,
-        cc:cmd_setup_vertex_wizard,
-        cc:doc_cloud_provider_default_model_pin_env_vars,
-        cc:doc_deployment_aws_bedrock_platform,
-        cc:doc_deployment_gcp_agent_platform,
-        cc:doc_deployment_microsoft_foundry_azure,
-        cc:doc_foundry_bearer_token_third_auth_mode,
-        cc:doc_mantle_custom_model_id_picker_specific_entry_boundary,
-        cc:doc_model_opusplan_setting,
-        cc:doc_project_model_context_management,
-        cc:doc_prompt_cache_location,
-        cc:doc_sdk_config_fallback_model_chain,
-        cc:doc_subagent_model_alias_family_resolution,
-        cc:doc_team_teammate_token_usage_cache_boundary,
-        cc:doc_vertex_aiplatform_user_iam_role,
-        cc:doc_workflow_agent_model_selection_and_allowlist_substitution,
-        cc:entry_2_1_332_bedrock_mantle_sonnet_alias_not_haiku,
-        cc:entry_2_1_332_bedrock_subagent_model_profile_parent_region,
-        cc:entry_2_1_332_changed_sonnet_and_background_requests_on_google_cloud_s_agent_platfor,
-        cc:entry_2_1_332_enforced_older_model_list_platform_step_down,
-        cc:entry_2_1_332_fallback_model_family_name_dropped_available_list,
-        cc:entry_2_1_332_fixed_foundry_sessions_leaving_a_model_family_when_an_admin_s_list_blo,
-        cc:entry_2_1_332_fixed_opus_failing_on_bedrock_google_cloud_s_agent_platform_and_foundr,
-        cc:entry_2_1_332_fixed_the_sonnet_alias_on_bedrock_mantle_resolving_to_haiku_4_5_it_now,
-        cc:entry_2_1_332_fixed_the_start_up_model_upgrade_offer_on_bedrock_and_google_cloud_s_a,
-        cc:entry_2_1_332_foundry_blocked_alias_version_newest_allowed,
-        cc:entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override,
-        cc:entry_2_1_332_foundry_default_sonnet_5_5_model,
-        cc:entry_2_1_332_foundry_sonnet_opus_alias_mapping_bedrock_sonnet_stays,
-        cc:entry_2_1_332_foundry_sonnet_opus_alias_mapping_change,
-        cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping,
-        cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55,
-        cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55_second,
-        cc:entry_2_1_332_gateway_model_list_desktop_default_policy,
-        cc:entry_2_1_332_model_default_stepdown_unavailable,
-        cc:entry_2_1_332_opus_gateway_refused_model_step_down,
-        cc:entry_2_1_332_retired_platform_models_step_down_boundary,
-        cc:entry_2_1_332_unavailable_default_model_fallback_older,
-        cc:entry_2_1_332_unavailable_model_fallback_selection_rule,
-        cc:entry_2_1_332_upgrade_offer_omitted_model_admin_available_list,
-        cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard,
-        cc:feat_classifier_model_pin_ignore,
-        cc:feat_gateway_bedrock_role,
-        cc:feat_gateway_guardrail,
-        cc:feat_sonnet_5_5_model,
-        cc:fix_fallback_model_standard_speed,
-        cc:fix_gateway_bedrock_rejected_model_id_message,
-        cc:fix_mid_session_model_limits,
-        cc:improve_bedrock_vertex_switch_older_available_model_same_tier,
-        cc:improve_gateway_available_models_empty_or_missing_warning,
-        cc:improve_model_switch_preserve_effort,
-        cc:model_1m_context_default,
-        cc:model_aws_bedrock_nova,
-        cc:model_cohere,
-        cc:model_deepseek_series,
-        cc:model_doubao_series,
-        cc:model_gemini_series,
-        cc:model_glm_series,
-        cc:model_hunyuan_series,
-        cc:model_kimi_series,
-        cc:model_meta_llama,
-        cc:model_minimax_series,
-        cc:model_mistral,
-        cc:model_openai_gpt_codex,
-        cc:model_openai_realtime_models,
-        cc:model_qwen3_open_weights,
-        cc:model_qwen_series,
-        cc:model_qwen_vl_family,
-        cc:model_service_claude,
-        cc:model_xai_grok,
-        cc:provider_mantle,
-        cc:provider_opus55,
-        cc:review_third_party_provider_requires_claude_org .
-
 cc:CIIntegration a owl:Class ;
     rdfs:label "CI/自动化集成" ;
     cc:rel_instance_of cc:approvals_custom_classifier,
@@ -34224,6 +34373,90 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_github_org_owner_app_install,
         cc:review_setup_owner_role_requirement,
         cc:review_setup_repository_write_access .
+
+cc:ModelService a owl:Class ;
+    rdfs:label "模型与托管服务" ;
+    cc:rel_instance_of cc:agent_antigravity_managed,
+        cc:agent_gemini_deep_research,
+        cc:change_api_request_retry_budget_per_model_call,
+        cc:cmd_setup_bedrock_wizard,
+        cc:cmd_setup_vertex_wizard,
+        cc:doc_cloud_provider_default_model_pin_env_vars,
+        cc:doc_deployment_aws_bedrock_platform,
+        cc:doc_deployment_gcp_agent_platform,
+        cc:doc_deployment_microsoft_foundry_azure,
+        cc:doc_foundry_bearer_token_third_auth_mode,
+        cc:doc_mantle_custom_model_id_picker_specific_entry_boundary,
+        cc:doc_model_opusplan_setting,
+        cc:doc_project_model_context_management,
+        cc:doc_prompt_cache_location,
+        cc:doc_sdk_config_fallback_model_chain,
+        cc:doc_subagent_model_alias_family_resolution,
+        cc:doc_team_teammate_token_usage_cache_boundary,
+        cc:doc_vertex_aiplatform_user_iam_role,
+        cc:doc_workflow_agent_model_selection_and_allowlist_substitution,
+        cc:entry_2_1_332_bedrock_mantle_sonnet_alias_not_haiku,
+        cc:entry_2_1_332_bedrock_subagent_model_profile_parent_region,
+        cc:entry_2_1_332_changed_sonnet_and_background_requests_on_google_cloud_s_agent_platfor,
+        cc:entry_2_1_332_enforced_older_model_list_platform_step_down,
+        cc:entry_2_1_332_fallback_model_family_name_dropped_available_list,
+        cc:entry_2_1_332_fixed_foundry_sessions_leaving_a_model_family_when_an_admin_s_list_blo,
+        cc:entry_2_1_332_fixed_opus_failing_on_bedrock_google_cloud_s_agent_platform_and_foundr,
+        cc:entry_2_1_332_fixed_the_sonnet_alias_on_bedrock_mantle_resolving_to_haiku_4_5_it_now,
+        cc:entry_2_1_332_fixed_the_start_up_model_upgrade_offer_on_bedrock_and_google_cloud_s_a,
+        cc:entry_2_1_332_foundry_blocked_alias_version_newest_allowed,
+        cc:entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override,
+        cc:entry_2_1_332_foundry_default_sonnet_5_5_model,
+        cc:entry_2_1_332_foundry_sonnet_opus_alias_mapping_bedrock_sonnet_stays,
+        cc:entry_2_1_332_foundry_sonnet_opus_alias_mapping_change,
+        cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping,
+        cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55,
+        cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55_second,
+        cc:entry_2_1_332_gateway_model_list_desktop_default_policy,
+        cc:entry_2_1_332_model_default_stepdown_unavailable,
+        cc:entry_2_1_332_opus_gateway_refused_model_step_down,
+        cc:entry_2_1_332_retired_platform_models_step_down_boundary,
+        cc:entry_2_1_332_unavailable_default_model_fallback_older,
+        cc:entry_2_1_332_unavailable_model_fallback_selection_rule,
+        cc:entry_2_1_332_upgrade_offer_omitted_model_admin_available_list,
+        cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard,
+        cc:feat_classifier_model_pin_ignore,
+        cc:feat_gateway_bedrock_role,
+        cc:feat_gateway_guardrail,
+        cc:feat_sonnet_5_5_model,
+        cc:fix_fallback_model_standard_speed,
+        cc:fix_gateway_bedrock_rejected_model_id_message,
+        cc:fix_mid_session_model_limits,
+        cc:improve_bedrock_vertex_switch_older_available_model_same_tier,
+        cc:improve_gateway_available_models_empty_or_missing_warning,
+        cc:improve_model_switch_preserve_effort,
+        cc:model_1m_context_default,
+        cc:model_aws_bedrock_nova,
+        cc:model_cohere,
+        cc:model_deepseek_series,
+        cc:model_doubao_series,
+        cc:model_gemini_embedding,
+        cc:model_gemini_live,
+        cc:model_gemini_nano_banana,
+        cc:model_gemini_robotics,
+        cc:model_gemini_series,
+        cc:model_gemini_tts,
+        cc:model_glm_series,
+        cc:model_hunyuan_series,
+        cc:model_kimi_series,
+        cc:model_meta_llama,
+        cc:model_minimax_series,
+        cc:model_mistral,
+        cc:model_openai_gpt_codex,
+        cc:model_openai_realtime_models,
+        cc:model_qwen3_open_weights,
+        cc:model_qwen_series,
+        cc:model_qwen_vl_family,
+        cc:model_service_claude,
+        cc:model_xai_grok,
+        cc:provider_mantle,
+        cc:provider_opus55,
+        cc:review_third_party_provider_requires_claude_org .
 
 cc:IntegrationArtifact a owl:Class ;
     rdfs:label "IntegrationArtifact" ;
@@ -34679,6 +34912,7 @@ cc:Surface a owl:Class ;
         cc:setting_default_to_agents_view,
         cc:setting_ide_auto_connect,
         cc:setting_ide_extension_auto_install,
+        cc:surface_cloud_shell,
         cc:surface_desktop,
         cc:surface_gemini_code_assist,
         cc:surface_google_ai_studio,
@@ -35257,6 +35491,7 @@ cc:Session a owl:Class ;
         cc:session_concurrent_resume_transcript_fork_guard,
         cc:session_export,
         cc:session_flagged_model_footer,
+        cc:session_gemini_checkpoint,
         cc:session_held_message_always_deliver,
         cc:session_naming,
         cc:session_perm_resume,
@@ -35464,6 +35699,12 @@ cc:Tool a owl:Class ;
         cc:tool_exit_plan_mode,
         cc:tool_exit_worktree,
         cc:tool_exit_worktree_remove,
+        cc:tool_gemini_memory,
+        cc:tool_gemini_read_file,
+        cc:tool_gemini_shell,
+        cc:tool_gemini_web_fetch,
+        cc:tool_gemini_web_search,
+        cc:tool_gemini_write_file,
         cc:tool_glob,
         cc:tool_grep,
         cc:tool_list_agents,
@@ -35720,6 +35961,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:otel_log_user_prompts_var,
         cc:perm_add_dir_file_access_not_config_root,
         cc:perm_file_tool_asterisk_working_directory_scope,
+        cc:perm_gemini_trusted_folders,
         cc:perm_rule_canonical_tool_name,
         cc:review_billing_organization_usage_credits,
         cc:review_comment_command_gate,
@@ -36077,6 +36319,8 @@ cc:Capability a owl:Class ;
         cc:cap_debug_env_variable_ignored_source_naming,
         cc:cap_deep_research_scope_required_fields,
         cc:cap_dialog_list_fullscreen_paging_keys,
+        cc:cap_gemini_headless,
+        cc:cap_gemini_telemetry,
         cc:cap_git_workflow,
         cc:cap_heapdump_native_js_classification,
         cc:cap_help_sandbox_tab_list_key_navigation,

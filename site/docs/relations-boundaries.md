@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3512** 个实例、**5894** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3533** 个实例、**5930** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -39,6 +39,8 @@
 | product_chatgpt_business | ChatGPT Business（原 Team）团队工作区 | organization-public-product-entry | ChatGPT Business 是面向 2 人以上团队的自助式工作区计划，分 Standard 与 Premium 席位；提供集中计费、成员/角色管理、用量可见性与额度控制，按席位访问 ChatGPT、ChatGPT Work 与 Codex。 |
 | product_chatgpt_enterprise | ChatGPT Enterprise 企业工作区 | proprietary-cloud-product-service | ChatGPT Enterprise 是面向组织的托管计划，含企业级隐私与安全控制、集中成员管理、域验证、SSO、SCIM、用量洞察、更长上下文与数据保留/驻留控制；分标准 ChatGPT 席位与 Codex-only 席位。 |
 | entry_markdown_artifact_styled_document_page | Markdown 发布为 Artifact 时渲染为样式文档页（标题页眉、文档排版、代码高亮） | capability-derived | Markdown 文件作为 Artifact 发布后渲染为带标题页眉、文档排版和语法高亮代码块的样式文档页面，而非原始纯文本。 |
+| comp_gemini_cli_client | Gemini CLI client application (packages/cli) | open-source-agent-project-apache-2.0-verify-repository | Gemini CLI 客户端应用，位于 packages/cli；在终端 REPL 与 ACP 模式下向本地核心服务 packages/core 发起请求。 |
+| comp_gemini_cli_core | Gemini CLI local core service (packages/core) | open-source-agent-project-apache-2.0-verify-repository | Gemini CLI 本地核心服务，位于 packages/core；管理对 Gemini API 与模型的请求，并集中管理文件、Shell、Web Fetch、搜索、Memory 等内置工具。 |
 
 ## 代理 SDK
 
@@ -1733,6 +1735,8 @@
 | fix_hook_unbounded_output_freeze_memory | Hook 持续无结束输出导致冻结与内存失控的修复 | official-changelog-verified | 修复多数情况下 Hook 打印无结束输出时出现的界面冻结与内存失控问题；属于 Hooks 生命周期稳定性修复。 |
 | fix_mcp_sse_event_stream_reconnect_hang | SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 | official-changelog-verified | 修复 SSE 传输的 MCP 服务器在事件流被切断、换到新端点或未恢复时，挂起或拒绝全部工具调用，直到手动重连的问题。 |
 | fix_fullscreen_footer_label_wrap_wrong_line_copy | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 | official-changelog-verified | 修复全屏模式下选中文本把页脚右侧标签挤到第二行、文本位置移到鼠标下方从而可能复制错误行的界面问题。 |
+| cap_gemini_headless | Gemini CLI headless / scripting mode | capability-derived | Gemini CLI headless 模式，供脚本化与自动化工作流以非交互方式调用代理。 |
+| cap_gemini_telemetry | Gemini CLI telemetry | organization-public-ecosystem-entry | Gemini CLI 遥测与用量监控；收集范围、开关与本地导出目标以官方 Telemetry 文档为准。 |
 
 ## 安全与许可边界
 
@@ -2087,6 +2091,13 @@
 | entry_2_1_332_fixed_the_start_up_model_upgrade_offer_on_bedrock_and_google_cloud_s_a | Fixed the start-up model upgrade offer on Bedrock and Google Cloud’s Agent Platform naming a model that your availableModels list leaves out | official-public-changelog-entry | Fixed the start-up model upgrade offer on Bedrock and Google Cloud’s Agent Platform naming a model that your availableModels list leaves out |
 | entry_2_1_332_fixed_foundry_sessions_leaving_a_model_family_when_an_admin_s_list_blo | Fixed Foundry sessions leaving a model family when an admin’s list blocks the version sonnet, opus or haiku points to: they now use its newest allowed version under a built-in or mapped name | official-public-changelog-entry | Fixed Foundry sessions leaving a model family when an admin’s list blocks the version sonnet, opus or haiku points to: they now use its newest allowed version under a built-in or mapped name |
 | entry_2_1_332_fixed_the_sonnet_alias_on_bedrock_mantle_resolving_to_haiku_4_5_it_now | Fixed the sonnet alias on Bedrock Mantle resolving to Haiku 4.5: it now means Sonnet 5, not Sonnet 5.5, and an account without Sonnet 5 gets an error, so enable it first | official-public-changelog-entry | Fixed the sonnet alias on Bedrock Mantle resolving to Haiku 4.5: it now means Sonnet 5, not Sonnet 5.5, and an account without Sonnet 5 gets an error, so enable it first |
+| model_gemini_nano_banana | Nano Banana image generation/editing family | proprietary-cloud-model-service | Nano Banana 系列图像生成与编辑模型（Nano Banana、2、2 Lite、2.1、Pro），用于情境化原生图像创作；具体模型可用性与配额以 Gemini API 文档为准。 |
+| model_gemini_embedding | Gemini Embedding model family | proprietary-cloud-model-service | Gemini Embedding 与 Embedding 2 嵌入模型，将文本、图片、视频、音频、PDF 映射到统一嵌入空间，用于语义搜索与 RAG。 |
+| model_gemini_robotics | Gemini Robotics ER embodied reasoning model | proprietary-cloud-model-service | Gemini Robotics ER 系列具身推理模型，提供视频理解、空间推理、多步工具调度与多机器人协作；已停用型号不纳入新工程。 |
+| agent_gemini_deep_research | Gemini Deep Research agentic model | proprietary-cloud-model-service | Gemini Deep Research 与 Deep Research Max 自主代理模型：规划并执行多步研究，跨数百来源生成带引用的交互式报告。 |
+| agent_antigravity_managed | Antigravity managed agent model | proprietary-cloud-model-service | Antigravity Agent 通用托管代理模型，在安全隔离的 Linux 沙箱内自主规划、推理、运行代码、管理文件并浏览网页。 |
+| model_gemini_live | Gemini Live API audio model family | proprietary-cloud-model-service | Gemini Live API 实时双向语音/对话模型家族（如 2.5 Flash Live、3.8 Live、Live Extended Thinking、3.5 Live Translate），支持低延迟原生音频流式交互。 |
+| model_gemini_tts | Gemini TTS text-to-speech model family | proprietary-cloud-model-service | Gemini TTS 文本转语音模型家族（如 2.5 Flash/Pro TTS、3.8 Flash / Flash-Lite TTS），提供风格与语速可控的语音合成。 |
 
 ## 仓库/分发制品
 
@@ -2361,6 +2372,7 @@
 | mem_spec_md | SPEC.md specification file produced by interview workflow and referenced for review | configuration-documentation | Official best-practices workflow: Claude can interview the user until answers form a spec, then write it to SPEC.md. Once SPEC.md exists, a fresh session builds from the written definition of done; a reviewer can compare the rate-limiter diff against SPEC.md, verify requirements and edge-case tests, and report correctness gaps while skipping style. The entry records the documented repository specification file, not an internal memory format. |
 | glossary_claude_directory | .claude directory: project-scoped settings, hooks, skills, subagents, rules and auto memory | official-public-docs-derived | 术语表定义：项目根 `.claude/` 目录存放 Claude Code 读取的项目级配置——settings、hooks、skills、subagents、rules 与 auto memory；用户级默认配置位于 `~/.claude/`。 |
 | entry_2_1_332_vscode_compaction_summary_own_prompt_history | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation | official-public-changelog-entry | 压缩摘要在重载、恢复或 Fork 压缩会话后不再在 Rewind 与提示历史中显示为用户自身提示。 |
+| mem_gemini_md | GEMINI.md project context file | capability-derived | GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。 |
 
 ## PermissionMode
 
@@ -2777,6 +2789,7 @@
 | entry_2_1_332_fixed_claude_md_and_rules_files_being_sent_to_the_model_a_second_time_ | Fixed CLAUDE.md and rules files being sent to the model a second time, in most cases, after a session moves into a worktree under .claude/worktrees with EnterWorktree or is resumed there | official-public-changelog-entry | Fixed CLAUDE.md and rules files being sent to the model a second time, in most cases, after a session moves into a worktree under .claude/worktrees with EnterWorktree or is resumed there |
 | entry_2_1_332_fixed_resuming_a_session_and_stats_freezing_for_seconds_when_a_transcr | Fixed resuming a session and /stats freezing for seconds when a transcript holds many damaged lines | official-public-changelog-entry | Fixed resuming a session and /stats freezing for seconds when a transcript holds many damaged lines |
 | entry_2_1_332_fixed_keys_lagging_for_seconds_while_stats_reads_large_session_transcr | Fixed keys lagging for seconds while /stats reads large session transcripts, also after the dialog is closed, and with debug logging on while a language server floods its stderr | official-public-changelog-entry | Fixed keys lagging for seconds while /stats reads large session transcripts, also after the dialog is closed, and with debug logging on while a language server floods its stderr |
+| session_gemini_checkpoint | Gemini CLI checkpointing (session save/resume) | capability-derived | Gemini CLI 检查点机制，保存并可恢复对话会话状态。 |
 
 ## Skill
 
@@ -2974,6 +2987,7 @@
 | entry_2_1_332_vscode_session_rename_silent_revert_screen_reader | [VSCode] Fixed a session rename that cannot be saved reverting silently, and screen readers not hearing a session’s status, which session is open or which groups are collapsed | official-public-changelog-entry | 无法保存的会话重命名不再静默回退；屏幕阅读器可朗读会话状态、当前打开会话与折叠分组。 |
 | entry_2_1_332_vscode_diff_view_copy_deleted_changed_line_wrong | [VSCode] Fixed the diff view’s “Copy deleted line” and “Copy changed line” copying a different line than they name, and a double-click near the bottom copying unasked | official-public-changelog-entry | diff 视图复制行与所命名行一致；底部附近双击不再复制未请求内容。 |
 | entry_kb_keyboard_over_ssh_kitty_foot_alacritty | SSH 与未识别终端键盘支持：回应 kitty 键盘查询的终端获得 Shift+Enter 与 Ctrl+Shift 快捷键 | capability-derived | 在 SSH 连接和未识别终端中，回应 kitty 键盘能力查询的终端（如 foot、Alacritty 0.16+）获得 Shift+Enter 与 Ctrl+Shift 快捷键支持。 |
+| surface_cloud_shell | Google Cloud Shell surface for Gemini CLI | organization-public-ecosystem-entry | Gemini CLI 可在 Cloud Shell 中无需额外设置直接使用；Cloud Shell 是 CLI 的官方运行通道之一。 |
 
 ## Tool
 
@@ -3210,6 +3224,12 @@
 | cap_openai_function_tools | Agents SDK · Function Tools（函数工具与 Schema 校验） | open-source-sdk-documented-capability | Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。 |
 | entry_2_1_332_fixed_opentelemetry_reporting_a_failed_mcp_server_connection_event_at_ | Fixed OpenTelemetry reporting a failed mcp_server_connection event at each start for a built-in server that isn’t turned on for the account | official-public-changelog-entry | Fixed OpenTelemetry reporting a failed mcp_server_connection event at each start for a built-in server that isn’t turned on for the account |
 | entry_2_1_332_fixed_mcp_reconnect_all_and_mcp_disable_all_counting_a_built_in_server | Fixed /mcp reconnect all and /mcp disable all counting a built-in server that isn’t turned on for the account | official-public-changelog-entry | Fixed /mcp reconnect all and /mcp disable all counting a built-in server that isn’t turned on for the account |
+| tool_gemini_read_file | Gemini CLI read_file tool | capability-derived | Gemini CLI 文件系统读取内置工具 read_file，由 packages/core 管理。 |
+| tool_gemini_write_file | Gemini CLI write_file tool | capability-derived | Gemini CLI 文件系统写入内置工具 write_file，由 packages/core 管理。 |
+| tool_gemini_shell | Gemini CLI run_shell_command tool | capability-derived | Gemini CLI Shell 执行内置工具 run_shell_command；命令执行受可信文件夹与沙箱策略约束。 |
+| tool_gemini_web_fetch | Gemini CLI web_fetch tool | capability-derived | Gemini CLI Web Fetch 内置工具 web_fetch，用于抓取网页内容。 |
+| tool_gemini_web_search | Gemini CLI google_web_search tool | capability-derived | Gemini CLI Web Search 内置工具 google_web_search，提供 Google Search grounding。 |
+| tool_gemini_memory | Gemini CLI save_memory tool | capability-derived | Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。 |
 
 ## 关系清单
 
@@ -9109,6 +9129,42 @@
 | Capability | 归类为 | Hook 持续无结束输出导致冻结与内存失控的修复 | None |
 | Capability | 归类为 | SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 | None |
 | Capability | 归类为 | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 | None |
+| Gemini CLI client application (packages/cli) | 集成 | Gemini CLI local core service (packages/core) | CLI client talks to local core service |
+| Gemini CLI local core service (packages/core) | 依赖 | Google Gemini Model Service | Core service forwards requests to Gemini model service |
+| Gemini CLI client application (packages/cli) | 集成 | Gemini CLI | Client package belongs to Gemini CLI |
+| Gemini CLI local core service (packages/core) | 集成 | Gemini CLI | Core package belongs to Gemini CLI |
+| Gemini CLI read_file tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed file read tool |
+| Gemini CLI write_file tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed file write tool |
+| Gemini CLI run_shell_command tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed shell tool |
+| Gemini CLI web_fetch tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed web fetch tool |
+| Gemini CLI google_web_search tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed web search grounding tool |
+| Gemini CLI save_memory tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed memory tool |
+| GEMINI.md project context file | 集成 | Gemini CLI | Project context file loaded by Gemini CLI |
+| Gemini CLI checkpointing (session save/resume) | 集成 | Gemini CLI | Checkpoint session save/resume in CLI |
+| Gemini CLI Trusted Folders policy | 受边界约束 | Gemini CLI | Trusted Folders bound to CLI execution policy |
+| Gemini CLI headless / scripting mode | 集成 | Gemini CLI | Headless scripting mode of CLI |
+| Gemini CLI telemetry | 集成 | Gemini CLI | CLI telemetry capability |
+| Nano Banana image generation/editing family | 依赖 | Google Gemini Model Service | Image family served under Gemini model service |
+| Gemini Embedding model family | 依赖 | Google Gemini Model Service | Embedding models served under Gemini model service |
+| Gemini Robotics ER embodied reasoning model | 依赖 | Google Gemini Model Service | Robotics models served under Gemini model service |
+| Gemini Deep Research agentic model | 依赖 | Google Gemini Model Service | Deep Research agent model under Gemini service |
+| Antigravity managed agent model | 依赖 | Google Gemini Model Service | Antigravity managed agent under Gemini service |
+| Gemini Live API audio model family | 依赖 | Google Gemini Model Service | Live audio models under Gemini service |
+| Gemini TTS text-to-speech model family | 依赖 | Google Gemini Model Service | TTS models under Gemini service |
+| Google AI / Gemini | 提供 | Nano Banana image generation/editing family | Vendor offers image model family |
+| Google AI / Gemini | 提供 | Gemini Embedding model family | Vendor offers embedding models |
+| Google AI / Gemini | 提供 | Gemini Robotics ER embodied reasoning model | Vendor offers robotics model |
+| Google AI / Gemini | 提供 | Gemini Deep Research agentic model | Vendor offers Deep Research agent model |
+| Google AI / Gemini | 提供 | Antigravity managed agent model | Vendor offers Antigravity managed agent |
+| Google AI / Gemini | 提供 | Gemini Live API audio model family | Vendor offers Live audio models |
+| Google AI / Gemini | 提供 | Gemini TTS text-to-speech model family | Vendor offers TTS models |
+| Gemini CLI | 暴露接入面 | Google Cloud Shell surface for Gemini CLI | CLI runs in Cloud Shell surface |
+| Gemini CLI | 捆绑 | Gemini CLI read_file tool | CLI bundles built-in read file tool |
+| Gemini CLI | 捆绑 | Gemini CLI write_file tool | CLI bundles built-in write file tool |
+| Gemini CLI | 捆绑 | Gemini CLI run_shell_command tool | CLI bundles built-in shell tool |
+| Gemini CLI | 捆绑 | Gemini CLI web_fetch tool | CLI bundles built-in web fetch tool |
+| Gemini CLI | 捆绑 | Gemini CLI google_web_search tool | CLI bundles built-in web search tool |
+| Gemini CLI | 捆绑 | Gemini CLI save_memory tool | CLI bundles built-in memory tool |
 
 ## 边界规则
 
