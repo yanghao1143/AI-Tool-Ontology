@@ -4774,6 +4774,41 @@
 | model_gemini_omni_flash | 模型与托管服务 | Gemini Omni Flash video generation and editing model | proprietary-cloud-model-service | Gemini Omni Flash 快速视频生成与编辑模型，支持关键帧插值、画面延展并附带原生音频；归属 Gemini API Generative media 模型族，与 Nano Banana 图像模型分开建模。 |
 | model_gemini_deep_research_max | 模型与托管服务 | Gemini Deep Research Max research synthesis model | proprietary-cloud-model-service | Gemini Deep Research Max 在自动上下文收集与综合上追求最大覆盖度，跨数百个来源汇总研究材料；是基础 Deep Research 的更高覆盖度档位，与 agent_gemini_deep_research 同属研究代理模型族。 |
 | model_gemini_4_argon | 模型与托管服务 | Gemini 4 Argon flagship reasoning model | proprietary-cloud-model-service | Gemini 4 Argon 旗舰推理模型，统一 1M 上下文窗口，支持最长至 1M token 的长解码；属 Gemini 4 代旗舰推理家族，与既有 2.5 / 3.x 系列条目并列。 |
+| api_openai_files | APISurface | OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面） | proprietary-cloud-api-surface | Files API 提供跨端点复用的托管文件存储：POST /v1/files 上传（单文件上限 512 MB，单项目存储上限 2.5 TB，无组织级总存储上限），GET /v1/files 按 purpose 分页列出，GET /v1/files/{file_id} 检索元数据，DELETE 删除并从所有向量库移除。文件 purpose 区分 Assistants、Fine-tune 等用途；文件存储与 ChatGPT 消费级工作区附件、向量库内容分开标注。 |
+| api_openai_fine_tuning | APISurface | OpenAI Fine-tuning API（微调任务创建 / 列表 / 检索 / 取消接入面） | proprietary-cloud-api-surface | Fine-tuning API 经 POST /v1/fine_tuning/jobs 创建微调任务，关联训练文件、基础模型与超参数，并提供任务列表、检索与取消等管理操作；微调产出的模型属托管模型服务，训练数据与微调结果的使用条款以平台官方服务条款为准，与开源权重模型分开标注。 |
+| cap_openai_vector_stores | 核心能力 | OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | official-hosted-api-tool | Vector Stores 是平台托管的向量知识库：上传文件经分块与向量化后存入向量库，File Search 工具在运行时检索相关片段返回上下文；向量库文件管理经 vector-stores-files 等 API 操作。向量库依赖 Embedding 模型服务完成向量化，属平台托管知识层，不等于自建向量数据库。 |
+| product_chatgpt_pro | 产品/运行形态 | ChatGPT Pro（付费订阅计划，独立于 API 计费） | proprietary-subscription-product | ChatGPT Pro 是面向个人的高级付费订阅计划，在 Plus 权益之上提供优先响应、高级语音、图像生成、深度研究、ChatGPT 代理与早期功能访问等；订阅额度受滥用护栏约束。API 使用单独计费、与 ChatGPT 订阅成员身份分开管理；Pro 计划权益与平台 API 服务条款分别标注。 |
+| env_stream_idle_timeout_ms | 核心能力 | CLAUDE_STREAM_IDLE_TIMEOUT_MS 环境变量 | configuration-documentation | 环境变量：事件级与字节级流式空闲看门狗关闭停滞连接前的空闲超时（毫秒）；显式设置下限 300000（5 分钟），更低值被静默钳制，以吸收扩展思考停顿与代理缓冲。 |
+| env_retry_watchdog_usage_limit_recheck_ms | 核心能力 | CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS 环境变量 | configuration-documentation | 环境变量：CLAUDE_CODE_RETRY_WATCHDOG 等待用量限额重置期间，两次“限额是否已解除”检查之间的最小间隔（毫秒）；检查到解除即立即发出请求。 |
+| env_bash_default_timeout_ms | 核心能力 | BASH_DEFAULT_TIMEOUT_MS 环境变量 | configuration-documentation | 环境变量：前台 Bash/PowerShell 工具命令默认超时（毫秒，默认 120000 / 2 分钟）；非值守会话中高于后台默认时限的值会替换后台默认时限。 |
+| env_bash_max_timeout_ms | 核心能力 | BASH_MAX_TIMEOUT_MS 环境变量 | configuration-documentation | 环境变量：模型可为前台 Bash/PowerShell 工具命令设定的最大超时（毫秒，默认 600000 / 10 分钟）；有效上限取该值与 BASH_DEFAULT_TIMEOUT_MS 的较大者。 |
+| env_glob_timeout_seconds | 核心能力 | CLAUDE_CODE_GLOB_TIMEOUT_SECONDS 环境变量 | configuration-documentation | 环境变量：Glob 与 Grep 工具搜索超时（秒）；多数平台默认 20 秒，WSL 默认 60 秒。 |
+| env_glob_no_ignore | 核心能力 | CLAUDE_CODE_GLOB_NO_IGNORE 环境变量 | configuration-documentation | 环境变量：设为 false 使 Glob 工具尊重 .gitignore 规则；默认 Glob 返回全部匹配文件（含被 gitignore 的文件）；不影响 @ 文件自动补全（另有 respectGitignore 设置）。 |
+| env_glob_hidden | 核心能力 | CLAUDE_CODE_GLOB_HIDDEN 环境变量 | configuration-documentation | 环境变量：设为 false 使 Glob 结果排除点文件；默认包含点文件；不影响 @ 文件自动补全、ls、Grep 或 Read。 |
+| mcp_env_connect_timeout_ms | 核心能力 | MCP_CONNECT_TIMEOUT_MS 环境变量 | configuration-documentation | 环境变量：阻塞式 MCP 启动在快照工具列表前等待连接批次的时长（毫秒，默认 5000）；仅当 MCP_CONNECTION_NONBLOCKING=0 或服务器标记 alwaysLoad: true 时适用；超期服务器在后台继续连接。 |
+| mcp_env_server_connection_batch_size | 核心能力 | MCP_SERVER_CONNECTION_BATCH_SIZE 环境变量 | configuration-documentation | 环境变量：启动期并行连接的本地 MCP 服务器（stdio）最大数量（默认 3）。 |
+| mcp_env_remote_server_connection_batch_size | 核心能力 | MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE 环境变量 | configuration-documentation | 环境变量：启动期并行连接的远程 MCP 服务器（HTTP/SSE）最大数量（默认 20）。 |
+| mcp_env_discovery_cache | 核心能力 | MCP_DISCOVERY_CACHE 环境变量 | configuration-documentation | 环境变量：开关 MCP 发现缓存；开启后先前使用过的远程 HTTP/SSE 服务器可显示缓存状态，并在首次工具调用时而非启动时连接；默认关闭，除非灰度已为账号开启。 |
+| mcp_env_discovery_cache_ttl_s | 核心能力 | MCP_DISCOVERY_CACHE_TTL_S 环境变量 | configuration-documentation | 环境变量：未刷新即复用发现缓存条目的秒数（默认 900）；启动时条目超龄仍可复用但后台刷新；超过 MCP_DISCOVERY_CACHE_MAX_STALE_S 后丢弃。 |
+| mcp_env_discovery_cache_max_stale_s | 核心能力 | MCP_DISCOVERY_CACHE_MAX_STALE_S 环境变量 | configuration-documentation | 环境变量：发现缓存条目最大年龄（秒，默认 14400 / 4 小时）；超龄条目在启动时丢弃并像缓存关闭时一样在启动期连接；取值上限 7 天。 |
+| mcp_env_tool_timeout | 核心能力 | MCP_TOOL_TIMEOUT 环境变量 | configuration-documentation | 环境变量：MCP 工具执行超时（毫秒，默认 100000000，约 28 小时）；HTTP/SSE/claude.ai 连接器服务器每个请求默认另有 60 秒超时，需把本变量或单服务器超时设到 60000 以上才能提高该请求限额。 |
+| mcp_env_protocol_negotiation | 核心能力 | MCP_PROTOCOL_NEGOTIATION 环境变量 | configuration-documentation | 环境变量：仅 v2 MCP 客户端运行时使用，控制是否探测服务器的 MCP 协议修订 2026-07-28；legacy 保持所有服务器旧握手，auto 探测支持该版本的服务器类型；未设置时探测但可能跳过部分类型。 |
+| mcp_env_sdk_generation | 核心能力 | MCP_SDK_GENERATION 环境变量 | configuration-documentation | 环境变量：固定本进程连接 MCP 服务器所使用的 MCP 客户端运行时代际：v1（基于 MCP TypeScript SDK 1.x）或 v2（基于 MCP TypeScript SDK 2.0）；未设置时默认使用 v2。 |
+| otel_env_log_assistant_responses | 核心能力 | OTEL_LOG_ASSISTANT_RESPONSES 环境变量 | configuration-documentation | 环境变量：设为 1 在 assistant_response OpenTelemetry 日志事件中包含模型响应文本；未设置时沿用 OTEL_LOG_USER_PROMPTS 的取值；设为 0 即使开启用户提示日志也保留响应脱敏。 |
+| otel_env_log_tool_content | 核心能力 | OTEL_LOG_TOOL_CONTENT 环境变量 | configuration-documentation | 环境变量：设为 1 在 tool.output OpenTelemetry span 事件中包含工具内容；span 属性在各自闸门下携带工具内容；需要 tracing；默认关闭以保护敏感数据。 |
+| otel_env_log_tool_details | 核心能力 | OTEL_LOG_TOOL_DETAILS 环境变量 | configuration-documentation | 环境变量：设为 1 在 OpenTelemetry 中纳入工具输入参数、MCP 服务器名、用户编写的工作流名、工具失败原始错误串、api_refusal 事件的拒绝类别，以及成本与 token 指标上的真实代理/技能/插件/MCP 服务器名等细节。 |
+| otel_env_log_user_prompts | 核心能力 | OTEL_LOG_USER_PROMPTS 环境变量 | configuration-documentation | 环境变量：设为 1 在 OpenTelemetry 追踪与日志中包含用户提示文本；默认关闭（提示被脱敏）；可在 shell、用户设置或托管设置中配置。 |
+| otel_env_metrics_include_repository | 核心能力 | OTEL_METRICS_INCLUDE_REPOSITORY 环境变量 | configuration-documentation | 环境变量：设为 true 用 vcs.* 属性为 OpenTelemetry 指标与事件标注会话仓库（默认排除）；需 Claude Code v2.1.269 或更高版本。 |
+| otel_env_metrics_include_session_id | 核心能力 | OTEL_METRICS_INCLUDE_SESSION_ID 环境变量 | configuration-documentation | 环境变量：设为 false 将会话 ID 从指标与事件属性中排除（默认包含）。 |
+| otel_env_metrics_include_version | 核心能力 | OTEL_METRICS_INCLUDE_VERSION 环境变量 | configuration-documentation | 环境变量：设为 true 在指标与事件属性中包含 Claude Code 版本（默认排除）。 |
+| otel_env_resource_include_host | 核心能力 | OTEL_RESOURCE_INCLUDE_HOST 环境变量 | configuration-documentation | 环境变量：设为 1 将机器名与 ID 作为 host.name、host.id 加入 OpenTelemetry 资源属性（默认排除）；需 Claude Code v2.1.326 或更高版本。 |
+| env_max_subagent_spawn_depth | 核心能力 | CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH 环境变量 | configuration-documentation | 环境变量：主对话之下允许的子代理层级数量（默认 3）；默认时子代理可再派生自己的子代理，第三层子代理不能继续派生；设 1 关闭嵌套。 |
+| env_subagent_effort | 核心能力 | CLAUDE_CODE_SUBAGENT_EFFORT 环境变量 | configuration-documentation | 环境变量：子代理与工作流代理的默认 effort 级别：low、medium、high、xhigh 或 max；不适用于 fork、forked 技能或队友；需 Claude Code v2.1.315 或更高版本。 |
+| env_plugin_dirs | 核心能力 | CLAUDE_CODE_PLUGIN_DIRS 环境变量 | configuration-documentation | 环境变量：为本会话加载的插件目录，每个目录按 --plugin-dir 标志的方式加载；Unix 用 :、Windows 用 ; 分隔多个路径；须为绝对路径或以 ~ 开头，相对路径被跳过；需 Claude Code v2.1.28x 版本。 |
+| env_plugin_keep_marketplace_on_failure | 核心能力 | CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE 环境变量 | configuration-documentation | 环境变量：设为 1 在插件市场刷新无法连通或认证远程时，跳过重新克隆并继续使用既有市场检出；适用于离线或气调环境（重新克隆会同样失败）。 |
+| env_plugin_seed_dir | 核心能力 | CLAUDE_CODE_PLUGIN_SEED_DIR 环境变量 | configuration-documentation | 环境变量：一个或多个只读插件种子目录路径（Unix :、Windows ; 分隔）；用于把预置插件目录打包进容器镜像；Claude Code 启动时从这些目录注册市场并使用预缓存插件。 |
+| env_disable_prompt_caching_haiku | 核心能力 | DISABLE_PROMPT_CACHING_HAIKU 环境变量 | configuration-documentation | 环境变量：设为 1 为默认 Haiku 模型（无论其在何处运行）关闭提示缓存。 |
+| env_disable_prompt_caching | 核心能力 | DISABLE_PROMPT_CACHING 环境变量 | configuration-documentation | 环境变量：设为 1 为所有模型关闭提示缓存；优先级高于按模型分别设置的开关。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14289,6 +14324,45 @@
 | Gemini Deep Research Max research synthesis model | 依赖 | Google Gemini Model Service |  |
 | Google AI / Gemini | offers | Gemini 4 Argon flagship reasoning model |  |
 | Gemini 4 Argon flagship reasoning model | 依赖 | Google Gemini Model Service |  |
+| OpenAI | offers | OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面） | OpenAI 提供 Files API 接入面 |
+| OpenAI | offers | OpenAI Fine-tuning API（微调任务创建 / 列表 / 检索 / 取消接入面） | OpenAI 提供 Fine-tuning API 接入面 |
+| OpenAI | offers | ChatGPT Pro（付费订阅计划，独立于 API 计费） | OpenAI 在 ChatGPT 内提供 Pro 订阅计划 |
+| OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面） | 集成 | OpenAI Assistants API (v2) | Files 存储为 Assistants API 文件用途提供托管文件 |
+| OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面） | 集成 | OpenAI Fine-tuning API（微调任务创建 / 列表 / 检索 / 取消接入面） | 训练文件经 Files API 上传后供微调任务引用 |
+| OpenAI File Search Tool（向量库文件检索） | 集成 | OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | File Search 工具在托管向量知识库上检索文档片段 |
+| OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | 依赖 | OpenAI Embedding Model Service | 向量库向量化依赖 Embedding 模型服务 |
+| ChatGPT Pro（付费订阅计划，独立于 API 计费） | 集成 | ChatGPT 消费级应用（Web / 桌面 / 移动） | Pro 订阅权益运行于 ChatGPT 消费级应用通道 |
+| CLAUDE_STREAM_IDLE_TIMEOUT_MS 环境变量 | 集成 | 上下文压缩 Compact | env-vars documentation |
+| CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS 环境变量 | 集成 | 上下文压缩 Compact | env-vars documentation |
+| BASH_DEFAULT_TIMEOUT_MS 环境变量 | 集成 | Bash Shell 命令执行工具 | env-vars documentation |
+| BASH_MAX_TIMEOUT_MS 环境变量 | 集成 | Bash Shell 命令执行工具 | env-vars documentation |
+| CLAUDE_CODE_GLOB_TIMEOUT_SECONDS 环境变量 | 集成 | Bash Shell 命令执行工具 | env-vars documentation |
+| CLAUDE_CODE_GLOB_NO_IGNORE 环境变量 | 集成 | Bash Shell 命令执行工具 | env-vars documentation |
+| CLAUDE_CODE_GLOB_HIDDEN 环境变量 | 集成 | Bash Shell 命令执行工具 | env-vars documentation |
+| MCP_CONNECT_TIMEOUT_MS 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| MCP_SERVER_CONNECTION_BATCH_SIZE 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| MCP_DISCOVERY_CACHE 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| MCP_DISCOVERY_CACHE_TTL_S 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| MCP_DISCOVERY_CACHE_MAX_STALE_S 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| MCP_TOOL_TIMEOUT 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| MCP_PROTOCOL_NEGOTIATION 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| MCP_SDK_GENERATION 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| OTEL_LOG_ASSISTANT_RESPONSES 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| OTEL_LOG_TOOL_CONTENT 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| OTEL_LOG_TOOL_DETAILS 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| OTEL_LOG_USER_PROMPTS 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| OTEL_METRICS_INCLUDE_REPOSITORY 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| OTEL_METRICS_INCLUDE_SESSION_ID 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| OTEL_METRICS_INCLUDE_VERSION 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| OTEL_RESOURCE_INCLUDE_HOST 环境变量 | 集成 | MCP 资源与工具调用 | env-vars documentation |
+| CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH 环境变量 | 集成 | SubagentHandback 子代理结果回交工具 | env-vars documentation |
+| CLAUDE_CODE_SUBAGENT_EFFORT 环境变量 | 集成 | SubagentHandback 子代理结果回交工具 | env-vars documentation |
+| CLAUDE_CODE_PLUGIN_DIRS 环境变量 | 集成 | Skill / Plugin 检索与执行 | env-vars documentation |
+| CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE 环境变量 | 集成 | Skill / Plugin 检索与执行 | env-vars documentation |
+| CLAUDE_CODE_PLUGIN_SEED_DIR 环境变量 | 集成 | Skill / Plugin 检索与执行 | env-vars documentation |
+| DISABLE_PROMPT_CACHING_HAIKU 环境变量 | 集成 | SubagentHandback 子代理结果回交工具 | env-vars documentation |
+| DISABLE_PROMPT_CACHING 环境变量 | 集成 | SubagentHandback 子代理结果回交工具 | env-vars documentation |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
