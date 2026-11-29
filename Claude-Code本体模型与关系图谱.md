@@ -3578,6 +3578,53 @@
 | entry_2_1_332_mcp_task_handle_id_over_128_malformed_reply | Tool | MCP malformed task handle fixed when server task ID exceeds 128 characters | official-document-derived-entry | MCP 工具调用此前在服务器任务 ID 长于 128 字符时报 “malformed task handle”；修复后超长任务句柄被干净拒绝，1,024 字符以内的 ID 可正常工作。仅记录官方公开修复行为与句柄长度边界，不含内部协议实现细节。 |
 | entry_2_1_332_web_search_empty_duplicate_allowed_blocked_domains | Tool | Web search no longer fails on empty or duplicated allowed/blocked domain list | official-document-derived-entry | 当 Claude 的允许或屏蔽域名列表为空或存在重复项时，网络搜索此前会返回 API 错误；修复后空列表与重复域名可被正常校验处理。记录搜索工具的域名过滤配置边界。 |
 | entry_2_1_332_vscode_queued_messages_files_reverse_order | Surface | VS Code queued messages and attached files no longer reopen in reverse order | official-document-derived-entry | 对话重新打开时，VS Code 中排队消息与附件此前按相反顺序展示；修复后恢复与会话记录一致的排列顺序。仅描述扩展表面的会话恢复展示行为。 |
+| entry_2_1_332_held_message_always_deliver | 核心能力 | 跨会话 held message 增加 Always deliver 提示（2.1.332） | official-changelog-documented | 来自其他会话的 held message 在提示中增加 Always deliver 选项；挂到会话消息衔接锚点。 |
+| entry_2_1_332_resumed_session_missing_early_messages_notice | Session | 恢复会话早期消息未加载时 VS Code/Desktop Code tab 提示（2.1.332） | official-changelog-documented | 恢复会话早期消息未被加载时，VS Code 与桌面 Code tab 给出提示，与终端既有提示一致。 |
+| entry_2_1_332_foundry_default_model_sonnet_55 | 模型与托管服务 | Microsoft Foundry 默认模型改为 Sonnet 5.5（2.1.332） | official-changelog-documented | Foundry 默认模型切换为 Sonnet 5.5；可部署 claude-sonnet-5-5，或用 ANTHROPIC_DEFAULT_SONNET_MODEL 指定已部署模型。 |
+| entry_2_1_332_foundry_retired_model_step_down_guard | PermissionBoundary | Foundry 退役模型（Sonnet 4/Opus 4/4.1）降级止步与钉选告警（2.1.332） | official-changelog-documented | Foundry 上 Sonnet 4、Opus 4、Opus 4.1 计为退役；降级不再越过它们，钉选到退役模型会给出告警。 |
+| entry_2_1_332_desktop_otel_service_name_claude_code_desktop | 核心能力 | 桌面 Code tab 会话默认 OTel service.name 改为 claude-code-desktop（2.1.332） | official-changelog-documented | 桌面 Code tab 会话默认 OpenTelemetry service.name 变为 claude-code-desktop；按 claude-code 键控的过滤器需更新，或设置 OTEL 变量覆盖。 |
+| entry_2_1_332_plan_mode_approval_fallback_no_safety_check | PermissionBoundary | 计划模式无自动模式安全判定时改为请求审批而非拒绝（2.1.332） | official-changelog-documented | 桌面 Code tab 与 VS Code 的计划模式：当自动模式安全检查无法判定命令时，改为请求审批而不是直接拒绝。 |
+| entry_2_1_332_feedback_draft_not_now_layout | Tool | /feedback 草稿终端打开为 Not now，报告与 transcript 分行发送（2.1.332） | official-changelog-documented | 终端 /feedback 草稿打开在 Not now；单独发送报告或附带 transcript 分为独立行选项。 |
+| entry_2_1_332_dictation_idle_timeout_60s_10min | 核心能力 | tap-mode 语音口述空闲超时放宽至 60 秒无词 / 10 分钟（2.1.332） | official-changelog-documented | tap-mode 口述在 60 秒无新词或累计 10 分钟后停止（原为 15 秒 / 2 分钟），随后键盘操作接管。 |
+| entry_2_1_332_dictation_stop_send_edit_panel_connection | 核心能力 | 口述在发送提示、编辑、面板遮挡或连接中断时停止并说明原因（2.1.332） | official-changelog-documented | 发送提示即停止口述；编辑提示、面板遮挡、连接或麦克风中断时停止并说明原因。 |
+| entry_2_1_332_schedule_cloud_task_terminology | 核心能力 | /schedule、权限提示与 /loop 云端offer 改称 cloud scheduled task（2.1.332） | official-changelog-documented | /schedule、权限提示与 /loop 的云端提议改用“cloud scheduled task”措辞；/routines 命令名仍保留。 |
+| entry_2_1_332_model_switch_preserve_effort | 核心能力 | 手机应用或 claude.ai 切换模型时保留上一模型已存 effort 级别（2.1.332） | official-changelog-documented | 从移动应用或 claude.ai 切换模型时，新模型未单独保存 effort 时沿用前一模型保存的 effort 级别。 |
+| entry_2_1_332_aws_credential_export_10min_timeout | 核心能力 | awsCredentialExport 改为 10 分钟超时，不再无限等待（2.1.332） | official-changelog-documented | awsCredentialExport 凭证导出在 10 分钟后超时，替代原先无限等待。 |
+| entry_2_1_332_windows_company_pc_startup_stability | 核心能力 | 部分公司 PC 上 Claude Code 启动后无输出退出的稳定性修复（2.1.332） | official-changelog-documented | 修复部分公司配发 Windows PC 上 Claude Code 启动后不久无输出退出的稳定性问题。 |
+| entry_2_1_332_compaction_summary_output_limit_retry | Session | 压缩摘要超输出上限时三次截断后最后一次请求更短摘要（2.1.332） | official-changelog-documented | 压缩摘要越过输出限制时，三次截断回复后最后一次尝试请求更短摘要。 |
+| entry_2_1_332_hook_wildcard_long_command_freeze | HookEvent | 权限规则或 Hook 条件多个通配符匹配长命令时的冻结修复（2.1.332） | official-changelog-documented | 修复含多个通配符的权限规则或 Hook 条件对长命令做检查时的冻结问题。 |
+| entry_2_1_332_hook_unending_output_freeze_memory | HookEvent | Hook 无结束输出导致的冻结与内存失控修复（2.1.332） | official-changelog-documented | 修复 Hook 持续打印无结束输出时多数场景下的冻结与内存失控。 |
+| entry_2_1_332_local_mcp_stdout_flood_terminal_freeze | 核心能力 | 本地 MCP 服务器标准输出泛滥时终端冻结与忽略 Ctrl+C 修复（2.1.332） | official-changelog-documented | 修复本地 MCP 服务器大量冲刷标准输出时终端冻结、且忽略 Ctrl+C 的问题。 |
+| entry_2_1_332_long_at_string_prompt_freeze | 核心能力 | 提示或管道输入中 @ 后超长无断字符串导致的冻结修复（2.1.332） | official-changelog-documented | 修复提示或管道输入持有 @ 后超长无断字符串（如内嵌字体的压缩 CSS）时的冻结。 |
+| entry_2_1_332_rewind_large_tracked_file_rewrite_freeze | Session | 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） | official-changelog-documented | 修复大型被跟踪文件被重写后打开 rewind 检查点时的长时间冻结。 |
+| entry_2_1_332_remote_control_waiting_dialog_mcp_queued_status | Channel | Remote Control 会话等待对话框或 MCP 队列时不再误报运行中（2.1.332） | official-changelog-documented | 修复桌面应用、VS Code 或 Agent SDK 中会话等待对话框或 MCP 服务器队列时仍显示运行中的状态误报。 |
+| entry_2_1_332_usage_limit_reset_remote_control_ide_sdk | 核心能力 | 用量限额重置后 Remote Control、IDE 与 SDK 客户端不再误报已达上限（2.1.332） | official-changelog-documented | 修复限额已经重置后，Remote Control、IDE 与 SDK 客户端仍报告用量上限已达的问题。 |
+| entry_2_1_332_declined_permission_tool_call_summary_count | 核心能力 | 权限提示被拒绝后未运行的工具调用不再计入 claude.ai 摘要完成数（2.1.332） | official-changelog-documented | 修复会话中拒绝权限提示后，从未运行的工具调用仍被计入 claude.ai 聊天摘要完成数的问题。 |
+| entry_2_1_332_bash_symlink_diff_unchanged_false_edit | Tool | Linux Bash 经符号链接读取文件后 diff 不再把未改动链接显示为已编辑（2.1.332） | official-changelog-documented | 修复 Linux 上 Claude 经符号链接读取文件后，Bash 编辑 diff 把未改动符号链接显示为已编辑的问题。 |
+| entry_2_1_332_ctrlc_background_subagent_report_unread | 核心能力 | 停止的后台代理有未读子代理报告时 Ctrl+C 新开回合、双击不退出修复（2.1.332） | official-changelog-documented | 修复被停止的后台代理存在未读子代理报告时，Ctrl+C 会新开回合、双击 Ctrl+C 不退出的问题。 |
+| entry_2_1_332_install_github_app_esc_rework_ticks_workflow | 核心能力 | /install-github-app 按 Esc 返回后不再重复勾选工作流（2.1.332） | official-changelog-documented | 修复 /install-github-app 中用 Esc 返回后工作流被再次勾选的问题。 |
+| entry_2_1_332_dictated_text_over_10k_chars_lost | 核心能力 | 超过 10,000 字符的口述文本不再丢失（2.1.332） | official-changelog-documented | 修复口述文本超过 10,000 字符时被丢弃的问题。 |
+| entry_2_1_332_nonstreaming_retry_broken_response_abort_error | 核心能力 | 非流式重试收到破损响应或被中断时不再报原始 JSON Parse / aborted 错误（2.1.332） | official-changelog-documented | 修复非流式重试遇到破损响应或被中断时，暴露原始 “JSON Parse error” 与 “operation aborted” API 错误的问题。 |
+| entry_2_1_332_esc_computer_use_app_window_mac | 核心能力 | macOS 允许应用或窗口在前时 Esc 不再中断 computer use 动作（2.1.332） | official-changelog-documented | 修复 macOS 上 Claude Code 窗口或被允许的应用在前时，Esc 未正确停止 computer use 动作的问题。 |
+| entry_2_1_332_fullscreen_selection_footer_label_wrap_copy | 核心能力 | 全屏选中文本时页脚右侧标签换行错位导致复制错行修复（2.1.332） | official-changelog-documented | 修复全屏选中文字时页脚右侧标签被挤到第二行、文字移位到鼠标下并可能复制错误行的问题。 |
+| entry_2_1_332_headless_cloud_foreground_fork_agent_call_finished | Session | headless 与云会话不再把前台分叉的 Agent 调用在分叉开始瞬间记为完成（2.1.332） | official-changelog-documented | 修复 headless 与云端会话将前台分叉的 Agent 调用在分叉刚启动时即报告完成的问题。 |
+| entry_2_1_332_local_mcp_new_session_id_after_remote_restart | 核心能力 | Remote Control 会话进程重启后本地 MCP 服务器不再看到新会话 ID（2.1.332） | official-changelog-documented | 修复 Remote Control 会话进程重启后，本地 MCP 服务器被分配新会话 ID 的问题。 |
+| entry_2_1_332_idle_compaction_skipped_under_weekly_limit | Session | 订阅者仍远低于周限额时不再跳过空闲压缩（2.1.332） | official-changelog-documented | 修复订阅者用量仍明显低于每周限额时空闲压缩被跳过的问题。 |
+| entry_2_1_332_cli_invalid_notebook_cell_type_save_refused | Tool | NotebookEdit 单元格类型变更导致无效笔记本时拒绝保存（2.1.332） | official-changelog-documented | 编辑改变单元格类型（如把带附件单元格转为代码）时拒绝保存无效笔记本。 |
+| entry_2_1_332_task_ids_reused_deleted_tasks_returned | Tool | 任务 ID 复用、删除任务重现与 TaskGet 列出已完成任务的修复（2.1.332） | official-changelog-documented | 修复多个任务同时删除或更新时任务 ID 被复用、已删除任务重现，以及 TaskGet 列出已完成任务的问题。 |
+| entry_2_1_332_history_picker_repeated_timestamp_rows | 核心能力 | 全屏 Ctrl+R 历史选择器同时间戳提示的陈旧重复行修复（2.1.332） | official-changelog-documented | 修复全屏 Ctrl+R 历史选择器中共享时间戳的提示出现陈旧重复行的问题。 |
+| entry_2_1_332_code_mode_large_tool_input_list_freeze | 核心能力 | Code Mode 工具输入含超 4,096 项列表或超大 typed array 时跳过并冻结修复（2.1.332） | official-changelog-documented | 修复 Code Mode 对输入列表超过 4,096 项的工具调用静默跳过，以及超大 typed array 导致冻结的问题。 |
+| entry_2_1_332_code_mode_esc_message_unanswered | Session | Code Mode 命令期间输入消息并在回复前按 Esc，消息不再遗留未答（2.1.332） | official-changelog-documented | 修复 Code Mode 中命令运行时键入消息、Claude 回复前按 Esc，导致消息无人应答的问题；现消息开启新回合。 |
+| entry_2_1_332_code_mode_waiting_on_stopped_command | 核心能力 | Code Mode 有时在已停止命令上等待数分钟的修复（2.1.332） | official-changelog-documented | 修复 Code Mode 偶尔在已经停止的命令上等待数分钟的问题。 |
+| entry_2_1_332_code_mode_slash_inline_shell_after_background_output | 核心能力 | 后台脚本输出到达后 Code Mode 斜杠命令内联 Shell 命令不再不执行（2.1.332） | official-changelog-documented | 修复后台脚本输出到达后，Code Mode 中键入斜杠命令的内联 Shell 命令不再运行的问题。 |
+| entry_2_1_332_remote_control_idle_during_compact | Channel | Remote Control 桌面/VS Code 托管会话在 /compact 运行期间不再显示空闲（2.1.332） | official-changelog-documented | 修复桌面应用或 VS Code 托管的 Remote Control 会话在 /compact 运行期间显示为空闲的问题。 |
+| entry_2_1_332_session_loses_needs_input_after_background_report | Session | 桌面应用后台任务报告后会话有时丢失 needs-input 状态修复（2.1.332） | official-changelog-documented | 修复 Claude Desktop 中后台任务报告后会话有时丢失“需要输入”状态的问题。 |
+| entry_2_1_332_grep_empty_match_eol_no_newline_multiline | Tool | Grep -o 末尾无换行空匹配、多行空行与非 Unix 行号错误修复（2.1.332） | official-changelog-documented | 修复 Grep -o 在文件末尾无最后换行时漏掉空匹配；-o 多行时新增空行或非 Unix 平台行号错配的问题。 |
+| entry_2_1_332_background_empty_session_transcript_load_failure | Session | 空会话转入后台偶尔报 “Couldn’t load transcript from file” 的修复（2.1.332） | official-changelog-documented | 修复把空会话移到后台时偶尔失败并提示无法从文件加载 transcript 的问题。 |
+| entry_2_1_332_esc_bash_waiting_file_diff_large_git | Tool | 大型或慢速 git 仓库中 Bash 等待文件 diff 时 Esc 不再阻塞下一条消息（2.1.332） | official-changelog-documented | 修复大型或慢速 git 仓库中 Bash 命令等待文件 diff 期间 Esc 不停止、并阻塞下一条消息的问题。 |
+| entry_2_1_332_pasted_image_link_path_late_swallow_enter | 核心能力 | 粘贴的链接与图片文件名相对路径延迟出现并吞掉紧随回车的修复（2.1.332） | official-changelog-documented | 修复粘贴链接与以图片文件名结尾的相对路径延迟出现，并吞掉紧随其后回车的问题。 |
+| entry_2_1_332_resumed_conversation_missing_last_messages_third_party | Session | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | official-changelog-documented | 修复 Bedrock、Google Cloud Agent Platform、Foundry 等第三方提供方上会话崩溃或被终止后恢复时丢失最后消息的问题。 |
+| entry_2_1_332_design_system_readme_loses_loaded_files | IntegrationArtifact | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） | official-changelog-documented | 修复设计系统 README 较长时，从独立 Claude Design 启动 deck 或设计丢失文件加载清单的问题。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9561,6 +9608,100 @@
 | Web search no longer fails on empty or duplicated allowed/blocked domain list | 受边界约束 | WebSearch 网络搜索工具 | Domain-list validation boundary constrained to WebSearch tool |
 | Surface | instance_of | VS Code queued messages and attached files no longer reopen in reverse order | TBox class instance declaration |
 | VS Code queued messages and attached files no longer reopen in reverse order | 集成 | VS Code / Cursor 扩展 | Queued-message restore-order fix integrated with VS Code surface |
+| Capability | instance_of | 跨会话 held message 增加 Always deliver 提示（2.1.332） |  |
+| 跨会话 held message 增加 Always deliver 提示（2.1.332） | 集成 | Agent / SendMessage / ListAgents | held message delivery prompt |
+| Session | instance_of | 恢复会话早期消息未加载时 VS Code/Desktop Code tab 提示（2.1.332） |  |
+| 恢复会话早期消息未加载时 VS Code/Desktop Code tab 提示（2.1.332） | 集成 | 会话恢复 Resume/Continue | resume missing-messages notice |
+| ModelService | instance_of | Microsoft Foundry 默认模型改为 Sonnet 5.5（2.1.332） |  |
+| Microsoft Foundry 默认模型改为 Sonnet 5.5（2.1.332） | 集成 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | Foundry default model pin |
+| PermissionBoundary | instance_of | Foundry 退役模型（Sonnet 4/Opus 4/4.1）降级止步与钉选告警（2.1.332） |  |
+| Foundry 退役模型（Sonnet 4/Opus 4/4.1）降级止步与钉选告警（2.1.332） | 受边界约束 | Claude for Enterprise: domain capture, role-based permissions and compliance API access | retired model step-down boundary |
+| Capability | instance_of | 桌面 Code tab 会话默认 OTel service.name 改为 claude-code-desktop（2.1.332） |  |
+| 桌面 Code tab 会话默认 OTel service.name 改为 claude-code-desktop（2.1.332） | 集成 | Remote Control 跨设备会话遥控 | desktop OTel service.name |
+| PermissionBoundary | instance_of | 计划模式无自动模式安全判定时改为请求审批而非拒绝（2.1.332） |  |
+| 计划模式无自动模式安全判定时改为请求审批而非拒绝（2.1.332） | 受边界约束 | 计划模式与 Worktree 工具 | plan mode approval fallback |
+| Tool | instance_of | /feedback 草稿终端打开为 Not now，报告与 transcript 分行发送（2.1.332） |  |
+| /feedback 草稿终端打开为 Not now，报告与 transcript 分行发送（2.1.332） | 集成 | SendFeedback 反馈草稿工具 | feedback draft layout |
+| Capability | instance_of | tap-mode 语音口述空闲超时放宽至 60 秒无词 / 10 分钟（2.1.332） |  |
+| tap-mode 语音口述空闲超时放宽至 60 秒无词 / 10 分钟（2.1.332） | 集成 | VS Code / Cursor 扩展 | dictation idle timeout |
+| Capability | instance_of | 口述在发送提示、编辑、面板遮挡或连接中断时停止并说明原因（2.1.332） |  |
+| 口述在发送提示、编辑、面板遮挡或连接中断时停止并说明原因（2.1.332） | 集成 | VS Code / Cursor 扩展 | dictation stop conditions |
+| Capability | instance_of | /schedule、权限提示与 /loop 云端offer 改称 cloud scheduled task（2.1.332） |  |
+| /schedule、权限提示与 /loop 云端offer 改称 cloud scheduled task（2.1.332） | 集成 | 定时、通知与反馈工具 | cloud scheduled task terminology |
+| Capability | instance_of | 手机应用或 claude.ai 切换模型时保留上一模型已存 effort 级别（2.1.332） |  |
+| 手机应用或 claude.ai 切换模型时保留上一模型已存 effort 级别（2.1.332） | 集成 | Web 浏览器形态 | model switch preserves effort |
+| Capability | instance_of | awsCredentialExport 改为 10 分钟超时，不再无限等待（2.1.332） |  |
+| awsCredentialExport 改为 10 分钟超时，不再无限等待（2.1.332） | 集成 | Bash Shell 命令执行工具 | AWS credential export timeout |
+| Capability | instance_of | 部分公司 PC 上 Claude Code 启动后无输出退出的稳定性修复（2.1.332） |  |
+| 部分公司 PC 上 Claude Code 启动后无输出退出的稳定性修复（2.1.332） | 集成 | 终端 CLI 形态 | Windows startup stability |
+| Session | instance_of | 压缩摘要超输出上限时三次截断后最后一次请求更短摘要（2.1.332） |  |
+| 压缩摘要超输出上限时三次截断后最后一次请求更短摘要（2.1.332） | 集成 | 上下文压缩 Compact | compaction summary output-limit retry |
+| HookEvent | instance_of | 权限规则或 Hook 条件多个通配符匹配长命令时的冻结修复（2.1.332） |  |
+| 权限规则或 Hook 条件多个通配符匹配长命令时的冻结修复（2.1.332） | 集成 | PreToolUse | hook wildcard long-command freeze |
+| HookEvent | instance_of | Hook 无结束输出导致的冻结与内存失控修复（2.1.332） |  |
+| Hook 无结束输出导致的冻结与内存失控修复（2.1.332） | 集成 | PreToolUse | hook unending output memory |
+| Capability | instance_of | 本地 MCP 服务器标准输出泛滥时终端冻结与忽略 Ctrl+C 修复（2.1.332） |  |
+| 本地 MCP 服务器标准输出泛滥时终端冻结与忽略 Ctrl+C 修复（2.1.332） | 集成 | MCP 外部工具与上下文接入 | local MCP stdout flood freeze |
+| Capability | instance_of | 提示或管道输入中 @ 后超长无断字符串导致的冻结修复（2.1.332） |  |
+| 提示或管道输入中 @ 后超长无断字符串导致的冻结修复（2.1.332） | 集成 | 文件读取工具 Read | long unbroken @ string freeze |
+| Session | instance_of | 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） |  |
+| 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） | 集成 | 检查点回溯 Checkpointing | rewind large-file rewrite freeze |
+| Channel | instance_of | Remote Control 会话等待对话框或 MCP 队列时不再误报运行中（2.1.332） |  |
+| Remote Control 会话等待对话框或 MCP 队列时不再误报运行中（2.1.332） | 集成 | Remote Control 跨设备会话遥控 | Remote Control waiting status |
+| Capability | instance_of | 用量限额重置后 Remote Control、IDE 与 SDK 客户端不再误报已达上限（2.1.332） |  |
+| 用量限额重置后 Remote Control、IDE 与 SDK 客户端不再误报已达上限（2.1.332） | 集成 | Remote Control 跨设备会话遥控 | usage limit reset status |
+| Capability | instance_of | 权限提示被拒绝后未运行的工具调用不再计入 claude.ai 摘要完成数（2.1.332） |  |
+| 权限提示被拒绝后未运行的工具调用不再计入 claude.ai 摘要完成数（2.1.332） | 集成 | Agent / SendMessage / ListAgents | declined permission tool-call count |
+| Tool | instance_of | Linux Bash 经符号链接读取文件后 diff 不再把未改动链接显示为已编辑（2.1.332） |  |
+| Linux Bash 经符号链接读取文件后 diff 不再把未改动链接显示为已编辑（2.1.332） | 集成 | Bash Shell 命令执行工具 | symlink unchanged diff |
+| Capability | instance_of | 停止的后台代理有未读子代理报告时 Ctrl+C 新开回合、双击不退出修复（2.1.332） |  |
+| 停止的后台代理有未读子代理报告时 Ctrl+C 新开回合、双击不退出修复（2.1.332） | 集成 | 子代理编排 | Ctrl+C unread subagent report |
+| Capability | instance_of | /install-github-app 按 Esc 返回后不再重复勾选工作流（2.1.332） |  |
+| /install-github-app 按 Esc 返回后不再重复勾选工作流（2.1.332） | 集成 | Workflow 动态工作流工具 | GitHub app install Esc rework |
+| Capability | instance_of | 超过 10,000 字符的口述文本不再丢失（2.1.332） |  |
+| 超过 10,000 字符的口述文本不再丢失（2.1.332） | 集成 | VS Code / Cursor 扩展 | dictation 10k char loss |
+| Capability | instance_of | 非流式重试收到破损响应或被中断时不再报原始 JSON Parse / aborted 错误（2.1.332） |  |
+| 非流式重试收到破损响应或被中断时不再报原始 JSON Parse / aborted 错误（2.1.332） | 集成 | Agent / SendMessage / ListAgents | non-streaming retry broken response |
+| Capability | instance_of | macOS 允许应用或窗口在前时 Esc 不再中断 computer use 动作（2.1.332） |  |
+| macOS 允许应用或窗口在前时 Esc 不再中断 computer use 动作（2.1.332） | 集成 | 计划模式与 Worktree 工具 | Esc computer-use app window |
+| Capability | instance_of | 全屏选中文本时页脚右侧标签换行错位导致复制错行修复（2.1.332） |  |
+| 全屏选中文本时页脚右侧标签换行错位导致复制错行修复（2.1.332） | 集成 | 终端 CLI 形态 | fullscreen footer label wrap copy |
+| Session | instance_of | headless 与云会话不再把前台分叉的 Agent 调用在分叉开始瞬间记为完成（2.1.332） |  |
+| headless 与云会话不再把前台分叉的 Agent 调用在分叉开始瞬间记为完成（2.1.332） | 集成 | 会话分支 Branch / Fork | foreground fork Agent call status |
+| Capability | instance_of | Remote Control 会话进程重启后本地 MCP 服务器不再看到新会话 ID（2.1.332） |  |
+| Remote Control 会话进程重启后本地 MCP 服务器不再看到新会话 ID（2.1.332） | 集成 | MCP 外部工具与上下文接入 | MCP session ID after remote restart |
+| Session | instance_of | 订阅者仍远低于周限额时不再跳过空闲压缩（2.1.332） |  |
+| 订阅者仍远低于周限额时不再跳过空闲压缩（2.1.332） | 集成 | 上下文压缩 Compact | idle compaction weekly limit |
+| Tool | instance_of | NotebookEdit 单元格类型变更导致无效笔记本时拒绝保存（2.1.332） |  |
+| NotebookEdit 单元格类型变更导致无效笔记本时拒绝保存（2.1.332） | 集成 | NotebookEdit Jupyter 单元格编辑工具 | NotebookEdit invalid cell type |
+| Tool | instance_of | 任务 ID 复用、删除任务重现与 TaskGet 列出已完成任务的修复（2.1.332） |  |
+| 任务 ID 复用、删除任务重现与 TaskGet 列出已完成任务的修复（2.1.332） | 集成 | Task 任务清单工具组 | Task ID reuse and deleted-task return |
+| Capability | instance_of | 全屏 Ctrl+R 历史选择器同时间戳提示的陈旧重复行修复（2.1.332） |  |
+| 全屏 Ctrl+R 历史选择器同时间戳提示的陈旧重复行修复（2.1.332） | 集成 | 会话选择器 Session Picker | history picker repeated timestamp rows |
+| Capability | instance_of | Code Mode 工具输入含超 4,096 项列表或超大 typed array 时跳过并冻结修复（2.1.332） |  |
+| Code Mode 工具输入含超 4,096 项列表或超大 typed array 时跳过并冻结修复（2.1.332） | 集成 | Workflow 动态工作流工具 | Code Mode large tool input |
+| Session | instance_of | Code Mode 命令期间输入消息并在回复前按 Esc，消息不再遗留未答（2.1.332） |  |
+| Code Mode 命令期间输入消息并在回复前按 Esc，消息不再遗留未答（2.1.332） | 集成 | 会话分支 Branch / Fork | Code Mode Esc unanswered message |
+| Capability | instance_of | Code Mode 有时在已停止命令上等待数分钟的修复（2.1.332） |  |
+| Code Mode 有时在已停止命令上等待数分钟的修复（2.1.332） | 集成 | Workflow 动态工作流工具 | Code Mode stopped command wait |
+| Capability | instance_of | 后台脚本输出到达后 Code Mode 斜杠命令内联 Shell 命令不再不执行（2.1.332） |  |
+| 后台脚本输出到达后 Code Mode 斜杠命令内联 Shell 命令不再不执行（2.1.332） | 集成 | Bash Shell 命令执行工具 | Code Mode slash inline shell after background output |
+| Channel | instance_of | Remote Control 桌面/VS Code 托管会话在 /compact 运行期间不再显示空闲（2.1.332） |  |
+| Remote Control 桌面/VS Code 托管会话在 /compact 运行期间不再显示空闲（2.1.332） | 集成 | Remote Control 跨设备会话遥控 | Remote Control idle during compact |
+| Session | instance_of | 桌面应用后台任务报告后会话有时丢失 needs-input 状态修复（2.1.332） |  |
+| 桌面应用后台任务报告后会话有时丢失 needs-input 状态修复（2.1.332） | 集成 | Background session 后台会话 | needs-input status after background report |
+| Tool | instance_of | Grep -o 末尾无换行空匹配、多行空行与非 Unix 行号错误修复（2.1.332） |  |
+| Grep -o 末尾无换行空匹配、多行空行与非 Unix 行号错误修复（2.1.332） | 集成 | Grep 文件内容搜索工具 | Grep empty-match multiline line numbers |
+| Session | instance_of | 空会话转入后台偶尔报 “Couldn’t load transcript from file” 的修复（2.1.332） |  |
+| 空会话转入后台偶尔报 “Couldn’t load transcript from file” 的修复（2.1.332） | 集成 | Background session 后台会话 | empty session background transcript load |
+| Tool | instance_of | 大型或慢速 git 仓库中 Bash 等待文件 diff 时 Esc 不再阻塞下一条消息（2.1.332） |  |
+| 大型或慢速 git 仓库中 Bash 等待文件 diff 时 Esc 不再阻塞下一条消息（2.1.332） | 集成 | Bash Shell 命令执行工具 | Esc Bash large-repo diff |
+| Capability | instance_of | 粘贴的链接与图片文件名相对路径延迟出现并吞掉紧随回车的修复（2.1.332） |  |
+| 粘贴的链接与图片文件名相对路径延迟出现并吞掉紧随回车的修复（2.1.332） | 集成 | 文件读取工具 Read | pasted image link late Enter |
+| Session | instance_of | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） |  |
+| Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | 集成 | 会话恢复 Resume/Continue | third-party resume missing last messages |
+| IntegrationArtifact | instance_of | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） |  |
+| 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） | 集成 | Artifact 制品发布工具 | design system README loaded files |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
