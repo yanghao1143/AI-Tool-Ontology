@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>4401</strong> 个实例、<strong>9110</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>4411</strong> 个实例、<strong>9120</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -1365,6 +1365,12 @@
 <td>claude -p 输出到文件且磁盘满时打印错误并退出 1</td>
 <td>changelog-derived</td>
 <td>官方 changelog 2.1.330：claude -p 输出到文件且磁盘满时曾无消息退出 0；修复为打印错误并退出 1（完整 NFS 导出可能仍无法察觉）。边界：无头会话退出码与磁盘容量边界。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_remote_control_waiting_dialog_mcp_question</td>
+<td>Remote Control 等待对话框/MCP 提问时误报运行中修复</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.332：Remote Control 会话在等待对话框或 MCP 服务器提问时，原先在桌面应用、VS Code 或 Agent SDK 中显示为运行中；该版本修正状态判定。边界：只修正运行/等待状态展示，不改变遥控会话的权限或上下文隔离。</td>
 </tr>
 </tbody>
 </table>
@@ -13540,6 +13546,36 @@
 <td>configuration-documentation</td>
 <td>官方 changelog（自 2.1.318）：置 1 关闭子代理进度摘要及其请求输出。边界：只抑制进度展示，不改变子代理执行结果回交。</td>
 </tr>
+<tr>
+<td>entry_2_1_332_hook_output_no_end_memory_runaway</td>
+<td>Hook 无结束输出导致冻结与内存失控修复</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.332：Hook 持续打印输出而没有结束标记时，原先造成冻结与内存失控；该版本修复该失控路径。边界：约束 Hook 输出堆积与内存增长，不改变 Hook 事件触发条件或退出码语义。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_mcp_sse_reconnect_after_stream_cut</td>
+<td>SSE MCP 事件流切断后挂起/拒绝工具调用修复</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.332：SSE MCP 服务器事件流被切断并在新端点返回（或未返回）后，原先挂起或拒绝全部工具调用，需手动重连；该版本修复。边界：只覆盖 SSE 重连后的工具可用性，不改变 MCP 协议语义或服务器鉴权。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_codemode_background_slow_command_wait</td>
+<td>Code Mode 等待已停止慢命令及后台通知修复</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.332：Code Mode 原先会在命令已经停止后仍等待数分钟；同时修复慢命令转后台、后台命令时限与脚本空输出的告知。边界：只覆盖命令停止后的等待与通知，不改变脚本执行隔离或权限模式。</td>
+</tr>
+<tr>
+<td>entry_2_1_329_codemode_runaway_loop_memory_limit_stop</td>
+<td>Code Mode 失控循环占满内存，现按上限停止</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.329：Code Mode 中占满机器内存的失控循环原先继续运行；该版本使其在达到上限时停止。边界：上限只约束循环导致的内存失控，不改变回合数、预算上限或工具权限判定。</td>
+</tr>
+<tr>
+<td>entry_2_1_329_status_line_script_no_end_memory_freeze</td>
+<td>状态栏脚本无结束输出冻结提示并占用 GB 内存修复</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.329：状态栏脚本持续打印而无结束标记时，原先冻结提示行并占用 GB 级内存；该版本修复。边界：约束状态栏脚本输出堆积，不改变脚本配置位置或 Hook/状态栏数据格式。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -17793,6 +17829,12 @@
 <td>official-doc-derived</td>
 <td>Hook 脚本环境中 $CLAUDE_EFFORT 携带本次运行的 effort 级别；若级别在启动后变更，可能先显示即将运行的级别。与 hook_event_name、agent_id、agent_type 同属 Hook 输入环境。</td>
 </tr>
+<tr>
+<td>entry_2_1_331_subagent_stop_hook_wait_last_reply</td>
+<td>Stop / SubagentStop 钩子等待最后一条回复</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.331：读取转录的 Stop 钩子在 Claude Desktop 原先缺失最后一条回复；SubagentStop 钩子现在同样等待该回复。边界：只调整钩子输入等待时机，不改变钩子拒绝或继续的退出码行为。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="memoryfile">MemoryFile<a class="headerlink" href="#memoryfile" title="Permanent link">&para;</a></h2>
@@ -21498,6 +21540,24 @@
 <td>CLAUDE_SESSION_ID 技能可用的当前会话 ID 字符串替换</td>
 <td>configuration-documentation</td>
 <td>官方 changelog：为技能提供 ${CLAUDE_SESSION_ID} 字符串替换以访问当前会话 ID。边界：仅会话标识，不暴露会话历史内容。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_resumed_session_messages_not_loaded_notice</td>
+<td>恢复会话早期消息未加载提示（VS Code / Desktop Code 标签页）</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.332：恢复会话时早期消息未被加载，Code 标签页给出提示（终端已有同类提示）。边界：只提示加载缺口，不补读或重建历史消息。</td>
+</tr>
+<tr>
+<td>entry_2_1_332_declined_permission_tool_call_counted_done</td>
+<td>拒绝权限后未运行工具调用被计入完成修复</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.332：会话重启后拒绝权限提示，未实际运行的工具调用原先被计入聊天摘要的完成项；该版本修复。边界：只修正摘要计数，不改变权限审批结果或工具执行边界。</td>
+</tr>
+<tr>
+<td>entry_2_1_330_monitor_keeps_earlier_conversation_memory</td>
+<td>Monitor 运行期间保留早期会话内存修复</td>
+<td>configuration-documentation</td>
+<td>官方 changelog 2.1.330：Monitor 在结束前原先一直保留早期对话占用内存；该版本修复该内存滞留路径。边界：只约束 Monitor 会话内存释放，不改变监控触发条件或事件上报。</td>
 </tr>
 </tbody>
 </table>
@@ -79540,6 +79600,66 @@
 <td>依赖</td>
 <td>openai/openai-openapi 官方 OpenAPI 规范仓库</td>
 <td>Ruby SDK 类型模型基于官方 OpenAPI 规范</td>
+</tr>
+<tr>
+<td>恢复会话早期消息未加载提示（VS Code / Desktop Code 标签页）</td>
+<td>集成</td>
+<td>上下文压缩 Compact</td>
+<td></td>
+</tr>
+<tr>
+<td>Hook 无结束输出导致冻结与内存失控修复</td>
+<td>集成</td>
+<td>hook_execution_complete 事件记录 Hook 输出体积与超限落盘数</td>
+<td></td>
+</tr>
+<tr>
+<td>SSE MCP 事件流切断后挂起/拒绝工具调用修复</td>
+<td>集成</td>
+<td>MCP 外部工具与上下文接入</td>
+<td></td>
+</tr>
+<tr>
+<td>Remote Control 等待对话框/MCP 提问时误报运行中修复</td>
+<td>集成</td>
+<td>Remote Control 跨设备会话遥控</td>
+<td></td>
+</tr>
+<tr>
+<td>拒绝权限后未运行工具调用被计入完成修复</td>
+<td>集成</td>
+<td>Task 任务清单工具组</td>
+<td></td>
+</tr>
+<tr>
+<td>Code Mode 等待已停止慢命令及后台通知修复</td>
+<td>集成</td>
+<td>后台慢命令空输出与时限通知</td>
+<td></td>
+</tr>
+<tr>
+<td>Stop / SubagentStop 钩子等待最后一条回复</td>
+<td>集成</td>
+<td>hook_execution_complete 事件记录 Hook 输出体积与超限落盘数</td>
+<td></td>
+</tr>
+<tr>
+<td>Monitor 运行期间保留早期会话内存修复</td>
+<td>集成</td>
+<td>Task 任务清单工具组</td>
+<td></td>
+</tr>
+<tr>
+<td>Code Mode 失控循环占满内存，现按上限停止</td>
+<td>集成</td>
+<td>Code Mode 代码模式（实验特性，JS 批量工具调用）</td>
+<td></td>
+</tr>
+<tr>
+<td>状态栏脚本无结束输出冻结提示并占用 GB 内存修复</td>
+<td>集成</td>
+<td>hook_execution_complete 事件记录 Hook 输出体积与超限落盘数</td>
+<td></td>
 </tr>
 </tbody>
 </table>

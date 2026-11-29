@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4401** 个实例、**9110** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4411** 个实例、**9120** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -57,6 +57,7 @@
 | entry_2_1_330_remote_control_mobile_diff_pr_buttons_hidden_stopped_working | Mobile apps hide Diff and pull request buttons, or show a stopped session as working, after turning Remote Control on mid-conversation | changelog-derived | 官方 changelog 2.1.330：移动端应用在会话中途开启 Remote Control 后隐藏 Diff 与 PR 按钮，或把已停止会话显示为工作中。条目记录移动端远程会话状态展示边界。 |
 | entry_2_1_331_startup_session_model_list_wait_reduction | 紧随上一会话启动的新会话不再等待模型列表；非 Git 仓库不再等待 Git | changelog-derived | 官方 changelog 2.1.331：会话紧随另一个会话启动时不再等待模型列表；位于不含 .claude/settings.local.json 的 Git 仓库之外时也不再等待 Git。边界：启动等待行为，不收录模型列表加载内部结构。 |
 | entry_2_1_330_headless_full_disk_file_output_exit_code | claude -p 输出到文件且磁盘满时打印错误并退出 1 | changelog-derived | 官方 changelog 2.1.330：claude -p 输出到文件且磁盘满时曾无消息退出 0；修复为打印错误并退出 1（完整 NFS 导出可能仍无法察觉）。边界：无头会话退出码与磁盘容量边界。 |
+| entry_2_1_332_remote_control_waiting_dialog_mcp_question | Remote Control 等待对话框/MCP 提问时误报运行中修复 | configuration-documentation | 官方 changelog 2.1.332：Remote Control 会话在等待对话框或 MCP 服务器提问时，原先在桌面应用、VS Code 或 Agent SDK 中显示为运行中；该版本修正状态判定。边界：只修正运行/等待状态展示，不改变遥控会话的权限或上下文隔离。 |
 
 ## 代理 SDK
 
@@ -2103,6 +2104,11 @@
 | env_disable_mcp_tasks | CLAUDE_CODE_DISABLE_MCP_TASKS 关闭 MCP 任务开关 | configuration-documentation | 官方 changelog：置 1 关闭 MCP 任务（在 Bedrock、Vertex、Foundry、LLM 网关等场景下与遥测开关并列）。边界：只关闭 MCP 任务调度，不卸载已配置的 MCP 服务器。 |
 | env_disable_bg_exit_handoff | CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF 关闭后台任务退出移交 | configuration-documentation | 官方 agent-view 文档：置 1 使后台任务随进程一并停止，不再把携带内容移交给后续会话。边界：只改变后台任务退出移交行为，不影响前台会话恢复。 |
 | env_disable_agent_progress_summaries | CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES 关闭子代理进度摘要 | configuration-documentation | 官方 changelog（自 2.1.318）：置 1 关闭子代理进度摘要及其请求输出。边界：只抑制进度展示，不改变子代理执行结果回交。 |
+| entry_2_1_332_hook_output_no_end_memory_runaway | Hook 无结束输出导致冻结与内存失控修复 | configuration-documentation | 官方 changelog 2.1.332：Hook 持续打印输出而没有结束标记时，原先造成冻结与内存失控；该版本修复该失控路径。边界：约束 Hook 输出堆积与内存增长，不改变 Hook 事件触发条件或退出码语义。 |
+| entry_2_1_332_mcp_sse_reconnect_after_stream_cut | SSE MCP 事件流切断后挂起/拒绝工具调用修复 | configuration-documentation | 官方 changelog 2.1.332：SSE MCP 服务器事件流被切断并在新端点返回（或未返回）后，原先挂起或拒绝全部工具调用，需手动重连；该版本修复。边界：只覆盖 SSE 重连后的工具可用性，不改变 MCP 协议语义或服务器鉴权。 |
+| entry_2_1_332_codemode_background_slow_command_wait | Code Mode 等待已停止慢命令及后台通知修复 | configuration-documentation | 官方 changelog 2.1.332：Code Mode 原先会在命令已经停止后仍等待数分钟；同时修复慢命令转后台、后台命令时限与脚本空输出的告知。边界：只覆盖命令停止后的等待与通知，不改变脚本执行隔离或权限模式。 |
+| entry_2_1_329_codemode_runaway_loop_memory_limit_stop | Code Mode 失控循环占满内存，现按上限停止 | configuration-documentation | 官方 changelog 2.1.329：Code Mode 中占满机器内存的失控循环原先继续运行；该版本使其在达到上限时停止。边界：上限只约束循环导致的内存失控，不改变回合数、预算上限或工具权限判定。 |
+| entry_2_1_329_status_line_script_no_end_memory_freeze | 状态栏脚本无结束输出冻结提示并占用 GB 内存修复 | configuration-documentation | 官方 changelog 2.1.329：状态栏脚本持续打印而无结束标记时，原先冻结提示行并占用 GB 级内存；该版本修复。边界：约束状态栏脚本输出堆积，不改变脚本配置位置或 Hook/状态栏数据格式。 |
 
 ## 安全与许可边界
 
@@ -2826,6 +2832,7 @@
 | entry_2_1_328_mcp_tool_hook_onfailure_block | mcp_tool hook supports onFailure: block so a failing hook blocks the action | changelog-derived | 官方 changelog 2.1.328：mcp_tool hooks 与命令、HTTP hooks 一样支持 onFailure: block；hook 调用失败时阻止对应动作。 |
 | entry_2_1_330_sessionstart_hook_env_vars_lost_p_continue | SessionStart Hook 写出的环境变量在 claude -p --continue 中不再丢失 | changelog-derived | 官方 changelog 2.1.330：SessionStart Hook 写出的环境变量在 claude -p --continue 中曾丢失；修复环境变量传递。边界：Hook 事件输出到会话环境的行为，不收录进程环境内部结构。 |
 | env_hook_effort_level | CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量 | official-doc-derived | Hook 脚本环境中 $CLAUDE_EFFORT 携带本次运行的 effort 级别；若级别在启动后变更，可能先显示即将运行的级别。与 hook_event_name、agent_id、agent_type 同属 Hook 输入环境。 |
+| entry_2_1_331_subagent_stop_hook_wait_last_reply | Stop / SubagentStop 钩子等待最后一条回复 | configuration-documentation | 官方 changelog 2.1.331：读取转录的 Stop 钩子在 Claude Desktop 原先缺失最后一条回复；SubagentStop 钩子现在同样等待该回复。边界：只调整钩子输入等待时机，不改变钩子拒绝或继续的退出码行为。 |
 
 ## MemoryFile
 
@@ -3455,6 +3462,9 @@
 | env_runner_correlation_id | CLAUDE_RUNNER_CORRELATION_ID spawn-runner 钩子关联 ID 注入 | configuration-documentation | 官方 CLI 参考：使用 --environment 时，将关联 ID 作为 CLAUDE_RUNNER_CORRELATION_ID 传入 spawn-runner 钩子环境；要求 Claude Code v2.1.328 及以上。边界：仅传递关联标识。 |
 | env_runner_spawn_reason | CLAUDE_RUNNER_SPAWN_REASON Runner 派生原因注入 spawn-runner 钩子 | configuration-documentation | 官方 changelog：编排器 spawn-runner 钩子环境中加入派生原因（例如 runner 类型），说明 Anthropic 为何发送该请求。边界：只记录派生原因，不控制派生决策。 |
 | env_session_id_substitution | CLAUDE_SESSION_ID 技能可用的当前会话 ID 字符串替换 | configuration-documentation | 官方 changelog：为技能提供 ${CLAUDE_SESSION_ID} 字符串替换以访问当前会话 ID。边界：仅会话标识，不暴露会话历史内容。 |
+| entry_2_1_332_resumed_session_messages_not_loaded_notice | 恢复会话早期消息未加载提示（VS Code / Desktop Code 标签页） | configuration-documentation | 官方 changelog 2.1.332：恢复会话时早期消息未被加载，Code 标签页给出提示（终端已有同类提示）。边界：只提示加载缺口，不补读或重建历史消息。 |
+| entry_2_1_332_declined_permission_tool_call_counted_done | 拒绝权限后未运行工具调用被计入完成修复 | configuration-documentation | 官方 changelog 2.1.332：会话重启后拒绝权限提示，未实际运行的工具调用原先被计入聊天摘要的完成项；该版本修复。边界：只修正摘要计数，不改变权限审批结果或工具执行边界。 |
+| entry_2_1_330_monitor_keeps_earlier_conversation_memory | Monitor 运行期间保留早期会话内存修复 | configuration-documentation | 官方 changelog 2.1.330：Monitor 在结束前原先一直保留早期对话占用内存；该版本修复该内存滞留路径。边界：只约束 Monitor 会话内存释放，不改变监控触发条件或事件上报。 |
 
 ## Skill
 
@@ -13140,6 +13150,16 @@
 | OpenAI Java API library (`openai-java`) | 依赖 | openai/openai-openapi 官方 OpenAPI 规范仓库 | Java SDK 类型模型基于官方 OpenAPI 规范 |
 | OpenAI .NET API library (`openai-dotnet`) | 依赖 | openai/openai-openapi 官方 OpenAPI 规范仓库 | .NET SDK 类型模型基于官方 OpenAPI 规范 |
 | OpenAI Ruby API library (`openai-ruby`) | 依赖 | openai/openai-openapi 官方 OpenAPI 规范仓库 | Ruby SDK 类型模型基于官方 OpenAPI 规范 |
+| 恢复会话早期消息未加载提示（VS Code / Desktop Code 标签页） | 集成 | 上下文压缩 Compact |  |
+| Hook 无结束输出导致冻结与内存失控修复 | 集成 | hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 |  |
+| SSE MCP 事件流切断后挂起/拒绝工具调用修复 | 集成 | MCP 外部工具与上下文接入 |  |
+| Remote Control 等待对话框/MCP 提问时误报运行中修复 | 集成 | Remote Control 跨设备会话遥控 |  |
+| 拒绝权限后未运行工具调用被计入完成修复 | 集成 | Task 任务清单工具组 |  |
+| Code Mode 等待已停止慢命令及后台通知修复 | 集成 | 后台慢命令空输出与时限通知 |  |
+| Stop / SubagentStop 钩子等待最后一条回复 | 集成 | hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 |  |
+| Monitor 运行期间保留早期会话内存修复 | 集成 | Task 任务清单工具组 |  |
+| Code Mode 失控循环占满内存，现按上限停止 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| 状态栏脚本无结束输出冻结提示并占用 GB 内存修复 | 集成 | hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 |  |
 
 ## 边界规则
 
