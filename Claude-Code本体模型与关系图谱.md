@@ -3627,6 +3627,15 @@
 | entry_2_1_332_design_system_readme_loses_loaded_files | IntegrationArtifact | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） | official-changelog-documented | 修复设计系统 README 较长时，从独立 Claude Design 启动 deck 或设计丢失文件加载清单的问题。 |
 | entry_2_1_332_desktop_needs_input_status_after_background_report | 核心能力 | Desktop session keeps needs-input status after a background task report | official-public-changelog-entry | 2.1.332 fix: a Desktop session no longer loses its "needs input" status after a background task report arrives; the waiting-for-user state survives the background notification. |
 | entry_2_1_332_vscode_mic_tooltip_webfetch_highcontrast_fixes | 核心能力 | VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes | official-public-changelog-entry | 2.1.332 VS Code fixes: blocked microphone tooltip no longer cut off; long addresses do not overflow Web Fetch rows; usage bars render correctly in High Contrast; thumbnail UI corrected alongside the listed visual defects. |
+| entry_2_1_332_dictation_stop_on_send_or_interrupt | Skill | Tap-mode dictation stops on send, edit, panel cover, or recorder loss | configuration-documentation | 语音口述在发送提示词时停止；提示词被编辑、面板遮挡，或连接/独立录音程序丢失时停止并说明原因。记录停止条件边界，不收录音频内部编码或采集策略。 |
+| entry_2_1_332_hook_missing_end_output_freeze_memory | HookEvent | Hook without end output: freeze and runaway memory use fixed | configuration-documentation | 修复多数情况下 Hook 输出缺少结束标记导致的冻结与内存失控；记录 Hook 生命周期稳定性边界，不收录内部进程内存实现。 |
+| entry_2_1_332_sse_mcp_stream_cut_reconnect_hang | Tool | SSE MCP servers hang or refuse tool calls after stream cut and reconnect | configuration-documentation | SSE MCP 服务器事件流断开并在新端点重连后，不再挂起或拒绝所有工具调用；记录 MCP 连接重连稳定性边界。 |
+| entry_2_1_332_remote_control_waiting_session_status_mislabeled | Channel | Remote Control no longer shows a waiting session as running | configuration-documentation | Remote Control 在桌面应用、VS Code 或 Agent SDK 中，等待中的会话不再被显示为运行状态；记录跨设备会话状态展示边界。 |
+| entry_2_1_332_fullscreen_footer_label_wrap_copy_misrow | Surface | Fullscreen footer right-hand label wrap no longer moves copied text under another row | configuration-documentation | 全屏选中文本时页脚右侧标签换行到第二行、导致复制文本错位到其他行的问题已修复；记录全屏界面布局与复制边界。 |
+| entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice | Tool | @-mentioned file over first 2,000 lines no longer silently dropped | configuration-documentation | 带扩展名的 @提及文本文件即使前 2,000 行超出读取上限，也不再被静默丢弃；模型会收到文件大小与读取方式提示。 |
+| entry_2_1_332_empty_session_background_transcript_load_failure | Session | Empty session moved to background no longer fails transcript load | configuration-documentation | 空会话转入后台时不再出现 "Couldn't load transcript from file" 加载失败；记录后台会话 transcript 恢复稳定性边界。 |
+| entry_2_1_332_pasted_image_path_late_enter_swallow | Tool | Pasted image path no longer appears late and swallows an Enter keypress | configuration-documentation | 粘贴的链接与以图片文件名结尾的相对路径不再延迟出现并吞掉紧随的 Enter 回车；记录输入路径解析与按键边界。 |
+| entry_2_1_332_websearch_empty_duplicate_domain_list_api_error | Tool | WebSearch empty or duplicate allow/block domain list no longer raises API error | configuration-documentation | WebSearch 的允许/屏蔽域名列表为空或含重复项时不再报 API 错误；记录搜索域名过滤配置边界。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9706,6 +9715,15 @@
 | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） | 集成 | Artifact 制品发布工具 | design system README loaded files |
 | Desktop session keeps needs-input status after a background task report | 集成 | 会话恢复 Resume/Continue | 2.1.332 changelog wiring |
 | VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes | 集成 | VS Code / Cursor 扩展 | 2.1.332 changelog wiring |
+| Voice dictation voice:pushToTalk Chat binding defaults to Space and can be rebound | 集成 | Tap-mode dictation stops on send, edit, panel cover, or recorder loss | 2.1.332: dictation stop conditions on send, edit, hidden panel, connection or recorder loss. |
+| Hooks 生命周期钩子 | 集成 | Hook without end output: freeze and runaway memory use fixed | 2.1.332: freeze and runaway memory use fixed when a hook prints output without end. |
+| MCP 资源与工具调用 | 集成 | SSE MCP servers hang or refuse tool calls after stream cut and reconnect | 2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect. |
+| Remote Control 跨设备会话遥控 | 集成 | Remote Control no longer shows a waiting session as running | 2.1.332: Remote Control session waiting on approval no longer mislabeled as running. |
+| Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | 集成 | Fullscreen footer right-hand label wrap no longer moves copied text under another row | 2.1.332: footer label second-row wrap moved text under the wrong row when copying. |
+| Read 文件读取工具 | 集成 | @-mentioned file over first 2,000 lines no longer silently dropped | 2.1.332: @mentioned text file past 2,000 lines surfaces size and read-method notice instead of silent drop. |
+| 本地 transcript 会话记录 | 集成 | Empty session moved to background no longer fails transcript load | 2.1.332: moving an empty session to background sometimes failed with transcript load error. |
+| WebFetch 网页内容抓取工具 | 集成 | Pasted image path no longer appears late and swallows an Enter keypress | 2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter. |
+| WebSearch 网络搜索工具 | 集成 | WebSearch empty or duplicate allow/block domain list no longer raises API error | 2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

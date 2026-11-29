@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3604** 个实例、**6072** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3615** 个实例、**6083** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1769,6 +1769,8 @@
 | entry_2_1_332_code_mode_waiting_on_stopped_command | Code Mode 有时在已停止命令上等待数分钟的修复（2.1.332） | official-changelog-documented | 修复 Code Mode 偶尔在已经停止的命令上等待数分钟的问题。 |
 | entry_2_1_332_code_mode_slash_inline_shell_after_background_output | 后台脚本输出到达后 Code Mode 斜杠命令内联 Shell 命令不再不执行（2.1.332） | official-changelog-documented | 修复后台脚本输出到达后，Code Mode 中键入斜杠命令的内联 Shell 命令不再运行的问题。 |
 | entry_2_1_332_pasted_image_link_path_late_swallow_enter | 粘贴的链接与图片文件名相对路径延迟出现并吞掉紧随回车的修复（2.1.332） | official-changelog-documented | 修复粘贴链接与以图片文件名结尾的相对路径延迟出现，并吞掉紧随其后回车的问题。 |
+| entry_2_1_332_desktop_needs_input_status_after_background_report | Desktop session keeps needs-input status after a background task report | official-public-changelog-entry | 2.1.332 fix: a Desktop session no longer loses its "needs input" status after a background task report arrives; the waiting-for-user state survives the background notification. |
+| entry_2_1_332_vscode_mic_tooltip_webfetch_highcontrast_fixes | VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes | official-public-changelog-entry | 2.1.332 VS Code fixes: blocked microphone tooltip no longer cut off; long addresses do not overflow Web Fetch rows; usage bars render correctly in High Contrast; thumbnail UI corrected alongside the listed visual defects. |
 
 ## 安全与许可边界
 
@@ -2218,6 +2220,7 @@
 | channel_vertex_agent_platform | Vertex AI / Gemini Enterprise Agent Platform | cloud-enterprise-channel-entry | Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。 |
 | entry_2_1_332_remote_control_waiting_dialog_mcp_queued_status | Remote Control 会话等待对话框或 MCP 队列时不再误报运行中（2.1.332） | official-changelog-documented | 修复桌面应用、VS Code 或 Agent SDK 中会话等待对话框或 MCP 服务器队列时仍显示运行中的状态误报。 |
 | entry_2_1_332_remote_control_idle_during_compact | Remote Control 桌面/VS Code 托管会话在 /compact 运行期间不再显示空闲（2.1.332） | official-changelog-documented | 修复桌面应用或 VS Code 托管的 Remote Control 会话在 /compact 运行期间显示为空闲的问题。 |
+| entry_2_1_332_remote_control_waiting_session_status_mislabeled | Remote Control no longer shows a waiting session as running | configuration-documentation | Remote Control 在桌面应用、VS Code 或 Agent SDK 中，等待中的会话不再被显示为运行状态；记录跨设备会话状态展示边界。 |
 
 ## HookEvent
 
@@ -2358,6 +2361,7 @@
 | entry_2_1_332_changed_opentelemetry_tool_input_to_show_only_the_length_of_text_sent_ | Changed OpenTelemetry tool_input to show only the length of text sent through SendUserMessage or Cowork’s message tool, unless response logging is on (OTEL_LOG_ASSISTANT_RESPONSES=1) | official-public-changelog-entry | Changed OpenTelemetry tool_input to show only the length of text sent through SendUserMessage or Cowork’s message tool, unless response logging is on (OTEL_LOG_ASSISTANT_RESPONSES=1) |
 | entry_2_1_332_hook_wildcard_long_command_freeze | 权限规则或 Hook 条件多个通配符匹配长命令时的冻结修复（2.1.332） | official-changelog-documented | 修复含多个通配符的权限规则或 Hook 条件对长命令做检查时的冻结问题。 |
 | entry_2_1_332_hook_unending_output_freeze_memory | Hook 无结束输出导致的冻结与内存失控修复（2.1.332） | official-changelog-documented | 修复 Hook 持续打印无结束输出时多数场景下的冻结与内存失控。 |
+| entry_2_1_332_hook_missing_end_output_freeze_memory | Hook without end output: freeze and runaway memory use fixed | configuration-documentation | 修复多数情况下 Hook 输出缺少结束标记导致的冻结与内存失控；记录 Hook 生命周期稳定性边界，不收录内部进程内存实现。 |
 
 ## MemoryFile
 
@@ -2845,6 +2849,7 @@
 | entry_2_1_332_session_loses_needs_input_after_background_report | 桌面应用后台任务报告后会话有时丢失 needs-input 状态修复（2.1.332） | official-changelog-documented | 修复 Claude Desktop 中后台任务报告后会话有时丢失“需要输入”状态的问题。 |
 | entry_2_1_332_background_empty_session_transcript_load_failure | 空会话转入后台偶尔报 “Couldn’t load transcript from file” 的修复（2.1.332） | official-changelog-documented | 修复把空会话移到后台时偶尔失败并提示无法从文件加载 transcript 的问题。 |
 | entry_2_1_332_resumed_conversation_missing_last_messages_third_party | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | official-changelog-documented | 修复 Bedrock、Google Cloud Agent Platform、Foundry 等第三方提供方上会话崩溃或被终止后恢复时丢失最后消息的问题。 |
+| entry_2_1_332_empty_session_background_transcript_load_failure | Empty session moved to background no longer fails transcript load | configuration-documentation | 空会话转入后台时不再出现 "Couldn't load transcript from file" 加载失败；记录后台会话 transcript 恢复稳定性边界。 |
 
 ## Skill
 
@@ -2933,6 +2938,7 @@
 | doc_security_attack_surface_analysis | /claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked | official-public-documentation-entry | Official Claude Security reference: run /claude-security:attack-surface-analysis at the repository root, in auto mode where available. An analysis may take a long time and use significant tokens; until it ends, leave Claude Code open and do not commit, switch branches, or edit files. The analysis does not replace a scan that looks for vulnerabilities; it examines attacker-reachable parts of the project and proposes changes to shrink the surface. Its report and any attack-surface-patches are treated as untested until checked personally. The entry records this documented purpose, non-interruption rule and verification boundary. |
 | entry_2_1_332_verify_skill_runs_before_commit | verify project or user skill runs right before commit except docs-only and tests-only commits | official-document-derived-entry | 当项目或用户技能包含名为 verify 的技能时，Claude 现在会在提交前运行它；纯文档提交与纯测试提交除外。 |
 | entry_2_1_332_mcp_skills_server_prefix_menu | MCP server skills appear as `server:skill` in the `/` menu; other skills keep their names | official-public-docs-derived | 2.1.332 beta: skills exposed from MCP servers render with a `server:skill` prefix in the slash menu; local and built-in skills retain their original names. |
+| entry_2_1_332_dictation_stop_on_send_or_interrupt | Tap-mode dictation stops on send, edit, panel cover, or recorder loss | configuration-documentation | 语音口述在发送提示词时停止；提示词被编辑、面板遮挡，或连接/独立录音程序丢失时停止并说明原因。记录停止条件边界，不收录音频内部编码或采集策略。 |
 
 ## Surface
 
@@ -3045,6 +3051,7 @@
 | surface_cloud_shell | Google Cloud Shell surface for Gemini CLI | organization-public-ecosystem-entry | Gemini CLI 可在 Cloud Shell 中无需额外设置直接使用；Cloud Shell 是 CLI 的官方运行通道之一。 |
 | surface_model_studio_console | Alibaba Cloud Model Studio (Bailian) Console | organization-public-cloud-console | 阿里云百炼 Model Studio 控制台产品通道：模型广场选型、Prompt 调试、应用构建与部署，托管 Qwen 及第三方文本、图像、音频、视频模型；与 DashScope API 端点同属一个商业云服务体系。 |
 | entry_2_1_332_vscode_queued_messages_files_reverse_order | VS Code queued messages and attached files no longer reopen in reverse order | official-document-derived-entry | 对话重新打开时，VS Code 中排队消息与附件此前按相反顺序展示；修复后恢复与会话记录一致的排列顺序。仅描述扩展表面的会话恢复展示行为。 |
+| entry_2_1_332_fullscreen_footer_label_wrap_copy_misrow | Fullscreen footer right-hand label wrap no longer moves copied text under another row | configuration-documentation | 全屏选中文本时页脚右侧标签换行到第二行、导致复制文本错位到其他行的问题已修复；记录全屏界面布局与复制边界。 |
 
 ## Tool
 
@@ -3296,6 +3303,10 @@
 | entry_2_1_332_task_ids_reused_deleted_tasks_returned | 任务 ID 复用、删除任务重现与 TaskGet 列出已完成任务的修复（2.1.332） | official-changelog-documented | 修复多个任务同时删除或更新时任务 ID 被复用、已删除任务重现，以及 TaskGet 列出已完成任务的问题。 |
 | entry_2_1_332_grep_empty_match_eol_no_newline_multiline | Grep -o 末尾无换行空匹配、多行空行与非 Unix 行号错误修复（2.1.332） | official-changelog-documented | 修复 Grep -o 在文件末尾无最后换行时漏掉空匹配；-o 多行时新增空行或非 Unix 平台行号错配的问题。 |
 | entry_2_1_332_esc_bash_waiting_file_diff_large_git | 大型或慢速 git 仓库中 Bash 等待文件 diff 时 Esc 不再阻塞下一条消息（2.1.332） | official-changelog-documented | 修复大型或慢速 git 仓库中 Bash 命令等待文件 diff 期间 Esc 不停止、并阻塞下一条消息的问题。 |
+| entry_2_1_332_sse_mcp_stream_cut_reconnect_hang | SSE MCP servers hang or refuse tool calls after stream cut and reconnect | configuration-documentation | SSE MCP 服务器事件流断开并在新端点重连后，不再挂起或拒绝所有工具调用；记录 MCP 连接重连稳定性边界。 |
+| entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice | @-mentioned file over first 2,000 lines no longer silently dropped | configuration-documentation | 带扩展名的 @提及文本文件即使前 2,000 行超出读取上限，也不再被静默丢弃；模型会收到文件大小与读取方式提示。 |
+| entry_2_1_332_pasted_image_path_late_enter_swallow | Pasted image path no longer appears late and swallows an Enter keypress | configuration-documentation | 粘贴的链接与以图片文件名结尾的相对路径不再延迟出现并吞掉紧随的 Enter 回车；记录输入路径解析与按键边界。 |
+| entry_2_1_332_websearch_empty_duplicate_domain_list_api_error | WebSearch empty or duplicate allow/block domain list no longer raises API error | configuration-documentation | WebSearch 的允许/屏蔽域名列表为空或含重复项时不再报 API 错误；记录搜索域名过滤配置边界。 |
 
 ## 关系清单
 
@@ -9373,6 +9384,17 @@
 | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | 集成 | 会话恢复 Resume/Continue | third-party resume missing last messages |
 | IntegrationArtifact | 归类为 | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） |  |
 | 独立 Claude Design 长篇 README 在启动 deck/design 时丢失待加载文件清单修复（2.1.332） | 集成 | Artifact 制品发布工具 | design system README loaded files |
+| Desktop session keeps needs-input status after a background task report | 集成 | 会话恢复 Resume/Continue | 2.1.332 changelog wiring |
+| VS Code blocked-mic tooltip, long Web Fetch rows, High Contrast usage bar and thumbnail UI fixes | 集成 | VS Code / Cursor 扩展 | 2.1.332 changelog wiring |
+| Voice dictation voice:pushToTalk Chat binding defaults to Space and can be rebound | 集成 | Tap-mode dictation stops on send, edit, panel cover, or recorder loss | 2.1.332: dictation stop conditions on send, edit, hidden panel, connection or recorder loss. |
+| Hooks 生命周期钩子 | 集成 | Hook without end output: freeze and runaway memory use fixed | 2.1.332: freeze and runaway memory use fixed when a hook prints output without end. |
+| MCP 资源与工具调用 | 集成 | SSE MCP servers hang or refuse tool calls after stream cut and reconnect | 2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect. |
+| Remote Control 跨设备会话遥控 | 集成 | Remote Control no longer shows a waiting session as running | 2.1.332: Remote Control session waiting on approval no longer mislabeled as running. |
+| Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | 集成 | Fullscreen footer right-hand label wrap no longer moves copied text under another row | 2.1.332: footer label second-row wrap moved text under the wrong row when copying. |
+| Read 文件读取工具 | 集成 | @-mentioned file over first 2,000 lines no longer silently dropped | 2.1.332: @mentioned text file past 2,000 lines surfaces size and read-method notice instead of silent drop. |
+| 本地 transcript 会话记录 | 集成 | Empty session moved to background no longer fails transcript load | 2.1.332: moving an empty session to background sometimes failed with transcript load error. |
+| WebFetch 网页内容抓取工具 | 集成 | Pasted image path no longer appears late and swallows an Enter keypress | 2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter. |
+| WebSearch 网络搜索工具 | 集成 | WebSearch empty or duplicate allow/block domain list no longer raises API error | 2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated. |
 
 ## 边界规则
 
