@@ -4,13 +4,13 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3972 |
-| 业务与归类关系 | 6465 |
+| 实例 | 4037 |
+| 业务与归类关系 | 6530 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 656 |
+| 警告 | 677 |
 | 重复关系 | 0 |
 
 ## 错误
@@ -21,6 +21,27 @@
 
 | 代码 | 说明 |
 | --- | --- |
+| metadata-class-missing | TBox class APISurface is not registered in ontology metadata |
+| metadata-class-missing | TBox class Channel is not registered in ontology metadata |
+| metadata-class-missing | TBox class CodingAgent is not registered in ontology metadata |
+| metadata-class-missing | TBox class HookEvent is not registered in ontology metadata |
+| metadata-class-missing | TBox class IntegrationArtifact is not registered in ontology metadata |
+| metadata-class-missing | TBox class MemoryContext is not registered in ontology metadata |
+| metadata-class-missing | TBox class MemoryFile is not registered in ontology metadata |
+| metadata-class-missing | TBox class PermissionBoundary is not registered in ontology metadata |
+| metadata-class-missing | TBox class PermissionMode is not registered in ontology metadata |
+| metadata-class-missing | TBox class Plugin is not registered in ontology metadata |
+| metadata-class-missing | TBox class PluginSkill is not registered in ontology metadata |
+| metadata-class-missing | TBox class Session is not registered in ontology metadata |
+| metadata-class-missing | TBox class Skill is not registered in ontology metadata |
+| metadata-class-missing | TBox class Surface is not registered in ontology metadata |
+| metadata-class-missing | TBox class Tool is not registered in ontology metadata |
+| metadata-class-missing | TBox class Vendor is not registered in ontology metadata |
+| metadata-relation-missing | TBox relation documented_by is not registered in ontology metadata |
+| metadata-relation-missing | TBox relation exposes_surface is not registered in ontology metadata |
+| metadata-relation-missing | TBox relation instance_of is not registered in ontology metadata |
+| metadata-relation-missing | TBox relation offers is not registered in ontology metadata |
+| metadata-relation-missing | TBox relation serves_backend_for is not registered in ontology metadata |
 | instance-field-missing | cap_codebase_understanding: missing sources |
 | instance-field-missing | cap_multi_file_editing: missing sources |
 | instance-field-missing | cap_git_workflow: missing sources |
@@ -200,25 +221,4 @@
 | instance-field-missing | wf_bug_fix: missing sources |
 | instance-field-missing | wf_refactor: missing sources |
 | instance-field-missing | wf_test_generation: missing sources |
-| instance-field-missing | wf_pull_request: missing sources |
-| instance-field-missing | wf_documentation: missing sources |
-| instance-field-missing | wf_image_context: missing sources |
-| instance-field-missing | wf_parallel_worktree: missing sources |
-| instance-field-missing | wf_plan_before_edit: missing sources |
-| instance-field-missing | wf_pipe_noninteractive: missing sources |
-| instance-field-missing | team_lead: missing sources |
-| instance-field-missing | team_teammate: missing sources |
-| instance-field-missing | team_task_list: missing sources |
-| instance-field-missing | team_mailbox: missing sources |
-| instance-field-missing | team_file_lock: missing sources |
-| instance-field-missing | team_context_scope: missing sources |
-| instance-field-missing | team_roles_reuse: missing sources |
-| instance-field-missing | checkpoint_snapshot_100: missing sources |
-| instance-field-missing | checkpoint_rewind_actions: missing sources |
-| instance-field-missing | checkpoint_limits: missing sources |
-| instance-field-missing | checkpoint_resume_persist: missing sources |
-| instance-field-missing | settings_state_dotclaude: missing sources |
-| instance-field-missing | settings_managed_model_lock: missing sources |
-| instance-field-missing | settings_cloud_repo_keys: missing sources |
-| instance-field-missing | tool_read: missing sources |
 仅展示前 200 条；完整明细见 `validation_report.json`。

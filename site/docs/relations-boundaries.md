@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3972** 个实例、**6465** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4037** 个实例、**6530** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -346,6 +346,10 @@
 | entry_2_1_332_sse_mcp_event_stream_reconnect_hang | SSE MCP servers recover after event stream cut; no manual reconnect hang (2.1.332) | official-documentation-changelog-entry | Fix: SSE MCP servers hung or refused every tool call after the event stream was cut and returned on a new endpoint (or not at all); they no longer require a manual reconnect to recover. |
 | entry_2_1_331_mcp_malformed_reply_tool_call_30min_hang | MCP tool calls no longer hang up to 30 minutes on malformed local/WebSocket replies (2.1.331) | official-documentation-changelog-entry | Fix: MCP tool calls hung for up to 30 minutes on some malformed replies from a local or WebSocket server; malformed-response handling now fails promptly. |
 | entry_2_1_331_custom_endpoint_tool_call_missing_name_crash | Custom API endpoint tool call without name fails cleanly; session continues (2.1.331) | official-documentation-changelog-entry | Fix: a crash occurred when a custom API endpoint returned a tool call with no tool name; the call now fails with an error and the session continues. |
+| fix_mcp_server_connected_twice_url_spelling_case_port_slash | The same MCP server is not connected twice when a plugin/connector and a configured server spell the URL differently in host case, default port or trailing slash | open-standard-reference | URL spelling differences in host letter case, default port or trailing slash no longer cause the same MCP server to be connected twice. |
+| fix_mcp_server_readded_same_name_auth_reconnect | An MCP server re-added under the same name after `claude mcp remove` reconnects instead of still showing as needing authentication | open-standard-reference | After removal and re-add under the same name, an MCP server reconnects rather than remaining marked as needing authentication. |
+| fix_mcp_tool_search_bare_name_no_match | Tool search returns a match when Claude selects an MCP tool by its bare name instead of the full `mcp__server__tool` name | open-standard-reference | Bare-name selection of an MCP tool resolves to the full `mcp__server__tool` name during tool search. |
+| fix_mcp_list_changed_tight_loop_high_cpu_repeated_list | A tight loop of `list_changed` notifications no longer causes sustained high CPU and repeated tool-list requests | open-standard-reference | A server sending `list_changed` notifications in a tight loop no longer drives repeated tool-list requests or sustained high CPU. |
 
 ## 协议 SDK 实现
 
@@ -1942,6 +1946,12 @@
 | env_send_feedback | CLAUDE_CODE_SEND_FEEDBACK 关闭 Claude 草拟反馈开关 | configuration-documentation | 置 0 关闭 Claude 草拟的反馈（SendFeedback 工具生成反馈草稿）能力。 |
 | cli_flag_allowed_tools | --allowed-tools（--allowedTools）免提示工具清单 | proprietary-cli-flag-documented-publicly | 除网络路径读取外无需权限提示即执行的工具；模式匹配见权限规则语法；限制可用工具本身用 --tools。 |
 | cli_flag_disallowed_tools | --disallowed-tools（--disallowedTools）拒绝工具清单 | proprietary-cli-flag-documented-publicly | 拒绝规则：裸工具名把匹配工具移出 Claude 上下文；"Edit" 移除 Edit，"*" 移除全部工具，"mcp__*" 匹配 MCP 工具族。 |
+| fix_mcp_tool_input_validation_lists_all_invalid_parameters | Tool input validation errors list every invalid parameter instead of naming only an unknown, missing or mistyped one | official-public-changelog-entry | When several parameters in the same call are invalid, validation errors list all of them rather than just one. |
+| fix_gateway_startup_warning_empty_available_models_policy | Claude apps gateway warns at startup when a managed policy's `availableModels` is empty, or leaves out the startup model without setting `model` or `enforceAvailableModels` | official-public-changelog-entry | Gateway startup reports a managed policy with an empty `availableModels`, or one missing the startup model without `model`/`enforceAvailableModels`, as a warning. |
+| fix_gateway_sign_in_rate_limit_explained_setting | Gateway sign-in rate-limit errors: `/login` explains the refusal and the gateway log names the limit hit and the setting to change | official-public-changelog-entry | A sign-in rate-limit refusal explains itself in `/login`; the gateway log names the limit and the relevant setting. |
+| fix_logout_gateway_sign_in_ends_revocation_session | `/logout` for Claude apps gateway sign-ins also ends the session on gateways that advertise token revocation | official-public-changelog-entry | Logout also ends the session on gateways advertising token revocation, alongside clearing local sign-in. |
+| fix_policy_helper_warnings_headless_runs_printed | Policy-helper warnings print on headless (`-p`) runs instead of being suppressed | official-public-changelog-entry | Policy-helper warnings are surfaced in headless runs rather than omitted from non-interactive output. |
+| fix_mcp_add_remove_config_write_failure_reported_success | `claude mcp add`, `add-json` and `remove` no longer report success when the user or local config file could not be written, e.g. inside a sandbox | official-public-changelog-entry | MCP config mutations report a write failure when the config file cannot be written; sandboxed write failure is not reported as success. |
 
 ## 安全与许可边界
 
@@ -2228,6 +2238,14 @@
 | entry_2_1_331_sandbox_bash_full_temp_disk_start_failure | Sandboxed Bash command start failure on full temp disk (2.1.331) | proprietary-all-rights-reserved | 沙箱文件规则把命令排除在临时目录之外时，临时磁盘已满的沙箱 Bash 命令不再偶尔无法启动。 |
 | entry_2_1_330_denied_mcp_servers_name_scope_url_scope | deniedMcpServers name entry hides only named claude.ai connector (2.1.330) | proprietary-all-rights-reserved | deniedMcpServers 的名称条目只隐藏同名 claude.ai 连接器，不再屏蔽同 URL 的其他连接器；屏蔽全部需拒绝精确 URL。 |
 | entry_2_1_281_web_file_links_outside_working_dir_disabled | 云会话记录中指向工作目录之外的文件链接不再加载空白文件卡片，改为禁用并说明原因 | official-public-document-entry | File links in a cloud session transcript pointing outside the working directory open a non-loading card; they are now disabled and say why. |
+| fix_background_session_nul_env_var_blocks_helper_programs | Background sessions (`claude --bg`, `claude agents`) run git, hooks and plugins despite an environment variable containing a NUL character | official-public-changelog-entry | A NUL character in an environment variable handed to a background session no longer prevents git, hooks, plugins and other helper programs from running. |
+| fix_artifact_policy_not_loadable_proxy_blocked_not_silent | The Artifact tool no longer disappears when the organization policy cannot be loaded behind a web proxy; Claude is told what blocks it | official-public-changelog-entry | When the organization policy cannot be loaded, for example behind a web proxy, the Artifact tool reports the blocking reason instead of silently disappearing. |
+| fix_managed_sandbox_nested_invalid_value_fails_closed | Managed `sandbox` settings no longer ignore an entire block when one nested value is invalid; the invalid value fails closed and the rest applies | official-public-changelog-entry | A nested invalid value in managed sandbox settings fails closed; the remaining block still applies, instead of the whole block being ignored. |
+| fix_auto_memory_edits_blocked_as_sensitive_subdirectory | Claude's edits to its own auto-memory notes are no longer blocked as sensitive-file writes when Claude Code starts in a git repository subdirectory | official-public-changelog-entry | Edits to auto-memory notes from a subdirectory start are not treated as sensitive-file writes. |
+| fix_artifact_database_view_level_as_level_boundary | Artifact database writes distinguish a viewer's private `data/users/` subtree; an added `view` level exists on `as_level` | official-public-changelog-entry | Artifact database write results do not claim every viewer sees a write; a `view` level on `as_level` separates viewer-private `data/users/` subtree writes. |
+| fix_bedrock_vertex_foundry_401_403_names_credential_refresh | 401/403 errors on Bedrock, Vertex, Foundry and gateway 403s name the credential to refresh or point to the gateway administrator instead of telling the user to run `/login` | official-public-changelog-entry | Auth failures name the credential that needs refreshing, or direct to the gateway administrator, rather than a generic `/login` suggestion. |
+| fix_runner_auth_failed_token_rotated_long_overload | Self-hosted runner sessions do not fail authentication after a long overload during which the access token was rotated | official-public-changelog-entry | After a long overload that rotated the access token, runner sessions re-authenticate instead of failing as Authentication failed. |
+| fix_powershell_tool_refuses_drive_root_home_delete | The PowerShell tool blocks `cmd /c rd`, `rmdir`, `del` or `erase` that would delete drive roots or the home folder, which Remove-Item refuses | official-public-changelog-entry | PowerShell commands targeting drive roots or the home folder are blocked, matching Remove-Item's own refusal. |
 
 ## 模型与托管服务
 
@@ -2587,6 +2605,7 @@
 | entry_2_1_330_exitplanmode_missing_outdated_plan_hook_sdk_callback | Hooks and SDK permission callbacks see missing or outdated plan on ExitPlanMode when plan written in same response (2.1.330) | official-public-changelog-entry | 同一响应内写出计划时，ExitPlanMode 上 hook 与 SDK 权限回调不再看到缺失或陈旧计划。 |
 | feat_21329_hooks_managed_settings_load_warning | 托管设置中 Hooks 加载失败时，对话与 Claude Desktop 等非交互宿主给出警告 | official-public-documentation | 2.1.329：当托管设置里的 hooks 加载失败时，对话界面以及 Claude Desktop 等非交互宿主会显示警告。挂到 Hooks 生命周期锚点。 |
 | feat_21329_stop_hooks_monitor_classification | Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell | official-public-documentation | 2.1.329：Stop 与 SubagentStop hooks 在 background_tasks 列表中把 Monitor 脚本标记为 monitor，不再标记为 shell。挂到 Hooks 生命周期与 Monitor 锚点。 |
+| fix_permission_request_hooks_not_firing_print_mode | PermissionRequest hooks fire in `--print` mode instead of being skipped | official-public-changelog-entry | PermissionRequest hooks run in `--print` mode; the permission-prompt lifecycle callback is not omitted there. |
 
 ## MemoryFile
 
@@ -2852,6 +2871,14 @@
 | entry_2_1_331_plugin_marketplace_error_plain_words_refused_reason | Plugin marketplace errors state plainly why ignored or refused and what to do (2.1.331) | official-public-changelog-entry | 插件市场错误以直白语言说明被忽略或拒绝的原因及处理方式。 |
 | entry_2_1_331_plugin_dependencies_uninstalled_listing_retry_incomplete_install | Plugin listings note uninstalled dependencies; updating retries an unfinished install (2.1.331) | official-public-changelog-entry | 插件列表标注未安装的依赖；更新插件时重试此前未完成的安装。 |
 | entry_2_1_330_plugin_install_id_dot_dash_case_cache_folder_refused | Plugin install refused when ids differ only in ., -, @ or case; avoids placing into installed plugin cache/data folder (2.1.330) | official-public-changelog-entry | 插件 ID 仅以点、连字符、@ 或大小写区分时，安装被拒绝，避免装入已安装插件的缓存或数据目录。 |
+| fix_plugin_marketplace_record_invalid_id_reloads | `installed_plugins.json` holding a record under an invalid plugin id loads again instead of showing no plugins | official-public-changelog-entry | An invalid plugin-id record in `installed_plugins.json` does not blank the installed plugin list; the file loads again. |
+| fix_plugin_no_version_restored_to_source_newest_commit | Plugins that declare no version are restored to the installed record, not silently refreshed to the source's newest commit when cached files are missing | official-public-changelog-entry | Version-less plugins restore the installed record; missing cached files no longer silently move them to the source newest commit. |
+| fix_plugin_update_recorded_commit_unknown_snapshot_link | `claude plugin update` no longer clears a recorded commit and moves a plugin to version `unknown` when the official marketplace snapshot file is a link or too large | official-public-changelog-entry | Plugin update preserves the recorded commit when the marketplace snapshot file is a link or oversized; version `unknown` is no longer set from that condition. |
+| fix_plugin_uninstall_options_secrets_kept_when_settings_enabled | Plugin uninstall keeps saved options and secrets when the installed list could not be read after removal; it stops and names the file if the settings file still enables the plugin | official-public-changelog-entry | Uninstall does not delete saved options and secrets when the installed list is unreadable after removal; if the settings file still enables the plugin, the command stops and names the record. |
+| fix_plugin_dir_no_git_own_version_enclosing_repository | A plugin or marketplace directory with no git repository of its own no longer takes its version from an enclosing git repository such as a git-managed `~/.claude` | official-public-changelog-entry | Version resolution does not inherit an enclosing git repository for a directory that has no repository of its own. |
+| fix_known_marketplace_refresh_failed_kept_clone_setting | `known_marketplaces.json` does not record a marketplace as refreshed when the remote was unreachable and `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE` kept the existing clone | official-public-changelog-entry | A failed marketplace refresh with the keep-existing-clone setting does not mark the marketplace as refreshed in `known_marketplaces.json`. |
+| fix_plugin_second_uninstall_update_enter_while_running | Pressing Enter again while a plugin uninstall or update runs does not start a second uninstall or update of the same plugin | official-public-changelog-entry | A repeat Enter during an in-flight plugin uninstall/update does not queue a second operation for the same plugin. |
+| fix_marketplace_add_held_key_instant_before_source_read | A held `y` does not add a marketplace the instant the `Add marketplace?` question appears, before it can be read | official-public-changelog-entry | A held confirm key cannot approve marketplace add before the source question has been read and rendered. |
 
 ## Session
 
@@ -3129,6 +3156,23 @@
 | env_bridge_session_id | CLAUDE_CODE_BRIDGE_SESSION_ID Remote Control 桥接会话 ID | configuration-documentation | 本地会话存在活动 Remote Control 连接时（v2.1.199+）由系统设置为对应 Remote Control 会话 ID；供 Hook 读取桥接会话标识。 |
 | env_session_id_subprocess | CLAUDE_CODE_SESSION_ID 子进程会话 ID | configuration-documentation | Bash/PowerShell 工具子进程与 Hook 命令环境中自动设置为当前会话 ID；供脚本与 Hook 识别所属会话。 |
 | env_remote_session_id_cloud | CLAUDE_CODE_REMOTE_SESSION_ID 云端会话远程会话 ID | configuration-documentation | 云端会话中自动设置为当前远程会话 ID；标识 claude.ai / Web 云端会话归属。 |
+| fix_resume_malformed_memory_notice_no_file_list | Resume crash fix: malformed system message or memory-saved notice without file list no longer crashes session resume | official-public-changelog-entry | Saved transcript holding a malformed system message or a memory-saved notice without its file list no longer crashes resume; malformed records are tolerated rather than treated as a required list. |
+| fix_resume_damaged_cached_message_list_rebuild | Damaged cached message list is rebuilt instead of exiting with unrecoverable interface error | official-public-changelog-entry | A damaged cached message list is rebuilt on load; this closes one cause of long-running fullscreen sessions exiting with an unrecoverable interface error. |
+| fix_resume_stop_hook_summary_malformed_list_crash | Resume crash fixed: saved transcript stop hook summary lacks a well-formed hook list | official-public-changelog-entry | A saved transcript whose stop hook summary has no well-formed hook list no longer crashes resume; the missing hook list is treated as malformed rather than fatal. |
+| fix_headless_resume_cost_usage_totals_persisted | Headless resume (`claude -p --resume`, SDK, VS Code reload) saves cost and usage totals at exit instead of restarting at zero | official-public-changelog-entry | Headless resume no longer starts cost and usage totals at zero; headless sessions save their totals at exit for later resume. |
+| fix_resumed_session_previous_turns_not_resent_changed_form | Resumed sessions no longer resend earlier turns in changed form after resume | official-public-changelog-entry | Resumed sessions do not resend an earlier parallel tool-call turn, an MCP tool input, or an interrupted tool-search result in changed form, which previously could make the API drop prior reasoning. |
+| fix_resume_pending_permission_prompt_history_diverges | Session resumed after a restart during a pending permission prompt keeps the same history instead of sending a divergent one | official-public-changelog-entry | A session resumed after a restart while a permission prompt was pending no longer sends a different history; prior prompt-cache behavior stays intact from that point. |
+| fix_resume_ended_during_tool_call_outcome_unknown | Resume after a tool-call ending turn: Claude sees the call and outcome is unknown; manual resume adds no hidden Continue message | official-public-changelog-entry | When a session ends during a tool call, resume restores the call and marks its outcome unknown; a manual resume no longer inserts a hidden Continue message. |
+| fix_advisor_unreadable_history_repaired_once | Sessions whose earlier advisor result the API can no longer read repair their history once instead of failing every turn and losing reasoning repeatedly | official-public-changelog-entry | History for an advisor result the API cannot read is repaired once; the session no longer fails one request every turn or repeatedly loses earlier reasoning. |
+| fix_resume_very_large_session_last_messages_only | Resuming a very large session no longer restores only its last few messages | official-public-changelog-entry | Very-large session resume now restores the prior message history rather than only the last few messages; resume time for non-compacted large sessions was also improved. |
+| fix_resume_unfinished_background_agents_no_turn_on_input | Resume with unfinished background agents, shells or workflows starts no model turn on its own before input | official-public-changelog-entry | A resumed session with unfinished background agents, shells or workflows no longer starts a model turn by itself before the user types anything. |
+| fix_background_subagent_message_lost_headless_sdk | Messages to a finishing headless/SDK subagent are no longer silently lost | official-public-changelog-entry | Messages sent to a background subagent finishing its turn are retained in headless and SDK sessions instead of being silently dropped. |
+| fix_finished_subagent_report_lost_after_compact | A finished subagent report is retained after the launching conversation compacts before the report is read | official-public-changelog-entry | The report of a finished subagent survives compaction of the conversation that launched it, so it is still available when read afterward. |
+| fix_background_shell_benign_nonzero_exit_reported_failure | Background shell tasks no longer report benign non-zero exits (e.g. grep no matches) as failures | official-public-changelog-entry | Background shell tasks classify benign non-zero exits such as grep finding no matches separately from failures. |
+| fix_subagent_progress_summary_replaced_by_runaway_reply | A sub-agent progress summary is no longer replaced by a runaway multi-paragraph reply | official-public-changelog-entry | The sub-agent progress summary remains in place instead of being overwritten by an unbounded multi-paragraph reply. |
+| fix_second_copy_background_command_after_compact | A still-running background command (watch task, dev server) is not started a second copy after compaction | official-public-changelog-entry | After compaction, a watch task or dev server still running is not duplicated; only one background copy continues. |
+| fix_ctrl_c_two_presses_exit_with_background_subagents | Ctrl+C exits in two presses while background subagents run, instead of needing three or four | official-public-changelog-entry | Ctrl+C press count to exit while background subagents run is fixed to two presses. |
+| fix_background_agent_notification_false_no_live_work | Background agent notifications no longer claim the agent has no live background work while it still waits on its own background task and would resume | official-public-changelog-entry | A background agent still waiting on its own background task and due to resume is not reported as having no live work in notifications. |
 
 ## Skill
 
@@ -3220,6 +3264,8 @@
 | entry_2_1_332_dictation_stop_on_send_or_interrupt | Tap-mode dictation stops on send, edit, panel cover, or recorder loss | configuration-documentation | 语音口述在发送提示词时停止；提示词被编辑、面板遮挡，或连接/独立录音程序丢失时停止并说明原因。记录停止条件边界，不收录音频内部编码或采集策略。 |
 | entry_2_1_331_mid_session_repository_skills_plugins_claudemd_late_load | Repositories added mid-session in cloud/SDK sessions load skills, plugins and CLAUDE.md after directory change (2.1.331) | official-public-changelog-entry | 云端与 SDK 会话中途加入的仓库，在切换目录后加载其技能、插件与 CLAUDE.md，不再滞后。 |
 | entry_2_1_331_vscode_fix_with_claude_code_quick_fix | VS Code 'Fix with Claude Code' quick fix for errors, warnings and failed tests (2.1.331) | official-documentation-changelog-entry | Added: 'Fix with Claude Code' as a quick fix for errors and warnings and for failed tests in the test peek and Test Results view; it puts the problem into the chat. |
+| fix_claude_ai_synced_skills_org_off_recoverable_trash | Skills synced from claude.ai move to recoverable trash when the organization turns Skills off; they stay available after the setting change before removal | official-public-changelog-entry | When the organization disables Skills, synced claude.ai skills move to recoverable trash instead of remaining enabled. |
+| fix_claude_ai_synced_skills_signed_out_cleanup_period_days | Skills synced from claude.ai do not stay on disk indefinitely after sign-out; copies not refreshed within `cleanupPeriodDays` move to recoverable trash at next launch | official-public-changelog-entry | After sign-out, synced skill copies older than `cleanupPeriodDays` move to recoverable trash at the next launch instead of persisting indefinitely. |
 
 ## Surface
 
@@ -3361,6 +3407,7 @@
 | entry_2_1_330_vscode_pin_prompt_setting | claudeCode.pinPrompt setting lets message scroll away instead of staying pinned (2.1.330) | official-documentation-changelog-entry | Added: the claudeCode.pinPrompt setting to let your message scroll away instead of staying pinned in the VS Code prompt area. |
 | entry_2_1_330_vscode_context_usage_threshold_setting | claudeCode.contextUsageThreshold sets when context indicator shows (2.1.330) | official-documentation-changelog-entry | Added: the claudeCode.contextUsageThreshold setting controlling when the context usage indicator appears. |
 | entry_2_1_281_vscode_slash_commands_skill_source_tokens_state | VS Code Slash commands 对话框：展示每个 Skill 的来源、token 估算与开关状态，可点击切换 | official-public-document-entry | VS Code Slash commands dialog lists each skill source, token estimate and on/off state; click toggles state. |
+| fix_plugin_errors_tab_confirmation_after_last_resolved | The `/plugin` Errors tab shows a confirmation after its last error is resolved | official-public-changelog-entry | Once the final plugin error resolves, the Errors tab shows a confirmation state instead of leaving the list blank. |
 
 ## Tool
 
@@ -3638,6 +3685,13 @@
 | tool_openai_file_search | OpenAI File Search Tool（向量库文件检索） | official-hosted-api-tool | FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。 |
 | tool_openai_code_interpreter | OpenAI Code Interpreter Tool（沙箱代码执行） | official-hosted-api-tool | CodeInterpreterTool 让模型在托管沙箱中生成并执行代码；Assistants API 下按会话计费，会话默认活跃一小时；第三方工具调用的执行不由 OpenAI 托管。 |
 | tool_openai_computer_use | OpenAI Computer Use Tool（计算机操作代理工具） | official-hosted-api-tool | Computer use 工具在 Responses API 中由 CUA（Computer-Using Agent）模型驱动，把模型生成的鼠标与键盘动作转换为环境内可执行命令，用于自动化桌面与浏览器任务；属研究预览能力。 |
+| fix_background_subagent_lsp_tool_unavailable_with_plugin | Background subagents can use the LSP tool when an LSP plugin is active | official-public-changelog-entry | Background subagents no longer lose the LSP tool while an LSP plugin plugin is active. |
+| fix_artifact_publish_label_over_60_chars_shortened | Artifact publishes with a version label longer than 60 characters: the label is shortened instead of failing | official-public-changelog-entry | A version label over 60 characters is shortened before publish; long labels no longer fail the Artifact publish. |
+| fix_artifact_publish_retry_message_after_rate_limit | Rate-limited artifact publishes tell Claude nothing was was published and when to send the same publish again, instead of telling it to stop retrying | official-public-changelog-entry | After a rate-limited publish, Claude is told nothing was published and when to retry the same publish, rather than being instructed to stop. |
+| fix_artifacts_attached_after_resume_disappear | Artifacts attached with `/artifacts` no longer disappear from the session after `--resume` | official-public-changelog-entry | Attached artifacts survive a resume rather than disappearing from the session afterward. |
+| fix_background_session_watch_artifacts_republished_elsewhere | Background sessions (`claude --bg`, `claude agents`) watch artifacts they publish for republishes made elsewhere | official-public-changelog-entry | Background sessions continue to observe republishes of artifacts they published, rather than dropping the watch after launch. |
+| fix_web_fetch_dotless_hostname_refusal_explained_curl | WebFetch error for localhost and other dotless hostnames explains why the URL is refused and suggests curl | official-public-changelog-entry | Dotless hostnames such as localhost receive an explanatory refusal with a curl suggestion instead of an opaque WebFetch error. |
+| fix_edit_preview_multi_byte_location_mismatch | The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files | official-public-changelog-entry | Edit preview and approved edit location align in files with multi-byte characters. |
 
 ## 关系清单
 
@@ -10108,6 +10162,71 @@
 | CLAUDE_CODE_SEND_FEEDBACK 关闭 Claude 草拟反馈开关 | 集成 | SendFeedback 反馈草稿工具 | 反馈草稿生成开关 |
 | --allowed-tools（--allowedTools）免提示工具清单 | 集成 | --tools 内置工具允许清单限制 | CLI 允许工具免提示规则；别名 --allowedTools |
 | --disallowed-tools（--disallowedTools）拒绝工具清单 | 集成 | --tools 内置工具允许清单限制 | CLI 拒绝工具规则；别名 --disallowedTools |
+| Resume crash fix: malformed system message or memory-saved notice without file list no longer crashes session resume | 集成 | 会话恢复 Resume/Continue | 会话恢复转cript容错边界 |
+| Damaged cached message list is rebuilt instead of exiting with unrecoverable interface error | 集成 | 会话恢复 Resume/Continue | 缓存消息列表重建 |
+| Resume crash fixed: saved transcript stop hook summary lacks a well-formed hook list | 集成 | 会话恢复 Resume/Continue | Stop hook 摘要结构容错 |
+| Headless resume (`claude -p --resume`, SDK, VS Code reload) saves cost and usage totals at exit instead of restarting at zero | 集成 | 会话恢复 Resume/Continue | 用量统计持久化 |
+| Resumed sessions no longer resend earlier turns in changed form after resume | 受边界约束 | 会话恢复 Resume/Continue | 恢复历史重发边界 |
+| Session resumed after a restart during a pending permission prompt keeps the same history instead of sending a divergent one | 受边界约束 | 会话恢复 Resume/Continue | 待审批提示恢复历史一致性 |
+| Resume after a tool-call ending turn: Claude sees the call and outcome is unknown; manual resume adds no hidden Continue message | 集成 | 会话恢复 Resume/Continue | 工具调用收尾恢复语义 |
+| Sessions whose earlier advisor result the API can no longer read repair their history once instead of failing every turn and losing reasoning repeatedly | 集成 | 会话恢复 Resume/Continue | Advisor 历史修复 |
+| Resuming a very large session no longer restores only its last few messages | 集成 | 会话恢复 Resume/Continue | 大会话恢复完整性 |
+| Resume with unfinished background agents, shells or workflows starts no model turn on its own before input | 集成 | 子代理编排 | 恢复后后台任务不抢占回合 |
+| Messages to a finishing headless/SDK subagent are no longer silently lost | 集成 | SubagentHandback 子代理结果回交工具 | 子代理消息丢失修复 |
+| A finished subagent report is retained after the launching conversation compacts before the report is read | 集成 | SubagentHandback 子代理结果回交工具 | 子代理报告压缩保留 |
+| Background subagents can use the LSP tool when an LSP plugin is active | 集成 | LSP 语言服务器工具 | 后台子代理 LSP 工具可用性 |
+| Background shell tasks no longer report benign non-zero exits (e.g. grep no matches) as failures | 集成 | Shell 执行 Bash / PowerShell / Monitor | 后台 Shell 退出码分类 |
+| A sub-agent progress summary is no longer replaced by a runaway multi-paragraph reply | 集成 | SubagentHandback 子代理结果回交工具 | 子代理进度摘要保护 |
+| A still-running background command (watch task, dev server) is not started a second copy after compaction | 集成 | Shell 执行 Bash / PowerShell / Monitor | 后台命令压缩去重 |
+| Background sessions (`claude --bg`, `claude agents`) run git, hooks and plugins despite an environment variable containing a NUL character | 受边界约束 | Shell 执行 Bash / PowerShell / Monitor | 后台会话环境变量 NUL 容错 |
+| Ctrl+C exits in two presses while background subagents run, instead of needing three or four | 集成 | SubagentHandback 子代理结果回交工具 | Ctrl+C 退出按键次数 |
+| Background agent notifications no longer claim the agent has no live background work while it still waits on its own background task and would resume | 集成 | SubagentHandback 子代理结果回交工具 | 后台代理通知状态修正 |
+| The same MCP server is not connected twice when a plugin/connector and a configured server spell the URL differently in host case, default port or trailing slash | 受边界约束 | MCP 外部工具与上下文接入 | MCP 服务器地址归一化 |
+| An MCP server re-added under the same name after `claude mcp remove` reconnects instead of still showing as needing authentication | 集成 | MCP 外部工具与上下文接入 | MCP 同名重加认证状态 |
+| Tool search returns a match when Claude selects an MCP tool by its bare name instead of the full `mcp__server__tool` name | 集成 | MCP 外部工具与上下文接入 | MCP 工具裸名匹配 |
+| A tight loop of `list_changed` notifications no longer causes sustained high CPU and repeated tool-list requests | 受边界约束 | MCP 外部工具与上下文接入 | list_changed 通知循环边界 |
+| Tool input validation errors list every invalid parameter instead of naming only an unknown, missing or mistyped one | 集成 | MCP 外部工具与上下文接入 | 工具参数校验报错完整性 |
+| Artifact publishes with a version label longer than 60 characters: the label is shortened instead of failing | 集成 | Artifact 制品发布工具 | 制品发布标签长度截断 |
+| Rate-limited artifact publishes tell Claude nothing was was published and when to send the same publish again, instead of telling it to stop retrying | 集成 | Artifact 制品发布工具 | 制品限流重试提示 |
+| The Artifact tool no longer disappears when the organization policy cannot be loaded behind a web proxy; Claude is told what blocks it | 受边界约束 | Artifact 制品发布工具 | 制品策略加载失败可见性 |
+| Auto mode no longer stops for approval when the Artifact tool uploads a file attached to the chat in a cloud or Remote Control session | 受边界约束 | Artifact 制品发布工具 | 制品附件上传审批边界 |
+| Artifacts attached with `/artifacts` no longer disappear from the session after `--resume` | 集成 | Artifact 制品发布工具 | 附件制品恢复保留 |
+| Background sessions (`claude --bg`, `claude agents`) watch artifacts they publish for republishes made elsewhere | 集成 | Artifact 制品发布工具 | 后台会话制品监听 |
+| `installed_plugins.json` holding a record under an invalid plugin id loads again instead of showing no plugins | 集成 | 插件市场 marketplace.json 目录仓库 | 已安装插件记录容错 |
+| Plugins that declare no version are restored to the installed record, not silently refreshed to the source's newest commit when cached files are missing | 集成 | 插件市场 marketplace.json 目录仓库 | 无版本插件恢复锚定 |
+| `claude plugin update` no longer clears a recorded commit and moves a plugin to version `unknown` when the official marketplace snapshot file is a link or too large | 集成 | 插件市场 marketplace.json 目录仓库 | 插件更新提交记录保留 |
+| Plugin uninstall keeps saved options and secrets when the installed list could not be read after removal; it stops and names the file if the settings file still enables the plugin | 受边界约束 | 插件市场 marketplace.json 目录仓库 | 插件卸载配置与密钥边界 |
+| A plugin or marketplace directory with no git repository of its own no longer takes its version from an enclosing git repository such as a git-managed `~/.claude` | 受边界约束 | 插件市场 marketplace.json 目录仓库 | 插件版本仓库归属边界 |
+| `known_marketplaces.json` does not record a marketplace as refreshed when the remote was unreachable and `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE` kept the existing clone | 集成 | 插件市场 marketplace.json 目录仓库 | 市场刷新失败状态记录 |
+| The `/plugin` Errors tab shows a confirmation after its last error is resolved | 集成 | 插件市场 marketplace.json 目录仓库 | 插件错误页确认状态 |
+| Pressing Enter again while a plugin uninstall or update runs does not start a second uninstall or update of the same plugin | 集成 | 插件市场 marketplace.json 目录仓库 | 插件操作重复提交防护 |
+| A held `y` does not add a marketplace the instant the `Add marketplace?` question appears, before it can be read | 受边界约束 | 插件市场 marketplace.json 目录仓库 | 市场添加确认时序边界 |
+| Skills synced from claude.ai move to recoverable trash when the organization turns Skills off; they stay available after the setting change before removal | 受边界约束 | Skills、Hooks、Memory 与插件 | 组织技能开关回收边界 |
+| Skills synced from claude.ai do not stay on disk indefinitely after sign-out; copies not refreshed within `cleanupPeriodDays` move to recoverable trash at next launch | 受边界约束 | Skills、Hooks、Memory 与插件 | 登出技能磁盘清理边界 |
+| Bash permission rules with a mid-pattern `:*` work from every settings source instead of being skipped in settings files while `--allowedTools` honors them | 受边界约束 | Bash Shell 命令执行工具 | Bash 规则中段通配匹配 |
+| Managed `sandbox` settings no longer ignore an entire block when one nested value is invalid; the invalid value fails closed and the rest applies | 受边界约束 | Bash Shell 命令执行工具 | 托管沙箱嵌套值失败关闭 |
+| Managed boolean lock keys such as `disableClaudeAiConnectors` or `allowManagedPermissionRulesOnly` apply even when their value is mistyped; startup names the key | 受边界约束 | Bash Shell 命令执行工具 | 托管布尔锁定键容错 |
+| Managed `permissions`, `autoMode`, `worktree` and `attribution` settings still apply the rest of the block when one nested value is invalid | 受边界约束 | Bash Shell 命令执行工具 | 托管权限块嵌套容错 |
+| A permission rule containing a NUL byte expands into a wildcard match no longer; such a rule matches nothing | 受边界约束 | Bash Shell 命令执行工具 | 权限规则 NUL 字节边界 |
+| Worktree-isolated sessions refuse Bash commands with certain nested shell expansions instead of accepting them | 受边界约束 | Bash Shell 命令执行工具 | 工作树隔离 Shell 展开边界 |
+| Claude's edits to its own auto-memory notes are no longer blocked as sensitive-file writes when Claude Code starts in a git repository subdirectory | 受边界约束 | Auto Memory 自动记忆 | 自动记忆写入目录边界 |
+| Artifact database writes distinguish a viewer's private `data/users/` subtree; an added `view` level exists on `as_level` | 受边界约束 | Artifact 制品发布工具 | 制品数据库视图层级边界 |
+| Claude apps gateway warns at startup when a managed policy's `availableModels` is empty, or leaves out the startup model without setting `model` or `enforceAvailableModels` | 集成 | Claude Code CLI | 托管模型清单启动告警 |
+| Gateway sign-in rate-limit errors: `/login` explains the refusal and the gateway log names the limit hit and the setting to change | 集成 | Claude Code CLI | 网关登录限流说明 |
+| Gateway boot retries the first Postgres connection up to three times before exiting, so a database reachable a few seconds late does not fail boot | 集成 | Claude Code CLI | 网关数据库启动重试 |
+| An unhandled gateway rejection no longer occurs when Postgres drops a connection during a spend check | 集成 | Claude Code CLI | 网关花费检查连接断开处理 |
+| The gateway lets in-flight requests finish for up to 25 seconds on SIGTERM (`CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS`) before exiting | 集成 | Claude Code CLI | 网关优雅停机超时 |
+| 401/403 errors on Bedrock, Vertex, Foundry and gateway 403s name the credential to refresh or point to the gateway administrator instead of telling the user to run `/login` | 受边界约束 | Claude Code CLI | 第三方平台认证报错边界 |
+| `/logout` for Claude apps gateway sign-ins also ends the session on gateways that advertise token revocation | 集成 | Claude Code CLI | 网关登出令牌撤销 |
+| Self-hosted runner host config over 64 MiB no longer silently loses all host config; `--host-config-snapshot disk\|memory` selects the snapshot mode | 集成 | Claude Code CLI | Runner 主机配置快照模式 |
+| Self-hosted runner sessions do not fail authentication after a long overload during which the access token was rotated | 受边界约束 | Claude Code CLI | Runner 令牌轮换认证恢复 |
+| PermissionRequest hooks fire in `--print` mode instead of being skipped | 集成 | Skills、Hooks、Memory 与插件 | 打印模式权限 Hook 触发 |
+| Policy-helper warnings print on headless (`-p`) runs instead of being suppressed | 集成 | Skills、Hooks、Memory 与插件 | 无头模式策略助手告警 |
+| WebFetch error for localhost and other dotless hostnames explains why the URL is refused and suggests curl | 集成 | WebFetch 网页内容抓取工具 | 无点主机名 WebFetch 边界 |
+| `sandbox.excludedCommands` exempts every part of a compound Bash command only when every part matches; a single matching part no longer exempts the whole command | 受边界约束 | Bash Shell 命令执行工具 | 沙箱排除命令复合匹配边界 |
+| The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files | 集成 | 文件编辑工具 Edit / Write / NotebookEdit | 多字节字符编辑预览对齐 |
+| The PowerShell tool blocks `cmd /c rd`, `rmdir`, `del` or `erase` that would delete drive roots or the home folder, which Remove-Item refuses | 受边界约束 | PowerShell 原生命令工具 | PowerShell 删除根目录与主目录边界 |
+| `claude mcp add`, `add-json` and `remove` no longer report success when the user or local config file could not be written, e.g. inside a sandbox | 集成 | MCP 外部工具与上下文接入 | MCP 配置写盘成功判定 |
 
 ## 边界规则
 

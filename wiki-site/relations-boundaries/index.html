@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>3972</strong> 个实例、<strong>6465</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>4037</strong> 个实例、<strong>6530</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -3048,6 +3048,30 @@
 <td>Custom API endpoint tool call without name fails cleanly; session continues (2.1.331)</td>
 <td>official-documentation-changelog-entry</td>
 <td>Fix: a crash occurred when a custom API endpoint returned a tool call with no tool name; the call now fails with an error and the session continues.</td>
+</tr>
+<tr>
+<td>fix_mcp_server_connected_twice_url_spelling_case_port_slash</td>
+<td>The same MCP server is not connected twice when a plugin/connector and a configured server spell the URL differently in host case, default port or trailing slash</td>
+<td>open-standard-reference</td>
+<td>URL spelling differences in host letter case, default port or trailing slash no longer cause the same MCP server to be connected twice.</td>
+</tr>
+<tr>
+<td>fix_mcp_server_readded_same_name_auth_reconnect</td>
+<td>An MCP server re-added under the same name after <code>claude mcp remove</code> reconnects instead of still showing as needing authentication</td>
+<td>open-standard-reference</td>
+<td>After removal and re-add under the same name, an MCP server reconnects rather than remaining marked as needing authentication.</td>
+</tr>
+<tr>
+<td>fix_mcp_tool_search_bare_name_no_match</td>
+<td>Tool search returns a match when Claude selects an MCP tool by its bare name instead of the full <code>mcp__server__tool</code> name</td>
+<td>open-standard-reference</td>
+<td>Bare-name selection of an MCP tool resolves to the full <code>mcp__server__tool</code> name during tool search.</td>
+</tr>
+<tr>
+<td>fix_mcp_list_changed_tight_loop_high_cpu_repeated_list</td>
+<td>A tight loop of <code>list_changed</code> notifications no longer causes sustained high CPU and repeated tool-list requests</td>
+<td>open-standard-reference</td>
+<td>A server sending <code>list_changed</code> notifications in a tight loop no longer drives repeated tool-list requests or sustained high CPU.</td>
 </tr>
 </tbody>
 </table>
@@ -12574,6 +12598,42 @@
 <td>proprietary-cli-flag-documented-publicly</td>
 <td>拒绝规则：裸工具名把匹配工具移出 Claude 上下文；"Edit" 移除 Edit，"<em>" 移除全部工具，"mcp__</em>" 匹配 MCP 工具族。</td>
 </tr>
+<tr>
+<td>fix_mcp_tool_input_validation_lists_all_invalid_parameters</td>
+<td>Tool input validation errors list every invalid parameter instead of naming only an unknown, missing or mistyped one</td>
+<td>official-public-changelog-entry</td>
+<td>When several parameters in the same call are invalid, validation errors list all of them rather than just one.</td>
+</tr>
+<tr>
+<td>fix_gateway_startup_warning_empty_available_models_policy</td>
+<td>Claude apps gateway warns at startup when a managed policy's <code>availableModels</code> is empty, or leaves out the startup model without setting <code>model</code> or <code>enforceAvailableModels</code></td>
+<td>official-public-changelog-entry</td>
+<td>Gateway startup reports a managed policy with an empty <code>availableModels</code>, or one missing the startup model without <code>model</code>/<code>enforceAvailableModels</code>, as a warning.</td>
+</tr>
+<tr>
+<td>fix_gateway_sign_in_rate_limit_explained_setting</td>
+<td>Gateway sign-in rate-limit errors: <code>/login</code> explains the refusal and the gateway log names the limit hit and the setting to change</td>
+<td>official-public-changelog-entry</td>
+<td>A sign-in rate-limit refusal explains itself in <code>/login</code>; the gateway log names the limit and the relevant setting.</td>
+</tr>
+<tr>
+<td>fix_logout_gateway_sign_in_ends_revocation_session</td>
+<td><code>/logout</code> for Claude apps gateway sign-ins also ends the session on gateways that advertise token revocation</td>
+<td>official-public-changelog-entry</td>
+<td>Logout also ends the session on gateways advertising token revocation, alongside clearing local sign-in.</td>
+</tr>
+<tr>
+<td>fix_policy_helper_warnings_headless_runs_printed</td>
+<td>Policy-helper warnings print on headless (<code>-p</code>) runs instead of being suppressed</td>
+<td>official-public-changelog-entry</td>
+<td>Policy-helper warnings are surfaced in headless runs rather than omitted from non-interactive output.</td>
+</tr>
+<tr>
+<td>fix_mcp_add_remove_config_write_failure_reported_success</td>
+<td><code>claude mcp add</code>, <code>add-json</code> and <code>remove</code> no longer report success when the user or local config file could not be written, e.g. inside a sandbox</td>
+<td>official-public-changelog-entry</td>
+<td>MCP config mutations report a write failure when the config file cannot be written; sandboxed write failure is not reported as success.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -14272,6 +14332,54 @@
 <td>云会话记录中指向工作目录之外的文件链接不再加载空白文件卡片，改为禁用并说明原因</td>
 <td>official-public-document-entry</td>
 <td>File links in a cloud session transcript pointing outside the working directory open a non-loading card; they are now disabled and say why.</td>
+</tr>
+<tr>
+<td>fix_background_session_nul_env_var_blocks_helper_programs</td>
+<td>Background sessions (<code>claude --bg</code>, <code>claude agents</code>) run git, hooks and plugins despite an environment variable containing a NUL character</td>
+<td>official-public-changelog-entry</td>
+<td>A NUL character in an environment variable handed to a background session no longer prevents git, hooks, plugins and other helper programs from running.</td>
+</tr>
+<tr>
+<td>fix_artifact_policy_not_loadable_proxy_blocked_not_silent</td>
+<td>The Artifact tool no longer disappears when the organization policy cannot be loaded behind a web proxy; Claude is told what blocks it</td>
+<td>official-public-changelog-entry</td>
+<td>When the organization policy cannot be loaded, for example behind a web proxy, the Artifact tool reports the blocking reason instead of silently disappearing.</td>
+</tr>
+<tr>
+<td>fix_managed_sandbox_nested_invalid_value_fails_closed</td>
+<td>Managed <code>sandbox</code> settings no longer ignore an entire block when one nested value is invalid; the invalid value fails closed and the rest applies</td>
+<td>official-public-changelog-entry</td>
+<td>A nested invalid value in managed sandbox settings fails closed; the remaining block still applies, instead of the whole block being ignored.</td>
+</tr>
+<tr>
+<td>fix_auto_memory_edits_blocked_as_sensitive_subdirectory</td>
+<td>Claude's edits to its own auto-memory notes are no longer blocked as sensitive-file writes when Claude Code starts in a git repository subdirectory</td>
+<td>official-public-changelog-entry</td>
+<td>Edits to auto-memory notes from a subdirectory start are not treated as sensitive-file writes.</td>
+</tr>
+<tr>
+<td>fix_artifact_database_view_level_as_level_boundary</td>
+<td>Artifact database writes distinguish a viewer's private <code>data/users/</code> subtree; an added <code>view</code> level exists on <code>as_level</code></td>
+<td>official-public-changelog-entry</td>
+<td>Artifact database write results do not claim every viewer sees a write; a <code>view</code> level on <code>as_level</code> separates viewer-private <code>data/users/</code> subtree writes.</td>
+</tr>
+<tr>
+<td>fix_bedrock_vertex_foundry_401_403_names_credential_refresh</td>
+<td>401/403 errors on Bedrock, Vertex, Foundry and gateway 403s name the credential to refresh or point to the gateway administrator instead of telling the user to run <code>/login</code></td>
+<td>official-public-changelog-entry</td>
+<td>Auth failures name the credential that needs refreshing, or direct to the gateway administrator, rather than a generic <code>/login</code> suggestion.</td>
+</tr>
+<tr>
+<td>fix_runner_auth_failed_token_rotated_long_overload</td>
+<td>Self-hosted runner sessions do not fail authentication after a long overload during which the access token was rotated</td>
+<td>official-public-changelog-entry</td>
+<td>After a long overload that rotated the access token, runner sessions re-authenticate instead of failing as Authentication failed.</td>
+</tr>
+<tr>
+<td>fix_powershell_tool_refuses_drive_root_home_delete</td>
+<td>The PowerShell tool blocks <code>cmd /c rd</code>, <code>rmdir</code>, <code>del</code> or <code>erase</code> that would delete drive roots or the home folder, which Remove-Item refuses</td>
+<td>official-public-changelog-entry</td>
+<td>PowerShell commands targeting drive roots or the home folder are blocked, matching Remove-Item's own refusal.</td>
 </tr>
 </tbody>
 </table>
@@ -16359,6 +16467,12 @@
 <td>official-public-documentation</td>
 <td>2.1.329：Stop 与 SubagentStop hooks 在 background_tasks 列表中把 Monitor 脚本标记为 monitor，不再标记为 shell。挂到 Hooks 生命周期与 Monitor 锚点。</td>
 </tr>
+<tr>
+<td>fix_permission_request_hooks_not_firing_print_mode</td>
+<td>PermissionRequest hooks fire in <code>--print</code> mode instead of being skipped</td>
+<td>official-public-changelog-entry</td>
+<td>PermissionRequest hooks run in <code>--print</code> mode; the permission-prompt lifecycle callback is not omitted there.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="memoryfile">MemoryFile<a class="headerlink" href="#memoryfile" title="Permanent link">&para;</a></h2>
@@ -17897,6 +18011,54 @@
 <td>Plugin install refused when ids differ only in ., -, @ or case; avoids placing into installed plugin cache/data folder (2.1.330)</td>
 <td>official-public-changelog-entry</td>
 <td>插件 ID 仅以点、连字符、@ 或大小写区分时，安装被拒绝，避免装入已安装插件的缓存或数据目录。</td>
+</tr>
+<tr>
+<td>fix_plugin_marketplace_record_invalid_id_reloads</td>
+<td><code>installed_plugins.json</code> holding a record under an invalid plugin id loads again instead of showing no plugins</td>
+<td>official-public-changelog-entry</td>
+<td>An invalid plugin-id record in <code>installed_plugins.json</code> does not blank the installed plugin list; the file loads again.</td>
+</tr>
+<tr>
+<td>fix_plugin_no_version_restored_to_source_newest_commit</td>
+<td>Plugins that declare no version are restored to the installed record, not silently refreshed to the source's newest commit when cached files are missing</td>
+<td>official-public-changelog-entry</td>
+<td>Version-less plugins restore the installed record; missing cached files no longer silently move them to the source newest commit.</td>
+</tr>
+<tr>
+<td>fix_plugin_update_recorded_commit_unknown_snapshot_link</td>
+<td><code>claude plugin update</code> no longer clears a recorded commit and moves a plugin to version <code>unknown</code> when the official marketplace snapshot file is a link or too large</td>
+<td>official-public-changelog-entry</td>
+<td>Plugin update preserves the recorded commit when the marketplace snapshot file is a link or oversized; version <code>unknown</code> is no longer set from that condition.</td>
+</tr>
+<tr>
+<td>fix_plugin_uninstall_options_secrets_kept_when_settings_enabled</td>
+<td>Plugin uninstall keeps saved options and secrets when the installed list could not be read after removal; it stops and names the file if the settings file still enables the plugin</td>
+<td>official-public-changelog-entry</td>
+<td>Uninstall does not delete saved options and secrets when the installed list is unreadable after removal; if the settings file still enables the plugin, the command stops and names the record.</td>
+</tr>
+<tr>
+<td>fix_plugin_dir_no_git_own_version_enclosing_repository</td>
+<td>A plugin or marketplace directory with no git repository of its own no longer takes its version from an enclosing git repository such as a git-managed <code>~/.claude</code></td>
+<td>official-public-changelog-entry</td>
+<td>Version resolution does not inherit an enclosing git repository for a directory that has no repository of its own.</td>
+</tr>
+<tr>
+<td>fix_known_marketplace_refresh_failed_kept_clone_setting</td>
+<td><code>known_marketplaces.json</code> does not record a marketplace as refreshed when the remote was unreachable and <code>CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE</code> kept the existing clone</td>
+<td>official-public-changelog-entry</td>
+<td>A failed marketplace refresh with the keep-existing-clone setting does not mark the marketplace as refreshed in <code>known_marketplaces.json</code>.</td>
+</tr>
+<tr>
+<td>fix_plugin_second_uninstall_update_enter_while_running</td>
+<td>Pressing Enter again while a plugin uninstall or update runs does not start a second uninstall or update of the same plugin</td>
+<td>official-public-changelog-entry</td>
+<td>A repeat Enter during an in-flight plugin uninstall/update does not queue a second operation for the same plugin.</td>
+</tr>
+<tr>
+<td>fix_marketplace_add_held_key_instant_before_source_read</td>
+<td>A held <code>y</code> does not add a marketplace the instant the <code>Add marketplace?</code> question appears, before it can be read</td>
+<td>official-public-changelog-entry</td>
+<td>A held confirm key cannot approve marketplace add before the source question has been read and rendered.</td>
 </tr>
 </tbody>
 </table>
@@ -19543,6 +19705,108 @@
 <td>configuration-documentation</td>
 <td>云端会话中自动设置为当前远程会话 ID；标识 claude.ai / Web 云端会话归属。</td>
 </tr>
+<tr>
+<td>fix_resume_malformed_memory_notice_no_file_list</td>
+<td>Resume crash fix: malformed system message or memory-saved notice without file list no longer crashes session resume</td>
+<td>official-public-changelog-entry</td>
+<td>Saved transcript holding a malformed system message or a memory-saved notice without its file list no longer crashes resume; malformed records are tolerated rather than treated as a required list.</td>
+</tr>
+<tr>
+<td>fix_resume_damaged_cached_message_list_rebuild</td>
+<td>Damaged cached message list is rebuilt instead of exiting with unrecoverable interface error</td>
+<td>official-public-changelog-entry</td>
+<td>A damaged cached message list is rebuilt on load; this closes one cause of long-running fullscreen sessions exiting with an unrecoverable interface error.</td>
+</tr>
+<tr>
+<td>fix_resume_stop_hook_summary_malformed_list_crash</td>
+<td>Resume crash fixed: saved transcript stop hook summary lacks a well-formed hook list</td>
+<td>official-public-changelog-entry</td>
+<td>A saved transcript whose stop hook summary has no well-formed hook list no longer crashes resume; the missing hook list is treated as malformed rather than fatal.</td>
+</tr>
+<tr>
+<td>fix_headless_resume_cost_usage_totals_persisted</td>
+<td>Headless resume (<code>claude -p --resume</code>, SDK, VS Code reload) saves cost and usage totals at exit instead of restarting at zero</td>
+<td>official-public-changelog-entry</td>
+<td>Headless resume no longer starts cost and usage totals at zero; headless sessions save their totals at exit for later resume.</td>
+</tr>
+<tr>
+<td>fix_resumed_session_previous_turns_not_resent_changed_form</td>
+<td>Resumed sessions no longer resend earlier turns in changed form after resume</td>
+<td>official-public-changelog-entry</td>
+<td>Resumed sessions do not resend an earlier parallel tool-call turn, an MCP tool input, or an interrupted tool-search result in changed form, which previously could make the API drop prior reasoning.</td>
+</tr>
+<tr>
+<td>fix_resume_pending_permission_prompt_history_diverges</td>
+<td>Session resumed after a restart during a pending permission prompt keeps the same history instead of sending a divergent one</td>
+<td>official-public-changelog-entry</td>
+<td>A session resumed after a restart while a permission prompt was pending no longer sends a different history; prior prompt-cache behavior stays intact from that point.</td>
+</tr>
+<tr>
+<td>fix_resume_ended_during_tool_call_outcome_unknown</td>
+<td>Resume after a tool-call ending turn: Claude sees the call and outcome is unknown; manual resume adds no hidden Continue message</td>
+<td>official-public-changelog-entry</td>
+<td>When a session ends during a tool call, resume restores the call and marks its outcome unknown; a manual resume no longer inserts a hidden Continue message.</td>
+</tr>
+<tr>
+<td>fix_advisor_unreadable_history_repaired_once</td>
+<td>Sessions whose earlier advisor result the API can no longer read repair their history once instead of failing every turn and losing reasoning repeatedly</td>
+<td>official-public-changelog-entry</td>
+<td>History for an advisor result the API cannot read is repaired once; the session no longer fails one request every turn or repeatedly loses earlier reasoning.</td>
+</tr>
+<tr>
+<td>fix_resume_very_large_session_last_messages_only</td>
+<td>Resuming a very large session no longer restores only its last few messages</td>
+<td>official-public-changelog-entry</td>
+<td>Very-large session resume now restores the prior message history rather than only the last few messages; resume time for non-compacted large sessions was also improved.</td>
+</tr>
+<tr>
+<td>fix_resume_unfinished_background_agents_no_turn_on_input</td>
+<td>Resume with unfinished background agents, shells or workflows starts no model turn on its own before input</td>
+<td>official-public-changelog-entry</td>
+<td>A resumed session with unfinished background agents, shells or workflows no longer starts a model turn by itself before the user types anything.</td>
+</tr>
+<tr>
+<td>fix_background_subagent_message_lost_headless_sdk</td>
+<td>Messages to a finishing headless/SDK subagent are no longer silently lost</td>
+<td>official-public-changelog-entry</td>
+<td>Messages sent to a background subagent finishing its turn are retained in headless and SDK sessions instead of being silently dropped.</td>
+</tr>
+<tr>
+<td>fix_finished_subagent_report_lost_after_compact</td>
+<td>A finished subagent report is retained after the launching conversation compacts before the report is read</td>
+<td>official-public-changelog-entry</td>
+<td>The report of a finished subagent survives compaction of the conversation that launched it, so it is still available when read afterward.</td>
+</tr>
+<tr>
+<td>fix_background_shell_benign_nonzero_exit_reported_failure</td>
+<td>Background shell tasks no longer report benign non-zero exits (e.g. grep no matches) as failures</td>
+<td>official-public-changelog-entry</td>
+<td>Background shell tasks classify benign non-zero exits such as grep finding no matches separately from failures.</td>
+</tr>
+<tr>
+<td>fix_subagent_progress_summary_replaced_by_runaway_reply</td>
+<td>A sub-agent progress summary is no longer replaced by a runaway multi-paragraph reply</td>
+<td>official-public-changelog-entry</td>
+<td>The sub-agent progress summary remains in place instead of being overwritten by an unbounded multi-paragraph reply.</td>
+</tr>
+<tr>
+<td>fix_second_copy_background_command_after_compact</td>
+<td>A still-running background command (watch task, dev server) is not started a second copy after compaction</td>
+<td>official-public-changelog-entry</td>
+<td>After compaction, a watch task or dev server still running is not duplicated; only one background copy continues.</td>
+</tr>
+<tr>
+<td>fix_ctrl_c_two_presses_exit_with_background_subagents</td>
+<td>Ctrl+C exits in two presses while background subagents run, instead of needing three or four</td>
+<td>official-public-changelog-entry</td>
+<td>Ctrl+C press count to exit while background subagents run is fixed to two presses.</td>
+</tr>
+<tr>
+<td>fix_background_agent_notification_false_no_live_work</td>
+<td>Background agent notifications no longer claim the agent has no live background work while it still waits on its own background task and would resume</td>
+<td>official-public-changelog-entry</td>
+<td>A background agent still waiting on its own background task and due to resume is not reported as having no live work in notifications.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -20071,6 +20335,18 @@
 <td>VS Code 'Fix with Claude Code' quick fix for errors, warnings and failed tests (2.1.331)</td>
 <td>official-documentation-changelog-entry</td>
 <td>Added: 'Fix with Claude Code' as a quick fix for errors and warnings and for failed tests in the test peek and Test Results view; it puts the problem into the chat.</td>
+</tr>
+<tr>
+<td>fix_claude_ai_synced_skills_org_off_recoverable_trash</td>
+<td>Skills synced from claude.ai move to recoverable trash when the organization turns Skills off; they stay available after the setting change before removal</td>
+<td>official-public-changelog-entry</td>
+<td>When the organization disables Skills, synced claude.ai skills move to recoverable trash instead of remaining enabled.</td>
+</tr>
+<tr>
+<td>fix_claude_ai_synced_skills_signed_out_cleanup_period_days</td>
+<td>Skills synced from claude.ai do not stay on disk indefinitely after sign-out; copies not refreshed within <code>cleanupPeriodDays</code> move to recoverable trash at next launch</td>
+<td>official-public-changelog-entry</td>
+<td>After sign-out, synced skill copies older than <code>cleanupPeriodDays</code> move to recoverable trash at the next launch instead of persisting indefinitely.</td>
 </tr>
 </tbody>
 </table>
@@ -20900,6 +21176,12 @@
 <td>VS Code Slash commands 对话框：展示每个 Skill 的来源、token 估算与开关状态，可点击切换</td>
 <td>official-public-document-entry</td>
 <td>VS Code Slash commands dialog lists each skill source, token estimate and on/off state; click toggles state.</td>
+</tr>
+<tr>
+<td>fix_plugin_errors_tab_confirmation_after_last_resolved</td>
+<td>The <code>/plugin</code> Errors tab shows a confirmation after its last error is resolved</td>
+<td>official-public-changelog-entry</td>
+<td>Once the final plugin error resolves, the Errors tab shows a confirmation state instead of leaving the list blank.</td>
 </tr>
 </tbody>
 </table>
@@ -22545,6 +22827,48 @@
 <td>OpenAI Computer Use Tool（计算机操作代理工具）</td>
 <td>official-hosted-api-tool</td>
 <td>Computer use 工具在 Responses API 中由 CUA（Computer-Using Agent）模型驱动，把模型生成的鼠标与键盘动作转换为环境内可执行命令，用于自动化桌面与浏览器任务；属研究预览能力。</td>
+</tr>
+<tr>
+<td>fix_background_subagent_lsp_tool_unavailable_with_plugin</td>
+<td>Background subagents can use the LSP tool when an LSP plugin is active</td>
+<td>official-public-changelog-entry</td>
+<td>Background subagents no longer lose the LSP tool while an LSP plugin plugin is active.</td>
+</tr>
+<tr>
+<td>fix_artifact_publish_label_over_60_chars_shortened</td>
+<td>Artifact publishes with a version label longer than 60 characters: the label is shortened instead of failing</td>
+<td>official-public-changelog-entry</td>
+<td>A version label over 60 characters is shortened before publish; long labels no longer fail the Artifact publish.</td>
+</tr>
+<tr>
+<td>fix_artifact_publish_retry_message_after_rate_limit</td>
+<td>Rate-limited artifact publishes tell Claude nothing was was published and when to send the same publish again, instead of telling it to stop retrying</td>
+<td>official-public-changelog-entry</td>
+<td>After a rate-limited publish, Claude is told nothing was published and when to retry the same publish, rather than being instructed to stop.</td>
+</tr>
+<tr>
+<td>fix_artifacts_attached_after_resume_disappear</td>
+<td>Artifacts attached with <code>/artifacts</code> no longer disappear from the session after <code>--resume</code></td>
+<td>official-public-changelog-entry</td>
+<td>Attached artifacts survive a resume rather than disappearing from the session afterward.</td>
+</tr>
+<tr>
+<td>fix_background_session_watch_artifacts_republished_elsewhere</td>
+<td>Background sessions (<code>claude --bg</code>, <code>claude agents</code>) watch artifacts they publish for republishes made elsewhere</td>
+<td>official-public-changelog-entry</td>
+<td>Background sessions continue to observe republishes of artifacts they published, rather than dropping the watch after launch.</td>
+</tr>
+<tr>
+<td>fix_web_fetch_dotless_hostname_refusal_explained_curl</td>
+<td>WebFetch error for localhost and other dotless hostnames explains why the URL is refused and suggests curl</td>
+<td>official-public-changelog-entry</td>
+<td>Dotless hostnames such as localhost receive an explanatory refusal with a curl suggestion instead of an opaque WebFetch error.</td>
+</tr>
+<tr>
+<td>fix_edit_preview_multi_byte_location_mismatch</td>
+<td>The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files</td>
+<td>official-public-changelog-entry</td>
+<td>Edit preview and approved edit location align in files with multi-byte characters.</td>
 </tr>
 </tbody>
 </table>
@@ -61348,6 +61672,396 @@
 <td>集成</td>
 <td>--tools 内置工具允许清单限制</td>
 <td>CLI 拒绝工具规则；别名 --disallowedTools</td>
+</tr>
+<tr>
+<td>Resume crash fix: malformed system message or memory-saved notice without file list no longer crashes session resume</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>会话恢复转cript容错边界</td>
+</tr>
+<tr>
+<td>Damaged cached message list is rebuilt instead of exiting with unrecoverable interface error</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>缓存消息列表重建</td>
+</tr>
+<tr>
+<td>Resume crash fixed: saved transcript stop hook summary lacks a well-formed hook list</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>Stop hook 摘要结构容错</td>
+</tr>
+<tr>
+<td>Headless resume (<code>claude -p --resume</code>, SDK, VS Code reload) saves cost and usage totals at exit instead of restarting at zero</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>用量统计持久化</td>
+</tr>
+<tr>
+<td>Resumed sessions no longer resend earlier turns in changed form after resume</td>
+<td>受边界约束</td>
+<td>会话恢复 Resume/Continue</td>
+<td>恢复历史重发边界</td>
+</tr>
+<tr>
+<td>Session resumed after a restart during a pending permission prompt keeps the same history instead of sending a divergent one</td>
+<td>受边界约束</td>
+<td>会话恢复 Resume/Continue</td>
+<td>待审批提示恢复历史一致性</td>
+</tr>
+<tr>
+<td>Resume after a tool-call ending turn: Claude sees the call and outcome is unknown; manual resume adds no hidden Continue message</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>工具调用收尾恢复语义</td>
+</tr>
+<tr>
+<td>Sessions whose earlier advisor result the API can no longer read repair their history once instead of failing every turn and losing reasoning repeatedly</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>Advisor 历史修复</td>
+</tr>
+<tr>
+<td>Resuming a very large session no longer restores only its last few messages</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>大会话恢复完整性</td>
+</tr>
+<tr>
+<td>Resume with unfinished background agents, shells or workflows starts no model turn on its own before input</td>
+<td>集成</td>
+<td>子代理编排</td>
+<td>恢复后后台任务不抢占回合</td>
+</tr>
+<tr>
+<td>Messages to a finishing headless/SDK subagent are no longer silently lost</td>
+<td>集成</td>
+<td>SubagentHandback 子代理结果回交工具</td>
+<td>子代理消息丢失修复</td>
+</tr>
+<tr>
+<td>A finished subagent report is retained after the launching conversation compacts before the report is read</td>
+<td>集成</td>
+<td>SubagentHandback 子代理结果回交工具</td>
+<td>子代理报告压缩保留</td>
+</tr>
+<tr>
+<td>Background subagents can use the LSP tool when an LSP plugin is active</td>
+<td>集成</td>
+<td>LSP 语言服务器工具</td>
+<td>后台子代理 LSP 工具可用性</td>
+</tr>
+<tr>
+<td>Background shell tasks no longer report benign non-zero exits (e.g. grep no matches) as failures</td>
+<td>集成</td>
+<td>Shell 执行 Bash / PowerShell / Monitor</td>
+<td>后台 Shell 退出码分类</td>
+</tr>
+<tr>
+<td>A sub-agent progress summary is no longer replaced by a runaway multi-paragraph reply</td>
+<td>集成</td>
+<td>SubagentHandback 子代理结果回交工具</td>
+<td>子代理进度摘要保护</td>
+</tr>
+<tr>
+<td>A still-running background command (watch task, dev server) is not started a second copy after compaction</td>
+<td>集成</td>
+<td>Shell 执行 Bash / PowerShell / Monitor</td>
+<td>后台命令压缩去重</td>
+</tr>
+<tr>
+<td>Background sessions (<code>claude --bg</code>, <code>claude agents</code>) run git, hooks and plugins despite an environment variable containing a NUL character</td>
+<td>受边界约束</td>
+<td>Shell 执行 Bash / PowerShell / Monitor</td>
+<td>后台会话环境变量 NUL 容错</td>
+</tr>
+<tr>
+<td>Ctrl+C exits in two presses while background subagents run, instead of needing three or four</td>
+<td>集成</td>
+<td>SubagentHandback 子代理结果回交工具</td>
+<td>Ctrl+C 退出按键次数</td>
+</tr>
+<tr>
+<td>Background agent notifications no longer claim the agent has no live background work while it still waits on its own background task and would resume</td>
+<td>集成</td>
+<td>SubagentHandback 子代理结果回交工具</td>
+<td>后台代理通知状态修正</td>
+</tr>
+<tr>
+<td>The same MCP server is not connected twice when a plugin/connector and a configured server spell the URL differently in host case, default port or trailing slash</td>
+<td>受边界约束</td>
+<td>MCP 外部工具与上下文接入</td>
+<td>MCP 服务器地址归一化</td>
+</tr>
+<tr>
+<td>An MCP server re-added under the same name after <code>claude mcp remove</code> reconnects instead of still showing as needing authentication</td>
+<td>集成</td>
+<td>MCP 外部工具与上下文接入</td>
+<td>MCP 同名重加认证状态</td>
+</tr>
+<tr>
+<td>Tool search returns a match when Claude selects an MCP tool by its bare name instead of the full <code>mcp__server__tool</code> name</td>
+<td>集成</td>
+<td>MCP 外部工具与上下文接入</td>
+<td>MCP 工具裸名匹配</td>
+</tr>
+<tr>
+<td>A tight loop of <code>list_changed</code> notifications no longer causes sustained high CPU and repeated tool-list requests</td>
+<td>受边界约束</td>
+<td>MCP 外部工具与上下文接入</td>
+<td>list_changed 通知循环边界</td>
+</tr>
+<tr>
+<td>Tool input validation errors list every invalid parameter instead of naming only an unknown, missing or mistyped one</td>
+<td>集成</td>
+<td>MCP 外部工具与上下文接入</td>
+<td>工具参数校验报错完整性</td>
+</tr>
+<tr>
+<td>Artifact publishes with a version label longer than 60 characters: the label is shortened instead of failing</td>
+<td>集成</td>
+<td>Artifact 制品发布工具</td>
+<td>制品发布标签长度截断</td>
+</tr>
+<tr>
+<td>Rate-limited artifact publishes tell Claude nothing was was published and when to send the same publish again, instead of telling it to stop retrying</td>
+<td>集成</td>
+<td>Artifact 制品发布工具</td>
+<td>制品限流重试提示</td>
+</tr>
+<tr>
+<td>The Artifact tool no longer disappears when the organization policy cannot be loaded behind a web proxy; Claude is told what blocks it</td>
+<td>受边界约束</td>
+<td>Artifact 制品发布工具</td>
+<td>制品策略加载失败可见性</td>
+</tr>
+<tr>
+<td>Auto mode no longer stops for approval when the Artifact tool uploads a file attached to the chat in a cloud or Remote Control session</td>
+<td>受边界约束</td>
+<td>Artifact 制品发布工具</td>
+<td>制品附件上传审批边界</td>
+</tr>
+<tr>
+<td>Artifacts attached with <code>/artifacts</code> no longer disappear from the session after <code>--resume</code></td>
+<td>集成</td>
+<td>Artifact 制品发布工具</td>
+<td>附件制品恢复保留</td>
+</tr>
+<tr>
+<td>Background sessions (<code>claude --bg</code>, <code>claude agents</code>) watch artifacts they publish for republishes made elsewhere</td>
+<td>集成</td>
+<td>Artifact 制品发布工具</td>
+<td>后台会话制品监听</td>
+</tr>
+<tr>
+<td><code>installed_plugins.json</code> holding a record under an invalid plugin id loads again instead of showing no plugins</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>已安装插件记录容错</td>
+</tr>
+<tr>
+<td>Plugins that declare no version are restored to the installed record, not silently refreshed to the source's newest commit when cached files are missing</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>无版本插件恢复锚定</td>
+</tr>
+<tr>
+<td><code>claude plugin update</code> no longer clears a recorded commit and moves a plugin to version <code>unknown</code> when the official marketplace snapshot file is a link or too large</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>插件更新提交记录保留</td>
+</tr>
+<tr>
+<td>Plugin uninstall keeps saved options and secrets when the installed list could not be read after removal; it stops and names the file if the settings file still enables the plugin</td>
+<td>受边界约束</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>插件卸载配置与密钥边界</td>
+</tr>
+<tr>
+<td>A plugin or marketplace directory with no git repository of its own no longer takes its version from an enclosing git repository such as a git-managed <code>~/.claude</code></td>
+<td>受边界约束</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>插件版本仓库归属边界</td>
+</tr>
+<tr>
+<td><code>known_marketplaces.json</code> does not record a marketplace as refreshed when the remote was unreachable and <code>CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE</code> kept the existing clone</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>市场刷新失败状态记录</td>
+</tr>
+<tr>
+<td>The <code>/plugin</code> Errors tab shows a confirmation after its last error is resolved</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>插件错误页确认状态</td>
+</tr>
+<tr>
+<td>Pressing Enter again while a plugin uninstall or update runs does not start a second uninstall or update of the same plugin</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>插件操作重复提交防护</td>
+</tr>
+<tr>
+<td>A held <code>y</code> does not add a marketplace the instant the <code>Add marketplace?</code> question appears, before it can be read</td>
+<td>受边界约束</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>市场添加确认时序边界</td>
+</tr>
+<tr>
+<td>Skills synced from claude.ai move to recoverable trash when the organization turns Skills off; they stay available after the setting change before removal</td>
+<td>受边界约束</td>
+<td>Skills、Hooks、Memory 与插件</td>
+<td>组织技能开关回收边界</td>
+</tr>
+<tr>
+<td>Skills synced from claude.ai do not stay on disk indefinitely after sign-out; copies not refreshed within <code>cleanupPeriodDays</code> move to recoverable trash at next launch</td>
+<td>受边界约束</td>
+<td>Skills、Hooks、Memory 与插件</td>
+<td>登出技能磁盘清理边界</td>
+</tr>
+<tr>
+<td>Bash permission rules with a mid-pattern <code>:*</code> work from every settings source instead of being skipped in settings files while <code>--allowedTools</code> honors them</td>
+<td>受边界约束</td>
+<td>Bash Shell 命令执行工具</td>
+<td>Bash 规则中段通配匹配</td>
+</tr>
+<tr>
+<td>Managed <code>sandbox</code> settings no longer ignore an entire block when one nested value is invalid; the invalid value fails closed and the rest applies</td>
+<td>受边界约束</td>
+<td>Bash Shell 命令执行工具</td>
+<td>托管沙箱嵌套值失败关闭</td>
+</tr>
+<tr>
+<td>Managed boolean lock keys such as <code>disableClaudeAiConnectors</code> or <code>allowManagedPermissionRulesOnly</code> apply even when their value is mistyped; startup names the key</td>
+<td>受边界约束</td>
+<td>Bash Shell 命令执行工具</td>
+<td>托管布尔锁定键容错</td>
+</tr>
+<tr>
+<td>Managed <code>permissions</code>, <code>autoMode</code>, <code>worktree</code> and <code>attribution</code> settings still apply the rest of the block when one nested value is invalid</td>
+<td>受边界约束</td>
+<td>Bash Shell 命令执行工具</td>
+<td>托管权限块嵌套容错</td>
+</tr>
+<tr>
+<td>A permission rule containing a NUL byte expands into a wildcard match no longer; such a rule matches nothing</td>
+<td>受边界约束</td>
+<td>Bash Shell 命令执行工具</td>
+<td>权限规则 NUL 字节边界</td>
+</tr>
+<tr>
+<td>Worktree-isolated sessions refuse Bash commands with certain nested shell expansions instead of accepting them</td>
+<td>受边界约束</td>
+<td>Bash Shell 命令执行工具</td>
+<td>工作树隔离 Shell 展开边界</td>
+</tr>
+<tr>
+<td>Claude's edits to its own auto-memory notes are no longer blocked as sensitive-file writes when Claude Code starts in a git repository subdirectory</td>
+<td>受边界约束</td>
+<td>Auto Memory 自动记忆</td>
+<td>自动记忆写入目录边界</td>
+</tr>
+<tr>
+<td>Artifact database writes distinguish a viewer's private <code>data/users/</code> subtree; an added <code>view</code> level exists on <code>as_level</code></td>
+<td>受边界约束</td>
+<td>Artifact 制品发布工具</td>
+<td>制品数据库视图层级边界</td>
+</tr>
+<tr>
+<td>Claude apps gateway warns at startup when a managed policy's <code>availableModels</code> is empty, or leaves out the startup model without setting <code>model</code> or <code>enforceAvailableModels</code></td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>托管模型清单启动告警</td>
+</tr>
+<tr>
+<td>Gateway sign-in rate-limit errors: <code>/login</code> explains the refusal and the gateway log names the limit hit and the setting to change</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>网关登录限流说明</td>
+</tr>
+<tr>
+<td>Gateway boot retries the first Postgres connection up to three times before exiting, so a database reachable a few seconds late does not fail boot</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>网关数据库启动重试</td>
+</tr>
+<tr>
+<td>An unhandled gateway rejection no longer occurs when Postgres drops a connection during a spend check</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>网关花费检查连接断开处理</td>
+</tr>
+<tr>
+<td>The gateway lets in-flight requests finish for up to 25 seconds on SIGTERM (<code>CLAUDE_GATEWAY_DRAIN_TIMEOUT_MS</code>) before exiting</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>网关优雅停机超时</td>
+</tr>
+<tr>
+<td>401/403 errors on Bedrock, Vertex, Foundry and gateway 403s name the credential to refresh or point to the gateway administrator instead of telling the user to run <code>/login</code></td>
+<td>受边界约束</td>
+<td>Claude Code CLI</td>
+<td>第三方平台认证报错边界</td>
+</tr>
+<tr>
+<td><code>/logout</code> for Claude apps gateway sign-ins also ends the session on gateways that advertise token revocation</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>网关登出令牌撤销</td>
+</tr>
+<tr>
+<td>Self-hosted runner host config over 64 MiB no longer silently loses all host config; <code>--host-config-snapshot disk\|memory</code> selects the snapshot mode</td>
+<td>集成</td>
+<td>Claude Code CLI</td>
+<td>Runner 主机配置快照模式</td>
+</tr>
+<tr>
+<td>Self-hosted runner sessions do not fail authentication after a long overload during which the access token was rotated</td>
+<td>受边界约束</td>
+<td>Claude Code CLI</td>
+<td>Runner 令牌轮换认证恢复</td>
+</tr>
+<tr>
+<td>PermissionRequest hooks fire in <code>--print</code> mode instead of being skipped</td>
+<td>集成</td>
+<td>Skills、Hooks、Memory 与插件</td>
+<td>打印模式权限 Hook 触发</td>
+</tr>
+<tr>
+<td>Policy-helper warnings print on headless (<code>-p</code>) runs instead of being suppressed</td>
+<td>集成</td>
+<td>Skills、Hooks、Memory 与插件</td>
+<td>无头模式策略助手告警</td>
+</tr>
+<tr>
+<td>WebFetch error for localhost and other dotless hostnames explains why the URL is refused and suggests curl</td>
+<td>集成</td>
+<td>WebFetch 网页内容抓取工具</td>
+<td>无点主机名 WebFetch 边界</td>
+</tr>
+<tr>
+<td><code>sandbox.excludedCommands</code> exempts every part of a compound Bash command only when every part matches; a single matching part no longer exempts the whole command</td>
+<td>受边界约束</td>
+<td>Bash Shell 命令执行工具</td>
+<td>沙箱排除命令复合匹配边界</td>
+</tr>
+<tr>
+<td>The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files</td>
+<td>集成</td>
+<td>文件编辑工具 Edit / Write / NotebookEdit</td>
+<td>多字节字符编辑预览对齐</td>
+</tr>
+<tr>
+<td>The PowerShell tool blocks <code>cmd /c rd</code>, <code>rmdir</code>, <code>del</code> or <code>erase</code> that would delete drive roots or the home folder, which Remove-Item refuses</td>
+<td>受边界约束</td>
+<td>PowerShell 原生命令工具</td>
+<td>PowerShell 删除根目录与主目录边界</td>
+</tr>
+<tr>
+<td><code>claude mcp add</code>, <code>add-json</code> and <code>remove</code> no longer report success when the user or local config file could not be written, e.g. inside a sandbox</td>
+<td>集成</td>
+<td>MCP 外部工具与上下文接入</td>
+<td>MCP 配置写盘成功判定</td>
 </tr>
 </tbody>
 </table>
