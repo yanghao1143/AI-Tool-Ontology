@@ -4717,6 +4717,53 @@
 | env_perforce_mode | 核心能力 | CLAUDE_CODE_PERFORCE_MODE Perforce 工作区只读文件保护开关 | official-doc-derived | 官方工具参考：置 1 后 Edit、Write、NotebookEdit 不覆盖 Perforce 工作区只读文件，拒绝修改并提示先运行 p4 edit；仅针对只读文件保护，不替代版本控制命令。 |
 | env_disable_feedback_command | 核心能力 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | official-doc-derived | 官方工具参考：与 CLAUDE_CODE_SEND_FEEDBACK=0、关闭非必要流量、关闭 feature-flag 拉取同属反馈工具不可用条件；组织关闭产品反馈或零数据保留场景同样适用。 |
 | env_default_opus_model | 核心能力 | ANTHROPIC_DEFAULT_OPUS_MODEL 默认 Opus 模型别名环境变量 | official-doc-derived | 官方子代理文档：仅作用于非 Anthropic API 提供商上的 opus 别名；用于选择该提供商下解析到的 Opus 版本；与官方 API 默认模型、子代理强制模型变量分开标注。 |
+| env_anthropic_aws_workspace_id | 核心能力 | ANTHROPIC_AWS_WORKSPACE_ID Claude Platform on AWS 工作区 ID | official-doc-derived | 官方 env-vars：Claude Platform on AWS 必需；每个请求以 anthropic-workspace-id 头发送。边界：仅 AWS 平台部署，不替代 Bedrock / Vertex / Foundry 认证变量。 |
+| env_bedrock_mantle_base_url | 核心能力 | ANTHROPIC_BEDROCK_MANTLE_BASE_URL Bedrock Mantle 端点覆盖 | official-doc-derived | 官方 env-vars：覆盖 Amazon Bedrock Mantle 端点 URL；挂 Mantle 上游提供商分组。边界：仅覆盖 Mantle 端点，不改变凭证与区域解析。 |
+| env_foundry_resource | 核心能力 | ANTHROPIC_FOUNDRY_RESOURCE Microsoft Foundry 资源名 | official-doc-derived | 官方 env-vars：Microsoft Foundry 资源名（例如 my-resource）；Claude Code 拒绝 URL 或主机名；未设 ANTHROPIC_FOUNDRY_BASE_URL 时必需。 |
+| env_gcp_managed_location | 核心能力 | ANTHROPIC_GOOGLE_CLOUD_LOCATION Google Cloud 位置 | official-doc-derived | 官方 env-vars：Claude Models on Google Cloud（Anthropic managed）请求 URL 中的 Google Cloud 位置；默认 global。 |
+| env_gcp_managed_project | 核心能力 | ANTHROPIC_GOOGLE_CLOUD_PROJECT Google Cloud 项目 ID | official-doc-derived | 官方 env-vars：Claude Models on Google Cloud（Anthropic managed）的 Google Cloud 项目 ID。 |
+| env_gcp_managed_workspace_id | 核心能力 | ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID Google Cloud 工作区 ID | official-doc-derived | 官方 env-vars：Claude Models on Google Cloud 工作区 ID；v2.1.307+ 且已设 ANTHROPIC_GOOGLE_CLOUD_BASE_URL 时可免。 |
+| env_vertex_project_id | 核心能力 | ANTHROPIC_VERTEX_PROJECT_ID Agent Platform GCP 项目 ID | official-doc-derived | 官方 env-vars：Google Cloud Agent Platform 请求寻址的 GCP 项目 ID；挂 Vertex / Agent Platform 认证分组。 |
+| env_disable_autoupdater | 核心能力 | DISABLE_AUTOUPDATER 关闭后台自动更新开关 | official-doc-derived | 官方 env-vars：置 1 关闭后台自动更新；手动 claude update 仍可用；要阻断整块更新使用 DISABLE_UPDATES。 |
+| env_disable_compact | 核心能力 | DISABLE_COMPACT 关闭全部压缩开关 | official-doc-derived | 官方 env-vars：置 1 关闭全部压缩，含 /compact 命令与 rewind 菜单的 summarize 选项。边界：关闭的是压缩行为，不删除既有会话记录。 |
+| env_disable_cost_warnings | 核心能力 | DISABLE_COST_WARNINGS 关闭费用警告开关 | official-doc-derived | 官方 env-vars：置 1 关闭费用警告消息。 |
+| env_disable_extra_usage_command | 核心能力 | DISABLE_EXTRA_USAGE_COMMAND 隐藏 /usage-credits 命令 | official-doc-derived | 官方 env-vars：置 1 隐藏 /usage-credits 命令（超出速率限制后购买额外用量的入口）。 |
+| env_disable_growthbook | 核心能力 | DISABLE_GROWTHBOOK 关闭 GrowthBook feature-flag 拉取（legacy 名称） | official-doc-derived | 官方 env-vars：置 1 关闭 feature-flag 拉取（v2.1.124+）；已被 CLAUDE_CODE_DISABLE_FEATURE_FLAGS（v2.1.319+）取代；旧名在 v2.1.318 及更早机器上仍可读。 |
+| env_disable_installation_checks | 核心能力 | DISABLE_INSTALLATION_CHECKS 关闭安装警告检查 | official-doc-derived | 官方 env-vars：置 1 关闭安装警告；仅在手动管理安装位置时使用，可能掩盖标准安装问题。 |
+| env_disable_install_github_app_command | 核心能力 | DISABLE_INSTALL_GITHUB_APP_COMMAND 隐藏 /install-github-app 命令 | official-doc-derived | 官方 env-vars：置 1 隐藏 /install-github-app 命令；第三方提供商（Bedrock、Agent Platform、Foundry）下本就隐藏。 |
+| env_disable_interleaved_thinking | 核心能力 | DISABLE_INTERLEAVED_THINKING 关闭 interleaved-thinking beta 头 | official-doc-derived | 官方 env-vars：置 1 不发送 interleaved-thinking beta 头；用于不支持 interleaved thinking 的 LLM 网关或提供商。 |
+| env_disable_login_command | 核心能力 | DISABLE_LOGIN_COMMAND 隐藏 /login 命令 | official-doc-derived | 官方 env-vars：置 1 隐藏 /login；认证由 API key 或 apiKeyHelper 外部处理时使用。 |
+| env_disable_logout_command | 核心能力 | DISABLE_LOGOUT_COMMAND 隐藏 /logout 命令 | official-doc-derived | 官方 env-vars：置 1 隐藏 /logout 命令。 |
+| env_disable_prompt_caching_fable | 核心能力 | DISABLE_PROMPT_CACHING_FABLE 关闭 Fable 模型提示缓存 | official-doc-derived | 官方 env-vars：置 1 关闭 Fable 模型提示缓存；挂按模型别名关闭提示缓存的环境变量分组。 |
+| env_disable_prompt_caching_opus | 核心能力 | DISABLE_PROMPT_CACHING_OPUS 关闭默认 Opus 提示缓存 | official-doc-derived | 官方 env-vars：置 1 关闭默认 Opus 模型提示缓存。 |
+| env_disable_prompt_caching_sonnet | 核心能力 | DISABLE_PROMPT_CACHING_SONNET 关闭默认 Sonnet 提示缓存 | official-doc-derived | 官方 env-vars：置 1 关闭默认 Sonnet 模型提示缓存。 |
+| env_disable_updates | 核心能力 | DISABLE_UPDATES 阻断全部更新开关 | official-doc-derived | 官方 env-vars：置 1 阻断全部更新，含手动 claude update 与 claude install；比 DISABLE_AUTOUPDATER 更严格；自有渠道分发、用户不应自更新时使用。 |
+| env_disable_upgrade_command | 核心能力 | DISABLE_UPGRADE_COMMAND 隐藏 /upgrade 命令 | official-doc-derived | 官方 env-vars：置 1 隐藏 /upgrade 命令。 |
+| env_otel_attribute_value_length_limit | 核心能力 | OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT 系列 OTel 属性值长度上限 | official-doc-derived | 官方 env-vars：标准 OpenTelemetry SDK 属性值长度上限；Claude Code 内容型遥测属性取本变量与 CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH 的较小值；OTEL_LOGRECORD_ATTRIBUTE_VALUE_LENGTH_LIMIT、OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT 变体同读法，所有信号取已设最小值；v2.1.214+。 |
+| doc_rc_start_session | 产品/运行形态 | Start a Remote Control session：CLI / 应用发起本地会话的遥控连接 | official-public-documentation-entry | 官方 Remote Control 文档启动小节：在 CLI 或 Claude 应用中发起 Remote Control，把本机运行的本地会话暴露给手机、平板或浏览器连接；会话本体仍运行在本机，连接通道与云会话分开。 |
+| doc_rc_connection_status | 核心能力 | Check connection status：查看 Remote Control 会话连接状态 | official-public-documentation-entry | 官方 Remote Control 文档：提供连接状态查看入口，用于判断本机会话与已连接设备之间的链路是否在线；状态只反映遥控通道，不替代云会话运行状态。 |
+| doc_rc_connected_device_view | Session | What connected devices see：已连接设备可见的会话内容范围 | official-public-documentation-entry | 官方 Remote Control 文档：连接到本机会话的其他设备可看到会话对话与操作内容；可见范围、附件与终端专用命令的限制另由 Mobile / Remote Control 边界条目记录。 |
+| doc_rc_fork_session_from_browser | Session | Fork a session from your browser：浏览器端从会话分叉 | official-public-documentation-entry | 官方 Remote Control 文档：可在浏览器中对已连接会话执行分叉；分叉后的会话以后台会话在本机运行，分叉命名与后台运行边界由既有 fork 条目记录。 |
+| doc_rc_enable_for_all_sessions | PermissionBoundary | Enable Remote Control for all sessions：对全部会话启用遥控 | official-public-documentation-entry | 官方 Remote Control 文档：可配置为对所有会话启用 Remote Control，而不仅是单次会话；启用范围、组织策略禁用与受信设备要求另由对应边界条目记录。 |
+| doc_rc_resume_after_server_stop | Session | Resume sessions after stopping the server：服务端停止后恢复遥控会话 | official-public-documentation-entry | 官方 Remote Control 文档：Remote Control 服务停止后，会话可在重新连接时恢复；恢复沿用既有会话与历史上下文，不同于新建云会话。 |
+| doc_rc_default_spawn_mode_project | 核心能力 | Set the default spawn mode for a project：项目级默认派生模式 | official-public-documentation-entry | 官方 Remote Control 文档：可为项目设置默认会话派生（spawn）模式；该项目级默认与单会话选择、目录已保存模式及 fork 规则分开记录。 |
+| doc_rc_trusted_devices_team_enterprise | 安全与许可边界 | Enable Trusted Devices for a Team or Enterprise organization：组织级受信设备启用 | official-public-documentation-entry | 官方 Remote Control 文档：Team / Enterprise 组织可在管理侧启用 Trusted Devices 受信设备登记；组织策略、成员可见内容与设备管理操作分别建模，凭据与设备标识本身不收录。 |
+| doc_rc_trusted_devices_manage_enrolled | 安全与许可边界 | Manage enrolled devices：受信设备登记管理 | official-public-documentation-entry | 官方 Remote Control 文档：组织或用户侧可查看与管理已登记的受信设备；该条目只记录管理操作边界，不收录设备令牌、设备指纹或登记清单明细。 |
+| doc_rc_vs_cloud_session_runtime | Session | Remote Control vs cloud sessions：本机遥控会话与云端会话运行位置对比 | official-public-documentation-entry | 官方 Remote Control 文档对比：Remote Control 在本机运行本地会话，由手机/浏览器遥控；cloud session 运行在 Anthropic 托管云基础设施上。两者运行位置、断线行为与恢复方式不同，不互为同一部署形态。 |
+| doc_computer_use_applies_scope | 核心能力 | When computer use applies：computer-use 适用场景范围 | official-public-documentation-entry | 官方 computer-use 文档：描述该能力在 CLI 中开启后可让 Claude 打开应用、点击、输入并查看屏幕；适用范围以文档列出的 GUI 自动化与原生应用调试场景为准，不推断未列出的操作系统或应用支持。 |
+| doc_computer_use_screen_operation_flow | Tool | How Claude works on your screen：屏幕查看与操作工作流程 | official-public-documentation-entry | 官方 computer-use 文档：Claude 通过屏幕画面与界面元素定位并执行打开应用、点击、输入等操作；单会话约束、应用隐藏、截图降分辨率等边界由既有对应条目分别记录。 |
+| doc_computer_use_stop_any_time | 安全与许可边界 | Stop at any time：computer-use 可随时停止 | official-public-documentation-entry | 官方 computer-use 文档：computer-use 会话可在任意时刻停止；停止边界与 Esc 快捷键行为、权限审批边界分开记录。 |
+| doc_computer_use_safety_trust_boundary | 安全与许可边界 | Safety and the trust boundary：computer-use 安全与信任边界 | official-public-documentation-entry | 官方 computer-use 文档安全小节：记录 computer-use 在应用控制、可见屏幕与权限审批上的信任边界；安全规则更新、应用分类控制级别与辅助功能/屏幕录制权限由既有条目分别覆盖。 |
+| doc_computer_use_desktop_app_difference | Surface | Differences from the Desktop app：computer-use 与桌面应用形态差异 | official-public-documentation-entry | 官方 computer-use 文档：区分 CLI 内 computer-use 能力与 Claude Code Desktop 应用；两者在运行形态、界面入口和可用功能上不同，具体差异以官方文档为准，不推断等价关系。 |
+| doc_desktop_wsl_start_session | PermissionBoundary | Start a WSL session：在 WSL 2 发行版内启动 Code 会话 | official-public-documentation-entry | 官方 Desktop WSL 文档：Windows 上 Code 标签页可在某个 WSL 2 发行版内而非 Windows 本体运行会话；会话进程、工具与 git 在所选发行版内执行，路径为 Linux 路径。 |
+| doc_desktop_wsl_available_features | PermissionBoundary | What works in a WSL session：WSL 会话内可用功能范围 | official-public-documentation-entry | 官方 Desktop WSL 文档：记录 WSL 会话内可正常工作的能力范围；不可用或受限的终端、连接器与插件能力由既有 trust/scope 边界条目覆盖。 |
+| doc_checkpoint_how_it_works | Session | How checkpoints work：检查点追踪、回溯与摘要的工作机制 | official-public-documentation-entry | 官方 Checkpointing 文档：检查点用于追踪 Claude 的编辑与会话对话，支持回溯和摘要以管理会话状态；具体追踪对象、不还原项与版本控制替代边界由既有限制条目记录。 |
+| doc_checkpoint_automatic_tracking | Session | Automatic tracking：检查点自动追踪 | official-public-documentation-entry | 官方 Checkpointing 文档：会话编辑与对话由检查点机制自动追踪，无需手动触发；自动追踪覆盖范围与不被追踪的外部改动边界分开记录。 |
+| doc_checkpoint_rewind_and_summarize | Session | Rewind and summarize：回溯消息并生成摘要 | official-public-documentation-entry | 官方 Checkpointing 文档：回溯（rewind）可回到早前消息并对上下文生成摘要；回溯后若在下一条提示前退出，已回溯消息可能再次返回，该返回边界由既有条目记录。 |
+| doc_checkpoint_common_use_cases | 核心能力 | Common use cases：检查点回溯的典型使用场景 | official-public-documentation-entry | 官方 Checkpointing 文档：列出检查点回溯与摘要的常见使用场景；场景只作为公开文档用途分类，不代表对应能力在所有平台或权限模式下可用。 |
+| wf_recipe_quick_codebase_overview | Skill | Get a quick codebase overview：快速代码库概览配方 | official-public-documentation-entry | 官方 Common workflows 配方：面向快速摸清代码库整体结构的提问组织方式；先高层概览再深入架构与数据模型，与既有宽到窄代码库概览工作流衔接。 |
+| wf_recipe_reference_files_directories | Skill | Reference files and directories：引用文件与目录的工作流 | official-public-documentation-entry | 官方 Common workflows 配方：在提示中引用文件与目录的方式与上下文边界；引用范围、文件 mention 预算与禁用文件 mention 规则由既有工具条目覆盖。 |
+| wf_recipe_example_questions | Skill | Example questions：能力询问示例问题集 | official-public-documentation-entry | 官方 Common workflows 配方：示例问题用于询问 Claude 自身能力与可用操作；与既有能力自检问答工作流衔接，示例问题不等于工具调用清单。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14170,6 +14217,53 @@
 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 集成 | SendFeedback 反馈草稿工具 |  |
 | ANTHROPIC_DEFAULT_OPUS_MODEL 默认 Opus 模型别名环境变量 | 集成 | `CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型 |  |
 | ANTHROPIC_DEFAULT_OPUS_MODEL 默认 Opus 模型别名环境变量 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 |  |
+| ANTHROPIC_AWS_WORKSPACE_ID Claude Platform on AWS 工作区 ID | 集成 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；第三方提供商认证切换环境变量分组 |
+| ANTHROPIC_BEDROCK_MANTLE_BASE_URL Bedrock Mantle 端点覆盖 | 集成 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | 官方 env-vars 文档；Mantle 上游提供商分组 |
+| ANTHROPIC_FOUNDRY_RESOURCE Microsoft Foundry 资源名 | 集成 | Microsoft Foundry 认证与端点环境变量 | 官方 env-vars 文档；Foundry 认证与端点环境变量分组 |
+| ANTHROPIC_GOOGLE_CLOUD_LOCATION Google Cloud 位置 | 集成 | Google Cloud Anthropic Managed 工作区环境变量 | 官方 env-vars 文档；Google Cloud Anthropic Managed 工作区环境变量分组 |
+| ANTHROPIC_GOOGLE_CLOUD_PROJECT Google Cloud 项目 ID | 集成 | Google Cloud Anthropic Managed 工作区环境变量 | 官方 env-vars 文档；Google Cloud Anthropic Managed 工作区环境变量分组 |
+| ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID Google Cloud 工作区 ID | 集成 | Google Cloud Anthropic Managed 工作区环境变量 | 官方 env-vars 文档；Google Cloud Anthropic Managed 工作区环境变量分组 |
+| ANTHROPIC_VERTEX_PROJECT_ID Agent Platform GCP 项目 ID | 集成 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；第三方提供商认证切换环境变量分组 |
+| DISABLE_AUTOUPDATER 关闭后台自动更新开关 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组 |
+| DISABLE_COMPACT 关闭全部压缩开关 | 集成 | autoCompactEnabled: automatic near-limit conversation compaction on/off setting | 官方 env-vars 文档；自动压缩设置分组 |
+| DISABLE_COST_WARNINGS 关闭费用警告开关 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组 |
+| DISABLE_EXTRA_USAGE_COMMAND 隐藏 /usage-credits 命令 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组 |
+| DISABLE_GROWTHBOOK 关闭 GrowthBook feature-flag 拉取（legacy 名称） | 集成 | CLAUDE_CODE_DISABLE_FEATURE_FLAGS | 官方 env-vars 文档；feature-flag 开关分组 |
+| DISABLE_INSTALLATION_CHECKS 关闭安装警告检查 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组 |
+| DISABLE_INSTALL_GITHUB_APP_COMMAND 隐藏 /install-github-app 命令 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组 |
+| DISABLE_INTERLEAVED_THINKING 关闭 interleaved-thinking beta 头 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 官方 env-vars 文档；第三方模型提供商接入分组 |
+| DISABLE_LOGIN_COMMAND 隐藏 /login 命令 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组 |
+| DISABLE_LOGOUT_COMMAND 隐藏 /logout 命令 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组 |
+| DISABLE_PROMPT_CACHING_FABLE 关闭 Fable 模型提示缓存 | 集成 | Disable prompt caching by model alias environment variables | 官方 env-vars 文档；按模型别名关闭提示缓存环境变量分组 |
+| DISABLE_PROMPT_CACHING_OPUS 关闭默认 Opus 提示缓存 | 集成 | Disable prompt caching by model alias environment variables | 官方 env-vars 文档；按模型别名关闭提示缓存环境变量分组 |
+| DISABLE_PROMPT_CACHING_SONNET 关闭默认 Sonnet 提示缓存 | 集成 | Disable prompt caching by model alias environment variables | 官方 env-vars 文档；按模型别名关闭提示缓存环境变量分组 |
+| DISABLE_UPDATES 阻断全部更新开关 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组；更新策略上比 DISABLE_AUTOUPDATER 更严格 |
+| DISABLE_UPGRADE_COMMAND 隐藏 /upgrade 命令 | 集成 | DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关 | 官方 env-vars 文档；命令与反馈可见性开关分组 |
+| OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT 系列 OTel 属性值长度上限 | 集成 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH`：OTel 内容属性最大长度（含截断标记） | 官方 env-vars 文档；OTel 内容长度边界分组 |
+| Start a Remote Control session：CLI / 应用发起本地会话的遥控连接 | 暴露能力 | Remote Control 跨设备会话遥控 | remote-control start session workflow |
+| Check connection status：查看 Remote Control 会话连接状态 | 集成 | Remote Control 跨设备会话遥控 | remote-control connection status check |
+| What connected devices see：已连接设备可见的会话内容范围 | 集成 | Remote Control 跨设备会话遥控 | connected device visibility scope |
+| Fork a session from your browser：浏览器端从会话分叉 | 集成 | Remote Control 跨设备会话遥控 | browser fork remote-control session |
+| Enable Remote Control for all sessions：对全部会话启用遥控 | 受边界约束 | Remote Control 跨设备会话遥控 | enable remote control for all sessions |
+| Resume sessions after stopping the server：服务端停止后恢复遥控会话 | 集成 | Remote Control 跨设备会话遥控 | resume remote-control session after server stop |
+| Set the default spawn mode for a project：项目级默认派生模式 | 集成 | Remote Control 跨设备会话遥控 | project default remote-control spawn mode |
+| Enable Trusted Devices for a Team or Enterprise organization：组织级受信设备启用 | 受边界约束 | Remote Control Trusted Devices 受信设备登记边界 | team enterprise trusted devices enrollment boundary |
+| Manage enrolled devices：受信设备登记管理 | 集成 | Remote Control Trusted Devices 受信设备登记边界 | enrolled trusted device management |
+| Remote Control vs cloud sessions：本机遥控会话与云端会话运行位置对比 | 集成 | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure | remote control local session versus cloud session runtime |
+| When computer use applies：computer-use 适用场景范围 | 集成 | computer-use built-in MCP server enabled per project; app approvals last for the current session | computer-use applicable scope |
+| How Claude works on your screen：屏幕查看与操作工作流程 | 集成 | computer-use built-in MCP server enabled per project; app approvals last for the current session | computer-use screen operation flow |
+| Stop at any time：computer-use 可随时停止 | 受边界约束 | Computer use 按会话审批应用（Approve apps per session） | computer-use stop anytime boundary |
+| Safety and the trust boundary：computer-use 安全与信任边界 | 受边界约束 | Computer use 按会话审批应用（Approve apps per session） | computer-use safety and trust boundary |
+| Differences from the Desktop app：computer-use 与桌面应用形态差异 | 集成 | computer-use built-in MCP server enabled per project; app approvals last for the current session | computer-use versus desktop app surface difference |
+| Start a WSL session：在 WSL 2 发行版内启动 Code 会话 | 集成 | WSL 2 session: CLI process, tools and git execute inside the chosen distribution with Linux paths | start WSL session inside distribution |
+| What works in a WSL session：WSL 会话内可用功能范围 | 集成 | WSL trust is per distribution and folder; plugins, terminal and connectors may be unavailable or limited | WSL session available feature scope |
+| How checkpoints work：检查点追踪、回溯与摘要的工作机制 | 集成 | 检查点回溯 Checkpointing | checkpointing mechanism overview |
+| Automatic tracking：检查点自动追踪 | 集成 | 检查点回溯 Checkpointing | checkpoint automatic tracking |
+| Rewind and summarize：回溯消息并生成摘要 | 集成 | 检查点回溯 Checkpointing | checkpoint rewind and summarize flow |
+| Common use cases：检查点回溯的典型使用场景 | 集成 | 检查点追踪边界：Bash/子代理/外部改动不完整还原 | checkpoint common use cases |
+| Get a quick codebase overview：快速代码库概览配方 | 集成 | 工作流：代码库概览与定位相关代码 | quick codebase overview workflow recipe |
+| Reference files and directories：引用文件与目录的工作流 | 集成 | @ 文件/目录/MCP 资源引用语法与限制 | reference files and directories workflow recipe |
+| Example questions：能力询问示例问题集 | 集成 | 基于文档的自身能力问答（/powerup 交互课程） | example capability questions workflow recipe |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
