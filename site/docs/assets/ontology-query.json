@@ -71808,6 +71808,94 @@
         "warning_stream": "stderr"
       },
       "permissions": "输入通道边界；不放宽文件系统或命令执行权限。"
+    },
+    {
+      "id": "doc_sdk_otel_enhanced_trace_beta_gate",
+      "class": "Capability",
+      "label": "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开观测配置开关；只记录环境变量入口与信号边界，不记录采集后端、保留策略或未公开 span 内部实现。",
+      "summary": "官方 Agent SDK Observability 文档：traces 处于 beta；`OTEL_TRACES_EXPORTER` 选择 trace 导出器，`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/observability.md",
+        "https://code.claude.com/docs/en/env-vars.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "signal": "traces",
+        "beta": true,
+        "paired_exporter": "OTEL_TRACES_EXPORTER",
+        "boundary_note": "公开配置约定；不包含后端采集实现、未公开算法、密钥常量或绕过步骤。"
+      }
+    },
+    {
+      "id": "doc_sdk_ask_user_host_question_scope",
+      "class": "PermissionBoundary",
+      "label": "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions",
+      "license_status": "official-public-docs-derived",
+      "permissions": "宿主应用只展示 Claude 生成的问题与选项并回传选择；应用自身的问题应在独立应用逻辑中处理。",
+      "summary": "官方 SDK user-input 文档：Claude 生成澄清问题和选项，宿主应用负责呈现并返回用户选择；宿主不能把自己的问题加入 AskUserQuestion 流程，自有问题需在应用逻辑中单独处理。本条记录问题来源与宿主职责边界，不记录问题渲染、审批队列或权限判定内部实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/user-input.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "tool": "AskUserQuestion",
+        "boundary_note": "宿主应用不得向该工具流程注入自有问题；不替代独立应用对话框。"
+      }
+    },
+    {
+      "id": "doc_sdk_user_input_pending_callback_defer_boundary",
+      "class": "PermissionBoundary",
+      "label": "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session",
+      "license_status": "official-public-docs-derived",
+      "permissions": "回调未返回前执行保持暂停；长等待场景使用 PreToolUse defer 决策退出进程，并从已持久化会话恢复。",
+      "summary": "官方 SDK user-input 文档：`canUseTool` 回调可以无限期处于 pending，执行直到回调返回才继续。若用户响应可能超过进程可运行时长，应改用 PreToolUse hook 的 `defer` 决策，而不是在回调中等待，使进程可以退出并稍后从持久化会话恢复。边界：记录公开 hook 决策与会话恢复契约；不收录内部排队结构、审批状态存储，也不构成绕过权限规则的步骤。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/user-input.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "callback": "canUseTool",
+        "hook_decision": "defer",
+        "boundary_note": "公开暂停/恢复边界；权限规则仍由既有权限流程和 hook 决策优先级约束。"
+      }
+    },
+    {
+      "id": "doc_sdk_suppress_always_allow_rule_hint",
+      "class": "PermissionBoundary",
+      "label": "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint",
+      "license_status": "official-public-docs-derived",
+      "permissions": "TypeScript Agent SDK v0.3.268 及以上：回调选项带 `suppressAlwaysAllowRule: true` 时跳过始终允许选择；Python context 不携带该提示。",
+      "summary": "官方 SDK user-input 文档：当 PermissionUpdate suggestions 的 TypeScript 请求选项携带 `suppressAlwaysAllowRule: true` 时，宿主应跳过 always-allow 选择；该提示要求 Agent SDK v0.3.268 或更新版本，Python `context` 不携带此字段。本条只记录公开 SDK 选项与语言/版本边界，不记录规则持久化、本地设置写入或分类器内部实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/user-input.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "language": "TypeScript",
+        "minimum_sdk_version": "v0.3.268",
+        "python_context_carries_hint": false,
+        "related_update": "PermissionUpdate suggestions / localSettings destination"
+      }
+    },
+    {
+      "id": "doc_sdk_ask_user_subagent_and_count_limit_boundary",
+      "class": "PermissionBoundary",
+      "label": "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options",
+      "license_status": "official-public-docs-derived",
+      "permissions": "澄清提问工具当前不可用于 Agent 工具派出的子代理；单次调用限制问题数与选项数。",
+      "summary": "官方 SDK user-input 文档 Limitations：AskUserQuestion 当前不可用于经 Agent 工具生成的子代理；每次调用支持 1–4 个问题，每个问题带 2–4 个选项。本条记录公开可用性与数量约束；多选、选项预览、自由文本答案的存储和渲染不在本条展开。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/user-input.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "tool": "AskUserQuestion",
+        "question_count_range": "1–4",
+        "option_count_range": "2–4",
+        "subagent_available": false
+      }
     }
   ],
   "relations": [
@@ -165368,6 +165456,141 @@
       "target_id": "doc_headless_unreadable_stdin_fallback_warning",
       "target_label": "Unreadable stdin: warning printed to stderr and run continues with the command-line prompt",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_otel_enhanced_trace_beta_gate",
+      "target_label": "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_otel_enhanced_trace_beta_gate",
+      "source_label": "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "otel_traces_exporter_var",
+      "target_label": "`OTEL_TRACES_EXPORTER`: OpenTelemetry trace-span exporter selector",
+      "channel_or_note": "Beta trace gate accompanies the traces exporter selector."
+    },
+    {
+      "source_id": "doc_sdk_otel_enhanced_trace_beta_gate",
+      "source_label": "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_otel_per_call_env_options",
+      "target_label": "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration",
+      "channel_or_note": "Configured through Agent SDK per-call / process environment options."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_ask_user_host_question_scope",
+      "target_label": "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_ask_user_host_question_scope",
+      "source_label": "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_user_input_page",
+      "target_label": "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow",
+      "channel_or_note": "Official SDK approval and clarifying-question documentation anchor."
+    },
+    {
+      "source_id": "doc_sdk_ask_user_host_question_scope",
+      "source_label": "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "tool_ask_user_question",
+      "target_label": "AskUserQuestion 多选澄清提问工具",
+      "channel_or_note": "Scope boundary applies to the AskUserQuestion tool flow."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_user_input_pending_callback_defer_boundary",
+      "target_label": "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_user_input_pending_callback_defer_boundary",
+      "source_label": "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_user_input_page",
+      "target_label": "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow",
+      "channel_or_note": "Official SDK approval and clarifying-question documentation anchor."
+    },
+    {
+      "source_id": "doc_sdk_user_input_pending_callback_defer_boundary",
+      "source_label": "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "hook_pre_tool_use",
+      "target_label": "PreToolUse",
+      "channel_or_note": "Long-wait defer decision is handled through the PreToolUse hook contract."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_suppress_always_allow_rule_hint",
+      "target_label": "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_suppress_always_allow_rule_hint",
+      "source_label": "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_user_input_page",
+      "target_label": "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow",
+      "channel_or_note": "Official SDK approval callback documentation anchor."
+    },
+    {
+      "source_id": "doc_sdk_suppress_always_allow_rule_hint",
+      "source_label": "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "doc_sdk_python_permission_update",
+      "target_label": "PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration",
+      "channel_or_note": "Hint sits beside PermissionUpdate suggestion / destination handling."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_ask_user_subagent_and_count_limit_boundary",
+      "target_label": "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_ask_user_subagent_and_count_limit_boundary",
+      "source_label": "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_user_input_page",
+      "target_label": "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow",
+      "channel_or_note": "Official SDK approval and clarifying-question documentation anchor."
+    },
+    {
+      "source_id": "doc_sdk_ask_user_subagent_and_count_limit_boundary",
+      "source_label": "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "tool_ask_user_question",
+      "target_label": "AskUserQuestion 多选澄清提问工具",
+      "channel_or_note": "Availability and count limits apply to the AskUserQuestion tool flow."
     }
   ],
   "instance_relations": [
@@ -258928,6 +259151,141 @@
       "target_id": "doc_headless_unreadable_stdin_fallback_warning",
       "target_label": "Unreadable stdin: warning printed to stderr and run continues with the command-line prompt",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_otel_enhanced_trace_beta_gate",
+      "target_label": "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_otel_enhanced_trace_beta_gate",
+      "source_label": "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "otel_traces_exporter_var",
+      "target_label": "`OTEL_TRACES_EXPORTER`: OpenTelemetry trace-span exporter selector",
+      "channel_or_note": "Beta trace gate accompanies the traces exporter selector."
+    },
+    {
+      "source_id": "doc_sdk_otel_enhanced_trace_beta_gate",
+      "source_label": "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_otel_per_call_env_options",
+      "target_label": "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration",
+      "channel_or_note": "Configured through Agent SDK per-call / process environment options."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_ask_user_host_question_scope",
+      "target_label": "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_ask_user_host_question_scope",
+      "source_label": "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_user_input_page",
+      "target_label": "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow",
+      "channel_or_note": "Official SDK approval and clarifying-question documentation anchor."
+    },
+    {
+      "source_id": "doc_sdk_ask_user_host_question_scope",
+      "source_label": "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "tool_ask_user_question",
+      "target_label": "AskUserQuestion 多选澄清提问工具",
+      "channel_or_note": "Scope boundary applies to the AskUserQuestion tool flow."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_user_input_pending_callback_defer_boundary",
+      "target_label": "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_user_input_pending_callback_defer_boundary",
+      "source_label": "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_user_input_page",
+      "target_label": "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow",
+      "channel_or_note": "Official SDK approval and clarifying-question documentation anchor."
+    },
+    {
+      "source_id": "doc_sdk_user_input_pending_callback_defer_boundary",
+      "source_label": "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "hook_pre_tool_use",
+      "target_label": "PreToolUse",
+      "channel_or_note": "Long-wait defer decision is handled through the PreToolUse hook contract."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_suppress_always_allow_rule_hint",
+      "target_label": "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_suppress_always_allow_rule_hint",
+      "source_label": "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_user_input_page",
+      "target_label": "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow",
+      "channel_or_note": "Official SDK approval callback documentation anchor."
+    },
+    {
+      "source_id": "doc_sdk_suppress_always_allow_rule_hint",
+      "source_label": "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "doc_sdk_python_permission_update",
+      "target_label": "PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration",
+      "channel_or_note": "Hint sits beside PermissionUpdate suggestion / destination handling."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_ask_user_subagent_and_count_limit_boundary",
+      "target_label": "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options",
+      "channel_or_note": "class instance relation"
+    },
+    {
+      "source_id": "doc_sdk_ask_user_subagent_and_count_limit_boundary",
+      "source_label": "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_user_input_page",
+      "target_label": "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow",
+      "channel_or_note": "Official SDK approval and clarifying-question documentation anchor."
+    },
+    {
+      "source_id": "doc_sdk_ask_user_subagent_and_count_limit_boundary",
+      "source_label": "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options",
+      "relation": "depends_on",
+      "relation_label": "depends on",
+      "target_id": "tool_ask_user_question",
+      "target_label": "AskUserQuestion 多选澄清提问工具",
+      "channel_or_note": "Availability and count limits apply to the AskUserQuestion tool flow."
     }
   ],
   "derived_relations": [
@@ -265595,17 +265953,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5127,
-    "relations": 10394,
+    "instances": 5132,
+    "relations": 10409,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9862,
+    "warnings": 9877,
     "duplicate_relations": 0,
     "derived_relations": 549,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9862
+  "reasoner_warning_count": 9877
 }

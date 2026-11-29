@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5127** 个实例、**10394** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5132** 个实例、**10409** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2525,6 +2525,7 @@
 | doc_cloud_plugin_suggestion_account_scope | Cloud plugin suggestion Add: account-scoped install persists after the session | official-public-docs-derived | Official claude-code-on-web: a conversation suggestion card offers plugins with an Add button. Adding the plugin turns it on for the claude.ai account and remains on after the session; Manage opens the plugin's claude.ai page where it can be removed. This entry records account install scope only, not plugin internals. |
 | doc_cloud_diff_raw_git_blob_textconv_boundary | Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply | official-public-docs-derived | Official cloud documentation: the Changes/diff view compares session changes with the base branch or another selected branch. Diffs come from raw git blob content, so repository diff drivers and textconv filters are not applied. A missing file may omit formatter or command changes before or after push; asking Claude to commit and push restores the missing change to the list. |
 | doc_headless_stream_output_drain_cap | Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | official-public-docs-derived | stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。 |
+| doc_sdk_otel_enhanced_trace_beta_gate | `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER` | official-public-docs-derived | 官方 Agent SDK Observability 文档：traces 处于 beta；`OTEL_TRACES_EXPORTER` 选择 trace 导出器，`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。 |
 
 ## 安全与许可边界
 
@@ -15083,6 +15084,21 @@
 | class:Capability | 归类为 | Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds |  |
 | class:AgentSDK | 归类为 | Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence |  |
 | class:PermissionBoundary | 归类为 | Unreadable stdin: warning printed to stderr and run continues with the command-line prompt |  |
+| class:Capability | 归类为 | `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER` | class instance relation |
+| `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER` | 依赖 | `OTEL_TRACES_EXPORTER`: OpenTelemetry trace-span exporter selector | Beta trace gate accompanies the traces exporter selector. |
+| `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER` | 集成 | Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration | Configured through Agent SDK per-call / process environment options. |
+| class:PermissionBoundary | 归类为 | AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions | class instance relation |
+| AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions | 集成 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow | Official SDK approval and clarifying-question documentation anchor. |
+| AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions | 依赖 | AskUserQuestion 多选澄清提问工具 | Scope boundary applies to the AskUserQuestion tool flow. |
+| class:PermissionBoundary | 归类为 | canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session | class instance relation |
+| canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session | 集成 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow | Official SDK approval and clarifying-question documentation anchor. |
+| canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session | 依赖 | PreToolUse | Long-wait defer decision is handled through the PreToolUse hook contract. |
+| class:PermissionBoundary | 归类为 | `suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint | class instance relation |
+| `suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint | 集成 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow | Official SDK approval callback documentation anchor. |
+| `suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint | 依赖 | PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration | Hint sits beside PermissionUpdate suggestion / destination handling. |
+| class:PermissionBoundary | 归类为 | AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options | class instance relation |
+| AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options | 集成 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow | Official SDK approval and clarifying-question documentation anchor. |
+| AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options | 依赖 | AskUserQuestion 多选澄清提问工具 | Availability and count limits apply to the AskUserQuestion tool flow. |
 
 ## 边界规则
 

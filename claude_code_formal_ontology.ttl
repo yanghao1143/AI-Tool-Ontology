@@ -6658,18 +6658,6 @@ cc:doc_otel_exporter_diagnostics_stderr a cc:Capability ;
     cc:rel_constrained_by cc:doc_otel_flush_short_lived ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
 
-cc:doc_otel_per_call_env_options a cc:AgentSDK ;
-    rdfs:label "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration" ;
-    rdfs:comment "Official Agent SDK observability docs: telemetry configuration passes through the CLI child process environment. Process environment applies to every query; ClaudeAgentOptions.env in Python or options.env in TypeScript apply per call. Python env merges over inherited environment; TypeScript env replaces inherited environment, so pass ...process.env first." ;
-    cc:attribute_merge_rule "Python merges; TypeScript replaces inherited environment" ;
-    cc:attribute_python_option "ClaudeAgentOptions.env" ;
-    cc:attribute_typescript_option "options.env" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:agent_sdk_python,
-        cc:agent_sdk_typescript ;
-    cc:source "https://code.claude.com/docs/en/observability.md" .
-
 cc:doc_otel_telemetry_enable_and_exporter_selection a cc:Capability ;
     rdfs:label "Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected" ;
     rdfs:comment "Official observability documentation: telemetry is off until CLAUDE_CODE_ENABLE_TELEMETRY=1 is set and at least one exporter is configured. The common configuration sends traces, metrics and events over OTLP HTTP to a collector; SDK per-call env options can pass the exporter configuration to the CLI child process. This records the enablement boundary, not collector credentials or internal telemetry payloads." ;
@@ -7759,6 +7747,34 @@ cc:doc_sdk_agent_definition_skills_preload_limit a cc:AgentSDK ;
     cc:rel_integrates_with cc:sdk_cap_subagents ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/subagents" .
 
+cc:doc_sdk_ask_user_host_question_scope a cc:PermissionBoundary ;
+    rdfs:label "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions" ;
+    rdfs:comment "官方 SDK user-input 文档：Claude 生成澄清问题和选项，宿主应用负责呈现并返回用户选择；宿主不能把自己的问题加入 AskUserQuestion 流程，自有问题需在应用逻辑中单独处理。本条记录问题来源与宿主职责边界，不记录问题渲染、审批队列或权限判定内部实现。" ;
+    cc:attribute_boundary_note "宿主应用不得向该工具流程注入自有问题；不替代独立应用对话框。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_tool "AskUserQuestion" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Scope boundary applies to the AskUserQuestion tool flow." ;
+    cc:note_integrates_with "Official SDK approval and clarifying-question documentation anchor." ;
+    cc:rel_depends_on cc:tool_ask_user_question ;
+    cc:rel_integrates_with cc:doc_sdk_user_input_page ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
+
+cc:doc_sdk_ask_user_subagent_and_count_limit_boundary a cc:PermissionBoundary ;
+    rdfs:label "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options" ;
+    rdfs:comment "官方 SDK user-input 文档 Limitations：AskUserQuestion 当前不可用于经 Agent 工具生成的子代理；每次调用支持 1–4 个问题，每个问题带 2–4 个选项。本条记录公开可用性与数量约束；多选、选项预览、自由文本答案的存储和渲染不在本条展开。" ;
+    cc:attribute_option_count_range "2–4" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_question_count_range "1–4" ;
+    cc:attribute_subagent_available "False" ;
+    cc:attribute_tool "AskUserQuestion" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Availability and count limits apply to the AskUserQuestion tool flow." ;
+    cc:note_integrates_with "Official SDK approval and clarifying-question documentation anchor." ;
+    cc:rel_depends_on cc:tool_ask_user_question ;
+    cc:rel_integrates_with cc:doc_sdk_user_input_page ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
+
 cc:doc_sdk_assistant_message_user_message_uuid_reason a cc:AgentSDK ;
     rdfs:label "Assistant-message user_message_uuid, user_message_uuids and resume_reason restart-continuation correlation fields" ;
     rdfs:comment "Official TypeScript Agent SDK reference: Claude Code sets user_message_uuid and user_message_uuids on the turn's first assistant message under the documented conditions. When a turn continues one interrupted by a restart, the assistant messages carrying those fields also carry resume_reason. Boundary: these are SDK message-contract correlation fields for message matching and resume continuity; they do not establish approval, model identity, transcript authenticity or content integrity beyond the documented message schema." ;
@@ -8137,6 +8153,22 @@ cc:doc_sdk_migration_typescript_package_name a cc:RepositoryArtifact ;
     cc:rel_depends_on cc:agent_sdk_typescript ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/migration-guide.md" .
 
+cc:doc_sdk_otel_enhanced_trace_beta_gate a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`" ;
+    rdfs:comment "官方 Agent SDK Observability 文档：traces 处于 beta；`OTEL_TRACES_EXPORTER` 选择 trace 导出器，`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。" ;
+    cc:attribute_beta "True" ;
+    cc:attribute_boundary_note "公开配置约定；不包含后端采集实现、未公开算法、密钥常量或绕过步骤。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_paired_exporter "OTEL_TRACES_EXPORTER" ;
+    cc:attribute_signal "traces" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Beta trace gate accompanies the traces exporter selector." ;
+    cc:note_integrates_with "Configured through Agent SDK per-call / process environment options." ;
+    cc:rel_depends_on cc:otel_traces_exporter_var ;
+    cc:rel_integrates_with cc:doc_otel_per_call_env_options ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/observability.md",
+        "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:doc_sdk_python_fork_session a cc:AgentSDK ;
     rdfs:label "Python Agent SDK fork_session(): create an independent copy from a stored session" ;
     rdfs:comment "Python SDK reference function forks a stored session so the copy continues independently; original and fork remain separate after branching." ;
@@ -8207,18 +8239,6 @@ cc:doc_sdk_python_permission_rule_value a cc:PermissionBoundary ;
     cc:attribute_concept "Python SDK permission rule value" ;
     cc:attribute_language "Python" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
-
-cc:doc_sdk_python_permission_update a cc:PermissionBoundary ;
-    rdfs:label "PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration" ;
-    rdfs:comment "PermissionUpdate 描述程序化权限更新操作，可覆盖规则增删替换、模式、目录与目标设置位置；本条只记录公开配置类型，不记录规则合并、持久化或安全校验内部实现。" ;
-    cc:attribute_concept "Python SDK programmatic permission update" ;
-    cc:attribute_language "Python" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_ts_config_scope,
-        cc:doc_sdk_ts_permission_denial,
-        cc:doc_sdk_ts_permission_update_destination ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
 
 cc:doc_sdk_python_rename_session a cc:AgentSDK ;
@@ -8675,6 +8695,21 @@ cc:doc_sdk_summary_entry_data_opaque_mtime_clock_boundary a cc:AgentSDK ;
     cc:rel_constrained_by cc:doc_sdk_session_summary_entry ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
 
+cc:doc_sdk_suppress_always_allow_rule_hint a cc:PermissionBoundary ;
+    rdfs:label "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint" ;
+    rdfs:comment "官方 SDK user-input 文档：当 PermissionUpdate suggestions 的 TypeScript 请求选项携带 `suppressAlwaysAllowRule: true` 时，宿主应跳过 always-allow 选择；该提示要求 Agent SDK v0.3.268 或更新版本，Python `context` 不携带此字段。本条只记录公开 SDK 选项与语言/版本边界，不记录规则持久化、本地设置写入或分类器内部实现。" ;
+    cc:attribute_language "TypeScript" ;
+    cc:attribute_minimum_sdk_version "v0.3.268" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_python_context_carries_hint "False" ;
+    cc:attribute_related_update "PermissionUpdate suggestions / localSettings destination" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Hint sits beside PermissionUpdate suggestion / destination handling." ;
+    cc:note_integrates_with "Official SDK approval callback documentation anchor." ;
+    cc:rel_depends_on cc:doc_sdk_python_permission_update ;
+    cc:rel_integrates_with cc:doc_sdk_user_input_page ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
+
 cc:doc_sdk_system_prompt_minimal_default a cc:AgentSDK ;
     rdfs:label "System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions" ;
     rdfs:comment "Official Agent SDK modifying-system-prompts page: when TypeScript systemPrompt or Python system_prompt is unset, the SDK uses a minimal prompt covering tool calling and omits the claude_code preset’s security and safety instructions; this differs from claude -p, which defaults to the Claude Code system prompt. Entry records only this starting-point boundary, not internal prompt text." ;
@@ -9102,6 +9137,20 @@ cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array a cc:Too
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_ask_user ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/user-input" .
+
+cc:doc_sdk_user_input_pending_callback_defer_boundary a cc:PermissionBoundary ;
+    rdfs:label "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session" ;
+    rdfs:comment "官方 SDK user-input 文档：`canUseTool` 回调可以无限期处于 pending，执行直到回调返回才继续。若用户响应可能超过进程可运行时长，应改用 PreToolUse hook 的 `defer` 决策，而不是在回调中等待，使进程可以退出并稍后从持久化会话恢复。边界：记录公开 hook 决策与会话恢复契约；不收录内部排队结构、审批状态存储，也不构成绕过权限规则的步骤。" ;
+    cc:attribute_boundary_note "公开暂停/恢复边界；权限规则仍由既有权限流程和 hook 决策优先级约束。" ;
+    cc:attribute_callback "canUseTool" ;
+    cc:attribute_hook_decision "defer" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Long-wait defer decision is handled through the PreToolUse hook contract." ;
+    cc:note_integrates_with "Official SDK approval and clarifying-question documentation anchor." ;
+    cc:rel_depends_on cc:hook_pre_tool_use ;
+    cc:rel_integrates_with cc:doc_sdk_user_input_page ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
 
 cc:doc_sdk_user_message_priority_same_response a cc:AgentSDK ;
     rdfs:label "SDK follow-up message priority field controls when a message pushed during a response shares that response" ;
@@ -30436,16 +30485,6 @@ cc:otel_metrics_include_session_id_var a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/observability.md" .
 
-cc:otel_traces_exporter_var a cc:Capability ;
-    rdfs:label "`OTEL_TRACES_EXPORTER`: OpenTelemetry trace-span exporter selector" ;
-    rdfs:comment "Official observability documentation: OTEL_TRACES_EXPORTER selects the exporter for interaction, model-request, tool-call and hook spans. Enhanced trace spans also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1; this entry does not model beta span internals beyond the public documentation boundary." ;
-    cc:attribute_beta_prerequisite "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
-    cc:attribute_signal "traces" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:doc_otel_signal_exporters ;
-    cc:source "https://code.claude.com/docs/en/observability.md" .
-
 cc:per_command_allowed_domains_auto_mode a cc:PermissionMode ;
     rdfs:label "自动模式沙箱下 Bash/PowerShell/Monitor 按命令配置 `allowed_domains`：仅为该命令评审并开放所需主机" ;
     rdfs:comment "官方 changelog：自动模式带沙箱时，Bash、PowerShell 与 Monitor 可按命令设置 `allowed_domains`；命令所需主机随命令一起评审并单独开放，其他主机被拒绝。" ;
@@ -37177,6 +37216,18 @@ cc:doc_otel_flush_short_lived a cc:Capability ;
     cc:rel_depends_on cc:doc_otel_signal_exporters ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
 
+cc:doc_otel_per_call_env_options a cc:AgentSDK ;
+    rdfs:label "Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration" ;
+    rdfs:comment "Official Agent SDK observability docs: telemetry configuration passes through the CLI child process environment. Process environment applies to every query; ClaudeAgentOptions.env in Python or options.env in TypeScript apply per call. Python env merges over inherited environment; TypeScript env replaces inherited environment, so pass ...process.env first." ;
+    cc:attribute_merge_rule "Python merges; TypeScript replaces inherited environment" ;
+    cc:attribute_python_option "ClaudeAgentOptions.env" ;
+    cc:attribute_typescript_option "options.env" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:agent_sdk_python,
+        cc:agent_sdk_typescript ;
+    cc:source "https://code.claude.com/docs/en/observability.md" .
+
 cc:doc_otel_signal_endpoint_protocol_headers_per_signal a cc:Capability ;
     rdfs:label "OpenTelemetry per-signal endpoint, protocol and headers override for metrics, logs and traces" ;
     rdfs:comment "官方监控文档：metrics、logs、traces 可分别选择导出器；端点、协议与认证头可按信号覆盖。OTLP 协议支持 grpc、http/json、http/protobuf；通用 OTLP endpoint/protocol/headers 被信号专用变量覆盖，各信号头与通用头合并。" ;
@@ -38017,6 +38068,18 @@ cc:doc_sdk_python_mcp_stdio_server_config a cc:AgentSDK ;
     cc:attribute_api_reference "Agent SDK public type" ;
     cc:attribute_language "Python" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
+cc:doc_sdk_python_permission_update a cc:PermissionBoundary ;
+    rdfs:label "PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration" ;
+    rdfs:comment "PermissionUpdate 描述程序化权限更新操作，可覆盖规则增删替换、模式、目录与目标设置位置；本条只记录公开配置类型，不记录规则合并、持久化或安全校验内部实现。" ;
+    cc:attribute_concept "Python SDK programmatic permission update" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_ts_config_scope,
+        cc:doc_sdk_ts_permission_denial,
+        cc:doc_sdk_ts_permission_update_destination ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
 
 cc:doc_sdk_python_process_error a cc:AgentSDK ;
@@ -42105,6 +42168,16 @@ cc:otel_tool_output_span a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_otel_prompt_text .
 
+cc:otel_traces_exporter_var a cc:Capability ;
+    rdfs:label "`OTEL_TRACES_EXPORTER`: OpenTelemetry trace-span exporter selector" ;
+    rdfs:comment "Official observability documentation: OTEL_TRACES_EXPORTER selects the exporter for interaction, model-request, tool-call and hook spans. Enhanced trace spans also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1; this entry does not model beta span internals beyond the public documentation boundary." ;
+    cc:attribute_beta_prerequisite "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
+    cc:attribute_signal "traces" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:doc_otel_signal_exporters ;
+    cc:source "https://code.claude.com/docs/en/observability.md" .
+
 cc:perm_accept_edits a cc:PermissionMode ;
     rdfs:label "acceptEdits 自动接受编辑模式" ;
     rdfs:comment "acceptEdits 模式自动接受文件编辑，以及 mkdir、touch、mv、cp 等常见文件系统命令；适用路径限于工作目录和 additionalDirectories。" ;
@@ -45257,15 +45330,6 @@ cc:doc_sdk_ts_usage_report a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
 
-cc:doc_sdk_user_input_page a cc:AgentSDK ;
-    rdfs:label "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow" ;
-    rdfs:comment "Official SDK user-input documentation detects when Claude needs input, handles tool approval requests through the callback flow, and responds to clarifying questions with the documented question format, TypeScript option previews and optional free-text input. The entry records this public approval-and-question boundary; the dummy-stream workaround, internal prompt rendering and host authentication internals are not expanded here." ;
-    cc:attribute_concept "documentation-surface" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "user-input.md" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
-
 cc:doc_self_hosted_act_delegation_chain_identity a cc:SecurityBoundary ;
     rdfs:label "Self-hosted session token act chain records creator, runner, environment and secret-creator delegation" ;
     rdfs:comment "act claim 记录从创建会话的用户或服务身份到环境及注册 Runner 所用环境密钥创建者的委托路径；外层 actor 的 act.sub 直接标识创建者，服务身份创建的会话使用 agent: 主体。" ;
@@ -46440,13 +46504,6 @@ cc:team_config_file a cc:IntegrationArtifact ;
     cc:attribute_path "~/.claude/teams/{team-name}/config.json" ;
     cc:licenseStatus "local-runtime-state-file" ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
-
-cc:tool_ask_user_question a cc:Tool ;
-    rdfs:label "AskUserQuestion 多选澄清提问工具" ;
-    rdfs:comment "向用户提出选择题以收集需求或消除歧义；问题默认保持开放直到作答；Manual 模式下工作区内不触发审批提示" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_agent_message .
 
 cc:tool_exit_worktree a cc:Tool ;
     rdfs:label "ExitWorktree 退出 Worktree 工具" ;
@@ -48576,6 +48633,13 @@ cc:skill_standard_open_standard a cc:Skill ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:tool_ask_user_question a cc:Tool ;
+    rdfs:label "AskUserQuestion 多选澄清提问工具" ;
+    rdfs:comment "向用户提出选择题以收集需求或消除歧义；问题默认保持开放直到作答；Manual 模式下工作区内不触发审批提示" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_agent_message .
+
 cc:tool_list_skills a cc:Tool ;
     rdfs:label "ListSkills 技能列表工具" ;
     rdfs:comment "列出账号启用的技能；可用会话与 ListPlugins 相同" ;
@@ -48966,6 +49030,15 @@ cc:doc_mod_reference_files_hook_function_events_elements a cc:IntegrationArtifac
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/reference.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_sdk_user_input_page a cc:AgentSDK ;
+    rdfs:label "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow" ;
+    rdfs:comment "Official SDK user-input documentation detects when Claude needs input, handles tool approval requests through the callback flow, and responds to clarifying questions with the documented question format, TypeScript option previews and optional free-text input. The entry records this public approval-and-question boundary; the dummy-stream workaround, internal prompt rendering and host authentication internals are not expanded here." ;
+    cc:attribute_concept "documentation-surface" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "user-input.md" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
 
 cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
     rdfs:label "云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server" ;
@@ -50745,13 +50818,6 @@ cc:feat_auto_mode_default_start a cc:PermissionMode ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_plan .
 
-cc:hook_pre_tool_use a cc:HookEvent ;
-    rdfs:label "PreToolUse" ;
-    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_agent_message .
-
 cc:tool_web_fetch a cc:Tool ;
     rdfs:label "WebFetch 网页内容抓取工具" ;
     rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
@@ -50762,6 +50828,13 @@ cc:tool_web_fetch a cc:Tool ;
         cc:entry_2_1_332_pasted_image_link_relative_path_enter,
         cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
         cc:fix_sdk_priority_now_keeps_background_fetch .
+
+cc:hook_pre_tool_use a cc:HookEvent ;
+    rdfs:label "PreToolUse" ;
+    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_agent_message .
 
 cc:session_checkpoint a cc:Session ;
     rdfs:label "检查点回溯 Checkpointing" ;
@@ -52959,6 +53032,8 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_scheduled_task_recurring_expiry_boundary,
         cc:doc_screen_reader_mode_limits_boundary,
         cc:doc_screen_reader_project_settings_cannot_enable,
+        cc:doc_sdk_ask_user_host_question_scope,
+        cc:doc_sdk_ask_user_subagent_and_count_limit_boundary,
         cc:doc_sdk_can_use_tool_shadowed_warning,
         cc:doc_sdk_migration_settings_sources_default_current_behavior,
         cc:doc_sdk_permission_prompts_none,
@@ -52969,9 +53044,11 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_sdk_python_permission_rule_value,
         cc:doc_sdk_python_permission_update,
         cc:doc_sdk_python_tool_permission_context,
+        cc:doc_sdk_suppress_always_allow_rule_hint,
         cc:doc_sdk_ts_config_scope,
         cc:doc_sdk_ts_permission_denial,
         cc:doc_sdk_ts_permission_update_destination,
+        cc:doc_sdk_user_input_pending_callback_defer_boundary,
         cc:doc_self_hosted_derived_credentials_session_scope_boundary,
         cc:doc_self_hosted_environment_beta_plan_enterprise_scope,
         cc:doc_session_inline_settings_override_scope,
@@ -54741,6 +54818,7 @@ cc:Capability a owl:Class ;
         cc:doc_sdk_hosting_multi_agent_container_per_agent_cwd_settings_isolation,
         cc:doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor,
         cc:doc_sdk_loop_parallel_tools_readonly_stateful_custom_readonly_hint,
+        cc:doc_sdk_otel_enhanced_trace_beta_gate,
         cc:doc_sdk_otel_trace_link_enduser_and_export_control,
         cc:doc_sdk_session_store_delete_method,
         cc:doc_sdk_session_store_fold_summary_helper,

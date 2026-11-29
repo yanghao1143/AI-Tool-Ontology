@@ -25677,6 +25677,31 @@
     rdfs:comment "启动进程断开导致 stdin 不可读时，Claude Code 向 stderr 打印警告，并继续使用命令行提示运行。边界：与管道 stdin 10MB 容量上限是两条独立输入规则；该兜底行为不改变无人值守权限提示与后台任务等待规则。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_sdk_otel_enhanced_trace_beta_gate a :Capability ;
+    rdfs:label "`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`: enhanced trace beta switch alongside `OTEL_TRACES_EXPORTER`" ;
+    rdfs:comment "官方 Agent SDK Observability 文档：traces 处于 beta；`OTEL_TRACES_EXPORTER` 选择 trace 导出器，`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ask_user_host_question_scope a :PermissionBoundary ;
+    rdfs:label "AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions" ;
+    rdfs:comment "官方 SDK user-input 文档：Claude 生成澄清问题和选项，宿主应用负责呈现并返回用户选择；宿主不能把自己的问题加入 AskUserQuestion 流程，自有问题需在应用逻辑中单独处理。本条记录问题来源与宿主职责边界，不记录问题渲染、审批队列或权限判定内部实现。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_user_input_pending_callback_defer_boundary a :PermissionBoundary ;
+    rdfs:label "canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session" ;
+    rdfs:comment "官方 SDK user-input 文档：`canUseTool` 回调可以无限期处于 pending，执行直到回调返回才继续。若用户响应可能超过进程可运行时长，应改用 PreToolUse hook 的 `defer` 决策，而不是在回调中等待，使进程可以退出并稍后从持久化会话恢复。边界：记录公开 hook 决策与会话恢复契约；不收录内部排队结构、审批状态存储，也不构成绕过权限规则的步骤。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_suppress_always_allow_rule_hint a :PermissionBoundary ;
+    rdfs:label "`suppressAlwaysAllowRule: true`: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint" ;
+    rdfs:comment "官方 SDK user-input 文档：当 PermissionUpdate suggestions 的 TypeScript 请求选项携带 `suppressAlwaysAllowRule: true` 时，宿主应跳过 always-allow 选择；该提示要求 Agent SDK v0.3.268 或更新版本，Python `context` 不携带此字段。本条只记录公开 SDK 选项与语言/版本边界，不记录规则持久化、本地设置写入或分类器内部实现。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_ask_user_subagent_and_count_limit_boundary a :PermissionBoundary ;
+    rdfs:label "AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options" ;
+    rdfs:comment "官方 SDK user-input 文档 Limitations：AskUserQuestion 当前不可用于经 Agent 工具生成的子代理；每次调用支持 1–4 个问题，每个问题带 2–4 个选项。本条记录公开可用性与数量约束；多选、选项预览、自由文本答案的存储和渲染不在本条展开。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -56858,3 +56883,48 @@
 
 :class:PermissionBoundary :instance_of :doc_headless_unreadable_stdin_fallback_warning ;
     :relationNote "" .
+
+:class:Capability :instance_of :doc_sdk_otel_enhanced_trace_beta_gate ;
+    :relationNote "class instance relation" .
+
+:doc_sdk_otel_enhanced_trace_beta_gate :depends_on :otel_traces_exporter_var ;
+    :relationNote "Beta trace gate accompanies the traces exporter selector." .
+
+:doc_sdk_otel_enhanced_trace_beta_gate :integrates_with :doc_otel_per_call_env_options ;
+    :relationNote "Configured through Agent SDK per-call / process environment options." .
+
+:class:PermissionBoundary :instance_of :doc_sdk_ask_user_host_question_scope ;
+    :relationNote "class instance relation" .
+
+:doc_sdk_ask_user_host_question_scope :integrates_with :doc_sdk_user_input_page ;
+    :relationNote "Official SDK approval and clarifying-question documentation anchor." .
+
+:doc_sdk_ask_user_host_question_scope :depends_on :tool_ask_user_question ;
+    :relationNote "Scope boundary applies to the AskUserQuestion tool flow." .
+
+:class:PermissionBoundary :instance_of :doc_sdk_user_input_pending_callback_defer_boundary ;
+    :relationNote "class instance relation" .
+
+:doc_sdk_user_input_pending_callback_defer_boundary :integrates_with :doc_sdk_user_input_page ;
+    :relationNote "Official SDK approval and clarifying-question documentation anchor." .
+
+:doc_sdk_user_input_pending_callback_defer_boundary :depends_on :hook_pre_tool_use ;
+    :relationNote "Long-wait defer decision is handled through the PreToolUse hook contract." .
+
+:class:PermissionBoundary :instance_of :doc_sdk_suppress_always_allow_rule_hint ;
+    :relationNote "class instance relation" .
+
+:doc_sdk_suppress_always_allow_rule_hint :integrates_with :doc_sdk_user_input_page ;
+    :relationNote "Official SDK approval callback documentation anchor." .
+
+:doc_sdk_suppress_always_allow_rule_hint :depends_on :doc_sdk_python_permission_update ;
+    :relationNote "Hint sits beside PermissionUpdate suggestion / destination handling." .
+
+:class:PermissionBoundary :instance_of :doc_sdk_ask_user_subagent_and_count_limit_boundary ;
+    :relationNote "class instance relation" .
+
+:doc_sdk_ask_user_subagent_and_count_limit_boundary :integrates_with :doc_sdk_user_input_page ;
+    :relationNote "Official SDK approval and clarifying-question documentation anchor." .
+
+:doc_sdk_ask_user_subagent_and_count_limit_boundary :depends_on :tool_ask_user_question ;
+    :relationNote "Availability and count limits apply to the AskUserQuestion tool flow." .

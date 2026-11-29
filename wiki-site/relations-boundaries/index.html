@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5127</strong> 个实例、<strong>10394</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5132</strong> 个实例、<strong>10409</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16071,6 +16071,12 @@
 <td>Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds</td>
 <td>official-public-docs-derived</td>
 <td>stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。</td>
+</tr>
+<tr>
+<td>doc_sdk_otel_enhanced_trace_beta_gate</td>
+<td><code>CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1</code>: enhanced trace beta switch alongside <code>OTEL_TRACES_EXPORTER</code></td>
+<td>official-public-docs-derived</td>
+<td>官方 Agent SDK Observability 文档：traces 处于 beta；<code>OTEL_TRACES_EXPORTER</code> 选择 trace 导出器，<code>CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1</code> 同时作为增强 trace 的 beta 开关。metrics 与 log events 不需要该 beta 开关。边界：本条只记录公开环境变量及其与 traces 信号的关系，不收录 collector 实现、后端留存、鉴权或文档未列出的内部遥测结构。</td>
 </tr>
 </tbody>
 </table>
@@ -91198,6 +91204,96 @@
 <td>归类为</td>
 <td>Unreadable stdin: warning printed to stderr and run continues with the command-line prompt</td>
 <td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td><code>CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1</code>: enhanced trace beta switch alongside <code>OTEL_TRACES_EXPORTER</code></td>
+<td>class instance relation</td>
+</tr>
+<tr>
+<td><code>CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1</code>: enhanced trace beta switch alongside <code>OTEL_TRACES_EXPORTER</code></td>
+<td>依赖</td>
+<td><code>OTEL_TRACES_EXPORTER</code>: OpenTelemetry trace-span exporter selector</td>
+<td>Beta trace gate accompanies the traces exporter selector.</td>
+</tr>
+<tr>
+<td><code>CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1</code>: enhanced trace beta switch alongside <code>OTEL_TRACES_EXPORTER</code></td>
+<td>集成</td>
+<td>Agent SDK per-call env options: process-environment inheritance versus per-query telemetry configuration</td>
+<td>Configured through Agent SDK per-call / process environment options.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions</td>
+<td>class instance relation</td>
+</tr>
+<tr>
+<td>AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions</td>
+<td>集成</td>
+<td>Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow</td>
+<td>Official SDK approval and clarifying-question documentation anchor.</td>
+</tr>
+<tr>
+<td>AskUserQuestion host-application scope: questions and options come from Claude; the host cannot add its own flow questions</td>
+<td>依赖</td>
+<td>AskUserQuestion 多选澄清提问工具</td>
+<td>Scope boundary applies to the AskUserQuestion tool flow.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session</td>
+<td>class instance relation</td>
+</tr>
+<tr>
+<td>canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session</td>
+<td>集成</td>
+<td>Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow</td>
+<td>Official SDK approval and clarifying-question documentation anchor.</td>
+</tr>
+<tr>
+<td>canUseTool callback pending indefinitely: a slow approval may defer through a PreToolUse hook and resume from the persisted session</td>
+<td>依赖</td>
+<td>PreToolUse</td>
+<td>Long-wait defer decision is handled through the PreToolUse hook contract.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td><code>suppressAlwaysAllowRule: true</code>: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint</td>
+<td>class instance relation</td>
+</tr>
+<tr>
+<td><code>suppressAlwaysAllowRule: true</code>: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint</td>
+<td>集成</td>
+<td>Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow</td>
+<td>Official SDK approval callback documentation anchor.</td>
+</tr>
+<tr>
+<td><code>suppressAlwaysAllowRule: true</code>: TypeScript callback option suppresses the always-allow choice; Python context does not carry the hint</td>
+<td>依赖</td>
+<td>PermissionUpdate: programmatic permission rule, mode, directory or destination update configuration</td>
+<td>Hint sits beside PermissionUpdate suggestion / destination handling.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options</td>
+<td>class instance relation</td>
+</tr>
+<tr>
+<td>AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options</td>
+<td>集成</td>
+<td>Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow</td>
+<td>Official SDK approval and clarifying-question documentation anchor.</td>
+</tr>
+<tr>
+<td>AskUserQuestion limitation: unavailable in Agent-tool subagents; one call supports 1–4 questions, each with 2–4 options</td>
+<td>依赖</td>
+<td>AskUserQuestion 多选澄清提问工具</td>
+<td>Availability and count limits apply to the AskUserQuestion tool flow.</td>
 </tr>
 </tbody>
 </table>
