@@ -4435,6 +4435,62 @@
 | repo_qwen25_github | 仓库/分发制品 | QwenLM/Qwen2.5 Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5 承载 Qwen2.5 稠密开放权重语言模型系列（0.5B–72B）的官方 GitHub 仓库，含模型发布材料、示例与工具链；云端 Qwen2.5-Turbo / Qwen2.5-Plus 托管模型走 Model Studio，与开放权重分开建模。 |
 | repo_qwen25_coder_github | 仓库/分发制品 | QwenLM/Qwen2.5-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Coder 是 Qwen2.5-Coder 代码专用开放权重模型系列的官方 GitHub 仓库，覆盖代码生成、代码推理与修复相关发布材料与示例；仓库制品与托管模型服务分开建模。 |
 | repo_qwen25_vl_github | 仓库/分发制品 | QwenLM/Qwen2.5-VL Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-VL 是 Qwen2.5-VL 视觉多模态开放权重模型系列的官方 GitHub 仓库，承载图文/视频理解模型发布材料与示例；与本体中 Qwen-VL 开放权重家族条目关联，托管多模态模型走 Model Studio。 |
+| entry_2_1_332_preskill_shell_command_hook | HookEvent | PreSkillShellCommand 钩子事件：技能/命令加载时拒绝其内联 shell 命令 | official-document-derived-entry | 技能或命令加载阶段触发的 Hook；可拒绝其内联 shell 命令；旧版本设置文件命名该事件会在启动时打开对话框。 |
+| entry_2_1_332_auth_login_save_failure_exit1 | 核心能力 | claude auth login 保存失败退出码 1 并提示排查项 | official-document-derived-entry | claude.ai 登录无法保存时不再报 Login successful；改为退出码 1 并提示检查残留锁文件或磁盘满等原因。 |
+| entry_2_1_332_read_named_pipe_20s_timeout | Tool | Read/@-提及/压缩对无名写入命名管道 20 秒超时失败 | official-document-derived-entry | 读取由锁定密钥管理器挂载的 .env 等无写入方命名管道时不再挂起；20 秒后读取失败。 |
+| entry_2_1_332_compaction_summary_three_cutoff | Session | 压缩摘要三次截断后要求更短摘要 | official-document-derived-entry | 摘要持续超出输出限额时，三次被截断回复后最后一次尝试改为请求更短摘要，避免压缩反复失败。 |
+| entry_2_1_332_mcp_stdout_flood_terminal_freeze | 协议/标准 | 本地 MCP 服务器刷屏标准输出导致终端冻结与忽略 Ctrl+C 修复 | official-document-derived-entry | 本地 MCP 服务器大量输出到 stdout 时终端冻结且 Ctrl+C 失效的问题已修复。 |
+| entry_2_1_332_at_mention_long_unbroken_string_freeze | Tool | @ 后跟超长无分隔字符串（压缩 CSS 内嵌字体）导致冻结修复 | official-document-derived-entry | 提示词或管道输入中 @ 后接超长无间断字符串时不再冻结。 |
+| entry_2_1_332_rewind_point_large_file_freeze | Session | 大型跟踪文件被改写后打开回退点长时间冻结修复 | official-document-derived-entry | 大型被跟踪文件重写后打开 rewind 检查点不再长时间冻结。 |
+| entry_2_1_332_usage_limit_reset_remote_clients | 核心能力 | 用量限额重置后不再向 Remote Control/IDE/SDK 误报已达上限 | official-document-derived-entry | 限额重置后，Remote Control、IDE 与 SDK 客户端不再收到已达用量上限的错误提示。 |
+| entry_2_1_332_worktree_rules_files_second_send | Session | 进入 .claude/worktrees 工作树后 CLAUDE.md 与规则文件不再二次发送 | official-document-derived-entry | EnterWorktree 进入工作树或在工作树恢复会话时，规则文件多数情况下不再重复发给模型。 |
+| entry_2_1_332_transcript_damaged_lines_resume_stats_freeze | Session | transcript 含大量损坏行时恢复会话与 /stats 冻结数秒修复 | official-document-derived-entry | 会话记录存在大量损坏行时，恢复会话和 /stats 不再冻结数秒。 |
+| entry_2_1_332_mcp_task_handle_id_1024 | 协议/标准 | MCP 任务句柄 ID 最长支持 1024 字符 | official-document-derived-entry | 服务器任务 ID 超过 128 字符导致 malformed task handle 的问题修复；ID 最长 1024 字符可用。 |
+| entry_2_1_332_runner_configure_git_hung_version | CI/自动化集成 | 自托管 Runner --configure-git 不再把挂起的 git --version 误判为 PATH 缺失 | official-document-derived-entry | Runner 初始化 git 配置时，git --version 命令挂起不再被报告为 git 不在 PATH。 |
+| entry_2_1_332_task_id_reuse_completed_blocker | Tool | 任务 ID 复用、已删除任务复活与完成任务被列为阻塞项修复 | official-document-derived-entry | 批量删除或更新任务后不再复用任务 ID、已删除任务不再复活，TaskGet 也不再把完成任务列为阻塞项。 |
+| entry_2_1_332_code_mode_tool_input_list_4096 | 核心能力 | Code Mode 跳过输入列表超 4096 项的工具调用修复 | official-document-derived-entry | 工具输入列表超过 4096 项时 Code Mode 不再静默跳过该工具调用。 |
+| entry_2_1_332_code_mode_large_typed_array_refused | 核心能力 | Code Mode 工具输入中的超大类型数组被拒绝而非冻结 | official-document-derived-entry | 工具输入含超大 typed array 时 Code Mode 不再冻结，改为拒绝该输入。 |
+| entry_2_1_332_code_mode_message_esc_new_turn | 核心能力 | Code Mode 命令进行中按 Esc 的未回复消息开启新回合 | official-document-derived-entry | 命令执行期间输入消息且 Claude 回复前按 Esc，消息现在开启新回合；第二次 Esc 停止该回合。 |
+| entry_2_1_332_code_mode_slow_command_background_notice | 核心能力 | Code Mode 慢命令转后台且脚本空输出时通知 Claude | official-document-derived-entry | 慢命令转入后台并留下空输出脚本时，以及 claude -p 与 Agent SDK 后台命令时限，Code Mode 会告知 Claude。 |
+| entry_2_1_332_code_mode_waiting_stopped_command | 核心能力 | Code Mode 不再等待已停止命令数分钟 | official-document-derived-entry | 命令已经停止后，Code Mode 不再等待数分钟。 |
+| entry_2_1_332_mod_turn_step_hook_interrupt_label | HookEvent | Mod turn.step 钩子等待中被中断显示为 Interrupted 而非 user-cancel 错误 | official-document-derived-entry | 回合在 Mod 的 turn.step 钩子等待期间被打断时，提示为 Interrupted，不再显示 user-cancel 错误。 |
+| entry_2_1_332_claude_json_concurrent_save_corrupted | Session | 另一会话保存 ~/.claude.json 期间不再误报配置损坏 | official-document-derived-entry | 会话并发写入配置文件时，不再把正在保存的 ~/.claude.json 报告为损坏。 |
+| entry_2_1_332_web_search_domain_list_empty_duplicate | Tool | 允许/拦截域名列表为空或重复时 Web 搜索不再报 API 错误 | official-document-derived-entry | WebSearch 的允许或拦截域名列表为空或含重复项时，不再触发 API 错误。 |
+| entry_2_1_332_plugin_cache_temp_folders_pileup | Plugin | 插件缓存 temp_* 文件夹复制失败时不再堆积 | official-document-derived-entry | 下载插件无法复制到位时，~/.claude/plugins/cache 下的临时文件夹不再持续堆积。 |
+| entry_2_1_332_install_github_app_workflow_esc | CI/自动化集成 | /install-github-app 返回 Esc 后不再重复勾选工作流 | official-document-derived-entry | Esc 返回后安装 GitHub App 流程不再重复勾选同一工作流。 |
+| entry_2_1_332_dictated_text_10000_chars_lost | 核心能力 | 语音口述超过 10000 字符不再丢失 | official-document-derived-entry | 口述文本超过 10000 字符的部分不再被丢弃。 |
+| entry_2_1_332_nonstreaming_broken_response_parse | 核心能力 | 非流式兜底重试收到破损响应或被中断不再报 JSON Parse/aborted 原始错误 | official-document-derived-entry | 非流式重试遇到破损响应或请求中断时，不再暴露原始 JSON Parse error 与 operation aborted 错误。 |
+| entry_2_1_332_computer_use_esc_macos_popup | Tool | macOS 上 Esc 优先停止 Computer Use 而非放行给应用弹窗 | official-document-derived-entry | 窗口或已授权应用在前时，Esc 用于该应用弹窗的情形现在先停止 Computer Use。 |
+| entry_2_1_332_helper_command_time_limit_hang | 核心能力 | API 密钥助手等辅助命令超时限不再罕见挂起 | official-document-derived-entry | API key helper 等辅助命令超过时限后不再出现罕见挂起。 |
+| entry_2_1_332_fullscreen_footer_label_wrap_copy | 核心能力 | 全屏页脚右侧标签换行导致复制错行修复 | official-document-derived-entry | 全屏布局下页脚右侧标签换到第二行、文本移到鼠标下方导致复制错误行的问题已修复。 |
+| entry_2_1_332_pretooluse_hook_reason_not_terminal | HookEvent | PreToolUse 钩子拒绝原因在终端 Read/Grep/Glob/Edit/Write 提示上显示修复 | official-document-derived-entry | PreToolUse 钩子请求审批的原因此前未在终端 Read、Grep、Glob、Edit、Write 提示上显示，现已修复。 |
+| entry_2_1_332_effort_ignored_environment_session | 核心能力 | --environment 启动交互会话且设置同级别 EFFORT 时 --effort 不再被忽略 | official-document-derived-entry | 带 --environment 启动交互会话且 CLAUDE_CODE_EFFORT_LEVEL 设为同一级别时，--effort 参数不再被忽略。 |
+| entry_2_1_332_headless_cloud_foreground_fork_finished | 核心能力 | headless/云端会话不再在前台 fork 的 Agent 调用刚启动时即报完成 | official-document-derived-entry | 无头与云端会话不再在前台 fork 的 Agent 调用开始瞬间报告其已完成。 |
+| entry_2_1_332_remote_control_session_id_restart | 协议/标准 | Remote Control 进程重启后本地 MCP 服务器不再看到新会话 ID | official-document-derived-entry | Remote Control 会话进程重启后，本地 MCP 服务器不再被分配新的会话 ID。 |
+| entry_2_1_332_idle_compaction_subscriber_weekly_limit | Session | 订阅者仍远低于周限额时不再跳过空闲压缩 | official-document-derived-entry | 订阅者用量仍在周限额以下时，空闲压缩不再被跳过。 |
+| entry_2_1_332_at_text_file_read_limit_size_notice | Tool | @ 提及带扩展名文本文件超读取限额时告知 Claude 文件大小与读法 | official-document-derived-entry | 首 2000 行即超读取限额的 @ 提及文本文件不再被静默丢弃；Claude 会获知文件大小及读取方式。 |
+| entry_2_1_332_plugin_not_cached_reload_plugins | Plugin | 插件未缓存错误指向 /reload-plugins 而非 /plugin | official-document-derived-entry | 插件报 not cached 时错误提示指向执行重载的 /reload-plugins 命令，而非 /plugin。 |
+| entry_2_1_332_runner_git_config_includeif_clone | CI/自动化集成 | Runner 首次克隆不再受 git includeIf gitdir/onbranch 配置影响 | official-document-derived-entry | 机器 git 配置含 includeIf gitdir: 或 git 2.44–2.46 onbranch: 段时，自托管 Runner 在 Anthropic 托管 git 下首次克隆不再失败。 |
+| entry_2_1_332_resumed_missing_last_messages_provider | Session | 第三方提供商崩溃/被杀后恢复会话不再丢失最后消息 | official-document-derived-entry | Bedrock、Google Cloud Agent Platform、Foundry 等第三方提供商崩溃或终止后，恢复会话不再丢失最后几条消息。 |
+| entry_2_1_332_notebook_edit_cell_type_invalid_refused | Tool | NotebookEdit 改变单元格类型时拒绝保存无效笔记本 | official-document-derived-entry | 编辑把带附件的单元格转为代码时，NotebookEdit 拒绝操作，不再保存无效笔记本。 |
+| entry_2_1_332_design_system_readme_files_to_load | 核心能力 | 独立 Claude Design 迁移后的大型 README 不再丢失待加载文件清单 | official-document-derived-entry | 设计系统大型 README 从独立 Claude Design 迁出后，启动 deck 或设计时不再丢失待加载文件列表。 |
+| entry_2_1_332_otel_mcp_server_connection_builtin_off | 核心能力 | 内置未启用服务器不再每次启动上报失败 mcp_server_connection OTel 事件 | official-document-derived-entry | 账号未开启的内置服务器不再在每次启动时上报失败的 mcp_server_connection 事件。 |
+| entry_2_1_332_esc_bash_file_diff_large_git_repo | Tool | 大型慢 git 仓库中等待文件 diff 的 Bash 命令可被 Esc 停止 | official-document-derived-entry | Bash 命令在大型或缓慢 git 仓库等待文件 diff 并阻塞下一条消息时，Esc 不再无法停止它。 |
+| entry_2_1_332_pasted_image_link_late_enter_swallow | 核心能力 | 粘贴图片链接/相对路径不再延迟显示并吞掉紧随的 Enter | official-document-derived-entry | 以图片文件名结尾的粘贴链接与相对路径不再延迟出现并吞掉随后按下的 Enter。 |
+| entry_2_1_332_mcp_reconnect_disable_all_builtin_off | 协议/标准 | /mcp reconnect all 与 disable all 不再计入账号未启用的内置服务器 | official-document-derived-entry | 两条命令统计服务器时不再包含账号未开启的内置服务器。 |
+| entry_2_1_332_grep_o_empty_match_nonutf8 | Tool | Grep -o 空匹配、多行与非 UTF-8 文件行号问题修复 | official-document-derived-entry | 修复 Grep -o 在文件无末尾换行时漏掉空匹配、多行模式加空行、非 UTF-8 文件行号错乱，以及 -A/-B 在 -C 为 0 时被忽略。 |
+| entry_2_1_332_keybinding_unbind_meta_alt_first_key_wait | 核心能力 | 解绑键位后 meta/alt 拼写互换不再残留首键等待第二键 | official-document-derived-entry | keybindings.json 中以 meta 拼写绑定为 alt（或反向）的和弦解绑后，不再残留第一个键等待第二键。 |
+| entry_2_1_332_empty_session_background_transcript_fail | Session | 空会话转入后台不再报 Couldn't load transcript from file | official-document-derived-entry | 空会话移到后台时不再出现无法从文件加载 transcript 的错误。 |
+| entry_2_1_332_sonnet_alias_bedrock_mantle_haiku | 模型与托管服务 | Bedrock Mantle 上 sonnet 别名解析为 Sonnet 5 而非 Haiku 4.5 | official-document-derived-entry | 修复 Bedrock Mantle 的 sonnet 别名误解析为 Haiku 4.5；现在指向 Sonnet 5，账号无 Sonnet 5 时报错提示先启用。 |
+| entry_2_1_332_bedrock_subagent_profile_region | 模型与托管服务 | Bedrock 子代理父区域无模型配置时使用模型自身区域配置 | official-document-derived-entry | 账号在父代理区域未列出子代理模型配置时，子代理改用模型自身配置（可位于其他区域）。 |
+| entry_2_1_332_foundry_admin_blocked_version_newest_allowed | 模型与托管服务 | Foundry 管理员列表阻断版本时使用内置/映射名下最新允许版本 | official-document-derived-entry | 管理员列表阻断 sonnet/opus/haiku 指向版本时，Foundry 会话改用其名下最新允许版本。 |
+| entry_2_1_332_google_foundry_model_stepdown_enforced | 模型与托管服务 | 强制模型列表在 Google Cloud Agent Platform/Foundry 被拒时按族降级 | official-document-derived-entry | 强制旧模型列表在 Google Cloud Agent Platform 与 Foundry 首个模型被拒时，按最新在前顺序降级到同族下一个。 |
+| entry_2_1_332_startup_upgrade_offer_unavailable_model | 模型与托管服务 | Bedrock/Google Cloud 启动模型升级提示不再点名不可用模型 | official-document-derived-entry | Bedrock 与 Google Cloud Agent Platform 的启动模型升级推荐不再命名 availableModels 列表排除的模型。 |
+| entry_2_1_332_fallback_model_family_name_dropped | 模型与托管服务 | --fallback-model 族名在 availableModels 仅允许旧版本时不再丢失 | official-document-derived-entry | availableModels 只允许某族旧版本时，--fallback-model 中的 sonnet 等族名不再被丢弃。 |
+| entry_2_1_332_gateway_refused_opus_stepdown | 模型与托管服务 | 网关以自身措辞拒绝模型时 opus 在 Bedrock/Google/Foundry 降级到可应答旧版 | official-document-derived-entry | 网关拒绝某模型时，opus 在 Bedrock、Google Cloud Agent Platform 与 Foundry 上降级到可应答的旧版本。 |
+| entry_2_1_332_cloud_refused_default_model_available_list | 模型与托管服务 | 云端拒绝默认模型且 availableModels 未强制时会话不再失败 | official-document-derived-entry | 云端拒绝默认模型、且 availableModels 列表未强制约束时，会话不再因列表未命名该模型或同族旧版而失败。 |
+| entry_2_1_332_stats_large_transcript_keys_lag | 核心能力 | 大 transcript 下 /stats 按键延迟与语言服务器 stderr 刷屏修复 | official-document-derived-entry | 读取大型会话 transcript 时按键延迟数秒的问题修复；对话框关闭后以及调试日志开启且语言服务器刷屏 stderr 时同样适用。 |
+| entry_2_1_332_ctrlc_background_agent_unread_report | 核心能力 | 后台代理有未读子代理报告时 Ctrl+C 不再开新回合/双按无法退出 | official-document-derived-entry | 停止的后台代理存在未读子代理报告时，提示处 Ctrl+C 不再开启新回合，双按 Ctrl+C 也能正常退出。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13566,6 +13622,62 @@
 | QwenLM/Qwen2.5 Official GitHub Repository | 集成 | Qwen3 Open-Weight Model Series |  |
 | QwenLM/Qwen2.5-Coder Official GitHub Repository | 集成 | QwenLM/Qwen2.5 Official GitHub Repository |  |
 | QwenLM/Qwen2.5-VL Official GitHub Repository | 集成 | QwenLM/Qwen2.5 Official GitHub Repository |  |
+| PreSkillShellCommand 钩子事件：技能/命令加载时拒绝其内联 shell 命令 | 集成 | Hooks 生命周期钩子 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| claude auth login 保存失败退出码 1 并提示排查项 | 集成 | claude install [version] 原生二进制安装/重装 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Read/@-提及/压缩对无名写入命名管道 20 秒超时失败 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 压缩摘要三次截断后要求更短摘要 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 本地 MCP 服务器刷屏标准输出导致终端冻结与忽略 Ctrl+C 修复 | 集成 | MCP HTTP / SSE / WebSocket 远程传输 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| @ 后跟超长无分隔字符串（压缩 CSS 内嵌字体）导致冻结修复 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 大型跟踪文件被改写后打开回退点长时间冻结修复 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 用量限额重置后不再向 Remote Control/IDE/SDK 误报已达上限 | 集成 | /mcp panel per-project disable toggle: configuration retained, server listed marked disabled | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 进入 .claude/worktrees 工作树后 CLAUDE.md 与规则文件不再二次发送 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| transcript 含大量损坏行时恢复会话与 /stats 冻结数秒修复 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| MCP 任务句柄 ID 最长支持 1024 字符 | 集成 | MCP HTTP / SSE / WebSocket 远程传输 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 自托管 Runner --configure-git 不再把挂起的 git --version 误判为 PATH 缺失 | 集成 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 任务 ID 复用、已删除任务复活与完成任务被列为阻塞项修复 | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Code Mode 跳过输入列表超 4096 项的工具调用修复 | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Code Mode 工具输入中的超大类型数组被拒绝而非冻结 | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Code Mode 命令进行中按 Esc 的未回复消息开启新回合 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Code Mode 慢命令转后台且脚本空输出时通知 Claude | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Code Mode 不再等待已停止命令数分钟 | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Mod turn.step 钩子等待中被中断显示为 Interrupted 而非 user-cancel 错误 | 集成 | capability-derived | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 另一会话保存 ~/.claude.json 期间不再误报配置损坏 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 允许/拦截域名列表为空或重复时 Web 搜索不再报 API 错误 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 插件缓存 temp_* 文件夹复制失败时不再堆积 | 集成 | /mcp panel per-project disable toggle: configuration retained, server listed marked disabled | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| /install-github-app 返回 Esc 后不再重复勾选工作流 | 集成 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 语音口述超过 10000 字符不再丢失 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 非流式兜底重试收到破损响应或被中断不再报 JSON Parse/aborted 原始错误 | 集成 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| macOS 上 Esc 优先停止 Computer Use 而非放行给应用弹窗 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| API 密钥助手等辅助命令超时限不再罕见挂起 | 集成 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 全屏页脚右侧标签换行导致复制错行修复 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| PreToolUse 钩子拒绝原因在终端 Read/Grep/Glob/Edit/Write 提示上显示修复 | 集成 | PermissionRequest / PermissionDenied | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| --environment 启动交互会话且设置同级别 EFFORT 时 --effort 不再被忽略 | 集成 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| headless/云端会话不再在前台 fork 的 Agent 调用刚启动时即报完成 | 集成 | General-purpose 通用子代理 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Remote Control 进程重启后本地 MCP 服务器不再看到新会话 ID | 集成 | MCP HTTP / SSE / WebSocket 远程传输 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 订阅者仍远低于周限额时不再跳过空闲压缩 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| @ 提及带扩展名文本文件超读取限额时告知 Claude 文件大小与读法 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 插件未缓存错误指向 /reload-plugins 而非 /plugin | 集成 | /mcp panel per-project disable toggle: configuration retained, server listed marked disabled | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Runner 首次克隆不再受 git includeIf gitdir/onbranch 配置影响 | 集成 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 第三方提供商崩溃/被杀后恢复会话不再丢失最后消息 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| NotebookEdit 改变单元格类型时拒绝保存无效笔记本 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 独立 Claude Design 迁移后的大型 README 不再丢失待加载文件清单 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 内置未启用服务器不再每次启动上报失败 mcp_server_connection OTel 事件 | 集成 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 大型慢 git 仓库中等待文件 diff 的 Bash 命令可被 Esc 停止 | 集成 | Bash Shell 命令执行工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 粘贴图片链接/相对路径不再延迟显示并吞掉紧随的 Enter | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| /mcp reconnect all 与 disable all 不再计入账号未启用的内置服务器 | 集成 | MCP HTTP / SSE / WebSocket 远程传输 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Grep -o 空匹配、多行与非 UTF-8 文件行号问题修复 | 集成 | Grep 文件内容搜索工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 解绑键位后 meta/alt 拼写互换不再残留首键等待第二键 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 空会话转入后台不再报 Couldn't load transcript from file | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Bedrock Mantle 上 sonnet 别名解析为 Sonnet 5 而非 Haiku 4.5 | 依赖 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Bedrock 子代理父区域无模型配置时使用模型自身区域配置 | 依赖 | General-purpose 通用子代理 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Foundry 管理员列表阻断版本时使用内置/映射名下最新允许版本 | 依赖 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 强制模型列表在 Google Cloud Agent Platform/Foundry 被拒时按族降级 | 依赖 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Bedrock/Google Cloud 启动模型升级提示不再点名不可用模型 | 依赖 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| --fallback-model 族名在 availableModels 仅允许旧版本时不再丢失 | 依赖 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 网关以自身措辞拒绝模型时 opus 在 Bedrock/Google/Foundry 降级到可应答旧版 | 依赖 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 云端拒绝默认模型且 availableModels 未强制时会话不再失败 | 依赖 | 网关 Postgres 连接超时 store.connect_timeout_seconds | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 大 transcript 下 /stats 按键延迟与语言服务器 stderr 刷屏修复 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| 后台代理有未读子代理报告时 Ctrl+C 不再开新回合/双按无法退出 | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
