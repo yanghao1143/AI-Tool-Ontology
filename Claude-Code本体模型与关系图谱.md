@@ -4964,6 +4964,7 @@
 | entry_2_1_332_ultrareview_post_direct_pr_comment | CI/自动化集成 | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 | official-document-derived-entry | UltraReview --post 在发现结果到达时直接发布拉取请求评论并输出评论链接，不再启动第二个云会话执行发帖；记录命令行为边界，不推断云端任务内部实现。 |
 | entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout | 安全与许可边界 | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 | official-document-derived-entry | macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。 |
 | env_otel_metric_export_interval_var | 核心能力 | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | official-public-docs-derived | 官方监控/可观测性文档列出的标准 OTel SDK 配置变量，控制指标信号导出间隔；从项目与本地设置生效。条目仅记录公开配置口径与边界，不收录导出器实现、采集后端或未公开采样算法。 |
+| entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor | Session | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | official-public-changelog-entry | Official changelog 2.1.332: the non-interactive first turn still waits up to two seconds for connecting MCP servers named by --allowedTools or an mcp_tool hook, even when CLAUDE_CODE_MCP_STARTUP_WAIT_MS is 0. This is a wait-floor rule for explicitly named/hook-provided servers and differs from the stream-json deferred-by-tool-search case, whose tools arrive on a later turn. |
 
 ## 3. 关系表：组件如何连通
 
@@ -14877,6 +14878,8 @@
 | CIIntegration | instance_of | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 |  |
 | SecurityBoundary | instance_of | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 |  |
 | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 指标导出间隔配置，挂载到既有 OTel 信号分组 |
+| class:Session | instance_of | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 |  |
+| 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | changelog 2.1.332: 2s floor applies to servers named by --allowedTools or an mcp_tool hook |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4943** 个实例、**9908** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4944** 个实例、**9910** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3908,6 +3908,7 @@
 | doc_desktop_scheduled_task_missed_catchup_run | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | official-public-docs-derived | 应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。 |
 | env_claudecode_subprocess_marker | CLAUDECODE Claude 派生子进程标记环境变量 | official-doc-derived | 官方 env-vars 文档：Claude Code 派生的 Bash/PowerShell 工具、tmux 会话、Hook 命令、状态行命令与 stdio MCP 服务器子进程中设置 CLAUDECODE=1；IDE 扩展也会设置该标记。脚本可用它识别运行在 Claude 派生子进程内；要区分直接由工具/Hook 启动的子进程与长生命周期 stdio MCP 服务器，应使用 CLAUDE_CODE_CHILD_SESSION。 |
 | env_claude_code_child_session_nested_detection | CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | official-doc-derived | 官方 env-vars 文档：Bash/PowerShell/Monitor 工具、Hook 命令与状态行命令子进程中设置为 1；stdio MCP 服务器子进程不设置。与 CLAUDECODE 不同，IDE 扩展不设置该变量，因此可区分 Claude Code 直接启动的嵌套会话。嵌套交互式 claude TUI 会被排除在 --resume、--continue、上箭头历史与 claude agents 列表之外；非交互 claude -p 会话仍持久化；CLAUDE_CODE_FORCE_SESSION_PERSISTENCE 可覆盖该排除规则。 |
+| entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | official-public-changelog-entry | Official changelog 2.1.332: the non-interactive first turn still waits up to two seconds for connecting MCP servers named by --allowedTools or an mcp_tool hook, even when CLAUDE_CODE_MCP_STARTUP_WAIT_MS is 0. This is a wait-floor rule for explicitly named/hook-provided servers and differs from the stream-json deferred-by-tool-search case, whose tools arrive on a later turn. |
 
 ## Skill
 
@@ -14436,6 +14437,8 @@
 | CIIntegration | 归类为 | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 |  |
 | SecurityBoundary | 归类为 | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 |  |
 | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 指标导出间隔配置，挂载到既有 OTel 信号分组 |
+| class:Session | 归类为 | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 |  |
+| 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS 首轮 MCP 等待上限 | changelog 2.1.332: 2s floor applies to servers named by --allowedTools or an mcp_tool hook |
 
 ## 边界规则
 
