@@ -3760,6 +3760,17 @@ cc:doc_foundry_bearer_token_third_auth_mode a cc:ModelService ;
     cc:rel_integrates_with cc:doc_deployment_microsoft_foundry_azure ;
     cc:source "https://code.claude.com/docs/en/microsoft-foundry.md" .
 
+cc:doc_gateway_developer_credential_per_dev a cc:SecurityBoundary ;
+    rdfs:label "Gateway developer credential: per-developer gateway-issued credential for authentication and usage attribution" ;
+    rdfs:comment "Official gateway documentation: each developer holds their own credential issued by the gateway. It authenticates the developer to the gateway and identifies them in usage tracking. The entry records the per-developer developer-credential role alongside the shared provider credential; gateway forwarding, budget and audit rules themselves remain existing gateway entries." ;
+    cc:attribute_concept "gateway-credential" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "gateways" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The per-developer developer credential sits on the existing gateway-vs-subscription configuration anchor." ;
+    cc:rel_integrates_with cc:doc_gateway_subscription_separate_configuration_boundary ;
+    cc:source "https://code.claude.com/docs/en/gateways.md" .
+
 cc:doc_gateway_hint_request_class_and_agent_type_headers a cc:Protocol ;
     rdfs:label "Gateway hint headers carry request class, subagent type, compaction and cache-drop facts" ;
     rdfs:comment "Claude Code 可向网关/路由器发送每请求路由提示：请求类别、子代理类型、压缩触发原因、压缩后首个主会话请求的上下文已弃用事实；提示头从指定版本起发送，便于调度、缓存与归因。" ;
@@ -3767,6 +3778,17 @@ cc:doc_gateway_hint_request_class_and_agent_type_headers a cc:Protocol ;
     cc:note_connects_via "Request-class and agent-type facts are mounted on the existing gateway hint-header protocol anchor." ;
     cc:rel_connects_via cc:gateway_hint_headers ;
     cc:source "https://code.claude.com/docs/en/llm-gateway-protocol" .
+
+cc:doc_gateway_no_non_claude_model_route a cc:SecurityBoundary ;
+    rdfs:label "Other-gateway boundary: Anthropic does not support routing Claude Code to non-Claude models through any gateway" ;
+    rdfs:comment "Official gateway documentation: Anthropic does not endorse, maintain, or audit third-party gateway products, and does not support routing Claude Code to non-Claude models through any gateway. The entry records this documented unsupported-route boundary; a separate existing entry covers provider-key server-side placement on other LLM gateways." ;
+    cc:attribute_concept "gateway-compatibility-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "gateways" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The unsupported non-Claude model route boundary hangs off the existing claude gateway command anchor." ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/gateways.md" .
 
 cc:doc_gateway_provider_base_url_env_mapping a cc:Protocol ;
     rdfs:label "LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量" ;
@@ -3781,6 +3803,17 @@ cc:doc_gateway_provider_base_url_env_mapping a cc:Protocol ;
         cc:doc_deployment_gcp_agent_platform,
         cc:doc_deployment_microsoft_foundry_azure ;
     cc:source "https://code.claude.com/docs/en/third-party-integrations.md" .
+
+cc:doc_gateway_provider_credential_shared_org a cc:SecurityBoundary ;
+    rdfs:label "Gateway provider credential: one organization-held provider credential shared by all forwarded traffic" ;
+    rdfs:comment "Official gateway documentation: the gateway holds one credential for the organization's provider account, shared by all forwarded traffic. Developers do not hold this provider credential. The entry records this shared organization provider-credential boundary and its separation from the per-developer credential." ;
+    cc:attribute_concept "gateway-credential" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "gateways" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The shared organization provider credential extends the existing server-side provider-key boundary on other LLM gateways." ;
+    cc:rel_integrates_with cc:doc_llm_gateway_provider_key_server_side_developer_credentials ;
+    cc:source "https://code.claude.com/docs/en/gateways.md" .
 
 cc:doc_ghes_github_app_permissions_events a cc:CIIntegration ;
     rdfs:label "GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation" ;
@@ -5705,29 +5738,15 @@ cc:doc_permission_rule_tool_name_wildcard a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:doc_platforms_integrations_overview a cc:Surface ;
-    rdfs:label "Platforms and integrations: CLI, Desktop, VS Code, JetBrains, Web, Mobile and integration surface comparison page" ;
-    rdfs:comment "Official platforms page compares where Claude Code runs: CLI (terminal workflows, scripting and Agent SDK; scripting and the Agent SDK are CLI-only), Desktop (visual review, parallel sessions), VS Code, JetBrains, Web (Anthropic-managed cloud sessions that continue after disconnect), Mobile (thin client into cloud sessions or a local session via Remote Control; can send tasks to Desktop through Dispatch), plus Chrome, Slack and CI/CD integrations. The same underlying engine runs on every surface; configuration, project memory and MCP servers are shared across local surfaces. The entry records the documented surface matrix and CLI-only feature boundary, not feature implementation internals." ;
-    cc:attribute_concept "platform-surface-matrix" ;
+cc:doc_platform_away_modes_overview a cc:Surface ;
+    rdfs:label "Away-from-terminal working modes: Dispatch, Remote Control, Channels, self-hosted environments and scheduled tasks compared by trigger, runtime and setup" ;
+    rdfs:comment "Official platforms documentation: when the user is away from the terminal, work differs by trigger, where Claude runs, and setup: Dispatch sends a task from the mobile app to the Desktop machine; Remote Control drives a running session from claude.ai/code or the mobile app; Channels push external events into a CLI session; self-hosted environments start an organization-internal cloud session; scheduled tasks run on a frequency in CLI, Desktop or the cloud. The entry hangs these existing mode anchors off the platform overview and records the documented comparison boundary only." ;
+    cc:attribute_concept "platform-remote-mode" ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_page "platforms" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "Desktop row of the documented platform matrix.",
-        "JetBrains row of the documented platform matrix.",
-        "Mobile thin-client row of the documented platform matrix.",
-        "Overview page covers the IDE, Desktop, Web and Mobile surfaces delivered alongside the CLI.",
-        "Platforms comparison page documents the CLI-led terminal surface; scripting and the Agent SDK remain CLI-only per the overview.",
-        "Terminal CLI row of the documented platform matrix.",
-        "VS Code row of the documented platform matrix.",
-        "Web cloud-session row of the documented platform matrix." ;
-    cc:rel_integrates_with cc:claude_code_cli,
-        cc:claude_code_ide_extensions,
-        cc:mobile_app_surface,
-        cc:surface_desktop,
-        cc:surface_jetbrains,
-        cc:surface_terminal,
-        cc:surface_vscode,
-        cc:surface_web ;
+    cc:note_integrates_with "The away-from-terminal comparison modes hang off the existing platforms and integrations overview surface." ;
+    cc:rel_integrates_with cc:doc_platforms_integrations_overview ;
     cc:source "https://code.claude.com/docs/en/platforms.md" .
 
 cc:doc_plugin_analytics_api_endpoint_read_scope a cc:IntegrationArtifact ;
@@ -8079,6 +8098,127 @@ cc:doc_shell_mode_exclamation_prefix a cc:Session ;
     cc:note_integrates_with "Shell-mode ! rules and sandbox distinction sit alongside the existing background-task lifecycle entry." ;
     cc:rel_integrates_with cc:doc_background_bash_memory_pressure_reap ;
     cc:source "https://code.claude.com/docs/en/interactive-mode.md" .
+
+cc:doc_ship_default_branch_public_repo_commit_cases a cc:CIIntegration ;
+    rdfs:label "/ship commit and push branch cases: default branch commits move to a new branch; public repositories do not commit uncommitted changes; open own PR may receive unpushed commits" ;
+    rdfs:comment "Official /ship documentation: on a github.com non-fork repository /ship can commit uncommitted changes, push the branch, and open the pull request; on the default branch it commits on a new branch and switches the checkout. In a public repository it does not commit uncommitted changes; on a non-public repository whose commits sit on the default branch with nothing uncommitted, it creates a new branch, pushes and opens the pull request. On the user's already-open PR, it may commit uncommitted changes then push them and unpushed commits onto it, except public repositories or enabled auto-merge. The entry records these documented branch and commit-scope cases." ;
+    cc:attribute_concept "ship-commit-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The default-branch and public-repository commit cases attach to the existing /ship repository case anchor." ;
+    cc:rel_integrates_with cc:doc_ship_enterprise_fork_pr_opening_boundary ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_host_api_readonly_get_boundary a cc:SecurityBoundary ;
+    rdfs:label "Watch host API reads: git-supplied sign-in sent to GitLab, Bitbucket or Azure DevOps API in GET requests; read-only before the first read; SSH remote or denied-domain setting prevents it" ;
+    rdfs:comment "Official /ship documentation: in a terminal session Claude Code can read merge request or pull request details, checks and comments, asking git for the sign-in kept for the remote; that sign-in goes to the gitlab.com, bitbucket.org or dev.azure.com API in GET requests, without asking first. Such reads repeat until the watch ends. They occur only when the fetch line of the pushed-to remote shows an HTTPS address on one of those hosts. Switching the remote to SSH or adding the host to sandbox.network.deniedDomains prevents the git sign-in lookup and API call; the sandbox-on watch git commands still contact the host with git's sign-in. The entry records this documented read-only host-API boundary and its prevention options." ;
+    cc:attribute_concept "ship-external-read" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The read-only host API GET read boundary attaches to the existing watch configuration anchor." ;
+    cc:rel_integrates_with cc:doc_watch_relied_on_file_change_boundary ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_prereq_gh_cli_git_versions a cc:CIIntegration ;
+    rdfs:label "/ship and /steward prerequisites: GitHub CLI 2.63+ signed in and git 2.38+ for watch start and branch merges" ;
+    rdfs:comment "Official /ship documentation: on a GitHub repository the GitHub CLI 2.63 or later must be signed in with gh auth login; an older version starts no watch. git 2.38 or later is required to merge new commits into the branch; with an older git those merges are left to the user and no watch starts on another host. The entry records the documented prerequisite version gates alongside the existing GitHub Enterprise/fork opening boundary." ;
+    cc:attribute_concept "ship-prerequisite" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The GitHub CLI and git version prerequisites attach to the existing /ship host-opening boundary anchor." ;
+    cc:rel_integrates_with cc:doc_ship_enterprise_fork_pr_opening_boundary ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_secret_filename_scan_boundary a cc:PermissionBoundary ;
+    rdfs:label "/ship secret filename scan: uncommitted files named like secrets such as .env are not committed on non-public repositories; a Read deny rule does not exclude the file" ;
+    rdfs:comment "Official /ship documentation: /ship looks for secrets by file name, such as .env, and the reviewer should inspect file contents themselves. In a repository that is not public, an uncommitted file whose name suggests a secret causes /ship to commit or push nothing. A deny rule such as Read(./notes.txt) does not keep that file out of the commit. The entry records this documented filename-scan and permission-rule boundary." ;
+    cc:attribute_concept "ship-commit-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The secret filename commit-scan boundary attaches to the existing /ship repository case anchor." ;
+    cc:rel_integrates_with cc:doc_ship_enterprise_fork_pr_opening_boundary ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_skilloverrides_managed_disable_keys a cc:Capability ;
+    rdfs:label "Disable /ship and /steward via managed skillOverrides: ship-local and steward set to off; separate from CLAUDE_CODE_DISABLE_SHIP" ;
+    rdfs:comment "Official /ship documentation: to turn off both commands, set keys under skillOverrides in managed settings; ship-local is the skill behind /ship. The documented example sets \"ship-local\": \"off\" and \"steward\": \"off\". CLAUDE_CODE_DISABLE_SHIP is a separate environment-variable route recorded on the existing disable-env entry. The entry records the managed-settings skill-override keys and their documented separation from the env flag." ;
+    cc:attribute_concept "ship-managed-disable" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The managed skillOverrides disable keys attach to the existing built-in /ship and /steward disable entry." ;
+    cc:rel_integrates_with cc:doc_ship_steward_builtin_disable_env ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_watch_blocked_mutating_gh_git_commands a cc:PermissionBoundary ;
+    rdfs:label "Watch blocks mutating gh/git commands: merge, approve, auto-merge enable and force-push are blocked; non-watch tools such as connectors, WebFetch and WebSearch refused" ;
+    rdfs:comment "Official /ship documentation: when Claude acts without a message from the user, it blocks gh and git commands that merge the pull request, approve it, turn on auto-merge, or force-push. At those times its gh/git commands are limited to a short list, and tools the watch does not need, such as connectors, WebFetch and WebSearch, are refused; /ship terms shows these limits. The entry records this documented watch command and tool restriction boundary." ;
+    cc:attribute_concept "ship-watch-restriction" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "The watch mutation-command restriction is recorded against the existing watch lifecycle anchor; restrictions do not change stop reasons." ;
+    cc:rel_constrained_by cc:doc_watch_stopped_reason_classification ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_watch_bot_comment_argument a cc:Tool ;
+    rdfs:label "/steward +botname argument: read an additional bot's review comments on GitHub watches" ;
+    rdfs:comment "Official /ship documentation: on GitHub Claude reads comments from the user and people with write access, and on github.com also comments from Claude's bot. To read another bot's comments, type /steward + and the bot name, such as /steward +my-lint-bot; repeat the flag when starting a watch again. The entry records this documented bot-comment argument channel; command execution and approval remain governed by the session permission mode." ;
+    cc:attribute_concept "ship-command-argument" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The +botname comment-source argument attaches to the existing /ship command anchor." ;
+    cc:rel_integrates_with cc:doc_ship_enterprise_fork_pr_opening_boundary ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_watch_end_cases_checkout_session a cc:Session ;
+    rdfs:label "Watch end cases: another branch checkout or changed git settings in the checkout; session end, another watch, /loop, /clear, /resume, /branch, or plan mode at the next check" ;
+    rdfs:comment "Official /ship documentation: a watch ends in the checkout when another branch is checked out or git settings change. In the session it ends when the session ends, another watch or a /loop task starts, /clear, /resume or /branch runs, or the session is in plan mode when Claude next checks the pull request. An error, declined prompt, or usage limit can also end it early. The entry records these documented end conditions alongside existing watch termination reason classification." ;
+    cc:attribute_concept "ship-watch-lifecycle" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The documented checkout and session watch end cases attach to the existing watch termination-reason anchor." ;
+    cc:rel_integrates_with cc:doc_watch_stopped_reason_classification ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_watch_non_github_host_7d_limit a cc:Session ;
+    rdfs:label "Watch on GitLab, Bitbucket or Azure DevOps: branch watch lasts up to seven days and runs without the GitHub CLI" ;
+    rdfs:comment "Official /ship documentation: on a host other than GitHub such as GitLab, Bitbucket or Azure DevOps, Claude can watch the branch for up to seven days. The watch needs git 2.38 or later and works without the GitHub CLI; /ship and /steward do not commit, push, or open anything when they start there. The entry records this non-GitHub host watch duration and tool boundary alongside existing watch termination reasons." ;
+    cc:attribute_concept "ship-watch-lifecycle" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "The non-GitHub host seven-day watch limit attaches to the existing watch termination-reason anchor." ;
+    cc:rel_integrates_with cc:doc_watch_stopped_reason_classification ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_watch_outside_sandbox_hookspath_push a cc:SecurityBoundary ;
+    rdfs:label "/ship commit/push and watch git writes run outside the sandbox; watch pushes form git -c core.hooksPath=/dev/null push" ;
+    rdfs:comment "Official /ship documentation: Claude Code runs /ship's own commit, push, and pull request commands itself, outside the sandbox. During a watch, its git fetches, merges, commits and pushes are written as git -c core.hooksPath=/dev/null push. Repository git hooks run on /ship's own commands but do not run for Claude's watch fetches, merges, commits and pushes on those turns. The entry records this documented sandbox-exclusion and hook-path boundary." ;
+    cc:attribute_concept "ship-sandbox-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "The outside-sandbox git write and hooksPath boundary attaches to the existing watch relied-on configuration anchor." ;
+    cc:rel_constrained_by cc:doc_watch_relied_on_file_change_boundary ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
+
+cc:doc_ship_watch_refused_uncommitted_mutating_commands a cc:PermissionBoundary ;
+    rdfs:label "Watch refuses uncommitted-work mutating commands: git stash, reset, checkout, add -A and commit -a are blocked when Claude acts without a user message" ;
+    rdfs:comment "Official /ship documentation: while a watch runs, Claude edits files in the same checkout as the user. The user's uncommitted work can be edited and committed by Claude; when Claude acts without a message from the user, Claude Code refuses these commands from Claude: git stash, git reset, git checkout, git add -A, and git commit -a. The entry records this documented uncommitted-work mutating-command refusal list alongside the broader watch command restriction entry." ;
+    cc:attribute_concept "ship-watch-restriction" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "ship-command" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "The refused uncommitted-work mutating command list attaches to the existing watch lifecycle anchor." ;
+    cc:rel_constrained_by cc:doc_watch_stopped_reason_classification ;
+    cc:source "https://code.claude.com/docs/en/ship-command.md" .
 
 cc:doc_skill_discovery_name_description_on_demand_content a cc:PluginSkill ;
     rdfs:label "Skill discovery reads name and description; only the chosen skill's full content enters context" ;
@@ -21946,14 +22086,6 @@ cc:doc_gateway_secret_env_file_expansion a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
-cc:doc_gateway_subscription_separate_configuration_boundary a cc:SecurityBoundary ;
-    rdfs:label "Gateway vs claude.ai subscription: gateway credentials, subscription limits and configuration separation" ;
-    rdfs:comment "网关文档区分网关与 claude.ai 订阅：订阅关系、可用额度和网关配置分别管理；网关路径下凭证与上游提供方规则由部署拓扑决定。" ;
-    cc:attribute_documentation_status "official public documentation" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/gateways.md" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/gateways.md" .
-
 cc:doc_gateway_upstream_static_headers a cc:Capability ;
     rdfs:label "上游 `headers:` 静态请求头：给单个网关上游发送固定、可模板化的自定义头" ;
     rdfs:comment "官方网关配置：每个 upstream 可设置 `headers:`，向该上游或其前方代理发送固定请求头，用于代理路由、流量归因或身份透传。配置要求 Claude Code v2.1.277 或更高网关版本；头值为可打印 ASCII，两端无空格，数值与布尔须加引号。普通消息、count_tokens 与故障转移请求携带本上游自有头；放弃请求后的 Bedrock CountTokens 与 Workload Identity Federation token exchange 不携带。AWS SigV4 签名上游上这些头属于签名组成部分，代理必须原样透传。" ;
@@ -22176,14 +22308,6 @@ cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features a cc:Protoc
     cc:attribute_source_page "https://code.claude.com/docs/en/llm-gateway-protocol.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/llm-gateway-protocol.md" .
-
-cc:doc_llm_gateway_provider_key_server_side_developer_credentials a cc:SecurityBoundary ;
-    rdfs:label "Other LLM gateway: provider key stays server-side; developers hold gateway credentials; usage attribution and cost controls centralized" ;
-    rdfs:comment "其他 LLM 网关公开边界：提供方密钥留在服务端，开发者持网关凭证；用量按开发者或团队归属，并可集中预算与速率限制；不把网关等同官方 Claude 模型服务。" ;
-    cc:attribute_documentation_status "official public documentation" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/llm-gateway.md" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/llm-gateway.md" .
 
 cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential a cc:CIIntegration ;
     rdfs:label "LLM gateway rollout: deployed HTTPS distribution address, provider forwarding credential, maintenance and organization rollout steps" ;
@@ -22542,6 +22666,31 @@ cc:doc_perm_workspace_trust_home_session_only_no_disk a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:workspace_trust_scope ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_platforms_integrations_overview a cc:Surface ;
+    rdfs:label "Platforms and integrations: CLI, Desktop, VS Code, JetBrains, Web, Mobile and integration surface comparison page" ;
+    rdfs:comment "Official platforms page compares where Claude Code runs: CLI (terminal workflows, scripting and Agent SDK; scripting and the Agent SDK are CLI-only), Desktop (visual review, parallel sessions), VS Code, JetBrains, Web (Anthropic-managed cloud sessions that continue after disconnect), Mobile (thin client into cloud sessions or a local session via Remote Control; can send tasks to Desktop through Dispatch), plus Chrome, Slack and CI/CD integrations. The same underlying engine runs on every surface; configuration, project memory and MCP servers are shared across local surfaces. The entry records the documented surface matrix and CLI-only feature boundary, not feature implementation internals." ;
+    cc:attribute_concept "platform-surface-matrix" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "platforms" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Desktop row of the documented platform matrix.",
+        "JetBrains row of the documented platform matrix.",
+        "Mobile thin-client row of the documented platform matrix.",
+        "Overview page covers the IDE, Desktop, Web and Mobile surfaces delivered alongside the CLI.",
+        "Platforms comparison page documents the CLI-led terminal surface; scripting and the Agent SDK remain CLI-only per the overview.",
+        "Terminal CLI row of the documented platform matrix.",
+        "VS Code row of the documented platform matrix.",
+        "Web cloud-session row of the documented platform matrix." ;
+    cc:rel_integrates_with cc:claude_code_cli,
+        cc:claude_code_ide_extensions,
+        cc:mobile_app_surface,
+        cc:surface_desktop,
+        cc:surface_jetbrains,
+        cc:surface_terminal,
+        cc:surface_vscode,
+        cc:surface_web ;
+    cc:source "https://code.claude.com/docs/en/platforms.md" .
 
 cc:doc_plugin_eval_case_directory_prompt_grader_layout a cc:Plugin ;
     rdfs:label "Plugin eval case directory: prompt.md or case.yaml plus at least one grader under graders/" ;
@@ -23968,23 +24117,6 @@ cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary a cc:Securi
     cc:rel_constrained_by cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
     cc:source "https://code.claude.com/docs/en/share-sessions.md" .
 
-cc:doc_ship_enterprise_fork_pr_opening_boundary a cc:CIIntegration ;
-    rdfs:label "/ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch" ;
-    rdfs:comment "/ship leaves GitHub Enterprise and fork pull-request opening to the user: push the branch, open the PR manually, then run /ship. From a fork, the checkout must also carry a remote for the repository that the pull request targets; without it, no watch starts." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "ship-github-enterprise-fork-boundary" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
-
-cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
-    rdfs:label "CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command" ;
-    rdfs:comment "A custom skill or command named ship, ship-local or steward collides with reserved built-in names and stops loading unless renamed. CLAUDE_CODE_DISABLE_SHIP=1 disables both built-in commands together, requires Claude Code v2.1.331 or later, and must follow removal of any off skillOverrides entry for the command. The repository .claude/skills/steward/SKILL.md remains instructions for PR Steward and the watch and is not counted as the conflicting custom command." ;
-    cc:attribute_min_version "2.1.331" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_setting_key "CLAUDE_CODE_DISABLE_SHIP" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
-
 cc:doc_subagent_disable_definition a cc:PermissionMode ;
     rdfs:label "Agent(subagent-name) deny 规则禁用指定子代理" ;
     rdfs:comment "在 permissions.deny 中使用 `Agent(subagent-name)` 可禁用内置或自定义子代理；也可用 `--disallowedTools`；要阻止任何子代理，需拒绝 Agent 工具本身。" ;
@@ -24291,23 +24423,6 @@ cc:doc_ultrareview_running_review_task a cc:Session ;
     cc:note_integrates_with "后台任务跟踪对应 Mod/插件运行态面板与任务清单机制" ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/ultrareview.md" .
-
-cc:doc_watch_relied_on_file_change_boundary a cc:SecurityBoundary ;
-    rdfs:label "Watch stops when Git settings, local permission settings or a relied-on runner file changes" ;
-    rdfs:comment "A watch ends when gh, git or /steward relies on a file that changes. Documented examples include Git settings changed by push -u, branch -u, remote add or an editor writing .git/config, and .claude/settings.local.json written when a permission prompt is answered with do-not-ask-again. On Linux/WSL2, a sandboxed command starting or ending during the watch can be another cause; review the change before restarting through the reported command." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "watch-relied-file-boundary" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
-
-cc:doc_watch_stopped_reason_classification a cc:Session ;
-    rdfs:label "PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in" ;
-    rdfs:comment "A running watch ends when the user cancels or stops the task, the original process closes and is not resumed with the watch, the user moves to another session, another loop or command replaces it, a deny rule blocks a watched command, the seven-day time limit is reached, a permission prompt/error/usage limit stalls the check-in, plan mode or background state blocks continuation, or the user stops it. The Stopped watching line reports the reason and any restart command." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "watch-lifecycle-termination" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md",
-        "https://code.claude.com/docs/en/ship-command.md" .
 
 cc:doc_workflow_bundled a cc:Skill ;
     rdfs:label "内置捆绑工作流（Bundled workflows）" ;
@@ -27118,6 +27233,14 @@ cc:doc_fork_inherits_parent_conversation a cc:Session ;
     cc:rel_integrates_with cc:sa_fork_mode ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:doc_gateway_subscription_separate_configuration_boundary a cc:SecurityBoundary ;
+    rdfs:label "Gateway vs claude.ai subscription: gateway credentials, subscription limits and configuration separation" ;
+    rdfs:comment "网关文档区分网关与 claude.ai 订阅：订阅关系、可用额度和网关配置分别管理；网关路径下凭证与上游提供方规则由部署拓扑决定。" ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/gateways.md" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/gateways.md" .
+
 cc:doc_gateway_telemetry_forward_to_destination a cc:Capability ;
     rdfs:label "`telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关" ;
     rdfs:comment "官方网关配置：`telemetry.forward_to` 列出 OTLP 导出目的地，每项含 URL、`headers` 认证头，以及独立的 `metrics`、`logs`、`traces` 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。" ;
@@ -27190,6 +27313,14 @@ cc:doc_http_hook_endpoint a cc:HookEvent ;
     cc:rel_connects_via cc:hook_handler_types,
         cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_llm_gateway_provider_key_server_side_developer_credentials a cc:SecurityBoundary ;
+    rdfs:label "Other LLM gateway: provider key stays server-side; developers hold gateway credentials; usage attribution and cost controls centralized" ;
+    rdfs:comment "其他 LLM 网关公开边界：提供方密钥留在服务端，开发者持网关凭证；用量按开发者或团队归属，并可集中预算与速率限制；不把网关等同官方 Claude 模型服务。" ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/llm-gateway.md" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/llm-gateway.md" .
 
 cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env a cc:SecurityBoundary ;
     rdfs:label "Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed" ;
@@ -27468,6 +27599,15 @@ cc:doc_session_delete_data a cc:Session ;
     cc:note_integrates_with "会话删除边界挂载到既有会话清理命令条目。" ;
     cc:rel_integrates_with cc:session_purge ;
     cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
+    rdfs:label "CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command" ;
+    rdfs:comment "A custom skill or command named ship, ship-local or steward collides with reserved built-in names and stops loading unless renamed. CLAUDE_CODE_DISABLE_SHIP=1 disables both built-in commands together, requires Claude Code v2.1.331 or later, and must follow removal of any off skillOverrides entry for the command. The repository .claude/skills/steward/SKILL.md remains instructions for PR Steward and the watch and is not counted as the conflicting custom command." ;
+    cc:attribute_min_version "2.1.331" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_setting_key "CLAUDE_CODE_DISABLE_SHIP" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
 
 cc:doc_statusline_shell_script_stdin_json a cc:Surface ;
     rdfs:label "Status line shell script receives JSON session data on stdin and prints displayed output" ;
@@ -28449,6 +28589,14 @@ cc:doc_team_parallel_domain_review a cc:Skill ;
     cc:rel_integrates_with cc:team_teammate ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:doc_watch_relied_on_file_change_boundary a cc:SecurityBoundary ;
+    rdfs:label "Watch stops when Git settings, local permission settings or a relied-on runner file changes" ;
+    rdfs:comment "A watch ends when gh, git or /steward relies on a file that changes. Documented examples include Git settings changed by push -u, branch -u, remote add or an editor writing .git/config, and .claude/settings.local.json written when a permission prompt is answered with do-not-ask-again. On Linux/WSL2, a sandboxed command starting or ending during the watch can be another cause; review the change before restarting through the reported command." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "watch-relied-file-boundary" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
+
 cc:feat_max_effort_level a cc:Capability ;
     rdfs:label "maxEffortLevel 设置限制努力级别上限" ;
     rdfs:comment "顶层或 modelSettings 内分模型设置；对所有提供商（含 Bedrock/Vertex/Foundry）限制 effort level 上限；用户仍可选更低级别" ;
@@ -29326,29 +29474,6 @@ cc:cli_cmd_doctor a cc:Capability ;
     cc:rel_integrates_with cc:cfg_precedence_stack,
         cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard .
 
-cc:cli_cmd_gateway a cc:Capability ;
-    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
-    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "网关服务经由模型服务通道部署" ;
-    cc:note_integrates_with "Gateway anchor: optional IdP-group managed settings policy section.",
-        "Gateway anchor: optional contracted-rate and spend-meter pricing section.",
-        "Gateway anchor: required OIDC identity-provider sign-in configuration.",
-        "Gateway anchor: required PostgreSQL grant and counter store.",
-        "Gateway anchor: required bearer-token session configuration.",
-        "Gateway anchor: required listen network and TLS configuration.",
-        "Gateway anchor: required upstream inference destination configuration.",
-        "Gateway anchor: secret environment-variable or file expansion rules." ;
-    cc:rel_connects_via cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
-        cc:doc_gateway_optional_pricing_rate_multiplier,
-        cc:doc_gateway_required_listen_config,
-        cc:doc_gateway_required_oidc_config,
-        cc:doc_gateway_required_postgres_store,
-        cc:doc_gateway_required_session_config,
-        cc:doc_gateway_required_upstreams_config,
-        cc:doc_gateway_secret_env_file_expansion .
-
 cc:ctx_compact_clear a cc:Capability ;
     rdfs:label "压缩、清理与上下文窗口管理" ;
     rdfs:comment "/compact 将历史替换为摘要；/clear 清空上下文；/context 查看占用；根目录 CLAUDE.md 在压缩后会重新读入。" ;
@@ -29420,6 +29545,23 @@ cc:doc_sandbox_runtime_package a cc:RepositoryArtifact ;
     cc:note_bundles "内置沙箱构建于公开引用的 sandbox-runtime 包，该包也可单独包裹 Claude Code 进程" ;
     cc:rel_bundles cc:doc_sandbox_os_enforcement ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
+
+cc:doc_ship_enterprise_fork_pr_opening_boundary a cc:CIIntegration ;
+    rdfs:label "/ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch" ;
+    rdfs:comment "/ship leaves GitHub Enterprise and fork pull-request opening to the user: push the branch, open the PR manually, then run /ship. From a fork, the checkout must also carry a remote for the repository that the pull request targets; without it, no watch starts." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "ship-github-enterprise-fork-boundary" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
+
+cc:doc_watch_stopped_reason_classification a cc:Session ;
+    rdfs:label "PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in" ;
+    rdfs:comment "A running watch ends when the user cancels or stops the task, the original process closes and is not resumed with the watch, the user moves to another session, another loop or command replaces it, a deny rule blocks a watched command, the seven-day time limit is reached, a permission prompt/error/usage limit stalls the check-in, plan mode or background state blocks continuation, or the user stops it. The Stopped watching line reports the reason and any restart command." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "watch-lifecycle-termination" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md",
+        "https://code.claude.com/docs/en/ship-command.md" .
 
 cc:feat_otel_prompt_text a cc:Capability ;
     rdfs:label "OpenTelemetry user_prompt prompt_text 字段" ;
@@ -29623,6 +29765,29 @@ cc:cli_cmd_agents_view a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "代理视图衔接代理名册工具" ;
     cc:rel_integrates_with cc:tool_list_agents .
+
+cc:cli_cmd_gateway a cc:Capability ;
+    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
+    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "网关服务经由模型服务通道部署" ;
+    cc:note_integrates_with "Gateway anchor: optional IdP-group managed settings policy section.",
+        "Gateway anchor: optional contracted-rate and spend-meter pricing section.",
+        "Gateway anchor: required OIDC identity-provider sign-in configuration.",
+        "Gateway anchor: required PostgreSQL grant and counter store.",
+        "Gateway anchor: required bearer-token session configuration.",
+        "Gateway anchor: required listen network and TLS configuration.",
+        "Gateway anchor: required upstream inference destination configuration.",
+        "Gateway anchor: secret environment-variable or file expansion rules." ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion .
 
 cc:cli_subprocess_mode a cc:Surface ;
     rdfs:label "CLI 子进程调用模式（-p / JSON 输出）" ;
@@ -31267,7 +31432,9 @@ cc:CIIntegration a owl:Class ;
         cc:doc_routine_schedule_trigger,
         cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
         cc:doc_self_hosted_e2e_capture_hook_test_runner,
+        cc:doc_ship_default_branch_public_repo_commit_cases,
         cc:doc_ship_enterprise_fork_pr_opening_boundary,
+        cc:doc_ship_prereq_gh_cli_git_versions,
         cc:doc_ultrareview_github_pr_mode,
         cc:doc_ultrareview_noninteractive_cli_subcommand,
         cc:doc_worktree_pr_mr_head_branch_input,
@@ -31577,6 +31744,7 @@ cc:Surface a owl:Class ;
         cc:doc_keybindings_bindings_array_context_actions,
         cc:doc_mobile_local_only_terminal_commands_remote_control_limit,
         cc:doc_mobile_qr_entry_commands,
+        cc:doc_platform_away_modes_overview,
         cc:doc_platforms_integrations_overview,
         cc:doc_sdk_session_store_delete_session_operation,
         cc:doc_setting_worktree_desktop_location,
@@ -32188,6 +32356,8 @@ cc:Session a owl:Class ;
         cc:doc_session_store_fresh_run_local_durable_store_copy,
         cc:doc_session_transcript_on_disk_path_layout,
         cc:doc_shell_mode_exclamation_prefix,
+        cc:doc_ship_watch_end_cases_checkout_session,
+        cc:doc_ship_watch_non_github_host_7d_limit,
         cc:doc_subagent_autocompact_transcript_boundary,
         cc:doc_subagent_startup_isolated_context,
         cc:doc_team_enabled_delegation_teammate_boundary,
@@ -32362,6 +32532,7 @@ cc:Tool a owl:Class ;
         cc:doc_sdk_todo_tool_use_result_created_task_id,
         cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array,
         cc:doc_sdk_websearch_allowed_tool_option,
+        cc:doc_ship_watch_bot_comment_argument,
         cc:doc_todo_creation_conditions_for_multistep_work,
         cc:doc_tool_bash_separate_process_boundary,
         cc:doc_tool_lsp_inactive_without_code_intelligence_plugin,
@@ -32665,6 +32836,9 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_settings_team_shared_personal_boundary,
         cc:doc_shared_session_plan_team_public_repository_access_boundary,
         cc:doc_shared_session_plan_visibility_repo_access_unshareable_boundary,
+        cc:doc_ship_secret_filename_scan_boundary,
+        cc:doc_ship_watch_blocked_mutating_gh_git_commands,
+        cc:doc_ship_watch_refused_uncommitted_mutating_commands,
         cc:doc_skill_scope_subdir_parent_root_user_enterprise,
         cc:doc_subagent_available_tools_restriction,
         cc:doc_subagent_inline_mcp_server_trust,
@@ -32812,6 +32986,9 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_error_beta_field_gateway_header_schema_mismatch,
         cc:doc_error_image_resize_failure_decode_boundary,
         cc:doc_fast_mode_opus_48_deprecation_removal_boundary,
+        cc:doc_gateway_developer_credential_per_dev,
+        cc:doc_gateway_no_non_claude_model_route,
+        cc:doc_gateway_provider_credential_shared_org,
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_hook_disable_all_hooks_managed_hierarchy,
         cc:doc_large_codebase_settings_not_inherited_from_parent,
@@ -32891,6 +33068,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_share_session_recipient_content_credential_redaction_boundary,
         cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary,
         cc:doc_shared_session_unshareable_uploaded_non_github_code_boundary,
+        cc:doc_ship_host_api_readonly_get_boundary,
+        cc:doc_ship_watch_outside_sandbox_hookspath_push,
         cc:doc_statusline_local_script_no_api_tokens,
         cc:doc_stream_cut_missing_delta_and_stop_boundary,
         cc:doc_team_inprocess_subagents_foreground_boundary,
@@ -33434,6 +33613,7 @@ cc:Capability a owl:Class ;
         cc:doc_settings_scope_files_comparison,
         cc:doc_setup_system_requirements,
         cc:doc_setup_uninstall_and_config_removal_paths,
+        cc:doc_ship_skilloverrides_managed_disable_keys,
         cc:doc_subagent_api_error_partial_output,
         cc:doc_subagent_code_reviewer_example,
         cc:doc_subagent_concurrent_limit,
