@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5088** 个实例、**10281** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5094** 个实例、**10292** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2509,6 +2509,8 @@
 | doc_screen_reader_review_cursor_follow_toggle | Screen-reader review cursor: terminal cursor returns to prompt; NVDA+6 toggles following the earlier-output review position | official-public-docs-derived | Official accessibility documentation: while reading earlier output, a screen reader may follow the terminal cursor back to the prompt; Claude Code moves the terminal cursor back to the prompt after writing new text. To keep the reading place, stop the review cursor from following the terminal cursor: in NVDA press NVDA+6, and press it again to resume following. Boundary: this records the assistive-reader interaction behavior only; it does not alter turn markers, transcript ordering, approval flow or transcript content. |
 | entry_2_1_332_settings_schema_lazy_construction | 设置 schema 按需构造：仅构建当前设置文件用到的部分 | official-public-changelog-entry | 官方 changelog 2.1.332：启动时间与内存改进——只构建当前各设置文件实际使用的 settings schema 部分，而非全量加载；属启动性能优化，不改变设置项语义。 |
 | entry_2_1_332_plan_usage_shared_machine_read | 本机编辑器窗口与非交互会话共享最近一分钟用量读取 | official-public-changelog-entry | 官方 changelog 2.1.332：同一台机器上的编辑器窗口与非交互会话共享最近一分钟内完成的一次 plan-usage 读取，避免各自重复调用用量端点；不跨机器共享用量数据。 |
+| doc_mcp_desktop_config_import_cli | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | official-doc-derived | 官方 MCP Quickstart：CLI 提供 add-from-claude-desktop 入口，用于把 Claude Desktop 配置中的 MCP 服务器引入 Claude Code。该命令属于 CLI MCP 注册通道，与 claude.ai 账号连接器、项目级 .mcp.json 配置文件分属不同来源；条目不记录桌面配置中的服务器密钥或令牌。 |
+| doc_subagent_model_inherit_field | model: inherit：子代理模型继承字段 | official-doc-derived | 官方子代理文档：子代理 model 字段取 inherit，或省略 model 字段时，跟随主会话模型；嵌套子代理则跟随派生它的子代理模型。该继承字段区别于显式模型别名、完整模型 ID 以及跨提供商家族别名解析；条目只记录公开字段语义与边界。 |
 
 ## 安全与许可边界
 
@@ -3354,6 +3356,9 @@
 | setting_decision_reason | decision_reason 权限决策原因 | configuration-documentation | 权限请求自动拒绝时记录的决策原因；本会话无审批界面。 |
 | doc_sdk_canusetool_dummy_pretooluse_hook_workaround | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | official-public-docs-derived | In the Agent SDK approval callback flow, a no-op PreToolUse hook returning continue_: true is registered so the stream remains open while can_use_tool processes a tool approval request. This is a host-application streaming workaround only; it does not grant tool access, bypass approval, or change the underlying permission decision. |
 | hook_adk_callback | ADK agent lifecycle callbacks | official-documentation-capability | ADK 回调在代理执行的不同阶段触发；BaseAgent 上有代理前后回调，LlmAgent 另提供模型与工具相关回调。回调可校验会话状态、记录运行开始，或在核心逻辑执行前返回跳过内容；不同 SDK 语言的方法名与返回类型以官方 API 文档为准。 |
+| doc_hook_monitor_command_matcher | Match Monitor commands：Monitor 命令 Hook 匹配器语义 | official-doc-derived | 官方 Hooks 文档：匹配器包含 Monitor（如 Bash\|Monitor、.* 或空匹配器）时，Hook 收到 Monitor 调用自身输入，allow 与 updatedInput 生效。if 条件应命名 Monitor（例如 Monitor(tail *)），遵循 Bash 匹配规则；若 if 命名 Bash，Hook 仍收到 Monitor 输入，但 allow 与 updatedInput 不生效；Bash 匹配器只运行于 Bash 调用。 |
+| doc_hook_post_tool_use_classifier_context | classifierContext：PostToolUse 自动模式分类器结果注解 | official-doc-derived | 官方 Hooks 文档：PostToolUse 的 hookSpecificOutput.classifierContext 向 Auto 模式分类器补充工具结果上下文说明。该字段只是结果注解与补充证据，本身不授予审批、不替代权限决策，也不改变 Hook 的 allow/deny/ask/defer 优先级。 |
+| doc_hook_defer_tool_call_later_semantics | Defer a tool call for later：延迟工具调用决策语义 | official-doc-derived | 官方 Hooks 文档：defer 决策把工具调用推迟到后续处理。交互式会话中该结果仅记录警告并被忽略；多个工具调用同时运行时，defer 同样带警告被忽略，工具回到普通权限流程继续执行。条目只记录公开决策行为与降级边界，不收录排队调度内部实现。 |
 
 ## MemoryFile
 
@@ -14939,6 +14944,17 @@
 | Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 文件系统读写拒绝条件影响沙箱命令启动 |
 | 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 | 集成 | Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors | 插件清单持久化与托管策略 |
 | Chrome auto 模式跳过扩展逐站点分类器审批检查 | 受边界约束 | Chrome 站点权限（Site permissions） | auto 模式逐站点检查豁免仍受站点权限边界约束 |
+| Network paths：网络路径 Read 仍需审批的权限边界 | 受边界约束 | Allow 权限规则（免手动审批） | Allow 整工具规则不能预先批准网络路径 Read；该边界挂接 Allow 规则锚点 |
+| Match Monitor commands：Monitor 命令 Hook 匹配器语义 | 集成 | Hook matcher 按事件类型匹配不同字段 | Monitor 命令匹配器挂接 Hook matcher 字段匹配层 |
+| Match Monitor commands：Monitor 命令 Hook 匹配器语义 | 受边界约束 | PreToolUse | Monitor/Bash 调用匹配语义作用于工具执行前 Hook 事件 |
+| classifierContext：PostToolUse 自动模式分类器结果注解 | 集成 | PostToolUse / PostToolUseFailure / PostToolBatch | classifierContext 挂接 PostToolUse 工具结果事件 |
+| classifierContext：PostToolUse 自动模式分类器结果注解 | 集成 | Hook 处理器公共字段（Common fields） | 分类器上下文作为 Hook 处理器公开输出字段建模，不替代审批决策 |
+| Defer a tool call for later：延迟工具调用决策语义 | 集成 | Hook 决策优先级 deny > defer > ask > allow | defer 语义挂接 Hook 决策优先级记录 |
+| Defer a tool call for later：延迟工具调用决策语义 | 受边界约束 | PreToolUse | 延迟工具调用决策发生在工具执行前的 Hook 流程内 |
+| claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | 集成 | claude mcp add / add-json 配置命令 | 桌面配置导入命令挂接 CLI MCP 注册命令组 |
+| claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | 集成 | Model Context Protocol (MCP) | 导入后的服务器经 MCP 协议通道接入 Claude Code |
+| model: inherit：子代理模型继承字段 | 集成 | 子代理定义（prompt/frontmatter 字段集） | model: inherit 作为子代理定义的公开字段挂接子代理定义锚点 |
+| model: inherit：子代理模型继承字段 | 集成 | Subagent model alias family and unknown-family resolution | 继承字段与模型别名/家族解析记录相邻，区分继承跟随与显式别名解析 |
 
 ## 边界规则
 

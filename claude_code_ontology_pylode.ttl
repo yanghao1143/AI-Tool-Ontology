@@ -4783,6 +4783,19 @@ cc:doc_hook_debug_log a cc:Capability ;
     cc:rel_integrates_with cc:hook_lifecycle ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:doc_hook_defer_tool_call_later_semantics a cc:HookEvent ;
+    rdfs:label "Defer a tool call for later：延迟工具调用决策语义" ;
+    rdfs:comment "官方 Hooks 文档：defer 决策把工具调用推迟到后续处理。交互式会话中该结果仅记录警告并被忽略；多个工具调用同时运行时，defer 同样带警告被忽略，工具回到普通权限流程继续执行。条目只记录公开决策行为与降级边界，不收录排队调度内部实现。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:09:15Z" ;
+    cc:attribute_source_section "hooks / Defer a tool call for later" ;
+    cc:attribute_topic "defer Hook decision semantics in interactive and concurrent tool-call flows" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "延迟工具调用决策发生在工具执行前的 Hook 流程内" ;
+    cc:note_integrates_with "defer 语义挂接 Hook 决策优先级记录" ;
+    cc:rel_constrained_by cc:hook_pre_tool_use ;
+    cc:rel_integrates_with cc:hook_decision_precedence ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
 cc:doc_hook_determinism_vs_skill_interpretation a cc:HookEvent ;
     rdfs:label "Hook deterministic lifecycle execution versus skill instruction interpretation" ;
     rdfs:comment "Overview documentation: a hook fires on its lifecycle event without Claude deciding; a skill loads instructions that Claude interprets, so outcome can vary. Hooks are enforcement points; skills supply reasoning and reference material." ;
@@ -4824,6 +4837,19 @@ cc:doc_hook_fallback_working_dir a cc:Capability ;
     cc:rel_integrates_with cc:hook_lifecycle ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:doc_hook_monitor_command_matcher a cc:HookEvent ;
+    rdfs:label "Match Monitor commands：Monitor 命令 Hook 匹配器语义" ;
+    rdfs:comment "官方 Hooks 文档：匹配器包含 Monitor（如 Bash|Monitor、.* 或空匹配器）时，Hook 收到 Monitor 调用自身输入，allow 与 updatedInput 生效。if 条件应命名 Monitor（例如 Monitor(tail *)），遵循 Bash 匹配规则；若 if 命名 Bash，Hook 仍收到 Monitor 输入，但 allow 与 updatedInput 不生效；Bash 匹配器只运行于 Bash 调用。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:09:15Z" ;
+    cc:attribute_source_section "hooks / Match Monitor commands" ;
+    cc:attribute_topic "Monitor command matcher and if-field tool-name semantics" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "Monitor/Bash 调用匹配语义作用于工具执行前 Hook 事件" ;
+    cc:note_integrates_with "Monitor 命令匹配器挂接 Hook matcher 字段匹配层" ;
+    cc:rel_constrained_by cc:hook_pre_tool_use ;
+    cc:rel_integrates_with cc:hook_matcher_field ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
 cc:doc_hook_once_field a cc:Capability ;
     rdfs:label "Hook `once` 字段：首次成功运行后自动移除" ;
     rdfs:comment "Hook 处理器公共字段 once：true 时 Claude Code 在首次成功运行后移除该 Hook；运行失败、退出码 2 阻塞或超时则保留，下一匹配事件再次运行。该字段仅在技能 frontmatter 声明的 Hook 上生效，settings 文件与代理 frontmatter 中被忽略。" ;
@@ -4833,6 +4859,19 @@ cc:doc_hook_once_field a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "once 公共字段挂到 Hook 处理器公共字段锚点" ;
     cc:rel_integrates_with cc:doc_hook_common_handler_fields ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:doc_hook_post_tool_use_classifier_context a cc:HookEvent ;
+    rdfs:label "classifierContext：PostToolUse 自动模式分类器结果注解" ;
+    rdfs:comment "官方 Hooks 文档：PostToolUse 的 hookSpecificOutput.classifierContext 向 Auto 模式分类器补充工具结果上下文说明。该字段只是结果注解与补充证据，本身不授予审批、不替代权限决策，也不改变 Hook 的 allow/deny/ask/defer 优先级。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:09:15Z" ;
+    cc:attribute_source_section "hooks / Annotate a result for the auto mode classifier" ;
+    cc:attribute_topic "PostToolUse classifierContext annotation for auto-mode classifier" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "classifierContext 挂接 PostToolUse 工具结果事件",
+        "分类器上下文作为 Hook 处理器公开输出字段建模，不替代审批决策" ;
+    cc:rel_integrates_with cc:doc_hook_common_handler_fields,
+        cc:hook_post_tool_use ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:doc_hook_powershell_handler a cc:Capability ;
@@ -5306,6 +5345,19 @@ cc:doc_mcp_declared_elicitation_form_url_modes a cc:Capability ;
     cc:rel_integrates_with cc:mcp_bare_elicitation_capability,
         cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_desktop_config_import_cli a cc:Capability ;
+    rdfs:label "claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器" ;
+    rdfs:comment "官方 MCP Quickstart：CLI 提供 add-from-claude-desktop 入口，用于把 Claude Desktop 配置中的 MCP 服务器引入 Claude Code。该命令属于 CLI MCP 注册通道，与 claude.ai 账号连接器、项目级 .mcp.json 配置文件分属不同来源；条目不记录桌面配置中的服务器密钥或令牌。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:09:15Z" ;
+    cc:attribute_source_section "mcp-quickstart / Claude Desktop configuration import" ;
+    cc:attribute_topic "CLI command importing MCP servers from Claude Desktop configuration" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "导入后的服务器经 MCP 协议通道接入 Claude Code",
+        "桌面配置导入命令挂接 CLI MCP 注册命令组" ;
+    cc:rel_integrates_with cc:mcp_cli_add,
+        cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/mcp-quickstart" .
 
 cc:doc_mcp_get_server_details_command a cc:Tool ;
     rdfs:label "claude mcp get: details for one configured MCP server" ;
@@ -6615,6 +6667,17 @@ cc:doc_perm_mcp_allow_glob_prefix a cc:PermissionBoundary ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_rule_tool_name_glob ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_perm_network_path_read_approval a cc:PermissionBoundary ;
+    rdfs:label "Network paths：网络路径 Read 仍需审批的权限边界" ;
+    rdfs:comment "官方权限文档：网络路径上的 Read 调用不会被 Allow 规则预先批准；即使规则覆盖整个 Read 工具也不例外。PreToolUse Hook 返回 allow 同样不能跳过提示；Auto 模式下提示仍到达用户，分类器不替该读取作出放行决定。条目只记录公开审批边界，不收录路径解析内部算法。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:09:15Z" ;
+    cc:attribute_source_section "permissions / Network paths" ;
+    cc:attribute_topic "network-path read approval boundary for permission rules, hooks and auto mode" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "Allow 整工具规则不能预先批准网络路径 Read；该边界挂接 Allow 规则锚点" ;
+    cc:rel_constrained_by cc:perm_rule_allow ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:doc_perm_read_deny_image_directory_scope a cc:PermissionBoundary ;
@@ -10158,6 +10221,19 @@ cc:doc_subagent_model_allowlist_fallback a cc:Capability ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sa_agent_definition ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:doc_subagent_model_inherit_field a cc:Capability ;
+    rdfs:label "model: inherit：子代理模型继承字段" ;
+    rdfs:comment "官方子代理文档：子代理 model 字段取 inherit，或省略 model 字段时，跟随主会话模型；嵌套子代理则跟随派生它的子代理模型。该继承字段区别于显式模型别名、完整模型 ID 以及跨提供商家族别名解析；条目只记录公开字段语义与边界。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:09:15Z" ;
+    cc:attribute_source_section "subagents / Choose a model" ;
+    cc:attribute_topic "subagent model inherit field for main-session and nested subagent model follow" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "model: inherit 作为子代理定义的公开字段挂接子代理定义锚点",
+        "继承字段与模型别名/家族解析记录相邻，区分继承跟随与显式别名解析" ;
+    cc:rel_integrates_with cc:doc_subagent_model_alias_family_resolution,
+        cc:sa_agent_definition ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:doc_subagent_nested_model_inheritance a cc:Capability ;
@@ -29181,13 +29257,6 @@ cc:hook_post_compact a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact .
 
-cc:hook_post_tool_use a cc:HookEvent ;
-    rdfs:label "PostToolUse / PostToolUseFailure / PostToolBatch" ;
-    rdfs:comment "工具成功/失败后运行；批量并行工具调用解析完成后触发 PostToolBatch" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_monitor .
-
 cc:hook_pre_compact a cc:HookEvent ;
     rdfs:label "capability-derived" ;
     rdfs:comment "按压缩触发原因匹配 manual/auto；上下文压缩前触发" ;
@@ -40861,13 +40930,6 @@ cc:hook_cadence_session a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_session_start .
 
-cc:hook_decision_precedence a cc:Capability ;
-    rdfs:label "Hook 决策优先级 deny > defer > ask > allow" ;
-    rdfs:comment "多个 PreToolUse Hook 返回不同决策时按 deny 优先；退出码 2 等同 deny，stderr 作为拒绝原因；ask 提示标注来源 [settings]/[plugin:name]/[skill]" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:hook_elicitation a cc:HookEvent ;
     rdfs:label "Elicitation MCP 用户输入请求事件" ;
     rdfs:comment "MCP Server 在工具调用期间请求用户输入时触发；按 MCP 服务器名匹配" ;
@@ -40903,13 +40965,6 @@ cc:hook_instructions_loaded a cc:HookEvent ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:rel_integrates_with cc:hook_lifecycle .
 
-cc:hook_matcher_field a cc:HookEvent ;
-    rdfs:label "Hook matcher 按事件类型匹配不同字段" ;
-    rdfs:comment "工具事件匹配 tool_name；SessionStart 匹配启动方式；Notification 匹配通知类型；ConfigChange 匹配配置来源；无 matcher 支持的事件忽略该字段" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_session_start .
-
 cc:hook_post_model_switch a cc:HookEvent ;
     rdfs:label "PostModelSwitch 模型切换后事件" ;
     rdfs:comment "按切换后的模型规范名匹配；在模型切换发生后触发。" ;
@@ -40920,6 +40975,13 @@ cc:hook_post_model_switch a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:hook_post_tool_use a cc:HookEvent ;
+    rdfs:label "PostToolUse / PostToolUseFailure / PostToolBatch" ;
+    rdfs:comment "工具成功/失败后运行；批量并行工具调用解析完成后触发 PostToolBatch" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_monitor .
 
 cc:hook_pre_skill_shell_refusal a cc:HookEvent ;
     rdfs:label "PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件" ;
@@ -44462,16 +44524,6 @@ cc:doc_headless_subagent_stream_parent_tool_use_id a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
     cc:source "https://code.claude.com/docs/en/headless" .
 
-cc:doc_hook_common_handler_fields a cc:HookEvent ;
-    rdfs:label "Hook 处理器公共字段（Common fields）" ;
-    rdfs:comment "各类 Hook 处理器共享配置字段，与命令、HTTP、MCP 工具、提示/代理等特定字段分开；公共字段描述事件匹配、处理器位置与执行控制等通用配置。" ;
-    cc:attribute_area "hook-configuration" ;
-    cc:attribute_section "Common fields" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_handler_types ;
-    cc:source "https://code.claude.com/docs/en/hooks" .
-
 cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
     rdfs:label "Hook 输入输出与退出码契约（JSON input/output、Exit code output）" ;
     rdfs:comment "Hook 通过 JSON 输入接收事件上下文，并以退出码与 JSON 输出表达结果；退出码 0、2 及其他退出码分别对应继续、阻塞决策与其他处理路径。" ;
@@ -45444,12 +45496,26 @@ cc:hook_decision_output_format_compat a cc:HookEvent ;
         cc:hook_pre_tool_use ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:hook_decision_precedence a cc:Capability ;
+    rdfs:label "Hook 决策优先级 deny > defer > ask > allow" ;
+    rdfs:comment "多个 PreToolUse Hook 返回不同决策时按 deny 优先；退出码 2 等同 deny，stderr 作为拒绝原因；ask 提示标注来源 [settings]/[plugin:name]/[skill]" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
+
 cc:hook_exit2_block_matrix a cc:HookEvent ;
     rdfs:label "Exit code 2 阻塞能力矩阵（按事件区分）" ;
     rdfs:comment "PreToolUse/UserPromptSubmit/Stop/SubagentStop/TaskCreated 等可阻断；PostToolUse/Notification/SessionEnd 等已发生或不可阻止，退出码仅回显 stderr；PermissionDenied 用 JSON retry 控制重试" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
+
+cc:hook_matcher_field a cc:HookEvent ;
+    rdfs:label "Hook matcher 按事件类型匹配不同字段" ;
+    rdfs:comment "工具事件匹配 tool_name；SessionStart 匹配启动方式；Notification 匹配通知类型；ConfigChange 匹配配置来源；无 matcher 支持的事件忽略该字段" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:hook_session_start .
 
 cc:hook_matcher_group a cc:Capability ;
     rdfs:label "Hook matcher 匹配组过滤层" ;
@@ -46471,6 +46537,16 @@ cc:doc_goal_noninteractive_loop_boundary a cc:Session ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/goal" .
 
+cc:doc_hook_common_handler_fields a cc:HookEvent ;
+    rdfs:label "Hook 处理器公共字段（Common fields）" ;
+    rdfs:comment "各类 Hook 处理器共享配置字段，与命令、HTTP、MCP 工具、提示/代理等特定字段分开；公共字段描述事件匹配、处理器位置与执行控制等通用配置。" ;
+    cc:attribute_area "hook-configuration" ;
+    cc:attribute_section "Common fields" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:hook_handler_types ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
 cc:doc_legal_acceptable_use_policy_boundary a cc:SecurityBoundary ;
     rdfs:label "Acceptable use（Anthropic Usage Policy）使用政策边界" ;
     rdfs:comment "官方 legal-and-compliance 文档说明 Claude Code 使用受 Anthropic Usage Policy （Acceptable use）约束；Pro、Max、Ultra 套餐对外标注的用量限额，以普通、个人使用 Claude Code 与 Agent SDK 为前提。本条目只记录政策适用范围与限额前提，不收录政策条文、内部执行机制或未公开审核规则。" ;
@@ -46715,14 +46791,6 @@ cc:doc_subagent_concurrent_limit a cc:Capability ;
         cc:doc_env_auto_mode_classifier_model ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
-cc:doc_subagent_model_alias_family_resolution a cc:ModelService ;
-    rdfs:label "Subagent model alias family and unknown-family resolution" ;
-    rdfs:comment "家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。" ;
-    cc:attribute_documented_boundary "模型别名解析边界" ;
-    cc:attribute_source_section "subagents.md" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:source "https://code.claude.com/docs/en/subagents.md" .
-
 cc:doc_team_parallel_domain_review a cc:Skill ;
     rdfs:label "Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审）" ;
     rdfs:comment "官方 Agent Teams 工作流：把同一 PR 的评审标准拆成互不重叠的领域，由不同队友分别聚焦安全影响、性能影响与测试覆盖；lead 在队友完成后汇总发现。" ;
@@ -46843,13 +46911,6 @@ cc:install_linux_pkg_manager a cc:RepositoryArtifact ;
     cc:rel_bundles cc:surface_terminal_cli ;
     cc:rel_depends_on cc:install_native_script ;
     cc:source "https://code.claude.com/docs/en/setup" .
-
-cc:mcp_cli_add a cc:Capability ;
-    rdfs:label "claude mcp add / add-json 配置命令" ;
-    rdfs:comment "CLI 注册 MCP Server：--transport、--env、--scope、--header；add-json 接收 mcpServers 内部对象；-- 分隔 Claude 自身选项与 Server 命令参数" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mcp_protocol .
 
 cc:mcp_oauth_signin a cc:Protocol ;
     rdfs:label "MCP OAuth 浏览器登录流程与静态 Token Header 备选" ;
@@ -47759,6 +47820,14 @@ cc:doc_setting_enabled_plugins a cc:Plugin ;
     cc:rel_integrates_with cc:tool_plugin_skill ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:doc_subagent_model_alias_family_resolution a cc:ModelService ;
+    rdfs:label "Subagent model alias family and unknown-family resolution" ;
+    rdfs:comment "家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。" ;
+    cc:attribute_documented_boundary "模型别名解析边界" ;
+    cc:attribute_source_section "subagents.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents.md" .
+
 cc:doc_workflow_agent_model_selection_and_allowlist_substitution a cc:ModelService ;
     rdfs:label "Workflow agent model selection order and allowlist substitution" ;
     rdfs:comment "Official workflows documentation: a workflow agent chooses its model in the same order as subagents; a model named by the script stage counts as the per-invocation model, and otherwise the agent runs on the session model. When an `availableModels` allowlist blocks the requested script-stage model, the agent runs on a substituted model following the same substitution rules as subagents." ;
@@ -47857,6 +47926,13 @@ cc:managed_agents a cc:Product ;
     cc:note_depends_on "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:rel_depends_on cc:model_service_claude .
+
+cc:mcp_cli_add a cc:Capability ;
+    rdfs:label "claude mcp add / add-json 配置命令" ;
+    rdfs:comment "CLI 注册 MCP Server：--transport、--env、--scope、--header；add-json 接收 mcpServers 内部对象；-- 分隔 Claude 自身选项与 Server 命令参数" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mcp_protocol .
 
 cc:mcp_transport_stdio a cc:Protocol ;
     rdfs:label "MCP stdio 本地进程传输" ;
@@ -48830,13 +48906,6 @@ cc:model_qwen_audio_family a cc:ModelService ;
         "https://help.aliyun.com/zh/model-studio/models",
         "https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-nodejs-sdk" .
 
-cc:perm_rule_allow a cc:PermissionMode ;
-    rdfs:label "Allow 权限规则（免手动审批）" ;
-    rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:sched_desktop a cc:Capability ;
     rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
     rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
@@ -49017,6 +49086,13 @@ cc:perm_auto a cc:PermissionMode ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:hook_permission .
+
+cc:perm_rule_allow a cc:PermissionMode ;
+    rdfs:label "Allow 权限规则（免手动审批）" ;
+    rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:provider_mantle a cc:ModelService ;
     rdfs:label "Mantle 上游提供商（Amazon Bedrock Mantle 端点）" ;
@@ -49330,13 +49406,6 @@ cc:proto_openai_chat_completions a cc:APISurface ;
         "https://cloud.tencent.com/document/product/1729/111007",
         "https://platform.kimi.com/docs/api/overview" .
 
-cc:sa_agent_definition a cc:Capability ;
-    rdfs:label "子代理定义（prompt/frontmatter 字段集）" ;
-    rdfs:comment "文件或 --agents JSON 定义子代理；字段 prompt/description/tools/disallowedTools/model/permissionMode/mcpServers/hooks/maxTurns/memory/isolation 等" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:sa_scope .
-
 cc:settings_project_local a cc:Capability ;
     rdfs:label "项目本地设置 .claude/settings.local.json" ;
     rdfs:comment "单项目个人覆盖；Claude Code 写入时不纳入 git；allow 规则免工作区信任步骤生效" ;
@@ -49451,6 +49520,13 @@ cc:product_gemini_cli a cc:CodingAgent ;
     cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
         "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:sa_agent_definition a cc:Capability ;
+    rdfs:label "子代理定义（prompt/frontmatter 字段集）" ;
+    rdfs:comment "文件或 --agents JSON 定义子代理；字段 prompt/description/tools/disallowedTools/model/permissionMode/mcpServers/hooks/maxTurns/memory/isolation 等" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:sa_scope .
 
 cc:tool_file_edit a cc:Capability ;
     rdfs:label "文件编辑工具 Edit / Write / NotebookEdit" ;
@@ -50105,13 +50181,6 @@ cc:claude_code_action a cc:CIIntegration ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
 
-cc:hook_pre_tool_use a cc:HookEvent ;
-    rdfs:label "PreToolUse" ;
-    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_agent_message .
-
 cc:tool_agent_message a cc:Capability ;
     rdfs:label "Agent / SendMessage / ListAgents" ;
     rdfs:comment "生成子代理或队友；跨代理/跨会话发消息；列出可通信代理。" ;
@@ -50221,6 +50290,13 @@ cc:feat_auto_mode_default_start a cc:PermissionMode ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_plan .
+
+cc:hook_pre_tool_use a cc:HookEvent ;
+    rdfs:label "PreToolUse" ;
+    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_agent_message .
 
 cc:tool_web_fetch a cc:Tool ;
     rdfs:label "WebFetch 网页内容抓取工具" ;
@@ -51652,6 +51728,14 @@ cc:ModelService a owl:Class ;
         cc:provider_opus55,
         cc:review_third_party_provider_requires_claude_org .
 
+cc:boundary_permission_sandbox a cc:SecurityBoundary ;
+    rdfs:label "权限与沙箱边界" ;
+    rdfs:comment "权限模式、审批闸门、Bash 沙箱、文件系统与网络隔离、工作目录边界。" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_network,
+        cc:doc_troubleshooting_sandbox_clipboard_command_boundary .
+
 cc:mcp_protocol a cc:Protocol ;
     rdfs:label "Model Context Protocol (MCP)" ;
     rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
@@ -51676,14 +51760,6 @@ cc:mcp_protocol a cc:Protocol ;
         cc:env_mcp_tool_idle_timeout ;
     cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
         "https://pypi.org/project/mcp/1.7.0/" .
-
-cc:boundary_permission_sandbox a cc:SecurityBoundary ;
-    rdfs:label "权限与沙箱边界" ;
-    rdfs:comment "权限模式、审批闸门、Bash 沙箱、文件系统与网络隔离、工作目录边界。" ;
-    cc:licenseStatus "boundary-or-capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_network,
-        cc:doc_troubleshooting_sandbox_clipboard_command_boundary .
 
 cc:Surface a owl:Class ;
     rdfs:label "Surface" ;
@@ -51865,9 +51941,12 @@ cc:HookEvent a owl:Class ;
         cc:doc_feature_hook_mcp_composition,
         cc:doc_hook_agent_based,
         cc:doc_hook_common_handler_fields,
+        cc:doc_hook_defer_tool_call_later_semantics,
         cc:doc_hook_determinism_vs_skill_interpretation,
         cc:doc_hook_io_exit_code_contract,
         cc:doc_hook_locations_settings_project_plugin_and_skill_scope,
+        cc:doc_hook_monitor_command_matcher,
+        cc:doc_hook_post_tool_use_classifier_context,
         cc:doc_hook_prompt_agent_handler_fields,
         cc:doc_hook_prompt_based,
         cc:doc_hook_timeout_budget,
@@ -52385,6 +52464,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_perm_bash_wrappers_strip,
         cc:doc_perm_mcp_allow_glob_prefix,
         cc:doc_perm_mcp_org_ask_connector_boundary,
+        cc:doc_perm_network_path_read_approval,
         cc:doc_perm_network_path_separate_check,
         cc:doc_perm_read_deny_image_directory_scope,
         cc:doc_perm_rule_precedence_specificity,
@@ -54068,6 +54148,7 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_config_hidden_whitespace_warning,
         cc:doc_mcp_config_scope_name_conflict_warning,
         cc:doc_mcp_declared_elicitation_form_url_modes,
+        cc:doc_mcp_desktop_config_import_cli,
         cc:doc_mcp_missing_env_var_warning,
         cc:doc_mcp_oauth_metadata_override,
         cc:doc_mcp_oauth_preconfigured_client,
@@ -54222,6 +54303,7 @@ cc:Capability a owl:Class ;
         cc:doc_subagent_frontmatter_skip_rules,
         cc:doc_subagent_mcp_servers_field,
         cc:doc_subagent_model_allowlist_fallback,
+        cc:doc_subagent_model_inherit_field,
         cc:doc_subagent_nested_model_inheritance,
         cc:doc_subagent_preload_skills,
         cc:doc_subagent_resume_slot_limit_boundary,
