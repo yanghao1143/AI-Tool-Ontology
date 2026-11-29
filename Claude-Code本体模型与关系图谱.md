@@ -4377,6 +4377,18 @@
 | env_skip_fast_mode_org_check | 模型与托管服务 | CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK 跳过 Fast Mode 组织检查 | configuration-documentation | 官方 changelog 2.1.329：修复带该变量启动的会话在 API 拒绝 Fast Mode 后每回合重复重发快速请求；拒绝结果保留并展示原因。边界：只记录 Fast Mode 拒绝后的行为，不改变组织策略、模型访问或回退速度。 |
 | env_use_gateway_regression | 模型与托管服务 | CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复 | configuration-documentation | 官方 changelog 2.1.329：修复 2.1.265 起影响 LLM 网关与代理部署的回归——该未公开环境变量此前仅在同时设置 ANTHROPIC_BASE_URL 与 ANTHROPIC_AUTH_TOKEN 时生效，修复后恢复既有网关判定。边界：记录网关配置行为回归，不收录内部网关路由实现；变量本身为未公开配置。 |
 | env_cert_store_trust | 安全与许可边界 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | configuration-documentation | 官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。 |
+| env_bash_maintain_project_working_dir | 核心能力 | CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关 | official-doc-derived | 前台 PowerShell/Bash 命令结束在工作目录之外时，默认重置回项目目录并在结果附 Shell cwd was reset；置 1 可关闭该重置行为。子代理会话从不继承工作目录变更；环境变量不跨命令持久。 |
+| env_powershell_respect_execution_policy | 核心能力 | CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关 | official-doc-derived | PowerShell 工具默认绕过脚本执行策略；该绕过不覆盖 MachinePolicy/UserPolicy 组策略。置 1 时改为遵循机器有效执行策略，企业策略仍然生效。 |
+| env_proxy_resolves_hosts | 核心能力 | CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关 | official-doc-derived | 代理后的 Watch/WebSocket 监听若报 could not resolve <host>，v2.1.319+ 置 1 让代理负责主机名解析；用于外部服务监听通道的网络边界排障。 |
+| env_mcp_server_name | 协议/标准 | CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量 | official-doc-derived | 官方 MCP 文档：服务器进程环境中收到的当前 MCP 服务器名称；与 CLAUDE_CODE_MCP_SERVER_URL 配对，区别于插件根目录 CLAUDE_PLUGIN_ROOT。 |
+| env_mcp_server_url | 协议/标准 | CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量 | official-doc-derived | 官方 MCP 文档：服务器进程环境中收到的当前 MCP 服务器端点 URL；与 CLAUDE_CODE_MCP_SERVER_NAME 配对，仅作用于被启动的服务器进程环境。 |
+| env_hook_effort_level | HookEvent | CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量 | official-doc-derived | Hook 脚本环境中 $CLAUDE_EFFORT 携带本次运行的 effort 级别；若级别在启动后变更，可能先显示即将运行的级别。与 hook_event_name、agent_id、agent_type 同属 Hook 输入环境。 |
+| env_auto_background_tasks | 核心能力 | CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关 | official-doc-derived | 非交互模式下 MCP 服务器调用等待结果时默认转入后台，避免一次性运行在结果到达前结束；置 1 为相关后台任务行为开关。等待开放中的 elicitation 对话框期间调用不被后台化。 |
+| sdk_impl_adk_kotlin | 协议 SDK 实现 | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | official-open-source-agent-framework-verify-repository | ADK Kotlin 实现面向 JVM（Android 另用 google-adk-kotlin-core-android 构件），通过 KSP 注解处理器生成代码，提供 LlmAgent、工具与会话编排等代理开发抽象；官方文档将 Kotlin 列为受支持语言之一。 |
+| surface_antigravity_app | Surface | Antigravity App (desktop command center) | official-product-surface-entry | Antigravity App 是独立桌面指挥中心，在项目内启动代理、跨多个工作区与 worktree 协作，并编排并行本地子代理；提供异步任务管理、定时任务（cron sidecars）与语音转写。 |
+| surface_antigravity_cli | Surface | Antigravity CLI (`agy` TUI terminal client) | official-product-surface-entry | Antigravity CLI 是键盘优先的终端用户界面（TUI）表面，命令为 `agy`；在本地 shell、远程云环境与 SSH 会话中运行同一套代理工作流，支持并行子代理管理、提示词快捷键与自定义键位；提供交互模式与非交互 print/headless 模式。 |
+| surface_antigravity_ide | Surface | Antigravity IDE (standalone AI-powered developer environment) | official-product-surface-entry | Antigravity IDE 是全功能 AI 驱动开发环境，内置紧密集成的编码代理、深度上下文感知，并接入 MCP 与技能；除独立 IDE 外，Antigravity 还提供 VS Code、JetBrains、Android Studio、Visual Studio、Zed、Xcode、Eclipse 等编辑器扩展表面。 |
+| sdk_impl_antigravity | 协议 SDK 实现 | Antigravity Python SDK (`google-antigravity`) | official-package-preview-verify-repository-license | Antigravity SDK 是程序化 Python 框架（`pip install google-antigravity`），在 Antigravity 运行时之上构建自定义代理：提供工具执行、上下文管理、声明式安全策略、生命周期钩子与程序化子代理派生；Agent 以异步上下文管理器管理完整生命周期，可切换 Vertex AI / Gemini Enterprise 连接。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13437,6 +13449,21 @@
 | CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK 跳过 Fast Mode 组织检查 | 集成 | Workflow agent model selection order and allowlist substitution | fast-mode rejection no repeat resend |
 | CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复 | 集成 | Workflow agent model selection order and allowlist substitution | gateway configuration regression fix |
 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 受边界约束 | 权限与沙箱边界 | TLS certificate trust boundary |
+| Bash Shell 命令执行工具 | 集成 | CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关 | official-doc |
+| PowerShell 原生命令工具 | 集成 | CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关 | official-doc |
+| WebSearch 网络搜索工具 | 依赖 | CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关 | official-doc |
+| CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment | 集成 | CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量 | official-doc |
+| CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment | 集成 | CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量 | official-doc |
+| Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | 集成 | CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量 | official-doc |
+| CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment | 集成 | CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关 | official-doc |
+| Google Agent Development Kit (ADK) | 实现 | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | ADK 框架由 Kotlin SDK 实现。 |
+| Google Antigravity (App / CLI / IDE / SDK) | exposes_surface | Antigravity App (desktop command center) | Antigravity 产品提供桌面 App 表面。 |
+| Google Antigravity (App / CLI / IDE / SDK) | exposes_surface | Antigravity CLI (`agy` TUI terminal client) | Antigravity 产品提供 CLI TUI 表面。 |
+| Google Antigravity (App / CLI / IDE / SDK) | exposes_surface | Antigravity IDE (standalone AI-powered developer environment) | Antigravity 产品提供独立 IDE 表面。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 实现 | Antigravity Python SDK (`google-antigravity`) | Antigravity 产品由 Python SDK 实现其程序化运行时。 |
+| Antigravity CLI (`agy` TUI terminal client) | 集成 | Antigravity App (desktop command center) | CLI 与桌面 App 共享同一代理底座与运行时。 |
+| Antigravity IDE (standalone AI-powered developer environment) | 集成 | Antigravity App (desktop command center) | IDE 与桌面 App 共享同一代理底座与运行时。 |
+| Antigravity Python SDK (`google-antigravity`) | 集成 | Vertex AI / Gemini Enterprise Agent Platform | SDK 可通过 Vertex AI / Gemini Enterprise 配置接入企业平台。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

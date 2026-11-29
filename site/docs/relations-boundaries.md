@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4363** 个实例、**9062** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4368** 个实例、**9070** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -382,6 +382,8 @@
 | sdk_impl_adk_typescript | ADK TypeScript SDK (`@google/adk`) | official-open-source-agent-framework-verify-repository | ADK TypeScript 实现通过 `npm install @google/adk` 安装，提供 LlmAgent 与工具、会话编排等代理开发能力，与 Python/Go/Java 实现共享同一套 ADK 抽象。 |
 | sdk_impl_adk_go | ADK Go SDK (`google.golang.org/adk`) | official-open-source-agent-framework-verify-repository | ADK Go 实现通过 `go get google.golang.org/adk` 引入，提供 llmagent、模型与工具绑定等代理开发抽象；官方文档列出 Go 为受支持语言之一。 |
 | sdk_impl_adk_java | ADK Java SDK (`com.google.adk:google-adk`) | official-open-source-agent-framework-verify-repository | ADK Java 实现以 Maven/Gradle 构件 `com.google.adk:google-adk` 引入，提供 LlmAgent Builder、工具与会话编排等代理开发抽象；官方文档列出 Java 为受支持语言之一。 |
+| sdk_impl_adk_kotlin | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | official-open-source-agent-framework-verify-repository | ADK Kotlin 实现面向 JVM（Android 另用 google-adk-kotlin-core-android 构件），通过 KSP 注解处理器生成代码，提供 LlmAgent、工具与会话编排等代理开发抽象；官方文档将 Kotlin 列为受支持语言之一。 |
+| sdk_impl_antigravity | Antigravity Python SDK (`google-antigravity`) | official-package-preview-verify-repository-license | Antigravity SDK 是程序化 Python 框架（`pip install google-antigravity`），在 Antigravity 运行时之上构建自定义代理：提供工具执行、上下文管理、声明式安全策略、生命周期钩子与程序化子代理派生；Agent 以异步上下文管理器管理完整生命周期，可切换 Vertex AI / Gemini Enterprise 连接。 |
 
 ## CI/自动化集成
 
@@ -3679,6 +3681,9 @@
 | entry_2_1_329_fullscreen_panel_question_cutoff_short_window_layout | Fullscreen panels and questions no longer cut off; short windows keep /help, history search and tasks-list rows and titles | official-changelog-derived | Official 2.1.329 changelog fix: panels and questions are no longer cut off at the prompt in fullscreen; in short windows the /help menu, history search, and background tasks list keep their rows or titles, and dialog tables no longer wrap improperly. Records a TUI/IDE layout visibility boundary, not a new runtime. |
 | entry_2_1_332_idle_prompt_normal_text_color | Idle prompts with nothing running or queued render in normal text color immediately instead of gray | official-changelog-derived | Official 2.1.332 changelog change: prompts sent while nothing is running or queued show in the normal text color right away instead of gray. Records the terminal prompt display boundary; theme color internals excluded. |
 | env_hide_cwd | CLAUDE_CODE_HIDE_CWD 启动标识隐藏工作目录 | configuration-documentation | 官方 changelog 2.1.329：隐藏启动 logo 中显示的工作目录。边界：仅控制启动界面展示，不改变会话工作目录、文件访问边界或权限规则。 |
+| surface_antigravity_app | Antigravity App (desktop command center) | official-product-surface-entry | Antigravity App 是独立桌面指挥中心，在项目内启动代理、跨多个工作区与 worktree 协作，并编排并行本地子代理；提供异步任务管理、定时任务（cron sidecars）与语音转写。 |
+| surface_antigravity_cli | Antigravity CLI (`agy` TUI terminal client) | official-product-surface-entry | Antigravity CLI 是键盘优先的终端用户界面（TUI）表面，命令为 `agy`；在本地 shell、远程云环境与 SSH 会话中运行同一套代理工作流，支持并行子代理管理、提示词快捷键与自定义键位；提供交互模式与非交互 print/headless 模式。 |
+| surface_antigravity_ide | Antigravity IDE (standalone AI-powered developer environment) | official-product-surface-entry | Antigravity IDE 是全功能 AI 驱动开发环境，内置紧密集成的编码代理、深度上下文感知，并接入 MCP 与技能；除独立 IDE 外，Antigravity 还提供 VS Code、JetBrains、Android Studio、Visual Studio、Zed、Xcode、Eclipse 等编辑器扩展表面。 |
 
 ## Tool
 
@@ -13054,6 +13059,14 @@
 | CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment | 集成 | CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量 | official-doc |
 | Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | 集成 | CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量 | official-doc |
 | CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment | 集成 | CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关 | official-doc |
+| Google Agent Development Kit (ADK) | 实现 | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | ADK 框架由 Kotlin SDK 实现。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露接入面 | Antigravity App (desktop command center) | Antigravity 产品提供桌面 App 表面。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露接入面 | Antigravity CLI (`agy` TUI terminal client) | Antigravity 产品提供 CLI TUI 表面。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露接入面 | Antigravity IDE (standalone AI-powered developer environment) | Antigravity 产品提供独立 IDE 表面。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 实现 | Antigravity Python SDK (`google-antigravity`) | Antigravity 产品由 Python SDK 实现其程序化运行时。 |
+| Antigravity CLI (`agy` TUI terminal client) | 集成 | Antigravity App (desktop command center) | CLI 与桌面 App 共享同一代理底座与运行时。 |
+| Antigravity IDE (standalone AI-powered developer environment) | 集成 | Antigravity App (desktop command center) | IDE 与桌面 App 共享同一代理底座与运行时。 |
+| Antigravity Python SDK (`google-antigravity`) | 集成 | Vertex AI / Gemini Enterprise Agent Platform | SDK 可通过 Vertex AI / Gemini Enterprise 配置接入企业平台。 |
 
 ## 边界规则
 
