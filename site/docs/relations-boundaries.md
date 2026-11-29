@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4594** 个实例、**9307** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4604** 个实例、**9327** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -402,6 +402,11 @@
 | sdk_impl_adk_java | ADK Java SDK (`com.google.adk:google-adk`) | official-open-source-agent-framework-verify-repository | ADK Java 实现以 Maven/Gradle 构件 `com.google.adk:google-adk` 引入，提供 LlmAgent Builder、工具与会话编排等代理开发抽象；官方文档列出 Java 为受支持语言之一。 |
 | sdk_impl_adk_kotlin | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | official-open-source-agent-framework-verify-repository | ADK Kotlin 实现面向 JVM（Android 另用 google-adk-kotlin-core-android 构件），通过 KSP 注解处理器生成代码，提供 LlmAgent、工具与会话编排等代理开发抽象；官方文档将 Kotlin 列为受支持语言之一。 |
 | sdk_impl_antigravity | Antigravity Python SDK (`google-antigravity`) | official-package-preview-verify-repository-license | Antigravity SDK 是程序化 Python 框架（`pip install google-antigravity`），在 Antigravity 运行时之上构建自定义代理：提供工具执行、上下文管理、声明式安全策略、生命周期钩子与程序化子代理派生；Agent 以异步上下文管理器管理完整生命周期，可切换 Vertex AI / Gemini Enterprise 连接。 |
+| sdk_impl_genai_python | Google GenAI Python SDK (`google-genai`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 Python Google GenAI SDK，`pip install google-genai`，`from google import genai`；Client 同时支持 Gemini Developer API 与 Gemini Enterprise Agent Platform（原 Vertex AI），提供 generateContent、chat、files、caches、Live、Interactions 与函数调用等模块；2025 年 5 月起 GA，为访问 Gemini API 的推荐库。 |
+| sdk_impl_genai_typescript | Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 TS/JS Google GenAI SDK，`npm install @google/genai`，通过 `GoogleGenAI` 类访问 models、caches、chats、files、live 与 interactions 子模块；支持 Gemini Developer API 与 Gemini Enterprise Agent Platform，含函数调用、状态化聊天与 MCP 实验性支持。 |
+| sdk_impl_genai_go | Google GenAI Go SDK (`google.golang.org/genai`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 Go Google GenAI SDK，`go get google.golang.org/genai`；提供 Client 与 interactions、models 等调用抽象，同时对接 Gemini Developer API 与 Gemini Enterprise Agent Platform，支持流式生成、函数调用与结构化输出。 |
+| sdk_impl_genai_java | Google GenAI Java SDK (`com.google.genai:google-genai`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 Java Google GenAI SDK，Maven 构件 `com.google.genai:google-genai`；`com.google.genai.Client` 支持 Gemini Developer API 与 Vertex / Enterprise Agent Platform，提供 interactions、models 与结构化请求构建器；Google 此前未提供旧版 Java 库，无需迁移。 |
+| sdk_impl_genai_csharp | Google GenAI .NET / C# SDK (`Google.GenAI`) | official-open-source-sdk-apache-2-0-verify-repository | 官方 .NET C# Google GenAI SDK，`dotnet add package Google.GenAI`；面向 net8.0 与 netstandard2.0，提供生成内容、图像、视频、嵌入、缓存与批处理，并实现 Microsoft.Extensions.AI 的 IChatClient 抽象；对接 Gemini Developer API 与 Enterprise Agent Platform。 |
 
 ## CI/自动化集成
 
@@ -2756,6 +2761,11 @@
 | repo_qwen25_github | QwenLM/Qwen2.5 Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5 承载 Qwen2.5 稠密开放权重语言模型系列（0.5B–72B）的官方 GitHub 仓库，含模型发布材料、示例与工具链；云端 Qwen2.5-Turbo / Qwen2.5-Plus 托管模型走 Model Studio，与开放权重分开建模。 |
 | repo_qwen25_coder_github | QwenLM/Qwen2.5-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Coder 是 Qwen2.5-Coder 代码专用开放权重模型系列的官方 GitHub 仓库，覆盖代码生成、代码推理与修复相关发布材料与示例；仓库制品与托管模型服务分开建模。 |
 | repo_qwen25_vl_github | QwenLM/Qwen2.5-VL Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-VL 是 Qwen2.5-VL 视觉多模态开放权重模型系列的官方 GitHub 仓库，承载图文/视频理解模型发布材料与示例；与本体中 Qwen-VL 开放权重家族条目关联，托管多模态模型走 Model Studio。 |
+| repo_genai_python | googleapis/python-genai (Google GenAI Python SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Python GenAI SDK 官方源码仓库，托管 Client、types、chat、files、caches、live 与 interactions 等模块实现及示例；对应 PyPI 包 google-genai。 |
+| repo_genai_js | googleapis/js-genai (Google GenAI TypeScript/JavaScript SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 TS/JS GenAI SDK 官方源码仓库，托管 GoogleGenAI 类、models/chats/files/live 等子模块与函数调用、MCP 实验性支持；对应 npm 包 @google/genai。 |
+| repo_genai_go | googleapis/go-genai (Google GenAI Go SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Go GenAI SDK 官方源码仓库；对应 go.dev 模块 google.golang.org/genai，提供 Client 与 interactions/models 等调用实现。 |
+| repo_genai_java | googleapis/java-genai (Google GenAI Java SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Java GenAI SDK 官方源码仓库；对应 Maven 构件 com.google.genai:google-genai，含 Client、请求构建器与示例代码。 |
+| repo_genai_dotnet | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 .NET GenAI SDK 官方源码仓库；对应 NuGet 包 Google.GenAI，含 IChatClient 适配与生成内容、媒体、嵌入、缓存、批处理实现。 |
 
 ## Channel
 
@@ -13530,6 +13540,26 @@
 | CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS | 集成 | CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限 | env-vars documentation |
 | CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE | 集成 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 | env-vars documentation |
 | CLAUDE_CODE_YOU_SHOULD_KNOW_DEBUG | 集成 | CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限 | env-vars documentation |
+| Google AI / Gemini | 提供 | Google GenAI Python SDK (`google-genai`) | Google 提供 GenAI Python SDK。 |
+| Google AI / Gemini | 提供 | Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | Google 提供 GenAI TypeScript/JavaScript SDK。 |
+| Google AI / Gemini | 提供 | Google GenAI Go SDK (`google.golang.org/genai`) | Google 提供 GenAI Go SDK。 |
+| Google AI / Gemini | 提供 | Google GenAI Java SDK (`com.google.genai:google-genai`) | Google 提供 GenAI Java SDK。 |
+| Google AI / Gemini | 提供 | Google GenAI .NET / C# SDK (`Google.GenAI`) | Google 提供 GenAI .NET/C# SDK。 |
+| Google GenAI Python SDK (`google-genai`) | 集成 | Google Gemini Model Service | Python SDK 对接 Gemini 模型服务。 |
+| Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | 集成 | Google Gemini Model Service | TS/JS SDK 对接 Gemini 模型服务。 |
+| Google GenAI Go SDK (`google.golang.org/genai`) | 集成 | Google Gemini Model Service | Go SDK 对接 Gemini 模型服务。 |
+| Google GenAI Java SDK (`com.google.genai:google-genai`) | 集成 | Google Gemini Model Service | Java SDK 对接 Gemini 模型服务。 |
+| Google GenAI .NET / C# SDK (`Google.GenAI`) | 集成 | Google Gemini Model Service | .NET SDK 对接 Gemini 模型服务。 |
+| Google GenAI Python SDK (`google-genai`) | 暴露接入面 | Gemini Interactions API | Python SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | 暴露接入面 | Gemini Interactions API | TS/JS SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI Go SDK (`google.golang.org/genai`) | 暴露接入面 | Gemini Interactions API | Go SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI Java SDK (`com.google.genai:google-genai`) | 暴露接入面 | Gemini Interactions API | Java SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI .NET / C# SDK (`Google.GenAI`) | 暴露接入面 | Gemini Interactions API | .NET SDK 提供 Interactions API 客户端入口。 |
+| Google GenAI Python SDK (`google-genai`) | 捆绑 | googleapis/python-genai (Google GenAI Python SDK source repository) | Python SDK 附带官方源码仓库。 |
+| Google GenAI TypeScript / JavaScript SDK (`@google/genai`) | 捆绑 | googleapis/js-genai (Google GenAI TypeScript/JavaScript SDK source repository) | TS/JS SDK 附带官方源码仓库。 |
+| Google GenAI Go SDK (`google.golang.org/genai`) | 捆绑 | googleapis/go-genai (Google GenAI Go SDK source repository) | Go SDK 附带官方源码仓库。 |
+| Google GenAI Java SDK (`com.google.genai:google-genai`) | 捆绑 | googleapis/java-genai (Google GenAI Java SDK source repository) | Java SDK 附带官方源码仓库。 |
+| Google GenAI .NET / C# SDK (`Google.GenAI`) | 捆绑 | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | .NET SDK 附带官方源码仓库。 |
 
 ## 边界规则
 
