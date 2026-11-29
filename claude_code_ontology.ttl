@@ -25662,6 +25662,21 @@
     rdfs:comment "官方 Hooks 文档：shell-form 插件 Hook 命令引用 `${user_config.*}` 会报错而不做替换；应通过 `$CLAUDE_PLUGIN_OPTION_<KEY>` 读取选项值，例如 `webhook_url` 对应 `$CLAUDE_PLUGIN_OPTION_WEBHOOK_URL`，或把参数放入 `args` 切换为 exec form。边界：只记录选项传递约定与命令形态区分，不收录插件源码、密钥值或 Hook 内部授权判定；v2.1.207 之前旧客户端曾做 `${user_config.*}` 替换。" ;
     :licenseStatus "configuration-documentation" .
 
+:doc_headless_stream_output_drain_cap a :Capability ;
+    rdfs:label "Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds" ;
+    rdfs:comment "stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_headless_structured_output_field_presence_boundary a :AgentSDK ;
+    rdfs:label "Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence" ;
+    rdfs:comment "--output-format json 配合 --json-schema 返回结构化结果；若运行结束未产生有效结构化输出（例如请求被拒绝），响应不包含 structured_output 字段，脚本使用前必须先检查字段是否存在。边界：JSON Schema format 关键字仅作为标注接受，不做客户端强制校验；该规则描述响应载荷形态，不等同于服务端模型保证。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_headless_unreadable_stdin_fallback_warning a :PermissionBoundary ;
+    rdfs:label "Unreadable stdin: warning printed to stderr and run continues with the command-line prompt" ;
+    rdfs:comment "启动进程断开导致 stdin 不可读时，Claude Code 向 stderr 打印警告，并继续使用命令行提示运行。边界：与管道 stdin 10MB 容量上限是两条独立输入规则；该兜底行为不改变无人值守权限提示与后台任务等待规则。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -56810,3 +56825,36 @@
 
 :doc_plugin_hook_shell_form_option_env_mapping :integrates_with :plugin_bundle ;
     :relationNote "官方 Hooks 文档：插件 Hook shell-form 用户配置选项经 CLAUDE_PLUGIN_OPTION_<KEY> 环境变量传入" .
+
+:doc_headless_stream_output_drain_cap :integrates_with :doc_headless_subagent_stream_parent_tool_use_id ;
+    :relationNote "流消息归属上下文" .
+
+:doc_headless_stream_output_drain_cap :integrates_with :session_script_json ;
+    :relationNote "脚本 JSON / stream-json 会话接口" .
+
+:doc_headless_stream_output_drain_cap :constrained_by :doc_headless_background_wait_exit ;
+    :relationNote "退出阶段后台工作等待边界" .
+
+:doc_headless_structured_output_field_presence_boundary :integrates_with :sdk_structured_output ;
+    :relationNote "SDK 结构化输出接口" .
+
+:doc_headless_structured_output_field_presence_boundary :integrates_with :flag_json_schema ;
+    :relationNote "--json-schema 结构化输出 Schema" .
+
+:doc_headless_structured_output_field_presence_boundary :integrates_with :session_script_json ;
+    :relationNote "脚本 JSON / stream-json 会话接口" .
+
+:doc_headless_unreadable_stdin_fallback_warning :constrained_by :doc_headless_stdin_10mb_cap ;
+    :relationNote "管道 stdin 10MB 容量上限" .
+
+:doc_headless_unreadable_stdin_fallback_warning :integrates_with :doc_headless_background_work_after_stdin_close ;
+    :relationNote "stdin 关闭后的后台工作等待" .
+
+:class:Capability :instance_of :doc_headless_stream_output_drain_cap ;
+    :relationNote "" .
+
+:class:AgentSDK :instance_of :doc_headless_structured_output_field_presence_boundary ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :doc_headless_unreadable_stdin_fallback_warning ;
+    :relationNote "" .

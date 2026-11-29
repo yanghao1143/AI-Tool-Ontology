@@ -5145,6 +5145,9 @@
 | doc_cloud_cli_followup_queue_no_reply | Channel | CLI cloud follow-up queues a message and exits without waiting for the reply | official-public-docs-derived | Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument. |
 | doc_cloud_expired_vm_restoration_boundary | Session | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | official-public-docs-derived | Official cloud documentation: after inactivity the VM is reclaimed; reopening provisions a fresh VM. Conversation history and tracking of MCP tasks still running on a connector are restored. Other stopped background work is not restored: shell commands, resumable subagents, session-scoped scheduled tasks and a /loop waiting for its next iteration must be rerun or rescheduled. |
 | doc_plugin_hook_shell_form_option_env_mapping | Plugin | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） | configuration-documentation | 官方 Hooks 文档：shell-form 插件 Hook 命令引用 `${user_config.*}` 会报错而不做替换；应通过 `$CLAUDE_PLUGIN_OPTION_<KEY>` 读取选项值，例如 `webhook_url` 对应 `$CLAUDE_PLUGIN_OPTION_WEBHOOK_URL`，或把参数放入 `args` 切换为 exec form。边界：只记录选项传递约定与命令形态区分，不收录插件源码、密钥值或 Hook 内部授权判定；v2.1.207 之前旧客户端曾做 `${user_config.*}` 替换。 |
+| doc_headless_stream_output_drain_cap | 核心能力 | Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | official-public-docs-derived | stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。 |
+| doc_headless_structured_output_field_presence_boundary | 代理 SDK | Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | official-public-docs-derived | --output-format json 配合 --json-schema 返回结构化结果；若运行结束未产生有效结构化输出（例如请求被拒绝），响应不包含 structured_output 字段，脚本使用前必须先检查字段是否存在。边界：JSON Schema format 关键字仅作为标注接受，不做客户端强制校验；该规则描述响应载荷形态，不等同于服务端模型保证。 |
+| doc_headless_unreadable_stdin_fallback_warning | PermissionBoundary | Unreadable stdin: warning printed to stderr and run continues with the command-line prompt | official-public-docs-derived | 启动进程断开导致 stdin 不可读时，Claude Code 向 stderr 打印警告，并继续使用命令行提示运行。边界：与管道 stdin 10MB 容量上限是两条独立输入规则；该兜底行为不改变无人值守权限提示与后台任务等待规则。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15533,6 +15536,17 @@
 | class:Session | instance_of | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | Phase 35 round 180 verified official documentation instance. |
 | class:Plugin | instance_of | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） |  |
 | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） | 集成 | 插件打包单元 | 官方 Hooks 文档：插件 Hook shell-form 用户配置选项经 CLAUDE_PLUGIN_OPTION_<KEY> 环境变量传入 |
+| Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | 集成 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership | 流消息归属上下文 |
+| Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 脚本 JSON / stream-json 会话接口 |
+| Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | 受边界约束 | claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups | 退出阶段后台工作等待边界 |
+| Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | 集成 | SDK 结构化输出接口 | SDK 结构化输出接口 |
+| Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | 集成 | --json-schema 结构化输出 JSON Schema | --json-schema 结构化输出 Schema |
+| Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 脚本 JSON / stream-json 会话接口 |
+| Unreadable stdin: warning printed to stderr and run continues with the command-line prompt | 受边界约束 | Headless piped stdin 10 MB input cap and non-zero failure status | 管道 stdin 10MB 容量上限 |
+| Unreadable stdin: warning printed to stderr and run continues with the command-line prompt | 集成 | 回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出 | stdin 关闭后的后台工作等待 |
+| class:Capability | instance_of | Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds |  |
+| class:AgentSDK | instance_of | Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence |  |
+| class:PermissionBoundary | instance_of | Unreadable stdin: warning printed to stderr and run continues with the command-line prompt |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

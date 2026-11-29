@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5124** 个实例、**10383** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5127** 个实例、**10394** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -317,6 +317,7 @@
 | doc_sdk_ts_model_info | ModelInfo：supportedModels() 返回的模型展示描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：ModelInfo 是 supportedModels() 返回的模型展示描述记录，出现在初始化响应的 models 数组中，用于宿主展示可用模型及其公开标识信息。条目只记录公开描述记录的用途与位置，不收录模型内部算法、训练数据或未发布代号。 |
 | doc_sdk_ts_account_info | AccountInfo：accountInfo() 返回的账号描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：AccountInfo 由 accountInfo() 查询返回，并出现在初始化响应的 account 字段中，承载宿主会话可见的公开账号描述信息。条目只记录公开类型记录与挂载位置，不收录订阅权益内部结构、凭证值或会话私有令牌。 |
 | doc_sdk_ts_slash_command | SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：SlashCommand 是 supportedCommands() 返回的斜杠命令描述记录，出现在初始化响应的 commands 数组中，用于宿主展示会话可用命令。条目只记录公开命令描述记录的用途与位置，不收录命令脚本内部实现。 |
+| doc_headless_structured_output_field_presence_boundary | Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | official-public-docs-derived | --output-format json 配合 --json-schema 返回结构化结果；若运行结束未产生有效结构化输出（例如请求被拒绝），响应不包含 structured_output 字段，脚本使用前必须先检查字段是否存在。边界：JSON Schema format 关键字仅作为标注接受，不做客户端强制校验；该规则描述响应载荷形态，不等同于服务端模型保证。 |
 
 ## 模型 Client SDK
 
@@ -2523,6 +2524,7 @@
 | cap_openai_sandbox_workspace_manifest | Sandbox Agent · 工作区清单、权限与隔离能力 | open-source-sdk-documented-capability | SandboxAgent 在普通代理之上附带 default_manifest、base_instructions、capabilities 与 run_as；沙箱概念模型包含 Manifest、Permissions、SnapshotSpec、Workspace entries 以及 Filesystem、Shell、Memory、Skills、Compaction 等受限能力，配合 Unix 本地与 Docker 沙箱客户端隔离工作区运行。 |
 | doc_cloud_plugin_suggestion_account_scope | Cloud plugin suggestion Add: account-scoped install persists after the session | official-public-docs-derived | Official claude-code-on-web: a conversation suggestion card offers plugins with an Add button. Adding the plugin turns it on for the claude.ai account and remains on after the session; Manage opens the plugin's claude.ai page where it can be removed. This entry records account install scope only, not plugin internals. |
 | doc_cloud_diff_raw_git_blob_textconv_boundary | Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply | official-public-docs-derived | Official cloud documentation: the Changes/diff view compares session changes with the base branch or another selected branch. Diffs come from raw git blob content, so repository diff drivers and textconv filters are not applied. A missing file may omit formatter or command changes before or after push; asking Claude to commit and push restores the missing change to the list. |
+| doc_headless_stream_output_drain_cap | Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | official-public-docs-derived | stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。 |
 
 ## 安全与许可边界
 
@@ -15070,6 +15072,17 @@
 | class:Session | 归类为 | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | Phase 35 round 180 verified official documentation instance. |
 | class:Plugin | 归类为 | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） |  |
 | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） | 集成 | 插件打包单元 | 官方 Hooks 文档：插件 Hook shell-form 用户配置选项经 CLAUDE_PLUGIN_OPTION_<KEY> 环境变量传入 |
+| Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | 集成 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership | 流消息归属上下文 |
+| Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 脚本 JSON / stream-json 会话接口 |
+| Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds | 受边界约束 | claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups | 退出阶段后台工作等待边界 |
+| Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | 集成 | SDK 结构化输出接口 | SDK 结构化输出接口 |
+| Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | 集成 | --json-schema 结构化输出 JSON Schema | --json-schema 结构化输出 Schema |
+| Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | 集成 | 脚本结构化会话接口 -p JSON / stream-json | 脚本 JSON / stream-json 会话接口 |
+| Unreadable stdin: warning printed to stderr and run continues with the command-line prompt | 受边界约束 | Headless piped stdin 10 MB input cap and non-zero failure status | 管道 stdin 10MB 容量上限 |
+| Unreadable stdin: warning printed to stderr and run continues with the command-line prompt | 集成 | 回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出 | stdin 关闭后的后台工作等待 |
+| class:Capability | 归类为 | Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds |  |
+| class:AgentSDK | 归类为 | Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence |  |
+| class:PermissionBoundary | 归类为 | Unreadable stdin: warning printed to stderr and run continues with the command-line prompt |  |
 
 ## 边界规则
 

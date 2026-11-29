@@ -71763,6 +71763,51 @@
         ],
         "boundary_note": "公开配置约定；不包含插件内部源码、未公开算法、密钥常量或绕过步骤。"
       }
+    },
+    {
+      "id": "doc_headless_stream_output_drain_cap",
+      "class": "Capability",
+      "label": "Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds",
+      "license_status": "official-public-docs-derived",
+      "summary": "stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。",
+      "sources": [
+        "https://code.claude.com/docs/en/headless"
+      ],
+      "attributes": {
+        "drain_cap_seconds": 30,
+        "output_format": "stream-json"
+      },
+      "permissions": "非交互脚本运行；不涉及额外权限授予。"
+    },
+    {
+      "id": "doc_headless_structured_output_field_presence_boundary",
+      "class": "AgentSDK",
+      "label": "Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence",
+      "license_status": "official-public-docs-derived",
+      "summary": "--output-format json 配合 --json-schema 返回结构化结果；若运行结束未产生有效结构化输出（例如请求被拒绝），响应不包含 structured_output 字段，脚本使用前必须先检查字段是否存在。边界：JSON Schema format 关键字仅作为标注接受，不做客户端强制校验；该规则描述响应载荷形态，不等同于服务端模型保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/headless"
+      ],
+      "attributes": {
+        "field": "structured_output",
+        "check_before_use": true
+      },
+      "permissions": "脚本消费结构化响应；不授予文件或网络访问权限。"
+    },
+    {
+      "id": "doc_headless_unreadable_stdin_fallback_warning",
+      "class": "PermissionBoundary",
+      "label": "Unreadable stdin: warning printed to stderr and run continues with the command-line prompt",
+      "license_status": "official-public-docs-derived",
+      "summary": "启动进程断开导致 stdin 不可读时，Claude Code 向 stderr 打印警告，并继续使用命令行提示运行。边界：与管道 stdin 10MB 容量上限是两条独立输入规则；该兜底行为不改变无人值守权限提示与后台任务等待规则。",
+      "sources": [
+        "https://code.claude.com/docs/en/headless"
+      ],
+      "attributes": {
+        "fallback": "command-line prompt",
+        "warning_stream": "stderr"
+      },
+      "permissions": "输入通道边界；不放宽文件系统或命令执行权限。"
     }
   ],
   "relations": [
@@ -165224,6 +165269,105 @@
       "target_id": "plugin_bundle",
       "target_label": "插件打包单元",
       "channel_or_note": "官方 Hooks 文档：插件 Hook shell-form 用户配置选项经 CLAUDE_PLUGIN_OPTION_<KEY> 环境变量传入"
+    },
+    {
+      "source_id": "doc_headless_stream_output_drain_cap",
+      "source_label": "Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_headless_subagent_stream_parent_tool_use_id",
+      "target_label": "Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership",
+      "channel_or_note": "流消息归属上下文"
+    },
+    {
+      "source_id": "doc_headless_stream_output_drain_cap",
+      "source_label": "Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_script_json",
+      "target_label": "脚本结构化会话接口 -p JSON / stream-json",
+      "channel_or_note": "脚本 JSON / stream-json 会话接口"
+    },
+    {
+      "source_id": "doc_headless_stream_output_drain_cap",
+      "source_label": "Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_headless_background_wait_exit",
+      "target_label": "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups",
+      "channel_or_note": "退出阶段后台工作等待边界"
+    },
+    {
+      "source_id": "doc_headless_structured_output_field_presence_boundary",
+      "source_label": "Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_structured_output",
+      "target_label": "SDK 结构化输出接口",
+      "channel_or_note": "SDK 结构化输出接口"
+    },
+    {
+      "source_id": "doc_headless_structured_output_field_presence_boundary",
+      "source_label": "Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "flag_json_schema",
+      "target_label": "--json-schema 结构化输出 JSON Schema",
+      "channel_or_note": "--json-schema 结构化输出 Schema"
+    },
+    {
+      "source_id": "doc_headless_structured_output_field_presence_boundary",
+      "source_label": "Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_script_json",
+      "target_label": "脚本结构化会话接口 -p JSON / stream-json",
+      "channel_or_note": "脚本 JSON / stream-json 会话接口"
+    },
+    {
+      "source_id": "doc_headless_unreadable_stdin_fallback_warning",
+      "source_label": "Unreadable stdin: warning printed to stderr and run continues with the command-line prompt",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_headless_stdin_10mb_cap",
+      "target_label": "Headless piped stdin 10 MB input cap and non-zero failure status",
+      "channel_or_note": "管道 stdin 10MB 容量上限"
+    },
+    {
+      "source_id": "doc_headless_unreadable_stdin_fallback_warning",
+      "source_label": "Unreadable stdin: warning printed to stderr and run continues with the command-line prompt",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_headless_background_work_after_stdin_close",
+      "target_label": "回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出",
+      "channel_or_note": "stdin 关闭后的后台工作等待"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_headless_stream_output_drain_cap",
+      "target_label": "Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_headless_structured_output_field_presence_boundary",
+      "target_label": "Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_headless_unreadable_stdin_fallback_warning",
+      "target_label": "Unreadable stdin: warning printed to stderr and run continues with the command-line prompt",
+      "channel_or_note": ""
     }
   ],
   "boundaries": [

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5124</strong> 个实例、<strong>10383</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5127</strong> 个实例、<strong>10394</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -2908,6 +2908,12 @@
 <td>SlashCommand：supportedCommands() 返回的斜杠命令描述记录</td>
 <td>official-doc-derived</td>
 <td>官方 TypeScript SDK 参考：SlashCommand 是 supportedCommands() 返回的斜杠命令描述记录，出现在初始化响应的 commands 数组中，用于宿主展示会话可用命令。条目只记录公开命令描述记录的用途与位置，不收录命令脚本内部实现。</td>
+</tr>
+<tr>
+<td>doc_headless_structured_output_field_presence_boundary</td>
+<td>Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence</td>
+<td>official-public-docs-derived</td>
+<td>--output-format json 配合 --json-schema 返回结构化结果；若运行结束未产生有效结构化输出（例如请求被拒绝），响应不包含 structured_output 字段，脚本使用前必须先检查字段是否存在。边界：JSON Schema format 关键字仅作为标注接受，不做客户端强制校验；该规则描述响应载荷形态，不等同于服务端模型保证。</td>
 </tr>
 </tbody>
 </table>
@@ -16059,6 +16065,12 @@
 <td>Cloud diff view computes raw git blobs; diff drivers and textconv filters do not apply</td>
 <td>official-public-docs-derived</td>
 <td>Official cloud documentation: the Changes/diff view compares session changes with the base branch or another selected branch. Diffs come from raw git blob content, so repository diff drivers and textconv filters are not applied. A missing file may omit formatter or command changes before or after push; asking Claude to commit and push restores the missing change to the list.</td>
+</tr>
+<tr>
+<td>doc_headless_stream_output_drain_cap</td>
+<td>Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds</td>
+<td>official-public-docs-derived</td>
+<td>stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。</td>
 </tr>
 </tbody>
 </table>
@@ -91120,6 +91132,72 @@
 <td>集成</td>
 <td>插件打包单元</td>
 <td>官方 Hooks 文档：插件 Hook shell-form 用户配置选项经 CLAUDE_PLUGIN_OPTION_<KEY> 环境变量传入</td>
+</tr>
+<tr>
+<td>Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds</td>
+<td>集成</td>
+<td>Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership</td>
+<td>流消息归属上下文</td>
+</tr>
+<tr>
+<td>Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds</td>
+<td>集成</td>
+<td>脚本结构化会话接口 -p JSON / stream-json</td>
+<td>脚本 JSON / stream-json 会话接口</td>
+</tr>
+<tr>
+<td>Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds</td>
+<td>受边界约束</td>
+<td>claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups</td>
+<td>退出阶段后台工作等待边界</td>
+</tr>
+<tr>
+<td>Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence</td>
+<td>集成</td>
+<td>SDK 结构化输出接口</td>
+<td>SDK 结构化输出接口</td>
+</tr>
+<tr>
+<td>Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence</td>
+<td>集成</td>
+<td>--json-schema 结构化输出 JSON Schema</td>
+<td>--json-schema 结构化输出 Schema</td>
+</tr>
+<tr>
+<td>Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence</td>
+<td>集成</td>
+<td>脚本结构化会话接口 -p JSON / stream-json</td>
+<td>脚本 JSON / stream-json 会话接口</td>
+</tr>
+<tr>
+<td>Unreadable stdin: warning printed to stderr and run continues with the command-line prompt</td>
+<td>受边界约束</td>
+<td>Headless piped stdin 10 MB input cap and non-zero failure status</td>
+<td>管道 stdin 10MB 容量上限</td>
+</tr>
+<tr>
+<td>Unreadable stdin: warning printed to stderr and run continues with the command-line prompt</td>
+<td>集成</td>
+<td>回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出</td>
+<td>stdin 关闭后的后台工作等待</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds</td>
+<td></td>
+</tr>
+<tr>
+<td>class:AgentSDK</td>
+<td>归类为</td>
+<td>Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence</td>
+<td></td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Unreadable stdin: warning printed to stderr and run continues with the command-line prompt</td>
+<td></td>
 </tr>
 </tbody>
 </table>

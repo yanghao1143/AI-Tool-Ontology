@@ -4660,15 +4660,6 @@ cc:doc_headless_background_wait_ceiling a cc:Session ;
     cc:rel_integrates_with cc:doc_headless_bare_mode ;
     cc:source "https://code.claude.com/docs/en/headless" .
 
-cc:doc_headless_background_work_after_stdin_close a cc:Capability ;
-    rdfs:label "回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出" ;
-    rdfs:comment "回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出" ;
-    cc:attribute_channel_or_note "退出后后台工作等待边界" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:doc_headless_bare_mode ;
-    cc:source "https://code.claude.com/docs/en/headless.md" .
-
 cc:doc_headless_deleted_working_directory a cc:Session ;
     rdfs:label "Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored" ;
     rdfs:comment "Official headless docs: if the working directory of a claude -p or Agent SDK session is deleted mid-session, the session keeps running. When a turn starts while the directory is missing, a warning appears in stream-json output; shell commands fail until the directory exists again." ;
@@ -4764,15 +4755,6 @@ cc:doc_headless_sigterm_exit_143_turn_state a cc:Capability ;
     cc:rel_depends_on cc:doc_headless_bare_mode ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
 
-cc:doc_headless_stdin_10mb_cap a cc:PermissionBoundary ;
-    rdfs:label "Headless piped stdin 10 MB input cap and non-zero failure status" ;
-    rdfs:comment "非交互模式读取管道 stdin，输入超过 10MB 会报错并以非零状态退出；更大输入应写入文件并在提示中引用路径；运行失败时进程退出码非零，脚本可据此分支处理。" ;
-    cc:attribute_stdin_cap_mb "10" ;
-    cc:licenseStatus "official-documentation-visible-source" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_headless_sigterm_exit ;
-    cc:source "https://code.claude.com/docs/en/headless" .
-
 cc:doc_headless_stdin_pipe_and_script_reviewer a cc:Skill ;
     rdfs:label "Non-interactive stdin pipe feeds diff or log to claude -p; wrapper script acts as project linter or reviewer" ;
     rdfs:comment "Official headless documentation: a non-interactive call reads stdin, so a build log or diff can be piped in and the response redirected out; a package script can wrap claude -p as a project-specific typo linter or reviewer. Piping the diff means the reviewer does not need Bash permission to read it; this entry records the documented script boundary, not a general permission bypass." ;
@@ -4783,6 +4765,34 @@ cc:doc_headless_stdin_pipe_and_script_reviewer a cc:Skill ;
     cc:rel_integrates_with cc:wf_pipe_noninteractive ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
 
+cc:doc_headless_stream_output_drain_cap a cc:Capability ;
+    rdfs:label "Headless stream output drain cap: slow consumer waits for queued output before exit, capped at 30 seconds" ;
+    rdfs:comment "stream-json 输出消费者读取较慢时，claude -p 退出前等待排队输出排空；等待时长随排队规模伸缩，上限 30 秒。边界：只约束退出前的本地输出排空，不等待服务端 MCP 后台任务，也不改变后台命令/子代理/Workflow/Monitor/loop 唤醒的退出等待规则。" ;
+    cc:attribute_drain_cap_seconds "30" ;
+    cc:attribute_output_format "stream-json" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "退出阶段后台工作等待边界" ;
+    cc:note_integrates_with "流消息归属上下文",
+        "脚本 JSON / stream-json 会话接口" ;
+    cc:rel_constrained_by cc:doc_headless_background_wait_exit ;
+    cc:rel_integrates_with cc:doc_headless_subagent_stream_parent_tool_use_id,
+        cc:session_script_json ;
+    cc:source "https://code.claude.com/docs/en/headless" .
+
+cc:doc_headless_structured_output_field_presence_boundary a cc:AgentSDK ;
+    rdfs:label "Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence" ;
+    rdfs:comment "--output-format json 配合 --json-schema 返回结构化结果；若运行结束未产生有效结构化输出（例如请求被拒绝），响应不包含 structured_output 字段，脚本使用前必须先检查字段是否存在。边界：JSON Schema format 关键字仅作为标注接受，不做客户端强制校验；该规则描述响应载荷形态，不等同于服务端模型保证。" ;
+    cc:attribute_check_before_use "True" ;
+    cc:attribute_field "structured_output" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "--json-schema 结构化输出 Schema",
+        "SDK 结构化输出接口",
+        "脚本 JSON / stream-json 会话接口" ;
+    cc:rel_integrates_with cc:flag_json_schema,
+        cc:sdk_structured_output,
+        cc:session_script_json ;
+    cc:source "https://code.claude.com/docs/en/headless" .
+
 cc:doc_headless_system_init_event_session_metadata a cc:Capability ;
     rdfs:label "system/init 事件报告模型、工具、MCP 服务器与已加载插件等会话元数据；除非启动被延迟，否则为流中首个事件" ;
     rdfs:comment "system/init 事件报告模型、工具、MCP 服务器与已加载插件等会话元数据；除非启动被延迟，否则为流中首个事件" ;
@@ -4791,6 +4801,18 @@ cc:doc_headless_system_init_event_session_metadata a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
+
+cc:doc_headless_unreadable_stdin_fallback_warning a cc:PermissionBoundary ;
+    rdfs:label "Unreadable stdin: warning printed to stderr and run continues with the command-line prompt" ;
+    rdfs:comment "启动进程断开导致 stdin 不可读时，Claude Code 向 stderr 打印警告，并继续使用命令行提示运行。边界：与管道 stdin 10MB 容量上限是两条独立输入规则；该兜底行为不改变无人值守权限提示与后台任务等待规则。" ;
+    cc:attribute_fallback "command-line prompt" ;
+    cc:attribute_warning_stream "stderr" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "管道 stdin 10MB 容量上限" ;
+    cc:note_integrates_with "stdin 关闭后的后台工作等待" ;
+    cc:rel_constrained_by cc:doc_headless_stdin_10mb_cap ;
+    cc:rel_integrates_with cc:doc_headless_background_work_after_stdin_close ;
+    cc:source "https://code.claude.com/docs/en/headless" .
 
 cc:doc_hipaa_anthropic_credential_subprocess_boundary a cc:SecurityBoundary ;
     rdfs:label "HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained" ;
@@ -29143,13 +29165,6 @@ cc:flag_exec a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
-cc:flag_json_schema a cc:Tool ;
-    rdfs:label "--json-schema 结构化输出 JSON Schema" ;
-    rdfs:comment "为 print 模式结构化输出指定 JSON Schema；非法 schema 退出报错；format 关键字作为标注接受，不做客户端校验" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:agent_sdk_typescript .
-
 cc:flag_max_budget a cc:Tool ;
     rdfs:label "--max-budget-usd 花费上限（美元）" ;
     rdfs:comment "print 模式 API 估算花费达到上限即停止；子代理花费计入上限；可能略超上限需留余量；恢复既有会话的历史总额不计入；v2.1.217 起强制执行停止后台子代理" ;
@@ -31117,14 +31132,6 @@ cc:sdk_genai_typescript a cc:ClientSDK ;
     cc:note_depends_on "TypeScript GenAI SDK 调用 Gemini 模型服务。" ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/libraries?hl=zh-cn" .
-
-cc:sdk_structured_output a cc:AgentSDK ;
-    rdfs:label "SDK 结构化输出接口" ;
-    rdfs:comment "代理结果以结构化形式返回应用；对应 Get structured output from agents 章节" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime,
-        cc:session_script_json .
 
 cc:sdk_third_party_claude_login_terms_boundary a cc:SecurityBoundary ;
     rdfs:label "Agent SDK 第三方产品不得默认提供 claude.ai 登录或速率限制条款" ;
@@ -36664,16 +36671,23 @@ cc:doc_headless_api_retry_system_event a cc:AgentSDK ;
     cc:rel_integrates_with cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/headless" .
 
-cc:doc_headless_background_wait_exit a cc:Session ;
-    rdfs:label "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups" ;
-    rdfs:comment "Official headless docs: after the turn finishes and stdin closes, a -p run can remain open for background commands, background subagents/workflows, Monitor watches and pending /loop wakeups. Unless a started background command still runs, Claude Code stops remaining work after a default 10-minute continuous idle wait and drops the partial result; CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS changes the ceiling, with 0 disabling it. MCP backgrounded tasks/calls are not waited on." ;
-    cc:attribute_ceiling_variable "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS" ;
-    cc:attribute_default_idle_wait_minutes "10" ;
-    cc:attribute_waits_for "['background commands', 'background subagents and workflows', 'Monitor watches', 'pending loop wakeups']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_headless_bare_mode ;
+cc:doc_headless_background_work_after_stdin_close a cc:Capability ;
+    rdfs:label "回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出" ;
+    rdfs:comment "回合结束且 stdin 关闭后，claude -p 可保持打开等待后台任务；后台命令未结束前进程不退出" ;
+    cc:attribute_channel_or_note "退出后后台工作等待边界" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:doc_headless_bare_mode ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
+
+cc:doc_headless_stdin_10mb_cap a cc:PermissionBoundary ;
+    rdfs:label "Headless piped stdin 10 MB input cap and non-zero failure status" ;
+    rdfs:comment "非交互模式读取管道 stdin，输入超过 10MB 会报错并以非零状态退出；更大输入应写入文件并在提示中引用路径；运行失败时进程退出码非零，脚本可据此分支处理。" ;
+    cc:attribute_stdin_cap_mb "10" ;
+    cc:licenseStatus "official-documentation-visible-source" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_headless_sigterm_exit ;
+    cc:source "https://code.claude.com/docs/en/headless" .
 
 cc:doc_hook_locations_settings_project_plugin_and_skill_scope a cc:HookEvent ;
     rdfs:label "Hook configuration locations span settings files, plugins and skill/subagent frontmatter" ;
@@ -41007,6 +41021,13 @@ cc:flag_forward_subagent_text a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sa_general .
 
+cc:flag_json_schema a cc:Tool ;
+    rdfs:label "--json-schema 结构化输出 JSON Schema" ;
+    rdfs:comment "为 print 模式结构化输出指定 JSON Schema；非法 schema 退出报错；format 关键字作为标注接受，不做客户端校验" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:agent_sdk_typescript .
+
 cc:flag_maintenance a cc:Tool ;
     rdfs:label "--maintenance 启动前维护 Hooks 运行" ;
     rdfs:comment "print 模式下在会话前以 maintenance matcher 运行 Setup Hooks" ;
@@ -43071,6 +43092,14 @@ cc:sdk_quickstart_runtime_prerequisites a cc:AgentSDK ;
     cc:rel_integrates_with cc:agent_sdk_python ;
     cc:source "https://code.claude.com/docs/en/quickstart.md" .
 
+cc:sdk_structured_output a cc:AgentSDK ;
+    rdfs:label "SDK 结构化输出接口" ;
+    rdfs:comment "代理结果以结构化形式返回应用；对应 Get structured output from agents 章节" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime,
+        cc:session_script_json .
+
 cc:sec_cloud_self_hosted_isolation_responsibility_split a cc:SecurityBoundary ;
     rdfs:label "Cloud isolation responsibility: Anthropic-managed VM versus organization self-hosted deployment" ;
     rdfs:comment "Official cloud documentation: a cloud session runs shell commands and file edits in an isolated Anthropic-managed VM by default. Sessions routed to an organization self-hosted environment run on that own infrastructure, where isolation is the deployment's responsibility. Network egress, credentials and network secrets have separate documented boundaries; this entry records only the responsibility split." ;
@@ -44711,6 +44740,17 @@ cc:doc_goal_haiku_model_global_background_use a cc:Capability ;
     cc:rel_depends_on cc:doc_goal_evaluator_verdicts ;
     cc:source "https://code.claude.com/docs/en/goal.md" .
 
+cc:doc_headless_background_wait_exit a cc:Session ;
+    rdfs:label "claude -p background-work wait at exit: idle ceiling, commands, subagents, watches and loop wakeups" ;
+    rdfs:comment "Official headless docs: after the turn finishes and stdin closes, a -p run can remain open for background commands, background subagents/workflows, Monitor watches and pending /loop wakeups. Unless a started background command still runs, Claude Code stops remaining work after a default 10-minute continuous idle wait and drops the partial result; CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS changes the ceiling, with 0 disabling it. MCP backgrounded tasks/calls are not waited on." ;
+    cc:attribute_ceiling_variable "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS" ;
+    cc:attribute_default_idle_wait_minutes "10" ;
+    cc:attribute_waits_for "['background commands', 'background subagents and workflows', 'Monitor watches', 'pending loop wakeups']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_headless_bare_mode ;
+    cc:source "https://code.claude.com/docs/en/headless.md" .
+
 cc:doc_headless_sigterm_exit a cc:Session ;
     rdfs:label "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks" ;
     rdfs:comment "Official headless docs: SIGTERM stops a claude -p run with exit code 143, leaves the in-progress turn unfinished with no recorded result, terminates still-running Bash process trees, then runs SessionEnd hooks and exits. No new tool call, model request, or non-SessionEnd hook starts during exit. Use SIGINT or the Agent SDK interrupt() to end the turn instead; resume keeps the interrupted turn by default unless CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1 continues it." ;
@@ -44722,19 +44762,6 @@ cc:doc_headless_sigterm_exit a cc:Session ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_headless_background_wait_exit ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
-
-cc:doc_headless_subagent_stream_parent_tool_use_id a cc:AgentSDK ;
-    rdfs:label "Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership" ;
-    rdfs:comment "Official headless/streaming documentation: assistant and user messages emitted for subagents or subagent-running skills appear in the stream; parent_tool_use_id identifies the run that owns the message, while main-conversation messages carry null. The first forked-skill or foreground subagent message is a user message holding the driving prompt or skill content." ;
-    cc:attribute_field "parent_tool_use_id" ;
-    cc:attribute_main_conversation_value "null" ;
-    cc:attribute_message_scope "subagent and forked skill runs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_delegates_to "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_delegates_to cc:flag_forward_subagent_text ;
-    cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
-    cc:source "https://code.claude.com/docs/en/headless" .
 
 cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
     rdfs:label "Hook 输入输出与退出码契约（JSON input/output、Exit code output）" ;
@@ -46877,6 +46904,19 @@ cc:doc_goal_noninteractive_loop_boundary a cc:Session ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/goal" .
 
+cc:doc_headless_subagent_stream_parent_tool_use_id a cc:AgentSDK ;
+    rdfs:label "Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership" ;
+    rdfs:comment "Official headless/streaming documentation: assistant and user messages emitted for subagents or subagent-running skills appear in the stream; parent_tool_use_id identifies the run that owns the message, while main-conversation messages carry null. The first forked-skill or foreground subagent message is a user message holding the driving prompt or skill content." ;
+    cc:attribute_field "parent_tool_use_id" ;
+    cc:attribute_main_conversation_value "null" ;
+    cc:attribute_message_scope "subagent and forked skill runs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_delegates_to "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_delegates_to cc:flag_forward_subagent_text ;
+    cc:rel_integrates_with cc:doc_sdk_agent_loop_message_types ;
+    cc:source "https://code.claude.com/docs/en/headless" .
+
 cc:doc_hook_common_handler_fields a cc:HookEvent ;
     rdfs:label "Hook 处理器公共字段（Common fields）" ;
     rdfs:comment "各类 Hook 处理器共享配置字段，与命令、HTTP、MCP 工具、提示/代理等特定字段分开；公共字段描述事件匹配、处理器位置与执行控制等通用配置。" ;
@@ -48809,13 +48849,6 @@ cc:session_clear a cc:Session ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:ctx_session_transcript .
 
-cc:session_script_json a cc:Session ;
-    rdfs:label "脚本结构化会话接口 -p JSON / stream-json" ;
-    rdfs:comment "非交互运行 claude -p 以 --output-format json 或 stream-json 获取结果、会话 ID、用量与成本等结构化数据；可经 --resume 按会话 ID 追问" ;
-    cc:licenseStatus "能力派生" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:session_transcript .
-
 cc:settings_cloud_session_scope a cc:Capability ;
     rdfs:label "云会话设置可达范围" ;
     rdfs:comment "云会话运行于仓库新克隆；用户与项目本地设置不读取；托管 managed-settings.json/MDM 不到达云会话，仅服务器托管设置可达；项目线程内共享项目文件的权限规则、hooks、env 不应用" ;
@@ -49160,6 +49193,13 @@ cc:sdk_cost_usage_track a cc:AgentSDK ;
         cc:doc_sdk_query_step_session_usage_scope,
         cc:doc_sdk_streaming_input_result_message_scope,
         cc:feat_otel_prompt_text .
+
+cc:session_script_json a cc:Session ;
+    rdfs:label "脚本结构化会话接口 -p JSON / stream-json" ;
+    rdfs:comment "非交互运行 claude -p 以 --output-format json 或 stream-json 获取结果、会话 ID、用量与成本等结构化数据；可经 --resume 按会话 ID 追问" ;
+    cc:licenseStatus "能力派生" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:session_transcript .
 
 cc:setting_max_mcp_desc_len a cc:Capability ;
     rdfs:label "CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限" ;
@@ -52550,6 +52590,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_headless_init_metadata_precedence,
         cc:doc_headless_init_plugins_and_plugin_errors_fields,
         cc:doc_headless_plugin_install_event_statuses,
+        cc:doc_headless_structured_output_field_presence_boundary,
         cc:doc_headless_subagent_stream_parent_tool_use_id,
         cc:doc_otel_per_call_env_options,
         cc:doc_sdk_agent_definition_background_invocation_status,
@@ -52849,6 +52890,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_goal_unrecoverable_error_clears_goal,
         cc:doc_headless_permission_prompts_none_unattended,
         cc:doc_headless_stdin_10mb_cap,
+        cc:doc_headless_unreadable_stdin_fallback_warning,
         cc:doc_hook_matcher_array_case_sensitive_boundary,
         cc:doc_jetbrains_acceptedits_config_file_execution_risk,
         cc:doc_jetbrains_plugin_external_cli_boundary,
@@ -54562,6 +54604,7 @@ cc:Capability a owl:Class ;
         cc:doc_headless_p_print_noninteractive_basic_usage,
         cc:doc_headless_plugin_mcp_load_failure_system_init_detection,
         cc:doc_headless_sigterm_exit_143_turn_state,
+        cc:doc_headless_stream_output_drain_cap,
         cc:doc_headless_system_init_event_session_metadata,
         cc:doc_hook_async_background,
         cc:doc_hook_debug_log,
