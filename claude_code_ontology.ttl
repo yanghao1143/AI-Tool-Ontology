@@ -23187,6 +23187,96 @@
     rdfs:comment "官方 tools-reference：三处配置决定 PowerShell 的使用：settings.json 的 defaultShell: powershell 路由交互式 ! 命令（需先启用 PowerShell 工具）；单个命令 Hook 的 shell: powershell 直接派生 PowerShell；技能内对应 shell 选择随技能配置生效。" ;
     :licenseStatus "official-doc-derived" .
 
+:skill_scope_enterprise_personal_project_plugin_account a :Skill ;
+    rdfs:label "Skill 加载范围分层：enterprise / personal / project / nested / additional-directory / plugin / claude.ai 账号" ;
+    rdfs:comment "官方 Skills 文档：保存位置决定哪些会话加载技能；enterprise 托管目录、个人 ~/.claude/skills、项目 .claude/skills、嵌套子目录、--add-dir 附加目录、插件目录与 claude.ai 同步账号各自对应不同可见范围。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_added_directory_loads_commands_agents a :Skill ;
+    rdfs:label "--add-dir / additionalDirectories 附加目录同时加载其 .claude/skills、commands 与 agents" ;
+    rdfs:comment "通过 --add-dir 或 Agent SDK additionalDirectories（TS）/ add_dirs（Python）加入的目录，除技能外一并加载该目录的 .claude/commands/ 与 .claude/agents/。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_clash_prefixed_name a :Skill ;
+    rdfs:label "同名技能冲突：附加目录技能加 <prefix>:<skill-name> 前缀；企业>个人>项目的来源优先级" ;
+    rdfs:comment "附加目录技能文件夹名与 enterprise/personal/project 或更早附加目录技能冲突时，菜单与调用以前缀形式展示；同名技能由来源层级决定 /name 实际运行哪一个。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_cowork_cloud_no_local_skills a :Skill ;
+    rdfs:label "Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能" ;
+    rdfs:comment "Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_synced_frontmatter_session_wide a :Skill ;
+    rdfs:label "claude.ai 同步技能的 frontmatter 在各类会话中生效；allowed-tools 走正常权限流程" ;
+    rdfs:comment "同步技能 frontmatter 规则适用于所有会话形态；其工具授权进入正常权限流程；组织开启 allowManagedPermissionRulesOnly 时受托管权限规则约束。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_synced_body_cloud_isolated_container a :Skill ;
+    rdfs:label "同步技能正文按会话形态生效：云会话隔离容器内保留本地行为；Cowork 桌面会话受本机边界约束" ;
+    rdfs:comment "同步技能正文行为取决于会话运行位置：云会话在隔离容器中保持本地技能行为；桌面 Cowork 会话正文受本机环境与边界约束。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_mcp_server_unsupported_local_features a :PluginSkill ;
+    rdfs:label "MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略" ;
+    rdfs:comment "服务器供给内容的 MCP 技能中，allowed-tools、disallowed-tools、hooks、model、effort、context、agent、background、shell、paths、metadata 等字段被忽略；! 命令不运行，@ 引用文件不可用。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_invocation_restriction_fields a :Skill ;
+    rdfs:label "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性" ;
+    rdfs:comment "默认人与模型都可调用任意技能；disable-model-invocation: true 阻止模型自动调用；user-invocable 控制该技能是否出现在调用菜单。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_content_lifecycle_message_persists_permission_clears a :MemoryContext ;
+    rdfs:label "技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除" ;
+    rdfs:comment "技能被调用时渲染后的 SKILL.md 内容作为单条消息进入会话并在后续回合保留；该持久性针对指令而非权限：allowed-tools 授权在下一条消息发出时清除。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_injected_dynamic_context_command a :Skill ;
+    rdfs:label "动态上下文注入：!`<command>` 在技能内容发送前运行 shell，输出替换占位符" ;
+    rdfs:comment "技能正文用 !`<command>` 语法在内容发给 Claude 前执行 shell 命令；命令输出替换占位符，Claude 收到实际数据而非命令本身；同步技能正文的注入规则另见官方文档。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_injected_command_shell_selection a :Tool ;
+    rdfs:label "注入命令执行工具由 frontmatter shell 键与环境选择：Bash 或 PowerShell；不兼容组合直接失败调用" ;
+    rdfs:comment "技能注入命令运行工具取自 frontmatter shell 键与运行环境；多数组合经 Bash 或 PowerShell 工具执行；shell: powershell 与不兼容环境的组合会使调用直接失败。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_run_in_subagent a :Skill ;
+    rdfs:label "技能可在子代理中运行：context=fork 隔离上下文；技能正文保持简洁，子代理返回摘要结果" ;
+    rdfs:comment "技能通过 context=fork 在子代理上下文中运行；正文保持简洁，子代理隔离执行并回交摘要，保持主会话聚焦。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_visibility_override_settings a :Capability ;
+    rdfs:label "skillOverrides 设置在不编辑 SKILL.md 的前提下覆盖技能可见性；/skills 菜单写入该设置" ;
+    rdfs:comment "skillOverrides 设置从配置层控制技能可见性，适用于不便修改的共享仓库内技能；/skills 菜单高亮选择后写入该覆盖项。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_unused_cost_report_skill_doctor a :Capability ;
+    rdfs:label "未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭" ;
+    rdfs:comment "技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_distribution_scopes a :Skill ;
+    rdfs:label "技能分发范围：项目技能提交版本控制、插件 skills/ 目录、托管设置组织级部署" ;
+    rdfs:comment "技能按受众在不同范围分发：项目技能提交 .claude/skills/ 到版本控制；插件在其 skills/ 目录组织；托管设置将技能部署到整个组织。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_content_types_reference_convention a :Skill ;
+    rdfs:label "技能内容类型：参考内容（知识/规范/模式/风格/领域知识）内联运行；其余为流程性指令" ;
+    rdfs:comment "技能文件可包含任意指令；按调用方式规划内容：参考内容提供当前工作可套用的知识、约定、模式、风格指南与领域知识，内联运行；其余为流程性步骤。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_command_name_position_in_message a :Skill ;
+    rdfs:label "技能名称在消息中的位置决定调用：置于开头直接运行；普通文本之后仅授权运行而不触发" ;
+    rdfs:comment "直接运行技能需把名称放在消息开头；名称出现在普通文本之后作为独立词时，仅赋予运行权限而不实际运行。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_supporting_files_skill_dir_ref a :Skill ;
+    rdfs:label "技能支撑文件与脚本经技能目录 ${CLAUDE_SKILL_DIR} 引用（既有锚点，补充目录内文件引用边界）" ;
+    rdfs:comment "技能可附带脚本与支撑文件；文件通过技能目录变量引用，与技能目录一同打包；本地技能的支撑文件交付方式区别于 MCP 服务器技能的资源交付。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -51284,3 +51374,57 @@
 
 :doc_powershell_shell_selection_settings_hooks_skills :integrates_with :tool_power_shell ;
     :relationNote "Shell 选择配置位置" .
+
+:skill_scope_enterprise_personal_project_plugin_account :integrates_with :doc_skill_scope_subdir_parent_root_user_enterprise ;
+    :relationNote "skill loading scope layers" .
+
+:skill_added_directory_loads_commands_agents :integrates_with :cli_add_dir ;
+    :relationNote "added directory loads commands and agents" .
+
+:skill_clash_prefixed_name :integrates_with :doc_workflow_name_scope_project_personal_precedence ;
+    :relationNote "same-name skill clash prefix and precedence" .
+
+:skill_cowork_cloud_no_local_skills :integrates_with :cap_skills_hooks_memory ;
+    :relationNote "cowork and cloud sessions do not read local skills" .
+
+:skill_synced_frontmatter_session_wide :integrates_with :fix_claude_ai_synced_skills_org_off_recoverable_trash ;
+    :relationNote "synced skill frontmatter applies session-wide" .
+
+:skill_synced_body_cloud_isolated_container :integrates_with :fix_claude_ai_synced_skills_signed_out_cleanup_period_days ;
+    :relationNote "synced skill body behavior by session location" .
+
+:skill_mcp_server_unsupported_local_features :integrates_with :skill_mcp_server_publish ;
+    :relationNote "MCP skill unsupported local-only features" .
+
+:skill_invocation_restriction_fields :integrates_with :skill_user_invocable ;
+    :relationNote "skill invocation restriction frontmatter fields" .
+
+:skill_content_lifecycle_message_persists_permission_clears :integrates_with :skill_workflow ;
+    :relationNote "skill content lifecycle: message persists, tool grant clears" .
+
+:skill_injected_dynamic_context_command :integrates_with :skill_standard_open_standard ;
+    :relationNote "injected dynamic context shell command placeholder" .
+
+:skill_injected_command_shell_selection :integrates_with :skill_injected_dynamic_context_command ;
+    :relationNote "injected command shell selection and failure" .
+
+:skill_run_in_subagent :integrates_with :doc_feature_skill_subagent_composition ;
+    :relationNote "skill runs in a subagent with fork context" .
+
+:skill_visibility_override_settings :integrates_with :set_key_skill_overrides ;
+    :relationNote "skill visibility override from settings" .
+
+:skill_unused_cost_report_skill_doctor :integrates_with :cmd_skill_doctor ;
+    :relationNote "unused skill cost and usage report" .
+
+:skill_distribution_scopes :integrates_with :skill_workflow ;
+    :relationNote "skill distribution scopes project plugin managed" .
+
+:skill_content_types_reference_convention :integrates_with :skill_frontmatter_fields ;
+    :relationNote "skill content types reference vs procedural" .
+
+:skill_command_name_position_in_message :integrates_with :skill_command_name_source_precedence ;
+    :relationNote "skill name position in message controls invocation" .
+
+:skill_supporting_files_skill_dir_ref :integrates_with :skill_directory_supporting_files ;
+    :relationNote "skill supporting files referenced via skill directory" .

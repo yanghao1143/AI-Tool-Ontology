@@ -4650,6 +4650,24 @@
 | doc_notebookedit_cell_outputs_cleared | PermissionBoundary | NotebookEdit 替换单元格会清空执行计数与已保存输出 | official-doc-derived | 官方 tools-reference：NotebookEdit 替换代码单元格时，该单元格的执行计数与文件内已保存输出被清除；要恢复输出需重新运行该单元格及其依赖其函数、变量的后续单元格。 |
 | doc_powershell_bash_deny_shared_off | PermissionBoundary | Windows Git Bash 下拒绝 Bash 规则会同时关闭 PowerShell 工具 | official-doc-derived | 官方 tools-reference：Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；适用于 Bash(git push *) 等范围规则、裸 Bash 规则，以及来自设置文件或 --disallowedTools 的规则。Bash 规则本身不约束独立的 PowerShell 工具。 |
 | doc_powershell_shell_selection_settings_hooks_skills | 核心能力 | PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置 | official-doc-derived | 官方 tools-reference：三处配置决定 PowerShell 的使用：settings.json 的 defaultShell: powershell 路由交互式 ! 命令（需先启用 PowerShell 工具）；单个命令 Hook 的 shell: powershell 直接派生 PowerShell；技能内对应 shell 选择随技能配置生效。 |
+| skill_scope_enterprise_personal_project_plugin_account | Skill | Skill 加载范围分层：enterprise / personal / project / nested / additional-directory / plugin / claude.ai 账号 | official-public-documentation-entry | 官方 Skills 文档：保存位置决定哪些会话加载技能；enterprise 托管目录、个人 ~/.claude/skills、项目 .claude/skills、嵌套子目录、--add-dir 附加目录、插件目录与 claude.ai 同步账号各自对应不同可见范围。 |
+| skill_added_directory_loads_commands_agents | Skill | --add-dir / additionalDirectories 附加目录同时加载其 .claude/skills、commands 与 agents | official-public-documentation-entry | 通过 --add-dir 或 Agent SDK additionalDirectories（TS）/ add_dirs（Python）加入的目录，除技能外一并加载该目录的 .claude/commands/ 与 .claude/agents/。 |
+| skill_clash_prefixed_name | Skill | 同名技能冲突：附加目录技能加 <prefix>:<skill-name> 前缀；企业>个人>项目的来源优先级 | official-public-documentation-entry | 附加目录技能文件夹名与 enterprise/personal/project 或更早附加目录技能冲突时，菜单与调用以前缀形式展示；同名技能由来源层级决定 /name 实际运行哪一个。 |
+| skill_cowork_cloud_no_local_skills | Skill | Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能 | official-public-documentation-entry | Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。 |
+| skill_synced_frontmatter_session_wide | Skill | claude.ai 同步技能的 frontmatter 在各类会话中生效；allowed-tools 走正常权限流程 | official-public-documentation-entry | 同步技能 frontmatter 规则适用于所有会话形态；其工具授权进入正常权限流程；组织开启 allowManagedPermissionRulesOnly 时受托管权限规则约束。 |
+| skill_synced_body_cloud_isolated_container | Skill | 同步技能正文按会话形态生效：云会话隔离容器内保留本地行为；Cowork 桌面会话受本机边界约束 | official-public-documentation-entry | 同步技能正文行为取决于会话运行位置：云会话在隔离容器中保持本地技能行为；桌面 Cowork 会话正文受本机环境与边界约束。 |
+| skill_mcp_server_unsupported_local_features | PluginSkill | MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略 | official-public-documentation-entry | 服务器供给内容的 MCP 技能中，allowed-tools、disallowed-tools、hooks、model、effort、context、agent、background、shell、paths、metadata 等字段被忽略；! 命令不运行，@ 引用文件不可用。 |
+| skill_invocation_restriction_fields | Skill | 技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性 | official-public-documentation-entry | 默认人与模型都可调用任意技能；disable-model-invocation: true 阻止模型自动调用；user-invocable 控制该技能是否出现在调用菜单。 |
+| skill_content_lifecycle_message_persists_permission_clears | MemoryContext | 技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除 | official-public-documentation-entry | 技能被调用时渲染后的 SKILL.md 内容作为单条消息进入会话并在后续回合保留；该持久性针对指令而非权限：allowed-tools 授权在下一条消息发出时清除。 |
+| skill_injected_dynamic_context_command | Skill | 动态上下文注入：!`<command>` 在技能内容发送前运行 shell，输出替换占位符 | official-public-documentation-entry | 技能正文用 !`<command>` 语法在内容发给 Claude 前执行 shell 命令；命令输出替换占位符，Claude 收到实际数据而非命令本身；同步技能正文的注入规则另见官方文档。 |
+| skill_injected_command_shell_selection | Tool | 注入命令执行工具由 frontmatter shell 键与环境选择：Bash 或 PowerShell；不兼容组合直接失败调用 | official-public-documentation-entry | 技能注入命令运行工具取自 frontmatter shell 键与运行环境；多数组合经 Bash 或 PowerShell 工具执行；shell: powershell 与不兼容环境的组合会使调用直接失败。 |
+| skill_run_in_subagent | Skill | 技能可在子代理中运行：context=fork 隔离上下文；技能正文保持简洁，子代理返回摘要结果 | official-public-documentation-entry | 技能通过 context=fork 在子代理上下文中运行；正文保持简洁，子代理隔离执行并回交摘要，保持主会话聚焦。 |
+| skill_visibility_override_settings | 核心能力 | skillOverrides 设置在不编辑 SKILL.md 的前提下覆盖技能可见性；/skills 菜单写入该设置 | official-public-documentation-entry | skillOverrides 设置从配置层控制技能可见性，适用于不便修改的共享仓库内技能；/skills 菜单高亮选择后写入该覆盖项。 |
+| skill_unused_cost_report_skill_doctor | 核心能力 | 未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭 | official-public-documentation-entry | 技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。 |
+| skill_distribution_scopes | Skill | 技能分发范围：项目技能提交版本控制、插件 skills/ 目录、托管设置组织级部署 | official-public-documentation-entry | 技能按受众在不同范围分发：项目技能提交 .claude/skills/ 到版本控制；插件在其 skills/ 目录组织；托管设置将技能部署到整个组织。 |
+| skill_content_types_reference_convention | Skill | 技能内容类型：参考内容（知识/规范/模式/风格/领域知识）内联运行；其余为流程性指令 | official-public-documentation-entry | 技能文件可包含任意指令；按调用方式规划内容：参考内容提供当前工作可套用的知识、约定、模式、风格指南与领域知识，内联运行；其余为流程性步骤。 |
+| skill_command_name_position_in_message | Skill | 技能名称在消息中的位置决定调用：置于开头直接运行；普通文本之后仅授权运行而不触发 | official-public-documentation-entry | 直接运行技能需把名称放在消息开头；名称出现在普通文本之后作为独立词时，仅赋予运行权限而不实际运行。 |
+| skill_supporting_files_skill_dir_ref | Skill | 技能支撑文件与脚本经技能目录 ${CLAUDE_SKILL_DIR} 引用（既有锚点，补充目录内文件引用边界） | official-public-documentation-entry | 技能可附带脚本与支撑文件；文件通过技能目录变量引用，与技能目录一同打包；本地技能的支撑文件交付方式区别于 MCP 服务器技能的资源交付。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14021,6 +14039,24 @@
 | NotebookEdit 替换单元格会清空执行计数与已保存输出 | 受边界约束 | NotebookEdit Jupyter 单元格编辑工具 | 单元格输出保留边界 |
 | Windows Git Bash 下拒绝 Bash 规则会同时关闭 PowerShell 工具 | 受边界约束 | PowerShell 原生命令执行工具 | 权限规则联动关闭边界 |
 | PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置 | 集成 | PowerShell 原生命令执行工具 | Shell 选择配置位置 |
+| Skill 加载范围分层：enterprise / personal / project / nested / additional-directory / plugin / claude.ai 账号 | 集成 | Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels | skill loading scope layers |
+| --add-dir / additionalDirectories 附加目录同时加载其 .claude/skills、commands 与 agents | 集成 | --add-dir 附加工作目录授权 | added directory loads commands and agents |
+| 同名技能冲突：附加目录技能加 <prefix>:<skill-name> 前缀；企业>个人>项目的来源优先级 | 集成 | Project and personal workflow loading: nearest project directory, project wins on name clash | same-name skill clash prefix and precedence |
+| Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能 | 集成 | Skills、Hooks、Memory 与插件 | cowork and cloud sessions do not read local skills |
+| claude.ai 同步技能的 frontmatter 在各类会话中生效；allowed-tools 走正常权限流程 | 集成 | Skills synced from claude.ai move to recoverable trash when the organization turns Skills off; they stay available after the setting change before removal | synced skill frontmatter applies session-wide |
+| 同步技能正文按会话形态生效：云会话隔离容器内保留本地行为；Cowork 桌面会话受本机边界约束 | 集成 | Skills synced from claude.ai do not stay on disk indefinitely after sign-out; copies not refreshed within `cleanupPeriodDays` move to recoverable trash at next launch | synced skill body behavior by session location |
+| MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略 | 集成 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | MCP skill unsupported local-only features |
+| 技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性 | 集成 | 技能 frontmatter: user-invocable 菜单可见性 | skill invocation restriction frontmatter fields |
+| 技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除 | 集成 | 可复用技能工作流 | skill content lifecycle: message persists, tool grant clears |
+| 动态上下文注入：!`<command>` 在技能内容发送前运行 shell，输出替换占位符 | 集成 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection | injected dynamic context shell command placeholder |
+| 注入命令执行工具由 frontmatter shell 键与环境选择：Bash 或 PowerShell；不兼容组合直接失败调用 | 集成 | 动态上下文注入：!`<command>` 在技能内容发送前运行 shell，输出替换占位符 | injected command shell selection and failure |
+| 技能可在子代理中运行：context=fork 隔离上下文；技能正文保持简洁，子代理返回摘要结果 | 集成 | Skill + Subagent composition: reusable skill spawns isolated parallel workers | skill runs in a subagent with fork context |
+| skillOverrides 设置在不编辑 SKILL.md 的前提下覆盖技能可见性；/skills 菜单写入该设置 | 集成 | skillOverrides 技能可见性覆盖键 | skill visibility override from settings |
+| 未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭 | 集成 | `/skill-doctor`: skill context cost and usage-frequency diagnostics | unused skill cost and usage report |
+| 技能分发范围：项目技能提交版本控制、插件 skills/ 目录、托管设置组织级部署 | 集成 | 可复用技能工作流 | skill distribution scopes project plugin managed |
+| 技能内容类型：参考内容（知识/规范/模式/风格/领域知识）内联运行；其余为流程性指令 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | skill content types reference vs procedural |
+| 技能名称在消息中的位置决定调用：置于开头直接运行；普通文本之后仅授权运行而不触发 | 集成 | Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name | skill name position in message controls invocation |
+| 技能支撑文件与脚本经技能目录 ${CLAUDE_SKILL_DIR} 引用（既有锚点，补充目录内文件引用边界） | 集成 | Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR} | skill supporting files referenced via skill directory |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
