@@ -31446,6 +31446,7 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 提供官方 .NET SDK",
         "OpenAI 提供官方 Go SDK",
         "OpenAI 提供官方 Java SDK",
+        "OpenAI 提供官方 REST API CLI 产品",
         "OpenAI 提供官方 Ruby SDK",
         "OpenAI 提供平台计费与用量管理接入面",
         "嵌入模型服务" ;
@@ -31464,6 +31465,7 @@ cc:vendor_openai a cc:Vendor ;
         cc:product_chatgpt_business,
         cc:product_chatgpt_enterprise,
         cc:product_openai_agents_sdk,
+        cc:product_openai_cli,
         cc:product_openai_codex,
         cc:sdk_openai_dotnet,
         cc:sdk_openai_go,
@@ -38565,6 +38567,17 @@ cc:repo_openai_agents_python a cc:RepositoryArtifact ;
     cc:source "https://github.com/openai/openai-agents-python",
         "https://openai.github.io/openai-agents-python/" .
 
+cc:repo_openai_cli a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-cli 官方 CLI 源码仓库（Apache-2.0）" ;
+    rdfs:comment "OpenAI 官方托管的 openai/openai-cli 源码仓库，提供 OpenAI REST API CLI 的发布二进制、安装方式（Homebrew、预编译二进制、Go 安装）、命令参考与开发指南；仓库 LICENSE 为 Apache License 2.0。开源代码许可与 CLI 调用 OpenAI 托管 API 的服务条款分开标注。" ;
+    cc:attribute_artifact_kind "cli-source-repository" ;
+    cc:attribute_repository_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-open-source-cli-repository-verify-license" ;
+    cc:note_bundles "CLI 源码仓库承载对应命令行产品" ;
+    cc:rel_bundles cc:product_openai_cli ;
+    cc:source "https://github.com/openai/openai-cli",
+        "https://github.com/openai/openai-cli/blob/main/docs/cli-reference.md" .
+
 cc:repo_openai_codex a cc:RepositoryArtifact ;
     rdfs:label "openai/codex 官方代码仓库" ;
     rdfs:comment "openai/codex 是 Codex CLI 及其 IDE 扩展、桌面形态的官方开源仓库；CLI 在本地终端读取仓库、规划改动、编辑文件并在沙箱内运行命令，提供会话恢复、图像输入、子代理、网页搜索、云端交接、MCP、代码评审、技能/插件与非交互 exec 模式。" ;
@@ -41127,28 +41140,22 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:source "https://openai.github.io/openai-agents-js/",
         "https://openai.github.io/openai-agents-python/" .
 
-cc:product_openai_codex a cc:CodingAgent ;
-    rdfs:label "OpenAI Codex Agent Surfaces" ;
-    rdfs:comment "Codex 是 OpenAI 的编程代理，覆盖桌面 Codex 模式、CLI、IDE 扩展和 Web；公开产品特性包括代理视图、多任务派生、Git 工作树、用量统计、图像附件、待办、Web 搜索、MCP、审批级别和会话压缩。" ;
-    cc:attribute_agent_loop "模型推理后按需发起工具调用；工具结果回灌上下文，循环直到最终 assistant message。" ;
-    cc:attribute_extension_surfaces "['MCP', 'shell/local tools', 'OpenAI Responses/tool schema']" ;
-    cc:attribute_product_forms "['Codex CLI', 'IDE extension', 'Desktop Codex mode', 'Codex Web', 'ChatGPT-connected account']" ;
-    cc:attribute_public_capabilities "['code edit and review', 'task branching', 'Git worktrees', 'to-do tracking', 'web search', 'MCP tools', 'approval modes', 'context compaction', 'image attachments']" ;
-    cc:attribute_region "international" ;
+cc:product_openai_cli a cc:Product ;
+    rdfs:label "OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI）" ;
+    rdfs:comment "OpenAI 官方命令行工具，面向 OpenAI REST API：支持发送 API 请求、生成图片并保存到本地、上传与取回文件、批量（Batch）运行请求，以及导出供脚本使用的 API 数据与 JSON 输出。该 CLI 是 API 接入终端，不是编程代理；README 明确说明编码代理场景应使用 Codex CLI。CLI 通过 OpenAI API 运行，模型调用与数据边界以 OpenAI 官方平台条款为准。" ;
+    cc:attribute_distinction "OpenAI REST API CLI is separate from the Codex coding-agent CLI" ;
+    cc:attribute_excludes "['API keys', 'credential constants', 'billing amounts']" ;
+    cc:attribute_surface "terminal-cli" ;
     cc:licenseStatus "mixed-product-verify-official-terms" ;
-    cc:note_bundles "Codex 产品族包含云端沙箱任务面" ;
-    cc:note_connects_via "Codex 可经 MCP 连接外部工具和系统。" ;
-    cc:note_constrained_by "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。" ;
-    cc:note_documented_by "Codex CLI 及配套形态由官方 openai/codex 仓库承载。" ;
-    cc:note_exposes_surface "Codex/开发者工具使用 Responses 相关模型与工具调用接口。" ;
-    cc:note_serves_backend_for "Codex 产品调用 OpenAI 模型推理后端。" ;
-    cc:rel_bundles cc:product_openai_codex_cloud ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_codex_local_execution_data_policy ;
-    cc:rel_documented_by cc:repo_openai_codex ;
-    cc:rel_exposes_surface cc:proto_openai_responses ;
-    cc:rel_serves_backend_for cc:model_openai_gpt_codex ;
-    cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
+    cc:note_documented_by "CLI 产品由其官方源码仓库与命令参考文档说明" ;
+    cc:note_integrates_with "CLI 运行于终端命令行形态",
+        "REST API CLI 与 Codex 编程代理 CLI 并存，README 按使用场景区分" ;
+    cc:rel_documented_by cc:repo_openai_cli ;
+    cc:rel_integrates_with cc:product_openai_codex,
+        cc:surface_terminal_cli ;
+    cc:source "https://github.com/openai/openai-cli",
+        "https://github.com/openai/openai-cli/blob/main/docs/cli-reference.md",
+        "https://platform.openai.com/docs/introduction" .
 
 cc:sched_desktop a cc:Capability ;
     rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
@@ -42156,6 +42163,29 @@ cc:plugin_subagent a cc:PluginSkill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:product_openai_codex a cc:CodingAgent ;
+    rdfs:label "OpenAI Codex Agent Surfaces" ;
+    rdfs:comment "Codex 是 OpenAI 的编程代理，覆盖桌面 Codex 模式、CLI、IDE 扩展和 Web；公开产品特性包括代理视图、多任务派生、Git 工作树、用量统计、图像附件、待办、Web 搜索、MCP、审批级别和会话压缩。" ;
+    cc:attribute_agent_loop "模型推理后按需发起工具调用；工具结果回灌上下文，循环直到最终 assistant message。" ;
+    cc:attribute_extension_surfaces "['MCP', 'shell/local tools', 'OpenAI Responses/tool schema']" ;
+    cc:attribute_product_forms "['Codex CLI', 'IDE extension', 'Desktop Codex mode', 'Codex Web', 'ChatGPT-connected account']" ;
+    cc:attribute_public_capabilities "['code edit and review', 'task branching', 'Git worktrees', 'to-do tracking', 'web search', 'MCP tools', 'approval modes', 'context compaction', 'image attachments']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "mixed-product-verify-official-terms" ;
+    cc:note_bundles "Codex 产品族包含云端沙箱任务面" ;
+    cc:note_connects_via "Codex 可经 MCP 连接外部工具和系统。" ;
+    cc:note_constrained_by "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。" ;
+    cc:note_documented_by "Codex CLI 及配套形态由官方 openai/codex 仓库承载。" ;
+    cc:note_exposes_surface "Codex/开发者工具使用 Responses 相关模型与工具调用接口。" ;
+    cc:note_serves_backend_for "Codex 产品调用 OpenAI 模型推理后端。" ;
+    cc:rel_bundles cc:product_openai_codex_cloud ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_codex_local_execution_data_policy ;
+    cc:rel_documented_by cc:repo_openai_codex ;
+    cc:rel_exposes_surface cc:proto_openai_responses ;
+    cc:rel_serves_backend_for cc:model_openai_gpt_codex ;
+    cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
 
 cc:product_qwen_code_cli a cc:CodingAgent ;
     rdfs:label "Qwen Code CLI（开源编程代理终端）" ;
@@ -44233,13 +44263,6 @@ cc:settings_user a cc:Capability ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:mem_claude_md .
 
-cc:surface_terminal_cli a cc:Surface ;
-    rdfs:label "Terminal CLI 终端命令行形态" ;
-    rdfs:comment "功能最全的 CLI，直接在终端编辑文件、运行命令、管理项目；原生安装脚本、Homebrew、WinGet 三种安装渠道" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_cli .
-
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
     rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
@@ -44308,6 +44331,13 @@ cc:sa_general a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
+
+cc:surface_terminal_cli a cc:Surface ;
+    rdfs:label "Terminal CLI 终端命令行形态" ;
+    rdfs:comment "功能最全的 CLI，直接在终端编辑文件、运行命令、管理项目；原生安装脚本、Homebrew、WinGet 三种安装渠道" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_cli .
 
 cc:tool_read a cc:Tool ;
     rdfs:label "Read 文件读取工具" ;
@@ -44881,6 +44911,34 @@ cc:tool_workflow a cc:Tool ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
 
+cc:plugin_marketplace a cc:Plugin ;
+    rdfs:label "插件市场 marketplace.json 目录仓库" ;
+    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:change_plugin_install_refuse_npm_git_folder_source,
+        cc:fix_plugin_install_id_dot_dash_at_case_collision_refused ;
+    cc:rel_exposes cc:plugin_bundle ;
+    cc:rel_integrates_with cc:fix_plugin_marketplace_ssh_git_ssh_command,
+        cc:improvement_marketplace_add_same_name_replace_undo,
+        cc:improvement_marketplace_git_address_refusal_plain_error .
+
+cc:session_transcript a cc:Session ;
+    rdfs:label "本地 transcript 会话记录" ;
+    rdfs:comment "消息、工具调用与结果持续写入本地 .jsonl transcript，支撑 resume/continue/branch/fork" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_delegates_to "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "",
+        "2.1.332: moving an empty session to background sometimes failed with transcript load error." ;
+    cc:rel_delegates_to cc:session_resume ;
+    cc:rel_depends_on cc:doc_session_independent_fresh_context ;
+    cc:rel_integrates_with cc:doc_session_plaintext_jsonl_transcript_disk_record,
+        cc:entry_2_1_332_empty_session_background_transcript_load_failure,
+        cc:project_directory_layout .
+
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库/分发制品" ;
     cc:rel_instance_of cc:doc_action_examples_directory,
@@ -44913,6 +44971,7 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_genai_python,
         cc:repo_openai_agents_js,
         cc:repo_openai_agents_python,
+        cc:repo_openai_cli,
         cc:repo_openai_codex,
         cc:repo_openai_cookbook,
         cc:repo_openai_dotnet,
@@ -44932,33 +44991,26 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_qwen_huggingface,
         cc:team_inbox_file .
 
-cc:plugin_marketplace a cc:Plugin ;
-    rdfs:label "插件市场 marketplace.json 目录仓库" ;
-    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:change_plugin_install_refuse_npm_git_folder_source,
-        cc:fix_plugin_install_id_dot_dash_at_case_collision_refused ;
-    cc:rel_exposes cc:plugin_bundle ;
-    cc:rel_integrates_with cc:fix_plugin_marketplace_ssh_git_ssh_command,
-        cc:improvement_marketplace_add_same_name_replace_undo,
-        cc:improvement_marketplace_git_address_refusal_plain_error .
-
-cc:session_transcript a cc:Session ;
-    rdfs:label "本地 transcript 会话记录" ;
-    rdfs:comment "消息、工具调用与结果持续写入本地 .jsonl transcript，支撑 resume/continue/branch/fork" ;
+cc:chan_remote_control a cc:Product ;
+    rdfs:label "Remote Control 跨设备会话遥控" ;
+    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_delegates_to "" ;
-    cc:note_depends_on "" ;
     cc:note_integrates_with "",
-        "2.1.332: moving an empty session to background sometimes failed with transcript load error." ;
-    cc:rel_delegates_to cc:session_resume ;
-    cc:rel_depends_on cc:doc_session_independent_fresh_context ;
-    cc:rel_integrates_with cc:doc_session_plaintext_jsonl_transcript_disk_record,
-        cc:entry_2_1_332_empty_session_background_transcript_load_failure,
-        cc:project_directory_layout .
+        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
+    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
+        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
+        cc:claude_code_cli,
+        cc:entry_2_1_332_remote_control_compaction_idle_status,
+        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
+        cc:fix_remote_control_mac_idle_sleep_mid_turn,
+        cc:fix_remote_control_message_read_on_start_queued_resume .
+
+cc:tool_plugin_skill a cc:Capability ;
+    rdfs:label "Skill / Plugin 检索与执行" ;
+    rdfs:comment "Skill 执行可复用工作流；ListSkills/SearchSkills/ListPlugins/SearchPlugins 检索技能和插件。" ;
+    cc:licenseStatus "extension-tool" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:entry_2_1_332_listplugins_account_scope_description .
 
 cc:Product a owl:Class ;
     rdfs:label "产品/运行形态" ;
@@ -45008,32 +45060,12 @@ cc:Product a owl:Class ;
         cc:product_chatgpt_enterprise,
         cc:product_gemini_app,
         cc:product_notebooklm,
+        cc:product_openai_cli,
         cc:product_openai_codex_cloud,
         cc:product_openai_sandbox_agents,
         cc:review_plan_team_enterprise_eligibility,
         cc:sdk_comparison_cli_client_managed,
         cc:team_split_pane_mode .
-
-cc:chan_remote_control a cc:Product ;
-    rdfs:label "Remote Control 跨设备会话遥控" ;
-    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "",
-        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
-    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
-        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
-        cc:claude_code_cli,
-        cc:entry_2_1_332_remote_control_compaction_idle_status,
-        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
-        cc:fix_remote_control_mac_idle_sleep_mid_turn,
-        cc:fix_remote_control_message_read_on_start_queued_resume .
-
-cc:tool_plugin_skill a cc:Capability ;
-    rdfs:label "Skill / Plugin 检索与执行" ;
-    rdfs:comment "Skill 执行可复用工作流；ListSkills/SearchSkills/ListPlugins/SearchPlugins 检索技能和插件。" ;
-    cc:licenseStatus "extension-tool" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:entry_2_1_332_listplugins_account_scope_description .
 
 cc:session_compact a cc:Session ;
     rdfs:label "上下文压缩 Compact" ;

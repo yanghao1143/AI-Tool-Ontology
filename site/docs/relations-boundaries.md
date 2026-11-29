@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4612** 个实例、**9336** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4614** 个实例、**9341** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -59,6 +59,7 @@
 | entry_2_1_330_headless_full_disk_file_output_exit_code | claude -p 输出到文件且磁盘满时打印错误并退出 1 | changelog-derived | 官方 changelog 2.1.330：claude -p 输出到文件且磁盘满时曾无消息退出 0；修复为打印错误并退出 1（完整 NFS 导出可能仍无法察觉）。边界：无头会话退出码与磁盘容量边界。 |
 | entry_2_1_332_remote_control_waiting_dialog_mcp_question | Remote Control 等待对话框/MCP 提问时误报运行中修复 | configuration-documentation | 官方 changelog 2.1.332：Remote Control 会话在等待对话框或 MCP 服务器提问时，原先在桌面应用、VS Code 或 Agent SDK 中显示为运行中；该版本修正状态判定。边界：只修正运行/等待状态展示，不改变遥控会话的权限或上下文隔离。 |
 | doc_sdk_managed_agents_comparison | Agent SDK 选型对照 | official-doc-derived | Agent SDK 选型对照：Agent SDK 为自运营进程内库；CLI 为终端交互界面；Client SDK 直连 Claude API 并自写工具循环或用 beta tool runner；Managed Agents 为 Anthropic 托管代理框架，在云端沙箱或自托管沙箱运行代理循环。 |
+| product_openai_cli | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | mixed-product-verify-official-terms | OpenAI 官方命令行工具，面向 OpenAI REST API：支持发送 API 请求、生成图片并保存到本地、上传与取回文件、批量（Batch）运行请求，以及导出供脚本使用的 API 数据与 JSON 输出。该 CLI 是 API 接入终端，不是编程代理；README 明确说明编码代理场景应使用 Codex CLI。CLI 通过 OpenAI API 运行，模型调用与数据边界以 OpenAI 官方平台条款为准。 |
 
 ## 代理 SDK
 
@@ -2773,6 +2774,7 @@
 | repo_genai_java | googleapis/java-genai (Google GenAI Java SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Java GenAI SDK 官方源码仓库；对应 Maven 构件 com.google.genai:google-genai，含 Client、请求构建器与示例代码。 |
 | repo_genai_dotnet | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 .NET GenAI SDK 官方源码仓库；对应 NuGet 包 Google.GenAI，含 IChatClient 适配与生成内容、媒体、嵌入、缓存、批处理实现。 |
 | doc_action_examples_directory | Action 官方 examples 工作流目录 | unlicensed-documentation | anthropics/claude-code-action 仓库 examples 目录提供开箱即用的场景化 workflow；示例默认 API key 认证，订阅认证需将 anthropic_api_key 行替换为 claude_code_oauth_token 对应 secret。 |
+| repo_openai_cli | openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | apache-2.0-open-source-cli-repository-verify-license | OpenAI 官方托管的 openai/openai-cli 源码仓库，提供 OpenAI REST API CLI 的发布二进制、安装方式（Homebrew、预编译二进制、Go 安装）、命令参考与开发指南；仓库 LICENSE 为 Apache License 2.0。开源代码许可与 CLI 调用 OpenAI 托管 API 的服务条款分开标注。 |
 
 ## Channel
 
@@ -13576,6 +13578,11 @@
 | beta 升级：direct_prompt 迁移至 prompt 字段 | 依赖 | GitHub Action beta 到 v1 升级：移除 mode 输入 |  |
 | Action 凭证保护最佳实践：禁止提交 API 密钥 | 受边界约束 | anthropics/claude-code-action |  |
 | Action 项目标准：仓库根 CLAUDE.md 规范 | 依赖 | Action prompt 输入调用仓库或插件 Skill |  |
+| OpenAI | 提供 | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | OpenAI 提供官方 REST API CLI 产品 |
+| openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | 捆绑 | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | CLI 源码仓库承载对应命令行产品 |
+| OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | documented_by | openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | CLI 产品由其官方源码仓库与命令参考文档说明 |
+| OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | 集成 | OpenAI Codex Agent Surfaces | REST API CLI 与 Codex 编程代理 CLI 并存，README 按使用场景区分 |
+| OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | 集成 | Terminal CLI 终端命令行形态 | CLI 运行于终端命令行形态 |
 
 ## 边界规则
 
