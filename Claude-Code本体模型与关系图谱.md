@@ -4703,6 +4703,8 @@
 | env_claude_code_disable_alternate_screen | 核心能力 | CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器 | official-doc-derived | 官方 env-vars 文档：置 1 关闭全屏渲染并使用经典主屏渲染器，对话留在终端原生回滚缓冲区，便于 Cmd+F 与 tmux 复制；优先级高于 CLAUDE_CODE_NO_FLICKER 与 tui 设置；不适用于 agent view 打开的后台会话。 |
 | env_anthropic_small_fast_model | 模型与托管服务 | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 | official-doc-derived | 官方 env-vars 文档：[DEPRECATED] 指定后台任务所用 Haiku 级模型名称；与 ANTHROPIC_DEFAULT_HAIKU_MODEL 体系区分，弃用状态按官方标注，不推断替代内部路由。 |
 | env_anthropic_small_fast_model_aws_region | 模型与托管服务 | ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量 | official-doc-derived | 官方 env-vars 文档：在 Amazon Bedrock 或 Bedrock Mantle 上覆盖 Haiku 级模型的 AWS 区域；仅当 ANTHROPIC_DEFAULT_HAIKU_MODEL 或已弃用的 ANTHROPIC_SMALL_FAST_MODEL 同时设置时生效，否则 Bedrock 使用自身区域解析。 |
+| repo_qwen_modelscope | 仓库/分发制品 | Qwen Official ModelScope Organization | official-model-weights-hosting-channel | Qwen 团队在 ModelScope 的官方组织主页（modelscope.cn/organization/Qwen），托管 Qwen3、Qwen3-Coder、Qwen-VL 等开放权重模型与量化版本；与 Hugging Face 组织渠道并列，模型家族与分发渠道在本体中分开建模。 |
+| repo_dashscope_sdk_java_github | 仓库/分发制品 | dashscope/dashscope-sdk-java Official GitHub Repository | open-source-sdk-apache-2.0-verify-repository | DashScope Java 官方客户端（Maven 构件 com.alibaba:dashscope-sdk-java）的上游 GitHub 仓库，承载 Generation、MultiModalConversation、MultiModalDialog 等文本与实时多模态对话 SDK 源码；Java 常规聊天调用亦可用 OpenAI 兼容 SDK，本条目仅建模 DashScope 原生 Java SDK。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14135,6 +14137,12 @@
 | CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器 | 集成 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
 | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 | 集成 | ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks |  |
 | ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION Haiku 级模型 AWS 区域覆盖变量 | 集成 | ANTHROPIC_SMALL_FAST_MODEL 已弃用的后台小模型名称环境变量 |  |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen Official ModelScope Organization |  |
+| Qwen Official ModelScope Organization | 集成 | Qwen3 Open-Weight Model Series |  |
+| Qwen Official ModelScope Organization | 集成 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) |  |
+| Qwen Official ModelScope Organization | 集成 | Qwen-VL Multimodal Model Family |  |
+| Alibaba Cloud Model Studio · Qwen | offers | dashscope/dashscope-sdk-java Official GitHub Repository |  |
+| DashScope Java SDK (`com.alibaba.dashscope`) | 捆绑 | dashscope/dashscope-sdk-java Official GitHub Repository |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
