@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4870** 个实例、**9708** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4873** 个实例、**9717** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2882,6 +2882,8 @@
 | doc_project_coordinator_model_separate | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | official-doc-derived | 官方 Projects 文档：Threads 设置决定新线程使用的模型与 effort；Coordinator 设置决定项目对话（统筹各线程的 Claude）所用模型。单个任务可在提示中要求使用其他模型，运行中的线程可通过其模型选择器切换；模型选择不授予仓库、网络或文件系统之外的额外权限。 |
 | model_gemini_38_flash | Gemini 3.8 Flash model family | proprietary-cloud-model-service | Gemini 3.8 Flash 稳定档模型：Google 最智能的 Flash 模型，面向长程软件工程、自主代理与复杂企业工作流设计；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。 |
 | model_gemini_36_flash | Gemini 3.6 Flash model family | proprietary-cloud-model-service | Gemini 3.6 Flash 上一代稳定 Flash 模型，在速度与多模态能力之间取得平衡，覆盖通用代理与日常任务；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。 |
+| model_qwq32b_open_weights | QwQ-32B Open-Weight Reasoning Model (Qwen) | open-weight-apache-2.0-verify-per-model-card | QwQ-32B 是 Qwen 系列的中型开放权重推理模型，基于 Qwen2.5 架构，在困难任务上通过思考与推理提升表现；模型卡记录约 32.5B 参数、131,072 token 上下文。开放权重条目与百炼托管调用服务分开建模。 |
+| model_qwen_image_family | Qwen Image Generation Family on Model Studio | proprietary-cloud-model-service | 阿里云百炼 Model Studio 托管的 Qwen 图像生成与编辑模型家族，官方模型列表覆盖 qwen-image-3.0-pro 等图像生成条目；文本或参考图像生成图像，并支持编辑与高分辨率输出。 |
 
 ## 仓库/分发制品
 
@@ -2950,6 +2952,7 @@
 | repo_qwen3_embedding_github | QwenLM/Qwen3-Embedding Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Embedding 是 Qwen3 嵌入向量（Embedding）与文本重排（Rerank）模型系列的官方 GitHub 仓库；与本体中 Qwen Embedding & Rerank 家族条目关联，托管嵌入服务走 Model Studio / DashScope。 |
 | repo_qwen3_asr_github | QwenLM/Qwen3-ASR Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-ASR 是 Qwen3 开源自动语音识别（ASR）模型系列的官方 GitHub 仓库；与本体中 Qwen-Audio 语音模型家族条目关联。 |
 | repo_qwen25_omni_github | QwenLM/Qwen2.5-Omni Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Omni 是 Qwen2.5-Omni 端到端多模态模型的官方 GitHub 仓库，支持文本、音频、图像理解与语音输出；与本体中 Qwen Omni 家族条目关联。 |
+| repo_qwq32b_github | QwenLM/QwQ-32B Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/QwQ-32B 是 QwQ-32B 推理模型的官方 GitHub 仓库，关联本体中的 QwQ-32B 开放权重模型条目；Hugging Face 为模型权重分发渠道。 |
 
 ## Channel
 
@@ -14170,6 +14173,15 @@
 | ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | 集成 | Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md | 与插件主题/输出风格组件的文件组织口径对齐 |
 | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | 受边界约束 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry | 令牌 claims 受既有签名、受众、角色与过期校验边界约束 |
 | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | 集成 | Self-hosted session token act chain records creator, runner, environment and secret-creator delegation | claims 参考与 act 委派链身份记录相互衔接 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/QwQ-32B Official GitHub Repository |  |
+| QwenLM/QwQ-32B Official GitHub Repository | 集成 | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen Image Generation Family on Model Studio |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen Image Generation Family on Model Studio |  |
+| ModelService | 归类为 | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| RepositoryArtifact | 归类为 | QwenLM/QwQ-32B Official GitHub Repository |  |
+| ModelService | 归类为 | Qwen Image Generation Family on Model Studio |  |
 
 ## 边界规则
 

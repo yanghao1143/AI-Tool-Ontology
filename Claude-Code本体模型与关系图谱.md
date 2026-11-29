@@ -4891,6 +4891,9 @@
 | tmux_terminal_passthrough_extended_keys_config | 核心能力 | tmux allow-passthrough、focus-events 与 extended-keys 终端配置 | official-doc-derived | 官方 terminal-config 文档：Claude Code 运行在 tmux 内时，Shift+Enter 默认提交而非插入换行，桌面通知也无法到达外层终端。~/.tmux.conf 设置 allow-passthrough on、focus-events on、extended-keys on 以及 terminal-features xterm*:extkeys；需 detach/reattach 并重启 Claude Code 生效。allow-passthrough 还支持可见面板向 Ghostty、Kitty 或 iTerm2 转发通知；Mod Image 绘制额外需要 focus-events 及文档列出的 tmux 条件。 |
 | doc_custom_theme_json_file | 核心能力 | ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | official-doc-derived | 官方 terminal-config 文档：/theme 的 New custom theme 交互式创建主题；文件名去掉 .json 即为主题 slug，主题偏好存储为 custom:<slug>。可选字段 name 为显示标签，base 为内置预设（dark、light、dark-daltonized、light-daltonized、dark-ansi、light-ansi），overrides 将颜色令牌名映射到颜色值；未列出的令牌回落到基础预设。颜色值接受 #rrggbb、#rgb、rgb(r,g,b)、ansi256(n) 或 ansi:<标准 ANSI 颜色名>；未知令牌与无效颜色值被忽略。Claude Code 不控制终端应用自身的配色方案。 |
 | doc_self_hosted_session_token_claims_reference | 安全与许可边界 | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | official-doc-derived | 官方 self-hosted identity 文档：身份从 ccr:* 命名空间与 act 链读取；扁平的 account_email、organization_uuid、account_uuid 声明是可能被移除的向后兼容重复项。用户创建会话的邮箱声明为可选；身份判断应以 act.sub 或 ccr:account_id 为准，而不是邮箱。组织服务身份创建的会话在 act.sub 携带 agent: 主体，并省略 act.email、ccr:account_id、account_email 与 account_uuid。相关令牌声明包括 iss、sub、aud、exp、iat、jti、ccr:role、ccr:session_id、ccr:pool_id、ccr:org_id、ccr:account_id 与 act；未识别声明应忽略。 |
+| model_qwq32b_open_weights | 模型与托管服务 | QwQ-32B Open-Weight Reasoning Model (Qwen) | open-weight-apache-2.0-verify-per-model-card | QwQ-32B 是 Qwen 系列的中型开放权重推理模型，基于 Qwen2.5 架构，在困难任务上通过思考与推理提升表现；模型卡记录约 32.5B 参数、131,072 token 上下文。开放权重条目与百炼托管调用服务分开建模。 |
+| repo_qwq32b_github | 仓库/分发制品 | QwenLM/QwQ-32B Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/QwQ-32B 是 QwQ-32B 推理模型的官方 GitHub 仓库，关联本体中的 QwQ-32B 开放权重模型条目；Hugging Face 为模型权重分发渠道。 |
+| model_qwen_image_family | 模型与托管服务 | Qwen Image Generation Family on Model Studio | proprietary-cloud-model-service | 阿里云百炼 Model Studio 托管的 Qwen 图像生成与编辑模型家族，官方模型列表覆盖 qwen-image-3.0-pro 等图像生成条目；文本或参考图像生成图像，并支持编辑与高分辨率输出。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14604,6 +14607,15 @@
 | ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | 集成 | Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md | 与插件主题/输出风格组件的文件组织口径对齐 |
 | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | 受边界约束 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry | 令牌 claims 受既有签名、受众、角色与过期校验边界约束 |
 | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | 集成 | Self-hosted session token act chain records creator, runner, environment and secret-creator delegation | claims 参考与 act 委派链身份记录相互衔接 |
+| Alibaba Cloud Model Studio · Qwen | offers | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/QwQ-32B Official GitHub Repository |  |
+| QwenLM/QwQ-32B Official GitHub Repository | 集成 | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen Image Generation Family on Model Studio |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen Image Generation Family on Model Studio |  |
+| ModelService | instance_of | QwQ-32B Open-Weight Reasoning Model (Qwen) |  |
+| RepositoryArtifact | instance_of | QwenLM/QwQ-32B Official GitHub Repository |  |
+| ModelService | instance_of | Qwen Image Generation Family on Model Studio |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
