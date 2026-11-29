@@ -8889,7 +8889,7 @@
 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 默认环境与共享环境配置类型挂到云会话锚点。 |
 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | 集成 | Status line shell script receives JSON session data on stdin and prints displayed output | 状态行 stdin JSON 可用字段集合挂到脚本输入锚点。 |
 | NotebookEdit refuses invalid save when a cell type changes | 集成 | NotebookEdit Jupyter 单元格编辑工具 | NotebookEdit 单元格类型守卫挂到 NotebookEdit 工具锚点。 |
-| @-mentioned text file over read limit reports size and read path | 集成 | NotebookEdit Jupyter 单元格编辑工具 | @提及文本文件读取上限提示与文件读取工具能力衔接。 |
+| @-mentioned text file over read limit reports size and read path | 集成 | Read 文件读取工具 | @提及文本文件读取上限提示挂到 Read 文件读取工具锚点。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
