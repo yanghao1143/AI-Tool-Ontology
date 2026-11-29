@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4885** 个实例、**9752** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4895** 个实例、**9784** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -284,6 +284,7 @@
 | doc_sdk_subagent_depth_concurrency_spend | SDK 子代理深度/并发/花费上限 | official-doc-derived | SDK 子代理深度/并发/花费上限：每个子代理独立发 API 请求并计入 query total_cost_usd，且可再派生下级子代理形成代理树；可用深度、并发与花费三类边界约束增长（对应 SDK v0.3.219 / Python v0.2.127 起、捆绑 Claude Code v2.1.219+）。 |
 | doc_sdk_subagent_detect_invoke | SDK 子代理调用检测 | official-doc-derived | SDK 子代理调用检测：子代理经 Agent 工具调用；检测 tool_use 块 name 为 "Agent"；子代理上下文消息带 parent_tool_use_id；TypeScript 消息携带 agent_id（子代理 task_id，恢复后保持不变，需 TS SDK v0.3.292+）；工具在 system:init 列表显示为 Task。 |
 | agent_adk_workflow_agents | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | open-source-agent-framework-apache-2.0-verify-repository | ADK 工作流代理以 Sequential、Parallel、Loop 组合可预测的流水线；与 LLM 驱动的动态路由 transfer 相区别，属于固定编排模式。 |
+| agent_adk_llm_agent | ADK LlmAgent（LLM 动态路由代理） | open-source-agent-framework-apache-2.0-verify-repository | ADK LlmAgent（常简称 Agent）是框架中的推理执行组件：由 LLM 解释指令与上下文，动态决定下一步、使用哪些工具以及是否把控制权转交给其他代理；与按 Sequential/Parallel/Loop 固定路径运行的 Workflow Agents 相对。 |
 
 ## 模型 Client SDK
 
@@ -528,6 +529,8 @@
 | doc_action_beta_migration_direct_prompt_field | beta 升级：direct_prompt 迁移至 prompt 字段 | unlicensed-documentation | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
 | doc_ghes_admin_owner_app_manifest_guided_or_manual_setup | GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | official-public-docs-derived | 官方 GHES 接入流程：连接实例须为 Claude 组织 Owner 或 Primary Owner，并具备在 GHES 上创建 GitHub App 的权限。引导式安装从 Organization settings > Git providers 发起，填写至多 20 字符显示名与 GHES 主机名（可选私钥 CA 证书），浏览器跳转 GHES 按预填 manifest 一键创建 GitHub App，凭据自动保存；随后在 GHES App 页面把 App 安装到所需仓库或组织。网络阻断跳转流时改用手动安装：在 GHES 自建 GitHub App（沿用同一套权限与订阅事件），表单录入显示名、主机名与端口、App ID、client ID、client secret、webhook secret、私钥及可选 CA 证书与只读副本主机名；保存后 Claude 生成 webhook URL，复制回填到 GHES App 的 webhook 设置并使用同一 webhook secret。 |
 | doc_approvals_github_status_check_source_boundary | Approvals GitHub required status-check source: select the Claude app that reported the approval check | official-public-docs-derived | Official Approvals setup documentation: for the default branch and each configured branch, branch protection requires status checks to pass and adds Claude Approvals. The approval check's source is the Claude app that reported it. This entry records the documented status-check source configuration boundary; it does not infer repository review permissions, merge rules, or internal check implementation. |
+| doc_gitlab_ci_mention_trigger_context_collection | GitLab CI/CD @claude 提及触发与上下文收集 | official-doc-derived | GitLab 流水线采用事件驱动编排：监听 Issue、MR 或评审线程中 @claude 提及等所选触发条件；作业随后收集仓库与讨论上下文供代理处理。条目记录公开触发与上下文收集边界，不推断内部消息投递或令牌流程。 |
+| doc_gitlab_ci_provider_deployment_options | GitLab CI/CD 提供商部署选项：Claude API、Bedrock 与 Google Agent Platform | official-doc-derived | GitLab CI/CD 作业提供提供商抽象：可选 Claude API SaaS、Amazon Bedrock IAM 访问（含跨区域选项）或 Google Cloud Agent Platform（Workload Identity Federation）；按数据驻留与采购要求选择。条目只记录公开部署选项，不收录内部凭证交换流程。 |
 
 ## 核心能力
 
@@ -2400,6 +2403,12 @@
 | doc_feature_availability_provider_subscription | Feature availability by authentication provider and subscription tier | official-doc-derived | Authentication and provider determine which features Claude Code can reach. Core CLI/Agent SDK, VS Code and JetBrains extensions, subagents, hooks, commands, skills, CLAUDE.md memory, plugins, MCP servers, checkpoints, sandboxing, workflows, OpenTelemetry metrics and managed settings are available across providers; claude.ai-sourced MCP connectors, tool search, subagent backend choice, some commands and voice depend on provider or model. Cloud sessions, mobile, Desktop, cloud scheduled tasks, Ultrareview, Code Review, PR Steward, Approvals, Remote Control, Chrome extension, Computer use, artifacts and voice dictation require a claude.ai subscription or a specific plan. This matrix records availability only, not a provider capability ranking. |
 | doc_managed_settings_delivery_mechanism_scope | 托管设置投递机制与会话适用范围 | official-public-docs-derived | 官方托管设置文档列出四种投递机制：claude.ai 控制台或自托管网关下发的服务端托管设置、MDM/操作系统级策略、文件形式的 managed-settings.json、以及 Windows HKCU 注册表项。终端、IDE 扩展、桌面 Code 标签页与 Agent SDK 读取设备侧策略；托管云会话依赖服务端策略；Claude Tag 不接收服务端托管设置；Cowork 在本机读取设备上的 MDM/文件策略。 |
 | doc_aws_platform_model_alias_pin_deployment | Claude Platform on AWS 团队部署显式钉选模型 ID | official-public-docs-derived | Claude Platform on AWS 的默认 fable、opus、sonnet、haiku 别名解析到内置默认版本，可能滞后最新发布；团队部署应设置 ANTHROPIC_DEFAULT_FABLE_MODEL、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL 与 ANTHROPIC_DEFAULT_HAIKU_MODEL 为显式模型 ID，避免新版本一次性切换全体成员所用模型。 |
+| cap_adk_planner | ADK Planner 规划器（BuiltInPlanner / PlanReActPlanner） | official-documentation-capability | 可选 BasePlanner 在执行前完成多步推理与规划：BuiltInPlanner 复用模型内置规划或思考能力；PlanReActPlanner 先输出计划再执行动作并逐步给出推理。 |
+| doc_setup_alpine_musl_runtime_dependency | Alpine/musl 发行版安装前置依赖：bash、curl 与 bash/zsh Shell | official-doc-derived | Alpine 及其他 musl 基础发行版默认不带 bash 与 curl；安装命令需要 bash、curl，Claude Code 运行需要 bash 或 zsh；缺少依赖时安装命令报 not found。 |
+| doc_troubleshooting_fullscreen_scroll_speed_control | 全屏渲染滚轮速度：/scroll-speed 与 CLAUDE_CODE_SCROLL_SPEED 控制每格滚动行数 | official-doc-derived | 全屏渲染由 Claude Code 自身滚动会话；/scroll-speed 调整每个滚轮 notch 对应的行数并保存，环境变量 CLAUDE_CODE_SCROLL_SPEED 提供对应配置；PgUp/PgDn 可半屏滚动，/tui default 切回经典渲染。 |
+| doc_troubleshooting_wsl_crossfs_search_performance_boundary | WSL 跨文件系统搜索性能：盘读惩罚导致匹配偏少，doctor 仍显示 Search OK | official-doc-derived | 在 WSL 跨文件系统工作时，磁盘读取性能惩罚可能使搜索工具返回少于预期的匹配；这种情况下 claude doctor 仍可能把 Search 标记为 OK；可安装平台 ripgrep 并以 USE_BUILTIN_RIPGREP=0 使用系统二进制。 |
+| doc_troubleshooting_integrated_terminal_gpu_renderer_garbling | 编辑器集成终端字符乱码：GPU 渲染器原因，/terminal-setup 关闭 gpuAcceleration | official-doc-derived | VS Code、Cursor 或 Devin Desktop 集成终端出现方框、涂抹或错误字形时，通常由终端 GPU 渲染器引起；在 Claude Code 内运行 /terminal-setup 将 terminal.integrated.gpuAcceleration 设为 off，也可手动设置该编辑器选项。 |
+| doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue | 高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话 | official-doc-derived | 大型代码库可能带来显著资源消耗；排障建议包括定期 /compact、在主要任务之间重启 Claude Code；会话堆内存超过 2.5GB 会出现关键内存用量警告，需重启进程并运行 claude --continue 在新进程恢复对话。 |
 
 ## 安全与许可边界
 
@@ -2744,6 +2753,7 @@
 | doc_self_hosted_session_token_claims_reference | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | official-doc-derived | 官方 self-hosted identity 文档：身份从 ccr:* 命名空间与 act 链读取；扁平的 account_email、organization_uuid、account_uuid 声明是可能被移除的向后兼容重复项。用户创建会话的邮箱声明为可选；身份判断应以 act.sub 或 ccr:account_id 为准，而不是邮箱。组织服务身份创建的会话在 act.sub 携带 agent: 主体，并省略 act.email、ccr:account_id、account_email 与 account_uuid。相关令牌声明包括 iss、sub、aud、exp、iat、jti、ccr:role、ccr:session_id、ccr:pool_id、ccr:org_id、ccr:account_id 与 act；未识别声明应忽略。 |
 | doc_hipaa_local_session_data_offboarding_boundary | HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility | official-public-docs-derived | Official HIPAA setup documentation: local-mode Claude Code and Cowork store session data on each developer's computer; securing and deleting that data is the organization's responsibility. Local data spans Claude Code project transcripts and auto memory, Desktop Code tab transcript and data-folder storage, and Cowork local-mode data. The documented purge command removes project transcripts, auto memory, tasks/, debug/, file-history/, history.jsonl and project entries in ~/.claude.json; removing a seat or account deletes nothing on the computer, and /logout does not delete session data, so device-management wiping is the documented offboarding path. This entry records the local data lifecycle boundary only; it does not expand BAA coverage or describe model-service retention. |
 | doc_hipaa_anthropic_credential_subprocess_boundary | HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained | official-public-docs-derived | Official HIPAA setup documentation: when the HIPAA configuration applies, Claude Code removes the credentials it uses to reach Anthropic, such as `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, from the environment of shell commands, hooks, and MCP servers it starts. Cloud-provider and GitHub credentials are not removed, so a command pushing to GitHub or calling another service still works with that developer's access; the Anthropic BAA does not cover data sent to those external services. This entry separates the HIPAA-scoped credential boundary from the general subprocess environment scrub. |
+| doc_troubleshooting_ssh_osc52_clipboard_delivery_boundary | SSH 远程剪贴板 OSC 52 投递边界：终端决定接收，/copy 不确认送达 | official-doc-derived | SSH 远程会话无法在本机运行剪贴板工具；非 tmux 的全屏选择或 /copy 改为通过 OSC 52 转义序列发送，终端是否接收取决于配置：iTerm2 需开启剪贴板访问，macOS Terminal.app 不支持；/copy 消息与字符通知都不证明文本已到达本地剪贴板。 |
 
 ## 模型与托管服务
 
@@ -14226,6 +14236,38 @@
 | class:SecurityBoundary | 归类为 | HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained | 归类为安全边界 |
 | HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained | 受边界约束 | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 凭证移除边界受既有 HIPAA/BAA 配置覆盖范围约束 |
 | HIPAA local-mode Anthropic credential removal from shell commands, hooks and MCP servers; external cloud/GitHub credentials retained | 集成 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | HIPAA 范围凭证移除与通用子代理环境变量清洗机制衔接；两者范围分开建模 |
+| class:CIIntegration | 归类为 | GitLab CI/CD @claude 提及触发与上下文收集 | GitLab CI/CD 官方文档触发条件与提供商部署选项 |
+| GitLab CI/CD @claude 提及触发与上下文收集 | 集成 | GitLab CI/CD 流水线集成 | GitLab CI/CD 官方文档触发条件与提供商部署选项 |
+| GitLab CI/CD @claude 提及触发与上下文收集 | 集成 | GitLab MR 创建、Issue 转代码与项目感知行为 | GitLab CI/CD 官方文档触发条件与提供商部署选项 |
+| class:CIIntegration | 归类为 | GitLab CI/CD 提供商部署选项：Claude API、Bedrock 与 Google Agent Platform | GitLab CI/CD 官方文档触发条件与提供商部署选项 |
+| GitLab CI/CD 提供商部署选项：Claude API、Bedrock 与 Google Agent Platform | 集成 | GitLab CI/CD 流水线集成 | GitLab CI/CD 官方文档触发条件与提供商部署选项 |
+| GitLab CI/CD 提供商部署选项：Claude API、Bedrock 与 Google Agent Platform | 集成 | GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation | GitLab CI/CD 官方文档触发条件与提供商部署选项 |
+| ADK LlmAgent（LLM 动态路由代理） | 依赖 | Google Agent Development Kit (ADK) |  |
+| ADK LlmAgent（LLM 动态路由代理） | 集成 | ADK Runner (agent run orchestration) |  |
+| ADK LlmAgent（LLM 动态路由代理） | 集成 | ADK Session Service (session state) |  |
+| ADK LlmAgent（LLM 动态路由代理） | 集成 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Planner 规划器（BuiltInPlanner / PlanReActPlanner） |  |
+| class:AgentSDK | 归类为 | ADK LlmAgent（LLM 动态路由代理） |  |
+| class:Capability | 归类为 | ADK Planner 规划器（BuiltInPlanner / PlanReActPlanner） |  |
+| Alpine/musl 发行版安装前置依赖：bash、curl 与 bash/zsh Shell | 集成 | Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求 | official setup prerequisite |
+| Alpine/musl 发行版安装前置依赖：bash、curl 与 bash/zsh Shell | 集成 | Linux 包管理器安装渠道（apt / dnf / apk 签名仓库） | apk package installation channel |
+| SSH 远程剪贴板 OSC 52 投递边界：终端决定接收，/copy 不确认送达 | 集成 | Sandboxed Bash clipboard command boundary | sibling clipboard delivery boundary |
+| SSH 远程剪贴板 OSC 52 投递边界：终端决定接收，/copy 不确认送达 | 集成 | Terminal CLI 终端命令行形态 | terminal OSC 52 surface |
+| 全屏渲染滚轮速度：/scroll-speed 与 CLAUDE_CODE_SCROLL_SPEED 控制每格滚动行数 | 集成 | wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关 | related fullscreen wheel setting |
+| 全屏渲染滚轮速度：/scroll-speed 与 CLAUDE_CODE_SCROLL_SPEED 控制每格滚动行数 | 集成 | Terminal CLI 终端命令行形态 | terminal fullscreen surface |
+| WSL 跨文件系统搜索性能：盘读惩罚导致匹配偏少，doctor 仍显示 Search OK | 集成 | Grep 文件内容搜索工具 | search tool affected by filesystem performance |
+| WSL 跨文件系统搜索性能：盘读惩罚导致匹配偏少，doctor 仍显示 Search OK | 集成 | USE_BUILTIN_RIPGREP 内置 ripgrep 开关 | system ripgrep fallback setting |
+| WSL 跨文件系统搜索性能：盘读惩罚导致匹配偏少，doctor 仍显示 Search OK | 集成 | Troubleshooting 常见问题排障指南 | troubleshooting guide entry |
+| 编辑器集成终端字符乱码：GPU 渲染器原因，/terminal-setup 关闭 gpuAcceleration | 集成 | /terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings | related /terminal-setup editor setting entry |
+| 编辑器集成终端字符乱码：GPU 渲染器原因，/terminal-setup 关闭 gpuAcceleration | 集成 | Troubleshooting 常见问题排障指南 | troubleshooting guide entry |
+| 高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话 | 集成 | Troubleshooting 常见问题排障指南 | troubleshooting guide entry |
+| 高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话 | 集成 | 会话恢复 Resume/Continue | restart then continue resume anchor |
+| class:Capability | 归类为 | Alpine/musl 发行版安装前置依赖：bash、curl 与 bash/zsh Shell | setup prerequisite capability attached to system requirements and Linux install channel |
+| class:SecurityBoundary | 归类为 | SSH 远程剪贴板 OSC 52 投递边界：终端决定接收，/copy 不确认送达 | clipboard delivery security/trust boundary |
+| class:Capability | 归类为 | 全屏渲染滚轮速度：/scroll-speed 与 CLAUDE_CODE_SCROLL_SPEED 控制每格滚动行数 | renderer scrolling capability |
+| class:Capability | 归类为 | WSL 跨文件系统搜索性能：盘读惩罚导致匹配偏少，doctor 仍显示 Search OK | search performance caveat |
+| class:Capability | 归类为 | 编辑器集成终端字符乱码：GPU 渲染器原因，/terminal-setup 关闭 gpuAcceleration | terminal rendering troubleshooting capability |
+| class:Capability | 归类为 | 高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话 | resource usage troubleshooting capability |
 
 ## 边界规则
 

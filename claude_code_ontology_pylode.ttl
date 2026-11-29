@@ -146,18 +146,19 @@ cc:adoption_communications_prompt_templates a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/communications-kit" .
 
-cc:agent_adk_workflow_agents a cc:AgentSDK ;
-    rdfs:label "ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排）" ;
-    rdfs:comment "ADK 工作流代理以 Sequential、Parallel、Loop 组合可预测的流水线；与 LLM 驱动的动态路由 transfer 相区别，属于固定编排模式。" ;
-    cc:attribute_framework "ADK" ;
-    cc:attribute_orchestration "['Sequential', 'Parallel', 'Loop']" ;
+cc:agent_adk_llm_agent a cc:AgentSDK ;
+    rdfs:label "ADK LlmAgent（LLM 动态路由代理）" ;
+    rdfs:comment "ADK LlmAgent（常简称 Agent）是框架中的推理执行组件：由 LLM 解释指令与上下文，动态决定下一步、使用哪些工具以及是否把控制权转交给其他代理；与按 Sequential/Parallel/Loop 固定路径运行的 Workflow Agents 相对。" ;
+    cc:attribute_component "llm-agent" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
     cc:note_depends_on "" ;
     cc:note_integrates_with "" ;
     cc:rel_depends_on cc:agent_google_adk ;
-    cc:rel_integrates_with cc:agent_adk_runner ;
-    cc:source "https://google.github.io/adk-docs/" .
+    cc:rel_integrates_with cc:agent_adk_runner,
+        cc:agent_adk_session_service,
+        cc:agent_adk_workflow_agents ;
+    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
 cc:agent_spawn_teammates a cc:Capability ;
     rdfs:label "`agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态" ;
@@ -4366,15 +4367,25 @@ cc:doc_ghes_marketplace_credential_surface_boundary a cc:SecurityBoundary ;
         cc:doc_marketplace_host_source_git_url_json_directory ;
     cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
 
-cc:doc_gitlab_agent_platform_workload_identity a cc:CIIntegration ;
-    rdfs:label "GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation" ;
-    rdfs:comment "GitLab CI/CD 作业可对接 Google Cloud Agent Platform；该配置示例采用 Workload Identity Federation 身份联邦方式认证。条目只记录公开部署身份边界，不推断内部令牌流程。" ;
-    cc:attribute_area "gitlab-ci-auth" ;
-    cc:attribute_cloud_provider "Google Cloud" ;
-    cc:attribute_identity_mode "Workload Identity Federation" ;
+cc:doc_gitlab_ci_mention_trigger_context_collection a cc:CIIntegration ;
+    rdfs:label "GitLab CI/CD @claude 提及触发与上下文收集" ;
+    rdfs:comment "GitLab 流水线采用事件驱动编排：监听 Issue、MR 或评审线程中 @claude 提及等所选触发条件；作业随后收集仓库与讨论上下文供代理处理。条目记录公开触发与上下文收集边界，不推断内部消息投递或令牌流程。" ;
+    cc:attribute_channel "gitlab-ci-cd" ;
+    cc:attribute_trigger_events "['issue mention', 'MR mention', 'review thread mention']" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:ci_gitlab_pipeline ;
+    cc:note_integrates_with "GitLab CI/CD 官方文档触发条件与提供商部署选项" ;
+    cc:rel_integrates_with cc:ci_gitlab_pipeline,
+        cc:doc_gitlab_mr_issue_project_aware_behavior ;
+    cc:source "https://code.claude.com/docs/en/gitlab-ci-cd" .
+
+cc:doc_gitlab_ci_provider_deployment_options a cc:CIIntegration ;
+    rdfs:label "GitLab CI/CD 提供商部署选项：Claude API、Bedrock 与 Google Agent Platform" ;
+    rdfs:comment "GitLab CI/CD 作业提供提供商抽象：可选 Claude API SaaS、Amazon Bedrock IAM 访问（含跨区域选项）或 Google Cloud Agent Platform（Workload Identity Federation）；按数据驻留与采购要求选择。条目只记录公开部署选项，不收录内部凭证交换流程。" ;
+    cc:attribute_deployment_providers "['Claude API SaaS', 'Amazon Bedrock', 'Google Cloud Agent Platform']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "GitLab CI/CD 官方文档触发条件与提供商部署选项" ;
+    cc:rel_integrates_with cc:ci_gitlab_pipeline,
+        cc:doc_gitlab_agent_platform_workload_identity ;
     cc:source "https://code.claude.com/docs/en/gitlab-ci-cd" .
 
 cc:doc_goal_background_work_checkin a cc:Session ;
@@ -9234,15 +9245,17 @@ cc:doc_settings_team_shared_personal_boundary a cc:PermissionBoundary ;
         cc:settings_project_shared ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
-cc:doc_setup_system_requirements a cc:Capability ;
-    rdfs:label "Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求" ;
-    rdfs:comment "公开安装要求覆盖 macOS 13.0+、Windows 10 1809+/Windows Server 2019+、Ubuntu 20.04+、Debian 10+、Alpine 3.19+；硬件为 4 GB+ RAM、x64 或 ARM64；需要网络连接，Shell 支持 Bash、Zsh、PowerShell 或 CMD。" ;
-    cc:attribute_architectures "['x64', 'ARM64']" ;
-    cc:attribute_area "system-requirements" ;
-    cc:attribute_minimum_ram_gb "4" ;
+cc:doc_setup_alpine_musl_runtime_dependency a cc:Capability ;
+    rdfs:label "Alpine/musl 发行版安装前置依赖：bash、curl 与 bash/zsh Shell" ;
+    rdfs:comment "Alpine 及其他 musl 基础发行版默认不带 bash 与 curl；安装命令需要 bash、curl，Claude Code 运行需要 bash 或 zsh；缺少依赖时安装命令报 not found。" ;
+    cc:attribute_distribution "Alpine/musl" ;
+    cc:attribute_required_packages "['bash', 'curl']" ;
+    cc:attribute_required_shell "['bash', 'zsh']" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cli_cmd_doctor ;
+    cc:note_integrates_with "apk package installation channel",
+        "official setup prerequisite" ;
+    cc:rel_integrates_with cc:doc_setup_system_requirements,
+        cc:install_linux_pkg_manager ;
     cc:source "https://code.claude.com/docs/en/setup" .
 
 cc:doc_setup_uninstall_and_config_removal_paths a cc:Capability ;
@@ -10362,6 +10375,70 @@ cc:doc_troubleshooting_disk_full_error_class a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:guide_troubleshooting ;
+    cc:source "https://code.claude.com/docs/en/troubleshooting" .
+
+cc:doc_troubleshooting_fullscreen_scroll_speed_control a cc:Capability ;
+    rdfs:label "全屏渲染滚轮速度：/scroll-speed 与 CLAUDE_CODE_SCROLL_SPEED 控制每格滚动行数" ;
+    rdfs:comment "全屏渲染由 Claude Code 自身滚动会话；/scroll-speed 调整每个滚轮 notch 对应的行数并保存，环境变量 CLAUDE_CODE_SCROLL_SPEED 提供对应配置；PgUp/PgDn 可半屏滚动，/tui default 切回经典渲染。" ;
+    cc:attribute_commands "['/scroll-speed', '/tui default']" ;
+    cc:attribute_environment_variable "CLAUDE_CODE_SCROLL_SPEED" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "related fullscreen wheel setting",
+        "terminal fullscreen surface" ;
+    cc:rel_integrates_with cc:setting_wheel_scroll_acceleration_enabled,
+        cc:surface_terminal_cli ;
+    cc:source "https://code.claude.com/docs/en/troubleshooting" .
+
+cc:doc_troubleshooting_integrated_terminal_gpu_renderer_garbling a cc:Capability ;
+    rdfs:label "编辑器集成终端字符乱码：GPU 渲染器原因，/terminal-setup 关闭 gpuAcceleration" ;
+    rdfs:comment "VS Code、Cursor 或 Devin Desktop 集成终端出现方框、涂抹或错误字形时，通常由终端 GPU 渲染器引起；在 Claude Code 内运行 /terminal-setup 将 terminal.integrated.gpuAcceleration 设为 off，也可手动设置该编辑器选项。" ;
+    cc:attribute_affected_surfaces "['VS Code', 'Cursor', 'Devin Desktop']" ;
+    cc:attribute_setting "terminal.integrated.gpuAcceleration" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "related /terminal-setup editor setting entry",
+        "troubleshooting guide entry" ;
+    cc:rel_integrates_with cc:doc_terminal_setup_shiftenter_editor_settings,
+        cc:guide_troubleshooting ;
+    cc:source "https://code.claude.com/docs/en/troubleshooting" .
+
+cc:doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue a cc:Capability ;
+    rdfs:label "高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话" ;
+    rdfs:comment "大型代码库可能带来显著资源消耗；排障建议包括定期 /compact、在主要任务之间重启 Claude Code；会话堆内存超过 2.5GB 会出现关键内存用量警告，需重启进程并运行 claude --continue 在新进程恢复对话。" ;
+    cc:attribute_heap_warning_threshold_gb "2.5" ;
+    cc:attribute_recovery_command "claude --continue" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "restart then continue resume anchor",
+        "troubleshooting guide entry" ;
+    cc:rel_integrates_with cc:guide_troubleshooting,
+        cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/troubleshooting" .
+
+cc:doc_troubleshooting_ssh_osc52_clipboard_delivery_boundary a cc:SecurityBoundary ;
+    rdfs:label "SSH 远程剪贴板 OSC 52 投递边界：终端决定接收，/copy 不确认送达" ;
+    rdfs:comment "SSH 远程会话无法在本机运行剪贴板工具；非 tmux 的全屏选择或 /copy 改为通过 OSC 52 转义序列发送，终端是否接收取决于配置：iTerm2 需开启剪贴板访问，macOS Terminal.app 不支持；/copy 消息与字符通知都不证明文本已到达本地剪贴板。" ;
+    cc:attribute_delivery_confirmation "False" ;
+    cc:attribute_scope "remote SSH session" ;
+    cc:attribute_transport "OSC 52" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "sibling clipboard delivery boundary",
+        "terminal OSC 52 surface" ;
+    cc:rel_integrates_with cc:doc_troubleshooting_sandbox_clipboard_command_boundary,
+        cc:surface_terminal_cli ;
+    cc:source "https://code.claude.com/docs/en/troubleshooting" .
+
+cc:doc_troubleshooting_wsl_crossfs_search_performance_boundary a cc:Capability ;
+    rdfs:label "WSL 跨文件系统搜索性能：盘读惩罚导致匹配偏少，doctor 仍显示 Search OK" ;
+    rdfs:comment "在 WSL 跨文件系统工作时，磁盘读取性能惩罚可能使搜索工具返回少于预期的匹配；这种情况下 claude doctor 仍可能把 Search 标记为 OK；可安装平台 ripgrep 并以 USE_BUILTIN_RIPGREP=0 使用系统二进制。" ;
+    cc:attribute_cross_filesystem_penalty "True" ;
+    cc:attribute_doctor_search_status "may still report OK" ;
+    cc:attribute_environment "WSL" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "search tool affected by filesystem performance",
+        "system ripgrep fallback setting",
+        "troubleshooting guide entry" ;
+    cc:rel_integrates_with cc:env_use_builtin_ripgrep,
+        cc:guide_troubleshooting,
+        cc:tool_grep ;
     cc:source "https://code.claude.com/docs/en/troubleshooting" .
 
 cc:doc_ultrareview_background_task_tracking a cc:Session ;
@@ -22627,14 +22704,6 @@ cc:env_tool_memory_limit a cc:Capability ;
     cc:rel_integrates_with cc:tool_shell ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:env_use_builtin_ripgrep a cc:Capability ;
-    rdfs:label "USE_BUILTIN_RIPGREP 内置 ripgrep 开关" ;
-    rdfs:comment "环境变量：控制是否使用内置 ripgrep 搜索实现。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "settings-reference 官方文档" ;
-    cc:rel_integrates_with cc:setting_cowork_sandbox_policy ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:env_use_gateway_regression a cc:ModelService ;
     rdfs:label "CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复" ;
     rdfs:comment "官方 changelog 2.1.329：修复 2.1.265 起影响 LLM 网关与代理部署的回归——该未公开环境变量此前仅在同时设置 ANTHROPIC_BASE_URL 与 ANTHROPIC_AUTH_TOKEN 时生效，修复后恢复既有网关判定。边界：记录网关配置行为回归，不收录内部网关路由实现；变量本身为未公开配置。" ;
@@ -31968,17 +32037,6 @@ cc:setting_voice_enabled a cc:Capability ;
     cc:rel_integrates_with cc:cap_voice_dictation ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
-cc:setting_wheel_scroll_acceleration_enabled a cc:Capability ;
-    rdfs:label "wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关" ;
-    rdfs:comment "Controls mouse-wheel scroll-speed acceleration during fast scrolls in fullscreen rendering; false keeps a constant scroll rate per wheel notch." ;
-    cc:attribute_boundary_note "Scrolling display preference; not an input permission." ;
-    cc:attribute_channel "official settings reference" ;
-    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
-    cc:licenseStatus "public-documentation-setting-no-source-code" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_user ;
-    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
-
 cc:setting_workflow_keyword_trigger a cc:Capability ;
     rdfs:label "workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword" ;
     rdfs:comment "Official workflows/settings reference: this Boolean chooses whether typing the keyword ultracode in a prompt triggers a dynamic workflow. True triggers a workflow; false lets the word be typed without triggering one. It appears in /config as Ultracode keyword trigger and applies to any settings file scope." ;
@@ -33398,27 +33456,18 @@ cc:action_interactive a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_action .
 
-cc:agent_adk_runner a cc:AgentSDK ;
-    rdfs:label "ADK Runner (agent run orchestration)" ;
-    rdfs:comment "ADK Runner binds an agent, app name and session service, then emits agent events for a run; the runner drives the agent interaction loop." ;
-    cc:attribute_component "runner" ;
+cc:agent_adk_workflow_agents a cc:AgentSDK ;
+    rdfs:label "ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排）" ;
+    rdfs:comment "ADK 工作流代理以 Sequential、Parallel、Loop 组合可预测的流水线；与 LLM 驱动的动态路由 transfer 相区别，属于固定编排模式。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_orchestration "['Sequential', 'Parallel', 'Loop']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
-    cc:note_depends_on "Runner is a component of the Google ADK" ;
-    cc:note_integrates_with "Runner drives runs against a session service" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
     cc:rel_depends_on cc:agent_google_adk ;
-    cc:rel_integrates_with cc:agent_adk_session_service ;
-    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
-
-cc:agent_adk_session_service a cc:AgentSDK ;
-    rdfs:label "ADK Session Service (session state)" ;
-    rdfs:comment "ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs." ;
-    cc:attribute_component "session-service" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
-    cc:note_depends_on "Session Service is a component of the Google ADK" ;
-    cc:rel_depends_on cc:agent_google_adk ;
-    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
+    cc:rel_integrates_with cc:agent_adk_runner ;
+    cc:source "https://google.github.io/adk-docs/" .
 
 cc:agent_antigravity_managed a cc:ModelService ;
     rdfs:label "Antigravity managed agent model" ;
@@ -33684,6 +33733,14 @@ cc:cap_adk_multi_agent a cc:Capability ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/" .
+
+cc:cap_adk_planner a cc:Capability ;
+    rdfs:label "ADK Planner 规划器（BuiltInPlanner / PlanReActPlanner）" ;
+    rdfs:comment "可选 BasePlanner 在执行前完成多步推理与规划：BuiltInPlanner 复用模型内置规划或思考能力；PlanReActPlanner 先输出计划再执行动作并逐步给出推理。" ;
+    cc:attribute_component "planner" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
 cc:cap_gemini_token_caching a cc:Capability ;
     rdfs:label "Gemini CLI token caching optimization" ;
@@ -35044,11 +35101,12 @@ cc:doc_ghes_github_app_permissions_events a cc:CIIntegration ;
     cc:rel_integrates_with cc:doc_ghes_feature_support_matrix ;
     cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
 
-cc:doc_gitlab_mr_issue_project_aware_behavior a cc:CIIntegration ;
-    rdfs:label "GitLab MR 创建、Issue 转代码与项目感知行为" ;
-    rdfs:comment "GitLab 集成可在描述需求后生成完整 MR 及变更说明；通过命令或提及把 Issue 转为工作代码；项目感知使 Claude 遵循 CLAUDE.md 规范和既有代码模式。" ;
-    cc:attribute_area "gitlab-ci-workflow" ;
-    cc:attribute_supports "['instant-mr-creation', 'issue-to-code', 'project-aware']" ;
+cc:doc_gitlab_agent_platform_workload_identity a cc:CIIntegration ;
+    rdfs:label "GitLab CI/CD Google Cloud Agent Platform 使用 Workload Identity Federation" ;
+    rdfs:comment "GitLab CI/CD 作业可对接 Google Cloud Agent Platform；该配置示例采用 Workload Identity Federation 身份联邦方式认证。条目只记录公开部署身份边界，不推断内部令牌流程。" ;
+    cc:attribute_area "gitlab-ci-auth" ;
+    cc:attribute_cloud_provider "Google Cloud" ;
+    cc:attribute_identity_mode "Workload Identity Federation" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:ci_gitlab_pipeline ;
@@ -37091,6 +37149,17 @@ cc:doc_settings_managed_source_status a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
+cc:doc_setup_system_requirements a cc:Capability ;
+    rdfs:label "Claude Code 操作系统、内存/处理器、网络与 Shell 系统要求" ;
+    rdfs:comment "公开安装要求覆盖 macOS 13.0+、Windows 10 1809+/Windows Server 2019+、Ubuntu 20.04+、Debian 10+、Alpine 3.19+；硬件为 4 GB+ RAM、x64 或 ARM64；需要网络连接，Shell 支持 Bash、Zsh、PowerShell 或 CMD。" ;
+    cc:attribute_architectures "['x64', 'ARM64']" ;
+    cc:attribute_area "system-requirements" ;
+    cc:attribute_minimum_ram_gb "4" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_cmd_doctor ;
+    cc:source "https://code.claude.com/docs/en/setup" .
+
 cc:doc_share_session_recipient_content_credential_redaction_boundary a cc:SecurityBoundary ;
     rdfs:label "Shared cloud/Remote Control session: recipients see prompts, attachments, replies, thinking, code/commands; credentials appearing in content are a documented boundary risk" ;
     rdfs:comment "会话分享文档列示接收方可见内容：提示词、图片、附件名、Claude 回复与思考、读写代码和命令及输出；消息/文件/输出中出现的密钥或令牌属于需注意的凭证边界。" ;
@@ -37347,14 +37416,6 @@ cc:doc_terminal_os7501_session_status_protocol a cc:Protocol ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/terminal-config.md" .
 
-cc:doc_terminal_setup_shiftenter_editor_settings a cc:IntegrationArtifact ;
-    rdfs:label "/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings" ;
-    rdfs:comment "On terminals that do not emit Shift+Enter natively, /terminal-setup writes the newline binding into the host terminal configuration. For VS Code, Cursor and Devin Desktop it also disables integrated-terminal GPU acceleration to avoid garbled text and adjusts mouse-wheel scroll sensitivity for fullscreen mode. Existing bindings are preserved; a repeated run reports that the binding is already configured and makes no change. The command must run in the host terminal, not inside tmux or screen." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "terminal-setup-keybinding" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/terminal-config.md" .
-
 cc:doc_terminal_tmux_passthrough_focus_events a cc:SecurityBoundary ;
     rdfs:label "tmux allow-passthrough, focus-events and extended-keys configuration preserves newline and outer-terminal notifications" ;
     rdfs:comment "Inside tmux, Shift+Enter submits by default and desktop notifications do not reach the outer terminal until ~/.tmux.conf enables allow-passthrough and focus-events, adds extended keys to terminal features, and the user detaches, reattaches and restarts Claude Code. The allow-passthrough line also lets a visible pane notify Ghostty, Kitty or iTerm2; an inactive pane sends none. Older tmux or pre-v2.1.326 fallback uses the documented notification-channel terminal selectors." ;
@@ -37397,14 +37458,6 @@ cc:doc_troubleshooting_autocompact_thrashing_recovery a cc:Session ;
     rdfs:comment "Official troubleshooting documentation: after automatic compaction succeeds but a file or tool output refills the context window repeatedly, Claude Code stops retrying to avoid a non-progressing loop. Recovery uses smaller chunked reads, a focused /compact, a separate-context subagent, or /clear when earlier conversation is no longer needed." ;
     cc:attribute_origin "official-documentation" ;
     cc:attribute_topic "autocompact-thrashing-recovery" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/troubleshooting" .
-
-cc:doc_troubleshooting_sandbox_clipboard_command_boundary a cc:SecurityBoundary ;
-    rdfs:label "Sandboxed Bash clipboard command boundary" ;
-    rdfs:comment "Official troubleshooting documentation: clipboard utilities such as pbcopy, xclip and wl-copy may fail to reach the system clipboard from inside a sandboxed Bash command. excludedCommands alone does not remove this sandbox boundary; /copy writes from the Claude Code process itself and provides a file-path fallback." ;
-    cc:attribute_origin "official-documentation" ;
-    cc:attribute_topic "sandbox-clipboard-command-boundary" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/troubleshooting" .
 
@@ -38527,6 +38580,14 @@ cc:env_transcript_local_gc a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/sessions.md" .
 
+cc:env_use_builtin_ripgrep a cc:Capability ;
+    rdfs:label "USE_BUILTIN_RIPGREP 内置 ripgrep 开关" ;
+    rdfs:comment "环境变量：控制是否使用内置 ripgrep 搜索实现。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "settings-reference 官方文档" ;
+    cc:rel_integrates_with cc:setting_cowork_sandbox_policy ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:env_workflow_prefix_stagger_ms a cc:Capability ;
     rdfs:label "CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS: same-prefix sibling workflow agent stagger bound" ;
     rdfs:comment "Official Workflow and environment documentation: upper bound in milliseconds on how long a workflow agent waits for a same-prefix sibling's first response to begin before sending its own first request. When a fan-out starts several agents sharing a prompt-cache prefix, Claude Code holds all but the first agent for up to this bound so the others read the cached prefix. Default bound is 5000 ms; set 0 to disable the hold." ;
@@ -39275,13 +39336,6 @@ cc:glossary_worktree_isolation a cc:IntegrationArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_worktree_parallel_isolated_sessions ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
-
-cc:guide_troubleshooting a cc:Capability ;
-    rdfs:label "Troubleshooting 常见问题排障指南" ;
-    rdfs:comment "官方文档排障章节，汇集安装、登录、会话、工具等常见问题的解决方案；文档导航条目" ;
-    cc:licenseStatus "documentation-public" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cli_cmd_doctor .
 
 cc:hook_cadence_session a cc:HookEvent ;
     rdfs:label "Hook 事件节奏：每会话级（SessionStart / SessionEnd）" ;
@@ -41342,6 +41396,17 @@ cc:setting_webfetch_skip_preflight a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:setting_wheel_scroll_acceleration_enabled a cc:Capability ;
+    rdfs:label "wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关" ;
+    rdfs:comment "Controls mouse-wheel scroll-speed acceleration during fast scrolls in fullscreen rendering; false keeps a constant scroll rate per wheel notch." ;
+    cc:attribute_boundary_note "Scrolling display preference; not an input permission." ;
+    cc:attribute_channel "official settings reference" ;
+    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
+    cc:licenseStatus "public-documentation-setting-no-source-code" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:settings_user ;
+    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
+
 cc:settings_cowork_policy a cc:Capability ;
     rdfs:label "Cowork 桌面会话策略读取规则" ;
     rdfs:comment "桌面应用内 Cowork 会话不从 claude.ai 控制台拉取服务器托管设置；读取部署到设备的策略，除非组织配置 requireCoworkFullVmSandbox" ;
@@ -41999,6 +42064,28 @@ cc:adoption_communications_rollout_checklist a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/communications-kit" .
 
+cc:agent_adk_runner a cc:AgentSDK ;
+    rdfs:label "ADK Runner (agent run orchestration)" ;
+    rdfs:comment "ADK Runner binds an agent, app name and session service, then emits agent events for a run; the runner drives the agent interaction loop." ;
+    cc:attribute_component "runner" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
+    cc:note_depends_on "Runner is a component of the Google ADK" ;
+    cc:note_integrates_with "Runner drives runs against a session service" ;
+    cc:rel_depends_on cc:agent_google_adk ;
+    cc:rel_integrates_with cc:agent_adk_session_service ;
+    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
+
+cc:agent_adk_session_service a cc:AgentSDK ;
+    rdfs:label "ADK Session Service (session state)" ;
+    rdfs:comment "ADK Session Service (e.g. InMemorySessionService) creates and persists per-app, per-user, per-session state for agent runs." ;
+    cc:attribute_component "session-service" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
+    cc:note_depends_on "Session Service is a component of the Google ADK" ;
+    cc:rel_depends_on cc:agent_google_adk ;
+    cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
+
 cc:api_dashscope_native_http a cc:APISurface ;
     rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
     rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
@@ -42478,6 +42565,16 @@ cc:doc_gateway_subscription_separate_configuration_boundary a cc:SecurityBoundar
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/gateways.md" .
 
+cc:doc_gitlab_mr_issue_project_aware_behavior a cc:CIIntegration ;
+    rdfs:label "GitLab MR 创建、Issue 转代码与项目感知行为" ;
+    rdfs:comment "GitLab 集成可在描述需求后生成完整 MR 及变更说明；通过命令或提及把 Issue 转为工作代码；项目感知使 Claude 遵循 CLAUDE.md 规范和既有代码模式。" ;
+    cc:attribute_area "gitlab-ci-workflow" ;
+    cc:attribute_supports "['instant-mr-creation', 'issue-to-code', 'project-aware']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:ci_gitlab_pipeline ;
+    cc:source "https://code.claude.com/docs/en/gitlab-ci-cd" .
+
 cc:doc_goal_haiku_model_global_background_use a cc:Capability ;
     rdfs:label "ANTHROPIC_DEFAULT_HAIKU_MODEL also resolves haiku alias, title generation and other small-model tasks" ;
     rdfs:comment "Official goal documentation warns that ANTHROPIC_DEFAULT_HAIKU_MODEL is not scoped only to /goal evaluation: Claude Code reads it everywhere the small fast model is used, including the haiku alias resolution, session title generation and other background tasks." ;
@@ -42921,6 +43018,22 @@ cc:doc_team_task_assign_claim_dependency a cc:Capability ;
     cc:rel_integrates_with cc:team_mailbox ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:doc_terminal_setup_shiftenter_editor_settings a cc:IntegrationArtifact ;
+    rdfs:label "/terminal-setup writes Shift+Enter terminal binding and adjusts VS Code/Cursor/Devin editor settings" ;
+    rdfs:comment "On terminals that do not emit Shift+Enter natively, /terminal-setup writes the newline binding into the host terminal configuration. For VS Code, Cursor and Devin Desktop it also disables integrated-terminal GPU acceleration to avoid garbled text and adjusts mouse-wheel scroll sensitivity for fullscreen mode. Existing bindings are preserved; a repeated run reports that the binding is already configured and makes no change. The command must run in the host terminal, not inside tmux or screen." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "terminal-setup-keybinding" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/terminal-config.md" .
+
+cc:doc_troubleshooting_sandbox_clipboard_command_boundary a cc:SecurityBoundary ;
+    rdfs:label "Sandboxed Bash clipboard command boundary" ;
+    rdfs:comment "Official troubleshooting documentation: clipboard utilities such as pbcopy, xclip and wl-copy may fail to reach the system clipboard from inside a sandboxed Bash command. excludedCommands alone does not remove this sandbox boundary; /copy writes from the Claude Code process itself and provides a file-path fallback." ;
+    cc:attribute_origin "official-documentation" ;
+    cc:attribute_topic "sandbox-clipboard-command-boundary" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/troubleshooting" .
+
 cc:doc_ultrareview_pricing_free_run_allocation a cc:Product ;
     rdfs:label "UltraReview premium usage-credit billing: three one-time free Pro/Max/Ultra runs, then size-dependent credits" ;
     rdfs:comment "UltraReview bills against usage credits rather than the plan's included usage. Pro, Max and Ultra each receive three free runs once per account; the allotment does not refresh. After free runs, reviews typically cost five to twenty-five usage credits depending on change size, matching the launch-dialog estimate. A cloud-session start counts the run; an early-stopped or failed review still uses a free run, while a paid review bills only for the portion that ran. Usage credits must be enabled before a paid review can launch." ;
@@ -43328,20 +43441,6 @@ cc:hook_stop a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:env_stop_hook_block_cap ;
     cc:rel_integrates_with cc:hook_lifecycle .
-
-cc:install_linux_pkg_manager a cc:RepositoryArtifact ;
-    rdfs:label "Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）" ;
-    rdfs:comment "Debian/Ubuntu 用 apt、Fedora/RHEL 用 dnf、Alpine 用 apk 接入官方签名仓库；stable 与 latest 两个通道；包管理器安装不自动更新，升级需走系统包管理器流程。" ;
-    cc:attribute_channels "['stable', 'latest']" ;
-    cc:attribute_package_managers "['apt', 'dnf', 'apk']" ;
-    cc:attribute_platforms "['Debian', 'Ubuntu', 'Fedora', 'RHEL', 'Alpine']" ;
-    cc:attribute_upgrade "手动系统包管理器升级；apt/dnf/apk 需要提升权限" ;
-    cc:licenseStatus "third-party-package-manager" ;
-    cc:note_bundles "" ;
-    cc:note_depends_on "" ;
-    cc:rel_bundles cc:surface_terminal_cli ;
-    cc:rel_depends_on cc:install_native_script ;
-    cc:source "https://code.claude.com/docs/en/setup" .
 
 cc:mcp_code_as_server a cc:Capability ;
     rdfs:label "claude mcp serve 将 Claude Code 自身作为 MCP Server" ;
@@ -44657,6 +44756,20 @@ cc:hook_pre_skill_shell a cc:HookEvent ;
     cc:rel_integrates_with cc:skill_workflow,
         cc:tool_plugin_skill .
 
+cc:install_linux_pkg_manager a cc:RepositoryArtifact ;
+    rdfs:label "Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）" ;
+    rdfs:comment "Debian/Ubuntu 用 apt、Fedora/RHEL 用 dnf、Alpine 用 apk 接入官方签名仓库；stable 与 latest 两个通道；包管理器安装不自动更新，升级需走系统包管理器流程。" ;
+    cc:attribute_channels "['stable', 'latest']" ;
+    cc:attribute_package_managers "['apt', 'dnf', 'apk']" ;
+    cc:attribute_platforms "['Debian', 'Ubuntu', 'Fedora', 'RHEL', 'Alpine']" ;
+    cc:attribute_upgrade "手动系统包管理器升级；apt/dnf/apk 需要提升权限" ;
+    cc:licenseStatus "third-party-package-manager" ;
+    cc:note_bundles "" ;
+    cc:note_depends_on "" ;
+    cc:rel_bundles cc:surface_terminal_cli ;
+    cc:rel_depends_on cc:install_native_script ;
+    cc:source "https://code.claude.com/docs/en/setup" .
+
 cc:mcp_cli_add a cc:Capability ;
     rdfs:label "claude mcp add / add-json 配置命令" ;
     rdfs:comment "CLI 注册 MCP Server：--transport、--env、--scope、--header；add-json 接收 mcpServers 内部对象；-- 分隔 Claude 自身选项与 Server 命令参数" ;
@@ -45467,6 +45580,13 @@ cc:flag_plugin_dir a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_bundle .
 
+cc:guide_troubleshooting a cc:Capability ;
+    rdfs:label "Troubleshooting 常见问题排障指南" ;
+    rdfs:comment "官方文档排障章节，汇集安装、登录、会话、工具等常见问题的解决方案；文档导航条目" ;
+    cc:licenseStatus "documentation-public" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_cmd_doctor .
+
 cc:hook_event_permission_denied a cc:HookEvent ;
     rdfs:label "PermissionDenied 自动模式拒绝事件" ;
     rdfs:comment "auto 模式拒绝工具调用时触发；hookSpecificOutput.retry=true 告知模型可重试被拒调用；分类器无裁决时 retry 被忽略" ;
@@ -45979,11 +46099,6 @@ cc:bp_code_review_subagent a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:sa_general .
 
-cc:ci_gitlab_pipeline a cc:CIIntegration ;
-    rdfs:label "GitLab CI/CD 流水线集成" ;
-    rdfs:comment "GitLab Pipeline 中委派 CLI 代理完成审查、Issue 分流与定时维护；与 GitHub Action 为并列 CI 通道" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" .
-
 cc:cli_cmd_agents_view a cc:Capability ;
     rdfs:label "claude agents 代理视图（后台会话监控与派发）" ;
     rdfs:comment "打开 agent view 监控并派发并行后台会话；--cwd 过滤目录，--json 输出脚本可读数组，--all 含已完成会话；可传权限模式/模型/effort/agent 默认值" ;
@@ -46338,6 +46453,11 @@ cc:checkpoint_rewind_actions a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_checkpoint .
 
+cc:ci_gitlab_pipeline a cc:CIIntegration ;
+    rdfs:label "GitLab CI/CD 流水线集成" ;
+    rdfs:comment "GitLab Pipeline 中委派 CLI 代理完成审查、Issue 分流与定时维护；与 GitHub Action 为并列 CI 通道" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" .
+
 cc:comp_gemini_cli_core a cc:Product ;
     rdfs:label "Gemini CLI local core service (packages/core)" ;
     rdfs:comment "Gemini CLI 本地核心服务，位于 packages/core；管理对 Gemini API 与模型的请求，并集中管理文件、Shell、Web Fetch、搜索、Memory 等内置工具。" ;
@@ -46424,34 +46544,6 @@ cc:tool_schedule_notify a cc:Capability ;
     rdfs:label "定时、通知与反馈工具" ;
     rdfs:comment "CronCreate/CronDelete/CronList 管理会话定时任务；PushNotification、SendUserFile、SendFeedback 处理通知、文件交付和反馈草稿。" ;
     cc:licenseStatus "session-cloud-tool" .
-
-cc:agent_google_adk a cc:AgentSDK ;
-    rdfs:label "Google Agent Development Kit (ADK)" ;
-    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
-    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
-    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
-    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
-    cc:note_exposes "ADK 提供内置代理评估能力。",
-        "ADK 框架暴露多代理层级组合能力。",
-        "ADK 框架暴露部署目标能力。" ;
-    cc:note_implements "ADK 框架由 Go SDK 实现。",
-        "ADK 框架由 Java SDK 实现。",
-        "ADK 框架由 Kotlin SDK 实现。",
-        "ADK 框架由 Python SDK 实现。",
-        "ADK 框架由 TypeScript SDK 实现。" ;
-    cc:note_integrates_with "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
-    cc:rel_connects_via cc:proto_a2a ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_exposes cc:cap_adk_builtin_evaluation,
-        cc:cap_adk_deployment_targets,
-        cc:cap_adk_multi_agent ;
-    cc:rel_implements cc:sdk_impl_adk_go,
-        cc:sdk_impl_adk_java,
-        cc:sdk_impl_adk_kotlin,
-        cc:sdk_impl_adk_python,
-        cc:sdk_impl_adk_typescript ;
-    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
-    cc:source "https://google.github.io/adk-docs/" .
 
 cc:cli_cmd_doctor a cc:Capability ;
     rdfs:label "claude doctor 安装与设置只读诊断" ;
@@ -46591,13 +46683,6 @@ cc:team_task_list a cc:Capability ;
         cc:team_teammate,
         cc:tool_task_create .
 
-cc:tool_grep a cc:Tool ;
-    rdfs:label "Grep 文件内容搜索工具" ;
-    rdfs:comment "按内容模式搜索文件；默认可选，常由 Bash grep 替代" ;
-    cc:licenseStatus "built-in-tool-optional-default" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_codebase_understanding .
-
 cc:MemoryContext a owl:Class ;
     rdfs:label "MemoryContext" ;
     cc:rel_instance_of cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
@@ -46611,6 +46696,36 @@ cc:MemoryContext a owl:Class ;
         cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
         cc:fix_memory_dir_outside_block_reads,
         cc:skill_content_lifecycle_message_persists_permission_clears .
+
+cc:agent_google_adk a cc:AgentSDK ;
+    rdfs:label "Google Agent Development Kit (ADK)" ;
+    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
+    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
+    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
+    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
+    cc:note_exposes "",
+        "ADK 提供内置代理评估能力。",
+        "ADK 框架暴露多代理层级组合能力。",
+        "ADK 框架暴露部署目标能力。" ;
+    cc:note_implements "ADK 框架由 Go SDK 实现。",
+        "ADK 框架由 Java SDK 实现。",
+        "ADK 框架由 Kotlin SDK 实现。",
+        "ADK 框架由 Python SDK 实现。",
+        "ADK 框架由 TypeScript SDK 实现。" ;
+    cc:note_integrates_with "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
+    cc:rel_connects_via cc:proto_a2a ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_exposes cc:cap_adk_builtin_evaluation,
+        cc:cap_adk_deployment_targets,
+        cc:cap_adk_multi_agent,
+        cc:cap_adk_planner ;
+    cc:rel_implements cc:sdk_impl_adk_go,
+        cc:sdk_impl_adk_java,
+        cc:sdk_impl_adk_kotlin,
+        cc:sdk_impl_adk_python,
+        cc:sdk_impl_adk_typescript ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://google.github.io/adk-docs/" .
 
 cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
@@ -46709,6 +46824,13 @@ cc:surface_jetbrains_plugin a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/overview" .
+
+cc:tool_grep a cc:Tool ;
+    rdfs:label "Grep 文件内容搜索工具" ;
+    rdfs:comment "按内容模式搜索文件；默认可选，常由 Bash grep 替代" ;
+    cc:licenseStatus "built-in-tool-optional-default" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_codebase_understanding .
 
 cc:tool_send_message a cc:Tool ;
     rdfs:label "SendMessage 跨代理/会话消息" ;
@@ -47165,13 +47287,6 @@ cc:sa_general a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
 
-cc:surface_terminal_cli a cc:Surface ;
-    rdfs:label "Terminal CLI 终端命令行形态" ;
-    rdfs:comment "功能最全的 CLI，直接在终端编辑文件、运行命令、管理项目；原生安装脚本、Homebrew、WinGet 三种安装渠道" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_cli .
-
 cc:tool_read a cc:Tool ;
     rdfs:label "Read 文件读取工具" ;
     rdfs:comment "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认" ;
@@ -47276,6 +47391,13 @@ cc:session_picker a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_session_picker_hidden_loop_p_sdk_bg,
         cc:session_resume .
+
+cc:surface_terminal_cli a cc:Surface ;
+    rdfs:label "Terminal CLI 终端命令行形态" ;
+    rdfs:comment "功能最全的 CLI，直接在终端编辑文件、运行命令、管理项目；原生安装脚本、Homebrew、WinGet 三种安装渠道" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_cli .
 
 cc:team_teammate a cc:Capability ;
     rdfs:label "Teammate 独立队友会话" ;
@@ -48680,6 +48802,8 @@ cc:CIIntegration a owl:Class ;
         cc:doc_ghes_github_app_permissions_events,
         cc:doc_github_app_shared_permissions,
         cc:doc_gitlab_agent_platform_workload_identity,
+        cc:doc_gitlab_ci_mention_trigger_context_collection,
+        cc:doc_gitlab_ci_provider_deployment_options,
         cc:doc_gitlab_mr_issue_project_aware_behavior,
         cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
         cc:doc_project_thread_pr_review,
@@ -49394,7 +49518,8 @@ cc:HookEvent a owl:Class ;
 
 cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
-    cc:rel_instance_of cc:agent_adk_runner,
+    cc:rel_instance_of cc:agent_adk_llm_agent,
+        cc:agent_adk_runner,
         cc:agent_adk_session_service,
         cc:agent_adk_workflow_agents,
         cc:agent_google_adk,
@@ -50425,6 +50550,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_tool_memory_limit_linux_wsl,
         cc:doc_tool_search_catalog_size_limit,
         cc:doc_troubleshooting_sandbox_clipboard_command_boundary,
+        cc:doc_troubleshooting_ssh_osc52_clipboard_delivery_boundary,
         cc:doc_tui_screen_reader_classic_renderer_boundary,
         cc:doc_ultrareview_diff_size_empty_first_commit_no_merge_base_fallback,
         cc:doc_voice_dictation_audio_server_transcription_boundary,
@@ -50978,6 +51104,7 @@ cc:Capability a owl:Class ;
         cc:cap_adk_builtin_evaluation,
         cc:cap_adk_deployment_targets,
         cc:cap_adk_multi_agent,
+        cc:cap_adk_planner,
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,
         cc:cap_agents_json_file_and_empty_prompt,
@@ -51444,6 +51571,7 @@ cc:Capability a owl:Class ;
         cc:doc_settings_list_keys_merge_not_override,
         cc:doc_settings_precedence_single_value_highest_lists_merge,
         cc:doc_settings_scope_files_comparison,
+        cc:doc_setup_alpine_musl_runtime_dependency,
         cc:doc_setup_system_requirements,
         cc:doc_setup_uninstall_and_config_removal_paths,
         cc:doc_ship_skilloverrides_managed_disable_keys,
@@ -51486,7 +51614,11 @@ cc:Capability a owl:Class ;
         cc:doc_tool_search_name_description_query_match,
         cc:doc_tool_search_registered_tool_scope_mcp_and_custom,
         cc:doc_troubleshooting_disk_full_error_class,
+        cc:doc_troubleshooting_fullscreen_scroll_speed_control,
+        cc:doc_troubleshooting_integrated_terminal_gpu_renderer_garbling,
+        cc:doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue,
         cc:doc_troubleshooting_terminal_table_row_display_cap,
+        cc:doc_troubleshooting_wsl_crossfs_search_performance_boundary,
         cc:doc_ultrareview_custom_base_branch_commit_tag,
         cc:doc_ultrareview_diff_size_limit,
         cc:doc_ultrareview_plain_language_request_note,
