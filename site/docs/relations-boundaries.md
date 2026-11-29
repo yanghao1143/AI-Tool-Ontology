@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4097** 个实例、**6597** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4124** 个实例、**6624** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1966,6 +1966,13 @@
 | entry_2_1_317_gateway_unreachable_startup_error_network_tls_vs_signin | 必需 Claude apps 网关不可达的启动错误指向网络而非登录，并说明网关 TLS 证书无法验证的情形 | official-document-derived-entry | 必需的 Claude apps 网关无法到达时，启动错误指向网络问题而非登录；并说明网关 TLS 证书无法验证时的情况。 |
 | entry_2_1_317_remote_control_fork_name_numbering_default | 应用未设分支名时：长名保留 “(fork)” 后缀；claude remote-control 中 “Name (fork)” 的分支为 “Name (fork 2)” | official-document-derived-entry | 应用未设置分支名称时，长分支名保留 “(fork)” 结尾；claude remote-control 会话中 “Name (fork)” 的再分支命名为 “Name (fork 2)”。 |
 | capability_qwen3_hybrid_thinking | Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model) | open-weight-model-capability-apache-2.0-documentation | Qwen3 在单一模型内集成思考模式（复杂多步推理、数学、编码）与非思考模式（快速上下文对话），无需切换专用聊天或推理模型；支持思考预算调节、119 种语言方言、编码与代理任务及 MCP 支持。 |
+| fix_attribution_reminder_after_compaction_toolresult | Commit attribution reminder is no longer delivered inside a tool result after a compaction | official-public-docs-derived | Official changelog: the commit attribution reminder no longer arrives inside a tool result after compaction. Boundary: attribution reminder delivery timing; attribution policy itself follows existing managed-setting rules. |
+| feat_artifact_publish_suggested_same_step | Artifact results suggest publishing in the same step as writing or editing the page | official-public-docs-derived | Official changelog: Artifact tool results now suggest publishing in the same step as writing or editing the page, which can save a round trip. Boundary: Artifact tool interaction flow; published page content and hosting rules follow existing artifact boundaries. |
+| feat_image_formats_preview_convert | BMP, HEIC, HEIF, AVIF and TIFF pictures show a preview where Claude Code can convert them | official-public-docs-derived | Official changelog: pictures Claude Code sends as BMP, HEIC, HEIF, AVIF or TIFF now show a preview where Claude Code can convert them. Boundary: image format preview/conversion surface; codec internals excluded. |
+| fix_prompt_cache_invalidate_output_limit_resume | Prompt cache is no longer partially invalidated on the turn after a response cut off at the output-token limit and automatically resumed | official-public-docs-derived | Official changelog: the prompt cache is no longer partially invalidated on the turn after a response was cut off at the output-token limit and automatically resumed. Boundary: prompt-cache reuse behavior; cache storage internals excluded. |
+| fix_resume_mid_thought_context_resend_cache | Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse | official-public-docs-derived | Official changelog: resuming a session after interrupting Claude mid-thought no longer changes how earlier context was re-sent, which previously hurt prompt-cache reuse. Boundary: session resume context reconstruction; transcript internals excluded. |
+| fix_nonspace_language_prompt_suggestion | Prompt suggestions are no longer dropped for Japanese, Chinese, Thai and other languages written without spaces between words | official-public-docs-derived | Official changelog: prompt suggestions are no longer dropped for text in Japanese, Chinese, Thai and other languages written without spaces between words. Boundary: suggestion filtering surface; suggestion generation internals excluded. |
+| fix_status_apikeyhelper_failure_shown | /status shows the apiKeyHelper failure that its own error banner told you to check | official-public-docs-derived | Official changelog: /status no longer omits the apiKeyHelper failure that its own error banner told you to check. Boundary: status display of credential helper state; helper command output and credentials excluded. |
 
 ## 安全与许可边界
 
@@ -2271,6 +2278,9 @@
 | entry_2_1_317_web_shell_tool_call_email_send_check | Web 或 Shell 工具调用向网络发送账户邮箱前先询问的检查 | official-document-derived-entry | 在 web 或 shell 工具调用把账户邮箱地址发送到网络之前，有一道先询问的检查；限制邮箱随工具调用外发。 |
 | entry_2_1_317_gateway_developer_idp_group_daily_record_retention | 网关每日记录各开发者 IdP 组（admin: 权限集），按 admin.identity_retention_days 保留，供成本报告分组 | official-document-derived-entry | 带 admin: 权限集的网关每日记录各开发者所属 IdP 组；保留期由 admin.identity_retention_days 控制，成本报告按该组分组。 |
 | entry_2_1_317_foundry_azure_credential_error_cloud_credential_error | Microsoft Foundry Azure 凭证无法加载时提示检查/刷新，错误归类为 cloud_credential_error | official-document-derived-entry | Microsoft Foundry 上 Azure 凭证无法加载时，错误提示检查或刷新凭证，并归类为 cloud_credential_error；属凭证加载失败边界。 |
+| fix_bedrock_guardrail_midresponse_thinking | Bedrock Guardrails block arriving mid-response no longer ends the turn with an API error when the reply began with thinking | official-public-docs-derived | Official changelog: Amazon Bedrock Guardrails blocks that arrive mid-response previously ended the turn with an API error instead of the guardrail's message when the reply began with thinking; the guardrail message path is preserved. Boundary: provider-side guardrail enforcement; model weights and classifier internals excluded. |
+| fix_mcp_oauth_registration_consent_redirect_uri | MCP OAuth mishandling fixed: denied consent no longer forces a new registration; redirect-URI reuse and concurrent write no longer delete a valid registration or keep a mismatched one | official-public-docs-derived | Official changelog: MCP OAuth client registrations no longer mishandle consent: denying consent no longer forces a new registration, a registration for another redirect URI is not reused, and a concurrent write cannot delete a valid registration or keep a mismatched one. Boundary: OAuth registration state; tokens and credentials excluded. |
+| fix_managed_mcp_toggle_settings_ignored | allowManagedMcpServersOnly, deniedMcpServers and disableClaudeAiConnectors set via MDM or managed-settings.json are no longer ignored when server-managed settings are also present | official-public-docs-derived | Official changelog: allowManagedMcpServersOnly, deniedMcpServers and disableClaudeAiConnectors set via MDM or managed-settings.json are no longer ignored when server-managed settings are also present. Boundary: managed MCP policy precedence; connector credentials excluded. |
 
 ## 模型与托管服务
 
@@ -2637,6 +2647,8 @@
 | feat_21329_stop_hooks_monitor_classification | Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell | official-public-documentation | 2.1.329：Stop 与 SubagentStop hooks 在 background_tasks 列表中把 Monitor 脚本标记为 monitor，不再标记为 shell。挂到 Hooks 生命周期与 Monitor 锚点。 |
 | fix_permission_request_hooks_not_firing_print_mode | PermissionRequest hooks fire in `--print` mode instead of being skipped | official-public-changelog-entry | PermissionRequest hooks run in `--print` mode; the permission-prompt lifecycle callback is not omitted there. |
 | entry_2_1_317_sdk_hook_onfailure_block_callback_failure_blocks_action | Agent SDK Hook 回调 onFailure: "block"：回调失败时阻断动作，而非放行运行 | official-document-derived-entry | Agent SDK Hook 回调支持 onFailure: "block"；Hook 回调失败时阻断对应动作，不再让动作在失败未处理时继续运行。 |
+| fix_hook_asyncrewake_missing_file_once | asyncRewake hook with missing script reported once instead of repeated wake notifications | official-public-docs-derived | Official changelog: a hook configured with asyncRewake whose script file is missing no longer wakes Claude over and over with found-issues notifications; the broken hook is reported once. Boundary: hook script availability and hook event reporting; internal hook execution details not recorded. |
+| fix_mcp_tool_hooks_wait_connect_timeout | mcp_tool hooks on blocking events wait for the MCP server to connect, up to the MCP connect timeout | official-public-docs-derived | Official changelog: mcp_tool hooks on blocking events (PreToolUse and similar) are no longer skipped while their MCP server is still connecting; they now wait for it, up to the MCP connect timeout. Boundary: hook-to-MCP ordering; hook script internals excluded. |
 
 ## MemoryFile
 
@@ -3219,6 +3231,10 @@
 | entry_2_1_325_mcp_task_waiting_answer_told_to_claude_points_tasks | MCP 任务等待用户答复时告知 Claude，并可指向 /tasks 列表 | official-document-derived-entry | MCP 任务等待用户回答时，Claude 会获知任务在等待，并能引导到 /tasks；改善后台任务与用户输入的衔接。 |
 | entry_2_1_317_disable_nested_session_id_runner_p_in_session_transcript | CLAUDE_CODE_DISABLE_NESTED_SESSION_ID：Runner 上置 1 后 claude -p 复用外层会话 ID 与记录（旧版行为） | official-document-derived-entry | 在自托管 Runner 上将 CLAUDE_CODE_DISABLE_NESTED_SESSION_ID 置 1，使会话内运行的 claude -p 使用该会话的 ID 与 transcript，恢复早期版本行为。 |
 | entry_2_1_317_resume_hint_repeat_launch_flags_before_resume | 退出时“Resume this session with”提示在 --resume 前列出启动标志（如 --chrome --debug）以便重复 | official-document-derived-entry | 退出时的会话恢复提示重复展示启动标志（例如 --chrome --debug），置于 --resume 之前，便于原样复现启动参数。 |
+| fix_resume_interrupted_turn_age_limit | An interrupted failed turn older than the max-age limit is not rerun on resume | official-public-docs-derived | Official changelog: CLAUDE_CODE_RESUME_INTERRUPTED_TURN no longer re-runs a turn that failed with an API error over six hours earlier, or longer ago than CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS when set. Boundary: resume turn replay age guard; session transcript follows existing resume rules. |
+| fix_scheduled_task_worktree_session_copy | Saved scheduled tasks no longer run in the wrong session after scheduled_tasks.json is copied into another folder such as a new worktree | official-public-docs-derived | Official changelog: saved scheduled tasks no longer run in the wrong session after .claude/scheduled_tasks.json is copied into another folder, such as a new worktree. Boundary: scheduled task session binding; task prompt follows existing schedule rules. |
+| fix_system_before_assistant_message_api_error | Conversations no longer fail every turn with a role 'system' must precede an 'assistant' message API error | official-public-docs-derived | Official changelog: conversations no longer fail on every turn with the API error that role 'system' must precede an 'assistant' message. Boundary: message ordering validation; message payload contents excluded. |
+| fix_tui_restart_finished_teammate | /tui no longer refuses to restart because an agent-team teammate finished its work and is no longer shown in the agents panel | official-public-docs-derived | Official changelog: /tui no longer refuses to restart because of an agent-team teammate that had already finished its work and was no longer shown in the agents panel. Boundary: TUI restart and teammate panel state; agent internals excluded. |
 
 ## Skill
 
@@ -3455,6 +3471,9 @@
 | entry_2_1_330_vscode_context_usage_threshold_setting | claudeCode.contextUsageThreshold sets when context indicator shows (2.1.330) | official-documentation-changelog-entry | Added: the claudeCode.contextUsageThreshold setting controlling when the context usage indicator appears. |
 | entry_2_1_281_vscode_slash_commands_skill_source_tokens_state | VS Code Slash commands 对话框：展示每个 Skill 的来源、token 估算与开关状态，可点击切换 | official-public-document-entry | VS Code Slash commands dialog lists each skill source, token estimate and on/off state; click toggles state. |
 | fix_plugin_errors_tab_confirmation_after_last_resolved | The `/plugin` Errors tab shows a confirmation after its last error is resolved | official-public-changelog-entry | Once the final plugin error resolves, the Errors tab shows a confirmation state instead of leaving the list blank. |
+| fix_terminal_key_regressions_kitty_st_rxvt_wezterm | Terminal key regressions fixed: kitty F1/F2/F4, st Delete, rxvt Alt-arrows, WezTerm Shift-punctuation | official-public-docs-derived | Official changelog: F1/F2/F4 in kitty-protocol terminals, Delete in st, Alt+arrows in rxvt-unicode, and Shift+punctuation typing the unshifted key in WezTerm (regression in 2.1.247) are fixed. Boundary: terminal keyboard surface; keybinding internals follow existing terminal settings. |
+| fix_capability_query_stray_text_startup | Terminal replies to capability queries no longer appear as stray text at startup | official-public-docs-derived | Official changelog: the terminal's replies to capability queries (such as ^[[?1;2c]) no longer appear as stray text at startup in some terminals. Boundary: terminal startup output surface. |
+| fix_fullscreen_row_blank_resize | Top or bottom transcript rows no longer go blank in fullscreen after resizing the terminal | official-public-docs-derived | Official changelog: rows at the top or bottom of the transcript no longer go blank in fullscreen after resizing the terminal. Boundary: transcript rendering surface. |
 
 ## Tool
 
@@ -3739,6 +3758,8 @@
 | fix_background_session_watch_artifacts_republished_elsewhere | Background sessions (`claude --bg`, `claude agents`) watch artifacts they publish for republishes made elsewhere | official-public-changelog-entry | Background sessions continue to observe republishes of artifacts they published, rather than dropping the watch after launch. |
 | fix_web_fetch_dotless_hostname_refusal_explained_curl | WebFetch error for localhost and other dotless hostnames explains why the URL is refused and suggests curl | official-public-changelog-entry | Dotless hostnames such as localhost receive an explanatory refusal with a curl suggestion instead of an opaque WebFetch error. |
 | fix_edit_preview_multi_byte_location_mismatch | The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files | official-public-changelog-entry | Edit preview and approved edit location align in files with multi-byte characters. |
+| fix_tool_heartbeat_sdk_host_stalled_stream | Tool heartbeats reach SDK hosts while the model response stream stalls with no incoming data | official-public-docs-derived | Official changelog: tool heartbeats now reach SDK hosts even when the model response stream is stalled and no data arrives. Boundary: heartbeat delivery between tool runtime and SDK host; no internal stream protocol internals recorded. |
+| fix_feedback_bug_error_messages_excluded_prefill | /feedback and /bug prefilled GitHub issue excludes recent error messages; the confirmation screen lists them as part of the report | official-public-docs-derived | Official changelog: the pre-filled GitHub issue for /feedback and /bug no longer includes recent error messages; the confirmation screen now lists them as part of the report. Boundary: feedback report contents; transcript retention follows existing data boundary. |
 
 ## 关系清单
 
@@ -10341,6 +10362,33 @@
 | Qwen3 Open-Weight Model Series | 暴露能力 | Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model) | Qwen3 open-weight family exposes the documented hybrid thinking capability |
 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | Qwen-Audio speech family exposes the Realtime WebSocket API surface |
 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | 集成 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | Realtime Node.js SDK drives the Qwen-Audio Realtime WebSocket session and events |
+| asyncRewake hook with missing script reported once instead of repeated wake notifications | 集成 | capability-derived | changelog hook event |
+| Tool heartbeats reach SDK hosts while the model response stream stalls with no incoming data | 集成 | SubagentHandback 子代理结果回交工具 | changelog tool/SDK |
+| Bedrock Guardrails block arriving mid-response no longer ends the turn with an API error when the reply began with thinking | 受边界约束 | Claude Model / Managed Model Channel | changelog provider boundary |
+| Dangerous rm keeps its always-ask safeguard when the command also redirects output to a ~ or wildcard path | 受边界约束 | Bash Shell 命令执行工具 | changelog permission boundary |
+| Commit attribution reminder is no longer delivered inside a tool result after a compaction | 集成 | attribution.commit: commit attribution text or empty-string hiding boundary | changelog reminder delivery |
+| Artifact results suggest publishing in the same step as writing or editing the page | 集成 | Artifact 制品发布工具 | changelog artifact interaction |
+| BMP, HEIC, HEIF, AVIF and TIFF pictures show a preview where Claude Code can convert them | 集成 | Artifact 制品发布工具 | changelog media surface |
+| MCP OAuth mishandling fixed: denied consent no longer forces a new registration; redirect-URI reuse and concurrent write no longer delete a valid registration or keep a mismatched one | 受边界约束 | Model Context Protocol (MCP) | changelog MCP OAuth boundary |
+| Prompt cache is no longer partially invalidated on the turn after a response cut off at the output-token limit and automatically resumed | 依赖 | Claude Model / Managed Model Channel | changelog cache behavior |
+| Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse | 依赖 | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | changelog resume behavior |
+| Terminal key regressions fixed: kitty F1/F2/F4, st Delete, rxvt Alt-arrows, WezTerm Shift-punctuation | 集成 | VS Code / Cursor 扩展 | changelog terminal surface |
+| Terminal replies to capability queries no longer appear as stray text at startup | 集成 | VS Code / Cursor 扩展 | changelog terminal surface |
+| Top or bottom transcript rows no longer go blank in fullscreen after resizing the terminal | 集成 | VS Code / Cursor 扩展 | changelog transcript surface |
+| Deny or ask permission rule starting with ! applies only within its own settings source; a bare ! negation is ignored | 受边界约束 | permissions.blockReadsOutsideWorkingDirectories 工作区外读阻断 | changelog permission rule boundary |
+| Attribution reminder no longer overrides a CLAUDE.md or memory rule against commit and pull-request attribution; managed-setting lines still apply | 受边界约束 | attribution.commit: commit attribution text or empty-string hiding boundary | changelog attribution precedence |
+| Prompt suggestions are no longer dropped for Japanese, Chinese, Thai and other languages written without spaces between words | 集成 | SendFeedback 反馈草稿工具 | changelog suggestion surface |
+| An interrupted failed turn older than the max-age limit is not rerun on resume | 受边界约束 | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | changelog resume guard |
+| /feedback and /bug prefilled GitHub issue excludes recent error messages; the confirmation screen lists them as part of the report | 集成 | SendFeedback 反馈草稿工具 | changelog feedback tool |
+| A memory directory chosen by repository settings outside the working directory is not loaded, recalled, indexed or used by memory extraction | 受边界约束 | MEMORY.md 记忆索引文件 | changelog memory boundary |
+| Saved scheduled tasks no longer run in the wrong session after scheduled_tasks.json is copied into another folder such as a new worktree | 集成 | 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 | changelog schedule session binding |
+| mcp_tool hooks on blocking events wait for the MCP server to connect, up to the MCP connect timeout | 集成 | capability-derived | changelog hook/MCP ordering |
+| Conversations no longer fail every turn with a role 'system' must precede an 'assistant' message API error | 受边界约束 | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | changelog session message order |
+| /status shows the apiKeyHelper failure that its own error banner told you to check | 集成 | Claude Model / Managed Model Channel | changelog status display |
+| allowManagedMcpServersOnly, deniedMcpServers and disableClaudeAiConnectors set via MDM or managed-settings.json are no longer ignored when server-managed settings are also present | 受边界约束 | Model Context Protocol (MCP) | changelog managed MCP boundary |
+| Bash commands the permission checker cannot fully analyzed no longer skip the prompt under blockReadsOutsideWorkingDirectories; a subshell hiding a dangerous rm in bypass mode is fixed | 受边界约束 | Bash Shell 命令执行工具 | changelog Bash permission boundary |
+| macOS Read no longer refuses a dragged-in screenshot, or any file reported under a second path, with symlink resolution changed after permission was checked | 受边界约束 | 文件读取工具 Read | changelog read permission boundary |
+| /tui no longer refuses to restart because an agent-team teammate finished its work and is no longer shown in the agents panel | 集成 | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | changelog TUI session state |
 
 ## 边界规则
 
