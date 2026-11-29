@@ -72705,6 +72705,60 @@
           "tool call inputs/outputs"
         ]
       }
+    },
+    {
+      "id": "doc_settings_sandbox_path_prefix_resolution",
+      "class": "SecurityBoundary",
+      "label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official settings-reference: paths in allowWrite, denyWrite, denyRead, allowRead and credentials.files resolve by prefix. A leading / denotes an absolute filesystem-root path; ~/ resolves relative to the home directory; ./ or no prefix resolves relative to the project root for project settings, or to ~/.claude for user settings. The prefix decides how a rule path matches a sandboxed command's filesystem access before any allow/deny decision.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "topic": "sandbox-filesystem-rule-path-prefix-resolution",
+        "prefixes": [
+          "/",
+          "~/",
+          "./"
+        ],
+        "boundary": "prefix resolution differs between project settings (project root) and user settings (~/.claude); matching location is resolved before the rule allow/deny verdict."
+      }
+    },
+    {
+      "id": "doc_footer_badge_link_constraints",
+      "class": "SecurityBoundary",
+      "label": "Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official settings-reference: each footerLinksRegexes entry's URL, label and badge count are bounded. Captured values are URL-encoded and the constructed URL must share the template's literal origin; a capture may fill a path segment or query value but cannot change where the link points. Constructed URLs longer than 2048 characters are dropped. The scheme must be https, http, or a recognized editor/workspace deep-link scheme. The label defaults to the matched text and is truncated to 28 display columns; at most five badges render, and the oldest badge is displaced by newer matches.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "topic": "footer-badge-link-safety-constraints",
+        "max_badges": 5,
+        "max_url_length_chars": 2048,
+        "label_truncation_columns": 28,
+        "boundary": "captures cannot redirect origin; oversized links, disallowed schemes and excess badges are dropped rather than rendered."
+      }
+    },
+    {
+      "id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "class": "SecurityBoundary",
+      "label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official settings-reference: a sandbox mask entry accepts optional extract and decode fields. Without extract or decode, Claude Code replaces the entire file content or environment value with one sentinel. extract is a regular expression with at least one capturing group and masks only the text captured by group 1 of each match, leaving the rest parseable; extract and decode cannot be combined on the same entry. On macOS with filesystem isolation on, Claude Code applies a mask entry as a deny rule before extract or decode runs.",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "topic": "sandbox-mask-entry-extract-decode-field-semantics",
+        "fields": [
+          "extract",
+          "decode"
+        ],
+        "boundary": "partial masking preserves surrounding parseable text; extract and decode are exclusive; macOS isolation applies the mask as deny before extraction or decoding."
+      }
     }
   ],
   "relations": [
@@ -167758,6 +167812,105 @@
       "relation_label": "受边界约束",
       "target_id": "boundary_openai_trace_sensitive_data",
       "target_label": "Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "setting_sandbox_fs_allow_write",
+      "source_label": "sandbox.filesystem.allowWrite 沙箱允许写路径",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_settings_sandbox_path_prefix_resolution",
+      "target_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "channel_or_note": "allowWrite rule paths resolve by the documented prefix before write access is judged."
+    },
+    {
+      "source_id": "setting_sandbox_credentials_files",
+      "source_label": "sandbox.credentials.files: deny or mask credential files for sandboxed commands",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_settings_sandbox_path_prefix_resolution",
+      "target_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "channel_or_note": "credentials.files rule paths resolve by the same prefix scheme as read/write filesystem rules."
+    },
+    {
+      "source_id": "doc_settings_sandbox_path_prefix_resolution",
+      "source_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_user",
+      "target_label": "用户级用户设置文件 ~/.claude/settings.json",
+      "channel_or_note": "For user settings, a bare ./ or no prefix resolves to ~/.claude."
+    },
+    {
+      "source_id": "doc_settings_sandbox_path_prefix_resolution",
+      "source_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_project_shared",
+      "target_label": "共享项目设置 .claude/settings.json",
+      "channel_or_note": "For project settings, a bare ./ or no prefix resolves relative to the project root."
+    },
+    {
+      "source_id": "setting_footer_links_regexes",
+      "source_label": "footerLinksRegexes 输出 ID 匹配正则生成可点击页脚链接",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_footer_badge_link_constraints",
+      "target_label": "Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges",
+      "channel_or_note": "Rendered footer badge links obey origin, length, scheme, label and count limits."
+    },
+    {
+      "source_id": "setting_sandbox_credentials_files",
+      "source_label": "sandbox.credentials.files: deny or mask credential files for sandboxed commands",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "target_label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
+      "channel_or_note": "File mask entries use the extract/decode field semantics and default whole-content sentinel."
+    },
+    {
+      "source_id": "setting_sandbox_credentials_env_vars",
+      "source_label": "sandbox.credentials.envVars: remove or mask credential environment variables",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "target_label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
+      "channel_or_note": "Environment variable mask entries use the same extract/decode field semantics and whole-value sentinel default."
+    },
+    {
+      "source_id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "source_label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_credentials",
+      "target_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "channel_or_note": "Field-level masking semantics sit under the existing sandbox credential masking sentinel and proxy boundary."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_settings_sandbox_path_prefix_resolution",
+      "target_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_footer_badge_link_constraints",
+      "target_label": "Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "target_label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
       "channel_or_note": ""
     }
   ],
@@ -262813,6 +262966,105 @@
       "target_id": "boundary_openai_trace_sensitive_data",
       "target_label": "Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "setting_sandbox_fs_allow_write",
+      "source_label": "sandbox.filesystem.allowWrite 沙箱允许写路径",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_settings_sandbox_path_prefix_resolution",
+      "target_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "channel_or_note": "allowWrite rule paths resolve by the documented prefix before write access is judged."
+    },
+    {
+      "source_id": "setting_sandbox_credentials_files",
+      "source_label": "sandbox.credentials.files: deny or mask credential files for sandboxed commands",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_settings_sandbox_path_prefix_resolution",
+      "target_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "channel_or_note": "credentials.files rule paths resolve by the same prefix scheme as read/write filesystem rules."
+    },
+    {
+      "source_id": "doc_settings_sandbox_path_prefix_resolution",
+      "source_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_user",
+      "target_label": "用户级用户设置文件 ~/.claude/settings.json",
+      "channel_or_note": "For user settings, a bare ./ or no prefix resolves to ~/.claude."
+    },
+    {
+      "source_id": "doc_settings_sandbox_path_prefix_resolution",
+      "source_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_project_shared",
+      "target_label": "共享项目设置 .claude/settings.json",
+      "channel_or_note": "For project settings, a bare ./ or no prefix resolves relative to the project root."
+    },
+    {
+      "source_id": "setting_footer_links_regexes",
+      "source_label": "footerLinksRegexes 输出 ID 匹配正则生成可点击页脚链接",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_footer_badge_link_constraints",
+      "target_label": "Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges",
+      "channel_or_note": "Rendered footer badge links obey origin, length, scheme, label and count limits."
+    },
+    {
+      "source_id": "setting_sandbox_credentials_files",
+      "source_label": "sandbox.credentials.files: deny or mask credential files for sandboxed commands",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "target_label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
+      "channel_or_note": "File mask entries use the extract/decode field semantics and default whole-content sentinel."
+    },
+    {
+      "source_id": "setting_sandbox_credentials_env_vars",
+      "source_label": "sandbox.credentials.envVars: remove or mask credential environment variables",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "target_label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
+      "channel_or_note": "Environment variable mask entries use the same extract/decode field semantics and whole-value sentinel default."
+    },
+    {
+      "source_id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "source_label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_sandbox_mask_credentials",
+      "target_label": "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope",
+      "channel_or_note": "Field-level masking semantics sit under the existing sandbox credential masking sentinel and proxy boundary."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_settings_sandbox_path_prefix_resolution",
+      "target_label": "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_footer_badge_link_constraints",
+      "target_label": "Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_sandbox_mask_entry_extract_decode_fields",
+      "target_label": "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode",
+      "channel_or_note": ""
     }
   ],
   "derived_relations": [
@@ -269528,17 +269780,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5185,
-    "relations": 10560,
+    "instances": 5188,
+    "relations": 10571,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10058,
+    "warnings": 10068,
     "duplicate_relations": 0,
     "derived_relations": 553,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10058
+  "reasoner_warning_count": 10068
 }

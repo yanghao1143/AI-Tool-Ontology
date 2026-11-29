@@ -32201,7 +32201,9 @@ cc:setting_footer_links_regexes a cc:Capability ;
     cc:attribute_channel "official settings reference" ;
     cc:attribute_scope "Claude Code settings.json / documented global config key" ;
     cc:licenseStatus "public-documentation-setting-no-source-code" ;
+    cc:note_constrained_by "Rendered footer badge links obey origin, length, scheme, label and count limits." ;
     cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_footer_badge_link_constraints ;
     cc:rel_integrates_with cc:settings_user ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
@@ -32859,8 +32861,10 @@ cc:setting_sandbox_credentials_env_vars a cc:SecurityBoundary ;
     cc:attribute_scope "Any file" ;
     cc:attribute_setting_key "sandbox.credentials.envVars" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
+    cc:note_constrained_by "",
+        "Environment variable mask entries use the same extract/decode field semantics and whole-value sentinel default." ;
+    cc:rel_constrained_by cc:doc_sandbox_mask_credentials,
+        cc:doc_sandbox_mask_entry_extract_decode_fields ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_sandbox_credentials_files a cc:SecurityBoundary ;
@@ -32870,8 +32874,12 @@ cc:setting_sandbox_credentials_files a cc:SecurityBoundary ;
     cc:attribute_scope "Any file" ;
     cc:attribute_setting_key "sandbox.credentials.files" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
+    cc:note_constrained_by "",
+        "File mask entries use the extract/decode field semantics and default whole-content sentinel.",
+        "credentials.files rule paths resolve by the same prefix scheme as read/write filesystem rules." ;
+    cc:rel_constrained_by cc:doc_sandbox_mask_credentials,
+        cc:doc_sandbox_mask_entry_extract_decode_fields,
+        cc:doc_settings_sandbox_path_prefix_resolution ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_sandbox_credentials_plaintext_inject a cc:SecurityBoundary ;
@@ -32932,8 +32940,10 @@ cc:setting_sandbox_fs_allow_write a cc:SecurityBoundary ;
     cc:attribute_setting_key "sandbox.filesystem.allowWrite" ;
     cc:attribute_type "array of path strings" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_filesystem_isolation ;
+    cc:note_constrained_by "",
+        "allowWrite rule paths resolve by the documented prefix before write access is judged." ;
+    cc:rel_constrained_by cc:doc_sandbox_filesystem_isolation,
+        cc:doc_settings_sandbox_path_prefix_resolution ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_sandbox_fs_deny_read a cc:SecurityBoundary ;
@@ -36877,6 +36887,17 @@ cc:doc_feature_skill_mcp_composition a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_feature_context_cost_tradeoff ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_footer_badge_link_constraints a cc:SecurityBoundary ;
+    rdfs:label "Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges" ;
+    rdfs:comment "Official settings-reference: each footerLinksRegexes entry's URL, label and badge count are bounded. Captured values are URL-encoded and the constructed URL must share the template's literal origin; a capture may fill a path segment or query value but cannot change where the link points. Constructed URLs longer than 2048 characters are dropped. The scheme must be https, http, or a recognized editor/workspace deep-link scheme. The label defaults to the matched text and is truncated to 28 display columns; at most five badges render, and the oldest badge is displaced by newer matches." ;
+    cc:attribute_boundary "captures cannot redirect origin; oversized links, disallowed schemes and excess badges are dropped rather than rendered." ;
+    cc:attribute_label_truncation_columns "28" ;
+    cc:attribute_max_badges "5" ;
+    cc:attribute_max_url_length_chars "2048" ;
+    cc:attribute_topic "footer-badge-link-safety-constraints" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_gateway_optional_managed_settings_policy a cc:Capability ;
     rdfs:label "Gateway optional managed section applies settings policies by IdP group" ;
@@ -45625,6 +45646,17 @@ cc:doc_sandbox_custom_proxy a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:doc_sandbox_network_isolation ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
+cc:doc_sandbox_mask_entry_extract_decode_fields a cc:SecurityBoundary ;
+    rdfs:label "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode" ;
+    rdfs:comment "Official settings-reference: a sandbox mask entry accepts optional extract and decode fields. Without extract or decode, Claude Code replaces the entire file content or environment value with one sentinel. extract is a regular expression with at least one capturing group and masks only the text captured by group 1 of each match, leaving the rest parseable; extract and decode cannot be combined on the same entry. On macOS with filesystem isolation on, Claude Code applies a mask entry as a deny rule before extract or decode runs." ;
+    cc:attribute_boundary "partial masking preserves surrounding parseable text; extract and decode are exclusive; macOS isolation applies the mask as deny before extraction or decoding." ;
+    cc:attribute_fields "['extract', 'decode']" ;
+    cc:attribute_topic "sandbox-mask-entry-extract-decode-field-semantics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Field-level masking semantics sit under the existing sandbox credential masking sentinel and proxy boundary." ;
+    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:doc_sdk_cost_usd_client_estimate_boundary a cc:SecurityBoundary ;
     rdfs:label "total_cost_usd / costUSD are client-side estimates, not authoritative billing data" ;
     rdfs:comment "The SDK computes USD cost locally from a build-time price table, or from an active modelPricing table. Pricing changes, an unrecognized model, or billing rules the client cannot model can drift from actual charges; do not bill end users or make financial decisions from these fields." ;
@@ -45937,6 +45969,19 @@ cc:doc_settings_managed_source_status a cc:PermissionBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:doc_settings_sandbox_path_prefix_resolution a cc:SecurityBoundary ;
+    rdfs:label "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings" ;
+    rdfs:comment "Official settings-reference: paths in allowWrite, denyWrite, denyRead, allowRead and credentials.files resolve by prefix. A leading / denotes an absolute filesystem-root path; ~/ resolves relative to the home directory; ./ or no prefix resolves relative to the project root for project settings, or to ~/.claude for user settings. The prefix decides how a rule path matches a sandboxed command's filesystem access before any allow/deny decision." ;
+    cc:attribute_boundary "prefix resolution differs between project settings (project root) and user settings (~/.claude); matching location is resolved before the rule allow/deny verdict." ;
+    cc:attribute_prefixes "['/', '~/', './']" ;
+    cc:attribute_topic "sandbox-filesystem-rule-path-prefix-resolution" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "For project settings, a bare ./ or no prefix resolves relative to the project root.",
+        "For user settings, a bare ./ or no prefix resolves to ~/.claude." ;
+    cc:rel_integrates_with cc:settings_project_shared,
+        cc:settings_user ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
     rdfs:label "CLAUDE_CODE_DISABLE_SHIP turns off built-in /ship and /steward together for a custom command" ;
@@ -49747,13 +49792,6 @@ cc:sdk_cap_sessions a cc:AgentSDK ;
         cc:doc_sdk_user_message_object,
         cc:session_resume .
 
-cc:settings_project_shared a cc:Capability ;
-    rdfs:label "共享项目设置 .claude/settings.json" ;
-    rdfs:comment "团队权限、hooks、插件与项目所需环境变量；仓库中提交供队友使用" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_project_local .
-
 cc:surface_web a cc:Surface ;
     rdfs:label "Web 浏览器形态" ;
     rdfs:comment "浏览器内无本地环境启动长任务，可处理本地不存在的仓库与并行会话" ;
@@ -49917,6 +49955,13 @@ cc:settings_env_var_pair a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_precedence .
 
+cc:settings_project_shared a cc:Capability ;
+    rdfs:label "共享项目设置 .claude/settings.json" ;
+    rdfs:comment "团队权限、hooks、插件与项目所需环境变量；仓库中提交供队友使用" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:settings_project_local .
+
 cc:tool_cron_remote a cc:Tool ;
     rdfs:label "RemoteTrigger 云端定时任务工具" ;
     rdfs:comment "创建/更新/运行/列出 claude.ai 云端定时任务；受套餐与托管渠道限制" ;
@@ -49955,16 +50000,6 @@ cc:doc_claude_approvals_check a cc:CIIntegration ;
     cc:rel_integrates_with cc:ci_code_review_service,
         cc:doc_approvals_strictest_verdict_selection ;
     cc:source "https://code.claude.com/docs/en/approvals.md" .
-
-cc:doc_sandbox_mask_credentials a cc:SecurityBoundary ;
-    rdfs:label "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope" ;
-    rdfs:comment "Official sandboxing docs: mask entries expose a per-session sentinel to the command; the sandbox proxy substitutes the real credential on approved outbound requests. Masking requires TLS termination, an allowed destination/injectHosts, and trusted user/managed/--settings scope; deny takes precedence over mask, and file masking behavior differs on macOS versus Linux/WSL2." ;
-    cc:attribute_settings "['credentials.envVars', 'credentials.files', 'network.tlsTerminate', 'credentials.allowPlaintextInject']" ;
-    cc:attribute_trusted_scopes "['user settings', 'managed settings', '--settings']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_network_isolation ;
-    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
 cc:doc_sdk_otel_trace_link_enduser_and_export_control a cc:Capability ;
     rdfs:label "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control" ;
@@ -50182,6 +50217,16 @@ cc:doc_mcp_project_server_trust_approvals a cc:PermissionBoundary ;
         cc:perm_workspace_trust ;
     cc:rel_integrates_with cc:doc_project_mcp_config_root_mcp_servers_key_boundary ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_sandbox_mask_credentials a cc:SecurityBoundary ;
+    rdfs:label "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope" ;
+    rdfs:comment "Official sandboxing docs: mask entries expose a per-session sentinel to the command; the sandbox proxy substitutes the real credential on approved outbound requests. Masking requires TLS termination, an allowed destination/injectHosts, and trusted user/managed/--settings scope; deny takes precedence over mask, and file masking behavior differs on macOS versus Linux/WSL2." ;
+    cc:attribute_settings "['credentials.envVars', 'credentials.files', 'network.tlsTerminate', 'credentials.allowPlaintextInject']" ;
+    cc:attribute_trusted_scopes "['user settings', 'managed settings', '--settings']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_sandbox_network_isolation ;
+    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
 cc:env_disable_feedback_command a cc:Capability ;
     rdfs:label "DISABLE_FEEDBACK_COMMAND 关闭反馈命令开关" ;
@@ -50842,13 +50887,6 @@ cc:sa_general a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
 
-cc:settings_user a cc:Capability ;
-    rdfs:label "用户级用户设置文件 ~/.claude/settings.json" ;
-    rdfs:comment "个人偏好、主题、编辑器模式、默认模型与个人权限规则；在本机所有项目生效" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:mem_claude_md .
-
 cc:tool_read a cc:Tool ;
     rdfs:label "Read 文件读取工具" ;
     rdfs:comment "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认" ;
@@ -50976,6 +51014,13 @@ cc:proto_openai_responses a cc:APISurface ;
         cc:cap_openai_structured_outputs ;
     cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
         "https://platform.kimi.ai/docs/api/responses" .
+
+cc:settings_user a cc:Capability ;
+    rdfs:label "用户级用户设置文件 ~/.claude/settings.json" ;
+    rdfs:comment "个人偏好、主题、编辑器模式、默认模型与个人权限规则；在本机所有项目生效" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:mem_claude_md .
 
 cc:tool_file_read a cc:Capability ;
     rdfs:label "文件读取工具 Read" ;
@@ -54704,6 +54749,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_error_beta_field_gateway_header_schema_mismatch,
         cc:doc_error_image_resize_failure_decode_boundary,
         cc:doc_fast_mode_opus_48_deprecation_removal_boundary,
+        cc:doc_footer_badge_link_constraints,
         cc:doc_gateway_developer_credential_per_dev,
         cc:doc_gateway_no_non_claude_model_route,
         cc:doc_gateway_provider_credential_shared_org,
@@ -54773,6 +54819,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_sandbox_approach_scope_docker_effort_comparison,
         cc:doc_sandbox_filesystem_isolation,
         cc:doc_sandbox_mask_credentials,
+        cc:doc_sandbox_mask_entry_extract_decode_fields,
         cc:doc_sandbox_network_isolation,
         cc:doc_sandbox_os_enforcement,
         cc:doc_sandbox_protected_paths,
@@ -54815,6 +54862,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_setting_disable_agent_view,
         cc:doc_setting_otel_headers_helper_command,
         cc:doc_setting_worktree_background_isolation,
+        cc:doc_settings_sandbox_path_prefix_resolution,
         cc:doc_share_session_recipient_content_credential_redaction_boundary,
         cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary,
         cc:doc_shared_session_unshareable_uploaded_non_github_code_boundary,
