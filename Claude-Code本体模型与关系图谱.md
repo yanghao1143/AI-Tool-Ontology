@@ -4811,6 +4811,12 @@
 | env_disable_prompt_caching | 核心能力 | DISABLE_PROMPT_CACHING 环境变量 | configuration-documentation | 环境变量：设为 1 为所有模型关闭提示缓存；优先级高于按模型分别设置的开关。 |
 | api_dashscope_native_http | APISurface | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | platform-api-documentation-service-terms-separate | Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。 |
 | api_model_studio_anthropic_compat | APISurface | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | public-protocol-compatibility-interface | 百炼 Model Studio 提供的 Anthropic Messages 兼容端点（/apps/anthropic），可使用 Anthropic 官方 SDK（TypeScript、Python、Java、Go、.NET、Ruby 等）调用托管 Qwen 模型；与 OpenAI 兼容端点、DashScope 原生 HTTP 端点并列，协议兼容关系单独记录。 |
+| doc_computeruse_native_build_validation | 核心能力 | Computer-use workflow: validate a native build | official-public-documentation-entry | Computer-use 官方公开典型工作流：在 macOS 上启动并验证原生桌面构建。边界：只记录场景用途，不收录内部 GUI 实现或截屏协议细节。 |
+| doc_computeruse_layout_bug_repro | 核心能力 | Computer-use workflow: reproduce a layout bug | official-public-documentation-entry | Computer-use 官方公开典型工作流：复现界面布局缺陷（layout bug），由代理查看屏幕状态。边界：场景级概念，不收录内部渲染机制。 |
+| doc_computeruse_simulator_flow_test | 核心能力 | Computer-use workflow: test a simulator flow | official-public-documentation-entry | Computer-use 官方公开典型工作流：在模拟器中测试一条交互流程。边界：仅记录官方适用场景，模拟器内部运行机制不入库。 |
+| env_tier_picker_model_name | 核心能力 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：为 Haiku / Opus / Sonnet / Fable 四个内置档位的固定模型行设置选择器显示名称；未设置时，若 Claude Code 识别到固定模型 ID 则显示模型名，否则显示固定 ID。 |
+| env_tier_picker_model_description | 核心能力 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：设置四个内置档位固定模型行在选择器中的显示描述；未设置时回退为以 Custom Haiku model 等开头的默认描述。 |
+| env_tier_picker_model_capabilities | 核心能力 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：以逗号分隔列出固定模型支持的能力（例如 effort、thinking）；该清单描述模型档位能力，与 availableModels 白名单、自定义模型选项的描述字段分开标注。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14372,6 +14378,15 @@
 | Alibaba Cloud Model Studio · Qwen | offers | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
 | Qwen Model Service on DashScope / Model Studio | exposes_surface | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 经由协议连通 | Anthropic Messages Compatible Format |  |
+| Computer-use workflow: validate a native build | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
+| Computer-use workflow: reproduce a layout bug | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
+| Computer-use workflow: test a simulator flow | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | 集成 | set_model_picker | pinned tier model picker row display name |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | 集成 | model_service_claude | pinned tier model picker row display name |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | set_model_picker | pinned tier model picker row display description |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | model_service_claude | pinned tier model picker row display description |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | set_model_picker | pinned tier model supported capabilities list |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | model_service_claude | pinned tier model supported capabilities list |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

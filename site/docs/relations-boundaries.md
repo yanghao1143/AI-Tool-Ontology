@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4790** 个实例、**9556** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4796** 个实例、**9565** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2369,6 +2369,12 @@
 | env_plugin_seed_dir | CLAUDE_CODE_PLUGIN_SEED_DIR 环境变量 | configuration-documentation | 环境变量：一个或多个只读插件种子目录路径（Unix :、Windows ; 分隔）；用于把预置插件目录打包进容器镜像；Claude Code 启动时从这些目录注册市场并使用预缓存插件。 |
 | env_disable_prompt_caching_haiku | DISABLE_PROMPT_CACHING_HAIKU 环境变量 | configuration-documentation | 环境变量：设为 1 为默认 Haiku 模型（无论其在何处运行）关闭提示缓存。 |
 | env_disable_prompt_caching | DISABLE_PROMPT_CACHING 环境变量 | configuration-documentation | 环境变量：设为 1 为所有模型关闭提示缓存；优先级高于按模型分别设置的开关。 |
+| doc_computeruse_native_build_validation | Computer-use workflow: validate a native build | official-public-documentation-entry | Computer-use 官方公开典型工作流：在 macOS 上启动并验证原生桌面构建。边界：只记录场景用途，不收录内部 GUI 实现或截屏协议细节。 |
+| doc_computeruse_layout_bug_repro | Computer-use workflow: reproduce a layout bug | official-public-documentation-entry | Computer-use 官方公开典型工作流：复现界面布局缺陷（layout bug），由代理查看屏幕状态。边界：场景级概念，不收录内部渲染机制。 |
+| doc_computeruse_simulator_flow_test | Computer-use workflow: test a simulator flow | official-public-documentation-entry | Computer-use 官方公开典型工作流：在模拟器中测试一条交互流程。边界：仅记录官方适用场景，模拟器内部运行机制不入库。 |
+| env_tier_picker_model_name | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：为 Haiku / Opus / Sonnet / Fable 四个内置档位的固定模型行设置选择器显示名称；未设置时，若 Claude Code 识别到固定模型 ID 则显示模型名，否则显示固定 ID。 |
+| env_tier_picker_model_description | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：设置四个内置档位固定模型行在选择器中的显示描述；未设置时回退为以 Custom Haiku model 等开头的默认描述。 |
+| env_tier_picker_model_capabilities | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：以逗号分隔列出固定模型支持的能力（例如 effort、thinking）；该清单描述模型档位能力，与 availableModels 白名单、自定义模型选项的描述字段分开标注。 |
 
 ## 安全与许可边界
 
@@ -13956,6 +13962,15 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
 | Qwen Model Service on DashScope / Model Studio | 暴露接入面 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 经由协议连通 | Anthropic Messages Compatible Format |  |
+| Computer-use workflow: validate a native build | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
+| Computer-use workflow: reproduce a layout bug | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
+| Computer-use workflow: test a simulator flow | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | 集成 | modelPicker 模型选择器列表与替换标志 | pinned tier model picker row display name |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | 集成 | Claude Model / Managed Model Channel | pinned tier model picker row display name |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | modelPicker 模型选择器列表与替换标志 | pinned tier model picker row display description |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | Claude Model / Managed Model Channel | pinned tier model picker row display description |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | modelPicker 模型选择器列表与替换标志 | pinned tier model supported capabilities list |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | Claude Model / Managed Model Channel | pinned tier model supported capabilities list |
 
 ## 边界规则
 
