@@ -4809,6 +4809,8 @@
 | env_plugin_seed_dir | 核心能力 | CLAUDE_CODE_PLUGIN_SEED_DIR 环境变量 | configuration-documentation | 环境变量：一个或多个只读插件种子目录路径（Unix :、Windows ; 分隔）；用于把预置插件目录打包进容器镜像；Claude Code 启动时从这些目录注册市场并使用预缓存插件。 |
 | env_disable_prompt_caching_haiku | 核心能力 | DISABLE_PROMPT_CACHING_HAIKU 环境变量 | configuration-documentation | 环境变量：设为 1 为默认 Haiku 模型（无论其在何处运行）关闭提示缓存。 |
 | env_disable_prompt_caching | 核心能力 | DISABLE_PROMPT_CACHING 环境变量 | configuration-documentation | 环境变量：设为 1 为所有模型关闭提示缓存；优先级高于按模型分别设置的开关。 |
+| api_dashscope_native_http | APISurface | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | platform-api-documentation-service-terms-separate | Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。 |
+| api_model_studio_anthropic_compat | APISurface | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | public-protocol-compatibility-interface | 百炼 Model Studio 提供的 Anthropic Messages 兼容端点（/apps/anthropic），可使用 Anthropic 官方 SDK（TypeScript、Python、Java、Go、.NET、Ruby 等）调用托管 Qwen 模型；与 OpenAI 兼容端点、DashScope 原生 HTTP 端点并列，协议兼容关系单独记录。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14363,6 +14365,13 @@
 | CLAUDE_CODE_PLUGIN_SEED_DIR 环境变量 | 集成 | Skill / Plugin 检索与执行 | env-vars documentation |
 | DISABLE_PROMPT_CACHING_HAIKU 环境变量 | 集成 | SubagentHandback 子代理结果回交工具 | env-vars documentation |
 | DISABLE_PROMPT_CACHING 环境变量 | 集成 | SubagentHandback 子代理结果回交工具 | env-vars documentation |
+| Alibaba Cloud Model Studio · Qwen | offers | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen Model Service on DashScope / Model Studio | exposes_surface | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 集成 | Qwen-VL Multimodal Model Family |  |
+| DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
+| Qwen Model Service on DashScope / Model Studio | exposes_surface | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
+| Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 经由协议连通 | Anthropic Messages Compatible Format |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

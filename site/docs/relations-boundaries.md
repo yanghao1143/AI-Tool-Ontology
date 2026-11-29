@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4788** 个实例、**9549** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4790** 个实例、**9556** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -13949,6 +13949,13 @@
 | CLAUDE_CODE_PLUGIN_SEED_DIR 环境变量 | 集成 | Skill / Plugin 检索与执行 | env-vars documentation |
 | DISABLE_PROMPT_CACHING_HAIKU 环境变量 | 集成 | SubagentHandback 子代理结果回交工具 | env-vars documentation |
 | DISABLE_PROMPT_CACHING 环境变量 | 集成 | SubagentHandback 子代理结果回交工具 | env-vars documentation |
+| Alibaba Cloud Model Studio · Qwen | 提供 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen Model Service on DashScope / Model Studio | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 集成 | Qwen-VL Multimodal Model Family |  |
+| DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
+| Qwen Model Service on DashScope / Model Studio | 暴露接入面 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) |  |
+| Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 经由协议连通 | Anthropic Messages Compatible Format |  |
 
 ## 边界规则
 

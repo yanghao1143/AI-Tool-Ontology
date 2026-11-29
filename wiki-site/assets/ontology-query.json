@@ -66188,6 +66188,50 @@
       "label": "DISABLE_PROMPT_CACHING 环境变量",
       "license_status": "configuration-documentation",
       "summary": "环境变量：设为 1 为所有模型关闭提示缓存；优先级高于按模型分别设置的开关。"
+    },
+    {
+      "id": "api_dashscope_native_http",
+      "class": "APISurface",
+      "label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "license_status": "platform-api-documentation-service-terms-separate",
+      "permissions": "DashScope 原生 HTTP 接入面；API Key、计费、模型权限与服务条款以阿里云百炼官方文档为准，不等同于 Qwen 开放权重许可证。",
+      "summary": "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。",
+      "sources": [
+        "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope",
+        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen"
+      ],
+      "attributes": {
+        "endpoint_family": "DashScope native HTTP",
+        "text_generation_path": "/api/v1/services/aigc/text-generation/generation",
+        "multimodal_generation_path": "/api/v1/services/aigc/multimodal-generation/generation",
+        "transport": "HTTPS REST",
+        "auth": "DASHSCOPE_API_KEY Bearer token (credential value not stored)"
+      }
+    },
+    {
+      "id": "api_model_studio_anthropic_compat",
+      "class": "APISurface",
+      "label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
+      "license_status": "public-protocol-compatibility-interface",
+      "permissions": "Anthropic Messages 兼容接入面仅表示可经 Anthropic SDK 调用；兼容映射不等于同许可证、同服务条款或官方认证，模型与计费边界仍以阿里云百炼文档为准。",
+      "summary": "百炼 Model Studio 提供的 Anthropic Messages 兼容端点（/apps/anthropic），可使用 Anthropic 官方 SDK（TypeScript、Python、Java、Go、.NET、Ruby 等）调用托管 Qwen 模型；与 OpenAI 兼容端点、DashScope 原生 HTTP 端点并列，协议兼容关系单独记录。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/what-is-model-studio",
+        "https://help.aliyun.com/en/model-studio/what-is-model-studio"
+      ],
+      "attributes": {
+        "endpoint_path": "/apps/anthropic",
+        "compatible_format": "Anthropic Messages",
+        "client_sdks": [
+          "Anthropic TypeScript SDK",
+          "Anthropic Python SDK",
+          "Anthropic Java SDK",
+          "Anthropic Go SDK",
+          "Anthropic .NET SDK"
+        ],
+        "ecosystem_note": "兼容接口不改变 Qwen 模型服务的许可证、计费与服务条款边界。"
+      }
     }
   ],
   "relations": [
@@ -152138,6 +152182,69 @@
       "target_id": "tool_subagent_handback",
       "channel_or_note": "env-vars documentation",
       "target_label": "SubagentHandback 子代理结果回交工具"
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "relation": "offers",
+      "target_id": "api_dashscope_native_http",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "relation_label": "提供",
+      "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "model_qwen_series",
+      "relation": "exposes_surface",
+      "target_id": "api_dashscope_native_http",
+      "source_label": "Qwen Model Service on DashScope / Model Studio",
+      "relation_label": "暴露接入面",
+      "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_dashscope_native_http",
+      "relation": "integrates_with",
+      "target_id": "model_qwen_vl_family",
+      "source_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "relation_label": "集成",
+      "target_label": "Qwen-VL Multimodal Model Family",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_dashscope_native_http",
+      "relation": "integrates_with",
+      "target_id": "model_qwen_audio_family",
+      "source_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "relation_label": "集成",
+      "target_label": "Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "relation": "offers",
+      "target_id": "api_model_studio_anthropic_compat",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "relation_label": "提供",
+      "target_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "model_qwen_series",
+      "relation": "exposes_surface",
+      "target_id": "api_model_studio_anthropic_compat",
+      "source_label": "Qwen Model Service on DashScope / Model Studio",
+      "relation_label": "暴露接入面",
+      "target_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_model_studio_anthropic_compat",
+      "relation": "connects_via",
+      "target_id": "proto_anthropic_messages",
+      "source_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
+      "relation_label": "经由协议连通",
+      "target_label": "Anthropic Messages Compatible Format",
+      "channel_or_note": ""
     }
   ],
   "instance_relations": [
@@ -238088,6 +238195,69 @@
       "target_id": "tool_subagent_handback",
       "channel_or_note": "env-vars documentation",
       "target_label": "SubagentHandback 子代理结果回交工具"
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "relation": "offers",
+      "target_id": "api_dashscope_native_http",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "relation_label": "提供",
+      "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "model_qwen_series",
+      "relation": "exposes_surface",
+      "target_id": "api_dashscope_native_http",
+      "source_label": "Qwen Model Service on DashScope / Model Studio",
+      "relation_label": "暴露接入面",
+      "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_dashscope_native_http",
+      "relation": "integrates_with",
+      "target_id": "model_qwen_vl_family",
+      "source_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "relation_label": "集成",
+      "target_label": "Qwen-VL Multimodal Model Family",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_dashscope_native_http",
+      "relation": "integrates_with",
+      "target_id": "model_qwen_audio_family",
+      "source_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
+      "relation_label": "集成",
+      "target_label": "Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "relation": "offers",
+      "target_id": "api_model_studio_anthropic_compat",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "relation_label": "提供",
+      "target_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "model_qwen_series",
+      "relation": "exposes_surface",
+      "target_id": "api_model_studio_anthropic_compat",
+      "source_label": "Qwen Model Service on DashScope / Model Studio",
+      "relation_label": "暴露接入面",
+      "target_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_model_studio_anthropic_compat",
+      "relation": "connects_via",
+      "target_id": "proto_anthropic_messages",
+      "source_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
+      "relation_label": "经由协议连通",
+      "target_label": "Anthropic Messages Compatible Format",
+      "channel_or_note": ""
     }
   ],
   "derived_relations": [
@@ -244395,17 +244565,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4788,
-    "relations": 9549,
+    "instances": 4790,
+    "relations": 9556,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 8941,
+    "warnings": 8946,
     "duplicate_relations": 0,
     "derived_relations": 519,
     "class_ancestor_edges": 31
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 8941
+  "reasoner_warning_count": 8946
 }
