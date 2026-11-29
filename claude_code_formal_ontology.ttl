@@ -2542,14 +2542,15 @@ cc:doc_ask_user_question_multiple_choice_or_free_text a cc:Tool ;
     cc:rel_integrates_with cc:tool_ask_user_question ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:doc_ask_user_question_timeout a cc:Tool ;
-    rdfs:label "AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`)" ;
-    rdfs:comment "未回答的 AskUserQuestion 问题可按 askUserQuestionTimeout（60s/5m/10m）自动关闭，让 Claude 继续；超时不会代替用户作答。来源：官方 tools-reference 文档。" ;
+cc:doc_ask_user_question_timer_exclusion_and_prompt_boundary a cc:PermissionBoundary ;
+    rdfs:label "AskUserQuestion timer never starts in background, screen-reader or Remote Control; permission prompts never auto-resolve" ;
+    rdfs:comment "Official tools-reference: the AskUserQuestion countdown timer never starts for a question asked in a background session, in screen reader mode, or while the session is connected to Remote Control; those questions wait until answered. The timeout applies only to AskUserQuestion multiple-choice questions; permission prompts, including plan approval, never auto-resolve on idle. The entry records these documented exclusions and the prompt-approval boundary; the 60s/5m/10m auto-close values remain on the existing timeout anchor." ;
+    cc:attribute_concept "ask-user-question-timeout-exclusion" ;
     cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_ask_user_question_timeout" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "超时设置挂在 AskUserQuestion 提问工具行为上。" ;
-    cc:rel_integrates_with cc:tool_ask_user_question ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Timer exclusions and permission-prompt non-resolution boundary mounted on the existing AskUserQuestion timeout anchor." ;
+    cc:rel_constrained_by cc:doc_ask_user_question_timeout ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_auto_mode_setup_command_drafts_environment a cc:Capability ;
@@ -3705,6 +3706,17 @@ cc:doc_feature_hook_mcp_composition a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_feature_context_cost_tradeoff ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
 
+cc:doc_feedback_draft_queue_capacity_retention_transcript a cc:Tool ;
+    rdfs:label "SendFeedback draft queue: 10 drafts across sessions, 30-day expiry; transcript carried only when Send transcript stays yes" ;
+    rdfs:comment "Official tools-reference: the feedback draft queue holds 10 drafts across all sessions; when an eleventh is queued, the oldest is deleted. A draft left in the queue expires after 30 days, or after cleanupPeriodDays when that setting is shorter. A sent report carries the conversation transcript only when Send transcript was left at yes in the review screen; sending from the card never includes the transcript. The entry records local queue capacity, retention and transcript-option behavior; post-send five-year retention remains on the existing data-usage retention anchor." ;
+    cc:attribute_concept "feedback-draft-queue" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Feedback draft queue capacity, retention and transcript option mounted on the existing SendFeedback tool anchor." ;
+    cc:rel_integrates_with cc:tool_send_feedback ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_feedback_survey_rating_only_transcript_optin_retention_boundary a cc:PermissionBoundary ;
     rdfs:label "Session quality survey stores rating only; transcript upload requires explicit Yes and retained up to six months" ;
     rdfs:comment "官方数据文档：会话质量调查选择评分（含 Dismiss）只记录评分，不收集对话 transcript、输入输出或其他会话数据。后续是否查看 transcript 是独立第二步：Yes 上传对话 transcript、子代理 transcript 与磁盘原始会话日志；已知 API key 和令牌模式上传前脱敏，源码、文件内容和其他对话内容按原样上传。共享 transcript 最多保留六个月；No 或 Don't ask again 不发送内容。ZDR、组织策略关闭或非必要流量环境变量启用时不出现该后续询问。" ;
@@ -4600,6 +4612,20 @@ cc:doc_memory_agents_md_hook_import_add_dir_difference a cc:MemoryFile ;
     cc:note_integrates_with "AGENTS.md 差异边界挂靠既有等位替代关系条目。" ;
     cc:rel_integrates_with cc:doc_context_agents_md_loads_in_place_of_claude_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:doc_memory_files_context_not_enforced_config a cc:MemoryContext ;
+    rdfs:label "CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook" ;
+    rdfs:comment "Official memory documentation: Claude treats CLAUDE.md files and auto memory as context; they are not enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead. The entry records this documented context-versus-enforcement boundary; settings permission rules remain the client-enforced layer separate from memory instructions." ;
+    cc:attribute_concept "memory-context-not-enforced-config" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "memory" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "Memory context-not-enforced boundary mounted on the existing CLAUDE.md memory anchor." ;
+    cc:note_delegates_to "Unconditional action blocking delegated to the documented PreToolUse hook anchor." ;
+    cc:rel_connects_via cc:mem_claude_md ;
+    cc:rel_delegates_to cc:hook_pre_tool_use ;
+    cc:source "https://code.claude.com/docs/en/hooks",
+        "https://code.claude.com/docs/en/memory" .
 
 cc:doc_memory_import_at_path_recursive_depth a cc:MemoryFile ;
     rdfs:label "CLAUDE.md @path 导入支持递归路径与四跳深度" ;
@@ -6714,6 +6740,18 @@ cc:doc_sdk_secure_deployment a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:agent_sdk_python ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
+cc:doc_sdk_session_cross_host_file_move_and_state_fallback a cc:Session ;
+    rdfs:label "Cross-host resume: move the session JSONL file, or capture results as application state for a fresh session" ;
+    rdfs:comment "Official sessions documentation: session files are local to the machine that created them. Besides attaching a SessionStore adapter to mirror transcripts to shared storage, a second approach is to persist ~/.claude/projects/<encoded-cwd>/<session-id>.jsonl from the first run and restore it under ~/.claude/projects/ on the new host before calling resume. A third fallback does not rely on session resume at all: capture the needed results (analysis output, decisions, file diffs) as application state and pass them into a fresh session's prompt; this is often more robust than shipping transcript files around. The entry records these documented cross-host options; the SessionStore adapter mirroring stays on the existing multi-host durability anchor." ;
+    cc:attribute_concept "session-cross-host-resume" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "agent-sdk/sessions" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Cross-host session resume file-move and state-fallback options mounted on the existing Agent SDK sessions anchor." ;
+    cc:rel_integrates_with cc:doc_sdk_sessions_page ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/sessions",
+        "https://code.claude.com/docs/en/sessions" .
+
 cc:doc_sdk_session_key_identity a cc:AgentSDK ;
     rdfs:label "SessionKey projectKey, sessionId and optional subpath transcript address" ;
     rdfs:comment "Official session-storage reference: a SessionKey identifies one transcript with a filesystem-safe projectKey for the working directory, a session UUID, and an optional subpath. It is an adapter address/key concept, not a hosted session store." ;
@@ -7245,6 +7283,17 @@ cc:doc_sdk_ts_v2_sdk_session a cc:AgentSDK ;
     cc:attribute_status "removed-preview-api" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/typescript-v2-preview.md" .
+
+cc:doc_sdk_typescript_continue_true_session_option a cc:AgentSDK ;
+    rdfs:label "TypeScript SDK continue: true resumes the most recent session in the directory on each query()" ;
+    rdfs:comment "Official Agent SDK sessions documentation: the TypeScript SDK has no session-holding client object like Python's ClaudeSDKClient. Instead, pass continue: true on each subsequent query() call and the SDK picks up the most recent session in the current directory; no ID tracking is required. The entry records this documented TypeScript continue option; Python ClaudeSDKClient session holding and resume by captured session ID are separate existing SDK session entries." ;
+    cc:attribute_concept "typescript-sdk-continue-session" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "agent-sdk/sessions" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "TypeScript continue: true session option mounted on the existing Agent SDK sessions anchor." ;
+    cc:rel_integrates_with cc:doc_sdk_sessions_page ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/sessions" .
 
 cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array a cc:Tool ;
     rdfs:label "AskUserQuestion clarification flow: canUseTool callback receives the tool request; when restricting the tool list, AskUserQuestion must be included" ;
@@ -8815,6 +8864,17 @@ cc:doc_tool_bash_separate_process_boundary a cc:Tool ;
     cc:rel_integrates_with cc:tool_bash ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_tool_edit_match_uniqueness_rule a cc:Tool ;
+    rdfs:label "Edit old_string exact match and uniqueness rule: context expansion or replace_all" ;
+    rdfs:comment "Official tools-reference: Edit performs exact string replacement. old_string must appear in the file exactly as written; a single whitespace or indentation character difference is enough to miss. old_string must appear exactly once; when it appears more than once, Claude either supplies a longer surrounding-context string to pin one occurrence or sets replace_all: true to replace them all. The entry records this documented match-uniqueness rule; the read-before-edit model split is a separate Write/Edit entry." ;
+    cc:attribute_concept "edit-tool-match-rule" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Edit match-uniqueness rule mounted on the existing Edit tool anchor." ;
+    cc:rel_integrates_with cc:tool_edit ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_tool_end_conversation_lock_noninteractive_exit a cc:Session ;
     rdfs:label "EndConversation 后会话锁定与非交互退出码边界" ;
     rdfs:comment "交互会话被结束后锁定，仅 /clear、/resume、/help、/exit、/feedback 可运行；结束记录写入 transcript，历史不删除；-p 非交互恢复已结束会话报错并以退出码 1 退出，避免脚本误读成功。" ;
@@ -8853,6 +8913,28 @@ cc:doc_tool_glob_grep_platform_availability a cc:Capability ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "平台可用性条件同时覆盖 Glob 与 Grep 文件搜索工具。" ;
     cc:rel_integrates_with cc:tool_glob ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_tool_glob_sort_cap_null_byte_rule a cc:Tool ;
+    rdfs:label "Glob results sorted by modification time, capped at 100 files; null byte in pattern or path returns an error" ;
+    rdfs:comment "Official tools-reference: Glob results are sorted by modification time and capped at 100 files; when the cap is hit, Claude sees a truncation flag in the result and can narrow the pattern. A pattern or path value containing a null byte returns an error asking Claude to remove that byte. The entry records these documented Glob result rules; the .gitignore ignore switch remains on the existing gitignore Glob entry." ;
+    cc:attribute_concept "glob-result-ordering-limit" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Glob ordering, 100-file cap and null-byte rule mounted on the existing Glob tool anchor." ;
+    cc:rel_integrates_with cc:tool_glob ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_tool_grep_count_total_covers_all_matches a cc:Tool ;
+    rdfs:label "Grep count mode total covers every match even when head_limit or offset truncates listed per-file entries" ;
+    rdfs:comment "Official tools-reference: Grep count mode returns the match count per file followed by a total across all matching files. The total covers every match even when the tool's head_limit or offset parameters truncate the listed per-file entries. The entry records this documented count-total truncation coverage; ripgrep syntax and the files_with_matches/content/count mode names remain on the existing Grep modes anchor." ;
+    cc:attribute_concept "grep-count-total-coverage" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Grep count-total truncation coverage mounted on the existing Grep tool anchor." ;
+    cc:rel_integrates_with cc:tool_grep ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_tool_grep_ripgrep_modes a cc:Capability ;
@@ -8906,6 +8988,17 @@ cc:doc_tool_notebook_replace_cell_clears_outputs a cc:Tool ;
     cc:rel_integrates_with cc:tool_notebook_edit ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_tool_read_image_and_notebook_size_limits a cc:Tool ;
+    rdfs:label "Read image 128 MB refusal and Jupyter notebook 256 KB / 100 MB limits" ;
+    rdfs:comment "Official tools-reference: PNG/JPEG/GIF/WebP images are returned as visual content after resize and recompression to fit model image limits; Read refuses an image larger than 128 MB with an error to resize or export a smaller copy. Jupyter .ipynb files return all cells with outputs; a notebook whose cells exceed 256 KB or the token limit returns an error, and a notebook over 100 MB is refused with guidance to read a portion through a shell command. The entry records these documented file-type size thresholds; PDF page-range limits and the 25,000-token text read cap are separate existing Read entries." ;
+    cc:attribute_concept "read-tool-file-size-limit" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Read file-type size thresholds mounted on the existing Read tool anchor." ;
+    cc:rel_integrates_with cc:tool_read ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_tool_search_auto_threshold_context_ratio a cc:Capability ;
     rdfs:label "Tool search auto threshold: deferred-definition share of context window and auto:N override" ;
     rdfs:comment "auto loads definitions upfront until deferrable tool definitions reach 10% of the model context window, then activates; auto:N sets a custom percentage such as auto:5 at 5%. Once activated in a conversation, tool search can stay on even if definitions later drop below the threshold." ;
@@ -8949,14 +9042,15 @@ cc:doc_tool_send_feedback_draft_conditions a cc:Tool ;
     cc:rel_integrates_with cc:tool_send_feedback ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:doc_tool_web_fetch_subagent_model_and_disable a cc:CodingAgent ;
-    rdfs:label "内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch" ;
-    rdfs:comment "web-fetch 内置子代理接收 URL 与页面问题，调用 WebFetch 读后回答；登录 claude.ai 账户且版本满足要求时可用。网关连接、功能标志未启用或用户关闭子代理等情形下，Claude 改为直接调用 WebFetch，由后台任务所用模型读取页面。" ;
-    cc:attribute_area "web-fetch-subagent" ;
-    cc:attribute_subagent_name "web-fetch" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。" ;
-    cc:rel_integrates_with cc:tool_web_fetch ;
+cc:doc_tool_write_read_before_write_model_split a cc:Tool ;
+    rdfs:label "Write read-before-write split: older models always require the read; notebooks and PARTIAL-view files require it on every model" ;
+    rdfs:comment "Official tools-reference: whether Claude must read an existing file before overwriting it depends on the model and the file. Claude Opus 4.6, Claude Haiku 4.5 and older models always require the read, so a Write to an unread existing file fails with an error. Newer models can overwrite a file never read this session when reading it would not need a permission prompt and the Read tool is available. Jupyter notebooks, and files Claude has read only partially with a PARTIAL view notice, require the read on every model; the constraint does not apply to new files, and viewing the file with Bash satisfies the requirement under the same Edit rules. The entry records this documented Write model split; Edit match uniqueness is a separate entry." ;
+    cc:attribute_concept "write-read-before-write-model-split" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Write read-before-write model split mounted on the existing Write tool anchor." ;
+    cc:rel_integrates_with cc:tool_write ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_troubleshooting_compact_too_few_messages a cc:Session ;
@@ -9120,6 +9214,28 @@ cc:doc_vscode_extension_page a cc:Surface ;
     cc:note_integrates_with "VS Code extension page documents the existing VS Code extension surface." ;
     cc:rel_integrates_with cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/vs-code.md" .
+
+cc:doc_web_fetch_page_character_limits a cc:Tool ;
+    rdfs:label "WebFetch page read limits: web-fetch subagent about 48,000 characters; direct WebFetch first 100,000" ;
+    rdfs:comment "Official tools-reference: the web-fetch subagent reads pages of up to about 48,000 characters in full; when Claude calls WebFetch directly it reads the first 100,000 characters. Fetching the next part of a long page requires Claude Code v2.1.290 or later. The entry records these documented page-character limits; the WebFetch deadline timeout and preflight host cache are separate existing entries." ;
+    cc:attribute_concept "webfetch-page-char-limit" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "WebFetch page character limits mounted on the existing WebFetch tool anchor." ;
+    cc:rel_integrates_with cc:tool_web_fetch ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:doc_web_fetch_subagent_deny_rule_managed_only a cc:PermissionBoundary ;
+    rdfs:label "Deny rule Agent(web-fetch) turns off the built-in web-fetch subagent; ignored under allowManagedPermissionRulesOnly" ;
+    rdfs:comment "Official tools-reference: to turn the web-fetch subagent off when a setup depends on Claude calling WebFetch itself, add a permissions.deny rule naming Agent(web-fetch) to a settings file, or to managed settings to cover the organization. If the organization sets allowManagedPermissionRulesOnly, Claude Code ignores the deny rule in the user's own settings files, so the administrator must add it to managed settings. The entry records this documented deny-rule boundary; subagent model selection and direct-WebFetch fallback stay on the existing web-fetch subagent anchor." ;
+    cc:attribute_concept "web-fetch-subagent-deny-rule" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "web-fetch subagent deny-rule and managed-only ignore boundary mounted on the existing web-fetch subagent anchor." ;
+    cc:rel_constrained_by cc:doc_tool_web_fetch_subagent_model_and_disable ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_webfetch_organization_policy_reload_boundary a cc:PermissionBoundary ;
     rdfs:label "组织策略关闭 WebFetch 后，策略允许配置加载时无需重启即可恢复可用；策略未加载时按提示修复" ;
@@ -21455,6 +21571,16 @@ cc:doc_artifact_viewer_sandbox_origin_allowlist a cc:SecurityBoundary ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/artifacts" .
 
+cc:doc_ask_user_question_timeout a cc:Tool ;
+    rdfs:label "AskUserQuestion auto-continue timeout (`askUserQuestionTimeout`)" ;
+    rdfs:comment "未回答的 AskUserQuestion 问题可按 askUserQuestionTimeout（60s/5m/10m）自动关闭，让 Claude 继续；超时不会代替用户作答。来源：官方 tools-reference 文档。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_ask_user_question_timeout" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "超时设置挂在 AskUserQuestion 提问工具行为上。" ;
+    cc:rel_integrates_with cc:tool_ask_user_question ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_auth_api_key_helper_timing_boundary a cc:SecurityBoundary ;
     rdfs:label "apiKeyHelper slow-helper 10-second notice and three-attempt failure boundary" ;
     rdfs:comment "Official authentication reference: if apiKeyHelper takes longer than 10 seconds to return a key, Claude Code shows a warning notice in the prompt bar with the elapsed time. When the script exits with an error, times out, or prints nothing, requests fail with the helper-failing message within three attempts. The entry records this documented timing and retry boundary; helper credential contents and vault internals are not modeled." ;
@@ -24369,6 +24495,16 @@ cc:doc_tool_search_model_support_and_platform_defaults a cc:Capability ;
     cc:rel_constrained_by cc:doc_sdk_tool_search_deferral_optimization_limit ;
     cc:source "https://code.claude.com/docs/en/tool-search.md" .
 
+cc:doc_tool_web_fetch_subagent_model_and_disable a cc:CodingAgent ;
+    rdfs:label "内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch" ;
+    rdfs:comment "web-fetch 内置子代理接收 URL 与页面问题，调用 WebFetch 读后回答；登录 claude.ai 账户且版本满足要求时可用。网关连接、功能标志未启用或用户关闭子代理等情形下，Claude 改为直接调用 WebFetch，由后台任务所用模型读取页面。" ;
+    cc:attribute_area "web-fetch-subagent" ;
+    cc:attribute_subagent_name "web-fetch" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "WebFetch 子代理模型与关闭边界挂靠 WebFetch 工具。" ;
+    cc:rel_integrates_with cc:tool_web_fetch ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_troubleshooting_autocompact_thrashing_recovery a cc:Session ;
     rdfs:label "Auto-compaction thrashing stop and recovery path" ;
     rdfs:comment "Official troubleshooting documentation: after automatic compaction succeeds but a file or tool output refills the context window repeatedly, Claude Code stops retrying to avoid a non-progressing loop. Recovery uses smaller chunked reads, a focused /compact, a separate-context subagent, or /clear when earlier conversation is no longer needed." ;
@@ -26774,13 +26910,6 @@ cc:tool_ask_user a cc:Tool ;
     cc:note_integrates_with "提问与代理消息通信衔接" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
-cc:tool_edit a cc:Tool ;
-    rdfs:label "Edit 定向编辑工具" ;
-    rdfs:comment "对已有文件做靶向片段编辑；文件修改类操作需审批，授权不持久化到仓库设置文件" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "片段编辑属于多文件编辑能力" ;
-    cc:rel_integrates_with cc:cap_multi_file_editing .
-
 cc:tool_end_conversation a cc:Tool ;
     rdfs:label "EndConversation 结束会话工具" ;
     rdfs:comment "会话持续出现辱骂输入或用户确认结束时终止会话；不触发 PreToolUse/PostToolUse" ;
@@ -28234,6 +28363,13 @@ cc:tool_ask_user_question a cc:Tool ;
     cc:note_integrates_with "提问结果回交主代理上下文" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:tool_edit a cc:Tool ;
+    rdfs:label "Edit 定向编辑工具" ;
+    rdfs:comment "对已有文件做靶向片段编辑；文件修改类操作需审批，授权不持久化到仓库设置文件" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "片段编辑属于多文件编辑能力" ;
+    cc:rel_integrates_with cc:cap_multi_file_editing .
+
 cc:tool_list_mcp_resources a cc:Tool ;
     rdfs:label "ListMcpResourcesTool MCP 资源列表工具" ;
     rdfs:comment "列出已连接 MCP Server 暴露的资源；桌面应用与第三方提供商不可用" ;
@@ -28279,13 +28415,6 @@ cc:tool_task_update a cc:Tool ;
     cc:licenseStatus "built-in-task-tool" ;
     cc:note_integrates_with "TaskUpdate 隶属任务清单工具组" ;
     cc:rel_integrates_with cc:tool_task .
-
-cc:tool_write a cc:Tool ;
-    rdfs:label "Write 文件创建/覆盖工具" ;
-    rdfs:comment "创建或整体覆盖文件；文件修改类操作在手动模式下需审批，授权仅持续到会话结束" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "整体写文件属于多文件编辑能力" ;
-    cc:rel_integrates_with cc:cap_multi_file_editing .
 
 cc:wf_bug_fix a cc:Skill ;
     rdfs:label "工作流：错误复现与修复" ;
@@ -28876,13 +29005,6 @@ cc:tool_bash_output_limits a cc:Capability ;
         cc:tool_bash,
         cc:tool_powershell .
 
-cc:tool_grep a cc:Tool ;
-    rdfs:label "Grep 文件内容搜索工具" ;
-    rdfs:comment "按内容模式搜索文件；默认可选，常由 Bash grep 替代" ;
-    cc:licenseStatus "built-in-tool-optional-default" ;
-    cc:note_integrates_with "内容搜索支撑代码库理解" ;
-    cc:rel_integrates_with cc:cap_codebase_understanding .
-
 cc:tool_report_findings a cc:Tool ;
     rdfs:label "ReportFindings 代码审查结论工具" ;
     rdfs:comment "以结构化列表报告审查发现，每条含文件、摘要与失败场景，可带 category 标签" ;
@@ -28910,6 +29032,13 @@ cc:tool_tool_search a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "延迟工具检索与按需加载；启用时承担 MCP 等待职责" ;
     cc:rel_integrates_with cc:tool_mcp_resources .
+
+cc:tool_write a cc:Tool ;
+    rdfs:label "Write 文件创建/覆盖工具" ;
+    rdfs:comment "创建或整体覆盖文件；文件修改类操作在手动模式下需审批，授权仅持续到会话结束" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "整体写文件属于多文件编辑能力" ;
+    cc:rel_integrates_with cc:cap_multi_file_editing .
 
 cc:wf_codebase_overview a cc:Skill ;
     rdfs:label "工作流：代码库概览与定位相关代码" ;
@@ -28950,14 +29079,6 @@ cc:workspace_trust_scope a cc:SecurityBoundary ;
     cc:attribute_topic "workspace-trust" ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/permissions" .
-
-cc:MemoryContext a owl:Class ;
-    rdfs:label "MemoryContext" ;
-    cc:rel_instance_of cc:doc_context_window_compaction_survivors,
-        cc:doc_large_codebase_layered_claude_md,
-        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
-        cc:doc_team_teammate_independent_context_window,
-        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry .
 
 cc:bp_code_review_subagent a cc:Capability ;
     rdfs:label "/code-review 独立子代理评审（未见对话历史）" ;
@@ -29413,6 +29534,13 @@ cc:surface_web a cc:Surface ;
     cc:rel_integrates_with cc:chan_remote_control,
         cc:mobile_app_surface .
 
+cc:tool_grep a cc:Tool ;
+    rdfs:label "Grep 文件内容搜索工具" ;
+    rdfs:comment "按内容模式搜索文件；默认可选，常由 Bash grep 替代" ;
+    cc:licenseStatus "built-in-tool-optional-default" ;
+    cc:note_integrates_with "内容搜索支撑代码库理解" ;
+    cc:rel_integrates_with cc:cap_codebase_understanding .
+
 cc:tool_list_skills a cc:Tool ;
     rdfs:label "ListSkills 技能列表工具" ;
     rdfs:comment "列出账号启用的技能；可用会话与 ListPlugins 相同" ;
@@ -29457,6 +29585,15 @@ cc:vendor_aws_bedrock a cc:Vendor ;
     cc:note_offers "Amazon Bedrock 提供托管模型推理服务，包含 Amazon Nova 模型通道。" ;
     cc:rel_offers cc:model_aws_bedrock_nova ;
     cc:source "https://docs.aws.amazon.com/bedrock/" .
+
+cc:MemoryContext a owl:Class ;
+    rdfs:label "MemoryContext" ;
+    cc:rel_instance_of cc:doc_context_window_compaction_survivors,
+        cc:doc_large_codebase_layered_claude_md,
+        cc:doc_memory_files_context_not_enforced_config,
+        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
+        cc:doc_team_teammate_independent_context_window,
+        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry .
 
 cc:ci_action_params a cc:CIIntegration ;
     rdfs:label "Action 常用输入参数集" ;
@@ -29687,19 +29824,6 @@ cc:tool_file_read a cc:Capability ;
     cc:note_depends_on "读取结果进入会话记录和后续上下文" ;
     cc:rel_depends_on cc:ctx_session_transcript .
 
-cc:tool_glob a cc:Tool ;
-    rdfs:label "Glob 文件模式匹配工具" ;
-    rdfs:comment "按模式查找文件；macOS/Linux/WSL 默认可能由 Bash 内 find 替代" ;
-    cc:licenseStatus "built-in-tool-optional-default" ;
-    cc:note_exposes "Glob 工具所在文件工具分组挂载 Read token 上限变量条目；该变量约束 Read，而非 Glob 匹配本身。",
-        "Glob 工具挂载 Glob/Grep 共享超时变量条目。",
-        "Glob 工具挂载点文件包含开关条目。" ;
-    cc:note_integrates_with "文件模式搜索支撑代码库理解" ;
-    cc:rel_exposes cc:doc_env_file_read_max_output_tokens,
-        cc:doc_env_glob_hidden_dotfiles,
-        cc:doc_env_glob_timeout_seconds ;
-    cc:rel_integrates_with cc:cap_codebase_understanding .
-
 cc:tool_list_agents a cc:Tool ;
     rdfs:label "ListAgents 代理列表工具" ;
     rdfs:comment "列出可 SendMessage 的子代理、队友、其他本地会话及云端/远程会话" ;
@@ -29877,6 +30001,19 @@ cc:tool_cron_remote a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "云端定时任务与本地通知推送衔接" ;
     cc:rel_integrates_with cc:tool_schedule_notify .
+
+cc:tool_glob a cc:Tool ;
+    rdfs:label "Glob 文件模式匹配工具" ;
+    rdfs:comment "按模式查找文件；macOS/Linux/WSL 默认可能由 Bash 内 find 替代" ;
+    cc:licenseStatus "built-in-tool-optional-default" ;
+    cc:note_exposes "Glob 工具所在文件工具分组挂载 Read token 上限变量条目；该变量约束 Read，而非 Glob 匹配本身。",
+        "Glob 工具挂载 Glob/Grep 共享超时变量条目。",
+        "Glob 工具挂载点文件包含开关条目。" ;
+    cc:note_integrates_with "文件模式搜索支撑代码库理解" ;
+    cc:rel_exposes cc:doc_env_file_read_max_output_tokens,
+        cc:doc_env_glob_hidden_dotfiles,
+        cc:doc_env_glob_timeout_seconds ;
+    cc:rel_integrates_with cc:cap_codebase_understanding .
 
 cc:tool_lsp a cc:Tool ;
     rdfs:label "LSP 语言服务器工具" ;
@@ -30176,20 +30313,6 @@ cc:team_task_list a cc:Capability ;
         cc:team_teammate,
         cc:tool_task_create .
 
-cc:tool_read a cc:Tool ;
-    rdfs:label "Read 文件读取工具" ;
-    rdfs:comment "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "读取文件支撑代码库理解" ;
-    cc:rel_integrates_with cc:cap_codebase_understanding .
-
-cc:tool_send_feedback a cc:Tool ;
-    rdfs:label "SendFeedback 反馈草稿工具" ;
-    rdfs:comment "起草产品问题或会话行为反馈报告，排队待用户审阅后再发送，不主动外发" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "反馈草稿经代理消息通道排队，待用户审阅后发送" ;
-    cc:rel_integrates_with cc:tool_agent_message .
-
 cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
     rdfs:comment "通过代理式搜索理解项目结构、依赖和跨文件关系。" ;
@@ -30217,6 +30340,20 @@ cc:tool_file_edit a cc:Capability ;
     cc:rel_constrained_by cc:doc_non_utf8_edit_write_encoding_guard ;
     cc:rel_exposes cc:cap_multi_file_editing ;
     cc:rel_integrates_with cc:entry_2_1_332_vscode_extension_links_folders_line_column .
+
+cc:tool_read a cc:Tool ;
+    rdfs:label "Read 文件读取工具" ;
+    rdfs:comment "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "读取文件支撑代码库理解" ;
+    cc:rel_integrates_with cc:cap_codebase_understanding .
+
+cc:tool_send_feedback a cc:Tool ;
+    rdfs:label "SendFeedback 反馈草稿工具" ;
+    rdfs:comment "起草产品问题或会话行为反馈报告，排队待用户审阅后再发送，不主动外发" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "反馈草稿经代理消息通道排队，待用户审阅后发送" ;
+    cc:rel_integrates_with cc:tool_agent_message .
 
 cc:bp_goal_condition a cc:Capability ;
     rdfs:label "/goal 目标条件检查（独立模型逐轮校验完成条件）" ;
@@ -30385,15 +30522,6 @@ cc:tool_task a cc:Tool ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
         cc:tool_agent_message .
 
-cc:doc_sdk_sessions_page a cc:AgentSDK ;
-    rdfs:label "Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity" ;
-    rdfs:comment "Official SDK sessions documentation covers choosing between continue, resume and fork, automatic session management for Python ClaudeSDKClient and TypeScript continue mode, session options with query(), captured session ID, resume by ID, fork to explore alternatives and resume across hosts. The entry records these public continuity paths; transcript storage details and external adapter internals are handled by separate session-storage entries." ;
-    cc:attribute_concept "documentation-surface" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "sessions.md" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/sessions.md" .
-
 cc:hook_lifecycle a cc:Capability ;
     rdfs:label "Hooks 生命周期钩子" ;
     rdfs:comment "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。" ;
@@ -30423,15 +30551,6 @@ cc:plugin_mod_hooks_module a cc:Capability ;
     cc:rel_integrates_with cc:feat_you_should_know,
         cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins" .
-
-cc:tool_web_fetch a cc:Tool ;
-    rdfs:label "WebFetch 网页内容抓取工具" ;
-    rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "外部内容获取与工具通道并列于外部资源访问",
-        "网页抓取工具分组粘贴链接/图片路径输入解析边界条目；关系只连接输入行为公开规则。" ;
-    cc:rel_integrates_with cc:cap_mcp_tools,
-        cc:entry_2_1_332_pasted_image_link_relative_path_enter .
 
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
@@ -30537,12 +30656,23 @@ cc:tool_monitor a cc:Tool ;
     cc:note_integrates_with "后台监控建立在 Shell 命令执行之上" ;
     cc:rel_integrates_with cc:tool_shell .
 
-cc:hook_pre_tool_use a cc:HookEvent ;
-    rdfs:label "PreToolUse" ;
-    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
+cc:tool_web_fetch a cc:Tool ;
+    rdfs:label "WebFetch 网页内容抓取工具" ;
+    rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
     cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "工具名匹配规则同时作用于内置工具与 MCP 工具" ;
-    cc:rel_integrates_with cc:tool_agent_message .
+    cc:note_integrates_with "外部内容获取与工具通道并列于外部资源访问",
+        "网页抓取工具分组粘贴链接/图片路径输入解析边界条目；关系只连接输入行为公开规则。" ;
+    cc:rel_integrates_with cc:cap_mcp_tools,
+        cc:entry_2_1_332_pasted_image_link_relative_path_enter .
+
+cc:doc_sdk_sessions_page a cc:AgentSDK ;
+    rdfs:label "Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity" ;
+    rdfs:comment "Official SDK sessions documentation covers choosing between continue, resume and fork, automatic session management for Python ClaudeSDKClient and TypeScript continue mode, session options with query(), captured session ID, resume by ID, fork to explore alternatives and resume across hosts. The entry records these public continuity paths; transcript storage details and external adapter internals are handled by separate session-storage entries." ;
+    cc:attribute_concept "documentation-surface" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "sessions.md" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/sessions.md" .
 
 cc:mcp_connection_status a cc:Protocol ;
     rdfs:label "MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked）" ;
@@ -30582,6 +30712,13 @@ cc:feat_third_party_provider a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "第三方提供商作为模型调用通道备选" ;
     cc:rel_connects_via cc:model_service_claude .
+
+cc:hook_pre_tool_use a cc:HookEvent ;
+    rdfs:label "PreToolUse" ;
+    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "工具名匹配规则同时作用于内置工具与 MCP 工具" ;
+    cc:rel_integrates_with cc:tool_agent_message .
 
 cc:perm_plan a cc:PermissionMode ;
     rdfs:label "计划模式 Plan" ;
@@ -30944,6 +31081,13 @@ cc:feat_mods a cc:Capability ;
         cc:doc_prompt_library_related_workflows_practices_external_blog,
         cc:plugin_bundle .
 
+cc:plugin_marketplace a cc:Plugin ;
+    rdfs:label "插件市场 marketplace.json 目录仓库" ;
+    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_exposes "市场目录列出可安装插件条目" ;
+    cc:rel_exposes cc:plugin_bundle .
+
 cc:mem_claude_md a cc:Capability ;
     rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
     rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
@@ -30953,13 +31097,6 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
-
-cc:plugin_marketplace a cc:Plugin ;
-    rdfs:label "插件市场 marketplace.json 目录仓库" ;
-    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_exposes "市场目录列出可安装插件条目" ;
-    cc:rel_exposes cc:plugin_bundle .
 
 cc:skill_workflow a cc:Skill ;
     rdfs:label "可复用技能工作流" ;
@@ -32235,6 +32372,7 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_ts_v2_prompt,
         cc:doc_sdk_ts_v2_resume_session,
         cc:doc_sdk_ts_v2_sdk_session,
+        cc:doc_sdk_typescript_continue_true_session_option,
         cc:doc_sdk_typescript_stream_input_queue_callbacks,
         cc:doc_sdk_user_input_page,
         cc:doc_sdk_user_message_object,
@@ -32332,6 +32470,7 @@ cc:Session a owl:Class ;
         cc:doc_queue_message_send_now_key_behavior,
         cc:doc_sdk_hosting_ephemeral_task_container_session,
         cc:doc_sdk_hosting_long_running_persistent_session_query,
+        cc:doc_sdk_session_cross_host_file_move_and_state_fallback,
         cc:doc_sdk_session_store_compaction_message_chain,
         cc:doc_sdk_session_store_dual_write_boundary,
         cc:doc_sdk_session_store_fork_id_remap,
@@ -32512,6 +32651,7 @@ cc:Tool a owl:Class ;
         cc:doc_env_glob_timeout_seconds,
         cc:doc_error_image_size_dimension_limits,
         cc:doc_error_pdf_attachment_pages_size_password_render_dependency,
+        cc:doc_feedback_draft_queue_capacity_retention_transcript,
         cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
         cc:doc_jetbrains_file_reference_keyboard_shortcut,
         cc:doc_mcp_get_server_details_command,
@@ -32535,10 +32675,16 @@ cc:Tool a owl:Class ;
         cc:doc_ship_watch_bot_comment_argument,
         cc:doc_todo_creation_conditions_for_multistep_work,
         cc:doc_tool_bash_separate_process_boundary,
+        cc:doc_tool_edit_match_uniqueness_rule,
+        cc:doc_tool_glob_sort_cap_null_byte_rule,
+        cc:doc_tool_grep_count_total_covers_all_matches,
         cc:doc_tool_lsp_inactive_without_code_intelligence_plugin,
         cc:doc_tool_monitor_watch_deadline_boundary,
         cc:doc_tool_notebook_replace_cell_clears_outputs,
+        cc:doc_tool_read_image_and_notebook_size_limits,
         cc:doc_tool_send_feedback_draft_conditions,
+        cc:doc_tool_write_read_before_write_model_split,
+        cc:doc_web_fetch_page_character_limits,
         cc:doc_websearch_backend_returns_titles_urls_not_pages,
         cc:doc_websearch_session_cap_and_refill,
         cc:doc_write_full_content_no_append_or_merge,
@@ -32723,6 +32869,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_artifact_shared_source_approval_boundary,
         cc:doc_artifact_template_account_plan_availability_boundary,
         cc:doc_artifact_viewer_editor_role_and_conflict_republish,
+        cc:doc_ask_user_question_timer_exclusion_and_prompt_boundary,
         cc:doc_bedrock_invoke_model_iam_policy,
         cc:doc_best_practices_fewer_permission_prompts_allowlist,
         cc:doc_channel_enterprise_enable,
@@ -32854,6 +33001,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_team_teammate_permission_scope_boundary,
         cc:doc_tool_enter_worktree_external_path_approval,
         cc:doc_ultrareview_workspace_trust_flag,
+        cc:doc_web_fetch_subagent_deny_rule_managed_only,
         cc:doc_webfetch_organization_policy_reload_boundary,
         cc:doc_workflow_permission_rule_workflow_name,
         cc:doc_workflow_plan_approval,

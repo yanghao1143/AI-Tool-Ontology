@@ -16052,6 +16052,66 @@
     rdfs:comment "Official /ship documentation: while a watch runs, Claude edits files in the same checkout as the user. The user's uncommitted work can be edited and committed by Claude; when Claude acts without a message from the user, Claude Code refuses these commands from Claude: git stash, git reset, git checkout, git add -A, and git commit -a. The entry records this documented uncommitted-work mutating-command refusal list alongside the broader watch command restriction entry." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_tool_read_image_and_notebook_size_limits a :Tool ;
+    rdfs:label "Read image 128 MB refusal and Jupyter notebook 256 KB / 100 MB limits" ;
+    rdfs:comment "Official tools-reference: PNG/JPEG/GIF/WebP images are returned as visual content after resize and recompression to fit model image limits; Read refuses an image larger than 128 MB with an error to resize or export a smaller copy. Jupyter .ipynb files return all cells with outputs; a notebook whose cells exceed 256 KB or the token limit returns an error, and a notebook over 100 MB is refused with guidance to read a portion through a shell command. The entry records these documented file-type size thresholds; PDF page-range limits and the 25,000-token text read cap are separate existing Read entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tool_edit_match_uniqueness_rule a :Tool ;
+    rdfs:label "Edit old_string exact match and uniqueness rule: context expansion or replace_all" ;
+    rdfs:comment "Official tools-reference: Edit performs exact string replacement. old_string must appear in the file exactly as written; a single whitespace or indentation character difference is enough to miss. old_string must appear exactly once; when it appears more than once, Claude either supplies a longer surrounding-context string to pin one occurrence or sets replace_all: true to replace them all. The entry records this documented match-uniqueness rule; the read-before-edit model split is a separate Write/Edit entry." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ask_user_question_timer_exclusion_and_prompt_boundary a :PermissionBoundary ;
+    rdfs:label "AskUserQuestion timer never starts in background, screen-reader or Remote Control; permission prompts never auto-resolve" ;
+    rdfs:comment "Official tools-reference: the AskUserQuestion countdown timer never starts for a question asked in a background session, in screen reader mode, or while the session is connected to Remote Control; those questions wait until answered. The timeout applies only to AskUserQuestion multiple-choice questions; permission prompts, including plan approval, never auto-resolve on idle. The entry records these documented exclusions and the prompt-approval boundary; the 60s/5m/10m auto-close values remain on the existing timeout anchor." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_web_fetch_subagent_deny_rule_managed_only a :PermissionBoundary ;
+    rdfs:label "Deny rule Agent(web-fetch) turns off the built-in web-fetch subagent; ignored under allowManagedPermissionRulesOnly" ;
+    rdfs:comment "Official tools-reference: to turn the web-fetch subagent off when a setup depends on Claude calling WebFetch itself, add a permissions.deny rule naming Agent(web-fetch) to a settings file, or to managed settings to cover the organization. If the organization sets allowManagedPermissionRulesOnly, Claude Code ignores the deny rule in the user's own settings files, so the administrator must add it to managed settings. The entry records this documented deny-rule boundary; subagent model selection and direct-WebFetch fallback stay on the existing web-fetch subagent anchor." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_web_fetch_page_character_limits a :Tool ;
+    rdfs:label "WebFetch page read limits: web-fetch subagent about 48,000 characters; direct WebFetch first 100,000" ;
+    rdfs:comment "Official tools-reference: the web-fetch subagent reads pages of up to about 48,000 characters in full; when Claude calls WebFetch directly it reads the first 100,000 characters. Fetching the next part of a long page requires Claude Code v2.1.290 or later. The entry records these documented page-character limits; the WebFetch deadline timeout and preflight host cache are separate existing entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_feedback_draft_queue_capacity_retention_transcript a :Tool ;
+    rdfs:label "SendFeedback draft queue: 10 drafts across sessions, 30-day expiry; transcript carried only when Send transcript stays yes" ;
+    rdfs:comment "Official tools-reference: the feedback draft queue holds 10 drafts across all sessions; when an eleventh is queued, the oldest is deleted. A draft left in the queue expires after 30 days, or after cleanupPeriodDays when that setting is shorter. A sent report carries the conversation transcript only when Send transcript was left at yes in the review screen; sending from the card never includes the transcript. The entry records local queue capacity, retention and transcript-option behavior; post-send five-year retention remains on the existing data-usage retention anchor." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_session_cross_host_file_move_and_state_fallback a :Session ;
+    rdfs:label "Cross-host resume: move the session JSONL file, or capture results as application state for a fresh session" ;
+    rdfs:comment "Official sessions documentation: session files are local to the machine that created them. Besides attaching a SessionStore adapter to mirror transcripts to shared storage, a second approach is to persist ~/.claude/projects/<encoded-cwd>/<session-id>.jsonl from the first run and restore it under ~/.claude/projects/ on the new host before calling resume. A third fallback does not rely on session resume at all: capture the needed results (analysis output, decisions, file diffs) as application state and pass them into a fresh session's prompt; this is often more robust than shipping transcript files around. The entry records these documented cross-host options; the SessionStore adapter mirroring stays on the existing multi-host durability anchor." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_typescript_continue_true_session_option a :AgentSDK ;
+    rdfs:label "TypeScript SDK continue: true resumes the most recent session in the directory on each query()" ;
+    rdfs:comment "Official Agent SDK sessions documentation: the TypeScript SDK has no session-holding client object like Python's ClaudeSDKClient. Instead, pass continue: true on each subsequent query() call and the SDK picks up the most recent session in the current directory; no ID tracking is required. The entry records this documented TypeScript continue option; Python ClaudeSDKClient session holding and resume by captured session ID are separate existing SDK session entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tool_glob_sort_cap_null_byte_rule a :Tool ;
+    rdfs:label "Glob results sorted by modification time, capped at 100 files; null byte in pattern or path returns an error" ;
+    rdfs:comment "Official tools-reference: Glob results are sorted by modification time and capped at 100 files; when the cap is hit, Claude sees a truncation flag in the result and can narrow the pattern. A pattern or path value containing a null byte returns an error asking Claude to remove that byte. The entry records these documented Glob result rules; the .gitignore ignore switch remains on the existing gitignore Glob entry." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tool_grep_count_total_covers_all_matches a :Tool ;
+    rdfs:label "Grep count mode total covers every match even when head_limit or offset truncates listed per-file entries" ;
+    rdfs:comment "Official tools-reference: Grep count mode returns the match count per file followed by a total across all matching files. The total covers every match even when the tool's head_limit or offset parameters truncate the listed per-file entries. The entry records this documented count-total truncation coverage; ripgrep syntax and the files_with_matches/content/count mode names remain on the existing Grep modes anchor." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_memory_files_context_not_enforced_config a :MemoryContext ;
+    rdfs:label "CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook" ;
+    rdfs:comment "Official memory documentation: Claude treats CLAUDE.md files and auto memory as context; they are not enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead. The entry records this documented context-versus-enforcement boundary; settings permission rules remain the client-enforced layer separate from memory instructions." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_tool_write_read_before_write_model_split a :Tool ;
+    rdfs:label "Write read-before-write split: older models always require the read; notebooks and PARTIAL-view files require it on every model" ;
+    rdfs:comment "Official tools-reference: whether Claude must read an existing file before overwriting it depends on the model and the file. Claude Opus 4.6, Claude Haiku 4.5 and older models always require the read, so a Write to an unread existing file fails with an error. Newer models can overwrite a file never read this session when reading it would not need a permission prompt and the Read tool is available. Jupyter notebooks, and files Claude has read only partially with a PARTIAL view notice, require the read on every model; the constraint does not apply to new files, and viewing the file with Bash satisfies the requirement under the same Edit rules. The entry records this documented Write model split; Edit match uniqueness is a separate entry." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -32353,3 +32413,42 @@
 
 :doc_ship_watch_refused_uncommitted_mutating_commands :constrained_by :doc_watch_stopped_reason_classification ;
     :relationNote "The refused uncommitted-work mutating command list attaches to the existing watch lifecycle anchor." .
+
+:doc_tool_read_image_and_notebook_size_limits :integrates_with :tool_read ;
+    :relationNote "Read file-type size thresholds mounted on the existing Read tool anchor." .
+
+:doc_tool_edit_match_uniqueness_rule :integrates_with :tool_edit ;
+    :relationNote "Edit match-uniqueness rule mounted on the existing Edit tool anchor." .
+
+:doc_ask_user_question_timer_exclusion_and_prompt_boundary :constrained_by :doc_ask_user_question_timeout ;
+    :relationNote "Timer exclusions and permission-prompt non-resolution boundary mounted on the existing AskUserQuestion timeout anchor." .
+
+:doc_web_fetch_subagent_deny_rule_managed_only :constrained_by :doc_tool_web_fetch_subagent_model_and_disable ;
+    :relationNote "web-fetch subagent deny-rule and managed-only ignore boundary mounted on the existing web-fetch subagent anchor." .
+
+:doc_web_fetch_page_character_limits :integrates_with :tool_web_fetch ;
+    :relationNote "WebFetch page character limits mounted on the existing WebFetch tool anchor." .
+
+:doc_feedback_draft_queue_capacity_retention_transcript :integrates_with :tool_send_feedback ;
+    :relationNote "Feedback draft queue capacity, retention and transcript option mounted on the existing SendFeedback tool anchor." .
+
+:doc_sdk_session_cross_host_file_move_and_state_fallback :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "Cross-host session resume file-move and state-fallback options mounted on the existing Agent SDK sessions anchor." .
+
+:doc_sdk_typescript_continue_true_session_option :integrates_with :doc_sdk_sessions_page ;
+    :relationNote "TypeScript continue: true session option mounted on the existing Agent SDK sessions anchor." .
+
+:doc_tool_glob_sort_cap_null_byte_rule :integrates_with :tool_glob ;
+    :relationNote "Glob ordering, 100-file cap and null-byte rule mounted on the existing Glob tool anchor." .
+
+:doc_tool_grep_count_total_covers_all_matches :integrates_with :tool_grep ;
+    :relationNote "Grep count-total truncation coverage mounted on the existing Grep tool anchor." .
+
+:doc_memory_files_context_not_enforced_config :connects_via :mem_claude_md ;
+    :relationNote "Memory context-not-enforced boundary mounted on the existing CLAUDE.md memory anchor." .
+
+:doc_memory_files_context_not_enforced_config :delegates_to :hook_pre_tool_use ;
+    :relationNote "Unconditional action blocking delegated to the documented PreToolUse hook anchor." .
+
+:doc_tool_write_read_before_write_model_split :integrates_with :tool_write ;
+    :relationNote "Write read-before-write model split mounted on the existing Write tool anchor." .

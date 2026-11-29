@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>3202</strong> 个实例、<strong>5434</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>3214</strong> 个实例、<strong>5447</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -2332,6 +2332,12 @@
 <td>SDK failed-conversation usage: success and error results both carry usage and cost; optional None check</td>
 <td>official-public-docs-derived</td>
 <td>Official Agent SDK cost-tracking: both success and error result messages include usage and total_cost_usd; in Python both fields are typed as optional, so check that they are not None before reading. If a conversation fails midway, tokens were still consumed up to the point of failure; read cost data from every result message whether its subtype is success or one of the error subtypes. On some error results usage reports less than the call spent, for example error_during_execution after a session crash may zero every cost field, and error_max_budget_usd leaves out the response that crossed the budget. The entry records the documented failure-mode usage boundary.</td>
+</tr>
+<tr>
+<td>doc_sdk_typescript_continue_true_session_option</td>
+<td>TypeScript SDK continue: true resumes the most recent session in the directory on each query()</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent SDK sessions documentation: the TypeScript SDK has no session-holding client object like Python's ClaudeSDKClient. Instead, pass continue: true on each subsequent query() call and the SDK picks up the most recent session in the current directory; no ID tracking is required. The entry records this documented TypeScript continue option; Python ClaudeSDKClient session holding and resume by captured session ID are separate existing SDK session entries.</td>
 </tr>
 </tbody>
 </table>
@@ -15925,6 +15931,12 @@
 <td>official-public-docs-derived</td>
 <td>Official /ship documentation: a watch ends in the checkout when another branch is checked out or git settings change. In the session it ends when the session ends, another watch or a /loop task starts, /clear, /resume or /branch runs, or the session is in plan mode when Claude next checks the pull request. An error, declined prompt, or usage limit can also end it early. The entry records these documented end conditions alongside existing watch termination reason classification.</td>
 </tr>
+<tr>
+<td>doc_sdk_session_cross_host_file_move_and_state_fallback</td>
+<td>Cross-host resume: move the session JSONL file, or capture results as application state for a fresh session</td>
+<td>official-public-docs-derived</td>
+<td>Official sessions documentation: session files are local to the machine that created them. Besides attaching a SessionStore adapter to mirror transcripts to shared storage, a second approach is to persist ~/.claude/projects/<encoded-cwd>/<session-id>.jsonl from the first run and restore it under ~/.claude/projects/ on the new host before calling resume. A third fallback does not rely on session resume at all: capture the needed results (analysis output, decisions, file diffs) as application state and pass them into a fresh session's prompt; this is often more robust than shipping transcript files around. The entry records these documented cross-host options; the SessionStore adapter mirroring stays on the existing multi-host durability anchor.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -18249,6 +18261,48 @@
 <td>/steward +botname argument: read an additional bot's review comments on GitHub watches</td>
 <td>official-public-docs-derived</td>
 <td>Official /ship documentation: on GitHub Claude reads comments from the user and people with write access, and on github.com also comments from Claude's bot. To read another bot's comments, type /steward + and the bot name, such as /steward +my-lint-bot; repeat the flag when starting a watch again. The entry records this documented bot-comment argument channel; command execution and approval remain governed by the session permission mode.</td>
+</tr>
+<tr>
+<td>doc_tool_read_image_and_notebook_size_limits</td>
+<td>Read image 128 MB refusal and Jupyter notebook 256 KB / 100 MB limits</td>
+<td>official-public-docs-derived</td>
+<td>Official tools-reference: PNG/JPEG/GIF/WebP images are returned as visual content after resize and recompression to fit model image limits; Read refuses an image larger than 128 MB with an error to resize or export a smaller copy. Jupyter .ipynb files return all cells with outputs; a notebook whose cells exceed 256 KB or the token limit returns an error, and a notebook over 100 MB is refused with guidance to read a portion through a shell command. The entry records these documented file-type size thresholds; PDF page-range limits and the 25,000-token text read cap are separate existing Read entries.</td>
+</tr>
+<tr>
+<td>doc_tool_edit_match_uniqueness_rule</td>
+<td>Edit old_string exact match and uniqueness rule: context expansion or replace_all</td>
+<td>official-public-docs-derived</td>
+<td>Official tools-reference: Edit performs exact string replacement. old_string must appear in the file exactly as written; a single whitespace or indentation character difference is enough to miss. old_string must appear exactly once; when it appears more than once, Claude either supplies a longer surrounding-context string to pin one occurrence or sets replace_all: true to replace them all. The entry records this documented match-uniqueness rule; the read-before-edit model split is a separate Write/Edit entry.</td>
+</tr>
+<tr>
+<td>doc_web_fetch_page_character_limits</td>
+<td>WebFetch page read limits: web-fetch subagent about 48,000 characters; direct WebFetch first 100,000</td>
+<td>official-public-docs-derived</td>
+<td>Official tools-reference: the web-fetch subagent reads pages of up to about 48,000 characters in full; when Claude calls WebFetch directly it reads the first 100,000 characters. Fetching the next part of a long page requires Claude Code v2.1.290 or later. The entry records these documented page-character limits; the WebFetch deadline timeout and preflight host cache are separate existing entries.</td>
+</tr>
+<tr>
+<td>doc_feedback_draft_queue_capacity_retention_transcript</td>
+<td>SendFeedback draft queue: 10 drafts across sessions, 30-day expiry; transcript carried only when Send transcript stays yes</td>
+<td>official-public-docs-derived</td>
+<td>Official tools-reference: the feedback draft queue holds 10 drafts across all sessions; when an eleventh is queued, the oldest is deleted. A draft left in the queue expires after 30 days, or after cleanupPeriodDays when that setting is shorter. A sent report carries the conversation transcript only when Send transcript was left at yes in the review screen; sending from the card never includes the transcript. The entry records local queue capacity, retention and transcript-option behavior; post-send five-year retention remains on the existing data-usage retention anchor.</td>
+</tr>
+<tr>
+<td>doc_tool_glob_sort_cap_null_byte_rule</td>
+<td>Glob results sorted by modification time, capped at 100 files; null byte in pattern or path returns an error</td>
+<td>official-public-docs-derived</td>
+<td>Official tools-reference: Glob results are sorted by modification time and capped at 100 files; when the cap is hit, Claude sees a truncation flag in the result and can narrow the pattern. A pattern or path value containing a null byte returns an error asking Claude to remove that byte. The entry records these documented Glob result rules; the .gitignore ignore switch remains on the existing gitignore Glob entry.</td>
+</tr>
+<tr>
+<td>doc_tool_grep_count_total_covers_all_matches</td>
+<td>Grep count mode total covers every match even when head_limit or offset truncates listed per-file entries</td>
+<td>official-public-docs-derived</td>
+<td>Official tools-reference: Grep count mode returns the match count per file followed by a total across all matching files. The total covers every match even when the tool's head_limit or offset parameters truncate the listed per-file entries. The entry records this documented count-total truncation coverage; ripgrep syntax and the files_with_matches/content/count mode names remain on the existing Grep modes anchor.</td>
+</tr>
+<tr>
+<td>doc_tool_write_read_before_write_model_split</td>
+<td>Write read-before-write split: older models always require the read; notebooks and PARTIAL-view files require it on every model</td>
+<td>official-public-docs-derived</td>
+<td>Official tools-reference: whether Claude must read an existing file before overwriting it depends on the model and the file. Claude Opus 4.6, Claude Haiku 4.5 and older models always require the read, so a Write to an unread existing file fails with an error. Newer models can overwrite a file never read this session when reading it would not need a permission prompt and the Read tool is available. Jupyter notebooks, and files Claude has read only partially with a PARTIAL view notice, require the read on every model; the constraint does not apply to new files, and viewing the file with Bash satisfies the requirement under the same Edit rules. The entry records this documented Write model split; Edit match uniqueness is a separate entry.</td>
 </tr>
 </tbody>
 </table>
@@ -50866,6 +50920,84 @@
 <td>受边界约束</td>
 <td>PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in</td>
 <td>The refused uncommitted-work mutating command list attaches to the existing watch lifecycle anchor.</td>
+</tr>
+<tr>
+<td>Read image 128 MB refusal and Jupyter notebook 256 KB / 100 MB limits</td>
+<td>集成</td>
+<td>Read 文件读取工具</td>
+<td>Read file-type size thresholds mounted on the existing Read tool anchor.</td>
+</tr>
+<tr>
+<td>Edit old_string exact match and uniqueness rule: context expansion or replace_all</td>
+<td>集成</td>
+<td>Edit 定向编辑工具</td>
+<td>Edit match-uniqueness rule mounted on the existing Edit tool anchor.</td>
+</tr>
+<tr>
+<td>AskUserQuestion timer never starts in background, screen-reader or Remote Control; permission prompts never auto-resolve</td>
+<td>受边界约束</td>
+<td>AskUserQuestion auto-continue timeout (<code>askUserQuestionTimeout</code>)</td>
+<td>Timer exclusions and permission-prompt non-resolution boundary mounted on the existing AskUserQuestion timeout anchor.</td>
+</tr>
+<tr>
+<td>Deny rule Agent(web-fetch) turns off the built-in web-fetch subagent; ignored under allowManagedPermissionRulesOnly</td>
+<td>受边界约束</td>
+<td>内置 web-fetch 子代理的调用模型、关闭条件与替代直连 WebFetch</td>
+<td>web-fetch subagent deny-rule and managed-only ignore boundary mounted on the existing web-fetch subagent anchor.</td>
+</tr>
+<tr>
+<td>WebFetch page read limits: web-fetch subagent about 48,000 characters; direct WebFetch first 100,000</td>
+<td>集成</td>
+<td>WebFetch 网页内容抓取工具</td>
+<td>WebFetch page character limits mounted on the existing WebFetch tool anchor.</td>
+</tr>
+<tr>
+<td>SendFeedback draft queue: 10 drafts across sessions, 30-day expiry; transcript carried only when Send transcript stays yes</td>
+<td>集成</td>
+<td>SendFeedback 反馈草稿工具</td>
+<td>Feedback draft queue capacity, retention and transcript option mounted on the existing SendFeedback tool anchor.</td>
+</tr>
+<tr>
+<td>Cross-host resume: move the session JSONL file, or capture results as application state for a fresh session</td>
+<td>集成</td>
+<td>Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity</td>
+<td>Cross-host session resume file-move and state-fallback options mounted on the existing Agent SDK sessions anchor.</td>
+</tr>
+<tr>
+<td>TypeScript SDK continue: true resumes the most recent session in the directory on each query()</td>
+<td>集成</td>
+<td>Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity</td>
+<td>TypeScript continue: true session option mounted on the existing Agent SDK sessions anchor.</td>
+</tr>
+<tr>
+<td>Glob results sorted by modification time, capped at 100 files; null byte in pattern or path returns an error</td>
+<td>集成</td>
+<td>Glob 文件模式匹配工具</td>
+<td>Glob ordering, 100-file cap and null-byte rule mounted on the existing Glob tool anchor.</td>
+</tr>
+<tr>
+<td>Grep count mode total covers every match even when head_limit or offset truncates listed per-file entries</td>
+<td>集成</td>
+<td>Grep 文件内容搜索工具</td>
+<td>Grep count-total truncation coverage mounted on the existing Grep tool anchor.</td>
+</tr>
+<tr>
+<td>CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook</td>
+<td>经由协议连通</td>
+<td>CLAUDE.md / AGENTS.md 项目指令记忆</td>
+<td>Memory context-not-enforced boundary mounted on the existing CLAUDE.md memory anchor.</td>
+</tr>
+<tr>
+<td>CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook</td>
+<td>委派</td>
+<td>PreToolUse</td>
+<td>Unconditional action blocking delegated to the documented PreToolUse hook anchor.</td>
+</tr>
+<tr>
+<td>Write read-before-write split: older models always require the read; notebooks and PARTIAL-view files require it on every model</td>
+<td>集成</td>
+<td>Write 文件创建/覆盖工具</td>
+<td>Write read-before-write model split mounted on the existing Write tool anchor.</td>
 </tr>
 </tbody>
 </table>
