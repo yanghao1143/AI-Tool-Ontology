@@ -3899,18 +3899,52 @@ cc:doc_desktop_ios_simulator_device_consent_permission_mode_actions_boundary a c
     cc:rel_constrained_by cc:doc_desktop_ios_simulator_local_session_only_anchor_boundary ;
     cc:source "https://code.claude.com/docs/en/desktop-ios-simulator.md" .
 
-cc:doc_desktop_platform_installers a cc:Product ;
-    rdfs:label "Claude Desktop 平台安装包：macOS / Windows / Linux beta" ;
-    rdfs:comment "官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。" ;
-    cc:attribute_platforms "['macOS Universal', 'Windows x64', 'Windows ARM64', 'Linux beta apt/deb']" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_bundles "" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:rel_bundles cc:surface_desktop ;
-    cc:rel_constrained_by cc:doc_desktop_wsl_trust_scope_plugins_limits ;
-    cc:rel_depends_on cc:doc_desktop_linux_cowork_kvm_qemu_requirement ;
-    cc:source "https://code.claude.com/docs/en/desktop" .
+cc:doc_desktop_linux_apt_repo_package_lifecycle a cc:IntegrationArtifact ;
+    rdfs:label "Linux 桌面应用 apt 仓库安装、更新与卸载生命周期；应用在 Linux 上不自更新，更新走系统包管理" ;
+    rdfs:comment "通过 Anthropic apt 仓库安装：curl 下载 OpenPGP 签名密钥并以 gpg 校验（官方文档给出的公开指纹 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE），注册 downloads.claude.ai/claude-desktop/apt/stable 仓库后 apt install claude-desktop。Linux 上桌面应用不自行更新，版本随 sudo apt update && sudo apt upgrade 或发行版图形更新器到达；apt remove claude-desktop 卸载并清理已注册的仓库条目与密钥，手动添加的仓库条目需另行删除。离线 .deb 安装可在 /etc/default/claude-desktop 置 CLAUDE_DESKTOP_ADD_REPO=\"false\" 跳过仓库注册；无仓库后 apt 不再交付新版本。" ;
+    cc:attribute_area "desktop-linux-beta" ;
+    cc:attribute_concept "Linux 桌面应用 apt 仓库安装、更新与卸载生命周期；应用在 Linux 上不自更新，更新走系统包管理" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "apt repo + keyring, package claude-desktop, system-managed updates, uninstall cleanup, offline deb flag" ;
+    cc:rel_integrates_with cc:doc_desktop_platform_installers,
+        cc:install_linux_pkg_manager ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
+cc:doc_desktop_linux_beta_excluded_features_boundary a cc:SecurityBoundary ;
+    rdfs:label "Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持" ;
+    rdfs:comment "官方列出的 Linux beta 尚未提供范围：Computer Use 应用与屏幕控制不可用；语音输入 Dictation 不在 Linux 桌面应用提供，应改用 CLI 语音听写；Quick Entry 全局快捷键在 X11 可用，原生 Wayland 上需要桌面环境的 GlobalShortcuts 门户；Fedora 与 RHEL 不在支持范围内，当前仅支持 Debian 系。未覆盖场景由 CLI 承担：CLI 运行同一 Claude Code 引擎并支持更广泛的 Linux 发行版。" ;
+    cc:attribute_area "desktop-linux-beta" ;
+    cc:attribute_concept "Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros" ;
+    cc:note_integrates_with "excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros" ;
+    cc:rel_constrained_by cc:surface_desktop ;
+    cc:rel_integrates_with cc:doc_desktop_linux_cowork_kvm_qemu_requirement ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
+cc:doc_desktop_linux_keyring_signin_persistence_boundary a cc:SecurityBoundary ;
+    rdfs:label "Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录" ;
+    rdfs:comment "Linux 桌面应用把登录态存入桌面密钥环（GNOME Keyring 或 KDE Wallet），密钥环须处于解锁状态。非 KDE Plasma 且未安装密钥环（--no-install-recommends 或精简镜像）时需安装 gnome-keyring；KDE Plasma 与 GNOME Keyring 同时安装会造成两套密钥环冲突，应移除多余的 GNOME Keyring；密钥环已安装但处于锁定状态时先解锁。不满足条件时登录态不持久保存，每次启动应用都要重新登录。" ;
+    cc:attribute_area "desktop-linux-beta" ;
+    cc:attribute_concept "Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "sign-in stored in unlocked desktop keyring; missing/locked/conflict causes re-sign-in each launch" ;
+    cc:note_integrates_with "sign-in stored in unlocked desktop keyring; missing/locked/conflict causes re-sign-in each launch" ;
+    cc:rel_constrained_by cc:surface_desktop ;
+    cc:rel_integrates_with cc:doc_desktop_platform_installers ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
+cc:doc_desktop_linux_supported_distro_arch_boundary a cc:SecurityBoundary ;
+    rdfs:label "Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI" ;
+    rdfs:comment "官方 Desktop Linux beta 要求 Debian 系发行版：Ubuntu 22.04 或更高，或 Debian 12 或更高；架构为 x86_64 或 arm64。满足要求的其他 Debian 系发行版可能运行但未经官方测试；Fedora、Arch 等非 Debian 发行版不在支持范围，应改用 CLI。Windows WSL2 场景安装 Windows 桌面应用，在发行版内部运行会话。该边界只记录官方支持面与不支持面，不代表发行版许可条款等价。" ;
+    cc:attribute_area "desktop-linux-beta" ;
+    cc:attribute_concept "Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "supported distro/arch eligibility; non-Debian falls back to CLI; WSL2 uses Windows app" ;
+    cc:note_integrates_with "supported distro/arch eligibility; non-Debian falls back to CLI; WSL2 uses Windows app" ;
+    cc:rel_constrained_by cc:surface_desktop ;
+    cc:rel_integrates_with cc:doc_desktop_platform_installers ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
 
 cc:doc_desktop_wsl_available_features a cc:PermissionBoundary ;
     rdfs:label "What works in a WSL session：WSL 会话内可用功能范围" ;
@@ -34224,12 +34258,6 @@ cc:doc_desktop_ios_simulator_local_session_only_anchor_boundary a cc:PermissionB
     cc:rel_constrained_by cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/desktop-ios-simulator.md" .
 
-cc:doc_desktop_linux_cowork_kvm_qemu_requirement a cc:IntegrationArtifact ;
-    rdfs:label "Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm" ;
-    rdfs:comment "Official Desktop Linux documentation: on Linux, Cowork runs dispatched and longer agentic tasks in a QEMU/KVM virtual machine hosted by the desktop app. Requirements include firmware-enabled hardware virtualization, qemu-system with UEFI firmware and virtiofsd, user access to /dev/kvm and /dev/vhost-vsock, and the kernel virtualization support modules." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/desktop-linux" .
-
 cc:doc_devcontainer_auth_settings_policy_network_egress_permission a cc:IntegrationArtifact ;
     rdfs:label "Development container: persist auth/settings across rebuilds, enforce org policy, restrict network egress, run without prompts" ;
     rdfs:comment "开发容器文档公开 Claude Code 接入要点：跨重建保存认证与设置、执行组织策略、限制网络出口、在无审批提示配置下运行；权限与网络边界须由容器部署约束。" ;
@@ -39054,20 +39082,6 @@ cc:improvement_usage_memory_many_sessions a cc:Capability ;
     cc:rel_integrates_with cc:fix_usage_mcp_server_tool_call_crediting_connecting ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:install_linux_pkg_manager a cc:RepositoryArtifact ;
-    rdfs:label "Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）" ;
-    rdfs:comment "Debian/Ubuntu 用 apt、Fedora/RHEL 用 dnf、Alpine 用 apk 接入官方签名仓库；stable 与 latest 两个通道；包管理器安装不自动更新，升级需走系统包管理器流程。" ;
-    cc:attribute_channels "['stable', 'latest']" ;
-    cc:attribute_package_managers "['apt', 'dnf', 'apk']" ;
-    cc:attribute_platforms "['Debian', 'Ubuntu', 'Fedora', 'RHEL', 'Alpine']" ;
-    cc:attribute_upgrade "手动系统包管理器升级；apt/dnf/apk 需要提升权限" ;
-    cc:licenseStatus "third-party-package-manager" ;
-    cc:note_bundles "" ;
-    cc:note_depends_on "" ;
-    cc:rel_bundles cc:surface_terminal_cli ;
-    cc:rel_depends_on cc:install_native_script ;
-    cc:source "https://code.claude.com/docs/en/setup" .
-
 cc:internal_prompt_builder a cc:Capability ;
     rdfs:label "系统提示词分段构建与缓存分界（社区逆向观察）" ;
     rdfs:comment "社区观察：提示词由分段 builder 运行时组装，静态/动态段间存在缓存分界；内部函数名与 token 数值不入库" ;
@@ -41733,6 +41747,12 @@ cc:doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu
     cc:rel_integrates_with cc:doc_sandbox_runtime_package ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/secure-deployment" .
 
+cc:doc_desktop_linux_cowork_kvm_qemu_requirement a cc:IntegrationArtifact ;
+    rdfs:label "Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm" ;
+    rdfs:comment "Official Desktop Linux documentation: on Linux, Cowork runs dispatched and longer agentic tasks in a QEMU/KVM virtual machine hosted by the desktop app. Requirements include firmware-enabled hardware virtualization, qemu-system with UEFI firmware and virtiofsd, user access to /dev/kvm and /dev/vhost-vsock, and the kernel virtualization support modules." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
 cc:doc_desktop_wsl_distribution_session_boundary a cc:PermissionBoundary ;
     rdfs:label "WSL 2 session: CLI process, tools and git execute inside the chosen distribution with Linux paths" ;
     rdfs:comment "Official Desktop WSL documentation: a Windows Code session can run inside a WSL 2 distribution instead of Windows itself. The Claude Code process, its tools and git execute inside that distribution using its Linux toolchain and native Linux paths; WSL 1 is unsupported and git must be installed in the distribution." ;
@@ -42617,6 +42637,20 @@ cc:hook_stop a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:env_stop_hook_block_cap ;
     cc:rel_integrates_with cc:hook_lifecycle .
+
+cc:install_linux_pkg_manager a cc:RepositoryArtifact ;
+    rdfs:label "Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）" ;
+    rdfs:comment "Debian/Ubuntu 用 apt、Fedora/RHEL 用 dnf、Alpine 用 apk 接入官方签名仓库；stable 与 latest 两个通道；包管理器安装不自动更新，升级需走系统包管理器流程。" ;
+    cc:attribute_channels "['stable', 'latest']" ;
+    cc:attribute_package_managers "['apt', 'dnf', 'apk']" ;
+    cc:attribute_platforms "['Debian', 'Ubuntu', 'Fedora', 'RHEL', 'Alpine']" ;
+    cc:attribute_upgrade "手动系统包管理器升级；apt/dnf/apk 需要提升权限" ;
+    cc:licenseStatus "third-party-package-manager" ;
+    cc:note_bundles "" ;
+    cc:note_depends_on "" ;
+    cc:rel_bundles cc:surface_terminal_cli ;
+    cc:rel_depends_on cc:install_native_script ;
+    cc:source "https://code.claude.com/docs/en/setup" .
 
 cc:mcp_code_as_server a cc:Capability ;
     rdfs:label "claude mcp serve 将 Claude Code 自身作为 MCP Server" ;
@@ -43516,6 +43550,19 @@ cc:doc_data_host_managed_provider_metrics_default_boundary a cc:SecurityBoundary
     rdfs:comment "Official data-usage documentation: when CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST is set, Google Agent Platform, Amazon Bedrock, Microsoft Foundry and Claude Platform on AWS metrics default on and follow the standard DISABLE_TELEMETRY opt-out. Error reporting and /feedback reports remain off by default on those providers." ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/data-usage.md" .
+
+cc:doc_desktop_platform_installers a cc:Product ;
+    rdfs:label "Claude Desktop 平台安装包：macOS / Windows / Linux beta" ;
+    rdfs:comment "官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。" ;
+    cc:attribute_platforms "['macOS Universal', 'Windows x64', 'Windows ARM64', 'Linux beta apt/deb']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_bundles "" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:rel_bundles cc:surface_desktop ;
+    cc:rel_constrained_by cc:doc_desktop_wsl_trust_scope_plugins_limits ;
+    cc:rel_depends_on cc:doc_desktop_linux_cowork_kvm_qemu_requirement ;
+    cc:source "https://code.claude.com/docs/en/desktop" .
 
 cc:doc_env_subagent_default_model a cc:Capability ;
     rdfs:label "`CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型" ;
@@ -46752,13 +46799,6 @@ cc:feat_auto_mode_default_start a cc:PermissionMode ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_plan .
 
-cc:surface_desktop a cc:Surface ;
-    rdfs:label "桌面应用" ;
-    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
-
 cc:tool_web_fetch a cc:Tool ;
     rdfs:label "WebFetch 网页内容抓取工具" ;
     rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
@@ -46791,6 +46831,13 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:surface_desktop a cc:Surface ;
+    rdfs:label "桌面应用" ;
+    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
 
 cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     rdfs:label "SessionStore external transcript adapter interface" ;
@@ -47421,6 +47468,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_cloud_env_setup_script_cache,
         cc:doc_cross_session_inbox_socket,
         cc:doc_cursor_magnifier_accessibility_env,
+        cc:doc_desktop_linux_apt_repo_package_lifecycle,
         cc:doc_desktop_linux_cowork_kvm_qemu_requirement,
         cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
         cc:doc_directory_seed_admin_scratch_git_dir,
@@ -49375,6 +49423,9 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_deployment_sandbox_runtime_shared_host_kernel_isolation_boundary,
         cc:doc_deployment_security_boundary_credential_proxy_outside_agent,
         cc:doc_deployment_vm_isolation_strength_performance_complexity_tradeoff,
+        cc:doc_desktop_linux_beta_excluded_features_boundary,
+        cc:doc_desktop_linux_keyring_signin_persistence_boundary,
+        cc:doc_desktop_linux_supported_distro_arch_boundary,
         cc:doc_env_subprocess_scrub,
         cc:doc_error_beta_field_gateway_header_schema_mismatch,
         cc:doc_error_image_resize_failure_decode_boundary,

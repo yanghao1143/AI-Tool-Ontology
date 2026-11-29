@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4810** 个实例、**9588** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4814** 个实例、**9596** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2711,6 +2711,9 @@
 | doc_project_single_user_thread_ownership_boundary | Projects single-user ownership: project cannot be shared; thread fixed to its origin project; projects cannot merge; local started session cannot be added directly | official-doc-derived | 官方 Projects 文档：项目归属单一用户，beta 期没有组织级管控，不能与他人共享；线程只能属于创建它的那个项目，不能在项目间移动或复制，也不能迁出成为独立会话；两个项目不能合并。本机自行启动的会话不能直接加入项目，只能把其工作带入项目；项目触达本机的方式是经 Remote Control 在本机运行线程。 |
 | doc_jetbrains_ide_mcp_server_transport_auth | 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | official-doc-derived | 插件激活时本地运行名为 ide 的内置 MCP 服务器，对 /mcp 隐藏且无需配置；监听操作系统分配的临时、不可配置端口，传输为未加密 ws://；每次 IDE 启动生成随机鉴权令牌写入 ~/.claude/ide/<port>.lock（设置 CLAUDE_CONFIG_DIR 时改写至其 ide/ 子目录），CLI 以 X-Claude-Code-Ide-Authorization 请求头呈现；loopback 下本地攻击者可同时读取流量与锁文件，TLS 在该场景不额外提供防护。 |
 | doc_jetbrains_ide_server_network_interface_bind | IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | official-doc-derived | 服务器绑定网卡由插件 Networking（Advanced）的 Accept connections from all network interfaces 控制；关闭时仅监听 127.0.0.1，其他主机不可达；开启后端口可被局域网访问，连接仍需锁文件令牌，但因传输为明文 ws://，会话流量与令牌在网络上明文传输；仅在 loopback 不通（如 WSL2 NAT 或远程 IDE）时开启，WSL2 优先使用 mirrored networking 以保持 loopback。 |
+| doc_desktop_linux_supported_distro_arch_boundary | Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI | official-public-docs-derived | 官方 Desktop Linux beta 要求 Debian 系发行版：Ubuntu 22.04 或更高，或 Debian 12 或更高；架构为 x86_64 或 arm64。满足要求的其他 Debian 系发行版可能运行但未经官方测试；Fedora、Arch 等非 Debian 发行版不在支持范围，应改用 CLI。Windows WSL2 场景安装 Windows 桌面应用，在发行版内部运行会话。该边界只记录官方支持面与不支持面，不代表发行版许可条款等价。 |
+| doc_desktop_linux_keyring_signin_persistence_boundary | Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录 | official-public-docs-derived | Linux 桌面应用把登录态存入桌面密钥环（GNOME Keyring 或 KDE Wallet），密钥环须处于解锁状态。非 KDE Plasma 且未安装密钥环（--no-install-recommends 或精简镜像）时需安装 gnome-keyring；KDE Plasma 与 GNOME Keyring 同时安装会造成两套密钥环冲突，应移除多余的 GNOME Keyring；密钥环已安装但处于锁定状态时先解锁。不满足条件时登录态不持久保存，每次启动应用都要重新登录。 |
+| doc_desktop_linux_beta_excluded_features_boundary | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | official-public-docs-derived | 官方列出的 Linux beta 尚未提供范围：Computer Use 应用与屏幕控制不可用；语音输入 Dictation 不在 Linux 桌面应用提供，应改用 CLI 语音听写；Quick Entry 全局快捷键在 X11 可用，原生 Wayland 上需要桌面环境的 GlobalShortcuts 门户；Fedora 与 RHEL 不在支持范围内，当前仅支持 Debian 系。未覆盖场景由 CLI 承担：CLI 运行同一 Claude Code 引擎并支持更广泛的 Linux 发行版。 |
 
 ## 模型与托管服务
 
@@ -14005,6 +14008,14 @@
 | JetBrains Remote Development：插件须安装在远程主机而非本地客户端 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | remote dev plugin installed on remote host, not local client |
 | acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 受边界约束 | acceptEdits 自动接受编辑模式 | acceptEdits config-file auto-execution risk; prefer Manual mode |
 | acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | acceptEdits config-file auto-execution risk; prefer Manual mode |
+| Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | supported distro/arch eligibility; non-Debian falls back to CLI; WSL2 uses Windows app |
+| Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI | 受边界约束 | 桌面应用 | supported distro/arch eligibility; non-Debian falls back to CLI; WSL2 uses Windows app |
+| Linux 桌面应用 apt 仓库安装、更新与卸载生命周期；应用在 Linux 上不自更新，更新走系统包管理 | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | apt repo + keyring, package claude-desktop, system-managed updates, uninstall cleanup, offline deb flag |
+| Linux 桌面应用 apt 仓库安装、更新与卸载生命周期；应用在 Linux 上不自更新，更新走系统包管理 | 集成 | Linux 包管理器安装渠道（apt / dnf / apk 签名仓库） | apt repo + keyring, package claude-desktop, system-managed updates, uninstall cleanup, offline deb flag |
+| Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录 | 受边界约束 | 桌面应用 | sign-in stored in unlocked desktop keyring; missing/locked/conflict causes re-sign-in each launch |
+| Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录 | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | sign-in stored in unlocked desktop keyring; missing/locked/conflict causes re-sign-in each launch |
+| Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | 受边界约束 | 桌面应用 | excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros |
+| Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | 集成 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm | excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros |
 
 ## 边界规则
 
