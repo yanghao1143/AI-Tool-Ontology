@@ -3515,6 +3515,11 @@
 | entry_2_1_332_fixed_the_model_picker_s_arrow_keys_starting_from_the_wrong_row_right_ | Surface | [VSCode] Fixed the model picker’s arrow keys starting from the wrong row right after it opens, and screen readers not announcing its highlighted model when opened with /model or the command menu | official-public-changelog-entry | [VSCode] Fixed the model picker’s arrow keys starting from the wrong row right after it opens, and screen readers not announcing its highlighted model when opened with /model or the command menu |
 | entry_2_1_332_fixed_spinnerverbs_from_claude_code_user_and_managed_settings_being_ig | Surface | [VSCode] Fixed spinnerVerbs from Claude Code user and managed settings being ignored | official-public-changelog-entry | [VSCode] Fixed spinnerVerbs from Claude Code user and managed settings being ignored |
 | entry_2_1_332_fixed_model_completed_with_tab_sometimes_switching_the_model_and_closi | Surface | [VSCode] Fixed /model completed with Tab sometimes switching the model, and closing the model picker right away when nothing is running | official-public-changelog-entry | [VSCode] Fixed /model completed with Tab sometimes switching the model, and closing the model picker right away when nothing is running |
+| entry_2_1_332_usage_reply_phrases_red_limit_error | Surface | Fixed replies that start with phrases like “You’ve used” or “You’ve hit your” showing as a red usage limit error | official-public-changelog-entry | 修复以 “You’ve used” / “You’ve hit your” 等短语开头的回复被误渲染为红色用量额度错误；仅为展示分类修复。 |
+| entry_2_1_332_vscode_question_error_stored_result_no_text | Surface | [VSCode] Fixed a question that ended in an error showing “Something went wrong” when its stored result had no text | official-public-changelog-entry | VS Code 修复：问题结束于错误且已存结果无文本时不再显示 “Something went wrong”。 |
+| entry_2_1_332_vscode_session_rename_silent_revert_screen_reader | Surface | [VSCode] Fixed a session rename that cannot be saved reverting silently, and screen readers not hearing a session’s status, which session is open or which groups are collapsed | official-public-changelog-entry | 无法保存的会话重命名不再静默回退；屏幕阅读器可朗读会话状态、当前打开会话与折叠分组。 |
+| entry_2_1_332_vscode_diff_view_copy_deleted_changed_line_wrong | Surface | [VSCode] Fixed the diff view’s “Copy deleted line” and “Copy changed line” copying a different line than they name, and a double-click near the bottom copying unasked | official-public-changelog-entry | diff 视图复制行与所命名行一致；底部附近双击不再复制未请求内容。 |
+| entry_2_1_332_vscode_compaction_summary_own_prompt_history | MemoryFile | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation | official-public-changelog-entry | 压缩摘要在重载、恢复或 Fork 压缩会话后不再在 Rewind 与提示历史中显示为用户自身提示。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9392,6 +9397,11 @@
 | VS Code /fork：在最后一条回复之后分叉会话 | 集成 | 会话恢复 Resume/Continue |  |
 | Plugin | instance_of | --plugin-dir 插件 /plugin 配置选项入口缺失修复 |  |
 | MCP 配置条目字段：HTTP url / stdio command+args | 集成 | type: sdk 进程内 Server（仅 SDK 宿主应用可注册） |  |
+| Fixed replies that start with phrases like “You’ve used” or “You’ve hit your” showing as a red usage limit error | 集成 | Usage limit reset no longer reported as reached to Remote Control, IDE and SDK clients | official-changelog |
+| [VSCode] Fixed a question that ended in an error showing “Something went wrong” when its stored result had no text | 集成 | VS Code / Cursor 扩展 | official-changelog |
+| [VSCode] Fixed a session rename that cannot be saved reverting silently, and screen readers not hearing a session’s status, which session is open or which groups are collapsed | 集成 | VS Code / Cursor 扩展 | official-changelog |
+| [VSCode] Fixed the diff view’s “Copy deleted line” and “Copy changed line” copying a different line than they name, and a double-click near the bottom copying unasked | 集成 | VS Code / Cursor 扩展 | official-changelog |
+| [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation | 集成 | Auto Memory 自动记忆 | official-changelog |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
