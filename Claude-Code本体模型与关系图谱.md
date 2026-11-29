@@ -4968,6 +4968,7 @@
 | doc_sdk_checkpoint_multiple_restore_points | 代理 SDK | Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | official-public-docs-derived | 官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。 |
 | doc_sdk_checkpoint_replay_user_messages_option | 代理 SDK | Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | official-public-docs-derived | 要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={"replay-user-messages": None} 或 TypeScript extraArgs={ "replay-user-messages": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。 |
 | doc_sdk_checkpoint_tool_result_uuid_not_restore_point | 安全与许可边界 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official-public-docs-derived | 官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。 |
+| doc_sdk_system_prompt_minimal_default | 代理 SDK | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions | official-public-docs-derived | Official Agent SDK modifying-system-prompts page: when TypeScript systemPrompt or Python system_prompt is unset, the SDK uses a minimal prompt covering tool calling and omits the claude_code preset’s security and safety instructions; this differs from claude -p, which defaults to the Claude Code system prompt. Entry records only this starting-point boundary, not internal prompt text. |
 
 ## 3. 关系表：组件如何连通
 
@@ -14895,6 +14896,8 @@
 | class:SecurityBoundary | instance_of | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official file-checkpointing documentation |
 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | 集成 | 检查点回溯 Checkpointing | official file-checkpointing documentation |
 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 受边界约束 | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official file-checkpointing documentation |
+| class:AgentSDK | instance_of | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions |  |
+| System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions | 集成 | Agent SDK system prompts: preset, CLAUDE.md, output style, append, custom prompt and mid-session update | Agent SDK system-prompt starting point mounted on the official system-prompt documentation anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
