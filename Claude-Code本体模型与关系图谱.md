@@ -5125,6 +5125,9 @@
 | doc_devcontainer_config_named_volume_rebuild_persistence | IntegrationArtifact | Dev Container named-volume and CLAUDE_CONFIG_DIR persistence across rebuilds | official-public-documentation-entry | 重建容器会丢弃默认主目录；将命名卷挂载到 ~/.claude，并把 CLAUDE_CONFIG_DIR 指向同一卷路径，使 ~/.claude.json、认证、用户设置与会话历史在重建后保留；卷名可包含 ${devcontainerId} 按项目隔离。Codespaces 停止/启动时保留配置，但重建容器时仍会清除。 |
 | doc_devcontainer_host_secret_skip_permissions_boundary | 安全与许可边界 | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | official-public-documentation-entry | Dev Container 只能降低风险，不能消除全部攻击面；使用 --dangerously-skip-permissions 时，恶意项目可能访问容器内可触及的内容，包括 ~/.claude 中的凭证。只应在受信任仓库中使用；不要挂载主机 ~/.ssh 或云凭证，优先使用仓库作用域或短期凭证。 |
 | doc_config_diagnostic_inspection_command_chain | 核心能力 | Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status | official-public-documentation-entry | 调试配置加载问题的官方检查链：/context 展示已进入上下文的分类；/memory、/skills、/hooks、/mcp、/permissions 分别检查记忆文件、技能来源、活动 Hook、MCP 服务器状态与生效规则；/doctor 检查安装和设置健康度；/debug [issue] 启用会话调试日志；/status 报告当前生效的设置来源，包括托管策略是否生效。 |
+| tool_gemini_search_grounding | Tool | Gemini API Grounding with Google Search tool | official-public-docs-derived | Gemini API 的 Google Search 接地工具在请求中接入 Google Search 检索；响应返回 groundingMetadata、支撑链接片段与搜索建议，用于提升事实性、时效性并为答案保留可核验来源。模型版本、检索模式与展示要求以官方 Gemini API 文档为准。 |
+| tool_adk_google_search | Tool | ADK Google Search grounding tool | official-public-docs-derived | ADK 的 Google Search 接地工具把代理连接到实时网页信息；在代理定义中加入 google_search / GOOGLE_SEARCH 工具后，模型可在需要时触发检索，将网页结果注入上下文，并在最终响应中附带来源链接与接地元数据。Python、TypeScript、Java 的可用版本以官方 ADK 文档为准。 |
+| tool_adk_code_execution | Tool | ADK built-in Code Execution tool | official-public-docs-derived | ADK 内置代码执行工具供代理在 Gemini 2 及更高版本模型下运行计算、数据整理或小型脚本；官方文档说明该工具在单个代理实例内存在单工具限制，具体执行器、语言实现与限制以 ADK 官方集成文档为准。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15451,6 +15454,13 @@
 | class:IntegrationArtifact | instance_of | Dev Container named-volume and CLAUDE_CONFIG_DIR persistence across rebuilds |  |
 | class:SecurityBoundary | instance_of | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials |  |
 | class:Capability | instance_of | Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status |  |
+| Gemini API Grounding with Google Search tool | instance_of | Gemini API Grounding with Google Search tool | TBox class membership; official public Google/ADK documentation. |
+| ADK Google Search grounding tool | instance_of | ADK Google Search grounding tool | TBox class membership; official public Google/ADK documentation. |
+| ADK built-in Code Execution tool | instance_of | ADK built-in Code Execution tool | TBox class membership; official public Google/ADK documentation. |
+| Gemini Interactions API | 暴露能力 | Gemini API Grounding with Google Search tool | Gemini API surface exposes the Google Search grounding tool. |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Search grounding tool | ADK agents integrate the Google Search grounding tool. |
+| Google Agent Development Kit (ADK) | 集成 | ADK built-in Code Execution tool | ADK agents integrate the built-in code execution tool. |
+| ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | instance_of | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | TBox class membership; official public ADK documentation. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

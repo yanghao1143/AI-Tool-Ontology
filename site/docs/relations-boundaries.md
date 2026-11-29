@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5104** 个实例、**10321** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5107** 个实例、**10328** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4666,6 +4666,9 @@
 | tool_adk_openapi_toolset | ADK OpenAPIToolset REST API generated tools | official-public-docs-derived | OpenAPIToolset generates callable RestApiTool instances directly from an OpenAPI Specification v3.x, so an agent can call external REST web services without manually defining a separate function tool for each endpoint. |
 | fix_bash_profile_reload_only_when_plugin_bin_changed | 插件重载后仅在 bin/ 目录变化时重新加载 Bash shell profile | official-public-changelog-entry | Official changelog: the Bash tool no longer re-sources the shell profile after every plugin reload; it re-sources only when the plugins' bin/ directories changed, avoiding a multi-second stall on the next command. |
 | tool_qwen_open_computer_use | Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | apache-2.0-open-source-repository-verify-repository-license | Open Computer Use 工具封装桌面驱动、浏览器使用运行时、TypeScript/Python SDK、常驻 MCP 服务器与 Chrome 扩展，供 Qwen Code 及其他 AI 代理调用；MCP 服务器作为对外工具接入通道，工具本体可脱离 Qwen Code 独立运行。 |
+| tool_gemini_search_grounding | Gemini API Grounding with Google Search tool | official-public-docs-derived | Gemini API 的 Google Search 接地工具在请求中接入 Google Search 检索；响应返回 groundingMetadata、支撑链接片段与搜索建议，用于提升事实性、时效性并为答案保留可核验来源。模型版本、检索模式与展示要求以官方 Gemini API 文档为准。 |
+| tool_adk_google_search | ADK Google Search grounding tool | official-public-docs-derived | ADK 的 Google Search 接地工具把代理连接到实时网页信息；在代理定义中加入 google_search / GOOGLE_SEARCH 工具后，模型可在需要时触发检索，将网页结果注入上下文，并在最终响应中附带来源链接与接地元数据。Python、TypeScript、Java 的可用版本以官方 ADK 文档为准。 |
+| tool_adk_code_execution | ADK built-in Code Execution tool | official-public-docs-derived | ADK 内置代码执行工具供代理在 Gemini 2 及更高版本模型下运行计算、数据整理或小型脚本；官方文档说明该工具在单个代理实例内存在单工具限制，具体执行器、语言实现与限制以 ADK 官方集成文档为准。 |
 
 ## 关系清单
 
@@ -14992,6 +14995,13 @@
 | class:IntegrationArtifact | 归类为 | Dev Container named-volume and CLAUDE_CONFIG_DIR persistence across rebuilds |  |
 | class:SecurityBoundary | 归类为 | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials |  |
 | class:Capability | 归类为 | Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status |  |
+| Gemini API Grounding with Google Search tool | 归类为 | Gemini API Grounding with Google Search tool | TBox class membership; official public Google/ADK documentation. |
+| ADK Google Search grounding tool | 归类为 | ADK Google Search grounding tool | TBox class membership; official public Google/ADK documentation. |
+| ADK built-in Code Execution tool | 归类为 | ADK built-in Code Execution tool | TBox class membership; official public Google/ADK documentation. |
+| Gemini Interactions API | 暴露能力 | Gemini API Grounding with Google Search tool | Gemini API surface exposes the Google Search grounding tool. |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Search grounding tool | ADK agents integrate the Google Search grounding tool. |
+| Google Agent Development Kit (ADK) | 集成 | ADK built-in Code Execution tool | ADK agents integrate the built-in code execution tool. |
+| ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | 归类为 | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | TBox class membership; official public ADK documentation. |
 
 ## 边界规则
 

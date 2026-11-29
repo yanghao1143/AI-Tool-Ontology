@@ -43600,6 +43600,25 @@ cc:team_teammate_task_and_cron_tool_retention a cc:Capability ;
     cc:rel_integrates_with cc:doc_task_tools_subagent_team_inheritance ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:tool_adk_code_execution a cc:Tool ;
+    rdfs:label "ADK built-in Code Execution tool" ;
+    rdfs:comment "ADK 内置代码执行工具供代理在 Gemini 2 及更高版本模型下运行计算、数据整理或小型脚本；官方文档说明该工具在单个代理实例内存在单工具限制，具体执行器、语言实现与限制以 ADK 官方集成文档为准。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_supported_models "Gemini 2 and later" ;
+    cc:attribute_tool_kind "built-in-code-execution" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google.github.io/adk-docs/integrations/code-execution/" .
+
+cc:tool_adk_google_search a cc:Tool ;
+    rdfs:label "ADK Google Search grounding tool" ;
+    rdfs:comment "ADK 的 Google Search 接地工具把代理连接到实时网页信息；在代理定义中加入 google_search / GOOGLE_SEARCH 工具后，模型可在需要时触发检索，将网页结果注入上下文，并在最终响应中附带来源链接与接地元数据。Python、TypeScript、Java 的可用版本以官方 ADK 文档为准。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_languages "['Python', 'TypeScript', 'Java']" ;
+    cc:attribute_tool_kind "google-search-grounding" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google.github.io/adk-docs/grounding/google_search_grounding/",
+        "https://google.github.io/adk-docs/integrations/google-search/" .
+
 cc:tool_adk_openapi_toolset a cc:Tool ;
     rdfs:label "ADK OpenAPIToolset REST API generated tools" ;
     rdfs:comment "OpenAPIToolset generates callable RestApiTool instances directly from an OpenAPI Specification v3.x, so an agent can call external REST web services without manually defining a separate function tool for each endpoint." ;
@@ -43705,6 +43724,15 @@ cc:tool_gemini_read_many_files a cc:Tool ;
     cc:note_integrates_with "工具由本地核心服务 packages/core 管理与执行。" ;
     cc:rel_integrates_with cc:comp_gemini_cli_core ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/tools/" .
+
+cc:tool_gemini_search_grounding a cc:Tool ;
+    rdfs:label "Gemini API Grounding with Google Search tool" ;
+    rdfs:comment "Gemini API 的 Google Search 接地工具在请求中接入 Google Search 检索；响应返回 groundingMetadata、支撑链接片段与搜索建议，用于提升事实性、时效性并为答案保留可核验来源。模型版本、检索模式与展示要求以官方 Gemini API 文档为准。" ;
+    cc:attribute_framework "Gemini API" ;
+    cc:attribute_source_metadata "['groundingChunks', 'groundingSupports', 'searchEntryPoint']" ;
+    cc:attribute_tool_kind "search-grounding" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/grounding" .
 
 cc:tool_gemini_shell a cc:Tool ;
     rdfs:label "Gemini CLI run_shell_command tool" ;
@@ -48791,12 +48819,14 @@ cc:api_gemini_interactions a cc:APISurface ;
     cc:attribute_state_modes "['stateful previous_interaction_id chain', 'stateless store=false']" ;
     cc:attribute_step_types "['user_input', 'thought', 'function_call', 'function_result', 'model_output']" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
-    cc:note_exposes "Interactions API 暴露 Computer Use 内置工具。",
+    cc:note_exposes "Gemini API surface exposes the Google Search grounding tool.",
+        "Interactions API 暴露 Computer Use 内置工具。",
         "Interactions API 暴露该内置工具。" ;
     cc:rel_exposes cc:tool_gemini_code_execution,
         cc:tool_gemini_computer_use,
         cc:tool_gemini_file_search,
         cc:tool_gemini_maps_grounding,
+        cc:tool_gemini_search_grounding,
         cc:tool_gemini_url_context ;
     cc:source "https://ai.google.dev/gemini-api/docs/interactions-overview?hl=zh-cn",
         "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide?hl=zh-cn" .
@@ -49867,7 +49897,9 @@ cc:agent_google_adk a cc:AgentSDK ;
         "ADK 框架由 Kotlin SDK 实现。",
         "ADK 框架由 Python SDK 实现。",
         "ADK 框架由 TypeScript SDK 实现。" ;
-    cc:note_integrates_with "ADK integrates MCP external connectors",
+    cc:note_integrates_with "ADK agents integrate the Google Search grounding tool.",
+        "ADK agents integrate the built-in code execution tool.",
+        "ADK integrates MCP external connectors",
         "ADK integrates OpenAPI-generated REST tools",
         "ADK loads workflow-lifecycle plugins through callback hooks.",
         "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
@@ -49903,6 +49935,8 @@ cc:agent_google_adk a cc:AgentSDK ;
     cc:rel_integrates_with cc:channel_vertex_agent_platform,
         cc:integration_adk_mcp_tools,
         cc:plugin_adk_plugins,
+        cc:tool_adk_code_execution,
+        cc:tool_adk_google_search,
         cc:tool_adk_openapi_toolset ;
     cc:source "https://google.github.io/adk-docs/" .
 
@@ -53064,7 +53098,9 @@ cc:Tool a owl:Class ;
         cc:setting_input_needed_push_notification,
         cc:setting_task_output_max_chars_removed,
         cc:skill_injected_command_shell_selection,
+        cc:tool_adk_code_execution,
         cc:tool_adk_function_tool,
+        cc:tool_adk_google_search,
         cc:tool_adk_openapi_toolset,
         cc:tool_adk_prebuilt_search_codeexec,
         cc:tool_agent,
@@ -53091,6 +53127,7 @@ cc:Tool a owl:Class ;
         cc:tool_gemini_memory,
         cc:tool_gemini_read_file,
         cc:tool_gemini_read_many_files,
+        cc:tool_gemini_search_grounding,
         cc:tool_gemini_shell,
         cc:tool_gemini_url_context,
         cc:tool_gemini_web_fetch,

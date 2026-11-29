@@ -25562,6 +25562,21 @@
     rdfs:comment "调试配置加载问题的官方检查链：/context 展示已进入上下文的分类；/memory、/skills、/hooks、/mcp、/permissions 分别检查记忆文件、技能来源、活动 Hook、MCP 服务器状态与生效规则；/doctor 检查安装和设置健康度；/debug [issue] 启用会话调试日志；/status 报告当前生效的设置来源，包括托管策略是否生效。" ;
     :licenseStatus "official-public-documentation-entry" .
 
+:tool_gemini_search_grounding a :Tool ;
+    rdfs:label "Gemini API Grounding with Google Search tool" ;
+    rdfs:comment "Gemini API 的 Google Search 接地工具在请求中接入 Google Search 检索；响应返回 groundingMetadata、支撑链接片段与搜索建议，用于提升事实性、时效性并为答案保留可核验来源。模型版本、检索模式与展示要求以官方 Gemini API 文档为准。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_adk_google_search a :Tool ;
+    rdfs:label "ADK Google Search grounding tool" ;
+    rdfs:comment "ADK 的 Google Search 接地工具把代理连接到实时网页信息；在代理定义中加入 google_search / GOOGLE_SEARCH 工具后，模型可在需要时触发检索，将网页结果注入上下文，并在最终响应中附带来源链接与接地元数据。Python、TypeScript、Java 的可用版本以官方 ADK 文档为准。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_adk_code_execution a :Tool ;
+    rdfs:label "ADK built-in Code Execution tool" ;
+    rdfs:comment "ADK 内置代码执行工具供代理在 Gemini 2 及更高版本模型下运行计算、数据整理或小型脚本；官方文档说明该工具在单个代理实例内存在单工具限制，具体执行器、语言实现与限制以 ADK 官方集成文档为准。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -56524,3 +56539,24 @@
 
 :class:Capability :instance_of :doc_config_diagnostic_inspection_command_chain ;
     :relationNote "" .
+
+:class:Tool :instance_of :tool_gemini_search_grounding ;
+    :relationNote "TBox class membership; official public Google/ADK documentation." .
+
+:class:Tool :instance_of :tool_adk_google_search ;
+    :relationNote "TBox class membership; official public Google/ADK documentation." .
+
+:class:Tool :instance_of :tool_adk_code_execution ;
+    :relationNote "TBox class membership; official public Google/ADK documentation." .
+
+:api_gemini_interactions :exposes :tool_gemini_search_grounding ;
+    :relationNote "Gemini API surface exposes the Google Search grounding tool." .
+
+:agent_google_adk :integrates_with :tool_adk_google_search ;
+    :relationNote "ADK agents integrate the Google Search grounding tool." .
+
+:agent_google_adk :integrates_with :tool_adk_code_execution ;
+    :relationNote "ADK agents integrate the built-in code execution tool." .
+
+:class:SDKImplementation :instance_of :sdk_impl_adk_kotlin ;
+    :relationNote "TBox class membership; official public ADK documentation." .
