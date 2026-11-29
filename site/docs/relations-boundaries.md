@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4753** 个实例、**9510** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4757** 个实例、**9518** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -63,6 +63,7 @@
 | cli_cmd_remote_control | claude remote-control（别名 rc）Remote Control 服务端命令 | configuration-documentation | 启动 Remote Control 服务端，从 claude.ai 或 Claude 应用遥控本机会话；服务端模式不打开本地交互会话 |
 | product_openai_custom_gpts | ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件） | mixed-product-verify-official-terms | 自定义 GPT 是为特定目的配置的 ChatGPT 版本，组合指令、知识文件、可选工具能力与外部应用/动作；GPT 不使用已保存记忆、自定义指令或历史对话，每轮对话从零开始。官方 Help Center 记录其停用计划：受影响 Enterprise 工作区新建 GPT 已于 2026-10-26 停止（FedRAMP 除外），标准退役日 2026-12-11，FedRAMP 及获批延期工作区为 2027-02-28；工作流计划迁移到 Plugins。 |
 | doc_rc_start_session | Start a Remote Control session：CLI / 应用发起本地会话的遥控连接 | official-public-documentation-entry | 官方 Remote Control 文档启动小节：在 CLI 或 Claude 应用中发起 Remote Control，把本机运行的本地会话暴露给手机、平板或浏览器连接；会话本体仍运行在本机，连接通道与云会话分开。 |
+| product_chatgpt_pro | ChatGPT Pro（付费订阅计划，独立于 API 计费） | proprietary-subscription-product | ChatGPT Pro 是面向个人的高级付费订阅计划，在 Plus 权益之上提供优先响应、高级语音、图像生成、深度研究、ChatGPT 代理与早期功能访问等；订阅额度受滥用护栏约束。API 使用单独计费、与 ChatGPT 订阅成员身份分开管理；Pro 计划权益与平台 API 服务条款分别标注。 |
 
 ## 代理 SDK
 
@@ -2336,6 +2337,7 @@
 | env_client_presence_file | `CLAUDE_CLIENT_PRESENCE_FILE`：屏幕锁定/解锁外部存在信号文件路径 | official-doc | 官方环境变量：外部工具（如锁屏监听程序）在解锁时创建、锁定时删除的文件路径；文件存在期间 Claude Code 跳过 Remote Control 移动端推送通知。属客户端存在状态边界，不记录内部锁屏判定规则。 |
 | env_enable_byte_watchdog | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | official-doc | 官方环境变量：启用字节级流式看门狗；Amazon Bedrock 场景另需 CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK=1。事件级流看门狗独立运行，即使此处置 0 仍会中止长时间静默暂停。条目只记录公开开关与适用范围。 |
 | env_remote_control_session_name_prefix | `CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀 | official-doc | 官方环境变量（v2.1.214+）：未显式命名时，Remote Control 自动生成会话名的前缀；默认取机器主机名。供脚本识别或定向通知父 Claude Code 进程，不记录内部进程标识生成规则。 |
+| cap_openai_vector_stores | OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | official-hosted-api-tool | Vector Stores 是平台托管的向量知识库：上传文件经分块与向量化后存入向量库，File Search 工具在运行时检索相关片段返回上下文；向量库文件管理经 vector-stores-files 等 API 操作。向量库依赖 Embedding 模型服务完成向量化，属平台托管知识层，不等于自建向量数据库。 |
 
 ## 安全与许可边界
 
@@ -13877,6 +13879,14 @@
 | Gemini Deep Research Max research synthesis model | 依赖 | Google Gemini Model Service |  |
 | Google AI / Gemini | 提供 | Gemini 4 Argon flagship reasoning model |  |
 | Gemini 4 Argon flagship reasoning model | 依赖 | Google Gemini Model Service |  |
+| OpenAI | 提供 | OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面） | OpenAI 提供 Files API 接入面 |
+| OpenAI | 提供 | OpenAI Fine-tuning API（微调任务创建 / 列表 / 检索 / 取消接入面） | OpenAI 提供 Fine-tuning API 接入面 |
+| OpenAI | 提供 | ChatGPT Pro（付费订阅计划，独立于 API 计费） | OpenAI 在 ChatGPT 内提供 Pro 订阅计划 |
+| OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面） | 集成 | OpenAI Assistants API (v2) | Files 存储为 Assistants API 文件用途提供托管文件 |
+| OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面） | 集成 | OpenAI Fine-tuning API（微调任务创建 / 列表 / 检索 / 取消接入面） | 训练文件经 Files API 上传后供微调任务引用 |
+| OpenAI File Search Tool（向量库文件检索） | 集成 | OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | File Search 工具在托管向量知识库上检索文档片段 |
+| OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | 依赖 | OpenAI Embedding Model Service | 向量库向量化依赖 Embedding 模型服务 |
+| ChatGPT Pro（付费订阅计划，独立于 API 计费） | 集成 | ChatGPT 消费级应用（Web / 桌面 / 移动） | Pro 订阅权益运行于 ChatGPT 消费级应用通道 |
 
 ## 边界规则
 

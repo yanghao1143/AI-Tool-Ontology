@@ -32386,8 +32386,11 @@ cc:vendor_openai a cc:Vendor ;
         "DALL·E 家族图像生成服务",
         "GPT-5 系列由 OpenAI API 提供",
         "OpenAI 发布 gpt-oss 开放权重推理模型；不经官方 API 托管。",
+        "OpenAI 在 ChatGPT 内提供 Pro 订阅计划",
         "OpenAI 在 ChatGPT 内提供自定义 GPT 产品形态",
         "OpenAI 提供 Agents SDK。",
+        "OpenAI 提供 Files API 接入面",
+        "OpenAI 提供 Fine-tuning API 接入面",
         "OpenAI 提供 GPT/Codex 模型推理服务。",
         "OpenAI 提供 o1 推理模型服务",
         "OpenAI 提供 o3 系列托管推理模型服务。",
@@ -32403,6 +32406,8 @@ cc:vendor_openai a cc:Vendor ;
         "嵌入模型服务" ;
     cc:rel_offers cc:api_openai_assistants,
         cc:api_openai_billing_usage,
+        cc:api_openai_files,
+        cc:api_openai_fine_tuning,
         cc:api_openai_realtime,
         cc:model_openai_audio_transcription,
         cc:model_openai_audio_tts,
@@ -32418,6 +32423,7 @@ cc:vendor_openai a cc:Vendor ;
         cc:product_chatgpt_app,
         cc:product_chatgpt_business,
         cc:product_chatgpt_enterprise,
+        cc:product_chatgpt_pro,
         cc:product_openai_agents_sdk,
         cc:product_openai_cli,
         cc:product_openai_codex,
@@ -32869,19 +32875,6 @@ cc:api_model_studio_managed_agents a cc:APISurface ;
     cc:rel_integrates_with cc:client_sdk_dashscope_python ;
     cc:source "https://help.aliyun.com/en/model-studio/managed-agents-quickstart" .
 
-cc:api_openai_assistants a cc:APISurface ;
-    rdfs:label "OpenAI Assistants API (v2)" ;
-    rdfs:comment "Assistants API 在应用内构建 AI 助手；官方 Help Center 记录其 v2 特性、限额、价格及向 Responses API 迁移事项。" ;
-    cc:attribute_migration_note "官方文档指引关注向 Responses API 的迁移；具体迁移路径以最新官方文档为准。" ;
-    cc:licenseStatus "proprietary-cloud-api-surface" ;
-    cc:note_integrates_with "Assistants API 会话线程原语",
-        "Assistants API 在运行中调用函数工具",
-        "Assistants API 线程执行原语" ;
-    cc:rel_integrates_with cc:cap_openai_function_calling,
-        cc:session_openai_assistants_run,
-        cc:session_openai_assistants_thread ;
-    cc:source "http://www.shturl.cc/ea8e8bbc5fa747c1731d6f69cfef779a" .
-
 cc:api_openai_billing_usage a cc:APISurface ;
     rdfs:label "OpenAI Platform Billing 与用量管理面（组织计费 / 使用量 / 额度）" ;
     rdfs:comment "OpenAI Platform 面向开发者组织的计费与用量管理接入面：按项目查看粒度用量与成本、配置计费与用量告警、管理组织访问；与 ChatGPT 消费级工作区的套餐成员身份分开管理。官方平台企业级功能还包含 SSO/MFA、RBAC、数据驻留、IP 白名单与 mTLS 等管控项。" ;
@@ -32890,6 +32883,20 @@ cc:api_openai_billing_usage a cc:APISurface ;
     cc:attribute_surface "billing-usage-admin" ;
     cc:licenseStatus "proprietary-cloud-administrative-surface" ;
     cc:source "https://openai.com/api/",
+        "https://platform.openai.com/docs/introduction" .
+
+cc:api_openai_files a cc:APISurface ;
+    rdfs:label "OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面）" ;
+    rdfs:comment "Files API 提供跨端点复用的托管文件存储：POST /v1/files 上传（单文件上限 512 MB，单项目存储上限 2.5 TB，无组织级总存储上限），GET /v1/files 按 purpose 分页列出，GET /v1/files/{file_id} 检索元数据，DELETE 删除并从所有向量库移除。文件 purpose 区分 Assistants、Fine-tune 等用途；文件存储与 ChatGPT 消费级工作区附件、向量库内容分开标注。" ;
+    cc:attribute_endpoints "['/v1/files', '/v1/files/{file_id}']" ;
+    cc:attribute_max_file_mb "512" ;
+    cc:attribute_project_storage_tb "2.5" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "Files 存储为 Assistants API 文件用途提供托管文件",
+        "训练文件经 Files API 上传后供微调任务引用" ;
+    cc:rel_integrates_with cc:api_openai_assistants,
+        cc:api_openai_fine_tuning ;
+    cc:source "https://platform.openai.com/docs/api-reference/files",
         "https://platform.openai.com/docs/introduction" .
 
 cc:api_qwen_audio_realtime_websocket a cc:APISurface ;
@@ -33020,6 +33027,16 @@ cc:cap_openai_tracing a cc:Capability ;
     cc:attribute_framework "OpenAI Agents SDK" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/tracing/" .
+
+cc:cap_openai_vector_stores a cc:Capability ;
+    rdfs:label "OpenAI Vector Stores（托管向量知识库与文件分块检索能力）" ;
+    rdfs:comment "Vector Stores 是平台托管的向量知识库：上传文件经分块与向量化后存入向量库，File Search 工具在运行时检索相关片段返回上下文；向量库文件管理经 vector-stores-files 等 API 操作。向量库依赖 Embedding 模型服务完成向量化，属平台托管知识层，不等于自建向量数据库。" ;
+    cc:attribute_depends_on_model_service "model_openai_embedding" ;
+    cc:licenseStatus "official-hosted-api-tool" ;
+    cc:note_depends_on "向量库向量化依赖 Embedding 模型服务" ;
+    cc:rel_depends_on cc:model_openai_embedding ;
+    cc:source "https://platform.openai.com/docs/api-reference/vector-stores-files",
+        "https://platform.openai.com/docs/guides/agents" .
 
 cc:cap_openai_voice_pipeline a cc:Capability ;
     rdfs:label "Agents SDK · Voice Pipeline（语音管线）" ;
@@ -39106,14 +39123,6 @@ cc:model_openai_audio_tts a cc:ModelService ;
     cc:source "https://openai.com/index/introducing-next-generation-audio-models/",
         "https://platform.openai.com/docs/introduction" .
 
-cc:model_openai_embedding a cc:ModelService ;
-    rdfs:label "OpenAI Embedding Model Service" ;
-    rdfs:comment "OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。" ;
-    cc:attribute_exposed_capabilities "['text embedding', 'vector representation', 'retrieval / RAG']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
-
 cc:model_openai_gpt_oss a cc:ModelService ;
     rdfs:label "OpenAI gpt-oss Open-Weight Reasoning Models" ;
     rdfs:comment "gpt-oss-120b 与 gpt-oss-20b 是开放权重 MoE 推理模型，兼容 Responses API，支持指令跟随、函数调用、网页搜索/Python 工具、可调节推理强度、完整 CoT 与结构化输出；可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。" ;
@@ -39430,6 +39439,16 @@ cc:product_chatgpt_enterprise a cc:Product ;
     cc:attribute_security_controls "['SSO', 'SCIM', 'domain verification', 'role-based access', 'data retention policy', 'data residency']" ;
     cc:licenseStatus "proprietary-cloud-product-service" ;
     cc:source "http://www.shturl.cc/9d3b9e80ee1ef1339222935a9ece75e7" .
+
+cc:product_chatgpt_pro a cc:Product ;
+    rdfs:label "ChatGPT Pro（付费订阅计划，独立于 API 计费）" ;
+    rdfs:comment "ChatGPT Pro 是面向个人的高级付费订阅计划，在 Plus 权益之上提供优先响应、高级语音、图像生成、深度研究、ChatGPT 代理与早期功能访问等；订阅额度受滥用护栏约束。API 使用单独计费、与 ChatGPT 订阅成员身份分开管理；Pro 计划权益与平台 API 服务条款分别标注。" ;
+    cc:attribute_billing_boundary "API usage billed separately from ChatGPT subscription" ;
+    cc:licenseStatus "proprietary-subscription-product" ;
+    cc:note_integrates_with "Pro 订阅权益运行于 ChatGPT 消费级应用通道" ;
+    cc:rel_integrates_with cc:product_chatgpt_app ;
+    cc:source "https://help.openai.com/en/articles/2001374-chatgpt-pro",
+        "https://platform.openai.com/docs/introduction" .
 
 cc:product_cline_agent a cc:CodingAgent ;
     rdfs:label "Cline Coding Agent" ;
@@ -40747,8 +40766,10 @@ cc:tool_openai_file_search a cc:Tool ;
     cc:attribute_hosted_by "OpenAI Responses API / Assistants API" ;
     cc:attribute_retrieval "vector store RAG" ;
     cc:licenseStatus "official-hosted-api-tool" ;
-    cc:note_integrates_with "File Search 工具经 Responses API 调用。" ;
-    cc:rel_integrates_with cc:proto_openai_responses ;
+    cc:note_integrates_with "File Search 工具在托管向量知识库上检索文档片段",
+        "File Search 工具经 Responses API 调用。" ;
+    cc:rel_integrates_with cc:cap_openai_vector_stores,
+        cc:proto_openai_responses ;
     cc:source "https://help.openai.com/en/articles/8550641-assistants-api-v2-faq",
         "https://openai.github.io/openai-agents-python/tools/" .
 
@@ -40923,6 +40944,27 @@ cc:adoption_communications_rollout_checklist a cc:IntegrationArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/communications-kit" .
+
+cc:api_openai_assistants a cc:APISurface ;
+    rdfs:label "OpenAI Assistants API (v2)" ;
+    rdfs:comment "Assistants API 在应用内构建 AI 助手；官方 Help Center 记录其 v2 特性、限额、价格及向 Responses API 迁移事项。" ;
+    cc:attribute_migration_note "官方文档指引关注向 Responses API 的迁移；具体迁移路径以最新官方文档为准。" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "Assistants API 会话线程原语",
+        "Assistants API 在运行中调用函数工具",
+        "Assistants API 线程执行原语" ;
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:session_openai_assistants_run,
+        cc:session_openai_assistants_thread ;
+    cc:source "http://www.shturl.cc/ea8e8bbc5fa747c1731d6f69cfef779a" .
+
+cc:api_openai_fine_tuning a cc:APISurface ;
+    rdfs:label "OpenAI Fine-tuning API（微调任务创建 / 列表 / 检索 / 取消接入面）" ;
+    rdfs:comment "Fine-tuning API 经 POST /v1/fine_tuning/jobs 创建微调任务，关联训练文件、基础模型与超参数，并提供任务列表、检索与取消等管理操作；微调产出的模型属托管模型服务，训练数据与微调结果的使用条款以平台官方服务条款为准，与开源权重模型分开标注。" ;
+    cc:attribute_endpoint "/v1/fine_tuning/jobs" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:source "https://platform.openai.com/docs/api-reference/fine-tuning/create",
+        "https://platform.openai.com/docs/introduction" .
 
 cc:api_openai_realtime a cc:APISurface ;
     rdfs:label "OpenAI Realtime API（实时语音 WebSocket/WebRTC）" ;
@@ -42186,6 +42228,14 @@ cc:mem_topic_file a cc:MemoryFile ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_auto_memory .
 
+cc:model_openai_embedding a cc:ModelService ;
+    rdfs:label "OpenAI Embedding Model Service" ;
+    rdfs:comment "OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。" ;
+    cc:attribute_exposed_capabilities "['text embedding', 'vector representation', 'retrieval / RAG']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
+
 cc:model_openai_gpt5_series a cc:ModelService ;
     rdfs:label "OpenAI GPT-5 Model Series" ;
     rdfs:comment "GPT-5 系列在 API 提供 gpt-5、gpt-5-mini、gpt-5-nano 等档位；支持 reasoning_effort 与 verbosity 参数、并行工具调用、内置工具、流式与结构化输出；ChatGPT 内非推理版本以 gpt-5-chat-latest 上架。" ;
@@ -42295,15 +42345,6 @@ cc:plugin_publish_distribution a cc:Plugin ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/plugins/publish.md" .
-
-cc:product_chatgpt_app a cc:Product ;
-    rdfs:label "ChatGPT 消费级应用（Web / 桌面 / 移动）" ;
-    rdfs:comment "ChatGPT 面向个人用户的对话产品通道，覆盖 Web、桌面与移动端；面向开发者与企业的 API Platform 组织与 ChatGPT 工作区是两套独立 membership 体系。" ;
-    cc:attribute_access_boundary "ChatGPT 工作区成员身份与 API Platform 组织成员身份分开管理。" ;
-    cc:attribute_product_form "['Web', 'Desktop', 'Mobile']" ;
-    cc:licenseStatus "organization-public-product-entry" ;
-    cc:source "http://www.shturl.cc/9d3b9e80ee1ef1339222935a9ece75e7",
-        "https://openai.com/zh-Hans-CN/api/" .
 
 cc:product_openai_agents_sdk a cc:AgentSDK ;
     rdfs:label "OpenAI Agents SDK" ;
@@ -43503,6 +43544,15 @@ cc:plugin_subagent a cc:PluginSkill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:product_chatgpt_app a cc:Product ;
+    rdfs:label "ChatGPT 消费级应用（Web / 桌面 / 移动）" ;
+    rdfs:comment "ChatGPT 面向个人用户的对话产品通道，覆盖 Web、桌面与移动端；面向开发者与企业的 API Platform 组织与 ChatGPT 工作区是两套独立 membership 体系。" ;
+    cc:attribute_access_boundary "ChatGPT 工作区成员身份与 API Platform 组织成员身份分开管理。" ;
+    cc:attribute_product_form "['Web', 'Desktop', 'Mobile']" ;
+    cc:licenseStatus "organization-public-product-entry" ;
+    cc:source "http://www.shturl.cc/9d3b9e80ee1ef1339222935a9ece75e7",
+        "https://openai.com/zh-Hans-CN/api/" .
 
 cc:product_openai_codex a cc:CodingAgent ;
     rdfs:label "OpenAI Codex Agent Surfaces" ;
@@ -45627,24 +45677,6 @@ cc:tool_file_edit a cc:Capability ;
     cc:rel_exposes cc:cap_multi_file_editing ;
     cc:rel_integrates_with cc:entry_2_1_332_vscode_extension_links_folders_line_column .
 
-cc:APISurface a owl:Class ;
-    rdfs:label "APISurface" ;
-    cc:rel_instance_of cc:api_gemini_interactions,
-        cc:api_gemini_openai_compatible,
-        cc:api_model_studio_managed_agents,
-        cc:api_openai_assistants,
-        cc:api_openai_billing_usage,
-        cc:api_openai_realtime,
-        cc:api_qwen_audio_realtime_websocket,
-        cc:cli_flag_betas,
-        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
-        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
-        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
-        cc:proto_anthropic_messages,
-        cc:proto_openai_chat_completions,
-        cc:proto_openai_responses,
-        cc:surface_qwen_openai_compat_endpoint .
-
 cc:boundary_license a cc:SecurityBoundary ;
     rdfs:label "许可证与商用条款边界" ;
     rdfs:comment "区分 CLI 专有、SDK 包装层开源、模型服务专有；商用前核对 Commercial/Consumer Terms。" ;
@@ -45784,6 +45816,26 @@ cc:tool_read a cc:Tool ;
         "2.1.332: @mentioned text file past 2,000 lines surfaces size and read-method notice instead of silent drop." ;
     cc:rel_integrates_with cc:cap_codebase_understanding,
         cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice .
+
+cc:APISurface a owl:Class ;
+    rdfs:label "APISurface" ;
+    cc:rel_instance_of cc:api_gemini_interactions,
+        cc:api_gemini_openai_compatible,
+        cc:api_model_studio_managed_agents,
+        cc:api_openai_assistants,
+        cc:api_openai_billing_usage,
+        cc:api_openai_files,
+        cc:api_openai_fine_tuning,
+        cc:api_openai_realtime,
+        cc:api_qwen_audio_realtime_websocket,
+        cc:cli_flag_betas,
+        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
+        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
+        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
+        cc:proto_anthropic_messages,
+        cc:proto_openai_chat_completions,
+        cc:proto_openai_responses,
+        cc:surface_qwen_openai_compat_endpoint .
 
 cc:ClientSDK a owl:Class ;
     rdfs:label "模型 Client SDK" ;
@@ -46450,6 +46502,7 @@ cc:Product a owl:Class ;
         cc:product_chatgpt_app,
         cc:product_chatgpt_business,
         cc:product_chatgpt_enterprise,
+        cc:product_chatgpt_pro,
         cc:product_gemini_app,
         cc:product_notebooklm,
         cc:product_openai_cli,
@@ -49533,6 +49586,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_human_in_loop,
         cc:cap_openai_realtime_agents,
         cc:cap_openai_tracing,
+        cc:cap_openai_vector_stores,
         cc:cap_openai_voice_pipeline,
         cc:cap_otel_settings_variables_ignored,
         cc:cap_plugin_detail_menu_home_end_click,
