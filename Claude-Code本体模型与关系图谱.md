@@ -5128,6 +5128,9 @@
 | tool_gemini_search_grounding | Tool | Gemini API Grounding with Google Search tool | official-public-docs-derived | Gemini API 的 Google Search 接地工具在请求中接入 Google Search 检索；响应返回 groundingMetadata、支撑链接片段与搜索建议，用于提升事实性、时效性并为答案保留可核验来源。模型版本、检索模式与展示要求以官方 Gemini API 文档为准。 |
 | tool_adk_google_search | Tool | ADK Google Search grounding tool | official-public-docs-derived | ADK 的 Google Search 接地工具把代理连接到实时网页信息；在代理定义中加入 google_search / GOOGLE_SEARCH 工具后，模型可在需要时触发检索，将网页结果注入上下文，并在最终响应中附带来源链接与接地元数据。Python、TypeScript、Java 的可用版本以官方 ADK 文档为准。 |
 | tool_adk_code_execution | Tool | ADK built-in Code Execution tool | official-public-docs-derived | ADK 内置代码执行工具供代理在 Gemini 2 及更高版本模型下运行计算、数据整理或小型脚本；官方文档说明该工具在单个代理实例内存在单工具限制，具体执行器、语言实现与限制以 ADK 官方集成文档为准。 |
+| doc_mod_guard_filtered_prompt_skill_session_hooks | HookEvent | Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | official-doc-derived | 官方 Mod 组织管理文档：sec-default@builtin guard 加载时，用户安装 Mod 注册在 prompt.compose、prompt.section、prompt.context、prompt.attachment、skill.prompt、attribution.text、session.compact、settings.read 以及 session.append（door=attachment/hook-context/compaction）行上的钩子不会运行；v2.1.299 及以后 /plugin 的 Errors 标签页逐条列出这些被跳过的钩子。只有计入组织自有的 Mod 才能运行这些钩子；把 guard 从 prependPlugins 移除会恢复这些钩子，同时失去全部 guard 防护。classic.<Event> 设置钩子事件已单独建模；本条只归集其余被过滤事件与边界，不建模内部会话行存储或队列实现。 |
+| doc_mod_direct_api_call_approval_skip_and_guard_precedence | PermissionBoundary | Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | official-doc-derived | 官方 Mod 组织管理文档：Mod 自身发出的 $.fs 与 $.process 调用可以越过权限规则和 PreToolUse 钩子；$.tool.call 与 $.mcp.call 可以越过权限规则、权限提示、钩子 ask 以及自动模式分类器。guard 加载时，deny 规则拒绝的调用仍被拒绝，ask 规则仍触发提示，PreToolUse 钩子阻断的调用仍被阻断；若调用被 Mod 改写，托管 PreToolUse 钩子会在改写后的调用上再次运行。条目只记录公开的审批优先级与绕过边界，不收录文件/进程内部实现或未公开的策略检查。 |
+| doc_mod_network_policy_fetch_and_process_gap | 安全与许可边界 | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | official-doc-derived | 官方 Mod 组织管理文档：既有网络策略并不覆盖每条 Mod 通道：组织 WebFetch 策略、WebFetch deny 规则或 CLAUDE_CODE_DISABLE_WEB_FETCH 不会阻止 Mod 的 $.http.fetch；CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 只停止内置 Mod 以及携带会话 Anthropic 凭证的 $.http.fetch 请求，不阻止用户安装 Mod 的其他请求；经 $.process.run 启动的程序以用户自身访问权限联网。要关闭这些通道，应阻止用户 Mod 加载，或在组织策略 Mod 中处理 $.http.fetch。条目仅记录公开策略覆盖边界，不建模沙箱隔离、凭证格式或进程网络栈细节。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15461,6 +15464,18 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Google Search grounding tool | ADK agents integrate the Google Search grounding tool. |
 | Google Agent Development Kit (ADK) | 集成 | ADK built-in Code Execution tool | ADK agents integrate the built-in code execution tool. |
 | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | instance_of | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | TBox class membership; official public ADK documentation. |
+| Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | 集成 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed | 被过滤事件组挂载到内置 guard 的跳过规则 |
+| Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | 集成 | Claude Mods 插件深度行为修改机制 | 事件组属于 Mod 钩子生命周期 |
+| Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | 集成 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements | 事件命名与 Mod 参考文档对齐 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 受边界约束 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed | 跳过范围受 guard 加载时的规则与钩子优先级约束 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 集成 | Claude Mods 插件深度行为修改机制 | 审批边界作用于 Mod API 调用链 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | $.fs 调用可越过权限规则与 PreToolUse 钩子 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | $.process 调用可越过权限规则与 PreToolUse 钩子 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 集成 | Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook | $.mcp.call 与 $.tool.call 可越过规则、提示、钩子 ask 与分类器 |
+| Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 出站缺口边界由托管策略与组织 Mod 策略收口 |
+| Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop | $.http.fetch 不被 WebFetch 策略与禁用开关直接覆盖 |
+| Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | $.process.run 启动程序以用户权限联网 |
+| Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Claude Mods 插件深度行为修改机制 | 网络通道缺口属于 Mod 运行边界 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -71455,6 +71455,51 @@
         "tool_kind": "built-in-code-execution",
         "supported_models": "Gemini 2 and later"
       }
+    },
+    {
+      "id": "doc_mod_guard_filtered_prompt_skill_session_hooks",
+      "class": "HookEvent",
+      "label": "Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events）",
+      "license_status": "official-doc-derived",
+      "summary": "官方 Mod 组织管理文档：sec-default@builtin guard 加载时，用户安装 Mod 注册在 prompt.compose、prompt.section、prompt.context、prompt.attachment、skill.prompt、attribution.text、session.compact、settings.read 以及 session.append（door=attachment/hook-context/compaction）行上的钩子不会运行；v2.1.299 及以后 /plugin 的 Errors 标签页逐条列出这些被跳过的钩子。只有计入组织自有的 Mod 才能运行这些钩子；把 guard 从 prependPlugins 移除会恢复这些钩子，同时失去全部 guard 防护。classic.<Event> 设置钩子事件已单独建模；本条只归集其余被过滤事件与边界，不建模内部会话行存储或队列实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/admin.md#know-which-hooks-of-a-users-mod-dont-run"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T21:32:32Z",
+        "source_section": "admin-mods",
+        "topic": "guard-filtered user-mod prompt skill attribution session hook event set"
+      }
+    },
+    {
+      "id": "doc_mod_direct_api_call_approval_skip_and_guard_precedence",
+      "class": "PermissionBoundary",
+      "label": "Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence）",
+      "license_status": "official-doc-derived",
+      "summary": "官方 Mod 组织管理文档：Mod 自身发出的 $.fs 与 $.process 调用可以越过权限规则和 PreToolUse 钩子；$.tool.call 与 $.mcp.call 可以越过权限规则、权限提示、钩子 ask 以及自动模式分类器。guard 加载时，deny 规则拒绝的调用仍被拒绝，ask 规则仍触发提示，PreToolUse 钩子阻断的调用仍被阻断；若调用被 Mod 改写，托管 PreToolUse 钩子会在改写后的调用上再次运行。条目只记录公开的审批优先级与绕过边界，不收录文件/进程内部实现或未公开的策略检查。",
+      "sources": [
+        "https://code.claude.com/docs/en/admin.md#know-what-happens-by-default"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T21:32:32Z",
+        "source_section": "admin-mods",
+        "topic": "mod fs process tool mcp call bypass and guard rule hook precedence"
+      }
+    },
+    {
+      "id": "doc_mod_network_policy_fetch_and_process_gap",
+      "class": "SecurityBoundary",
+      "label": "Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap）",
+      "license_status": "official-doc-derived",
+      "summary": "官方 Mod 组织管理文档：既有网络策略并不覆盖每条 Mod 通道：组织 WebFetch 策略、WebFetch deny 规则或 CLAUDE_CODE_DISABLE_WEB_FETCH 不会阻止 Mod 的 $.http.fetch；CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 只停止内置 Mod 以及携带会话 Anthropic 凭证的 $.http.fetch 请求，不阻止用户安装 Mod 的其他请求；经 $.process.run 启动的程序以用户自身访问权限联网。要关闭这些通道，应阻止用户 Mod 加载，或在组织策略 Mod 中处理 $.http.fetch。条目仅记录公开策略覆盖边界，不建模沙箱隔离、凭证格式或进程网络栈细节。",
+      "sources": [
+        "https://code.claude.com/docs/en/admin.md#know-which-controls-still-apply"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-11-29T21:32:32Z",
+        "source_section": "admin-mods",
+        "topic": "mod http.fetch and process.run outbound policy gap"
+      }
     }
   ],
   "relations": [
@@ -164421,6 +164466,114 @@
       "target_id": "sdk_impl_adk_kotlin",
       "target_label": "ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`)",
       "channel_or_note": "TBox class membership; official public ADK documentation."
+    },
+    {
+      "source_id": "doc_mod_guard_filtered_prompt_skill_session_hooks",
+      "source_label": "Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_admin_builtin_guard_sec_default",
+      "target_label": "Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed",
+      "channel_or_note": "被过滤事件组挂载到内置 guard 的跳过规则"
+    },
+    {
+      "source_id": "doc_mod_guard_filtered_prompt_skill_session_hooks",
+      "source_label": "Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "事件组属于 Mod 钩子生命周期"
+    },
+    {
+      "source_id": "doc_mod_guard_filtered_prompt_skill_session_hooks",
+      "source_label": "Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_mod_reference_files_hook_function_events_elements",
+      "target_label": "Mod reference: files, hook function, events, Mods API methods, render sites and UI elements",
+      "channel_or_note": "事件命名与 Mod 参考文档对齐"
+    },
+    {
+      "source_id": "doc_mod_direct_api_call_approval_skip_and_guard_precedence",
+      "source_label": "Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "doc_admin_builtin_guard_sec_default",
+      "target_label": "Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed",
+      "channel_or_note": "跳过范围受 guard 加载时的规则与钩子优先级约束"
+    },
+    {
+      "source_id": "doc_mod_direct_api_call_approval_skip_and_guard_precedence",
+      "source_label": "Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "审批边界作用于 Mod API 调用链"
+    },
+    {
+      "source_id": "doc_mod_direct_api_call_approval_skip_and_guard_precedence",
+      "source_label": "Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_mod_api_fs_namespace",
+      "target_label": "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive",
+      "channel_or_note": "$.fs 调用可越过权限规则与 PreToolUse 钩子"
+    },
+    {
+      "source_id": "doc_mod_direct_api_call_approval_skip_and_guard_precedence",
+      "source_label": "Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_mod_api_process_namespace",
+      "target_label": "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone",
+      "channel_or_note": "$.process 调用可越过权限规则与 PreToolUse 钩子"
+    },
+    {
+      "source_id": "doc_mod_direct_api_call_approval_skip_and_guard_precedence",
+      "source_label": "Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_mod_api_mcp_call_namespace",
+      "target_label": "Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook",
+      "channel_or_note": "$.mcp.call 与 $.tool.call 可越过规则、提示、钩子 ask 与分类器"
+    },
+    {
+      "source_id": "doc_mod_network_policy_fetch_and_process_gap",
+      "source_label": "Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap）",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "channel_or_note": "出站缺口边界由托管策略与组织 Mod 策略收口"
+    },
+    {
+      "source_id": "doc_mod_network_policy_fetch_and_process_gap",
+      "source_label": "Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_mod_api_http_fetch_namespace",
+      "target_label": "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop",
+      "channel_or_note": "$.http.fetch 不被 WebFetch 策略与禁用开关直接覆盖"
+    },
+    {
+      "source_id": "doc_mod_network_policy_fetch_and_process_gap",
+      "source_label": "Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_mod_api_process_namespace",
+      "target_label": "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone",
+      "channel_or_note": "$.process.run 启动程序以用户权限联网"
+    },
+    {
+      "source_id": "doc_mod_network_policy_fetch_and_process_gap",
+      "source_label": "Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap）",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "网络通道缺口属于 Mod 运行边界"
     }
   ],
   "boundaries": [

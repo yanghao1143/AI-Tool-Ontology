@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5107** 个实例、**10328** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5110** 个实例、**10340** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2886,6 +2886,7 @@
 | doc_ghes_network_reachability_boundary | GHES 实例网络可达性与会话克隆边界 | official-public-docs-derived | Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。 |
 | entry_2_1_332_linux_sandbox_bash_start_read_denied_dir | Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 | official-public-changelog-entry | 官方 changelog 2.1.332：Linux 上工作目录被禁止写入且其中包含被禁止读取的目录时，沙箱 Bash 命令无法启动；记录该文件系统启动条件边界，区别于命令执行期的路径拒绝。 |
 | doc_devcontainer_host_secret_skip_permissions_boundary | Dev Container trusted-repository boundary: skip permissions does not seal mounted host secrets or in-container credentials | official-public-documentation-entry | Dev Container 只能降低风险，不能消除全部攻击面；使用 --dangerously-skip-permissions 时，恶意项目可能访问容器内可触及的内容，包括 ~/.claude 中的凭证。只应在受信任仓库中使用；不要挂载主机 ~/.ssh 或云凭证，优先使用仓库作用域或短期凭证。 |
+| doc_mod_network_policy_fetch_and_process_gap | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | official-doc-derived | 官方 Mod 组织管理文档：既有网络策略并不覆盖每条 Mod 通道：组织 WebFetch 策略、WebFetch deny 规则或 CLAUDE_CODE_DISABLE_WEB_FETCH 不会阻止 Mod 的 $.http.fetch；CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 只停止内置 Mod 以及携带会话 Anthropic 凭证的 $.http.fetch 请求，不阻止用户安装 Mod 的其他请求；经 $.process.run 启动的程序以用户自身访问权限联网。要关闭这些通道，应阻止用户 Mod 加载，或在组织策略 Mod 中处理 $.http.fetch。条目仅记录公开策略覆盖边界，不建模沙箱隔离、凭证格式或进程网络栈细节。 |
 
 ## 模型与托管服务
 
@@ -3366,6 +3367,7 @@
 | doc_hook_monitor_command_matcher | Match Monitor commands：Monitor 命令 Hook 匹配器语义 | official-doc-derived | 官方 Hooks 文档：匹配器包含 Monitor（如 Bash\|Monitor、.* 或空匹配器）时，Hook 收到 Monitor 调用自身输入，allow 与 updatedInput 生效。if 条件应命名 Monitor（例如 Monitor(tail *)），遵循 Bash 匹配规则；若 if 命名 Bash，Hook 仍收到 Monitor 输入，但 allow 与 updatedInput 不生效；Bash 匹配器只运行于 Bash 调用。 |
 | doc_hook_post_tool_use_classifier_context | classifierContext：PostToolUse 自动模式分类器结果注解 | official-doc-derived | 官方 Hooks 文档：PostToolUse 的 hookSpecificOutput.classifierContext 向 Auto 模式分类器补充工具结果上下文说明。该字段只是结果注解与补充证据，本身不授予审批、不替代权限决策，也不改变 Hook 的 allow/deny/ask/defer 优先级。 |
 | doc_hook_defer_tool_call_later_semantics | Defer a tool call for later：延迟工具调用决策语义 | official-doc-derived | 官方 Hooks 文档：defer 决策把工具调用推迟到后续处理。交互式会话中该结果仅记录警告并被忽略；多个工具调用同时运行时，defer 同样带警告被忽略，工具回到普通权限流程继续执行。条目只记录公开决策行为与降级边界，不收录排队调度内部实现。 |
+| doc_mod_guard_filtered_prompt_skill_session_hooks | Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | official-doc-derived | 官方 Mod 组织管理文档：sec-default@builtin guard 加载时，用户安装 Mod 注册在 prompt.compose、prompt.section、prompt.context、prompt.attachment、skill.prompt、attribution.text、session.compact、settings.read 以及 session.append（door=attachment/hook-context/compaction）行上的钩子不会运行；v2.1.299 及以后 /plugin 的 Errors 标签页逐条列出这些被跳过的钩子。只有计入组织自有的 Mod 才能运行这些钩子；把 guard 从 prependPlugins 移除会恢复这些钩子，同时失去全部 guard 防护。classic.<Event> 设置钩子事件已单独建模；本条只归集其余被过滤事件与边界，不建模内部会话行存储或队列实现。 |
 
 ## MemoryFile
 
@@ -15002,6 +15004,18 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Google Search grounding tool | ADK agents integrate the Google Search grounding tool. |
 | Google Agent Development Kit (ADK) | 集成 | ADK built-in Code Execution tool | ADK agents integrate the built-in code execution tool. |
 | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | 归类为 | ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`) | TBox class membership; official public ADK documentation. |
+| Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | 集成 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed | 被过滤事件组挂载到内置 guard 的跳过规则 |
+| Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | 集成 | Claude Mods 插件深度行为修改机制 | 事件组属于 Mod 钩子生命周期 |
+| Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | 集成 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements | 事件命名与 Mod 参考文档对齐 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 受边界约束 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed | 跳过范围受 guard 加载时的规则与钩子优先级约束 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 集成 | Claude Mods 插件深度行为修改机制 | 审批边界作用于 Mod API 调用链 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | $.fs 调用可越过权限规则与 PreToolUse 钩子 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | $.process 调用可越过权限规则与 PreToolUse 钩子 |
+| Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | 集成 | Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook | $.mcp.call 与 $.tool.call 可越过规则、提示、钩子 ask 与分类器 |
+| Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 出站缺口边界由托管策略与组织 Mod 策略收口 |
+| Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop | $.http.fetch 不被 WebFetch 策略与禁用开关直接覆盖 |
+| Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | $.process.run 启动程序以用户权限联网 |
+| Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Claude Mods 插件深度行为修改机制 | 网络通道缺口属于 Mod 运行边界 |
 
 ## 边界规则
 

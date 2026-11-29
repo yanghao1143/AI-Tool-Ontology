@@ -5751,41 +5751,6 @@ cc:doc_mod_api_env_namespace a cc:Capability ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
-cc:doc_mod_api_fs_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive" ;
-    rdfs:comment "Official Mods API documentation: $.fs covers read(path), write(path, text), exists(path), stat(path) and list(path) on files and directories. In $.fs and $.process a relative path resolves against the session working directory, or that of the subagent whose event the hook handles. $.fs.list returns one directory's entries as { name, kind, size, isLink } and is not recursive. Mods reach these with the same permissions as the user running Claude Code; the hooks module itself has no Node APIs, timers, network or file access of its own." ;
-    cc:attribute_list_recursive "False" ;
-    cc:attribute_methods "['read', 'write', 'exists', 'stat', 'list']" ;
-    cc:attribute_namespace "$.fs" ;
-    cc:attribute_path_resolution "session or subagent working directory" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
-cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop" ;
-    rdfs:comment "Official Mods API documentation: $.http.fetch(url, init) works over http or https and resolves to { status, ok, headers, text } once the body is read. It follows up to five redirects; on a redirect to a different origin it keeps only accept, accept-language, content-type and user-agent request headers and drops the rest, so a request depending on another header such as Authorization can fail after that redirect. Timeout and body-size limits are documented in the Mods reference limits section." ;
-    cc:attribute_max_redirects "5" ;
-    cc:attribute_method "fetch" ;
-    cc:attribute_namespace "$.http" ;
-    cc:attribute_origin_switch_kept_headers "['accept', 'accept-language', 'content-type', 'user-agent']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
-cc:doc_mod_api_mcp_call_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook" ;
-    rdfs:comment "Official Mods API documentation: $.mcp.call invokes a tool on a connected MCP server from inside a Mod. Like $.tool.call it can skip permission rules, permission prompts, a hook's ask and the auto-mode classifier by default under the guard boundary documented in admin.md. Records the documented namespace method and permission-skip boundary only; server connection details stay with existing MCP entries." ;
-    cc:attribute_method "call" ;
-    cc:attribute_namespace "$.mcp" ;
-    cc:attribute_target "connected MCP server tool" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_mod_api_method_event a cc:HookEvent ;
     rdfs:label "Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open" ;
     rdfs:comment "Official Mods reference: every Mods API method is also an event, named for its namespace and method, such as fs.read, model.complete or ui.open. A hook on one can return next(e), { deny: reason }, or { value }. Because some of these events also fire for Claude Code's own actions, a hook checks whether next.origin.plugin is engine before refusing one. The entry records the documented event naming, return contract and origin-check boundary." ;
@@ -5806,19 +5771,6 @@ cc:doc_mod_api_model_complete_fork a cc:Capability ;
     cc:attribute_credentials "session credentials; billed to plan/API key/cloud provider" ;
     cc:attribute_fork_context "conversation so far, session system prompt, project context; tools not callable" ;
     cc:attribute_methods "['$.model.complete', '$.model.fork']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
-cc:doc_mod_api_process_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone" ;
-    rdfs:comment "Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with `$.process.spawn started, and a plugin withheld its result:` (command still running; stopped) or `$.process.spawn ran, and a plugin withheld its result:` (command had exited)." ;
-    cc:attribute_default_timeout_seconds "30" ;
-    cc:attribute_methods "['run', 'spawn']" ;
-    cc:attribute_namespace "$.process" ;
-    cc:attribute_shell "False" ;
-    cc:attribute_spawn_withhold_undoable "False" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
@@ -5903,6 +5855,25 @@ cc:doc_mod_dialog_hold_toasts a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:doc_mod_direct_api_call_approval_skip_and_guard_precedence a cc:PermissionBoundary ;
+    rdfs:label "Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence）" ;
+    rdfs:comment "官方 Mod 组织管理文档：Mod 自身发出的 $.fs 与 $.process 调用可以越过权限规则和 PreToolUse 钩子；$.tool.call 与 $.mcp.call 可以越过权限规则、权限提示、钩子 ask 以及自动模式分类器。guard 加载时，deny 规则拒绝的调用仍被拒绝，ask 规则仍触发提示，PreToolUse 钩子阻断的调用仍被阻断；若调用被 Mod 改写，托管 PreToolUse 钩子会在改写后的调用上再次运行。条目只记录公开的审批优先级与绕过边界，不收录文件/进程内部实现或未公开的策略检查。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:32:32Z" ;
+    cc:attribute_source_section "admin-mods" ;
+    cc:attribute_topic "mod fs process tool mcp call bypass and guard rule hook precedence" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "跳过范围受 guard 加载时的规则与钩子优先级约束" ;
+    cc:note_integrates_with "$.fs 调用可越过权限规则与 PreToolUse 钩子",
+        "$.mcp.call 与 $.tool.call 可越过规则、提示、钩子 ask 与分类器",
+        "$.process 调用可越过权限规则与 PreToolUse 钩子",
+        "审批边界作用于 Mod API 调用链" ;
+    cc:rel_constrained_by cc:doc_admin_builtin_guard_sec_default ;
+    cc:rel_integrates_with cc:doc_mod_api_fs_namespace,
+        cc:doc_mod_api_mcp_call_namespace,
+        cc:doc_mod_api_process_namespace,
+        cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/admin.md#know-what-happens-by-default" .
 
 cc:doc_mod_event_agent_offer a cc:HookEvent ;
     rdfs:label "Mod agent.offer event: a subagent type is offered to Claude; withhold it with isOffered false" ;
@@ -6036,6 +6007,21 @@ cc:doc_mod_event_turn_start a cc:HookEvent ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
+cc:doc_mod_guard_filtered_prompt_skill_session_hooks a cc:HookEvent ;
+    rdfs:label "Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events）" ;
+    rdfs:comment "官方 Mod 组织管理文档：sec-default@builtin guard 加载时，用户安装 Mod 注册在 prompt.compose、prompt.section、prompt.context、prompt.attachment、skill.prompt、attribution.text、session.compact、settings.read 以及 session.append（door=attachment/hook-context/compaction）行上的钩子不会运行；v2.1.299 及以后 /plugin 的 Errors 标签页逐条列出这些被跳过的钩子。只有计入组织自有的 Mod 才能运行这些钩子；把 guard 从 prependPlugins 移除会恢复这些钩子，同时失去全部 guard 防护。classic.<Event> 设置钩子事件已单独建模；本条只归集其余被过滤事件与边界，不建模内部会话行存储或队列实现。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:32:32Z" ;
+    cc:attribute_source_section "admin-mods" ;
+    cc:attribute_topic "guard-filtered user-mod prompt skill attribution session hook event set" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "事件命名与 Mod 参考文档对齐",
+        "事件组属于 Mod 钩子生命周期",
+        "被过滤事件组挂载到内置 guard 的跳过规则" ;
+    cc:rel_integrates_with cc:doc_admin_builtin_guard_sec_default,
+        cc:doc_mod_reference_files_hook_function_events_elements,
+        cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/admin.md#know-which-hooks-of-a-users-mod-dont-run" .
+
 cc:doc_mod_hooks_worker_crash_unload_boundary a cc:SecurityBoundary ;
     rdfs:label "Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则）" ;
     rdfs:comment "Official Mod troubleshooting documentation: installed Mods share one hooks worker thread. When a crash or non-responsive stop can be traced to a single Mod, Claude Code unloads that Mod only. When the worker stops three times and the stops cannot be attributed to one Mod, every non-built-in Mod (including organization-deployed Mods) is unloaded for the session; built-in Mods keep running. Reload with /reload-plugins or start a new session. This boundary covers worker-lifecycle unloading, not the permissions or policy decisions made by the built-in guard." ;
@@ -6067,6 +6053,23 @@ cc:doc_mod_middleware_chain_order a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
+
+cc:doc_mod_network_policy_fetch_and_process_gap a cc:SecurityBoundary ;
+    rdfs:label "Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap）" ;
+    rdfs:comment "官方 Mod 组织管理文档：既有网络策略并不覆盖每条 Mod 通道：组织 WebFetch 策略、WebFetch deny 规则或 CLAUDE_CODE_DISABLE_WEB_FETCH 不会阻止 Mod 的 $.http.fetch；CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 只停止内置 Mod 以及携带会话 Anthropic 凭证的 $.http.fetch 请求，不阻止用户安装 Mod 的其他请求；经 $.process.run 启动的程序以用户自身访问权限联网。要关闭这些通道，应阻止用户 Mod 加载，或在组织策略 Mod 中处理 $.http.fetch。条目仅记录公开策略覆盖边界，不建模沙箱隔离、凭证格式或进程网络栈细节。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T21:32:32Z" ;
+    cc:attribute_source_section "admin-mods" ;
+    cc:attribute_topic "mod http.fetch and process.run outbound policy gap" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "出站缺口边界由托管策略与组织 Mod 策略收口" ;
+    cc:note_integrates_with "$.http.fetch 不被 WebFetch 策略与禁用开关直接覆盖",
+        "$.process.run 启动程序以用户权限联网",
+        "网络通道缺口属于 Mod 运行边界" ;
+    cc:rel_constrained_by cc:settings_managed ;
+    cc:rel_integrates_with cc:doc_mod_api_http_fetch_namespace,
+        cc:doc_mod_api_process_namespace,
+        cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/admin.md#know-which-controls-still-apply" .
 
 cc:doc_mod_next_signal_abort a cc:Capability ;
     rdfs:label "Mod next.signal: AbortSignal that aborts when the hook event is abandoned" ;
@@ -35497,21 +35500,6 @@ cc:doc_action_organization_rollout_secret_scope a cc:CIIntegration ;
     cc:rel_integrates_with cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
-cc:doc_admin_builtin_guard_sec_default a cc:SecurityBoundary ;
-    rdfs:label "Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed" ;
-    rdfs:comment "Official Manage-mods admin documentation: Claude Code loads a built-in Mod named sec-default@builtin ahead of every Mod a user installs; users cannot turn it off, and /plugin plus the debug log list it as cc-plugin-sec-default. It loads when the machine has managed settings or a managed-mcp.json file, or the session runs on Team/Enterprise /login credentials; API-key, Bedrock, Vertex and Foundry sessions load it only on a machine with managed settings or managed-mcp.json, and a long-lived CLAUDE_CODE_OAUTH_TOKEN session does not count as that login. The guard fails closed: if it cannot read managed settings it refuses every user Mod at load; if it cannot check deny rules for a call a user Mod approved, it refuses the call. Records the documented load-trigger and fail-closed boundary only; the guard source is public in the mods/sec-default directory of the Claude Code repository." ;
-    cc:attribute_debug_listing_id "cc-plugin-sec-default" ;
-    cc:attribute_fail_closed "True" ;
-    cc:attribute_guard_id "sec-default@builtin" ;
-    cc:attribute_managed_settings_key "pluginConfigs:cc-plugin-sec-default@builtin" ;
-    cc:attribute_source_repo_dir "anthropics/claude-code mods/sec-default" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "",
-        "Built-in guard retains this filtered-hook policy boundary." ;
-    cc:rel_constrained_by cc:doc_admin_guard_user_mod_hook_event_filter_boundary,
-        cc:doc_mod_other_mods_plugin_register_event ;
-    cc:source "https://code.claude.com/docs/en/admin.md" .
-
 cc:doc_admin_guard_user_mod_hook_event_filter_boundary a cc:PermissionBoundary ;
     rdfs:label "Built-in guard filters user-Mod hooks on listed Mod events; organization-owned Mod keeps those hooks" ;
     rdfs:comment "Official Mods administration documentation: where the built-in sec-default@builtin guard loads, hooks registered by a user Mod on the listed guarded Mod events do not run; the plugin details and /plugin Errors tab name the filtered hooks. Only a Mod counted as the organization's own keeps those hooks, or the guard can be removed from prependPlugins. This records the public managed-policy boundary only; it does not model the guard's internal source." ;
@@ -36906,6 +36894,41 @@ cc:doc_mobile_local_only_terminal_commands_remote_control_limit a cc:Surface ;
     cc:attribute_source_page "https://code.claude.com/docs/en/mobile.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/mobile.md" .
+
+cc:doc_mod_api_fs_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive" ;
+    rdfs:comment "Official Mods API documentation: $.fs covers read(path), write(path, text), exists(path), stat(path) and list(path) on files and directories. In $.fs and $.process a relative path resolves against the session working directory, or that of the subagent whose event the hook handles. $.fs.list returns one directory's entries as { name, kind, size, isLink } and is not recursive. Mods reach these with the same permissions as the user running Claude Code; the hooks module itself has no Node APIs, timers, network or file access of its own." ;
+    cc:attribute_list_recursive "False" ;
+    cc:attribute_methods "['read', 'write', 'exists', 'stat', 'list']" ;
+    cc:attribute_namespace "$.fs" ;
+    cc:attribute_path_resolution "session or subagent working directory" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
+cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop" ;
+    rdfs:comment "Official Mods API documentation: $.http.fetch(url, init) works over http or https and resolves to { status, ok, headers, text } once the body is read. It follows up to five redirects; on a redirect to a different origin it keeps only accept, accept-language, content-type and user-agent request headers and drops the rest, so a request depending on another header such as Authorization can fail after that redirect. Timeout and body-size limits are documented in the Mods reference limits section." ;
+    cc:attribute_max_redirects "5" ;
+    cc:attribute_method "fetch" ;
+    cc:attribute_namespace "$.http" ;
+    cc:attribute_origin_switch_kept_headers "['accept', 'accept-language', 'content-type', 'user-agent']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
+cc:doc_mod_api_mcp_call_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook" ;
+    rdfs:comment "Official Mods API documentation: $.mcp.call invokes a tool on a connected MCP server from inside a Mod. Like $.tool.call it can skip permission rules, permission prompts, a hook's ask and the auto-mode classifier by default under the guard boundary documented in admin.md. Records the documented namespace method and permission-skip boundary only; server connection details stay with existing MCP entries." ;
+    cc:attribute_method "call" ;
+    cc:attribute_namespace "$.mcp" ;
+    cc:attribute_target "connected MCP server tool" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:doc_mod_api_session_messages_usage a cc:Capability ;
     rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
@@ -44732,6 +44755,19 @@ cc:doc_mdm_policy_managed_settings_source a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
+cc:doc_mod_api_process_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone" ;
+    rdfs:comment "Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with `$.process.spawn started, and a plugin withheld its result:` (command still running; stopped) or `$.process.spawn ran, and a plugin withheld its result:` (command had exited)." ;
+    cc:attribute_default_timeout_seconds "30" ;
+    cc:attribute_methods "['run', 'spawn']" ;
+    cc:attribute_namespace "$.process" ;
+    cc:attribute_shell "False" ;
+    cc:attribute_spawn_withhold_undoable "False" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
 cc:doc_mod_event_matcher_filter a cc:Capability ;
     rdfs:label "Mod event matcher filter narrows on() hook event handling" ;
     rdfs:comment "Hook 通过 on 的第二个参数 matcher 只处理匹配事件；字段可为单值、允许值数组或正则；所有字段匹配后才运行。" ;
@@ -46553,6 +46589,21 @@ cc:client_sdk_dashscope_python a cc:ClientSDK ;
     cc:rel_integrates_with cc:client_sdk_dashscope_java,
         cc:client_sdk_dashscope_nodejs ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope" .
+
+cc:doc_admin_builtin_guard_sec_default a cc:SecurityBoundary ;
+    rdfs:label "Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed" ;
+    rdfs:comment "Official Manage-mods admin documentation: Claude Code loads a built-in Mod named sec-default@builtin ahead of every Mod a user installs; users cannot turn it off, and /plugin plus the debug log list it as cc-plugin-sec-default. It loads when the machine has managed settings or a managed-mcp.json file, or the session runs on Team/Enterprise /login credentials; API-key, Bedrock, Vertex and Foundry sessions load it only on a machine with managed settings or managed-mcp.json, and a long-lived CLAUDE_CODE_OAUTH_TOKEN session does not count as that login. The guard fails closed: if it cannot read managed settings it refuses every user Mod at load; if it cannot check deny rules for a call a user Mod approved, it refuses the call. Records the documented load-trigger and fail-closed boundary only; the guard source is public in the mods/sec-default directory of the Claude Code repository." ;
+    cc:attribute_debug_listing_id "cc-plugin-sec-default" ;
+    cc:attribute_fail_closed "True" ;
+    cc:attribute_guard_id "sec-default@builtin" ;
+    cc:attribute_managed_settings_key "pluginConfigs:cc-plugin-sec-default@builtin" ;
+    cc:attribute_source_repo_dir "anthropics/claude-code mods/sec-default" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "",
+        "Built-in guard retains this filtered-hook policy boundary." ;
+    cc:rel_constrained_by cc:doc_admin_guard_user_mod_hook_event_filter_boundary,
+        cc:doc_mod_other_mods_plugin_register_event ;
+    cc:source "https://code.claude.com/docs/en/admin.md" .
 
 cc:doc_agent_view_default_open a cc:Surface ;
     rdfs:label "Agent view 默认打开（Open agent view by default）" ;
@@ -48407,14 +48458,6 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
-cc:doc_mod_reference_files_hook_function_events_elements a cc:IntegrationArtifact ;
-    rdfs:label "Mod reference: files, hook function, events, Mods API methods, render sites and UI elements" ;
-    rdfs:comment "Mod 参考页登记文件组织、钩子函数、事件对象、API 方法、渲染站点与界面元素；条目只记录公开参考结构，不收录未公开源码或算法。" ;
-    cc:attribute_documentation_status "official public documentation" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/reference.md" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
 cc:doc_project_thread_instruction_context_overview_status a cc:Session ;
     rdfs:label "Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads" ;
     rdfs:comment "Projects 文档：bug 报告、堆栈或任务列表进入同一项目并各自形成线程；项目指令作为常驻上下文到达新线程；概览面板显示完成、待审 PR 与等待中的线程。" ;
@@ -48699,6 +48742,14 @@ cc:doc_mod_other_mods_plugin_register_event a cc:HookEvent ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_mod_reference_files_hook_function_events_elements ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_mod_reference_files_hook_function_events_elements a cc:IntegrationArtifact ;
+    rdfs:label "Mod reference: files, hook function, events, Mods API methods, render sites and UI elements" ;
+    rdfs:comment "Mod 参考页登记文件组织、钩子函数、事件对象、API 方法、渲染站点与界面元素；条目只记录公开参考结构，不收录未公开源码或算法。" ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/reference.md" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
 cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
@@ -50236,34 +50287,6 @@ cc:hook_session_start a cc:HookEvent ;
     cc:rel_exposes cc:entry_2_1_332_session_title ;
     cc:rel_integrates_with cc:session_transcript .
 
-cc:feat_mods a cc:Capability ;
-    rdfs:label "Claude Mods 插件深度行为修改机制" ;
-    rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_gateway_subscription_separate_configuration_boundary,
-        cc:doc_llm_gateway_provider_key_server_side_developer_credentials,
-        cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
-        cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
-        cc:doc_plugin_relevance_managed_suggestions_enable_policy,
-        cc:doc_share_session_recipient_content_credential_redaction_boundary ;
-    cc:rel_exposes cc:doc_large_codebase_layered_claude_md_scope_skills_worktrees,
-        cc:doc_mod_api_model_background_session_messages,
-        cc:doc_mod_test_stub_fake_session_policy_test,
-        cc:doc_mod_ui_layout_text_markdown_code_box_input,
-        cc:doc_mods_overview_capabilities,
-        cc:doc_project_thread_instruction_context_overview_status ;
-    cc:rel_integrates_with cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
-        cc:doc_marketplace_host_private_access_company_rollout_size_limits,
-        cc:doc_mod_events_hook_next_retry_answer,
-        cc:doc_mod_reference_files_hook_function_events_elements,
-        cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
-        cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
-        cc:doc_prompt_library_related_workflows_practices_external_blog,
-        cc:plugin_bundle .
-
 cc:mem_claude_md a cc:Capability ;
     rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
     rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
@@ -50355,6 +50378,34 @@ cc:claude_code_action a cc:CIIntegration ;
         cc:repo_claude_code ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
+
+cc:feat_mods a cc:Capability ;
+    rdfs:label "Claude Mods 插件深度行为修改机制" ;
+    rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_gateway_subscription_separate_configuration_boundary,
+        cc:doc_llm_gateway_provider_key_server_side_developer_credentials,
+        cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
+        cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
+        cc:doc_plugin_relevance_managed_suggestions_enable_policy,
+        cc:doc_share_session_recipient_content_credential_redaction_boundary ;
+    cc:rel_exposes cc:doc_large_codebase_layered_claude_md_scope_skills_worktrees,
+        cc:doc_mod_api_model_background_session_messages,
+        cc:doc_mod_test_stub_fake_session_policy_test,
+        cc:doc_mod_ui_layout_text_markdown_code_box_input,
+        cc:doc_mods_overview_capabilities,
+        cc:doc_project_thread_instruction_context_overview_status ;
+    cc:rel_integrates_with cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
+        cc:doc_marketplace_host_private_access_company_rollout_size_limits,
+        cc:doc_mod_events_hook_next_retry_answer,
+        cc:doc_mod_reference_files_hook_function_events_elements,
+        cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
+        cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
+        cc:doc_prompt_library_related_workflows_practices_external_blog,
+        cc:plugin_bundle .
 
 cc:tool_agent_message a cc:Capability ;
     rdfs:label "Agent / SendMessage / ListAgents" ;
@@ -52146,6 +52197,7 @@ cc:HookEvent a owl:Class ;
         cc:doc_mod_event_turn_complete,
         cc:doc_mod_event_turn_start,
         cc:doc_mod_events_hook_next_retry_answer,
+        cc:doc_mod_guard_filtered_prompt_skill_session_hooks,
         cc:doc_mod_other_mods_plugin_register_event,
         cc:doc_mod_settings_hook_classic_event,
         cc:doc_mod_tool_describe_event,
@@ -52629,6 +52681,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_mcp_tool_call_timeout,
         cc:doc_mdm_policy_managed_settings_source,
         cc:doc_memory_retention_sweep_boundary,
+        cc:doc_mod_direct_api_call_approval_skip_and_guard_precedence,
         cc:doc_mod_tool_call_pending_approval,
         cc:doc_mod_tool_check_agent_id_field,
         cc:doc_mod_tool_check_ceiling_field,
@@ -53681,6 +53734,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_mod_hooks_worker_crash_unload_boundary,
         cc:doc_mod_interrupt_background_work_fate_table,
         cc:doc_mod_interrupt_queue_drop_boundary,
+        cc:doc_mod_network_policy_fetch_and_process_gap,
         cc:doc_mod_refused_call_result_shapes_per_method,
         cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
         cc:doc_monitor_websocket_host_deny_boundary,
