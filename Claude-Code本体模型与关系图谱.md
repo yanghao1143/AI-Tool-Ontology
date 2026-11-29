@@ -4243,6 +4243,34 @@
 | entry_2_1_330_esc_not_end_lsp_tool_call_slow_language_server | Tool | Esc does not end an LSP tool call that is waiting for a slow or stuck language server | changelog-derived | 官方 changelog 2.1.330：Esc 未结束等待缓慢或卡住语言服务器的 LSP 工具调用。条目记录 LSP 工具中断交互边界。 |
 | entry_2_1_331_vscode_diff_tabs_order_later_edit_cancels_earlier | Surface | VS Code diff tabs: approval-waiting subagent tabs keep order; later edit no longer cancels an earlier one | official-public-documentation-entry | 2.1.331 changelog 修复：多个子代理等待审批时，diff 标签页不再乱序；同一文件的后续编辑不再取消更早的待处理编辑。边界：仅 VS Code 扩展界面标签页与编辑队列行为，不改变审批权限规则或子代理通信协议。 |
 | entry_2_1_331_vscode_helper_process_per_tab_no_browser | Surface | VS Code: @-mention helper process no longer lingers per tab when no browser is connected | official-public-documentation-entry | 2.1.331 changelog 修复：无浏览器连接时，每个标签页不再残留一个 @-mention 辅助进程；Claude in Chrome 服务不可达的例外情形除外。边界：属于编辑器辅助进程生命周期修复，不涉及权限审批、模型调用或会话状态。 |
+| entry_2_1_329_hook_trust_dialog_folder_declaration | 核心能力 | trust dialog showing where a folder's hooks are declared | changelog-derived | 官方 changelog 2.1.329：新增信任对话框提示，说明某个文件夹的 hooks 是在何处声明的；仅记录信任提示可见性，不收录 hook 脚本内部逻辑。 |
+| entry_2_1_329_managed_settings_hook_load_failure_warning | 核心能力 | non-interactive host warning when managed-settings hooks fail to load | changelog-derived | 官方 changelog 2.1.329：Claude Desktop 等非交互宿主在托管设置中的 hooks 加载失败时，会话内给出警告；边界为托管设置加载诊断，不记录失败 hook 的命令内容。 |
+| entry_2_1_329_tasks_scheduled_loop_wakeups_goals_forks | 核心能力 | /tasks lists scheduled tasks, /loop wakeups, goals and conversation forks | changelog-derived | 官方 changelog 2.1.329：/tasks 列表纳入本会话的定时任务、/loop 唤醒、目标与会话分叉；x 在询问后停止其中一项。 |
+| entry_2_1_329_mcp_server_page_jsonrpc_error_row | 核心能力 | /mcp server page Server message row showing remote HTTP MCP JSON-RPC error | changelog-derived | 官方 changelog 2.1.329：/mcp 服务器页面新增 Server message 行，展示拒绝连接的远程 HTTP MCP 服务器返回的 JSON-RPC 错误消息；只记录错误展示通道。 |
+| entry_2_1_329_status_marketplace_auto_update_row | 核心能力 | /status Marketplace auto-update row naming managed marketplaces without auto-update | changelog-derived | 官方 changelog 2.1.329：/status 新增 Marketplace auto-update 行，列出不自动更新的托管市场及其原因。 |
+| entry_2_1_329_code_mode_opentelemetry_events_enabled | 核心能力 | Code Mode can run while OpenTelemetry events and metrics are enabled | changelog-derived | 官方 changelog 2.1.329：支持在开启 OpenTelemetry 事件与指标时启用 Code Mode；Code 每次工具调用发送其事件，tracing 仍保持关闭。 |
+| entry_2_1_329_vscode_trust_prompt_review_line | 核心能力 | VS Code line after declining trust prompt with Review trust to reopen it | changelog-derived | 官方 changelog 2.1.329：VS Code 在拒绝信任提示后消息框上方新增一行，提供 Review trust 在不重载窗口的情况下重新调出提示。 |
+| entry_2_1_329_code_review_whole_branch_default_target | 核心能力 | /code-review with no target reviews whole branch against default branch | changelog-derived | 官方 changelog 2.1.329：多数模型上无目标参数的 /code-review 改为对照默认分支评审整个分支，并修复多提交分支丢失 diff 的问题。 |
+| entry_2_1_329_auto_mode_git_status_frequency | 核心能力 | auto mode runs git status less often to reduce wait in large repositories | changelog-derived | 官方 changelog 2.1.329：自动模式降低 git status 调用频率，使多数请求在大仓库中等待更少；丢弃改动的 git 命令在工作树检查前可能被阻止。 |
+| entry_2_1_329_exit_stop_tasks_resume_behavior | 核心能力 | Exit and stop tasks ends session scheduled tasks so they do not rerun on resume | changelog-derived | 官方 changelog 2.1.329：Exit and stop tasks 结束本会话定时任务，使其在恢复时不再运行；Claude 正在响应期间退出除外。 |
+| entry_2_1_329_gateway_access_control_cidr_startup_notice | 安全与许可边界 | gateway startup notice that access_control.allow_cidrs empty must not be publicly exposed | changelog-derived | 官方 changelog 2.1.329：网关在 access_control.allow_cidrs 为空时，启动警告改为每次启动以文本日志框内提示呈现：禁止将网关暴露到公网。 |
+| entry_2_1_328_auto_mode_third_party_provider_46_models | 核心能力 | auto mode for Opus 4.6 and Sonnet 4.6 on Bedrock, Agent Platform, Foundry and gateway | changelog-derived | 官方 changelog 2.1.328：Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 与 Claude apps 网关上的 Opus 4.6 / Sonnet 4.6 支持自动模式；未设置权限模式的交互会话以自动模式启动。 |
+| entry_2_1_328_mcp_tool_hook_onfailure_block | HookEvent | mcp_tool hook supports onFailure: block so a failing hook blocks the action | changelog-derived | 官方 changelog 2.1.328：mcp_tool hooks 与命令、HTTP hooks 一样支持 onFailure: block；hook 调用失败时阻止对应动作。 |
+| entry_2_1_328_otel_exporter_no_endpoint_warning | 核心能力 | /status and claude doctor warn when OpenTelemetry exporter has no endpoint | changelog-derived | 官方 changelog 2.1.328：OpenTelemetry exporter 无 endpoint、数据可能丢失时，/status 与 claude doctor 给出提示。 |
+| entry_2_1_328_disable_deferred_tool_resume_env | 核心能力 | CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME stops deferred tool call resume in -p sessions | changelog-derived | 官方 changelog 2.1.328：环境变量 CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME 允许宿主阻止 claude -p --resume 与 --continue 运行被 hook 推迟的工具调用。 |
+| entry_2_1_328_runner_repository_folder_option | CI/自动化集成 | self-hosted runner --repository-folder names session repository folder at capacity 1 | changelog-derived | 官方 changelog 2.1.328：自托管 runner 在 --capacity 1 下用 --repository-folder 指定会话使用的仓库文件夹，替代基础目录下不可为符号链接的路径。 |
+| entry_2_1_328_runner_hook_label_orchestrator_option | CI/自动化集成 | self-hosted runner orchestrator --hook-label passes session labels to spawn-runner hook | changelog-derived | 官方 changelog 2.1.328：claude self-hosted-runner orchestrator 的 --hook-label 选项把选定的会话标签交给 spawn-runner hook。 |
+| entry_2_1_328_runner_session_metadata_option | CI/自动化集成 | claude --environment --metadata key=value labels a session for spawn-runner hook | changelog-derived | 官方 changelog 2.1.328：claude --environment 的 --metadata key=value 为会话打标签，供 spawn-runner hook 使用。 |
+| entry_2_1_327_mcp_add_json_stdin_tokens_off_cli | 核心能力 | claude mcp add-json <name> - reads server JSON from stdin to keep tokens off CLI | changelog-derived | 官方 changelog 2.1.327：claude mcp add-json <name> - 从 stdin 读取服务器 JSON，使令牌不留在命令行；该命令不可在 Claude Code 会话内部使用。 |
+| entry_2_1_327_status_broken_config_files_and_matchers_list | 核心能力 | /status lists broken agent, skill, command, style files, keybinding errors, unavailable sandbox and unmatched hook matchers | changelog-derived | 官方 changelog 2.1.327：/status 列出损坏的 agent、skill、命令与输出样式文件、快捷键错误、不可用沙箱、被忽略的权限设置以及永不匹配的 hook matcher。 |
+| entry_2_1_327_config_other_settings_override_note | 核心能力 | /config notes when other settings override a row | changelog-derived | 官方 changelog 2.1.327：当其他设置覆盖某一行时，/config 给出说明。 |
+| entry_2_1_327_gateway_managed_settings_checksum_header | 安全与许可边界 | gateway hint header x-claude-code-managed-settings-checksum when managed settings enable hint headers | changelog-derived | 官方 changelog 2.1.327：在托管设置设置 CLAUDE_CODE_GATEWAY_HINT_HEADERS=1 时，网关提示头携带 x-claude-code-managed-settings-checksum；仅记录公开头名与触发条件。 |
+| entry_2_1_327_attribution_project_billing_group_setting | 核心能力 | attributionProject setting names session billing group for gateways with admin.billing_group_tag | changelog-derived | 官方 changelog 2.1.327：attributionProject 设置为会话指定计费组，供设置了 admin.billing_group_tag 的 Claude apps 网关使用。 |
+| entry_2_1_327_vscode_explorer_add_to_chat_menu | 核心能力 | VS Code Explorer right-click Add to Chat @-mentions selected files and folders | changelog-derived | 官方 changelog 2.1.327：VS Code 资源管理器右键菜单 Claude Code: Add to Chat 将所选文件与文件夹以 @ 提及方式带入聊天。 |
+| entry_2_1_327_exit_worktree_unsaved_work_confirmation | 核心能力 | ExitWorktree asks before removing a worktree that may hold unsaved work | changelog-derived | 官方 changelog 2.1.327：ExitWorktree 在移除可能存有未保存工作的 worktree 前询问；don't-ask 模式或无人应答时拒绝，除非 allow 规则、auto 或 bypass 权限模式允许。 |
+| entry_2_1_327_mcp_add_project_scope_missing_mcpservers_key | 核心能力 | claude mcp add --scope project stops instead of overwriting .mcp.json without mcpServers key | changelog-derived | 官方 changelog 2.1.327：当 .mcp.json 在顶层列出服务器而缺少 mcpServers 键时，claude mcp add --scope project 停止而不是覆盖文件。 |
+| entry_2_1_327_permission_prompt_arrow_no_wrap | 安全与许可边界 | permission prompt arrow keys stop at No instead of wrapping around | changelog-derived | 官方 changelog 2.1.327：多数权限提示的方向键在 No 处停止而不循环；超过最后一个答案的数字移动到 No。 |
+| entry_2_1_327_block_reads_outside_working_dir_bash_scope | 安全与许可边界 | blockReadsOutsideWorkingDirectories asks or denies more Bash commands outside working directories | changelog-derived | 官方 changelog 2.1.327：permissions.blockReadsOutsideWorkingDirectories 在 bypass 与 auto 模式下对更多工作目录外 Bash 命令询问，并在 auto 模式拒绝部分命令；命中 Read/Edit deny 规则路径的命令更多被拒绝。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -10970,6 +10998,34 @@
 | Esc does not end an LSP tool call that is waiting for a slow or stuck language server | 集成 | LSP 语言服务器工具 |  |
 | VS Code diff tabs: approval-waiting subagent tabs keep order; later edit no longer cancels an earlier one | 暴露能力 | VS Code / Cursor 扩展 | official changelog 2.1.331; VS Code extension surface |
 | VS Code: @-mention helper process no longer lingers per tab when no browser is connected | 暴露能力 | VS Code / Cursor 扩展 | official changelog 2.1.331; VS Code extension surface |
+| trust dialog showing where a folder's hooks are declared | 集成 | Hooks 生命周期钩子 | 官方 changelog 2.1.329 |
+| non-interactive host warning when managed-settings hooks fail to load | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 官方 changelog 2.1.329 |
+| /tasks lists scheduled tasks, /loop wakeups, goals and conversation forks | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.329 |
+| /mcp server page Server message row showing remote HTTP MCP JSON-RPC error | 集成 | MCP 外部工具与上下文接入 | 官方 changelog 2.1.329 |
+| /status Marketplace auto-update row naming managed marketplaces without auto-update | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.329 |
+| Code Mode can run while OpenTelemetry events and metrics are enabled | 集成 | Skills、Hooks、Memory 与插件 | 官方 changelog 2.1.329 |
+| VS Code line after declining trust prompt with Review trust to reopen it | 集成 | 权限与沙箱边界 | 官方 changelog 2.1.329 |
+| /code-review with no target reviews whole branch against default branch | 集成 | 计划模式与 Worktree 工具 | 官方 changelog 2.1.329 |
+| auto mode runs git status less often to reduce wait in large repositories | 受边界约束 | 权限与沙箱边界 | 官方 changelog 2.1.329 |
+| Exit and stop tasks ends session scheduled tasks so they do not rerun on resume | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.329 |
+| gateway startup notice that access_control.allow_cidrs empty must not be publicly exposed | 受边界约束 | 权限与沙箱边界 | 官方 changelog 2.1.329 |
+| auto mode for Opus 4.6 and Sonnet 4.6 on Bedrock, Agent Platform, Foundry and gateway | 集成 | 权限与沙箱边界 | 官方 changelog 2.1.328 |
+| mcp_tool hook supports onFailure: block so a failing hook blocks the action | 集成 | Hooks 生命周期钩子 | 官方 changelog 2.1.328 |
+| /status and claude doctor warn when OpenTelemetry exporter has no endpoint | 集成 | claude doctor 安装与设置只读诊断 | 官方 changelog 2.1.328 |
+| CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME stops deferred tool call resume in -p sessions | 依赖 | Hooks 生命周期钩子 | 官方 changelog 2.1.328 |
+| self-hosted runner --repository-folder names session repository folder at capacity 1 | 集成 | 权限与沙箱边界 | 官方 changelog 2.1.328 |
+| self-hosted runner orchestrator --hook-label passes session labels to spawn-runner hook | 集成 | Hooks 生命周期钩子 | 官方 changelog 2.1.328 |
+| claude --environment --metadata key=value labels a session for spawn-runner hook | 集成 | Hooks 生命周期钩子 | 官方 changelog 2.1.328 |
+| claude mcp add-json <name> - reads server JSON from stdin to keep tokens off CLI | 集成 | MCP 外部工具与上下文接入 | 官方 changelog 2.1.327 |
+| /status lists broken agent, skill, command, style files, keybinding errors, unavailable sandbox and unmatched hook matchers | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 官方 changelog 2.1.327 |
+| /config notes when other settings override a row | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 官方 changelog 2.1.327 |
+| gateway hint header x-claude-code-managed-settings-checksum when managed settings enable hint headers | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 官方 changelog 2.1.327 |
+| attributionProject setting names session billing group for gateways with admin.billing_group_tag | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 官方 changelog 2.1.327 |
+| VS Code Explorer right-click Add to Chat @-mentions selected files and folders | 集成 | Skills、Hooks、Memory 与插件 | 官方 changelog 2.1.327 |
+| ExitWorktree asks before removing a worktree that may hold unsaved work | 集成 | ExitWorktree 退出 Worktree 工具 | 官方 changelog 2.1.327 |
+| claude mcp add --scope project stops instead of overwriting .mcp.json without mcpServers key | 集成 | MCP 外部工具与上下文接入 | 官方 changelog 2.1.327 |
+| permission prompt arrow keys stop at No instead of wrapping around | 受边界约束 | 权限与沙箱边界 | 官方 changelog 2.1.327 |
+| blockReadsOutsideWorkingDirectories asks or denies more Bash commands outside working directories | 受边界约束 | 权限与沙箱边界 | 官方 changelog 2.1.327 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
