@@ -5019,6 +5019,7 @@
 | boundary_otel_logrecord_attribute_count_limit_drop_order | 安全与许可边界 | OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | official-public-docs-derived | Official monitoring documentation: if OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT is set below the number of attributes on a tool_decision event, the OpenTelemetry SDK drops the attributes Claude Code set last. Documented drop order is parent_agent_id, agent_id, request_id, permission_mode, classifier_category, then classifier_verdict, skipping attributes the event does not carry. parent_agent_id, agent_id and request_id require v2.1.310 or later; permission_mode, classifier_category and classifier_verdict use this order on v2.1.302 or later. |
 | doc_sdk_ts_add_plugins_option | 代理 SDK | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | official-doc-derived | The TypeScript Agent SDK reloadPlugins({ addPlugins }) option loads plugin folders absent from the startup plugins option. Each entry is { type: "local", path } with an absolute path; loaded folders and their plugin MCP servers connect in one pass. After a successful load the folder remains part of the session and need not be passed again. If reloadPlugins rejects, none of the folders are added; documented refusals include a malformed or relative path, managed disableSideloadFlags, and sandbox rebuild failure. The Python SDK has no equivalent reloadPlugins method; use the /reload-plugins prompt instead. |
 | doc_cache_gateway_cache_control_marker_boundary | 核心能力 | Gateway cache_control marker propagation boundary | official-public-docs-derived | 官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。 |
+| doc_pr_steward_session_environment_boundary | 安全与许可边界 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | official-public-docs-derived | 官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15077,6 +15078,10 @@
 | class:Capability | instance_of | Gateway cache_control marker propagation boundary |  |
 | Gateway cache_control marker propagation boundary | 集成 | LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through | gateway protocol passthrough |
 | Gateway cache_control marker propagation boundary | 依赖 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | prompt-cache lifecycle context |
+| class:SecurityBoundary | instance_of | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 |  |
+| PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 受边界约束 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | PR Steward agent runs under the hosted session token and permission-prompt isolation boundary. |
+| PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | 集成 | PR Steward 不批准、不合并 PR 的权限边界 | Session environment isolation sits alongside the no-approval/no-merge Steward boundary. |
+| PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | 集成 | PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags | Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

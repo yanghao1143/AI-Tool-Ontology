@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4998** 个实例、**10053** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4999** 个实例、**10057** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2816,6 +2816,7 @@
 | boundary_openai_api_data_policy | OpenAI API 与商业工作区默认不用于基础模型训练边界 | official-doc-derived | 默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。 |
 | doc_mod_hooks_worker_crash_unload_boundary | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | official-public-docs-derived | Official Mod troubleshooting documentation: installed Mods share one hooks worker thread. When a crash or non-responsive stop can be traced to a single Mod, Claude Code unloads that Mod only. When the worker stops three times and the stops cannot be attributed to one Mod, every non-built-in Mod (including organization-deployed Mods) is unloaded for the session; built-in Mods keep running. Reload with /reload-plugins or start a new session. This boundary covers worker-lifecycle unloading, not the permissions or policy decisions made by the built-in guard. |
 | boundary_otel_logrecord_attribute_count_limit_drop_order | OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | official-public-docs-derived | Official monitoring documentation: if OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT is set below the number of attributes on a tool_decision event, the OpenTelemetry SDK drops the attributes Claude Code set last. Documented drop order is parent_agent_id, agent_id, request_id, permission_mode, classifier_category, then classifier_verdict, skipping attributes the event does not carry. parent_agent_id, agent_id and request_id require v2.1.310 or later; permission_mode, classifier_category and classifier_verdict use this order on v2.1.302 or later. |
+| doc_pr_steward_session_environment_boundary | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | official-public-docs-derived | 官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。 |
 
 ## 模型与托管服务
 
@@ -14630,6 +14631,10 @@
 | class:Capability | 归类为 | Gateway cache_control marker propagation boundary |  |
 | Gateway cache_control marker propagation boundary | 集成 | LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through | gateway protocol passthrough |
 | Gateway cache_control marker propagation boundary | 依赖 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | prompt-cache lifecycle context |
+| class:SecurityBoundary | 归类为 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 |  |
+| PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 受边界约束 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | PR Steward agent runs under the hosted session token and permission-prompt isolation boundary. |
+| PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | 集成 | PR Steward 不批准、不合并 PR 的权限边界 | Session environment isolation sits alongside the no-approval/no-merge Steward boundary. |
+| PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | 集成 | PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags | Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf. |
 
 ## 边界规则
 

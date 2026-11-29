@@ -6968,15 +6968,6 @@ cc:doc_powershell_tool_enable_environment a cc:Tool ;
     cc:rel_integrates_with cc:doc_perm_powershell_alias_ast_compound_rule ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:doc_pr_steward_refused_github_app_requests a cc:SecurityBoundary ;
-    rdfs:label "PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags" ;
-    rdfs:comment "官方 PR Steward security 文档：Anthropic 托管环境会拒绝 Steward 以 GitHub App 身份发出的审批、修改分支保护/规则集/状态或写 check run、删除分支、推送标签请求；其余请求留给 GitHub 分支规则控制。条目记录公开服务拒绝边界，不收录令牌或内部调用签名。" ;
-    cc:attribute_refused_requests "['Approve a pull request', 'Change branch protection, rulesets, or statuses, or write check runs', 'Delete a branch', 'Push tags']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_pr_steward_security_boundary ;
-    cc:source "https://code.claude.com/docs/en/pr-steward-security" .
-
 cc:doc_pr_steward_repo_skill_instructions a cc:Skill ;
     rdfs:label "PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior" ;
     rdfs:comment "官方 PR Steward pull-request 文档：仓库可在 .claude/skills/steward/SKILL.md 保存供所有人 PR 使用的 Steward 指令；该文件是给代理的指令材料，边界是项目技能配置与人工评审规则不能替代审批、合并保护。" ;
@@ -36543,6 +36534,30 @@ cc:doc_plugin_unused_recently_usage_signal_boundary a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/plugins/measure.md" .
 
+cc:doc_pr_steward_refused_github_app_requests a cc:SecurityBoundary ;
+    rdfs:label "PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags" ;
+    rdfs:comment "官方 PR Steward security 文档：Anthropic 托管环境会拒绝 Steward 以 GitHub App 身份发出的审批、修改分支保护/规则集/状态或写 check run、删除分支、推送标签请求；其余请求留给 GitHub 分支规则控制。条目记录公开服务拒绝边界，不收录令牌或内部调用签名。" ;
+    cc:attribute_refused_requests "['Approve a pull request', 'Change branch protection, rulesets, or statuses, or write check runs', 'Delete a branch', 'Push tags']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_pr_steward_security_boundary ;
+    cc:source "https://code.claude.com/docs/en/pr-steward-security" .
+
+cc:doc_pr_steward_session_environment_boundary a cc:SecurityBoundary ;
+    rdfs:label "PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示" ;
+    rdfs:comment "官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。" ;
+    cc:attribute_comment_and_review_sources "PR author, repository write-access users and bots; a direct session read may also see comments from other people." ;
+    cc:attribute_hosting "Anthropic-hosted cloud session; GitHub Enterprise Server uses the organization-created app; self-hosted Steward is documented separately." ;
+    cc:attribute_instruction_files "Read from the default branch." ;
+    cc:attribute_permission_prompt "Session starts in auto mode and a permission request is denied." ;
+    cc:attribute_token_placement "GitHub App token stays outside the session sandbox; the Anthropic service adds it to the session's gh and git requests." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf.",
+        "Session environment isolation sits alongside the no-approval/no-merge Steward boundary." ;
+    cc:rel_integrates_with cc:doc_pr_steward_refused_github_app_requests,
+        cc:doc_pr_steward_security_boundary ;
+    cc:source "https://code.claude.com/docs/en/pr-steward-security" .
+
 cc:doc_project_coordinator_model_separate a cc:ModelService ;
     rdfs:label "Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings" ;
     rdfs:comment "官方 Projects 文档：Threads 设置决定新线程使用的模型与 effort；Coordinator 设置决定项目对话（统筹各线程的 Claude）所用模型。单个任务可在提示中要求使用其他模型，运行中的线程可通过其模型选择器切换；模型选择不授予仓库、网络或文件系统之外的额外权限。" ;
@@ -43797,17 +43812,6 @@ cc:doc_plugin_monitor_background_shell_lifecycle a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins/security.md" .
 
-cc:doc_pr_steward_security_boundary a cc:SecurityBoundary ;
-    rdfs:label "PR Steward 不批准、不合并 PR 的权限边界" ;
-    rdfs:comment "PR Steward 可在受关注 PR 上推送提交并回复评论；审批与合并必须由 GitHub 分支保护、人工审批和组织规则控制，不能由 Steward 代理代替完成。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_pr_steward_security_boundary" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_pr_steward_agent,
-        cc:doc_watch_relied_on_file_change_boundary ;
-    cc:source "https://code.claude.com/docs/en/pr-steward.md" .
-
 cc:doc_project_when_to_use a cc:Product ;
     rdfs:label "Projects: when a standing project coordinator fits ongoing multi-thread work" ;
     rdfs:comment "Projects documentation defines the use case for a persistent project that coordinates ongoing work across threads; standalone sessions, workflows and other tools remain separate when they fit better." ;
@@ -45575,6 +45579,17 @@ cc:doc_permission_rule_input_parameter_match a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_pr_steward_security_boundary a cc:SecurityBoundary ;
+    rdfs:label "PR Steward 不批准、不合并 PR 的权限边界" ;
+    rdfs:comment "PR Steward 可在受关注 PR 上推送提交并回复评论；审批与合并必须由 GitHub 分支保护、人工审批和组织规则控制，不能由 Steward 代理代替完成。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_pr_steward_security_boundary" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_pr_steward_agent,
+        cc:doc_watch_relied_on_file_change_boundary ;
+    cc:source "https://code.claude.com/docs/en/pr-steward.md" .
+
 cc:doc_routine_github_trigger a cc:CIIntegration ;
     rdfs:label "定时任务 GitHub trigger：仓库事件触发运行" ;
     rdfs:comment "官方 scheduled tasks 文档的 GitHub trigger：按支持的仓库事件与 PR 过滤条件触发任务；区别于 API 调用和定时 schedule。" ;
@@ -46617,10 +46632,12 @@ cc:doc_pr_steward_agent a cc:CodingAgent ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_pr_steward_agent" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
+    cc:note_constrained_by "",
+        "PR Steward agent runs under the hosted session token and permission-prompt isolation boundary." ;
     cc:note_exposes "" ;
     cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_ship_enterprise_fork_pr_opening_boundary,
+    cc:rel_constrained_by cc:doc_pr_steward_session_environment_boundary,
+        cc:doc_ship_enterprise_fork_pr_opening_boundary,
         cc:doc_ship_steward_builtin_disable_env ;
     cc:rel_exposes cc:doc_watch_stopped_reason_classification ;
     cc:rel_integrates_with cc:ci_code_review_service ;
@@ -52241,6 +52258,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_plugin_relevance_marketplace_managed_source_allowlist,
         cc:doc_pr_steward_refused_github_app_requests,
         cc:doc_pr_steward_security_boundary,
+        cc:doc_pr_steward_session_environment_boundary,
         cc:doc_process_wrapper_covered_processes_excluded_windows_boundary,
         cc:doc_project_enforced_thread_daily_cap,
         cc:doc_project_plan_surface_provider_boundary,
