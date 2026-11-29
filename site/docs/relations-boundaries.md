@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4993** 个实例、**10037** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4996** 个实例、**10046** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2451,6 +2451,7 @@
 | cap_gemini_cli_authentication_methods | Gemini CLI Google authentication entry methods | official-documentation-capability | Gemini CLI 通过 Google 服务完成认证；公开文档列出交互式 Google 登录、Gemini API 密钥、Vertex AI、无头（非交互）模式与 Google Cloud Shell 等认证入口。账号、凭证格式、区域可用性与配额仍以 Google 官方文档和对应云服务条款为准；本条目不记录密钥、令牌或凭证解析内部常量。 |
 | doc_scheduled_loop_detach_keeps_running | 后台附着会话分离而不自停循环（detach without stopping a self-paced loop） | official-doc-derived | 官方定时任务文档：附着到后台会话且 Claude 空闲时，在空提示框按两次 Ctrl+C 分离会话；自节奏循环仍在等待下一次迭代并按计划触发。若希望停止循环，应在分离前按 Esc。固定间隔循环不随 Ctrl+C/Esc 停止，需显式取消。条目只记录公开的分离与停止边界，不收录后台进程调度、唤醒队列内部实现或凭证流程。 |
 | doc_scheduled_loop_cron_interval_conversion | 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | official-doc-derived | 官方定时任务文档：提供间隔时，/loop 将提示词间隔转换为 cron 表达式、安排作业并确认节拍与作业 ID。支持单位 s、m、h、d；秒按 cron 一分钟粒度向上取整；无法对齐到干净 cron 步进的间隔（如 7m、90m）取整到最近的可用步进，Claude 会说明所选结果。条目只记录公开时间表达式转换规则，不收录调度器内部队列或后台作业持久化实现。 |
+| env_otel_metrics_temporality_preference | OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | official-public-docs-derived | Official monitoring documentation: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE sets the metrics temporality preference. The default is delta; set cumulative when the backend expects cumulative temporality. The entry records this public SDK configuration boundary only, not exporter internals, collector deployment, or backend retention. |
 
 ## 安全与许可边界
 
@@ -2812,6 +2813,7 @@
 | doc_legal_claude_code_name_logo_trademark_boundary | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | official-public-docs-derived | 官方 legal-and-compliance 文档：集成商可以准确地用纯文本说明自己的产品预装或运行 Claude Code；不得将 Claude Code 或 Anthropic 的名称、标志用于自有产品、功能或公司名称，不得用于自有 logo，也不得以暗示 Anthropic 开发、背书或与产品合作的方式使用。其他名称或标志使用须遵循 Anthropic Trademark Guidelines 并取得书面许可。本条目只记录公开品牌使用边界，不收录商标执法内部规则。 |
 | boundary_openai_api_data_policy | OpenAI API 与商业工作区默认不用于基础模型训练边界 | official-doc-derived | 默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。 |
 | doc_mod_hooks_worker_crash_unload_boundary | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | official-public-docs-derived | Official Mod troubleshooting documentation: installed Mods share one hooks worker thread. When a crash or non-responsive stop can be traced to a single Mod, Claude Code unloads that Mod only. When the worker stops three times and the stops cannot be attributed to one Mod, every non-built-in Mod (including organization-deployed Mods) is unloaded for the session; built-in Mods keep running. Reload with /reload-plugins or start a new session. This boundary covers worker-lifecycle unloading, not the permissions or policy decisions made by the built-in guard. |
+| boundary_otel_logrecord_attribute_count_limit_drop_order | OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | official-public-docs-derived | Official monitoring documentation: if OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT is set below the number of attributes on a tool_decision event, the OpenTelemetry SDK drops the attributes Claude Code set last. Documented drop order is parent_agent_id, agent_id, request_id, permission_mode, classifier_category, then classifier_verdict, skipping attributes the event does not carry. parent_agent_id, agent_id and request_id require v2.1.310 or later; permission_mode, classifier_category and classifier_verdict use this order on v2.1.302 or later. |
 
 ## 模型与托管服务
 
@@ -14610,6 +14612,15 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-Live-Harness Official GitHub Repository |  |
 | QwenLM/Qwen-Live-Harness Official GitHub Repository | 集成 | Qwen-Agent Framework |  |
 | QwenLM/Qwen-Live-Harness Official GitHub Repository | 经由协议连通 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
+| class:PermissionBoundary | 归类为 | Built-in guard filters user-Mod hooks on listed Mod events; organization-owned Mod keeps those hooks | Official TBox class membership edge. |
+| Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed | 受边界约束 | Built-in guard filters user-Mod hooks on listed Mod events; organization-owned Mod keeps those hooks | Built-in guard retains this filtered-hook policy boundary. |
+| Built-in guard filters user-Mod hooks on listed Mod events; organization-owned Mod keeps those hooks | 集成 | Mod plugin.register event: intervene before another mod's hooks module loads | Guard filtering is mounted on the Mod plugin.register load event. |
+| class:Capability | 归类为 | OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | Official TBox class membership edge. |
+| OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | 依赖 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | Metrics temporality setting belongs to the OTel exporter signal group. |
+| OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | 集成 | OpenTelemetry per-signal endpoint, protocol and headers override for metrics, logs and traces | Ties the metrics preference to the per-signal OTLP configuration record. |
+| class:SecurityBoundary | 归类为 | OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | Official TBox class membership edge. |
+| OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | 受边界约束 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | The SDK attribute-count drop-order boundary applies under the OTel exporter signal group. |
+| OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | 集成 | OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity | Links the count-limit boundary to the documented OTel metric/event cardinality record. |
 
 ## 边界规则
 

@@ -214,6 +214,21 @@ cc:bedrock_gateway_assume_role a cc:Protocol ;
     cc:rel_connects_via cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:boundary_otel_logrecord_attribute_count_limit_drop_order a cc:SecurityBoundary ;
+    rdfs:label "OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered" ;
+    rdfs:comment "Official monitoring documentation: if OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT is set below the number of attributes on a tool_decision event, the OpenTelemetry SDK drops the attributes Claude Code set last. Documented drop order is parent_agent_id, agent_id, request_id, permission_mode, classifier_category, then classifier_verdict, skipping attributes the event does not carry. parent_agent_id, agent_id and request_id require v2.1.310 or later; permission_mode, classifier_category and classifier_verdict use this order on v2.1.302 or later." ;
+    cc:attribute_drop_order "['parent_agent_id', 'agent_id', 'request_id', 'permission_mode', 'classifier_category', 'classifier_verdict']" ;
+    cc:attribute_event "tool_decision" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/monitoring-usage.md" ;
+    cc:attribute_variable "OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT" ;
+    cc:attribute_version_requirements "{'parent_agent_id_agent_id_request_id': 'v2.1.310 or later', 'permission_mode_classifier_category_classifier_verdict': 'v2.1.302 or later'}" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "The SDK attribute-count drop-order boundary applies under the OTel exporter signal group." ;
+    cc:note_integrates_with "Links the count-limit boundary to the documented OTel metric/event cardinality record." ;
+    cc:rel_constrained_by cc:doc_otel_signal_exporters ;
+    cc:rel_integrates_with cc:doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
 cc:bp_btw_command a cc:Tool ;
     rdfs:label "/btw 不入历史的快速问答" ;
     rdfs:comment "/btw 回答一次性小问题，不向会话历史追加条目" ;
@@ -6369,15 +6384,6 @@ cc:doc_otel_agent_trace_reading_span_model a cc:IntegrationArtifact ;
     cc:rel_exposes cc:doc_otel_enhanced_agent_loop_trace_spans ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
 
-cc:doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo a cc:Capability ;
-    rdfs:label "OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity" ;
-    rdfs:comment "官方监控文档：指标与事件可按开关决定是否包含 session ID、应用版本、账户 UUID/账户 ID、入口点、资源属性标签与 VCS 仓库身份属性。自定义键会成为每条指标序列标签；高基数值会增加指标后端存储成本；OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false 可只在资源块发送自定义属性，不放入数据点标签。" ;
-    cc:attribute_toggles "['session_id', 'version', 'account_uuid', 'entrypoint', 'resource_attributes', 'repository']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_otel_signal_exporters ;
-    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
-
 cc:doc_otel_content_logging_optin_gates_truncation_boundary a cc:SecurityBoundary ;
     rdfs:label "OTel content logging gates: prompts, assistant responses, tool details, tool content and raw API bodies are opt-in with truncation limits" ;
     rdfs:comment "官方监控文档：用户提示、助手回复、工具参数与输入、工具内容、完整 Messages API 请求响应体分别有独立默认关闭的日志开关。启用原始 API body 意味着接受前述内容门会暴露的全部信息；内容受配置最大长度截断，默认 60 KB；SDK 属性长度限制更小时按更短限制截断。" ;
@@ -6421,16 +6427,6 @@ cc:doc_otel_per_call_env_options a cc:AgentSDK ;
     cc:rel_integrates_with cc:agent_sdk_python,
         cc:agent_sdk_typescript ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
-
-cc:doc_otel_signal_endpoint_protocol_headers_per_signal a cc:Capability ;
-    rdfs:label "OpenTelemetry per-signal endpoint, protocol and headers override for metrics, logs and traces" ;
-    rdfs:comment "官方监控文档：metrics、logs、traces 可分别选择导出器；端点、协议与认证头可按信号覆盖。OTLP 协议支持 grpc、http/json、http/protobuf；通用 OTLP endpoint/protocol/headers 被信号专用变量覆盖，各信号头与通用头合并。" ;
-    cc:attribute_protocols "['grpc', 'http/json', 'http/protobuf']" ;
-    cc:attribute_signals "['metrics', 'logs', 'traces']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_otel_signal_exporters ;
-    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
 
 cc:doc_otel_telemetry_enable_and_exporter_selection a cc:Capability ;
     rdfs:label "Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected" ;
@@ -22470,6 +22466,22 @@ cc:env_otel_metrics_include_version a cc:Capability ;
     cc:rel_integrates_with cc:doc_otel_signal_exporters ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_otel_metrics_temporality_preference a cc:Capability ;
+    rdfs:label "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative" ;
+    rdfs:comment "Official monitoring documentation: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE sets the metrics temporality preference. The default is delta; set cumulative when the backend expects cumulative temporality. The entry records this public SDK configuration boundary only, not exporter internals, collector deployment, or backend retention." ;
+    cc:attribute_allowed_values "['delta', 'cumulative']" ;
+    cc:attribute_default "delta" ;
+    cc:attribute_signal "metrics" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/monitoring-usage.md" ;
+    cc:attribute_standard "OpenTelemetry SDK environment variable" ;
+    cc:attribute_variable "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Metrics temporality setting belongs to the OTel exporter signal group." ;
+    cc:note_integrates_with "Ties the metrics preference to the per-signal OTLP configuration record." ;
+    cc:rel_depends_on cc:doc_otel_signal_exporters ;
+    cc:rel_integrates_with cc:doc_otel_signal_endpoint_protocol_headers_per_signal ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
 cc:env_otel_resource_include_host a cc:Capability ;
     rdfs:label "OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性" ;
     rdfs:comment "Set to 1 to add machine name and ID to OpenTelemetry resource attributes as host.name and host.id; excluded by default. Accepted from shell, user or managed settings; ignored in project and local settings." ;
@@ -34756,9 +34768,23 @@ cc:doc_admin_builtin_guard_sec_default a cc:SecurityBoundary ;
     cc:attribute_managed_settings_key "pluginConfigs:cc-plugin-sec-default@builtin" ;
     cc:attribute_source_repo_dir "anthropics/claude-code mods/sec-default" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_mod_other_mods_plugin_register_event ;
+    cc:note_constrained_by "",
+        "Built-in guard retains this filtered-hook policy boundary." ;
+    cc:rel_constrained_by cc:doc_admin_guard_user_mod_hook_event_filter_boundary,
+        cc:doc_mod_other_mods_plugin_register_event ;
     cc:source "https://code.claude.com/docs/en/admin.md" .
+
+cc:doc_admin_guard_user_mod_hook_event_filter_boundary a cc:PermissionBoundary ;
+    rdfs:label "Built-in guard filters user-Mod hooks on listed Mod events; organization-owned Mod keeps those hooks" ;
+    rdfs:comment "Official Mods administration documentation: where the built-in sec-default@builtin guard loads, hooks registered by a user Mod on the listed guarded Mod events do not run; the plugin details and /plugin Errors tab name the filtered hooks. Only a Mod counted as the organization's own keeps those hooks, or the guard can be removed from prependPlugins. This records the public managed-policy boundary only; it does not model the guard's internal source." ;
+    cc:attribute_concept "guard-filtered user-Mod hook event boundary" ;
+    cc:attribute_exception "organization-owned Mod" ;
+    cc:attribute_guard_id "sec-default@builtin" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/admin.md" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Guard filtering is mounted on the Mod plugin.register load event." ;
+    cc:rel_integrates_with cc:doc_mod_other_mods_plugin_register_event ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/admin.md" .
 
 cc:doc_advisor_advisor_model_source_precedence a cc:Capability ;
     rdfs:label "Advisor model source precedence: --advisor flag, advisorModel setting, /advisor command" ;
@@ -36296,6 +36322,15 @@ cc:doc_non_utf8_edit_write_encoding_guard a cc:SecurityBoundary ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/tools-reference.md" .
 
+cc:doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo a cc:Capability ;
+    rdfs:label "OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity" ;
+    rdfs:comment "官方监控文档：指标与事件可按开关决定是否包含 session ID、应用版本、账户 UUID/账户 ID、入口点、资源属性标签与 VCS 仓库身份属性。自定义键会成为每条指标序列标签；高基数值会增加指标后端存储成本；OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false 可只在资源块发送自定义属性，不放入数据点标签。" ;
+    cc:attribute_toggles "['session_id', 'version', 'account_uuid', 'entrypoint', 'resource_attributes', 'repository']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_otel_signal_exporters ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
 cc:doc_otel_enhanced_agent_loop_trace_spans a cc:IntegrationArtifact ;
     rdfs:label "Enhanced telemetry exposes interaction, llm_request, tool and hook agent-loop spans" ;
     rdfs:comment "Official observability documentation: with CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1, each agent-loop step becomes an inspectable span. claude_code.interaction wraps one turn; claude_code.llm_request wraps each API call with model, latency and token attributes; claude_code.tool wraps tool invocation with permission-wait and execution child spans; claude_code.hook wraps hook execution. This records public span boundaries, not internal model routing." ;
@@ -36315,6 +36350,16 @@ cc:doc_otel_flush_short_lived a cc:Capability ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:doc_otel_signal_exporters ;
     cc:source "https://code.claude.com/docs/en/observability.md" .
+
+cc:doc_otel_signal_endpoint_protocol_headers_per_signal a cc:Capability ;
+    rdfs:label "OpenTelemetry per-signal endpoint, protocol and headers override for metrics, logs and traces" ;
+    rdfs:comment "官方监控文档：metrics、logs、traces 可分别选择导出器；端点、协议与认证头可按信号覆盖。OTLP 协议支持 grpc、http/json、http/protobuf；通用 OTLP endpoint/protocol/headers 被信号专用变量覆盖，各信号头与通用头合并。" ;
+    cc:attribute_protocols "['grpc', 'http/json', 'http/protobuf']" ;
+    cc:attribute_signals "['metrics', 'logs', 'traces']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_otel_signal_exporters ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
 
 cc:doc_otel_w3c_trace_context_propagation a cc:Channel ;
     rdfs:label "SDK propagates W3C TRACEPARENT and TRACESTATE into the CLI subprocess" ;
@@ -47057,18 +47102,6 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
-cc:doc_mod_other_mods_plugin_register_event a cc:HookEvent ;
-    rdfs:label "Mod plugin.register event: intervene before another mod's hooks module loads" ;
-    rdfs:comment "Official Mods reference: plugin.register fires when a hooks module is about to load, or, on v2.1.326 or later, a plugin without one. e.uses lists the module's events, Mods API calls, environment variables and state, as claude plugin validate prints them; each call is written without the $. prefix, such as fs.read. A hook can return { refuse: reason }; on v2.1.326 or later a refusal keeps out the whole plugin, and next({ ...e, provides: { ...e.provides, modules: [] } }) keeps out only its hooks module. Earlier versions ignore provides and load the module." ;
-    cc:attribute_concept "mod-load-interception-event" ;
-    cc:attribute_event_name "plugin.register" ;
-    cc:attribute_min_sdk_version "2.1.326" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_mod_reference_files_hook_function_events_elements ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
 cc:doc_mod_reference_files_hook_function_events_elements a cc:IntegrationArtifact ;
     rdfs:label "Mod reference: files, hook function, events, Mods API methods, render sites and UI elements" ;
     rdfs:comment "Mod 参考页登记文件组织、钩子函数、事件对象、API 方法、渲染站点与界面元素；条目只记录公开参考结构，不收录未公开源码或算法。" ;
@@ -47329,6 +47362,18 @@ cc:doc_deployment_microsoft_foundry_azure a cc:ModelService ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_third_party_provider ;
     cc:source "https://code.claude.com/docs/en/third-party-integrations" .
+
+cc:doc_mod_other_mods_plugin_register_event a cc:HookEvent ;
+    rdfs:label "Mod plugin.register event: intervene before another mod's hooks module loads" ;
+    rdfs:comment "Official Mods reference: plugin.register fires when a hooks module is about to load, or, on v2.1.326 or later, a plugin without one. e.uses lists the module's events, Mods API calls, environment variables and state, as claude plugin validate prints them; each call is written without the $. prefix, such as fs.read. A hook can return { refuse: reason }; on v2.1.326 or later a refusal keeps out the whole plugin, and next({ ...e, provides: { ...e.provides, modules: [] } }) keeps out only its hooks module. Earlier versions ignore provides and load the module." ;
+    cc:attribute_concept "mod-load-interception-event" ;
+    cc:attribute_event_name "plugin.register" ;
+    cc:attribute_min_sdk_version "2.1.326" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_mod_reference_files_hook_function_events_elements ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
 cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
     rdfs:label "云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server" ;
@@ -48136,16 +48181,6 @@ cc:chan_claude_slack a cc:Channel ;
         cc:entry_2_1_281_slack_file_scan_outage_retry,
         cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix .
 
-cc:doc_otel_signal_exporters a cc:Capability ;
-    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
-    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
-    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
-    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
-    cc:source "https://code.claude.com/docs/en/observability.md" .
-
 cc:doc_sandbox_filesystem_isolation a cc:SecurityBoundary ;
     rdfs:label "Sandbox filesystem isolation: write/read paths and per-user temp directory" ;
     rdfs:comment "Official sandboxing docs: sandboxed Bash/PowerShell/Monitor commands write to the working directory, added directories, and the per-user temp directory; default reads are broad except denied paths, while permissions.blockReadsOutsideWorkingDirectories narrows reads. filesystem.disabled turns the filesystem layer off but network isolation can remain." ;
@@ -48324,6 +48359,16 @@ cc:cap_voice_dictation a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_send_feedback ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:doc_otel_signal_exporters a cc:Capability ;
+    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
+    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
+    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
+    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
+    cc:source "https://code.claude.com/docs/en/observability.md" .
 
 cc:doc_vscode_extension_page a cc:Surface ;
     rdfs:label "Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations" ;
@@ -51037,6 +51082,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:cli_restricted_mode,
         cc:doc_admin_guard_allow_managed_mods_only,
         cc:doc_admin_guard_allow_mods_override_deny,
+        cc:doc_admin_guard_user_mod_hook_event_filter_boundary,
         cc:doc_advisor_token_cost_billing_boundary,
         cc:doc_agent_team_permissions_agent_messages,
         cc:doc_agent_view_configuration_flag_propagation_boundary,
@@ -52044,6 +52090,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_license,
         cc:boundary_network,
         cc:boundary_openai_api_data_policy,
+        cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
         cc:boundary_permission_sandbox,
         cc:boundary_trademark,
         cc:chan_inbound_sender_gate,
@@ -53524,6 +53571,7 @@ cc:Capability a owl:Class ;
         cc:env_otel_metrics_include_account_uuid,
         cc:env_otel_metrics_include_entrypoint,
         cc:env_otel_metrics_include_version,
+        cc:env_otel_metrics_temporality_preference,
         cc:env_otel_resource_include_host,
         cc:env_otel_shutdown_timeout_ms,
         cc:env_overloaded_retry_base_delay_ms,
