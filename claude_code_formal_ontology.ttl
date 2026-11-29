@@ -3327,16 +3327,6 @@ cc:doc_chrome_project_settings_cfc_ignored a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:chrome_integration ;
     cc:source "https://code.claude.com/docs/en/chrome" .
 
-cc:doc_chrome_site_permissions a cc:PermissionBoundary ;
-    rdfs:label "Chrome 站点权限（Site permissions）" ;
-    rdfs:comment "浏览器操作按站点请求权限；已允许站点的截图、页面读取等边界由 Chrome 权限提示与规则约束。" ;
-    cc:attribute_area "chrome" ;
-    cc:attribute_doc_key "site-permission" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:source "https://code.claude.com/docs/en/chrome" .
-
 cc:doc_chrome_tab_group_close_lifecycle a cc:Capability ;
     rdfs:label "Chrome 标签组会话结束关闭生命周期（Tab group close lifecycle）" ;
     rdfs:comment "本地会话中扩展把浏览器任务标签归入与会话绑定的标签组：执行 /clear 会关闭标签组及打开页面，除非仍有跨 clear 存活的任务在运行；/resume、退出会话，或有存活任务时执行 /clear，则仅关闭只剩空新标签页的组，用户仍在阅读的页面保留。" ;
@@ -16673,6 +16663,16 @@ cc:entry_2_1_332_changed_the_hint_a_mod_s_prompthint_hook_receives_to_leave_out_
     cc:rel_integrates_with cc:feat_auto_mode_default_start ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_chrome_auto_mode_skip_per_site_classifier_check a cc:PermissionBoundary ;
+    rdfs:label "Chrome auto 模式跳过扩展逐站点分类器审批检查" ;
+    rdfs:comment "官方 changelog 2.1.332：Claude in Chrome 的 auto 模式与 bypass 模式一致，跳过扩展对分类器已批准调用的逐站点检查；修复重定向后 browser_batch 报 Permission denied。站点权限与其他调用仍受 Chrome 权限规则约束。" ;
+    cc:attribute_release "2.1.332" ;
+    cc:attribute_surface "Claude in Chrome" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_constrained_by "auto 模式逐站点检查豁免仍受站点权限边界约束" ;
+    cc:rel_constrained_by cc:doc_chrome_site_permissions ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_332_cjk_prompt_suggestion_filter a cc:Capability ;
     rdfs:label "Prompt suggestion filtering keeps mixed-script and single-word Japanese, Chinese and Korean text; meta or evaluative text is dropped as for English" ;
     rdfs:comment "Official changelog: prompt suggestion filtering for Japanese, Chinese and Korean keeps mixed-script and single-word suggestions while dropping meta or evaluative text, as it already does for English. The entry hangs off the existing skill/command suggestion anchor and records the CJK filtering improvement." ;
@@ -18454,6 +18454,16 @@ cc:entry_2_1_332_install_github_app_workflow_esc a cc:CIIntegration ;
     cc:rel_integrates_with cc:feat_gateway_store_timeout ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_installed_plugins_json_managed_policy_rewrite_churn a cc:Plugin ;
+    rdfs:label "托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载" ;
+    rdfs:comment "官方 changelog 2.1.332：插件策略来自远程托管设置时，installed_plugins.json 几乎每次启动都被重写，使 Claude Desktop 每次打开会话都重载插件；记录该持久化抖动问题与托管策略边界。" ;
+    cc:attribute_file "installed_plugins.json" ;
+    cc:attribute_release "2.1.332" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "插件清单持久化与托管策略" ;
+    cc:rel_integrates_with cc:doc_plugin_component_supported_component_type_set ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_332_keybinding_unbind_meta_alt_first_key_wait a cc:Capability ;
     rdfs:label "解绑键位后 meta/alt 拼写互换不再残留首键等待第二键" ;
     rdfs:comment "keybindings.json 中以 meta 拼写绑定为 alt（或反向）的和弦解绑后，不再残留第一个键等待第二键。" ;
@@ -18512,6 +18522,16 @@ cc:entry_2_1_332_linux_clipboard_package_name_message a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_read ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_linux_sandbox_bash_start_read_denied_dir a cc:SecurityBoundary ;
+    rdfs:label "Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录" ;
+    rdfs:comment "官方 changelog 2.1.332：Linux 上工作目录被禁止写入且其中包含被禁止读取的目录时，沙箱 Bash 命令无法启动；记录该文件系统启动条件边界，区别于命令执行期的路径拒绝。" ;
+    cc:attribute_platform "Linux" ;
+    cc:attribute_release "2.1.332" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_constrained_by "文件系统读写拒绝条件影响沙箱命令启动" ;
+    cc:rel_constrained_by cc:doc_sandbox_filesystem_isolation ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_local_mcp_new_session_id_after_remote_restart a cc:Capability ;
@@ -19201,6 +19221,16 @@ cc:entry_2_1_332_plan_mode_unjudgeable_command_approval a cc:PermissionMode ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:feat_permission_refuse_skipped_rule_reason ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_plan_usage_shared_machine_read a cc:Capability ;
+    rdfs:label "本机编辑器窗口与非交互会话共享最近一分钟用量读取" ;
+    rdfs:comment "官方 changelog 2.1.332：同一台机器上的编辑器窗口与非交互会话共享最近一分钟内完成的一次 plan-usage 读取，避免各自重复调用用量端点；不跨机器共享用量数据。" ;
+    cc:attribute_release "2.1.332" ;
+    cc:attribute_scope "single machine, last minute" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "本机用量读取缓存共享" ;
+    cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_plugin_cache_temp_folders_cleanup a cc:Plugin ;
@@ -19924,6 +19954,16 @@ cc:entry_2_1_332_sessionstart_synced_plugin_cloud_session_fix a cc:HookEvent ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_cloud_session_first_turn_mcp ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_settings_schema_lazy_construction a cc:Capability ;
+    rdfs:label "设置 schema 按需构造：仅构建当前设置文件用到的部分" ;
+    rdfs:comment "官方 changelog 2.1.332：启动时间与内存改进——只构建当前各设置文件实际使用的 settings schema 部分，而非全量加载；属启动性能优化，不改变设置项语义。" ;
+    cc:attribute_area "startup performance" ;
+    cc:attribute_release "2.1.332" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "启动阶段设置 schema 按需构造" ;
+    cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_settings_watcher_macos_polling_fallback a cc:Capability ;
@@ -35785,6 +35825,16 @@ cc:doc_channel_plugin_marketplace_allowlist_boundary a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_channel_inbound_sender_identity_gate ;
     cc:source "https://code.claude.com/docs/en/channels-reference" .
 
+cc:doc_chrome_site_permissions a cc:PermissionBoundary ;
+    rdfs:label "Chrome 站点权限（Site permissions）" ;
+    rdfs:comment "浏览器操作按站点请求权限；已允许站点的截图、页面读取等边界由 Chrome 权限提示与规则约束。" ;
+    cc:attribute_area "chrome" ;
+    cc:attribute_doc_key "site-permission" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/chrome" .
+
 cc:doc_claude_access_git_state a cc:Capability ;
     rdfs:label "Project, terminal, Git state, instructions, memory and configured extensions access set" ;
     rdfs:comment "在目录中启动后，Claude Code 可访问项目目录及获授权的其他位置、终端命令环境、当前 Git 状态、CLAUDE.md/AGENTS.md、Auto Memory 与已配置扩展；访问仍受权限规则和沙箱约束。" ;
@@ -44622,15 +44672,6 @@ cc:doc_perm_p_mode_read_plan_approval a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/permission-modes" .
 
-cc:doc_plugin_component_supported_component_type_set a cc:Plugin ;
-    rdfs:label "Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors" ;
-    rdfs:comment "官方组件文档列出可加入插件的组件类型：skills、commands、agents、hooks、MCP servers、LSP servers、executables、themes/output styles、channels 与 monitors；没有任何组件是必填项，插件无清单也可加载。" ;
-    cc:attribute_components "['skills', 'commands', 'agents', 'hooks', 'MCP servers', 'LSP servers', 'executables', 'themes and output styles', 'channels', 'monitors']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_manifest ;
-    cc:source "https://code.claude.com/docs/en/plugins/components.md" .
-
 cc:doc_plugin_monitor_background_shell_lifecycle a cc:Plugin ;
     rdfs:label "Plugin monitors: background shell commands Claude Code starts at session start, on plugin reload, or the first named-skill run; lifecycle distinct from hooks and MCP servers" ;
     rdfs:comment "Official plugin security reference: a plugin's monitors run as background shell commands that Claude Code starts on its own when the session starts, when plugins are reloaded, or the first time a named skill runs. Monitors are distinct from command hooks, MCP servers, LSP servers and mod processes listed in the same component inventory. The entry records the documented monitor start triggers and component distinction; it does not model monitor process supervision, restart policy or output channels beyond the public description." ;
@@ -46520,6 +46561,15 @@ cc:doc_permission_rule_input_parameter_match a cc:PermissionBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:doc_plugin_component_supported_component_type_set a cc:Plugin ;
+    rdfs:label "Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors" ;
+    rdfs:comment "官方组件文档列出可加入插件的组件类型：skills、commands、agents、hooks、MCP servers、LSP servers、executables、themes/output styles、channels 与 monitors；没有任何组件是必填项，插件无清单也可加载。" ;
+    cc:attribute_components "['skills', 'commands', 'agents', 'hooks', 'MCP servers', 'LSP servers', 'executables', 'themes and output styles', 'channels', 'monitors']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_manifest ;
+    cc:source "https://code.claude.com/docs/en/plugins/components.md" .
 
 cc:doc_pr_steward_security_boundary a cc:SecurityBoundary ;
     rdfs:label "PR Steward 不批准、不合并 PR 的权限边界" ;
@@ -49248,17 +49298,6 @@ cc:chan_claude_slack a cc:Channel ;
         cc:entry_2_1_281_slack_file_scan_outage_retry,
         cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix .
 
-cc:doc_sandbox_filesystem_isolation a cc:SecurityBoundary ;
-    rdfs:label "Sandbox filesystem isolation: write/read paths and per-user temp directory" ;
-    rdfs:comment "Official sandboxing docs: sandboxed Bash/PowerShell/Monitor commands write to the working directory, added directories, and the per-user temp directory; default reads are broad except denied paths, while permissions.blockReadsOutsideWorkingDirectories narrows reads. filesystem.disabled turns the filesystem layer off but network isolation can remain." ;
-    cc:attribute_layer "filesystem isolation" ;
-    cc:attribute_scope "Bash, PowerShell, Monitor commands and child processes" ;
-    cc:attribute_settings "['filesystem.allowWrite', 'filesystem.denyWrite', 'filesystem.denyRead', 'filesystem.allowRead', 'filesystem.disabled']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_cli ;
-    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
-
 cc:doc_sandbox_network_isolation a cc:SecurityBoundary ;
     rdfs:label "Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries" ;
     rdfs:comment "Official sandboxing docs: sandboxed commands have no direct network route; Linux/WSL2 use a separate network namespace and macOS Seatbelt allows only the local sandbox proxy. The proxy checks requested hosts against allowed and denied domains; tools that ignore proxy variables, UDP/QUIC/HTTP3, and ICMP such as ping cannot leave the sandbox." ;
@@ -49347,6 +49386,17 @@ cc:cli_cmd_gateway a cc:Capability ;
         cc:doc_gateway_required_session_config,
         cc:doc_gateway_required_upstreams_config,
         cc:doc_gateway_secret_env_file_expansion .
+
+cc:doc_sandbox_filesystem_isolation a cc:SecurityBoundary ;
+    rdfs:label "Sandbox filesystem isolation: write/read paths and per-user temp directory" ;
+    rdfs:comment "Official sandboxing docs: sandboxed Bash/PowerShell/Monitor commands write to the working directory, added directories, and the per-user temp directory; default reads are broad except denied paths, while permissions.blockReadsOutsideWorkingDirectories narrows reads. filesystem.disabled turns the filesystem layer off but network isolation can remain." ;
+    cc:attribute_layer "filesystem isolation" ;
+    cc:attribute_scope "Bash, PowerShell, Monitor commands and child processes" ;
+    cc:attribute_settings "['filesystem.allowWrite', 'filesystem.denyWrite', 'filesystem.denyRead', 'filesystem.allowRead', 'filesystem.disabled']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
 cc:feat_gateway_store_timeout a cc:Capability ;
     rdfs:label "网关 Postgres 连接超时 store.connect_timeout_seconds" ;
@@ -50677,6 +50727,35 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_qwq32b_github,
         cc:team_inbox_file .
 
+cc:plugin_bundle a cc:Plugin ;
+    rdfs:label "插件打包单元" ;
+    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:doc_marketplace_manifest_entry_name_source_description,
+        cc:doc_mod_create_self_contained_component,
+        cc:hook_lifecycle,
+        cc:skill_workflow .
+
+cc:cap_subagents a cc:Capability ;
+    rdfs:label "子代理编排" ;
+    rdfs:comment "主代理拆分专项子任务，生成子代理并汇总结果。" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_delegates_to "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_subagent_effort_missing_field_fallback,
+        cc:doc_subagent_frontmatter_skip_rules ;
+    cc:rel_delegates_to cc:bg_session,
+        cc:bg_subagent,
+        cc:fg_subagent ;
+    cc:rel_integrates_with cc:ch_foreground_subagent_task_tracking_tools_fix,
+        cc:ch_workflow_subagent_stalled_connection_restart_fix,
+        cc:doc_model_effort_subagents_teammates_inheritance,
+        cc:env_max_agentic_turns,
+        cc:env_subagent_max_spawn_depth,
+        cc:managed_subagent .
+
 cc:claude_code_cli a cc:Product ;
     rdfs:label "Claude Code CLI" ;
     rdfs:comment "官方命令行代理编码工具，读取代码库、编辑文件、执行命令并协作 Git 工作流。" ;
@@ -50742,35 +50821,6 @@ cc:claude_code_cli a cc:Product ;
         cc:surface_web ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
-
-cc:plugin_bundle a cc:Plugin ;
-    rdfs:label "插件打包单元" ;
-    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:doc_marketplace_manifest_entry_name_source_description,
-        cc:doc_mod_create_self_contained_component,
-        cc:hook_lifecycle,
-        cc:skill_workflow .
-
-cc:cap_subagents a cc:Capability ;
-    rdfs:label "子代理编排" ;
-    rdfs:comment "主代理拆分专项子任务，生成子代理并汇总结果。" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_delegates_to "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_subagent_effort_missing_field_fallback,
-        cc:doc_subagent_frontmatter_skip_rules ;
-    cc:rel_delegates_to cc:bg_session,
-        cc:bg_subagent,
-        cc:fg_subagent ;
-    cc:rel_integrates_with cc:ch_foreground_subagent_task_tracking_tools_fix,
-        cc:ch_workflow_subagent_stalled_connection_restart_fix,
-        cc:doc_model_effort_subagents_teammates_inheritance,
-        cc:env_max_agentic_turns,
-        cc:env_subagent_max_spawn_depth,
-        cc:managed_subagent .
 
 cc:session_resume a cc:Session ;
     rdfs:label "会话恢复 Resume/Continue" ;
@@ -51377,6 +51427,7 @@ cc:Plugin a owl:Class ;
         cc:entry_2_1_332_fixed_temp_folders_piling_up_in_claude_plugins_cache_when_a_downloaded,
         cc:entry_2_1_332_fixed_the_plugin_not_cached_error_pointing_to_plugin_instead_of_reload,
         cc:entry_2_1_332_improved_claude_plugin_marketplace_add_on_windows_to_wait_and_try_agai,
+        cc:entry_2_1_332_installed_plugins_json_managed_policy_rewrite_churn,
         cc:entry_2_1_332_plugin_cache_temp_folders_cleanup,
         cc:entry_2_1_332_plugin_cache_temp_folders_copied_into_place,
         cc:entry_2_1_332_plugin_cache_temp_folders_pileup,
@@ -52449,6 +52500,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_332_artifact_approve_unread_latest_refused,
         cc:entry_2_1_332_artifact_network_share_publish_boundary,
         cc:entry_2_1_332_bash_special_shell_variable_permission,
+        cc:entry_2_1_332_chrome_auto_mode_skip_per_site_classifier_check,
         cc:entry_2_1_332_computer_use_reserved_skill_name_mac_boundary,
         cc:entry_2_1_332_computer_use_screen_recording_permission_resume,
         cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids,
@@ -53499,6 +53551,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:entry_2_1_332_env_empty_string_unset_boundary,
         cc:entry_2_1_332_gateway_431_header_256kib_groups_fix,
         cc:entry_2_1_332_helper_command_timeout_hang,
+        cc:entry_2_1_332_linux_sandbox_bash_start_read_denied_dir,
         cc:entry_2_1_332_mcp_oauth_client_registration_consent_fix,
         cc:entry_2_1_332_memory_invisible_markup_neutralized,
         cc:entry_2_1_332_permission_rule_wildcard_long_command_freeze,
@@ -54513,6 +54566,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_332_pasted_image_link_late_enter_swallow,
         cc:entry_2_1_332_pasted_image_link_path_late_swallow_enter,
         cc:entry_2_1_332_plain_text_tab_command_output_wrap,
+        cc:entry_2_1_332_plan_usage_shared_machine_read,
         cc:entry_2_1_332_plugin_case_dot_id_collision_refused,
         cc:entry_2_1_332_plugin_dir_version_from_enclosing_git,
         cc:entry_2_1_332_plugin_installed_json_invalid_record_recovery,
@@ -54536,6 +54590,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_332_self_hosted_runner_changed_claude_code_oauth_token_its_prefix_can_now_,
         cc:entry_2_1_332_self_hosted_runner_fixed_configure_git_sometimes_reporting_a_hung_git_,
         cc:entry_2_1_332_session_cost_token_telemetry_double_count,
+        cc:entry_2_1_332_settings_schema_lazy_construction,
         cc:entry_2_1_332_settings_watcher_macos_polling_fallback,
         cc:entry_2_1_332_shell_mode_leading_bang_preserved,
         cc:entry_2_1_332_signin_requests_claudeai_plugins_scope,

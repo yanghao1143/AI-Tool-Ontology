@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5083** 个实例、**10271** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5088** 个实例、**10281** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2507,6 +2507,8 @@
 | doc_statusline_session_scoped_cache_for_slow_git | Statusline git cache: session_id-scoped temp file and five-second staleness; process-id keys are invalid | official-public-docs-derived | Official statusline documentation: the statusline script runs frequently, and git status or git diff can be slow in large repositories. Cache Git information in a temporary file named with session_id from the stdin JSON: session_id is stable for the lifetime of one session and unique per session. Process-based identifiers such as shell PID, os.getpid() or process.pid change on every invocation and defeat the cache. Refresh only when the cache file is missing or older than five seconds. A slow script blocks the statusline update until it completes; an arriving update cancels the in-flight script. Boundary: this records public authoring guidance, not an internal cache implementation or isolation mechanism. |
 | doc_output_style_frontmatter_optional_metadata_fields | Output style YAML frontmatter: name, description, keep-coding-instructions, force-for-plugin; unknown fields ignored and parse failure falls back to filename | official-public-docs-derived | Official output-styles documentation: a style file may carry optional YAML frontmatter between --- markers; field names are lowercase words separated by hyphens. name appears in the /config picker and defaults to the file name; description appears in that picker; keep-coding-instructions set to true keeps the built-in software-engineering instruction section alongside the style, and defaults to false; force-for-plugin is plugin-only and set to true to apply the style automatically whenever the plugin is enabled, overriding the user outputStyle setting; when multiple enabled plugins set it, Claude Code uses the first one loaded. A misspelled field is ignored without an error. If the YAML does not parse, the style still loads under its file name with no fields set; claude --debug shows the parse error. |
 | doc_screen_reader_review_cursor_follow_toggle | Screen-reader review cursor: terminal cursor returns to prompt; NVDA+6 toggles following the earlier-output review position | official-public-docs-derived | Official accessibility documentation: while reading earlier output, a screen reader may follow the terminal cursor back to the prompt; Claude Code moves the terminal cursor back to the prompt after writing new text. To keep the reading place, stop the review cursor from following the terminal cursor: in NVDA press NVDA+6, and press it again to resume following. Boundary: this records the assistive-reader interaction behavior only; it does not alter turn markers, transcript ordering, approval flow or transcript content. |
+| entry_2_1_332_settings_schema_lazy_construction | 设置 schema 按需构造：仅构建当前设置文件用到的部分 | official-public-changelog-entry | 官方 changelog 2.1.332：启动时间与内存改进——只构建当前各设置文件实际使用的 settings schema 部分，而非全量加载；属启动性能优化，不改变设置项语义。 |
+| entry_2_1_332_plan_usage_shared_machine_read | 本机编辑器窗口与非交互会话共享最近一分钟用量读取 | official-public-changelog-entry | 官方 changelog 2.1.332：同一台机器上的编辑器窗口与非交互会话共享最近一分钟内完成的一次 plan-usage 读取，避免各自重复调用用量端点；不跨机器共享用量数据。 |
 
 ## 安全与许可边界
 
@@ -2874,6 +2876,7 @@
 | doc_install_network_storage_executable_lifecycle_boundary | Network-storage executable lifecycle: keep a readable binary until every shared-machine session ends | official-doc-derived | A running session reads parts of the Claude Code executable from disk after startup; if the file becomes truncated, deleted or unreadable on shared network storage, the session crashes (Linux reports a Bus error). On NFS or shared home directories, install per machine or retain each version directory until no remote machine can still run it. The native installer normally retains the launcher-pointed version, the current running version, and the two newest others. DISABLE_UPDATES blocks Claude Code's own update paths; DISABLE_AUTOUPDATER alone leaves manual `claude update` and `claude install` available. |
 | doc_release_manifest_code_signing_boundary | Release manifest SHA256 and platform code-signature integrity boundary | official-doc-derived | Each release manifest.json carries a SHA256 checksum for every platform binary and an Anthropic GPG detached manifest signature; verifying the manifest signature transitively verifies the binaries it lists. Platform-native signatures apply where supported: macOS binaries are signed by Anthropic PBC and Apple-notarized; Windows binaries carry an Authenticode signature; Linux binaries are not individually code-signed, so use the manifest signature or the package manager's repository-key verification. Detached manifest signatures are available from 2.1.89 onward; earlier manifests publish checksums without a detached signature. |
 | doc_ghes_network_reachability_boundary | GHES 实例网络可达性与会话克隆边界 | official-public-docs-derived | Anthropic 托管会话要求 GHES 实例可从 Anthropic 基础设施访问，以便克隆仓库并发布评审评论；实例位于防火墙后时须放行 Anthropic 出站 IP。自托管环境会话从内网克隆，除非 runner 选择 Anthropic git 代理；会话前预取流程（如仓库选择器）在 Anthropic 侧运行，即使会话本身运行在自托管环境，也需要后端可达 GHES；SCM 连接器不可用，仅内部路由可达的 GHES 主机无法被这些流程访问。 |
+| entry_2_1_332_linux_sandbox_bash_start_read_denied_dir | Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 | official-public-changelog-entry | 官方 changelog 2.1.332：Linux 上工作目录被禁止写入且其中包含被禁止读取的目录时，沙箱 Bash 命令无法启动；记录该文件系统启动条件边界，区别于命令执行期的路径拒绝。 |
 
 ## 模型与托管服务
 
@@ -3650,6 +3653,7 @@
 | fix_plugin_zip_stale_extraction_overlapping_reload | .zip 插件在多次重叠重载后不再从陈旧解压目录提供 | official-public-changelog-entry | Official changelog: a plugin loaded from a `.zip` no longer serves a stale extraction after several overlapping reloads. The entry records the reload packaging boundary only; internal archive extraction source code is excluded. |
 | improve_marketplace_add_same_name_replacement_undo_notice | marketplace add 同名替换时提示来源不同与撤销方式 | official-public-changelog-entry | Official changelog: `claude plugin marketplace add` now reports when it replaces a marketplace already added under the same name from a different source, and explains how to undo the replacement. |
 | plugin_adk_plugins | ADK Plugin workflow-lifecycle callback module | official-documentation-extension | An ADK Plugin is a custom code module executed at stages of an agent workflow lifecycle through callback hooks. Plugins package cross-cutting workflow functionality; ADK guidance recommends plugins over standalone callbacks for modular safety guardrails and policies. |
+| entry_2_1_332_installed_plugins_json_managed_policy_rewrite_churn | 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 | official-public-changelog-entry | 官方 changelog 2.1.332：插件策略来自远程托管设置时，installed_plugins.json 几乎每次启动都被重写，使 Claude Desktop 每次打开会话都重载插件；记录该持久化抖动问题与托管策略边界。 |
 
 ## Session
 
@@ -14925,6 +14929,16 @@
 | AccountInfo：accountInfo() 返回的账号描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | AccountInfo 字段随 init 阶段系统消息初始化响应暴露 |
 | SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | 集成 | Claude Agent SDK (TypeScript) | 命令描述记录挂接 TypeScript Agent SDK 参考层 |
 | SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | SlashCommand 数组随 init 阶段系统消息初始化响应暴露 |
+| class:Capability | 归类为 | 设置 schema 按需构造：仅构建当前设置文件用到的部分 |  |
+| class:Capability | 归类为 | 本机编辑器窗口与非交互会话共享最近一分钟用量读取 |  |
+| class:SecurityBoundary | 归类为 | Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 |  |
+| class:Plugin | 归类为 | 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 |  |
+| class:PermissionBoundary | 归类为 | Chrome auto 模式跳过扩展逐站点分类器审批检查 |  |
+| 设置 schema 按需构造：仅构建当前设置文件用到的部分 | 集成 | Claude Code CLI | 启动阶段设置 schema 按需构造 |
+| 本机编辑器窗口与非交互会话共享最近一分钟用量读取 | 集成 | Claude Code CLI | 本机用量读取缓存共享 |
+| Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 文件系统读写拒绝条件影响沙箱命令启动 |
+| 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 | 集成 | Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors | 插件清单持久化与托管策略 |
+| Chrome auto 模式跳过扩展逐站点分类器审批检查 | 受边界约束 | Chrome 站点权限（Site permissions） | auto 模式逐站点检查豁免仍受站点权限边界约束 |
 
 ## 边界规则
 

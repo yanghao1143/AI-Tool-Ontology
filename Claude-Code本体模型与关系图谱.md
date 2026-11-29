@@ -5104,6 +5104,11 @@
 | doc_sdk_ts_model_info | 代理 SDK | ModelInfo：supportedModels() 返回的模型展示描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：ModelInfo 是 supportedModels() 返回的模型展示描述记录，出现在初始化响应的 models 数组中，用于宿主展示可用模型及其公开标识信息。条目只记录公开描述记录的用途与位置，不收录模型内部算法、训练数据或未发布代号。 |
 | doc_sdk_ts_account_info | 代理 SDK | AccountInfo：accountInfo() 返回的账号描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：AccountInfo 由 accountInfo() 查询返回，并出现在初始化响应的 account 字段中，承载宿主会话可见的公开账号描述信息。条目只记录公开类型记录与挂载位置，不收录订阅权益内部结构、凭证值或会话私有令牌。 |
 | doc_sdk_ts_slash_command | 代理 SDK | SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | official-doc-derived | 官方 TypeScript SDK 参考：SlashCommand 是 supportedCommands() 返回的斜杠命令描述记录，出现在初始化响应的 commands 数组中，用于宿主展示会话可用命令。条目只记录公开命令描述记录的用途与位置，不收录命令脚本内部实现。 |
+| entry_2_1_332_settings_schema_lazy_construction | 核心能力 | 设置 schema 按需构造：仅构建当前设置文件用到的部分 | official-public-changelog-entry | 官方 changelog 2.1.332：启动时间与内存改进——只构建当前各设置文件实际使用的 settings schema 部分，而非全量加载；属启动性能优化，不改变设置项语义。 |
+| entry_2_1_332_plan_usage_shared_machine_read | 核心能力 | 本机编辑器窗口与非交互会话共享最近一分钟用量读取 | official-public-changelog-entry | 官方 changelog 2.1.332：同一台机器上的编辑器窗口与非交互会话共享最近一分钟内完成的一次 plan-usage 读取，避免各自重复调用用量端点；不跨机器共享用量数据。 |
+| entry_2_1_332_linux_sandbox_bash_start_read_denied_dir | 安全与许可边界 | Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 | official-public-changelog-entry | 官方 changelog 2.1.332：Linux 上工作目录被禁止写入且其中包含被禁止读取的目录时，沙箱 Bash 命令无法启动；记录该文件系统启动条件边界，区别于命令执行期的路径拒绝。 |
+| entry_2_1_332_installed_plugins_json_managed_policy_rewrite_churn | Plugin | 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 | official-public-changelog-entry | 官方 changelog 2.1.332：插件策略来自远程托管设置时，installed_plugins.json 几乎每次启动都被重写，使 Claude Desktop 每次打开会话都重载插件；记录该持久化抖动问题与托管策略边界。 |
+| entry_2_1_332_chrome_auto_mode_skip_per_site_classifier_check | PermissionBoundary | Chrome auto 模式跳过扩展逐站点分类器审批检查 | official-public-changelog-entry | 官方 changelog 2.1.332：Claude in Chrome 的 auto 模式与 bypass 模式一致，跳过扩展对分类器已批准调用的逐站点检查；修复重定向后 browser_batch 报 Permission denied。站点权限与其他调用仍受 Chrome 权限规则约束。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15380,6 +15385,16 @@
 | AccountInfo：accountInfo() 返回的账号描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | AccountInfo 字段随 init 阶段系统消息初始化响应暴露 |
 | SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | 集成 | Claude Agent SDK (TypeScript) | 命令描述记录挂接 TypeScript Agent SDK 参考层 |
 | SlashCommand：supportedCommands() 返回的斜杠命令描述记录 | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | SlashCommand 数组随 init 阶段系统消息初始化响应暴露 |
+| class:Capability | instance_of | 设置 schema 按需构造：仅构建当前设置文件用到的部分 |  |
+| class:Capability | instance_of | 本机编辑器窗口与非交互会话共享最近一分钟用量读取 |  |
+| class:SecurityBoundary | instance_of | Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 |  |
+| class:Plugin | instance_of | 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 |  |
+| class:PermissionBoundary | instance_of | Chrome auto 模式跳过扩展逐站点分类器审批检查 |  |
+| 设置 schema 按需构造：仅构建当前设置文件用到的部分 | 集成 | Claude Code CLI | 启动阶段设置 schema 按需构造 |
+| 本机编辑器窗口与非交互会话共享最近一分钟用量读取 | 集成 | Claude Code CLI | 本机用量读取缓存共享 |
+| Linux 沙箱 Bash 启动失败边界：写拒绝目录内含读拒绝子目录 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory | 文件系统读写拒绝条件影响沙箱命令启动 |
+| 托管插件策略下 installed_plugins.json 启动重写导致桌面会话重载 | 集成 | Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors | 插件清单持久化与托管策略 |
+| Chrome auto 模式跳过扩展逐站点分类器审批检查 | 受边界约束 | Chrome 站点权限（Site permissions） | auto 模式逐站点检查豁免仍受站点权限边界约束 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
