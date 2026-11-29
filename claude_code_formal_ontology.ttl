@@ -1391,6 +1391,14 @@ cc:cli_flag_all a cc:Session ;
     cc:rel_integrates_with cc:session_picker ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
+cc:cli_flag_allowed_tools a cc:Capability ;
+    rdfs:label "--allowed-tools（--allowedTools）免提示工具清单" ;
+    rdfs:comment "除网络路径读取外无需权限提示即执行的工具；模式匹配见权限规则语法；限制可用工具本身用 --tools。" ;
+    cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
+    cc:note_integrates_with "CLI 允许工具免提示规则；别名 --allowedTools" ;
+    cc:rel_integrates_with cc:cli_tools_allowlist ;
+    cc:source "https://code.claude.com/docs/en/cli-reference" .
+
 cc:cli_flag_append_subagent_prompt a cc:Capability ;
     rdfs:label "--append-subagent-system-prompt" ;
     rdfs:comment "向每个嵌套子代理系统提示末尾追加自定义文本；fork 子代理复用会话自身提示。" ;
@@ -1488,6 +1496,14 @@ cc:cli_flag_cwd a cc:Session ;
     cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_picker ;
+    cc:source "https://code.claude.com/docs/en/cli-reference" .
+
+cc:cli_flag_disallowed_tools a cc:Capability ;
+    rdfs:label "--disallowed-tools（--disallowedTools）拒绝工具清单" ;
+    rdfs:comment "拒绝规则：裸工具名把匹配工具移出 Claude 上下文；\"Edit\" 移除 Edit，\"*\" 移除全部工具，\"mcp__*\" 匹配 MCP 工具族。" ;
+    cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
+    cc:note_integrates_with "CLI 拒绝工具规则；别名 --disallowedTools" ;
+    cc:rel_integrates_with cc:cli_tools_allowlist ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
 cc:cli_flag_dry_run a cc:Capability ;
@@ -3201,9 +3217,11 @@ cc:doc_cloud_env_setup_script_cache a cc:IntegrationArtifact ;
     cc:attribute_topic "doc_cloud_env_setup_script_cache" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing doc_cloud_env_setup_script_cache" ;
     cc:rel_constrained_by cc:doc_cloud_setup_script_network_access_level_boundary ;
-    cc:rel_integrates_with cc:feat_cloud_session_first_turn_mcp ;
+    cc:rel_integrates_with cc:entry_2_1_281_web_failed_setup_script_notice_names_script,
+        cc:feat_cloud_session_first_turn_mcp ;
     cc:source "https://code.claude.com/docs/en/cloud-environments" .
 
 cc:doc_cloud_environment_default_and_shared a cc:Session ;
@@ -16583,6 +16601,14 @@ cc:env_bg_tasks_report_running a cc:Capability ;
     cc:rel_integrates_with cc:env_disable_background_tasks ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_bridge_session_id a cc:Session ;
+    rdfs:label "CLAUDE_CODE_BRIDGE_SESSION_ID Remote Control 桥接会话 ID" ;
+    rdfs:comment "本地会话存在活动 Remote Control 连接时（v2.1.199+）由系统设置为对应 Remote Control 会话 ID；供 Hook 读取桥接会话标识。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Remote Control 活动连接桥接会话 ID" ;
+    cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_checkpoint_disable_file_checkpointing a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING：关闭文件检查点" ;
     rdfs:comment "Set to 1 to disable file checkpointing; /rewind cannot restore code changes, and the variable overrides the fileCheckpointingEnabled setting." ;
@@ -16618,6 +16644,22 @@ cc:env_claude_code_max_context_tokens a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/model-config.md" .
 
+cc:env_claude_code_remote a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_REMOTE 远程 Web 环境标记变量" ;
+    rdfs:comment "远程 Web 环境中取值为 \"true\"，本地 CLI 不设置；供 Hook 处理器识别当前运行于远程会话环境。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "远程 Web 环境存在性标记" ;
+    cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_claude_pid a cc:Capability ;
+    rdfs:label "CLAUDE_PID Claude Code 自身进程号（子进程可见）" ;
+    rdfs:comment "Claude Code 在派生的 Bash/PowerShell 工具命令子进程环境中设置为自身进程 ID；供脚本识别宿主进程。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "宿主进程标识变量" ;
+    cc:rel_integrates_with cc:tool_bash ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_claude_profile a cc:Capability ;
     rdfs:label "ANTHROPIC_PROFILE 认证配置文件" ;
     rdfs:comment "按 ant auth login 或无 API key 控制台登录创建的 Anthropic profile 名称选择认证身份；用于认证优先级解析。" ;
@@ -16649,6 +16691,14 @@ cc:env_custom_request_headers a cc:Capability ;
     cc:rel_integrates_with cc:doc_env_anthropic_betas_header ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_debug_log_level a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DEBUG_LOG_LEVEL 调试日志级别环境变量" ;
+    rdfs:comment "最小写入调试日志文件的级别；取值 verbose/debug(默认)/info/warn/error；verbose 输出高量诊断（完整状态栏命令输出），error 降噪。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Hook 处理器排障日志级别开关" ;
+    cc:rel_integrates_with cc:hook_event_permission_request ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_disable_bundled_skills a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS：关闭内置技能与工作流环境变量" ;
     rdfs:comment "Set to 1 to remove bundled skills and workflows entirely; built-in commands such as /init remain typable but hidden from the model. Plugin skills and .claude/skills or .claude/commands sources are unaffected; equivalent to disableBundledSkills." ;
@@ -16672,6 +16722,14 @@ cc:env_disable_explore_plan_agents a cc:Capability ;
         cc:sa_plan ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:env_disable_permission_prompt_notify_hooks a cc:PermissionBoundary ;
+    rdfs:label "CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS 关闭 permission_prompt 通知 Hook" ;
+    rdfs:comment "置 1 在这些会话中关闭 permission_prompt 通知 Hook；PermissionRequest 由用户或 PermissionRequest Hook 提前答复时本就不运行该通知。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "权限提示通知 Hook 关闭边界" ;
+    cc:rel_constrained_by cc:hook_event_permission_request ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_disable_workflows a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_WORKFLOWS：关闭动态工作流环境变量" ;
     rdfs:comment "Set to 1 to disable workflows; equivalent to the disableWorkflows setting." ;
@@ -16682,6 +16740,14 @@ cc:env_disable_workflows a cc:Capability ;
     cc:rel_integrates_with cc:doc_workflow_disable_scope ;
     cc:source "https://code.claude.com/docs/en/env-vars",
         "https://code.claude.com/docs/en/settings-reference" .
+
+cc:env_drop_unavailable_deferred_tool a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DROP_UNAVAILABLE_DEFERRED_TOOL 丢弃不可用延迟工具调用" ;
+    rdfs:comment "置 1 后恢复会话时丢弃挂起的不可用工具调用：调用以错误结果返回，后续恢复不再有待处理调用；不置位则需先让工具可用再恢复。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "延迟工具调用丢弃开关；tool_deferred_unavailable 结果空 result 字段" ;
+    cc:rel_integrates_with cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_force_hyperlink_terminal_fallback a cc:PermissionBoundary ;
     rdfs:label "FORCE_HYPERLINK 终端超链接开关与纯文本回退" ;
@@ -16700,6 +16766,14 @@ cc:env_foundry_credential_endpoint a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_third_party_provider ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_git_bash_path a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_GIT_BASH_PATH Git Bash 路径环境变量" ;
+    rdfs:comment "Windows 上未自动找到 Git Bash 时显式指定 Git Bash 可执行路径；shell 形式且未设 shell 的 Hook 缺 Git Bash 会落到 PowerShell 而失败。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Hook/Bash 在 Windows 的 Git Bash 定位开关" ;
+    cc:rel_integrates_with cc:tool_bash ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_idle_compact_min_tokens a cc:Capability ;
     rdfs:label "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值" ;
@@ -16760,6 +16834,22 @@ cc:env_otel_metrics_include_account_uuid a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "official documentation anchor" ;
     cc:rel_integrates_with cc:feat_otel_resource_attributes ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_otel_metrics_include_entrypoint a cc:Capability ;
+    rdfs:label "OTEL_METRICS_INCLUDE_ENTRYPOINT 指标事件纳入会话入口点" ;
+    rdfs:comment "置 true 在指标与事件属性中纳入会话入口点；默认排除；v2.1.152 新增。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "OTel 指标基数入口点开关" ;
+    cc:rel_integrates_with cc:doc_otel_signal_exporters ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_otel_metrics_include_version a cc:Capability ;
+    rdfs:label "OTEL_METRICS_INCLUDE_VERSION 指标事件纳入 Claude Code 版本" ;
+    rdfs:comment "置 true 在指标与事件属性中纳入 Claude Code 版本；默认排除。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "OTel 指标基数版本号开关" ;
+    cc:rel_integrates_with cc:doc_otel_signal_exporters ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_otel_resource_include_host a cc:Capability ;
@@ -16830,6 +16920,38 @@ cc:env_powershell_tool a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_powershell .
 
+cc:env_remote_session_id_cloud a cc:Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SESSION_ID 云端会话远程会话 ID" ;
+    rdfs:comment "云端会话中自动设置为当前远程会话 ID；标识 claude.ai / Web 云端会话归属。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "云端会话远程身份变量" ;
+    cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_send_feedback a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_SEND_FEEDBACK 关闭 Claude 草拟反馈开关" ;
+    rdfs:comment "置 0 关闭 Claude 草拟的反馈（SendFeedback 工具生成反馈草稿）能力。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "反馈草稿生成开关" ;
+    cc:rel_integrates_with cc:tool_send_feedback ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_session_id_subprocess a cc:Session ;
+    rdfs:label "CLAUDE_CODE_SESSION_ID 子进程会话 ID" ;
+    rdfs:comment "Bash/PowerShell 工具子进程与 Hook 命令环境中自动设置为当前会话 ID；供脚本与 Hook 识别所属会话。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "子进程会话身份变量" ;
+    cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_sessionend_hooks_timeout_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS SessionEnd Hook 超时预算（毫秒）" ;
+    rdfs:comment "显式覆盖 SessionEnd Hook 整体超时预算（毫秒）；该值同时成为未单独设置 timeout 的 Hook 的超时；预算随最高单 Hook timeout 自动抬升，上限 60 秒。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "SessionEnd Hook 超时预算环境变量" ;
+    cc:rel_integrates_with cc:hook_event_permission_request ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_subagent_history a cc:Capability ;
     rdfs:label "`CLAUDE_CODE_SUBAGENT_HISTORY`：`/tasks` 重开已结束子代理历史行开关" ;
     rdfs:comment "官方环境变量：`CLAUDE_CODE_SUBAGENT_HISTORY` 设为 `0` 时移除 `/tasks` 中用于重开已结束子代理的历史行。条目只记录公开展示开关，不收录子代理 transcript 存储内部布局或私有会话状态。" ;
@@ -16898,6 +17020,14 @@ cc:env_web_fetch_disable a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_web_fetch .
 
+cc:env_webfetch_cache_ttl_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS WebFetch 缓存存活毫秒数" ;
+    rdfs:comment "WebFetch 工具结果缓存的存活时间（毫秒）；过期后重新抓取。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "WebFetch 缓存 TTL 变量" ;
+    cc:rel_integrates_with cc:tool_web_fetch ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_workload_identity_federation a cc:SecurityBoundary ;
     rdfs:label "Workload Identity Federation 联邦身份环境变量" ;
     rdfs:comment "ANTHROPIC_FEDERATION_RULE_ID 与 ANTHROPIC_ORGANIZATION_ID 配对用于 Workload Identity Federation；ANTHROPIC_WORKSPACE_ID 在联邦规则覆盖多个工作区时指定目标工作区。" ;
@@ -16907,6 +17037,87 @@ cc:env_workload_identity_federation a cc:SecurityBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:feat_21329_code_mode_otel_events a cc:Capability ;
+    rdfs:label "Code Mode 允许在 OTel 事件与指标开启时启用；代码每次工具调用发送事件，tracing 仍关闭" ;
+    rdfs:comment "2.1.329：Code Mode 支持在 OpenTelemetry 事件和指标启用时打开；代码发起的每次工具调用发送对应事件，tracing 保持关闭。挂到 Code Mode 锚点。" ;
+    cc:attribute_version "2.1.329" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_exposes "OTel 开启下的 Code Mode 事件行为挂到 Code Mode 能力。" ;
+    cc:rel_exposes cc:cap_code_mode ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_21329_hooks_managed_settings_load_warning a cc:HookEvent ;
+    rdfs:label "托管设置中 Hooks 加载失败时，对话与 Claude Desktop 等非交互宿主给出警告" ;
+    rdfs:comment "2.1.329：当托管设置里的 hooks 加载失败时，对话界面以及 Claude Desktop 等非交互宿主会显示警告。挂到 Hooks 生命周期锚点。" ;
+    cc:attribute_version "2.1.329" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "托管 hook 加载警告挂到 Hooks 生命周期。" ;
+    cc:rel_integrates_with cc:hook_lifecycle ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_21329_marketplace_autoupdate_status a cc:Capability ;
+    rdfs:label "/status “Marketplace auto-update” 行列出无自动更新的托管市场及原因" ;
+    rdfs:comment "2.1.329：/status 新增 “Marketplace auto-update” 行，标明哪些托管市场不做自动更新以及原因。挂到插件市场锚点。" ;
+    cc:attribute_version "2.1.329" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "市场自动更新状态挂到插件市场锚点。" ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_21329_mcp_server_message_row a cc:Capability ;
+    rdfs:label "/mcp 服务器页 “Server message” 行展示远程 HTTP MCP 的 JSON-RPC 拒绝错误" ;
+    rdfs:comment "2.1.329：远程 HTTP MCP 服务器拒绝连接时，/mcp 服务器页面新增 “Server message” 行，显示其 JSON-RPC 错误信息。挂到 MCP 协议锚点。" ;
+    cc:attribute_protocol "MCP" ;
+    cc:attribute_version "2.1.329" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_connects_via "远程 HTTP MCP 连接错误经 MCP 协议表面展示。" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_21329_runner_clone_host_namespace a cc:Capability ;
+    rdfs:label "自托管 runner：同一 owner/name 的第二主机名克隆归入 _repos/clones/<host>/ 目录" ;
+    rdfs:comment "2.1.329：自托管 runner 对同一 owner/name 在另一主机名上的克隆，放入基础目录下 _repos/clones/<host>/；已有克隆不迁移。挂到 runner 锚点。" ;
+    cc:attribute_component "self-hosted runner" ;
+    cc:attribute_version "2.1.329" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "runner 克隆目录隔离规则挂到自托管 runner。" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_21329_stop_hooks_monitor_classification a cc:HookEvent ;
+    rdfs:label "Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell" ;
+    rdfs:comment "2.1.329：Stop 与 SubagentStop hooks 在 background_tasks 列表中把 Monitor 脚本标记为 monitor，不再标记为 shell。挂到 Hooks 生命周期与 Monitor 锚点。" ;
+    cc:attribute_version "2.1.329" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Monitor 脚本在 hook 后台任务列表中的分类。",
+        "Stop/SubagentStop 任务类别标签挂到 Hooks 生命周期。" ;
+    cc:rel_integrates_with cc:hook_lifecycle,
+        cc:tool_monitor ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_21329_tasks_header_unified_count a cc:Capability ;
+    rdfs:label "/tasks 头部与页脚后台计数合并为一个数字，覆盖 Shell、Monitor、MCP 调用、代理、工作流与定时任务" ;
+    rdfs:comment "2.1.329：/tasks 头部与页脚的后台计数改为单一数字，覆盖 Shell、Monitor、MCP 调用、agents、workflows 与 scheduled tasks。挂到 Monitor 与后台任务锚点。" ;
+    cc:attribute_version "2.1.329" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "合并后台计数覆盖 Monitor 脚本类别。",
+        "合并计数挂到后台任务停止工具。" ;
+    cc:rel_integrates_with cc:tool_monitor,
+        cc:tool_task_stop ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_21329_tasks_view_scheduled_forks a cc:Capability ;
+    rdfs:label "/tasks 视图纳入定时任务、/loop 唤醒、会话目标与会话分叉" ;
+    rdfs:comment "2.1.329：/tasks 汇总当前会话的定时任务、/loop 唤醒、会话目标与 forks；x 确认后可停止其中一项。挂到后台任务停止工具与定时任务锚点。" ;
+    cc:attribute_surface "CLI /tasks" ;
+    cc:attribute_version "2.1.329" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "/tasks 视图条目挂到后台任务停止工具。",
+        "纳入云端定时任务与会话唤醒口径。" ;
+    cc:rel_integrates_with cc:sched_cloud,
+        cc:tool_task_stop ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:feat_agent_spawn a cc:Capability ;
     rdfs:label "agent.spawn 队友派生与代理状态查询" ;
@@ -17786,7 +17997,9 @@ cc:feat_slack_guest_scope a cc:Capability ;
     rdfs:comment "管理员在添加频道/工作区表单中预先选择访客作用域；控制其他工作区成员以访客身份接入频道的权限" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:note_integrates_with "changelog 2.1.281 entry; anchored to existing feat_slack_guest_scope" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:entry_2_1_281_slack_guest_join_leave_scope_notice .
 
 cc:feat_slack_progress_cap a cc:Capability ;
     rdfs:label "Slack 实时进度清单字符上限与重发节流" ;
@@ -23085,7 +23298,7 @@ cc:sdk_genai_csharp a cc:ClientSDK ;
     rdfs:label "Google GenAI SDK · C# (`Google.GenAI`)" ;
     rdfs:comment ".NET/C# 官方生产库 `Google.GenAI`，仓库 googleapis/dotnet-genai，`dotnet add package Google.GenAI`；GA 阶段推荐 .NET 接入库。" ;
     cc:licenseStatus "official-package-verify-repository-license" ;
-    cc:note_depends_on "" ;
+    cc:note_depends_on "C# GenAI SDK 调用 Gemini 模型服务。" ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/libraries?hl=zh-cn" .
 
@@ -23093,7 +23306,7 @@ cc:sdk_genai_go a cc:ClientSDK ;
     rdfs:label "Google GenAI SDK · Go (`google.golang.org/genai`)" ;
     rdfs:comment "Go 官方生产库 `google.golang.org/genai`，仓库 googleapis/go-genai，`go get google.golang.org/genai`；GA 阶段，推荐 Go 语言 Gemini API 接入库。" ;
     cc:licenseStatus "official-package-verify-repository-license" ;
-    cc:note_depends_on "" ;
+    cc:note_depends_on "Go GenAI SDK 调用 Gemini 模型服务。" ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/libraries?hl=zh-cn" .
 
@@ -23101,7 +23314,7 @@ cc:sdk_genai_java a cc:ClientSDK ;
     rdfs:label "Google GenAI SDK · Java (`com.google.genai:google-genai`)" ;
     rdfs:comment "Java 官方生产库 `com.google.genai:google-genai`，仓库 googleapis/java-genai；Google 此前未提供旧版 Java 库，直接使用该新库。" ;
     cc:licenseStatus "official-package-verify-repository-license" ;
-    cc:note_depends_on "" ;
+    cc:note_depends_on "Java GenAI SDK 调用 Gemini 模型服务。" ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/libraries?hl=zh-cn" .
 
@@ -23109,7 +23322,7 @@ cc:sdk_genai_python a cc:ClientSDK ;
     rdfs:label "Google GenAI SDK · Python (`google-genai`)" ;
     rdfs:comment "Python 官方生产库 `google-genai`，仓库 googleapis/python-genai，`pip install google-genai`；自 2025 年 5 月 GA，是访问 Gemini API 的推荐 Python SDK。" ;
     cc:licenseStatus "official-package-verify-repository-license" ;
-    cc:note_depends_on "" ;
+    cc:note_depends_on "Python GenAI SDK 调用 Gemini 模型服务。" ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/libraries?hl=zh-cn" .
 
@@ -23117,7 +23330,7 @@ cc:sdk_genai_typescript a cc:ClientSDK ;
     rdfs:label "Google GenAI SDK · TypeScript (`@google/genai`)" ;
     rdfs:comment "JavaScript/TypeScript 官方生产库 `@google/genai`，仓库 googleapis/js-genai，`npm install @google/genai`；GA 阶段，访问 Gemini API 的推荐 TS/JS SDK。" ;
     cc:licenseStatus "official-package-verify-repository-license" ;
-    cc:note_depends_on "" ;
+    cc:note_depends_on "TypeScript GenAI SDK 调用 Gemini 模型服务。" ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/libraries?hl=zh-cn" .
 
@@ -25533,13 +25746,6 @@ cc:tool_task_get a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_task .
 
-cc:tool_task_stop a cc:Tool ;
-    rdfs:label "TaskStop 后台任务停止工具" ;
-    rdfs:comment "按 ID 停止运行中的后台任务；也可停止队友或命名后台代理；无匹配时列出运行中代理" ;
-    cc:licenseStatus "built-in-task-tool" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_task .
-
 cc:tool_web a cc:Capability ;
     rdfs:label "WebFetch / WebSearch" ;
     rdfs:comment "抓取指定 URL 内容；执行网页搜索。" ;
@@ -25599,7 +25805,8 @@ cc:vendor_alibaba a cc:Vendor ;
         "百炼托管全模态模型服务",
         "百炼托管向量与重排序模型服务",
         "百炼托管语音识别/合成/实时对话模型服务",
-        "百炼控制台产品通道" ;
+        "百炼控制台产品通道",
+        "阿里云 Model Studio 提供 Qwen 模型服务。" ;
     cc:rel_offers cc:agent_sdk_agentscope,
         cc:agent_sdk_qwen_agent,
         cc:client_sdk_dashscope_java,
@@ -25627,7 +25834,7 @@ cc:vendor_amazon_q a cc:Vendor ;
     cc:attribute_product_forms "['IDE assistant', 'CLI agent', 'JetBrains integration', 'VS Code extension', 'Visual Studio extension', 'Eclipse integration']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Amazon Q Developer 提供编程助手与 AWS 集成代理。" ;
     cc:rel_offers cc:product_amazon_q_agent ;
     cc:source "https://aws.amazon.com/cn/q/developer/build/" .
 
@@ -25639,7 +25846,8 @@ cc:vendor_anthropic a cc:Vendor ;
     cc:attribute_product_forms "['Claude Code CLI', 'IDE/桌面/Web/移动界面', 'Agent SDK', 'Client SDK', 'Managed Agents', 'API']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Anthropic 提供 Claude Code CLI 编程代理形态。",
+        "Anthropic 提供 Claude 模型及托管模型通道。" ;
     cc:rel_offers cc:claude_code_cli,
         cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en",
@@ -25653,7 +25861,7 @@ cc:vendor_bytedance a cc:Vendor ;
     cc:attribute_product_forms "['Ark / Doubao Model API', 'Responses API', 'Chat API', 'Volcengine Ark SDK', 'OpenAI 兼容 SDK', 'File / Video / Document Understanding']" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "火山方舟提供豆包模型 API 服务。" ;
     cc:rel_offers cc:model_doubao_series ;
     cc:source "https://ai.volcengine.com/docs/ark-aihub/startup?lang=zh",
         "https://ai.volcengine.com/docs/home",
@@ -25667,7 +25875,7 @@ cc:vendor_cline a cc:Vendor ;
     cc:attribute_product_forms "['Cline Desktop App', 'Cline CLI', 'VS Code Extension', 'JetBrains Plugin']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Cline 提供编程代理扩展。" ;
     cc:rel_offers cc:product_cline_agent ;
     cc:source "https://docs.cline.bot/cline-overview",
         "https://docs.cline.bot/getting-started/installing-cline" .
@@ -25680,7 +25888,7 @@ cc:vendor_cohere a cc:Vendor ;
     cc:attribute_product_forms "['Model API', 'Client SDK']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Cohere 提供模型推理服务。" ;
     cc:rel_offers cc:model_cohere ;
     cc:source "https://docs.cohere.com/reference/about",
         "https://docs.cohere.com/reference/chat" .
@@ -25693,7 +25901,7 @@ cc:vendor_continue a cc:Vendor ;
     cc:attribute_product_forms "['Continue CLI TUI', 'Headless mode', 'IDE extension runtime']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Continue 提供编程助手扩展。" ;
     cc:rel_offers cc:product_continue_assistant ;
     cc:source "https://docs.continue.dev/cli/quickstart" .
 
@@ -25705,7 +25913,7 @@ cc:vendor_deepseek a cc:Vendor ;
     cc:attribute_product_forms "['DeepSeek API', 'OpenAI 兼容接入', 'Anthropic Messages 兼容接入', 'DeepSeek Harness 预览', '第三方编程代理后端模型']" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "DeepSeek 提供模型 API 与 Harness 预览接入。" ;
     cc:rel_offers cc:model_deepseek_series ;
     cc:source "https://api-docs.deepseek.com/",
         "https://api-docs.deepseek.com/quick_start/pricing?tab=case-studies",
@@ -25719,7 +25927,7 @@ cc:vendor_devin a cc:Vendor ;
     cc:attribute_product_forms "['Devin CLI', 'Devin Cloud sessions']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Devin 提供自主编程代理。" ;
     cc:rel_offers cc:product_devin_agent ;
     cc:source "https://docs.devin.ai/cli",
         "https://docs.devin.ai/cli/reference/commands" .
@@ -25736,8 +25944,15 @@ cc:vendor_google a cc:Vendor ;
         "Google offers the 2.5 Flash model family",
         "Google offers the 2.5 Flash-Lite model family",
         "Google offers the 2.5 Pro model family",
+        "Google 提供 ADK 代理开发框架。",
+        "Google 提供 AI Studio 开发者 Web 界面。",
+        "Google 提供 Antigravity 代理开发平台。",
         "Google 提供 Gemini 3 Flash 模型服务。",
         "Google 提供 Gemini 3.1 Pro 模型服务。",
+        "Google 提供 Gemini 模型 API 与云端模型通道。",
+        "Google 提供 Gemini 消费者 App。",
+        "Google 提供 NotebookLM 消费者笔记产品。",
+        "Google 提供 Vertex AI / 企业 Agent Platform 云通道。",
         "Vendor offers Antigravity managed agent",
         "Vendor offers Deep Research agent model",
         "Vendor offers Live audio models",
@@ -25777,7 +25992,7 @@ cc:vendor_meta a cc:Vendor ;
     cc:attribute_product_forms "['Foundation model weights', 'Hosted inference on managed platforms']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Meta 提供 Llama 模型服务与开发者通道。" ;
     cc:rel_offers cc:model_meta_llama ;
     cc:source "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-meta.html?language=en_US" .
 
@@ -25789,7 +26004,7 @@ cc:vendor_minimax a cc:Vendor ;
     cc:attribute_product_forms "['MiniMax 模型 API', 'OpenAI / Anthropic SDK 兼容接入', 'Mini Agent', 'Assistant / Thread 接口', 'Token Plan 编程工具后端']" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "MiniMax 提供 M 系列模型与 Agent 接入。" ;
     cc:rel_offers cc:model_minimax_series ;
     cc:source "https://platform.minimaxi.com/docs/api-reference/api-overview",
         "https://platform.minimaxi.com/docs/token-plan/quickstart.md" .
@@ -25802,7 +26017,7 @@ cc:vendor_mistral a cc:Vendor ;
     cc:attribute_product_forms "['Foundation model', 'Managed platform inference']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Mistral AI 提供模型推理服务。" ;
     cc:rel_offers cc:model_mistral ;
     cc:source "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mistral-large-3.html" .
 
@@ -25814,7 +26029,7 @@ cc:vendor_moonshot a cc:Vendor ;
     cc:attribute_product_forms "['Kimi API', 'OpenAI 兼容 SDK / HTTP 接入', 'Anthropic Messages 兼容接入', '编程代理后端模型']" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Moonshot AI 提供 Kimi 模型服务。" ;
     cc:rel_offers cc:model_kimi_series ;
     cc:source "https://platform.kimi.ai/docs/overview#get-started",
         "https://platform.kimi.com/docs/api/overview" .
@@ -25831,6 +26046,8 @@ cc:vendor_openai a cc:Vendor ;
         "DALL·E 家族图像生成服务",
         "GPT-5 系列由 OpenAI API 提供",
         "OpenAI 发布 gpt-oss 开放权重推理模型；不经官方 API 托管。",
+        "OpenAI 提供 Agents SDK。",
+        "OpenAI 提供 GPT/Codex 模型推理服务。",
         "OpenAI 提供 o3 系列托管推理模型服务。",
         "OpenAI 提供 o4-mini 托管推理模型服务。",
         "嵌入模型服务" ;
@@ -25861,7 +26078,7 @@ cc:vendor_tencent a cc:Vendor ;
     cc:attribute_product_forms "['混元 / TokenHub API', 'OpenAI 兼容 Chat Completions', 'OpenAI Responses / Anthropic Messages 兼容说明', '多语言 SDK 示例', 'Agent 与长上下文模型']" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "腾讯云提供混元模型服务。" ;
     cc:rel_offers cc:model_hunyuan_series ;
     cc:source "https://cloud.tencent.com/document/product/1729/111007",
         "https://cloud.tencent.com/document/product/1729/97730",
@@ -25875,7 +26092,7 @@ cc:vendor_xai a cc:Vendor ;
     cc:attribute_product_forms "['Grok developer API', 'Managed platform model card']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "xAI 提供 Grok 模型服务。" ;
     cc:rel_offers cc:model_xai_grok ;
     cc:source "https://docs.aws.amazon.com/zh_cn/bedrock/latest/userguide/model-card-xai-grok-4-6.html" .
 
@@ -25887,7 +26104,7 @@ cc:vendor_zhipu a cc:Vendor ;
     cc:attribute_product_forms "['GLM 模型 API', '对话 / Agent API', '托管 Agent', 'zai-sdk / 多语言 SDK', 'Coding Plan 工具助手', 'Agentic 扩展组件']" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "智谱提供 GLM 模型服务与 Agent API。" ;
     cc:rel_offers cc:model_glm_series ;
     cc:source "https://docs.bigmodel.cn/cn/api/introduction",
         "https://docs.bigmodel.cn/llms.txt" .
@@ -26581,13 +26798,6 @@ cc:cli_cmd_respawn a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_attach,
         cc:doc_agent_view_respawn_restart_saved_conversation .
-
-cc:cli_tools_allowlist a cc:Capability ;
-    rdfs:label "--tools 内置工具允许清单限制" ;
-    rdfs:comment "限制会话可用内置工具：\"\" 全禁、default 默认集、具名工具列表；不影响 MCP 工具，拒绝 MCP 用 --disallowedTools；命名任务跟踪工具即开启对应会话能力" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:client_sdk_dashscope_python a cc:ClientSDK ;
     rdfs:label "DashScope Python SDK (`dashscope`)" ;
@@ -27566,8 +27776,10 @@ cc:doc_ghes_feature_support_matrix a cc:CIIntegration ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_page "github-enterprise-server" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_action ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing doc_ghes_feature_support_matrix" ;
+    cc:rel_integrates_with cc:claude_code_action,
+        cc:entry_2_1_281_web_ghes_gh_token_auto_renew_8h ;
     cc:source "https://code.claude.com/docs/en/github-enterprise-server.md" .
 
 cc:doc_gitlab_mr_issue_project_aware_behavior a cc:CIIntegration ;
@@ -29946,6 +30158,120 @@ cc:doc_worktree_git_redirect_block a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:tool_enter_worktree ;
     cc:source "https://code.claude.com/docs/en/worktrees" .
 
+cc:entry_2_1_281_slack_bullet_markdown_preserve_leading_char a cc:Channel ;
+    rdfs:label "Slack 回复中以 +、- 或 * 开头的项目符号不再渲染为空 bullet 加嵌套项；字符保留为单一 bullet" ;
+    rdfs:comment "A Slack reply bullet whose text starts with +, - or * no longer renders as an empty bullet with a stray nested item; it keeps the character in one bullet." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_slack_file_scan_outage_retry a cc:Channel ;
+    rdfs:label "Slack 文件扫描短时故障不再要求重新上传文件；现在重试扫描，并在扫描器不可用时告知" ;
+    rdfs:comment "Claude no longer asks to re-upload a Slack file when a brief file-scanning outage, not the file, was the problem; it retries the scan and reports scanner downtime." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_slack_guest_join_leave_scope_notice a cc:Channel ;
+    rdfs:label "Slack：访客加入或最后一名访客离开时，在频道内给出 Restrict / Channel only guest 设置下响应方式变化的提示" ;
+    rdfs:comment "A short notice in the Slack channel when a guest joining, or the last guest leaving, changes how Claude responds under a Restrict or Channel-only guest setting." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix a cc:Channel ;
+    rdfs:label "此前在加入 Enterprise Grid 前连接的 Slack 工作区中，定时 Routine 静默失败；该问题已修复" ;
+    rdfs:comment "Fixed scheduled routines silently failing to run in Slack workspaces connected to Claude before the workspace joined its Enterprise Grid." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_vscode_open_in_new_tab_editor_group a cc:Capability ;
+    rdfs:label "VS Code “Open in New Tab” 在当前编辑器组旁打开 Claude，而不是排在最后一个编辑器组之后" ;
+    rdfs:comment "Open in New Tab opens Claude beside the current editor group rather than after the last group." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_vscode_paste_marker_lines_reopen a cc:Capability ;
+    rdfs:label "VS Code 重新打开会话后，粘贴标记行不再残留在用户自己的消息中" ;
+    rdfs:comment "Paste marker lines no longer show in the user’s own messages after reopening a session." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_vscode_paste_marker_long_text a cc:Capability ;
+    rdfs:label "VS Code 粘贴文本标记：超过 800 字符或含 2 个以上换行的粘贴内容被标记，便于 Claude 区分粘贴与手工输入" ;
+    rdfs:comment "Pasted text over 800 characters or over 2 line breaks is marked so Claude can tell it from typed input." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_vscode_plan_approval_card_auto_mode_option a cc:PermissionBoundary ;
+    rdfs:label "VS Code 计划审批卡片在可用时首选项为 “Yes, and use auto mode”，与终端一致" ;
+    rdfs:comment "When auto mode is available, the plan approval card first offers “Yes, and use auto mode”, matching the terminal." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_vscode_python_extension_60s_startup_fallback a cc:Capability ;
+    rdfs:label "VS Code Python 扩展挂起激活时，Claude Code 60 秒后在无 Python 环境下启动，不再永久阻塞" ;
+    rdfs:comment "When the Python extension hangs during activation, Claude Code starts after 60 seconds without the Python environment." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_vscode_session_list_arrow_keys_archive a cc:Capability ;
+    rdfs:label "VS Code 会话列表在归档或取消归档后，方向键导航不再中断" ;
+    rdfs:comment "Arrow-key navigation in the session list no longer stops after archiving or unarchiving a session." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state a cc:Surface ;
+    rdfs:label "VS Code Slash commands 对话框：展示每个 Skill 的来源、token 估算与开关状态，可点击切换" ;
+    rdfs:comment "VS Code Slash commands dialog lists each skill source, token estimate and on/off state; click toggles state." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_web_admin_routines_capability_remote_sessions a cc:Capability ;
+    rdfs:label "Claude Code on the web：Admin Routines 开关归入 Admin settings → Capabilities → Remote sessions，管理页提供链接" ;
+    rdfs:comment "Admin Routines on/off setting lives under Admin settings → Capabilities → Remote sessions; the admin page links to it." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_web_app_saves_files_for_open a cc:Capability ;
+    rdfs:label "Claude App 中查看云会话时，Claude 把留给用户的文件保存到应用可打开的位置" ;
+    rdfs:comment "For cloud sessions viewed in the Claude app, Claude saves files meant for the user where the app can open them." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection a cc:PermissionBoundary ;
+    rdfs:label "自动模式下，过期未应答或被新消息取代的审批提示不再被记为用户拒绝，工具调用可重试" ;
+    rdfs:comment "Auto mode no longer records an expired unanswered approval prompt, or one superseded by a newer message, as the user’s rejection." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_web_failed_setup_script_notice_names_script a cc:Channel ;
+    rdfs:label "云环境安装脚本失败的 Slack 通知不再是泛化的“mention me to retry”；现在命名脚本并要求先修复" ;
+    rdfs:comment "The Slack notice for a failed cloud environment setup script names the setup script and says to fix it first, instead of a generic “mention me to retry”." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_web_file_links_outside_working_dir_disabled a cc:SecurityBoundary ;
+    rdfs:label "云会话记录中指向工作目录之外的文件链接不再加载空白文件卡片，改为禁用并说明原因" ;
+    rdfs:comment "File links in a cloud session transcript pointing outside the working directory open a non-loading card; they are now disabled and say why." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_web_ghes_gh_token_auto_renew_8h a cc:Capability ;
+    rdfs:label "云会话内 GitHub Enterprise Server 仓库的 gh 与 GitHub API 调用约八小时后失败；令牌现在自动续期" ;
+    rdfs:comment "gh and GitHub API calls inside a cloud session on a GitHub Enterprise Server repository failing after about eight hours; the token now renews automatically." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix a cc:Capability ;
+    rdfs:label "已存在会话的定时 Routine 在计划运行前一刻被编辑时，不再沿用旧提示与旧名称运行" ;
+    rdfs:comment "A routine resuming an existing session no longer runs with its old prompt and name when edited moments before the scheduled run starts." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed a cc:Capability ;
+    rdfs:label "组织管理员关闭 GitHub 后，自托管环境启动会话不再显示空仓库选择器" ;
+    rdfs:comment "Removed the empty repository picker shown when starting a session on a self-hosted environment in an organization where an admin turned GitHub off." ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_289_code_review_pr_fetch_retry a cc:CIIntegration ;
     rdfs:label "Code Review PR fetch failure single retry and explanatory comment" ;
     rdfs:comment "GitHub 获取 PR 失败导致 @claude review 静默时，请求重试一次；仍失败则在评论中说明原因。" ;
@@ -31943,7 +32269,8 @@ cc:model_deepseek_series a cc:ModelService ;
     cc:attribute_open_weights_status "not-marked-public-by-this-registry" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_exposes_surface "" ;
+    cc:note_exposes_surface "DeepSeek API 兼容 OpenAI Chat Completions 格式。",
+        "DeepSeek API 提供 Anthropic Messages 兼容接入。" ;
     cc:rel_exposes_surface cc:proto_anthropic_messages,
         cc:proto_openai_chat_completions ;
     cc:source "https://api-docs.deepseek.com/",
@@ -31957,7 +32284,8 @@ cc:model_doubao_series a cc:ModelService ;
     cc:attribute_open_weights_status "not-documented-as-public" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_exposes_surface "" ;
+    cc:note_exposes_surface "Ark Doubao Chat API 兼容 OpenAI SDK 客户端使用方式。",
+        "Ark Doubao 推荐 Responses API 接入。" ;
     cc:rel_exposes_surface cc:proto_openai_chat_completions,
         cc:proto_openai_responses ;
     cc:source "https://ai.volcengine.com/docs/ark-aihub/startup?lang=zh",
@@ -32078,7 +32406,7 @@ cc:model_hunyuan_series a cc:ModelService ;
     cc:attribute_open_weights_status "not-documented-as-public" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_exposes_surface "" ;
+    cc:note_exposes_surface "混元提供 OpenAI 兼容 Chat Completions 接口。" ;
     cc:rel_exposes_surface cc:proto_openai_chat_completions ;
     cc:source "https://intl.cloud.tencent.com/zh/document/product/1300/80695" .
 
@@ -32090,7 +32418,9 @@ cc:model_kimi_series a cc:ModelService ;
     cc:attribute_open_weights_status "not-documented-as-public" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_exposes_surface "" ;
+    cc:note_exposes_surface "Kimi API 提供 Anthropic Messages 兼容接入。",
+        "Kimi API 提供 OpenAI Chat Completions 兼容接入。",
+        "Kimi API 提供 OpenAI Responses 兼容接入。" ;
     cc:rel_exposes_surface cc:proto_anthropic_messages,
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses ;
@@ -32115,7 +32445,8 @@ cc:model_minimax_series a cc:ModelService ;
     cc:attribute_open_weights_status "not-documented-as-public" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_exposes_surface "" ;
+    cc:note_exposes_surface "MiniMax 可经 Anthropic SDK 接入。",
+        "MiniMax 可经 OpenAI SDK 接入。" ;
     cc:rel_exposes_surface cc:proto_anthropic_messages,
         cc:proto_openai_chat_completions ;
     cc:source "https://platform.minimaxi.com/docs/api-reference/api-overview",
@@ -32394,7 +32725,7 @@ cc:product_amazon_q_agent a cc:CodingAgent ;
     cc:attribute_provenance_timestamp "2026-11-28T04:28:37Z" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_integrates_with "" ;
+    cc:note_integrates_with "Amazon Q Developer 与 AWS 服务体系集成；具体模型后端以官方文档为准。" ;
     cc:rel_integrates_with cc:vendor_aws_bedrock ;
     cc:source "https://docs.aws.amazon.com/amazonq/" .
 
@@ -32437,7 +32768,7 @@ cc:product_cline_agent a cc:CodingAgent ;
     cc:attribute_provenance_timestamp "2026-11-28T04:28:37Z" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_connects_via "" ;
+    cc:note_connects_via "Cline 经 MCP 协议连接外部工具和数据源。" ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "https://docs.cline.bot/" .
 
@@ -32460,8 +32791,8 @@ cc:product_copilot_cli a cc:CodingAgent ;
     cc:attribute_public_capabilities "['plan and execute coding tasks', 'debug and refactor', 'repository/issue/PR access', 'model selection', 'MCP extensibility', 'plugins', 'skills', 'session memory', 'diff review', 'approval and undo']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-subscription-product" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
+    cc:note_connects_via "Copilot CLI 默认 GitHub MCP server，并支持自定义 MCP 服务器。" ;
+    cc:note_integrates_with "Copilot CLI 接入 GitHub 仓库、Issue、PR 与账号权限体系。" ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_integrates_with cc:vendor_github ;
     cc:source "https://docs.github.com/copilot/concepts/agents/about-copilot-cli",
@@ -32475,8 +32806,8 @@ cc:product_cursor_agent a cc:CodingAgent ;
     cc:attribute_provenance_timestamp "2026-11-28T04:28:37Z" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
+    cc:note_connects_via "Cursor 经 MCP 协议连接外部工具和数据源。" ;
+    cc:note_integrates_with "Cursor IDE 代理形态与 Cursor 产品体系衔接。" ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_integrates_with cc:vendor_cursor ;
     cc:source "https://cursor.com/docs/agent",
@@ -32513,7 +32844,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
-    cc:note_connects_via "" ;
+    cc:note_connects_via "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
     cc:note_documented_by "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。" ;
     cc:note_exposes "",
         "Agents SDK 暴露 Runner 作为代理运行编排器。",
@@ -33098,7 +33429,7 @@ cc:surface_gemini_code_assist a cc:Surface ;
     rdfs:label "Gemini Code Assist agent mode (VS Code)" ;
     rdfs:comment "VS Code 中的 Gemini Code Assist agent mode 由 Gemini CLI 提供支持，仅开放部分 CLI 功能：MCP 服务器、`/memory` `/stats` `/tools` `/mcp` 命令、Yolo 模式、grep/终端/文件读写等内置工具、Web 搜索与 Web 提取。" ;
     cc:licenseStatus "organization-ide-integration-entry" ;
-    cc:note_integrates_with "" ;
+    cc:note_integrates_with "Code Assist agent mode 复用 Gemini CLI 代理能力。" ;
     cc:rel_integrates_with cc:product_gemini_cli ;
     cc:source "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
 
@@ -33451,7 +33782,7 @@ cc:vendor_cursor a cc:Vendor ;
     cc:attribute_product_forms "['Cursor CLI', 'Interactive terminal session', 'Headless print mode']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "Cursor 提供编程代理与 IDE 接入面。" ;
     cc:rel_offers cc:product_cursor_agent ;
     cc:source "https://cursor.com/docs/cli/overview",
         "https://cursor.com/docs/cli/using" .
@@ -34774,11 +35105,11 @@ cc:product_openai_codex a cc:CodingAgent ;
     cc:attribute_public_capabilities "['code edit and review', 'task branching', 'Git worktrees', 'to-do tracking', 'web search', 'MCP tools', 'approval modes', 'context compaction', 'image attachments']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "mixed-product-verify-official-terms" ;
-    cc:note_connects_via "" ;
+    cc:note_connects_via "Codex 可经 MCP 连接外部工具和系统。" ;
     cc:note_constrained_by "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。" ;
     cc:note_documented_by "Codex CLI 及配套形态由官方 openai/codex 仓库承载。" ;
-    cc:note_exposes_surface "" ;
-    cc:note_serves_backend_for "" ;
+    cc:note_exposes_surface "Codex/开发者工具使用 Responses 相关模型与工具调用接口。" ;
+    cc:note_serves_backend_for "Codex 产品调用 OpenAI 模型推理后端。" ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_constrained_by cc:boundary_codex_local_execution_data_policy ;
     cc:rel_documented_by cc:repo_openai_codex ;
@@ -34981,6 +35312,13 @@ cc:tool_subagent_handback a cc:Tool ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
 
+cc:tool_task_stop a cc:Tool ;
+    rdfs:label "TaskStop 后台任务停止工具" ;
+    rdfs:comment "按 ID 停止运行中的后台任务；也可停止队友或命名后台代理；无匹配时列出运行中代理" ;
+    cc:licenseStatus "built-in-task-tool" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_task .
+
 cc:tool_task_update a cc:Tool ;
     rdfs:label "TaskUpdate 任务状态更新工具" ;
     rdfs:comment "更新任务状态、依赖、详情或删除任务；模型可用性同 TaskCreate" ;
@@ -35065,14 +35403,14 @@ cc:agent_google_adk a cc:AgentSDK ;
     rdfs:label "Google Agent Development Kit (ADK)" ;
     rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
     cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
-    cc:note_connects_via "" ;
-    cc:note_depends_on "" ;
+    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
+    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
     cc:note_exposes "ADK 提供内置代理评估能力。" ;
     cc:note_implements "ADK 框架由 Go SDK 实现。",
         "ADK 框架由 Java SDK 实现。",
         "ADK 框架由 Python SDK 实现。",
         "ADK 框架由 TypeScript SDK 实现。" ;
-    cc:note_integrates_with "" ;
+    cc:note_integrates_with "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
     cc:rel_connects_via cc:proto_a2a ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:rel_exposes cc:cap_adk_builtin_evaluation ;
@@ -35130,6 +35468,13 @@ cc:cli_cmd_auto_mode_defaults a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_auto_mode_reset .
+
+cc:cli_tools_allowlist a cc:Capability ;
+    rdfs:label "--tools 内置工具允许清单限制" ;
+    rdfs:comment "限制会话可用内置工具：\"\" 全禁、default 默认集、具名工具列表；不影响 MCP 工具，拒绝 MCP 用 --disallowedTools；命名任务跟踪工具即开启对应会话能力" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:doc_agent_view_default_open a cc:Surface ;
     rdfs:label "Agent view 默认打开（Open agent view by default）" ;
@@ -35439,13 +35784,6 @@ cc:glossary_permission_rule a cc:PermissionMode ;
 cc:hook_event_permission_denied a cc:HookEvent ;
     rdfs:label "PermissionDenied 自动模式拒绝事件" ;
     rdfs:comment "auto 模式拒绝工具调用时触发；hookSpecificOutput.retry=true 告知模型可重试被拒调用；分类器无裁决时 retry 被忽略" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
-cc:hook_event_permission_request a cc:HookEvent ;
-    rdfs:label "PermissionRequest 权限请求事件" ;
-    rdfs:comment "工具调用需要权限决策时触发" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
@@ -36398,13 +36736,21 @@ cc:glossary_cloud_session a cc:Session ;
     cc:attribute_area "glossary-cloud-session" ;
     cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary ;
+    cc:note_constrained_by "",
+        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
+    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary,
+        cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection,
+        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled ;
     cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
         cc:doc_cloud_team_enterprise_quick_setup_toggle,
         cc:doc_cloud_web_setup_local_gh_token_transfer,
-        cc:doc_mcp_task_cloud_session_availability ;
+        cc:doc_mcp_task_cloud_session_availability,
+        cc:entry_2_1_281_web_admin_routines_capability_remote_sessions,
+        cc:entry_2_1_281_web_app_saves_files_for_open,
+        cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
+        cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:hook_handler_types a cc:Capability ;
@@ -36618,6 +36964,13 @@ cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_transport_stdio .
 
+cc:hook_event_permission_request a cc:HookEvent ;
+    rdfs:label "PermissionRequest 权限请求事件" ;
+    rdfs:comment "工具调用需要权限决策时触发" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
+
 cc:perm_manual a cc:PermissionMode ;
     rdfs:label "手动审批模式 Manual" ;
     rdfs:comment "工作目录内工具调用按规则逐条提示审批；文件读取类工具对目录外路径仍提示" ;
@@ -36790,17 +37143,6 @@ cc:entry_2_1_332_cyber_verification_access_tier a cc:Surface ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:sched_cloud a cc:Capability ;
-    rdfs:label "云端定时任务 Cloud Scheduled Tasks" ;
-    rdfs:comment "云端运行，本机关机仍持续；可由 API 调用或 GitHub 事件触发；Web/桌面应用或 CLI /schedule 创建" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
-        cc:doc_routine_schedule_trigger,
-        cc:env_disable_session_scoped_cron .
-
 cc:sched_loop a cc:Capability ;
     rdfs:label "CLI 会话内 /loop 轮询" ;
     rdfs:comment "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务" ;
@@ -36926,16 +37268,6 @@ cc:doc_deployment_claude_for_enterprise a cc:Product ;
     cc:rel_integrates_with cc:settings_managed_non_editable_source ;
     cc:source "https://code.claude.com/docs/en/third-party-integrations" .
 
-cc:doc_otel_signal_exporters a cc:Capability ;
-    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
-    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
-    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
-    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
-    cc:source "https://code.claude.com/docs/en/observability.md" .
-
 cc:doc_sdk_otel_trace_link_enduser_and_export_control a cc:Capability ;
     rdfs:label "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control" ;
     rdfs:comment "Official observability reference: Agent SDK telemetry reaches an OTLP backend through CLI spans, metrics, and log events. This entry records trace-to-application linking, end-user attribution, tagging, and export-sensitive-data controls, complementing existing OpenTelemetry CLI events rather than duplicating event fields." ;
@@ -36963,8 +37295,8 @@ cc:model_qwen_series a cc:ModelService ;
     cc:attribute_region "China" ;
     cc:licenseStatus "mixed-open-or-commercial-model-service-verify-source" ;
     cc:note_exposes "Qwen Model Service 暴露 Function Calling 工具调用能力" ;
-    cc:note_exposes_surface "",
-        "Qwen 服务经 DashScope OpenAI 兼容 Chat Completions 面接入" ;
+    cc:note_exposes_surface "Qwen 服务经 DashScope OpenAI 兼容 Chat Completions 面接入",
+        "Qwen/DashScope 提供 OpenAI 兼容 SDK 或对话接入方式。" ;
     cc:note_integrates_with "",
         "全模态模型接入百炼模型服务体系",
         "向量/重排序服务支撑百炼模型应用的检索与 RAG",
@@ -36997,6 +37329,17 @@ cc:sa_context a cc:Capability ;
     cc:rel_integrates_with cc:agent_type_allowlist,
         cc:mem_subagent_memory,
         cc:sibling_roster .
+
+cc:sched_cloud a cc:Capability ;
+    rdfs:label "云端定时任务 Cloud Scheduled Tasks" ;
+    rdfs:comment "云端运行，本机关机仍持续；可由 API 调用或 GitHub 事件触发；Web/桌面应用或 CLI /schedule 创建" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
+        cc:doc_routine_schedule_trigger,
+        cc:env_disable_session_scoped_cron .
 
 cc:team_lead a cc:Capability ;
     rdfs:label "Team lead 团队主会话（协调者）" ;
@@ -37107,16 +37450,6 @@ cc:ClientSDK a owl:Class ;
         cc:sdk_openai_python,
         cc:sdk_openai_typescript .
 
-cc:cap_code_mode a cc:Capability ;
-    rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
-    rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:entry_2_1_332_code_mode_inline_shell_after_background_output,
-        cc:entry_2_1_332_code_mode_slow_background_command_notice,
-        cc:entry_2_1_332_code_mode_unanswered_typed_message_esc_turn,
-        cc:tool_repl .
-
 cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
     rdfs:comment "通过代理式搜索理解项目结构、依赖和跨文件关系。" ;
@@ -37154,6 +37487,16 @@ cc:cli_cmd_gateway a cc:Capability ;
         cc:doc_gateway_required_upstreams_config,
         cc:doc_gateway_secret_env_file_expansion .
 
+cc:doc_otel_signal_exporters a cc:Capability ;
+    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
+    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
+    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
+    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
+    cc:source "https://code.claude.com/docs/en/observability.md" .
+
 cc:plugin_manifest a cc:Plugin ;
     rdfs:label "插件清单 .claude-plugin/plugin.json" ;
     rdfs:comment "JSON 清单定义插件名称、版本、描述等元数据；插件目录聚合 skills、agents、hooks、hooks module、MCP servers 等组件为一体" ;
@@ -37179,10 +37522,11 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "CLI bundles built-in web search tool",
         "CLI bundles built-in write file tool",
         "CLI 内置 read_many_files 多文件读取工具。" ;
-    cc:note_connects_via "" ;
+    cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
+        "Gemini CLI 支持本地或远程 MCP 服务器。" ;
     cc:note_exposes_surface "CLI runs in Cloud Shell surface" ;
-    cc:note_integrates_with "" ;
-    cc:note_serves_backend_for "" ;
+    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。" ;
+    cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
     cc:rel_bundles cc:tool_gemini_memory,
         cc:tool_gemini_read_file,
         cc:tool_gemini_read_many_files,
@@ -37243,6 +37587,16 @@ cc:bp_goal_condition a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact .
+
+cc:cap_code_mode a cc:Capability ;
+    rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
+    rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:entry_2_1_332_code_mode_inline_shell_after_background_output,
+        cc:entry_2_1_332_code_mode_slow_background_command_notice,
+        cc:entry_2_1_332_code_mode_unanswered_typed_message_esc_turn,
+        cc:tool_repl .
 
 cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
     rdfs:label "Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs" ;
@@ -37360,8 +37714,12 @@ cc:chan_claude_slack a cc:Channel ;
     rdfs:label "Claude in Slack：频道/线程 @Claude 触发云会话" ;
     rdfs:comment "在团队频道或线程中 @Claude 提及，由云端会话派生任务；与本地 Channels 推送、Remote Control、普通 MCP Server 场景区分" ;
     cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:chan_channels .
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing chan_claude_slack" ;
+    cc:rel_integrates_with cc:chan_channels,
+        cc:entry_2_1_281_slack_bullet_markdown_preserve_leading_char,
+        cc:entry_2_1_281_slack_file_scan_outage_retry,
+        cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix .
 
 cc:cli_cmd_auth_login a cc:Capability ;
     rdfs:label "claude auth login 登录命令（--email/--sso/--console）" ;
@@ -37370,17 +37728,6 @@ cc:cli_cmd_auth_login a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_auth_status,
         cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1 .
-
-cc:cli_cmd_self_hosted_runner a cc:Capability ;
-    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
-    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "" ;
-    cc:note_constrained_by "" ;
-    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
-        cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
 cc:doc_sandbox_filesystem_isolation a cc:SecurityBoundary ;
     rdfs:label "Sandbox filesystem isolation: write/read paths and per-user temp directory" ;
@@ -37438,6 +37785,17 @@ cc:tool_notebook_edit a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_file_edit .
 
+cc:cli_cmd_self_hosted_runner a cc:Capability ;
+    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
+    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "" ;
+    cc:note_constrained_by "" ;
+    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token .
+
 cc:plugin_mod_hooks_module a cc:Capability ;
     rdfs:label "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）" ;
     rdfs:comment "Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。" ;
@@ -37455,13 +37813,6 @@ cc:tool_file_read a cc:Capability ;
     cc:licenseStatus "built-in-tool" ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:ctx_session_transcript .
-
-cc:tool_send_feedback a cc:Tool ;
-    rdfs:label "SendFeedback 反馈草稿工具" ;
-    rdfs:comment "起草产品问题或会话行为反馈报告，排队待用户审阅后再发送，不主动外发" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_agent_message .
 
 cc:tool_task a cc:Tool ;
     rdfs:label "Task 任务清单工具组" ;
@@ -37500,6 +37851,13 @@ cc:surface_terminal_cli a cc:Surface ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli .
+
+cc:tool_send_feedback a cc:Tool ;
+    rdfs:label "SendFeedback 反馈草稿工具" ;
+    rdfs:comment "起草产品问题或会话行为反馈报告，排队待用户审阅后再发送，不主动外发" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_agent_message .
 
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
@@ -37572,19 +37930,6 @@ cc:mcp_connection_status a cc:Protocol ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
 
-cc:tool_monitor a cc:Tool ;
-    rdfs:label "Monitor 后台监控工具" ;
-    rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:change_list_overflow_rows_arrow_n_more_label,
-        cc:change_list_screens_row_detail_column_alignment,
-        cc:fix_nbsp_literal_shown_terminal_reply,
-        cc:improvement_list_scrollbar_arrows_fullscreen,
-        cc:improvement_monitor_event_rows_printed_output_not_description ;
-    cc:rel_integrates_with cc:tool_shell .
-
 cc:tool_read a cc:Tool ;
     rdfs:label "Read 文件读取工具" ;
     rdfs:comment "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认" ;
@@ -37644,20 +37989,6 @@ cc:feat_third_party_provider a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
-cc:hook_lifecycle a cc:Capability ;
-    rdfs:label "Hooks 生命周期钩子" ;
-    rdfs:comment "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。" ;
-    cc:licenseStatus "configuration-hooks" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "",
-        "2.1.332: freeze and runaway memory use fixed when a hook prints output without end." ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_exposes cc:change_hooks_single_list_grouped_by_event ;
-    cc:rel_integrates_with cc:entry_2_1_332_hook_missing_end_output_freeze_memory,
-        cc:fix_hook_detail_screen_pronoun_label ;
-    cc:source "https://code.claude.com/docs/en/hooks" .
-
 cc:mem_auto_memory a cc:Capability ;
     rdfs:label "Auto Memory 自动记忆" ;
     rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
@@ -37691,29 +38022,18 @@ cc:team_teammate a cc:Capability ;
         cc:doc_team_research_review_sequencing_workflow,
         cc:team_idle_row_collapse .
 
-cc:tool_bash a cc:Tool ;
-    rdfs:label "Bash Shell 命令执行工具" ;
-    rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
-    cc:licenseStatus "built-in-tool" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_bash_cwd_env_persistence ;
-    cc:rel_depends_on cc:fix_windows_piped_raw_mode_hang ;
-    cc:rel_integrates_with cc:doc_bash_foreground_timeout_env,
-        cc:tool_agent_message,
-        cc:tool_monitor .
-
-cc:tool_web_fetch a cc:Tool ;
-    rdfs:label "WebFetch 网页内容抓取工具" ;
-    rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
+cc:tool_monitor a cc:Tool ;
+    rdfs:label "Monitor 后台监控工具" ;
+    rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
     cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "",
-        "2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter." ;
-    cc:rel_integrates_with cc:cap_mcp_tools,
-        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
-        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
-        cc:fix_sdk_priority_now_keeps_background_fetch .
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:change_list_overflow_rows_arrow_n_more_label,
+        cc:change_list_screens_row_detail_column_alignment,
+        cc:fix_nbsp_literal_shown_terminal_reply,
+        cc:improvement_list_scrollbar_arrows_fullscreen,
+        cc:improvement_monitor_event_rows_printed_output_not_description ;
+    cc:rel_integrates_with cc:tool_shell .
 
 cc:agent_sdk_typescript a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (TypeScript)" ;
@@ -37766,6 +38086,17 @@ cc:settings_precedence a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:tool_web_fetch a cc:Tool ;
+    rdfs:label "WebFetch 网页内容抓取工具" ;
+    rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "",
+        "2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter." ;
+    cc:rel_integrates_with cc:cap_mcp_tools,
+        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
+        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
+        cc:fix_sdk_priority_now_keeps_background_fetch .
+
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
     rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
@@ -37787,6 +38118,33 @@ cc:claude_code_action a cc:CIIntegration ;
         cc:repo_claude_code ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
+
+cc:hook_lifecycle a cc:Capability ;
+    rdfs:label "Hooks 生命周期钩子" ;
+    rdfs:comment "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。" ;
+    cc:licenseStatus "configuration-hooks" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "",
+        "2.1.332: freeze and runaway memory use fixed when a hook prints output without end." ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_exposes cc:change_hooks_single_list_grouped_by_event ;
+    cc:rel_integrates_with cc:entry_2_1_332_hook_missing_end_output_freeze_memory,
+        cc:fix_hook_detail_screen_pronoun_label ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:tool_bash a cc:Tool ;
+    rdfs:label "Bash Shell 命令执行工具" ;
+    rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_bash_cwd_env_persistence ;
+    cc:rel_depends_on cc:fix_windows_piped_raw_mode_hang ;
+    cc:rel_integrates_with cc:doc_bash_foreground_timeout_env,
+        cc:tool_agent_message,
+        cc:tool_monitor .
 
 cc:CodingAgent a owl:Class ;
     rdfs:label "CodingAgent" ;
@@ -37878,7 +38236,7 @@ cc:model_gemini_series a cc:ModelService ;
     cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_serves_backend_for "" ;
+    cc:note_serves_backend_for "Gemini 模型服务作为 Gemini CLI 的后端模型（按 TBox 域/值域方向建模）。" ;
     cc:rel_serves_backend_for cc:product_gemini_cli ;
     cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
@@ -38075,20 +38433,6 @@ cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
 
-cc:chan_remote_control a cc:Product ;
-    rdfs:label "Remote Control 跨设备会话遥控" ;
-    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "",
-        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
-    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
-        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
-        cc:claude_code_cli,
-        cc:entry_2_1_332_remote_control_compaction_idle_status,
-        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
-        cc:fix_remote_control_mac_idle_sleep_mid_turn,
-        cc:fix_remote_control_message_read_on_start_queued_resume .
-
 cc:session_compact a cc:Session ;
     rdfs:label "上下文压缩 Compact" ;
     rdfs:comment "/compact 用摘要替换历史；根目录 CLAUDE.md 压缩后重读注入；嵌套指令按需重载" ;
@@ -38139,6 +38483,20 @@ cc:Product a owl:Class ;
         cc:sdk_comparison_cli_client_managed,
         cc:team_split_pane_mode .
 
+cc:chan_remote_control a cc:Product ;
+    rdfs:label "Remote Control 跨设备会话遥控" ;
+    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "",
+        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
+    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
+        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
+        cc:claude_code_cli,
+        cc:entry_2_1_332_remote_control_compaction_idle_status,
+        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
+        cc:fix_remote_control_mac_idle_sleep_mid_turn,
+        cc:fix_remote_control_message_read_on_start_queued_resume .
+
 cc:tool_workflow a cc:Tool ;
     rdfs:label "Workflow 动态工作流工具" ;
     rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
@@ -38174,9 +38532,17 @@ cc:surface_vscode a cc:Surface ;
     rdfs:comment "编辑器内联 diff、@-mention、计划评审与会话历史" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:note_exposes_surface "" ;
-    cc:note_integrates_with "" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing surface_vscode" ;
     cc:rel_exposes_surface cc:entry_2_1_332_vscode_web_fetch_error_redirect_success_dot ;
-    cc:rel_integrates_with cc:claude_code_ide_extensions .
+    cc:rel_integrates_with cc:claude_code_ide_extensions,
+        cc:entry_2_1_281_vscode_open_in_new_tab_editor_group,
+        cc:entry_2_1_281_vscode_paste_marker_lines_reopen,
+        cc:entry_2_1_281_vscode_paste_marker_long_text,
+        cc:entry_2_1_281_vscode_plan_approval_card_auto_mode_option,
+        cc:entry_2_1_281_vscode_python_extension_60s_startup_fallback,
+        cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
+        cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state .
 
 cc:settings_managed a cc:Capability ;
     rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
@@ -38222,6 +38588,11 @@ cc:Channel a owl:Class ;
         cc:doc_workflow_pipe_claude_noninteractive_scripting,
         cc:doc_workflow_scheduled_task_option_selection,
         cc:entry_2_1_212_remote_control_ready_push_notification_optin,
+        cc:entry_2_1_281_slack_bullet_markdown_preserve_leading_char,
+        cc:entry_2_1_281_slack_file_scan_outage_retry,
+        cc:entry_2_1_281_slack_guest_join_leave_scope_notice,
+        cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix,
+        cc:entry_2_1_281_web_failed_setup_script_notice_names_script,
         cc:entry_2_1_330_connector_same_url_different_name_drop_fix,
         cc:entry_2_1_332_remote_control_fork_background_session,
         cc:entry_2_1_332_remote_control_idle_during_compact,
@@ -39133,6 +39504,7 @@ cc:Surface a owl:Class ;
         cc:doc_tui_fullscreen_alternate_screen_renderer,
         cc:doc_vscode_extension_page,
         cc:entry_2_1_273_mobile_qr_single_app_store_surface,
+        cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state,
         cc:entry_2_1_289_desktop_signin_usage_limit_message,
         cc:entry_2_1_289_remote_control_already_connected_menu_home_end,
         cc:entry_2_1_327_tui_classic_renderer_name,
@@ -39316,6 +39688,8 @@ cc:HookEvent a owl:Class ;
         cc:entry_2_1_332_stop_prompt_hooks_repeat_block_label,
         cc:entry_2_1_332_unread_subagent_report_background_ctrl_c,
         cc:env_stop_hook_block_cap,
+        cc:feat_21329_hooks_managed_settings_load_warning,
+        cc:feat_21329_stop_hooks_monitor_classification,
         cc:feat_idle_prompt_hook_background,
         cc:feat_instructions_loaded_agent_fields,
         cc:fix_elicitation_block_decision_declined,
@@ -39767,6 +40141,8 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_worktree_isolation_command_shape_check,
         cc:entry_2_1_212_file_magic_file_command_permission_required,
         cc:entry_2_1_212_rc_workspace_trust_home_directory_message,
+        cc:entry_2_1_281_vscode_plan_approval_card_auto_mode_option,
+        cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection,
         cc:entry_2_1_330_concurrent_settings_save_lost_changes,
         cc:entry_2_1_330_denied_mcp_servers_name_url_scope,
         cc:entry_2_1_330_enterprise_admin_console_org_signin,
@@ -39796,6 +40172,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_332_sandbox_excludedcommands_compound_match,
         cc:entry_2_1_332_windows_startup_stability_fix,
         cc:entry_artifact_watch_limit_10_up_from_5,
+        cc:env_disable_permission_prompt_notify_hooks,
         cc:env_force_hyperlink_terminal_fallback,
         cc:fix_background_job_done_while_waiting_approval,
         cc:fix_managed_skills_plugin_lock_add_dir_agents,
@@ -40060,6 +40437,9 @@ cc:Session a owl:Class ;
         cc:entry_2_1_332_vscode_rewind_stops_self_paced_loop_warning,
         cc:entry_2_1_332_windows_company_pc_no_output_start_stability,
         cc:entry_2_1_332_windows_company_pc_short_no_output_start_exit,
+        cc:env_bridge_session_id,
+        cc:env_remote_session_id_cloud,
+        cc:env_session_id_subprocess,
         cc:feat_agent_reply_queued_delivery,
         cc:feat_prompt_draft_recovery,
         cc:feat_resume_background_session_open_and_accept_prompt,
@@ -40575,6 +40955,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_zdr_backend_disabled_feature_list_boundary,
         cc:doc_zdr_third_party_external_integration_exclusion,
         cc:entry_2_1_269_gateway_internal_networks_managed_setting,
+        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled,
         cc:entry_2_1_289_code_review_billing_incomplete_timeout,
         cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
         cc:entry_2_1_289_managed_settings_policy_fetch_no_retry,
@@ -40845,12 +41226,14 @@ cc:Capability a owl:Class ;
         cc:cli_cmd_ultrareview,
         cc:cli_cmd_update,
         cc:cli_flag_agents,
+        cc:cli_flag_allowed_tools,
         cc:cli_flag_append_subagent_prompt,
         cc:cli_flag_append_subagent_prompt_file,
         cc:cli_flag_append_system_prompt,
         cc:cli_flag_append_system_prompt_file,
         cc:cli_flag_autocompact,
         cc:cli_flag_correlation_id,
+        cc:cli_flag_disallowed_tools,
         cc:cli_flag_dry_run,
         cc:cli_flag_exclude_dynamic_prompt_sections,
         cc:cli_flag_hook_label,
@@ -41203,6 +41586,16 @@ cc:Capability a owl:Class ;
         cc:doc_workflow_size_guideline,
         cc:doc_workflow_stall_restart_attempts_and_null_result,
         cc:entry_2_1_212_keepalive_pool_disabled_after_stale_connection,
+        cc:entry_2_1_281_vscode_open_in_new_tab_editor_group,
+        cc:entry_2_1_281_vscode_paste_marker_lines_reopen,
+        cc:entry_2_1_281_vscode_paste_marker_long_text,
+        cc:entry_2_1_281_vscode_python_extension_60s_startup_fallback,
+        cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
+        cc:entry_2_1_281_web_admin_routines_capability_remote_sessions,
+        cc:entry_2_1_281_web_app_saves_files_for_open,
+        cc:entry_2_1_281_web_ghes_gh_token_auto_renew_8h,
+        cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
+        cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed,
         cc:entry_2_1_289_gateway_telemetry_google_oauth,
         cc:entry_2_1_289_mcp_alwaysload_defer_tool_search,
         cc:entry_2_1_300_prompt_change_mod_hook,
@@ -41465,9 +41858,12 @@ cc:Capability a owl:Class ;
         cc:env_checkpoint_disable_file_checkpointing,
         cc:env_claude_code_auto_compact_window,
         cc:env_claude_code_max_context_tokens,
+        cc:env_claude_code_remote,
+        cc:env_claude_pid,
         cc:env_claude_profile,
         cc:env_code_mode,
         cc:env_custom_request_headers,
+        cc:env_debug_log_level,
         cc:env_disable_advisor_tool,
         cc:env_disable_agent_view_sessions,
         cc:env_disable_artifact_tool,
@@ -41476,8 +41872,10 @@ cc:Capability a owl:Class ;
         cc:env_disable_explore_plan_agents,
         cc:env_disable_session_scoped_cron,
         cc:env_disable_workflows,
+        cc:env_drop_unavailable_deferred_tool,
         cc:env_enable_todo_tools,
         cc:env_foundry_credential_endpoint,
+        cc:env_git_bash_path,
         cc:env_google_cloud_workspace,
         cc:env_idle_compact_min_tokens,
         cc:env_loop_keepalive,
@@ -41492,6 +41890,8 @@ cc:Capability a owl:Class ;
         cc:env_otel_flush_timeout_ms,
         cc:env_otel_headers_helper_debounce_ms,
         cc:env_otel_metrics_include_account_uuid,
+        cc:env_otel_metrics_include_entrypoint,
+        cc:env_otel_metrics_include_version,
         cc:env_otel_resource_include_host,
         cc:env_otel_shutdown_timeout_ms,
         cc:env_plugin_cache_dir,
@@ -41499,6 +41899,8 @@ cc:Capability a owl:Class ;
         cc:env_plugin_dirs_session_load,
         cc:env_plugin_seed_dir_container,
         cc:env_powershell_tool,
+        cc:env_send_feedback,
+        cc:env_sessionend_hooks_timeout_ms,
         cc:env_subagent_history,
         cc:env_subagent_max_spawn_depth,
         cc:env_subagent_model_force,
@@ -41508,7 +41910,14 @@ cc:Capability a owl:Class ;
         cc:env_warn_disk_free_gib,
         cc:env_warn_memory_free_gib,
         cc:env_web_fetch_disable,
+        cc:env_webfetch_cache_ttl_ms,
         cc:env_workflow_prefix_stagger_ms,
+        cc:feat_21329_code_mode_otel_events,
+        cc:feat_21329_marketplace_autoupdate_status,
+        cc:feat_21329_mcp_server_message_row,
+        cc:feat_21329_runner_clone_host_namespace,
+        cc:feat_21329_tasks_header_unified_count,
+        cc:feat_21329_tasks_view_scheduled_forks,
         cc:feat_agent_spawn,
         cc:feat_agents_view_keybind,
         cc:feat_agents_view_n_filter,

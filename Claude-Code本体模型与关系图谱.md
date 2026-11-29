@@ -3969,6 +3969,30 @@
 | entry_2_1_281_slack_file_scan_outage_retry | Channel | Slack 文件扫描短时故障不再要求重新上传文件；现在重试扫描，并在扫描器不可用时告知 | official-public-document-entry | Claude no longer asks to re-upload a Slack file when a brief file-scanning outage, not the file, was the problem; it retries the scan and reports scanner downtime. |
 | entry_2_1_281_slack_bullet_markdown_preserve_leading_char | Channel | Slack 回复中以 +、- 或 * 开头的项目符号不再渲染为空 bullet 加嵌套项；字符保留为单一 bullet | official-public-document-entry | A Slack reply bullet whose text starts with +, - or * no longer renders as an empty bullet with a stray nested item; it keeps the character in one bullet. |
 | entry_2_1_281_web_failed_setup_script_notice_names_script | Channel | 云环境安装脚本失败的 Slack 通知不再是泛化的“mention me to retry”；现在命名脚本并要求先修复 | official-public-document-entry | The Slack notice for a failed cloud environment setup script names the setup script and says to fix it first, instead of a generic “mention me to retry”. |
+| feat_21329_tasks_view_scheduled_forks | 核心能力 | /tasks 视图纳入定时任务、/loop 唤醒、会话目标与会话分叉 | official-public-documentation | 2.1.329：/tasks 汇总当前会话的定时任务、/loop 唤醒、会话目标与 forks；x 确认后可停止其中一项。挂到后台任务停止工具与定时任务锚点。 |
+| feat_21329_mcp_server_message_row | 核心能力 | /mcp 服务器页 “Server message” 行展示远程 HTTP MCP 的 JSON-RPC 拒绝错误 | official-public-documentation | 2.1.329：远程 HTTP MCP 服务器拒绝连接时，/mcp 服务器页面新增 “Server message” 行，显示其 JSON-RPC 错误信息。挂到 MCP 协议锚点。 |
+| feat_21329_marketplace_autoupdate_status | 核心能力 | /status “Marketplace auto-update” 行列出无自动更新的托管市场及原因 | official-public-documentation | 2.1.329：/status 新增 “Marketplace auto-update” 行，标明哪些托管市场不做自动更新以及原因。挂到插件市场锚点。 |
+| feat_21329_code_mode_otel_events | 核心能力 | Code Mode 允许在 OTel 事件与指标开启时启用；代码每次工具调用发送事件，tracing 仍关闭 | official-public-documentation | 2.1.329：Code Mode 支持在 OpenTelemetry 事件和指标启用时打开；代码发起的每次工具调用发送对应事件，tracing 保持关闭。挂到 Code Mode 锚点。 |
+| feat_21329_hooks_managed_settings_load_warning | HookEvent | 托管设置中 Hooks 加载失败时，对话与 Claude Desktop 等非交互宿主给出警告 | official-public-documentation | 2.1.329：当托管设置里的 hooks 加载失败时，对话界面以及 Claude Desktop 等非交互宿主会显示警告。挂到 Hooks 生命周期锚点。 |
+| feat_21329_runner_clone_host_namespace | 核心能力 | 自托管 runner：同一 owner/name 的第二主机名克隆归入 _repos/clones/<host>/ 目录 | official-public-documentation | 2.1.329：自托管 runner 对同一 owner/name 在另一主机名上的克隆，放入基础目录下 _repos/clones/<host>/；已有克隆不迁移。挂到 runner 锚点。 |
+| feat_21329_tasks_header_unified_count | 核心能力 | /tasks 头部与页脚后台计数合并为一个数字，覆盖 Shell、Monitor、MCP 调用、代理、工作流与定时任务 | official-public-documentation | 2.1.329：/tasks 头部与页脚的后台计数改为单一数字，覆盖 Shell、Monitor、MCP 调用、agents、workflows 与 scheduled tasks。挂到 Monitor 与后台任务锚点。 |
+| feat_21329_stop_hooks_monitor_classification | HookEvent | Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell | official-public-documentation | 2.1.329：Stop 与 SubagentStop hooks 在 background_tasks 列表中把 Monitor 脚本标记为 monitor，不再标记为 shell。挂到 Hooks 生命周期与 Monitor 锚点。 |
+| env_debug_log_level | 核心能力 | CLAUDE_CODE_DEBUG_LOG_LEVEL 调试日志级别环境变量 | configuration-documentation | 最小写入调试日志文件的级别；取值 verbose/debug(默认)/info/warn/error；verbose 输出高量诊断（完整状态栏命令输出），error 降噪。 |
+| env_drop_unavailable_deferred_tool | 核心能力 | CLAUDE_CODE_DROP_UNAVAILABLE_DEFERRED_TOOL 丢弃不可用延迟工具调用 | configuration-documentation | 置 1 后恢复会话时丢弃挂起的不可用工具调用：调用以错误结果返回，后续恢复不再有待处理调用；不置位则需先让工具可用再恢复。 |
+| env_sessionend_hooks_timeout_ms | 核心能力 | CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS SessionEnd Hook 超时预算（毫秒） | configuration-documentation | 显式覆盖 SessionEnd Hook 整体超时预算（毫秒）；该值同时成为未单独设置 timeout 的 Hook 的超时；预算随最高单 Hook timeout 自动抬升，上限 60 秒。 |
+| env_git_bash_path | 核心能力 | CLAUDE_CODE_GIT_BASH_PATH Git Bash 路径环境变量 | configuration-documentation | Windows 上未自动找到 Git Bash 时显式指定 Git Bash 可执行路径；shell 形式且未设 shell 的 Hook 缺 Git Bash 会落到 PowerShell 而失败。 |
+| env_disable_permission_prompt_notify_hooks | PermissionBoundary | CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS 关闭 permission_prompt 通知 Hook | configuration-documentation | 置 1 在这些会话中关闭 permission_prompt 通知 Hook；PermissionRequest 由用户或 PermissionRequest Hook 提前答复时本就不运行该通知。 |
+| env_claude_code_remote | 核心能力 | CLAUDE_CODE_REMOTE 远程 Web 环境标记变量 | configuration-documentation | 远程 Web 环境中取值为 "true"，本地 CLI 不设置；供 Hook 处理器识别当前运行于远程会话环境。 |
+| env_bridge_session_id | Session | CLAUDE_CODE_BRIDGE_SESSION_ID Remote Control 桥接会话 ID | configuration-documentation | 本地会话存在活动 Remote Control 连接时（v2.1.199+）由系统设置为对应 Remote Control 会话 ID；供 Hook 读取桥接会话标识。 |
+| env_otel_metrics_include_entrypoint | 核心能力 | OTEL_METRICS_INCLUDE_ENTRYPOINT 指标事件纳入会话入口点 | configuration-documentation | 置 true 在指标与事件属性中纳入会话入口点；默认排除；v2.1.152 新增。 |
+| env_otel_metrics_include_version | 核心能力 | OTEL_METRICS_INCLUDE_VERSION 指标事件纳入 Claude Code 版本 | configuration-documentation | 置 true 在指标与事件属性中纳入 Claude Code 版本；默认排除。 |
+| env_session_id_subprocess | Session | CLAUDE_CODE_SESSION_ID 子进程会话 ID | configuration-documentation | Bash/PowerShell 工具子进程与 Hook 命令环境中自动设置为当前会话 ID；供脚本与 Hook 识别所属会话。 |
+| env_remote_session_id_cloud | Session | CLAUDE_CODE_REMOTE_SESSION_ID 云端会话远程会话 ID | configuration-documentation | 云端会话中自动设置为当前远程会话 ID；标识 claude.ai / Web 云端会话归属。 |
+| env_claude_pid | 核心能力 | CLAUDE_PID Claude Code 自身进程号（子进程可见） | configuration-documentation | Claude Code 在派生的 Bash/PowerShell 工具命令子进程环境中设置为自身进程 ID；供脚本识别宿主进程。 |
+| env_webfetch_cache_ttl_ms | 核心能力 | CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS WebFetch 缓存存活毫秒数 | configuration-documentation | WebFetch 工具结果缓存的存活时间（毫秒）；过期后重新抓取。 |
+| env_send_feedback | 核心能力 | CLAUDE_CODE_SEND_FEEDBACK 关闭 Claude 草拟反馈开关 | configuration-documentation | 置 0 关闭 Claude 草拟的反馈（SendFeedback 工具生成反馈草稿）能力。 |
+| cli_flag_allowed_tools | 核心能力 | --allowed-tools（--allowedTools）免提示工具清单 | proprietary-cli-flag-documented-publicly | 除网络路径读取外无需权限提示即执行的工具；模式匹配见权限规则语法；限制可用工具本身用 --tools。 |
+| cli_flag_disallowed_tools | 核心能力 | --disallowed-tools（--disallowedTools）拒绝工具清单 | proprietary-cli-flag-documented-publicly | 拒绝规则：裸工具名把匹配工具移出 Claude 上下文；"Edit" 移除 Edit，"*" 移除全部工具，"mcp__*" 匹配 MCP 工具族。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -4074,7 +4098,7 @@
 | WaitForMcpServers 等待未连接 MCP 服务器工具 | 集成 | WaitForMcpServers 等待 MCP 服务 |  |
 | Checkpoint summary guidance: summary does not change files; original messages remain in transcript and optional context can guide focus | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 |  |
 | Claude Mods 插件深度行为修改机制 | 集成 | Mod event hook can change arguments, retry through next(e), or answer a tool call without next |  |
-| Cline | offers | Cline Coding Agent |  |
+| Cline | offers | Cline Coding Agent | Cline 提供编程代理扩展。 |
 | auth status Console API Key 标签识别修复 | 集成 | claude auth login 登录命令（--email/--sso/--console） |  |
 | 多云仓库云会话仅读取 enabledPlugins 与 extraKnownMarketplaces | 集成 | 云会话设置可达范围 |  |
 | strictPluginOnlyCustomization.mcp: lock the MCP customization surface | 受边界约束 | `strictPluginOnlyCustomization`: lock skills, agents, hooks and MCP servers to non-user/project sources |  |
@@ -4122,7 +4146,7 @@
 | SDK 权限控制能力 | 集成 | canUseTool shadowed configuration warning: bypassPermissions approval-first order and plain allowedTools entries |  |
 | AGENTS.md 指令文件 | 经由协议连通 | CLAUDE.md / AGENTS.md 项目指令记忆 |  |
 | 出站代理授权来源：命令或文件，禁止持久化明文凭证 | 受边界约束 | 网络与外部服务边界 |  |
-| Google GenAI SDK · C# (`Google.GenAI`) | 依赖 | Google Gemini Model Service |  |
+| Google GenAI SDK · C# (`Google.GenAI`) | 依赖 | Google Gemini Model Service | C# GenAI SDK 调用 Gemini 模型服务。 |
 | 技能 frontmatter: effort 回合级推理强度覆盖 | 集成 | Claude Model / Managed Model Channel |  |
 | policyHelper.timeoutMs: policy helper wait in milliseconds before failed-run startup refusal | 集成 | policyHelper: startup executable derives managed session policy |  |
 | Plugin | instance_of | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update |  |
@@ -4170,7 +4194,7 @@
 | sandbox.network.allowLocalBinding: macOS sandboxed port listening and localhost connections | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries |  |
 | SDK local disk state: transcripts, CLAUDE.md memory files and working-directory artifacts do not survive container restart or move | 集成 | SessionStore external transcript adapter interface |  |
 | Capability | instance_of | 已发布 Artifact 浏览器标签页图标由 Claude 按页面选择 |  |
-| Doubao Model Service on Volcengine Ark | exposes_surface | OpenAI Responses Compatible Format |  |
+| Doubao Model Service on Volcengine Ark | exposes_surface | OpenAI Responses Compatible Format | Ark Doubao 推荐 Responses API 接入。 |
 | Capability | instance_of | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（1–256）：调高 Workflow 工具单次运行的并发代理上限 |  |
 | managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources | 受边界约束 | Managed settings non-editable deployment source boundary |  |
 | 策略助手超时与刷新间隔定时器上限钳制 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 |  |
@@ -4659,7 +4683,7 @@
 | sandbox.network.allowMachLookup: list permitted macOS XPC/Mach service names | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries |  |
 | Capability | instance_of | stdio Server 断开时的进程信号收尾顺序 |  |
 | 组织限额跳过审查的检查运行卡片与 PR 评论说明 | 集成 | PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示 |  |
-| Devin AI | offers | Devin Autonomous Coding Agent |  |
+| Devin AI | offers | Devin Autonomous Coding Agent | Devin 提供自主编程代理。 |
 | 大型 MCP 工具结果降低内存与会话文件体积，超限结果不额外计 token 上传 | 集成 | Monitor 后台监控工具 |  |
 | Self-hosted runner built-in gh api (REST only) for Anthropic-managed git on macOS/Linux without GitHub CLI | 集成 | 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 |  |
 | Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook | 暴露能力 | Mods API: call model, background work, cross-session messages, file/process/network reach |  |
@@ -4692,12 +4716,12 @@
 | 脚本读取会话结构化结果、transcript 路径与事件流接口 | 集成 | 本地 transcript 会话记录 |  |
 | Review body counts omitted findings in HTML comment count sentences | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） |  |
 | PluginSkill | instance_of | virtualText：Mod 提示框装饰文本且不进入草稿/提交提示 |  |
-| Qwen Model Service on DashScope / Model Studio | exposes_surface | OpenAI Chat Completions Compatible Format |  |
+| Qwen Model Service on DashScope / Model Studio | exposes_surface | OpenAI Chat Completions Compatible Format | Qwen/DashScope 提供 OpenAI 兼容 SDK 或对话接入方式。 |
 | --append-system-prompt | 暴露能力 | Claude Code CLI |  |
 | SecurityBoundary | instance_of | OTel content logging gates: prompts, assistant responses, tool details, tool content and raw API bodies are opt-in with truncation limits |  |
 | MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段 | 集成 | MCP Tasks 扩展：服务器侧长任务 |  |
 | Custom-tool structuredContent: optional JSON raw values separate from content array | 受边界约束 | Custom tool error: caught isError result versus uncaught raw exception continuation |  |
-| OpenAI | offers | OpenAI Agents SDK |  |
+| OpenAI | offers | OpenAI Agents SDK | OpenAI 提供 Agents SDK。 |
 | Capability | instance_of | CLAUDE_CODE_SUBAGENT_MODEL_FORCE 强制统一子代理模型 |  |
 | Capability | instance_of | Code Review 评审深度等级（Quick / Standard / Deep） |  |
 | TypeScript SDK continue: true resumes the most recent session in the directory on each query() | 集成 | Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity |  |
@@ -4706,7 +4730,7 @@
 | ClientSDK | instance_of | Anthropic Client SDK (Python / TypeScript) |  |
 | Capability | instance_of | isolatePeerMachines 跨机器会话隔离提示 |  |
 | Capability | instance_of | 项目本地设置 .claude/settings.local.json |  |
-| Google AI / Gemini | offers | Google Antigravity (App / CLI / IDE / SDK) |  |
+| Google AI / Gemini | offers | Google Antigravity (App / CLI / IDE / SDK) | Google 提供 Antigravity 代理开发平台。 |
 | 后台任务对话框全屏时插件提示行陈旧副本修复 | 集成 | 插件打包单元 |  |
 | Capability | instance_of | Mod test kit: fire events and stub answers with no session, sign-in, or network |  |
 | OpenAI | offers | OpenAI Assistants API (v2) |  |
@@ -4999,7 +5023,7 @@
 | Code Review PR fetch failure single retry and explanatory comment | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） |  |
 | Output style: session-wide role, tone and response format | 集成 | 输出样式选择器打开当前样式且数字键不再选样式 |  |
 | Common workflow: work with tests prompt recipe | 集成 | 工作流：测试补全与用例生成 |  |
-| Google GenAI SDK · Go (`google.golang.org/genai`) | 依赖 | Google Gemini Model Service |  |
+| Google GenAI SDK · Go (`google.golang.org/genai`) | 依赖 | Google Gemini Model Service | Go GenAI SDK 调用 Gemini 模型服务。 |
 | Large-codebase read reduction: Read deny rules for generated/vendored paths and code-intelligence language-server lookups | 受边界约束 | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes |  |
 | sandbox.bwrapPath: managed absolute path to a bubblewrap binary outside PATH | 依赖 | Linux/WSL2 sandbox dependencies: bubblewrap filesystem isolation, socat proxy relay, optional seccomp filter |  |
 | Capability | instance_of | 跨文件修改 |  |
@@ -5120,7 +5144,7 @@
 | Fixed /mcp reconnect all and /mcp disable all counting a built-in server that isn’t turned on for the account | 集成 | WaitForMcpServers 等待 MCP 服务 |  |
 | `/install-github-app`: install Claude GitHub App and optional Actions workflow setup | 集成 | anthropics/claude-code-action |  |
 | Shell 执行 Bash / PowerShell / Monitor | 暴露能力 | Git 分支、提交与 PR 协作 |  |
-| Tencent Hunyuan Model Service | exposes_surface | OpenAI Chat Completions Compatible Format |  |
+| Tencent Hunyuan Model Service | exposes_surface | OpenAI Chat Completions Compatible Format | 混元提供 OpenAI 兼容 Chat Completions 接口。 |
 | SDK 会话持久与恢复能力 | 集成 | Agent SDK troubleshooting: CLI startup, process exit, stream and structured-output failure reference |  |
 | 附加目录 CLAUDE.md 加载开关 | 依赖 | 设置优先级栈：托管 > CLI/环境 > 项目本地 > 共享项目 > 用户设置 |  |
 | 前台命令超时自动转后台与目录变更不继承规则 | 集成 | Background subagent 后台子代理 |  |
@@ -5350,7 +5374,7 @@
 | Plugin eval no-plugin baseline: WITH, W/OUT arms and contribution Δ | 集成 | Plugin eval suite: fresh isolated non-interactive session, case prompt and graders |  |
 | Windows Git Bash 下 Bash deny 规则同时关闭 PowerShell 工具的联动边界 | 集成 | Bash Shell 命令执行工具 |  |
 | Fork 子代理继承整段父会话上下文、提示、工具与模型 | 集成 | Fork 模式与子代理等待开关 |  |
-| Cursor | offers | Cursor Coding Agent and IDE Surface |  |
+| Cursor | offers | Cursor Coding Agent and IDE Surface | Cursor 提供编程代理与 IDE 接入面。 |
 | timeFormat 界面时间格式键 | 集成 | theme 界面颜色主题键 |  |
 | SDK 插件打包加载能力 | 集成 | Agent SDK plugins: loading, path specifications, running-session reload, added plugins and installation verification |  |
 | PermissionBoundary | instance_of | Agent team file-ownership conflict boundary（队友避免同文件并发覆盖） |  |
@@ -5369,7 +5393,7 @@
 | availableModels anthropic. entries become Mantle custom picker options; specific ID disables family wildcard | 经由协议连通 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） |  |
 | 内置 Explore / Plan 子代理（read-only 代码探索与计划上下文代理） | 委派 | 子代理编排 |  |
 | Capability | instance_of | Changed the hint a mod’s PromptHint hook receives to leave out the hint for selected text when the fullscreen footer has a label on its right |  |
-| Google AI / Gemini | offers | Gemini App |  |
+| Google AI / Gemini | offers | Gemini App | Google 提供 Gemini 消费者 App。 |
 | Capability | instance_of | Settings-file env block: shell versus settings precedence, in-place running-session application and startup-only exceptions |  |
 | Sequential session cache prefix depends on matching startup Git status snapshot | 集成 | 上下文压缩使缓存失效（Compacting the conversation） |  |
 | SecurityBoundary | instance_of | disableRemotePreviewScripts keeps SSH/WSL HTML preview scripts from running |  |
@@ -5553,7 +5577,7 @@
 | CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载 | 依赖 | 附加目录 CLAUDE.md 加载开关 |  |
 | Fixed Code Mode sessions in the Agent SDK and claude -p sometimes losing Claude’s last reply on resume after being stopped while a script was running | 集成 | 未配置权限模式时终端/VS Code 默认进入 auto mode |  |
 | SecurityBoundary | instance_of | Secure deployment security boundary: sensitive credentials sit outside the agent trust boundary; proxy injects them |  |
-| OpenAI Codex Agent Surfaces | exposes_surface | OpenAI Responses Compatible Format |  |
+| OpenAI Codex Agent Surfaces | exposes_surface | OpenAI Responses Compatible Format | Codex/开发者工具使用 Responses 相关模型与工具调用接口。 |
 | RepositoryArtifact | instance_of | WinGet 安装渠道（Anthropic.ClaudeCode） |  |
 | PermissionBoundary | instance_of | enforceAvailableModels extends the availableModels allowlist to the Default model option |  |
 | SecurityBoundary | instance_of | Timed-out unverified Code Review marked incomplete and not charged |  |
@@ -5597,7 +5621,7 @@
 | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 | 集成 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot |  |
 | 恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原 | 集成 | CLI 会话内 /loop 轮询 |  |
 | Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning） | 集成 | 终端 CLI 形态 |  |
-| MiniMax M-Series Model Service | exposes_surface | Anthropic Messages Compatible Format |  |
+| MiniMax M-Series Model Service | exposes_surface | Anthropic Messages Compatible Format | MiniMax 可经 Anthropic SDK 接入。 |
 | Changed terminal and VS Code sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Agent Platform and Foundry to start in auto mode if no mode is set; set disableAutoMode to \"disable\" to stop it | 集成 | Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode |  |
 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 暴露能力 | REPL JavaScript 执行工具 |  |
 | Subagent inherited built-in and MCP tool pool first filter | 受边界约束 | 子代理可用工具继承池与 tools/disallowedTools 限制边界 |  |
@@ -5666,7 +5690,7 @@
 | 工作流：变更总结与 PR 创建 | 集成 | Git 分支、提交与 PR 协作 |  |
 | Capability | instance_of | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 |  |
 | Capability | instance_of | /skills 列表名称在前、开关单列、窄终端单行 |  |
-| ByteDance · Doubao / Volcengine Ark | offers | Doubao Model Service on Volcengine Ark |  |
+| ByteDance · Doubao / Volcengine Ark | offers | Doubao Model Service on Volcengine Ark | 火山方舟提供豆包模型 API 服务。 |
 | 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 | 受边界约束 | 定时任务 Schedule trigger：周期、单次未来时间或自定义 cron |  |
 | Workflow 工具单次运行并发代理上限配置 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS | 集成 | 子代理编排 |  |
 | 动态工作流：跨公开来源并行调研同一主题 | 依赖 | Workflow 动态工作流工具 |  |
@@ -5898,13 +5922,13 @@
 | NotebookEdit 替换代码单元清除保存输出 | 集成 | NotebookEdit Jupyter 单元格编辑工具 |  |
 | /goal 目标条件检查（独立模型逐轮校验完成条件） | 集成 | 上下文压缩 Compact |  |
 | Channel permission relay is an optional experimental claude/channel/permission capability | 受边界约束 | Channel inbound message gating checks sender identity, not chat or room identity |  |
-| Google GenAI SDK · Python (`google-genai`) | 依赖 | Google Gemini Model Service |  |
+| Google GenAI SDK · Python (`google-genai`) | 依赖 | Google Gemini Model Service | Python GenAI SDK 调用 Gemini 模型服务。 |
 | Protocol | instance_of | type: sdk 进程内 Server（仅 SDK 宿主应用可注册） |  |
 | Capability | instance_of | 缓存 TTL 与请求生命周期（Which TTL each request gets） |  |
 | SecurityBoundary | instance_of | 本地应用数据清理边界（Local application data cleanup） |  |
 | 频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins） | 受边界约束 | 权限与沙箱边界 |  |
 | `claude mcp serve` Agent 工具子代理注册表修复 | 委派 | SDK 子代理派生能力 |  |
-| MiniMax M-Series Model Service | exposes_surface | OpenAI Chat Completions Compatible Format |  |
+| MiniMax M-Series Model Service | exposes_surface | OpenAI Chat Completions Compatible Format | MiniMax 可经 OpenAI SDK 接入。 |
 | 屏幕阅读器问题对话框答复后播报 answered 标记 | 集成 | 屏幕阅读器权限规则选择与播报保留 |  |
 | Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory | 集成 | 插件市场 marketplace.json 目录仓库 |  |
 | Session | instance_of | 上下文清理 Clear |  |
@@ -6169,7 +6193,7 @@
 | Computer use 按会话审批应用（Approve apps per session） | 集成 | Computer use takes less context until Claude uses it |  |
 | macOS 本地开发服务器端口绑定失败指向沙箱网络配置 | 受边界约束 | 权限与沙箱边界 |  |
 | PermissionBoundary | instance_of | 文件工具 (*) 允许规则仅预批准工作目录内路径的边界 |  |
-| Amazon Q Developer | offers | Amazon Q Developer Agent |  |
+| Amazon Q Developer | offers | Amazon Q Developer Agent | Amazon Q Developer 提供编程助手与 AWS 集成代理。 |
 | Tool | instance_of | Monitor 后台监控任务时限 |  |
 | Capability | instance_of | 插件未知边框 Box 导致启动冻结强退修复 |  |
 | MCP Tasks: long job accepted and run by the MCP server | 暴露能力 | MCP Tasks 扩展：服务器侧长任务 |  |
@@ -6272,7 +6296,7 @@
 | 自托管 runner CLAUDE_CODE_OAUTH_TOKEN 前缀可结束于 oat02-（原有 oat01-） | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
 | ModelService | instance_of | 网关 Bedrock 上游 guardrail {id,version} 绑定 |  |
 | REVIEW.md non-skill include paths from subdirectories are excluded | 受边界约束 | REVIEW.md 代码评审指导文件 |  |
-| Google Agent Development Kit (ADK) | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
+| Google Agent Development Kit (ADK) | 集成 | Vertex AI / Gemini Enterprise Agent Platform | ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。 |
 | 插件命令 --json 输出与 errorDetails/noteDetails 行字段 | 集成 | 插件打包单元 |  |
 | Session | instance_of | 2.1.332 压缩摘要在重载、恢复或分叉后不再显示为本人提示 |  |
 | 遥测 enduser.sub IdP 主体标识 | 集成 | 会话记录与上下文衔接 |  |
@@ -6298,7 +6322,7 @@
 | Tool | instance_of | ReportFindings 代码审查结论工具 |  |
 | editorMode 输入键绑定模式 | 集成 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） |  |
 | SecurityBoundary | instance_of | Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded |  |
-| Continue | offers | Continue Assistant |  |
+| Continue | offers | Continue Assistant | Continue 提供编程助手扩展。 |
 | syncClaudeAiPlugins 与 claude.ai 插件同步开关 | 集成 | 插件打包单元 |  |
 | Capability | instance_of | managed_settings_resolved OTel 事件（托管设置来源与策略状态） |  |
 | Capability | instance_of | Added a warning in VS Code and Desktop’s Code tab when part of a session couldn’t be saved, saying how to save it with /compact |  |
@@ -6340,7 +6364,7 @@
 | -p / --print 标志以非交互方式运行 claude；并非所有 CLI 选项都适用于无头运行 | 依赖 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery |  |
 | Platforms and integrations: CLI, Desktop, VS Code, JetBrains, Web, Mobile and integration surface comparison page | 集成 | Claude Code CLI |  |
 | Mod 带区绘制失败原因提示与相邻卡片避让修复 | 集成 | Mod Client 绘制失败独立隔离并触发 ui.fault |  |
-| Alibaba Cloud Model Studio · Qwen | offers | Qwen Model Service on DashScope / Model Studio |  |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen Model Service on DashScope / Model Studio | 阿里云 Model Studio 提供 Qwen 模型服务。 |
 | SecurityBoundary | instance_of | Opus 4.8 fast-mode deprecation: support ended 2026-10-30 and API removal scheduled 2026-11-30 |  |
 | --append-subagent-system-prompt-file 子代理系统提示文件入口 | 集成 | 子代理上下文：指令层级/Git 快照/预载技能/兄弟名册 |  |
 | Tool | instance_of | StructuredOutput tool call: injected schema-returning tool call and paired tool_result block |  |
@@ -6575,7 +6599,7 @@
 | sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance | 受边界约束 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives |  |
 | Write 文件创建/覆盖工具 | 集成 | 跨文件修改 |  |
 | Session | instance_of | Claude 仍在工作时输入的消息不被模型忽略 |  |
-| OpenAI Agents SDK | 经由协议连通 | Model Context Protocol (MCP) |  |
+| OpenAI Agents SDK | 经由协议连通 | Model Context Protocol (MCP) | OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。 |
 | Code Review availability requires Team or Enterprise plan | 集成 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings |  |
 | SecurityBoundary | instance_of | allowedHttpHookUrls restricts HTTP hook target URL patterns |  |
 | Connected GitHub accounts: Owner connection installs the App on an org; Member connection links accounts the member owns where the App is installed | 集成 | anthropics/claude-code-action |  |
@@ -6730,7 +6754,7 @@
 | Capability | instance_of | showThinkingSummaries exposes full extended-thinking summaries when expanded |  |
 | WorktreeRemove 工作树移除事件 | 集成 | ExitWorktree 退出 Worktree 工具 |  |
 | 2.1.323 Code Review admin settings Download CSV exports review costs by repository and period | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） |  |
-| Kimi Model Service | exposes_surface | OpenAI Responses Compatible Format |  |
+| Kimi Model Service | exposes_surface | OpenAI Responses Compatible Format | Kimi API 提供 OpenAI Responses 兼容接入。 |
 | 自动模式后台子代理冗余回复修复 | 委派 | 子代理编排 |  |
 | Plugin | instance_of | Mod ui.render 行抛错时引擎回退绘制自有行 |  |
 | plugin validate 同目录市场清单导致插件被跳过与误报修复 | 集成 | 插件市场 marketplace.json 目录仓库 |  |
@@ -6794,7 +6818,7 @@
 | Teammate 独立队友会话 | 通信 | Agent mailbox 消息邮箱（JSON 收件箱文件） |  |
 | Capability | instance_of | /code-review 独立子代理评审（未见对话历史） |  |
 | Capability | instance_of | MCP 命令输出服务器名称值换行转义序列修复 |  |
-| MiniMax | offers | MiniMax M-Series Model Service |  |
+| MiniMax | offers | MiniMax M-Series Model Service | MiniMax 提供 M 系列模型与 Agent 接入。 |
 | Desktop Code 子代理缺失 memory MCP Server 工具修复 | 集成 | SDK 外接 MCP 工具能力 |  |
 | Mod config.set event: a /config row is about to change; next with changed value or deny reason | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | Capability | instance_of | --teammate-mode 队友显示模式（in-process/auto/tmux/iterm2） |  |
@@ -6813,7 +6837,7 @@
 | Fixed the sonnet alias on Bedrock Mantle resolving to Haiku 4.5: it now means Sonnet 5, not Sonnet 5.5, and an account without Sonnet 5 gets an error, so enable it first | 集成 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs |  |
 | Capability | instance_of | 重复 MCP 登录请求替换待处理链接修复 |  |
 | Capability | instance_of | vimInsertModeRemaps Vim 插入模式两键序列映射 |  |
-| xAI · Grok | offers | xAI Grok Model Service |  |
+| xAI · Grok | offers | xAI Grok Model Service | xAI 提供 Grok 模型服务。 |
 | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 | 集成 | 插件打包单元 |  |
 | 本地文件夹市场插件 stale 副本与符号链接热重载修复 | 捆绑 | 插件打包单元 |  |
 | `/context` output shortened in fullscreen; legend names its unit once to avoid scrolling off a short window | 集成 | 压缩、清理与上下文窗口管理 |  |
@@ -7180,7 +7204,7 @@
 | Capability | instance_of | claude daemon status 监督进程状态诊断 |  |
 | SDK 权限控制能力 | 集成 | TypeScript SDK permissionPrompts: none: canUseTool callback skipped while PermissionRequest hook still decides |  |
 | GitHub Action 自动化模式 | 集成 | anthropics/claude-code-action |  |
-| Cursor Coding Agent and IDE Surface | 集成 | Cursor |  |
+| Cursor Coding Agent and IDE Surface | 集成 | Cursor | Cursor IDE 代理形态与 Cursor 产品体系衔接。 |
 | Session partial-save warning suggesting /compact in VS Code / Desktop Code tab | 集成 | 会话恢复 Resume/Continue |  |
 | Local --fix applies findings to working tree through permission mode | 受边界约束 | 手动审批模式 Manual |  |
 | Headless background-work wait ceiling and MCP work exclusion | 集成 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery |  |
@@ -7221,13 +7245,13 @@
 | Troubleshooting 常见问题排障指南 | 集成 | claude doctor 安装与设置只读诊断 |  |
 | Tool | instance_of | 本地/WebSocket MCP 畸形回复挂起超时修复 |  |
 | Capability | instance_of | MCP 连接阻塞模式与连接超时环境变量 |  |
-| Meta AI · Llama | offers | Meta Llama Model Service |  |
+| Meta AI · Llama | offers | Meta Llama Model Service | Meta 提供 Llama 模型服务与开发者通道。 |
 | 自动分类模式 Auto | 受边界约束 | PermissionRequest / PermissionDenied |  |
 | stdio Server 断开时的进程信号收尾顺序 | 集成 | MCP stdio 本地进程传输 |  |
 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | --add-dir 附加工作目录授权 |  |
 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | 经由协议连通 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor |  |
 | Capability | instance_of | 动态工作流：跨公开来源并行调研同一主题 |  |
-| Gemini CLI | 集成 | Gemini Code Assist agent mode (VS Code) |  |
+| Gemini CLI | 集成 | Gemini Code Assist agent mode (VS Code) | Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。 |
 | 手机加入跨设备 Cowork 云会话时提示建议缺失修复 | 集成 | 桌面应用 |  |
 | MemoryFile | instance_of | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 |  |
 | PermissionMode | instance_of | 列表型设置合并规则与 fallbackModel/modelPicker 等特殊有序键例外 |  |
@@ -7344,7 +7368,7 @@
 | Hook 阻塞/失败或压缩后超大日志：约 50,000 字符以上文本截断，避免冻结与上下文溢出 | 集成 | PreToolUse |  |
 | teammateDefaultModel 已移除队友默认模型键 | 依赖 | Teammate 独立队友会话 |  |
 | Deleted working-directory mid-session: session keeps running, warning emitted, shell commands fail until restored | 受边界约束 | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks |  |
-| Google GenAI SDK · TypeScript (`@google/genai`) | 依赖 | Google Gemini Model Service |  |
+| Google GenAI SDK · TypeScript (`@google/genai`) | 依赖 | Google Gemini Model Service | TypeScript GenAI SDK 调用 Gemini 模型服务。 |
 | Capability | instance_of | Mod event matcher filter narrows on() hook event handling |  |
 | Custom-tool resource block mimeType field declares the inline resource media type | 集成 | Custom-tool resource block uri field identifies the referenced resource |  |
 | sandbox.network.allowUnixSockets: listed macOS Unix socket paths for sandboxed commands | 受边界约束 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries |  |
@@ -7380,7 +7404,7 @@
 | /context all 确认已加载指令文件 | 集成 | 压缩后指令重读重注入机制 |  |
 | SessionStore.listSessionSummaries optional metadata listing method | 集成 | SessionStore external transcript adapter interface |  |
 | Tool | instance_of | 空输出或无 traceback 错误输出 Notebook 读取修复 |  |
-| Cline Coding Agent | 经由协议连通 | Model Context Protocol (MCP) |  |
+| Cline Coding Agent | 经由协议连通 | Model Context Protocol (MCP) | Cline 经 MCP 协议连接外部工具和数据源。 |
 | plugin validate 校验 outputStyles、themes、monitors、lspServers 缺失或越界路径 | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） |  |
 | 插件异步处理器与无高度区域导致会话结束修复 | 集成 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） |  |
 | /hooks 与 /mcp 详情窄终端长值不覆盖下一行 | 经由协议连通 | Model Context Protocol (MCP) |  |
@@ -7513,7 +7537,7 @@
 | Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree | 集成 | Git 分支、提交与 PR 协作 |  |
 | OpenTelemetry per-signal endpoint, protocol and headers override for metrics, logs and traces | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals |  |
 | Capability | instance_of | Agent mailbox 消息邮箱（JSON 收件箱文件） |  |
-| GitHub Copilot CLI | 经由协议连通 | Model Context Protocol (MCP) |  |
+| GitHub Copilot CLI | 经由协议连通 | Model Context Protocol (MCP) | Copilot CLI 默认 GitHub MCP server，并支持自定义 MCP 服务器。 |
 | OpenAI Realtime API（实时语音 WebSocket/WebRTC） | 经由协议连通 | Model Context Protocol (MCP) |  |
 | Changed --model default and a Default pick to move to an older model when that model isn’t available, instead of stopping with an error; in auto mode, only to a model auto mode accepts | 集成 | Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode |  |
 | 新环境或模型切换后首轮输出限额与压缩窗口沿用修复 | 集成 | 上下文压缩 Compact |  |
@@ -7631,7 +7655,7 @@
 | 频道入站发送者白名单门禁（sender allowlist gate） | 受边界约束 | Channels 事件接入通道 |  |
 | Capability | instance_of | /batch 在 WorktreeCreate Hook 提供工作树时运行 |  |
 | Claude Agent SDK (TypeScript) | 经由协议连通 | Model Context Protocol (MCP) |  |
-| Amazon Q Developer Agent | 集成 | Amazon Web Services · Bedrock / Nova |  |
+| Amazon Q Developer Agent | 集成 | Amazon Web Services · Bedrock / Nova | Amazon Q Developer 与 AWS 服务体系集成；具体模型后端以官方文档为准。 |
 | Protocol | instance_of | type: sdk MCP 条目跳过并告警规则 |  |
 | /mcp 服务器页：远程 HTTP MCP 拒绝连接时的 Server message JSON-RPC 错误行 | 集成 | Model Context Protocol (MCP) |  |
 | Capability | instance_of | 模型选择器跟随 ANTHROPIC_DEFAULT_HAIKU_MODEL 固定版本 |  |
@@ -7686,7 +7710,7 @@
 | Plugin | instance_of | Mod 旧视图按钮偶发执行其他按钮动作修复 |  |
 | /mcp 工具列表组织阻断工具警告图标 | 经由协议连通 | Model Context Protocol (MCP) |  |
 | Startup refusal names the configured credential, where it is set, and how to remove it when managed settings require sign-in alongside an API key, token or apiKeyHelper | 受边界约束 | forceLoginMethod 限制 claude.ai、Console 或网关登录类型 |  |
-| Kimi Model Service | exposes_surface | Anthropic Messages Compatible Format |  |
+| Kimi Model Service | exposes_surface | Anthropic Messages Compatible Format | Kimi API 提供 Anthropic Messages 兼容接入。 |
 | SecurityBoundary | instance_of | JSON Schema format keyword accepted as annotation and not enforced by the SDK validator |  |
 | Capability | instance_of | 示例子代理：code-reviewer 代码评审代理 |  |
 | 云端定时任务 Cloud Scheduled Tasks | 集成 | CLAUDE_CODE_DISABLE_CRON: disable session-scoped scheduled tasks and firing CronCreate tasks |  |
@@ -7697,7 +7721,7 @@
 | Capability | instance_of | 队友上下文加载：项目上下文与派生提示，不带主会话历史 |  |
 | PermissionRequest 钩子排除 agent 类型处理器 | 集成 | PreToolUse |  |
 | Capability | instance_of | MCP 断线通知与自动重连放弃提示 |  |
-| Gemini CLI | serves_backend_for | Google Gemini Model Service |  |
+| Gemini CLI | serves_backend_for | Google Gemini Model Service | Gemini CLI 调用 Gemini 模型服务。 |
 | Protocol | instance_of | --mcp-config MCP 配置输入标志 |  |
 | 后台慢命令空输出与时限通知 | 集成 | TaskOutput 后台任务输出工具 |  |
 | Supervisor process hosts each background session as its own Claude Code process | 集成 | 从 Shell 派发代理会话（Dispatch from shell） |  |
@@ -7810,14 +7834,14 @@
 | Agent SDK options 对象：会话启动参数组合入口 | 集成 | cwd：会话工作目录决定项目设置、技能发现与会话存储归属 |  |
 | Capability | instance_of | 强制登录与已配置凭证冲突的启动拒绝指明所用凭证 |  |
 | `/team-onboarding`: generate teammate onboarding guide from recent usage history | 委派 | 子代理编排 |  |
-| Cohere | offers | Cohere Model Service |  |
+| Cohere | offers | Cohere Model Service | Cohere 提供模型推理服务。 |
 | Capability | instance_of | 项目与本地设置忽略 OpenTelemetry 导出变量 |  |
 | Artifact 制品发布工具 | 集成 | 定时、通知与反馈工具 |  |
 | Session | instance_of | Team/Enterprise Quick Setup org toggle hides /web-setup, GitHub App prompt and environment form steps |  |
 | PermissionBoundary | instance_of | Background subagent removal of most inherited built-in tools |  |
 | Status line runs locally with JSON on stdin and does not consume API tokens | 受边界约束 | Status line shell script receives JSON session data on stdin and prints displayed output |  |
 | TaskTracker 类：按任务 ID 维护待办映射并重渲染进度摘要 | 集成 | Todo lifecycle states and structured progress-change observation |  |
-| Tencent Cloud · Hunyuan | offers | Tencent Hunyuan Model Service |  |
+| Tencent Cloud · Hunyuan | offers | Tencent Hunyuan Model Service | 腾讯云提供混元模型服务。 |
 | SDK 子代理派生能力 | 集成 | Agent SDK subagents: AgentDefinition, filesystem definitions, invocation, inheritance, restrictions and resume |  |
 | disableDesktopLocalSessions refuses on-device Code sessions for remote-only deployments | 受边界约束 | 桌面应用 |  |
 | Approvals policy-file merge access turns policy on; Organization Owner can turn it off | 受边界约束 | @claude review comment command starts reviews; access gate applies to caller |  |
@@ -7846,7 +7870,7 @@
 | Server-managed group configurations rank highest match; catch-all covers unmatched members | 受边界约束 | Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed |  |
 | SecurityBoundary | instance_of | skipWebFetchPreflight skips the per-hostname WebFetch domain safety check |  |
 | Claude Agent SDK (Python wrapper) | 暴露能力 | Agent SDK loop turn: tool-call turns plus one final text-only turn; maxTurns and maxBudgetUsd bound the run |  |
-| Google AI / Gemini | offers | Vertex AI / Gemini Enterprise Agent Platform |  |
+| Google AI / Gemini | offers | Vertex AI / Gemini Enterprise Agent Platform | Google 提供 Vertex AI / 企业 Agent Platform 云通道。 |
 | Capability | instance_of | 含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 的 --system-prompt：分隔线上方文本全局缓存 |  |
 | Capability | instance_of | 技能参数占位符 $ARGUMENTS |  |
 | SecurityBoundary | instance_of | sandbox.enabled Bash 命令沙箱总开关 |  |
@@ -7935,10 +7959,10 @@
 | 插件卸载大小写 ID 碰撞移除其他插件修复 | 捆绑 | 插件打包单元 |  |
 | Code Mode tool search shows long MCP tool descriptions whole where they fit; a cut description could lead to wrong calls | 集成 | SearchSkills 技能目录检索工具 |  |
 | PermissionMode | instance_of | 内联脚本含等号不再触发重复沙箱批准 |  |
-| Mistral AI | offers | Mistral AI Model Service |  |
+| Mistral AI | offers | Mistral AI Model Service | Mistral AI 提供模型推理服务。 |
 | Custom-tool audio block: TypeScript saves to disk; Python drops the block with a warning | 集成 | Tool result content array accepts text, image, audio, resource and resource_link blocks |  |
 | CIIntegration | instance_of | Action 自动化模式（prompt 输入直跑） |  |
-| Kimi Model Service | exposes_surface | OpenAI Chat Completions Compatible Format |  |
+| Kimi Model Service | exposes_surface | OpenAI Chat Completions Compatible Format | Kimi API 提供 OpenAI Chat Completions 兼容接入。 |
 | Capability | instance_of | Windows Bash 写入 TMPDIR 不再权限拒绝 |  |
 | ModelService | instance_of | Amazon Bedrock / Nova Model Service |  |
 | SecurityBoundary | instance_of | Claude apps gateway store.connect_timeout_seconds bounds Postgres connection timeout; unreachable DB boot error points to configured URL and timeout |  |
@@ -8123,7 +8147,7 @@
 | Claude Code CLI | 暴露能力 | Skills、Hooks、Memory 与插件 |  |
 | Capability | instance_of | SIGTERM 停止 claude -p 时退出码 143；回合中断后留下的会话状态按无头运行规则处理 |  |
 | UltraReview --trust-workspace one-run folder trust boundary | 受边界约束 | 权限与沙箱边界 |  |
-| Google AI / Gemini | offers | Google Gemini Model Service |  |
+| Google AI / Gemini | offers | Google Gemini Model Service | Google 提供 Gemini 模型 API 与云端模型通道。 |
 | SecurityBoundary | instance_of | Dedicated CI test environment creation uses fresh Owner-scoped admin token and masked pool secret |  |
 | Capability | instance_of | Remote Control 服务端凭据过期期间会话保持连接 |  |
 | Bedrock 与 Vertex 在默认模型被管理员移除时回退到同档可用旧模型 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） |  |
@@ -8161,7 +8185,7 @@
 | Code Review analytics sections: PRs, cost, feedback, findings, repository breakdown | 集成 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export |  |
 | Agent SDK 第三方 claude.ai 登录与商用条款边界 | 受边界约束 | 许可证与商用条款边界 |  |
 | claude.ai 插件瞬时服务器错误后丢失修复 | 集成 | 插件打包单元 |  |
-| OpenAI Codex Agent Surfaces | serves_backend_for | OpenAI GPT / Codex Model Service |  |
+| OpenAI Codex Agent Surfaces | serves_backend_for | OpenAI GPT / Codex Model Service | Codex 产品调用 OpenAI 模型推理后端。 |
 | ModelService | instance_of | Mantle 上游提供商（Amazon Bedrock Mantle 端点） |  |
 | Tool | instance_of | Grep -o 空匹配、多行与非 UTF-8 行号边界修复 |  |
 | MCP 资源 @ 提及格式：@server:protocol://resource/path | 集成 | MCP 资源与工具调用 |  |
@@ -8417,7 +8441,7 @@
 | AgentSDK | instance_of | ToolsPreset: preset built-in tool configuration TypedDict for ClaudeAgentOptions.tools |  |
 | Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open | 集成 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements |  |
 | Capability | instance_of | managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警 |  |
-| Google Agent Development Kit (ADK) | 依赖 | Google Gemini Model Service |  |
+| Google Agent Development Kit (ADK) | 依赖 | Google Gemini Model Service | ADK 代理可配置 Gemini 模型；框架本身模型无关。 |
 | Capability | instance_of | 列表型设置键合并而非覆盖 |  |
 | --teleport 会话迁移（云端/移动端拉回终端） | 集成 | 会话恢复 Resume/Continue |  |
 | Surface | instance_of | VS Code Test Peek / Test Results：Fix with Claude Code 快速修复入口 |  |
@@ -8536,7 +8560,7 @@
 | LSP 语言服务器工具 | 集成 | 文件读取工具 Read |  |
 | Corporate launcher contract: exec "$@", preserve argv and inherited environment, unchanged working directory, absolute helper paths, no stdin read | 集成 | CLAUDE_CODE_PROCESS_WRAPPER：子进程企业启动器前缀 |  |
 | Cloud session remote-env account environment count limit | 集成 | 云会话 /remote-env 只读取账户最新 20 个环境修复 |  |
-| Google Gemini Model Service | serves_backend_for | Gemini CLI |  |
+| Google Gemini Model Service | serves_backend_for | Gemini CLI | Gemini 模型服务作为 Gemini CLI 的后端模型（按 TBox 域/值域方向建模）。 |
 | Claude Code IDE / Desktop / Web Surfaces | 集成 | VS Code screen reader announces session status, open session and collapsed groups |  |
 | `.claude/approvals.yml` 审批策略文件 | 暴露能力 | Approvals rule/files_added: added files counted among this rule's path matches |  |
 | default 手动权限模式（Manual 别名） | 集成 | Permission mode startup selection order: CLI flag, settings defaultMode, built-in default |  |
@@ -8577,7 +8601,7 @@
 | 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 | 集成 | 可复用技能工作流 |  |
 | PermissionBoundary | instance_of | Mod tool.call hook pending approval before user decision |  |
 | Skill | instance_of | 工作流：笔记与非代码 Markdown 目录处理 |  |
-| Anthropic | offers | Claude Code CLI |  |
+| Anthropic | offers | Claude Code CLI | Anthropic 提供 Claude Code CLI 编程代理形态。 |
 | Capability | instance_of | 环境变量与设置键配对覆盖 |  |
 | Capability | instance_of | User settings machine-only scope（~/.claude/settings.json） |  |
 | Capability | instance_of | Mod hook middleware chain execution order and outer mod |  |
@@ -8727,7 +8751,7 @@
 | 设置错误分级：Settings Error 阻断/可修复；Warning 跳过单项；托管非法项回退更严格值 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 |  |
 | 会话中途添加仓库的技能、插件与 CLAUDE.md 延迟加载修复 | 集成 | 本地 transcript 会话记录 |  |
 | Google AI / Gemini | offers | Gemini CLI |  |
-| Moonshot AI · Kimi | offers | Kimi Model Service |  |
+| Moonshot AI · Kimi | offers | Kimi Model Service | Moonshot AI 提供 Kimi 模型服务。 |
 | Plugin | instance_of | plugin.json engines["claude-code"]：版本范围外插件不安装、更新或加载 |  |
 | Capability | instance_of | 团队任务依赖：完成任务自动解除下游阻塞 |  |
 | Capability | instance_of | 定时任务四类落点选择（云端/桌面/CI/会话内 loop） |  |
@@ -8775,7 +8799,7 @@
 | claude plugin configure 插件选项查看与 stdin 写入 | 集成 | 插件打包单元 |  |
 | Self-hosted runner setup terminal environment key hidden paste input | 集成 | claude self-hosted-runner 自托管环境注册进程 |  |
 | Changed Claude Desktop’s Code tab on Anthropic’s API to ignore a CLAUDE_CODE_AUTO_COMPACT_WINDOW under 200K in your own settings beside a gateway address; use /autocompact instead | 集成 | Bedrock Mantle, Agent Platform and Foundry sessions start in auto mode without a set mode |  |
-| Doubao Model Service on Volcengine Ark | exposes_surface | OpenAI Chat Completions Compatible Format |  |
+| Doubao Model Service on Volcengine Ark | exposes_surface | OpenAI Chat Completions Compatible Format | Ark Doubao Chat API 兼容 OpenAI SDK 客户端使用方式。 |
 | 代码库概览：宽泛提问到窄化组件的探索顺序 | 集成 | 子代理编排 |  |
 | 会话选择器 Session Picker | 集成 | Picker hides /loop, -p, Agent SDK and background sessions |  |
 | Plugin | instance_of | 插件市场 SSH 与 HTTPS 失败错误同时展示修复 |  |
@@ -8806,7 +8830,7 @@
 | PermissionBoundary | instance_of | enforceAnthropicSignIn: require claude.ai or Enterprise Admin Console sign-in |  |
 | SecurityBoundary | instance_of | gatewayInternalNetworks managed setting organization public IPv4 login block |  |
 | 工作流：安全重构 | 集成 | 跨文件修改 |  |
-| OpenAI | offers | OpenAI GPT / Codex Model Service |  |
+| OpenAI | offers | OpenAI GPT / Codex Model Service | OpenAI 提供 GPT/Codex 模型推理服务。 |
 | claude update 版本更新命令 | 集成 | Claude Code CLI |  |
 | 本地 transcript 会话记录 | 集成 | Session project directory 会话项目目录布局 |  |
 | Scheduled session loops support fixed interval, Claude-chosen interval, maintenance prompt, jitter and one-time reminder | 暴露能力 | CLAUDE_CODE_LOOP_KEEPALIVE=1: one extra self-paced /loop iteration after an unscheduled turn |  |
@@ -8823,8 +8847,8 @@
 | Artifact publisher identity is visible to signed-in organization viewers; public unknown viewers see an unverified label | 受边界约束 | Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge |  |
 | Tool | instance_of | Task 任务清单工具组 |  |
 | Sandbox runtime shares host kernel with processes; kernel-level isolation requires gVisor or a separate VM | 受边界约束 | @anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process |  |
-| Zhipu AI · GLM | offers | GLM Model Service on Zhipu Open Platform |  |
-| GitHub Copilot CLI | 集成 | GitHub Copilot |  |
+| Zhipu AI · GLM | offers | GLM Model Service on Zhipu Open Platform | 智谱提供 GLM 模型服务与 Agent API。 |
+| GitHub Copilot CLI | 集成 | GitHub Copilot | Copilot CLI 接入 GitHub 仓库、Issue、PR 与账号权限体系。 |
 | Capability | instance_of | 子代理定义（prompt/frontmatter 字段集） |  |
 | PR Steward 不批准、不合并 PR 的权限边界 | 受边界约束 | Watch stops when Git settings, local permission settings or a relied-on runner file changes |  |
 | /ultrareview --post posts the PR comment directly when findings arrive and prints the comment link, instead of starting a second cloud session to post it | 暴露能力 | claude ultrareview 非交互代码审查 |  |
@@ -8916,7 +8940,7 @@
 | Capability | instance_of | 磁盘满、配额耗尽、inode 不足与命令未启动错误类别 |  |
 | System reminder: harness-injected conversation context beyond the system prompt | 集成 | --system-prompt / --system-prompt-file / --system-prompt-snapshot |  |
 | GitHub Copilot | offers | GitHub Copilot CLI |  |
-| Gemini CLI | 经由协议连通 | Model Context Protocol (MCP) |  |
+| Gemini CLI | 经由协议连通 | Model Context Protocol (MCP) | Gemini CLI 支持本地或远程 MCP 服务器。 |
 | 插件打包单元 | 捆绑 | Hooks 生命周期钩子 |  |
 | 无版本插件缓存缺失时保留已安装版本规则 | 捆绑 | 插件打包单元 |  |
 | Tool | instance_of | REPL JavaScript 执行工具 |  |
@@ -8939,7 +8963,7 @@
 | AWS DynamoDB/Kinesis 账号端点经 Claude Tag 连接认证修复 | 受边界约束 | Amazon Web Services · Bedrock / Nova |  |
 | Capability | instance_of | /usage 连接中 MCP 工具调用记账修复 |  |
 | Capability | instance_of | 后台命令时限仅适用于无人值守会话 |  |
-| Cursor Coding Agent and IDE Surface | 经由协议连通 | Model Context Protocol (MCP) |  |
+| Cursor Coding Agent and IDE Surface | 经由协议连通 | Model Context Protocol (MCP) | Cursor 经 MCP 协议连接外部工具和数据源。 |
 | --plugin-dir 加载失败条目携带目录路径 | 集成 | --plugin-dir 目录/zip 本地插件加载 |  |
 | managed-mcp.json 不可读或解析失败时保留 MCP 独占控制并在启动时告警 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 |  |
 | Python Agent SDK fork_session(): create an independent copy from a stored session | 委派 | 会话分支 Branch / Fork |  |
@@ -8953,7 +8977,7 @@
 | Capability | instance_of | 子代理模型被 availableModels 允许列表阻止时的回退顺序 |  |
 | `OTEL_EXPORTER_OTLP_HEADERS`: OTLP exporter request headers and credential-masking boundary | 受边界约束 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control |  |
 | Capability | instance_of | 设置文件 env 块为普通键、走优先级栈 |  |
-| Google AI / Gemini | offers | NotebookLM |  |
+| Google AI / Gemini | offers | NotebookLM | Google 提供 NotebookLM 消费者笔记产品。 |
 | Claude Code CLI | 集成 | Changelog improvement: plain-word marketplace ignore/refusal reason, missing-dependency listing and unfinished install retry |  |
 | Capability | instance_of | 全屏列表 “N more” 行鼠标跳转与悬停按压状态 |  |
 | Startup memory reduced with MCP servers that list many tools | 集成 | Model Context Protocol (MCP) |  |
@@ -9059,7 +9083,7 @@
 | enabledMcpjsonServers approves named project .mcp.json servers on connection | 受边界约束 | 项目 MCP Server 审批与工作区信任边界 |  |
 | Supervisor reconnect within about one minute after stop, restart after auto-update, and restart stalled or exited session processes | 集成 | claude daemon status 监督进程状态诊断 |  |
 | Capability | instance_of | 键位和弦解绑 meta/alt 别名残留首键等待修复 |  |
-| Google Agent Development Kit (ADK) | 经由协议连通 | Agent2Agent (A2A) Protocol |  |
+| Google Agent Development Kit (ADK) | 经由协议连通 | Agent2Agent (A2A) Protocol | ADK 多代理组合与代理间协作可接入 A2A 协议边界。 |
 | McpSdkServerConfig: in-process SDK MCP server name and hosted instance configuration | 经由协议连通 | McpServerProvenance: MCP serving server name and configuration-source provenance for an mcp__ tool |  |
 | 项目级 MCP 配置 .mcp.json（团队共享与审批） | 集成 | claude mcp add / add-json 配置命令 |  |
 | 委派研究给子代理：只回传结论以保持主上下文清洁 | 委派 | General-purpose 通用子代理 |  |
@@ -9207,7 +9231,7 @@
 | Surface | instance_of | 短代码块未闭合 script 标签与深层 ${} 替换导致渲染冻结修复 |  |
 | User settings machine-only scope（~/.claude/settings.json） | 集成 | 用户级用户设置文件 ~/.claude/settings.json |  |
 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | 集成 | VS Code / Cursor 扩展 |  |
-| DeepSeek Model Service | exposes_surface | Anthropic Messages Compatible Format |  |
+| DeepSeek Model Service | exposes_surface | Anthropic Messages Compatible Format | DeepSeek API 提供 Anthropic Messages 兼容接入。 |
 | HookEvent | instance_of | 同步插件的 SessionStart Hook 在新云会话未运行修复 |  |
 | 会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复 | 集成 | Claude Agent SDK (TypeScript) |  |
 | Capability | instance_of | 系统提示词分段构建与缓存分界（社区逆向观察） |  |
@@ -9317,7 +9341,7 @@
 | ResultMessage subtype：成功、限额与任务结束状态 | 集成 | SDKConversationResetMessage / ConversationResetMessage detects SDK conversation resets |  |
 | SecurityBoundary | instance_of | awsCredentialExport 10 分钟超时，不再永久等待 |  |
 | /claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability | 集成 | End-of-turn security review sends working-tree diff to separate background model reviewer |  |
-| Anthropic | offers | Claude Model / Managed Model Channel |  |
+| Anthropic | offers | Claude Model / Managed Model Channel | Anthropic 提供 Claude 模型及托管模型通道。 |
 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 集成 | WebFetch 网页内容抓取工具 |  |
 | 推理强度切换使缓存失效（Changing effort level） | 集成 | Claude Model / Managed Model Channel |  |
 | Capability | instance_of | OpenTelemetry metrics, log events and traces: independent exporter switches and signals |  |
@@ -9366,7 +9390,7 @@
 | 默认模型不可用时回退到旧模型 | 集成 | Claude Model / Managed Model Channel |  |
 | inputNeededNotifEnabled pushes a phone notification when input is waiting | 集成 | PushNotification 桌面/手机推送通知工具 |  |
 | Project organization: standing instructions, thread-level tasks and reviewable work | 集成 | Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads |  |
-| Google AI / Gemini | offers | Google Agent Development Kit (ADK) |  |
+| Google AI / Gemini | offers | Google Agent Development Kit (ADK) | Google 提供 ADK 代理开发框架。 |
 | 队友可复用项目、用户、托管或插件作用域的子代理定义 | 集成 | 队友角色复用子代理定义 |  |
 | Background agent network variables must live in settings env; shared supervisor shell alone is not reliable | 依赖 | Background work carryover, relaunch-only dynamic workflow and stopping monitor boundary |  |
 | Claude Mods 插件深度行为修改机制 | 受边界约束 | Plugin relevance suggestions: marketplace operator entry fields, admin managed-setting enable policy and user preview |  |
@@ -9472,7 +9496,7 @@
 | claude --desktop 在当前目录或指定会话打开桌面应用 | 集成 | /desktop 终端会话移交桌面应用 |  |
 | plugin validate unquoted CLAUDE_PLUGIN_ROOT shell-form hook warning | 集成 | 插件打包单元 |  |
 | Capability | instance_of | 权限规则通配符模式（* 与 :* 后缀） |  |
-| DeepSeek Model Service | exposes_surface | OpenAI Chat Completions Compatible Format |  |
+| DeepSeek Model Service | exposes_surface | OpenAI Chat Completions Compatible Format | DeepSeek API 兼容 OpenAI Chat Completions 格式。 |
 | SecurityBoundary | instance_of | 队友权限提示不可代为同意：代理转达的批准视为不可信输入 |  |
 | Transcript 存储位置与保留配置 | 暴露能力 | CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth |  |
 | SDK agent loop message types（System/Assistant/User/Stream/Result） | 集成 | SDK 会话持久与恢复能力 |  |
@@ -9521,7 +9545,7 @@
 | ExitPlanMode 提交计划审批并退出计划模式工具 | 受边界约束 | 计划模式 Plan |  |
 | Claude Agent SDK (Python wrapper) | 暴露能力 | ResultError: raised when a query ends with an error result message |  |
 | Capability | instance_of | 代码审查发现条目措辞规范（受影响方/问题位置/修复前置） |  |
-| Gemini Code Assist agent mode (VS Code) | 集成 | Gemini CLI |  |
+| Gemini Code Assist agent mode (VS Code) | 集成 | Gemini CLI | Code Assist agent mode 复用 Gemini CLI 代理能力。 |
 | ExitWorktree 退出 Worktree 工具 | 集成 | worktree 与 /teleport 抓取的 SSH 口令/新主机提示快速失败 |  |
 | WinGet 安装渠道（Anthropic.ClaudeCode） | 依赖 | 原生安装脚本（install.sh / install.ps1 / install.cmd） |  |
 | Code Mode 子代理脚本超 10 分钟不再报 Agent stalled 丢命令 | 集成 | Background subagent 后台子代理 |  |
@@ -9695,7 +9719,7 @@
 | Bash 环境变量前缀与裸赋值命令的权限规则匹配修复 | 受边界约束 | 权限与沙箱边界 |  |
 | IntegrationArtifact | instance_of | Worktree shares repository .git, project-scope plugins, saved approvals and read-through agents/commands |  |
 | Surface | instance_of | Web 浏览器形态 |  |
-| Google AI / Gemini | offers | Google AI Studio (ai.dev) |  |
+| Google AI / Gemini | offers | Google AI Studio (ai.dev) | Google 提供 AI Studio 开发者 Web 界面。 |
 | Tool | instance_of | 子代理视图发送即时消息时，运行中的子代理命令转入后台 |  |
 | Capability | instance_of | Agent Teams 与 Subagents 并行模型适用边界比较 |  |
 | Session | instance_of | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message |  |
@@ -9716,7 +9740,7 @@
 | Watch end cases: another branch checkout or changed git settings in the checkout; session end, another watch, /loop, /clear, /resume, /branch, or plan mode at the next check | 集成 | PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in |  |
 | /skills /mcp /plugin 已安装列表全屏滚动条 | 集成 | ListSkills 技能列表工具 |  |
 | CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook | 委派 | PreToolUse |  |
-| Gemini CLI | 经由协议连通 | Agent Client Protocol (ACP, JSON-RPC over stdio) |  |
+| Gemini CLI | 经由协议连通 | Agent Client Protocol (ACP, JSON-RPC over stdio) | Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。 |
 | StreamEvent 与 include_partial_messages / includePartialMessages | 集成 | StreamEvent message_stop: end of the message |  |
 | PluginSkill | instance_of | 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 |  |
 | 2.1.331 Code Mode terminal sessions on Bedrock, Google Cloud Agent Platform, Foundry and Claude Platform on AWS | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
@@ -9784,11 +9808,11 @@
 | Capability | instance_of | 检查点文件快照默认约 30 天保留期；过期快照缺失可导致还原失败 |  |
 | SecurityBoundary | instance_of | MCP 错误信息不泄露 Bearer/Basic 凭证值 |  |
 | 最近 Artifact 快捷键重开（Ctrl+]） | 集成 | Artifact 制品发布工具 |  |
-| DeepSeek | offers | DeepSeek Model Service |  |
+| DeepSeek | offers | DeepSeek Model Service | DeepSeek 提供模型 API 与 Harness 预览接入。 |
 | 会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支 | 集成 | 永久审批规则落盘位置与有效期 |  |
 | Agent SDK hosting subprocess: one session maps to one supervised claude CLI process | 捆绑 | SessionStore external transcript adapter interface |  |
 | Linux/WSL 工具命令内存上限 cgroup 与共享配额边界 | 受边界约束 | Bash Shell 命令执行工具 |  |
-| OpenAI Codex Agent Surfaces | 经由协议连通 | Model Context Protocol (MCP) |  |
+| OpenAI Codex Agent Surfaces | 经由协议连通 | Model Context Protocol (MCP) | Codex 可经 MCP 连接外部工具和系统。 |
 | Capability | instance_of | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 |  |
 | Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout | 集成 | Fresh worktree checkout environment: install dependencies or run project setup inside the worktree |  |
 | 云会话设置可达范围（项目线程 / 多仓库 / 用户本地排除） | 集成 | 托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK |  |
@@ -9837,7 +9861,7 @@
 | 前台子代理保留任务跟踪工具 TaskCreate/Get/Update/List 与 TodoWrite | 集成 | VS Code agent map 子代理地图（N agents 页脚胶囊） |  |
 | Code Review 评审深度等级（Quick / Standard / Deep） | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） |  |
 | Capability | instance_of | You Should Know 内置 Mod：侧代理观察并提示遗漏事项 |  |
-| Google GenAI SDK · Java (`com.google.genai:google-genai`) | 依赖 | Google Gemini Model Service |  |
+| Google GenAI SDK · Java (`com.google.genai:google-genai`) | 依赖 | Google Gemini Model Service | Java GenAI SDK 调用 Gemini 模型服务。 |
 | Capability | instance_of | teammateDefaultModel 已移除队友默认模型键 |  |
 | Capability | instance_of | Mod 面板带绘制失败卡片避让修复 |  |
 | dontAsk 自动拒绝待审批调用模式 | 集成 | dontAsk: pre-approved tools and reads only; every other prompt-worthy call is denied |  |
@@ -10412,6 +10436,33 @@
 | Claude in Slack：频道/线程 @Claude 触发云会话 | 集成 | Slack 文件扫描短时故障不再要求重新上传文件；现在重试扫描，并在扫描器不可用时告知 | changelog 2.1.281 entry; anchored to existing chan_claude_slack |
 | Claude in Slack：频道/线程 @Claude 触发云会话 | 集成 | Slack 回复中以 +、- 或 * 开头的项目符号不再渲染为空 bullet 加嵌套项；字符保留为单一 bullet | changelog 2.1.281 entry; anchored to existing chan_claude_slack |
 | 云环境 Setup script 与会话缓存边界 | 集成 | 云环境安装脚本失败的 Slack 通知不再是泛化的“mention me to retry”；现在命名脚本并要求先修复 | changelog 2.1.281 entry; anchored to existing doc_cloud_env_setup_script_cache |
+| /tasks 视图纳入定时任务、/loop 唤醒、会话目标与会话分叉 | 集成 | TaskStop 后台任务停止工具 | /tasks 视图条目挂到后台任务停止工具。 |
+| /tasks 视图纳入定时任务、/loop 唤醒、会话目标与会话分叉 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 纳入云端定时任务与会话唤醒口径。 |
+| /mcp 服务器页 “Server message” 行展示远程 HTTP MCP 的 JSON-RPC 拒绝错误 | 经由协议连通 | Model Context Protocol (MCP) | 远程 HTTP MCP 连接错误经 MCP 协议表面展示。 |
+| /status “Marketplace auto-update” 行列出无自动更新的托管市场及原因 | 集成 | 插件市场 marketplace.json 目录仓库 | 市场自动更新状态挂到插件市场锚点。 |
+| Code Mode 允许在 OTel 事件与指标开启时启用；代码每次工具调用发送事件，tracing 仍关闭 | 暴露能力 | Code Mode 代码模式（实验特性，JS 批量工具调用） | OTel 开启下的 Code Mode 事件行为挂到 Code Mode 能力。 |
+| 托管设置中 Hooks 加载失败时，对话与 Claude Desktop 等非交互宿主给出警告 | 集成 | Hooks 生命周期钩子 | 托管 hook 加载警告挂到 Hooks 生命周期。 |
+| 自托管 runner：同一 owner/name 的第二主机名克隆归入 _repos/clones/<host>/ 目录 | 集成 | claude self-hosted-runner 自托管环境注册进程 | runner 克隆目录隔离规则挂到自托管 runner。 |
+| /tasks 头部与页脚后台计数合并为一个数字，覆盖 Shell、Monitor、MCP 调用、代理、工作流与定时任务 | 集成 | Monitor 后台监控工具 | 合并后台计数覆盖 Monitor 脚本类别。 |
+| /tasks 头部与页脚后台计数合并为一个数字，覆盖 Shell、Monitor、MCP 调用、代理、工作流与定时任务 | 集成 | TaskStop 后台任务停止工具 | 合并计数挂到后台任务停止工具。 |
+| Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell | 集成 | Hooks 生命周期钩子 | Stop/SubagentStop 任务类别标签挂到 Hooks 生命周期。 |
+| Stop 与 SubagentStop hook 的 background_tasks 中 Monitor 脚本归类为 monitor 而非 shell | 集成 | Monitor 后台监控工具 | Monitor 脚本在 hook 后台任务列表中的分类。 |
+| CLAUDE_CODE_DEBUG_LOG_LEVEL 调试日志级别环境变量 | 集成 | PermissionRequest 权限请求事件 | Hook 处理器排障日志级别开关 |
+| CLAUDE_CODE_DROP_UNAVAILABLE_DEFERRED_TOOL 丢弃不可用延迟工具调用 | 集成 | 子代理编排 | 延迟工具调用丢弃开关；tool_deferred_unavailable 结果空 result 字段 |
+| CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS SessionEnd Hook 超时预算（毫秒） | 集成 | PermissionRequest 权限请求事件 | SessionEnd Hook 超时预算环境变量 |
+| CLAUDE_CODE_GIT_BASH_PATH Git Bash 路径环境变量 | 集成 | Bash Shell 命令执行工具 | Hook/Bash 在 Windows 的 Git Bash 定位开关 |
+| CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS 关闭 permission_prompt 通知 Hook | 受边界约束 | PermissionRequest 权限请求事件 | 权限提示通知 Hook 关闭边界 |
+| CLAUDE_CODE_REMOTE 远程 Web 环境标记变量 | 集成 | Remote Control 跨设备会话遥控 | 远程 Web 环境存在性标记 |
+| CLAUDE_CODE_BRIDGE_SESSION_ID Remote Control 桥接会话 ID | 集成 | Remote Control 跨设备会话遥控 | Remote Control 活动连接桥接会话 ID |
+| OTEL_METRICS_INCLUDE_ENTRYPOINT 指标事件纳入会话入口点 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 指标基数入口点开关 |
+| OTEL_METRICS_INCLUDE_VERSION 指标事件纳入 Claude Code 版本 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 指标基数版本号开关 |
+| CLAUDE_CODE_SESSION_ID 子进程会话 ID | 集成 | Remote Control 跨设备会话遥控 | 子进程会话身份变量 |
+| CLAUDE_CODE_REMOTE_SESSION_ID 云端会话远程会话 ID | 集成 | Remote Control 跨设备会话遥控 | 云端会话远程身份变量 |
+| CLAUDE_PID Claude Code 自身进程号（子进程可见） | 集成 | Bash Shell 命令执行工具 | 宿主进程标识变量 |
+| CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS WebFetch 缓存存活毫秒数 | 集成 | WebFetch 网页内容抓取工具 | WebFetch 缓存 TTL 变量 |
+| CLAUDE_CODE_SEND_FEEDBACK 关闭 Claude 草拟反馈开关 | 集成 | SendFeedback 反馈草稿工具 | 反馈草稿生成开关 |
+| --allowed-tools（--allowedTools）免提示工具清单 | 集成 | --tools 内置工具允许清单限制 | CLI 允许工具免提示规则；别名 --allowedTools |
+| --disallowed-tools（--disallowedTools）拒绝工具清单 | 集成 | --tools 内置工具允许清单限制 | CLI 拒绝工具规则；别名 --disallowedTools |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
