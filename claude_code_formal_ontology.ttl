@@ -3480,6 +3480,16 @@ cc:doc_code_mode_experimental_javascript_tool_calls_one_step a cc:Capability ;
     cc:rel_integrates_with cc:cap_code_mode ;
     cc:source "https://code.claude.com/docs/en/code-mode" .
 
+cc:doc_code_mode_subagent_repl_tool_requirement a cc:Capability ;
+    rdfs:label "Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式" ;
+    rdfs:comment "子代理声明 tools 列表时须包含 REPL（例如 Read, Bash, REPL），该子代理才会使用 Code Mode；缺少 REPL 时不进入代码模式执行路径。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "REPL 工具是子代理进入 Code Mode 的必需组件",
+        "子代理 Code Mode 能力配合关系" ;
+    cc:rel_integrates_with cc:cap_code_mode,
+        cc:tool_repl ;
+    cc:source "https://code.claude.com/docs/en/code-mode" .
+
 cc:doc_code_review_troubleshooting_flow a cc:CIIntegration ;
     rdfs:label "Code Review 排障：check-run 标题进度、跳过/超时/预算拒绝、缺失内联 findings 与 REVIEW.md/仓库设置问题" ;
     rdfs:comment "排障从 PR 上的 Claude Code Review check run 标题入手：queued/in progress 等待完成；found no issues 表示未发表 findings；skipped — no new changes 与 not repeated — earlier findings still open 表示自动评审未随最新 push 运行，可评论 @claude review 再次触发；failed 或 timed-out 可重新触发；declined 的检查摘要若命名预算或花费限额，按 Review 限额与组织额度路径排查。其余分支：未显示为内联评论的缺失 findings、REVIEW.md 相关问题、仓库未加入 Add a repository 或测试 PR 上无 check run 的设置问题。" ;
@@ -10723,15 +10733,6 @@ cc:doc_worktree_interactive_cleanup_work_preservation a cc:Session ;
     cc:rel_integrates_with cc:doc_worktree_parallel_isolated_sessions ;
     cc:source "https://code.claude.com/docs/en/worktrees.md" .
 
-cc:doc_worktree_isolated_subagent_per_agent_checkout a cc:Session ;
-    rdfs:label "Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout" ;
-    rdfs:comment "子代理可在独立 worktree 中运行以避免并行编辑冲突；自定义子代理可用 frontmatter isolation: worktree 固化。完成后若有变更文件、未跟踪文件或新提交则保留 worktree，否则可清理。" ;
-    cc:attribute_note "Instruction files come from the main conversation; default-location worktree root CLAUDE.md/rules are not inherited at the worktree root." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_worktree_fresh_checkout_environment_setup ;
-    cc:source "https://code.claude.com/docs/en/worktrees" .
-
 cc:doc_worktree_manual_git_lifecycle a cc:IntegrationArtifact ;
     rdfs:label "Manual Git worktree lifecycle: add a branch, list checkouts and remove an external worktree" ;
     rdfs:comment "Official manual-worktree workflow: use git worktree add with a new branch or an existing branch when the required checkout must sit outside the repository; run git worktree list to inspect checkouts, start claude inside the chosen directory, and use git worktree remove when finished. This records public Git command-level workflow and its boundary with Claude-managed --worktree sessions; it does not expose internal Git implementation details." ;
@@ -10804,6 +10805,14 @@ cc:doc_worktree_shared_main_checkout_state a cc:IntegrationArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_settings_local_file_git_root_location ;
     cc:source "https://code.claude.com/docs/en/worktrees.md" .
+
+cc:doc_worktree_subagent_background_cleanup_sweep a cc:Session ;
+    rdfs:label "子代理与后台会话 worktree 周期性清扫清理规则" ;
+    rdfs:comment "代理为子代理和后台会话创建的 worktree 由周期性 sweep 移除；保留时长遵循 cleanupPeriodDays 设置与仓库目录自动清理规则，未完成变更、未跟踪文件或新提交的 worktree 在退出交互会话时仍先检查工作内容。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "隔离子代理 worktree 与后台会话 worktree 的清理复用同一隔离分组" ;
+    cc:rel_integrates_with cc:doc_worktree_isolated_subagent_per_agent_checkout ;
+    cc:source "https://code.claude.com/docs/en/worktrees" .
 
 cc:doc_write_full_content_no_append_or_merge a cc:Tool ;
     rdfs:label "Write 以完整内容创建或覆盖文件，不追加或合并" ;
@@ -29213,6 +29222,15 @@ cc:per_command_allowed_domains_auto_mode a cc:PermissionMode ;
     cc:rel_constrained_by cc:perm_rule_deny ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:perm_code_mode_managed_org_disable a cc:PermissionBoundary ;
+    rdfs:label "Code Mode 组织级禁用：托管设置 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0" ;
+    rdfs:comment "组织可在托管设置或 MDM 下发的配置中写入 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0，使组织内用户无法使用 Code Mode；该边界区别于个人 shell 或用户设置中的临时开关。" ;
+    cc:attribute_note "Managed settings delivery applies through MDM or managed settings file; cloud-provider connections inherit the managed policy boundary." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "组织托管策略约束 Code Mode 可用范围" ;
+    cc:rel_constrained_by cc:cap_code_mode ;
+    cc:source "https://code.claude.com/docs/en/code-mode" .
+
 cc:perm_end_conversation_exempt a cc:PermissionMode ;
     rdfs:label "EndConversation 工具豁免裸名移除" ;
     rdfs:comment "除 EndConversation 外裸工具名 Deny 会把工具从上下文整体移除；Deny 规则不能移除 EndConversation，Ask 规则也不会对它提示" ;
@@ -37257,6 +37275,15 @@ cc:doc_worktree_git_redirect_block a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:tool_enter_worktree ;
     cc:source "https://code.claude.com/docs/en/worktrees" .
 
+cc:doc_worktree_isolated_subagent_per_agent_checkout a cc:Session ;
+    rdfs:label "Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout" ;
+    rdfs:comment "子代理可在独立 worktree 中运行以避免并行编辑冲突；自定义子代理可用 frontmatter isolation: worktree 固化。完成后若有变更文件、未跟踪文件或新提交则保留 worktree，否则可清理。" ;
+    cc:attribute_note "Instruction files come from the main conversation; default-location worktree root CLAUDE.md/rules are not inherited at the worktree root." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_worktree_fresh_checkout_environment_setup ;
+    cc:source "https://code.claude.com/docs/en/worktrees" .
+
 cc:doc_worktree_isolation_command_shape_check a cc:PermissionBoundary ;
     rdfs:label "Worktree isolation command-shape check: unverifiable runtime command text must stay inside the worktree" ;
     rdfs:comment "Official isolation check: besides file-edit targets and command working directories, Claude Code blocks a Bash or Monitor command when it cannot verify from the command text that any Git command it runs stays inside the worktree. Refusal cases include a command name computed at runtime, syntax that cannot be parsed, or an expansion such as ${!name} or ${ command; } that may run a command absent from the spelled-out text. The check reads target paths, working directory and command text; it does not track which files a shell command writes, so ordinary shell writes remain under permission and sandbox rules." ;
@@ -41534,13 +41561,6 @@ cc:tool_remote_trigger a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_cron_remote .
 
-cc:tool_repl a cc:Tool ;
-    rdfs:label "REPL JavaScript 执行工具" ;
-    rdfs:comment "Code Mode 开启时运行 Claude 编写的 JavaScript；权限检查覆盖其中工具调用" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:tool_search_skills a cc:Tool ;
     rdfs:label "SearchSkills 技能目录检索工具" ;
     rdfs:comment "检索 claude.ai 技能；与 ListPlugins 同会话可用" ;
@@ -43606,6 +43626,13 @@ cc:tool_monitor_websocket a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_monitor .
+
+cc:tool_repl a cc:Tool ;
+    rdfs:label "REPL JavaScript 执行工具" ;
+    rdfs:comment "Code Mode 开启时运行 Claude 编写的 JavaScript；权限检查覆盖其中工具调用" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:tool_task_availability a cc:Capability ;
     rdfs:label "任务跟踪工具模型可用性与 opt-in 开关" ;
@@ -47118,16 +47145,6 @@ cc:bg_session a cc:Session ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:cap_code_mode a cc:Capability ;
-    rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
-    rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:entry_2_1_332_code_mode_inline_shell_after_background_output,
-        cc:entry_2_1_332_code_mode_slow_background_command_notice,
-        cc:entry_2_1_332_code_mode_unanswered_typed_message_esc_turn,
-        cc:tool_repl .
-
 cc:hook_pre_tool_use a cc:HookEvent ;
     rdfs:label "PreToolUse" ;
     rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
@@ -47168,6 +47185,16 @@ cc:session_checkpoint a cc:Session ;
         cc:session_transcript ;
     cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
         cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
+
+cc:cap_code_mode a cc:Capability ;
+    rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
+    rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:entry_2_1_332_code_mode_inline_shell_after_background_output,
+        cc:entry_2_1_332_code_mode_slow_background_command_notice,
+        cc:entry_2_1_332_code_mode_unanswered_typed_message_esc_turn,
+        cc:tool_repl .
 
 cc:feat_auto_mode_default_start a cc:PermissionMode ;
     rdfs:label "未配置权限模式时终端/VS Code 默认进入 auto mode" ;
@@ -49384,6 +49411,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:otel_log_tool_details_var,
         cc:otel_log_user_prompts_var,
         cc:perm_add_dir_file_access_not_config_root,
+        cc:perm_code_mode_managed_org_disable,
         cc:perm_file_tool_asterisk_working_directory_scope,
         cc:perm_gemini_trusted_folders,
         cc:perm_rule_canonical_tool_name,
@@ -50218,6 +50246,7 @@ cc:Session a owl:Class ;
         cc:doc_worktree_name_reuse_reset_boundary,
         cc:doc_worktree_parallel_isolated_sessions,
         cc:doc_worktree_pr_mr_ref_creation,
+        cc:doc_worktree_subagent_background_cleanup_sweep,
         cc:doc_worktree_transcript_follows_checkout,
         cc:entry_2_1_212_background_daemon_control_socket_successor,
         cc:entry_2_1_212_completed_background_session_remove_via_rm_or_view,
@@ -50725,6 +50754,7 @@ cc:Capability a owl:Class ;
         cc:doc_cli_system_prompt_customization_flags,
         cc:doc_cloud_thread_repo_permission_hooks_env_absent,
         cc:doc_code_mode_experimental_javascript_tool_calls_one_step,
+        cc:doc_code_mode_subagent_repl_tool_requirement,
         cc:doc_computer_use_applies_scope,
         cc:doc_computer_use_downscaled_screenshots,
         cc:doc_computeruse_layout_bug_repro,

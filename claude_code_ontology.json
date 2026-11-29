@@ -67238,6 +67238,39 @@
         "area": "settings",
         "doc_key": "precedence-single-value-highest-lists-merge"
       }
+    },
+    {
+      "id": "perm_code_mode_managed_org_disable",
+      "class": "PermissionBoundary",
+      "label": "Code Mode 组织级禁用：托管设置 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0",
+      "license_status": "official-public-docs-derived",
+      "summary": "组织可在托管设置或 MDM 下发的配置中写入 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0，使组织内用户无法使用 Code Mode；该边界区别于个人 shell 或用户设置中的临时开关。",
+      "sources": [
+        "https://code.claude.com/docs/en/code-mode"
+      ],
+      "attributes": {
+        "note": "Managed settings delivery applies through MDM or managed settings file; cloud-provider connections inherit the managed policy boundary."
+      }
+    },
+    {
+      "id": "doc_code_mode_subagent_repl_tool_requirement",
+      "class": "Capability",
+      "label": "Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式",
+      "license_status": "official-public-docs-derived",
+      "summary": "子代理声明 tools 列表时须包含 REPL（例如 Read, Bash, REPL），该子代理才会使用 Code Mode；缺少 REPL 时不进入代码模式执行路径。",
+      "sources": [
+        "https://code.claude.com/docs/en/code-mode"
+      ]
+    },
+    {
+      "id": "doc_worktree_subagent_background_cleanup_sweep",
+      "class": "Session",
+      "label": "子代理与后台会话 worktree 周期性清扫清理规则",
+      "license_status": "official-public-docs-derived",
+      "summary": "代理为子代理和后台会话创建的 worktree 由周期性 sweep 移除；保留时长遵循 cleanupPeriodDays 设置与仓库目录自动清理规则，未完成变更、未跟踪文件或新提交的 worktree 在退出交互会话时仍先检查工作内容。",
+      "sources": [
+        "https://code.claude.com/docs/en/worktrees"
+      ]
     }
   ],
   "relations": [
@@ -154097,6 +154130,42 @@
       "target_id": "settings_precedence",
       "target_label": "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）",
       "channel_or_note": "official docs: precedence merge rules anchored to settings precedence grouping"
+    },
+    {
+      "source_id": "perm_code_mode_managed_org_disable",
+      "source_label": "perm_code_mode_managed_org_disable",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "cap_code_mode",
+      "target_label": "Code Mode 代码模式（实验特性，JS 批量工具调用）",
+      "channel_or_note": "组织托管策略约束 Code Mode 可用范围"
+    },
+    {
+      "source_id": "doc_code_mode_subagent_repl_tool_requirement",
+      "source_label": "doc_code_mode_subagent_repl_tool_requirement",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_code_mode",
+      "target_label": "Code Mode 代码模式（实验特性，JS 批量工具调用）",
+      "channel_or_note": "子代理 Code Mode 能力配合关系"
+    },
+    {
+      "source_id": "doc_code_mode_subagent_repl_tool_requirement",
+      "source_label": "doc_code_mode_subagent_repl_tool_requirement",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_repl",
+      "target_label": "REPL JavaScript 执行工具",
+      "channel_or_note": "REPL 工具是子代理进入 Code Mode 的必需组件"
+    },
+    {
+      "source_id": "doc_worktree_subagent_background_cleanup_sweep",
+      "source_label": "doc_worktree_subagent_background_cleanup_sweep",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_worktree_isolated_subagent_per_agent_checkout",
+      "target_label": "Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout",
+      "channel_or_note": "隔离子代理 worktree 与后台会话 worktree 的清理复用同一隔离分组"
     }
   ],
   "boundaries": [
