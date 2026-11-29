@@ -4645,6 +4645,11 @@
 | doc_permission_dialog_rule_management | PermissionBoundary | /permissions 权限规则对话框：查看规则及其 settings 来源并即时生效 | official-doc-derived | 官方权限文档：/permissions 对话框列出全部权限规则与每条规则所在的 settings.json 文件；规则在当前回合下一次工具调用时即应用。Allow/Ask/Deny 三类规则分别免审批、每次确认或阻止调用。 |
 | doc_permission_rule_precedence_order | PermissionBoundary | 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | official-doc-derived | 规则按 deny、再 ask、后 allow 的顺序求值，首个匹配决定结果；规则具体程度不改变该顺序。宽泛 deny 可阻断同时命中窄 allow 的调用，allow 无法从 deny 切出例外；ask 与 allow 同命中时仍提示。 |
 | doc_workspace_trust_key_scoping | 安全与许可边界 | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | official-doc-derived | 信任按位置键存：仓库内以 git 仓库根为键（worktree 用主检出根，嵌套子模块仓库除外）；仓库外以启动目录及其子目录为键；在家目录启动时信任仅保留当前会话、不落盘。项目 allow 规则与 additionalDirectories 须在信任对话框接受后才生效，deny/ask 规则不受影响。 |
+| doc_tool_websearch_session_call_limit | PermissionBoundary | WebSearch 会话级调用上限：主会话与子代理共享 200 次配额 | official-doc-derived | 官方 tools-reference：交互式终端会话 WebSearch 调用上限 200 次；主对话与并行研究扇出中的子代理搜索计入同一限额。达到上限时搜索在对话中表现为空操作，Claude 收到提示继续基于已有信息推进。 |
+| doc_tool_websocket_watch_source | Tool | WebSocket 直连事件源：替代轮询脚本的监控接入方式 | official-doc-derived | 官方 tools-reference：服务端已通过 WebSocket 推送事件时，Claude 可直连该源而不必编写轮询脚本。文本消息逐条成为事件（跨行也计一条）；二进制消息不透传，Claude 收到占位内容。 |
+| doc_notebookedit_cell_outputs_cleared | PermissionBoundary | NotebookEdit 替换单元格会清空执行计数与已保存输出 | official-doc-derived | 官方 tools-reference：NotebookEdit 替换代码单元格时，该单元格的执行计数与文件内已保存输出被清除；要恢复输出需重新运行该单元格及其依赖其函数、变量的后续单元格。 |
+| doc_powershell_bash_deny_shared_off | PermissionBoundary | Windows Git Bash 下拒绝 Bash 规则会同时关闭 PowerShell 工具 | official-doc-derived | 官方 tools-reference：Windows 安装 Git Bash 时，拒绝 Bash 也会在会话内关闭 PowerShell 工具；适用于 Bash(git push *) 等范围规则、裸 Bash 规则，以及来自设置文件或 --disallowedTools 的规则。Bash 规则本身不约束独立的 PowerShell 工具。 |
+| doc_powershell_shell_selection_settings_hooks_skills | 核心能力 | PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置 | official-doc-derived | 官方 tools-reference：三处配置决定 PowerShell 的使用：settings.json 的 defaultShell: powershell 路由交互式 ! 命令（需先启用 PowerShell 工具）；单个命令 Hook 的 shell: powershell 直接派生 PowerShell；技能内对应 shell 选择随技能配置生效。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14011,6 +14016,11 @@
 | 权限规则求值顺序：deny → ask → allow，先匹配先定结果 | 依赖 | 权限规则通配符模式（* 与 :* 后缀） | 通配符匹配在规则求值之前完成 |
 | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | 受边界约束 | 附加工作目录权限范围 | 附加目录信任须经对话框接受 |
 | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | 集成 | Project trust: directory approval before repository configuration loads | 与项目信任词条同属工作区信任边界 |
+| WebSearch 会话级调用上限：主会话与子代理共享 200 次配额 | 集成 | WebSearch 网络搜索工具 | 会话级共享配额边界 |
+| WebSocket 直连事件源：替代轮询脚本的监控接入方式 | 集成 | Monitor 后台监控工具 | WebSocket watch 事件源边界 |
+| NotebookEdit 替换单元格会清空执行计数与已保存输出 | 受边界约束 | NotebookEdit Jupyter 单元格编辑工具 | 单元格输出保留边界 |
+| Windows Git Bash 下拒绝 Bash 规则会同时关闭 PowerShell 工具 | 受边界约束 | PowerShell 原生命令执行工具 | 权限规则联动关闭边界 |
+| PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置 | 集成 | PowerShell 原生命令执行工具 | Shell 选择配置位置 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
