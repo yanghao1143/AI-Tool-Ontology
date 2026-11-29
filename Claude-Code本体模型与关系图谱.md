@@ -4295,6 +4295,48 @@
 | entry_2_1_327_runner_clone_objects_refs_disk_error_protection | CI/自动化集成 | self-hosted runner: kept clone objects/refs and commits protected after a temporary disk error | changelog-derived | 官方 changelog 2.1.327：修复临时磁盘错误后，保留克隆的对象、引用以及仅存在于该克隆中的提交被删除的问题；runner 在磁盘故障恢复后不清理受保护的仓库克隆数据。 |
 | entry_2_1_327_subagent_resumed_by_sibling_follows_session_permission | Session | subagent resumed by a sibling message follows the session's permission settings | changelog-derived | 官方 changelog 2.1.327：由兄弟子代理消息唤起恢复的子代理改为遵循会话的权限设置；无人应答的场景下可被询问或拒绝，权限边界与父会话一致。 |
 | entry_2_1_327_runner_setup_wizard_key_rotation_revoke_warning | CI/自动化集成 | self-hosted runner setup wizard warns that revoking a key stops sessions running under it | changelog-derived | 官方 changelog 2.1.327：runner 安装向导的密钥轮换建议补充警告——撤销某密钥会停止仍在该密钥下运行的会话；密钥轮换前须先处理受影响会话。 |
+| entry_2_1_332_remote_restart_mcp_session_id_persists | Tool | Remote Control 进程重启后本地 MCP 服务器沿用原会话 ID | changelog-derived | 官方 changelog 2.1.332：Remote Control 会话进程重启后，本地 MCP 服务器不再拿到新的会话 ID。边界：仅记录会话标识连续性行为，不收录内部会话重建实现。 |
+| entry_2_1_332_task_id_reuse_deleted_revival_blocker_fix | Tool | 任务 ID 复用、删除任务重现与 TaskGet 已完成任务阻塞列出修复 | changelog-derived | 官方 changelog 2.1.332：并发增删任务时修复任务 ID 复用、已删除任务重新出现，以及 TaskGet 把已完成任务列为阻塞项的问题。边界：仅描述公开任务清单工具行为，不收录内部任务存储结构。 |
+| entry_2_1_332_desktop_needs_input_after_background_report | Session | Claude Desktop 后台任务报告后保留 needs-input 状态 | changelog-derived | 官方 changelog 2.1.332：后台任务报告到达后，桌面会话不再丢失“等待输入”状态。边界：状态呈现行为条目，不收录内部事件队列实现。 |
+| entry_2_1_332_permission_rule_wildcard_long_command_freeze | 安全与许可边界 | 含多通配符的权限规则或 Hook 条件匹配长命令时不再冻结 | changelog-derived | 官方 changelog 2.1.332：权限规则或 Hook 条件带多个通配符、被检查命令很长时的冻结已修复。边界：匹配性能与冻结边界，不收录规则求值内部算法。 |
+| entry_2_1_331_mcp_malformed_reply_tool_call_hang_fix | Tool | 本地或 WebSocket MCP 服务器畸形回复不再挂起工具调用 | changelog-derived | 官方 changelog 2.1.331：MCP 工具调用在本地或 WebSocket 服务器返回畸形回复时曾挂起最长 30 分钟；修复后超时返回。边界：传输异常与超时行为，不收录协议内部解析结构。 |
+| entry_2_1_331_custom_endpoint_tool_call_missing_name | APISurface | 自定义 API 端点工具调用缺少名称时干净失败并继续会话 | changelog-derived | 官方 changelog 2.1.331：自定义端点返回无工具名称的 tool call 时曾崩溃；现在调用以错误结束，会话继续运行。边界：错误处理与会话存活行为，不收录端点内部实现。 |
+| entry_2_1_331_at_mention_line_range_whole_file | Tool | @file#10-12 行范围提及只附加所选行而非整文件 | changelog-derived | 官方 changelog 2.1.331：形如 @file#10-12 的 @-mention 曾附加整文件；修复后只附指定行范围。边界：引用解析与附件范围，不收录文件读取内部结构。 |
+| entry_2_1_331_plugin_install_marketplace_hang_managed_approval | Plugin | 托管设置需要无法询问的审批时 plugin install / marketplace add 不再挂起 | changelog-derived | 官方 changelog 2.1.331：claude plugin install、marketplace add 等命令在托管设置要求审批而无法弹出询问时曾无输出挂起；修复该挂起。边界：命令与托管设置审批交互，不收录审批服务内部。 |
+| entry_2_1_331_notebook_null_or_error_output_read | Tool | 笔记本读取容忍 null 输出或无回溯错误输出 | changelog-derived | 官方 changelog 2.1.331：含有 null 输出或无 traceback 错误输出的笔记本曾读取失败；修复后可正常读取。边界：工具读取兼容性，不收录笔记本文件内部格式结构。 |
+| entry_2_1_331_workflow_background_shell_mcp_cleanup | 代理 SDK | 工作流代理回交报告后清理后台 Shell 与 MCP 服务器 | changelog-derived | 官方 changelog 2.1.331：Workflow 代理回交报告后，其后台 Shell 与 MCP 服务器有时仍继续运行；修复为报告回交后清理。边界：后台资源回收行为，不收录代理调度内部实现。 |
+| entry_2_1_331_startup_session_model_list_wait_reduction | 产品/运行形态 | 紧随上一会话启动的新会话不再等待模型列表；非 Git 仓库不再等待 Git | changelog-derived | 官方 changelog 2.1.331：会话紧随另一个会话启动时不再等待模型列表；位于不含 .claude/settings.local.json 的 Git 仓库之外时也不再等待 Git。边界：启动等待行为，不收录模型列表加载内部结构。 |
+| entry_2_1_330_compact_long_conversation_freeze_minutes | Session | 超长会话压缩后曾冻结数分钟的问题修复 | changelog-derived | 官方 changelog 2.1.330：压缩超长对话之后 Claude Code 曾冻结数分钟；修复该压缩后停顿。边界：会话压缩性能行为，不收录摘要生成内部实现。 |
+| entry_2_1_330_webfetch_session_freeze_empty_result | Tool | WebFetch 部分页面冻结会话或返回空结果的修复 | changelog-derived | 官方 changelog 2.1.330：WebFetch 在部分页面上冻结会话数分钟，并在另一些页面返回空结果；修复该抓取行为。边界：WebFetch 页面抓取表现，不收录网页解析器内部结构。 |
+| entry_2_1_330_exit_worktree_dialog_other_session_use | 安全与许可边界 | ExitWorktree 与退出对话框不再删除其他会话正在使用的工作树 | changelog-derived | 官方 changelog 2.1.330：ExitWorktree 及工作树退出对话框曾删除另一个运行中的 Claude Code 会话正在使用的工作树；修复跨会话占用保护。边界：工作树删除保护，不收录 Git 内部布局。 |
+| entry_2_1_330_settings_concurrent_save_changes_lost | 安全与许可边界 | 多个进程同时保存用户设置时改动不再丢失 | changelog-derived | 官方 changelog 2.1.330：多个 Claude Code 进程同时保存用户设置时，设置改动曾丢失；修复并发保存场景。边界：设置文件并发写入行为，不收录配置存储内部结构。 |
+| entry_2_1_330_resume_empty_session_invalid_timestamp | Session | --continue/--resume 在最后消息时间戳缺失或非法时不再打开空会话 | changelog-derived | 官方 changelog 2.1.330：最后保存消息带缺失或非法时间戳时，--continue 与 --resume 曾打开空会话或失败；修复该恢复路径。边界：会话恢复记录校验，不收录 transcript 内部格式。 |
+| entry_2_1_330_mcp_tool_input_schema_refused_session_growth | Tool | MCP 工具输入 schema 被 API 拒绝时不再产生非法 JSON schema 回合与会话文件膨胀 | changelog-derived | 官方 changelog 2.1.330：多个 MCP 工具的输入 schema 被 API 拒绝时，回合报 “JSON schema is invalid”，且会话文件持续增大；修复 schema 拒绝路径。边界：工具 schema 与会话记录行为，不收录模型请求内部结构。 |
+| entry_2_1_330_bash_slow_repo_large_ignored_folder_no_diff | Tool | 含大型忽略目录的慢仓库中 Bash 等待秒数且本会话后续无文件差异提示 | changelog-derived | 官方 changelog 2.1.330（Linux）：在 node_modules 等大型忽略文件夹较多的慢仓库中，Bash 命令曾等待数秒，且本会话剩余时间不显示文件差异；修复该慢仓库表现。边界：Shell 执行与差异提示性能行为。 |
+| entry_2_1_330_permission_approval_attachment_dropped_on_failure | PermissionBoundary | 审批命令或工具随后失败时，审批提示附带的文本与图片不再丢弃 | changelog-derived | 官方 changelog 2.1.330：批准权限提示时附上的文本和图片，在被批准命令或工具随后失败时曾被丢弃；修复附件保留。边界：审批附件存活行为，不收录消息持久化内部结构。 |
+| entry_2_1_330_mcp_resources_connector_plugin_server_mention | Tool | @-提及不再漏附 claude.ai 连接器与插件服务器的 MCP 资源 | changelog-derived | 官方 changelog 2.1.330：claude.ai 连接器与插件服务器提供的 MCP 资源在终端提示框被 @-提及时曾不附加；修复资源引用挂载。边界：资源挂载行为，不收录连接器内部协议结构。 |
+| entry_2_1_330_subagent_declared_mcp_server_not_shutdown_early | 代理 SDK | 子代理声明的 MCP 服务器在其他子代理或会话仍使用时不提前关闭 | changelog-derived | 官方 changelog 2.1.330：子代理声明的 MCP 服务器曾在其中一个子代理结束时被关闭，而其他子代理或会话仍在使用；修复服务器生命周期保护。边界：MCP 服务器共享生命周期，不收录进程管理内部。 |
+| entry_2_1_330_chrome_connector_reconnect_not_connected | IntegrationArtifact | Claude in Chrome 短暂连接问题后不再卡在未连接状态 | changelog-derived | 官方 changelog 2.1.330：Chrome 打开且已登录时，短暂连接问题后 Claude in Chrome 仍显示未连接；修复重连状态呈现。边界：浏览器扩展连接状态，不收录扩展通信内部结构。 |
+| entry_2_1_330_bedrock_mantle_pinned_opus_model_respected | 模型与托管服务 | Bedrock Mantle 未选模型启动时尊重固定 Opus 模型并不再调用不可用默认模型 | changelog-derived | 官方 changelog 2.1.330：Amazon Bedrock (Mantle) 启动时未选择模型的会话曾忽略固定的 Opus 模型，并在宣布回退后仍调用不可用默认模型；修复模型选择路径。边界：模型选择与回退行为，不收录模型网关内部。 |
+| entry_2_1_330_fullscreen_plan_arrive_typing_lost | Session | 全屏模式计划到达时正在输入的剩余文本不再丢失 | changelog-derived | 官方 changelog 2.1.330：计划在全屏模式到达时，用户正在输入的其余内容曾丢失；修复输入保留。边界：输入界面状态行为，不收录计划消息内部结构。 |
+| entry_2_1_330_connectors_share_server_url_different_names | IntegrationArtifact | 共享同一服务器 URL、名称不同的连接器不再被丢弃 | changelog-derived | 官方 changelog 2.1.330：名称不同但共享同一服务器 URL 的 claude.ai 连接器曾被丢弃；修复连接器去重保留。边界：连接器注册去重行为，不收录连接器凭据内部。 |
+| entry_2_1_330_plugin_install_concurrent_list_missing | Plugin | 并发运行多个 claude plugin 命令时已安装插件列表不再缺失 | changelog-derived | 官方 changelog 2.1.330：多个 claude plugin 命令同时运行时，插件曾从已安装列表中消失；修复并发列表一致性。边界：插件安装列表行为，不收录插件目录内部结构。 |
+| entry_2_1_330_backup_claude_json_disk_full_displaced_good | 安全与许可边界 | 磁盘满时 ~/.claude.json 不完整备份不再挤占良好备份 | changelog-derived | 官方 changelog 2.1.330：磁盘满时不完整的 ~/.claude.json 备份曾被保留并替换良好备份；修复备份保留顺序。边界：配置备份与磁盘容量边界，不收录备份压缩内部结构。 |
+| entry_2_1_330_code_mode_hundreds_files_rules_pause | 核心能力 | Code Mode 读取数百文件且存在路径范围规则或 Read 拒绝规则时不再长停顿 | changelog-derived | 官方 changelog 2.1.330：在带路径范围规则或 Read 拒绝规则的项目中，读取数百文件的代码曾在 Code Mode 造成长停顿；修复该规则匹配停顿。边界：规则匹配与工具读取性能行为。 |
+| entry_2_1_330_code_mode_builtin_chart_tool_failing | Tool | Code Mode 中调用内置图表工具不再失败 | changelog-derived | 官方 changelog 2.1.330：Claude 在 Code Mode 调用内置图表工具时曾失败；修复该内置工具调用路径。边界：内置图表工具在 Code Mode 的可用性，不收录图表渲染内部结构。 |
+| entry_2_1_330_code_mode_auto_thinking_cache_mod_note | 核心能力 | Code Mode 自动模式下 Mod 在脚本加载技能后追加备注不再丢弃早期 thinking 并重写提示缓存 | changelog-derived | 官方 changelog 2.1.330：Code Mode 自动模式中，Mod 在脚本加载技能后追加备注时曾丢弃早期 thinking 并重写提示缓存；修复该缓存路径。边界：提示缓存与 thinking 保留行为，不收录缓存内部算法。 |
+| entry_2_1_330_code_mode_script_read_file_restored_after_esc_compact | 核心能力 | Code Mode 不再丢失脚本读过的文件（Esc 与 /compact 后恢复） | changelog-derived | 官方 changelog 2.1.330：Code Mode 在 Esc 与 /compact 后曾不恢复脚本已读取的文件；修复文件读取记录恢复。边界：脚本文件读取上下文恢复行为，不收录上下文压缩内部结构。 |
+| entry_2_1_330_background_agent_stopped_just_finished_not_waiting | 代理 SDK | 被停止时刚结束的后台代理不再被等待 | changelog-derived | 官方 changelog 2.1.330：在应用或 SDK 运行的会话中，Claude 曾等待一个在即将结束时被停止的后台代理；修复提前停止判定。边界：后台代理停止与等待行为，不收录代理调度内部结构。 |
+| entry_2_1_330_background_session_permission_mode_wake_after_plan | PermissionMode | 后台会话批准计划后不再唤醒回此前权限模式 | changelog-derived | 官方 changelog 2.1.330：后台会话在批准计划后，有时以先前权限模式唤醒；修复权限模式恢复路径。边界：权限模式状态衔接，不收录模式判定内部规则。 |
+| entry_2_1_330_remote_control_mobile_diff_pr_status_hidden | Channel | Remote Control 移动端不再隐藏 Diff 与 PR 按钮或把停止会话显示为运行中 | changelog-derived | 官方 changelog 2.1.330：会话进行中开启 Remote Control 后，移动应用曾隐藏 Diff 与拉取请求按钮，或把已停止会话显示为工作中；修复状态与按钮呈现。边界：遥控会话界面状态行为，不收录同步内部结构。 |
+| entry_2_1_330_sessionstart_hook_env_vars_lost_p_continue | HookEvent | SessionStart Hook 写出的环境变量在 claude -p --continue 中不再丢失 | changelog-derived | 官方 changelog 2.1.330：SessionStart Hook 写出的环境变量在 claude -p --continue 中曾丢失；修复环境变量传递。边界：Hook 事件输出到会话环境的行为，不收录进程环境内部结构。 |
+| entry_2_1_330_headless_full_disk_file_output_exit_code | 产品/运行形态 | claude -p 输出到文件且磁盘满时打印错误并退出 1 | changelog-derived | 官方 changelog 2.1.330：claude -p 输出到文件且磁盘满时曾无消息退出 0；修复为打印错误并退出 1（完整 NFS 导出可能仍无法察觉）。边界：无头会话退出码与磁盘容量边界。 |
+| entry_2_1_330_model_change_system_prompt_earlier_instructions | 模型与托管服务 | 模型切换后系统提示不再保留上一模型指令 | changelog-derived | 官方 changelog 2.1.330：模型在 /context 之后、首条消息之前被切换时，系统提示曾保留更早模型的指令；修复模型切换后的提示衔接。边界：系统提示与模型选择行为，不收录模型请求内部结构。 |
+| entry_2_1_330_lsp_diagnostics_concurrent_calls_server_starting | Tool | 语言服务器启动期间并发调用或编辑不再导致 LSP 工具调用与诊断失败 | changelog-derived | 官方 changelog 2.1.330：语言服务器仍在启动时，多个调用或编辑到达曾导致 LSP 工具调用与诊断失败；修复启动期并发处理。边界：LSP 调用并发行为，不收录语言服务器内部结构。 |
+| entry_2_1_330_mcp_plugin_server_listing_grouping_builtin | Tool | /mcp 不再把插件服务器列为内置；插件 MCP 与内置服务器分组展示 | changelog-derived | 官方 changelog 2.1.330：/mcp 曾把插件服务器列为内置；修复后插件服务器归入 “Plugin MCPs”，--mcp-config 与内置服务器归入 “Other MCPs”，服务器页面标注所属插件。边界：MCP 列表分组行为。 |
+| entry_2_1_330_easel_blocked_policy_startup_warning_removed | 核心能力 | 内置图表工具 easel 被企业策略排除时不再每次启动重复警告 | changelog-derived | 官方 changelog 2.1.330：MCP 允许/拒绝清单排除内置图表工具 easel 时，曾在每次启动报 “MCP server blocked by enterprise policy: easel”；修复为不再重复启动警告。边界：策略阻止状态提示行为，不收录策略服务内部。 |
+| entry_2_1_330_stats_activity_local_timezone_not_utc | 核心能力 | /stats 活动计数按本地时区而非 UTC 天统计 | changelog-derived | 官方 changelog 2.1.330：/stats 曾按 UTC 天而非本地时区统计新活动；修复时区统计口径。边界：用量统计时间口径，不收录统计持久化内部结构。 |
+| entry_2_1_330_ultrareview_shell_other_repository_folder | CI/自动化集成 | UltraReview 在 Shell 进入另一仓库后停止并标明两个文件夹 | changelog-derived | 官方 changelog 2.1.330：Shell 进入另一个仓库后，/ultrareview 曾失败或评审错误代码；修复为停止并同时命名两个文件夹。边界：评审工具目录边界行为，不收录评审代理内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13264,6 +13306,50 @@
 | self-hosted runner: kept clone objects/refs and commits protected after a temporary disk error | 集成 | self-hosted runner --repository-folder names session repository folder at capacity 1 | 官方 changelog 2.1.327 runner 克隆数据可靠性修复 |
 | subagent resumed by a sibling message follows the session's permission settings | 受边界约束 | Resumed subagent 可恢复子代理 | 官方 changelog 2.1.327 子代理恢复权限继承规则 |
 | self-hosted runner setup wizard warns that revoking a key stops sessions running under it | 受边界约束 | 自托管 Runner 恢复会话保留任务清单 | 官方 changelog 2.1.327 runner 凭证轮换运维边界提示 |
+| Remote Control 进程重启后本地 MCP 服务器沿用原会话 ID | 集成 | MCP 资源与工具调用 |  |
+| 任务 ID 复用、删除任务重现与 TaskGet 已完成任务阻塞列出修复 | 集成 | Task 任务清单工具组 |  |
+| Claude Desktop 后台任务报告后保留 needs-input 状态 | 集成 | 会话恢复 Resume/Continue |  |
+| 含多通配符的权限规则或 Hook 条件匹配长命令时不再冻结 | 受边界约束 | Hooks 生命周期钩子 |  |
+| 本地或 WebSocket MCP 服务器畸形回复不再挂起工具调用 | 集成 | MCP 资源与工具调用 |  |
+| 自定义 API 端点工具调用缺少名称时干净失败并继续会话 | 集成 | MCP 外部工具与上下文接入 |  |
+| @file#10-12 行范围提及只附加所选行而非整文件 | 集成 | 文件读取工具 Read |  |
+| Sandboxed Bash command start failure on full temp disk (2.1.331) | 受边界约束 | Shell 执行 Bash / PowerShell / Monitor |  |
+| 托管设置需要无法询问的审批时 plugin install / marketplace add 不再挂起 | 集成 | Skill / Plugin 检索与执行 |  |
+| 笔记本读取容忍 null 输出或无回溯错误输出 | 集成 | 文件编辑工具 Edit / Write / NotebookEdit |  |
+| 工作流代理回交报告后清理后台 Shell 与 MCP 服务器 | 委派 | 可复用技能工作流 |  |
+| 2.1.331 Short-terminal folder trust prompt: fewer rows and launch prompt keeps path visible | 受边界约束 | Skill / Plugin 检索与执行 |  |
+| 紧随上一会话启动的新会话不再等待模型列表；非 Git 仓库不再等待 Git | 暴露能力 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| 超长会话压缩后曾冻结数分钟的问题修复 | 集成 | 上下文压缩 Compact |  |
+| WebFetch 部分页面冻结会话或返回空结果的修复 | 集成 | WebFetch / WebSearch |  |
+| ExitWorktree 与退出对话框不再删除其他会话正在使用的工作树 | 受边界约束 | 文件编辑工具 Edit / Write / NotebookEdit |  |
+| 多个进程同时保存用户设置时改动不再丢失 | 受边界约束 | Skill / Plugin 检索与执行 |  |
+| --continue/--resume 在最后消息时间戳缺失或非法时不再打开空会话 | 集成 | 会话恢复 Resume/Continue |  |
+| MCP 工具输入 schema 被 API 拒绝时不再产生非法 JSON schema 回合与会话文件膨胀 | 集成 | MCP 资源与工具调用 |  |
+| 含大型忽略目录的慢仓库中 Bash 等待秒数且本会话后续无文件差异提示 | 集成 | Shell 执行 Bash / PowerShell / Monitor |  |
+| 审批命令或工具随后失败时，审批提示附带的文本与图片不再丢弃 | 受边界约束 | 文件读取工具 Read |  |
+| @-提及不再漏附 claude.ai 连接器与插件服务器的 MCP 资源 | 集成 | MCP 资源与工具调用 |  |
+| 子代理声明的 MCP 服务器在其他子代理或会话仍使用时不提前关闭 | 委派 | 可复用技能工作流 |  |
+| Claude in Chrome 短暂连接问题后不再卡在未连接状态 | 集成 | WebFetch / WebSearch |  |
+| Bedrock Mantle 未选模型启动时尊重固定 Opus 模型并不再调用不可用默认模型 | serves_backend_for | MCP 外部工具与上下文接入 |  |
+| 全屏模式计划到达时正在输入的剩余文本不再丢失 | 集成 | 会话分支 Branch / Fork |  |
+| 共享同一服务器 URL、名称不同的连接器不再被丢弃 | 集成 | WebFetch / WebSearch |  |
+| 并发运行多个 claude plugin 命令时已安装插件列表不再缺失 | 集成 | Skill / Plugin 检索与执行 |  |
+| 磁盘满时 ~/.claude.json 不完整备份不再挤占良好备份 | 受边界约束 | Skill / Plugin 检索与执行 |  |
+| Code Mode 读取数百文件且存在路径范围规则或 Read 拒绝规则时不再长停顿 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| Code Mode 中调用内置图表工具不再失败 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| Code Mode 自动模式下 Mod 在脚本加载技能后追加备注不再丢弃早期 thinking 并重写提示缓存 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| Code Mode 不再丢失脚本读过的文件（Esc 与 /compact 后恢复） | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| 被停止时刚结束的后台代理不再被等待 | 委派 | 可复用技能工作流 |  |
+| 后台会话批准计划后不再唤醒回此前权限模式 | 受边界约束 | 会话恢复 Resume/Continue |  |
+| Remote Control 移动端不再隐藏 Diff 与 PR 按钮或把停止会话显示为运行中 | 集成 | Remote Control 跨设备会话遥控 |  |
+| SessionStart Hook 写出的环境变量在 claude -p --continue 中不再丢失 | 集成 | Hooks 生命周期钩子 |  |
+| claude -p 输出到文件且磁盘满时打印错误并退出 1 | 受边界约束 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| 模型切换后系统提示不再保留上一模型指令 | serves_backend_for | MCP 外部工具与上下文接入 |  |
+| 语言服务器启动期间并发调用或编辑不再导致 LSP 工具调用与诊断失败 | 集成 | Grep 文件内容搜索工具 |  |
+| /mcp 不再把插件服务器列为内置；插件 MCP 与内置服务器分组展示 | 集成 | MCP 资源与工具调用 |  |
+| 内置图表工具 easel 被企业策略排除时不再每次启动重复警告 | 受边界约束 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
+| /stats 活动计数按本地时区而非 UTC 天统计 | 暴露能力 | 可复用技能工作流 |  |
+| UltraReview 在 Shell 进入另一仓库后停止并标明两个文件夹 | 集成 | /code-review 独立子代理评审（未见对话历史） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
