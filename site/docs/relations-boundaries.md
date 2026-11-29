@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4879** 个实例、**9732** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4882** 个实例、**9742** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2741,6 +2741,7 @@
 | doc_channels_preview_provider_auth_runtime_boundary | Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | official-public-docs-derived | Channels 处于 research preview：须经 claude.ai 登录或 Console API key 的 Anthropic 认证；Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 上不可用；Team 与 Enterprise 组织须管理员在组织层显式启用。每个频道以插件形式安装并自带凭证，预览内置 Telegram、Discord、iMessage，插件运行依赖 Bun。事件仅在会话打开期间到达；双向回复在终端只显示工具调用与发送确认，回复文本出现在对方平台。 |
 | doc_ghes_marketplace_credential_surface_boundary | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | official-public-docs-derived | GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。 |
 | doc_self_hosted_session_token_claims_reference | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | official-doc-derived | 官方 self-hosted identity 文档：身份从 ccr:* 命名空间与 act 链读取；扁平的 account_email、organization_uuid、account_uuid 声明是可能被移除的向后兼容重复项。用户创建会话的邮箱声明为可选；身份判断应以 act.sub 或 ccr:account_id 为准，而不是邮箱。组织服务身份创建的会话在 act.sub 携带 agent: 主体，并省略 act.email、ccr:account_id、account_email 与 account_uuid。相关令牌声明包括 iss、sub、aud、exp、iat、jti、ccr:role、ccr:session_id、ccr:pool_id、ccr:org_id、ccr:account_id 与 act；未识别声明应忽略。 |
+| doc_hipaa_local_session_data_offboarding_boundary | HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility | official-public-docs-derived | Official HIPAA setup documentation: local-mode Claude Code and Cowork store session data on each developer's computer; securing and deleting that data is the organization's responsibility. Local data spans Claude Code project transcripts and auto memory, Desktop Code tab transcript and data-folder storage, and Cowork local-mode data. The documented purge command removes project transcripts, auto memory, tasks/, debug/, file-history/, history.jsonl and project entries in ~/.claude.json; removing a seat or account deletes nothing on the computer, and /logout does not delete session data, so device-management wiping is the documented offboarding path. This entry records the local data lifecycle boundary only; it does not expand BAA coverage or describe model-service retention. |
 
 ## 模型与托管服务
 
@@ -14203,6 +14204,16 @@
 | class:Capability | 归类为 | Claude Platform on AWS 团队部署显式钉选模型 ID | 模型版本钉选是部署能力 |
 | Claude Platform on AWS 团队部署显式钉选模型 ID | 集成 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | 钉选规则作用于 Claude Platform on AWS 部署 |
 | Claude Platform on AWS 团队部署显式钉选模型 ID | 依赖 | 模型别名与自定义 /model 选择器环境变量 | 依赖模型别名与选择器环境变量配置 |
+| class:PermissionBoundary | 归类为 | Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | 归类为权限边界 |
+| Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | 集成 | Approvals observe mode previews policy decisions; reviews and classifier runs are billed | 计费观察模式与支出限额边界对照 |
+| Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | 依赖 | Review skips when Code Review limit, organization limit, credits balance, or one-review cost remains insufficient | 限额触发后的跳过条件与限额口径互补 |
+| `.claude/approvals.yml` 审批策略文件 | 受边界约束 | Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | 策略文件启动的模型运行受支出限额范围约束 |
+| class:PermissionBoundary | 归类为 | Approvals disable scopes: repository policy-file removal, GitHub org/repo Owner setting, whole-organization global block | 归类为权限边界 |
+| Approvals disable scopes: repository policy-file removal, GitHub org/repo Owner setting, whole-organization global block | 集成 | Approvals policy-file merge access turns policy on; Organization Owner can turn it off | 关闭范围是 Owner 关闭边界的细分说明 |
+| `.claude/approvals.yml` 审批策略文件 | 受边界约束 | Approvals disable scopes: repository policy-file removal, GitHub org/repo Owner setting, whole-organization global block | 策略文件的关闭路径受仓库、组织与全局范围约束 |
+| class:SecurityBoundary | 归类为 | HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility | 归类为安全边界 |
+| HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility | 受边界约束 | HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界 | 本地数据生命周期边界依附于既有 HIPAA/BAA 覆盖边界 |
+| HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility | 集成 | 会话清理：claude purge / claude rm | 本地会话数据清理命令与 HIPAA 本地数据生命周期衔接 |
 
 ## 边界规则
 

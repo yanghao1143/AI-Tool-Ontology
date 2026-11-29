@@ -2443,22 +2443,6 @@ cc:doc_approvals_github_rules_interaction a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_claude_approvals_check ;
     cc:source "https://code.claude.com/docs/en/approvals-github-rules" .
 
-cc:doc_approvals_observe_mode_policy_preview_and_billing a cc:CIIntegration ;
-    rdfs:label "Approvals observe mode previews policy decisions; reviews and classifier runs are billed" ;
-    rdfs:comment "策略先以 observe 模式启动，Claude Approvals 检查展示策略将会如何决定；观察模式下的审查与分类器运行同样计入计费。" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_approvals_policy_size_count_and_pr_limits ;
-    cc:source "https://code.claude.com/docs/en/approvals" .
-
-cc:doc_approvals_policy_merge_access_and_owner_disable_boundary a cc:PermissionBoundary ;
-    rdfs:label "Approvals policy-file merge access turns policy on; Organization Owner can turn it off" ;
-    rdfs:comment "满足前置条件后，能把策略文件合入默认分支的人可开启 Approvals；Claude 组织 Owner 可关闭 Approvals。" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:review_comment_command_gate ;
-    cc:source "https://code.claude.com/docs/en/approvals" .
-
 cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries a cc:CIIntegration ;
     rdfs:label "Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions" ;
     rdfs:comment "Approvals 作为 Claude Ship 的一部分，面向 Team 与 Enterprise 组织公开测试；启用 Zero Data Retention、HIPAA 配置、CMEK 时不可用，FERPA 或 Access Transparency 设置下不能启动。" ;
@@ -3311,12 +3295,16 @@ cc:doc_claude_approvals_policy_file a cc:RepositoryArtifact ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_topic "doc_claude_approvals_policy_file" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
+    cc:note_constrained_by "",
+        "策略文件启动的模型运行受支出限额范围约束",
+        "策略文件的关闭路径受仓库、组织与全局范围约束" ;
     cc:note_depends_on "" ;
     cc:note_exposes "" ;
     cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_approvals_people_list_bot_machine_user_boundary,
-        cc:doc_approvals_policy_size_count_and_pr_limits ;
+    cc:rel_constrained_by cc:doc_approvals_disable_scope_boundary,
+        cc:doc_approvals_people_list_bot_machine_user_boundary,
+        cc:doc_approvals_policy_size_count_and_pr_limits,
+        cc:doc_approvals_policy_spend_limit_boundary ;
     cc:rel_depends_on cc:doc_approvals_author_seat_exclusion_rule,
         cc:doc_claude_approvals_check ;
     cc:rel_exposes cc:doc_approvals_rule_files_added,
@@ -4617,6 +4605,19 @@ cc:doc_headless_system_init_event_session_metadata a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:sdk_stream_response ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
+
+cc:doc_hipaa_local_session_data_offboarding_boundary a cc:SecurityBoundary ;
+    rdfs:label "HIPAA local-mode session data: Code/Cowork local storage, purge lifecycle and developer offboarding responsibility" ;
+    rdfs:comment "Official HIPAA setup documentation: local-mode Claude Code and Cowork store session data on each developer's computer; securing and deleting that data is the organization's responsibility. Local data spans Claude Code project transcripts and auto memory, Desktop Code tab transcript and data-folder storage, and Cowork local-mode data. The documented purge command removes project transcripts, auto memory, tasks/, debug/, file-history/, history.jsonl and project entries in ~/.claude.json; removing a seat or account deletes nothing on the computer, and /logout does not delete session data, so device-management wiping is the documented offboarding path. This entry records the local data lifecycle boundary only; it does not expand BAA coverage or describe model-service retention." ;
+    cc:attribute_concept "hipaa-local-session-data-offboarding" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "hipaa-setup" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "本地数据生命周期边界依附于既有 HIPAA/BAA 覆盖边界" ;
+    cc:note_integrates_with "本地会话数据清理命令与 HIPAA 本地数据生命周期衔接" ;
+    cc:rel_constrained_by cc:doc_legal_hipaa_baa_configuration ;
+    cc:rel_integrates_with cc:session_purge ;
+    cc:source "https://code.claude.com/docs/en/hipaa-setup" .
 
 cc:doc_hook_agent_based a cc:HookEvent ;
     rdfs:label "Agent-based Hook（type: agent）：派生子代理多轮核查后返回 ok 决策" ;
@@ -29832,15 +29833,6 @@ cc:review_severity_preexisting a cc:Capability ;
     cc:rel_integrates_with cc:ci_review_levels ;
     cc:source "https://code.claude.com/docs/en/code-review-pull-requests" .
 
-cc:review_spend_limit_skip_conditions a cc:PermissionBoundary ;
-    rdfs:label "Review skips when Code Review limit, organization limit, credits balance, or one-review cost remains insufficient" ;
-    rdfs:comment "Official costs documentation: Code Review skips reviews when the Code Review monthly spend limit, the organization overall monthly usage-credit spend limit, or the usage-credit balance runs out; it also skips when what remains is less than the expected cost of one review." ;
-    cc:attribute_skip_conditions "['Code Review spend limit', 'organization spend limit', 'usage credits balance', 'remaining balance below one expected review cost']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_analytics_team_enterprise_dashboard ;
-    cc:source "https://code.claude.com/docs/en/code-review-costs" .
-
 cc:review_third_party_provider_requires_claude_org a cc:ModelService ;
     rdfs:label "Bedrock, Agent Platform, or Foundry use still requires a Claude organization on an eligible plan" ;
     rdfs:comment "Official availability documentation: developers may use Claude Code through Amazon Bedrock, Google Cloud Agent Platform, or Microsoft Foundry, but the organization still needs a Claude organization on one of the eligible plans." ;
@@ -34234,6 +34226,17 @@ cc:doc_approvals_diff_same_intent_answer a cc:CIIntegration ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-classifiers.md" .
 
+cc:doc_approvals_disable_scope_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals disable scopes: repository policy-file removal, GitHub org/repo Owner setting, whole-organization global block" ;
+    rdfs:comment "Official Approvals setup documentation: turn-off scopes are a repository without an Owner, where every policy file must be removed from the default branch; a GitHub organization or repository whose Edit dialog shows Claude Approvals, where an Owner turns off Claude Approvals in Organization settings > Claude Ship; and the whole Claude organization, where an Owner uses Block globally on the Approve row and can reverse it with Allow policy files. The documented order handles stale GitHub approvals and stops requiring the Claude Approvals check before suspending or uninstalling the GitHub App or unlinking the organization; otherwise a required check can block merges." ;
+    cc:attribute_concept "approvals-disable-scope" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "approvals-setup" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "关闭范围是 Owner 关闭边界的细分说明" ;
+    cc:rel_integrates_with cc:doc_approvals_policy_merge_access_and_owner_disable_boundary ;
+    cc:source "https://code.claude.com/docs/en/approvals-setup" .
+
 cc:doc_approvals_earlier_approval_reuse_after_push a cc:CIIntegration ;
     rdfs:label "Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers" ;
     rdfs:comment "After a push, an earlier approval that GitHub has not dismissed can continue to count only when the diff text stays identical. When the diff text changes, earlier approvals normally stop counting; policy reuse can preserve people's approvals and classifier answers under its declared conditions. Approvals normally asks GitHub to dismiss Claude's own approval on a push and reapprove only when the check passes again." ;
@@ -34249,11 +34252,40 @@ cc:doc_approvals_finding_severity_classifier_input a cc:CIIntegration ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
+cc:doc_approvals_observe_mode_policy_preview_and_billing a cc:CIIntegration ;
+    rdfs:label "Approvals observe mode previews policy decisions; reviews and classifier runs are billed" ;
+    rdfs:comment "策略先以 observe 模式启动，Claude Approvals 检查展示策略将会如何决定；观察模式下的审查与分类器运行同样计入计费。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_approvals_policy_size_count_and_pr_limits ;
+    cc:source "https://code.claude.com/docs/en/approvals" .
+
 cc:doc_approvals_people_list_bot_machine_user_boundary a cc:PermissionBoundary ;
     rdfs:label "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count" ;
     rdfs:comment "A people list names accounts admitted to seats or findings. Only repository write-access accounts count; humans includes people and script/agent-driven machine users, but the Claude cloud-commit account does not; bots cover bots and GitHub Apps. A bot fills a seat only in an admitting list on a bot-opened pull request whose latest commit it pushed. Teams, logins, bot: accounts, pr/authors, pr/opened_by and ! exclusions have their own documented matching rules." ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_policy_merge_access_and_owner_disable_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals policy-file merge access turns policy on; Organization Owner can turn it off" ;
+    rdfs:comment "满足前置条件后，能把策略文件合入默认分支的人可开启 Approvals；Claude 组织 Owner 可关闭 Approvals。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:review_comment_command_gate ;
+    cc:source "https://code.claude.com/docs/en/approvals" .
+
+cc:doc_approvals_policy_spend_limit_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs" ;
+    rdfs:comment "Official Approvals setup documentation: a policy's model runs bill organization usage credits, and observe mode is billed. Owner-controlled spend caps are set in Organization settings > Usage: the organization-wide usage-credit limit covers Approvals; the Code Review row limits policy reviews together with other Code Review reviews; the Approvals row limits classifier runs. This entry records billing and spend-control scope only; it does not authorize policy runs, rank models, or infer server-side quota implementation." ;
+    cc:attribute_concept "approvals-policy-spend-limit" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "approvals-setup" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "限额触发后的跳过条件与限额口径互补" ;
+    cc:note_integrates_with "计费观察模式与支出限额边界对照" ;
+    cc:rel_depends_on cc:review_spend_limit_skip_conditions ;
+    cc:rel_integrates_with cc:doc_approvals_observe_mode_policy_preview_and_billing ;
+    cc:source "https://code.claude.com/docs/en/approvals-setup" .
 
 cc:doc_approvals_rule_files_added a cc:PermissionBoundary ;
     rdfs:label "Approvals rule/files_added: added files counted among this rule's path matches" ;
@@ -35174,20 +35206,6 @@ cc:doc_legal_customer_offering_unmodified_binary_enduser_credential_boundary a c
     rdfs:comment "Official legal-and-compliance documentation: offering Claude Code inside a product or hosted sandbox requires the Commercial Terms. The binary must be installed and run as published; customers may not remove, disable, or restrict built-in authentication. Each end user must authenticate with their own Anthropic API key, subscription credential, or supported third-party inference credential; usage cannot be paid for, resold, or intermediated on the end user's behalf." ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/legal-and-compliance.md" .
-
-cc:doc_legal_hipaa_baa_configuration a cc:SecurityBoundary ;
-    rdfs:label "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界" ;
-    rdfs:comment "组织与 Anthropic 签署 BAA 且启用 HIPAA 后，Claude Code CLI 或 Claude Desktop Code 标签页在本地模式下适用 HIPAA 配置；云会话、Remote Control、移动端及第三方云提供商或网关路由不在该覆盖范围内。" ;
-    cc:attribute_agreement "Business Associate Agreement" ;
-    cc:attribute_area "compliance-healthcare" ;
-    cc:attribute_covered_modes "['CLI local', 'Desktop Code local']" ;
-    cc:attribute_excluded_routes "['cloud session', 'Remote Control', 'mobile app', 'third-party cloud provider', 'gateway']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:claude_code_cli ;
-    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
 
 cc:doc_legal_security_vulnerability_reporting_hackerone_boundary a cc:SecurityBoundary ;
     rdfs:label "Anthropic security vulnerabilities are reported through the official HackerOne program; this records the reporting channel, not internal vulnerability details" ;
@@ -40817,6 +40835,15 @@ cc:review_org_wide_coverage_eligibility a cc:CIIntegration ;
     cc:rel_constrained_by cc:ci_code_review_service ;
     cc:source "https://code.claude.com/docs/en/code-review-setup" .
 
+cc:review_spend_limit_skip_conditions a cc:PermissionBoundary ;
+    rdfs:label "Review skips when Code Review limit, organization limit, credits balance, or one-review cost remains insufficient" ;
+    rdfs:comment "Official costs documentation: Code Review skips reviews when the Code Review monthly spend limit, the organization overall monthly usage-credit spend limit, or the usage-credit balance runs out; it also skips when what remains is less than the expected cost of one review." ;
+    cc:attribute_skip_conditions "['Code Review spend limit', 'organization spend limit', 'usage credits balance', 'remaining balance below one expected review cost']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_analytics_team_enterprise_dashboard ;
+    cc:source "https://code.claude.com/docs/en/code-review-costs" .
+
 cc:sa_plan a cc:Capability ;
     rdfs:label "Plan 计划研究子代理" ;
     rdfs:comment "计划模式下收集上下文的只读研究代理；探索输出留在独立上下文，主会话保持只读" ;
@@ -42479,6 +42506,20 @@ cc:doc_http_hook_endpoint a cc:HookEvent ;
         cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:doc_legal_hipaa_baa_configuration a cc:SecurityBoundary ;
+    rdfs:label "HIPAA 配置：BAA 覆盖的 Claude Code CLI / Desktop Code 本地模式边界" ;
+    rdfs:comment "组织与 Anthropic 签署 BAA 且启用 HIPAA 后，Claude Code CLI 或 Claude Desktop Code 标签页在本地模式下适用 HIPAA 配置；云会话、Remote Control、移动端及第三方云提供商或网关路由不在该覆盖范围内。" ;
+    cc:attribute_agreement "Business Associate Agreement" ;
+    cc:attribute_area "compliance-healthcare" ;
+    cc:attribute_covered_modes "['CLI local', 'Desktop Code local']" ;
+    cc:attribute_excluded_routes "['cloud session', 'Remote Control', 'mobile app', 'third-party cloud provider', 'gateway']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/legal-and-compliance" .
+
 cc:doc_llm_gateway_provider_key_server_side_developer_credentials a cc:SecurityBoundary ;
     rdfs:label "Other LLM gateway: provider key stays server-side; developers hold gateway credentials; usage attribution and cost controls centralized" ;
     rdfs:comment "其他 LLM 网关公开边界：提供方密钥留在服务端，开发者持网关凭证；用量按开发者或团队归属，并可集中预算与速率限制；不把网关等同官方 Claude 模型服务。" ;
@@ -43751,13 +43792,6 @@ cc:session_openai_previous_response_id a cc:Session ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/sessions/" .
 
-cc:session_purge a cc:Session ;
-    rdfs:label "会话清理：claude purge / claude rm" ;
-    rdfs:comment "purge 提前删除项目 transcript 与状态；rm 删后台会话后 transcript 仍留盘，可 --resume 找回" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_transcript_storage .
-
 cc:session_resume_restorable_scheduled_tasks a cc:Session ;
     rdfs:label "恢复时还原未到期会话定时任务；后台 Bash/Monitor 任务不还原" ;
     rdfs:comment "官方 Sessions 文档：会话作用域、尚未到期的定时任务在恢复会话时还原；后台 Bash 命令与 Monitor 后台任务不在恢复范围内。边界：记录可恢复与不可恢复对象，不推断后台任务内部队列状态。" ;
@@ -44834,6 +44868,13 @@ cc:sdk_external_tools_mcp a cc:AgentSDK ;
         cc:mcp_protocol ;
     cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
         cc:doc_sdk_custom_tool_annotation_and_access_policy .
+
+cc:session_purge a cc:Session ;
+    rdfs:label "会话清理：claude purge / claude rm" ;
+    rdfs:comment "purge 提前删除项目 transcript 与状态；rm 删后台会话后 transcript 仍留盘，可 --resume 找回" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:session_transcript_storage .
 
 cc:session_script_export a cc:Session ;
     rdfs:label "脚本结构化会话接口（JSON / transcript 路径 / 事件流）" ;
@@ -49544,9 +49585,11 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_agent_view_configuration_flag_propagation_boundary,
         cc:doc_agent_view_fork_unforkable_launch_flag_boundary,
         cc:doc_approvals_author_seat_exclusion_rule,
+        cc:doc_approvals_disable_scope_boundary,
         cc:doc_approvals_github_rules_interaction,
         cc:doc_approvals_people_list_bot_machine_user_boundary,
         cc:doc_approvals_policy_merge_access_and_owner_disable_boundary,
+        cc:doc_approvals_policy_spend_limit_boundary,
         cc:doc_approvals_rule_files_added,
         cc:doc_approvals_rule_files_changed,
         cc:doc_approvals_rule_files_removed,
@@ -50240,6 +50283,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_gateway_provider_credential_shared_org,
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_ghes_marketplace_credential_surface_boundary,
+        cc:doc_hipaa_local_session_data_offboarding_boundary,
         cc:doc_hook_command_runs_full_user_permissions_disclaimer,
         cc:doc_hook_disable_all_hooks_managed_hierarchy,
         cc:doc_jetbrains_ide_mcp_server_transport_auth,
