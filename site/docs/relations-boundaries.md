@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4796** 个实例、**9565** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4798** 个实例、**9570** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2704,6 +2704,7 @@
 | doc_rc_trusted_devices_manage_enrolled | Manage enrolled devices：受信设备登记管理 | official-public-documentation-entry | 官方 Remote Control 文档：组织或用户侧可查看与管理已登记的受信设备；该条目只记录管理操作边界，不收录设备令牌、设备指纹或登记清单明细。 |
 | doc_computer_use_stop_any_time | Stop at any time：computer-use 可随时停止 | official-public-documentation-entry | 官方 computer-use 文档：computer-use 会话可在任意时刻停止；停止边界与 Esc 快捷键行为、权限审批边界分开记录。 |
 | doc_computer_use_safety_trust_boundary | Safety and the trust boundary：computer-use 安全与信任边界 | official-public-documentation-entry | 官方 computer-use 文档安全小节：记录 computer-use 在应用控制、可见屏幕与权限审批上的信任边界；安全规则更新、应用分类控制级别与辅助功能/屏幕录制权限由既有条目分别覆盖。 |
+| doc_data_provider_default_telemetry_matrix | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | official-doc-derived | 官方数据使用文档的提供商默认口径：Claude API 默认开启用量指标；错误报告仅在 Pro/Max/Ultra 登录、v2.1.198+、直连 Claude API 且无 ZDR/HIPAA 协议时开启；/feedback 报告默认开启。Google Cloud Agent Platform、Amazon Bedrock、Microsoft Foundry 与 Claude Platform on AWS 默认关闭上述三项，需对应 USE_VERTEX / USE_BEDROCK / USE_FOUNDRY / USE_ANTHROPIC_AWS 开关。会话质量调查与 WebFetch 域名安全检查不受提供商影响，在各提供商下均运行；Claude apps 网关凭证在 Anthropic 侧关闭用量分析、错误报告与调查评分。 |
 
 ## 模型与托管服务
 
@@ -4081,6 +4082,7 @@
 | surface_antigravity_cli | Antigravity CLI (`agy` TUI terminal client) | official-product-surface-entry | Antigravity CLI 是键盘优先的终端用户界面（TUI）表面，命令为 `agy`；在本地 shell、远程云环境与 SSH 会话中运行同一套代理工作流，支持并行子代理管理、提示词快捷键与自定义键位；提供交互模式与非交互 print/headless 模式。 |
 | surface_antigravity_ide | Antigravity IDE (standalone AI-powered developer environment) | official-product-surface-entry | Antigravity IDE 是全功能 AI 驱动开发环境，内置紧密集成的编码代理、深度上下文感知，并接入 MCP 与技能；除独立 IDE 外，Antigravity 还提供 VS Code、JetBrains、Android Studio、Visual Studio、Zed、Xcode、Eclipse 等编辑器扩展表面。 |
 | doc_computer_use_desktop_app_difference | Differences from the Desktop app：computer-use 与桌面应用形态差异 | official-public-documentation-entry | 官方 computer-use 文档：区分 CLI 内 computer-use 能力与 Claude Code Desktop 应用；两者在运行形态、界面入口和可用功能上不同，具体差异以官方文档为准，不推断等价关系。 |
+| doc_deep_link_vscode_editor_tab_handler | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window | official-doc-derived | 官方深链文档：VS Code 扩展自行注册 `vscode://anthropic.claude-code/open` 自定义 URL 处理程序；点击链接打开 Claude Code 编辑器标签页，而不是终端窗口。它与终端形态的 `claude-cli://` 方案并存，是不同的接入表面；具体参数以 VS Code 标签页启动文档为准。 |
 
 ## Tool
 
@@ -13971,6 +13973,11 @@
 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | Claude Model / Managed Model Channel | pinned tier model picker row display description |
 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | modelPicker 模型选择器列表与替换标志 | pinned tier model supported capabilities list |
 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | Claude Model / Managed Model Channel | pinned tier model supported capabilities list |
+| class:Surface | 归类为 | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window |  |
+| VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window | 集成 | claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter | official-public-docs |
+| class:SecurityBoundary | 归类为 | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider |  |
+| Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | 集成 | Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded | official-public-docs |
+| Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | 受边界约束 | Data retention: Consumer allowed/declined periods, Commercial standard 30 days, ZDR eligibility and local plaintext transcript cleanup | official-public-docs |
 
 ## 边界规则
 

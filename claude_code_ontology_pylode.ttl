@@ -3741,16 +3741,17 @@ cc:doc_data_error_reporting_eligibility_boundary a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_data_third_party_provider_feedback_local_archive_boundary ;
     cc:source "https://code.claude.com/docs/en/data-usage.md" .
 
-cc:doc_data_retention_consumer_commercial_local_transcript_boundary a cc:SecurityBoundary ;
-    rdfs:label "Data retention: Consumer allowed/declined periods, Commercial standard 30 days, ZDR eligibility and local plaintext transcript cleanup" ;
-    rdfs:comment "官方数据保留文档：允许模型改进的消费者保留 5 年；不允许的消费者保留 30 天。商业 Team、Enterprise、API 标准保留 30 天；符合资格的企业组织可启用 ZDR。客户端默认在 ~/.claude/projects/ 明文保存会话 transcript 以恢复会话，默认 30 天，周期由 cleanupPeriodDays 调整；Desktop 或 Cowork 启动或最近继续的 transcript 默认豁免该限制。" ;
-    cc:attribute_cleanup_setting "cleanupPeriodDays" ;
-    cc:attribute_local_retention_days_default "30" ;
-    cc:attribute_local_transcript_path "~/.claude/projects/" ;
+cc:doc_data_provider_default_telemetry_matrix a cc:SecurityBoundary ;
+    rdfs:label "Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider" ;
+    rdfs:comment "官方数据使用文档的提供商默认口径：Claude API 默认开启用量指标；错误报告仅在 Pro/Max/Ultra 登录、v2.1.198+、直连 Claude API 且无 ZDR/HIPAA 协议时开启；/feedback 报告默认开启。Google Cloud Agent Platform、Amazon Bedrock、Microsoft Foundry 与 Claude Platform on AWS 默认关闭上述三项，需对应 USE_VERTEX / USE_BEDROCK / USE_FOUNDRY / USE_ANTHROPIC_AWS 开关。会话质量调查与 WebFetch 域名安全检查不受提供商影响，在各提供商下均运行；Claude apps 网关凭证在 Anthropic 侧关闭用量分析、错误报告与调查评分。" ;
+    cc:attribute_error_reporting_default "Pro/Max/Ultra, v2.1.198+, direct API, no ZDR/HIPAA; other providers off" ;
+    cc:attribute_feedback_report_default "Claude API on; third-party providers off" ;
+    cc:attribute_metrics_default "Claude API on; Vertex/Bedrock/Foundry/AWS off unless USE_* flag" ;
+    cc:attribute_survey_and_preflight "run regardless of provider" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_session_delete_data ;
+    cc:note_constrained_by "official-public-docs" ;
+    cc:note_integrates_with "official-public-docs" ;
+    cc:rel_constrained_by cc:doc_data_retention_consumer_commercial_local_transcript_boundary ;
     cc:rel_integrates_with cc:doc_data_metrics_exclude_code_prompts_paths ;
     cc:source "https://code.claude.com/docs/en/data-usage.md" .
 
@@ -3764,17 +3765,6 @@ cc:doc_data_training_policy_consumer_commercial_optin_boundary a cc:SecurityBoun
         cc:doc_session_delete_data ;
     cc:source "https://code.claude.com/docs/en/data-usage.md" .
 
-cc:doc_deep_link_open_parameters_prompt_inert_until_enter a cc:Surface ;
-    rdfs:label "claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter" ;
-    rdfs:comment "官方深链文档：`claude-cli://open` 可带 q 预填提示（URL 编码、最多 5000 字符）、cwd 绝对路径或 repo 的 GitHub owner/name slug；同时传 cwd 与 repo 时 cwd 优先。链接只选择目录并填充提示，在用户阅读并按 Enter 前不会把任何内容发给模型；不可信页面链接的提示仍保持惰性。" ;
-    cc:attribute_cwd_precedence "True" ;
-    cc:attribute_q_max_characters "5000" ;
-    cc:attribute_scheme "claude-cli://open" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:setting_deep_link_registration_disabled ;
-    cc:source "https://code.claude.com/docs/en/deep-links.md" .
-
 cc:doc_deep_link_os_handler_registration_platform_terminal a cc:SecurityBoundary ;
     rdfs:label "Deep link OS handler registers after interactive session or trusted agent-view launch; user-level platform locations and terminal selection" ;
     rdfs:comment "官方深链文档：macOS、Linux、Windows 上，只有在交互式 claude 会话发送消息、或在受信任目录以 agent view 启动后才注册 `claude-cli://` 处理程序。注册写入用户级位置；启动后由检测到的终端模拟器承载。disableDeepLinkRegistration 只覆盖 claude-cli:// 链接，不删除已注册处理程序。" ;
@@ -3783,6 +3773,17 @@ cc:doc_deep_link_os_handler_registration_platform_terminal a cc:SecurityBoundary
     cc:licenseStatus "official-doc-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:setting_deep_link_registration_disabled ;
+    cc:source "https://code.claude.com/docs/en/deep-links.md" .
+
+cc:doc_deep_link_vscode_editor_tab_handler a cc:Surface ;
+    rdfs:label "VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window" ;
+    rdfs:comment "官方深链文档：VS Code 扩展自行注册 `vscode://anthropic.claude-code/open` 自定义 URL 处理程序；点击链接打开 Claude Code 编辑器标签页，而不是终端窗口。它与终端形态的 `claude-cli://` 方案并存，是不同的接入表面；具体参数以 VS Code 标签页启动文档为准。" ;
+    cc:attribute_distinct_from "claude-cli:// terminal scheme" ;
+    cc:attribute_opens "editor_tab" ;
+    cc:attribute_scheme "vscode://anthropic.claude-code/open" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official-public-docs" ;
+    cc:rel_integrates_with cc:doc_deep_link_open_parameters_prompt_inert_until_enter ;
     cc:source "https://code.claude.com/docs/en/deep-links.md" .
 
 cc:doc_deployment_container_proxy_socket_network_none_allowlist a cc:Channel ;
@@ -34110,16 +34111,23 @@ cc:doc_data_feedback_bug_share_transcript_five_year_retention a cc:SecurityBound
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/data-usage.md" .
 
-cc:doc_data_metrics_exclude_code_prompts_paths a cc:SecurityBoundary ;
-    rdfs:label "Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded" ;
-    rdfs:comment "Official data-usage documentation: usage metrics are operational reliability and usage-pattern signals sent over TLS. Metrics do not include source code, user prompts, or file paths; this boundary separates aggregate metrics from feedback transcripts and error reports." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/data-usage.md" .
-
 cc:doc_data_partner_program_org_admin_firstparty_only a cc:SecurityBoundary ;
     rdfs:label "Development Partner Program: explicit org-admin opt-in; first-party API only, Bedrock and Agent Platform excluded" ;
     rdfs:comment "Official data-usage documentation: an organization admin expressly opts an organization into Development Partner Program materials. The program applies only to Anthropic first-party API; Amazon Bedrock and Google Cloud Agent Platform users are excluded from this program." ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/data-usage.md" .
+
+cc:doc_data_retention_consumer_commercial_local_transcript_boundary a cc:SecurityBoundary ;
+    rdfs:label "Data retention: Consumer allowed/declined periods, Commercial standard 30 days, ZDR eligibility and local plaintext transcript cleanup" ;
+    rdfs:comment "官方数据保留文档：允许模型改进的消费者保留 5 年；不允许的消费者保留 30 天。商业 Team、Enterprise、API 标准保留 30 天；符合资格的企业组织可启用 ZDR。客户端默认在 ~/.claude/projects/ 明文保存会话 transcript 以恢复会话，默认 30 天，周期由 cleanupPeriodDays 调整；Desktop 或 Cowork 启动或最近继续的 transcript 默认豁免该限制。" ;
+    cc:attribute_cleanup_setting "cleanupPeriodDays" ;
+    cc:attribute_local_retention_days_default "30" ;
+    cc:attribute_local_transcript_path "~/.claude/projects/" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_session_delete_data ;
+    cc:rel_integrates_with cc:doc_data_metrics_exclude_code_prompts_paths ;
     cc:source "https://code.claude.com/docs/en/data-usage.md" .
 
 cc:doc_data_third_party_provider_feedback_local_archive_boundary a cc:SecurityBoundary ;
@@ -34139,6 +34147,17 @@ cc:doc_debug_context_command_context_window_breakdown a cc:Capability ;
     rdfs:comment "Official debug-your-configuration documentation: /context shows everything occupying the current session context, split by system prompt, system tools, MCP tools, custom subagents with source, memory files, skills, and conversation messages. In fullscreen mode use /context all to expand the per-item breakdown. Missing files can be checked against memory-file loading rules." ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/debug-your-config.md" .
+
+cc:doc_deep_link_open_parameters_prompt_inert_until_enter a cc:Surface ;
+    rdfs:label "claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter" ;
+    rdfs:comment "官方深链文档：`claude-cli://open` 可带 q 预填提示（URL 编码、最多 5000 字符）、cwd 绝对路径或 repo 的 GitHub owner/name slug；同时传 cwd 与 repo 时 cwd 优先。链接只选择目录并填充提示，在用户阅读并按 Enter 前不会把任何内容发给模型；不可信页面链接的提示仍保持惰性。" ;
+    cc:attribute_cwd_precedence "True" ;
+    cc:attribute_q_max_characters "5000" ;
+    cc:attribute_scheme "claude-cli://open" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:setting_deep_link_registration_disabled ;
+    cc:source "https://code.claude.com/docs/en/deep-links.md" .
 
 cc:doc_delegate_context_direction_not_dictated_steps a cc:Capability ;
     rdfs:label "Delegation guidance: provide context and direction, do not dictate file-by-file steps" ;
@@ -41560,6 +41579,12 @@ cc:doc_context_window_compaction_survivors a cc:MemoryContext ;
     cc:rel_integrates_with cc:mem_compaction_reinject ;
     cc:source "https://code.claude.com/docs/en/context-window.md" .
 
+cc:doc_data_metrics_exclude_code_prompts_paths a cc:SecurityBoundary ;
+    rdfs:label "Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded" ;
+    rdfs:comment "Official data-usage documentation: usage metrics are operational reliability and usage-pattern signals sent over TLS. Metrics do not include source code, user prompts, or file paths; this boundary separates aggregate metrics from feedback transcripts and error reports." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/data-usage.md" .
+
 cc:doc_deployment_claude_for_teams a cc:Product ;
     rdfs:label "Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings" ;
     rdfs:comment "Official deployment option: Claude for Teams is self-service and targets smaller teams that start quickly. Members share one subscription for Claude Code and Claude on the web, centralized billing and no infrastructure setup; the option includes collaboration features, admin tools, SSO, billing management and server-managed settings for organization-wide Claude Code configuration. This records the public product deployment boundary; it does not expose internal account provisioning, billing internals or SSO implementation." ;
@@ -47989,6 +48014,7 @@ cc:Surface a owl:Class ;
         cc:doc_claude_code_interface_list,
         cc:doc_computer_use_desktop_app_difference,
         cc:doc_deep_link_open_parameters_prompt_inert_until_enter,
+        cc:doc_deep_link_vscode_editor_tab_handler,
         cc:doc_desktop_app_quickstart,
         cc:doc_desktop_code_tab_surface,
         cc:doc_jetbrains_diff_viewer_setting,
@@ -49200,6 +49226,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_data_host_managed_provider_metrics_default_boundary,
         cc:doc_data_metrics_exclude_code_prompts_paths,
         cc:doc_data_partner_program_org_admin_firstparty_only,
+        cc:doc_data_provider_default_telemetry_matrix,
         cc:doc_data_retention_consumer_commercial_local_transcript_boundary,
         cc:doc_data_third_party_provider_feedback_local_archive_boundary,
         cc:doc_data_training_policy_consumer_commercial_optin_boundary,

@@ -4817,6 +4817,8 @@
 | env_tier_picker_model_name | 核心能力 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：为 Haiku / Opus / Sonnet / Fable 四个内置档位的固定模型行设置选择器显示名称；未设置时，若 Claude Code 识别到固定模型 ID 则显示模型名，否则显示固定 ID。 |
 | env_tier_picker_model_description | 核心能力 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：设置四个内置档位固定模型行在选择器中的显示描述；未设置时回退为以 Custom Haiku model 等开头的默认描述。 |
 | env_tier_picker_model_capabilities | 核心能力 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | official-public-documentation-entry | 官方 env-vars 文档 Model configuration 小节：以逗号分隔列出固定模型支持的能力（例如 effort、thinking）；该清单描述模型档位能力，与 availableModels 白名单、自定义模型选项的描述字段分开标注。 |
+| doc_deep_link_vscode_editor_tab_handler | Surface | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window | official-doc-derived | 官方深链文档：VS Code 扩展自行注册 `vscode://anthropic.claude-code/open` 自定义 URL 处理程序；点击链接打开 Claude Code 编辑器标签页，而不是终端窗口。它与终端形态的 `claude-cli://` 方案并存，是不同的接入表面；具体参数以 VS Code 标签页启动文档为准。 |
+| doc_data_provider_default_telemetry_matrix | 安全与许可边界 | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | official-doc-derived | 官方数据使用文档的提供商默认口径：Claude API 默认开启用量指标；错误报告仅在 Pro/Max/Ultra 登录、v2.1.198+、直连 Claude API 且无 ZDR/HIPAA 协议时开启；/feedback 报告默认开启。Google Cloud Agent Platform、Amazon Bedrock、Microsoft Foundry 与 Claude Platform on AWS 默认关闭上述三项，需对应 USE_VERTEX / USE_BEDROCK / USE_FOUNDRY / USE_ANTHROPIC_AWS 开关。会话质量调查与 WebFetch 域名安全检查不受提供商影响，在各提供商下均运行；Claude apps 网关凭证在 Anthropic 侧关闭用量分析、错误报告与调查评分。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14387,6 +14389,11 @@
 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | model_service_claude | pinned tier model picker row display description |
 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | set_model_picker | pinned tier model supported capabilities list |
 | ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | model_service_claude | pinned tier model supported capabilities list |
+| class:Surface | instance_of | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window |  |
+| VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window | 集成 | claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter | official-public-docs |
+| class:SecurityBoundary | instance_of | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider |  |
+| Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | 集成 | Operational metrics record latency, reliability and usage patterns; code, prompts and file paths are excluded | official-public-docs |
+| Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider | 受边界约束 | Data retention: Consumer allowed/declined periods, Commercial standard 30 days, ZDR eligibility and local plaintext transcript cleanup | official-public-docs |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
