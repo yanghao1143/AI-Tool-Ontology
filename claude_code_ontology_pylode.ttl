@@ -35078,6 +35078,17 @@ cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     cc:licenseStatus "official-documentation-policy-boundary" ;
     cc:source "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
 
+cc:boundary_openai_trace_sensitive_data a cc:SecurityBoundary ;
+    rdfs:label "Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）" ;
+    rdfs:comment "RunConfig.trace_include_sensitive_data 配置追踪中是否纳入潜在敏感数据，例如 LLM 与工具调用的输入和输出；是否包含由该运行配置开关决定，与追踪导出目标、workflow 名称和 trace id 等其他追踪配置项分开。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:attribute_run_config_field "trace_include_sensitive_data" ;
+    cc:attribute_scope "['LLM inputs/outputs', 'tool call inputs/outputs']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/running_agents/" .
+
 cc:boundary_sdk_messages_sampling_params_not_options_fields a cc:SecurityBoundary ;
     rdfs:label "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露" ;
     rdfs:comment "官方 Agent SDK 配置文档：Messages API 请求参数 temperature、top_p 与 max_tokens 在 TypeScript 与 Python 的 options 对象上都没有对应字段；SDK 侧应改用 effort level 或支出上限，需要这些采样参数时直接调用 Messages API。本条只记录公开选项缺失边界与替代入口，不推断 SDK 请求组装或参数内部传递。" ;
@@ -35337,6 +35348,18 @@ cc:cap_openai_agents_configuration a cc:Capability ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/config/" .
 
+cc:cap_openai_agents_error_handlers a cc:Capability ;
+    rdfs:label "Agents SDK · Run Error Handlers（运行错误处理器）" ;
+    rdfs:comment "Runner 各入口接受 error_handlers 字典，按错误类别注册处理器；受支持键为 max_turns、model_refusal 与 invalid_final_output；对应错误触发时可返回受控最终输出，而不是让运行以该错误直接结束。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_handler_keys "['max_turns', 'model_refusal', 'invalid_final_output']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_openai_agents_run_execution ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/running_agents/" .
+
 cc:cap_openai_agents_handoff_filters a cc:Capability ;
     rdfs:label "Agents SDK · Handoff Filters（移交输入上下文过滤器）" ;
     rdfs:comment "扩展层内置通用移交输入过滤器：default_handoff_history_mapper 将会话历史映射为移交输入，nest_handoff_history 嵌套保留移交历史，remove_all_tools 在移交时移除全部工具；供 Handoffs 委派前后裁剪代理上下文。" ;
@@ -35358,6 +35381,19 @@ cc:cap_openai_agents_lifecycle_hooks a cc:Capability ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/ref/lifecycle/" .
+
+cc:cap_openai_agents_model_input_filter a cc:Capability ;
+    rdfs:label "Agents SDK · Model Input Filter（模型调用前输入过滤回调）" ;
+    rdfs:comment "RunConfig.call_model_input_filter 在模型调用前编辑准备好的模型输入；回调接收当前代理、上下文与合并后的输入项（存在会话历史时已并入本轮），返回必填 input 为输入项列表的 ModelInputData；Runner 传入输入列表副本，回调可裁剪、替换或重排而不就地改动原始列表。使用会话时回调在历史加载并合并之后运行；使用服务端对话状态时，回调作用于下一次 Responses API 调用的准备载荷；典型用途为脱敏、裁剪过长历史或追加系统指引。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:attribute_return_type "ModelInputData" ;
+    cc:attribute_run_config_field "call_model_input_filter" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_openai_agents_run_execution ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/running_agents/" .
 
 cc:cap_openai_agents_model_provider a cc:Capability ;
     rdfs:label "Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方）" ;
@@ -35394,16 +35430,6 @@ cc:cap_openai_agents_results a cc:Capability ;
     cc:rel_integrates_with cc:agent_sdk_openai_runner ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/results/" .
-
-cc:cap_openai_agents_run_execution a cc:Capability ;
-    rdfs:label "Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理）" ;
-    rdfs:comment "Runner 支持同步、异步与批量方式执行代理运行；运行可被取消，并配套错误处理与恢复路径；执行输出与回放项由 Results 对象承载。" ;
-    cc:attribute_belongs_to "OpenAI Agents SDK" ;
-    cc:attribute_execution_modes "['synchronous', 'asynchronous', 'batched']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/",
-        "https://openai.github.io/openai-agents-python/running_agents/" .
 
 cc:cap_openai_agents_streaming a cc:Capability ;
     rdfs:label "Agents SDK · Streaming（流式中间输出）" ;
@@ -47236,6 +47262,16 @@ cc:api_openai_responses a cc:APISurface ;
         "https://openai.github.io/openai-agents-python/",
         "https://platform.openai.com/docs/api-reference/responses" .
 
+cc:cap_openai_agents_run_execution a cc:Capability ;
+    rdfs:label "Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理）" ;
+    rdfs:comment "Runner 支持同步、异步与批量方式执行代理运行；运行可被取消，并配套错误处理与恢复路径；执行输出与回放项由 Results 对象承载。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_execution_modes "['synchronous', 'asynchronous', 'batched']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/running_agents/" .
+
 cc:cap_openai_realtime_agents a cc:Capability ;
     rdfs:label "Agents SDK · Realtime Agents（实时语音代理）" ;
     rdfs:comment "Agents SDK Realtime 能力基于实时模型构建语音代理，提供自动中断检测、上下文管理、护栏与会话移交（realtime handoff）；RealtimeAgent 配合 RealtimeRunner 与 RealtimeSession 运行。" ;
@@ -48036,6 +48072,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
     cc:note_connects_via "",
         "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
+    cc:note_constrained_by "" ;
     cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
         "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
         "TypeScript/JavaScript Agents SDK 官方仓库" ;
@@ -48074,6 +48111,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:rel_bundles cc:product_openai_sandbox_agents ;
     cc:rel_connects_via cc:mcp_protocol,
         cc:proto_openai_realtime_transport ;
+    cc:rel_constrained_by cc:boundary_openai_trace_sensitive_data ;
     cc:rel_documented_by cc:repo_openai_agents_js,
         cc:repo_openai_agents_python,
         cc:repo_openai_cookbook ;
@@ -48081,8 +48119,10 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:cap_openai_agent_cloning,
         cc:cap_openai_agents_as_tools,
         cc:cap_openai_agents_configuration,
+        cc:cap_openai_agents_error_handlers,
         cc:cap_openai_agents_handoff_filters,
         cc:cap_openai_agents_lifecycle_hooks,
+        cc:cap_openai_agents_model_input_filter,
         cc:cap_openai_agents_model_provider,
         cc:cap_openai_agents_repl,
         cc:cap_openai_agents_results,
@@ -54586,6 +54626,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_license,
         cc:boundary_network,
         cc:boundary_openai_api_data_policy,
+        cc:boundary_openai_trace_sensitive_data,
         cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
         cc:boundary_permission_sandbox,
         cc:boundary_sdk_messages_sampling_params_not_options_fields,
@@ -55047,8 +55088,10 @@ cc:Capability a owl:Class ;
         cc:cap_openai_agent_cloning,
         cc:cap_openai_agents_as_tools,
         cc:cap_openai_agents_configuration,
+        cc:cap_openai_agents_error_handlers,
         cc:cap_openai_agents_handoff_filters,
         cc:cap_openai_agents_lifecycle_hooks,
+        cc:cap_openai_agents_model_input_filter,
         cc:cap_openai_agents_model_provider,
         cc:cap_openai_agents_repl,
         cc:cap_openai_agents_results,

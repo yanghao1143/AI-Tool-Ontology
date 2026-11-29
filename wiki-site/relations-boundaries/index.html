@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5182</strong> 个实例、<strong>10555</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5185</strong> 个实例、<strong>10560</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16192,6 +16192,18 @@
 <td>official-public-docs-derived</td>
 <td>Official plugin-evals documentation: --allow-real-servers starts the real process for each server that has no mock, keeping mocked tools answering from their files. --mocks off ignores the mocks/ directory entirely and starts every server the plugin declares. Either way real MCP processes run as the user outside the run sandbox, and their tools need a named --allow-tools grant; mocked MCP tools need no grant. Real-server selection is a test-isolation control, not a production deployment description.</td>
 </tr>
+<tr>
+<td>cap_openai_agents_model_input_filter</td>
+<td>Agents SDK · Model Input Filter（模型调用前输入过滤回调）</td>
+<td>open-source-sdk-documented-capability</td>
+<td>RunConfig.call_model_input_filter 在模型调用前编辑准备好的模型输入；回调接收当前代理、上下文与合并后的输入项（存在会话历史时已并入本轮），返回必填 input 为输入项列表的 ModelInputData；Runner 传入输入列表副本，回调可裁剪、替换或重排而不就地改动原始列表。使用会话时回调在历史加载并合并之后运行；使用服务端对话状态时，回调作用于下一次 Responses API 调用的准备载荷；典型用途为脱敏、裁剪过长历史或追加系统指引。</td>
+</tr>
+<tr>
+<td>cap_openai_agents_error_handlers</td>
+<td>Agents SDK · Run Error Handlers（运行错误处理器）</td>
+<td>open-source-sdk-documented-capability</td>
+<td>Runner 各入口接受 error_handlers 字典，按错误类别注册处理器；受支持键为 max_turns、model_refusal 与 invalid_final_output；对应错误触发时可返回受控最终输出，而不是让运行以该错误直接结束。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -18478,6 +18490,12 @@
 <td>Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction</td>
 <td>official-public-docs-derived</td>
 <td>Official auto-mode configuration documentation: permissions.ask rules such as Bash(git push *) and Bash(gh pr create *) are evaluated before the classifier, so a matching command prompts for a human checkpoint and the classifier cannot auto-approve it. permissions.deny blocks before the classifier is consulted; neither the classifier nor user intent can override it. A one-off boundary stated only in conversation can be blocked by the classifier while reviewed, but it may be lost if context compaction removes the message that stated it; an ask or deny rule should be used when the boundary must persist.</td>
+</tr>
+<tr>
+<td>boundary_openai_trace_sensitive_data</td>
+<td>Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）</td>
+<td>official-doc-derived</td>
+<td>RunConfig.trace_include_sensitive_data 配置追踪中是否纳入潜在敏感数据，例如 LLM 与工具调用的输入和输出；是否包含由该运行配置开关决定，与追踪导出目标、workflow 名称和 trace id 等其他追踪配置项分开。</td>
 </tr>
 </tbody>
 </table>
@@ -92416,6 +92434,36 @@
 <td>受边界约束</td>
 <td>autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary</td>
 <td>checkpoint rules protect the same internal/external trust boundary modeled by autoMode.environment</td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>暴露能力</td>
+<td>Agents SDK · Model Input Filter（模型调用前输入过滤回调）</td>
+<td></td>
+</tr>
+<tr>
+<td>Agents SDK · Model Input Filter（模型调用前输入过滤回调）</td>
+<td>集成</td>
+<td>Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理）</td>
+<td></td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>暴露能力</td>
+<td>Agents SDK · Run Error Handlers（运行错误处理器）</td>
+<td></td>
+</tr>
+<tr>
+<td>Agents SDK · Run Error Handlers（运行错误处理器）</td>
+<td>集成</td>
+<td>Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理）</td>
+<td></td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>受边界约束</td>
+<td>Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）</td>
+<td></td>
 </tr>
 </tbody>
 </table>

@@ -72645,6 +72645,66 @@
         "topic": "auto-mode-permission-rule-order",
         "boundary": "ask/deny ordering relative to the classifier and compaction persistence of an informal conversation boundary"
       }
+    },
+    {
+      "id": "cap_openai_agents_model_input_filter",
+      "class": "Capability",
+      "label": "Agents SDK · Model Input Filter（模型调用前输入过滤回调）",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "回调签名、输入项形态与会话历史合并顺序以 Agents SDK Python 官方文档为准；本节点不记录具体业务提示词或敏感输入内容。",
+      "summary": "RunConfig.call_model_input_filter 在模型调用前编辑准备好的模型输入；回调接收当前代理、上下文与合并后的输入项（存在会话历史时已并入本轮），返回必填 input 为输入项列表的 ModelInputData；Runner 传入输入列表副本，回调可裁剪、替换或重排而不就地改动原始列表。使用会话时回调在历史加载并合并之后运行；使用服务端对话状态时，回调作用于下一次 Responses API 调用的准备载荷；典型用途为脱敏、裁剪过长历史或追加系统指引。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/",
+        "https://openai.github.io/openai-agents-python/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "run_config_field": "call_model_input_filter",
+        "return_type": "ModelInputData"
+      }
+    },
+    {
+      "id": "cap_openai_agents_error_handlers",
+      "class": "Capability",
+      "label": "Agents SDK · Run Error Handlers（运行错误处理器）",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "受支持错误类别与处理器返回形态以 Agents SDK Python 官方文档为准；处理器只返回受控最终输出，不改变底层错误类型定义。",
+      "summary": "Runner 各入口接受 error_handlers 字典，按错误类别注册处理器；受支持键为 max_turns、model_refusal 与 invalid_final_output；对应错误触发时可返回受控最终输出，而不是让运行以该错误直接结束。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/",
+        "https://openai.github.io/openai-agents-python/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "handler_keys": [
+          "max_turns",
+          "model_refusal",
+          "invalid_final_output"
+        ]
+      }
+    },
+    {
+      "id": "boundary_openai_trace_sensitive_data",
+      "class": "SecurityBoundary",
+      "label": "Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）",
+      "license_status": "official-doc-derived",
+      "permissions": "该边界只记录 RunConfig 配置口径：追踪是否纳入模型与工具调用的输入输出；不记录任何追踪内容、密钥、提示词或会话快照。",
+      "summary": "RunConfig.trace_include_sensitive_data 配置追踪中是否纳入潜在敏感数据，例如 LLM 与工具调用的输入和输出；是否包含由该运行配置开关决定，与追踪导出目标、workflow 名称和 trace id 等其他追踪配置项分开。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/",
+        "https://openai.github.io/openai-agents-python/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "run_config_field": "trace_include_sensitive_data",
+        "scope": [
+          "LLM inputs/outputs",
+          "tool call inputs/outputs"
+        ]
+      }
     }
   ],
   "relations": [
@@ -167654,6 +167714,51 @@
       "target_id": "doc_auto_mode_trusted_infrastructure_boundary_slots",
       "target_label": "autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary",
       "channel_or_note": "checkpoint rules protect the same internal/external trust boundary modeled by autoMode.environment"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_model_input_filter",
+      "target_label": "Agents SDK · Model Input Filter（模型调用前输入过滤回调）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_agents_model_input_filter",
+      "source_label": "Agents SDK · Model Input Filter（模型调用前输入过滤回调）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_agents_run_execution",
+      "target_label": "Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_error_handlers",
+      "target_label": "Agents SDK · Run Error Handlers（运行错误处理器）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_agents_error_handlers",
+      "source_label": "Agents SDK · Run Error Handlers（运行错误处理器）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_agents_run_execution",
+      "target_label": "Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_trace_sensitive_data",
+      "target_label": "Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）",
+      "channel_or_note": ""
     }
   ],
   "boundaries": [
