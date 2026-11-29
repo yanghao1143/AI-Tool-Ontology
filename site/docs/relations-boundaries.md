@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5073** 个实例、**10249** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5077** 个实例、**10259** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3100,6 +3100,8 @@
 | repo_qwen_cookbook_github | QwenLM/Qwen-Cookbook Official GitHub Repository | open-source-examples-repository-verify-license-per-file | QwenLM/Qwen-Cookbook 是 Qwen 官方开源示例与指南仓库，汇集代码片段、进阶用法与构建 Qwen 应用的操作 walkthrough；与本体中 Qwen-Agent 框架及 Qwen 模型系列条目关联，作为开发者示例制品记录。 |
 | repo_qwen3guard_github | QwenLM/Qwen3Guard Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen3Guard 是 Qwen3Guard 多语言护栏模型系列的官方 GitHub 仓库，承载系列发布材料、说明与协作入口；仓库制品与本体中 Qwen3Guard 模型系列锚点关联。 |
 | repo_qwen_image_21_github | QwenLM/Qwen-Image-2.1 Official GitHub Repository | open-source-repository-verify-license-per-model-card | QwenLM/Qwen-Image-2.1 是 Qwen 开放权重图像生成模型 2.1 版本的官方 GitHub 仓库；仓库与本体中 Qwen 图像模型家族条目关联，本地开放权重与云端托管 API 分开记录。 |
+| repo_qwen_mm_plugins_github | QwenLM/Qwen-MM-Plugins Official GitHub Repository | apache-2.0-open-source-repository-verify-license | QwenLM/Qwen-MM-Plugins 是 Qwen 官方多模态代理插件仓库：每个能力可独立安装为代理 Skill，并附带可选 MCP 服务器；覆盖本地图片、视频、文档、三维文件读取及视频记忆、编辑、硬件与空间推理等能力。插件可用于 Qwen Code 等多种代理 harness。 |
+| repo_qwen_open_computer_use_github | QwenLM/open-computer-use Official GitHub Repository | apache-2.0-open-source-repository-verify-repository-license | QwenLM/open-computer-use 提供代理可用的 Computer Use 与 Browser Use 运行时：原生桌面驱动、CLI 与 MCP、TypeScript 与 Python SDK、常驻 JavaScript MCP 服务器及 Chrome 扩展；通过桌面辅助功能接口控制 macOS、Linux 与 Windows。 |
 
 ## Channel
 
@@ -4640,6 +4642,7 @@
 | tool_gemini_cli_tools_api | Gemini CLI Core Tools API definition, registry and execution contract | official-documentation-capability | Gemini CLI Core（packages/core）的 Tools API 定义、注册并执行扩展模型本地环境交互能力的工具。BaseTool 契约包含唯一名称、展示名称、描述、参数 schema、参数校验、执行前描述、确认执行判断与 execute 返回 ToolResult；ToolRegistry 持有内置工具并可通过配置命令动态发现工具，MCP 发现路径与既有 MCP 协议边界分开建模。 |
 | tool_adk_openapi_toolset | ADK OpenAPIToolset REST API generated tools | official-public-docs-derived | OpenAPIToolset generates callable RestApiTool instances directly from an OpenAPI Specification v3.x, so an agent can call external REST web services without manually defining a separate function tool for each endpoint. |
 | fix_bash_profile_reload_only_when_plugin_bin_changed | 插件重载后仅在 bin/ 目录变化时重新加载 Bash shell profile | official-public-changelog-entry | Official changelog: the Bash tool no longer re-sources the shell profile after every plugin reload; it re-sources only when the plugins' bin/ directories changed, avoiding a multi-second stall on the next command. |
+| tool_qwen_open_computer_use | Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | apache-2.0-open-source-repository-verify-repository-license | Open Computer Use 工具封装桌面驱动、浏览器使用运行时、TypeScript/Python SDK、常驻 MCP 服务器与 Chrome 扩展，供 Qwen Code 及其他 AI 代理调用；MCP 服务器作为对外工具接入通道，工具本体可脱离 Qwen Code 独立运行。 |
 
 ## 关系清单
 
@@ -14894,6 +14897,16 @@
 | class:Capability | 归类为 | Screen-reader review cursor: terminal cursor returns to prompt; NVDA+6 toggles following the earlier-output review position | TBox classification edge |
 | Screen-reader review cursor: terminal cursor returns to prompt; NVDA+6 toggles following the earlier-output review position | 集成 | Screen reader transcript announcement labels（转录播报标签 you/claude/thinking/tool/error/warning） | Review-cursor toggle supports reading the announced transcript in place |
 | Screen-reader review cursor: terminal cursor returns to prompt; NVDA+6 toggles following the earlier-output review position | 集成 | OSC 133 shell-integration turn-boundary markers（回合边界跳转标记） | Cursor-follow toggle complements documented OSC 133 turn-boundary navigation |
+| class:PluginSkill | 归类为 | Qwen-MM-Plugins Multimodal Agent Plugin Bundle | TBox classification edge |
+| class:RepositoryArtifact | 归类为 | QwenLM/Qwen-MM-Plugins Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-MM-Plugins Official GitHub Repository | Alibaba/Qwen offers the official multimodal plugin source repository |
+| Qwen-MM-Plugins Multimodal Agent Plugin Bundle | documented_by | QwenLM/Qwen-MM-Plugins Official GitHub Repository | Plugin bundle source and installation documentation live in the official repository |
+| Qwen-MM-Plugins Multimodal Agent Plugin Bundle | 经由协议连通 | Model Context Protocol (MCP) | Each multimodal capability may expose an optional MCP server |
+| class:RepositoryArtifact | 归类为 | QwenLM/open-computer-use Official GitHub Repository | TBox classification edge |
+| class:Tool | 归类为 | Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/open-computer-use Official GitHub Repository | Alibaba/Qwen offers the official computer-use runtime source repository |
+| Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | documented_by | QwenLM/open-computer-use Official GitHub Repository | Computer-use runtime components and API documentation live in the official repository |
+| Qwen Open Computer Use Runtime (Desktop Driver, Browser Use and MCP Server) | 经由协议连通 | Model Context Protocol (MCP) | The runtime exposes a persistent JavaScript MCP server |
 
 ## 边界规则
 
