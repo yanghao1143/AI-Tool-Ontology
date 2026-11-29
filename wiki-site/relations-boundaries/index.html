@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>3091</strong> 个实例、<strong>5307</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>3149</strong> 个实例、<strong>5369</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -2309,6 +2309,24 @@
 <td>official-public-docs-derived</td>
 <td>TypeScript SDK reference response type returns an MCP resource read result for a control-channel request; resource access follows the connected MCP server and its permission policy.</td>
 </tr>
+<tr>
+<td>doc_sdk_cost_accumulate_calls_session_totals</td>
+<td>SDK cost accumulation: independent calls add totals; resumed session restores transcript spend</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent SDK cost-tracking: how totals combine depends on whether calls share a session. Independent calls with no resume or continue option each cover only their own call, so the caller adds the totals. Calls that resume the same session have the session's totals saved to the transcript on normal process exit and restored when a later call resumes or forks; each result already includes earlier session spend, so read the latest result for the session total and summing results double-counts restored spend. The entry records the documented accumulation rule and scope boundary.</td>
+</tr>
+<tr>
+<td>doc_sdk_cost_output_tokens_result_placeholder</td>
+<td>SDK output tokens: assistant-message placeholder count; real output count read from result message</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent SDK cost-tracking: Claude Code builds each assistant message from the usage the API reported when the response began, so the message's output_tokens is only the count reported at message_start, before the response was generated; one API response can produce several assistant messages, each carrying that same placeholder. The API reports the real output count at the end of the response, and Claude Code adds it to the result message; read output tokens from the result's usage, or from modelUsage for a per-model breakdown. The entry records the documented placeholder and result-message boundary.</td>
+</tr>
+<tr>
+<td>doc_sdk_cost_failed_conversation_usage</td>
+<td>SDK failed-conversation usage: success and error results both carry usage and cost; optional None check</td>
+<td>official-public-docs-derived</td>
+<td>Official Agent SDK cost-tracking: both success and error result messages include usage and total_cost_usd; in Python both fields are typed as optional, so check that they are not None before reading. If a conversation fails midway, tokens were still consumed up to the point of failure; read cost data from every result message whether its subtype is success or one of the error subtypes. On some error results usage reports less than the call spent, for example error_during_execution after a session crash may zero every cost field, and error_max_budget_usd leaves out the response that crossed the budget. The entry records the documented failure-mode usage boundary.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="client-sdk">模型 Client SDK<a class="headerlink" href="#client-sdk" title="Permanent link">&para;</a></h2>
@@ -3128,6 +3146,30 @@
 <td>Project thread pull-request review: review a thread's proposed change</td>
 <td>official-public-docs-derived</td>
 <td>Each project thread can produce a pull request that the user reviews in its own review flow; thread context, changes and PR feedback remain associated with that thread.</td>
+</tr>
+<tr>
+<td>doc_approvals_check_title_status_classes</td>
+<td>Claude Approvals check title statuses: waiting on human, waiting on Code Review or classifier, rule or policy held, passed or nothing ran</td>
+<td>official-public-documentation-entry</td>
+<td>Official Approvals PR reference: the check title groups into four documented classes: Approvals waits for a person (human review or dismissing Claude's review); waits for Code Review, a repo/change-risk rule or a classifier result; a rule or policy file keeps the PR from passing (held by findings, held rule, uncovered file, broken policy file); or Approvals passed and nothing blocked (passed with no Claude approval, uncovered file not blocking, observe mode not evaluated yet). The entry records these title classes and their next-action semantics against the existing Approvals check anchor.</td>
+</tr>
+<tr>
+<td>doc_ghes_feature_support_matrix</td>
+<td>GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported</td>
+<td>official-public-documentation-entry</td>
+<td>Official GHES reference: supported on GitHub Enterprise Server are cloud sessions, automated Code Review, Claude Security (Enterprise public beta), Teleport sessions between cloud and terminal, plugin marketplaces hosted on the instance, and GitHub Actions (manual workflow setup; /install-github-app is github.com only). Contribution metrics require repositories hosted on github.com and are not supported; the GitHub MCP server does not work with GHES instances, where the gh CLI configured for the GHES host is the documented local alternative. The entry records the documented matrix rows and the MCP substitute boundary.</td>
+</tr>
+<tr>
+<td>doc_ghes_github_app_permissions_events</td>
+<td>GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation</td>
+<td>official-public-documentation-entry</td>
+<td>Official GHES reference: the guided setup generates a GitHub App manifest; its configured permissions and subscribed webhook events together cover cloud sessions, Code Review, Claude Security and plugin marketplaces, including repository hooks read/write for marketplace webhooks when Sync automatically is on. GitHub applies a manifest only when the app is created: an app created from an earlier manifest keeps its permissions and events until a GitHub owner approves the new permissions on each installation. Missing permissions must be added in the app's settings on the GHES instance. The entry records this documented manifest lifetime and approval boundary.</td>
+</tr>
+<tr>
+<td>doc_action_cloud_provider_oidc_inputs</td>
+<td>GitHub Action provider inputs use_bedrock / use_vertex / use_foundry; OIDC short-lived credentials, no long-lived cloud secret in the repository</td>
+<td>official-public-documentation-entry</td>
+<td>Official GitHub Actions cloud-provider reference: to route inference through the caller's cloud account, the Action provider input selects use_bedrock: true, use_vertex: true, or use_foundry: true. The workflow authenticates with the GitHub-issued OIDC token, so no long-lived cloud credential is stored in the repository. AWS trusts a GitHub OIDC provider at https://token.actions.githubusercontent.com with audience sts.amazonaws.com; GCP uses a Workload Identity Pool with a GitHub OIDC provider and a repository attribute condition; Azure uses an Entra application with a federated credential for the repository. The workflow needs the id-token: write permission to issue the OIDC token. The entry records the documented input and trust-federation boundary only.</td>
 </tr>
 </tbody>
 </table>
@@ -9856,6 +9898,114 @@
 <td>official-public-docs-derived</td>
 <td>Official Mods reference: next.to(e, tier) skips to a later tier, which may be append, builtin, or core; next.to(e, 'append') skips the Mods a user installed. Only a Mod listed in prependPlugins or appendPlugins may call it. The entry records the documented tier-skip operation, allowed targets and caller restriction; it does not model the internal priority scheduler.</td>
 </tr>
+<tr>
+<td>doc_mod_box_border_style</td>
+<td>Mod Box borderStyle: named terminal border styles for a Box element</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: to draw a border around a Box, set its borderStyle to one of the documented names, as in borderStyle: 'round'. Each name maps to what the terminal draws and its top edge; the documented set includes single, double, round, bold, singleDouble, doubleSingle, classic, arrow, dashed and quote. The entry records the public style-name boundary; internal box-drawing layout is not modeled.</td>
+</tr>
+<tr>
+<td>doc_mod_box_spacing_step</td>
+<td>Mod Box spacing props and step names measured in terminal cells</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: Box spacing props are gap, columnGap, rowGap, padding, margin, and the one-side and one-axis forms such as paddingX and marginTop. Each takes a number of terminal cells such as gap: 1, or a step name such as gap: 'md'. The documented steps xs, sm, md, lg and xl map to cell widths and heights in the terminal and VS Code extension; a step applied to gap, padding or margin applies across and down. The entry records the public spacing property and step boundary.</td>
+</tr>
+<tr>
+<td>doc_mod_text_typography_prop</td>
+<td>Mod Text typography props: size, weight, mono and tabular with renderer support check</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: set size, weight, mono or tabular on a Text to ask the app drawing the tree for a text size, a weight, a monospaced typeface, or equal-width digits. Before relying on a prop, check what the terminal and the VS Code extension do with it; if an app ignores a prop, the tree still draws there with the text as if the prop had been left out. The entry records the public typography property set and renderer-support boundary.</td>
+</tr>
+<tr>
+<td>doc_auth_credential_resolution_order</td>
+<td>Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth</td>
+<td>official-public-documentation-entry</td>
+<td>Official authentication reference: when multiple credentials are present, Claude Code resolves them in seven documented steps: cloud provider credentials (Bedrock/Vertex/Foundry flags), ANTHROPIC_AUTH_TOKEN as Authorization Bearer, ANTHROPIC_API_KEY as X-Api-Key, apiKeyHelper script output, CLAUDE_CODE_OAUTH_TOKEN, Anthropic profile and federation credentials, and finally /login subscription OAuth. A logged-in gateway session sits outside this chain and outranks ambient provider credentials. The entry records the documented order only; it does not model token lifetimes, encryption or provider-side RBAC.</td>
+</tr>
+<tr>
+<td>doc_parallel_agent_five_approach_comparison</td>
+<td>Five parallel agent approaches: subagents, agent view, agent teams, Projects, dynamic workflows; compared by coordinator, worker communication and shared-file isolation</td>
+<td>official-public-documentation-entry</td>
+<td>Official agents reference: Claude Code has five ways to work on several tasks at once: subagents, agent view, agent teams, dynamic workflows, and Projects. The right approach depends on three documented dimensions: who coordinates the work (Claude delegates inside one conversation; the user hands off independent tasks; Claude plans, assigns and supervises a team; a script holds the plan instead of turn-by-turn judgment), whether workers need to talk to each other (cross-session messaging between user-run sessions; subagents report back to the spawning conversation; agent view sessions report only to the user; teammates in an agent team message each other directly), and whether tasks touch the same files (worktree isolation for separate checkouts; agent teams do not isolate teammates in worktrees, so work must be partitioned). Worktrees, cross-session messaging and the /batch skill are supporting tools rather than separate coordination styles. View commands map to claude agents, /agents, /tasks and /workflows. The entry records this documented comparison boundary only.</td>
+</tr>
+<tr>
+<td>entry_2_1_330_simple_system_prompt_unknown_model</td>
+<td>2.1.330 unrecognized sonnet/haiku names use the shorter system prompt; CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 gives every model the full prompt</td>
+<td>official-public-changelog-entry</td>
+<td>Official changelog 2.1.330: unrecognized model names containing sonnet or haiku use the shorter system prompt, like other unrecognized names; CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 gives every model the full one. The entry records the documented unknown-name rule and environment override; model identifiers, custom deployment names and inference-profile ARNs themselves remain outside this entry.</td>
+</tr>
+<tr>
+<td>entry_2_1_330_subagent_model_fallback_carryover</td>
+<td>2.1.330 subagent model fallback carries over: no-model agents and their forks run on the fallback; nested agents use its Bedrock region</td>
+<td>official-public-changelog-entry</td>
+<td>Official changelog 2.1.330: a subagent's model fallback carries over: agents with no model and forks it then starts run on the fallback, and the agents they start use its Bedrock region. Separately, skills that Claude runs with a model setting, other than context: fork skills, leave subagents, forks, compaction and /recap on the session's model. The entry records the documented fallback propagation and skill-model retention boundary; explicit per-agent model selection is covered by existing model anchors.</td>
+</tr>
+<tr>
+<td>doc_mod_api_command_register</td>
+<td>Mods API <code>$.command.register</code>: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.command.register adds a user-slash command in the session.start hook alongside tool registration. Options: argumentHint shown after the command and a space; immediate: true lets the command run while Claude is working; isTextDisplayOnly: true on the returned text prints in the transcript without Claude reading it (before v2.1.326, or otherwise, Claude can read the text). Registering a name already used by a built-in command throws; the throwing hook is skipped, so commands should be registered last or wrapped in try/catch.</td>
+</tr>
+<tr>
+<td>doc_mod_api_model_complete_fork</td>
+<td>Mods API <code>$.model.complete</code> vs <code>$.model.fork</code>: standalone prompt request vs conversation repeated with appended prompt</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.model.complete sends the passed model and one user prompt, a short attribution system block plus optional system, and no project CLAUDE.md context or tools. $.model.fork({ prompt }) repeats the current conversation, appending the prompt as a user message; it keeps the session model and session system prompt, includes project context, and Claude's tools are exposed but the model cannot call them. Both calls use the session credentials and bill to the user plan, API key or cloud provider; a fork repeats the last request so the Claude API serves most of it from prompt cache while the conversation stays cached.</td>
+</tr>
+<tr>
+<td>doc_mod_api_wasm_compile</td>
+<td>Mods API <code>$.wasm.compile</code>: load a file up to 64 MiB as a WebAssembly module; v2.1.326 or later</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.wasm.compile('./engine.wasm') turns a file of up to 64 MiB into a module passed to WebAssembly.instantiate. The path is a string literal relative to the calling file. Available on Claude Code v2.1.326 or later. Records the documented namespace method, size bound and version threshold only; no internal module structure.</td>
+</tr>
+<tr>
+<td>doc_mod_api_fs_namespace</td>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.fs covers read(path), write(path, text), exists(path), stat(path) and list(path) on files and directories. In $.fs and $.process a relative path resolves against the session working directory, or that of the subagent whose event the hook handles. $.fs.list returns one directory's entries as { name, kind, size, isLink } and is not recursive. Mods reach these with the same permissions as the user running Claude Code; the hooks module itself has no Node APIs, timers, network or file access of its own.</td>
+</tr>
+<tr>
+<td>doc_mod_api_process_namespace</td>
+<td>Mods API <code>$.process.run</code> and <code>$.process.spawn</code>: argument-list command, no shell; spawn output withhold after exit is not undone</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with <code>$.process.spawn started, and a plugin withheld its result:</code> (command still running; stopped) or <code>$.process.spawn ran, and a plugin withheld its result:</code> (command had exited).</td>
+</tr>
+<tr>
+<td>doc_mod_api_http_fetch_namespace</td>
+<td>Mods API <code>$.http.fetch</code>: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.http.fetch(url, init) works over http or https and resolves to { status, ok, headers, text } once the body is read. It follows up to five redirects; on a redirect to a different origin it keeps only accept, accept-language, content-type and user-agent request headers and drops the rest, so a request depending on another header such as Authorization can fail after that redirect. Timeout and body-size limits are documented in the Mods reference limits section.</td>
+</tr>
+<tr>
+<td>doc_mod_api_store_namespace</td>
+<td>Mods API <code>$.store</code>: plugin-private JSON key-value store kept between sessions</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.store is a JSON key-value store belonging to the plugin itself, kept between sessions. Records the documented namespace and persistence boundary only; stored keys, values and internal serialization are not part of this entry.</td>
+</tr>
+<tr>
+<td>doc_mod_api_env_namespace</td>
+<td>Mods API <code>$.env.get</code> and <code>$.env.set</code>: read and write environment variables; name written as a string literal</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.env exposes get and set for environment variables; the name is written as a string literal. Records the documented namespace method pair and literal-name boundary only; specific environment variables and values are not enumerated here.</td>
+</tr>
+<tr>
+<td>doc_mod_api_settings_read</td>
+<td>Mods API <code>$.settings.read()</code>: merged settings, one source, or one key; source user/project/local/flag/policy</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.settings.read() resolves to all settings merged by precedence as one object whose top-level keys match a settings.json file (such as permissions and hooks). Pass { source } to read one source, { key } to read one key in the merged settings, or both. Source names: user (~/.claude/settings.json), project (.claude/settings.json), local (.claude/settings.local.json), flag (--settings and SDK inline settings), policy (managed settings). The key argument requires Claude Code v2.1.304 or later; key is a top-level key, not a dotted nested path.</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_messages_usage</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry.</td>
+</tr>
+<tr>
+<td>doc_mod_api_mcp_call_namespace</td>
+<td>Mods API <code>$.mcp.call</code>: call a tool on a connected MCP server from a Mod hook</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods API documentation: $.mcp.call invokes a tool on a connected MCP server from inside a Mod. Like $.tool.call it can skip permission rules, permission prompts, a hook's ask and the auto-mode classifier by default under the guard boundary documented in admin.md. Records the documented namespace method and permission-skip boundary only; server connection details stay with existing MCP entries.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -11381,6 +11531,30 @@
 <td>official-public-docs-derived</td>
 <td>Inbound channel security checks sender identity and runs channel/plugin permissions; a chat or room identifier alone does not authorize a message, and channel input remains constrained by the session boundary.</td>
 </tr>
+<tr>
+<td>doc_auth_api_key_helper_timing_boundary</td>
+<td>apiKeyHelper slow-helper 10-second notice and three-attempt failure boundary</td>
+<td>official-public-documentation-entry</td>
+<td>Official authentication reference: if apiKeyHelper takes longer than 10 seconds to return a key, Claude Code shows a warning notice in the prompt bar with the elapsed time. When the script exits with an error, times out, or prints nothing, requests fail with the helper-failing message within three attempts. The entry records this documented timing and retry boundary; helper credential contents and vault internals are not modeled.</td>
+</tr>
+<tr>
+<td>doc_security_patch_manual_apply_boundary</td>
+<td>Security plugin patches are never applied automatically: F<n>.patch in the report patches/ folder; an independent agent reviews; the user asks Claude to apply or applies from the shell</td>
+<td>official-public-documentation-entry</td>
+<td>Official Claude Security reference: patches are never applied automatically. Reviewed patches are written to the report's patches/ folder, one F<n>.patch per patched finding with an F<n>.md note explaining the change and the exact command such as git -C top-level apply CLAUDE-SECURITY-<timestamp>/patches/F1.patch. Before delivery, an agent independent of the patch author reviews it: it runs project tests when it can and reads the diff on its own terms for anything new it might introduce. The user asks Claude to apply one and open a pull request, or applies it from the shell at the repository root. The entry records this documented manual-apply and independent-review boundary.</td>
+</tr>
+<tr>
+<td>doc_marketplace_untrusted_source_archive_digest</td>
+<td>Plugin marketplace trust: untrusted source outside github.com/anthropics/ stops loading; archive source sha256 digest mismatch refuses install; digest pin separate from catalog commit SHA</td>
+<td>official-public-documentation-entry</td>
+<td>Official marketplace reference: reserved official and community marketplace names are restricted unless the marketplace comes from a github or git source under github.com/anthropics/; a name impersonating an official Anthropic/Claude marketplace, or containing a control or bidirectional-formatting character, is refused, and a registered marketplace under such a name stops loading along with its plugins. An archive plugin source carries url and sha256; the digest is 64 hex characters, upper or lower case, and Claude Code refuses a download that does not match. The archive digest pin is independent of a community catalog commit SHA. The entry records the documented source-namespace and digest verification boundary; it does not infer source trust beyond what the public docs state.</td>
+</tr>
+<tr>
+<td>doc_admin_builtin_guard_sec_default</td>
+<td>Built-in guard <code>sec-default@builtin</code> (listed as <code>cc-plugin-sec-default</code>): policy Mod loaded ahead of every user Mod; fail-closed</td>
+<td>official-public-docs-derived</td>
+<td>Official Manage-mods admin documentation: Claude Code loads a built-in Mod named sec-default@builtin ahead of every Mod a user installs; users cannot turn it off, and /plugin plus the debug log list it as cc-plugin-sec-default. It loads when the machine has managed settings or a managed-mcp.json file, or the session runs on Team/Enterprise /login credentials; API-key, Bedrock, Vertex and Foundry sessions load it only on a machine with managed settings or managed-mcp.json, and a long-lived CLAUDE_CODE_OAUTH_TOKEN session does not count as that login. The guard fails closed: if it cannot read managed settings it refuses every user Mod at load; if it cannot check deny rules for a call a user Mod approved, it refuses the call. Records the documented load-trigger and fail-closed boundary only; the guard source is public in the mods/sec-default directory of the Claude Code repository.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -11753,6 +11927,18 @@
 <td>Project model and context management: model choice delegated with context budget handling</td>
 <td>official-public-docs-derived</td>
 <td>Project documentation covers model selection and letting Claude manage context; model choice and context budget do not grant repository, network or filesystem permissions beyond the host policy.</td>
+</tr>
+<tr>
+<td>doc_foundry_bearer_token_third_auth_mode</td>
+<td>Microsoft Foundry third authentication mode: ANTHROPIC_FOUNDRY_AUTH_TOKEN Bearer token above API key and Azure default credential chain</td>
+<td>official-public-documentation-entry</td>
+<td>Official Foundry reference: Foundry supports API key (ANTHROPIC_FOUNDRY_API_KEY), Entra ID through the Azure SDK default credential chain, and a Bearer token passed as ANTHROPIC_FOUNDRY_AUTH_TOKEN on every Authorization header. The Bearer token takes precedence over the API key and the default credential chain. Under Foundry, the /logout command is unavailable because authentication is handled through Azure credentials. The entry records the three documented modes and their precedence against the existing Foundry anchor.</td>
+</tr>
+<tr>
+<td>doc_vertex_aiplatform_user_iam_role</td>
+<td>Google Cloud Agent Platform IAM role roles/aiplatform.user includes aiplatform.endpoints.predict for invocation and token counting</td>
+<td>official-public-documentation-entry</td>
+<td>Official Vertex reference: assign the roles/aiplatform.user role to a caller; it includes aiplatform.endpoints.predict, the permission required for model invocation and token counting. Custom roles are permitted, and a dedicated GCP project is recommended. The entry records the documented standard role and required permission only; it does not model service-account impersonation or VPC-SC configuration.</td>
 </tr>
 </tbody>
 </table>
@@ -12824,6 +13010,42 @@
 <td>Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary</td>
 <td>official-public-docs-derived</td>
 <td>Official Mods reference: tool.offer fires while Claude Code builds Claude's tool list and again when a tool is called (requires Claude Code v2.1.328 or later). The hook returns next(e) or { isOffered: false } to withhold the tool. Calling $.ui.invalidate('tool.offer') reruns the hook; returning { isOffered, breakPromptCache: true } refreshes the list and starts the prompt cache over (invalidate refresh requires Claude Code v2.1.331 or later). The entry records the documented offer-list hook and refresh boundary.</td>
+</tr>
+<tr>
+<td>doc_mod_settings_hook_classic_event</td>
+<td>Mod settings hook event: classic.<Event> such as classic.Stop</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: each settings hook event is named classic.<Event>, for example classic.Stop. The fields on event object e are documented on the Mods events page. The entry records the documented event naming and linkage; it does not model the internal settings subsystem or session state storage.</td>
+</tr>
+<tr>
+<td>doc_mod_api_method_event</td>
+<td>Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: every Mods API method is also an event, named for its namespace and method, such as fs.read, model.complete or ui.open. A hook on one can return next(e), { deny: reason }, or { value }. Because some of these events also fire for Claude Code's own actions, a hook checks whether next.origin.plugin is engine before refusing one. The entry records the documented event naming, return contract and origin-check boundary.</td>
+</tr>
+<tr>
+<td>doc_mod_other_mods_plugin_register_event</td>
+<td>Mod plugin.register event: intervene before another mod's hooks module loads</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: plugin.register fires when a hooks module is about to load, or, on v2.1.326 or later, a plugin without one. e.uses lists the module's events, Mods API calls, environment variables and state, as claude plugin validate prints them; each call is written without the $. prefix, such as fs.read. A hook can return { refuse: reason }; on v2.1.326 or later a refusal keeps out the whole plugin, and next({ ...e, provides: { ...e.provides, modules: [] } }) keeps out only its hooks module. Earlier versions ignore provides and load the module.</td>
+</tr>
+<tr>
+<td>doc_mod_engine_create_namespace_event</td>
+<td>Mod engine.create event: Mods API construction hook that can add a namespace</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: engine.create fires while the Mods API is being built for this mod. A hook can return a changed Mods API to add a namespace; a mod in the prepend or append tier can also withhold one. When another mod's hook calls a method on a namespace added in engine.create, that method's $ calls run in the calling hook's context until every hook on the event returns. The entry records the documented construction hook and context boundary.</td>
+</tr>
+<tr>
+<td>doc_agent_hook_timeout_turns_no_continue_on_block</td>
+<td>Agent-based hook: 60-second default timeout, up to 50 tool-use turns; ok/reason format; no impossible field and no continueOnBlock; on ok:false PreToolUse/PostToolUse continue like continueOnBlock</td>
+<td>official-public-documentation-entry</td>
+<td>Official hooks guide: type: agent hooks spawn a subagent that can read files, search code and use other tools to verify conditions before returning a decision; unlike prompt hooks, which make a single LLM call. Agent hooks use the ok/reason response format with a longer default timeout of 60 seconds and up to 50 tool-use turns. They do not support the prompt-hook impossible field. On ok:false, Claude Code handles an agent hook like a prompt hook with continueOnBlock: true on the same event, so on PreToolUse and PostToolUse the turn continues; agent hooks have no continueOnBlock field. The $ARGUMENTS placeholder is replaced with the hook's JSON input. The entry records this documented timeout, turn cap, missing-field and continuation boundary against the existing prompt/agent handler anchor.</td>
+</tr>
+<tr>
+<td>doc_mod_event_plugin_register</td>
+<td><code>plugin.register</code> Mod event: fired as each other Mod is about to load; carries e.tier, e.uses.calls and e.provides.modules</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods admin documentation: each time another Mod is about to load, a Mod receives the list printed by claude plugin validate in a plugin.register event. The event carries e.tier (prepend / user / append / builtin), e.uses.calls (the mods API method names its code calls) and e.provides.modules. A Mod in prependPlugins can read that list and refuse the Mod; on v2.1.326 or later it can leave out the hooks module and load the rest of the plugin by clearing provides.modules, while earlier versions refuse the plugin whole. Event hooks can also observe any mods API call by its method name without the $. prefix.</td>
 </tr>
 </tbody>
 </table>
@@ -14154,6 +14376,42 @@
 <td>proprietary-all-rights-reserved</td>
 <td>Official changelog: Easel is a built-in Mod that draws charts when asked and under MCP metrics results; it is available on Pro, Max and, where available, Team and Enterprise on macOS and Linux, and automatic charts can be turned off in /config. The entry preserves the built-in Mod boundary.</td>
 </tr>
+<tr>
+<td>doc_plugin_install_scope_user_project_local</td>
+<td>Plugin install scopes: user (~/.claude/settings.json), project (.claude/settings.json committed) and local (.claude/settings.local.json); local overrides project overrides user</td>
+<td>official-public-documentation-entry</td>
+<td>Official plugin install reference: User scope enables the plugin for the user across every project on the machine, recorded in enabledPlugins in ~/.claude/settings.json. Project scope enables it for everyone working in the repository, recorded in committed .claude/settings.json; committing the entry turns the plugin on for collaborators but does not download it to their machines, so each collaborator runs the project-scope install once per clone. Local scope enables it for the user in this repository only, in .claude/settings.local.json. Precedence runs local over project over user. A manifest defaultEnabled:false plugin installs but stays off until enabled. The entry records the documented three-scope enablement and download distinction.</td>
+</tr>
+<tr>
+<td>doc_plugin_dependency_install_disable_uninstall</td>
+<td>Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune</td>
+<td>official-public-documentation-entry</td>
+<td>Official plugin dependency reference: enabling a plugin also enables its dependencies that are installed but disabled; if a declared dependency is not installed, enable fails and instructs the user to install it first. Disabling refuses while another plugin still needs the dependency. On uninstall, auto-installed dependencies remain until claude plugin prune removes them. The entry records the documented install, enable, disable and uninstall dependency transitions against the existing dependency version-range anchor; optionalDependencies semantics are covered by the separate optional-dependencies entry.</td>
+</tr>
+<tr>
+<td>doc_settings_example_three_files_non_baseline</td>
+<td>Example settings files: developer ~/.claude/settings.json, team committed .claude/settings.json, organization managed-settings.json; plausible examples, not a recommended baseline; settings files accept no comments</td>
+<td>official-public-documentation-entry</td>
+<td>Official settings-example reference: the page holds three example settings.json files, one per saved-setting location: a developer's personal ~/.claude/settings.json, a team's committed .claude/settings.json, and an organization managed-settings.json. Each example has a copyable file tab and a commented what-each-key-does tab; Claude Code does not accept comments in a settings file, so the copy comes from the first tab. Key types and defaults follow the settings-reference rather than the example. The entry records the documented file roles, non-baseline status and no-comments boundary; it does not treat any sample value as a managed-policy requirement.</td>
+</tr>
+<tr>
+<td>doc_plugin_bin_directory_path_sandbox_boundary</td>
+<td>Plugin bin/ directory added to the Bash tool shell PATH; PowerShell tool receives it outside the sandbox only, not inside; plugin hooks, monitors, MCP/LSP servers and mod processes run outside the sandbox</td>
+<td>official-public-documentation-entry</td>
+<td>Official plugin security reference: Claude Code adds each enabled plugin's bin/ directory to the PATH of the Bash tool's shell, so Claude's Bash commands can run any executable there. A command run with the PowerShell tool gets those directories on PATH when it runs outside the sandbox, and not when it runs inside it. Permission rules and the sandbox cover the tool calls Claude makes, not the code a plugin runs by itself: hooks, monitors, MCP servers, LSP servers and mod processes run outside the sandbox with full user permissions; a call to one of the plugin's MCP tools and a Bash command running a bin/ executable are themselves tool calls, so permission rules apply. The entry records this documented PATH visibility and sandbox division.</td>
+</tr>
+<tr>
+<td>doc_plugin_monitor_background_shell_lifecycle</td>
+<td>Plugin monitors: background shell commands Claude Code starts at session start, on plugin reload, or the first named-skill run; lifecycle distinct from hooks and MCP servers</td>
+<td>official-public-documentation-entry</td>
+<td>Official plugin security reference: a plugin's monitors run as background shell commands that Claude Code starts on its own when the session starts, when plugins are reloaded, or the first time a named skill runs. Monitors are distinct from command hooks, MCP servers, LSP servers and mod processes listed in the same component inventory. The entry records the documented monitor start triggers and component distinction; it does not model monitor process supervision, restart policy or output channels beyond the public description.</td>
+</tr>
+<tr>
+<td>entry_2_1_330_managed_marketplace_auto_update_optout</td>
+<td>2.1.330 managed extraKnownMarketplaces auto-update by default on or after November 30, 2026; opt out with autoUpdate: false on the entry</td>
+<td>official-public-changelog-entry</td>
+<td>Official changelog 2.1.330 (November 20, 2026): on or after November 30, 2026, plugin marketplaces listed in managed extraKnownMarketplaces will auto-update by default. To opt one out, set "autoUpdate": false on its entry. The entry records the documented managed-source transition, date threshold and per-entry opt-out; marketplace installation trust and update verification are otherwise covered by the existing marketplace anchors.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="session">Session<a class="headerlink" href="#session" title="Permanent link">&para;</a></h2>
@@ -15391,6 +15649,24 @@
 <td>official-public-docs-derived</td>
 <td>A project organizes ongoing work into threads against shared standing instructions; each thread carries its own task or report and produces reviewable changes rather than an unbounded background session.</td>
 </tr>
+<tr>
+<td>doc_background_bash_memory_pressure_reap</td>
+<td>Background Bash memory-pressure reap: critical pressure stops idle sessions at least 30 minutes idle with no running turn or subagent; CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 disables it</td>
+<td>official-public-documentation-entry</td>
+<td>Official interactive-mode reference: on macOS and Linux, Claude Code stops running background tasks when the operating system reports critical memory pressure, provided the session has been idle for at least 30 minutes and no turn or subagent is running. Set CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP to 1 to turn off memory-pressure stops. Background tasks are also terminated automatically when output exceeds 5GB, and a background command started by a foreground subagent ends when that subagent's run ends, whether finished, failed, or interrupted. The entry records the documented reap conditions, disable switch, output cap and subagent-owned command boundary.</td>
+</tr>
+<tr>
+<td>doc_shell_mode_exclamation_prefix</td>
+<td>Shell mode with ! prefix: command and output enter context, real-time progress, Ctrl+B background, no Claude approval; outside strict sandbox the command runs outside the sandbox</td>
+<td>official-public-documentation-entry</td>
+<td>Official interactive-mode reference: prefixing input with ! runs a shell command directly without going through Claude. Shell mode adds the command and its output to conversation context, shows real-time progress and output, supports the same Ctrl+B backgrounding for long-running commands, requires no Claude interpretation or approval, and supports history and live file-path Tab autocomplete. Exit with Escape, Backspace, or Ctrl+U on an empty prompt; pasting text starting with ! into an empty prompt enters shell mode automatically. Unless the session uses a strict sandbox mode, shell-mode commands run outside the sandbox even when sandboxing is enabled, because the sandbox applies to commands Claude runs. respondToBashCommands=false adds output to context without a response. The entry records these documented shell-mode rules and sandbox distinction.</td>
+</tr>
+<tr>
+<td>doc_queue_message_send_now_key_behavior</td>
+<td>Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue</td>
+<td>official-public-documentation-entry</td>
+<td>Official interactive-mode reference: Ctrl+Enter or Ctrl+X Ctrl+S sends queued messages and the current draft right away. In shell mode the key only queues the command. In terminals that do not report extended keys, Ctrl+Enter arrives as plain Enter; Ctrl+X Ctrl+S works in any terminal. The behavior requires Claude Code v2.1.275 or later. Messages queued while tool calls run pass to Claude as soon as those calls finish within the same turn; commands and shell commands are held until the turn ends, then run one at a time in queue order. Esc interrupts Claude but keeps queued entries. The entry records the documented keybinding variants, version gate, shell-mode restriction and queue ordering.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -15871,6 +16147,24 @@
 <td>PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior</td>
 <td>official-public-docs-derived</td>
 <td>官方 PR Steward pull-request 文档：仓库可在 .claude/skills/steward/SKILL.md 保存供所有人 PR 使用的 Steward 指令；该文件是给代理的指令材料，边界是项目技能配置与人工评审规则不能替代审批、合并保护。</td>
+</tr>
+<tr>
+<td>doc_security_scan_effort_low_medium_high</td>
+<td>claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting</td>
+<td>official-public-documentation-entry</td>
+<td>Official Claude Security plugin reference: findings go through the same independent verification at low, medium and high. Low is a quick first look and skips the architecture map when scanning a codebase; medium is the default; high does what medium does plus more hunting for vulnerabilities in the same code. A large-repository scan that finds less can use high, rescan, or both; each can surface findings a medium scan misses. The change scan accepts --change-scan-effort high, which uses more agents, takes longer and costs several times as much, and lists vulnerabilities older than the change. The entry records the documented tier semantics and cost boundary.</td>
+</tr>
+<tr>
+<td>doc_security_threat_model_command</td>
+<td>/claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability</td>
+<td>official-public-documentation-entry</td>
+<td>Official Claude Security reference: /claude-security:threat-model starts Claude Code at the repository root and drafts a threat model that later scans can use. Claude reads code and any scan report, then asks about the system and what else it may read: folders, connectors, or pasted text. Before saving Yes the user checks the draft as .claude-security/threat-model.md, because a wrong statement can hide a vulnerability from a later scan; a scan report can also write CLAUDE-SECURITY-PRECONDITIONS.md recording whether each finding's preconditions are met, not met, or not shown. The entry records the documented command, output file and draft-trust warning.</td>
+</tr>
+<tr>
+<td>doc_security_attack_surface_analysis</td>
+<td>/claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked</td>
+<td>official-public-documentation-entry</td>
+<td>Official Claude Security reference: run /claude-security:attack-surface-analysis at the repository root, in auto mode where available. An analysis may take a long time and use significant tokens; until it ends, leave Claude Code open and do not commit, switch branches, or edit files. The analysis does not replace a scan that looks for vulnerabilities; it examines attacker-reachable parts of the project and proposes changes to shrink the surface. Its report and any attack-surface-patches are treated as untested until checked personally. The entry records this documented purpose, non-interruption rule and verification boundary.</td>
 </tr>
 </tbody>
 </table>
@@ -16376,6 +16670,12 @@
 <td>Agent view keyboard shortcuts for grouping, selection and session actions</td>
 <td>official-public-docs-derived</td>
 <td>Agent view documentation lists keyboard shortcuts used to organize session rows, select entries and trigger available actions; shortcuts are an interaction surface, not background execution policy.</td>
+</tr>
+<tr>
+<td>entry_2_1_332_vscode_second_logout_success</td>
+<td>2.1.332 VS Code: second Logout in same window no longer reports success while first run still active; failure adds Show logs button</td>
+<td>official-changelog-derived-entry</td>
+<td>Official CHANGELOG 2.1.332 VS Code fix: a second Logout in the same window previously reported success while the first logout was still running; the fix removes that false success, and the error shown when logout fails now includes a Show logs button. Records the changelog-described UI behavior and boundary only; no internal sign-out protocol fields.</td>
 </tr>
 </tbody>
 </table>
@@ -17649,6 +17949,12 @@
 <td>LSP tool activation: language-server code intelligence; inactive until a code-intelligence plugin and inactive in cloud sessions</td>
 <td>official-public-docs-derived</td>
 <td>Official tools-reference documentation: the LSP tool provides code intelligence from a running language server and reports type errors and warnings after file edits; it can navigate to definitions, references, type information, file symbols, workspace symbols, implementations and call hierarchies. Claude Code keeps the tool inactive until a code-intelligence plugin for the language is installed. In cloud sessions, plugin language servers are not started, so the LSP tool stays inactive there.</td>
+</tr>
+<tr>
+<td>doc_cli_plugin_validate</td>
+<td><code>claude plugin validate &lt;dir&gt;</code>: offline audit of a Mod's hooks: and calls: lines; default matcher key <code>plugin</code></td>
+<td>official-public-docs-derived</td>
+<td>Official admin documentation: claude plugin validate runs on a plugin directory without executing it. Output hooks: lines list the events the Mod receives; calls: lines list the mods API methods its code calls. A <code>default matcher key: plugin</code> note means the preceding hook skips other Mods' controls and drawings. Claude Code refuses to load a Mod that uses the mods API in a way this command cannot read. v2.1.323 or later wraps long manifests onto continuation lines.</td>
 </tr>
 </tbody>
 </table>
@@ -49504,6 +49810,378 @@
 <td>集成</td>
 <td>Mod tool.check e.isReadOnly read-only tool-call report</td>
 <td>e.ceiling sits alongside the documented tool.check read-only field on the tool.check hook family anchor.</td>
+</tr>
+<tr>
+<td>Mod settings hook event: classic.<Event> such as classic.Stop</td>
+<td>集成</td>
+<td>Mod reference: files, hook function, events, Mods API methods, render sites and UI elements</td>
+<td>Settings hook event names mount on the documented Mods reference events grouping.</td>
+</tr>
+<tr>
+<td>Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open</td>
+<td>集成</td>
+<td>Mod reference: files, hook function, events, Mods API methods, render sites and UI elements</td>
+<td>Mods API method events mount on the documented Mods reference events grouping.</td>
+</tr>
+<tr>
+<td>Mod plugin.register event: intervene before another mod's hooks module loads</td>
+<td>集成</td>
+<td>Mod reference: files, hook function, events, Mods API methods, render sites and UI elements</td>
+<td>plugin.register load-interception event mounts on the documented Mods reference grouping.</td>
+</tr>
+<tr>
+<td>Mod engine.create event: Mods API construction hook that can add a namespace</td>
+<td>集成</td>
+<td>Mod reference: files, hook function, events, Mods API methods, render sites and UI elements</td>
+<td>engine.create construction event mounts on the documented Mods reference grouping.</td>
+</tr>
+<tr>
+<td>Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open</td>
+<td>依赖</td>
+<td>Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action</td>
+<td>API method event checks next.origin.plugin engine before refusing an action that also fires for Claude Code's own calls.</td>
+</tr>
+<tr>
+<td>Mod Box borderStyle: named terminal border styles for a Box element</td>
+<td>集成</td>
+<td>Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes</td>
+<td>Box border style property mounts on the documented Mod UI Text/Markdown/Code/Box/input element grouping.</td>
+</tr>
+<tr>
+<td>Mod Box spacing props and step names measured in terminal cells</td>
+<td>集成</td>
+<td>Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes</td>
+<td>Box spacing props and steps mount on the documented Mod UI element grouping.</td>
+</tr>
+<tr>
+<td>Mod Text typography props: size, weight, mono and tabular with renderer support check</td>
+<td>集成</td>
+<td>Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes</td>
+<td>Text typography props mount on the documented Mod UI element grouping.</td>
+</tr>
+<tr>
+<td>SDK cost accumulation: independent calls add totals; resumed session restores transcript spend</td>
+<td>集成</td>
+<td>SDK 成本与用量追踪</td>
+<td>Cross-call session total accumulation mounts on the SDK cost and usage tracking capability.</td>
+</tr>
+<tr>
+<td>SDK output tokens: assistant-message placeholder count; real output count read from result message</td>
+<td>集成</td>
+<td>SDK 成本与用量追踪</td>
+<td>Output-token placeholder and result-message reading mounts on the SDK cost and usage tracking capability.</td>
+</tr>
+<tr>
+<td>SDK failed-conversation usage: success and error results both carry usage and cost; optional None check</td>
+<td>集成</td>
+<td>SDK 成本与用量追踪</td>
+<td>Failed-conversation usage reading mounts on the SDK cost and usage tracking capability.</td>
+</tr>
+<tr>
+<td>SDK output tokens: assistant-message placeholder count; real output count read from result message</td>
+<td>集成</td>
+<td>ResultMessage total_cost_usd and cumulative usage cover the query call and restored session spend</td>
+<td>Real output count is added to the result message that carries the cumulative query-call and restored-session estimate.</td>
+</tr>
+<tr>
+<td>SDK cost accumulation: independent calls add totals; resumed session restores transcript spend</td>
+<td>集成</td>
+<td>Usage scope separates query() call, step request/response cycle and resumed session</td>
+<td>Accumulation rule follows the documented query-call, step and resumed-session usage scope separation.</td>
+</tr>
+<tr>
+<td>Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth</td>
+<td>集成</td>
+<td>apiKeyHelper slow-helper 10-second notice and three-attempt failure boundary</td>
+<td>Helper timing boundary sits inside the documented credential resolution order anchor.</td>
+</tr>
+<tr>
+<td>Microsoft Foundry third authentication mode: ANTHROPIC_FOUNDRY_AUTH_TOKEN Bearer token above API key and Azure default credential chain</td>
+<td>集成</td>
+<td>Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor</td>
+<td>Foundry Bearer-token mode and /logout boundary are mounted on the existing Microsoft Foundry deployment anchor.</td>
+</tr>
+<tr>
+<td>Google Cloud Agent Platform IAM role roles/aiplatform.user includes aiplatform.endpoints.predict for invocation and token counting</td>
+<td>集成</td>
+<td>Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs</td>
+<td>Agent Platform IAM role and prediction permission are mounted on the existing GCP deployment anchor.</td>
+</tr>
+<tr>
+<td>Amazon Bedrock IAM policy: InvokeModel, InvokeModelWithResponseStream, ListInferenceProfiles, GetInferenceProfile and Marketplace subscription actions</td>
+<td>受边界约束</td>
+<td>Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls</td>
+<td>Bedrock invoke and inference-profile permissions are the documented AWS-side boundary on the existing Bedrock deployment anchor.</td>
+</tr>
+<tr>
+<td>Claude Approvals check title statuses: waiting on human, waiting on Code Review or classifier, rule or policy held, passed or nothing ran</td>
+<td>集成</td>
+<td>Claude Approvals PR 检查与审批策略评估</td>
+<td>Approvals title status classes extend the existing Claude Approvals check anchor.</td>
+</tr>
+<tr>
+<td>Connected GitHub accounts: Owner connection installs the App on an org; Member connection links accounts the member owns where the App is installed</td>
+<td>集成</td>
+<td>anthropics/claude-code-action</td>
+<td>Owner/Member GitHub account connection records the App installation relation beside the existing CI action anchor.</td>
+</tr>
+<tr>
+<td>GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported</td>
+<td>集成</td>
+<td>anthropics/claude-code-action</td>
+<td>GHES supported and unsupported feature rows mount on the existing CI integration anchor.</td>
+</tr>
+<tr>
+<td>GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation</td>
+<td>集成</td>
+<td>GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported</td>
+<td>App permissions and webhook events are the permission detail behind the existing GHES support matrix entry.</td>
+</tr>
+<tr>
+<td>GitHub Action provider inputs use_bedrock / use_vertex / use_foundry; OIDC short-lived credentials, no long-lived cloud secret in the repository</td>
+<td>集成</td>
+<td>Action 常用输入参数集</td>
+<td>Provider OIDC inputs and short-lived credential boundary mount on the existing Action parameter anchor.</td>
+</tr>
+<tr>
+<td>Plugin install scopes: user (~/.claude/settings.json), project (.claude/settings.json committed) and local (.claude/settings.local.json); local overrides project overrides user</td>
+<td>集成</td>
+<td>enabledPlugins maps plugin@marketplace names to per-scope on/off booleans</td>
+<td>User/project/local install scopes extend the existing enabledPlugins settings anchor.</td>
+</tr>
+<tr>
+<td>Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune</td>
+<td>集成</td>
+<td>Plugin dependency version range: semver constraint, marketplace resolution and cross-marketplace allowlist</td>
+<td>Dependency enable/disable/uninstall lifecycle mounts on the existing semver-range dependency anchor.</td>
+</tr>
+<tr>
+<td>Plugin declared dependencies: installed and enabled at scope; enable activates installed disabled deps; disable refuses while another plugin needs it; uninstalled deps remain until prune</td>
+<td>依赖</td>
+<td>插件清单 optionalDependencies 可选依赖声明</td>
+<td>Declared dependency lifecycle sits alongside the documented optionalDependencies declaration.</td>
+</tr>
+<tr>
+<td>PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off</td>
+<td>集成</td>
+<td>PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）</td>
+<td>Steward start modes mount on the existing PR Steward agent anchor.</td>
+</tr>
+<tr>
+<td>PR Steward Excluded users: GitHub usernames skipped from Steward work under the Steward switch</td>
+<td>集成</td>
+<td>PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off</td>
+<td>Excluded-users filter sits under the existing Steward start-option entry.</td>
+</tr>
+<tr>
+<td>PR Steward limits: monthly organization or usage-credit limit pauses and resumes on next push or comment; repository spend cap stops the PR and a writer can restart with the full cap</td>
+<td>集成</td>
+<td>PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off</td>
+<td>Monthly limit pause and repository spend-cap restart boundary mount on the existing Steward start-option entry.</td>
+</tr>
+<tr>
+<td>claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting</td>
+<td>集成</td>
+<td>End-of-turn security review sends working-tree diff to separate background model reviewer</td>
+<td>Scan effort tiers extend the existing security review boundary anchor.</td>
+</tr>
+<tr>
+<td>/claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability</td>
+<td>集成</td>
+<td>End-of-turn security review sends working-tree diff to separate background model reviewer</td>
+<td>Threat-model command and draft warning mount on the existing security review anchor.</td>
+</tr>
+<tr>
+<td>/claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked</td>
+<td>集成</td>
+<td>End-of-turn security review sends working-tree diff to separate background model reviewer</td>
+<td>Attack-surface analysis mounts on the existing security review anchor.</td>
+</tr>
+<tr>
+<td>Security plugin patches are never applied automatically: F<n>.patch in the report patches/ folder; an independent agent reviews; the user asks Claude to apply or applies from the shell</td>
+<td>受边界约束</td>
+<td>End-of-turn security review sends working-tree diff to separate background model reviewer</td>
+<td>Manual patch apply and independent review are the patch boundary on the existing security review anchor.</td>
+</tr>
+<tr>
+<td>Background Bash memory-pressure reap: critical pressure stops idle sessions at least 30 minutes idle with no running turn or subagent; CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 disables it</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>Background Bash reap conditions and subagent-owned command boundary mount on the existing session lifecycle anchor.</td>
+</tr>
+<tr>
+<td>Shell mode with ! prefix: command and output enter context, real-time progress, Ctrl+B background, no Claude approval; outside strict sandbox the command runs outside the sandbox</td>
+<td>集成</td>
+<td>Background Bash memory-pressure reap: critical pressure stops idle sessions at least 30 minutes idle with no running turn or subagent; CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 disables it</td>
+<td>Shell-mode ! rules and sandbox distinction sit alongside the existing background-task lifecycle entry.</td>
+</tr>
+<tr>
+<td>Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue</td>
+<td>集成</td>
+<td>Background Bash memory-pressure reap: critical pressure stops idle sessions at least 30 minutes idle with no running turn or subagent; CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 disables it</td>
+<td>Queued-message send-now keybinding and ordering sit under the existing interactive session lifecycle entry.</td>
+</tr>
+<tr>
+<td>Example settings files: developer ~/.claude/settings.json, team committed .claude/settings.json, organization managed-settings.json; plausible examples, not a recommended baseline; settings files accept no comments</td>
+<td>集成</td>
+<td>enabledPlugins maps plugin@marketplace names to per-scope on/off booleans</td>
+<td>Example settings files and non-baseline status mount on the existing settings anchor.</td>
+</tr>
+<tr>
+<td>Five parallel agent approaches: subagents, agent view, agent teams, Projects, dynamic workflows; compared by coordinator, worker communication and shared-file isolation</td>
+<td>集成</td>
+<td>Workflow large-run advisory warning: agent count and projected token threshold</td>
+<td>Five-approach coordination comparison mounts on the existing workflow advisory capability anchor.</td>
+</tr>
+<tr>
+<td>Plugin marketplace trust: untrusted source outside github.com/anthropics/ stops loading; archive source sha256 digest mismatch refuses install; digest pin separate from catalog commit SHA</td>
+<td>受边界约束</td>
+<td>市场分层：官方 / 社区 / 第三方</td>
+<td>Reserved-name source namespace and archive digest verification mount on the existing marketplace tier boundary.</td>
+</tr>
+<tr>
+<td>Plugin bin/ directory added to the Bash tool shell PATH; PowerShell tool receives it outside the sandbox only, not inside; plugin hooks, monitors, MCP/LSP servers and mod processes run outside the sandbox</td>
+<td>集成</td>
+<td>插件打包单元</td>
+<td>bin/ PATH visibility and sandbox division mount on the existing plugin bundle anchor.</td>
+</tr>
+<tr>
+<td>Plugin monitors: background shell commands Claude Code starts at session start, on plugin reload, or the first named-skill run; lifecycle distinct from hooks and MCP servers</td>
+<td>集成</td>
+<td>插件打包单元</td>
+<td>Monitor start-trigger lifecycle mounts on the existing plugin bundle anchor.</td>
+</tr>
+<tr>
+<td>Agent-based hook: 60-second default timeout, up to 50 tool-use turns; ok/reason format; no impossible field and no continueOnBlock; on ok:false PreToolUse/PostToolUse continue like continueOnBlock</td>
+<td>集成</td>
+<td>Prompt / Agent Hook 处理器字段</td>
+<td>Agent hook timeout, turn cap and missing-field boundary extend the existing prompt/agent handler fields anchor.</td>
+</tr>
+<tr>
+<td>2.1.330 managed extraKnownMarketplaces auto-update by default on or after November 30, 2026; opt out with autoUpdate: false on the entry</td>
+<td>集成</td>
+<td>/status：Marketplace auto-update 行列出托管市场及其不自动更新原因</td>
+<td>Managed marketplace auto-update opt-out mounts on the existing auto-update changelog row anchor.</td>
+</tr>
+<tr>
+<td>2.1.330 unrecognized sonnet/haiku names use the shorter system prompt; CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 gives every model the full prompt</td>
+<td>集成</td>
+<td>Automatic content-based fallback for classifier-flagged requests</td>
+<td>Unknown-model system-prompt selection sits on the existing model fallback capability anchor.</td>
+</tr>
+<tr>
+<td>2.1.330 subagent model fallback carries over: no-model agents and their forks run on the fallback; nested agents use its Bedrock region</td>
+<td>依赖</td>
+<td>Automatic content-based fallback for classifier-flagged requests</td>
+<td>Subagent fallback carryover propagates from the existing model fallback capability anchor.</td>
+</tr>
+<tr>
+<td>Built-in guard <code>sec-default@builtin</code> (listed as <code>cc-plugin-sec-default</code>): policy Mod loaded ahead of every user Mod; fail-closed</td>
+<td>受边界约束</td>
+<td>Mod plugin.register event: intervene before another mod's hooks module loads</td>
+<td>Built-in guard anchored to existing plugin.register Mod event entry; records load triggers and fail-closed semantics from official admin docs.</td>
+</tr>
+<tr>
+<td><code>allowManagedModsOnly</code> guard option: refuse users' own Mods; only organization Mods and built-in Mods run their hooks</td>
+<td>依赖</td>
+<td>Mod plugin.register event: intervene before another mod's hooks module loads</td>
+<td>Managed-only Mod policy option anchored to the built-in guard boundary.</td>
+</tr>
+<tr>
+<td><code>allowModsToOverrideDenyRules</code> guard option: permit a user Mod's approval to pass a deny rule in the default guarded outcomes</td>
+<td>依赖</td>
+<td>Mod plugin.register event: intervene before another mod's hooks module loads</td>
+<td>Deny-override policy option anchored to the built-in guard boundary.</td>
+</tr>
+<tr>
+<td><code>plugin.register</code> Mod event: fired as each other Mod is about to load; carries e.tier, e.uses.calls and e.provides.modules</td>
+<td>集成</td>
+<td>Hooks 生命周期钩子</td>
+<td>plugin.register load-time event anchored to existing hook lifecycle capability.</td>
+</tr>
+<tr>
+<td><code>claude plugin validate &lt;dir&gt;</code>: offline audit of a Mod's hooks: and calls: lines; default matcher key <code>plugin</code></td>
+<td>依赖</td>
+<td>Mod plugin.register event: intervene before another mod's hooks module loads</td>
+<td>Offline Mod capability audit command anchored to plugin.register event that consumes the same manifest list.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.command.register</code>: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws</td>
+<td>暴露能力</td>
+<td>Mods API: session.start registers user commands and Claude-callable tools with input schema</td>
+<td>Command registration method anchored to existing session.start command/tool registration capability.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.model.complete</code> vs <code>$.model.fork</code>: standalone prompt request vs conversation repeated with appended prompt</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>Model request methods anchored to existing Mods API model/background/session-messages capability.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.wasm.compile</code>: load a file up to 64 MiB as a WebAssembly module; v2.1.326 or later</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>WASM compile namespace method anchored to existing Mods API capability entry.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>Filesystem namespace anchored to existing Mods API capability entry.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.process.run</code> and <code>$.process.spawn</code>: argument-list command, no shell; spawn output withhold after exit is not undone</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>Process namespace anchored to existing Mods API capability entry; records non-undoable spawn withhold boundary.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.http.fetch</code>: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>HTTP namespace anchored to existing Mods API capability entry; redirect header-drop boundary recorded.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.store</code>: plugin-private JSON key-value store kept between sessions</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>Store namespace anchored to existing Mods API capability entry.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.env.get</code> and <code>$.env.set</code>: read and write environment variables; name written as a string literal</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>Environment namespace anchored to existing Mods API capability entry.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.settings.read()</code>: merged settings, one source, or one key; source user/project/local/flag/policy</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>Settings read method anchored to existing Mods API capability entry.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>Session read accessors anchored to existing Mods API session-messages capability entry.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.mcp.call</code>: call a tool on a connected MCP server from a Mod hook</td>
+<td>暴露能力</td>
+<td>Mods API: call model, background work, cross-session messages, file/process/network reach</td>
+<td>MCP call namespace anchored to existing Mods API capability entry.</td>
+</tr>
+<tr>
+<td>2.1.332 VS Code: second Logout in same window no longer reports success while first run still active; failure adds Show logs button</td>
+<td>暴露能力</td>
+<td>VS Code / Cursor 扩展</td>
+<td>VS Code changelog fix anchored to existing VS Code surface entry.</td>
+</tr>
+<tr>
+<td>apiKeyHelper slow-helper 10-second notice and three-attempt failure boundary</td>
+<td>集成</td>
+<td>Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth</td>
+<td>Helper timing and failure boundary sits inside the documented credential resolution order anchor.</td>
 </tr>
 </tbody>
 </table>
