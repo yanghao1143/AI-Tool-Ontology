@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3244** 个实例、**5507** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3256** 个实例、**5520** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -31,6 +31,7 @@
 | doc_project_when_to_use | Projects: when a standing project coordinator fits ongoing multi-thread work | official-public-docs-derived | Projects documentation defines the use case for a persistent project that coordinates ongoing work across threads; standalone sessions, workflows and other tools remain separate when they fit better. |
 | doc_project_create | Project creation: start a new project or continue from an existing session | official-public-docs-derived | Projects can be created from scratch or started from an existing session; creation follows prerequisites, repository access and the official project setup flow. |
 | doc_claude_ship_agent_trio_overview | Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests | official-public-docs-derived | Official Claude Ship page: Ship is a set of agents that help prepare team GitHub pull requests for merge. Code Review flags logic errors, security vulnerabilities and broken edge cases; PR Steward works on review feedback and failing checks and pushes fix commits; Claude Approvals checks the PR against an approval policy the team writes. Together they can take a PR through review, fixes and an approval decision; what merges is determined by settings and GitHub branch rules. Ship is available on Team and Enterprise plans; Code Review is generally available while PR Steward and Claude Approvals are in public beta; the agents are unavailable to organizations with Zero Data Retention enabled, HIPAA configuration applied, or customer-managed encryption keys. PR Steward is designed not to approve or merge pull requests. The local /ship command reviews and fixes one of the user's own PRs. The entry records the documented trio scope, availability and merge-governance boundary. |
+| doc_enterprise_deployment_comparison | 企业部署选项比较矩阵：Teams/Enterprise、Console、Bedrock、AWS Platform、Agent Platform、Foundry | official-public-documentation-entry | 官方第三方集成（企业部署概览）文档：组织可经 Anthropic 直接或云提供商部署 Claude Code；比较表覆盖 Teams/Enterprise、Anthropic Console、Amazon Bedrock、Claude Platform on AWS、Google Cloud Agent Platform（原 Vertex AI）与 Microsoft Foundry，各自标注适用对象与计费方式。该条目记录部署选项比较矩阵的分组边界；各具体部署行与模型服务依赖由既有 Teams/Enterprise/Console/Bedrock/Vertex/Foundry 条目承载，不推断未公开的提供商内部映射。 |
 
 ## 代理 SDK
 
@@ -230,6 +231,8 @@
 | doc_stream_cutoff_message_stop_before_turn_end | 流在消息中途被截断时，回合结束前仍收到 message_stop；中断回合、取消或网络断开均可导致截断 | official-public-document | 流在消息中途被截断时，回合结束前仍收到 message_stop；中断回合、取消或网络断开均可导致截断 |
 | doc_stream_tool_call_incremental_start_input_complete | 工具调用增量流式呈现：可跟踪工具启动、输入生成过程与完成时刻 | official-public-document | 工具调用增量流式呈现：可跟踪工具启动、输入生成过程与完成时刻 |
 | doc_stream_partial_structured_output_unvalidated_chunks | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 | official-public-document | 开启部分消息时，结构化输出 JSON 以未校验的 input_json_delta 块流式到达，校验结果仅在最终消息返回 |
+| doc_todo_tracker_class | TaskTracker 类：按任务 ID 维护待办映射并重渲染进度摘要 | official-doc-derived | 官方 todo-tracking 参考：应用监视流出的 TaskCreate 与 TaskUpdate tool_use 块，在示例 TaskTracker 类中按任务 ID 维护任务映射与待处理创建映射，每次变更重渲染进度摘要；摘要统计已完成与进行中任务，活动项显示 activeForm 而非 subject。该形状用于应用维护进度展示而非逐条记录事件；本条记录公开示例类结构边界，不收录内部实现算法细节。 |
+| doc_todo_create_output | TaskCreateOutput：TaskCreate 结构化输出类型（TypeScript；Python 为同形 dict） | official-doc-derived | 官方 todo-tracking 参考：分配的任务 ID 不在 TaskCreate 输入中；Claude Code 把每个工具的结构化输出放在携带 tool_result 块的用户消息 tool_use_result 字段。TaskCreate 的该对象在 TypeScript 工具输出类型下记为 TaskCreateOutput，Python 侧为同形状的普通 dict；跟踪器按 tool_use_id 配对 tool_result 块与 tool_use 调用，再从配对消息的 tool_use_result 读取 task.id。 |
 
 ## 模型 Client SDK
 
@@ -391,6 +394,7 @@
 | doc_routine_oneoff_schedule_single_future_timestamp | 一次性 schedule 在指定未来时间戳运行单次；区别于周期重复的定时触发 | official-public-document | 一次性 schedule 在指定未来时间戳运行单次；区别于周期重复的定时触发 |
 | doc_routine_cli_schedule_command_creation | 会话内运行 /schedule 对话式创建定时任务，也可直接传入描述创建周期任务；CLI 与 Web、Desktop 写入同一配置 | official-public-document | 会话内运行 /schedule 对话式创建定时任务，也可直接传入描述创建周期任务；CLI 与 Web、Desktop 写入同一配置 |
 | doc_routine_run_now_manage_list_update_cli | /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 | official-public-document | /schedule list、update、run 查看、修改并立即启动定时任务；详情页支持 Run now 与启停开关 |
+| doc_routine_github_pull_request_events | 定时任务 GitHub 触发器：Pull request 事件类别与 PR 过滤字段 | official-doc-derived | 官方 routines 文档：GitHub 触发器可在 Pull request、Release、Issue 事件类别内选择具体动作（如 pull_request.opened）或响应类别全部动作；PR 过滤字段包括作者、标题、正文、基础分支、头部分支、标签与是否草稿，所有过滤条件须同时匹配任务才触发。事件选择与过滤条件区别于 schedule 周期触发与 API 调用触发。 |
 
 ## 核心能力
 
@@ -1561,6 +1565,10 @@
 | doc_headless_plugin_mcp_load_failure_system_init_detection | 利用 system/init 事件中的插件字段捕获未加载成功的插件；--plugin-dir 目录或归档加载失败时插件条目缺失 | official-public-document | 利用 system/init 事件中的插件字段捕获未加载成功的插件；--plugin-dir 目录或归档加载失败时插件条目缺失 |
 | doc_headless_allowedtools_automatic_tool_approval | --allowedTools 列出无需提示即可使用的工具；Read、Edit 列入后可在对应范围内免审批读写文件 | official-public-document | --allowedTools 列出无需提示即可使用的工具；Read、Edit 列入后可在对应范围内免审批读写文件 |
 | doc_routine_usage_limits_subscription_consumption | 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 | official-public-document | 定时任务与交互会话同样消耗订阅用量；当前消耗在用量页面查看，受套餐与额度限制 |
+| env_anthropic_model | ANTHROPIC_MODEL：本次启动会话的模型别名或完整模型名 | configuration-documentation | 官方模型配置文档：ANTHROPIC_MODEL=<alias\|name> 与 --model 标志一样只作用于本次启动的会话；后续 /model 保存的选择在再次启动时优先于该变量。该变量与 model 设置键、组织默认模型共同参与模型选择优先级解析；本条只记录公开配置入口，不推断模型权重或内部路由。 |
+| env_anthropic_default_model | ANTHROPIC_DEFAULT_MODEL：新会话默认起始模型（v2.1.236+） | configuration-documentation | 官方模型配置文档：ANTHROPIC_DEFAULT_MODEL=<alias\|name> 选择新会话默认起始模型，要求 Claude Code v2.1.236 或更高版本；仅当 --model 标志、ANTHROPIC_MODEL、各设置文件中的 model 值以及组织默认模型都未选定模型时，变量模型才生效。/model 保存的选择在后续启动时优先于该变量。 |
+| env_claude_code_max_context_tokens | CLAUDE_CODE_MAX_CONTEXT_TOKENS：覆盖当前模型假定的上下文窗口大小 | configuration-documentation | 官方环境变量文档：CLAUDE_CODE_MAX_CONTEXT_TOKENS 覆盖 Claude Code 为当前模型假定的上下文窗口大小；自 v2.1.193 起其适用方式取决于模型 ID 的解析结果，用于经 ANTHROPIC_BASE_URL 路由到上下文窗口与内置名称大小不一致的模型。未知模型 ID 的窗口假定由该变量纠正；区别于关闭未知模型窗口强制压缩的开关变量。 |
+| env_claude_code_auto_compact_window | CLAUDE_CODE_AUTO_COMPACT_WINDOW：自动压缩触发窗口（≥100000 tokens） | configuration-documentation | 官方环境变量文档：CLAUDE_CODE_AUTO_COMPACT_WINDOW 设置自动压缩窗口，即上下文填充到何种程度触发压缩，取值为 100000 或更多 token；200k 这类带后缀的值要求 v2.1.304 或更高版本。窗口优先级与状态栏 used_percentage 效果见模型配置文档的自动压缩窗口章节；网关在 200K 以上拒绝请求时可按该边界设置对应窗口。 |
 
 ## 安全与许可边界
 
@@ -1896,6 +1904,7 @@
 | doc_project_model_context_management | Project model and context management: model choice delegated with context budget handling | official-public-docs-derived | Project documentation covers model selection and letting Claude manage context; model choice and context budget do not grant repository, network or filesystem permissions beyond the host policy. |
 | doc_foundry_bearer_token_third_auth_mode | Microsoft Foundry third authentication mode: ANTHROPIC_FOUNDRY_AUTH_TOKEN Bearer token above API key and Azure default credential chain | official-public-documentation-entry | Official Foundry reference: Foundry supports API key (ANTHROPIC_FOUNDRY_API_KEY), Entra ID through the Azure SDK default credential chain, and a Bearer token passed as ANTHROPIC_FOUNDRY_AUTH_TOKEN on every Authorization header. The Bearer token takes precedence over the API key and the default credential chain. Under Foundry, the /logout command is unavailable because authentication is handled through Azure credentials. The entry records the three documented modes and their precedence against the existing Foundry anchor. |
 | doc_vertex_aiplatform_user_iam_role | Google Cloud Agent Platform IAM role roles/aiplatform.user includes aiplatform.endpoints.predict for invocation and token counting | official-public-documentation-entry | Official Vertex reference: assign the roles/aiplatform.user role to a caller; it includes aiplatform.endpoints.predict, the permission required for model invocation and token counting. Custom roles are permitted, and a dedicated GCP project is recommended. The entry records the documented standard role and required permission only; it does not model service-account impersonation or VPC-SC configuration. |
+| doc_model_opusplan_setting | opusplan 模型别名：计划模式用 Opus，执行阶段切 Sonnet | official-doc-derived | 官方模型配置文档：opusplan 别名提供自动化混合策略——计划模式用 opus 做复杂推理与架构决策，执行模式自动切换到 sonnet 生成代码与实现；可用 opusplan[1m] 请求 1M 上下文窗口（/model 设置需 v2.1.265+，更早版本用 --model 标志或 model 设置）。availableModels 排除最新 Opus 但允许旧版本时，opusplan 用最新被允许的 Opus 做计划；所有 Opus 被排除时才停留在 Sonnet。 |
 
 ## 仓库/分发制品
 
@@ -1968,6 +1977,7 @@
 | doc_mcp_other_surfaces_connection | MCP server connection from other Claude Code surfaces | official-public-docs-derived | MCP quickstart notes the same configured server can connect from other Claude Code surfaces; availability across surfaces depends on configuration scope and the host surface's supported MCP runtime. |
 | doc_channel_supported_channels | Supported inbound channels: external hosts that push events into a running session | official-public-docs-derived | Channels documentation lists the supported inbound channel surface for delivering external events or messages to a running Claude Code session; each channel runs through its own connector and permission handling. |
 | doc_slack_retired_replacement_plans | Claude Code in Slack retired: replacement entry points by Team/Enterprise and Pro/Max/Ultra plans | official-public-docs-derived | Official Slack page: the earlier Claude Code in Slack integration is retired. In a workspace not connected to Claude Tag, @Claude replies that the workspace is not set up for Claude Tag. Team and Enterprise plans use Claude Tag when present (with admin setup and migration guidance); Pro, Max and Ultra individual plans cannot use Claude Tag and start tasks in Projects (where available) or cloud sessions. The entry records the documented plan-based replacement boundary only; it does not model the Slack app internals or approval policy. |
+| doc_network_https_proxy_variable | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | configuration-documentation | 官方企业网络配置文档：Claude Code 遵循标准代理环境变量；HTTPS_PROXY（及 HTTP_PROXY、NO_PROXY）在启动前于 shell 或 settings.json 配置。小写变体同样有效，Claude Code 按 https_proxy、HTTPS_PROXY、http_proxy、HTTP_PROXY 的顺序取第一个已设置项。loopback（localhost、::1、127.0.0.0/8）的 WebSocket 连接不经代理；桌面应用托管提供商连接的会话中代理变量只从托管设置与 ~/.claude/settings.json 读取。 |
 
 ## HookEvent
 
@@ -2553,6 +2563,8 @@
 | doc_ship_watch_non_github_host_7d_limit | Watch on GitLab, Bitbucket or Azure DevOps: branch watch lasts up to seven days and runs without the GitHub CLI | official-public-docs-derived | Official /ship documentation: on a host other than GitHub such as GitLab, Bitbucket or Azure DevOps, Claude can watch the branch for up to seven days. The watch needs git 2.38 or later and works without the GitHub CLI; /ship and /steward do not commit, push, or open anything when they start there. The entry records this non-GitHub host watch duration and tool boundary alongside existing watch termination reasons. |
 | doc_ship_watch_end_cases_checkout_session | Watch end cases: another branch checkout or changed git settings in the checkout; session end, another watch, /loop, /clear, /resume, /branch, or plan mode at the next check | official-public-docs-derived | Official /ship documentation: a watch ends in the checkout when another branch is checked out or git settings change. In the session it ends when the session ends, another watch or a /loop task starts, /clear, /resume or /branch runs, or the session is in plan mode when Claude next checks the pull request. An error, declined prompt, or usage limit can also end it early. The entry records these documented end conditions alongside existing watch termination reason classification. |
 | doc_sdk_session_cross_host_file_move_and_state_fallback | Cross-host resume: move the session JSONL file, or capture results as application state for a fresh session | official-public-docs-derived | Official sessions documentation: session files are local to the machine that created them. Besides attaching a SessionStore adapter to mirror transcripts to shared storage, a second approach is to persist ~/.claude/projects/<encoded-cwd>/<session-id>.jsonl from the first run and restore it under ~/.claude/projects/ on the new host before calling resume. A third fallback does not rely on session resume at all: capture the needed results (analysis output, decisions, file diffs) as application state and pass them into a fresh session's prompt; this is often more robust than shipping transcript files around. The entry records these documented cross-host options; the SessionStore adapter mirroring stays on the existing multi-host durability anchor. |
+| doc_cloud_web_quickstart_session | 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 | official-public-documentation-entry | 官方 web-quickstart 文档：云会话运行在默认由 Anthropic 托管的云基础设施上，可从 claude.ai/code 浏览器入口、Claude 移动应用、桌面应用或 claude --cloud 启动；会话在隔离 VM 中克隆选定 GitHub 仓库、完成修改并推送分支供审阅。会话跨设备保留，任务离开本机后仍可继续；需要本地配置、工具或环境的工作更适合本地会话或 Remote Control。云端会话适用 Pro、Max、Ultra 以及 Team 套餐或 Enterprise premium/Chat + Claude Code 席位。 |
+| entry_2_1_332_session_save_partial_warning | VS Code / Desktop Code tab: partial session-save warning points to /compact | official-public-changelog-entry | 2.1.332 changelog: when part of a session could not be saved, VS Code and the Desktop Code tab show a warning explaining how to save it with /compact. The entry records the UI notice and its recovery command, not internal save internals. |
 
 ## Skill
 
@@ -8470,6 +8482,19 @@
 | MemoryContext | 归类为 | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 | 类到实例的层级归类关系，供按类查询其全部实例 |
 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | 集成 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | 压缩后重读文件边界依附压缩保留锚点 |
 | MemoryContext | 归类为 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | 类到实例的层级归类关系，供按类查询其全部实例 |
+| ANTHROPIC_MODEL：本次启动会话的模型别名或完整模型名 | 集成 | Claude Model / Managed Model Channel | 会话模型环境变量挂载到 Claude 模型服务通道锚点。 |
+| ANTHROPIC_DEFAULT_MODEL：新会话默认起始模型（v2.1.236+） | 集成 | Claude Model / Managed Model Channel | 新会话默认模型变量挂载到模型服务通道锚点；与单次会话的 ANTHROPIC_MODEL 区分。 |
+| opusplan 模型别名：计划模式用 Opus，执行阶段切 Sonnet | 集成 | Claude Model / Managed Model Channel | opusplan 混合模型策略挂载到模型服务通道锚点。 |
+| CLAUDE_CODE_MAX_CONTEXT_TOKENS：覆盖当前模型假定的上下文窗口大小 | 集成 | 压缩、清理与上下文窗口管理 | 上下文窗口覆盖变量挂载到既有压缩与上下文窗口管理锚点。 |
+| CLAUDE_CODE_AUTO_COMPACT_WINDOW：自动压缩触发窗口（≥100000 tokens） | 集成 | 压缩、清理与上下文窗口管理 | 自动压缩窗口变量挂载到既有压缩管理锚点；与空闲压缩触发阈值变量区分。 |
+| TaskTracker 类：按任务 ID 维护待办映射并重渲染进度摘要 | 集成 | Todo lifecycle states and structured progress-change observation | SDK 待办跟踪示例类挂载到既有待办生命周期与进度观察锚点。 |
+| TaskCreateOutput：TaskCreate 结构化输出类型（TypeScript；Python 为同形 dict） | 集成 | Todo lifecycle states and structured progress-change observation | TaskCreateOutput 输出类型挂载到待办生命周期锚点；与已有 tool_use_result 关联条目互为补充，不重复描述配对流程。 |
+| 定时任务 GitHub 触发器：Pull request 事件类别与 PR 过滤字段 | 集成 | 定时任务 GitHub trigger：仓库事件触发运行 | GitHub PR 事件类别与过滤字段挂载到既有定时任务 GitHub 触发条目。 |
+| HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | 受边界约束 | 网络与外部服务边界 | 出站代理变量受网络与外部服务边界约束；挂载到既有网络边界锚点。 |
+| 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 云端 Web 会话快速上手概念挂载到既有云会话术语锚点；并行任务与分支职责由既有云会话条目记录。 |
+| 企业部署选项比较矩阵：Teams/Enterprise、Console、Bedrock、AWS Platform、Agent Platform、Foundry | 集成 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings | 部署比较矩阵分组挂载到既有 Teams 部署条目；不重复记录各部署行的模型服务依赖。 |
+| VS Code / Desktop Code tab: partial session-save warning points to /compact | 委派 | 会话恢复 Resume/Continue | Session persistence warning links to resume/checkpoint session lifecycle |
+| VS Code / Desktop Code tab: partial session-save warning points to /compact | 集成 | 会话记录与上下文衔接 | Warning concerns transcript/session content that failed to persist |
 
 ## 边界规则
 
