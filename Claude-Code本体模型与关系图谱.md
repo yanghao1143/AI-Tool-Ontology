@@ -4501,6 +4501,34 @@
 | doc_hook_agent_based | HookEvent | Agent-based Hook（type: agent）：派生子代理多轮核查后返回 ok 决策 | official-public-docs-derived | Agent Hook（type: agent）类似 Prompt Hook，但派生一个可使用 Read、Grep、Glob 等工具的子代理检查文件或测试输出；子代理最多 50 回合后返回结构化 { ok: true/false } 决策，ok:false 按 Prompt Hook 的 continueOnBlock 阻塞处理。Agent Hook 默认超时 60 秒，无 continueOnBlock 字段，不支持 impossible 字段；行为实验性，生产流程优先命令 Hook。 |
 | doc_hook_debug_log | 核心能力 | Hook 调试日志：--debug / --debug-file 记录运行状态、耗时与匹配细节 | official-public-docs-derived | Hook 执行细节写入调试日志；claude --debug 记录到 ~/.claude/debug/<session-id>.txt，--debug-file 指定已知路径，--debug 不向终端打印。命令 Hook 结束后留下事件名、匹配工具、命令、来源插件、运行结果与耗时行；CLAUDE_CODE_DEBUG_LOG_LEVEL=verbose 可查看 matcher 计数与查询匹配等额外日志行。 |
 | doc_hook_powershell_handler | 核心能力 | PowerShell Hook 处理器：shell 字段与 matcher 的 Bash|PowerShell 覆盖规则 | official-public-docs-derived | Hook 的 shell 字段接受 bash 或 powershell；Windows 未装 Git Bash 时默认 powershell，Hook 直接派生 PowerShell，不依赖 CLAUDE_CODE_USE_POWERSHELL_TOOL；设置 args 时忽略 shell 字段。matcher Bash/PowerShell 同时覆盖 Bash 与 PowerShell 工具；单个 if 规则只命名一个工具，Bash 与 PowerShell 命令需各自一个处理器。无 Git Bash 时 shell 形式 Hook 可能失败，onFailure 与 shell:powershell 可固定阻断行为。 |
+| setting_replace_builtin_options | 核心能力 | replaceBuiltInOptions 替换内置模型选项 | configuration-documentation | settings-reference：true 时模型选择器只显示所列行、Default 与会话当前模型行，替代内置阵容。 |
+| setting_behaves_as | 核心能力 | behavesAs 模型选项行为别名 | configuration-documentation | settings-reference：自定义模型选项的行为别名字段，与 replaceBuiltInOptions 配合使用。 |
+| setting_custom_model_option | 核心能力 | ANTHROPIC_CUSTOM_MODEL_OPTION 自定义模型选项 | configuration-documentation | settings-reference：自定义模型选项环境/配置条目；availableModels 白名单仍对其生效。 |
+| setting_cache_read | 核心能力 | cacheRead 模型报价缓存读取标记 | configuration-documentation | settings-reference：自定义模型行报价的缓存读取标记；不附加 fast-mode 加价或美国推理费率。 |
+| setting_cache_write | 核心能力 | cacheWrite 模型报价缓存写入标记 | configuration-documentation | settings-reference：自定义模型行报价的缓存写入标记；与 cacheRead 成对出现。 |
+| env_prompt_cache_ttl | 核心能力 | CLAUDE_CODE_PROMPT_CACHE_TTL 提示缓存存活时长 | configuration-documentation | 环境变量：区分主会话与子代理的提示缓存 TTL 示例；另有 5 分钟强制缓存与 1 小时缓存开关。 |
+| env_force_prompt_caching_5m | 核心能力 | FORCE_PROMPT_CACHING_5M 五分钟强制缓存 | configuration-documentation | 环境变量：将主会话提示缓存保持在五分钟档；与一小时缓存开关并列。 |
+| env_enable_prompt_caching_1h | 核心能力 | ENABLE_PROMPT_CACHING_1H 一小时提示缓存 | configuration-documentation | 环境变量：主会话提示缓存保持一小时生命周期；子代理可留在五分钟档。 |
+| setting_soft_deny | 核心能力 | soft_deny 软拒绝分类规则 | configuration-documentation | Auto/权限分类器软拒绝配置；未设置时分类器仅使用内置规则。 |
+| setting_hard_deny | 核心能力 | hard_deny 硬拒绝分类规则 | configuration-documentation | Auto/权限分类器硬拒绝配置；与 soft_deny 并列，受权限沙箱边界约束。 |
+| setting_ignore_patterns | 核心能力 | ignorePatterns 忽略模式清单 | configuration-documentation | 文件访问/目录规则中的忽略模式清单；限定工作目录外文件访问范围。 |
+| setting_decision_reason | HookEvent | decision_reason 权限决策原因 | configuration-documentation | 权限请求自动拒绝时记录的决策原因；本会话无审批界面。 |
+| setting_dangerously_disable_sandbox | 核心能力 | dangerouslyDisableSandbox 关闭沙箱开关 | configuration-documentation | 沙箱关闭配置；作用域受限，项目与本地设置有上限，受沙箱边界约束。 |
+| env_use_builtin_ripgrep | 核心能力 | USE_BUILTIN_RIPGREP 内置 ripgrep 开关 | configuration-documentation | 环境变量：控制是否使用内置 ripgrep 搜索实现。 |
+| setting_inject_hosts | 核心能力 | injectHosts 注入主机清单 | configuration-documentation | sandbox.network 允许域名之外额外注入的主机数组；收窄主机范围。 |
+| setting_on_extract_no_match | 核心能力 | onExtractNoMatch 无匹配提取处理 | configuration-documentation | 密钥/令牌提取规则在无匹配时的处理选项；与 JWT 内置模式配合。 |
+| setting_mask_claims | 核心能力 | maskClaims JWT 声明掩码 | configuration-documentation | JWT 掩码配置：对令牌声明进行脱敏处理。 |
+| setting_mask_duplicates | 核心能力 | maskDuplicates 重复值掩码开关 | configuration-documentation | 布尔值，默认 false；对被掩码值在文件中的逐字副本一并替换。 |
+| setting_access_key_id_var | 核心能力 | accessKeyIdVar 访问密钥 ID 变量名 | configuration-documentation | AWS 凭证配对配置：指定访问密钥 ID 读取的环境变量名；默认仅传统三元组配对。 |
+| setting_secret_access_key_var | 核心能力 | secretAccessKeyVar 秘密密钥变量名 | configuration-documentation | AWS 凭证配对配置：指定秘密访问密钥读取的环境变量名。 |
+| setting_session_token_var | 核心能力 | sessionTokenVar 会话令牌变量名 | configuration-documentation | AWS 凭证配对配置：指定会话令牌读取的环境变量名。 |
+| setting_sigv4a | 核心能力 | sigv4a 签名版本 4a 配置 | configuration-documentation | 网关/请求签名 SigV4A 配置项；作用域为用户或托管设置。 |
+| setting_ca_cert_path | 核心能力 | caCertPath CA 证书路径 | configuration-documentation | 用户或托管设置级 CA 证书路径；仓库不能开启或提供证书机构。 |
+| setting_ca_key_path | 核心能力 | caKeyPath CA 私钥路径 | configuration-documentation | 用户或托管设置级 CA 私钥路径；与 caCertPath 并列，仓库不可切换。 |
+| env_disable_auto_compact | 核心能力 | DISABLE_AUTO_COMPACT 关闭自动压缩 | configuration-documentation | 环境变量：关闭会话自动压缩行为。 |
+| env_bash_max_output_length | 核心能力 | BASH_MAX_OUTPUT_LENGTH Bash 输出上限 | configuration-documentation | 环境变量：限制 Bash 命令输出长度。 |
+| env_enable_beta_tracing_detailed | 核心能力 | ENABLE_BETA_TRACING_DETAILED 详细 beta 追踪开关 | configuration-documentation | OpenTelemetry 导出相关变量：开启详细 beta 追踪；与追踪端点配置并列。 |
+| env_beta_tracing_endpoint | 核心能力 | BETA_TRACING_ENDPOINT beta 追踪端点 | configuration-documentation | OpenTelemetry 导出相关变量：设置 beta 追踪上报端点。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13699,6 +13727,34 @@
 | Agent-based Hook（type: agent）：派生子代理多轮核查后返回 ok 决策 | 集成 | Prompt / Agent Hook 处理器字段 | Agent Hook 与 Prompt Hook 共用处理器字段描述 |
 | Hook 调试日志：--debug / --debug-file 记录运行状态、耗时与匹配细节 | 集成 | Hooks 生命周期钩子 | Hook 调试日志挂到 Hook 生命周期锚点 |
 | PowerShell Hook 处理器：shell 字段与 matcher 的 Bash|PowerShell 覆盖规则 | 集成 | Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理 | PowerShell 处理器形态挂到 Hook 处理器类型锚点 |
+| replaceBuiltInOptions 替换内置模型选项 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| behavesAs 模型选项行为别名 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| ANTHROPIC_CUSTOM_MODEL_OPTION 自定义模型选项 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| cacheRead 模型报价缓存读取标记 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| cacheWrite 模型报价缓存写入标记 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| CLAUDE_CODE_PROMPT_CACHE_TTL 提示缓存存活时长 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| FORCE_PROMPT_CACHING_5M 五分钟强制缓存 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| ENABLE_PROMPT_CACHING_1H 一小时提示缓存 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| soft_deny 软拒绝分类规则 | 受边界约束 | 权限与沙箱边界 | settings-reference 官方文档 |
+| hard_deny 硬拒绝分类规则 | 受边界约束 | 权限与沙箱边界 | settings-reference 官方文档 |
+| ignorePatterns 忽略模式清单 | 受边界约束 | 权限与沙箱边界 | settings-reference 官方文档 |
+| decision_reason 权限决策原因 | 受边界约束 | 权限与沙箱边界 | settings-reference 官方文档 |
+| dangerouslyDisableSandbox 关闭沙箱开关 | 受边界约束 | 权限与沙箱边界 | settings-reference 官方文档 |
+| USE_BUILTIN_RIPGREP 内置 ripgrep 开关 | 集成 | Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox | settings-reference 官方文档 |
+| injectHosts 注入主机清单 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| onExtractNoMatch 无匹配提取处理 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| maskClaims JWT 声明掩码 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| maskDuplicates 重复值掩码开关 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| accessKeyIdVar 访问密钥 ID 变量名 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| secretAccessKeyVar 秘密密钥变量名 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| sessionTokenVar 会话令牌变量名 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| sigv4a 签名版本 4a 配置 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| caCertPath CA 证书路径 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| caKeyPath CA 私钥路径 | 受边界约束 | 网络与外部服务边界 | settings-reference 官方文档 |
+| DISABLE_AUTO_COMPACT 关闭自动压缩 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | settings-reference 官方文档 |
+| BASH_MAX_OUTPUT_LENGTH Bash 输出上限 | 集成 | Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox | settings-reference 官方文档 |
+| ENABLE_BETA_TRACING_DETAILED 详细 beta 追踪开关 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | settings-reference 官方文档 |
+| BETA_TRACING_ENDPOINT beta 追踪端点 | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | settings-reference 官方文档 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
