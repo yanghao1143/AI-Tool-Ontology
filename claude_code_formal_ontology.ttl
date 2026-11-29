@@ -32611,6 +32611,7 @@ cc:vendor_google a cc:Vendor ;
         "Google 提供 GenAI TypeScript/JavaScript SDK。",
         "Google 提供 NotebookLM 消费者笔记产品。",
         "Google 提供 Vertex AI / 企业 Agent Platform 云通道。",
+        "Google 提供该 Gemini Flash 模型服务。",
         "Vendor offers Antigravity managed agent",
         "Vendor offers Deep Research agent model",
         "Vendor offers Live audio models",
@@ -32630,6 +32631,8 @@ cc:vendor_google a cc:Vendor ;
         cc:model_gemini_31_pro,
         cc:model_gemini_35_flash,
         cc:model_gemini_35_flash_lite,
+        cc:model_gemini_36_flash,
+        cc:model_gemini_38_flash,
         cc:model_gemini_3_flash,
         cc:model_gemini_4_argon,
         cc:model_gemini_deep_research_max,
@@ -39342,6 +39345,28 @@ cc:model_gemini_35_flash_lite a cc:ModelService ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/models?hl=zh-tw" .
 
+cc:model_gemini_36_flash a cc:ModelService ;
+    rdfs:label "Gemini 3.6 Flash model family" ;
+    rdfs:comment "Gemini 3.6 Flash 上一代稳定 Flash 模型，在速度与多模态能力之间取得平衡，覆盖通用代理与日常任务；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。" ;
+    cc:attribute_provider "Google" ;
+    cc:attribute_status "stable" ;
+    cc:attribute_tier "Flash" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "3.6 Flash 归属 Gemini 模型服务家族。" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_gemini_38_flash a cc:ModelService ;
+    rdfs:label "Gemini 3.8 Flash model family" ;
+    rdfs:comment "Gemini 3.8 Flash 稳定档模型：Google 最智能的 Flash 模型，面向长程软件工程、自主代理与复杂企业工作流设计；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。" ;
+    cc:attribute_provider "Google" ;
+    cc:attribute_status "stable" ;
+    cc:attribute_tier "Flash" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "3.8 Flash 归属 Gemini 模型服务家族。" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
 cc:model_gemini_3_flash a cc:ModelService ;
     rdfs:label "Gemini 3 Flash model family" ;
     rdfs:comment "Gemini 3 Flash 是 3 系列 Flash 档位模型，定位以接近 Flash 的成本提供对标更大模型的性能；当前状态与可用性以官方模型页为准。" ;
@@ -41076,6 +41101,31 @@ cc:tool_end_conversation a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_lifecycle .
 
+cc:tool_gemini_code_execution a cc:Tool ;
+    rdfs:label "Gemini API Code Execution built-in tool" ;
+    rdfs:comment "Gemini API 服务端 Python 代码执行内置工具：代码环境最长运行 30 秒；出错时模型最多可重新生成代码输出 5 次；图表仅支持 Matplotlib 渲染；预置库清单锁定，不允许自行安装第三方库；CSV/文本输入可经 Files API 上传，输出文件以内嵌图片返回；可与 Google Search grounding 组合使用。" ;
+    cc:attribute_builtin "code_execution" ;
+    cc:attribute_surface "Interactions API" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/code-execution",
+        "https://ai.google.dev/gemini-api/docs/gemini-3" .
+
+cc:tool_gemini_file_search a cc:Tool ;
+    rdfs:label "Gemini API File Search grounding tool" ;
+    rdfs:comment "File Search 内置接地工具，在已上传文件上做语义检索并为回复提供依据；属 Gemini 3 支持的内置工具之一，与 Google Search、Maps grounding、Code Execution、URL Context 并列，可与自定义函数调用组合。" ;
+    cc:attribute_builtin "file_search" ;
+    cc:attribute_surface "Interactions API" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/gemini-3" .
+
+cc:tool_gemini_maps_grounding a cc:Tool ;
+    rdfs:label "Gemini API Grounding with Google Maps tool" ;
+    rdfs:comment "Maps grounding 内置工具，为回复提供地图与位置上下文；Gemini 3 模型支持，与 Google Search、File Search、Code Execution、URL Context 并列作为内置接地工具。" ;
+    cc:attribute_builtin "maps_grounding" ;
+    cc:attribute_surface "Interactions API" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/gemini-3" .
+
 cc:tool_gemini_memory a cc:Tool ;
     rdfs:label "Gemini CLI save_memory tool" ;
     rdfs:comment "Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。" ;
@@ -41112,6 +41162,14 @@ cc:tool_gemini_shell a cc:Tool ;
     cc:note_integrates_with "Core-managed shell tool" ;
     cc:rel_integrates_with cc:comp_gemini_cli_core ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:tool_gemini_url_context a cc:Tool ;
+    rdfs:label "Gemini API URL Context tool" ;
+    rdfs:comment "URL Context 内置工具，抓取指定 URL 的页面内容并据此为回复接地；可与 Google Search、Code Execution 及函数调用在 Structured Outputs 下组合使用。" ;
+    cc:attribute_builtin "url_context" ;
+    cc:attribute_surface "Interactions API" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/gemini-3" .
 
 cc:tool_gemini_web_fetch a cc:Tool ;
     rdfs:label "Gemini CLI web_fetch tool" ;
@@ -45359,6 +45417,11 @@ cc:api_gemini_interactions a cc:APISurface ;
     cc:attribute_state_modes "['stateful previous_interaction_id chain', 'stateless store=false']" ;
     cc:attribute_step_types "['user_input', 'thought', 'function_call', 'function_result', 'model_output']" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_exposes "Interactions API 暴露该内置工具。" ;
+    cc:rel_exposes cc:tool_gemini_code_execution,
+        cc:tool_gemini_file_search,
+        cc:tool_gemini_maps_grounding,
+        cc:tool_gemini_url_context ;
     cc:source "https://ai.google.dev/gemini-api/docs/interactions-overview?hl=zh-cn",
         "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide?hl=zh-cn" .
 
@@ -48004,6 +48067,31 @@ cc:Plugin a owl:Class ;
         cc:setting_plugin_suggestion_marketplaces,
         cc:setting_plugin_trust_message .
 
+cc:mcp_protocol a cc:Protocol ;
+    rdfs:label "Model Context Protocol (MCP)" ;
+    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
+    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
+    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
+    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
+    cc:licenseStatus "open-standard-license-transition" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
+        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
+    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
+    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
+        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
+        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
+        cc:doc_env_mcp_local_connection_batch_size,
+        cc:doc_env_mcp_remote_connection_batch_size,
+        cc:env_mcp_allowlist_environment,
+        cc:env_mcp_auto_background_ms,
+        cc:env_mcp_disable_task_background,
+        cc:env_mcp_tool_idle_timeout ;
+    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
+        "https://pypi.org/project/mcp/1.7.0/" .
+
 cc:ModelService a owl:Class ;
     rdfs:label "模型与托管服务" ;
     cc:rel_instance_of cc:agent_antigravity_managed,
@@ -48103,6 +48191,8 @@ cc:ModelService a owl:Class ;
         cc:model_gemini_31_pro,
         cc:model_gemini_35_flash,
         cc:model_gemini_35_flash_lite,
+        cc:model_gemini_36_flash,
+        cc:model_gemini_38_flash,
         cc:model_gemini_3_flash,
         cc:model_gemini_4_argon,
         cc:model_gemini_deep_research_max,
@@ -48145,31 +48235,6 @@ cc:ModelService a owl:Class ;
         cc:provider_mantle,
         cc:provider_opus55,
         cc:review_third_party_provider_requires_claude_org .
-
-cc:mcp_protocol a cc:Protocol ;
-    rdfs:label "Model Context Protocol (MCP)" ;
-    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
-    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
-    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
-    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
-    cc:licenseStatus "open-standard-license-transition" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
-        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
-    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
-    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
-        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
-        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
-        cc:doc_env_mcp_local_connection_batch_size,
-        cc:doc_env_mcp_remote_connection_batch_size,
-        cc:env_mcp_allowlist_environment,
-        cc:env_mcp_auto_background_ms,
-        cc:env_mcp_disable_task_background,
-        cc:env_mcp_tool_idle_timeout ;
-    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
-        "https://pypi.org/project/mcp/1.7.0/" .
 
 cc:boundary_permission_sandbox a cc:SecurityBoundary ;
     rdfs:label "权限与沙箱边界" ;
@@ -49294,10 +49359,14 @@ cc:Tool a owl:Class ;
         cc:tool_exit_plan_mode,
         cc:tool_exit_worktree,
         cc:tool_exit_worktree_remove,
+        cc:tool_gemini_code_execution,
+        cc:tool_gemini_file_search,
+        cc:tool_gemini_maps_grounding,
         cc:tool_gemini_memory,
         cc:tool_gemini_read_file,
         cc:tool_gemini_read_many_files,
         cc:tool_gemini_shell,
+        cc:tool_gemini_url_context,
         cc:tool_gemini_web_fetch,
         cc:tool_gemini_web_search,
         cc:tool_gemini_write_file,

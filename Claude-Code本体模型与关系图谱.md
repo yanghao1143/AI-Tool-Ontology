@@ -4835,6 +4835,12 @@
 | doc_desktop_linux_apt_repo_package_lifecycle | IntegrationArtifact | Linux 桌面应用 apt 仓库安装、更新与卸载生命周期；应用在 Linux 上不自更新，更新走系统包管理 | official-public-docs-derived | 通过 Anthropic apt 仓库安装：curl 下载 OpenPGP 签名密钥并以 gpg 校验（官方文档给出的公开指纹 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE），注册 downloads.claude.ai/claude-desktop/apt/stable 仓库后 apt install claude-desktop。Linux 上桌面应用不自行更新，版本随 sudo apt update && sudo apt upgrade 或发行版图形更新器到达；apt remove claude-desktop 卸载并清理已注册的仓库条目与密钥，手动添加的仓库条目需另行删除。离线 .deb 安装可在 /etc/default/claude-desktop 置 CLAUDE_DESKTOP_ADD_REPO="false" 跳过仓库注册；无仓库后 apt 不再交付新版本。 |
 | doc_desktop_linux_keyring_signin_persistence_boundary | 安全与许可边界 | Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录 | official-public-docs-derived | Linux 桌面应用把登录态存入桌面密钥环（GNOME Keyring 或 KDE Wallet），密钥环须处于解锁状态。非 KDE Plasma 且未安装密钥环（--no-install-recommends 或精简镜像）时需安装 gnome-keyring；KDE Plasma 与 GNOME Keyring 同时安装会造成两套密钥环冲突，应移除多余的 GNOME Keyring；密钥环已安装但处于锁定状态时先解锁。不满足条件时登录态不持久保存，每次启动应用都要重新登录。 |
 | doc_desktop_linux_beta_excluded_features_boundary | 安全与许可边界 | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | official-public-docs-derived | 官方列出的 Linux beta 尚未提供范围：Computer Use 应用与屏幕控制不可用；语音输入 Dictation 不在 Linux 桌面应用提供，应改用 CLI 语音听写；Quick Entry 全局快捷键在 X11 可用，原生 Wayland 上需要桌面环境的 GlobalShortcuts 门户；Fedora 与 RHEL 不在支持范围内，当前仅支持 Debian 系。未覆盖场景由 CLI 承担：CLI 运行同一 Claude Code 引擎并支持更广泛的 Linux 发行版。 |
+| model_gemini_38_flash | 模型与托管服务 | Gemini 3.8 Flash model family | proprietary-cloud-model-service | Gemini 3.8 Flash 稳定档模型：Google 最智能的 Flash 模型，面向长程软件工程、自主代理与复杂企业工作流设计；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。 |
+| model_gemini_36_flash | 模型与托管服务 | Gemini 3.6 Flash model family | proprietary-cloud-model-service | Gemini 3.6 Flash 上一代稳定 Flash 模型，在速度与多模态能力之间取得平衡，覆盖通用代理与日常任务；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。 |
+| tool_gemini_code_execution | Tool | Gemini API Code Execution built-in tool | capability-derived | Gemini API 服务端 Python 代码执行内置工具：代码环境最长运行 30 秒；出错时模型最多可重新生成代码输出 5 次；图表仅支持 Matplotlib 渲染；预置库清单锁定，不允许自行安装第三方库；CSV/文本输入可经 Files API 上传，输出文件以内嵌图片返回；可与 Google Search grounding 组合使用。 |
+| tool_gemini_file_search | Tool | Gemini API File Search grounding tool | capability-derived | File Search 内置接地工具，在已上传文件上做语义检索并为回复提供依据；属 Gemini 3 支持的内置工具之一，与 Google Search、Maps grounding、Code Execution、URL Context 并列，可与自定义函数调用组合。 |
+| tool_gemini_maps_grounding | Tool | Gemini API Grounding with Google Maps tool | capability-derived | Maps grounding 内置工具，为回复提供地图与位置上下文；Gemini 3 模型支持，与 Google Search、File Search、Code Execution、URL Context 并列作为内置接地工具。 |
+| tool_gemini_url_context | Tool | Gemini API URL Context tool | capability-derived | URL Context 内置工具，抓取指定 URL 的页面内容并据此为回复接地；可与 Google Search、Code Execution 及函数调用在 Structured Outputs 下组合使用。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14436,6 +14442,20 @@
 | Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录 | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | sign-in stored in unlocked desktop keyring; missing/locked/conflict causes re-sign-in each launch |
 | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | 受边界约束 | 桌面应用 | excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros |
 | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | 集成 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm | excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros |
+| Google AI / Gemini | offers | Gemini 3.8 Flash model family | Google 提供该 Gemini Flash 模型服务。 |
+| Gemini 3.8 Flash model family | 依赖 | Google Gemini Model Service | 3.8 Flash 归属 Gemini 模型服务家族。 |
+| 模型服务 | instance_of | Gemini 3.8 Flash model family |  |
+| Google AI / Gemini | offers | Gemini 3.6 Flash model family | Google 提供该 Gemini Flash 模型服务。 |
+| Gemini 3.6 Flash model family | 依赖 | Google Gemini Model Service | 3.6 Flash 归属 Gemini 模型服务家族。 |
+| 模型服务 | instance_of | Gemini 3.6 Flash model family |  |
+| 工具 | instance_of | Gemini API Code Execution built-in tool |  |
+| Gemini Interactions API | 暴露能力 | Gemini API Code Execution built-in tool | Interactions API 暴露该内置工具。 |
+| 工具 | instance_of | Gemini API File Search grounding tool |  |
+| Gemini Interactions API | 暴露能力 | Gemini API File Search grounding tool | Interactions API 暴露该内置工具。 |
+| 工具 | instance_of | Gemini API Grounding with Google Maps tool |  |
+| Gemini Interactions API | 暴露能力 | Gemini API Grounding with Google Maps tool | Interactions API 暴露该内置工具。 |
+| 工具 | instance_of | Gemini API URL Context tool |  |
+| Gemini Interactions API | 暴露能力 | Gemini API URL Context tool | Interactions API 暴露该内置工具。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

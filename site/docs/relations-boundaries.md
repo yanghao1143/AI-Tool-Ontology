@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4814** 个实例、**9596** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4820** 个实例、**9610** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2858,6 +2858,8 @@
 | model_gemini_deep_research_max | Gemini Deep Research Max research synthesis model | proprietary-cloud-model-service | Gemini Deep Research Max 在自动上下文收集与综合上追求最大覆盖度，跨数百个来源汇总研究材料；是基础 Deep Research 的更高覆盖度档位，与 agent_gemini_deep_research 同属研究代理模型族。 |
 | model_gemini_4_argon | Gemini 4 Argon flagship reasoning model | proprietary-cloud-model-service | Gemini 4 Argon 旗舰推理模型，统一 1M 上下文窗口，支持最长至 1M token 的长解码；属 Gemini 4 代旗舰推理家族，与既有 2.5 / 3.x 系列条目并列。 |
 | doc_project_coordinator_model_separate | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | official-doc-derived | 官方 Projects 文档：Threads 设置决定新线程使用的模型与 effort；Coordinator 设置决定项目对话（统筹各线程的 Claude）所用模型。单个任务可在提示中要求使用其他模型，运行中的线程可通过其模型选择器切换；模型选择不授予仓库、网络或文件系统之外的额外权限。 |
+| model_gemini_38_flash | Gemini 3.8 Flash model family | proprietary-cloud-model-service | Gemini 3.8 Flash 稳定档模型：Google 最智能的 Flash 模型，面向长程软件工程、自主代理与复杂企业工作流设计；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。 |
+| model_gemini_36_flash | Gemini 3.6 Flash model family | proprietary-cloud-model-service | Gemini 3.6 Flash 上一代稳定 Flash 模型，在速度与多模态能力之间取得平衡，覆盖通用代理与日常任务；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。 |
 
 ## 仓库/分发制品
 
@@ -4415,6 +4417,10 @@
 | skill_injected_command_shell_selection | 注入命令执行工具由 frontmatter shell 键与环境选择：Bash 或 PowerShell；不兼容组合直接失败调用 | official-public-documentation-entry | 技能注入命令运行工具取自 frontmatter shell 键与运行环境；多数组合经 Bash 或 PowerShell 工具执行；shell: powershell 与不兼容环境的组合会使调用直接失败。 |
 | doc_computer_use_screen_operation_flow | How Claude works on your screen：屏幕查看与操作工作流程 | official-public-documentation-entry | 官方 computer-use 文档：Claude 通过屏幕画面与界面元素定位并执行打开应用、点击、输入等操作；单会话约束、应用隐藏、截图降分辨率等边界由既有对应条目分别记录。 |
 | doc_jetbrains_ide_mcp_visible_tool_rpc_filter | IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | official-doc-derived | 服务器托管多个工具，但模型只可见只读的 mcp__ide__getDiagnostics（返回指定文件或活动编辑器的单文件 IDE 检查诊断）；打开 diff、读取选择等其余内部 RPC 仅供 CLI 自身 UI 使用，在进入模型工具列表前被过滤；JetBrains 插件不向模型暴露代码执行工具。 |
+| tool_gemini_code_execution | Gemini API Code Execution built-in tool | capability-derived | Gemini API 服务端 Python 代码执行内置工具：代码环境最长运行 30 秒；出错时模型最多可重新生成代码输出 5 次；图表仅支持 Matplotlib 渲染；预置库清单锁定，不允许自行安装第三方库；CSV/文本输入可经 Files API 上传，输出文件以内嵌图片返回；可与 Google Search grounding 组合使用。 |
+| tool_gemini_file_search | Gemini API File Search grounding tool | capability-derived | File Search 内置接地工具，在已上传文件上做语义检索并为回复提供依据；属 Gemini 3 支持的内置工具之一，与 Google Search、Maps grounding、Code Execution、URL Context 并列，可与自定义函数调用组合。 |
+| tool_gemini_maps_grounding | Gemini API Grounding with Google Maps tool | capability-derived | Maps grounding 内置工具，为回复提供地图与位置上下文；Gemini 3 模型支持，与 Google Search、File Search、Code Execution、URL Context 并列作为内置接地工具。 |
+| tool_gemini_url_context | Gemini API URL Context tool | capability-derived | URL Context 内置工具，抓取指定 URL 的页面内容并据此为回复接地；可与 Google Search、Code Execution 及函数调用在 Structured Outputs 下组合使用。 |
 
 ## 关系清单
 
@@ -14016,6 +14022,20 @@
 | Linux 桌面登录态保存在解锁的桌面密钥环；密钥环缺失、锁定或冲突时每次启动需重新登录 | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | sign-in stored in unlocked desktop keyring; missing/locked/conflict causes re-sign-in each launch |
 | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | 受边界约束 | 桌面应用 | excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros |
 | Linux beta 暂缺功能边界：无 Computer Use、无语音 Dictation；原生 Wayland 全局快捷键依赖 GlobalShortcuts 门户；Fedora/RHEL 不支持 | 集成 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm | excluded: computer use, dictation, wayland hotkey portal; Fedora/RHEL unsupported; CLI covers wider distros |
+| Google AI / Gemini | 提供 | Gemini 3.8 Flash model family | Google 提供该 Gemini Flash 模型服务。 |
+| Gemini 3.8 Flash model family | 依赖 | Google Gemini Model Service | 3.8 Flash 归属 Gemini 模型服务家族。 |
+| 模型服务 | 归类为 | Gemini 3.8 Flash model family |  |
+| Google AI / Gemini | 提供 | Gemini 3.6 Flash model family | Google 提供该 Gemini Flash 模型服务。 |
+| Gemini 3.6 Flash model family | 依赖 | Google Gemini Model Service | 3.6 Flash 归属 Gemini 模型服务家族。 |
+| 模型服务 | 归类为 | Gemini 3.6 Flash model family |  |
+| 工具 | 归类为 | Gemini API Code Execution built-in tool |  |
+| Gemini Interactions API | 暴露能力 | Gemini API Code Execution built-in tool | Interactions API 暴露该内置工具。 |
+| 工具 | 归类为 | Gemini API File Search grounding tool |  |
+| Gemini Interactions API | 暴露能力 | Gemini API File Search grounding tool | Interactions API 暴露该内置工具。 |
+| 工具 | 归类为 | Gemini API Grounding with Google Maps tool |  |
+| Gemini Interactions API | 暴露能力 | Gemini API Grounding with Google Maps tool | Interactions API 暴露该内置工具。 |
+| 工具 | 归类为 | Gemini API URL Context tool |  |
+| Gemini Interactions API | 暴露能力 | Gemini API URL Context tool | Interactions API 暴露该内置工具。 |
 
 ## 边界规则
 
