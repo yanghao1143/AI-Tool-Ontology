@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4973** 个实例、**9983** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4975** 个实例、**9989** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2951,6 +2951,7 @@
 | model_qwq32b_open_weights | QwQ-32B Open-Weight Reasoning Model (Qwen) | open-weight-apache-2.0-verify-per-model-card | QwQ-32B 是 Qwen 系列的中型开放权重推理模型，基于 Qwen2.5 架构，在困难任务上通过思考与推理提升表现；模型卡记录约 32.5B 参数、131,072 token 上下文。开放权重条目与百炼托管调用服务分开建模。 |
 | model_qwen_image_family | Qwen Image Generation Family on Model Studio | proprietary-cloud-model-service | 阿里云百炼 Model Studio 托管的 Qwen 图像生成与编辑模型家族，官方模型列表覆盖 qwen-image-3.0-pro 等图像生成条目；文本或参考图像生成图像，并支持编辑与高分辨率输出。 |
 | model_qwen38_open_weights | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) | open-weight-apache-2.0 | QwenLM/Qwen3.8 仓库聚合 Qwen3.5、Qwen3.6 与最新 Qwen3.8 开放模型系列；Qwen3.8 是首个面向开放发布的 Qwen-Max 级别模型，覆盖编程、专业工作、研究与长程智能体任务。支持通过 reasoning_effort 调节推理深度，并通过 preserve_thinking 保留历史消息中的推理上下文；权重经 Hugging Face 与 ModelScope 分发。 |
+| doc_team_teammate_model_allowlist_substitution | Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | official-public-document-entry | 官方 Agent Teams 文档：队友候选模型先对照 availableModels 允许清单；家族别名（如 opus）在 Anthropic API 与 AWS Claude Platform 上可替代为清单允许的最新家族版本；提供厂商专属模型 ID 的通道不支持别名替代；被拦截的别名或无许可版本的家族回退到 lead 当前模型；若设置 CLAUDE_CODE_SUBAGENT_MODEL，先按同一规则尝试该模型。 |
 
 ## 仓库/分发制品
 
@@ -14540,6 +14541,12 @@
 | Hosted or preinstalled Claude Code must run the unmodified Anthropic binary; each end user authenticates with their own credential and usage is not resold or intermediated | 受边界约束 | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | Product-offering conditions sit under the applicable existing commercial agreement baseline. |
 | Claude Code CLI | 受边界约束 | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | Official legal-and-compliance documentation: CLI-related product branding follows the trademark boundary. |
 | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | 集成 | Claude Code CLI | Trademark boundary applies alongside the Claude Code CLI surface. |
+| class:ModelService | 归类为 | Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | 队友实例归属模型服务类 |
+| Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | 集成 | Agent Teams 队友模型选择（per-teammate model selection） | 队友模型选择规则与清单替代规则衔接 |
+| Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | 集成 | Teammate 独立队友会话 | 清单替代规则作用于队友会话 |
+| class:PermissionBoundary | 归类为 | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 队友权限启动边界归属权限边界类 |
+| Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 集成 | Agent Teams 队友权限作用域边界（teammate permission scope） | 与队友权限作用域边界衔接 |
+| Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 集成 | Teammate 独立队友会话 | 权限继承边界作用于队友会话 |
 
 ## 边界规则
 

@@ -4994,6 +4994,8 @@
 | fix_fork_receipt_rapid_repeat_click_background_session | Session | /fork 回执快速重复点击不再延迟会话后台化 | official-changelog-derived | 官方 2.1.332 changelog 修复：当前工具尚未完成期间，一秒内重复点击 /fork 回执原先不会让会话立即后台化；修复后重复点击不再阻塞后台化。边界：属于 CLI 回执交互与后台调度；不改变 fork 的状态继承、权限模式、工作树隔离或会话恢复规则。 |
 | doc_legal_commercial_agreement_baseline_boundary | 安全与许可边界 | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | official-public-docs-derived | 官方 legal-and-compliance 文档：直接使用 Claude API（1P），或经 Amazon Bedrock、Google Cloud Agent Platform（3P）访问时，既有商业协议均适用于 Claude Code 使用；除双方另有约定外，不另设默认商业条款。Claude Code 无论通过何种平台访问，仍受 Anthropic 标准条款约束。本条目只记录协议适用基线与接入通道，不收录费率、订阅承诺或合同条文。 |
 | doc_legal_claude_code_name_logo_trademark_boundary | 安全与许可边界 | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | official-public-docs-derived | 官方 legal-and-compliance 文档：集成商可以准确地用纯文本说明自己的产品预装或运行 Claude Code；不得将 Claude Code 或 Anthropic 的名称、标志用于自有产品、功能或公司名称，不得用于自有 logo，也不得以暗示 Anthropic 开发、背书或与产品合作的方式使用。其他名称或标志使用须遵循 Anthropic Trademark Guidelines 并取得书面许可。本条目只记录公开品牌使用边界，不收录商标执法内部规则。 |
+| doc_team_teammate_model_allowlist_substitution | 模型与托管服务 | Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | official-public-document-entry | 官方 Agent Teams 文档：队友候选模型先对照 availableModels 允许清单；家族别名（如 opus）在 Anthropic API 与 AWS Claude Platform 上可替代为清单允许的最新家族版本；提供厂商专属模型 ID 的通道不支持别名替代；被拦截的别名或无许可版本的家族回退到 lead 当前模型；若设置 CLAUDE_CODE_SUBAGENT_MODEL，先按同一规则尝试该模型。 |
+| doc_team_teammate_permission_mode_spawn_boundary | PermissionBoundary | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | official-public-document-entry | 官方 Agent Teams 文档：队友不能在派生时单独指定权限模式；新队友继承 lead 的启动模式（含 --dangerously-skip-permissions 开启的 bypassPermissions）；lead 处于 dontAsk 时队友改为 Manual；lead 为 Manual 或 dontAsk 的分屏队友行为要求 v2.1.317 或更新版本；队友权限提示出现在 lead 会话并由用户在该处批准，无需单独审批队友计划。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14982,6 +14984,12 @@
 | Hosted or preinstalled Claude Code must run the unmodified Anthropic binary; each end user authenticates with their own credential and usage is not resold or intermediated | 受边界约束 | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | Product-offering conditions sit under the applicable existing commercial agreement baseline. |
 | Claude Code CLI | 受边界约束 | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | Official legal-and-compliance documentation: CLI-related product branding follows the trademark boundary. |
 | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | 集成 | Claude Code CLI | Trademark boundary applies alongside the Claude Code CLI surface. |
+| class:ModelService | instance_of | Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | 队友实例归属模型服务类 |
+| Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | 集成 | Agent Teams 队友模型选择（per-teammate model selection） | 队友模型选择规则与清单替代规则衔接 |
+| Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | 集成 | Teammate 独立队友会话 | 清单替代规则作用于队友会话 |
+| class:PermissionBoundary | instance_of | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 队友权限启动边界归属权限边界类 |
+| Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 集成 | Agent Teams 队友权限作用域边界（teammate permission scope） | 与队友权限作用域边界衔接 |
+| Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | 集成 | Teammate 独立队友会话 | 权限继承边界作用于队友会话 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
