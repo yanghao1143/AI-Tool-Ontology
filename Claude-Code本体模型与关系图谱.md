@@ -3563,6 +3563,12 @@
 | cap_openai_human_in_loop | 核心能力 | Agents SDK · Human in the Loop（人工介入） | apache-2.0-verify-package-metadata | Agents SDK 内置人在回路机制，在代理运行期间引入人工参与；与护栏、会话和追踪同属 SDK 运行时能力。 |
 | tool_openai_agents_mcp | Tool | Agents SDK · MCP Server Tool Calling | apache-2.0-verify-package-metadata | Agents SDK 内置 MCP 服务器工具集成，与函数工具并列向代理暴露远程 MCP 工具；代理通过标准化工具 API 请求外部数据或动作。 |
 | cap_openai_agents_streaming | 核心能力 | Agents SDK · Streaming（流式中间输出） | apache-2.0-verify-package-metadata | Streaming 能力向响应式 UI 推送中间工具使用与 LLM 响应；Runner 按同步、异步或批量方式执行并产出流事件。 |
+| entry_2_1_332_plugin_manage_plugins_version_row | Plugin | Manage plugins rows show installed plugin version | official-document-derived-entry | VS Code 与桌面端 Manage plugins 的列表行新增展示已安装插件的版本号。 |
+| entry_2_1_332_dictation_stop_on_send_prompt | 核心能力 | Tap-mode dictation stops when prompt is sent | official-document-derived-entry | Tap-mode 语音口述在用户发送提示时停止；此前 idle 超时为 60 秒无新词或 10 分钟上限，文本保持未发送，再次按键追加。 |
+| entry_2_1_332_dictation_stop_on_edit_panel_loss | 安全与许可边界 | Dictation stops and reports reason on edit, panel cover, or audio/recorder loss | official-document-derived-entry | 当提示被编辑、面板被遮挡、连接中断或独立录音程序丢失时，语音口述停止并说明原因；VS Code 侧同样在麦克风停止送音频或面板隐藏时停止。 |
+| doc_self_hosted_environment_beta_plan_enterprise_scope | PermissionBoundary | 自托管环境公开 Beta 仅限 Team/Enterprise 计划且默认关闭；在组织自有基础设施上执行云会话 | official-public-docs-derived | 官方文档：Self-hosted environments 处于公开 Beta，仅 Team 与 Enterprise 计划可用且默认关闭；环境把 Claude Code 云会话执行在组织自行运营的基础设施上，而 Anthropic 托管云会话默认运行在 Anthropic 基础设施。本地终端/IDE/Desktop 会话仍使用开发者本机。 |
+| doc_security_trust_center_compliance_reports | 安全与许可边界 | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | official-public-docs-derived | 官方安全文档：Claude Code 在 Anthropic 综合安全项目下按安全优先原则构建；SOC 2 Type 2 报告、ISO 27001 证书等合规材料经 Anthropic Trust Center 获取。条目只标注公开材料入口与边界，不替代合规承诺条款。 |
+| doc_claude_tag_plan_firstparty_service_scope_boundary | PermissionBoundary | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | official-public-docs-derived | 官方文档：Claude Tag 在 Team 与 Enterprise 计划、Anthropic 一方服务上提供；个人计划（Free、Pro、Max、Ultra）与第三方部署不可用。组织将 Slack 工作区与 Claude 组织配对后使用；频道内工作按组织用量余额记账并受 Owner 设置的花费限额约束。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9511,6 +9517,20 @@
 | Agents SDK · MCP Server Tool Calling | 经由协议连通 | Model Context Protocol (MCP) | MCP 服务器工具经由 MCP 协议连接 |
 | OpenAI GPT-5 Model Series | exposes_surface | OpenAI Responses Compatible Format | GPT-5 系列可经 Responses API 调用 |
 | OpenAI GPT-5 Model Series | exposes_surface | OpenAI Chat Completions Compatible Format | GPT-5 系列可经 Chat Completions API 调用 |
+| Manage plugins rows show installed plugin version | 集成 | 插件市场 marketplace.json 目录仓库 | Manage plugins version row under plugin marketplace management |
+| VS Code proposed diff close leaves edit unapplied notification | 集成 | VS Code / Cursor 扩展 | Diff close unapplied-edit notification on VS Code surface |
+| Tap-mode dictation stops when prompt is sent | 集成 | 语音口述输入 Tap-mode Voice Dictation | Dictation stop-on-send under tap-mode voice dictation |
+| Dictation stops and reports reason on edit, panel cover, or audio/recorder loss | 受边界约束 | 语音口述输入 Tap-mode Voice Dictation | Stop-condition boundary constrained to voice dictation capability |
+| Plugin | instance_of | Manage plugins rows show installed plugin version |  |
+| Surface | instance_of | VS Code proposed diff close warns when edit stays unapplied |  |
+| Capability | instance_of | Tap-mode dictation stops when prompt is sent |  |
+| SecurityBoundary | instance_of | Dictation stops and reports reason on edit, panel cover, or audio/recorder loss |  |
+| PermissionBoundary | instance_of | 自托管环境公开 Beta 仅限 Team/Enterprise 计划且默认关闭；在组织自有基础设施上执行云会话 | None |
+| 自托管环境公开 Beta 仅限 Team/Enterprise 计划且默认关闭；在组织自有基础设施上执行云会话 | 受边界约束 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | Official public documentation entry wired to existing anchor |
+| SecurityBoundary | instance_of | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | None |
+| 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | 集成 | PR Steward 不批准、不合并 PR 的权限边界 | Official public documentation entry wired to existing anchor |
+| PermissionBoundary | instance_of | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | None |
+| Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | 受边界约束 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official public documentation entry wired to existing anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

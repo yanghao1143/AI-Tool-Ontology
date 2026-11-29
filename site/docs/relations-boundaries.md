@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3533** 个实例、**5930** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3548** 个实例、**5957** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -41,6 +41,7 @@
 | entry_markdown_artifact_styled_document_page | Markdown 发布为 Artifact 时渲染为样式文档页（标题页眉、文档排版、代码高亮） | capability-derived | Markdown 文件作为 Artifact 发布后渲染为带标题页眉、文档排版和语法高亮代码块的样式文档页面，而非原始纯文本。 |
 | comp_gemini_cli_client | Gemini CLI client application (packages/cli) | open-source-agent-project-apache-2.0-verify-repository | Gemini CLI 客户端应用，位于 packages/cli；在终端 REPL 与 ACP 模式下向本地核心服务 packages/core 发起请求。 |
 | comp_gemini_cli_core | Gemini CLI local core service (packages/core) | open-source-agent-project-apache-2.0-verify-repository | Gemini CLI 本地核心服务，位于 packages/core；管理对 Gemini API 与模型的请求，并集中管理文件、Shell、Web Fetch、搜索、Memory 等内置工具。 |
+| product_openai_sandbox_agents | OpenAI Agents SDK · Sandbox Agents | apache-2.0-verify-package-metadata | Sandbox Agents 在真实隔离工作区中运行专项代理；支持清单定义的文件、沙箱客户端选择与可恢复的沙箱会话，区别于在宿主进程内运行的普通 Agent。 |
 
 ## 代理 SDK
 
@@ -1737,6 +1738,11 @@
 | fix_fullscreen_footer_label_wrap_wrong_line_copy | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 | official-changelog-verified | 修复全屏模式下选中文本把页脚右侧标签挤到第二行、文本位置移到鼠标下方从而可能复制错误行的界面问题。 |
 | cap_gemini_headless | Gemini CLI headless / scripting mode | capability-derived | Gemini CLI headless 模式，供脚本化与自动化工作流以非交互方式调用代理。 |
 | cap_gemini_telemetry | Gemini CLI telemetry | organization-public-ecosystem-entry | Gemini CLI 遥测与用量监控；收集范围、开关与本地导出目标以官方 Telemetry 文档为准。 |
+| cap_openai_realtime_agents | Agents SDK · Realtime Agents（实时语音代理） | apache-2.0-verify-package-metadata | Agents SDK Realtime 能力基于实时模型构建语音代理，提供自动中断检测、上下文管理、护栏与会话移交（realtime handoff）；RealtimeAgent 配合 RealtimeRunner 与 RealtimeSession 运行。 |
+| cap_openai_voice_pipeline | Agents SDK · Voice Pipeline（语音管线） | apache-2.0-verify-package-metadata | Voice pipeline 把语音识别（STT）、代理工作流与文本转语音（TTS）串成完整语音应用；属于 Agents SDK 上层语音编排能力，区别于底层 Realtime API 模型服务。 |
+| cap_openai_human_in_loop | Agents SDK · Human in the Loop（人工介入） | apache-2.0-verify-package-metadata | Agents SDK 内置人在回路机制，在代理运行期间引入人工参与；与护栏、会话和追踪同属 SDK 运行时能力。 |
+| cap_openai_agents_streaming | Agents SDK · Streaming（流式中间输出） | apache-2.0-verify-package-metadata | Streaming 能力向响应式 UI 推送中间工具使用与 LLM 响应；Runner 按同步、异步或批量方式执行并产出流事件。 |
+| entry_2_1_332_dictation_stop_on_send_prompt | Tap-mode dictation stops when prompt is sent | official-document-derived-entry | Tap-mode 语音口述在用户发送提示时停止；此前 idle 超时为 60 秒无新词或 10 分钟上限，文本保持未发送，再次按键追加。 |
 
 ## 安全与许可边界
 
@@ -2012,6 +2018,8 @@
 | entry_2_1_332_remote_control_unavailable_when_telemetry_off | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 | official-public-changelog-entry | 官方 changelog：修复付费计划在关闭遥测时 Remote Control 仍不可用的问题；本条记录该可用性与遥测开关的关联边界。 |
 | entry_2_1_332_memory_invisible_markup_neutralized | Auto-memory loading neutralizes invisible characters and tags imitating Claude Code markup in MEMORY.md and recalled notes before they reach the model | official-public-docs-derived | Official changelog: improved auto-memory loading neutralizes invisible characters and tags that imitate Claude Code's own markup in MEMORY.md and recalled memory notes before they reach the model. The entry hangs off the existing automatic-memory anchor and records this anti-impersonation boundary. |
 | entry_2_1_332_self_hosted_runner_oat02_token_prefix | Self-hosted runner OAuth token prefix also accepts `oat02-` alongside `oat01-`; proxy rules and scrubbers must match both | official-public-docs-derived | 2.1.332: CLAUDE_CODE_OAUTH_TOKEN prefix can end in `oat02-` as well as `oat01-`; proxy rules and log scrubbers matching only `oat01-` must be updated, and the whole value masked. |
+| entry_2_1_332_dictation_stop_on_edit_panel_loss | Dictation stops and reports reason on edit, panel cover, or audio/recorder loss | official-document-derived-entry | 当提示被编辑、面板被遮挡、连接中断或独立录音程序丢失时，语音口述停止并说明原因；VS Code 侧同样在麦克风停止送音频或面板隐藏时停止。 |
+| doc_security_trust_center_compliance_reports | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | official-public-docs-derived | 官方安全文档：Claude Code 在 Anthropic 综合安全项目下按安全优先原则构建；SOC 2 Type 2 报告、ISO 27001 证书等合规材料经 Anthropic Trust Center 获取。条目只标注公开材料入口与边界，不替代合规承诺条款。 |
 
 ## 模型与托管服务
 
@@ -2098,6 +2106,9 @@
 | agent_antigravity_managed | Antigravity managed agent model | proprietary-cloud-model-service | Antigravity Agent 通用托管代理模型，在安全隔离的 Linux 沙箱内自主规划、推理、运行代码、管理文件并浏览网页。 |
 | model_gemini_live | Gemini Live API audio model family | proprietary-cloud-model-service | Gemini Live API 实时双向语音/对话模型家族（如 2.5 Flash Live、3.8 Live、Live Extended Thinking、3.5 Live Translate），支持低延迟原生音频流式交互。 |
 | model_gemini_tts | Gemini TTS text-to-speech model family | proprietary-cloud-model-service | Gemini TTS 文本转语音模型家族（如 2.5 Flash/Pro TTS、3.8 Flash / Flash-Lite TTS），提供风格与语速可控的语音合成。 |
+| model_openai_gpt5_series | OpenAI GPT-5 Model Series | proprietary-cloud-model-service | GPT-5 系列在 API 提供 gpt-5、gpt-5-mini、gpt-5-nano 等档位；支持 reasoning_effort 与 verbosity 参数、并行工具调用、内置工具、流式与结构化输出；ChatGPT 内非推理版本以 gpt-5-chat-latest 上架。 |
+| model_openai_embedding | OpenAI Embedding Model Service | proprietary-cloud-model-service | OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。 |
+| model_openai_image_generation | OpenAI Image Generation Model Service (DALL·E family) | proprietary-cloud-model-service | OpenAI 图像生成服务覆盖文生图、原图编辑与图像变体；平台 images 接口接受提示词与可选输入图像，返回 URL 或 base64 JSON。 |
 
 ## 仓库/分发制品
 
@@ -2564,6 +2575,7 @@
 | entry_2_1_332_improved_claude_plugin_marketplace_add_on_windows_to_wait_and_try_agai | Improved claude plugin marketplace add on Windows to wait and try again in some cases when another program, such as a virus scanner, briefly holds the downloaded files | official-public-changelog-entry | Improved claude plugin marketplace add on Windows to wait and try again in some cases when another program, such as a virus scanner, briefly holds the downloaded files |
 | entry_2_1_332_fixed_temp_folders_piling_up_in_claude_plugins_cache_when_a_downloaded | Fixed temp_* folders piling up in ~/.claude/plugins/cache when a downloaded plugin couldn’t be copied into place | official-public-changelog-entry | Fixed temp_* folders piling up in ~/.claude/plugins/cache when a downloaded plugin couldn’t be copied into place |
 | entry_2_1_332_fixed_the_plugin_not_cached_error_pointing_to_plugin_instead_of_reload | Fixed the plugin “not cached” error pointing to /plugin instead of /reload-plugins, the command that reloads plugins | official-public-changelog-entry | Fixed the plugin “not cached” error pointing to /plugin instead of /reload-plugins, the command that reloads plugins |
+| entry_2_1_332_plugin_manage_plugins_version_row | Manage plugins rows show installed plugin version | official-document-derived-entry | VS Code 与桌面端 Manage plugins 的列表行新增展示已安装插件的版本号。 |
 
 ## Session
 
@@ -3230,6 +3242,7 @@
 | tool_gemini_web_fetch | Gemini CLI web_fetch tool | capability-derived | Gemini CLI Web Fetch 内置工具 web_fetch，用于抓取网页内容。 |
 | tool_gemini_web_search | Gemini CLI google_web_search tool | capability-derived | Gemini CLI Web Search 内置工具 google_web_search，提供 Google Search grounding。 |
 | tool_gemini_memory | Gemini CLI save_memory tool | capability-derived | Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。 |
+| tool_openai_agents_mcp | Agents SDK · MCP Server Tool Calling | apache-2.0-verify-package-metadata | Agents SDK 内置 MCP 服务器工具集成，与函数工具并列向代理暴露远程 MCP 工具；代理通过标准化工具 API 请求外部数据或动作。 |
 
 ## 关系清单
 
@@ -9165,6 +9178,33 @@
 | Gemini CLI | 捆绑 | Gemini CLI web_fetch tool | CLI bundles built-in web fetch tool |
 | Gemini CLI | 捆绑 | Gemini CLI google_web_search tool | CLI bundles built-in web search tool |
 | Gemini CLI | 捆绑 | Gemini CLI save_memory tool | CLI bundles built-in memory tool |
+| OpenAI | 提供 | OpenAI GPT-5 Model Series | GPT-5 系列由 OpenAI API 提供 |
+| OpenAI | 提供 | OpenAI Embedding Model Service | 嵌入模型服务 |
+| OpenAI | 提供 | OpenAI Image Generation Model Service (DALL·E family) | DALL·E 家族图像生成服务 |
+| OpenAI GPT / Codex Model Service | 集成 | OpenAI GPT-5 Model Series | Codex 模型服务与 GPT-5 系列同属 OpenAI 模型后端 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Realtime Agents（实时语音代理） | SDK 暴露实时代理能力 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Voice Pipeline（语音管线） | SDK 暴露语音管线 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Human in the Loop（人工介入） | SDK 暴露人工介入机制 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Streaming（流式中间输出） | SDK 暴露流式中间输出 |
+| OpenAI Agents SDK | 捆绑 | OpenAI Agents SDK · Sandbox Agents | 沙箱代理是 SDK 内隔离运行形态 |
+| OpenAI Agents SDK | 集成 | Agents SDK · MCP Server Tool Calling | SDK 内置 MCP 工具调用集成 |
+| Agents SDK · MCP Server Tool Calling | 经由协议连通 | Model Context Protocol (MCP) | MCP 服务器工具经由 MCP 协议连接 |
+| OpenAI GPT-5 Model Series | 暴露接入面 | OpenAI Responses Compatible Format | GPT-5 系列可经 Responses API 调用 |
+| OpenAI GPT-5 Model Series | 暴露接入面 | OpenAI Chat Completions Compatible Format | GPT-5 系列可经 Chat Completions API 调用 |
+| Manage plugins rows show installed plugin version | 集成 | 插件市场 marketplace.json 目录仓库 | Manage plugins version row under plugin marketplace management |
+| VS Code proposed diff close leaves edit unapplied notification | 集成 | VS Code / Cursor 扩展 | Diff close unapplied-edit notification on VS Code surface |
+| Tap-mode dictation stops when prompt is sent | 集成 | 语音口述输入 Tap-mode Voice Dictation | Dictation stop-on-send under tap-mode voice dictation |
+| Dictation stops and reports reason on edit, panel cover, or audio/recorder loss | 受边界约束 | 语音口述输入 Tap-mode Voice Dictation | Stop-condition boundary constrained to voice dictation capability |
+| Plugin | 归类为 | Manage plugins rows show installed plugin version |  |
+| Surface | 归类为 | VS Code proposed diff close leaves edit unapplied notification |  |
+| Capability | 归类为 | Tap-mode dictation stops when prompt is sent |  |
+| SecurityBoundary | 归类为 | Dictation stops and reports reason on edit, panel cover, or audio/recorder loss |  |
+| PermissionBoundary | 归类为 | 自托管环境公开 Beta 仅限 Team/Enterprise 计划且默认关闭；在组织自有基础设施上执行云会话 | None |
+| 自托管环境公开 Beta 仅限 Team/Enterprise 计划且默认关闭；在组织自有基础设施上执行云会话 | 受边界约束 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | Official public documentation entry wired to existing anchor |
+| SecurityBoundary | 归类为 | 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | None |
+| 安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口 | 集成 | PR Steward 不批准、不合并 PR 的权限边界 | Official public documentation entry wired to existing anchor |
+| PermissionBoundary | 归类为 | Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | None |
+| Claude Tag 仅限 Team/Enterprise 计划与 Anthropic 一方服务；个人计划与第三方部署不可用 | 受边界约束 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official public documentation entry wired to existing anchor |
 
 ## 边界规则
 
