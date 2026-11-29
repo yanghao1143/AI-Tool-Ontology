@@ -25254,15 +25254,16 @@ cc:mem_frontmatter_timestamp a cc:MemoryFile ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_topic_file .
 
-cc:mem_gemini_md a cc:MemoryFile ;
-    rdfs:label "GEMINI.md project context file" ;
-    rdfs:comment "GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。" ;
-    cc:attribute_filename "GEMINI.md" ;
-    cc:attribute_kind "project-context-file" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "Project context file loaded by Gemini CLI" ;
-    cc:rel_integrates_with cc:product_gemini_cli ;
-    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+cc:mem_gemini_memport a cc:MemoryFile ;
+    rdfs:label "Gemini CLI Memport @-import processor for GEMINI.md" ;
+    rdfs:comment "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。" ;
+    cc:attribute_host_file "GEMINI.md" ;
+    cc:attribute_region "international" ;
+    cc:attribute_syntax "@file.md" ;
+    cc:licenseStatus "official-documentation-memory" ;
+    cc:note_integrates_with "Memport 导入片段挂载到 GEMINI.md 项目上下文文件。" ;
+    cc:rel_integrates_with cc:mem_gemini_md ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/core/memport.html" .
 
 cc:mem_managed_claude_md_content_key a cc:MemoryFile ;
     rdfs:label "托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键" ;
@@ -25616,6 +25617,21 @@ cc:plugin_footprint_context a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:ctx_session_transcript .
+
+cc:plugin_gemini_extension a cc:Plugin ;
+    rdfs:label "Gemini CLI extension package (prompts, MCP servers, custom commands)" ;
+    rdfs:comment "Gemini CLI 扩展把提示词、MCP 服务器与自定义命令打包到同一目录，由 gemini-extension.json 清单声明；可按用户级或工作区作用域启用，启动时从 ~/.gemini/extensions 加载。" ;
+    cc:attribute_manifest "gemini-extension.json" ;
+    cc:attribute_region "international" ;
+    cc:attribute_scope "['user', 'workspace']" ;
+    cc:licenseStatus "official-documentation-extension" ;
+    cc:note_bundles "扩展目录可捆绑 commands 子目录中的自定义命令。" ;
+    cc:note_connects_via "扩展可声明捆绑的 MCP 服务器以接入外部工具。" ;
+    cc:note_integrates_with "扩展由 Gemini CLI 加载并在其会话内生效。" ;
+    cc:rel_bundles cc:skill_gemini_custom_command ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/extensions/" .
 
 cc:plugin_install_config_mcpb a cc:PluginSkill ;
     rdfs:label "`claude plugin install --config <server>.<key>=<value>`：安装时设置捆绑 `.mcpb` MCP 服务器选项，无需进入 `/plugin → Configure`" ;
@@ -26135,6 +26151,16 @@ cc:session_gemini_checkpoint a cc:Session ;
     cc:attribute_feature "checkpointing" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "Checkpoint session save/resume in CLI" ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:session_gemini_repl a cc:Session ;
+    rdfs:label "Gemini CLI terminal REPL session" ;
+    rdfs:comment "Gemini CLI 在终端提供交互式 Read-Eval-Print Loop（REPL）会话，用户输入提示词后由客户端 packages/cli 与本地核心 packages/core 编排对 Gemini API 的请求与工具执行。" ;
+    cc:attribute_region "international" ;
+    cc:attribute_runtime "terminal REPL" ;
+    cc:licenseStatus "official-documentation-session" ;
+    cc:note_integrates_with "REPL 会话由 Gemini CLI 客户端与本地核心服务承载。" ;
     cc:rel_integrates_with cc:product_gemini_cli ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
@@ -28746,8 +28772,10 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 提供 GPT/Codex 模型推理服务。",
         "OpenAI 提供 o3 系列托管推理模型服务。",
         "OpenAI 提供 o4-mini 托管推理模型服务。",
+        "OpenAI 提供平台计费与用量管理接入面",
         "嵌入模型服务" ;
     cc:rel_offers cc:api_openai_assistants,
+        cc:api_openai_billing_usage,
         cc:api_openai_realtime,
         cc:model_openai_embedding,
         cc:model_openai_gpt5_series,
@@ -29160,10 +29188,22 @@ cc:api_openai_assistants a cc:APISurface ;
     cc:attribute_migration_note "官方文档指引关注向 Responses API 的迁移；具体迁移路径以最新官方文档为准。" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
     cc:note_integrates_with "Assistants API 会话线程原语",
+        "Assistants API 在运行中调用函数工具",
         "Assistants API 线程执行原语" ;
-    cc:rel_integrates_with cc:session_openai_assistants_run,
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:session_openai_assistants_run,
         cc:session_openai_assistants_thread ;
     cc:source "http://www.shturl.cc/ea8e8bbc5fa747c1731d6f69cfef779a" .
+
+cc:api_openai_billing_usage a cc:APISurface ;
+    rdfs:label "OpenAI Platform Billing 与用量管理面（组织计费 / 使用量 / 额度）" ;
+    rdfs:comment "OpenAI Platform 面向开发者组织的计费与用量管理接入面：按项目查看粒度用量与成本、配置计费与用量告警、管理组织访问；与 ChatGPT 消费级工作区的套餐成员身份分开管理。官方平台企业级功能还包含 SSO/MFA、RBAC、数据驻留、IP 白名单与 mTLS 等管控项。" ;
+    cc:attribute_excludes "['API keys', 'quota constants', 'billing amounts']" ;
+    cc:attribute_separation "Platform organization membership is separate from ChatGPT workspace membership" ;
+    cc:attribute_surface "billing-usage-admin" ;
+    cc:licenseStatus "proprietary-cloud-administrative-surface" ;
+    cc:source "https://openai.com/api/",
+        "https://platform.openai.com/docs/introduction" .
 
 cc:api_openai_realtime a cc:APISurface ;
     rdfs:label "OpenAI Realtime API（实时语音 WebSocket/WebRTC）" ;
@@ -29236,6 +29276,14 @@ cc:cap_adk_builtin_evaluation a cc:Capability ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/" .
+
+cc:cap_gemini_token_caching a cc:Capability ;
+    rdfs:label "Gemini CLI token caching optimization" ;
+    rdfs:comment "使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。" ;
+    cc:attribute_applies_to "['API key', 'Vertex AI']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/token-caching.html" .
 
 cc:cap_openai_agents_streaming a cc:Capability ;
     rdfs:label "Agents SDK · Streaming（流式中间输出）" ;
@@ -34905,6 +34953,16 @@ cc:mem_additional_dir_claude_md a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_gemini_md a cc:MemoryFile ;
+    rdfs:label "GEMINI.md project context file" ;
+    rdfs:comment "GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。" ;
+    cc:attribute_filename "GEMINI.md" ;
+    cc:attribute_kind "project-context-file" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "Project context file loaded by Gemini CLI" ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
+
 cc:mem_path_scoped_rules a cc:MemoryFile ;
     rdfs:label "paths frontmatter 路径作用域规则" ;
     rdfs:comment "规则用 YAML frontmatter paths 字段限定匹配文件；Read/Write/Edit 或等价 Bash 读取触发；glob 模式相对规则基础目录解析；paths 是规则唯一读取字段；超出 1000 模式与 4 MiB 预算时按未展开字面量处理。" ;
@@ -35613,6 +35671,16 @@ cc:remove_browser_link_ultrareview a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
+    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
+    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "google-gemini/gemini-cli" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "official-open-source-repository-verify-license" ;
+    cc:source "https://github.com/google-gemini/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
+
 cc:repo_openai_agents_js a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-agents-js 官方代码仓库" ;
     rdfs:comment "OpenAI Agents SDK TypeScript/JavaScript 官方仓库，对应 npm 包 @openai/agents；提供 Agent、Runner、Handoffs、Guardrails、Sessions、Tracing、沙箱代理与实时代理等组件，与 Python Agents SDK 并列。" ;
@@ -35643,6 +35711,41 @@ cc:repo_openai_codex a cc:RepositoryArtifact ;
     cc:licenseStatus "apache-2.0-open-source-cli-repository-verify-license" ;
     cc:source "https://github.com/openai/codex",
         "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
+
+cc:repo_openai_cookbook a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-cookbook 官方示例代码与指南仓库" ;
+    rdfs:comment "OpenAI 官方 Cookbook 仓库，维护配合 OpenAI API 使用的示例代码与任务指南，覆盖 Responses API、函数/工具调用、Embeddings 检索、Realtime 语音、Agents SDK、Web Search 与 File Search 等主题；在线版本发布于 cookbook.openai.com。" ;
+    cc:attribute_artifact_kind "examples-and-guides" ;
+    cc:attribute_topics "['Responses API', 'tool calling', 'embeddings', 'Realtime', 'Agents SDK', 'web search', 'file search']" ;
+    cc:licenseStatus "open-source-example-guides-repository-verify-license" ;
+    cc:source "https://cookbook.openai.com/",
+        "https://github.com/openai/openai-cookbook" .
+
+cc:repo_openai_node a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-node 官方 Node / TypeScript SDK 仓库" ;
+    rdfs:comment "OpenAI 官方 Node.js / TypeScript / JavaScript API 库源码仓库，对应 npm 包 `openai`；支持 Node LTS、Deno、Bun 与 Edge Runtime，覆盖 Responses、Chat Completions、Embeddings、Realtime 等 REST 接入面。仓库许可证为 Apache 2.0。" ;
+    cc:attribute_language "TypeScript/JavaScript" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_runtime "Node.js / TypeScript" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Node/TypeScript `openai` SDK" ;
+    cc:rel_implements cc:sdk_openai_typescript ;
+    cc:source "https://github.com/openai/openai-node",
+        "https://www.npmjs.com/package/openai" .
+
+cc:repo_openai_python a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-python 官方 Python SDK 仓库" ;
+    rdfs:comment "OpenAI 官方 Python API 库源码仓库，对应 PyPI 包 `openai`；提供同步与异步客户端、类型化请求/响应模型，访问 OpenAI REST API（Responses、Chat Completions、Embeddings、Realtime 等接入面）。仓库许可证为 Apache 2.0。" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_runtime "Python" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Python `openai` SDK" ;
+    cc:rel_implements cc:sdk_openai_python ;
+    cc:source "https://github.com/openai/openai-python",
+        "https://pypi.org/project/openai/" .
 
 cc:repo_qwen_code_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
@@ -35746,29 +35849,6 @@ cc:sdk_impl_adk_typescript a cc:SDKImplementation ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
     cc:source "https://google.github.io/adk-docs/" .
-
-cc:sdk_openai_python a cc:ClientSDK ;
-    rdfs:label "OpenAI Python API library (`openai`)" ;
-    rdfs:comment "官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。" ;
-    cc:attribute_package "openai" ;
-    cc:attribute_repository "github.com/openai/openai-python" ;
-    cc:attribute_runtime "Python 3.9+" ;
-    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:model_openai_gpt_codex ;
-    cc:source "https://openai.com/zh-Hans-CN/api/",
-        "https://pypi.org/project/openai/2.43.0/" .
-
-cc:sdk_openai_typescript a cc:ClientSDK ;
-    rdfs:label "OpenAI TypeScript / JavaScript API library (`openai`)" ;
-    rdfs:comment "官方 Node/TypeScript 与 JavaScript 库 `npm install openai`，从 OpenAPI 规范生成；支持 Node LTS、Deno、Bun、Cloudflare Workers 与 Edge Runtime；浏览器默认禁用以避免暴露 API 凭证。" ;
-    cc:attribute_browser_boundary "浏览器支持需显式开启 dangerouslyAllowBrowser；凭证应由后端持有。" ;
-    cc:attribute_package "openai" ;
-    cc:attribute_repository "github.com/openai/openai-node" ;
-    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:model_openai_gpt_codex ;
-    cc:source "https://www.npmjs.com/package/openai" .
 
 cc:sdk_quickstart_runtime_prerequisites a cc:AgentSDK ;
     rdfs:label "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install" ;
@@ -36115,6 +36195,17 @@ cc:skill_frontmatter_fields a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_workflow .
 
+cc:skill_gemini_custom_command a cc:Skill ;
+    rdfs:label "Gemini CLI custom command (reusable prompt shortcut, project or user scope)" ;
+    rdfs:comment "自定义命令把常用提示词保存为可复用的斜杠命令快捷方式，分为项目级与用户级；命令 prompt 支持 !{...} Shell 注入与参数替换，TOML 文件位于用户或项目 commands 目录。" ;
+    cc:attribute_format "TOML" ;
+    cc:attribute_region "international" ;
+    cc:attribute_scope "['project', 'user']" ;
+    cc:licenseStatus "official-documentation-command" ;
+    cc:note_integrates_with "自定义命令在 Gemini CLI 会话内作为斜杠命令调用。" ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/custom-commands.html" .
+
 cc:skill_model_override a cc:Skill ;
     rdfs:label "技能 frontmatter: model 回合级模型覆盖" ;
     rdfs:comment "技能激活期间使用的模型，仅作用当前回合，不写入设置；被组织 availableModels 允许名单排除时沿用当前会话模型；fork 上下文下设置 fork 子代理模型" ;
@@ -36158,6 +36249,14 @@ cc:surface_gemini_code_assist a cc:Surface ;
     cc:note_integrates_with "Code Assist agent mode 复用 Gemini CLI 代理能力。" ;
     cc:rel_integrates_with cc:product_gemini_cli ;
     cc:source "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
+
+cc:surface_gemini_ide_companion a cc:Surface ;
+    rdfs:label "Gemini CLI IDE companion extension surface" ;
+    rdfs:comment "IDE 伴侣插件接口规范定义了让 Gemini CLI 进入 IDE 模式的对接契约，覆盖编辑器上下文、diff 展示等能力；VS Code 场景由官方扩展提供原生支持。" ;
+    cc:attribute_contract "companion plugin interface specification" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-documentation-surface" ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/ide-integration/ide-companion-spec.html" .
 
 cc:surface_google_ai_studio a cc:Surface ;
     rdfs:label "Google AI Studio (ai.dev)" ;
@@ -37903,9 +38002,11 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
     cc:note_connects_via "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
-    cc:note_documented_by "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
+    cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
+        "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
         "TypeScript/JavaScript Agents SDK 官方仓库" ;
     cc:note_exposes "",
+        "Agents SDK 对外提供模型工具调用能力",
         "Agents SDK 暴露 Runner 作为代理运行编排器。",
         "SDK 接入 Responses API Computer Use 工具。",
         "SDK 接入托管 Code Interpreter 工具。",
@@ -37921,9 +38022,11 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:rel_bundles cc:product_openai_sandbox_agents ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_documented_by cc:repo_openai_agents_js,
-        cc:repo_openai_agents_python ;
+        cc:repo_openai_agents_python,
+        cc:repo_openai_cookbook ;
     cc:rel_exposes cc:agent_sdk_openai_runner,
         cc:cap_openai_agents_streaming,
+        cc:cap_openai_function_calling,
         cc:cap_openai_function_tools,
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
@@ -38014,6 +38117,33 @@ cc:sdk_external_tools_mcp a cc:AgentSDK ;
         cc:mcp_protocol ;
     cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
         cc:doc_sdk_custom_tool_annotation_and_access_policy .
+
+cc:sdk_openai_python a cc:ClientSDK ;
+    rdfs:label "OpenAI Python API library (`openai`)" ;
+    rdfs:comment "官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_repository "github.com/openai/openai-python" ;
+    cc:attribute_runtime "Python 3.9+" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_depends_on "" ;
+    cc:note_documented_by "Python SDK 实例挂接其官方源码仓库" ;
+    cc:rel_depends_on cc:model_openai_gpt_codex ;
+    cc:rel_documented_by cc:repo_openai_python ;
+    cc:source "https://openai.com/zh-Hans-CN/api/",
+        "https://pypi.org/project/openai/2.43.0/" .
+
+cc:sdk_openai_typescript a cc:ClientSDK ;
+    rdfs:label "OpenAI TypeScript / JavaScript API library (`openai`)" ;
+    rdfs:comment "官方 Node/TypeScript 与 JavaScript 库 `npm install openai`，从 OpenAPI 规范生成；支持 Node LTS、Deno、Bun、Cloudflare Workers 与 Edge Runtime；浏览器默认禁用以避免暴露 API 凭证。" ;
+    cc:attribute_browser_boundary "浏览器支持需显式开启 dangerouslyAllowBrowser；凭证应由后端持有。" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_repository "github.com/openai/openai-node" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_depends_on "" ;
+    cc:note_documented_by "TypeScript/JS SDK 实例挂接其官方源码仓库" ;
+    cc:rel_depends_on cc:model_openai_gpt_codex ;
+    cc:rel_documented_by cc:repo_openai_node ;
+    cc:source "https://www.npmjs.com/package/openai" .
 
 cc:session_naming a cc:Session ;
     rdfs:label "会话命名与生成标题" ;
@@ -38314,6 +38444,15 @@ cc:agent_sdk_qwen_agent a cc:AgentSDK ;
     cc:rel_integrates_with cc:capability_qwen_function_calling ;
     cc:source "https://qwen.readthedocs.io/en/latest/framework/qwen_agent.html",
         "https://qwenlm.github.io/blog/qwen3/" .
+
+cc:cap_openai_function_calling a cc:Capability ;
+    rdfs:label "OpenAI Function Calling（Tool Calling 工具调用能力）" ;
+    rdfs:comment "Function Calling（亦称 Tool Calling）让模型通过 JSON Schema 定义的函数工具连接应用外部系统与数据；标准流程为：携带工具发起请求 → 接收模型工具调用 → 应用侧执行 → 把工具结果回传模型 → 获取最终响应。大型函数清单可配合工具搜索延迟加载冷门工具。" ;
+    cc:attribute_alias "tool calling" ;
+    cc:attribute_flow "request -> tool_call -> application execution -> tool result -> final response" ;
+    cc:attribute_mechanism "JSON Schema function tools" ;
+    cc:licenseStatus "proprietary-cloud-model-capability" ;
+    cc:source "https://platform.openai.com/docs/guides/function-calling" .
 
 cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
     rdfs:label "检查点是会话级恢复，不替代 Git 版本控制" ;
@@ -40364,20 +40503,6 @@ cc:tool_shell a cc:Capability ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows .
 
-cc:APISurface a owl:Class ;
-    rdfs:label "APISurface" ;
-    cc:rel_instance_of cc:api_gemini_interactions,
-        cc:api_openai_assistants,
-        cc:api_openai_realtime,
-        cc:api_qwen_audio_realtime_websocket,
-        cc:cli_flag_betas,
-        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
-        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
-        cc:proto_anthropic_messages,
-        cc:proto_openai_chat_completions,
-        cc:proto_openai_responses,
-        cc:surface_qwen_openai_compat_endpoint .
-
 cc:ClientSDK a owl:Class ;
     rdfs:label "模型 Client SDK" ;
     cc:rel_instance_of cc:client_sdk_dashscope_java,
@@ -40416,43 +40541,6 @@ cc:plugin_manifest a cc:Plugin ;
     cc:rel_bundles cc:plugin_bundle ;
     cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
 
-cc:product_gemini_cli a cc:CodingAgent ;
-    rdfs:label "Gemini CLI" ;
-    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
-    cc:attribute_agent_loop "Reason-and-Act 循环结合内置工具与本地或远程 MCP 服务器，完成缺陷修复、新功能、测试覆盖和本地自动化任务。" ;
-    cc:attribute_extension_surfaces "['MCP servers', 'CLI extensions', 'GEMINI.md context file', 'custom tool restrictions']" ;
-    cc:attribute_product_forms "['Terminal CLI', 'VS Code / Code Assist agent mode subset', 'Cloud Shell', 'GitHub Action', 'Issue/PR assistance']" ;
-    cc:attribute_public_capabilities "['codebase query and edit', 'multimodal app generation', 'debugging', 'shell operations', 'web fetch', 'search grounding', 'MCP extension', 'project context file', 'session checkpoint and resume', 'GitHub workflow integration']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
-    cc:note_bundles "CLI bundles built-in memory tool",
-        "CLI bundles built-in read file tool",
-        "CLI bundles built-in shell tool",
-        "CLI bundles built-in web fetch tool",
-        "CLI bundles built-in web search tool",
-        "CLI bundles built-in write file tool",
-        "CLI 内置 read_many_files 多文件读取工具。" ;
-    cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
-        "Gemini CLI 支持本地或远程 MCP 服务器。" ;
-    cc:note_exposes_surface "CLI runs in Cloud Shell surface" ;
-    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。" ;
-    cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
-    cc:rel_bundles cc:tool_gemini_memory,
-        cc:tool_gemini_read_file,
-        cc:tool_gemini_read_many_files,
-        cc:tool_gemini_shell,
-        cc:tool_gemini_web_fetch,
-        cc:tool_gemini_web_search,
-        cc:tool_gemini_write_file ;
-    cc:rel_connects_via cc:mcp_protocol,
-        cc:protocol_acp ;
-    cc:rel_exposes_surface cc:surface_cloud_shell ;
-    cc:rel_integrates_with cc:surface_gemini_code_assist ;
-    cc:rel_serves_backend_for cc:model_gemini_series ;
-    cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
-        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
-        "https://google-gemini.github.io/gemini-cli/docs/" .
-
 cc:session_transcript_storage a cc:MemoryFile ;
     rdfs:label "Transcript 存储位置与保留配置" ;
     rdfs:comment "默认 ~/.claude/projects/<project>/<session-id>.jsonl；存储位置、项目目录名、保留天数与本地 GC 可经环境变量或 settings 配置；条目格式为内部实现，不建议脚本直接解析" ;
@@ -40472,6 +40560,21 @@ cc:tool_send_message a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_delegates_to cc:subagent_resume ;
     cc:rel_integrates_with cc:tool_agent_message .
+
+cc:APISurface a owl:Class ;
+    rdfs:label "APISurface" ;
+    cc:rel_instance_of cc:api_gemini_interactions,
+        cc:api_openai_assistants,
+        cc:api_openai_billing_usage,
+        cc:api_openai_realtime,
+        cc:api_qwen_audio_realtime_websocket,
+        cc:cli_flag_betas,
+        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
+        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
+        cc:proto_anthropic_messages,
+        cc:proto_openai_chat_completions,
+        cc:proto_openai_responses,
+        cc:surface_qwen_openai_compat_endpoint .
 
 cc:bp_goal_condition a cc:Capability ;
     rdfs:label "/goal 目标条件检查（独立模型逐轮校验完成条件）" ;
@@ -40666,6 +40769,8 @@ cc:proto_openai_responses a cc:APISurface ;
     cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
     cc:attribute_surface_type "compatible API format" ;
     cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_integrates_with "Responses API 接入面承载函数/工具调用流程" ;
+    cc:rel_integrates_with cc:cap_openai_function_calling ;
     cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
         "https://platform.kimi.ai/docs/api/responses" .
 
@@ -40704,6 +40809,49 @@ cc:plugin_mod_hooks_module a cc:Capability ;
     cc:rel_integrates_with cc:feat_you_should_know,
         cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins" .
+
+cc:product_gemini_cli a cc:CodingAgent ;
+    rdfs:label "Gemini CLI" ;
+    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
+    cc:attribute_agent_loop "Reason-and-Act 循环结合内置工具与本地或远程 MCP 服务器，完成缺陷修复、新功能、测试覆盖和本地自动化任务。" ;
+    cc:attribute_extension_surfaces "['MCP servers', 'CLI extensions', 'GEMINI.md context file', 'custom tool restrictions']" ;
+    cc:attribute_product_forms "['Terminal CLI', 'VS Code / Code Assist agent mode subset', 'Cloud Shell', 'GitHub Action', 'Issue/PR assistance']" ;
+    cc:attribute_public_capabilities "['codebase query and edit', 'multimodal app generation', 'debugging', 'shell operations', 'web fetch', 'search grounding', 'MCP extension', 'project context file', 'session checkpoint and resume', 'GitHub workflow integration']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
+    cc:note_bundles "CLI bundles built-in memory tool",
+        "CLI bundles built-in read file tool",
+        "CLI bundles built-in shell tool",
+        "CLI bundles built-in web fetch tool",
+        "CLI bundles built-in web search tool",
+        "CLI bundles built-in write file tool",
+        "CLI 产品对应官方公开仓库源码与文档构件。",
+        "CLI 内置 read_many_files 多文件读取工具。" ;
+    cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
+        "Gemini CLI 支持本地或远程 MCP 服务器。" ;
+    cc:note_exposes "CLI 提供 token 缓存成本优化能力。" ;
+    cc:note_exposes_surface "CLI runs in Cloud Shell surface",
+        "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
+    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。" ;
+    cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
+    cc:rel_bundles cc:repo_gemini_cli_github,
+        cc:tool_gemini_memory,
+        cc:tool_gemini_read_file,
+        cc:tool_gemini_read_many_files,
+        cc:tool_gemini_shell,
+        cc:tool_gemini_web_fetch,
+        cc:tool_gemini_web_search,
+        cc:tool_gemini_write_file ;
+    cc:rel_connects_via cc:mcp_protocol,
+        cc:protocol_acp ;
+    cc:rel_exposes cc:cap_gemini_token_caching ;
+    cc:rel_exposes_surface cc:surface_cloud_shell,
+        cc:surface_gemini_ide_companion ;
+    cc:rel_integrates_with cc:surface_gemini_code_assist ;
+    cc:rel_serves_backend_for cc:model_gemini_series ;
+    cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
+        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:tool_notebook_edit a cc:Tool ;
     rdfs:label "NotebookEdit Jupyter 单元格编辑工具" ;
@@ -41282,6 +41430,28 @@ cc:ci_code_review_service a cc:CIIntegration ;
         cc:wf_pull_request ;
     cc:source "https://code.claude.com/docs/en/code-review" .
 
+cc:feat_auto_mode_default_start a cc:PermissionMode ;
+    rdfs:label "未配置权限模式时终端/VS Code 默认进入 auto mode" ;
+    rdfs:comment "交互终端与 VS Code 会话在未配置权限模式时，各计划与提供商下默认以 auto mode 启动；permissions.defaultMode 仍可覆盖该默认。" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:perm_plan .
+
+cc:surface_desktop a cc:Surface ;
+    rdfs:label "桌面应用" ;
+    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
+
+cc:ctx_session_transcript a cc:Capability ;
+    rdfs:label "会话记录与上下文衔接" ;
+    rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
+    cc:licenseStatus "local-transcript-files" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库/分发制品" ;
     cc:rel_instance_of cc:doc_claude_approvals_policy_file,
@@ -41305,36 +41475,18 @@ cc:RepositoryArtifact a owl:Class ;
         cc:install_winget,
         cc:npm_claude_code,
         cc:repo_claude_code,
+        cc:repo_gemini_cli_github,
         cc:repo_openai_agents_js,
         cc:repo_openai_agents_python,
         cc:repo_openai_codex,
+        cc:repo_openai_cookbook,
+        cc:repo_openai_node,
+        cc:repo_openai_python,
         cc:repo_qwen3_coder_github,
         cc:repo_qwen_agent_github,
         cc:repo_qwen_code_github,
         cc:repo_qwen_github,
         cc:team_inbox_file .
-
-cc:feat_auto_mode_default_start a cc:PermissionMode ;
-    rdfs:label "未配置权限模式时终端/VS Code 默认进入 auto mode" ;
-    rdfs:comment "交互终端与 VS Code 会话在未配置权限模式时，各计划与提供商下默认以 auto mode 启动；permissions.defaultMode 仍可覆盖该默认。" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:perm_plan .
-
-cc:surface_desktop a cc:Surface ;
-    rdfs:label "桌面应用" ;
-    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
-
-cc:ctx_session_transcript a cc:Capability ;
-    rdfs:label "会话记录与上下文衔接" ;
-    rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
-    cc:licenseStatus "local-transcript-files" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     rdfs:label "SessionStore external transcript adapter interface" ;
@@ -41605,6 +41757,7 @@ cc:MemoryFile a owl:Class ;
         cc:mem_env_new_init,
         cc:mem_frontmatter_timestamp,
         cc:mem_gemini_md,
+        cc:mem_gemini_memport,
         cc:mem_local_md,
         cc:mem_managed_claude_md_content_key,
         cc:mem_memory_md_index,
@@ -41883,6 +42036,7 @@ cc:Skill a owl:Class ;
         cc:skill_directory_supporting_files,
         cc:skill_disallowed_tools,
         cc:skill_effort_override,
+        cc:skill_gemini_custom_command,
         cc:skill_hooks_reg,
         cc:skill_mcp_server_publish,
         cc:skill_model_override,
@@ -42319,6 +42473,7 @@ cc:Plugin a owl:Class ;
         cc:improve_plugin_marketplace_error_clarity,
         cc:plugin_bundle,
         cc:plugin_dependency_semver_range,
+        cc:plugin_gemini_extension,
         cc:plugin_install_registry_only,
         cc:plugin_manage_installed_version_row,
         cc:plugin_manifest,
@@ -42624,6 +42779,7 @@ cc:Surface a owl:Class ;
         cc:surface_cloud_shell,
         cc:surface_desktop,
         cc:surface_gemini_code_assist,
+        cc:surface_gemini_ide_companion,
         cc:surface_google_ai_studio,
         cc:surface_jetbrains,
         cc:surface_jetbrains_plugin,
@@ -44190,6 +44346,7 @@ cc:Session a owl:Class ;
         cc:session_export,
         cc:session_flagged_model_footer,
         cc:session_gemini_checkpoint,
+        cc:session_gemini_repl,
         cc:session_held_message_always_deliver,
         cc:session_naming,
         cc:session_openai_assistants_run,
@@ -44266,6 +44423,7 @@ cc:Capability a owl:Class ;
         cc:cap_dialog_list_fullscreen_paging_keys,
         cc:cap_gemini_headless,
         cc:cap_gemini_telemetry,
+        cc:cap_gemini_token_caching,
         cc:cap_git_workflow,
         cc:cap_heapdump_native_js_classification,
         cc:cap_help_sandbox_tab_list_key_navigation,
@@ -44283,6 +44441,7 @@ cc:Capability a owl:Class ;
         cc:cap_narrow_list_row_ellipsis_wrap,
         cc:cap_nonstreaming_timeout_retries,
         cc:cap_openai_agents_streaming,
+        cc:cap_openai_function_calling,
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
         cc:cap_openai_human_in_loop,

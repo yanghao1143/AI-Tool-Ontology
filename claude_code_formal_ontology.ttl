@@ -28772,8 +28772,10 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 提供 GPT/Codex 模型推理服务。",
         "OpenAI 提供 o3 系列托管推理模型服务。",
         "OpenAI 提供 o4-mini 托管推理模型服务。",
+        "OpenAI 提供平台计费与用量管理接入面",
         "嵌入模型服务" ;
     cc:rel_offers cc:api_openai_assistants,
+        cc:api_openai_billing_usage,
         cc:api_openai_realtime,
         cc:model_openai_embedding,
         cc:model_openai_gpt5_series,
@@ -29186,10 +29188,22 @@ cc:api_openai_assistants a cc:APISurface ;
     cc:attribute_migration_note "官方文档指引关注向 Responses API 的迁移；具体迁移路径以最新官方文档为准。" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
     cc:note_integrates_with "Assistants API 会话线程原语",
+        "Assistants API 在运行中调用函数工具",
         "Assistants API 线程执行原语" ;
-    cc:rel_integrates_with cc:session_openai_assistants_run,
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:session_openai_assistants_run,
         cc:session_openai_assistants_thread ;
     cc:source "http://www.shturl.cc/ea8e8bbc5fa747c1731d6f69cfef779a" .
+
+cc:api_openai_billing_usage a cc:APISurface ;
+    rdfs:label "OpenAI Platform Billing 与用量管理面（组织计费 / 使用量 / 额度）" ;
+    rdfs:comment "OpenAI Platform 面向开发者组织的计费与用量管理接入面：按项目查看粒度用量与成本、配置计费与用量告警、管理组织访问；与 ChatGPT 消费级工作区的套餐成员身份分开管理。官方平台企业级功能还包含 SSO/MFA、RBAC、数据驻留、IP 白名单与 mTLS 等管控项。" ;
+    cc:attribute_excludes "['API keys', 'quota constants', 'billing amounts']" ;
+    cc:attribute_separation "Platform organization membership is separate from ChatGPT workspace membership" ;
+    cc:attribute_surface "billing-usage-admin" ;
+    cc:licenseStatus "proprietary-cloud-administrative-surface" ;
+    cc:source "https://openai.com/api/",
+        "https://platform.openai.com/docs/introduction" .
 
 cc:api_openai_realtime a cc:APISurface ;
     rdfs:label "OpenAI Realtime API（实时语音 WebSocket/WebRTC）" ;
@@ -35698,6 +35712,41 @@ cc:repo_openai_codex a cc:RepositoryArtifact ;
     cc:source "https://github.com/openai/codex",
         "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
 
+cc:repo_openai_cookbook a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-cookbook 官方示例代码与指南仓库" ;
+    rdfs:comment "OpenAI 官方 Cookbook 仓库，维护配合 OpenAI API 使用的示例代码与任务指南，覆盖 Responses API、函数/工具调用、Embeddings 检索、Realtime 语音、Agents SDK、Web Search 与 File Search 等主题；在线版本发布于 cookbook.openai.com。" ;
+    cc:attribute_artifact_kind "examples-and-guides" ;
+    cc:attribute_topics "['Responses API', 'tool calling', 'embeddings', 'Realtime', 'Agents SDK', 'web search', 'file search']" ;
+    cc:licenseStatus "open-source-example-guides-repository-verify-license" ;
+    cc:source "https://cookbook.openai.com/",
+        "https://github.com/openai/openai-cookbook" .
+
+cc:repo_openai_node a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-node 官方 Node / TypeScript SDK 仓库" ;
+    rdfs:comment "OpenAI 官方 Node.js / TypeScript / JavaScript API 库源码仓库，对应 npm 包 `openai`；支持 Node LTS、Deno、Bun 与 Edge Runtime，覆盖 Responses、Chat Completions、Embeddings、Realtime 等 REST 接入面。仓库许可证为 Apache 2.0。" ;
+    cc:attribute_language "TypeScript/JavaScript" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_runtime "Node.js / TypeScript" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Node/TypeScript `openai` SDK" ;
+    cc:rel_implements cc:sdk_openai_typescript ;
+    cc:source "https://github.com/openai/openai-node",
+        "https://www.npmjs.com/package/openai" .
+
+cc:repo_openai_python a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-python 官方 Python SDK 仓库" ;
+    rdfs:comment "OpenAI 官方 Python API 库源码仓库，对应 PyPI 包 `openai`；提供同步与异步客户端、类型化请求/响应模型，访问 OpenAI REST API（Responses、Chat Completions、Embeddings、Realtime 等接入面）。仓库许可证为 Apache 2.0。" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_runtime "Python" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Python `openai` SDK" ;
+    cc:rel_implements cc:sdk_openai_python ;
+    cc:source "https://github.com/openai/openai-python",
+        "https://pypi.org/project/openai/" .
+
 cc:repo_qwen_code_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
     rdfs:comment "QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。" ;
@@ -35800,29 +35849,6 @@ cc:sdk_impl_adk_typescript a cc:SDKImplementation ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
     cc:source "https://google.github.io/adk-docs/" .
-
-cc:sdk_openai_python a cc:ClientSDK ;
-    rdfs:label "OpenAI Python API library (`openai`)" ;
-    rdfs:comment "官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。" ;
-    cc:attribute_package "openai" ;
-    cc:attribute_repository "github.com/openai/openai-python" ;
-    cc:attribute_runtime "Python 3.9+" ;
-    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:model_openai_gpt_codex ;
-    cc:source "https://openai.com/zh-Hans-CN/api/",
-        "https://pypi.org/project/openai/2.43.0/" .
-
-cc:sdk_openai_typescript a cc:ClientSDK ;
-    rdfs:label "OpenAI TypeScript / JavaScript API library (`openai`)" ;
-    rdfs:comment "官方 Node/TypeScript 与 JavaScript 库 `npm install openai`，从 OpenAPI 规范生成；支持 Node LTS、Deno、Bun、Cloudflare Workers 与 Edge Runtime；浏览器默认禁用以避免暴露 API 凭证。" ;
-    cc:attribute_browser_boundary "浏览器支持需显式开启 dangerouslyAllowBrowser；凭证应由后端持有。" ;
-    cc:attribute_package "openai" ;
-    cc:attribute_repository "github.com/openai/openai-node" ;
-    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:model_openai_gpt_codex ;
-    cc:source "https://www.npmjs.com/package/openai" .
 
 cc:sdk_quickstart_runtime_prerequisites a cc:AgentSDK ;
     rdfs:label "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install" ;
@@ -37976,9 +38002,11 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
     cc:note_connects_via "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
-    cc:note_documented_by "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
+    cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
+        "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
         "TypeScript/JavaScript Agents SDK 官方仓库" ;
     cc:note_exposes "",
+        "Agents SDK 对外提供模型工具调用能力",
         "Agents SDK 暴露 Runner 作为代理运行编排器。",
         "SDK 接入 Responses API Computer Use 工具。",
         "SDK 接入托管 Code Interpreter 工具。",
@@ -37994,9 +38022,11 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:rel_bundles cc:product_openai_sandbox_agents ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_documented_by cc:repo_openai_agents_js,
-        cc:repo_openai_agents_python ;
+        cc:repo_openai_agents_python,
+        cc:repo_openai_cookbook ;
     cc:rel_exposes cc:agent_sdk_openai_runner,
         cc:cap_openai_agents_streaming,
+        cc:cap_openai_function_calling,
         cc:cap_openai_function_tools,
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
@@ -38087,6 +38117,33 @@ cc:sdk_external_tools_mcp a cc:AgentSDK ;
         cc:mcp_protocol ;
     cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
         cc:doc_sdk_custom_tool_annotation_and_access_policy .
+
+cc:sdk_openai_python a cc:ClientSDK ;
+    rdfs:label "OpenAI Python API library (`openai`)" ;
+    rdfs:comment "官方 Python 库 `pip install openai`，提供同步与异步客户端、类型化请求/响应定义，访问 OpenAI REST API；由 OpenAPI 规范生成，仓库 openai/openai-python。" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_repository "github.com/openai/openai-python" ;
+    cc:attribute_runtime "Python 3.9+" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_depends_on "" ;
+    cc:note_documented_by "Python SDK 实例挂接其官方源码仓库" ;
+    cc:rel_depends_on cc:model_openai_gpt_codex ;
+    cc:rel_documented_by cc:repo_openai_python ;
+    cc:source "https://openai.com/zh-Hans-CN/api/",
+        "https://pypi.org/project/openai/2.43.0/" .
+
+cc:sdk_openai_typescript a cc:ClientSDK ;
+    rdfs:label "OpenAI TypeScript / JavaScript API library (`openai`)" ;
+    rdfs:comment "官方 Node/TypeScript 与 JavaScript 库 `npm install openai`，从 OpenAPI 规范生成；支持 Node LTS、Deno、Bun、Cloudflare Workers 与 Edge Runtime；浏览器默认禁用以避免暴露 API 凭证。" ;
+    cc:attribute_browser_boundary "浏览器支持需显式开启 dangerouslyAllowBrowser；凭证应由后端持有。" ;
+    cc:attribute_package "openai" ;
+    cc:attribute_repository "github.com/openai/openai-node" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_depends_on "" ;
+    cc:note_documented_by "TypeScript/JS SDK 实例挂接其官方源码仓库" ;
+    cc:rel_depends_on cc:model_openai_gpt_codex ;
+    cc:rel_documented_by cc:repo_openai_node ;
+    cc:source "https://www.npmjs.com/package/openai" .
 
 cc:session_naming a cc:Session ;
     rdfs:label "会话命名与生成标题" ;
@@ -38387,6 +38444,15 @@ cc:agent_sdk_qwen_agent a cc:AgentSDK ;
     cc:rel_integrates_with cc:capability_qwen_function_calling ;
     cc:source "https://qwen.readthedocs.io/en/latest/framework/qwen_agent.html",
         "https://qwenlm.github.io/blog/qwen3/" .
+
+cc:cap_openai_function_calling a cc:Capability ;
+    rdfs:label "OpenAI Function Calling（Tool Calling 工具调用能力）" ;
+    rdfs:comment "Function Calling（亦称 Tool Calling）让模型通过 JSON Schema 定义的函数工具连接应用外部系统与数据；标准流程为：携带工具发起请求 → 接收模型工具调用 → 应用侧执行 → 把工具结果回传模型 → 获取最终响应。大型函数清单可配合工具搜索延迟加载冷门工具。" ;
+    cc:attribute_alias "tool calling" ;
+    cc:attribute_flow "request -> tool_call -> application execution -> tool result -> final response" ;
+    cc:attribute_mechanism "JSON Schema function tools" ;
+    cc:licenseStatus "proprietary-cloud-model-capability" ;
+    cc:source "https://platform.openai.com/docs/guides/function-calling" .
 
 cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
     rdfs:label "检查点是会话级恢复，不替代 Git 版本控制" ;
@@ -40437,20 +40503,6 @@ cc:tool_shell a cc:Capability ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows .
 
-cc:APISurface a owl:Class ;
-    rdfs:label "APISurface" ;
-    cc:rel_instance_of cc:api_gemini_interactions,
-        cc:api_openai_assistants,
-        cc:api_openai_realtime,
-        cc:api_qwen_audio_realtime_websocket,
-        cc:cli_flag_betas,
-        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
-        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
-        cc:proto_anthropic_messages,
-        cc:proto_openai_chat_completions,
-        cc:proto_openai_responses,
-        cc:surface_qwen_openai_compat_endpoint .
-
 cc:ClientSDK a owl:Class ;
     rdfs:label "模型 Client SDK" ;
     cc:rel_instance_of cc:client_sdk_dashscope_java,
@@ -40508,6 +40560,21 @@ cc:tool_send_message a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_delegates_to cc:subagent_resume ;
     cc:rel_integrates_with cc:tool_agent_message .
+
+cc:APISurface a owl:Class ;
+    rdfs:label "APISurface" ;
+    cc:rel_instance_of cc:api_gemini_interactions,
+        cc:api_openai_assistants,
+        cc:api_openai_billing_usage,
+        cc:api_openai_realtime,
+        cc:api_qwen_audio_realtime_websocket,
+        cc:cli_flag_betas,
+        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
+        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
+        cc:proto_anthropic_messages,
+        cc:proto_openai_chat_completions,
+        cc:proto_openai_responses,
+        cc:surface_qwen_openai_compat_endpoint .
 
 cc:bp_goal_condition a cc:Capability ;
     rdfs:label "/goal 目标条件检查（独立模型逐轮校验完成条件）" ;
@@ -40702,6 +40769,8 @@ cc:proto_openai_responses a cc:APISurface ;
     cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
     cc:attribute_surface_type "compatible API format" ;
     cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_integrates_with "Responses API 接入面承载函数/工具调用流程" ;
+    cc:rel_integrates_with cc:cap_openai_function_calling ;
     cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
         "https://platform.kimi.ai/docs/api/responses" .
 
@@ -41375,6 +41444,14 @@ cc:surface_desktop a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
 
+cc:ctx_session_transcript a cc:Capability ;
+    rdfs:label "会话记录与上下文衔接" ;
+    rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
+    cc:licenseStatus "local-transcript-files" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库/分发制品" ;
     cc:rel_instance_of cc:doc_claude_approvals_policy_file,
@@ -41402,19 +41479,14 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_openai_agents_js,
         cc:repo_openai_agents_python,
         cc:repo_openai_codex,
+        cc:repo_openai_cookbook,
+        cc:repo_openai_node,
+        cc:repo_openai_python,
         cc:repo_qwen3_coder_github,
         cc:repo_qwen_agent_github,
         cc:repo_qwen_code_github,
         cc:repo_qwen_github,
         cc:team_inbox_file .
-
-cc:ctx_session_transcript a cc:Capability ;
-    rdfs:label "会话记录与上下文衔接" ;
-    rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
-    cc:licenseStatus "local-transcript-files" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     rdfs:label "SessionStore external transcript adapter interface" ;
@@ -44369,6 +44441,7 @@ cc:Capability a owl:Class ;
         cc:cap_narrow_list_row_ellipsis_wrap,
         cc:cap_nonstreaming_timeout_retries,
         cc:cap_openai_agents_streaming,
+        cc:cap_openai_function_calling,
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
         cc:cap_openai_human_in_loop,

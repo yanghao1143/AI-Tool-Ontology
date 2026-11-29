@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4263** 个实例、**8949** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4268** 个实例、**8958** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2039,6 +2039,7 @@
 | entry_2_1_330_runner_last_poll_age_seconds_metric | runner last_poll_age_seconds 轮询年龄遥测字段 | changelog-derived | 官方 changelog 2.1.330：runner 遥测字段 last_poll_age_seconds；修复从未成功轮询时误读为 0 的问题。仅记录公开指标字段名与口径，不收录内部上报实现。 |
 | entry_2_1_329_code_review_gh_pr_diff_target | /code-review 按 PR 编号经 gh pr diff 评审目标拉取请求 | changelog-derived | 官方 changelog 2.1.329：/code-review <pr number> 改用 gh pr diff 读取目标 PR，避免误评审检出分支；--fix 或传入 PR URL 时若 gh pr diff 被拒绝或失败则停止且不评审。 |
 | cap_gemini_token_caching | Gemini CLI token caching optimization | official-documentation-capability | 使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。 |
+| cap_openai_function_calling | OpenAI Function Calling（Tool Calling 工具调用能力） | proprietary-cloud-model-capability | Function Calling（亦称 Tool Calling）让模型通过 JSON Schema 定义的函数工具连接应用外部系统与数据；标准流程为：携带工具发起请求 → 接收模型工具调用 → 应用侧执行 → 把工具结果回传模型 → 获取最终响应。大型函数清单可配合工具搜索延迟加载冷门工具。 |
 
 ## 安全与许可边界
 
@@ -2506,6 +2507,9 @@
 | repo_qwen3_coder_github | QwenLM/Qwen3-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Coder 承载 Qwen3-Coder 代码模型系列的官方开源仓库，包含模型发布材料、示例与相关工具链；仓库制品不等同于 DashScope 商业 API 服务。 |
 | repo_openai_agents_js | openai/openai-agents-js 官方代码仓库 | open-source-sdk-repository | OpenAI Agents SDK TypeScript/JavaScript 官方仓库，对应 npm 包 @openai/agents；提供 Agent、Runner、Handoffs、Guardrails、Sessions、Tracing、沙箱代理与实时代理等组件，与 Python Agents SDK 并列。 |
 | repo_gemini_cli_github | google-gemini/gemini-cli official GitHub repository | official-open-source-repository-verify-license | Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。 |
+| repo_openai_python | openai/openai-python 官方 Python SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Python API 库源码仓库，对应 PyPI 包 `openai`；提供同步与异步客户端、类型化请求/响应模型，访问 OpenAI REST API（Responses、Chat Completions、Embeddings、Realtime 等接入面）。仓库许可证为 Apache 2.0。 |
+| repo_openai_node | openai/openai-node 官方 Node / TypeScript SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Node.js / TypeScript / JavaScript API 库源码仓库，对应 npm 包 `openai`；支持 Node LTS、Deno、Bun 与 Edge Runtime，覆盖 Responses、Chat Completions、Embeddings、Realtime 等 REST 接入面。仓库许可证为 Apache 2.0。 |
+| repo_openai_cookbook | openai/openai-cookbook 官方示例代码与指南仓库 | open-source-example-guides-repository-verify-license | OpenAI 官方 Cookbook 仓库，维护配合 OpenAI API 使用的示例代码与任务指南，覆盖 Responses API、函数/工具调用、Embeddings 检索、Realtime 语音、Agents SDK、Web Search 与 File Search 等主题；在线版本发布于 cookbook.openai.com。 |
 
 ## Channel
 
@@ -12849,6 +12853,15 @@
 | Surface | 归类为 | Gemini CLI IDE companion extension surface |  |
 | MemoryFile | 归类为 | Gemini CLI Memport @-import processor for GEMINI.md |  |
 | Surface | 归类为 | VS Code proposed diff close leaves edit unapplied notification |  |
+| OpenAI Python API library (`openai`) | documented_by | openai/openai-python 官方 Python SDK 仓库 | Python SDK 实例挂接其官方源码仓库 |
+| openai/openai-python 官方 Python SDK 仓库 | 实现 | OpenAI Python API library (`openai`) | 官方仓库实现 Python `openai` SDK |
+| OpenAI TypeScript / JavaScript API library (`openai`) | documented_by | openai/openai-node 官方 Node / TypeScript SDK 仓库 | TypeScript/JS SDK 实例挂接其官方源码仓库 |
+| openai/openai-node 官方 Node / TypeScript SDK 仓库 | 实现 | OpenAI TypeScript / JavaScript API library (`openai`) | 官方仓库实现 Node/TypeScript `openai` SDK |
+| OpenAI Agents SDK | 暴露能力 | OpenAI Function Calling（Tool Calling 工具调用能力） | Agents SDK 对外提供模型工具调用能力 |
+| OpenAI Responses Compatible Format | 集成 | OpenAI Function Calling（Tool Calling 工具调用能力） | Responses API 接入面承载函数/工具调用流程 |
+| OpenAI Assistants API (v2) | 集成 | OpenAI Function Calling（Tool Calling 工具调用能力） | Assistants API 在运行中调用函数工具 |
+| OpenAI Agents SDK | documented_by | openai/openai-cookbook 官方示例代码与指南仓库 | Cookbook 官方指南提供 Agents SDK 示例 |
+| OpenAI | 提供 | OpenAI Platform Billing 与用量管理面（组织计费 / 使用量 / 额度） | OpenAI 提供平台计费与用量管理接入面 |
 
 ## 边界规则
 
