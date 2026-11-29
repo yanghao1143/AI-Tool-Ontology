@@ -4058,6 +4058,9 @@
 | fix_edit_preview_multi_byte_location_mismatch | Tool | The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files | official-public-changelog-entry | Edit preview and approved edit location align in files with multi-byte characters. |
 | fix_powershell_tool_refuses_drive_root_home_delete | 安全与许可边界 | The PowerShell tool blocks `cmd /c rd`, `rmdir`, `del` or `erase` that would delete drive roots or the home folder, which Remove-Item refuses | official-public-changelog-entry | PowerShell commands targeting drive roots or the home folder are blocked, matching Remove-Item's own refusal. |
 | fix_mcp_add_remove_config_write_failure_reported_success | 核心能力 | `claude mcp add`, `add-json` and `remove` no longer report success when the user or local config file could not be written, e.g. inside a sandbox | official-public-changelog-entry | MCP config mutations report a write failure when the config file cannot be written; sandboxed write failure is not reported as success. |
+| api_gemini_interactions | APISurface | Gemini Interactions API | proprietary-cloud-api-surface | Gemini Interactions API 面向代理式与多步工具调用工作流，提供有状态多轮交互（previous_interaction_id 链）、类型化执行步骤（thought、function_call/result、model_output）、后台任务（background=true）；store=false 进入无状态模式并停用服务端保留与 previous_interaction_id 链。 |
+| model_gemini_35_flash | 模型与托管服务 | Gemini 3.5 Flash model family | proprietary-cloud-model-service | Gemini 3.5 Flash 模型家族：Google 面向代理功能与多模态工作的高效 Flash 模型；经 Gemini API / Interactions API 调用，属 Gemini 模型服务家族。 |
+| model_gemini_35_flash_lite | 模型与托管服务 | Gemini 3.5 Flash-Lite model family | proprietary-cloud-model-service | Gemini 3.5 Flash-Lite 模型家族：3.5 系列中面向高吞吐、低成本任务的轻量 Flash-Lite 模型；经 Gemini API 调用，属 Gemini 模型服务家族。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -10593,6 +10596,12 @@
 | The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files | 集成 |  | 多字节字符编辑预览对齐 |
 | The PowerShell tool blocks `cmd /c rd`, `rmdir`, `del` or `erase` that would delete drive roots or the home folder, which Remove-Item refuses | 受边界约束 |  | PowerShell 删除根目录与主目录边界 |
 | `claude mcp add`, `add-json` and `remove` no longer report success when the user or local config file could not be written, e.g. inside a sandbox | 集成 |  | MCP 配置写盘成功判定 |
+| Google AI / Gemini | offers | Gemini Interactions API | Google 提供 Gemini Interactions API 接入面 |
+| Google Gemini Model Service | exposes_surface | Gemini Interactions API | Gemini 模型服务经由 Interactions API 暴露代理式多轮接入面 |
+| Gemini 3.5 Flash model family | 依赖 | Google Gemini Model Service | 3.5 Flash 属 Gemini 模型服务家族 |
+| Google AI / Gemini | offers | Gemini 3.5 Flash model family | Google 提供 Gemini 3.5 Flash |
+| Gemini 3.5 Flash-Lite model family | 依赖 | Google Gemini Model Service | 3.5 Flash-Lite 属 Gemini 模型服务家族 |
+| Google AI / Gemini | offers | Gemini 3.5 Flash-Lite model family | Google 提供 Gemini 3.5 Flash-Lite |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

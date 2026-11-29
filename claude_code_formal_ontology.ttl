@@ -26534,6 +26534,9 @@ cc:vendor_google a cc:Vendor ;
         "Google 提供 Antigravity 代理开发平台。",
         "Google 提供 Gemini 3 Flash 模型服务。",
         "Google 提供 Gemini 3.1 Pro 模型服务。",
+        "Google 提供 Gemini 3.5 Flash",
+        "Google 提供 Gemini 3.5 Flash-Lite",
+        "Google 提供 Gemini Interactions API 接入面",
         "Google 提供 Gemini 模型 API 与云端模型通道。",
         "Google 提供 Gemini 消费者 App。",
         "Google 提供 NotebookLM 消费者笔记产品。",
@@ -26548,11 +26551,14 @@ cc:vendor_google a cc:Vendor ;
     cc:rel_offers cc:agent_antigravity_managed,
         cc:agent_gemini_deep_research,
         cc:agent_google_adk,
+        cc:api_gemini_interactions,
         cc:channel_vertex_agent_platform,
         cc:model_gemini_25_flash,
         cc:model_gemini_25_flash_lite,
         cc:model_gemini_25_pro,
         cc:model_gemini_31_pro,
+        cc:model_gemini_35_flash,
+        cc:model_gemini_35_flash_lite,
         cc:model_gemini_3_flash,
         cc:model_gemini_embedding,
         cc:model_gemini_live,
@@ -32916,6 +32922,29 @@ cc:model_gemini_31_pro a cc:ModelService ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
 
+cc:model_gemini_35_flash a cc:ModelService ;
+    rdfs:label "Gemini 3.5 Flash model family" ;
+    rdfs:comment "Gemini 3.5 Flash 模型家族：Google 面向代理功能与多模态工作的高效 Flash 模型；经 Gemini API / Interactions API 调用，属 Gemini 模型服务家族。" ;
+    cc:attribute_family "Gemini 3 Flash tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "3.5 Flash 属 Gemini 模型服务家族" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/get-started?%3Bhl=zh-tw&hl=zh-tw&lang=web",
+        "https://ai.google.dev/gemini-api/docs/models?hl=zh-tw" .
+
+cc:model_gemini_35_flash_lite a cc:ModelService ;
+    rdfs:label "Gemini 3.5 Flash-Lite model family" ;
+    rdfs:comment "Gemini 3.5 Flash-Lite 模型家族：3.5 系列中面向高吞吐、低成本任务的轻量 Flash-Lite 模型；经 Gemini API 调用，属 Gemini 模型服务家族。" ;
+    cc:attribute_family "Gemini 3 Flash-Lite tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "3.5 Flash-Lite 属 Gemini 模型服务家族" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=zh-tw" .
+
 cc:model_gemini_3_flash a cc:ModelService ;
     rdfs:label "Gemini 3 Flash model family" ;
     rdfs:comment "Gemini 3 Flash 是 3 系列 Flash 档位模型，定位以接近 Flash 的成本提供对标更大模型的性能；当前状态与可用性以官方模型页为准。" ;
@@ -34470,6 +34499,17 @@ cc:adoption_communications_rollout_checklist a cc:IntegrationArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/communications-kit" .
+
+cc:api_gemini_interactions a cc:APISurface ;
+    rdfs:label "Gemini Interactions API" ;
+    rdfs:comment "Gemini Interactions API 面向代理式与多步工具调用工作流，提供有状态多轮交互（previous_interaction_id 链）、类型化执行步骤（thought、function_call/result、model_output）、后台任务（background=true）；store=false 进入无状态模式并停用服务端保留与 previous_interaction_id 链。" ;
+    cc:attribute_ecosystem_tags "['agent-api', 'multi-turn', 'tool-use', 'streaming-steps']" ;
+    cc:attribute_region "international" ;
+    cc:attribute_state_modes "['stateful previous_interaction_id chain', 'stateless store=false']" ;
+    cc:attribute_step_types "['user_input', 'thought', 'function_call', 'function_result', 'model_output']" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/interactions-overview?hl=zh-cn",
+        "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide?hl=zh-cn" .
 
 cc:approvals_custom_classifier a cc:CIIntegration ;
     rdfs:label "Approvals classifier: named question, defined outputs, rule condition and per-run usage billing" ;
@@ -37466,16 +37506,6 @@ cc:tool_skill_exec a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
-cc:APISurface a owl:Class ;
-    rdfs:label "APISurface" ;
-    cc:rel_instance_of cc:api_openai_assistants,
-        cc:api_openai_realtime,
-        cc:cli_flag_betas,
-        cc:proto_anthropic_messages,
-        cc:proto_openai_chat_completions,
-        cc:proto_openai_responses,
-        cc:surface_qwen_openai_compat_endpoint .
-
 cc:bg_subagent a cc:Capability ;
     rdfs:label "Background subagent 后台子代理" ;
     rdfs:comment "在主会话继续工作时并发执行的子代理；使用较小内置工具集，完成后把结果返回主对话。" ;
@@ -37606,6 +37636,17 @@ cc:wf_pull_request a cc:Skill ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_git_workflow .
+
+cc:APISurface a owl:Class ;
+    rdfs:label "APISurface" ;
+    cc:rel_instance_of cc:api_gemini_interactions,
+        cc:api_openai_assistants,
+        cc:api_openai_realtime,
+        cc:cli_flag_betas,
+        cc:proto_anthropic_messages,
+        cc:proto_openai_chat_completions,
+        cc:proto_openai_responses,
+        cc:surface_qwen_openai_compat_endpoint .
 
 cc:MemoryContext a owl:Class ;
     rdfs:label "MemoryContext" ;
@@ -38800,19 +38841,6 @@ cc:hook_session_start a cc:HookEvent ;
     cc:rel_exposes cc:entry_2_1_332_session_title ;
     cc:rel_integrates_with cc:session_transcript .
 
-cc:model_gemini_series a cc:ModelService ;
-    rdfs:label "Google Gemini Model Service" ;
-    rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
-    cc:attribute_backend_for "['Gemini CLI', 'Gemini Code Assist', 'Gemini API applications']" ;
-    cc:attribute_exposed_capabilities "['multimodal inference', 'function calling', 'long context', 'structured output', 'streaming']" ;
-    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_serves_backend_for "Gemini 模型服务作为 Gemini CLI 的后端模型（按 TBox 域/值域方向建模）。" ;
-    cc:rel_serves_backend_for cc:product_gemini_cli ;
-    cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
-        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
-
 cc:PluginSkill a owl:Class ;
     rdfs:label "PluginSkill" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
@@ -38880,6 +38908,21 @@ cc:feat_mods a cc:Capability ;
         cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
         cc:doc_prompt_library_related_workflows_practices_external_blog,
         cc:plugin_bundle .
+
+cc:model_gemini_series a cc:ModelService ;
+    rdfs:label "Google Gemini Model Service" ;
+    rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
+    cc:attribute_backend_for "['Gemini CLI', 'Gemini Code Assist', 'Gemini API applications']" ;
+    cc:attribute_exposed_capabilities "['multimodal inference', 'function calling', 'long context', 'structured output', 'streaming']" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "Gemini 模型服务经由 Interactions API 暴露代理式多轮接入面" ;
+    cc:note_serves_backend_for "Gemini 模型服务作为 Gemini CLI 的后端模型（按 TBox 域/值域方向建模）。" ;
+    cc:rel_exposes_surface cc:api_gemini_interactions ;
+    cc:rel_serves_backend_for cc:product_gemini_cli ;
+    cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
+        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
 
 cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
@@ -40004,6 +40047,8 @@ cc:ModelService a owl:Class ;
         cc:model_gemini_25_flash_lite,
         cc:model_gemini_25_pro,
         cc:model_gemini_31_pro,
+        cc:model_gemini_35_flash,
+        cc:model_gemini_35_flash_lite,
         cc:model_gemini_3_flash,
         cc:model_gemini_embedding,
         cc:model_gemini_live,

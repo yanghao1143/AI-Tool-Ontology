@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 4037 |
-| 原始关系 | 6530 |
+| 实例 | 4040 |
+| 原始关系 | 6536 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 7505 |
+| 警告 | 7512 |
 | 重复关系 | 0 |
-| 规则推导关系 | 483 |
+| 规则推导关系 | 485 |
 
 ## 类层级闭包
 
@@ -304,10 +304,10 @@
 | Google AI / Gemini | offers | Gemini 3 Flash model family | vendor-offers-model-service |
 | Google AI / Gemini | offers | Gemini 3.1 Pro model family | vendor-offers-model-service |
 | Alibaba Cloud Model Studio · Qwen | offers | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | vendor-offers-model-service |
+| Google AI / Gemini | offers | Gemini 3.5 Flash model family | vendor-offers-model-service |
+| Google AI / Gemini | offers | Gemini 3.5 Flash-Lite model family | vendor-offers-model-service |
 | OpenAI Codex Agent Surfaces | communicates_with | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | communicates_with | Team lead 团队主会话（协调者） | agent-uses-model-backend |
 | OpenAI GPT / Codex Model Service | communicates_with | OpenAI Codex Agent Surfaces | agent-uses-model-backend |
 | Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
-| Gemini CLI | communicates_with | Google Gemini Model Service | agent-uses-model-backend |
-| Google Gemini Model Service | integrates_with | Gemini Code Assist agent mode (VS Code) | backend-shares-agent-sdk-surface |

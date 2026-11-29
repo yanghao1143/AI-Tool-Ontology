@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4037** 个实例、**6530** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4040** 个实例、**6536** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2357,6 +2357,8 @@
 | model_gemini_3_flash | Gemini 3 Flash model family | proprietary-cloud-model-service | Gemini 3 Flash 是 3 系列 Flash 档位模型，定位以接近 Flash 的成本提供对标更大模型的性能；当前状态与可用性以官方模型页为准。 |
 | model_gemini_31_pro | Gemini 3.1 Pro model family | proprietary-cloud-model-service | Gemini 3.1 Pro 面向复杂任务、广泛世界知识与跨模态高级推理；属于 Gemini 3 系列 Pro 档位。 |
 | model_qwen3_coder_open_weights | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | open-weight-code-model-series-verify-license-per-model-card | Qwen3-Coder 是 QwenLM 面向编程代理与本地开发发布的代码专用开源权重模型系列；Qwen Code CLI 针对该系列优化解析器与工具支持。模型权重发布、本地推理与云端托管调用边界分开记录，不收录未公开训练细节或内部算法。 |
+| model_gemini_35_flash | Gemini 3.5 Flash model family | proprietary-cloud-model-service | Gemini 3.5 Flash 模型家族：Google 面向代理功能与多模态工作的高效 Flash 模型；经 Gemini API / Interactions API 调用，属 Gemini 模型服务家族。 |
+| model_gemini_35_flash_lite | Gemini 3.5 Flash-Lite model family | proprietary-cloud-model-service | Gemini 3.5 Flash-Lite 模型家族：3.5 系列中面向高吞吐、低成本任务的轻量 Flash-Lite 模型；经 Gemini API 调用，属 Gemini 模型服务家族。 |
 
 ## 仓库/分发制品
 
@@ -10227,6 +10229,12 @@
 | The Edit permission prompt preview no longer shows a different location than the approved edit in multi-byte-character files | 集成 | 文件编辑工具 Edit / Write / NotebookEdit | 多字节字符编辑预览对齐 |
 | The PowerShell tool blocks `cmd /c rd`, `rmdir`, `del` or `erase` that would delete drive roots or the home folder, which Remove-Item refuses | 受边界约束 | PowerShell 原生命令工具 | PowerShell 删除根目录与主目录边界 |
 | `claude mcp add`, `add-json` and `remove` no longer report success when the user or local config file could not be written, e.g. inside a sandbox | 集成 | MCP 外部工具与上下文接入 | MCP 配置写盘成功判定 |
+| Google AI / Gemini | 提供 | Gemini Interactions API | Google 提供 Gemini Interactions API 接入面 |
+| Google Gemini Model Service | 暴露接入面 | Gemini Interactions API | Gemini 模型服务经由 Interactions API 暴露代理式多轮接入面 |
+| Gemini 3.5 Flash model family | 依赖 | Google Gemini Model Service | 3.5 Flash 属 Gemini 模型服务家族 |
+| Google AI / Gemini | 提供 | Gemini 3.5 Flash model family | Google 提供 Gemini 3.5 Flash |
+| Gemini 3.5 Flash-Lite model family | 依赖 | Google Gemini Model Service | 3.5 Flash-Lite 属 Gemini 模型服务家族 |
+| Google AI / Gemini | 提供 | Gemini 3.5 Flash-Lite model family | Google 提供 Gemini 3.5 Flash-Lite |
 
 ## 边界规则
 
