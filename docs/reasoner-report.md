@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3533 |
-| 原始关系 | 5930 |
+| 实例 | 3542 |
+| 原始关系 | 5943 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 6547 |
+| 警告 | 6562 |
 | 重复关系 | 0 |
-| 规则推导关系 | 452 |
+| 规则推导关系 | 459 |
 
 ## 类层级闭包
 
@@ -286,6 +286,9 @@
 | Google AI / Gemini | offers | Antigravity managed agent model | vendor-offers-model-service |
 | Google AI / Gemini | offers | Gemini Live API audio model family | vendor-offers-model-service |
 | Google AI / Gemini | offers | Gemini TTS text-to-speech model family | vendor-offers-model-service |
+| OpenAI | offers | OpenAI GPT-5 Model Series | vendor-offers-model-service |
+| OpenAI | offers | OpenAI Embedding Model Service | vendor-offers-model-service |
+| OpenAI | offers | OpenAI Image Generation Model Service (DALL·E family) | vendor-offers-model-service |
 | OpenAI Codex Agent Surfaces | communicates_with | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | agent-uses-model-backend |
 | Google Gemini Model Service | communicates_with | Gemini CLI | agent-uses-model-backend |
 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | communicates_with | Team lead 团队主会话（协调者） | agent-uses-model-backend |
@@ -308,6 +311,3 @@
 | 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
-| 工具调用中 MCP 追加 OAuth 作用域的重新授权提示 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
-| MCP 工具规则命名：mcp__server__tool 与通配符 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| MCP 工具规则命名：mcp__server__tool 与通配符 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |

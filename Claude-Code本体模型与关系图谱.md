@@ -3533,6 +3533,36 @@
 | fix_hook_unbounded_output_freeze_memory | 核心能力 | Hook 持续无结束输出导致冻结与内存失控的修复 | official-changelog-verified | 修复多数情况下 Hook 打印无结束输出时出现的界面冻结与内存失控问题；属于 Hooks 生命周期稳定性修复。 |
 | fix_mcp_sse_event_stream_reconnect_hang | 核心能力 | SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 | official-changelog-verified | 修复 SSE 传输的 MCP 服务器在事件流被切断、换到新端点或未恢复时，挂起或拒绝全部工具调用，直到手动重连的问题。 |
 | fix_fullscreen_footer_label_wrap_wrong_line_copy | 核心能力 | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 | official-changelog-verified | 修复全屏模式下选中文本把页脚右侧标签挤到第二行、文本位置移到鼠标下方从而可能复制错误行的界面问题。 |
+| comp_gemini_cli_client | 产品/运行形态 | Gemini CLI client application (packages/cli) | open-source-agent-project-apache-2.0-verify-repository | Gemini CLI 客户端应用，位于 packages/cli；在终端 REPL 与 ACP 模式下向本地核心服务 packages/core 发起请求。 |
+| comp_gemini_cli_core | 产品/运行形态 | Gemini CLI local core service (packages/core) | open-source-agent-project-apache-2.0-verify-repository | Gemini CLI 本地核心服务，位于 packages/core；管理对 Gemini API 与模型的请求，并集中管理文件、Shell、Web Fetch、搜索、Memory 等内置工具。 |
+| tool_gemini_read_file | Tool | Gemini CLI read_file tool | capability-derived | Gemini CLI 文件系统读取内置工具 read_file，由 packages/core 管理。 |
+| tool_gemini_write_file | Tool | Gemini CLI write_file tool | capability-derived | Gemini CLI 文件系统写入内置工具 write_file，由 packages/core 管理。 |
+| tool_gemini_shell | Tool | Gemini CLI run_shell_command tool | capability-derived | Gemini CLI Shell 执行内置工具 run_shell_command；命令执行受可信文件夹与沙箱策略约束。 |
+| tool_gemini_web_fetch | Tool | Gemini CLI web_fetch tool | capability-derived | Gemini CLI Web Fetch 内置工具 web_fetch，用于抓取网页内容。 |
+| tool_gemini_web_search | Tool | Gemini CLI google_web_search tool | capability-derived | Gemini CLI Web Search 内置工具 google_web_search，提供 Google Search grounding。 |
+| tool_gemini_memory | Tool | Gemini CLI save_memory tool | capability-derived | Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。 |
+| mem_gemini_md | MemoryFile | GEMINI.md project context file | capability-derived | GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。 |
+| session_gemini_checkpoint | Session | Gemini CLI checkpointing (session save/resume) | capability-derived | Gemini CLI 检查点机制，保存并可恢复对话会话状态。 |
+| perm_gemini_trusted_folders | PermissionBoundary | Gemini CLI Trusted Folders policy | organization-public-ecosystem-entry | Trusted Folders 按文件夹控制代理执行策略；未受信任目录的工具与 Shell 访问受约束。 |
+| cap_gemini_headless | 核心能力 | Gemini CLI headless / scripting mode | capability-derived | Gemini CLI headless 模式，供脚本化与自动化工作流以非交互方式调用代理。 |
+| cap_gemini_telemetry | 核心能力 | Gemini CLI telemetry | organization-public-ecosystem-entry | Gemini CLI 遥测与用量监控；收集范围、开关与本地导出目标以官方 Telemetry 文档为准。 |
+| model_gemini_nano_banana | 模型与托管服务 | Nano Banana image generation/editing family | proprietary-cloud-model-service | Nano Banana 系列图像生成与编辑模型（Nano Banana、2、2 Lite、2.1、Pro），用于情境化原生图像创作；具体模型可用性与配额以 Gemini API 文档为准。 |
+| model_gemini_embedding | 模型与托管服务 | Gemini Embedding model family | proprietary-cloud-model-service | Gemini Embedding 与 Embedding 2 嵌入模型，将文本、图片、视频、音频、PDF 映射到统一嵌入空间，用于语义搜索与 RAG。 |
+| model_gemini_robotics | 模型与托管服务 | Gemini Robotics ER embodied reasoning model | proprietary-cloud-model-service | Gemini Robotics ER 系列具身推理模型，提供视频理解、空间推理、多步工具调度与多机器人协作；已停用型号不纳入新工程。 |
+| agent_gemini_deep_research | 模型与托管服务 | Gemini Deep Research agentic model | proprietary-cloud-model-service | Gemini Deep Research 与 Deep Research Max 自主代理模型：规划并执行多步研究，跨数百来源生成带引用的交互式报告。 |
+| agent_antigravity_managed | 模型与托管服务 | Antigravity managed agent model | proprietary-cloud-model-service | Antigravity Agent 通用托管代理模型，在安全隔离的 Linux 沙箱内自主规划、推理、运行代码、管理文件并浏览网页。 |
+| model_gemini_live | 模型与托管服务 | Gemini Live API audio model family | proprietary-cloud-model-service | Gemini Live API 实时双向语音/对话模型家族（如 2.5 Flash Live、3.8 Live、Live Extended Thinking、3.5 Live Translate），支持低延迟原生音频流式交互。 |
+| model_gemini_tts | 模型与托管服务 | Gemini TTS text-to-speech model family | proprietary-cloud-model-service | Gemini TTS 文本转语音模型家族（如 2.5 Flash/Pro TTS、3.8 Flash / Flash-Lite TTS），提供风格与语速可控的语音合成。 |
+| surface_cloud_shell | Surface | Google Cloud Shell surface for Gemini CLI | organization-public-ecosystem-entry | Gemini CLI 可在 Cloud Shell 中无需额外设置直接使用；Cloud Shell 是 CLI 的官方运行通道之一。 |
+| model_openai_gpt5_series | 模型与托管服务 | OpenAI GPT-5 Model Series | proprietary-cloud-model-service | GPT-5 系列在 API 提供 gpt-5、gpt-5-mini、gpt-5-nano 等档位；支持 reasoning_effort 与 verbosity 参数、并行工具调用、内置工具、流式与结构化输出；ChatGPT 内非推理版本以 gpt-5-chat-latest 上架。 |
+| model_openai_embedding | 模型与托管服务 | OpenAI Embedding Model Service | proprietary-cloud-model-service | OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。 |
+| model_openai_image_generation | 模型与托管服务 | OpenAI Image Generation Model Service (DALL·E family) | proprietary-cloud-model-service | OpenAI 图像生成服务覆盖文生图、原图编辑与图像变体；平台 images 接口接受提示词与可选输入图像，返回 URL 或 base64 JSON。 |
+| product_openai_sandbox_agents | 产品/运行形态 | OpenAI Agents SDK · Sandbox Agents | apache-2.0-verify-package-metadata | Sandbox Agents 在真实隔离工作区中运行专项代理；支持清单定义的文件、沙箱客户端选择与可恢复的沙箱会话，区别于在宿主进程内运行的普通 Agent。 |
+| cap_openai_realtime_agents | 核心能力 | Agents SDK · Realtime Agents（实时语音代理） | apache-2.0-verify-package-metadata | Agents SDK Realtime 能力基于实时模型构建语音代理，提供自动中断检测、上下文管理、护栏与会话移交（realtime handoff）；RealtimeAgent 配合 RealtimeRunner 与 RealtimeSession 运行。 |
+| cap_openai_voice_pipeline | 核心能力 | Agents SDK · Voice Pipeline（语音管线） | apache-2.0-verify-package-metadata | Voice pipeline 把语音识别（STT）、代理工作流与文本转语音（TTS）串成完整语音应用；属于 Agents SDK 上层语音编排能力，区别于底层 Realtime API 模型服务。 |
+| cap_openai_human_in_loop | 核心能力 | Agents SDK · Human in the Loop（人工介入） | apache-2.0-verify-package-metadata | Agents SDK 内置人在回路机制，在代理运行期间引入人工参与；与护栏、会话和追踪同属 SDK 运行时能力。 |
+| tool_openai_agents_mcp | Tool | Agents SDK · MCP Server Tool Calling | apache-2.0-verify-package-metadata | Agents SDK 内置 MCP 服务器工具集成，与函数工具并列向代理暴露远程 MCP 工具；代理通过标准化工具 API 请求外部数据或动作。 |
+| cap_openai_agents_streaming | 核心能力 | Agents SDK · Streaming（流式中间输出） | apache-2.0-verify-package-metadata | Streaming 能力向响应式 UI 推送中间工具使用与 LLM 响应；Runner 按同步、异步或批量方式执行并产出流事件。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9432,6 +9462,55 @@
 | Capability | instance_of | Hook 持续无结束输出导致冻结与内存失控的修复 | None |
 | Capability | instance_of | SSE MCP 服务器事件流断开后重连前挂起或拒绝工具调用的修复 | None |
 | Capability | instance_of | 全屏选中文本时页脚右侧标签换行错位导致复制错行的修复 | None |
+| Gemini CLI client application (packages/cli) | 集成 | Gemini CLI local core service (packages/core) | CLI client talks to local core service |
+| Gemini CLI local core service (packages/core) | 依赖 | Google Gemini Model Service | Core service forwards requests to Gemini model service |
+| Gemini CLI client application (packages/cli) | 集成 | Gemini CLI | Client package belongs to Gemini CLI |
+| Gemini CLI local core service (packages/core) | 集成 | Gemini CLI | Core package belongs to Gemini CLI |
+| Gemini CLI read_file tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed file read tool |
+| Gemini CLI write_file tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed file write tool |
+| Gemini CLI run_shell_command tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed shell tool |
+| Gemini CLI web_fetch tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed web fetch tool |
+| Gemini CLI google_web_search tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed web search grounding tool |
+| Gemini CLI save_memory tool | 集成 | Gemini CLI local core service (packages/core) | Core-managed memory tool |
+| GEMINI.md project context file | 集成 | Gemini CLI | Project context file loaded by Gemini CLI |
+| Gemini CLI checkpointing (session save/resume) | 集成 | Gemini CLI | Checkpoint session save/resume in CLI |
+| Gemini CLI Trusted Folders policy | 受边界约束 | Gemini CLI | Trusted Folders bound to CLI execution policy |
+| Gemini CLI headless / scripting mode | 集成 | Gemini CLI | Headless scripting mode of CLI |
+| Gemini CLI telemetry | 集成 | Gemini CLI | CLI telemetry capability |
+| Nano Banana image generation/editing family | 依赖 | Google Gemini Model Service | Image family served under Gemini model service |
+| Gemini Embedding model family | 依赖 | Google Gemini Model Service | Embedding models served under Gemini model service |
+| Gemini Robotics ER embodied reasoning model | 依赖 | Google Gemini Model Service | Robotics models served under Gemini model service |
+| Gemini Deep Research agentic model | 依赖 | Google Gemini Model Service | Deep Research agent model under Gemini service |
+| Antigravity managed agent model | 依赖 | Google Gemini Model Service | Antigravity managed agent under Gemini service |
+| Gemini Live API audio model family | 依赖 | Google Gemini Model Service | Live audio models under Gemini service |
+| Gemini TTS text-to-speech model family | 依赖 | Google Gemini Model Service | TTS models under Gemini service |
+| Google AI / Gemini | offers | Nano Banana image generation/editing family | Vendor offers image model family |
+| Google AI / Gemini | offers | Gemini Embedding model family | Vendor offers embedding models |
+| Google AI / Gemini | offers | Gemini Robotics ER embodied reasoning model | Vendor offers robotics model |
+| Google AI / Gemini | offers | Gemini Deep Research agentic model | Vendor offers Deep Research agent model |
+| Google AI / Gemini | offers | Antigravity managed agent model | Vendor offers Antigravity managed agent |
+| Google AI / Gemini | offers | Gemini Live API audio model family | Vendor offers Live audio models |
+| Google AI / Gemini | offers | Gemini TTS text-to-speech model family | Vendor offers TTS models |
+| Gemini CLI | exposes_surface | Google Cloud Shell surface for Gemini CLI | CLI runs in Cloud Shell surface |
+| Gemini CLI | 捆绑 | Gemini CLI read_file tool | CLI bundles built-in read file tool |
+| Gemini CLI | 捆绑 | Gemini CLI write_file tool | CLI bundles built-in write file tool |
+| Gemini CLI | 捆绑 | Gemini CLI run_shell_command tool | CLI bundles built-in shell tool |
+| Gemini CLI | 捆绑 | Gemini CLI web_fetch tool | CLI bundles built-in web fetch tool |
+| Gemini CLI | 捆绑 | Gemini CLI google_web_search tool | CLI bundles built-in web search tool |
+| Gemini CLI | 捆绑 | Gemini CLI save_memory tool | CLI bundles built-in memory tool |
+| OpenAI | offers | OpenAI GPT-5 Model Series | GPT-5 系列由 OpenAI API 提供 |
+| OpenAI | offers | OpenAI Embedding Model Service | 嵌入模型服务 |
+| OpenAI | offers | OpenAI Image Generation Model Service (DALL·E family) | DALL·E 家族图像生成服务 |
+| OpenAI GPT / Codex Model Service | 集成 | OpenAI GPT-5 Model Series | Codex 模型服务与 GPT-5 系列同属 OpenAI 模型后端 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Realtime Agents（实时语音代理） | SDK 暴露实时代理能力 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Voice Pipeline（语音管线） | SDK 暴露语音管线 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Human in the Loop（人工介入） | SDK 暴露人工介入机制 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Streaming（流式中间输出） | SDK 暴露流式中间输出 |
+| OpenAI Agents SDK | 捆绑 | OpenAI Agents SDK · Sandbox Agents | 沙箱代理是 SDK 内隔离运行形态 |
+| OpenAI Agents SDK | 集成 | Agents SDK · MCP Server Tool Calling | SDK 内置 MCP 工具调用集成 |
+| Agents SDK · MCP Server Tool Calling | 经由协议连通 | Model Context Protocol (MCP) | MCP 服务器工具经由 MCP 协议连接 |
+| OpenAI GPT-5 Model Series | exposes_surface | OpenAI Responses Compatible Format | GPT-5 系列可经 Responses API 调用 |
+| OpenAI GPT-5 Model Series | exposes_surface | OpenAI Chat Completions Compatible Format | GPT-5 系列可经 Chat Completions API 调用 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

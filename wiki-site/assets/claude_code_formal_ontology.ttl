@@ -22542,10 +22542,16 @@ cc:vendor_openai a cc:Vendor ;
     cc:attribute_product_forms "['ChatGPT 应用', 'Codex CLI', 'Codex IDE 扩展', 'Codex Web', 'Desktop Codex 模式', 'Developer API']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_offers "" ;
+    cc:note_offers "",
+        "DALL·E 家族图像生成服务",
+        "GPT-5 系列由 OpenAI API 提供",
+        "嵌入模型服务" ;
     cc:rel_offers cc:api_openai_assistants,
         cc:api_openai_realtime,
+        cc:model_openai_embedding,
+        cc:model_openai_gpt5_series,
         cc:model_openai_gpt_codex,
+        cc:model_openai_image_generation,
         cc:model_openai_realtime_models,
         cc:product_chatgpt_app,
         cc:product_chatgpt_business,
@@ -22993,6 +22999,14 @@ cc:builtin_web_fetch_subagent_hook_scope a cc:HookEvent ;
         cc:tool_web_fetch ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:cap_openai_agents_streaming a cc:Capability ;
+    rdfs:label "Agents SDK · Streaming（流式中间输出）" ;
+    rdfs:comment "Streaming 能力向响应式 UI 推送中间工具使用与 LLM 响应；Runner 按同步、异步或批量方式执行并产出流事件。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:source "https://openai.github.io/openai-agents-python/llms.txt" .
+
 cc:cap_openai_function_tools a cc:Tool ;
     rdfs:label "Agents SDK · Function Tools（函数工具与 Schema 校验）" ;
     rdfs:comment "Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。" ;
@@ -23014,6 +23028,23 @@ cc:cap_openai_handoffs a cc:Capability ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/handoffs/" .
 
+cc:cap_openai_human_in_loop a cc:Capability ;
+    rdfs:label "Agents SDK · Human in the Loop（人工介入）" ;
+    rdfs:comment "Agents SDK 内置人在回路机制，在代理运行期间引入人工参与；与护栏、会话和追踪同属 SDK 运行时能力。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:source "https://openai.github.io/openai-agents-python/" .
+
+cc:cap_openai_realtime_agents a cc:Capability ;
+    rdfs:label "Agents SDK · Realtime Agents（实时语音代理）" ;
+    rdfs:comment "Agents SDK Realtime 能力基于实时模型构建语音代理，提供自动中断检测、上下文管理、护栏与会话移交（realtime handoff）；RealtimeAgent 配合 RealtimeRunner 与 RealtimeSession 运行。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/realtime/guide/" .
+
 cc:cap_openai_sessions a cc:Session ;
     rdfs:label "Agents SDK · Sessions（会话持久记忆层）" ;
     rdfs:comment "Sessions 是代理循环内维护工作上下文的持久记忆层，跨轮次保存历史与记忆控制；与 RunState、RunResult 配合避免重复追加同一消息。" ;
@@ -23027,6 +23058,15 @@ cc:cap_openai_tracing a cc:Capability ;
     cc:attribute_framework "OpenAI Agents SDK" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/tracing/" .
+
+cc:cap_openai_voice_pipeline a cc:Capability ;
+    rdfs:label "Agents SDK · Voice Pipeline（语音管线）" ;
+    rdfs:comment "Voice pipeline 把语音识别（STT）、代理工作流与文本转语音（TTS）串成完整语音应用；属于 Agents SDK 上层语音编排能力，区别于底层 Realtime API 模型服务。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/llms.txt" .
 
 cc:cfg_fast_mode a cc:Capability ;
     rdfs:label "fastMode 快速模式开关设置键" ;
@@ -28564,6 +28604,23 @@ cc:model_mistral a cc:ModelService ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:source "https://docs.mistral.ai/" .
 
+cc:model_openai_embedding a cc:ModelService ;
+    rdfs:label "OpenAI Embedding Model Service" ;
+    rdfs:comment "OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。" ;
+    cc:attribute_exposed_capabilities "['text embedding', 'vector representation', 'retrieval / RAG']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
+
+cc:model_openai_image_generation a cc:ModelService ;
+    rdfs:label "OpenAI Image Generation Model Service (DALL·E family)" ;
+    rdfs:comment "OpenAI 图像生成服务覆盖文生图、原图编辑与图像变体；平台 images 接口接受提示词与可选输入图像，返回 URL 或 base64 JSON。" ;
+    cc:attribute_exposed_capabilities "['text-to-image', 'image edit', 'image variation']" ;
+    cc:attribute_family "DALL·E" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
+
 cc:model_openai_realtime_models a cc:ModelService ;
     rdfs:label "OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1）" ;
     rdfs:comment "Realtime 语音模型在单一模型内处理与生成音频，支持自然对话、中断检测、上下文管理与工具调用委派；GPT-Live-1 支持全双工对话、语调节奏风格控制与长会话可靠性，可把深层推理与工具调用委派给后端文本模型。" ;
@@ -28891,16 +28948,38 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:attribute_provenance_timestamp "2026-11-28T04:28:37Z" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
+    cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
     cc:note_connects_via "" ;
-    cc:note_exposes "" ;
+    cc:note_exposes "",
+        "SDK 暴露人工介入机制",
+        "SDK 暴露实时代理能力",
+        "SDK 暴露流式中间输出",
+        "SDK 暴露语音管线" ;
+    cc:note_integrates_with "SDK 内置 MCP 工具调用集成" ;
+    cc:rel_bundles cc:product_openai_sandbox_agents ;
     cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_exposes cc:cap_openai_function_tools,
+    cc:rel_exposes cc:cap_openai_agents_streaming,
+        cc:cap_openai_function_tools,
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
+        cc:cap_openai_human_in_loop,
+        cc:cap_openai_realtime_agents,
         cc:cap_openai_sessions,
-        cc:cap_openai_tracing ;
+        cc:cap_openai_tracing,
+        cc:cap_openai_voice_pipeline ;
+    cc:rel_integrates_with cc:tool_openai_agents_mcp ;
     cc:source "https://openai.github.io/openai-agents-js/",
         "https://openai.github.io/openai-agents-python/" .
+
+cc:product_openai_sandbox_agents a cc:Product ;
+    rdfs:label "OpenAI Agents SDK · Sandbox Agents" ;
+    rdfs:comment "Sandbox Agents 在真实隔离工作区中运行专项代理；支持清单定义的文件、沙箱客户端选择与可恢复的沙箱会话，区别于在宿主进程内运行的普通 Agent。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_capabilities "['isolated workspace', 'manifest files', 'resumable sandbox session']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/llms.txt" .
 
 cc:proto_a2a a cc:Protocol ;
     rdfs:label "Agent2Agent (A2A) Protocol" ;
@@ -29533,6 +29612,17 @@ cc:tool_monitor_ws_subprotocols a cc:Channel ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:tool_monitor ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:tool_openai_agents_mcp a cc:Tool ;
+    rdfs:label "Agents SDK · MCP Server Tool Calling" ;
+    rdfs:comment "Agents SDK 内置 MCP 服务器工具集成，与函数工具并列向代理暴露远程 MCP 工具；代理通过标准化工具 API 请求外部数据或动作。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_connects_via "MCP 服务器工具经由 MCP 协议连接" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/llms.txt" .
 
 cc:tool_remote_trigger a cc:Tool ;
     rdfs:label "RemoteTrigger 云端定时任务工具" ;
@@ -30731,6 +30821,21 @@ cc:mem_topic_file a cc:MemoryFile ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_auto_memory .
 
+cc:model_openai_gpt5_series a cc:ModelService ;
+    rdfs:label "OpenAI GPT-5 Model Series" ;
+    rdfs:comment "GPT-5 系列在 API 提供 gpt-5、gpt-5-mini、gpt-5-nano 等档位；支持 reasoning_effort 与 verbosity 参数、并行工具调用、内置工具、流式与结构化输出；ChatGPT 内非推理版本以 gpt-5-chat-latest 上架。" ;
+    cc:attribute_api_surfaces "['Responses API', 'Chat Completions API']" ;
+    cc:attribute_exposed_capabilities "['reasoning effort', 'verbosity', 'parallel tool calling', 'streaming', 'structured output']" ;
+    cc:attribute_family "GPT-5" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "GPT-5 系列可经 Chat Completions API 调用",
+        "GPT-5 系列可经 Responses API 调用" ;
+    cc:rel_exposes_surface cc:proto_openai_chat_completions,
+        cc:proto_openai_responses ;
+    cc:source "https://help.openai.com/zh-hans-cn/articles/9624314-model-release-notes",
+        "https://openai.com/index/introducing-gpt-5-for-developers/" .
+
 cc:model_qwen_vl_family a cc:ModelService ;
     rdfs:label "Qwen-VL Multimodal Model Family" ;
     rdfs:comment "Qwen-VL 家族处理图像、视频等多模态输入；Model Studio 多模态对话端点（multimodal-generation/generation）提供 qwen3-vl-plus 等托管模型调用，开源版本权重在官方模型平台分发。" ;
@@ -31559,16 +31664,6 @@ cc:proto_anthropic_messages a cc:APISurface ;
         "https://platform.kimi.com/docs/api/overview",
         "https://platform.minimaxi.com/docs/api-reference/api-overview" .
 
-cc:proto_openai_responses a cc:APISurface ;
-    rdfs:label "OpenAI Responses Compatible Format" ;
-    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
-    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
-    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
-    cc:attribute_surface_type "compatible API format" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
-        "https://platform.kimi.ai/docs/api/responses" .
-
 cc:repo_claude_code a cc:RepositoryArtifact ;
     rdfs:label "anthropics/claude-code public repository" ;
     rdfs:comment "公开仓库承载 README、更新记录、插件/示例、脚本、devcontainer 和 Issue Tracker；不是完整 CLI 源码分发。" ;
@@ -32113,6 +32208,8 @@ cc:model_openai_gpt_codex a cc:ModelService ;
     cc:attribute_open_weights_status "not-documented-as-public" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_integrates_with "Codex 模型服务与 GPT-5 系列同属 OpenAI 模型后端" ;
+    cc:rel_integrates_with cc:model_openai_gpt5_series ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
 
 cc:perm_mcp_rule_pattern a cc:PermissionMode ;
@@ -32144,6 +32241,16 @@ cc:plugin_load_layers a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_precedence .
+
+cc:proto_openai_responses a cc:APISurface ;
+    rdfs:label "OpenAI Responses Compatible Format" ;
+    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
+    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
+    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
+    cc:attribute_surface_type "compatible API format" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
+        "https://platform.kimi.ai/docs/api/responses" .
 
 cc:sa_scope a cc:Capability ;
     rdfs:label "子代理作用域：用户/项目/托管/插件/CLI 临时" ;
@@ -32785,17 +32892,6 @@ cc:entry_2_1_332_cyber_verification_access_tier a cc:Surface ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:proto_openai_chat_completions a cc:APISurface ;
-    rdfs:label "OpenAI Chat Completions Compatible Format" ;
-    rdfs:comment "对话补全兼容格式被多家模型服务用于复用 OpenAI SDK 与 HTTP 客户端；消息角色、内容、工具调用和流式响应是跨厂商建模字段。" ;
-    cc:attribute_common_fields "['model', 'messages', 'role', 'content', 'tools', 'stream', 'usage']" ;
-    cc:attribute_ecosystem_note "各厂商专有扩展参数必须记录在厂商条目，不能抽象为 OpenAI 标准语义。" ;
-    cc:attribute_surface_type "compatible API format" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:source "https://api-docs.deepseek.com/zh-cn/",
-        "https://cloud.tencent.com/document/product/1729/111007",
-        "https://platform.kimi.com/docs/api/overview" .
-
 cc:sdk_cost_usage_track a cc:AgentSDK ;
     rdfs:label "SDK 成本与用量追踪" ;
     rdfs:comment "SDK 提供 token 用量与成本跟踪接口；对应 Track cost and usage 章节" ;
@@ -32927,6 +33023,17 @@ cc:doc_sdk_structured_output_schema_runtime a cc:AgentSDK ;
     cc:attribute_topic "Structured output schema and validation boundary" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
+cc:proto_openai_chat_completions a cc:APISurface ;
+    rdfs:label "OpenAI Chat Completions Compatible Format" ;
+    rdfs:comment "对话补全兼容格式被多家模型服务用于复用 OpenAI SDK 与 HTTP 客户端；消息角色、内容、工具调用和流式响应是跨厂商建模字段。" ;
+    cc:attribute_common_fields "['model', 'messages', 'role', 'content', 'tools', 'stream', 'usage']" ;
+    cc:attribute_ecosystem_note "各厂商专有扩展参数必须记录在厂商条目，不能抽象为 OpenAI 标准语义。" ;
+    cc:attribute_surface_type "compatible API format" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:source "https://api-docs.deepseek.com/zh-cn/",
+        "https://cloud.tencent.com/document/product/1729/111007",
+        "https://platform.kimi.com/docs/api/overview" .
 
 cc:sa_context a cc:Capability ;
     rdfs:label "子代理上下文：指令层级/Git 快照/预载技能/兄弟名册" ;
@@ -33933,6 +34040,15 @@ cc:session_compact a cc:Session ;
     cc:rel_connects_via cc:ctx_session_transcript ;
     cc:rel_exposes cc:doc_troubleshooting_autocompact_thrashing_recovery .
 
+cc:tool_workflow a cc:Tool ;
+    rdfs:label "Workflow 动态工作流工具" ;
+    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_delegates_to cc:cap_subagents ;
+    cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
+
 cc:Product a owl:Class ;
     rdfs:label "产品/运行形态" ;
     cc:rel_instance_of cc:chan_channels,
@@ -33965,18 +34081,10 @@ cc:Product a owl:Class ;
         cc:product_chatgpt_enterprise,
         cc:product_gemini_app,
         cc:product_notebooklm,
+        cc:product_openai_sandbox_agents,
         cc:review_plan_team_enterprise_eligibility,
         cc:sdk_comparison_cli_client_managed,
         cc:team_split_pane_mode .
-
-cc:tool_workflow a cc:Tool ;
-    rdfs:label "Workflow 动态工作流工具" ;
-    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_delegates_to cc:cap_subagents ;
-    cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
 
 cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     rdfs:label "SessionStore external transcript adapter interface" ;
@@ -34374,90 +34482,6 @@ cc:CIIntegration a owl:Class ;
         cc:review_setup_owner_role_requirement,
         cc:review_setup_repository_write_access .
 
-cc:ModelService a owl:Class ;
-    rdfs:label "模型与托管服务" ;
-    cc:rel_instance_of cc:agent_antigravity_managed,
-        cc:agent_gemini_deep_research,
-        cc:change_api_request_retry_budget_per_model_call,
-        cc:cmd_setup_bedrock_wizard,
-        cc:cmd_setup_vertex_wizard,
-        cc:doc_cloud_provider_default_model_pin_env_vars,
-        cc:doc_deployment_aws_bedrock_platform,
-        cc:doc_deployment_gcp_agent_platform,
-        cc:doc_deployment_microsoft_foundry_azure,
-        cc:doc_foundry_bearer_token_third_auth_mode,
-        cc:doc_mantle_custom_model_id_picker_specific_entry_boundary,
-        cc:doc_model_opusplan_setting,
-        cc:doc_project_model_context_management,
-        cc:doc_prompt_cache_location,
-        cc:doc_sdk_config_fallback_model_chain,
-        cc:doc_subagent_model_alias_family_resolution,
-        cc:doc_team_teammate_token_usage_cache_boundary,
-        cc:doc_vertex_aiplatform_user_iam_role,
-        cc:doc_workflow_agent_model_selection_and_allowlist_substitution,
-        cc:entry_2_1_332_bedrock_mantle_sonnet_alias_not_haiku,
-        cc:entry_2_1_332_bedrock_subagent_model_profile_parent_region,
-        cc:entry_2_1_332_changed_sonnet_and_background_requests_on_google_cloud_s_agent_platfor,
-        cc:entry_2_1_332_enforced_older_model_list_platform_step_down,
-        cc:entry_2_1_332_fallback_model_family_name_dropped_available_list,
-        cc:entry_2_1_332_fixed_foundry_sessions_leaving_a_model_family_when_an_admin_s_list_blo,
-        cc:entry_2_1_332_fixed_opus_failing_on_bedrock_google_cloud_s_agent_platform_and_foundr,
-        cc:entry_2_1_332_fixed_the_sonnet_alias_on_bedrock_mantle_resolving_to_haiku_4_5_it_now,
-        cc:entry_2_1_332_fixed_the_start_up_model_upgrade_offer_on_bedrock_and_google_cloud_s_a,
-        cc:entry_2_1_332_foundry_blocked_alias_version_newest_allowed,
-        cc:entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override,
-        cc:entry_2_1_332_foundry_default_sonnet_5_5_model,
-        cc:entry_2_1_332_foundry_sonnet_opus_alias_mapping_bedrock_sonnet_stays,
-        cc:entry_2_1_332_foundry_sonnet_opus_alias_mapping_change,
-        cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping,
-        cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55,
-        cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55_second,
-        cc:entry_2_1_332_gateway_model_list_desktop_default_policy,
-        cc:entry_2_1_332_model_default_stepdown_unavailable,
-        cc:entry_2_1_332_opus_gateway_refused_model_step_down,
-        cc:entry_2_1_332_retired_platform_models_step_down_boundary,
-        cc:entry_2_1_332_unavailable_default_model_fallback_older,
-        cc:entry_2_1_332_unavailable_model_fallback_selection_rule,
-        cc:entry_2_1_332_upgrade_offer_omitted_model_admin_available_list,
-        cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard,
-        cc:feat_classifier_model_pin_ignore,
-        cc:feat_gateway_bedrock_role,
-        cc:feat_gateway_guardrail,
-        cc:feat_sonnet_5_5_model,
-        cc:fix_fallback_model_standard_speed,
-        cc:fix_gateway_bedrock_rejected_model_id_message,
-        cc:fix_mid_session_model_limits,
-        cc:improve_bedrock_vertex_switch_older_available_model_same_tier,
-        cc:improve_gateway_available_models_empty_or_missing_warning,
-        cc:improve_model_switch_preserve_effort,
-        cc:model_1m_context_default,
-        cc:model_aws_bedrock_nova,
-        cc:model_cohere,
-        cc:model_deepseek_series,
-        cc:model_doubao_series,
-        cc:model_gemini_embedding,
-        cc:model_gemini_live,
-        cc:model_gemini_nano_banana,
-        cc:model_gemini_robotics,
-        cc:model_gemini_series,
-        cc:model_gemini_tts,
-        cc:model_glm_series,
-        cc:model_hunyuan_series,
-        cc:model_kimi_series,
-        cc:model_meta_llama,
-        cc:model_minimax_series,
-        cc:model_mistral,
-        cc:model_openai_gpt_codex,
-        cc:model_openai_realtime_models,
-        cc:model_qwen3_open_weights,
-        cc:model_qwen_series,
-        cc:model_qwen_vl_family,
-        cc:model_service_claude,
-        cc:model_xai_grok,
-        cc:provider_mantle,
-        cc:provider_opus55,
-        cc:review_third_party_provider_requires_claude_org .
-
 cc:IntegrationArtifact a owl:Class ;
     rdfs:label "IntegrationArtifact" ;
     cc:rel_instance_of cc:adoption_communications_drip_campaign,
@@ -34628,6 +34652,93 @@ cc:Skill a owl:Class ;
         cc:wf_script_pipe_batch_recipe,
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
+
+cc:ModelService a owl:Class ;
+    rdfs:label "模型与托管服务" ;
+    cc:rel_instance_of cc:agent_antigravity_managed,
+        cc:agent_gemini_deep_research,
+        cc:change_api_request_retry_budget_per_model_call,
+        cc:cmd_setup_bedrock_wizard,
+        cc:cmd_setup_vertex_wizard,
+        cc:doc_cloud_provider_default_model_pin_env_vars,
+        cc:doc_deployment_aws_bedrock_platform,
+        cc:doc_deployment_gcp_agent_platform,
+        cc:doc_deployment_microsoft_foundry_azure,
+        cc:doc_foundry_bearer_token_third_auth_mode,
+        cc:doc_mantle_custom_model_id_picker_specific_entry_boundary,
+        cc:doc_model_opusplan_setting,
+        cc:doc_project_model_context_management,
+        cc:doc_prompt_cache_location,
+        cc:doc_sdk_config_fallback_model_chain,
+        cc:doc_subagent_model_alias_family_resolution,
+        cc:doc_team_teammate_token_usage_cache_boundary,
+        cc:doc_vertex_aiplatform_user_iam_role,
+        cc:doc_workflow_agent_model_selection_and_allowlist_substitution,
+        cc:entry_2_1_332_bedrock_mantle_sonnet_alias_not_haiku,
+        cc:entry_2_1_332_bedrock_subagent_model_profile_parent_region,
+        cc:entry_2_1_332_changed_sonnet_and_background_requests_on_google_cloud_s_agent_platfor,
+        cc:entry_2_1_332_enforced_older_model_list_platform_step_down,
+        cc:entry_2_1_332_fallback_model_family_name_dropped_available_list,
+        cc:entry_2_1_332_fixed_foundry_sessions_leaving_a_model_family_when_an_admin_s_list_blo,
+        cc:entry_2_1_332_fixed_opus_failing_on_bedrock_google_cloud_s_agent_platform_and_foundr,
+        cc:entry_2_1_332_fixed_the_sonnet_alias_on_bedrock_mantle_resolving_to_haiku_4_5_it_now,
+        cc:entry_2_1_332_fixed_the_start_up_model_upgrade_offer_on_bedrock_and_google_cloud_s_a,
+        cc:entry_2_1_332_foundry_blocked_alias_version_newest_allowed,
+        cc:entry_2_1_332_foundry_default_sonnet_5_5_deploy_or_env_override,
+        cc:entry_2_1_332_foundry_default_sonnet_5_5_model,
+        cc:entry_2_1_332_foundry_sonnet_opus_alias_mapping_bedrock_sonnet_stays,
+        cc:entry_2_1_332_foundry_sonnet_opus_alias_mapping_change,
+        cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping,
+        cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55,
+        cc:entry_2_1_332_gateway_builtin_model_list_sonnet_55_second,
+        cc:entry_2_1_332_gateway_model_list_desktop_default_policy,
+        cc:entry_2_1_332_model_default_stepdown_unavailable,
+        cc:entry_2_1_332_opus_gateway_refused_model_step_down,
+        cc:entry_2_1_332_retired_platform_models_step_down_boundary,
+        cc:entry_2_1_332_unavailable_default_model_fallback_older,
+        cc:entry_2_1_332_unavailable_model_fallback_selection_rule,
+        cc:entry_2_1_332_upgrade_offer_omitted_model_admin_available_list,
+        cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard,
+        cc:feat_classifier_model_pin_ignore,
+        cc:feat_gateway_bedrock_role,
+        cc:feat_gateway_guardrail,
+        cc:feat_sonnet_5_5_model,
+        cc:fix_fallback_model_standard_speed,
+        cc:fix_gateway_bedrock_rejected_model_id_message,
+        cc:fix_mid_session_model_limits,
+        cc:improve_bedrock_vertex_switch_older_available_model_same_tier,
+        cc:improve_gateway_available_models_empty_or_missing_warning,
+        cc:improve_model_switch_preserve_effort,
+        cc:model_1m_context_default,
+        cc:model_aws_bedrock_nova,
+        cc:model_cohere,
+        cc:model_deepseek_series,
+        cc:model_doubao_series,
+        cc:model_gemini_embedding,
+        cc:model_gemini_live,
+        cc:model_gemini_nano_banana,
+        cc:model_gemini_robotics,
+        cc:model_gemini_series,
+        cc:model_gemini_tts,
+        cc:model_glm_series,
+        cc:model_hunyuan_series,
+        cc:model_kimi_series,
+        cc:model_meta_llama,
+        cc:model_minimax_series,
+        cc:model_mistral,
+        cc:model_openai_embedding,
+        cc:model_openai_gpt5_series,
+        cc:model_openai_gpt_codex,
+        cc:model_openai_image_generation,
+        cc:model_openai_realtime_models,
+        cc:model_qwen3_open_weights,
+        cc:model_qwen_series,
+        cc:model_qwen_vl_family,
+        cc:model_service_claude,
+        cc:model_xai_grok,
+        cc:provider_mantle,
+        cc:provider_opus55,
+        cc:review_third_party_provider_requires_claude_org .
 
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;
@@ -35719,6 +35830,7 @@ cc:Tool a owl:Class ;
         cc:tool_monitor_websocket,
         cc:tool_notebook_edit,
         cc:tool_notebook_edit_cell_modes,
+        cc:tool_openai_agents_mcp,
         cc:tool_power_shell,
         cc:tool_powershell,
         cc:tool_propose_skills,
@@ -36337,9 +36449,13 @@ cc:Capability a owl:Class ;
         cc:cap_multi_file_editing,
         cc:cap_narrow_list_row_ellipsis_wrap,
         cc:cap_nonstreaming_timeout_retries,
+        cc:cap_openai_agents_streaming,
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
+        cc:cap_openai_human_in_loop,
+        cc:cap_openai_realtime_agents,
         cc:cap_openai_tracing,
+        cc:cap_openai_voice_pipeline,
         cc:cap_otel_settings_variables_ignored,
         cc:cap_plugin_detail_menu_home_end_click,
         cc:cap_plugin_hook_root_quote_validation_warning,
