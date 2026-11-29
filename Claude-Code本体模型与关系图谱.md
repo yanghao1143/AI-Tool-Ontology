@@ -4998,6 +4998,15 @@
 | doc_team_teammate_permission_mode_spawn_boundary | PermissionBoundary | Agent Teams 队友启动时权限模式继承边界（spawn-time permission mode inheritance） | official-public-document-entry | 官方 Agent Teams 文档：队友不能在派生时单独指定权限模式；新队友继承 lead 的启动模式（含 --dangerously-skip-permissions 开启的 bypassPermissions）；lead 处于 dontAsk 时队友改为 Manual；lead 为 Manual 或 dontAsk 的分屏队友行为要求 v2.1.317 或更新版本；队友权限提示出现在 lead 会话并由用户在该处批准，无需单独审批队友计划。 |
 | doc_desktop_session_finish_notification_scope | Tool | Desktop 会话任务结束 OS 通知作用范围（session finish notification scope） | official-doc-derived | 桌面应用在 Code 会话完成当前任务、且用户当前未查看该会话时发送操作系统通知；属于某个项目的会话改为接收该项目的通知。条目只记录公开通知触发条件与作用范围，不收录设备令牌、推送通道内部投递或会话消息存储实现。 |
 | doc_gitlab_job_timeout_vs_agent_turn_budget | CI/自动化集成 | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | official-doc-derived | GitLab CI/CD 作业中，GitLab 作业级 timeout 关键字限制整个作业的执行时间；CLI --max-turns 限制代理前后往返迭代次数，二者是相互独立的限额。具体命令行参数可能随已安装的 @anthropic-ai/claude-code 版本变化，应在作业内用 claude --help 查看受支持选项。条目只记录公开配置边界，不收录 Runner 调度、内部排队或凭证流程。 |
+| cap_adk_agent_routing | 核心能力 | ADK RoutedAgent runtime agent routing | official-documentation-capability | ADK RoutedAgent 提供运行时代理路由：路由函数接收可用代理映射与当前上下文，返回本次调用应执行的代理键；支持错误回退等路由策略。它区别于 Sequential/Parallel 等固定流水线工作流代理，也区别于 LLM 自主选择子代理的委派。 |
+| cap_adk_model_routing | 核心能力 | ADK RoutedLlm runtime model routing | official-documentation-capability | ADK RoutedLlm 为 LlmAgent 提供运行时模型选择：路由函数接收可用模型映射与当前 LlmRequest，返回本次调用使用的模型键；仅模型随路由变化时使用 RoutedLlm，若还需切换指令、工具或子代理则使用 RoutedAgent。所选模型在产出首个响应前失败时，路由函数按错误上下文再次参与回退选择。 |
+| cap_adk_service_registration | 核心能力 | ADK custom service registration for sessions, artifacts, memory and A2A stores | official-documentation-capability | ADK 服务注册机制允许接入自定义会话、制品、记忆与 Agent2Agent 任务存储后端；简单构造器服务可通过 services.yaml 声明，需要初始化或复杂逻辑的服务可通过 services.py 注册。本条目只记录公开文档描述的注册类别与配置方式，不收录内部存储密钥或实现常量。 |
+| cap_adk_a2a_reliability_extension | 核心能力 | ADK A2A extension for message and remote-agent reliability | official-documentation-capability | ADK 的 A2A 可靠性扩展更新 A2aAgentExecutor 执行实现，用于避免用户消息在任务历史中重复、防止远程代理输出被误分类为思考事件，并保留嵌套子代理树中的远程 ADK 输出；扩展说明代理间 A2A 通道与 MCP 工具连接通道分属不同建模边界。 |
+| tool_gemini_cli_tools_api | Tool | Gemini CLI Core Tools API definition, registry and execution contract | official-documentation-capability | Gemini CLI Core（packages/core）的 Tools API 定义、注册并执行扩展模型本地环境交互能力的工具。BaseTool 契约包含唯一名称、展示名称、描述、参数 schema、参数校验、执行前描述、确认执行判断与 execute 返回 ToolResult；ToolRegistry 持有内置工具并可通过配置命令动态发现工具，MCP 发现路径与既有 MCP 协议边界分开建模。 |
+| cap_gemini_cli_authentication_methods | 核心能力 | Gemini CLI Google authentication entry methods | official-documentation-capability | Gemini CLI 通过 Google 服务完成认证；公开文档列出交互式 Google 登录、Gemini API 密钥、Vertex AI、无头（非交互）模式与 Google Cloud Shell 等认证入口。账号、凭证格式、区域可用性与配额仍以 Google 官方文档和对应云服务条款为准；本条目不记录密钥、令牌或凭证解析内部常量。 |
+| doc_scheduled_loop_detach_keeps_running | 核心能力 | 后台附着会话分离而不自停循环（detach without stopping a self-paced loop） | official-doc-derived | 官方定时任务文档：附着到后台会话且 Claude 空闲时，在空提示框按两次 Ctrl+C 分离会话；自节奏循环仍在等待下一次迭代并按计划触发。若希望停止循环，应在分离前按 Esc。固定间隔循环不随 Ctrl+C/Esc 停止，需显式取消。条目只记录公开的分离与停止边界，不收录后台进程调度、唤醒队列内部实现或凭证流程。 |
+| doc_scheduled_loop_cron_interval_conversion | 核心能力 | 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | official-doc-derived | 官方定时任务文档：提供间隔时，/loop 将提示词间隔转换为 cron 表达式、安排作业并确认节拍与作业 ID。支持单位 s、m、h、d；秒按 cron 一分钟粒度向上取整；无法对齐到干净 cron 步进的间隔（如 7m、90m）取整到最近的可用步进，Claude 会说明所选结果。条目只记录公开时间表达式转换规则，不收录调度器内部队列或后台作业持久化实现。 |
+| doc_scheduled_fire_prompts_plain_text_non_executed | PermissionBoundary | 定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text） | official-doc-derived | 官方定时任务文档：一次定时触发只会运行 Claude 可自行调用的技能；下列内容以纯文本送达而不执行：内置命令（如 /permissions、/model、/clear）；标记 disable-model-invocation: true 的技能（含内置 /verify）；被 skillOverrides 设置或 Skill 拒绝规则抑制的技能；MCP 提示（如 /mcp__github__list_prs）。该边界只区分定时运行时的送达形态与执行权限，不把提示型技能与框架动作混为同一概念。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14999,6 +15008,24 @@
 | class:CIIntegration | instance_of | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） |  |
 | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | 集成 | GitLab CI/CD 流水线集成 | 超时与回合预算作用于 GitLab CI/CD 流水线作业 |
 | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | 集成 | --max-turns 代理回合数上限 | 作业级时间限额区别于既有 --max-turns 回合数上限 |
+| class:Capability | instance_of | ADK RoutedAgent runtime agent routing | TBox class membership; official public Google documentation. |
+| class:Capability | instance_of | ADK RoutedLlm runtime model routing | TBox class membership; official public Google documentation. |
+| class:Capability | instance_of | ADK custom service registration for sessions, artifacts, memory and A2A stores | TBox class membership; official public Google documentation. |
+| class:Capability | instance_of | ADK A2A extension for message and remote-agent reliability | TBox class membership; official public Google documentation. |
+| class:Tool | instance_of | Gemini CLI Core Tools API definition, registry and execution contract | TBox class membership; official public Google documentation. |
+| class:Capability | instance_of | Gemini CLI Google authentication entry methods | TBox class membership; official public Google documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK RoutedAgent runtime agent routing | ADK exposes the documented runtime or framework capability. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK RoutedLlm runtime model routing | ADK exposes the documented runtime or framework capability. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK custom service registration for sessions, artifacts, memory and A2A stores | ADK exposes the documented runtime or framework capability. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK A2A extension for message and remote-agent reliability | ADK exposes the documented runtime or framework capability. |
+| Gemini CLI | 暴露能力 | Gemini CLI Core Tools API definition, registry and execution contract | Gemini CLI Core exposes the Tools API contract for registered tools. |
+| Gemini CLI | 暴露能力 | Gemini CLI Google authentication entry methods | Gemini CLI exposes the documented Google authentication entry methods. |
+| 后台附着会话分离而不自停循环（detach without stopping a self-paced loop） | 集成 | CLI 会话内 /loop 轮询 | 分离与停止行为挂载到 CLI 会话内 /loop 轮询 |
+| 后台附着会话分离而不自停循环（detach without stopping a self-paced loop） | 集成 | ScheduleWakeup 自节奏循环唤醒工具 | 分离后待唤醒的自节奏迭代继续按计划触发；分离前 Esc 才停止循环 |
+| 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | 集成 | CLI 会话内 /loop 轮询 | 间隔到 cron 的转换作用于会话内 /loop 调度 |
+| 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | 集成 | ScheduleWakeup 自节奏循环唤醒工具 | 转换后的节拍与 ScheduleWakeup 自节奏唤醒衔接 |
+| 定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text） | 受边界约束 | CLI 会话内 /loop 轮询 | 纯文本送达边界受会话内 /loop 定时触发规则约束 |
+| 定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text） | 集成 | 技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性 | disable-model-invocation 等调用限制与定时触发送达类别相互对应 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -7321,6 +7321,45 @@ cc:doc_sandbox_runtime_denied_config_paths_launch_scan_boundary a cc:SecurityBou
     cc:rel_constrained_by cc:doc_sandbox_runtime_package ;
     cc:source "https://code.claude.com/docs/en/sandbox-environments.md" .
 
+cc:doc_scheduled_fire_prompts_plain_text_non_executed a cc:PermissionBoundary ;
+    rdfs:label "定时触发中以纯文本送达而不执行的提示类别（scheduled-fire prompts delivered as plain text）" ;
+    rdfs:comment "官方定时任务文档：一次定时触发只会运行 Claude 可自行调用的技能；下列内容以纯文本送达而不执行：内置命令（如 /permissions、/model、/clear）；标记 disable-model-invocation: true 的技能（含内置 /verify）；被 skillOverrides 设置或 Skill 拒绝规则抑制的技能；MCP 提示（如 /mcp__github__list_prs）。该边界只区分定时运行时的送达形态与执行权限，不把提示型技能与框架动作混为同一概念。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T18:34:00Z" ;
+    cc:attribute_source_section "scheduled-tasks" ;
+    cc:attribute_topic "scheduled fire plain-text non-executed command and skill categories" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "纯文本送达边界受会话内 /loop 定时触发规则约束" ;
+    cc:note_integrates_with "disable-model-invocation 等调用限制与定时触发送达类别相互对应" ;
+    cc:rel_constrained_by cc:sched_loop ;
+    cc:rel_integrates_with cc:skill_invocation_restriction_fields ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks#how-session-scoped-scheduled-tasks-run" .
+
+cc:doc_scheduled_loop_cron_interval_conversion a cc:Capability ;
+    rdfs:label "会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion）" ;
+    rdfs:comment "官方定时任务文档：提供间隔时，/loop 将提示词间隔转换为 cron 表达式、安排作业并确认节拍与作业 ID。支持单位 s、m、h、d；秒按 cron 一分钟粒度向上取整；无法对齐到干净 cron 步进的间隔（如 7m、90m）取整到最近的可用步进，Claude 会说明所选结果。条目只记录公开时间表达式转换规则，不收录调度器内部队列或后台作业持久化实现。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T18:34:00Z" ;
+    cc:attribute_source_section "scheduled-tasks" ;
+    cc:attribute_topic "loop interval units, cron rounding and clean-step conversion" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "转换后的节拍与 ScheduleWakeup 自节奏唤醒衔接",
+        "间隔到 cron 的转换作用于会话内 /loop 调度" ;
+    cc:rel_integrates_with cc:sched_loop,
+        cc:tool_schedule_wakeup ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks#cron-expression-reference" .
+
+cc:doc_scheduled_loop_detach_keeps_running a cc:Capability ;
+    rdfs:label "后台附着会话分离而不自停循环（detach without stopping a self-paced loop）" ;
+    rdfs:comment "官方定时任务文档：附着到后台会话且 Claude 空闲时，在空提示框按两次 Ctrl+C 分离会话；自节奏循环仍在等待下一次迭代并按计划触发。若希望停止循环，应在分离前按 Esc。固定间隔循环不随 Ctrl+C/Esc 停止，需显式取消。条目只记录公开的分离与停止边界，不收录后台进程调度、唤醒队列内部实现或凭证流程。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T18:34:00Z" ;
+    cc:attribute_source_section "scheduled-tasks" ;
+    cc:attribute_topic "detach attached background session without stopping self-paced loop" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "分离与停止行为挂载到 CLI 会话内 /loop 轮询",
+        "分离后待唤醒的自节奏迭代继续按计划触发；分离前 Esc 才停止循环" ;
+    cc:rel_integrates_with cc:sched_loop,
+        cc:tool_schedule_wakeup ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks#detach-without-stopping-a-loop" .
+
 cc:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary a cc:Capability ;
     rdfs:label "Scheduled session loops support fixed interval, Claude-chosen interval, maintenance prompt, jitter and one-time reminder" ;
     rdfs:comment "Official scheduled-task documentation: a /loop repeats the prompt on a fixed interval or an interval Claude chooses, can run the built-in maintenance prompt or a customized loop.md default, records scheduling jitter for late recurring and early one-shot runs, and supports a separate one-time reminder. This describes session-scoped recurring prompts; cloud scheduled task triggers are modeled as a separate capability." ;
@@ -32753,16 +32792,6 @@ cc:skill_injected_command_shell_selection a cc:Tool ;
     cc:rel_integrates_with cc:skill_injected_dynamic_context_command ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:skill_invocation_restriction_fields a cc:Skill ;
-    rdfs:label "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性" ;
-    rdfs:comment "默认人与模型都可调用任意技能；disable-model-invocation: true 阻止模型自动调用；user-invocable 控制该技能是否出现在调用菜单。" ;
-    cc:attribute_area "skills-doc" ;
-    cc:attribute_note "skill invocation restriction frontmatter fields" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "skill invocation restriction frontmatter fields" ;
-    cc:rel_integrates_with cc:skill_user_invocable ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:skill_mcp_server_unsupported_local_features a cc:PluginSkill ;
     rdfs:label "MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略" ;
     rdfs:comment "服务器供给内容的 MCP 技能中，allowed-tools、disallowed-tools、hooks、model、effort、context、agent、background、shell、paths、metadata 等字段被忽略；! 命令不运行，@ 引用文件不可用。" ;
@@ -42264,6 +42293,16 @@ cc:skill_injected_dynamic_context_command a cc:Skill ;
     cc:rel_integrates_with cc:skill_standard_open_standard ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_invocation_restriction_fields a cc:Skill ;
+    rdfs:label "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性" ;
+    rdfs:comment "默认人与模型都可调用任意技能；disable-model-invocation: true 阻止模型自动调用；user-invocable 控制该技能是否出现在调用菜单。" ;
+    cc:attribute_area "skills-doc" ;
+    cc:attribute_note "skill invocation restriction frontmatter fields" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "skill invocation restriction frontmatter fields" ;
+    cc:rel_integrates_with cc:skill_user_invocable ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_model_override a cc:Skill ;
     rdfs:label "技能 frontmatter: model 回合级模型覆盖" ;
     rdfs:comment "技能激活期间使用的模型，仅作用当前回合，不写入设置；被组织 availableModels 允许名单排除时沿用当前会话模型；fork 上下文下设置 fork 子代理模型" ;
@@ -47256,13 +47295,6 @@ cc:tool_push_notification a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_schedule_notify .
 
-cc:tool_schedule_wakeup a cc:Tool ;
-    rdfs:label "ScheduleWakeup 自节奏循环唤醒工具" ;
-    rdfs:comment "为自节奏 /loop 重排下一轮迭代（1 分钟到 1 小时）；stop:true 取消待唤醒" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:sched_loop .
-
 cc:tool_send_user_file a cc:Tool ;
     rdfs:label "SendUserFile 文件送达工具" ;
     rdfs:comment "将会话生成的报告、图、截图或制品发送到设备；display 控制 render/attach 展示方式" ;
@@ -47420,14 +47452,6 @@ cc:perm_manual a cc:PermissionMode ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:hook_pre_tool_use .
-
-cc:sched_loop a cc:Capability ;
-    rdfs:label "CLI 会话内 /loop 轮询" ;
-    rdfs:comment "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_scheduled_task_loop_md_default_prompt,
-        cc:fix_loop_self_paced_status_updates_visible_text .
 
 cc:sdk_cost_usage_track a cc:AgentSDK ;
     rdfs:label "SDK 成本与用量追踪" ;
@@ -47610,6 +47634,13 @@ cc:tool_schedule_notify a cc:Capability ;
     rdfs:label "定时、通知与反馈工具" ;
     rdfs:comment "CronCreate/CronDelete/CronList 管理会话定时任务；PushNotification、SendUserFile、SendFeedback 处理通知、文件交付和反馈草稿。" ;
     cc:licenseStatus "session-cloud-tool" .
+
+cc:tool_schedule_wakeup a cc:Tool ;
+    rdfs:label "ScheduleWakeup 自节奏循环唤醒工具" ;
+    rdfs:comment "为自节奏 /loop 重排下一轮迭代（1 分钟到 1 小时）；stop:true 取消待唤醒" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:sched_loop .
 
 cc:ci_gitlab_pipeline a cc:CIIntegration ;
     rdfs:label "GitLab CI/CD 流水线集成" ;
@@ -47798,6 +47829,14 @@ cc:plugin_manifest a cc:Plugin ;
     cc:note_integrates_with "" ;
     cc:rel_bundles cc:plugin_bundle ;
     cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location .
+
+cc:sched_loop a cc:Capability ;
+    rdfs:label "CLI 会话内 /loop 轮询" ;
+    rdfs:comment "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_scheduled_task_loop_md_default_prompt,
+        cc:fix_loop_self_paced_status_updates_visible_text .
 
 cc:session_transcript_storage a cc:MemoryFile ;
     rdfs:label "Transcript 存储位置与保留配置" ;
@@ -50999,6 +51038,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_routine_repo_branch_permission_boundary,
         cc:doc_sandbox_excluded_commands,
         cc:doc_sandbox_fail_if_unavailable,
+        cc:doc_scheduled_fire_prompts_plain_text_non_executed,
         cc:doc_scheduled_task_one_shot_early_reminder_boundary,
         cc:doc_scheduled_task_recurring_expiry_boundary,
         cc:doc_screen_reader_mode_limits_boundary,
@@ -52704,6 +52744,8 @@ cc:Capability a owl:Class ;
         cc:doc_routine_prompt_repo_connector_saved_configuration,
         cc:doc_routine_usage_limits_subscription_consumption,
         cc:doc_runtime_error_reference_surface_scope,
+        cc:doc_scheduled_loop_cron_interval_conversion,
+        cc:doc_scheduled_loop_detach_keeps_running,
         cc:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary,
         cc:doc_scheduled_task_loop_md_default_prompt,
         cc:doc_screen_reader_mode_flat_text_output,
