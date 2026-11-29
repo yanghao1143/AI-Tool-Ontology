@@ -14922,6 +14922,31 @@
     rdfs:comment "Official Desktop scheduled-task documentation: for a task to change its own schedule or prompt with the update_scheduled_task MCP tool, the user clicks Run now and approves the call each time. This entry records the public task-update tool name and approval boundary; it does not expose internal scheduler implementation." ;
     :licenseStatus "official-public-document" .
 
+:doc_mcp_server_scope_hierarchy_precedence a :Capability ;
+    rdfs:label "MCP server definition scope hierarchy and precedence" ;
+    rdfs:comment "Official MCP documentation: when the same server appears in more than one scope, Claude Code connects once and uses the highest-precedence source definition; fields are not merged across scopes. The entry records source precedence and duplicate-matching boundary, not internal configuration storage implementation." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_automatic_reconnection_backoff a :Capability ;
+    rdfs:label "MCP automatic reconnection and retry backoff" ;
+    rdfs:comment "Official MCP documentation: dropped remote servers reconnect with exponential backoff; transient HTTP/SSE first-connection failures and capability discovery requests have separate retry limits. Authentication, not-found, stdio first-connection and WebSocket first-connection cases are excluded from these automatic retries." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_troubleshooting_terminal_table_row_display_cap a :Capability ;
+    rdfs:label "Terminal Markdown table row display cap" ;
+    rdfs:comment "Official troubleshooting documentation: a Markdown table with more than 200 rows renders the first 200 rows followed by a hidden-row notice. Only the terminal display is capped; the full table remains in the conversation and /copy copies every row." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_troubleshooting_autocompact_thrashing_recovery a :Session ;
+    rdfs:label "Auto-compaction thrashing stop and recovery path" ;
+    rdfs:comment "Official troubleshooting documentation: after automatic compaction succeeds but a file or tool output refills the context window repeatedly, Claude Code stops retrying to avoid a non-progressing loop. Recovery uses smaller chunked reads, a focused /compact, a separate-context subagent, or /clear when earlier conversation is no longer needed." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_troubleshooting_sandbox_clipboard_command_boundary a :SecurityBoundary ;
+    rdfs:label "Sandboxed Bash clipboard command boundary" ;
+    rdfs:comment "Official troubleshooting documentation: clipboard utilities such as pbcopy, xclip and wl-copy may fail to reach the system clipboard from inside a sandboxed Bash command. excludedCommands alone does not remove this sandbox boundary; /copy writes from the Claude Code process itself and provides a file-path fallback." ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -30488,3 +30513,18 @@
 
 :sched_desktop :exposes :tool_update_scheduled_task ;
     :relationNote "Desktop scheduled-task capability exposes the update_scheduled_task MCP tool for approved self-updating schedule or prompt changes." .
+
+:cap_mcp_tools :exposes :doc_mcp_server_scope_hierarchy_precedence ;
+    :relationNote "MCP tool integration exposes the documented server-definition scope precedence boundary." .
+
+:cap_mcp_tools :exposes :doc_mcp_automatic_reconnection_backoff ;
+    :relationNote "MCP tool integration exposes the documented automatic reconnection and retry-backoff behavior." .
+
+:surface_terminal :exposes :doc_troubleshooting_terminal_table_row_display_cap ;
+    :relationNote "Terminal surface exposes the documented Markdown table row display cap." .
+
+:session_compact :exposes :doc_troubleshooting_autocompact_thrashing_recovery ;
+    :relationNote "Compact session capability exposes the documented thrashing stop and recovery path." .
+
+:boundary_permission_sandbox :constrained_by :doc_troubleshooting_sandbox_clipboard_command_boundary ;
+    :relationNote "Sandbox permission boundary constrains clipboard utility commands and records the /copy process-side exception." .

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**2976** 个实例、**5189** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**2981** 个实例、**5194** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1421,6 +1421,9 @@
 | env_transcript_local_gc | CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth | configuration-documentation | Official session and environment documentation: set to 1 to limit how large the transcript file of a long -p or Agent SDK session grows. After each compaction, once the file exceeds 5 MB, Claude Code removes history before that compaction; on v2.1.296 or later it preserves the file when removal would shrink it by less than 10%. The entry records only the public transcript-size boundary, not the internal JSONL layout. |
 | env_workflow_prefix_stagger_ms | CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS: same-prefix sibling workflow agent stagger bound | configuration-documentation | Official Workflow and environment documentation: upper bound in milliseconds on how long a workflow agent waits for a same-prefix sibling's first response to begin before sending its own first request. When a fan-out starts several agents sharing a prompt-cache prefix, Claude Code holds all but the first agent for up to this bound so the others read the cached prefix. Default bound is 5000 ms; set 0 to disable the hold. |
 | env_loop_keepalive | CLAUDE_CODE_LOOP_KEEPALIVE=1: one extra self-paced /loop iteration after an unscheduled turn | configuration-documentation | Official scheduled-task and environment documentation: set to 1 to run one extra iteration of an interactive self-paced /loop when its second or later iteration ends with nothing scheduled. The entry preserves the session-scoped loop boundary and does not describe cloud RemoteTrigger scheduling. |
+| doc_mcp_server_scope_hierarchy_precedence | MCP server definition scope hierarchy and precedence | official-public-documentation-entry | Official MCP documentation: when the same server appears in more than one scope, Claude Code connects once and uses the highest-precedence source definition; fields are not merged across scopes. The entry records source precedence and duplicate-matching boundary, not internal configuration storage implementation. |
+| doc_mcp_automatic_reconnection_backoff | MCP automatic reconnection and retry backoff | official-public-documentation-entry | Official MCP documentation: dropped remote servers reconnect with exponential backoff; transient HTTP/SSE first-connection failures and capability discovery requests have separate retry limits. Authentication, not-found, stdio first-connection and WebSocket first-connection cases are excluded from these automatic retries. |
+| doc_troubleshooting_terminal_table_row_display_cap | Terminal Markdown table row display cap | official-public-documentation-entry | Official troubleshooting documentation: a Markdown table with more than 200 rows renders the first 200 rows followed by a hidden-row notice. Only the terminal display is capped; the full table remains in the conversation and /copy copies every row. |
 
 ## 安全与许可边界
 
@@ -1676,6 +1679,7 @@
 | doc_zdr_third_party_external_integration_exclusion | ZDR 不覆盖第三方工具、MCP 服务器与外部集成处理的数据 | proprietary-all-rights-reserved | 官方 ZDR 文档：启用 ZDR 的组织中，第三方工具、MCP 服务器或其他外部集成处理的数据不在 ZDR 覆盖范围内；本条只记录排除边界，不推断外部服务的存储或训练行为。 |
 | doc_zdr_backend_disabled_feature_list_boundary | ZDR 后端禁用云会话、Claude Tag、Artifacts、Remote Control 等需存储提示或完成内容的特性 | proprietary-all-rights-reserved | 官方 ZDR 文档：需要服务端保存会话历史、渠道记忆、制品页面内容或跨设备转录的特性在后端被禁用；包括云会话、Claude Tag、Artifacts、Claude Docs、反馈提交与 Remote Control。客户端显示不能绕过后端阻断。 |
 | entry_2_1_332_auth_login_unsaved_credentials_exit_1 | `claude auth login` exits 1 when a claude.ai login cannot be saved | configuration-documentation | 登录命令曾在 claude.ai 凭据无法保存时误报 Login successful；修复后退出码为 1，并提示检查残留锁文件或磁盘已满。条目只记录公开认证命令退出状态与检查线索，不收录凭证内容或内部令牌格式。 |
+| doc_troubleshooting_sandbox_clipboard_command_boundary | Sandboxed Bash clipboard command boundary | official-public-documentation-entry | Official troubleshooting documentation: clipboard utilities such as pbcopy, xclip and wl-copy may fail to reach the system clipboard from inside a sandboxed Bash command. excludedCommands alone does not remove this sandbox boundary; /copy writes from the Claude Code process itself and provides a file-path fallback. |
 
 ## 模型与托管服务
 
@@ -2347,6 +2351,7 @@
 | entry_2_1_332_remote_control_compaction_idle_status | Remote Control sessions hosted by desktop app or VS Code no longer show idle while `/compact` runs | configuration-documentation | 由桌面应用或 VS Code 托管的 Remote Control 会话在 `/compact` 运行期间不再显示为空闲。记录跨设备会话状态展示边界，不收录会话内部线程或事件队列结构。 |
 | entry_2_1_332_desktop_needs_input_background_report_status | Claude Desktop session keeps its needs-input status after a background task report | configuration-documentation | 后台任务报告到达后，Claude Desktop 会话不再丢失 needs-input 状态。记录公开桌面会话状态转换边界，不推断后台任务私有状态机。 |
 | entry_2_1_332_empty_session_background_transcript_load | Moving an empty session to the background no longer fails with transcript load error | configuration-documentation | 空会话转入后台时不再出现 transcript 文件加载错误。条目记录会话落盘与后台恢复的公开边界，不建模 transcript 私有格式字段或磁盘缓存实现。 |
+| doc_troubleshooting_autocompact_thrashing_recovery | Auto-compaction thrashing stop and recovery path | official-public-documentation-entry | Official troubleshooting documentation: after automatic compaction succeeds but a file or tool output refills the context window repeatedly, Claude Code stops retrying to avoid a non-progressing loop. Recovery uses smaller chunked reads, a focused /compact, a separate-context subagent, or /clear when earlier conversation is no longer needed. |
 
 ## Skill
 
@@ -7920,6 +7925,11 @@
 | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing | 暴露能力 | Approvals repo/change_risk: custom change-risk classifier name used in a rule condition | Custom Approvals classifier registration exposes the repo/change_risk rule-condition name for a change-risk classifier. |
 | Approvals classifier: named question, defined outputs, rule condition and per-run usage billing | 暴露能力 | claude/diff same_intent answer: unchanged-intent change category for approval reuse | Built-in claude/diff classifier exposes the same_intent answer used by approval-reuse conditions. |
 | 桌面本地定时任务 Desktop Scheduled Tasks | 暴露能力 | update_scheduled_task MCP tool: scheduled task updates its own schedule or prompt | Desktop scheduled-task capability exposes the update_scheduled_task MCP tool for approved self-updating schedule or prompt changes. |
+| MCP 外部工具与上下文接入 | 暴露能力 | MCP server definition scope hierarchy and precedence | MCP tool integration exposes the documented server-definition scope precedence boundary. |
+| MCP 外部工具与上下文接入 | 暴露能力 | MCP automatic reconnection and retry backoff | MCP tool integration exposes the documented automatic reconnection and retry-backoff behavior. |
+| 终端 CLI 形态 | 暴露能力 | Terminal Markdown table row display cap | Terminal surface exposes the documented Markdown table row display cap. |
+| 上下文压缩 Compact | 暴露能力 | Auto-compaction thrashing stop and recovery path | Compact session capability exposes the documented thrashing stop and recovery path. |
+| 权限与沙箱边界 | 受边界约束 | Sandboxed Bash clipboard command boundary | Sandbox permission boundary constrains clipboard utility commands and records the /copy process-side exception. |
 
 ## 边界规则
 
