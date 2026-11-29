@@ -33261,6 +33261,7 @@ cc:vendor_openai a cc:Vendor ;
         cc:api_openai_audio,
         cc:api_openai_batch,
         cc:api_openai_billing_usage,
+        cc:api_openai_embeddings,
         cc:api_openai_files,
         cc:api_openai_fine_tuning,
         cc:api_openai_images,
@@ -33763,6 +33764,15 @@ cc:api_openai_billing_usage a cc:APISurface ;
     cc:source "https://openai.com/api/",
         "https://platform.openai.com/docs/introduction" .
 
+cc:api_openai_embeddings a cc:APISurface ;
+    rdfs:label "OpenAI Embeddings API（文本向量化接入面）" ;
+    rdfs:comment "Embeddings API 通过 POST /v1/embeddings 将输入文本或 token 数组转换为嵌入向量；请求指定模型、可选维度、encoding_format 与 end-user 标识，返回嵌入对象列表与用量。该接入面服务于 Embedding 模型服务，供向量检索与 File Search 使用；不暴露底层向量数据库或训练权重。" ;
+    cc:attribute_endpoint "/v1/embeddings" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "接入面依赖 Embedding 模型服务生成向量" ;
+    cc:rel_integrates_with cc:model_openai_embedding ;
+    cc:source "https://platform.openai.com/docs/api-reference/embeddings" .
+
 cc:api_openai_files a cc:APISurface ;
     rdfs:label "OpenAI Files API（文件上传 / 列表 / 检索 / 删除接入面）" ;
     rdfs:comment "Files API 提供跨端点复用的托管文件存储：POST /v1/files 上传（单文件上限 512 MB，单项目存储上限 2.5 TB，无组织级总存储上限），GET /v1/files 按 purpose 分页列出，GET /v1/files/{file_id} 检索元数据，DELETE 删除并从所有向量库移除。文件 purpose 区分 Assistants、Fine-tune 等用途；文件存储与 ChatGPT 消费级工作区附件、向量库内容分开标注。" ;
@@ -33986,19 +33996,21 @@ cc:cap_openai_guardrails a cc:Capability ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/guardrails/" .
 
-cc:cap_openai_handoffs a cc:Capability ;
-    rdfs:label "Agents SDK · Handoffs（代理任务委派）" ;
-    rdfs:comment "Handoffs 让一个代理把对话与历史交给专项代理接管；支持意图分类、参数传递与返回值，是多代理协调的基础模式。" ;
-    cc:attribute_framework "OpenAI Agents SDK" ;
-    cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/handoffs/" .
-
 cc:cap_openai_human_in_loop a cc:Capability ;
     rdfs:label "Agents SDK · Human in the Loop（人工介入）" ;
     rdfs:comment "Agents SDK 内置人在回路机制，在代理运行期间引入人工参与；与护栏、会话和追踪同属 SDK 运行时能力。" ;
     cc:attribute_belongs_to "OpenAI Agents SDK" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:source "https://openai.github.io/openai-agents-python/" .
+
+cc:cap_openai_multi_agent_orchestration a cc:Capability ;
+    rdfs:label "Agents SDK · 多代理编排（Handoff 与管理器模式）" ;
+    rdfs:comment "Agents SDK 区分代理间交接与管理器式编排：Handoffs 将对话和历史交给专项代理；管理器模式由主控代理或编排结构协调多个专项代理。该能力描述多代理协作组织方式，不等同于具体模型排名或代理能力强弱。" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "编排模式包含 Handoff 交接路径" ;
+    cc:rel_integrates_with cc:cap_openai_handoffs ;
     cc:source "https://openai.github.io/openai-agents-python/" .
 
 cc:cap_openai_realtime_agents a cc:Capability ;
@@ -42425,6 +42437,13 @@ cc:cap_openai_function_tools a cc:Tool ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/tools/" .
 
+cc:cap_openai_handoffs a cc:Capability ;
+    rdfs:label "Agents SDK · Handoffs（代理任务委派）" ;
+    rdfs:comment "Handoffs 让一个代理把对话与历史交给专项代理接管；支持意图分类、参数传递与返回值，是多代理协调的基础模式。" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/handoffs/" .
+
 cc:cap_openai_vector_stores a cc:Capability ;
     rdfs:label "OpenAI Vector Stores（托管向量知识库与文件分块检索能力）" ;
     rdfs:comment "Vector Stores 是平台托管的向量知识库：上传文件经分块与向量化后存入向量库，File Search 工具在运行时检索相关片段返回上下文；向量库文件管理经 vector-stores-files 等 API 操作。向量库依赖 Embedding 模型服务完成向量化，属平台托管知识层，不等于自建向量数据库。" ;
@@ -43940,6 +43959,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
         cc:cap_openai_human_in_loop,
+        cc:cap_openai_multi_agent_orchestration,
         cc:cap_openai_realtime_agents,
         cc:cap_openai_sessions,
         cc:cap_openai_tracing,
@@ -45179,14 +45199,6 @@ cc:mod_event_middleware_observe_rewrite_answer a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_event_matcher_filter ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
-cc:model_openai_embedding a cc:ModelService ;
-    rdfs:label "OpenAI Embedding Model Service" ;
-    rdfs:comment "OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。" ;
-    cc:attribute_exposed_capabilities "['text embedding', 'vector representation', 'retrieval / RAG']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
-
 cc:model_qwen_embedding_family a cc:ModelService ;
     rdfs:label "Qwen Embedding & Rerank Model Family (DashScope / Model Studio)" ;
     rdfs:comment "百炼托管的文本/图文向量模型与重排序模型：qwen3.7-text-embedding、qwen3.7-text-embedding-flash、qwen3-vl-embedding、text-embedding-v4、tongyi-embedding-vision-plus 与 qwen3-rerank，用于语义检索、RAG 与检索结果排序。" ;
@@ -46038,6 +46050,14 @@ cc:mobile_app_surface a cc:Surface ;
     cc:licenseStatus "public-product-surface" ;
     cc:source "https://code.claude.com/docs/en",
         "https://code.claude.com/docs/en/sessions" .
+
+cc:model_openai_embedding a cc:ModelService ;
+    rdfs:label "OpenAI Embedding Model Service" ;
+    rdfs:comment "OpenAI Embedding 服务把输入文本转换为向量表示，供语义检索、分类与 RAG 使用；API 通过 /v1/embeddings 提交模型 ID 与输入文本或 token 数组。" ;
+    cc:attribute_exposed_capabilities "['text embedding', 'vector representation', 'retrieval / RAG']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:source "https://platform.openai.com/docs/api-reference/models/retrieve" .
 
 cc:model_openai_gpt_codex a cc:ModelService ;
     rdfs:label "OpenAI GPT / Codex Model Service" ;
@@ -48047,36 +48067,6 @@ cc:tool_task a cc:Tool ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
         cc:tool_agent_message .
 
-cc:APISurface a owl:Class ;
-    rdfs:label "APISurface" ;
-    cc:rel_instance_of cc:api_adk_rest_server,
-        cc:api_dashscope_native_http,
-        cc:api_gemini_interactions,
-        cc:api_gemini_openai_compatible,
-        cc:api_model_studio_anthropic_compat,
-        cc:api_model_studio_managed_agents,
-        cc:api_openai_assistants,
-        cc:api_openai_audio,
-        cc:api_openai_batch,
-        cc:api_openai_billing_usage,
-        cc:api_openai_files,
-        cc:api_openai_fine_tuning,
-        cc:api_openai_images,
-        cc:api_openai_models,
-        cc:api_openai_moderations,
-        cc:api_openai_realtime,
-        cc:api_openai_responses,
-        cc:api_openai_vector_stores,
-        cc:api_qwen_audio_realtime_websocket,
-        cc:cli_flag_betas,
-        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
-        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
-        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
-        cc:proto_anthropic_messages,
-        cc:proto_openai_chat_completions,
-        cc:proto_openai_responses,
-        cc:surface_qwen_openai_compat_endpoint .
-
 cc:PluginSkill a owl:Class ;
     rdfs:label "PluginSkill" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
@@ -48142,6 +48132,37 @@ cc:tool_agent_message a cc:Capability ;
     cc:licenseStatus "built-in-agent-tool" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cap_subagents .
+
+cc:APISurface a owl:Class ;
+    rdfs:label "APISurface" ;
+    cc:rel_instance_of cc:api_adk_rest_server,
+        cc:api_dashscope_native_http,
+        cc:api_gemini_interactions,
+        cc:api_gemini_openai_compatible,
+        cc:api_model_studio_anthropic_compat,
+        cc:api_model_studio_managed_agents,
+        cc:api_openai_assistants,
+        cc:api_openai_audio,
+        cc:api_openai_batch,
+        cc:api_openai_billing_usage,
+        cc:api_openai_embeddings,
+        cc:api_openai_files,
+        cc:api_openai_fine_tuning,
+        cc:api_openai_images,
+        cc:api_openai_models,
+        cc:api_openai_moderations,
+        cc:api_openai_realtime,
+        cc:api_openai_responses,
+        cc:api_openai_vector_stores,
+        cc:api_qwen_audio_realtime_websocket,
+        cc:cli_flag_betas,
+        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
+        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
+        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
+        cc:proto_anthropic_messages,
+        cc:proto_openai_chat_completions,
+        cc:proto_openai_responses,
+        cc:surface_qwen_openai_compat_endpoint .
 
 cc:bg_session a cc:Session ;
     rdfs:label "Background session 后台会话" ;
@@ -51592,6 +51613,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
         cc:cap_openai_human_in_loop,
+        cc:cap_openai_multi_agent_orchestration,
         cc:cap_openai_realtime_agents,
         cc:cap_openai_structured_outputs,
         cc:cap_openai_tracing,

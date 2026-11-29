@@ -24682,6 +24682,16 @@
     rdfs:comment "Official settings-reference and monitoring documentation: these two variables bind the HTTP host and port used when the metrics exporter selects Prometheus. They are recorded as configuration variables only; Prometheus scrape implementation, network policy and collector deployment remain outside the ontology. The variables belong to the OpenTelemetry exporter destination group covered by the project/local settings precedence boundary." ;
     :licenseStatus "official-public-docs-derived" .
 
+:api_openai_embeddings a :APISurface ;
+    rdfs:label "OpenAI Embeddings API（文本向量化接入面）" ;
+    rdfs:comment "Embeddings API 通过 POST /v1/embeddings 将输入文本或 token 数组转换为嵌入向量；请求指定模型、可选维度、encoding_format 与 end-user 标识，返回嵌入对象列表与用量。该接入面服务于 Embedding 模型服务，供向量检索与 File Search 使用；不暴露底层向量数据库或训练权重。" ;
+    :licenseStatus "proprietary-cloud-api-surface" .
+
+:cap_openai_multi_agent_orchestration a :Capability ;
+    rdfs:label "Agents SDK · 多代理编排（Handoff 与管理器模式）" ;
+    rdfs:comment "Agents SDK 区分代理间交接与管理器式编排：Handoffs 将对话和历史交给专项代理；管理器模式由主控代理或编排结构协调多个专项代理。该能力描述多代理协作组织方式，不等同于具体模型排名或代理能力强弱。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -54306,3 +54316,21 @@
 
 :env_otel_exporter_prometheus_host_port :constrained_by :cap_otel_settings_variables_ignored ;
     :relationNote "Exporter destination variables are ignored in project and local settings under the documented settings-precedence boundary." .
+
+:class:APISurface :instance_of :api_openai_embeddings ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_openai_multi_agent_orchestration ;
+    :relationNote "" .
+
+:vendor_openai :offers :api_openai_embeddings ;
+    :relationNote "" .
+
+:api_openai_embeddings :integrates_with :model_openai_embedding ;
+    :relationNote "接入面依赖 Embedding 模型服务生成向量" .
+
+:product_openai_agents_sdk :exposes :cap_openai_multi_agent_orchestration ;
+    :relationNote "" .
+
+:cap_openai_multi_agent_orchestration :integrates_with :cap_openai_handoffs ;
+    :relationNote "编排模式包含 Handoff 交接路径" .

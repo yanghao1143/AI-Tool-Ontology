@@ -16027,7 +16027,7 @@
       "class": "PermissionBoundary",
       "label": "Shell 重定向目标按文件规则检查",
       "license_status": "official-public-documentation-entry",
-      "summary": "输出重定向目标套用 Edit allow/deny、保护路径与工作目录规则；输入重定向目标套用 Read 规则与工作目录；~ 开头、glob 模式、同命令 cd 后的相对路径需批准；/dev/null、文件描述符、here-doc/here-string 等无文件目标不检查；tee 写入文件同样检查；输入目标检查始于 v2.1.257。",
+      "summary": "输出重定向目标套用 Edit allow/deny、保护路径与工作目录规则；输入重定向目标套用 Read 规则；/dev/null、文件描述符、here-doc/here-string 等无文件目标不检查；tee 写入文件同样检查。",
       "sources": [
         "https://code.claude.com/docs/en/permissions"
       ],
@@ -67841,576 +67841,6 @@
       "attributes": {
         "heap_warning_threshold_gb": 2.5,
         "recovery_command": "claude --continue"
-      }
-    },
-    {
-      "id": "cap_openai_agents_results",
-      "class": "Capability",
-      "label": "Agents SDK · Results（运行结果、回放项与中断状态）",
-      "license_status": "apache-2.0-verify-package-metadata",
-      "permissions": "RunResult / RunResultStreaming 的输出类型、中断状态与回放字段以 Agents SDK Python 官方文档为准。",
-      "summary": "Runner.run 与 run_sync 返回 RunResult，run_streamed 返回 RunResultStreaming；二者继承 RunResultBase，暴露 final_output、new_items、last_agent、raw_responses、to_state() 等共享表面，流式结果另提供 stream_events、current_agent、is_complete 与 cancel；new_items 携带代理、工具、移交与审批元数据，interruptions 保存待审批与可恢复快照。",
-      "sources": [
-        "https://openai.github.io/openai-agents-python/results/",
-        "https://openai.github.io/openai-agents-python/"
-      ],
-      "attributes": {
-        "region": "international",
-        "belongs_to": "OpenAI Agents SDK",
-        "result_types": [
-          "RunResult",
-          "RunResultStreaming",
-          "RunResultBase"
-        ],
-        "surfaces": [
-          "final_output",
-          "new_items",
-          "last_agent",
-          "raw_responses",
-          "to_state",
-          "interruptions",
-          "to_input_list"
-        ]
-      }
-    },
-    {
-      "id": "proto_openai_realtime_transport",
-      "class": "Protocol",
-      "label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
-      "license_status": "proprietary-cloud-api-surface",
-      "permissions": "传输拓扑、端点覆盖、呼叫接入与 WebRTC 适用范围以 Realtime API 与 Agents SDK Python 官方文档为准；凭证与配额不记录在本体中。",
-      "summary": "Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。",
-      "sources": [
-        "https://openai.github.io/openai-agents-python/realtime/transport/",
-        "https://openai.github.io/openai-agents-python/realtime/guide/"
-      ],
-      "attributes": {
-        "region": "international",
-        "transport": [
-          "server-side WebSocket",
-          "SIP attach"
-        ],
-        "boundary": "Browser WebRTC is outside the Python Agents SDK transport scope."
-      }
-    },
-    {
-      "id": "tool_openai_tool_search",
-      "class": "Tool",
-      "label": "Responses Tool Search（按需检索并加载工具目录）",
-      "license_status": "official-hosted-api-tool",
-      "permissions": "可检索工具范围、返回数量与模型/平台支持以 Responses API 与 Agents SDK 官方文档为准。",
-      "summary": "工具目录较大时，模型发起工具检索请求，匹配工具按需加载；Results 层以 ToolSearchCallItem 记录检索请求、ToolSearchOutputItem 记录加载结果，并与 Function Calling 及 MCP 工具目录衔接。",
-      "sources": [
-        "https://openai.github.io/openai-agents-python/results/",
-        "https://openai.github.io/openai-agents-python/tools/"
-      ],
-      "attributes": {
-        "hosted_by": "OpenAI Responses API",
-        "tool_type": "tool search"
-      }
-    },
-    {
-      "id": "doc_action_default_github_token_commit_trigger_boundary",
-      "class": "SecurityBoundary",
-      "label": "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required",
-      "license_status": "official-public-docs-derived",
-      "permissions": "公开文档记录的运行边界；具体授权、触发条件与运行时权限以官方设置和部署环境为准。",
-      "summary": "GitHub does not start workflows for commits authored with the default GITHUB_TOKEN. If the Action passes github_token: ${{ secrets.GITHUB_TOKEN }}, pushes or commits produced by Claude may not trigger the expected CI workflow. Boundary: this is a workflow delivery and trigger-token configuration constraint; it does not alter repository write permissions, tool execution approval, or model access.",
-      "sources": [
-        "https://code.claude.com/docs/en/github-actions"
-      ],
-      "attributes": {
-        "area": "github-actions",
-        "source_track": "official-doc"
-      }
-    },
-    {
-      "id": "doc_action_repo_skill_checkout_order",
-      "class": "PluginSkill",
-      "label": "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs",
-      "license_status": "official-public-docs-derived",
-      "permissions": "公开文档记录的运行边界；具体授权、触发条件与运行时权限以官方设置和部署环境为准。",
-      "summary": "For a skill stored in the repository .claude/skills directory, run actions/checkout before the anthropics/claude-code-action step so the skill files are present when the Action starts. A skill packaged in a plugin is installed through the plugin_marketplaces and plugins inputs and referenced by its namespaced name. Boundary: entry ordering and input wiring only; this does not grant skill execution authority beyond the configured permissions.",
-      "sources": [
-        "https://code.claude.com/docs/en/github-actions"
-      ],
-      "attributes": {
-        "area": "github-actions",
-        "source_track": "official-doc"
-      }
-    },
-    {
-      "id": "doc_action_claude_args_cli_option_passthrough",
-      "class": "CIIntegration",
-      "label": "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools",
-      "license_status": "official-public-docs-derived",
-      "permissions": "公开文档记录的运行边界；具体授权、触发条件与运行时权限以官方设置和部署环境为准。",
-      "summary": "The Action forwards the claude_args line to the Claude Code CLI. Common forwarded arguments limit conversation turns (--max-turns), select the model (--model), point to an MCP configuration file (--mcp-config), and list allowed tools (--allowedTools or --allowed-tools). Boundary: argument passthrough does not change repository write permissions or approval policy.",
-      "sources": [
-        "https://code.claude.com/docs/en/github-actions"
-      ],
-      "attributes": {
-        "area": "github-actions",
-        "source_track": "official-doc"
-      }
-    },
-    {
-      "id": "doc_action_uninstall_workflow_secret_app_removal_sequence",
-      "class": "SecurityBoundary",
-      "label": "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App",
-      "license_status": "official-public-docs-derived",
-      "permissions": "公开文档记录的运行边界；具体授权、触发条件与运行时权限以官方设置和部署环境为准。",
-      "summary": "To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded.",
-      "sources": [
-        "https://code.claude.com/docs/en/github-actions"
-      ],
-      "attributes": {
-        "area": "github-actions",
-        "source_track": "official-doc"
-      }
-    },
-    {
-      "id": "doc_skill_distribution_scopes",
-      "class": "Skill",
-      "label": "技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署",
-      "license_status": "official-public-documentation-entry",
-      "summary": "官方 Skills 文档按受众区分三种分发范围：项目技能把 .claude/skills/ 提交进版本控制；插件在插件内创建 skills/ 目录；组织级技能通过托管设置部署。边界：该条目只记录分发位置与作用域，不声明许可证或跨组织认证。",
-      "sources": [
-        "https://code.claude.com/docs/en/skills"
-      ],
-      "attributes": {
-        "project_scope": ".claude/skills/ committed to version control",
-        "plugin_scope": "skills/ directory inside a plugin",
-        "managed_scope": "organization-wide deployment through managed settings"
-      }
-    },
-    {
-      "id": "doc_skill_visual_output_html_pattern",
-      "class": "Skill",
-      "label": "技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图",
-      "license_status": "official-public-documentation-entry",
-      "summary": "Skills 可捆绑任意语言脚本，生成在浏览器打开的交互式 HTML 输出。官方代码库示例包含可折叠目录树、文件大小与按文件类型着色；侧边栏汇总文件数、目录数、总大小与文件类型数量，条形图按大小展示前八类文件。脚本路径经 ${CLAUDE_SKILL_DIR} 解析；此条目不记录脚本内部算法。",
-      "sources": [
-        "https://code.claude.com/docs/en/skills"
-      ],
-      "attributes": {
-        "output": "self-contained interactive HTML",
-        "components": [
-          "collapsible directory tree",
-          "sidebar counts",
-          "file-type bar chart"
-        ],
-        "skill_dir_variable": "${CLAUDE_SKILL_DIR}"
-      }
-    },
-    {
-      "id": "doc_bundled_run_verify_recipe_skills",
-      "class": "Skill",
-      "label": "内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能",
-      "license_status": "official-public-documentation-entry",
-      "summary": "/run 启动并驱动应用观察改动；/verify 构建并运行应用确认代码改动有效，不回退到测试或类型检查；/run-skill-generator 记录可用的安装命令、环境变量与启动脚本，并落到 .claude/skills/run-<name>/。缺少现成配方时，/verify 可把可行记录写入仓库根目录或 monorepo 触及包目录下的 .claude/skills/verify/SKILL.md。",
-      "sources": [
-        "https://code.claude.com/docs/en/skills"
-      ],
-      "attributes": {
-        "run": "launch and drive the application",
-        "verify": "build and run to confirm the change without relying on tests or type checks",
-        "recipe_directory": ".claude/skills/run-<name>/",
-        "verify_recipe_file": ".claude/skills/verify/SKILL.md"
-      }
-    },
-    {
-      "id": "doc_memory_default_project_directory_worktree_share",
-      "class": "MemoryFile",
-      "label": "默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享",
-      "license_status": "local-markdown-files",
-      "summary": "每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。",
-      "sources": [
-        "https://code.claude.com/docs/en/memory"
-      ],
-      "attributes": {
-        "default_directory": "~/.claude/projects/<project>/memory/",
-        "sharing_boundary": "same repository worktrees and subdirectories share one auto memory directory",
-        "index_file": "MEMORY.md"
-      }
-    },
-    {
-      "id": "product_model_studio",
-      "class": "Product",
-      "label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "license_status": "proprietary-cloud-product-service",
-      "permissions": "Model Studio 商业云平台、API Key、计费、模型权限与服务条款以阿里云官方文档为准；该平台条目不等同于 Qwen 开放权重模型许可证。",
-      "summary": "阿里云百炼 Model Studio 托管平台：提供模型选型、Prompt 调试、应用构建与部署、托管代理以及模型训练/评估等能力；控制台交互由现有 surface_model_studio_console 建模，原生 HTTP、OpenAI 兼容、Anthropic 兼容与托管代理接入面分别作为独立 APISurface 建模。",
-      "sources": [
-        "https://help.aliyun.com/en/model-studio/what-is-model-studio",
-        "https://help.aliyun.com/en/model-studio/models",
-        "https://help.aliyun.com/en/model-studio/install-sdk"
-      ],
-      "attributes": {
-        "vendor": "Alibaba Cloud",
-        "platform": "Model Studio / Bailian",
-        "commercial_boundary": "Cloud service terms, billing and API permissions are documented separately from open-weight model licenses."
-      }
-    },
-    {
-      "id": "capability_qwen_agent_planning_memory",
-      "class": "Capability",
-      "label": "Qwen-Agent Planning and Memory Framework Capability",
-      "license_status": "open-source-agent-framework-verify-repository",
-      "permissions": "规划与记忆是 Qwen-Agent 框架级能力标注；框架源码许可证以官方仓库 LICENSE 为准，不把开放权重或框架许可证等同于 DashScope / Model Studio 商业 API 服务条款。",
-      "summary": "Qwen-Agent 基于 Qwen 的指令跟随、工具使用、规划与记忆能力开发 LLM 应用；本节点只记录框架级规划/记忆能力，与 Function Calling 工具调用能力节点并列，不推断持久记忆存储实现或未公开会话机制。",
-      "sources": [
-        "https://qwen.readthedocs.io/en/latest/framework/qwen_agent.html",
-        "https://github.com/QwenLM/Qwen-Agent"
-      ],
-      "attributes": {
-        "framework": "Qwen-Agent",
-        "capability_focus": [
-          "planning",
-          "memory",
-          "instruction-following",
-          "tool-use"
-        ],
-        "evidence_boundary": "Official documentation states planning and memory capabilities; no persistent memory implementation is asserted here."
-      }
-    },
-    {
-      "id": "env_mcp_client_secret",
-      "class": "Capability",
-      "label": "MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量",
-      "license_status": "official-doc-derived",
-      "summary": "官方 env-vars 文档：为需要预配置凭证的 MCP 服务器提供 OAuth client secret；配合 --client-secret 可避免添加服务器时的交互式密钥提示。该变量仅承载接入凭证配置，不等同于服务器授权认证结果。",
-      "sources": [
-        "https://code.claude.com/docs/en/env-vars.md"
-      ],
-      "attributes": {
-        "variable": "MCP_CLIENT_SECRET",
-        "area": "mcp-oauth-credentials",
-        "scope": "server-configuration"
-      }
-    },
-    {
-      "id": "env_mcp_discovery_cache_strikes",
-      "class": "Capability",
-      "label": "MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值",
-      "license_status": "official-doc-derived",
-      "summary": "官方 env-vars 文档：启动时若发现缓存条目老于 MCP_DISCOVERY_CACHE_TTL_S，Claude Code 在后台刷新；该变量设定连续刷新失败多少次后丢弃缓存条目，并在下一次启动直连服务器，默认 1。网络偶发断线时可调高，避免一次刷新失败即丢弃条目；要求 Claude Code v2.1.238 或更高版本。",
-      "sources": [
-        "https://code.claude.com/docs/en/env-vars.md"
-      ],
-      "attributes": {
-        "variable": "MCP_DISCOVERY_CACHE_STRIKES",
-        "area": "mcp-discovery-cache",
-        "scope": "discovery-refresh"
-      }
-    },
-    {
-      "id": "env_mcp_oauth_callback_port",
-      "class": "Capability",
-      "label": "MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量",
-      "license_status": "official-doc-derived",
-      "summary": "官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。",
-      "sources": [
-        "https://code.claude.com/docs/en/env-vars.md"
-      ],
-      "attributes": {
-        "variable": "MCP_OAUTH_CALLBACK_PORT",
-        "area": "mcp-oauth-callback",
-        "scope": "local-client-connection"
-      }
-    },
-    {
-      "id": "cap_chrome_native_host_computer_name_labeling",
-      "class": "Capability",
-      "label": "Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注",
-      "license_status": "official-changelog-derived-entry",
-      "summary": "Changelog 2.1.332：Claude in Chrome 的原生消息宿主上报计算机名称；已连接浏览器按计算机标注，而不是通用的 Browser 1 / Browser 2。该条目只记录浏览器识别标签行为，不涉及站点权限、认证或设备凭据。",
-      "sources": [
-        "https://code.claude.com/docs/en/changelog"
-      ],
-      "attributes": {
-        "version": "2.1.332",
-        "scope": "browser labeling"
-      }
-    },
-    {
-      "id": "cap_background_shell_command_time_limit",
-      "class": "Capability",
-      "label": "后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude",
-      "license_status": "official-changelog-derived-entry",
-      "summary": "Changelog：后台 Bash 与 PowerShell 命令按 run_in_background 配置的 timeout 停止；默认 30 分钟，最大 2 小时；命令被停止时 Claude 会收到通知。该生命周期时限区别于内存压力回收机制，也不同于 MCP serve 的 backgroundOutputPath 输出路径。",
-      "sources": [
-        "https://code.claude.com/docs/en/changelog"
-      ],
-      "attributes": {
-        "version": "2.1.332",
-        "default_timeout_minutes": 30,
-        "max_timeout_hours": 2,
-        "scope": "background shell lifecycle"
-      }
-    },
-    {
-      "id": "doc_mcp_root_schema_combinator_flatten",
-      "class": "Protocol",
-      "label": "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明",
-      "license_status": "official-public-docs-derived",
-      "summary": "官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。",
-      "sources": [
-        "https://code.claude.com/docs/en/mcp"
-      ],
-      "attributes": {
-        "source_page": "mcp",
-        "concept": "MCP root-level JSON Schema combinator flattening boundary"
-      }
-    },
-    {
-      "id": "doc_mcp_declared_elicitation_form_url_modes",
-      "class": "Capability",
-      "label": "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式",
-      "license_status": "official-public-docs-derived",
-      "summary": "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。",
-      "sources": [
-        "https://code.claude.com/docs/en/mcp"
-      ],
-      "attributes": {
-        "source_page": "mcp",
-        "concept": "MCP declared elicitation form and url client capability modes"
-      }
-    },
-    {
-      "id": "env_disable_error_reporting",
-      "class": "Capability",
-      "label": "DISABLE_ERROR_REPORTING 错误报告退出开关",
-      "license_status": "official-doc-derived",
-      "summary": "环境变量：任意非空值（包括 0 或 false）即退出错误报告；取消设置变量后才能恢复上报。该开关只控制错误报告，不等同于关闭 OpenTelemetry 导出；是否具备上报资格仍受订阅与提供方边界约束。",
-      "sources": [
-        "https://code.claude.com/docs/en/env-vars"
-      ],
-      "attributes": {
-        "area": "error-reporting-opt-out",
-        "doc_concept": "DISABLE_ERROR_REPORTING"
-      }
-    },
-    {
-      "id": "doc_legal_acceptable_use_policy_boundary",
-      "class": "SecurityBoundary",
-      "label": "Acceptable use（Anthropic Usage Policy）使用政策边界",
-      "license_status": "official-doc-derived",
-      "summary": "官方 legal-and-compliance 文档说明 Claude Code 使用受 Anthropic Usage Policy （Acceptable use）约束；Pro、Max、Ultra 套餐对外标注的用量限额，以普通、个人使用 Claude Code 与 Agent SDK 为前提。本条目只记录政策适用范围与限额前提，不收录政策条文、内部执行机制或未公开审核规则。",
-      "sources": [
-        "https://code.claude.com/docs/en/legal-and-compliance",
-        "https://www.anthropic.com/legal/aup"
-      ],
-      "attributes": {
-        "area": "usage_policy",
-        "policy_name": "Anthropic Usage Policy",
-        "covered_surfaces": [
-          "Claude Code",
-          "Agent SDK"
-        ],
-        "advertised_limit_plans": [
-          "Pro",
-          "Max",
-          "Ultra"
-        ],
-        "boundary_note": "Records applicability and ordinary-individual-usage premise only; not policy text or enforcement details."
-      }
-    },
-    {
-      "id": "feat_plugin_validate_ts_hook_check_and_engine_create_nouns",
-      "class": "Capability",
-      "label": "`claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计",
-      "license_status": "official-public-changelog-entry",
-      "permissions": "公开 changelog 记录的离线校验命令审计表面；插件源码、类型检查实现与内部结构不在本条建模范围。",
-      "summary": "官方 2.1.323 changelog：`claude plugin validate` 对插件 TypeScript hooks 模块执行类型检查；每条发现为警告，`--strict` 模式下使校验失败。同一版本的校验输出纳入 Mod `engine.create` hook 添加、扣留或替换的 `$` 名词。本条只记录公开审计表面，不收录插件内部源码结构、类型检查算法或未公开实现。",
-      "sources": [
-        "https://code.claude.com/docs/en/changelog",
-        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
-      ],
-      "attributes": {
-        "command": "claude plugin validate",
-        "changelog_version": "2.1.323",
-        "strict_flag": "--strict",
-        "inspected_surfaces": [
-          "TypeScript hooks module",
-          "engine.create hook $ nouns added, withheld or replaced"
-        ]
-      }
-    },
-    {
-      "id": "repo_adk_kotlin",
-      "class": "RepositoryArtifact",
-      "label": "ADK Kotlin source repository",
-      "license_status": "official-open-source-repository-verify-apache-2-0",
-      "summary": "google/adk-kotlin 是 ADK Kotlin 实现的官方源码仓库，承载 LlmAgent、工具、会话编排等 Kotlin/JVM 代理开发抽象；许可证与构件版本以仓库和官方发布为准。",
-      "sources": [
-        "https://github.com/google/adk-kotlin",
-        "https://adk.dev/get-started/installation/"
-      ],
-      "attributes": {
-        "framework": "ADK",
-        "language": "Kotlin",
-        "repository": "https://github.com/google/adk-kotlin"
-      }
-    },
-    {
-      "id": "tool_adk_function_tool",
-      "class": "Tool",
-      "label": "ADK custom function tool",
-      "license_status": "official-documentation-capability",
-      "summary": "ADK 自定义函数工具把 Python（或对应语言）函数包装为 FunctionTool；框架读取函数名、docstring、参数、类型提示与默认值生成工具 schema，供 LLM 理解并调用，用于接入专有数据库或定制业务逻辑。",
-      "sources": [
-        "https://adk.dev/tools-custom/function-tools/"
-      ],
-      "attributes": {
-        "tool_kind": "function_tool",
-        "framework": "ADK"
-      }
-    },
-    {
-      "id": "context_adk_memory",
-      "class": "MemoryContext",
-      "label": "ADK MemoryService long-term knowledge context",
-      "license_status": "official-documentation-capability",
-      "summary": "ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。",
-      "sources": [
-        "https://adk.dev/sessions/memory/"
-      ],
-      "attributes": {
-        "framework": "ADK",
-        "memory_scope": "long-term-knowledge"
-      }
-    },
-    {
-      "id": "hook_adk_callback",
-      "class": "HookEvent",
-      "label": "ADK agent lifecycle callbacks",
-      "license_status": "official-documentation-capability",
-      "summary": "ADK 回调在代理执行的不同阶段触发；BaseAgent 上有代理前后回调，LlmAgent 另提供模型与工具相关回调。回调可校验会话状态、记录运行开始，或在核心逻辑执行前返回跳过内容；不同 SDK 语言的方法名与返回类型以官方 API 文档为准。",
-      "sources": [
-        "https://adk.dev/callbacks/types-of-callbacks/"
-      ],
-      "attributes": {
-        "framework": "ADK",
-        "lifecycle": [
-          "before-agent",
-          "after-agent",
-          "model",
-          "tool"
-        ]
-      }
-    },
-    {
-      "id": "skill_adk_agent_skill",
-      "class": "Skill",
-      "label": "ADK Agent Skill packaged instructions, resources and tools",
-      "license_status": "official-documentation-capability",
-      "summary": "ADK Agent Skill 是代理可按需加载的自包含功能单元，封装任务所需指令、资源与工具；SkillToolset 可向代理开放一个或多个 Skill，技能可在代码中定义或从文件系统加载。TypeScript 与 Kotlin 中的 Skills 特性为实验性。",
-      "sources": [
-        "https://adk.dev/skills/"
-      ],
-      "attributes": {
-        "framework": "ADK",
-        "experimental_languages": [
-          "TypeScript",
-          "Kotlin"
-        ]
-      }
-    },
-    {
-      "id": "cap_adk_observability",
-      "class": "Capability",
-      "label": "ADK OpenTelemetry metrics, logs and traces observability",
-      "license_status": "official-documentation-capability",
-      "summary": "ADK 提供厂商中立的指标采集，实现 OpenTelemetry GenAI 语义约定并以 OTLP 格式导出；指标覆盖代理生命周期、工作流步骤与工具执行，可接入兼容 OTel 的监控后端。日志、追踪与指标在 ADK 文档中分别建模。",
-      "sources": [
-        "https://adk.dev/observability/metrics/",
-        "https://adk.dev/observability/logging/",
-        "https://adk.dev/observability/traces/"
-      ],
-      "attributes": {
-        "framework": "ADK",
-        "observability_signals": [
-          "metrics",
-          "logs",
-          "traces"
-        ],
-        "protocol": "OTLP"
-      }
-    },
-    {
-      "id": "boundary_adk_guardrails",
-      "class": "SecurityBoundary",
-      "label": "ADK agent safety and guardrail boundary",
-      "license_status": "official-doc-derived",
-      "summary": "ADK/Google Cloud Agent Platform 安全边界覆盖身份与授权、输入输出护栏、工具内防御性上下文约束、回调与插件校验、沙箱化代码执行，以及评估和追踪；本条目只记录官方文档列出的边界类别，不收录内部策略常量、未公开审核规则或密钥。",
-      "sources": [
-        "https://adk.dev/safety/"
-      ],
-      "attributes": {
-        "framework": "ADK",
-        "boundary_classes": [
-          "identity-authz",
-          "input-output-guardrails",
-          "tool-context",
-          "callbacks-plugins",
-          "sandboxed-code-execution",
-          "evaluation-tracing"
-        ]
-      }
-    },
-    {
-      "id": "product_adk_cli",
-      "class": "Product",
-      "label": "ADK Agents CLI",
-      "license_status": "official-documentation-capability",
-      "summary": "ADK Agents CLI 配合 Antigravity、Claude Code、Codex 等编码代理构建、评估和部署 ADK 代理；安装命令同时安装 agents-cli、ADK Python 包与可用编码代理中的 ADK 技能。云端部署还需 Google Cloud CLI 与 Terraform 等官方前置工具。",
-      "sources": [
-        "https://adk.dev/get-started/agents-cli/"
-      ],
-      "attributes": {
-        "framework": "ADK",
-        "companion_agents": [
-          "Antigravity",
-          "Claude Code",
-          "Codex"
-        ]
-      }
-    },
-    {
-      "id": "api_adk_rest_server",
-      "class": "APISurface",
-      "label": "ADK REST API Server surface",
-      "license_status": "official-documentation-capability",
-      "summary": "ADK API Server 在代理部署前通过 REST API 暴露代理，供程序化测试与集成；Web 启动模式同时提供 HTTP 服务，API 路由默认注册在 /api 路径前缀下。Go 等语言可在二进制启动器中内嵌 REST API、Web UI 与其他运行模式。",
-      "sources": [
-        "https://adk.dev/runtime/api-server/"
-      ],
-      "attributes": {
-        "framework": "ADK",
-        "transport": "HTTP REST",
-        "api_prefix": "/api"
-      }
-    },
-    {
-      "id": "env_otel_exporter_prometheus_host_port",
-      "class": "Capability",
-      "label": "`OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量",
-      "license_status": "official-public-docs-derived",
-      "summary": "Official settings-reference and monitoring documentation: these two variables bind the HTTP host and port used when the metrics exporter selects Prometheus. They are recorded as configuration variables only; Prometheus scrape implementation, network policy and collector deployment remain outside the ontology. The variables belong to the OpenTelemetry exporter destination group covered by the project/local settings precedence boundary.",
-      "sources": [
-        "https://code.claude.com/docs/en/settings-reference",
-        "https://code.claude.com/docs/en/monitoring-usage",
-        "https://code.claude.com/docs/en/env-vars"
-      ],
-      "attributes": {
-        "variables": [
-          "OTEL_EXPORTER_PROMETHEUS_HOST",
-          "OTEL_EXPORTER_PROMETHEUS_PORT"
-        ],
-        "signal": "metrics",
-        "exporter": "prometheus",
-        "boundary": "configuration variable only; credentials, scrape target deployment and backend implementation are outside the ontology"
       }
     }
   ],
@@ -154814,7 +154244,7 @@
       "relation": "instance_of",
       "target_id": "model_gemini_38_flash",
       "channel_or_note": "",
-      "source_label": "class:ModelService",
+      "source_label": "模型服务",
       "target_label": "Gemini 3.8 Flash model family",
       "relation_label": "归类为"
     },
@@ -154841,7 +154271,7 @@
       "relation": "instance_of",
       "target_id": "model_gemini_36_flash",
       "channel_or_note": "",
-      "source_label": "class:ModelService",
+      "source_label": "模型服务",
       "target_label": "Gemini 3.6 Flash model family",
       "relation_label": "归类为"
     },
@@ -154850,7 +154280,7 @@
       "relation": "instance_of",
       "target_id": "tool_gemini_code_execution",
       "channel_or_note": "",
-      "source_label": "class:Tool",
+      "source_label": "工具",
       "target_label": "Gemini API Code Execution built-in tool",
       "relation_label": "归类为"
     },
@@ -154868,7 +154298,7 @@
       "relation": "instance_of",
       "target_id": "tool_gemini_file_search",
       "channel_or_note": "",
-      "source_label": "class:Tool",
+      "source_label": "工具",
       "target_label": "Gemini API File Search grounding tool",
       "relation_label": "归类为"
     },
@@ -154886,7 +154316,7 @@
       "relation": "instance_of",
       "target_id": "tool_gemini_maps_grounding",
       "channel_or_note": "",
-      "source_label": "class:Tool",
+      "source_label": "工具",
       "target_label": "Gemini API Grounding with Google Maps tool",
       "relation_label": "归类为"
     },
@@ -154904,7 +154334,7 @@
       "relation": "instance_of",
       "target_id": "tool_gemini_url_context",
       "channel_or_note": "",
-      "source_label": "class:Tool",
+      "source_label": "工具",
       "target_label": "Gemini API URL Context tool",
       "relation_label": "归类为"
     },
@@ -155450,7 +154880,7 @@
     },
     {
       "source_id": "class:Capability",
-      "source_label": "class:Capability",
+      "source_label": "Capability",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "doc_otel_enduser_tenant_resource_attributes",
@@ -155459,7 +154889,7 @@
     },
     {
       "source_id": "class:HookEvent",
-      "source_label": "class:HookEvent",
+      "source_label": "HookEvent",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "doc_sdk_canusetool_dummy_pretooluse_hook_workaround",
@@ -155468,7 +154898,7 @@
     },
     {
       "source_id": "class:AgentSDK",
-      "source_label": "class:AgentSDK",
+      "source_label": "归类为",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "agent_adk_workflow_agents",
@@ -155495,7 +154925,7 @@
     },
     {
       "source_id": "class:Capability",
-      "source_label": "class:Capability",
+      "source_label": "归类为",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "cap_adk_multi_agent",
@@ -155513,7 +154943,7 @@
     },
     {
       "source_id": "class:Tool",
-      "source_label": "class:Tool",
+      "source_label": "归类为",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "tool_adk_prebuilt_search_codeexec",
@@ -155531,7 +154961,7 @@
     },
     {
       "source_id": "class:Capability",
-      "source_label": "class:Capability",
+      "source_label": "归类为",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "cap_adk_deployment_targets",
@@ -155558,7 +154988,7 @@
     },
     {
       "source_id": "class:Tool",
-      "source_label": "class:Tool",
+      "source_label": "归类为",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "tool_gemini_computer_use",
@@ -155855,7 +155285,7 @@
     },
     {
       "source_id": "class:ModelService",
-      "source_label": "class:ModelService",
+      "source_label": "ModelService",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "model_qwq32b_open_weights",
@@ -155864,7 +155294,7 @@
     },
     {
       "source_id": "class:RepositoryArtifact",
-      "source_label": "class:RepositoryArtifact",
+      "source_label": "RepositoryArtifact",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "repo_qwq32b_github",
@@ -155873,7 +155303,7 @@
     },
     {
       "source_id": "class:ModelService",
-      "source_label": "class:ModelService",
+      "source_label": "ModelService",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "model_qwen_image_family",
@@ -155882,7 +155312,7 @@
     },
     {
       "source_id": "class:Capability",
-      "source_label": "class:Capability",
+      "source_label": "Capability",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "cmd_debug_session_logging",
@@ -155900,7 +155330,7 @@
     },
     {
       "source_id": "class:Capability",
-      "source_label": "class:Capability",
+      "source_label": "Capability",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "doc_cli_doctor_vs_session_checkup",
@@ -155918,7 +155348,7 @@
     },
     {
       "source_id": "class:Capability",
-      "source_label": "class:Capability",
+      "source_label": "Capability",
       "relation": "instance_of",
       "relation_label": "归类为",
       "target_id": "doc_feature_availability_provider_subscription",
@@ -156482,825 +155912,6 @@
       "target_id": "doc_troubleshooting_memory_usage_2_5gb_warning_restart_continue",
       "target_label": "高 CPU/内存排障：2.5GB 堆内存警告，重启后 --continue 恢复会话",
       "channel_or_note": "resource usage troubleshooting capability"
-    },
-    {
-      "source_id": "product_openai_agents_sdk",
-      "source_label": "OpenAI Agents SDK",
-      "relation": "exposes",
-      "relation_label": "提供能力",
-      "target_id": "cap_openai_agents_results",
-      "target_label": "Agents SDK · Results（运行结果、回放项与中断状态）",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "cap_openai_agents_results",
-      "source_label": "Agents SDK · Results（运行结果、回放项与中断状态）",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "agent_sdk_openai_runner",
-      "target_label": "Agents SDK · Runner（代理运行编排器）",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_openai_agents_sdk",
-      "source_label": "OpenAI Agents SDK",
-      "relation": "connects_via",
-      "relation_label": "经由协议连通",
-      "target_id": "proto_openai_realtime_transport",
-      "target_label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "cap_openai_realtime_agents",
-      "source_label": "Agents SDK · Realtime Agents（实时语音代理）",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "proto_openai_realtime_transport",
-      "target_label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_openai_agents_sdk",
-      "source_label": "OpenAI Agents SDK",
-      "relation": "exposes",
-      "relation_label": "提供能力",
-      "target_id": "tool_openai_tool_search",
-      "target_label": "Responses Tool Search（按需检索并加载工具目录）",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "tool_openai_tool_search",
-      "source_label": "Responses Tool Search（按需检索并加载工具目录）",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "cap_openai_function_tools",
-      "target_label": "Agents SDK · Function Tools（函数工具与 Schema 校验）",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "api_openai_responses",
-      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
-      "relation": "exposes",
-      "relation_label": "提供能力",
-      "target_id": "tool_openai_tool_search",
-      "target_label": "Responses Tool Search（按需检索并加载工具目录）",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "doc_action_default_github_token_commit_trigger_boundary",
-      "source_label": "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required",
-      "relation": "constrained_by",
-      "relation_label": "受边界约束",
-      "target_id": "claude_code_action",
-      "target_label": "anthropics/claude-code-action",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "class:SecurityBoundary",
-      "source_label": "class:SecurityBoundary",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "doc_action_default_github_token_commit_trigger_boundary",
-      "target_label": "Default GITHUB_TOKEN does not trigger workflows on Claude-made commits; custom github_token required",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "doc_action_repo_skill_checkout_order",
-      "source_label": "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "doc_action_skill_prompt_invocation",
-      "target_label": "Action prompt 输入调用仓库或插件 Skill",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "class:PluginSkill",
-      "source_label": "class:PluginSkill",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "doc_action_repo_skill_checkout_order",
-      "target_label": "Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "doc_action_claude_args_cli_option_passthrough",
-      "source_label": "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "ci_action_params",
-      "target_label": "Action 常用输入参数集",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "class:CIIntegration",
-      "source_label": "class:CIIntegration",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "doc_action_claude_args_cli_option_passthrough",
-      "target_label": "Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "doc_action_uninstall_workflow_secret_app_removal_sequence",
-      "source_label": "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App",
-      "relation": "constrained_by",
-      "relation_label": "受边界约束",
-      "target_id": "doc_action_organization_rollout_secret_scope",
-      "target_label": "Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "class:SecurityBoundary",
-      "source_label": "class:SecurityBoundary",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "doc_action_uninstall_workflow_secret_app_removal_sequence",
-      "target_label": "Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "class:Skill",
-      "source_label": "class:Skill",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "doc_skill_distribution_scopes",
-      "target_label": "技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署",
-      "channel_or_note": "Skill 类到技能实例的归类边"
-    },
-    {
-      "source_id": "doc_skill_distribution_scopes",
-      "source_label": "技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "skill_standard_open_standard",
-      "target_label": "Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection",
-      "channel_or_note": "技能分发范围挂接到 Agent Skills 开放标准条目"
-    },
-    {
-      "source_id": "doc_skill_distribution_scopes",
-      "source_label": "技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "doc_large_codebase_package_scoped_skill_directory",
-      "target_label": "Per-package .claude/skills directory and SKILL.md scoped skill boundary",
-      "channel_or_note": "项目技能分发目录与包级技能目录边界相连"
-    },
-    {
-      "source_id": "class:Skill",
-      "source_label": "class:Skill",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "doc_skill_visual_output_html_pattern",
-      "target_label": "技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图",
-      "channel_or_note": "Skill 类到技能实例的归类边"
-    },
-    {
-      "source_id": "doc_skill_visual_output_html_pattern",
-      "source_label": "技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "skill_standard_open_standard",
-      "target_label": "Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection",
-      "channel_or_note": "HTML 可视化技能模式挂接到 Agent Skills 开放标准条目"
-    },
-    {
-      "source_id": "doc_skill_visual_output_html_pattern",
-      "source_label": "技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "skill_directory_supporting_files",
-      "target_label": "Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR}",
-      "channel_or_note": "脚本与支撑文件经由技能目录变量引用"
-    },
-    {
-      "source_id": "class:Skill",
-      "source_label": "class:Skill",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "doc_bundled_run_verify_recipe_skills",
-      "target_label": "内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能",
-      "channel_or_note": "Skill 类到技能实例的归类边"
-    },
-    {
-      "source_id": "doc_bundled_run_verify_recipe_skills",
-      "source_label": "内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "skill_standard_open_standard",
-      "target_label": "Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection",
-      "channel_or_note": "内置运行/验证技能挂接到 Agent Skills 开放标准条目"
-    },
-    {
-      "source_id": "doc_bundled_run_verify_recipe_skills",
-      "source_label": "内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "doc_large_codebase_package_scoped_skill_directory",
-      "target_label": "Per-package .claude/skills directory and SKILL.md scoped skill boundary",
-      "channel_or_note": "记录下来的配方技能落到项目或包级技能目录"
-    },
-    {
-      "source_id": "class:MemoryFile",
-      "source_label": "class:MemoryFile",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "doc_memory_default_project_directory_worktree_share",
-      "target_label": "默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享",
-      "channel_or_note": "MemoryFile 类到记忆目录实例的归类边"
-    },
-    {
-      "source_id": "doc_memory_default_project_directory_worktree_share",
-      "source_label": "默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "mem_memory_md_index",
-      "target_label": "MEMORY.md 记忆索引文件",
-      "channel_or_note": "默认记忆目录由 MEMORY.md 索引文件锚定"
-    },
-    {
-      "source_id": "doc_memory_default_project_directory_worktree_share",
-      "source_label": "默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "mem_custom_directory",
-      "target_label": "autoMemoryDirectory 自定义记忆目录设置",
-      "channel_or_note": "默认目录与 autoMemoryDirectory 自定义目录覆盖规则相连"
-    },
-    {
-      "source_id": "vendor_alibaba",
-      "source_label": "Alibaba Cloud Model Studio · Qwen",
-      "relation": "offers",
-      "relation_label": "提供",
-      "target_id": "product_model_studio",
-      "target_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "exposes_surface",
-      "relation_label": "暴露接入面",
-      "target_id": "api_dashscope_native_http",
-      "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "exposes_surface",
-      "relation_label": "暴露接入面",
-      "target_id": "surface_qwen_openai_compat_endpoint",
-      "target_label": "DashScope OpenAI-Compatible Chat Completions Endpoint",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "exposes_surface",
-      "relation_label": "暴露接入面",
-      "target_id": "api_model_studio_anthropic_compat",
-      "target_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "exposes_surface",
-      "relation_label": "暴露接入面",
-      "target_id": "api_model_studio_managed_agents",
-      "target_label": "Alibaba Cloud Model Studio Managed Agents API (agentstudio Client)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "client_sdk_dashscope_python",
-      "target_label": "DashScope Python SDK (`dashscope`)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "client_sdk_dashscope_java",
-      "target_label": "DashScope Java SDK (`com.alibaba.dashscope`)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "sdk_openai_python",
-      "target_label": "OpenAI Python API library (`openai`)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "sdk_openai_typescript",
-      "target_label": "OpenAI TypeScript / JavaScript API library (`openai`)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "sdk_openai_java",
-      "target_label": "OpenAI Java API library (`openai-java`)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "product_model_studio",
-      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "sdk_openai_go",
-      "target_label": "OpenAI Go API library (`openai-go`)",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "agent_sdk_qwen_agent",
-      "source_label": "Qwen-Agent Framework",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "capability_qwen_agent_planning_memory",
-      "target_label": "Qwen-Agent Planning and Memory Framework Capability",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "class:Capability",
-      "source_label": "class:Capability",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "env_mcp_client_secret",
-      "target_label": "MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量",
-      "channel_or_note": "官方 env-vars 文档归类"
-    },
-    {
-      "source_id": "class:Capability",
-      "source_label": "class:Capability",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "env_mcp_discovery_cache_strikes",
-      "target_label": "MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值",
-      "channel_or_note": "官方 env-vars 文档归类"
-    },
-    {
-      "source_id": "class:Capability",
-      "source_label": "class:Capability",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "env_mcp_oauth_callback_port",
-      "target_label": "MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量",
-      "channel_or_note": "官方 env-vars 文档归类"
-    },
-    {
-      "source_id": "env_mcp_client_secret",
-      "source_label": "MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "mcp_protocol",
-      "target_label": "Model Context Protocol (MCP)",
-      "channel_or_note": "MCP 服务器接入配置项"
-    },
-    {
-      "source_id": "env_mcp_client_secret",
-      "source_label": "MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "doc_mcp_oauth_preconfigured_client",
-      "target_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
-      "channel_or_note": "预配置 OAuth 客户端凭证配置通道"
-    },
-    {
-      "source_id": "env_mcp_discovery_cache_strikes",
-      "source_label": "MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "mcp_discovery_cache",
-      "target_label": "MCP 服务器发现缓存（cached 状态）",
-      "channel_or_note": "发现缓存刷新失败计数阈值"
-    },
-    {
-      "source_id": "env_mcp_discovery_cache_strikes",
-      "source_label": "MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值",
-      "relation": "depends_on",
-      "relation_label": "依赖",
-      "target_id": "mcp_env_discovery_cache_ttl_s",
-      "target_label": "MCP_DISCOVERY_CACHE_TTL_S 环境变量",
-      "channel_or_note": "失败阈值与缓存 TTL 刷新规则配套"
-    },
-    {
-      "source_id": "env_mcp_oauth_callback_port",
-      "source_label": "MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "mcp_protocol",
-      "target_label": "Model Context Protocol (MCP)",
-      "channel_or_note": "MCP OAuth 本地回调连接配置"
-    },
-    {
-      "source_id": "env_mcp_oauth_callback_port",
-      "source_label": "MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "doc_mcp_oauth_preconfigured_client",
-      "target_label": "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)",
-      "channel_or_note": "预配置凭证服务器回调端口配置通道"
-    },
-    {
-      "source_id": "class:Capability",
-      "source_label": "class:Capability",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "cap_chrome_native_host_computer_name_labeling",
-      "target_label": "Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "class:Capability",
-      "source_label": "class:Capability",
-      "relation": "instance_of",
-      "relation_label": "归类为",
-      "target_id": "cap_background_shell_command_time_limit",
-      "target_label": "后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "cap_chrome_native_host_computer_name_labeling",
-      "source_label": "Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "chrome_integration",
-      "target_label": "Claude in Chrome 浏览器集成",
-      "channel_or_note": "Chrome 集成浏览器识别标签能力"
-    },
-    {
-      "source_id": "cap_background_shell_command_time_limit",
-      "source_label": "后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "tool_bash",
-      "target_label": "Bash Shell 命令执行工具",
-      "channel_or_note": "后台 Bash 命令时限与停止通知"
-    },
-    {
-      "source_id": "cap_background_shell_command_time_limit",
-      "source_label": "后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "tool_powershell",
-      "target_label": "PowerShell 原生命令工具",
-      "channel_or_note": "后台 PowerShell 命令时限与停止通知"
-    },
-    {
-      "source_id": "cap_background_shell_command_time_limit",
-      "source_label": "后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "bg_session",
-      "target_label": "Background session 后台会话",
-      "channel_or_note": "后台会话生命周期衔接"
-    },
-    {
-      "source_id": "class:Protocol",
-      "source_label": "class:Protocol",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "doc_mcp_root_schema_combinator_flatten",
-      "target_label": "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "class:Capability",
-      "source_label": "class:Capability",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "doc_mcp_declared_elicitation_form_url_modes",
-      "target_label": "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "doc_mcp_root_schema_combinator_flatten",
-      "source_label": "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "mcp_protocol",
-      "target_label": "Model Context Protocol (MCP)",
-      "channel_or_note": "MCP 协议接入面内的 schema 组合子规则"
-    },
-    {
-      "source_id": "doc_mcp_root_schema_combinator_flatten",
-      "source_label": "MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "doc_error_mcp_tool_invalid_input_schema_exclusion",
-      "target_label": "MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除",
-      "channel_or_note": "同属工具 input_schema 校验家族；无效根组合子压平后与无效 schema 排除规则区分"
-    },
-    {
-      "source_id": "doc_mcp_declared_elicitation_form_url_modes",
-      "source_label": "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "mcp_protocol",
-      "target_label": "Model Context Protocol (MCP)",
-      "channel_or_note": "客户端 MCP 连接能力声明"
-    },
-    {
-      "source_id": "doc_mcp_declared_elicitation_form_url_modes",
-      "source_label": "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "mcp_bare_elicitation_capability",
-      "target_label": "MCP bareElicitationCapability 配置项（URL 提示兼容）",
-      "channel_or_note": "裸 elicitation 声明与 form/url 模式声明的兼容对照"
-    },
-    {
-      "source_id": "class:Capability",
-      "relation": "instance_of",
-      "target_id": "env_disable_error_reporting",
-      "channel_or_note": "env-vars 官方文档",
-      "source_label": "class:Capability",
-      "target_label": "DISABLE_ERROR_REPORTING 错误报告退出开关",
-      "relation_label": "instance_of"
-    },
-    {
-      "source_id": "env_disable_error_reporting",
-      "relation": "integrates_with",
-      "target_id": "doc_data_error_reporting_eligibility_boundary",
-      "channel_or_note": "错误报告资格边界：订阅、版本与提供方条件",
-      "source_label": "DISABLE_ERROR_REPORTING 错误报告退出开关",
-      "target_label": "Error reporting is enabled only for Pro/Max/Ultra sign-in, v2.1.198+, direct Claude API, and no ZDR or HIPAA agreement",
-      "relation_label": "集成"
-    },
-    {
-      "source_id": "class:SecurityBoundary",
-      "source_label": "class:SecurityBoundary",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "doc_legal_acceptable_use_policy_boundary",
-      "target_label": "Acceptable use（Anthropic Usage Policy）使用政策边界",
-      "channel_or_note": "TBox class membership; official public documentation."
-    },
-    {
-      "source_id": "claude_code_cli",
-      "source_label": "Claude Code CLI",
-      "relation": "constrained_by",
-      "relation_label": "受边界约束",
-      "target_id": "doc_legal_acceptable_use_policy_boundary",
-      "target_label": "Acceptable use（Anthropic Usage Policy）使用政策边界",
-      "channel_or_note": "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage."
-    },
-    {
-      "source_id": "agent_sdk_python",
-      "source_label": "Claude Agent SDK (Python wrapper)",
-      "relation": "constrained_by",
-      "relation_label": "受边界约束",
-      "target_id": "doc_legal_acceptable_use_policy_boundary",
-      "target_label": "Acceptable use（Anthropic Usage Policy）使用政策边界",
-      "channel_or_note": "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage."
-    },
-    {
-      "source_id": "agent_sdk_typescript",
-      "source_label": "Claude Agent SDK (TypeScript)",
-      "relation": "constrained_by",
-      "relation_label": "受边界约束",
-      "target_id": "doc_legal_acceptable_use_policy_boundary",
-      "target_label": "Acceptable use（Anthropic Usage Policy）使用政策边界",
-      "channel_or_note": "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage."
-    },
-    {
-      "source_id": "feat_plugin_validate_ts_hook_check_and_engine_create_nouns",
-      "source_label": "feat_plugin_validate_ts_hook_check_and_engine_create_nouns",
-      "relation": "integrates_with",
-      "relation_label": "integrates with",
-      "target_id": "doc_cli_plugin_validate",
-      "target_label": "`claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin`",
-      "channel_or_note": "校验命令作为插件离线审计宿主表面"
-    },
-    {
-      "source_id": "feat_plugin_validate_ts_hook_check_and_engine_create_nouns",
-      "source_label": "feat_plugin_validate_ts_hook_check_and_engine_create_nouns",
-      "relation": "depends_on",
-      "relation_label": "depends on",
-      "target_id": "plugin_mod_hooks_module",
-      "target_label": "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）",
-      "channel_or_note": "审计检查插件 hooks 模块；不推断其内部实现"
-    },
-    {
-      "source_id": "feat_plugin_validate_ts_hook_check_and_engine_create_nouns",
-      "source_label": "feat_plugin_validate_ts_hook_check_and_engine_create_nouns",
-      "relation": "integrates_with",
-      "relation_label": "integrates with",
-      "target_id": "doc_mod_engine_create_namespace_event",
-      "target_label": "Mod engine.create event: Mods API construction hook that can add a namespace",
-      "channel_or_note": "校验输出纳入该 hook 添加、扣留或替换的 `$` 名词"
-    },
-    {
-      "source_id": "class:RepositoryArtifact",
-      "source_label": "class:RepositoryArtifact",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "repo_adk_kotlin",
-      "target_label": "ADK Kotlin source repository",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "class:Tool",
-      "source_label": "class:Tool",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "tool_adk_function_tool",
-      "target_label": "ADK custom function tool",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "class:MemoryContext",
-      "source_label": "class:MemoryContext",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "context_adk_memory",
-      "target_label": "ADK MemoryService long-term knowledge context",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "class:HookEvent",
-      "source_label": "class:HookEvent",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "hook_adk_callback",
-      "target_label": "ADK agent lifecycle callbacks",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "class:Skill",
-      "source_label": "class:Skill",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "skill_adk_agent_skill",
-      "target_label": "ADK Agent Skill packaged instructions, resources and tools",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "class:Capability",
-      "source_label": "class:Capability",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "cap_adk_observability",
-      "target_label": "ADK OpenTelemetry metrics, logs and traces observability",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "class:SecurityBoundary",
-      "source_label": "class:SecurityBoundary",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "boundary_adk_guardrails",
-      "target_label": "ADK agent safety and guardrail boundary",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "class:Product",
-      "source_label": "class:Product",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "product_adk_cli",
-      "target_label": "ADK Agents CLI",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "class:APISurface",
-      "source_label": "class:APISurface",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "api_adk_rest_server",
-      "target_label": "ADK REST API Server surface",
-      "channel_or_note": "TBox class membership; official public ADK documentation."
-    },
-    {
-      "source_id": "repo_adk_kotlin",
-      "source_label": "ADK Kotlin source repository",
-      "relation": "implements",
-      "relation_label": "实现",
-      "target_id": "sdk_impl_adk_kotlin",
-      "target_label": "ADK Kotlin SDK (`com.google.adk:google-adk-kotlin-core`)",
-      "channel_or_note": "Kotlin repository implements the ADK Kotlin SDK implementation."
-    },
-    {
-      "source_id": "repo_adk_kotlin",
-      "source_label": "ADK Kotlin source repository",
-      "relation": "documented_by",
-      "relation_label": "documented by",
-      "target_id": "agent_google_adk",
-      "target_label": "Google Agent Development Kit (ADK)",
-      "channel_or_note": "ADK framework documentation anchors the Kotlin repository."
-    },
-    {
-      "source_id": "tool_adk_function_tool",
-      "source_label": "ADK custom function tool",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "agent_google_adk",
-      "target_label": "Google Agent Development Kit (ADK)",
-      "channel_or_note": "Function tools run inside the ADK agent framework."
-    },
-    {
-      "source_id": "context_adk_memory",
-      "source_label": "ADK MemoryService long-term knowledge context",
-      "relation": "depends_on",
-      "relation_label": "依赖",
-      "target_id": "agent_adk_session_service",
-      "target_label": "ADK Session Service (session state)",
-      "channel_or_note": "Long-term memory complements the ADK session service that tracks per-conversation state."
-    },
-    {
-      "source_id": "context_adk_memory",
-      "source_label": "ADK MemoryService long-term knowledge context",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "agent_google_adk",
-      "target_label": "Google Agent Development Kit (ADK)",
-      "channel_or_note": "MemoryService is an ADK framework capability."
-    },
-    {
-      "source_id": "hook_adk_callback",
-      "source_label": "ADK agent lifecycle callbacks",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "agent_google_adk",
-      "target_label": "Google Agent Development Kit (ADK)",
-      "channel_or_note": "Callbacks are attached to ADK agents."
-    },
-    {
-      "source_id": "skill_adk_agent_skill",
-      "source_label": "ADK Agent Skill packaged instructions, resources and tools",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "agent_google_adk",
-      "target_label": "Google Agent Development Kit (ADK)",
-      "channel_or_note": "Agent Skills are loaded by ADK agents through SkillToolset."
-    },
-    {
-      "source_id": "agent_google_adk",
-      "source_label": "Google Agent Development Kit (ADK)",
-      "relation": "exposes",
-      "relation_label": "提供能力",
-      "target_id": "cap_adk_observability",
-      "target_label": "ADK OpenTelemetry metrics, logs and traces observability",
-      "channel_or_note": "ADK exposes built-in OTel-compatible observability signals."
-    },
-    {
-      "source_id": "agent_google_adk",
-      "source_label": "Google Agent Development Kit (ADK)",
-      "relation": "constrained_by",
-      "relation_label": "受边界约束",
-      "target_id": "boundary_adk_guardrails",
-      "target_label": "ADK agent safety and guardrail boundary",
-      "channel_or_note": "ADK agents operate under the documented safety and guardrail boundary."
-    },
-    {
-      "source_id": "product_adk_cli",
-      "source_label": "ADK Agents CLI",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "agent_google_adk",
-      "target_label": "Google Agent Development Kit (ADK)",
-      "channel_or_note": "Agents CLI drives ADK agent development and deployment."
-    },
-    {
-      "source_id": "agent_google_adk",
-      "source_label": "Google Agent Development Kit (ADK)",
-      "relation": "exposes_surface",
-      "relation_label": "暴露接入面",
-      "target_id": "api_adk_rest_server",
-      "target_label": "ADK REST API Server surface",
-      "channel_or_note": "ADK framework exposes the REST API server runtime surface."
-    },
-    {
-      "source_id": "env_otel_exporter_prometheus_host_port",
-      "source_label": "`OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "otel_metrics_exporter_var",
-      "target_label": "`OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector",
-      "channel_or_note": "Prometheus exporter applies to the metrics signal selected by OTEL_METRICS_EXPORTER."
-    },
-    {
-      "source_id": "env_otel_exporter_prometheus_host_port",
-      "source_label": "`OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量",
-      "relation": "constrained_by",
-      "relation_label": "受边界约束",
-      "target_id": "cap_otel_settings_variables_ignored",
-      "target_label": "项目与本地设置忽略 OpenTelemetry 导出变量",
-      "channel_or_note": "Exporter destination variables are ignored in project and local settings under the documented settings-precedence boundary."
     }
   ],
   "boundaries": [

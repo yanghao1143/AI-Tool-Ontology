@@ -68412,6 +68412,32 @@
         "exporter": "prometheus",
         "boundary": "configuration variable only; credentials, scrape target deployment and backend implementation are outside the ontology"
       }
+    },
+    {
+      "id": "api_openai_embeddings",
+      "class": "APISurface",
+      "label": "OpenAI Embeddings API（文本向量化接入面）",
+      "license_status": "proprietary-cloud-api-surface",
+      "summary": "Embeddings API 通过 POST /v1/embeddings 将输入文本或 token 数组转换为嵌入向量；请求指定模型、可选维度、encoding_format 与 end-user 标识，返回嵌入对象列表与用量。该接入面服务于 Embedding 模型服务，供向量检索与 File Search 使用；不暴露底层向量数据库或训练权重。",
+      "sources": [
+        "https://platform.openai.com/docs/api-reference/embeddings"
+      ],
+      "attributes": {
+        "endpoint": "/v1/embeddings"
+      }
+    },
+    {
+      "id": "cap_openai_multi_agent_orchestration",
+      "class": "Capability",
+      "label": "Agents SDK · 多代理编排（Handoff 与管理器模式）",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "Agents SDK 区分代理间交接与管理器式编排：Handoffs 将对话和历史交给专项代理；管理器模式由主控代理或编排结构协调多个专项代理。该能力描述多代理协作组织方式，不等同于具体模型排名或代理能力强弱。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/"
+      ],
+      "attributes": {
+        "framework": "OpenAI Agents SDK"
+      }
     }
   ],
   "relations": [
@@ -157301,6 +157327,60 @@
       "target_id": "cap_otel_settings_variables_ignored",
       "target_label": "项目与本地设置忽略 OpenTelemetry 导出变量",
       "channel_or_note": "Exporter destination variables are ignored in project and local settings under the documented settings-precedence boundary."
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_openai_embeddings",
+      "target_label": "OpenAI Embeddings API（文本向量化接入面）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_multi_agent_orchestration",
+      "target_label": "Agents SDK · 多代理编排（Handoff 与管理器模式）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "api_openai_embeddings",
+      "target_label": "OpenAI Embeddings API（文本向量化接入面）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_embeddings",
+      "source_label": "OpenAI Embeddings API（文本向量化接入面）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "model_openai_embedding",
+      "target_label": "OpenAI Embedding Model Service",
+      "channel_or_note": "接入面依赖 Embedding 模型服务生成向量"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_multi_agent_orchestration",
+      "target_label": "Agents SDK · 多代理编排（Handoff 与管理器模式）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_openai_multi_agent_orchestration",
+      "source_label": "Agents SDK · 多代理编排（Handoff 与管理器模式）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_handoffs",
+      "target_label": "Agents SDK · Handoffs（代理任务委派）",
+      "channel_or_note": "编排模式包含 Handoff 交接路径"
     }
   ],
   "boundaries": [

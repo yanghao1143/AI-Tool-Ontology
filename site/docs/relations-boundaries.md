@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4928** 个实例、**9875** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4930** 个实例、**9881** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2426,6 +2426,7 @@
 | feat_plugin_validate_ts_hook_check_and_engine_create_nouns | `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | official-public-changelog-entry | 官方 2.1.323 changelog：`claude plugin validate` 对插件 TypeScript hooks 模块执行类型检查；每条发现为警告，`--strict` 模式下使校验失败。同一版本的校验输出纳入 Mod `engine.create` hook 添加、扣留或替换的 `$` 名词。本条只记录公开审计表面，不收录插件内部源码结构、类型检查算法或未公开实现。 |
 | cap_adk_observability | ADK OpenTelemetry metrics, logs and traces observability | official-documentation-capability | ADK 提供厂商中立的指标采集，实现 OpenTelemetry GenAI 语义约定并以 OTLP 格式导出；指标覆盖代理生命周期、工作流步骤与工具执行，可接入兼容 OTel 的监控后端。日志、追踪与指标在 ADK 文档中分别建模。 |
 | env_otel_exporter_prometheus_host_port | `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | official-public-docs-derived | Official settings-reference and monitoring documentation: these two variables bind the HTTP host and port used when the metrics exporter selects Prometheus. They are recorded as configuration variables only; Prometheus scrape implementation, network policy and collector deployment remain outside the ontology. The variables belong to the OpenTelemetry exporter destination group covered by the project/local settings precedence boundary. |
+| cap_openai_multi_agent_orchestration | Agents SDK · 多代理编排（Handoff 与管理器模式） | open-source-sdk-documented-capability | Agents SDK 区分代理间交接与管理器式编排：Handoffs 将对话和历史交给专项代理；管理器模式由主控代理或编排结构协调多个专项代理。该能力描述多代理协作组织方式，不等同于具体模型排名或代理能力强弱。 |
 
 ## 安全与许可边界
 
@@ -14389,6 +14390,12 @@
 | Google Agent Development Kit (ADK) | 暴露接入面 | ADK REST API Server surface | ADK framework exposes the REST API server runtime surface. |
 | `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | 集成 | `OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector | Prometheus exporter applies to the metrics signal selected by OTEL_METRICS_EXPORTER. |
 | `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | 受边界约束 | 项目与本地设置忽略 OpenTelemetry 导出变量 | Exporter destination variables are ignored in project and local settings under the documented settings-precedence boundary. |
+| class:APISurface | 归类为 | OpenAI Embeddings API（文本向量化接入面） |  |
+| class:Capability | 归类为 | Agents SDK · 多代理编排（Handoff 与管理器模式） |  |
+| OpenAI | 提供 | OpenAI Embeddings API（文本向量化接入面） |  |
+| OpenAI Embeddings API（文本向量化接入面） | 集成 | OpenAI Embedding Model Service | 接入面依赖 Embedding 模型服务生成向量 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 多代理编排（Handoff 与管理器模式） |  |
+| Agents SDK · 多代理编排（Handoff 与管理器模式） | 集成 | Agents SDK · Handoffs（代理任务委派） | 编排模式包含 Handoff 交接路径 |
 
 ## 边界规则
 

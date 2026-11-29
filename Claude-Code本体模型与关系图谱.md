@@ -4949,6 +4949,8 @@
 | product_adk_cli | 产品/运行形态 | ADK Agents CLI | official-documentation-capability | ADK Agents CLI 配合 Antigravity、Claude Code、Codex 等编码代理构建、评估和部署 ADK 代理；安装命令同时安装 agents-cli、ADK Python 包与可用编码代理中的 ADK 技能。云端部署还需 Google Cloud CLI 与 Terraform 等官方前置工具。 |
 | api_adk_rest_server | APISurface | ADK REST API Server surface | official-documentation-capability | ADK API Server 在代理部署前通过 REST API 暴露代理，供程序化测试与集成；Web 启动模式同时提供 HTTP 服务，API 路由默认注册在 /api 路径前缀下。Go 等语言可在二进制启动器中内嵌 REST API、Web UI 与其他运行模式。 |
 | env_otel_exporter_prometheus_host_port | 核心能力 | `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | official-public-docs-derived | Official settings-reference and monitoring documentation: these two variables bind the HTTP host and port used when the metrics exporter selects Prometheus. They are recorded as configuration variables only; Prometheus scrape implementation, network policy and collector deployment remain outside the ontology. The variables belong to the OpenTelemetry exporter destination group covered by the project/local settings precedence boundary. |
+| api_openai_embeddings | APISurface | OpenAI Embeddings API（文本向量化接入面） | proprietary-cloud-api-surface | Embeddings API 通过 POST /v1/embeddings 将输入文本或 token 数组转换为嵌入向量；请求指定模型、可选维度、encoding_format 与 end-user 标识，返回嵌入对象列表与用量。该接入面服务于 Embedding 模型服务，供向量检索与 File Search 使用；不暴露底层向量数据库或训练权重。 |
+| cap_openai_multi_agent_orchestration | 核心能力 | Agents SDK · 多代理编排（Handoff 与管理器模式） | open-source-sdk-documented-capability | Agents SDK 区分代理间交接与管理器式编排：Handoffs 将对话和历史交给专项代理；管理器模式由主控代理或编排结构协调多个专项代理。该能力描述多代理协作组织方式，不等同于具体模型排名或代理能力强弱。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14829,6 +14831,12 @@
 | Google Agent Development Kit (ADK) | exposes_surface | ADK REST API Server surface | ADK framework exposes the REST API server runtime surface. |
 | `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | 集成 | `OTEL_METRICS_EXPORTER`: OpenTelemetry metrics signal exporter selector | Prometheus exporter applies to the metrics signal selected by OTEL_METRICS_EXPORTER. |
 | `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | 受边界约束 | 项目与本地设置忽略 OpenTelemetry 导出变量 | Exporter destination variables are ignored in project and local settings under the documented settings-precedence boundary. |
+| class:APISurface | instance_of | OpenAI Embeddings API（文本向量化接入面） |  |
+| class:Capability | instance_of | Agents SDK · 多代理编排（Handoff 与管理器模式） |  |
+| OpenAI | offers | OpenAI Embeddings API（文本向量化接入面） |  |
+| OpenAI Embeddings API（文本向量化接入面） | 集成 | OpenAI Embedding Model Service | 接入面依赖 Embedding 模型服务生成向量 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 多代理编排（Handoff 与管理器模式） |  |
+| Agents SDK · 多代理编排（Handoff 与管理器模式） | 集成 | Agents SDK · Handoffs（代理任务委派） | 编排模式包含 Handoff 交接路径 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
