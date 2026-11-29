@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4853** 个实例、**9664** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4855** 个实例、**9671** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2387,6 +2387,7 @@
 | doc_desktop_scheduled_task_schedule_presets | 桌面本地定时任务调度预设：Hourly/Daily/Weekdays/Weekly/Manual/Custom | official-public-docs-derived | 本地任务预设包含 Hourly、Daily、Weekdays、Weekly、Manual 与 Custom；Custom 为本地时间 cron 表达式，周日记为 0 而非 7，表单拒绝快于每小时一次的表达式。Manual 不排期，仅通过 Run now 触发；会话中 Claude 可设置未来单次运行或更短间隔。 |
 | doc_vscode_attach_selection_setting_context | VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择 | official-doc-derived | VS Code 面板默认把编辑器选中文本作为上下文；Attach Selection 设置可关闭该行为（需 Claude Code v2.1.300 或更高版本）；要移除某一项选择，点击选择行数旁的 X。 |
 | doc_vscode_latex_math_panel_rendering | VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | official-doc-derived | 展示型数学公式为独立成行的 $$ … $$ 或 \[ … \] 块，或 math 语言围栏代码块；内联公式为在同一行内开闭的 $…$ 或 \(…\)；面板不把行内公式误判为块级数学。 |
+| doc_otel_enduser_tenant_resource_attributes | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | official-public-docs-derived | Official Agent SDK observability docs: inject enduser.id and tenant.id as resource attributes on each query() call so tool calls and MCP activity can be attributed to the application end user; the CLI also attaches identity attributes from the credential used by the request. This entry records the public resource-attribute attribution boundary only; identity resolution, exporter transport and internal telemetry algorithms are not expanded. |
 
 ## 安全与许可边界
 
@@ -3183,6 +3184,7 @@
 | doc_hook_prompt_based | Prompt-based Hook（type: prompt）：单轮模型评估返回 JSON 决策 | official-public-docs-derived | Prompt Hook（type: prompt）把 Hook 输入提示发给 Claude 模型做单轮评估，模型以 JSON 返回决策；与 Agent Hook 并列于命令、HTTP、MCP 工具处理器之外。默认超时 30 秒；支持的事件集合与 Agent Hook 相同，PermissionRequest 除外。 |
 | doc_hook_agent_based | Agent-based Hook（type: agent）：派生子代理多轮核查后返回 ok 决策 | official-public-docs-derived | Agent Hook（type: agent）类似 Prompt Hook，但派生一个可使用 Read、Grep、Glob 等工具的子代理检查文件或测试输出；子代理最多 50 回合后返回结构化 { ok: true/false } 决策，ok:false 按 Prompt Hook 的 continueOnBlock 阻塞处理。Agent Hook 默认超时 60 秒，无 continueOnBlock 字段，不支持 impossible 字段；行为实验性，生产流程优先命令 Hook。 |
 | setting_decision_reason | decision_reason 权限决策原因 | configuration-documentation | 权限请求自动拒绝时记录的决策原因；本会话无审批界面。 |
+| doc_sdk_canusetool_dummy_pretooluse_hook_workaround | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | official-public-docs-derived | In the Agent SDK approval callback flow, a no-op PreToolUse hook returning continue_: true is registered so the stream remains open while can_use_tool processes a tool approval request. This is a host-application streaming workaround only; it does not grant tool access, bypass approval, or change the underlying permission decision. |
 
 ## MemoryFile
 
@@ -14112,6 +14114,13 @@
 | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 集成 | VS Code / Cursor 扩展 | right-click session grouping; one group per session |
 | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 集成 | VS Code 会话列表在归档或取消归档后，方向键导航不再中断 | right-click session grouping; one group per session |
 | VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | 集成 | VS Code / Cursor 扩展 | display and inline LaTeX math detection in VS Code panel |
+| OTel end-user and tenant resource attributes for per-call tool and MCP attribution | 集成 | telemetry.resource_attributes 固定标签（网关/Desktop/登录会话） | Agent SDK observability resource-attribute anchor |
+| OTel end-user and tenant resource attributes for per-call tool and MCP attribution | 集成 | SDK 外接 MCP 工具能力 | Attribution covers tool calls and MCP activity |
+| Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 集成 | Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow | Approval and clarifying-question flow anchor |
+| Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 集成 | SDK Hooks 生命周期钩子 | SDK Hooks lifecycle capability anchor |
+| Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | 受边界约束 | ToolPermissionContext: callback context passed to Python can_use_tool permission handler | Approval callback context remains the permission boundary |
+| Capability | 归类为 | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | TBox class classification |
+| HookEvent | 归类为 | Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open | TBox class classification |
 
 ## 边界规则
 

@@ -6215,6 +6215,18 @@ cc:doc_otel_content_logging_optin_gates_truncation_boundary a cc:SecurityBoundar
     cc:rel_constrained_by cc:doc_otel_signal_exporters ;
     cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
 
+cc:doc_otel_enduser_tenant_resource_attributes a cc:Capability ;
+    rdfs:label "OTel end-user and tenant resource attributes for per-call tool and MCP attribution" ;
+    rdfs:comment "Official Agent SDK observability docs: inject enduser.id and tenant.id as resource attributes on each query() call so tool calls and MCP activity can be attributed to the application end user; the CLI also attaches identity attributes from the credential used by the request. This entry records the public resource-attribute attribution boundary only; identity resolution, exporter transport and internal telemetry algorithms are not expanded." ;
+    cc:attribute_concept "end-user and tenant resource attribution" ;
+    cc:attribute_topic "agent-sdk-observability" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Agent SDK observability resource-attribute anchor",
+        "Attribution covers tool calls and MCP activity" ;
+    cc:rel_integrates_with cc:feat_otel_resource_attributes,
+        cc:sdk_external_tools_mcp ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/observability.md" .
+
 cc:doc_otel_exporter_diagnostics_stderr a cc:Capability ;
     rdfs:label "OTel exporter diagnostics: silent default drop, CLAUDE_CODE_OTEL_DIAG_STDERR and SDK stderr callback" ;
     rdfs:comment "Official Agent SDK observability docs: unreachable or rejecting exporters fail silently by default and the agent continues while telemetry is dropped. CLAUDE_CODE_OTEL_DIAG_STDERR=1 surfaces exporter diagnostics; read them through the Python stderr callback or TypeScript stderr option. Requires Claude Code v2.1.179 or later." ;
@@ -7246,6 +7258,21 @@ cc:doc_screen_reader_transcript_announcement_labels a cc:Capability ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/accessibility" .
 
+cc:doc_sdk_canusetool_dummy_pretooluse_hook_workaround a cc:HookEvent ;
+    rdfs:label "Dummy PreToolUse hook workaround keeps the can_use_tool approval stream open" ;
+    rdfs:comment "In the Agent SDK approval callback flow, a no-op PreToolUse hook returning continue_: true is registered so the stream remains open while can_use_tool processes a tool approval request. This is a host-application streaming workaround only; it does not grant tool access, bypass approval, or change the underlying permission decision." ;
+    cc:attribute_concept "can_use_tool PreToolUse stream workaround" ;
+    cc:attribute_hook_event "PreToolUse" ;
+    cc:attribute_topic "agent-sdk-user-input" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Approval callback context remains the permission boundary" ;
+    cc:note_integrates_with "Approval and clarifying-question flow anchor",
+        "SDK Hooks lifecycle capability anchor" ;
+    cc:rel_constrained_by cc:doc_sdk_python_tool_permission_context ;
+    cc:rel_integrates_with cc:doc_sdk_user_input_page,
+        cc:sdk_cap_hooks ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
+
 cc:doc_sdk_compact_boundary_message_type a cc:AgentSDK ;
     rdfs:label "SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary" ;
     rdfs:comment "Official streaming-output documentation lists the compact boundary message as a normal non-StreamEvent loop message: TypeScript exposes SDKCompactBoundaryMessage, while Python uses a SystemMessage whose subtype is compact_boundary. It marks where conversation history was compacted, complementing the already-recorded System, Assistant, User, Stream and Result message types." ;
@@ -7686,14 +7713,6 @@ cc:doc_sdk_python_tag_session a cc:AgentSDK ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_sessions_page ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/python" .
-
-cc:doc_sdk_python_tool_permission_context a cc:PermissionBoundary ;
-    rdfs:label "ToolPermissionContext: callback context passed to Python can_use_tool permission handler" ;
-    rdfs:comment "ToolPermissionContext 传给 Python can_use_tool 权限回调，承载工具调用标识、子代理标识、阻断路径、决策原因等上下文；本条只记录公开回调上下文边界，不记录权限判定内部算法。" ;
-    cc:attribute_concept "Python SDK tool permission callback context" ;
-    cc:attribute_language "Python" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
 
 cc:doc_sdk_python_tools_preset a cc:AgentSDK ;
     rdfs:label "ToolsPreset: preset built-in tool configuration TypedDict for ClaudeAgentOptions.tools" ;
@@ -36227,6 +36246,14 @@ cc:doc_sdk_python_thinking_config_enabled a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
 
+cc:doc_sdk_python_tool_permission_context a cc:PermissionBoundary ;
+    rdfs:label "ToolPermissionContext: callback context passed to Python can_use_tool permission handler" ;
+    rdfs:comment "ToolPermissionContext 传给 Python can_use_tool 权限回调，承载工具调用标识、子代理标识、阻断路径、决策原因等上下文；本条只记录公开回调上下文边界，不记录权限判定内部算法。" ;
+    cc:attribute_concept "Python SDK tool permission callback context" ;
+    cc:attribute_language "Python" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/python.md" .
+
 cc:doc_sdk_python_tool_result_block a cc:AgentSDK ;
     rdfs:label "ToolResultBlock: tool execution result content block" ;
     rdfs:comment "ToolResultBlock 表示工具执行结果内容块；本条只记录公开结果块结构，不记录权限判定、沙箱隔离或错误恢复内部流程。" ;
@@ -36676,15 +36703,6 @@ cc:doc_sdk_typescript_stream_input_queue_callbacks a cc:AgentSDK ;
     cc:rel_integrates_with cc:agent_sdk_typescript,
         cc:doc_sdk_streaming_input_session_mode ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode" .
-
-cc:doc_sdk_user_input_page a cc:AgentSDK ;
-    rdfs:label "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow" ;
-    rdfs:comment "Official SDK user-input documentation detects when Claude needs input, handles tool approval requests through the callback flow, and responds to clarifying questions with the documented question format, TypeScript option previews and optional free-text input. The entry records this public approval-and-question boundary; the dummy-stream workaround, internal prompt rendering and host authentication internals are not expanded here." ;
-    cc:attribute_concept "documentation-surface" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "user-input.md" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
 
 cc:doc_sdk_user_message_object a cc:AgentSDK ;
     rdfs:label "SDKUserMessage: TypeScript async-generator message object passed to query()" ;
@@ -42578,6 +42596,15 @@ cc:doc_sdk_subagents_page a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/subagents.md" .
 
+cc:doc_sdk_user_input_page a cc:AgentSDK ;
+    rdfs:label "Agent SDK user input: approval-request handling, clarifying questions, option previews and free-text response flow" ;
+    rdfs:comment "Official SDK user-input documentation detects when Claude needs input, handles tool approval requests through the callback flow, and responds to clarifying questions with the documented question format, TypeScript option previews and optional free-text input. The entry records this public approval-and-question boundary; the dummy-stream workaround, internal prompt rendering and host authentication internals are not expanded here." ;
+    cc:attribute_concept "documentation-surface" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "user-input.md" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
+
 cc:doc_session_delete_data a cc:Session ;
     rdfs:label "会话 transcript 与相关状态删除命令及保留期清理边界" ;
     rdfs:comment "transcript 按保留扫描规则过期；`claude purge` 可更早删除项目 transcript 与相关状态；后台会话用 `claude rm <id>` 删除后，其 transcript 仍按既有保留规则留在磁盘。" ;
@@ -43333,30 +43360,6 @@ cc:repo_dashscope_sdk_python_github a cc:RepositoryArtifact ;
     cc:licenseStatus "open-source-sdk-apache-2.0-verify-repository" ;
     cc:source "https://github.com/dashscope/dashscope-sdk-python",
         "https://pypi.org/project/dashscope/" .
-
-cc:sdk_cap_hooks a cc:AgentSDK ;
-    rdfs:label "SDK Hooks 生命周期钩子" ;
-    rdfs:comment "应用可在代理生命周期关键节点挂载自定义代码；SDK 内 Hooks 配置与 CLI 同源" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:agent_sdk_typescript,
-        cc:doc_hook_timeout_budget,
-        cc:doc_sdk_claude_features_page,
-        cc:doc_sdk_hook_decision_priority,
-        cc:doc_sdk_hook_event_input_shared_fields,
-        cc:doc_sdk_hooks_page .
-
-cc:sdk_external_tools_mcp a cc:AgentSDK ;
-    rdfs:label "SDK 外接 MCP 工具能力" ;
-    rdfs:comment "应用经 MCP 连接外部工具与数据源；工具搜索可扩展到大量工具场景" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:doc_sdk_external_mcp_page,
-        cc:doc_sdk_mcp_tool_matcher_naming,
-        cc:mcp_protocol ;
-    cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
-        cc:doc_sdk_custom_tool_annotation_and_access_policy .
 
 cc:sdk_impl_adk_go a cc:SDKImplementation ;
     rdfs:label "ADK Go SDK (`google.golang.org/adk`)" ;
@@ -44522,6 +44525,18 @@ cc:repo_qwen25_github a cc:RepositoryArtifact ;
         "https://github.com/QwenLM/Qwen2.5",
         "https://qwenlm.github.io/blog/qwen2.5/" .
 
+cc:sdk_cap_hooks a cc:AgentSDK ;
+    rdfs:label "SDK Hooks 生命周期钩子" ;
+    rdfs:comment "应用可在代理生命周期关键节点挂载自定义代码；SDK 内 Hooks 配置与 CLI 同源" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:agent_sdk_typescript,
+        cc:doc_hook_timeout_budget,
+        cc:doc_sdk_claude_features_page,
+        cc:doc_sdk_hook_decision_priority,
+        cc:doc_sdk_hook_event_input_shared_fields,
+        cc:doc_sdk_hooks_page .
+
 cc:sdk_comparison_cli_client_managed a cc:Product ;
     rdfs:label "Agent SDK / CLI / Client SDK / Managed Agents 选型比较" ;
     rdfs:comment "官方概览按运行者、内置能力与接入方式区分 Agent SDK、CLI、Client SDK 与 Managed Agents；Agent SDK 在自有进程内运行 Claude Code 二进制；其他语言驱动同一 agent loop 可经 CLI 子进程 -p 与 JSON 输出衔接。" ;
@@ -44538,6 +44553,18 @@ cc:sdk_comparison_cli_client_managed a cc:Product ;
         cc:agent_sdk_typescript ;
     cc:rel_serves_backend_for cc:managed_agents ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
+
+cc:sdk_external_tools_mcp a cc:AgentSDK ;
+    rdfs:label "SDK 外接 MCP 工具能力" ;
+    rdfs:comment "应用经 MCP 连接外部工具与数据源；工具搜索可扩展到大量工具场景" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_connects_via "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:doc_sdk_external_mcp_page,
+        cc:doc_sdk_mcp_tool_matcher_naming,
+        cc:mcp_protocol ;
+    cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
+        cc:doc_sdk_custom_tool_annotation_and_access_policy .
 
 cc:session_script_export a cc:Session ;
     rdfs:label "脚本结构化会话接口（JSON / transcript 路径 / 事件流）" ;
@@ -46540,14 +46567,6 @@ cc:feat_gateway_store_timeout a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
-cc:feat_otel_resource_attributes a cc:Capability ;
-    rdfs:label "telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）" ;
-    rdfs:comment "Claude apps gateway 配置项，为 Claude Desktop 与 /login 会话的遥测打上固定标签。" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:ctx_session_transcript,
-        cc:doc_gateway_telemetry_forward_to_destination .
-
 cc:plugin_mod_hooks_module a cc:Capability ;
     rdfs:label "Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）" ;
     rdfs:comment "Mod 是带 JavaScript 钩子模块的插件组件；钩子函数可以绘制插件面板并添加命令，部分 Mod 内置于 Claude Code。" ;
@@ -46646,6 +46665,14 @@ cc:doc_vscode_extension_page a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/vs-code.md" .
+
+cc:feat_otel_resource_attributes a cc:Capability ;
+    rdfs:label "telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）" ;
+    rdfs:comment "Claude apps gateway 配置项，为 Claude Desktop 与 /login 会话的遥测打上固定标签。" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:ctx_session_transcript,
+        cc:doc_gateway_telemetry_forward_to_destination .
 
 cc:perm_rule_deny a cc:PermissionMode ;
     rdfs:label "Deny 权限规则（阻止调用）" ;
@@ -48840,6 +48867,7 @@ cc:HookEvent a owl:Class ;
         cc:doc_mod_tool_offer_event,
         cc:doc_mod_tool_run_event,
         cc:doc_orchestrator_spawn_hook_concurrency_timeout,
+        cc:doc_sdk_canusetool_dummy_pretooluse_hook_workaround,
         cc:doc_sdk_hook_decision_priority,
         cc:doc_sdk_hook_event_input_shared_fields,
         cc:doc_sdk_hooks_page,
@@ -50932,6 +50960,7 @@ cc:Capability a owl:Class ;
         cc:doc_orchestrator_spawn_metadata_label_policy,
         cc:doc_otel_agent_resource_metadata_filter,
         cc:doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo,
+        cc:doc_otel_enduser_tenant_resource_attributes,
         cc:doc_otel_exporter_diagnostics_stderr,
         cc:doc_otel_flush_short_lived,
         cc:doc_otel_service_name_and_resource_attributes,
