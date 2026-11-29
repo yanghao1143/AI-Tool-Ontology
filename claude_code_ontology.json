@@ -71500,6 +71500,149 @@
         "source_section": "admin-mods",
         "topic": "mod http.fetch and process.run outbound policy gap"
       }
+    },
+    {
+      "id": "cap_openai_agent_cloning",
+      "class": "Capability",
+      "label": "Agents SDK · Agent Clone（代理浅拷贝与属性覆盖）",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "clone() 的拷贝语义与共享列表范围以 Agents SDK Python 官方文档为准；账号、密钥与服务条款不记录在本体中。",
+      "summary": "Agent.clone() 基于 dataclasses.replace 浅拷贝代理并可覆盖名称、指令、模型等属性；未覆盖的工具、移交、MCP 服务器与护栏列表仍与原代理共享同一列表容器，需传入新列表才能获得独立集合。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/agents/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "copy_semantics": "shallow copy via dataclasses.replace"
+      }
+    },
+    {
+      "id": "cap_openai_tool_use_behavior",
+      "class": "Capability",
+      "label": "Agents SDK · Tool Use Behavior（工具结果回灌与停止策略）",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "工具结果处理模式与停止规则以 Agents SDK Python 官方文档为准；权限边界不在此条目中声明。",
+      "summary": "tool_use_behavior 控制工具调用结果如何回到代理循环：默认 run_llm_again 由模型再次处理工具结果，stop_on_first_tool 采用首个工具输出作为最终响应，StopAtTools 在指定工具被调用时停止，自定义 ToolsToFinalOutputFunction 可决定结束运行或继续交给模型；框架在工具调用后自动重置 tool_choice 以避免循环。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/agents/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "modes": [
+          "run_llm_again",
+          "stop_on_first_tool",
+          "StopAtTools",
+          "ToolsToFinalOutputFunction"
+        ]
+      }
+    },
+    {
+      "id": "cap_openai_prompt_templates",
+      "class": "Capability",
+      "label": "Agents SDK · Prompt Templates（平台提示词模板与动态提示）",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "模板 ID、版本、变量与动态构造时机以 Agents SDK Python 官方文档为准；模板内容与提示词参数不收录在本体中。",
+      "summary": "OpenAI 模型经由 Responses API 接入时，Agent 的 prompt 字段可引用平台提示词模板（模板 id、version 与 variables），也可通过运行时函数依据上下文动态返回模板配置；静态模板对象与动态生成函数两条路径并列。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/agents/",
+        "https://platform.openai.com/docs/api-reference/responses"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "prompt_configuration": "Responses API prompt object or dynamic prompt function"
+      }
+    },
+    {
+      "id": "session_openai_realtime_runtime_session",
+      "class": "Session",
+      "label": "Realtime Agent · RealtimeSession（实时会话运行对象）",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "实时会话事件、历史同步与工具执行范围以 Realtime Agents SDK 官方指南为准；通话凭证与 call_id 不记录在本体中。",
+      "summary": "RealtimeSession 是 RealtimeRunner 创建的长期实时会话对象：发送文本或音频输入、迭代会话事件、维护本地历史、在后台执行工具并同步护栏状态与当前代理；RealtimeAgent、RealtimeRunner 与 RealtimeModel 传输抽象围绕该会话生命周期协作。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/realtime/guide/",
+        "https://openai.github.io/openai-agents-python/agents/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "components": [
+          "RealtimeAgent",
+          "RealtimeRunner",
+          "RealtimeSession",
+          "RealtimeModel"
+        ]
+      }
+    },
+    {
+      "id": "memctx_openai_responses_compaction_session",
+      "class": "MemoryContext",
+      "label": "Agents SDK · Responses Compaction Session（历史压缩会话包装器）",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "压缩触发条件、历史恢复与压缩模式以 Agents SDK Sessions 官方文档为准；存储凭证与会话访问授权不记录在本体中。",
+      "summary": "OpenAIResponsesCompactionSession 包装底层会话后端，使用 Responses API responses.compact 压缩已存历史；可按阈值自动压缩，压缩模式 previous_response_id 依赖响应链保留的响应 ID，input 模式在响应链不可用时由当前会话项重建压缩请求；压缩失败时包装器尝试恢复原历史。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/sessions/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "compaction_modes": [
+          "previous_response_id",
+          "input",
+          "auto"
+        ]
+      }
+    },
+    {
+      "id": "memctx_openai_agents_alternative_session_backends",
+      "class": "MemoryContext",
+      "label": "Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等）",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "各后端适用场景、扩展依赖与存储信任边界以 Agents SDK Sessions 官方文档为准；数据库、缓存密钥与访问授权不记录在本体中。",
+      "summary": "除 SQLAlchemy 后端外，SDK 内置 SQLite、Async SQLite、Redis、MongoDB、Dapr state store、Advanced SQLite 与 EncryptedSession 等会话实现；EncryptedSession 是叠加在底层后端之上的加密与 TTL 包装器，另有 OpenAI Conversations API 托管历史会话实现。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/sessions/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "backends": [
+          "SQLiteSession",
+          "AsyncSQLiteSession",
+          "RedisSession",
+          "MongoDBSession",
+          "DaprSession",
+          "AdvancedSQLiteSession",
+          "EncryptedSession",
+          "OpenAIConversationsSession"
+        ]
+      }
+    },
+    {
+      "id": "cap_openai_sandbox_workspace_manifest",
+      "class": "Capability",
+      "label": "Sandbox Agent · 工作区清单、权限与隔离能力",
+      "license_status": "open-source-sdk-documented-capability",
+      "permissions": "清单声明、快照规格、工作区条目与沙箱能力范围以 Agents SDK 沙箱代理官方文档为准；宿主机秘密与本地文件访问授权不在本体中记录。",
+      "summary": "SandboxAgent 在普通代理之上附带 default_manifest、base_instructions、capabilities 与 run_as；沙箱概念模型包含 Manifest、Permissions、SnapshotSpec、Workspace entries 以及 Filesystem、Shell、Memory、Skills、Compaction 等受限能力，配合 Unix 本地与 Docker 沙箱客户端隔离工作区运行。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/agents/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents SDK",
+        "sandbox_model": [
+          "Manifest",
+          "Permissions",
+          "SnapshotSpec",
+          "Workspace entries",
+          "Capabilities"
+        ]
+      }
     }
   ],
   "relations": [
@@ -164574,6 +164717,249 @@
       "target_id": "feat_mods",
       "target_label": "Claude Mods 插件深度行为修改机制",
       "channel_or_note": "网络通道缺口属于 Mod 运行边界"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agent_cloning",
+      "target_label": "Agents SDK · Agent Clone（代理浅拷贝与属性覆盖）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_tool_use_behavior",
+      "target_label": "Agents SDK · Tool Use Behavior（工具结果回灌与停止策略）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_prompt_templates",
+      "target_label": "Agents SDK · Prompt Templates（平台提示词模板与动态提示）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "session_openai_realtime_runtime_session",
+      "target_label": "Realtime Agent · RealtimeSession（实时会话运行对象）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_responses_compaction_session",
+      "target_label": "Agents SDK · Responses Compaction Session（历史压缩会话包装器）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_agents_alternative_session_backends",
+      "target_label": "Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_sandbox_workspace_manifest",
+      "target_label": "Sandbox Agent · 工作区清单、权限与隔离能力",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agent_cloning",
+      "target_label": "Agents SDK · Agent Clone（代理浅拷贝与属性覆盖）",
+      "channel_or_note": "Agents SDK 暴露代理克隆与浅拷贝能力。"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_tool_use_behavior",
+      "target_label": "Agents SDK · Tool Use Behavior（工具结果回灌与停止策略）",
+      "channel_or_note": "Agents SDK 暴露工具结果回灌与停止策略。"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_prompt_templates",
+      "target_label": "Agents SDK · Prompt Templates（平台提示词模板与动态提示）",
+      "channel_or_note": "Agents SDK 暴露平台提示词模板与动态提示配置。"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "session_openai_realtime_runtime_session",
+      "target_label": "Realtime Agent · RealtimeSession（实时会话运行对象）",
+      "channel_or_note": "Agents SDK 暴露 RealtimeSession 实时会话运行对象。"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_responses_compaction_session",
+      "target_label": "Agents SDK · Responses Compaction Session（历史压缩会话包装器）",
+      "channel_or_note": "Agents SDK 暴露 Responses 历史压缩会话包装器。"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_agents_alternative_session_backends",
+      "target_label": "Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等）",
+      "channel_or_note": "Agents SDK 暴露其他内置会话后端实现。"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_sandbox_workspace_manifest",
+      "target_label": "Sandbox Agent · 工作区清单、权限与隔离能力",
+      "channel_or_note": "Agents SDK 暴露沙箱工作区清单与隔离能力。"
+    },
+    {
+      "source_id": "cap_openai_agent_cloning",
+      "source_label": "Agents SDK · Agent Clone（代理浅拷贝与属性覆盖）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_handoffs",
+      "target_label": "Agents SDK · Handoffs（代理任务委派）",
+      "channel_or_note": "克隆代理可继承或覆盖移交目标列表。"
+    },
+    {
+      "source_id": "cap_openai_tool_use_behavior",
+      "source_label": "Agents SDK · Tool Use Behavior（工具结果回灌与停止策略）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_function_tools",
+      "target_label": "Agents SDK · Function Tools（函数工具与 Schema 校验）",
+      "channel_or_note": "工具结果策略作用于代理注册的函数工具调用。"
+    },
+    {
+      "source_id": "cap_openai_prompt_templates",
+      "source_label": "Agents SDK · Prompt Templates（平台提示词模板与动态提示）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_openai_responses",
+      "target_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "channel_or_note": "模板提示配置经由 Responses API 提示字段接入。"
+    },
+    {
+      "source_id": "session_openai_realtime_runtime_session",
+      "source_label": "Realtime Agent · RealtimeSession（实时会话运行对象）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_realtime_agents",
+      "target_label": "Agents SDK · Realtime Agents（实时语音代理）",
+      "channel_or_note": "实时会话对象承载 RealtimeAgent 的运行循环。"
+    },
+    {
+      "source_id": "session_openai_realtime_runtime_session",
+      "source_label": "Realtime Agent · RealtimeSession（实时会话运行对象）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "proto_openai_realtime_transport",
+      "target_label": "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）",
+      "channel_or_note": "实时会话经由 Realtime 传输通道连接服务端。"
+    },
+    {
+      "source_id": "session_openai_realtime_runtime_session",
+      "source_label": "Realtime Agent · RealtimeSession（实时会话运行对象）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_realtime_approvals",
+      "target_label": "Realtime Agent · 工具审批、中断与回放跟踪",
+      "channel_or_note": "会话内工具审批、中断与回放跟踪挂接实时会话。"
+    },
+    {
+      "source_id": "memctx_openai_responses_compaction_session",
+      "source_label": "Agents SDK · Responses Compaction Session（历史压缩会话包装器）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_sessions",
+      "target_label": "Agents SDK · Sessions（会话持久记忆层）",
+      "channel_or_note": "压缩会话包装器接入 Sessions 历史记忆层。"
+    },
+    {
+      "source_id": "memctx_openai_responses_compaction_session",
+      "source_label": "Agents SDK · Responses Compaction Session（历史压缩会话包装器）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_openai_previous_response_id",
+      "target_label": "Responses API · previousResponseId（响应链续接原语）",
+      "channel_or_note": "previous_response_id 压缩模式使用响应链响应标识。"
+    },
+    {
+      "source_id": "memctx_openai_responses_compaction_session",
+      "source_label": "Agents SDK · Responses Compaction Session（历史压缩会话包装器）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "memctx_openai_agents_context",
+      "target_label": "Agents SDK · Context Management（本地运行上下文与模型可见上下文）",
+      "channel_or_note": "压缩会话与运行上下文依赖一起管理代理状态。"
+    },
+    {
+      "source_id": "memctx_openai_agents_alternative_session_backends",
+      "source_label": "Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_openai_sessions",
+      "target_label": "Agents SDK · Sessions（会话持久记忆层）",
+      "channel_or_note": "其余内置后端接入 Sessions 持久记忆层。"
+    },
+    {
+      "source_id": "memctx_openai_agents_alternative_session_backends",
+      "source_label": "Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "memctx_openai_agents_sqlalchemy_session",
+      "target_label": "Agents SDK · SQLAlchemy Session（关系数据库持久会话后端）",
+      "channel_or_note": "其他后端与 SQLAlchemy 会话后端并列作为会话存储实现。"
+    },
+    {
+      "source_id": "cap_openai_sandbox_workspace_manifest",
+      "source_label": "Sandbox Agent · 工作区清单、权限与隔离能力",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "product_openai_sandbox_agents",
+      "target_label": "OpenAI Agents SDK · Sandbox Agents",
+      "channel_or_note": "清单与隔离能力由 Sandbox Agents 产品形态承载。"
+    },
+    {
+      "source_id": "cap_openai_sandbox_workspace_manifest",
+      "source_label": "Sandbox Agent · 工作区清单、权限与隔离能力",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "沙箱工作区能力受权限与沙箱边界约束。"
     }
   ],
   "boundaries": [

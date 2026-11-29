@@ -34978,6 +34978,17 @@ cc:cap_gemini_token_caching a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/token-caching.html" .
 
+cc:cap_openai_agent_cloning a cc:Capability ;
+    rdfs:label "Agents SDK · Agent Clone（代理浅拷贝与属性覆盖）" ;
+    rdfs:comment "Agent.clone() 基于 dataclasses.replace 浅拷贝代理并可覆盖名称、指令、模型等属性；未覆盖的工具、移交、MCP 服务器与护栏列表仍与原代理共享同一列表容器，需传入新列表才能获得独立集合。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_copy_semantics "shallow copy via dataclasses.replace" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "克隆代理可继承或覆盖移交目标列表。" ;
+    cc:rel_integrates_with cc:cap_openai_handoffs ;
+    cc:source "https://openai.github.io/openai-agents-python/agents/" .
+
 cc:cap_openai_agents_as_tools a cc:Capability ;
     rdfs:label "Agents SDK · Agents as Tools（代理作为可调用工具）" ;
     rdfs:comment "除完整 Handoff 外，SDK 可把另一个代理暴露为普通可调用工具，在不接管整段对话与历史的情况下被主代理调用；该模式与 Function Tool 工具目录及多代理编排衔接。" ;
@@ -35128,16 +35139,41 @@ cc:cap_openai_multi_agent_orchestration a cc:Capability ;
     cc:rel_integrates_with cc:cap_openai_handoffs ;
     cc:source "https://openai.github.io/openai-agents-python/" .
 
-cc:cap_openai_realtime_approvals a cc:Capability ;
-    rdfs:label "Realtime Agent · 工具审批、中断与回放跟踪" ;
-    rdfs:comment "Realtime 代理运行内的工具审批流程，并记录中断事件与回放跟踪；与实时会话生命周期、移交和护栏并列管理。" ;
+cc:cap_openai_prompt_templates a cc:Capability ;
+    rdfs:label "Agents SDK · Prompt Templates（平台提示词模板与动态提示）" ;
+    rdfs:comment "OpenAI 模型经由 Responses API 接入时，Agent 的 prompt 字段可引用平台提示词模板（模板 id、version 与 variables），也可通过运行时函数依据上下文动态返回模板配置；静态模板对象与动态生成函数两条路径并列。" ;
     cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_prompt_configuration "Responses API prompt object or dynamic prompt function" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:note_integrates_with "审批与中断跟踪挂接 Realtime Agents 运行。" ;
-    cc:rel_integrates_with cc:cap_openai_realtime_agents ;
-    cc:source "https://openai.github.io/openai-agents-python/",
-        "https://openai.github.io/openai-agents-python/realtime/guide/" .
+    cc:note_integrates_with "模板提示配置经由 Responses API 提示字段接入。" ;
+    cc:rel_integrates_with cc:api_openai_responses ;
+    cc:source "https://openai.github.io/openai-agents-python/agents/",
+        "https://platform.openai.com/docs/api-reference/responses" .
+
+cc:cap_openai_sandbox_workspace_manifest a cc:Capability ;
+    rdfs:label "Sandbox Agent · 工作区清单、权限与隔离能力" ;
+    rdfs:comment "SandboxAgent 在普通代理之上附带 default_manifest、base_instructions、capabilities 与 run_as；沙箱概念模型包含 Manifest、Permissions、SnapshotSpec、Workspace entries 以及 Filesystem、Shell、Memory、Skills、Compaction 等受限能力，配合 Unix 本地与 Docker 沙箱客户端隔离工作区运行。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:attribute_sandbox_model "['Manifest', 'Permissions', 'SnapshotSpec', 'Workspace entries', 'Capabilities']" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_constrained_by "沙箱工作区能力受权限与沙箱边界约束。" ;
+    cc:note_integrates_with "清单与隔离能力由 Sandbox Agents 产品形态承载。" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:product_openai_sandbox_agents ;
+    cc:source "https://openai.github.io/openai-agents-python/agents/" .
+
+cc:cap_openai_tool_use_behavior a cc:Capability ;
+    rdfs:label "Agents SDK · Tool Use Behavior（工具结果回灌与停止策略）" ;
+    rdfs:comment "tool_use_behavior 控制工具调用结果如何回到代理循环：默认 run_llm_again 由模型再次处理工具结果，stop_on_first_tool 采用首个工具输出作为最终响应，StopAtTools 在指定工具被调用时停止，自定义 ToolsToFinalOutputFunction 可决定结束运行或继续交给模型；框架在工具调用后自动重置 tool_choice 以避免循环。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_modes "['run_llm_again', 'stop_on_first_tool', 'StopAtTools', 'ToolsToFinalOutputFunction']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "工具结果策略作用于代理注册的函数工具调用。" ;
+    cc:rel_integrates_with cc:cap_openai_function_tools ;
+    cc:source "https://openai.github.io/openai-agents-python/agents/" .
 
 cc:cap_openai_tracing a cc:Capability ;
     rdfs:label "Agents SDK · Tracing（内置追踪与可观测性）" ;
@@ -41508,26 +41544,33 @@ cc:mem_toggle_scope a cc:MemoryFile ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_auto_memory .
 
-cc:memctx_openai_agents_context a cc:MemoryContext ;
-    rdfs:label "Agents SDK · Context Management（本地运行上下文与模型可见上下文）" ;
-    rdfs:comment "Context Management 区分两类上下文：代理代码在工具函数、移交回调与生命周期钩子中使用的本地运行上下文，以及模型生成响应时可见的上下文；本地代码上下文由 RunContextWrapper 的 context 属性承载。" ;
-    cc:attribute_belongs_to "OpenAI Agents SDK" ;
-    cc:attribute_framework "OpenAI Agents SDK" ;
-    cc:attribute_local_context_type "RunContextWrapper.context" ;
-    cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/context/" .
-
-cc:memctx_openai_agents_sqlalchemy_session a cc:MemoryContext ;
-    rdfs:label "Agents SDK · SQLAlchemy Session（关系数据库持久会话后端）" ;
-    rdfs:comment "SQLAlchemy 持久会话后端（SQLAlchemySession）为 Agents SDK Sessions 提供基于关系数据库的历史与记忆存储，与会话恢复、历史检索与合并控制配合使用。" ;
-    cc:attribute_backend "SQLAlchemy" ;
+cc:memctx_openai_agents_alternative_session_backends a cc:MemoryContext ;
+    rdfs:label "Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等）" ;
+    rdfs:comment "除 SQLAlchemy 后端外，SDK 内置 SQLite、Async SQLite、Redis、MongoDB、Dapr state store、Advanced SQLite 与 EncryptedSession 等会话实现；EncryptedSession 是叠加在底层后端之上的加密与 TTL 包装器，另有 OpenAI Conversations API 托管历史会话实现。" ;
+    cc:attribute_backends "['SQLiteSession', 'AsyncSQLiteSession', 'RedisSession', 'MongoDBSession', 'DaprSession', 'AdvancedSQLiteSession', 'EncryptedSession', 'OpenAIConversationsSession']" ;
     cc:attribute_belongs_to "OpenAI Agents SDK" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:note_integrates_with "SQLAlchemy 后端接入 Sessions 持久记忆层。" ;
-    cc:rel_integrates_with cc:cap_openai_sessions ;
-    cc:source "https://openai.github.io/openai-agents-python/ref/extensions/handoff_filters/",
-        "https://openai.github.io/openai-agents-python/sessions/" .
+    cc:note_integrates_with "其他后端与 SQLAlchemy 会话后端并列作为会话存储实现。",
+        "其余内置后端接入 Sessions 持久记忆层。" ;
+    cc:rel_integrates_with cc:cap_openai_sessions,
+        cc:memctx_openai_agents_sqlalchemy_session ;
+    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
+
+cc:memctx_openai_responses_compaction_session a cc:MemoryContext ;
+    rdfs:label "Agents SDK · Responses Compaction Session（历史压缩会话包装器）" ;
+    rdfs:comment "OpenAIResponsesCompactionSession 包装底层会话后端，使用 Responses API responses.compact 压缩已存历史；可按阈值自动压缩，压缩模式 previous_response_id 依赖响应链保留的响应 ID，input 模式在响应链不可用时由当前会话项重建压缩请求；压缩失败时包装器尝试恢复原历史。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_compaction_modes "['previous_response_id', 'input', 'auto']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "previous_response_id 压缩模式使用响应链响应标识。",
+        "压缩会话与运行上下文依赖一起管理代理状态。",
+        "压缩会话包装器接入 Sessions 历史记忆层。" ;
+    cc:rel_integrates_with cc:cap_openai_sessions,
+        cc:memctx_openai_agents_context,
+        cc:session_openai_previous_response_id ;
+    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
 cc:model_aws_bedrock_nova a cc:ModelService ;
     rdfs:label "Amazon Bedrock / Nova Model Service" ;
@@ -42297,16 +42340,6 @@ cc:product_openai_custom_gpts a cc:Product ;
     cc:rel_integrates_with cc:product_chatgpt_app ;
     cc:source "https://help.openai.com/articles/8554407-gpts-in-chatgpt" .
 
-cc:product_openai_sandbox_agents a cc:Product ;
-    rdfs:label "OpenAI Agents SDK · Sandbox Agents" ;
-    rdfs:comment "Sandbox Agents 在真实隔离工作区中运行专项代理；支持清单定义的文件、沙箱客户端选择与可恢复的沙箱会话，区别于在宿主进程内运行的普通 Agent。" ;
-    cc:attribute_belongs_to "OpenAI Agents SDK" ;
-    cc:attribute_capabilities "['isolated workspace', 'manifest files', 'resumable sandbox session']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
-    cc:source "https://openai.github.io/openai-agents-python/",
-        "https://openai.github.io/openai-agents-python/llms.txt" .
-
 cc:proto_a2a a cc:Protocol ;
     rdfs:label "Agent2Agent (A2A) Protocol" ;
     rdfs:comment "Agent2Agent 代理间通信协议参考条目；用于区分代理间任务通道与 MCP 工具上下文通道。" ;
@@ -43034,6 +43067,22 @@ cc:session_openai_assistants_run a cc:Session ;
     cc:note_integrates_with "Run 在 Thread 上执行" ;
     cc:rel_integrates_with cc:session_openai_assistants_thread ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/8550641-assistants-api-v2-faq" .
+
+cc:session_openai_realtime_runtime_session a cc:Session ;
+    rdfs:label "Realtime Agent · RealtimeSession（实时会话运行对象）" ;
+    rdfs:comment "RealtimeSession 是 RealtimeRunner 创建的长期实时会话对象：发送文本或音频输入、迭代会话事件、维护本地历史、在后台执行工具并同步护栏状态与当前代理；RealtimeAgent、RealtimeRunner 与 RealtimeModel 传输抽象围绕该会话生命周期协作。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_components "['RealtimeAgent', 'RealtimeRunner', 'RealtimeSession', 'RealtimeModel']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "会话内工具审批、中断与回放跟踪挂接实时会话。",
+        "实时会话对象承载 RealtimeAgent 的运行循环。",
+        "实时会话经由 Realtime 传输通道连接服务端。" ;
+    cc:rel_integrates_with cc:cap_openai_realtime_agents,
+        cc:cap_openai_realtime_approvals,
+        cc:proto_openai_realtime_transport ;
+    cc:source "https://openai.github.io/openai-agents-python/agents/",
+        "https://openai.github.io/openai-agents-python/realtime/guide/" .
 
 cc:session_picker_worktree_project_scope a cc:Session ;
     rdfs:label "会话选择器工作树、全项目范围展开与分支过滤快捷键" ;
@@ -44110,29 +44159,6 @@ cc:api_openai_realtime a cc:APISurface ;
     cc:source "http://www.shturl.cc/55b27f13313ade064c6d33d49e3f8419",
         "http://www.shturl.cc/d7b993a44604b93600eb4793e30cb43e" .
 
-cc:api_openai_responses a cc:APISurface ;
-    rdfs:label "OpenAI Responses API（响应与代理工具调用接入面）" ;
-    rdfs:comment "Responses API 是面向代理、工具调用与服务端响应编排的 REST 接入面：以输入项/输出项组织请求与结果，可通过 conversationId 复用服务端对话资源，或通过 previousResponseId 沿响应链续接；函数工具、内置工具与结构化输出在该接入面下编排。Responses 与 Chat Completions 是分开建模的请求格式；API 格式兼容不等于同服务条款、同许可证或官方认证。" ;
-    cc:attribute_endpoint "/v1/responses" ;
-    cc:licenseStatus "proprietary-cloud-api-surface" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "Responses API 使用 Responses 请求格式",
-        "Responses API 可挂接服务端 conversationId 对话资源",
-        "Responses API 可沿 previousResponseId 续接响应链",
-        "Responses API 支持 Strict JSON Schema 结构化输出",
-        "Responses API 编排函数工具与 Tool Calling" ;
-    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
-    cc:rel_exposes cc:tool_openai_tool_search ;
-    cc:rel_integrates_with cc:cap_openai_function_calling,
-        cc:cap_openai_structured_outputs,
-        cc:proto_openai_responses,
-        cc:session_openai_conversation_id,
-        cc:session_openai_previous_response_id ;
-    cc:source "https://github.com/openai/openai-openapi",
-        "https://openai.github.io/openai-agents-python/",
-        "https://platform.openai.com/docs/api-reference/responses" .
-
 cc:api_qwen_audio_realtime_websocket a cc:APISurface ;
     rdfs:label "Qwen-Audio Realtime WebSocket API (DashScope / Model Studio)" ;
     rdfs:comment "Qwen-Audio Realtime API 基于 WebSocket 收发 JSON 事件，支持音频输入、文本输入、语音活动检测（server_vad / smart_turn / push-to-talk）与流式音频、文本输出；覆盖 ASR 流式转写、实时语音对话及工具调用事件。" ;
@@ -44172,23 +44198,16 @@ cc:bp_context_all a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_compaction_reinject .
 
-cc:cap_openai_realtime_agents a cc:Capability ;
-    rdfs:label "Agents SDK · Realtime Agents（实时语音代理）" ;
-    rdfs:comment "Agents SDK Realtime 能力基于实时模型构建语音代理，提供自动中断检测、上下文管理、护栏与会话移交（realtime handoff）；RealtimeAgent 配合 RealtimeRunner 与 RealtimeSession 运行。" ;
+cc:cap_openai_realtime_approvals a cc:Capability ;
+    rdfs:label "Realtime Agent · 工具审批、中断与回放跟踪" ;
+    rdfs:comment "Realtime 代理运行内的工具审批流程，并记录中断事件与回放跟踪；与实时会话生命周期、移交和护栏并列管理。" ;
     cc:attribute_belongs_to "OpenAI Agents SDK" ;
     cc:attribute_region "international" ;
-    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:proto_openai_realtime_transport ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "审批与中断跟踪挂接 Realtime Agents 运行。" ;
+    cc:rel_integrates_with cc:cap_openai_realtime_agents ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/realtime/guide/" .
-
-cc:cap_openai_sessions a cc:Session ;
-    rdfs:label "Agents SDK · Sessions（会话持久记忆层）" ;
-    rdfs:comment "Sessions 是代理循环内维护工作上下文的持久记忆层，跨轮次保存历史与记忆控制；与 RunState、RunResult 配合避免重复追加同一消息。" ;
-    cc:attribute_framework "OpenAI Agents SDK" ;
-    cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
 cc:cap_openai_vector_stores a cc:Capability ;
     rdfs:label "OpenAI Vector Stores（托管向量知识库与文件分块检索能力）" ;
@@ -45766,6 +45785,27 @@ cc:mem_topic_file a cc:MemoryFile ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_auto_memory .
 
+cc:memctx_openai_agents_context a cc:MemoryContext ;
+    rdfs:label "Agents SDK · Context Management（本地运行上下文与模型可见上下文）" ;
+    rdfs:comment "Context Management 区分两类上下文：代理代码在工具函数、移交回调与生命周期钩子中使用的本地运行上下文，以及模型生成响应时可见的上下文；本地代码上下文由 RunContextWrapper 的 context 属性承载。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:attribute_local_context_type "RunContextWrapper.context" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/context/" .
+
+cc:memctx_openai_agents_sqlalchemy_session a cc:MemoryContext ;
+    rdfs:label "Agents SDK · SQLAlchemy Session（关系数据库持久会话后端）" ;
+    rdfs:comment "SQLAlchemy 持久会话后端（SQLAlchemySession）为 Agents SDK Sessions 提供基于关系数据库的历史与记忆存储，与会话恢复、历史检索与合并控制配合使用。" ;
+    cc:attribute_backend "SQLAlchemy" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "SQLAlchemy 后端接入 Sessions 持久记忆层。" ;
+    cc:rel_integrates_with cc:cap_openai_sessions ;
+    cc:source "https://openai.github.io/openai-agents-python/ref/extensions/handoff_filters/",
+        "https://openai.github.io/openai-agents-python/sessions/" .
+
 cc:mod_test_kit_no_session_network a cc:Capability ;
     rdfs:label "Mod test kit: fire events and stub answers with no session, sign-in, or network" ;
     rdfs:comment "Official Mod test documentation: claude plugin test loads the mod, sends events through hooks and checks behavior; tests import claude-code/testing, use *.test.ts files, and the command exits 1 on failure for CI. No live session, login, or network connection is required." ;
@@ -45970,15 +46010,15 @@ cc:product_openai_cli a cc:Product ;
         "https://github.com/openai/openai-cli/blob/main/docs/cli-reference.md",
         "https://platform.openai.com/docs/introduction" .
 
-cc:proto_openai_realtime_transport a cc:Protocol ;
-    rdfs:label "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）" ;
-    rdfs:comment "Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。" ;
-    cc:attribute_boundary "Browser WebRTC is outside the Python Agents SDK transport scope." ;
+cc:product_openai_sandbox_agents a cc:Product ;
+    rdfs:label "OpenAI Agents SDK · Sandbox Agents" ;
+    rdfs:comment "Sandbox Agents 在真实隔离工作区中运行专项代理；支持清单定义的文件、沙箱客户端选择与可恢复的沙箱会话，区别于在宿主进程内运行的普通 Agent。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_capabilities "['isolated workspace', 'manifest files', 'resumable sandbox session']" ;
     cc:attribute_region "international" ;
-    cc:attribute_transport "['server-side WebSocket', 'SIP attach']" ;
-    cc:licenseStatus "proprietary-cloud-api-surface" ;
-    cc:source "https://openai.github.io/openai-agents-python/realtime/guide/",
-        "https://openai.github.io/openai-agents-python/realtime/transport/" .
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/llms.txt" .
 
 cc:repo_agentscope_github a cc:RepositoryArtifact ;
     rdfs:label "agentscope-ai/agentscope Official GitHub Repository" ;
@@ -46151,15 +46191,6 @@ cc:session_openai_conversation_id a cc:Session ;
     rdfs:label "Responses API · conversationId（服务端对话资源）" ;
     rdfs:comment "conversationId 是 OpenAI 托管的服务端对话状态标识，可跨 worker 或服务共享；与 previousResponseId 互斥，适合需要命名对话资源、跨系统复用的场景；客户端管理历史时不应与 session 层重复叠加。" ;
     cc:attribute_exclusive_with "previousResponseId" ;
-    cc:attribute_state_owner "OpenAI server-side" ;
-    cc:licenseStatus "proprietary-cloud-api-session-primitive" ;
-    cc:source "https://openai.github.io/openai-agents-python/",
-        "https://openai.github.io/openai-agents-python/sessions/" .
-
-cc:session_openai_previous_response_id a cc:Session ;
-    rdfs:label "Responses API · previousResponseId（响应链续接原语）" ;
-    rdfs:comment "previousResponseId 是 Responses API 最简的服务端续接原语：下一回合只传新用户输入与上一响应 ID，无需创建完整对话资源；与 conversationId 互斥。" ;
-    cc:attribute_exclusive_with "conversationId" ;
     cc:attribute_state_owner "OpenAI server-side" ;
     cc:licenseStatus "proprietary-cloud-api-session-primitive" ;
     cc:source "https://openai.github.io/openai-agents-python/",
@@ -46499,12 +46530,39 @@ cc:api_model_studio_anthropic_compat a cc:APISurface ;
     cc:source "https://help.aliyun.com/en/model-studio/what-is-model-studio",
         "https://help.aliyun.com/zh/model-studio/what-is-model-studio" .
 
-cc:cap_openai_function_tools a cc:Tool ;
-    rdfs:label "Agents SDK · Function Tools（函数工具与 Schema 校验）" ;
-    rdfs:comment "Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。" ;
-    cc:attribute_framework "OpenAI Agents SDK" ;
-    cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/tools/" .
+cc:api_openai_responses a cc:APISurface ;
+    rdfs:label "OpenAI Responses API（响应与代理工具调用接入面）" ;
+    rdfs:comment "Responses API 是面向代理、工具调用与服务端响应编排的 REST 接入面：以输入项/输出项组织请求与结果，可通过 conversationId 复用服务端对话资源，或通过 previousResponseId 沿响应链续接；函数工具、内置工具与结构化输出在该接入面下编排。Responses 与 Chat Completions 是分开建模的请求格式；API 格式兼容不等于同服务条款、同许可证或官方认证。" ;
+    cc:attribute_endpoint "/v1/responses" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "Responses API 使用 Responses 请求格式",
+        "Responses API 可挂接服务端 conversationId 对话资源",
+        "Responses API 可沿 previousResponseId 续接响应链",
+        "Responses API 支持 Strict JSON Schema 结构化输出",
+        "Responses API 编排函数工具与 Tool Calling" ;
+    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
+    cc:rel_exposes cc:tool_openai_tool_search ;
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:cap_openai_structured_outputs,
+        cc:proto_openai_responses,
+        cc:session_openai_conversation_id,
+        cc:session_openai_previous_response_id ;
+    cc:source "https://github.com/openai/openai-openapi",
+        "https://openai.github.io/openai-agents-python/",
+        "https://platform.openai.com/docs/api-reference/responses" .
+
+cc:cap_openai_realtime_agents a cc:Capability ;
+    rdfs:label "Agents SDK · Realtime Agents（实时语音代理）" ;
+    rdfs:comment "Agents SDK Realtime 能力基于实时模型构建语音代理，提供自动中断检测、上下文管理、护栏与会话移交（realtime handoff）；RealtimeAgent 配合 RealtimeRunner 与 RealtimeSession 运行。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:proto_openai_realtime_transport ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/realtime/guide/" .
 
 cc:checkpoint_version_control_boundary a cc:SecurityBoundary ;
     rdfs:label "检查点是会话级恢复，不替代 Git 版本控制" ;
@@ -47268,14 +47326,21 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:note_exposes "",
         "Agents SDK 对外提供模型工具调用能力",
         "Agents SDK 暴露 REPL 交互式演示循环",
+        "Agents SDK 暴露 RealtimeSession 实时会话运行对象。",
+        "Agents SDK 暴露 Responses 历史压缩会话包装器。",
         "Agents SDK 暴露 Runner 作为代理运行编排器。",
         "Agents SDK 暴露 Runner 执行编排能力。",
         "Agents SDK 暴露 SDK 级默认配置",
         "Agents SDK 暴露 SQLAlchemy 持久会话后端。",
         "Agents SDK 暴露 Token 用量与成本计量",
+        "Agents SDK 暴露代理克隆与浅拷贝能力。",
+        "Agents SDK 暴露其他内置会话后端实现。",
         "Agents SDK 暴露实时代理工具审批与中断跟踪。",
+        "Agents SDK 暴露工具结果回灌与停止策略。",
+        "Agents SDK 暴露平台提示词模板与动态提示配置。",
         "Agents SDK 暴露提供方无关的确定性测试工具集",
         "Agents SDK 暴露本地运行上下文与模型可见上下文管理",
+        "Agents SDK 暴露沙箱工作区清单与隔离能力。",
         "Agents SDK 暴露生命周期回调钩子。",
         "Agents SDK 暴露移交上下文过滤器扩展。",
         "Agents SDK 暴露运行可视化能力。",
@@ -47297,6 +47362,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:repo_openai_agents_python,
         cc:repo_openai_cookbook ;
     cc:rel_exposes cc:agent_sdk_openai_runner,
+        cc:cap_openai_agent_cloning,
         cc:cap_openai_agents_as_tools,
         cc:cap_openai_agents_configuration,
         cc:cap_openai_agents_handoff_filters,
@@ -47315,13 +47381,19 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:cap_openai_handoffs,
         cc:cap_openai_human_in_loop,
         cc:cap_openai_multi_agent_orchestration,
+        cc:cap_openai_prompt_templates,
         cc:cap_openai_realtime_agents,
         cc:cap_openai_realtime_approvals,
+        cc:cap_openai_sandbox_workspace_manifest,
         cc:cap_openai_sessions,
+        cc:cap_openai_tool_use_behavior,
         cc:cap_openai_tracing,
         cc:cap_openai_voice_pipeline,
+        cc:memctx_openai_agents_alternative_session_backends,
         cc:memctx_openai_agents_context,
         cc:memctx_openai_agents_sqlalchemy_session,
+        cc:memctx_openai_responses_compaction_session,
+        cc:session_openai_realtime_runtime_session,
         cc:tool_openai_code_interpreter,
         cc:tool_openai_computer_use,
         cc:tool_openai_file_search,
@@ -47363,6 +47435,16 @@ cc:project_directory_layout a cc:IntegrationArtifact ;
     cc:attribute_transcript_dir "~/.claude/projects/<project>/<session-id>.jsonl" ;
     cc:licenseStatus "local-runtime-storage-layout" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:proto_openai_realtime_transport a cc:Protocol ;
+    rdfs:label "Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界）" ;
+    rdfs:comment "Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。" ;
+    cc:attribute_boundary "Browser WebRTC is outside the Python Agents SDK transport scope." ;
+    cc:attribute_region "international" ;
+    cc:attribute_transport "['server-side WebSocket', 'SIP attach']" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:source "https://openai.github.io/openai-agents-python/realtime/guide/",
+        "https://openai.github.io/openai-agents-python/realtime/transport/" .
 
 cc:repo_claude_code a cc:RepositoryArtifact ;
     rdfs:label "anthropics/claude-code public repository" ;
@@ -47492,6 +47574,15 @@ cc:sdk_openai_typescript a cc:ClientSDK ;
     cc:rel_depends_on cc:model_openai_gpt_codex ;
     cc:rel_documented_by cc:repo_openai_node ;
     cc:source "https://www.npmjs.com/package/openai" .
+
+cc:session_openai_previous_response_id a cc:Session ;
+    rdfs:label "Responses API · previousResponseId（响应链续接原语）" ;
+    rdfs:comment "previousResponseId 是 Responses API 最简的服务端续接原语：下一回合只传新用户输入与上一响应 ID，无需创建完整对话资源；与 conversationId 互斥。" ;
+    cc:attribute_exclusive_with "conversationId" ;
+    cc:attribute_state_owner "OpenAI server-side" ;
+    cc:licenseStatus "proprietary-cloud-api-session-primitive" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/sessions/" .
 
 cc:session_purge a cc:Session ;
     rdfs:label "会话清理：claude purge / claude rm" ;
@@ -47720,12 +47811,19 @@ cc:boundary_openai_api_data_policy a cc:SecurityBoundary ;
     cc:source "https://help.openai.com/en/articles/10306912-sharing-feedback-evaluation-and-fine-tuning-data-and-api-inputs-and-outputs-with-openai",
         "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" .
 
-cc:cap_openai_handoffs a cc:Capability ;
-    rdfs:label "Agents SDK · Handoffs（代理任务委派）" ;
-    rdfs:comment "Handoffs 让一个代理把对话与历史交给专项代理接管；支持意图分类、参数传递与返回值，是多代理协调的基础模式。" ;
+cc:cap_openai_function_tools a cc:Tool ;
+    rdfs:label "Agents SDK · Function Tools（函数工具与 Schema 校验）" ;
+    rdfs:comment "Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。" ;
     cc:attribute_framework "OpenAI Agents SDK" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/handoffs/" .
+    cc:source "https://openai.github.io/openai-agents-python/tools/" .
+
+cc:cap_openai_sessions a cc:Session ;
+    rdfs:label "Agents SDK · Sessions（会话持久记忆层）" ;
+    rdfs:comment "Sessions 是代理循环内维护工作上下文的持久记忆层，跨轮次保存历史与记忆控制；与 RunState、RunResult 配合避免重复追加同一消息。" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
 cc:cap_openai_structured_outputs a cc:Capability ;
     rdfs:label "OpenAI Structured Outputs（严格 JSON Schema 约束输出能力）" ;
@@ -48447,6 +48545,13 @@ cc:cap_openai_function_calling a cc:Capability ;
     cc:attribute_mechanism "JSON Schema function tools" ;
     cc:licenseStatus "proprietary-cloud-model-capability" ;
     cc:source "https://platform.openai.com/docs/guides/function-calling" .
+
+cc:cap_openai_handoffs a cc:Capability ;
+    rdfs:label "Agents SDK · Handoffs（代理任务委派）" ;
+    rdfs:comment "Handoffs 让一个代理把对话与历史交给专项代理接管；支持意图分类、参数传递与返回值，是多代理协调的基础模式。" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/handoffs/" .
 
 cc:doc_agent_view_shell_dispatch a cc:Capability ;
     rdfs:label "从 Shell 派发代理会话（Dispatch from shell）" ;
@@ -49638,23 +49743,6 @@ cc:tool_plan_worktree a cc:Capability ;
     rdfs:comment "EnterPlanMode/ExitPlanMode 先设计后编码；EnterWorktree/ExitWorktree 创建隔离 git worktree。" ;
     cc:licenseStatus "built-in-tool" .
 
-cc:MemoryContext a owl:Class ;
-    rdfs:label "MemoryContext" ;
-    cc:rel_instance_of cc:context_adk_memory,
-        cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
-        cc:doc_context_compaction_reread_up_to_five_files_after_summary,
-        cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
-        cc:doc_context_window_compaction_survivors,
-        cc:doc_large_codebase_layered_claude_md,
-        cc:doc_memory_files_context_not_enforced_config,
-        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
-        cc:doc_team_teammate_independent_context_window,
-        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
-        cc:fix_memory_dir_outside_block_reads,
-        cc:memctx_openai_agents_context,
-        cc:memctx_openai_agents_sqlalchemy_session,
-        cc:skill_content_lifecycle_message_persists_permission_clears .
-
 cc:chan_channels a cc:Product ;
     rdfs:label "Channels 事件接入通道" ;
     rdfs:comment "Telegram/Discord/iMessage/Webhook 等外部事件推入会话" ;
@@ -49866,6 +49954,25 @@ cc:tool_notebook_edit a cc:Tool ;
     cc:licenseStatus "built-in-tool" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_file_edit .
+
+cc:MemoryContext a owl:Class ;
+    rdfs:label "MemoryContext" ;
+    cc:rel_instance_of cc:context_adk_memory,
+        cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
+        cc:doc_context_compaction_reread_up_to_five_files_after_summary,
+        cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
+        cc:doc_context_window_compaction_survivors,
+        cc:doc_large_codebase_layered_claude_md,
+        cc:doc_memory_files_context_not_enforced_config,
+        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
+        cc:doc_team_teammate_independent_context_window,
+        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
+        cc:fix_memory_dir_outside_block_reads,
+        cc:memctx_openai_agents_alternative_session_backends,
+        cc:memctx_openai_agents_context,
+        cc:memctx_openai_agents_sqlalchemy_session,
+        cc:memctx_openai_responses_compaction_session,
+        cc:skill_content_lifecycle_message_persists_permission_clears .
 
 cc:doc_mcp_oauth_preconfigured_client a cc:Capability ;
     rdfs:label "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)" ;
@@ -53593,6 +53700,7 @@ cc:Session a owl:Class ;
         cc:session_openai_assistants_thread,
         cc:session_openai_conversation_id,
         cc:session_openai_previous_response_id,
+        cc:session_openai_realtime_runtime_session,
         cc:session_perm_resume,
         cc:session_picker,
         cc:session_picker_worktree_project_scope,
@@ -54069,6 +54177,7 @@ cc:Capability a owl:Class ;
         cc:cap_multi_file_editing,
         cc:cap_narrow_list_row_ellipsis_wrap,
         cc:cap_nonstreaming_timeout_retries,
+        cc:cap_openai_agent_cloning,
         cc:cap_openai_agents_as_tools,
         cc:cap_openai_agents_configuration,
         cc:cap_openai_agents_handoff_filters,
@@ -54086,9 +54195,12 @@ cc:Capability a owl:Class ;
         cc:cap_openai_handoffs,
         cc:cap_openai_human_in_loop,
         cc:cap_openai_multi_agent_orchestration,
+        cc:cap_openai_prompt_templates,
         cc:cap_openai_realtime_agents,
         cc:cap_openai_realtime_approvals,
+        cc:cap_openai_sandbox_workspace_manifest,
         cc:cap_openai_structured_outputs,
+        cc:cap_openai_tool_use_behavior,
         cc:cap_openai_tracing,
         cc:cap_openai_vector_stores,
         cc:cap_openai_voice_pipeline,

@@ -5131,6 +5131,13 @@
 | doc_mod_guard_filtered_prompt_skill_session_hooks | HookEvent | Guard 跳过的用户 Mod 提示、技能、归因与会话钩子事件组（guard-filtered prompt, skill, attribution and session hook events） | official-doc-derived | 官方 Mod 组织管理文档：sec-default@builtin guard 加载时，用户安装 Mod 注册在 prompt.compose、prompt.section、prompt.context、prompt.attachment、skill.prompt、attribution.text、session.compact、settings.read 以及 session.append（door=attachment/hook-context/compaction）行上的钩子不会运行；v2.1.299 及以后 /plugin 的 Errors 标签页逐条列出这些被跳过的钩子。只有计入组织自有的 Mod 才能运行这些钩子；把 guard 从 prependPlugins 移除会恢复这些钩子，同时失去全部 guard 防护。classic.<Event> 设置钩子事件已单独建模；本条只归集其余被过滤事件与边界，不建模内部会话行存储或队列实现。 |
 | doc_mod_direct_api_call_approval_skip_and_guard_precedence | PermissionBoundary | Mod 直连 API 调用的审批跳过范围与 Guard 优先级（direct Mod API call approval skip and guard precedence） | official-doc-derived | 官方 Mod 组织管理文档：Mod 自身发出的 $.fs 与 $.process 调用可以越过权限规则和 PreToolUse 钩子；$.tool.call 与 $.mcp.call 可以越过权限规则、权限提示、钩子 ask 以及自动模式分类器。guard 加载时，deny 规则拒绝的调用仍被拒绝，ask 规则仍触发提示，PreToolUse 钩子阻断的调用仍被阻断；若调用被 Mod 改写，托管 PreToolUse 钩子会在改写后的调用上再次运行。条目只记录公开的审批优先级与绕过边界，不收录文件/进程内部实现或未公开的策略检查。 |
 | doc_mod_network_policy_fetch_and_process_gap | 安全与许可边界 | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | official-doc-derived | 官方 Mod 组织管理文档：既有网络策略并不覆盖每条 Mod 通道：组织 WebFetch 策略、WebFetch deny 规则或 CLAUDE_CODE_DISABLE_WEB_FETCH 不会阻止 Mod 的 $.http.fetch；CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 只停止内置 Mod 以及携带会话 Anthropic 凭证的 $.http.fetch 请求，不阻止用户安装 Mod 的其他请求；经 $.process.run 启动的程序以用户自身访问权限联网。要关闭这些通道，应阻止用户 Mod 加载，或在组织策略 Mod 中处理 $.http.fetch。条目仅记录公开策略覆盖边界，不建模沙箱隔离、凭证格式或进程网络栈细节。 |
+| cap_openai_agent_cloning | 核心能力 | Agents SDK · Agent Clone（代理浅拷贝与属性覆盖） | open-source-sdk-documented-capability | Agent.clone() 基于 dataclasses.replace 浅拷贝代理并可覆盖名称、指令、模型等属性；未覆盖的工具、移交、MCP 服务器与护栏列表仍与原代理共享同一列表容器，需传入新列表才能获得独立集合。 |
+| cap_openai_tool_use_behavior | 核心能力 | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | open-source-sdk-documented-capability | tool_use_behavior 控制工具调用结果如何回到代理循环：默认 run_llm_again 由模型再次处理工具结果，stop_on_first_tool 采用首个工具输出作为最终响应，StopAtTools 在指定工具被调用时停止，自定义 ToolsToFinalOutputFunction 可决定结束运行或继续交给模型；框架在工具调用后自动重置 tool_choice 以避免循环。 |
+| cap_openai_prompt_templates | 核心能力 | Agents SDK · Prompt Templates（平台提示词模板与动态提示） | open-source-sdk-documented-capability | OpenAI 模型经由 Responses API 接入时，Agent 的 prompt 字段可引用平台提示词模板（模板 id、version 与 variables），也可通过运行时函数依据上下文动态返回模板配置；静态模板对象与动态生成函数两条路径并列。 |
+| session_openai_realtime_runtime_session | Session | Realtime Agent · RealtimeSession（实时会话运行对象） | open-source-sdk-documented-capability | RealtimeSession 是 RealtimeRunner 创建的长期实时会话对象：发送文本或音频输入、迭代会话事件、维护本地历史、在后台执行工具并同步护栏状态与当前代理；RealtimeAgent、RealtimeRunner 与 RealtimeModel 传输抽象围绕该会话生命周期协作。 |
+| memctx_openai_responses_compaction_session | MemoryContext | Agents SDK · Responses Compaction Session（历史压缩会话包装器） | open-source-sdk-documented-capability | OpenAIResponsesCompactionSession 包装底层会话后端，使用 Responses API responses.compact 压缩已存历史；可按阈值自动压缩，压缩模式 previous_response_id 依赖响应链保留的响应 ID，input 模式在响应链不可用时由当前会话项重建压缩请求；压缩失败时包装器尝试恢复原历史。 |
+| memctx_openai_agents_alternative_session_backends | MemoryContext | Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | open-source-sdk-documented-capability | 除 SQLAlchemy 后端外，SDK 内置 SQLite、Async SQLite、Redis、MongoDB、Dapr state store、Advanced SQLite 与 EncryptedSession 等会话实现；EncryptedSession 是叠加在底层后端之上的加密与 TTL 包装器，另有 OpenAI Conversations API 托管历史会话实现。 |
+| cap_openai_sandbox_workspace_manifest | 核心能力 | Sandbox Agent · 工作区清单、权限与隔离能力 | open-source-sdk-documented-capability | SandboxAgent 在普通代理之上附带 default_manifest、base_instructions、capabilities 与 run_as；沙箱概念模型包含 Manifest、Permissions、SnapshotSpec、Workspace entries 以及 Filesystem、Shell、Memory、Skills、Compaction 等受限能力，配合 Unix 本地与 Docker 沙箱客户端隔离工作区运行。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15476,6 +15483,33 @@
 | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop | $.http.fetch 不被 WebFetch 策略与禁用开关直接覆盖 |
 | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | $.process.run 启动程序以用户权限联网 |
 | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Claude Mods 插件深度行为修改机制 | 网络通道缺口属于 Mod 运行边界 |
+| class:Capability | instance_of | Agents SDK · Agent Clone（代理浅拷贝与属性覆盖） |  |
+| class:Capability | instance_of | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） |  |
+| class:Capability | instance_of | Agents SDK · Prompt Templates（平台提示词模板与动态提示） |  |
+| class:Session | instance_of | Realtime Agent · RealtimeSession（实时会话运行对象） |  |
+| class:MemoryContext | instance_of | Agents SDK · Responses Compaction Session（历史压缩会话包装器） |  |
+| class:MemoryContext | instance_of | Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） |  |
+| class:Capability | instance_of | Sandbox Agent · 工作区清单、权限与隔离能力 |  |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Agent Clone（代理浅拷贝与属性覆盖） | Agents SDK 暴露代理克隆与浅拷贝能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | Agents SDK 暴露工具结果回灌与停止策略。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Prompt Templates（平台提示词模板与动态提示） | Agents SDK 暴露平台提示词模板与动态提示配置。 |
+| OpenAI Agents SDK | 暴露能力 | Realtime Agent · RealtimeSession（实时会话运行对象） | Agents SDK 暴露 RealtimeSession 实时会话运行对象。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Responses Compaction Session（历史压缩会话包装器） | Agents SDK 暴露 Responses 历史压缩会话包装器。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | Agents SDK 暴露其他内置会话后端实现。 |
+| OpenAI Agents SDK | 暴露能力 | Sandbox Agent · 工作区清单、权限与隔离能力 | Agents SDK 暴露沙箱工作区清单与隔离能力。 |
+| Agents SDK · Agent Clone（代理浅拷贝与属性覆盖） | 集成 | Agents SDK · Handoffs（代理任务委派） | 克隆代理可继承或覆盖移交目标列表。 |
+| Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） | 工具结果策略作用于代理注册的函数工具调用。 |
+| Agents SDK · Prompt Templates（平台提示词模板与动态提示） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | 模板提示配置经由 Responses API 提示字段接入。 |
+| Realtime Agent · RealtimeSession（实时会话运行对象） | 集成 | Agents SDK · Realtime Agents（实时语音代理） | 实时会话对象承载 RealtimeAgent 的运行循环。 |
+| Realtime Agent · RealtimeSession（实时会话运行对象） | 集成 | Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界） | 实时会话经由 Realtime 传输通道连接服务端。 |
+| Realtime Agent · RealtimeSession（实时会话运行对象） | 集成 | Realtime Agent · 工具审批、中断与回放跟踪 | 会话内工具审批、中断与回放跟踪挂接实时会话。 |
+| Agents SDK · Responses Compaction Session（历史压缩会话包装器） | 集成 | Agents SDK · Sessions（会话持久记忆层） | 压缩会话包装器接入 Sessions 历史记忆层。 |
+| Agents SDK · Responses Compaction Session（历史压缩会话包装器） | 集成 | Responses API · previousResponseId（响应链续接原语） | previous_response_id 压缩模式使用响应链响应标识。 |
+| Agents SDK · Responses Compaction Session（历史压缩会话包装器） | 集成 | Agents SDK · Context Management（本地运行上下文与模型可见上下文） | 压缩会话与运行上下文依赖一起管理代理状态。 |
+| Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | 集成 | Agents SDK · Sessions（会话持久记忆层） | 其余内置后端接入 Sessions 持久记忆层。 |
+| Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | 集成 | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | 其他后端与 SQLAlchemy 会话后端并列作为会话存储实现。 |
+| Sandbox Agent · 工作区清单、权限与隔离能力 | 集成 | OpenAI Agents SDK · Sandbox Agents | 清单与隔离能力由 Sandbox Agents 产品形态承载。 |
+| Sandbox Agent · 工作区清单、权限与隔离能力 | 受边界约束 | 权限与沙箱边界 | 沙箱工作区能力受权限与沙箱边界约束。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

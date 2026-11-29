@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5110** 个实例、**10340** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5117** 个实例、**10367** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2517,6 +2517,10 @@
 | doc_mod_test_expect_matcher_api | Mod test expect matcher: toBe, toEqual, toHaveLength and promise resolves/rejects assertions | official-doc-derived | Official Mod test documentation: test files import expect and test from the claude-code/testing module; expect exposes assertions such as toBe, toEqual and toHaveLength, negation through .not, and promise settlement checks through .resolves or .rejects. The entry records the public assertion API surface and excludes test runner internals. |
 | doc_usage_component_share_attribution | /usage component share attribution: skills, subagents, plugins and MCP servers as share of recent usage | official-doc-derived | Official measure-plugin documentation: on supported plans the /usage breakdown attributes recent usage to skills, subagents, plugins and MCP servers as a share of the total. The entry records this usage-decomposition dimension; it does not record billing amounts, private repository details, or internal attribution scoring. |
 | doc_config_diagnostic_inspection_command_chain | Configuration diagnosis inspection chain: /context, /memory, /skills, /hooks, /mcp, /permissions, /doctor, /debug and /status | official-public-documentation-entry | 调试配置加载问题的官方检查链：/context 展示已进入上下文的分类；/memory、/skills、/hooks、/mcp、/permissions 分别检查记忆文件、技能来源、活动 Hook、MCP 服务器状态与生效规则；/doctor 检查安装和设置健康度；/debug [issue] 启用会话调试日志；/status 报告当前生效的设置来源，包括托管策略是否生效。 |
+| cap_openai_agent_cloning | Agents SDK · Agent Clone（代理浅拷贝与属性覆盖） | open-source-sdk-documented-capability | Agent.clone() 基于 dataclasses.replace 浅拷贝代理并可覆盖名称、指令、模型等属性；未覆盖的工具、移交、MCP 服务器与护栏列表仍与原代理共享同一列表容器，需传入新列表才能获得独立集合。 |
+| cap_openai_tool_use_behavior | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | open-source-sdk-documented-capability | tool_use_behavior 控制工具调用结果如何回到代理循环：默认 run_llm_again 由模型再次处理工具结果，stop_on_first_tool 采用首个工具输出作为最终响应，StopAtTools 在指定工具被调用时停止，自定义 ToolsToFinalOutputFunction 可决定结束运行或继续交给模型；框架在工具调用后自动重置 tool_choice 以避免循环。 |
+| cap_openai_prompt_templates | Agents SDK · Prompt Templates（平台提示词模板与动态提示） | open-source-sdk-documented-capability | OpenAI 模型经由 Responses API 接入时，Agent 的 prompt 字段可引用平台提示词模板（模板 id、version 与 variables），也可通过运行时函数依据上下文动态返回模板配置；静态模板对象与动态生成函数两条路径并列。 |
+| cap_openai_sandbox_workspace_manifest | Sandbox Agent · 工作区清单、权限与隔离能力 | open-source-sdk-documented-capability | SandboxAgent 在普通代理之上附带 default_manifest、base_instructions、capabilities 与 run_as；沙箱概念模型包含 Manifest、Permissions、SnapshotSpec、Workspace entries 以及 Filesystem、Shell、Memory、Skills、Compaction 等受限能力，配合 Unix 本地与 Docker 沙箱客户端隔离工作区运行。 |
 
 ## 安全与许可边界
 
@@ -4041,6 +4045,7 @@
 | fix_cloud_large_history_transcript_container_stop_wake | 大历史云会话转录加载期容器停止后无法唤醒修复 | official-public-docs-derived | 历史记录很大的云会话在 transcript 仍加载时容器被停止，原先之后无法唤醒；修复覆盖该加载阶段容器停止场景。边界：只记录会话生命周期现象与修复范围，不记录内部容器调度或持久化算法。 |
 | session_adk_rewind | ADK session Rewind prior request state restoration | official-public-docs-derived | ADK Session Rewind reverts a session to a previous request state, undoing a specified request and the requests after it to correct mistakes, explore alternatives or restart from a known good point. Rewind restores only ADK-managed session-level resources; app-level or user-level global resources are outside this restore scope. |
 | session_adk_state_scratchpad | ADK session.state per-conversation mutable scratchpad | official-public-docs-derived | session.state is the dedicated mutable key-value scratchpad for one agent conversation, holding information the agent must recall or track for the current exchange. The full history remains in session.events; whether state survives an application restart depends on the selected Session Service implementation. |
+| session_openai_realtime_runtime_session | Realtime Agent · RealtimeSession（实时会话运行对象） | open-source-sdk-documented-capability | RealtimeSession 是 RealtimeRunner 创建的长期实时会话对象：发送文本或音频输入、迭代会话事件、维护本地历史、在后台执行工具并同步护栏状态与当前代理；RealtimeAgent、RealtimeRunner 与 RealtimeModel 传输抽象围绕该会话生命周期协作。 |
 
 ## Skill
 
@@ -15016,6 +15021,33 @@
 | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop | $.http.fetch 不被 WebFetch 策略与禁用开关直接覆盖 |
 | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | $.process.run 启动程序以用户权限联网 |
 | Mod 网络策略覆盖缺口：$.http.fetch 与 $.process.run 出站通道（Mod network policy fetch and process gap） | 集成 | Claude Mods 插件深度行为修改机制 | 网络通道缺口属于 Mod 运行边界 |
+| class:Capability | 归类为 | Agents SDK · Agent Clone（代理浅拷贝与属性覆盖） |  |
+| class:Capability | 归类为 | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） |  |
+| class:Capability | 归类为 | Agents SDK · Prompt Templates（平台提示词模板与动态提示） |  |
+| class:Session | 归类为 | Realtime Agent · RealtimeSession（实时会话运行对象） |  |
+| class:MemoryContext | 归类为 | Agents SDK · Responses Compaction Session（历史压缩会话包装器） |  |
+| class:MemoryContext | 归类为 | Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） |  |
+| class:Capability | 归类为 | Sandbox Agent · 工作区清单、权限与隔离能力 |  |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Agent Clone（代理浅拷贝与属性覆盖） | Agents SDK 暴露代理克隆与浅拷贝能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | Agents SDK 暴露工具结果回灌与停止策略。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Prompt Templates（平台提示词模板与动态提示） | Agents SDK 暴露平台提示词模板与动态提示配置。 |
+| OpenAI Agents SDK | 暴露能力 | Realtime Agent · RealtimeSession（实时会话运行对象） | Agents SDK 暴露 RealtimeSession 实时会话运行对象。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Responses Compaction Session（历史压缩会话包装器） | Agents SDK 暴露 Responses 历史压缩会话包装器。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | Agents SDK 暴露其他内置会话后端实现。 |
+| OpenAI Agents SDK | 暴露能力 | Sandbox Agent · 工作区清单、权限与隔离能力 | Agents SDK 暴露沙箱工作区清单与隔离能力。 |
+| Agents SDK · Agent Clone（代理浅拷贝与属性覆盖） | 集成 | Agents SDK · Handoffs（代理任务委派） | 克隆代理可继承或覆盖移交目标列表。 |
+| Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） | 工具结果策略作用于代理注册的函数工具调用。 |
+| Agents SDK · Prompt Templates（平台提示词模板与动态提示） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | 模板提示配置经由 Responses API 提示字段接入。 |
+| Realtime Agent · RealtimeSession（实时会话运行对象） | 集成 | Agents SDK · Realtime Agents（实时语音代理） | 实时会话对象承载 RealtimeAgent 的运行循环。 |
+| Realtime Agent · RealtimeSession（实时会话运行对象） | 集成 | Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界） | 实时会话经由 Realtime 传输通道连接服务端。 |
+| Realtime Agent · RealtimeSession（实时会话运行对象） | 集成 | Realtime Agent · 工具审批、中断与回放跟踪 | 会话内工具审批、中断与回放跟踪挂接实时会话。 |
+| Agents SDK · Responses Compaction Session（历史压缩会话包装器） | 集成 | Agents SDK · Sessions（会话持久记忆层） | 压缩会话包装器接入 Sessions 历史记忆层。 |
+| Agents SDK · Responses Compaction Session（历史压缩会话包装器） | 集成 | Responses API · previousResponseId（响应链续接原语） | previous_response_id 压缩模式使用响应链响应标识。 |
+| Agents SDK · Responses Compaction Session（历史压缩会话包装器） | 集成 | Agents SDK · Context Management（本地运行上下文与模型可见上下文） | 压缩会话与运行上下文依赖一起管理代理状态。 |
+| Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | 集成 | Agents SDK · Sessions（会话持久记忆层） | 其余内置后端接入 Sessions 持久记忆层。 |
+| Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | 集成 | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | 其他后端与 SQLAlchemy 会话后端并列作为会话存储实现。 |
+| Sandbox Agent · 工作区清单、权限与隔离能力 | 集成 | OpenAI Agents SDK · Sandbox Agents | 清单与隔离能力由 Sandbox Agents 产品形态承载。 |
+| Sandbox Agent · 工作区清单、权限与隔离能力 | 受边界约束 | 权限与沙箱边界 | 沙箱工作区能力受权限与沙箱边界约束。 |
 
 ## 边界规则
 
