@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4996** 个实例、**10046** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4997** 个实例、**10050** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -290,6 +290,7 @@
 | doc_sdk_checkpoint_multiple_restore_points | Agent SDK 多检查点恢复点：保存各 checkpoint UUID 与元数据，会话结束后回退到任一历史文件状态 | official-public-docs-derived | 官方 file-checkpointing 文档的多恢复点模式：把每个开启回合的用户消息 UUID 存入数组并附带元数据；会话结束后恢复会话，再按任一 checkpoint UUID 调用 TypeScript rewindFiles() 或 Python rewind_files() 回到历史文件状态。边界：该机制回溯文件变更，不撤销对话历史。 |
 | doc_sdk_checkpoint_replay_user_messages_option | Agent SDK 检查点 UUID 获取选项：Python extra_args replay-user-messages；TypeScript extraArgs replay-user-messages | official-public-docs-derived | 要在响应流中收到作为检查点标识的用户消息 UUID，SDK 选项必须传入 Python extra_args={"replay-user-messages": None} 或 TypeScript extraArgs={ "replay-user-messages": null }；缺少该选项时 message.uuid 可能不存在。本条只记录公开 SDK 选项映射，不推断内部消息封装或未公开字段。 |
 | doc_sdk_system_prompt_minimal_default | System prompt minimal default: unset systemPrompt/system_prompt, tool-calling prompt without preset safety instructions | official-public-docs-derived | Official Agent SDK modifying-system-prompts page: when TypeScript systemPrompt or Python system_prompt is unset, the SDK uses a minimal prompt covering tool calling and omits the claude_code preset’s security and safety instructions; this differs from claude -p, which defaults to the Claude Code system prompt. Entry records only this starting-point boundary, not internal prompt text. |
+| doc_sdk_ts_add_plugins_option | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | official-doc-derived | The TypeScript Agent SDK reloadPlugins({ addPlugins }) option loads plugin folders absent from the startup plugins option. Each entry is { type: "local", path } with an absolute path; loaded folders and their plugin MCP servers connect in one pass. After a successful load the folder remains part of the session and need not be passed again. If reloadPlugins rejects, none of the folders are added; documented refusals include a malformed or relative path, managed disableSideloadFlags, and sandbox rebuild failure. The Python SDK has no equivalent reloadPlugins method; use the /reload-plugins prompt instead. |
 
 ## 模型 Client SDK
 
@@ -14621,6 +14622,10 @@
 | class:SecurityBoundary | 归类为 | OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | Official TBox class membership edge. |
 | OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | 受边界约束 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | The SDK attribute-count drop-order boundary applies under the OTel exporter signal group. |
 | OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered | 集成 | OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity | Links the count-limit boundary to the documented OTel metric/event cardinality record. |
+| TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | 归类为 | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders |  |
+| Claude Agent SDK (TypeScript) | 暴露能力 | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | TypeScript Query.reloadPlugins exposes the addPlugins option. |
+| TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | 集成 | TypeScript SDK SDKControlReloadPluginsResponse: plugin reload control result | addPlugins entries are supplied to reloadPlugins; the response records loaded plugin and MCP-server status. |
+| TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | 集成 | SDK 插件打包加载能力 | Mid-session local plugin-folder loading belongs to the SDK plugin loading capability. |
 
 ## 边界规则
 
