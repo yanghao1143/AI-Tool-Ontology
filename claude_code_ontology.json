@@ -68540,6 +68540,43 @@
         "license_spdx_metadata": "Apache-2.0",
         "region": "international"
       }
+    },
+    {
+      "id": "env_git_config_passthrough",
+      "class": "SecurityBoundary",
+      "label": "`GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official env-vars scrub table: the indexed Git configuration variables are left in place for sandboxed commands regardless of the value they hold. Recorded as a subprocess environment passthrough boundary only; Git configuration contents, repository credentials, and repository access rights remain outside the ontology.",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars.md"
+      ],
+      "attributes": {
+        "variables": [
+          "GIT_CONFIG_COUNT",
+          "GIT_CONFIG_KEY_<n>",
+          "GIT_CONFIG_VALUE_<n>"
+        ],
+        "scrub_behavior": "retained in place for sandboxed commands; contents are not inspected by this ontology",
+        "boundary": "configuration-variable passthrough boundary only; credentials, Git config content and repository access are outside the ontology"
+      }
+    },
+    {
+      "id": "env_registry_url_credential_strip",
+      "class": "SecurityBoundary",
+      "label": "`PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official env-vars scrub table: a package registry URL containing a password keeps the URL but its embedded username and password are removed. Recorded as a credential-stripping boundary only; registry index contents, authentication details, package source policy and package material remain outside the ontology.",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars.md"
+      ],
+      "attributes": {
+        "variables": [
+          "PIP_INDEX_URL",
+          "NPM_CONFIG_REGISTRY"
+        ],
+        "scrub_behavior": "retain registry URL; remove embedded username and password",
+        "boundary": "credential-stripping boundary only; registry credentials, index contents and package material are outside the ontology"
+      }
     }
   ],
   "relations": [
@@ -157591,6 +157628,42 @@
       "target_id": "repo_qwen_code_action_github",
       "target_label": "QwenLM/qwen-code-action Official GitHub Repository",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_git_config_passthrough",
+      "target_label": "`GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables",
+      "channel_or_note": "official env-vars documentation; subprocess environment scrub boundary group"
+    },
+    {
+      "source_id": "env_git_config_passthrough",
+      "source_label": "`GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_env_subprocess_scrub",
+      "target_label": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace",
+      "channel_or_note": "subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_registry_url_credential_strip",
+      "target_label": "`PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut",
+      "channel_or_note": "official env-vars documentation; subprocess environment scrub boundary group"
+    },
+    {
+      "source_id": "env_registry_url_credential_strip",
+      "source_label": "`PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_env_subprocess_scrub",
+      "target_label": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace",
+      "channel_or_note": "subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary"
     }
   ],
   "boundaries": [

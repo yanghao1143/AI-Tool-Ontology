@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4936** 个实例、**9893** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4938** 个实例、**9897** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2779,6 +2779,8 @@
 | doc_action_uninstall_workflow_secret_app_removal_sequence | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App | official-public-docs-derived | To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded. |
 | doc_legal_acceptable_use_policy_boundary | Acceptable use（Anthropic Usage Policy）使用政策边界 | official-doc-derived | 官方 legal-and-compliance 文档说明 Claude Code 使用受 Anthropic Usage Policy （Acceptable use）约束；Pro、Max、Ultra 套餐对外标注的用量限额，以普通、个人使用 Claude Code 与 Agent SDK 为前提。本条目只记录政策适用范围与限额前提，不收录政策条文、内部执行机制或未公开审核规则。 |
 | boundary_adk_guardrails | ADK agent safety and guardrail boundary | official-doc-derived | ADK/Google Cloud Agent Platform 安全边界覆盖身份与授权、输入输出护栏、工具内防御性上下文约束、回调与插件校验、沙箱化代码执行，以及评估和追踪；本条目只记录官方文档列出的边界类别，不收录内部策略常量、未公开审核规则或密钥。 |
+| env_git_config_passthrough | `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | official-public-docs-derived | Official env-vars scrub table: the indexed Git configuration variables are left in place for sandboxed commands regardless of the value they hold. Recorded as a subprocess environment passthrough boundary only; Git configuration contents, repository credentials, and repository access rights remain outside the ontology. |
+| env_registry_url_credential_strip | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | official-public-docs-derived | Official env-vars scrub table: a package registry URL containing a password keeps the URL but its embedded username and password are removed. Recorded as a credential-stripping boundary only; registry index contents, authentication details, package source policy and package material remain outside the ontology. |
 
 ## 模型与托管服务
 
@@ -14414,6 +14416,10 @@
 | QwenLM/qwen-code-action GitHub Action | 捆绑 | QwenLM/qwen-code-action Official GitHub Repository |  |
 | QwenLM/qwen-code-action GitHub Action | documented_by | QwenLM/qwen-code-action Official GitHub Repository |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/qwen-code-action Official GitHub Repository |  |
+| class:SecurityBoundary | 归类为 | `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | official env-vars documentation; subprocess environment scrub boundary group |
+| `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | 集成 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary |
+| class:SecurityBoundary | 归类为 | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | official env-vars documentation; subprocess environment scrub boundary group |
+| `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | 集成 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary |
 
 ## 边界规则
 

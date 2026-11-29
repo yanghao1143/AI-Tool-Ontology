@@ -4951,6 +4951,14 @@
 | env_otel_exporter_prometheus_host_port | 核心能力 | `OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量 | official-public-docs-derived | Official settings-reference and monitoring documentation: these two variables bind the HTTP host and port used when the metrics exporter selects Prometheus. They are recorded as configuration variables only; Prometheus scrape implementation, network policy and collector deployment remain outside the ontology. The variables belong to the OpenTelemetry exporter destination group covered by the project/local settings precedence boundary. |
 | api_openai_embeddings | APISurface | OpenAI Embeddings API（文本向量化接入面） | proprietary-cloud-api-surface | Embeddings API 通过 POST /v1/embeddings 将输入文本或 token 数组转换为嵌入向量；请求指定模型、可选维度、encoding_format 与 end-user 标识，返回嵌入对象列表与用量。该接入面服务于 Embedding 模型服务，供向量检索与 File Search 使用；不暴露底层向量数据库或训练权重。 |
 | cap_openai_multi_agent_orchestration | 核心能力 | Agents SDK · 多代理编排（Handoff 与管理器模式） | open-source-sdk-documented-capability | Agents SDK 区分代理间交接与管理器式编排：Handoffs 将对话和历史交给专项代理；管理器模式由主控代理或编排结构协调多个专项代理。该能力描述多代理协作组织方式，不等同于具体模型排名或代理能力强弱。 |
+| env_force_autoupdate_plugins | 核心能力 | FORCE_AUTOUPDATE_PLUGINS：主更新器关闭时强制插件自动更新 | official-doc-derived | FORCE_AUTOUPDATE_PLUGINS=1 在主自动更新器经 DISABLE_AUTOUPDATER 关闭时仍强制插件自动更新；边界只覆盖插件更新策略，不改变插件市场信任、安装来源或手动 claude plugin update。 |
+| env_ccr_force_bundle | 核心能力 | CCR_FORCE_BUNDLE：claude --cloud 强制打包上传本地仓库 | official-doc-derived | CCR_FORCE_BUNDLE=1 强制 claude --cloud 打包并上传本地仓库，而不是从远程仓库克隆；条目记录云会话仓库获取方式选择，不收录上传凭证、压缩内部结构或远端进程。 |
+| repo_qwen3_tts_github | 仓库/分发制品 | QwenLM/Qwen3-TTS Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-TTS 是 Qwen3 开源语音合成（TTS）模型系列的官方 GitHub 仓库，覆盖语音克隆、语音设计、流式语音生成与自然语言语音控制；与本体中 Qwen-Audio 语音模型家族条目关联，托管语音调用走 Model Studio / DashScope。 |
+| repo_qwen3_vl_embedding_github | 仓库/分发制品 | QwenLM/Qwen3-VL-Embedding Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-VL-Embedding 是 Qwen3 视觉向量嵌入与对应重排模型系列的官方 GitHub 仓库；与本体中 Qwen Embedding & Rerank 家族条目关联，托管嵌入与检索服务走 Model Studio / DashScope。 |
+| ci_qwen_code_action | CI/自动化集成 | QwenLM/qwen-code-action GitHub Action | apache-2.0-verify-repository-license | 官方 GitHub Action 把 Qwen Code 接入仓库开发工作流，支持 Issue 分诊、Pull Request 评审、代码分析与按 @qwencoder 指令委派编码任务；仓库源码许可证与运行时 API 凭证、商业服务条款分开。 |
+| repo_qwen_code_action_github | 仓库/分发制品 | QwenLM/qwen-code-action Official GitHub Repository | apache-2.0-verify-repository-license | QwenLM/qwen-code-action 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流与凭证最佳实践；用于追溯 ci_qwen_code_action 的公开实现来源。 |
+| env_git_config_passthrough | 安全与许可边界 | `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | official-public-docs-derived | Official env-vars scrub table: the indexed Git configuration variables are left in place for sandboxed commands regardless of the value they hold. Recorded as a subprocess environment passthrough boundary only; Git configuration contents, repository credentials, and repository access rights remain outside the ontology. |
+| env_registry_url_credential_strip | 安全与许可边界 | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | official-public-docs-derived | Official env-vars scrub table: a package registry URL containing a password keeps the URL but its embedded username and password are removed. Recorded as a credential-stripping boundary only; registry index contents, authentication details, package source policy and package material remain outside the ontology. |
 
 ## 3. 关系表：组件如何连通
 
@@ -14837,6 +14845,22 @@
 | OpenAI Embeddings API（文本向量化接入面） | 集成 | OpenAI Embedding Model Service | 接入面依赖 Embedding 模型服务生成向量 |
 | OpenAI Agents SDK | 暴露能力 | Agents SDK · 多代理编排（Handoff 与管理器模式） |  |
 | Agents SDK · 多代理编排（Handoff 与管理器模式） | 集成 | Agents SDK · Handoffs（代理任务委派） | 编排模式包含 Handoff 交接路径 |
+| class:Capability | instance_of | FORCE_AUTOUPDATE_PLUGINS：主更新器关闭时强制插件自动更新 |  |
+| class:Capability | instance_of | CCR_FORCE_BUNDLE：claude --cloud 强制打包上传本地仓库 |  |
+| FORCE_AUTOUPDATE_PLUGINS：主更新器关闭时强制插件自动更新 | 集成 | DISABLE_AUTOUPDATER 关闭后台自动更新开关 | 官方 env-vars 文档；插件强制自动更新开关挂载到主自动更新开关分组 |
+| CCR_FORCE_BUNDLE：claude --cloud 强制打包上传本地仓库 | 集成 | --cloud 云会话派发标志 | 官方 env-vars 文档；云会话本地仓库强制打包上传边界挂载到 --cloud 标志 |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3-TTS Official GitHub Repository |  |
+| QwenLM/Qwen3-TTS Official GitHub Repository | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3-VL-Embedding Official GitHub Repository |  |
+| QwenLM/Qwen3-VL-Embedding Official GitHub Repository | 集成 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) |  |
+| Qwen Code CLI（开源编程代理终端） | 集成 | QwenLM/qwen-code-action GitHub Action |  |
+| QwenLM/qwen-code-action GitHub Action | 捆绑 | QwenLM/qwen-code-action Official GitHub Repository |  |
+| QwenLM/qwen-code-action GitHub Action | documented_by | QwenLM/qwen-code-action Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/qwen-code-action Official GitHub Repository |  |
+| class:SecurityBoundary | instance_of | `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | official env-vars documentation; subprocess environment scrub boundary group |
+| `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables | 集成 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary |
+| class:SecurityBoundary | instance_of | `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | official env-vars documentation; subprocess environment scrub boundary group |
+| `PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut | 集成 | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace | subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

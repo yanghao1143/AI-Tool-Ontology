@@ -21919,6 +21919,17 @@ cc:env_git_bash_path a cc:Capability ;
     cc:rel_integrates_with cc:tool_bash ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_git_config_passthrough a cc:SecurityBoundary ;
+    rdfs:label "`GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>`: retained Git configuration subprocess variables" ;
+    rdfs:comment "Official env-vars scrub table: the indexed Git configuration variables are left in place for sandboxed commands regardless of the value they hold. Recorded as a subprocess environment passthrough boundary only; Git configuration contents, repository credentials, and repository access rights remain outside the ontology." ;
+    cc:attribute_boundary "configuration-variable passthrough boundary only; credentials, Git config content and repository access are outside the ontology" ;
+    cc:attribute_scrub_behavior "retained in place for sandboxed commands; contents are not inspected by this ontology" ;
+    cc:attribute_variables "['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_<n>', 'GIT_CONFIG_VALUE_<n>']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary" ;
+    cc:rel_integrates_with cc:doc_env_subprocess_scrub ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_glob_hidden a cc:Capability ;
     rdfs:label "CLAUDE_CODE_GLOB_HIDDEN 环境变量" ;
     rdfs:comment "环境变量：设为 false 使 Glob 结果排除点文件；默认包含点文件；不影响 @ 文件自动补全、ls、Grep 或 Read。" ;
@@ -22390,6 +22401,17 @@ cc:env_propagate_traceparent a cc:Capability ;
     cc:note_integrates_with "env-vars documentation" ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_registry_url_credential_strip a cc:SecurityBoundary ;
+    rdfs:label "`PIP_INDEX_URL` / `NPM_CONFIG_REGISTRY`: registry URL retained while embedded username and password are cut" ;
+    rdfs:comment "Official env-vars scrub table: a package registry URL containing a password keeps the URL but its embedded username and password are removed. Recorded as a credential-stripping boundary only; registry index contents, authentication details, package source policy and package material remain outside the ontology." ;
+    cc:attribute_boundary "credential-stripping boundary only; registry credentials, index contents and package material are outside the ontology" ;
+    cc:attribute_scrub_behavior "retain registry URL; remove embedded username and password" ;
+    cc:attribute_variables "['PIP_INDEX_URL', 'NPM_CONFIG_REGISTRY']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "subprocess environment scrub table; retained-variable and credential-stripping rows are grouped under the existing scrub boundary" ;
+    cc:rel_integrates_with cc:doc_env_subprocess_scrub ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_remote_control_session_name_prefix a cc:Capability ;
     rdfs:label "`CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀" ;
@@ -42826,18 +42848,6 @@ cc:doc_env_settings_file_application a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
-cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
-    rdfs:label "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace" ;
-    rdfs:comment "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments." ;
-    cc:attribute_linux_isolation "isolated PID namespace" ;
-    cc:attribute_removed_examples "['ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY', 'NPM_TOKEN', 'DB_PASSWORD', 'DATABASE_URL with password']" ;
-    cc:attribute_retained_examples "['GITHUB_TOKEN', 'GH_TOKEN', 'HTTP_PROXY', 'HTTPS_PROXY']" ;
-    cc:attribute_variable "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
-    cc:source "https://code.claude.com/docs/en/env-vars.md" .
-
 cc:doc_error_mcp_tool_invalid_input_schema_exclusion a cc:Protocol ;
     rdfs:label "MCP 工具无效 input_schema：JSON Schema draft 2020-12 与属性名模式校验，加载时排除" ;
     rdfs:comment "官方错误参考：请求中工具声明的 input_schema 未通过 API JSON Schema 校验时会拒绝整个请求；有效模式为 JSON Schema draft 2020-12，顶层属性名须匹配 ^[a-zA-Z0-9_.-]{1,64}$。Claude Code 加载服务器工具时会排除这类无效 schema 工具；仍触发时可检查功能标志到达状态、$schema 方言，或禁用对应 MCP 服务器并修复工具 schema。" ;
@@ -45827,6 +45837,18 @@ cc:doc_cross_session_inbox_socket a cc:IntegrationArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
+
+cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
+    rdfs:label "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: credential removal, retained GitHub tokens/proxy settings and Linux PID namespace" ;
+    rdfs:comment "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments." ;
+    cc:attribute_linux_isolation "isolated PID namespace" ;
+    cc:attribute_removed_examples "['ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY', 'NPM_TOKEN', 'DB_PASSWORD', 'DATABASE_URL with password']" ;
+    cc:attribute_retained_examples "['GITHUB_TOKEN', 'GH_TOKEN', 'HTTP_PROXY', 'HTTPS_PROXY']" ;
+    cc:attribute_variable "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_sandbox_mask_credentials ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:doc_error_retry_watchdog_unattended_capacity a cc:Capability ;
     rdfs:label "Retry watchdog：无人值守会话在重试预算外继续等待 429/529 容量错误" ;
@@ -51162,7 +51184,9 @@ cc:SecurityBoundary a owl:Class ;
         cc:env_cert_store_trust,
         cc:env_enable_claudeai_mcp_servers,
         cc:env_gateway_proxy_is_egress_boundary,
+        cc:env_git_config_passthrough,
         cc:env_process_wrapper_corporate_launcher,
+        cc:env_registry_url_credential_strip,
         cc:env_safe_mode_troubleshooting_scope,
         cc:env_simple_minimal_tools_and_prompt,
         cc:env_tmpdir_internal_temp_override,
