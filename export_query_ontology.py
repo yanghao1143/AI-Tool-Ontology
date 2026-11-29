@@ -12,6 +12,7 @@ DERIVED = ROOT / "reasoner_derived_relations.json"
 REPORT = ROOT / "reasoner_report.json"
 QUERY = ROOT / "ontology-query.json"
 SITE_ASSET = ROOT / "site" / "docs" / "assets" / "ontology-query.json"
+WIKI_ASSET = ROOT / "wiki-site" / "assets" / "ontology-query.json"
 
 ontology = json.loads(ONTOLOGY.read_text(encoding="utf-8"))
 derived = json.loads(DERIVED.read_text(encoding="utf-8"))
@@ -30,5 +31,7 @@ query = {
 }
 
 QUERY.write_text(json.dumps(query, ensure_ascii=False, indent=2), encoding="utf-8")
-shutil.copyfile(QUERY, SITE_ASSET)
+for asset in (SITE_ASSET, WIKI_ASSET):
+    asset.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(QUERY, asset)
 print(f"query instances={len(query['instances'])} relations={len(query['relations'])} derived={len(query['derived_relations'])}")
