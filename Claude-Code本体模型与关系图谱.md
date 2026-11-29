@@ -4764,6 +4764,11 @@
 | wf_recipe_quick_codebase_overview | Skill | Get a quick codebase overview：快速代码库概览配方 | official-public-documentation-entry | 官方 Common workflows 配方：面向快速摸清代码库整体结构的提问组织方式；先高层概览再深入架构与数据模型，与既有宽到窄代码库概览工作流衔接。 |
 | wf_recipe_reference_files_directories | Skill | Reference files and directories：引用文件与目录的工作流 | official-public-documentation-entry | 官方 Common workflows 配方：在提示中引用文件与目录的方式与上下文边界；引用范围、文件 mention 预算与禁用文件 mention 规则由既有工具条目覆盖。 |
 | wf_recipe_example_questions | Skill | Example questions：能力询问示例问题集 | official-public-documentation-entry | 官方 Common workflows 配方：示例问题用于询问 Claude 自身能力与可用操作；与既有能力自检问答工作流衔接，示例问题不等于工具调用清单。 |
+| env_byte_stream_idle_timeout_ms | 核心能力 | `CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒） | official-doc | 官方环境变量：字节级流式空闲看门狗的超时毫秒数；设置后优先于 CLAUDE_STREAM_IDLE_TIMEOUT_MS 作用于该字节级看门狗，事件级看门狗不受影响。用于检测长静默流冻结，不约束工具执行超时。 |
+| env_client_presence_file | 核心能力 | `CLAUDE_CLIENT_PRESENCE_FILE`：屏幕锁定/解锁外部存在信号文件路径 | official-doc | 官方环境变量：外部工具（如锁屏监听程序）在解锁时创建、锁定时删除的文件路径；文件存在期间 Claude Code 跳过 Remote Control 移动端推送通知。属客户端存在状态边界，不记录内部锁屏判定规则。 |
+| env_enable_byte_watchdog | 核心能力 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | official-doc | 官方环境变量：启用字节级流式看门狗；Amazon Bedrock 场景另需 CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK=1。事件级流看门狗独立运行，即使此处置 0 仍会中止长时间静默暂停。条目只记录公开开关与适用范围。 |
+| env_remote_control_session_name_prefix | 核心能力 | `CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀 | official-doc | 官方环境变量（v2.1.214+）：未显式命名时，Remote Control 自动生成会话名的前缀；默认取机器主机名。供脚本识别或定向通知父 Claude Code 进程，不记录内部进程标识生成规则。 |
+| env_aws_bearer_token_bedrock | PermissionBoundary | `AWS_BEARER_TOKEN_BEDROCK`：Bedrock API Key 认证令牌环境变量 | official-doc | 官方环境变量：用于 Amazon Bedrock API Key 认证。条目仅记录认证通道与边界；令牌值本身不收录、不入库、不进日志。与 AWS 凭证链、Bedrock 区域配置分开标注。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14264,6 +14269,11 @@
 | Get a quick codebase overview：快速代码库概览配方 | 集成 | 工作流：代码库概览与定位相关代码 | quick codebase overview workflow recipe |
 | Reference files and directories：引用文件与目录的工作流 | 集成 | @ 文件/目录/MCP 资源引用语法与限制 | reference files and directories workflow recipe |
 | Example questions：能力询问示例问题集 | 集成 | 基于文档的自身能力问答（/powerup 交互课程） | example capability questions workflow recipe |
+| `CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒） | 集成 | CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试） |  |
+| `CLAUDE_CLIENT_PRESENCE_FILE`：屏幕锁定/解锁外部存在信号文件路径 | 集成 | CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK |  |
+| `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | 集成 | CLAUDE_ENABLE_STREAM_WATCHDOG 响应流看门狗（无事件 5 分钟中止重试） |  |
+| `CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀 | 集成 | CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK |  |
+| `AWS_BEARER_TOKEN_BEDROCK`：Bedrock API Key 认证令牌环境变量 | 受边界约束 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

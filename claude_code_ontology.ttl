@@ -23757,6 +23757,31 @@
     rdfs:comment "官方 Common workflows 配方：示例问题用于询问 Claude 自身能力与可用操作；与既有能力自检问答工作流衔接，示例问题不等于工具调用清单。" ;
     :licenseStatus "official-public-documentation-entry" .
 
+:env_byte_stream_idle_timeout_ms a :Capability ;
+    rdfs:label "`CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS`：字节级流式空闲看门狗超时（毫秒）" ;
+    rdfs:comment "官方环境变量：字节级流式空闲看门狗的超时毫秒数；设置后优先于 CLAUDE_STREAM_IDLE_TIMEOUT_MS 作用于该字节级看门狗，事件级看门狗不受影响。用于检测长静默流冻结，不约束工具执行超时。" ;
+    :licenseStatus "official-doc" .
+
+:env_client_presence_file a :Capability ;
+    rdfs:label "`CLAUDE_CLIENT_PRESENCE_FILE`：屏幕锁定/解锁外部存在信号文件路径" ;
+    rdfs:comment "官方环境变量：外部工具（如锁屏监听程序）在解锁时创建、锁定时删除的文件路径；文件存在期间 Claude Code 跳过 Remote Control 移动端推送通知。属客户端存在状态边界，不记录内部锁屏判定规则。" ;
+    :licenseStatus "official-doc" .
+
+:env_enable_byte_watchdog a :Capability ;
+    rdfs:label "`CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体）" ;
+    rdfs:comment "官方环境变量：启用字节级流式看门狗；Amazon Bedrock 场景另需 CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK=1。事件级流看门狗独立运行，即使此处置 0 仍会中止长时间静默暂停。条目只记录公开开关与适用范围。" ;
+    :licenseStatus "official-doc" .
+
+:env_remote_control_session_name_prefix a :Capability ;
+    rdfs:label "`CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX`：Remote Control 自动会话名前缀" ;
+    rdfs:comment "官方环境变量（v2.1.214+）：未显式命名时，Remote Control 自动生成会话名的前缀；默认取机器主机名。供脚本识别或定向通知父 Claude Code 进程，不记录内部进程标识生成规则。" ;
+    :licenseStatus "official-doc" .
+
+:env_aws_bearer_token_bedrock a :PermissionBoundary ;
+    rdfs:label "`AWS_BEARER_TOKEN_BEDROCK`：Bedrock API Key 认证令牌环境变量" ;
+    rdfs:comment "官方环境变量：用于 Amazon Bedrock API Key 认证。条目仅记录认证通道与边界；令牌值本身不收录、不入库、不进日志。与 AWS 凭证链、Bedrock 区域配置分开标注。" ;
+    :licenseStatus "official-doc" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -52241,3 +52266,18 @@
 
 :wf_recipe_example_questions :integrates_with :wf_self_capability_qa ;
     :relationNote "example capability questions workflow recipe" .
+
+:env_byte_stream_idle_timeout_ms :integrates_with :env_enable_stream_watchdog ;
+    :relationNote "" .
+
+:env_client_presence_file :integrates_with :env_disable_notification_presence_check ;
+    :relationNote "" .
+
+:env_enable_byte_watchdog :integrates_with :env_enable_stream_watchdog ;
+    :relationNote "" .
+
+:env_remote_control_session_name_prefix :integrates_with :env_disable_notification_presence_check ;
+    :relationNote "" .
+
+:env_aws_bearer_token_bedrock :constrained_by :env_retry_watchdog_max_wait_ms ;
+    :relationNote "" .
