@@ -60642,6 +60642,97 @@
         "changelog_version": "2.1.329",
         "area": "tls-certificate-trust"
       }
+    },
+    {
+      "id": "env_bash_maintain_project_working_dir",
+      "class": "Capability",
+      "label": "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关",
+      "license_status": "official-doc-derived",
+      "summary": "前台 PowerShell/Bash 命令结束在工作目录之外时，默认重置回项目目录并在结果附 Shell cwd was reset；置 1 可关闭该重置行为。子代理会话从不继承工作目录变更；环境变量不跨命令持久。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference.md"
+      ],
+      "attributes": {
+        "concept": "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关"
+      }
+    },
+    {
+      "id": "env_powershell_respect_execution_policy",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关",
+      "license_status": "official-doc-derived",
+      "summary": "PowerShell 工具默认绕过脚本执行策略；该绕过不覆盖 MachinePolicy/UserPolicy 组策略。置 1 时改为遵循机器有效执行策略，企业策略仍然生效。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference.md"
+      ],
+      "attributes": {
+        "concept": "CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关"
+      }
+    },
+    {
+      "id": "env_proxy_resolves_hosts",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关",
+      "license_status": "official-doc-derived",
+      "summary": "代理后的 Watch/WebSocket 监听若报 could not resolve <host>，v2.1.319+ 置 1 让代理负责主机名解析；用于外部服务监听通道的网络边界排障。",
+      "sources": [
+        "https://code.claude.com/docs/en/tools-reference.md"
+      ],
+      "attributes": {
+        "concept": "CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关"
+      }
+    },
+    {
+      "id": "env_mcp_server_name",
+      "class": "Protocol",
+      "label": "CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量",
+      "license_status": "official-doc-derived",
+      "summary": "官方 MCP 文档：服务器进程环境中收到的当前 MCP 服务器名称；与 CLAUDE_CODE_MCP_SERVER_URL 配对，区别于插件根目录 CLAUDE_PLUGIN_ROOT。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp.md"
+      ],
+      "attributes": {
+        "concept": "CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量"
+      }
+    },
+    {
+      "id": "env_mcp_server_url",
+      "class": "Protocol",
+      "label": "CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量",
+      "license_status": "official-doc-derived",
+      "summary": "官方 MCP 文档：服务器进程环境中收到的当前 MCP 服务器端点 URL；与 CLAUDE_CODE_MCP_SERVER_NAME 配对，仅作用于被启动的服务器进程环境。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp.md"
+      ],
+      "attributes": {
+        "concept": "CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量"
+      }
+    },
+    {
+      "id": "env_hook_effort_level",
+      "class": "HookEvent",
+      "label": "CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量",
+      "license_status": "official-doc-derived",
+      "summary": "Hook 脚本环境中 $CLAUDE_EFFORT 携带本次运行的 effort 级别；若级别在启动后变更，可能先显示即将运行的级别。与 hook_event_name、agent_id、agent_type 同属 Hook 输入环境。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks.md"
+      ],
+      "attributes": {
+        "concept": "CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量"
+      }
+    },
+    {
+      "id": "env_auto_background_tasks",
+      "class": "Capability",
+      "label": "CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关",
+      "license_status": "official-doc-derived",
+      "summary": "非交互模式下 MCP 服务器调用等待结果时默认转入后台，避免一次性运行在结果到达前结束；置 1 为相关后台任务行为开关。等待开放中的 elicitation 对话框期间调用不被后台化。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp.md"
+      ],
+      "attributes": {
+        "concept": "CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关"
+      }
     }
   ],
   "relations": [
@@ -142144,6 +142235,69 @@
       "target_label": "权限与沙箱边界",
       "source_label": "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）",
       "channel_or_note": "TLS certificate trust boundary"
+    },
+    {
+      "source_id": "tool_bash",
+      "relation": "integrates_with",
+      "target_id": "env_bash_maintain_project_working_dir",
+      "channel": "official-doc",
+      "source_label": "Bash Shell 命令执行工具",
+      "target_label": "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "tool_powershell",
+      "relation": "integrates_with",
+      "target_id": "env_powershell_respect_execution_policy",
+      "channel": "official-doc",
+      "source_label": "PowerShell 原生命令工具",
+      "target_label": "CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "tool_web_search",
+      "relation": "depends_on",
+      "target_id": "env_proxy_resolves_hosts",
+      "channel": "official-doc",
+      "source_label": "WebSearch 网络搜索工具",
+      "target_label": "CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "doc_mcp_project_dir_server_environment",
+      "relation": "integrates_with",
+      "target_id": "env_mcp_server_name",
+      "channel": "official-doc",
+      "source_label": "CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment",
+      "target_label": "CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "doc_mcp_project_dir_server_environment",
+      "relation": "integrates_with",
+      "target_id": "env_mcp_server_url",
+      "channel": "official-doc",
+      "source_label": "CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment",
+      "target_label": "CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "hook_cadence_turn",
+      "relation": "integrates_with",
+      "target_id": "env_hook_effort_level",
+      "channel": "official-doc",
+      "source_label": "Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure）",
+      "target_label": "CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "doc_mcp_project_dir_server_environment",
+      "relation": "integrates_with",
+      "target_id": "env_auto_background_tasks",
+      "channel": "official-doc",
+      "source_label": "CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment",
+      "target_label": "CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关",
+      "channel_or_note": "official-doc"
     }
   ],
   "instance_relations": [
@@ -223646,6 +223800,69 @@
       "target_label": "权限与沙箱边界",
       "source_label": "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）",
       "channel_or_note": "TLS certificate trust boundary"
+    },
+    {
+      "source_id": "tool_bash",
+      "relation": "integrates_with",
+      "target_id": "env_bash_maintain_project_working_dir",
+      "channel": "official-doc",
+      "source_label": "Bash Shell 命令执行工具",
+      "target_label": "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "tool_powershell",
+      "relation": "integrates_with",
+      "target_id": "env_powershell_respect_execution_policy",
+      "channel": "official-doc",
+      "source_label": "PowerShell 原生命令工具",
+      "target_label": "CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "tool_web_search",
+      "relation": "depends_on",
+      "target_id": "env_proxy_resolves_hosts",
+      "channel": "official-doc",
+      "source_label": "WebSearch 网络搜索工具",
+      "target_label": "CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "doc_mcp_project_dir_server_environment",
+      "relation": "integrates_with",
+      "target_id": "env_mcp_server_name",
+      "channel": "official-doc",
+      "source_label": "CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment",
+      "target_label": "CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "doc_mcp_project_dir_server_environment",
+      "relation": "integrates_with",
+      "target_id": "env_mcp_server_url",
+      "channel": "official-doc",
+      "source_label": "CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment",
+      "target_label": "CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "hook_cadence_turn",
+      "relation": "integrates_with",
+      "target_id": "env_hook_effort_level",
+      "channel": "official-doc",
+      "source_label": "Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure）",
+      "target_label": "CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量",
+      "channel_or_note": "official-doc"
+    },
+    {
+      "source_id": "doc_mcp_project_dir_server_environment",
+      "relation": "integrates_with",
+      "target_id": "env_auto_background_tasks",
+      "channel": "official-doc",
+      "source_label": "CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment",
+      "target_label": "CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关",
+      "channel_or_note": "official-doc"
     }
   ],
   "derived_relations": [
@@ -229809,17 +230026,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4356,
-    "relations": 9055,
+    "instances": 4363,
+    "relations": 9062,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 8089,
+    "warnings": 8103,
     "duplicate_relations": 0,
     "derived_relations": 507,
     "class_ancestor_edges": 31
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 8089
+  "reasoner_warning_count": 8103
 }

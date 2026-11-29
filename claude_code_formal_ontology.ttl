@@ -25206,8 +25206,10 @@ cc:hook_cadence_turn a cc:HookEvent ;
     rdfs:label "Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure）" ;
     rdfs:comment "每回合级事件在一次用户或自主回合前后触发" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_session_end .
+    cc:note_integrates_with "",
+        "official-doc" ;
+    cc:rel_integrates_with cc:env_hook_effort_level,
+        cc:hook_session_end .
 
 cc:hook_cwd_changed a cc:HookEvent ;
     rdfs:label "CwdChanged 工作目录变更事件" ;
@@ -31645,6 +31647,10 @@ cc:doc_mcp_project_dir_server_environment a cc:Protocol ;
     cc:attribute_boundary "project root does not follow mid-session working-directory changes" ;
     cc:attribute_concept "MCP server project-root environment variable" ;
     cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official-doc" ;
+    cc:rel_integrates_with cc:env_auto_background_tasks,
+        cc:env_mcp_server_name,
+        cc:env_mcp_server_url ;
     cc:source "https://code.claude.com/docs/en/mcp.md" .
 
 cc:doc_mcp_remote_http_server a cc:Protocol ;
@@ -34453,6 +34459,20 @@ cc:entry_2_1_332_windows_company_pc_startup_stability a cc:Capability ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:env_auto_background_tasks a cc:Capability ;
+    rdfs:label "CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关" ;
+    rdfs:comment "非交互模式下 MCP 服务器调用等待结果时默认转入后台，避免一次性运行在结果到达前结束；置 1 为相关后台任务行为开关。等待开放中的 elicitation 对话框期间调用不被后台化。" ;
+    cc:attribute_concept "CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/mcp.md" .
+
+cc:env_bash_maintain_project_working_dir a cc:Capability ;
+    rdfs:label "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关" ;
+    rdfs:comment "前台 PowerShell/Bash 命令结束在工作目录之外时，默认重置回项目目录并在结果附 Shell cwd was reset；置 1 可关闭该重置行为。子代理会话从不继承工作目录变更；环境变量不跨命令持久。" ;
+    cc:attribute_concept "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/tools-reference.md" .
+
 cc:env_disable_advisor_tool a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_ADVISOR_TOOL: environment switch disabling the advisor tool" ;
     rdfs:comment "Official advisor and env-vars documentation: set this to 1 to disable the advisor tool. The /advisor command becomes unavailable, any configured advisorModel is ignored, and the --advisor flag is still accepted but has no effect, so existing scripts passing it continue without errors." ;
@@ -34526,6 +34546,13 @@ cc:env_google_cloud_workspace a cc:Capability ;
     cc:rel_integrates_with cc:feat_third_party_provider ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_hook_effort_level a cc:HookEvent ;
+    rdfs:label "CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量" ;
+    rdfs:comment "Hook 脚本环境中 $CLAUDE_EFFORT 携带本次运行的 effort 级别；若级别在启动后变更，可能先显示即将运行的级别。与 hook_event_name、agent_id、agent_type 同属 Hook 输入环境。" ;
+    cc:attribute_concept "CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/hooks.md" .
+
 cc:env_loop_keepalive a cc:Capability ;
     rdfs:label "CLAUDE_CODE_LOOP_KEEPALIVE=1: one extra self-paced /loop iteration after an unscheduled turn" ;
     rdfs:comment "Official scheduled-task and environment documentation: set to 1 to run one extra iteration of an interactive self-paced /loop when its second or later iteration ends with nothing scheduled. The entry preserves the session-scoped loop boundary and does not describe cloud RemoteTrigger scheduling." ;
@@ -34571,6 +34598,20 @@ cc:env_mcp_disable_task_background a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/mcp.md" .
 
+cc:env_mcp_server_name a cc:Protocol ;
+    rdfs:label "CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量" ;
+    rdfs:comment "官方 MCP 文档：服务器进程环境中收到的当前 MCP 服务器名称；与 CLAUDE_CODE_MCP_SERVER_URL 配对，区别于插件根目录 CLAUDE_PLUGIN_ROOT。" ;
+    cc:attribute_concept "CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/mcp.md" .
+
+cc:env_mcp_server_url a cc:Protocol ;
+    rdfs:label "CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量" ;
+    rdfs:comment "官方 MCP 文档：服务器进程环境中收到的当前 MCP 服务器端点 URL；与 CLAUDE_CODE_MCP_SERVER_NAME 配对，仅作用于被启动的服务器进程环境。" ;
+    cc:attribute_concept "CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/mcp.md" .
+
 cc:env_mcp_tool_idle_timeout a cc:Capability ;
     rdfs:label "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT: idle-no-progress abort window for MCP tool calls" ;
     rdfs:comment "Official env-vars documentation: an MCP tool call aborts after this idle timeout if the server sends no response and no progress notification. It overrides per-transport idle defaults; zero disables the check, values below 1000 are raised to one second, and the effective overall MCP_TOOL_TIMEOUT caps it. It does not apply to IDE servers or SDK in-process servers. Requires Claude Code v2.1.187 or later." ;
@@ -34586,6 +34627,20 @@ cc:env_nonstreaming_timeout_retries a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact .
+
+cc:env_powershell_respect_execution_policy a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关" ;
+    rdfs:comment "PowerShell 工具默认绕过脚本执行策略；该绕过不覆盖 MachinePolicy/UserPolicy 组策略。置 1 时改为遵循机器有效执行策略，企业策略仍然生效。" ;
+    cc:attribute_concept "CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/tools-reference.md" .
+
+cc:env_proxy_resolves_hosts a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关" ;
+    rdfs:comment "代理后的 Watch/WebSocket 监听若报 could not resolve <host>，v2.1.319+ 置 1 让代理负责主机名解析；用于外部服务监听通道的网络边界排障。" ;
+    cc:attribute_concept "CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/tools-reference.md" .
 
 cc:env_safe_mode_troubleshooting_scope a cc:SecurityBoundary ;
     rdfs:label "CLAUDE_CODE_SAFE_MODE: troubleshooting mode that skips non-managed customization surfaces" ;
@@ -40863,8 +40918,10 @@ cc:tool_powershell a cc:Tool ;
     rdfs:label "PowerShell 原生命令工具" ;
     rdfs:comment "Windows 原生执行 PowerShell 命令；无 Git Bash 时自动启用；有 Git Bash 时按账号/变量开关；PreToolUse 经 tool_input.command 接收命令串，Hook 匹配须用 Bash|PowerShell 复合名" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_bash .
+    cc:note_integrates_with "",
+        "official-doc" ;
+    cc:rel_integrates_with cc:env_powershell_respect_execution_policy,
+        cc:tool_bash .
 
 cc:tool_push_notification a cc:Tool ;
     rdfs:label "PushNotification 桌面/手机推送通知工具" ;
@@ -41315,8 +41372,10 @@ cc:tool_web_search a cc:Tool ;
     rdfs:label "WebSearch 网络搜索工具" ;
     rdfs:comment "执行网络检索；手动模式需审批；授权可按仓库永久保存" ;
     cc:licenseStatus "capability-derived" ;
+    cc:note_depends_on "official-doc" ;
     cc:note_integrates_with "",
         "2.1.332: web searches failed with API error when allowed or blocked domain list was empty or duplicated." ;
+    cc:rel_depends_on cc:env_proxy_resolves_hosts ;
     cc:rel_integrates_with cc:cap_mcp_tools,
         cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error .
 
@@ -42478,10 +42537,12 @@ cc:tool_bash a cc:Tool ;
     cc:licenseStatus "built-in-tool" ;
     cc:note_constrained_by "" ;
     cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
+    cc:note_integrates_with "",
+        "official-doc" ;
     cc:rel_constrained_by cc:doc_bash_cwd_env_persistence ;
     cc:rel_depends_on cc:fix_windows_piped_raw_mode_hang ;
     cc:rel_integrates_with cc:doc_bash_foreground_timeout_env,
+        cc:env_bash_maintain_project_working_dir,
         cc:tool_agent_message,
         cc:tool_monitor .
 
@@ -42835,6 +42896,16 @@ cc:session_resume a cc:Session ;
     cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
         cc:session_script_json .
 
+cc:plugin_bundle a cc:Plugin ;
+    rdfs:label "插件打包单元" ;
+    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:doc_marketplace_manifest_entry_name_source_description,
+        cc:doc_mod_create_self_contained_component,
+        cc:hook_lifecycle,
+        cc:skill_workflow .
+
 cc:Protocol a owl:Class ;
     rdfs:label "协议/标准" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
@@ -42887,6 +42958,8 @@ cc:Protocol a owl:Class ;
         cc:entry_2_1_331_mcp_malformed_reply_tool_call_30min_hang,
         cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count,
         cc:entry_2_1_332_sse_mcp_event_stream_reconnect_hang,
+        cc:env_mcp_server_name,
+        cc:env_mcp_server_url,
         cc:feat_gateway_idp_connect_by_hostname,
         cc:feat_gateway_oidc_groups_jsonpath,
         cc:feat_mcp_protocol_elicit_20260728,
@@ -42916,16 +42989,6 @@ cc:Protocol a owl:Class ;
         cc:mcp_type_sdk_host,
         cc:proto_a2a,
         cc:protocol_acp .
-
-cc:plugin_bundle a cc:Plugin ;
-    rdfs:label "插件打包单元" ;
-    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:doc_marketplace_manifest_entry_name_source_description,
-        cc:doc_mod_create_self_contained_component,
-        cc:hook_lifecycle,
-        cc:skill_workflow .
 
 cc:cap_subagents a cc:Capability ;
     rdfs:label "子代理编排" ;
@@ -43882,6 +43945,7 @@ cc:HookEvent a owl:Class ;
         cc:entry_2_1_332_stop_prompt_hook_repeat_block_label,
         cc:entry_2_1_332_stop_prompt_hooks_repeat_block_label,
         cc:entry_2_1_332_unread_subagent_report_background_ctrl_c,
+        cc:env_hook_effort_level,
         cc:env_stop_hook_block_cap,
         cc:feat_21329_hooks_managed_settings_load_warning,
         cc:feat_21329_stop_hooks_monitor_classification,
@@ -46269,7 +46333,9 @@ cc:Capability a owl:Class ;
         cc:env_anthropic_default_model,
         cc:env_anthropic_model,
         cc:env_api_timeout_ms,
+        cc:env_auto_background_tasks,
         cc:env_aws_workspace_endpoint,
+        cc:env_bash_maintain_project_working_dir,
         cc:env_bedrock_region_tier,
         cc:env_bg_tasks_report_running,
         cc:env_checkpoint_disable_file_checkpointing,
@@ -46318,7 +46384,9 @@ cc:Capability a owl:Class ;
         cc:env_plugin_dir_watch,
         cc:env_plugin_dirs_session_load,
         cc:env_plugin_seed_dir_container,
+        cc:env_powershell_respect_execution_policy,
         cc:env_powershell_tool,
+        cc:env_proxy_resolves_hosts,
         cc:env_retry_watchdog_max_wait_ms,
         cc:env_send_feedback,
         cc:env_sessionend_hooks_timeout_ms,

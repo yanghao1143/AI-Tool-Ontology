@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4356** 个实例、**9055** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4363** 个实例、**9062** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -369,6 +369,8 @@
 | entry_2_1_310_mcp_elicititation_timeout_noninteractive_no_repeat | MCP tool call timing out in a non-interactive session with unanswered elicitation now tells Claude no answer came and not to repeat the call | official-public-docs-derived | Official changelog change: when an MCP tool call times out in a non-interactive session while the server's elicitation request is unanswered, the error message now states that no answer arrived and instructs Claude not to repeat the call. Records the MCP elicitation timeout behavior; MCP protocol negotiation follows the official MCP specification. |
 | entry_2_1_309_mcp_config_file_editable_by_sandbox_command_fix | Fixed sandboxed commands and auto-accepted edits modifying the MCP config file passed with --mcp-config | official-public-docs-derived | Official changelog fix: previously sandboxed commands and auto-accepted edits could alter the MCP configuration file supplied via --mcp-config; the write path is now protected. Records the MCP config filesystem boundary; MCP server configuration remains official documentation scope. |
 | entry_2_1_305_mcp_consent_dialog_enter_not_taken_as_accept | MCP consent dialogs improved so an Enter meant for the prompt is less likely to be taken as Accept | official-public-docs-derived | Official changelog improvement: MCP consent dialogs reduce the chance that an Enter directed at the prompt field is interpreted as the Accept choice. Records the MCP permission consent UX boundary; MCP server approval rules follow official permissions and MCP documentation. |
+| env_mcp_server_name | CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量 | official-doc-derived | 官方 MCP 文档：服务器进程环境中收到的当前 MCP 服务器名称；与 CLAUDE_CODE_MCP_SERVER_URL 配对，区别于插件根目录 CLAUDE_PLUGIN_ROOT。 |
+| env_mcp_server_url | CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量 | official-doc-derived | 官方 MCP 文档：服务器进程环境中收到的当前 MCP 服务器端点 URL；与 CLAUDE_CODE_MCP_SERVER_NAME 配对，仅作用于被启动的服务器进程环境。 |
 
 ## 协议 SDK 实现
 
@@ -2075,6 +2077,10 @@
 | env_workflow_subagent_model | CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL 统一 Workflow 代理模型 | configuration-documentation | 官方 changelog 2.1.329：让每个 Workflow 代理运行在同一指定模型上，其他普通子代理保留各自模型。边界：只约束模型指派，不改变工具权限、上下文隔离或 Workflow 并发上限。 |
 | env_shell_prefix | CLAUDE_CODE_SHELL_PREFIX Shell 命令包装前缀 | configuration-documentation | 官方 changelog 2.1.329：用于包装 Claude 自身与用户提供的 Shell 命令；修复 MCP stdio 服务器在参数含空格或 Shell 元字符时收到损坏参数的问题。边界：只控制命令包装，不改变命令权限判定、沙箱隔离或工具结果。 |
 | env_disable_nonstreaming_fallback | CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK 关闭非流式兜底 | configuration-documentation | 官方 changelog 2.1.329：流式请求失败时禁用非流式兜底请求。边界：只关闭降级通道，不改变流式重试次数、超时上限、工具结果或会话历史。 |
+| env_bash_maintain_project_working_dir | CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关 | official-doc-derived | 前台 PowerShell/Bash 命令结束在工作目录之外时，默认重置回项目目录并在结果附 Shell cwd was reset；置 1 可关闭该重置行为。子代理会话从不继承工作目录变更；环境变量不跨命令持久。 |
+| env_powershell_respect_execution_policy | CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关 | official-doc-derived | PowerShell 工具默认绕过脚本执行策略；该绕过不覆盖 MachinePolicy/UserPolicy 组策略。置 1 时改为遵循机器有效执行策略，企业策略仍然生效。 |
+| env_proxy_resolves_hosts | CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关 | official-doc-derived | 代理后的 Watch/WebSocket 监听若报 could not resolve <host>，v2.1.319+ 置 1 让代理负责主机名解析；用于外部服务监听通道的网络边界排障。 |
+| env_auto_background_tasks | CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关 | official-doc-derived | 非交互模式下 MCP 服务器调用等待结果时默认转入后台，避免一次性运行在结果到达前结束；置 1 为相关后台任务行为开关。等待开放中的 elicitation 对话框期间调用不被后台化。 |
 
 ## 安全与许可边界
 
@@ -2791,6 +2797,7 @@
 | entry_2_1_330_sessionstart_env_vars_lost_p_continue | Environment variables written by a SessionStart hook are lost with claude -p --continue | changelog-derived | 官方 changelog 2.1.330：SessionStart hook 写入的环境变量在 claude -p --continue 时丢失。条目记录启动钩子环境变量传递边界。 |
 | entry_2_1_328_mcp_tool_hook_onfailure_block | mcp_tool hook supports onFailure: block so a failing hook blocks the action | changelog-derived | 官方 changelog 2.1.328：mcp_tool hooks 与命令、HTTP hooks 一样支持 onFailure: block；hook 调用失败时阻止对应动作。 |
 | entry_2_1_330_sessionstart_hook_env_vars_lost_p_continue | SessionStart Hook 写出的环境变量在 claude -p --continue 中不再丢失 | changelog-derived | 官方 changelog 2.1.330：SessionStart Hook 写出的环境变量在 claude -p --continue 中曾丢失；修复环境变量传递。边界：Hook 事件输出到会话环境的行为，不收录进程环境内部结构。 |
+| env_hook_effort_level | CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量 | official-doc-derived | Hook 脚本环境中 $CLAUDE_EFFORT 携带本次运行的 effort 级别；若级别在启动后变更，可能先显示即将运行的级别。与 hook_event_name、agent_id、agent_type 同属 Hook 输入环境。 |
 
 ## MemoryFile
 
@@ -13040,6 +13047,13 @@
 | CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK 跳过 Fast Mode 组织检查 | 集成 | Workflow agent model selection order and allowlist substitution | fast-mode rejection no repeat resend |
 | CLAUDE_CODE_USE_GATEWAY 网关环境变量回归修复 | 集成 | Workflow agent model selection order and allowlist substitution | gateway configuration regression fix |
 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 受边界约束 | 权限与沙箱边界 | TLS certificate trust boundary |
+| Bash Shell 命令执行工具 | 集成 | CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关 | official-doc |
+| PowerShell 原生命令工具 | 集成 | CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY 执行策略遵循开关 | official-doc |
+| WebSearch 网络搜索工具 | 依赖 | CLAUDE_CODE_PROXY_RESOLVES_HOSTS 代理主机名解析开关 | official-doc |
+| CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment | 集成 | CLAUDE_CODE_MCP_SERVER_NAME 注入 MCP 服务器进程的服务器名环境变量 | official-doc |
+| CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment | 集成 | CLAUDE_CODE_MCP_SERVER_URL 注入 MCP 服务器进程的服务器 URL 环境变量 | official-doc |
+| Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | 集成 | CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量 | official-doc |
+| CLAUDE_PROJECT_DIR: stable project root passed in the spawned MCP server environment | 集成 | CLAUDE_AUTO_BACKGROUND_TASKS 非交互运行后台任务自动挂起开关 | official-doc |
 
 ## 边界规则
 
