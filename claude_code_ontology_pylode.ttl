@@ -2824,6 +2824,19 @@ cc:doc_cache_fast_mode_separate_prefix a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_output_style_retained ;
     cc:source "doc_cache_output_style_retained" .
 
+cc:doc_cache_gateway_cache_control_marker_boundary a cc:Capability ;
+    rdfs:label "Gateway cache_control marker propagation boundary" ;
+    rdfs:comment "官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。" ;
+    cc:attribute_area "prompt-caching" ;
+    cc:attribute_boundary_topic "cache_control marker propagation" ;
+    cc:attribute_protocol "llm-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "prompt-cache lifecycle context" ;
+    cc:note_integrates_with "gateway protocol passthrough" ;
+    cc:rel_depends_on cc:doc_cache_ttl_request_lifetime ;
+    cc:rel_integrates_with cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
+
 cc:doc_cache_invalidate_effort a cc:Capability ;
     rdfs:label "推理强度切换使缓存失效（Changing effort level）" ;
     rdfs:comment "多数模型的不同 effort 级别拥有各自缓存；会话中途改变强度会导致整轮请求重新计算。" ;
@@ -36028,14 +36041,6 @@ cc:doc_llm_gateway_connect_credential_base_url_header_mapping a cc:Protocol ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/llm-gateway-connect.md" .
 
-cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features a cc:Protocol ;
-    rdfs:label "LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through" ;
-    rdfs:comment "网关兼容指南记录 API 格式、连接方式如何影响模型 ID/beta/请求字段与默认值、请求与响应头、系统提示归属块和特性透传；兼容不等于官方认证或相同服务条款。" ;
-    cc:attribute_documentation_status "official public documentation" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/llm-gateway-protocol.md" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/llm-gateway-protocol.md" .
-
 cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential a cc:CIIntegration ;
     rdfs:label "LLM gateway rollout: deployed HTTPS distribution address, provider forwarding credential, maintenance and organization rollout steps" ;
     rdfs:comment "组织网关推广文档要求网关以确切 HTTPS 地址分发而非重定向地址，并具备转发用提供方凭证；后续维护与推广步骤按官方页执行。" ;
@@ -43628,6 +43633,14 @@ cc:doc_legal_commercial_agreement_baseline_boundary a cc:SecurityBoundary ;
     cc:source "https://code.claude.com/docs/en/legal-and-compliance",
         "https://www.anthropic.com/legal/commercial-terms" .
 
+cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features a cc:Protocol ;
+    rdfs:label "LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through" ;
+    rdfs:comment "网关兼容指南记录 API 格式、连接方式如何影响模型 ID/beta/请求字段与默认值、请求与响应头、系统提示归属块和特性透传；兼容不等于官方认证或相同服务条款。" ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/llm-gateway-protocol.md" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/llm-gateway-protocol.md" .
+
 cc:doc_llm_gateway_provider_key_server_side_developer_credentials a cc:SecurityBoundary ;
     rdfs:label "Other LLM gateway: provider key stays server-side; developers hold gateway credentials; usage attribution and cost controls centralized" ;
     rdfs:comment "其他 LLM 网关公开边界：提供方密钥留在服务端，开发者持网关凭证；用量按开发者或团队归属，并可集中预算与速率限制；不把网关等同官方 Claude 模型服务。" ;
@@ -45339,16 +45352,6 @@ cc:doc_cache_disable_model_alias_environment_variables a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
-cc:doc_cache_ttl_request_lifetime a cc:Capability ;
-    rdfs:label "缓存 TTL 与请求生命周期（Which TTL each request gets）" ;
-    rdfs:comment "每条请求按模型与平台规则获得缓存 TTL；TTL 到期后缓存条目需重新写入，查询命中状态不持久保存为事实。" ;
-    cc:attribute_area "prompt-caching" ;
-    cc:attribute_doc_key "ttl" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:model_service_claude ;
-    cc:source "https://code.claude.com/docs/en/prompt-caching" .
-
 cc:doc_channel_inbound_sender_identity_gate a cc:SecurityBoundary ;
     rdfs:label "Channel inbound message gating checks sender identity, not chat or room identity" ;
     rdfs:comment "官方 Channels reference：未加门禁的频道是提示注入向量；发出 mcp.notification 前必须按发送者允许列表检查。群聊应使用 message.from.id，而不是 message.chat.id；允许房间身份不能让群内其他人注入消息。" ;
@@ -46518,6 +46521,16 @@ cc:doc_cache_output_style_retained a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_cache_invalidate_compaction ;
     cc:source "https://code.claude.com/docs/en/prompt-caching.md" .
+
+cc:doc_cache_ttl_request_lifetime a cc:Capability ;
+    rdfs:label "缓存 TTL 与请求生命周期（Which TTL each request gets）" ;
+    rdfs:comment "每条请求按模型与平台规则获得缓存 TTL；TTL 到期后缓存条目需重新写入，查询命中状态不持久保存为事实。" ;
+    cc:attribute_area "prompt-caching" ;
+    cc:attribute_doc_key "ttl" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_service_claude ;
+    cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
 cc:doc_computer_use_app_approval_session a cc:PermissionBoundary ;
     rdfs:label "Computer use 按会话审批应用（Approve apps per session）" ;
@@ -52722,6 +52735,7 @@ cc:Capability a owl:Class ;
         cc:doc_cache_denied_tool_invalidation,
         cc:doc_cache_disable_model_alias_environment_variables,
         cc:doc_cache_fast_mode_separate_prefix,
+        cc:doc_cache_gateway_cache_control_marker_boundary,
         cc:doc_cache_invalidate_compaction,
         cc:doc_cache_invalidate_effort,
         cc:doc_cache_invalidate_mcp,

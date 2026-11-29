@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4997** 个实例、**10050** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4998** 个实例、**10053** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2453,6 +2453,7 @@
 | doc_scheduled_loop_detach_keeps_running | 后台附着会话分离而不自停循环（detach without stopping a self-paced loop） | official-doc-derived | 官方定时任务文档：附着到后台会话且 Claude 空闲时，在空提示框按两次 Ctrl+C 分离会话；自节奏循环仍在等待下一次迭代并按计划触发。若希望停止循环，应在分离前按 Esc。固定间隔循环不随 Ctrl+C/Esc 停止，需显式取消。条目只记录公开的分离与停止边界，不收录后台进程调度、唤醒队列内部实现或凭证流程。 |
 | doc_scheduled_loop_cron_interval_conversion | 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | official-doc-derived | 官方定时任务文档：提供间隔时，/loop 将提示词间隔转换为 cron 表达式、安排作业并确认节拍与作业 ID。支持单位 s、m、h、d；秒按 cron 一分钟粒度向上取整；无法对齐到干净 cron 步进的间隔（如 7m、90m）取整到最近的可用步进，Claude 会说明所选结果。条目只记录公开时间表达式转换规则，不收录调度器内部队列或后台作业持久化实现。 |
 | env_otel_metrics_temporality_preference | OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | official-public-docs-derived | Official monitoring documentation: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE sets the metrics temporality preference. The default is delta; set cumulative when the backend expects cumulative temporality. The entry records this public SDK configuration boundary only, not exporter internals, collector deployment, or backend retention. |
+| doc_cache_gateway_cache_control_marker_boundary | Gateway cache_control marker propagation boundary | official-public-docs-derived | 官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。 |
 
 ## 安全与许可边界
 
@@ -14626,6 +14627,9 @@
 | Claude Agent SDK (TypeScript) | 暴露能力 | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | TypeScript Query.reloadPlugins exposes the addPlugins option. |
 | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | 集成 | TypeScript SDK SDKControlReloadPluginsResponse: plugin reload control result | addPlugins entries are supplied to reloadPlugins; the response records loaded plugin and MCP-server status. |
 | TypeScript Agent SDK reloadPlugins addPlugins option: mid-session local plugin folders | 集成 | SDK 插件打包加载能力 | Mid-session local plugin-folder loading belongs to the SDK plugin loading capability. |
+| class:Capability | 归类为 | Gateway cache_control marker propagation boundary |  |
+| Gateway cache_control marker propagation boundary | 集成 | LLM gateway compatibility: API formats, connection-method client defaults, request/response headers, attribution block and feature pass-through | gateway protocol passthrough |
+| Gateway cache_control marker propagation boundary | 依赖 | 缓存 TTL 与请求生命周期（Which TTL each request gets） | prompt-cache lifecycle context |
 
 ## 边界规则
 

@@ -25027,6 +25027,11 @@
     rdfs:comment "The TypeScript Agent SDK reloadPlugins({ addPlugins }) option loads plugin folders absent from the startup plugins option. Each entry is { type: \"local\", path } with an absolute path; loaded folders and their plugin MCP servers connect in one pass. After a successful load the folder remains part of the session and need not be passed again. If reloadPlugins rejects, none of the folders are added; documented refusals include a malformed or relative path, managed disableSideloadFlags, and sandbox rebuild failure. The Python SDK has no equivalent reloadPlugins method; use the /reload-plugins prompt instead." ;
     :licenseStatus "official-doc-derived" .
 
+:doc_cache_gateway_cache_control_marker_boundary a :Capability ;
+    rdfs:label "Gateway cache_control marker propagation boundary" ;
+    rdfs:comment "官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -55176,3 +55181,12 @@
 
 :doc_sdk_ts_add_plugins_option :integrates_with :sdk_cap_plugins ;
     :relationNote "Mid-session local plugin-folder loading belongs to the SDK plugin loading capability." .
+
+:class:Capability :instance_of :doc_cache_gateway_cache_control_marker_boundary ;
+    :relationNote "" .
+
+:doc_cache_gateway_cache_control_marker_boundary :integrates_with :doc_llm_gateway_protocol_api_formats_headers_passthrough_features ;
+    :relationNote "gateway protocol passthrough" .
+
+:doc_cache_gateway_cache_control_marker_boundary :depends_on :doc_cache_ttl_request_lifetime ;
+    :relationNote "prompt-cache lifecycle context" .
