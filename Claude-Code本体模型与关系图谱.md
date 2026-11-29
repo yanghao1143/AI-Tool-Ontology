@@ -4432,6 +4432,9 @@
 | entry_2_1_330_monitor_keeps_earlier_conversation_memory | Session | Monitor 运行期间保留早期会话内存修复 | configuration-documentation | 官方 changelog 2.1.330：Monitor 在结束前原先一直保留早期对话占用内存；该版本修复该内存滞留路径。边界：只约束 Monitor 会话内存释放，不改变监控触发条件或事件上报。 |
 | entry_2_1_329_codemode_runaway_loop_memory_limit_stop | 核心能力 | Code Mode 失控循环占满内存，现按上限停止 | configuration-documentation | 官方 changelog 2.1.329：Code Mode 中占满机器内存的失控循环原先继续运行；该版本使其在达到上限时停止。边界：上限只约束循环导致的内存失控，不改变回合数、预算上限或工具权限判定。 |
 | entry_2_1_329_status_line_script_no_end_memory_freeze | 核心能力 | 状态栏脚本无结束输出冻结提示并占用 GB 内存修复 | configuration-documentation | 官方 changelog 2.1.329：状态栏脚本持续打印而无结束标记时，原先冻结提示行并占用 GB 级内存；该版本修复。边界：约束状态栏脚本输出堆积，不改变脚本配置位置或 Hook/状态栏数据格式。 |
+| repo_qwen25_github | 仓库/分发制品 | QwenLM/Qwen2.5 Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5 承载 Qwen2.5 稠密开放权重语言模型系列（0.5B–72B）的官方 GitHub 仓库，含模型发布材料、示例与工具链；云端 Qwen2.5-Turbo / Qwen2.5-Plus 托管模型走 Model Studio，与开放权重分开建模。 |
+| repo_qwen25_coder_github | 仓库/分发制品 | QwenLM/Qwen2.5-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Coder 是 Qwen2.5-Coder 代码专用开放权重模型系列的官方 GitHub 仓库，覆盖代码生成、代码推理与修复相关发布材料与示例；仓库制品与托管模型服务分开建模。 |
+| repo_qwen25_vl_github | 仓库/分发制品 | QwenLM/Qwen2.5-VL Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-VL 是 Qwen2.5-VL 视觉多模态开放权重模型系列的官方 GitHub 仓库，承载图文/视频理解模型发布材料与示例；与本体中 Qwen-VL 开放权重家族条目关联，托管多模态模型走 Model Studio。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13557,6 +13560,12 @@
 | Monitor 运行期间保留早期会话内存修复 | 集成 | Task 任务清单工具组 |  |
 | Code Mode 失控循环占满内存，现按上限停止 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
 | 状态栏脚本无结束输出冻结提示并占用 GB 内存修复 | 集成 | hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen2.5 Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen2.5-Coder Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen2.5-VL Official GitHub Repository |  |
+| QwenLM/Qwen2.5 Official GitHub Repository | 集成 | Qwen3 Open-Weight Model Series |  |
+| QwenLM/Qwen2.5-Coder Official GitHub Repository | 集成 | QwenLM/Qwen2.5 Official GitHub Repository |  |
+| QwenLM/Qwen2.5-VL Official GitHub Repository | 集成 | QwenLM/Qwen2.5 Official GitHub Repository |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

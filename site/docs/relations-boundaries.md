@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4411** 个实例、**9120** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4414** 个实例、**9126** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2598,6 +2598,9 @@
 | repo_openai_dotnet | openai/openai-dotnet 官方 .NET SDK 仓库 | mit-verify-repository-license | OpenAI 官方 .NET SDK 源码仓库，承载 C# 客户端与流式响应封装实现。 |
 | repo_openai_ruby | openai/openai-ruby 官方 Ruby SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Ruby SDK 源码仓库，承载 `openai` gem 的客户端、类型声明与连接池实现。 |
 | repo_openai_openapi | openai/openai-openapi 官方 OpenAPI 规范仓库 | mit-verify-repository-license | OpenAI 官方 OpenAPI 规范仓库，发布 OpenAI REST API 的机器可读接口契约；SDK 客户端类型模型由该规范生成。 |
+| repo_qwen25_github | QwenLM/Qwen2.5 Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5 承载 Qwen2.5 稠密开放权重语言模型系列（0.5B–72B）的官方 GitHub 仓库，含模型发布材料、示例与工具链；云端 Qwen2.5-Turbo / Qwen2.5-Plus 托管模型走 Model Studio，与开放权重分开建模。 |
+| repo_qwen25_coder_github | QwenLM/Qwen2.5-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Coder 是 Qwen2.5-Coder 代码专用开放权重模型系列的官方 GitHub 仓库，覆盖代码生成、代码推理与修复相关发布材料与示例；仓库制品与托管模型服务分开建模。 |
+| repo_qwen25_vl_github | QwenLM/Qwen2.5-VL Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-VL 是 Qwen2.5-VL 视觉多模态开放权重模型系列的官方 GitHub 仓库，承载图文/视频理解模型发布材料与示例；与本体中 Qwen-VL 开放权重家族条目关联，托管多模态模型走 Model Studio。 |
 
 ## Channel
 
@@ -13160,6 +13163,12 @@
 | Monitor 运行期间保留早期会话内存修复 | 集成 | Task 任务清单工具组 |  |
 | Code Mode 失控循环占满内存，现按上限停止 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） |  |
 | 状态栏脚本无结束输出冻结提示并占用 GB 内存修复 | 集成 | hook_execution_complete 事件记录 Hook 输出体积与超限落盘数 |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen2.5 Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen2.5-Coder Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen2.5-VL Official GitHub Repository |  |
+| QwenLM/Qwen2.5 Official GitHub Repository | 集成 | Qwen3 Open-Weight Model Series |  |
+| QwenLM/Qwen2.5-Coder Official GitHub Repository | 集成 | QwenLM/Qwen2.5 Official GitHub Repository |  |
+| QwenLM/Qwen2.5-VL Official GitHub Repository | 集成 | QwenLM/Qwen2.5 Official GitHub Repository |  |
 
 ## 边界规则
 
