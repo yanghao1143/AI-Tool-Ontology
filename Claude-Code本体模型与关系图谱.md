@@ -5054,6 +5054,8 @@
 | doc_desktop_scheduled_task_worktree_isolation | 核心能力 | 桌面定时任务 Worktree 隔离选项：独立 Git 工作树运行 | official-public-docs-derived | 本地定时任务默认对工作目录当前状态运行，包括未提交改动；在任务 Edit 表单选择 Worktree 后，每次运行使用独立隔离的 Git 工作树。该选项仅当任务文件夹属于 Git 仓库时可用。 |
 | doc_desktop_scheduled_task_prompt_file | MemoryFile | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | official-public-docs-derived | 本地任务提示存放在 ~/.claude/scheduled-tasks/<task-name>/ 目录（设置 CLAUDE_CONFIG_DIR 时位于其下）；SKILL.md 使用 YAML frontmatter 记录 name 与 description，正文为任务提示，改动在下一次运行生效。调度计划、文件夹与启用状态不在该文件内保存。 |
 | doc_desktop_scheduled_task_detail_management | 核心能力 | 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | official-public-docs-derived | 本地任务详情页支持 Run now 立即运行、Active/Paused 暂停恢复、Edit 修改提示/计划/文件夹等设置；History 列出过去运行与跳过原因，Always allowed 面板查看并撤销已保存的工具批准。删除任务会归档其创建的会话，而不是删除会话。 |
+| entry_2_1_288_prompt_draft_recovery_up_arrow | 核心能力 | Ctrl+C 清空提示词后的草稿恢复：空提示词按 ↑ 找回草稿（含粘贴文本与图片） | official-public-changelog-entry | Official 2.1.288 changelog: after a prompt is cleared with Ctrl+C, pressing Up on the empty prompt restores the draft, including pasted text and attached images. This covers terminal input draft recovery only; it does not restore sent session turns or filesystem files. |
+| entry_2_1_326_mod_box_text_layout_props | 核心能力 | Mod Box/Text 布局属性：Box overflowX=scroll；Text maxLines 与 wrap=clip | official-public-changelog-entry | Official 2.1.326 changelog: a Mod Box accepts overflowX="scroll", and a Mod Text accepts maxLines and wrap="clip" for clipped wrapped text. These are Mod UI layout properties only; no internal renderer implementation, source structure, or model detail is recorded. |
 
 ## 3. 关系表：组件如何连通
 
@@ -15198,6 +15200,10 @@
 | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 Desktop 定时任务文档；本地 Desktop 任务子树 |
 | Capability | instance_of | 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | TBox 分类边 |
 | 桌面定时任务详情页管理：Run now、启停、历史与允许权限 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 Desktop 定时任务文档；本地 Desktop 任务子树 |
+| class:Capability | instance_of | Ctrl+C 清空提示词后的草稿恢复：空提示词按 ↑ 找回草稿（含粘贴文本与图片） | TBox classification edge |
+| Terminal CLI 终端命令行形态 | 集成 | Ctrl+C 清空提示词后的草稿恢复：空提示词按 ↑ 找回草稿（含粘贴文本与图片） | changelog 2.1.288 entry; anchored to existing Terminal CLI surface |
+| class:Capability | instance_of | Mod Box/Text 布局属性：Box overflowX=scroll；Text maxLines 与 wrap=clip | TBox classification edge |
+| Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes | 集成 | Mod Box/Text 布局属性：Box overflowX=scroll；Text maxLines 与 wrap=clip | changelog 2.1.326 entry; anchored to existing Mod UI elements reference |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
