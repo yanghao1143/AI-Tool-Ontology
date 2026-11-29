@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4971** 个实例、**9976** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4973** 个实例、**9983** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2800,6 +2800,8 @@
 | doc_cloud_session_delete_permanent_data_boundary | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | official-public-documentation | Deleting a session permanently removes the session and its data and cannot be undone. The action is available from the sidebar, session menu, or Archived tab after archiving. The boundary distinguishes permanent deletion from archiving; it does not describe recovery, backups, or retained audit copies. |
 | doc_cli_cloud_session_handoff_one_way_boundary | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | official-public-documentation | From the CLI, session handoff is one-way: --teleport pulls a cloud session into the terminal, while an existing terminal session cannot be pushed to the cloud. The --cloud flag with a task description creates a new cloud session for the current repository. The boundary does not model model access, approval rules, or runner isolation. |
 | fix_virtual_drive_inode_zero_custom_agent_command_style_load | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | official-changelog-derived | 官方 2.1.332 changelog 修复：在报告 inode 为 0 的虚拟盘（例如挂载为 Windows 驱动器的加密保险库）上，首个之后的自定义代理、斜杠命令与输出风格原先无法加载；修复后可正常加载。边界：仅记录公开文件系统兼容性与加载修复；不收录挂载驱动、虚拟盘枚举、内部存储或插件打包实现。 |
+| doc_legal_commercial_agreement_baseline_boundary | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | official-public-docs-derived | 官方 legal-and-compliance 文档：直接使用 Claude API（1P），或经 Amazon Bedrock、Google Cloud Agent Platform（3P）访问时，既有商业协议均适用于 Claude Code 使用；除双方另有约定外，不另设默认商业条款。Claude Code 无论通过何种平台访问，仍受 Anthropic 标准条款约束。本条目只记录协议适用基线与接入通道，不收录费率、订阅承诺或合同条文。 |
+| doc_legal_claude_code_name_logo_trademark_boundary | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | official-public-docs-derived | 官方 legal-and-compliance 文档：集成商可以准确地用纯文本说明自己的产品预装或运行 Claude Code；不得将 Claude Code 或 Anthropic 的名称、标志用于自有产品、功能或公司名称，不得用于自有 logo，也不得以暗示 Anthropic 开发、背书或与产品合作的方式使用。其他名称或标志使用须遵循 Anthropic Trademark Guidelines 并取得书面许可。本条目只记录公开品牌使用边界，不收录商标执法内部规则。 |
 
 ## 模型与托管服务
 
@@ -14531,6 +14533,13 @@
 | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | 旧版命令文件 .claude/commands/（已并入 Skills 兼容保留） | changelog 2.1.332: slash commands loaded from virtual drive |
 | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | /output-style 输出风格列表与切换 | changelog 2.1.332: output styles loaded from virtual drive |
 | /fork 回执快速重复点击不再延迟会话后台化 | 集成 | 会话分支 Branch / Fork | changelog 2.1.332: fork receipt interaction and background scheduling |
+| class:SecurityBoundary | 归类为 | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 |  |
+| class:SecurityBoundary | 归类为 | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 |  |
+| Claude Code CLI | 受边界约束 | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | Official legal-and-compliance documentation: CLI usage follows the applicable existing commercial agreement. |
+| Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | 集成 | Claude Code CLI | Commercial agreement baseline applies to the Claude Code CLI surface. |
+| Hosted or preinstalled Claude Code must run the unmodified Anthropic binary; each end user authenticates with their own credential and usage is not resold or intermediated | 受边界约束 | Claude Code 商业协议适用基线：直接 API、Bedrock 与 Vertex 通道沿用既有协议 | Product-offering conditions sit under the applicable existing commercial agreement baseline. |
+| Claude Code CLI | 受边界约束 | Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | Official legal-and-compliance documentation: CLI-related product branding follows the trademark boundary. |
+| Claude Code / Anthropic 名称与商标使用边界：纯文本说明可用，标识与暗示背书受限 | 集成 | Claude Code CLI | Trademark boundary applies alongside the Claude Code CLI surface. |
 
 ## 边界规则
 
