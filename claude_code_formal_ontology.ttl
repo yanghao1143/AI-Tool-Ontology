@@ -32402,6 +32402,21 @@ cc:setting_load_test_mode a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_gateway .
 
+cc:setting_marketplace_path_pattern_allowlist a cc:Capability ;
+    rdfs:label "pathPattern 文件系统市场来源正则白名单条目" ;
+    rdfs:comment "官方 settings-reference：插件市场白名单中的 pathPattern 来源类型要求必填 pathPattern 正则；该正则在 file 与 directory 来源的 path 中任意位置匹配，以 ^ 开头可锁定路径前缀。它与面向网络来源的 hostPattern 互补，用于放行本地文件系统市场目录。条目记录来源匹配规则，不收录仓库私有路径或安装凭证。" ;
+    cc:attribute_matched_sources "['file', 'directory']" ;
+    cc:attribute_provenance_timestamp "2026-11-29T23:49:18Z" ;
+    cc:attribute_source_section "settings-reference allowed marketplace source types" ;
+    cc:attribute_source_type "pathPattern" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "official Claude Code settings-reference and desktop documentation" ;
+    cc:note_integrates_with "official Claude Code settings-reference and desktop documentation" ;
+    cc:rel_constrained_by cc:doc_setting_strict_known_marketplaces ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/desktop",
+        "https://code.claude.com/docs/en/settings-reference" .
+
 cc:setting_mask_claims a cc:Capability ;
     rdfs:label "maskClaims JWT 声明掩码" ;
     rdfs:comment "JWT 掩码配置：对令牌声明进行脱敏处理。" ;
@@ -33238,20 +33253,27 @@ cc:setting_spinner_tips_override a cc:Capability ;
     cc:attribute_channel "official settings reference" ;
     cc:attribute_scope "Claude Code settings.json / documented global config key" ;
     cc:licenseStatus "public-documentation-setting-no-source-code" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:setting_spinner_tips_enabled ;
+    cc:note_integrates_with "",
+        "official Claude Code settings-reference and desktop documentation" ;
+    cc:rel_integrates_with cc:setting_spinner_tips_enabled,
+        cc:setting_spinner_verbs,
+        cc:settings_precedence ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
-cc:setting_ssh_host_commands a cc:IntegrationArtifact ;
-    rdfs:label "sshHostCommands 命令来源主机的 Desktop SSH 连接清单" ;
-    rdfs:comment "Adds SSH connections whose host comes from a command to the Desktop environment selector; Desktop runs each entry command locally when creating a connection or machine." ;
-    cc:attribute_boundary_note "Command-derived SSH connection configuration; shell credential material remains outside ontology facts." ;
-    cc:attribute_channel "official settings reference" ;
-    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
-    cc:licenseStatus "public-documentation-setting-no-source-code" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:setting_desktop_ssh_configs ;
-    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
+cc:setting_ssh_host_command_start_directory a cc:IntegrationArtifact ;
+    rdfs:label "sshHostCommands 连接条目可选 startDirectory 启动目录字段" ;
+    rdfs:comment "官方 settings-reference：sshHostCommands 数组条目必填 id、name、command，可选 sshIdentityFile 与 startDirectory；Desktop 不把 command 当作 shell 语法解析，管道与变量不生效。startDirectory 用于指定该命令来源 SSH 连接的启动目录。条目只记录字段职责与可选性边界，不收录主机地址、身份文件内容或连接凭证。" ;
+    cc:attribute_optional_fields "['sshIdentityFile', 'startDirectory']" ;
+    cc:attribute_provenance_timestamp "2026-11-29T23:49:18Z" ;
+    cc:attribute_required_fields "['id', 'name', 'command']" ;
+    cc:attribute_setting_key "sshHostCommands[].startDirectory" ;
+    cc:attribute_source_section "settings-reference sshHostCommands" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code settings-reference and desktop documentation" ;
+    cc:rel_integrates_with cc:setting_desktop_ssh_configs,
+        cc:setting_ssh_host_commands ;
+    cc:source "https://code.claude.com/docs/en/desktop",
+        "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_strict_plugin_only_customization_agents a cc:SecurityBoundary ;
     rdfs:label "strictPluginOnlyCustomization.agents: lock the agents customization surface" ;
@@ -33385,16 +33407,19 @@ cc:setting_vim_insert_mode_remaps a cc:Capability ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
-cc:setting_voice_enabled a cc:Capability ;
-    rdfs:label "voiceEnabled 旧版布尔语音口述开关" ;
-    rdfs:comment "Deprecated since the `voice` object replaced it; Claude Code still reads the older single-boolean form so legacy settings files keep working; new configuration should use `voice.enabled`." ;
-    cc:attribute_boundary_note "Legacy compatibility flag; audio transcription remains a separate server-side boundary." ;
-    cc:attribute_channel "official settings reference" ;
-    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
-    cc:licenseStatus "public-documentation-setting-no-source-code" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_voice_dictation ;
-    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
+cc:setting_voice_auto_submit a cc:Capability ;
+    rdfs:label "voice.autoSubmit hold 模式松开按键即提交提示词开关" ;
+    rdfs:comment "官方 settings-reference：voice 设置对象的 autoSubmit 为布尔值，仅在 hold 模式下生效；松开口述按键时提交提示词。tap 模式由单独的按键启停流程处理；语音口述需要 claude.ai 账户。条目只记录模式适用范围与提交行为，不收录语音识别内部模型或音频处理细节。" ;
+    cc:attribute_applies_to_mode "hold" ;
+    cc:attribute_provenance_timestamp "2026-11-29T23:49:18Z" ;
+    cc:attribute_setting_key "voice.autoSubmit" ;
+    cc:attribute_source_section "settings-reference voice object" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code settings-reference and desktop documentation" ;
+    cc:rel_integrates_with cc:cap_voice_dictation,
+        cc:setting_voice_enabled ;
+    cc:source "https://code.claude.com/docs/en/desktop",
+        "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_workflow_keyword_trigger a cc:Capability ;
     rdfs:label "workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword" ;
@@ -43829,16 +43854,6 @@ cc:setting_cross_session_inbound a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_network .
 
-cc:setting_desktop_ssh_configs a cc:IntegrationArtifact ;
-    rdfs:label "sshConfigs distributes shared Desktop SSH connections to a team" ;
-    rdfs:comment "Official settings reference: sshConfigs adds SSH connections to the Desktop environment selector. Administrators use it to distribute shared connections; users may select a managed connection and set their own worktree folder, but cannot edit other fields or delete it in the app. Each object requires id, name, and sshHost, with optional sshPort and sshIdentityFile; the desktop app reads User or Managed scope." ;
-    cc:attribute_optional "['sshPort', 'sshIdentityFile']" ;
-    cc:attribute_required "['id', 'name', 'sshHost']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:surface_desktop ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:setting_disable_connectors a cc:Capability ;
     rdfs:label "disableClaudeAiConnectors 托管例外键" ;
     rdfs:comment "任意作用域 true 即生效，即使托管源设为 false；限制 claude.ai 连接器接入" ;
@@ -43955,18 +43970,16 @@ cc:setting_sandbox_network_allow_managed_domains_only a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_sandbox_network_isolation ;
     cc:source "https://code.claude.com/docs/en/settings-reference.md" .
 
-cc:setting_spinner_verbs a cc:Capability ;
-    rdfs:label "`spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode" ;
-    rdfs:comment "Official settings reference: spinnerVerbs supplies an optional verbs array and mode. Append adds verbs to the built-in rotation; replace shows only configured verbs, but an empty verbs array keeps the built-in list. This setting controls only progress wording, not turn state, hooks, model selection or tool approval." ;
-    cc:attribute_empty_replace_boundary "empty verbs array retains built-in verbs" ;
-    cc:attribute_fields "['verbs', 'mode']" ;
-    cc:attribute_mode_values "['append', 'replace']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
+cc:setting_ssh_host_commands a cc:IntegrationArtifact ;
+    rdfs:label "sshHostCommands 命令来源主机的 Desktop SSH 连接清单" ;
+    rdfs:comment "Adds SSH connections whose host comes from a command to the Desktop environment selector; Desktop runs each entry command locally when creating a connection or machine." ;
+    cc:attribute_boundary_note "Command-derived SSH connection configuration; shell credential material remains outside ontology facts." ;
+    cc:attribute_channel "official settings reference" ;
+    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
+    cc:licenseStatus "public-documentation-setting-no-source-code" ;
     cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:settings_managed ;
-    cc:rel_integrates_with cc:settings_precedence ;
-    cc:source "https://code.claude.com/docs/en/settings-reference.md" .
+    cc:rel_integrates_with cc:setting_desktop_ssh_configs ;
+    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
 cc:setting_sync_ai_plugins a cc:Capability ;
     rdfs:label "syncClaudeAiPlugins 与 claude.ai 插件同步开关" ;
@@ -43981,6 +43994,17 @@ cc:setting_sync_plugins a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_list_plugins .
+
+cc:setting_voice_enabled a cc:Capability ;
+    rdfs:label "voiceEnabled 旧版布尔语音口述开关" ;
+    rdfs:comment "Deprecated since the `voice` object replaced it; Claude Code still reads the older single-boolean form so legacy settings files keep working; new configuration should use `voice.enabled`." ;
+    cc:attribute_boundary_note "Legacy compatibility flag; audio transcription remains a separate server-side boundary." ;
+    cc:attribute_channel "official settings reference" ;
+    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
+    cc:licenseStatus "public-documentation-setting-no-source-code" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_voice_dictation ;
+    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
 cc:setting_webfetch_skip_preflight a cc:SecurityBoundary ;
     rdfs:label "skipWebFetchPreflight skips the per-hostname WebFetch domain safety check" ;
@@ -45949,17 +45973,6 @@ cc:doc_session_plaintext_jsonl_transcript_disk_record a cc:Session ;
     cc:source "https://code.claude.com/docs/en/claude-directory",
         "https://code.claude.com/docs/en/how-claude-code-works" .
 
-cc:doc_setting_strict_known_marketplaces a cc:PermissionBoundary ;
-    rdfs:label "strictKnownMarketplaces allowlists marketplace sources for add, install and update" ;
-    rdfs:comment "Official settings-reference: the managed array restricts which marketplace sources can be added and used. The policy is enforced on marketplace add and on plugin install, update, refresh and auto-update before network or filesystem operations; an empty array locks every source including the official Anthropic marketplace. This entry records the policy gate only, not marketplace registration." ;
-    cc:attribute_scope "Managed" ;
-    cc:attribute_setting_key "strictKnownMarketplaces" ;
-    cc:attribute_type "array of marketplace source objects" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:plugin_marketplace ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:doc_settings_managed_source_status a cc:PermissionBoundary ;
     rdfs:label "组织托管设置来源与 /status 可见性" ;
     rdfs:comment "组织托管设置由服务端配置、MDM/OS 策略或 managed-settings.json、嵌入宿主 managedSettings 等下发；个人文件不能覆盖托管项；/status 的 Setting sources 行展示适用的托管来源。" ;
@@ -47021,6 +47034,16 @@ cc:setting_deep_link_registration_disabled a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:setting_desktop_ssh_configs a cc:IntegrationArtifact ;
+    rdfs:label "sshConfigs distributes shared Desktop SSH connections to a team" ;
+    rdfs:comment "Official settings reference: sshConfigs adds SSH connections to the Desktop environment selector. Administrators use it to distribute shared connections; users may select a managed connection and set their own worktree folder, but cannot edit other fields or delete it in the app. Each object requires id, name, and sshHost, with optional sshPort and sshIdentityFile; the desktop app reads User or Managed scope." ;
+    cc:attribute_optional "['sshPort', 'sshIdentityFile']" ;
+    cc:attribute_required "['id', 'name', 'sshHost']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:surface_desktop ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:setting_plugin_suggestion_marketplaces a cc:Plugin ;
     rdfs:label "pluginSuggestionMarketplaces names sources for contextual plugin install suggestions" ;
     rdfs:comment "Official settings reference: this array names marketplaces whose plugins can appear as contextual install suggestions, spinner tips, and pinned entries at the top of the /plugin Discover tab. The built-in first-party frontend-design tip is unaffected; suggestions follow each marketplace entry's relevance declaration. The setting is Managed scope." ;
@@ -47051,6 +47074,19 @@ cc:setting_spinner_tips_enabled a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_user ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
+
+cc:setting_spinner_verbs a cc:Capability ;
+    rdfs:label "`spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode" ;
+    rdfs:comment "Official settings reference: spinnerVerbs supplies an optional verbs array and mode. Append adds verbs to the built-in rotation; replace shows only configured verbs, but an empty verbs array keeps the built-in list. This setting controls only progress wording, not turn state, hooks, model selection or tool approval." ;
+    cc:attribute_empty_replace_boundary "empty verbs array retains built-in verbs" ;
+    cc:attribute_fields "['verbs', 'mode']" ;
+    cc:attribute_mode_values "['append', 'replace']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:settings_managed ;
+    cc:rel_integrates_with cc:settings_precedence ;
+    cc:source "https://code.claude.com/docs/en/settings-reference.md" .
 
 cc:settings_managed_model_lock a cc:Capability ;
     rdfs:label "托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁）" ;
@@ -47806,6 +47842,17 @@ cc:doc_session_scratchpad_dir a cc:IntegrationArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/claude-directory" .
+
+cc:doc_setting_strict_known_marketplaces a cc:PermissionBoundary ;
+    rdfs:label "strictKnownMarketplaces allowlists marketplace sources for add, install and update" ;
+    rdfs:comment "Official settings-reference: the managed array restricts which marketplace sources can be added and used. The policy is enforced on marketplace add and on plugin install, update, refresh and auto-update before network or filesystem operations; an empty array locks every source including the official Anthropic marketplace. This entry records the policy gate only, not marketplace registration." ;
+    cc:attribute_scope "Managed" ;
+    cc:attribute_setting_key "strictKnownMarketplaces" ;
+    cc:attribute_type "array of marketplace source objects" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_steward_repository_start_option_modes a cc:CodingAgent ;
     rdfs:label "PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off" ;
@@ -50749,14 +50796,6 @@ cc:boundary_license a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:boundary_trademark,
         cc:doc_legal_customer_offering_unmodified_binary_enduser_credential_boundary .
 
-cc:cap_voice_dictation a cc:Capability ;
-    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
-    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_send_feedback ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:cli_cmd_auth_login a cc:Capability ;
     rdfs:label "claude auth login 登录命令（--email/--sso/--console）" ;
     rdfs:comment "登录 Anthropic 账户；--email 预填邮箱，--sso 强制 SSO，--console 以 Console API 用量计费而非订阅" ;
@@ -50855,6 +50894,14 @@ cc:MemoryContext a owl:Class ;
         cc:memctx_openai_agents_sqlalchemy_session,
         cc:memctx_openai_responses_compaction_session,
         cc:skill_content_lifecycle_message_persists_permission_clears .
+
+cc:cap_voice_dictation a cc:Capability ;
+    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
+    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_send_feedback ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:doc_mcp_oauth_preconfigured_client a cc:Capability ;
     rdfs:label "MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`)" ;
@@ -52465,6 +52512,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:setting_sandbox_network_socks_proxy_port,
         cc:setting_sandbox_ripgrep_binary,
         cc:setting_sandbox_socat_path,
+        cc:setting_ssh_host_command_start_directory,
         cc:setting_ssh_host_commands,
         cc:team_config_file .
 
@@ -56875,6 +56923,7 @@ cc:Capability a owl:Class ;
         cc:setting_list_merge,
         cc:setting_load_test_mode,
         cc:setting_managed_source,
+        cc:setting_marketplace_path_pattern_allowlist,
         cc:setting_mask_claims,
         cc:setting_mask_duplicates,
         cc:setting_max_effort,
@@ -56916,6 +56965,7 @@ cc:Capability a owl:Class ;
         cc:setting_time_zone,
         cc:setting_use_auto_mode_plan,
         cc:setting_vim_insert_mode_remaps,
+        cc:setting_voice_auto_submit,
         cc:setting_voice_enabled,
         cc:setting_wheel_scroll_acceleration_enabled,
         cc:setting_workflow_keyword_trigger,

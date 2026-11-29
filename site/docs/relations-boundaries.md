@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5188** 个实例、**10571** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5191** 个实例、**10582** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2547,6 +2547,8 @@
 | doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off | Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server | official-public-docs-derived | Official plugin-evals documentation: --allow-real-servers starts the real process for each server that has no mock, keeping mocked tools answering from their files. --mocks off ignores the mocks/ directory entirely and starts every server the plugin declares. Either way real MCP processes run as the user outside the run sandbox, and their tools need a named --allow-tools grant; mocked MCP tools need no grant. Real-server selection is a test-isolation control, not a production deployment description. |
 | cap_openai_agents_model_input_filter | Agents SDK · Model Input Filter（模型调用前输入过滤回调） | open-source-sdk-documented-capability | RunConfig.call_model_input_filter 在模型调用前编辑准备好的模型输入；回调接收当前代理、上下文与合并后的输入项（存在会话历史时已并入本轮），返回必填 input 为输入项列表的 ModelInputData；Runner 传入输入列表副本，回调可裁剪、替换或重排而不就地改动原始列表。使用会话时回调在历史加载并合并之后运行；使用服务端对话状态时，回调作用于下一次 Responses API 调用的准备载荷；典型用途为脱敏、裁剪过长历史或追加系统指引。 |
 | cap_openai_agents_error_handlers | Agents SDK · Run Error Handlers（运行错误处理器） | open-source-sdk-documented-capability | Runner 各入口接受 error_handlers 字典，按错误类别注册处理器；受支持键为 max_turns、model_refusal 与 invalid_final_output；对应错误触发时可返回受控最终输出，而不是让运行以该错误直接结束。 |
+| setting_voice_auto_submit | voice.autoSubmit hold 模式松开按键即提交提示词开关 | official-doc-derived | 官方 settings-reference：voice 设置对象的 autoSubmit 为布尔值，仅在 hold 模式下生效；松开口述按键时提交提示词。tap 模式由单独的按键启停流程处理；语音口述需要 claude.ai 账户。条目只记录模式适用范围与提交行为，不收录语音识别内部模型或音频处理细节。 |
+| setting_marketplace_path_pattern_allowlist | pathPattern 文件系统市场来源正则白名单条目 | official-doc-derived | 官方 settings-reference：插件市场白名单中的 pathPattern 来源类型要求必填 pathPattern 正则；该正则在 file 与 directory 来源的 path 中任意位置匹配，以 ^ 开头可锁定路径前缀。它与面向网络来源的 hostPattern 互补，用于放行本地文件系统市场目录。条目记录来源匹配规则，不收录仓库私有路径或安装凭证。 |
 
 ## 安全与许可边界
 
@@ -15308,6 +15310,17 @@
 | class:SecurityBoundary | 归类为 | Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings |  |
 | class:SecurityBoundary | 归类为 | Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges |  |
 | class:SecurityBoundary | 归类为 | Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode |  |
+| spinnerTipsOverride 追加或替换自定义 spinner 提示 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | official Claude Code settings-reference and desktop documentation |
+| spinnerTipsOverride 追加或替换自定义 spinner 提示 | 集成 | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | official Claude Code settings-reference and desktop documentation |
+| class:Capability | 归类为 | voice.autoSubmit hold 模式松开按键即提交提示词开关 | official Claude Code settings-reference and desktop documentation |
+| voice.autoSubmit hold 模式松开按键即提交提示词开关 | 集成 | 语音口述输入 Tap-mode Voice Dictation | official Claude Code settings-reference and desktop documentation |
+| voice.autoSubmit hold 模式松开按键即提交提示词开关 | 集成 | voiceEnabled 旧版布尔语音口述开关 | official Claude Code settings-reference and desktop documentation |
+| class:Capability | 归类为 | pathPattern 文件系统市场来源正则白名单条目 | official Claude Code settings-reference and desktop documentation |
+| pathPattern 文件系统市场来源正则白名单条目 | 集成 | 插件市场 marketplace.json 目录仓库 | official Claude Code settings-reference and desktop documentation |
+| pathPattern 文件系统市场来源正则白名单条目 | 受边界约束 | strictKnownMarketplaces allowlists marketplace sources for add, install and update | official Claude Code settings-reference and desktop documentation |
+| class:IntegrationArtifact | 归类为 | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | official Claude Code settings-reference and desktop documentation |
+| sshHostCommands 连接条目可选 startDirectory 启动目录字段 | 集成 | sshHostCommands 命令来源主机的 Desktop SSH 连接清单 | official Claude Code settings-reference and desktop documentation |
+| sshHostCommands 连接条目可选 startDirectory 启动目录字段 | 集成 | sshConfigs distributes shared Desktop SSH connections to a team | official Claude Code settings-reference and desktop documentation |
 
 ## 边界规则
 

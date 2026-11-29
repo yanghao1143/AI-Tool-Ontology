@@ -5209,6 +5209,9 @@
 | doc_settings_sandbox_path_prefix_resolution | 安全与许可边界 | Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings | official-public-docs-derived | Official settings-reference: paths in allowWrite, denyWrite, denyRead, allowRead and credentials.files resolve by prefix. A leading / denotes an absolute filesystem-root path; ~/ resolves relative to the home directory; ./ or no prefix resolves relative to the project root for project settings, or to ~/.claude for user settings. The prefix decides how a rule path matches a sandboxed command's filesystem access before any allow/deny decision. |
 | doc_footer_badge_link_constraints | 安全与许可边界 | Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges | official-public-docs-derived | Official settings-reference: each footerLinksRegexes entry's URL, label and badge count are bounded. Captured values are URL-encoded and the constructed URL must share the template's literal origin; a capture may fill a path segment or query value but cannot change where the link points. Constructed URLs longer than 2048 characters are dropped. The scheme must be https, http, or a recognized editor/workspace deep-link scheme. The label defaults to the matched text and is truncated to 28 display columns; at most five badges render, and the oldest badge is displaced by newer matches. |
 | doc_sandbox_mask_entry_extract_decode_fields | 安全与许可边界 | Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode | official-public-docs-derived | Official settings-reference: a sandbox mask entry accepts optional extract and decode fields. Without extract or decode, Claude Code replaces the entire file content or environment value with one sentinel. extract is a regular expression with at least one capturing group and masks only the text captured by group 1 of each match, leaving the rest parseable; extract and decode cannot be combined on the same entry. On macOS with filesystem isolation on, Claude Code applies a mask entry as a deny rule before extract or decode runs. |
+| setting_voice_auto_submit | 核心能力 | voice.autoSubmit hold 模式松开按键即提交提示词开关 | official-doc-derived | 官方 settings-reference：voice 设置对象的 autoSubmit 为布尔值，仅在 hold 模式下生效；松开口述按键时提交提示词。tap 模式由单独的按键启停流程处理；语音口述需要 claude.ai 账户。条目只记录模式适用范围与提交行为，不收录语音识别内部模型或音频处理细节。 |
+| setting_marketplace_path_pattern_allowlist | 核心能力 | pathPattern 文件系统市场来源正则白名单条目 | official-doc-derived | 官方 settings-reference：插件市场白名单中的 pathPattern 来源类型要求必填 pathPattern 正则；该正则在 file 与 directory 来源的 path 中任意位置匹配，以 ^ 开头可锁定路径前缀。它与面向网络来源的 hostPattern 互补，用于放行本地文件系统市场目录。条目记录来源匹配规则，不收录仓库私有路径或安装凭证。 |
+| setting_ssh_host_command_start_directory | IntegrationArtifact | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | official-doc-derived | 官方 settings-reference：sshHostCommands 数组条目必填 id、name、command，可选 sshIdentityFile 与 startDirectory；Desktop 不把 command 当作 shell 语法解析，管道与变量不生效。startDirectory 用于指定该命令来源 SSH 连接的启动目录。条目只记录字段职责与可选性边界，不收录主机地址、身份文件内容或连接凭证。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15785,6 +15788,17 @@
 | class:SecurityBoundary | instance_of | Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings |  |
 | class:SecurityBoundary | instance_of | Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges |  |
 | class:SecurityBoundary | instance_of | Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode |  |
+| spinnerTipsOverride 追加或替换自定义 spinner 提示 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | official Claude Code settings-reference and desktop documentation |
+| spinnerTipsOverride 追加或替换自定义 spinner 提示 | 集成 | `spinnerVerbs`: customize turn-progress spinner verbs and append/replace mode | official Claude Code settings-reference and desktop documentation |
+| class:Capability | instance_of | voice.autoSubmit hold 模式松开按键即提交提示词开关 | official Claude Code settings-reference and desktop documentation |
+| voice.autoSubmit hold 模式松开按键即提交提示词开关 | 集成 | 语音口述输入 Tap-mode Voice Dictation | official Claude Code settings-reference and desktop documentation |
+| voice.autoSubmit hold 模式松开按键即提交提示词开关 | 集成 | voiceEnabled 旧版布尔语音口述开关 | official Claude Code settings-reference and desktop documentation |
+| class:Capability | instance_of | pathPattern 文件系统市场来源正则白名单条目 | official Claude Code settings-reference and desktop documentation |
+| pathPattern 文件系统市场来源正则白名单条目 | 集成 | 插件市场 marketplace.json 目录仓库 | official Claude Code settings-reference and desktop documentation |
+| pathPattern 文件系统市场来源正则白名单条目 | 受边界约束 | strictKnownMarketplaces allowlists marketplace sources for add, install and update | official Claude Code settings-reference and desktop documentation |
+| class:IntegrationArtifact | instance_of | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | official Claude Code settings-reference and desktop documentation |
+| sshHostCommands 连接条目可选 startDirectory 启动目录字段 | 集成 | sshHostCommands 命令来源主机的 Desktop SSH 连接清单 | official Claude Code settings-reference and desktop documentation |
+| sshHostCommands 连接条目可选 startDirectory 启动目录字段 | 集成 | sshConfigs distributes shared Desktop SSH connections to a team | official Claude Code settings-reference and desktop documentation |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
