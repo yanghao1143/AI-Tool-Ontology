@@ -1494,15 +1494,6 @@ cc:cli_flag_channels a cc:Protocol ;
     cc:rel_integrates_with cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
-cc:cli_flag_cloud_session a cc:Session ;
-    rdfs:label "--cloud 云会话派发标志" ;
-    rdfs:comment "按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。" ;
-    cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:glossary_cloud_session ;
-    cc:source "https://code.claude.com/docs/en/cli-reference/" .
-
 cc:cli_flag_correlation_id a cc:Capability ;
     rdfs:label "--correlation-id" ;
     rdfs:comment "配合 --environment 把 ID 传给 spawn-runner Hook，作为 CLAUDE_RUNNER_CORRELATION_ID。" ;
@@ -20833,6 +20824,17 @@ cc:env_byte_stream_idle_timeout_ms a cc:Capability ;
     cc:rel_integrates_with cc:env_enable_stream_watchdog ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_ccr_force_bundle a cc:Capability ;
+    rdfs:label "CCR_FORCE_BUNDLE：claude --cloud 强制打包上传本地仓库" ;
+    rdfs:comment "CCR_FORCE_BUNDLE=1 强制 claude --cloud 打包并上传本地仓库，而不是从远程仓库克隆；条目记录云会话仓库获取方式选择，不收录上传凭证、压缩内部结构或远端进程。" ;
+    cc:attribute_area "cloud-session" ;
+    cc:attribute_doc_concept "cloud-local-repository-bundle" ;
+    cc:attribute_env "CCR_FORCE_BUNDLE" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；云会话本地仓库强制打包上传边界挂载到 --cloud 标志" ;
+    cc:rel_integrates_with cc:cli_flag_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_cert_store_trust a cc:SecurityBoundary ;
     rdfs:label "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）" ;
     rdfs:comment "官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。" ;
@@ -21108,17 +21110,6 @@ cc:env_disable_auto_memory a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_auto_memory ;
     cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:env_disable_autoupdater a cc:Capability ;
-    rdfs:label "DISABLE_AUTOUPDATER 关闭后台自动更新开关" ;
-    rdfs:comment "官方 env-vars：置 1 关闭后台自动更新；手动 claude update 仍可用；要阻断整块更新使用 DISABLE_UPDATES。" ;
-    cc:attribute_area "cli-environment-configuration" ;
-    cc:attribute_concept "DISABLE_AUTOUPDATER 关闭后台自动更新开关" ;
-    cc:attribute_variable "DISABLE_AUTOUPDATER" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "官方 env-vars 文档；命令与反馈可见性开关分组" ;
-    cc:rel_integrates_with cc:env_disable_feedback_command ;
-    cc:source "https://code.claude.com/docs/en/env-vars" .
 
 cc:env_disable_bedrock_content_type_default a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_DEFAULT" ;
@@ -21791,6 +21782,17 @@ cc:env_extra_body a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "env-vars documentation" ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_force_autoupdate_plugins a cc:Capability ;
+    rdfs:label "FORCE_AUTOUPDATE_PLUGINS：主更新器关闭时强制插件自动更新" ;
+    rdfs:comment "FORCE_AUTOUPDATE_PLUGINS=1 在主自动更新器经 DISABLE_AUTOUPDATER 关闭时仍强制插件自动更新；边界只覆盖插件更新策略，不改变插件市场信任、安装来源或手动 claude plugin update。" ;
+    cc:attribute_area "plugin-update" ;
+    cc:attribute_doc_concept "force-plugin-autoupdate" ;
+    cc:attribute_env "FORCE_AUTOUPDATE_PLUGINS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；插件强制自动更新开关挂载到主自动更新开关分组" ;
+    cc:rel_integrates_with cc:env_disable_autoupdater ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
 cc:env_force_hyperlink_terminal_fallback a cc:PermissionBoundary ;
@@ -32978,7 +32980,10 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:repo_qwen3_asr_github,
         cc:repo_qwen3_embedding_github,
         cc:repo_qwen3_omni_github,
+        cc:repo_qwen3_tts_github,
+        cc:repo_qwen3_vl_embedding_github,
         cc:repo_qwen3_vl_github,
+        cc:repo_qwen_code_action_github,
         cc:repo_qwen_modelscope,
         cc:repo_qwq32b_github,
         cc:surface_model_studio_console,
@@ -34247,6 +34252,21 @@ cc:ci_mode_interactive a cc:CIIntegration ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_git_workflow .
 
+cc:ci_qwen_code_action a cc:CIIntegration ;
+    rdfs:label "QwenLM/qwen-code-action GitHub Action" ;
+    rdfs:comment "官方 GitHub Action 把 Qwen Code 接入仓库开发工作流，支持 Issue 分诊、Pull Request 评审、代码分析与按 @qwencoder 指令委派编码任务；仓库源码许可证与运行时 API 凭证、商业服务条款分开。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_integration_kind "GitHub Action" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_repository "qwen-code-action" ;
+    cc:attribute_runtime_scope "仓库工作流；API 密钥以 GitHub Secret 配置，仓库本体不承载凭证" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_bundles "" ;
+    cc:note_documented_by "" ;
+    cc:rel_bundles cc:repo_qwen_code_action_github ;
+    cc:rel_documented_by cc:repo_qwen_code_action_github ;
+    cc:source "https://github.com/QwenLM/qwen-code-action" .
+
 cc:cli_cmd_auto_mode_reset a cc:Capability ;
     rdfs:label "claude auto-mode reset 分类配置重置" ;
     rdfs:comment "从用户设置文件移除 autoMode 段恢复默认；需确认，-y 跳过；托管设置与 --settings 规则仍生效" ;
@@ -34273,6 +34293,15 @@ cc:cli_cmd_respawn a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_attach,
         cc:doc_agent_view_respawn_restart_saved_conversation .
+
+cc:cli_flag_cloud_session a cc:Session ;
+    rdfs:label "--cloud 云会话派发标志" ;
+    rdfs:comment "按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。" ;
+    cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/cli-reference/" .
 
 cc:client_sdk_dashscope_csharp a cc:ClientSDK ;
     rdfs:label "DashScope C# SDK (`Bailian.DashScope`, .NET 8 / .NET 10)" ;
@@ -38646,6 +38675,17 @@ cc:env_disable_artifact_tool a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/artifacts.md",
         "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_disable_autoupdater a cc:Capability ;
+    rdfs:label "DISABLE_AUTOUPDATER 关闭后台自动更新开关" ;
+    rdfs:comment "官方 env-vars：置 1 关闭后台自动更新；手动 claude update 仍可用；要阻断整块更新使用 DISABLE_UPDATES。" ;
+    cc:attribute_area "cli-environment-configuration" ;
+    cc:attribute_concept "DISABLE_AUTOUPDATER 关闭后台自动更新开关" ;
+    cc:attribute_variable "DISABLE_AUTOUPDATER" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；命令与反馈可见性开关分组" ;
+    cc:rel_integrates_with cc:env_disable_feedback_command ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_disable_background_tasks a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关" ;
     rdfs:comment "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 关闭后台任务：子代理需等待完成，后台命令也不可用，Ctrl+B 不再把任务移到后台。边界：只改变等待与后台调度语义，不改变子代理可用工具或权限范围。" ;
@@ -41158,6 +41198,33 @@ cc:repo_qwen3_omni_github a cc:RepositoryArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:model_qwen_omni_family ;
     cc:source "https://github.com/QwenLM/Qwen3-Omni" .
+
+cc:repo_qwen3_tts_github a cc:RepositoryArtifact ;
+    rdfs:label "QwenLM/Qwen3-TTS Official GitHub Repository" ;
+    rdfs:comment "QwenLM/Qwen3-TTS 是 Qwen3 开源语音合成（TTS）模型系列的官方 GitHub 仓库，覆盖语音克隆、语音设计、流式语音生成与自然语言语音控制；与本体中 Qwen-Audio 语音模型家族条目关联，托管语音调用走 Model Studio / DashScope。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license_spdx_metadata "Apache-2.0" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "Qwen3-TTS" ;
+    cc:licenseStatus "open-source-model-repository-verify-license-per-model-card" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_qwen_audio_family ;
+    cc:source "https://github.com/QwenLM/Qwen3-TTS",
+        "https://help.aliyun.com/zh/model-studio/qwen-tts-realtime" .
+
+cc:repo_qwen3_vl_embedding_github a cc:RepositoryArtifact ;
+    rdfs:label "QwenLM/Qwen3-VL-Embedding Official GitHub Repository" ;
+    rdfs:comment "QwenLM/Qwen3-VL-Embedding 是 Qwen3 视觉向量嵌入与对应重排模型系列的官方 GitHub 仓库；与本体中 Qwen Embedding & Rerank 家族条目关联，托管嵌入与检索服务走 Model Studio / DashScope。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license_spdx_metadata "Apache-2.0" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "Qwen3-VL-Embedding" ;
+    cc:licenseStatus "open-source-model-repository-verify-license-per-model-card" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_qwen_embedding_family ;
+    cc:source "https://github.com/QwenLM/Qwen3-VL-Embedding" .
 
 cc:repo_qwen3_vl_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/Qwen3-VL Official GitHub Repository" ;
@@ -45199,15 +45266,6 @@ cc:mod_event_middleware_observe_rewrite_answer a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_event_matcher_filter ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
-cc:model_qwen_embedding_family a cc:ModelService ;
-    rdfs:label "Qwen Embedding & Rerank Model Family (DashScope / Model Studio)" ;
-    rdfs:comment "百炼托管的文本/图文向量模型与重排序模型：qwen3.7-text-embedding、qwen3.7-text-embedding-flash、qwen3-vl-embedding、text-embedding-v4、tongyi-embedding-vision-plus 与 qwen3-rerank，用于语义检索、RAG 与检索结果排序。" ;
-    cc:attribute_capabilities "['text embedding', 'multimodal embedding', 'reranking', 'RAG retrieval']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://help.aliyun.com/zh/model-studio/models",
-        "https://www.alibabacloud.com/help/en/model-studio/embedding" .
-
 cc:model_qwq32b_open_weights a cc:ModelService ;
     rdfs:label "QwQ-32B Open-Weight Reasoning Model (Qwen)" ;
     rdfs:comment "QwQ-32B 是 Qwen 系列的中型开放权重推理模型，基于 Qwen2.5 架构，在困难任务上通过思考与推理提升表现；模型卡记录约 32.5B 参数、131,072 token 上下文。开放权重条目与百炼托管调用服务分开建模。" ;
@@ -45300,8 +45358,10 @@ cc:product_qwen_code_cli a cc:CodingAgent ;
     cc:licenseStatus "open-source-cli-agent-project-verify-repository" ;
     cc:note_connects_via "Qwen Code 支持 MCP 工具接入（兼容协议边界另计）" ;
     cc:note_documented_by "Qwen Code CLI 由官方 QwenLM/qwen-code 仓库承载。" ;
+    cc:note_integrates_with "" ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
+    cc:rel_integrates_with cc:ci_qwen_code_action ;
     cc:source "https://github.com/QwenLM/qwen-code",
         "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/" .
 
@@ -45332,6 +45392,17 @@ cc:repo_qwen25_github a cc:RepositoryArtifact ;
     cc:source "https://arxiv.org/pdf/2412.15115v2",
         "https://github.com/QwenLM/Qwen2.5",
         "https://qwenlm.github.io/blog/qwen2.5/" .
+
+cc:repo_qwen_code_action_github a cc:RepositoryArtifact ;
+    rdfs:label "QwenLM/qwen-code-action Official GitHub Repository" ;
+    rdfs:comment "QwenLM/qwen-code-action 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流与凭证最佳实践；用于追溯 ci_qwen_code_action 的公开实现来源。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license_spdx_metadata "Apache-2.0" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "qwen-code-action" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:source "https://github.com/QwenLM/qwen-code-action" .
 
 cc:sdk_cap_hooks a cc:AgentSDK ;
     rdfs:label "SDK Hooks 生命周期钩子" ;
@@ -46086,6 +46157,15 @@ cc:model_qwen3_coder_open_weights a cc:ModelService ;
         "https://qwen.ai/blog?id=qwen3-coder-next",
         "https://qwenlm.github.io/blog/qwen3/" .
 
+cc:model_qwen_embedding_family a cc:ModelService ;
+    rdfs:label "Qwen Embedding & Rerank Model Family (DashScope / Model Studio)" ;
+    rdfs:comment "百炼托管的文本/图文向量模型与重排序模型：qwen3.7-text-embedding、qwen3.7-text-embedding-flash、qwen3-vl-embedding、text-embedding-v4、tongyi-embedding-vision-plus 与 qwen3-rerank，用于语义检索、RAG 与检索结果排序。" ;
+    cc:attribute_capabilities "['text embedding', 'multimodal embedding', 'reranking', 'RAG retrieval']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/models",
+        "https://www.alibabacloud.com/help/en/model-studio/embedding" .
+
 cc:model_qwen_omni_family a cc:ModelService ;
     rdfs:label "Qwen Omni Multimodal Model Family (Text / Image / Audio / Video)" ;
     rdfs:comment "融合文本、图像、音频、视频理解与生成的全模态模型：qwen3.8-omni-flash 通过 Chat Completions 或 Responses 处理音视频分析与文本生成；qwen3.8-omni-flash-realtime 用于实时音视频对话；qwen3.5-omni-plus 用于非实时语音输出。" ;
@@ -46389,18 +46469,6 @@ cc:mem_rules_directory a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
-cc:model_qwen_audio_family a cc:ModelService ;
-    rdfs:label "Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech)" ;
-    rdfs:comment "百炼托管的语音模型家族：ASR 语音识别（qwen-audio-3.1-asr-flash 系列）、TTS 语音合成（qwen-audio-3.1-tts-plus / flash / next）与语音转语音实时对话（qwen-audio-3.1-realtime-plus / flash、qwen-audio-3.1-live），支持音频转写、合成与端到端实时语音会话。" ;
-    cc:attribute_capabilities "['speech recognition', 'text-to-speech', 'speech-to-speech', 'realtime voice', 'function calling in session']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_exposes_surface "Qwen-Audio speech family exposes the Realtime WebSocket API surface" ;
-    cc:rel_exposes_surface cc:api_qwen_audio_realtime_websocket ;
-    cc:source "https://help.aliyun.com/en/model-studio/qwen-audio-tts-nodejs-sdk",
-        "https://help.aliyun.com/zh/model-studio/models",
-        "https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-nodejs-sdk" .
-
 cc:model_qwen_vl_family a cc:ModelService ;
     rdfs:label "Qwen-VL Multimodal Model Family" ;
     rdfs:comment "Qwen-VL 家族处理图像、视频等多模态输入；Model Studio 多模态对话端点（multimodal-generation/generation）提供 qwen3-vl-plus 等托管模型调用，开源版本权重在官方模型平台分发。" ;
@@ -46598,6 +46666,18 @@ cc:hook_permission a cc:HookEvent ;
     rdfs:label "PermissionRequest / PermissionDenied" ;
     rdfs:comment "权限决策节点；PermissionDenied 可返回 retry:true 允许模型重试被拒工具" ;
     cc:licenseStatus "capability-derived" .
+
+cc:model_qwen_audio_family a cc:ModelService ;
+    rdfs:label "Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech)" ;
+    rdfs:comment "百炼托管的语音模型家族：ASR 语音识别（qwen-audio-3.1-asr-flash 系列）、TTS 语音合成（qwen-audio-3.1-tts-plus / flash / next）与语音转语音实时对话（qwen-audio-3.1-realtime-plus / flash、qwen-audio-3.1-live），支持音频转写、合成与端到端实时语音会话。" ;
+    cc:attribute_capabilities "['speech recognition', 'text-to-speech', 'speech-to-speech', 'realtime voice', 'function calling in session']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "Qwen-Audio speech family exposes the Realtime WebSocket API surface" ;
+    cc:rel_exposes_surface cc:api_qwen_audio_realtime_websocket ;
+    cc:source "https://help.aliyun.com/en/model-studio/qwen-audio-tts-nodejs-sdk",
+        "https://help.aliyun.com/zh/model-studio/models",
+        "https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-nodejs-sdk" .
 
 cc:perm_param_match a cc:Capability ;
     rdfs:label "工具输入参数匹配规则 Tool(param:value)" ;
@@ -48675,8 +48755,11 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_qwen3_coder_github,
         cc:repo_qwen3_embedding_github,
         cc:repo_qwen3_omni_github,
+        cc:repo_qwen3_tts_github,
+        cc:repo_qwen3_vl_embedding_github,
         cc:repo_qwen3_vl_github,
         cc:repo_qwen_agent_github,
+        cc:repo_qwen_code_action_github,
         cc:repo_qwen_code_github,
         cc:repo_qwen_github,
         cc:repo_qwen_huggingface,
@@ -49099,121 +49182,6 @@ cc:PermissionMode a owl:Class ;
         cc:setting_permissions_disable_bypass_permissions_mode,
         cc:setting_skip_dangerous_mode_permission_prompt .
 
-cc:CIIntegration a owl:Class ;
-    rdfs:label "CI/自动化集成" ;
-    cc:rel_instance_of cc:approvals_custom_classifier,
-        cc:approvals_policy_consumes_review_result,
-        cc:ci_action_params,
-        cc:ci_code_review_service,
-        cc:ci_gitlab_pipeline,
-        cc:ci_mode_automation,
-        cc:ci_mode_interactive,
-        cc:ci_schedule_run,
-        cc:ci_trigger_human_actor,
-        cc:ci_trigger_write_access,
-        cc:claude_code_action,
-        cc:cli_flag_ultrareview_no_post,
-        cc:cmd_install_github_app,
-        cc:doc_action_beta_migration_direct_prompt_field,
-        cc:doc_action_beta_to_v1_upgrade,
-        cc:doc_action_claude_args_cli_option_passthrough,
-        cc:doc_action_cloud_provider_oidc_inputs,
-        cc:doc_action_mode_detection_boundary,
-        cc:doc_action_organization_rollout_secret_scope,
-        cc:doc_action_trigger_runner_permission,
-        cc:doc_action_troubleshooting_ci_not_running,
-        cc:doc_action_troubleshooting_not_responding,
-        cc:doc_approvals_builtin_code_review_classifier,
-        cc:doc_approvals_change_risk_custom_classifier,
-        cc:doc_approvals_check_title_status_classes,
-        cc:doc_approvals_classifier_outputs_and_definition_dir,
-        cc:doc_approvals_diff_same_intent_answer,
-        cc:doc_approvals_earlier_approval_reuse_after_push,
-        cc:doc_approvals_finding_severity_classifier_input,
-        cc:doc_approvals_github_status_check_source_boundary,
-        cc:doc_approvals_observe_mode_policy_preview_and_billing,
-        cc:doc_approvals_policy_size_count_and_pr_limits,
-        cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries,
-        cc:doc_approvals_strictest_verdict_selection,
-        cc:doc_approvals_troubleshooting_flow,
-        cc:doc_claude_approvals_check,
-        cc:doc_code_review_troubleshooting_flow,
-        cc:doc_ghes_admin_owner_app_manifest_guided_or_manual_setup,
-        cc:doc_ghes_feature_support_matrix,
-        cc:doc_ghes_github_app_permissions_events,
-        cc:doc_github_app_shared_permissions,
-        cc:doc_gitlab_agent_platform_workload_identity,
-        cc:doc_gitlab_ci_mention_trigger_context_collection,
-        cc:doc_gitlab_ci_provider_deployment_options,
-        cc:doc_gitlab_mr_issue_project_aware_behavior,
-        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
-        cc:doc_project_thread_pr_review,
-        cc:doc_routine_api_trigger,
-        cc:doc_routine_api_trigger_http_endpoint_bearer_token,
-        cc:doc_routine_cli_schedule_command_creation,
-        cc:doc_routine_github_pull_request_events,
-        cc:doc_routine_github_trigger,
-        cc:doc_routine_github_trigger_event_per_new_session,
-        cc:doc_routine_oneoff_schedule_single_future_timestamp,
-        cc:doc_routine_run_now_manage_list_update_cli,
-        cc:doc_routine_schedule_trigger,
-        cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
-        cc:doc_self_hosted_e2e_capture_hook_test_runner,
-        cc:doc_ship_default_branch_public_repo_commit_cases,
-        cc:doc_ship_enterprise_fork_pr_opening_boundary,
-        cc:doc_ship_prereq_gh_cli_git_versions,
-        cc:doc_ultrareview_github_pr_mode,
-        cc:doc_ultrareview_noninteractive_cli_subcommand,
-        cc:doc_worktree_pr_mr_head_branch_input,
-        cc:entry_2_1_289_code_review_pr_fetch_retry,
-        cc:entry_2_1_304_code_review_review_levels_quick_standard_deep,
-        cc:entry_2_1_305_code_review_re_review_no_lgtm_open_blocking,
-        cc:entry_2_1_307_code_review_review_stop_off_pause_subscription,
-        cc:entry_2_1_309_ultrareview_trust_flag_claude_code_disable_env,
-        cc:entry_2_1_311_review_retry_exhausted_no_automatic_review,
-        cc:entry_2_1_311_review_session_start_transient_fault_retry,
-        cc:entry_2_1_312_review_late_push_current_commit,
-        cc:entry_2_1_314_ultrareview_workspace_trust_before_git,
-        cc:entry_2_1_319_review_unlink_org_all_repositories_off,
-        cc:entry_2_1_323_review_cost_csv_download,
-        cc:entry_2_1_327_runner_clone_objects_refs_disk_error_protection,
-        cc:entry_2_1_327_runner_setup_wizard_key_rotation_revoke_warning,
-        cc:entry_2_1_328_runner_hook_label_orchestrator_option,
-        cc:entry_2_1_328_runner_orchestrator_sessions_given_up_total_metric,
-        cc:entry_2_1_328_runner_repository_folder_option,
-        cc:entry_2_1_328_runner_session_metadata_option,
-        cc:entry_2_1_328_runner_startup_default_permission_mode_warning,
-        cc:entry_2_1_330_checkout_hook_exit_108_runner_stop_session_start,
-        cc:entry_2_1_330_runner_403_logged_bad_secret_reason_prefix,
-        cc:entry_2_1_330_runner_bash_edit_diff_skip_transcript_setting,
-        cc:entry_2_1_330_runner_permission_prompt_transfer_vanishing_tool_call,
-        cc:entry_2_1_330_runner_spawn_hook_concurrency_orchestrator,
-        cc:entry_2_1_330_ultrareview_shell_other_repository_folder,
-        cc:entry_2_1_331_builtin_gh_api_rest_selfhosted_runner_macos_linux,
-        cc:entry_2_1_331_install_github_app_repo_step_warning_esc_back,
-        cc:entry_2_1_332_install_github_app_workflow_esc,
-        cc:entry_2_1_332_runner_configure_git_hung_git_version_path,
-        cc:entry_2_1_332_runner_configure_git_hung_version,
-        cc:entry_2_1_332_runner_git_config_includeif_clone,
-        cc:entry_2_1_332_ultrareview_no_merge_base_review_all_tracked,
-        cc:entry_2_1_332_ultrareview_post_direct_comment,
-        cc:entry_runner_registration_lifecycle_metrics,
-        cc:feat_cloud_runner_stop_queued_cancel,
-        cc:feat_runner_order_to_first_session_metric,
-        cc:feat_runner_order_to_registered_metric,
-        cc:fix_runner_resume_preserves_task_list,
-        cc:fix_self_hosted_runner_git_hooks_policy,
-        cc:fix_self_hosted_runner_git_includeif_clone,
-        cc:github_action_trigger_phrase_separation,
-        cc:local_review_comment_pr_mr_posting,
-        cc:review_org_wide_coverage_eligibility,
-        cc:review_runs_after_every_push,
-        cc:review_runs_manual_comment_command,
-        cc:review_runs_once_after_pr_creation,
-        cc:review_setup_github_org_owner_app_install,
-        cc:review_setup_owner_role_requirement,
-        cc:review_setup_repository_write_access .
-
 cc:Skill a owl:Class ;
     rdfs:label "Skill" ;
     cc:rel_instance_of cc:bundled_code_review_skill_no_disk_md,
@@ -49328,6 +49296,122 @@ cc:Skill a owl:Class ;
         cc:wf_script_pipe_batch_recipe,
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
+
+cc:CIIntegration a owl:Class ;
+    rdfs:label "CI/自动化集成" ;
+    cc:rel_instance_of cc:approvals_custom_classifier,
+        cc:approvals_policy_consumes_review_result,
+        cc:ci_action_params,
+        cc:ci_code_review_service,
+        cc:ci_gitlab_pipeline,
+        cc:ci_mode_automation,
+        cc:ci_mode_interactive,
+        cc:ci_qwen_code_action,
+        cc:ci_schedule_run,
+        cc:ci_trigger_human_actor,
+        cc:ci_trigger_write_access,
+        cc:claude_code_action,
+        cc:cli_flag_ultrareview_no_post,
+        cc:cmd_install_github_app,
+        cc:doc_action_beta_migration_direct_prompt_field,
+        cc:doc_action_beta_to_v1_upgrade,
+        cc:doc_action_claude_args_cli_option_passthrough,
+        cc:doc_action_cloud_provider_oidc_inputs,
+        cc:doc_action_mode_detection_boundary,
+        cc:doc_action_organization_rollout_secret_scope,
+        cc:doc_action_trigger_runner_permission,
+        cc:doc_action_troubleshooting_ci_not_running,
+        cc:doc_action_troubleshooting_not_responding,
+        cc:doc_approvals_builtin_code_review_classifier,
+        cc:doc_approvals_change_risk_custom_classifier,
+        cc:doc_approvals_check_title_status_classes,
+        cc:doc_approvals_classifier_outputs_and_definition_dir,
+        cc:doc_approvals_diff_same_intent_answer,
+        cc:doc_approvals_earlier_approval_reuse_after_push,
+        cc:doc_approvals_finding_severity_classifier_input,
+        cc:doc_approvals_github_status_check_source_boundary,
+        cc:doc_approvals_observe_mode_policy_preview_and_billing,
+        cc:doc_approvals_policy_size_count_and_pr_limits,
+        cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries,
+        cc:doc_approvals_strictest_verdict_selection,
+        cc:doc_approvals_troubleshooting_flow,
+        cc:doc_claude_approvals_check,
+        cc:doc_code_review_troubleshooting_flow,
+        cc:doc_ghes_admin_owner_app_manifest_guided_or_manual_setup,
+        cc:doc_ghes_feature_support_matrix,
+        cc:doc_ghes_github_app_permissions_events,
+        cc:doc_github_app_shared_permissions,
+        cc:doc_gitlab_agent_platform_workload_identity,
+        cc:doc_gitlab_ci_mention_trigger_context_collection,
+        cc:doc_gitlab_ci_provider_deployment_options,
+        cc:doc_gitlab_mr_issue_project_aware_behavior,
+        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
+        cc:doc_project_thread_pr_review,
+        cc:doc_routine_api_trigger,
+        cc:doc_routine_api_trigger_http_endpoint_bearer_token,
+        cc:doc_routine_cli_schedule_command_creation,
+        cc:doc_routine_github_pull_request_events,
+        cc:doc_routine_github_trigger,
+        cc:doc_routine_github_trigger_event_per_new_session,
+        cc:doc_routine_oneoff_schedule_single_future_timestamp,
+        cc:doc_routine_run_now_manage_list_update_cli,
+        cc:doc_routine_schedule_trigger,
+        cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
+        cc:doc_self_hosted_e2e_capture_hook_test_runner,
+        cc:doc_ship_default_branch_public_repo_commit_cases,
+        cc:doc_ship_enterprise_fork_pr_opening_boundary,
+        cc:doc_ship_prereq_gh_cli_git_versions,
+        cc:doc_ultrareview_github_pr_mode,
+        cc:doc_ultrareview_noninteractive_cli_subcommand,
+        cc:doc_worktree_pr_mr_head_branch_input,
+        cc:entry_2_1_289_code_review_pr_fetch_retry,
+        cc:entry_2_1_304_code_review_review_levels_quick_standard_deep,
+        cc:entry_2_1_305_code_review_re_review_no_lgtm_open_blocking,
+        cc:entry_2_1_307_code_review_review_stop_off_pause_subscription,
+        cc:entry_2_1_309_ultrareview_trust_flag_claude_code_disable_env,
+        cc:entry_2_1_311_review_retry_exhausted_no_automatic_review,
+        cc:entry_2_1_311_review_session_start_transient_fault_retry,
+        cc:entry_2_1_312_review_late_push_current_commit,
+        cc:entry_2_1_314_ultrareview_workspace_trust_before_git,
+        cc:entry_2_1_319_review_unlink_org_all_repositories_off,
+        cc:entry_2_1_323_review_cost_csv_download,
+        cc:entry_2_1_327_runner_clone_objects_refs_disk_error_protection,
+        cc:entry_2_1_327_runner_setup_wizard_key_rotation_revoke_warning,
+        cc:entry_2_1_328_runner_hook_label_orchestrator_option,
+        cc:entry_2_1_328_runner_orchestrator_sessions_given_up_total_metric,
+        cc:entry_2_1_328_runner_repository_folder_option,
+        cc:entry_2_1_328_runner_session_metadata_option,
+        cc:entry_2_1_328_runner_startup_default_permission_mode_warning,
+        cc:entry_2_1_330_checkout_hook_exit_108_runner_stop_session_start,
+        cc:entry_2_1_330_runner_403_logged_bad_secret_reason_prefix,
+        cc:entry_2_1_330_runner_bash_edit_diff_skip_transcript_setting,
+        cc:entry_2_1_330_runner_permission_prompt_transfer_vanishing_tool_call,
+        cc:entry_2_1_330_runner_spawn_hook_concurrency_orchestrator,
+        cc:entry_2_1_330_ultrareview_shell_other_repository_folder,
+        cc:entry_2_1_331_builtin_gh_api_rest_selfhosted_runner_macos_linux,
+        cc:entry_2_1_331_install_github_app_repo_step_warning_esc_back,
+        cc:entry_2_1_332_install_github_app_workflow_esc,
+        cc:entry_2_1_332_runner_configure_git_hung_git_version_path,
+        cc:entry_2_1_332_runner_configure_git_hung_version,
+        cc:entry_2_1_332_runner_git_config_includeif_clone,
+        cc:entry_2_1_332_ultrareview_no_merge_base_review_all_tracked,
+        cc:entry_2_1_332_ultrareview_post_direct_comment,
+        cc:entry_runner_registration_lifecycle_metrics,
+        cc:feat_cloud_runner_stop_queued_cancel,
+        cc:feat_runner_order_to_first_session_metric,
+        cc:feat_runner_order_to_registered_metric,
+        cc:fix_runner_resume_preserves_task_list,
+        cc:fix_self_hosted_runner_git_hooks_policy,
+        cc:fix_self_hosted_runner_git_includeif_clone,
+        cc:github_action_trigger_phrase_separation,
+        cc:local_review_comment_pr_mr_posting,
+        cc:review_org_wide_coverage_eligibility,
+        cc:review_runs_after_every_push,
+        cc:review_runs_manual_comment_command,
+        cc:review_runs_once_after_pr_creation,
+        cc:review_setup_github_org_owner_app_install,
+        cc:review_setup_owner_role_requirement,
+        cc:review_setup_repository_write_access .
 
 cc:Plugin a owl:Class ;
     rdfs:label "Plugin" ;
@@ -52496,6 +52580,7 @@ cc:Capability a owl:Class ;
         cc:env_bg_tasks_report_running,
         cc:env_bs_as_ctrl_backspace,
         cc:env_byte_stream_idle_timeout_ms,
+        cc:env_ccr_force_bundle,
         cc:env_checkpoint_disable_file_checkpointing,
         cc:env_claude_code_auto_compact_window,
         cc:env_claude_code_disable_alternate_screen,
@@ -52597,6 +52682,7 @@ cc:Capability a owl:Class ;
         cc:env_enable_todo_tools,
         cc:env_even_more_dangerously_skip_permissions,
         cc:env_extra_body,
+        cc:env_force_autoupdate_plugins,
         cc:env_force_prompt_caching_5m,
         cc:env_force_session_persistence,
         cc:env_force_strikethrough,
