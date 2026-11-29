@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>2964</strong> 个实例、<strong>5177</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>2976</strong> 个实例、<strong>5189</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -2750,6 +2750,24 @@
 <td>claude_code_self_hosted_runner_order_to_first_session_seconds: runner order to first session handed over</td>
 <td>official-public-changelog-entry</td>
 <td>Official changelog runner /metrics metric: seconds from work order to first session handed over on runners started for a session. This metric describes a runner lifecycle stage only.</td>
+</tr>
+<tr>
+<td>doc_approvals_finding_severity_classifier_input</td>
+<td>Approvals finding/severity classifier input: review finding severity read by an approval rule if</td>
+<td>official-public-document</td>
+<td>Official Approvals policy documentation: a rule condition's if clause can read finding/severity, as in finding/severity &gt;= high; where it reads this alone, the first matching if decides. This entry records the public classifier input boundary and does not infer internal severity scoring.</td>
+</tr>
+<tr>
+<td>doc_approvals_change_risk_custom_classifier</td>
+<td>Approvals repo/change_risk: custom change-risk classifier name used in a rule condition</td>
+<td>official-public-document</td>
+<td>Official Approvals classifiers documentation: for a custom classifier in the change_risk folder, the rule condition name is repo/change_risk, as in repo/change_risk = low. The classifier runs on the pull request and its answer feeds the approval rule condition. The entry records this public classifier naming boundary only.</td>
+</tr>
+<tr>
+<td>doc_approvals_diff_same_intent_answer</td>
+<td>claude/diff same_intent answer: unchanged-intent change category for approval reuse</td>
+<td>official-public-document</td>
+<td>Official Approvals classifiers documentation: claude/diff tells a rule how much a pull request changed since an approval or earlier answer, answering trivial, same_intent, or different. same_intent marks an unchanged-intent change and can be read under reuse in an approvals rule. The entry records the public answer category, not internal diff matching.</td>
 </tr>
 </tbody>
 </table>
@@ -9412,6 +9430,24 @@
 <td>official-public-changelog-entry</td>
 <td>Official changelog: CLAUDE_CODE_FULL_SIGN_IN_LINK=1 prints the full sign-in link when the short link shows an error or a script reads values from it. The boundary covers link presentation only, not auth secrets or internal implementation.</td>
 </tr>
+<tr>
+<td>env_transcript_local_gc</td>
+<td>CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth</td>
+<td>configuration-documentation</td>
+<td>Official session and environment documentation: set to 1 to limit how large the transcript file of a long -p or Agent SDK session grows. After each compaction, once the file exceeds 5 MB, Claude Code removes history before that compaction; on v2.1.296 or later it preserves the file when removal would shrink it by less than 10%. The entry records only the public transcript-size boundary, not the internal JSONL layout.</td>
+</tr>
+<tr>
+<td>env_workflow_prefix_stagger_ms</td>
+<td>CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS: same-prefix sibling workflow agent stagger bound</td>
+<td>configuration-documentation</td>
+<td>Official Workflow and environment documentation: upper bound in milliseconds on how long a workflow agent waits for a same-prefix sibling's first response to begin before sending its own first request. When a fan-out starts several agents sharing a prompt-cache prefix, Claude Code holds all but the first agent for up to this bound so the others read the cached prefix. Default bound is 5000 ms; set 0 to disable the hold.</td>
+</tr>
+<tr>
+<td>env_loop_keepalive</td>
+<td>CLAUDE_CODE_LOOP_KEEPALIVE=1: one extra self-paced /loop iteration after an unscheduled turn</td>
+<td>configuration-documentation</td>
+<td>Official scheduled-task and environment documentation: set to 1 to run one extra iteration of an interactive self-paced /loop when its second or later iteration ends with nothing scheduled. The entry preserves the session-scoped loop boundary and does not describe cloud RemoteTrigger scheduling.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -12273,6 +12309,12 @@
 <td>official-public-changelog-entry</td>
 <td>Official changelog: SessionStart hooks can set the session title through hookSpecificOutput.sessionTitle on startup and resume. The entry records the public hook output field and lifecycle point, not hook internals.</td>
 </tr>
+<tr>
+<td>env_stop_hook_block_cap</td>
+<td>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP: consecutive Stop or SubagentStop hook block cap</td>
+<td>configuration-documentation</td>
+<td>Official Hooks and environment documentation: maximum number of consecutive times a Stop or SubagentStop hook may block the turn from ending before Claude Code overrides it and ends the turn anyway. The default is 8; 0 disables the cap. The entry records the public iteration boundary only, not hook internals.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="memoryfile">MemoryFile<a class="headerlink" href="#memoryfile" title="Permanent link">&para;</a></h2>
@@ -12591,6 +12633,12 @@
 <td>另一会话保存期间 ~/.claude.json 不再被误报损坏</td>
 <td>official-public-documentation</td>
 <td>2.1.332 修复：当另一个会话正在保存 ~/.claude.json 时，文件曾被报告为 corrupted；修复覆盖并发保存期间的状态文件读取边界。</td>
+</tr>
+<tr>
+<td>mem_spec_md</td>
+<td>SPEC.md specification file produced by interview workflow and referenced for review</td>
+<td>configuration-documentation</td>
+<td>Official best-practices workflow: Claude can interview the user until answers form a spec, then write it to SPEC.md. Once SPEC.md exists, a fresh session builds from the written definition of done; a reviewer can compare the rate-limiter diff against SPEC.md, verify requirements and edge-case tests, and report correctness gaps while skipping style. The entry records the documented repository specification file, not an internal memory format.</td>
 </tr>
 </tbody>
 </table>
@@ -17019,6 +17067,12 @@
 <td>2.1.331 PushNotification headless run reports mobile push request rather than first-minute terminal activity</td>
 <td>official-document-derived-entry</td>
 <td>官方 changelog 2.1.331：无头运行（例如定时任务）曾在第一分钟报告终端处于活动；修复后按是否请求移动端推送判断。边界：通知状态不等于会话已完成，也不代表后台任务仍在运行。</td>
+</tr>
+<tr>
+<td>tool_update_scheduled_task</td>
+<td>update_scheduled_task MCP tool: scheduled task updates its own schedule or prompt</td>
+<td>official-public-document</td>
+<td>Official Desktop scheduled-task documentation: for a task to change its own schedule or prompt with the update_scheduled_task MCP tool, the user clicks Run now and approves the call each time. This entry records the public task-update tool name and approval boundary; it does not expose internal scheduler implementation.</td>
 </tr>
 </tbody>
 </table>
@@ -48094,6 +48148,78 @@
 <td>暴露能力</td>
 <td>SessionStart hookSpecificOutput.sessionTitle: set session title at startup and resume</td>
 <td>SessionStart lifecycle hook exposes the sessionTitle output field on startup and resume.</td>
+</tr>
+<tr>
+<td>Transcript 存储位置与保留配置</td>
+<td>暴露能力</td>
+<td>CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth</td>
+<td>Transcript storage configuration exposes the public local-GC environment variable for long -p and SDK sessions.</td>
+</tr>
+<tr>
+<td>capability-derived</td>
+<td>暴露能力</td>
+<td>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP: consecutive Stop or SubagentStop hook block cap</td>
+<td>Stop and SubagentStop hook lifecycle exposes the public consecutive-block cap environment variable.</td>
+</tr>
+<tr>
+<td>工作流扇出提示缓存（Prompt caching in a fan-out）</td>
+<td>暴露能力</td>
+<td>CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS: same-prefix sibling workflow agent stagger bound</td>
+<td>Workflow prompt-prefix fan-out exposes the documented sibling-agent stagger delay bound.</td>
+</tr>
+<tr>
+<td>Scheduled session loops support fixed interval, Claude-chosen interval, maintenance prompt, jitter and one-time reminder</td>
+<td>暴露能力</td>
+<td>CLAUDE_CODE_LOOP_KEEPALIVE=1: one extra self-paced /loop iteration after an unscheduled turn</td>
+<td>Session-scoped self-paced loop documentation exposes the optional one-extra-iteration keepalive setting.</td>
+</tr>
+<tr>
+<td>REVIEW.md 代码评审指导文件</td>
+<td>集成</td>
+<td>SPEC.md specification file produced by interview workflow and referenced for review</td>
+<td>REVIEW.md-style review guidance links the workflow-produced SPEC.md specification as the comparison document.</td>
+</tr>
+<tr>
+<td><code>.claude/approvals.yml</code> 审批策略文件</td>
+<td>暴露能力</td>
+<td>Approvals rule/files_added: added files counted among this rule's path matches</td>
+<td>Approvals policy file exposes the local rule/files_added predicate for its path-matched file set.</td>
+</tr>
+<tr>
+<td><code>.claude/approvals.yml</code> 审批策略文件</td>
+<td>暴露能力</td>
+<td>Approvals rule/files_changed: changed files counted among this rule's path matches</td>
+<td>Approvals policy file exposes the local rule/files_changed predicate for its path-matched file set.</td>
+</tr>
+<tr>
+<td><code>.claude/approvals.yml</code> 审批策略文件</td>
+<td>暴露能力</td>
+<td>Approvals rule/files_removed: removed files counted among this rule's path matches</td>
+<td>Approvals policy file exposes the local rule/files_removed predicate for its path-matched file set.</td>
+</tr>
+<tr>
+<td>Approvals classifier: named question, defined outputs, rule condition and per-run usage billing</td>
+<td>暴露能力</td>
+<td>Approvals finding/severity classifier input: review finding severity read by an approval rule if</td>
+<td>Approvals classifier model exposes finding/severity as a public classifier input readable by an approval rule condition.</td>
+</tr>
+<tr>
+<td>Approvals classifier: named question, defined outputs, rule condition and per-run usage billing</td>
+<td>暴露能力</td>
+<td>Approvals repo/change_risk: custom change-risk classifier name used in a rule condition</td>
+<td>Custom Approvals classifier registration exposes the repo/change_risk rule-condition name for a change-risk classifier.</td>
+</tr>
+<tr>
+<td>Approvals classifier: named question, defined outputs, rule condition and per-run usage billing</td>
+<td>暴露能力</td>
+<td>claude/diff same_intent answer: unchanged-intent change category for approval reuse</td>
+<td>Built-in claude/diff classifier exposes the same_intent answer used by approval-reuse conditions.</td>
+</tr>
+<tr>
+<td>桌面本地定时任务 Desktop Scheduled Tasks</td>
+<td>暴露能力</td>
+<td>update_scheduled_task MCP tool: scheduled task updates its own schedule or prompt</td>
+<td>Desktop scheduled-task capability exposes the update_scheduled_task MCP tool for approved self-updating schedule or prompt changes.</td>
 </tr>
 </tbody>
 </table>

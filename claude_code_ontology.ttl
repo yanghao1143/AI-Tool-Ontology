@@ -14862,6 +14862,66 @@
     rdfs:comment "Official changelog: SessionStart hooks can set the session title through hookSpecificOutput.sessionTitle on startup and resume. The entry records the public hook output field and lifecycle point, not hook internals." ;
     :licenseStatus "official-public-changelog-entry" .
 
+:env_transcript_local_gc a :Capability ;
+    rdfs:label "CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth" ;
+    rdfs:comment "Official session and environment documentation: set to 1 to limit how large the transcript file of a long -p or Agent SDK session grows. After each compaction, once the file exceeds 5 MB, Claude Code removes history before that compaction; on v2.1.296 or later it preserves the file when removal would shrink it by less than 10%. The entry records only the public transcript-size boundary, not the internal JSONL layout." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_stop_hook_block_cap a :HookEvent ;
+    rdfs:label "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP: consecutive Stop or SubagentStop hook block cap" ;
+    rdfs:comment "Official Hooks and environment documentation: maximum number of consecutive times a Stop or SubagentStop hook may block the turn from ending before Claude Code overrides it and ends the turn anyway. The default is 8; 0 disables the cap. The entry records the public iteration boundary only, not hook internals." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_workflow_prefix_stagger_ms a :Capability ;
+    rdfs:label "CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS: same-prefix sibling workflow agent stagger bound" ;
+    rdfs:comment "Official Workflow and environment documentation: upper bound in milliseconds on how long a workflow agent waits for a same-prefix sibling's first response to begin before sending its own first request. When a fan-out starts several agents sharing a prompt-cache prefix, Claude Code holds all but the first agent for up to this bound so the others read the cached prefix. Default bound is 5000 ms; set 0 to disable the hold." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_loop_keepalive a :Capability ;
+    rdfs:label "CLAUDE_CODE_LOOP_KEEPALIVE=1: one extra self-paced /loop iteration after an unscheduled turn" ;
+    rdfs:comment "Official scheduled-task and environment documentation: set to 1 to run one extra iteration of an interactive self-paced /loop when its second or later iteration ends with nothing scheduled. The entry preserves the session-scoped loop boundary and does not describe cloud RemoteTrigger scheduling." ;
+    :licenseStatus "configuration-documentation" .
+
+:mem_spec_md a :MemoryFile ;
+    rdfs:label "SPEC.md specification file produced by interview workflow and referenced for review" ;
+    rdfs:comment "Official best-practices workflow: Claude can interview the user until answers form a spec, then write it to SPEC.md. Once SPEC.md exists, a fresh session builds from the written definition of done; a reviewer can compare the rate-limiter diff against SPEC.md, verify requirements and edge-case tests, and report correctness gaps while skipping style. The entry records the documented repository specification file, not an internal memory format." ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_approvals_rule_files_added a :PermissionBoundary ;
+    rdfs:label "Approvals rule/files_added: added files counted among this rule's path matches" ;
+    rdfs:comment "Official Approvals policy documentation: rule/files_added counts files added among the files matched by this rule's paths, analogous to the whole-PR pr/files_added predicate. This entry records the public rule-predicate name and matching scope only." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_rule_files_changed a :PermissionBoundary ;
+    rdfs:label "Approvals rule/files_changed: changed files counted among this rule's path matches" ;
+    rdfs:comment "Official Approvals policy documentation: rule/files_changed counts changed files among the files matched by this rule's paths, alongside rule/files_added and rule/files_removed. The entry records the public predicate and per-rule path-matching scope." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_rule_files_removed a :PermissionBoundary ;
+    rdfs:label "Approvals rule/files_removed: removed files counted among this rule's path matches" ;
+    rdfs:comment "Official Approvals policy documentation: rule/files_removed counts removed files among the files matched by this rule's paths, with rule/files_changed and rule/files_added covering the other file-change categories. This entry records the public predicate name and local per-rule match scope." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_finding_severity_classifier_input a :CIIntegration ;
+    rdfs:label "Approvals finding/severity classifier input: review finding severity read by an approval rule if" ;
+    rdfs:comment "Official Approvals policy documentation: a rule condition's if clause can read finding/severity, as in finding/severity >= high; where it reads this alone, the first matching if decides. This entry records the public classifier input boundary and does not infer internal severity scoring." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_change_risk_custom_classifier a :CIIntegration ;
+    rdfs:label "Approvals repo/change_risk: custom change-risk classifier name used in a rule condition" ;
+    rdfs:comment "Official Approvals classifiers documentation: for a custom classifier in the change_risk folder, the rule condition name is repo/change_risk, as in repo/change_risk = low. The classifier runs on the pull request and its answer feeds the approval rule condition. The entry records this public classifier naming boundary only." ;
+    :licenseStatus "official-public-document" .
+
+:doc_approvals_diff_same_intent_answer a :CIIntegration ;
+    rdfs:label "claude/diff same_intent answer: unchanged-intent change category for approval reuse" ;
+    rdfs:comment "Official Approvals classifiers documentation: claude/diff tells a rule how much a pull request changed since an approval or earlier answer, answering trivial, same_intent, or different. same_intent marks an unchanged-intent change and can be read under reuse in an approvals rule. The entry records the public answer category, not internal diff matching." ;
+    :licenseStatus "official-public-document" .
+
+:tool_update_scheduled_task a :Tool ;
+    rdfs:label "update_scheduled_task MCP tool: scheduled task updates its own schedule or prompt" ;
+    rdfs:comment "Official Desktop scheduled-task documentation: for a task to change its own schedule or prompt with the update_scheduled_task MCP tool, the user clicks Run now and approves the call each time. This entry records the public task-update tool name and approval boundary; it does not expose internal scheduler implementation." ;
+    :licenseStatus "official-public-document" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -30392,3 +30452,39 @@
 
 :hook_session_start :exposes :entry_2_1_332_session_title ;
     :relationNote "SessionStart lifecycle hook exposes the sessionTitle output field on startup and resume." .
+
+:session_transcript_storage :exposes :env_transcript_local_gc ;
+    :relationNote "Transcript storage configuration exposes the public local-GC environment variable for long -p and SDK sessions." .
+
+:hook_stop :exposes :env_stop_hook_block_cap ;
+    :relationNote "Stop and SubagentStop hook lifecycle exposes the public consecutive-block cap environment variable." .
+
+:doc_workflow_fanout_cache :exposes :env_workflow_prefix_stagger_ms ;
+    :relationNote "Workflow prompt-prefix fan-out exposes the documented sibling-agent stagger delay bound." .
+
+:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary :exposes :env_loop_keepalive ;
+    :relationNote "Session-scoped self-paced loop documentation exposes the optional one-extra-iteration keepalive setting." .
+
+:mem_review_md :integrates_with :mem_spec_md ;
+    :relationNote "REVIEW.md-style review guidance links the workflow-produced SPEC.md specification as the comparison document." .
+
+:doc_claude_approvals_policy_file :exposes :doc_approvals_rule_files_added ;
+    :relationNote "Approvals policy file exposes the local rule/files_added predicate for its path-matched file set." .
+
+:doc_claude_approvals_policy_file :exposes :doc_approvals_rule_files_changed ;
+    :relationNote "Approvals policy file exposes the local rule/files_changed predicate for its path-matched file set." .
+
+:doc_claude_approvals_policy_file :exposes :doc_approvals_rule_files_removed ;
+    :relationNote "Approvals policy file exposes the local rule/files_removed predicate for its path-matched file set." .
+
+:approvals_custom_classifier :exposes :doc_approvals_finding_severity_classifier_input ;
+    :relationNote "Approvals classifier model exposes finding/severity as a public classifier input readable by an approval rule condition." .
+
+:approvals_custom_classifier :exposes :doc_approvals_change_risk_custom_classifier ;
+    :relationNote "Custom Approvals classifier registration exposes the repo/change_risk rule-condition name for a change-risk classifier." .
+
+:approvals_custom_classifier :exposes :doc_approvals_diff_same_intent_answer ;
+    :relationNote "Built-in claude/diff classifier exposes the same_intent answer used by approval-reuse conditions." .
+
+:sched_desktop :exposes :tool_update_scheduled_task ;
+    :relationNote "Desktop scheduled-task capability exposes the update_scheduled_task MCP tool for approved self-updating schedule or prompt changes." .
