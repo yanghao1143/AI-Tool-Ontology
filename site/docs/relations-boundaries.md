@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4942** 个实例、**9907** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4943** 个实例、**9908** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2433,6 +2433,7 @@
 | env_ccr_force_bundle | CCR_FORCE_BUNDLE：claude --cloud 强制打包上传本地仓库 | official-doc-derived | CCR_FORCE_BUNDLE=1 强制 claude --cloud 打包并上传本地仓库，而不是从远程仓库克隆；条目记录云会话仓库获取方式选择，不收录上传凭证、压缩内部结构或远端进程。 |
 | entry_2_1_332_default_1m_context_window_providers | Opus 4.7+ 与 Fable 在 Bedrock/Vertex/Foundry/网关默认 1M 上下文窗口；CLAUDE_CODE_DISABLE_1M_CONTEXT=1 保留 200K | official-document-derived-entry | Opus 4.7+ 及 Fable 在 Bedrock、Vertex、Foundry 与 Claude 应用网关默认使用 1M 上下文窗口，不带 [1m] 后缀；设置 CLAUDE_CODE_DISABLE_1M_CONTEXT=1 可保留 200K。仅记录窗口默认值与开关边界，不推断模型服务内部配额。 |
 | entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day | Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查 | official-document-derived-entry | Bedrock 与 Vertex 启动时检查到账号不可用的模型会被记住约一天，避免每次启动重复检查；仅记录缓存行为与时效边界，不收录凭据或内部模型目录。 |
+| env_otel_metric_export_interval_var | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | official-public-docs-derived | 官方监控/可观测性文档列出的标准 OTel SDK 配置变量，控制指标信号导出间隔；从项目与本地设置生效。条目仅记录公开配置口径与边界，不收录导出器实现、采集后端或未公开采样算法。 |
 
 ## 安全与许可边界
 
@@ -14434,6 +14435,7 @@
 | Capability | 归类为 | Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查 |  |
 | CIIntegration | 归类为 | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 |  |
 | SecurityBoundary | 归类为 | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 |  |
+| `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 指标导出间隔配置，挂载到既有 OTel 信号分组 |
 
 ## 边界规则
 

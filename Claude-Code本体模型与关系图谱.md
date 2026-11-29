@@ -4963,6 +4963,7 @@
 | entry_2_1_332_bedrock_vertex_unavailable_model_remembered_day | 核心能力 | Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查 | official-document-derived-entry | Bedrock 与 Vertex 启动时检查到账号不可用的模型会被记住约一天，避免每次启动重复检查；仅记录缓存行为与时效边界，不收录凭据或内部模型目录。 |
 | entry_2_1_332_ultrareview_post_direct_pr_comment | CI/自动化集成 | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 | official-document-derived-entry | UltraReview --post 在发现结果到达时直接发布拉取请求评论并输出评论链接，不再启动第二个云会话执行发帖；记录命令行为边界，不推断云端任务内部实现。 |
 | entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout | 安全与许可边界 | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 | official-document-derived-entry | macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。 |
+| env_otel_metric_export_interval_var | 核心能力 | `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | official-public-docs-derived | 官方监控/可观测性文档列出的标准 OTel SDK 配置变量，控制指标信号导出间隔；从项目与本地设置生效。条目仅记录公开配置口径与边界，不收录导出器实现、采集后端或未公开采样算法。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14875,6 +14876,7 @@
 | Capability | instance_of | Bedrock/Vertex 启动模型检查：账号不可用模型记忆约一天，不再每次启动复查 |  |
 | CIIntegration | instance_of | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 |  |
 | SecurityBoundary | instance_of | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 |  |
+| `OTEL_METRIC_EXPORT_INTERVAL`: OpenTelemetry metrics 导出间隔环境变量 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 指标导出间隔配置，挂载到既有 OTel 信号分组 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
