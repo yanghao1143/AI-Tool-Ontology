@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4334** 个实例、**9032** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4341** 个实例、**9039** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2064,6 +2064,10 @@
 | style_builtin_learning | Learning built-in output style | official-document-derived-entry | Reuses Explanatory Insight blocks and leaves small code pieces for the user to write at genuine design decisions such as error handling, data structures, or multi-approach business logic. |
 | entry_2_1_329_managed_settings_approval_frozen_screen_resume_picker | Managed-settings approval no longer leaves a frozen screen behind resume picker or trust dialog | official-changelog-derived | Official 2.1.329 changelog fix: approving managed settings no longer leaves an empty frozen screen when the --resume picker, folder trust dialog, or another setup screen was still waiting. Records the startup dialog/waiting-screen boundary; managed policy file contents and approval internals excluded. |
 | entry_2_1_330_maxtokens_limit_automatic_retry_restored | Automatic retry restored when max_tokens exceeds a model or gateway output-token limit | official-changelog-derived | Official changelog history: 2.1.326-style automatic retry at the max_tokens error limit was removed in 2.1.329, then reverted/restored in 2.1.330. Behind a gateway whose model accepts fewer output tokens, CLAUDE_CODE_MAX_OUTPUT_TOKENS can be set to that limit. Records the retry-versus-output-token-limit boundary; retry budget internals remain with the model-call retry anchor. |
+| entry_2_1_332_large_mcp_tool_result_memory | Improved memory use with large MCP tool results: less memory, smaller session files, no extra token-count upload for oversized results | official-changelog-derived | Official 2.1.332 changelog improvement: large MCP tool results consume less memory and produce smaller session files; results far over the limit skip the extra token-count upload. Records the public resource/memory boundary; internal heap layout and result serialization internals excluded. |
+| entry_2_1_331_mcp_enable_resend_already_connected | SDK and -p sessions stay responsive when a host re-sends an MCP server enable for an already connected server | official-changelog-derived | Official 2.1.331 changelog improvement: responsiveness of SDK and non-interactive (-p) sessions when the host re-sends an MCP server enable for a server that is already connected. Records the MCP duplicate-enable/reconnect boundary; connection protocol internals excluded. |
+| entry_2_1_332_workflow_sandbox_async_script_hook_hardening | Workflow tool sandbox hardening for errors thrown by async script hooks | official-changelog-derived | Official 2.1.332 changelog improvement: Workflow tool sandbox hardening covers errors thrown by async script hooks. Records the workflow sandbox/hook error boundary; sandbox runtime internals excluded. |
+| entry_2_1_332_claude_api_hillclimb_eval_rounds | /claude-api hillclimb no longer spends rounds on prompt rewordings too small for the eval; extra report page builds as one local file | official-changelog-derived | Official 2.1.332 changelog improvement: the /claude-api hillclimb evaluator no longer spends rounds on prompt rewordings too small for the eval to measure; an extra page requested beside report.html builds as one local file loading nothing from the network. Records the eval runner boundary; scoring internals excluded. |
 
 ## 安全与许可边界
 
@@ -3652,6 +3656,7 @@
 | entry_2_1_329_vscode_ime_composing_focus_permission_prompt | VS Code IME composing keys no longer move focus or decline a permission prompt (#106358) | official-changelog-derived | Official 2.1.329 changelog fix: while an input method editor (IME) is composing, pressed keys no longer move focus onto or decline a permission prompt, run menu rows, or close dialogs. Records the public input-method keyboard/permission-prompt boundary; IME engine internals excluded. |
 | entry_2_1_329_vscode_ime_up_key_composing_text_overwrite | VS Code Up key no longer replaces text an IME is composing in the message box (#101294) | official-changelog-derived | Official 2.1.329 changelog fix: pressing Up no longer places an earlier recalled message over the text an input method editor is currently composing in the message box. Records the public Up-key history/composition boundary; distinct from the 2.1.332 composing-word underline fix. |
 | entry_2_1_329_fullscreen_panel_question_cutoff_short_window_layout | Fullscreen panels and questions no longer cut off; short windows keep /help, history search and tasks-list rows and titles | official-changelog-derived | Official 2.1.329 changelog fix: panels and questions are no longer cut off at the prompt in fullscreen; in short windows the /help menu, history search, and background tasks list keep their rows or titles, and dialog tables no longer wrap improperly. Records a TUI/IDE layout visibility boundary, not a new runtime. |
+| entry_2_1_332_idle_prompt_normal_text_color | Idle prompts with nothing running or queued render in normal text color immediately instead of gray | official-changelog-derived | Official 2.1.332 changelog change: prompts sent while nothing is running or queued show in the normal text color right away instead of gray. Records the terminal prompt display boundary; theme color internals excluded. |
 
 ## Tool
 
@@ -3959,6 +3964,7 @@
 | entry_2_1_330_code_mode_builtin_chart_tool_failing | Code Mode 中调用内置图表工具不再失败 | changelog-derived | 官方 changelog 2.1.330：Claude 在 Code Mode 调用内置图表工具时曾失败；修复该内置工具调用路径。边界：内置图表工具在 Code Mode 的可用性，不收录图表渲染内部结构。 |
 | entry_2_1_330_lsp_diagnostics_concurrent_calls_server_starting | 语言服务器启动期间并发调用或编辑不再导致 LSP 工具调用与诊断失败 | changelog-derived | 官方 changelog 2.1.330：语言服务器仍在启动时，多个调用或编辑到达曾导致 LSP 工具调用与诊断失败；修复启动期并发处理。边界：LSP 调用并发行为，不收录语言服务器内部结构。 |
 | entry_2_1_330_mcp_plugin_server_listing_grouping_builtin | /mcp 不再把插件服务器列为内置；插件 MCP 与内置服务器分组展示 | changelog-derived | 官方 changelog 2.1.330：/mcp 曾把插件服务器列为内置；修复后插件服务器归入 “Plugin MCPs”，--mcp-config 与内置服务器归入 “Other MCPs”，服务器页面标注所属插件。边界：MCP 列表分组行为。 |
+| entry_2_1_332_webfetch_rate_limited_safety_check_no_retry_loop | WebFetch rate-limited domain safety-check error tells Claude not to retry in a loop | official-changelog-derived | Official 2.1.332 changelog change: the WebFetch error for a rate-limited domain safety check tells Claude not to retry it in a loop. Records the WebFetch domain-check retry boundary; safety-check server internals excluded. |
 
 ## 关系清单
 
@@ -12996,6 +13002,13 @@
 | /mcp panel per-project disable toggle: configuration retained, server listed marked disabled | 受边界约束 | disabledMcpjsonServers rejects named project .mcp.json servers before approval | panel enablement toggle kept separate from .mcp.json approval rejection lists |
 | enabledMcpServers opt-in list for built-in MCP servers that default to off | 集成 | MCP 状态：项目内禁用（disabledMcpServers） | opt-in enabled list pairs with the existing disabledMcpServers opt-out list |
 | enabledMcpServers opt-in list for built-in MCP servers that default to off | 受边界约束 | disabledMcpjsonServers rejects named project .mcp.json servers before approval | enabled/disabled server-name lists do not control .mcp.json server approval |
+| Improved memory use with large MCP tool results: less memory, smaller session files, no extra token-count upload for oversized results | 集成 | MCP 外部工具与上下文接入 |  |
+| SDK and -p sessions stay responsive when a host re-sends an MCP server enable for an already connected server | 集成 | MCP 外部工具与上下文接入 |  |
+| Idle prompts with nothing running or queued render in normal text color immediately instead of gray | 集成 | Skill / Plugin 检索与执行 |  |
+| WebFetch rate-limited domain safety-check error tells Claude not to retry in a loop | 集成 | WebFetch 网页内容抓取工具 |  |
+| Workflow tool sandbox hardening for errors thrown by async script hooks | 集成 | Workflow 动态工作流工具 |  |
+| /claude-api hillclimb no longer spends rounds on prompt rewordings too small for the eval; extra report page builds as one local file | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） |  |
+| After safeguards stop a forked skill or workflow agent, Claude retries with a narrower prompt or reports instead of doing the work itself | 受边界约束 | Workflow 动态工作流工具 |  |
 
 ## 边界规则
 
