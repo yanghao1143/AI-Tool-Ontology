@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4836** 个实例、**9635** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4841** 个实例、**9645** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2930,6 +2930,11 @@
 | repo_adk_java | ADK java 源码仓库 | official-open-source-repository-verify-apache-2-0 | google/adk-java ADK Java 核心源码仓库（Maven com.google.adk:google-adk），官方 Apache-2.0；承载 LlmAgent Builder、工具与会话编排；Kotlin JVM 实现复用同一 JVM 构件体系。 |
 | repo_qwen_modelscope | Qwen Official ModelScope Organization | official-model-weights-hosting-channel | Qwen 团队在 ModelScope 的官方组织主页（modelscope.cn/organization/Qwen），托管 Qwen3、Qwen3-Coder、Qwen-VL 等开放权重模型与量化版本；与 Hugging Face 组织渠道并列，模型家族与分发渠道在本体中分开建模。 |
 | repo_dashscope_sdk_java_github | dashscope/dashscope-sdk-java Official GitHub Repository | open-source-sdk-apache-2.0-verify-repository | DashScope Java 官方客户端（Maven 构件 com.alibaba:dashscope-sdk-java）的上游 GitHub 仓库，承载 Generation、MultiModalConversation、MultiModalDialog 等文本与实时多模态对话 SDK 源码；Java 常规聊天调用亦可用 OpenAI 兼容 SDK，本条目仅建模 DashScope 原生 Java SDK。 |
+| repo_qwen3_vl_github | QwenLM/Qwen3-VL Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-VL 是 Qwen3-VL 视觉多模态大模型系列的官方 GitHub 仓库，承载图文/视频理解模型发布材料、评测与示例；与本体中 Qwen-VL 开放权重家族条目关联，托管多模态调用走 Model Studio。 |
+| repo_qwen3_omni_github | QwenLM/Qwen3-Omni Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Omni 是 Qwen3-Omni 原生端到端全模态大模型的官方 GitHub 仓库，覆盖文本、图像、音频、视频理解与音频生成；与本体中 Qwen Omni 开放权重家族条目关联。 |
+| repo_qwen3_embedding_github | QwenLM/Qwen3-Embedding Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Embedding 是 Qwen3 嵌入向量（Embedding）与文本重排（Rerank）模型系列的官方 GitHub 仓库；与本体中 Qwen Embedding & Rerank 家族条目关联，托管嵌入服务走 Model Studio / DashScope。 |
+| repo_qwen3_asr_github | QwenLM/Qwen3-ASR Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-ASR 是 Qwen3 开源自动语音识别（ASR）模型系列的官方 GitHub 仓库；与本体中 Qwen-Audio 语音模型家族条目关联。 |
+| repo_qwen25_omni_github | QwenLM/Qwen2.5-Omni Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Omni 是 Qwen2.5-Omni 端到端多模态模型的官方 GitHub 仓库，支持文本、音频、图像理解与语音输出；与本体中 Qwen Omni 家族条目关联。 |
 
 ## Channel
 
@@ -14068,6 +14073,16 @@
 | 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | 集成 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings | official docs: deployment comparison anchored to Teams option |
 | 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | 集成 | 压缩、清理与上下文窗口管理 | official docs: compaction context grouping |
 | 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | 依赖 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | official docs: reread-up-to-five-files boundary precedes reference-only behavior |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-VL Official GitHub Repository |  |
+| QwenLM/Qwen3-VL Official GitHub Repository | 集成 | Qwen-VL Multimodal Model Family |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-Omni Official GitHub Repository |  |
+| QwenLM/Qwen3-Omni Official GitHub Repository | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-Embedding Official GitHub Repository |  |
+| QwenLM/Qwen3-Embedding Official GitHub Repository | 集成 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-ASR Official GitHub Repository |  |
+| QwenLM/Qwen3-ASR Official GitHub Repository | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen2.5-Omni Official GitHub Repository |  |
+| QwenLM/Qwen2.5-Omni Official GitHub Repository | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) |  |
 
 ## 边界规则
 

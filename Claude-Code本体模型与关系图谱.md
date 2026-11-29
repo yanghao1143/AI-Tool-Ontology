@@ -4857,6 +4857,11 @@
 | doc_channels_preview_provider_auth_runtime_boundary | 安全与许可边界 | Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | official-public-docs-derived | Channels 处于 research preview：须经 claude.ai 登录或 Console API key 的 Anthropic 认证；Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 上不可用；Team 与 Enterprise 组织须管理员在组织层显式启用。每个频道以插件形式安装并自带凭证，预览内置 Telegram、Discord、iMessage，插件运行依赖 Bun。事件仅在会话打开期间到达；双向回复在终端只显示工具调用与发送确认，回复文本出现在对方平台。 |
 | doc_enterprise_deployment_option_comparison_overview | 产品/运行形态 | 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | official-public-docs-derived | 企业部署概览页按模型推理运行位置比较各选项：Claude for Teams/Enterprise 自服务订阅、Anthropic Console PAYG、Amazon Bedrock、Claude Platform on AWS（AWS Marketplace 计费）、Google Cloud Agent Platform、Microsoft Foundry；比较维度含计费方式、可用区域、默认开启的提示缓存、认证方式、成本追踪、是否附带 Web 端以及企业功能。在组织自有机架上运行云会话属于 self-hosted environments，是独立于推理提供方的另一轴线。 |
 | doc_compaction_large_file_reference_only_and_compact_hook_reinject | MemoryContext | 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | official-public-docs-derived | 长会话压缩后重读至多五个最近修改文件；超过 5,000 tokens 的文件仅以路径参考（Referenced file）形式返回，不回带文件内容。路径前置规则与子目录嵌套 CLAUDE.md 按需重载，压缩阶段随其余历史被摘要带走；匹配 compact 来源的 SessionStart hook 会再次运行，并把输出加入压缩后的上下文。 |
+| repo_qwen3_vl_github | 仓库/分发制品 | QwenLM/Qwen3-VL Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-VL 是 Qwen3-VL 视觉多模态大模型系列的官方 GitHub 仓库，承载图文/视频理解模型发布材料、评测与示例；与本体中 Qwen-VL 开放权重家族条目关联，托管多模态调用走 Model Studio。 |
+| repo_qwen3_omni_github | 仓库/分发制品 | QwenLM/Qwen3-Omni Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Omni 是 Qwen3-Omni 原生端到端全模态大模型的官方 GitHub 仓库，覆盖文本、图像、音频、视频理解与音频生成；与本体中 Qwen Omni 开放权重家族条目关联。 |
+| repo_qwen3_embedding_github | 仓库/分发制品 | QwenLM/Qwen3-Embedding Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Embedding 是 Qwen3 嵌入向量（Embedding）与文本重排（Rerank）模型系列的官方 GitHub 仓库；与本体中 Qwen Embedding & Rerank 家族条目关联，托管嵌入服务走 Model Studio / DashScope。 |
+| repo_qwen3_asr_github | 仓库/分发制品 | QwenLM/Qwen3-ASR Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-ASR 是 Qwen3 开源自动语音识别（ASR）模型系列的官方 GitHub 仓库；与本体中 Qwen-Audio 语音模型家族条目关联。 |
+| repo_qwen25_omni_github | 仓库/分发制品 | QwenLM/Qwen2.5-Omni Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Omni 是 Qwen2.5-Omni 端到端多模态模型的官方 GitHub 仓库，支持文本、音频、图像理解与语音输出；与本体中 Qwen Omni 家族条目关联。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14497,6 +14502,16 @@
 | 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | 集成 | Claude for Teams: self-service team deployment with collaboration, SSO, billing and server-managed settings | official docs: deployment comparison anchored to Teams option |
 | 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | 集成 | 压缩、清理与上下文窗口管理 | official docs: compaction context grouping |
 | 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | 依赖 | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | official docs: reread-up-to-five-files boundary precedes reference-only behavior |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3-VL Official GitHub Repository |  |
+| QwenLM/Qwen3-VL Official GitHub Repository | 集成 | Qwen-VL Multimodal Model Family |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3-Omni Official GitHub Repository |  |
+| QwenLM/Qwen3-Omni Official GitHub Repository | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3-Embedding Official GitHub Repository |  |
+| QwenLM/Qwen3-Embedding Official GitHub Repository | 集成 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen3-ASR Official GitHub Repository |  |
+| QwenLM/Qwen3-ASR Official GitHub Repository | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen2.5-Omni Official GitHub Repository |  |
+| QwenLM/Qwen2.5-Omni Official GitHub Repository | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
