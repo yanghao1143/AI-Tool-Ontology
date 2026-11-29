@@ -3456,6 +3456,18 @@ cc:doc_cloud_provider_default_model_pin_env_vars a cc:ModelService ;
         cc:doc_deployment_microsoft_foundry_azure ;
     cc:source "https://code.claude.com/docs/en/third-party-integrations.md" .
 
+cc:doc_cloud_session_archive_unarchive a cc:Session ;
+    rdfs:label "Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab" ;
+    rdfs:comment "Archive removes a cloud session from the sidebar session list. Archived sessions appear under the Archived tab at claude.ai/code/sessions; Unarchive returns the session to the sidebar list. This entry models list lifecycle only, not transcript deletion or backup recovery." ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_provenance_timestamp "2026-11-29T17:38:23Z" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/claude-code-on-the-web.md" ;
+    cc:attribute_topic "cloud session archive and unarchive UI lifecycle" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "归档/恢复操作挂载到既有云会话锚点" ;
+    cc:rel_integrates_with cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
 cc:doc_cloud_session_settings_application a cc:SecurityBoundary ;
     rdfs:label "云端会话项目线程设置应用边界" ;
     rdfs:comment "云端会话运行在仓库新鲜克隆的云环境中，设置可达来源改变；项目线程不等同本地项目设置文件自动继承，权限规则、Hook 与环境变量需按云端会话边界核对。" ;
@@ -7037,16 +7049,17 @@ cc:doc_prompt_cache_location a cc:ModelService ;
     cc:rel_depends_on cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
-cc:doc_queue_message_send_now_key_behavior a cc:Session ;
-    rdfs:label "Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue" ;
-    rdfs:comment "Official interactive-mode reference: Ctrl+Enter or Ctrl+X Ctrl+S sends queued messages and the current draft right away. In shell mode the key only queues the command. In terminals that do not report extended keys, Ctrl+Enter arrives as plain Enter; Ctrl+X Ctrl+S works in any terminal. The behavior requires Claude Code v2.1.275 or later. Messages queued while tool calls run pass to Claude as soon as those calls finish within the same turn; commands and shell commands are held until the turn ends, then run one at a time in queue order. Esc interrupts Claude but keeps queued entries. The entry records the documented keybinding variants, version gate, shell-mode restriction and queue ordering." ;
-    cc:attribute_concept "queue-send-now" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "interactive-mode" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_background_bash_memory_pressure_reap ;
-    cc:source "https://code.claude.com/docs/en/interactive-mode.md" .
+cc:doc_queued_message_take_back_before_read a cc:Session ;
+    rdfs:label "Queued message recall before read: ✕ returns text to composer; once read it stays" ;
+    rdfs:comment "A message sent while Claude is working queues until Claude reads it. Clicking ✕ recalls the queued message and returns its text to the message box for editing or resending. If Claude has already read the message, it remains in the conversation." ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_provenance_timestamp "2026-11-29T17:38:23Z" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/claude-code-on-the-web.md" ;
+    cc:attribute_topic "queued message recall before agent read" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "队列消息撤回挂载到既有队列消息行为锚点" ;
+    cc:rel_integrates_with cc:doc_queue_message_send_now_key_behavior ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
 
 cc:doc_rc_connected_device_view a cc:Session ;
     rdfs:label "What connected devices see：已连接设备可见的会话内容范围" ;
@@ -34518,7 +34531,9 @@ cc:cli_flag_cloud_session a cc:Session ;
     rdfs:comment "按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。" ;
     cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
     cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "--cloud 派发标志受 CLI 单向移交方向边界约束" ;
     cc:note_exposes "" ;
+    cc:rel_constrained_by cc:doc_cli_cloud_session_handoff_one_way_boundary ;
     cc:rel_exposes cc:glossary_cloud_session ;
     cc:source "https://code.claude.com/docs/en/cli-reference/" .
 
@@ -35118,6 +35133,16 @@ cc:doc_claude_code_interface_list a cc:Surface ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/how-claude-code-works" .
 
+cc:doc_cli_cloud_session_handoff_one_way_boundary a cc:SecurityBoundary ;
+    rdfs:label "CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud" ;
+    rdfs:comment "From the CLI, session handoff is one-way: --teleport pulls a cloud session into the terminal, while an existing terminal session cannot be pushed to the cloud. The --cloud flag with a task description creates a new cloud session for the current repository. The boundary does not model model access, approval rules, or runner isolation." ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_provenance_timestamp "2026-11-29T17:38:23Z" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/claude-code-on-the-web.md" ;
+    cc:attribute_topic "CLI to cloud session migration direction boundary" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
 cc:doc_cli_command_surface_reference a cc:Product ;
     rdfs:label "Claude Code CLI command surface: interactive prompt, headless query, pipe, continue, resume and update commands" ;
     rdfs:comment "Official CLI reference documents the command surface: claude starts an interactive session; claude \"query\" starts with an initial prompt; claude -p runs a query through the SDK and exits; piped content can feed claude -p; claude -c continues the most recent conversation in the current directory; claude -r resumes by session ID or name; claude update updates the installed CLI. This entry records the documented command surface only, not internal CLI process wiring." ;
@@ -35141,10 +35166,22 @@ cc:doc_cli_plugin_validate a cc:Tool ;
     cc:rel_depends_on cc:doc_mod_other_mods_plugin_register_event ;
     cc:source "https://code.claude.com/docs/en/admin.md" .
 
+cc:doc_cloud_session_delete_permanent_data_boundary a cc:SecurityBoundary ;
+    rdfs:label "Cloud session delete boundary: permanent session/data removal with confirmation; irreversible" ;
+    rdfs:comment "Deleting a session permanently removes the session and its data and cannot be undone. The action is available from the sidebar, session menu, or Archived tab after archiving. The boundary distinguishes permanent deletion from archiving; it does not describe recovery, backups, or retained audit copies." ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_provenance_timestamp "2026-11-29T17:38:23Z" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/claude-code-on-the-web.md" ;
+    cc:attribute_topic "cloud session permanent deletion boundary" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
 cc:doc_cloud_session_per_task_session_and_branch a cc:Session ;
     rdfs:label "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up" ;
     rdfs:comment "Official cloud quickstart: after repository preparation and configured setup script, a cloud task gets its own session and its own branch, so tasks do not block each other. At a stopping point Claude pushes the branch to GitHub; the human reviews the diff, leaves inline comments, opens a PR, or sends another message to continue." ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "云任务会话受永久删除与确认边界约束" ;
+    cc:rel_constrained_by cc:doc_cloud_session_delete_permanent_data_boundary ;
     cc:source "https://code.claude.com/docs/en/cloud-environments",
         "https://code.claude.com/docs/en/web-quickstart" .
 
@@ -36406,6 +36443,17 @@ cc:doc_prompt_library_related_workflows_practices_external_blog a cc:Integration
     cc:attribute_source_page "https://code.claude.com/docs/en/prompt-library.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/prompt-library.md" .
+
+cc:doc_queue_message_send_now_key_behavior a cc:Session ;
+    rdfs:label "Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue" ;
+    rdfs:comment "Official interactive-mode reference: Ctrl+Enter or Ctrl+X Ctrl+S sends queued messages and the current draft right away. In shell mode the key only queues the command. In terminals that do not report extended keys, Ctrl+Enter arrives as plain Enter; Ctrl+X Ctrl+S works in any terminal. The behavior requires Claude Code v2.1.275 or later. Messages queued while tool calls run pass to Claude as soon as those calls finish within the same turn; commands and shell commands are held until the turn ends, then run one at a time in queue order. Esc interrupts Claude but keeps queued entries. The entry records the documented keybinding variants, version gate, shell-mode restriction and queue ordering." ;
+    cc:attribute_concept "queue-send-now" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "interactive-mode" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_background_bash_memory_pressure_reap ;
+    cc:source "https://code.claude.com/docs/en/interactive-mode.md" .
 
 cc:doc_routine_api_trigger a cc:CIIntegration ;
     rdfs:label "定时任务 API trigger：外部程序调用触发运行" ;
@@ -46897,29 +46945,6 @@ cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_transport_stdio .
 
-cc:glossary_cloud_session a cc:Session ;
-    rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
-    rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
-    cc:attribute_area "glossary-cloud-session" ;
-    cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "",
-        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
-    cc:note_integrates_with "",
-        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
-    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary,
-        cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection,
-        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled ;
-    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
-        cc:doc_cloud_team_enterprise_quick_setup_toggle,
-        cc:doc_cloud_web_setup_local_gh_token_transfer,
-        cc:doc_mcp_task_cloud_session_availability,
-        cc:entry_2_1_281_web_admin_routines_capability_remote_sessions,
-        cc:entry_2_1_281_web_app_saves_files_for_open,
-        cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
-        cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
-
 cc:hook_event_permission_request a cc:HookEvent ;
     rdfs:label "PermissionRequest 权限请求事件" ;
     rdfs:comment "工具调用需要权限决策时触发" ;
@@ -47107,6 +47132,29 @@ cc:entry_2_1_332_cyber_verification_access_tier a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:glossary_cloud_session a cc:Session ;
+    rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
+    rdfs:comment "Official glossary: a cloud session runs on Anthropic-managed infrastructure by default, or an organization-operated self-hosted environment; a local session on terminal/IDE/Desktop uses the machine itself. Remote Control continues a local session from another device and differs from a cloud sandbox session." ;
+    cc:attribute_area "glossary-cloud-session" ;
+    cc:attribute_contrast "Remote Control keeps files and execution on the local machine; the interface is remote." ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "",
+        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing glossary_cloud_session" ;
+    cc:rel_constrained_by cc:doc_cloud_github_proxy_credential_vm_boundary,
+        cc:entry_2_1_281_web_auto_mode_expired_approval_not_rejection,
+        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled ;
+    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
+        cc:doc_cloud_team_enterprise_quick_setup_toggle,
+        cc:doc_cloud_web_setup_local_gh_token_transfer,
+        cc:doc_mcp_task_cloud_session_availability,
+        cc:entry_2_1_281_web_admin_routines_capability_remote_sessions,
+        cc:entry_2_1_281_web_app_saves_files_for_open,
+        cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
+        cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:mem_memory_md_index a cc:MemoryFile ;
     rdfs:label "MEMORY.md 记忆索引文件" ;
@@ -51234,8 +51282,10 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_checkpoint_not_replacement_for_version_control,
         cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
         cc:doc_chrome_file_upload_boundary,
+        cc:doc_cli_cloud_session_handoff_one_way_boundary,
         cc:doc_cloud_environment_network_secret,
         cc:doc_cloud_github_proxy_credential_vm_boundary,
+        cc:doc_cloud_session_delete_permanent_data_boundary,
         cc:doc_cloud_session_settings_application,
         cc:doc_cloud_setup_script_network_access_level_boundary,
         cc:doc_computer_use_hidden_apps,
@@ -51582,6 +51632,7 @@ cc:Session a owl:Class ;
         cc:doc_checkpoint_rewound_messages_return_boundary,
         cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
         cc:doc_cloud_environment_default_and_shared,
+        cc:doc_cloud_session_archive_unarchive,
         cc:doc_cloud_session_per_task_session_and_branch,
         cc:doc_cloud_team_enterprise_quick_setup_toggle,
         cc:doc_cloud_web_quickstart_session,
@@ -51612,6 +51663,7 @@ cc:Session a owl:Class ;
         cc:doc_project_sandbox_pause_resume_fresh_clone,
         cc:doc_project_thread_instruction_context_overview_status,
         cc:doc_queue_message_send_now_key_behavior,
+        cc:doc_queued_message_take_back_before_read,
         cc:doc_rc_connected_device_view,
         cc:doc_rc_fork_session_from_browser,
         cc:doc_rc_resume_after_server_stop,

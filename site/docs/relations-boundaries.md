@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4959** 个实例、**9949** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4963** 个实例、**9957** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2797,6 +2797,8 @@
 | entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout | UltraReview 上传本地 checkout 排除符号引用；当前分支为符号引用时拒绝并说明 | official-document-derived-entry | macOS 与 Linux 上 UltraReview 上传本地 checkout 时不带符号引用；当前分支为符号引用的 checkout 会被拒绝并给出说明。仅记录上传范围与拒绝条件，不收录 Git 内部对象结构。 |
 | doc_sdk_checkpoint_tool_result_uuid_not_restore_point | 检查点恢复点边界：携带工具结果的用户消息 UUID 不是可回退检查点 | official-public-docs-derived | 官方文档区分回合起始用户消息与工具结果消息：携带 tool result 的用户消息虽有 UUID，但该 UUID 不能作为文件恢复点；应捕获首个开启回合的用户消息 UUID。检查点数据缺失时，先核对是否误用了工具结果消息的 UUID。 |
 | entry_2_1_332_account_signin_claudeai_plugins_access_scope | Claude account sign-in also requests access to claude.ai plugins | official-changelog-derived | Official 2.1.332 changelog: signing in with a Claude account now also requests access to claude.ai plugins. Records the account consent/access-scope boundary only; plugin internals, OAuth token storage and credential material are not modeled. |
+| doc_cloud_session_delete_permanent_data_boundary | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | official-public-documentation | Deleting a session permanently removes the session and its data and cannot be undone. The action is available from the sidebar, session menu, or Archived tab after archiving. The boundary distinguishes permanent deletion from archiving; it does not describe recovery, backups, or retained audit copies. |
+| doc_cli_cloud_session_handoff_one_way_boundary | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | official-public-documentation | From the CLI, session handoff is one-way: --teleport pulls a cloud session into the terminal, while an existing terminal session cannot be pushed to the cloud. The --cloud flag with a task description creates a new cloud session for the current repository. The boundary does not model model access, approval rules, or runner isolation. |
 
 ## 模型与托管服务
 
@@ -3921,6 +3923,8 @@
 | env_claude_code_child_session_nested_detection | CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | official-doc-derived | 官方 env-vars 文档：Bash/PowerShell/Monitor 工具、Hook 命令与状态行命令子进程中设置为 1；stdio MCP 服务器子进程不设置。与 CLAUDECODE 不同，IDE 扩展不设置该变量，因此可区分 Claude Code 直接启动的嵌套会话。嵌套交互式 claude TUI 会被排除在 --resume、--continue、上箭头历史与 claude agents 列表之外；非交互 claude -p 会话仍持久化；CLAUDE_CODE_FORCE_SESSION_PERSISTENCE 可覆盖该排除规则。 |
 | entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor | 非交互首轮 MCP 2 秒等待下限：--allowedTools / mcp_tool hook 命名的服务器在 STARTUP_WAIT_MS=0 时仍等待 | official-public-changelog-entry | Official changelog 2.1.332: the non-interactive first turn still waits up to two seconds for connecting MCP servers named by --allowedTools or an mcp_tool hook, even when CLAUDE_CODE_MCP_STARTUP_WAIT_MS is 0. This is a wait-floor rule for explicitly named/hook-provided servers and differs from the stream-json deferred-by-tool-search case, whose tools arrive on a later turn. |
 | entry_2_1_332_subagent_background_reply_missing_usage_model_id | Background or sub-agent final streamed reply missing token usage or model ID no longer reports a failed agent with lost result | official-changelog-derived | Official 2.1.332 changelog fix: sub-agents and background agents were reported as failed with the result never delivered when the final streamed reply omitted token usage or carried no model ID. This entry records the result-delivery condition and boundary; it does not model internal message serialization or wire-format internals. |
+| doc_cloud_session_archive_unarchive | Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | official-public-documentation | Archive removes a cloud session from the sidebar session list. Archived sessions appear under the Archived tab at claude.ai/code/sessions; Unarchive returns the session to the sidebar list. This entry models list lifecycle only, not transcript deletion or backup recovery. |
+| doc_queued_message_take_back_before_read | Queued message recall before read: ✕ returns text to composer; once read it stays | official-public-documentation | A message sent while Claude is working queues until Claude reads it. Clicking ✕ recalls the queued message and returns its text to the message box for editing or resending. If Claude has already read the message, it remains in the conversation. |
 
 ## Skill
 
@@ -14493,6 +14497,14 @@
 | Agents SDK · Image Generation Tool（托管图像生成工具） | 暴露能力 | OpenAI Agents SDK |  |
 | Agents SDK · Image Generation Tool（托管图像生成工具） | 集成 | OpenAI Responses Compatible Format |  |
 | Agents SDK · Image Generation Tool（托管图像生成工具） | 集成 | OpenAI Images API（图像生成 / 编辑 / 变体接入面） |  |
+| class:Session | 归类为 | Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | 归类边：云会话归档/恢复会话列表操作 |
+| Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 归档/恢复操作挂载到既有云会话锚点 |
+| class:SecurityBoundary | 归类为 | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | 归类边：云会话删除永久数据边界 |
+| Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up | 受边界约束 | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | 云任务会话受永久删除与确认边界约束 |
+| class:Session | 归类为 | Queued message recall before read: ✕ returns text to composer; once read it stays | 归类边：待读队列消息撤回交互 |
+| Queued message recall before read: ✕ returns text to composer; once read it stays | 集成 | Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue | 队列消息撤回挂载到既有队列消息行为锚点 |
+| class:SecurityBoundary | 归类为 | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | 归类边：CLI 云会话移交方向边界 |
+| --cloud 云会话派发标志 | 受边界约束 | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | --cloud 派发标志受 CLI 单向移交方向边界约束 |
 
 ## 边界规则
 

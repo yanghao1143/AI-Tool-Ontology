@@ -4980,6 +4980,10 @@
 | cap_openai_agents_as_tools | 核心能力 | Agents SDK · Agents as Tools（代理作为可调用工具） | open-source-sdk-documented-capability | 除完整 Handoff 外，SDK 可把另一个代理暴露为普通可调用工具，在不接管整段对话与历史的情况下被主代理调用；该模式与 Function Tool 工具目录及多代理编排衔接。 |
 | cap_openai_agents_model_provider | 核心能力 | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | open-source-sdk-documented-capability | SDK 内置 OpenAI 模型路径：OpenAIResponsesModel 走 Responses API（默认 HTTP，可切换 WebSocket 传输），OpenAIChatCompletionsModel 走 Chat Completions；模型可按 Agent、RunConfig 或默认提供方选择，并提供接入非 OpenAI 提供方的扩展点。 |
 | tool_openai_image_generation | Tool | Agents SDK · Image Generation Tool（托管图像生成工具） | official-hosted-api-tool | OpenAI 托管工具之一，模型在代理运行中按提示词调用生成图像；由 OpenAI 服务器侧执行，与 Web Search、File Search、Code Interpreter 等同属 SDK 托管工具目录，底层对接 OpenAI Images API 模型服务。 |
+| doc_cloud_session_archive_unarchive | Session | Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | official-public-documentation | Archive removes a cloud session from the sidebar session list. Archived sessions appear under the Archived tab at claude.ai/code/sessions; Unarchive returns the session to the sidebar list. This entry models list lifecycle only, not transcript deletion or backup recovery. |
+| doc_cloud_session_delete_permanent_data_boundary | 安全与许可边界 | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | official-public-documentation | Deleting a session permanently removes the session and its data and cannot be undone. The action is available from the sidebar, session menu, or Archived tab after archiving. The boundary distinguishes permanent deletion from archiving; it does not describe recovery, backups, or retained audit copies. |
+| doc_queued_message_take_back_before_read | Session | Queued message recall before read: ✕ returns text to composer; once read it stays | official-public-documentation | A message sent while Claude is working queues until Claude reads it. Clicking ✕ recalls the queued message and returns its text to the message box for editing or resending. If Claude has already read the message, it remains in the conversation. |
+| doc_cli_cloud_session_handoff_one_way_boundary | 安全与许可边界 | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | official-public-documentation | From the CLI, session handoff is one-way: --teleport pulls a cloud session into the terminal, while an existing terminal session cannot be pushed to the cloud. The --cloud flag with a task description creates a new cloud session for the current repository. The boundary does not model model access, approval rules, or runner isolation. |
 
 ## 3. 关系表：组件如何连通
 
@@ -14934,6 +14938,14 @@
 | Agents SDK · Image Generation Tool（托管图像生成工具） | 暴露能力 | OpenAI Agents SDK |  |
 | Agents SDK · Image Generation Tool（托管图像生成工具） | 集成 | OpenAI Responses Compatible Format |  |
 | Agents SDK · Image Generation Tool（托管图像生成工具） | 集成 | OpenAI Images API（图像生成 / 编辑 / 变体接入面） |  |
+| class:Session | instance_of | Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | 归类边：云会话归档/恢复会话列表操作 |
+| Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 归档/恢复操作挂载到既有云会话锚点 |
+| class:SecurityBoundary | instance_of | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | 归类边：云会话删除永久数据边界 |
+| Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up | 受边界约束 | Cloud session delete boundary: permanent session/data removal with confirmation; irreversible | 云任务会话受永久删除与确认边界约束 |
+| class:Session | instance_of | Queued message recall before read: ✕ returns text to composer; once read it stays | 归类边：待读队列消息撤回交互 |
+| Queued message recall before read: ✕ returns text to composer; once read it stays | 集成 | Queued message send-now: Ctrl+Enter sends queued messages immediately (v2.1.275+); shell mode queues only; Ctrl+X Ctrl+S works in any terminal; Esc interrupts but keeps the queue | 队列消息撤回挂载到既有队列消息行为锚点 |
+| class:SecurityBoundary | instance_of | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | 归类边：CLI 云会话移交方向边界 |
+| --cloud 云会话派发标志 | 受边界约束 | CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud | --cloud 派发标志受 CLI 单向移交方向边界约束 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

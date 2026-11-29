@@ -24837,6 +24837,26 @@
     rdfs:comment "OpenAI 托管工具之一，模型在代理运行中按提示词调用生成图像；由 OpenAI 服务器侧执行，与 Web Search、File Search、Code Interpreter 等同属 SDK 托管工具目录，底层对接 OpenAI Images API 模型服务。" ;
     :licenseStatus "official-hosted-api-tool" .
 
+:doc_cloud_session_archive_unarchive a :Session ;
+    rdfs:label "Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab" ;
+    rdfs:comment "Archive removes a cloud session from the sidebar session list. Archived sessions appear under the Archived tab at claude.ai/code/sessions; Unarchive returns the session to the sidebar list. This entry models list lifecycle only, not transcript deletion or backup recovery." ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_cloud_session_delete_permanent_data_boundary a :SecurityBoundary ;
+    rdfs:label "Cloud session delete boundary: permanent session/data removal with confirmation; irreversible" ;
+    rdfs:comment "Deleting a session permanently removes the session and its data and cannot be undone. The action is available from the sidebar, session menu, or Archived tab after archiving. The boundary distinguishes permanent deletion from archiving; it does not describe recovery, backups, or retained audit copies." ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_queued_message_take_back_before_read a :Session ;
+    rdfs:label "Queued message recall before read: ✕ returns text to composer; once read it stays" ;
+    rdfs:comment "A message sent while Claude is working queues until Claude reads it. Clicking ✕ recalls the queued message and returns its text to the message box for editing or resending. If Claude has already read the message, it remains in the conversation." ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_cli_cloud_session_handoff_one_way_boundary a :SecurityBoundary ;
+    rdfs:label "CLI cloud session handoff boundary: --teleport pulls cloud session to terminal; existing terminal session cannot be pushed to cloud" ;
+    rdfs:comment "From the CLI, session handoff is one-way: --teleport pulls a cloud session into the terminal, while an existing terminal session cannot be pushed to the cloud. The --cloud flag with a task description creates a new cloud session for the current repository. The boundary does not model model access, approval rules, or runner isolation." ;
+    :licenseStatus "official-public-documentation" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -54683,3 +54703,27 @@
 
 :tool_openai_image_generation :integrates_with :api_openai_images ;
     :relationNote "" .
+
+:class:Session :instance_of :doc_cloud_session_archive_unarchive ;
+    :relationNote "归类边：云会话归档/恢复会话列表操作" .
+
+:doc_cloud_session_archive_unarchive :integrates_with :glossary_cloud_session ;
+    :relationNote "归档/恢复操作挂载到既有云会话锚点" .
+
+:class:SecurityBoundary :instance_of :doc_cloud_session_delete_permanent_data_boundary ;
+    :relationNote "归类边：云会话删除永久数据边界" .
+
+:doc_cloud_session_per_task_session_and_branch :constrained_by :doc_cloud_session_delete_permanent_data_boundary ;
+    :relationNote "云任务会话受永久删除与确认边界约束" .
+
+:class:Session :instance_of :doc_queued_message_take_back_before_read ;
+    :relationNote "归类边：待读队列消息撤回交互" .
+
+:doc_queued_message_take_back_before_read :integrates_with :doc_queue_message_send_now_key_behavior ;
+    :relationNote "队列消息撤回挂载到既有队列消息行为锚点" .
+
+:class:SecurityBoundary :instance_of :doc_cli_cloud_session_handoff_one_way_boundary ;
+    :relationNote "归类边：CLI 云会话移交方向边界" .
+
+:cli_flag_cloud_session :constrained_by :doc_cli_cloud_session_handoff_one_way_boundary ;
+    :relationNote "--cloud 派发标志受 CLI 单向移交方向边界约束" .
