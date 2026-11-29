@@ -67531,6 +67531,101 @@
       "attributes": {
         "endpoint": "/v1/vector_stores"
       }
+    },
+    {
+      "id": "env_claudecode_subprocess_marker",
+      "class": "Session",
+      "label": "CLAUDECODE Claude 派生子进程标记环境变量",
+      "license_status": "official-doc-derived",
+      "summary": "官方 env-vars 文档：Claude Code 派生的 Bash/PowerShell 工具、tmux 会话、Hook 命令、状态行命令与 stdio MCP 服务器子进程中设置 CLAUDECODE=1；IDE 扩展也会设置该标记。脚本可用它识别运行在 Claude 派生子进程内；要区分直接由工具/Hook 启动的子进程与长生命周期 stdio MCP 服务器，应使用 CLAUDE_CODE_CHILD_SESSION。",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars.md"
+      ],
+      "attributes": {
+        "variable": "CLAUDECODE",
+        "area": "subprocess-environment",
+        "scope": "subprocess"
+      }
+    },
+    {
+      "id": "env_claude_code_child_session_nested_detection",
+      "class": "Session",
+      "label": "CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记",
+      "license_status": "official-doc-derived",
+      "summary": "官方 env-vars 文档：Bash/PowerShell/Monitor 工具、Hook 命令与状态行命令子进程中设置为 1；stdio MCP 服务器子进程不设置。与 CLAUDECODE 不同，IDE 扩展不设置该变量，因此可区分 Claude Code 直接启动的嵌套会话。嵌套交互式 claude TUI 会被排除在 --resume、--continue、上箭头历史与 claude agents 列表之外；非交互 claude -p 会话仍持久化；CLAUDE_CODE_FORCE_SESSION_PERSISTENCE 可覆盖该排除规则。",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars.md"
+      ],
+      "attributes": {
+        "variable": "CLAUDE_CODE_CHILD_SESSION",
+        "area": "subprocess-session-detection",
+        "scope": "subprocess"
+      }
+    },
+    {
+      "id": "terminal_option_as_meta_macos",
+      "class": "Surface",
+      "label": "macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键）",
+      "license_status": "official-doc-derived",
+      "summary": "官方 terminal-config 文档：macOS 多数终端默认不把 Option 作为修饰键发送，Option+Enter 换行、Option+P 切换模型以及 Alt 编辑快捷键在开启终端的 Option-as-Meta/Option-as-Alt 设置前不生效。Apple Terminal 在 Settings > Profiles > Keyboard 勾选；iTerm2 将左右 Option 键映射为 Esc+；VS Code 添加 terminal.integrated.macOptionIsMeta: true。/terminal-setup 仅在 macOS 26 及更早版本开启该设置，并关闭配置文件提示音；屏幕阅读器模式保持提示音不变。",
+      "sources": [
+        "https://code.claude.com/docs/en/terminal-config.md"
+      ],
+      "attributes": {
+        "area": "terminal-keyboard-configuration",
+        "platform": "macOS"
+      }
+    },
+    {
+      "id": "tmux_terminal_passthrough_extended_keys_config",
+      "class": "Capability",
+      "label": "tmux allow-passthrough、focus-events 与 extended-keys 终端配置",
+      "license_status": "official-doc-derived",
+      "summary": "官方 terminal-config 文档：Claude Code 运行在 tmux 内时，Shift+Enter 默认提交而非插入换行，桌面通知也无法到达外层终端。~/.tmux.conf 设置 allow-passthrough on、focus-events on、extended-keys on 以及 terminal-features xterm*:extkeys；需 detach/reattach 并重启 Claude Code 生效。allow-passthrough 还支持可见面板向 Ghostty、Kitty 或 iTerm2 转发通知；Mod Image 绘制额外需要 focus-events 及文档列出的 tmux 条件。",
+      "sources": [
+        "https://code.claude.com/docs/en/terminal-config.md"
+      ],
+      "attributes": {
+        "area": "terminal-tmux-configuration",
+        "config_file": "~/.tmux.conf"
+      }
+    },
+    {
+      "id": "doc_custom_theme_json_file",
+      "class": "Capability",
+      "label": "~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides）",
+      "license_status": "official-doc-derived",
+      "summary": "官方 terminal-config 文档：/theme 的 New custom theme 交互式创建主题；文件名去掉 .json 即为主题 slug，主题偏好存储为 custom:<slug>。可选字段 name 为显示标签，base 为内置预设（dark、light、dark-daltonized、light-daltonized、dark-ansi、light-ansi），overrides 将颜色令牌名映射到颜色值；未列出的令牌回落到基础预设。颜色值接受 #rrggbb、#rgb、rgb(r,g,b)、ansi256(n) 或 ansi:<标准 ANSI 颜色名>；未知令牌与无效颜色值被忽略。Claude Code 不控制终端应用自身的配色方案。",
+      "sources": [
+        "https://code.claude.com/docs/en/terminal-config.md"
+      ],
+      "attributes": {
+        "area": "terminal-theme-configuration",
+        "config_file": "~/.claude/themes/<slug>.json",
+        "fields": [
+          "name",
+          "base",
+          "overrides"
+        ]
+      }
+    },
+    {
+      "id": "doc_self_hosted_session_token_claims_reference",
+      "class": "SecurityBoundary",
+      "label": "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明",
+      "license_status": "official-doc-derived",
+      "summary": "官方 self-hosted identity 文档：身份从 ccr:* 命名空间与 act 链读取；扁平的 account_email、organization_uuid、account_uuid 声明是可能被移除的向后兼容重复项。用户创建会话的邮箱声明为可选；身份判断应以 act.sub 或 ccr:account_id 为准，而不是邮箱。组织服务身份创建的会话在 act.sub 携带 agent: 主体，并省略 act.email、ccr:account_id、account_email 与 account_uuid。相关令牌声明包括 iss、sub、aud、exp、iat、jti、ccr:role、ccr:session_id、ccr:pool_id、ccr:org_id、ccr:account_id 与 act；未识别声明应忽略。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-identity.md"
+      ],
+      "attributes": {
+        "area": "self-hosted-session-identity",
+        "identity_keys": [
+          "act.sub",
+          "ccr:account_id"
+        ],
+        "claims_namespace": "ccr:*"
+      }
     }
   ],
   "relations": [
@@ -154827,6 +154922,96 @@
       "target_id": "model_openai_embedding",
       "target_label": "OpenAI Embedding Model Service",
       "channel_or_note": "向量库文件向量化依赖 Embedding 模型服务"
+    },
+    {
+      "source_id": "env_claudecode_subprocess_marker",
+      "source_label": "CLAUDECODE Claude 派生子进程标记环境变量",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_session_id_subprocess",
+      "target_label": "CLAUDE_CODE_SESSION_ID 子进程会话 ID",
+      "channel_or_note": "子进程会话 ID 标记与派生环境识别"
+    },
+    {
+      "source_id": "env_claudecode_subprocess_marker",
+      "source_label": "CLAUDECODE Claude 派生子进程标记环境变量",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "终端子进程环境标记"
+    },
+    {
+      "source_id": "env_claude_code_child_session_nested_detection",
+      "source_label": "CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_session_id_subprocess",
+      "target_label": "CLAUDE_CODE_SESSION_ID 子进程会话 ID",
+      "channel_or_note": "嵌套会话与子进程会话 ID 标记"
+    },
+    {
+      "source_id": "env_claude_code_child_session_nested_detection",
+      "source_label": "CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "env_claudecode_subprocess_marker",
+      "target_label": "CLAUDECODE Claude 派生子进程标记环境变量",
+      "channel_or_note": "嵌套会话识别建立在 Claude 派生子进程标记之上"
+    },
+    {
+      "source_id": "terminal_option_as_meta_macos",
+      "source_label": "macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "终端键盘修饰键配置"
+    },
+    {
+      "source_id": "tmux_terminal_passthrough_extended_keys_config",
+      "source_label": "tmux allow-passthrough、focus-events 与 extended-keys 终端配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "tmux 内终端输入、通知与绘图配置"
+    },
+    {
+      "source_id": "doc_custom_theme_json_file",
+      "source_label": "~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "终端界面自定义主题文件"
+    },
+    {
+      "source_id": "doc_custom_theme_json_file",
+      "source_label": "~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_plugin_theme_and_output_style_components",
+      "target_label": "Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md",
+      "channel_or_note": "与插件主题/输出风格组件的文件组织口径对齐"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_claims_reference",
+      "source_label": "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_self_hosted_session_token_verification_audience_role_expiry",
+      "target_label": "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry",
+      "channel_or_note": "令牌 claims 受既有签名、受众、角色与过期校验边界约束"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_claims_reference",
+      "source_label": "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_self_hosted_act_delegation_chain_identity",
+      "target_label": "Self-hosted session token act chain records creator, runner, environment and secret-creator delegation",
+      "channel_or_note": "claims 参考与 act 委派链身份记录相互衔接"
     }
   ],
   "instance_relations": [
@@ -242123,6 +242308,96 @@
       "target_id": "model_openai_embedding",
       "target_label": "OpenAI Embedding Model Service",
       "channel_or_note": "向量库文件向量化依赖 Embedding 模型服务"
+    },
+    {
+      "source_id": "env_claudecode_subprocess_marker",
+      "source_label": "CLAUDECODE Claude 派生子进程标记环境变量",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_session_id_subprocess",
+      "target_label": "CLAUDE_CODE_SESSION_ID 子进程会话 ID",
+      "channel_or_note": "子进程会话 ID 标记与派生环境识别"
+    },
+    {
+      "source_id": "env_claudecode_subprocess_marker",
+      "source_label": "CLAUDECODE Claude 派生子进程标记环境变量",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "终端子进程环境标记"
+    },
+    {
+      "source_id": "env_claude_code_child_session_nested_detection",
+      "source_label": "CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_session_id_subprocess",
+      "target_label": "CLAUDE_CODE_SESSION_ID 子进程会话 ID",
+      "channel_or_note": "嵌套会话与子进程会话 ID 标记"
+    },
+    {
+      "source_id": "env_claude_code_child_session_nested_detection",
+      "source_label": "CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "env_claudecode_subprocess_marker",
+      "target_label": "CLAUDECODE Claude 派生子进程标记环境变量",
+      "channel_or_note": "嵌套会话识别建立在 Claude 派生子进程标记之上"
+    },
+    {
+      "source_id": "terminal_option_as_meta_macos",
+      "source_label": "macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "终端键盘修饰键配置"
+    },
+    {
+      "source_id": "tmux_terminal_passthrough_extended_keys_config",
+      "source_label": "tmux allow-passthrough、focus-events 与 extended-keys 终端配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "tmux 内终端输入、通知与绘图配置"
+    },
+    {
+      "source_id": "doc_custom_theme_json_file",
+      "source_label": "~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal",
+      "target_label": "终端 CLI 形态",
+      "channel_or_note": "终端界面自定义主题文件"
+    },
+    {
+      "source_id": "doc_custom_theme_json_file",
+      "source_label": "~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_plugin_theme_and_output_style_components",
+      "target_label": "Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md",
+      "channel_or_note": "与插件主题/输出风格组件的文件组织口径对齐"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_claims_reference",
+      "source_label": "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_self_hosted_session_token_verification_audience_role_expiry",
+      "target_label": "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry",
+      "channel_or_note": "令牌 claims 受既有签名、受众、角色与过期校验边界约束"
+    },
+    {
+      "source_id": "doc_self_hosted_session_token_claims_reference",
+      "source_label": "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_self_hosted_act_delegation_chain_identity",
+      "target_label": "Self-hosted session token act chain records creator, runner, environment and secret-creator delegation",
+      "channel_or_note": "claims 参考与 act 委派链身份记录相互衔接"
     }
   ],
   "derived_relations": [
@@ -248454,17 +248729,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4864,
-    "relations": 9698,
+    "instances": 4870,
+    "relations": 9708,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 9141,
+    "warnings": 9159,
     "duplicate_relations": 0,
     "derived_relations": 521,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 9141
+  "reasoner_warning_count": 9159
 }

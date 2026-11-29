@@ -4883,6 +4883,14 @@
 | tool_gemini_computer_use | Tool | Gemini Computer Use 浏览器/移动/桌面控制工具 | capability-derived | Computer Use 工具用于构建浏览器、移动端与桌面控制代理；模型通过截图观察屏幕并输出鼠标点击、键盘输入等 UI 动作，客户端运行时负责接收并执行这些动作。 |
 | doc_shared_session_link_revocation_unrecoverable_causes | PermissionBoundary | Shared session link: stop-opening causes and unrecoverable revocation cases | official-public-documentation-entry | 官方共享会话文档：共享链接无法打开的原因包括会话已 Private、接收者未登录或不在组织内、缺少私有仓库访问权限、代码为上传或非 GitHub 主机、链接失效或复制了旧链接、组织关闭共享、套餐升级或降级；会话被删除、会话变为不可共享、个人账号迁入组织，或 Anthropic 因滥用/版权审查关闭链接后，链接不可恢复。 |
 | doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export | 核心能力 | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | official-public-documentation-entry | 官方 iOS 模拟器文档：iPhone Duo 模拟器支持 closed、half open、open 三种折叠姿态以及 1–179 度铰链角度；需要 Claude Desktop 4.29+ 与 Xcode 27.1+ iOS 模拟器运行时。布局检查前 Claude 可能提示把 Xcode 自带 agent skills 导出到个人技能文件夹，这些技能随后会在其他项目中加载。 |
+| api_openai_responses | APISurface | OpenAI Responses API（响应与代理工具调用接入面） | proprietary-cloud-api-surface | Responses API 是面向代理、工具调用与服务端响应编排的 REST 接入面：以输入项/输出项组织请求与结果，可通过 conversationId 复用服务端对话资源，或通过 previousResponseId 沿响应链续接；函数工具、内置工具与结构化输出在该接入面下编排。Responses 与 Chat Completions 是分开建模的请求格式；API 格式兼容不等于同服务条款、同许可证或官方认证。 |
+| api_openai_vector_stores | APISurface | OpenAI Vector Stores API（托管向量知识库接入面） | proprietary-cloud-api-surface | Vector Stores API 管理平台托管向量知识库：创建与列出向量库、关联与检索文件，供 File Search 工具在代理运行时取回相关文档片段；文件向量化依赖 Embedding 模型服务。向量库属于平台托管知识层，不等于自建向量数据库，也不暴露底层向量存储实现。 |
+| env_claudecode_subprocess_marker | Session | CLAUDECODE Claude 派生子进程标记环境变量 | official-doc-derived | 官方 env-vars 文档：Claude Code 派生的 Bash/PowerShell 工具、tmux 会话、Hook 命令、状态行命令与 stdio MCP 服务器子进程中设置 CLAUDECODE=1；IDE 扩展也会设置该标记。脚本可用它识别运行在 Claude 派生子进程内；要区分直接由工具/Hook 启动的子进程与长生命周期 stdio MCP 服务器，应使用 CLAUDE_CODE_CHILD_SESSION。 |
+| env_claude_code_child_session_nested_detection | Session | CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | official-doc-derived | 官方 env-vars 文档：Bash/PowerShell/Monitor 工具、Hook 命令与状态行命令子进程中设置为 1；stdio MCP 服务器子进程不设置。与 CLAUDECODE 不同，IDE 扩展不设置该变量，因此可区分 Claude Code 直接启动的嵌套会话。嵌套交互式 claude TUI 会被排除在 --resume、--continue、上箭头历史与 claude agents 列表之外；非交互 claude -p 会话仍持久化；CLAUDE_CODE_FORCE_SESSION_PERSISTENCE 可覆盖该排除规则。 |
+| terminal_option_as_meta_macos | Surface | macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键） | official-doc-derived | 官方 terminal-config 文档：macOS 多数终端默认不把 Option 作为修饰键发送，Option+Enter 换行、Option+P 切换模型以及 Alt 编辑快捷键在开启终端的 Option-as-Meta/Option-as-Alt 设置前不生效。Apple Terminal 在 Settings > Profiles > Keyboard 勾选；iTerm2 将左右 Option 键映射为 Esc+；VS Code 添加 terminal.integrated.macOptionIsMeta: true。/terminal-setup 仅在 macOS 26 及更早版本开启该设置，并关闭配置文件提示音；屏幕阅读器模式保持提示音不变。 |
+| tmux_terminal_passthrough_extended_keys_config | 核心能力 | tmux allow-passthrough、focus-events 与 extended-keys 终端配置 | official-doc-derived | 官方 terminal-config 文档：Claude Code 运行在 tmux 内时，Shift+Enter 默认提交而非插入换行，桌面通知也无法到达外层终端。~/.tmux.conf 设置 allow-passthrough on、focus-events on、extended-keys on 以及 terminal-features xterm*:extkeys；需 detach/reattach 并重启 Claude Code 生效。allow-passthrough 还支持可见面板向 Ghostty、Kitty 或 iTerm2 转发通知；Mod Image 绘制额外需要 focus-events 及文档列出的 tmux 条件。 |
+| doc_custom_theme_json_file | 核心能力 | ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | official-doc-derived | 官方 terminal-config 文档：/theme 的 New custom theme 交互式创建主题；文件名去掉 .json 即为主题 slug，主题偏好存储为 custom:<slug>。可选字段 name 为显示标签，base 为内置预设（dark、light、dark-daltonized、light-daltonized、dark-ansi、light-ansi），overrides 将颜色令牌名映射到颜色值；未列出的令牌回落到基础预设。颜色值接受 #rrggbb、#rgb、rgb(r,g,b)、ansi256(n) 或 ansi:<标准 ANSI 颜色名>；未知令牌与无效颜色值被忽略。Claude Code 不控制终端应用自身的配色方案。 |
+| doc_self_hosted_session_token_claims_reference | 安全与许可边界 | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | official-doc-derived | 官方 self-hosted identity 文档：身份从 ccr:* 命名空间与 act 链读取；扁平的 account_email、organization_uuid、account_uuid 声明是可能被移除的向后兼容重复项。用户创建会话的邮箱声明为可选；身份判断应以 act.sub 或 ccr:account_id 为准，而不是邮箱。组织服务身份创建的会话在 act.sub 携带 agent: 主体，并省略 act.email、ccr:account_id、account_email 与 account_uuid。相关令牌声明包括 iss、sub、aud、exp、iat、jti、ccr:role、ccr:session_id、ccr:pool_id、ccr:org_id、ccr:account_id 与 act；未识别声明应忽略。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14576,6 +14584,26 @@
 | Shared session link: stop-opening causes and unrecoverable revocation cases | 受边界约束 | Shared session visibility, repository-access option, unshareable uploaded/non-GitHub sessions and stop-sharing rule | 共享链接失效原因受共享可见性与仓库访问边界约束 |
 | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | 受边界约束 | Desktop iOS Simulator pane runs in local macOS sessions; cloud and SSH sessions cannot reach the Mac simulator | Duo 模拟器能力同样受本地 macOS 会话边界约束 |
 | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | 集成 | Computer-use workflow: test a simulator flow | Duo 折叠姿态与技能导出纳入模拟器流程测试工作流 |
+| OpenAI | offers | OpenAI Responses API（响应与代理工具调用接入面） | OpenAI 提供 Responses API 接入面 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | Responses API · conversationId（服务端对话资源） | Responses API 可挂接服务端 conversationId 对话资源 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | Responses API · previousResponseId（响应链续接原语） | Responses API 可沿 previousResponseId 续接响应链 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | OpenAI Responses Compatible Format | Responses API 使用 Responses 请求格式 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | OpenAI Function Calling（Tool Calling 工具调用能力） | Responses API 编排函数工具与 Tool Calling |
+| OpenAI Responses API（响应与代理工具调用接入面） | 集成 | OpenAI Structured Outputs（严格 JSON Schema 约束输出能力） | Responses API 支持 Strict JSON Schema 结构化输出 |
+| OpenAI | offers | OpenAI Vector Stores API（托管向量知识库接入面） | OpenAI 提供 Vector Stores API 接入面 |
+| OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | Vector Stores API 暴露托管向量知识库能力 |
+| OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI File Search Tool（向量库文件检索） | 向量库为 File Search 工具提供检索片段来源 |
+| OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI Embedding Model Service | 向量库文件向量化依赖 Embedding 模型服务 |
+| CLAUDECODE Claude 派生子进程标记环境变量 | 集成 | CLAUDE_CODE_SESSION_ID 子进程会话 ID | 子进程会话 ID 标记与派生环境识别 |
+| CLAUDECODE Claude 派生子进程标记环境变量 | 集成 | 终端 CLI 形态 | 终端子进程环境标记 |
+| CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | 集成 | CLAUDE_CODE_SESSION_ID 子进程会话 ID | 嵌套会话与子进程会话 ID 标记 |
+| CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | 依赖 | CLAUDECODE Claude 派生子进程标记环境变量 | 嵌套会话识别建立在 Claude 派生子进程标记之上 |
+| macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键） | 集成 | 终端 CLI 形态 | 终端键盘修饰键配置 |
+| tmux allow-passthrough、focus-events 与 extended-keys 终端配置 | 集成 | 终端 CLI 形态 | tmux 内终端输入、通知与绘图配置 |
+| ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | 集成 | 终端 CLI 形态 | 终端界面自定义主题文件 |
+| ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | 集成 | Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md | 与插件主题/输出风格组件的文件组织口径对齐 |
+| 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | 受边界约束 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry | 令牌 claims 受既有签名、受众、角色与过期校验边界约束 |
+| 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | 集成 | Self-hosted session token act chain records creator, runner, environment and secret-creator delegation | claims 参考与 act 委派链身份记录相互衔接 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

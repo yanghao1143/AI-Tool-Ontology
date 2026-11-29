@@ -3785,6 +3785,19 @@ cc:doc_cursor_magnifier_accessibility_env a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:settings_env_var_pair ;
     cc:source "https://code.claude.com/docs/en/accessibility" .
 
+cc:doc_custom_theme_json_file a cc:Capability ;
+    rdfs:label "~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides）" ;
+    rdfs:comment "官方 terminal-config 文档：/theme 的 New custom theme 交互式创建主题；文件名去掉 .json 即为主题 slug，主题偏好存储为 custom:<slug>。可选字段 name 为显示标签，base 为内置预设（dark、light、dark-daltonized、light-daltonized、dark-ansi、light-ansi），overrides 将颜色令牌名映射到颜色值；未列出的令牌回落到基础预设。颜色值接受 #rrggbb、#rgb、rgb(r,g,b)、ansi256(n) 或 ansi:<标准 ANSI 颜色名>；未知令牌与无效颜色值被忽略。Claude Code 不控制终端应用自身的配色方案。" ;
+    cc:attribute_area "terminal-theme-configuration" ;
+    cc:attribute_config_file "~/.claude/themes/<slug>.json" ;
+    cc:attribute_fields "['name', 'base', 'overrides']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "与插件主题/输出风格组件的文件组织口径对齐",
+        "终端界面自定义主题文件" ;
+    cc:rel_integrates_with cc:doc_plugin_theme_and_output_style_components,
+        cc:surface_terminal ;
+    cc:source "https://code.claude.com/docs/en/terminal-config.md" .
+
 cc:doc_custom_tool_availability_vs_permission_layers a cc:PermissionBoundary ;
     rdfs:label "Custom tool availability versus approval permission: tools, allowedTools and disallowedTools layers" ;
     rdfs:comment "Official custom-tools documentation: the tools option controls whether a built-in tool appears in Claude's context; allowedTools pre-approves listed calls, while disallowedTools can both remove a bare built-in and define scoped permission denial. Unlisted built-ins are removed by tools; MCP tools are unaffected by that availability filter. Permission rules do not by themselves expose an absent tool." ;
@@ -6714,14 +6727,6 @@ cc:doc_plugin_restore_set_as_aside_options a cc:Plugin ;
     cc:rel_depends_on cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
 
-cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
-    rdfs:label "Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md" ;
-    rdfs:comment "插件可包含界面颜色主题与输出风格；两者与用户自有条目出现在同一选择器。清单键可替代目录扫描，插件主题只读，用户在主题选择器中编辑会保存为个人副本。" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:doc_plugin_component_supported_component_type_set ;
-    cc:source "https://code.claude.com/docs/en/components" .
-
 cc:doc_plugin_uninstall_keep_data_boundary a cc:Plugin ;
     rdfs:label "`claude plugin uninstall` (alias remove/rm): --keep-data preserves persistent data dir; --prune removes unused auto-installed dependencies" ;
     rdfs:comment "插件卸载命令：从指定作用域移除已安装插件；`--keep-data` 保留持久数据目录 ~/.claude/plugins/data/<id>/，`--prune` 清理无其他插件需要的自动安装依赖。卸载最后一个作用域的插件时会删除选项、密钥与数据目录；存在共用目录、安装记录读不回、settings_still_on 等情形时予以保留；`--json` 结果带 keptData 与 savedKept 字段。" ;
@@ -8581,15 +8586,17 @@ cc:doc_self_hosted_scm_connector_reserved_ws_boundary a cc:Channel ;
     cc:rel_connects_via cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
 
-cc:doc_self_hosted_session_token_verification_audience_role_expiry a cc:SecurityBoundary ;
-    rdfs:label "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry" ;
-    rdfs:comment "Official verification checklist: reject non-sk-ant-cc- prefixes, verify ES256 signature with published JWKS, require issuer ccr, audience containing the environment ccpool ID, ccr:role session_worker, and unexpired exp. Other self-hosted environment tokens carry different roles and must not be accepted as session tokens." ;
-    cc:attribute_checks "['prefix', 'signature', 'issuer', 'audience', 'role', 'expiry']" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "self-hosted-identity" ;
+cc:doc_self_hosted_session_token_claims_reference a cc:SecurityBoundary ;
+    rdfs:label "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明" ;
+    rdfs:comment "官方 self-hosted identity 文档：身份从 ccr:* 命名空间与 act 链读取；扁平的 account_email、organization_uuid、account_uuid 声明是可能被移除的向后兼容重复项。用户创建会话的邮箱声明为可选；身份判断应以 act.sub 或 ccr:account_id 为准，而不是邮箱。组织服务身份创建的会话在 act.sub 携带 agent: 主体，并省略 act.email、ccr:account_id、account_email 与 account_uuid。相关令牌声明包括 iss、sub、aud、exp、iat、jti、ccr:role、ccr:session_id、ccr:pool_id、ccr:org_id、ccr:account_id 与 act；未识别声明应忽略。" ;
+    cc:attribute_area "self-hosted-session-identity" ;
+    cc:attribute_claims_namespace "ccr:*" ;
+    cc:attribute_identity_keys "['act.sub', 'ccr:account_id']" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_self_hosted_session_access_token_jwt_identity_boundary ;
+    cc:note_constrained_by "令牌 claims 受既有签名、受众、角色与过期校验边界约束" ;
+    cc:note_integrates_with "claims 参考与 act 委派链身份记录相互衔接" ;
+    cc:rel_constrained_by cc:doc_self_hosted_session_token_verification_audience_role_expiry ;
+    cc:rel_integrates_with cc:doc_self_hosted_act_delegation_chain_identity ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity.md" .
 
 cc:doc_session_inline_settings_override_scope a cc:PermissionBoundary ;
@@ -20662,6 +20669,19 @@ cc:env_claude_code_auto_compact_window a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/model-config.md" .
 
+cc:env_claude_code_child_session_nested_detection a cc:Session ;
+    rdfs:label "CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记" ;
+    rdfs:comment "官方 env-vars 文档：Bash/PowerShell/Monitor 工具、Hook 命令与状态行命令子进程中设置为 1；stdio MCP 服务器子进程不设置。与 CLAUDECODE 不同，IDE 扩展不设置该变量，因此可区分 Claude Code 直接启动的嵌套会话。嵌套交互式 claude TUI 会被排除在 --resume、--continue、上箭头历史与 claude agents 列表之外；非交互 claude -p 会话仍持久化；CLAUDE_CODE_FORCE_SESSION_PERSISTENCE 可覆盖该排除规则。" ;
+    cc:attribute_area "subprocess-session-detection" ;
+    cc:attribute_scope "subprocess" ;
+    cc:attribute_variable "CLAUDE_CODE_CHILD_SESSION" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_depends_on "嵌套会话识别建立在 Claude 派生子进程标记之上" ;
+    cc:note_integrates_with "嵌套会话与子进程会话 ID 标记" ;
+    cc:rel_depends_on cc:env_claudecode_subprocess_marker ;
+    cc:rel_integrates_with cc:env_session_id_subprocess ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
 cc:env_claude_code_disable_alternate_screen a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器" ;
     rdfs:comment "官方 env-vars 文档：置 1 关闭全屏渲染并使用经典主屏渲染器，对话留在终端原生回滚缓冲区，便于 Cmd+F 与 tmux 复制；优先级高于 CLAUDE_CODE_NO_FLICKER 与 tui 设置；不适用于 agent view 打开的后台会话。" ;
@@ -22244,14 +22264,6 @@ cc:env_send_feedback a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "反馈草稿生成开关" ;
     cc:rel_integrates_with cc:tool_send_feedback ;
-    cc:source "https://code.claude.com/docs/en/env-vars.md" .
-
-cc:env_session_id_subprocess a cc:Session ;
-    rdfs:label "CLAUDE_CODE_SESSION_ID 子进程会话 ID" ;
-    rdfs:comment "Bash/PowerShell 工具子进程与 Hook 命令环境中自动设置为当前会话 ID；供脚本与 Hook 识别所属会话。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "子进程会话身份变量" ;
-    cc:rel_integrates_with cc:chan_remote_control ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_session_id_substitution a cc:Session ;
@@ -32452,6 +32464,26 @@ cc:team_task_list_disk_directory a cc:Capability ;
     cc:rel_integrates_with cc:team_task_list ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
+cc:terminal_option_as_meta_macos a cc:Surface ;
+    rdfs:label "macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键）" ;
+    rdfs:comment "官方 terminal-config 文档：macOS 多数终端默认不把 Option 作为修饰键发送，Option+Enter 换行、Option+P 切换模型以及 Alt 编辑快捷键在开启终端的 Option-as-Meta/Option-as-Alt 设置前不生效。Apple Terminal 在 Settings > Profiles > Keyboard 勾选；iTerm2 将左右 Option 键映射为 Esc+；VS Code 添加 terminal.integrated.macOptionIsMeta: true。/terminal-setup 仅在 macOS 26 及更早版本开启该设置，并关闭配置文件提示音；屏幕阅读器模式保持提示音不变。" ;
+    cc:attribute_area "terminal-keyboard-configuration" ;
+    cc:attribute_platform "macOS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "终端键盘修饰键配置" ;
+    cc:rel_integrates_with cc:surface_terminal ;
+    cc:source "https://code.claude.com/docs/en/terminal-config.md" .
+
+cc:tmux_terminal_passthrough_extended_keys_config a cc:Capability ;
+    rdfs:label "tmux allow-passthrough、focus-events 与 extended-keys 终端配置" ;
+    rdfs:comment "官方 terminal-config 文档：Claude Code 运行在 tmux 内时，Shift+Enter 默认提交而非插入换行，桌面通知也无法到达外层终端。~/.tmux.conf 设置 allow-passthrough on、focus-events on、extended-keys on 以及 terminal-features xterm*:extkeys；需 detach/reattach 并重启 Claude Code 生效。allow-passthrough 还支持可见面板向 Ghostty、Kitty 或 iTerm2 转发通知；Mod Image 绘制额外需要 focus-events 及文档列出的 tmux 条件。" ;
+    cc:attribute_area "terminal-tmux-configuration" ;
+    cc:attribute_config_file "~/.tmux.conf" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "tmux 内终端输入、通知与绘图配置" ;
+    cc:rel_integrates_with cc:surface_terminal ;
+    cc:source "https://code.claude.com/docs/en/terminal-config.md" .
+
 cc:tool_adk_prebuilt_search_codeexec a cc:Tool ;
     rdfs:label "ADK 预置 Search 与 Code Exec 工具" ;
     rdfs:comment "ADK 工具生态提供预置搜索与代码执行工具；同时支持自定义函数、第三方库接入，以及将其他代理作为工具调用。" ;
@@ -35638,6 +35670,14 @@ cc:doc_plugin_relevance_managed_suggestions_enable_policy a cc:SecurityBoundary 
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/relevance.md" .
 
+cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
+    rdfs:label "Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md" ;
+    rdfs:comment "插件可包含界面颜色主题与输出风格；两者与用户自有条目出现在同一选择器。清单键可替代目录扫描，插件主题只读，用户在主题选择器中编辑会保存为个人副本。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:doc_plugin_component_supported_component_type_set ;
+    cc:source "https://code.claude.com/docs/en/components" .
+
 cc:doc_plugin_unused_recently_usage_signal_boundary a cc:Capability ;
     rdfs:label "Unused-plugin evidence appears in /plugin, /skill-doctor, /doctor and /usage; a standalone installation sends no usage signal back to the plugin author" ;
     rdfs:comment "Official measure-plugin documentation: local user-facing evidence of unused plugins appears in the /plugin panel, /skill-doctor, /doctor, and /usage. Claude Code does not report a standalone installed plugin's usage back to its author; organization-wide fleet usage comes from configured OpenTelemetry events or the Enterprise Analytics API." ;
@@ -36810,14 +36850,6 @@ cc:doc_sdk_websearch_allowed_tool_option a cc:Tool ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/quickstart.md" .
 
-cc:doc_self_hosted_act_delegation_chain_identity a cc:SecurityBoundary ;
-    rdfs:label "Self-hosted session token act chain records creator, runner, environment and secret-creator delegation" ;
-    rdfs:comment "act claim 记录从创建会话的用户或服务身份到环境及注册 Runner 所用环境密钥创建者的委托路径；外层 actor 的 act.sub 直接标识创建者，服务身份创建的会话使用 agent: 主体。" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_managed_settings_owner_access_control ;
-    cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity" .
-
 cc:doc_self_hosted_alert_rules_missing_runner_and_queue a cc:CIIntegration ;
     rdfs:label "Self-hosted runner lost-runner and waiting-session Prometheus alert rules" ;
     rdfs:comment "Sample alert rules watch runner presence and queued/waiting sessions; thresholds are tuned to fleet size and SLO. The source distinguishes runner inventory, capacity, active sessions, poll age, poll errors and session lifecycle counters; only documented metric-series responsibilities are recorded here." ;
@@ -36891,6 +36923,17 @@ cc:doc_self_hosted_session_access_token_jwt_identity_boundary a cc:SecurityBound
     cc:licenseStatus "official-doc-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity.md" .
+
+cc:doc_self_hosted_session_token_verification_audience_role_expiry a cc:SecurityBoundary ;
+    rdfs:label "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry" ;
+    rdfs:comment "Official verification checklist: reject non-sk-ant-cc- prefixes, verify ES256 signature with published JWKS, require issuer ccr, audience containing the environment ccpool ID, ccr:role session_worker, and unexpired exp. Other self-hosted environment tokens carry different roles and must not be accepted as session tokens." ;
+    cc:attribute_checks "['prefix', 'signature', 'issuer', 'audience', 'role', 'expiry']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "self-hosted-identity" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_self_hosted_session_access_token_jwt_identity_boundary ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity.md" .
 
 cc:doc_session_independent_fresh_context a cc:Session ;
@@ -38180,6 +38223,19 @@ cc:env_bash_maintain_project_working_dir a cc:Capability ;
     cc:attribute_concept "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 前台命令工作目录保持开关" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/tools-reference.md" .
+
+cc:env_claudecode_subprocess_marker a cc:Session ;
+    rdfs:label "CLAUDECODE Claude 派生子进程标记环境变量" ;
+    rdfs:comment "官方 env-vars 文档：Claude Code 派生的 Bash/PowerShell 工具、tmux 会话、Hook 命令、状态行命令与 stdio MCP 服务器子进程中设置 CLAUDECODE=1；IDE 扩展也会设置该标记。脚本可用它识别运行在 Claude 派生子进程内；要区分直接由工具/Hook 启动的子进程与长生命周期 stdio MCP 服务器，应使用 CLAUDE_CODE_CHILD_SESSION。" ;
+    cc:attribute_area "subprocess-environment" ;
+    cc:attribute_scope "subprocess" ;
+    cc:attribute_variable "CLAUDECODE" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "子进程会话 ID 标记与派生环境识别",
+        "终端子进程环境标记" ;
+    cc:rel_integrates_with cc:env_session_id_subprocess,
+        cc:surface_terminal ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:env_disable_advisor_tool a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_ADVISOR_TOOL: environment switch disabling the advisor tool" ;
@@ -42695,6 +42751,14 @@ cc:doc_sdk_user_input_page a cc:AgentSDK ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/user-input.md" .
 
+cc:doc_self_hosted_act_delegation_chain_identity a cc:SecurityBoundary ;
+    rdfs:label "Self-hosted session token act chain records creator, runner, environment and secret-creator delegation" ;
+    rdfs:comment "act claim 记录从创建会话的用户或服务身份到环境及注册 Runner 所用环境密钥创建者的委托路径；外层 actor 的 act.sub 直接标识创建者，服务身份创建的会话使用 agent: 主体。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_managed_settings_owner_access_control ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity" .
+
 cc:doc_session_delete_data a cc:Session ;
     rdfs:label "会话 transcript 与相关状态删除命令及保留期清理边界" ;
     rdfs:comment "transcript 按保留扫描规则过期；`claude purge` 可更早删除项目 transcript 与相关状态；后台会话用 `claude rm <id>` 删除后，其 transcript 仍按既有保留规则留在磁盘。" ;
@@ -42906,6 +42970,14 @@ cc:env_process_wrapper_corporate_launcher a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/env-vars",
         "https://code.claude.com/docs/en/settings-reference" .
+
+cc:env_session_id_subprocess a cc:Session ;
+    rdfs:label "CLAUDE_CODE_SESSION_ID 子进程会话 ID" ;
+    rdfs:comment "Bash/PowerShell 工具子进程与 Hook 命令环境中自动设置为当前会话 ID；供脚本与 Hook 识别所属会话。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "子进程会话身份变量" ;
+    cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
 cc:feat_artifact_watch_limit a cc:Capability ;
     rdfs:label "Artifact 同时可监听发布数量上限（5 → 10）" ;
@@ -47482,15 +47554,6 @@ cc:model_gemini_series a cc:ModelService ;
     cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
 
-cc:surface_terminal a cc:Surface ;
-    rdfs:label "终端 CLI 形态" ;
-    rdfs:comment "命令行完整 CLI，文件编辑、命令执行、项目管理均在终端完成" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:doc_troubleshooting_terminal_table_row_display_cap ;
-    cc:rel_integrates_with cc:doc_tui_fullscreen_alternate_screen_renderer .
-
 cc:tool_bash a cc:Tool ;
     rdfs:label "Bash Shell 命令执行工具" ;
     rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
@@ -47521,6 +47584,15 @@ cc:tool_workflow a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
+
+cc:surface_terminal a cc:Surface ;
+    rdfs:label "终端 CLI 形态" ;
+    rdfs:comment "命令行完整 CLI，文件编辑、命令执行、项目管理均在终端完成" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:doc_troubleshooting_terminal_table_row_display_cap ;
+    cc:rel_integrates_with cc:doc_tui_fullscreen_alternate_screen_renderer .
 
 cc:tool_mcp_resources a cc:Capability ;
     rdfs:label "MCP 资源与工具调用" ;
@@ -48963,7 +49035,8 @@ cc:Surface a owl:Class ;
         cc:surface_terminal,
         cc:surface_terminal_cli,
         cc:surface_vscode,
-        cc:surface_web .
+        cc:surface_web,
+        cc:terminal_option_as_meta_macos .
 
 cc:HookEvent a owl:Class ;
     rdfs:label "钩子事件" ;
@@ -50150,6 +50223,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_self_hosted_confine_repo_settings_guard_modes,
         cc:doc_self_hosted_dedicated_test_environment_admin_token,
         cc:doc_self_hosted_session_access_token_jwt_identity_boundary,
+        cc:doc_self_hosted_session_token_claims_reference,
         cc:doc_self_hosted_session_token_verification_audience_role_expiry,
         cc:doc_setting_api_key_helper_command,
         cc:doc_setting_disable_agent_view,
@@ -50587,6 +50661,8 @@ cc:Session a owl:Class ;
         cc:entry_2_1_332_windows_company_pc_short_no_output_start_exit,
         cc:entry_2_1_332_worktree_rules_files_second_send,
         cc:env_bridge_session_id,
+        cc:env_claude_code_child_session_nested_detection,
+        cc:env_claudecode_subprocess_marker,
         cc:env_exit_after_stop_delay,
         cc:env_remote_session_id_cloud,
         cc:env_resume_hint_command,
@@ -50979,6 +51055,7 @@ cc:Capability a owl:Class ;
         cc:doc_context_subagent_final_summary_context_saving,
         cc:doc_costs_usage_command_organization_management,
         cc:doc_cross_message_delivered_state,
+        cc:doc_custom_theme_json_file,
         cc:doc_debug_context_command_context_window_breakdown,
         cc:doc_delegate_context_direction_not_dictated_steps,
         cc:doc_deployment_container_hardening_cap_drop_read_only_network_pids_memory_cpu,
@@ -52510,6 +52587,7 @@ cc:Capability a owl:Class ;
         cc:team_task_list_disk_directory,
         cc:team_teammate,
         cc:team_teammate_task_and_cron_tool_retention,
+        cc:tmux_terminal_passthrough_extended_keys_config,
         cc:tool_agent_message,
         cc:tool_artifact_recent_reopen_ctrl_bracket,
         cc:tool_bash_output_limits,

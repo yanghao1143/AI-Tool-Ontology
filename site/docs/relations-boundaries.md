@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4864** 个实例、**9698** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4870** 个实例、**9708** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2392,6 +2392,8 @@
 | cap_adk_multi_agent | ADK Multi-Agent 层级组合与委派 | official-documentation-capability | ADK 支持多个专业化代理按层级组合，构建模块化、可扩展的多代理应用，并完成复杂协调与任务委派。 |
 | cap_adk_deployment_targets | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | official-documentation-capability | ADK 代理可容器化后在本地运行，部署到 Vertex AI Agent Engine，或通过 Cloud Run、Docker 接入自定义基础设施。 |
 | doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | official-public-documentation-entry | 官方 iOS 模拟器文档：iPhone Duo 模拟器支持 closed、half open、open 三种折叠姿态以及 1–179 度铰链角度；需要 Claude Desktop 4.29+ 与 Xcode 27.1+ iOS 模拟器运行时。布局检查前 Claude 可能提示把 Xcode 自带 agent skills 导出到个人技能文件夹，这些技能随后会在其他项目中加载。 |
+| tmux_terminal_passthrough_extended_keys_config | tmux allow-passthrough、focus-events 与 extended-keys 终端配置 | official-doc-derived | 官方 terminal-config 文档：Claude Code 运行在 tmux 内时，Shift+Enter 默认提交而非插入换行，桌面通知也无法到达外层终端。~/.tmux.conf 设置 allow-passthrough on、focus-events on、extended-keys on 以及 terminal-features xterm*:extkeys；需 detach/reattach 并重启 Claude Code 生效。allow-passthrough 还支持可见面板向 Ghostty、Kitty 或 iTerm2 转发通知；Mod Image 绘制额外需要 focus-events 及文档列出的 tmux 条件。 |
+| doc_custom_theme_json_file | ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | official-doc-derived | 官方 terminal-config 文档：/theme 的 New custom theme 交互式创建主题；文件名去掉 .json 即为主题 slug，主题偏好存储为 custom:<slug>。可选字段 name 为显示标签，base 为内置预设（dark、light、dark-daltonized、light-daltonized、dark-ansi、light-ansi），overrides 将颜色令牌名映射到颜色值；未列出的令牌回落到基础预设。颜色值接受 #rrggbb、#rgb、rgb(r,g,b)、ansi256(n) 或 ansi:<标准 ANSI 颜色名>；未知令牌与无效颜色值被忽略。Claude Code 不控制终端应用自身的配色方案。 |
 
 ## 安全与许可边界
 
@@ -2733,6 +2735,7 @@
 | doc_chrome_file_upload_boundary | Chrome 文件上传边界（大小 / 硬链接 / 凭证文件名） | official-public-docs-derived | 浏览器动作上传本地文件须会话允许读取该文件，拒绝 Read 的权限规则同时阻断上传；单次上传合计不超过 10 MB；拒绝含多个硬链接的文件（常见于 node_modules 等包管理器存储），需复制副本再上传；拒绝名称或目录属于凭证存放位置的文件（.env、.pem、.key、.ssh 等）；该凭证文件名拒绝规则需 Claude Code v2.1.293 或更高版本。 |
 | doc_channels_preview_provider_auth_runtime_boundary | Channels 预览状态、提供方排除、认证与插件运行时边界（research preview availability boundary） | official-public-docs-derived | Channels 处于 research preview：须经 claude.ai 登录或 Console API key 的 Anthropic 认证；Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 上不可用；Team 与 Enterprise 组织须管理员在组织层显式启用。每个频道以插件形式安装并自带凭证，预览内置 Telegram、Discord、iMessage，插件运行依赖 Bun。事件仅在会话打开期间到达；双向回复在终端只显示工具调用与发送确认，回复文本出现在对方平台。 |
 | doc_ghes_marketplace_credential_surface_boundary | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | official-public-docs-derived | GHES 托管插件市场的凭据随接入面分流：Claude Code CLI/桌面端与托管设置 extraKnownMarketplaces 复用本机现有 git 凭据克隆仓库；claude.ai 组织插件设置由 Owner 选择 GHES 实例，后端用组织 GitHub App 拉取同步，用户侧无需各自连接（添加时 Owner 本人仍须已连接自己的 GHES 账号做访问检查，App 须已安装到市场仓库）；claude.ai 用户设置由提交用户本人的 GHES 账号连接拉取；云会话沙箱仅在会话仓库与市场处于同一实例时可达 GHES，不同主机不可达、同实例安装也可能失败，不建议用于 GHES 市场。组织管理员接入不替个人用户建立账号连接；用户设置添加的市场要求本人先连接 GHES。owner/repo 简写恒指向 github.com，GHES 市场必须使用完整 git URL，官方推荐 HTTPS。 |
+| doc_self_hosted_session_token_claims_reference | 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | official-doc-derived | 官方 self-hosted identity 文档：身份从 ccr:* 命名空间与 act 链读取；扁平的 account_email、organization_uuid、account_uuid 声明是可能被移除的向后兼容重复项。用户创建会话的邮箱声明为可选；身份判断应以 act.sub 或 ccr:account_id 为准，而不是邮箱。组织服务身份创建的会话在 act.sub 携带 agent: 主体，并省略 act.email、ccr:account_id、account_email 与 account_uuid。相关令牌声明包括 iss、sub、aud、exp、iat、jti、ccr:role、ccr:session_id、ccr:pool_id、ccr:org_id、ccr:account_id 与 act；未识别声明应忽略。 |
 
 ## 模型与托管服务
 
@@ -3843,6 +3846,8 @@
 | doc_project_sandbox_pause_resume_fresh_clone | Project cloud thread sandbox: pauses between turns; on resume failure it continues from a fresh clone and uncommitted changes may be lost | official-doc-derived | 官方 Projects 文档：云线程沙箱在回合之间暂停、线程继续时恢复；若沙箱无法恢复，线程从全新克隆继续，未提交改动可能丢失；长任务应及时提交并推送进行中的工作。该边界仅限云线程本地文件状态；数据库、外部 API 与部署等远程动作不在文件检查点覆盖范围内，仍由权限模式与权限规则约束。 |
 | doc_worktree_subagent_background_cleanup_sweep | 子代理与后台会话 worktree 周期性清扫清理规则 | official-public-docs-derived | 代理为子代理和后台会话创建的 worktree 由周期性 sweep 移除；保留时长遵循 cleanupPeriodDays 设置与仓库目录自动清理规则，未完成变更、未跟踪文件或新提交的 worktree 在退出交互会话时仍先检查工作内容。 |
 | doc_desktop_scheduled_task_missed_catchup_run | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | official-public-docs-derived | 应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。 |
+| env_claudecode_subprocess_marker | CLAUDECODE Claude 派生子进程标记环境变量 | official-doc-derived | 官方 env-vars 文档：Claude Code 派生的 Bash/PowerShell 工具、tmux 会话、Hook 命令、状态行命令与 stdio MCP 服务器子进程中设置 CLAUDECODE=1；IDE 扩展也会设置该标记。脚本可用它识别运行在 Claude 派生子进程内；要区分直接由工具/Hook 启动的子进程与长生命周期 stdio MCP 服务器，应使用 CLAUDE_CODE_CHILD_SESSION。 |
+| env_claude_code_child_session_nested_detection | CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | official-doc-derived | 官方 env-vars 文档：Bash/PowerShell/Monitor 工具、Hook 命令与状态行命令子进程中设置为 1；stdio MCP 服务器子进程不设置。与 CLAUDECODE 不同，IDE 扩展不设置该变量，因此可区分 Claude Code 直接启动的嵌套会话。嵌套交互式 claude TUI 会被排除在 --resume、--continue、上箭头历史与 claude agents 列表之外；非交互 claude -p 会话仍持久化；CLAUDE_CODE_FORCE_SESSION_PERSISTENCE 可覆盖该排除规则。 |
 
 ## Skill
 
@@ -4124,6 +4129,7 @@
 | doc_computer_use_desktop_app_difference | Differences from the Desktop app：computer-use 与桌面应用形态差异 | official-public-documentation-entry | 官方 computer-use 文档：区分 CLI 内 computer-use 能力与 Claude Code Desktop 应用；两者在运行形态、界面入口和可用功能上不同，具体差异以官方文档为准，不推断等价关系。 |
 | doc_deep_link_vscode_editor_tab_handler | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window | official-doc-derived | 官方深链文档：VS Code 扩展自行注册 `vscode://anthropic.claude-code/open` 自定义 URL 处理程序；点击链接打开 Claude Code 编辑器标签页，而不是终端窗口。它与终端形态的 `claude-cli://` 方案并存，是不同的接入表面；具体参数以 VS Code 标签页启动文档为准。 |
 | doc_vscode_session_group_rightclick_one_group | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | official-doc-derived | 在会话列表右键某一会话，可新建分组、移入既有分组或从分组移除；每个会话在同一时间只归属于一个分组。 |
+| terminal_option_as_meta_macos | macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键） | official-doc-derived | 官方 terminal-config 文档：macOS 多数终端默认不把 Option 作为修饰键发送，Option+Enter 换行、Option+P 切换模型以及 Alt 编辑快捷键在开启终端的 Option-as-Meta/Option-as-Alt 设置前不生效。Apple Terminal 在 Settings > Profiles > Keyboard 勾选；iTerm2 将左右 Option 键映射为 Esc+；VS Code 添加 terminal.integrated.macOptionIsMeta: true。/terminal-setup 仅在 macOS 26 及更早版本开启该设置，并关闭配置文件提示音；屏幕阅读器模式保持提示音不变。 |
 
 ## Tool
 
@@ -14154,6 +14160,16 @@
 | OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI Vector Stores（托管向量知识库与文件分块检索能力） | Vector Stores API 暴露托管向量知识库能力 |
 | OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI File Search Tool（向量库文件检索） | 向量库为 File Search 工具提供检索片段来源 |
 | OpenAI Vector Stores API（托管向量知识库接入面） | 集成 | OpenAI Embedding Model Service | 向量库文件向量化依赖 Embedding 模型服务 |
+| CLAUDECODE Claude 派生子进程标记环境变量 | 集成 | CLAUDE_CODE_SESSION_ID 子进程会话 ID | 子进程会话 ID 标记与派生环境识别 |
+| CLAUDECODE Claude 派生子进程标记环境变量 | 集成 | 终端 CLI 形态 | 终端子进程环境标记 |
+| CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | 集成 | CLAUDE_CODE_SESSION_ID 子进程会话 ID | 嵌套会话与子进程会话 ID 标记 |
+| CLAUDE_CODE_CHILD_SESSION 嵌套 Claude 子进程会话标记 | 依赖 | CLAUDECODE Claude 派生子进程标记环境变量 | 嵌套会话识别建立在 Claude 派生子进程标记之上 |
+| macOS Use Option as Meta Key 终端设置（Option+Enter / Option+P 快捷键） | 集成 | 终端 CLI 形态 | 终端键盘修饰键配置 |
+| tmux allow-passthrough、focus-events 与 extended-keys 终端配置 | 集成 | 终端 CLI 形态 | tmux 内终端输入、通知与绘图配置 |
+| ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | 集成 | 终端 CLI 形态 | 终端界面自定义主题文件 |
+| ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | 集成 | Plugin themes and output styles: themes/<slug>.json plus output-styles/<name>.md | 与插件主题/输出风格组件的文件组织口径对齐 |
+| 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | 受边界约束 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry | 令牌 claims 受既有签名、受众、角色与过期校验边界约束 |
+| 自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明 | 集成 | Self-hosted session token act chain records creator, runner, environment and secret-creator delegation | claims 参考与 act 委派链身份记录相互衔接 |
 
 ## 边界规则
 
