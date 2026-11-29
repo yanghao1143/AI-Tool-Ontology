@@ -60277,6 +60277,33 @@
         "version": "2.1.330",
         "prior_version_removed": "2.1.329"
       }
+    },
+    {
+      "id": "doc_mcp_server_disable_toggle_panel",
+      "class": "PermissionBoundary",
+      "label": "/mcp panel per-project disable toggle: configuration retained, server listed marked disabled",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Official MCP docs: toggling a server off in the /mcp panel stops Claude Code from connecting while preserving its configuration; the server remains listed in /mcp marked disabled. The choice is recorded per project in ~/.claude.json. This panel toggle concerns server enablement and differs from disabledMcpjsonServers/disabledMcpServers approval of servers defined in a project .mcp.json file.",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "topic": "mcp-panel-disable-toggle"
+      }
+    },
+    {
+      "id": "setting_mcp_enabled_servers_list",
+      "class": "PermissionBoundary",
+      "label": "enabledMcpServers opt-in list for built-in MCP servers that default to off",
+      "license_status": "official-public-documentation-entry",
+      "summary": "Official MCP docs: enabledMcpServers is an opt-in list for built-in servers that default to off (such as computer-use); Claude Code connects to a default-off server only when listed here. Each server consults exactly one of disabledMcpServers or enabledMcpServers; neither overrides the other, and a misplaced entry (regular server in enabledMcpServers, or default-off built-in in disabledMcpServers) is ignored. These lists are unrelated to enabledMcpjsonServers/disabledMcpjsonServers, which approve servers from a project .mcp.json file.",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "type": "array of server name strings",
+        "disjoint_from": "disabledMcpServers"
+      }
     }
   ],
   "relations": [
@@ -141536,6 +141563,42 @@
       "target_id": "feat_api_retry_budget_shared_whole_model_call",
       "target_label": "API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算",
       "channel_or_note": "max_tokens 限额重试挂到模型调用共享重试预算锚点"
+    },
+    {
+      "source_id": "doc_mcp_server_disable_toggle_panel",
+      "source_label": "/mcp panel per-project disable toggle: configuration retained, server listed marked disabled",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mcp_status_disabled",
+      "target_label": "MCP 状态：项目内禁用（disabledMcpServers）",
+      "channel_or_note": "/mcp panel disable toggle complements the existing disabled-status MCP server record"
+    },
+    {
+      "source_id": "doc_mcp_server_disable_toggle_panel",
+      "source_label": "/mcp panel per-project disable toggle: configuration retained, server listed marked disabled",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "setting_project_mcp_servers_disabled",
+      "target_label": "disabledMcpjsonServers rejects named project .mcp.json servers before approval",
+      "channel_or_note": "panel enablement toggle kept separate from .mcp.json approval rejection lists"
+    },
+    {
+      "source_id": "setting_mcp_enabled_servers_list",
+      "source_label": "enabledMcpServers opt-in list for built-in MCP servers that default to off",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mcp_status_disabled",
+      "target_label": "MCP 状态：项目内禁用（disabledMcpServers）",
+      "channel_or_note": "opt-in enabled list pairs with the existing disabledMcpServers opt-out list"
+    },
+    {
+      "source_id": "setting_mcp_enabled_servers_list",
+      "source_label": "enabledMcpServers opt-in list for built-in MCP servers that default to off",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "setting_project_mcp_servers_disabled",
+      "target_label": "disabledMcpjsonServers rejects named project .mcp.json servers before approval",
+      "channel_or_note": "enabled/disabled server-name lists do not control .mcp.json server approval"
     }
   ],
   "instance_relations": [
@@ -222795,6 +222858,42 @@
       "target_id": "feat_api_retry_budget_shared_whole_model_call",
       "target_label": "API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算",
       "channel_or_note": "max_tokens 限额重试挂到模型调用共享重试预算锚点"
+    },
+    {
+      "source_id": "doc_mcp_server_disable_toggle_panel",
+      "source_label": "/mcp panel per-project disable toggle: configuration retained, server listed marked disabled",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mcp_status_disabled",
+      "target_label": "MCP 状态：项目内禁用（disabledMcpServers）",
+      "channel_or_note": "/mcp panel disable toggle complements the existing disabled-status MCP server record"
+    },
+    {
+      "source_id": "doc_mcp_server_disable_toggle_panel",
+      "source_label": "/mcp panel per-project disable toggle: configuration retained, server listed marked disabled",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "setting_project_mcp_servers_disabled",
+      "target_label": "disabledMcpjsonServers rejects named project .mcp.json servers before approval",
+      "channel_or_note": "panel enablement toggle kept separate from .mcp.json approval rejection lists"
+    },
+    {
+      "source_id": "setting_mcp_enabled_servers_list",
+      "source_label": "enabledMcpServers opt-in list for built-in MCP servers that default to off",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mcp_status_disabled",
+      "target_label": "MCP 状态：项目内禁用（disabledMcpServers）",
+      "channel_or_note": "opt-in enabled list pairs with the existing disabledMcpServers opt-out list"
+    },
+    {
+      "source_id": "setting_mcp_enabled_servers_list",
+      "source_label": "enabledMcpServers opt-in list for built-in MCP servers that default to off",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "setting_project_mcp_servers_disabled",
+      "target_label": "disabledMcpjsonServers rejects named project .mcp.json servers before approval",
+      "channel_or_note": "enabled/disabled server-name lists do not control .mcp.json server approval"
     }
   ],
   "derived_relations": [
@@ -228958,17 +229057,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 4332,
-    "relations": 9028,
+    "instances": 4334,
+    "relations": 9032,
     "boundaries": 9,
     "tbox_classes": 26,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 8041,
+    "warnings": 8047,
     "duplicate_relations": 0,
     "derived_relations": 507,
     "class_ancestor_edges": 31
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 8041
+  "reasoner_warning_count": 8047
 }

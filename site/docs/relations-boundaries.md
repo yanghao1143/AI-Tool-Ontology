@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4332** 个实例、**9028** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4334** 个实例、**9032** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -12992,6 +12992,10 @@
 | Managed-settings approval no longer leaves a frozen screen behind resume picker or trust dialog | 受边界约束 | 会话恢复 Resume/Continue | 等待中的恢复选择器/信任对话框受会话恢复边界约束 |
 | Fullscreen panels and questions no longer cut off; short windows keep /help, history search and tasks-list rows and titles | 集成 | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | 短窗口面板与问题可见性挂到全屏渲染器锚点 |
 | Automatic retry restored when max_tokens exceeds a model or gateway output-token limit | 集成 | API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算 | max_tokens 限额重试挂到模型调用共享重试预算锚点 |
+| /mcp panel per-project disable toggle: configuration retained, server listed marked disabled | 集成 | MCP 状态：项目内禁用（disabledMcpServers） | /mcp panel disable toggle complements the existing disabled-status MCP server record |
+| /mcp panel per-project disable toggle: configuration retained, server listed marked disabled | 受边界约束 | disabledMcpjsonServers rejects named project .mcp.json servers before approval | panel enablement toggle kept separate from .mcp.json approval rejection lists |
+| enabledMcpServers opt-in list for built-in MCP servers that default to off | 集成 | MCP 状态：项目内禁用（disabledMcpServers） | opt-in enabled list pairs with the existing disabledMcpServers opt-out list |
+| enabledMcpServers opt-in list for built-in MCP servers that default to off | 受边界约束 | disabledMcpjsonServers rejects named project .mcp.json servers before approval | enabled/disabled server-name lists do not control .mcp.json server approval |
 
 ## 边界规则
 

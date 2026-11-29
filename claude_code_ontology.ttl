@@ -21702,6 +21702,16 @@
     rdfs:comment "Official changelog history: 2.1.326-style automatic retry at the max_tokens error limit was removed in 2.1.329, then reverted/restored in 2.1.330. Behind a gateway whose model accepts fewer output tokens, CLAUDE_CODE_MAX_OUTPUT_TOKENS can be set to that limit. Records the retry-versus-output-token-limit boundary; retry budget internals remain with the model-call retry anchor." ;
     :licenseStatus "official-changelog-derived" .
 
+:doc_mcp_server_disable_toggle_panel a :PermissionBoundary ;
+    rdfs:label "/mcp panel per-project disable toggle: configuration retained, server listed marked disabled" ;
+    rdfs:comment "Official MCP docs: toggling a server off in the /mcp panel stops Claude Code from connecting while preserving its configuration; the server remains listed in /mcp marked disabled. The choice is recorded per project in ~/.claude.json. This panel toggle concerns server enablement and differs from disabledMcpjsonServers/disabledMcpServers approval of servers defined in a project .mcp.json file." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:setting_mcp_enabled_servers_list a :PermissionBoundary ;
+    rdfs:label "enabledMcpServers opt-in list for built-in MCP servers that default to off" ;
+    rdfs:comment "Official MCP docs: enabledMcpServers is an opt-in list for built-in servers that default to off (such as computer-use); Claude Code connects to a default-off server only when listed here. Each server consults exactly one of disabledMcpServers or enabledMcpServers; neither overrides the other, and a misplaced entry (regular server in enabledMcpServers, or default-off built-in in disabledMcpServers) is ignored. These lists are unrelated to enabledMcpjsonServers/disabledMcpjsonServers, which approve servers from a project .mcp.json file." ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -48785,3 +48795,15 @@
 
 :entry_2_1_330_maxtokens_limit_automatic_retry_restored :integrates_with :feat_api_retry_budget_shared_whole_model_call ;
     :relationNote "max_tokens 限额重试挂到模型调用共享重试预算锚点" .
+
+:doc_mcp_server_disable_toggle_panel :integrates_with :mcp_status_disabled ;
+    :relationNote "/mcp panel disable toggle complements the existing disabled-status MCP server record" .
+
+:doc_mcp_server_disable_toggle_panel :constrained_by :setting_project_mcp_servers_disabled ;
+    :relationNote "panel enablement toggle kept separate from .mcp.json approval rejection lists" .
+
+:setting_mcp_enabled_servers_list :integrates_with :mcp_status_disabled ;
+    :relationNote "opt-in enabled list pairs with the existing disabledMcpServers opt-out list" .
+
+:setting_mcp_enabled_servers_list :constrained_by :setting_project_mcp_servers_disabled ;
+    :relationNote "enabled/disabled server-name lists do not control .mcp.json server approval" .
