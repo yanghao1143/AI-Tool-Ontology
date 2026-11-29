@@ -6,15 +6,15 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 3698 |
-| 原始关系 | 6175 |
+| 实例 | 3702 |
+| 原始关系 | 6183 |
 | 边界规则 | 9 |
 | TBox 类 | 26 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 6880 |
+| 警告 | 6885 |
 | 重复关系 | 0 |
-| 规则推导关系 | 468 |
+| 规则推导关系 | 473 |
 
 ## 类层级闭包
 
@@ -305,9 +305,9 @@
 | Managed Agents 托管代理 | communicates_with | Agent SDK / CLI / Client SDK / Managed Agents 选型比较 | agent-uses-model-backend |
 | Gemini CLI | communicates_with | Google Gemini Model Service | agent-uses-model-backend |
 | Google Gemini Model Service | integrates_with | Gemini Code Assist agent mode (VS Code) | backend-shares-agent-sdk-surface |
+| Qwen Code CLI（开源编程代理终端） | communicates_with | Qwen Model Service on DashScope / Model Studio | agent-uses-model-backend |
 | type: sdk MCP 条目跳过并告警规则 | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
 | type: sdk MCP 条目跳过并告警规则 | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |
 | type: sdk MCP 条目跳过并告警规则 | integrates_with | MCP client runtime v1 and v2 selection by SDK generation and protocol revision | agent-uses-protocol-implementation |
 | type: sdk MCP 条目跳过并告警规则 | integrates_with | MCP server author task capability negotiation in _meta clientCapabilities | agent-uses-protocol-implementation |
 | HTTP Hook 远端端点处理器（HTTP hooks） | integrates_with | MCP Python SDK | agent-uses-protocol-implementation |
-| HTTP Hook 远端端点处理器（HTTP hooks） | integrates_with | MCP TypeScript SDK | agent-uses-protocol-implementation |

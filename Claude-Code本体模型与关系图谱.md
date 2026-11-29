@@ -3719,6 +3719,10 @@
 | entry_2_1_332_teammate_artifact_network_off_read_boundary | 核心能力 | Cowork / claude.ai 云端会话读取队友制品不再误判为网络关闭 | official-document-derived-entry | 具备网络访问的云端会话读取队友制品时，不再按网络关闭处理权限判断。 |
 | entry_2_1_332_plugin_dir_version_from_enclosing_git | 核心能力 | 无独立 git 仓库的插件/市场目录不再取外层仓库版本 | official-document-derived-entry | 插件或市场目录自身无 git 仓库时，不再从外层（如 git 管理的 ~/.claude）继承版本号。 |
 | entry_2_1_332_written_document_audience_named | 核心能力 | 替非当前用户撰写的文档/消息面向目标受众并在回复顶部标明 | official-document-derived-entry | VS Code 中为他人撰写文档或消息时，内容面向该受众，并在回复顶部说明受众对象。 |
+| capability_qwen_function_calling | 核心能力 | Qwen Function Calling Tool-Calling Capability | official-model-service-feature-documented | Function Calling 允许 Qwen 模型在首轮调用返回外部工具的函数名与 JSON 入参；应用端执行工具后把结果回传，模型再综合生成回复。流程覆盖 Chat Completions 与 Responses API 两类接入面；Qwen 系列不支持把 tool_choice 强制设为 required。 |
+| repo_qwen_agent_github | 仓库/分发制品 | QwenLM/Qwen-Agent 官方仓库 | open-source-agent-framework-repository-verify-license | QwenLM/Qwen-Agent 是 Qwen-Agent 框架的官方开源仓库；框架提供 LLM、Prompt、Assistant、工具等原子与高层组件，封装工具调用模板与解析，内置 RAG、代码解释器、GUI 与 MCP 可选依赖，并可连接 DashScope 或自管 OpenAI 兼容模型服务。 |
+| product_qwen_code_cli | CodingAgent | Qwen Code CLI（开源编程代理终端） | open-source-cli-agent-project-verify-repository | Qwen Code 是阿里云通义实验室开发的开源终端编程代理，由 Qwen3-Coder 模型驱动；提供 Skills、SubAgents、Plan Mode，覆盖终端、VS Code/Qoder/Zed/JetBrains IDE、GitHub Actions 无头模式以及 Node.js/Java SDK 集成。 |
+| surface_qwen_openai_compat_endpoint | APISurface | DashScope OpenAI-Compatible Chat Completions Endpoint | official-cloud-api-compatible-interface | 百炼提供 OpenAI 兼容的 Chat Completions 接入面，应用可使用 OpenAI 多语言 SDK 指向 DashScope 业务空间地址调用 Qwen 商业模型与开源托管模型；工具调用、流式输出、思考内容与用量字段在该接口形状下返回。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -9899,6 +9903,14 @@
 | Cowork / claude.ai 云端会话读取队友制品不再误判为网络关闭 | 受边界约束 | Artifact 制品发布工具 | teammate artifact network boundary |
 | 无独立 git 仓库的插件/市场目录不再取外层仓库版本 | 集成 | Skill / Plugin 检索与执行 | plugin directory version source |
 | 替非当前用户撰写的文档/消息面向目标受众并在回复顶部标明 | 集成 | VS Code / Cursor 扩展 | document audience naming |
+| Qwen Model Service on DashScope / Model Studio | 暴露能力 | Qwen Function Calling Tool-Calling Capability | Qwen Model Service 暴露 Function Calling 工具调用能力 |
+| Qwen-Agent Framework | 集成 | Qwen Function Calling Tool-Calling Capability | Qwen-Agent 框架封装工具调用模板与解析 |
+| QwenLM/Qwen-Agent 官方仓库 | documented_by | Qwen-Agent Framework | Qwen-Agent 官方仓库对应框架条目 |
+| Alibaba Cloud Model Studio · Qwen | offers | Qwen Code CLI（开源编程代理终端） | Alibaba 提供 Qwen Code 开源 CLI 编程代理 |
+| Qwen Model Service on DashScope / Model Studio | serves_backend_for | Qwen Code CLI（开源编程代理终端） | Qwen 模型服务作为 Qwen Code CLI 的后端模型 |
+| Qwen Code CLI（开源编程代理终端） | 经由协议连通 | Model Context Protocol (MCP) | Qwen Code 支持 MCP 工具接入（兼容协议边界另计） |
+| Qwen Model Service on DashScope / Model Studio | exposes_surface | DashScope OpenAI-Compatible Chat Completions Endpoint | Qwen 服务经 DashScope OpenAI 兼容 Chat Completions 面接入 |
+| DashScope OpenAI-Compatible Chat Completions Endpoint | 集成 | OpenAI Chat Completions Compatible Format | 兼容 OpenAI Chat Completions 协议格式 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
